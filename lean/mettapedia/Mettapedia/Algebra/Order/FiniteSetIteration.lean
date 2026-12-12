@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.Order.FixedPointIteration
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Algebra.Order.FixedPointIteration
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic
 
 /-!
 # Explicit stabilization bounds for finite state sets
@@ -11,6 +13,8 @@ the number of states strict changes. One additional equality test detects
 that stabilization. The bound counts set iterations, not the cost of the
 operator, a symbolic representation or a source evaluator instruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,26 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
-import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.PrologFloat
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Types
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Types
+public import Mettapedia.Languages.MeTTa.PLeaTTa.OrderedIndex
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.OrderedIndex
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

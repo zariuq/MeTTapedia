@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingReplay
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentProjectionInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingReplay
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentProjectionInversion
 
 /-!
 # Normalized typed inversion without a smaller-context checker search
@@ -12,6 +14,8 @@ that certificate. The result solves the original endpoint, including redexes
 outside the raw checker's fragment. No decidable head equality or separate
 body-checking budget is required by this operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

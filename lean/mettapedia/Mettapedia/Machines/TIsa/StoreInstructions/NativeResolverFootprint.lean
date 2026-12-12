@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafReset
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafReset
 
 /-!
 # Static storage bounds for a repeatedly invoked solver
@@ -9,6 +11,9 @@ region per kind of storage. The agenda part of that
 region starts after the leaf's live records, rather
 than at the beginning of the equation arena.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

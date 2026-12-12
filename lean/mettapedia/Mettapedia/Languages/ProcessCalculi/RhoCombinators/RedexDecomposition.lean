@@ -24,7 +24,11 @@ context becoming its reactum beside the same context — so the same
 decomposition that pins down what a step did is what the relative-pushout
 analysis consumes.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
 
 /-!
 # Later equations cannot discharge an earlier nonbinding check
@@ -7,6 +9,8 @@ The caller is initially free. A check that it already equals 1 is not
 entailed at that cut. A later binding to 1 makes the naive final-cut check
 true, whereas the isolated prefix check retains the original countermodel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

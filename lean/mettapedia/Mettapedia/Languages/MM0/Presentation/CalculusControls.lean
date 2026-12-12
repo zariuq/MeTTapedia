@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.CalculusAdmission
+module
+
+public import Mettapedia.Languages.MM0.Presentation.CalculusAdmission
 
 /-!
 # Controls for the MM0 calculus
@@ -13,6 +15,9 @@ Admission builds the first theory from the empty one, and then admits a theorem
 whose proof applies the axiom; a theorem whose witness points at a missing
 hypothesis is refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

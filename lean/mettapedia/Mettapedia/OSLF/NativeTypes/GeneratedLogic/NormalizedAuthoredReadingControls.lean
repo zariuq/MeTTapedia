@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedAuthoredReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedAuthoredReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
 
 /-!
 # Controls: the authored normalized profile through both front doors
@@ -22,6 +24,9 @@ deciding that formula over the language's canonical forms (`Authored.forms`), ag
 `One` steps because the equation `One = Two if allow(One)` holds, its query answered by the provider, and `Two ⇒ Done`
 fires at `Two`; read as written, `One` matches no rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

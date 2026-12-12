@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
-import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
+public import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
 
 /-!
 # Exact WM answers across the native and relational boundaries
@@ -13,6 +15,9 @@ The receipt here certifies extensional answer equality; it does not contain
 an inference derivation, a source occurrence, or an execution trace.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

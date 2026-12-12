@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # An authored language for Boolean-state effect trees
@@ -16,6 +18,9 @@ payload-reduction rules, or implicit collection congruences. Completion is a
 macrostep whose finite contextual depth is made explicit by `depth`.
 This is an operational backend, not a textual parser or a payload typechecker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -196,7 +201,7 @@ def relationEnv : RelationEnv where
 
 def metavariable (name : String) : Pattern := .fvar name
 
-private def dataType : TypeExpr := .base "EffectTreeData"
+def dataType : TypeExpr := .base "EffectTreeData"
 
 def rule (name : String) (names : List String)
     (premises : List Premise) (left right : Pattern) : RewriteRule :=
@@ -261,7 +266,7 @@ def intentRewrite : RewriteRule :=
       (metavariable "state") (metavariable "branch"))
     (donePattern (metavariable "prefixed"))
 
-private def constructor (label category : String) (parameters : List TypeExpr) : GrammarRule :=
+def constructor (label category : String) (parameters : List TypeExpr) : GrammarRule :=
   { label, category
     params := parameters.zipIdx |>.map fun entry => .simple s!"field{entry.2}" entry.1
     syntaxPattern := [] }

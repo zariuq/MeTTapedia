@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNets
-import Mettapedia.GSLT.Logic.BagHennessyMilner
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNets
+public import Mettapedia.GSLT.Logic.BagHennessyMilner
 
 /-!
 # Context-labelled native types characterize saturated bisimilarity of a token net
@@ -17,6 +19,9 @@ the language (`nativeFormula`): a possibility beside the tokens `cs` is `◇` wi
 - **A token no rule consumes is inert** (`inert_saturated`): a marking with it is saturated bisimilar to the marking
   without it, so they have the same native types over the net's contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

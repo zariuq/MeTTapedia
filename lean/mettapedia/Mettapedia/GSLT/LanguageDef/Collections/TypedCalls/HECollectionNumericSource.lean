@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericFold
-import Mettapedia.Languages.MeTTa.HE.DeliveredArgumentPackets
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericFold
+public import Mettapedia.Languages.MeTTa.HE.DeliveredArgumentPackets
 
 /-!
 # Typed source ingress for the authored numeric fold
@@ -9,6 +11,8 @@ The selected source equation then captures those operands and runs the common
 minimal-fold control. Addition executes at each iteration; the Undefined
 return still takes its ordinary numeric return cast.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.KR.ConceptOntology.BenchmarkControl
+module
+
+public import Mettapedia.KR.ConceptOntology.BenchmarkControl
+
+@[expose] public section
 
 -- AUTO-GENERATED from mml/conlat_1.miz. Do not edit by hand.
 

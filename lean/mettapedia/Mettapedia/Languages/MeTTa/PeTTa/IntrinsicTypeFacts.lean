@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.UnificationRenaming
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Logic.LP.UnificationRenaming
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Ordered intrinsic PeTTa facts for closed leaf subjects
@@ -23,6 +25,8 @@ separate obligations; this leaf result does not certify that larger family.
 Native allocation, revision maintenance and pointer ownership are outside
 the mathematical source/index comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

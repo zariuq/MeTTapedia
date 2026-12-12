@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.HistoryContextCategory
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
-import Mettapedia.GSLT.Logic.DiscreteReadingCodings
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryContextCategory
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
+public import Mettapedia.GSLT.Logic.DiscreteReadingCodings
 
 /-!
 # The common contextual two-sided history model
@@ -53,6 +55,9 @@ through the observed material readout of `ContextualObservedCoalgebra`.
 profile and the descent criteria are free of `Classical.choice`; the
 dictionaries are built from material pairs and finite chains.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

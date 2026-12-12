@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mettapedia.OSLF.Syntax.BindingScopeEqualizerSizes
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mettapedia.OSLF.Syntax.BindingScopeEqualizerSizes
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Same-hole pruning preserves model size and decreases parameter size
@@ -13,6 +15,8 @@ component of a lexicographic solver measure without falsely claiming that
 tree size decreases. The active interface is finite, not the declaration
 carrier or the signature's sorts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

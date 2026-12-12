@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaEnvelope
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveBinaryBoundary
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaEnvelope
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveBinaryBoundary
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
 
 /-!
 # Actual readback of an opened lambda call
@@ -12,6 +14,9 @@ binary exposure in the opened common world therefore returns the computed
 source successor with the same environments. Closing an arbitrary original
 execution into this world is a separate scoped inversion obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

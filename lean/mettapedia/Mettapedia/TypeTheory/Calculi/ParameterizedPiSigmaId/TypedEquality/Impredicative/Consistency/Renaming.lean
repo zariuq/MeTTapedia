@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
 
 /-!
 # The consistency model read through a renaming of constants
@@ -18,6 +20,8 @@ closed term proves the decoding of a false code (`no_closed_proof_renamed`).
 With the identity renaming this is the fundamental lemma of the consistency
 model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

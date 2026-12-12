@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
 
 /-!
 # Canonical forms for a bag algebra, in the typed reading, in several sorts
@@ -18,6 +20,9 @@ language may have several sorts:
 
 The ambient calculus, with processes and names, is an instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

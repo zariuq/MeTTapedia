@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
 
 /-!
 # Addressable evidence memory
@@ -8,6 +10,8 @@ one provenance relation.  This file fixes the atomic event before counting,
 proves the information lost by aggregation, and separates availability from
 successful routing and direct-target retrieval.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

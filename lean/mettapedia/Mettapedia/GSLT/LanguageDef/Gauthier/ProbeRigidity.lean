@@ -4,8 +4,11 @@
 Finite agreement on a probed prefix does not force extensional equality.  This file keeps the
 witness deliberately small and evaluates it through the real E1 semantics and `EmitsPrefix` layer.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLT
+public import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLT
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierProbeRigidity
 

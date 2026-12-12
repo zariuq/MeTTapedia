@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AnswerReadout
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AnswerReadout
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
 
 /-!
 # Lossless answer transport into actual streaming callers
@@ -9,6 +11,8 @@ basis. Re-entry restores executable values before running the caller. Neither
 printed labels nor resolved values alone replace the original branch packet.
 This is an optional transport interface, not a mandatory evaluator pass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

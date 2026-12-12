@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.CapturedAskCompilation
-import Mettapedia.Machines.Specialization.InterleavedDriving
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.CapturedAskCompilation
+public import Mettapedia.Machines.Specialization.InterleavedDriving
 
 /-!
 # Pricing a compiled question at its entry boundary
@@ -10,6 +12,9 @@ installation of the block, and validation and lookup on entry. This is a work mo
 repeated invocations of one known question, not a statement about wall time or cache hits
 after arbitrary edits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,34 +133,34 @@ namespace Examples
 open Mettapedia.GSLT.Contracts.ReadWindowCuts (Cut)
 open Mettapedia.Machines.VersionedValidation
 
-private def matcher : Matcher Nat Nat Unit :=
+def matcher : Matcher Nat Nat Unit :=
   ⟨(), fun _ term value => if term = value then some () else none, fun _ value => some value⟩
 
-private def question : Condition Nat Nat := ⟨11, 1, []⟩
-private def rule : RuleWithCondition Nat Nat := ⟨⟨PUnit.unit, ⟨[], [], [], [], [11]⟩, []⟩, [question]⟩
-private def rules : List (RuleWithCondition Nat Nat) := [rule]
-private def table : Tabulation Nat Nat := ⟨fun _ _ value => value⟩
-private def replies (n : Nat) : List Nat := List.replicate n 0 ++ [11]
-private def history (n : Nat) : History 0 Unit (List Nat) := fun _ _ => replies n
-private def query : Query Nat Nat Unit Nat Unit (List Nat) := fun _ => .read () .pure
-private def version : Cut 0 → Unit → Nat := fun _ _ => 0
-private theorem fixed (n : Nat) : IsVersioning (history n) id version :=
+def question : Condition Nat Nat := ⟨11, 1, []⟩
+def rule : RuleWithCondition Nat Nat := ⟨⟨PUnit.unit, ⟨[], [], [], [], [11]⟩, []⟩, [question]⟩
+def rules : List (RuleWithCondition Nat Nat) := [rule]
+def table : Tabulation Nat Nat := ⟨fun _ _ value => value⟩
+def replies (n : Nat) : List Nat := List.replicate n 0 ++ [11]
+def history (n : Nat) : History 0 Unit (List Nat) := fun _ _ => replies n
+def query : Query Nat Nat Unit Nat Unit (List Nat) := fun _ => .read () .pure
+def version : Cut 0 → Unit → Nat := fun _ _ => 0
+theorem fixed (n : Nat) : IsVersioning (history n) id version :=
   ⟨fun i _ => Fin.elim0 i, fun i _ _ => Fin.elim0 i⟩
 
-private def captured (n : Nat) :=
+def captured (n : Nat) :=
   StampedAsks.compileKnown matcher table query (history n) id version 0 (fun _ => true) [(rule, ())]
 
-private def answers (n : Nat) : Answers Nat Nat Nat Unit := snapshotAnswers table query (history n 0)
-private def plan (n : Nat) : SpecializedAsks matcher (answers n) := (captured n).cache.retain (fixed n) le_rfl
-private def block (n : Nat) : StaticAsk Nat Unit := StaticAsk.compile matcher (answers n) question ()
+def answers (n : Nat) : Answers Nat Nat Nat Unit := snapshotAnswers table query (history n 0)
+def plan (n : Nat) : SpecializedAsks matcher (answers n) := (captured n).cache.retain (fixed n) le_rfl
+def block (n : Nat) : StaticAsk Nat Unit := StaticAsk.compile matcher (answers n) question ()
 
 private theorem block_shape (n : Nat) : block n = .hit n 11 () [] :=
   StaticAsk.build_rejected_then_hit matcher 11 () () 0 11 [] rfl rfl n
 
-private def start : Config Nat Nat Nat Unit :=
+def start : Config Nat Nat Nat Unit :=
   .solve 1 ⟨[], 0⟩ [.condition question] (PointedMatch.start matcher) .fire .quiescent
 
-private theorem resolves (n : Nat) : (plan n).resolve? question () = some ⟨block n, rfl⟩ := rfl
+theorem resolves (n : Nat) : (plan n).resolve? question () = some ⟨block n, rfl⟩ := rfl
 
 theorem long_rejection_prefix_dispatches (n : Nat) :
     let machine := core matcher (answers n) rules
@@ -170,9 +175,9 @@ theorem long_rejection_prefix_dispatches (n : Nat) :
 
 /-- Example prices: building the block has a fixed cost, each entry checks one cell,
 and running the residual does not repeat any of its candidate tests. -/
-private def prices : Prices := ⟨1, 1, 1, 1, 8, 1, 1⟩
+def prices : Prices := ⟨1, 1, 1, 1, 8, 1, 1⟩
 
-private def checkedCells (n : Nat) : Nat := ((captured n).cache.entries.map fun e => e.2.length).sum
+def checkedCells (n : Nat) : Nat := ((captured n).cache.entries.map fun e => e.2.length).sum
 
 theorem actual_reads_and_stamp_size (n : Nat) : (captured n).queryReads = 1 ∧ checkedCells n = 1 :=
   ⟨rfl, rfl⟩

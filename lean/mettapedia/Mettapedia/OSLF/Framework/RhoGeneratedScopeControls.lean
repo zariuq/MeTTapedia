@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
-import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+public import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
 
 /-!
 # Actual quotient-scope derivation controls
@@ -12,6 +14,9 @@ the actual name eta and unit equations give every name a coinductive witness.
 These controls separate finite derivation, process-origin uniqueness and
 greatest-fixed-point membership on the same source equation quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

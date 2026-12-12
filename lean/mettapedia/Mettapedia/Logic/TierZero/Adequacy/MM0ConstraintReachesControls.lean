@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReaches
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReaches
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingControls
+
+@[expose] public section
 
 /-!
 # Whole-catalog constraint reachability controls
@@ -59,3 +63,5 @@ theorem equal_values_keep_their_multiplicity :
   exact ⟨world, represented, IndexedOccurrences.duplicate_values_need_distinct_occurrences _ represented⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReachesControls
+
+end

@@ -1,5 +1,14 @@
-import Mettapedia.Languages.VibeITP.Presentation.LiteralProgram
-import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.LiteralProgram
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralProgram
+public import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
+import all Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.UInt.Basic
+@[expose] public section
 
 /-!
 # Authored literal encoding and ordered byte lookup
@@ -210,3 +219,5 @@ theorem byteAt_out_of_range (bytes : List UInt8) (index : Nat) (bound : bytes.le
   simpa only [List.getElem?_eq_none bound, encodeByteResult] using byteAt_computes bytes index
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalLiterals
+
+end

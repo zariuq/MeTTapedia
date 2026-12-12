@@ -1,16 +1,22 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOneStepSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipHeadSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipAritySimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCBeginDeclarationSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCArgumentsFinishedSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCRawInputSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCUndefinedInputSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCHoleInputSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedInputSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenInputSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralResultSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedResultSimulation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenResultSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOneStepSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipHeadSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSkipAritySimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCBeginDeclarationSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCArgumentsFinishedSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCRawInputSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCUndefinedInputSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCHoleInputSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedInputSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenInputSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralResultSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedResultSimulation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenResultSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+
+@[expose] public section
 
 /-!
 # Total cold-call-guard realization by generated StructuredC
@@ -295,7 +301,7 @@ structure InvocationRealization
 
 /-- A path from a fresh invocation to an observed return cannot be reflexive:
 the invocation configuration itself is not terminal. -/
-private theorem path_nonempty_of_terminal_observation
+theorem path_nonempty_of_terminal_observation
     {source target : CompileLanguageControl} {endpoint : Pattern}
     (path : ExecutionPath coldGSLT (runControl source) endpoint)
     (observed : terminalControl? endpoint = some target) :
@@ -356,3 +362,5 @@ theorem wrong_target_rejected
 #print axioms wrong_target_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
+
+end

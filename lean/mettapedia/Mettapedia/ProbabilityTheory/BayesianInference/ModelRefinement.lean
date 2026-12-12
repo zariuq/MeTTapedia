@@ -1,12 +1,14 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
-import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
-import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
-import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
+public import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
+public import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Refinement of a finite latent model
@@ -27,6 +29,8 @@ multi-step adaptive bound. Expected information gain under a coarser
 observation, and the carrier comparison for a colliding section, are separate
 statements with their own hypotheses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference.ModelRefinement
 

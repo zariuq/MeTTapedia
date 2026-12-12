@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenContextFixedPoint
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalPresentationEqualityControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenContextFixedPoint
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalPresentationEqualityControls
 
 /-!
 # Chosen fixed points and genuinely changed dependent annotations
@@ -9,6 +11,9 @@ The corresponding native telescope is fixed as well. Two raw contexts
 whose family annotations differ by function eta cannot both already be
 chosen, despite their generated context equation and common presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

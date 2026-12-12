@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
 
 /-!
 # The order in which a relation query emits its answers
@@ -18,6 +20,9 @@ Every answer of a row's argument task belongs to that row
 deterministic, so each row contributes at most one answer
 (`eventual_arguments_length_le_one`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -242,21 +247,6 @@ theorem mem_eventual_start (environment : Environment) (request : Request)
 
 /-! ## Provider rows, in order -/
 
-/-- The argument task that a scanned provider row starts. -/
-def rowArguments {environment : Environment} {request : Request} (frame : RowsFrame environment request)
-    (row : ProviderRow) (found : environment.provider.rows[frame.cursor]? = some row)
-    (checked : checkRow environment.language environment.free request.context.bound frame.signature row = true) :
-    ArgumentsFrame environment request where
-  rowIndex := frame.cursor
-  index := 0
-  assignment := request.initial
-  schemas := request.arguments
-  values := row.values
-  modes := frame.signature.modes
-  origins := []
-  finish := fun final traces held typed => by
-    simpa using TracedQuery.row found frame.signatureFound (checkRow_sound checked) held typed
-
 def RowsFrame.next {environment : Environment} {request : Request} (frame : RowsFrame environment request) :
     RowsFrame environment request := { frame with cursor := frame.cursor + 1 }
 
@@ -340,24 +330,6 @@ theorem eventual_rows_some (environment : Environment) (request : Request)
       simp [RowsFrame.next, rowArguments]
     · rename_i unchecked
       simp [RowsFrame.next]
-
-/-- The original argument machine retains the acquired native table's
-source proof and the offset occurrence index. -/
-def dynamicRowArguments {environment : Environment} {request : Request}
-    (frame : DynamicRowsFrame environment request) (values : List Pattern)
-    (found : frame.rows[frame.cursor]? = some values)
-    (checked : checkRow environment.language environment.free request.context.bound
-      frame.signature ⟨request.relation, values⟩ = true) : ArgumentsFrame environment request where
-  rowIndex := environment.provider.rows.length + frame.cursor
-  index := 0
-  assignment := request.initial
-  schemas := request.arguments
-  values := values
-  modes := frame.signature.modes
-  origins := []
-  finish := fun final traces held typed => by
-    simpa only [List.nil_append] using TracedQuery.dynamicRow frame.registered
-      frame.signatureFound frame.inputs frame.source found (checkRow_sound checked) held typed
 
 def DynamicRowsFrame.next {environment : Environment} {request : Request}
     (frame : DynamicRowsFrame environment request) : DynamicRowsFrame environment request :=

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.StableIteration
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+module
+
+public import Mettapedia.Logic.StableIteration
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
 
 /-!
 # Structural termination of suspended matcher work
@@ -9,6 +11,8 @@ this measure while consuming one actual residual position; the second measure
 counts those positions. Each successor branch is therefore strictly smaller,
 including the continuation that resumes the next bag alternative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Finite prompt-pool selection and frequency diversification
@@ -25,6 +27,8 @@ The prompt tensors, concatenation in Equation 2, learned query/key maps,
 surrogate loss in Equation 5, and empirical continual-learning claims are
 outside this finite selection theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

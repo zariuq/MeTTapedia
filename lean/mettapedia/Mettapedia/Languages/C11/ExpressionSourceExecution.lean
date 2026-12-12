@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ExpressionSourceActions
-import Mettapedia.Languages.C11.ExpressionEventExecution
+module
+
+public import Mettapedia.Languages.C11.ExpressionSourceActions
+public import Mettapedia.Languages.C11.ExpressionEventExecution
 
 /-!
 # Source execution joined to retained integer-expression occurrences
@@ -16,6 +18,8 @@ pure profile still needs separate source rules for general lvalues, branches,
 calls, volatile/external effects and non-integer values. Failed memory
 admission is not classified here as every possible source-level C fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

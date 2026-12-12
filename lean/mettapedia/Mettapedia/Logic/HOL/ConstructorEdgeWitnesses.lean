@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorPositionProgramProofs
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionProgramProofs
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Original-row index witnesses from guarded edges
@@ -8,6 +10,9 @@ Readback preserves the edge's existential index, the original row relation
 and the child's root-index proof. No selected index or functionality axiom
 is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

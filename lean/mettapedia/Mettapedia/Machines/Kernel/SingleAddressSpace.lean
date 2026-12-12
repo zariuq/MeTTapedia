@@ -1,3 +1,5 @@
+module
+
 /-!
 # A capability kernel for a single address space
 
@@ -24,6 +26,8 @@ Main results, for the kernel defined here (`step`):
 `SingleAddressSpaceAsWritten` gives the kernel as SexOS writes it, its counterexamples, and the
 simulation showing that both kernels agree on every operation this one accepts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

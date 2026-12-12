@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Branch-local goals for connection replay and search
@@ -8,6 +10,8 @@ child goals with an extended path; goals already in the agenda keep their
 original paths. A substitution maps every open literal and every stored
 ancestor together.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

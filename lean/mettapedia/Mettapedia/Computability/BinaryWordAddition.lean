@@ -1,5 +1,7 @@
-import Mettapedia.Computability.BinaryStackArithmetic
-import Mettapedia.Computability.WordEqualityMachine
+module
+
+public import Mettapedia.Computability.BinaryStackArithmetic
+public import Mettapedia.Computability.WordEqualityMachine
 
 /-!
 # Addition of binary words by finite stack control
@@ -9,6 +11,8 @@ outside the bit alphabet. Carry propagation, high-zero removal, restoration
 and refused-input cleanup operate on physical stacks. Successful outputs use
 only bit symbols; a delimiter in the output is an explicit refusal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

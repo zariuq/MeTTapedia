@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
 
 /-!
 # Occurrence steps with a shared equation store
@@ -14,6 +17,8 @@ This file defines the atomic operation on already freshened rule instances.
 It does not implement rule-schema freshening, a higher-order solver, or a
 native engine. Reads may share an occurrence; consumption may not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,7 +37,8 @@ inductive Quantifier where
   | any
   /-- No present row matches. -/
   | none
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Quantifier
 
 namespace Quantifier
 

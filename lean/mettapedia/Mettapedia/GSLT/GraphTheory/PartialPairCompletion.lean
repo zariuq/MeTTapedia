@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStages
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStages
 
 /-!
 # Canonical completion of a partial pair
@@ -10,6 +12,8 @@ independent of representatives and injective on full finite inputs.
 This construction does not establish the weak-product interpretation or
 theory-intersection results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.Completion
 

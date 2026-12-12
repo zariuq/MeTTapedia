@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
 
 /-!
 # Preparing the native resolution agenda from two held chains
@@ -10,6 +12,9 @@ base is pushed on top of that. The result is therefore exactly
 the base in its original order followed by the local equations
 in issuance order. Their source chains never change.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.FunctionFree
-import Mettapedia.Logic.LP.FunctionFreeEvaluation
-import CertifyingDatalog.Datalog.Grounding
-import CertifyingDatalog.Datalog.Basic
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mettapedia.Logic.LP.FunctionFreeEvaluation
+public import CertifyingDatalog.Datalog.Grounding
+public import CertifyingDatalog.Datalog.Basic
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Bridge: LP Function-Free ↔ CertifyingDatalog (Real Import)
@@ -26,6 +28,8 @@ Use `List.ofFn` / `List.getElem_ofFn` for Fin↔List bridges.
 - Tantow et al., *Certifying Datalog Reasoning in Lean 4*, ITP 2025
   Source: `Mettapedia/external/CertifyingDatalog/`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

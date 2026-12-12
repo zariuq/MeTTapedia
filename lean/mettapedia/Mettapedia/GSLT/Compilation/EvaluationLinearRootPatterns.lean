@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Control.ValueRootPartition
-import Mettapedia.GSLT.Control.PatternTerms
-import Mettapedia.OSLF.MeTTaIL.LinearMatch
+module
+
+public import Mettapedia.GSLT.Control.ValueRootPartition
+public import Mettapedia.GSLT.Control.PatternTerms
+public import Mettapedia.OSLF.MeTTaIL.LinearMatch
 
 /-! # Sorted linear shapes at the rule matcher
 
@@ -8,6 +10,9 @@ The shape forgets metavariable names. Checking their distinctness recovers
 the precise native matching multiplicity, and the original bindings rebuild
 the matched subterm in any enclosing environment that preserves them.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.LinearRootPatterns
 open Mettapedia.OSLF.MeTTaIL Syntax Match
@@ -133,6 +138,7 @@ end Mettapedia.GSLT.Compilation.LinearRootPatterns
 
 namespace Mettapedia.GSLT.Compilation.LinearRootPatterns
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
+open Control (Shape)
 
 theorem child_shape {ps ss} (parsed : shapes ps = some ss) (q : Pattern) (member : q ∈ ps) :
     ∃ sh, shape q = some sh := by
@@ -181,19 +187,54 @@ theorem prepend_fresh (k : String) (outer : Pattern) (b : Bindings) (p : Pattern
 def outcomes (r : RewriteRule) (term : Pattern) :=
   (matchRule r term).filterMap (ruleReduct? r)
 
+private theorem binderFree_args (args : List Pattern) (free : ∀ t ∈ args, binderFree t = true) :
+    binderFreeList args = true := by
+  induction args with
+  | nil => rfl
+  | cons first rest ih =>
+    exact Bool.and_eq_true_iff.mpr ⟨free first List.mem_cons_self,
+      ih (fun t h => free t (List.mem_cons_of_mem _ h))⟩
+
+theorem binderFree_of_shape {p : Pattern} {s : Shape String} (read : shape p = some s) : binderFree p = true := by
+  induction p using Pattern.inductionOn generalizing s with
+  | hfvar => rfl
+  | happly c ps ih =>
+    obtain ⟨ss,parsed,_⟩ := Option.bind_eq_some_iff.mp read
+    apply binderFree_args
+    intro child member
+    obtain ⟨sub,valid⟩ := child_shape parsed child member
+    exact ih child member valid
+  | _ => cases read
+
+theorem keepsCaptures_of_shape {r : RewriteRule} {s : Shape String} (lhs : shape r.left = some s)
+    (quiet : r.premises = []) : keepsCaptures (captureSites r) r.right = true :=
+  keepsCaptures_of_premiseFree quiet (binderFree_of_shape lhs)
+
 theorem outcomes_plain (r : RewriteRule) (term : Pattern) {s} (plain : r.bindings = none)
-    (capture : leftByCapture r = true) (rhs : shape r.right = some s) :
+    (capture : leftByCapture r = true) (kept : keepsCaptures (captureSites r) r.right = true)
+    (rhs : shape r.right = some s) :
     outcomes r term = (matchPattern r.left term).map (fun b => applyBindings b r.right) := by
-  simp only [outcomes,matchRule_eq_matchPattern capture,ruleReduct?_of_undeclared plain,scoped_zero _ _ _ rhs,
-    List.filterMap_eq_map']
+  simp only [outcomes,matchRule_eq_matchPattern capture,ruleReduct?_of_undeclared plain kept,
+    scoped_zero _ _ _ rhs,List.filterMap_eq_map']
 
 theorem outcomes_count (r : RewriteRule) {s z} (lhs : shape r.left = some s)
-    (rhs : shape r.right = some z) (plain : r.bindings = none) (capture : leftByCapture r = true) (linear : r.left.freeFvarNames.Nodup) (t : Pattern) :
+    (rhs : shape r.right = some z) (plain : r.bindings = none) (capture : leftByCapture r = true)
+    (quiet : r.premises = []) (linear : r.left.freeFvarNames.Nodup) (t : Pattern) :
     (outcomes r t).length = if fits s t then 1 else 0 := by
-  rw [outcomes_plain r t plain capture rhs,List.length_map]
+  rw [outcomes_plain r t plain capture (keepsCaptures_of_shape lhs quiet) rhs,List.length_map]
   have read := pattern_read r.left t s lhs linear
   generalize fits s t = flag at read ⊢
   generalize matchPattern r.left t = rows at read ⊢
   cases read <;> rfl
+
+def scopeEscape : RewriteRule :=
+  ⟨"escape",[("x",.base "T")],[],.lambda none (.fvar "x"),.fvar "x",none⟩
+
+/-- A successful match can carry a bound variable that cannot move to the
+outer level. Treating every match as a reduct would publish that value. -/
+theorem scopeEscape_blocked :
+    matchRule scopeEscape (.lambda none (.bvar 0)) ≠ [] ∧
+      outcomes scopeEscape (.lambda none (.bvar 0)) = [] := by
+  decide
 
 end Mettapedia.GSLT.Compilation.LinearRootPatterns

@@ -11,9 +11,14 @@ Main exports:
   RepresentativeProductActivation.activeProductRelates,
   ActiveProductRelates.afterAdministrativeStep
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeProductActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeProductActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCoreAdequacy
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologActivatedProductStepBridge
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassSearch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosurePlan
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassSearch
+
+@[expose] public section
 
 /-! Native closure frames retain the same compiled plan, contextual binding
 readouts and raw class receipts used by the common execution machinery. -/
@@ -14,12 +18,6 @@ open Mettapedia.GSLT.LanguageDef CettaWire
 open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL
 
-def metadataTerm (prepared : Executable.Prepared) : Term := encodeList (fun (ordinal,clause) =>
-  .application "SnapshotClause" [.natural ordinal,
-    encodeList (fun name => .application "SnapshotVariable" [.string name,.string (Join.logicalVariable name)])
-      (DerivationIdentity.clauseVariables clause),.natural clause.positiveAtoms.length])
-    (LPBridge.numberedClauses prepared.source)
-
 def keyTerm (key : Key) : Term := .application "SnapshotKey" [.natural key.statementIndex,
   encodeList (fun (name,value) => .application "Binding" [.string name,InferenceCettaWire.encodePattern value]) key.grounding,
   encodeList InferenceCettaWire.encodePattern key.premises]
@@ -27,12 +25,6 @@ def keyTerm (key : Key) : Term := .application "SnapshotKey" [.natural key.state
 def epochTerm (epoch : Epoch) : Term := .application "SnapshotEpoch" [.natural epoch.ordinal,
   encodeList InferenceCettaWire.encodePattern epoch.facts,
   encodeList CompleteExecution.classReceiptTerm epoch.receipts]
-
-def spec (prepared : Executable.Prepared) (facts : List Pattern) : CompleteEmission.Spec :=
-  ⟨Executable.plan prepared facts,[],.base "DlStatement",.standard⟩
-
-def standardTerm (prepared : Executable.Prepared) : Term :=
-  StandardWire.commitTerm (Executable.plan prepared []) .standard (CompleteEmission.table (spec prepared []))
 
 def machineTerm (prepared : Executable.Prepared) (machine : Machine prepared) : Term :=
   match machine.fault with
@@ -53,3 +45,5 @@ def resultTerm (prepared : Executable.Prepared) (machine : Machine prepared) : T
       .natural machine.round,encodeList InferenceCettaWire.encodePattern machine.facts,encodeList keyTerm machine.keys]
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR.ClosureMachine
+
+end

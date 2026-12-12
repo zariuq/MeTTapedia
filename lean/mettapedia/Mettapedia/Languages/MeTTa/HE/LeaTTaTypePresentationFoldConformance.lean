@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.SelectionEquivariance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationPrincipalAlpha
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.SelectionEquivariance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationExactConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationPrincipalAlpha
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -594,3 +599,5 @@ theorem TypePresentationPermutationState.composeScopedRuntime
 
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationFoldConformance
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+module
+
+public import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 
 /-!
 # Categories of certified theories and certified translations
@@ -23,6 +25,9 @@ two conservative realizations of the same guest agree on translated scope and
 meaning.  Certificate representation and execution cost are deliberately not
 part of that theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

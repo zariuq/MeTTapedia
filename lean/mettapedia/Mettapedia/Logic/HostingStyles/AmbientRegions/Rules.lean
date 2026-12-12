@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Language
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Language
 
 /-!
 # The rewrites of the two presentations, read on patterns
@@ -20,6 +22,9 @@ the earlier modules are the same facts for the evaluator of the ambient
 family and for the matching evaluator; they are stated again here because the
 evaluator is another one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

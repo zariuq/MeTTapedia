@@ -1,6 +1,36 @@
-import Mettapedia.Languages.HOLLight.IndexedRegisteredFamilyModels
-import Mettapedia.Languages.HOLLight.SourceProfileModelsControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+module
+
+public import Mettapedia.Languages.HOLLight.IndexedRegisteredFamilyModels
+public import Mettapedia.Languages.HOLLight.SourceProfileModelsControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+
+public meta import Mettapedia.Languages.HOLLight.IndexedRegisteredFamilyModels
+import all Mettapedia.Languages.HOLLight.IndexedRegisteredFamilyModels
+public meta import Mettapedia.Languages.HOLLight.SourceProfileModelsControls
+import all Mettapedia.Languages.HOLLight.SourceProfileModelsControls
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Source-parameter and indexed-family interpretation controls
@@ -158,3 +188,5 @@ end Families
 #print axioms Families.empty_vector_guard_retained
 
 end Mettapedia.Languages.HOLLight.IndexedFamilyModelControls
+
+end

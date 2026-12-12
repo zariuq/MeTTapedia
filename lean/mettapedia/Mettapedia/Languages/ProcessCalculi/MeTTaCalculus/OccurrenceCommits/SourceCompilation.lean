@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceMatching
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceMatching
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 
 /-!
 # From transform sources to ground commits
@@ -77,6 +79,8 @@ its rows do not clash (`noClash_of_linear_sum`), and `Waves.every_serializable_i
 `every` commit agrees with a serialization of its rows exactly when their precedence relation is
 acyclic (`every_commit_serializable_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

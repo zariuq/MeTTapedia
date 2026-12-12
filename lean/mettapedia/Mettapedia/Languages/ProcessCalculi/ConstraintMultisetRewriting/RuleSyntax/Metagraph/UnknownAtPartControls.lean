@@ -1,18 +1,23 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnknownAtPart
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnknownAtPart
 
 /-! # The same selected unknown can wait, bind, or become settled
 A tell for a different variable does not decide the ask. A recursive term
 fails the finite-tree occurs check; printing a variable is not authority
 to instantiate it. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnknownAtPart.Controls
 open Mettapedia.Logic.LP
-private abbrev sig : LPSignature := ⟨Bool,Nat,Empty,Empty.elim,Unit,fun _ => 1⟩
-private abbrev x : Term sig := .var 0
-private abbrev y : Term sig := .var 1
-private abbrev a : Term sig := .const true
-private abbrev b : Term sig := .const false
+abbrev sig : LPSignature := ⟨Bool,Nat,Empty,Empty.elim,Unit,fun _ => 1⟩
+abbrev x : Term sig := .var 0
+abbrev y : Term sig := .var 1
+abbrev a : Term sig := .const true
+abbrev b : Term sig := .const false
 
-private def result : Option (Answer sig) → Nat
+def result : Option (Answer sig) → Nat
   | none => 0 | some .inconsistent => 1 | some .incompatible => 2
   | some .settled => 3 | some .pending => 4
   | some (.binding f) => if f 0 = a then 5 else 6

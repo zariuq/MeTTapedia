@@ -1,13 +1,15 @@
-import Mettapedia.Logic.TierZero.ScopedBinders
-import Mettapedia.Logic.TierZero.ScopedChaining
-import Mettapedia.Logic.TierZero.ScopedConnection
-import Mettapedia.Logic.TierZero.ScopedConnectionFO
-import Mettapedia.Logic.TierZero.ScopedLeanEquality
-import Mettapedia.Logic.TierZero.ScopedMetagraph
-import Mettapedia.Logic.TierZero.ScopedOccurrences
-import Mettapedia.Logic.TierZero.ScopedPresentations
-import Mettapedia.Logic.TierZero.ScopedSharing
-import Mettapedia.Logic.TierZero.LocalAssumptionAdequacy
+module
+
+public import Mettapedia.Logic.TierZero.ScopedBinders
+public import Mettapedia.Logic.TierZero.ScopedChaining
+public import Mettapedia.Logic.TierZero.ScopedConnection
+public import Mettapedia.Logic.TierZero.ScopedConnectionFO
+public import Mettapedia.Logic.TierZero.ScopedLeanEquality
+public import Mettapedia.Logic.TierZero.ScopedMetagraph
+public import Mettapedia.Logic.TierZero.ScopedOccurrences
+public import Mettapedia.Logic.TierZero.ScopedPresentations
+public import Mettapedia.Logic.TierZero.ScopedSharing
+public import Mettapedia.Logic.TierZero.LocalAssumptionAdequacy
 
 /-! # Presentations of persistent scoped inference on Transform
 
@@ -50,6 +52,8 @@ its introduction-and-hypothesis fragment. The physical rules proved here use
 persistent reads. Stateful clients with destructive effects require an additional
 relation on occurrence lifetimes and commits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Options

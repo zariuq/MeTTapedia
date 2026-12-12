@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedPredicateInduction
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.IndexedPredicateInduction
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!+# Retaining an index while adding membership and motive evidence
 
@@ -8,6 +10,8 @@ An existential root witness is transformed in its own scope. The family
 predicate is arbitrary, so a shared certificate can later be instantiated
 with the actual least predicate without rebuilding its logical derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -17,10 +17,15 @@ Main exports:
   GlobalCertifiedPrefix,
   GlobalCertifiedPrefix.scheduledSuccessThenAdministrative
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessCarrierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFailureRebasePrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedUnifyTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessCarrierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFailureRebasePrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAssertionTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedUnifyTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledSuccessPrefixBridge
 

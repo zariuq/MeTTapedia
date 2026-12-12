@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.RecursiveSpacePredicate
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSourceReadback
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
+module
+
+public import Mettapedia.Logic.HOL.RecursiveSpacePredicate
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSourceReadback
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
 
 /-!
 # Primitive proof production for guarded recursive-space predicates
@@ -12,6 +14,9 @@ monotonicity and fixed-point proofs. Both compile to the existing primitive
 checker with an empty axiom policy. The datatype-specific guard definitions
 remain separate source inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceInferenceMaterial
-import Mettapedia.GSLT.Core.ProgrammableSpaceInferenceControls
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialInstances
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialFamilies
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceInferenceMaterial
+public import Mettapedia.GSLT.Core.ProgrammableSpaceInferenceControls
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialInstances
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialFamilies
+
+import all Mettapedia.GSLT.Logic.ProgrammableSpaceInferenceMaterial
+import all Mettapedia.GSLT.Core.ProgrammableSpaceInferenceControls
+import all Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialInstances
+import all Mettapedia.GSLT.Logic.ProgrammableSpaceMaterialFamilies
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Infinite material support and nonconstant execution fibres
@@ -34,7 +67,7 @@ theorem every_finite_prefix_misses_a_material_member (tick : Nat) :
       naturals.reading (tick + 1) ∉ prefixValue naturals growing tick := by
   refine ⟨growing_material_contains_every_natural _, ?_⟩
   exact fun present => (each_prefix_has_a_new_fact tick).1
-    ((fact_member_iff naturals (growing.facts tick) (tick + 1)).mp present)
+    ((fact_member_iff naturals (· ∈ growing.facts tick) (tick + 1)).mp present)
 
 theorem infinite_material_support_never_finishes (tick : Nat) :
     prefixValue naturals growing tick ≠ eventual naturals growing := by
@@ -97,3 +130,5 @@ theorem fabricated_rewrite_is_excluded :
   cases admitted
 
 end Mettapedia.GSLT.ProgrammableSpaceMaterialControls
+
+end

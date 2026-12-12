@@ -13,11 +13,14 @@ particular, scalar E1 commutativity does not transfer to memo lists because E2
 retains the left operand's tail; explicit counterexamples below keep those flags
 off in the runtime export.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.InternedNames
-import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLT
-import Mettapedia.GSLT.LanguageDef.Gauthier.E2
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.InternedNames
+public import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLT
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E2
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSkeleton
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstraction
-import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstraction
+public import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
 
 /-!
 # Equation boundaries for variable abstraction
@@ -10,6 +12,8 @@ authored collapsing-schema example. Empty equations retain the distinction
 between a variable and a constant. Binder controls keep the scope and
 metavariable argument positions explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

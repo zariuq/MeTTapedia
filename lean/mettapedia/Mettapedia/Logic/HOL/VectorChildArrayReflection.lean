@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.ActiveArrayMembership
-import Mettapedia.Logic.HOL.VectorChildArrayBoundary
-import Mettapedia.Logic.HOL.IndexedVectorPredicateLifting
-import Mettapedia.Logic.HOL.IndexedVectorPositionBounds
-import Mettapedia.Logic.HOL.MixedPositionCoverage
+module
+
+public import Mettapedia.Logic.HOL.ActiveArrayMembership
+public import Mettapedia.Logic.HOL.VectorChildArrayBoundary
+public import Mettapedia.Logic.HOL.IndexedVectorPredicateLifting
+public import Mettapedia.Logic.HOL.IndexedVectorPositionBounds
+public import Mettapedia.Logic.HOL.MixedPositionCoverage
 
 /-!
 # Recovering field predicates from the actual mixed child array
@@ -13,6 +15,9 @@ membership proof back to that same element. Relational vector induction then
 recovers the vector field predicate. Leading and trailing fields use their
 own array equations. No child identity is inferred from equality of indices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

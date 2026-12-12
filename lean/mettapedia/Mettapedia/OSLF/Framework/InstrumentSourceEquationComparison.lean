@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentSourceRelativePushout
-import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentSourceRelativePushout
+public import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
 
 /-!
 # Source contexts in the independently generated unary-unit quotient
@@ -10,6 +12,8 @@ from the independently earned term/context normalization roundtrips. The
 literal IPO comparison retains every source bound and both actual context
 maps, rather than replacing contexts by their ground actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

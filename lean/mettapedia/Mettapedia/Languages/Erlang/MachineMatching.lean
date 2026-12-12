@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MachineUtilities
+module
+
+public import Mettapedia.Languages.Erlang.MachineUtilities
 
 /-!
 # The machine's matching judgments
@@ -10,6 +12,9 @@ two read the identity profile alike. Both combines the matches of two parts of a
 dispatch group whose first match computes its function (`…_dispatches`), whose arms are sound (`…_sound`) and whose
 lowered rules make every step relation closed under the groups and the primitives module answer it (`…_complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

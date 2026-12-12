@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Lumping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.OnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Lumping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.OnTheStep
 
 /-!
 # Certificates on classes: a checked lumping and a certificate of the quotient
@@ -29,6 +31,9 @@ its prefixpoint at two classes decides the distance of every pair of states in t
 certificate on classes of the region's chain bounds the region's behavioural metric
 (`classCheck_sound_region`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

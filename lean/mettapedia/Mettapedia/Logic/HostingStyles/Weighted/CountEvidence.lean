@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.QueryCounts
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.QueryCounts
 
 /-!
 # Duplicating a match doubles an observation
@@ -10,6 +12,8 @@ turns one call to `Counts.revise` into two positive observations.
 revised state. Pooling the fibre back, by undoing the doubling, makes the two
 orders agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

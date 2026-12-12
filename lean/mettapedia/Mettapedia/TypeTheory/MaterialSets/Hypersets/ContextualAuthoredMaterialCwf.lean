@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialFamilies
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.TypeTheory.ContextualIdentityTypes
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
-import Mettapedia.TypeTheory.ContextualSumComparison
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialFamilies
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+public import Mettapedia.TypeTheory.ContextualSumComparison
 
 /-!
 # The constructive authored material CwF
@@ -19,6 +21,9 @@ They are not native higher identity or equality-reflection rules. The graph
 bound for each authored type is the original small receipt bound, while
 contexts, global sections and formation codes may be wider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

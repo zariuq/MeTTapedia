@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
-import Mettapedia.Machines.TIsa.Derivation.AnswerTable
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTable
 
 /-!
 # Searching physical selections at a symbolic opening
@@ -9,6 +11,8 @@ distinct and not read; read ports may share occurrences. Outputs and
 the fresh opening are already allocated. The enumerator neither
 assumes ground labels nor tests a guard against a partial selection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,38 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Primitives
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Primitives
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+public import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+import all Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Primitives
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+import all Mettapedia.Tools.KernelReflexivity
 
 /-! Native execution of original general-premise codecs, checkers, and administrative operations. -/
+
+
+@[expose] public section
 
 set_option Elab.async false
 set_option autoImplicit false
@@ -34,15 +59,15 @@ open GeneralPremise (Environment)
 open GeneralPremise.Execution (Goal Result StepCall Continuation Task Obligation)
 open scoped ProgramQuotation
 
-private def preparedSource : Program := RuleExecutionProgram.premiseAssignmentProgram
+def preparedSource : Program := RuleExecutionProgram.premiseAssignmentProgram
 
-private def preparedMachine : Program := RuleExecutionProgram.premiseAdministrationProgram
+def preparedMachine : Program := RuleExecutionProgram.premiseAdministrationProgram
 
-private def preparedEnvironment : Program := RuleExecutionProgram.premiseEnvironmentProgram
+def preparedEnvironment : Program := RuleExecutionProgram.premiseEnvironmentProgram
 
-private def preparedGround : Program := RuleExecutionProgram.premiseGroundProgram
+def preparedGround : Program := RuleExecutionProgram.premiseGroundProgram
 
-private def preparedProgram : Program :=
+def preparedProgram : Program :=
   ((preparedSource.append preparedMachine).append preparedEnvironment).append preparedGround
 
 def Base.runtime : Program := RuleExecutionProgram.program.append preparedProgram
@@ -68,9 +93,11 @@ def Base.library : BridgeKit.Library :=
     "gslt:premise:ground-at",
     "gslt:premise:ground-list-at"]⟩
 
+attribute [local cbv_eval] MeTTailCore.MeTTaIL.Match.startsWithChars in
+set_option cbv.maxSteps 1500000 in
 /-- The rule execution program defines and calls no prepared operation, and the prepared fragments define and
 declare only their own operations. -/
-theorem Base.library_checked : Base.library.check = true := by decide +kernel
+theorem Base.library_checked : Base.library.check = true := by cbv
 
 theorem Base.library_runtime : Base.runtime = Base.library.runtime := rfl
 
@@ -249,7 +276,7 @@ private def lookupCases : SpaceSemantics.Cases :=
    (Base.v "bad", .symbol "None")]
 private theorem lookup_shape : (equation .typeLookup).body =
     Base.a "case" [Base.v "context", .expression (lookupCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem type_context_lookup_returns (state : State) (name : String) (context : List (String × TypeExpr)) :
     PureReturns Base.runtime [] state
@@ -333,7 +360,7 @@ theorem type_context_lookup_derivation_iff (state after : State) (name : String)
 abbrev Base.typesTerm (types : List TypeExpr) : Term :=
   encodeList InferenceCettaWire.AuthoredRule.typeTerm types
 abbrev Base.patternsTerm (patterns : List Pattern) : Term := InferenceCettaWire.encodePatterns patterns
-private abbrev assignmentTerm (assignment : Assignment) : Term :=
+abbrev assignmentTerm (assignment : Assignment) : Term :=
   RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm assignment
 private abbrev naturalsTerm (indices : List Nat) : Term := encodeList Term.natural indices
 
@@ -343,7 +370,7 @@ def contextTerm (context : GeneralPremise.Context) : Term :=
     InferenceCettaWire.AuthoredRule.bindingSpecTerm context.spec, Base.typesTerm context.bound,
     .natural context.premiseIndex, .natural context.quantifierDepth]
 
-private def readNatural? : Term → Option Nat
+def readNatural? : Term → Option Nat
   | .natural value => some value
   | _ => none
 
@@ -570,11 +597,11 @@ def stateTerm {environment : Environment} {outer : Goal} (state : GeneralPremise
 
 
 abbrev Base.number (value : Nat) : Atom := Base.encoded (.natural value)
-private abbrev contextValue (context : GeneralPremise.Context) : Atom := Base.encoded (contextTerm context)
-private abbrev goalValue (goal : Goal) : Atom := Base.encoded (goalTerm goal)
-private abbrev continuationValue {env : Environment} {goal outer : Goal}
+abbrev contextValue (context : GeneralPremise.Context) : Atom := Base.encoded (contextTerm context)
+abbrev goalValue (goal : Goal) : Atom := Base.encoded (goalTerm goal)
+abbrev continuationValue {env : Environment} {goal outer : Goal}
     (continuation : Continuation env goal outer) : Atom := Base.encoded (continuationTerm continuation)
-private abbrev expansionValue {env : Environment} {outer : Goal}
+abbrev expansionValue {env : Environment} {outer : Goal}
     (expansion : GeneralPremise.Scheduler.Expansion (Task env outer) (Result env outer) Obligation) : Atom :=
   Base.encoded (encodeOption expansionTerm (some expansion))
 
@@ -612,10 +639,10 @@ private def contextCaptured (context : GeneralPremise.Context) (caller : Subst) 
 
 private theorem context_next_shape : (equation .next).body =
     Base.a "case" [Base.v "context", .expression (contextNextCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 private theorem context_quantified_shape : (equation .quantified).body =
     Base.a "case" [Base.v "context", .expression (contextQuantifiedCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 private theorem context_template (arguments : List Atom)
     (children : ∀ child ∈ arguments, PureData.Template Base.runtime child) :
     PureData.Template Base.runtime (Base.a "PremiseContext" arguments) :=
@@ -690,7 +717,7 @@ theorem context_quantified_returns (state : State) (context : GeneralPremise.Con
 #print axioms context_next_returns
 #print axioms context_quantified_returns
 
-private abbrev assignmentValue (assignment : Assignment) : Atom := Base.encoded (assignmentTerm assignment)
+abbrev assignmentValue (assignment : Assignment) : Atom := Base.encoded (assignmentTerm assignment)
 abbrev Base.patternValue (pattern : Pattern) : Atom := Base.encoded (InferenceCettaWire.encodePattern pattern)
 abbrev Base.specValue (spec : RuleBindingSpec) : Atom := Base.encoded (InferenceCettaWire.AuthoredRule.bindingSpecTerm spec)
 abbrev Base.ruleValue (rule : RewriteRule) : Atom := Base.encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
@@ -733,7 +760,7 @@ private def assignmentCases : SpaceSemantics.Cases :=
       Base.v "rest"], assignmentDependencyRead), (Base.v "bad", Effects.boolean false)]
 private theorem assignment_shape : (equation .assignment).body =
     Base.a "case" [Base.v "assignment", .expression (assignmentCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem typesTerm_equal (first second : List TypeExpr) : Base.typesTerm first = Base.typesTerm second ↔ first = second := by
   constructor
@@ -1219,7 +1246,7 @@ def evaluationFreeContext (environment : Environment) : Goal → List (String ×
 #print axioms context_quantified_captured_returns
 
 
-private abbrev resultValue {environment : Environment} {goal : Goal}
+abbrev resultValue {environment : Environment} {goal : Goal}
     (result : Result environment goal) : Atom := Base.encoded (resultTerm result)
 private abbrev eventValue (event : GeneralPremise.Event) : Atom := Base.encoded (eventTerm event)
 private abbrev eventsValue (events : List GeneralPremise.Event) : Atom := Base.encoded (eventsTerm events)
@@ -1316,7 +1343,7 @@ private def deliverCases : SpaceSemantics.Cases :=
       Base.caseData (Base.v "result") deliverSearchedRootCases), (Base.v "unsupported", .symbol "None")]
 
 private theorem deliver_shape : (equation .deliver).body = Base.caseData (Base.v "continuation") deliverCases := by
-  decide +kernel
+  kernel_reflexivity
 
 private def machineDataHeads : List String :=
   ["Some", "LCons", "PremiseExpansion", "PremiseEvaluate", "PremiseDeliver", "PremiseResult",
@@ -1333,7 +1360,7 @@ private theorem machine_data_template (head : String) (arguments : List Atom)
   have checked : machineDataHeads.all (fun name => decide
       ((ioHead name || StdLib.known name || Base.runtime.equations.any (·.head == name)) = false ∧
         name ∉ ["let", "let*", "case", "if", "collapse", "superpose", "empty", "quote", "unique", "match"])) = true := by
-    decide +kernel
+    kernel_reflexivity
   have row := List.all_eq_true.mp checked head supported
   rw [decide_eq_true_eq] at row
   exact .constructor head arguments row.1 row.2 children
@@ -1824,7 +1851,7 @@ private def evaluateCases : SpaceSemantics.Cases :=
     (Base.a "StepsGoal" [Base.v "bound", Base.v "type", Base.v "source", Base.v "limit"], evaluateStepsData), (Base.v "unsupported", .symbol "None")]
 
 private theorem evaluate_shape : (equation .evaluate).body = Base.caseData (Base.v "goal") evaluateCases := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- The ordered premise-list transition enters precisely its first premise,
 or schedules the original empty-list result. -/
@@ -1979,7 +2006,7 @@ private theorem quantified_cons_shape : evaluateQuantifiedConsBody =
       .expression [Base.v "local", Base.a "gslt:premise:scope-local-value" [Base.v "ambient", Base.v "element"]],
       .expression [Base.v "assignment", Base.a "gslt:premise:scope-bind" [Base.v "parameter", Base.v "local", Base.v "initial"]],
       .expression [Base.v "quantified", Base.a "gslt:premise:context-quantified" [Base.v "context"]]],
-      evaluateQuantifiedCheckData] := by decide +kernel
+      evaluateQuantifiedCheckData] := by kernel_reflexivity
 
 /-- Entering a quantified body validates every retained capture, including
 its newly bound element. A failed check records the original obligation. -/
@@ -2123,7 +2150,7 @@ private def evaluateForAllCollectionCases : SpaceSemantics.Cases :=
 private theorem forall_body_shape : evaluateForAllBody =
     Base.a "let" [Base.v "ambient", Base.a "gslt:automata:length" [Base.v "bound"],
       Base.caseData (Base.a "gslt:premise:scope-collection" [Base.v "ambient", Base.v "initial", Base.v "collection"])
-        evaluateForAllCollectionCases] := by decide +kernel
+        evaluateForAllCollectionCases] := by kernel_reflexivity
 
 private theorem evaluate_forall_none_eq (env : Environment) (outer : Goal)
     (context : GeneralPremise.Context) (collection parameter : String) (body : Premise)
@@ -2300,7 +2327,7 @@ private def expandCases : SpaceSemantics.Cases :=
       Base.a "gslt:premise:machine-deliver" [Base.v "result", Base.v "continuation"]),
     (Base.a "PremiseScanChildren" [Base.v "bound", Base.v "type", Base.v "source", Base.v "limit", Base.v "cursor", Base.v "continuation"], scanBody),
     (Base.v "unsupported", .symbol "None")]
-private theorem expand_shape : (equation .expand).body = Base.caseData (Base.v "task") expandCases := by decide +kernel
+private theorem expand_shape : (equation .expand).body = Base.caseData (Base.v "task") expandCases := by kernel_reflexivity
 
 private theorem natural_lt_returns (caller : Subst) (state : State) (left right : Nat)
     (one two : String)
@@ -2907,7 +2934,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching GeneralPremis
 open PremiseOperationsExecution.GeneralExecution
   (contextTerm signatureTerm queryRequestTerm queryObligationTerm)
 
-private abbrev assignmentTerm := RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm
+abbrev assignmentTerm := RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm
 
 /-- The name table and bare premise environment carried by interpreted matching. -/
 def interpretedEnvironmentTerm (names : List String) (core : Term) : Term :=
@@ -2918,7 +2945,7 @@ def interpretedLibrary : BridgeKit.Library :=
   ⟨{ equations := [], declarations := [] }, RuleExecutionProgram.interpretedPremiseProgram, ["gslt:"]⟩
 
 set_option maxRecDepth 100000 in
-theorem interpreted_checked : interpretedLibrary.check = true := by decide +kernel
+theorem interpreted_checked : interpretedLibrary.check = true := by kernel_reflexivity
 
 theorem interpreted_runtime : interpretedLibrary.runtime = RuleExecutionProgram.interpretedPremiseProgram := by kernel_reflexivity
 
@@ -2945,7 +2972,7 @@ private local instance scopedPrimitiveEquationEq : DecidableEq SpaceSemantics.Eq
     cases same
     exact ⟨rfl, rfl, rfl⟩
 
-private def scopedPrimitiveExcluded : List String := ["gslt:premise:query-expand-in", "gslt:rule:site-replacement-represented", "gslt:rule:job-finish-root", "gslt:premise:machine-expand-in", "gslt:premise:machine-tick", "gslt:premise:machine-run"]
+def scopedPrimitiveExcluded : List String := ["gslt:premise:query-expand-in", "gslt:rule:site-replacement-represented", "gslt:rule:job-finish-root", "gslt:premise:machine-expand-in", "gslt:premise:machine-tick", "gslt:premise:machine-run"]
 
 def scopedPrimitiveHeads (head : String) : Bool :=
   !scopedPrimitiveExcluded.contains head && !head.startsWith "gslt:premise:matching-" &&
@@ -3120,14 +3147,14 @@ structure MatchingOperations (program : SpaceSemantics.Program)
     (matcher : MatchingExecution) (codec : MatchingCodec matcher)
     (profile : Term) (requestReady : GeneralScopedMatchMachine.Request → Prop)
     (stateReady : matcher.State → Prop) (valueReady : Pattern → Prop) : Prop where
-  start : ∀ host query, requestReady query →
+  start : ∀ host query, requestReady query → (scope : Option MatchingScope := none) →
     Eval.PureReturns program [] host (WireKit.apply "gslt:premise:matching-start"
       [WireKit.encoded profile, WireKit.encoded (RuleInstantiationExecution.GeneralExecution.matcherRequestTerm query)])
-      host (WireKit.encoded (codec.stateTerm (matcher.start query)))
-  tick : ∀ host query machine, stateReady machine →
+      host (WireKit.encoded (codec.stateTerm (matcher.start query scope)))
+  tick : ∀ host query machine, stateReady machine → (scope : Option MatchingScope := none) →
     Eval.PureReturns program [] host (WireKit.apply "gslt:premise:matching-tick"
       [WireKit.encoded profile, WireKit.encoded (RuleInstantiationExecution.GeneralExecution.matcherRequestTerm query), WireKit.encoded (codec.stateTerm machine)])
-      host (WireKit.encoded (codec.stateTerm (matcher.tick query machine)))
+      host (WireKit.encoded (codec.stateTerm (matcher.tick query machine scope)))
   complete : ∀ host machine,
     Eval.PureReturns program [] host (WireKit.apply "gslt:premise:matching-complete" [WireKit.encoded profile, WireKit.encoded (codec.stateTerm machine)])
       host (Effects.boolean (matcher.complete machine))
@@ -3135,14 +3162,14 @@ structure MatchingOperations (program : SpaceSemantics.Program)
     Eval.PureReturns program [] host (WireKit.apply "gslt:premise:matching-answer-at"
       [WireKit.encoded profile, WireKit.encoded (codec.stateTerm machine), WireKit.number cursor])
       host (WireKit.encoded (encodeOption (matcherAnswerTerm codec) (matcher.answers machine)[cursor]?))
-  input : ∀ host query actual, requestReady query → valueReady actual →
+  input : ∀ host query actual, requestReady query → valueReady actual → (scope : Option MatchingScope := none) →
     Eval.PureReturns program [] host (WireKit.apply "gslt:premise:matching-input"
       [WireKit.encoded profile, WireKit.encoded (InferenceCettaWire.encodePattern actual), WireKit.encoded (InferenceCettaWire.encodePattern query.target)])
-      host (Effects.boolean (matcher.acceptsInput query actual))
+      host (Effects.boolean (matcher.acceptsInput query actual scope))
 
 theorem ordinary_matcherAnswer (answer : GeneralScopedMatchMachine.Answer) :
     matcherAnswerTerm ordinaryCodec answer =
-      RuleInstantiationExecution.GeneralExecution.matcherAnswerTerm answer := rfl
+      RuleInstantiationExecution.GeneralExecution.matcherAnswerTerm answer := by rfl
 
 def originsTerm {Choice : Type} (choiceTerm : Choice → Term)
     (origins : List (Nat × List Choice)) : Term :=
@@ -3273,7 +3300,7 @@ theorem ordinary_query_task {environment : Environment} {request : Query.Request
 theorem ordinary_query_answer {environment : Environment} {request : Query.Request}
     (answer : Query.Answer environment request) :
     queryAnswerTerm ordinaryCodec answer =
-      PremiseOperationsExecution.GeneralExecution.QueryExecution.queryAnswerTerm answer := rfl
+      PremiseOperationsExecution.GeneralExecution.QueryExecution.queryAnswerTerm answer := by rfl
 
 theorem ordinary_query_state {environment : Environment} {request : Query.Request}
     (state : Query.State environment request) :

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

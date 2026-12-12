@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentPacking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentPacking
 
 /-!
 # Dispatch from the dependent helper step to its simple fibre
@@ -30,6 +32,9 @@ refutation of an ill-typed equation is a refutation in the dependent frames
 (`Consumer.illTyped_dispatched`), and a firing from the state that knows it is refused by dispatch
 (`Consumer.illFiring_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

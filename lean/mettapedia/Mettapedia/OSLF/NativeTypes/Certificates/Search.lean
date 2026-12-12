@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.Coding
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.Coding
 
 /-!
 # Fair resumable search for finite native derivation certificates
@@ -12,6 +14,8 @@ bound depends on the complete encoded bit length, including all rule payloads.
 requires `State.Valid`; discovery uses an accepted stream position.
 Concrete schedules supply their codec and coverage law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

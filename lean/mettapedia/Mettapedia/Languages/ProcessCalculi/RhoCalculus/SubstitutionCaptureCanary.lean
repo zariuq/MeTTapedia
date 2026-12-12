@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
 
 /-!
 # The executable model's substitution captures
@@ -23,6 +25,8 @@ carries under a binder because no other program is well typed.  That
 representation is `Mettapedia/OSLF/Syntax/BindingSignature.lean`; migrating this
 model onto it is what would retire the defect rather than document it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
 

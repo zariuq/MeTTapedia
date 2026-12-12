@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Session.SharedSessionDriver
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Session.SharedSessionDriver
+
+@[expose] public section
 
 /-!
 # The resolved MM0 start, submission and finish protocol
@@ -512,22 +516,22 @@ namespace Controls
 
 open Kernel
 
-private def info : SortInfo := { provable := true }
-private def primitive : TermDecl := ⟨[], 0, ∅⟩
-private def statement : TheoremDecl := ⟨[], [], .term 1⟩
-private def sortInput : ProofDeclaration := ⟨.sort 0 info, false⟩
-private def termInput : ProofDeclaration := ⟨.term 1 primitive, false⟩
-private def axiomInput : ProofDeclaration := ⟨.axiomDecl 10 statement, false⟩
-private def prefixCommands : List Command := [.inl sortInput, .inl termInput, .inl axiomInput]
-private def specification : List SpecificationEntry :=
+def info : SortInfo := { provable := true }
+def primitive : TermDecl := ⟨[], 0, ∅⟩
+def statement : TheoremDecl := ⟨[], [], .term 1⟩
+def sortInput : ProofDeclaration := ⟨.sort 0 info, false⟩
+def termInput : ProofDeclaration := ⟨.term 1 primitive, false⟩
+def axiomInput : ProofDeclaration := ⟨.axiomDecl 10 statement, false⟩
+def prefixCommands : List Command := [.inl sortInput, .inl termInput, .inl axiomInput]
+def specification : List SpecificationEntry :=
   [.sort 0 info, .term 1 primitive, .axiomDecl 10 statement, .theoremDecl 12 statement]
 private def sorted : Kernel.SpecificationAdmission.State :=
   ⟨{ sorts := [(0, info)] }, [.term 1 primitive, .axiomDecl 10 statement, .theoremDecl 12 statement]⟩
 private def typed : Kernel.SpecificationAdmission.State :=
   ⟨{ sorts := [(0, info)], terms := [(1, primitive)] }, [.axiomDecl 10 statement, .theoremDecl 12 statement]⟩
-private def axiomatized : Kernel.SpecificationAdmission.State :=
+def axiomatized : Kernel.SpecificationAdmission.State :=
   ⟨{ sorts := [(0, info)], terms := [(1, primitive)], theorems := [(10, statement)] }, [.theoremDecl 12 statement]⟩
-private def submitted : SharedService.Command :=
+def submitted : SharedService.Command :=
   ⟨false, 12, statement, [],
     [⟨some (.term 1), .theoremApp 10 [] []⟩, ⟨none, .hyp 0⟩], .hyp 1⟩
 
@@ -608,9 +612,9 @@ theorem available_root_checks :
     ProofWitness.check axiomatized.theory.termSignature axiomatized.theory.definitionSignature
       axiomatized.theory.theoremSignature [] [] (.theoremApp 10 [] []) statement.conclusion = true := by decide +kernel
 
-private def repaired : SharedService.Command := { submitted with saved := [], root := .theoremApp 10 [] [] }
-private def badRoot : SharedService.Command := { submitted with saved := [], root := .hyp 0 }
-private def badInitializer : SharedService.Command := { repaired with saved := [⟨none, .hyp 0⟩] }
+def repaired : SharedService.Command := { submitted with saved := [], root := .theoremApp 10 [] [] }
+def badRoot : SharedService.Command := { submitted with saved := [], root := .hyp 0 }
+def badInitializer : SharedService.Command := { repaired with saved := [⟨none, .hyp 0⟩] }
 
 private theorem refused_root {spaces : Spaces} {before : State}
     (ready : AdmissionChecks.Ready spaces axiomatized.theory before) :
@@ -678,3 +682,5 @@ theorem full_future_initializer_is_sticky (before : State) :
 end Controls
 
 end Mettapedia.Languages.MM0.MeTTa.SessionProtocol
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.OrderedPositionSegments
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+module
+
+public import Mettapedia.TypeTheory.OrderedPositionSegments
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
 
 /-!
 # Structural position segments for registered indexed containers
@@ -10,6 +12,8 @@ selected position count. Each segment keeps the source child-index expression.
 The resulting lookup agrees with the existing natural-slot decoder, including
 repeated indices, empty containers and parameter-dependent indices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

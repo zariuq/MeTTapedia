@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Megalodon.HOLProofCompilationCorrectness
-import Mettapedia.Languages.Megalodon.SetOperationExtensionality
-import Mettapedia.Languages.Megalodon.HOLProofCompilationFragment
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.Megalodon.HOLProofCompilationCorrectness
+public import Mettapedia.Languages.Megalodon.SetOperationExtensionality
+public import Mettapedia.Languages.Megalodon.HOLProofCompilationFragment
+public import Std.Data.String.ToNat
+
+@[expose] public section
 
 /-!
 # All-constructor acceptance in the common material HOL profile
@@ -272,3 +276,5 @@ theorem checked_material (instances : List (Ty Base × Ty Base))
 #print axioms checked_material
 
 end Mettapedia.Languages.Megalodon.SetOperationCompilerAcceptance
+
+end

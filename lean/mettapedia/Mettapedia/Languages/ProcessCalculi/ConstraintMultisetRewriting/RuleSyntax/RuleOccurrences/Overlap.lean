@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derived
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derivations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Congruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derived
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derivations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Congruence
 
 /-!
 # Two held rules that overlap: when their results agree and when they differ
@@ -27,6 +29,8 @@ and nothing in the step orders them.
   admitted firings lie over one firing of the program.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Overlap
@@ -43,14 +47,14 @@ open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Rule
 /-- The link from `1` to `2` with a guard that always holds. -/
 def guardedLink : Rule Tm := ⟨PUnit.unit, ⟨[c 1], [], [], [.equal (c 5) (c 5)], [c 2]⟩, []⟩
 
-/-- The guarded link takes the token at row `0` and makes row `1`. -/
-def guardedFiring {P : Program Tm} (member : guardedLink ∈ P) : Firing ℕ E P tokenState.frame :=
-  ⟨guardedLink, member, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+/-- The guarded link, at a site of a program, takes the token at row `0` and makes row `1`. -/
+def guardedFiring {P : Program Tm} (site : P.Occurrences guardedLink) : Firing ℕ E P tokenState.frame :=
+  ⟨guardedLink, site, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
 
-theorem guarded_admitted {P : Program Tm} (member : guardedLink ∈ P) :
-    (guardedFiring member).Admits X tokenState := by
+theorem guarded_admitted {P : Program Tm} (site : P.Occurrences guardedLink) :
+    (guardedFiring site).Admits X tokenState := by
   refine ⟨⟨?_, List.nodup_singleton 0, List.nodup_singleton 1, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
-  · apply Examples.fresh_of_ground action tokenState (guardedFiring member)
+  · apply Examples.fresh_of_ground action tokenState (guardedFiring site)
     intro t inside σ
     have terms : t ∈ [c 1, c 5, c 5, c 2] := inside
     simp only [List.mem_cons, List.not_mem_nil, or_false] at terms
@@ -67,19 +71,20 @@ theorem guarded_admitted {P : Program Tm} (member : guardedLink ∈ P) :
     rfl
 
 /-- **The link and the guarded link reach the same state** from the token. -/
-theorem guarded_result {P : Program Tm} (member : guardedLink ∈ P) (member' : link (c 1) (c 2) ∈ P) :
-    (guardedFiring member).result X tokenState = (tokenFiring 2 member').result X tokenState := rfl
+theorem guarded_result {P : Program Tm} (site : P.Occurrences guardedLink)
+    (site' : P.Occurrences (link (c 1) (c 2))) :
+    (guardedFiring site).result X tokenState = (tokenFiring 2 site').result X tokenState := rfl
 
 /-- **The check for links**: with the same taken term, opening and selection, two links reach the same
 state exactly when they make the same term. -/
-theorem link_results_eq_iff {P : Program Tm} (made made' : ℕ) (member : link (c 1) (c made) ∈ P)
-    (member' : link (c 1) (c made') ∈ P) :
-    (tokenFiring made member).result X tokenState = (tokenFiring made' member').result X tokenState ↔
+theorem link_results_eq_iff {P : Program Tm} (made made' : ℕ) (site : P.Occurrences (link (c 1) (c made)))
+    (site' : P.Occurrences (link (c 1) (c made'))) :
+    (tokenFiring made site).result X tokenState = (tokenFiring made' site').result X tokenState ↔
       made = made' := by
   constructor
   · intro same
-    have labels : ((tokenFiring made member).result X tokenState).label 1 =
-        ((tokenFiring made' member').result X tokenState).label 1 := by rw [same]
+    have labels : ((tokenFiring made site).result X tokenState).label 1 =
+        ((tokenFiring made' site').result X tokenState).label 1 := by rw [same]
     have constants : c made = c made' := labels
     exact Term.const.inj constants
   · rintro rfl
@@ -97,19 +102,20 @@ theorem agree_pair :
     ∃ f f' : RFiring ℕ ℕ E (ofRules Unit) (pair (link (c 1) (c 2)) guardedLink),
       f.use = Use.held 0 ∧ f'.use = Use.held 1 ∧ f.Admits X (∅ : Set (Rule Tm)) ∧
         f'.Admits X (∅ : Set (Rule Tm)) ∧ f.result X = f'.result X := by
-  have member : link (c 1) (c 2) ∈ ({link (c 1) (c 2), guardedLink} : Program Tm) := Or.inl rfl
-  have member' : guardedLink ∈ ({link (c 1) (c 2), guardedLink} : Program Tm) := Or.inr rfl
+  let site : ({link (c 1) (c 2), guardedLink} : Program Tm).Occurrences (link (c 1) (c 2)) := ⟨none, rfl⟩
+  let site' : ({link (c 1) (c 2), guardedLink} : Program Tm).Occurrences guardedLink :=
+    ⟨some PUnit.unit, rfl⟩
   obtain ⟨f, -, use, -, admitted, result⟩ :=
     lift_admits (rules := {0, 1}) (code := fun ρ => if ρ = 0 then link (c 1) (c 2) else guardedLink)
       (zone := fun _ => ()) (ambient := (∅ : Set (Rule Tm))) (u := Use.held 0) X
-      (tokenFiring 2 member) (token_admitted 2 member) (Finset.mem_insert_self 0 {1}) rfl
+      (tokenFiring 2 site) (token_admitted 2 site) (Finset.mem_insert_self 0 {1}) rfl
   obtain ⟨f', -, use', -, admitted', result'⟩ :=
     lift_admits (rules := {0, 1}) (code := fun ρ => if ρ = 0 then link (c 1) (c 2) else guardedLink)
       (zone := fun _ => ()) (ambient := (∅ : Set (Rule Tm))) (u := Use.held 1) X
-      (guardedFiring member') (guarded_admitted member')
+      (guardedFiring site') (guarded_admitted site')
       (Finset.mem_insert_of_mem (Finset.mem_singleton_self 1)) rfl
   refine ⟨f, f', use, use', admitted, admitted', ?_⟩
-  rw [result, result', guarded_result member' member]
+  rw [result, result', guarded_result site' site]
 
 /-- **An overlapping pair whose results differ**: the two occurrences fire on the token and reach
 different states. -/
@@ -117,24 +123,26 @@ theorem differ_pair :
     ∃ f f' : RFiring ℕ ℕ E (ofRules Unit) (pair (link (c 1) (c 2)) (link (c 1) (c 3))),
       f.use = Use.held 0 ∧ f'.use = Use.held 1 ∧ f.Admits X (∅ : Set (Rule Tm)) ∧
         f'.Admits X (∅ : Set (Rule Tm)) ∧ f.result X ≠ f'.result X := by
-  have member : link (c 1) (c 2) ∈ ({link (c 1) (c 2), link (c 1) (c 3)} : Program Tm) := Or.inl rfl
-  have member' : link (c 1) (c 3) ∈ ({link (c 1) (c 2), link (c 1) (c 3)} : Program Tm) := Or.inr rfl
+  let site : ({link (c 1) (c 2), link (c 1) (c 3)} : Program Tm).Occurrences (link (c 1) (c 2)) :=
+    ⟨none, rfl⟩
+  let site' : ({link (c 1) (c 2), link (c 1) (c 3)} : Program Tm).Occurrences (link (c 1) (c 3)) :=
+    ⟨some PUnit.unit, rfl⟩
   obtain ⟨f, -, use, -, admitted, result⟩ :=
     lift_admits (rules := {0, 1})
       (code := fun ρ => if ρ = 0 then link (c 1) (c 2) else link (c 1) (c 3))
       (zone := fun _ => ()) (ambient := (∅ : Set (Rule Tm))) (u := Use.held 0) X
-      (tokenFiring 2 member) (token_admitted 2 member) (Finset.mem_insert_self 0 {1}) rfl
+      (tokenFiring 2 site) (token_admitted 2 site) (Finset.mem_insert_self 0 {1}) rfl
   obtain ⟨f', -, use', -, admitted', result'⟩ :=
     lift_admits (rules := {0, 1})
       (code := fun ρ => if ρ = 0 then link (c 1) (c 2) else link (c 1) (c 3))
       (zone := fun _ => ()) (ambient := (∅ : Set (Rule Tm))) (u := Use.held 1) X
-      (tokenFiring 3 member') (token_admitted 3 member')
+      (tokenFiring 3 site') (token_admitted 3 site')
       (Finset.mem_insert_of_mem (Finset.mem_singleton_self 1)) rfl
   refine ⟨f, f', use, use', admitted, admitted', ?_⟩
   rw [result, result']
   intro same
   have states := holding_injective same
-  exact absurd ((link_results_eq_iff 2 3 member member').mp states) (by decide)
+  exact absurd ((link_results_eq_iff 2 3 site site').mp states) (by decide)
 
 /-! ## One rule held twice -/
 
@@ -146,7 +154,8 @@ theorem twice_not_injective :
     ¬ Function.Injective (project (E := E) (P := (∅ : Program Tm)) X
       (offers_image (fun _ : ℕ => link (c 1) (c 2)) {0, 1}) (fun _ : ℕ => ()) tokenState) :=
   not_injective_of_twice X (offers_image (fun _ : ℕ => link (c 1) (c 2)) {0, 1}) (fun _ : ℕ => ())
-    ⟨tokenFiring 2 (Or.inr ⟨0, Finset.mem_coe.mpr (Finset.mem_insert_self 0 {1}), rfl⟩),
+    ⟨tokenFiring 2 (Program.ofSetOccurrence (Program.mem_support.mpr (Program.mem_add.mpr
+        (Or.inr (Program.mem_ofSet.mpr ⟨0, Finset.mem_coe.mpr (Finset.mem_insert_self 0 {1}), rfl⟩))))),
       token_admitted 2 _⟩
     (ρ := 0) (ρ' := 1) (Finset.mem_insert_self 0 {1})
     (Finset.mem_insert_of_mem (Finset.mem_singleton_self 1)) (by decide) rfl rfl

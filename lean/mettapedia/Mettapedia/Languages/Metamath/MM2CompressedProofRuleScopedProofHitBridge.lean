@@ -1,7 +1,38 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerCanonicalHitBridge
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitSemanticBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerCanonicalHitBridge
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerCanonicalHitBridge
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitSemanticBridge
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitSemanticBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerBridge
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupRepresentation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitCanonicalFrame
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapSourceBridge
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedger
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitDirectCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitResultCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitTerminalCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHitAbstractFrame
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+import all Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+import all Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Core.ProofRelevantGSLT
+import all Mettapedia.GSLT.Core.SpeculativeFiniteHeapLookup
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.Syntax.ObservationClosure
 /-!
 # Rule-scoped MORK bridge for a compressed proof hit
 
@@ -11,6 +42,9 @@ rule-scoped MORK realization used by the assembled verifier.  Exact agreement
 receipts connect the already-proved semantic representation to that stricter
 execution path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

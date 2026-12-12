@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateUniverseBridge
-import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateUniverseBridge
+public import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
 
 /-!
 # Mixed-universe Yoneda predicate controls
@@ -11,6 +13,8 @@ positive-output predicate admits the supplied shift, while excluding the
 identity map. Both the predicate constraint and the complete base arrow
 survive the total-category equivalence and its projection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

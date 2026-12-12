@@ -1,17 +1,21 @@
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+module
+
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
 
 /-! # Sequential admission: freshness, prior authority and supplied proof evidence -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.TheoryAdmissionControls
 
-private def initial : Theory :=
+def initial : Theory :=
   { sorts := [(0, { provable := true }), (1, {})]
     terms := [(7, ⟨[], 0, ∅⟩), (8, ⟨[], 0, ∅⟩)] }
 
-private def claim : TheoremDecl := ⟨[], [], .term 7⟩
-private def otherClaim : TheoremDecl := ⟨[], [], .term 8⟩
+def claim : TheoremDecl := ⟨[], [], .term 7⟩
+def otherClaim : TheoremDecl := ⟨[], [], .term 8⟩
 
 theorem fresh_sort_accepted : Admission.check initial (.sort 2 {}) = true := by decide +kernel
 
@@ -51,7 +55,7 @@ that an arbitrary proof file may add it to a fixed specification. -/
 theorem axiom_is_explicit_assumption :
     Admission.check initial (.axiomDecl 10 claim) = true := by decide +kernel
 
-private def withAxiom : Theory := Admission.insert initial (.axiomDecl 10 claim)
+def withAxiom : Theory := Admission.insert initial (.axiomDecl 10 claim)
 
 theorem theorem_uses_prior_axiom :
     Admission.check withAxiom (.theoremDecl 11 claim [] (.theoremApp 10 [] [])) = true := by decide +kernel

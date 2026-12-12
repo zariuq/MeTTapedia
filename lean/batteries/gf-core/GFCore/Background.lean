@@ -8,10 +8,13 @@ without extracting them from parsed text.
 Design rationale: 
          de Paiva (ontological grounding)
 -/
+module
 
-import Lean.Data.Json
-import GFCore.Atom
-import GFCore.Grounding
+public import Lean.Data.Json
+public import GFCore.Atom
+public import GFCore.Grounding
+
+@[expose] public section
 
 namespace GFCore
 

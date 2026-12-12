@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ResponseSemantics
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSemantics
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ResponseSemantics
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSemantics
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
 
 /-!
 # An interpretation of the indexed modal signature
@@ -13,6 +15,9 @@ membership fibres. Each additional modal primitive returns the certified
 classifier of independent source responses over its dependent request scope.
 All expressions use the common native evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

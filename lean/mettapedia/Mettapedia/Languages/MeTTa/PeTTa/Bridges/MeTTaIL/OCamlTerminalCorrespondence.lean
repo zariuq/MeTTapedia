@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSourceTerminalAdvance
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTerminal
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSourceTerminalAdvance
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTerminal
 
 /-! Terminal controller execution reads the exact result of its independent
 source control point. The source state is recovered from the terminal target,
 not supplied as a halted-state assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

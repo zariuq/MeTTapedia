@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricGivenValues
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricGivenValues
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchSemantics
 
 /-!
 # Actual complete CMR batches have presentation-independent result models
@@ -9,6 +11,8 @@ fresh bags, guards at each member's own information after tells. Output is a
 bag, while the source-mentioned interface and residual models are retained.
 No chronology or named-derivation observer is identified by this theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

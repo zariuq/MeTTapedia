@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterApplication
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaVariableMeaning
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterApplication
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaVariableMeaning
 
 /-!
 # Actual Yoneda term application and independent representatives
@@ -10,6 +12,9 @@ The actual program evaluator then applies its independent metavariable
 assignment and ordinary substitution. The calculation holds at arbitrary
 presheaf stages, including stages containing operational event variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

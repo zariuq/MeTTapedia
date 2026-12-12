@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
-import Mettapedia.Languages.MeTTa.HE.StateFreeExecution
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
+public import Mettapedia.Languages.MeTTa.HE.StateFreeExecution
+
+@[expose] public section
 
 /-!
 # HE state-free replay on LeaTTa's interpreter

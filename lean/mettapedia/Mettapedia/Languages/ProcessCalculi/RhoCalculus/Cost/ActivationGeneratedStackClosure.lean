@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalizationClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalizationClosure
 
 /-!
 # Token stacks are fixed by the generated normalizer
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedN
 A stack image keeps every literal authority key and its position under the generated
 normalizer. A product signature is one key; it is not several stored authority atoms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationFamilies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoerce
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknownControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationFamilies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoerce
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknownControls
 
 /-!
 # The computed older-unknown certificate publishes the actual coerce result
@@ -10,6 +12,9 @@ The chosen family and its budget remain explicit in this control. The result
 uses the family-returned context and substitution, not the separately known
 semantic answer and not an ideal settler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

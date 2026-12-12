@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Transform calculus in HOL Light</title><style>body{max-width:1100px;margin:3rem auto;padding:0 1.5rem;font:17px/1.55 system-ui;color:#18232d;background:#fafbf8}h1{font-size:2rem}input{font:inherit;padding:.6rem;width:95%;margin:1rem 0}details{border-top:1px solid #ccd6ce;padding:1rem 0}summary{cursor:pointer;font-weight:600}small{font-weight:400;color:#596b62;margin-left:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace;background:white;padding:1rem;border-radius:6px}</style><h1>Transform calculus in HOL Light</h1><p>Definitions and theorems printed by HOL Light. The exported theorem derivations were replayed by CeTTa. This view is for reading; the HOLR certificate carries the proof evidence.</p><p>Notation: <code>!</code> for all; <code>?</code> exists; <code>\</code> lambda; <code>/\</code> and; <code>\/</code> or; <code>==&gt;</code> implies; <code>&lt;=&gt;</code> iff.</p><input id="filter" aria-label="Filter declarations" placeholder="Filter by name, module, or formula…"><details open><summary>Definition tc_enabled <small>core.ml</small></summary><pre>|- forall present taken read made.
+       tc_enabled present taken read made &lt;=&gt;
+       (forall occ. taken occ ==&gt; present occ) /\
+       (forall occ. read occ ==&gt; present occ) /\
+       (forall occ. ~(taken occ /\ read occ)) /\
+       (forall occ. made occ ==&gt; ~present occ)</pre></details>
+<details open><summary>Definition tc_fire <small>core.ml</small></summary><pre>|- forall present taken made occ.
+       tc_fire present taken made occ &lt;=&gt;
+       present occ /\ ~taken occ \/ made occ</pre></details>
+<details open><summary>Definition tc_models <small>core.ml</small></summary><pre>|- forall hom eq act a b sigma store.
+       tc_models hom eq act a b sigma store &lt;=&gt;
+       hom a b sigma /\
+       (forall x y. store x y ==&gt; eq b (act sigma x) (act sigma y))</pre></details>
+<details open><summary>Definition tc_solvable <small>core.ml</small></summary><pre>|- forall hom eq act a store.
+       tc_solvable hom eq act a store &lt;=&gt;
+       (exists b sigma. tc_models hom eq act a b sigma store)</pre></details>
+<details open><summary>Definition tc_entails <small>core.ml</small></summary><pre>|- forall hom eq act a store holds.
+       tc_entails hom eq act a store holds &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store ==&gt; holds b sigma)</pre></details>
+<details open><summary>Definition tc_map_store <small>core.ml</small></summary><pre>|- forall act e store u v.
+       tc_map_store act e store u v &lt;=&gt;
+       (exists x y. store x y /\ u = act e x /\ v = act e y)</pre></details>
+<details open><summary>Definition tc_separates <small>core.ml</small></summary><pre>|- forall eq act b sigma apart.
+       tc_separates eq act b sigma apart &lt;=&gt;
+       (forall x y. apart x y ==&gt; ~eq b (act sigma x) (act sigma y))</pre></details>
+<details open><summary>Definition tc_solution <small>core.ml</small></summary><pre>|- forall hom eq act a store apart b sigma.
+       tc_solution hom eq act a store apart b sigma &lt;=&gt;
+       tc_models hom eq act a b sigma store /\
+       tc_separates eq act b sigma apart</pre></details>
+<details open><summary>Definition tc_preparable <small>core.ml</small></summary><pre>|- forall ready solution.
+       tc_preparable ready solution &lt;=&gt; ready /\ (exists s. solution s)</pre></details>
+<details open><summary>Definition tc_admits <small>core.ml</small></summary><pre>|- forall ready solution holds.
+       tc_admits ready solution holds &lt;=&gt;
+       tc_preparable ready solution /\ (forall s. solution s ==&gt; holds s)</pre></details>
+<details open><summary>Definition tc_faithful <small>core.ml</small></summary><pre>|- forall terms eq act b c j.
+       tc_faithful terms eq act b c j &lt;=&gt;
+       (forall x y.
+            terms b x /\ terms b y /\ eq c (act j x) (act j y) ==&gt; eq b x y)</pre></details>
+<details open><summary>Definition tc_covers <small>core.ml</small></summary><pre>|- forall terms hom eq act a r e store settled.
+       tc_covers terms hom eq act a r e store settled &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store
+            ==&gt; (exists c j tau.
+                     hom b c j /\
+                     tc_faithful terms eq act b c j /\
+                     tc_models hom eq act r c tau settled /\
+                     (forall t.
+                          terms a t
+                          ==&gt; eq c (act j (act sigma t)) (act tau (act e t)))))</pre></details>
+<details open><summary>Definition tc_same_target_covers <small>core.ml</small></summary><pre>|- forall terms hom eq act a r e store settled.
+       tc_same_target_covers terms hom eq act a r e store settled &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store
+            ==&gt; (exists tau.
+                     tc_models hom eq act r b tau settled /\
+                     (forall t.
+                          terms a t
+                          ==&gt; eq b (act sigma t) (act tau (act e t)))))</pre></details>
+<details open><summary>Definition tc_covering_family <small>core.ml</small></summary><pre>|- forall source branch recovery.
+       tc_covering_family source branch recovery &lt;=&gt;
+       (forall i r. branch i r ==&gt; (exists s. recovery s i r)) /\
+       (forall i r s. branch i r /\ recovery s i r ==&gt; source s) /\
+       (forall s. source s ==&gt; (exists i r. branch i r /\ recovery s i r))</pre></details>
+<details open><summary>Definition tc_prepares <small>core.ml</small></summary><pre>|- forall ready solution preparation.
+       tc_prepares ready solution preparation &lt;=&gt;
+       (forall f.
+            tc_preparable (ready f) (solution f)
+            ==&gt; (exists p. preparation f p))</pre></details>
+<details open><summary>Definition tc_move <small>core.ml</small></summary><pre>|- forall ready solution holds preparation result f w.
+       tc_move ready solution holds preparation result f w &lt;=&gt;
+       tc_admits (ready f) (solution f) (holds f) /\
+       (exists p. preparation f p /\ w = result f p)</pre></details>
+<details open><summary>Definition tc_sound <small>core.ml</small></summary><pre>|- forall before after back.
+       tc_sound before after back &lt;=&gt; (forall r. after r ==&gt; before (back r))</pre></details>
+<details open><summary>Definition tc_parallel_store <small>parallel.ml</small></summary><pre>|- forall left right x y.
+       tc_parallel_store left right x y &lt;=&gt; left x y \/ right x y</pre></details>
+<details open><summary>Definition tc_parallel_present <small>parallel.ml</small></summary><pre>|- forall left right occ.
+       tc_parallel_present left right occ &lt;=&gt; left occ \/ right occ</pre></details>
+<details open><summary>Theorem TC_PAR_STORE_ASSOC <small>parallel.ml</small></summary><pre>|- forall left middle right.
+       tc_parallel_store (tc_parallel_store left middle) right =
+       tc_parallel_store left (tc_parallel_store middle right)</pre></details>
+<details open><summary>Theorem TC_PAR_STORE_UNIT <small>parallel.ml</small></summary><pre>|- forall store.
+       tc_parallel_store (\x y. false) store = store /\
+       tc_parallel_store store (\x y. false) = store</pre></details>
+<details open><summary>Theorem TC_PAR_STORE_COMM <small>parallel.ml</small></summary><pre>|- forall left right.
+       tc_parallel_store left right = tc_parallel_store right left</pre></details>
+<details open><summary>Theorem TC_PAR_PRESENT_ASSOC <small>parallel.ml</small></summary><pre>|- forall left middle right.
+       tc_parallel_present (tc_parallel_present left middle) right =
+       tc_parallel_present left (tc_parallel_present middle right)</pre></details>
+<details open><summary>Theorem TC_PAR_PRESENT_UNIT <small>parallel.ml</small></summary><pre>|- forall present.
+       tc_parallel_present (\occ. false) present = present /\
+       tc_parallel_present present (\occ. false) = present</pre></details>
+<details open><summary>Theorem TC_PAR_PRESENT_COMM <small>parallel.ml</small></summary><pre>|- forall left right.
+       tc_parallel_present left right = tc_parallel_present right left</pre></details>
+<details open><summary>Theorem TC_PAR_MODELS <small>parallel.ml</small></summary><pre>|- forall hom eq act a b sigma left right.
+       tc_models hom eq act a b sigma (tc_parallel_store left right) &lt;=&gt;
+       tc_models hom eq act a b sigma left /\
+       tc_models hom eq act a b sigma right</pre></details>
+<details open><summary>Theorem TC_PAR_SOLVABLE_EXACT <small>parallel.ml</small></summary><pre>|- forall hom eq act a left right.
+       tc_solvable hom eq act a (tc_parallel_store left right) &lt;=&gt;
+       (exists b sigma.
+            tc_models hom eq act a b sigma left /\
+            tc_models hom eq act a b sigma right)</pre></details>
+<details open><summary>Theorem TC_PAR_MAP_STORE <small>parallel.ml</small></summary><pre>|- forall act map left right.
+       tc_map_store act map (tc_parallel_store left right) =
+       tc_parallel_store (tc_map_store act map left)
+       (tc_map_store act map right)</pre></details>
+<details open><summary>Theorem TC_PAR_ENABLED_EXACT <small>parallel.ml</small></summary><pre>|- forall present context taken read made.
+       tc_enabled present taken read made
+       ==&gt; (tc_enabled (tc_parallel_present present context) taken read made &lt;=&gt;
+            (forall occ. made occ ==&gt; ~context occ))</pre></details>
+<details open><summary>Theorem TC_PAR_FIRE_FRAME <small>parallel.ml</small></summary><pre>|- forall present context taken made.
+       (forall occ. taken occ ==&gt; ~context occ)
+       ==&gt; tc_fire (tc_parallel_present present context) taken made =
+           tc_parallel_present (tc_fire present taken made) context</pre></details>
+<details open><summary>Theorem TC_PAR_OCCURRENCE_ALIAS <small>parallel.ml</small></summary><pre>|- forall present. tc_parallel_present present present = present</pre></details>
+<details open><summary>Theorem TC_PAR_SHARED_READ <small>parallel.ml</small></summary><pre>|- tc_enabled (tc_parallel_present (\occ. occ) (\occ. occ)) (\occ. false)
+   (\occ. occ)
+   (\occ. false) /\
+   tc_fire (tc_parallel_present (\occ. occ) (\occ. occ)) (\occ. false)
+   (\occ. false)
+   true</pre></details>
+<details open><summary>Theorem TC_PAR_CONTEXT_ALLOCATION_COLLISION <small>parallel.ml</small></summary><pre>|- tc_enabled (\occ. false) (\occ. false) (\occ. false) (\occ. occ) /\
+   ~tc_enabled (tc_parallel_present (\occ. false) (\occ. occ)) (\occ. false)
+    (\occ. false)
+    (\occ. occ)</pre></details>
+<details open><summary>Theorem TC_PAR_TAKE_DESTROYS_CONTEXT <small>parallel.ml</small></summary><pre>|- ~(tc_fire (tc_parallel_present (\occ. occ) (\occ. occ)) (\occ. occ)
+     (\occ. false) =
+     tc_parallel_present (tc_fire (\occ. occ) (\occ. occ) (\occ. false))
+     (\occ. occ))</pre></details><script>document.getElementById("filter").addEventListener("input",function(){const q=this.value.toLowerCase();document.querySelectorAll("details").forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q));});</script></html>

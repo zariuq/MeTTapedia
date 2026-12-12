@@ -20,7 +20,7 @@
   ],
   "architectural_state": "Complete generated register and exception declarations from the unsliced model.",
   "choice_provider": "The original generated SailM uses trivialChoiceSource. It selects zero for undefined AF in logical operations. X86LogicalFlags proves defined CF/ZF independence for every auxiliary bit; whole-hardware refinement still requires a relation abstracting undefined bits or a generalized choice model.",
-  "adaptation": "Omit the unused FakeReal import and generated emulator initializers. Supply the pure diagnostic primitive through Sail.print; refinement disables diagnostic logging. Add a checked absolute-value termination measure to integer AND. Expose external memory operations as explicit parameters without assumed laws.",
+  "adaptation": "Omit the unused FakeReal import and generated emulator initializers. Supply the pure diagnostic primitive through Sail.print; refinement disables diagnostic logging. Add a checked absolute-value termination measure to integer AND. Expose external memory operations as explicit parameters without assumed laws. Qualify statement-position calls to the Sail assertion primitive for Lean 4.36.",
   "scope": "Register accessors, register fields and the MOV handler. Fetch, opcode dispatch, concrete memory-operation interpretation, Sail translation correctness and whole-emitter refinement remain separate obligations.",
   "opcode_dispatch": {
     "generated_source_sha256": "c3a8c65bd1eb3d4b699faa0c134c6453a84149e8e87dad337865ff3a62688dd1",

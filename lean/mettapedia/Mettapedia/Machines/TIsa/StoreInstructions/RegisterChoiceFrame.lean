@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterProgramTIsa
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterProgramX86
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameX86
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterProgramTIsa
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterProgramX86
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameX86
 
 /-!
 # A register choice leaves the original ask frame
@@ -9,6 +11,9 @@ The returned choice tag authorizes installing a frame for the original
 untried list, not for a speculative first match. A non-choice tag does not
 authorize writing the frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

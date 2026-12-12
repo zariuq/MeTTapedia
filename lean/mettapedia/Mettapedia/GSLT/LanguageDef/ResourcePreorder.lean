@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ResourceExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ResourceExecution
 
 /-!
 # Policy-indexed preorders of executed authority translations
@@ -9,6 +11,9 @@ require exact refusal behavior or reflection of arbitrary target proofs.
 Existence of such arrows is a preorder; mutual simulation is an equivalence
 relation. No meet, join, linear ordering, or p-optimal proof system is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

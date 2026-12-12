@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWireFormat
 
 /-!
 # Verified structural compilation into the shared CeTTa wire carrier
@@ -13,6 +15,9 @@ each pattern occurrence in postorder, so every child identifier is already in
 scope when its parent is materialized.  It does not claim deduplication;
 sharing is a subsequent optimization validated by the same consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

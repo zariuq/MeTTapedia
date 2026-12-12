@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.TotalUnificationStructural
+module
+
+public import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-!
 # A resumable finite-term unifier
@@ -9,6 +11,8 @@ readback composes the solution of the remaining problem with
 each saved elimination, in turn. Fuel limits only how much of
 the machine is run. It is never evidence of inconsistency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -291,7 +295,7 @@ theorem resume (first second : ℕ) (state : Configuration σ) :
 
 namespace Examples
 
-private abbrev atoms : LPSignature where
+abbrev atoms : LPSignature where
   vars := ℕ
   constants := ℕ
   relationSymbols := Empty
@@ -299,7 +303,7 @@ private abbrev atoms : LPSignature where
   functionSymbols := ℕ
   functionArity := id
 
-private def cycle : Equations atoms :=
+def cycle : Equations atoms :=
   [(.var 0, .app 1 (fun _ => .var 0))]
 
 theorem exhaustion_does_not_reject_a_cycle :
@@ -310,7 +314,7 @@ theorem cycle_detected_by_the_occurs_check :
      | .inconsistent reason => some reason
      | _ => none) = some .occurs := by decide +kernel
 
-private def chain : Equations atoms := [(.var 0, .var 1), (.var 1, .const 11)]
+def chain : Equations atoms := [(.var 0, .var 1), (.var 1, .const 11)]
 
 theorem composed_trail_resolves_both_aliases :
     (match run 3 (start chain) with

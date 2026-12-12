@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
-import Mettapedia.Enactive.Razor
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
+public import Mettapedia.Enactive.Razor
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Predictive error and decision regret
@@ -11,6 +13,8 @@ uniform score error into a regret bound; candidate-specific bounds instead
 produce certified score intervals. Selection uses the existing constrained
 criterion, so preference never expands the admissible candidates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
 

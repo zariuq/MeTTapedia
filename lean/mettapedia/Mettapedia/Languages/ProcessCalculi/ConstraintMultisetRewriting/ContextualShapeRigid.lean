@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeErasure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeErasure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
 
 /-!
 # Successful rigid normalization preserves and reflects first-order shapes
@@ -9,6 +11,8 @@ shape model deliberately ignores. On a successful normalization, its
 retained equations nevertheless have exactly the same shape models as the
 source queue, including every constructor's ordered binding fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

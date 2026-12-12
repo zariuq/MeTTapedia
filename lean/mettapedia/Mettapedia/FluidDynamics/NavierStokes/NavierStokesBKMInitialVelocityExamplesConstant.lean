@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesCore
 
 /-!
 # Constant initial-velocity BKM examples
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

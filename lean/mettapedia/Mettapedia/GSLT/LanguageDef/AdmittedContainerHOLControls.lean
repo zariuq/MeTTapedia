@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
-import Mettapedia.GSLT.LanguageDef.IndexedContainerParameterGuardControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerParameterGuardControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
 
 /-!
 # Retained constructor proof controls
@@ -9,6 +11,8 @@ Primitive field evidence is constructed with beta, reflexivity and Boolean
 introduction. The shared producer supplies the complete field and result
 proofs. The admitted-vector controls retain the original declaration source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

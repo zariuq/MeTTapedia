@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Pi-to-rho translation and name-server components
@@ -42,6 +44,8 @@ to the source namespace. Freshness alone is not contextual privacy.
 - Meredith and Radestock (2005), A reflective higher-order calculus;
   the original translation's limitations are analyzed by Lybech.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.ComparisonTypedContexts
-import Mettapedia.Languages.Megalodon.ComparisonSourceScope
-import Mettapedia.Languages.Megalodon.ComparisonEtaQualification
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonTypedContexts
+public import Mettapedia.Languages.Megalodon.ComparisonSourceScope
+public import Mettapedia.Languages.Megalodon.ComparisonEtaQualification
+
+@[expose] public section
 
 /-! # Lifting the recorded primitive operations into a source placement
 

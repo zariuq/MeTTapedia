@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
 
 /-!
 # Authored controller rules and their actual generated bodies
@@ -12,6 +14,9 @@ literal wrappers. Mode inference and native emission correctness are separate
 obligations. Execution below uses the existing finite ground target model and
 actual equation inventory, not a supplied controller-answer function.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedControllerSource
 

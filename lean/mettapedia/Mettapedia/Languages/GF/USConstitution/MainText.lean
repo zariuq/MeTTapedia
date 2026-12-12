@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.USConstitution.Generated.Witnesses
+module
+
+public import Mettapedia.Languages.GF.USConstitution.Generated.Witnesses
 
 /-!
 # Original US Constitution Main Text — Shallow GF-Traceable Semantics
@@ -11,6 +13,9 @@ downstream constitutional model assumes from those fragments.
 Scope: original Preamble and Articles I--VII fragments only; no amendments
 or current-law supersession are incorporated here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.USConstitution.MainText
 

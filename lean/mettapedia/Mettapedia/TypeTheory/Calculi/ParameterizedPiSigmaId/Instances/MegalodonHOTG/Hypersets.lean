@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetTheory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Streams
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetTheory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Streams
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
+-- The declaration-table controls evaluate Lean name equality, whose body only the full upstream module provides.
+import all Init.Prelude
 
 /-!
 # Hypersets as a class of the package
@@ -37,6 +41,8 @@ together with a proof of `In x x` has no set model at the reading of the sets, w
 gives such an `x` among the hypersets. Membership induction holds for the images of sets and
 fails for hypersets, at `Ω`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -123,7 +129,7 @@ noncomputable def solveCode (A R a : ZFSet.{u + 1}) : ZFSet.{u + 1} :=
 theorem solveCode_eq {A R a : ZFSet.{u + 1}} (hA : A ∈ carrierCode.{u}) (ha : a ∈ A) :
     solveCode A R a = code (decorate (relOf A R) (nodeOfMember hA ha)) := by
   unfold solveCode
-  rw [dif_pos (h := Classical.propDecidable _) ⟨hA, ha⟩]
+  rw [dite_eq_left (h := Classical.propDecidable _) ⟨hA, ha⟩]
 
 /-- The code of a decoration is a hyperset code. -/
 theorem solveCode_mem {A R a : ZFSet.{u + 1}} (hA : A ∈ carrierCode.{u}) (ha : a ∈ A) :
@@ -270,7 +276,7 @@ noncomputable def other (x : ZFSet.{u + 1}) : ZFSet.{u + 1} :=
 /-- The other member of the empty set is its singleton. -/
 theorem other_empty : other.{u} ∅ = {∅} := by
   unfold other
-  rw [dif_pos (h := Classical.propDecidable _) rfl]
+  rw [dite_eq_left (h := Classical.propDecidable _) rfl]
 
 /-- The singleton of the empty set differs from the empty set. -/
 theorem singleton_empty_ne : ({∅} : ZFSet.{u + 1}) ≠ ∅ := by
@@ -282,7 +288,7 @@ theorem singleton_empty_ne : ({∅} : ZFSet.{u + 1}) ≠ ∅ := by
 /-- The other member of the singleton is the empty set. -/
 theorem other_singleton : other.{u} {∅} = ∅ := by
   unfold other
-  rw [dif_neg (h := Classical.propDecidable _) singleton_empty_ne]
+  rw [dite_eq_right (h := Classical.propDecidable _) singleton_empty_ne]
 
 /-- The other member of a member is a member. -/
 theorem other_mem {x : ZFSet.{u + 1}} (hx : x ∈ twoSet) : other x ∈ twoSet := by
@@ -379,7 +385,7 @@ theorem code_ofSet_iff_wf {x : HSet.{u}} :
     rw [code_injective h]
     exact wf_ofZFSet a
   · intro hx
-    exact ⟨toZFSet x, congrArg code (ofZFSet_toZFSet_of_wf hx).symm⟩
+    exact ⟨toZFSet x, congrArg Mettapedia.TypeTheory.MaterialSets.Hypersets.code (ofZFSet_toZFSet_of_wf hx).symm⟩
 
 /-- A code equals the code of its decoding. -/
 theorem code_of_decode {y : ZFSet.{u + 1}} (hy : y ∈ hsetCode) : code (decodeHSet y) = y := by
@@ -534,7 +540,7 @@ theorem solveLabelledCode_eq {A B R a : ZFSet.{u + 1}} (hA : A ∈ carrierCode.{
     solveLabelledCode A B R a =
       code (decorateLabelled (labelRel A B R) (labelOf B) (nodeOfMember hA ha)) := by
   unfold solveLabelledCode
-  rw [dif_pos (h := Classical.propDecidable _) ⟨hA, hB, ha⟩]
+  rw [dite_eq_left (h := Classical.propDecidable _) ⟨hA, hB, ha⟩]
 
 /-- The code of a labelled decoration is a hyperset code. -/
 theorem solveLabelledCode_mem {A B R a : ZFSet.{u + 1}} (hA : A ∈ carrierCode.{u})
@@ -640,7 +646,7 @@ theorem repeat_solveLabelled (b : ZFSet.{u}) :
     solveLabelledCode oneSet (labelSet b) (repeatRelTrace b) ∅ =
       code (repeatStream (ofZFSet b)) := by
   rw [solveLabelledCode_eq oneSet_carrier (labelSet_carrier b) onePoint_mem]
-  exact congrArg code (repeat_decorate b (nodeOfMember oneSet_carrier onePoint_mem))
+  exact congrArg Mettapedia.TypeTheory.MaterialSets.Hypersets.code (repeat_decorate b (nodeOfMember oneSet_carrier onePoint_mem))
 
 /-- The value of `solveLabelled` on the repeating loop is the code of the repeating stream. -/
 theorem repeat_solveLabelledValue (b : ZFSet.{u}) :
@@ -693,7 +699,7 @@ theorem solveLabelledValue_eq_iff_labelCodeStream_eq {A B R a A' B' R' a' : ZFSe
   constructor
   · intro h
     unfold labelCodeStream
-    exact congrArg traceLam (graph_congr fun n _ => congrArg code (congrFun h (natOf n)))
+    exact congrArg traceLam (graph_congr fun n _ => congrArg Mettapedia.TypeTheory.MaterialSets.Hypersets.code (congrFun h (natOf n)))
   · intro h
     funext k
     have hk := congrArg (fun s => traceApp s (numeral k)) h
@@ -799,23 +805,23 @@ section Declared
 
 omit [LevelOrder L] in
 /-- `hset` is declared at `class`. -/
-theorem hypersetDecls_hset : hypersetDecls L hsetN = some hsetType := rfl
+theorem hypersetDecls_hset : hypersetDecls L hsetN = some hsetType := (rfl)
 
 omit [LevelOrder L] in
 /-- `hIn` is declared at `hset → hset → prop`. -/
-theorem hypersetDecls_hIn : hypersetDecls L hInN = some hInType := rfl
+theorem hypersetDecls_hIn : hypersetDecls L hInN = some hInType := (rfl)
 
 omit [LevelOrder L] in
 /-- `ofSet` is declared at `set → hset`. -/
-theorem hypersetDecls_ofSet : hypersetDecls L ofSetN = some ofSetType := rfl
+theorem hypersetDecls_ofSet : hypersetDecls L ofSetN = some ofSetType := (rfl)
 
 omit [LevelOrder L] in
 /-- `solve` is declared at its type. -/
-theorem hypersetDecls_solve : hypersetDecls L solveN = some solveType := rfl
+theorem hypersetDecls_solve : hypersetDecls L solveN = some solveType := (rfl)
 
 omit [LevelOrder L] in
 /-- `solveLabelled` is declared at its type. -/
-theorem hypersetDecls_solveLabelled : hypersetDecls L solveLabelledN = some solveLabelledType := rfl
+theorem hypersetDecls_solveLabelled : hypersetDecls L solveLabelledN = some solveLabelledType := (rfl)
 
 /-- A hyperset constant is new to the constants of set theory. -/
 theorem hyperset_not_set {c : DeclName} {T : CTm (Head L) 0}
@@ -1086,27 +1092,28 @@ noncomputable def hypersetValue (c : DeclName) : ZFSet.{u + 1} :=
 /-- The value of `hset`. -/
 theorem hypersetValue_hset : hypersetValue hsetN = hsetValue := by
   unfold hypersetValue
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- The value of `hIn`. -/
 theorem hypersetValue_hIn : hypersetValue hInN = hInValue := by
   unfold hypersetValue
-  rw [if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_left rfl]
 
 /-- The value of `ofSet`. -/
 theorem hypersetValue_ofSet : hypersetValue ofSetN = ofSetValue := by
   unfold hypersetValue
-  rw [if_neg (by decide), if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl]
 
 /-- The value of `solve`. -/
 theorem hypersetValue_solve : hypersetValue solveN = solveValue := by
   unfold hypersetValue
-  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl]
 
 /-- The value of `solveLabelled`. -/
 theorem hypersetValue_solveLabelled : hypersetValue solveLabelledN = solveLabelledValue := by
   unfold hypersetValue
-  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide),
+    ite_eq_right (by decide), ite_eq_left rfl]
 
 /-- The values of the package: a hyperset constant at its value, and every other name at the
 value it has in the set theory. -/

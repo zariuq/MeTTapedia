@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentRetainedIdentityInterpretation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientMotiveCoverage
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientRetainedIdentityInterface
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentRetainedIdentityInterpretation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientMotiveCoverage
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientRetainedIdentityInterface
 
 /-!
 # Retained native identity interpretation on the shared quotient
@@ -11,6 +13,9 @@ operation therefore satisfies the generic constructor, beta and substitution
 contracts without forgetting the submitted motive function. The original
 family-only profile and its refuted canonical exact attachment are unchanged.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

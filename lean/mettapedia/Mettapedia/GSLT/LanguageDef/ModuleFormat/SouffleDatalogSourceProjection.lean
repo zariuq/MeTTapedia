@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAgreement
 
 /-! Finite source certificates compose with the actual authored structural
 compiler. The source reading and its complete input evidence remain available.
 Native forest production, ambiguity selection, total target typing and semantic
 literal interpretation are separate requirements. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSentences
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSentences
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
 
 /-!
 # Hereditary finiteness as a core sentence of set theory
@@ -16,6 +18,9 @@ the logic of the sets itself, with no constant beyond membership:
 - **It is its own induction principle**: a proof that a property is closed under building proves the property of
   every set the sentence holds of.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

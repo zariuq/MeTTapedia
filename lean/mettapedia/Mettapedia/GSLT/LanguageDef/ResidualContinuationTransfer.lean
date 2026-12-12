@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Materializing a residual equation continuation
@@ -24,6 +26,8 @@ must agree with the source machine before this local law applies. In
 particular, reconstructing already evaluated source expressions is not
 materializing their remaining ready operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

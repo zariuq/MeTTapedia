@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
+
+@[expose] public section
 
 /-!
 # Bidirectional production of finite dependent checking evidence

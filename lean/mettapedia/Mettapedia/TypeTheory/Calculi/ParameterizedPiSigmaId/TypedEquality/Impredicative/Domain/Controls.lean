@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Projections
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Projections
 
 /-!
 # Controls for the compact elements, their typing and the projections
@@ -22,6 +24,8 @@ Positive and negative instances of each construction of the domain:
 * the projection onto the numbers keeps zero, and the projection onto the
   universe does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

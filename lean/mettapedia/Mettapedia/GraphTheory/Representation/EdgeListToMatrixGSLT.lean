@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.Transformations
+module
+
+public import Mettapedia.GraphTheory.Representation.Transformations
 
 /-!
 # Occurrence-by-occurrence edge-list to adjacency-matrix GSLT
@@ -10,6 +12,8 @@ matrix, consumes one authored edge occurrence per step, and updates precisely
 the corresponding symmetric pair of Boolean cells.  Its terminal carrier is
 proved equal to the extensional refinement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
 

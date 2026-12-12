@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Continuation
-import Mettapedia.Machines.TIsa.RegisterProfile
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.TIsa.Continuation
+public import Mettapedia.Machines.TIsa.RegisterProfile
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Ordered RegisterCode blocks compiled to continuation resources
@@ -9,6 +11,8 @@ Source instructions retain RegisterCode's executor. The target is a finite
 list of ordinary guarded transform recipes; execution is the existing GSLT
 rewrite relation. No additional program interpreter is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

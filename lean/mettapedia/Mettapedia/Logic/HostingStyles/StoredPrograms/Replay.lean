@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
-import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
-import Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
 
 /-!
 # Replaying a trace in a stored table
@@ -25,6 +27,9 @@ path of a code (`decodePath_thirteen`).  Negative: the rule of
 the call of `same` on `a` and `b`, which has no step
 (`contractLinear_repeated`); so the condition on the table is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

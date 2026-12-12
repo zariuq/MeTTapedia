@@ -5,7 +5,11 @@ Purpose: Independent declarative semantics for the pure definite-clause
 Trusted boundary: none
 Main exports: GroundTerm, PureGoal, Holds, DeclarativelyEquivalent
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.Declarative
 

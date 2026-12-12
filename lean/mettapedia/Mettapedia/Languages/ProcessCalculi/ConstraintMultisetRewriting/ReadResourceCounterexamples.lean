@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Arbitrary resource read footprints do not imply ordinary rule admission
@@ -9,6 +11,8 @@ Its resource-instance carrier alone does not check that the instance's read
 ports match the source rule. Consequently its unqualified converse is false,
 already for one required read over the empty world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

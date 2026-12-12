@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
-import Mettapedia.OSLF.MeTTaIL.CanonicalCompare
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+public import Mettapedia.OSLF.MeTTaIL.CanonicalCompare
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # The name table of a language
@@ -12,6 +14,9 @@ constructors and the declared free names cover it (`covered_of_wellSorted`). `na
 them once each in the order of their serializations (`nameTable_ordered`), which is what
 `CanonicalCompare.cmp` needs to compare covered patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

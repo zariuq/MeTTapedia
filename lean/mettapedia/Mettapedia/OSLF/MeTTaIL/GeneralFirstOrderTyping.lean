@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.RestAwareChecker
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.RestAwareChecker
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Sorted readbacks of first-order matches
@@ -11,6 +13,9 @@ variable its declared type. Constructor selection comes from the actual
 validated grammar; no hand-written variable table participates in the law.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
@@ -19,16 +24,8 @@ open Syntax Match MatchSpec
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
  theorem context_ofList_lookup (context : List (String × TypeExpr)) (name : String) :
-    FreeTypeContext.ofList context name = context.lookup name := by
-  induction context with
-  | nil => rfl
-  | cons pair rest ih =>
-    rcases pair with ⟨key, value⟩
-    by_cases same : key = name
-    · subst key
-      simp [FreeTypeContext.ofList, List.lookup]
-    · have tested : (name == key) = false := by simpa using Ne.symm same
-      simpa only [FreeTypeContext.ofList, same, ite_false, List.lookup, tested] using ih
+    FreeTypeContext.ofList context name = context.lookup name :=
+  FreeTypeContext.ofList_lookup context name
 
  theorem merge_members {first second combined : Bindings}
     (merged : mergeBindings first second = some combined) :
@@ -200,7 +197,8 @@ theorem binderFree_schema_checker {domains : List TypeExpr} {language : Language
       Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaHasType language free bound schema expected := by
   cases schema with
   | bvar index => rfl
-  | fvar name => rfl
+  | fvar name => simp [GeneralPremise.SchemaTyping.checkSchemaType,
+      Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaHasType]
   | apply label schemas =>
     simp only [GeneralPremise.SchemaTyping.checkSchemaType,
       Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaHasType]
@@ -216,6 +214,8 @@ theorem binderFree_schema_checker {domains : List TypeExpr} {language : Language
       rename_i actual elementType
       dsimp only
       rw [binderFree_schema_elements_checker shape]
+      simp [GeneralPremise.SchemaTyping.checkSchemaRest,
+        Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkRestHasType]
       rfl
     · apply List.any_congr rfl
       intro rule
@@ -224,6 +224,8 @@ theorem binderFree_schema_checker {domains : List TypeExpr} {language : Language
       | some elementType =>
         dsimp only
         rw [binderFree_schema_elements_checker shape]
+        simp [GeneralPremise.SchemaTyping.checkSchemaRest,
+          Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkRestHasType]
         rfl
 termination_by sizeOf schema
 
@@ -240,6 +242,8 @@ theorem binderFree_schema_arguments_checker {domains : List TypeExpr} {language 
     | cons parameter parameters =>
       obtain ⟨headShape,tailShapes⟩ := Bool.and_eq_true_iff.mp shapes
       simp only [GeneralPremise.SchemaTyping.checkSchemaArguments,
+      GeneralPremise.SchemaTyping.OccurrenceCheck.atChild_acceptAll,
+      GeneralPremise.SchemaTyping.OccurrenceCheck.nextChild_acceptAll,
         Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaArguments]
       cases found : parameterType? parameter with
       | none => rfl
@@ -258,6 +262,8 @@ theorem binderFree_schema_elements_checker {domains : List TypeExpr} {language :
   | cons schema schemas =>
     obtain ⟨headShape,tailShapes⟩ := Bool.and_eq_true_iff.mp shapes
     simp only [GeneralPremise.SchemaTyping.checkSchemaElements,
+      GeneralPremise.SchemaTyping.OccurrenceCheck.atChild_acceptAll,
+      GeneralPremise.SchemaTyping.OccurrenceCheck.nextChild_acceptAll,
       Mettapedia.GSLT.LanguageDef.RestAwareTyping.checkSchemaElements]
     rw [binderFree_schema_checker headShape,binderFree_schema_elements_checker tailShapes]
 termination_by sizeOf schemas

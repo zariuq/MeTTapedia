@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Relation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Relation
 
 /-!
 # Weak-head execution with one shared budget
@@ -15,6 +17,8 @@ sound for reduction. A plan's agreement with a language's inspection skeleton
 is a separate admission contract. The budget counts the visits of this
 procedure, not C allocations, arithmetic operations or wall-clock time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,11 +45,11 @@ structure Result (R : Rules Head) {n : Nat} (source : Tm Head n) (budget : Nat) 
 
 variable (R : Rules Head) (root : ExecutableReduction.RootEvaluator R) (plan : Plan Head)
 
-private def finish {n budget : Nat} (source : Tm Head n) (remaining : Nat)
+def finish {n budget : Nat} (source : Tm Head n) (remaining : Nat)
     (bound : remaining ≤ budget) : Result R source budget :=
   ⟨source, remaining, bound, .refl⟩
 
-private def rebase {n firstBudget secondBudget : Nat} {source middle : Tm Head n}
+def rebase {n firstBudget secondBudget : Nat} {source middle : Tm Head n}
     (initialPath : Reduces R source middle) (bound : secondBudget ≤ firstBudget)
     (result : Result R middle secondBudget) : Result R source firstBudget :=
   ⟨result.value, result.remaining, result.remaining_le.trans bound, initialPath.trans result.reduction⟩

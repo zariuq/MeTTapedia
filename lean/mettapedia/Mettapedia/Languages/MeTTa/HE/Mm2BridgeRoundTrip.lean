@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # MM2 Syntax↔IR Symbol Lowering/Raising Round-Trip
 
@@ -15,6 +18,8 @@ context-specific IR symbol (`mm2_exec`, `mm2_pattern_and`, etc.).
 - `mm2_exec_child_contexts`: exec rule children get [general, pattern, template]
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE
 
 /-! ## §1: Symbol enumerations -/
@@ -24,7 +29,8 @@ inductive Mm2LowerCtx where
   | general
   | pattern
   | template
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.Mm2LowerCtx
 
 /-- Source-level MM2 symbols (the 10 from mm2_lower.c). -/
 inductive Mm2SyntaxSym where
@@ -38,7 +44,8 @@ inductive Mm2SyntaxSym where
   | plus       -- `+`
   | minus      -- `-`
   | z3         -- `z3`
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.Mm2SyntaxSym
 
 /-- IR-level MM2 symbols (the 11 from mm2_lower.c). -/
 inductive Mm2IRSym where
@@ -53,7 +60,8 @@ inductive Mm2IRSym where
   | mm2_sink_remove
   | mm2_sink_act
   | mm2_sink_z3
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.Mm2IRSym
 
 /-! ## §2: Lowering and raising maps -/
 

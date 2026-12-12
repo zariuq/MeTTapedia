@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCompiler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCompiler
 
 /-!
 # Closing allocated names in the scoped rho compiler
@@ -9,6 +11,9 @@ replaces precisely the corresponding bound-name value. The accompanying
 payload law is essential: a received generated name is forwarded by sending
 its seed process rather than an inert literal drop of its quotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

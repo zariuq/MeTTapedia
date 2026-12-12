@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Models.SetCodedIdentity
-import Mettapedia.TypeTheory.ContextualTypeOperations
-import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
+module
+
+public import Mettapedia.TypeTheory.Models.SetCodedIdentity
+public import Mettapedia.TypeTheory.ContextualTypeOperations
+public import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
 
 /-!
 # Dependent functions, pairs and identity in one set-coded model
@@ -11,6 +13,8 @@ existing general beta and strict substitution interfaces are instantiated,
 including substitution of the full identity eliminator. No native syntax,
 normalization procedure or universe-strength assumption is introduced here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

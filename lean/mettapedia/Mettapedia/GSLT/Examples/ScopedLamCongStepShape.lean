@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedStepShapes
-import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedStepShapes
+public import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
 
 /-!
 # An authored lambda firing has an oracle-independent scoped shape
@@ -8,6 +10,9 @@ The actual LamCong firing yields a rule shape with a child in the lambda's
 one-variable context. The shape remains after forgetting the selected beta
 evidence; an escaping target cannot inhabit any such shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

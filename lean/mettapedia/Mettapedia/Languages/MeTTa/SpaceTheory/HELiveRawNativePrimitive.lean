@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
+
+@[expose] public section
 
 /-!
 # Completed explicit native invocations
@@ -223,3 +227,5 @@ theorem invoked_native_primitive_step_iff {env : Environment Context World} {pol
 #print axioms invoked_native_primitive_step_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

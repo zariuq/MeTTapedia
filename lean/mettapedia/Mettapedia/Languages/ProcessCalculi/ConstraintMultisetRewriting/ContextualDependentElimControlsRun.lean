@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesStuck
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesStuck
 
 /-!
 # The mixed family commits where the base family is stuck
@@ -13,6 +15,9 @@ The kernel runs on the other two witnesses (`nestedStore` under the mixed family
 above it) need more memory than the checking budget allows and are not kernel statements; their compiled runs read
 `committed`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

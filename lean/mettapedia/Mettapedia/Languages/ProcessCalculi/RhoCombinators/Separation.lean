@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
 
 /-!
 # Separation: the constructor-free combinators cannot reach a fresh subject
@@ -59,6 +61,8 @@ source term but the ability to bring a *constructed* subject into play.
 - F1R3FLY.io research note, *Name-Free Combinators for the Rho Calculus*,
   draft 3, 2026.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -129,7 +133,7 @@ theorem names_finite (t : Comb) : (names t).Finite := by
       | exact Set.finite_empty
       | assumption
       | apply Set.Finite.union
-      | apply Set.finite_insert
+      | apply Set.finite_insert.mpr
       | exact Set.finite_singleton _
 
 /-! ## Activity, the witness, and the separation -/

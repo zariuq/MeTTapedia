@@ -1,0 +1,6 @@
+(theorem lemK ((x tm) (t tm ()) (c tm ())) () (eq (app (lam x t) c) t) ()
+  (beta (x c t t) (sb_nf (x c t))))
+(theorem p7a ((x tm)) () (eq (app (lam x (ca)) (cb)) (ca)) () (lemK (x (ca) (cb))))
+(theorem p7b ((x tm) (y tm)) () (all y (eq (app (lam x (app (cg) y)) (app (ck) y)) (app (cg) y))) ()
+  (gen (y (eq (app (lam x (app (cg) y)) (app (ck) y)) (app (cg) y)))
+    (lemK (x (app (cg) y) (app (ck) y)))))

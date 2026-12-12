@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Ground atom rendering for generated action controls
@@ -8,11 +10,13 @@ grounded values, and symbols requiring a host lexical encoding. It is not a
 TPTP printer or a general MeTTa interchange format.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Tools.MeTTaAtomFixtureRender
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 
-private def fixtureSymbol (name : String) : Bool :=
+def fixtureSymbol (name : String) : Bool :=
   !name.isEmpty && !(name.startsWith "$" || name.startsWith "&") &&
     name.toList.all (fun c => !c.isWhitespace &&
       !(['(', ')', '"', ';', '\\', '\x00'].contains c))

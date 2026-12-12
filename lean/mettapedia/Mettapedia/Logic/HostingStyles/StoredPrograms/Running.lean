@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
 
 /-!
 # Running a table
@@ -41,6 +43,9 @@ Positive: the three steps of the addition, replayed (`addition_replays`).
 Negative: the first rule does not rewrite the call of `add` on two and one, so
 the trace that names it replays to nothing (`addition_wrong_rule`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

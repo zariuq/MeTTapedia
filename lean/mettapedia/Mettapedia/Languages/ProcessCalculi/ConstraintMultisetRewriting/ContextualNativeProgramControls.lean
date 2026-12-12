@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramResult
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramResult
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountControls
 
 /-!
 # Complete constructed firings: computation, original guards and counts
@@ -10,6 +12,9 @@ list. They do not supply a hand-written native result. Negative cases
 reject incompatible answer reuse and an earlier guard that a later tell
 would otherwise repair. A count instance retains its own clause's tell.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

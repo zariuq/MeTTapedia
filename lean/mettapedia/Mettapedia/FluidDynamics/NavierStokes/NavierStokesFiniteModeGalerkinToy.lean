@@ -1,7 +1,10 @@
-import Mettapedia.FluidDynamics.NavierStokes.IdentityEnergy
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.ODE.PicardLindelof
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.IdentityEnergy
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.ODE.PicardLindelof
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Finite-Mode Galerkin Toy ODE
@@ -14,6 +17,9 @@ No spatial PDE reconstruction is claimed here.  The point is only that the
 finite projected system has a polynomial vector field, hence mathlib's
 Picard-Lindelof theorem supplies a local solution curve.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

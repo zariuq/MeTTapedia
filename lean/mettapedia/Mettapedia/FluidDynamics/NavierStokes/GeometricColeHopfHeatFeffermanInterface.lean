@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanGrassrootsInterface
-import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfHeatApproximation
-import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfPackage
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanGrassrootsInterface
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfHeatApproximation
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfPackage
 
 /-!
 # Fefferman Lift Interface for the Geometric Cole-Hopf Heat Package
@@ -9,6 +11,8 @@ This file pins the generic grassroots lift interface to the current most
 concrete positive NS package: the geometric Cole-Hopf shared approximation with
 heat-decayed coefficient data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Worst-Case Optimal Joins (WCOJ): AGM Fractional Edge-Cover Bound and k-Way Generic Join
@@ -34,6 +36,8 @@ Join (WCOJ) and hypertree-decomposed CSP matching for Transform Calculus:
    * `genericJoin_order_invariant`: any two variable orderings covering all variables emit
      the exact same solution set, licensing dynamic join-order selection and supercompilation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

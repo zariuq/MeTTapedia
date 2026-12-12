@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Entry-view and when-reached source reads
@@ -17,6 +20,8 @@ errors, concurrency or current-presence validation of captured read rows.
 Logical row stability does not require physical storage/index immutability.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Cursor.LetReadViewCoincidence
@@ -26,7 +31,8 @@ variable {Prefix Row Other Value Answer : Type}
 structure State (Row Other : Type) where
   rightRows : List Row
   other : Other
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.LetReadViewCoincidence.State
 
 abbrev Evaluate (Prefix Row Other Value : Type) :=
   Prefix → State Row Other → Value × State Row Other

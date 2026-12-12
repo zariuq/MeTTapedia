@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.Languages.OpenTheory.TheoryClosure
-import Mettapedia.Languages.OpenTheory.AxiomPolicyCanary
-import Mettapedia.Languages.OpenTheory.TheoryClosureCanary
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.Languages.OpenTheory.TheoryClosure
+public import Mettapedia.Languages.OpenTheory.AxiomPolicyCanary
+public import Mettapedia.Languages.OpenTheory.TheoryClosureCanary
 
 /-!
 # OpenTheory primitives as a GSLT on theorem lists
@@ -21,6 +23,9 @@ identification, and is not claimed here.
 INV-010: steps are `PrimitiveStep` / `checkPrimitive`, not a hidden relation
 query. INV-011: this is the OpenTheory milestone, not a named HOL system.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V13ConditionalClash
+module
+
+public import Mettapedia.Computability.PNP.V13ConditionalClash
 
 /-!
 # PNP v13 faithfulness audit
@@ -8,6 +10,8 @@ Each row maps a Phase A/B definition or one of the nine
 `GaugeBufferedLockedInterface` fields to the section of the v13 red-team note
 it formalizes, with an explicit mismatch verdict.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

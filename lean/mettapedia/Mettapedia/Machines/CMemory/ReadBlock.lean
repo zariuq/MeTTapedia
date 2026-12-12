@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CMemory.ReadLoops
-import Mettapedia.Machines.CMemory.ProductiveBlocks
-import Mettapedia.Machines.CMemory.WP
+module
+
+public import Mettapedia.Machines.CMemory.ReadLoops
+public import Mettapedia.Machines.CMemory.ProductiveBlocks
+public import Mettapedia.Machines.CMemory.WP
 
 /-!
 # Scoped read blocks with retained C control flow
@@ -17,6 +19,9 @@ including their effects and retained control. Its finite variant law keeps
 semantic iteration allowance distinct from scheduler suspension. These blocks
 reuse the shared heap primitives and their lifetime requirements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

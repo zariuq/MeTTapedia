@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Causality.FactStoreSaturation
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
-import Mathlib.Data.Set.Semiring
-import Mathlib.Data.ENat.Basic
-import Mathlib.Order.OrderIsoNat
+module
+
+public import Mettapedia.GSLT.Causality.FactStoreSaturation
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+public import Mathlib.Data.Set.Semiring
+public import Mathlib.Data.ENat.Basic
+public import Mathlib.Order.OrderIsoNat
 
 /-!
 # Fact stores annotated in a semiring: one store for sets, bags and provenance
@@ -50,6 +52,9 @@ Retracting a seed removes atoms whose count reaches zero until none does (`retra
   derive the other keep each other's count positive after their seed is withdrawn, while the closure
   of no seeds is empty. Delete-and-rederive, or derivation identity, is needed there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

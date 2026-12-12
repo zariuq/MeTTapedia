@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
 
 /-!
 # Checking the full local rule law on actual occurrences
@@ -7,6 +9,9 @@ Judgment and conclusion proof transports do not add a semantic obligation.
 The full substitution law follows from firing each actual occurrence and its
 substituted occurrence, retaining every authored ordered bound child.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

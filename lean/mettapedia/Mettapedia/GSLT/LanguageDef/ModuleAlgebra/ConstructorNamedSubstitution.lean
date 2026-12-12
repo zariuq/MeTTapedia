@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NamedSubstitutionElaboration
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NamedSubstitutionElaboration
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Direct constructor-profile named substitution
@@ -9,6 +11,9 @@ constructor patterns. Its direct structural action agrees with the independent
 named action and with observation of the compiled core substitution. This does
 not establish a byte-parser or native C implementation correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

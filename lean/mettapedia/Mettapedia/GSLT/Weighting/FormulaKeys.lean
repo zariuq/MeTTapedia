@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Weighting.Keys
-import Mettapedia.OSLF.Formula
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline
+module
+
+public import Mettapedia.GSLT.Weighting.Keys
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline
 
 /-!
 # Keys from the generated logic
@@ -16,6 +18,9 @@ equals the name quoting its drop, so a key for "headed by the terminated
 process" holds of one and not of the other: classification by head shape is
 not well defined on equation classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

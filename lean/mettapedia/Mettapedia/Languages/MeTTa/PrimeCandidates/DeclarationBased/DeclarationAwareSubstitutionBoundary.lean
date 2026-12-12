@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedBetaSubjectReduction
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaCorrespondence
-import Mettapedia.Cybernetics.DistinctionConservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedBetaSubjectReduction
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaCorrespondence
+public import Mettapedia.Cybernetics.DistinctionConservation
 
 /-!
 # Declaration-aware substitution boundary
@@ -22,6 +24,9 @@ adapter must therefore decode and re-encode, use a binder-exposing view, or
 prove another independently defined operation commutes with intrinsic
 substitution.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,8 +1,42 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorNaturalComputationModel
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorAllFromChildren
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorProgram
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorBoundary
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorNaturalComputationModel
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorAllFromChildren
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorProgram
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorBoundary
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorNaturalComputationModel
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorAllFromChildren
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorProgram
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorBoundary
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Complete child and All evidence at the natural constructor
@@ -248,3 +282,5 @@ theorem empty_nonempty_bundle_refused : ¬ (model.denote emptyQuery values).down
 #print axioms empty_nonempty_bundle_refused
 #print axioms raw_injectivity_refused
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorNaturalComputationControls
+
+end

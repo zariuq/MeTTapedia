@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingKripke
-import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingKripke
+public import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
 
 /-!
 # The classifying functor of a model
@@ -14,6 +16,8 @@ is interpreting the term at the restaged element. Both sides are constructor
 preserving maps out of the raw terms of the extended signature, so they agree
 by the uniqueness of the raw fold. No induction on terms is performed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

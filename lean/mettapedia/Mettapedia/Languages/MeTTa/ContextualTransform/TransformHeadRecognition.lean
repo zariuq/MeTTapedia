@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SymbolTableHeadCache
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
+module
+
+public import Mettapedia.Machines.SymbolTableHeadCache
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
 
 /-!
 # Transform-family recognition and source execution remain distinct
@@ -12,6 +14,8 @@ The source adapter decodes an owned cached ID to the actual PeTTa syntax and
 uses the independent source call/data rules in their existing contexts. It is
 not a C correspondence theorem or a proof of native transform admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

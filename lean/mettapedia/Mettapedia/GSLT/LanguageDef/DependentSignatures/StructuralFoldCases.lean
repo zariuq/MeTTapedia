@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedFolds
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCaseTransport
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorPlaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedFolds
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCaseTransport
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorPlaces
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-! # Both authored tree-fold cases in one structural Transform program
 
@@ -10,6 +14,9 @@ used for the branch. Both schemas are installed in the source order and
 share one context and one finite evidence pool. The branch probe uses empty
 children, which remain well-typed in the context of the leaf's answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -212,7 +219,7 @@ def solved : Schema Tower.Head := ⟨4,context,source,target,principal,display�
 /-- Reuse the existing checked branch adapter in the four-variable caller.
 Its original length and child-vector parameters are instantiated by zero
 and the empty vector. Both fields form a checked substitution. -/
-private def emptyChildren : Sub Tower.Head 5 4 :=
+def emptyChildren : Sub Tower.Head 5 4 :=
   consSub (NativeNaturalVectorFamilies.vnilApp treeTm) (consSub NativeNaturalVectorFamilies.zeroTm (renSub wk))
 
 private theorem emptyChildren_typed : FormationSensitive.CtxMor checkingRules ResultFold.context context emptyChildren := by
@@ -283,7 +290,7 @@ def probes := [leafProbe principal,leafProbe display,branchProbe branchType,bran
 
 private abbrev checkCode {k : Nat} := FormationSensitiveChecking.conversionCheck (R := checkingRules) checkingDecoder (n := k)
 
-private def image (i : Fin 5) : FormationSensitiveElaboration.Submission Tower.Head checkingDecoder.Code 4 :=
+def image (i : Fin 5) : FormationSensitiveElaboration.Submission Tower.Head checkingDecoder.Code 4 :=
   (FormationSensitiveElaboration.elaborate checkingRules checkingDecoder declarationChoices 128 context
     (emptyChildren i) (subst emptyChildren (Ctx.lookup ResultFold.context i))).get (by fin_cases i <;> decide +kernel)
 
@@ -291,7 +298,7 @@ private theorem images (i : Fin 5) : StructuralTypingReplay.check checkingRules 
     (subst emptyChildren (Ctx.lookup ResultFold.context i)) (image i).term = true := by
   fin_cases i <;> decide +kernel
 
-private def branchCode (i : Fin 5) := (ResultFold.slotSubmission i).term.substitute
+def branchCode (i : Fin 5) := (ResultFold.slotSubmission i).term.substitute
     StructuralFoldCaseTransport.ren StructuralFoldCaseTransport.sub emptyChildren (fun j => (image j).term)
     (ResultFold.assignment i) (subst ResultFold.assignment (Ctx.lookup branchContext i))
 
@@ -305,7 +312,7 @@ private theorem branchCode_ok (i : Fin 5) : StructuralTypingReplay.check checkin
     (subst (fun j => subst emptyChildren (ResultFold.assignment j)) (Ctx.lookup branchContext i)) (branchCode i) = true
   exact (subst_comp emptyChildren ResultFold.assignment (Ctx.lookup branchContext i)) ▸ now
 
-private def branchEvidence (cv : StructuralFoldCaseTransport.Conversion 4) : Receipts.Instance checkingDecoder rows context :=
+def branchEvidence (cv : StructuralFoldCaseTransport.Conversion 4) : Receipts.Instance checkingDecoder rows context :=
   ⟨⟨1,by decide⟩,branchArgs,⟨(image 0).context,branchCode⟩,cv⟩
 
 private theorem branchEvidence_ok (cv : StructuralFoldCaseTransport.Conversion 4) :
@@ -316,15 +323,15 @@ private theorem branchEvidence_ok (cv : StructuralFoldCaseTransport.Conversion 4
     decide +kernel
   · exact List.all_eq_true.mpr (fun i _ => branchCode_ok i)
 
-private def toCaller : StructuralFoldCaseTransport.Conversion 4 :=
+def toCaller : StructuralFoldCaseTransport.Conversion 4 :=
   .single (.betaPi (.var 4) (branchApp NativeNaturalVectorFamilies.zeroTm (NativeNaturalVectorFamilies.vnilApp treeTm)))
 
-private abbrev LeafConversion := StructuralFoldCaseTransport.Conversion 4
+abbrev LeafConversion := StructuralFoldCaseTransport.Conversion 4
 
-private def leafEvidence (cv : LeafConversion) : Receipts.Instance checkingDecoder rows context :=
+def leafEvidence (cv : LeafConversion) : Receipts.Instance checkingDecoder rows context :=
   ⟨⟨0,by decide⟩,ids,⟨(image 0).context,fun _ => .var⟩,cv⟩
 
-private def leafCaller : LeafConversion := .single (.betaPi (.var 4) child)
+def leafCaller : LeafConversion := .single (.betaPi (.var 4) child)
 
 private theorem leafEvidence_ok (cv : LeafConversion) :
     (leafEvidence cv).arguments.check (R := checkingRules) checkingDecoder = true := by

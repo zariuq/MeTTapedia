@@ -1,8 +1,10 @@
-import Mathlib.Computability.Partrec
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Nat.Pairing
-import Mettapedia.Computability.ArithmeticalHierarchy.Basic
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mathlib.Computability.Partrec
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Nat.Pairing
+public import Mettapedia.Computability.ArithmeticalHierarchy.Basic
+public import Mettapedia.UniversalAI.BayesianAgents
 
 /-!
 # Policy Encoding for Grain of Truth
@@ -36,6 +38,8 @@ Future work can upgrade to stochastic policies + reflective oracles.
 - Solomonoff (1964). "A Formal Theory of Inductive Inference"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth
 

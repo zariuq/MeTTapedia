@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.GSLT.Core.OperationalColimitRuns
-import Mettapedia.GSLT.Core.OperationalColimitStageEquality
-import Mathlib.CategoryTheory.Filtered.Basic
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.GSLT.Core.OperationalColimitRuns
+public import Mettapedia.GSLT.Core.OperationalColimitStageEquality
+public import Mathlib.CategoryTheory.Filtered.Basic
 
 /-!
 # Growing root languages on the transform step
@@ -15,6 +17,9 @@ transform program of some stage reaches a state that reads as it
 Growth is by rules alone. Equations, removed rules and observations of absence
 need maps and observations of their own.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

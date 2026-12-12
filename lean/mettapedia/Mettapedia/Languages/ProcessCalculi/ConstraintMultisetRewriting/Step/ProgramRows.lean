@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocality
 
 /-!
 # Rows as S-expressions, patterns, and matching through the first-order unifier
@@ -17,6 +19,8 @@ existing first-order unifier solves their equations (`FirstOrder.action rows`).
 * `Bounded n t`: every variable of `t` belongs to a scope below `n`; embedded rows have none
   (`embed_bounded`) and a pattern copied at `n` only names scope `n` (`at_scope`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

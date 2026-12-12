@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
-import Mettapedia.TypeTheory.ContextualCwfUniverseLiftControls
+module
+
+public import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
+public import Mettapedia.TypeTheory.ContextualCwfUniverseLiftControls
 
 /-!
 # Lifted varying dependent products and sums
@@ -9,6 +11,9 @@ including after a nonidentity base substitution. An additional Boolean sum
 component separates beta from the eta hypothesis: lifting does not supply
 an equation absent from the original operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

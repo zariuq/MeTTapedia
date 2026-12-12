@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerBaseChange
-import Mettapedia.TypeTheory.PresheafSiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerBaseChange
+public import Mettapedia.TypeTheory.PresheafSiteLift
 
 /-!
 # Full contextual power predicates on a raised site
@@ -10,6 +12,9 @@ categories, and therefore on stable predicates and compatible sections.
 The new predicates live at the successor universe; no universe levels
 are identified and no new upper family is claimed to be a lower image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,8 +31,8 @@ variable (P : Cᵒᵖ ⥤ Type u) (A : P.Elements ⥤ Type u)
 def argumentsDown (point : (PresheafSiteLift.base P).Elements) :
     Arguments (PresheafSiteLift.family P A) point ⥤
       Arguments A ((PresheafSiteLift.elementsDown P).obj point) where
-  obj argument := ⟨⟨(PresheafSiteLift.elementsDown P).obj argument.1.1,
-    (PresheafSiteLift.elementsDown P).map argument.1.2⟩, argument.2.down⟩
+  obj argument := { obj := ⟨(PresheafSiteLift.elementsDown P).obj argument.1.1,
+    (PresheafSiteLift.elementsDown P).map argument.1.2⟩, val := argument.2.down }
   map move := ⟨⟨(PresheafSiteLift.elementsDown P).map move.1.1, by
     rw [← (PresheafSiteLift.elementsDown P).map_comp, move.1.2]⟩,
     congrArg ULift.down move.2⟩
@@ -37,8 +42,8 @@ def argumentsDown (point : (PresheafSiteLift.base P).Elements) :
 def argumentsUp (point : (PresheafSiteLift.base P).Elements) :
     Arguments A ((PresheafSiteLift.elementsDown P).obj point) ⥤
       Arguments (PresheafSiteLift.family P A) point where
-  obj argument := ⟨⟨(PresheafSiteLift.elementsUp P).obj argument.1.1,
-    (PresheafSiteLift.elementsUp P).map argument.1.2⟩, ULift.up argument.2⟩
+  obj argument := { obj := ⟨(PresheafSiteLift.elementsUp P).obj argument.1.1,
+    (PresheafSiteLift.elementsUp P).map argument.1.2⟩, val := ULift.up argument.2 }
   map {first second} move := ⟨⟨(PresheafSiteLift.elementsUp P).map move.1.1, by
     exact ((PresheafSiteLift.elementsUp P).map_comp first.1.2 move.1.1).symm.trans
       (congrArg (PresheafSiteLift.elementsUp P).map move.1.2)⟩,
@@ -171,7 +176,7 @@ theorem classifier_square (predicate : StablePredicate A) :
   funext point
   apply Predicate.ext
   intro argument
-  change predicate.holds ⟨(PresheafSiteLift.elementsDown P).obj argument.1.1, argument.2.down⟩ ↔ _
+  change predicate.holds { obj := (PresheafSiteLift.elementsDown P).obj argument.1.1, val := argument.2.down } ↔ _
   exact Iff.rfl
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerSiteLift

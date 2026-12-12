@@ -1,4 +1,17 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Exact contextual section refinement
@@ -52,8 +65,8 @@ def coarsenClass (X : Cᵒᵖ) (observed : ObservationClass (fine.app X)) :
   ⟨{other | ∃ witness, witness ∈ observed.1 ∧ coarse.app X other = coarse.app X witness}, by
     obtain ⟨value, same⟩ := observed.2
     refine ⟨value, ?_⟩
-    funext other
-    apply propext
+    apply Set.ext
+    intro other
     constructor
     · rintro ⟨witness, belongs, related⟩
       have fineSame : fine.app X witness = fine.app X value := by
@@ -67,8 +80,8 @@ theorem coarsenClass_beta (X : Cᵒᵖ) (value : source.obj X) :
     coarsenClass source fineTarget coarseTarget fine coarse refines X (classOf (fine.app X) value) =
       classOf (coarse.app X) value := by
   apply Subtype.ext
-  funext other
-  apply propext
+  apply Set.ext
+  intro other
   constructor
   · rintro ⟨witness, same, related⟩
     exact related.trans (refines X same)
@@ -113,17 +126,17 @@ include transport in
 /-- The two independently constructed complete-fibre decoders agree along
 the actual contextual coarsening, not merely on their positive support. -/
 theorem family_coarsening (X : Cᵒᵖ) (observed : ObservationClass (fine.app X)) :
-    decodedFamily (fun value => graphs ⟨X, value⟩) observed =
-      decodedFamily (fun value => graphs ⟨X, value⟩)
+    decodedFamily (fun value => graphs { obj := X, val := value }) observed =
+      decodedFamily (fun value => graphs { obj := X, val := value })
         ((classCoarsening source fineTarget coarseTarget fine coarse refines).app X observed) := by
   obtain ⟨value, rfl⟩ := classOf_surjective (fine.app X) observed
-  change decodedFamily (fun value => graphs ⟨X, value⟩) (classOf (fine.app X) value) =
-    decodedFamily (fun value => graphs ⟨X, value⟩)
+  change decodedFamily (fun value => graphs { obj := X, val := value }) (classOf (fine.app X) value) =
+    decodedFamily (fun value => graphs { obj := X, val := value })
       (coarsenClass source fineTarget coarseTarget fine coarse refines X (classOf (fine.app X) value))
   rw [coarsenClass_beta]
-  exact (family_beta (fine.app X) (fun value => graphs ⟨X, value⟩)
+  exact (family_beta (fine.app X) (fun value => graphs { obj := X, val := value })
     ((refineTransport source fineTarget coarseTarget fine coarse refines graphs transport).invariant X)
-    value).trans (family_beta (coarse.app X) (fun value => graphs ⟨X, value⟩)
+    value).trans (family_beta (coarse.app X) (fun value => graphs { obj := X, val := value })
       (transport.invariant X) value).symm
 
 /-- Refine a genuine natural section by pulling its material values to the
@@ -184,9 +197,9 @@ theorem coarseCompatible_iff_termCompatible
     (term : (observedDisplayed source fineTarget fine graphs
       (refineTransport source fineTarget coarseTarget fine coarse refines graphs transport)).sections) :
     CoarseCompatibleSection source fineTarget coarseTarget fine coarse refines graphs transport term ↔
-      ∀ X, TermCompatible (coarse.app X) (fun value => graphs ⟨X, value⟩)
+      ∀ X, TermCompatible (coarse.app X) (fun value => graphs { obj := X, val := value })
         (fun value => pullContextualSection source fineTarget fine graphs
-          (refineTransport source fineTarget coarseTarget fine coarse refines graphs transport) term ⟨X, value⟩) := by
+          (refineTransport source fineTarget coarseTarget fine coarse refines graphs transport) term { obj := X, val := value }) := by
   constructor
   · exact And.left
   · intro compatible
@@ -198,24 +211,23 @@ at every fine class with the coarse section at its completed coarse class. -/
 theorem refineSection_value
     (term : (observedDisplayed source coarseTarget coarse graphs transport).sections)
     (X : Cᵒᵖ) (observed : ObservationClass (fine.app X)) :
-    (contextualMemberEquiv source fineTarget fine graphs ⟨X, observed⟩
+    (contextualMemberEquiv source fineTarget fine graphs { obj := X, val := observed }
       ((refineSection source fineTarget coarseTarget fine coarse refines graphs transport term).val
-        ⟨X, observed⟩)).1 =
+        { obj := X, val := observed })).1 =
       (contextualMemberEquiv source coarseTarget coarse graphs
-        ⟨X, (classCoarsening source fineTarget coarseTarget fine coarse refines).app X observed⟩
-        (term.val ⟨X, (classCoarsening source fineTarget coarseTarget fine coarse refines).app X observed⟩)).1 := by
+        { obj := X, val := (classCoarsening source fineTarget coarseTarget fine coarse refines).app X observed }
+        (term.val { obj := X, val := (classCoarsening source fineTarget coarseTarget fine coarse refines).app X observed })).1 := by
   obtain ⟨value, rfl⟩ := classOf_surjective (fine.app X) observed
   change _ = (contextualMemberEquiv source coarseTarget coarse graphs
-    ⟨X, coarsenClass source fineTarget coarseTarget fine coarse refines X (classOf (fine.app X) value)⟩
-    (term.val ⟨X, coarsenClass source fineTarget coarseTarget fine coarse refines X
-      (classOf (fine.app X) value)⟩)).1
+    { obj := X, val := coarsenClass source fineTarget coarseTarget fine coarse refines X (classOf (fine.app X) value) }
+    (term.val { obj := X, val := coarsenClass source fineTarget coarseTarget fine coarse refines X (classOf (fine.app X) value) })).1
   rw [coarsenClass_beta]
-  have sourceValues := congrArg (fun raw => (raw ⟨X, value⟩).1)
+  have sourceValues := congrArg (fun raw => (raw { obj := X, val := value }).1)
     (pull_refineSection source fineTarget coarseTarget fine coarse refines graphs transport term)
   exact (pullContextualSection_value source fineTarget fine graphs
     (refineTransport source fineTarget coarseTarget fine coarse refines graphs transport)
-    (refineSection source fineTarget coarseTarget fine coarse refines graphs transport term) ⟨X, value⟩).symm.trans
-    (sourceValues.trans (pullContextualSection_value source coarseTarget coarse graphs transport term ⟨X, value⟩))
+    (refineSection source fineTarget coarseTarget fine coarse refines graphs transport term) { obj := X, val := value }).symm.trans
+    (sourceValues.trans (pullContextualSection_value source coarseTarget coarse graphs transport term { obj := X, val := value }))
 
 /-- A bijection of actual natural sections, with the selected-value condition
 on the finer side. It does not assert that every fine section can be coarsened. -/
@@ -323,3 +335,5 @@ theorem refineSection_identity
   descend_pullContextualSection source coarseTarget coarse graphs transport term
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualRefinement
+
+end

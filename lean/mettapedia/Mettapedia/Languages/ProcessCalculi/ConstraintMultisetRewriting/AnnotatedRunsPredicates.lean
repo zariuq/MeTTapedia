@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # Predicates over runs: a first-order doctrine and its fibration
@@ -44,6 +46,8 @@ equivalence of words (`tracePredicate_iff`, from `trace_eq_iff_roundEquiv`).
   traces.
 * `PredicateControls.taker_fired_trace_predicate`: "the taker fired" is a predicate on traces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

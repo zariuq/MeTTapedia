@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionCapacityFault
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionCapacityFault
+-- cbv evaluates the exploration, which sorts bags with List.mergeSort
+import all Init.Data.List.Sort.Basic
 
 /-! # What a refused branch does not reveal
 The two positive multiset programs differ only in the number of copies
@@ -6,10 +10,14 @@ their last rule consumes. Both have already settled a different terminal
 when the private occurrence buffer refuses to grow. Even the whole
 acknowledged report cannot decide whether the unread branch is terminal.
 Inspecting the program or retrying the read is additional information. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnsettledTerminal
 open Search.StructuralBreadthFirst AcknowledgedExploration ProjectionCapacityFault
 
-private def law (take make : List Nat) : StableCountRuns.Law Nat := ⟨⟨take,[],[],make⟩,.yes⟩
+protected def law (take make : List Nat) : StableCountRuns.Law Nat := ⟨⟨take,[],[],make⟩,.yes⟩
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnsettledTerminal (law)
 
 /-- 0 may become a finished 1 or two copies of 2. At the latter state
 the last rule needs two copies in one program, three in the other. -/

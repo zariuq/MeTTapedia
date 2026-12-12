@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Agda.SourceEvidence.JudgmentCode
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.JudgmentCode
 
 /-! Serialization of the eighteen constructors in the frozen source Judgments module.
 Every constructor parameter and every ordered premise is retained. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec
 open Mettapedia.Languages.Agda.StaticSpecification

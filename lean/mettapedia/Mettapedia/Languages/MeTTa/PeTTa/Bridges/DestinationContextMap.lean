@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
 
 /-!
 # Relabeling opaque Destination execution contexts
@@ -8,6 +10,9 @@ not replace logical environments or source terms. This map changes only that
 opaque payload. Controls, output packets, world effects, allocation supplies
 and occurrence coordinates retain their existing owners.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

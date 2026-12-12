@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ParserActionSlotTransport
+module
+
+public import Mettapedia.GSLT.Parsing.ParserActionSlotTransport
 
 /-!
 # Substitution of prepared parser-slot actions
@@ -9,6 +11,9 @@ an interpreted value, while the prepared slot still contains token text.
 This generic substitution composes the source action with an action for each
 physical source slot. An omitted or uninterpreted slot has no substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

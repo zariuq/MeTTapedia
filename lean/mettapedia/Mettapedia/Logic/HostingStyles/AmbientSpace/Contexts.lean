@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
-import Mettapedia.Logic.HostingStyles.AmbientSpace.ShapedContexts
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.ShapedContexts
 
 /-!
 # With contexts: a theory given by a table is hosted by the member at the space of its table
@@ -37,6 +39,9 @@ What is not reached, with witnesses:
   (`ambient_atomReading_not_contextMap`).  The stage of an interface is
   finite; this obstruction is not about the space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

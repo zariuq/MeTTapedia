@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Hadamard Lie-group continual updates
@@ -30,6 +32,8 @@ These results concern exact real arithmetic and finite tensors.  They do not
 establish benchmark retention, low-rank expressivity, or floating-point
 stability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

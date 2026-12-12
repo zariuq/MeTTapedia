@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DefinableCuts
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DefinableCuts
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

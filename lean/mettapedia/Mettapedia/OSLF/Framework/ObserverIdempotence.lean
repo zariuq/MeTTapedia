@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.ObserverExtension
+module
+
+public import Mettapedia.OSLF.Framework.ObserverExtension
 
 /-!
 # Extending twice adds nothing on the terms one started with
@@ -24,6 +26,9 @@ to, and freshness for the *original* theory says nothing about freshness for the
 presentation rather than assumed of it, and that is what "in the source-qualified
 sense" has to mean here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ObserverIdempotence
 

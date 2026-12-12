@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Reading
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Sum
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Reading
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Sum
 
 /-!
 # Located atoms host a table with its contexts
@@ -40,6 +42,9 @@ reading is hosting.
 
 One candidate hosts all tables: the space is in the term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

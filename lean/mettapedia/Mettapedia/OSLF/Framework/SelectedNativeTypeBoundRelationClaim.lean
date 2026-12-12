@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationEvidence
-import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationEvidence
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
 
 /-!
 # Occurrence-indexed claims for source-bound relation premises
@@ -18,6 +20,9 @@ positions, but contains no relation answer.  Ground claim meaning is supplied
 independently by the selected cold `RelationEnv` and is proved equivalent to
 the existing proof-relevant ordered-premise interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

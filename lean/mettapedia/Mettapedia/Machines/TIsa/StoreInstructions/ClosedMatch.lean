@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
 
 /-!
 # Closed first-order premises need no new bindings
@@ -9,6 +11,9 @@ value. The ordinal is decoded through the packed store, but the
 premise records the occurrence identity. Taking an already read
 occurrence is still refused even if every value comparison agrees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,8 +109,8 @@ namespace Examples
 
 open RuleSyntax.Controls (atoms)
 
-private def ready : Match (GroundTerm atoms) (Bindings atoms) := ⟨[], [], [7], [], []⟩
-private def target : GroundTerm atoms := .const 42
+def ready : Match (GroundTerm atoms) (Bindings atoms) := ⟨[], [], [7], [], []⟩
+def target : GroundTerm atoms := .const 42
 
 theorem a_second_read_records_the_same_identity :
     (attempt matcher .read target.toTerm ready (7, target)).map Match.read = some [7, 7] := by

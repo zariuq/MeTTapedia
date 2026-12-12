@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.ShiftCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ShiftCorrespondence
 
 /-!
 # Finite signature data for arbitrary shift queries
@@ -12,6 +14,9 @@ Depth and shifting inspect only these binder lists. The snapshot therefore
 computes the same result for an arbitrary specification signature, without
 requiring a global finite signature or well-formed input term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

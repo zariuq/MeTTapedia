@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.ConstructionBase
-import Mettapedia.Logic.StoneGunkDuality
+module
+
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
+public import Mettapedia.Logic.StoneGunkDuality
 
 /-!
 # Construction-Base Frontier Order
@@ -27,6 +29,8 @@ So the open/closed-world dial lands on a real frontier object, but at the right
 abstraction layer: the **credal state of the concept**, not the raw predictive
 sample-space algebra.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

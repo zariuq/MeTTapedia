@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorEdge
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedPublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedReadInterface
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadPrimitives
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorEdge
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedPublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedReadInterface
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadPrimitives
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation
 
 /-!
 # The demanded constructor through one inferred reader service
@@ -16,6 +18,8 @@ The imported reader is the explicit historical annotation-override instance.
 Successful producer queries do not read the annotated final expression; its
 historical late-cast control is separate from current supplement semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

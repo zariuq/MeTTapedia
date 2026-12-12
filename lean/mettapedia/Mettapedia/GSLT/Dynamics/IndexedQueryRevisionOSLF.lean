@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
 
 /-!
 # Indexed OSLF for growing query/revision theories
@@ -14,6 +16,9 @@ new possibilities need not reflect into the earlier stage.  Query naturality
 continues to be carried by the original stage translation; it is not erased
 into the proposition-valued step relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.IndexedQueryRevision
 

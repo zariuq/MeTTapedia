@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
 
 /-!
 # Event origins in the admitted contextual schedule profile
@@ -12,6 +14,8 @@ The choice retains its source role before primitive-firing projection.
 This is a profile of selected local programs. It does not identify their
 choices with every candidate that an unrestricted joint store might enable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

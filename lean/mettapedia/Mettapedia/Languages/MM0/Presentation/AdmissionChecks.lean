@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissionProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissionProgram
 
 /-! # Authorization is computed from the preceding MM0 theory -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

@@ -1,11 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy
-import Mettapedia.Machines.BranchLocalNeed.DependentService
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
-import Mettapedia.Machines.Cursor.ProductiveBlocks
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy
+public import Mettapedia.Machines.BranchLocalNeed.DependentService
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
+public import Mettapedia.Machines.Cursor.ProductiveBlocks
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # The retained HE evaluator as a service machine
@@ -22,6 +24,8 @@ on the order of the results (`answer_perm`). A completed service run publishes
 exactly the covered evaluator's results and replies with their answer
 (`service_finished`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -175,25 +179,28 @@ theorem checked_service_source_resume {Event : Type} (embed : ResultPair → Eve
 
 namespace CheckedServiceControls
 
-private def caller : Bindings := ⟨[],[("x","y")]⟩
-private def payload : Atom := .expression [.symbol "Pair",.var "x",.var "x"]
-private def context : Space := ⟨[]⟩
-private def initial : Configuration :=
-  Configuration.initial context (.atom payload Atom.atomType caller 1 [])
-private def afterPublication : Configuration :=
-  ⟨context,.returning [],[],[(payload,caller)]⟩
-private def server := checkedService (Value := Atom) some
+protected def caller : Bindings := ⟨[],[("x","y")]⟩
+protected def payload : Atom := .expression [.symbol "Pair",.var "x",.var "x"]
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedServiceControls (payload)
+protected def context : Space := ⟨[]⟩
+protected def initial : Configuration :=
+  Configuration.initial CheckedServiceControls.context (.atom payload Atom.atomType CheckedServiceControls.caller 1 [])
+protected def afterPublication : Configuration :=
+  ⟨CheckedServiceControls.context,.returning [],[],[(payload,CheckedServiceControls.caller)]⟩
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedServiceControls (afterPublication)
+protected def server := checkedService (Value := Atom) some
   FirstSuccessRecursiveExecution.scopedTypes GroundedDispatch.none id
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedServiceControls (server)
 
-private theorem source : FirstSuccessSourceExecution.AtomDerivation
-    (comparison := .records) context [] payload Atom.atomType caller 1 [(payload,caller)] :=
-  .leaf [] payload Atom.atomType caller 0
+protected theorem source : FirstSuccessSourceExecution.AtomDerivation
+    (comparison := .records) CheckedServiceControls.context [] payload Atom.atomType CheckedServiceControls.caller 1 [(payload,CheckedServiceControls.caller)] :=
+  .leaf [] payload Atom.atomType CheckedServiceControls.caller 0
     (Or.inr ⟨Atom.expressionType,.expression _,Or.inl rfl⟩)
 
 /-- The service control is admitted by independent source evidence, while
 retaining an open caller alias and repeated raw operand positions. -/
-theorem independent_source_admission : source.Covered ∧
-    FirstSuccessScopedAdequacy.ClosedTypeAnnotations context :=
+theorem independent_source_admission : CheckedServiceControls.source.Covered ∧
+    FirstSuccessScopedAdequacy.ClosedTypeAnnotations CheckedServiceControls.context :=
   ⟨.leaf (leaf := Or.inr ⟨Atom.expressionType,.expression _,Or.inl rfl⟩),
     (FirstSuccessScopedAdequacy.closedColonAnnotations_of_bool
     (by decide +kernel)).closedTypeAnnotations⟩
@@ -201,14 +208,14 @@ theorem independent_source_admission : source.Covered ∧
 /-- Publishing the final occurrence does not itself finish the service.
 The complete retained configuration still owes its reply boundary. -/
 theorem published_occurrence_is_not_a_reply :
-    server.run 2 initial = ([(payload,caller)],.exhausted afterPublication) := by
+    server.run 2 CheckedServiceControls.initial = ([(payload,CheckedServiceControls.caller)],.exhausted afterPublication) := by
   rfl
 
 /-- Resuming the actual saved service emits no duplicate occurrence.
 Restarting the request emits it again. -/
 theorem resume_returns_once_without_republishing :
     server.run 1 afterPublication = ([],.finished (.returned payload)) ∧
-      server.run 3 initial = ([(payload,caller)],.finished (.returned payload)) := by
+      server.run 3 CheckedServiceControls.initial = ([(payload,CheckedServiceControls.caller)],.finished (.returned payload)) := by
   constructor <;> rfl
 
 end CheckedServiceControls
@@ -651,7 +658,7 @@ open Mettapedia.GSLT.SeparationAlgebra
 local instance : Fintype Access :=
   ⟨{.none, .read, .consume}, by intro access; cases access <;> simp⟩
 
-private def decision (point : IndexedAuthority.Point revocationWorlds) :
+protected def decision (point : IndexedAuthority.Point revocationWorlds) :
     Decidable (FrameUpdate point.authority (Access.consume : revocationWorlds.Fibre point.world)) :=
   inferInstanceAs (Decidable (∀ frame : Access,
     Access.separate point.authority frame = true → Access.separate Access.consume frame = true))
@@ -677,7 +684,7 @@ def pausedCursor := FirstSuccessRecursiveExecution.Checked.Scheduler.visit Groun
 def continueCurrent (live : OrderedDependencyStore.Store Atom 2)
     (point : IndexedAuthority.Point revocationWorlds) (budget : Nat)
     (previous : Saved GroundedDispatch.none FirstSuccessRecursiveExecution.scopedTypes) (extra : Nat := 0) :=
-  letI := decision point
+  letI := Controls.decision point
   resume revocationWorlds captured ⟨live, point⟩ 0 Access.consume GroundedDispatch.none
     FirstSuccessRecursiveExecution.scopedTypes price budget previous extra
 
@@ -1531,16 +1538,19 @@ open Mettapedia.GSLT.Logic.SeparationTransport
 open Mettapedia.GSLT.SeparationAlgebra
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def appendRequirement (_ : OrderedDependencyStore.Action Atom 2) (world : Bool) :
+protected def appendRequirement (_ : OrderedDependencyStore.Action Atom 2) (world : Bool) :
     revocationWorlds.Fibre world := Access.consume
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedAdmission.Controls (appendRequirement)
 
 local instance appendDecision (point : IndexedAuthority.Point revocationWorlds)
     (change : OrderedDependencyStore.Action Atom 2) :
-    Decidable (FrameUpdate point.authority (appendRequirement change point.world)) := decision point
+    Decidable (FrameUpdate point.authority (appendRequirement change point.world)) := Controls.decision point
 
-private def storedData : Atom := .expression [.symbol "delayed",.var "x",.var "x"]
-private def appended : OwnWrite.State revocationWorlds Atom 2 :=
+protected def storedData : Atom := .expression [.symbol "delayed",.var "x",.var "x"]
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedAdmission.Controls (storedData)
+protected def appended : OwnWrite.State revocationWorlds Atom 2 :=
   {captured with store := OrderedDependencyStore.appendOwn captured.store 0 [storedData]}
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedAdmission.Controls (appended)
 
 /-- The real provider and the independent native source rule agree while a
 caller and an earlier publication are still retained. Raw stored syntax is
@@ -1603,20 +1613,21 @@ theorem revoked_native_append_is_not_an_acknowledgment :
     fun after => AuthorizedAppend.denied_has_no_source_completion revocationWorlds appendRequirement 0 _ after
       storedData Completed.Frame.empty denied⟩
 
-private def nativeCaller : AuthorizedAppend.Retained.Configuration revocationWorlds (size := 2) :=
+protected def nativeCaller : AuthorizedAppend.Retained.Configuration revocationWorlds (size := 2) :=
   ⟨captured,0,
     .context 1 (.work (.minimal [] [] none (AuthorizedAppend.instruction storedData) Completed.Frame.empty))
       [.singleton],
     [.publish (.symbol "outer")],
     [(.symbol "earlier",Completed.Frame.empty),(.symbol "earlier",Completed.Frame.empty)]⟩
 
-private def nativeRequest : AuthorizedAppend.Retained.Request revocationWorlds (size := 2) :=
+protected def nativeRequest : AuthorizedAppend.Retained.Request revocationWorlds (size := 2) :=
   ⟨captured,1,storedData,Completed.Frame.empty⟩
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedAdmission.Controls (nativeRequest)
 
 private theorem nativeCaller_requested (world : OwnWrite.State revocationWorlds Atom 2) :
-    AuthorizedAppend.Retained.requested? revocationWorlds {nativeCaller with world} =
+    AuthorizedAppend.Retained.requested? revocationWorlds {Controls.nativeCaller with world} =
       some {nativeRequest with world} := by
-  simp only [AuthorizedAppend.Retained.requested?,nativeCaller,nativeRequest,AuthorizedAppend.Retained.locate,
+  simp only [AuthorizedAppend.Retained.requested?,Controls.nativeCaller,nativeRequest,AuthorizedAppend.Retained.locate,
     AuthorizedAppend.instruction,Option.map_some,Entry.Value.erase_ofAtom]
 
 /-- The child context, rather than the root context, selects the writer.
@@ -1624,12 +1635,12 @@ The service returns both saved stacks and duplicate earlier occurrences. -/
 theorem nested_native_service_retains_both_callers
     (dispatch : Spec.Eval.GroundedDispatch) (lookup : CastLookup) (policy : Policy) :
     let world := AuthorizedAppend.Retained.reachedWorld revocationWorlds nativeRequest
-    let next := AuthorizedAppend.Retained.deliverConfiguration revocationWorlds nativeCaller world
+    let next := AuthorizedAppend.Retained.deliverConfiguration revocationWorlds Controls.nativeCaller world
       [(.symbol "ack",Completed.Frame.empty)]
     RecursiveExecution.Contextual.Stateful.Protocol.Rule
-      (AuthorizedAppend.environment revocationWorlds appendRequirement dispatch lookup) policy nativeCaller
+      (AuthorizedAppend.environment revocationWorlds appendRequirement dispatch lookup) policy Controls.nativeCaller
       (some (.silent next)) ∧
-      (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 4 (.running (.enter nativeCaller)) =
+      (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 4 (.running (.enter Controls.nativeCaller)) =
         ([.requested nativeRequest,
           .performed ⟨PUnit.unit,captured,.write (.append 1 [storedData]),.ok ()⟩,
           .replied (.returned (world,[(.symbol "ack",Completed.Frame.empty)]))],.finished (.returned next)) ∧
@@ -1640,35 +1651,35 @@ theorem nested_native_service_retains_both_callers
       OrderedDependencyStore.query world.store 0 = [] := by
   have found := nativeCaller_requested captured
   have square := AuthorizedAppend.Retained.operation_refinement revocationWorlds appendRequirement
-    dispatch lookup policy nativeCaller nativeRequest found (by decide)
+    dispatch lookup policy Controls.nativeCaller nativeRequest found (by decide)
   exact ⟨square.1,square.2.1,rfl,rfl,rfl,rfl,rfl⟩
 
 /-- At the cut, the provider world has changed although the saved caller
 still contains the input world. Resumption has only the reply occurrence. -/
 theorem nested_native_pause_keeps_the_reached_world :
     let world := AuthorizedAppend.Retained.reachedWorld revocationWorlds nativeRequest
-    let retained := HandledState.handling nativeRequest (.enter nativeCaller)
+    let retained := HandledState.handling nativeRequest (.enter Controls.nativeCaller)
       (⟨PUnit.unit,.ok (.ret [(.symbol "ack",Completed.Frame.empty)]),world⟩ :
         AuthorizedAppend.Retained.Packet revocationWorlds appendRequirement)
-    (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 2 (.running (.enter nativeCaller)) =
+    (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 2 (.running (.enter Controls.nativeCaller)) =
       ([.requested nativeRequest,.performed ⟨PUnit.unit,captured,.write (.append 1 [storedData]),.ok ()⟩],
         .exhausted retained) ∧
       AuthorizedAppend.Retained.currentWorld? revocationWorlds appendRequirement retained = some world ∧
       OrderedDependencyStore.query world.store 1 = [storedData] ∧
-      OrderedDependencyStore.query nativeCaller.world.store 1 = [] ∧
+      OrderedDependencyStore.query Controls.nativeCaller.world.store 1 = [] ∧
       (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 2 retained =
         ([.replied (.returned (world,[(.symbol "ack",Completed.Frame.empty)]))],
-          .finished (.returned (AuthorizedAppend.Retained.deliverConfiguration revocationWorlds nativeCaller world
+          .finished (.returned (AuthorizedAppend.Retained.deliverConfiguration revocationWorlds Controls.nativeCaller world
             [(.symbol "ack",Completed.Frame.empty)]))) := by
-  exact ⟨AuthorizedAppend.Retained.handled_post_write revocationWorlds appendRequirement nativeCaller nativeRequest
+  exact ⟨AuthorizedAppend.Retained.handled_post_write revocationWorlds appendRequirement Controls.nativeCaller nativeRequest
       (nativeCaller_requested captured) (by decide),rfl,rfl,rfl,
-    AuthorizedAppend.Retained.handled_resume_after_write revocationWorlds appendRequirement nativeCaller nativeRequest _⟩
+    AuthorizedAppend.Retained.handled_resume_after_write revocationWorlds appendRequirement Controls.nativeCaller nativeRequest _⟩
 
 /-- Restarting the instruction in the reached world performs a second write.
 It is observably different from resuming the retained return continuation. -/
 theorem nested_native_restart_duplicates_the_write :
     let first := AuthorizedAppend.Retained.reachedWorld revocationWorlds nativeRequest
-    let restarted := {nativeCaller with world := first}
+    let restarted := {Controls.nativeCaller with world := first}
     let request := {nativeRequest with world := first}
     let second := AuthorizedAppend.Retained.reachedWorld revocationWorlds request
     (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 4 (.running (.enter restarted)) =
@@ -1685,7 +1696,7 @@ theorem nested_native_restart_duplicates_the_write :
 source completion, for any fabricated result batch or reached world. -/
 theorem nested_native_denial_is_a_fault :
     let current : OwnWrite.State revocationWorlds Atom 2 := {captured with point := revoked}
-    let configuration := {nativeCaller with world := current}
+    let configuration := {Controls.nativeCaller with world := current}
     let request := {nativeRequest with world := current}
     (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 4 (.running (.enter configuration)) =
       ([.requested request,.performed ⟨PUnit.unit,current,.write (.append 1 [storedData]),.error .denied⟩,
@@ -1704,31 +1715,33 @@ theorem nested_native_denial_is_a_fault :
 operational context. This service adapter cannot execute it by searching. -/
 theorem nested_syntax_is_not_a_native_service_site :
     let configuration : AuthorizedAppend.Retained.Configuration revocationWorlds (size := 2) :=
-      {nativeCaller with control := .work (.minimal [] [] none
+      {Controls.nativeCaller with control := .work (.minimal [] [] none
         (.expression .active [.symbol "literal",AuthorizedAppend.instruction storedData]) Completed.Frame.empty)}
     AuthorizedAppend.Retained.requested? revocationWorlds configuration = none ∧
       (AuthorizedAppend.Retained.handled revocationWorlds appendRequirement).run 1 (.running (.enter configuration)) =
         ([],.stuck (.running (.enter configuration))) := by
   exact ⟨rfl,rfl⟩
 
-private def continuingTask (frame : Frame) : Task :=
+protected def continuingTask (frame : Frame) : Task :=
   .minimal [] [] none (AuthorizedAppend.instruction storedData) frame
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedAdmission.Controls (continuingTask)
 
 private def continuingCaller (frame : Frame) : AuthorizedAppend.Retained.Configuration revocationWorlds (size := 2) :=
   ⟨captured,0,.context 1 (.work (continuingTask frame)) [.append (continuingTask frame),.singleton],
     [.publish (.symbol "outer")],[(.symbol "earlier",frame),(.symbol "earlier",frame)]⟩
 
-private def reachedCut (frame : Frame) : AuthorizedAppend.Retained.Configuration revocationWorlds (size := 2) :=
+protected def reachedCut (frame : Frame) : AuthorizedAppend.Retained.Configuration revocationWorlds (size := 2) :=
   ⟨AuthorizedAppend.Retained.reachedWorld revocationWorlds nativeRequest,0,
     .context 1 (.work (continuingTask frame)) [.prepend [(.symbol "ack",frame)],.singleton],
     [.publish (.symbol "outer")],[(.symbol "earlier",frame),(.symbol "earlier",frame)]⟩
+open Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedAdmission.Controls (reachedCut)
 
-private def pendingRequest (frame : Frame) : AuthorizedAppend.Retained.Request revocationWorlds (size := 2) :=
+protected def pendingRequest (frame : Frame) : AuthorizedAppend.Retained.Request revocationWorlds (size := 2) :=
   ⟨(reachedCut frame).world,1,storedData,frame⟩
 
 private theorem reachedCut_requested (frame : Frame) :
-    AuthorizedAppend.Retained.requested? revocationWorlds (reachedCut frame) = some (pendingRequest frame) := by
-  simp only [AuthorizedAppend.Retained.requested?,reachedCut,pendingRequest,continuingTask,
+    AuthorizedAppend.Retained.requested? revocationWorlds (reachedCut frame) = some (Controls.pendingRequest frame) := by
+  simp only [AuthorizedAppend.Retained.requested?,reachedCut,Controls.pendingRequest,continuingTask,
     AuthorizedAppend.Retained.locate,AuthorizedAppend.instruction,Option.map_some,Entry.Value.erase_ofAtom]
 
 /-- The cut is reached by a real native write and the existing append
@@ -1748,7 +1761,7 @@ private theorem continuingCaller_prefix (dispatch : Spec.Eval.GroundedDispatch)
   have written := site.world_step revocationWorlds appendRequirement dispatch lookup policy
     (continuingCaller frame).stack (by
       change FrameUpdate held.authority (Access.consume : revocationWorlds.Fibre held.world)
-      let _ := decision held
+      let _ := Controls.decision held
       decide)
   refine .silent (.internal written) (.silent (.internal ?_) (.pause _))
   apply RecursiveMachine.Contextual.WorldLocalStep.context
@@ -1762,7 +1775,7 @@ theorem reached_cut_unrelated_edit_resumes_once (dispatch : Spec.Eval.GroundedDi
     let current : OwnWrite.State revocationWorlds Atom 2 :=
       ⟨OrderedDependencyStore.execute (reachedCut frame).world.store [.append 0 [.symbol "New"]],held⟩
     let rebased := {reachedCut frame with world := current}
-    let request := {pendingRequest frame with world := current}
+    let request := {Controls.pendingRequest frame with world := current}
     let world := AuthorizedAppend.Retained.reachedWorld revocationWorlds request
     let next := AuthorizedAppend.Retained.deliverConfiguration revocationWorlds rebased world [(.symbol "ack",frame)]
     AuthorizedAppend.Retained.rebase revocationWorlds appendRequirement (reachedCut frame) current = .ok rebased ∧
@@ -1781,10 +1794,10 @@ theorem reached_cut_unrelated_edit_resumes_once (dispatch : Spec.Eval.GroundedDi
       (.append 1 [storedData])
   obtain ⟨admitted,_,_,resumed,executed,_,history,_⟩ :=
     AuthorizedAppend.Retained.validated_resume_reached_cut revocationWorlds appendRequirement dispatch lookup policy
-      (continuingCaller_prefix dispatch lookup policy frame) (pendingRequest frame) (reachedCut_requested frame)
+      (continuingCaller_prefix dispatch lookup policy frame) (Controls.pendingRequest frame) (reachedCut_requested frame)
       [.append 0 [.symbol "New"]] held lawful (by rfl) (by
         change FrameUpdate held.authority (Access.consume : revocationWorlds.Fibre held.world)
-        let _ := decision held
+        let _ := Controls.decision held
         decide)
   exact ⟨admitted,resumed,executed,rfl,rfl,history,rfl⟩
 
@@ -1798,7 +1811,7 @@ theorem reached_cut_changed_source_refuses (frame : Frame) :
       OrderedDependencyStore.query (reachedCut frame).world.store 1 = [storedData] ∧
       (reachedCut frame).emitted = [(.symbol "earlier",frame),(.symbol "earlier",frame)] := by
   refine ⟨AuthorizedAppend.Retained.rebase_refused revocationWorlds appendRequirement
-    (reachedCut frame) (pendingRequest frame) _ (reachedCut_requested frame) (.inl rfl),rfl,rfl⟩
+    (reachedCut frame) (Controls.pendingRequest frame) _ (reachedCut_requested frame) (.inl rfl),rfl,rfl⟩
 
 /-- Source validation alone is insufficient: the same reached store is
 refused after revocation, before a second provider operation is made. -/
@@ -1810,9 +1823,9 @@ theorem reached_cut_revocation_refuses_current_source (frame : Frame) :
         .error (reachedCut frame) ∧
       OrderedDependencyStore.query (reachedCut frame).world.store 1 = [storedData] := by
   refine ⟨rfl,AuthorizedAppend.Retained.rebase_refused revocationWorlds appendRequirement
-    (reachedCut frame) (pendingRequest frame) _ (reachedCut_requested frame) (.inr ?_),rfl⟩
+    (reachedCut frame) (Controls.pendingRequest frame) _ (reachedCut_requested frame) (.inr ?_),rfl⟩
   change ¬FrameUpdate revoked.authority (Access.consume : revocationWorlds.Fibre revoked.world)
-  let _ := decision revoked
+  let _ := Controls.decision revoked
   decide
 
 end Mettapedia.Languages.MeTTa.HE.RecursiveService.CheckedAdmission.Controls

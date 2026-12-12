@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesLeast
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepSort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesLeast
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepSort
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A universe against an unknown of a universe that does not hold it, and the control of the naive refutation
@@ -23,6 +26,9 @@ instances can be types of `U0`.
 The store is also the witness of a family that is **stuck under the top family and solvable**: its most general
 answer lowers the declared universe of `Y`, which no rule does (`narrow_gap_of_ending`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

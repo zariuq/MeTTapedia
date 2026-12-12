@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OptimizerTransport
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OptimizerTransport
 
 /-!
 # Decoupled weight decay and adaptive preconditioning
@@ -21,6 +23,8 @@ These are exact update equalities.  They do not claim that either
 regularization choice has better generalization, nor do they identify a raw
 credit direction with the optimizer-transported parameter displacement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

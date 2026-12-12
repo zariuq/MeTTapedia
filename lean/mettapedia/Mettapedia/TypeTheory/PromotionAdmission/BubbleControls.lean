@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PromotionAdmission.Criterion
-import Mettapedia.TypeTheory.JustifiedRewriteNotNormalizing
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.Criterion
+public import Mettapedia.TypeTheory.JustifiedRewriteNotNormalizing
 
 /-!
 # The criterion on the arithmetic bubbles of the core
@@ -19,6 +21,8 @@ core, binders included.
   retraced, and `x + x ↦ x + x` loops. It is true in `ℕ`
   (`JustifiedRewriteNotNormalizing.commute_sound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

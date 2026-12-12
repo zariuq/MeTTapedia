@@ -1,13 +1,18 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderHeap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
-import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderHeap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
 
 /-! # Strong beta reduction at a scoped occurrence
 
 The reference judgment has four inference rules, including abstraction
 congruence. Its selected beta occurrence is in the extended context, not a
 closed redex computed at the root and blindly lifted afterwards. -/
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Binding.LambdaContextualRung
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open RuleSyntax.Metagraph

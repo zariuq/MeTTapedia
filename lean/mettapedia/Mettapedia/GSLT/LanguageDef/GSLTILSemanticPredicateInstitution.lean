@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILModalDoctrineAttachment
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILModalDoctrineAttachment
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

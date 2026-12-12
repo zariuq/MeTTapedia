@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ConstructorSummary
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
-import Mathlib.Data.List.Rotate
+module
+
+public import Mettapedia.Machines.ConstructorSummary
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
+public import Mathlib.Data.List.Rotate
 
 /-!
 # Demand-computed summaries of immutable constructor DAGs
@@ -14,6 +16,9 @@ node's allocation label; in particular it need not be an unlocated bit fold.
 Cached metadata and physical edges are separate. An absent summary is not
 evidence of absent variables, references, effects, or collector roots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1977,12 +1982,12 @@ theorem completed_lookup_store (table : Table Key Value) (order : Order Key tabl
 
 namespace Controls
 
-private def shared : Table Nat Nat := ⟨3, fun
+def shared : Table Nat Nat := ⟨3, fun
   | 0 => some (11, 7)
   | 1 => some (22, 7)
   | _ => none⟩
 
-private def sharedOrder : Order Nat 3 := cyclic 3 (fun _ => 0)
+def sharedOrder : Order Nat 3 := cyclic 3 (fun _ => 0)
 
 /-- Distinct source identities occupy distinct slots despite equal images. -/
 theorem noninjective_physical_table_valid : Unique shared ∧ Placed shared sharedOrder := by
@@ -2004,7 +2009,7 @@ theorem noninjective_images_preserve_both_keys :
     cache shared sharedOrder 11 = some 7 ∧ cache shared sharedOrder 22 = some 7 ∧
       cache shared sharedOrder 33 = none := by decide
 
-private def roleTable : Table (Nat × Nat) Nat := ⟨3, fun
+def roleTable : Table (Nat × Nat) Nat := ⟨3, fun
   | 0 => some ((17, 0), 7)
   | 1 => some ((17, 1), 8)
   | _ => none⟩
@@ -2037,18 +2042,18 @@ theorem generic_replacement_changes_only_the_requested_key :
       ((probe next 11 [0, 1, 2]).value, (probe next 22 [0, 1, 2]).value)) =
         some (some 99, some 7) := by decide
 
-private def fullTable : Table Nat Nat := { shared with capacity := 2 }
+def fullTable : Table Nat Nat := { shared with capacity := 2 }
 
 theorem capacity_refusal_does_not_remove_old_answers :
     (store fullTable (cyclic 2 (fun _ => 0)) 33 8).isNone = true ∧
     (probe fullTable 11 [0, 1]).value = some 7 ∧
     (probe fullTable 22 [0, 1]).value = some 7 := by decide
 
-private def nextOrder : Order Nat 5 := cyclic 5 (fun _ => 0)
-private def dirtyStorage : Nat → Option (Nat × Nat) := fun _ => some (909, 666)
-private def fresh := startMigration shared 5 nextOrder (beginGrowth 5 dirtyStorage)
-private def cutEight := resumeMigration shared 5 nextOrder 8 fresh
-private def finished := resumeMigration shared 5 nextOrder 30 fresh
+def nextOrder : Order Nat 5 := cyclic 5 (fun _ => 0)
+def dirtyStorage : Nat → Option (Nat × Nat) := fun _ => some (909, 666)
+def fresh := startMigration shared 5 nextOrder (beginGrowth 5 dirtyStorage)
+def cutEight := resumeMigration shared 5 nextOrder 8 fresh
+def finished := resumeMigration shared 5 nextOrder 30 fresh
 
 theorem migration_clears_scans_probes_then_commits :
     finished.1 = 13 ∧ (retained finished).phase = .committed ∧
@@ -2108,7 +2113,7 @@ theorem a_duplicate_replacement_preserves_values_but_changes_inventory :
     ReadOnlyQuery.samples (cache shared sharedOrder) [11, 22] ≠
       ReadOnlyQuery.samples (cache shared sharedOrder) [11, 11] := by decide
 
-private def reordered : Table Nat Nat := ⟨3, fun
+def reordered : Table Nat Nat := ⟨3, fun
   | 0 => some (22, 7)
   | 1 => some (11, 7)
   | _ => none⟩
@@ -2120,10 +2125,10 @@ theorem changed_layout_can_change_lookup_work :
     (ReadOnlyQuery.run reordered.cell (lookupProgram 22 [0, 1, 2])).reads.length = 1 := by decide
 
 
-private def preparation : ReadOnlyQuery.Program Nat Nat Nat :=
+def preparation : ReadOnlyQuery.Program Nat Nat Nat :=
   .read 0 fun first => .read 1 fun second => .pure (first + second + 7)
 
-private def prepared (allowance : Nat) :=
+def prepared (allowance : Nat) :=
   Cursor.advance (Cursor.ReadOnlyQuery.provider (fun i : Nat => i)) Cursor.ReadOnlyQuery.client
     (Cursor.ReadOnlyQuery.readCharge (fun i : Nat => i)) (base := PUnit.unit) allowance
     ⟨PUnit.unit, preparation, []⟩

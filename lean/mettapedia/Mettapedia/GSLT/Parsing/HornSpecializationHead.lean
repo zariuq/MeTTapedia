@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornHeadEnumeration
-import Mettapedia.GSLT.Parsing.HornSpecialization
+module
+
+public import Mettapedia.GSLT.Parsing.HornHeadEnumeration
+public import Mettapedia.GSLT.Parsing.HornSpecialization
 
 /-!
 # Specialization heads arise from compiler head enumeration
@@ -10,6 +12,8 @@ query namespace; variables of the admitted source rule live in the rule
 namespace.  Applying the symbolic substitution therefore gives an explicit
 unifier without relying on numeric variable names being globally fresh.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSpecializationHead
 

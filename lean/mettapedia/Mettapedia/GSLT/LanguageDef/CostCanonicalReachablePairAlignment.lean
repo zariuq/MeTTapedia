@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalPairAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalPairAlignment
 
 /-!
 # Paired Cost elaboration on a reachable type domain
@@ -16,6 +18,9 @@ the fragment, codomains remain in the fragment, and structural collection
 types are excluded.  Bare collections at base result types are still handled
 by the proof-relevant static-root closure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingScopeEqualizerFinite
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.OSLF.Syntax.BindingScopeEqualizerFinite
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Different parameter maps strictly shrink their computed equalizer
@@ -9,6 +11,8 @@ two maps agree. Its length is the cardinality of that table. A disagreement
 therefore removes a position. Equal maps retain every position instead and
 must be handled by reflexive-equation removal, not a claimed strict shrink.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

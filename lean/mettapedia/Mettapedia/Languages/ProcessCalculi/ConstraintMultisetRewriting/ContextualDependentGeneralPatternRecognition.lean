@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternReplacement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternReplacement
 
 /-!
 # Recognizing general pattern equations from actual scoped equations
@@ -13,6 +15,8 @@ equation. Repeated arguments, non-variable arguments, outer arguments, or a
 different head are not recognized; such equations remain with the caller
 unchanged, which is never a refutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

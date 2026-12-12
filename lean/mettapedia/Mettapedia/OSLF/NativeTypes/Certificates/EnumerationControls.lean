@@ -1,5 +1,17 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
-import Mettapedia.OSLF.NativeTypes.Certificates.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
+public import Mettapedia.OSLF.NativeTypes.Certificates.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.Controls
+import all Mathlib.Tactic.DeriveEncodable
+meta import Mathlib.Tactic.DeriveEncodable
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeRuleCoding
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.NativeRuleCoding
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeSyntaxCoding
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.NativeSyntaxCoding
+public import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
 
 /-!
 # Full native wire and certificate-search controls
@@ -10,6 +22,9 @@ Wire decoding rejects malformed tags and out-of-scope variables. Search retains
 an explicit unresolved cursor, and a decoded accepted certificate is conclusive.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Certificates.EnumerationControls
@@ -18,7 +33,21 @@ open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement
 open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement.Controls
 open Mettapedia.OSLF.Binding.WireCodec
 
-deriving instance Encodable for TypeSymbol, PredicateSymbol
+namespace SymbolEncoding
+local elab "derive_private_symbol_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance
+        #[``Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement.Controls.TypeSymbol,
+          ``Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement.Controls.PredicateSymbol] do
+      Lean.throwError "Symbol Encodable derivation failed"
+derive_private_symbol_encodable
+attribute [-instance] instEncodableTypeSymbol instEncodablePredicateSymbol
+end SymbolEncoding
+
+@[no_expose] instance instEncodableTypeSymbol : Encodable TypeSymbol :=
+  SymbolEncoding.instEncodableTypeSymbol
+@[no_expose] instance instEncodablePredicateSymbol : Encodable PredicateSymbol :=
+  SymbolEncoding.instEncodablePredicateSymbol
 
 instance : Encodable symbols.TypeSymbol := inferInstanceAs (Encodable TypeSymbol)
 instance : Encodable symbols.TermSymbol := inferInstanceAs (Encodable Empty)

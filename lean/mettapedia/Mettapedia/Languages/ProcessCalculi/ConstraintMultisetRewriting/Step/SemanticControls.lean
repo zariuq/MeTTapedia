@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Semantic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverPointwise
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Semantic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverPointwise
 
 /-!
 # Controls for the ordinary step
@@ -32,6 +34,8 @@ has no query, so it is semantic, and no firing of its rule admitted at the other
 pointwise equivalent result. Pointwise equivalence is kept when the knowledge has a principal answer
 (`Observation.PointwiseEquivalent.semantic_counterpart_of_principal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

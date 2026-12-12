@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.ImportedImages
-import Mettapedia.Machines.TIsa.X86FuelPrefix
+module
+
+public import Mettapedia.Machines.TIsa.ImportedImages
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
 
 /-!
 # Fuel-prefix byte and branch coverage of the imported native images
@@ -14,6 +16,9 @@ Every current image has a fuel span. Mutation controls change the increment,
 counter field and exhaustion target. Complete prefix execution, image-to-state
 placement, compiler-buffer behavior and ABI composition are separate proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -157,15 +162,15 @@ theorem exhaustion_patch_fields (image : Image) (member : image ∈ ImportedImag
 
 namespace Controls
 
-private noncomputable def image : Image :=
+noncomputable def image : Image :=
   ImportedImages.images[0]'(by rw [ImportedImages.image_count]; decide)
 
-private noncomputable def fuel : Span :=
+noncomputable def fuel : Span :=
   (image.spans.find? (fun span => span.kind == "FUEL_STEP")).getD ⟨0, 0, "missing"⟩
 
 theorem actual_span_checked : spanCheck image fuel = true := by kernel_reflexivity
 
-private noncomputable def changedByte (offset : Nat) (byte : Byte) : View :=
+noncomputable def changedByte (offset : Nat) (byte : Byte) : View :=
   ⟨image.size, fun index => if index = fuel.offset + offset then some byte else image.view.read index⟩
 
 theorem changed_immediate_refused : spanCheckOn image (changedByte 39 (0#8)) fuel = false := by
@@ -174,7 +179,7 @@ theorem changed_immediate_refused : spanCheckOn image (changedByte 39 (0#8)) fue
 theorem changed_counter_field_refused : spanCheckOn image (changedByte 35 (0xa0#8)) fuel = false := by
   kernel_reflexivity
 
-private noncomputable def wrongTarget : Image :=
+noncomputable def wrongTarget : Image :=
   { image with branches := image.branches.map fun patch =>
     if patch.opcodeOffset = fuel.offset + 26 then { patch with target := patch.target + 1 } else patch }
 

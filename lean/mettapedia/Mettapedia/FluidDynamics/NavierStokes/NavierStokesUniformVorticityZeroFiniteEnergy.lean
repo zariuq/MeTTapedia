@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
 
 /-!
 # Zero-data finite-energy fact for uniform-vorticity examples
@@ -7,6 +9,8 @@ This module isolates the whole-space finite-energy fact for zero initial data,
 so downstream modules do not need to import concrete witness bundles just to use
 the zero datum as an admissible finite-energy datum.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

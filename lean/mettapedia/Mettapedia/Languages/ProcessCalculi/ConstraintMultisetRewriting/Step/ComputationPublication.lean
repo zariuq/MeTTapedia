@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
 
 /-!
 # Qualified computation begins at actual typed publications
@@ -9,6 +11,9 @@ answer coverage makes their published knowledge solvable. A selected present
 output then starts the computation profile without assuming that an arbitrary
 already-typed implementation realizes the source definition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

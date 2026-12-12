@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Control.QueryOccurrences
-import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Control.QueryOccurrences
+import all Mettapedia.GSLT.Control.QueryOccurrences
+public import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
+public import Batteries.Tactic.OpenPrivate
 
 /-! # A source query derivation at prescribed fact ordinals
 
@@ -8,6 +11,9 @@ The extensional condition is checked on one shared binding substitution.
 Membership relates that condition to an actual source derivation *with those
 ordinals*. A different occurrence of the same tuple is a separate choice.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.IndexedQueryInstances
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -18,7 +24,7 @@ open Mettapedia.GSLT.Control.QueryOccurrences
 open Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
 open Mettapedia.GSLT.Compilation.Uniform
 
-open private extend from Mettapedia.GSLT.Control.QueryOccurrences
+open Mettapedia.GSLT.Control.QueryOccurrences (extend)
 
 def Selects (facts : List Fact) (w : Bindings) (qs : List Call) (indices : List Nat) :=
   List.Forall₂ (fun q i => facts[i]? = some ⟨q.1,q.2.map (applyBindings w)⟩) qs indices

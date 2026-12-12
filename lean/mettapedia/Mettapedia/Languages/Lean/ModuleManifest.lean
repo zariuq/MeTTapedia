@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
 
 /-! # Ordered Lean imports in a checked module catalogue
 
 An envelope lists each distinct dependency once. A Lean import occurrence
 also carries visibility and execution flags. Resolution must retain each
 occurrence, including the two implicit imports of `Init`. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.ModuleManifest
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphGenesisControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphGenesisControls
 
 /-! # A root-local edit using actual HOL term-graph constructors
 This is editing a closed application term, not inferring a theorem by editing
@@ -9,6 +11,9 @@ a proof. A successful constructor must still check its operands. Other
 occurrences keep both their handles and their meaning in the extended graph.
 Proof admissibility remains with the world-indexed HOL genesis checker.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.HOLClient
 open Mettapedia.Languages.OpenTheory

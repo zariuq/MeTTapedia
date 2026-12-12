@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingExternalGeneratedEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalDeclaredModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingExternalGeneratedEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalDeclaredModel
 
 /-!
 # Generated dependent certificates on actual returning compiler executions
@@ -14,6 +16,9 @@ with the generated tree and that checked native value retained in its receipt.
 These are native certificate calculations attached to the established guest
 program. They do not add natural-number instructions to the guest language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

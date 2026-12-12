@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
 
 /-!
 # Finite behavioral covers with infinitely many literal successors
@@ -9,6 +11,8 @@ distinct terminal successors in two observed parity classes. Alarm and parity
 observations still distinguish genuinely different states. Thus behavioral-cover
 adequacy is not obtained by changing equations or discarding observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

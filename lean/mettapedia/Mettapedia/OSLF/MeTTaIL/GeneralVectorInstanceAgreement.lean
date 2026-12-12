@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
 
 /-! Substitutions giving the same constructor/vector input agree at every
 hole that input observes. Any output using only those holes is identical.
 The statement compares substituted values, not binding-list order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenPrograms
 
 /-! # Executing a fixed structural root rule on open inputs
 
@@ -6,6 +8,9 @@ After a successful telescope check, the condition returns just those
 slot/depth values required by the result which the left pattern did
 not bind. The fixed right pattern reconstructs all of its constructors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open RuleSyntax.Presentation.Schematic (inst mem_vars_var inst_congr mem_vars_he
 open RuleSyntax.Machines (rowRule row_of_singleton unknowns mem_unknowns vars_of_mem_unknowns)
 open RuleSyntax.ComputedConditions
 open StructuralOpenPrograms (left right lowerAt inst_lower transport)
-private abbrev Row := RuleSyntax.Presentation.Schematic.Tm
+abbrev Row := RuleSyntax.Presentation.Schematic.Tm
 
 /-- List each still-needed unknown once, in the order specified by the
 right pattern's traversal. -/
@@ -31,7 +36,7 @@ def table : List Nat → Row
   | [] => symTerm 0
   | k::ks => appTerm (.var k) (table ks)
 
-private theorem table_mem {k : Nat} (ks : List Nat) (h : k ∈ ks) : k ∈ (table ks).freeVars := by
+theorem table_mem {k : Nat} (ks : List Nat) (h : k ∈ ks) : k ∈ (table ks).freeVars := by
   induction ks with
   | nil => cases h
   | cons j js ih =>
@@ -45,7 +50,7 @@ private theorem covered (l r : Row) : Executable.BoundBy [l,table (needed l r)] 
   · exact ⟨l,.head _,vars_of_mem_unknowns l fixed⟩
   · exact ⟨table (needed l r),by simp,table_mem (needed l r) (by simp [needed,mem_unknowns r used,fixed])⟩
 
-private def link (id : Nat) (l r : Row) : Condition Nat Row :=
+def link (id : Nat) (l r : Row) : Condition Nat Row :=
   { name := id, arguments := [l], value := table (needed l r) }
 
 def schema (id : Nat) (l r : Row) : Executable.Schema := ⟨l,[link id l r],r⟩
@@ -111,7 +116,7 @@ def output (c : Receipts.Instance D P Γ) :=
   let s := P[c.index]
   (subst c.assignment s.leftType,subst c.assignment s.right)
 
-private abbrev enc (m : Nat) := InferredRootPrograms.typedEncoding (Hosting.termEncoding codec m scalars)
+abbrev enc (m : Nat) := InferredRootPrograms.typedEncoding (Hosting.termEncoding codec m scalars)
 
 def fields (s : Schema H) := table (needed (left codec scalars s) (right codec scalars s))
 

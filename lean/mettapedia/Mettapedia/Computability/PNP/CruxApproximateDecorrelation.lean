@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
 
 /-!
 # PNP approximate-decorrelation compatibility umbrella

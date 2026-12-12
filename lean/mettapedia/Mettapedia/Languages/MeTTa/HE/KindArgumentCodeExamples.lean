@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.KindArgumentCode
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.StructuralArguments
+module
+
+public import Mettapedia.Languages.MeTTa.HE.KindArgumentCode
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.StructuralArguments
 
 /-! An actual HE structural call keeps its operand despite an incompatible inferred type. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

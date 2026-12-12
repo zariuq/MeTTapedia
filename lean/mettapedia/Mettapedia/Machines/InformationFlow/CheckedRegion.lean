@@ -1,4 +1,6 @@
-import Mettapedia.Machines.InformationFlow.CheckErasure
+module
+
+public import Mettapedia.Machines.InformationFlow.CheckErasure
 
 /-!
 # Checked regions with exact read effects
@@ -17,6 +19,8 @@ untaken private read can then suppress a subsequent public output.
 The result removes redundant checks, not all label accounting. It does not
 claim a native implementation correspondence or physical performance bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

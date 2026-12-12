@@ -1,7 +1,9 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
-import Mettapedia.KR.ConceptOntology.Formation
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+public import Mettapedia.KR.ConceptOntology.Formation
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
 
 /-!
 # Formed Concept ↔ Fixpoint Closure Bridge
@@ -18,6 +20,8 @@ The bridge is intentionally narrow:
 This gives the first honest preservation theorem saying that exact
 formed-concept inheritance obligations survive WM consequence closure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR.ConceptClosure.FormedConceptFixpointClosureBridge
 

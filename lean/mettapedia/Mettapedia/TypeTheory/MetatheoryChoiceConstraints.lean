@@ -1,10 +1,12 @@
-import Mettapedia.Logic.HOL.TH0ComputationalTrinity
-import Mettapedia.PLN.Bridges.GSLT.ProbabilityWorldModelDischarge
-import Mettapedia.PLN.WorldModel.WMCalculusForgetBoundary
-import Mettapedia.TypeTheory.LocallyThinOpenEndedProofRelevantProfile
-import Mettapedia.TypeTheory.ModeComparisonIdentityOrthogonality
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentChoiceMatrix
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTransportDiscriminator
+module
+
+public import Mettapedia.Logic.HOL.TH0ComputationalTrinity
+public import Mettapedia.PLN.Bridges.GSLT.ProbabilityWorldModelDischarge
+public import Mettapedia.PLN.WorldModel.WMCalculusForgetBoundary
+public import Mettapedia.TypeTheory.LocallyThinOpenEndedProofRelevantProfile
+public import Mettapedia.TypeTheory.ModeComparisonIdentityOrthogonality
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentChoiceMatrix
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTransportDiscriminator
 
 /-!
 # The proved metatheory choice constraints
@@ -37,6 +39,9 @@ constrain any later selection:
 It is therefore an importable constraint on future profiles, not a declaration
 that the remaining choices have already been made.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

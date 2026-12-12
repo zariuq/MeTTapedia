@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
 
 /-!
 # Actual completed updates form consistent helper-active frames
@@ -10,6 +12,8 @@ answer is the existing fresh-frame construction applied to that actual
 answer. Helper identities are retained and fixed. No ambient name supply or
 inhabited collection of terms at every sort is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HigherOrderFixedPointEncodings
-import Mettapedia.GSLT.Logic.InterfaceModalAdequacyControls
+module
+
+public import Mettapedia.GSLT.Logic.HigherOrderFixedPointEncodings
+public import Mettapedia.GSLT.Logic.InterfaceModalAdequacyControls
 
 /-!
 # Fixed-point formula controls and a genuine reactive cycle
@@ -12,6 +14,8 @@ reaction rules form a cycle: its inductive progression is empty while its
 coinductive predicate relates every agent to itself. One-way reactions
 retain the existing operational separator between unequal agents.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.List.Nodup
-import Mettapedia.GSLT.LanguageDef.MacroExportPlan
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.GSLT.LanguageDef.MacroExportPlan
 
 /-!
 # Declared typed tables
@@ -17,6 +19,8 @@ Admission checks finite schemas, exact row types and arities, key uniqueness,
 dense policies and reference witnesses. It does not establish a counter's
 cost law, an operation's effect contract, C emission or a byte-level reader.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

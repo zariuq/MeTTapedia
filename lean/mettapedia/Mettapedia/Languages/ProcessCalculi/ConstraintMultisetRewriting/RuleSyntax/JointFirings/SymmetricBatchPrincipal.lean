@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchWords
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricPrincipalResults
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentityOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchWords
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricPrincipalResults
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentityOrder
 
 /-!
 # Principal result naming for complete symmetric CMR bags
@@ -10,6 +12,8 @@ finite bags, own-information guards after tells. After aligning member classes,
 one pair of inverse-on-support variable maps acts on the whole source/output
 interface. Correlations across different members are not forgotten.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86DataLoad
-import Mettapedia.Machines.TIsa.X86BoundsPrefixes
-import Mettapedia.Machines.TIsa.X86PrefixComposition
-import Mettapedia.Machines.TIsa.X86RegisterRefinement
+module
+
+public import Mettapedia.Machines.TIsa.X86DataLoad
+public import Mettapedia.Machines.TIsa.X86BoundsPrefixes
+public import Mettapedia.Machines.TIsa.X86PrefixComposition
+public import Mettapedia.Machines.TIsa.X86RegisterRefinement
 
 /-!
 # Complete bounded loads for reusable native regions
@@ -15,6 +17,9 @@ declared frames at every fetched prefix.
 This form covers nonnegative disp32 and the no-SIB/default-data-segment base
 encoding. Other addressing forms retain their own execution obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86BoundedLoad

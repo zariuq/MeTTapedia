@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
 
 /-!
 # What the candidate computes without a space: the pure calculus, under every evaluator
@@ -16,6 +18,9 @@ rules that a table adds are found by the evaluator in a space, through a run
 term in the space of a rule has the beta steps only
 (`silent_run_misses_rule`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

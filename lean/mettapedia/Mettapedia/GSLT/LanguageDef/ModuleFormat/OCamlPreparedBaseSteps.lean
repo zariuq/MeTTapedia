@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectedBaseCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectedBaseCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
 
 /-! Authored pure base instances construct steps of the actual prepared
 occurrence GSLT, including administrative targets not represented by a
 source machine-state constructor. Source typing and closedness discharge
 the matching obligations; provider epochs preserve declaration positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

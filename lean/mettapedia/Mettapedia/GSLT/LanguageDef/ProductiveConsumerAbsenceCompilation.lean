@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Absence of productive consumers in a finite source program
@@ -21,6 +23,8 @@ record eligibility, symbol registries, and mutable authority is a separate
 implementation bridge. No parameter-specific demand or evaluator equivalence
 is claimed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -409,15 +413,15 @@ theorem unavailable_records_unknown
 
 namespace Canaries
 
-private def call (name : String) (arguments : List Atom) : Atom :=
+def call (name : String) (arguments : List Atom) : Atom :=
   .expression (.symbol name :: arguments)
 
-private def equation (name : String) (arguments : List Atom) (rhs : Atom) : Equation :=
+def equation (name : String) (arguments : List Atom) (rhs : Atom) : Equation :=
   { lhs := call name arguments, rhs }
 
 /-- The first RHS has an expression-valued head, as a syntax container may.
 Its nested named occurrence must still be discovered. -/
-private def cycle : Program where
+def cycle : Program where
   equations :=
     [equation "first" [.var "x"]
       (.expression [call "second" [.var "x"]]),
@@ -452,16 +456,16 @@ theorem added_consumer_changes_result :
       "first" = .possible := by
   decide
 
-private def forwardedRhs : Atom :=
+def forwardedRhs : Atom :=
   call "apply" [.symbol "fixed-operator", .var "x"]
 
-private def directRhs : Atom :=
+def directRhs : Atom :=
   .expression [.var "operator", .grounded (.int 1)]
 
 /-- The forwarded source parameter reaches only the unused parameter of the
 callee. The callee is nevertheless a productive relation because its other
 parameter is called. A relation-wide graph must preserve that distinction. -/
-private def unusedArgument : Program where
+def unusedArgument : Program where
   equations :=
     [equation "forwarder" [.var "x"] forwardedRhs,
      equation "apply" [.var "operator", .var "unused"] directRhs,
@@ -484,7 +488,7 @@ theorem unused_argument_counterexample_has_trace :
       (.declared [.var "operator", .var "unused"] (by decide))
       (.direct "operator" [.grounded (.int 1)]))
 
-private def cached : Program where
+def cached : Program where
   equations :=
     [equation "entry" [] (call "base-specialized" [])]
   records := [{ source := "base", specialized := "base-specialized" }]

@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionRawBitVec
-import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionRawBitVec
+public import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP route sharpness: raw BitVec point-block counting
 
 Raw BitVec affine point-block features, parity toggles, and exact block-count identities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section RawBitVec

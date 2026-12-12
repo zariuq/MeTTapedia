@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardRestrictions
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardRestrictions
 
 /-!
 # Predicates over encoded constructor data
@@ -9,6 +11,8 @@ equation. On an encoded value it is exactly the selected constructor's field
 predicate; injectivity excludes alternative constructors and alternative data.
 Introduction constructs a retained proof from the supplied field proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
 
 /-!
 # Original-bound internal powersets on complete futures
@@ -15,6 +17,9 @@ the original receipt bound `u`, while set values inhabit `Type (u+1)`.
 External host Choice supplies the child enumerations and final inverse.
 Full proposition-valued receipt predicates are used explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineBodyPlanning
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
-import Mettapedia.Machines.OrderedProtocol.Offers
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineBodyPlanning
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
+public import Mettapedia.Machines.OrderedProtocol.Offers
 
 /-!
 # Executing prepared PeTTa equation bodies
@@ -12,6 +14,8 @@ as head constraints, body goals, and the optional resolved eta goal, in
 that order. Retry restores the logical entry context, not the reached
 world. An emitted body occurrence has already run these goals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

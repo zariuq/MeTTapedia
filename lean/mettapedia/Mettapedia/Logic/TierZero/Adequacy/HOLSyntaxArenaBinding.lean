@@ -1,10 +1,15 @@
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
+module
+
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
 
 /-! # Beta contraction in an open HOL binder context
 
 Removing an interior binder shifts every outer reference down. Entering a
 lambda first weakens the replacement to avoid capturing its open variables.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena.OpenBinding
 open Mettapedia.Languages.OpenTheory

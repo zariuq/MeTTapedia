@@ -1,8 +1,10 @@
-import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
-import Mathlib.Logic.Equiv.Nat
-import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
-import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
+public import Mathlib.Logic.Equiv.Nat
+public import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
+public import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 
 /-!
 # Infinite 2D Grid MLN in the Dobrushin Regime
@@ -31,6 +33,9 @@ determined, regardless of boundary conditions at infinity.
 the Dobrushin regime: coexisting boundary-driven equilibria become possible and
 the proved uniqueness theorem does not apply.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteGridExample
 

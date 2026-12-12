@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
 
 /-!
 # The exact physical selection retained by request activation
@@ -7,6 +9,9 @@ Successful activation of an actual source receipt validates that receipt's
 own take/read/output lists. This strengthens the existing existential step
 interface without selecting a different firing or introducing an evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

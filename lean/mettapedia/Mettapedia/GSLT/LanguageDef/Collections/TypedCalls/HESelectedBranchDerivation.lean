@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedBranchComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedBranchComposition
 
 /-!
 # Local operator, branch and call evidence earns a whole selected expression
@@ -9,6 +11,8 @@ local components. Their source judgments construct the enclosing expression
 judgment, while their worker blocks construct its retained execution.
 No whole-expression or whole-invocation run is an admission premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

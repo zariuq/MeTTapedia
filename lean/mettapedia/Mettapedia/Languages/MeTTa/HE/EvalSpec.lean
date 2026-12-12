@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypeCheck
-import Mettapedia.Languages.MeTTa.HE.ArgumentResult
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeCheck
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResult
 
 /-!
 # Declarative model for the recursive HE evaluator
@@ -31,6 +33,9 @@ This recursive model describes ordinary raw emissions. Its return boundary
 restores the post-argument call on `NotReducible`, retains Empty and Error,
 and recursively evaluates other emissions under the saved demand.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

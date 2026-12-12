@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyStreaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyStreaming
 
 /-!
 # Data representation of the typed argument component
@@ -13,6 +15,9 @@ are still explicit parameters. Inner evaluator continuations, Need cells,
 world dependencies and pending external effects require their own retained
 state and are not claimed to be present in this component.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

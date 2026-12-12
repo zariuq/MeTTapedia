@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformQuery
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformQuery
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
 
 /-!
 # PeTTa's space and choice primitives are transform forms
@@ -33,6 +35,9 @@ ground, structural matching.
 Negative examples: a template headed by `,` is not one atom to add (`addAtom_comma_splits`),
 and a `collect` in read mode removes nothing (`collect_read_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

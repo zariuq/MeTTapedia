@@ -1,0 +1,3 @@
+; The hypothesis is about the arbitrary tail, not about one sample list.
+(given xs List)
+(prove append-nil (= (append xs nil) xs) (induct xs))

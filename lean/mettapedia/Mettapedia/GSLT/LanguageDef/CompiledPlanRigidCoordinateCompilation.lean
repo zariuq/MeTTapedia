@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanRigidCoordinateCompilation.Selection
-import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanRigidCoordinateCompilation.Selection
+public import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
 
 /-!
 # Scored rigid-coordinate dispatch for compiled plans
@@ -10,6 +12,8 @@ models the reusable scoring scratch buffer. These are choices of this
 implementation. Ordered selection and exact answers for every available
 coordinate are established separately in `Selection`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanRigidCoordinateCompilation
 
@@ -284,7 +288,7 @@ def dispatchScratchWork (arity : Nat) (rules : List TypedRule) :
   (List.range arity).map fun coordinate =>
     rules.map (ruleCoordinateKey? coordinate)
 
-private def dispatchScratchSlot : Fin 1 := ⟨0, by omega⟩
+def dispatchScratchSlot : Fin 1 := ⟨0, by omega⟩
 
 /-- A source implementation allocates one logical scratch transaction for
 every bucket. -/

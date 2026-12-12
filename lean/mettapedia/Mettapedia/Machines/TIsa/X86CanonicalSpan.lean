@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86DataStore
+module
+
+public import Mettapedia.Machines.TIsa.X86DataStore
 
 /-!
 # Canonical spans and the shared native callback data contract
@@ -16,6 +18,9 @@ These are address and footprint laws. They do not import a HOL theorem or
 establish agreement of complete ISA models. Mode, image placement, loaded
 memory, call-site enforcement and ENDBR64 execution remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

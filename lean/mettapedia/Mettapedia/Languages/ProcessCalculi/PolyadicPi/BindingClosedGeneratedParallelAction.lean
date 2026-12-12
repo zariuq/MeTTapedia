@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalClosure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralLaws
-import Mettapedia.CategoryTheory.RelativeClosedCartesianActionPresentation
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalClosure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralLaws
+public import Mettapedia.CategoryTheory.RelativeClosedCartesianActionPresentation
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
 
 /-!
 # The complete parallel-edge action in the generated pi guest
@@ -16,6 +18,9 @@ These equations concern generated edge classes. Ordered firing occurrences
 and execution histories are separate data; they are not identified by this
 presentation extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

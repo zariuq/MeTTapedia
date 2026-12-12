@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
-import Mettapedia.GSLT.Compilation.Uniform.ScopedQueriesOnTheStep
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
+public import Mettapedia.GSLT.Compilation.Uniform.ScopedQueriesOnTheStep
 
 /-!
 # Rows that a pattern cannot match
@@ -15,6 +17,9 @@ found at a path of both (`extend_none_of_clash_at`).
   that some substitution denotes; with `instance_at`, a symbol of a produced term at a path is the
   symbol of the made row at that path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

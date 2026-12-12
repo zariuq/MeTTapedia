@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ConditionalAcceleration
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactForwardBackward
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ConditionalAcceleration
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactForwardBackward
 
 /-!
 # Spectrum-wide polynomial acceleration
@@ -17,6 +19,9 @@ floor.  A high-curvature fixture also shows why individual-sweep energy
 monotonicity cannot be required: the first sweep expands that mode even though
 the certified two-sweep composition contracts it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

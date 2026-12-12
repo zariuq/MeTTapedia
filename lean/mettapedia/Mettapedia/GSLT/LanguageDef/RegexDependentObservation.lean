@@ -1,5 +1,31 @@
-import Mettapedia.Computability.RegularLanguages.RegexMemoizedSearch
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexMemoizedSearch
+public import Mathlib.Data.Fintype.Pi
+
+import all Mettapedia.Computability.RegularLanguages.RegexMemoizedSearch
+import all Mettapedia.Computability.RegularLanguages.RegexSelectionCorrespondence
+import all Mettapedia.Computability.RegularLanguages.RegexPikeVM
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+
+import all Batteries.Data.List.Basic
+@[expose] public section
 
 /-!
 # Capture-dependent regex observations
@@ -290,10 +316,10 @@ theorem run_ne_incomplete {states groups length : Nat}
 
 namespace Controls
 
-private def interpretation : Interpretation := ⟨id⟩
-private def input : Fin 2 → Nat := fun index => if index.val = 0 then 97 else 98
-private def capturedA : Captures 1 2 := fun _ => .closed 0 1
-private def capturedB : Captures 1 2 := fun _ => .closed 1 2
+def interpretation : Interpretation := ⟨id⟩
+def input : Fin 2 → Nat := fun index => if index.val = 0 then 97 else 98
+def capturedA : Captures 1 2 := fun _ => .closed 0 1
+def capturedB : Captures 1 2 := fun _ => .closed 1 2
 
 theorem backreference_reads_capture :
     backreference interpretation input .forward .exact capturedA 0 0 = some 1 ∧
@@ -316,3 +342,5 @@ theorem reverse_capture_is_normalized :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexDependentObservation
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPruneKept
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPruneKept
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentControls
 
 /-!
 # A store that needs pruning, in the fragment and decided at one joint budget
@@ -21,6 +23,9 @@ metavariables, and solving it needs pruning: `G` keeps only its first argument, 
 Every fact at budget 16 is evaluated by the kernel; every larger budget is covered by the kept-result
 lemmas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMassSplits
+module
+
+public import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMassSplits
 
 /-!
 # Weighted feature-fiber margin: balanced obstruction
 
 Fiber-balanced visible surfaces force exact zero doubled advantage and make any positive margin expose a fiber imbalance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

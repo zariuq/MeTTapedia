@@ -1,7 +1,9 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
 
 /-!
 # Dependence-aware two-hop chain composition
@@ -10,6 +12,9 @@ This module packages the first constructor-disciplined interface for composing
 PLN strengths across two hops.  The strength envelope is derived before the
 candidate estimate is checked; confidence is kept as a separate coordinate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.CertifiedChaining.DependenceAwareChainComposition
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.CachedHypothesisDischarge
+module
+
+public import Mettapedia.Languages.HOLLight.CachedHypothesisDischarge
 
 /-!
 # Discharging a list of retained theorem-cache roots
@@ -8,6 +10,9 @@ The earlier cache is preserved, the conclusion is unchanged, and dependencies
 are exactly the union of the supplied proofs and input theorem. Publication
 still requires that every hypothesis has actually been removed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.CachedHypothesisList

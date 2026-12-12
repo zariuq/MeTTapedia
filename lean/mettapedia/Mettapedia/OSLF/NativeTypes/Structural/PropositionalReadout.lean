@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Structural.FrontierReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.FrontierReadout
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

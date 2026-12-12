@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # One definition at two universe levels, on the dependent full step
@@ -25,6 +27,9 @@ So a polymorphic definition can be used at many levels, but its uses at differen
 different terms for the knowledge: a program that matches on a polymorphic value needs level
 variables that the knowledge can solve, or matching on erased terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

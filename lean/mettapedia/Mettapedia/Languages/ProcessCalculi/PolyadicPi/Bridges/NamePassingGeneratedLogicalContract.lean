@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificateSubstitution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingExternalGeneratedEvidence
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalPullback
-import Mettapedia.TypeTheory.PresheafClosedComprehension
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificateSubstitution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingExternalGeneratedEvidence
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalPullback
+public import Mettapedia.TypeTheory.PresheafClosedComprehension
 
 /-!
 # Generated native specifications at the actual compiler map
@@ -19,6 +21,9 @@ substitution acts inside the common presheaf topos. It does not identify
 variable contexts with program clients, extend the admitted observer class,
 or add dependent data operations to the guest language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

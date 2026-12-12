@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.SymmetryAwareResolution
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.SymmetryAwareResolution
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Incremental space invariants
@@ -18,6 +20,9 @@ These are admission and maintenance laws, not a new space evaluator.  Monotone
 closure, whole-family resolution, and genuinely global optimization remain
 separate operations with their own observation and authority boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalApplications
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveProofAttachment
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalApplications
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveProofAttachment
 
 /-!
 # Constructive proof operations in the opaque extensional HOL profile
@@ -14,6 +16,9 @@ in the opaque extension, and substitute the actual extensional proof for the
 variable.  This derives profile-stable combinators without adding declarations
 or duplicating their logical implementation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

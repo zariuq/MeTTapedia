@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRuleCode
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRuleCode
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
 
 /-!
 # A stored rule declaration constructs its own operative source clause
@@ -13,6 +15,8 @@ This is the source entry for structurally quoted declarations. The indexed
 events and scheduler transport its actual family-changing firings; a fixed
 label per physical occurrence does not supply that transport.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

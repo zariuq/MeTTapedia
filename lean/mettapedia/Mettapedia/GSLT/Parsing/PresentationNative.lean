@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PresentationWire
+module
+
+public import Mettapedia.GSLT.Parsing.PresentationWire
 
 /-!
 # Checked results from the native ParserPack backend
@@ -9,6 +11,9 @@ accepted on the native process's word. A command-stream presentation can
 consume an ignored suffix while retaining the command node's exact span.
 Native rejection/completeness remains a separate backend boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PresentationNative
 

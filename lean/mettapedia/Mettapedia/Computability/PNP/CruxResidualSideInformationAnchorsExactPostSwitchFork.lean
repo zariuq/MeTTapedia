@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
 
 /-!
 # PNP residual-side-information anchors: exact post-switch fork obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostS
 This module connects the active-orbit prediction witness to the fork-obstruction
 package on the exact visible post-switch surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

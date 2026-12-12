@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrierNTT
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrierNTT
+public meta import Mettapedia.Tools.ExposedRepr
 
 /-!
 # Calculus-neutral TSTP derivation syntax
@@ -18,13 +21,15 @@ TPTP authority rather than a resolution-specific lookalike.
 
 set_option autoImplicit false
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
-  .apply label arguments
+local notation "a" =>
+  (fun (label : String) (arguments : optParam (List Pattern) []) => Pattern.apply label arguments)
 
 /-! ## Shared lexical projections -/
 
@@ -73,7 +78,8 @@ inductive SourceHead where
   | external (source : Pattern)
   | unknown
   | alternatives (sources : Pattern)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax.SourceHead
 
 def decodeSourceHead? : Pattern -> Option SourceHead
   | .apply "tptp92-ast:source:alt-1" [
@@ -157,7 +163,8 @@ inductive FormulaDialect where
   | fof
   | cnf
   | tpi
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax.FormulaDialect
 
 structure AnnotatedFormulaView where
   dialect : FormulaDialect
@@ -165,7 +172,8 @@ structure AnnotatedFormulaView where
   role : Pattern
   formula : Pattern
   annotations : Pattern
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax.AnnotatedFormulaView
 
 def encodeAnnotatedFormula (view : AnnotatedFormulaView) : FormulaPayload :=
   let arguments := [view.name, view.role, view.formula, view.annotations]
@@ -201,7 +209,8 @@ def decodeAnnotatedFormula? : FormulaPayload -> Option AnnotatedFormulaView
 inductive AnnotationView where
   | absent
   | sourced (source optionalInfo : Pattern)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax.AnnotationView
 
 def encodeAnnotations : AnnotationView -> Pattern
   | .absent => a "tptp92-ast:annotations:alt-2"
@@ -224,7 +233,8 @@ structure DerivationNodeView where
   formula : Pattern
   annotation : AnnotationView
   span : Pattern
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax.DerivationNodeView
 
 def encodeDerivationNode (view : DerivationNodeView) : AnnotatedInputView := {
   occurrence := view.occurrence
@@ -280,7 +290,7 @@ theorem decode_encode_annotations
       cases referencesEq : sourceReferences? source with
       | none => simp [referencesEq] at wellFormed
       | some references =>
-          simp [encodeAnnotations, decodeAnnotations?, a, referencesEq]
+          simp [encodeAnnotations, decodeAnnotations?, referencesEq]
 
 theorem decode_encode_derivation_node
     (view : DerivationNodeView) (wellFormed : view.annotation.WellFormed) :

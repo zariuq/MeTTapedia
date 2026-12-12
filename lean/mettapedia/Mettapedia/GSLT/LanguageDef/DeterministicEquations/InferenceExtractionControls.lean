@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InferenceExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InferenceExtraction
 
 /-! # Complete extracted MM0 inference: typed results and refusal
 
@@ -6,6 +8,8 @@ The controls exercise the complete source computation and its independent
 typing judgment. Declaration admission and decoding arbitrary external atoms
 remain separate from this typed computation boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,15 +19,17 @@ open Mettapedia.Languages.MM0
 open Kernel
 open Presentation.ComputationalContext
 
-private def declarations : List (Nat × TermDecl) :=
+protected def declarations : List (Nat × TermDecl) :=
   [(0, ⟨[], 0, ∅⟩), (1, ⟨[.bound 0], 2, {0}⟩),
     (2, ⟨[.regular 0 ∅], 3, ∅⟩),
     (3, ⟨[.bound 0, .regular 0 {0}], 4, {0}⟩), (4, ⟨[], 1, ∅⟩)]
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Inference.Controls (declarations)
 
-private def inputs (entries : List (Nat × TermDecl)) (context : Context) (expression : Preterm) :
+protected def inputs (entries : List (Nat × TermDecl)) (context : Context) (expression : Preterm) :
     List Term :=
   [encodeList (encodePair natural encodeDeclaration) entries, encodeList encodeBinder context,
     Presentation.encode expression]
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Inference.Controls (inputs)
 
 private theorem accepted (entries : List (Nat × TermDecl)) (context remaining : Context)
     (expression : Preterm) (sort : Nat)

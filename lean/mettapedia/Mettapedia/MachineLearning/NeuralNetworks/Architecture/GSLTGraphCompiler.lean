@@ -1,7 +1,9 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.TypedRelationGraph
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.TypedRelationGraph
 
 /-!
 # Compiling GSLT problem presentations to typed neural graphs
@@ -18,6 +20,8 @@ coincide:
 The OEIS instance below models the path, first-difference,
 second-difference, and global relations used by the executable encoder.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -137,12 +141,12 @@ namespace OEISPath
 def nodeCount (n : Nat) : Nat :=
   n + ((n - 1) + ((n - 2) + 1))
 
-private def secondAndGlobalEquiv (n : Nat) :
+def secondAndGlobalEquiv (n : Nat) :
     Fin (n - 2) ⊕ Unit ≃ Fin ((n - 2) + 1) :=
   (Equiv.sumCongr (Equiv.refl _) finOneEquiv.symm).trans
     finSumFinEquiv
 
-private def firstThroughGlobalEquiv (n : Nat) :
+def firstThroughGlobalEquiv (n : Nat) :
     Fin (n - 1) ⊕ (Fin (n - 2) ⊕ Unit) ≃
       Fin ((n - 1) + ((n - 2) + 1)) :=
   (Equiv.sumCongr (Equiv.refl _) (secondAndGlobalEquiv n)).trans
@@ -164,16 +168,16 @@ def nodeKind {n : Nat} : OEISNode n → OEISNodeKind
   | .inr (.inr (.inl _)) => .secondDifference
   | .inr (.inr (.inr _)) => .global
 
-private def termAt (values : List Int) (index : Fin values.length) : Int :=
+def termAt (values : List Int) (index : Fin values.length) : Int :=
   values.get index
 
-private def firstDifferenceAt (values : List Int)
+def firstDifferenceAt (values : List Int)
     (index : Fin (values.length - 1)) : Int :=
   let left : Fin values.length := ⟨index.val, by omega⟩
   let right : Fin values.length := ⟨index.val + 1, by omega⟩
   termAt values right - termAt values left
 
-private def secondDifferenceAt (values : List Int)
+def secondDifferenceAt (values : List Int)
     (index : Fin (values.length - 2)) : Int :=
   let left : Fin values.length := ⟨index.val, by omega⟩
   let middle : Fin values.length := ⟨index.val + 1, by omega⟩
@@ -194,10 +198,10 @@ def featurePosition {n : Nat} : OEISNode n → Nat
   | .inr (.inr (.inl index)) => index.val
   | .inr (.inr (.inr _)) => 0
 
-private def adjacent (left right : Nat) : Bool :=
+def adjacent (left right : Nat) : Bool :=
   left + 1 = right || right + 1 = left
 
-private def twoApart (left right : Nat) : Bool :=
+def twoApart (left right : Nat) : Bool :=
   left + 2 = right || right + 2 = left
 
 /-- Deterministic relation assignment used by the OEIS input graph. -/

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationExecution
 
 /-!
 # Source-origin certificates indexed by existing full-step runs
@@ -8,6 +10,9 @@ stage of an actual run. Its data are source instructions and occurrence
 choices, not assumptions of source reachability. Reification retains the
 literal full-step run, including its knowledge and resource effects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

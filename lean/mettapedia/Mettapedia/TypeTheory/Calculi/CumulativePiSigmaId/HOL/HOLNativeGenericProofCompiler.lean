@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLGenericProofFamily
-import Mettapedia.Logic.HOL.ProofSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLGenericProofFamily
+public import Mettapedia.Logic.HOL.ProofSyntax
 
 /-!
 # Signature-generic recursive compilation of retained HOL proofs
@@ -15,6 +17,9 @@ empty algebra still compiles the actual call-guard refinement proof because
 that proof uses only hypotheses, implication and universal quantification;
 an equality proof is rejected by the same instance.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

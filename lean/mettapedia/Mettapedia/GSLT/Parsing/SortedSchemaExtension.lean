@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PreparedSortedCodecSchema
-import Mettapedia.GSLT.Parsing.SortedTreePresentationTemplates
+module
+
+public import Mettapedia.GSLT.Parsing.PreparedSortedCodecSchema
+public import Mettapedia.GSLT.Parsing.SortedTreePresentationTemplates
 
 /-!
 # Conservative extension of finite sorted codec schemas
@@ -15,6 +17,9 @@ constructor interpretation, source lexer, ambiguity policy, binding program,
 native parser or printer.
 Document migration must retain those separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
 
 /-!
 # Finite Shift-Kernel Coefficient Sums
 
 Definitions for seeded and live coefficient mass at a chosen translation anchor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

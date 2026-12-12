@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationConstantTransport
-import Mettapedia.TypeTheory.IndexedPositiveContainerInduction
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResultUniverses
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationConstantTransport
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInduction
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResultUniverses
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
+import all Init.Prelude
 
 /-!
 # Native Vector results retaining the original input universe
@@ -16,6 +19,9 @@ Its independent finite typing replay is in the checking companion.
 The root decoder retains both iota families. Formation and finite replay do
 not establish global subject reduction, normalization or native refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

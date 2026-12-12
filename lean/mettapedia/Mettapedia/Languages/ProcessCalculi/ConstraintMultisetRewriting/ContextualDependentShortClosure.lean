@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance2Cumulative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance2Cumulative
 
 /-!
 # `StratifiedShort` is not closed under decomposition at dependent twins; the stratified Miller class
@@ -28,6 +30,9 @@ residual store. A conditional decision follows from settling on it exactly as on
 hypothesis fails: the conclusion would decide `crossStore`, solvable and without principal answer
 (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

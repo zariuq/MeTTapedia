@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAskTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAskTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
 
 /-!
 # Joined absence, independent schema instances and empty tuples retain their scopes
@@ -7,6 +9,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
 The semantic transport keeps every physical port. The actual finite
 worklist certifier is also exercised on the transported conjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

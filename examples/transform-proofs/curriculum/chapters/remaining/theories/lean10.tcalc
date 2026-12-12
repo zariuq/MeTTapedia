@@ -1,0 +1,2 @@
+(signature lt (-> N N Prop) LT.lt)
+(signature next (forall ((n N)) (lt n (s n))) Nat.lt_succ_self)

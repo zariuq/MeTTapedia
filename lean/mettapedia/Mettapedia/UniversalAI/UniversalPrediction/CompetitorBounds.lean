@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
-import Mettapedia.UniversalAI.UniversalPrediction.SolomonoffBridge
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
+public import Mettapedia.UniversalAI.UniversalPrediction.SolomonoffBridge
 
 /-!
 # Competitor Bounds (Hook B meets M₃)
@@ -15,6 +17,8 @@ The heavy lifting is split cleanly:
 * `FiniteHorizon.relEntropy_le_add_log_inv_of_dominates_right` is the pure log-loss algebra;
 * `SolomonoffBridge.dominates_M₃_of_LSC_Kμ` provides the `2^{-K}` dominance constant.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction.SolomonoffBridge
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadProbes
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadProbes
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
 
 /-!
 # Actual heterogeneous IPO firings with same-fixed-point payload matching
@@ -10,6 +12,8 @@ same monotone greatest fixed point at its actual sort. Decoder roundtrips
 rule out extra label presentations. Fresh administrative label rigidity
 recovers exact probe transitions and whole supplied origin receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

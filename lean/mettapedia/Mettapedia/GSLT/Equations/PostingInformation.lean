@@ -1,8 +1,10 @@
-import Mettapedia.InformationTheory.RelationStoreEliasFano
-import Mettapedia.InformationTheory.RelationStoreKolmogorov
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
-import Mettapedia.GSLT.Equations.OccurrenceRuns
-import Mathlib.Data.Fin.Embedding
+module
+
+public import Mettapedia.InformationTheory.RelationStoreEliasFano
+public import Mettapedia.InformationTheory.RelationStoreKolmogorov
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+public import Mettapedia.GSLT.Equations.OccurrenceRuns
+public import Mathlib.Data.Fin.Embedding
 
 /-! # What a quotient posting actually has to encode
 
@@ -17,6 +19,8 @@ the original increasing order at its checked bit budget. Bitmap and run
 layouts fit other families. None of these bounds prices a live allocator,
 a rank/select directory, or arbitrary equation edits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

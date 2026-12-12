@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Megalodon's terms in the notation of an authored presentation
@@ -14,6 +16,9 @@ sorts.
 * Different terms are written differently (`termOf_injective`), and a closed term is written the same everywhere
   (`termOf_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.AgreementCounterexample
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.AgreementCounterexample
 
 /-!
 # Typing after the match as a type of the knowledge
@@ -32,6 +34,9 @@ Where the raw typing is not a type, the two semantic rules part (`NativeTypesOnT
 and the settling step's admission depends on the representative it settles along
 (`NativeTypesOnTheStep.Eta.representative_dependence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

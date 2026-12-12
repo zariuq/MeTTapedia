@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Compilation.DemandReachability
+module
+
+public import Mettapedia.GSLT.Compilation.DemandReachability
+public meta import Mettapedia.GSLT.Compilation.DemandReachability
+public import Mettapedia.GSLT.Compilation.DemandRunner
+public meta import Mettapedia.GSLT.Compilation.DemandRunner
 
 /-!
 # Demand runner controls
@@ -7,6 +12,9 @@ A cyclic demand graph saturates. An empty answer prefix keeps a run open,
 and the later answer is reported. One input key with infinitely many
 answers can never be reported as complete.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

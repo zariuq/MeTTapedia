@@ -1,7 +1,31 @@
-import Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
-import Mettapedia.Languages.Metamath.SourceGSLTState
-import Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
+module
 
+public import Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+import all Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+public import Mettapedia.Languages.Metamath.SourceGSLTState
+import all Mettapedia.Languages.Metamath.SourceGSLTState
+public import Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
+import all Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import all Mettapedia.Languages.Metamath.SourceGSLTOperations
+import all Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+import all Mettapedia.Languages.Metamath.SourceInferenceProjection
 /-!
 # Raw-source composition: expanded spans → statements → source operations
 
@@ -49,6 +73,9 @@ segmentation back to the exact expanded span stream: the statement list
 is the derivation witness, and reflection needs no separately authored
 unparser (which would be a second syntax authority).
 -/
+
+
+@[expose] public section
 
 set_option maxRecDepth 100000
 
@@ -100,35 +127,35 @@ def compressedWordValid (tok : List UInt8) : Bool :=
 
 /-! ## Source-derived keyword bytes -/
 
-private def planBytes (literal : CompiledLiteral) : List UInt8 :=
+protected def planBytes (literal : CompiledLiteral) : List UInt8 :=
   literal.codepoints.map UInt8.ofNat
 
 def constKeywordBytes : List UInt8 :=
-  planBytes sourceStatementPlan.constantKeyword
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.constantKeyword
 def varKeywordBytes : List UInt8 :=
-  planBytes sourceStatementPlan.variableKeyword
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.variableKeyword
 def djKeywordBytes : List UInt8 :=
-  planBytes sourceStatementPlan.disjointKeyword
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.disjointKeyword
 def floatKeywordBytes : List UInt8 :=
-  planBytes sourceStatementPlan.floatingKeyword
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.floatingKeyword
 def essentialKeywordBytes : List UInt8 :=
-  planBytes sourceStatementPlan.essentialKeyword
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.essentialKeyword
 def axiomKeywordBytes : List UInt8 :=
-  planBytes sourceStatementPlan.axiomKeyword
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.axiomKeyword
 def provableKeywordBytes : List UInt8 :=
-  planBytes sourceStatementPlan.theoremKeyword
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.theoremKeyword
 def proofSeparatorBytes : List UInt8 :=
-  planBytes sourceStatementPlan.proofSeparator
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.proofSeparator
 def statementEndBytes : List UInt8 :=
-  planBytes sourceStatementPlan.statementEnd
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.statementEnd
 def scopeOpenBytes : List UInt8 :=
-  planBytes sourceStatementPlan.scopeOpen
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.scopeOpen
 def scopeCloseBytes : List UInt8 :=
-  planBytes sourceStatementPlan.scopeClose
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.scopeClose
 def parenOpenBytes : List UInt8 :=
-  planBytes sourceStatementPlan.parenOpen
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.parenOpen
 def parenCloseBytes : List UInt8 :=
-  planBytes sourceStatementPlan.parenClose
+  SourceGSLTRawSourceComposition.planBytes sourceStatementPlan.parenClose
 
 /-! ## Located carriers -/
 

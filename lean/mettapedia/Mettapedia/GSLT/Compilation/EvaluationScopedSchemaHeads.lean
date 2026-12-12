@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
-import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationIntrinsicBinding
 
 /-! # A faithful head presentation derived from the guest binding signature
 
@@ -9,6 +11,9 @@ scope and result sort. A metavariable head uses its declaration ordinal
 in a distinct tag. The finite-alphabet word uses one radix-five digit per
 symbol, preserving leading and trailing zeros without repeated pairing.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
 open Mettapedia.OSLF.Binding
@@ -17,11 +22,11 @@ open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open LanguageDef.BindingSyntax (signatureOf)
 
-private def wordCode : List Binary.Alphabet → Nat
+def wordCode : List Binary.Alphabet → Nat
   | [] => 0
   | a :: xs => 5 * wordCode xs + a.val + 1
 
-private def wordAt : (n : Nat) → List Binary.Alphabet
+def wordAt : (n : Nat) → List Binary.Alphabet
   | 0 => []
   | n+1 => ⟨n % 5,Nat.mod_lt _ (by decide)⟩ :: wordAt (n / 5)
 termination_by n => n
@@ -37,30 +42,30 @@ private theorem word_roundtrip : ∀ w, wordAt (wordCode w) = w
     · simpa [Nat.mul_add_div (by decide : 0 < 5),Nat.div_eq_of_lt a.isLt] using word_roundtrip xs
 
 abbrev Decl (l : LanguageDef) := List (MetaArity (signatureOf l))
-private abbrev H (l : LanguageDef) (M : Decl l) := CommonABT.Head (Family (signatureOf l) M)
+abbrev H (l : LanguageDef) (M : Decl l) := CommonABT.Head (Family (signatureOf l) M)
 
-private def pack {l : LanguageDef} {M : Decl l} : H l M → Presentation.Payloads.Head
+def pack {l : LanguageDef} {M : Decl l} : H l M → Presentation.Payloads.Head
   | ⟨s,.inl head⟩ => .symbol (wordCode (Binary.encodeWith (LanguageDef.BindingSyntax.Wire.operatorCodec l) ⟨s,head⟩))
   | ⟨_,.inr (.mk j)⟩ => .hole j.val
 
-private def unpack (l : LanguageDef) (M : Decl l) : Presentation.Payloads.Head → Option (H l M)
+def unpack (l : LanguageDef) (M : Decl l) : Presentation.Payloads.Head → Option (H l M)
   | .symbol n => (Binary.decodeWith (LanguageDef.BindingSyntax.Wire.operatorCodec l) (wordAt n)).map
       (fun h => ⟨h.1,.inl h.2⟩)
   | .hole n => if h : n < M.length then some ⟨_,.inr (.mk ⟨n,h⟩)⟩ else none
   | _ => none
 
-private abbrev Descriptor :=
+abbrev Descriptor :=
   (String × List Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl × List Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule) ×
     List (List Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr × Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr) × List Nat
 
-private def descriptorCodec : Codec Descriptor :=
+def descriptorCodec : Codec Descriptor :=
   let ty := LanguageDef.BindingSyntax.Wire.typeCodec
   Codec.prod LanguageDef.BindingSyntax.Wire.Header.codec (Codec.prod (Codec.list (Codec.prod (Codec.list ty) ty)) (Codec.list Codec.nat))
 
-private def descriptor (l : LanguageDef) (M : Decl l) (table : List Nat) : Descriptor :=
+def descriptor (l : LanguageDef) (M : Decl l) (table : List Nat) : Descriptor :=
   (LanguageDef.BindingSyntax.Wire.Header.value l,M,table)
 
-private def key (family : String) (data : Descriptor) : Mettapedia.GSLT.Parsing.ExactPresentation.Key :=
+def key (family : String) (data : Descriptor) : Mettapedia.GSLT.Parsing.ExactPresentation.Key :=
   ⟨family,wordCode (Binary.encodeWith descriptorCodec data)⟩
 
 private theorem key_injective (family : String) : Function.Injective (key family) := by
@@ -74,17 +79,17 @@ private theorem key_injective (family : String) : Function.Injective (key family
 /-- Repeated heads share an entry in the local symbol table. The sparse
 encoding is reserved for heads outside that table. The ordinary payload
 represents a symbol index in unary, so compact indices matter here. -/
-private def short (table : List Nat) : Presentation.Payloads.Head → Presentation.Payloads.Head
+def short (table : List Nat) : Presentation.Payloads.Head → Presentation.Payloads.Head
   | .symbol n => if n ∈ table then .symbol (table.idxOf n) else .name n
   | other => other
 
-private def expand (table : List Nat) : Presentation.Payloads.Head → Option Presentation.Payloads.Head
+def expand (table : List Nat) : Presentation.Payloads.Head → Option Presentation.Payloads.Head
   | .symbol i => table[i]?.map .symbol
   | .name n => some (.symbol n)
   | .hole i => some (.hole i)
   | .quotedRule _ => none
 
-private theorem expand_short (l : LanguageDef) (M : Decl l) (table : List Nat) : ∀ h : H l M,
+theorem expand_short (l : LanguageDef) (M : Decl l) (table : List Nat) : ∀ h : H l M,
     (expand table (short table (pack h))).bind (unpack l M) = some h
   | ⟨s,.inl h⟩ => by
     let n := wordCode (Binary.encodeWith (LanguageDef.BindingSyntax.Wire.operatorCodec l) ⟨s,h⟩)

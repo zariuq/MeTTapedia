@@ -1,4 +1,6 @@
-import Mathlib.Logic.Function.Iterate
+module
+
+public import Mathlib.Logic.Function.Iterate
 
 /-!
 # Checkpoints for a specified deterministic strategy
@@ -8,6 +10,8 @@ view. The exact endpoint, successful tick count, refusal work, concatenation
 and trace-materialization laws are independent of a particular programming
 language, proof calculus or encoding of partial recursive functions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.ExecutionHints
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.SpineStatics
-import Mettapedia.Languages.Agda.Structural.StaticBoundary
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineStatics
+public import Mettapedia.Languages.Agda.Structural.StaticBoundary
 
 /-!
 # Controls for the explicit-spine static extension
@@ -13,6 +15,9 @@ These controls do not prove general subject reduction. In particular, typed
 equalities for administrative nodes and dependent endpoint conversion remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

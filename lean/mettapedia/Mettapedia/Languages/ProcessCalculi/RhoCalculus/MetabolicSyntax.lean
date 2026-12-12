@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourcePredation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourcePredation
 
 /-!
 # Structural stack messages and finite metabolic controllers
@@ -8,6 +10,9 @@ received quoted cell through ordinary COMM substitution. The exposed cell
 then receives a pop request, reissues its tail and records its consumed head.
 No numerical subtraction rule participates in this syntax or its execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

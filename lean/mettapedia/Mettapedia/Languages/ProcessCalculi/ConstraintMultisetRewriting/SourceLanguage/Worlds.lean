@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
 
 /-!
 # Alternatives as worlds: the other coherent semantics of spaces and alternatives
@@ -24,6 +26,8 @@ collected. Nothing in the elaboration uses it.
   alternative's view differs from the start is a step of the reference semantics. So the two differ
   only where an alternative writes a space: the race (`ExampleRace`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

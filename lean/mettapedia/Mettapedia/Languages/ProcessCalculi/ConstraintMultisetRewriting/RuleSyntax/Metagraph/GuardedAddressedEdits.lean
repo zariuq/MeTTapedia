@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralFiringProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountGuards
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralFiringProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountGuards
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeAdmission
 
 /-! # Overlapping addressed edits with live permissions, tells, and guards
 Extends literal addressed rewriting (`AddressedCriticalPairs`, `LiteralFiringProjection`)
@@ -17,6 +19,9 @@ Every admitted step projects directly to a genuine `RuleDomains.Fires` step unde
 `diagnoseData` decide confluence up to `ConfigEquiv` (data + knowledge equivalence)
 and data-only equality respectively, returning `.unranked`, `.unique`, or a concrete
 nonjoinable `.disagree` pair. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedEdits

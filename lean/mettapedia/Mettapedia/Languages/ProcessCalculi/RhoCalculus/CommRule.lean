@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # COMM Rule with n-Step Lookahead (Spice Calculus)
@@ -41,6 +43,8 @@ When n>0: agents get "precognitive" ability - they see futures before committing
 - Meredith (2026): "How the Agents Got Their Present Moment"
 - Meredith & Stay (2005): "Operational Semantics in Logical Form"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceComm
 

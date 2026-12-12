@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
+import all Init.Prelude
 
 /-!
 # Native controls for the certified-transform program
@@ -19,6 +22,9 @@ each control below also holds for the draft.
 * The call the runtime rejects with `BadArgType 6`, a number in the evidence
   slot, has no type; nor has a call whose family `λ k. k` is not a type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

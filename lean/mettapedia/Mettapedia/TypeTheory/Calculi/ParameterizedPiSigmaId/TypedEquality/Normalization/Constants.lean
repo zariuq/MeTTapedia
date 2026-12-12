@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # Semantic computing constants
@@ -15,6 +17,8 @@ time.
 Validity of the full application is the content specific to each constant:
 the computation rule of the eliminator, a recursor, or a definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

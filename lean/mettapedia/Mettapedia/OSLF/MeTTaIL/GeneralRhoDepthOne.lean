@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoStandardSites
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoStandardSites
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
 
 /-!
 # Rho's depth-one step in the GSLT occurrence semantics
@@ -23,6 +25,9 @@ the literal matcher finds every pair that the rho comparator accepts. Together
 with the canonical stepper theorems, a runtime that keeps processes in either
 form and fires these receipts is faithful to rho modulo structural congruence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

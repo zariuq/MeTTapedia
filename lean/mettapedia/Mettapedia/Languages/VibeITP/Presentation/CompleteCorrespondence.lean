@@ -1,7 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteInstantiation
-import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
-import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
-import Mettapedia.Languages.VibeITP.Presentation.DerivedTermShape
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteInstantiation
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
+public import Mettapedia.Languages.VibeITP.Presentation.DerivedTermShape
 
 /-!
 # Complete static Vibe-ITP kernel correspondence
@@ -11,6 +13,9 @@ article for the actual validated SemanticService package. Together with the asse
 soundness theorem this yields equivalence, uniformly over concrete hosted
 theories. A theory's declared axioms remain its premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

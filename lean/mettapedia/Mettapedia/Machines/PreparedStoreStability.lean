@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PreparedStoreProtocol
+module
+
+public import Mettapedia.Machines.PreparedStoreProtocol
 
 /-!
 # Reusing preparation across changes outside its dependencies
@@ -13,6 +15,8 @@ This is not a general independence test for source code, guards, knowledge,
 absence queries, or concurrency. No revision equality or second selection
 pass is required by the direct publication theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

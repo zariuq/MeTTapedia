@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Calculus
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Calculus
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Examples
 
 /-!
 # Tier zero is the guarded rewriting calculus itself
@@ -14,6 +16,9 @@ schedule of calculus steps. The main theorem says that, when only the kernel
 process can send to the theorem space, every theorem after any system run is
 derivable from the initial theorems by the kernel's installed rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

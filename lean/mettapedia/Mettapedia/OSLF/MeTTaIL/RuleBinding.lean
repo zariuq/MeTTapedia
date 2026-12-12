@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Rule occurrence contexts
@@ -9,6 +11,8 @@ which terms supply those dependencies at each occurrence. This module reads
 those declarations from the existing rule carrier. The address checks are
 structural; sorted elaboration and rule execution use the resulting data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.RuleBinding
 

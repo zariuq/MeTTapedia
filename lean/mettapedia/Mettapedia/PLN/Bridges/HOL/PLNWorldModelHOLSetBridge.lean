@@ -1,9 +1,11 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Count
-import Mettapedia.Logic.HOL.Semantics.SetBased
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.Logic.HOL.Semantics.SetBased
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
 
 /-!
 # Set-Semantics -> HOL -> WM Bridge
@@ -22,6 +24,8 @@ Low-level architecture:
 This makes the comparison with the older `Set -> FOL -> WM` route completely
 explicit on the very same states.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridge
 

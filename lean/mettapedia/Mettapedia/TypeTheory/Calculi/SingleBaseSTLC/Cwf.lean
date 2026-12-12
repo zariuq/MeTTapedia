@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # The syntactic category with families of the simple function fragment
@@ -9,6 +11,8 @@ typed term to each variable.  Capture-avoiding substitution supplies composition
 context extension supplies comprehension.  Terms retain their typing indices.
 No quotient by beta or eta conversion is taken here.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
 
 /-!
 # Path-indexed reflective substitution
@@ -9,6 +11,9 @@ that path in the substitution callback, avoiding a global root-footprint
 condition and avoiding a total exposed/sealed callback that could be applied
 to an occurrence in the wrong regime.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

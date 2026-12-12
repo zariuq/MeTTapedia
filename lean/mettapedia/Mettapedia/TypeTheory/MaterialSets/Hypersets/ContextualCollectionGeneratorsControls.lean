@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCollectionGenerators
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedCollectionControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWitnessCoverControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCollectionGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedCollectionControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWitnessCoverControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCollectionGenerators
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedCollectionControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWitnessCoverControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Collection receipts retain source history and advancing payloads
@@ -130,3 +145,5 @@ theorem cover_has_no_natural_splitting :
 end Advancing
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCollectionGeneratorsControls
+
+end

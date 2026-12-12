@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.MultiAgent.JointActions
-import Mettapedia.UniversalAI.MultiAgent.Environment
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mettapedia.UniversalAI.MultiAgent.JointActions
+public import Mettapedia.UniversalAI.MultiAgent.Environment
+public import Mettapedia.UniversalAI.BayesianAgents
 
 /-!
 # Multi-Agent Policies
@@ -19,6 +21,8 @@ This file defines multi-agent policies and their properties.
 - Shoham & Leyton-Brown (2008). "Multiagent Systems", Chapter 3
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.MultiAgent
 

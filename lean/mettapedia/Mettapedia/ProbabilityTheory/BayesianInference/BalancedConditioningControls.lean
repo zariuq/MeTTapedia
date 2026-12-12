@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.BalancedEventConditioning
-import Mettapedia.ProbabilityTheory.BooleanPairMass
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.BalancedEventConditioning
+public import Mettapedia.ProbabilityTheory.BooleanPairMass
 
 /-!
 # Balanced conditional-error controls
@@ -9,6 +11,8 @@ Two separating tables show why the preserved query marginal and the support
 premise are substantive. The real-valued logarithm convention at zero cannot
 replace support by an unchecked numerical KL expression.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,13 +63,13 @@ theorem nonzero_supported_error :
   rw [carrier] at bound
   nlinarith
 
-private noncomputable def first : Prob Bool :=
+noncomputable def first : Prob Bool :=
   ⟨fun world => if world then 3/4 else 1/4, by
     constructor
     · intro world; cases world <;> norm_num
     · norm_num [Fintype.sum_bool]⟩
 
-private noncomputable def second : Prob Bool :=
+noncomputable def second : Prob Bool :=
   ⟨fun world => if world then 1/4 else 3/4, by
     constructor
     · intro world; cases world <;> norm_num

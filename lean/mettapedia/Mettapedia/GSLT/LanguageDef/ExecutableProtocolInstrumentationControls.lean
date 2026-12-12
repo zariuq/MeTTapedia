@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolInstrumentationCorrectness
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolInstrumentationCorrectness
 
 /-!
 # Checked protocol controls
@@ -8,6 +10,8 @@ host has actual fact/ownership fields, including deliberately dishonest
 acquisition and disposal implementations used as negative controls. These
 finite examples do not assert conformance of arbitrary native predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

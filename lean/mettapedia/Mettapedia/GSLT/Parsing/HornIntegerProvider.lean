@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornEquationContextual
-import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+module
+
+public import Mettapedia.GSLT.Parsing.HornEquationContextual
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
 
 /-!
 # Integer-provider expressions on the existing ground source carrier
@@ -19,6 +21,9 @@ and application heads. It is not a SWI reader or a string/quotation codec.
 Source-to-PeTTa quoting and physical integer representations still require
 their own realization theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

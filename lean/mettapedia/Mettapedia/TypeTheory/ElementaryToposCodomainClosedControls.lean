@@ -1,10 +1,12 @@
-import Mettapedia.TypeTheory.ElementaryToposDependentProductCoherence
-import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseAction
-import Mettapedia.CategoryTheory.ElementaryToposDependentClosureControls
-import Mettapedia.GSLT.Topos.ElementaryToposGeometricControls
-import Mettapedia.GSLT.Topos.PresheafTheoryActionControls
-import Mettapedia.GSLT.Topos.SubobjectClassifier
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorCategory.Complete
+module
+
+public import Mettapedia.TypeTheory.ElementaryToposDependentProductCoherence
+public import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseAction
+public import Mettapedia.CategoryTheory.ElementaryToposDependentClosureControls
+public import Mettapedia.GSLT.Topos.ElementaryToposGeometricControls
+public import Mettapedia.GSLT.Topos.PresheafTheoryActionControls
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorCategory.Complete
 
 /-!
 # Complete chosen-product and object-size controls
@@ -15,6 +17,8 @@ and after dependent evaluation. A commuting non-Cartesian square is
 excluded. Object lifting carries a non-full geometric map, a nonidentity
 exchange and an actual noninvertible ordinary cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

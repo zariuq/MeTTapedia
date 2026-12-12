@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SpecBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SpecBoundary
 
 /-!
 # HE's tuple rule as HOL product introduction
@@ -25,6 +27,9 @@ HOL elaborates the term.
 holds exactly when some annotated HOL term elaborates at the image of the
 type.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding.Tuples
 
@@ -765,8 +770,8 @@ theorem reference_iff_exact_of_saturated {space : Space} {expression type : Atom
 
 /-! ## The tuple canary -/
 
-private def truth : Atom := .symbol "Truth"
-private def zero : Atom := .symbol "Z"
+def truth : Atom := .symbol "Truth"
+def zero : Atom := .symbol "Z"
 
 /-- With `(: Truth Bool)` and `(: Z Nat)` the reference typing gives
 `(Truth Z)` the tuple type `(Bool Nat)`, HOL agrees through the product

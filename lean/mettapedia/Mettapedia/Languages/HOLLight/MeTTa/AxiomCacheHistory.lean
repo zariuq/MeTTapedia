@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.AxiomDispatch
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.AxiomDispatch
 
 /-!
 # Authorized AXIOM events extend the actual retained proof cache
@@ -8,6 +10,9 @@ calculus and inserts the same formula, dependency label and command origin in
 the source cache. This law composes with signature weakening and actual cache
 retrieval. It does not authorize supplied cache records or an undeclared axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

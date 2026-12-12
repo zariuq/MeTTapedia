@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
 
 /-!
 # Coexistence in an arbitrary declaration frame
@@ -10,6 +12,8 @@ Transport commutes with coexistence. An effect core has a canonical configuratio
 view, without a claim that its arbitrary native state carrier is closed under
 this operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

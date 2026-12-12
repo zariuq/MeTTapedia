@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.ClosedNumericTypePackages
-import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
-import Mettapedia.Machines.TIsa.PreparedWordGuards
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ClosedNumericTypePackages
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+public import Mettapedia.Machines.TIsa.PreparedWordGuards
 
 /-!
 # Exact word execution of a written HE integer expression
@@ -9,6 +11,9 @@ The reference evaluates the written children in order and applies the shared
 integer operation. A bounded realization can serve a completed word when
 each intermediate result fits. The source handles a declined realization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,7 +57,7 @@ def WrittenTree.reference : WrittenTree → Outcome
           | .declined => .declined
           | .val rhs => coreSem operation.core lhs rhs
 
-private def smallWord (value : Int) : Option Word :=
+def smallWord (value : Int) : Option Word :=
   if Fits (2^63) value then some (BitVec.ofInt 64 value) else none
 
 private theorem smallWord_exact {value : Int} {word : Word}

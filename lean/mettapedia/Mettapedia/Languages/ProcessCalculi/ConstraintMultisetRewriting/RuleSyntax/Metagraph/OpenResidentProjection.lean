@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ResidentBranchReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ResidentBranchReadback
 
 /-! # Closed survivors, rigid candidates and the need for solver readback
 The exact index may omit a resident whose outer shape can still unify with
@@ -6,6 +8,9 @@ a ground query. A conservative shape screen rejects rigid clashes; it
 need not decide whether repeated variables have a consistent assignment.
 Ground survivors can stay in their counted space across a scoped commit.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenResidentProjection
 open Mettapedia.Logic.LP OpenBagVariants OpenBagProfiles ResidentBranchReadback
 variable {σ : LPSignature}

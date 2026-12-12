@@ -1,0 +1,39 @@
+-- Goal-directed proof search with local assumptions, in machine form.
+--
+-- A state is an agenda of goals. Every goal carries its own context of assumptions, so the
+-- scope of an assumption is the goal it was made for:
+--   * ImpIntro assumes the antecedent for the current goal only;
+--   * AndSplit gives both conjunct goals the context they were split from;
+--   * Hyp closes a goal whose context begins with its proposition, and Skip looks further back.
+-- An assumption made while proving one conjunct is therefore unavailable to the other conjunct.
+-- No rule has a premise, and no rule rewrites inside a term, so the agenda order is the whole
+-- control: the first goal is the only one worked on.
+Module LocalAssumptionSearch {
+  Theory Search() {
+    Types { SaProp; SaCtx; SaGoal; SaGoals; SaState; }
+    Terms {
+      SaP . |- "p" : SaProp;
+      SaQ . |- "q" : SaProp;
+      SaImp . a:SaProp, b:SaProp |- "imp" a b : SaProp;
+      SaAnd . a:SaProp, b:SaProp |- "and" a b : SaProp;
+      SaEmpty . |- "empty" : SaCtx;
+      SaAssume . a:SaProp, rest:SaCtx |- "assume" a rest : SaCtx;
+      SaProve . g:SaCtx, a:SaProp |- "prove" g a : SaGoal;
+      SaNil . |- "agenda-end" : SaGoals;
+      SaCons . goal:SaGoal, rest:SaGoals |- "agenda" goal rest : SaGoals;
+      SaRun . goals:SaGoals |- "run" goals : SaState;
+      SaDone . |- "done" : SaState;
+    }
+    Rewrites {
+      ImpIntro : (SaRun (SaCons (SaProve g (SaImp a b)) rest))
+        ~> (SaRun (SaCons (SaProve (SaAssume a g) b) rest));
+      AndSplit : (SaRun (SaCons (SaProve g (SaAnd a b)) rest))
+        ~> (SaRun (SaCons (SaProve g a) (SaCons (SaProve g b) rest)));
+      Hyp : (SaRun (SaCons (SaProve (SaAssume a g) a) rest)) ~> (SaRun rest);
+      Skip : (SaRun (SaCons (SaProve (SaAssume b g) a) rest))
+        ~> (SaRun (SaCons (SaProve g a) rest));
+      Finish : (SaRun (SaNil)) ~> (SaDone);
+    }
+  }
+  theory Search()
+}

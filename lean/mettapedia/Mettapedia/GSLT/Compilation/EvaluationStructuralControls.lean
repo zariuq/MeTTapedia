@@ -1,13 +1,34 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralSource
-import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
-import Mettapedia.GSLT.Compilation.EvaluationStructuralQueries
-import Mettapedia.GSLT.Compilation.EvaluationStructuralFrames
-import Mettapedia.GSLT.Control.StructuralValueDepth
-import Mettapedia.GSLT.Control.StructuralValueCost
-import Mettapedia.GSLT.Compilation.ModuleReachability
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralSource
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralSource
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralQueries
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralFrames
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralFrames
+public import Mettapedia.GSLT.Control.StructuralValueDepth
+public meta import Mettapedia.GSLT.Control.StructuralValueDepth
+public import Mettapedia.GSLT.Control.StructuralValueCost
+public meta import Mettapedia.GSLT.Control.StructuralValueCost
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public meta import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.GSLT.Control.PatternTerms
+public meta import Mettapedia.GSLT.Control.PatternTerms
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public meta import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Recursive and wildcard fields in the public module reader and frame machine -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Controls
 open Mettapedia.OSLF.MeTTaIL
@@ -34,7 +55,11 @@ private def grammar (key : String) := do
 
 #guard grammar "RightFirst" == some ([1,0],[true,false,true,false,false,false,true])
 #guard grammar "LeftFirst" == some ([0,1],[true,false,true,false,false,false,true])
-#guard (program "Incomplete").toOption.isNone
+#guard grammar "Inherited" == grammar "LeftFirst"
+#guard (program "Inherited").toOption.map (fun p => p.code.demand.order "Envelope") == some [0]
+#guard match program "Incomplete" with
+  | .error message => message.endsWith "Pair: recursive value fields [left, right], declared visits [left]"
+  | .ok _ => false
 #guard (program "BadBinder").toOption.isNone
 
 private def result (key : String) (t : Pattern) : Option (List (List (Option Nat) × Pattern)) := do

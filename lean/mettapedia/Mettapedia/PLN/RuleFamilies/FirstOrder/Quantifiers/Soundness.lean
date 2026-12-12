@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FoundationBridge
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FoundationBridge
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 
 /-!
 ## PLN as Semantic Model (Not Proof System)
@@ -48,6 +50,8 @@ This file proves the **5 critical theorems** establishing the correctness of PLN
 - QuantaleWeakness.lean (820+ proven lines)
 - BinaryEvidence.lean (BinaryEvidence with Frame structure)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

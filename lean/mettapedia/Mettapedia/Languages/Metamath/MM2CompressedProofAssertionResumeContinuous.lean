@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
-import Mettapedia.Languages.Metamath.MM2CompressedProofScannerRuntimeInventory
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+public import Mettapedia.Languages.Metamath.MM2CompressedProofScannerRuntimeInventory
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
 
 /-!
 # Continuous compressed-assertion resume
@@ -12,6 +14,9 @@ rejoined, this transition reinstalls the incremental scanner.  The matcher is
 proved against the exact verifier-owned capture rows, then transported into an
 arbitrary larger execution frame.  No scanner rule is taken from proof data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

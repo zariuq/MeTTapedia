@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.SelfModification.ValueFunctions
-import Mettapedia.GSLT.Core.GSLT
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.UniversalAI.SelfModification.ValueFunctions
+public import Mettapedia.GSLT.Core.GSLT
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Supported continuation optimality for finite named-policy execution
@@ -13,6 +15,8 @@ propagates along actual supported execution paths, not arbitrary histories.
 This is a finite analogue of Everitt et al. (2016), Theorem 16. It asserts neither
 infinite-horizon optimality nor literal identity of policies under tied values.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 
@@ -96,11 +100,11 @@ theorem realistic_continuation_optimal (data : RealisticValueData)
 
 /-! ## A concrete branch-complete interpreter -/
 
-private def actionCode : Action → ℕ | .left => 0 | .right => 1 | .stay => 2
-private def codeAction (n : ℕ) : Action :=
+def actionCode : Action → ℕ | .left => 0 | .right => 1 | .stay => 2
+def codeAction (n : ℕ) : Action :=
   match n % 3 with | 0 => .left | 1 => .right | _ => .stay
-private def packAction (a : PolicyModAction) : ℕ := Nat.pair (actionCode a.worldAction) a.nextPolicyName
-private def unpackAction (n : ℕ) : PolicyModAction := ⟨codeAction (Nat.unpair n).1, (Nat.unpair n).2⟩
+def packAction (a : PolicyModAction) : ℕ := Nat.pair (actionCode a.worldAction) a.nextPolicyName
+def unpackAction (n : ℕ) : PolicyModAction := ⟨codeAction (Nat.unpair n).1, (Nat.unpair n).2⟩
 
 private theorem unpack_pack (a : PolicyModAction) : unpackAction (packAction a) = a := by
   rcases a with ⟨w,p⟩

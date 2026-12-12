@@ -1,9 +1,13 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
-import Mettapedia.SetTheory.AntiFoundation.Graphs
-import Mettapedia.SetTheory.AntiFoundation.Core
-import Mettapedia.SetTheory.AntiFoundation.Denotations
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutPresentations
-import Mettapedia.SetTheory.Profiles.ProfileConstructiveFiniteFunctions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
+public import Mettapedia.SetTheory.AntiFoundation.Graphs
+public import Mettapedia.SetTheory.AntiFoundation.Core
+public import Mettapedia.SetTheory.AntiFoundation.Denotations
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutPresentations
+public import Mettapedia.SetTheory.Profiles.ProfileConstructiveFiniteFunctions
+
+@[expose] public section
 
 /-!
 # Finite raw unfolding observations and conditional Scott comparisons
@@ -775,3 +779,5 @@ theorem authored_occurrences_two_adjacency_child_one :
 end Controls
 
 end Mettapedia.SetTheory.Profiles.ProfileFiniteScottReadout
+
+end

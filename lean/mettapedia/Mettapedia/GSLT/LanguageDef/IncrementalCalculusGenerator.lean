@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StatefulCalculusExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.StatefulCalculusExtension
 
 /-!
 # Stateful incremental generation of flat calculus languages
@@ -16,6 +18,9 @@ by checking and compilation.  The append theorem is load-bearing: compiling
 the first segment.  Restarting the state is observably different and is
 rejected by the negative control below.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -158,15 +163,15 @@ theorem compileFrom_appendOnly
 
 namespace Canary
 
-private def stateName (index : Nat) : String :=
+def stateName (index : Nat) : String :=
   String.ofList ("incremental-calculus:".toList ++ List.replicate index 's')
 
-private def generator : IncrementalCalculusGenerator Nat Unit where
+def generator : IncrementalCalculusGenerator Nat Unit where
   step state _ :=
     (state + 1,
       { newTypes := [TypeDecl.plain (stateName state)] })
 
-private def base : CalculusLanguageDef :=
+def base : CalculusLanguageDef :=
   { name := "incremental-calculus"
     types := []
     terms := []

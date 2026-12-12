@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.RouteGrades
-import Mathlib.Topology.Basic
+module
+
+public import Mettapedia.GSLT.Distinction.RouteGrades
+public import Mathlib.Topology.Basic
 
 /-!
 # Directed Lawvere quasimetric and topology on specification categories
@@ -29,6 +31,8 @@ This module develops the directed geometry directly over `RouteGrades`:
     one object, demonstrating that Morita-equivalent objects retain nontrivial
     1-cell/2-cell route structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

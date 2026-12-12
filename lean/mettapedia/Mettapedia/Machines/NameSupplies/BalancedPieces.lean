@@ -1,6 +1,8 @@
-import Mettapedia.Machines.NameSupplies.SharedSupplies
-import Mettapedia.Machines.NameSupplies.PositionBounds
-import Mathlib.Data.Nat.Log
+module
+
+public import Mettapedia.Machines.NameSupplies.SharedSupplies
+public import Mettapedia.Machines.NameSupplies.PositionBounds
+public import Mathlib.Data.Nat.Log
 
 /-!
 # Balanced pieces: a fork into `k` parts in ⌈log₂ k⌉ halvings
@@ -23,6 +25,8 @@ half and the others the right half, recursively (`balancedPath`, `balancedPiece`
   at most 62 halvings.  Forking the whole interval into 640 parts, the last linear part is an interval
   639 halvings deep, while every balanced part is an interval at most 10 halvings deep.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

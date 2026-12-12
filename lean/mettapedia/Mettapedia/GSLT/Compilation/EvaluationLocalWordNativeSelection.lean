@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeControl
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeControl
 
 /-! # Realizing a source selection on the interleaved raw store
 
@@ -7,6 +9,9 @@ rows before the next field, return or root request is exposed. Every source
 selection on an admitted lambda term supplies that physical state. A child
 retains a concrete saved site, which will restore its parent on return.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.NativeControl
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -25,7 +30,8 @@ variable {p : Program} {layout : Bool} {text : String}
 private theorem selected_name {h ps args field x} (decl : Control.AuthoredEvaluation.Named.parameters p.presentation h = .ok ps)
     (read : p.interface.locate (.apply h args) field = some x) : field ∈ ps.map TermParam.bodyName := by
   cases key : Control.LocalStrategy.namedSlot ps field with
-  | none => simp [Program.interface,place,decl,bind,Except.toOption,Option.bind,key] at read
+  | none =>
+    simp [Program.interface,Program.strategies,Strategies.interface,place,decl,bind,Except.toOption,Option.bind,key] at read
   | some i => exact (Sites.slot_name key) ▸ List.mem_map_of_mem (List.get_mem ps i)
 
 theorem typed_field (law : Laws p layout) {t field x} (term : Term layout t) (read : p.interface.locate t field = some x) :

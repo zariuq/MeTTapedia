@@ -1,4 +1,33 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerInputExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerInputExecution
+
+import all Mettapedia.GSLT.Parsing.PlainBnfControllerInputExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
+import all Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
+import all Mettapedia.GSLT.Parsing.PlainBnfStructuredReverseDependencies
+import all Mettapedia.GSLT.Parsing.PlainBnfWakeOperationalFrontier
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Actual controller Wake after publication
@@ -206,13 +235,13 @@ theorem stale_mark_refuses_empty_postpublication
   simp [PlainBnfWakeSourceExecution.pending, PlainBnfTwoHeapWorklist.positions_nil,
     published, PlainBnfOrderedGraphDiscovery.publish, different, unknown] at marked
 
-private def controlSpan : PlainBnfStructuredDenotation.SourceSpan := { start := 0, stop := 1 }
+def controlSpan : PlainBnfStructuredDenotation.SourceSpan := { start := 0, stop := 1 }
 
-private def controlExpression (elements : List PlainBnfStructuredDenotation.Element) :
+def controlExpression (elements : List PlainBnfStructuredDenotation.Element) :
     PlainBnfStructuredDenotation.Expression :=
   { alternatives := [{ elements, span := controlSpan }], span := controlSpan }
 
-private abbrev controlDefinitions : Definitions :=
+abbrev controlDefinitions : Definitions :=
   [⟨"seed", controlExpression [], controlSpan⟩,
    ⟨"dependent", controlExpression [.reference "seed" controlSpan, .reference "seed" controlSpan], controlSpan⟩,
    ⟨"literal", controlExpression [.literal "x" controlSpan], controlSpan⟩]
@@ -244,3 +273,5 @@ theorem replacing_nullable_by_productive_changes_frontier :
   decide
 
 end Mettapedia.GSLT.Parsing.PlainBnfControllerPublicationFrontier
+
+end

@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBridge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstraintControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBridge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstraintControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
+import all Init.Prelude
 
 /-!
 # Rigid eta controls and an actual beta-solution comparison
@@ -10,6 +13,9 @@ Opaque declared constants cannot be instantiated by a future solver. Their
 function and dependent-pair eta equations therefore separate *solvability*
 in the two frames, not just equality at one chosen substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

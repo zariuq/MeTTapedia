@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsSpines
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthArgGap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsSpines
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthArgGap
 
 /-!
 # Controls of the row of spines of one local
@@ -12,6 +14,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
   reducer (`redex_reads_none`). So "the executable reading reads every relational reading" holds only where the
   locals' types are normal, as they are on the classified heads of a prepared store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

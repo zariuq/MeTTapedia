@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
 
 /-!
 # Direct replay of scoped matching choices
@@ -19,6 +21,8 @@ original traced matching judgments. Contextual capture, repeated-value
 comparison and forward instantiation remain computations of the original
 capture primitives, rather than additional supplied proof articles.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.LookupKey
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.TapeActions
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.LookupKey
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.TapeActions
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths
 
 /-!
 # State-symbol dispatch through ordinary rho communication
@@ -10,6 +12,9 @@ data, and lifts that data into a name. It then sends a request on the resulting
 key. Three canonical COMM steps perform the entire operation; no substitution
 inside a literal quotation or host-language lookup occurs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

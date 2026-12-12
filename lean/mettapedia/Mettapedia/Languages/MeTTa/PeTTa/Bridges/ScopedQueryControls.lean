@@ -1,7 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
 
 /-! Effectful query bodies, captured choices, alias visibility, inert values,
 unserved open facts and finite-budget execution. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

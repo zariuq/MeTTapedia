@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservationControlContract
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ReductionChoiceNormalFormBoundary
+module
+
+public import Mettapedia.GSLT.Core.ObservationControlContract
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ReductionChoiceNormalFormBoundary
 
 /-!
 # cumulative-tower candidate choice dispatch is derived from observation demand
@@ -13,6 +15,9 @@ consumer's observation and certificates rather than assigning one global
 search order to choice.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

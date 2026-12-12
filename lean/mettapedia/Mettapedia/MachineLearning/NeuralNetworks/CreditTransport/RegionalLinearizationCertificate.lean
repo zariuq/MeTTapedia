@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.JacobianRemainderContraction
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalErrorCoordinateContraction
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.JacobianRemainderContraction
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalErrorCoordinateContraction
 
 /-!
 # Regional certificates from a linearization and a derivative enclosure
@@ -14,6 +16,9 @@ variation spends that margin.  Only a strict positive remainder survives as a
 regional modulus, and the total Lipschitz constant includes both pieces.  The
 result feeds the existing regional error-coordinate contraction theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

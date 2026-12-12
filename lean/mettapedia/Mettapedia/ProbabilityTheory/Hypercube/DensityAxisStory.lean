@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.ScaleDichotomy
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.ScaleDichotomy
 
 /-!
 # Density Axis Story: Discrete (ℤ-like) vs Dense (ℚ-like) Scales
@@ -18,6 +20,9 @@ This file is a small bridge between:
 - the *axis-level* `DensityAxis`, and
 - the *representation-level* dense-vs-cyclic dichotomy (`Hypercube/ScaleDichotomy.lean`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

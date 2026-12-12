@@ -1,3 +1,5 @@
+module
+
 /-!
 # Fuel readings of well-founded recursion
 
@@ -9,6 +11,8 @@ export reads `F.eq_fuel`, when it exists, as the definition of `F`: a
 non-recursive equation into the fuelled function, proved here, so the
 reading of `F` rests on Lean theorems only.
 -/
+
+@[expose] public section
 
 /-- `Nat.gcd` with a fuel argument: structural on the fuel. Out of fuel, the
 value is the second argument. -/

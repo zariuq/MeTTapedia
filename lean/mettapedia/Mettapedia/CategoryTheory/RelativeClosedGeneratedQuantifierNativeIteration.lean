@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierIteration
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeMeaning
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierIteration
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeMeaning
 
 /-!
 # Earned classifier interpretation at every quantifier stage
@@ -12,6 +14,9 @@ recovers every old raw expression, including rejected reads, and the whole
 old quotient functor. No stage soundness or expression-compatibility callback
 is supplied to the iteration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

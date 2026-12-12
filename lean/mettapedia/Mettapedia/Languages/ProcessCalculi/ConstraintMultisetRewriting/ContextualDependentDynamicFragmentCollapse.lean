@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizingCertify
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizingCertify
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
 
 /-!
 # Pattern occurrences collapse to renamings
@@ -14,6 +16,8 @@ reached through an injective renaming that avoids them, the spine substitution i
 renaming. So instantiating a metavariable by a pattern solution `λ z̄. u` turns every occurrence
 `F ȳ` into a renaming of `u`: normal when `u` is, by renaming invariance of normality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

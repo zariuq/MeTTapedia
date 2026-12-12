@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
 
 /-!
 # η-long reflection in the cumulative tower: controls
@@ -15,6 +17,8 @@ In the tower every hypothesis of reflection is discharged (`tower_equal_iff_comm
 * **Reflection decides an equation.** `λx. f x` and `λx. x` are both η-long and distinct, so they
   are not equal in the typed βη equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

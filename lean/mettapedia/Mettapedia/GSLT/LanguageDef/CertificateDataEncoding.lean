@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
-import Mettapedia.OSLF.MeTTaIL.PatternTokens
-import Mettapedia.OSLF.Syntax.BindingWireBinary
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mathlib.Tactic.FinCases
-import Mathlib.Computability.Encoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+public import Mettapedia.OSLF.MeTTaIL.PatternTokens
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Computability.Encoding
 
 /-!
 # Finite-alphabet storage of open and chronological certificates
@@ -14,6 +16,9 @@ checking or rule admission. Names use the existing UTF-8 codec, patterns use
 `PatternTokens`, and arbitrary premise indices use terminated binary digits.
 The structural source weight counts numeric bits and UTF-8 payload bytes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

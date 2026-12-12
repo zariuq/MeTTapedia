@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Calculus
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Calculus
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
 
 /-!
 # The guarded rewriting calculus on thinned shared terms
@@ -34,6 +36,9 @@ canonical references; it stands for the bag of trees the references unfold to (`
   (`nodeIdSharing_sound`, `nodeIdSharing_complete`); this is the context-free sharing of the
   thinned store, sound for any meaning that is a function of the term's code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Waves
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # The first validation is the publication contract of a captured read view
@@ -23,6 +25,9 @@ So the first validation of `Regions.Validation` is that contract, and what this
 development adds to it is the consequence: when the view can publish, the region
 replayed on the live state has the outcome (`Region.stillHas_of_readsKept`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

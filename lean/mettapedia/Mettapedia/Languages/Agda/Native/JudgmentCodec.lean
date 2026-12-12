@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Native.ParameterCodec
-import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
+module
+
+public import Mettapedia.Languages.Agda.Native.ParameterCodec
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

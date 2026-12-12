@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Decoration.Total
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObject
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Decoration.Total
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObject
 
 /-!
 # Projection of rho's hereditary Cost total point
@@ -12,6 +14,9 @@ Both statements remain indexed by the generator-alignment and reflective-
 support witnesses used to construct the rho point.  No unconditional rho
 inhabitance is asserted here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-! # The external reads of a bounded rule scan
 
@@ -6,13 +8,17 @@ A scan may query an empty relation, form its next request from an earlier
 binding, or enter a quantified or recursive premise. Its finite list of
 requests suffices to replay the same ordered witnesses in another relation
 environment, including repeated identical answers. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLookupTrace
 open Mettapedia.OSLF.MeTTaIL
 open Syntax (LanguageDef Pattern Premise)
 open Match (Bindings applyBindings applyBindingsScoped)
 open Engine (RelationEnv premiseStepWithEnv relationQueryStep)
-open ReferenceStep (bindParameter Witness stepsAt matchRule premiseAtUsing premisesAtUsing bodySites captureSites stepEndpoints stepDepth isBase)
+open ReferenceStep (bindParameter Witness stepsAt matchRule premiseAtUsing premisesAtUsing bodySites captureSites stepEndpoints stepDepth isBase
+  applyBindingsMoved?)
 
 abbrev Request := String × List Pattern
 def Agrees (before after : RelationEnv) (reads : List Request) : Prop :=
@@ -24,7 +30,7 @@ def check (before after : RelationEnv) (reads : List Request) : Bool :=
 theorem check_iff (before after : RelationEnv) (reads : List Request) : check before after reads = true ↔ Agrees before after reads := by
   simp [check,Agrees]
 
-private def premise (recur : Pattern → List Request) (sites : Pattern) (b : Bindings) : Premise → List Request
+def premise (recur : Pattern → List Request) (sites : Pattern) (b : Bindings) : Premise → List Request
   | .freshness _ => []
   | .relationQuery name args => [(name,args.map (applyBindings b))]
   | .forAll coll param body =>
@@ -35,9 +41,9 @@ private def premise (recur : Pattern → List Request) (sites : Pattern) (b : Bi
   | pr =>
     match stepEndpoints pr with
     | none => []
-    | some (s,_) => recur (applyBindingsScoped sites b (stepDepth sites pr) s)
+    | some (s,_) => (applyBindingsMoved? sites b (stepDepth sites pr) s).toList.flatMap recur
 
-private def premises (env : RelationEnv) (l : LanguageDef) (children : Pattern → List (Witness × Pattern))
+def premises (env : RelationEnv) (l : LanguageDef) (children : Pattern → List (Witness × Pattern))
     (recur : Pattern → List Request) (sites : Pattern) : Bindings → List Premise → List Request
   | _,[] => []
   | b,p :: ps => premise recur sites b p ++
@@ -75,11 +81,21 @@ private theorem premise_replay {old new_ : RelationEnv} (l : LanguageDef) (left 
   | congruence s t =>
     intro sites b ok
     simp only [premiseAtUsing,isBase,Bool.false_eq_true,ite_false,stepEndpoints]
-    rw [replay _ ok]
+    cases moved : applyBindingsMoved? sites b (stepDepth sites (.congruence s t)) s with
+    | none => rfl
+    | some instantiated =>
+      simp only [premise, stepEndpoints, moved, Option.toList_some, List.flatMap_singleton] at ok
+      simp only [Option.toList_some, List.flatMap_singleton]
+      rw [replay _ ok]
   | scopedStep p =>
     intro sites b ok
     simp only [premiseAtUsing,isBase,Bool.false_eq_true,ite_false,stepEndpoints]
-    rw [replay _ ok]
+    cases moved : applyBindingsMoved? sites b (stepDepth sites (.scopedStep p)) p.source with
+    | none => rfl
+    | some instantiated =>
+      simp only [premise, stepEndpoints, moved, Option.toList_some, List.flatMap_singleton] at ok
+      simp only [Option.toList_some, List.flatMap_singleton]
+      rw [replay _ ok]
   | forAll coll param pr ih =>
     intro sites b ok
     cases get : b.lookup coll with

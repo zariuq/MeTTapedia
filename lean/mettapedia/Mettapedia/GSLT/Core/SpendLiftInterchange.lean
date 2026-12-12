@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mathlib.Algebra.Group.Prod
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mathlib.Algebra.Group.Prod
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Spend lifts interchange strictly
@@ -18,6 +20,8 @@ a step of the first lift by reading only the underlying base step
 first is not of that form (`accumulatorReading_not_over`), and for such a
 decoration the order of the two lifts is part of the data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

@@ -1,9 +1,25 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchema
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchema
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+-- decide evaluates library heads with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! Rest-aware schema typing in the shared scoped and interpreted runtimes.
 The added source has fresh heads. Actual ordered equation/declaration checks
 discharge the primitive program agreement used by the recursive proof. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

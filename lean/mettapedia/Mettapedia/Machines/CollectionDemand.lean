@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Cardinality-only consumers and visible collection bindings
@@ -12,6 +14,8 @@ Admission therefore checks both the local consumer and the outer observation.
 The native free-variable inventory, alias/privacy analysis, producer effects
 and arithmetic bounds remain concrete correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.TermModel.Denote
+module
+
+public import Mettapedia.Logic.HOL.TermModel.Denote
 
 /-!
 # The canonical term `PreModel`
@@ -8,6 +10,8 @@ base-type carriers are the closed-term quotients, admissibility is representabil
 constants denote via `tval`.  Every base/prop element is admissible; admissibility is
 closed under application; constants are admissible by `rep_tval`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86TypedShiftBlock
-import Mettapedia.Machines.TIsa.X86ShiftBlock
-import Mettapedia.Machines.TIsa.X86LibrarySum
+module
+
+public import Mettapedia.Machines.TIsa.X86TypedShiftBlock
+public import Mettapedia.Machines.TIsa.X86ShiftBlock
+public import Mettapedia.Machines.TIsa.X86LibrarySum
 
 /-!
 # U64, U32Z and I32S shifts in the common native block compiler
@@ -9,6 +11,9 @@ The source action is the existing t-ISA finite-resource recipe. Concrete templat
 proofs supply exact fetched counts, readiness, register results and prefix
 frames. The common compiler then supplies code layout, sequencing and WP.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86ShiftLibrary

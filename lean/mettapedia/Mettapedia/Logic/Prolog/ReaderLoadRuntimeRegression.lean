@@ -1,20 +1,26 @@
-import Mettapedia.Logic.Prolog.ReaderLoadRuntime
+module
+
+public import Mettapedia.Logic.Prolog.ReaderLoadRuntime
+public meta import Mettapedia.Logic.Prolog.ReaderLoadRuntime
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderLoadRuntimeRegression
 
 open Mettapedia.Logic
 open SourceSignature ReaderLoadRuntime
 
-private def emptyDatabase : ReaderLoadRuntime.Database :=
+def emptyDatabase : ReaderLoadRuntime.Database :=
   LP.RuntimeDatabase.Database.ofProgram []
 
-private def asserted (name value : String) : SourceSignature.Term :=
+def asserted (name value : String) : SourceSignature.Term :=
   SourceSignature.compound name [SourceSignature.atom value]
 
-private def assertz (clause : SourceSignature.Term) : SourceSignature.Goal :=
+def assertz (clause : SourceSignature.Term) : SourceSignature.Goal :=
   SourceSignature.call "assertz" [clause]
 
-private def hasFirstAnswer (database : ReaderLoadRuntime.Database)
+def hasFirstAnswer (database : ReaderLoadRuntime.Database)
     (goal : SourceSignature.Goal) : Bool :=
   match SourceRuntime.openDatabase database goal with
   | .error _ => false
@@ -71,14 +77,14 @@ def zeroFuelIsOpen : Bool :=
 
 #guard zeroFuelIsOpen
 
-private def sourceVar (name : String) (occurrence : Nat) :
+def sourceVar (name : String) (occurrence : Nat) :
     SourceSignature.Term := .var { spelling := name, occurrence }
 
-private def setGlobal (name : String) (value : SourceSignature.Term) :
+def setGlobal (name : String) (value : SourceSignature.Term) :
     SourceSignature.Goal :=
   SourceSignature.call "nb_setval" [SourceSignature.atom name, value]
 
-private def getGlobal (name : String) (value : SourceSignature.Term) :
+def getGlobal (name : String) (value : SourceSignature.Term) :
     SourceSignature.Goal :=
   SourceSignature.call "nb_getval" [SourceSignature.atom name, value]
 

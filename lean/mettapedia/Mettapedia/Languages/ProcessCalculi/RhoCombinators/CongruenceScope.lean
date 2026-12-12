@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
 
 /-!
 # What the congruence in this development is, and is not
@@ -56,6 +58,8 @@ invariants, not the statement.
 - F1R3FLY.io research note, *Name-Free Combinators for the Rho Calculus*,
   draft 3, 2026.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

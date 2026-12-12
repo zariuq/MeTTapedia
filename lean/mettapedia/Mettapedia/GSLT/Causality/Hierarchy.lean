@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.GradedCongruence
-import Mettapedia.GSLT.Distinction.Isometry
+module
+
+public import Mettapedia.GSLT.Distinction.GradedCongruence
+public import Mettapedia.GSLT.Distinction.Isometry
 
 /-!
 # Pearl's ladder over a GSLT: association, intervention, counterfactual
@@ -73,6 +75,8 @@ and the saturated logical distance.  The identity is an observation-preserving
 functional bisimulation from the passive to the saturated system
 (`passiveEmbedding`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

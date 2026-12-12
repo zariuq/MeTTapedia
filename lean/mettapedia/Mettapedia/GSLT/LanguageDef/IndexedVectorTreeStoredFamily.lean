@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
-import Mettapedia.Logic.HOL.IndexedContainerInventoryProofs
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
+public import Mettapedia.Logic.HOL.IndexedContainerInventoryProofs
 
 /-!
 # The family predicate derived from the parsed stored inventory
@@ -10,6 +12,9 @@ membership is built from original field evidence and the full active-child,
 edge and inactive-padding obligations. No arbitrary family predicate is
 identified with this one, and no semantic inverse produces object evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -39,11 +44,11 @@ theorem member_sameInventory : member given source numbers zero one successor ta
       (guards := IndexedVectorTreeStoredFieldGuards.guards given source numbers zero one)
       Subst.id tags zero successor bottom (construct given) := rfl
 
-private def atIndex {space index : Ty Base} (program : Term Const Γ (space ⇒ index ⇒ .prop))
+def atIndex {space index : Ty Base} (program : Term Const Γ (space ⇒ index ⇒ .prop))
     (selected : Term Const Γ index) : Term Const Γ (space ⇒ .prop) :=
   .lam (.app (.app (weaken program) (.var .vz)) (weaken selected))
 
-@[irreducible] private def atIndex_application {space index : Ty Base} (program : Term Const Γ (space ⇒ index ⇒ .prop))
+@[irreducible] def atIndex_application {space index : Ty Base} (program : Term Const Γ (space ⇒ index ⇒ .prop))
     (selected : Term Const Γ index) {assumptions : List (Formula Const Γ)} (value : Term Const Γ space) :
     ProofSyntax Const assumptions (.eq (.app (atIndex program selected) value) (.app (.app program value) selected)) := by
   apply ProofSyntax.castIndices rfl ?_ (.beta value (.app (.app (weaken program) (.var .vz)) (weaken selected)))

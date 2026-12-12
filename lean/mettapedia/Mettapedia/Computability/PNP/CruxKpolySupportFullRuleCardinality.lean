@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleAdaptiveQuery
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleAdaptiveQuery
 
 /-!
 # PNP `Kpoly` support/full-rule anchors: below-surface cardinality obstructions
 
 Below-surface support-cardinality obstructions to injective observed maps, exact decoders, and observable point queries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ModalMuCalculusSimulation
-import Mettapedia.Logic.ModalQuantaleSemantics
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
+module
+
+public import Mettapedia.Logic.ModalMuCalculusSimulation
+public import Mettapedia.Logic.ModalQuantaleSemantics
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
 
 /-!
 # Fixed-point formulas over the step's systems, and exactly when they denote types
@@ -37,6 +39,8 @@ denote types.
 So, on every system: finitary types ⊆ fixed-point types ⊆ bisimulation-closed classes = infinitary
 types (`ladder_inclusions`). Where each inclusion is strict is in `Ladder`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

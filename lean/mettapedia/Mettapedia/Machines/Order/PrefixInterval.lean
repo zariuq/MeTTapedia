@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Prefix intervals of a lexicographic order over term keys
@@ -27,6 +29,8 @@ searches rely on, for keys that are lists over any linear order of tokens:
 The term encoding itself (preorder tokens, a variable as the least token) is
 described in the design note; here keys are lists of tokens.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

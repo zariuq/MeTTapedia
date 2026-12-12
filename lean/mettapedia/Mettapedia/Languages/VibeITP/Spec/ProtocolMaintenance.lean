@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolStorage
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolStorage
 
 /-! Logical invariants survive protocol phases and slot maintenance. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

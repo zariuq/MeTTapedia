@@ -6,9 +6,12 @@ proves that the established E1 parser and its canonical postfix emitter are
 mutual inverses on accepted streams, then attaches child roles computed from
 the authenticated signature's `hoArity` field.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonMask
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonMask
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSkeletonTrace
 

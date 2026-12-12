@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
-import Mettapedia.Logic.BDD.ProbMeTTaBridge
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
+public import Mettapedia.Logic.BDD.ProbMeTTaBridge
 
 /-!
 # ProbLog: Probabilistic Logic Programming — Formal Specification
@@ -127,6 +129,8 @@ hard zeros are outside finite real log-weights alone.
 - Van Emden, Kowalski. "The Semantics of Predicate Logic as a Programming Language."
   JACM 1976.
 -/
+
+@[expose] public section
 
 -- Re-export key definitions for convenient access
 namespace Mettapedia.PLN.Bridges.Languages.ProbLog.Spec

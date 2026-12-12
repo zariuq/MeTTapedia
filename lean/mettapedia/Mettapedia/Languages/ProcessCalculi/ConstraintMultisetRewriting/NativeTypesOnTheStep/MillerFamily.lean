@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknown
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerInitialControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknown
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerInitialControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # The unifier's Miller family in the computable settler, its answers trimmed
@@ -27,6 +30,9 @@ Miller family settles it along its trimmed answer (`both_settled`), the computab
 firing at it (`bothFiring_decided`), where the earlier settler declines (`bothFiring_older_undecided`). A store
 outside the fragment, D2's coerce store, the Miller family declines (`coerce_miller_declined`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

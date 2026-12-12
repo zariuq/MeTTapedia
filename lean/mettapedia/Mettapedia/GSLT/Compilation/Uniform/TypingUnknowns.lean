@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-!
 # Typing under unknown contexts, by equations
@@ -9,6 +11,8 @@ the equations it generates under that context have a unifier (`typed_iff`). The 
 index's type is the unknown of that index, and each binder, substitution and collection introduces unknowns at its
 position. A constructor's arguments are checked against the types of its declared parameters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

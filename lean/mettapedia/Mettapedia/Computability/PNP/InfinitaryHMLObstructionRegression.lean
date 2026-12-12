@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.InfinitaryHMLObstruction
+module
+
+public import Mettapedia.Computability.PNP.InfinitaryHMLObstruction
 
 /-!
 # Regression checks for infinitary HML obstruction
@@ -7,6 +9,8 @@ These wrappers pin both directions of the finite-code obstruction.  If minimal
 contexts are infinite, no finite decoder can cover the depth-`1` HML fragment or
 all formulas, and no finite encoder can injectively encode either surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.InfinitaryHMLObstructionRegression
 

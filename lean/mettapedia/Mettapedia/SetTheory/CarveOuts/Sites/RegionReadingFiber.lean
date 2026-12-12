@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # What the region value at one context forgets
@@ -14,6 +16,9 @@ hold only after the context has grown. At the empty context the region value of 
 bottom, the same as the region value of falsity, and neither formula is forced there. Along
 the extension by the label `0`, membership is forced and falsity is not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

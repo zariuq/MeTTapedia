@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordWordNextExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordWordNextExternal
+import all Batteries.Data.Except
 
 /-! Whole-call controls for ordered operand selection and word iteration. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -10,14 +16,14 @@ namespace Mettapedia.GSLT.LanguageDef.NativeRecordWordIteration
 open NativeOps (Address SourceMemory SourceState sourceRead)
 open NativeRecordAccess
 
-private def view : Address := ⟨1, 0, []⟩
-private def record : Address := ⟨2, 0, []⟩
-private def operand : Address := ⟨3, 0, []⟩
-private def data : Address := ⟨4, 0, []⟩
-private def output : Address := ⟨5, 0, []⟩
-private def position : Address := ⟨6, 0, []⟩
+def view : Address := ⟨1, 0, []⟩
+def record : Address := ⟨2, 0, []⟩
+def operand : Address := ⟨3, 0, []⟩
+def data : Address := ⟨4, 0, []⟩
+def output : Address := ⟨5, 0, []⟩
+def position : Address := ⟨6, 0, []⟩
 
-private def memory : SourceMemory :=
+def memory : SourceMemory :=
   ⟨fun storage element =>
     if storage = 1 ∧ element = 0 then
       some (.record "RecordView" [.reference (some record), .bool false])
@@ -34,7 +40,7 @@ private def memory : SourceMemory :=
     else if storage = 6 ∧ element = 0 then some (.word 0)
     else none, fun _ => none⟩
 
-private def state : SourceState Nat := ⟨memory, none, true, true, 23, ⟨0, 0, 0, 0, 0⟩⟩
+def state : SourceState Nat := ⟨memory, none, true, true, 23, ⟨0, 0, 0, 0, 0⟩⟩
 
 private theorem selected : NativeRecordOperand.SourceOperand state (some view) 0 .words
     (some operand) state := by
@@ -53,7 +59,7 @@ private theorem decoded : Parsing.NativeBinaryMemoryWord.sourceRun ⟨247, 8, fa
 private theorem codec_read : NativeRecordWordCodec.sourceCodec memory operand =
     some ⟨247, 8, false⟩ := by decide +kernel
 
-private def completed : SourceState Nat :=
+def completed : SourceState Nat :=
   {state with memory := ((NativeRecordWordPublication.sourcePublish memory output position 0 2).getD memory)}
 
 theorem whole_call_accepts_bytes_even_when_word_count_is_zero :
@@ -74,7 +80,7 @@ theorem successful_call_retains_the_decoded_word_and_position :
     sourceRead completed.memory output = some (.word 0) ∧
       sourceRead completed.memory position = some (.word 2) := by constructor <;> rfl
 
-private def aliased : SourceState Nat :=
+def aliased : SourceState Nat :=
   {state with memory := ((NativeRecordWordPublication.sourcePublish memory position position 0 2).getD memory)}
 
 theorem whole_call_allows_the_two_output_pointers_to_alias :
@@ -94,7 +100,7 @@ theorem whole_call_allows_the_two_output_pointers_to_alias :
 theorem aliased_call_retains_the_final_position :
     sourceRead aliased.memory position = some (.word 2) := rfl
 
-private def poisoned : SourceState Nat :=
+def poisoned : SourceState Nat :=
   (sourceSetFault state view).getD state
 
 theorem null_word_pointer_refuses_before_reading_the_position :
@@ -138,10 +144,10 @@ theorem null_position_has_no_extra_native_success {World : Type}
   cases called with
   | present _ body => cases body
 
-private def endState : SourceState Nat :=
+def endState : SourceState Nat :=
   {state with memory := (NativeOps.sourceWrite memory position (.word 2)).getD memory}
 
-private def endPoisoned : SourceState Nat := (sourceSetFault endState view).getD endState
+def endPoisoned : SourceState Nat := (sourceSetFault endState view).getD endState
 
 theorem end_of_buffer_refuses_without_overwriting_the_word :
     SourceCall ⟨247, 8, false⟩ endState (some view) 0 (some position) (some output)

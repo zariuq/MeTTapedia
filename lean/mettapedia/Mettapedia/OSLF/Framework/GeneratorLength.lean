@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Formula
-import Mathlib.Logic.Relation
-import Mathlib.Data.Nat.Choose.Basic
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Nat.Choose.Basic
 
 /-!
 # Generator length against the size of what is generated
@@ -16,6 +18,9 @@ Nothing here is a definition schema: the formula is written down, its symbol
 count, closedness and positivity are read off by computation, its extension is
 characterised exactly, and the executable checker is run on it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

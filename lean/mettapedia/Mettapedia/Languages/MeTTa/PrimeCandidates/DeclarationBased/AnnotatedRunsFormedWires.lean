@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedJoined
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedJoined
+-- Kernel replay compares constant names, so decide must unfold Lean.Name.beq from Init.Prelude.
+import all Init.Prelude
 
 /-!
 # The projection, certified for every wire
@@ -9,6 +13,8 @@ that is not a variable. The unifier's eight steps do not inspect it (`projection
 the check accepts for every wire at fuel eight (`projection_checked_every_wire`), and the
 certifying joined theorem holds for every wire (`projection_joined_every_wire`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

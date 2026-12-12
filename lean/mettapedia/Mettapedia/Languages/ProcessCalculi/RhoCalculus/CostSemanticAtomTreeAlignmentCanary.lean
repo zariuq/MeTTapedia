@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomTreeAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
 
 /-!
 # Rho canaries for boundary-tree semantic-atom alignment
@@ -14,6 +16,9 @@ identical target value, the complete semantic keys remain distinct.  Thus
 same-fibre evidence is load-bearing rather than a proof-engineering
 convenience.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostSemanticAtomTreeAlignmentCanary
 

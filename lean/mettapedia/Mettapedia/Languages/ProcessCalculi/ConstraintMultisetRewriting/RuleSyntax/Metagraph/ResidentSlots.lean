@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ResidentBranchReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ResidentBranchReadback
 
 /-! # The allocation boundary for a shared resident name
 Abstract an allocation slot by the identity it denotes, not the current
@@ -6,6 +8,9 @@ value bound to that variable. Bindings may be undone; a resident-to-slot
 table retained across that undo must still denote the same variables.
 A pre-reserved prefix suffices for arbitrary nested marks. This is not a
 requirement to reserve the entire store for every implementation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ResidentSlots
 open Mettapedia.Logic.LP ResidentBranchReadback OpenBagVariants
 variable {V : Type*} {σ : LPSignature}

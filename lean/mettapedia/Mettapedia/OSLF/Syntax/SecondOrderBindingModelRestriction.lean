@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
-import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
+public import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
 
 /-!
 # Restricting binding models along a signature inclusion
@@ -7,6 +9,8 @@ import Mettapedia.OSLF.Syntax.SemanticContextualMetavariables
 The original sorts and binder contexts are retained when freely adjoined
 metavariable operators are forgotten. These laws do not use equation quotients.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,21 +1,23 @@
-import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
-import Mettapedia.OSLF.Framework.RhoFiniteQuotationOriginTransport
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
-import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplits
-import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplitCounts
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
-import Mettapedia.OSLF.Syntax.RhoDroppedNameReadout
-import Mettapedia.OSLF.Syntax.RhoRecursiveComponentDescent
-import Mettapedia.OSLF.Framework.RhoScopeFiniteStep
-import Mettapedia.OSLF.Framework.RhoScopeBoundedDecision
-import Mettapedia.OSLF.Framework.RhoScopeCanonicalSizeBound
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecision
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecisionInterpretation
-import Mettapedia.OSLF.Framework.RhoScopeReceiptLoops
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeMinimum
-import Mettapedia.OSLF.Framework.RhoScopeDecisionControls
-import Mettapedia.OSLF.Framework.RhoScopeMinimumControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
+public import Mettapedia.OSLF.Framework.RhoFiniteQuotationOriginTransport
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
+public import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplits
+public import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplitCounts
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
+public import Mettapedia.OSLF.Syntax.RhoDroppedNameReadout
+public import Mettapedia.OSLF.Syntax.RhoRecursiveComponentDescent
+public import Mettapedia.OSLF.Framework.RhoScopeFiniteStep
+public import Mettapedia.OSLF.Framework.RhoScopeBoundedDecision
+public import Mettapedia.OSLF.Framework.RhoScopeCanonicalSizeBound
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecision
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecisionInterpretation
+public import Mettapedia.OSLF.Framework.RhoScopeReceiptLoops
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeMinimum
+public import Mettapedia.OSLF.Framework.RhoScopeDecisionControls
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumControls
 
 /-!
 # Complete static decisions for the actual two-part generated rho scope
@@ -38,3 +40,5 @@ two-name-seed scope has a different base stage and counting recurrence. General
 positive scope expressions, greatest fixed points, operational observer adequacy
 and scheduled, permitted or funded assays require their own comparisons.
 -/
+
+@[expose] public section

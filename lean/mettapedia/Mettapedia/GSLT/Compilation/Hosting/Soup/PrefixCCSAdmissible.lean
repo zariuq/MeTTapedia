@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
-import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedHosting
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedHosting
 
 /-!
 # Prefix CCS through the admissibility theorem, and a rule that takes a bare unknown
@@ -18,6 +20,9 @@ import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedHosting
     so its compiled program hosts that semantics (`Ccs.anyHosting`). Over the term signature the same holds by the
     general theorem (`ccsAnyTerm_soupSource`, `ccsAnyTermHosting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

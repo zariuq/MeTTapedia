@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
 
 /-!
 # Contextual matching reads the existing shared store
@@ -11,6 +13,8 @@ recovery, whose results here are parameter bodies on the existing ABT carrier.
 This is a store-reading refinement, not yet a reference-only implementation of
 body recovery and grafting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.OSLF.MeTTaIL.ClosedCaptures
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDeclaredAgreement
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.OSLF.MeTTaIL.ClosedCaptures
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDeclaredAgreement
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
 
 /-!
 # Megalodon's two eta equations, as their module is read
@@ -21,6 +23,9 @@ binder. Here the language is taken from the module, as read (`named`) and with i
   nor is `Fun a => a [a]` (`type_self_application_apart`), and no chain of equations in any context makes them one: a
   model of both equations tells them apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

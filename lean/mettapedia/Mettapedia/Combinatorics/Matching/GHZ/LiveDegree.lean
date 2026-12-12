@@ -1,9 +1,11 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
-import Mettapedia.Combinatorics.Matching.Loopless
-import Mettapedia.Combinatorics.Matching.Support
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
+public import Mettapedia.Combinatorics.Matching.Loopless
+public import Mettapedia.Combinatorics.Matching.Support
 
 /-!
 # The remaining hypothesis is about degree
@@ -16,6 +18,8 @@ This file makes that exact.  With loop weights normalised away — they appear i
 and so in no amplitude — a bound of three on the live degree at every site produces the
 three-regular structure outright.
 -/
+
+@[expose] public section
 
 namespace GHZ.LiveDegree
 

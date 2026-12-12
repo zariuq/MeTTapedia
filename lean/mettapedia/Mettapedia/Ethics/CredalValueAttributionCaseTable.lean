@@ -1,8 +1,10 @@
-import Mettapedia.Ethics.Core
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+module
+
+public import Mettapedia.Ethics.Core
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
 
 /-!
 # Credal Value Attribution from Case Tables
@@ -10,6 +12,8 @@ import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensio
 Tiny reusable interface for case-driven moral-value attribution over the
 uncertainty-native credal concept-formation interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Ethics
 

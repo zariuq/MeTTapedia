@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPhase
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPhase
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReindex
 
 /-!
 # Private-name delivery into an arbitrary concrete active frame
@@ -10,6 +12,9 @@ without changing any actual rho header. The result includes the actual
 compiled body image and the complete private source scope, including all
 duplicate frame occurrences and suspended server continuations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

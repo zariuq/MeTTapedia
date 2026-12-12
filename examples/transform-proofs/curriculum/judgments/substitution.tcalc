@@ -1,0 +1,36 @@
+; Induction over syntax supplies a hypothesis for each immediate subterm.
+; The graph of subst is given by the five source equations in stlc.tcalc.
+(theorem substitution-on-syntax ()
+  ((tree (syntax ?t)) (ht (typed (ext ?g ?x ?U) ?t ?T)) (hv (typed empty ?v ?U)))
+  (typed ?g (subst ?x ?v ?t) ?T)
+  (induct tree
+    (tmVar () (cases ht (T_Var (entry)
+      (names ?x ?tree.x
+        (change-term
+          (change-type (weakening hv (map (incl empty ?g))) (map (eq ?U ?T) ?x))
+          (subst-var-hit (at ?x ?v)))
+        (ne (change-term (T_Var (map (entry ?g ?tree.x ?T))) (subst-var-miss (at ?v) ne)))))))
+    (tmApp (left right) (cases ht (T_App (fn arg)
+      (change-term (T_App (ih left fn hv) (ih right arg hv))
+                   (subst-app (at ?x ?v ?tree.f ?tree.a))))))
+    (tmAbs (below) (cases ht (T_Abs (body)
+      (names ?x ?tree.x
+        (change-term
+          (T_Abs (weakening body (map (incl (ext (ext ?g ?x ?U) ?x ?tree.a)
+                                           (ext ?g ?x ?tree.a)))))
+          (subst-shadow (at ?x ?v ?tree.a ?tree.b)))
+        (ne (change-term
+          (T_Abs (ih below
+            (weakening body (map (incl (ext (ext ?g ?x ?U) ?tree.x ?tree.a)
+                                      (ext (ext ?g ?tree.x ?tree.a) ?x ?U)))) hv))
+          (subst-under (at ?v ?tree.a ?tree.b) ne)))))))))
+; The body of a typing derivation is well-formed syntax. This removes the
+; extra syntax premise from the public substitution theorem.
+(theorem typed-syntax () ((ht (typed ?g ?t ?T))) (syntax ?t)
+  (induct ht
+    (T_Var (entry) (tmVar (at ?ht.x)))
+    (T_App (fn arg) (tmApp (ih fn) (ih arg)))
+    (T_Abs (body) (tmAbs (at ?ht.a ?ht.x) (ih body)))))
+(theorem substitution ()
+  ((ht (typed (ext ?g ?x ?U) ?t ?T)) (hv (typed empty ?v ?U))) (typed ?g (subst ?x ?v ?t) ?T)
+  (substitution-on-syntax (typed-syntax ht) ht hv))

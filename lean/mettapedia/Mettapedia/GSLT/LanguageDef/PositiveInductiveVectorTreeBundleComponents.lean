@@ -1,8 +1,18 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeMethodComponents
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeMethodComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeMethodComponents
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Original Vector-tree bundle production and replay
 
@@ -12,6 +22,9 @@ whose independent replay and ambient context acceptance establish the original
 bundle endpoint. Closed retained codes are proof data; source production and
 checking remain executable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -37,7 +50,7 @@ local instance : DecidableRel inventoryRules.headEq :=
 
 
 
-private noncomputable def actualCode4 : FormationSensitiveElaboration.Code Tower.Head inventoryDecoder.Code 5 :=
+noncomputable def actualCode4 : FormationSensitiveElaboration.Code Tower.Head inventoryDecoder.Code 5 :=
   .appElim fourthDomain fourthBody actualCode3 methodCode
 
 set_option maxRecDepth 10000 in
@@ -89,9 +102,9 @@ private theorem actualCode4_replay :
 #print axioms actualCode4_replay
 
 
-private def lengthDomain : Tower.Tm 5 :=
+def lengthDomain : Tower.Tm 5 :=
   match candidateType4 with | .pi domain _ => domain | _ => .head .legacyGround
-private def lengthBody : Tower.Tm 6 :=
+def lengthBody : Tower.Tm 6 :=
   match candidateType4 with | .pi _ body => body | _ => .head .legacyGround
 private theorem candidate4_shape : candidateType4 = .pi lengthDomain lengthBody := rfl
 
@@ -125,7 +138,7 @@ private theorem length_replay : StructuralTypingReplay.check inventoryRules
       (.var : FormationSensitiveElaboration.Code Tower.Head inventoryDecoder.Code 5) = true := by
   decide +kernel
 
-private noncomputable def actualCode5 : FormationSensitiveElaboration.Code Tower.Head inventoryDecoder.Code 5 :=
+noncomputable def actualCode5 : FormationSensitiveElaboration.Code Tower.Head inventoryDecoder.Code 5 :=
   .appElim lengthDomain lengthBody actualCode4 .var
 
 set_option maxRecDepth 10000 in
@@ -176,9 +189,9 @@ private theorem actualCode5_replay :
 #print axioms originalPrefix5
 #print axioms actualCode5_replay
 
-private def childrenDomain : Tower.Tm 5 :=
+def childrenDomain : Tower.Tm 5 :=
   match candidateType5 with | .pi domain _ => domain | _ => .head .legacyGround
-private def childrenBody : Tower.Tm 6 :=
+def childrenBody : Tower.Tm 6 :=
   match candidateType5 with | .pi _ body => body | _ => .head .legacyGround
 private theorem candidate5_shape : candidateType5 = .pi childrenDomain childrenBody := rfl
 

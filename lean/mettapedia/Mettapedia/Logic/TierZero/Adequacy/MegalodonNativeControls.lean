@@ -1,4 +1,35 @@
-import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeStore
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeStore
+
+import all Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeStore
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Batteries.Data.Except
+@[expose] public section
 
 /-!
 # Positive and negative stock controls for live Megalodon / HOTG on `LiveGuestViews`
@@ -564,10 +595,10 @@ theorem sDef1_define_valid_and_conv :
 def ctxX : Context := emptyCtx.termBinder setTp
 def ctxXH : Context := ctxX.proofBinder selfMemNorm
 
-private def ndStore1 : Store :=
+def ndStore1 : Store :=
   { s0 with types := #[setTp], contexts := #[emptyCtx, ctxX] }
 
-private def ndStore2 : Store :=
+def ndStore2 : Store :=
   { ndStore1 with terms := #[selfMemProp] }
 
 def pureNDSetup : Store :=
@@ -890,3 +921,5 @@ theorem wrong_port_sort_refused_in_every_view (v : View) :
   simp [LiveGuestViews.direct, machine, signature]
 
 end Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeControls
+
+end

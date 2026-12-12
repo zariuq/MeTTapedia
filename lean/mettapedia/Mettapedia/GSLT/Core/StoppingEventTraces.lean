@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StoppingMonitor
-import Mettapedia.GSLT.Core.InteractionComposition
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitor
+public import Mettapedia.GSLT.Core.InteractionComposition
 
 /-! # Which stopping tests survive the erasure of events?
 
@@ -7,6 +9,9 @@ A sampler on authenticated events can count or inspect the firing itself.
 Endpoint sampling can implement every such word observation exactly when
 the event reading factors through the endpoints of each edge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StoppingEventTraces
 

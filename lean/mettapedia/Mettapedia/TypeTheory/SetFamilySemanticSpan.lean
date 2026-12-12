@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.BranchingEvidenceTarskiInterpretation
-import Mettapedia.Logic.HOL.Embedding.LiftedStandardModelTarskiInterpretation
+module
+
+public import Mettapedia.GSLT.Dynamics.BranchingEvidenceTarskiInterpretation
+public import Mettapedia.Logic.HOL.Embedding.LiftedStandardModelTarskiInterpretation
 
 /-!
 # A shared set-family semantics for simple, dependent, and operational faces
@@ -20,6 +22,9 @@ conversion, a proof calculus, or a surface language.  Those structures need
 additional interpretations or adequacy laws; the common set model alone does
 not manufacture them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

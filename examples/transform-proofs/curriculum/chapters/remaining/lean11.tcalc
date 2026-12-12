@@ -1,0 +1,4 @@
+(prove conv_in_hyp (forall ((a N) (b N)) (-> (Eq N (plus a z) b) (Eq N a b))) (intro (a b h) h))
+(prove conv_in_hyp2 (forall ((a N) (b N)) (-> (Eq N (times a (s z)) b) (Eq N a b)))
+  (intro (a b h) (trans N a (times a (s z)) b (sym N (times a (s z)) a (times-one a)) h)))
+(prove conv_goal (forall ((a N) (b N)) (-> (Eq N a b) (Eq N (s a) (s b)))) (cong N N s))

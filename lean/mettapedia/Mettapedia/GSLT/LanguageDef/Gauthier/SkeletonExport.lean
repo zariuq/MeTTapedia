@@ -7,20 +7,25 @@ this executable.  All semantic table data and positive flag rows are rendered
 from proved Lean values.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSkeletonExport
 
 open Mettapedia.GSLT.LanguageDef.GauthierE1
 open Mettapedia.GSLT.LanguageDef.GauthierSkeleton
 
-private def skeletonSource : String :=
+def skeletonSource : String :=
   "Mettapedia/lean/mettapedia/Mettapedia/GSLT/LanguageDef/Gauthier/Skeleton.lean"
 
-private def exporterSource : String :=
+def exporterSource : String :=
   "Mettapedia/lean/mettapedia/Mettapedia/GSLT/LanguageDef/Gauthier/SkeletonExport.lean"
 
-private def jsonEscapeChar : Char → String
+def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -28,29 +33,29 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | c => c.toString
 
-private def jsonString (value : String) : String :=
+def jsonString (value : String) : String :=
   "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String :=
+def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
-private def jsonArray (values : List String) : String :=
+def jsonArray (values : List String) : String :=
   "[" ++ String.intercalate "," values ++ "]"
 
-private def roleName : ChildRole → String
+def roleName : ChildRole → String
   | .code => "code"
   | .value => "value"
 
-private def theoremName? (id : Nat) : Option String :=
+def theoremName? (id : Nat) : Option String :=
   (orgCertifiedCommFlags.find? (fun row => row.opId == id)).map (·.theoremName)
 
-private def renderProvenance (id : Nat) : String :=
+def renderProvenance (id : Nat) : String :=
   let comm := match theoremName? id with
     | some name => jsonString name
     | none => "null"
   "{\"comm\":" ++ comm ++ "}"
 
-private def renderEntry {σ : Type} (id : Nat) (tableEntry : Entry σ) : String :=
+def renderEntry {σ : Type} (id : Nat) (tableEntry : Entry σ) : String :=
   let roles := childRoles tableEntry |>.map (jsonString ∘ roleName)
   let comm := exportedCommFlag id
   "{" ++
@@ -70,7 +75,7 @@ private def renderEntry {σ : Type} (id : Nat) (tableEntry : Entry σ) : String 
     "\"cost_grade\":1" ++
   "}"
 
-private def renderEntries {σ : Type} : Nat → List (Entry σ) → List String
+def renderEntries {σ : Type} : Nat → List (Entry σ) → List String
   | _, [] => []
   | id, tableEntry :: rest =>
       renderEntry id tableEntry :: renderEntries (id + 1) rest
@@ -90,10 +95,10 @@ def renderOrgTable (skeletonSha256 exporterSha256 : String) : String :=
     "\"ops\":" ++ jsonArray (renderEntries 0 orgMemoSignature) ++
   "}\n"
 
-private def isLowerHex (c : Char) : Bool :=
+def isLowerHex (c : Char) : Bool :=
   ('0' ≤ c && c ≤ '9') || ('a' ≤ c && c ≤ 'f')
 
-private def validSha256 (digest : String) : Bool :=
+def validSha256 (digest : String) : Bool :=
   digest.length == 64 && digest.toList.all isLowerHex
 
 def main (arguments : List String) : IO UInt32 := do

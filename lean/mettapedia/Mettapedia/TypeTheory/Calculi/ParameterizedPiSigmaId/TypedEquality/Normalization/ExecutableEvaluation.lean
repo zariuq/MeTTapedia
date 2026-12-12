@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
 
 /-!
 # Checked computation and proposed readback
@@ -13,6 +15,8 @@ untrusted readback function. It survives typed substitution and context
 extension. This is a symbolic algorithm contract; it does not identify the fuel
 of these recursive procedures with a native implementation's work counter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

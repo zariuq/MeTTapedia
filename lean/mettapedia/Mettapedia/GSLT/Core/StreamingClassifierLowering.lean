@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ClassifierLowering
+module
+
+public import Mettapedia.GSLT.Core.ClassifierLowering
 
 /-!
 # Streaming classifier lowerings
@@ -20,6 +22,9 @@ different stages remains the existing `OperationalRealization.comp` when their
 GSLT boundaries agree, or the presentation-sensitive transformation interface
 when a real compiled artifact mediates the boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,15 @@
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mettapedia.UniversalAI.UniversalPrediction
-import Mettapedia.UniversalAI.UniversalPrediction.LossBounds
-import Mettapedia.UniversalAI.UniversalPrediction.ErrorBounds
-import Mettapedia.UniversalAI.UniversalPrediction.Convergence
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
-import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
-import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheoremSemimeasure
-import Mettapedia.UniversalAI.UniversalPrediction.HutterV3Kpf
+module
+
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction
+public import Mettapedia.UniversalAI.UniversalPrediction.LossBounds
+public import Mettapedia.UniversalAI.UniversalPrediction.ErrorBounds
+public import Mettapedia.UniversalAI.UniversalPrediction.Convergence
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheoremSemimeasure
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterV3Kpf
 
 /-!
 # Solomonoff Bridge: Connecting Chapter 2 to Chapter 3
@@ -50,6 +52,8 @@ optional scaffolding (and never as masked placeholders).
 - Li & Vitányi (2008): "An Introduction to Kolmogorov Complexity"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction.SolomonoffBridge
 

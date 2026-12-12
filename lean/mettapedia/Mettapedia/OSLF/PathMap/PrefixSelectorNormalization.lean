@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.PathPrefixRestrictDesiderata
+module
+
+public import Mettapedia.OSLF.PathMap.PathPrefixRestrictDesiderata
 
 /-!
 # Prefix Selector Normalization
@@ -20,6 +22,8 @@ and prove:
 This is the theorem slice that can guide how Rust should represent selector rhs
 operands once `restrict` is settled as prefix-selector action.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PathMap
 

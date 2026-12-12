@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
 
 /-!
 # The cumulative tower
@@ -19,6 +21,8 @@ of typing under reduction, and soundness of the conversion algorithm. The tower
 over the natural numbers is one instance; the tower over the ordinal notations
 below ε₀ is another.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Facts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Facts
 
 /-!
 # The facts about weak-head forms, from the normalization model
@@ -17,6 +19,8 @@ stated over.
 All statements are about the typed equality `Equal` of the rule package, for
 a setting whose declared constants are semantic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

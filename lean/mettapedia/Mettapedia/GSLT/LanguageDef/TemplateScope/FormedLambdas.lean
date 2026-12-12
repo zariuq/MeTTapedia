@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
 
 /-!
 # Lambdas formed while the program runs
@@ -12,6 +14,8 @@ The answer bags are `answersCfg` of the shipped elaborator and evaluator.
 Rule M is `cfgM`. Lexical fresh, which is also the no-profile default, is
 `cfgLF`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
 

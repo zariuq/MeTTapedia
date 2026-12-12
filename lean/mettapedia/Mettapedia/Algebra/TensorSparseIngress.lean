@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.TensorExternalLease
+module
+
+public import Mettapedia.Algebra.TensorExternalLease
 
 /-!
 # Validation of borrowed sparse tensor components
@@ -15,6 +17,8 @@ native binary lookup, allocation and pointer lifetime remain separate native
 or existing-model obligations. One aggregate owner uses TensorExternalLease;
 there is no new ownership core or implicit absent-to-zero interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Algebra.TensorSparseIngress

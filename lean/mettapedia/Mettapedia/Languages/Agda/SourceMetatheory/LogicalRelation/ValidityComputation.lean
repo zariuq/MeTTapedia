@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityLambda
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityLambda
 
 /-!
 Source beta and typed eta validity. Beta uses the concrete substituted typed
 contraction; eta instantiates the actual opened-codomain premise at every
 formed world and semantic argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

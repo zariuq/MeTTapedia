@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralNullarySpecificationAdmission
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralNullarySpecificationAdmission
+public import Mettapedia.Util.LinearHash
 
 /-! A functional assignment of result sorts makes the actual inferred
 empty-context capture table unique and consistent, even with arbitrarily
 many repeated occurrences of a capture name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

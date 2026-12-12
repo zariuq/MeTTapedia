@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListModel
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListModel
 
 /-!
 # Trace-coded types for the uniform HOL list theory
@@ -12,6 +14,8 @@ Consequently decoding lands in the existing full-domain HOL model while the
 function codes have the same representation used by the dependent trace
 model.  This is a change of representation, not a second list model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

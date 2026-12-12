@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SourceStepSelection
+module
+
+public import Mettapedia.Machines.SourceStepSelection
 
 /-!
 # Source pricing in a retained constraint context
@@ -13,6 +15,8 @@ The admitted reader joins the contextual source-word machine, preserving full
 states, bounded prefixes and split execution. This is an accounting admission
 law, not a refinement of solver synchronization, wake execution or C storage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

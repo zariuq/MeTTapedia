@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleTypingRuns
+module
+
+public import Mettapedia.TypeTheory.BubbleTypingRuns
 
 /-!
 # A conversion store on the dependent comparison core: lookups as guards
@@ -34,6 +36,8 @@ With the recursion equations of addition, at the store that has learnt `n + 0 â‰
 Scope: the comparison core of `SimpleSliceOfDependent`; one bubble; the ledger is a list and its
 closure is the conversion of the bubble whose root rules are the ledger's equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

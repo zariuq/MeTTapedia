@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.StatementSemantics
+module
+
+public import Mettapedia.Languages.C11.StatementSemantics
 
 /-!
 # Executable statement and full-expression control
@@ -7,6 +9,9 @@ The executable component selects source occurrences through the checked
 expression executor. Structural control has a separate transition account;
 loop restarts and completed full expressions are explicit source boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

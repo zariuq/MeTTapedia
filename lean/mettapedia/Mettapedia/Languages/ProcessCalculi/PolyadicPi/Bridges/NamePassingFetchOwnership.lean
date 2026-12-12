@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSourceInventory
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSourceInventory
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEvents
 
 /-!
 # Actual source authorization of matching unary actors
@@ -10,6 +12,9 @@ that exact active source occurrence. Matching an environment listener then
 constructs the existing one-shot or persistent fetch certificate independently
 of any target endpoint or operational simulation premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

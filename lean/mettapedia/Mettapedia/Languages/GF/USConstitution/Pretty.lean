@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.PGFPretty
-import Mettapedia.Languages.GF.USConstitution.GeneratedConformance
+module
+
+public import Mettapedia.Languages.GF.PGFPretty
+public import Mettapedia.Languages.GF.USConstitution.GeneratedConformance
 
 /-!
 # Pretty Layer for US Constitution GF Witnesses
@@ -9,13 +11,16 @@ It does not replace `Generated.Witnesses`; it renders the same
 `ExportedTree` values through a reversible `FormalGF` view.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.USConstitution.Pretty
 
 open Mettapedia.Languages.GF.PGFWitnessIR
 open Mettapedia.Languages.GF.PGFPretty
 open Mettapedia.Languages.GF.USConstitution.Generated.Witnesses
 
-private def bulletList (label : String) (items : List String) : String :=
+def bulletList (label : String) (items : List String) : String :=
   if items.isEmpty then
     label ++ ": []\n"
   else

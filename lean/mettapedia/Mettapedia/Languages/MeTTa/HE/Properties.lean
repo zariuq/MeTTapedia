@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+module
+
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
 
 /-!
 # HE MeTTa Structural Properties
@@ -16,6 +18,9 @@ or by computation on leaf operations (Matching.lean, TypeCheck.lean).
 * `matchTypes_atom_succeeds` — `Atom` type always matches any type
 * `empty_bindings_no_loop` — Empty bindings have no loop
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Properties
 

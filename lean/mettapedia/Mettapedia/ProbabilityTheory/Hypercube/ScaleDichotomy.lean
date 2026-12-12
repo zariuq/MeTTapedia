@@ -1,4 +1,7 @@
-import Mathlib.Topology.Algebra.Order.ArchimedeanDiscrete
+module
+
+public import Mathlib.Topology.Algebra.Order.ArchimedeanDiscrete
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
 # Scale Dichotomy: Discrete (ℤ-like) vs Dense (ℚ-like)
@@ -19,6 +22,9 @@ Mathlib references:
 - `AddSubgroup.dense_xor_isCyclic`
 - `AddSubgroup.dense_iff_not_isCyclic`
  -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

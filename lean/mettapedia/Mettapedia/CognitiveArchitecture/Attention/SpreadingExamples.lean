@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Attention.PremiseActivation
-import Mettapedia.Algorithms.Retrieval.RetrievalContract
+module
+
+public import Mettapedia.CognitiveArchitecture.Attention.PremiseActivation
+public import Mettapedia.Algorithms.Retrieval.RetrievalContract
 
 /-!
 # Limits of relevance guarantees for activation spreading
@@ -8,6 +10,8 @@ Exact rational-valued finite controls. Score convergence does not imply better
 recall. A late-payoff bridge need not have concave usefulness. The second
 control has five nodes and two useful leaves; a third leaf requires six nodes.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.CognitiveArchitecture.Attention.SpreadingExamples

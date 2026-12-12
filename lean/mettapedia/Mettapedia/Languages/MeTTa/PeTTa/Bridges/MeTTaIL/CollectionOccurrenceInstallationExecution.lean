@@ -1,8 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceBatchExecution
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceInstallation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceBatchExecution
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceInstallation
+-- Kernel evaluation in this file decides string prefix tests and numeral rendering, whose core bodies these modules keep private.
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Order.Factories
 
 /-! # Native installation of fresh allocations into retained occurrence work -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

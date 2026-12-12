@@ -7,9 +7,12 @@ decodes complete traces: it does not assert that `State` alone determines the
 completed program.  A node remains proof-free and executable; reachability is
 part of the completion proposition.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.AtomicRefinement
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.AtomicRefinement
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertifiedMask
 

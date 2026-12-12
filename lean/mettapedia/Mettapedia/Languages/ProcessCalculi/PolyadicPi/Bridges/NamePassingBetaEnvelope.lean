@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBinaryOwnership
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaEnvelopeReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBinaryOwnership
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaEnvelopeReadback
 
 /-!
 # A physical call boundary for every active source beta site
@@ -10,6 +12,9 @@ call output, retaining all pending outer applications and environments.
 Other binary outputs may remain in the frame, but their subjects are distinct
 from this call. This supplies the exact physical boundary for source readback.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

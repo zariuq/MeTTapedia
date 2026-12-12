@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # The reference-binding fragment of name-passing lambda calculus
@@ -15,6 +17,8 @@ of a target calculus without converting variable positions to strings.
 Only names are substituted: they remain variables, rather than becoming
 arbitrary lambda expressions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

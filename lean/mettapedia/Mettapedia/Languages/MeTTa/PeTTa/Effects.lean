@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Answers
-import Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mathlib.Data.String.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Answers
+public import Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mathlib.Data.String.Lemmas
 
 /-!
 # PeTTa state: named spaces, rows and primitive outcomes
@@ -14,6 +16,8 @@ expression pattern. A primitive fault is distinct from an empty answer list
 and from the Boolean `False`. The MeTTaIL view of the `&self` command
 judgment over `Pattern` is in `PatternRewrite.Commands`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

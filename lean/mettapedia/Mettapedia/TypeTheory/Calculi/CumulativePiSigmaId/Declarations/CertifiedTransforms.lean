@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayCoherence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeConvertedIntroductionComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayCoherence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeConvertedIntroductionComputation
 
 /-!
 General laws for a certified transformation on the candidate syntax.
@@ -16,6 +18,9 @@ Certificate codes for one judgment are not unique, so these laws do not
 quantify over a chosen code. These laws do not identify a hosted MeTTa
 proof article with a candidate term.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open FormationSensitive

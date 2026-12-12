@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WorldModel.DistributionalSpace
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LogitLossCurvature
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+module
+
+public import Mettapedia.Logic.WorldModel.DistributionalSpace
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LogitLossCurvature
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
 
 /-!
 # Neural likelihoods and distributional spaces
@@ -10,6 +12,8 @@ and the evidence objective are derived from those probabilities. Parameter
 sharing does not specify random-choice sharing. Gaussian predictive coding
 is a separate measure-valued interpretation, retaining its covariance.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.DistributionalInterface

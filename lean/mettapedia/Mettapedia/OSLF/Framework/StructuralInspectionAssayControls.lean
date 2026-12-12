@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.StructuralInspectionAssays
-import Mettapedia.OSLF.Framework.StructuralFundedAssayControls
+module
+
+public import Mettapedia.OSLF.Framework.StructuralInspectionAssays
+public import Mettapedia.OSLF.Framework.StructuralFundedAssayControls
 
 /-!
 # Complete inspection costs, funded verdicts and silence controls
@@ -10,6 +12,8 @@ false answer yields a refutation when affordable, while an underfunded
 arrival remains silent. These controls concern the declared full inspection,
 not an optimized short-circuit evaluator or host instruction count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

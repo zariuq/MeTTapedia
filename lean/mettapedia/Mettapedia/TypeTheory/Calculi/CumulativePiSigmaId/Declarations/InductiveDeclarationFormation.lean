@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+import all Init.Prelude
 
 /-!
 # Formation controls for inductive declaration admission
@@ -12,6 +15,9 @@ relation. Natural numbers and indexed vectors provide the positive control
 with actual constructor and eliminator declarations.
 -/
 
+
+@[expose] public section
+
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
 
@@ -20,11 +26,11 @@ namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.InductiveDeclaration
 
 open Presentation Declaration IndexedFamily
 
-private def familyName : DeclName := `FormationTree
-private def constructorName : DeclName := `FormationNode
-private def missingName : DeclName := `MissingType
+def familyName : DeclName := `FormationTree
+def constructorName : DeclName := `FormationNode
+def missingName : DeclName := `MissingType
 
-private def constructorType : Tower.Tm 0 :=
+def constructorType : Tower.Tm 0 :=
   .pi (.const missingName) (.const familyName)
 
 /-- A fresh datatype and a positive constructor whose field type is absent. -/

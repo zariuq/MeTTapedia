@@ -1,6 +1,8 @@
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
-import Mettapedia.GSLT.Core.StructuralIsomorphism
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
+public import Mettapedia.GSLT.Core.StructuralIsomorphism
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Intentional fragmentwise computational trinity
@@ -25,6 +27,9 @@ The construction is fragmentwise.  It does not assert that the complete
 program, logic, and variable-set faces are globally equivalent, nor that an
 ambient authority covers every spatial element.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

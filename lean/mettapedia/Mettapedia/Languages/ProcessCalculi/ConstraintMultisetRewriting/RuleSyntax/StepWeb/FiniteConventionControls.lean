@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteNestedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteNestedControls
 
 /-!
 # Renaming into the variable convention: examples and controls
@@ -63,6 +65,9 @@ re-establishes the convention.
 * (c) the closed form in place of a renaming: hosted as data, the closed forms of the manuscript's example take no
   COMM step, since a code is a constant to the unifier (`closed_forms_take_no_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

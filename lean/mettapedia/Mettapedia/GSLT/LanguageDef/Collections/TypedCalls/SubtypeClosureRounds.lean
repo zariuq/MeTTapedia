@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeClosure
 
 /-!
 # Ordered subtype-closure rounds
@@ -15,6 +17,9 @@ under the captured dependency check. No general termination claim is made:
 a finite program can generate infinitely many distinct structural types.
 The round budget below is not a native instruction or allocation budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

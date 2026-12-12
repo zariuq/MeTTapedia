@@ -188,7 +188,8 @@ The proof transfers resource admission by the existing occurrence
 independence theorem. Each later equation problem still satisfies the
 earlier event's equations. Excluded matching writes preserve its queried
 occurrences. The final equation lists differ only by order. The Lean entry
-is \code{ConstraintMultisetRewriting.Core}; its substantive witness consumes
+is \code{ConstraintMultisetRewriting.OneFrameDiamond}; its substantive witness, in
+\code{ConstraintMultisetRewriting.OneFrameDiamondControls}, consumes
 two distinct requests imposing $X=f(Y)$ and $Y=1$, shares a persistent read
 (including repeated read ports), and retains equality and absence checks.
 The final solution fixes $X=f(1)$ and $Y=1$.

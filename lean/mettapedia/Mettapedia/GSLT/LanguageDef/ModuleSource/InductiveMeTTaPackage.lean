@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyData
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyData
+
+@[expose] public section
 
 /-!
 # Complete generated declaration observations for both authoring forms
@@ -112,3 +116,5 @@ theorem authoring_forms_agree (A : Type) (sourceNames : IndexedNatVecSource.Name
 #print axioms authoring_forms_agree
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackage
+
+end

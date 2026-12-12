@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
-import Mettapedia.OSLF.Framework.HerbrandBridge
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public meta import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public import Mettapedia.OSLF.Framework.HerbrandBridge
+public meta import Mettapedia.OSLF.Framework.HerbrandBridge
 
 /-!
 # Unbounded counters, decided through abstractions of their counts
@@ -21,6 +25,9 @@ same classes (`abstract_matching`).
   halt, which is false. Capping counts at four (`capClasses 4`) matches futures, and its answer is
   that the counter may halt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Programs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Programs
 
 /-!
 # The laws and the separations as instances of the characterization, at one frame
@@ -12,8 +14,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
 ## The laws of programs
 
 * **Law 3** (`answersStatic_of_subset`): a program answers every firing of a smaller one by the same
-  firing; programs with the same rules are congruent (`same_rules_static`), so union is commutative,
-  associative and idempotent (`union_static`).
+  firing; programs with the same rules are congruent (`same_rules_static`), so the sum of programs is
+  commutative, associative and idempotent up to congruence (`add_static`).
 * **Law 4** (`neverFires_answers`): a rule that never fires and the empty program answer each other
   statically, vacuously; congruence beside every program follows (`neverFires_static`).
 * **Law 7** (`readTakeMake_answers`): the read and the take-and-make answer each other statically
@@ -47,6 +49,8 @@ one side that the other side cannot answer statically (`answers_of_congruent`) s
   context is one row (the rule's take pattern, any label); after it, touch fires and the empty program
   cannot answer. The congruence counts this firing although it only renews a row: it is strong.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -90,45 +94,52 @@ theorem static_symm {s t : State Tm ℕ} (static : Static s t) : Static t s :=
 theorem static_trans {s t u : State Tm ℕ} (first : Static s t) (second : Static t u) : Static s u :=
   (static_iff s u).mp (((static_iff s t).mpr first).trans ((static_iff t u).mpr second))
 
-theorem bounded_union_singleton (r : Rule Tm) : Bounded (∅ ∪ {r}) :=
-  bounded_of_finite (Set.finite_empty.union (Set.finite_singleton r))
+theorem bounded_add_singleton (r : Rule Tm) : Bounded (∅ + {r}) :=
+  bounded_of_finite (by
+    rw [Program.support_add, Program.support_empty, Program.support_singleton]
+    exact Set.finite_empty.union (Set.finite_singleton r))
 
 /-! ## Law 3 -/
 
-/-- **A program answers every firing of a smaller program by the same firing.** -/
+/-- **A program answers every firing of a program of fewer rules by the same firing**, at a site of its
+rule. -/
 theorem answersStatic_of_subset {P P' : Program Tm} (sub : P ⊆ P') : AnswersStatic P P' :=
-  fun _ f admitted =>
-    ⟨⟨f.rule, sub f.member, f.ext, f.opening, f.selection, f.seen⟩, admitted, static_refl _⟩
+  fun _ f admitted => by
+    obtain ⟨j, atSite⟩ := sub f.member
+    exact ⟨f.relocate ⟨j, atSite⟩, admitted, static_refl _⟩
 
 /-- Programs with the same rules are congruent beside every program, at every state. -/
 theorem same_rules_static {P P' : Program Tm} (sub : P ⊆ P') (sub' : P' ⊆ P) (Q : Program Tm)
-    (s : State Tm ℕ) : Cong ⟨P ∪ Q, s⟩ ⟨P' ∪ Q, s⟩ :=
+    (s : State Tm ℕ) : Cong ⟨P + Q, s⟩ ⟨P' + Q, s⟩ :=
   congruent_of_answersStatic (answersStatic_of_subset sub) (answersStatic_of_subset sub') Q s
 
-/-- **Law 3 by the method**: union is commutative, associative and idempotent. -/
-theorem union_static (P P' P'' Q : Program Tm) (s : State Tm ℕ) :
-    Cong ⟨(P ∪ P') ∪ Q, s⟩ ⟨(P' ∪ P) ∪ Q, s⟩ ∧
-      Cong ⟨((P ∪ P') ∪ P'') ∪ Q, s⟩ ⟨(P ∪ (P' ∪ P'')) ∪ Q, s⟩ ∧
-      Cong ⟨(P ∪ P) ∪ Q, s⟩ ⟨P ∪ Q, s⟩ :=
-  ⟨same_rules_static (Set.union_comm P P').le (Set.union_comm P' P).le Q s,
-    same_rules_static (Set.union_assoc P P' P'').le (Set.union_assoc P P' P'').ge Q s,
-    same_rules_static (Set.union_self P).le (Set.union_self P).ge Q s⟩
+/-- **Law 3 by the method**: the sum is commutative, associative and idempotent, up to congruence. -/
+theorem add_static (P P' P'' Q : Program Tm) (s : State Tm ℕ) :
+    Cong ⟨(P + P') + Q, s⟩ ⟨(P' + P) + Q, s⟩ ∧
+      Cong ⟨((P + P') + P'') + Q, s⟩ ⟨(P + (P' + P'')) + Q, s⟩ ∧
+      Cong ⟨(P + P) + Q, s⟩ ⟨P + Q, s⟩ :=
+  ⟨same_rules_static (fun _ inside => by simp only [Program.mem_add] at inside ⊢; tauto)
+      (fun _ inside => by simp only [Program.mem_add] at inside ⊢; tauto) Q s,
+    same_rules_static (fun _ inside => by simp only [Program.mem_add] at inside ⊢; tauto)
+      (fun _ inside => by simp only [Program.mem_add] at inside ⊢; tauto) Q s,
+    same_rules_static (fun _ inside => by simp only [Program.mem_add] at inside ⊢; tauto)
+      (fun _ inside => by simp only [Program.mem_add] at inside ⊢; tauto) Q s⟩
 
 /-! ## Law 4 -/
 
 /-- **A rule that never fires and the empty program answer each other**, vacuously. -/
 theorem neverFires_answers {r : Rule Tm} (dead : NeverFires X r) :
     AnswersStatic {r} ∅ ∧ AnswersStatic ∅ {r} :=
-  ⟨fun _ f admitted => absurd admitted (not_admits_of_neverFires dead f f.member),
-    fun _ f _ => absurd f.member (Set.notMem_empty _)⟩
+  ⟨fun _ f admitted => absurd admitted (not_admits_of_neverFires dead f f.singleton_rule),
+    fun _ f _ => absurd f.member Program.notMem_empty⟩
 
 /-- **Law 4 by the method.** -/
 theorem neverFires_static {r : Rule Tm} (dead : NeverFires X r) (Q : Program Tm) (s : State Tm ℕ) :
-    Cong ⟨{r} ∪ Q, s⟩ ⟨∅ ∪ Q, s⟩ :=
+    Cong ⟨{r} + Q, s⟩ ⟨∅ + Q, s⟩ :=
   congruent_of_answersStatic (neverFires_answers dead).1 (neverFires_answers dead).2 Q s
 
 /-- The rule that tells `1 = 2` may be dropped beside every program. -/
-theorem dead_example_static (Q : Program Tm) (s : State Tm ℕ) : Cong ⟨{deadRule} ∪ Q, s⟩ ⟨∅ ∪ Q, s⟩ :=
+theorem dead_example_static (Q : Program Tm) (s : State Tm ℕ) : Cong ⟨{deadRule} + Q, s⟩ ⟨∅ + Q, s⟩ :=
   neverFires_static deadRule_neverFires Q s
 
 /-! ## Law 7 -/
@@ -142,7 +153,7 @@ theorem readTakeMake_answers (r : Rule Tm) (p : Term atoms) :
     fun related β => mayBarb_modulo related β
   constructor
   · rintro s ⟨rule, member, ext, ι, ⟨tl, rd, ml⟩, seen⟩ admitted
-    have isRule : rule = withRead r p := member
+    have isRule : rule = withRead r p := member.2.symm
     subst rule
     have readLength : 1 = rd.length := admitted.1.2.2.2.2.1
     obtain ⟨o, rfl⟩ := List.length_eq_one_iff.mp readLength.symm
@@ -155,7 +166,7 @@ theorem readTakeMake_answers (r : Rule Tm) (p : Term atoms) :
     exact ⟨takeMakeFiring r p ext ι tl ml o m seen, admitsIff.mp admitted,
       (static_iff _ _).mp (results admitted ∅)⟩
   · rintro s ⟨rule, member, ext, ι, ⟨tl', rd, ml'⟩, seen⟩ admitted
-    have isRule : rule = withTakeMake r p := member
+    have isRule : rule = withTakeMake r p := member.2.symm
     subst rule
     obtain ⟨⟨-, -, mlNodup, takeLength, readLength, produceLength, -⟩, enabled, -, -⟩ := id admitted
     have takeLength' : r.body.take.length + 1 = tl'.length := by simpa using takeLength
@@ -180,7 +191,7 @@ theorem readTakeMake_answers (r : Rule Tm) (p : Term atoms) :
 
 /-- **Law 7 by the method.** -/
 theorem readTakeMake_static (r : Rule Tm) (p : Term atoms) (Q : Program Tm) (s : State Tm ℕ) :
-    Cong ⟨{withRead r p} ∪ Q, s⟩ ⟨{withTakeMake r p} ∪ Q, s⟩ :=
+    Cong ⟨{withRead r p} + Q, s⟩ ⟨{withTakeMake r p} + Q, s⟩ :=
   congruent_of_answersStatic (readTakeMake_answers r p).1 (readTakeMake_answers r p).2 Q s
 
 /-! ## Laws 5 and 6, the other way -/
@@ -193,8 +204,7 @@ theorem entailedGuard_answers {r : Rule Tm} {l t : Tm r.locals}
     AnswersStatic {withGuard r l t} {r} ∧ AnswersStatic {r} {withGuard r l t} :=
   (programs_iff (bounded_singleton _) (bounded_singleton _)).mp fun s => by
     have law := AtOneFrame.entailedGuard_congruent_oneFrame (obs := MayBarb X) entailed ∅ s
-    rw [Set.empty_union, Set.empty_union] at law
-    exact law
+    exact ((congruent_of_support (by simp) s).trans law).trans (congruent_of_support (by simp) s)
 
 /-- **From Law 6**: a rule telling an entailed equation with kept sides and the rule without it answer
 each other's firings with statically equivalent results. -/
@@ -206,8 +216,7 @@ theorem entailedTell_answers {r : Rule Tm} {e : Equation (Tm r.locals)}
   (programs_iff (bounded_singleton _) (bounded_singleton _)).mp fun s => by
     have law := entailedTell_congruent (E := E) (obs := MayBarb X)
       (fun related β => mayBarb_modulo related β) entailed leftKept rightKept ∅ s
-    rw [Set.empty_union, Set.empty_union] at law
-    exact law
+    exact ((congruent_of_support (by simp) s).trans law).trans (congruent_of_support (by simp) s)
 
 /-! ## The separations, as failures of answering -/
 
@@ -224,7 +233,7 @@ theorem absence_separates_static : ¬ Cong ⟨{spawnGuarded}, empty⟩ ⟨{spawn
   have nine : Cong ⟨{spawnGuarded}, addRows empty {0} (fun _ => c 9)⟩
       ⟨{spawn}, addRows empty {0} (fun _ => c 9)⟩ :=
     cong_basic_same related nineRow (Finset.disjoint_empty_right _) (Finset.disjoint_empty_right _)
-  obtain ⟨T, -, f, admitted, -⟩ := spawn_moves (P := {spawn}) (Set.mem_singleton _)
+  obtain ⟨T, -, f, admitted, -⟩ := spawn_moves (P := {spawn}) (Program.mem_singleton.mpr rfl)
     (addRows empty {0} (fun _ => c 9))
     ⟨PUnit.unit, Subst.id atoms, fun e inside => absurd inside List.not_mem_nil⟩
   obtain ⟨g, admittedG, -⟩ := answers_of_congruent (bounded_singleton _) (bounded_singleton _)
@@ -237,7 +246,7 @@ theorem takeNine_fires : ∃ f : Firing ℕ E ({takeNine} : Program Tm)
     (addRows empty {0} (fun _ => c 9)).frame, f.Admits X (addRows empty {0} (fun _ => c 9)) := by
   let s := addRows empty {0} (fun _ => c 9)
   let f : Firing ℕ E ({takeNine} : Program Tm) s.frame :=
-    ⟨takeNine, Set.mem_singleton _, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+    ⟨takeNine, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
   refine ⟨f, (admits_iff f).mpr ⟨?_, ⟨List.nodup_singleton _, List.nodup_singleton _, rfl, rfl, rfl,
     rfl⟩, ?_, ?_, ?_, ?_⟩⟩
   · apply fresh_of_ground action s f
@@ -273,25 +282,25 @@ theorem dormant_separates_static : ¬ Cong ⟨{takeNine}, empty⟩ ⟨∅, empty
     cong_basic_same related nineRow (Finset.disjoint_empty_right _) (Finset.disjoint_empty_right _)
   obtain ⟨f, admitted⟩ := takeNine_fires
   obtain ⟨g, -, -⟩ := answers_of_congruent (bounded_singleton _) bounded_empty nine f admitted
-  exact Set.notMem_empty _ g.member
+  exact Program.notMem_empty g.member
 
 /-- **A guard that is not entailed**: at a row `6`, the rule that reads and makes `5` fires, and the
 rule with the guard `x = 5` cannot. -/
 theorem guard_not_entailed_static :
-    ¬ Cong ⟨∅ ∪ {withGuard readMake x (c 5)}, rowSix⟩ ⟨∅ ∪ {readMake}, rowSix⟩ := by
+    ¬ Cong ⟨∅ + {withGuard readMake x (c 5)}, rowSix⟩ ⟨∅ + {readMake}, rowSix⟩ := by
   intro related
   obtain ⟨T, -, f, admitted, -⟩ := readMake_moves
-  obtain ⟨g, admittedG, -⟩ := answers_of_congruent (bounded_union_singleton _)
-    (bounded_union_singleton _) related.symm f admitted
+  obtain ⟨g, admittedG, -⟩ := answers_of_congruent (bounded_add_singleton _)
+    (bounded_add_singleton _) related.symm f admitted
   exact guarded_readMake_stuck ⟨_, reduces_of_admits g admittedG⟩
 
 /-- **A tell that is not entailed**: the same with the tell `x = 5`. -/
 theorem tell_not_entailed_static :
-    ¬ Cong ⟨∅ ∪ {withTell readMake (x, c 5)}, rowSix⟩ ⟨∅ ∪ {readMake}, rowSix⟩ := by
+    ¬ Cong ⟨∅ + {withTell readMake (x, c 5)}, rowSix⟩ ⟨∅ + {readMake}, rowSix⟩ := by
   intro related
   obtain ⟨T, -, f, admitted, -⟩ := readMake_moves
-  obtain ⟨g, admittedG, -⟩ := answers_of_congruent (bounded_union_singleton _)
-    (bounded_union_singleton _) related.symm f admitted
+  obtain ⟨g, admittedG, -⟩ := answers_of_congruent (bounded_add_singleton _)
+    (bounded_add_singleton _) related.symm f admitted
   exact told_readMake_stuck ⟨_, reduces_of_admits g admittedG⟩
 
 /-- **A tell whose sides are not kept**: the rule that tells `y = y` fires at the empty store with a
@@ -300,7 +309,7 @@ nothing. -/
 theorem tell_unkept_static : ¬ Cong ⟨{withTell idle (y, y)}, unmentioned⟩ ⟨{idle}, unmentioned⟩ := by
   intro related
   let f : Firing ℕ E ({withTell idle (y, y)} : Program Tm) unmentioned.frame :=
-    ⟨withTell idle (y, y), Set.mem_singleton _, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
+    ⟨withTell idle (y, y), Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
   have admitted : f.Admits X unmentioned := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_,
       fun check inside => absurd inside List.not_mem_nil,
@@ -328,7 +337,7 @@ theorem tell_unkept_static : ¬ Cong ⟨{withTell idle (y, y)}, unmentioned⟩ �
   obtain ⟨g, admittedG, static⟩ := answers_of_congruent (bounded_singleton _) (bounded_singleton _)
     related f admitted
   obtain ⟨rule, member, ext, ι, selection, seen⟩ := g
-  have isIdle : rule = idle := member
+  have isIdle : rule = idle := member.2.symm
   subst isIdle
   have rightRows := result_rows_empty _ admittedG rfl rfl
   have rightKnowledge : (Firing.result X unmentioned
@@ -349,21 +358,20 @@ theorem tell_unkept_static : ¬ Cong ⟨{withTell idle (y, y)}, unmentioned⟩ �
 present" to the program "make `5`" changes nothing, beside every program, at every state. Every
 firing of the guarded rule is reproduced by the unguarded one with the same result. -/
 theorem subsumed_example (Q : Program Tm) (s : State Tm ℕ) :
-    Cong ⟨{spawn} ∪ Q, s⟩ ⟨({spawn} ∪ {spawnGuarded}) ∪ Q, s⟩ := by
+    Cong ⟨{spawn} + Q, s⟩ ⟨({spawn} + {spawnGuarded}) + Q, s⟩ := by
   refine congruent_of_answersStatic ?_ ?_ Q s
   · intro s f admitted
-    exact ⟨reprogram f (Or.inl f.member), admitted, static_refl _⟩
-  · rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    rcases (Set.mem_union _ _ _).mp member with isSpawn | isGuarded
-    · exact ⟨⟨rule, isSpawn, ext, ι, selection, seen⟩, admitted, static_refl _⟩
-    · have same : rule = spawnGuarded := isGuarded
+    exact ⟨f.relocate ⟨Sum.inl f.site, f.rule_site⟩, admitted, static_refl _⟩
+  · rintro s ⟨rule, ⟨i | i, atSite⟩, ext, ι, selection, seen⟩ admitted
+    · exact ⟨⟨rule, ⟨i, atSite⟩, ext, ι, selection, seen⟩, admitted, static_refl _⟩
+    · have same : rule = spawnGuarded := atSite.symm
       subst same
-      refine ⟨⟨spawn, Set.mem_singleton _, ext, ι, selection, seen⟩,
+      refine ⟨⟨spawn, Program.singletonOccurrence _, ext, ι, selection, seen⟩,
         spawn_answers s ext ι selection seen admitted, ?_⟩
-      have results : (⟨spawn, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+      have results : (⟨spawn, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
           Firing ℕ E ({spawn} : Program Tm) s.frame).result X s =
-          (⟨spawnGuarded, member, ext, ι, selection, seen⟩ :
-            Firing ℕ E ({spawn} ∪ {spawnGuarded} : Program Tm) s.frame).result X s := rfl
+          (⟨spawnGuarded, ⟨Sum.inr i, atSite⟩, ext, ι, selection, seen⟩ :
+            Firing ℕ E ({spawn} + {spawnGuarded} : Program Tm) s.frame).result X s := rfl
       rw [results]
       exact static_refl _
 
@@ -375,7 +383,7 @@ theorem touch_fires : ∃ f : Firing ℕ E ({touch} : Program Tm)
     (addRows empty {0} (fun _ => c 7)).frame, f.Admits X (addRows empty {0} (fun _ => c 7)) := by
   let s := addRows empty {0} (fun _ => c 7)
   let f : Firing ℕ E ({touch} : Program Tm) s.frame :=
-    ⟨touch, Set.mem_singleton _, PUnit.unit, fun v => .var (8 + v), ⟨[0], [], [1]⟩, []⟩
+    ⟨touch, Program.singletonOccurrence _, PUnit.unit, fun v => .var (8 + v), ⟨[0], [], [1]⟩, []⟩
   refine ⟨f, (admits_iff f).mpr ⟨?_, ⟨List.nodup_singleton _, List.nodup_singleton _, rfl, rfl, rfl,
     rfl⟩, ?_, ?_, ?_, ?_⟩⟩
   · refine fresh_shift f (N := 8) (fun t mentioned => ?_) fun v => rfl
@@ -413,7 +421,7 @@ theorem touch_separates : ¬ Cong ⟨{touch}, empty⟩ ⟨∅, empty⟩ := by
       (Finset.disjoint_empty_right _)
   obtain ⟨f, admitted⟩ := touch_fires
   obtain ⟨g, -, -⟩ := answers_of_congruent (bounded_singleton _) bounded_empty seven f admitted
-  exact Set.notMem_empty _ g.member
+  exact Program.notMem_empty g.member
 
 #print axioms renameState_one
 #print axioms static_of_modulo
@@ -423,7 +431,7 @@ theorem touch_separates : ¬ Cong ⟨{touch}, empty⟩ ⟨∅, empty⟩ := by
 #print axioms static_trans
 #print axioms answersStatic_of_subset
 #print axioms same_rules_static
-#print axioms union_static
+#print axioms add_static
 #print axioms neverFires_answers
 #print axioms neverFires_static
 #print axioms dead_example_static

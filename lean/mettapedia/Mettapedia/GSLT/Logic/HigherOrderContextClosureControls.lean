@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.HigherOrderContextClosure
+module
+
+public import Mettapedia.GSLT.Logic.HigherOrderContextClosure
 
 /-!
 # Checked prefix methods for a process-bearing transition system
@@ -9,6 +11,8 @@ from actual transitions. A retained three-node certificate proves a nested
 payload equivalence. Changing a channel, supplying the wrong child, or omitting
 the required child is rejected by the same rule checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

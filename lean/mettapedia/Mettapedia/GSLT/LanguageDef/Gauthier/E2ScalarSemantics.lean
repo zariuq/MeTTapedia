@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.OEISSequenceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.OEISSequenceSemantics
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierE2ScalarSemantics
 

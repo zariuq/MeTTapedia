@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TheoryModel.Basic
+module
+
+public import Mettapedia.Logic.TheoryModel.Basic
 
 /-!
 # Evaluation around holes, and fill-and-resume
@@ -57,6 +59,8 @@ refinement of completion spaces (`completions_fill_subset`), strict in general
 the result of every terminating completion (`determinate_of_eval`), while an
 indeterminate one is not (`Refinement.indeterminate_outputs_differ`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

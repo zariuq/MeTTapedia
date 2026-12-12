@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
 
 /-!
 # Relabeling actual active-prefix derivations
@@ -7,6 +9,9 @@ Constructor labels may carry several independent observations. Relabeling
 preserves the supplied syntax, equations, prefix addresses and scopes; it
 does not add or remove an active occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

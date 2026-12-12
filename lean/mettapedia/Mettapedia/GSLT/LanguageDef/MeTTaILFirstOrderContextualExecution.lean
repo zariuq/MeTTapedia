@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILMatchAutomataExecution
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILMatchAutomataExecution
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # First-order closure of authored contextual execution
@@ -21,6 +23,9 @@ Recursive syntax closure is earned by induction on the actual contextual
 depth. A matched child alone gives no execution permission. Ordered results
 and duplicate premise witnesses remain the canonical executor's lists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

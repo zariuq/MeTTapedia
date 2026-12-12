@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinBalancedEvidence
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinImbalance
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinQuantization
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinBalancedEvidence
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinImbalance
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinQuantization
 
 /-!
 # Finite-coin fiber-count regression wrappers
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ApproximateDecorrelationObstructionRegression
 

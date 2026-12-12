@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLowering
-import Mettapedia.TypeTheory.PositiveInductiveScenarios
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLowering
+public import Mettapedia.TypeTheory.PositiveInductiveScenarios
 
 /-!
 # Textual lowering for the mutual Workflow/Action family
@@ -16,6 +18,8 @@ Constructor names must be unique across the whole mutual block.  Accepted
 source data round-trips exactly and erases to the independently specified
 Workflow/Action block.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

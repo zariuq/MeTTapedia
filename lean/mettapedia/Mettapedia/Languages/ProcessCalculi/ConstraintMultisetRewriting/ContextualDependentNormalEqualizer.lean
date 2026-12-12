@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSupport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenameAgreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenameAgreement
 
 /-!
 # Normal equality of two instances of one term forces pointwise agreement
@@ -9,6 +11,8 @@ typed-equal only when the maps agree on every used variable. Function and
 pair eta are handled by their normal observations. This is stronger than
 equality of support images, which alone does not justify equalizer pruning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

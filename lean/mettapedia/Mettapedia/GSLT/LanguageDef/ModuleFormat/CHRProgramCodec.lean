@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
-import Mettapedia.Languages.CHR.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
+public import Mettapedia.Languages.CHR.Syntax
 
 /-! Transport the independent CHR IR using the existing module-value
 carrier and the constructor inventory of CHRIR/CHRProgram. Integer and
 string fields retain their types. This data codec is separate from both
 Prolog source syntax and the controller's execution-instruction lowering. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

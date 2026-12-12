@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Operational
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.Semantics
-import Mathlib.Data.List.NatAntidiagonal
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Operational
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.Semantics
+public import Mathlib.Data.List.NatAntidiagonal
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

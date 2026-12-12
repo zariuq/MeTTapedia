@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86FetchModel
+module
+
+public import Mettapedia.Machines.TIsa.X86FetchModel
 
 /-!
 # Arithmetic results from the pinned Sail x86 primitives
@@ -10,6 +12,9 @@ preservation and wraparound. Result projection is inverted to obtain actual
 primitive executions. Instruction decoding, flag-specific contracts and
 complete native templates remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -207,7 +212,7 @@ theorem sub_executes_defined (state : State) (left right : Word) (flags : BitVec
 
 namespace Controls
 
-private def empty : State := ⟨∅, (), ∅, (), 0, #[]⟩
+def empty : State := ⟨∅, (), ∅, (), 0, #[]⟩
 
 theorem add_wraps : ((fun value : Word × BitVec 32 × BitVec 32 => value.1) <$>
     Functions.gpr_add_spec_8 (0xffffffffffffffff#64) (1#64) (0#32)).run empty = .ok (0#64) empty := by

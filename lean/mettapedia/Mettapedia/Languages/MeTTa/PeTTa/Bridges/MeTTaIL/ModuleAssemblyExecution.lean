@@ -1,7 +1,26 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
 
 /-!
 # Checked imports and complete language-fragment execution in PeTTa
@@ -19,6 +38,9 @@ Checked body projection, assembly and contextual execution compose through the
 retained source calls to the actual GSLT of the assembled language.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ModuleAssemblyExecution
@@ -32,11 +54,11 @@ open _root_.Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval CettaWire
 open scoped ProgramQuotation
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev rowValue {α : Type} (encode : α → Term) (rows : List α) : Atom :=
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev rowValue {α : Type} (encode : α → Term) (rows : List α) : Atom :=
   encoded (encodeList encode rows)
 
 def source : ProgramQuotation.QuotedProgram :=
@@ -46,7 +68,7 @@ def source : ProgramQuotation.QuotedProgram :=
 
 def program : SpaceSemantics.Program := RuleExecutionProgram.program.append source.program
 
-private def existingHead (head : String) : Bool :=
+def existingHead (head : String) : Bool :=
   head != "eval" && !(head.startsWith "gslt:module:")
 
 private theorem existing_closed : ProgramClosed existingHead RuleExecutionProgram.program := by
@@ -54,7 +76,7 @@ private theorem existing_closed : ProgramClosed existingHead RuleExecutionProgra
   · decide +kernel
   · have within : RuleExecutionProgram.program.equations.all (fun equation =>
         !existingHead equation.head || codeWithin existingHead equation.body) = true := by
-      decide +kernel
+      kernel_reflexivity
     intro equation member supported
     have checked := List.all_eq_true.mp within equation member
     simpa only [supported, Bool.not_true, Bool.false_or] using checked
@@ -74,7 +96,7 @@ private theorem existing_agreement :
         | .expression [.symbol ":", .symbol head, .expression (.symbol "->" :: _)] =>
             !existingHead head
         | _ => true) = true := by
-      decide +kernel
+      kernel_reflexivity
     have checked := List.all_eq_true.mp fresh
       (.expression [.symbol ":", .symbol name, .expression (.symbol "->" :: types)]) member
     cases result : existingHead name with
@@ -89,7 +111,7 @@ theorem existing_captured_returns {caller : Subst} {before after : State} {code 
     PureReturns program caller before code after answer :=
   path_of_closed_agreement existing_closed existing_agreement ⟨supported, rfl⟩ checked
 
-theorem no_initializers : source.program.initializers = [] := by decide +kernel
+theorem no_initializers : source.program.initializers = [] := by kernel_reflexivity
 
 /-- Encode every family of actual source declarations, with explicit row
 encoders. Assembly is independent of their syntax and operational admission. -/
@@ -109,7 +131,7 @@ private theorem assemble_clause (name : String) (fragments : Atom) :
   rw [clauses_use_only_the_named_equations]
   change (program.equations.filter (fun row => row.head == "gslt:module:assemble")).filterMap _ = _
   rw [show program.equations.filter (fun row => row.head == "gslt:module:assemble") = [equation] from rfl]
-  have formals : equation.arguments = [v "name", v "fragments"] := by decide +kernel
+  have formals : equation.arguments = [v "name", v "fragments"] := by kernel_reflexivity
   simp [formals, environment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
@@ -165,7 +187,7 @@ private def fragmentCases : SpaceSemantics.Cases :=
 
 private theorem body_shape : equation.body =
     a "case" [v "fragments", .expression (fragmentCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem some_wire_template (fields : List Atom)
     (templates : ∀ field ∈ fields, PureData.Template program field) :
@@ -472,12 +494,12 @@ theorem reducts_captured_returns (caller : Subst) (state : State) (name : String
     change (program.equations.filter (fun row => row.head == "gslt:module:reducts")).filterMap _ = _
     rw [show program.equations.filter (fun row => row.head == "gslt:module:reducts") = [reductEquation] from rfl]
     have formals : reductEquation.arguments =
-        [v "name", v "fragments", v "strategy", v "rows", v "depth", v "subject"] := by decide +kernel
+        [v "name", v "fragments", v "strategy", v "rows", v "depth", v "subject"] := by kernel_reflexivity
     simp [formals, callee, reductEnvironment, fragmentValue, SpaceSemantics.matchValue,
       SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
   · have shape : reductEquation.body = a "case"
         [a "gslt:module:assemble" [v "name", v "fragments"],
-         .expression (reductCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+         .expression (reductCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
     rw [shape]
     apply case_returns program callee selected state state state
       (a "gslt:module:assemble" [v "name", v "fragments"])
@@ -613,10 +635,10 @@ namespace Imports
 open ModuleAlgebra
 open ModuleAlgebra.NativeAuthoring
 
-private abbrev WireEntry := Entry Term Term Term
-private abbrev entryValue (entry : WireEntry) : Atom := encoded (importEntryTerm entry)
-private abbrev entriesValue (entries : List WireEntry) : Atom := rowValue importEntryTerm entries
-private abbrev modeValue (contract : ImportContract) : Atom := encoded contract.wireTerm
+abbrev WireEntry := Entry Term Term Term
+abbrev entryValue (entry : WireEntry) : Atom := encoded (importEntryTerm entry)
+abbrev entriesValue (entries : List WireEntry) : Atom := rowValue importEntryTerm entries
+abbrev modeValue (contract : ImportContract) : Atom := encoded contract.wireTerm
 
 def resultTerm : Option (List WireEntry) → Term
   | none => .symbol "None"
@@ -634,27 +656,27 @@ theorem resultTerm_injective : Function.Injective resultTerm := by
           have lists := (List.cons.inj fields).1
           exact congrArg some (encodeList_injective importEntryTerm importEntryTerm_injective lists)
 
-private inductive TripleHelper where | compatible | insert | fold | join
+inductive TripleHelper where | compatible | insert | fold | join
 
-private def TripleHelper.head : TripleHelper → String
+def TripleHelper.head : TripleHelper → String
   | .compatible => "gslt:module:compatible"
   | .insert => "gslt:module:insert"
   | .fold => "gslt:module:fold"
   | .join => "gslt:module:join"
 
-private def TripleHelper.formals : TripleHelper → String × String
+def TripleHelper.formals : TripleHelper → String × String
   | .compatible => ("left", "right")
   | .insert => ("entry", "kept")
   | .fold => ("kept", "incoming")
   | .join => ("left", "right")
 
-private def namedEquations (head : String) : List SpaceSemantics.Equation :=
+def namedEquations (head : String) : List SpaceSemantics.Equation :=
   program.equations.filter (fun equation => equation.head == head)
 
-private def tripleEquation (helper : TripleHelper) : SpaceSemantics.Equation :=
+def tripleEquation (helper : TripleHelper) : SpaceSemantics.Equation :=
   (namedEquations helper.head)[0]'(by cases helper <;> decide +kernel)
 
-private def tripleEnvironment (helper : TripleHelper) (mode left right : Atom) : Subst :=
+def tripleEnvironment (helper : TripleHelper) (mode left right : Atom) : Subst :=
   [(helper.formals.2, right), (helper.formals.1, left), ("mode", mode)]
 
 private theorem triple_clause (helper : TripleHelper) (mode left right : Atom) :
@@ -727,7 +749,7 @@ private def compatiblePairCases : SpaceSemantics.Cases :=
 private theorem compatible_shape : (tripleEquation .compatible).body =
     a "case" [.expression [v "left", v "right"],
       .expression (compatiblePairCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem decide_if_returns (caller : Subst) (state : State) (condition yes no answer : Atom)
     (proposition : Prop) [Decidable proposition]
@@ -861,9 +883,9 @@ private def insertEntryCases : SpaceSemantics.Cases :=
 
 private theorem insert_shape : (tripleEquation .insert).body =
     a "case" [v "entry", .expression (insertEntryCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
-private theorem insert_body_returns (contract : ImportContract) (entry : WireEntry) (state : State) :
+theorem insert_body_returns (contract : ImportContract) (entry : WireEntry) (state : State) :
     ∀ kept : List WireEntry,
       PureReturns program (tripleEnvironment .insert (modeValue contract) (entryValue entry) (entriesValue kept))
         state (tripleEquation .insert).body state
@@ -1007,9 +1029,9 @@ private def foldCases : SpaceSemantics.Cases :=
 
 private theorem fold_shape : (tripleEquation .fold).body =
     a "case" [v "incoming", .expression (foldCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
-private theorem fold_body_returns (contract : ImportContract) (state : State) :
+theorem fold_body_returns (contract : ImportContract) (state : State) :
     ∀ incoming kept : List WireEntry,
       PureReturns program (tripleEnvironment .fold (modeValue contract) (entriesValue kept) (entriesValue incoming))
         state (tripleEquation .fold).body state
@@ -1097,7 +1119,7 @@ private def checkCases : SpaceSemantics.Cases :=
 
 private theorem check_shape : checkEquation.body =
     a "case" [v "mode", .expression (checkCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem check_clause (mode entries : Atom) :
     clauses program "gslt:module:check" [mode, entries] =
@@ -1105,7 +1127,7 @@ private theorem check_clause (mode entries : Atom) :
   rw [clauses_use_only_the_named_equations]
   change (namedEquations "gslt:module:check").filterMap _ = _
   rw [show namedEquations "gslt:module:check" = [checkEquation] from rfl]
-  have formals : checkEquation.arguments = [v "mode", v "entries"] := by decide +kernel
+  have formals : checkEquation.arguments = [v "mode", v "entries"] := by kernel_reflexivity
   simp [formals, checkEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
@@ -1158,7 +1180,7 @@ private def joinCases : SpaceSemantics.Cases :=
 private theorem join_shape : (tripleEquation .join).body =
     a "case" [a "gslt:module:check" [v "mode", v "left"],
       .expression (joinCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem join_stages (contract : ImportContract) (first second : List WireEntry) :
     contract.join? first second =
@@ -1312,7 +1334,7 @@ private def bodiesCases : SpaceSemantics.Cases :=
 
 private theorem bodies_shape : bodiesEquation.body =
     a "case" [v "entries", .expression (bodiesCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem bodies_clause (entries : Atom) :
     clauses program "gslt:module:bodies" [entries] =
@@ -1320,7 +1342,7 @@ private theorem bodies_clause (entries : Atom) :
   rw [clauses_use_only_the_named_equations]
   change (namedEquations "gslt:module:bodies").filterMap _ = _
   rw [show namedEquations "gslt:module:bodies" = [bodiesEquation] from rfl]
-  have formals : bodiesEquation.arguments = [v "entries"] := by decide +kernel
+  have formals : bodiesEquation.arguments = [v "entries"] := by kernel_reflexivity
   simp [formals, bodiesEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
@@ -1405,7 +1427,7 @@ private def importCases : SpaceSemantics.Cases :=
 private theorem import_shape : importEquation.body =
     a "case" [a "gslt:module:join" [v "mode", v "left", v "right"],
       .expression (importCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem import_clause (mode name first second strategy rows depth subject : Atom) :
     clauses program "gslt:module:import-reducts" [mode, name, first, second, strategy, rows, depth, subject] =
@@ -1415,7 +1437,7 @@ private theorem import_clause (mode name first second strategy rows depth subjec
   rw [show namedEquations "gslt:module:import-reducts" = [importEquation] from rfl]
   have formals : importEquation.arguments =
       [v "mode", v "name", v "left", v "right", v "strategy", v "rows", v "depth", v "subject"] := by
-    decide +kernel
+    kernel_reflexivity
   simp [formals, importEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 

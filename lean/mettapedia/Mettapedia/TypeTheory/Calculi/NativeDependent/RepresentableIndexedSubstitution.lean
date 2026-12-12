@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedTerms
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationArrows
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedTerms
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationArrows
 
 /-!
 # Actual generated substitution acts on complete indexed native families
@@ -9,6 +11,9 @@ actual object scopes. Its type, term and predicate actions commute with
 native reindexing. In particular, the generated original-arrow fibre type
 is pulled back along the complete supplied original map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyCompressionObstruction
 
 /-!
 # Regression checks for the clocked `Kpoly` compression obstruction
@@ -8,6 +10,8 @@ clocked `Kpoly` bridge: if the switched family is still fully expressive on the
 exact visible post-switch surface, then no low-bit clocked realization family
 can exist for it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ClockedKpolyCompressionObstructionRegression
 

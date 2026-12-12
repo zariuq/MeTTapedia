@@ -1,5 +1,54 @@
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
+
+import all Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
+import all Mettapedia.GSLT.Parsing.PlainBnfWakeContextualExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfHeapCombineSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfReverseReferencesSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfTrieOverwriteSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfReverseIndexSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfReadinessSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfRankSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfPairingHeapObservation
+import all Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfScheduleSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfProductiveSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfNullableSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfDependencyWorklist
+import all Mettapedia.GSLT.Parsing.PlainBnfGraphSemantics
+import all Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
+import all Mettapedia.GSLT.Parsing.SourceSExprPatternMatching
+import all Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Nat.Sqrt
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Finset.Fold
+import all Mathlib.Data.Finset.Image
+import all Mathlib.Data.Finset.Lattice.Fold
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.List.Dedup
+import all Mathlib.Data.List.Perm.Basic
+@[expose] public section
 
 /-!
 # Queue invariants through actual publication's pop and Wake operations
@@ -227,7 +276,7 @@ theorem singleton_publication_preserves_marks (productive : Bool) (item : Item)
     (history : List SExpr) (lexicals : List PlainBnfStructuredDenotation.LexicalDeclaration)
     (scheduled : NameIndex) :
     PlainBnfRunSourceExecution.publishedQueues productive item [] history lexicals .nil .nil scheduled =
-      (.nil, .nil, scheduled) := rfl
+      (.nil, .nil, scheduled) := by exact Eq.refl _
 
 /-- Heap ordering alone does not justify position erasure: two equal-priority
 occurrences survive as separate payloads and only one is popped. -/
@@ -242,3 +291,5 @@ theorem duplicate_position_refuses_erasure (coordinate : HeapItem → Fin size) 
   · simp [pending, positions, Heap.combine, PlainBnfPairingHeapObservation.contents]
 
 end Mettapedia.GSLT.Parsing.PlainBnfControllerQueuePreservation
+
+end

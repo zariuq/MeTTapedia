@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # Indexed Cover/Quotient Regression Wrappers
 
 Regression wrappers for exact visible predictor-image budgets.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ExactVisibleImageBudgetRegression
 

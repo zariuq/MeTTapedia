@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
-import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovBridge
+module
+
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
+public import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovBridge
 
 /-!
 # Observed-Only Inference for Controlled Finite Hidden Markov Models
@@ -13,6 +15,8 @@ Positive example:
 Negative example:
 * this file does not yet add rewards, optimal control, or credal ambiguity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

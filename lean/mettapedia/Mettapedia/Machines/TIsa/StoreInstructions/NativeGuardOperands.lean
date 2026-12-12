@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardWorkspace
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardWorkspace
+
+@[expose] public section
 
 /-!
 # Fetching one occurrence of a normalized guard
@@ -156,3 +160,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     exact ⟨rfl, ⟨finished⟩⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardOperands
+
+end

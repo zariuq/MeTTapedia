@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MachineCompilationCorrectness
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.MachineCompilationCorrectness
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
 
 /-!
 # Certified compilation of the statusful external-certificate profile
@@ -22,6 +24,8 @@ This module composes those obligations without conflating their evidence:
 Formerly `Mettapedia.GSLT.LanguageDef.NIKDefaultCertifiedCompilation`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKDefaultCertifiedCompilation`; it is now `Mettapedia.GSLT.LanguageDef.SubmissionCompilationCorrectness`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.SubmissionCompilationCorrectness
 

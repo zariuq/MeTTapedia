@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfHeatFeffermanInterface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfHeatFeffermanInterface
 
 /-!
 # Regression Tests for Componentwise Curl Bounds in the Geometric Heat Fefferman Interface
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

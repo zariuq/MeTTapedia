@@ -1,10 +1,12 @@
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
-import Mathlib.Data.Nat.Factorization.Induction
-import Mathlib.NumberTheory.Multiplicity
-import Mathlib.Tactic
-import Mettapedia.Sequences.OEIS.Basic
-import Mettapedia.Algorithms.DivisibilityScan
+module
+
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
+public import Mathlib.Data.Nat.Factorization.Induction
+public import Mathlib.NumberTheory.Multiplicity
+public import Mathlib.Tactic
+public import Mettapedia.Sequences.OEIS.Basic
+public import Mettapedia.Algorithms.DivisibilityScan
 
 /-!
 # A divisibility sieve for cyclotomic values
@@ -14,6 +16,8 @@ values are evaluations of cyclotomic polynomials. The sieve keeps its
 previous outputs in reverse chronological order and removes each divisor at
 most once from a new candidate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.CyclotomicSieve
 
@@ -207,10 +211,7 @@ theorem factorization_two_pow_mul_sub_one
   norm_cast at lte
   rw [Nat.factorization_def _ primeIsPrime,
     Nat.factorization_def _ primeIsPrime,
-    Nat.factorization_def _ primeIsPrime,
-    padicValNat_def' primeIsPrime.ne_one leftNonzero,
-    padicValNat_def' primeIsPrime.ne_one middleNonzero,
-    padicValNat_def' primeIsPrime.ne_one multiplierNonzero]
+    Nat.factorization_def _ primeIsPrime]
   exact lte
 
 /-- Two distinct prime factors of a cyclotomic value cannot both be
@@ -248,10 +249,10 @@ theorem intrinsic_prime_unique {index first second : Nat}
   have secondRoot := cyclotomicAtTwo_isRoot secondIsPrime secondDividesValue
   have firstCoprime : Nat.Coprime 2 first := by
     let : Fact first.Prime := ⟨firstIsPrime⟩
-    exact Polynomial.coprime_of_root_cyclotomic indexPositive firstRoot
+    exact Polynomial.coprime_of_root_cyclotomic firstRoot
   have secondCoprime : Nat.Coprime 2 second := by
     let : Fact second.Prime := ⟨secondIsPrime⟩
-    exact Polynomial.coprime_of_root_cyclotomic indexPositive secondRoot
+    exact Polynomial.coprime_of_root_cyclotomic secondRoot
   have firstOrderDivides : orderOf (2 : ZMod first) ∣ first - 1 := by
     let : Fact first.Prime := ⟨firstIsPrime⟩
     exact ZMod.orderOf_dvd_card_sub_one
@@ -695,7 +696,7 @@ theorem cyclotomicAtTwo_eq_prime_of_no_separatingPrime
   have root := cyclotomicAtTwo_isRoot primeIsPrime primeDividesValue
   have primeCoprime : Nat.Coprime 2 prime := by
     let : Fact prime.Prime := ⟨primeIsPrime⟩
-    exact Polynomial.coprime_of_root_cyclotomic indexPositive root
+    exact Polynomial.coprime_of_root_cyclotomic root
   have primeIsNotTwo : prime ≠ 2 := by
     intro primeIsTwo
     subst prime
@@ -1052,7 +1053,7 @@ theorem exists_separatingPrime_of_index_ne_six
   have root := cyclotomicAtTwo_isRoot primeIsPrime primeDividesValue
   have primeCoprime : Nat.Coprime 2 prime := by
     let : Fact prime.Prime := ⟨primeIsPrime⟩
-    exact Polynomial.coprime_of_root_cyclotomic indexPositive root
+    exact Polynomial.coprime_of_root_cyclotomic root
   have primeIsNotTwo : prime ≠ 2 := by
     intro primeIsTwo
     rw [primeIsTwo] at primeCoprime
@@ -1279,7 +1280,7 @@ theorem effectiveDivisorProduct_pred_eq_properDivisorProduct
           insert 6 (exponent.properDivisors.erase 2) := by
       ext index
       simp only [selectedList, List.mem_toFinset, List.mem_filter,
-        decide_eq_true_eq, mem_descendingIndices, effectiveDivisor, if_pos swap,
+        decide_eq_true_eq, mem_descendingIndices, effectiveDivisor, ite_eq_left swap,
         Finset.mem_insert, Finset.mem_erase, Nat.mem_properDivisors]
       constructor
       · rintro ⟨⟨indexPositive, indexBound⟩,
@@ -1314,7 +1315,7 @@ theorem effectiveDivisorProduct_pred_eq_properDivisorProduct
         selectedList.toFinset = exponent.properDivisors := by
       ext index
       simp only [selectedList, List.mem_toFinset, List.mem_filter,
-        decide_eq_true_eq, mem_descendingIndices, effectiveDivisor, if_neg swap,
+        decide_eq_true_eq, mem_descendingIndices, effectiveDivisor, ite_eq_right swap,
         Nat.mem_properDivisors]
       constructor
       · rintro ⟨⟨indexPositive, indexBound⟩, indexDivides⟩
@@ -1360,7 +1361,7 @@ theorem scan_descendingValues_eq_cyclotomicAtTwo_of_invariant
               cyclotomicAtTwo exponent *
                 effectiveDivisorProduct exponent bound := by
           rw [removeIfDivides,
-            if_pos (Nat.dvd_iff_mod_eq_zero.mp currentDividesResidual)]
+            ite_eq_left (Nat.dvd_iff_mod_eq_zero.mp currentDividesResidual)]
           calc
             residual / cyclotomicAtTwo current =
                 (cyclotomicAtTwo exponent *

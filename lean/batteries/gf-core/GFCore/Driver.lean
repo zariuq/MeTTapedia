@@ -11,10 +11,14 @@ Usage:
   let output ← driver.parseRaw "GrammarEng" "S" "John sees the man"
   let text ← driver.linearize "GrammarEng" tree
 -/
+module
 
-import GFCore.Syntax
-import GFCore.Json
-import GFCore.Export
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.Syntax
+public import GFCore.Json
+public import GFCore.Export
+
+@[expose] public section
 
 namespace GFCore
 
@@ -25,14 +29,17 @@ structure GFDriver where
   gfBin : System.FilePath
   pgfPath : System.FilePath
   ldLibraryPath : Option String := none
-  deriving Repr
+
+derive_gf_repr _root_.GFCore.GFDriver
 
 /-- Structured output from GF parsing — preserves all information. -/
 structure ParseOutput where
   trees : Array String      -- successfully parsed tree expressions
   errors : Array String     -- GF error/diagnostic messages
   rawOutput : String        -- full GF stdout (for debugging)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.ParseOutput
 
 namespace GFDriver
 
@@ -242,7 +249,7 @@ def parseToCandidate (d : GFDriver) (lang : String) (cat : String) (text : Strin
   pure (trees.map fun t => { language := lang, text, prob? := none, tree := t })
 
 /-- Convert a RawTerm to GF expression string syntax. -/
-private partial def rawTermToGFExpr : RawTerm → String
+partial def rawTermToGFExpr : RawTerm → String
   | .app f _ args =>
     if args.isEmpty then f
     else

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RelationRootOwners
+module
+
+public import Mettapedia.Machines.RelationRootOwners
 
 /-!
 # Complete term roots of a kept occurrence snapshot
@@ -12,6 +14,8 @@ These are term-root laws. The native buffers containing the snapshot and its
 borrowed skeleton need their own lifetime protection: enumerating AtomIds is
 not ownership of the C allocation containing the enumeration recipe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

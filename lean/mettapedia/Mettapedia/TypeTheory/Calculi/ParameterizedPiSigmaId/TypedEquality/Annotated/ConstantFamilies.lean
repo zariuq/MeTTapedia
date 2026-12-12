@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DefinedConstants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DefinedConstants
 
 /-!
 # A family of constants declared together
@@ -29,6 +31,9 @@ Positive example: a family without equations has no computation step
 (`family_no_step_of_no_equation`). Negative example: a name the family does not declare has
 no declared type in its package (`familyChurch_undeclared`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Core.AnnotatedHorn
-import Mettapedia.Algebra.RationalComplexAmplitude
-import Mathlib.Order.OmegaCompletePartialOrder
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.ENat.Lattice
+module
+
+public import Mettapedia.GSLT.Core.AnnotatedHorn
+public import Mettapedia.Algebra.RationalComplexAmplitude
+public import Mathlib.Order.OmegaCompletePartialOrder
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.ENat.Lattice
 
 /-!
 # Least models of semiring-annotated Horn programs, and where they stop existing
@@ -90,6 +92,9 @@ needs either a convergence hypothesis or a budget.
   (`not_isRanking_selfLoops`), and without base facts every annotation is a
   fixed point of it (`isFixedPt_selfLoop_zero`), so uniqueness needs the ranking.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -294,7 +299,7 @@ def stepHom (rules : List (DefiniteRule Atom)) (base : Atom → K) :
     (Atom → K) →𝒄 (Atom → K) :=
   ContinuousHom.ofFun (step rules base) (step_ωScottContinuous rules base)
 
-private theorem zero_le_step (rules : List (DefiniteRule Atom)) (base : Atom → K) :
+theorem zero_le_step (rules : List (DefiniteRule Atom)) (base : Atom → K) :
     (0 : Atom → K) ≤ stepHom rules base 0 :=
   fun _ => OmegaContinuousSemiring.zero_le _
 

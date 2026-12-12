@@ -8,8 +8,14 @@ Operational cache choices are below this abstraction layer; the denotation is th
 result itself.
 -/
 
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public meta import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierBigStepGSLT
 

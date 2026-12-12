@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
-import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
-import Mettapedia.OSLF.Syntax.EventGraphSlice
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
+public import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
+public import Mettapedia.OSLF.Syntax.EventGraphSlice
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # The source rho firing graph as a finite-limit interpretation
@@ -14,6 +16,9 @@ object of the general operational interpretation category, and the relative
 finite-limit equivalence restricts it back to authored contexts without
 erasing firing witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ noncomputable def rawContextRestriction :
     (termCloneToSemanticContextFunctor sig ⋙
       quotientContextFunctor rhoSourceE).op
 
-private instance rawContextRestriction_preservesFiniteLimits :
+instance rawContextRestriction_preservesFiniteLimits :
     PreservesFiniteLimits rawContextRestriction := by
   unfold rawContextRestriction
   infer_instance

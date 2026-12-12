@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
-import Mathlib.Data.List.Dedup
-import Mettapedia.GSLT.LanguageDef.SubtermMatching
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
+public import Mathlib.Data.List.Dedup
+public import Mettapedia.GSLT.LanguageDef.SubtermMatching
+public import Mathlib.Data.List.Sublists
 
 /-!
 # Bottom-up automata for matching at every subterm
@@ -14,6 +16,8 @@ The state at a node is the finite set of interned patterns matching there,
 represented in inventory order. State trees retain positions; a separate
 ordered observation pass retains duplicate authored occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

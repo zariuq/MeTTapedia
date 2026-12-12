@@ -1,6 +1,8 @@
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Tactic
 
 /-!
 # Orthogonal-gradient retention across a task sequence
@@ -21,6 +23,8 @@ The result complements `MinimumChangeUpdate`, which constructs and
 characterizes orthogonal projections, and `RetentionSafeUpdate`, which gives
 finite nonlinear trust-region conditions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

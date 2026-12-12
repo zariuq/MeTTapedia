@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlOrderCall
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlOrderCall
 
 /-! Constructor-order comparison continues into fields only when the
 ordinals agree. The expression is the continuation in the loaded source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

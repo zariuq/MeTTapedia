@@ -1,6 +1,11 @@
-import Mettapedia.Languages.HOLLight.ArgumentNamingMachine
-import Mettapedia.Languages.HOLLight.QuantifierEmission
-import Mettapedia.Computability.RetainedWordExecution
+module
+
+public import Mettapedia.Languages.HOLLight.ArgumentNamingMachine
+public import Mettapedia.Languages.HOLLight.QuantifierEmission
+public import Mettapedia.Computability.RetainedWordExecution
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Executed naming and SPEC emission under one clock
@@ -20,6 +25,8 @@ source packets belong to further stages of the whole translator.
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Turing Polynomial
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.OpenTheory.SyntaxEncoding
 open Mettapedia.OSLF.Binding.WireCodec Mettapedia.OSLF.Binding.WireCodec.Binary
@@ -102,10 +109,7 @@ noncomputable def selectedOutputs (pattern : Pattern) (origin : Origin) :
   have named := ArgumentNamingMachine.argumentOutputs pattern
   have joined := StackMachineComposition.outputs (Indexed.machine selector) ArgumentNamingMachine.machine
     (Equiv.refl _) (inputWire pattern origin) (encodeWith dbTermCodec (renderedArgument pattern).term)
-    (namedWire pattern) _ _ selected (by
-      change TM2OutputsInTime ArgumentNamingMachine.machine
-        ((encodeWith dbTermCodec (renderedArgument pattern).term).map id) (some (namedWire pattern)) _
-      simpa only [List.map_id, namedWire] using named)
+    (namedWire pattern) _ _ selected (identity_handoff% (named))
   apply WordEqualityMachine.within joined
   have bound := raw_length_le pattern origin
   simp only [selector, List.length_cons, List.length_nil]
@@ -184,10 +188,7 @@ noncomputable def outputs (policy : AxiomPolicy) [DecidablePred policy]
   have joined := StackMachineComposition.outputs preparedMachine (Indexed.machine (template input body checked))
     (Equiv.refl (Option Alphabet)) (inputWire pattern origin) (preparedWire pattern origin)
     (encodeCertificate (QuantifierEmission.built policy input dataType body checked
-      (renderedArgument pattern) (renderedArgument_ty pattern) shape origin)) _ _ prepared (by
-        change TM2OutputsInTime (Indexed.machine (template input body checked))
-          ((preparedWire pattern origin).map id) _ _
-        simpa only [List.map_id, preparedWire] using emitted)
+      (renderedArgument pattern) (renderedArgument_ty pattern) shape origin)) _ _ prepared (identity_handoff% (emitted))
   apply WordEqualityMachine.within joined
   have size := prepared_length pattern origin
   change 60 * ((inputWire pattern origin).length + 1) + 2 * (preparedWire pattern origin).length + 2 +

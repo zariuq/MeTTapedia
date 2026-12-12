@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalCanonical
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalCanonical
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
 
 /-! Actual root receipts preserve the canonical physical fact encoding.
 The relation slot comes from the request match; sorted value fields are
 registered references in the prepared, duplicate-free literal pool. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

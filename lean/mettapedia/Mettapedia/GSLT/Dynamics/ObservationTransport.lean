@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
 
 /-!
 # Observation transport along operational translations
@@ -13,6 +15,8 @@ the same as observing the original path with the pulled-back discipline.  The
 construction acts separately on events, witness collection, and values.  It
 does not assert that a lossy observation reflects paths.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ObservationTransport
 

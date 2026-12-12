@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.LiftedStandardModelTarskiInterpretation
-import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolSemanticViews
+module
+
+public import Mettapedia.Logic.HOL.Embedding.LiftedStandardModelTarskiInterpretation
+public import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolSemanticViews
 
 /-!
 # A simple higher-order observation of a response-indexed protocol
@@ -19,6 +21,9 @@ can agree exactly on an observation without becoming interchangeable.
 No choice, infinity, classical-axiom package, dependent proof calculus, or
 product-language policy is selected by this example.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

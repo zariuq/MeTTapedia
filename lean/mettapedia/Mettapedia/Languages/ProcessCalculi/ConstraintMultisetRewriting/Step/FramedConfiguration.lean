@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FrameFamilies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FrameFamilies
 
 /-!
 # Joint configurations over finite frame families
@@ -13,6 +15,8 @@ solutions through the declared frame reindexing.
 This is the spatial configuration view. Complete native control states and
 event identities remain in their respective families and runs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

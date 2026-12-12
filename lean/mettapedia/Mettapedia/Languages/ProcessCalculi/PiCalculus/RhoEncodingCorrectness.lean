@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
 /-!
 # π → ρ Encoding Correctness (Clean RF Interface)
@@ -17,6 +19,9 @@ Excluded:
 - legacy exploratory proofs for non-RF / backward correspondence
 - unfinished substitution-heavy infrastructure
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 
@@ -159,19 +164,19 @@ theorem encoding_operational_correspondence_forward_safe_three_step
   let hPS : P ⇝ₛ* S := ForwardSimulation.MultiStepSafe.trans hPR hRS
   exact encoding_operational_correspondence_forward_safe (N := N) hPS hrf n v
 
-private def ciRedex1 : Process :=
+def ciRedex1 : Process :=
   Process.par (Process.input "x" "y" Process.nil) (Process.output "x" "z")
 
-private def ciRedex2 : Process :=
+def ciRedex2 : Process :=
   Process.par (Process.input "a" "b" Process.nil) (Process.output "a" "c")
 
-private def ciRedex3 : Process :=
+def ciRedex3 : Process :=
   Process.par (Process.input "p" "q" Process.nil) (Process.output "p" "r")
 
-private def ciStart : Process := (ciRedex1 ||| ciRedex2) ||| ciRedex3
+def ciStart : Process := (ciRedex1 ||| ciRedex2) ||| ciRedex3
 private def ciMid1 : Process := (Process.nil ||| ciRedex2) ||| ciRedex3
 private def ciMid2 : Process := (Process.nil ||| Process.nil) ||| ciRedex3
-private def ciFinal : Process := (Process.nil ||| Process.nil) ||| Process.nil
+def ciFinal : Process := (Process.nil ||| Process.nil) ||| Process.nil
 
 /-- Concrete fixed-name CI canary for the safe forward wrapper.
     This gives a stable regression target with explicit COMM-safe steps. -/

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentCellBoundary
-import Mettapedia.TypeTheory.RouteTransportDiscriminator
+module
+
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentCellBoundary
+public import Mettapedia.TypeTheory.RouteTransportDiscriminator
 
 /-!
 # Transport discriminators at the operational--intensional--extensional boundary
@@ -18,6 +20,9 @@ This is a level-separation theorem.  It neither promotes rho or graph proof
 routes into mode cells nor collapses their proof relevance merely because the
 selected mode-comparison layer is thin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

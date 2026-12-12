@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Kernel
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
 
 /-!
 # An accepted claim becomes a rule without adding theorems
@@ -18,6 +20,8 @@ proves that the added rule is **admissible**: it derives nothing new.
 * `extend_conservative`: if `C` is derivable from `H`, everything derivable with the added rule is
   derivable without it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

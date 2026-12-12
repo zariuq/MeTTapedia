@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversion
-import Mettapedia.TypeTheory.BubbleReindexing
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversion
+public import Mettapedia.TypeTheory.BubbleReindexing
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
 
 /-!
 # Typed caller substitution of interpreted natural computations
@@ -10,6 +12,9 @@ reading. Moving a state substitutes its actual term, displayed source type
 and HOL code. Original row instances compose their caller assignments;
 beta instances move through the source and HOL lifted binder substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

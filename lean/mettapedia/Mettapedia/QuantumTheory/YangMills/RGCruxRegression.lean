@@ -1,10 +1,14 @@
-import Mettapedia.QuantumTheory.YangMills.RGCrux
+module
+
+public import Mettapedia.QuantumTheory.YangMills.RGCrux
 
 /-!
 # Yang-Mills RG Crux Regression
 
 Regression wrappers for the same-constant lower-extraction route obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

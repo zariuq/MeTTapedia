@@ -1,5 +1,7 @@
-import Foundation.FirstOrder.Incompleteness.Second
-import Mettapedia.Logic.Diagonal.Provability
+module
+
+public import Foundation.FirstOrder.Incompleteness.Second
+public import Mettapedia.Logic.Diagonal.Provability
 
 /-!
 # Arithmetic as a provability stage: the diagonal lemma as the diagonal step
@@ -30,6 +32,8 @@ one level up (`standardModel`), so it is consistent and does not prove its own c
 (`stratified_of_sound`).  The standard model reads the provability predicate correctly, so it
 validates every local reflection statement (`standardReflectiveModel`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

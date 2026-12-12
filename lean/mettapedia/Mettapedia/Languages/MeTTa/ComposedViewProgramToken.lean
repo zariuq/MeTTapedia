@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A root's program token covers its imported modules
@@ -22,6 +24,8 @@ notification to direct importers relies on.
 
 This is an abstract contract, not a refinement proof of `space.c`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,22 +82,22 @@ theorem view_unchanged_of_token_unchanged (st : State S E D) (s : Step S E D) (r
   cases s with
   | editEqs m es =>
     by_cases hr : r = m ∨ m ∈ st.links r
-    · simp only [step, hr, if_true] at h
+    · simp only [step, hr, ite_true] at h
       have := congrArg Prod.fst h; simp at this
     · simp only [not_or] at hr
       refine ⟨?_, rfl⟩
-      simp only [viewEqs, step, hr.1, if_false]
+      simp only [viewEqs, step, hr.1, ite_false]
       congr 1
       exact flatMap_congr_of_ne (fun x hx => by
         have : x ≠ m := fun e => hr.2 (e ▸ hx)
         simp [this])
   | editDecls m ds =>
     by_cases hr : r = m ∨ m ∈ st.links r
-    · simp only [step, hr, if_true] at h
+    · simp only [step, hr, ite_true] at h
       have := congrArg Prod.snd h; simp at this
     · simp only [not_or] at hr
       refine ⟨rfl, ?_⟩
-      simp only [viewDecls, step, hr.1, if_false]
+      simp only [viewDecls, step, hr.1, ite_false]
       congr 1
       exact flatMap_congr_of_ne (fun x hx => by
         have : x ≠ m := fun e => hr.2 (e ▸ hx)
@@ -101,7 +105,7 @@ theorem view_unchanged_of_token_unchanged (st : State S E D) (s : Step S E D) (r
   | link r' m =>
     by_cases hr : r = r'
     · subst hr
-      simp only [step, if_true] at h
+      simp only [step, ite_true] at h
       have := congrArg Prod.fst h; simp at this
     · simp [viewEqs, viewDecls, step, hr]
 

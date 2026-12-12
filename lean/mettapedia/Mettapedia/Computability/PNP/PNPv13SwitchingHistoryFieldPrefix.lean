@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryFieldsCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryFieldsCore
 
 /-!
 # PNP v13 switching: fixed-field prefix certificates
 
 Cellwise half-success certificates for a supplied fixed history field, before same-cell failure matching is introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

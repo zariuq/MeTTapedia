@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.NeuralFunctionalAttentionEquivariance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.NeuralFunctionalAttentionEquivariance
 
 /-!
 # Heterogeneous arbitrary-depth weight space
@@ -22,6 +24,8 @@ the first matrix and to the same recursive action on the tail network.  These
 are the structural gluing laws needed to lift the local neural-functional
 attention equations to arbitrary depth.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

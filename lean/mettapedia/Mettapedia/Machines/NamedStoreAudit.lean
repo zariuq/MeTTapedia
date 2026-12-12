@@ -1,9 +1,13 @@
-import Mettapedia.Machines.CanonicalNameAdmission
-import Mettapedia.Machines.NamedDAGSize
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.CanonicalNameAdmission
+public import Mettapedia.Machines.NamedDAGSize
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Module-owned foundation audit. Compiler runtime counterparts are listed
 separately and are not counted as checked mathematical bodies. -/
+
+@[expose] public section
 
 #foundation_manifest_module Mettapedia.Machines.NamesOverStores
 #foundation_manifest_module Mettapedia.Machines.CanonicalNameAdmission

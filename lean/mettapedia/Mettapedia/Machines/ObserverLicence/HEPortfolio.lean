@@ -1,5 +1,8 @@
-import Mettapedia.Machines.ObserverLicence.HEWitnessRuns
-import Mettapedia.Machines.PortfolioReach.Embedding
+module
+
+public import Mettapedia.Machines.ObserverLicence.HEWitnessRuns
+public import Mettapedia.Machines.PortfolioReach.Embedding
+import all Batteries.Data.Except
 
 /-!
 # Distinct DFS and deepening strategies for a success-priority boundary
@@ -10,6 +13,9 @@ single-publication coordinator through a tagged control type, not by running
 the same bounded algorithm twice. Both retain error values privately until
 success or uncut exhaustion decides their boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

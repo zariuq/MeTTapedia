@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Step
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.PrincipalOutputs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Step
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.PrincipalOutputs
 
 /-!
 # Principal-settled application as an actual effect and step
@@ -14,6 +16,9 @@ The returned knowledge is empty because the principal answer solves the whole
 information. Semantic refinement and answer coverage are derived below. This
 construction is not literal-information settlement, and selects no default.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

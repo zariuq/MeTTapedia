@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceBisimilar
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceBisimilar
 
 /-!
 # The probes of the program-free step
@@ -45,6 +47,9 @@ forms. Restricting by a property of labels keeps bisimulations (`bisimilar_formO
   every row of the first under its own label must be answered by distinct rows of the second whose
   labels the knowledge entails equal, since the two results again have the same solutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

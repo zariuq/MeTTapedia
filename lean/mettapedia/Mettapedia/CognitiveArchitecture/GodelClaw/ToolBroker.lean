@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
 
 /-!
 # GodelClaw Tool Broker: Authorization & Capability Identity
@@ -12,6 +14,8 @@ Covers:
 - Native name shadow denial
 - Capability ID stability (mcp:server:tool format)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker
 

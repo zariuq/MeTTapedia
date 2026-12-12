@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticReflectionRules
-import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticReflectionRules
+public import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
 
 /-!
 # Static reflection for the canonical structural presentation
@@ -13,6 +15,9 @@ The translation returns actual source proofs. It is not asserted to be an
 equivalence of proof histories, an interpretation of the extended spine proof
 family, a subject-reduction theorem, or a decision procedure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

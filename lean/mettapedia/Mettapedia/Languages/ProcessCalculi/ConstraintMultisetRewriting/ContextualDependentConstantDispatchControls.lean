@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruningControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruningControls
 
 /-!
 # Actual queue recognition, orientation, and residual preservation
@@ -10,6 +12,9 @@ handles reversed endpoints and a beta-redex endpoint, and carries skipped
 equations into the smaller-metavariable context. Zero budget and unmatched
 solvable equations remain residual.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

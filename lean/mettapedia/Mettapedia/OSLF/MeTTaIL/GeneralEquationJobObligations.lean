@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCoverage
 
 /-!
 # Preserved unresolved premise work in equation jobs
@@ -7,6 +9,9 @@ Reading a published premise result does not discard the inner scheduler's
 obligations. An equation continuation drains that scheduler and forwards
 every unresolved item with its original reason.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

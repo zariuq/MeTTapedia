@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+public import Mettapedia.Logic.Derivation
 
 /-! # Generating agenda control from inference clauses
 
@@ -10,6 +12,8 @@ premise-local extensions can be arguments of a judgment. Lowering constructs
 root rewrite templates for the agenda and one finish rule for the whole module.
 The continuation variable has a separate sort from guest variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.AuthoredAgenda

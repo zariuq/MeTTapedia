@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
 
 /-!
 # Data recipes and the existing destination preparation rules
@@ -8,6 +10,9 @@ assembled node. These obligations describe pending data, not completed
 evaluation. Their expansion is read from the existing source preparer.
 No native plan classifier or child result service is assumed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

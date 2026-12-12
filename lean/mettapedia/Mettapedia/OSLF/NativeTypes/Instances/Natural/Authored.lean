@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Examples.NativeNaturalCounter
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Representation
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.Examples.NativeNaturalCounter
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Representation
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Native recurrence for the authored natural counter
@@ -11,6 +13,9 @@ This closes the finite parity query against the full authored relation,
 including exclusion of additional target shapes. It makes no incoming-coverage
 claim for arbitrary raw eliminator terms in that larger carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

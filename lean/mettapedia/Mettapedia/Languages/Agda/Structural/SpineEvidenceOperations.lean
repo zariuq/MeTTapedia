@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Agda.Structural.SpineTypedSubstitution
-import Mettapedia.Languages.Agda.Structural.SpineContextRegularity
-import Mettapedia.Languages.Agda.Structural.SpineTypeViews
-import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineTypedSubstitution
+public import Mettapedia.Languages.Agda.Structural.SpineContextRegularity
+public import Mettapedia.Languages.Agda.Structural.SpineTypeViews
+public import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
 
 /-!
 # Instantiating shared derived operations with combined spine evidence
@@ -11,6 +13,9 @@ The canonical algebra is its actual restriction, so its recursive children
 may contain spine-generated typing trees. This instance adds no rule and
 assumes no preservation or normalization theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

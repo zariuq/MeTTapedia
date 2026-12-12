@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.AdmissibleEvaluators
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.AdmissibleEvaluators
 
 /-!
 # Exactly the tables whose rules determine their right sides
@@ -28,6 +30,9 @@ theories given by a table those are, by the syntax of the table.
   static equivalence exactly when it lies among the theories of the tables
   whose rules determine their right sides.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

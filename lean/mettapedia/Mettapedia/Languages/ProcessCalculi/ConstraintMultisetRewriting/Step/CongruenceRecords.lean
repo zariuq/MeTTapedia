@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceClients
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverSightings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverChoices
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceClients
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverSightings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverChoices
 
 /-!
 # Equivalence relative to an observer's record: firings and composition
@@ -50,6 +52,9 @@ For records of references the automorphisms fix every mentioned identity, and bo
 disappear (`Observation.ModuloEquivalent.tensor_disjoint`, `Observation.ModuloEquivalent.client_counterpart`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Observation
@@ -78,33 +83,33 @@ def piecewiseRenaming (s : Finset O) (π σ : O ≃ O) (keeps : ∀ o, o ∈ s �
   left_inv o := by
     by_cases inS : o ∈ s
     · have image : π o ∈ s := (keeps o).mp inS
-      simp only [if_pos inS, if_pos image, Equiv.symm_apply_apply]
+      simp only [ite_eq_left inS, ite_eq_left image, Equiv.symm_apply_apply]
     · have image : σ o ∉ s := fun inS' => by
         have back : σ o = o := σ.injective (fixes (σ o) inS')
         rw [back] at inS'
         exact inS inS'
-      simp only [if_neg inS, if_neg image, Equiv.symm_apply_apply]
+      simp only [ite_eq_right inS, ite_eq_right image, Equiv.symm_apply_apply]
   right_inv o := by
     by_cases inS : o ∈ s
     · have image : π.symm o ∈ s := (keeps (π.symm o)).mpr (by rwa [Equiv.apply_symm_apply])
-      simp only [if_pos inS, if_pos image, Equiv.apply_symm_apply]
+      simp only [ite_eq_left inS, ite_eq_left image, Equiv.apply_symm_apply]
     · have image : σ.symm o ∉ s := fun inS' => by
         have fixed := fixes (σ.symm o) inS'
         rw [Equiv.apply_symm_apply] at fixed
         rw [← fixed] at inS'
         exact inS inS'
-      simp only [if_neg inS, if_neg image, Equiv.apply_symm_apply]
+      simp only [ite_eq_right inS, ite_eq_right image, Equiv.apply_symm_apply]
 
 variable {s : Finset O} {π σ : O ≃ O} {keeps : ∀ o, o ∈ s ↔ π o ∈ s} {fixes : ∀ o ∈ s, σ o = o}
 
 theorem piecewiseRenaming_of_mem {o : O} (inS : o ∈ s) : piecewiseRenaming s π σ keeps fixes o = π o := by
   show (if o ∈ s then π o else σ o) = π o
-  exact if_pos inS
+  exact ite_eq_left inS
 
 theorem piecewiseRenaming_of_not_mem {o : O} (outS : o ∉ s) :
     piecewiseRenaming s π σ keeps fixes o = σ o := by
   show (if o ∈ s then π o else σ o) = σ o
-  exact if_neg outS
+  exact ite_eq_right outS
 
 end Piecewise
 

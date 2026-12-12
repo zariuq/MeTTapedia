@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderNaming
-import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderNaming
+public import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
 
 /-!
 # Every first-order MM0 theory is the theory of a presentation
@@ -22,6 +24,9 @@ The reading needs the order of the definitions, not only the finished
 tables: equations are authored in the order of admission, which is the
 order in which no body mentions a later constant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: a set rule three sets deep
 
@@ -16,6 +22,9 @@ twice, so at `{{1}} = {{{0}}}` the rule fires two sets down, where the canonical
 The same rule guarded by the relation `enabled`, which takes no argument: where the relation environment holds it,
 `{{1}}` steps to `0` (`guarded_fires`); where it does not, `{{1}}` has no step (`guarded_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

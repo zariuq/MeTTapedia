@@ -1,0 +1,12 @@
+-- Lean/16_binders_debruijn.lean in bound names.
+-- Its two shift theorems have nothing to prove here: a name does not move when the context grows.
+--   theorem subst_hits_target : subst 0 (var 42) (var 0) = var 42
+(theorem subst_hits_target ((x tm) (d tm)) () (sb x d x d) () (sb_var (x d)))
+--   theorem subst_skips_bound_var_under_lam : subst 0 (var 42) (lam (var 0)) = lam (var 0)
+(theorem subst_skips_bound_var_under_lam ((x tm) (y tm) (d tm)) () (sb x d (lam y y) (lam y y)) ()
+  (sb_nf (x d (lam y y))))
+--   theorem subst_traverses_application : subst 0 (var 7) (app (var 0) (lam (var 1))) = app (var 7) (lam (var 8))
+(theorem subst_traverses_application ((x tm) (y tm) (d tm)) ()
+  (sb x d (app x (lam y x)) (app d (lam y d))) ()
+  (:let at (sb_var (x d))
+    (sb_app (x d x (lam y x) d (lam y d)) at (sb_lam (x y d x d) at))))

@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Walk.Operational
+module
+
+public import Mettapedia.GraphTheory.Walk.Operational
 
 /-!
 # Positive and negative examples for operational graph walks
@@ -8,6 +10,9 @@ still distinguishing a real two-edge walk from a non-edge.  The examples show
 successful append, reverse, and homomorphic map executions, together with
 fail-closed endpoint and adjacency controls.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Walk.Examples
 

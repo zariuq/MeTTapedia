@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredConstantInference
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareTypedConversion
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalPremiseClosure
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredConstantInference
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareTypedConversion
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalPremiseClosure
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -559,9 +564,9 @@ theorem checkRaw_reflects_equation_source
 
 /-! ## Why direct ground-schema compilation is not substitution -/
 
-private def openVariable : Tower.Tm 1 := .var 0
+def openVariable : Tower.Tm 1 := .var 0
 
-private def closeWithLegacy : Sub Tower.Head 1 0 :=
+def closeWithLegacy : Sub Tower.Head 1 0 :=
   fun _ => .head .legacyGround
 
 /-- Object-language openness is represented inside the exact term codec; the
@@ -586,7 +591,7 @@ theorem ground_schema_instantiation_is_not_object_substitution :
 
 /-! ## Positive and negative checked controls -/
 
-private def duplicateSchema : EquationSchema where
+def duplicateSchema : EquationSchema where
   label := .anonymous
   arity := 0
   context := .nil
@@ -594,22 +599,22 @@ private def duplicateSchema : EquationSchema where
   right := .head .legacyGround
   type := .head (.sort Tower.zero)
 
-private def interleavedEntry : Entry Tower.Head where
+def interleavedEntry : Entry Tower.Head where
   type := .head (.sort Tower.zero)
 
-private def exampleDeclarations : List SourceDeclaration :=
+def exampleDeclarations : List SourceDeclaration :=
   [.equation duplicateSchema,
    .constant .anonymous interleavedEntry,
    .equation duplicateSchema]
 
-private def exampleSource : SourceDocument :=
+def exampleSource : SourceDocument :=
   sourceCodec.quote exampleDeclarations
 
 private theorem example_elaborates :
     elaborate exampleSource = exampleDeclarations := by
   simp [exampleSource]
 
-private def firstClaim : EquationClaim :=
+def firstClaim : EquationClaim :=
   { sourceIndex := 0
     equationIndex := 0
     label := duplicateSchema.label
@@ -619,7 +624,7 @@ private def firstClaim : EquationClaim :=
     right := duplicateSchema.right
     type := duplicateSchema.type }
 
-private def secondClaim : EquationClaim :=
+def secondClaim : EquationClaim :=
   { sourceIndex := 2
     equationIndex := 1
     label := duplicateSchema.label
@@ -631,7 +636,7 @@ private def secondClaim : EquationClaim :=
 
 /-- This forged claim points at the interleaved constant while pretending it
 is the second equation. -/
-private def forgedClaim : EquationClaim :=
+def forgedClaim : EquationClaim :=
   { sourceIndex := 1
     equationIndex := 1
     label := duplicateSchema.label
@@ -697,13 +702,13 @@ private theorem example_target_language_validate :
     base_language_validate
 
 set_option maxRecDepth 20000 in
-private theorem example_delta_disjoint :
+theorem example_delta_disjoint :
     (equationFactDelta exampleSource).disjointFrom
       basePresentation.1 = true := by
   decide +kernel
 
 set_option maxRecDepth 20000 in
-private theorem example_delta_policy :
+theorem example_delta_policy :
     (equationFactDelta exampleSource).policyHolds basePresentation.1
       .newJudgmentsOnly = true := by
   unfold equationFactDelta
@@ -726,12 +731,12 @@ private theorem example_delta_policy :
     DeclarationAwareDataLanguage.definition]
 
 set_option maxRecDepth 20000 in
-private theorem example_target_valid :
+theorem example_target_valid :
     ((equationFactDelta exampleSource).apply
       basePresentation.1).isValid = true := by
   decide +kernel
 
-private def exampleExtension : ValidatedCalculusLanguageExtension basePresentation where
+def exampleExtension : ValidatedCalculusLanguageExtension basePresentation where
   extension := equationFactDelta exampleSource
   policy := .newJudgmentsOnly
   disjoint := example_delta_disjoint

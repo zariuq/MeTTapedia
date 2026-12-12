@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceSparseThreshold
 
 /-!
 # P vs NP grassroots: final ERM interface for shared exact `(zfeat(z), a, b)` features

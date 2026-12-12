@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
 
 /-!
 # Canonical named clauses from closed captured operands
@@ -9,6 +11,9 @@ extends the reached caller equations. Closed argument values instantiate
 that fresh head without constraining an older unbound output. Neither a
 chosen body execution nor a replacement formal-only frame is an assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCanonical
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCanonical
 
 /-!
 # Markov de Finetti: Fortini-Style Bridge

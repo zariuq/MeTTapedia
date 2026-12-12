@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEvents
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNative
-import Mettapedia.GSLT.Causality.OccurrenceRealization
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEvents
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNative
+public import Mettapedia.GSLT.Causality.OccurrenceRealization
 
 /-!
 # Retained environment origins and compiled execution accounts
@@ -15,6 +17,9 @@ retains compiled states and primitive steps. Its account agrees with the
 number of supplied source occurrences. This does not reconstruct a unique
 target occurrence from an erased target step or endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

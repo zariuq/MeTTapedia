@@ -6,11 +6,16 @@ Purpose: Classify every variable emitted by the executable compiler as either
   externally supplied or allocated in the compiler's consumed counter range.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerCounter
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
-import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerCounter
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

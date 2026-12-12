@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRows
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierCollectionSource
-import Mettapedia.Machines.WeightedPathRelaxation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRows
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierCollectionSource
+public import Mettapedia.Machines.WeightedPathRelaxation
 
 /-!
 # Weighted source calls and current-state nested relaxation
@@ -13,6 +15,9 @@ and refuses this adapter. Captures, selected clauses and each current distance
 fibre are checked. Nested matching retains source order and reads; no frontier
 deduplication, round-count equality or native publication law is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

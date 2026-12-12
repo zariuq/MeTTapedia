@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86EscapeFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86EscapeFetch
 
 /-!
 # Complete fetched near JMP in the original Sail model
@@ -10,6 +12,9 @@ the original prefix scanner and one-byte dispatcher. Memory and other
 registers are preserved. Image placement and compiler composition remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -234,12 +239,12 @@ end Block
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
-private def mapped (displacement : BitVec 32) : State :=
+def mapped (displacement : BitVec 32) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

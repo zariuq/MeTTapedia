@@ -1,8 +1,18 @@
-import Mettapedia.GSLT.Compilation.DispatchRunRefinement
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchRunRefinement
+public meta import Mettapedia.GSLT.Compilation.DispatchRunRefinement
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Dynamics.GuardedResolution
+public meta import Mettapedia.GSLT.Dynamics.GuardedResolution
+public import Mettapedia.GSLT.Control.DispatchMachine
+public meta import Mettapedia.GSLT.Control.DispatchMachine
 
 /-! # Dispatch certification on writes, suspension and competing guard replies -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchRunRefinement.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
@@ -13,18 +23,18 @@ open DispatchSourceResolution (Result Resolves)
 open scoped LanguageDef.ModuleSource.Commands LanguageDef.ModuleSource.ComputedViews
 #module_file "../../../../../metta/gslt/examples/evaluation/EffectfulDispatch.module"
 
-private def node (s : String) : Pattern := .apply s []
-private def clean := node "Clean"
-private def written := node "Written"
-private def arms := ["Draft","Offer"]
+def node (s : String) : Pattern := .apply s []
+def clean := node "Clean"
+def written := node "Written"
+def arms := ["Draft","Offer"]
 
-private def expected : Mode → Result
+def expected : Mode → Result
   | .immediate => (.commit "Offer" (node "ReadWritten"),written)
   | .preview => (.commit "Offer" (node "ReadClean"),clean)
   | .speculative => (.commit "Offer" (node "ReadClean"),written)
 
-private def sourceLanguage : LanguageDef := module_language_view% EffectfulDispatch.language.toOption
-private def source (mode : Mode) : DispatchSourceResolution.Source := ⟨sourceLanguage,RelationEnv.empty,{},mode⟩
+def sourceLanguage : LanguageDef := module_language_view% EffectfulDispatch.language.toOption
+def source (mode : Mode) : DispatchSourceResolution.Source := ⟨sourceLanguage,RelationEnv.empty,{},mode⟩
 
 private theorem actual_plan (mode : Mode) :
     ((DispatchSourceResolution.plan (source mode) 1 4 arms 0 clean).map (·.result)) = some (expected mode) := by

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
 # Finite-limit closure with selected semantic objects
@@ -12,6 +14,8 @@ objects, this construction closes the representables and those objects under
 finite limits. Its universal claim is the minimality of that object property;
 it makes no claim of a free hom-set property for model interpretations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

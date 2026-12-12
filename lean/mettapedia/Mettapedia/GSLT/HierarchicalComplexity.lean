@@ -1,6 +1,38 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.IndexedOperational
+
+import all Mettapedia.Cybernetics.HierarchicalComplexity.Composition
+import all Mettapedia.GSLT.Core.GSLTConstructions
+import all Mettapedia.GSLT.Core.IndexedOperational
+import all Mettapedia.Cybernetics.HierarchicalComplexity.Basic
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.GSLT.Core.UltrainfiniteTransport
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Observer-indexed hierarchical complexity for GSLT execution
@@ -154,15 +186,15 @@ end BinaryOperationalSchedule
 
 namespace IndependentCanary
 
-private inductive PulseState where
+inductive PulseState where
   | ready
   | done
   deriving DecidableEq
 
-private inductive PulseStep : PulseState → PulseState → Prop where
+inductive PulseStep : PulseState → PulseState → Prop where
   | fire : PulseStep .ready .done
 
-private def pulseTheory : GSLT where
+def pulseTheory : GSLT where
   Term := PulseState
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := PulseStep
@@ -175,12 +207,12 @@ private def pulseTheory : GSLT where
     subst target'
     exact step
 
-private def productTheory : GSLT := interleavingProduct pulseTheory pulseTheory
+def productTheory : GSLT := interleavingProduct pulseTheory pulseTheory
 
-private def leftUpdate : productTheory.Term → productTheory.Term :=
+def leftUpdate : productTheory.Term → productTheory.Term :=
   fun state => (.done, state.2)
 
-private def rightUpdate : productTheory.Term → productTheory.Term :=
+def rightUpdate : productTheory.Term → productTheory.Term :=
   fun state => (state.1, .done)
 
 /-- The two independent component steps are retained as actual steps of the
@@ -206,7 +238,7 @@ theorem endpoint_commutes :
 theorem schedule_isChain : IsChain schedule.endpointSemantics :=
   (schedule.endpoint_isChain_iff).mpr endpoint_commutes
 
-private def child : Fin 2 → Action.{0, 0} productTheory.Term := fun _ => .simple
+def child : Fin 2 → Action.{0, 0} productTheory.Term := fun _ => .simple
 
 def action : Action.{0, 0} productTheory.Term :=
   BinaryProcess.chainAction schedule.toBinaryProcess schedule_isChain child
@@ -223,24 +255,24 @@ end IndependentCanary
 
 namespace InteractionCanary
 
-private inductive LeftState where
+inductive LeftState where
   | start
   | afterAlpha
   deriving DecidableEq
 
-private inductive LeftStep : LeftState → LeftState → Prop where
+inductive LeftStep : LeftState → LeftState → Prop where
   | alpha : LeftStep .start .afterAlpha
 
-private inductive RightState where
+inductive RightState where
   | afterBeta
   | alphaAfterBeta
   | betaAfterAlpha
   deriving DecidableEq
 
-private inductive RightStep : RightState → RightState → Prop where
+inductive RightStep : RightState → RightState → Prop where
   | alpha : RightStep .afterBeta .alphaAfterBeta
 
-private def leftTheory : GSLT where
+def leftTheory : GSLT where
   Term := LeftState
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := LeftStep
@@ -253,7 +285,7 @@ private def leftTheory : GSLT where
     subst target'
     exact step
 
-private def rightTheory : GSLT where
+def rightTheory : GSLT where
   Term := RightState
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := RightStep
@@ -266,11 +298,11 @@ private def rightTheory : GSLT where
     subst target'
     exact step
 
-private inductive BetaCrossing : LeftState → RightState → Prop where
+inductive BetaCrossing : LeftState → RightState → Prop where
   | beforeAlpha : BetaCrossing .start .afterBeta
   | afterAlpha : BetaCrossing .afterAlpha .betaAfterAlpha
 
-private def interaction : Interaction leftTheory rightTheory where
+def interaction : Interaction leftTheory rightTheory where
   leftToRight := BetaCrossing
   rightToLeft := fun _ _ => False
   leftToRight_resp_left := by
@@ -288,15 +320,15 @@ private def interaction : Interaction leftTheory rightTheory where
     intro source target target' impossible _
     exact False.elim impossible
 
-private def combinedTheory : GSLT :=
+def combinedTheory : GSLT :=
   interactingSum leftTheory rightTheory interaction
 
-private def alphaUpdate : combinedTheory.Term → combinedTheory.Term
+def alphaUpdate : combinedTheory.Term → combinedTheory.Term
   | .inl .start => .inl .afterAlpha
   | .inr .afterBeta => .inr .alphaAfterBeta
   | state => state
 
-private def betaUpdate : combinedTheory.Term → combinedTheory.Term
+def betaUpdate : combinedTheory.Term → combinedTheory.Term
   | .inl .start => .inr .afterBeta
   | .inl .afterAlpha => .inr .betaAfterAlpha
   | state => state
@@ -328,7 +360,7 @@ theorem schedule_isCoordination : IsCoordination schedule.endpointSemantics := b
     Sum.inr.inj equal
   cases inner
 
-private def child : Fin 2 → Action.{0, 0} combinedTheory.Term := fun _ => .simple
+def child : Fin 2 → Action.{0, 0} combinedTheory.Term := fun _ => .simple
 
 def action : Action.{0, 0} combinedTheory.Term :=
   BinaryProcess.coordinationAction schedule.toBinaryProcess
@@ -472,3 +504,5 @@ end Mettapedia.GSLT.HierarchicalComplexity
 #print axioms Mettapedia.GSLT.HierarchicalComplexity.IndependentCanary.rank_action
 #print axioms Mettapedia.GSLT.HierarchicalComplexity.InteractionCanary.rank_action
 #print axioms Mettapedia.GSLT.HierarchicalComplexity.IndexedNaturality.naturality_classification_is_observer_relative
+
+end

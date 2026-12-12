@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedLanguageDef
+
+@[expose] public section
 
 /-!
 # Complete official TPTP FOF formula elaboration
@@ -685,3 +689,5 @@ end Canary
 #print axioms Canary.malformed_semantics_fails
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaLanguageDef
+
+end

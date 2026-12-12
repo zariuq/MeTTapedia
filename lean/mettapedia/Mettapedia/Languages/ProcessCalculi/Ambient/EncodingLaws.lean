@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingRename
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingRename
 
 /-!
 # The located forms of the two sides of an ambient law agree
@@ -16,6 +18,9 @@ location.
 - L. Gregory Meredith and Matthias Radestock, "Namespace Logic: A Logic for a Reflective
   Higher-Order Calculus", *ENTCS* 141(5):49–67 (2005).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,13 +53,11 @@ private theorem args_abstraction_inv {free : FreeTypeContext} {bound : List Type
     {binder : Option String} {body : Pattern} {bn : Option String} {bodyN : String} {sort : TypeExpr}
     (h : ArgumentsHaveTypes ambientCoreCalc free bound [.lambda binder body]
       [.abstractionNamed bn bodyN (.arrow sort procType)]) :
-    binder = none ∧ HasType ambientCoreCalc free (sort :: bound) body procType := by
+    HasType ambientCoreCalc free (sort :: bound) body procType := by
   cases h with
   | cons repr pType argTyped _ =>
-      obtain ⟨_, same⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp repr
-      cases same
       simp only [parameterType?, Option.some.injEq] at pType; subst pType
-      cases argTyped with | lambda bodyTyped => exact ⟨rfl, bodyTyped⟩
+      cases argTyped with | lambda bodyTyped => exact bodyTyped
 
 private theorem args_unary_inv {free : FreeTypeContext} {bound : List TypeExpr}
     {arg : Pattern} {pn : String} {t : TypeExpr}
@@ -75,10 +78,10 @@ private theorem args_binary_inv {free : FreeTypeContext} {bound : List TypeExpr}
           simp only [parameterType?, Option.some.injEq] at p1t p2t; subst p1t p2t
           exact ⟨aTyped, bTyped⟩
 
-/-- A typed restriction binds a name over a typed process, with no binder name. -/
+/-- A typed restriction binds a name over a typed process; its display name is not read. -/
 theorem nu_inv {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String} {body : Pattern}
     (typed : HasType ambientCoreCalc free bound (.apply "ANu" [.lambda binder body]) procType) :
-    binder = none ∧ HasType ambientCoreCalc free (nameType :: bound) body procType :=
+    HasType ambientCoreCalc free (nameType :: bound) body procType :=
   args_abstraction_inv (ambient_apply_params typed
     (params := [.abstraction "body" (.arrow nameType procType)]) (by decide))
 
@@ -106,11 +109,11 @@ theorem acap_inv {free : FreeTypeContext} {bound : List TypeExpr} {capability pr
     HasType ambientCoreCalc free bound capability capType ∧ HasType ambientCoreCalc free bound process procType :=
   args_binary_inv (ambient_apply_params typed (params := [.simple "m" capType, .simple "p" procType]) (by decide))
 
-/-- A typed input binds a variable of its sort over a typed process, with no binder name. -/
+/-- A typed input binds a variable of its sort over a typed process; its display name is not read. -/
 theorem input_inv {free : FreeTypeContext} {bound : List TypeExpr} {label sort : String} {binder : Option String}
     {body : Pattern} (listed : (label, sort) ∈ [("AInName", "Name"), ("AInCap", "Cap")])
     (typed : HasType ambientCoreCalc free bound (.apply label [.lambda binder body]) procType) :
-    binder = none ∧ HasType ambientCoreCalc free (.base sort :: bound) body procType := by
+    HasType ambientCoreCalc free (.base sort :: bound) body procType := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
   rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact args_abstraction_inv (ambient_apply_params typed
@@ -178,7 +181,8 @@ theorem located_members {elements : List Pattern}
   obtain ⟨original, inElements, rfl⟩ := List.mem_map.mp member
   exact located_typed names frame hereTyped hereObject (typed original inElements) (objects original inElements)
 
-open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (LawShape bag_perm_equivalent extrusion_equivalent exchange_equivalent
+open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (LawShape bag_perm_equivalent extrusion_equivalent relabel_equivalent
+  exchange_equivalent
   restriction_nil_equivalent unfold_equivalent replicate_nil_equivalent replicate_twice_equivalent
   replicate_par_equivalent replicate_idempotent_equivalent replicate_fill restrict_fill replicate_typed
   perm_getElem_eraseIdx BlockSignature)
@@ -215,12 +219,12 @@ theorem encode_lawShape {source target : Pattern} (shape : LawShape ambientRepBl
       ∀ binder body, process ≠ .lambda binder body := fun typed _ _ same => by subst same; cases typed
   cases shape
   case restrictionNil binder =>
-      obtain ⟨rfl, -⟩ := nu_inv sourceTyped
       rw [encode_nu, encode_zero, encode_zero]
-      exact restriction_nil_equivalent (language := locatedCalc) (block := locatedBlock)
+      exact .trans _ _ _ (relabel_equivalent (language := locatedCalc) (block := locatedBlock) (binder := binder)
+        signature.unit_typed) (restriction_nil_equivalent (language := locatedCalc) (block := locatedBlock))
   case exchange outerBinder innerBinder body =>
-      obtain ⟨rfl, innerTyped⟩ := nu_inv sourceTyped
-      obtain ⟨rfl, bodyTyped⟩ := nu_inv innerTyped
+      have innerTyped := nu_inv sourceTyped
+      have bodyTyped := nu_inv innerTyped
       have innerTyped' := located_typed names ((frame.lift (sort := nameType) (.inl rfl)).lift (sort := nameType) (.inl rfl))
         (shiftName_sorted nameType (shiftName_sorted nameType hereTyped))
         (shiftName_object (shiftName_object hereObject))
@@ -230,13 +234,14 @@ theorem encode_lawShape {source target : Pattern} (shape : LawShape ambientRepBl
         rw [encode_rename (size body + 1) (Nat.lt_succ_self _), rename_encode (size body + 1) (Nat.lt_succ_self _),
           swapInner_liftIndex_two, rename_swapInner_shift_shift]
       rw [encode_nu, encode_nu, encode_nu, encode_nu, swapped]
-      exact exchange_equivalent (language := locatedCalc) (block := locatedBlock) (by simpa [List.replicate_succ] using innerTyped')
+      exact exchange_equivalent (language := locatedCalc) (block := locatedBlock)
+        (by simpa [List.replicate_succ] using innerTyped') outerBinder innerBinder
   case extrusion members selected inside' binder body chosen =>
       have members' := bag_inv sourceTyped
       have objects : ∀ element ∈ members, isObjectPattern element = true := by
         simpa [isObjectPattern, isObjectPatternList_iff] using sourceObject
       have chosenTyped := members' _ (List.getElem_mem inside'); rw [chosen] at chosenTyped
-      obtain ⟨rfl, bodyTyped⟩ := nu_inv chosenTyped
+      have bodyTyped := nu_inv chosenTyped
       have bodyObject : isObjectPattern body = true := by
         have := objects _ (List.getElem_mem inside'); rw [chosen] at this
         simpa [isObjectPattern, isObjectPatternList] using this
@@ -257,9 +262,9 @@ theorem encode_lawShape {source target : Pattern} (shape : LawShape ambientRepBl
         rw [List.map_map]; exact List.map_congr_left fun element _ => encode_liftBVars relabel here element
       simp only [List.map_cons, List.map_map]; rw [mapsEq]
       exact extrusion_equivalent (language := locatedCalc) (block := locatedBlock)
-        (by simpa [List.replicate_succ] using bodyLocated) othersLocated
+        (by simpa [List.replicate_succ] using bodyLocated) othersLocated binder
   case extrusionReverse binder members selected inside' originals erased =>
-      obtain ⟨rfl, bagTyped⟩ := nu_inv sourceTyped
+      have bagTyped := nu_inv sourceTyped
       have members' := bag_inv bagTyped
       have objects : ∀ element ∈ members, isObjectPattern element = true := by
         simpa [isObjectPattern, isObjectPatternList_iff] using sourceObject
@@ -275,6 +280,10 @@ theorem encode_lawShape {source target : Pattern} (shape : LawShape ambientRepBl
       have originalsLocated := located_members names frame hereTyped hereObject
         (fun e m => targetMembers e (List.mem_cons_of_mem _ m)) originalsObjects
       rw [encode_nu, encode_bag, encode_bag, List.map_cons, encode_nu]
+      refine .trans _ _ _ (relabel_equivalent (language := locatedCalc) (block := locatedBlock) (binder := binder)
+        (signature.bag_typed (rest := none) (elementsHaveType_iff.mpr (located_members names (frame.lift (.inl rfl))
+          hereShifted (shiftName_object hereObject) (fun e m => by simpa [List.replicate_succ] using members' e m)
+          objects)))) ?_
       apply Relation.EqvGen.symm
       refine .trans _ _ _ (extrusion_equivalent (language := locatedCalc) (block := locatedBlock)
         (by simpa [List.replicate_succ] using chosenLocated) originalsLocated) ?_
@@ -419,7 +428,7 @@ theorem encode_boundary {name body : Pattern} {binder : Option String}
       (encode relabel here (.apply "AAmb" [name, .apply "ANu" [.lambda binder body]]))
       (encode relabel here (.apply "ANu" [.lambda none (.apply "AAmb" [liftBVars 0 1 name, body])])) := by
   obtain ⟨nameTyped, contentTyped⟩ := amb_inv sourceTyped
-  obtain ⟨rfl, bodyTyped⟩ := nu_inv contentTyped
+  have bodyTyped := nu_inv contentTyped
   simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at sourceObject
   have signature : BlockSignature locatedCalc locatedBlock := locatedLanguage.toBlockSignature
   set outer := bound'
@@ -437,8 +446,8 @@ theorem encode_boundary {name body : Pattern} {binder : Option String}
   have liftedMarkerTyped : HasType locatedCalc free (nameType :: nameType :: outer) (liftBVars 0 1 marker) procType := by
     simpa using Mettapedia.GSLT.LanguageDef.RestrictionBlocks.lift_typed (language := locatedCalc)
       (inner := []) (inserted := [nameType]) (outer := nameType :: outer) markerTyped
-  have sourceIs : encode relabel here (.apply "AAmb" [name, .apply "ANu" [.lambda none body]]) =
-      .apply "LNu" [.lambda none (.collection .hashBag [marker, .apply "LNu" [.lambda none inner]] none)] := by
+  have sourceIs : encode relabel here (.apply "AAmb" [name, .apply "ANu" [.lambda binder body]]) =
+      .apply "LNu" [.lambda none (.collection .hashBag [marker, .apply "LNu" [.lambda binder inner]] none)] := by
     rw [encode_amb, encode_nu]; rfl
   set marker' : Pattern := .apply "LAmb" [shiftName (shiftName here), .bvar 0,
     rename (Nat.succ ∘ liftIndex 1 relabel) (liftBVars 0 1 name)] with markerIs'
@@ -457,7 +466,7 @@ theorem encode_boundary {name body : Pattern} {binder : Option String}
     (bag_swap_equiv markerTyped (signature.restrict_typed innerTyped))) ?_
   refine .trans _ _ _ (restrict_fill (language := locatedCalc) (block := locatedBlock)
     (extrusion_equivalent (language := locatedCalc) (block := locatedBlock) (others := [marker]) innerTyped
-      (Members.cons markerTyped Members.nil))) ?_
+      (Members.cons markerTyped Members.nil) binder)) ?_
   have bodyTyped' : HasType locatedCalc free (nameType :: nameType :: outer)
       (.collection .hashBag [inner, liftBVars 0 1 marker] none) procType :=
     signature.bag_typed (elementsHaveType_iff.mpr (pair_members innerTyped liftedMarkerTyped))
@@ -483,9 +492,20 @@ theorem encode_shape {source target : Pattern} (shape : AmbShape source target)
   cases shape with
   | law shape => exact encode_lawShape names frame hereTyped hereObject shape sourceTyped targetTyped sourceObject targetObject
   | boundary _ _ _ => exact encode_boundary names frame hereTyped sourceTyped sourceObject
-  | boundaryReverse _ _ _ =>
-      obtain ⟨rfl, -⟩ := nu_inv sourceTyped
-      exact Relation.EqvGen.symm _ _ (encode_boundary names frame hereTyped targetTyped targetObject)
+  | boundaryReverse name binder body =>
+      have signature : BlockSignature locatedCalc locatedBlock := locatedLanguage.toBlockSignature
+      have innerObject : isObjectPattern (.apply "AAmb" [liftBVars 0 1 name, body]) = true := by
+        simpa [isObjectPattern, isObjectPatternList] using sourceObject
+      have relabelled : ProcEquiv locatedCalc locatedBlock free (bound')
+          (encode relabel here (.apply "ANu" [.lambda binder (.apply "AAmb" [liftBVars 0 1 name, body])]))
+          (encode relabel here (.apply "ANu" [.lambda none (.apply "AAmb" [liftBVars 0 1 name, body])])) := by
+        rw [encode_nu, encode_nu]
+        exact relabel_equivalent (language := locatedCalc) (block := locatedBlock)
+          (located_typed names (frame.lift (.inl rfl))
+            (by simpa [List.replicate_succ] using shiftName_sorted nameType hereTyped) (shiftName_object hereObject)
+            (by simpa [List.replicate_succ] using nu_inv sourceTyped) innerObject)
+      exact .trans _ _ _ relabelled
+        (Relation.EqvGen.symm _ _ (encode_boundary names frame hereTyped targetTyped targetObject))
 
 end Located
 

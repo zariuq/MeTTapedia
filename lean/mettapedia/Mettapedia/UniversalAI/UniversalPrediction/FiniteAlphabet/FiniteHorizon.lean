@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.ENNReal.BigOperators
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Basic.ENNReal.BigOperators
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
 
 /-!
 # Finite-horizon relative entropy (Finite Alphabet)
@@ -11,6 +13,8 @@ This file is the finite-alphabet analogue of `UniversalPrediction/FiniteHorizon.
 We avoid full measure theory on `α^Nat` by using the induced finite-horizon `PMF (Fin n → α)`
 coming from `PrefixMeasure.prefixPMF` and defining expectations/relative entropy as finite sums.
 -/
+
+@[expose] public section
 
 noncomputable section
 

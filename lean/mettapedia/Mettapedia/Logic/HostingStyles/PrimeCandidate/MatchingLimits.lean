@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.MatchingEvaluator
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.DeterminedExactly
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.MatchingEvaluator
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.DeterminedExactly
 
 /-!
 # What the matching evaluator cannot host: beta, and steps beneath the root
@@ -48,6 +50,9 @@ Under the matching evaluator the extended probe has no rank
 (`matchingCandidate_not_rank`): a stored rule `c ⟶ c` makes a run step to
 itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

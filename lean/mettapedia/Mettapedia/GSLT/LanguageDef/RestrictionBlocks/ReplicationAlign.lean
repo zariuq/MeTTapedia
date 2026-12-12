@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExposure
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExposure
 
 /-!
 # Aligning canonical forms of blocks
@@ -13,6 +15,9 @@ Three facts that let canonical forms of blocks be compared in a larger frame:
 - **The block of a copy group has the canonical form of the replicated argument** (`normal_groupBlock`), the
   group's own restrictions innermost and the block's others next, as the copy test reads it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

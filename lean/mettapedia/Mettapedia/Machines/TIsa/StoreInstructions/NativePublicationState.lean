@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationFrame
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationFrame
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationInputs
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
+
+@[expose] public section
 
 /-!
 # Publication state outside the trial's writable areas
@@ -84,3 +88,5 @@ theorem input_protected (bank : Bank) (outside : External bank.region term map a
     fun j active => Outside.of_regions (masks j active) here⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePublicationState
+
+end

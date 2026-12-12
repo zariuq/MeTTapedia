@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
-import Mettapedia.Tools.CbvDestinationSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+public import Mettapedia.Tools.CbvDestinationSupport
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 64000000
@@ -39,3 +45,5 @@ theorem execution : observed false false = some ([num 4, text "outside"], [text 
   all_goals cbv
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedRootRuns.Good
+
+end

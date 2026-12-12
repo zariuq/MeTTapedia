@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedInvocationSegments
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMachineLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedInvocationSegments
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMachineLaws
 
 /-!
 # Event-free Need entry and finalization
@@ -8,6 +10,9 @@ These are actual protocol edges. Selecting a suspended producer and committing
 its cached answer emit no primitive invocation or authored effect themselves.
 The producer's separate execution retains those observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
 
 /-!
 # Soundness of the annotated calculus in the domain
@@ -45,6 +47,8 @@ universe, heads denoting types, and head equality (`ReadingValid.ofLevels`).
 **The soundness facts** of the relation's compatibility lemmas (`SoundnessFacts`)
 hold for every valid reading (`ReadingValid.soundnessFacts`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

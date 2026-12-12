@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Renaming
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Renaming
 
 /-!
 # Capture-avoiding substitution on raw terms
@@ -9,6 +11,8 @@ from Agda 2.8.0.2 `TypeChecking.Substitute.Class`, `lookupS` on `Lift` and
 The variable interface is `TypeChecking.Substitute.DeBruijn`. It preserves unreduced
 applications and is total on raw scoped syntax; it is not hereditary evaluation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

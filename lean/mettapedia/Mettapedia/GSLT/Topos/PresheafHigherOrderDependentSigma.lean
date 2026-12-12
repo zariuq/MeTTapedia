@@ -1,12 +1,14 @@
-import Mettapedia.TypeTheory.HigherOrderDependentSigma
-import Mettapedia.TypeTheory.CodomainFibrationComprehensionProfile
-import Mettapedia.TypeTheory.PresheafCodomainFoundation
-import Mettapedia.GSLT.Topos.PresheafPredicateMonoArrowEquivalence
-import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrder
-import Mettapedia.CategoryTheory.MonomorphismGenericObject
-import Mettapedia.TypeTheory.ProjectionIndexedCodomainComprehension
-import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismBaseChange
-import Mettapedia.TypeTheory.ProjectionIndexedElementaryToposComprehension
+module
+
+public import Mettapedia.TypeTheory.HigherOrderDependentSigma
+public import Mettapedia.TypeTheory.CodomainFibrationComprehensionProfile
+public import Mettapedia.TypeTheory.PresheafCodomainFoundation
+public import Mettapedia.GSLT.Topos.PresheafPredicateMonoArrowEquivalence
+public import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrder
+public import Mettapedia.CategoryTheory.MonomorphismGenericObject
+public import Mettapedia.TypeTheory.ProjectionIndexedCodomainComprehension
+public import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismBaseChange
+public import Mettapedia.TypeTheory.ProjectionIndexedElementaryToposComprehension
 
 /-!
 # The presheaf higher-order dependent sum language
@@ -22,6 +24,9 @@ Beck--Chevalley readouts retain their actual pullback-square hypothesis and
 the complete evaluation and abstraction comparisons. These results concern
 one presheaf category; no action on every elementary topos is inferred here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

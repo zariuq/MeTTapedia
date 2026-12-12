@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ClosedTheoryIsoClasses
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
+module
+
+public import Mettapedia.CategoryTheory.ClosedTheoryIsoClasses
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
 
 /-!
 # Closed theories with an internal conjunctive object
@@ -10,6 +12,8 @@ by two actual local squares. Compatible natural isomorphisms retain the
 supplied proposition-object comparison; their classes form a genuine
 category, with an actual forgetful functor to closed theory map classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -140,7 +144,7 @@ def mapSetoid (source target : ConjunctiveClosedTheory.{k}) : Setoid (Map source
     fun ⟨comparison⟩ => ⟨comparison.symm⟩,
     fun ⟨before⟩ ⟨after⟩ => ⟨before.trans after⟩⟩
 
-private theorem compose_compatible {source middle target : ConjunctiveClosedTheory.{k}}
+theorem compose_compatible {source middle target : ConjunctiveClosedTheory.{k}}
     {before before' : Map source middle} {after after' : Map middle target}
     (first : Nonempty (MapIso before before')) (second : Nonempty (MapIso after after')) :
     Nonempty (MapIso (Map.compose before after) (Map.compose before' after')) := by

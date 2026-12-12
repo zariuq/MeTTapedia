@@ -1,7 +1,35 @@
-import Mettapedia.Algorithms.Compression.PrototypeLearning
-import Mettapedia.Algorithms.Compression.PackedIntegerLiteral
-import Lean.Util.CollectAxioms
-import Lean.Data.Json.Printer
+module
+
+public import Mettapedia.Algorithms.Compression.PrototypeLearning
+public import Mettapedia.Algorithms.Compression.PackedIntegerLiteral
+public import Lean.Util.CollectAxioms
+public import Lean.Data.Json.Printer
+
+public meta import Mettapedia.Algorithms.Compression.PrototypeLearning
+import all Mettapedia.Algorithms.Compression.PrototypeLearning
+public meta import Mettapedia.Algorithms.Compression.PackedIntegerLiteral
+import all Mettapedia.Algorithms.Compression.PackedIntegerLiteral
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Check the declaration closure of the ordered reconstruction, stable-update
 and exact compact-literal laws. Native storage, floating schedules, codecs and
@@ -43,3 +71,5 @@ run_cmd do
     ("safeKernelDeclarations", toJson safe), ("theorems", toJson theorems),
     ("separateNonlogicalImplementations", toJson nonlogical),
     ("compilerOnlyNames", toJson compilerOnly)]).compress
+
+end

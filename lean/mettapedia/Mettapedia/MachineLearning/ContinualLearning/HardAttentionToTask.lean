@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Hard attention masks for continual learning
@@ -30,6 +32,8 @@ evidence of available plasticity.
 Attention-range assumptions are load-bearing: executable fixtures show that
 out-of-range cumulative attention can reverse or amplify a gradient.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

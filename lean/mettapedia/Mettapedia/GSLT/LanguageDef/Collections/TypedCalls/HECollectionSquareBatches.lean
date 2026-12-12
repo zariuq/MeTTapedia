@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareCalls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareCalls
 
 /-! The actual range frontier is converted to argument packets and numeric
 square calls occurrence by occurrence. Empty takes the stopped-argument route
 and remains a terminal occurrence until the collector filters it. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

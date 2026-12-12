@@ -6,9 +6,14 @@ conversion-free gate.  It changes only the root used for deterministic replay
 and records conversion-fuel exhaustion separately from ordinary rejection.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Pure.TraceAuthentication
-import Mettapedia.GSLT.LanguageDef.Pure.BetaLinearTraceChecker
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.GSLT.LanguageDef.Pure.TraceAuthentication
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaLinearTraceChecker
+public import MeTTailCore.Crypto.SHA256
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaTraceAuthentication
 
@@ -21,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef.PureBetaLinearTraceChecker
 
 abbrev Claim := Mettapedia.GSLT.LanguageDef.PureTraceAuthentication.Claim
 
-private def jsonEscapeChar : Char → String
+protected def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -29,22 +34,22 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | c => c.toString
 
-private def jsonString (value : String) : String :=
-  "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
+protected def jsonString (value : String) : String :=
+  "\"" ++ String.join (value.toList.map PureBetaTraceAuthentication.jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String := if value then "true" else "false"
+protected def jsonBool (value : Bool) : String := if value then "true" else "false"
 
-private def renderOptionNat : Option Nat → String
+protected def renderOptionNat : Option Nat → String
   | none => "null"
   | some value => toString value
 
-private def renderOptionBool : Option Bool → String
+def renderOptionBool : Option Bool → String
   | none => "null"
-  | some value => jsonBool value
+  | some value => PureBetaTraceAuthentication.jsonBool value
 
-private def renderOptionString : Option String → String
+protected def renderOptionString : Option String → String
   | none => "null"
-  | some value => jsonString value
+  | some value => PureBetaTraceAuthentication.jsonString value
 
 structure Verdict where
   id : String
@@ -58,7 +63,7 @@ structure Verdict where
   negativeClass : Option String
   deriving Repr
 
-private def unresolvedVerdict (claim : Claim) (message : String) : Verdict :=
+def unresolvedVerdict (claim : Claim) (message : String) : Verdict :=
   { id := claim.id
     subjectKind := claim.subjectKind
     subjectName := claim.subjectName
@@ -70,7 +75,7 @@ private def unresolvedVerdict (claim : Claim) (message : String) : Verdict :=
     expectedAccepted := claim.expectedAccepted
     negativeClass := claim.negativeClass }
 
-private def statusReason (claimedTerminal : Bool)
+def statusReason (claimedTerminal : Bool)
     (result : PureBetaLinearTraceChecker.ReplayResult)
     (terminal : CheckResult Nf) : String :=
   match result.status with
@@ -112,7 +117,7 @@ def checkClaim (claim : Claim) : Verdict :=
         expectedAccepted := claim.expectedAccepted
         negativeClass := claim.negativeClass }
 
-private def parseErrorVerdict (lineNumber : Nat) (line message : String) : Verdict :=
+def parseErrorVerdict (lineNumber : Nat) (line message : String) : Verdict :=
   { id := s!"line_{lineNumber}"
     subjectKind := "invalid"
     subjectName := "invalid"
@@ -123,19 +128,19 @@ private def parseErrorVerdict (lineNumber : Nat) (line message : String) : Verdi
     expectedAccepted := none
     negativeClass := none }
 
-private def renderVerdict (verdict : Verdict) : String :=
+def renderVerdict (verdict : Verdict) : String :=
   "{" ++
     "\"kind\":\"verdict\"," ++
     "\"root\":\"pure_beta\"," ++
-    "\"id\":" ++ jsonString verdict.id ++ "," ++
-    "\"subject_kind\":" ++ jsonString verdict.subjectKind ++ "," ++
-    "\"subject_name\":" ++ jsonString verdict.subjectName ++ "," ++
-    "\"accepted\":" ++ jsonBool verdict.accepted ++ "," ++
-    "\"first_illegal_step\":" ++ renderOptionNat verdict.firstIllegalStep ++ "," ++
-    "\"state_hash\":" ++ jsonString verdict.stateHash ++ "," ++
-    "\"reason\":" ++ jsonString verdict.reason ++ "," ++
+    "\"id\":" ++ PureBetaTraceAuthentication.jsonString verdict.id ++ "," ++
+    "\"subject_kind\":" ++ PureBetaTraceAuthentication.jsonString verdict.subjectKind ++ "," ++
+    "\"subject_name\":" ++ PureBetaTraceAuthentication.jsonString verdict.subjectName ++ "," ++
+    "\"accepted\":" ++ PureBetaTraceAuthentication.jsonBool verdict.accepted ++ "," ++
+    "\"first_illegal_step\":" ++ PureBetaTraceAuthentication.renderOptionNat verdict.firstIllegalStep ++ "," ++
+    "\"state_hash\":" ++ PureBetaTraceAuthentication.jsonString verdict.stateHash ++ "," ++
+    "\"reason\":" ++ PureBetaTraceAuthentication.jsonString verdict.reason ++ "," ++
     "\"expected_accepted\":" ++ renderOptionBool verdict.expectedAccepted ++ "," ++
-    "\"negative_class\":" ++ renderOptionString verdict.negativeClass ++
+    "\"negative_class\":" ++ PureBetaTraceAuthentication.renderOptionString verdict.negativeClass ++
   "}"
 
 structure BatchResult where
@@ -173,14 +178,14 @@ def renderManifest (input output : String) (verdicts : List Verdict) : String :=
     "\"conversion_free_accepted_rows\":2," ++
     "\"conversion_free_rejected_rows\":29," ++
     "\"conversion_free_verdict_sha256\":" ++
-      jsonString conversionFreeVerdictSha256 ++ "," ++
-    "\"input_sha256\":" ++ jsonString
+      PureBetaTraceAuthentication.jsonString conversionFreeVerdictSha256 ++ "," ++
+    "\"input_sha256\":" ++ PureBetaTraceAuthentication.jsonString
       (MeTTailCore.Crypto.SHA256.sha256Hex input) ++ "," ++
-    "\"output_sha256\":" ++ jsonString
+    "\"output_sha256\":" ++ PureBetaTraceAuthentication.jsonString
       (MeTTailCore.Crypto.SHA256.sha256Hex output) ++
   "}\n"
 
-private def writeOrCheck (mode path expected label : String) : IO UInt32 := do
+def writeOrCheck (mode path expected label : String) : IO UInt32 := do
   match mode with
   | "write" =>
       IO.FS.writeFile path expected

@@ -1,4 +1,6 @@
-import Mathlib.Data.Int.DivMod
+module
+
+public import Mathlib.Data.Int.DivMod
 
 /-!
 # Termination arithmetic for Sail integer helpers
@@ -7,6 +9,8 @@ The x86 model corrects truncating division using the remainder's sign. For a
 positive divisor this is Euclidean division. Halving strictly decreases the
 absolute value except at the two base cases used by its integer AND helper.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

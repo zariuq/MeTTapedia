@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperProgramBisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchangeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperProgramBisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchangeControls
 
 /-!
 # Contextual event congruence with actual native histories
@@ -10,6 +12,8 @@ contextual bisimilarity. Both execution orders compile to actual native
 two-event runs. The two initial event origins cannot be replaced by the
 single pending event of any one selected local program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

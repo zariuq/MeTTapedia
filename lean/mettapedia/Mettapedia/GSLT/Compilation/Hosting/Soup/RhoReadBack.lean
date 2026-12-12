@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoInstance
-import Mettapedia.GSLT.Compilation.Hosting.Soup.SourceBisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.ReactComparison
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoInstance
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.SourceBisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.ReactComparison
 
 /-!
 # The reflective calculus is the read-back of the soup semantics of its presentation
@@ -44,6 +46,9 @@ The members of a sealed term are sealed, and their canonical readings are the ca
 (`heats_sealed`); a reaction of soups and a step of the calculus are the same condition on members
 (`rhoTyped_reacts_iff`, `rho_step_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

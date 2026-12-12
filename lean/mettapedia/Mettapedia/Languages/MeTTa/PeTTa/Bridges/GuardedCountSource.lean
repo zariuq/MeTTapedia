@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturn
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturn
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
 
 /-!
 # Authored size-of-collapse entry for guarded nested queries
@@ -8,6 +10,9 @@ The size operand and collapse construct the real child destination and
 saved caller. Changing the leaf's result slot changes no source expression.
 The child worker retains every preparation equation and pending source scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

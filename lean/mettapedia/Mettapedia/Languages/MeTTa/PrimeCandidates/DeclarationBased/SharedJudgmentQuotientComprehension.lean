@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientInterpretation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientInterpretation
 
 /-!
 # Uniqueness of the admitted comprehension comparison
@@ -10,6 +12,9 @@ the inverse equations then determine its inverse. Consequently every
 qualified native family has the canonical quotient representation, without
 identifying distinct raw context objects or discarding source expressions.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

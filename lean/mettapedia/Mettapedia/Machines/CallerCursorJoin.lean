@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Closed callee cursors resume a caller's binding snapshot
@@ -15,6 +17,8 @@ caller transition summarizes its admitted continuation trace. Pointer transport,
 live native execution, intra-caller scheduling and authored source fuel remain
 separate C correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

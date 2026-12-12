@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+module
+
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
 
 /-!
 # Aligning MM0 proof declarations with a fixed logical specification
@@ -13,6 +15,8 @@ primitive terms and axioms are forbidden. An omitted specification definition
 body may be filled by any admitted body; a supplied body must match exactly
 in this resolved representation. No byte-format acceptance theorem is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Visible-depth boundary of keyed reflective normal forms
@@ -14,11 +17,14 @@ the visible depth selected at every contraction.  A single ambient-depth
 predicate is false.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def quoteResetFixture : ReflectivePresentationDecl where
+def quoteResetFixture : ReflectivePresentationDecl where
   name := "quote-reset-keyed-fixture"
   processSort := "Proc"
   nameSort := "Name"
@@ -30,15 +36,15 @@ private def quoteResetFixture : ReflectivePresentationDecl where
   -- Closed: a quotation resets the binder depth the keyed form observes.
   quoteScope := .closed
 
-private def quoteResetDepthKey (depth : Nat) : Pattern → Nat
+def quoteResetDepthKey (depth : Nat) : Pattern → Nat
   | .fvar "a" => if depth = 0 then 0 else 1
   | .fvar "b" => if depth = 0 then 1 else 0
   | pattern => Mettapedia.OSLF.MeTTaIL.PatternCode.patternCode pattern + 2
 
-private def quoteResetParallelPayload : Pattern :=
+def quoteResetParallelPayload : Pattern :=
   .collection .hashBag [.fvar "a", .fvar "b"] none
 
-private def quoteResetRedex : Pattern :=
+def quoteResetRedex : Pattern :=
   .apply quoteResetFixture.quoteConstructor
     [.apply quoteResetFixture.dropConstructor [quoteResetParallelPayload]]
 

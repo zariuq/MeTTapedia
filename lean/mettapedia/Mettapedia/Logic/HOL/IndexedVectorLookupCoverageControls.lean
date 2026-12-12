@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorLookupCoverage
-import Mettapedia.Logic.HOL.VectorChildArrayBoundaryControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorLookupCoverage
+public import Mettapedia.Logic.HOL.VectorChildArrayBoundaryControls
 
 /-!
 # Independent natural/list controls for bounded lookup coverage
@@ -9,6 +11,9 @@ arithmetic premises hold in the existing natural/list interpretation. A bound
 therefore yields a real scoped lookup for every list and position. End positions
 and replacing the element predicate by false are independently refuted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

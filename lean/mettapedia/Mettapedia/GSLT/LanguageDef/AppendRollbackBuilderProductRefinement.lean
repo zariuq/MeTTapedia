@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DelayedBindingStoreRefinement
-import Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DelayedBindingStoreRefinement
+public import Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation
+
+@[expose] public section
 
 /-!
 # Append/rollback builder product refinement
@@ -764,3 +768,5 @@ end Canaries
 #print axioms restore_roots_subset_admission
 
 end Mettapedia.GSLT.LanguageDef.AppendRollbackBuilderProductRefinement
+
+end

@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.CategoryTheory.Opposites
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualQuotient
+module
+
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.CategoryTheory.Opposites
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualQuotient
 
 /-!
 # Typed type and term fibres over typed context equations
@@ -11,6 +13,8 @@ first annotation. Universe joins earn transitivity, and typed functionality
 earns invariance under equivalent substitutions. No raw conversion admission
 is required to replace an annotation by a typed-equal representative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.Injective2
-import Mathlib.Algebra.Ring.Nat
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.Algebra.Injective2
+public import Mathlib.Algebra.Ring.Nat
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Quote-faithfulness obstruction for cost multiplication
@@ -20,6 +22,8 @@ nor the free monoid of event words can make flattening globally injective on
 factorizations.  For the writer monad of accounts the same fact is
 `WriterActionAdjunction.multiplication_not_injective`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
 

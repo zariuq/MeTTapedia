@@ -23,7 +23,13 @@ AbstractNode → Pattern → syntax classifier
 - TypeSynthesis.lean: langOSLF, langNativeType, NativeTypeOf
 -/
 
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+module
+
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public meta import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Typing
 
@@ -248,14 +254,14 @@ def mkApp2 (fname : String) (d1 d2 res : String)
 /-! ### Sort Examples -/
 
 -- "house" : N
-private def house_tree := mkLeaf "house" "N"
+def house_tree := mkLeaf "house" "N"
 -- UseN(house) : CN
-private def useN_house := mkApp1 "UseN" "N" "CN" house_tree
+def useN_house := mkApp1 "UseN" "N" "CN" house_tree
 -- DetCN(the, UseN(house)) : NP
-private def theHouse := mkApp2 "DetCN" "Det" "CN" "NP"
+def theHouse := mkApp2 "DetCN" "Det" "CN" "NP"
   (mkLeaf "the_Det" "Det") useN_house
 -- PredVP(theHouse, UseV(walk)) : Cl
-private def theHouseWalks := mkApp2 "PredVP" "NP" "VP" "Cl"
+def theHouseWalks := mkApp2 "PredVP" "NP" "VP" "Cl"
   theHouse (mkApp1 "UseV" "V" "VP" (mkLeaf "walk_V" "V"))
 
 -- Sort assignments
@@ -275,19 +281,19 @@ theorem sorts_differ_NP_Cl : gfNodeCategory theHouse ≠ gfNodeCategory theHouse
 /-! ### Syntax-classification examples -/
 
 -- Syntax class: "is a CN built by UseN"
-private def useN_SyntaxType : GFSyntaxType :=
+def useN_SyntaxType : GFSyntaxType :=
   gfConstructorSyntaxType "CN" "UseN"
 
 -- Syntax class: "is a CN built by AdjCN"
-private def adjCN_SyntaxType : GFSyntaxType :=
+def adjCN_SyntaxType : GFSyntaxType :=
   gfConstructorSyntaxType "CN" "AdjCN"
 
 -- Syntax class: "is an NP built by DetCN"
-private def detCN_SyntaxType : GFSyntaxType :=
+def detCN_SyntaxType : GFSyntaxType :=
   gfConstructorSyntaxType "NP" "DetCN"
 
 -- Syntax class: "is a Cl built by PredVP"
-private def predVP_SyntaxType : GFSyntaxType :=
+def predVP_SyntaxType : GFSyntaxType :=
   gfConstructorSyntaxType "Cl" "PredVP"
 
 -- Classification: UseN(house) has the UseN syntax shape.
@@ -321,24 +327,24 @@ an OSLF distinction when the equation theory identifies those representatives.
 
 -- Parse 1: the old man walks
 -- DetCN(the, AdjCN(PositA(old), UseN(man))) + PredVP(_, UseV(walk))
-private def parse1_cn := mkApp2 "AdjCN" "AP" "CN" "CN"
+def parse1_cn := mkApp2 "AdjCN" "AP" "CN" "CN"
   (mkApp1 "PositA" "A" "AP" (mkLeaf "old" "A"))
   (mkApp1 "UseN" "N" "CN" (mkLeaf "man" "N"))
-private def parse1_np := mkApp2 "DetCN" "Det" "CN" "NP"
+def parse1_np := mkApp2 "DetCN" "Det" "CN" "NP"
   (mkLeaf "the_Det" "Det") parse1_cn
-private def parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
+def parse1 := mkApp2 "PredVP" "NP" "VP" "Cl"
   parse1_np (mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V"))
 
 -- Parse 2: the old man the boats
 -- DetCN(the, UseN(old)) + PredVP(_, ComplSlash(SlashV2a(man), DetCN(the, UseN(boat))))
-private def parse2_cn := mkApp1 "UseN" "N" "CN" (mkLeaf "old" "N")
-private def parse2_np := mkApp2 "DetCN" "Det" "CN" "NP"
+def parse2_cn := mkApp1 "UseN" "N" "CN" (mkLeaf "old" "N")
+def parse2_np := mkApp2 "DetCN" "Det" "CN" "NP"
   (mkLeaf "the_Det" "Det") parse2_cn
-private def parse2_obj := mkApp2 "DetCN" "Det" "CN" "NP"
+def parse2_obj := mkApp2 "DetCN" "Det" "CN" "NP"
   (mkLeaf "the_Det" "Det") (mkApp1 "UseN" "N" "CN" (mkLeaf "boat" "N"))
-private def parse2_vp := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
+def parse2_vp := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
   (mkApp1 "SlashV2a" "V2" "VPSlash" (mkLeaf "man" "V2")) parse2_obj
-private def parse2 := mkApp2 "PredVP" "NP" "VP" "Cl" parse2_np parse2_vp
+def parse2 := mkApp2 "PredVP" "NP" "VP" "Cl" parse2_np parse2_vp
 
 -- Both parses have the same top-level sort (Cl)
 theorem both_parses_sort_Cl :
@@ -508,9 +514,9 @@ At the abstract syntax level, this means:
 -/
 
 /-- VP built from intransitive verb: constructor is "UseV" -/
-private def useV_walk := mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V")
+def useV_walk := mkApp1 "UseV" "V" "VP" (mkLeaf "walk" "V")
 /-- VP built from transitive verb + object: constructor is "ComplSlash" -/
-private def complSlash_love_her := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
+def complSlash_love_her := mkApp2 "ComplSlash" "VPSlash" "NP" "VP"
   (mkApp1 "SlashV2a" "V2" "VPSlash" (mkLeaf "love" "V2"))
   (mkLeaf "her" "NP")
 

@@ -1,7 +1,9 @@
-import Mettapedia.Enactive.Bennett2023
-import Mettapedia.Enactive.Razor
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Tactic.DeriveFintype
+module
+
+public import Mettapedia.Enactive.Bennett2023
+public import Mettapedia.Enactive.Razor
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Uniform future tasks and Bennett generalization optimality
@@ -28,6 +30,8 @@ selected by an optimal proxy must maximize weakness.  The proxy itself need
 not be literally a function of weakness; it may, for example, break a tie
 between equally weak maxima.  A finite counterexample records this distinction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

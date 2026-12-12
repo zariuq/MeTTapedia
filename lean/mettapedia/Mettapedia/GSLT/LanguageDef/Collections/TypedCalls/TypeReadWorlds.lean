@@ -1,6 +1,11 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameEffects
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameEffects
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Extending private coordinates after unequal allocation histories
@@ -11,6 +16,9 @@ reads admit an extension of the previous coordinate map that preserves all
 retained names. This extends the existing fresh-candidate theorem; it does
 not replace the query semantics or equate the complete allocation states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -263,8 +271,7 @@ theorem allocated_firstChoice (world : RetainedTypePayloads.ExternalView)
     retained_term_unchanged previous next live agrees expected expectedCovered, ← carried] at step
   exact step
 
-open private atomVariables_eq_typeVars atomListVariables_eq_typeVarsList
-  from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars atomListVariables_eq_typeVarsList)
 
 theorem list_rename_agrees (first second : Equiv.Perm String) (atoms : List Atom)
     (same : ∀ name ∈ atomListVariables atoms, first name = second name) :

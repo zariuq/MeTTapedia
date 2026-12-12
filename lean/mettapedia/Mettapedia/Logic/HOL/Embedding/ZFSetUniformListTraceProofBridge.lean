@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListProofConsumption
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTermInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListProofConsumption
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTermInterpretation
 
 /-!
 # The retained map-fusion proof consumed by contextual identity
@@ -16,6 +18,9 @@ This construction neither rebuilds map fusion semantically nor identifies a
 compiled native proof term with the source proof.  Native attachment requires
 an additional typed proof-term interpretation and commuting theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

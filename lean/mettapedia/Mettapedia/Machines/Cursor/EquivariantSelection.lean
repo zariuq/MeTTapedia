@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.MapFold
-import Mathlib.Logic.Equiv.Bool
+module
+
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Logic.Equiv.Bool
 
 /-!
 # Selection, symmetry, and the scope of commitment
@@ -21,6 +23,8 @@ This is a concrete law failure, not an inference merely from the absence of a
 monad morphism. These are finite pure controls; effects and resource consumption
 require their own state semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

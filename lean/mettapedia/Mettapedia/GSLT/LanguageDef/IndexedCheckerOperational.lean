@@ -1,8 +1,10 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.FiberedCategory.Cartesian
-import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.LanguageDef.CheckerGSLT
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
+public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.LanguageDef.CheckerGSLT
 
 /-!
 # Indexed operational diagrams of certificate checkers
@@ -21,6 +23,8 @@ semantic authority from operational replay.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKIndexedOperational`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKGSLT.Indexed`; it is now `Mettapedia.GSLT.LanguageDef.CheckerGSLT.Indexed`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CheckerGSLT.Indexed
 

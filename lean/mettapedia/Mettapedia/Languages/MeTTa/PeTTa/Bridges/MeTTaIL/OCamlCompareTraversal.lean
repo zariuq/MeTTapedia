@@ -1,13 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareScalars
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareStructure
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareVariantValues
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareStringValues
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareShapes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareScalars
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareStructure
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareVariantValues
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareStringValues
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareShapes
 
 /-! One mutual value/field traversal executes the independent source
 comparison on the loaded target service. Recursive structures, source
 refusals and the first encountered functional fault share this theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Translation.CalculusSimulation
+module
+
+public import Mettapedia.Languages.MM0.Translation.CalculusSimulation
 
 /-!
 # The weight of a certificate, from the weights of its judgments
@@ -13,6 +15,9 @@ derivation gives `proofWeight_erase_le`: the certificate of a derivation weighs 
 So the size of a certificate is governed by the judgments it proves, and a bound on those
 judgments is a bound on the certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

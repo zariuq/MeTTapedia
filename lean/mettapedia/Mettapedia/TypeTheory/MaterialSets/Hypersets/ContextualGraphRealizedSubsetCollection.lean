@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedFullness
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedFullness
 
 /-!
 # Ordinary Subset Collection in the varying realized graph model
@@ -9,6 +11,8 @@ ranges over all actual future arrows. The constructed receipt-function
 catalogue validates this schema without a powerset or erased witness
 selection principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

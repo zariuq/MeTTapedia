@@ -1,11 +1,16 @@
-import Mettapedia.Languages.Maude.ConditionalMaxNormalization
-import Mettapedia.Languages.Maude.EquationalInterpretation
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxNormalization
+public import Mettapedia.Languages.Maude.EquationalInterpretation
 
 /-! The BOOL prelude instantiated at the Nat and Bool sorts of conditional
 max. Boolean-ring equations and AC attributes remain explicit. Polymorphic
 branch and equality symbols have separate declaration identities per sort;
 equality hooks compare constructor normal forms, not an assumed equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -82,7 +87,7 @@ def finish (label : String) (arguments : List (Option Value)) : Option Value :=
   | "BOOL.ne.Bool", [some (.boolean first), some (.boolean second)] => some (.boolean (decide (first ≠ second)))
   | _, _ => finishValue label arguments
 
-private theorem finish_sorted (declaration : Operator) (member : declaration ∈ signature.operators)
+theorem finish_sorted (declaration : Operator) (member : declaration ∈ signature.operators)
     (arguments : List (Option Value)) (typed : List.Forall₂ FitsSort arguments declaration.arguments) :
     FitsSort (finish declaration.id arguments) declaration.result := by
   rcases List.mem_append.mp member with original | imported

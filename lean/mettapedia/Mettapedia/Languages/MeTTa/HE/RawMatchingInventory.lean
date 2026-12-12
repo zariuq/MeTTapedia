@@ -1,11 +1,16 @@
-import Mathlib.Data.List.ProdSigma
-import Mathlib.Data.List.Sections
-import Mettapedia.Languages.MeTTa.HE.RawBindingKey
+module
+
+public import Mathlib.Data.List.ProdSigma
+public import Mathlib.Data.List.Sections
+public import Mettapedia.Languages.MeTTa.HE.RawBindingKey
 
 /-! Finite record inventories for raw matching keys. Existing duplicate
 assignments are retained verbatim. An assignment can replace a value or
 append a previously unknown name, but neither operation increases the
 number of duplicate name slots in a record. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

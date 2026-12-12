@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
-import Mettapedia.Computability.WordTemplateMachine
-import Mettapedia.GSLT.LanguageDef.ProofSystemExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+public import Mettapedia.Computability.WordTemplateMachine
+public import Mettapedia.GSLT.LanguageDef.ProofSystemExecution
+
+@[expose] public section
 
 /-!
 # Executed framing and assembly of original certificate fields
@@ -1319,13 +1323,21 @@ private theorem halt_eq (result : List Alphabet) :
   funext key
   cases key <;> simp
 
+/-- The assembler starts with empty scratch stacks and returns the result in
+its designated output stack. -/
+theorem boundary_configurations (input : List (Option Alphabet)) (result : List Alphabet) :
+    initList machine input = config (some .start) none input [] [] ∧
+      haltList machine result = config none none [] [] result :=
+  ⟨init_eq input, halt_eq result⟩
+
 /-- The concrete assembler realizes the original binary list writer on every
 framed vector, in linear time including final ordering and the status marker. -/
 def outputs (words : List (List Alphabet)) :
     TM2OutputsInTime machine (Indexed.frame words) (some ((1 : Alphabet) :: wire words))
       (3 * (Indexed.frame words).length + 4) := by
   change EvalsToInTime _ (initList machine _) (some (haltList machine _)) _
-  rw [init_eq, halt_eq]
+  rw [(boundary_configurations (Indexed.frame words) (1 :: wire words)).1,
+    (boundary_configurations (Indexed.frame words) (1 :: wire words)).2]
   have ran := start_run words [] [] none
   have count : words.length ≤ (Indexed.frame words).length := by
     rw [Indexed.frame_length]
@@ -1344,7 +1356,8 @@ def outputs (words : List (List Alphabet)) :
 def unterminatedOutputs (word : List Alphabet) (nonempty : word ≠ []) :
     TM2OutputsInTime machine (word.map some) (some [(0 : Alphabet)]) (2 * word.length + 4) := by
   change EvalsToInTime _ (initList machine _) (some (haltList machine _)) _
-  rw [init_eq, halt_eq]
+  rw [(boundary_configurations (word.map some) [0]).1,
+    (boundary_configurations (word.map some) [0]).2]
   exact start_unterminated word nonempty
 
 /-- A realization for any original codec charges its complete encoded fields.

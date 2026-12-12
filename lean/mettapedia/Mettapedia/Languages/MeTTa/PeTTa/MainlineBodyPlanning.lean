@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
-import Mettapedia.Logic.LP.FiniteNameFloor
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
+public import Mettapedia.Logic.LP.FiniteNameFloor
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Source body mode and eta completion in PeTTa clauses
@@ -11,6 +13,8 @@ applicable, looks at the return shape *after* body preparation, and can
 change the compiled input arity without changing the body-mode decision.
 Arity coordinates do not count the Prolog result argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

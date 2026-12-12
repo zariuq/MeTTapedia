@@ -6,9 +6,14 @@ Purpose: Inhabit the complete scheduled retained-head rejection and its
   positive internal live continuation from one literal root program.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallPrefilterBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootScheduledSelectionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallPrefilterBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootScheduledSelectionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledRejectionReachabilityRegression
 
@@ -454,7 +459,7 @@ private theorem pCandidateBank :
 
 /-! ## Exact executable scan and source cursor -/
 
-private def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
+def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
   resolveAlts
     (initialOpenConf.persistent.world.resolutionCandidates "p" 2)
     queryArgs queryArgs okAtom [] [] initialOpenConf.control.qterm
@@ -512,7 +517,7 @@ private theorem initialBelow :
     specializationGoalsVars, specializationGoalVars, resolutionSubstVars,
     queryArgs, leftAtom, rightAtom, okAtom, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom.vars] at member
 
-private def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause queryArgs queryArgs okAtom [] [] okAtom 0 1
     selectedExecutable
 
@@ -527,11 +532,11 @@ private def liveCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
 private def selectedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt queryArgs queryArgs okAtom [] [] okAtom 1 0 selectedExecutable
 
-private def rejectedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def rejectedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt queryArgs queryArgs okAtom [] [] okAtom 1 1
     jointlyRejectedExecutable
 
-private def liveAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def liveAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt queryArgs queryArgs okAtom [] [] okAtom 1 2 liveExecutable
 
 theorem selectedCopied_body_empty : selectedCopied.body = [] := by
@@ -590,18 +595,18 @@ private theorem pScanNonempty : pPending.branches ≠ [] := by
   rw [pPending, pScanExact]
   exact List.cons_ne_nil _ _
 
-private def selectedPrepared : ClauseBranch :=
+def selectedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation queryTerms [] 0
     selectedVersion
 
-private def rejectedPrepared : ClauseBranch :=
+def rejectedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation queryTerms [] 0
     jointlyRejectedVersion
 
-private def hiddenPrepared : ClauseBranch :=
+def hiddenPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation queryTerms [] 1 hiddenVersion
 
-private def livePrepared : ClauseBranch :=
+def livePrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation queryTerms [] 1 liveVersion
 
 private theorem pOpenedRemaining :
@@ -1025,7 +1030,7 @@ private theorem selectedFrontierShape
       subst entered
       exact False.elim (clash ⟨[], selectedResolves⟩)
 
-private def rootScope : CutScopeId := 0
+def rootScope : CutScopeId := 0
 
 /-- The literal four-occurrence program enters and activates `selected` with
 the source-only `hidden` occurrence still present between the retained
@@ -1180,7 +1185,7 @@ theorem selected_root_activation_retains_asymmetric_tail
   · exact pOpenedRemaining
   · simpa using facts.sourceSteps
 
-private def postSelectedCursor : PreparedCursor :=
+def postSelectedCursor : PreparedCursor :=
   (openedFor initialSession "p" queryTerms []).cursor.advance
     selectedPrepared [rejectedPrepared, hiddenPrepared, livePrepared]
 
@@ -1743,13 +1748,13 @@ copies of the successful source clause.  Its first answer therefore exposes
 the second copy as a genuinely reachable scheduled success, rather than
 assuming `ScheduledSuccessfulHeadRelates` as an input. -/
 
-private def secondSelectedVersion : VersionedClause :=
+def secondSelectedVersion : VersionedClause :=
   (Database.empty.assertz selectedReference).allocate selectedReference
 
-private def doubleSelectedDatabase : Database :=
+def doubleSelectedDatabase : Database :=
   (Database.empty.assertz selectedReference).assertz selectedReference
 
-private def doubleSelectedWorld : PWorld :=
+def doubleSelectedWorld : PWorld :=
   (((default : PWorld).reindexClauses.appendProgClause
     ("p", selectedExecutable)).appendProgClause ("p", selectedExecutable))
 
@@ -1759,12 +1764,12 @@ private theorem doubleSelectedDatabase_relates_world :
   have second := first.assertz selectedClauseAgrees
   simpa [doubleSelectedDatabase, doubleSelectedWorld] using second
 
-private def doubleSelectedSession : Session :=
+def doubleSelectedSession : Session :=
   { resolver :=
       { database := doubleSelectedDatabase
         nextFresh := 0 } }
 
-private def doubleSelectedOpenConf : OpenConf :=
+def doubleSelectedOpenConf : OpenConf :=
   { persistent :=
       { world := doubleSelectedWorld
         counter := 0 }
@@ -1851,11 +1856,11 @@ private theorem doubleSelected_candidateBank :
       .cons (head := firstHead) firstEncoding firstBody
         (.cons (head := secondHead) secondEncoding secondBody .nil)⟩
 
-private def firstSelectedPrepared : ClauseBranch :=
+def firstSelectedPrepared : ClauseBranch :=
   preparedBranchOf doubleSelectedDatabase.generation queryTerms [] 0
     selectedVersion
 
-private def secondSelectedPrepared : ClauseBranch :=
+def secondSelectedPrepared : ClauseBranch :=
   preparedBranchOf doubleSelectedDatabase.generation queryTerms [] 0
     secondSelectedVersion
 

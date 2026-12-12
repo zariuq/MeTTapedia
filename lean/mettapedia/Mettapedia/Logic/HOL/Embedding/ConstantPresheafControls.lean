@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ConstantPresheafInterpretation
-import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
-import Mettapedia.TypeTheory.HostChoiceContextualPresheafControls
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ConstantPresheafInterpretation
+public import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
+public import Mettapedia.TypeTheory.HostChoiceContextualPresheafControls
 
 /-!
 # A classical hyperset HOL fragment in a nonclassical presheaf host
@@ -17,6 +19,9 @@ that metatheoretic dependency or to prove the consistency of arbitrary Prime
 assemblies. An empty ambient presheaf also remains outside the inhabited HOL
 sorts on which the supplied choice operates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayUniverseModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayUniverseModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
 
 /-!
 # A cumulative universe model for replay interpretation
@@ -12,6 +14,9 @@ chosen ground interpretation must inhabit the bottom universe. Both Pi and
 Sigma use the actual maximum-level rule, and identity codes inhabit every
 universe level.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

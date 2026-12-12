@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationControlSelection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationControlSelection
 
 /-! # Checking a frame transfer with the register names written by its producer
 
@@ -6,6 +8,9 @@ Read the operands and continuation from the candidate's left side. Both sides
 must reconstruct from these same distinct registers. The rule name is preserved
 in the source table and does not participate in this unlabelled observation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
@@ -14,11 +19,11 @@ structure Registers (n : Nat) where
   args : Fin n → String
   outer : String
 
-private def fvar? : Pattern → Option String
+def fvar? : Pattern → Option String
   | .fvar x => some x
   | _ => none
 
-private def fromFields (n : Nat) (fields : List Pattern) (k : Pattern) : Option (Registers n) := do
+def fromFields (n : Nat) (fields : List Pattern) (k : Pattern) : Option (Registers n) := do
   let names ← fields.mapM fvar?
   if size : names.length = n then
     return ⟨fun i => names[i.val]'(size.symm ▸ i.isLt), ← fvar? k⟩

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Contextual assignments use the existing intrinsic binding syntax
@@ -14,6 +16,8 @@ size. It does not limit the variable supply of the general calculus or supply
 a higher-order unification algorithm. Frame extension and the common raw-ABT
 representation are separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

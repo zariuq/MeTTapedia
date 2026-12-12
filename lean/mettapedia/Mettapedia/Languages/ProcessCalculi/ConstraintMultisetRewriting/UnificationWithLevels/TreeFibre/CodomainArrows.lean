@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainDecompose
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainDecompose
 
 /-!
 # Equations between arrow codes with codomains, decided
@@ -27,6 +29,9 @@ its chain of declarations (`inArrowsCod_of_arrows`), and the flex–rigid fragme
   greatest lower bound; **decided** (`arrowsCod_decided`): at some budget and every larger one, a principal answer or a
   certified refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

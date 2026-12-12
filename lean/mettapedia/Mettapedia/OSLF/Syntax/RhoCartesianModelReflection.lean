@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelReflection
-import Mettapedia.OSLF.Syntax.RhoCartesianModelOrthogonality
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelReflection
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelOrthogonality
 
 /-!
 # Cartesian reflection for the authored rho substitution category
@@ -8,6 +10,9 @@ The generic reflection is instantiated on the name/process context category
 of the reflective rho presentation. Its universal property applies to every
 set-valued interpretation of those authored contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,7 +23,7 @@ open Mettapedia.OSLF.Binding.RhoCartesianContextModels
 open Mettapedia.OSLF.CartesianContextModels
 open Mettapedia.OSLF.FormalFiniteLimits (CovariantPresheaf)
 
-private instance : CategoryTheory.Limits.HasFiniteProducts Contexts :=
+instance : CategoryTheory.Limits.HasFiniteProducts Contexts :=
   CategoryTheory.hasFiniteProducts_of_has_binary_and_terminal
 
 noncomputable def rhoCartesianReflection :

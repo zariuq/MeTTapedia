@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedRoots
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedRoots
 
 /-!
 # Guarded borrowed readback, collection, cloning and release
@@ -8,6 +10,8 @@ existing ones. A lost lease or mismatched lifetime returns invalidation,
 never a completed empty read. Retention and authority are checked separately.
 This is a sequential model boundary, not a native allocator or C proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +48,7 @@ theorem read_current (region : RequestBorrow.Region Provider (Address Provider R
     (authorized : Authorized frontier holder handle) (current : stamp handle = region.stamp) :
     read region frontier holder handle paths = .rows (RequestBorrow.observe region.heap paths) := by
   change authorizedB frontier holder handle = true at authorized
-  simp only [read, if_pos authorized, RequestBorrow.read, if_pos current]
+  simp only [read, ite_eq_left authorized, RequestBorrow.read, ite_eq_left current]
 
 theorem read_without_authority (region : RequestBorrow.Region Provider (Address Provider Resource) Value)
     (frontier : Frontier Provider Resource Holder) (holder : Holder)
@@ -52,7 +56,7 @@ theorem read_without_authority (region : RequestBorrow.Region Provider (Address 
     (denied : ¬ Authorized frontier holder handle) :
     read region frontier holder handle paths = .invalidated := by
   change ¬ authorizedB frontier holder handle = true at denied
-  simp only [read, if_neg denied]
+  simp only [read, ite_eq_right denied]
 
 theorem read_wrong_generation (region : RequestBorrow.Region Provider (Address Provider Resource) Value)
     (frontier : Frontier Provider Resource Holder) (holder : Holder)
@@ -62,7 +66,7 @@ theorem read_wrong_generation (region : RequestBorrow.Region Provider (Address P
   have stale : stamp handle ≠ region.stamp := fun same => different (congrArg RequestBorrow.Stamp.epoch same)
   by_cases authorized : Authorized frontier holder handle
   · change authorizedB frontier holder handle = true at authorized
-    simp only [read, if_pos authorized, RequestBorrow.read, if_neg stale]
+    simp only [read, ite_eq_left authorized, RequestBorrow.read, ite_eq_right stale]
   · exact read_without_authority region frontier holder handle paths authorized
 
 theorem read_wrong_provider (region : RequestBorrow.Region Provider (Address Provider Resource) Value)
@@ -73,7 +77,7 @@ theorem read_wrong_provider (region : RequestBorrow.Region Provider (Address Pro
   have stale : stamp handle ≠ region.stamp := fun same => different (congrArg RequestBorrow.Stamp.identity same)
   by_cases authorized : Authorized frontier holder handle
   · change authorizedB frontier holder handle = true at authorized
-    simp only [read, if_pos authorized, RequestBorrow.read, if_neg stale]
+    simp only [read, ite_eq_left authorized, RequestBorrow.read, ite_eq_right stale]
   · exact read_without_authority region frontier holder handle paths authorized
 
 theorem read_survives_collection (region : RequestBorrow.Region Provider (Address Provider Resource) Value)
@@ -86,7 +90,7 @@ theorem read_survives_collection (region : RequestBorrow.Region Provider (Addres
     read {region with heap := collect region.heap (BorrowedRoots.roots frontier)} frontier holder handle paths =
       .rows (RequestBorrow.observe region.heap paths) := by
   change authorizedB frontier holder handle = true at authorized
-  simp only [read, if_pos authorized, RequestBorrow.read, if_pos current]
+  simp only [read, ite_eq_left authorized, RequestBorrow.read, ite_eq_left current]
   congr 1
   have checked : RequestBorrow.retentionCheck region.heap (BorrowedRoots.roots frontier) [handle] = true :=
     (RequestBorrow.retentionCheck_iff _ _ _).mpr ⟨valid, by
@@ -111,7 +115,7 @@ theorem read_after_immutable_growth
     read current frontier holder handle paths = .rows (RequestBorrow.observe origin.heap paths) := by
   change authorizedB frontier holder handle = true at authorized
   unfold read
-  rw [if_pos authorized, RequestBorrow.read_exact history _ issued stillCurrent allocated]
+  rw [ite_eq_left authorized, RequestBorrow.read_exact history _ issued stillCurrent allocated]
 
 theorem cloned_owner_survives_original_release (frontier : Frontier Provider Resource Holder)
     (lease : Lease Provider Resource Holder) (target : Holder)

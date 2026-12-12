@@ -1,4 +1,6 @@
-import Mathlib.Logic.Small.Defs
+module
+
+public import Mathlib.Logic.Small.Defs
 
 /-!
 # Controls for reading universe levels
@@ -13,6 +15,8 @@ level quantified and the type a member of the level's universe.
 `small_self` (Mathlib) is the same fact up to equivalence; its level enters through the level
 argument of the constant `Small`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

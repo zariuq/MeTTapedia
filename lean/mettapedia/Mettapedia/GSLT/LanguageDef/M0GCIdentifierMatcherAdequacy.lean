@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplayCanary
-import Mettapedia.GSLT.LanguageDef.M0GCPhysicalTemplateAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplayCanary
+public import Mettapedia.GSLT.LanguageDef.M0GCPhysicalTemplateAdequacy
 
 /-!
 # Semantic specification of the M0GC term-identifier matcher
@@ -22,6 +24,9 @@ or wire-layout decision.  The adequacy result is stated through decoded
 templates and loaded term meanings so an optimized generated matcher can
 replace this mechanism without changing its semantic obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

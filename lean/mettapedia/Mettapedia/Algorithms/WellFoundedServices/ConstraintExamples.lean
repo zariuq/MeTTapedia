@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
 
 /-!
 # Constraint planning: choosing package versions
@@ -11,6 +13,8 @@ Positive controls: a plan found with either strategy, and a refutation of the
 tightened problem that the checker accepts. Negative controls: certificates the
 checker rejects, and a plan that is not a solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

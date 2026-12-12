@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
 
 /-!
 # Set rules modulo the set laws at every boundary
@@ -35,6 +37,9 @@ A quantified premise whose body steps has one witness per element, and the copie
 labels that look under a rule's premises can tell the copies apart, rule labels cannot. The forms keep every label when
 no quantified premise's body steps (`deep`), and the rule labels otherwise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -215,6 +220,123 @@ theorem applyBindingsScoped_object {lhs : Pattern} {bindings : Bindings} {rests 
         · obtain ⟨original, inside, rfl⟩ := List.mem_map.mp inRest
           simp only [IsObject, Mettapedia.GSLT.LanguageDef.WellSorted.isObjectPattern_liftBVars]
           exact restMembers original inside
+        · exact restMembers element inRest
+
+/-- A value moved between depths stays an object term. -/
+theorem object_moveBVars {capture use : ℕ} {value moved : Pattern} (object : IsObject value)
+    (found : moveBVars capture use value = some moved) : IsObject moved := by
+  unfold moveBVars at found
+  split at found
+  · cases found
+    simpa only [IsObject, Mettapedia.GSLT.LanguageDef.WellSorted.isObjectPattern_liftBVars] using object
+  · rw [← Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?_eq_some_iff.mp found] at object
+    simpa only [IsObject, Mettapedia.GSLT.LanguageDef.WellSorted.isObjectPattern_liftBVars] using object
+
+/-- What a list instantiates to by the capture convention: instances of its patterns. -/
+theorem mem_of_applyBindingsMovedList? {lhs : Pattern} {bindings : Bindings} {depth : ℕ} :
+    ∀ {patterns images : List Pattern}, applyBindingsMovedList? lhs bindings depth patterns = some images →
+      ∀ image ∈ images, ∃ pattern ∈ patterns, applyBindingsMoved? lhs bindings depth pattern = some image
+  | [], images, found, image, member => by
+      simp only [applyBindingsMovedList?, Option.some.injEq] at found
+      subst found
+      cases member
+  | pattern :: patterns, images, found, image, member => by
+      simp only [applyBindingsMovedList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨head, headFound, tail, tailFound, rfl⟩ := found
+      rcases List.mem_cons.mp member with rfl | later
+      · exact ⟨pattern, List.mem_cons_self, headFound⟩
+      · obtain ⟨other, inside, otherFound⟩ := mem_of_applyBindingsMovedList? tailFound image later
+        exact ⟨other, List.mem_cons_of_mem _ inside, otherFound⟩
+
+/-- **A schema of kept captures instantiates, by the capture convention, to an object term.** -/
+theorem applyBindingsMoved?_object {lhs : Pattern} {bindings : Bindings} {rests : List String}
+    (kept : Kept rests bindings) :
+    ∀ (pattern : Pattern) (depth : ℕ) {instance_ : Pattern}, objectSchema rests pattern = true →
+      applyBindingsMoved? lhs bindings depth pattern = some instance_ → IsObject instance_ := by
+  intro pattern
+  induction pattern using Pattern.inductionOn with
+  | hbvar index =>
+    intro depth instance_ _ found
+    simp only [applyBindingsMoved?, Option.some.injEq] at found
+    subst found
+    rfl
+  | hfvar name =>
+    intro depth instance_ _ found
+    simp only [applyBindingsMoved?] at found
+    split at found
+    · rename_i entryName value entryFound
+      have object := kept.1 _ (List.mem_of_find?_eq_some entryFound)
+      split at found
+      · exact object_moveBVars object found
+      · cases found
+        exact object
+    · cases found
+      rfl
+  | happly label arguments recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema, objectSchemaList_iff] at schema
+    simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+    obtain ⟨images, imagesFound, rfl⟩ := found
+    refine object_apply_iff.mpr fun image member => ?_
+    obtain ⟨argument, inside, argumentFound⟩ := mem_of_applyBindingsMovedList? imagesFound image member
+    exact recurse argument inside depth (schema argument inside) argumentFound
+  | hlambda binder body recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema] at schema
+    simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+    obtain ⟨image, imageFound, rfl⟩ := found
+    simpa [IsObject, isObjectPattern] using recurse (depth + 1) schema imageFound
+  | hmultiLambda arity binders body recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema] at schema
+    simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+    obtain ⟨image, imageFound, rfl⟩ := found
+    simpa [IsObject, isObjectPattern] using recurse (depth + arity) schema imageFound
+  | hsubst body replacement recurseBody recurseReplacement =>
+    intro depth instance_ schema found
+    simp only [objectSchema, Bool.and_eq_true] at schema
+    simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+    obtain ⟨replacementImage, replacementFound, bodyImage, bodyFound, rfl⟩ := found
+    exact Mettapedia.OSLF.MeTTaIL.GeneralPremise.instantiateBVarAt_objects 0
+      (recurseBody (depth + 1) schema.1 bodyFound) (recurseReplacement depth schema.2 replacementFound)
+  | hcollection kind elements rest recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema, Bool.and_eq_true, objectSchemaList_iff] at schema
+    obtain ⟨restSchema, elementsSchema⟩ := schema
+    simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+    obtain ⟨images, imagesFound, spliced, splicedFound, rfl⟩ := found
+    have imagesObject : ∀ image ∈ images, IsObject image := by
+      intro image member
+      obtain ⟨element, inside, elementFound⟩ := mem_of_applyBindingsMovedList? imagesFound image member
+      exact recurse element inside depth (elementsSchema element inside) elementFound
+    cases rest with
+    | none =>
+      simp only [restSpliceMoved?, Option.some.injEq] at splicedFound
+      subst splicedFound
+      simp only [List.append_nil]
+      exact object_collection_iff.mpr ⟨rfl, imagesObject⟩
+    | some name =>
+      simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at restSchema
+      obtain ⟨rfl, inRests⟩ := restSchema
+      obtain ⟨restElements, restFound⟩ := kept.2 name inRests
+      have restObject := kept.1 _ (List.mem_of_find?_eq_some restFound)
+      have restMembers := (object_collection_iff.mp restObject).2
+      simp only [restSpliceMoved?, restFound, beq_self_eq_true, ↓reduceIte] at splicedFound
+      split at splicedFound
+      · rename_i capture _
+        simp only [Option.map_eq_some_iff] at splicedFound
+        obtain ⟨moved, movedFound, rfl⟩ := splicedFound
+        have movedRelated := Mettapedia.Data.List.option_mapM_forall₂ _ _ _ movedFound
+        refine object_collection_iff.mpr ⟨rfl, fun element member => ?_⟩
+        rcases List.mem_append.mp member with inImages | inMoved
+        · exact imagesObject element inImages
+        · obtain ⟨original, inside, originalMoved⟩ := (BagForms.mem_of_forall₂_some movedRelated element).mp inMoved
+          exact object_moveBVars (restMembers original inside) originalMoved
+      · simp only [Option.some.injEq] at splicedFound
+        subst splicedFound
+        refine object_collection_iff.mpr ⟨rfl, fun element member => ?_⟩
+        rcases List.mem_append.mp member with inImages | inRest
+        · exact imagesObject element inImages
         · exact restMembers element inRest
 
 /-! ## Captures stay put -/
@@ -748,27 +870,27 @@ theorem stepPremise_listed {size : ℕ} (below : ListedBelow relEnv language bou
       witness' (BagForms.canonBindings result) (.presented (listed bounds)) ∧
       (deep = true → List.Forall₂ AgreeAll (premiseSteps witness) (premiseSteps witness')) := by
   cases valid with
-  | @equationalStep _ _ _ matched _ _ source' target' redex contractum candidate step endpoints' before stepped after
-      presentedMatch merged =>
+  | @equationalStep _ _ _ matched _ _ source' target' instantiated redex contractum candidate step endpoints' moved
+      before stepped after presentedMatch merged =>
     rw [endpoints] at endpoints'
     simp only [Option.some.injEq, Prod.mk.injEq] at endpoints'
     obtain ⟨rfl, rfl⟩ := endpoints'
-    have childObject := applyBindingsScoped_object (lhs := sites) kept source (stepDepth sites premise) schema
-    have sameChild : BagForms.sortBags (applyBindingsScoped sites (BagForms.canonBindings bindings)
-        (stepDepth sites premise) source) = BagForms.sortBags (applyBindingsScoped sites bindings (stepDepth sites premise)
-          source) := by
+    have childObject : IsObject instantiated :=
+      applyBindingsMoved?_object (lhs := sites) kept source (stepDepth sites premise) schema moved
+    obtain ⟨canonInstance, canonMoved, sameInstance⟩ :=
+      BagForms.applyBindingsMoved?_same sites (BagForms.bindingsSame_canon bindings).symm (stepDepth sites premise)
+        source moved
+    have sameChild : BagForms.sortBags canonInstance = BagForms.sortBags instantiated := by
       rw [BagForms.sortBags_eq_canon]
-      exact BagForms.applyBindingsScoped_same sites (BagForms.bindingsSame_canon bindings) _ source
-    have redexClass : BagForms.sortBags (applyBindingsScoped sites bindings (stepDepth sites premise) source) =
-        BagForms.sortBags redex := before
+      exact sameInstance.symm
+    have redexClass : BagForms.sortBags instantiated = BagForms.sortBags redex := before
     have redexObject : IsObject redex := object_of_sortBags redexClass childObject
     have stepSmall : sizeOf step < size := by
       simp only [Witness.premiseStep.sizeOf_spec] at small
       omega
     obtain ⟨contractumObject, shown, shownListed, step', contractum', stepped', agree, sameContractum⟩ :=
       below step stepSmall stepped redexObject
-    have shownMember : shown ∈ listed bounds
-        (applyBindingsScoped sites (BagForms.canonBindings bindings) (stepDepth sites premise) source) := by
+    have shownMember : shown ∈ listed bounds canonInstance := by
       apply mem_listed
       rw [sameChild, redexClass]
       exact shownListed
@@ -785,7 +907,7 @@ theorem stepPremise_listed {size : ℕ} (below : ListedBelow relEnv language bou
       exact partnerListed
     refine ⟨kept_merge kept (captures_object matchedRel presentedObject) merged,
       .premiseStep step' partner (BagForms.canonBindings matched) (BagForms.canonBindings result),
-      .presentedStep endpoints shownMember stepped' partnerMember (matchPattern_iff_matchRel.mpr partnerMatched)
+      .presentedStep endpoints canonMoved shownMember stepped' partnerMember (matchPattern_iff_matchRel.mpr partnerMatched)
         (BagForms.mergeBindings_canon matched merged), fun isDeep => ?_⟩
     exact .cons (agreeAll_of_kept isDeep agree) .nil
   | equationalFreshness _ => simp [stepEndpoints] at endpoints

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryDeterminationObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryDeterminationObstructions
 
 /-!
 # PNP v13 switching: concrete-prefix consequences
 
 Consequences connecting fixed-field certificates back to the existential concrete-cell certificate and singleton/positive-success blockers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

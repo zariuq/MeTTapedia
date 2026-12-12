@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.LabelledBisimilarity
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecForms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.LabelledBisimilarity
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecForms
 
 /-!
 # Least partners of CCS with recursion, at the front door
@@ -18,6 +20,9 @@ labelled transitions are recovered from reductions beside least partners.
   reductions, alone and beside every least partner with a fresh sentinel, are matched to related residuals is strong
   bisimilarity of the labelled transitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -174,7 +179,6 @@ theorem action_typed (admitted : admits definitions = true) {source : Pattern} {
   | sync => intro _ _ _ _; trivial
   | @res binder source target action action' inner seen recurse =>
       intro free bound typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       have inner' := recurse (restriction_body (block := ccsBlock) typed) bodyObject
       have lowered : ∀ {name name' : Pattern},

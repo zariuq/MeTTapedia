@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLExecution
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformList
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLExecution
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformList
 
 /-!
 # Authored HOL reflexivity and native dependent proof evidence
@@ -16,6 +18,9 @@ connection. The native equality is the existing predicate equality, not
 dependent identity. Declaration interpretation and the remaining source
 inference requests require further adapters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -224,12 +229,12 @@ theorem authored_reflexivity_native
 
 namespace Controls
 
-private def identity : CheckedSourceTerm :=
+def identity : CheckedSourceTerm :=
   ⟨.abs (Name.global "p") Ty.bool (.var (Name.global "p") Ty.bool), .function Ty.bool Ty.bool, by
     simp [SourceTerm.inferType]⟩
 
-private def sourceImage : HOL.Term Symbol [] (.arr .prop .prop) := .lam (.var .vz)
-private def nativeImage : HOL.Term BooleanLambda.TargetSymbol [] (.arr .prop .prop) := .lam (.var .vz)
+def sourceImage : HOL.Term Symbol [] (.arr .prop .prop) := .lam (.var .vz)
+def nativeImage : HOL.Term BooleanLambda.TargetSymbol [] (.arr .prop .prop) := .lam (.var .vz)
 
 private theorem boolean_formed : SignatureFormation.TypeFormed SourceProfile.primitiveContext.signature Ty.bool :=
   DefinitionAdapters.ContextControls.boolean_formed.mono
@@ -242,10 +247,10 @@ private theorem boolean_resolved : TypeFormation.Resolved SourceProfile.primitiv
   · simpa [SignatureFormation.TypeFormed, Ty.bool] using boolean_formed
   · simp
 
-private def operators : Atom := OperatorTable.tableAtom DeclarationTable.sourcePrimitive.operators
+def operators : Atom := OperatorTable.tableAtom DeclarationTable.sourcePrimitive.operators
   (fun _ => .symbol "HOL:Primitive")
-private def declarations : Atom := DeclarationTable.tableAtom DeclarationTable.sourcePrimitive DeclarationTable.primitiveIdentity
-private def bindings : Subst :=
+def declarations : Atom := DeclarationTable.tableAtom DeclarationTable.sourcePrimitive DeclarationTable.primitiveIdentity
+def bindings : Subst :=
   [("request", .expression [.symbol "REFL", TermReading.sourceAtom identity.source]),
    ("state", ProofLookup.sourceState operators declarations (.symbol "HOL:Nil") (.symbol "HOL:Nil") [])]
 

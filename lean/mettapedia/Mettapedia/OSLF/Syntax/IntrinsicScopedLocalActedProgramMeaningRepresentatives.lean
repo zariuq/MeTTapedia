@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningApplication
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningApplication
 
 /-!
 # Representatives of generalized program valuations
@@ -8,6 +10,9 @@ The actual equation quotient supplies representatives for every program
 assignment and every ordinary-variable environment. These independent
 representatives support the evaluator computation at every classifier stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

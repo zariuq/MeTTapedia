@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
 
 /-!
 # Extensional comparison of independently supplied declaration meanings
@@ -7,6 +9,8 @@ The actual base functor, fresh object values and complete arrow values
 determine the assignment. No realization or global expression agreement
 is supplied as an extra comparison field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

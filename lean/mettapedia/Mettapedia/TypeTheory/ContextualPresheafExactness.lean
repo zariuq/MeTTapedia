@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualImageFactorization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+module
+
+public import Mettapedia.TypeTheory.ContextualImageFactorization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
 
 /-!
 # Constructed contextual equivalence quotients and Heyting quantifiers
@@ -13,6 +15,9 @@ image. Universal image quantifies over all future worlds and actual arrows,
 so it remains stable under restriction. The two order adjunctions and literal
 pullback comparisons are proved on these actual constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
-import Mettapedia.ProbabilityTheory.Exchangeability.Core
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+public import Mettapedia.ProbabilityTheory.Exchangeability.Core
 
 /-!
 # Permutation-Cone Interface for de Finetti
@@ -8,6 +10,8 @@ This file provides a qualitative cone-style interface for exchangeability:
 finite-prefix laws commute with finite permutations. It then bridges that
 interface to categorical de Finetti factorization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

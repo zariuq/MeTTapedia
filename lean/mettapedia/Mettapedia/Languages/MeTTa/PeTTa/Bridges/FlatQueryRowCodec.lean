@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveRowMatching
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveRowMatching
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-!
 # PeTTa flat-row matching and typed query bindings
@@ -15,6 +17,8 @@ The bridge uses PeTTa's actual directional `matchValue`, not a supplied
 matching oracle. Its ordinary relation-head fragment excludes the special
 `cons` pattern view. Stored open terms require their separate unifying route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

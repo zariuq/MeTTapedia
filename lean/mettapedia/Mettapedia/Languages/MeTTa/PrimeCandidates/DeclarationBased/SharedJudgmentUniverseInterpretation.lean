@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentInterpretation
-import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeCumulativeFormationCoherenceBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentInterpretation
+public import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeCumulativeFormationCoherenceBoundary
 
 /-!
 # Universe operations attached to the same native interpretation
@@ -21,6 +23,9 @@ No common model, universe-operator inhabitant, full identity interpretation,
 or six-family qualification is constructed here. Native K, UIP, eta and a
 particular evaluation strategy remain unselected.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

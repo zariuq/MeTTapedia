@@ -1,7 +1,9 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+module
+
+public import Mathlib.Basic.ENNReal.BigOperators
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
 
 /-!
 # Markov-Dirichlet Predictors (Finite Alphabet, Order-1)
@@ -18,6 +20,8 @@ Intended use:
 * as the next “tractable restriction” after i.i.d. exchangeability,
 * and as the template for “Markov‑PLN”: sufficient statistics = transition-count matrix.
 -/
+
+@[expose] public section
 
 noncomputable section
 

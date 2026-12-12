@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Mark unchanged successful expressions without clearing inherited marks
@@ -13,6 +15,9 @@ that the ready source profile is faithful to either implementation. Resolver
 readback of a closed bound value is distinct from the public apply-bindings
 operation that can clear a replaced root's mark.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -26,11 +26,14 @@ Applying the H_Σ functor to these rewrites generates:
 - Knuth & Skilling, "Foundations of Inference", Appendix A
 - Meredith & Stay, "Rely-Possibly Semantics" (OSLF)
 -/
+module
 
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.StayWells
 

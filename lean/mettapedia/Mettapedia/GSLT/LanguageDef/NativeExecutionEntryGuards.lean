@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionPublication
-import Mettapedia.GSLT.LanguageDef.NativeOpsAllocationGuards
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionPublication
+public import Mettapedia.GSLT.LanguageDef.NativeOpsAllocationGuards
 
 /-!
 The native execution wrapper and physical callee's entry refusals in the
@@ -9,6 +11,9 @@ These guards do not dereference input contents or the caller's output slot.
 Successful prefixes still require allocation, copying, mapping, execution and
 publication; those effects are not hidden in an entry-guard contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,10 +115,10 @@ theorem wrapper_prefix_correspondence (scope caller : Option Address) (nodeAvail
       simp only [Bool.true_eq_false, if_false, if_true]
       exact physical_guard_correspondence _ code input1 input2 length
 
-private def pointer : Address := ⟨1, 0, []⟩
-private def empty : SourceBytes := ⟨none, 0⟩
-private def invalid : SourceBytes := ⟨none, 1⟩
-private def maximal : Word := ⟨bound - 1, by
+def pointer : Address := ⟨1, 0, []⟩
+def empty : SourceBytes := ⟨none, 0⟩
+def invalid : SourceBytes := ⟨none, 1⟩
+def maximal : Word := ⟨bound - 1, by
   change bound - 1 < bound
   have p : 0 < bound := Nat.two_pow_pos 64
   omega⟩

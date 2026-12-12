@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ObserverLicence.HEPortfolio
+module
+
+public import Mettapedia.Machines.ObserverLicence.HEPortfolio
 
 /-!
 # Success erasure transfers deepening liveness without erasing error replies
@@ -12,6 +14,8 @@ control whenever a depth settles its preferred demand.
 The work unit is a control expansion or depth change. Native maintenance of
 the preferred-count metadata is a separate cost/refinement obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.BadUniversalPriors
+module
+
+public import Mettapedia.UniversalAI.BadUniversalPriors
 
 /-!
 # A finite boundary for universal-agent optimality claims
@@ -19,6 +21,8 @@ The construction specializes the finite formalization of Theorem 18 from:
 * Jan Leike and Marcus Hutter, "Bad Universal Priors and Notions of
   Optimality" (2015), arXiv:1510.05572.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.OptimalityBoundary
 

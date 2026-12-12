@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualCorrespondence
 
 /-!
 # Proof-producing arithmetic correspondence for first-order LF
@@ -11,6 +13,9 @@ actual source-neutral checker accepts them.
 The compiler is source-independent data production: its output is checked
 against the validated calculus definition rather than trusted by construction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFFirstOrderArithmeticCorrespondence
 

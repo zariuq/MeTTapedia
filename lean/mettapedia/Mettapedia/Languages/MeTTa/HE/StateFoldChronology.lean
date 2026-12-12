@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Forall2
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Ordered-state chronology: one reusable relational left fold
@@ -49,6 +51,8 @@ the surrounding judgment rather than by the chronology combinator.  That choice
 is what makes `length` preservation exact, and it is the sharpest available
 statement that outputs stay aligned with their inputs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.StateFoldChronology
 

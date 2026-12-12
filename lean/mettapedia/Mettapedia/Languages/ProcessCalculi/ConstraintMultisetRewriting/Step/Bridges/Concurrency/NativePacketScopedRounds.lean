@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketScopedQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketOwnRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketScopedQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketOwnRounds
 
 /-!
 # The scoped own bag and the guarded symbolic round
@@ -12,6 +14,9 @@ and output ownership. Its own admission is a guarded round precisely with
 the additional, actual pair-cut query blindness stated below. Atomic own
 bags remain a separate execution choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

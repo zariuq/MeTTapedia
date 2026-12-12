@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
 
 /-!
 # Semantic formula roles from the official TPTP vocabulary
@@ -12,6 +14,9 @@ This module decodes the complete named role vocabulary from the official AST
 without assigning an inference calculus.  Calculus services consume these
 roles together with source and useful-information data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,7 +125,7 @@ def FormulaRole.semanticSupported : FormulaRole -> Bool
 
 namespace Canary
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def role (value : String) : Pattern :=

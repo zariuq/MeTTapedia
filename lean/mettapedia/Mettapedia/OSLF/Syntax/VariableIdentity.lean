@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.VariablePosition
+module
+
+public import Mettapedia.OSLF.Syntax.VariablePosition
 
 /-!
 # The variable comparator recognizes typed identity
@@ -7,6 +9,8 @@ For variables of the same sort in the same context, the occurrence comparator
 returns true precisely when the variables are equal. Its false answer records
 their distinct positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

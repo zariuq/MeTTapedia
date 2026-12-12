@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsEnumerations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsEnumerations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
 
 /-!
 # HE on the machine: the equation lookup has no finite enumeration
@@ -20,14 +22,17 @@ lookup completely, and that the soundness half of the report holds for every sou
   store holding the call miss one of these steps.
 * `complete_unsatisfiable`: hence the completeness hypothesis of `he_machine_reports_iff` fails for
   every enumeration at this call: no enumeration makes that theorem unconditional.
-* `merge_presentations`: a second unbounded choice in the same relation: the logical merge
-  (`LogicalMergeRel`) relates one pair of binding records to infinitely many presentations, so fixing
-  the fresh names alone would still leave the frontier unbounded once the query binds a variable.
+* `merge_presentations`: a second unbounded choice in the same relation: HE's merge (`HEMergeRel`)
+  relates one pair of binding records to infinitely many presentations, so fixing the fresh names
+  alone would still leave the frontier unbounded once the query binds a variable.
 * `no_frontier_function`, `no_merge_function`: neither relation is the graph of a list-valued
   function, so neither can be supplied as a function parameter with its defining property.
 * `he_machine_reports_sound`: **what holds unconditionally**: with any sound enumeration, the
   machine running HE's rules reports only what HE's evaluation reports, at every demand.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,7 +50,6 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Eval
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed (Frame Policy Result WorldEnvironment)
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge (semanticLoopFree_empty AtomOccurs)
-open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation (LogicalMergeRel)
 open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (WorldConfiguration)
 open Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls (World environment)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -121,10 +125,7 @@ theorem alpha (fresh : String) :
   · intro name _
     exact nothing_visible _
 
-theorem merge : LogicalMergeRel noBindings noBindings noBindings := by
-  refine ⟨Mettapedia.Languages.MeTTa.HE.BindingSourceAgreement.refl _, fun name => .var name, ?_⟩
-  simp [Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
-    Mettapedia.Languages.MeTTa.HE.Bindings.empty]
+theorem merge : HEMergeRel noBindings noBindings noBindings := HEMergeRel.empty
 
 /-- **The complete frontier of the lookup, for every fresh name.** -/
 theorem frontier (fresh : String) :
@@ -205,11 +206,12 @@ theorem complete_unsatisfiable (list : Condition ℕ RTm → Bindings → List E
 /-- The bindings `$x = $y`. -/
 def aliased : HEBindings := ⟨[], [("x", "y")]⟩
 
-/-- **The logical merge relates one pair of binding records to infinitely many presentations**: the
+/-- **HE's merge relates one pair of binding records to infinitely many presentations**: the
 equality `$x = $y` merged with no bindings is presented by any positive number of copies of it. -/
 theorem merge_presentations (copies : ℕ) :
-    LogicalMergeRel aliased noBindings ⟨[], List.replicate (copies + 1) ("x", "y")⟩ := by
-  refine ⟨⟨fun valuation => ?_, fun name => ?_⟩, fun _ => .symbol "a", ?_⟩
+    HEMergeRel aliased noBindings ⟨[], List.replicate (copies + 1) ("x", "y")⟩ := by
+  refine ⟨⟨⟨fun valuation => ?_, fun name => ?_⟩, fun _ => .symbol "a", ?_⟩,
+    fun key target stored => by simp at stored⟩
   · simp [Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied, aliased,
       Mettapedia.Languages.MeTTa.HE.Bindings.empty, List.mem_replicate]
   · simp [Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.specBindingVars, aliased,
@@ -244,10 +246,10 @@ theorem no_frontier_function :
     exact listed fresh) (List.finite_toSet _)
 
 /-- **No function lists the merges**: a function that lists, for every two binding records, exactly
-the presentations the logical merge relates them to does not exist. -/
+the presentations HE's merge relates them to does not exist. -/
 theorem no_merge_function :
     ¬ ∃ merges : HEBindings → HEBindings → List HEBindings,
-      ∀ left right output, output ∈ merges left right ↔ LogicalMergeRel left right output := by
+      ∀ left right output, output ∈ merges left right ↔ HEMergeRel left right output := by
   rintro ⟨merges, exact⟩
   exact (Set.infinite_range_of_injective presentations_distinct).mono (by
     rintro _ ⟨copies, rfl⟩

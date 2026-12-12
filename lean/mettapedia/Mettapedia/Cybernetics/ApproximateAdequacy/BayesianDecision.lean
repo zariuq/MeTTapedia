@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
-import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
-import Mettapedia.ProbabilityTheory.BayesianInference.ExpectationBounds
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
+public import Mettapedia.ProbabilityTheory.BayesianInference.ExpectationBounds
 
 /-!
 # Bayesian adaptive decisions with independently certified errors
@@ -13,6 +15,8 @@ trial posterior and numerical evaluator introduce two further errors.
 The resulting decision theorem derives its score bound from these three
 certificates. It does not assume the final model-versus-world score estimate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy.BayesianDecision
 

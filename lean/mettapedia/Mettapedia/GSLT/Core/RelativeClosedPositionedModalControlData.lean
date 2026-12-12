@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
-import Mettapedia.GSLT.Core.PositionedRewriteModalPowerControls
-import Mettapedia.CategoryTheory.AsSmallYoneda
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
+public import Mettapedia.GSLT.Core.PositionedRewriteModalPowerControls
+public import Mettapedia.CategoryTheory.AsSmallYoneda
 
 /-!
 # A genuine positioned rewrite for the generated modal interpretation
@@ -11,6 +13,9 @@ numbers before taking a successor. The position retains the first number as
 its rely input and the second as its focus. Actual product comparisons earn
 the full position decomposition and pullback square.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

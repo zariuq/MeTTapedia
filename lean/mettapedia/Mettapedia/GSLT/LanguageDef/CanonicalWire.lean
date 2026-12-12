@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Canonical five-field LanguageDef wire projection
@@ -11,17 +13,19 @@ slot, so rows carrying rule-local dependency or occurrence annotations are
 rejected.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def quote (text : String) : String :=
+def quote (text : String) : String :=
   "\"" ++ (text.replace "\\" "\\\\").replace "\"" "\\\"" ++ "\""
 
-private def renderList (entries : List String) : String :=
+def renderList (entries : List String) : String :=
   entries.foldr (fun entry rest => s!"(LCons {entry} {rest})") "LNil"
 
-private def renderCarrier : CarrierKind → String
+def renderCarrier : CarrierKind → String
   | .ast => "CarrierAst"
   | .tokenLabel => "CarrierTokenLabel"
   | .tokenRaw => "CarrierTokenRaw"
@@ -31,7 +35,7 @@ private def renderCarrier : CarrierKind → String
   | .builtinString => "CarrierBuiltinString"
   | .builtinBool => "CarrierBuiltinBool"
 
-private def renderTypeDecl (declaration : TypeDecl) : String :=
+def renderTypeDecl (declaration : TypeDecl) : String :=
   s!"(TypeDecl {quote declaration.name} {renderCarrier declaration.carrier})"
 
 def renderTypeExpr? : TypeExpr → Option String
@@ -50,7 +54,7 @@ def renderSyntaxItem? : SyntaxItem → Option String
       some s!"(SyntaxNonTerminal {quote parameter})"
   | _ => none
 
-private def renderEvalPolicy : Option TermEvalPolicy → String
+def renderEvalPolicy : Option TermEvalPolicy → String
   | none => "EvalNone"
   | some .rewrite => "(EvalSome EvalRewrite)"
   | some .fold => "(EvalSome EvalFold)"
@@ -58,7 +62,7 @@ private def renderEvalPolicy : Option TermEvalPolicy → String
 
 /-- A collection-algebra declaration is rendered only when present, so wires
 of undeclared rules are unchanged. -/
-private def renderCollectionAlgebra : Option CollectionAlgebra → String
+def renderCollectionAlgebra : Option CollectionAlgebra → String
   | none => ""
   | some algebra =>
       let flatten := if algebra.flatten then "FlattenTrue" else "FlattenFalse"

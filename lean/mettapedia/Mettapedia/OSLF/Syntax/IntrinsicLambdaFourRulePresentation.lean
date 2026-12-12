@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
-import Mettapedia.OSLF.Syntax.PositionEnumeration
-import Mettapedia.OSLF.Syntax.LambdaAuthoredCanonicalFreeComparison
-import Mettapedia.OSLF.Syntax.LambdaSemanticRulePolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredCanonicalFreeComparison
+public import Mettapedia.OSLF.Syntax.LambdaSemanticRulePolynomial
 
 /-!
 # One intrinsic presentation of the four contextual lambda rules
@@ -12,6 +14,9 @@ congruence rules, and abstraction congruence. A LamCong child lives under its
 own bound term variable. This presentation is interpreted by the general
 substitution-operational model, rather than by four separate rule algebras.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,37 +51,37 @@ def valuationOf (Γ : Ctx sig)
   | ⟨4, _⟩ => sharedTerm
   | ⟨_ + 5, impossible⟩ => by simp [metas] at impossible
 
-private def bodyLeft {Γ : Ctx schemaSig}
+def bodyLeft {Γ : Ctx schemaSig}
     (arg : Term schemaSig Γ Srt.term) : Term schemaSig Γ Srt.term :=
   .op (Sum.inr (MetaOp.mk (M := metas) 0)) (.cons arg .nil)
 
-private def bodyRight {Γ : Ctx schemaSig}
+def bodyRight {Γ : Ctx schemaSig}
     (arg : Term schemaSig Γ Srt.term) : Term schemaSig Γ Srt.term :=
   .op (Sum.inr (MetaOp.mk (M := metas) 1)) (.cons arg .nil)
 
-private def first {Γ : Ctx schemaSig} : Term schemaSig Γ Srt.term :=
+def first {Γ : Ctx schemaSig} : Term schemaSig Γ Srt.term :=
   .op (Sum.inr (MetaOp.mk (M := metas) 2)) .nil
 
-private def second {Γ : Ctx schemaSig} : Term schemaSig Γ Srt.term :=
+def second {Γ : Ctx schemaSig} : Term schemaSig Γ Srt.term :=
   .op (Sum.inr (MetaOp.mk (M := metas) 3)) .nil
 
-private def shared {Γ : Ctx schemaSig} : Term schemaSig Γ Srt.term :=
+def shared {Γ : Ctx schemaSig} : Term schemaSig Γ Srt.term :=
   .op (Sum.inr (MetaOp.mk (M := metas) 4)) .nil
 
-private def schemaApp {Γ : Ctx schemaSig}
+def schemaApp {Γ : Ctx schemaSig}
     (function argument : Term schemaSig Γ Srt.term) :
     Term schemaSig Γ Srt.term :=
   .op (Sum.inl Op.app) (.cons function (.cons argument .nil))
 
-private def schemaLam {Γ : Ctx schemaSig}
+def schemaLam {Γ : Ctx schemaSig}
     (body : Term schemaSig (Srt.term :: Γ) Srt.term) :
     Term schemaSig Γ Srt.term :=
   .op (Sum.inl Op.lam) (.cons body .nil)
 
-private def betaLeft : Term schemaSig [] Srt.term :=
+def betaLeft : Term schemaSig [] Srt.term :=
   schemaApp (schemaLam (bodyLeft (.var .zero))) first
 
-private def betaRight : Term schemaSig [] Srt.term :=
+def betaRight : Term schemaSig [] Srt.term :=
   bodyLeft first
 
 /-- The unrestricted contextual Beta schema. -/
@@ -89,10 +94,10 @@ def beta : Rule sig metas where
     position := rootPosition betaLeft }
   premises := []
 
-private def appCongLLeft : Term schemaSig [] Srt.term :=
+def appCongLLeft : Term schemaSig [] Srt.term :=
   schemaApp first shared
 
-private def appCongLRight : Term schemaSig [] Srt.term :=
+def appCongLRight : Term schemaSig [] Srt.term :=
   schemaApp second shared
 
 /-- One step in function position, with the argument unchanged. -/
@@ -109,10 +114,10 @@ def appCongL : Rule sig metas where
     source := first
     target := second }]
 
-private def appCongRLeft : Term schemaSig [] Srt.term :=
+def appCongRLeft : Term schemaSig [] Srt.term :=
   schemaApp shared first
 
-private def appCongRRight : Term schemaSig [] Srt.term :=
+def appCongRRight : Term schemaSig [] Srt.term :=
   schemaApp shared second
 
 /-- One step in argument position, with the function unchanged. -/
@@ -129,10 +134,10 @@ def appCongR : Rule sig metas where
     source := first
     target := second }]
 
-private def lamCongLeft : Term schemaSig [] Srt.term :=
+def lamCongLeft : Term schemaSig [] Srt.term :=
   schemaLam (bodyLeft (.var .zero))
 
-private def lamCongRight : Term schemaSig [] Srt.term :=
+def lamCongRight : Term schemaSig [] Srt.term :=
   schemaLam (bodyRight (.var .zero))
 
 /-- Its child reduction is checked with the abstraction variable in scope. -/

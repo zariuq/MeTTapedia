@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceCover
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationRuntime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceCover
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationRuntime
 
 /-!
 # Admitted fields of exact funded occurrences
@@ -9,6 +11,9 @@ existing parser's closed code witnesses. The physical cover is not replaced:
 a whole occurrence in this image selects one singleton-headed purse, whose
 ordered tail remains admitted at the configuration's fixed funding location.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

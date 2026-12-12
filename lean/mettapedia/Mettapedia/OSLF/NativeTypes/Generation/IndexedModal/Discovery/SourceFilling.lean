@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
 
 /-!
 # Scoped contextual filling depends only on its exposed inputs
@@ -7,6 +9,9 @@ The selected hole is supplied directly. Variables hidden inside that hole
 are never read by source reconstruction. Display metadata is erased only
 after reconstructing the authored enclosing tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

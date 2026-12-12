@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationCompanions
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationCompanions
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
 
 /-!
 # Authored indexed families as a represented GSLT-IL route
@@ -18,6 +20,9 @@ equipment retains all source worlds rather than selecting an arbitrary one.
 This closes the derived source-to-semantics direction without making GSLT-IL a
 premise of native family formation or computation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

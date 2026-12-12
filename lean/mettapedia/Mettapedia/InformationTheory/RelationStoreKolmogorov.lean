@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.RelationStoreFloors
-import Mettapedia.Computability.KolmogorovComplexity.Basic
+module
+
+public import Mettapedia.InformationTheory.RelationStoreFloors
+public import Mettapedia.Computability.KolmogorovComplexity.Basic
 
 /-!
 # The floor for stored relations in Kolmogorov complexity
@@ -17,6 +19,8 @@ holds for program length too:
   programs shorter than `L`, so all but a `2⁻ᶜ` share of the `N`-element
   relations have complexity at least `⌊log₂ C(M, N)⌋ - c`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreFloors
 

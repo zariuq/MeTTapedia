@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapSnapshot
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapSnapshot
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
 
 /-!
 # A packed work list with retained term roots
@@ -10,6 +12,9 @@ successful remapping, not of reserving a worst-case number
 of future graph nodes. The root vector is ordered and may
 contain any number of repeated handles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -197,7 +202,7 @@ theorem advance_other {source : Arena} {left right : Word} {pending history : Pa
 
 namespace Examples
 
-private def pair : Arena := ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 5⟩, 0, 0⟩], #[]⟩
+def pair : Arena := ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 5⟩, 0, 0⟩], #[]⟩
 
 theorem a_binding_moves_both_slots :
     (run 2 (.working ⟨pair, [(0, 1)], []⟩) #[0, 0]).map Prod.snd = some #[1, 1] := by decide +kernel

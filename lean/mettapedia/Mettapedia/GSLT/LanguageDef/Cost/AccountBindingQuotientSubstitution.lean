@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingCongruence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingCongruence
 
 /-!
 # Simultaneous substitution of relative account classes
@@ -8,6 +10,9 @@ environment supplies whole accounted classes.  Choosing representatives is
 independent of those choices, by the raw substitution congruence; no marked
 environment is projected to unaccounted base values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

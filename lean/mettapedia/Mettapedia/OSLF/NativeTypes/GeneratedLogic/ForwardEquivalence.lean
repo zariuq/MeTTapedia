@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
 
 /-!
 # Forward bisimilarity over a class of labels, and the formulas that characterize it
@@ -18,6 +20,9 @@ often compared only under some labels, such as the contexts of a class.
   formulas respect, elements that agree on the forward formulas are forward bisimilar**
   (`agree_iff_forwardBisimilar`). Neither predecessors nor the non-admitted labels need be finite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

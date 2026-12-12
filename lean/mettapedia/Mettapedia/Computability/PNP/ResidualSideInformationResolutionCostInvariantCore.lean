@@ -1,16 +1,20 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationObstruction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
-import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMajorityCriterion
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationObstruction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
+public import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMajorityCriterion
 
 /-!
 # Residual side-information resolution cost: invariant-base core
 
 Source-determined residual side information over an invariant base has zero resolving mass and cannot beat chance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.SplitReadoutComparison
-import Mettapedia.TypeTheory.JointObservationDependentDescent
+module
+
+public import Mettapedia.Computability.SplitReadoutComparison
+public import Mettapedia.TypeTheory.JointObservationDependentDescent
 
 /-!
 # Contextual joint observations and their compatible image
@@ -23,6 +25,8 @@ This is a contextual comparison theorem.  It does not yet construct a CwF
 morphism, transport comprehension, or claim that all tuples in the
 unrestricted product of target presheaves are compatible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

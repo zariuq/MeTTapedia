@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Determinism
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Determinism
 
 /-!
 # Contract typing for PeTTa: soundness
@@ -30,6 +32,8 @@ carry the names of the predicates they model.
 The theorems whose axioms are printed below are the headline; `compiled_call_erasure` and
 `det_validation_covers` compose them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

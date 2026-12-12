@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # HE's answers against three typed fast-path rules
 
@@ -36,6 +42,9 @@ budget that completes the run and at budget forty, or off HE's typing rule
 * **Re-evaluation answers a constructor value as itself, typed or untyped**
   (`value_answers_itself`); the typed run is the deeper one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

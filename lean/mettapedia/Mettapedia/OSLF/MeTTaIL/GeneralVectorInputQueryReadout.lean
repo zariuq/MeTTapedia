@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQuery
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQuery
 
 /-! Read-only two-argument provider queries preserve their matched
 assignment. Actual root firings read both rule sides and the provider row
 through one ordinary substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

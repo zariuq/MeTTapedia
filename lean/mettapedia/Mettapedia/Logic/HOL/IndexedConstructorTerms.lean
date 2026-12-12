@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialConstructorData
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialConstructorData
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Typed HOL programs for constructor-telescope indices
@@ -13,6 +15,8 @@ The denotation theorems derive agreement with the independent constructor-data
 evaluation from agreement of the index-expression reading. Source constant
 admission and its interpretation are separate consumers of these terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

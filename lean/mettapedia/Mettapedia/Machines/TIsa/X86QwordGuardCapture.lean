@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86QwordCompareCapture
-import Mettapedia.Machines.TIsa.X86QwordLoadCapture
-import Mettapedia.Machines.TIsa.X86IfCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86QwordCompareCapture
+public import Mettapedia.Machines.TIsa.X86QwordLoadCapture
+public import Mettapedia.Machines.TIsa.X86IfCapture
+
+@[expose] public section
 
 /-!
 # Actual full-word field guard in the consumer image
@@ -301,10 +305,10 @@ end Controls
 
 namespace PrefixControls
 
-private noncomputable def initial (tag : BitVec 32) (old : Word) :=
+noncomputable def initial (tag : BitVec 32) (old : Word) :=
   X86IfCapture.PrefixControls.fixture tag old
 
-private noncomputable def before (tag : BitVec 32) (value old : Word) : State :=
+noncomputable def before (tag : BitVec 32) (value old : Word) : State :=
   X86WriteWords.storeBytes 8 (put (initial tag old).state 4 (16384#64)) (12304#48) value
 
 private abbrev written := X86WriteWords.written (12304#48) (List.range 8)
@@ -489,3 +493,5 @@ end PrefixControls
 #print axioms two_guard_prefix
 
 end Mettapedia.Machines.TIsa.X86QwordGuardCapture
+
+end

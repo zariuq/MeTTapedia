@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RegionReadInformation
+module
+
+public import Mettapedia.Machines.RegionReadInformation
 
 /-!
 # Executable collection for retained read regions
@@ -15,6 +17,8 @@ The lookup closure can retain its input heap in an implementation. The
 allocation minimum proved here concerns the registered-cell model, not
 physical release by Lean's allocator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

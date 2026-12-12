@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.Basic
-import Mathlib.Logic.Function.Iterate
+module
+
+public import Mettapedia.GSLT.GraphTheory.Basic
+public import Mathlib.Logic.Function.Iterate
 
 /-!
 # Solvability and semisensible theories
@@ -45,6 +47,8 @@ Sensibility then equates every term with `Ω`, so `T ⊢ I = K`.
   Theoretical Computer Science 1 (1975).
 * R. Kashima, *A proof of the standardization theorem in λ-calculus* (2000).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

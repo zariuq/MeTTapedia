@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExamplesWellFormed
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Observation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExamplesWellFormed
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Observation
 
 /-!
 # Waiting and failing are told apart; a well-formed program whose `run` waits
@@ -27,6 +29,8 @@ store, which `λy. y` and `λy. 1` both solve, and which has no most general sol
 The run ends (`final_quiescent`) with no answer, and the observation shows the waiting `run`
 (`deadlock_observed`). Well-formedness is a syntactic check; it does not ensure principal stores.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

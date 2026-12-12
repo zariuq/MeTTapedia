@@ -1,8 +1,10 @@
-import Mettapedia.Machines.LevinSearch
-import Mettapedia.Computability.KolmogorovComplexity.Prefix
-import Mettapedia.Computability.FiniteBitStrings
-import Mettapedia.UniversalAI.TimeBoundedAIXI.StepCounting
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Machines.LevinSearch
+public import Mettapedia.Computability.KolmogorovComplexity.Prefix
+public import Mettapedia.Computability.FiniteBitStrings
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.StepCounting
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Prefix-coded dyadic portfolios with retained worker states
@@ -16,6 +18,8 @@ Allocated slots count worker transitions, including reserved slots after a
 worker halts. They do not measure Lean evaluation time or scheduling overhead.
 The native learner's eight-turn cost/age policy remains a different scheduler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

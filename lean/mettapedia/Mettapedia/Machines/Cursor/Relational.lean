@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Relational cursor refinement
@@ -12,6 +14,8 @@ This is a strong protocol-level bisimulation. Implementations may perform
 different internal work inside an operation; divergent internal work must be
 exposed through resumable replies before these total-step laws apply.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -216,7 +220,7 @@ carrier selects no representative from a relation's fibre. -/
 abbrev RelatedStates {base : Base} {index : Index base} :=
   { pair : source.State base index × target.State base index // rel pair.1 pair.2 }
 
-private theorem relatedReplies {base : Base} {index : Index base}
+theorem relatedReplies {base : Base} {index : Index base}
     (request : P.Shape base index)
     (left : Σ reply : P.Position request, source.State base (P.next request reply))
     (right : Σ reply : P.Position request, target.State base (P.next request reply))
@@ -232,8 +236,8 @@ private theorem relatedReplies {base : Base} {index : Index base}
 The bisimulation supplies only reply equality and successor relatedness;
 no state is selected from erased existential evidence. -/
 def Bisimulation.coupledProvider (localLaw : Bisimulation rel) : Provider P where
-  State _ _ := RelatedStates rel
-  step state request := by
+  State base index := RelatedStates (base := base) (index := index) rel
+  step {base} {index} state request := by
     let left := source.step state.val.1 request
     let right := target.step state.val.2 request
     have aligned : ∃ same : left.1 = right.1, rel left.2 (same.symm ▸ right.2) :=

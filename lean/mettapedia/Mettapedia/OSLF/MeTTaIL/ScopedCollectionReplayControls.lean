@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachineControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachineControls
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachineControls
 
 /-! Receipt checking rejects fabricated evidence even for attainable results. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

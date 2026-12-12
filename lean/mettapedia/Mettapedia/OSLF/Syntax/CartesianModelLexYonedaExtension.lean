@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
-import Mettapedia.OSLF.Syntax.CartesianModelLexRepresentability
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
+public import Mettapedia.OSLF.Syntax.CartesianModelLexRepresentability
 
 /-!
 # Yoneda-mediated extension of authored cartesian models
@@ -10,6 +12,8 @@ left-exact. Internal finite-limit generation then proves that every value
 of this presheaf extension is representable by a target object. Descent to
 a target-valued functor and its coherence is a further construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

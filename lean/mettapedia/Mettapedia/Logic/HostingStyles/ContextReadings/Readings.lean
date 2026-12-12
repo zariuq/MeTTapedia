@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contexts.ConstantMap
-import Mettapedia.GSLT.Contexts.TransitionProfile
-import Mettapedia.Logic.HostingStyles.ContextShape
+module
+
+public import Mettapedia.GSLT.Contexts.ConstantMap
+public import Mettapedia.GSLT.Contexts.TransitionProfile
+public import Mettapedia.Logic.HostingStyles.ContextShape
 
 /-!
 # The readings of a theory: how often a context may use a hole
@@ -79,6 +81,9 @@ renaming and the terms (`RegionContext.identity`, `plug`, `rename`,
 (`copies_of_discards`): a context that returns its first hole is a context of
 two holes that the hole itself copies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

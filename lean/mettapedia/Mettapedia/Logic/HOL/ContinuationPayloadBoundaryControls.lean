@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ContinuationPayloadBoundary
+module
+
+public import Mettapedia.Logic.HOL.ContinuationPayloadBoundary
 
 /-!
 # A decoder that is injective exactly where represented values require it
@@ -8,6 +10,8 @@ continuation collides with the encoded false bit, but is outside the admitted
 image. This separates guarded data recovery from unrestricted raw-payload
 injectivity without claiming a recursive constructor implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

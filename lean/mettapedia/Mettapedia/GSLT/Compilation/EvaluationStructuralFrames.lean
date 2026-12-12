@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
-import Mettapedia.GSLT.Compilation.EvaluationFrameReadback
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
+public import Mettapedia.GSLT.Compilation.EvaluationFrameReadback
 
 /-! # The stored siblings and strategy stage suffice at every reachable return
 
@@ -7,6 +9,9 @@ A logical frame remembers its old focused argument. The emitted CEK frame
 omits that argument and stores its siblings in source order. The stage in its
 constructor identifies both the missing argument and the remaining demands.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues
 open Mettapedia.OSLF.MeTTaIL Syntax

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.AnswerTable
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Set.Card
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTable
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Set.Card
 
 /-!
 # Finite completion and infinite derivations
@@ -11,6 +13,8 @@ not obstruct a set table: on finitely many keys, presence stabilizes
 after at most one productive round per key. A cycle without a base
 answer contributes no finite proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -182,8 +186,8 @@ theorem presence_complete (program : List (Clause n)) (key : Fin n) :
 
 /-! ## Examples -/
 
-private def seeded : List (Clause 1) := [⟨0, []⟩, ⟨0, [0]⟩]
-private def unseeded : List (Clause 1) := [⟨0, [0]⟩]
+def seeded : List (Clause 1) := [⟨0, []⟩, ⟨0, [0]⟩]
+def unseeded : List (Clause 1) := [⟨0, [0]⟩]
 
 theorem productive_cycle_counts (depth : ℕ) : (counts seeded depth)[0] = depth := by
   have once (prev : Fin 1 → ℕ) : countRound seeded prev 0 = 1 + prev 0 := by
@@ -207,7 +211,7 @@ theorem bare_cycle_has_no_derivation : ¬ ∃ proof, Derives unseeded 0 proof :=
   rw [← presence_complete]
   decide +kernel
 
-private def doubled : List (Clause 2) := [⟨0, []⟩, ⟨0, []⟩, ⟨1, [0, 0]⟩]
+def doubled : List (Clause 2) := [⟨0, []⟩, ⟨0, []⟩, ⟨1, [0, 0]⟩]
 
 theorem two_equal_clauses_used_twice_give_four_proofs :
     (counts doubled 2)[1] = 4 ∧ 1 ∈ presence doubled 2 := by decide +kernel

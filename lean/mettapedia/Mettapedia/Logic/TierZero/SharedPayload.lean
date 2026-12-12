@@ -1,9 +1,15 @@
-import Mettapedia.OSLF.Syntax.BindingWireData
-import Std.Data.HashMap.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireData
+public meta import Mettapedia.OSLF.Syntax.BindingWireData
+public import Std.Data.HashMap.Basic
 
 /-! Addressed constructor data for finite proof packets. Each pair points
 to two previously issued values. The exporting dictionary is an accelerator:
 a proposed address is checked against the actual row before reuse. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.SharedPayload
 open Mettapedia.OSLF.Binding.WireCodec
 

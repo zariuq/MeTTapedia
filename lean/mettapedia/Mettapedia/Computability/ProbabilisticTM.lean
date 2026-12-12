@@ -1,5 +1,7 @@
-import Mettapedia.Computability.CantorSpace
-import Mathlib.Computability.PartrecCode
+module
+
+public import Mettapedia.Computability.CantorSpace
+public import Mathlib.Computability.PartrecCode
 
 /-!
 # Partial-recursive finite-prefix experiments
@@ -19,6 +21,8 @@ proves convergence of explicit finite-count rational approximations.
 outputs. `ProbabilisticTMBoundary` proves the failure of the unrestricted raw
 diagonal and the vacuity of the refined same-budget prefix condition.
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Filter
 open scoped ENNReal NNReal

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyRun
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyRun
 
 /-!
 # Earned body publications and the actual enclosing return operation
@@ -12,6 +14,9 @@ This is a region-exit connection, not a proof that execution with an enclosing
 frame present throughout the body agrees with the body-region execution.
 The incoming call/frame embedding and native boundary lowering remain open.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

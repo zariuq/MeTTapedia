@@ -1,12 +1,20 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationOffers
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationOffers
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationOffers
 
 /-!
 A suspended parent can mention a name invisible to the current query. The source
 permits the query to share that name. Its finite catalogue must therefore retain the
 case, even while its other new representatives avoid every held name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,15 +43,15 @@ open Mettapedia.Machines.TIsa.Derivation (Store)
 open Mettapedia.Machines.TIsa.Derivation.Conditions
 open HESnapshotExamples (World env code)
 
-private def initial : World :=
+def initial : World :=
   (fun child => if child then [.expression [.symbol "=", .symbol "choose", .var "stored"]] else [], [])
 
-private def input : Input := ⟨[], [], .symbol "choose", representedAliasFrame⟩
-private def parents : List (Parent Bool) := [⟨false, [.tupleTail (.var "parked")]⟩]
-private def before : Result := (.var "first-name", Frame.empty)
-private def published : Result := (.var "seen", Frame.empty)
-private def history : Trace Result := [[published]]
-private def prior : Equiv.Perm String := Equiv.swap "first-name" "seen"
+def input : Input := ⟨[], [], .symbol "choose", representedAliasFrame⟩
+def parents : List (Parent Bool) := [⟨false, [.tupleTail (.var "parked")]⟩]
+def before : Result := (.var "first-name", Frame.empty)
+def published : Result := (.var "seen", Frame.empty)
+def history : Trace Result := [[published]]
+def prior : Equiv.Perm String := Equiv.swap "first-name" "seen"
 
 private def installed (ancestors : List (Parent Bool)) :=
   catalogue env initial true input (.raw none) [] ancestors [published] history ["public"] 12

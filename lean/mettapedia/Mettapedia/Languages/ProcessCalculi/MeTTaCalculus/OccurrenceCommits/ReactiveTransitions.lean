@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 
 /-!
 # Reactive firing, waking contexts, and absence
@@ -47,6 +49,8 @@ they query**: the per-region epoch (`CommitProtocol` proves that such an index m
   stratification and no executable order (`Waves.Controls.absence_race_no_order`). Positive
   commits need no strata: they are stable under every arrival (`Enabled.frame_of_positive`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

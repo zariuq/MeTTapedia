@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
 
 /-!
 # Missing, mismatched and correctly nested streaming regions
@@ -7,6 +9,9 @@ These controls distinguish marker association from ground values or valid
 bindings. A stale callee handler may remain after return; the caller is not
 inside it. First demand removes its own prefix and retains the outer bank.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -100,16 +105,16 @@ section Custody
 
 open Streaming.Regions.Custody
 
-private def written : Atom :=
+def written : Atom :=
   .expression [.symbol "collapse", .expression [.symbol "once", .symbol "a"]]
 
-private def atBank : State := advance program 4 (enter base.world written)
+def atBank : State := advance program 4 (enter base.world written)
 
 private theorem authored_bank_frontier :
     atBank.agenda = [.execute ⟨.returned [a], [.collection 0]⟩, .collect 0 [] [] []] := by
   rfl
 
-private def bankWritten : State := {atBank with agenda := [.collect 0 [] [] [a]]}
+def bankWritten : State := {atBank with agenda := [.collect 0 [] [] [a]]}
 
 /-- An authored nested request cuts its inner marker, keeps the outer
 bank, then executes the actual bank write only under its own stamped

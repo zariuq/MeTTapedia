@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # PNP crux ledger primitives
 
@@ -6,6 +9,8 @@ synthesis files.  It deliberately contains only the coarse repair taxonomy and
 packet interface, leaving theorem-backed coverage proofs in the synthesis
 modules that import it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -56,7 +61,8 @@ inductive PNPRepairClass where
   /-- Remaining manuscript-specific exact-visible / clocked `Kpoly` bridge
   from product success. -/
   | kpolyCompressionBridge
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.PNP.PNPRepairClass
 
 /-- A crux packet is represented by the repair classes it covers. -/
 structure PNPCruxPacket where

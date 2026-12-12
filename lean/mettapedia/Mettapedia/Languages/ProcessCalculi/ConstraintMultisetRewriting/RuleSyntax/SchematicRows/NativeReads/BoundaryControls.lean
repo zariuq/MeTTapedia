@@ -1,13 +1,18 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.Boundary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.LifetimeControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.HeadRanges
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.Boundary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.LifetimeControls
+public import Mettapedia.Algorithms.Search.HeadRanges
 
 /-! # Boundary controls do not turn refusals or open metadata into emptiness -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BoundaryControls
 
+open Mettapedia.Algorithms.Search
 open Mettapedia.Machines.ResourceOwnership
 open LifetimeControls
 

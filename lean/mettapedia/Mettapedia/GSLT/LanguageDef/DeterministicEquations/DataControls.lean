@@ -1,14 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
 
 /-! # Data preservation and its necessary vocabulary boundary -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataControls
 
-private def noPrimitives : Host := ⟨fun _ _ => .unhandled⟩
+local notation "noPrimitives" => (Host.mk (fun _ _ => PrimitiveResult.unhandled) : Host)
 
-private def guestData : Term := .expr [.sym "GuestApp", .lit "37", .list [.sym "let"]]
+local notation "guestData" => (Term.expr [Term.sym "GuestApp", Term.lit "37", Term.list [Term.sym "let"]] : Term)
 
 theorem guest_constructor_is_passive : PassiveData [] noPrimitives guestData := by
   apply PassiveData.node
@@ -32,8 +36,8 @@ theorem arbitrary_depth_data_completes {P : Program} {H : Host} {value : Term}
 
 theorem zero_fuel_is_not_logical_refusal : eval [] noPrimitives 0 [] guestData = .exhausted := rfl
 
-private def collision : Program :=
-  [⟨"constructor-collision", "GuestApp", [.var "symbol", .var "arguments"], .sym "changed"⟩]
+local notation "collision" =>
+  ([Equation.mk "constructor-collision" "GuestApp" [Term.var "symbol", Term.var "arguments"] (Term.sym "changed")] : Program)
 
 theorem constructor_collision_changes_the_value :
     eval collision noPrimitives 3 [] guestData = .value (.sym "changed") := rfl
@@ -46,19 +50,18 @@ theorem constructor_collision_is_not_passive : ¬ PassiveData collision noPrimit
 theorem reading_bound_syntax_does_not_execute_it :
     eval collision noPrimitives 1 [("input", guestData)] (.var "input") = .value guestData := rfl
 
-private def nonlinear : Equation :=
-  ⟨"repeated-slot", "same", [.var "x", .var "x"], .var "x"⟩
+local notation "nonlinear" => (Equation.mk "repeated-slot" "same" [Term.var "x", Term.var "x"] (Term.var "x") : Equation)
 
 /-- The raw matcher is not nonlinear unification; admission must enforce linearity. -/
 theorem raw_matcher_does_not_enforce_repeated_slot_equality :
-    matchTerms nonlinear.params [.sym "a", .sym "b"] =
+    matchTerms (nonlinear).params [.sym "a", .sym "b"] =
       some [("x", .sym "a"), ("x", .sym "b")] := rfl
 
 theorem repeated_slot_fails_linearity_admission : ¬ LeftLinear [nonlinear] := by
-  simp [LeftLinear, nonlinear, patternVarsList, patternVars]
+  simp [LeftLinear, patternVarsList, patternVars]
 
-private def activePrimitive : Host := ⟨fun head _ =>
-  if head = "GuestApp" then .value (.sym "changed") else .unhandled⟩
+local notation "activePrimitive" =>
+  (Host.mk (fun head _ => ite (head = "GuestApp") (PrimitiveResult.value (Term.sym "changed")) PrimitiveResult.unhandled) : Host)
 
 theorem primitive_collision_changes_the_value :
     eval [] activePrimitive 3 [] guestData = .value (.sym "changed") := rfl

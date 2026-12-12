@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentitySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaIdentitySubstitution
 
 /-!
 # A computed beta-expanded identity proof in its interpreted fibre
@@ -9,6 +11,8 @@ computed argument, the required local premise is membership in the domain
 retained by the identity lambda's Pi-formation certificate. The argument's
 syntax need not be a variable or a normal form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

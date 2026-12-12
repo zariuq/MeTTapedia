@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.StaticConstructors
-import Mettapedia.Languages.Agda.Structural.Reduction
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticConstructors
+public import Mettapedia.Languages.Agda.Structural.Reduction
 
 /-!
 # The canonical static fragment does not type administrative spine nodes
@@ -13,6 +15,8 @@ structural computation step does not satisfy subject reduction.
 The boundary is a counterexample to an overbroad claim, not a reduction or
 typing rule. A spine-typing extension must account for the intermediate nodes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

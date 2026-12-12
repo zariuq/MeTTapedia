@@ -1,4 +1,7 @@
-import Mettapedia.Algebra.RuleAlgebra.MultiSpecies
+module
+
+public import Mettapedia.Algebra.RuleAlgebra.MultiSpecies
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # Regional ownership gluing, sealed exhaustion, and frame equivariance (`Q3.3`)
@@ -26,6 +29,9 @@ environment bag `E : R →₀ ℕ` disjoint from `Ω` (`Disjoint E.support Ω`):
    Rule combinations fully supported in disjoint regions `Disjoint Ω₁ Ω₂` commute
    on the nose (`A * B = B * A`, `[A, B]_⋆ = 0`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.Premises
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.Premises
 
 /-!
 # The executable rule engine computed on codes
@@ -21,6 +23,9 @@ premise derivations, and their reducts are the reducts of the term
 (`rewriteAt_succ_eq`). With a base evaluator computable on codes, the engine is
 computable on codes (`rewriteAt_computable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

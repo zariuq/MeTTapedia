@@ -1,5 +1,7 @@
-import Mettapedia.Languages.SUMO.Native.ProofSearch
-import Mettapedia.GSLT.LanguageDef.CheckerGSLT
+module
+
+public import Mettapedia.Languages.SUMO.Native.ProofSearch
+public import Mettapedia.GSLT.LanguageDef.CheckerGSLT
 
 /-!
 # Direct checker authority for the native SUMO calculus
@@ -19,6 +21,9 @@ Formerly `Mettapedia.Languages.SUMO.Native.NIKAuthority`, part of the native inf
 The namespace was `Mettapedia.Languages.SUMO.Native.NIKAuthority`; it is now `Mettapedia.Languages.SUMO.Native.CheckerAuthority`.
 Renamed declarations: `NIKEvidence` → `CheckedEvidence`, `EntailmentNIKEvidence` → `EntailmentCheckedEvidence`, `identityNIKEvidence` → `identityCheckedEvidence`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

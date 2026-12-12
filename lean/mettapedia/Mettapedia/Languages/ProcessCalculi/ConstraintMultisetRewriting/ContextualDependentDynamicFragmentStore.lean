@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
 
 /-!
 # The dynamic pattern fragment of an equation store
@@ -36,6 +38,8 @@ universe than the domain it declares, and the fragment then holds `crossStore`, 
 principal answer (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`). On such a store every run
 stops postponed (`UnificationWithLevels.DependentFibre.cross_postponed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

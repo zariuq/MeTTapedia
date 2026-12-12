@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
 
 /-!
 # Region links in the actual streaming frontier
@@ -8,6 +10,8 @@ frames refer to later markers in that order; collection frames retain the
 exact caller stored by their marker. Source frames do not introduce markers.
 The propositions describe the existing agenda and allocate no runtime table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

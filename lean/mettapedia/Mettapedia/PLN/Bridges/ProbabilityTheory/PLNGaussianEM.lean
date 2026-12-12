@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
-import Mettapedia.PLN.Bridges.ProbabilityTheory.WeightedNormalGammaAdapter
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.WeightedNormalGammaAdapter
 
 /-!
 # Finite Gaussian-Mixture E/M Layer over Weighted WM BinaryEvidence
@@ -20,6 +22,8 @@ The connection to the existing WM/PLN calculus is direct:
 
 This is a finite one-step E/M layer, not a convergence development.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.PLNGaussianEM
 

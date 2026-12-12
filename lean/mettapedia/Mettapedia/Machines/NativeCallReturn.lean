@@ -1,6 +1,9 @@
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Tactic
-import Mettapedia.Machines.ResumableRegion
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Tactic
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Native invocation operands and contextual occurrence returns
@@ -25,6 +28,8 @@ also refuses malformed elements when reached. The cursor does not execute the pr
 interpret returned syntax, choose a dialect policy, or add memoization.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.NativeCallReturn
@@ -34,13 +39,15 @@ universe u v w x
 inductive ValueRole where
   | expression
   | completed
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.ValueRole
 
 inductive Packet (Value : Type u) (Fault : Type v) (Delay : Type w) where
   | value (role : ValueRole) (payload : Value)
   | raised (fault : Fault)
   | conditional (payload : Value) (delayed : Delay)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.Packet
 
 inductive Source (Value : Type u) (Fault : Type v) (Delay : Type w) where
   | one (packet : Packet Value Fault Delay)
@@ -48,13 +55,15 @@ inductive Source (Value : Type u) (Fault : Type v) (Delay : Type w) where
   | failure
   | interrupted
   | invalid
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.Source
 
 inductive Stop where
   | complete
   | cancelled
   | hostFailure
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.Stop
 
 abbrev Returned (Value : Type u) (Fault : Type v) (Delay : Type w)
     (Context : Type x) := Context × Packet Value Fault Delay
@@ -64,12 +73,14 @@ structure Cursor (Value : Type u) (Fault : Type v) (Delay : Type w)
   source : Source Value Fault Delay
   context : Context
   position : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.Cursor
 
 inductive Pull (Item : Type u) (State : Type v) where
   | returned (item : Item) (next : State)
   | stopped (reason : Stop)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.Pull
 
 variable {Value : Type u} {Fault : Type v} {Delay : Type w} {Context : Type x}
 
@@ -631,14 +642,16 @@ inductive Command (Value : Type u) where
   | failure
   | interrupted
   | refused
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.MinimalObservation.Command
 
 /-- Observable syntax at the minimal interface. A returned payload may itself
 spell an instruction; its outer return delimiter preserves that distinction. -/
 inductive Instruction (Value : Type u) where
   | returned (value : Value)
   | source (code : Value)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.MinimalObservation.Instruction
 
 def reference (command : Command Value) (context : Context) :
     Option (List (Context × Instruction Value) × Stop) :=
@@ -896,7 +909,8 @@ inductive Payload where
   | code
   | errorData
   | emptyData
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCallReturn.Controls.Payload
 
 abbrev TestSource := Source Payload String String
 

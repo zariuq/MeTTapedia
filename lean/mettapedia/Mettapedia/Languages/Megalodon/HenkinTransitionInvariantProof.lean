@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
 
 /-!
 # A native Megalodon proof of the call-guard invariant rule
@@ -17,6 +19,9 @@ or a soundness theorem for the complete native checker. The call-guard model
 satisfies the assumptions independently. The altered-model control retains
 native acceptance while refuting those assumptions and the open conclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

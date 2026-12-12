@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedActivation
+
+@[expose] public section
 
 /-!
 # A canonical physical layout for constructive MM0 completeness
@@ -118,3 +122,5 @@ theorem schema_routed (theory : Theory) (target : Context) (key : RuleKey) {sche
               · exact conversion_routed _ _ _ _
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedCatalogShapes
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocol
 
 /-!
 # Protocol trace and ownership safety
@@ -12,6 +14,8 @@ current owners instead of fabricating a successful return.
 These are symbolic ownership obligations. A host must separately realize the
 declared acquire, release and transfer operations and the meaning of facts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
-import Mettapedia.Logic.Relation.BoundedReachability
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
+public import Mettapedia.Logic.Relation.BoundedReachability
+public import Mathlib.Data.List.NodupEquivFin
 
 /-! # First passage on the reachable support
 
@@ -9,6 +11,9 @@ positive edges from the requested start, and copy the entries on those
 states. The reduced table represents all finite hitting horizons and
 the same eventual probability on the original Markov trajectories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.ReachableFirstPassage

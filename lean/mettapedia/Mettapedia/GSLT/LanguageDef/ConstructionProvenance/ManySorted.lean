@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Extension
+module
+
+public import Mettapedia.GSLT.LanguageDef.Extension
 
 /-!
 # Many-sorted construction provenance
@@ -19,6 +21,8 @@ forgets the receipt; the reflective view retains it.  The authored construction
 GSLT evaluates a `make` request to a terminal `ready` result carrying that
 receipt.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 
@@ -110,14 +114,14 @@ namespace ManySortedConstructionAlgebra
 families in one universe.  The public functions immediately project the same
 values back to their original object families. -/
 mutual
-  private def evaluateLift {kind : algebra.Kind} :
+  def evaluateLift {kind : algebra.Kind} :
       ConstructionTree algebra kind → ULift.{uKind} (algebra.Object kind)
     | .source value => ⟨algebra.interpretSource value⟩
     | .apply operation arguments =>
         ⟨algebra.interpretOperation operation
           (evaluateArgumentsLift arguments).down⟩
 
-  private def evaluateArgumentsLift {kinds : List algebra.Kind} :
+  def evaluateArgumentsLift {kinds : List algebra.Kind} :
       ConstructionArguments algebra kinds →
         ULift.{uObject} (FamilyList algebra.Object kinds)
     | .nil => ⟨.nil⟩

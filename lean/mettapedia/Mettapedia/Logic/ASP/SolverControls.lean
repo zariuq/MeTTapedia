@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.Solver
-import Mettapedia.Logic.ASP.CheckerControls
+module
+
+public import Mettapedia.Logic.ASP.Solver
+public import Mettapedia.Logic.ASP.CheckerControls
 
 /-!
 # Controls for nogoods and the solver transition system
@@ -39,6 +41,8 @@ Every body here is a unit body, so the variables are the atoms alone.
   `p :- p.`, which violates no completion nogood, `succeed` cannot fire: the loop
   nogood `{T p}` is falsified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

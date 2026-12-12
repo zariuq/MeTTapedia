@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMIL
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativePrograms
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMIL
 
 /-!
 # Raw inference requests with a proof-relevant MIL consumer
@@ -15,6 +17,9 @@ Checking and wire data are executable. The existing semantic reconstruction
 of an accepted derivation uses noncomputable choice. No executable native
 hypothesis materializer or general learned-rule soundness is asserted here.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

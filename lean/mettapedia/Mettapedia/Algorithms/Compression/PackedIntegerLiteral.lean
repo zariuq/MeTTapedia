@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Exact compact integer literals under complete encoded cost
@@ -9,6 +11,8 @@ ordinary integer literal. A supplied writer encodes the entire tagged literal;
 the choice compares those full byte strings, not just their numeric payloads.
 Native TP1/CTN1 byte correspondence is checked independently by the literal gate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

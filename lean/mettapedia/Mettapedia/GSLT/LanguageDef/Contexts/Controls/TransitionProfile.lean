@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.TransitionProfile
-import Mettapedia.Languages.TransitionSystem.Contexts
+module
+
+public import Mettapedia.GSLT.Contexts.TransitionProfile
+public import Mettapedia.Languages.TransitionSystem.Contexts
 
 /-!
 # Primitive and nonempty computation profiles differ
@@ -12,6 +14,9 @@ two reductions, and the terminal state cannot acquire an inaction step.
 This control illustrates profile selection. It does not assert that changing
 a profile preserves strong bisimilarity or the number of runtime steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

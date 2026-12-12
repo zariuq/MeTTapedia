@@ -1,6 +1,10 @@
+module
+
 /-! Constructive relational observation laws. These proofs use only the
 logical rules of Lean's kernel: no choice, quotient or extensionality axiom.
 The semantic boundary is stated pointwise, without equality of predicates. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

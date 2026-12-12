@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyERM
-import Mettapedia.Computability.PNP.CanonicalABRecoveryInterface
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyERM
+public import Mettapedia.Computability.PNP.CanonicalABRecoveryInterface
 
 /-!
 # P vs NP grassroots: ERM into the canonical raw `(a, b)` route
@@ -11,6 +13,8 @@ Once the wrapper is honestly "ERM over this one raw `(a, b)` decision-list
 class", the canonical code witness is not extra structure: it is exactly the
 ERM-selected decision-list code at each index.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.Lindenbaum
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.Lindenbaum
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

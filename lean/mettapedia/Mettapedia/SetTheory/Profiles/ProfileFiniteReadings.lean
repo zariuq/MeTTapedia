@@ -1,9 +1,13 @@
-import Mettapedia.SetTheory.AntiFoundation.ReadingFixedPoints
-import Mettapedia.SetTheory.AntiFoundation.ReadingLattice
-import Mettapedia.SetTheory.AntiFoundation.ReadingKernels
-import Mettapedia.SetTheory.AntiFoundation.ReadingFinite
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCollapse
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.ReadingFixedPoints
+public import Mettapedia.SetTheory.AntiFoundation.ReadingLattice
+public import Mettapedia.SetTheory.AntiFoundation.ReadingKernels
+public import Mettapedia.SetTheory.AntiFoundation.ReadingFinite
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCollapse
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
+
+@[expose] public section
 
 /-!
 # Finite graphs: the computed kernels are readings
@@ -249,3 +253,5 @@ theorem scott_gfp_by_refinement : (step scottEdge).gfp .s0 .s1 :=
   (gfp_iff_equivalent scottEdge .s0 .s1).mpr scott_equivalent_table
 
 end Mettapedia.SetTheory.Profiles.ProfileFiniteReadings
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILWireCells
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILWireCells
 
 /-!
 # Coherent compilation of authored GSLT-IL paths
@@ -13,6 +15,9 @@ proof-relevant route of `WireStep`s: no elaborator, route-name search, or
 coherence test remains in the compiled path.  Failure to construct the
 certificate does not invalidate the authored path.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.CoherentCompilation
 
@@ -252,38 +257,38 @@ end Certificate
 
 namespace Canaries
 
-private def atom (name : String) : Pattern := .apply name []
-private def space := atom "space"
-private def input := atom "input"
-private def middle := atom "middle"
-private def output := atom "output"
+def atom (name : String) : Pattern := .apply name []
+def space := atom "space"
+def input := atom "input"
+def middle := atom "middle"
+def output := atom "output"
 
-private def firstRule : SpaceRule :=
+def firstRule : SpaceRule :=
   { occurrence := atom "first"
     space := space
     source := input
     target := middle }
 
-private def secondRule : SpaceRule :=
+def secondRule : SpaceRule :=
   { occurrence := atom "second"
     space := space
     source := middle
     target := output }
 
-private def program : Program :=
+def program : Program :=
   { spaceRules := [firstRule, secondRule]
     routes := []
     routeRules := [] }
 
-private def firstEvent : ProgramEvent program
+def firstEvent : ProgramEvent program
     (inSpace space input) (inSpace space middle) :=
   .inSpace firstRule (by simp [program])
 
-private def secondEvent : ProgramEvent program
+def secondEvent : ProgramEvent program
     (inSpace space middle) (inSpace space output) :=
   .inSpace secondRule (by simp [program])
 
-private def path : ProgramPath program
+def path : ProgramPath program
     (inSpace space input) (inSpace space output) :=
   .cons firstEvent (.cons secondEvent (.refl _))
 

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mathlib.Data.List.Basic
 
 /-! Success inversion for the protocol's checked reads and sequential effects. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

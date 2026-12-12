@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ReproducibleBuild
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.GSLT.Core.ReproducibleBuild
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Source-scoped trajectory replay
@@ -17,6 +19,8 @@ ordering, implements the authoritative transition relation exactly, and is
 current at the requested revision.  The equivalence is a MeTTapedia extension
 of Hatta's R5 requirement, not a claim made in Hatta (2026).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

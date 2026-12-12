@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Upper
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Lower
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Upper
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Lower
 
 /-!
 # Exact when the certificates meet; otherwise not decided
@@ -27,6 +29,9 @@ accepted prefixpoint and the lower bound the gap of a test DAG.
 * `measureByTest_exact`, `measureByTest_between`, `withinByTest_holds`, `withinByTest_fails`,
   `withinByTest_undecided_iff`: the general laws, read on the real chain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

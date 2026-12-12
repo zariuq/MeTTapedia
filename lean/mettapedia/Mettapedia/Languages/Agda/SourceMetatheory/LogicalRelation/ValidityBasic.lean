@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.Validity
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropDependentUniverse
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.Validity
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropDependentUniverse
 
 /-!
 Validity for universes, variables, and universe elimination. The semantic
 telescope clauses supply variable membership; source receipts are retained
 separately. No derivation of the fundamental theorem is assumed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

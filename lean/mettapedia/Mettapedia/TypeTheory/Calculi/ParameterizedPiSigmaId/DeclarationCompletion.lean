@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationAdmissionReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationAdmissionReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # Completing one submitted signature with its checked body
@@ -11,6 +13,8 @@ An opaque entry already published in that library is not silently overwritten.
 This is the closed-body admission boundary; compilation of recursive equation
 families and native revision storage remain separate consumers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

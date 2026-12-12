@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Quotient
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Quotient
 
 /-!
 # Counted checker work, and the size of certificates
@@ -35,6 +37,9 @@ work on the quotient.
 prefixpoint certificate has its kernel and `n²` entries per listed table; a certificate on classes has
 one class per state, the quotient chain's masses and observations, and the quotient's certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

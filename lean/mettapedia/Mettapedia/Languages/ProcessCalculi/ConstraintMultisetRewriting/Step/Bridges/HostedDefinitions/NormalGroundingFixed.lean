@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.SourceProgressControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.SourceProgressControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitution
 
 /-! # Dependency licences checked on the actual fixed and helper equations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

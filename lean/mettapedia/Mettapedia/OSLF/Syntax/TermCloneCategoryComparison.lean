@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.TermClone
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
-import Mathlib.CategoryTheory.Equivalence
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import Mettapedia.OSLF.Syntax.TermClone
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
+public import Mathlib.CategoryTheory.Equivalence
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Comparing the two context categories of a binding signature
@@ -14,6 +16,8 @@ surjective functor, hence a categorical equivalence. In particular, the
 finite-product laws of the generic clone are available to the intrinsic syntax
 without a second product authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

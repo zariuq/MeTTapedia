@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.PropositionalMLL
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.SemanticImplementation
-import Mettapedia.GSLT.Core.InteractionEvent
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalMLL
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.SemanticImplementation
+public import Mettapedia.GSLT.Core.InteractionEvent
 
 /-!
 # Session processes for propositional MLL
@@ -34,6 +36,8 @@ Two negative results bound the connection:
   need an occurrence-indexed target, or commuting conversions admitted as
   steps, which this fragment deliberately excludes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Independent universes for the registered VectorTree eliminator
@@ -16,6 +20,9 @@ written interface and executable checks retain the source order and distinguish
 an original child vector from its required induction evidence. Formation and
 opaque admission grant no new computation rule or semantic consistency result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerUniverseTreeControls

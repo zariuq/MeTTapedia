@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Presentations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Presentations
 
 /-!
 # Control: a presentation with one store term and a freshness premise over it
@@ -25,6 +27,9 @@ rows is `RuleSyntax.Presentation.wholeStore`: its one rewrite makes `12` where n
 terms its step is exactly the absence step (`RuleSyntax.Presentation.whole_presents_absence`). The
 translation of the absence-guarded step into it, built from the rows, is `Interpreter.interpret`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

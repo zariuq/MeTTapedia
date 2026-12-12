@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeInstanceFields
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldPacking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceProofSuffix
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeInstanceFields
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldPacking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceProofSuffix
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosure
 
 /-!
 # Native readback in one explicitly carried source frame
@@ -11,15 +13,20 @@ one model, including facts earned by a proof-only suffix. No fresh replay-frame
 choice is made between the instance, field and product meanings.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeReceivedFrame
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open ProofExecution TypeFamilySemantics NativeClauseData NativeFieldSchema
+open ProofExecution TypeFamilySemantics NativeFieldSchema
 
 universe w
+
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
 
 theorem meanings {state : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} state)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) :
@@ -54,16 +61,17 @@ theorem cases_meaning {state : Registered.State} (profile : SourceProfileModels.
     disjunction clauses).mp
     (ExactFormulaReadback.read_models profile.frame other assignment _ reading.fact)
 
+omit [DecidableEq Field] in
 theorem field_cases {state : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} state)
-    (ops : Operations) (logical : NativeFieldMeaning.LogicalOperations ops) (table : Fin 29 → Syntax ops)
-    (reading : NativeClauseReadback.Reading (signature ops) (NativeFieldMeaning.clauses table) state)
+    (R : RecordSignature Field) (logical : NativeFieldMeaning.LogicalOperations R) (table : Fin n → Syntax R)
+    (reading : NativeClauseReadback.Reading (R.signature) (NativeFieldMeaning.clauses table) state)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) :
     let model := profile.frame.model other assignment
-    ∀ source record target, (signature ops).stepValue model source record target ↔
+    ∀ source record target, (R.signature).stepValue model source record target ↔
       ∃ index values, NativeFieldMeaning.Realizes model (table index) source record target values := by
   dsimp only
   intro source record target
-  rw [cases_meaning profile (signature ops) (NativeFieldMeaning.clauses table) reading other assignment]
+  rw [cases_meaning profile (R.signature) (NativeFieldMeaning.clauses table) reading other assignment]
   constructor
   · rintro ⟨clause, member, holds⟩
     obtain ⟨index, rfl⟩ := List.mem_ofFn.mp member
@@ -77,10 +85,10 @@ theorem field_cases {state : Registered.State} (profile : SourceProfileModels.Pr
         (table index) source record target).mpr ⟨values, holds⟩⟩
 
 theorem prepared_instance {state : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} state)
-    {ops : Operations} (table : Fin 29 → Syntax ops)
-    (contract : NativeInstanceReadback.Signature (signature ops))
-    (logical : NativeFieldMeaning.LogicalOperations ops)
-    (cases : NativeClauseReadback.Reading (signature ops) (NativeFieldMeaning.clauses table) state)
+    {R : RecordSignature Field} (table : Fin n → Syntax R)
+    (contract : NativeInstanceReadback.Signature (R.signature))
+    (logical : NativeFieldMeaning.LogicalOperations R)
+    (cases : NativeClauseReadback.Reading (R.signature) (NativeFieldMeaning.clauses table) state)
     (reading : NativeInstanceReadback.Reading contract state)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) (generation : Field → Nat) :
     let model := profile.frame.model other assignment
@@ -91,7 +99,7 @@ theorem prepared_instance {state : Registered.State} (profile : SourceProfileMod
   dsimp only
   intro allow source record effect target
   rw [instance_meaning profile contract reading other assignment]
-  rw [field_cases profile ops logical table cases other assignment]
+  rw [field_cases profile R logical table cases other assignment]
   exact NativeInstanceFields.adapter_admission_iff table contract _ _
     (NativeInstanceFields.sourcePacks table _) allow generation source record effect target
 
@@ -121,37 +129,38 @@ theorem constructor_injective {state : Registered.State} (profile : SourceProfil
   have pairs := equivalence.symm.injective same
   exact ⟨congrArg Prod.fst pairs, congrArg Prod.snd pairs⟩
 
-noncomputable def productFrame {before : Registered.State} {ops : Operations}
-    (profile : SourceProfileModels.ProfileFrame.{w} before) (result : NativeProductClosure.Result before ops) :
+noncomputable def productFrame {before : Registered.State} {R : RecordSignature Field}
+    (profile : SourceProfileModels.ProfileFrame.{w} before) (result : NativeProductClosure.Result before R) :
     SourceProfileModels.ProfileFrame.{w} result.after :=
   SourceProofSuffix.carry profile result.instances result.nodes result.replayed
 
-theorem productFrame_model {before : Registered.State} {ops : Operations}
-    (profile : SourceProfileModels.ProfileFrame.{w} before) (result : NativeProductClosure.Result before ops)
+omit [DecidableEq Field] in
+theorem productFrame_model {before : Registered.State} {R : RecordSignature Field}
+    (profile : SourceProfileModels.ProfileFrame.{w} before) (result : NativeProductClosure.Result before R)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) :
     (productFrame profile result).frame.model other assignment = profile.frame.model other assignment :=
   SourceProofSuffix.carry_model profile result.instances result.nodes result.replayed other assignment
 
-noncomputable def retainInstance {before : Registered.State} {ops : Operations}
-    (result : NativeProductClosure.Result before ops) {native : NativeClauseReadback.Signature}
+noncomputable def retainInstance {before : Registered.State} {R : RecordSignature Field}
+    (result : NativeProductClosure.Result before R) {native : NativeClauseReadback.Signature}
     (contract : NativeInstanceReadback.Signature native) (reading : NativeInstanceReadback.Reading contract before) :
     NativeInstanceReadback.Reading contract result.after where
   equation := SourceProofSuffix.retain_read result.instances result.nodes result.replayed reading.equation
   effect := SourceProofSuffix.retain_read result.instances result.nodes result.replayed reading.effect
 
-noncomputable def retainCases {before : Registered.State} {ops : Operations}
-    (result : NativeProductClosure.Result before ops) (native : NativeClauseReadback.Signature)
+noncomputable def retainCases {before : Registered.State} {R : RecordSignature Field}
+    (result : NativeProductClosure.Result before R) (native : NativeClauseReadback.Signature)
     (clauses : List native.Clause) (reading : NativeClauseReadback.Reading native clauses before) :
     NativeClauseReadback.Reading native clauses result.after where
   disjunction := SourceProofSuffix.retain_read result.instances result.nodes result.replayed reading.disjunction
   fact := SourceProofSuffix.retain_read result.instances result.nodes result.replayed reading.fact
 
 theorem prepared_after_products {before : Registered.State}
-    (profile : SourceProfileModels.ProfileFrame.{w} before) {ops : Operations}
-    (result : NativeProductClosure.Result before ops) (table : Fin 29 → Syntax ops)
-    (contract : NativeInstanceReadback.Signature (signature ops))
-    (logical : NativeFieldMeaning.LogicalOperations ops)
-    (cases : NativeClauseReadback.Reading (signature ops) (NativeFieldMeaning.clauses table) before)
+    (profile : SourceProfileModels.ProfileFrame.{w} before) {R : RecordSignature Field}
+    (result : NativeProductClosure.Result before R) (table : Fin n → Syntax R)
+    (contract : NativeInstanceReadback.Signature (R.signature))
+    (logical : NativeFieldMeaning.LogicalOperations R)
+    (cases : NativeClauseReadback.Reading (R.signature) (NativeFieldMeaning.clauses table) before)
     (reading : NativeInstanceReadback.Reading contract before)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) (generation : Field → Nat) :
     let final := productFrame profile result
@@ -161,53 +170,25 @@ theorem prepared_after_products {before : Registered.State}
       NativeInstanceFields.preparedAdmits table contract model domains
         (NativeInstanceFields.sourcePacks table model) allow generation source record effect target :=
   prepared_instance (productFrame profile result) table contract logical
-    (retainCases result (signature ops) (NativeFieldMeaning.clauses table) cases)
+    (retainCases result (R.signature) (NativeFieldMeaning.clauses table) cases)
     (retainInstance result contract reading) other assignment generation
 
+omit [DecidableEq Field] in
 theorem packing_injective {state : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} state)
-    (ops : Operations) (readings : NativeFieldPacking.Readings ops state)
+    (R : RecordSignature Field) (readings : NativeFieldPacking.Readings R state)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) :
-    Function.Injective (NativeFieldPacking.semanticPack ops (profile.frame.model other assignment)) := by
-  intro first second same
-  unfold NativeFieldPacking.semanticPack at same
-  have context := constructor_injective profile (NativeFieldPacking.products ops 0)
-    (readings.laws 0) other assignment _ _ _ _ same
-  have names := constructor_injective profile (NativeFieldPacking.products ops 1)
-    (readings.laws 1) other assignment _ _ _ _ context.2
-  have typeRows := constructor_injective profile (NativeFieldPacking.products ops 2)
-    (readings.laws 2) other assignment _ _ _ _ names.2
-  have termRows := constructor_injective profile (NativeFieldPacking.products ops 3)
-    (readings.laws 3) other assignment _ _ _ _ typeRows.2
-  have dbRows := constructor_injective profile (NativeFieldPacking.products ops 4)
-    (readings.laws 4) other assignment _ _ _ _ termRows.2
-  have theoremRows := constructor_injective profile (NativeFieldPacking.products ops 5)
-    (readings.laws 5) other assignment _ _ _ _ dbRows.2
-  have nameMap := constructor_injective profile (NativeFieldPacking.products ops 6)
-    (readings.laws 6) other assignment _ _ _ _ theoremRows.2
-  have typeMap := constructor_injective profile (NativeFieldPacking.products ops 7)
-    (readings.laws 7) other assignment _ _ _ _ nameMap.2
-  have drops := constructor_injective profile (NativeFieldPacking.products ops 8)
-    (readings.laws 8) other assignment _ _ _ _ typeMap.2
-  funext field
-  cases field
-  · exact context.1
-  · exact names.1
-  · exact typeRows.1
-  · exact termRows.1
-  · exact dbRows.1
-  · exact theoremRows.1
-  · exact nameMap.1
-  · exact typeMap.1
-  · exact drops.1
-  · exact drops.2
+    Function.Injective (NativeFieldPacking.semanticPack R (profile.frame.model other assignment)) :=
+  NativeFieldPacking.semanticPack_injective_of R _ fun index =>
+    constructor_injective profile (NativeFieldPacking.products R index) (readings.laws index) other assignment
 
+omit [DecidableEq Field] in
 theorem packing_after_products {before : Registered.State}
-    (profile : SourceProfileModels.ProfileFrame.{w} before) {ops : Operations}
-    (result : NativeProductClosure.Result before ops)
+    (profile : SourceProfileModels.ProfileFrame.{w} before) {R : RecordSignature Field}
+    (result : NativeProductClosure.Result before R)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) :
-    Function.Injective (NativeFieldPacking.semanticPack ops
+    Function.Injective (NativeFieldPacking.semanticPack R
       ((productFrame profile result).frame.model other assignment)) :=
-  packing_injective (productFrame profile result) ops result.readings other assignment
+  packing_injective (productFrame profile result) R result.readings other assignment
 
 noncomputable section
 
@@ -215,9 +196,9 @@ noncomputable section
 actual frame. A second frame requires an explicit transport. -/
 structure CallView {state : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} state)
     (native : NativeClauseReadback.Signature) (other : OperatorFamilies.{w}) (assignment : Assignment.{w})
-    {ops : Operations} (table : Fin 29 → Syntax ops)
+    {R : RecordSignature Field} (table : Fin n → Syntax R)
     (packs : NativeInstanceFields.PackAdapter native table (profile.frame.model other assignment))
-    (index : Fin 29) where
+    (index : Fin n) where
   source : native.State (profile.frame.model other assignment)
   record : native.Record (profile.frame.model other assignment)
   target : native.State (profile.frame.model other assignment)
@@ -227,9 +208,9 @@ structure CallView {state : Registered.State} (profile : SourceProfileModels.Pro
     ((profile.frame.model other assignment).denote (table index).guard locals).down
 
 def actualCallView {state : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} state)
-    {ops : Operations} (table : Fin 29 → Syntax ops) (index : Fin 29)
+    {R : RecordSignature Field} (table : Fin n → Syntax R) (index : Fin n)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) : Type (w+1) :=
-  CallView profile (signature ops) other assignment table
+  CallView profile (R.signature) other assignment table
     (NativeInstanceFields.sourcePacks table (profile.frame.model other assignment)) index
 
 end

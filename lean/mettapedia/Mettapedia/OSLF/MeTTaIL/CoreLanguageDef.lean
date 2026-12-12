@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
-import Mettapedia.GSLT.LanguageDef.LanguageSortInference
-import Mettapedia.Data.List.MapFixed
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public import Mettapedia.GSLT.LanguageDef.LanguageSortInference
+public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
+public import Mettapedia.Data.List.MapFixed
 
 /-!
 # The core of an authored language
@@ -62,6 +65,9 @@ capture convention, which a row without a declaration is read by, the declaratio
 (`misdeclared`). A presentation's rows carry their cores' declarations so (`withCoreDeclarations`, and
 `withReadDeclarations` for the declarations binder names give), as module elaboration writes them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -627,6 +633,9 @@ inductive Failure where
   | unsorted (rule : String) (reason : SortInferenceError)
   | untyped (rule metavariable : String)
   | outOfScope (rule metavariable binder : String)
+  | premiseContext (rule : String) (index : Nat)
+      (expected actual : List TypeExpr) (expectedSort actualSort : TypeExpr)
+  | illTypedPremise (rule : String) (index : Nat)
   | unsupportedPremise (rule : String) (index : Nat)
   | notAdmitted (rule : String)
   /-- The rule carries a declaration that is not the canonical form of the one its binder names give
@@ -882,10 +891,10 @@ structure Core where
 binder names around the site, less those absorbed freshness premises exclude, at the binder sorts the inference's
 descent reads at the site (`EquationSortInference.occurrenceAt?`, from the sort the pattern's root determines), and
 the metavariable's inferred sort. A site the descent does not read has no binding. -/
-def bindingAt (language : LanguageDef) (sorts : List (String × TypeExpr)) (bound : List String)
-    (premises : List Premise) (pattern : Pattern) (site : Site) : Option Binding := do
-  let expected ← ((rootSorts language sorts pattern).getD []).head?
-  let occurrence ← occurrenceAt? language [] expected pattern site.path
+def bindingAtSort (language : LanguageDef) (sorts : List (String × TypeExpr)) (bound : List String)
+    (premises : List Premise) (binders : List TypeExpr) (expected : TypeExpr)
+    (pattern : Pattern) (site : Site) : Option Binding := do
+  let occurrence ← occurrenceAt? language binders expected pattern site.path
   let result ← FreeTypeContext.ofList sorts site.name
   guard (occurrence.binders.length = site.names.length)
   let drop := excluded bound premises site.name
@@ -894,6 +903,78 @@ def bindingAt (language : LanguageDef) (sorts : List (String × TypeExpr)) (boun
     | some binder => !drop.contains binder
     | none => true
   return ⟨site.name, kept.map Prod.fst, kept.map Prod.snd, result⟩
+
+def bindingAt (language : LanguageDef) (sorts : List (String × TypeExpr)) (bound : List String)
+    (premises : List Premise) (pattern : Pattern) (site : Site) : Option Binding := do
+  let expected ← ((rootSorts language sorts pattern).getD []).head?
+  bindingAtSort language sorts bound premises [] expected pattern site
+
+mutual
+/-- Lexical names at the sites matching a premise source at its
+declared depth. The endpoint carries de Bruijn indices. -/
+def premiseSourceScopes (source : Pattern) (depth : Nat) (names : List (Option String))
+    (pattern : Pattern) : List (List (Option String)) :=
+  let here := if names.length == depth && resolve names pattern == source then [names] else []
+  here ++ (match pattern with
+    | .apply _ args | .collection _ args _ => premiseSourceScopesList source depth names args
+    | .lambda name body => premiseSourceScopes source depth (name :: names) body
+    | .multiLambda count labels body =>
+      let inner := if labels.length = count then (labels.map some).reverse else List.replicate count none
+      premiseSourceScopes source depth (inner ++ names) body
+    | .subst body replacement =>
+      premiseSourceScopes source depth (none :: names) body ++
+        premiseSourceScopes source depth names replacement
+    | .bvar _ | .fvar _ => [])
+termination_by structural pattern
+
+def premiseSourceScopesList (source : Pattern) (depth : Nat) (names : List (Option String)) :
+    List Pattern → List (List (Option String))
+  | [] => []
+  | first :: rest =>
+    premiseSourceScopes source depth names first ++ premiseSourceScopesList source depth names rest
+end
+
+/-- A written telescope inherits a name only where its possible source
+sites agree. Other positions remain anonymous. -/
+def premiseSourceNames (source : Pattern) (depth : Nat) (matched : Pattern) : List (Option String) :=
+  match premiseSourceScopes source.eraseBinderMetadata depth [] matched with
+  | [] => List.replicate depth none
+  | first :: rest =>
+    rest.foldl (fun known scope => List.zipWith (fun a b => if a == b then a else none) known scope) first
+
+/-- Inferred and written captures share the same binding and occurrence
+construction. A written telescope can omit a binder that freshness has
+already removed from the capture's dependencies. -/
+def capturedStep (rule : String) (index depth : Nat) (source target : String) (binding : Binding)
+    (declared : Option (List TypeExpr × TypeExpr)) :
+    Except Failure (Premise × List Site × List (String × Binding)) := do
+  if let some (binders,result) := declared then
+    unless binders == binding.sorts && result == binding.result do
+      throw (.premiseContext rule index binding.sorts binders binding.result result)
+  let endpoints : Pattern × Pattern := (.fvar source,.fvar target)
+  let premise := if binding.sorts.isEmpty then Premise.congruence endpoints.1 endpoints.2
+    else .scopedStep ⟨binding.sorts,binding.result,endpoints.1,endpoints.2⟩
+  let names := if binding.sorts.isEmpty then [] else binding.names
+  return (premise,
+    [⟨source,.premise index depth 0,[],names⟩,⟨target,.premise index depth 1,[],names⟩],
+    [(target,{binding with name := target})])
+
+/-- The explicit annotation of the retained capture gives exactly the
+same premise, occurrence addresses and output binding as inference. -/
+theorem capturedStep_agrees (rule : String) (index depth : Nat) (source target : String) (binding : Binding) :
+    capturedStep rule index depth source target binding (some (binding.sorts,binding.result)) =
+      capturedStep rule index depth source target binding none := by
+  simp [capturedStep]
+
+private theorem capturedStep_ne_unsorted (rule name : String) (index depth : Nat) (source target : String)
+    (binding : Binding) (declared : Option (List TypeExpr × TypeExpr)) (reason : SortInferenceError) :
+    capturedStep rule index depth source target binding declared ≠ .error (.unsorted name reason) := by
+  cases declared with
+  | none => simp [capturedStep,pure,Except.pure]
+  | some signature =>
+    obtain ⟨binders,result⟩ := signature
+    by_cases valid : (binders == binding.sorts && result == binding.result) = true <;>
+      simp [capturedStep,valid,pure,Except.pure,bind,Except.bind,throw,throwThe,MonadExceptOf.throw]
 
 /-- **The core's spelling of an authored pattern**: eta-long abstractions, beta-normal applications and bare
 collections, its binders still named. -/
@@ -958,17 +1039,11 @@ def coreAt (language : LanguageDef) (rule : AuthoredRule) (sorts : List (String 
     let lookupKnown (name : String) := known.find? (·.name == name)
     match premise with
     | .congruence (.fvar source) (.fvar target) =>
-        match lookupKnown source with
-        | some binding =>
-            if binding.sorts.isEmpty then
-              pure (premise, [⟨source, .premise index depth 0, [], []⟩,
-                ⟨target, .premise index depth 1, [], []⟩], [(target, {binding with name := target})])
-            else
-              pure (.scopedStep ⟨binding.sorts, binding.result, .fvar source, .fvar target⟩,
-                [⟨source, .premise index depth 0, [], binding.names⟩,
-                  ⟨target, .premise index depth 1, [], binding.names⟩],
-                [(target, {binding with name := target})])
-        | none => throw (.unsupportedPremise rule.name index)
+        let some binding := lookupKnown source | throw (.unsupportedPremise rule.name index)
+        capturedStep rule.name index depth source target binding none
+    | .scopedStep ⟨binders,result,.fvar source,.fvar target⟩ =>
+        let some binding := lookupKnown source | throw (.unsupportedPremise rule.name index)
+        capturedStep rule.name index depth source target binding (some (binders,result))
     | .congruence source target =>
         -- An evaluation premise: the instance of a pattern steps to a pattern. Metavariables the target
         -- introduces take their bindings from the rule's typing at their sites, as a query's outputs do.
@@ -981,6 +1056,20 @@ def coreAt (language : LanguageDef) (rule : AuthoredRule) (sorts : List (String 
           else (bindingAt language sorts bound authoredPremises (resolve [] target) site).map
             fun binding => (site.name, binding)
         pure (.congruence (resolve [] source) (resolve [] target), sourceSites ++ targetSites, hints)
+    | .scopedStep step =>
+        let free := FreeTypeContext.ofList (known.map (fun entry => (entry.name,entry.result)) ++ sorts)
+        let signature := { language with equations := [], rewrites := [] }
+        unless Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise.check signature free [] step.canonicalize do
+          throw (.illTypedPremise rule.name index)
+        let names := premiseSourceNames step.source step.binders.length (coreSpelling language expanded rule.left)
+        let sourceSites := sites (.premise index depth 0) names [] step.source
+        let targetSites := sites (.premise index depth 1) names [] step.target
+        let hints := targetSites.filterMap fun site =>
+          if (lookupKnown site.name).isSome then none
+          else (bindingAtSort language sorts bound authoredPremises step.binders step.resultType
+            step.target.eraseBinderMetadata site).map
+            fun binding => (site.name,binding)
+        pure (premise,sourceSites ++ targetSites,hints)
     | .freshness condition =>
         pure (.freshness ⟨condition.varName, resolve [] condition.term⟩,
           sites (.premise index depth 0) [] [] condition.term, [])
@@ -1002,7 +1091,6 @@ def coreAt (language : LanguageDef) (rule : AuthoredRule) (sorts : List (String 
         let (body, bodySites, hints) ← lowerPremise index (depth + 1)
           (parameterBinding :: known) body
         pure (.forAll collection parameter body, bodySites, (parameter, parameterBinding) :: hints)
-    | _ => throw (.unsupportedPremise rule.name index)
   let rec lowerPremises (index : Nat) (known : List Binding) (premises : List Premise) :
       Except Failure (List (Premise × List Site × List (String × Binding))) := do
     match premises with
@@ -1056,7 +1144,7 @@ theorem coreAt_typeContext {language : LanguageDef} {rule : AuthoredRule} {sorts
   unfold coreAt at reduced
   simp only [bind, Except.bind] at reduced
   repeat' split at reduced
-  all_goals try cases reduced
+  all_goals cases reduced
   refine ⟨_, rfl, fun entry member inside => ?_⟩
   obtain ⟨binding, kept, rfl⟩ := List.mem_map.mp member
   have fresh := (List.mem_filter.mp kept).2
@@ -1073,10 +1161,11 @@ theorem coreAt_sides {language : LanguageDef} {rule : AuthoredRule} {sorts : Lis
   unfold coreAt at reduced
   simp only [bind, Except.bind] at reduced
   repeat' split at reduced
-  all_goals try cases reduced
+  all_goals cases reduced
   exact ⟨rfl, rfl⟩
 
-/-- **Lowering a premise reads no sort**: a premise the core does not lower is refused for its scope. -/
+/-- Elaborating a premise checks its scope and declared sorts. The
+principal sort inference supplies the separate `unsorted` diagnostic. -/
 theorem lowerPremise_error {language : LanguageDef} {rule : AuthoredRule} {expanded : List (String × Nat)}
     {authoredPremises : List Premise} {bound : List String} {sorts : List (String × TypeExpr)} {index : Nat} :
     ∀ (premise : Premise) {depth : Nat} {known : List Binding} {failure : Failure},
@@ -1092,11 +1181,15 @@ theorem lowerPremise_error {language : LanguageDef} {rule : AuthoredRule} {expan
       intro depth known failure lowered name reason same
       subst same
       cases source <;> cases target <;> simp only [coreAt.lowerPremise] at lowered <;>
-        (repeat' split at lowered) <;> simp_all [pure, Except.pure, throw, throwThe, MonadExceptOf.throw]
+        (repeat' split at lowered) <;>
+        simp_all [capturedStep_ne_unsorted,pure,Except.pure,throw,throwThe,MonadExceptOf.throw]
   | scopedStep step =>
       intro depth known failure lowered name reason same
       subst same
-      simp [coreAt.lowerPremise, throw, throwThe, MonadExceptOf.throw] at lowered
+      obtain ⟨binders,result,source,target⟩ := step
+      cases source <;> cases target <;> simp only [coreAt.lowerPremise,bind,Except.bind] at lowered <;>
+        (repeat' split at lowered) <;>
+        simp_all [capturedStep_ne_unsorted,pure,Except.pure,throw,throwThe,MonadExceptOf.throw]
   | relationQuery relation patterns =>
       intro depth known failure lowered
       simp [coreAt.lowerPremise, pure, Except.pure] at lowered
@@ -1110,7 +1203,7 @@ theorem lowerPremise_error {language : LanguageDef} {rule : AuthoredRule} {expan
         | (rename_i failed
            exact inner failed name reason (Except.error.inj lowered))
 
-/-- **Lowering premises reads no sort.** -/
+/-- Premise elaboration preserves the distinction from principal sort inference. -/
 theorem lowerPremises_error {language : LanguageDef} {rule : AuthoredRule} {expanded : List (String × Nat)}
     {authoredPremises : List Premise} {bound : List String} {sorts : List (String × TypeExpr)} :
     ∀ (premises : List Premise) {index : Nat} {known : List Binding} {failure : Failure},
@@ -1129,15 +1222,15 @@ theorem lowerPremises_error {language : LanguageDef} {rule : AuthoredRule} {expa
           exact lowerPremises_error premises rest
         · cases lowered
 
-/-- **The core parts at given sorts read no sort**: a rule whose core parts the given sorts do not give is refused for
-its scope, never for its sorts. -/
+/-- A core built at given sorts can refuse a scope or a declared
+premise. The principal sort inference supplies `unsorted` separately. -/
 theorem coreAt_error {language : LanguageDef} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
     {failure : Failure} (refused : coreAt language rule sorts = .error failure) :
     ∀ name reason, failure ≠ .unsorted name reason := by
   unfold coreAt at refused
   simp only [bind, Except.bind] at refused
   repeat' split at refused
-  all_goals try cases refused
+  all_goals cases refused
   all_goals
     rename_i failed
     first

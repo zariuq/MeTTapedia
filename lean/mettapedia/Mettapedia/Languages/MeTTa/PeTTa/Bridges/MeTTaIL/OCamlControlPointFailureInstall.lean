@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochInstallExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointRestart
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochInstallExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointRestart
 
 /-! Failure-row installation derives fresh runner execution from the current
 source control point, independently of first-occurrence pattern lookup.
 The actual old runner and epoch history are retained by the loaded install.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

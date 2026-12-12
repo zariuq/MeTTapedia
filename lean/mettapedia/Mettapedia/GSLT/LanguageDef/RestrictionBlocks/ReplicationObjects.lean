@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
 
 /-!
 # Chains of laws through object terms, with replication
@@ -19,6 +21,9 @@ terms may pass through terms with an open tail. Reading every term of a chain th
 The argument reads only the shapes of a language's laws (`ObjectShapes`), so it serves any language whose laws have
 shapes with these properties: the replication theory's (`lawShapes`), or that theory with more laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -248,6 +253,54 @@ theorem collection_tail_none {kind : CollType} {elements : List Pattern} {tail :
   exact object.1
 
 include replication in
+/-- **A display name is not read by the laws**: a restriction of an object is related to the same restriction
+without a display name through object terms: the bag of it alone, extrusion over no other member, and the bag of its
+body alone. -/
+theorem relabel_objectChain {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String}
+    {body : Pattern} (bodyTyped : HasType language free (.base block.name :: bound) body (.base block.proc))
+    (bodyObject : isObjectPattern body = true) :
+    ObjectChain language free bound (.base block.proc) (.apply block.restrict [.lambda binder body])
+      (.apply block.restrict [.lambda none body]) := by
+  have signature := replication.toBlockSignature
+  have labelledTyped := signature.restrict_typed (binder := binder) bodyTyped
+  have labelledObject : isObjectPattern (.apply block.restrict [.lambda binder body]) = true := by
+    simpa [isObjectPattern, isObjectPatternList] using bodyObject
+  have aloneTyped := signature.bag_typed (rest := none)
+    (elementsHaveType_iff.mpr fun member inside => by rw [List.mem_singleton.mp inside]; exact labelledTyped)
+  have aloneObject : isObjectPattern (.collection .hashBag [.apply block.restrict [.lambda binder body]] none) =
+      true := by
+    simpa [isObjectPattern, isObjectPatternList] using bodyObject
+  have alone := ObjectChain.ofDerived (signature.singleton labelledTyped) aloneTyped labelledTyped aloneObject
+    labelledObject
+  have bodyScoped : body.isWellScopedAt (1 + bound.length) = true := by
+    simpa [Nat.add_comm] using Mettapedia.GSLT.LanguageDef.WellSorted.HasType.isWellScopedAt bodyTyped
+  have extruded := extrusion_instance (language := language) (block := block.toBlock) (ambient := bound.length)
+    (others := []) bodyScoped (by simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt]) binder
+  simp only [List.map_nil] at extruded
+  have innerBagTyped := signature.bag_typed (rest := none)
+    (elementsHaveType_iff.mpr fun member inside => by rw [List.mem_singleton.mp inside]; exact bodyTyped)
+  have innerBagObject : isObjectPattern (.collection .hashBag [body] none) = true := by
+    simpa [isObjectPattern, isObjectPatternList] using bodyObject
+  have middleObject : isObjectPattern (.apply block.restrict [.lambda none (.collection .hashBag [body] none)]) =
+      true := by
+    simpa [isObjectPattern, isObjectPatternList] using bodyObject
+  have extrude := ObjectChain.ofInstance (language := language) (free := free) (bound := bound)
+    (type := .base block.proc)
+    ⟨0, .declared (orientation := .forward) (ambient := bound.length) signature.extrusion_mem rfl
+      (declaredInstanceAt_of_applyEquationAt extruded)⟩
+    aloneTyped (signature.restrict_typed innerBagTyped) aloneObject middleObject
+  have inner := ObjectChain.ofDerived (language := language) (free := free) (bound := .base block.name :: bound)
+    (type := .base block.proc) (signature.singleton bodyTyped) innerBagTyped bodyTyped innerBagObject bodyObject
+  have filled := ObjectChain.fill (bound := bound) (type := .base block.proc)
+    (.apply block.restrict [] (.lambda none .hole) []) (fun _ typed => signature.restrict_typed typed)
+    (fun _ object => by simpa [OneHoleContext.fill, isObjectPattern, isObjectPatternList] using object) inner
+  have unwrapped : ObjectChain language free bound (.base block.proc)
+      (.apply block.restrict [.lambda none (.collection .hashBag [body] none)])
+      (.apply block.restrict [.lambda none body]) := by
+    simpa [OneHoleContext.fill] using filled
+  exact .trans _ _ _ (.symm _ _ alone) (.trans _ _ _ extrude unwrapped)
+
+include replication in
 /-- **A shape between typed object terms of a base sort is a chain through object terms**: one instance of a law, or
 a reordering and an instance. -/
 theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} {sort : String}
@@ -263,10 +316,10 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
         (readsRaw_of_none rfl) (by simp [restrictionNilOf, matchPattern, matchArgs, mergeBindings]) (.nil _)
         (by simp [restrictionNilOf, applyBindings]) (nil_keepsPlace _)⟩ sourceTyped targetTyped sourceObject targetObject
   | exchange outerBinder innerBinder body =>
-      obtain ⟨outerBody, -, rfl⟩ := signature.restriction_typed sourceTyped
-      obtain ⟨bodyTyped, -, rfl⟩ := signature.restriction_typed outerBody
-      obtain ⟨swappedOuter, -, -⟩ := signature.restriction_typed targetTyped
-      obtain ⟨swappedTyped, -, -⟩ := signature.restriction_typed swappedOuter
+      obtain ⟨outerBody, -⟩ := signature.restriction_typed sourceTyped
+      obtain ⟨bodyTyped, -⟩ := signature.restriction_typed outerBody
+      obtain ⟨swappedOuter, -⟩ := signature.restriction_typed targetTyped
+      obtain ⟨swappedTyped, -⟩ := signature.restriction_typed swappedOuter
       have wellScoped : body.isWellScopedAt (2 + bound.length) = true := by
         have := Mettapedia.GSLT.LanguageDef.WellSorted.HasType.isWellScopedAt bodyTyped
         simp only [List.length_cons] at this
@@ -276,13 +329,14 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
         simp only [List.length_cons] at this
         rwa [show 2 + bound.length = bound.length + 1 + 1 by omega]
       exact .ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length) signature.exchange_mem rfl
-        (declaredInstanceAt_of_applyEquationAt (exchange_instance wellScoped swappedScoped))⟩
+        (declaredInstanceAt_of_applyEquationAt
+          (exchange_instance wellScoped swappedScoped outerBinder innerBinder))⟩
         sourceTyped targetTyped sourceObject targetObject
   | @extrusion members selected inside binder body chosen =>
       obtain ⟨-, -, membersTyped⟩ := signature.bag_members sourceTyped
       have chosenTyped := elementsHaveType_iff.mp membersTyped _ (List.getElem_mem inside)
       rw [chosen] at chosenTyped
-      obtain ⟨bodyTyped, -, rfl⟩ := signature.restriction_typed chosenTyped
+      obtain ⟨bodyTyped, -⟩ := signature.restriction_typed chosenTyped
       have bodyScoped : body.isWellScopedAt (1 + bound.length) = true := by
         simpa [Nat.add_comm] using Mettapedia.GSLT.LanguageDef.WellSorted.HasType.isWellScopedAt bodyTyped
       have membersScoped := Mettapedia.GSLT.LanguageDef.WellSorted.HasType.isWellScopedAt sourceTyped
@@ -296,7 +350,7 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
           (extrusion_instance_at inside chosen bodyScoped othersScoped membersScoped))⟩
         sourceTyped targetTyped sourceObject targetObject
   | @extrusionReverse binder members selected inside originals erased =>
-      obtain ⟨bagTyped, -, rfl⟩ := signature.restriction_typed sourceTyped
+      obtain ⟨bagTyped, -⟩ := signature.restriction_typed sourceTyped
       obtain ⟨-, -, membersTyped⟩ := signature.bag_members bagTyped
       have permutation := perm_getElem_eraseIdx members selected inside
       rw [erased] at permutation
@@ -305,8 +359,8 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
           HasType language free (.base block.name :: bound) member (.base block.proc) := fun member inside' =>
         elementsHaveType_iff.mp membersTyped member (permutation.symm.subset inside')
       have middleBag := signature.bag_typed (rest := none) (elementsHaveType_iff.mpr middleMembers)
-      have middleTyped := signature.restrict_typed middleBag
-      obtain ⟨-, sortIs, -⟩ := signature.restriction_typed sourceTyped
+      have middleTyped := signature.restrict_typed (binder := none) middleBag
+      obtain ⟨-, sortIs⟩ := signature.restriction_typed sourceTyped
       cases sortIs
       have bagObject : isObjectPattern (.collection .hashBag members none) = true := by
         simpa [isObjectPattern, isObjectPatternList] using sourceObject
@@ -332,7 +386,7 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
         simpa [OneHoleContext.fill] using filled
       -- the extrusion, read backward
       have selectedRestricted := elementsHaveType_iff.mp (signature.bag_members targetTyped).2.2 _ List.mem_cons_self
-      obtain ⟨selectedBody, -, -⟩ := signature.restriction_typed selectedRestricted
+      obtain ⟨selectedBody, -⟩ := signature.restriction_typed selectedRestricted
       have selectedScoped : members[selected].isWellScopedAt (1 + bound.length) = true := by
         simpa [Nat.add_comm] using Mettapedia.GSLT.LanguageDef.WellSorted.HasType.isWellScopedAt selectedBody
       have originalsScoped : (Pattern.collection .hashBag originals none).isWellScopedAt bound.length = true := by
@@ -345,12 +399,18 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
         ⟨0, .declared (orientation := .forward) (ambient := bound.length) signature.extrusion_mem rfl
           (declaredInstanceAt_of_applyEquationAt (extrusion_instance selectedScoped originalsScoped))⟩
         targetTyped middleTyped targetObject middleObject
-      exact .trans _ _ _ reordered (.symm _ _ extruded)
+      exact .trans _ _ _ (relabel_objectChain bagTyped bagObject) (.trans _ _ _ reordered (.symm _ _ extruded))
   | @emptyUnit label listed binder =>
-      obtain ⟨-, -, rfl⟩ := signature.restriction_typed targetTyped
-      exact .ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length)
+      obtain ⟨-, sortIs⟩ := signature.restriction_typed targetTyped
+      cases sortIs
+      have unitTyped := signature.unit_typed (free := free) (bound := .base block.name :: bound)
+      have unitObject : isObjectPattern (.apply block.unit []) = true := by simp [isObjectPattern, isObjectPatternList]
+      have nilObject : isObjectPattern (.apply block.restrict [.lambda none (.apply block.unit [])]) = true := by
+        simp [isObjectPattern, isObjectPatternList]
+      exact .trans _ _ _ (ObjectChain.ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length)
         (signature.emptyUnit_mem listed) rfl (declaredInstanceAt_of_applyEquationAt emptyUnit_instance)⟩
-        sourceTyped targetTyped sourceObject targetObject
+        sourceTyped (signature.restrict_typed (binder := none) unitTyped) sourceObject nilObject)
+        (.symm _ _ (relabel_objectChain unitTyped unitObject))
   | unfold process rest =>
       cases collection_tail_none sourceObject
       exact .symm _ _ (ObjectChain.ofInstance ⟨0, .forward (initialBindings := [("P", process)])

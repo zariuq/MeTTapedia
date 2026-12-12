@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldClauseModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldClauseModels
 
 /-!
 # Source clause admission depends on exposed world observations
@@ -8,6 +10,8 @@ coverage and conditional row agreement. Fresh extensions preserve both
 positive matches and their absence, so coverage does not weaken a negative
 guard or identify an unfinished search with a negative answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

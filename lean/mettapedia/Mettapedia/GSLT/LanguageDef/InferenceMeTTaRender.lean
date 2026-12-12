@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 

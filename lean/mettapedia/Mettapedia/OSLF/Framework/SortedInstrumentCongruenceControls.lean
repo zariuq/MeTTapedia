@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
+module
+
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
 
 /-!
 # Controls: replication with its unfolding law
@@ -25,6 +27,8 @@ probe reads a replicated atom, whose root it does not hold, through the
 unfolding law. The atom probe cannot reach an atom beneath replication, so
 it relates two unequal terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

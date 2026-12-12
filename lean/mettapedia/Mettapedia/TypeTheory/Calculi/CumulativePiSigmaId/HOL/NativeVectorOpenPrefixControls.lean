@@ -1,4 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixConversion
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorOpenPrefixConversion
+
+@[expose] public section
 
 /-!
 # Realizing and separating the open vector prefix
@@ -226,3 +232,5 @@ theorem no_uniform_closed_certificate (closed : HOL.ClosedTerm Const operations.
 #print axioms source_value
 end Controls
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorOpenPrefix
+
+end

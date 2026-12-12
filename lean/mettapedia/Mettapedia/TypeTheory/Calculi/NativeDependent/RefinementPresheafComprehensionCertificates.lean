@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificates
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificates
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
 
 /-!
 # Decoding generated comprehension certificates
@@ -11,6 +13,9 @@ evaluator. Its canonical decoder then retains an actual domain inhabitant
 together with membership in the evaluated predicate. No separate whole-term
 membership or predicate-respecting implementation is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.NativeBinaryPayload
+module
+
+public import Mettapedia.GSLT.Parsing.NativeBinaryPayload
+import all Batteries.Data.Except
 
 /-!
 The decoding portion of a native binary word, after cursor and codec
@@ -8,6 +11,9 @@ declared non-shortest policy used by the pinned guest; it does not impose a
 new canonical spelling. Cursor validation and caller writes are separate
 whole-call steps. This profile does not assert compiler or CPU refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

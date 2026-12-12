@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.EtaConversionKernel
-import Mettapedia.Languages.MM0.Translation.CalculusSimulation
-import Mettapedia.GSLT.LanguageDef.TierLattice
+module
+
+public import Mettapedia.Languages.Megalodon.EtaConversionKernel
+public import Mettapedia.Languages.MM0.Translation.CalculusSimulation
+public import Mettapedia.GSLT.LanguageDef.TierLattice
 
 /-!
 # The Mathdata conversion profile, elaborated into an explicit calculus
@@ -52,6 +54,9 @@ are not executions of this pass-based model. The profile theorem is not a
 verification of those source algorithms.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Megalodon.ConversionElaboration
@@ -75,7 +80,7 @@ abbrev ENat := TermQuantifiedKernel.encodeNat
 
 /-- One node of an article. -/
 def node (id : String) (arguments : List Pattern) (children : List RawProof := []) : RawProof :=
-  .node { ruleId := ruleId id, arguments } children
+  .node { ruleId := DefinitionConversionKernel.ruleId id, arguments } children
 
 /-- A node whose rule instantiates to given premises and conclusion is accepted for that
 conclusion exactly when its children are accepted for those premises. -/
@@ -110,7 +115,7 @@ set_option maxRecDepth 100000
 
 theorem instantiate_appFunction (function functionResult argument : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-app-function",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-app-function",
           arguments := [encoded declarations, ETm function, ETm functionResult, ETm argument] } =
       some ([reduces (encoded declarations) (ETm function) (ETm functionResult)],
         reduces (encoded declarations) (ETm (.app function argument))
@@ -118,12 +123,12 @@ theorem instantiate_appFunction (function functionResult argument : Tm) :
   simp only [instantiateRule?, validated, lookup_reduceAppFunctionRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceAppFunctionRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceAppFunctionRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_appArgument (function argument argumentResult : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-app-argument",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-app-argument",
           arguments := [encoded declarations, ETm function, ETm argument, ETm argumentResult] } =
       some ([reduces (encoded declarations) (ETm argument) (ETm argumentResult)],
         reduces (encoded declarations) (ETm (.app function argument))
@@ -132,23 +137,23 @@ theorem instantiate_appArgument (function argument argumentResult : Tm) :
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
     RuleSchema.sideConditionsHold, DefinitionConversionKernel.reduceAppArgumentRule, rule,
-    ruleId, reduces, a, m, TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
+    DefinitionConversionKernel.ruleId, reduces, a, m, TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_lamBody (type : Tp) (body bodyResult : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-lam-body",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-lam-body",
           arguments := [encoded declarations, ETp type, ETm body, ETm bodyResult] } =
       some ([reduces (encoded declarations) (ETm body) (ETm bodyResult)],
         reduces (encoded declarations) (ETm (.lam type body)) (ETm (.lam type bodyResult))) := by
   simp only [instantiateRule?, validated, lookup_reduceLamBodyRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceLamBodyRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceLamBodyRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_impDomain (domain domainResult codomain : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-imp-domain",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-imp-domain",
           arguments := [encoded declarations, ETm domain, ETm domainResult, ETm codomain] } =
       some ([reduces (encoded declarations) (ETm domain) (ETm domainResult)],
         reduces (encoded declarations) (ETm (.imp domain codomain))
@@ -156,12 +161,12 @@ theorem instantiate_impDomain (domain domainResult codomain : Tm) :
   simp only [instantiateRule?, validated, lookup_reduceImpDomainRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceImpDomainRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceImpDomainRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_impCodomain (domain codomain codomainResult : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-imp-codomain",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-imp-codomain",
           arguments := [encoded declarations, ETm domain, ETm codomain, ETm codomainResult] } =
       some ([reduces (encoded declarations) (ETm codomain) (ETm codomainResult)],
         reduces (encoded declarations) (ETm (.imp domain codomain))
@@ -170,23 +175,23 @@ theorem instantiate_impCodomain (domain codomain codomainResult : Tm) :
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
     RuleSchema.sideConditionsHold, DefinitionConversionKernel.reduceImpCodomainRule, rule,
-    ruleId, reduces, a, m, TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
+    DefinitionConversionKernel.ruleId, reduces, a, m, TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_allBody (type : Tp) (body bodyResult : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-all-body",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-all-body",
           arguments := [encoded declarations, ETp type, ETm body, ETm bodyResult] } =
       some ([reduces (encoded declarations) (ETm body) (ETm bodyResult)],
         reduces (encoded declarations) (ETm (.all type body)) (ETm (.all type bodyResult))) := by
   simp only [instantiateRule?, validated, lookup_reduceAllBodyRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceAllBodyRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceAllBodyRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_typeAppFunction (function functionResult : Tm) (type : Tp) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-type-app-function",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-type-app-function",
           arguments := [encoded declarations, ETm function, ETm functionResult, ETp type] } =
       some ([reduces (encoded declarations) (ETm function) (ETm functionResult)],
         reduces (encoded declarations) (ETm (.typeApp function type))
@@ -194,87 +199,87 @@ theorem instantiate_typeAppFunction (function functionResult : Tm) (type : Tp) :
   simp only [instantiateRule?, validated, lookup_reduceTypeAppFunctionRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceTypeAppFunctionRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceTypeAppFunctionRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_typeLamBody (body bodyResult : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-type-lam-body",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-type-lam-body",
           arguments := [encoded declarations, ETm body, ETm bodyResult] } =
       some ([reduces (encoded declarations) (ETm body) (ETm bodyResult)],
         reduces (encoded declarations) (ETm (.typeLam body)) (ETm (.typeLam bodyResult))) := by
   simp only [instantiateRule?, validated, lookup_reduceTypeLamBodyRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceTypeLamBodyRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceTypeLamBodyRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_typeAllBody (body bodyResult : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-type-all-body",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-type-all-body",
           arguments := [encoded declarations, ETm body, ETm bodyResult] } =
       some ([reduces (encoded declarations) (ETm body) (ETm bodyResult)],
         reduces (encoded declarations) (ETm (.typeAll body)) (ETm (.typeAll bodyResult))) := by
   simp only [instantiateRule?, validated, lookup_reduceTypeAllBodyRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceTypeAllBodyRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceTypeAllBodyRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a]
 
 theorem instantiate_beta (type : Tp) (body argument result : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-beta",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-beta",
           arguments := [encoded declarations, ETp type, ETm body, ETm argument, ETm result] } =
       some ([EnvironmentKernel.substituteTerm (ENat 0) (ETm argument) (ETm body) (ETm result)],
         reduces (encoded declarations) (ETm (.app (.lam type body) argument)) (ETm result)) := by
   simp only [instantiateRule?, validated, lookup_reduceBetaRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceBetaRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceBetaRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     substituteTerm, EnvironmentKernel.substituteTerm, EnvironmentKernel.a,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.encodeNat, TermQuantifiedKernel.a]
 
 theorem instantiate_typeBeta (body : Tm) (type : Tp) (result : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-type-beta",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-type-beta",
           arguments := [encoded declarations, ETm body, ETp type, ETm result] } =
       some ([EnvironmentKernel.substituteTypeInTerm (ENat 0) (ETp type) (ETm body) (ETm result)],
         reduces (encoded declarations) (ETm (.typeApp (.typeLam body) type)) (ETm result)) := by
   simp only [instantiateRule?, validated, lookup_reduceTypeBetaRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceTypeBetaRule, rule, ruleId, reduces, a, m,
+    RuleSchema.sideConditionsHold, reduceTypeBetaRule, rule, DefinitionConversionKernel.ruleId, reduces, a, m,
     substituteTypeInTerm, EnvironmentKernel.substituteTypeInTerm, EnvironmentKernel.a,
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.encodeNat, TermQuantifiedKernel.a]
 
 theorem instantiate_delta (name : Name) (type : Tp) (body : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-reduce-delta",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-reduce-delta",
           arguments := [encoded declarations, a name, ETp type, ETm body] } =
       some ([definitionMember (encoded declarations) (a name) (ETp type) (ETm body)],
         reduces (encoded declarations) (ETm (.named name)) (ETm body)) := by
   simp only [instantiateRule?, validated, lookup_reduceDeltaRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, reduceDeltaRule, definitionMember, rule, ruleId, reduces,
+    RuleSchema.sideConditionsHold, reduceDeltaRule, definitionMember, rule, DefinitionConversionKernel.ruleId, reduces,
     a, m, Pattern.isGroundAt, Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList, TermQuantifiedKernel.encodeTm,
     TermQuantifiedKernel.a]
 
 theorem instantiate_pathRefl (term : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-path-refl",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-path-refl",
           arguments := [encoded declarations, ETm term] } =
       some ([], reductionPath (encoded declarations) (ETm term) (ETm term)) := by
   simp only [instantiateRule?, validated, lookup_pathReflRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, DefinitionConversionKernel.pathReflRule, rule, ruleId,
+    RuleSchema.sideConditionsHold, DefinitionConversionKernel.pathReflRule, rule, DefinitionConversionKernel.ruleId,
     reductionPath, a, m]
 
 theorem instantiate_pathStep (source middle target : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-path-step",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-path-step",
           arguments := [encoded declarations, ETm source, ETm middle, ETm target] } =
       some ([reduces (encoded declarations) (ETm source) (ETm middle),
           reductionPath (encoded declarations) (ETm middle) (ETm target)],
@@ -282,12 +287,12 @@ theorem instantiate_pathStep (source middle target : Tm) :
   simp only [instantiateRule?, validated, lookup_pathStepRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, DefinitionConversionKernel.pathStepRule, rule, ruleId,
+    RuleSchema.sideConditionsHold, DefinitionConversionKernel.pathStepRule, rule, DefinitionConversionKernel.ruleId,
     reductionPath, reduces, a, m]
 
 theorem instantiate_conversionCommon (left right common : Tm) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-conversion-common",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-conversion-common",
           arguments := [encoded declarations, ETm left, ETm right, ETm common] } =
       some ([reductionPath (encoded declarations) (ETm left) (ETm common),
           reductionPath (encoded declarations) (ETm right) (ETm common)],
@@ -296,7 +301,7 @@ theorem instantiate_conversionCommon (left right common : Tm) :
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
     RuleSchema.sideConditionsHold, DefinitionConversionKernel.conversionCommonRule, rule,
-    ruleId, reductionPath, converts, scopedTerm, a, m]
+    DefinitionConversionKernel.ruleId, reductionPath, converts, scopedTerm, a, m]
 
 end Instances
 
@@ -501,14 +506,14 @@ set_option maxRecDepth 100000
 theorem instantiate_definitionHere (name : Name) (type : Tp) (body : Tm) (tail : Pattern)
     (tailGround : tail.isGroundAt 0 = true) (tailCanonical : tail.hasCanonicalBinderMetadata = true) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-member-here",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-member-here",
           arguments := [a name, ETp type, ETm body, tail] } =
       some ([], definitionMember (a "MDeclDefinition" [a name, ETp type, ETm body, tail])
         (a name) (ETp type) (ETm body)) := by
   simp only [instantiateRule?, validated, lookup_definitionHereRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, definitionHereRule, definitionMember, rule, ruleId, a, m,
+    RuleSchema.sideConditionsHold, definitionHereRule, definitionMember, rule, DefinitionConversionKernel.ruleId, a, m,
     Pattern.isGroundAt, Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList, tailGround, tailCanonical]
 
@@ -516,7 +521,7 @@ theorem instantiate_definitionThereParameter (headName : Name) (headType : Tp) (
     (name : Name) (type : Tp) (body : Tm)
     (tailGround : tail.isGroundAt 0 = true) (tailCanonical : tail.hasCanonicalBinderMetadata = true) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-member-there-parameter",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-member-there-parameter",
           arguments := [a headName, ETp headType, tail, a name, ETp type, ETm body] } =
       some ([definitionMember tail (a name) (ETp type) (ETm body)],
         definitionMember (a "MDeclParameter" [a headName, ETp headType, tail])
@@ -524,7 +529,7 @@ theorem instantiate_definitionThereParameter (headName : Name) (headType : Tp) (
   simp only [instantiateRule?, validated, lookup_definitionThereParameterRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, definitionThereParameterRule, definitionMember, rule, ruleId,
+    RuleSchema.sideConditionsHold, definitionThereParameterRule, definitionMember, rule, DefinitionConversionKernel.ruleId,
     a, m, Pattern.isGroundAt, Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList, tailGround, tailCanonical]
 
@@ -532,7 +537,7 @@ theorem instantiate_definitionThereDefinition (headName : Name) (headType : Tp) 
     (tail : Pattern) (name : Name) (type : Tp) (body : Tm)
     (tailGround : tail.isGroundAt 0 = true) (tailCanonical : tail.hasCanonicalBinderMetadata = true) :
     instantiateRule? validated
-        { ruleId := ruleId "megalodon-def-member-there-definition",
+        { ruleId := DefinitionConversionKernel.ruleId "megalodon-def-member-there-definition",
           arguments := [a headName, ETp headType, ETm headBody, tail, a name, ETp type, ETm body] } =
       some ([definitionMember tail (a name) (ETp type) (ETm body)],
         definitionMember (a "MDeclDefinition" [a headName, ETp headType, ETm headBody, tail])
@@ -540,7 +545,7 @@ theorem instantiate_definitionThereDefinition (headName : Name) (headType : Tp) 
   simp only [instantiateRule?, validated, lookup_definitionThereDefinitionRule]
   simp [argumentsValidAt, argumentValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?, lookupArgumentAt?,
-    RuleSchema.sideConditionsHold, definitionThereDefinitionRule, definitionMember, rule, ruleId,
+    RuleSchema.sideConditionsHold, definitionThereDefinitionRule, definitionMember, rule, DefinitionConversionKernel.ruleId,
     a, m, Pattern.isGroundAt, Pattern.isGroundListAt, Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList, tailGround, tailCanonical]
 

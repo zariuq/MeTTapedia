@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.RouteQuotientComprehension
+module
+
+public import Mettapedia.TypeTheory.RouteQuotientComprehension
 
 /-!
 # Term preservation for the route-quotient dependent right adjoint
@@ -8,6 +10,8 @@ the admissible dependent products, and extensional fibrewise identity.  This
 module carries the corresponding term constructors through the same
 comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

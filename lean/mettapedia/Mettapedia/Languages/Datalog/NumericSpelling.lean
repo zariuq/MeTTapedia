@@ -1,8 +1,12 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic.Ring
 
 /-! Positional integer spellings used by the source frontend. The relation
 specifies digit values independently of the executable left fold. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

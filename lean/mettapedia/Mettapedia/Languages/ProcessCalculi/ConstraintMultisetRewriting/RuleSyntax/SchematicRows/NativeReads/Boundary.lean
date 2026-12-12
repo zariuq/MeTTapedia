@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedViews
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.CursorProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedViews
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.CursorProtocol
 
 /-!
 # Lifetime and interruption checks feed the actual cursor provider
@@ -10,6 +12,8 @@ searches. The permission frontier is the existing lease model; no new
 capability discipline is introduced. This profile checks lifetime before
 spending work or requesting allocation, without choosing a dialect default.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +51,7 @@ theorem failure_not_hidden (current : RequestBorrow.Stamp ProviderID) (frontier 
     (holder : Holder) (handle : Handle ProviderID Resource) (reader : Nat) (paid allocated : Bool)
     (denied : granted current frontier holder handle = false) :
     (request (Value := Value) current frontier holder handle reader paid allocated).failure = some .invalidated := by
-  simp only [request, denied, Bool.false_eq_true, if_false]
+  simp only [request, denied, Bool.false_eq_true, ite_false]
 
 theorem denied_preserves_cursor (current : RequestBorrow.Stamp ProviderID) (frontier : Frontier ProviderID Resource Holder)
     (holder : Holder) (handle : Handle ProviderID Resource) (reader : Nat) (paid allocated : Bool)

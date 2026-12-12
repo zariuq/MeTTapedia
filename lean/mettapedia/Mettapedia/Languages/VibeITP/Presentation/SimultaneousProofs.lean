@@ -1,5 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.ProofWitness
-import Mettapedia.Languages.VibeITP.Spec.DerivationV2
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ProofWitness
+public import Mettapedia.Languages.VibeITP.Spec.DerivationV2
+
+@[expose] public section
 
 /-!
 # Finite supplied proofs for simultaneous instantiation
@@ -170,3 +174,5 @@ theorem derives_iff_checked {theory : Spec.Theory} {allocated : Nat} (hosted : H
 #print axioms certificate_exists
 
 end Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofs
+
+end

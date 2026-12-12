@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnScopes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnScopes
 
 /-!
 # Compound returns through actual raw source invocation
@@ -7,6 +9,9 @@ Primitive values and complete clause frontiers are the existing source
 operation's results. Scalar query fusion is included; arbitrary callee body
 success, output equality and native admission are not assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

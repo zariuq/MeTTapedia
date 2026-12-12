@@ -1,9 +1,11 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
-import Mettapedia.Languages.HOLLight.MeTTa.ProofLookup
-import Mettapedia.Languages.HOLLight.MeTTa.TermReading
-import Mettapedia.Languages.HOLLight.MeTTa.Application
-import Mettapedia.Languages.HOLLight.MeTTa.EqualityModusPonens
-import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
+public import Mettapedia.Languages.HOLLight.MeTTa.ProofLookup
+public import Mettapedia.Languages.HOLLight.MeTTa.TermReading
+public import Mettapedia.Languages.HOLLight.MeTTa.Application
+public import Mettapedia.Languages.HOLLight.MeTTa.EqualityModusPonens
+public import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
 
 /-!
 # Authored inference dispatch from the complete HOL state
@@ -15,6 +17,9 @@ proof-cache lookups. The operation preserves declaration tables, commitments,
 the cache and receipts while constructing the source result. Cache-history
 validity and admission of that result are distinct obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -883,25 +888,25 @@ theorem authored_eq_mp_shared_derivation (world : DefinitionAdapters.TheoryConte
 
 namespace Controls
 
-private def proposition : CanonicalTerm :=
+def proposition : CanonicalTerm :=
   ⟨.free ⟨Name.global "p", Ty.bool⟩, Ty.bool, by simp [DBTerm.inferType]⟩
-private def otherProposition : CanonicalTerm :=
+def otherProposition : CanonicalTerm :=
   ⟨.free ⟨Name.global "q", Ty.bool⟩, Ty.bool, by simp [DBTerm.inferType]⟩
 private def reflexivity : Theorem := Theorem.emptyResult ∅
   (CanonicalTerm.equalityOfSameType proposition proposition rfl)
 private def assumption : Theorem := Theorem.emptyResult {proposition} proposition
-private def equalityKey : Atom := .symbol "equality-premise"
-private def propositionKey : Atom := .symbol "proposition-premise"
+def equalityKey : Atom := .symbol "equality-premise"
+def propositionKey : Atom := .symbol "proposition-premise"
 private theorem keysDifferent : (propositionKey == equalityKey) = false := by decide
-private def operators : Atom := OperatorTable.tableAtom DeclarationTable.sourcePrimitive.operators
+def operators : Atom := OperatorTable.tableAtom DeclarationTable.sourcePrimitive.operators
   (fun _ => .symbol "HOL:Primitive")
-private def declarations : Atom := DeclarationTable.tableAtom DeclarationTable.sourcePrimitive DeclarationTable.primitiveIdentity
-private def cache : List (Atom × Atom) :=
+def declarations : Atom := DeclarationTable.tableAtom DeclarationTable.sourcePrimitive DeclarationTable.primitiveIdentity
+def cache : List (Atom × Atom) :=
   [(equalityKey, Transitivity.theoremValue DeclarationTable.primitiveIdentity [] Ty.bool proposition.term proposition.term
       [] [] (.symbol "REFL")),
    (propositionKey, Representation.theoremAtom DeclarationTable.primitiveIdentity [] proposition.term
       [TheoremMetadata.hypothesisAtom DeclarationTable.primitiveIdentity proposition] [] (.symbol "ASSUME"))]
-private def captured : Subst :=
+def captured : Subst :=
   [("request", .expression [.symbol "EQ_MP", equalityKey, propositionKey]),
    ("state", ProofLookup.sourceState operators declarations (.symbol "HOL:Nil") (.symbol "HOL:Nil") cache)]
 private theorem boolean_formed : TypeFormed SourceProfile.primitiveContext.signature Ty.bool :=
@@ -940,7 +945,7 @@ theorem reflexive_eq_mp_checked (state : State) :
     (by simp [captured, applySubst, Subst.lookup]) (by simp [captured, applySubst, Subst.lookup])
   exact ⟨out, derivation, conclusion, returned⟩
 
-private def mismatchedBindings : Subst :=
+def mismatchedBindings : Subst :=
   [("second", .expression [.symbol "Some", Representation.theoremAtom DeclarationTable.primitiveIdentity []
       otherProposition.term [TheoremMetadata.hypothesisAtom DeclarationTable.primitiveIdentity otherProposition]
       [] (.symbol "ASSUME")]),
@@ -967,9 +972,9 @@ theorem mismatched_boolean_premise_refused (state : State) :
     simp [proposition, otherProposition, Name.global] at equal
   simpa only [mismatch, Bool.false_eq_true, ↓reduceIte] using returned
 
-private def nonBoolean : CanonicalTerm :=
+def nonBoolean : CanonicalTerm :=
   ⟨.free ⟨Name.global "a", .var (Name.global "A")⟩, .var (Name.global "A"), by simp [DBTerm.inferType]⟩
-private def nonBooleanBindings : Subst :=
+def nonBooleanBindings : Subst :=
   [("second", .expression [.symbol "Some", Representation.theoremAtom DeclarationTable.primitiveIdentity []
       nonBoolean.term [] [] (.symbol "unadmitted-record")]),
    ("first", .expression [.symbol "Some", Transitivity.theoremValue DeclarationTable.primitiveIdentity []

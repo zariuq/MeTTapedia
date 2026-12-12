@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LiveEquations
-import Mettapedia.Languages.MeTTa.PeTTa.BetaInlining
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LiveEquations
+public import Mettapedia.Languages.MeTTa.PeTTa.BetaInlining
 
 /-!
 # Inlining a call while its equations are live
@@ -26,6 +28,9 @@ The transport along a stretch (`live_path_of_keepsRows`, `fixed_path_of_live`,
 `live_path_of_liveRuns`) uses `liveTransition_of_live`, `transition_of_live`,
 `transition_keeps_core` and `live_of_same_core` of `LiveEquations`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,15 +140,15 @@ end Beta
 
 /-! ## A redefinition in the middle of the run -/
 
-private def int (value : Int) : Atom := .grounded (.int value)
-private def sym (name : String) : Atom := .symbol name
-private def call (head : String) (arguments : List Atom) : Atom :=
+def int (value : Int) : Atom := .grounded (.int value)
+def sym (name : String) : Atom := .symbol name
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private def row (head : String) (arguments : List Atom) (body : Atom) : Atom :=
+def row (head : String) (arguments : List Atom) (body : Atom) : Atom :=
   call "=" [call head arguments, body]
 
 /-- `(let $u (add-atom &self (= (f $x) (b $x))) rest)` -/
-private def redefineThen (rest : Atom) : Atom :=
+def redefineThen (rest : Atom) : Atom :=
   call "let" [.var "u", call "add-atom" [sym "&self", row "f" [.var "x"] (call "b" [.var "x"])],
     rest]
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.ProbMeTTaBridge
-import Mettapedia.Logic.LP.NormalGrounding
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaBridge
+public import Mettapedia.Logic.LP.NormalGrounding
 
 /-!
 # First-Order Normal ProbLog Bridge
@@ -18,6 +20,8 @@ Negative example:
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

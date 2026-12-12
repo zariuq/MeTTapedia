@@ -1,11 +1,15 @@
-import Mettapedia.Logic.TierZero.PresentationAmalgamation
-import Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
-import Mettapedia.Languages.HOLLight.Rules
-import Mettapedia.Languages.Megalodon.BudgetIndependent
-import Mettapedia.Languages.Megalodon.AdmissionTransport
-import Mettapedia.Languages.Micromath.Checking
-import Mettapedia.Languages.Micromath.InstructionSemantics
+module
+
+public import Mettapedia.Logic.TierZero.PresentationAmalgamation
+public import Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mettapedia.Languages.Megalodon.BudgetIndependent
+public import Mettapedia.Languages.Megalodon.AdmissionTransport
+public import Mettapedia.Languages.Micromath.Checking
+public import Mettapedia.Languages.Micromath.InstructionSemantics
+
+@[expose] public section
 
 /-!
 # Four proof languages on the same tier-zero walk
@@ -148,3 +152,5 @@ theorem micromath_after_run {D : Type*} {s t : Micromath.InstructionSemantics.St
   exact valid.slots _ ⟨i,rfl⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.NativeRulePresentations
+
+end

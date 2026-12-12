@@ -1,10 +1,14 @@
-import Mettapedia.Logic.FiniteHornClosureCharacterization
-import Mettapedia.GSLT.OpenEnded.ClosureSystems
+module
+
+public import Mettapedia.Logic.FiniteHornClosureCharacterization
+public import Mettapedia.GSLT.OpenEnded.ClosureSystems
 
 /-! Finite support is precisely preservation of nonempty directed unions.
 The proof transports list premises to the existing finite-set Horn theorem;
 monotonicity supplies the reverse inclusion. Closure laws alone do not
 identify an infinite-carrier response with a finitary implementation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
 
 /-!
 # PNP crux: a surjective fallback side channel does not repair the
@@ -18,6 +20,8 @@ So "majority plus a full-rule fallback side channel" is not a repair to the
 existing sparse-threshold ERM obstruction; it is just another surjective
 actual-local endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

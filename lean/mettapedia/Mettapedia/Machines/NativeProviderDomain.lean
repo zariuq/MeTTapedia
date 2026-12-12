@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Native provider ownership, usage and completion
@@ -20,12 +23,15 @@ that entire stack. In particular, a submitted-attempt fact must originate with
 the trusted transport owner. None of these local transitions sends a request.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines.NativeProviderDomain
 
 inductive Counter where
   | unknown
   | known (count : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Counter
 
 def mergeCounter : Counter → Counter → Option Counter
   | .unknown, incoming => some incoming
@@ -66,7 +72,8 @@ structure Usage where
   output : Counter := .unknown
   cached : Counter := .unknown
   written : Counter := .unknown
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Usage
 
 def mergeUsage (old incoming : Usage) : Option Usage := do
   let input ← mergeCounter old.input incoming.input
@@ -81,11 +88,13 @@ theorem usage_idempotent (usage : Usage) : mergeUsage usage usage = some usage :
 
 inductive UsageStatus where
   | accepted | conflict
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.UsageStatus
 
 inductive Phase where
   | active | completed | unknown | failed
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Phase
 
 structure Focus where
   registered : Bool := true
@@ -95,7 +104,8 @@ structure Focus where
   lease : Option (String × Phase) := some ("attempt", .active)
   usage : Option Usage := none
   answer : Option (String × String) := none
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Focus
 
 def stageUsage (state : Focus) (incoming : Usage) : Focus × UsageStatus :=
   match state.usage with
@@ -136,14 +146,16 @@ theorem repeated_usage_keeps_the_same_tally (state : Focus) (usage : Usage)
 inductive Command where
   | finish (attempt reference : String) (usage : Usage) (source : String := "source")
   | recordUsage (attempt : String) (usage : Usage) (source : String := "source")
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Command
 
 def Command.attempt : Command → String
   | .finish attempt .. | .recordUsage attempt .. => attempt
 
 inductive Refusal where
   | unregistered | unsubmitted | unobservedAttempt | completedAnswerMissing
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Refusal
 
 inductive Outcome where
   | completed (usage : UsageStatus)
@@ -152,12 +164,14 @@ inductive Outcome where
   | notOwned (usage : UsageStatus)
   | answerConflict (usage : UsageStatus)
   | refused (reason : Refusal)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Outcome
 
 structure Decision where
   next : Focus
   outcome : Outcome
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Decision
 
 def publishAnswer (staged : Focus) (attempt reference : String) : Focus :=
   { staged with lease := some (attempt, .completed), answer := some (staged.observedTransport, reference) }
@@ -293,7 +307,8 @@ theorem a_completed_answer_is_not_a_new_completion (state : Focus)
 structure Receipt where
   command : Command
   outcome : Outcome
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Receipt
 
 structure Ledger where
   focus : Focus := {}
@@ -304,7 +319,8 @@ inductive Reply where
   | committed (outcome : Outcome)
   | replayed (outcome : Outcome)
   | collision
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Reply
 
 def firstCompletion : Reply → Bool
   | .committed (.completed _) => true
@@ -366,11 +382,13 @@ theorem a_duplicate_command_is_replayed (ledger : Ledger) (identity : Nat)
 
 inductive Publication where
   | acknowledged | rejected | lostAckLanded | lostAckNotLanded
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Publication
 
 inductive Acknowledgement where
   | committed | rejected | uncertain
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Acknowledgement
 
 def acknowledgement : Publication → Acknowledgement
   | .acknowledged => .committed
@@ -384,7 +402,8 @@ def durableAfter (before proposed : Ledger) : Publication → Ledger
 inductive Readback where
   | resolved (outcome : Outcome)
   | unrecorded | unavailable | collision
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderDomain.Readback
 
 def readback (ledger : Ledger) (available : Bool) (identity : Nat) (command : Command) : Readback :=
   if !available then .unavailable

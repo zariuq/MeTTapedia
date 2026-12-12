@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Equations.CallabilityGrowth
-import Mettapedia.GSLT.Equations.SelectedEffects
-import Mettapedia.GSLT.Equations.OccurrenceReadouts
+module
+
+public import Mettapedia.GSLT.Equations.CallabilityGrowth
+public import Mettapedia.GSLT.Equations.SelectedEffects
+public import Mettapedia.GSLT.Equations.OccurrenceReadouts
 
 /-! # Changing equation views
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86RegisterIncrement
-import Mettapedia.Machines.TIsa.X86UnconditionalJump
-import Mettapedia.Machines.TIsa.X86StateFrame
+module
+
+public import Mettapedia.Machines.TIsa.X86RegisterIncrement
+public import Mettapedia.Machines.TIsa.X86UnconditionalJump
+public import Mettapedia.Machines.TIsa.X86StateFrame
 
 /-!
 # Native counter latch and source resource firing
@@ -20,6 +22,9 @@ instructions and the actual resource firing. Prefix frames, a refused source
 latch at the bound and a changed backedge byte have separate controls. Entry,
 body/iteration composition, fuel, early exits and public ABI remain open.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -178,22 +183,22 @@ theorem realizes {Key : Type} [DecidableEq Key]
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 9).map fun offset => (4096 + offset, BitVec.ofNat 8 (((code 10 (-105#32))[offset]?).getD 0))
 
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
-private def loop : Control.Loop Nat := ⟨0,3999,4000,4096,4009,4105,0,1,4294967295⟩
-private def keys : Finset (Control.Location Nat) := {.inl 0,.inr 0,.inr 1}
-private def values : Control.Location Nat → Word
+def loop : Control.Loop Nat := ⟨0,3999,4000,4096,4009,4105,0,1,4294967295⟩
+def keys : Finset (Control.Location Nat) := {.inl 0,.inr 0,.inr 1}
+def values : Control.Location Nat → Word
   | .inl _ => 4096
   | .inr 0 => 0xfffffffe#64
   | .inr _ => 0xffffffff#64
 
-private noncomputable def before : State :=
+noncomputable def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -282,7 +287,7 @@ theorem prefixes_preserve_frame (other : OtherOpcodeHandlers) (vector : VectorOp
 theorem reached_bound_source_refused : loop.latch.guard
     [4096,0xffffffff#64,0xffffffff#64] [4000,0x100000000#64] = false := by decide
 
-private noncomputable def changed : State := { before with mem := before.mem.insert 4101 (0x98#8) }
+noncomputable def changed : State := { before with mem := before.mem.insert 4101 (0x98#8) }
 
 theorem changed_backedge_rejected : ¬codeLoaded changed 4096 (code 10 (-105#32)) := by
   intro loaded

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.FiniteIIDFamilyBound
-import Mettapedia.Computability.PNP.FiniteUniformRate
+module
+
+public import Mettapedia.Computability.PNP.FiniteIIDFamilyBound
+public import Mettapedia.Computability.PNP.FiniteUniformRate
 
 /-!
 # Finite-sample recovery
@@ -9,6 +11,8 @@ makes every nondeceptive sample yield exact ERM recovery. The lower bounds
 reuse code and distinct-predictor union estimates while retaining the chosen
 minimizer; coding invariance concerns the failure event, not that choice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.EncodedFamily
 

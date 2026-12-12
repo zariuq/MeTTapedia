@@ -1,8 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeConversionChecking
-import Mettapedia.TypeTheory.DisplayedEvidence
-import Mettapedia.Machines.BranchLocalNeed.DependentService
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DependentComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeConversionChecking
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeConversionChecking
+public import Mettapedia.TypeTheory.DisplayedEvidence
+import all Mettapedia.TypeTheory.DisplayedEvidence
+public import Mettapedia.Machines.BranchLocalNeed.DependentService
+import all Mettapedia.Machines.BranchLocalNeed.DependentService
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DependentComputation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DependentComputation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Dependent consumption of native conversion replies
@@ -18,6 +26,9 @@ admission and a separately formed target. The returned term keeps this
 request-dependent type. This is a consumer of the candidate logical profile,
 not a change to cumulative-tower candidate's canonical typing or its runtime.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyERM
-import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyERM
+public import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
 
 /-!
 # Shared exact `(a,b)` decision-list ERM route core
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
 This module contains the ERM family and proves reduced `(a,b)` invariance and
 shared decision-list realizability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

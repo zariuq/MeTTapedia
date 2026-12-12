@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeProofTransport
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedReflection
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeProofTransport
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedReflection
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

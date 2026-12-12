@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedOperations
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedOperations
 
 /-!
 # A region hands off at the first active inherited frame
@@ -7,6 +9,9 @@ All source and owned typed steps commute with context flattening. The only
 new boundary is a frame held in the inherited context becoming active at its
 own scope depth. This test does not assume a successful solver or guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

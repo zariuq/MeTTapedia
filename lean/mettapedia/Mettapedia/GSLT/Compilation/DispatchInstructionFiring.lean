@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
-import Mettapedia.GSLT.Compilation.EvaluationAdministration
-import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
+import all Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
+public import Mettapedia.GSLT.Compilation.EvaluationAdministration
+import all Mettapedia.GSLT.Compilation.EvaluationAdministration
+public import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
+public import Batteries.Tactic.OpenPrivate
 
 /-! # Firings of the control rules emitted by an authored dispatch
 
@@ -9,6 +13,9 @@ The final rewrite block contains six rules per arm and a final exhaustion
 rule. Inverting the actual matcher recovers the saved store, proposed store
 and answer that a rule uses. The store can be an arbitrarily large term.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule GrammarRule)
@@ -21,7 +28,9 @@ open EvaluationMachineLowering.Administration (Fires)
 open GuardedResolution.DispatchMachine (Mode)
 open LanguageDef.ModuleSource (ApplicationPolicy Module)
 open LanguageDef.ModuleSource.StaticInterface.Blocks (finalRules)
-open private stages app atom from Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
+open Mettapedia.GSLT.Compilation.AuthoredDispatchMachine (atom)
+open Mettapedia.GSLT.Compilation.AuthoredDispatchMachine (app)
+open Mettapedia.GSLT.Compilation.AuthoredDispatchMachine (stages)
 open private direct_match direct_result from Mettapedia.GSLT.Compilation.EvaluationAdministration
 
 def Derived.controlBlock (d : Derived) := d.module_.theories.getLast?.map finalRules
@@ -40,12 +49,12 @@ private theorem control_fires {label ctx l r} (left : isMatchCorrectAux l = true
   constructor
   · rintro ⟨_,b,matched,output⟩
     rw [direct_match left] at matched
-    rw [direct_result right,Option.some.injEq] at output
+    rw [direct_result left right,Option.some.injEq] at output
     exact ⟨b,(matchPattern_correct matched left).symm,output.symm⟩
   · rintro ⟨b,rfl,rfl⟩
     obtain ⟨c,match_,_⟩ := matchPattern_applyBindings_complete (bs := b) left
     exact ⟨rfl,c,(direct_match left _).symm ▸ match_,
-      (direct_result right c).trans (congrArg some (functional c b (matchPattern_correct match_ left)))⟩
+      (direct_result left right c).trans (congrArg some (functional c b (matchPattern_correct match_ left)))⟩
 
 private def registers (n : RegisterNames) (w v a : Pattern) : Bindings := [(n.saved,w),(n.written,v),(n.answer,a)]
 

@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceInstantiation
-import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredVariableClaim
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileGuardedContextSemantics
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceInstantiation
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredVariableClaim
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileGuardedContextSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Occurrence-local checker instantiation for the cold PeTTa call guard
@@ -17,6 +20,9 @@ right endpoint is already supplied by its left endpoint.  Consequently one
 argument vector instantiates the authored source, target, and focus patterns
 without consulting a transition result or generated derivability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

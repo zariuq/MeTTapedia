@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ClosedNumericTypePackages
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentQueryTransport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ClosedNumericTypePackages
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentQueryTransport
 
 /-!
 # Independent type-package evidence for range's comparison read
@@ -8,6 +10,8 @@ The completed scoped reader returns one Bool type for the actual comparison.
 Its same ordered observation has an independent source-package derivation.
 No equality between the complete internal and public type services is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

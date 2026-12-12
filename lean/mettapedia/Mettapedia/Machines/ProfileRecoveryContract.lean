@@ -1,4 +1,7 @@
-import Mettapedia.Logic.Relation.FiniteReachability
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.Relation.FiniteReachability
 
 /-!
 # Profile admission and local completion recovery
@@ -23,6 +26,8 @@ completion-recovery model.  The graph is deliberately small and concrete; it is
 not a universal module system or a correctness proof of a runtime loader.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ProfileRecoveryContract
@@ -32,7 +37,8 @@ namespace Mettapedia.Machines.ProfileRecoveryContract
 inductive Module where
   | nativeLlm | accounting | lifetime | policy | path
   | chatgptAgent | requestContext | libImport
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ProfileRecoveryContract.Module
 
 def allModules : List Module :=
   [.nativeLlm, .accounting, .lifetime, .policy, .path,
@@ -130,7 +136,8 @@ def pettaProfile : Profile := ⟨fun _ => true, allModules, [.nativeLlm]⟩
 does not recognize the HE `unknownLibrary` error; the repaired one does. -/
 inductive ImportError where
   | expectsModuleName | unknownLibrary
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ProfileRecoveryContract.ImportError
 
 def oldFallback : ImportError → Bool
   | .expectsModuleName => true
@@ -176,22 +183,26 @@ variable {Id : Type u} {Payload : Type v}
 structure Answer (Id : Type u) (Payload : Type v) where
   identity : Id
   value : Payload
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ProfileRecoveryContract.Answer
 
 inductive Phase where
   | ready | submitted | received | retryLocal | committed | published
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ProfileRecoveryContract.Phase
 
 inductive WriteResult where
   | committed | rolledBack
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ProfileRecoveryContract.WriteResult
 
 inductive Event (Id : Type u) (Payload : Type v) where
   | submit
   | receive (answer : Answer Id Payload)
   | write (result : WriteResult)
   | publish
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ProfileRecoveryContract.Event
 
 structure State (Id : Type u) (Payload : Type v) where
   identity : Id

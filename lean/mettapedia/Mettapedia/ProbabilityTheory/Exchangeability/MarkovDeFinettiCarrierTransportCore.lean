@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
 
 /-! LLM primer:
 - `segmentSwap xs a L1 L2` transposes segments [a+1..a+L2] and [a+L2+1..a+L1+L2]
@@ -28,6 +30,8 @@ identical transition counts correspond to Euler trails on the same multigraph, r
 by copy-index permutations. The segment swap is the constructive counterpart: it
 explicitly builds the evidence-preserving bijection via excursion transposition.
 -/
+
+@[expose] public section
 
 noncomputable section
 

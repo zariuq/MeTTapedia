@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralProgramsCorpus
+module
 
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralProgramsCorpus
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralProgramsCorpus
+import all Mathlib.Data.Multiset.Defs
 /-! # A transported function argument and authored open Nat/Vec calls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

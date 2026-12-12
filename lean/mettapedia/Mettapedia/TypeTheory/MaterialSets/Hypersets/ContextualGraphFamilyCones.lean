@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyRepresentation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyRepresentation
 
 /-!
 # Whole future family cones as original-small contextual graphs
@@ -10,6 +12,9 @@ Literal receipt transport decodes to the native family action, and whole
 sections decode bijectively. Recentring an origin is an explicit natural
 comparison of receipt families; it is not an equality of authored diagrams.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

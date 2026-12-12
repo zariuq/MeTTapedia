@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SynchronousUpdate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SynchronousUpdate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mettapedia.GSLT.Meredith.GSLT
 
 /-!
 # The bag step and the step of the program reach the same states, where bags are runs
@@ -32,6 +34,9 @@ states the step keeps, `fixed_after`), `bagStep` and the step of the program are
   are labelled by unknowns, `bagStep` has a step and the step of the program has none, so the bag's
   result is reached by no run. The forward law fails; the state does not mention only fixed terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Metamath inference carrier encoding
@@ -12,6 +14,8 @@ body, and frames retain both array orders exactly.
 The encoding is data only.  It does not define Metamath inference rules or
 claim correspondence with the runtime checker.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceEncoding
 

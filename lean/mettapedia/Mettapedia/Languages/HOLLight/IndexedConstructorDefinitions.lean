@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
-import Mettapedia.Logic.HOL.RecursiveSpacePredicate
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+public import Mettapedia.Logic.HOL.RecursiveSpacePredicate
 
 /-!
 # Source definitions for constructor-index programs
@@ -15,6 +17,9 @@ of the generic telescope compiler, whose source semantic interface is
 noncomputable. Declaration admission uses the existing registered receiver.
 These definitions concern index functions, not a complete native datatype.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

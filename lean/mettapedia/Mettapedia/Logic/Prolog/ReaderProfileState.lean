@@ -1,9 +1,14 @@
-import Mettapedia.Logic.Prolog.ReaderProfile
-import Mettapedia.Logic.Prolog.ReaderDirective
+module
+
+public import Mettapedia.Logic.Prolog.ReaderProfile
+public import Mettapedia.Logic.Prolog.ReaderDirective
 
 /-! Read-time profile transitions. Parsed directives remain source forms;
 only their declared reader effects update the next sentence's environment.
 Import resolution is explicit and is never delegated to the host implicitly. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderProfileState
 
@@ -12,12 +17,12 @@ open ReaderProfile SourceSignature
 def noImports : ReaderDirective.ImportProfile String := fun _ =>
   .error "source import needs an explicit operator-profile resolver"
 
-private def textMode? : SourceSignature.Term → Option QuotedText
+def textMode? : SourceSignature.Term → Option QuotedText
   | .const (.atom "atom") => some .atom | .const (.atom "chars") => some .chars
   | .const (.atom "codes") => some .codes | .const (.atom "string") => some .string
   | _ => none
 
-private def flags (profile : Profile) : SourceSignature.Goal → Except String Profile
+def flags (profile : Profile) : SourceSignature.Goal → Except String Profile
   | .conj left right => do flags (← flags profile left) right
   | .call call =>
       if call.symbol.name != "set_prolog_flag" then .ok profile else

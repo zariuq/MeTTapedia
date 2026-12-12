@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.WiderContextualWPolynomialReindexing
+module
+
+public import Mettapedia.TypeTheory.WiderContextualWPolynomialReindexing
 
 /-!
 # Contextual W polynomial with arbitrary wider algebra values
@@ -7,6 +9,9 @@ The parameter family may be wider; shapes and positions remain small.
 The complete future polynomial's results occupy their own universe,
 independently of the original-bound tree carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

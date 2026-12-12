@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
-import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
+public import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
 
 /-!
 # Typing results from the retained MM0 source
@@ -9,6 +11,9 @@ unapplied arguments and result sort. These paths execute the retained result
 handlers, including missing entries. They do not authorize the tables or
 establish the recursive, cached inference operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,16 +28,16 @@ open Store (natural)
 open Kernel (Preterm Binder Context TermDecl)
 open ListAccess (optionValue)
 
-private def binderCode (value : Option Binder) : Atom := optionValue (value.map Data.binder)
+def binderCode (value : Option Binder) : Atom := optionValue (value.map Data.binder)
 
-private def declarationCode (value : Option TermDecl) : Atom := optionValue (value.map Data.declaration)
+def declarationCode (value : Option TermDecl) : Atom := optionValue (value.map Data.declaration)
 
-private def environment (value : Atom) : Subst := [("valueInput", value)]
+def environment (value : Atom) : Subst := [("valueInput", value)]
 
-private def binderEquation : SpaceSemantics.Equation :=
+def binderEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 134)[133]'(by decide +kernel)
 
-private def declarationEquation : SpaceSemantics.Equation :=
+def declarationEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 135)[134]'(by decide +kernel)
 
 private theorem binder_unique :
@@ -227,16 +232,16 @@ theorem declaration_captured_returns (bindings : Subst) (state : State) (name : 
     _ (declaration_body_returns state value) (by decide)
   simpa [captured] using declaration_clause value
 
-private def equalEquation : SpaceSemantics.Equation :=
+def equalEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 143)[142]'(by decide +kernel)
 
-private def boundEquation : SpaceSemantics.Equation :=
+def boundEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 140)[139]'(by decide +kernel)
 
-private def equalEnvironment (same : Bool) (rest : Context) (result : Nat) : Subst :=
+def equalEnvironment (same : Bool) (rest : Context) (result : Nat) : Subst :=
   [("result", natural result), ("rest", Data.context rest), ("conditionInput", boolean same)]
 
-private def boundEnvironment (actual : Option Nat) (expected : Nat) (rest : Context) (result : Nat) : Subst :=
+def boundEnvironment (actual : Option Nat) (expected : Nat) (rest : Context) (result : Nat) : Subst :=
   [("result", natural result), ("rest", Data.context rest), ("expected", natural expected),
     ("valueInput", optionValue (actual.map natural))]
 
@@ -392,18 +397,18 @@ theorem bound_captured_returns (bindings : Subst) (state : State)
   simpa [capturedActual, capturedExpected, capturedRest, capturedResult] using
     bound_clause actual expected rest result
 
-private def saturatedEquation : SpaceSemantics.Equation :=
+def saturatedEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 142)[141]'(by decide +kernel)
 
-private def regularEquation : SpaceSemantics.Equation :=
+def regularEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 141)[140]'(by decide +kernel)
 
-private def saturatedEnvironment (remaining : Context) (actual expected : Nat) (rest : Context)
+def saturatedEnvironment (remaining : Context) (actual expected : Nat) (rest : Context)
     (result : Nat) : Subst :=
   [("result", natural result), ("rest", Data.context rest), ("expected", natural expected),
     ("sort", natural actual), ("valueInput", ListAccess.viewValue (remaining.map Data.binder))]
 
-private def regularEnvironment (actual : Option Kernel.ExpressionType) (expected : Nat)
+def regularEnvironment (actual : Option Kernel.ExpressionType) (expected : Nat)
     (rest : Context) (result : Nat) : Subst :=
   [("result", natural result), ("rest", Data.context rest), ("expected", natural expected),
     ("valueInput", Data.inferred actual)]

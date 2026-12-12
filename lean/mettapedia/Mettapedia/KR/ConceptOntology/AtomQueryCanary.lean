@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.WMBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.WMBridge
 
 /-!
 # AtomQuery Ontology Canary
@@ -9,6 +11,8 @@ This module instantiates the ontology bridge on the live `AtomQuery` interface:
 - extensional inheritance links are encoded by `AtomQuery.link`
 - the current pairwise extensional hook is exhibited as a summary of extents
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology.AtomQueryCanary
 
@@ -217,7 +221,7 @@ theorem subsetSummary_mono
     simp [subsetSummary, hAB, hCD, supportToken]
   · by_cases hCD : C ⊆ D
     · dsimp [subsetSummary]
-      rw [if_neg hAB, if_pos hCD]
+      rw [ite_eq_right hAB, ite_eq_left hCD]
       constructor
       · exact bot_le
       · rfl
@@ -247,7 +251,7 @@ theorem crispExtentAt_eq_activeExtent (W : ToyState) (c : Concept) :
   rw [MembershipQueryBuilder.mem_crispExtentAt_iff, activeExtent]
   by_cases hW : W = 0
   · by_cases hx : x ∈ conceptExtent c
-    · rw [if_pos hW, memberEvidence_eq_support, if_pos hx]
+    · rw [ite_eq_left hW, memberEvidence_eq_support, ite_eq_left hx]
       constructor
       · intro h
         have hf : False := by
@@ -255,7 +259,7 @@ theorem crispExtentAt_eq_activeExtent (W : ToyState) (c : Concept) :
         exact False.elim hf
       · intro h
         cases h
-    · rw [if_pos hW, memberEvidence_eq_support, if_neg hx]
+    · rw [ite_eq_left hW, memberEvidence_eq_support, ite_eq_right hx]
       constructor
       · intro h
         have hf : False := by
@@ -264,13 +268,13 @@ theorem crispExtentAt_eq_activeExtent (W : ToyState) (c : Concept) :
       · intro h
         cases h
   · by_cases hx : x ∈ conceptExtent c
-    · rw [if_neg hW, memberEvidence_eq_support, if_pos hx]
+    · rw [ite_eq_right hW, memberEvidence_eq_support, ite_eq_left hx]
       constructor
       · intro _
         exact hx
       · intro _
         simpa [gate] using supportToken_pos_of_ne_zero hW
-    · rw [if_neg hW, memberEvidence_eq_support, if_neg hx]
+    · rw [ite_eq_right hW, memberEvidence_eq_support, ite_eq_right hx]
       constructor
       · intro h
         have hf : False := by

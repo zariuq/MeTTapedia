@@ -1,9 +1,11 @@
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.MorphismProperty.IsInvertedBy
-import Mathlib.CategoryTheory.Skeletal
-import Mettapedia.TypeTheory.LocallyThinWhiskeredCellBicategory
-import Mettapedia.TypeTheory.ObserverErasure
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
+module
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.MorphismProperty.IsInvertedBy
+public import Mathlib.CategoryTheory.Skeletal
+public import Mettapedia.TypeTheory.LocallyThinWhiskeredCellBicategory
+public import Mettapedia.TypeTheory.ObserverErasure
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
 
 /-!
 # A work observer on a runtime comparison: sharing a list's storage or copying it
@@ -53,6 +55,8 @@ composition: the readout of a composite is the composite of the readouts
   Copying costs more than sharing on every list of at least two elements
   (`copy_work_gt`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

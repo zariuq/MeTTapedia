@@ -1,0 +1,4 @@
+; Prop may quantify over a domain in an arbitrary universe.
+(allows lean impredicative-Prop)
+(given A (Type u))
+(form big lean (forall A True) Prop)

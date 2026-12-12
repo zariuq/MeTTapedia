@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyOperatorObstructionCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyOperatorObstructionCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
 
 /-!
 # Seed-Only Sample-Kernel Obstruction
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFro
 Specializes seed-only operator obstruction to sample-kernel candidates whose live
 coefficients vanish.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

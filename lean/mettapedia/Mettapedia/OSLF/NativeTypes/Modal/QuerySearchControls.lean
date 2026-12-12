@@ -1,6 +1,18 @@
-import Mettapedia.OSLF.NativeTypes.Modal.QuerySearch
-import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.QuerySearch
+public meta import Mettapedia.OSLF.NativeTypes.Modal.QuerySearch
+public import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BudgetControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
+public import Mettapedia.OSLF.NativeTypes.Generation.Checking
+public meta import Mettapedia.OSLF.NativeTypes.Generation.Checking
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public meta import Mettapedia.OSLF.NativeTypes.Generation.Core
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

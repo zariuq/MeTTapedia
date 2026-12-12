@@ -1,6 +1,8 @@
-import Mathlib.Data.Fintype.Prod
-import Mettapedia.OSLF.Framework.CarrierUniverseSignature
-import Mettapedia.OSLF.Framework.DerivedModalities
+module
+
+public import Mathlib.Data.Fintype.Prod
+public import Mettapedia.OSLF.Framework.CarrierUniverseSignature
+public import Mettapedia.OSLF.Framework.DerivedModalities
 
 /-!
 # Universe levels and behavioral modalities are independent
@@ -24,6 +26,8 @@ behavioral endpoints belong in the generated profile.  It says only that a
 behavioral operator cannot be selected by inspecting the universe code.  The
 actual generated modality is subject to a separate semantic review.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3LocalOperators
 
 /-!
 # Vector Calculus R3: Smoothness
 
 Smoothness, application, and initial-data facts for the concrete shear families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

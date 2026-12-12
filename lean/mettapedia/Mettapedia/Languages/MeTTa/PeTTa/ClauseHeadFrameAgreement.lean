@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAlignment
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAlignment
 
 /-! # What aligning a reached body means for the two binding frames
 One name correspondence transports term values and their input keys.
 The numeric opening bases need not coincide. No relation is imposed on
 holes in the allocation or unobserved values of either substitution. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAgreement
 open Mettapedia.Logic.LP

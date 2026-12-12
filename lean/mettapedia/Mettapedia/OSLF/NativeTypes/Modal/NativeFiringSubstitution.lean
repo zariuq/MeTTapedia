@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventSubstitution
 
 /-!
 # Actual scoped firing transport for the computed positive profile
@@ -9,6 +11,9 @@ quantified occurrences and every directed child history. Freshness is refused
 by the contextual profile, and ordinary binder elimination is earned rather
 than assumed. The fixed-snapshot executor has its broader admission boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

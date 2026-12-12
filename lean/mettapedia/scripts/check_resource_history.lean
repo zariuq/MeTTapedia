@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Causality.ResourceHistoryWord
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Lean
+module
+
+public import Mettapedia.GSLT.Causality.ResourceHistoryWord
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Lean
+
+public section
 
 open Lean Mettapedia.Machines
 open Mettapedia.GSLT.Causality.ResourceInteraction

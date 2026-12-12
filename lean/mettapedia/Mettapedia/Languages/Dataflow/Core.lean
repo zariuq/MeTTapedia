@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # A pure finite dataflow language
@@ -28,6 +31,8 @@ Raw programs may be malformed; nothing here is well-formed by construction.
 contract. The raw constructors do not enforce it.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Dataflow
 
 /-- Dataflow cells (single-assignment value names). -/
@@ -46,7 +51,7 @@ variable {Op Value : Type}
 inductive Instruction (Op Value : Type) where
   | const (dst : CellId) (value : Value)
   | apply (dst : CellId) (operator : Op) (operands : List CellId)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.Dataflow.Instruction
 
 namespace Instruction
 

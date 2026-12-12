@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
 
 /-!
 # Products and chosen exponentials under a functor from second-order contexts
@@ -14,6 +16,8 @@ The classifying functor of every model has this structure, and it sends
 substitution of terms for variables to evaluation: in the context category,
 evaluation is substitution into a binder context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

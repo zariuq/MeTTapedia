@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.VisibleLayer
+module
+
+public import Mettapedia.Languages.GF.VisibleLayer
 
 /-!
 # GF-Specific Visible Layer Instance
@@ -7,6 +9,9 @@ Concrete `NPReplacer` for the GF RGL grammar. Recognizes NP constructors
 (`DetCN`, `MassNP`, `UsePN`, `UsePron`) and replaces them with quantifier
 variable placeholders `⊛NPVar(q)`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.VisibleLayerGFInstance
 

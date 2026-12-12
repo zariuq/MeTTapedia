@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataDebt
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataDebt
 
 /-!
 # Compound return recipes with unpaid constructor equations
@@ -8,6 +10,9 @@ the source preparer's pure constructor equations, or already be earned.
 The middle case is deliberately not a value certificate. Its equations
 must be paid by actual source steps before the destination can be read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

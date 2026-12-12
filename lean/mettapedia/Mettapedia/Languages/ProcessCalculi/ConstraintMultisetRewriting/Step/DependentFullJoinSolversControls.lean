@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullJoinSolvers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullNonVacuity
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullJoinSolvers
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullJoinSolvers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullNonVacuity
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullNonVacuity
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The later solvers in the point package: controls
 
@@ -16,6 +20,9 @@ kernel, and feeds its decision to the join through the solver's own theorem from
   position and solves it (`deep_permuting_commit`); the rotated telescope is again translated, so the
   decision is a decision in the fibre (`deep_in_fibre`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -7,8 +7,11 @@ additional delivery-local eta expansion can only affect an ill-typed neutral;
 it cannot repair a mismatch reached by an authenticated trace.  Non-Pi type
 mismatches in `startSpine` also reject before `deliver` is called.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.BetaConversionBoundary
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaConversionBoundary
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureEtaDeliveryBoundary
 

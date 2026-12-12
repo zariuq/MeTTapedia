@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateNaming
-import Mettapedia.OSLF.NativeTypes.Modal.NativeContinuation
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventInterpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateNaming
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeContinuation
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventInterpretation
 
 /-!
 # Exact continuation semantics for receipt-backed native responses
@@ -10,6 +12,9 @@ of a complete operational event. Pulling the continuation's complete predicate
 body back along this map gives the response guard. The common native parser
 computes this exact comprehension, retaining the whole event witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
-import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionActualInterface
+module
+
+public import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionActualInterface
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

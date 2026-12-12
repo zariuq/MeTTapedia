@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.Sort
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+module
+
+public import Mathlib.Data.Multiset.Sort
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
 
 /-!
 # Canonical closed rho processes as bags of primes
@@ -10,6 +12,9 @@ canonical nonunit, nonparallel processes. Internal quotations, input bodies
 and output payloads remain intact. The equivalence below is with the actual
 sorted process equations, including the authored name equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

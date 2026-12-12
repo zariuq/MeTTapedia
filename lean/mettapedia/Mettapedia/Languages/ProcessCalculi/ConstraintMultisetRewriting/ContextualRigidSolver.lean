@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mettapedia.OSLF.Syntax.PartialRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mettapedia.OSLF.Syntax.PartialRenaming
 
 /-!
 # Executable rigid normalization of contextual equations
@@ -12,6 +14,8 @@ is not a claim of either failure or completion.
 The result preserves exactly the solutions into every later declaration frame.
 The structural equality profile here adds no conversion equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

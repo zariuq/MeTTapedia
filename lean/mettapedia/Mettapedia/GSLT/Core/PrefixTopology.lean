@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.PrefixVerdicts
-import Mettapedia.Logic.StreamPrefix
-import Mathlib.Topology.MetricSpace.PiNat
+module
+
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.Logic.StreamPrefix
+public import Mathlib.Topology.MetricSpace.PiNat
 
 /-! # Which infinite-word properties can a finite observation settle?
 
@@ -17,6 +19,8 @@ good and bad prefixes. Their monitorability criterion asks for some
 decisive extension of each prefix. Requiring a decisive prefix on every
 actual stream is stronger.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.PrefixTopology

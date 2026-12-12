@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaLoop
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaLoop
 
 /-!
 # Publishing one completed native agenda extension
@@ -7,6 +9,9 @@ All new records are ready before this block begins. There is
 one write of the initialized length, followed by restoring the
 application-tag register and returning to the solver entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
 
 /-!
 # Checked comparison of an instantiated equation
@@ -7,6 +9,8 @@ The converter supplies equality evidence at the first annotation. The caller
 supplies equality of the reindexed annotations so both terms are typed there.
 The resulting proof refers to the particular substitution used by the check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

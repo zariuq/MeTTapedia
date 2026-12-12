@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
 
 /-! # Composition and final consistency of actual schema-authority runs -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

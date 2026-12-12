@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CanonicalZABCandidateInterface
-import Mettapedia.Computability.PNP.CanonicalZABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.CanonicalZABCandidateInterface
+public import Mettapedia.Computability.PNP.CanonicalZABERMRoute
 
 /-!
 # P vs NP grassroots: final ERM interface for the canonical exact `(zfeat(z), a, b)` route
@@ -16,6 +18,8 @@ ERM form:
 Once those are supplied, the canonical exact compression and recovery
 consequences follow automatically.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralMeaning
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSemanticControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralMeaning
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSemanticControls
 
 /-!
 # Whole authored structural families and separating inhabitants
@@ -9,6 +11,9 @@ two-sort nested-binder language use the same native graph construction.
 The actual constructed result inhabits its fibre. A source variable cannot
 inhabit a constructor's graph, regardless of its contextual arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

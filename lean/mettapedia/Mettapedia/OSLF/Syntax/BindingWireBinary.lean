@@ -1,14 +1,16 @@
-import Mettapedia.Computability.WordEqualityMachine
-import Mettapedia.Computability.WordHomomorphismMachine
-import Mettapedia.Computability.FiniteWordClassifier
-import Mettapedia.OSLF.Syntax.BindingWireString
-import Mettapedia.OSLF.MeTTaIL.PatternTokens
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mathlib.Tactic.FinCases
-import Mathlib.Computability.Encoding
-import Mathlib.Data.List.Lex
-import Mathlib.Data.Finset.Sort
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Computability.WordEqualityMachine
+public import Mettapedia.Computability.WordHomomorphismMachine
+public import Mettapedia.Computability.FiniteWordClassifier
+public import Mettapedia.OSLF.Syntax.BindingWireString
+public import Mettapedia.OSLF.MeTTaIL.PatternTokens
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Computability.Encoding
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Binary prefix storage for structural wire data
@@ -19,6 +21,9 @@ trailing input. Existing wire codecs supply their own field validation and exact
 roundtrip laws. String payloads use the shared UTF-8 codec.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.WireCodec.Binary
@@ -28,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL
 /-- Five symbols, each representable by three bits. -/
 abbrev Alphabet := Fin 5
 
-private def text (symbol : Alphabet) : String :=
+def text (symbol : Alphabet) : String :=
   match symbol.val with
   | 0 => "0" | 1 => "1" | 2 => "e" | 3 => "a" | _ => "p"
 
@@ -540,7 +545,7 @@ def symbol (value : Alphabet) : List Bool :=
 
 def encode (word : List Alphabet) : List Bool := word.flatMap symbol
 
-private def digit : Bool → Bool → Bool → Option Alphabet
+def digit : Bool → Bool → Bool → Option Alphabet
   | false, false, false => some 0
   | true, false, false => some 1
   | false, true, false => some 2
@@ -694,7 +699,7 @@ def config (phase : Option Phase) (state : Control)
   stk key := match key with
     | .input => input | .reversed => reversed | .result => output
 
-private theorem status_step (word : List Alphabet) :
+theorem status_step (word : List Alphabet) :
     machine.step (config (some .status) initial (packet word) [] []) =
       some (config (some .first) initial (bits word ++ [2]) [] []) := by
   simp [FinTM2.step, machine, program, packet, config, initial,
@@ -702,7 +707,7 @@ private theorem status_step (word : List Alphabet) :
   funext key
   cases key <;> simp [Function.update]
 
-private def symbol_steps (value : Alphabet) (tail reversed output : List Alphabet) :
+def symbol_steps (value : Alphabet) (tail reversed output : List Alphabet) :
     EvalsToInTime machine.step
       (config (some .first) initial ((symbol value).map physicalBit ++ tail) reversed output)
       (some (config (some .first) initial tail (value :: reversed) output)) 3 := by
@@ -713,7 +718,7 @@ private def symbol_steps (value : Alphabet) (tail reversed output : List Alphabe
       Function.update, Function.iterate_succ_apply, flip, Option.bind] <;>
     funext key <;> cases key <;> simp [Function.update]
 
-private theorem bitWords_cons (value : Alphabet) (tail : List Alphabet) :
+theorem bitWords_cons (value : Alphabet) (tail : List Alphabet) :
     bits (value :: tail) = (symbol value).map physicalBit ++ bits tail := by
   simp [bits, encode]
 
@@ -732,26 +737,26 @@ def readWords (word tail reversed output : List Alphabet) :
       simpa only [bitWords_cons, List.append_assoc, List.length_cons, List.reverse_cons,
         List.singleton_append, Nat.mul_add, Nat.mul_one, Nat.add_comm] using joined
 
-private theorem end_step (reversed output : List Alphabet) :
+theorem end_step (reversed output : List Alphabet) :
     machine.step (config (some .first) initial [2] reversed output) =
       some (config (some .checkEnd) (some 2, false, false) [] reversed output) := by
   simp [FinTM2.step, machine, program, config, initial, Turing.TM2.step, Turing.TM2.stepAux]
   funext key
   cases key <;> simp [Function.update]
 
-private theorem checkEnd_step (reversed output : List Alphabet) :
+theorem checkEnd_step (reversed output : List Alphabet) :
     machine.step (config (some .checkEnd) (some 2, false, false) [] reversed output) =
       some (config (some .restore) initial [] reversed output) := by
   simp [FinTM2.step, machine, program, config, initial, Turing.TM2.step, Turing.TM2.stepAux]
 
-private theorem restore_cons (value : Alphabet) (tail output : List Alphabet) (state : Control) :
+theorem restore_cons (value : Alphabet) (tail output : List Alphabet) (state : Control) :
     machine.step (config (some .restore) state [] (value :: tail) output) =
       some (config (some .restore) (some value, state.2) [] tail (value :: output)) := by
   simp [FinTM2.step, machine, program, config, Turing.TM2.step, Turing.TM2.stepAux]
   funext key
   cases key <;> simp [Function.update]
 
-private theorem restore_nil (output : List Alphabet) (state : Control) :
+theorem restore_nil (output : List Alphabet) (state : Control) :
     machine.step (config (some .restore) state [] [] output) =
       some (config (some .finish) (none, state.2) [] [] output) := by
   simp [FinTM2.step, machine, program, config, Turing.TM2.step, Turing.TM2.stepAux]
@@ -769,7 +774,7 @@ def restoreWords (reversed output : List Alphabet) (state : Control) :
         List.singleton_append, Nat.add_assoc] using
           EvalsToInTime.trans _ 1 (reversed.length + 1) _ _ _ first later
 
-private theorem finish_step (word : List Alphabet) :
+theorem finish_step (word : List Alphabet) :
     machine.step (config (some .finish) initial [] [] word) =
       some (config none initial [] [] (result word)) := by
   simp [FinTM2.step, machine, program, config, initial, result,
@@ -777,14 +782,14 @@ private theorem finish_step (word : List Alphabet) :
   funext key
   cases key <;> simp [Function.update]
 
-private theorem init_eq (word : List Alphabet) :
+theorem init_eq (word : List Alphabet) :
     initList machine (packet word) = config (some .status) initial (packet word) [] [] := by
   simp only [initList, machine, config]
   congr 1
   funext key
   cases key <;> simp
 
-private theorem halt_eq (word : List Alphabet) :
+theorem halt_eq (word : List Alphabet) :
     haltList machine (result word) = config none initial [] [] (result word) := by
   simp only [haltList, machine, config]
   congr 1
@@ -812,26 +817,26 @@ def outputs (word : List Alphabet) : TM2OutputsInTime machine (packet word)
   rw [init_eq, halt_eq]
   convert joined using 1; omega
 
-private theorem discardInput_cons (head : Alphabet) (tail reversed : List Alphabet) (state : Control) :
+theorem discardInput_cons (head : Alphabet) (tail reversed : List Alphabet) (state : Control) :
     machine.step (config (some .discardInput) state (head :: tail) reversed []) =
       some (config (some .discardInput) (some head, state.2) tail reversed []) := by
   simp [FinTM2.step, machine, program, config, Turing.TM2.step, Turing.TM2.stepAux]
   funext key
   cases key <;> simp [Function.update]
 
-private theorem discardInput_nil (reversed : List Alphabet) (state : Control) :
+theorem discardInput_nil (reversed : List Alphabet) (state : Control) :
     machine.step (config (some .discardInput) state [] reversed []) =
       some (config (some .discardOutput) (none, state.2) [] reversed []) := by
   simp [FinTM2.step, machine, program, config, Turing.TM2.step, Turing.TM2.stepAux]
 
-private theorem discardOutput_cons (head : Alphabet) (tail : List Alphabet) (state : Control) :
+theorem discardOutput_cons (head : Alphabet) (tail : List Alphabet) (state : Control) :
     machine.step (config (some .discardOutput) state [] (head :: tail) []) =
       some (config (some .discardOutput) (some head, state.2) [] tail []) := by
   simp [FinTM2.step, machine, program, config, Turing.TM2.step, Turing.TM2.stepAux]
   funext key
   cases key <;> simp [Function.update]
 
-private theorem discardOutput_nil (state : Control) :
+theorem discardOutput_nil (state : Control) :
     machine.step (config (some .discardOutput) state [] [] []) =
       some (config none initial [] [] [0]) := by
   simp [FinTM2.step, machine, program, config, initial, Turing.TM2.step, Turing.TM2.stepAux]

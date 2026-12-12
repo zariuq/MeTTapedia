@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
-import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
-import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
-import Mettapedia.Logic.HOL.HOLLightBooleanConversions
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
+public import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
+public import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
+public import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
 
 /-!
 # Natural-number source profiles through shared checked transport
@@ -12,6 +14,9 @@ Separation uses one retained negation contraction. Injectivity needs only
 checked definition unfolding and the exact quantifier image. Neither profile
 supplies the source laws; actual source cache entries remain required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

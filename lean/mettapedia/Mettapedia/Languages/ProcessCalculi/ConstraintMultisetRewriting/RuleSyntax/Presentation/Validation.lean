@@ -1,5 +1,18 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The presentation as the framework runs it
 
@@ -9,6 +22,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   the kernel on the demo, computes from the store `{1, 2}` exactly the two stores that `Language.step_storeCode`
   predicts (`demo_reducts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

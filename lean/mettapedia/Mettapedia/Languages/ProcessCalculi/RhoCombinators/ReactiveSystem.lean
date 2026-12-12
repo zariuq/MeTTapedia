@@ -21,9 +21,13 @@ of this predicate rather than a different notion, which is the point worth
 having: the restriction is an instance of the admission discipline already in
 use, not a parallel one.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RedexDecomposition
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
-import Mettapedia.GSLT.Logic.BagRelativePushout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RedexDecomposition
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+public import Mettapedia.GSLT.Logic.BagRelativePushout
+
+@[expose] public section
 
 set_option autoImplicit false
 

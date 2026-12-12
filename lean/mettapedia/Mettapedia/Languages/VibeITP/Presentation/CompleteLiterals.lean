@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteLists
-import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteLists
+public import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
 
 /-!
 # Constructive literal inference witnesses
@@ -8,6 +10,9 @@ The number-literal witnesses use the specification's actual one-byte or
 eight-byte representation.  Each primitive literal theorem is then derived
 with the exact guards of its corresponding static kernel constructor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

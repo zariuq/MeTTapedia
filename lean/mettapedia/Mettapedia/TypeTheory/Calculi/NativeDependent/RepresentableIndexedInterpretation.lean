@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedDeclarations
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedDeclarations
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationInterpretation
 
 /-!
 # Original-arrow fibres interpret generated dependent declarations
@@ -9,6 +11,9 @@ map, pulled back to the generated target-object scope. The forgetful term
 retains the whole original source arrow. Raw header evaluation earns the
 declaration realization; soundness is not supplied as model data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

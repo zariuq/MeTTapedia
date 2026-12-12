@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementDomain
-import Mathlib.CategoryTheory.NatIso
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementDomain
+public import Mathlib.CategoryTheory.NatIso
 
 /-!
 # Context placement on the groupoid of licensed runs
@@ -14,6 +16,8 @@ The two event functors agree after the length-preserving alignment of placed
 positions. Thus arbitrary composed comparisons retain the original event
 permutation, not just their endpoints or event count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

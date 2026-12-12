@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationValidation
 
 /-!
 # The two-slot continuation plan
@@ -13,6 +15,9 @@ Every definition here is the general one of `Continued/ContinuationDecoration`
 at this profile.  The `_def` lemmas state what each unfolds to; they hold by
 `rfl`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

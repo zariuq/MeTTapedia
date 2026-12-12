@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
 
 /-! Dependency-free scoped instantiation of constructor/vector schemas
 agrees with their fixed ordinary substitution. Occurrence addresses and
 admitted argument metadata are used by the actual instantiator. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

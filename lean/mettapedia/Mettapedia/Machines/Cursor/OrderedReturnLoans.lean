@@ -1,4 +1,6 @@
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Loans of ordered occurrences
@@ -8,6 +10,8 @@ The pending item remains the first occurrence of the logical suffix.
 This uses an abstract cursor and terminal observation, including for the
 ordinary consumer that never reads ahead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -199,8 +203,8 @@ def listReader (Item Cause : Type) : Read (Nat × List Item × Cause) Item Cause
 
 namespace Controls
 
-private def testReader := listReader Nat String
-private def cursor : Nat × List Nat × String := (0, [7, 7, 9], "interrupted")
+def testReader := listReader Nat String
+def cursor : Nat × List Nat × String := (0, [7, 7, 9], "interrupted")
 
 theorem ordered_duplicates_and_stop_survive :
     let step := deliver testReader 2 (Loan.idle cursor)

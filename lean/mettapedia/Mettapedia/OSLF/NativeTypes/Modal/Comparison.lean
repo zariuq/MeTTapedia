@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Rules
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Rules
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCommonSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCommonSelection
 
 /-!
 # Computed factorization of typed variable inclusions
@@ -8,6 +10,8 @@ Injectivity gives uniqueness and reflection of declaration compatibility;
 the factor is itself a typed inclusion when the original map is injective.
 No inhabitant is assigned to a variable outside the image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

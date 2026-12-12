@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Kinds
-import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Kinds
+public import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
 
 /-!
 # Additions as deltas
@@ -55,6 +57,9 @@ them are such; exclusive cells are not (`not_allSeparate_excl`).
   proposals add one kind, the join keeps one occurrence and the publication has
   two (`DeltaControls.join_forgets_multiplicity`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

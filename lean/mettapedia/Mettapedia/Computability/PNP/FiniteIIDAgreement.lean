@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.FiniteConsistencyBound
-import Mettapedia.ProbabilityTheory.FiniteEventMass
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Monad
+module
+
+public import Mettapedia.Computability.PNP.FiniteConsistencyBound
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
 
 /-!
 # Independent finite-sample agreement
@@ -11,6 +13,8 @@ A sample has the product of its point weights. Agreement on every sample
 point therefore has mass `agreementMass ^ m`, by the shared finite-event
 product law. The subtype definitions below remain independent of that law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

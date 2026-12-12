@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarCallerExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarCallerExecution
 
 /-!
 # Selected scalar execution under unrelated equation extensions
@@ -13,6 +15,9 @@ importer, native call leases, dynamic translator registrations, or a mutable
 session snapshot. In particular, target translation must separately preserve
 the stated interpretation of result patterns as inert data.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfScalarProgramExtension
 

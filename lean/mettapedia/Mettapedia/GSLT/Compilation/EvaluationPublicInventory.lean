@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationContractionRowTyping
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationContractionRowTyping
+import all Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
 
 /-! # The complete evaluator row inventory of a qualified ordinary guest -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax

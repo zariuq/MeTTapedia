@@ -1,6 +1,8 @@
-import Mettapedia.Machines.OwnedPullDriver
-import Mettapedia.Machines.ResumableRegion
-import Mettapedia.Machines.SnapshotBatch
+module
+
+public import Mettapedia.Machines.OwnedPullDriver
+public import Mettapedia.Machines.ResumableRegion
+public import Mettapedia.Machines.SnapshotBatch
 
 /-!
 # Transition and frame bounds for the owned pull driver
@@ -20,6 +22,8 @@ comparison with `advance` recovers the exact residual, and the semantic
 derivation supplies the number of transitions actually taken. Reaching a
 child's return with pending frames is not completion of the whole computation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.OwnedPullDriver
 
@@ -421,7 +425,7 @@ theorem paidKernel_grouped {Id Value Event : Type} [DecidableEq Id]
   SnapshotBatch.Kernel.grouped_partitioned _ _ _ _ _ _ coverage distinct owned
 
 namespace GrantControls
-private def pool : Nat → Nat × State Nat Nat := fun owner => (owner,⟨exampleProgram,[]⟩)
+def pool : Nat → Nat × State Nat Nat := fun owner => (owner,⟨exampleProgram,[]⟩)
 
 theorem grouped_grants_preserve_child_work_and_unused_allowance :
     let result := ((paidKernel Nat Nat Nat).grouped () (fun _ => ())).partitioned

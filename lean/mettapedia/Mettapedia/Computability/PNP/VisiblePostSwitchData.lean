@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PostSwitchInputObstruction
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchInputObstruction
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # P vs NP crux: the exact visible post-switch data domain
@@ -23,6 +25,8 @@ Nothing here claims the switched witness-bit family is small.  The point is
 simply to isolate the exact object on which any future compression theorem must
 operate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

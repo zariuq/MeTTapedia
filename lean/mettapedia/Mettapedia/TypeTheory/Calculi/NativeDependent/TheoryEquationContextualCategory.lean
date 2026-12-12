@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualSubstitution
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualSubstitution
 
 /-!
 # Equation-extended native category
@@ -8,6 +10,8 @@ Raw mixed contexts and their actual extended typing trees form a category.
 Families, terms, pairing and projections use the same equation-extended
 judgments. All comprehension data are constructed by scoped substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

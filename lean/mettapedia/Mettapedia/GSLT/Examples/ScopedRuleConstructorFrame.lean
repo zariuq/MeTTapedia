@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedRuleConstructorFrame
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedRuleConstructorFrame
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
 /-!
 # Authored lambda instance of the complete scoped rule frame
@@ -8,6 +10,9 @@ The actual two-layer LamCong firing passes through the general ordered
 constructor-list comparison. An out-of-context oracle result cannot produce
 a frame, matching the executable rejection control.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

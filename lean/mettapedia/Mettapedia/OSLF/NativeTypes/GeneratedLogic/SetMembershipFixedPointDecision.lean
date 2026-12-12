@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
 
 /-!
 # Guarded native types of the hereditarily finite sets are decidable
@@ -17,6 +19,9 @@ hereditarily finite sets (`guarded_decide`). It covers the two-way formulas and 
 
 The evaluation is exact (`evalWith_iff`). The bound is doubly exponential, so it decides without being practical.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

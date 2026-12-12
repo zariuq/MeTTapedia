@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.BetaEtaNormalization
+module
+
+public import Mettapedia.Logic.HOL.BetaEtaNormalization
 
 /-!
 # HOL strong-normalization bridge for Megalodon's compiled kernel
@@ -21,6 +23,8 @@ Tait reducibility) to provide two well-founded induction tools for `RuleModuleLa
 Together, these power both termination of `TmNf` (discharging `NormalizingGenEnv`) and totality /
 completeness of `ConvLazy` in `RuleModuleLazyConv.lean`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

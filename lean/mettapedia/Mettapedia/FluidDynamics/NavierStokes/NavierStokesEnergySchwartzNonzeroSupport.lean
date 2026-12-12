@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzPastDissipation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzPastDissipation
 
 /-!
 # Slice-Schwartz Nonzero Time-Support Kernel
@@ -12,6 +14,8 @@ drop.
 The result is a structural constraint for future nonzero canary searches.  It
 does not construct a positive-viscosity nonzero slice-Schwartz solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

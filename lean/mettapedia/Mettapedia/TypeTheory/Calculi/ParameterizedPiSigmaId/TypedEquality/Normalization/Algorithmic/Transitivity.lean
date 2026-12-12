@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Symmetry
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Symmetry
 
 /-!
 # Transitivity of the algorithmic equality
@@ -9,6 +11,8 @@ the type directs which comparison both make; and where the second derivation
 compares at the type the middle term's head assigns, that type is equal to the
 first one's, because the type a spine's head assigns is principal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Formula
+public meta import Mettapedia.OSLF.Formula
 
 /-!
 # Lambda Calculus OSLF Instance
@@ -41,6 +44,9 @@ adds the corresponding evaluation-context schemas.
 - Church, "The Calculi of Lambda Conversion" (1941)
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.LambdaInstance
 
@@ -145,7 +151,7 @@ theorem lambdaGalois :
 private def app (f a : Pattern) : Pattern := .apply "App" [f, a]
 
 /-- Lambda abstraction: `λ.body` (locally nameless: bound var is BVar 0) -/
-private def lam (body : Pattern) : Pattern :=
+def lam (body : Pattern) : Pattern :=
   .apply "Lam" [.lambda none body]
 
 /-- Simple display for lambda terms -/

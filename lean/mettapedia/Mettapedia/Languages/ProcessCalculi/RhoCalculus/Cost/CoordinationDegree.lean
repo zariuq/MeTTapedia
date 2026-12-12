@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BinaryCoordinationBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BinaryCoordinationBoundary
 
 /-!
 # Coordination degree of exact-cover cost events
@@ -14,6 +16,8 @@ the consumed-occurrence capacity of every cost event.  This does not rule out
 event-dependent administrative protocols; it states the coordination cost
 that any such protocol must expose.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

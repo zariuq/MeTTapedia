@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
 
 /-!
 # The raven ledger as a run
@@ -26,6 +28,9 @@ it. The run is executable (`run_executable`), and confidence uses prior weight o
   the same trace (`orders_one_trace`). Summed over the two orders the readout is (8, 2); the merged
   ledger gives (4, 1) once (`interleavings_double_count`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ContextualCandidateValuation
-import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualCandidateValuation
+public import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
 
 /-!
 # Candidate-local evaluation and bag-relative resolution
@@ -23,6 +25,9 @@ their additional algebras and effects differ.
 Thus local grading and global resolution are complementary interfaces.  A
 value carrier by itself chooses neither one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

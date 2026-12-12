@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMUniformBridges
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMUniformBridges
 
 /-!
 # Concrete BKM envelopes for constant, shear, heat-shear, and transported heat-shear fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

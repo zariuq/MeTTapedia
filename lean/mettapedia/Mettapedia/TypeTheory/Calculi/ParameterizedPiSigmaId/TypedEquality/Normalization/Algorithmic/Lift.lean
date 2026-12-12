@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Transitivity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Transitivity
 
 /-!
 # Lifting spine comparisons to comparisons at a type
@@ -15,6 +17,8 @@ which supplies the codomain at the fresh variable.
 The reductions of a spine comparison to the weak-head form of its type use only
 the facts about weak-head forms of types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

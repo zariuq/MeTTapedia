@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+module
+
+public import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
 
 /-! # Declaration admission, free variables and sort restrictions -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.DeclarationAdmissionControls
 
-private def sorts : SortSignature
+def sorts : SortSignature
   | 0 => some {}
   | 1 => some { provable := true }
   | 2 => some { free := true }
@@ -14,7 +18,7 @@ private def sorts : SortSignature
   | 4 => some { pure := true }
   | _ => none
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
   | 1 => some ⟨[.regular 0 ∅], 1, ∅⟩
   | 2 => some ⟨[], 1, ∅⟩

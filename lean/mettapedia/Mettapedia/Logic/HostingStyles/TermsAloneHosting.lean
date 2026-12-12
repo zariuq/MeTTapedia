@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.TermsAlone
-import Mettapedia.GSLT.Contexts.ReductionProfiles
+module
+
+public import Mettapedia.GSLT.Contexts.TermsAlone
+public import Mettapedia.GSLT.Contexts.ReductionProfiles
 
 /-!
 # Hosting on terms alone: restriction, the region of the image, inert data
@@ -24,6 +26,8 @@ constructions for that level:
   reduction whose classes it codes (`ContextTheory.InertData.codeMap_hosting`).
   This is where a calculus keeps a proof system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

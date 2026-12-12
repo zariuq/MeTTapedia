@@ -1,7 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRules
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation
-import Mettapedia.Languages.VibeITP.Presentation.KernelSoundness
-import Mettapedia.Languages.VibeITP.Spec.DerivationV2
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRules
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation
+public import Mettapedia.Languages.VibeITP.Presentation.KernelSoundness
+public import Mettapedia.Languages.VibeITP.Spec.DerivationV2
 
 /-!
 # Independent meanings of the additive simultaneous judgments
@@ -12,6 +14,9 @@ instantiation meaning retains its declared free-variable reading. These input
 conditions are supplied by preparation at the theorem boundary. They cannot be
 replaced by an arbitrary encoded list or by a cached output annotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

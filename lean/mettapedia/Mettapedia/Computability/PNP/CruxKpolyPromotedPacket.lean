@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyCompressionBridgeCoverageCore
-import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCompressionBridgeCoverageCore
+public import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
 
 /-!
 # PNP `Kpoly`-promoted packet
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.CruxApproximateDecorrelationPromotedPacket
 Final packet/status layer after theorem-backed `Kpoly` compression-bridge
 coverage is added to the approximate-decorrelation-promoted packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

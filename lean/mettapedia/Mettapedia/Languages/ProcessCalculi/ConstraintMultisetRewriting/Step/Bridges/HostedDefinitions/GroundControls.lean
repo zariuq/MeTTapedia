@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundCall
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundCall
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionControls
 
 /-!
 # Ground dependencies rule out a genuine unconstrained source answer
@@ -8,6 +10,9 @@ The dependency law implies deterministic answers of each selected equation.
 It is not imposed on the ambient language: an actual uncovered right-side
 hole has two different answers and fails this law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

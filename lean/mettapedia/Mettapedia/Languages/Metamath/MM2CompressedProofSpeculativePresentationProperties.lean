@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
-import Mettapedia.Languages.ProcessCalculi.MORK.SpeculativeLookupRuleSurfaceProperties
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+public import Mettapedia.Languages.ProcessCalculi.MORK.SpeculativeLookupRuleSurfaceProperties
 
 /-!
 # Structural origin laws for compiled compressed presentations
@@ -8,6 +10,9 @@ The two derived direct handlers in every successful presentation transform
 are members of the emitted rule inventory because they are produced by the
 strict positional compiler selected by that transform.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

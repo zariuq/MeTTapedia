@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # The order of a conjunction's legs
@@ -21,6 +23,8 @@ continuation, seen by a later leg's snapshot) are outside this law, and so is
 an extension that depends on the order it is applied in
 (`Controls.order_matters_without_commuting`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilySemantics
-import Mettapedia.Logic.HOL.Semantics.PredicateEquality
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilySemantics
+public import Mettapedia.Logic.HOL.Semantics.PredicateEquality
 
 /-!
 # Dependent-family meaning of material-signature proof programs
@@ -15,6 +17,9 @@ codes. Partial opaque applications and arbitrary native universe operations
 receive no meaning from these two clauses. Semantic recoding retains the
 existing codec boundary; it is not native conversion or execution uniqueness.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

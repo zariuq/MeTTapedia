@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecomposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecomposition
 
 /-!
 # Rigid–rigid decomposition at a local head
@@ -17,6 +19,8 @@ telescope, at a rigid base type, has exactly the solutions of the argument equat
 
 No inhabitation premise is used, and the argument terms are arbitrary, not necessarily normal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

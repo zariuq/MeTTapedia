@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCoalgebraMonad
-import Mettapedia.TypeTheory.PresheafEventCertificates
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCoalgebraMonad
+public import Mettapedia.TypeTheory.PresheafEventCertificates
 
 /-!
 # Internal source-edge fibres of the actual operational span
@@ -11,6 +13,9 @@ Its native source fibre retains the full edge and the supplied dependent
 target certificate. Complete guarded rule premises produce actual edges;
 selecting a single input edge alone does not supply absent-action premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

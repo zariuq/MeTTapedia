@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
 
 /-!
 # Saved-vector reads in the retained MM0 source
@@ -9,6 +11,9 @@ These theorems execute the pinned vector branch and expose its current store
 reading. Relating those readings to checked proof conclusions additionally
 requires the vector's scope and publication invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,7 +35,7 @@ def queryAnswer : List Atom → Atom
   | [value] => ListAccess.optionValue (some value)
   | _ => .symbol "MM0:Malformed"
 
-private def environment (handle : Handle) (size index : Nat) : Subst :=
+def environment (handle : Handle) (size index : Nat) : Subst :=
   [("index", natural index), ("items", vectorValue handle size)]
 
 private def vectorEnvironment (handle : Handle) (size index : Nat) : Subst :=

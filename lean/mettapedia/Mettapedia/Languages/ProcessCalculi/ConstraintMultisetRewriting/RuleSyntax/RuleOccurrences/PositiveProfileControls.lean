@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.PositiveProfile
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Equations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Removal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.PositiveProfile
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Equations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Removal
 
 /-!
 # Activation and footprint controls for the positive profile
@@ -10,6 +12,9 @@ rule fires unchanged; a received predicate-checking rule is refused at
 activation even on a store where its check would pass. A check of row
 syntax alone misses a query of the held rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

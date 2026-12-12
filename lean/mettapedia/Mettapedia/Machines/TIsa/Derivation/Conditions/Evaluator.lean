@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Solutions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Syntax
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Solutions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Syntax
 
 /-!
 # The evaluator of rules with computed conditions
@@ -22,6 +24,9 @@ bindings.
 * **The matches of a rule** (`mem_solve_goals`): occurrences for its takes and reads, then listed
   points for its conditions (`answerListed`), then its determinate goals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

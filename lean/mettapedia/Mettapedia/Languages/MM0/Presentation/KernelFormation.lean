@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Native MM0 proof identity and authored checked entries
@@ -14,6 +16,9 @@ Execution budgets are not proof decorations. The correspondence below retains
 completed outcomes and finite witness identity, without asserting that the
 native MeTTa runtime already realizes the formal primitive catalogue.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

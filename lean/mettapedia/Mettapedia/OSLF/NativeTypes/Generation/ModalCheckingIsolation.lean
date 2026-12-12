@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

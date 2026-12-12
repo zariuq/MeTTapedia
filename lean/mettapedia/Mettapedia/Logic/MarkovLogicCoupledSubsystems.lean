@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicIndividuation
+module
+
+public import Mettapedia.Logic.MarkovLogicIndividuation
 
 /-!
 # Coupled Subsystems of Infinite MLNs
@@ -34,6 +36,9 @@ and the exact invariance theorem does not apply.
 - V. Veitas & D. R. Weinbaum, *Living Cognitive Society*, 2015.
 - D. R. Weinbaum & V. Veitas, *Open-Ended Intelligence*, 2015.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicCoupledSubsystems
 

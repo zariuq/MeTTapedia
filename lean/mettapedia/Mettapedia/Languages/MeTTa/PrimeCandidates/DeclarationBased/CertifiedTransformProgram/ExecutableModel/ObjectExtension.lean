@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchModel
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchModel
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Packages that contain the object package

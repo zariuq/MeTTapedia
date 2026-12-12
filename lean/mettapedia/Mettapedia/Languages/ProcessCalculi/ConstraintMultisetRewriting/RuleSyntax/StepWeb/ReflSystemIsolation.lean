@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemInterleaving
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemInterleaving
 
 /-!
 # Child-segment isolation and reflection across arbitrary interleaved runs
@@ -21,6 +23,9 @@ one `commChild`, `CoolRun`, `closeRoot`). Building on `ReflSystemPhases` and
   admitted `closeRootAt`, the commit is a source `BagComm` on `P`'s heated parts and the made
   listener row reads as the represented reduct's quote modulo `NameLaws`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
-import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepInclusion
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepInclusion
 
 /-! # Installing the guest step relation beside a derived evaluator
 
@@ -12,6 +14,9 @@ are installed by this entry, preventing a generic guest pattern from matching
 an arbitrary machine state. Isolation of the complete recursive derivation
 in both directions is a further obligation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -30,7 +35,7 @@ inductive Error where
   | unguardedGuestRule (name : String)
   | emission (reason : Refusal)
 
-private def unsupported (l : LanguageDef) : Option RewriteRule :=
+def unsupported (l : LanguageDef) : Option RewriteRule :=
   if asksGuest l then l.rewrites.find? (fun r => !hasGuestHead l r) else none
 
 def emit (s : RecursiveSearch.Search) : Except Error Code :=

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RunModelCorrespondence
+module
+
+public import Mettapedia.Languages.HOLLight.RunModelCorrespondence
 
 /-!
 # Exact source roots for finite-run interpretation
@@ -7,6 +9,9 @@ Seven received facts connect the loaded list, path and pullback declarations
 to finite labelled runs. Both the datatype and operation equations are checked
 against the actual theorem cache, then interpreted in its constructed model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

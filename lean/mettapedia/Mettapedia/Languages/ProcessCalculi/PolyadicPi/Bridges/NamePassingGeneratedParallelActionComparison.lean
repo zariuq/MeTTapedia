@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedParallelAction
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedNativeLanguage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedParallelAction
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedNativeLanguage
 
 /-!
 # The whole compiler into the parallel-action equation guest
@@ -9,6 +11,9 @@ retains every independently admitted source firing and both endpoint arrows.
 The comparisons include the complete premise and result objects; they do
 not equate supplied firing origins or execution histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

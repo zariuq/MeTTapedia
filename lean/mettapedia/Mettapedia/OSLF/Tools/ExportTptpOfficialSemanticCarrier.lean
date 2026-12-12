@@ -1,6 +1,8 @@
+module
+
 import Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
 
-def main (arguments : List String) : IO UInt32 :=
+public def main (arguments : List String) : IO UInt32 :=
   match arguments with
   | [path] =>
       Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier.writeWire path

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
 
 /-!
 # Actual quotient interpretation functor of relative closed syntax
@@ -13,6 +15,8 @@ No arbitrary-arrow interpretation or functoriality is supplied as model data.
 The base diagram is read back as its independently supplied functor. The
 comparison with old base limits and exponentials is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

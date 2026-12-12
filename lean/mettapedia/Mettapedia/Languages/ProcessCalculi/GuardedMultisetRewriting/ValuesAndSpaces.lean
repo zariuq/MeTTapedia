@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.SetTheory.ValuesAndLocations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.SetTheory.ValuesAndLocations
 
 /-!
 # Terms are values, spaces are locations
@@ -26,6 +28,8 @@ The calculus has two kinds of things, and `SetTheory.ValuesAndLocations` says wh
   reuse its cell exactly when nothing else references it (`StepReuse.take_reuse_sound`), never when
   it keeps the term (`StepReuse.keep_reuse_unsound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

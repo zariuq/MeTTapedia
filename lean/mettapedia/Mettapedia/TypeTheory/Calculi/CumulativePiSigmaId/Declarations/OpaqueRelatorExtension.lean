@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
+import all Init.Prelude
 
 /-!
 # Opaque declaration extensions of the native List/J/relator calculus
@@ -18,6 +21,9 @@ The theorem is parametric in the opaque signature. It supplies preservation
 and reuse of the existing exact conversion checker, not consistency of the
 added axioms, their intended model, global normalization, or host adoption.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

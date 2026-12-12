@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Overlap
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Overlap
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
 
 /-!
 # The part of a program that a call reaches
@@ -24,6 +26,9 @@ Positive: in `detour`, the head `keep` reaches itself alone
 (`detour_keep_closed`).  Negative: `main` alone is not closed, it calls `keep`
 and `loop` (`detour_main_not_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

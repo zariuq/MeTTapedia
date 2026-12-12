@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedScopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationProducers
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedScopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationProducers
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 
 /-!
 # Actual selected execution over open captured row terms
@@ -13,6 +15,9 @@ Private rule locals remain available in outputs. The source worklist really
 normalizes and discharges every identical meta-root equation; its original
 declaration family is obtained from that proved return.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

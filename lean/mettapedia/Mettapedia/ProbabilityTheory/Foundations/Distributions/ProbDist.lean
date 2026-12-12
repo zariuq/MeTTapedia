@@ -1,8 +1,12 @@
-import ProbabilityTheory.Foundations.Distributions.ProbDist
+module
+
+public import ProbabilityTheory.Foundations.Distributions.ProbDist
 
 /-! The canonical probability and valuation infrastructure is provided by the
 standalone inference foundation. This namespace exposes the same declarations
 to MeTTapedia consumers, without defining a second carrier or proof suite. -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Foundations.Distributions
 export _root_.ProbabilityTheory.Foundations.Distributions

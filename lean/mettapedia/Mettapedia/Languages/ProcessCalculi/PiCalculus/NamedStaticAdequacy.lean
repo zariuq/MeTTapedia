@@ -1,9 +1,101 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexClosing
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EquationAdequacy
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+module
 
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexClosing
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexClosing
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EquationAdequacy
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.EquationAdequacy
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.AtomicFragment
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSubstitution
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+import all Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexTyped
+import all Mettapedia.Data.FreshString
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+import all Mettapedia.GSLT.LanguageDef.WellSortedClosing
+import all Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+import all Mettapedia.OSLF.Formula
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.Framework.DerivedTyping
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.MeTTaIL.ContextClosing
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCoherence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.CanonicalSection
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationKeeps
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.OSLF.Framework.CategoryBridge
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.OSLF.Framework.GeneratedTyping
+import all Mettapedia.OSLF.Framework.ModalEquivalence
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.Framework.ToposReduction
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.MatchReflection
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+import all Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+import all Mettapedia.CategoryTheory.DeFinettiExports
+import all Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
+import all Mettapedia.CategoryTheory.DeFinettiKernelInterface
+import all Mettapedia.CategoryTheory.DeFinettiPermutationCone
+import all Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+import all Mettapedia.CategoryTheory.FuzzyFrame
+import all Mettapedia.CategoryTheory.Hypercube
+import all Mettapedia.CategoryTheory.LambdaTheory
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Core.LambdaTheoryCategory
+import all Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.GSLT.LanguageDef.EquationInvariant
+import all Mettapedia.GSLT.LanguageDef.Interaction.IntroducedOperands
+import all Mettapedia.GSLT.LanguageDef.Interaction.Migration
+import all Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+import all Mettapedia.GSLT.LanguageDef.InteractionCut
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawsCanon
 /-!
 # Named structural congruence in `piCalc`'s static theory
 
@@ -16,6 +108,9 @@ So every derivation of structural congruence relates processes whose translation
 `piCalc` also declares that two copies of a replication are one, which the named congruence does not, so
 `!a(x).0 | !a(x).0` and `!a(x).0` are apart there and equal here (`duplicates_identified`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -238,7 +333,8 @@ theorem equationEquiv_of_structural : ∀ {P Q : Process}, StructuralCongruence 
       have extruded := (extrusion_equivalent (block := piBlock) bodyTyped
         (Members.cons (piToPattern_hasType Q) Members.nil)).toEquationEquiv
       simp only [List.map_cons, List.map_nil, lift_piToPattern] at extruded
-      have paired := piPar_equivalent_bag (restrict_typed (block := piBlock) bodyTyped) (piToPattern_hasType Q)
+      have paired := piPar_equivalent_bag (restrict_typed (block := piBlock) (binder := none) bodyTyped)
+        (piToPattern_hasType Q)
       exact .trans _ _ _ asBag (.trans _ _ _ (.symm _ _ extruded) paired)
   | _, _, .nu_swap outer inner P => by
       simp only [piToPattern, close_nu]

@@ -1,4 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+import all Init.Prelude
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.UnitDecl
 

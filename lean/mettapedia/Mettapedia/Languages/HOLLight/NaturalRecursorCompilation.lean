@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
-import Mettapedia.Languages.HOLLight.ModelInterpretation
-import Mettapedia.Languages.HOLLight.RetainedCompilation
+module
+
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
 
 /-!
 # Compiling selected natural-recursion equations to primitive certificates
@@ -14,6 +16,9 @@ The dependent result theorem additionally retains induction and the base/step
 predicate guards as antecedents; it does not assume that all fibres are inhabited.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.HOLLight.NaturalRecursorCompilation
@@ -23,7 +28,7 @@ open RetainedCompilation ReverseTranslation
 
 local instance : DecidablePred emptyAxiomPolicy := fun _ => isFalse id
 
-private def selectionAt (operand : Ty) (type : HOL.Ty AtomicTy) (matching : operand.toHOL = type) :
+def selectionAt (operand : Ty) (type : HOL.Ty AtomicTy) (matching : operand.toHOL = type) :
     HOL.ClosedTerm Symbol (HOL.SelectionProofs.Selection type) :=
   .const (.constant ModelInterpretation.selectionConstant
     (ModelInterpretation.selectionType operand)

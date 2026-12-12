@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Shift32
-import Mettapedia.Machines.TIsa.X86BareFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86Shift32
+public import Mettapedia.Machines.TIsa.X86BareFetch
 
 /-!
 # Original fetched dword immediate shifts
@@ -9,6 +11,9 @@ read, five-bit count mask, arithmetic flags and zero-extended register write.
 The low-register form omits REX; the high-register form retains REX.B.
 Signed source normalization and complete typed template joins are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86Shift32Instruction

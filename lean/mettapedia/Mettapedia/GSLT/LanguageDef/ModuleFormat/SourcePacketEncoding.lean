@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
 
 /-! Ordered source packets and the finite declaration facts needed to
 recover a physical production from its result sort and constructor label.
 The checks concern table data, not assumptions about parser correctness. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

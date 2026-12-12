@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquations
 
 /-!
 # Controls for pattern equations
@@ -23,6 +25,8 @@ one with those answers (`initial_answers`).
   `(out c)`. Control (`independent_answers`): beside `(out $z)` with a separate variable both answers
   leave `(out $z)` unbound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

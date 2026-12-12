@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotContextTransport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotContextTransport
 
 /-!
 # Independent source weakening from actual canonical inclusion and proof reads
@@ -8,6 +10,9 @@ The ordinary selected read supplies the old-context source theorem. Original
 source weakening yields the same full theorem in the exact target context,
 without changing its hypotheses or axiom dependencies or replaying history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

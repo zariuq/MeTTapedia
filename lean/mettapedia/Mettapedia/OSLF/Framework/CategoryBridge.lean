@@ -1,23 +1,25 @@
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
-import Mettapedia.CategoryTheory.DeFinettiPermutationCone
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
-import Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
-import Mettapedia.CategoryTheory.DeFinettiExports
-import Mettapedia.CategoryTheory.FuzzyFrame
-import Mettapedia.CategoryTheory.Hypercube
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mettapedia.GSLT.Topos.PredicateFibration
-import Mathlib.CategoryTheory.Category.GaloisConnection
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Monoidal.Types.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+public import Mettapedia.CategoryTheory.DeFinettiPermutationCone
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+public import Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
+public import Mettapedia.CategoryTheory.DeFinettiExports
+public import Mettapedia.CategoryTheory.FuzzyFrame
+public import Mettapedia.CategoryTheory.Hypercube
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mettapedia.GSLT.Topos.PredicateFibration
+public import Mathlib.CategoryTheory.Category.GaloisConnection
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # OSLF Category-Theoretic Bridge
@@ -64,6 +66,9 @@ In a preorder category, this IS a categorical adjunction (Mathlib's
 - Meredith & Stay, "Operational Semantics in Logical Form" sections 4, 6
 - Williams & Stay, "Native Type Theory" (ACT 2021) section 3
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.CategoryBridge
 
@@ -451,7 +456,7 @@ def sortFamilyPresheaf (R : RewriteSystem) (T : R.Sorts → Type v) :
     cases g
     simp
 
-private lemma pred_cast_iff {S : Type u} (T : S → Type v)
+lemma pred_cast_iff {S : Type u} (T : S → Type v)
     (p : ∀ s : S, T s → Prop) {s t : S} (h : t = s) (x : T s) :
     p s x ↔ p t (cast (congrArg T h.symm) x) := by
   cases h

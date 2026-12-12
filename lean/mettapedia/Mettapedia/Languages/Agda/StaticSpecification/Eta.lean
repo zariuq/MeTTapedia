@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.StaticSpecification.TypedSubstitution
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.TypedSubstitution
 
 /-! Function eta expansion derived from the typed extensionality rule. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

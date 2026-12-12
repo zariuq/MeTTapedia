@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.ApproximateRetraction
-import Mettapedia.PLN.WorldModel.ProvenanceRetraction
+module
+
+public import Mettapedia.PLN.WorldModel.ApproximateRetraction
+public import Mettapedia.PLN.WorldModel.ProvenanceRetraction
 
 /-!
 # Approximate retraction on compressed provenance: lineage and truncation
@@ -70,6 +72,8 @@ after deletion from truncated provenance is within `k⁻¹` times the dropped ma
 (`truncation_confidence`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.PLN.WorldModel.ApproximateRetractionProvenance
@@ -135,7 +139,7 @@ theorem coeff_select (keep : (σ →₀ ℕ) → Prop) [DecidablePred keep] (p :
 theorem select_add_select_not (keep : (σ →₀ ℕ) → Prop) [DecidablePred keep]
     (p : MvPolynomial σ ℕ) : select keep p + select (fun d => ¬ keep d) p = p := by
   ext d
-  rw [coeff_add, coeff_select, coeff_select]
+  rw [MvPolynomial.coeff_add, coeff_select, coeff_select]
   by_cases h : keep d <;> simp [h]
 
 end Mass

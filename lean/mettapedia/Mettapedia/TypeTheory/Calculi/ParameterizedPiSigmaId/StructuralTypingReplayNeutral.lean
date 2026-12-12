@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
 
 /-!
 # Neutral subjects and structural replay type uniqueness
@@ -8,6 +10,8 @@ cumulative changes between universe heads. In particular its Pi and Sigma
 annotations are unique. This concerns supplied accepted replay trees, not
 reconstruction of a certificate from erased syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

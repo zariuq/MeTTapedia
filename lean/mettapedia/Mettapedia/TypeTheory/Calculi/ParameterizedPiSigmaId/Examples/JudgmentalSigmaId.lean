@@ -1,9 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticConversionEnrichment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.JudgmentalPi
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticConversionEnrichment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.JudgmentalPi
 
 /-! # Concrete examples of SyntacticJudgmentalSigmaId -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -22,8 +27,8 @@ namespace TowerExamples
 
 open SyntacticContextual.TowerExamples
 
-private abbrev levelOne : LevelExpr Nat := .succ Tower.zero
-private abbrev levelTwo : LevelExpr Nat := .succ levelOne
+abbrev levelOne : LevelExpr Nat := .succ Tower.zero
+abbrev levelTwo : LevelExpr Nat := .succ levelOne
 
 /-- The genuinely dependent family `x : U1 ⊢ x type`. -/
 def dependentCodomain :

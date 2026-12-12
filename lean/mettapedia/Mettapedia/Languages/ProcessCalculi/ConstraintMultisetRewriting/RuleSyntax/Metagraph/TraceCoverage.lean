@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Nodup
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceAdmission
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceAdmission
 
 /-! # Exact coverage by prefix representatives
 Every admitted word has a representative in the reduced frontier of the
@@ -7,6 +9,8 @@ same depth, with the same future observation. Distinct representatives have
 different swap classes, even when they happen to end at the same state. The
 finite catalogue contains concrete event labels; it need not contain every
 possible future occurrence in a different region. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
 open TraceProjections JointRound
 variable {I S V : Type} [DecidableEq I] [Hashable I] [LawfulHashable I]

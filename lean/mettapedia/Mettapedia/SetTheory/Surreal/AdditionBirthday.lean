@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.AddGroup
+module
+
+public import Mettapedia.SetTheory.Surreal.AddGroup
 
 /-!
 # The birthday of a sum
@@ -27,6 +29,8 @@ addition is not. `+` on ordinals is not strictly monotone on the left —
 so no bound stated with `+` could be correct in both argument orders. See
 `AdditionBirthdayControls.ordinal_bound_not_symmetric`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

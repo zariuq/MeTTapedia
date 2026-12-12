@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
-import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Executable capability inventory for the decorated assertion frame
@@ -9,6 +11,9 @@ The decorated speculative presentation remains the authority for opaque
 compressed continuations.  Supported `exec` shells and ordinary data rows do
 not acquire carrier authority merely by sharing the same MM2 space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

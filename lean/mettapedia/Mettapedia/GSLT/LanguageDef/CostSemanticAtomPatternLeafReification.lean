@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
 
 /-!
 # Semantic-leaf alignment under common-cospan reification
@@ -8,6 +10,9 @@ names are transported into a common cospan.  This module maps the complete
 structural certificate through those two renamings while asking the caller
 only how one selected leaf relation transports.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

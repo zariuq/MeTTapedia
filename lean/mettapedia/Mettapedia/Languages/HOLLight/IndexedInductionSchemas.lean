@@ -1,6 +1,36 @@
-import Mettapedia.Logic.HOL.ContextualInductionSchema
-import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
-import Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
+module
+
+public import Mettapedia.Logic.HOL.ContextualInductionSchema
+public import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
+public import Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
+
+public meta import Mettapedia.Logic.HOL.ContextualInductionSchema
+import all Mettapedia.Logic.HOL.ContextualInductionSchema
+public meta import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
+import all Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
+public meta import Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
+import all Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # A reusable indexed-induction schema
@@ -303,7 +333,7 @@ def family : RecursiveSpacePredicate.Contextual Symbol Γ where
   active := inputs.active
   validEdge := inputs.edge
 
-theorem family_source : inputs.instanceSignature = inputs.family := rfl
+theorem family_source : inputs.instanceSignature = inputs.family := by rfl
 
 open RecursiveConstructorCompilation.Parameters (castTerm castTerm_heq)
 
@@ -420,3 +450,5 @@ end Bindings
 #print axioms carrier_index
 
 end Mettapedia.Languages.HOLLight.IndexedInductionSchemas
+
+end

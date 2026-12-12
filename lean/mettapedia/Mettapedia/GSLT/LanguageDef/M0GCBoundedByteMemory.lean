@@ -1,5 +1,7 @@
-import Batteries.Data.Array.Lemmas
-import Mettapedia.GSLT.LanguageDef.M0GCFlatCertificateLoaderCompleteness
+module
+
+public import Batteries.Data.Array.Lemmas
+public import Mettapedia.GSLT.LanguageDef.M0GCFlatCertificateLoaderCompleteness
 
 /-!
 # Bounded byte-memory representation for the M0GC checker
@@ -25,6 +27,8 @@ It is not yet a mutable memory model, machine-word address arithmetic,
 Pancake or Clight semantics, compiler correctness, object-code correctness,
 or the official MM0/MMB format.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCBoundedByteMemory
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 
 /-!
 # The extensional category of validated language definitions
@@ -23,6 +25,8 @@ that an operational or model-theoretic semantics preserves that colimit.  Such
 a semantic claim requires a separately defined interpretation functor and a
 preservation theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
 

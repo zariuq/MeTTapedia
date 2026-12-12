@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
+module
+
+public import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
 
 /-!
 # WM Order-Cost Audit Certificates
@@ -11,6 +13,8 @@ This module provides small certificate theorems:
 - threshold monotonicity promotes certified bounds to policy thresholds,
 - swap-step checks certify the corresponding two-step schedule policy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.OrderCost
 

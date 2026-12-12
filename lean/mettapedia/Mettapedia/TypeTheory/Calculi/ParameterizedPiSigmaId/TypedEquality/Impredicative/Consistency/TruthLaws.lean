@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Truth
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Truth
 
 /-!
 # Laws of truth: expansion and renaming
@@ -7,6 +9,8 @@ Truth and meaning are read from weak-head normal forms, so a term has the
 meaning of its reducts. A world morphism renames generics while keeping their
 meanings, and every truth value and meaning survives it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

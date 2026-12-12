@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
+module
+
+public import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
 
 /-!
 # The price of conversion: uniqueness of typing degrades to uniqueness up to conversion
@@ -15,6 +17,8 @@ This module states each side's price as a theorem over the dependent core of
   decide (or be handed certificates for) conversion.  This is the
   proof-size/checking-cost trade stated in-tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # Higher-Order PLN: Core Definitions
@@ -50,6 +52,8 @@ via first-order quantale weakness operations.
 - `BinaryEvidence.lean`: BinaryEvidence quantale with Frame structure
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction
 

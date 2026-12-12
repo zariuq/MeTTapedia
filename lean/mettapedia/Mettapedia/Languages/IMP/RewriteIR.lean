@@ -1,5 +1,13 @@
-import MeTTailCore
-import Mettapedia.Languages.IMP.LanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.IMP.LanguageDef
+public meta import Mettapedia.Languages.IMP.LanguageDef
+import Mathlib.Data.List.Nodup
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.IMP.RewriteIR
 
@@ -7,7 +15,7 @@ open MeTTailCore.MeTTaIL.RewriteIR
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.IMP.LanguageDef
 
-private structure DerivedRule where
+structure DerivedRule where
   ruleId : String
   ruleName : String
   sourceInstr : String
@@ -18,18 +26,18 @@ private structure DerivedRule where
   premiseRelations : List String
 deriving Repr
 
-private def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
+def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
   match rw.left with
   | .apply "Start" _ => some "Start"
   | .apply "ImpState" (.apply instrLabel _ :: _) => some instrLabel
   | _ => none
 
-private def premiseRelations (rw : RewriteRule) : List String :=
+def premiseRelations (rw : RewriteRule) : List String :=
   rw.premises.filterMap (fun
     | .relationQuery rel _ => some rel
     | _ => none)
 
-private def foldRewriteRules
+def foldRewriteRules
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedRule) : Except String (List DerivedRule) := do
@@ -50,7 +58,7 @@ private def foldRewriteRules
                             premiseRelations := premiseRelations rw }]
       foldRewriteRules rest (idx + 1) next
 
-private def toArtifactRule (r : DerivedRule) : RewriteIRRule :=
+def toArtifactRule (r : DerivedRule) : RewriteIRRule :=
   { ruleId := r.ruleId
     ruleName := r.ruleName
     sourceInstr := r.sourceInstr

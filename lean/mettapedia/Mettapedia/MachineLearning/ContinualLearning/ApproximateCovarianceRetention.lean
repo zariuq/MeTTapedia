@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.FeatureCovarianceRetention
-import Mathlib.LinearAlgebra.Matrix.DotProduct
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.FeatureCovarianceRetention
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Quantitative retention from approximate covariance residuals
@@ -24,6 +26,8 @@ with arbitrarily small covariance residual and unit output drift by scaling
 the update reciprocally.  This closes the exact/approximate gap without
 assuming an unmeasured spectral condition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

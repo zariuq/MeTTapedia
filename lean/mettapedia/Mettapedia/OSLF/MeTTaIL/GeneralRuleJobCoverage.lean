@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
 
 /-!
 # Exact receipt coverage of the rule-job cursor
@@ -11,6 +13,9 @@ Projection retains the complete primitive trace and premise history while
 checking the licensed replacement and enclosing endpoint. The theorem applies
 to the actual finite work forest, including rejected replacement alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

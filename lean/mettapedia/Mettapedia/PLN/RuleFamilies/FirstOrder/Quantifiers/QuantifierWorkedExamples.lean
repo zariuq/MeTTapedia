@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyITVBridge
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyITVBridge
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
 /-!
 # Chapter 11 Worked Examples (Canary Theorems)
@@ -10,6 +12,8 @@ This module provides theorem-level canaries aligned with the Chapter-11 narrativ
 2. A fuzzy syllogism-style case where composed scores stay in a "many" interval.
 3. Explicit non-equivalence witness for the Ch.11 rule-4 shape on an ITV-based path.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

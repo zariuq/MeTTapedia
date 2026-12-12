@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CanonicalFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.DependentFibre
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CanonicalFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # Four permanent acceptance tests
@@ -28,6 +30,9 @@ explicit hypothesis.
    firing that makes `x : X`, `g : Ground` and tells `(x : X) ≐ (g : Ground)` is admitted, and its
    information has no closed solution (`admitted_not_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

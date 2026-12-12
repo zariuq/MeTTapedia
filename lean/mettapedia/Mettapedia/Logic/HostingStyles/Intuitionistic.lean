@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ModalCompanion.Derivations
-import Mettapedia.Logic.HostingStyles.ProofTheory
+module
+
+public import Mettapedia.Logic.ModalCompanion.Derivations
+public import Mettapedia.Logic.HostingStyles.ProofTheory
 
 /-!
 # The worked logic: intuitionistic propositional logic, natively
@@ -25,6 +27,8 @@ generic constructions apply to it, and shows that nothing was changed.
 Examples at the end: two different derivations of one formula, of different
 sizes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

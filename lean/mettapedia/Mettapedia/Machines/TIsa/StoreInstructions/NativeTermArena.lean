@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeUnifierHeaders
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeUnifierHeaders
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
 
 /-!
 # A native arena for packed term headers and child spans
@@ -9,6 +11,9 @@ Four consecutive qwords form a node: kind, symbol, first child,
 and number of children. Children are term handles in a separate
 contiguous array. Capacity is not the number of initialized nodes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

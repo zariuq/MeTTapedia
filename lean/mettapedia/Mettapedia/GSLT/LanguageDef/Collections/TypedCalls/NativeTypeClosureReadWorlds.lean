@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeReadWorlds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeReadWorlds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureCoordinates
 
 /-!
 # Coordinate extension at the actual completed-closure port
@@ -10,6 +12,9 @@ allocations preserve completion status, ordered replies and the protected
 caller interface. This is a primitive-port law; simulation of arbitrary
 recursive cached call graphs is a separate composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

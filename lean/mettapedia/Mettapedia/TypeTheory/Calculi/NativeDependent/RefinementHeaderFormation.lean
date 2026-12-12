@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementDerivedContexts
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementDerivedContexts
 
 /-!
 # Independently formed refinement declaration headers
@@ -10,6 +12,8 @@ Every occurrence in these trees uses only earlier declarations. The ordinary
 proposition type and logical formers are available without primitive ranks.
 No semantic interpretation or global soundness theorem is a field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

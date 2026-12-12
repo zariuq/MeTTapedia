@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelObstructionSelfCompatibility
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelObstructionSelfCompatibility
 
 /-!
 # Same-Route Obstruction for a Finite Masked Shift-Kernel Family
@@ -11,6 +13,8 @@ a Boolean mask.
 So the family still collapses to the three-coefficient anchored spatial route,
 and the same witness-based rigidity laws survive at that finite-family level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

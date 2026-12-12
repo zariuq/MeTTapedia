@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # The declaration-time check, as one Boolean computation
@@ -116,7 +121,7 @@ theorem leftSide?_sound {m : Nat} {t : Tm Head m} {name : DeclName} {count : Nat
       cases hc : isDefined c with
       | false => simp [leftSide?, hc] at h
       | true =>
-          simp only [leftSide?, hc, if_true, Option.some.injEq, Prod.mk.injEq] at h
+          simp only [leftSide?, hc, ite_true, Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
           exact ⟨.const c, hc⟩
   | app f a ihf _ =>
@@ -127,7 +132,7 @@ theorem leftSide?_sound {m : Nat} {t : Tm Head m} {name : DeclName} {count : Nat
           cases ha : isPattern isDefined true a with
           | false => simp [leftSide?, hf, ha] at h
           | true =>
-              simp only [leftSide?, hf, ha, if_true, Option.some.injEq, Prod.mk.injEq] at h
+              simp only [leftSide?, hf, ha, ite_true, Option.some.injEq, Prod.mk.injEq] at h
               obtain ⟨rfl, rfl⟩ := h
               obtain ⟨side, defined⟩ := ihf hf
               exact ⟨.app side (isPattern_sound ha), defined⟩
@@ -199,6 +204,7 @@ def checkedSystem (ok : checkTable isDefined arityOf table = true) : System Head
     obtain ⟨-, -, -, -, -, covered⟩ := checkTable_rows ok rule
     exact covered
   determined := ConstructorSystem.determined_of_disjoint
+    (schema := table.family) (defined := fun name => isDefined name = true)
     (fun rule => by
       obtain ⟨name, -, -, side, -, -⟩ := checkTable_rows ok rule
       exact ⟨name, _, side⟩)
@@ -229,7 +235,9 @@ def checkedConstructors (R : Rules Head)
     ConstructorPresentation (declare R (SchemaFamily.computation table.family)) where
   presentation := checkedPresentation R noComputation table
   system := checkedSystem ok
-  same _ _ := Iff.rfl
+  same left right := by
+    change table.family left right ↔ table.family left right
+    exact Iff.rfl
   symmetric := symmetric
 
 /-- **The check gives Church–Rosser.** -/

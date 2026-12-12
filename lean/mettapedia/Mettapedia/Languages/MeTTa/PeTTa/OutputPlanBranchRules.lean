@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
 
 /-!
 # Source branch construction rules
@@ -8,6 +10,8 @@ equation. They mention the actual term unifier and emitted forms, not a whole
 evaluator oracle or the branch compiler's successful result as a premise.
 They characterize compilation, not execution of the resulting goals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

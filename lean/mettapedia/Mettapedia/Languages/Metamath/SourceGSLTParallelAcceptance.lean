@@ -1,8 +1,14 @@
-import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
-import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
-import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
+module
+
+-- String prefix tests unfolded when `rfl` runs the source pipeline on the fixture
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+public import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
+public import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
+public import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
 
 /-!
 # Parallel acceptance certificates at the Metamath composition boundary
@@ -33,6 +39,8 @@ proof.  It does not itself execute the proof.  Proof execution belongs to
 `LifecycleRun` and ultimately to the prefix-wise mm-lean4/source
 bisimulation required by the parent goal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTParallelAcceptance
 
@@ -454,18 +462,21 @@ def declarationFixtureFiles : FileMap := fun n =>
       36, 97, 32, 124, 45, 32, 120, 32, 36, 46])
   else none
 
+set_option maxRecDepth 2048 in
 /-- Positive: the composed pipeline accepts the fixture database at
 the book include policy. -/
 example : (match runSource declarationFixtureFiles ignoreCyclicReferencesPolicy "root" 100 with
     | .ok _ _ => true
     | .error _ => false) = true := by rfl
 
+set_option maxRecDepth 2048 in
 /-- Positive: the same acceptance at the mm-lean4-compatible policy. -/
 example : (match runSource declarationFixtureFiles mmLean4CompatPolicy "root" 100
     with
     | .ok _ _ => true
     | .error _ => false) = true := by rfl
 
+set_option maxRecDepth 2048 in
 /-- Positive declaration-state fixture: the accepted source run is
 realized by the shipped declaration operations. -/
 example (pos : Metamath.Verify.Pos) :

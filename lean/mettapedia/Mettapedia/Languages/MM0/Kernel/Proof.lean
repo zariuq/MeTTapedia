@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.Conversion
-import Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Conversion
+public import Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
 
 /-!
 # MM0 proof judgments and theorem instances
@@ -14,6 +16,8 @@ Logical derivability does not impose an ordering on proofs of the premises.
 The list judgment records all premises and is equivalent to pointwise
 derivability. Submitted certificates retain their own ordered child evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

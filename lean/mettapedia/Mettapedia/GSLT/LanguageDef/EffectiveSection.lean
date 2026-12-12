@@ -1,7 +1,9 @@
-import Mathlib.Computability.Halting
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mathlib.Computability.Halting
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Effective sections
@@ -27,6 +29,9 @@ fibre.
 The lambda calculus is the positive example: its static equivalence is
 equality, and the identity is an effective section.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

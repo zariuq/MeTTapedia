@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+public import Std.Data.String.ToNat
 
 /-!
 # Canonical source syntax for executable GSLTs
@@ -15,6 +17,9 @@ singleton lists remain distinct, including inside rule heads and bodies.
 The leading `?` convention remains source syntax; conversion to semantic
 metavariables belongs to the separate operational elaboration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -279,12 +284,12 @@ def compositionValid (sources : List Source) : Bool :=
 
 /-! ## Positive and negative controls -/
 
-private def smallRewrite : Rewrite :=
+def smallRewrite : Rewrite :=
   { name := "edge-reflexive"
     head := .list [.atom "edge", .atom "?x", .atom "?x"]
     body := [] }
 
-private def smallSource : Source :=
+def smallSource : Source :=
   { name := "SmallSource"
     operators := [{ name := "edge", arity := 2 }]
     equations := []
@@ -300,7 +305,7 @@ theorem small_source_is_valid : compositionValid [smallSource] = true := by
     rewriteName, Rewrite.hasValidShape, termSupported, termsSupported,
     hasOperator]
 
-private def duplicateRuleSource : Source :=
+def duplicateRuleSource : Source :=
   { smallSource with rewrites := [smallRewrite, smallRewrite] }
 
 /-- Negative: equal-looking rule occurrences are retained by the codec but

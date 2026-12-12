@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
 
 /-!
 # Annotated terms
@@ -29,6 +31,8 @@ erasures. Here the annotated calculus has its own equality judgment, which a
 denotational model can interpret by equality of denotations, and coherence is
 a theorem (`Annotated.coherence`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

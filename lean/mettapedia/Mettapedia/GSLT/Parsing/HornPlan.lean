@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornSpecialization
-import Mettapedia.GSLT.Parsing.BackendCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.HornSpecialization
+public import Mettapedia.GSLT.Parsing.BackendCorrespondence
 
 /-!
 # Checked Horn-specialization plans
@@ -17,6 +19,9 @@ that chart, has exactly the normalized source result set.  Exhaustiveness of
 the request list over every applicable Horn specialization remains a separate
 admission obligation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornPlan
 

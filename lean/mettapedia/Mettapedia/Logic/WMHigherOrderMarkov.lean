@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHigherOrder
-import Mettapedia.Logic.WMMarkov
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHigherOrder
+public import Mettapedia.Logic.WMMarkov
 
 /-!
 # Higher-Order Markov Summaries as a WM Sufficient-Statistic Bridge
@@ -14,6 +16,8 @@ The design stays honest:
 * non-additive boundary data = the final context, still carried separately by
   the summary and not forced into the additive carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

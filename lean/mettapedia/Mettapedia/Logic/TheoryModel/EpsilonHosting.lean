@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TheoryModel.Forgetting
-import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
+module
+
+public import Mettapedia.Logic.TheoryModel.Forgetting
+public import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
 
 /-!
 # Hosting up to ε
@@ -31,6 +33,8 @@ The controls module shows that faithful hosting does not imply zero hosting,
 that zero hosting on some sentences leaves leaks elsewhere, and grades the
 collapsing comorphism and the identity-proof ladder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureKeyLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureKeyLaws
 
 /-! A successful batch commit conserves exactly the facts and finite logical
 keys represented by its receipts. Replaying a receipt adds no new identity. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

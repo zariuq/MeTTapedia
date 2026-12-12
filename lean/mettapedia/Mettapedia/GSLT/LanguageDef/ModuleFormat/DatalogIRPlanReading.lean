@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseSoundness
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseSoundness
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
 
 /-! Prepared Datalog plans retain actual source declaration positions.
 Their equation-free, root-only receipts have no administrative predecessor
 or hidden inner firing that could change the source request. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

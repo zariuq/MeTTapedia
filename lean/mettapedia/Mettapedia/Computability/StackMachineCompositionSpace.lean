@@ -1,5 +1,7 @@
-import Mettapedia.Computability.StackMachineComposition
-import Mettapedia.Computability.ExecutionSpace
+module
+
+public import Mettapedia.Computability.StackMachineComposition
+public import Mettapedia.Computability.ExecutionSpace
 
 /-!
 # Live stack storage of sequential machine composition
@@ -10,6 +12,8 @@ does not keep a second copy of the word. This file accounts for transition-state
 storage along the actual executions. Intra-command and native allocator peaks
 are separate measures.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

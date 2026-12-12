@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornCertificate
+module
+
+public import Mettapedia.GSLT.Parsing.HornCertificate
 
 /-!
 # Rigid-constructor prefiltering for first-order rule heads
@@ -13,6 +15,8 @@ prefilter rules out every common ground instance.  It is therefore sound to
 discard a rejected candidate before freshening, allocating a substitution, or
 materializing its body.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RigidHeadPrefilter
 

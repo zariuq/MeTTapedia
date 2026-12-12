@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualIdentityTypes
-import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
+module
+
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
+public import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
 
 /-!
 # Identity routes compared with observed equality
@@ -23,6 +25,8 @@ The results are criteria for relating identity disciplines.  They do not
 select an object-language identity type, an extensional simple type theory,
 equality reflection, UIP, or univalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

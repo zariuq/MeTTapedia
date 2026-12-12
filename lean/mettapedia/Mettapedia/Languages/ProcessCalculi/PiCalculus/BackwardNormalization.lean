@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
 
 /-!
 # Backward Normalization Helpers for π→ρ
@@ -9,6 +11,8 @@ Small normalization lemmas for backward/reflection proofs:
 - canonical COMM-shape permutations
 - SC bridges from encoded sources to COMM-ready shapes
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
 

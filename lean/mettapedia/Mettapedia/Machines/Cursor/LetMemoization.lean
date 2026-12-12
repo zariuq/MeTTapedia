@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Sequence
+module
+
+public import Mettapedia.Machines.Cursor.Sequence
 
 /-!
 # Demand-triggered memoization is different from moving a choice
@@ -15,6 +17,8 @@ metric counts builder invocations, not its internal cost, allocations, fuel or
 elapsed time. Stateful, generative and context-dependent builders need another
 qualification; surface closure alone does not establish these hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

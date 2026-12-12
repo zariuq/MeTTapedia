@@ -1,5 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.ProfileBoundary
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
+public meta import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.ProfileBoundary
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.ProfileBoundary
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

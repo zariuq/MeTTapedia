@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.HOLHubAdequacy
-import Mettapedia.Logic.HOL.CoreReduction
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubAdequacy
+public import Mettapedia.Logic.HOL.CoreReduction
 
 /-!
 # Adequacy of the STTfa hub with universal quantification, modulo the coding of witnesses
@@ -71,6 +73,9 @@ of `ProofSyntaxModulo` converts core terms only.
 - R. Harper, F. Honsell, and G. Plotkin, *A Framework for Defining Logics*,
   Journal of the ACM 40(1), 143–184, 1993.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

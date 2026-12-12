@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
 
 /-! The actual InferSnapshot request is an instance of the compiled left
 schema under the same substitution used by every source body atom. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

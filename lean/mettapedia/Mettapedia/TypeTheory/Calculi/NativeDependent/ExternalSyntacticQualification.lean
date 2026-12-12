@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticRealization
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticRealization
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualInterpretation
 
 /-!
 # The qualified generated source model
@@ -10,6 +12,9 @@ complete term class and admitted ordered substitution. Raw context objects are
 still retained; contextual comparison and classifying uniqueness are separate
 from these source readbacks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

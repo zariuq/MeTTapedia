@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.AuthorityControls
-import Mettapedia.GSLT.Coordination.FencedLeases
+module
+
+public import Mettapedia.GSLT.Contracts.AuthorityControls
+public import Mettapedia.GSLT.Coordination.FencedLeases
 
 /-!
 # Coordination roles as authority
@@ -48,6 +50,8 @@ Validity is decided by the register, never by what the capability says about its
 holder's identity is checked against the transport's authentication, as the controls of
 `FencedLeases` (`named_impersonation`) show.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

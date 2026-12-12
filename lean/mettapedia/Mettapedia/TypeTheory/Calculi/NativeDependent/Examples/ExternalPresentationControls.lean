@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualCellUniqueness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualCellUniqueness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualControls
 
 /-!
 # Converted variable-domain context presentation controls
@@ -9,6 +11,8 @@ give generated-equal family annotations with different raw codes and different
 raw extension objects. Selection preserves the function and dependent witness
 positions while providing a finite chosen-comprehension presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

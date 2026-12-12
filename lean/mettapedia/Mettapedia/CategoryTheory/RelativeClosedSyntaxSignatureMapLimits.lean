@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 /-!
 # Finite-limit preservation of the generated presentation functor
@@ -15,6 +17,8 @@ universal property. Selected quotient representatives therefore need not
 coincide. These facts earn finite-limit preservation for every declaration-
 local presentation map, including independently sized base categories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

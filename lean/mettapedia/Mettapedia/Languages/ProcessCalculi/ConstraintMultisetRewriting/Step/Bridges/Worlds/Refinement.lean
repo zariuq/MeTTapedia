@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Product
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Product
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
 
 /-!
 # Refining the local executions of actual worlds
@@ -14,6 +16,8 @@ The singleton comparison is a functional bisimulation for any supplied local
 event family. Its target is the existing proposition-valued `Worlds.Fires`;
 it does not count world occurrences or proofs of the firing relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,9 +117,10 @@ end Moves
 
 /-! ## Refinement on a rule-defined region -/
 
-/-- Every rule visible to every world satisfies the stated rule property. -/
+/-- Every rule visible to every world, of its program or of the space, satisfies the stated rule
+property. -/
 def RulesSatisfy (good : Rule Tm → Prop) (W : Bag Tm O) : Prop :=
-  ∀ S ∈ W.worlds, ∀ rule ∈ S.program ∪ W.space, good rule
+  ∀ S ∈ W.worlds, ∀ rule ∈ S.program + Program.ofSet W.space, good rule
 
 section RuleRegion
 
@@ -143,14 +148,14 @@ theorem rulesSatisfy_move
       · exact valid T member rule visible
   | publish rest space S occurrence present =>
       have enlarged : ∀ T ∈ S ::ₘ rest,
-          ∀ rule ∈ T.program ∪ insert (snapshot S.state (S.state.label occurrence)) space,
+          ∀ rule ∈ T.program + Program.ofSet (insert (snapshot S.state (S.state.label occurrence)) space),
             good rule := by
         intro T member rule visible
-        rcases visible with own | shared
-        · exact valid T member rule (Or.inl own)
-        · rcases Set.mem_insert_iff.mp shared with rfl | shared
+        rcases Program.mem_add.mp visible with own | shared
+        · exact valid T member rule (Program.mem_add.mpr (Or.inl own))
+        · rcases Set.mem_insert_iff.mp (Program.mem_ofSet.mp shared) with rfl | shared
           · exact snapshot_good _ _
-          · exact valid T member rule (Or.inr shared)
+          · exact valid T member rule (Program.mem_add.mpr (Or.inr (Program.mem_ofSet.mpr shared)))
       intro T member rule visible
       rcases Multiset.mem_cons.mp member with rfl | member
       · exact enlarged S (Multiset.mem_cons_self S rest) rule visible
@@ -158,12 +163,13 @@ theorem rulesSatisfy_move
   | merge rest space S T alive =>
       intro U member rule visible
       rcases Multiset.mem_cons.mp member with rfl | member
-      · rcases visible with own | shared
-        · rcases own with fromS | fromT
-          · exact valid S (Multiset.mem_cons_self S (T ::ₘ rest)) rule (Or.inl fromS)
+      · rcases Program.mem_add.mp visible with own | shared
+        · rcases Program.mem_add.mp own with fromS | fromT
+          · exact valid S (Multiset.mem_cons_self S (T ::ₘ rest)) rule
+              (Program.mem_add.mpr (Or.inl fromS))
           · exact valid T (Multiset.mem_cons_of_mem (Multiset.mem_cons_self T rest)) rule
-              (Or.inl fromT)
-        · exact valid S (Multiset.mem_cons_self S (T ::ₘ rest)) rule (Or.inr shared)
+              (Program.mem_add.mpr (Or.inl fromT))
+        · exact valid S (Multiset.mem_cons_self S (T ::ₘ rest)) rule (Program.mem_add.mpr (Or.inr shared))
       · exact valid U (Multiset.mem_cons_of_mem (Multiset.mem_cons_of_mem member)) rule visible
 
 theorem rulesSatisfy_runs
@@ -183,7 +189,7 @@ theorem moves_mono_of_rules
     Move X J right W W' := by
   cases moved with
   | fire rest space S choice =>
-      obtain ⟨other, same⟩ := refines (S.program ∪ space)
+      obtain ⟨other, same⟩ := refines (S.program + Program.ofSet space)
         (valid S (Multiset.mem_cons_self S rest)) _ _ ⟨choice, rfl⟩
       have lifted := Move.fire (X := X) (J := J) (family := right) rest space S other
       rw [same] at lifted
@@ -226,9 +232,9 @@ section Singleton
 variable (family : LocalSteps Tm O A)
 
 /-- The singleton target is characterized by its actual local event choice. -/
-theorem singleton_fires_iff (S : System Tm O) (shared : Program Tm) (W' : Bag Tm O) :
+theorem singleton_fires_iff (S : System Tm O) (shared : Set (Rule Tm)) (W' : Bag Tm O) :
     Fires family ⟨{S}, shared⟩ W' ↔
-      ∃ after, Advances family (S.program ∪ shared) S.state after ∧
+      ∃ after, Advances family (S.program + Program.ofSet shared) S.state after ∧
         W' = ⟨{(⟨S.program, after⟩ : System Tm O)}, shared⟩ := by
   constructor
   · intro fired
@@ -244,8 +250,8 @@ theorem singleton_fires_iff (S : System Tm O) (shared : Program Tm) (W' : Bag Tm
 
 /-- Every local step is represented, and every firing out of the singleton
 image lifts. This is independent of the chosen commit and guard policy. -/
-theorem singleton_local_bisimulation (program shared : Program Tm) :
-    FunctionalBisimulation (Advances family (program ∪ shared)) (Fires family)
+theorem singleton_local_bisimulation (program : Program Tm) (shared : Set (Rule Tm)) :
+    FunctionalBisimulation (Advances family (program + Program.ofSet shared)) (Fires family)
       (fun state => (⟨{(⟨program, state⟩ : System Tm O)}, shared⟩ : Bag Tm O)) where
   zig := by
     rintro before after ⟨choice, rfl⟩

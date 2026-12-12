@@ -1,5 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeExtension
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindSearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeExtension
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindSearch
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeKindSearch
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
+public import Mettapedia.OSLF.Framework.ModalHypercube
+public meta import Mettapedia.OSLF.Framework.ModalHypercube
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
 
 /-!
 # Native cube formation and serialized-certificate controls
@@ -8,6 +17,9 @@ A change of input sort rejects a previously valid formation. A change of
 output sort changes the witnessed result. The full native checker also rejects
 the original serialized certificate after the input rule changes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

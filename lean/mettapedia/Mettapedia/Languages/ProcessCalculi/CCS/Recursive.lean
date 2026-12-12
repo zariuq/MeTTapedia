@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
 
 /-!
 # CCS with recursion
@@ -34,6 +36,9 @@ restriction-block canonical form decides it.
 - Milner (1989), "Communication and Concurrency", chapter 2
 - Milner (1999), "Communicating and Mobile Systems: the π-Calculus", chapter 4
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

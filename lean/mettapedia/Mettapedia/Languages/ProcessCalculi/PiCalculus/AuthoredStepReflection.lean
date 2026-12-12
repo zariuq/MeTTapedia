@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
-import Mettapedia.OSLF.MeTTaIL.MatchReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
+public import Mettapedia.OSLF.MeTTaIL.MatchReflection
 
 /-!
 # Reflecting actual pi rule firings
@@ -12,6 +14,9 @@ through the two active contexts. Occurrence indices distinguish equal messages.
 The comparison retains the endpoint supplied by the authored execution, rather
 than finding another run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

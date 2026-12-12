@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.Q8StrongCouplingGap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Q8StrongCouplingGap
 
 /-!
 # `Q₈` strong-coupling gap regression checks
@@ -10,6 +12,8 @@ eigensystem action on spectral coefficients, and the gap value `1`.
 Axiom audits are guarded so any future `sorry` or extra axiom fails the
 build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

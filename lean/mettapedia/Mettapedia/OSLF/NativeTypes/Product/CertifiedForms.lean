@@ -1,16 +1,18 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SortWitnesses
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SortWitnesses
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
 
 /-!
 # Certified canonical forms, by language
@@ -26,6 +28,9 @@ for the questions the search leaves open, in a reading (`certifiedDeciderOf`): Ï
 modalities, their partners' labels included, at their listed successors, and mobile ambients with communication theirs,
 their two-level context labels included.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.NativeTypes.Product
 

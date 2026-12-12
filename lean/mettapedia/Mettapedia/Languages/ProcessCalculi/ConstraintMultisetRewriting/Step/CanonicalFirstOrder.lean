@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Canonical
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Canonical
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeFirstOrder
 
 /-!
 # Canonical interleavings of the one-frame instance
@@ -25,6 +27,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Esca
   into. The writer has the smaller key, so sorting would put it first; the pair is not independent, the
   order watcher then writer is canonical for every sound oracle, and the sorted order does not run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

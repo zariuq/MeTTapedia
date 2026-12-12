@@ -1,9 +1,32 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+import all Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public meta import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! Exact execution of the original premise scheduler's commit and completion operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -38,10 +61,10 @@ private theorem retained_returns {caller : Subst} {state : State} {code answer :
     PureReturns runtime caller state code state answer :=
   path_of_closed_agreement retained_closed retained_agreement ⟨supported, rfl⟩ returned
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
 private abbrev number (value : Nat) : Atom := encoded (.natural value)
 private abbrev listValue (terms : List Term) : Atom := encoded (encodeList id terms)
 
@@ -407,8 +430,8 @@ theorem pending_refused {Task Answer Obligation : Type} (state : State)
 
 namespace Controls
 
-private abbrev label (name : String) : Term := .application name []
-private def states : List (String × Scheduler.State Term Term Term) :=
+abbrev label (name : String) : Term := .application name []
+def states : List (String × Scheduler.State Term Term Term) :=
   [("empty", {}),
    ("answers-retain-duplicates", { answers := [label "AnswerA", label "AnswerA", label "AnswerB"], work := 8 }),
    ("unresolved", { unresolved := [label "NeedsGuard"], work := 3 }),
@@ -416,7 +439,7 @@ private def states : List (String × Scheduler.State Term Term Term) :=
    ("paused-with-answers", { agenda := [label "TaskA", label "TaskB"], answers := [label "AnswerA"], work := 4 }),
    ("pending-and-unresolved", { agenda := [label "TaskA"], unresolved := [label "NeedsGuard"], work := 2 })]
 
-private def expansions : List (String × Scheduler.Expansion Term Term Term) :=
+def expansions : List (String × Scheduler.Expansion Term Term Term) :=
   [("empty-expansion", {}),
    ("duplicate-answers", { answers := [label "AnswerA", label "AnswerA", label "AnswerB"] }),
    ("new-tasks-first", { tasks := [label "TaskC", label "TaskD"] }),

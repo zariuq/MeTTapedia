@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryContextRoute
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryContextRoute
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalCanary
 
 /-!
 # Breadth preflight: a two-sibling reflective rho Cost occurrence
@@ -28,6 +30,9 @@ directly, so the total classifier obligation is
 `CostOpenGeneratorTreeAlignable`, with routes retained for single-path
 occurrence classes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
 
@@ -66,7 +71,7 @@ def rhoBreadthLeftPattern : Pattern :=
 def rhoBreadthRightPattern : Pattern :=
   .apply rhoBreadthOutputName [.fvar "0", rhoBreadthRightProcess]
 
-private theorem rhoBreadthRule_mem (index : Nat) (inBounds : index < 6) :
+theorem rhoBreadthRule_mem (index : Nat) (inBounds : index < 6) :
     rhoCalc.terms[index]'(by simp [rhoCalc]; omega) ∈ rhoCalc.terms :=
   List.getElem_mem _
 
@@ -75,7 +80,7 @@ private theorem rhoBreadthZero_typed :
       (.fvar "0") (.base (costBaseSortName "Name")) :=
   .fvar (by simp [rhoCutOrderFree, FreeTypeContext.ofList])
 
-private theorem rhoBreadthA_typed :
+theorem rhoBreadthA_typed :
     HasType rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       (.fvar "a") (.base (costBaseSortName "Name")) :=
   .fvar (by simp [rhoCutOrderFree, FreeTypeContext.ofList])
@@ -110,11 +115,11 @@ private theorem rhoBreadthBaseQuote_typed (process : Pattern)
   · rw [rho_costBaseQuoteConstructor_params]
     exact .cons (by trivial) rfl typed .nil
 
-private def rhoBreadthDropConstructor :
+def rhoBreadthDropConstructor :
     DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[1], rhoBreadthRule_mem 1 (by omega)⟩
 
-private theorem rhoBreadthDrop_selected :
+theorem rhoBreadthDrop_selected :
     rhoBreadthDropConstructor ∈
       rhoContinuationRetyping.wrappedConstructors := by
   apply (rhoContinuationRetyping.mem_wrappedConstructors_iff
@@ -129,7 +134,7 @@ private theorem rhoBreadthWrappedDrop_mem :
   exact rhoCIGSLT.costWrappedConstructor_mem_costWhole
     rhoBreadthDropConstructor rhoBreadthDrop_selected
 
-private theorem rhoBreadthWrappedDrop_typed (name : Pattern)
+theorem rhoBreadthWrappedDrop_typed (name : Pattern)
     (typed : HasType rhoCIGSLT.costWholeLanguage rhoCutOrderFree [] name
       (.base (costBaseSortName "Name"))) :
     HasType rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
@@ -444,16 +449,16 @@ def rhoBreadthBaseRedexAPlan :
           (.apply (costBaseConstructorName "NQuote") [] .hole [])))
       .nil
 
-private def rhoBreadthBaseNameSort : LangSort rhoCIGSLT.costWholeLanguage :=
+def rhoBreadthBaseNameSort : LangSort rhoCIGSLT.costWholeLanguage :=
   CostStaticColor.base.mapLangSort rhoCIGSLT rhoName
 
-private theorem rhoBreadthRedexA_typed :
+theorem rhoBreadthRedexA_typed :
     HasType rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       rhoBreadthRedexA (.base (costBaseSortName "Name")) :=
   rhoBreadthBaseQuote_typed _ (rhoBreadthBaseDrop_typed _ rhoBreadthA_typed)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem rhoBreadthRedexA_wellSorted :
+theorem rhoBreadthRedexA_wellSorted :
     ReflectiveWellSorted.OpenPatternWellSorted
       rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
       rhoCutOrderFree []
@@ -474,7 +479,7 @@ private theorem rhoBreadthRedexA_wellSorted :
     simp [rhoBreadthRedexA, rhoCutOrderBaseQuote, rhoCutOrderBaseDrop,
     binderSafeAt, binderSafeListAt])
 
-private def rhoBreadthRedexATerm :
+def rhoBreadthRedexATerm :
     ReflectiveWellSorted.OpenTerm rhoCIGSLT.costWholeReflectionProfile
       rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       rhoBreadthBaseNameSort :=
@@ -599,7 +604,7 @@ theorem rhoBreadthBaseRedexATree_normalizeHereditary :
 
 /-! ## Positive control, part 2: the wrapped single-drop frames -/
 
-private theorem rhoBreadthBoundaryCertificateA_exists :
+theorem rhoBreadthBoundaryCertificateA_exists :
     ∃ certificate,
       certifyCostRegionBoundary? rhoCIGSLT .wrapped rhoCutOrderFree []
           (mapTypeExpr (CostStaticColor.wrapped.symbols rhoCIGSLT)
@@ -625,13 +630,13 @@ theorem rhoBreadthBoundaryWitnessA_spec :
       some rhoBreadthBoundaryWitnessA :=
   Classical.choose_spec rhoBreadthBoundaryCertificateA_exists
 
-private theorem rhoBreadthBaseQuoteOutsideWrapped :
+theorem rhoBreadthBaseQuoteOutsideWrapped :
     rhoCIGSLT.declaredCostConstructorRole rhoBreadthBaseQuoteDeclared ≠
       .static .wrapped := by
   rw [rhoBreadthBaseQuoteRole]
   decide
 
-private noncomputable def rhoBreadthWrappedBoundaryAPlan
+noncomputable def rhoBreadthWrappedBoundaryAPlan
     (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
@@ -641,23 +646,23 @@ private noncomputable def rhoBreadthWrappedBoundaryAPlan
     rhoBreadthBaseQuoteOutsideWrapped rhoBreadthBoundaryWitnessA
     rhoBreadthBoundaryWitnessA_spec
 
-private def rhoBreadthWrappedDropDeclared :
+def rhoBreadthWrappedDropDeclared :
     rhoCIGSLT.DeclaredCostConstructor :=
   ⟨.wrapped rhoBreadthDropConstructor, rhoBreadthDrop_selected⟩
 
-private theorem rhoBreadthWrappedDropRole :
+theorem rhoBreadthWrappedDropRole :
     rhoCIGSLT.declaredCostConstructorRole rhoBreadthWrappedDropDeclared =
       .static .wrapped := by
   rfl
 
-private def rhoBreadthWrappedDropPreimage :
+def rhoBreadthWrappedDropPreimage :
     CostStaticConstructorPreimage rhoCIGSLT .wrapped
       rhoBreadthWrappedDropDeclared :=
   costStaticConstructorPreimage rhoCIGSLT .wrapped
     rhoBreadthWrappedDropDeclared rhoBreadthWrappedDropRole
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem rhoBreadthWrappedDrop_notBare :
+theorem rhoBreadthWrappedDrop_notBare :
     ¬ UsesBareCollection
       rhoBreadthWrappedDropPreimage.sourceConstructor.1 := by
   simp [rhoBreadthWrappedDropPreimage, costStaticConstructorPreimage,
@@ -681,7 +686,7 @@ noncomputable def rhoBreadthLeftProcessPlan :
       .nil
 
 set_option backward.isDefEq.respectTransparency false in
-private def rhoBreadthWrappedFvarAPlan (outer : OneHoleContext) :
+def rhoBreadthWrappedFvarAPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .wrapped [])
@@ -692,7 +697,7 @@ private def rhoBreadthWrappedFvarAPlan (outer : OneHoleContext) :
       rhoInteractivePresentation, rhoCalc, TypeDecl.plain,
       show "Name" ≠ "Proc" by decide])
 
-private def rhoBreadthRightProcessPlan :
+def rhoBreadthRightProcessPlan :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .wrapped [])
@@ -707,7 +712,7 @@ private def rhoBreadthRightProcessPlan :
       .nil
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem rhoBreadthWrappedProc_wellSorted (process : Pattern)
+theorem rhoBreadthWrappedProc_wellSorted (process : Pattern)
     (typed : HasType rhoCIGSLT.costWholeLanguage rhoCutOrderFree [] process
       (.base costWrappedSortName))
     (scope : ∀ declaration ∈
@@ -729,7 +734,7 @@ private theorem rhoBreadthWrappedProc_wellSorted (process : Pattern)
       rhoInteractivePresentation, rhoCalc, TypeDecl.plain] using typed
   exact ⟨⟨mappedTyped, canonical, object, mappedTyped.isWellScopedAt⟩, scope⟩
 
-private def rhoBreadthLeftProcessTerm :
+def rhoBreadthLeftProcessTerm :
     ReflectiveWellSorted.OpenTerm rhoCIGSLT.costWholeReflectionProfile
       rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       (CostStaticColor.wrapped.mapLangSort rhoCIGSLT rhoProc) :=
@@ -744,7 +749,7 @@ private def rhoBreadthLeftProcessTerm :
           binderSafeListAt]))
       rfl rfl⟩
 
-private def rhoBreadthRightProcessTerm :
+def rhoBreadthRightProcessTerm :
     ReflectiveWellSorted.OpenTerm rhoCIGSLT.costWholeReflectionProfile
       rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       (CostStaticColor.wrapped.mapLangSort rhoCIGSLT rhoProc) :=
@@ -771,7 +776,7 @@ def rhoBreadthRightProcessNode :
     (by unfold rhoBreadthRightProcessPlan; rfl)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem rhoBreadthWrappedNameType :
+theorem rhoBreadthWrappedNameType :
     (.base (costBaseSortName "Name") : TypeExpr) =
       mapTypeExpr (CostStaticColor.wrapped.symbols rhoCIGSLT)
         (.base "Name") := by

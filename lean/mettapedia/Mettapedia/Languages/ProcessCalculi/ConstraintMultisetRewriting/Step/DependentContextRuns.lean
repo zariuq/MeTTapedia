@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextPlacement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CandidateReindexing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextPlacement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CandidateReindexing
 
 /-!
 # Context placement along complete dependent runs
@@ -9,6 +11,8 @@ intermediate state. Its composition law follows the execution boundary.
 Placed runs retain the complete firing word, endpoint state and contextual
 refinement map. No grade is assigned to a trace class by this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

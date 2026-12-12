@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
 
 /-!
 # Reflection of registered HOL term identities
@@ -9,6 +11,9 @@ on that admitted domain. The identity condition has concrete primitive and
 definition-extension constructions in DeclarationTable; it is not a soundness
 axiom for a checker. Arbitrary unregistered payload maps need not be faithful.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

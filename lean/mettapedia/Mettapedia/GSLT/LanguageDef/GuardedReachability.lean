@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.GuardedEvaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GuardedEvaluation
 
 /-! A terminal observation after a guarded finite evaluation prefix. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

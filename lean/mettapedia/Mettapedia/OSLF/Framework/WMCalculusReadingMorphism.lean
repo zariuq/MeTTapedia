@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
-import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+public import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 
 /-!
 # Morphisms of world-model readings and native observations
@@ -15,6 +17,9 @@ query, so its image agrees at every target query only when the query map
 covers all target queries. This coverage is stated explicitly rather than
 silently identifying the two observational quotients.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.PresheafNativeType
 
-private abbrev wmLanguage : LanguageDef :=
+private abbrev WMCalculusNativeObservation.wmLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A homomorphism of the full sorted WM-reading signature. The valuations
@@ -188,8 +193,8 @@ theorem observationNativeType_map (s : WMSort)
 program in an arbitrary presheaf context. -/
 theorem observationInContext_map (s : WMSort)
     (P : SortValue State₂ Query₂ V₂ s → Prop)
-    {Γ : languagePresheafObj wmLanguage}
-    (program : Γ ⟶ languageProgramObj wmLanguage) :
+    {Γ : languagePresheafObj WMCalculusNativeObservation.wmLanguage}
+    (program : Γ ⟶ languageProgramObj WMCalculusNativeObservation.wmLanguage) :
     observationInContext source s
       (fun value => P (hom.mapValue s value)) Γ program =
         observationInContext target s P Γ program := by
@@ -331,7 +336,7 @@ end ReadingMorphism
 namespace QueryCoverageControl
 
 /-- A source that can ask only one uninformative query. -/
-private def narrow : WMReading Bool Unit Bool where
+def narrow : WMReading Bool Unit Bool where
   revise := (· || ·)
   extract := fun _ _ => false
   combine := (· || ·)
@@ -340,7 +345,7 @@ private def narrow : WMReading Bool Unit Bool where
   query := fun _ => ()
 
 /-- The target has a second query that can distinguish the two states. -/
-private def wide : WMReading Bool Bool Bool where
+def wide : WMReading Bool Bool Bool where
   revise := (· || ·)
   extract := fun state query => state && query
   combine := (· || ·)
@@ -364,7 +369,7 @@ private theorem wide_coreLaws : wide.CoreLaws where
   combine_zero := by intro a; cases a <;> rfl
 
 /-- The operation-preserving map exposes only the target's `false` query. -/
-private def inclusion : ReadingMorphism narrow wide where
+def inclusion : ReadingMorphism narrow wide where
   mapState := _root_.id
   mapQuery := fun _ => false
   mapEvidence := _root_.id

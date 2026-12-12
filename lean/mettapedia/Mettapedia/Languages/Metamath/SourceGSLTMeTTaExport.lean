@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.SourceGSLT
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLT
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTMeTTaExport
 
@@ -6,13 +11,13 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.GrammarInferenceExtraction
 open Mettapedia.Languages.Metamath.SourceGSLT
 
-private def parameterSort? : List TermParam → String → Option String
+def parameterSort? : List TermParam → String → Option String
   | [], _ => none
   | .simple parameterName (.base sort) :: parameters, name =>
       if parameterName = name then some sort else parameterSort? parameters name
   | _ :: parameters, name => parameterSort? parameters name
 
-private def renderSyntaxItem (rule : GrammarRule) : SyntaxItem → Option String
+def renderSyntaxItem (rule : GrammarRule) : SyntaxItem → Option String
   | .terminal token => do
       let classifiedToken ← literalClassifiedToken token
       pure s!"(Tm {classifiedToken})"
@@ -21,22 +26,22 @@ private def renderSyntaxItem (rule : GrammarRule) : SyntaxItem → Option String
       pure s!"(Hl {sort})"
   | .separator _ | .delimiter _ _ | .op _ => none
 
-private def renderSyntaxItems (rule : GrammarRule) :
+def renderSyntaxItems (rule : GrammarRule) :
     List SyntaxItem → Option String
   | [] => some "()"
   | items => do
       let rendered ← items.mapM (renderSyntaxItem rule)
       pure s!"({String.intercalate "" rendered})"
 
-private def renderProduction (rule : GrammarRule) : Option String := do
+def renderProduction (rule : GrammarRule) : Option String := do
   let rightHandSide ← renderSyntaxItems rule rule.syntaxPattern
   pure s!"  (Prod {rule.label} {rule.category} {rightHandSide})"
 
-private def renderLexicalDeclaration : LexicalDeclaration → String
+def renderLexicalDeclaration : LexicalDeclaration → String
   | .literal atomName sort => s!"  (VarD {atomName} {sort})"
   | .lexicalClass className sort => s!"  (LexD {className} {sort})"
 
-private def lexicalClassForSort? (sort : String) : Option String :=
+def lexicalClassForSort? (sort : String) : Option String :=
   match lexicalDeclarations.find? fun declaration =>
       match declaration with
       | .literal _ _ => false
@@ -45,12 +50,12 @@ private def lexicalClassForSort? (sort : String) : Option String :=
   | some (.literal _ _) => none
   | some (.lexicalClass className _) => some className
 
-private def renderParserLexicalBinding
+def renderParserLexicalBinding
     (binding : String × String) : Option String := do
   let className ← lexicalClassForSort? binding.1
   pure s!"  (ParserLexicalBinding {binding.1} {binding.2} {className})"
 
-private def render? : Option String := do
+def render? : Option String := do
   let productions ← sourceGrammar.terms.mapM renderProduction
   let parserBindings ←
     lexicalParserBindings.mapM renderParserLexicalBinding

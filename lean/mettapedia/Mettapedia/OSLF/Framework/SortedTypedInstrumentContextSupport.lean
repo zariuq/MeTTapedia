@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceCategory
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceCategory
 
 /-!+# Hereditary support under complete context action and composition
 
@@ -7,6 +9,8 @@ Filling adds its observer measure to that of every sibling and path frame;
 composition adds the complete context measures. These actual readouts descend
 through the generated equations and apply to every native typed arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

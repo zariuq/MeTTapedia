@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Syntax.BinderExchange
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
-import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+module
+
+public import Mettapedia.OSLF.Syntax.BinderExchange
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundary
+public import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
 
 /-!
 # Controls: π's restriction exchange needs its binding declaration
@@ -20,6 +22,9 @@ states: on the left `P` receives `#0, #1` and on the right `#1, #0`.
   sides denote one schema: the equation is the identity. The scope-correct applier and the core reading under the
   capture declaration (`captureBindingSpec`) both return the matched term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingBeliefExactness
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingBeliefExactness
 
 /-!
 # Tree-Exactness Mini-Family for Abstract Belief Propagation
@@ -14,6 +16,8 @@ tree fragments:
 The purpose is not new mathematics, but a cleaner public shape for the current
 exactness milestone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

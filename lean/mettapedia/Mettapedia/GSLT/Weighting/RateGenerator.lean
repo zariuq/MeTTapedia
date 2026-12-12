@@ -1,5 +1,10 @@
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Matrix.Normed
+
+@[expose] public section
 
 /-!
 # Rate generators and their Markov semigroups (finite form)
@@ -386,3 +391,5 @@ theorem hasDerivAt_markov_zero (Q : Matrix Cfg Cfg ℝ) : HasDerivAt (markov Q) 
 end Markov
 
 end Mettapedia.GSLT.Weighting
+
+end

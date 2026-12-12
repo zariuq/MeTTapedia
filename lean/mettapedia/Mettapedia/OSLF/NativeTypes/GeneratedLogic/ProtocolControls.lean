@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Controls: GödelClaw's protocol tables
@@ -30,6 +32,9 @@ value, and neither language has an equation, so closed regions decide their form
   it exports, so an exported sort no `Types` block declares is declared by its export, as the runtime's reader
   declares it. The Lean reader therefore reads both modules to the languages above, field for field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

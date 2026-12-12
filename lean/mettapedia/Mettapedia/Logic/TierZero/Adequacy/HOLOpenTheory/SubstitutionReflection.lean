@@ -1,12 +1,17 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReader
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReader
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
 
 /-! Reconstruction of an independently typed source substitution from an
-accepted Kernel2 rule and the interpretations of its actual children. -/
+accepted LogicalFramework rule and the interpretations of its actual children. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution.Reflection
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources

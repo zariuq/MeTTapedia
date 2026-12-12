@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
 
 /-!
 # Binder-suffix transport for Cost boundary fibres
@@ -9,6 +11,8 @@ the locally available context is rebuilt independently and is unchanged.
 This module records that dichotomy positionally over the exact occurrence
 list used by the static-region planner.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

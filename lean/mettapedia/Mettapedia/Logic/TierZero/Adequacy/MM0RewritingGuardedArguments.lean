@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingArgumentRules
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingArgumentRules
 
 /-!
 # Native MM0 rules with constructor-specific data conditions
@@ -8,6 +10,8 @@ does not. This combinator keeps finite argument recovery common while allowing
 each inference scheme to supply its own executable data check. Logical
 soundness must still be proved for that particular scheme.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

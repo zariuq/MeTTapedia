@@ -10,8 +10,13 @@ Main exports:
   RepresentativeRetainedCallFrontier.activate_task_step_head,
   RepresentativeRetainedCallFrontier.activate_task_step
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRepresentativeStepActivationBridge
 

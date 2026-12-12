@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NaturalVectorTransport
-import Mettapedia.TypeTheory.NaturalRepresentations
+module
+
+public import Mettapedia.TypeTheory.NaturalVectorTransport
+public import Mettapedia.TypeTheory.NaturalRepresentations
 
 /-!
 # Dependent recursion for material and surreal natural representations
@@ -10,6 +12,8 @@ transport across them with propositional computation equations. This does
 not identify material ordinals and surreals definitionally, select executable
 decoders, or grant new computation rules to a dependent object language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

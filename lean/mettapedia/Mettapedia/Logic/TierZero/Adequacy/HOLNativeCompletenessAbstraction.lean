@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessWalk
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessObservations
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessElimination
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceBinding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessWalk
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessObservations
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessElimination
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceBinding
 
 /-! # Exact named abstraction without a global tree interpretation
 
@@ -11,6 +13,9 @@ instantiated once, even for a graph containing symbols outside the current
 proof. A structural relabeling restores the receiver's exact source syntax.
 Tags exist entirely in proofs and never form part of native execution.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 

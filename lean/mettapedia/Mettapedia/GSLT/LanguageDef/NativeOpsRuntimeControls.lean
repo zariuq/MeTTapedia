@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
-import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
-import Mettapedia.GSLT.LanguageDef.NativeOpsStrictBinaryComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+public import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStrictBinaryComposition
 
 /-! Controls separating sticky context faults, retained effects and view refusal. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,16 +17,16 @@ namespace Mettapedia.GSLT.LanguageDef.NativeOps.RuntimeControls
 
 open NativeWord64
 
-private def sourceMemory : SourceMemory :=
+def sourceMemory : SourceMemory :=
   ⟨fun _ _ => none, fun _ => none⟩
 
-private def targetMemory : TargetMemory :=
+def targetMemory : TargetMemory :=
   ⟨fun _ _ => none, fun _ => none⟩
 
-private def sourceState : SourceState (Bool × Nat) :=
+def sourceState : SourceState (Bool × Nat) :=
   ⟨sourceMemory, none, true, true, (false, 0), AllocatorStats.sourceEmpty⟩
 
-private def targetState : TargetState (Bool × Nat) :=
+def targetState : TargetState (Bool × Nat) :=
   ⟨targetMemory, none, true, true, (false, 0), AllocatorStats.targetEmpty⟩
 
 theorem clear_context_normal_return :
@@ -56,11 +61,11 @@ theorem allocation_table_rehash_before_resource_refusal_is_retained :
       allocatorStats := AllocatorStats.targetRehash ⟨8, 1, 16, 1, 3⟩ 32 }
       (.error .resourceFault) (.word 0)).state.allocatorStats = ⟨8, 1, 32, 1, 0⟩ := rfl
 
-private def liveSource : SourceMemory :=
+def liveSource : SourceMemory :=
   ⟨fun storage index => if storage = 1 ∧ index = 0 then some (.word (bounded 64 13)) else none,
     fun storage => if storage = 1 then some (bounded 64 8) else none⟩
 
-private def liveTarget : TargetMemory :=
+def liveTarget : TargetMemory :=
   ⟨fun storage index => if storage = 1 ∧ index = 0 then some (.word 13) else none,
     fun storage => if storage = 1 then some 8 else none⟩
 
@@ -425,10 +430,10 @@ theorem effect_arguments_child_instances
       targetHeap TargetEffectCall independent_effect_call_contract frame source "overwrite" .word .word
       (.word 0) (by simp only [effectArgumentsInterface, inferExpr, inferExprList, lookupFunction]; rfl) (by intro same; cases same) rfl .unsignedWord
 
-private def effectSourceFrame : SourceFrame := ⟨1, 1, [⟨"outer", .word, 0⟩]⟩
-private def argumentSource : SourceState (Bool × Nat) := { sourceState with memory := liveSource }
-private def argumentTarget : TargetState (Bool × Nat) := { targetState with memory := liveTarget }
-private def argumentPost : SourceState (Bool × Nat) :=
+def effectSourceFrame : SourceFrame := ⟨1, 1, [⟨"outer", .word, 0⟩]⟩
+def argumentSource : SourceState (Bool × Nat) := { sourceState with memory := liveSource }
+def argumentTarget : TargetState (Bool × Nat) := { targetState with memory := liveTarget }
+def argumentPost : SourceState (Bool × Nat) :=
   { argumentSource with memory := sourceStoreCell liveSource 1 0 (.word (bounded 64 21)), external := (true, 13) }
 
 theorem effect_arguments_initial_related : StateRelated Eq argumentSource argumentTarget :=
@@ -490,7 +495,7 @@ theorem effect_arguments_actual_reflection (sourceHeap : SourceHeapSemantics (Bo
     (by intro identity live; cases live) (by intro identity _; rfl) ran
   exact ⟨sourceOut, sourceRun, related⟩
 
-private def argumentRefusal : SourceState (Bool × Nat) :=
+def argumentRefusal : SourceState (Bool × Nat) :=
   { argumentSource with external := (true, 2), fault := some .resourceFault }
 
 theorem effect_arguments_source_first_fault (heap : SourceHeapSemantics (Bool × Nat)) :
@@ -583,11 +588,11 @@ def collectingOutput (supply : NativeIR.Supply) (unit : Bool) : NativeLowering.E
         (.external "consume") operands.results, .checkContext],
       .temporary (NativeIR.fresh operands.supply).1 .word, (NativeIR.fresh operands.supply).2⟩
 
-private def collectingAfterArguments : SourceState (Bool × Nat) :=
+def collectingAfterArguments : SourceState (Bool × Nat) :=
   { argumentSource with
     memory := sourceStoreCell liveSource 1 0 (.word (bounded 64 21)), external := (true, 5) }
 
-private def collectingPost (unit : Bool) : SourceState (Bool × Nat) :=
+def collectingPost (unit : Bool) : SourceState (Bool × Nat) :=
   { collectingAfterArguments with external := (true, if unit then 37 else 21) }
 
 theorem collecting_call_actual_lowering (scope : Scope) (supply : NativeIR.Supply)
@@ -973,7 +978,7 @@ theorem effect_comparison_actual_lowering (scope : Scope) (supply : NativeIR.Sup
     have emitted := NativeLowering.call_lowering_exact collectingInterface scope name [] supply .word
       ⟨[], [], supply⟩ typed (by rw [NativeLowering.arguments?])
     simpa only [collectingInterface, effectArgumentsInterface, List.any_nil,
-      Bool.false_eq_true, reduceCtorEq, if_false, List.nil_append, invocation] using emitted
+      Bool.false_eq_true, reduceCtorEq, ite_false, List.nil_append, invocation] using emitted
   have firstTyped : inferExpr collectingInterface scope (.call "touch" []) = some .word := by
     simp only [inferExpr, inferExprList, lookupFunction, collectingInterface, effectArgumentsInterface]
     rfl
@@ -1085,13 +1090,13 @@ theorem effect_short_circuit_source_success (heap : SourceHeapSemantics (Bool ×
   have first := effect_comparison_source_success heap effectSourceFrame argumentSource rfl ready
   by_cases selected : ready = continueValue
   · subst ready
-    simpa only [effectShortCircuitExpr, effectShortCircuitPost, if_true] using
+    simpa only [effectShortCircuitExpr, effectShortCircuitPost, ite_true] using
       source_short_circuit_taken continueValue first
         (effect_comparison_source_success heap effectSourceFrame (effectComparisonPost argumentSource) rfl true)
   · have skipped : ready = !continueValue := by
       cases ready <;> cases continueValue <;> first | exact False.elim (selected rfl) | rfl
     subst ready
-    simpa only [effectShortCircuitExpr, effectShortCircuitPost, selected, if_false] using source_short_circuit_skip continueValue first
+    simpa only [effectShortCircuitExpr, effectShortCircuitPost, selected, ite_false] using source_short_circuit_skip continueValue first
 
 /-- Taken execution retains both sets of effects (count 10); skipped execution
 retains only the guard's effects (count 5). Both retain the last aliased write. -/
@@ -1175,7 +1180,7 @@ theorem effect_short_circuit_target_faults (sourceHeap : SourceHeapSemantics (Bo
       root (targetFrame := effectCallFrame) (effect_short_circuit_actual_lowering _ ⟨0⟩ continueValue continueValue)
       ⟨rfl, rfl, rfl⟩ effect_arguments_initial_related (by intro identity live; cases live)
       (by intro identity _; rfl) sourceRun
-  cases rightFault <;> simp only [Bool.false_eq_true, if_false, if_true] at related ⊢
+  cases rightFault <;> simp only [Bool.false_eq_true, ite_false, ite_true] at related ⊢
   all_goals
     rcases related with ⟨states, _, returned⟩
     exact ⟨out, ran, returned, states.fault, states.external.symm, states.memory.1 1 0⟩
@@ -1309,12 +1314,12 @@ theorem effect_word_actual_reflection (sourceHeap : SourceHeapSemantics (Bool ×
       (by intro identity _; rfl) ran
   exact ⟨sourceOut, executed, related⟩
 
-private def overwriteAfter (source : SourceState (Bool × Nat)) : SourceState (Bool × Nat) :=
+def overwriteAfter (source : SourceState (Bool × Nat)) : SourceState (Bool × Nat) :=
   { source with
     memory := sourceStoreCell liveSource 1 0 (.word (bounded 64 21))
     external := (true, source.external.2 + 4) }
 
-private def overwriteExpr (operation : WordOp) : Expr :=
+def overwriteExpr (operation : WordOp) : Expr :=
   .binary (.word operation) (.call "overwrite" []) (.call "overwrite" [])
 
 theorem overwrite_source_success (heap : SourceHeapSemantics (Bool × Nat)) (frame : SourceFrame)
@@ -1364,16 +1369,16 @@ theorem overwrite_word_source_success (heap : SourceHeapSemantics (Bool × Nat))
     (.cons (overwrite_source_success heap frame (overwriteAfter source) clear)
       (.nil (overwriteAfter (overwriteAfter source))))
 
-private def guardWordOp (shift right : Bool) : WordOp :=
+def guardWordOp (shift right : Bool) : WordOp :=
   if shift then (if right then .shr else .shl) else (if right then .mod else .div)
 
-private def guardInputOp (shift : Bool) : WordOp := if shift then .mul else .sub
+def guardInputOp (shift : Bool) : WordOp := if shift then .mul else .sub
 private def guardInputValue (shift : Bool) : NativeWord64.Word := bounded 64 (if shift then 441 else 0)
-private def guardInputFault (shift : Bool) : Fault := if shift then .shiftOutOfRange else .divisionByZero
-private def guardEffectExpr (shift right : Bool) : Expr :=
+def guardInputFault (shift : Bool) : Fault := if shift then .shiftOutOfRange else .divisionByZero
+def guardEffectExpr (shift right : Bool) : Expr :=
   .binary (.word (guardWordOp shift right)) (.call "touch" []) (overwriteExpr (guardInputOp shift))
 
-private def guardEffectAfter : SourceState (Bool × Nat) :=
+def guardEffectAfter : SourceState (Bool × Nat) :=
   overwriteAfter (overwriteAfter { argumentSource with external := (true, 1) })
 
 theorem guard_effect_source_fault (heap : SourceHeapSemantics (Bool × Nat)) (shift right : Bool) :
@@ -1415,7 +1420,7 @@ theorem guard_effect_child_instance (sourceHeap : SourceHeapSemantics (Bool × N
     · exact source_guarded_binary_stateful_success_tag (.word (guardInputOp shift)) typed
         (overwrite_children_tags sourceHeap frame) ran
 
-private def overwriteOperands (supply : NativeIR.Supply) : NativeLowering.Arguments :=
+def overwriteOperands (supply : NativeIR.Supply) : NativeLowering.Arguments :=
   ⟨[.call (some (.temporary (NativeIR.fresh supply).1 .word)) (.external "overwrite") [], .checkContext,
     .call (some (.temporary (NativeIR.fresh (NativeIR.fresh supply).2).1 .word)) (.external "overwrite") [],
     .checkContext],
@@ -1423,14 +1428,14 @@ private def overwriteOperands (supply : NativeIR.Supply) : NativeLowering.Argume
       .temporary (NativeIR.fresh (NativeIR.fresh supply).2).1 .word],
     (NativeIR.fresh (NativeIR.fresh supply).2).2⟩
 
-private def overwriteOutput (supply : NativeIR.Supply) (shift : Bool) : NativeLowering.Expression :=
+def overwriteOutput (supply : NativeIR.Supply) (shift : Bool) : NativeLowering.Expression :=
   let operands := overwriteOperands supply
   NativeLowering.prependCode operands.code
     (NativeLowering.pureTemporary operands.supply .word
       (.binary (.word (guardInputOp shift)) (.temporary (NativeIR.fresh supply).1 .word)
         (.temporary (NativeIR.fresh (NativeIR.fresh supply).2).1 .word)))
 
-private def guardEffectOutput (supply : NativeIR.Supply) (shift right : Bool) : NativeLowering.Expression :=
+def guardEffectOutput (supply : NativeIR.Supply) (shift right : Bool) : NativeLowering.Expression :=
   let rhs := overwriteOutput (NativeIR.fresh supply).2 shift
   NativeLowering.prependCode
     ([.call (some (.temporary (NativeIR.fresh supply).1 .word)) (.external "touch") [], .checkContext] ++
@@ -1488,10 +1493,10 @@ theorem guard_effect_target_first_fault (sourceHeap : SourceHeapSemantics (Bool 
   rcases related with ⟨states, _, returned⟩
   exact ⟨out, ran, returned, states.fault, states.external.symm, states.memory.1 1 0⟩
 
-private def wrongNotifyInterface : Interface :=
+def wrongNotifyInterface : Interface :=
   ⟨[], [], [], [⟨⟨"notify", [], .word⟩, "notify", .effect, none⟩]⟩
-private def wrongNotifyExpr : Expr := .binary (.word .div) (.call "notify" []) (.word (bounded 64 0))
-private def wrongNotifyOutput : NativeLowering.Expression :=
+def wrongNotifyExpr : Expr := .binary (.word .div) (.call "notify" []) (.word (bounded 64 0))
+def wrongNotifyOutput : NativeLowering.Expression :=
   ⟨[.call (some (.temporary 1 .word)) (.external "notify") [], .checkContext,
     .temporary 2 .word (.word 0), .checkedNumericGuard .div (.temporary 2 .word),
     .temporary 3 .word (.binary (.word .div) (.temporary 1 .word) (.temporary 2 .word))],

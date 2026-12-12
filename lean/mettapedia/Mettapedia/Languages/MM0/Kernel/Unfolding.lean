@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.FreshDummies
+module
+
+public import Mettapedia.Languages.MM0.Kernel.FreshDummies
 
 /-!
 # MM0 definition unfolding with explicit fresh images
@@ -11,6 +13,8 @@ it does not accept an unrelated conversion with the same end result.
 Definition admission is separate: the typing theorem below consumes the
 actual body's typing judgment in its declared parameter-and-dummy context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

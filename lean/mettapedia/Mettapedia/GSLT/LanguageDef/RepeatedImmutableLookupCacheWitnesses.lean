@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCost
-import Mettapedia.GSLT.Parsing.HornCertificate
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCost
+public import Mettapedia.GSLT.Parsing.HornCertificate
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Independent witnesses for repetition-admitted lookup caching
@@ -11,6 +13,8 @@ MeTTapedia language objects: finite Horn clauses and typed MeTTaIL rewrite
 rules.  Their values have unrelated structure; only stable identity lookup and
 call-local repetition are shared.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheWitnesses
 

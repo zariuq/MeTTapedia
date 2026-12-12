@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mathlib.CategoryTheory.EssentialImage
-import Mathlib.Data.List.MinMax
-import Mathlib.Order.Hom.CompleteLattice
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.GSLT.Core.StructuralIsomorphism
-import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.Framework.ModeTheory
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.CategoryTheory.EssentialImage
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Order.Hom.CompleteLattice
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.Core.StructuralIsomorphism
+public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.Framework.ModeTheory
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
 
 /-!
 # Language-Indexed OSLF Functor and Effective Structure
@@ -33,6 +35,9 @@ form its essential image, and reified OSLF is ordinary functor composition.
 Natural transformations compare two such constructions; OSLF itself is the
 functor.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
@@ -993,10 +998,10 @@ end EffectiveStructure
 
 namespace Canary
 
-@[reducible] private def discreteUnit : GSLT :=
+@[reducible] def discreteUnit : GSLT :=
   GSLT.stepFree (Unit)
 
-@[reducible] private def outgoingExtra : GSLT where
+@[reducible] def outgoingExtra : GSLT where
   Term := Bool
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => source = false ∧ target = true
@@ -1010,7 +1015,7 @@ namespace Canary
     exact step
 
 /-- A forward-only map can ignore an invented outgoing target edge. -/
-private def forwardToOutgoingExtra :
+def forwardToOutgoingExtra :
     OperationalTranslation discreteUnit outgoingExtra where
   mapTerm := fun _ => false
   mapEquiv := by
@@ -1042,7 +1047,7 @@ theorem forward_only_does_not_preserve_diamond :
     (gsltDiamond_spec discreteUnit _ ()).mp observed
   exact impossible.elim
 
-@[reducible] private def incomingExtra : GSLT where
+@[reducible] def incomingExtra : GSLT where
   Term := Bool
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => source = true ∧ target = false
@@ -1056,7 +1061,7 @@ theorem forward_only_does_not_preserve_diamond :
     exact step
 
 /-- Outgoing coverage alone can still miss an incoming target edge. -/
-private def coveredToIncomingExtra :
+def coveredToIncomingExtra :
     CoveredTranslation discreteUnit incomingExtra where
   mapTerm := fun _ => false
   mapEquiv := by
@@ -1106,7 +1111,7 @@ theorem no_modal_extension_of_incoming_gap :
     translation.liftIncoming targetStep
   exact impossible.elim
 
-@[reducible] private def completeNat : GSLT where
+@[reducible] def completeNat : GSLT where
   Term := Nat
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun _ _ => True

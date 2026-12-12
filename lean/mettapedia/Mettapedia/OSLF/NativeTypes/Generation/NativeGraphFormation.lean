@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
 
 /-!
 # Formation certificates for generated constructor graphs
@@ -8,6 +10,8 @@ operation. Its formation certificate retains the supplied ordered argument
 substitution and the separate target typing derivation. Binding parameters
 remain ordinary dependent function parameters in the generated telescope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

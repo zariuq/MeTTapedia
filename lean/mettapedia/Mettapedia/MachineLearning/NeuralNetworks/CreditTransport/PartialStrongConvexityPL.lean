@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Convex.Strong
+module
+
+public import Mathlib.Analysis.Convex.Strong
 
 /-!
 # Partial strong convexity implies a Polyak--Łojasiewicz bound
@@ -21,6 +23,8 @@ Assumptions 1 and 6 and Lemma 4.  The Hilbert-space certificate and the two
 separation fixtures are generalizations used here to expose the exact
 hypothesis boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

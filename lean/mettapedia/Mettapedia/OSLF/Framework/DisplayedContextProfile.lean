@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DisplayedRewriteTyping
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedRewriteTyping
 
 /-!
 # Free-variable profiles of displayed rewrite contexts
@@ -12,6 +14,9 @@ The profile is executable.  Typing evidence proves that its `filterMap`
 cannot drop a name; no principal typing or global context normalization is
 assumed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -161,7 +166,7 @@ def carrierTypes {definition : ValidatedLanguageDef}
 
 namespace Canary
 
-private def context : OneHoleContext :=
+def context : OneHoleContext :=
   OneHoleContext.apply "displayed-context-profile:pair"
     [.fvar "left"] .hole [.fvar "right"]
 

@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternReadback
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! Source matches construct finite, noncolliding captures for the existing
 compiled pattern. Wildcards consume fresh slots but publish no bindings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

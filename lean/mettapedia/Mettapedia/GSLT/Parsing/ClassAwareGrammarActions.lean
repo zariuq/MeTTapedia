@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareGrammarConstruction
-import Mettapedia.GSLT.Parsing.GrammarConstructorActions
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareGrammarConstruction
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActions
 
 /-!
 # Typed interpretation actions over exact lexical construction routes
@@ -16,6 +18,9 @@ evaluation computation characterizes exactly the direct fold result. This
 connects exact source routes to typed target actions, not yet a particular
 language's representation laws or any native implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

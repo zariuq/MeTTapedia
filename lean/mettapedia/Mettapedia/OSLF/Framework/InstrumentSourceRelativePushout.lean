@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentSourceContextCategory
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentSourceContextCategory
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # Exact source-relative RPO comparison for the typed observer extension
@@ -10,6 +12,8 @@ complete RPO universal properties on source bounds, despite not being full on
 all extension arrows. In particular different hole positions are not equated
 by a coincident ground readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

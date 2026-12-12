@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorGuardedFamily
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorGuardedFamily
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
 
 /-!
 # Dependent elimination for the constructed indexed Vec guard
@@ -8,6 +10,9 @@ The method predicate retains its element, length, tail and recursive-result
 arguments. The eliminator's result typing uses induction derived from the
 least family predicate, together with the existing root computation proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

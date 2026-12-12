@@ -1,5 +1,7 @@
-import Mettapedia.PLN.TruthValues.PLNBinaryCounts
-import Mettapedia.InformationTheory.PredictiveLogLoss
+module
+
+public import Mettapedia.PLN.TruthValues.PLNBinaryCounts
+public import Mettapedia.InformationTheory.PredictiveLogLoss
 
 /-!
 # Binary evidence as a log-likelihood statistic
@@ -9,6 +11,8 @@ parameter. Posterior expectations of complete-data outcomes yield the
 same count statistic with real weights. These weights are relative to the
 E-step snapshot and are recomputed on the next E-step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

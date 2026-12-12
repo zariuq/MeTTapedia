@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
 
 /-!
 # Controls for the name-passing lambda communication blocks
@@ -8,6 +10,8 @@ Distinct argument and return names expose the binary binder order. The
 guarding and definition examples distinguish the supported head interpretation
 from strong reduction and from the omitted source environment dynamics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

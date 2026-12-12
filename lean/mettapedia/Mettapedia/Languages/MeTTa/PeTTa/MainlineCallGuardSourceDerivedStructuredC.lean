@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardRulePlanCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFragments
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardRulePlanCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFragments
 
 /-!
 # Source-derived StructuredC bodies for the PeTTa call guard
@@ -16,6 +18,9 @@ primitives.  Matching and variable extraction remain the next lowering stage;
 this module assumes only that the variables bound by the compiled left-hand
 side are present in the StructuredC environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,11 +41,11 @@ export Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 end FirstOrder
 
-private def app (constructor : String)
+def app (constructor : String)
     (arguments : List FirstOrder.PatternPlan := []) : FirstOrder.PatternPlan :=
   .application constructor arguments
 
-private def planVariable (name : String) : FirstOrder.PatternPlan :=
+def planVariable (name : String) : FirstOrder.PatternPlan :=
   .metavariable name
 
 /-! ## Typed target-delta plans -/
@@ -170,7 +175,7 @@ def DeltaPlan.encode : DeltaPlan -> FirstOrder.PatternPlan
       app "petta-call-guard:compile-halted"
         [app "petta-call-guard:outside-fragment"]
 
-private def decodeArgumentMode? : FirstOrder.PatternPlan ->
+def decodeArgumentMode? : FirstOrder.PatternPlan ->
     Option ArgumentModePlan
   | .application "petta-call-guard:arg-raw" [] => some .raw
   | .application "petta-call-guard:arg-unchecked" [] => some .unchecked
@@ -178,7 +183,7 @@ private def decodeArgumentMode? : FirstOrder.PatternPlan ->
       [.metavariable expected] => some (.checked expected)
   | _ => none
 
-private def decodeResultMode? : FirstOrder.PatternPlan -> Option ResultModePlan
+def decodeResultMode? : FirstOrder.PatternPlan -> Option ResultModePlan
   | .application "petta-call-guard:result-unchecked" [] => some .unchecked
   | .application "petta-call-guard:result-checked"
       [.metavariable expected] => some (.checked expected)
@@ -319,7 +324,7 @@ def targetVariable : String -> String
   | "inputCursor" => "input_cursor"
   | name => name
 
-private def variableExpressions (names : List String) : List Pattern :=
+def sourceVariableExpressions (names : List String) : List Pattern :=
   names.map fun name => variableExpression (targetVariable name)
 
 /-- Compile one source relation premise to one visible StructuredC condition. -/
@@ -327,7 +332,7 @@ def lowerPremiseCondition? (plan : FirstOrder.PremisePlan) : Option Pattern := d
   let primitive <- queryPrimitive? plan.relation
   let names <- plan.argumentNames?
   if names.length = primitive.arity then
-    pure (call primitive.targetExternal (variableExpressions names))
+    pure (call primitive.targetExternal (sourceVariableExpressions names))
   else
     none
 
@@ -342,11 +347,11 @@ def lowerPremises? : List FirstOrder.PremisePlan -> Pattern -> Option Pattern
 
 /-! ## Delta lowering -/
 
-private def transitionBody (delta : String) (arguments : List Pattern)
+def sourceTransitionBody (delta : String) (arguments : List Pattern)
     (outcome : String := advancedOutcome) : Pattern :=
   statements [effect (call delta arguments), returnSymbol outcome]
 
-private def lowerArgumentMode
+def lowerArgumentMode
     (mode : ArgumentModePlan) : Pattern × Pattern :=
   match mode with
   | .raw => (symbol rawArgumentMode, symbol noModePayload)
@@ -355,7 +360,7 @@ private def lowerArgumentMode
       (symbol checkedArgumentMode,
         variableExpression (targetVariable expected))
 
-private def lowerResultMode
+def lowerResultMode
     (mode : ResultModePlan) : Pattern × Pattern :=
   match mode with
   | .unchecked => (symbol uncheckedResultMode, symbol noModePayload)
@@ -363,7 +368,7 @@ private def lowerResultMode
       (symbol checkedResultMode,
         variableExpression (targetVariable expected))
 
-private def lowerValue? : ValuePlan -> Option Pattern
+def lowerValue? : ValuePlan -> Option Pattern
   | .variable name => some (variableExpression (targetVariable name))
   | .literal value =>
       if value.erase = encodeTerm undefinedType then some (symbol undefinedTerm)
@@ -374,45 +379,45 @@ private def lowerValue? : ValuePlan -> Option Pattern
 /-- Lower one structurally decoded target delta to the existing narrow ABI. -/
 def lowerDelta? : DeltaPlan -> Option Pattern
   | .finish owner revision head arity accepted =>
-      some (transitionBody setCompiledFamilyDelta
-        (variableExpressions
+      some (sourceTransitionBody setCompiledFamilyDelta
+        (sourceVariableExpressions
           ["state", owner, revision, head, arity, accepted]) compiledOutcome)
   | .setRunning owner revision head arity remaining accepted =>
-      some (transitionBody setCompileRunningDelta
-        (variableExpressions
+      some (sourceTransitionBody setCompileRunningDelta
+        (sourceVariableExpressions
           ["state", owner, revision, head, arity, remaining, accepted]))
   | .startArguments owner revision head arity occurrence declarationHead
       inputs output remaining inputCursor accepted =>
-      some (transitionBody startCompileArgumentsDelta
-        (variableExpressions
+      some (sourceTransitionBody startCompileArgumentsDelta
+        (sourceVariableExpressions
           [ "state", owner, revision, head, arity, occurrence
           , declarationHead, inputs, output, remaining, inputCursor
           , accepted ]))
   | .appendArgumentMode owner revision head arity occurrence declarationHead
       inputs output remaining inputCursor modes accepted mode =>
       let encodedMode := lowerArgumentMode mode
-      some (transitionBody appendArgumentModeDelta
-        (variableExpressions
+      some (sourceTransitionBody appendArgumentModeDelta
+        (sourceVariableExpressions
           [ "state", owner, revision, head, arity, occurrence
           , declarationHead, inputs, output, remaining, inputCursor
           , modes, accepted ] ++ [encodedMode.1, encodedMode.2]))
   | .setResult owner revision head arity occurrence declarationHead inputs
       output remaining modes accepted =>
-      some (transitionBody setCompileResultDelta
-        (variableExpressions
+      some (sourceTransitionBody setCompileResultDelta
+        (sourceVariableExpressions
           [ "state", owner, revision, head, arity, occurrence
           , declarationHead, inputs, output, remaining, modes, accepted ]))
   | .appendCompiledPlan owner revision head arity remaining accepted occurrence
       modes declarationHead inputs output mode => do
       let encodedOutput <- lowerValue? output
       let encodedMode := lowerResultMode mode
-      pure (transitionBody appendCompiledPlanDelta
-        (variableExpressions
+      pure (sourceTransitionBody appendCompiledPlanDelta
+        (sourceVariableExpressions
           [ "state", owner, revision, head, arity, remaining, accepted
           , occurrence, modes, declarationHead, inputs ] ++
           [encodedOutput, encodedMode.1, encodedMode.2]))
   | .outsideFragment =>
-      some (transitionBody setOutsideFragmentDelta
+      some (sourceTransitionBody setOutsideFragmentDelta
         [variableExpression "state"] outsideFragmentOutcome)
 
 /-- Compile one matched residual rule body entirely from its compiled premise

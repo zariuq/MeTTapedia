@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
 
 /-!
 # No program of the step tells a store from the store beside a fresh constant row
@@ -24,6 +26,9 @@ constant by the row `a`; so no check sees a row whose constant nothing names.
 Control: an absence check does refuse beside a row the program mentions
 (`Machines.AbsenceReading.rewrites_but_refused`). Absence sees only rows the program can name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,7 +75,7 @@ theorem replace_of_bound (N : ℕ) (u : Tm) : ∀ t : Tm, constantBound t ≤ N 
         cases same
         omega
       show (if RowConstant.sym k = RowConstant.sym N then u else .const (.sym k)) = _
-      rw [if_neg other]
+      rw [ite_eq_right other]
   | .const (.name _), _ => rfl
   | .app f ts, bound => by
       show Term.app f (fun i => replace N u (ts i)) = Term.app f ts
@@ -97,7 +102,7 @@ theorem replace_apply (N : ℕ) (u : Tm) (σ : Subst rowSig) : ∀ t : Tm, const
 
 theorem replace_fresh (N : ℕ) (u : Tm) : replace N u (.const (.sym N)) = u := by
   show (if RowConstant.sym N = RowConstant.sym N then u else _) = u
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem toTerm_ne_fresh {e : Expr} {N : ℕ} (bound : constantBound (toTerm e) ≤ N) :
     toTerm e ≠ .const (.sym N) := fun same => by
@@ -175,10 +180,10 @@ theorem admitted_beside (g : Firing ℕ E P (rowState a).frame)
     rintro o rfl
     show Subst.applyTerm (Subst.id rowSig) (if (0 : ℕ) = M then toTerm (.sym N) else toTerm a) =
       Subst.applyTerm (Subst.id rowSig) (toTerm a)
-    rw [if_neg (Ne.symm notZero)]
+    rw [ite_eq_right (Ne.symm notZero)]
   have rowFresh : g.row X (beside a N M) M = toTerm (.sym N) := by
     show Subst.applyTerm (Subst.id rowSig) (if M = M then toTerm (.sym N) else toTerm a) = _
-    rw [if_pos rfl, Subst.applyTerm_id]
+    rw [ite_eq_left rfl, Subst.applyTerm_id]
   have rowZero : g.row X (rowState a) 0 = toTerm a := Subst.applyTerm_id _
   have takenZero : ∀ o ∈ g.selection.taken, o = 0 := fun o inside =>
     onlyZero o (enabled.taken_subset (List.mem_toFinset.mpr inside))

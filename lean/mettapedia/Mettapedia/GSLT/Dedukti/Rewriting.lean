@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.Substitution
-import Mettapedia.GSLT.LanguageDef.LF.ContextualBetaEtaClosure
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.GSLT.Dedukti.Substitution
+public import Mettapedia.GSLT.LanguageDef.LF.ContextualBetaEtaClosure
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # Declared rewrite rules on λΠ terms
@@ -38,6 +40,8 @@ the following statements, each of which fails to be provable without it.
   sort and to no product.
 * `not_conv_of_normal`: two distinct normal terms are not convertible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

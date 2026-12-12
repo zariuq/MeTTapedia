@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectResidual
 
 /-!
 # Actual subject observations require a live occurrence
@@ -8,6 +10,9 @@ active prefixes. An observed subject therefore has a positive occurrence
 count. This connects private-key exclusion to occurrence provenance without
 coalescing identical messages or identifying copied binder-origin labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

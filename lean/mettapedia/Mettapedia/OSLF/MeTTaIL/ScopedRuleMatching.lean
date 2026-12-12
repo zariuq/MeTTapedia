@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Matching and instantiation with rule occurrence contexts
@@ -11,6 +13,8 @@ how that value is used at each later site. The matcher supports injective
 variable spines at input occurrences; output occurrences may supply general
 terms. All collection choices remain list occurrences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 

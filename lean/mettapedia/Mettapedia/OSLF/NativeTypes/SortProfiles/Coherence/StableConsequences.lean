@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableSubstitution
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.GraphLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableSubstitution
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.GraphLaws
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-! # A temporary matcher, an exported unknown, and a captured caller
 The exported unknown occurs twice underneath a binder in the result. A
 later assignment to it must affect both uses but not another activation.
 The shared caller occurs in both results. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Controls
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

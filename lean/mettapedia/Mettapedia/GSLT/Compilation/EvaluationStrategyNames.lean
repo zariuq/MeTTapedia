@@ -1,24 +1,17 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalStrategies
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalStrategies
 
 /-! # Transport of selected strategies across theory namespaces -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Control.AuthoredEvaluation.Named (Block StrategyBlock resolveStrategy)
+open Control.AuthoredEvaluation.Named.StrategyBlock (renameTheory)
 open LanguageDef.ModuleSource (matching UniqueStrategy selectStrategy StrategyError)
 open Mettapedia.OSLF.MeTTaIL.Syntax
-
-def renameTheory (f : String → String) : StrategyBlock → StrategyBlock
-  | .structural key target vs body => .structural key (f target) vs body
-  | .named b => .named {b with theoryName := f b.theoryName}
-  | .focus key target vs rs => .focus key (f target) vs rs
-
-@[simp] theorem renamed_target (f : String → String) (b : StrategyBlock) : (renameTheory f b).target = f b.target := by
-  cases b <;> rfl
-@[simp] theorem renamed_label (f : String → String) (b : StrategyBlock) : (renameTheory f b).label = b.label := by
-  cases b <;> rfl
-
-theorem rename_comp (f g : String → String) (b : StrategyBlock) :
-    renameTheory g (renameTheory f b) = renameTheory (g ∘ f) b := by cases b <;> rfl
 
 /-- Only names colliding with this key matter to its lookup. A map may
 identify theories elsewhere in the same document. -/

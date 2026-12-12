@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A failed provider call's facts, classified natively
@@ -40,6 +42,8 @@ Counterexample:
 This is an abstract contract, not a refinement proof of
 `src/call_failure_cetta.metta` or `src/llm_accounting_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
 
 /-!
 # Actual W readout from small future cones
@@ -8,6 +10,9 @@ constructively equivalent to the independently formed W fibre of the
 transported parameter. The inverse is indexed tree recursion through
 constructed local future inverses, not a selected representative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

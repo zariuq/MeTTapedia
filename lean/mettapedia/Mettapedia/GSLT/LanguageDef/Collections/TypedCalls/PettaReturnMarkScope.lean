@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkContracts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkContracts
 
 /-!
 # Actual collection scope changes carry the selected caller mark
@@ -7,6 +9,9 @@ Child work is unrestricted. The source's saved caller carries the outer
 return obligation and restores it after the actual copied answer list. Both
 scope changes use the deterministic metadata update.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

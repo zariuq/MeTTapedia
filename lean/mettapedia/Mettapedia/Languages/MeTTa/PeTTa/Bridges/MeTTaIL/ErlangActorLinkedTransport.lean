@@ -1,8 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedSource
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! Existing mailbox machine proofs run in the concrete sequential-library
 stack with the same emitted module. Retained rows preserve actual dispatch,
 argument demand and clause order; extra namespaces are excluded explicitly. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -15,8 +31,9 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Eval BridgeKit SpaceSemantics
 open ErlangMailboxKernelSource (emitted)
 
-private def extraPrefixes : List String :=
+protected def extraPrefixes : List String :=
   ["gslt:snapshot:", "gslt:provider-cache:", "gslt:integer:", "gslt:word16:", "gslt:er:"]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedTransport (extraPrefixes)
 
 def inherited (head : String) : Bool := !(extraPrefixes.any fun start => head.startsWith start)
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Storage order: what the sequence lanes observe of a store
@@ -34,6 +36,8 @@ storage-order lane (`seq_match_specializes`) and, through the bag, under the bag
 The unitary hypothesis is needed: two answers from one stored atom have the same position, and the
 position does not say which comes first (`Controls.position_does_not_order_answers`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

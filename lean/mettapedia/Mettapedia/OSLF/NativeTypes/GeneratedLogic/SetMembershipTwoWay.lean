@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
 
 /-!
 # Two-way native types of the hereditarily finite sets are decidable
@@ -26,6 +28,9 @@ This answers, for the fixed-point-free fragment, whether native types with steps
 point is not bounded by a depth; the types of `SetMembershipTypes` bound it instead when its variable does not cross a
 step back (`SetMembershipFixedPoints`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

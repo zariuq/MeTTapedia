@@ -1,31 +1,33 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ChurchSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PurePackages
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.MappedSchemas
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetInductive
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDeclarationLists
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetRecursion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetLaterArguments
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveRecursion
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveFunctions
-import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedTrees
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.DomainVisibility
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantFamilies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
-import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedTraceProducts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.LiftedSetModel
-import Mettapedia.Logic.HOL.Embedding.ZFSetWellFoundedRecursion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsByBound
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsBySolution
-import Mettapedia.Logic.HOL.Embedding.ZFSetPolymorphicLists
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ReductionValues
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ChurchSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PurePackages
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.MappedSchemas
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetInductive
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDeclarationLists
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetRecursion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetLaterArguments
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveRecursion
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveFunctions
+public import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedTrees
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.DomainVisibility
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantFamilies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+public import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedTraceProducts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.LiftedSetModel
+public import Mettapedia.Logic.HOL.Embedding.ZFSetWellFoundedRecursion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsByBound
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsBySolution
+public import Mettapedia.Logic.HOL.Embedding.ZFSetPolymorphicLists
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ReductionValues
 
 /-!
 # The candidate calculus interpreted in the set tower
@@ -137,3 +139,5 @@ it.
   candidate derivations, examples, controls, and the comparison square with
   the strong-normalization model (model SN).
 -/
+
+@[expose] public section

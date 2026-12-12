@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Poly.BindingSignature
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.Poly.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # A binder fragment of a language as a binding signature
@@ -26,6 +28,8 @@ at the empty context.
 A collection parameter stays outside the fragment, as does a multi-binder
 whose domain is not a base sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -829,6 +833,56 @@ decreasing_by all_goals (dsimp only [termSize, argsSize]; omega)
 
 end
 
+/-- Wrapping in unnamed binders adds no label. -/
+theorem wrapBinders_hasCanonicalBinderMetadata (binders : List String) (pattern : Pattern) :
+    (wrapBinders binders pattern).hasCanonicalBinderMetadata = pattern.hasCanonicalBinderMetadata := by
+  induction binders generalizing pattern with
+  | nil => rfl
+  | cons _ binders inductionHypothesis =>
+      simp [wrapBinders, inductionHypothesis, Pattern.hasCanonicalBinderMetadata]
+
+/-- Printing an argument adds no label. -/
+theorem printArgument_hasCanonicalBinderMetadata (parameter : TermParam) (count : Nat) (body : Pattern) :
+    (printArgument parameter count body).hasCanonicalBinderMetadata = body.hasCanonicalBinderMetadata := by
+  unfold printArgument
+  split <;> simp [wrapBinders_hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadata]
+
+mutual
+
+/-- **The printer writes no binder label.** -/
+theorem toPattern_hasCanonicalBinderMetadata :
+    {Γ : List String} → {sort : String} → (term : Term (signature language) Γ sort) →
+      (toPattern term).hasCanonicalBinderMetadata = true
+  | _, _, .var _ => rfl
+  | _, _, .op _ arguments => by
+      simp only [toPattern, Pattern.hasCanonicalBinderMetadata]
+      rw [Pattern.hasCanonicalBinderMetadataList_eq_true_iff]
+      exact patternsOfDecl_hasCanonicalBinderMetadata _ _ (slots _ _) arguments
+termination_by _ _ term => termSize term
+decreasing_by dsimp only [termSize, argsSize]; omega
+
+theorem patternsOfDecl_hasCanonicalBinderMetadata
+    (parameters : List TermParam) (counts : List Nat) {Γ : List String}
+    (declarations : List (List String × String))
+    (arguments : Args (signature language) declarations Γ) :
+    ∀ pattern ∈ patternsOfDecl parameters counts declarations arguments,
+      pattern.hasCanonicalBinderMetadata = true := by
+  match arguments with
+  | .nil => simp [patternsOfDecl]
+  | .cons head tail =>
+      match parameters, counts with
+      | [], _ => simp [patternsOfDecl]
+      | _ :: _, [] => simp [patternsOfDecl]
+      | parameter :: parameters, count :: counts =>
+          simp only [patternsOfDecl, List.mem_cons, forall_eq_or_imp]
+          exact ⟨(printArgument_hasCanonicalBinderMetadata parameter count _).trans
+              (toPattern_hasCanonicalBinderMetadata head),
+            patternsOfDecl_hasCanonicalBinderMetadata parameters counts _ tail⟩
+termination_by argsSize arguments
+decreasing_by all_goals (dsimp only [termSize, argsSize]; omega)
+
+end
+
 /-- The printed arguments determine the occurrence counts. -/
 theorem patternsOfDecl_observable
     (parameters : List TermParam) (counts : List Nat)
@@ -996,7 +1050,7 @@ theorem exists_args
       ∀ {Γ : List String} {sort : String} (pattern : Pattern),
         sizeOf pattern < bound →
         HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) →
-        isObjectPattern pattern = true →
+        isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
         ∃ term : Term (signature language) Γ sort, toPattern term = pattern) :
     (parameters : List TermParam) →
     (allBound : ∀ parameter ∈ parameters, (bindingDecl? parameter).isSome) →
@@ -1006,14 +1060,15 @@ theorem exists_args
       argumentPatterns parameters) →
     (smaller : ∀ pattern ∈ argumentPatterns, sizeOf pattern < bound) →
     (objects : ∀ pattern ∈ argumentPatterns, isObjectPattern pattern = true) →
+    (canonicals : ∀ pattern ∈ argumentPatterns, pattern.hasCanonicalBinderMetadata = true) →
     ∃ occurrence : Occurrence parameters,
       ∃ arguments : Args (signature language) (slots parameters occurrence.counts) Γ,
         patternsOf parameters occurrence.counts arguments = argumentPatterns
-  | [], _, _, _, typed, _, _ => by
+  | [], _, _, _, typed, _, _, _ => by
       cases typed
       exact ⟨{ counts := [], length_eq := rfl, fixed := by intro _ _; simp [List.getD] },
         .nil, rfl⟩
-  | parameter :: parameters, allBound, Γ, argumentPatterns, typed, smaller, objects => by
+  | parameter :: parameters, allBound, Γ, argumentPatterns, typed, smaller, objects, canonicals => by
       have ok := allBound parameter (List.mem_cons_self)
       cases inFragment_of_isSome ok with
       | simple _ sort =>
@@ -1027,13 +1082,14 @@ theorem exists_args
                   obtain ⟨term, printed⟩ :=
                     recurse (Γ := Γ) (sort := sort) argument
                       (smaller argument (List.mem_cons_self)) argumentTyped
-                      (objects argument (List.mem_cons_self))
+                      (objects argument (List.mem_cons_self)) (canonicals argument (List.mem_cons_self))
                   obtain ⟨tail, rest, restPrinted⟩ :=
                     exists_args recurse parameters
                       (fun parameter member => allBound parameter (List.mem_cons_of_mem _ member))
                       argumentPatterns restTyped
                       (fun pattern member => smaller pattern (List.mem_cons_of_mem _ member))
                       (fun pattern member => objects pattern (List.mem_cons_of_mem _ member))
+                      (fun pattern member => canonicals pattern (List.mem_cons_of_mem _ member))
                   refine ⟨Occurrence.cons 0 (by intro; rfl) tail, .cons term rest, ?_⟩
                   unfold patternsOf
                   simp only [Occurrence.cons, slots, slotBinders, patternsOfDecl, printArgument,
@@ -1046,9 +1102,10 @@ theorem exists_args
               | cons representation expectedType argumentTyped restTyped =>
                   simp only [parameterType?, Option.some.injEq] at expectedType
                   subst expectedType
-                  obtain ⟨body, rfl⟩ :=
+                  obtain ⟨label, body, rfl⟩ :=
                     (matchesParameterRepresentation_abstractionNamed_iff _ _ _ argument).mp
                       representation
+                  obtain ⟨rfl, bodyCanonical⟩ := lambda_canonical_iff.mp (canonicals _ List.mem_cons_self)
                   cases argumentTyped with
                   | lambda bodyTyped =>
                       have bodySmall : sizeOf body < bound := by
@@ -1060,7 +1117,7 @@ theorem exists_args
                         simpa [isObjectPattern] using object
                       obtain ⟨term, printed⟩ :=
                         recurse (Γ := domain :: Γ) (sort := bodySort) body bodySmall bodyTyped
-                          bodyObject
+                          bodyObject bodyCanonical
                       obtain ⟨tail, rest, restPrinted⟩ :=
                         exists_args recurse parameters
                           (fun parameter member =>
@@ -1068,6 +1125,7 @@ theorem exists_args
                           argumentPatterns restTyped
                           (fun pattern member => smaller pattern (List.mem_cons_of_mem _ member))
                           (fun pattern member => objects pattern (List.mem_cons_of_mem _ member))
+                          (fun pattern member => canonicals pattern (List.mem_cons_of_mem _ member))
                       refine ⟨Occurrence.cons 0 (by intro; rfl) tail, .cons term rest, ?_⟩
                       unfold patternsOf
                       simp only [Occurrence.cons, slots, slotBinders, patternsOfDecl,
@@ -1080,9 +1138,10 @@ theorem exists_args
               | cons representation expectedType argumentTyped restTyped =>
                   simp only [parameterType?, Option.some.injEq] at expectedType
                   subst expectedType
-                  obtain ⟨body, rfl⟩ :=
+                  obtain ⟨label, body, rfl⟩ :=
                     (matchesParameterRepresentation_abstractionNamed_iff _ _ _ argument).mp
                       representation
+                  obtain ⟨rfl, bodyCanonical⟩ := lambda_canonical_iff.mp (canonicals _ List.mem_cons_self)
                   cases argumentTyped with
                   | lambda bodyTyped =>
                       have bodySmall : sizeOf body < bound := by
@@ -1094,6 +1153,7 @@ theorem exists_args
                         simpa [isObjectPattern] using object
                       obtain ⟨term, printed⟩ :=
                         recurse (Γ := sort :: Γ) (sort := sort) body bodySmall bodyTyped bodyObject
+                          bodyCanonical
                       obtain ⟨tail, rest, restPrinted⟩ :=
                         exists_args recurse parameters
                           (fun parameter member =>
@@ -1101,6 +1161,7 @@ theorem exists_args
                           argumentPatterns restTyped
                           (fun pattern member => smaller pattern (List.mem_cons_of_mem _ member))
                           (fun pattern member => objects pattern (List.mem_cons_of_mem _ member))
+                          (fun pattern member => canonicals pattern (List.mem_cons_of_mem _ member))
                       refine ⟨Occurrence.cons 0 (by intro; rfl) tail, .cons term rest, ?_⟩
                       unfold patternsOf
                       simp only [Occurrence.cons, slots, slotBinders, patternsOfDecl,
@@ -1113,9 +1174,11 @@ theorem exists_args
               | cons representation expectedType argumentTyped restTyped =>
                   simp only [parameterType?, Option.some.injEq] at expectedType
                   subst expectedType
-                  obtain ⟨arity, body, rfl⟩ :=
+                  obtain ⟨arity, labels, body, rfl⟩ :=
                     (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ argument).mp
                       representation
+                  obtain ⟨rfl, bodyCanonical⟩ :=
+                    multiLambda_canonical_iff.mp (canonicals _ List.mem_cons_self)
                   cases argumentTyped with
                   | multiLambda bodyTyped =>
                       have bodySmall : sizeOf body < bound := by
@@ -1131,7 +1194,7 @@ theorem exists_args
                         simpa [typeContext, List.map_append, List.map_replicate] using bodyTyped
                       obtain ⟨term, printed⟩ :=
                         recurse (Γ := List.replicate arity sort ++ Γ) (sort := sort) body
-                          bodySmall bodyTyped' bodyObject
+                          bodySmall bodyTyped' bodyObject bodyCanonical
                       obtain ⟨tail, rest, restPrinted⟩ :=
                         exists_args recurse parameters
                           (fun parameter member =>
@@ -1139,6 +1202,7 @@ theorem exists_args
                           argumentPatterns restTyped
                           (fun pattern member => smaller pattern (List.mem_cons_of_mem _ member))
                           (fun pattern member => objects pattern (List.mem_cons_of_mem _ member))
+                          (fun pattern member => canonicals pattern (List.mem_cons_of_mem _ member))
                       refine ⟨Occurrence.cons arity (by
                           intro bad
                           cases bad) tail, .cons term rest, ?_⟩
@@ -1153,9 +1217,11 @@ theorem exists_args
               | cons representation expectedType argumentTyped restTyped =>
                   simp only [parameterType?, Option.some.injEq] at expectedType
                   subst expectedType
-                  obtain ⟨arity, body, rfl⟩ :=
+                  obtain ⟨arity, labels, body, rfl⟩ :=
                     (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ argument).mp
                       representation
+                  obtain ⟨rfl, bodyCanonical⟩ :=
+                    multiLambda_canonical_iff.mp (canonicals _ List.mem_cons_self)
                   cases argumentTyped with
                   | multiLambda bodyTyped =>
                       have bodySmall : sizeOf body < bound := by
@@ -1172,7 +1238,7 @@ theorem exists_args
                         simpa [typeContext, List.map_append, List.map_replicate] using bodyTyped
                       obtain ⟨term, printed⟩ :=
                         recurse (Γ := List.replicate arity domain ++ Γ) (sort := bodySort) body
-                          bodySmall bodyTyped' bodyObject
+                          bodySmall bodyTyped' bodyObject bodyCanonical
                       obtain ⟨tail, rest, restPrinted⟩ :=
                         exists_args recurse parameters
                           (fun parameter member =>
@@ -1180,6 +1246,7 @@ theorem exists_args
                           argumentPatterns restTyped
                           (fun pattern member => smaller pattern (List.mem_cons_of_mem _ member))
                           (fun pattern member => objects pattern (List.mem_cons_of_mem _ member))
+                          (fun pattern member => canonicals pattern (List.mem_cons_of_mem _ member))
                       refine ⟨Occurrence.cons arity (by
                           intro bad
                           cases bad) tail, .cons term rest, ?_⟩
@@ -1192,10 +1259,10 @@ theorem exists_toPattern_of_size
     (bound : Nat) → (Γ : List String) → (pattern : Pattern) → sizeOf pattern < bound →
       (sort : String) →
       HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort) →
-      isObjectPattern pattern = true →
+      isObjectPattern pattern = true → pattern.hasCanonicalBinderMetadata = true →
       ∃ term : Term (signature language) Γ sort, toPattern term = pattern
-  | 0, _, _, small, _, _, _ => absurd small (Nat.not_lt_zero _)
-  | bound + 1, Γ, pattern, small, sort, typed, objects => by
+  | 0, _, _, small, _, _, _, _ => absurd small (Nat.not_lt_zero _)
+  | bound + 1, Γ, pattern, small, sort, typed, objects, canonical => by
       cases pattern with
       | bvar index =>
           cases typed with
@@ -1216,13 +1283,16 @@ theorem exists_toPattern_of_size
                 omega
               have argumentObjects : ∀ pattern ∈ arguments, isObjectPattern pattern = true := by
                 simpa [isObjectPattern, isObjectPatternList_eq_true_iff] using objects
+              have argumentsCanonical : ∀ pattern ∈ arguments, pattern.hasCanonicalBinderMetadata = true := by
+                simpa only [Pattern.hasCanonicalBinderMetadata,
+                  Pattern.hasCanonicalBinderMetadataList_eq_true_iff] using canonical
               obtain ⟨occurrence, argumentsTerm, printed⟩ :=
                 exists_args
-                  (fun {Δ} {argumentSort} pattern smallPattern typedPattern objectPattern =>
+                  (fun {Δ} {argumentSort} pattern smallPattern typedPattern objectPattern canonicalPattern =>
                     exists_toPattern_of_size fragment bound Δ pattern smallPattern argumentSort
-                      typedPattern objectPattern)
+                      typedPattern objectPattern canonicalPattern)
                   rule.params (fragment rule member) arguments argumentsTyped smaller
-                  argumentObjects
+                  argumentObjects argumentsCanonical
               refine ⟨.op ⟨⟨rule, member, fragment rule member, ?_⟩, occurrence⟩ argumentsTerm, ?_⟩
               · rfl
               · simp [toPattern, printed]
@@ -1241,28 +1311,29 @@ theorem exists_toPattern
     (fragment : ∀ rule ∈ language.terms, BinderRule rule)
     {Γ : List String} (pattern : Pattern) (sort : String)
     (typed : HasType language FreeTypeContext.empty (typeContext Γ) pattern (.base sort))
-    (objects : isObjectPattern pattern = true) :
+    (objects : isObjectPattern pattern = true) (canonical : pattern.hasCanonicalBinderMetadata = true) :
     ∃ term : Term (signature language) Γ sort, toPattern term = pattern :=
   exists_toPattern_of_size fragment (sizeOf pattern + 1) Γ pattern (Nat.lt_succ_self _)
-    sort typed objects
+    sort typed objects canonical
 
 /-- In a language whose constructors lie in the binder fragment and whose labels
-are distinct, the closed object patterns typed at a base sort are the closed
-binding terms of that fragment. -/
+are distinct, the closed object patterns typed at a base sort, without binder
+labels, are the closed binding terms of that fragment. -/
 noncomputable def closedPatternEquiv
     (fragment : ∀ rule ∈ language.terms, BinderRule rule)
     (labels : (language.terms.map (·.label)).Nodup) (sort : String) :
     Term (signature language) [] sort ≃
       {pattern : Pattern //
         HasType language FreeTypeContext.empty [] pattern (.base sort) ∧
-          isObjectPattern pattern = true} :=
+          isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true} :=
   Equiv.ofBijective
-    (fun term => ⟨toPattern term, toPattern_hasType term, toPattern_isObjectPattern term⟩)
+    (fun term => ⟨toPattern term, toPattern_hasType term, toPattern_isObjectPattern term,
+      toPattern_hasCanonicalBinderMetadata term⟩)
     ⟨fun left right same =>
         toPattern_injective labels left right (congrArg Subtype.val same),
       fun pattern => by
         obtain ⟨term, printed⟩ :=
-          exists_toPattern (Γ := []) fragment pattern.1 sort pattern.2.1 pattern.2.2
+          exists_toPattern (Γ := []) fragment pattern.1 sort pattern.2.1 pattern.2.2.1 pattern.2.2.2
         exact ⟨term, Subtype.ext printed⟩⟩
 
 /-- Those patterns are the free-monad trees of the fragment's polynomial at the
@@ -1273,7 +1344,7 @@ noncomputable def closedPatternFreeEquiv
     (labels : (language.terms.map (·.label)).Nodup) (sort : String) :
     {pattern : Pattern //
         HasType language FreeTypeContext.empty [] pattern (.base sort) ∧
-          isObjectPattern pattern = true} ≃
+          isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true} ≃
       IFreeM (polynomial (signature language)) (Vars (signature language)) ([], sort) :=
   (closedPatternEquiv fragment labels sort).symm.trans
     (termEquiv (signature language) [] sort)

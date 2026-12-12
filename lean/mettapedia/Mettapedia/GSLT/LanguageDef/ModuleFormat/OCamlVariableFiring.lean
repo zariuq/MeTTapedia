@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableReadback
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
 
 /-! Actual variable-lookup receipts select precisely the source environment
 entry and return its encoded value, with the full continuation retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

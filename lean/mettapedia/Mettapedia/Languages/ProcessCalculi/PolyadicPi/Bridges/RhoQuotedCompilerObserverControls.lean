@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelTest
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelTest
 
 /-!
 # Quoted implementation code is outside the public-channel observer contract
@@ -11,6 +13,9 @@ answers this test and the inaction quote cannot answer it under any actual
 equation-saturated firing. This is a boundary for observing compiler code,
 not a claim about unrestricted lambda contextual equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

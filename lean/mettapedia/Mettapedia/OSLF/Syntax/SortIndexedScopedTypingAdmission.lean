@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.AdmittedJudgmentRulePresentation
-import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.Syntax.AdmittedJudgmentRulePresentation
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Endpoint-typed refinement of the authored scoped rule algebra
@@ -19,6 +21,9 @@ The fixed `resultType` is the homogeneous fragment used by the authored
 lambda control. A general multi-sort presentation must retain each
 premise's own result sort in its child judgment before using this criterion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

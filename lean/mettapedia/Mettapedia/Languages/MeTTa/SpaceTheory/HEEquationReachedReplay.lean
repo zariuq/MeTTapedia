@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedPortReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedPortReplay
 
 /-! Use a checked fresh-name orbit to enter the exact raw records of a
 source equation frontier. Published answers and saved continuations are
 protected by one name choice for the whole batch. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,9 +117,25 @@ theorem select_frontier (code : Presentation Context World) (source : Provider C
   obtain ⟨names, fixed, base, listed, related⟩ := HEEquationOrbitPort.compile_covers catalogue legal
   have keep : Fixes fence names := fun name seen => fixed name
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ seen)))
-  have exactShape : List.Forall₂ WorkAgrees base.val (work.map (EquationWork.rename names)) :=
+  have agreed : List.Forall₂ WorkAgrees base.val (work.map (EquationWork.rename names)) :=
     MachineReports.UpToRenaming.forall₂_symm_of (fun _ _ same =>
       ⟨same.position.symm, same.left.symm, same.right.symm, same.pattern.symm, same.body.symm, same.bindings.symm⟩) related
+  have heForm : ∀ job ∈ work.map (EquationWork.rename names),
+      Spec.Match.SolutionTheory.HEAssignmentsNonVariable job.bindings := by
+    intro job member
+    obtain ⟨original, present, rfl⟩ := List.mem_map.mp member
+    obtain ⟨_, occurrence⟩ := legal.occurrence present
+    exact Spec.Eval.Steps.HEMergeRel.nonVariable_rename names occurrence.result.1.nonVariable
+  have pairing : ∀ {xs ys : List EquationWork}, List.Forall₂ WorkAgrees xs ys →
+      (∀ job ∈ ys, Spec.Match.SolutionTheory.HEAssignmentsNonVariable job.bindings) →
+      List.Forall₂ HEEquationRecordSelection.Reselected xs ys := by
+    intro xs ys paired shapes
+    induction paired with
+    | nil => exact .nil
+    | cons here _ ih =>
+        exact .cons ⟨here, shapes _ List.mem_cons_self⟩
+          (ih fun job member => shapes job (List.mem_cons_of_mem _ member))
+  have exactShape := pairing agreed heForm
   obtain ⟨index, atIndex⟩ := List.mem_iff_getElem?.mp listed
   obtain ⟨recordFuel, selected⟩ := HEEquationRecordSelection.select_eventually p input base exactShape
   let fuel := budget + recordFuel

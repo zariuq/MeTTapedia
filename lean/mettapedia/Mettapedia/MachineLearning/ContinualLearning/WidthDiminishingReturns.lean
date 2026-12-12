@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Width scaling and diminishing returns in continual learning
@@ -22,6 +24,8 @@ empirical fit. The results below apply only after those quantities have been
 bound to a positive coefficient and exponent independent of the compared
 widths.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

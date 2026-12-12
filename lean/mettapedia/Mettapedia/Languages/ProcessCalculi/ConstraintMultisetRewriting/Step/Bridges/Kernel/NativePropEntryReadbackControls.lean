@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativePropEntryReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativePropEntryReadback
+public import Mettapedia.Data.BitVec.Bytes
 
 /-!
 # Public-caller byte observations and complete proposition-rule controls
@@ -7,6 +10,8 @@ The positive uses the existing public entry, whose premise has only twenty-four
 backed bytes and whose old output is absent. No memory map is copied or changed.
 Mode provenance remains a source declaration, without an issuer certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,18 +32,6 @@ def values (field : Word) : Key → Word
   | .byte location => if inside : location - 12288 < 24 then
       (X86OutputCapture.Controls.fixturePremiseByte field ⟨location - 12288,inside⟩).zeroExtend 64 else 0
 
-theorem physical_low (base byte : Nat) (small : base + byte < 2 ^ 47) :
-    X86CanonicalSpan.physicalKey (BitVec.ofNat 64 base + BitVec.ofNat 64 byte) = base + byte := by
-  rw [← BitVec.ofNat_add]
-  have bounded : base + byte < 2 ^ 64 := by omega
-  have natValue : (BitVec.ofNat 64 (base + byte)).toNat = base + byte := by
-    rw [BitVec.toNat_ofNat,Nat.mod_eq_of_lt bounded]
-  have signed : (BitVec.ofNat 64 (base + byte)).toInt = ((base + byte : Nat) : Int) := by
-    rw [X86CanonicalSpan.low_toInt _ (by rw [natValue]; exact small),natValue]
-  unfold X86CanonicalSpan.physicalKey X86CanonicalSpan.narrow
-  rw [signed]
-  simpa only [address,Nat.cast_add] using X86OutputCapture.Controls.positive_address base byte small
-
 theorem field_known (state : State) (frame value : Word) (offset : Nat)
     (frameKnown : lookup state 7 = some frame)
     (wordKnown : wordAt? (memory state) (frame + BitVec.ofNat 64 offset) = some value) :
@@ -51,7 +44,7 @@ theorem descriptor_zero (field : Word) :
     wordAt? (memory (entry field).state) (8192#64) = some (12288#64) := by
   apply wordAt?_known _ _ _ (by decide)
   intro byte within
-  rw [physical_low 8192 byte (by omega)]
+  rw [X86CanonicalSpan.physical_low 8192 byte (by omega)]
   have got := (entry field).data.premiseFacts.baseBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8192#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8192#48) byte = 8192 + byte from
@@ -62,7 +55,7 @@ theorem descriptor_eight (field : Word) :
     wordAt? (memory (entry field).state) (8200#64) = some (32#64) := by
   apply wordAt?_known _ _ _ (by decide)
   intro byte within
-  rw [physical_low 8200 byte (by omega)]
+  rw [X86CanonicalSpan.physical_low 8200 byte (by omega)]
   have got := (entry field).data.premiseFacts.lengthBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8200#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8200#48) byte = 8200 + byte from
@@ -73,7 +66,7 @@ theorem descriptor_sixteen (field : Word) :
     wordAt? (memory (entry field).state) (8208#64) = some (16384#64) := by
   apply wordAt?_known _ _ _ (by decide)
   intro byte within
-  rw [physical_low 8208 byte (by omega)]
+  rw [X86CanonicalSpan.physical_low 8208 byte (by omega)]
   have got := (entry field).data.outputFacts.baseBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8208#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8208#48) byte = 8208 + byte from
@@ -84,7 +77,7 @@ theorem descriptor_twentyfour (field : Word) :
     wordAt? (memory (entry field).state) (8216#64) = some (32#64) := by
   apply wordAt?_known _ _ _ (by decide)
   intro byte within
-  rw [physical_low 8216 byte (by omega)]
+  rw [X86CanonicalSpan.physical_low 8216 byte (by omega)]
   have got := (entry field).data.outputFacts.lengthBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8216#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8216#48) byte = 8216 + byte from
@@ -121,26 +114,17 @@ theorem known (field : Word) :
     have backing := (observations field).premiseBytes ⟨offset,within⟩
     have present : memory (entry field).state (X86CanonicalSpan.physicalKey (BitVec.ofNat 64 (12288 + offset))) =
         some (X86OutputCapture.Controls.fixturePremiseByte field ⟨offset,within⟩) := by
-      rw [BitVec.ofNat_add,physical_low 12288 offset (by omega)]
+      rw [BitVec.ofNat_add,X86CanonicalSpan.physical_low 12288 offset (by omega)]
       exact backing
     have actual := readback_byte_known declaredModes (entry field).state (12288 + offset) _ bounded canonical present
     simpa only [values,show (12288#64).toNat = 12288 from rfl,Nat.add_sub_cancel_left,
-      dif_pos within] using actual
+      dite_eq_left within] using actual
 
 theorem span_bounds (base size location : Nat) (small : base + size < 2 ^ 47)
     (member : location ∈ spanReads (BitVec.ofNat 64 base) size) : base ≤ location ∧ location < base + size := by
   obtain ⟨byte,within,rfl⟩ := Finset.mem_image.mp member
   have within := Finset.mem_range.mp within
-  rw [physical_low base byte (by omega)]
-  omega
-
-theorem written_bounds (pointer : BitVec 48) (base size location : Nat) (same : pointer.toInt = base)
-    (small : base + size < 2 ^ 47) (member : location ∈ X86WriteWords.written pointer (List.range size)) :
-    base ≤ location ∧ location < base + size := by
-  obtain ⟨byte,within,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp member)
-  have within := List.mem_range.mp within
-  unfold X86WriteWords.physicalAddress
-  rw [same,X86OutputCapture.Controls.positive_address base byte (by omega)]
+  rw [X86CanonicalSpan.physical_low base byte (by omega)]
   omega
 
 theorem protected_bounds (field : Word) (location : Nat) (member : location ∈ protectedReads 4096 (values field)) :
@@ -160,9 +144,9 @@ theorem protected_bounds (field : Word) (location : Nat) (member : location ∈ 
 theorem receipt_bounds (field : Word) (location : Nat) (member : location ∈ X86OutputCapture.receiptWrites (entry field).receipt) :
     8336 ≤ location ∧ location < 8352 := by
   rcases Finset.mem_union.mp member with status | result
-  · have := written_bounds (8336#48) 8336 8 location rfl (by decide) status
+  · have := X86WriteWords.written_bounds (8336#48) 8336 8 location rfl (by decide) status
     omega
-  · have := written_bounds (8344#48) 8344 8 location rfl (by decide) result
+  · have := X86WriteWords.written_bounds (8344#48) 8344 8 location rfl (by decide) result
     omega
 
 theorem stack_bounds (field : Word) (location : Nat) (member : location ∈ stackReads (entry field).caller) :
@@ -188,7 +172,7 @@ theorem stack_bounds (field : Word) (location : Nat) (member : location ∈ stac
 theorem receipt_word_bounds (field : Word) (location : Nat)
     (member : location ∈ X86AllowanceCall.receiptBytes (entry field).caller.fuel.receiptAddress) :
     8360 ≤ location ∧ location < 8368 :=
-  written_bounds (8360#48) 8360 8 location rfl (by decide) member
+  X86WriteWords.written_bounds (8360#48) 8360 8 location rfl (by decide) member
 
 theorem budget_bounds (field : Word) (location : Nat) (member : location ∈ budgetReads (entry field).caller) :
     8352 ≤ location ∧ location < 8360 := by
@@ -225,15 +209,15 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
     intro location member collision
     have low := protected_bounds field location member
     rcases Finset.mem_union.mp collision with five | sixth
-    · have high := written_bounds (32728#48) 32728 40 location rfl (by decide) five
+    · have high := X86WriteWords.written_bounds (32728#48) 32728 40 location rfl (by decide) five
       omega
-    · have high := written_bounds (32720#48) 32720 8 location rfl (by decide) sixth
+    · have high := X86WriteWords.written_bounds (32720#48) 32720 8 location rfl (by decide) sixth
       omega
   outputApart := by
     apply Finset.disjoint_left.mpr
     intro location member collision
     have low := protected_bounds field location member
-    have high := written_bounds (16384#48) 16384 32 location rfl (by decide) collision
+    have high := X86WriteWords.written_bounds (16384#48) 16384 32 location rfl (by decide) collision
     omega
   receiptApart := by
     apply Finset.disjoint_left.mpr
@@ -245,7 +229,7 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
       rw [show ((address (4096 : Int) byte).signExtend 52).toNat = 4096 + byte from
         X86OutputCapture.Controls.positive_address 4096 byte (by omega)] at bounds
       omega
-    · have output := written_bounds (16384#48) 16384 32 location rfl (by decide) output
+    · have output := X86WriteWords.written_bounds (16384#48) 16384 32 location rfl (by decide) output
       omega
   stackApart := by
     apply Finset.disjoint_left.mpr
@@ -253,7 +237,7 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
     have high := stack_bounds field location member
     rcases Finset.mem_union.mp collision with written | receiptWord
     · rcases Finset.mem_union.mp written with output | receipt
-      · have low := written_bounds (16384#48) 16384 32 location rfl (by decide) output
+      · have low := X86WriteWords.written_bounds (16384#48) 16384 32 location rfl (by decide) output
         omega
       · have low := receipt_bounds field location receipt
         omega
@@ -270,7 +254,7 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
         rw [show ((address (4096 : Int) byte).signExtend 52).toNat = 4096 + byte from
           X86OutputCapture.Controls.positive_address 4096 byte (by omega)] at bounds
         omega
-      · have output := written_bounds (16384#48) 16384 32 location rfl (by decide) output
+      · have output := X86WriteWords.written_bounds (16384#48) 16384 32 location rfl (by decide) output
         omega
     · have low := receipt_bounds field location receipt
       omega
@@ -279,7 +263,7 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
     intro location member collision
     have bounds := budget_bounds field location member
     rcases Finset.mem_union.mp collision with output | receipt
-    · have output := written_bounds (16384#48) 16384 32 location rfl (by decide) output
+    · have output := X86WriteWords.written_bounds (16384#48) 16384 32 location rfl (by decide) output
       omega
     · have low := receipt_bounds field location receipt
       omega
@@ -292,42 +276,31 @@ theorem input_bytes (field : Word) (byte : Fin 24) :
     (input field).bytes byte = X86OutputCapture.Controls.fixturePremiseByte field byte := by
   rw [EntryReadback.bytes,input_values]
   change ((values field (.byte (12288 + byte.val))).extractLsb' 0 8) = _
-  simp only [values,Nat.add_sub_cancel_left,dif_pos byte.isLt,X86MemoryReadback.byte_extract]
-
-theorem eq_of_bytes {count : Nat} (left right : BitVec (8 * count))
-    (same : ∀ byte : Fin count, left.extractLsb' (8 * byte.val) 8 = right.extractLsb' (8 * byte.val) 8) :
-    left = right := by
-  apply BitVec.eq_of_getLsbD_eq
-  intro bit within
-  have quotient : bit / 8 < count := by omega
-  have remainder : bit % 8 < 8 := Nat.mod_lt _ (by decide)
-  have coordinate : 8 * (bit / 8) + bit % 8 = bit := by omega
-  have equal := congrArg (fun value : BitVec 8 => value.getLsbD (bit % 8)) (same ⟨bit / 8,quotient⟩)
-  simpa only [BitVec.getLsbD_extractLsb',remainder,decide_true,Bool.true_and,coordinate] using equal
+  simp only [values,Nat.add_sub_cancel_left,dite_eq_left byte.isLt,X86MemoryReadback.byte_extract]
 
 theorem decoded_tag (field : Word) : decodeTag (input field).bytes = (6661#32) := by
-  apply eq_of_bytes (count := 4)
+  apply BitVec.eq_of_bytes (count := 4)
   intro byte
   rw [decodeTag_byte,input_bytes]
   change (if byte.val < 4 then (6661#32).extractLsb' (8 * byte.val) 8 else
     if byte.val < 8 then 0 else if byte.val < 16 then field.extractLsb' (8 * (byte.val - 8)) 8 else 0) = _
-  rw [if_pos byte.isLt]
+  rw [ite_eq_left byte.isLt]
 
 theorem decoded_field (field : Word) : decodeField (input field).bytes = field := by
-  apply eq_of_bytes (count := 8)
+  apply BitVec.eq_of_bytes (count := 8)
   intro byte
   rw [decodeField,decodeWord_byte,input_bytes]
   change (if 8 + byte.val < 4 then (6661#32).extractLsb' (8 * (8 + byte.val)) 8 else
     if 8 + byte.val < 8 then 0 else if 8 + byte.val < 16 then field.extractLsb' (8 * ((8 + byte.val) - 8)) 8 else 0) = _
-  rw [if_neg (by omega),if_neg (by omega),if_pos (by have := byte.isLt; omega),Nat.add_sub_cancel_left]
+  rw [ite_eq_right (by omega),ite_eq_right (by omega),ite_eq_left (by have := byte.isLt; omega),Nat.add_sub_cancel_left]
 
 theorem decoded_level (field : Word) : decodeLevel (input field).bytes = (0#64) := by
-  apply eq_of_bytes (count := 8)
+  apply BitVec.eq_of_bytes (count := 8)
   intro byte
   rw [decodeLevel,decodeWord_byte,input_bytes]
   change (if 16 + byte.val < 4 then (6661#32).extractLsb' (8 * (16 + byte.val)) 8 else
     if 16 + byte.val < 8 then 0 else if 16 + byte.val < 16 then field.extractLsb' (8 * ((16 + byte.val) - 8)) 8 else 0) = _
-  rw [if_neg (by omega),if_neg (by omega),if_neg (by omega),BitVec.extractLsb'_zero]
+  rw [ite_eq_right (by omega),ite_eq_right (by omega),ite_eq_right (by omega),BitVec.extractLsb'_zero]
   rfl
 
 /-- The decoded same public fixture earns the complete successful caller result. -/
@@ -361,12 +334,12 @@ theorem public_call (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
   rw [decoded_tag,decoded_field,decoded_level] at rule
   rw [decoded_field] at bytes
   have accepts : X86PropRefinement.accepts (6661#32) (0#64) := ⟨rfl,rfl⟩
-  have valueOne : lookup after 0 = some (1#64) := by simpa only [X86PropRefinement.answer,if_pos accepts] using value
+  have valueOne : lookup after 0 = some (1#64) := by simpa only [X86PropRefinement.answer,ite_eq_left accepts] using value
   refine ⟨body,after,?_,?_,rule,valueOne,bytes valueOne,?_,?_,published,image⟩
-  · simpa only [X86PropRefinement.callSteps,if_pos accepts] using run
-  · simpa only [X86PropRefinement.effects,if_pos accepts,input_caller,input_receipt] using correct
-  · simpa only [X86PropRefinement.answer,if_pos accepts,input_receipt] using status
-  · simpa only [X86PropRefinement.answer,if_pos accepts,input_receipt] using result
+  · simpa only [X86PropRefinement.callSteps,ite_eq_left accepts] using run
+  · simpa only [X86PropRefinement.effects,ite_eq_left accepts,input_caller,input_receipt] using correct
+  · simpa only [X86PropRefinement.answer,ite_eq_left accepts,input_receipt] using status
+  · simpa only [X86PropRefinement.answer,ite_eq_left accepts,input_receipt] using result
 
 theorem high_bit_call (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) :
@@ -425,7 +398,7 @@ theorem no_old_output_readback (field : Word) (byte : Fin 32) :
     ¬ ∃ value, readback declaredModes (entry field).state (.byte (16384 + byte.val)) = some value := by
   rintro ⟨value,knownByte⟩
   obtain ⟨_,_,actual,present,_⟩ := X86MemoryReadback.byte_observed declaredModes (entry field).state _ value knownByte
-  rw [BitVec.ofNat_add,physical_low 16384 byte.val (by have := byte.isLt; omega)] at present
+  rw [BitVec.ofNat_add,X86CanonicalSpan.physical_low 16384 byte.val (by have := byte.isLt; omega)] at present
   change (entry field).state.mem.get? (16384 + byte.val) = some actual at present
   rw [old_output_is_absent field byte] at present
   cases present
@@ -440,10 +413,10 @@ def levelWindow (level : Word) (byte : Fin 24) : BitVec 8 :=
   if byte.val < 16 then 0 else level.extractLsb' (8 * (byte.val - 16)) 8
 
 theorem levelWindow_decoded (level : Word) : decodeLevel (levelWindow level) = level := by
-  apply eq_of_bytes (count := 8)
+  apply BitVec.eq_of_bytes (count := 8)
   intro byte
   rw [decodeLevel,decodeWord_byte]
-  simp only [levelWindow,show ¬16 + byte.val < 16 by omega,if_false,Nat.add_sub_cancel_left]
+  simp only [levelWindow,show ¬16 + byte.val < 16 by omega,ite_false,Nat.add_sub_cancel_left]
 
 /-- A codec/source-guard control, without an invented nonzero-level native fixture. -/
 theorem full_high_level_refused (field : Word) (conclusion : RuleTable.Tuple) :

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # The worklist driver: soundness, no lost solution, progress and fragment completeness
@@ -31,6 +33,8 @@ the original store:
   never `refuted`, and a solvable store, in particular one whose non-pattern equations have
   solutions, is never refuted (`readout_eq_refuted`, `drive_not_refuted_of_solvable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

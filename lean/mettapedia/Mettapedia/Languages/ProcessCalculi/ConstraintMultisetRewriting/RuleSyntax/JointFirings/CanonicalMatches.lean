@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricReselection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricIncidence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFinite
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricReselection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricIncidence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFinite
 
 /-!
 # Ordered representatives of admitted symmetric CMR matches
@@ -10,6 +12,8 @@ one-match judgments after tells. Normalization sorts only assignments within
 identical-pattern groups. Rule-name quotienting is a separate part of class
 identity; ordering alone does not canonicalize different local-name spellings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,10 +43,11 @@ private theorem rezip (pairs : List (Term signature × O)) (patterns : List (Ter
   exact List.map_id pairs
 
 def normalizeFiring {a : PUnit} (f : Firing O (ext (FirstOrder.action signature)) P a) :
-    Option (Firing O (ext (FirstOrder.action signature)) P a) := do
-  let takes ← normalize f.rule.body.take (f.rule.body.take.zip f.selection.taken : List (Term signature × O))
-  let reads ← normalize f.rule.body.read (f.rule.body.read.zip f.selection.read : List (Term signature × O))
-  pure (reselect f (takes.map Prod.snd) (reads.map Prod.snd))
+    Option (Firing O (ext (FirstOrder.action signature)) P a) :=
+  (normalize f.rule.body.take (f.rule.body.take.zip f.selection.taken : List (Term signature × O))).bind
+    fun takes =>
+      (normalize f.rule.body.read (f.rule.body.read.zip f.selection.read : List (Term signature × O))).bind
+        fun reads => some (reselect f (takes.map Prod.snd) (reads.map Prod.snd))
 
 theorem normalizeFiring_correct (s : State (Terms (Term signature)) O)
     (f : Firing O (ext (FirstOrder.action signature)) P s.frame)
@@ -75,8 +80,7 @@ theorem normalizeFiring_correct (s : State (Terms (Term signature)) O)
   refine ⟨reselect f (takes.map Prod.snd) (reads.map Prod.snd), ?_,
     (reselect_admitted_iff s f _ _ takeSelection readSelection takesPerm readsPerm).mp admitted,
     (reselect_key f _ _ takesPerm readsPerm).symm, rfl, ?_, ?_⟩
-  · simp only [normalizeFiring, takeRun, readRun, pure, Pure.pure]
-    rfl
+  · simp only [normalizeFiring, takeRun, readRun, Option.bind_some]
   · change StrictlyOrdered (f.rule.body.take.zip (takes.map Prod.snd))
     rw [takesZip]
     exact strict_of_distinct takes takeOrdered (takeSelection.nodup_iff.mp admitted.1.2.1)

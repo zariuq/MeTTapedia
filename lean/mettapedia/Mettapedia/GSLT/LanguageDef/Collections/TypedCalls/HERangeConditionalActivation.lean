@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProgram
 
 /-!
 # Undefined-demanded conditional selection in recursive range
@@ -7,6 +9,8 @@ Superpose emits its recursive child under Undefined. The standard-if range
 variable therefore remains unvalued at selection; a second fresh operator
 instance merely joins its class. No Number premise is inserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Session.ProofStore
-import Mettapedia.Languages.MM0.MeTTa.Data.VectorInitialization
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Session.ProofStore
+public import Mettapedia.Languages.MM0.MeTTa.Data.VectorInitialization
 
 /-!
 # Chronological sharing in the retained MM0 source
@@ -8,6 +10,9 @@ A saved initializer carries a supplied witness and an optional expected
 conclusion. The witness computes its actual conclusion before this expectation
 is checked. Absence of an expectation never bypasses the witness check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,24 +36,24 @@ structure Entry where
 def entryValue (entry : Entry) : Atom :=
   .expression [.symbol "MM0:Saved", ProofResults.resultValue entry.expected, Proof.witnessValue entry.witness]
 
-private def equation : SpaceSemantics.Equation := (serviceSource.program.equations.take 2)[1]'(by decide)
-private def loopBody : Atom :=
+def equation : SpaceSemantics.Equation := (serviceSource.program.equations.take 2)[1]'(by decide)
+def loopBody : Atom :=
   match equation.body with
   | .expression [_, _, yes, _] => yes
   | _ => .expression []
-private def entryBody : Atom :=
+def entryBody : Atom :=
   match loopBody with
   | .expression [_, _, _, body] => body
   | _ => .expression []
-private def answerBody : Atom :=
+def answerBody : Atom :=
   match entryBody with
   | .expression [_, _, _, body] => body
   | _ => .expression []
-private def answerCases : SpaceSemantics.Cases :=
+def answerCases : SpaceSemantics.Cases :=
   match answerBody with
   | .expression [_, _, .expression rows] => (readCases rows).getD []
   | _ => []
-private def checkedBody : Atom := (answerCases[0]'(by decide)).2
+def checkedBody : Atom := (answerCases[0]'(by decide)).2
 
 /-- This is the condition read from the actual shared-entry function. -/
 def expectedGuard : Atom :=
@@ -175,7 +180,7 @@ theorem Checked.derives {tables : Proof.Tables} {context : Context} {root : Proo
         subst fact
         exact given.derives
 
-private def environment (tables : Proof.Tables) (context : Context) (saved : List Entry)
+def environment (tables : Proof.Tables) (context : Context) (saved : List Entry)
     (index : Nat) (root : ProofWitness) (claim : Preterm) : Subst :=
   [("claim", Data.preterm claim), ("root", Proof.witnessValue root), ("index", natural index),
    ("saved", .expression (saved.map entryValue)), ("hyps", Proof.hypothesesValue tables),
@@ -519,7 +524,7 @@ theorem loop_returns (tables : Proof.Tables) (context : Context) (processed rema
 
 private def sharedEquation : SpaceSemantics.Equation := serviceSource.program.equations[0]'(by decide)
 
-private def sharedEnvironment (tables : Proof.Tables) (context : Context) (saved : List Entry)
+def sharedEnvironment (tables : Proof.Tables) (context : Context) (saved : List Entry)
     (root : ProofWitness) (claim : Preterm) : Subst :=
   [("claim", Data.preterm claim), ("root", Proof.witnessValue root), ("saved", .expression (saved.map entryValue)),
    ("hyps", ListSubstitution.expressionsValue tables.values), ("ctx", Data.context context),
@@ -618,7 +623,7 @@ theorem returns (tables : Proof.Tables) (context : Context) (saved : List Entry)
   · intro other notCache notProofs
     rw [othersAfter other notCache notProofs, othersInitialized other notProofs]
 
-private def requestEnvironment (tables : Proof.Tables) (context : Context) (saved : List Entry)
+def requestEnvironment (tables : Proof.Tables) (context : Context) (saved : List Entry)
     (root : ProofWitness) (claim : Preterm) : Subst :=
   ("saved", ListAccess.listValue (saved.map entryValue)) :: sharedEnvironment tables context saved root claim
 

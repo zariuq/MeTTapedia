@@ -1,0 +1,16 @@
+Module RecursiveSteps {
+  Theory Context() {
+    Types { Term; }
+    Terms {
+      "Leaf" . |- "leaf" : Term;
+      "Ok" . |- "ok" : Term;
+      "Wrap" . x:Term |- "wrap" x : Term;
+    }
+    Equations {}
+    Rewrites {
+      Finish : "Leaf" ~> "Ok";
+      InWrap : if x ~> y then "Wrap"(x) ~> "Wrap"(y);
+    }
+  }
+  theory Context()
+}

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
 
 /-!
 # The classification of fragment equations
@@ -21,6 +23,8 @@ store whose sides are normal, as every prepared store is, the fragment's conditi
 classification's sides: **no fragment equation has a metavariable spine that is not a Miller pattern, and its
 annotations are equal types** (`equationClass_fragment`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

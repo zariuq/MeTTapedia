@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Nodup
-import Mettapedia.OSLF.Framework.DisplayedRewriteSiteEnumeration
-import Mettapedia.OSLF.Framework.SelectedModalNaming
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.OSLF.Framework.DisplayedRewriteSiteEnumeration
+public import Mettapedia.OSLF.Framework.SelectedModalNaming
 
 /-!
 # Selected-site unary modal-signature skeleton
@@ -21,6 +23,9 @@ every prior declaration and name in place.  Per-carrier sort formers such as
 `*^T` and `□^T` are a distinct generated family and are not conflated with
 these contextual modalities.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

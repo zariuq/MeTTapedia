@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ProbeAssayRounds
+module
+
+public import Mettapedia.GSLT.Causality.ProbeAssayRounds
 
 /-!
 # Sequential campaigns retaining actual paid probe paths
@@ -13,6 +15,8 @@ These are sequential protocol rounds with explicitly supplied initial
 requests and offers. No claim identifies their setup with an uncharged
 rewrite of one closed world, or supplies an external environment response.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

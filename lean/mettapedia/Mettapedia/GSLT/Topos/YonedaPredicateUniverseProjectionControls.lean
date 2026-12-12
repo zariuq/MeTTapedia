@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateUniverseProjection
-import Mettapedia.GSLT.Topos.YonedaPredicateUniverseControls
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateUniverseProjection
+public import Mettapedia.GSLT.Topos.YonedaPredicateUniverseControls
 
 /-!
 # Original mixed-universe Cartesian and closed projection controls
@@ -11,6 +13,9 @@ pulling the predicate back along the identity still rejects the identity.
 The exponential comparison is invertible at these original endpoints,
 and its evaluation equation retains the actual chosen evaluation map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -101,13 +106,13 @@ theorem original_exponential_comparison_invertible :
     IsIso ((expComparison (Original.projection Diagrams) positive).natTrans.app unrestricted) :=
   inferInstance
 
-private def comparison (A B : Original Diagrams) :
+def comparison (A B : Original Diagrams) :
     (Original.projection Diagrams).obj ((ihom A).obj B) ⟶
       (ihom ((Original.projection Diagrams).obj A)).obj
         ((Original.projection Diagrams).obj B) := by
   exact (expComparison (Original.projection Diagrams) A).natTrans.app B
 
-private def targetEvaluation (A B : Original Diagrams) :
+def targetEvaluation (A B : Original Diagrams) :
     (Original.projection Diagrams).obj A ⊗
         (ihom ((Original.projection Diagrams).obj A)).obj
           ((Original.projection Diagrams).obj B) ⟶
@@ -115,7 +120,7 @@ private def targetEvaluation (A B : Original Diagrams) :
   exact (ihom.ev ((Original.projection Diagrams).obj A)).app
     ((Original.projection Diagrams).obj B)
 
-private def sourceEvaluation (A B : Original Diagrams) : A ⊗ (ihom A).obj B ⟶ B := by
+def sourceEvaluation (A B : Original Diagrams) : A ⊗ (ihom A).obj B ⟶ B := by
   exact (ihom.ev A).app B
 
 theorem original_exponential_evaluation (A B : Original Diagrams) :

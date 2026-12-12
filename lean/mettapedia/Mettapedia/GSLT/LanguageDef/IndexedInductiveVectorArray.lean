@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSelectedTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSelectedTyping
+
+@[expose] public section
 
 /-!
 # Retained arrays for the authored indexed vector family
@@ -220,3 +224,5 @@ theorem compiled_selected_contract (term : Tower.Tm 0)
 #print axioms compiled_contract
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.VectorArray
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
-import Mettapedia.UniversalAI.BayesianAgents.Core
+module
+
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
+public import Mettapedia.UniversalAI.BayesianAgents.Core
 
 /-!
 # Controlled Finite HMM Bridge to BayesianAgents Environments
@@ -18,6 +20,8 @@ Negative example:
 * this file does not yet include rewards, optimal control, or a credal
   observed-only WM layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

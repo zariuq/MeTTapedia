@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.Confluence
+module
+
+public import Mettapedia.GSLT.Dedukti.Confluence
 
 /-!
 # A test for orthogonal rule lists
@@ -19,6 +21,8 @@ has no transparent definition, a computation suffices (`orthogonal_of_check`).
 The list may be larger than the set of declared rules: a theory whose rules
 are among those of an orthogonal list is orthogonal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

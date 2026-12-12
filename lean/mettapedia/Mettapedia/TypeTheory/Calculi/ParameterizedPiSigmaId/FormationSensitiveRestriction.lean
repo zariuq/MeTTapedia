@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependencies
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependencies
 
 /-!
 # A derivation-supported restriction of a cumulative rule package
@@ -13,6 +15,8 @@ STT, or an executable decision of arbitrary semantic requirements. It gives
 an actual smaller declaration/computation package rather than only a condition
 on an independently supplied target.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

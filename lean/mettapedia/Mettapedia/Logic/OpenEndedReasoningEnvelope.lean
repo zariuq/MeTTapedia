@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.HigherOrderAlgorithmProfiles
-import Mettapedia.TypeTheory.InfinitaryProofAndObservationBoundary
+module
+
+public import Mettapedia.Logic.HOL.HigherOrderAlgorithmProfiles
+public import Mettapedia.TypeTheory.InfinitaryProofAndObservationBoundary
 
 /-!
 # Open-ended reasoning with finite accelerators
@@ -24,6 +26,9 @@ not claimed to be a finite wire object.  A native implementation must instead
 earn a finite global certificate, a productivity argument, or an explicit
 residual outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

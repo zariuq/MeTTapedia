@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportAddressAction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportConsumption
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportAddressAction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportConsumption
 
 /-! # Current reads and writes in stores related by one allocation permutation
 The occurrence, child path and object-binder context do not move. Values in
 read replies do. An adaptive query can use such a reply to choose its next
 address; its ordered read word, including failed lookups, is transported. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.JudgmentCompleteness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.JudgmentCompleteness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
 
 /-!
 # Finite formation evidence for annotated contexts
@@ -9,6 +11,8 @@ universe. Replay checks its complete context, domain and universe against the
 actual telescope. This is separate from judgment replay because the original
 variable rule alone does not certify a formed context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

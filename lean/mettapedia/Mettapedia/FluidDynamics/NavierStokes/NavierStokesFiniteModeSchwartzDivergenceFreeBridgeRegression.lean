@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzDivergenceFreeBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzDivergenceFreeBridge
 
 /-!
 # Finite-Mode Schwartz Divergence-Free Bridge Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzDiver
 Regression checks for the bridge from bounded two-mode Schwartz ansatzes to the
 manuscript-style `Sσ(ℝ^3)` clause surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
 
 /-!
 # Actual kernel firings inhabit the same occurrence-resource submodel
@@ -10,6 +12,9 @@ Protected theorem occurrences are retained, while each server consumes one
 public request. This is a persistent resource submodel, not a claim that the
 whole inference implementation has no linear resources.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

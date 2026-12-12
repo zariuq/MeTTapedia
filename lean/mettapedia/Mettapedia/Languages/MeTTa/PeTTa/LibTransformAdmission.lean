@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRun
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRun
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # A kernel firing of the library's model is admitted by the first-order step
@@ -41,6 +43,8 @@ bindings, which is that freshness. The conjuncts `absent`, `unique`, `collect` a
 Negative example: `Controls.unmatched_pattern_has_no_row` (a kernel whose pattern matches
 nothing has no row, so nothing fires and no selection is asked for).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

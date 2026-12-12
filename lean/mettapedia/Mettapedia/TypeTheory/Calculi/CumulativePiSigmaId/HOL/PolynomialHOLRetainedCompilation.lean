@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ProofSearch.PlanExpansion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofObligations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeUniformListStateSubstitution
+module
+
+public import Mettapedia.Logic.ProofSearch.PlanExpansion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofObligations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeUniformListStateSubstitution
 
 /-!
 # Assembling retained child compilations over the existing proof-plan tree
@@ -12,6 +14,9 @@ uses the existing polynomial and reconstruction. Its local obligations concern
 one method only, and concrete implication/universal elimination discharges them
 by the actual compiler constructor equations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.MorphismProperty.Composition
+module
+
+public import Mathlib.CategoryTheory.MorphismProperty.Composition
 
 /-!
 # Reachability through a multiplicative morphism property
@@ -11,6 +13,8 @@ Keeping the morphism property as an explicit parameter prevents different
 notions of simulation, embedding, interpretation, or refinement from being
 silently identified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

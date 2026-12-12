@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.SemanticServiceResumption
-import Mettapedia.GSLT.LanguageDef.PolarizedCheckerAuthority
-import Mettapedia.GSLT.LanguageDef.InferenceSearch
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceResumption
+public import Mettapedia.GSLT.LanguageDef.PolarizedCheckerAuthority
+public import Mettapedia.GSLT.LanguageDef.InferenceSearch
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Evidence-conditioned proposition branches
@@ -27,6 +29,9 @@ or authored backend is supplied here.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKPropositionBranching`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKPropositionBranching`; it is now `Mettapedia.GSLT.LanguageDef.EvidenceConditionedBranching`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

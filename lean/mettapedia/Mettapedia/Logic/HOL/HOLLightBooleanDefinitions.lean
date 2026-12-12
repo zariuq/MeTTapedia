@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Equality-based Boolean definitions of HOL Light
@@ -15,6 +17,8 @@ constructors. Their denotations are proved in the existing full-domain models.
 Source declaration identities and registered-history interpretation remain
 separate from this elimination of their defining bodies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

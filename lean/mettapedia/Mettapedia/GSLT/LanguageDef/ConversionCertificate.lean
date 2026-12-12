@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
 
 /-!
 # Explicit conversion certificates through the generic checker
@@ -8,6 +10,8 @@ validated definition.  This module only checks that an explicit sequence of
 such steps has the requested endpoints.  It adds no source-specific rule
 branch and does not interpret certificate rejection as proof of inequality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ConversionCertificate
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TierDeoptimization
-import Mettapedia.Machines.AdmissionRewriting.Semantics
+module
+
+public import Mettapedia.Machines.TierDeoptimization
+public import Mettapedia.Machines.AdmissionRewriting.Semantics
 
 /-!
 # Local declines and type monotonicity
@@ -54,6 +56,8 @@ tier is not monotone once hand-overs have prices
 (`TierDeoptimization.Controls.forced_not_monotone`), so `type_monotone` holds of the
 per-step price list and of the tier that chooses, not of the forced run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

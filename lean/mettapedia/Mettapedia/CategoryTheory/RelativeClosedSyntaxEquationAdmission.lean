@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
 
 /-!
 # Equation admission from complete independent expression readings
@@ -9,6 +11,8 @@ equality of the actual quotient-functor readings. Consequently every new
 equation is realized exactly when the independently read diagrams agree.
 The target values retain their endpoints as well as their arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

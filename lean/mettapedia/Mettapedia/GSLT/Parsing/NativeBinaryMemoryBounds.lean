@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Parsing.NativeBinaryMemoryWord
+module
+
+public import Mettapedia.GSLT.Parsing.NativeBinaryMemoryWord
 
 /-! Exact word and cursor bounds for successful native binary memory reads. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeFutureAssays
-import Mettapedia.OSLF.Framework.RhoScopeOperationalFutureControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeFutureAssays
+public import Mettapedia.OSLF.Framework.RhoScopeOperationalFutureControls
 
 /-!
 # Actual original scopes with fresh-context paid verdicts
@@ -10,6 +12,9 @@ confirmation at five tokens, on both sides of fresh-name extension. A smaller
 budget emits no verdict. The empty-rule profile supplies an actual paid
 refutation, rather than a fabricated scope certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

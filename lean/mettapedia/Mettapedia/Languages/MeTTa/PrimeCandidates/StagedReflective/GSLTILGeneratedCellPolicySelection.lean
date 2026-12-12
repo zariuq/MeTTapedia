@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILGeneratedCellReflection
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCapabilitySelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILGeneratedCellReflection
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCapabilitySelection
 
 /-!
 # Observation-relative Capability selection for generated GSLT-IL cells
@@ -23,6 +25,9 @@ exactly for policy requests proved insensitive to its loss.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILGeneratedCellPolicyNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILGeneratedCellPolicyNIKSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILGeneratedCellPolicySelection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ReflectiveExecutionValuation
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Computability.ReflectiveExecutionValuation
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Observer factorization for proof-relevant execution events
@@ -19,6 +21,8 @@ Thus equal denotation and equal cost do not license proof erasure.  Erasure
 is relative to a declared observer, while provenance remains available to a
 finer observer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

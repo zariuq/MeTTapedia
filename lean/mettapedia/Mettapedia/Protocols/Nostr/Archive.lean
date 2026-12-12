@@ -1,4 +1,11 @@
-import Mettapedia.Protocols.Nostr.Mailbox
+module
+
+public import Mettapedia.Protocols.Nostr.Mailbox
+-- decide reduces List.splitOn, List.findSome?, and Char.isWhitespace
+import all Init.Data.List.SplitOn.Basic
+import all Init.Data.List.Basic
+import all Init.Data.List.Find
+import all Init.Data.Char.Basic
 
 /-!
 # The archived message as text
@@ -53,6 +60,8 @@ Scope:
 
 Text is modelled as characters (`List Char`); header names are constants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

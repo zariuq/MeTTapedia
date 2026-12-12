@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ReverseMathematics.RelativeComputability
-import Mathlib.Computability.Halting
+module
+
+public import Mettapedia.Logic.ReverseMathematics.RelativeComputability
+public import Mathlib.Computability.Halting
 
 /-!
 # Turing ideals
@@ -24,6 +26,8 @@ The same closure conditions appear in Cameron Freer's Lean development
 `IsTuringIdeal` with fields `nonempty`, `downward`, `join`); the definitions
 here are written independently over Mathlib's `TuringReducible`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -145,7 +149,7 @@ theorem isRecursiveSet_iff_partrec {A : Set ℕ} : IsRecursiveSet A ↔ Nat.Part
   rw [isRecursiveSet_iff_computableIn]
   constructor
   · intro h
-    exact (charFn_of_decide h).partrec_of_oracle fun _ absurd => absurd.elim
+    exact (charFn_of_decide h).partrec_of_oracle fun _ absurd => (Set.notMem_empty _ absurd).elim
   · intro h
     exact decide_of_charFn (Nat.Partrec.recursiveIn h)
 

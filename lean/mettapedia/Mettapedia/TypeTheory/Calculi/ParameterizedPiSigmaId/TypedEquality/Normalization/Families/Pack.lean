@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Definition
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Definition
 
 /-!
 # Inductive families: the pack
@@ -27,6 +29,8 @@ the index types, and the index functions. The simple inductive types and the ide
 are instances (modules `Simple` and `Identity`); declared families are read from their
 declarations (module `Declaration`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

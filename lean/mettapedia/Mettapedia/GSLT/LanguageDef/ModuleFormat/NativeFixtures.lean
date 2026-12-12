@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.LanguageDef.RegexTheory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.LanguageDef.RegexTheory
+public meta import Mettapedia.GSLT.LanguageDef.RegexTheory
 
 /-!
 # Complete finite presentation fixtures for native interchange
@@ -10,6 +13,9 @@ including annotations whose static obligations must be checked separately.
 Its recovery theorem is an instance of the existing complete codec theorem;
 it is not a correctness theorem about a native implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

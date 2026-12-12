@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicInterpretationScopes
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicInterpretationScopes
 
 /-!
 # Complete target readings of the thirteen authored law families
@@ -8,6 +10,9 @@ are admitted. The readings preserve the entire ordered-consequent scope,
 ordered function pair, and supplied quantifier input. Equalities between
 these complete values are separate semantic admission obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

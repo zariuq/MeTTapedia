@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
 
 /-!
 # Cuts whose two operands are introductions
@@ -14,6 +16,9 @@ inequality between labels.
 * A constructor whose label differs from the labels of the two introductions
   belongs to the continuation closure of the cut: it receives a wrapped copy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
 
 /-!
 # Rholang's bundles cannot hand out reading without removing
@@ -22,6 +24,8 @@ So a holder who may look at a shared datum may also remove it.
 
 The rules here act on one location; a holder fires the steps its rights allow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

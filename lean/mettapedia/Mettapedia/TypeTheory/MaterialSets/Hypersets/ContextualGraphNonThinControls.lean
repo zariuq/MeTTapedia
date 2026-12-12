@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
 
 /-!
 # Infinite contextual graph controls with retained history
@@ -14,6 +16,9 @@ Thus the child fibres grow without a fixed finite bound, context actions
 preserve actual edges, and two parallel arrivals can disagree about
 membership. The empty present observation does not determine the future.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

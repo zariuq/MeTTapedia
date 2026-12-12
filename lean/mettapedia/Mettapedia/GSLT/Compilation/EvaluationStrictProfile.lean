@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootProfile
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootProfile
 
 /-! # Checks on the real evaluator rules for strict single-sort contexts
 
@@ -7,6 +9,9 @@ Each inspected position is a simple operand of the evaluation sort. Each
 completed resume stage goes to Reduce or to the actual next operand of
 the same constructor. The guest contraction checks retain all candidates.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace StrictExecution

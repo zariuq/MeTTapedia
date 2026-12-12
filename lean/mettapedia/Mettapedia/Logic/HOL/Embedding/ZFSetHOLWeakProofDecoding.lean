@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofDecoderBoundary
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofDecoderBoundary
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
 
 /-!
 # Weak decoding of HOL truth fibres into actual graph products
@@ -15,6 +17,8 @@ fibres and their total graphs. It does not identify native identity proofs
 or retained source proof trees, and does not by itself interpret arbitrary
 native conversion, identity elimination, or induction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

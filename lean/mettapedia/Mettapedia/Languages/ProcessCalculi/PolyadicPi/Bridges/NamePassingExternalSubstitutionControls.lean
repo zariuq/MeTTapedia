@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificateSubstitution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingExternalGeneratedControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificateSubstitution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingExternalGeneratedControls
 
 /-!
 # Varying-input substitution of actual generated native certificates
@@ -13,6 +15,9 @@ input changes its actual value.
 
 The numbers occur in native specifications, not guest instructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

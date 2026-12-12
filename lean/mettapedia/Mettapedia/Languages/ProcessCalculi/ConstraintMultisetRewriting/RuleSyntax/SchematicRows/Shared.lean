@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Step
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Step
+public import Mathlib.Data.List.OfFn
 
 /-!
 # The shared-row fragment and the original single-firing construction
@@ -8,6 +10,8 @@ The program embedding chooses only shared outputs. Source occurrence identities,
 rule syntax, selections, openings and collect claims remain unchanged. No row-local
 activation is needed. The scope view has exactly the original ambient terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

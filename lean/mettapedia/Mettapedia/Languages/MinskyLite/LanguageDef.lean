@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # MinskyLite Language Definition
@@ -14,6 +16,8 @@ Design:
 This keeps the Lean-side artifact package minimal while still producing a
 clean executable rewrite system for mettail-rust consumption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MinskyLite.LanguageDef
 

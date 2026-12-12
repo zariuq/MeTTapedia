@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintCatalog
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintCatalog
+
+@[expose] public section
 
 /-!
 # Actual MM0 catalog firings on the two-sided constraint step
@@ -122,3 +126,5 @@ theorem run_preserves {theory : Theory} (wellFormed : theory.WellFormed) {target
   process_run_preserves wellFormed formed hypotheses keys incoming (run_resolves run candidate models)
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintProcess
+
+end

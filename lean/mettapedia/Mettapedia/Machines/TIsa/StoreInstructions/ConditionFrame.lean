@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
-import Mettapedia.Machines.TIsa.StoreInstructions.WordFrameTransfer
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordFrameTransfer
 
 /-!
 # Saved frames for conditions
@@ -9,6 +11,9 @@ holding its original match and the two continuations. A saved frame
 records its position on that tape. Restore never evaluates the query
 again and never resets the saved position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

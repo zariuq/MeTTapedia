@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
-import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationProgram
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
 
 /-!
 # Generic official-TSTP projection into status-indexed derivation programs
@@ -14,6 +16,9 @@ calculus rule/evidence, and root obligation.  Unsupported dialects or rules
 remain incomplete; malformed official inference metadata is distinguished
 from unsupported semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

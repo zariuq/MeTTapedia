@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
 
 /-!
 # Physical decorated-assertion support frame
@@ -8,6 +10,9 @@ decorated-assertion transaction.  It is kept separate from the larger launch
 development so downstream invariant instances elaborate against a compact
 interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

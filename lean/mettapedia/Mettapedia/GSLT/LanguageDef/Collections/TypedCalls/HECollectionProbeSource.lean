@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionHeldTypeRead
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionHeldTypeRead
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
 
 /-!
 # The authored collection probe, from typed ingress through its consumer
@@ -11,6 +13,8 @@ snapshot world. Its pending template protects the caller's three names.
 The assembled let call then binds that same collected tuple and runs its
 numeric fold. Every source equation and child execution is derived locally.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

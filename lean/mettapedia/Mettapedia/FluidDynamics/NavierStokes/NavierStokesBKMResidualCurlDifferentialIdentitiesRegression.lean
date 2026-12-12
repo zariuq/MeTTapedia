@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMResidualCurlDifferentialIdentities
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMResidualCurlDifferentialIdentities
 
 /-!
 # Regression checks for BKM residual-curl differential identities
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

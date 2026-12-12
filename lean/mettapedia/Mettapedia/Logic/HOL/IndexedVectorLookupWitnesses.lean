@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorPositions
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPositions
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Scoped vector lookup witnesses retaining element membership
@@ -9,6 +11,9 @@ Head/tail introductions and position equality transport preserve that scope.
 This file does not assume or assert that every bounded position has a witness;
 that requires vector induction and the relevant arithmetic premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControlData
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalReadout
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControlData
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalReadout
 
 /-!
 # Complete generated positioned-modal controls
@@ -9,6 +11,9 @@ and outgoing objects. The resulting family is read from the genuine image of
 the generated modal name. Both rule inputs, the exact successor reduct and
 the supplied predicate parameter participate in the answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Package
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Package
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+import all Init.Prelude
 
 /-!
 # Confluence of the certified-transform program
@@ -16,6 +19,9 @@ package.  It is therefore Church–Rosser, and its conversion separates
 dependent products and pairs componentwise.  Every step of the draft's
 program is a step of this linearized program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -502,9 +508,9 @@ noncomputable def linearSystem : System Tower.Head where
   linear := linearSchema_linear
   covered := linearSchema_covered
   determined := Presentation.ConstructorSystem.determined_of_disjoint
-    (fun rule => by
-      obtain ⟨name, _, _, side⟩ := linearSchema_left rule
-      exact ⟨name, _, side⟩)
+    (fun rule =>
+      let ⟨name, _, _, side⟩ := linearSchema_left rule
+      ⟨name, _, side⟩)
     linearSchema_covered linearSchema_disjoint
 
 /-! ## Church–Rosser and the conversion boundaries -/

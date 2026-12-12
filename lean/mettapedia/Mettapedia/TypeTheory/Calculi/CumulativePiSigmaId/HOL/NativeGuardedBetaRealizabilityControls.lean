@@ -1,5 +1,22 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateBetaRealizability
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateBetaRealizability
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateBetaRealizability
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversion
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+import all Mettapedia.Logic.HOL.PredicateProducts
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCertificate
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityReading
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Kripke
+
+@[expose] public section
 
 /-!
 # Guarded beta on an open value-dependent family
@@ -281,3 +298,5 @@ theorem result_guard_at_three_accepts_three :
 #print axioms source_beta_checked
 #print axioms changed_source_result_guard_refused
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeGuardedBetaRealizability.Controls
+
+end

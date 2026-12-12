@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseReads
-import Mettapedia.Languages.MeTTa.PeTTa.MachineConditionSyntax
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineClauseReads
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineConditionSyntax
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,16 +16,16 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison (atomAction)
 open GSLTBindingPatterns ListView Unifying UnifyingDisequality
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def literal (value : Atom) : Atom := .expression [.symbol "pm:lit", value]
-private def arguments (first second : Atom) : Atom := .expression [first, second]
-private def clause : Atom := row (.symbol "f") (integer 0)
+def integer (value : Int) : Atom := .grounded (.int value)
+def literal (value : Atom) : Atom := .expression [.symbol "pm:lit", value]
+def arguments (first second : Atom) : Atom := .expression [first, second]
+def clause : Atom := row (.symbol "f") (integer 0)
   (head (arguments (.var "x") (.var "x"))) (literal (.var "x"))
-private def query (first second : Atom) : Atom := row (.symbol "f") (integer 0)
+def query (first second : Atom) : Atom := row (.symbol "f") (integer 0)
   (head (arguments first second)) (.var "out")
-private def opened : Atom := LibTransformStep.rename 0 clause
+def opened : Atom := LibTransformStep.rename 0 clause
 
-private def resolved (result : Unified) (names : List String) : Option (List Atom) :=
+def resolved (result : Unified) (names : List String) : Option (List Atom) :=
   match result with
   | .ok bindings => some (names.map fun name => resolve bindings (.var name))
   | _ => none
@@ -56,16 +61,16 @@ theorem printed_string_is_not_the_symbol :
     unifyBinding [] (quoted opened)
       (query (.symbol "a") (.grounded (.string "a"))) = .clash := by decide +kernel
 
-private def isClause : Atom → Bool
+def isClause : Atom → Bool
   | .expression (.symbol "pm:clause" :: _) => true
   | _ => false
 
-private def sourcePatterns : List Atom := MachineConditionSyntax.conditions.filterMap fun condition =>
+def sourcePatterns : List Atom := MachineConditionSyntax.conditions.filterMap fun condition =>
   match condition with
   | .bare pattern | .unary _ pattern => if isClause pattern then some pattern else none
   | _ => none
 
-private def hasClauseLayout : Atom → Bool
+def hasClauseLayout : Atom → Bool
   | .expression [.symbol "pm:clause", _, _, .expression [.symbol "pm:head", _], _] => true
   | _ => false
 

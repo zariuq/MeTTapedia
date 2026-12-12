@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.InferenceCheckHypForward
-import Mettapedia.Languages.Metamath.InferenceDVRuntimeBridge
-import Mettapedia.Languages.Metamath.InferenceRuntimeAssertionGraph
+module
+
+public import Mettapedia.Languages.Metamath.InferenceCheckHypForward
+public import Mettapedia.Languages.Metamath.InferenceDVRuntimeBridge
+public import Mettapedia.Languages.Metamath.InferenceRuntimeAssertionGraph
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

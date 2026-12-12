@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualPredicateCapabilities
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateCapabilities
 
 /-!
 # Guarded context maps from local assumption capabilities
@@ -8,6 +10,8 @@ an assumed context therefore carries its complete guard, and a guarded map
 factors uniquely through that inclusion. The factorization commutes with
 precomposition; it does not choose any data witness from existential truth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

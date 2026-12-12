@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Unmatched
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Unmatched
 
 /-!
 # HE on the machine: two publications, and a rule dropped
@@ -21,6 +23,9 @@ HE's rules, for every presentation, environment, policy, world, scope and answer
   (HE's third rule, `third_rule`) leaves the machine no firing at the root, and it cannot report the
   two publications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

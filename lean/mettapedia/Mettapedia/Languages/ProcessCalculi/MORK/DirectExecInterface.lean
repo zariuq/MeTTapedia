@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
-import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
 
 /-!
 # MM2/MORK Direct-Execution Interface
@@ -39,6 +41,9 @@ Plus one honest bridge theorem: PeTTa eval/evalc steps fire through this seam.
 - Beta-reduction: `.subst` nodes rejected by `morkTranslatable`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK.DirectExecInterface
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -46,9 +51,9 @@ open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
 open Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-private abbrev ILBindings := Mettapedia.OSLF.MeTTaIL.Match.Bindings
+protected abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+protected abbrev ILRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
+protected abbrev ILBindings := Mettapedia.OSLF.MeTTaIL.Match.Bindings
 private abbrev CSpace :=
   Mettapedia.Languages.ProcessCalculi.MORK.Conformance.Computable.CSpace
 
@@ -153,7 +158,7 @@ This is the first real MeTTa fragment that honestly lands on the MM2
 scheduler seam, using the exactness results from Tasks A/B/C. -/
 theorem pettaEvalStep_schedulerFires
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {r : ILRewriteRule} {bs : ILBindings} {p q : ILPattern}
+    {r : DirectExecInterface.ILRewriteRule} {bs : DirectExecInterface.ILBindings} {p q : DirectExecInterface.ILPattern}
     (hr : r ∈ s.rules)
     (hprem : r.premises = [])
     (hm : bs ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern r.left p)
@@ -210,7 +215,7 @@ theorem pettaEvalStep_schedulerFires
 /-- `evalc` variant: same theorem for the `evalc` control symbol. -/
 theorem pettaEvalcStep_schedulerFires
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {r : ILRewriteRule} {bs : ILBindings} {p q : ILPattern}
+    {r : DirectExecInterface.ILRewriteRule} {bs : DirectExecInterface.ILBindings} {p q : DirectExecInterface.ILPattern}
     (hr : r ∈ s.rules) (hprem : r.premises = [])
     (hm : bs ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern r.left p)
     (hq : Mettapedia.OSLF.MeTTaIL.Match.applyBindings bs r.right = q)

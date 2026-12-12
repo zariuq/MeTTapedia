@@ -1,6 +1,9 @@
-import Mettapedia.Logic.WorldModel.Observation
-import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
-import Mathlib.Algebra.MvPolynomial.Rename
+module
+
+public import Mettapedia.Logic.WorldModel.Observation
+public import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
+public import Mathlib.Algebra.MvPolynomial.Rename
+import Mathlib.Tactic.Ring
 
 /-!
 # Polynomial observations of general world models
@@ -14,6 +17,9 @@ A product of readouts means their semiring product. Interpreting it as a joint
 probability or a relational join requires a separate semantic bridge. Polynomial
 queries can be nonlinear in the state even when every primitive query is linear.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

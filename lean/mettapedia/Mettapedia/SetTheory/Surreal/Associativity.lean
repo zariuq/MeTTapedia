@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.AdditiveInverse
+module
+
+public import Mettapedia.SetTheory.Surreal.AdditiveInverse
 
 /-!
 # Associativity
@@ -42,6 +44,8 @@ a younger one, which is a decrease of `tripleMeasure` in the Dershowitz–Manna
 order. It is the same order the separation induction ran on, for the same
 reason.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

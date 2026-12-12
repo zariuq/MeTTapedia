@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleOfferRenaming
-import Mettapedia.Languages.MeTTa.HE.RawTypeQueryRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleOfferRenaming
+public import Mettapedia.Languages.MeTTa.HE.RawTypeQueryRenaming
+
+@[expose] public section
 
 /-!
 # Reading an HE module's types in corresponding coordinates
@@ -74,3 +78,5 @@ theorem read_module_related {p : Equiv.Perm String} {live : List String} {leftPr
 #print axioms read_module_related
 
 end Mettapedia.Languages.MeTTa.HE.RawTypeQueries
+
+end

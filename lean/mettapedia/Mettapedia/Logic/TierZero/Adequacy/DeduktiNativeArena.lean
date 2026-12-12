@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.Dedukti
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.Dedukti
 
 /-! Addressed lambda-Pi syntax shared by a live typed occurrence store. Every
 allocated child precedes its parent. The tree relation is used only in proofs. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 
@@ -122,7 +127,7 @@ def Built.after (e : Extends g h) (value : Built h) : Built g :=
 def keep (g : Arena) (i : Nat) : Option (Built g) :=
   if live : i < g.rows.size then some ⟨g,i,.refl _,live⟩ else none
 
-private def put (g : Arena) (n : Node) (valid : ∀ c ∈ n.children, c < g.rows.size) : Built g :=
+def put (g : Arena) (n : Node) (valid : ∀ c ∈ n.children, c < g.rows.size) : Built g :=
   match seen : g.rows.findIdx? (fun r => decide (r = n)) with
   | some i =>
     have ok := (Array.findIdx?_eq_some_iff_getElem.mp seen).1

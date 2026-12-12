@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13FiniteGibbsDobrushinCanaries
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FiniteGibbsDobrushinCanaries
 
 /-!
 # Regression checks for finite Gibbs/Dobrushin mixing canaries
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13FiniteGibbsDobrushinCanariesRegression
 

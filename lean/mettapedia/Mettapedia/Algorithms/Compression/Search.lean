@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.FairQueue
-import Mettapedia.Algorithms.Compression.WholeArtifact
+module
+
+public import Mettapedia.Algorithms.Compression.FairQueue
+public import Mettapedia.Algorithms.Compression.WholeArtifact
 
 /-!
 # Cooperative search followed by independent artifact checking
@@ -12,6 +14,8 @@ including those after an earlier refusal, against the original task observation.
 The cost theorem concerns the actual observed prefix. It does not claim that a
 budget exhausts the producer region or that an unobserved proposal is worse.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.Search
 

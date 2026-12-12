@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
 
 /-!
 # Retained evidence presheaves of contextual substitution actions
@@ -9,6 +11,9 @@ existence of evidence; it retains no multiplicity information. Evidence and
 programs may occupy different universes, in which case states are explicitly
 lifted before forming a graph in the common presheaf universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

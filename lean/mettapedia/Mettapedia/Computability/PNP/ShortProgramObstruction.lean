@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.HypothesisClass
-import Mathlib.Data.Nat.Log
+module
+
+public import Mettapedia.Computability.PNP.HypothesisClass
+public import Mathlib.Data.Nat.Log
 
 /-!
 # P vs NP crux: short global programs do not shrink the local rule class
@@ -15,6 +17,8 @@ on those `n` bits can be hard-wired by a truth table of length `2^n`.  Thus a
 polynomial-size global description already suffices to realize the full local
 rule class whenever `n = O(log m)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

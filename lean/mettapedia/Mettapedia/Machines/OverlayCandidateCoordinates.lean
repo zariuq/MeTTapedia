@@ -1,5 +1,7 @@
-import Mathlib.Data.List.GetD
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.GetD
+public import Mathlib.Tactic
 
 /-!
 # Local candidates in a composed occurrence view
@@ -14,6 +16,8 @@ The negative controls distinguish a local coordinate from a composed one, even
 when they happen to select rows with equal values. Candidate completeness,
 source ownership and snapshot construction are separate native obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

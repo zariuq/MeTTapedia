@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.SestoftReduction
+module
+
+public import Mettapedia.GSLT.Control.SestoftReduction
 
 /-! # The finite derivations of the seven natural semantics
 
@@ -8,6 +10,8 @@ The proof shows that a finite derivation exists exactly when some bounded
 unfolding of the independent equations returns. No bound is imposed on the
 terms, traces, or derivations.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.Sestoft
 open Mettapedia.OSLF.MeTTaIL Syntax Substitution

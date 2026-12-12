@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryGuards
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryGuards
+import all Batteries.Data.Except
 
 /-!
 The compact allocator's ordered extent, header-size and aggregate live-byte
@@ -7,6 +10,8 @@ without fault before the header and live-byte checks. Allocation-table
 reservation and physical allocation follow these guards and have separate
 stateful resource effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,7 +125,7 @@ theorem accepted_allocation_bounds {count width header live : Word} {bytes : Nat
             Nat.lt_of_not_ge (fun overflow => bad (Or.inl overflow)),
             Nat.lt_of_not_ge (fun overflow => bad (Or.inr overflow))⟩
 
-private def word (value : Nat) : Word := ⟨value % bound, Nat.mod_lt _ (Nat.two_pow_pos 64)⟩
+def word (value : Nat) : Word := ⟨value % bound, Nat.mod_lt _ (Nat.two_pow_pos 64)⟩
 
 theorem zero_allocation_precedes_live_capacity :
     sourceAllocationBytes (word 0) (word 8) (word 32) (word (bound - 1)) = .ok none := by

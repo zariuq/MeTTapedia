@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.CheckableFragment
+module
+
+public import Mettapedia.Logic.HOL.CheckableFragment
 
 /-!
 # Virtue 1, typing: types are unique and checking is decidable
@@ -16,6 +18,8 @@ pass (`elaborate?_sound`, `elaborate?_erase`). Two consequences:
 Negative example: the self-application `Ω` has no typing at any hint
 (`CheckableFragment.Controls.omega_untypable`), restated as `omega_not_typable`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

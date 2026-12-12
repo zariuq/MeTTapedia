@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderMeTTaRender
 
 /-!
 # MeTTa export for proof-carrying first-order LF conversion
@@ -11,6 +13,9 @@ binds each certificate to the LF terms presented to the profile-parametric check
 runtime bridge reconstructs the first-order goals from those terms before
 calling the source-indexed generic checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFFirstOrderConversionMeTTaExport
 
@@ -24,73 +29,73 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 open Mettapedia.GSLT.LanguageDef.LFFirstOrderMeTTaRender
 
-private def betaContext : LFContextualBetaEta.Context :=
+def betaContext : LFContextualBetaEta.Context :=
   .lamBody (.srt .type) .hole
 
-private def firstBetaCertificate : ConversionCertificate :=
+def firstBetaCertificate : ConversionCertificate :=
   .beta betaContext
     (.var 0)
     (.app (.lam (.var 1) (.var 0)) (.var 0))
     (.var 0)
 
-private def secondBetaCertificate : ConversionCertificate :=
+def secondBetaCertificate : ConversionCertificate :=
   .beta betaContext (.var 0) (.var 0) (.var 0)
 
-private def twoStepBetaCertificate : ConversionCertificate :=
+def twoStepBetaCertificate : ConversionCertificate :=
   ConversionCertificate.trans firstBetaCertificate secondBetaCertificate
     (by rfl)
 
-private def betaGoal : Term :=
+def betaGoal : Term :=
   .pi (.srt .type) (.srt .type)
 
-private def betaGoalCertificate : ConversionCertificate :=
+def betaGoalCertificate : ConversionCertificate :=
   .refl betaGoal
 
-private def etaContext : LFContextualBetaEta.Context :=
+def etaContext : LFContextualBetaEta.Context :=
   .lamBody (.pi (.srt .type) (.srt .type)) .hole
 
-private def etaGoal : Term :=
+def etaGoal : Term :=
   .pi
     (.pi (.srt .type) (.srt .type))
     (.pi (.srt .type) (.srt .type))
 
-private def etaGoalCertificate : ConversionCertificate :=
+def etaGoalCertificate : ConversionCertificate :=
   .refl etaGoal
 
-private def requireSome (message : String) : Option α → Except String α
+def requireSome (message : String) : Option α → Except String α
   | some value => pure value
   | none => throw message
 
-private def reversedTransProof : RawProof :=
+def reversedTransProof : RawProof :=
   rawProof "lf-fo-conversion-trans"
     [encodeTerm firstBetaCertificate.source,
       encodeTerm firstBetaCertificate.target,
       encodeTerm secondBetaCertificate.target]
     [secondBetaCertificate.proof, firstBetaCertificate.proof]
 
-private def changedMiddleProof : RawProof :=
+def changedMiddleProof : RawProof :=
   rawProof "lf-fo-conversion-trans"
     [encodeTerm firstBetaCertificate.source,
       encodeTerm firstBetaCertificate.source,
       encodeTerm secondBetaCertificate.target]
     [firstBetaCertificate.proof, secondBetaCertificate.proof]
 
-private def missingChildProof : RawProof :=
+def missingChildProof : RawProof :=
   rawProof "lf-fo-conversion-trans"
     [encodeTerm firstBetaCertificate.source,
       encodeTerm firstBetaCertificate.target,
       encodeTerm secondBetaCertificate.target]
     [firstBetaCertificate.proof]
 
-private def unknownRuleProof : RawProof :=
+def unknownFirstOrderRuleFixture : RawProof :=
   rawProof "lf-fo-unknown-rule" [] []
 
-private def capturedEtaSource : Term :=
+def capturedEtaSource : Term :=
   .lam (.srt .type) (.app (.var 0) (.var 0))
 
-private def capturedEtaTarget : Term := .var 0
+def capturedEtaTarget : Term := .var 0
 
-private def capturedEtaConversionProof : RawProof :=
+def capturedEtaConversionProof : RawProof :=
   rawProof "lf-fo-contextual-conversion"
     [encodeContext .hole, encodeTerm capturedEtaSource,
       encodeTerm capturedEtaTarget, encodeTerm capturedEtaSource,
@@ -99,7 +104,7 @@ private def capturedEtaConversionProof : RawProof :=
       plugRawProof .hole capturedEtaSource,
       plugRawProof .hole capturedEtaTarget]
 
-private def renderWitness
+def renderWitness
     (name : String)
     (termCertificate typeCertificate : ConversionCertificate) : String :=
   s!"(= ({name})\n" ++
@@ -112,7 +117,7 @@ private def renderWitness
     s!"    {renderTerm typeCertificate.target}\n" ++
     s!"    {renderRawProof typeCertificate.proof}))\n"
 
-private def render : Except String String := do
+def render : Except String String := do
   let etaCertificate ← requireSome "closed eta certificate unavailable"
     (ConversionCertificate.eta? etaContext (.srt .type) (.var 1))
   pure <|
@@ -136,7 +141,7 @@ private def render : Except String String := do
     s!"(= (lf-fo-generated-missing-child-proof) " ++
       s!"{renderRawProof missingChildProof})\n" ++
     s!"(= (lf-fo-generated-unknown-rule-proof) " ++
-      s!"{renderRawProof unknownRuleProof})\n" ++
+      s!"{renderRawProof unknownFirstOrderRuleFixture})\n" ++
     s!"(= (lf-fo-generated-captured-eta-proof) " ++
       s!"{renderRawProof capturedEtaConversionProof})\n\n" ++
     "!(assertEqual\n" ++

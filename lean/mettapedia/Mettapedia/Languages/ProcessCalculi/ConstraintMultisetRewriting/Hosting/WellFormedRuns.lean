@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hygiene
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hygiene
 
 /-!
 # Whole runs of scoped programs with arrows
@@ -26,6 +28,8 @@ which the `_of_scoped` forms apply is `Controls.UnusedClauses`.
 The frontier is one represented state per live alternative; the step does not count alternatives by
 itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

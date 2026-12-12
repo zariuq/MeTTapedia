@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.DoCalculus.LatentMargin
-import Mettapedia.GSLT.Causality.DoCalculus.Soundness
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.LatentMargin
+public import Mettapedia.GSLT.Causality.DoCalculus.Soundness
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # A hedge that is not the bow
@@ -10,6 +12,9 @@ The pair `X, Y` still shares the latent parent `U`. The graph is not the bow:
 it has four vertices. `idFragment` refuses `P(y | do(x))`. The two tables
 below share the margin of `U` and disagree on that query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

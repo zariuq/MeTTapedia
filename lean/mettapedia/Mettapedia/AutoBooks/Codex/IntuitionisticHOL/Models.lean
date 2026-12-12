@@ -1,7 +1,11 @@
-import Mathlib.Order.LatticeIntervals
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.HeytingAlgebra
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ApplicativeStructure
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Sequent
+module
+
+public import Mathlib.Order.LatticeIntervals
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.HeytingAlgebra
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ApplicativeStructure
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Sequent
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutation
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutation
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Routed CAROM: nonlinear command-order bounds
@@ -16,6 +18,9 @@ schedule and accumulates a finite path of such swaps.  Thus a sampled JVP is a
 diagnostic, while a schedule certificate additionally needs a state region,
 derivative control, and tail amplification bounds.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

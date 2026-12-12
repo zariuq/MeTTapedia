@@ -1,10 +1,14 @@
-import Mettapedia.Algorithms.Compression.PartialDag
-import Mettapedia.Algorithms.Compression.TypedDag
-import Mettapedia.Algorithms.Compression.TypedDagRegion
+module
+
+public import Mettapedia.Algorithms.Compression.PartialDag
+public import Mettapedia.Algorithms.Compression.TypedDag
+public import Mettapedia.Algorithms.Compression.TypedDagRegion
 
 /-! Partial-operator DAG laws. Typed recipe admission, TP1 byte correspondence,
 module projection and numerical kernels are independently checked by the native
 tensor-program gate; these declarations do not verify the C implementation. -/
+
+@[expose] public section
 
 open Mettapedia.Algorithms.Compression
 

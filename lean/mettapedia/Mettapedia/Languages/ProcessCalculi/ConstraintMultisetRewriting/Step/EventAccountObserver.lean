@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventAccount
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventAccount
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
 
 /-!
 # Monoid accounts as admitted-event observers
@@ -8,6 +10,8 @@ The observer multiplies each admitted event's grade into its current record.
 Its evaluation is the free-category account, in execution order. No
 commutativity, enumeration of events or existence of an event is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraph
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceRegistry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraph
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraph
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceRegistry
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceRegistry
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+import all Mettapedia.Logic.Prolog.ReachedQuery
+import all Mettapedia.Logic.Prolog.ReaderOperator
+@[expose] public section
 
 /-!
 # PeTTa live dispatch with source-owned registration
@@ -123,3 +135,5 @@ theorem carrying_origin_does_not_change_publications (schedule : Schedule Pause 
   rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+
+end

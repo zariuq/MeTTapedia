@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CettaOperationAdmission
-import Mettapedia.GSLT.LanguageDef.NativeControlCase
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CettaOperationAdmission
+public import Mettapedia.GSLT.LanguageDef.NativeControlCase
+import all Batteries.Data.Except
 
 /-!
 # Finite preparation of ordinary CeTTa patterns
@@ -25,6 +28,9 @@ source matcher and eager DFS transitions. They do not prove extraction of
 native observations, native matching or scalar equality, compiled C
 refinement, or stability across an unrecorded host/module change.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

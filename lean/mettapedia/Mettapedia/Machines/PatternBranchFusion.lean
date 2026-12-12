@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SourceCase
-import Mettapedia.Machines.SourceWordAdmission
+module
+
+public import Mettapedia.Machines.SourceCase
+public import Mettapedia.Machines.SourceWordAdmission
 
 /-!
 # Fuse a ready pattern test with its selected binding
@@ -13,6 +15,9 @@ The read list counts matcher inquiries, not source fuel or effects. Actual
 pattern preparation, native storage, C matching, code-coordinate relocation
 and resumable-frame ownership remain native correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

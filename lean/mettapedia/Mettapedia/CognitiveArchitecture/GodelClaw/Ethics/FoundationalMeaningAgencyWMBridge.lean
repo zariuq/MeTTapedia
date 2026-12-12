@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicsFormulaWMBridge
-import Mettapedia.Hyperseed.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicsFormulaWMBridge
+public import Mettapedia.Hyperseed.Basic
 
 /-!
 # Foundational Meaning, Agency, and WM Grounding
@@ -41,6 +43,9 @@ queries, so the same active goal can:
 - and inherit the existing meta-stability guarantees under proof-backed
   self-modification.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

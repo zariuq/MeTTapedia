@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.SetOperationProofReconstruction
-import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
+module
+
+public import Mettapedia.Languages.Megalodon.SetOperationProofReconstruction
+public import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
+
+@[expose] public section
 
 /-!
 # Source-reflection controls for the common Megalodon checking profile
@@ -96,3 +100,5 @@ theorem truth_source_derivation : ExtDerivation Symbol [] (Term.top : ClosedForm
 #print axioms negatedSelfMember_refused
 #print axioms same_type_distinct_operation_names
 end Mettapedia.Languages.Megalodon.SetOperationProofReconstructionControls
+
+end

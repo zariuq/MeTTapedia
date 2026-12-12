@@ -1,4 +1,6 @@
-import Mettapedia.Machines.IncrementalConformance.ForeignState
+module
+
+public import Mettapedia.Machines.IncrementalConformance.ForeignState
 
 /-!
 # Retained foreign query lifecycle
@@ -25,6 +27,8 @@ thread affinity, physical term references, solver propagation costs or C code.
 The native adapter must realize these lifecycle operations and qualify every
 additional effect and handle lifetime separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
-import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
+public import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
+public import Std.Data.String.ToNat
 
 /-!
 # Source-indexed syntax for selected native-type rules
@@ -21,6 +23,9 @@ Collection-rest variables are not renamed by `Pattern.renameFVars`; the
 ordinary inference checker already rejects collection rests in rule schemas.
 Thus this construction fails closed outside that representable fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -436,11 +441,11 @@ theorem collection_rest_rejected :
         (.collection .hashBag [] (some "rest")) = false := by
   decide +kernel
 
-private abbrev middleSlot : Occurrence (middleDemand .star) :=
+protected abbrev middleSlot : Occurrence (middleDemand .star) :=
   ⟨0, by simp [middleDemand]⟩
 
 theorem middle_endpointVariableNames :
-    endpointVariableNames (middleDemand .star) middleSlot =
+    endpointVariableNames (middleDemand .star) Canary.middleSlot =
       ["left", "focus", "right"] := by
   unfold endpointVariableNames
   rw [middle_typingAt]
@@ -452,7 +457,7 @@ theorem middle_endpointVariableNames :
 /-- The selected middle focus is retained, with only its authored variable
 alpha-renamed into the occurrence-local namespace. -/
 theorem middle_authoredFocus_exact :
-    authoredFocus (middleDemand .star) middleSlot =
+    authoredFocus (middleDemand .star) Canary.middleSlot =
       .fvar (authoredVariableName 0 1) := by
   unfold authoredFocus authoredPattern
   rw [middle_typingAt]
@@ -464,7 +469,7 @@ theorem middle_authoredFocus_exact :
 /-- Constructor structure and authored argument order survive the embedding.
 -/
 theorem middle_authoredSource_exact :
-    authoredSource (middleDemand .star) middleSlot =
+    authoredSource (middleDemand .star) Canary.middleSlot =
       .apply ternaryTerm.label
         [.fvar (authoredVariableName 0 0),
          .fvar (authoredVariableName 0 1),
@@ -482,7 +487,7 @@ theorem middle_authoredSource_exact :
 /-- The authored right-hand side is retained rather than replaced by an
 unrelated reduct token. -/
 theorem middle_authoredTarget_exact :
-    authoredTarget (middleDemand .star) middleSlot =
+    authoredTarget (middleDemand .star) Canary.middleSlot =
       .fvar (authoredVariableName 0 1) := by
   unfold authoredTarget authoredPattern
   rw [middle_typingAt]
@@ -494,12 +499,12 @@ theorem middle_authoredTarget_exact :
   rfl
 
 theorem middle_authoredFocus_ne_private_focus :
-    authoredFocus (middleDemand .star) middleSlot ≠ .fvar "focus" := by
+    authoredFocus (middleDemand .star) Canary.middleSlot ≠ .fvar "focus" := by
   rw [middle_authoredFocus_exact]
   simpa using authoredVariableName_ne_focus 0 1
 
 theorem middle_authoredTarget_ne_private_reduct :
-    authoredTarget (middleDemand .star) middleSlot ≠ .fvar "reduct" := by
+    authoredTarget (middleDemand .star) Canary.middleSlot ≠ .fvar "reduct" := by
   rw [middle_authoredTarget_exact]
   simpa using authoredVariableName_ne_reduct 0 1
 

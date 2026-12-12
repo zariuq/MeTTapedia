@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedModels
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedModels
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # Coherent universal comparison for a relative closed presentation
@@ -14,6 +16,9 @@ The hom categories use complete ordinary diagram transformations. This is
 the universal comparison for a fixed authored presentation, rather than a
 free modal-layer construction or extension of arbitrary primitive cells.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

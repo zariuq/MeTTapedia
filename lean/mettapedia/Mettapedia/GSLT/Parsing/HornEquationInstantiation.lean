@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornGroundMatching
-import Mettapedia.GSLT.Parsing.HornCertificateGSLT
+module
+
+public import Mettapedia.GSLT.Parsing.HornGroundMatching
+public import Mettapedia.GSLT.Parsing.HornCertificateGSLT
 
 /-!
 # Source-certified instantiation of an authored equation occurrence
@@ -14,6 +16,9 @@ The output is a residual expression, not an evaluated value. Recursive
 evaluation, its order, and native runtime correspondence remain separate
 obligations. In particular, certifying one source row is not an evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -124,7 +129,7 @@ theorem instantiateEquationAt?_source_path {program : Program} {occurrence : Nat
   exact (replay_iff_terminal_path program 1 (equationGoal call residual)).mp
     ⟨certificate, instantiateEquationAt?_replays produced⟩
 
-private def constantRule (value : String) : Rule :=
+def constantRule (value : String) : Rule :=
   ⟨"constant", ⟨"metta-equation",
     .cons (.app "f" .nil) (.cons (.atom value) .nil)⟩, []⟩
 

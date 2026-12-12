@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalReadout
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalReadout
 
 /-!
 # Environment-only rely inputs of an actual positioned modality
@@ -9,6 +11,9 @@ applying the named modality. Its complete source image equals the native
 operation that quantifies exactly those environment inputs and retains the
 whole outgoing postcondition. The focus is not an extra rely argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

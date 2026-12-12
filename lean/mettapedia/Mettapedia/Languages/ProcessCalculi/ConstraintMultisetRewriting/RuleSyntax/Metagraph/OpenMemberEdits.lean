@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SetMemberEdits
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SetMemberEdits
 
 /-! # Editing a known occurrence before the rest of a collection is known
 The producer of a residual supplies a list of members later. The collection
 kind specifies which presentation differences can be observed. Keeping an
 ordered occurrence is not the same operation as replacing a whole set class.
 No rule is allowed to take an unknown tail for an empty one. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenMemberEdits
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags

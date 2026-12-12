@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # MM2 support capabilities and encoding boundaries
@@ -17,6 +19,9 @@ The third statement is an encoding-algebra obstruction, not a computability
 separation.  It says that a counted encoding must change the update/merge
 protocol somewhere; it does not say that MM2 cannot carry counts as data.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

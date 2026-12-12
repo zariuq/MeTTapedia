@@ -1,4 +1,6 @@
-import Mettapedia.PLN.TruthValues.PLNSoundnessCounterexample
+module
+
+public import Mettapedia.PLN.TruthValues.PLNSoundnessCounterexample
 
 /-!
 # Diagnosis: Where Does the Soundness Condition Break?
@@ -7,6 +9,8 @@ This module keeps only theorem-valid diagnostic endpoints.
 It isolates the conjunction/product break for the schema
 `|P - s| ≤ 1 - c` when confidence is combined by `w2c (c2w cA * c2w cB)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNSoundnessDiagnosis
 

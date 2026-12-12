@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierDiagramReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierDiagramReadout
 
 /-!
 # Exact local admission and actual generated quantifier interpretation
@@ -9,6 +11,8 @@ quotient functor. Restriction retains every old raw expression and the
 whole old interpretation. At each target context, the actual finite
 diagrams derive both quantifier adjunctions rather than assume them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

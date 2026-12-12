@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicNativeMeaning
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
-import Mathlib.CategoryTheory.Category.ULift
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicNativeMeaning
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
+public import Mathlib.CategoryTheory.Category.ULift
 
 /-!
 # Complete generated logical-operator interpretation controls
@@ -16,6 +18,9 @@ An independently supplied interpretation replacing universal operations by
 existential ones cannot realize the authored declarations. This rejection is
 derived from necessary local admission and complete operation uniqueness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

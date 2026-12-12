@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.CousineauDowekMorphism
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+module
+
+public import Mettapedia.GSLT.Dedukti.CousineauDowekMorphism
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
 
 /-!
 # What separates evaluation by directed rules from the λΠ-calculus modulo
@@ -56,6 +58,8 @@ records no trace of a conversion: one term has two types that differ by a
 rule (`silent_conversion`).  The map between the two presentations is never
 hosting when there is a step (`silence_not_hosting`, in `Presentation`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

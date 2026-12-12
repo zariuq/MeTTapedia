@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.FrozenAdapterRestriction
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.FrozenAdapterRestriction
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
 
 /-!
 # The missing condition in a frozen-adapter advantage claim
@@ -18,6 +20,9 @@ their source forgetting is equal.  The result is deliberately conditional;
 none of the structural hypotheses is presented as an unconditional empirical
 advantage of one learning rule.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeMaterialize
+module
+
+public import Mettapedia.Logic.LP.RuntimeMaterialize
 
 /-!
 # Runtime clause-materialization regressions
@@ -10,6 +12,9 @@ addresses without changing the trail.
 -/
 
 -- Closed fixtures unfold their concrete signature projections during rewriting.
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Logic.LP.RuntimeMaterializeRegression

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
 
 /-!
 # Finite beta computations returning variables
@@ -16,6 +18,8 @@ neutral-elimination qualification. There is no bound on nesting, but there
 is also no assertion that every checked term has such a computation. In
 particular this relation is not a normalization theorem for the calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.NARS.Bridges.PLN.FiniteEvidenceChart
-import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
+module
+
+public import Mettapedia.NARS.Bridges.PLN.FiniteEvidenceChart
+public import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
 
 /-!
 # NARS core and count readings of the authored WM calculus
@@ -10,6 +12,9 @@ morphism commutes with every nested term and with pulled-back native
 observations. Count observers respect the core WM rewrites; full NARS values
 need not. The zero-confidence counterexample exposes this distinction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

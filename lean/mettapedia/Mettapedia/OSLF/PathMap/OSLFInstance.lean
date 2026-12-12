@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # PathMap OSLF Instance — Complete NTT Formalization
@@ -44,6 +46,9 @@ by a `relEnv : RelationEnv` encoding which conditions hold for the token pair.
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 - PathMap `ring.rs` algebraic implementation
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.OSLFInstance
 
@@ -182,7 +187,7 @@ def pathMapLang : LanguageDef := {
 
 /-- In the equation-free PathMap presentation, every authored observation is
 already a predicate of the sole equation-respecting OSLF. -/
-private abbrev pathMapPredicate (relEnv : RelationEnv) (φ : Pattern → Prop) :
+abbrev pathMapPredicate (relEnv : RelationEnv) (φ : Pattern → Prop) :
     Mettapedia.OSLF.Framework.GSLTTypeSynthesis.EquationPredicate
       (langGSLTUsing relEnv pathMapLang) :=
   equationPredicateUsingOfEquationFree relEnv (by rfl) φ
@@ -435,7 +440,7 @@ private lemma premisesEval_preserves_b (relEnv : RelationEnv) (lang : LanguageDe
 /-! ## Section 4: Premise Condition Extraction -/
 
 /-- The standard PJoin binding seed. -/
-private abbrev pjoinSeed (a b : String) : Bindings := [("b", .fvar b), ("a", .fvar a)]
+abbrev pjoinSeed (a b : String) : Bindings := [("b", .fvar b), ("a", .fvar a)]
 
 /-! ## Section 5: NTT Soundness Theorems
 
@@ -446,11 +451,11 @@ The premise conditions `applyPremisesWithEnv relEnv pathMapLang [p] seed ≠ []`
 capture exactly when the corresponding rule fires. -/
 
 -- Shorthand for premise evaluation conditions
-private abbrev condSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "sub" [.fvar "b", .fvar "a"]] (pjoinSeed a b) ≠ []
 
-private abbrev condSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "sub" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
@@ -466,35 +471,35 @@ private abbrev condNDisj (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
-private abbrev condDisj (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condDisj (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "disj" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
 -- Two-premise chain conditions
-private abbrev condNDisjSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNDisjSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"],
      .relationQuery "sub"   [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
-private abbrev condNDisjSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNDisjSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"],
      .relationQuery "sub"   [.fvar "b", .fvar "a"]] (pjoinSeed a b) ≠ []
 
-private abbrev condNSubABndisj (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNSubABndisj (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "nsub"  [.fvar "a", .fvar "b"],
      .relationQuery "ndisj" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []
 
 -- Three-premise chain condition for PMeet element
-private abbrev condNDisjNSubABNSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNDisjNSubABNSubBA (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "ndisj" [.fvar "a", .fvar "b"],
      .relationQuery "nsub"  [.fvar "a", .fvar "b"],
      .relationQuery "nsub"  [.fvar "b", .fvar "a"]] (pjoinSeed a b) ≠ []
 
 -- Two-premise chain for PJoin element
-private abbrev condNSubBANSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
+abbrev condNSubBANSubAB (relEnv : RelationEnv) (a b : String) : Prop :=
   applyPremisesWithEnv relEnv pathMapLang
     [.relationQuery "nsub" [.fvar "b", .fvar "a"],
      .relationQuery "nsub" [.fvar "a", .fvar "b"]] (pjoinSeed a b) ≠ []

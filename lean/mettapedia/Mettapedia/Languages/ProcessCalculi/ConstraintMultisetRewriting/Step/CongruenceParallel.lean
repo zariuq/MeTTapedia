@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SemanticControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SemanticControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceExperiments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
 
 /-!
 # Congruence under disjoint parallel composition
@@ -37,6 +39,9 @@ the two continuations are equivalent modulo the knowledge relative to no identit
 to `k` (`program_holds_names`). A program is a client of the names it fires on; relative to those
 names, equivalence is a congruence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

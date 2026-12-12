@@ -1,0 +1,3 @@
+; Representatives differ. Check the relation before using Quot.sound.
+(quotient parity mod2)
+(prove same-class (= (class parity 0) (class parity 2)) sound)

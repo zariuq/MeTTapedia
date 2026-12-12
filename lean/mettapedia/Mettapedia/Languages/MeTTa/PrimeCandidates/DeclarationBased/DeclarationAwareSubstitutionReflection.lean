@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionCompiler
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionCompiler
 
 /-!
 # Relational reflection for authored cumulative-tower candidate substitution
@@ -10,6 +12,9 @@ the proof checker.  They intentionally admit opaque ground payloads at the
 generic boundary.  Exact functional reflection is recovered when the source
 lies in the canonical encoded image.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

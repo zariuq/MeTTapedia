@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Nested strict contexts through the public compiler
 
@@ -8,6 +14,9 @@ different, well-sorted outer contraction states. Eager evaluation changes
 Loop to Boom before contracting the outer And; short-circuit evaluation
 contracts that And while the suspended Loop is still present.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

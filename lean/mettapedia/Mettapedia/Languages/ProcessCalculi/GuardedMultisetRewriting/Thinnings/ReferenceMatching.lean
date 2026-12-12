@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceInstantiation
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedRecovery
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceInstantiation
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedRecovery
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
 
 /-!
 # Reconciliation of contextual captures on references
@@ -10,6 +12,8 @@ equality. A fresh assignment is recovered by shared inverse renaming. Store
 extensions preserve all earlier captures and assignments. The executable
 reference pass agrees with the existing contextual reconciliation operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

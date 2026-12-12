@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressSoundness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressSoundness
 
 /-! Generated binder-free rules obtain typed captures from their actual
 grammar inference. The proof follows recorded occurrences into the sorted
 source and reads the consistency-checked inferred context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

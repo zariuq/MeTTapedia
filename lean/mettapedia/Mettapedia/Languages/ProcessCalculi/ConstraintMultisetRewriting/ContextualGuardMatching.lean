@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
-import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
+public import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
 
 /-!
 # Local instantiation of stored schemas in a nonbinding guard
@@ -13,6 +15,8 @@ Allowing the later frame avoids requiring bodies for unused or erased local
 declarations in a possibly smaller model frame. All terms remain the existing
 intrinsically scoped binding terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

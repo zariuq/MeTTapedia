@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.TierZero.ScopedFlat
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.TierZero.ScopedFlat
 
 /-! # The cost of re-entering a shared premise
 
@@ -9,6 +11,8 @@ node twice. An explicit frame has to finish both pending goals. The measures
 below count rule entries and graph nodes, excluding the cost of term equality,
 addresses, storage, and return instructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Sharing

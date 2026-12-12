@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
 
 /-!
 # Private-scope opening controls
@@ -8,6 +10,9 @@ an extra unused scope in the supplied endpoint. Two independent used marked
 restrictions violate the single-origin condition, and an autonomous private
 replication violates the guarded-server qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

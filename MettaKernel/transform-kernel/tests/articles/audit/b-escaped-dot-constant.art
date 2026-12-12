@@ -1,0 +1,41 @@
+# Constants "a\.b" (global name, component a.b) and "a.b" (namespace a,
+# component b): distinct names in stock (Namespace.sml:177-182, 389-394).
+# Axiom |- a\.b, then thm |- a.b.  Stock: Rule.alpha fails (Rule.sml:127-133).
+6
+version
+"bool"
+typeOp
+nil
+opType
+0
+def
+pop
+"a\.b"
+const
+0
+ref
+constTerm
+1
+def
+pop
+"a.b"
+const
+0
+ref
+constTerm
+2
+def
+pop
+nil
+1
+ref
+axiom
+3
+def
+pop
+3
+ref
+nil
+2
+ref
+thm

@@ -10,8 +10,12 @@ regardless of whether the subject is focused, definite, or mass.
 
 Design rationale: 
 -/
+module
 
-import GFCore.RGLView
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.RGLView
+
+@[expose] public section
 
 namespace GFCore
 
@@ -24,7 +28,9 @@ inductive NormClause where
   | conditional (ante cons : NormClause)
   | coordination (conj : String) (clauses : List NormClause)
   | opaque      (view : RGLView)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.NormClause
 
 namespace NormClause
 
@@ -48,7 +54,7 @@ partial def pretty : NormClause → String
 end NormClause
 
 /-- Detect if a VP is a copular complement (UseComp, CompNP, CompCN, etc.). -/
-private def isCopularVP : RGLView → Option RGLView
+def isCopularVP : RGLView → Option RGLView
   -- Direct complement views from UseComp peeling
   | .noun _ => some (.noun "")  -- will be caught at a higher level
   | .adj _ => some (.adj "")

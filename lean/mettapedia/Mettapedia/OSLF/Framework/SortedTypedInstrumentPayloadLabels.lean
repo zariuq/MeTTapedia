@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentRigidProbeValues
-import Mettapedia.GSLT.Logic.HigherOrderBisimulation
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentRigidProbeValues
+public import Mettapedia.GSLT.Logic.HigherOrderBisimulation
 
 /-!
 # Complete payload labels for genuine heterogeneous context classes
@@ -13,6 +15,8 @@ The independently defined decoder reconstructs every normalized actual
 context class, including heterogeneous constructor coordinates and complete
 observer-bearing values. No source inhabitation or total erasure is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

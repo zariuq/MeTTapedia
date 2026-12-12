@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.ContinuationProjection
-import Mettapedia.Machines.TIsa.X86BoundedLoadSource
-import Mettapedia.Machines.TIsa.X86BoundedStoreSource
-import Mettapedia.Machines.TIsa.X86MemoryFailure
+module
+
+public import Mettapedia.Machines.TIsa.ContinuationProjection
+public import Mettapedia.Machines.TIsa.X86BoundedLoadSource
+public import Mettapedia.Machines.TIsa.X86BoundedStoreSource
+public import Mettapedia.Machines.TIsa.X86MemoryFailure
 
 /-!
 # Control and data refinement of emitted bounded memory instructions
@@ -9,6 +11,9 @@ import Mettapedia.Machines.TIsa.X86MemoryFailure
 The source control cell advances by the length of the selected template.
 The native execution uses that template's bytes at its placed address.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,17 +1,21 @@
-import Mettapedia.Computability.PNP.GlobalWeaknessObstruction
-import Mettapedia.Computability.PNP.AsymmetryBudgetObstruction
-import Mettapedia.Computability.PNP.WeightAsymmetryObstruction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
+module
+
+public import Mettapedia.Computability.PNP.GlobalWeaknessObstruction
+public import Mettapedia.Computability.PNP.AsymmetryBudgetObstruction
+public import Mettapedia.Computability.PNP.WeightAsymmetryObstruction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
 
 /-!
 # PNP randomized-residual anchors: symmetry and side-channel budget
 
 Global weakness, invariant-score, asymmetry-budget, and deterministic side-channel anchors for randomized-residual coverage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

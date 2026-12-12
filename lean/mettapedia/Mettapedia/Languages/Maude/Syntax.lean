@@ -1,9 +1,13 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! The first-order, many-sorted IR for the Maude core. Operator identities
 are declaration identities, distinct from their source spellings: overloaded
 or imported operators must not acquire each other's axioms. This IR contains
 neither packed grammar trees nor runtime search continuations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

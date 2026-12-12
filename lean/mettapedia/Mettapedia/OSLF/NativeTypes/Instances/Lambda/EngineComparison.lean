@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Authored
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Decode
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Authored
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Decode
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

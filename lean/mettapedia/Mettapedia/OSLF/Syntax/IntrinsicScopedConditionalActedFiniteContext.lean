@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFree
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
-import Mettapedia.TypeTheory.IndexedPolynomialFreeMapInjective
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalActedFree
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
+public import Mettapedia.TypeTheory.IndexedPolynomialFreeMapInjective
 
 /-!
 # Substitution-closed event terms over an existing finite context
@@ -9,6 +11,9 @@ The finite context still enumerates bare event variables at exact judgments.
 Its associated free terms also admit uses of those variables after ordinary
 substitution. The comparison preserves every old rule node and leaf position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

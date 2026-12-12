@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicRun
-import Mettapedia.Machines.TIsa.Derivation.SymbolicRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SynchronousUpdate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOffers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundControls
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicRun
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SynchronousUpdate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOffers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundControls
 
 /-!
 # Publications in a symbolic run
@@ -14,6 +16,9 @@ For batches, mutually excluding makes pass the joint snapshot test but
 do not form a round; a refresh with an exact count can form a round.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.Derivation.SymbolicFiring.RunExamples
@@ -24,21 +29,19 @@ open RuleSyntax.Controls (atoms action)
 open RuleSyntax.Examples (c x answer answerFiring answer_admitted openRequest)
 open RuleSyntax.JointFirings (bagOf)
 open RuleSyntax.JointFirings.Synchronous (empty both makeOne makeTwo both_admitted no_run_reaches)
-open RuleSyntax.JointFirings.SymmetricMatches (reprogram reprogram_admission information_eq)
+open RuleSyntax.JointFirings.SymmetricMatches (information_eq)
 open RuleSyntax.StepWeb.Rounds (run_of_firesInOrder stateAfter_eq_result)
 open RuleSyntax.StepWeb.Rounds.Controls
 
-private def start : LiveWorld atoms := LiveWorld.initial openRequest [0] (by decide) (by decide)
+def start : LiveWorld atoms := LiveWorld.initial openRequest [0] (by decide) (by decide)
 
-private def binding : Rules atoms := [answer]
+def binding : Rules atoms := [answer]
 
 private theorem binding_found : ∃ success, search (Equiv.refl ℕ) binding start = some success := by
   cases found : search (Equiv.refl ℕ) binding start with
   | none =>
-    have member : answerFiring.rule ∈ binding.program := List.mem_cons_self
-    let original := reprogram answerFiring member
-    have admitted : original.Admits (act atoms) start.state :=
-      (reprogram_admission openRequest answerFiring member).mpr answer_admitted
+    let original := answerFiring.relocate (Q := binding.program) ⟨none, rfl⟩
+    have admitted : original.Admits (act atoms) start.state := answer_admitted
     have quiet := (search_empty_iff (signature := atoms) (Equiv.refl ℕ) binding start).mp found
     exact (quiet original admitted).elim
   | some success => exact ⟨success, rfl⟩
@@ -57,7 +60,7 @@ theorem binding_survives_publication :
   refine ⟨success, (ready.tail rfl).tail rfl, ?_⟩
   intro σ solved
   let firing := success.selected.firing
-  have isAnswer : firing.rule = answer := List.mem_singleton.mp firing.member
+  have isAnswer : firing.rule = answer := List.mem_singleton.mp (RuleSyntax.Program.mem_ofList.mp firing.member)
   have width := success.selected.shaped.2.2.2.2.1
   have readWidth : firing.selection.read.length = 1 := by
     change firing.rule.body.read.length = firing.selection.read.length at width
@@ -80,7 +83,7 @@ theorem no_publication_at_zero_fuel :
   obtain ⟨success, found⟩ := binding_found
   simp [run, SnapshotMachine.run, found]
 
-private def exclusion : SymbolicBatch.Prepared
+def exclusion : SymbolicBatch.Prepared
     (program := RuleSyntax.JointFirings.Synchronous.program) empty :=
   ⟨both, List.cons_ne_nil _ _, both_admitted.1⟩
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.ReducingProofTheories
-import Mettapedia.GSLT.Dedukti.Presentation
+module
+
+public import Mettapedia.Logic.HostingStyles.ReducingProofTheories
+public import Mettapedia.GSLT.Dedukti.Presentation
 
 /-!
 # A calculus as a member of the common class
@@ -33,6 +35,8 @@ Forgetting the steps of a calculus is not hosting as soon as it has one
 (`forgetSteps_not_hosting`): the syntax alone, which is a proof system in the
 sense of `ProofTheory`, does not host the calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

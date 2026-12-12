@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
-import Mettapedia.Languages.MeTTa.RuntimeExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
+public import Mettapedia.Languages.MeTTa.RuntimeExec
 
 /-!
 # MORK: Z3 Oracle Semantics
@@ -44,6 +46,9 @@ Negative example:
 The `z3` feature is not in the kernel's default build; there both forms abort with a
 missing feature (`Mainline.MainlineFault.missingFeature`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.Z3Oracle
 

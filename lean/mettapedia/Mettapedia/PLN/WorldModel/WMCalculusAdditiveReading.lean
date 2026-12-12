@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
-import Mettapedia.OSLF.Framework.WMCalculusZeroBoundary
-import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
+public import Mettapedia.OSLF.Framework.WMCalculusZeroBoundary
+public import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
 
 /-!
 # Additive world models are readings of the world-model calculus
@@ -32,6 +34,9 @@ Two controls mark the boundary:
   Semiring-valued provenance can account for these terms, but the query
   interpretation must also satisfy the corresponding join/cross-term law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

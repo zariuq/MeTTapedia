@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ScopeContract
+module
+
+public import Mettapedia.Languages.MeTTa.ScopeContract
 
 /-!
 # HE Scope Contract
@@ -31,6 +33,9 @@ collapse-bind, superpose-bind, function, return, context-space, call-native,
 assert) do not appear here — they have no binder/body structure.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.ScopeContract
 
 open Mettapedia.Languages.MeTTa.ScopeContract
@@ -40,39 +45,39 @@ open Mettapedia.Languages.MeTTa.ScopeContract
 These reference the HE computable spec and MinimalMeTTa constructors that
 establish the binding semantics for each operator. -/
 
-private def chainTheoremRefs : List String :=
+def chainTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.HE.MinimalStep.chain"
   , "Mettapedia.Languages.MeTTa.HE.MinimalStep.chain_empty"
   , "Mettapedia.Languages.MeTTa.HE.LetChainFrame.run_source_eq_flatMap"
   , "Mettapedia.Languages.MeTTa.HE.LetChainFrame.resume?_decompose"
   ]
 
-private def unifyTheoremRefs : List String :=
+def unifyTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.HE.MinimalStep.unify_match"
   , "Mettapedia.Languages.MeTTa.HE.MinimalStep.unify_no_match"
   ]
 
-private def matchTheoremRefs : List String :=
+def matchTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.HE.HEPremises.parseMatchCallRules"
   , "Mettapedia.Languages.MeTTa.HE.HEPremises.spaceQueryMatchRules"
   , "Mettapedia.Languages.MeTTa.HE.LanguageDef.mettaHE (MC_Match, MC_Match_Empty)"
   ]
 
-private def caseTheoremRefs : List String :=
+def caseTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.HE.EvalSpec.MettaCall.case_branch"
   ]
 
-private def switchTheoremRefs : List String :=
+def switchTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.HE.EvalSpec.MettaCall.switch_match"
   , "Mettapedia.Languages.MeTTa.HE.EvalSpec.MettaCall.switch_no_match"
   ]
 
-private def letTheoremRefs : List String :=
+def letTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.HE.LetChainFrame.run_source_eq_flatMap"
   , "Mettapedia.Languages.MeTTa.HE.LetChainFrame.resume?_decompose"
   ]
 
-private def letStarTheoremRefs : List String :=
+def letStarTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.HE.LetChainFrame.resume?_decompose"
   , "Mettapedia.Languages.MeTTa.HE.LetChainFrame.resume?_none_iff_run_nil"
   ]

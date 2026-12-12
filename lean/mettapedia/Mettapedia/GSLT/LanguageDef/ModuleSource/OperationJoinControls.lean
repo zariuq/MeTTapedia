@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.OperationsReaderControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedOperations
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.OperationsReaderControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedOperations
+
+@[expose] public section
 
 /-! # Operation interfaces under theory joins
 
@@ -19,16 +23,16 @@ Module InterfaceJoin {
   theory Bad()
 }
 
-private def singleRow := contextual_operations% "Operations { Emit () : Nat; }"
-private def otherRow := contextual_operations% "Operations { Emit (x : Nat) : Nat; }"
+def singleRow := contextual_operations% "Operations { Emit () : Nat; }"
+def otherRow := contextual_operations% "Operations { Emit (x : Nat) : Nat; }"
 
-private def good := {InterfaceJoin.module with entry := some (["Good"],[])}
+def good := {InterfaceJoin.module with entry := some (["Good"],[])}
 
 theorem conflict_visible : InterfaceJoin.operations.toOption = some (singleRow ++ otherRow) := by decide_cbv
 
 theorem shared_once : (elaborateOperations [] good).toOption = some singleRow := by decide_cbv
 
-private def group (rows : List Operation) :=
+def group (rows : List Operation) :=
   profiles (H := Unit) (fun name => if name = "Nat" then some (.const `Nat) else none)
     (fun _ _ => none) Lean.Name.mkSimple [] rows
 
@@ -38,3 +42,5 @@ theorem conflicting_link_refused : (InterfaceJoin.operations.toOption.bind group
   rw [conflict_visible]; decide_cbv
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.OperationJoinControls
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
 
 /-!
 # Finite rho outcomes do not erase authored firing receipts
@@ -8,6 +10,9 @@ signature. Infinitely many distinct actual assignments consequently inhabit
 one endpoint-reading fibre. A separate communication control uses a name
 bound underneath a quotation and executes by the original substitution rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

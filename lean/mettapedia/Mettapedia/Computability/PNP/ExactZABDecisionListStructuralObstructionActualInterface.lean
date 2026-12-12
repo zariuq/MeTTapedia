@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
-import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
+public import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
 
 /-!
 # PNP crux: actual-local interface wrappers for raw exact ZAB obstruction
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCor
 This module lifts the raw exact ZAB decision-list structural obstruction to the
 manuscript-facing `ActualSwitchedLocalInterface` wrapper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

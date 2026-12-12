@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFixedRangeDemand
-import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFixedRangeDemand
+public import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
 
 /-!
 # Closed demands at the standard HE control calls
@@ -10,6 +12,9 @@ control bodies continue to run the existing world judgments: the theorem
 does not replace space matching, sequencing, or collection with an oracle.
 The operator-read condition rules out a shadowed or overloaded port.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,11 +104,11 @@ theorem held_expression_is_not_a_control_entry (policy : Policy) (frame : Frame)
 
 namespace Probes
 
-private def numeral (n : Int) : Atom := .grounded (.int n)
-private def binder : Atom := .var "n"
-private def consequence : Atom := app "Result" [binder]
-private def alternatives : Atom := .expression [.expression [binder, consequence]]
-private def spaceHandle : Atom := .grounded (.custom "SpaceType" "facts")
+def numeral (n : Int) : Atom := .grounded (.int n)
+def binder : Atom := .var "n"
+def consequence : Atom := app "Result" [binder]
+def alternatives : Atom := .expression [.expression [binder, consequence]]
+def spaceHandle : Atom := .grounded (.custom "SpaceType" "facts")
 
 def sampleOperands : Control → List Atom
   | .letExpr => [binder, numeral 7, consequence]

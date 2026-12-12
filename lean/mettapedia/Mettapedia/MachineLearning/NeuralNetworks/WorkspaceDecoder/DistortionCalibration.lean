@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
 
 /-!
 # Linear measurement distortion belongs in the measurement map
@@ -17,6 +19,8 @@ linear distortion, correction can be pushed entirely into the measurement map.
 This is a scalar linear-Gaussian factorization, not a nonlinear universality
 claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

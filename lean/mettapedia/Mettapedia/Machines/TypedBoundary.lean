@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BoundaryCore
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.BoundaryCore
+public import Mathlib.Tactic
 
 /-!
 # Finite-answer protocols and typed region boundaries
@@ -18,6 +20,8 @@ incoming state. A partially executed attempt must export its residual state
 instead; it cannot use `none` to erase effects or published answers. The
 region budget counts graph transitions, not source evaluator fuel or C work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Parsing.SourceIntegerProviderNativeType
-import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
-import Mathlib.Tactic.FinCases
-import Mathlib.Data.Fintype.Fin
+module
+
+public import Mettapedia.GSLT.Parsing.SourceIntegerProviderNativeType
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fintype.Fin
+import Std.Data.String.ToNat
+import Init.Data.String.Lemmas.Pattern.TakeDrop.Char
+
+@[expose] public section
 
 /-!
 # Exact source answers of the selected lexical scalar-order rules
@@ -33,10 +39,10 @@ def sourceSyntax : SExpr :=
 def providerSyntax : SExpr :=
   metta_sexpr_file% petta "../../../../../metta/cetta/experiments/gslt2parse_foundation/presentations/shared/cetta_petta_ground_integer_relations_v1.metta"
 
-private def rawRows : SExpr → List SExpr
+local notation "rawRows" => (fun input : SExpr => match input with
   | .list [.atom "gslt-presentation-v1", _, .list (.atom "signature" :: _),
       .list (.atom "equations" :: _), .list (.atom "rewrites" :: rows)] => rows
-  | _ => []
+  | _ => [] : SExpr → List SExpr)
 
 def sourceRows : List Rewrite := (rawRows sourceSyntax).filterMap decodeRewrite
 
@@ -54,7 +60,7 @@ selection. This concerns these quoted rows, not later source extensions. -/
 theorem source_heads_literal : sourceRows.all (fun row => match row.head with
     | .list (.atom head :: _) => !SourceIntegerProvider.sourceVariableToken head
     | _ => false) = true := by
-  simp [sourceRows, rawRows, sourceSyntax, decodeRewrite, atomToken?,
+  simp [sourceRows, sourceSyntax, decodeRewrite, atomToken?,
     SourceIntegerProvider.sourceVariableToken]
 
 def relation : String := "BNFScalarOrderDiagnosticV1"
@@ -278,12 +284,37 @@ theorem invalid_unicode_still_ordered (origin : SExpr) :
     sourceAnswers? 1114112 1114113 origin = some [.atom "BNFDiagnosticsNilV1"] := by
   simp [sourceAnswers_eq, diagnostic]
 
+private theorem singleDigitSpelling (n : Nat) (lt : n < 10) :
+    toString (Int.ofNat n) = String.ofList [n.digitChar] := by
+  have nonneg : 0 ≤ Int.ofNat n := Int.natCast_nonneg n
+  rw [Int.toString_eq_repr, Int.repr_eq_ite, ite_eq_left nonneg]
+  change n.repr = String.ofList [n.digitChar]
+  rw [Nat.repr_eq_ofList_toDigits, Nat.toDigits_of_lt_base lt]
+
+private theorem singleDigitSpelling_one : toString (1 : Int) = "1" := by
+  change toString (Int.ofNat 1) = "1"
+  rw [singleDigitSpelling 1 (by decide), ← String.toList_inj, String.toList_ofList]
+  change [Nat.digitChar 1] = ['1']
+  congr 1
+  apply Char.toNat_inj.mp
+  rw [Nat.toNat_digitChar_of_lt_ten (by decide)]
+  rfl
+
+private theorem singleDigitSpelling_two : toString (2 : Int) = "2" := by
+  change toString (Int.ofNat 2) = "2"
+  rw [singleDigitSpelling 2 (by decide), ← String.toList_inj, String.toList_ofList]
+  change [Nat.digitChar 2] = ['2']
+  congr 1
+  apply Char.toNat_inj.mp
+  rw [Nat.toNat_digitChar_of_lt_ten (by decide)]
+  rfl
+
 theorem variable_looking_origin_preserved :
     sourceAnswers? 2 1 (.atom "?left") = some [.list [.atom "BNFDiagnosticsConsV1",
       .list [.atom "BNFNonIncreasingLexicalScalarsV1", .atom "2", .atom "1", .atom "?left"],
       .atom "BNFDiagnosticsNilV1"]] := by
   rw [sourceAnswers_eq]
-  rfl
+  rw [diagnostic, ite_eq_right (by decide : ¬ (2 : Int) < 1), singleDigitSpelling_one, singleDigitSpelling_two]
 
 theorem malformed_integer_guard_refused :
     providerAnswers? (.list [.atom "ground-integer-less", .atom "word", .atom "1"]) = none := by
@@ -293,7 +324,7 @@ theorem malformed_integer_guard_refused :
     have character := (String.isNat_iff.mp accepted).2.1 'w' (by decide)
     simp [Char.isDigit] at character
   have refused : "word".toInt? = none := by
-    rw [String.toInt?_eq_toNat?_of_startsWith_eq_false (by decide),
+    rw [String.toInt?_eq_toNat?_of_startsWith_eq_false (by rw [String.startsWith_char_eq_head?]; rfl),
       String.toNat?_eq_none notNat]
     rfl
   have rejected : SourceIntegerProvider.integerValue? "word" = none := by
@@ -308,13 +339,11 @@ theorem noncanonical_integer_guard_refused :
     simp [Char.isDigit]
     decide
   have parsed : "01".toNat? = some 1 := by
-    rw [String.toNat?_eq_some_ofDigitChars numeric]
+    rw [String.toNat?_eq_some_ofDigitChars numeric, Nat.ofDigitChars_eq_foldl]
     rfl
   have integer : "01".toInt? = some (1 : Int) :=
     String.toInt?_eq_some_of_toNat?_eq_some parsed
-  have spelling : toString (1 : Int) = "1" := by
-    rw [Int.toString_eq_repr, Int.repr_eq_ite]
-    decide
+  have spelling := singleDigitSpelling_one
   have rejected : SourceIntegerProvider.integerValue? "01" = none := by
     unfold SourceIntegerProvider.integerValue?
     rw [integer]

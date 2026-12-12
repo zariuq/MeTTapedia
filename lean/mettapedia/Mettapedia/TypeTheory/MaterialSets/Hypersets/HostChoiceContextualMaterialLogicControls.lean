@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualMaterialLogic
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollectionControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualMaterialLogic
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollectionControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualMaterialLogic
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollectionControls
+@[expose] public section
 
 /-!
 # Formula controls in the actual infinite hyperset model
@@ -90,3 +96,5 @@ theorem extensionality_substitution {n : Nat} (indices : Fin 2 → Fin n)
 end Infinite
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualMaterialLogicControls
+
+end

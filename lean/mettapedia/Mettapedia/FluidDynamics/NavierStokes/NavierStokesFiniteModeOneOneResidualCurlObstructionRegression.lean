@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeOneOneResidualCurlObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeOneOneResidualCurlObstruction
 
 /-!
 # One-One finite-mode residual-curl obstruction regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeOneOneResidua
 Focused regression checks for the pressure-agnostic one-one residual-curl
 obstruction surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

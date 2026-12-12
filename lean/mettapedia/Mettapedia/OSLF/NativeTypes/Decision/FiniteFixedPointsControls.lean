@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPoints
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPoints
+public meta import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPoints
 
 /-!
 # Finite fixed-point execution controls
@@ -7,6 +10,9 @@ A reachability chain has one unreachable state. A separate safety transformer
 has a surviving two-state cycle and a two-state path ending at a dead end.
 Both use independently stated set operators and finite executable realizations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

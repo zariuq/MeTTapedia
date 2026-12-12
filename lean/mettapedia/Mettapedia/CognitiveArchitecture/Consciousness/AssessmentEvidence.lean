@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment
-import Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment
+public import Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment
 
 /-!
 # Evidence-bearing descriptions and interpretation-relative assessment
@@ -17,6 +19,8 @@ retrieval of a reported value under the supplied evidence family; agreement
 with an operational model remains a separate obligation.  Neither establishes
 experiential truth without an adequate interpretation and observation model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

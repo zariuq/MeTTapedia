@@ -1,9 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
+-- Kernel cbv reduction needs List.mergeSort body from Init.Data.List.Sort.Basic.
+import all Init.Data.List.Sort.Basic
 
 /-! Reached capture, recursive producers and bodies, and source arity
 controls for the binding-producing call evaluator. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -86,7 +92,7 @@ private theorem identity_image (term : TypeTerm) : Subst.applyTerm (@Term.var si
 
 theorem formed_capture_is_exact : capture = some expectedEvidence := by
   cbv
-  simp only [identity_image]
+  simp only [Subst.applyTerm_id]
 
 def calledBack (extra : TypeTerm) (evidence : Option Evidence) : Request :=
   ⟨⟨named "choose", [slot]⟩, true, evidence, [extra], [2], [identityChain], none⟩
@@ -152,7 +158,7 @@ theorem restarting_the_key_does_not_remove_an_operand :
     (arguments (operations source (evaluate source 6)) emptyArgumentRequest false []).answers.map
       (fun frame => (frame.actuals, frame.seen)) = [([row [], nine], [nine])] := by
   cbv
-  simp only [identity_image]
+  simp only [Subst.applyTerm_id]
 
 def delayedEmptyRequest : Request := {emptyArgumentRequest with supplied := [named "make-empty", nine]}
 
@@ -162,7 +168,7 @@ theorem later_empty_value_does_not_rewrite_the_plan :
     (arguments (operations source (evaluate source 6)) delayedEmptyRequest false []).answers.map
       (fun frame => (frame.actuals, frame.seen)) = [([row [], nine], [row [], nine])] := by
   cbv
-  simp only [identity_image]
+  simp only [Subst.applyTerm_id]
 
 def emitted : TypeTerm := .var 0
 def prior : List TypeTerm := [.var 0, .var 7]

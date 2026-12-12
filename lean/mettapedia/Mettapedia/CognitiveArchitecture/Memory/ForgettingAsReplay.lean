@@ -1,3 +1,5 @@
+module
+
 /-!
 # Forgetting as counterfactual replay: what a memory must keep to forget exactly
 
@@ -44,6 +46,8 @@ So exact forgetting needs a provenance-carrying store for monotone,
 uncoupled derivations, and the append-only log itself as soon as writes
 supersede one another or compete for capacity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.ForgettingAsReplay
 

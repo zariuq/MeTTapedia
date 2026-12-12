@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.DemandStrategies
+module
+
+public import Mettapedia.GSLT.Distinction.DemandStrategies
 
 /-!
 # Eager evaluation against resampling
@@ -11,6 +13,8 @@ A coin separates them in bags and in draws (`eager_resample_coin`); a
 computation with one answer is discarded alike in bags and still separated in
 draws (`eager_resample_heads`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

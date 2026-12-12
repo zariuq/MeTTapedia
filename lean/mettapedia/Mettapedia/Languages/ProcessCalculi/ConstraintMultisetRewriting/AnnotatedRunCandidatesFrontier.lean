@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidates
 
 /-!
 # The unfolding driven by the sources
@@ -18,6 +20,8 @@ every generation on the way was complete.
 * **Incompleteness is located** (`sourceFrontier_incomplete`): an incomplete frontier names a
   reached cut whose generation ran out of budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

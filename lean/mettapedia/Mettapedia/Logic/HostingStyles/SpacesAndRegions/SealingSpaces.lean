@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedSteps
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedSteps
+
+@[expose] public section
 
 /-!
 # The ambient spaces at which a step keeps a term sealed
@@ -529,3 +533,5 @@ theorem quotingRun_unseals :
 #print axioms quotingRun_unseals
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

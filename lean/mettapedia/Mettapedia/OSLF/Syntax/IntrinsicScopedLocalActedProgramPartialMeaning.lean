@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaVariableMeaning
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaVariableMeaning
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
 
 /-!
 # Equation-class sections and partial ordinary substitution
@@ -8,6 +10,9 @@ Actual represented program sections are equation classes in their declared
 ordinary context. The existing quotient clone supplies partial substitution,
 including the ordinary variables retained beneath a local binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

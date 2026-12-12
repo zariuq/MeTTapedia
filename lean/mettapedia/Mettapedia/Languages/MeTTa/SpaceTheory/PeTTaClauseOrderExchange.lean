@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
 
 /-! # The exact exchange class of an entered clause lookup
 Two *candidate attempts* may exchange here when no supplied value
 vector can select both. For original labelled occurrences this generates
 all and only the permutations preserving every ordered hit word. It
 does not exchange effects or retry continuations inside clause bodies. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

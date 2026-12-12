@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.MixedDefinitionModels
-import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
+module
+
+public import Mettapedia.Languages.HOLLight.MixedDefinitionModels
+public import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
+
+@[expose] public section
 
 /-!
 # Universal schemas for original HOL definition equations

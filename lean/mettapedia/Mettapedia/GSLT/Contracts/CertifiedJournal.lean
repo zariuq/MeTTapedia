@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Contracts.Quorums
-import Mettapedia.GSLT.Contracts.AppendAuthority
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import Mettapedia.GSLT.Coordination.Quorums
+public import Mettapedia.GSLT.Contracts.AppendAuthority
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # A certified append journal with durable votes
@@ -20,6 +22,8 @@ only for an uncontended position with enough available compatible voters.
 The quorum mathematics is classical Byzantine quorum theory; see
 https://arxiv.org/abs/1803.05069 for the broader consensus setting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -213,7 +217,7 @@ theorem certificates_agree [Fintype V] (faulty : Finset V) (f : Nat)
     {p r : Proposal Scope Entry} {a b : Finset V}
     (first : Certificate (Fintype.card V - f) s.sent p a)
     (second : Certificate (Fintype.card V - f) s.sent r b) (same : p.key = r.key) : p = r := by
-  obtain ⟨v, va, vb, good⟩ := Quorums.honest_intersection faulty a b f resilience bad first.1 second.1
+  obtain ⟨v, va, vb, good⟩ := Mettapedia.GSLT.Coordination.Quorums.honest_intersection faulty a b f resilience bad first.1 second.1
   have hp := honesty v p (first.2 v va) good
   have hr := honesty v r (second.2 v vb) good
   rw [same] at hp
@@ -294,7 +298,7 @@ theorem uncontended_certificate [Fintype V] (faulty : Finset V) (f : Nat)
     (bad : faulty.card ≤ f) (s : State V Scope Entry) (p : Proposal Scope Entry)
     (delivered : ∀ v ∉ faulty, (v, p) ∈ s.inbox) :
     Certificate (Fintype.card V - f) s.inbox p (Finset.univ \ faulty) :=
-  ⟨(Quorums.honest_available faulty f bad).1,
+  ⟨(Mettapedia.GSLT.Coordination.Quorums.honest_available faulty f bad).1,
     fun v member => delivered v (Finset.mem_sdiff.mp member).2⟩
 
 omit [DecidableEq Scope] [DecidableEq Entry] in

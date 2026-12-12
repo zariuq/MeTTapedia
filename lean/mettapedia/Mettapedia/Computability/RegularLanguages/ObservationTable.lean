@@ -1,5 +1,9 @@
-import Mettapedia.Computability.RegularLanguages.Library
-import Mettapedia.Computability.RegularLanguages.Utf8Spans
+module
+
+public import Mettapedia.Computability.RegularLanguages.Library
+public import Mettapedia.Computability.RegularLanguages.Utf8Spans
+
+@[expose] public section
 
 /-!
 # The observation table of the capture-free profile
@@ -144,3 +148,5 @@ theorem replaceAll_final_empty_match :
     (regexReplaceAll (literal 'a').star letterX "a".toList).output = "xx".toList := by cbv
 
 end Mettapedia.Computability.RegularLanguages.ObservationTable
+
+end

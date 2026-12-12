@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
-import Mettapedia.GSLT.LanguageDef.HostCallControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
+public import Mettapedia.GSLT.LanguageDef.HostCallControls
 
 /-!
 # Controls for host goals evaluated by the machines
@@ -37,6 +39,8 @@ are evaluated by the machines (`referenceHost`, `outputFirstHost`).
   related by `ProgramBindsAhead`, so its host goal is not moded
   (`prim_goals_not_moded`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

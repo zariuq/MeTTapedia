@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Geometric Finite-Mode Approximation Model for the NS Grassroots Lane
@@ -11,6 +13,8 @@ level `N` keeps only the first `N` modes. Lean proves that the weighted radius,
 the derived chart statistic, the cutoff potential, and the induced Cole-Hopf
 datum all converge along these finite-mode truncations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

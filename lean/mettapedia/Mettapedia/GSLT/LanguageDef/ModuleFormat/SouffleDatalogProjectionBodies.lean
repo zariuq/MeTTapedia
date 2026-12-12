@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionPositiveLiterals
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionPositiveLiterals
 
 /-! Nonempty rule bodies use the two actual authored rules. Each cons
 retains its positive-literal child and recursive tail in premise order. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -37,6 +42,11 @@ def premises (index : Fin 2) : List Premise :=
 
 theorem rule_at (index : Fin 2) : language.rewrites[22 + index.val]? = some (rule index) := by
   simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root (index : Fin 2) :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites (rule index)) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? (rule_at index))
 
 theorem rule_left (index : Fin 2) : (rule index).left = lhs index := by
   fin_cases index <;> decide +kernel
@@ -116,11 +126,9 @@ theorem one_step (environment : Engine.RelationEnv) (source trailing value : Pat
     change ∃ witnesses, ReferenceStep.PremisesValid environment language _ _ [literalPremise] witnesses _
     rw [ReferenceStep.premises_cons_iff]
     refine ⟨withValue (oneBindings source trailing) value,?_,?_⟩
-    · rw [literalPremise, ReferenceStep.congruence_iff]
+    · rw [literalPremise, ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
       refine ⟨value,[("result",value)],?_,by simp [matchPattern],?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (oneBindings source trailing) 0 literalSource) value
-        rw [literal_source_one]
+      · rw [literal_source_one]
         exact child
       · simp [oneBindings, withValue, mergeBindings]
     · exact ⟨[],.nil _⟩
@@ -140,21 +148,16 @@ theorem more_step (environment : Engine.RelationEnv)
       [literalPremise,tailPremise] witnesses _
     rw [ReferenceStep.premises_cons_iff]
     refine ⟨withValue (moreBindings source before after tail) value,?_,?_⟩
-    · rw [literalPremise, ReferenceStep.congruence_iff]
+    · rw [literalPremise, ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
       refine ⟨value,[("result",value)],?_,by simp [matchPattern],?_⟩
-      · change ReferenceStep.Step environment language
-          (applyBindingsScoped _ (moreBindings source before after tail) 0 literalSource) value
-        rw [literal_source_more]
+      · rw [literal_source_more]
         exact headChild
       · simp [moreBindings, withValue, mergeBindings]
     · rw [ReferenceStep.premises_cons_iff]
       refine ⟨withRest (withValue (moreBindings source before after tail) value) rest,?_,?_⟩
-      · rw [tailPremise, ReferenceStep.congruence_iff]
+      · rw [tailPremise, ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
         refine ⟨projectedBody rest,[("rest",vector rest)],?_,?_,?_⟩
-        · change ReferenceStep.Step environment language
-            (applyBindingsScoped _ (withValue (moreBindings source before after tail) value) 0 tailSource)
-            (projectedBody rest)
-          rw [tail_source_more]
+        · rw [tail_source_more]
           exact tailChild
         · simp [projectedBody, matchPattern, matchArgs, mergeBindings]
         · simp [moreBindings, withValue, withRest, mergeBindings]
@@ -186,7 +189,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (source target : Pa
     obtain ⟨middle, child, tailValid⟩ := holds
     have same : middle = final := (ReferenceStep.premises_nil_iff environment language _ _ _).mp tailValid
     subst final
-    rw [literalPremise, ReferenceStep.congruence_iff] at child
+    rw [literalPremise, ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
     obtain ⟨value, extension, childStep, matchedValue, merged⟩ := child
     change ReferenceStep.Step environment language
       (applyBindingsScoped _ (oneBindings literal trailing) 0 literalSource) value at childStep
@@ -220,7 +223,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (source target : Pa
       [literalPremise,tailPremise] witnesses _ at holds
     rw [ReferenceStep.premises_cons_iff] at holds
     obtain ⟨middle, child, later⟩ := holds
-    rw [literalPremise, ReferenceStep.congruence_iff] at child
+    rw [literalPremise, ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
     obtain ⟨value, extension, childStep, matchedValue, merged⟩ := child
     change ReferenceStep.Step environment language
       (applyBindingsScoped _ (moreBindings literal before after tail) 0 literalSource) value at childStep
@@ -234,7 +237,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (source target : Pa
     obtain ⟨last, child, tailValid⟩ := later
     have same : last = final := (ReferenceStep.premises_nil_iff environment language _ _ _).mp tailValid
     subst final
-    rw [tailPremise, ReferenceStep.congruence_iff] at child
+    rw [tailPremise, ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
     obtain ⟨candidate, extension, tailStep, matchedRest, mergedRest⟩ := child
     change ReferenceStep.Step environment language
       (applyBindingsScoped _ (withValue (moreBindings literal before after tail) value) 0 tailSource)

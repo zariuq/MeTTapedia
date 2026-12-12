@@ -1,4 +1,6 @@
-import Mettapedia.NARS.Bridges.GSLT.ScopedRevisionCalculus
+module
+
+public import Mettapedia.NARS.Bridges.GSLT.ScopedRevisionCalculus
 
 /-!
 # Nested revision, overlap choice, and source-scope controls
@@ -8,6 +10,9 @@ proof retains the source contracts and produces the exact sum of their binary
 counts. Reusing the first observation fails the source-disjointness contract;
 confidence choice retains it without manufacturing additional counts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,7 @@ def firstCounts : Pattern := app "e1" []
 def secondCounts : Pattern := app "e2" []
 def thirdCounts : Pattern := app "e3" []
 
-private noncomputable def observation (index : Fin 3) : PathScopedBelief Unit (Fin 3) where
+noncomputable def observation (index : Fin 3) : PathScopedBelief Unit (Fin 3) where
   statement := ()
   truth := if index.val = 0 then ⟨3/4, 1/2⟩ else if index.val = 1 then ⟨1/4, 1/2⟩ else ⟨1/2, 1/2⟩
   path := {steps := [.observation ()], sources := {index}}

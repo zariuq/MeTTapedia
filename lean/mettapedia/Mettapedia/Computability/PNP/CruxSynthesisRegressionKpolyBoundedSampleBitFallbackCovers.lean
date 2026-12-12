@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackRadiusCover
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyRadiusCover
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackRadiusCover
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyRadiusCover
 
 /-!
 # Regression checks for PNP Kpoly bounded-sample anchors: bit-fallback family cover and initial bit-budget checks
@@ -8,6 +10,8 @@ This module is part of the decomposed bounded-sample Kpoly regression ledger.
 It keeps the historical `CruxSynthesisRegression` theorem namespace while
 separating checks by mathematical role.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

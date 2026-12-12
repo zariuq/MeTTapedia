@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
 
 /-!
 # Checked reduction of constant and reflexive type equations
@@ -8,6 +10,9 @@ They are proved through its satisfiability theorem, not another solver. Their
 evaluation registration permits kernel-checked finite controls to reuse the
 proof instead of expanding the total unifier for each scalar constraint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

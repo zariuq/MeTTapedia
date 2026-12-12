@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMLogSobolevControl
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMLogSobolevControl
 
 /-!
 # Regression checks for the BKM log-Sobolev gradient-control interface
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

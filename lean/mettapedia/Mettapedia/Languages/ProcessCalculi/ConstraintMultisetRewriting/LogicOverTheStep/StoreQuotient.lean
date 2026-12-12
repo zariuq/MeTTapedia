@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ContextGrades
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ContextGrades
 
 /-!
 # Adding a store, on the bisimilarity quotient
@@ -31,6 +33,9 @@ firings are always kept (`ContextGrades.positive_possible_beside`).
   can fire. On a quotient that forgets labels, adding a store is not well defined, even without
   absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

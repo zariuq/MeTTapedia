@@ -1,8 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
-import Mettapedia.GSLT.Compilation.EvaluationScopedFocusedCommit
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
+public import Mettapedia.GSLT.Compilation.EvaluationScopedFocusedCommit
+import all Mettapedia.GSLT.Compilation.EvaluationScopedFocusedCommit
+public import Mettapedia.Data.List.OptionMapM
 
 /-! # The retained reads of a capture rule lie inside the selected redex -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Mettapedia.OSLF.Binding Mettapedia.OSLF.MeTTaIL

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionModels
+module
+
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionModels
+
+@[expose] public section
 
 /-!
 # Earned support of uniform source type-definition meanings
@@ -192,8 +196,8 @@ namespace Controls
 open UniformTypeDefinitionFamily.Controls
 
 theorem original_parameter_table :
-    polymorphicRequest.typeVariables = [TypeFamilySemantics.Controls.alpha] := by
-  decide +kernel
+    polymorphicRequest.typeVariables = [TypeFamilySemantics.Controls.alpha] :=
+  polymorphic_parameter_names
 
 /-- Both installed source symbols at a closed Boolean instance ignore all
 assignment slots, including changes to domain inhabitants. -/
@@ -222,11 +226,17 @@ theorem closed_boolean_symbols_ignore_assignments (other : OperatorFamilies.{w})
   have abstractionClosed :
       (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult)
         UniformTypeDefinitionModels.Controls.booleanInstance).typeVariables = ∅ := by
-    decide +kernel
+    simp [abstractionAnnotation, SourceTypeDefinitionTransport.sourceCarrierType, polymorphic_parameter_names,
+      polymorphic_result_witness, ModelInterpretation.Controls.polymorphicIdentityTerm,
+      UniformTypeDefinitionModels.Controls.booleanInstance, TypeSubst.lookup,
+      Ty.function, Ty.bool, Ty.typeVariables, Ty.typeVariablesList]
   have representationClosed :
       (representationAnnotation (request := polymorphicRequest) (result := polymorphicResult)
         UniformTypeDefinitionModels.Controls.booleanInstance).typeVariables = ∅ := by
-    decide +kernel
+    simp [representationAnnotation, SourceTypeDefinitionTransport.sourceCarrierType, polymorphic_parameter_names,
+      polymorphic_result_witness, ModelInterpretation.Controls.polymorphicIdentityTerm,
+      UniformTypeDefinitionModels.Controls.booleanInstance, TypeSubst.lookup,
+      Ty.function, Ty.bool, Ty.typeVariables, Ty.typeVariablesList]
   constructor
   · apply model_symbol_local
     intro parameter member
@@ -249,7 +259,9 @@ theorem unused_parameter_preserves_abstraction (other : OperatorFamilies.{w})
           (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) TypeSubst.empty) rfl)) := by
   have unusedAbsent : Name.global "unused" ∉
       (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) TypeSubst.empty).typeVariables := by
-    decide +kernel
+    simp [abstractionAnnotation, SourceTypeDefinitionTransport.sourceCarrierType, polymorphic_parameter_names,
+      polymorphic_result_witness, ModelInterpretation.Controls.polymorphicIdentityTerm,
+      Ty.function, Ty.typeVariables, Ty.typeVariablesList, TypeFamilySemantics.Controls.alpha, Name.global]
   apply model_symbol_local
   intro parameter member
   rw [Ty.fromHOL_toHOL] at member
@@ -257,7 +269,7 @@ theorem unused_parameter_preserves_abstraction (other : OperatorFamilies.{w})
   intro equal
   exact unusedAbsent (equal ▸ member)
 
-private def marked : Domain.{w} := ⟨ULift.{w + 1, 0} Prop, .up True⟩
+def marked : Domain.{w} := ⟨ULift.{w + 1, 0} Prop, .up True⟩
 
 private theorem marked_ne_proposition : marked.{w} ≠ proposition := by
   intro equal

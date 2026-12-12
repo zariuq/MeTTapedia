@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleEvaluation
-import Mettapedia.Languages.TuringMachine.Configurations
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleEvaluation
+public import Mettapedia.Languages.TuringMachine.Configurations
 
 /-!
 # Turing tapes in MeTTa's equation kernel
@@ -14,6 +16,9 @@ configuration, all finite reduction paths, and absence of a matching equation.
 Iteration here is the reflexive-transitive closure of equation answers. It
 does not identify that closure with a full runtime's recursive evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

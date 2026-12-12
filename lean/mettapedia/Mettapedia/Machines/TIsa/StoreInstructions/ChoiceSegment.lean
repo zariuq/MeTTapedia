@@ -1,5 +1,7 @@
-import Mettapedia.Machines.EquationCut
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+module
+
+public import Mettapedia.Machines.EquationCut
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
 
 /-!
 # A cut on a segment of open choices
@@ -10,6 +12,9 @@ physical references retained by the continuations outside the stack;
 cut does not discharge those references. Reusing a suffix of an arena
 is different from dropping a suffix of the stack.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

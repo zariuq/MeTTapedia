@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReturns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReturns
 
 /-! # Exact budget cuts in the parsed Transform store
 
@@ -6,6 +8,9 @@ Within a finite source evaluation, any smaller beta budget stops at its
 corresponding occurrence. The store publishes the pending redex and every
 previous redex in order, even when the cut falls inside a subsidiary call.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.NativeControl
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

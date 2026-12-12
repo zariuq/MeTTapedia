@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeAdequacy
-import Mettapedia.GSLT.Control.LocalStrategyBudgetDeterminacy
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeAdequacy
+public import Mettapedia.GSLT.Control.LocalStrategyBudgetDeterminacy
 
 /-! # Uniqueness of a publication across the entire raw run
 
@@ -7,6 +9,9 @@ All finite-round observations of one well-shaped input and beta allowance
 agree on the verdict, its physical payload and its complete receipt. A
 runner seeing a result early may therefore return it before saturation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Readback
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

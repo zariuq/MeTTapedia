@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericSubstitution
 
 /-!
 # The generic occurrence of a rule
@@ -12,6 +14,9 @@ in that ambient context, both through arrows of equation contexts and through
 generalized elements of a binding model. The generic rule tree applies the
 rule to its ordered premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

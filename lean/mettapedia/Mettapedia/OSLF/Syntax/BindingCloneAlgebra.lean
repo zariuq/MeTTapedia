@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSubstitutionAlgebra
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSubstitutionAlgebra
 
 /-!
 # Binding operators over a semantic substitution algebra
@@ -13,6 +15,8 @@ This is a model interface for the terms rung. Semantic metavariable
 valuations, equation satisfaction, and the free equational quotient remain
 to be constructed; no quotient universal property is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

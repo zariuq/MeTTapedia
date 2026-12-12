@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
-import Mettapedia.PLN.Bridges.PredictiveCoding.GaussianRevisionBridge
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
+public import Mettapedia.PLN.Bridges.PredictiveCoding.GaussianRevisionBridge
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # Predictive-coding bridge to binary world models
@@ -22,6 +24,9 @@ Non-goals:
 * This does not identify an entire predictive-coding chain state with a PLN
   posterior.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.PredictiveCoding
 

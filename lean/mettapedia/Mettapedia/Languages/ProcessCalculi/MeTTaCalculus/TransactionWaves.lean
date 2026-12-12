@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.TransactionResources
-import Mettapedia.GSLT.Causality.ResourceWaves
-import Mettapedia.GSLT.Causality.ResourceGrouping
-import Mettapedia.GSLT.Core.ResourceAwareControl
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.TransactionResources
+public import Mettapedia.GSLT.Causality.ResourceWaves
+public import Mettapedia.GSLT.Causality.ResourceGrouping
+public import Mettapedia.GSLT.Core.ResourceAwareControl
 
 /-!
 # Finite waves of actual guarded-space transactions
@@ -18,6 +20,9 @@ not certify discovery of all matches or exploration of conflicting choices.
 First-witness demand retains its controlled execution promise. This is a theorem about guarded-space
 transactions, not an implementation correspondence for any complete dialect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mathlib.Data.Int.Basic
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Ring.Defs
-import Mettapedia.UniversalAI.UniversalHyperprior
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+module
+
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Ring.Defs
+public import Mettapedia.UniversalAI.UniversalHyperprior
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
 
 /-!
 # Dyadic contexts, evidence, and certified division
@@ -26,6 +28,8 @@ algorithms still require approximation and accuracy proofs in the accompanying
 arithmetic and approximation modules. This file establishes neither their
 implementation nor convergence of the full hyperprior procedure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalHyperprior.Dyadic
 

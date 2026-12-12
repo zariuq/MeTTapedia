@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
-import Mettapedia.QuantumTheory.YangMills.FiniteOSReconstruction
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic
+public import Mettapedia.QuantumTheory.YangMills.FiniteOSReconstruction
 
 /-!
 # Finite `Q₈` non-abelian strong-coupling lattice gap
@@ -32,6 +34,8 @@ with heat-kernel-type class-function weights.
 The theorems are finite-lattice only.  The continuum Yang-Mills mass gap is
 not claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

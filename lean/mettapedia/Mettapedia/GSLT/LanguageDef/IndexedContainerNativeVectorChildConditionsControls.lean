@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditions
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActiveMembershipControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditions
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActiveMembershipControls
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditions
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActiveMembershipControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Full child-array controls and the constructor-installation boundary
@@ -191,3 +222,5 @@ theorem complete_child_contract_does_not_install_constructor (n : Nat) :
 #print axioms no_proof_of_wrong_leading_member
 #print axioms complete_child_contract_does_not_install_constructor
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditionsControls
+
+end

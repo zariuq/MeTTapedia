@@ -1,8 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchInstance
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeOrigins
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTermTotal
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchInstance
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeOrigins
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTermTotal
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
 
 /-! # INST_TYPE preserves the fixed receiving registry
 
@@ -12,19 +13,23 @@ that match. Native match completeness realizes the composite on the output
 graph. This covers all emitted constants, including intermediates, and every
 previously checked occurrence in the enlarged graph.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeSignature HOLNativeInference HOLNativeInference.TypeInstantiation
 open HOLNativeInstTypeOrigins HOLNativeMatchInstance HOLNativeCompleteness HOLNativeTypeTotal
-open private gather from Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
-open private opTag opTag_inj from Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeAction
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature (gather)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness (opTag opTag_inj)
 
 abbrev AllTerms (reg : Registry) (g : Graph) := ∀ (i : Id) (row : TermNode), g.terms[i]? = some row → termLicensed reg g row = true
 
-private theorem matchBounds {g : Graph} (run : matchType g s t = some p) : s < g.types.size ∧ t < g.types.size := by
+protected theorem matchBounds {g : Graph} (run : matchType g s t = some p) : s < g.types.size ∧ t < g.types.size := by
   obtain ⟨q,collected,_⟩ := Option.bind_eq_some_iff.mp run
   obtain ⟨_,guards,_⟩ := Option.bind_eq_some_iff.mp collected
   exact SummaryChecker.guard_true guards
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing (matchBounds)
 
 private theorem rootLive {i c a : Id} {row : TermNode} (good : Healthy g) (read : g.terms[i]? = some row) (key : row.key = .const c a) :
     a < g.types.size := by

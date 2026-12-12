@@ -1,6 +1,19 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWeakHeadControls
+module
 
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceChecking
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWeakHeadControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWeakHeadControls
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceWire
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbersWeakHead
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWrittenCheckingControls
+import all Mettapedia.GSLT.LanguageDef.CettaWireEquality
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWeakHead
 /-!
 # Native-wire controls with an explicit declaration inventory
 
@@ -9,6 +22,9 @@ declaration therefore cannot accidentally explain a refusal intended to test
 annotations. The expected checking observations below are independently
 computed and kernel-verified. Runtime replay is a separate evidence layer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

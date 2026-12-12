@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EventValuationFunctor
-import Mettapedia.GSLT.LanguageDef.GSLTILDisplayedRouteValuation
+module
+
+public import Mettapedia.GSLT.Dynamics.EventValuationFunctor
+public import Mettapedia.GSLT.LanguageDef.GSLTILDisplayedRouteValuation
 
 /-!
 # Functorial valuations of retained GSLT-IL routes
@@ -10,6 +12,9 @@ This places those observations in the free-history/partial-monoid
 factorization without changing the route or assigning semantic authority to a
 grade.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

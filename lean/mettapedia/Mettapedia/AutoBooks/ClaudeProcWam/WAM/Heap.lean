@@ -14,8 +14,11 @@ Key operations:
 - Aït-Kaci (1991) §2.3: Dereferencing and binding
 - Warren (1983): Original WAM specification
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Basic
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Basic
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 

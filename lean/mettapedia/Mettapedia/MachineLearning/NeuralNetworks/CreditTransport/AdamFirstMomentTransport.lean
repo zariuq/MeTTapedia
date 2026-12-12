@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AdamMomentScaling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AdamMomentScaling
 
 /-!
 # Exact credit reconstruction from Adam's first moment
@@ -19,6 +21,8 @@ two implementation boundaries: the initial moment must be corrected by
 when the reconstructed credit is zero.  Thus parameter displacement is not a
 sound substitute for credit-support telemetry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

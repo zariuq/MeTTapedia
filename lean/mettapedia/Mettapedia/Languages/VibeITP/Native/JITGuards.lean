@@ -1,13 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
-import Mettapedia.Languages.VibeITP.Native.Word64Bridge
-import Mettapedia.Languages.VibeITP.Spec.Execution
-import Init.Data.BitVec.Bitblast
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
+public import Mettapedia.Languages.VibeITP.Native.Word64Bridge
+public import Mettapedia.Languages.VibeITP.Spec.Execution
+public import Init.Data.BitVec.Bitblast
 
 /-!
 Unsigned OR/shift accumulation in the authored JIT length guard versus the
 independent natural decoder. Scope-owned execution observations, term-record
 reads and the complete function-call bridge are separate interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

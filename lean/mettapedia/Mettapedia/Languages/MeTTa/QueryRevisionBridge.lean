@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.EventValuation
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CausalInteraction
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.GSLT.Dynamics.EventValuation
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CausalInteraction
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Query/revision instances for world models and MeTTa interaction
@@ -16,6 +18,9 @@ query/revision interface:
 The comparison is deliberately semantic.  It does not choose a scheduler,
 thread representation, or abstract-machine plan.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.QueryRevisionBridge
 

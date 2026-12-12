@@ -1,8 +1,10 @@
-import Mettapedia.Machines.RelationHoldReceipts
-import Mettapedia.Machines.RelationNumberingCost
-import Mettapedia.Machines.RelationBagTransfer
-import Mettapedia.Machines.RelationTransferCost
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Machines.RelationHoldReceipts
+public import Mettapedia.Machines.RelationNumberingCost
+public import Mettapedia.Machines.RelationBagTransfer
+public import Mettapedia.Machines.RelationTransferCost
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Semantic budgets for relation numbering costs
@@ -17,6 +19,8 @@ This is a local semantic-to-cost interface. Allocation-room policy, failed
 reservation metadata, native word ranges and the complete C scheduling trace
 still need their representation correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

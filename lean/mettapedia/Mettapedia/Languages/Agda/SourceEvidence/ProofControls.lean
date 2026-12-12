@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Agda.SourceEvidence.ProofRecovery
-import Mettapedia.Languages.Agda.StaticSpecification.Examples
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.ProofRecovery
+public import Mettapedia.Languages.Agda.StaticSpecification.Examples
 
 /-! Positive reconstruction and rejection controls for the actual proof codec. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec.Controls
 open Mettapedia.Languages.Agda.StaticSpecification

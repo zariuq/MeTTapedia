@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.TraceCostValuation
-import Mettapedia.SetTheory.Surreal.DyadicEmbedding
+module
+
+public import Mettapedia.GSLT.Causality.TraceCostValuation
+public import Mettapedia.SetTheory.Surreal.DyadicEmbedding
 
 /-!
 # Surreal readings of dyadic occurrence costs
@@ -14,6 +16,8 @@ presentation. Full surreal-library import, material encodings of its numbers,
 infinite-run totals and well-founded termination ranks are separate constructions.
 Equality of cost readings supplies no equality of occurrence receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

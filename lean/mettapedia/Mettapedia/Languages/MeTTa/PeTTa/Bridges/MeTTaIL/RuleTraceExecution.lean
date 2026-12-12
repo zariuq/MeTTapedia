@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
-import Mettapedia.GSLT.Core.RouteTrace
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mettapedia.Data.List.FiniteLookup
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+public import Mettapedia.GSLT.Core.RouteTrace
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mettapedia.Data.List.FiniteLookup
 
 /-!
 # Finite first-order paths and retained rule-driver traces
@@ -21,6 +23,9 @@ form. The policy supplies the receipts; the driver performs the actual re-entry.
 The finite-path correspondence concerns these complete observations, rather than
 a morphism from terminal frontier observations to raw machine configurations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -320,7 +325,7 @@ variable (state : State) (language : LanguageDef) (types terms : Term)
 
 /-- Each ordinal-bearing edge is justified by the retained source entry's
 actual complete frontier, not by a separate transition interpreter. -/
-private theorem edge_observed {before after : PatternPlan} (edge : Edge language rows before after) :
+theorem edge_observed {before after : PatternPlan} (edge : Edge language rows before after) :
     Conditional.ObservesRootReduct state language types terms contexts compiled rows before after.erase := by
   refine ⟨_, ?_, List.mem_of_getElem? edge.property⟩
   exact (Conditional.language_root_derivation_iff state language types terms contexts compiled rows before
@@ -502,16 +507,16 @@ theorem partition (language : LanguageDef) (compiled : RuleProgram language.rewr
                   · simpa only [Route.length, Nat.add_le_add_iff_right] using bounded
                   · simpa only [Route.length, Nat.succ_sub_succ_eq_sub] using ending
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (subject : PatternPlan) : Atom :=
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev patternValue (subject : PatternPlan) : Atom :=
   encoded (InferenceCettaWire.encodePattern subject.erase)
-private abbrev patternsValue (values : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns values)
-private abbrev selectionsValue (selections : List Nat) : Atom := encoded (selectionsTerm selections)
-private abbrev providerValue (rows : List ProviderRow) : Atom :=
+abbrev patternsValue (values : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns values)
+abbrev selectionsValue (selections : List Nat) : Atom := encoded (selectionsTerm selections)
+abbrev providerValue (rows : List ProviderRow) : Atom :=
   encoded (RelationPremiseExecution.providerRowsTerm rows)
 
 attribute [local simp] a v encoded number patternValue patternsValue selectionsValue providerValue
@@ -981,7 +986,7 @@ def middle : PatternPlan := .application "middle" []
 def other : PatternPlan := .application "other" []
 def done : PatternPlan := .application "done" []
 
-private def guarded : RulePlan :=
+def guarded : RulePlan :=
   { name := "guarded", typeContext := [], premises := [⟨"ready", []⟩], left := start, right := middle }
 
 /-- Reuse the common root-control fixture type. Duplicate rules and duplicate
@@ -1007,7 +1012,7 @@ theorem second_frontier :
       [done.erase] := by
   decide +kernel
 
-private theorem selected (state : State) (subject target : PatternPlan)
+theorem selected (state : State) (subject target : PatternPlan)
     (member : target.erase ∈ rewriteStepWithPremisesUsing (providerEnv fixture.rows) fixture.language subject.erase) :
     Conditional.ObservesRootReduct state fixture.language (.symbol "LNil") (.symbol "LNil")
       (fun _ => .symbol "LNil") (fixture.sourceCompiled (by decide +kernel)) fixture.rows subject target.erase := by

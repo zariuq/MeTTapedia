@@ -13,10 +13,14 @@ consistent with PLN (Probabilistic Logic Networks):
 
 Reference: 's PLN atom mapping, design session
 -/
+module
 
-import GFCore.Syntax
-import GFCore.RGLView
-import GFCore.ConceptId
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.Syntax
+public import GFCore.RGLView
+public import GFCore.ConceptId
+
+@[expose] public section
 
 namespace GFCore
 
@@ -57,7 +61,9 @@ inductive Frame where
   | neg  (frame : Frame)
   -- Provenance: not yet extracted
   | opaque (description : String)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.Frame
 
 namespace Frame
 

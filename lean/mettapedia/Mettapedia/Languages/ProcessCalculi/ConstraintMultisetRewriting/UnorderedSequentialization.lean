@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedOccurrenceConnections
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedOccurrenceConnections
 
 /-!
 # Unordered physical connections construct actual CMR schedules
@@ -9,6 +11,8 @@ do not supply an execution order. Independent graph acyclicity makes the
 existing Kahn service compute an order, whose actual selected CMR schedule
 is then proved executable. Every residual physical occurrence is retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

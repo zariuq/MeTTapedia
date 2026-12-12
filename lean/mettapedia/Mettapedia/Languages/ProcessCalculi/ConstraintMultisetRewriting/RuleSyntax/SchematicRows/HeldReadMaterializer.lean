@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadConsumer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadConsumer
 
 /-!
 # Fresh activation of a persistent schematic row
@@ -8,6 +10,9 @@ source support. A closure reading derives its admission; neither a solver
 answer nor admission is a hypothesis. The resource and label laws retain
 every source term needed by the subsequent private consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

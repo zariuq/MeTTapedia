@@ -1,7 +1,15 @@
-import Lean.Elab.Command
-import Lean.Meta.AppBuilder
-import Mettapedia.Logic.Prolog.Eval
-import Mettapedia.Languages.Prolog.Eval
+module
+
+public import Lean.Elab.Command
+public meta import Lean.Elab.Command
+public import Lean.Meta.AppBuilder
+public meta import Lean.Meta.AppBuilder
+public import Mettapedia.Logic.Prolog.Eval
+public meta import Mettapedia.Logic.Prolog.Eval
+public import Mettapedia.Languages.Prolog.Eval
+public meta import Mettapedia.Languages.Prolog.Eval
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,6 +114,10 @@ theorem evaluation (oracle : EvalOracle)
 
 end Mettapedia.Languages.Prolog.SharedFixtures
 
+end
+
+public meta section
+
 namespace Mettapedia.Languages.Prolog.SharedFixtures
 
 open Lean Meta Elab Command
@@ -128,8 +140,13 @@ private def langType (source : Expr) : Expr :=
 canonical declaration's exact type. The fixture names are retained. -/
 private def fixtureDeclaration (fixture : Name) : MetaM Declaration := do
   let sourceName := logicFixture fixture
-  let .thmInfo source ← getConstInfo sourceName
-    | throwError "{sourceName} is not a theorem"
+  let source ← getConstInfo sourceName
+  match source with
+  | .thmInfo _ => pure ()
+  | .axiomInfo _ =>
+    unless ← isProp source.type do
+      throwError "{sourceName} is not a theorem"
+  | _ => throwError "{sourceName} is not a theorem"
   let type := langType source.type
   let value ← forallTelescope type fun locals conclusion => do
     withTransparency .all do
@@ -167,3 +184,5 @@ elab_rules : command
           addInheritedDocString (languageFixture name.getId) (logicFixture name.getId)
 
 end Mettapedia.Languages.Prolog.SharedFixtures
+
+end

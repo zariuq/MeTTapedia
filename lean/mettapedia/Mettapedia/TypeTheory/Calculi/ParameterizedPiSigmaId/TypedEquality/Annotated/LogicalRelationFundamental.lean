@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationRules
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationRules
 
 /-!
 # The fundamental lemma of the relation, relative to the constants a derivation uses
@@ -32,6 +34,8 @@ statement derivable within a set of allowed constants that are adequate is valid
 constants outside the set need not be adequate. With every constant adequate, every
 derivable statement is valid (`CDerivable.valid_of_constAdequate`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

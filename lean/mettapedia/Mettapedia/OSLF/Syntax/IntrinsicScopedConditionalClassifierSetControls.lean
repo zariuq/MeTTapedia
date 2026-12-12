@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierSetSemantics
-import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClassifierSetSemantics
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
 
 /-!
 # Controls for combined contextual event interpretation
@@ -9,6 +11,9 @@ An authored program assignment can merge two different metavariable terms.
 The two event-variable positions over those terms remain distinct after
 base change, even though their endpoint judgments then agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,29 +32,29 @@ open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalClassifierSetSemantics
 
 variable (S : Signature) (sort : S.Srt)
 
-private abbrev oneMeta : Object S := ⟨[([], sort)]⟩
-private abbrev twoMetas : Object S := ⟨[([], sort), ([], sort)]⟩
+abbrev oneMeta : Object S := ⟨[([], sort)]⟩
+abbrev twoMetas : Object S := ⟨[([], sort), ([], sort)]⟩
 
 /-- Both target metavariables are instantiated by the one source generator. -/
-private def mergeMetas : oneMeta S sort ⟶ twoMetas S sort := by
+def mergeMetas : oneMeta S sort ⟶ twoMetas S sort := by
   intro i
   match i with
   | ⟨0, _⟩ => exact metaVar (M := (oneMeta S sort).arities) ⟨0, by simp⟩
   | ⟨1, _⟩ => exact metaVar (M := (oneMeta S sort).arities) ⟨0, by simp⟩
   | ⟨_ + 2, impossible⟩ => simp at impossible
 
-private def firstTerm :
+def firstTerm :
     Term (withMetas S (twoMetas S sort).arities) [] sort :=
   metaVar (M := (twoMetas S sort).arities) ⟨0, by simp⟩
 
-private def secondTerm :
+def secondTerm :
     Term (withMetas S (twoMetas S sort).arities) [] sort :=
   metaVar (M := (twoMetas S sort).arities) ⟨1, by simp⟩
 
-private def firstJudgment : Judgment (termAlgebra (twoMetas S sort)) :=
+def firstJudgment : Judgment (termAlgebra (twoMetas S sort)) :=
   ⟨[], sort, firstTerm S sort, firstTerm S sort⟩
 
-private def secondJudgment : Judgment (termAlgebra (twoMetas S sort)) :=
+def secondJudgment : Judgment (termAlgebra (twoMetas S sort)) :=
   ⟨[], sort, secondTerm S sort, secondTerm S sort⟩
 
 /-- The two source event labels are genuinely different judgments. -/
@@ -67,7 +72,7 @@ theorem mapped_judgments_equal :
       mapJudgment (instIntoHom (mergeMetas S sort)) (secondJudgment S sort) := by
   rfl
 
-private def eventContext {M : List (MetaArity S)} (R : List (Rule S M)) :
+def eventContext {M : List (MetaArity S)} (R : List (Rule S M)) :
     ListContext (IntrinsicScopedConditionalPolynomial.rules R
       (termAlgebra (twoMetas S sort))) where
   length := 2

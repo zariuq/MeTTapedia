@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceAddress
-import Mettapedia.GSLT.LanguageDef.RestOccurrenceTyping
-import Mettapedia.GSLT.LanguageDef.RestAwareOccurrenceSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceAddress
+public import Mettapedia.GSLT.LanguageDef.RestOccurrenceTyping
+public import Mettapedia.GSLT.LanguageDef.RestAwareOccurrenceSubstitution
 
 /-!
 # Complete typed classification of authored occurrence addresses
@@ -10,6 +12,8 @@ collection-rest slots. A rest-aware authored typing derivation assigns the
 corresponding typed context to either kind, with binder-prefix length exactly
 the executable occurrence depth.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

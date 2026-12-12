@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaBindingEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaBindingEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
+
+@[expose] public section
 
 /-!
 # Native entry to the resolver from the constructed premise chain
@@ -103,3 +107,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     sourceRoots, here, readRoots, saved, fuel, wordBudget, needed, plan, fits⟩⟩, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseToResolve
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardEntryViews
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCutRepresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardEntryViews
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCutRepresentation
 
 /-!
 # Finite entry and creation data for every authored guard cut
@@ -12,6 +14,8 @@ equations to its information cut. Compilation requires no guard verdict.
 This is the source-side data for native actual-row queries and internal
 creation checks, not a callback evaluating a source program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

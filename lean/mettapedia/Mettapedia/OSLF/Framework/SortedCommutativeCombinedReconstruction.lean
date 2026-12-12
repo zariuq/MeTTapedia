@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeNativeProbeReadout
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeTargetSupport
-import Mettapedia.OSLF.Framework.SortedCommutativeCombinedObserverSeparation
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeNativeProbeReadout
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeTargetSupport
+public import Mettapedia.OSLF.Framework.SortedCommutativeCombinedObserverSeparation
 
 /-!
 # Complete source reconstruction with arbitrary original rules
@@ -17,6 +19,8 @@ values. No purity retraction, nonunit admission or structural observation
 predicate is supplied. Origins are inhabited explicitly, and labels are
 the actual literal categorical arrows of this typed first-order AC1 model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

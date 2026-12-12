@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ClockedKpolyBridge
-import Mettapedia.Computability.PNP.ExactSwitchedFamily
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyBridge
+public import Mettapedia.Computability.PNP.ExactSwitchedFamily
 
 /-!
 # PNP clocked `Kpoly` target interface
@@ -16,6 +18,8 @@ next honest implication:
 * the finite-uniform recovery inequalities from `ClockedKpolyBridge.lean`
   apply to each realized predictor in that family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

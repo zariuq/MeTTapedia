@@ -6,8 +6,11 @@ question.  Selecting a Pi-typed head starts its dependent spine without a
 conversion query.  Conversion is consulted only when an empty spine or a
 newly completed argument spine is matched against its local expected type.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaConversionBoundary
 

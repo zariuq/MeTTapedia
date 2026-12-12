@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyObservationFamilyBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyObservationFamilyBridge
 
 /-!
 # cost-layer iteration keys at the abstract implementation boundary
@@ -18,6 +20,9 @@ split map:
 The distinction is abstract.  No representation fields or runtime ABI are
 prescribed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

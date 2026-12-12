@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteDLR
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteDLR
 
 /-!
 # Positive-Potential Infinite MLNs
@@ -14,6 +16,9 @@ potential is strictly positive. In this regime:
 This is the natural literature-facing doorstep for building finite-volume kernel
 sequences along exhaustions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfinitePositive
 

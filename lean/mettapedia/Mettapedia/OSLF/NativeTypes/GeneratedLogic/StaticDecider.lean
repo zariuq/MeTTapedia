@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Static formers, decided at the term
@@ -16,6 +18,9 @@ whatever the term's region (`staticEval`):
 The evaluation is exact where it answers (`staticEval_exact`), so it is a certified decider (`staticDecider`), which the
 front door consults for a question its search leaves open: a static fact about a term whose region never closes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.TermInterpretationLaws
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.TermInterpretationLaws
 
 /-!
 # Retained monotonicity proofs for positive predicate formulas
@@ -11,6 +13,9 @@ and both quantifiers preserve positivity. The compiler transports an actual
 retained proof along a predicate inclusion, including beneath binders.
 This is truth-valued reasoning; occurrence multiplicities remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -262,7 +267,7 @@ set_option backward.isDefEq.respectTransparency false in
     congr 1
     simp [weaken,HOL.subst_rename,HOL.rename_subst,Subst.lift,Rename.weaken]
 
-private def weakenInclusion {context : Ctx Base} {domain : Ty Base}
+def weakenInclusion {context : Ctx Base} {domain : Ty Base}
     {assumptions : List (Formula Const context)}
     (first second : Term Const context (source ⇒ .prop))
     (inclusion : ProofSyntax Const assumptions (PredicateFixedPoint.included first second)) :
@@ -271,14 +276,14 @@ private def weakenInclusion {context : Ctx Base} {domain : Ty Base}
   ProofSyntax.castIndices rfl (PredicateFixedPoint.rename_included Rename.weaken first second)
     (PredicateFixedPoint.weakenProof inclusion)
 
-private def freshAll {context : Ctx Base} {domain : Ty Base}
+def freshAll {context : Ctx Base} {domain : Ty Base}
     {assumptions : List (Formula Const context)} {body : Formula Const (domain :: context)}
     (proof : ProofSyntax Const assumptions (.all body)) :
     ProofSyntax Const (weakenHyps (σ := domain) assumptions) body :=
   ProofSyntax.castIndices rfl (ContextualTrinity.instantiate_vz_rename_lift_weaken body)
     (ProofSyntax.allE (.var .vz) (PredicateFixedPoint.weakenProof proof))
 
-private def freshExists {context : Ctx Base} {domain : Ty Base}
+def freshExists {context : Ctx Base} {domain : Ty Base}
     {assumptions : List (Formula Const (domain :: context))} {body : Formula Const (domain :: context)}
     (proof : ProofSyntax Const assumptions body) :
     ProofSyntax Const assumptions (weaken (σ := domain) (.ex body)) :=

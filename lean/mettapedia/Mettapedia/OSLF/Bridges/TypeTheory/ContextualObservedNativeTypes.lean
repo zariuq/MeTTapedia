@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Bridges.TypeTheory.ObservedNativeTypes
-import Mettapedia.OSLF.Bridges.TypeTheory.DependentNativeTypes
-import Mettapedia.GSLT.Logic.ContextualObservedFamilyEnclosure
-import Mettapedia.GSLT.Topos.SubobjectClassifier
+module
+
+public import Mettapedia.OSLF.Bridges.TypeTheory.ObservedNativeTypes
+public import Mettapedia.OSLF.Bridges.TypeTheory.DependentNativeTypes
+public import Mettapedia.GSLT.Logic.ContextualObservedFamilyEnclosure
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
 
 /-!
 # Native classifiers for the observed contextual material model
@@ -17,6 +19,9 @@ which a predicate first holds. Comprehension image is compared with w12's
 native image/support construction. This predicate-level comparison does not
 recover a selected section from inhabited fibres.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

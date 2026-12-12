@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
-import Mettapedia.Languages.Megalodon.HOLLightNormalization
+module
+
+public import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
+public import Mettapedia.Languages.Megalodon.HOLLightNormalization
+
+@[expose] public section
 
 /-!
 # Checked Megalodon proofs transported to primitive HOL Light certificates
@@ -88,3 +92,5 @@ theorem compile_sequent (checked : CheckedPlainDefinitions environment)
         accepted policy eta names origin).conclusion_exact
 
 end Mettapedia.Languages.Megalodon.HOLLightProofTransport
+
+end

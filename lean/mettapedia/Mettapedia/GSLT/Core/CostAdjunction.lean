@@ -1,7 +1,9 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Multiset.MapFold
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Multiset.MapFold
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Zero and Prime: erasure, and what it forgets
@@ -42,6 +44,8 @@ fibration structure — no cartesian lifts, no universal property — is
 constructed or claimed here.)  That map is what "minimal and maximal ends of
 one spectrum" means precisely.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.CostAdjunction
 

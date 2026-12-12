@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceAtomCoding
-import Mettapedia.GSLT.Logic.ProgrammableSpaceReadings
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ReceiptControls
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceAtomCoding
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceReadings
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ReceiptControls
+public import Mettapedia.GSLT.Core.NonFactorization
+
+@[expose] public section
 
 /-!
 # Material readings of actual MM2 matcher rows
@@ -319,3 +323,5 @@ end ActualJoin
 #print axioms ActualJoin.conclusion_support_cannot_recover_origin_continuation
 
 end Mettapedia.GSLT.Logic.ProgrammableSpaceMM2EvidenceMaterial
+
+end

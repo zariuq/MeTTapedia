@@ -1,0 +1,8 @@
+module 'continuations' ['discard'/0,'bind'/0,'short'/0,'long'/0,'stop'/0,'letfault'/0] attributes []
+'discard'/0 = fun () -> do <4,5> 9
+'bind'/0 = fun () -> let <X> = 23 in let <X,Y> = <7,X> in {X,Y}
+'short'/0 = fun () -> let <X,Y> = <7> in 31
+'long'/0 = fun () -> let <X> = <7,9> in 31
+'stop'/0 = fun () -> do apply 3() 97
+'letfault'/0 = fun () -> let <X> = apply 3() in 97
+end

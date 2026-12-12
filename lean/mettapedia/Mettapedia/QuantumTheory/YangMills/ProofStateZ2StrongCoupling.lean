@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.ProofState
-import Mettapedia.QuantumTheory.YangMills.Z2StrongCouplingGap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ProofState
+public import Mettapedia.QuantumTheory.YangMills.Z2StrongCouplingGap
 
 /-!
 # Yang-Mills finite `Z₂` strong-coupling proof state
@@ -8,6 +10,8 @@ This module records the checked finite-lattice landmark separately from the
 continuum mass-gap endpoint.  The finite theorem is unconditional and
 non-vacuous; the continuum endpoint remains open.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
 
 /-!
 # Validated HE↔PeTTa Shared Fragment
@@ -8,6 +10,9 @@ Executable validators and shared atomspace predicates used by
 its default/shared atomspace bridge contract so those checks can be verified
 separately from the larger roundtrip theorem file.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

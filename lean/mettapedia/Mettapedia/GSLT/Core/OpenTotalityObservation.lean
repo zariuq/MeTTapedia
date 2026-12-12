@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.LanguageDef.InferenceSearch
-import Mettapedia.Machines.RunObservation
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.LanguageDef.InferenceSearch
+public import Mettapedia.Machines.RunObservation
 
 /-!
 # Open and closed search observations
@@ -19,6 +21,8 @@ In particular, exhausting a budget is not a closed absence claim.  Closure
 contains evidence, and a resumable residual exists only when an explicit
 capture predicate is inhabited.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.OpenTotalityObservation
 

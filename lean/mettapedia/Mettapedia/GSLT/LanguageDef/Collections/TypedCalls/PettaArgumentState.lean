@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentProgress
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContextFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentProgress
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContextFacts
 
 /-!
 # Argument progress in active work and saved collection callers
@@ -9,6 +11,9 @@ complete context. It is independent of logical bindings, so the actual source
 owner preserves it through every source handler. Typed operations still have
 to prove their own updates to that context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

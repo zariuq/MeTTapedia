@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingWireBinary
-import Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+public import Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
 /-!
 # Pattern serialization of parameterized scoped Pi/Sigma/identity syntax
@@ -12,6 +14,9 @@ Groundness, canonical metadata and scalar-matching requirements remain explicit.
 Cumulative profiles specialize this codec downstream. Fixed constructor tags
 are retained protocol data, not a choice of a MeTTa foundation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

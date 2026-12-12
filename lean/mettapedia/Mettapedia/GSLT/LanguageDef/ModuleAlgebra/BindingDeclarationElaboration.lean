@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.GSLT.LanguageDef.BindingSignature
+module
+
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
 
 /-!
 # Resolved module binder slots elaborate into the existing core
@@ -15,6 +17,9 @@ body's declaration-derived typing, including the surrounding bound context.
 No parser, native implementation or name-to-index projection adequacy follows
 from these resolved-boundary theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -124,8 +129,8 @@ theorem elaborated_object_iff (language : LanguageDef) (free : FreeTypeContext)
 
 /-! ## Independent closed-carrier controls -/
 
-private def nameType := TypeExpr.base "Name"
-private def exprType := TypeExpr.base "Expr"
+def nameType := TypeExpr.base "Name"
+def exprType := TypeExpr.base "Expr"
 
 def bindingLanguage : LanguageDef where
   name := "BindingValues"

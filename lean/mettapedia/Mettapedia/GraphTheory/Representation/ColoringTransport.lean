@@ -1,7 +1,9 @@
-import Mettapedia.GraphTheory.Representation.RepresentationGSLT
-import Mettapedia.GSLT.Core.RelationalRouteSemantics
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.GraphTheory.Representation.RepresentationGSLT
+public import Mettapedia.GSLT.Core.RelationalRouteSemantics
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Coloring witnesses transported through graph representations
@@ -40,6 +42,8 @@ occurrences and Tait colorings require additional representation contracts.
 * `convert_colorable_iff`: colorability is invariant under total conversion.
 * `path_independent`: the transport does not depend on the conversion history.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.ColoringTransport
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusDenotationalSoundness
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusDenotationalSoundness
 
 /-!
 # Well-formed WM rules
@@ -19,6 +21,9 @@ queried with one arity (`maximal_relationArities_unique`).  The rules as they
 stood before their premises were added fail both checks; those controls are in
 `WMCalculusCounterexamples`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

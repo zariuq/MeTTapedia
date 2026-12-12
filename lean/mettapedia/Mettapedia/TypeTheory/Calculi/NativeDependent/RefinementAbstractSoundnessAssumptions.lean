@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessLogic
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRenamingEvaluation
-import Mettapedia.TypeTheory.ContextualPredicateLogic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessLogic
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractRenamingEvaluation
+public import Mettapedia.TypeTheory.ContextualPredicateLogic
 
 /-!
 # Generated entailment in actual satisfying contexts
@@ -10,6 +12,9 @@ calculation. Hypothesis positions traverse the actual mixed context. Logical
 elimination retains its restricted branch contexts and image-coverage premise.
 No conditional proof is read as a section over an unrestricted context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

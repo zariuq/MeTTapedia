@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
-import Mettapedia.TypeTheory.ContextualMarkedTypeEmbedding
-import Mettapedia.TypeTheory.ContextualLogicalMorphismControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
+public import Mettapedia.TypeTheory.ContextualMarkedTypeEmbedding
+public import Mettapedia.TypeTheory.ContextualLogicalMorphismControls
 
 /-!
 # Logical model-map controls on actual dependent expressions
@@ -12,6 +14,9 @@ The full-motive generated sum expression, its primitive branch, and a real
 exchanged variable substitution exercise the independent source evaluators.
 Incompatible source annotations can become compatible after decoding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

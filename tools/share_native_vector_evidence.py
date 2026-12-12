@@ -9,7 +9,9 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
-from native_vector_step_contexts import share_step_contexts
+from native_vector_support_schedule import build_model, expand_residual, residual_proposal
+from native_vector_replay_wire import expand_replay, pack_replay
+from native_vector_step_contexts import modular_table_header, share_step_contexts, table_header
 
 
 DECLARATIONS = "Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations"
@@ -53,6 +55,7 @@ NAME = re.compile(r'(?<![\w.])e\d+\b|`[\w.]+|"(?:[^"\\]|\\.)*"|«[^»]*»')
 SHARED_NAME = re.compile(rf"\b{re.escape(MODULE)}\.(syntax_[0-9a-f]{{20}})\b")
 PRESENTATION = "Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation"
 LEVELS = "Mettapedia.TypeTheory.UniverseLevel"
+SCHEDULE_MODULE = "Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxSchedule"
 CONSTRUCTORS = {
     "Tower.Tm": (
         f"{PRESENTATION}.Tm",
@@ -83,10 +86,39 @@ open Mettapedia.TypeTheory.UniverseLevel
 
 """
 SYNTAX_ROWS_HEADER = SYNTAX_MODULE_HEADER.replace("TowerRawSyntax", "TowerSyntaxRows")
+SYNTAX_SCHEDULE_HEADER = SYNTAX_ROWS_HEADER.replace("TowerSyntaxRows", "TowerSyntaxSchedule")
+
+
+def modular_syntax_header(header):
+    dependency, documentation, body = header.split("\n\n", 2)
+    return (f"module\n\npublic {dependency}\npublic meta {dependency}\n\n{documentation}\n\n"
+            f"@[expose] public section\n\n{body}")
+
+
+SYNTAX_ROW_LAYOUTS = {
+    SYNTAX_ROWS_HEADER: False,
+    SYNTAX_SCHEDULE_HEADER: True,
+    modular_syntax_header(SYNTAX_ROWS_HEADER): False,
+    modular_syntax_header(SYNTAX_SCHEDULE_HEADER): True,
+}
 SYNTAX_ROWS = re.compile(r"(?m)^declare_tower_syntax \[\n((?:  [^\n]+\n)+)\]\n\n")
 SYNTAX_ROW = re.compile(
-    r"  ((?:syntax|term)_[0-9a-f]{20})( \(extra\))? : (\d+|Head|Level) := (.+)"
+    r"  (?:public (?=term_[0-9a-f]{20} \(extra\) :))?"
+    r"((?:syntax|term)_[0-9a-f]{20})( \(extra\))? : (\d+|Head|Level) := (.+)"
 )
+SCHEDULE_HEADER = re.compile(r"register_tower_syntax_schedule towerRows : (\d+) \[\n")
+SCHEDULE_GROUP = re.compile(r"  (term_[0-9a-f]{20}) : (\d+) \[\n((?:    [^\n]+\n)+)  \]")
+SCHEDULE_SLOT = re.compile(r"(\d+): (syntax_[0-9a-f]{20}) @ (\d+)")
+SCHEDULE_CHUNK = re.compile(
+    r"declare_tower_syntax(?:_from towerRows at (?P<start>\d+) take (?P<count>\d+))?"
+    r" \[\n((?:  [^\n]+\n)*)\]\n\n"
+)
+SYNTAX_ALIAS = re.compile(r"  (syntax_[0-9a-f]{20}) : \d+ := (term_[0-9a-f]{20}) (\d+)")
+RESIDUAL_COMMAND = "register_tower_residual_aliases "
+RESIDUAL_SYNTAX = (SCHEDULE_HEADER, SCHEDULE_GROUP, SCHEDULE_SLOT, SCHEDULE_CHUNK, SYNTAX_ROW)
+FAST_CLOSED_DIRECTIVE = "set_option mettapedia.towerClosedSyntaxFast true\n\n"
+
+ROW_BATCH_SIZE = 128
 SYNTAX_SORTS = {"Head": "Tower.Head", "Level": "LevelExpr Nat"}
 SYNTAX_SORT_LABELS = {type_: label for label, type_ in SYNTAX_SORTS.items()}
 
@@ -208,8 +240,8 @@ def scope_plan_body(plan, plans):
     return " ".join((plan.constructor, *arguments))
 
 
-def entries_in_row_block(block, row_pattern):
-    rows = block[1].splitlines()
+def entries_in_row_block(body, row_pattern):
+    rows = body.splitlines()
     for index, row in enumerate(rows):
         separated = index + 1 < len(rows)
         match = row_pattern.fullmatch(row.removesuffix(",") if separated else row)
@@ -224,23 +256,88 @@ def entries_in_row_table(body, block_pattern, row_pattern):
         if block.start() != end:
             raise ValueError(f"unexpected shared syntax at {end}")
         end = block.end()
-        yield from entries_in_row_block(block, row_pattern)
+        yield from entries_in_row_block(block[1], row_pattern)
     if end != len(body):
         raise ValueError(f"unexpected shared syntax at {end}")
 
 
 def format_row_blocks(command, rows):
-    return "".join(f"{command} [\n" + ",\n".join(rows[start:start + 128]) + "\n]\n\n"
-                   for start in range(0, len(rows), 128))
+    return "".join(f"{command} [\n" + ",\n".join(rows[start:start + ROW_BATCH_SIZE]) + "\n]\n\n"
+                   for start in range(0, len(rows), ROW_BATCH_SIZE))
+
+
+def entries_in_syntax_schedule(body):
+    header = SCHEDULE_HEADER.match(body)
+    if not header:
+        raise ValueError("missing syntax schedule")
+    total = int(header[1])
+    end = header.end()
+    slots = {}
+    while group := SCHEDULE_GROUP.match(body, end):
+        template, minimum, fields = group.groups()
+        for field in fields.split(","):
+            slot = SCHEDULE_SLOT.fullmatch(field.strip())
+            if not slot:
+                raise ValueError("invalid syntax alias slot")
+            position, name, extra = slot.groups()
+            position = int(position)
+            if position in slots or position >= total:
+                raise ValueError("duplicate or out-of-range syntax alias position")
+            slots[position] = name, None, str(int(minimum) + int(extra)), f"{template} {extra}"
+        end = group.end()
+        if body.startswith("\n]\n\n", end):
+            end += len("\n]\n\n")
+            break
+        if not body.startswith(",\n", end):
+            raise ValueError("invalid syntax alias group separator")
+        end += 2
+    else:
+        raise ValueError("incomplete syntax schedule")
+
+    offset = 0
+    while chunk := SCHEDULE_CHUNK.match(body, end):
+        start, count, rows = chunk.groups()
+        ordinary = list(entries_in_row_block(rows, SYNTAX_ROW))
+        if start is None:
+            if not ordinary:
+                raise ValueError("an ordinary syntax chunk must contain a row")
+            if any(position in slots for position in range(offset, offset + len(ordinary))):
+                raise ValueError("an ordinary syntax chunk covers a scheduled alias")
+            yield from ordinary
+            offset += len(ordinary)
+        else:
+            width = int(count)
+            if int(start) != offset or width < 1 or offset + width > total:
+                raise ValueError("syntax chunks must follow the registered order")
+            indices = range(offset, offset + width)
+            if sum(position not in slots for position in indices) != len(ordinary):
+                raise ValueError("syntax chunk and aliases do not cover the declared range")
+            remaining = iter(ordinary)
+            for position in indices:
+                yield slots.pop(position) if position in slots else next(remaining)
+            offset += width
+        end = chunk.end()
+    if end != len(body) or offset != total or slots:
+        raise ValueError("syntax chunks do not cover the registered schedule")
 
 
 def expand_syntax_rows(source, footer):
     """Read the row layout through the existing scoped declaration reader."""
     if not source.endswith(footer):
         raise ValueError("unexpected shared syntax module footer")
-    body = source[len(SYNTAX_ROWS_HEADER):-len(footer)]
-    declarations = []
-    for name, parameter, annotation, value in entries_in_row_table(body, SYNTAX_ROWS, SYNTAX_ROW):
+    header = next((h for h in SYNTAX_ROW_LAYOUTS if source.startswith(h)), None)
+    if header is None:
+        raise ValueError("unexpected shared syntax row header")
+    body = source[len(header):-len(footer)]
+    if SYNTAX_ROW_LAYOUTS[header]:
+        entries = entries_in_syntax_schedule(body)
+    else:
+        entries = entries_in_row_table(body, SYNTAX_ROWS, SYNTAX_ROW)
+    declarations, names = [], set()
+    for name, parameter, annotation, value in entries:
+        if name in names:
+            raise ValueError(f"duplicate syntax row {name}")
+        names.add(name)
         if parameter:
             declarations.append(f"private def {name} (extra : Nat) : Tower.Tm (extra + {annotation}) :=\n"
                                 f"  {value}\n\n")
@@ -251,7 +348,24 @@ def expand_syntax_rows(source, footer):
     return SYNTAX_MODULE_HEADER + "".join(declarations) + footer
 
 
+def fast_closed_layout(source, enabled):
+    """Normalize the exact opting-in directive in a generated schedule."""
+    header = modular_syntax_header(SYNTAX_SCHEDULE_HEADER)
+    if FAST_CLOSED_DIRECTIVE in source:
+        if source.count(FAST_CLOSED_DIRECTIVE) != 1 or not source.startswith(header + FAST_CLOSED_DIRECTIVE):
+            raise ValueError("unexpected generated closed-row option placement")
+        source = header + source[len(header + FAST_CLOSED_DIRECTIVE):]
+    if enabled:
+        if not source.startswith(header):
+            raise ValueError("closed-row compilation requires the modular syntax schedule")
+        source = header + FAST_CLOSED_DIRECTIVE + source[len(header):]
+    return source
+
+
 def read_syntax_table(source):
+    source = fast_closed_layout(source, False)
+    if RESIDUAL_COMMAND in source:
+        source = expand_residual(source, RESIDUAL_SYNTAX)
     declarations, plans = {}, {}
 
     @cache
@@ -268,7 +382,7 @@ def read_syntax_table(source):
         return name
 
     footer = f"end {MODULE}\n"
-    if source.startswith(SYNTAX_ROWS_HEADER):
+    if source.startswith(("module\n", *SYNTAX_ROW_LAYOUTS)):
         source = expand_syntax_rows(source, footer)
     if SCOPE_PLAN.search(source) or SCOPE_INSTANCE.search(source):
         if not source.startswith(SYNTAX_MODULE_HEADER) or not source.endswith(footer):
@@ -315,7 +429,37 @@ def read_syntax_table(source):
     return declarations
 
 
-def format_syntax_table(declarations):
+def format_scheduled_syntax(rows, plans):
+    sites = defaultdict(list)
+    for position, row in enumerate(rows):
+        if alias := SYNTAX_ALIAS.fullmatch(row):
+            name, template, extra = alias.groups()
+            sites[template].append((position, name, extra))
+    groups, scheduled = [], set()
+    for template, aliases in sites.items():
+        # A group costs two delimiters and puts two aliases on each line.
+        if len(aliases) <= 2 + (len(aliases) + 1) // 2:
+            continue
+        scheduled.update(position for position, _, _ in aliases)
+        fields = [f"{position}: {name} @ {extra}" for position, name, extra in aliases]
+        lines = ["    " + ", ".join(fields[start:start + 2]) for start in range(0, len(fields), 2)]
+        groups.append(f"  {template} : {plans[template].minimum} [\n" + ",\n".join(lines) + "\n  ]")
+    if not scheduled:
+        return ""
+    chunks = [f"register_tower_syntax_schedule towerRows : {len(rows)} [\n"
+              + ",\n".join(groups) + "\n]\n\n"]
+    for start in range(0, len(rows), ROW_BATCH_SIZE):
+        block = rows[start:start + ROW_BATCH_SIZE]
+        ordinary = [row for position, row in enumerate(block, start) if position not in scheduled]
+        command = "declare_tower_syntax"
+        if len(ordinary) != len(block):
+            command = f"declare_tower_syntax_from towerRows at {start} take {len(block)}"
+        lines = ",\n".join(ordinary) + "\n" if ordinary else ""
+        chunks.append(f"{command} [\n{lines}]\n\n")
+    return "".join(chunks)
+
+
+def format_syntax_table(declarations, *, schedule=False, public_templates=False):
     plans, shape = {}, {}
     for name, (scoped_type, constructor, children) in declarations.items():
         if scoped_type.startswith("Tower.Tm "):
@@ -325,6 +469,7 @@ def format_syntax_table(declarations):
     counts = Counter(shape.values())
     emitted = set()
     table = []
+    visibility = "public " if public_templates else ""
     for name, (scoped_type, constructor, children) in declarations.items():
         key = shape.get(name)
         # Reuse the scope plan when it has several distinct instances.
@@ -334,16 +479,21 @@ def format_syntax_table(declarations):
             continue
         plan = plans[key]
         if key not in emitted:
-            table.append(f"  {key} (extra) : {plan.minimum} := {scope_plan_body(plan, plans)}")
+            table.append(f"  {visibility}{key} (extra) : {plan.minimum} := {scope_plan_body(plan, plans)}")
             emitted.add(key)
         arity = int(scoped_type.rsplit(" ", 1)[-1])
         if arity < plan.minimum:
             raise ValueError(f"term {name} does not fit arity {arity}")
         table.append(f"  {name} : {arity} := {key} {arity - plan.minimum}")
-    return format_row_blocks("declare_tower_syntax", table)
+    ordinary = format_row_blocks("declare_tower_syntax", table)
+    if schedule:
+        packed = format_scheduled_syntax(table, plans)
+        if packed and packed.count("\n") < ordinary.count("\n"):
+            return packed
+    return ordinary
 
 
-def share(bundles, previous_module):
+def share(bundles, previous_module, *, schedule=True):
     declarations = read_syntax_table(previous_module)
 
     local_entries = {}
@@ -372,8 +522,12 @@ def share(bundles, previous_module):
             retained = f"{first_import}\nimport {MODULE}\n{tail}"
         output[name] = retained
 
-    table = format_syntax_table(live)
-    return output, SYNTAX_ROWS_HEADER + table + f"end {MODULE}\n"
+    modular = previous_module.startswith("module\n")
+    table = format_syntax_table(live, schedule=schedule, public_templates=modular)
+    header = SYNTAX_SCHEDULE_HEADER if table.startswith("register_tower_syntax_schedule ") else SYNTAX_ROWS_HEADER
+    if modular:
+        header = modular_syntax_header(header)
+    return output, header + table + f"end {MODULE}\n"
 
 
 REPLAY_MODULE = f"{DECLARATIONS}.NativeVectorReplayTemplates"
@@ -434,13 +588,15 @@ variable {{RootCode : Nat → Type}}
 
 
 def replay_template_entries(source):
+    source = expand_replay(source)
     if not source:
         return
     footer = f"end {REPLAY_MODULE}\n"
     if not source.endswith(footer):
         raise ValueError("unexpected replay module footer")
-    if source.startswith(REPLAY_MODULE_HEADER):
-        body = source[len(REPLAY_MODULE_HEADER):-len(footer)]
+    if source.startswith((REPLAY_MODULE_HEADER, modular_table_header(REPLAY_MODULE_HEADER))):
+        header = table_header(source, REPLAY_MODULE_HEADER)
+        body = source[len(header):-len(footer)]
         yield from entries_in_row_table(body, REPLAY_TEMPLATE_ROWS, REPLAY_TEMPLATE_ROW)
         return
     legacy_header = REPLAY_MODULE_HEADER.replace(REPLAY_ROWS_IMPORT, "")
@@ -458,9 +614,10 @@ def replay_template_entries(source):
 
 
 def expand_private_replay(source):
+    source = expand_replay(source)
     def expand(block):
         return "".join(f"private def {name} : {kind} {scope} :=\n{value}\n\n"
-                       for name, kind, scope, value in entries_in_row_block(block, REPLAY_PRIVATE_ROW))
+                       for name, kind, scope, value in entries_in_row_block(block[1], REPLAY_PRIVATE_ROW))
 
     expanded = REPLAY_PRIVATE_ROWS.sub(expand, source)
     if "\ndeclare_private_scoped_replay " in expanded:
@@ -552,7 +709,9 @@ def share_replay(bundles, previous_module):
         for name, (kind, scope, constructor, children) in live.items()
     ]
     table = format_row_blocks("declare_scoped_replay (RootCode)", rows)
-    return output, REPLAY_MODULE_HEADER + table + f"end {REPLAY_MODULE}\n"
+    header = (modular_table_header(REPLAY_MODULE_HEADER) if previous_module.startswith("module\n")
+              else REPLAY_MODULE_HEADER)
+    return output, header + table + f"end {REPLAY_MODULE}\n"
 
 
 # These replay clients normalize the stored evidence. Keep local constructor
@@ -893,9 +1052,10 @@ def read_typing_definition(entry):
 def read_typing_contexts(previous):
     if not previous:
         return {}
-    if not previous.startswith(TYPING_CONTEXT_HEADER) or not previous.endswith(TYPING_CONTEXT_END):
+    header = table_header(previous, TYPING_CONTEXT_HEADER)
+    if not previous.endswith(TYPING_CONTEXT_END):
         raise ValueError("Invalid typing context module")
-    rows = previous[len(TYPING_CONTEXT_HEADER):-len(TYPING_CONTEXT_END)].strip()
+    rows = previous[len(header):-len(TYPING_CONTEXT_END)].strip()
     return dict(read_typing_definition(row) for row in rows.split("\n\n") if row)
 
 
@@ -917,20 +1077,23 @@ def share_typing_contexts(bundles, syntax, replay, previous):
         raise ValueError(f"Unknown reused typing contexts: {', '.join(sorted(missing))}")
     if not used:
         return bundles, ""
-    return bundles, TYPING_CONTEXT_HEADER + "".join(table[name] for name in sorted(used)) + TYPING_CONTEXT_END
+    header = table_header(previous, TYPING_CONTEXT_HEADER)
+    return bundles, header + "".join(table[name] for name in sorted(used)) + TYPING_CONTEXT_END
 
 
-def share_evidence(bundles, previous_syntax, previous_replay, previous_contexts, previous_typing):
+def share_evidence(bundles, previous_syntax, previous_replay, previous_contexts, previous_typing, *, schedule=True):
+    previous_syntax = fast_closed_layout(previous_syntax, False)
+    previous_replay = expand_replay(previous_replay)
     bundles = {name: expand_private_replay(source) for name, source in bundles.items()}
     # Each provider can be the sole user of a shared syntax node.
     sources = dict(bundles, replay=previous_replay, contexts=previous_contexts)
-    syntax_output, syntax_table = share(sources, previous_syntax)
+    syntax_output, syntax_table = share(sources, previous_syntax, schedule=schedule)
     replay_input = syntax_output.pop("replay")
     contexts_input = syntax_output.pop("contexts")
     replay_output, replay_table = share_replay(syntax_output, replay_input)
     context_output, contexts_table = share_step_contexts(replay_output, contexts_input)
     final_output, syntax_table = share(
-        dict(context_output, replay=replay_table, contexts=contexts_table), syntax_table
+        dict(context_output, replay=replay_table, contexts=contexts_table), syntax_table, schedule=schedule
     )
     replay_table = final_output.pop("replay")
     contexts_table = final_output.pop("contexts")
@@ -944,6 +1107,15 @@ def share_evidence(bundles, previous_syntax, previous_replay, previous_contexts,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="apply the shared layout")
+    parser.add_argument("--residual-schedule", action="store_true",
+                        help="encode scoped syntax as ordered constructor incidences")
+    parser.add_argument("--replay-incidences", action="store_true",
+                        help="encode constructor replay as ordered incidences")
+    parser.add_argument("--fast-closed-rows", action="store_true",
+                        help="compile checked closed rows directly in the modular syntax schedule")
+    parser.add_argument("--share-compiled-conversions", nargs="?", const="initial",
+                        choices=("initial", "extended"),
+                        help="also share closed conversion components with repeated layouts")
     parser.add_argument(
         "--package-dir",
         type=Path,
@@ -961,22 +1133,47 @@ def main():
     replay_path = declarations / "NativeVectorReplayTemplates.lean"
     contexts_path = declarations / "NativeVectorStepContexts.lean"
     typing_path = declarations / "NativeVectorTypingContexts.lean"
+    compiled_path = declarations / "NativeVectorConversionRecipes.lean"
     previous_syntax = table_path.read_text() if table_path.exists() else ""
     previous_replay = replay_path.read_text() if replay_path.exists() else ""
     previous_contexts = contexts_path.read_text() if contexts_path.exists() else ""
     previous_typing = typing_path.read_text() if typing_path.exists() else ""
+    previous_compiled = compiled_path.read_text() if compiled_path.exists() else ""
+    schedule_provider = args.package_dir.joinpath(*SCHEDULE_MODULE.split(".")).with_suffix(".lean")
     output, table, replay_table, contexts_table, typing_table = share_evidence(
-        bundles, previous_syntax, previous_replay, previous_contexts, previous_typing
+        bundles, previous_syntax, previous_replay, previous_contexts, previous_typing,
+        schedule=schedule_provider.is_file(),
     )
+    compiled_table = previous_compiled
+    if args.share_compiled_conversions:
+        from native_vector_compiled_recipes import share_compiled_recipes
+        limits = {"minimum_uses": 2, "maximum_rows": 417} if args.share_compiled_conversions == "extended" else {}
+        output, compiled_table = share_compiled_recipes(
+            output, previous_compiled, expand_private_replay, format_private_replay, **limits
+        )
+    if args.residual_schedule or RESIDUAL_COMMAND in previous_syntax:
+        if not schedule_provider.is_file():
+            raise ValueError("residual aliases require the ordinary width schedule")
+        model = build_model(read_syntax_table(table), scope_fields)
+        table = residual_proposal(table, model, RESIDUAL_SYNTAX)[0]
+    if args.fast_closed_rows or FAST_CLOSED_DIRECTIVE in previous_syntax:
+        table = fast_closed_layout(table, True)
+    if args.replay_incidences or "declare_packed_scoped_replay " in previous_replay:
+        replay_table = pack_replay(replay_table)[0]
+    output = {name: pack_replay(source)[0]
+              if args.replay_incidences or "declare_packed_private_replay " in bundles[name]
+              else source for name, source in output.items()}
     before = sum(source.count("\n") for source in bundles.values()) + sum(
-        source.count("\n") for source in (previous_syntax, previous_replay, previous_contexts, previous_typing)
+        source.count("\n") for source in
+        (previous_syntax, previous_replay, previous_contexts, previous_typing, previous_compiled)
     )
     after = sum(source.count("\n") for source in output.values()) + sum(
-        source.count("\n") for source in (table, replay_table, contexts_table, typing_table)
+        source.count("\n") for source in (table, replay_table, contexts_table, typing_table, compiled_table)
     )
     print(f"Native evidence source lines: {before:,} → {after:,}")
     if (bundles == output and previous_syntax == table and previous_replay == replay_table
-            and previous_contexts == contexts_table and previous_typing == typing_table):
+            and previous_contexts == contexts_table and previous_typing == typing_table
+            and previous_compiled == compiled_table):
         return 0
     if not args.write:
         return 1
@@ -988,6 +1185,8 @@ def main():
         contexts_path.write_text(contexts_table)
     if previous_typing != typing_table:
         typing_path.write_text(typing_table)
+    if previous_compiled != compiled_table:
+        compiled_path.write_text(compiled_table)
     for name, path in paths.items():
         if output[name] != bundles[name]:
             path.write_text(output[name])

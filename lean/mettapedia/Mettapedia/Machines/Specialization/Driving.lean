@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Certified driving and handback at the reached state
@@ -7,6 +9,8 @@ A transformation can take several source steps as one segment. Its
 certificate identifies the endpoint and the source debit. Guards and
 resource limits preserve the reached state and its accumulated debit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,12 +88,12 @@ theorem insufficient_credit_keeps_the_next_call (core : MachineCore Term)
 
 namespace Controls
 
-private abbrev successor : MachineCore Nat := ⟨Nat, id, fun value => some (value + 1)⟩
+abbrev successor : MachineCore Nat := ⟨Nat, id, fun value => some (value + 1)⟩
 
-private def segment (start : successor.State) : Advance successor start :=
+def segment (start : successor.State) : Advance successor start :=
   ⟨start + 2, 2, by decide, rfl⟩
 
-private def prepare (start : successor.State) : Option (Advance successor start) :=
+def prepare (start : successor.State) : Option (Advance successor start) :=
   if start < 2 then some (segment start) else none
 
 theorem refusal_preserves_the_steps_already_taken :

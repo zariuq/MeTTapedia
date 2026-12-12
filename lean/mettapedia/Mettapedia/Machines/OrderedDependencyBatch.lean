@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedDependencyStore
+module
+
+public import Mettapedia.Machines.OrderedDependencyStore
 
 /-!
 # Atomic batches of ordered dependency links
@@ -10,6 +12,8 @@ uses ordered identity insertion independently of the preparation loop.
 
 This is the allocation/publication model, not a proof about a C allocator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

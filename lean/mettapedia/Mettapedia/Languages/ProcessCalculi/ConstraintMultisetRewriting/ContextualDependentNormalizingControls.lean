@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizingSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizingSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionControls
 
 /-!
 # The normalizing solver on a store with a redex in its annotation
@@ -15,6 +17,9 @@ are what instantiation leaves in annotations.
 
 Every run is the actual solver in the actual driver, evaluated by the kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

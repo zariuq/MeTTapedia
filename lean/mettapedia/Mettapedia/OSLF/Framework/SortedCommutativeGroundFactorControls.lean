@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorAllSorts
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentControls
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentControls
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorAllSorts
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentControls
 
 /-!
 # Complete finite factors retain ground collisions and actual units
@@ -11,6 +13,8 @@ fibre. Unit-valued factors instead have an earned identity context; no frame
 can disappear through AC1. The heterogeneous example retains the unbounded
 authored Nat channel family, while its fixed-value all-sort fibre is finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

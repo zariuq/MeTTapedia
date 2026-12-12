@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextConversion
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextConversion
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # The regular two-sort syntactic category with families
@@ -14,6 +16,9 @@ a separate relation. In particular, this structural construction does not
 assert equality reflection, a classifying universal property, or a cumulative
 universe tower.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SyntacticCwf
 

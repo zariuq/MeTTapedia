@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypeSystemGSLT
-import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeSystemGSLT
+public import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
 
 /-!
 # Export the HE typing consistency core
@@ -8,6 +10,9 @@ This build-time exporter emits the authored finite-Horn source definition.
 The native runtime does not import or interpret this file; qualification
 tooling binds its digest and semantic scope to the direct C realization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeSystemGSLTMeTTaExport
 

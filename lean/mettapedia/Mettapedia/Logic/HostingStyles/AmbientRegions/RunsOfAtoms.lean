@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Containment
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Containment
 
 /-!
 # The run of the atom of a λΠ term in the space of a list of rules
@@ -18,6 +20,9 @@ This is containment for the theories given by a table.
 the empty space has no transition, at the ambient space of the two rules of
 choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Formation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.CodeReading
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Formation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.CodeReading
 
 /-!
 # The code constants in model SN
@@ -29,6 +31,8 @@ sends codes with one meaning to proof types with one pack, and of one shape as
 leaves; its realizers send realizers of codes to strongly normalizing terms,
 which is the definition of a realizer of codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

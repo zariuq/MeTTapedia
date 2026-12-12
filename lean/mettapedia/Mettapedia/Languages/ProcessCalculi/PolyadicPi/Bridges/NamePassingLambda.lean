@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassing
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
-import Mettapedia.OSLF.Syntax.Strengthening
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassing
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+public import Mettapedia.OSLF.Syntax.Strengthening
 
 /-!
 # The name-passing lambda translation of Native Type Theory
@@ -16,6 +18,8 @@ ordinary lambda presentation or the dependent lambda-Pi calculus. The target
 is the two-sort unary/binary asynchronous pi signature of Example 31, rather
 than the existing monadic one-sort pi presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

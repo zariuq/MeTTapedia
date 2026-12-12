@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardDecision
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardDecision
+
+@[expose] public section
 
 /-!
 # A fixed term prefix and a reusable guard workspace
@@ -210,3 +214,5 @@ theorem Ready.afterTrial (ready : Ready term map frame agenda trail source befor
     (run.lookup 12 zero).trans ready.zero, one⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardWorkspace
+
+end

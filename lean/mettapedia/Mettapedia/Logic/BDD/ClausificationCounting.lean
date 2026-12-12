@@ -1,6 +1,8 @@
-import Mettapedia.Logic.PropositionalPlaistedGreenbaum
-import Mettapedia.Logic.BDD.Projection
-import Mettapedia.Logic.BDD.TseitinCounting
+module
+
+public import Mettapedia.Logic.PropositionalPlaistedGreenbaum
+public import Mettapedia.Logic.BDD.Projection
+public import Mettapedia.Logic.BDD.TseitinCounting
 
 /-!
 # Clausification choices with explicit observation contracts
@@ -17,6 +19,8 @@ Tseitin. This is a correctness result; fewer clauses do not imply a smaller BDD.
 Synthesis of source-independent factorized auxiliary weights is a separate
 problem, as is compiling shared formula DAGs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

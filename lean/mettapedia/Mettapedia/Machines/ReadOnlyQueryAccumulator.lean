@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Accumulating state along the actual reads of a query
@@ -7,6 +9,8 @@ A read-only program can thread a ledger through the questions it
 actually reaches. It returns the original answer and the ledger,
 without issuing an extra read or changing the continuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

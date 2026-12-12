@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskFactorization
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceFiringComparison
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskFactorization
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceFiringComparison
 
 /-!+# Original base reactions cannot supply an ask IPO
 
@@ -12,6 +14,8 @@ category. A rule at its origin also has an explicit smaller candidate. It
 does not exclude original rules under a get label, and it does not assume
 that ground filling is faithful.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

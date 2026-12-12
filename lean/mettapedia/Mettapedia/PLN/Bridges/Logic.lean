@@ -1,10 +1,12 @@
-import Mettapedia.PLN.Bridges.Logic.BooleanHeytingBridge
-import Mettapedia.PLN.Bridges.Logic.HigherOrderInferenceRuleBridge
-import Mettapedia.PLN.Bridges.Logic.LPWorldModelBridge
-import Mettapedia.PLN.Bridges.Logic.ModalQueryEncoding
-import Mettapedia.PLN.Bridges.Logic.PLNCalcBridge
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
-import Mettapedia.PLN.Bridges.Logic.WorldModel
+module
+
+public import Mettapedia.PLN.Bridges.Logic.BooleanHeytingBridge
+public import Mettapedia.PLN.Bridges.Logic.HigherOrderInferenceRuleBridge
+public import Mettapedia.PLN.Bridges.Logic.LPWorldModelBridge
+public import Mettapedia.PLN.Bridges.Logic.ModalQueryEncoding
+public import Mettapedia.PLN.Bridges.Logic.PLNCalcBridge
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+public import Mettapedia.PLN.Bridges.Logic.WorldModel
 
 /-!
 # PLN bridges to logic
@@ -12,3 +14,5 @@ import Mettapedia.PLN.Bridges.Logic.WorldModel
 PLN-facing bridges that turn logical semantics into world-model/evidence
 interfaces.
 -/
+
+@[expose] public section

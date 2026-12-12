@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.List.Basic
 
 /-!
 # Constraint meanings, answer delivery and conservative extension controls
@@ -16,6 +19,8 @@ but changes some terms that were already legal symbolic syntax. Thus the
 domain of an extension theorem must be stated explicitly.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.OperatorChoice.ConstraintObservationControls
@@ -27,7 +32,8 @@ namespace Delivery
 inductive Frame where
   | binding (value : Nat)
   | residualEquation (value : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OperatorChoice.ConstraintObservationControls.Delivery.Frame
 
 def models : Frame → Set Nat
   | .binding value => {assignment | assignment = value}
@@ -37,7 +43,8 @@ inductive Reply where
   | value (value : Nat)
   | blocked
   | refuted
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OperatorChoice.ConstraintObservationControls.Delivery.Reply
 
 /-- This client asks for an exposed binding, not for logical entailment. -/
 def inspect : Frame → Reply
@@ -77,7 +84,8 @@ namespace Extension
 inductive Term where
   | literal (value : Nat)
   | call (head : String) (argument : Term)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OperatorChoice.ConstraintObservationControls.Extension.Term
 
 def oldOperation : String → Term → Term
   | "inc", .literal value => .literal (value + 1)

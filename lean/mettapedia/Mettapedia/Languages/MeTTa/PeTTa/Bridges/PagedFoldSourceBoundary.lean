@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSourceBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSourceBoundary
 
 /-!
 # Joining operand receipts to retained source callback pages
@@ -10,6 +12,8 @@ source callback pages refine the independent host-fold judgment, and source
 completion retains the outer operand effects. This is an explicit adapter for
 the declared host profile, not a modification of the older Eval primitive table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafDependentAdjunction
+module
+
+public import Mettapedia.TypeTheory.PresheafDependentAdjunction
 
 /-!
 # The dependent identity function retains its argument
@@ -8,6 +10,9 @@ returned by a dependent function in the actual slice semantics. The body
 is the diagonal of the self-pullback. Evaluation returns the same element,
 including any proof, occurrence, or dependent data it carries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

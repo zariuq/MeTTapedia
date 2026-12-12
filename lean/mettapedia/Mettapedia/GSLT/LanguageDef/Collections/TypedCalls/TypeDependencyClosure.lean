@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationScope
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationScope
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeClosure
 
 /-!
 # Joining source matching, normalization and completed read plans
@@ -16,6 +18,9 @@ actual HE annotation reader. Recursive inferred child views, nested wildcard
 and numeric-promotion matching, complete native primitive codecs, and the
 native effective-row capture are not silently included in that instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

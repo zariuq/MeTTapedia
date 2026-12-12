@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineContextCall
+module
+
+public import Mettapedia.Computability.StackMachineContextCall
 
 /-!
 # Reflecting the second execution of a physical composition
@@ -8,6 +10,9 @@ Removing that prefix from a terminal composite trace exposes the unchanged
 second machine in the original total budget. No independent termination
 assumption is made about that second machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

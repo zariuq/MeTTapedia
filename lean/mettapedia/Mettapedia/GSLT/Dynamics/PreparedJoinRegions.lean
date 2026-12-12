@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.FactorProjectionLayout
-import Mettapedia.GSLT.Dynamics.CyclicJoinRegions
-import Mettapedia.GSLT.Dynamics.PreparedFactorIndex
+module
+
+public import Mettapedia.GSLT.Dynamics.FactorProjectionLayout
+public import Mettapedia.GSLT.Dynamics.CyclicJoinRegions
+public import Mettapedia.GSLT.Dynamics.PreparedFactorIndex
 
 /-!
 # Generic joins over retained prepared projection indexes
@@ -15,6 +17,8 @@ The existing leaf feasibility test remains a separate source-row operation.
 The navigation and projection-descent ledgers do not hide that leaf work,
 catalogue selection, index construction or result publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

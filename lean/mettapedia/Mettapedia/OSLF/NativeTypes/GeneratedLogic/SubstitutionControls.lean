@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
 
 /-!
 # Controls: closing a formula with a free atom
@@ -14,6 +16,9 @@ its truth is that of the open formula with the atom read as the terms that are `
 - **Unfolding**: "some run reaches `Err`" unfolds to "`Err`, or some step to a term from which some run
   reaches `Err`" (`reachesErr_unfolds`), so `Err` itself reaches `Err` (`err_reaches_err`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

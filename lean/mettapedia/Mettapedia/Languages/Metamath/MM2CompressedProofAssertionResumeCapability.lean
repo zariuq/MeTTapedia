@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
 
 /-!
 # Assertion-resume capability vocabulary
@@ -7,6 +9,9 @@ An assertion rejoin may republish exactly one opaque resume rule.  This
 role-indexed predicate records that the value came from the admitted runtime
 inventory rather than from an unrelated carrier or ordinary proof data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

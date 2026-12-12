@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
-import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
-import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
-import Mettapedia.GSLT.LanguageDef.PolarizedCheckerAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
+public import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
+public import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
+public import Mettapedia.GSLT.LanguageDef.PolarizedCheckerAuthority
 
 /-!
 # Revision-indexed categories of operational admissions
@@ -28,6 +30,9 @@ structure when their correspondence is supplied.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKAdmissionDoctrineCrown`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKAdmissionDoctrineCrown`; it is now `Mettapedia.GSLT.LanguageDef.RevisionedAdmission`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RevisionedAdmission
 

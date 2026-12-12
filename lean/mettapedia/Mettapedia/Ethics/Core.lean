@@ -1,4 +1,9 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,14 +52,16 @@ inductive DeonticAttribute : Type
   | Obligation
   | Prohibition
   | Permission
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Ethics.DeonticAttribute
 
 /-- Moral value tags (Good/Bad/Permissible). -/
 inductive MoralValueAttribute : Type
   | MorallyGood
   | MorallyBad
   | MorallyPermissible
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Ethics.MoralValueAttribute
 
 /-- The "simple" mapping from deontic to moral value attributes. -/
 def deonticToMoralValue : DeonticAttribute → MoralValueAttribute

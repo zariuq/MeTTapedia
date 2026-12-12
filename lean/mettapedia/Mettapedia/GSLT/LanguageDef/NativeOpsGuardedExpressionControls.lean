@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionCorrespondence
 
 /-! Numeric refusal, ordered faults, and local-profile controls for actual lowering. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

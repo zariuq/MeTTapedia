@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
-import Mettapedia.Machines.AdmissionRewriting.LocalDeclines
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+public import Mettapedia.Machines.AdmissionRewriting.LocalDeclines
 
 /-!
 # Callee demand per call site
@@ -34,6 +36,9 @@ delivers `(+ 1 0)` as written, as in the probe `sem_dyn`
 (`Controls.raw_delivery`); with an untyped lambda the argument is evaluated
 (`Controls.lambda_evaluates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

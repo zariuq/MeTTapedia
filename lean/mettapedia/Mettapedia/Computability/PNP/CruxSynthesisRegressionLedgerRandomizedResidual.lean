@@ -1,10 +1,12 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualSubrepairLedger
-import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13
-import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageBroad
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualSubrepairLedger
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageBroad
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
 
 /-!
 # Regression checks for randomized-residual PNP crux ledger surfaces
@@ -13,6 +15,8 @@ Randomized-residual subrepair, deterministic-coin-slice, post-switch, and fork
 package regressions extracted from the historical
 `CruxSynthesisRegressionLedger` module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

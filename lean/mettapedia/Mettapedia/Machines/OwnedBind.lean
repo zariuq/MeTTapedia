@@ -1,6 +1,8 @@
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.Machines.OwnedPullDriverCost
+module
+
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.Machines.OwnedPullDriverCost
 
 /-!
 # Contextual return sequencing through owned child frames
@@ -22,6 +24,9 @@ Its independent list specification preserves the exact terminal reason and a
 handoff's pending occurrence. Producer-row allowances and physical driver
 allowances remain distinct from source fuel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -271,7 +276,7 @@ def reference (body : Entry → Option (List Entry)) :
               (rows.map Event.publish ++ .retireBody item :: .accept item :: suffix.1),
               suffix.2)
 
-private def emitRows (rows : List Entry) (exit : Boundary Value Fault Delay Context) :
+def emitRows (rows : List Entry) (exit : Boundary Value Fault Delay Context) :
     Program (Boundary Value Fault Delay Context) (Event Entry) :=
   match rows with
   | [] => .done exit
@@ -629,7 +634,7 @@ inductive Event (Effect Result : Type) where
   | publish (value : Result)
   deriving DecidableEq, Repr
 
-private def prepend (held : List Result) : Except Reason (List Result) →
+def prepend (held : List Result) : Except Reason (List Result) →
     Except Reason (List Result)
   | .ok rows => .ok (held ++ rows)
   | .error reason => .error reason
@@ -645,21 +650,21 @@ def reference : List (Component Effect Result Reason) →
           let suffix := reference rest
           (first.effects.map Event.effect ++ suffix.1, prepend rows suffix.2)
 
-private def emitAll (events : List (Event Effect Result))
+def emitAll (events : List (Event Effect Result))
     (next : Program (Except Reason Unit) (Event Effect Result)) :=
   events.foldr Program.emit next
 
-private def publication (held : List Result) : Except Reason (List Result) →
+def publication (held : List Result) : Except Reason (List Result) →
     List (Event Effect Result)
   | .ok rows => (held ++ rows).map Event.publish
   | .error _ => []
 
-private def publicationWith (finish : List Result → List Result) (held : List Result) :
+def publicationWith (finish : List Result → List Result) (held : List Result) :
     Except Reason (List Result) → List (Event Effect Result)
   | .ok rows => (finish (held ++ rows)).map Event.publish
   | .error _ => []
 
-private def status : Except Reason (List Result) → Except Reason Unit
+def status : Except Reason (List Result) → Except Reason Unit
   | .ok _ => .ok ()
   | .error reason => .error reason
 
@@ -819,7 +824,7 @@ theorem native_handoff_keeps_offset :
     | _ => False := by
   simp [advance, transition, NativeReader.lower, nativeRows, NativeCallReturn.read, raised]
 
-private def nativeStop (source : NativeCallReturn.Source String Nat Nat) :
+def nativeStop (source : NativeCallReturn.Source String Nat Nat) :
     Option NativeCallReturn.Stop :=
   match (advance 1 ⟨NativeReader.lower duplicate 1 ⟨source, 7, 0⟩, []⟩).2.work with
   | .done (.stopped reason) => some reason

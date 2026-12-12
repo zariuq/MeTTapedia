@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public meta import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public meta import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Upstream MeTTaIL's ambient calculus, as authored
@@ -21,6 +25,9 @@ Controls:
 - `NewCong`'s premise is a step under one `Name` binder;
 - negative: a body that names a binder outside its scope is refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

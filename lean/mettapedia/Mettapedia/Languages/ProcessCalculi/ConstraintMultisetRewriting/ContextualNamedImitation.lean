@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedOccurrences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
-import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedOccurrences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
 
 /-!
 # Named constructor imitation as an actual frame update
@@ -11,6 +13,8 @@ typed field. Binder prefixes belong to those helpers' own contexts. The
 original selected equation and every other queued constraint are mapped,
 so later rigid decomposition still has to solve the actual field equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

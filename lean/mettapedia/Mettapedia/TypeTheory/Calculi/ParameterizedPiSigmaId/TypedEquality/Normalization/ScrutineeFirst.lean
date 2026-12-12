@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
 
 /-!
 # Telescopes of closed types and the renamings that reorder them
@@ -17,6 +19,8 @@ of adjacent independent entries, the lookups of the contexts `ofEntries` and
 renaming under further entries, which carries it into the equation contexts
 with their recursive hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

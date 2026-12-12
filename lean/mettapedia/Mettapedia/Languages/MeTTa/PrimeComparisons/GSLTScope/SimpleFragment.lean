@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Scope.Simulation
-import Mettapedia.GSLT.Scope.Arrows
-import Mettapedia.GSLT.Scope.ConsumerDescent
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
-import Mettapedia.OSLF.Syntax.LambdaBetaEtaContextQuotient
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SimpleFragment
+module
+
+public import Mettapedia.GSLT.Scope.Simulation
+public import Mettapedia.GSLT.Scope.Arrows
+public import Mettapedia.GSLT.Scope.ConsumerDescent
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
+public import Mettapedia.OSLF.Syntax.LambdaBetaEtaContextQuotient
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SimpleFragment
 
 /-!
 # The four kinds of scope change on the candidate's simple fragment
@@ -95,6 +97,9 @@ confluence (`ConversionDecision.towerConv_iff_betaConv`,
 `ConversionDecision.eta_not_betaConvertible`); the others use at most
 `propext` and `Quot.sound`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

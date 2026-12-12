@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralAnywhereOpen
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullStrengthening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralAnywhereOpen
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullStrengthening
 
 /-!
 # Controls for intersection behind a dead binder
@@ -17,6 +19,9 @@ In the tower typed equality strengthens past an unused variable (`tower_strength
 Wherever the anywhere family decides, the dead-binder family decides the same way (`dead_of_anywhere`), so the classification
 and the reorder witness keep their outcomes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

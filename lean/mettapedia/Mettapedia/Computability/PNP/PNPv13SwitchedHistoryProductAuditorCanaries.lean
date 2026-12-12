@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # PNP v13 switched-history product auditor canaries
 
@@ -8,6 +11,8 @@ success alone does not replace the finite predictor-image theorem needed by the
 Kpoly bridge.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Computability.PNP
 
 /-- One finite switched-history product step in the auditor. -/
@@ -16,7 +21,8 @@ structure SwitchedHistoryProductStepAudit where
   successCount : Nat
   globalUniverseCount : Nat
   globalSuccessCount : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.PNP.SwitchedHistoryProductStepAudit
 
 namespace SwitchedHistoryProductStepAudit
 
@@ -39,7 +45,8 @@ structure SwitchedHistoryProductAudit where
   initialCount : Nat
   finalCount : Nat
   steps : List SwitchedHistoryProductStepAudit
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.PNP.SwitchedHistoryProductAudit
 
 namespace SwitchedHistoryProductAudit
 
@@ -107,7 +114,8 @@ def switchedHistoryRepeatedStepAudit : SwitchedHistoryProductAudit where
 structure SwitchedHistoryFiniteImageGateAudit where
   productSuccessClears : Bool
   finiteImageCoverClears : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.PNP.SwitchedHistoryFiniteImageGateAudit
 
 namespace SwitchedHistoryFiniteImageGateAudit
 

@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.Archive
-import Mettapedia.Protocols.Injection.Terminal
+module
+
+public import Mettapedia.Protocols.Nostr.Archive
+public import Mettapedia.Protocols.Injection.Terminal
 
 /-!
 # Standing by key: names decide nothing
@@ -23,6 +25,8 @@ The theorems:
 - `roleOfKey_other_entry`: an entry under a name the team does not use changes no
   one's standing, whatever its key.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+public import Mathlib.SetTheory.ZFC.Basic
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
 
 /-!
 # The membership language: hereditarily finite sets
@@ -15,6 +19,9 @@ laws, its states are the hereditarily finite sets and its steps are membership.
 - **The front door decides them**, since a set's canonical region is its transitive closure: the members of `3`, that
   `0 ∈ 2` and `3 ∉ 3`, that every descent from `3` ends, and that `{0, 0}` is `1`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,7 +113,7 @@ theorem member_fires (values : List Pattern) (index : ℕ) (bound : index < valu
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons index bound .fvar .nilRest
       (member_bindings _ _)))
   have fired := StepValid.rule (relEnv := relEnv) (language := membership) (index := 0) rfl matched (.nil _) rfl
-  rwa [member_instance] at fired
+  rwa [Nat.sub_self, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero] at fired
 
 /-- **Every step of a presentation of a set leads to one of its members.** -/
 theorem member_of_step {values : List Pattern} {witness : Witness} {contractum : Pattern}
@@ -116,6 +123,8 @@ theorem member_of_step {values : List Pattern} {witness : Witness} {contractum :
     have isMember : rule = memberRule := List.mem_singleton.mp (List.mem_of_getElem? found)
     subst isMember
     cases premises
+    rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleReduct?_of_undeclared rfl
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_binderFree (by decide) _), Option.some.injEq] at reduced
     cases reduced
     rw [matchRule_eq_matchPattern memberRule_leftByCapture] at matched
     have related := matchPattern_iff_matchRel.mp matched

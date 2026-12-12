@@ -1,5 +1,8 @@
-import Mathlib.Computability.Primrec.List
-import Mathlib.Data.List.Sort
+module
+
+public import Mathlib.Computability.Primrec.List
+public import Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Sort
 
 /-!
 # Insertion sort is primitive recursive
@@ -7,6 +10,9 @@ import Mathlib.Data.List.Sort
 Inserting a value into a list in order, and sorting a list by repeated
 insertion, are primitive recursive whenever the order is.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

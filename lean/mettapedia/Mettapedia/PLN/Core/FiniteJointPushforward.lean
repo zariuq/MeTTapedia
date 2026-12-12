@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Core.CompletePLN
-import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
-import Mettapedia.ProbabilityTheory.FiniteEventMass
+module
+
+public import Mettapedia.PLN.Core.CompletePLN
+public import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
 
 /-!
 # Exact Boolean observations of a finite weighted world
@@ -10,6 +12,8 @@ of Boolean observations. The resulting joint distribution retains all joint
 information about those observations. Its event and conditional queries agree
 with the independently defined source sums.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Core.FiniteJointPushforward
 

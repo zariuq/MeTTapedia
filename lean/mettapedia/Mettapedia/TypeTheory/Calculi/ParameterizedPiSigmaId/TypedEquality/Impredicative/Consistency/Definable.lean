@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Data
-import Mathlib.Data.Countable.Defs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Data
+public import Mathlib.Data.Countable.Defs
 
 /-!
 # Definable functions on the numbers, and choice
@@ -22,6 +24,8 @@ functional relation on the numbers, and no definable function follows it. So
 neither choice nor unique choice holds when relations range over all
 predicates while functions range over the definable ones.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

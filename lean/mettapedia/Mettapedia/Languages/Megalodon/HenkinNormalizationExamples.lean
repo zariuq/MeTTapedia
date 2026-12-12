@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
-import Mettapedia.Languages.Megalodon.NativeDefinitionModel
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
+public import Mettapedia.Languages.Megalodon.NativeDefinitionModel
+
+@[expose] public section
 
 /-!
 # Native normalization: beta/eta execution and the definition-model boundary
@@ -99,3 +103,5 @@ theorem native_success_does_not_supply_definition_equations :
 #print axioms native_success_does_not_supply_definition_equations
 
 end Mettapedia.Languages.Megalodon.HenkinNormalizationExamples
+
+end

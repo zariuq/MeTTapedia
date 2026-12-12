@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.Syntax.BindingWireString
-import Mettapedia.OSLF.Syntax.BindingTelescopeWireCodec
-import Mettapedia.Languages.Agda.Structural.StaticSyntax
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireString
+public import Mettapedia.OSLF.Syntax.BindingTelescopeWireCodec
+public import Mettapedia.Languages.Agda.Structural.StaticSyntax
+
+@[expose] public section
 
 set_option autoImplicit false
 

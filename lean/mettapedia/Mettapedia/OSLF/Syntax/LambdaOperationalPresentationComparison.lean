@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
-import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+public import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
 
 /-!
 # The authored lambda rule system in the free operational adjunction
@@ -8,6 +10,8 @@ The generic free equipped-presentation adjunction specializes to the
 semantic beta and congruence rules. Its universal interpretation agrees
 with the earlier context-aware interpreter on every firing history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

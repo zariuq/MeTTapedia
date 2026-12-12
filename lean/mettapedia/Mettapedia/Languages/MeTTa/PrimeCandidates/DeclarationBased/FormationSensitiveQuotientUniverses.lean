@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeQuotientCwfControls
-import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeQuotientCwfControls
+public import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Native universe codes in the formed conversion-class model
@@ -17,6 +20,9 @@ nor a comparison with a Hofmann--Streicher presheaf universe. In particular,
 its construction does not settle consistency strength or a runtime policy
 for observing codes.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

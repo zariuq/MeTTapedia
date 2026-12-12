@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropPiParts
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropPiParts
 
 /-! Actual finite-universe formation and decoding/encoding closure lemmas. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceFamily
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceFamily
 
 /-!
 # The authored discovery controller source family
@@ -8,6 +10,9 @@ source occurrences. Their recursive dependencies share the original trie
 rules once. The observations below check that translation; they do not
 provide answers or construct a replacement controller.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
 

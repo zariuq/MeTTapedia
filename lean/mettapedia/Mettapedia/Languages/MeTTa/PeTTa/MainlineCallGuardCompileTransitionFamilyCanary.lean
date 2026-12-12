@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTransitionFamily
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTransitionFamily
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Mutation controls for cold call-guard source authentication
@@ -9,6 +12,9 @@ the exact cold decoder is responsible for rejecting the altered schedule or
 row structure.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTransitionFamilyCanary
@@ -17,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTransitionFamily
 
-private def withRewrites (rewrites : List RewriteRule) : LanguageDef :=
+def withRewrites (rewrites : List RewriteRule) : LanguageDef :=
   { language with rewrites := rewrites }
 
 /-- A missing row must not silently select a smaller compiler. -/

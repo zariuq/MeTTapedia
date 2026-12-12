@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRecognitionConversionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRecognitionConversionControls
 
 /-!
 # The last composite solver on the witnesses
@@ -9,6 +11,9 @@ readout, and leaves the codomain occurrence `X ≐ Π A X` suspended.
 
 Every run is the actual solver in the actual driver, evaluated by the kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

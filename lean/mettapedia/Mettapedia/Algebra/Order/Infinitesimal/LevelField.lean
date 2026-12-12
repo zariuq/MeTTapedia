@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.RingTheory.HahnSeries.Lex
-import Mathlib.RingTheory.HahnSeries.Summable
-import Mettapedia.Algebra.Order.Infinitesimal.NilpotentNotOrdered
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.RingTheory.HahnSeries.Lex
+public import Mathlib.RingTheory.HahnSeries.Summable
+public import Mettapedia.Algebra.Order.Infinitesimal.NilpotentNotOrdered
 
 /-!
 # A field of levels: rationals with one infinite and one infinitesimal generator
@@ -33,6 +35,8 @@ This is the *mathematical* layer and it is noncomputable: `HahnSeries` stores a
 coefficient function. The executable counterpart is a finite list of
 level/coefficient pairs, related to this layer by a proved homomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

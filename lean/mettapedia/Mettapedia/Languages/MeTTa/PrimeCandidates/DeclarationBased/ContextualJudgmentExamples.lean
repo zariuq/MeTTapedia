@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ContextualJudgmentReadback
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ContextualJudgmentReadback
 
 /-! # Generated named-telescope and native query comparisons -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

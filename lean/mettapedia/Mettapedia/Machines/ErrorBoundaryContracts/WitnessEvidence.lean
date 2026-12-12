@@ -1,4 +1,7 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.BoundedPublication
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.BoundedPublication
+import all Batteries.Data.Except
 
 /-!
 # Evidence of a witness and evidence of absence
@@ -7,6 +10,9 @@ Presence can use an actual value. Absence needs an exhausted search
 without a value or a reported diagnostic. An unhandled fault or an
 unfinished search cannot justify negation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

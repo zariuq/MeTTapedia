@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRowCompilation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRowCompilation
 
 /-!
 # Stable path keys of contextual terms
@@ -8,6 +10,9 @@ operator must be rigid. A metavariable application yields no key, since its
 instantiation may erase arguments or change the head. Key choices may be
 coarser than operator identity. Matching still uses the contextual equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

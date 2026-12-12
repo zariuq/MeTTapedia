@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedValuation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedValuation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
 
 /-!
 # Demand-sensitive work/span for gradual checks
@@ -27,6 +29,9 @@ requested evidence.  Relevant sources include Launchbury's natural semantics,
 New and Ahmed's embedding-projection account of graduality, and Jacobs et al.'s
 robust dynamic embedding criterion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Algebra
 open Mettapedia.GSLT.Dynamics

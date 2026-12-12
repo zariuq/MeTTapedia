@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.SignatureFormation
+module
+
+public import Mettapedia.Languages.OpenTheory.SignatureFormation
 
 /-!
 # Schema matching over the shared HOL type substitution
@@ -8,6 +10,8 @@ Its assignments use the existing simultaneous substitution, with first-match
 lookup. Matching extends this table without changing any earlier assignment;
 it never unifies distinct parameters or substitutes inside a replacement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

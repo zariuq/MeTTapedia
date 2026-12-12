@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Readers.SLR
+module
+
+public import Mettapedia.GSLT.Readers.SLR
 
 /-!
 # The trusted tree check of a two-level reader
@@ -18,6 +20,8 @@ Negative example: `node "more" []` prints to nothing, because `more` needs a phr
 
 `GrammarCorrespondence` connects this relation to `GrammarDerives.Derives` over the authored rows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -390,7 +394,7 @@ theorem check_iff (g : Grammar) (wf : WellFormed g) (t : Tree) (s : String) (tok
 
 /-! ## Controls -/
 
-private def gAB : Grammar :=
+def gAB : Grammar :=
   { prods := [{ label := "more", lhs := "s", rhs := [.lit "a", .nt "s"] },
               { label := "end", lhs := "s", rhs := [.lit "b"] },
               { label := "named", lhs := "s", rhs := [.lit "n", .tok "id"] }],

@@ -1,6 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilyReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilyReplay
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # Recursive inference serves reached HE typed reads
@@ -31,37 +38,37 @@ open HELiveRawBodies
 open HERawTypedPreparation (CastReads Presents)
 open TypeReadSupply (Supply)
 
-private def object : RawReducedTypes.UndefinedObject := ⟨"compound-inference"⟩
-private def source (depth : Nat) := HERawInferenceFamilies.source object RawBindingReconciliation.structural depth
+def object : RawReducedTypes.UndefinedObject := ⟨"compound-inference"⟩
+def source (depth : Nat) := HERawInferenceFamilies.source object RawBindingReconciliation.structural depth
   (fun kind key => .grounded (.custom kind key)) "type-query" (· == ·) 4
 
-private def maker : Atom := .symbol "maker"
-private def operand : Atom := .symbol "operand"
-private def green : Atom := .symbol "Green"
-private def box (type_ : Atom) : Atom := .expression [.symbol "Box",type_]
-private def nullary (result : Atom) : Atom := .expression [.symbol "->",result]
-private def funType (formal range : Atom) : Atom := .expression [.symbol "->",formal,range]
-private def typed (subject type_ : Atom) : Atom := .expression [.symbol ":",subject,type_]
-private def makerType : Atom := funType (box (.var "T")) (nullary (.var "T"))
-private def compound : Atom := .expression [maker,operand]
-private def tupleHead : Atom := .symbol "CallableData"
-private def snapshot (arrow : Atom) (tuple : Bool := false) : HEImportedSymbolTypes.Snapshot :=
+def maker : Atom := .symbol "maker"
+def operand : Atom := .symbol "operand"
+def green : Atom := .symbol "Green"
+def box (type_ : Atom) : Atom := .expression [.symbol "Box",type_]
+def nullary (result : Atom) : Atom := .expression [.symbol "->",result]
+def funType (formal range : Atom) : Atom := .expression [.symbol "->",formal,range]
+def typed (subject type_ : Atom) : Atom := .expression [.symbol ":",subject,type_]
+def makerType : Atom := funType (box (.var "T")) (nullary (.var "T"))
+def compound : Atom := .expression [maker,operand]
+def tupleHead : Atom := .symbol "CallableData"
+def snapshot (arrow : Atom) (tuple : Bool := false) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨Space.ofList ([typed maker arrow,typed operand (box green)] ++ (if tuple then [typed maker tupleHead] else [])),[]⟩,
     fun _ => Space.empty⟩,2⟩
-private def visible := snapshot makerType
-private def initialSupply : Supply := ⟨[],0⟩
-private def limits : HEPullRawCast.Limits := ⟨12,16⟩
-private def signature : SelectedTypePolicy := ⟨nullary green,[],green,rfl⟩
-private def authored : HERawTypedPreparation.Site := ⟨[],[],.active,.ofAtom compound,[],Atom.undefinedType⟩
-private def request := applicability authored [] Bindings.empty
-private def selectionPlan (depth allowance : Nat) :=
+def visible := snapshot makerType
+def initialSupply : Supply := ⟨[],0⟩
+def limits : HEPullRawCast.Limits := ⟨12,16⟩
+def signature : SelectedTypePolicy := ⟨nullary green,[],green,rfl⟩
+def authored : HERawTypedPreparation.Site := ⟨[],[],.active,.ofAtom compound,[],Atom.undefinedType⟩
+def request := applicability authored [] Bindings.empty
+def selectionPlan (depth allowance : Nat) :=
   HEPullRawApplicability.plan (source depth) limits request allowance initialSupply
-private def selected : HEPullRawApplicability.Offer := .invoke signature Bindings.empty
-private def state : Session Unit Nat := {ambient := (),names := initialSupply,parentScope := fun _ => some []}
-private def site : Site Unit Nat := ⟨0,.head ⟨authored,signature⟩,(),[],[],none,none⟩
-private def reads (depth : Nat) : Unit → CastReads Unit := fun _ =>
+def selected : HEPullRawApplicability.Offer := .invoke signature Bindings.empty
+def state : Session Unit Nat := {ambient := (),names := initialSupply,parentScope := fun _ => some []}
+def site : Site Unit Nat := ⟨0,.head ⟨authored,signature⟩,(),[],[],none,none⟩
+def reads (depth : Nat) : Unit → CastReads Unit := fun _ =>
   ⟨RawBindingScopeExit.Frame,source depth,limits,fun _ => visible.read,none⟩
-private def env : Environment Unit Unit where
+def env : Environment Unit Unit where
   view _ _ := visible.visible.node.toSpace visible.visible.source
   services := {contextPayload := fun _ => .custom "Space" "here",nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False,outcome := fun _ _ _ => False}
@@ -74,7 +81,7 @@ private theorem empty_record : Presents Bindings.empty [] := by
   intro _ member
   cases member
 
-private def chosenSupply := (run visible.read (selectionPlan 30 24)).answer.2
+def chosenSupply := (run visible.read (selectionPlan 30 24)).answer.2
 
 theorem a_raw_recursive_range_selects_the_live_compound_operator :
     Instruction env .ready (reads 30) 8 (.select site authored []) state
@@ -101,9 +108,9 @@ theorem the_unfinished_compound_operator_cannot_offer_a_word :
       rw [missing] at read
       cases read
 
-private def castRequest : HEPullRawCast.Request := ⟨[],[],.ofAtom compound,nullary green,Bindings.empty⟩
-private def castPlan (depth : Nat) := HEPullRawCast.plan (source depth) limits castRequest 28 initialSupply
-private def castSupply := (run visible.read (castPlan 30)).answer.2
+def castRequest : HEPullRawCast.Request := ⟨[],[],.ofAtom compound,nullary green,Bindings.empty⟩
+def castPlan (depth : Nat) := HEPullRawCast.plan (source depth) limits castRequest 28 initialSupply
+def castSupply := (run visible.read (castPlan 30)).answer.2
 
 theorem the_same_recursive_source_serves_a_compound_cast :
     (reads 30 ()).Casts () castRequest initialSupply castSupply [(castRequest.original,Bindings.empty)] ∧
@@ -154,3 +161,5 @@ theorem more_comparison_depth_replays_the_complete_live_type_read :
 #print axioms more_comparison_depth_replays_the_complete_live_type_read
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInferenceControls
+
+end

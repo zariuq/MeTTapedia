@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Firings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Events
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.Firings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Events
 
 /-!
 # Dead neighbours and closed rows preserve actual event executions
@@ -12,6 +14,9 @@ dead world preserves the exact run count, rule word and endpoint.
 These statements concern firings. Full bag moves can still copy or publish
 from a dead world, and that larger move relation needs its own observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -66,25 +71,25 @@ theorem deadExecutionRun_word (left right : Program Tm) (state deadState : State
 
 /-- The candidate's closed-row event realization composes through both
 counted execution/run equivalences. It does not discard distinct firings. -/
-noncomputable def deadRowRunEquiv (program shared : Program Tm) (publisher : State Tm O)
+noncomputable def deadRowRunEquiv (program : Program Tm) (shared : Set (Rule Tm)) (publisher : State Tm O)
     (atom : Tm publisher.frame) (dead : ¬ X.Solvable publisher.knowledge)
     (reader : State Tm O) (count : Nat) :
-    {run : (step X O E (program ∪ shared)).toStep.Run reader // run.word.length = count} ≃
-      {run : (step X O E (program ∪ insert (snapshot publisher atom) shared)).toStep.Run reader //
+    {run : (step X O E (program + Program.ofSet shared)).toStep.Run reader // run.word.length = count} ≃
+      {run : (step X O E (program + Program.ofSet (insert (snapshot publisher atom) shared))).toStep.Run reader //
         run.word.length = count} :=
-  ((step X O E (program ∪ shared)).toStep.countedExecutionRunEquiv
+  ((step X O E (program + Program.ofSet shared)).toStep.countedExecutionRunEquiv
       (fun {_} f => f.rule) reader count).symm.trans
     (((deadRowRealization (X := X) (E := E) program shared atom dead).bisimulation.executions count rfl).trans
-      ((step X O E (program ∪ insert (snapshot publisher atom) shared)).toStep.countedExecutionRunEquiv
+      ((step X O E (program + Program.ofSet (insert (snapshot publisher atom) shared))).toStep.countedExecutionRunEquiv
         (fun {_} f => f.rule) reader count))
 
-theorem deadRowRun_endpoint (program shared : Program Tm) (publisher : State Tm O)
+theorem deadRowRun_endpoint (program : Program Tm) (shared : Set (Rule Tm)) (publisher : State Tm O)
     (atom : Tm publisher.frame) (dead : ¬ X.Solvable publisher.knowledge)
     (reader : State Tm O) (count : Nat)
-    (run : {run : (step X O E (program ∪ shared)).toStep.Run reader // run.word.length = count}) :
+    (run : {run : (step X O E (program + Program.ofSet shared)).toStep.Run reader // run.word.length = count}) :
     (deadRowRunEquiv X E program shared publisher atom dead reader count run).val.last = run.val.last := by
-  let source := (step X O E (program ∪ shared)).toStep
-  let target := (step X O E (program ∪ insert (snapshot publisher atom) shared)).toStep
+  let source := (step X O E (program + Program.ofSet shared)).toStep
+  let target := (step X O E (program + Program.ofSet (insert (snapshot publisher atom) shared))).toStep
   let execution := (source.countedExecutionRunEquiv (fun {_} f => f.rule) reader count).symm run
   let bridge := (deadRowRealization (X := X) (E := E) program shared atom dead).bisimulation
   have restored : source.runOfExecution (fun {_} f => f.rule) execution = run.val :=
@@ -92,19 +97,19 @@ theorem deadRowRun_endpoint (program shared : Program Tm) (publisher : State Tm 
   have endpoints := bridge.execution_last rfl execution
   change (target.runOfExecution (fun {_} f => f.rule) (bridge.executions count rfl execution)).last = _
   rw [Interface.Step.runOfExecution_last]
-  change (events X O E (program ∪ shared)).last execution =
-      (events X O E (program ∪ insert (snapshot publisher atom) shared)).last
+  change (events X O E (program + Program.ofSet shared)).last execution =
+      (events X O E (program + Program.ofSet (insert (snapshot publisher atom) shared))).last
         (bridge.executions count rfl execution) at endpoints
   rw [← endpoints, ← Interface.Step.runOfExecution_last, restored]
 
-theorem deadRowRun_word (program shared : Program Tm) (publisher : State Tm O)
+theorem deadRowRun_word (program : Program Tm) (shared : Set (Rule Tm)) (publisher : State Tm O)
     (atom : Tm publisher.frame) (dead : ¬ X.Solvable publisher.knowledge)
     (reader : State Tm O) (count : Nat)
-    (run : {run : (step X O E (program ∪ shared)).toStep.Run reader // run.word.length = count}) :
+    (run : {run : (step X O E (program + Program.ofSet shared)).toStep.Run reader // run.word.length = count}) :
     (deadRowRunEquiv X E program shared publisher atom dead reader count run).val.word.map
         (fun entry => entry.2.rule) = run.val.word.map (fun entry => entry.2.rule) := by
-  let source := (step X O E (program ∪ shared)).toStep
-  let target := (step X O E (program ∪ insert (snapshot publisher atom) shared)).toStep
+  let source := (step X O E (program + Program.ofSet shared)).toStep
+  let target := (step X O E (program + Program.ofSet (insert (snapshot publisher atom) shared))).toStep
   let execution := (source.countedExecutionRunEquiv (fun {_} f => f.rule) reader count).symm run
   let bridge := (deadRowRealization (X := X) (E := E) program shared atom dead).bisimulation
   have restored : source.runOfExecution (fun {_} f => f.rule) execution = run.val :=

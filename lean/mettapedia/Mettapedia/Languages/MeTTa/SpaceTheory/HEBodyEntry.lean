@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
 
 /-! The local scheduling laws for completed producers and body boundaries.
 Each law owes only a new task or answer batch and a short continuation
 prefix. It does not execute the newly scheduled task. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

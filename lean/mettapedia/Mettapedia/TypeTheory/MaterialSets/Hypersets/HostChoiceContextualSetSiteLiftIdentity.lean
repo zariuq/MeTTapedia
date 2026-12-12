@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentityExt
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftFamilies
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentityExt
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftFamilies
 
 /-!
 # Actual discrete identity contexts across the larger set model
@@ -13,6 +15,9 @@ or reflection or erase proof-relevant identity interpretations.
 The model member inverse has the external Choice dependency already named
 by the actual set-model lift.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

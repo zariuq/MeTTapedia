@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
 
 /-!
 # Substitutional Kripke-Henkin structures from frames
@@ -17,6 +19,8 @@ middle at `false` (`exists_not_forces_excludedMiddle`), so the class is not
 classical; `ConstantDomain` shows that it nevertheless validates the
 constant-domain schema.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

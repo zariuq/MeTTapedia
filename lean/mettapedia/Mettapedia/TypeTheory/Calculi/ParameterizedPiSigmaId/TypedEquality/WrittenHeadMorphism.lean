@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.WrittenDomains
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedHeadMapping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.WrittenDomains
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedHeadMapping
 
 /-!
 # Rule morphisms preserve written source contracts
@@ -9,6 +11,8 @@ A rule morphism transports the annotated derivation itself. In particular,
 the written domain of a lambda remains a formed type and remains equal to
 the function domain after transport. Erasure alone would lose that contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

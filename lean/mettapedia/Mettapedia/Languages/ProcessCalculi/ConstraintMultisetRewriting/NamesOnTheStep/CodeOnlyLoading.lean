@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
 
 /-!
 # Loading a theory that mentions only codes
@@ -43,6 +45,8 @@ written as schemas (`micromath`): `proj1`, `proj2`, `refl`, `substitute1`, `subs
   projections as generative names, the rule set is not code-only, and loading it at the empty ledger
   is refused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

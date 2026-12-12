@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRulePolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRulePolynomial
 
 /-!
 # Indexed families of rule algebras without coproduct assumptions
@@ -9,6 +11,8 @@ the semantic category should retain this family directly. When a target
 does have coproducts, the family's actions may also be assembled into the
 single coproduct-polynomial algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

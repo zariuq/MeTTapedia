@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetTheory
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedReceiptFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedAntiFoundation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetTheory
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedReceiptFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedAntiFoundation
 
 /-!
 # Discriminating controls for the constructive realized material model
@@ -11,6 +13,8 @@ retained duplicate hypothesis occurrences. Erasing witness evidence has
 no inverse preserving both occurrences. Native products and material
 membership cannot recover evidence which their readout discarded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

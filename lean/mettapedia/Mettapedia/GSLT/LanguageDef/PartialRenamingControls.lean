@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PartialRenaming
-import Mettapedia.GSLT.LanguageDef.ScopedMatcherDependencyBoundary
+module
+
+public import Mettapedia.OSLF.Syntax.PartialRenaming
+public import Mettapedia.GSLT.LanguageDef.ScopedMatcherDependencyBoundary
 
 /-!
 # Typed dependency inverse-renaming controls
@@ -8,6 +10,8 @@ The signature is derived from the same authored language as the scoped-matcher
 boundary controls. These examples recover actual bodies using existing
 strengtheners; they neither infer permissions nor modify the matcher.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PartialRenamingControls
 

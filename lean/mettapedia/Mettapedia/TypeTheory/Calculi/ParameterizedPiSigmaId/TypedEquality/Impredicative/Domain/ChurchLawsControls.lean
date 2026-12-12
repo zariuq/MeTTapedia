@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.AlignedEliminator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.EliminatorsControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.InterpControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.AlignedEliminator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.EliminatorsControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.InterpControls
 
 /-!
 # Controls for the laws of the interpretation of annotated terms
@@ -36,6 +38,8 @@ Negative: the endpoints must be above the point, and `refl 0` is not an element 
   and itself; there the eliminator read at the reflexivity point does not denote the
   method, while the eliminator of `Eliminators` does (`refl_fact_needed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

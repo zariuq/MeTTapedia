@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mathlib.Data.List.ProdSigma
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mathlib.Data.List.ProdSigma
 
 /-!
 # Explicit choice evidence for structural matching
@@ -15,6 +17,8 @@ Replay is exact for those judgments, and every original matching derivation
 has accepted finite guidance. Choice count is bounded by source-pattern size;
 executed machine time requires a separate resource account.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.MatchEvidence
 

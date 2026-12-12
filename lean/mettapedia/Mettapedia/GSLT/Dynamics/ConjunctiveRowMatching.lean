@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.GenericJoinRegions
+module
+
+public import Mettapedia.GSLT.Dynamics.GenericJoinRegions
 
 /-!
 # Binding rows in the conjunctive-query IR
@@ -9,6 +11,8 @@ completion laws relate sequential row binding to satisfaction under a common
 extension. This supplies the row-wise source bridge for variable-at-a-time
 joins without treating repeated unbound coordinates as independent holes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

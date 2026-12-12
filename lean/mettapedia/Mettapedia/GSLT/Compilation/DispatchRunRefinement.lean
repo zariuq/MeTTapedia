@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchSourceResolution
-import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchSourceResolution
+public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
 
 /-! # Dispatch observations on the emitted Transform program
 
@@ -10,6 +12,9 @@ where the decision and final store are published. A successful certificate
 realizes the source result and rules out every competing published result.
 Failure to obtain a certificate leaves the semantic question open.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchRunRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern TypeExpr)
@@ -57,7 +62,7 @@ theorem publish_injective (out : Output) (d : Derived) : Function.Injective (pub
   cases a <;> cases b <;>
     simp [publish,EvaluationMachineLowering.value,decision,Derived.wait,Derived.exhausted,Derived.commit] at h ⊢ <;> grind
 
-private def route (out : Output) (env : RelationEnv) (limits : Budget) (w : Pattern) (d : Derived) (p : Plan) :=
+def route (out : Output) (env : RelationEnv) (limits : Budget) (w : Pattern) (d : Derived) (p : Plan) :=
   checkRoute (successors env out.entry.language.eraseBinderMetadata limits.premiseDepth) (visible out d)
     limits.machineSteps (publish out d p.result) (p.visits.map (checkpoint out d)) (checkpoint out d (.scan 0 w))
 

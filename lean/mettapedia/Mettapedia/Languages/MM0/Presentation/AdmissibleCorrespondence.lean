@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissibleMatrix
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissibleMatrix
 
 /-!
 # Exact authored admissible-substitution checking
@@ -8,6 +10,9 @@ the complete dependency matrix. Its Boolean result agrees with the independent
 kernel on all finite inputs. Acceptance is equivalent to independent admissible
 substitution, without assuming the requested conclusion as a precondition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

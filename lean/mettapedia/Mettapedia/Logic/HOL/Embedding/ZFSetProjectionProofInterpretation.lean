@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetSumProjectionProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.SetSumProjectionProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
 
 /-!
 # Guarded comparison of retained projections with the existing sum decoder
@@ -8,6 +10,9 @@ Constructor projections recover their actual fields at every valuation.
 For an admitted dependent-sum value, the selected fields are typed and agree
 with the existing canonical decoding equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

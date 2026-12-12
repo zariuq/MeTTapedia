@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.GSOSNativeOccurrenceComparison
-import Mettapedia.OSLF.Syntax.GSOSNativeFiringControls
+module
+
+public import Mettapedia.OSLF.Syntax.GSOSNativeOccurrenceComparison
+public import Mettapedia.OSLF.Syntax.GSOSNativeFiringControls
 
 /-!
 # Repeated authored premises and their complete native receipts
@@ -10,6 +12,9 @@ forced equal by deterministic validity. Normalizing and expanding cannot
 recover those distinct histories, whereas the native occurrence certificate
 retains all three positions and the supplied varying target witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

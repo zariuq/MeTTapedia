@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-!
 # PLN Xi Rule Registry
@@ -30,6 +32,9 @@ and require explicit bound/conditional theorems — see future `PLNXiHeuristicRu
 
 All theorems are fully proved (0 sorry).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiRuleRegistry
 

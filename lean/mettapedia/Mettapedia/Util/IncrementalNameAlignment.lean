@@ -1,12 +1,16 @@
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Logic.Equiv.Fin.Basic
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Std.Data.HashMap.Lemmas
 
 /-! # Extending a finite correspondence without rescanning earlier events
 The runtime state stores only distinct bindings in two directions. The
 proof uses a list of obligations, with arbitrary repeats and order. The
 total permutation outside these obligations is existential, not an
 extra promise the next observation has to preserve. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Util.IncrementalNameAlignment
 variable {K : Type} [DecidableEq K] [Hashable K]

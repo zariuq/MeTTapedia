@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Exact cold call-guard transition-family decoding
@@ -13,6 +16,9 @@ inventory.
 The decoder is intentionally prior to StructuredC.  Its output is the finite,
 typed control inventory from which later target syntax is folded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

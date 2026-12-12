@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepSort
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWithinFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepSort
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWithinFamily
 
 /-!
 # The family that reads through the components of Σ types, as a compiled program, and its sweep
@@ -9,6 +11,9 @@ The round of `withinTower` restated as a compiled program (`towerWithinRound`), 
 run at every budget and number of rounds (`endingWithin_run`); and the verdict of a problem under the family
 (`Problem.verdictWithin`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

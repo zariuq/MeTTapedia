@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionMatchExtension
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionScheduleExtension
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionMatchExtension
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionScheduleExtension
 
 /-!
 # Passive-frame extensions for the decorated assertion launch
@@ -7,3 +9,5 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSchedul
 This umbrella exposes the independently proved matcher and scheduler frame
 laws without recombining their elaboration costs.
 -/
+
+@[expose] public section

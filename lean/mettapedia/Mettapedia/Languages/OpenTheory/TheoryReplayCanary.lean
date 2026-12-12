@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.TheoryReplay
-import Mettapedia.Languages.OpenTheory.TheoryClosureCanary
+module
+
+public import Mettapedia.Languages.OpenTheory.TheoryReplay
+public import Mettapedia.Languages.OpenTheory.TheoryClosureCanary
 
 /-!
 # Canaries for exact replay of a selected OpenTheory theory
@@ -10,6 +12,9 @@ structurally identical certificate shape carrying a different axiom request is
 rejected.  The checker contains no distinguished HOL or fixture-specific
 primitive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

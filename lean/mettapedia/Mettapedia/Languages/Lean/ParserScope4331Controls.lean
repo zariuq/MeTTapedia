@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Lean.ParserScope4331
+module
+
+public import Mettapedia.Languages.Lean.ParserScope4331
+public meta import Mettapedia.Languages.Lean.ParserAdapter4331
 
 /-!
 # Live scoped-parser controls for the pinned adapter
@@ -7,11 +10,13 @@ These execute Lean's environment operations. They qualify the operational
 boundary separately from the kernel proofs over portable frame operations.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Lean.ParserScope4331.Controls
 
 open _root_.Lean
 
-def require (condition : Bool) (message : String) : CoreM Unit :=
+meta def require (condition : Bool) (message : String) : CoreM Unit :=
   unless condition do throwError message
 
 #eval show CoreM Unit from do

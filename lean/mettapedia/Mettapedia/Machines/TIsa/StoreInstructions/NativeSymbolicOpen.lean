@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
-import Mettapedia.Machines.TIsa.X86IndexedAddress
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
+public import Mettapedia.Machines.TIsa.X86IndexedAddress
 
 /-!
 # OPEN starts a fresh local chain
@@ -9,6 +11,9 @@ Opening a level clears its equation handle, not the
 equation arena. Other levels can keep their handles.
 There are no selected occurrences in the new level.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
-import Mettapedia.GSLT.Memo.ReuseEconomics
+module
+
+public import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
+public import Mettapedia.GSLT.Memo.ReuseEconomics
 
 /-!
 # Zero-error information for retained observations
@@ -10,6 +12,9 @@ slots. This concerns unconditional replay from a key alone. A validator may
 use side information or decline a hit. It is not a Shannon entropy estimate
 or a lower bound on the size of every invalidation stamp.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Memo.OccurrenceInformation
@@ -66,7 +71,7 @@ theorem decodable_bits_iff [Fintype H] [DecidableEq O] (obs : H → O) (bits : N
     have rep : ∃ x, key x = key h := ⟨h,rfl⟩
     simp [decode, rep, sound _ _ rep.choose_spec]
 
-private def column : Request Bool := (0,true)
+def column : Request Bool := (0,true)
 private def digit (r : Nat × Tuple Bool) : Bool := r.2[1]?.getD false
 
 /-- Encode a word by actual single-row inserts; every row matches the same

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusExtension
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusExtension
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # PeTTa typecheck-v2 type system as a rooted GSLT (stage 1: core)
@@ -29,6 +31,9 @@ Stage-1 scope notes (deliberate, tracked deltas — not oversights):
   composes consistency through the wildcard.  See the
   `consistent_*_accepts` / `non_transitivity_candidate_*` theorems.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
 

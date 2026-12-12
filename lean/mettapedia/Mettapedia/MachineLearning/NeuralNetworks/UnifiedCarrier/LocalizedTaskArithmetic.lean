@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Localized task arithmetic
@@ -35,6 +37,8 @@ that cancellation produces genuine cross-task interference.
 No theorem identifies trained neural features with kernel eigenfunctions or
 claims approximate noninterference for finite-precision models.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

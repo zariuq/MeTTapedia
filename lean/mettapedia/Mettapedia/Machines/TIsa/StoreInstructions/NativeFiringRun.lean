@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringImage
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseScriptRun
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringImage
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseScriptRun
+
+@[expose] public section
 
 /-!
 # A fetched run of a selected firing, from OPEN to publication
@@ -193,3 +197,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   exact result
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringRun
+
+end

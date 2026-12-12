@@ -1,0 +1,7 @@
+(theorem p1 ((x tm)) ()
+  (eq (app (lam x (app (app (cf) x) x)) (app (cg) (ca))) (app (app (cf) (app (cg) (ca))) (app (cg) (ca)))) ()
+  (:let at (sb_var (x (app (cg) (ca))))
+    (beta (x (app (cg) (ca)) (app (app (cf) x) x) (app (app (cf) (app (cg) (ca))) (app (cg) (ca))))
+      (sb_app (x (app (cg) (ca)) (app (cf) x) x (app (cf) (app (cg) (ca))) (app (cg) (ca)))
+        (sb_app (x (app (cg) (ca)) (cf) x (cf) (app (cg) (ca))) (sb_nf (x (app (cg) (ca)) (cf))) at)
+        at))))

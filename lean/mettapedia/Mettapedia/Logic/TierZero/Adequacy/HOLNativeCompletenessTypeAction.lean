@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessObservations
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTotal
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessObservations
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTotal
 
 /-! # Physical type substitution and source operator provenance
 
@@ -7,6 +9,9 @@ Instantiating the native traversal with injective operator labels exposes
 the shape of every resulting type. Source vocabulary is needed only for the
 types selected by the proof and its simultaneous maplets.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 open HOLNativeInference.TypeInstantiation
@@ -22,11 +27,13 @@ theorem TypeMaplets.valid (m : TypeMaplets v g es ss) : validTypeMap g es = true
   | nil => rfl
   | cons h _ ih => simpa [validTypeMap,h.1.live,h.2.live] using ih
 
-private def opTag (i : Id) : TypeOp := .mk ⟨List.replicate i "",""⟩ .undefined
+protected def opTag (i : Id) : TypeOp := .mk ⟨List.replicate i "",""⟩ .undefined
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness (opTag)
 
-private theorem opTag_inj : Function.Injective opTag := fun _ _ eq => by
+protected theorem opTag_inj : Function.Injective opTag := fun _ _ eq => by
   have h := (TypeOp.mk.inj eq).1
   simpa using congrArg (fun n : Name => n.namespaceComponents.length) h
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness (opTag_inj)
 
 mutual
   private inductive RT (v : Vocabulary) : Ty → Ty → Prop

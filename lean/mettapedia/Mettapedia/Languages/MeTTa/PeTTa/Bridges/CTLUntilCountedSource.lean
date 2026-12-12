@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedFrame
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundCompletion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQuerySilence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedFrame
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundCompletion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQuerySilence
 
 /-!
 # Resource-complete counted EU source execution
@@ -9,6 +11,9 @@ Entry evidence concerns only the actual source syntax, original caller and
 initial store. The generated collapse child, completed traversal, copy receipt
 and numeric return are derived. The original continuation is retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

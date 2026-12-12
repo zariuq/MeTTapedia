@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Logic.PropositionalLRAT
-import Mettapedia.Logic.RuleMulticategoryGraphs
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalLRAT
+public import Mettapedia.Logic.RuleMulticategoryGraphs
+
+@[expose] public section
 
 /-!
 # LRAT refutations at the level of their actions
@@ -318,3 +322,5 @@ def verdicts : List (String × Bool) :=
 end Controls
 
 end Mettapedia.GSLT.Logic.PropositionalLRATActions
+
+end

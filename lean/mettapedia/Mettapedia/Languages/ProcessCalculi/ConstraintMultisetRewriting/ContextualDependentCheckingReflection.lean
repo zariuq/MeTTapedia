@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAlgorithmReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAlgorithmReflection
 
 /-!
 # Checking certificates strengthen through exact context inclusions
@@ -8,6 +10,8 @@ the existing bidirectional checking relation. Synthesis reconstructs its
 inferred annotation in the smaller context. This reflection does not choose
 inhabitants for discarded declarations and does not rerun the checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

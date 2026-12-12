@@ -1,6 +1,9 @@
-import Mettapedia.Machines.EffectfulRowSelection
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+module
+
+public import Mettapedia.Machines.EffectfulRowSelection
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+import all Batteries.Data.Except
 
 /-!
 # Resumable scoped selection and the actual PeTTa removal judgment
@@ -18,6 +21,9 @@ row tests have no effects. Their internal unification work and fuel cutoffs
 are not identified. Effectful tests use the generic protocol's declared order,
 not this pure-source equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

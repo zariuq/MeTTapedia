@@ -1,11 +1,13 @@
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.Group.Pointwise.Set.Basic
-import Mathlib.Data.PNat.Basic
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Order.SetNotation
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
+module
+
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Data.PNat.Basic
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Order.SetNotation
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
 
 /-!
 # Quantale Semantics for Hypercube Vertices
@@ -21,6 +23,8 @@ The main purpose is to support the Hypercube story that:
 In particular, we give a **noncommutative** quantale model for the `quantum` vertex and a
 `QuantaleHom` into the Boolean quantale, then demonstrate the `map_weakness` transport lemma.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

@@ -1,0 +1,8 @@
+!(t0:send-admission (admit-judgment tm 1))
+!(t0:send-admission (admit-judgment p 1))
+!(t0:send-admission (admit-rule B () no-prem (p (bind T (bv 0)))))
+!(t0:send-admission (admit-rule tmc () no-prem (tm c)))
+!(t0:send-claim (claim cap 1 ((scope $x0)) () (prem (tm $x0) no-prem) () () (p (bind T $x0)) () (node 1 B () no-node)))
+!(t0:send-claim (claim via-cap 2 () () no-prem () () (p (bind T c)) () (node 1 tmc () (node 2 cap (1) no-node))))
+!(t0:run)
+!(world capture (accepted (t0:accepted)) (rules (t0:rules)))

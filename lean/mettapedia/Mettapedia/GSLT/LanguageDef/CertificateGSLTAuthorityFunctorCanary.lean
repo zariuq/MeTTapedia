@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
 
 /-!
 # A closed composite canary for functorial authority generation
@@ -14,6 +16,9 @@ or native checker result.  A fourth judgment `D` supplies the negative
 semantic and wrong-claim controls.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctorCanary
@@ -26,42 +31,42 @@ open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 open Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
 
-private def judgmentA : Pattern := .apply "authority-functor-A" []
-private def judgmentB : Pattern := .apply "authority-functor-B" []
-private def judgmentC : Pattern := .apply "authority-functor-C" []
-private def judgmentD : Pattern := .apply "authority-functor-D" []
+def judgmentA : Pattern := .apply "authority-functor-A" []
+def judgmentB : Pattern := .apply "authority-functor-B" []
+def judgmentC : Pattern := .apply "authority-functor-C" []
+def judgmentD : Pattern := .apply "authority-functor-D" []
 
-private def sourceRuleC : RuleSchema :=
+def sourceRuleC : RuleSchema :=
   { id := ⟨"authority-functor-source-c"⟩
     metavariables := []
     premises := []
     conclusion := judgmentC }
 
-private def targetRuleA : RuleSchema :=
+def targetRuleA : RuleSchema :=
   { id := ⟨"authority-functor-target-a"⟩
     metavariables := []
     premises := []
     conclusion := judgmentA }
 
-private def targetRuleAB : RuleSchema :=
+def targetRuleAB : RuleSchema :=
   { id := ⟨"authority-functor-target-a-b"⟩
     metavariables := []
     premises := [judgmentA]
     conclusion := judgmentB }
 
-private def targetRuleBC : RuleSchema :=
+def targetRuleBC : RuleSchema :=
   { id := ⟨"authority-functor-target-b-c"⟩
     metavariables := []
     premises := [judgmentB]
     conclusion := judgmentC }
 
-private def sourceDefinition : CalculusLanguageDef :=
+def sourceDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     (LanguageDef.empty "authority-functor-source")
     { judgments := [{ head := "authority-functor-C", arity := 0 }]
       rules := [sourceRuleC] }
 
-private def targetDefinition : CalculusLanguageDef :=
+def targetDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     (LanguageDef.empty "authority-functor-target")
     { judgments :=
@@ -79,7 +84,7 @@ private theorem emptyLanguage_terms (name : String) :
     (LanguageDef.empty name).terms = [] :=
   rfl
 
-private theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
+theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp [sourceDefinition, emptyLanguage_validate, emptyLanguage_terms,
     sourceRuleC, judgmentC,
@@ -98,7 +103,7 @@ private theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private theorem targetDefinition_valid : targetDefinition.isValid = true := by
+theorem targetDefinition_valid : targetDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp [targetDefinition, emptyLanguage_validate, emptyLanguage_terms,
     targetRuleA, targetRuleAB, targetRuleBC,
@@ -118,28 +123,28 @@ private theorem targetDefinition_valid : targetDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def sourceValidated : ValidatedCalculusLanguageDef :=
+def sourceValidated : ValidatedCalculusLanguageDef :=
   ⟨sourceDefinition, sourceDefinition_valid⟩
 
-private def targetValidated : ValidatedCalculusLanguageDef :=
+def targetValidated : ValidatedCalculusLanguageDef :=
   ⟨targetDefinition, targetDefinition_valid⟩
 
-private def sourceObject : CertificateGSLT.Object := ⟨sourceValidated⟩
-private def targetObject : CertificateGSLT.Object := ⟨targetValidated⟩
+def sourceObject : CertificateGSLT.Object := ⟨sourceValidated⟩
+def targetObject : CertificateGSLT.Object := ⟨targetValidated⟩
 
-private def sourceInstanceC : RuleInstance :=
+def sourceInstanceC : RuleInstance :=
   ⟨⟨"authority-functor-source-c"⟩, []⟩
 
-private def targetInstanceA : RuleInstance :=
+def targetInstanceA : RuleInstance :=
   ⟨⟨"authority-functor-target-a"⟩, []⟩
 
-private def targetInstanceAB : RuleInstance :=
+def targetInstanceAB : RuleInstance :=
   ⟨⟨"authority-functor-target-a-b"⟩, []⟩
 
-private def targetInstanceBC : RuleInstance :=
+def targetInstanceBC : RuleInstance :=
   ⟨⟨"authority-functor-target-b-c"⟩, []⟩
 
-private theorem source_c_instantiates :
+theorem source_c_instantiates :
     instantiateRule? sourceValidated sourceInstanceC =
       some ([], judgmentC) := by
   simp [instantiateRule?, sourceValidated, sourceDefinition, sourceRuleC,
@@ -147,7 +152,7 @@ private theorem source_c_instantiates :
     argumentsValidAt, RuleSchema.sideConditionsHold, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_a_instantiates :
+theorem target_a_instantiates :
     instantiateRule? targetValidated targetInstanceA =
       some ([], judgmentA) := by
   simp [instantiateRule?, targetValidated, targetDefinition, targetRuleA,
@@ -156,7 +161,7 @@ private theorem target_a_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_ab_instantiates :
+theorem target_ab_instantiates :
     instantiateRule? targetValidated targetInstanceAB =
       some ([judgmentA], judgmentB) := by
   simp [instantiateRule?, targetValidated, targetDefinition, targetRuleA,
@@ -165,7 +170,7 @@ private theorem target_ab_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_bc_instantiates :
+theorem target_bc_instantiates :
     instantiateRule? targetValidated targetInstanceBC =
       some ([judgmentB], judgmentC) := by
   simp [instantiateRule?, targetValidated, targetDefinition, targetRuleA,
@@ -174,24 +179,24 @@ private theorem target_bc_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private def targetAOpen :
+def targetAOpen :
     OpenDerivation targetValidated [] judgmentA :=
   .byRule targetInstanceA
     (instantiateRule?_eq_some_iff_application.mp target_a_instantiates) .nil
 
-private def targetBOpen :
+def targetBOpen :
     OpenDerivation targetValidated [] judgmentB :=
   .byRule targetInstanceAB
     (instantiateRule?_eq_some_iff_application.mp target_ab_instantiates)
     (.cons targetAOpen .nil)
 
-private def targetCOpen :
+def targetCOpen :
     OpenDerivation targetValidated [] judgmentC :=
   .byRule targetInstanceBC
     (instantiateRule?_eq_some_iff_application.mp target_bc_instantiates)
     (.cons targetBOpen .nil)
 
-private theorem source_application_shape
+theorem source_application_shape
     (ruleInstance : RuleInstance) {premises : List Pattern}
     {conclusion : Pattern}
     (application : RuleApplication sourceValidated ruleInstance premises
@@ -222,7 +227,7 @@ private theorem source_application_shape
           exact ⟨rfl, outputs.1, outputs.2⟩
 
 /-- The source axiom is implemented by the target's three-node derivation. -/
-private def sourceToTarget : Interpretation sourceObject targetObject where
+def sourceToTarget : Interpretation sourceObject targetObject where
   onRule := fun ruleInstance {premises} {conclusion} application =>
     if shapes : premises = [] ∧ conclusion = judgmentC then by
       rw [shapes.1, shapes.2]
@@ -235,10 +240,10 @@ private def sourceToTarget : Interpretation sourceObject targetObject where
 
 /-! ## Independent semantics -/
 
-private def Meaning (claim : Pattern) : Prop :=
+def Meaning (claim : Pattern) : Prop :=
   claim = judgmentA ∨ claim = judgmentB ∨ claim = judgmentC
 
-private theorem source_rules_sound : RulesSound sourceObject Meaning := by
+theorem source_rules_sound : RulesSound sourceObject Meaning := by
   intro ruleInstance premises conclusion application _premisesMeaning
   change RuleApplication sourceValidated ruleInstance premises conclusion at application
   have shape := source_application_shape ruleInstance application
@@ -272,16 +277,16 @@ private theorem target_application_conclusion
               cases items
               exact Or.inr (Or.inr rfl)
 
-private theorem target_rules_sound : RulesSound targetObject Meaning := by
+theorem target_rules_sound : RulesSound targetObject Meaning := by
   intro ruleInstance premises conclusion application _premisesMeaning
   change RuleApplication targetValidated ruleInstance premises conclusion at application
   exact target_application_conclusion ruleInstance application
 
-private def sourcePresentation : SoundPresentation Meaning where
+def sourcePresentation : SoundPresentation Meaning where
   object := sourceObject
   rulesSound := source_rules_sound
 
-private def targetPresentation : SoundPresentation Meaning where
+def targetPresentation : SoundPresentation Meaning where
   object := targetObject
   rulesSound := target_rules_sound
 
@@ -297,12 +302,12 @@ def generatedCompositeTranslation :
       generatedAuthority targetPresentation :=
   (generationFunctor Meaning).map compositePresentationMorphism
 
-private def sourceClosed :
+def sourceClosed :
     (derivationClone sourceObject).Hom [] judgmentC :=
   .byRule sourceInstanceC
     (instantiateRule?_eq_some_iff_application.mp source_c_instantiates) .nil
 
-private def sourceCertificate :
+def sourceCertificate :
     (contract sourcePresentation).Certificate () :=
   ⟨judgmentC, sourceClosed⟩
 

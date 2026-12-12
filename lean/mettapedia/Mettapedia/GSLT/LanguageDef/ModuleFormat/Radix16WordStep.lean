@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
 
 /-! The existing canonical radix representation follows division by
 sixteen, with zero represented by the empty digit sequence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

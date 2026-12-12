@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.CurriedPredicates
+module
+
+public import Mettapedia.Logic.HOL.CurriedPredicates
 
 /-!
 # Retained proofs for curried field predicates
@@ -7,6 +9,8 @@ Constant and conjunction predicates reduce by explicit beta proofs. Their
 introduction operations consume the original premise proofs and retain every
 inference. Substitution laws apply to the actual generated predicate syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

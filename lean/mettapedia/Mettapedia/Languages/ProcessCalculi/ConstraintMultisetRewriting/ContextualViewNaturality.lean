@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowOrigins
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowOrigins
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
 
 /-!
 # Fixed-scope contextual views commute with capture-interface transport
@@ -9,6 +11,8 @@ given assignment, including values exported by earlier producers. These are
 forward representation laws for arbitrary assignments, not reflection of
 asks through binding substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DeterministicSegments
-import Mettapedia.GSLT.Core.InevitableObservation
+module
+
+public import Mettapedia.GSLT.Compilation.DeterministicSegments
+public import Mettapedia.GSLT.Core.InevitableObservation
 
 /-! # Complete finite branching before a service reply
 
@@ -9,6 +11,9 @@ and permission to pass it silently. Each child occurrence contributes its
 own replies in order. A stuck branch, an unexpected publication, or an
 unfinished branch prevents certification.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteServiceReplies
 open DeterministicSegments (firstReply)

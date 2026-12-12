@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
 
 /-!
 # Deciding that a presentation types its redexes at a set of sorts
@@ -30,6 +32,9 @@ equations' orientations step at, since an equation fires at every place, and the
 the premises of each rule step at whose left side may match at a sort already collected. The check of the presentation
 at these sorts asks exactly that they be closed under the premises of the rules that fire there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

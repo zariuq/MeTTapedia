@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingPromotion
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingPromotion
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingControls
 
 /-! # Native promotion retains assumptions and refuses unjustified schemas -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

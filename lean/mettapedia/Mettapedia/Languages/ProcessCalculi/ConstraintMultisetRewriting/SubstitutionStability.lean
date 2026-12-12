@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Substitution of the whole symbolic configuration
@@ -13,6 +15,8 @@ The substitution action supplies capture avoidance in binding-tree profiles.
 No claim is made for substituting only a rule while leaving its shared frame
 or retained checks behind.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

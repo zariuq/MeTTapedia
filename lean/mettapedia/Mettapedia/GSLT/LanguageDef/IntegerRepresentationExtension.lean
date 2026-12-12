@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
-import Mettapedia.GSLT.Parsing.SourceIntegerProvider
-import Mettapedia.Languages.C11.IntegerBits
-import Mettapedia.Languages.C11.IntegerStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
+public import Mettapedia.GSLT.Parsing.SourceIntegerProvider
+public import Mettapedia.Languages.C11.IntegerBits
+public import Mettapedia.Languages.C11.IntegerStep
 
 /-!
 # Integer representation declarations and constructed realizations
@@ -21,6 +23,9 @@ and negative zero. Canonical stores choose positive zero. Decimal source atoms
 use the existing selected source integer provider, with its exact spelling law.
 No compiler, ABI or native arithmetic correspondence is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

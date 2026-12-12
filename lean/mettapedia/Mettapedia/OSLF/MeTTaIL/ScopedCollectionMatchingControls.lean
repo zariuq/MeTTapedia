@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
 
 /-! Executable controls for collection equality with actual authored captures. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

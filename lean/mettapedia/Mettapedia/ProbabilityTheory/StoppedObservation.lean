@@ -1,6 +1,8 @@
-import Mathlib.Probability.Process.HittingTime
-import Mathlib.Probability.Distributions.Bernoulli
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+module
+
+public import Mathlib.Probability.Process.HittingTime
+public import Mathlib.Probability.Distributions.Bernoulli
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 
 /-! # Discrete first-hit observations
 
@@ -13,6 +15,8 @@ The cost through time `n` charges the transitions with source indices
 `0, …, n-1`. Thus a successful query pays for the transition entering the
 target. A caller chooses the cost assigned to a run that never hits.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.StoppedObservation
 
@@ -179,7 +183,7 @@ theorem expected_observed_hitting_cost [MeasurableSpace Ω] (μ : Measure Ω) (n
 
 section Coin
 
-private def clock (n : ℕ) (advance : Bool) : ℕ := if advance then n else 0
+def clock (n : ℕ) (advance : Bool) : ℕ := if advance then n else 0
 
 private theorem hit_one : hittingAfter clock {1} 0 true = (1 : WithTop ℕ) := by
   apply WithTop.eq_of_forall_le_coe_iff

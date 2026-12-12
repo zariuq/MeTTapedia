@@ -1,5 +1,12 @@
-import MeTTailCore
-import Mettapedia.Languages.MM0Lite.LanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.MM0Lite.LanguageDef
+public meta import Mettapedia.Languages.MM0Lite.LanguageDef
+import Mathlib.Data.List.Nodup
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MM0Lite.TransitionSpec
 
@@ -7,7 +14,7 @@ open MeTTailCore.MeTTaIL.TransitionSpec
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MM0Lite.LanguageDef
 
-private structure DerivedTransition where
+structure DerivedTransition where
   sourceInstr : String
   sourceLabel : String
   ruleName : String
@@ -16,7 +23,7 @@ private structure DerivedTransition where
   hasLookupPremise : Bool
 deriving Repr
 
-private def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
+def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
   match rw.left with
   | .apply "MMState" (.apply "ICons" (.apply instrLabel _ :: _) :: _)
   => some instrLabel
@@ -24,12 +31,12 @@ private def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
   => some "INil"
   | _ => none
 
-private def ruleHasLookupPremise (rw : RewriteRule) : Bool :=
+def ruleHasLookupPremise (rw : RewriteRule) : Bool :=
   rw.premises.any (fun
     | .relationQuery _ _ => true
     | _ => false)
 
-private def addRuleToSource
+def addRuleToSource
     (sources : List TransitionSource)
     (sourceLabel ruleId : String) : List TransitionSource :=
   let sourceInstr := s!"C_{sourceLabel}"
@@ -44,7 +51,7 @@ private def addRuleToSource
       else
         s :: addRuleToSource rest sourceLabel ruleId
 
-private def foldRewriteTransitions
+def foldRewriteTransitions
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedTransition) : Except String (List DerivedTransition) := do
@@ -63,37 +70,37 @@ private def foldRewriteTransitions
                             hasLookupPremise := ruleHasLookupPremise rw }]
       foldRewriteTransitions rest (idx + 1) next
 
-private def requiredSourceInstrs : List String :=
+def requiredSourceInstrs : List String :=
   ["C_IPush", "C_IUse", "C_IMP", "C_INil"]
 
-private def missingRequiredSources (sources : List TransitionSource) : List String :=
+def missingRequiredSources (sources : List TransitionSource) : List String :=
   let present := sources.map (·.sourceInstr)
   requiredSourceInstrs.filter (fun src => !present.contains src)
 
-private def transitionKindFor (ruleName : String) : String :=
+def transitionKindFor (ruleName : String) : String :=
   if ruleName.contains "Push" then "push"
   else if ruleName.contains "Use" then "lookup_push"
   else if ruleName.contains "MP" then "modus_ponens"
   else if ruleName.contains "Accept" then "accept"
   else "transition"
 
-private def guardFamilyFor (t : DerivedTransition) : String :=
+def guardFamilyFor (t : DerivedTransition) : String :=
   if t.hasLookupPremise then "lookup"
   else if t.ruleName.contains "MP" then "shape"
   else "none"
 
-private def effectKindFor (ruleName : String) : String :=
+def effectKindFor (ruleName : String) : String :=
   if ruleName.contains "Accept" then "emit_verified"
   else "stack_update"
 
-private def contractsFor (t : DerivedTransition) : List TransitionContract :=
+def contractsFor (t : DerivedTransition) : List TransitionContract :=
   let base := [TransitionContract.memoizationSafe, TransitionContract.specializationSafe]
   if t.hasLookupPremise then
     TransitionContract.deterministicReduction :: base
   else
     TransitionContract.deterministicReduction :: base
 
-private def toSpecRule (t : DerivedTransition) : TransitionRule :=
+def toSpecRule (t : DerivedTransition) : TransitionRule :=
   { logicalTransitionId := s!"{t.sourceInstr}:{t.ruleName}"
     sourceInstr := t.sourceInstr
     sourceLabel := t.sourceLabel

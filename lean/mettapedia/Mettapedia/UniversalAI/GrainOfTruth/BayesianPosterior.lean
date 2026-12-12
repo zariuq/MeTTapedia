@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.GrainOfTruth.Core
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.BayesianAgents.HistoryProbability
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Topology.MetricSpace.Basic
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.Core
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.BayesianAgents.HistoryProbability
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Topology.MetricSpace.Basic
 
 /-!
 # Regret and the Bayesian posterior over a countable class
@@ -24,6 +26,8 @@ The values `value`, `qValue` and `optimalValue` and the inequality
 - Leike (2016). PhD Thesis, Chapters 5 and 7
 - Hutter (2005). "Universal Artificial Intelligence"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
 

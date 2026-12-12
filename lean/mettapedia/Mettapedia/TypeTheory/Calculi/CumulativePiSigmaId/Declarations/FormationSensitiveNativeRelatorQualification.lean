@@ -1,8 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListEliminationPreservation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.FormationSensitiveNativeRelatorEliminationExamples
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopmentComplete
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListEliminationPreservation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.FormationSensitiveNativeRelatorEliminationExamples
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopmentComplete
+import all Init.Prelude
 
 /-!
 # Preservation for the actual combined native List, identity and relator rules
@@ -17,6 +20,9 @@ development. The public qualification and checked-step crowns have no
 external confluence or boundary premise. They assert finite preservation,
 not normalization, raw-step confluence, or a total conversion search.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

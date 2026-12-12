@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorTabulationLookup
-import Mettapedia.Logic.HOL.VectorChildArraySingleSegment
+module
+
+public import Mettapedia.Logic.HOL.VectorTabulationLookup
+public import Mettapedia.Logic.HOL.VectorChildArraySingleSegment
 
 /-!
 # Pointwise reconstruction of a canonically padded source array
@@ -10,6 +12,9 @@ bottom value. Canonical padding of the original array then yields pointwise
 equality. This is not whole-function equality or transport of an arbitrary
 parent motive across a changed child function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

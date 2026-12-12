@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ObservedVariety
-import Mettapedia.GSLT.LanguageDef.GSLTILElaborationSelection
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mettapedia.GSLT.LanguageDef.GSLTILElaborationSelection
 
 /-!
 # Observer-indexed selection of relational elaborations
@@ -27,6 +29,9 @@ This is a selection theorem, not an adequacy theorem for a dependent type
 theory.  Every selected internal command is still required to satisfy the
 independently defined authored `Elaborates` relation through `Profile.sound`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -176,19 +181,19 @@ def constantPatternObserver : Observer Pattern Unit where
 
 namespace AmbiguityCanary
 
-private def atom (name : String) : Pattern := .apply name []
-private def sourceSpace := atom "observation-source-space"
-private def targetA := atom "observation-target-a"
-private def targetB := atom "observation-target-b"
-private def state := atom "observation-state"
+def atom (name : String) : Pattern := .apply name []
+def sourceSpace := atom "observation-source-space"
+def targetA := atom "observation-target-a"
+def targetB := atom "observation-target-b"
+def state := atom "observation-state"
 
-private def routeA : RouteDecl :=
+def routeA : RouteDecl :=
   { occurrence := atom "observation-route-a"
     name := "observation-shared"
     sourceSpace := sourceSpace
     targetSpace := targetA }
 
-private def routeB : RouteDecl :=
+def routeB : RouteDecl :=
   { occurrence := atom "observation-route-b"
     name := "observation-shared"
     sourceSpace := sourceSpace
@@ -199,9 +204,9 @@ def program : Program :=
     routes := [routeA, routeB]
     routeRules := [] }
 
-private def surface : Pattern := routeCall "observation-shared" state
+def surface : Pattern := routeCall "observation-shared" state
 
-private def internalA : Pattern :=
+def internalA : Pattern :=
   viaPattern forwardKind (routeIdentity routeA)
     routeA.sourceSpace routeA.targetSpace state
 
@@ -209,7 +214,7 @@ private def internalB : Pattern :=
   viaPattern forwardKind (routeIdentity routeB)
     routeB.sourceSpace routeB.targetSpace state
 
-private theorem elaboratesA : Elaborates program surface internalA := by
+theorem elaboratesA : Elaborates program surface internalA := by
   simpa [program, surface, internalA, routeA] using
     (Elaborates.route (program := program) (route := routeA)
       (by simp [program]) state)

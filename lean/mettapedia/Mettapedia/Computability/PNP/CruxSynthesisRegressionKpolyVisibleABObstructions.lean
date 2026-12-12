@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxKpolyCoverageFullABObstructions
-import Mettapedia.Computability.PNP.CruxKpolyCoverageProbeObstructions
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageFullABObstructions
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageProbeObstructions
 
 /-!
 # CruxSynthesisRegressionKpolyVisibleABObstructions
 
 AB/full-AB and injective-probe obstruction regressions for visible Kpoly anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

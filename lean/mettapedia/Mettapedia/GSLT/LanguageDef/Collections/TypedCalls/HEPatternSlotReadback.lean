@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotOrigins
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotOrigins
 
 /-!
 # Successful compiled pattern matching retains its recovered field
@@ -9,6 +11,8 @@ as the native static slot reader does. Nested expression registers are fresh
 but receive no first-level origin. SAME checks never overwrite a local slot.
 The source pattern compiler supplies allocation and single-write facts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ComparisonLaws
+module
+
+public import Mettapedia.Languages.OCaml.ComparisonLaws
 
 /-! Structural comparison can refuse malformed pairs, return an order or
 raise functional comparison. It cannot manufacture another source fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

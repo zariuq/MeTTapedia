@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.List.Nodup
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Ordered coefficients with shared physical factors
@@ -15,6 +17,8 @@ interpreter. Its denotation needs a monoid, not commutative multiplication.
 Ownership and validity of a concrete memory representation are separate runtime
 correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -342,7 +346,7 @@ theorem mem_selected (entry : Nat) (world : Scoped Identity Dependency V Owner)
       factor ∈ world.productions.drop entry ∧ world.claims factor.identity = none := by
   simp [selected]
 
-private def claimSnapshot [DecidableEq Identity]
+def claimSnapshot [DecidableEq Identity]
     (snapshot : Ledger Identity Dependency V) (owner : Owner)
     (world : Scoped Identity Dependency V Owner) : Scoped Identity Dependency V Owner where
   productions := world.productions
@@ -858,10 +862,10 @@ theorem handle_spec [DecidableEq Identity] [DecidableEq Dependency] [DecidableEq
 
 namespace Controls
 
-private def beforeCallback : Scoped Nat Nat Nat Nat :=
+def beforeCallback : Scoped Nat Nat Nat Nat :=
   ⟨[⟨11, 3, 4⟩], fun _ => none⟩
 
-private def afterCallback : Scoped Nat Nat Nat Nat :=
+def afterCallback : Scoped Nat Nat Nat Nat :=
   ⟨beforeCallback.productions ++ [⟨22, 5, 6⟩], (handle 0 7 beforeCallback).claims⟩
 
 theorem callback_production_keeps_original_claim :

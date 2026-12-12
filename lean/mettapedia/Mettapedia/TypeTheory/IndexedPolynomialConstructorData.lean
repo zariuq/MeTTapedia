@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialDescription
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialDescription
 
 /-!
 # Environment-independent constructor data
@@ -12,6 +14,8 @@ Recursive child indices agree with independent telescope evaluation.
 These are semantic descriptions with host equality in result constraints;
 they do not erase object proof syntax or certify a native type declaration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPolynomial.Description

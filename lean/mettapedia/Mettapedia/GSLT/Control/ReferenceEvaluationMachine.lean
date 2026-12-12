@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Control.AuthoredEvaluationStrategy
-import Mettapedia.GSLT.Core.LanguageClasses
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.Control.AuthoredEvaluationStrategy
+public import Mettapedia.GSLT.Core.LanguageClasses
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-! # Deriving a frame machine for evaluation over finite reference-rule scans
 
@@ -15,6 +17,9 @@ This module supplies the declaration, root-contraction and refocusing stages
 for this family. Nontrivial equational search and recursive premise service
 need further execution policies at the root-contraction boundary.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -46,10 +51,10 @@ inductive DerivationError where
   | recursivePremise (rule : String)
   deriving Repr
 
-private def recursive? (lang : LanguageDef) :=
+def recursive? (lang : LanguageDef) :=
   lang.rewrites.find? fun rule => rule.premises.any asksStep
 
-private theorem quiet_iff (lang : LanguageDef) : recursive? lang = none ↔ NoStepPremises lang := by
+theorem quiet_iff (lang : LanguageDef) : recursive? lang = none ↔ NoStepPremises lang := by
   simp [recursive?,List.find?_eq_none,NoStepPremises,List.any_eq_true]
 
 structure Machine where

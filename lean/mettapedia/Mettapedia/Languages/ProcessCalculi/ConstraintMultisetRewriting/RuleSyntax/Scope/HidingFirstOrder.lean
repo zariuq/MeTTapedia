@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Hiding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.CompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Hiding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.CompositionControls
 
 /-!
 # Hiding at first-order terms: a bisimulation, and the projection by solved forms
@@ -38,6 +40,8 @@ to the shape `f(_)`, which the empty store does not. And the hidden store is gen
 (`HidingControls.hiding_forgets`): from `x = 5, h = x` with `h` hidden, the hidden store admits
 `h = 7`. After hiding, knowledge no longer only grows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

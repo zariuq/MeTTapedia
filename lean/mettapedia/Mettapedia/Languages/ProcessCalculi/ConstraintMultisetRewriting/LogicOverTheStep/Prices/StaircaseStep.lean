@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.UnrestrictedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.UnrestrictedStep
 
 /-!
 # Adequacy fails on the unrestricted step with four atoms
@@ -24,6 +26,8 @@ of equations (`UnrestrictedStep.succ_extends`, `UnrestrictedStep.succ_tell`), an
   bounded by its height (`alt_upper`): they are not bisimilar (`staircase_not_bisimilar`,
   `staircase_adequacy_fails`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,21 @@
+An exact change to the binder layer of the reference kernel (tcalc/reference/binders/bl.c), not applied in the
+tcalc repository.  Apply from the tcalc repository:  git apply <this file>
+
+The layer marks a variable that may not occur with `bot` at the head of a substitution. Its rule
+var(0)[u . s] = u had no condition on u; only the C that chooses firings avoided u = bot. Fired directly at
+u = bot the rule makes ev(var(z), cs(bot, shk(z)), bot), from which an eta rule that reads the layer's atoms
+publishes (\x. x x) = bot (found by the attack of 2026-12-04). The rule now tells u apart from bot.
+
+Checked on a patched copy: the rule is refused at bot and admitted elsewhere; the layer's own test gives the
+same result as before (test_bl 20000: 0 failures, 599,808 firings); clauses.c of this directory is unchanged.
+
+--- a/reference/binders/bl.c
++++ b/reference/binders/bl.c
+@@ -256,6 +256,7 @@
+   rk_make(&b->r_cs0, A3(b, b->s_ev, V0, A2(b, b->s_cs, L(b, 0), L(b, 1)), L(b, 0)));
+   rk_param(&b->r_cs0, 0);
+   rk_param(&b->r_cs0, 1);
++  rk_apart(&b->r_cs0, L(b, 0), bl_bot(b)); /* bot is no image: the forbidden variable has no value */
+   /* var(n+1)[cs(U, S)] = var(n)[S]: N 0, U 1, S 2, R 3 */
+   rk_init(&b->r_csS, "var(n+1)[u.s] = var(n)[s]", 4);
+   rk_read(&b->r_csS, A3(b, b->s_ev, A1(b, b->s_var, L(b, 0)), L(b, 2), L(b, 3)));

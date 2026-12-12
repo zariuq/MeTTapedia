@@ -1,60 +1,62 @@
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadCache
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.HE.ModuleSpace
-import Mettapedia.Languages.MeTTa.HE.ModuleInvalidation
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.TypeCheck
-import Mettapedia.Languages.MeTTa.HE.KindArgumentCodeExamples
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
-import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
-import Mettapedia.Languages.MeTTa.HE.Properties
-import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.HE.LookupPlan
-import Mettapedia.Languages.MeTTa.HE.ExecutionContract
-import Mettapedia.Languages.MeTTa.HE.TransitionSpec
-import Mettapedia.Languages.MeTTa.HE.RewriteIR
-import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Languages.MeTTa.HE.ArgumentResultCorrectness
-import Mettapedia.Languages.MeTTa.HE.ArgumentResultControls
-import Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
-import Mettapedia.Languages.MeTTa.HE.NativeSelectedTypeScan
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentProjectionControls
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlControls
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafService
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
-import Mettapedia.Languages.MeTTa.HE.Certification
-import Mettapedia.Languages.MeTTa.HE.SemanticForms
-import Mettapedia.Languages.MeTTa.HE.CoreFragment
-import Mettapedia.Languages.MeTTa.HE.LetChainResumption
-import Mettapedia.Languages.MeTTa.HE.CollapseCollector
-import Mettapedia.Languages.MeTTa.HE.ArgTraversal
-import Mettapedia.Languages.MeTTa.HE.ArgTraversalControls
-import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecution
-import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecutionControls
-import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
-import Mettapedia.Languages.MeTTa.HE.RecursiveSemanticSoundness
-import Mettapedia.Languages.MeTTa.HE.RecursiveControls
-import Mettapedia.Languages.MeTTa.HE.RecursiveService
-import Mettapedia.Languages.MeTTa.HE.BulkTransferSoundness
-import Mettapedia.Languages.MeTTa.HE.SmallStep
-import Mettapedia.Languages.MeTTa.HE.SmallStepSound
-import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
-import Mettapedia.Languages.MeTTa.HE.SmallStepContext
-import Mettapedia.Languages.MeTTa.HE.SmallStepMaster
-import Mettapedia.Languages.MeTTa.HE.MatcherBridge
-import Mettapedia.Languages.MeTTa.HE.OutcomeListContracts
-import Mettapedia.Languages.MeTTa.HE.LanguageDefRuleInventory
-import Mettapedia.Languages.MeTTa.HE.NativeGroundFastPath
-import Mettapedia.Languages.MeTTa.HE.HOLContract
-import Mettapedia.Languages.MeTTa.HE.CompletedDelivery
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadCache
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+public import Mettapedia.Languages.MeTTa.HE.ModuleInvalidation
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.TypeCheck
+public import Mettapedia.Languages.MeTTa.HE.KindArgumentCodeExamples
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+public import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
+public import Mettapedia.Languages.MeTTa.HE.Properties
+public import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.HE.LookupPlan
+public import Mettapedia.Languages.MeTTa.HE.ExecutionContract
+public import Mettapedia.Languages.MeTTa.HE.TransitionSpec
+public import Mettapedia.Languages.MeTTa.HE.RewriteIR
+public import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResultCorrectness
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResultControls
+public import Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
+public import Mettapedia.Languages.MeTTa.HE.NativeSelectedTypeScan
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentProjectionControls
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlControls
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafService
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+public import Mettapedia.Languages.MeTTa.HE.Certification
+public import Mettapedia.Languages.MeTTa.HE.SemanticForms
+public import Mettapedia.Languages.MeTTa.HE.CoreFragment
+public import Mettapedia.Languages.MeTTa.HE.LetChainResumption
+public import Mettapedia.Languages.MeTTa.HE.CollapseCollector
+public import Mettapedia.Languages.MeTTa.HE.ArgTraversal
+public import Mettapedia.Languages.MeTTa.HE.ArgTraversalControls
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecution
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecutionControls
+public import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
+public import Mettapedia.Languages.MeTTa.HE.RecursiveSemanticSoundness
+public import Mettapedia.Languages.MeTTa.HE.RecursiveControls
+public import Mettapedia.Languages.MeTTa.HE.RecursiveService
+public import Mettapedia.Languages.MeTTa.HE.BulkTransferSoundness
+public import Mettapedia.Languages.MeTTa.HE.SmallStep
+public import Mettapedia.Languages.MeTTa.HE.SmallStepSound
+public import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
+public import Mettapedia.Languages.MeTTa.HE.SmallStepContext
+public import Mettapedia.Languages.MeTTa.HE.SmallStepMaster
+public import Mettapedia.Languages.MeTTa.HE.MatcherBridge
+public import Mettapedia.Languages.MeTTa.HE.OutcomeListContracts
+public import Mettapedia.Languages.MeTTa.HE.LanguageDefRuleInventory
+public import Mettapedia.Languages.MeTTa.HE.NativeGroundFastPath
+public import Mettapedia.Languages.MeTTa.HE.HOLContract
+public import Mettapedia.Languages.MeTTa.HE.CompletedDelivery
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 
 /-!
 # Independent HE semantics and abstract-machine mathematics
@@ -84,3 +86,5 @@ particular, LeaTTa studies are neither part of this umbrella nor a reference
 implementation for the HE judgments. PeTTa remains a distinct dialect with
 separately stated search and observation policies.
 -/
+
+@[expose] public section

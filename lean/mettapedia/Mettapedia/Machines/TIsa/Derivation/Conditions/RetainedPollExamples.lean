@@ -1,10 +1,15 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedPoll
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
-import Mettapedia.GSLT.Dynamics.EpochAllocationWindowExamples
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedPoll
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
+public import Mettapedia.GSLT.Dynamics.EpochAllocationWindowExamples
 
 /-! The saved cell holds the continuation after the first of two equal
 answers. While its lender is detached the paused loan still protects its
 shared child. Moving the private cell does not replay the first answer. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ open FiringCursorExamples (service rule plan poll initial start first remaining 
 
 local notation "RTm" => RuleSyntax.Presentation.Schematic.Tm
 
-private def physical : Universe.Physical Cell (Config Nat RTm Expr Bindings)
+def physical : Universe.Physical Cell (Config Nat RTm Expr Bindings)
   | .scratch => some (first.rest, [.borrowed, .borrowed])
   | .saved | .borrowed => some (start, [])
 
@@ -39,7 +44,7 @@ private theorem at_store : FiringFrontier.AtStore 1 initial first.rest := by
   simp only [first, poll, FiringCursor.compiled_eq]
   exact (FiringCursor.collect_invariant matcher service [rule] 32 1 start (.inl rfl)).1
 
-private def moved :=
+def moved :=
   offerMove (some false) true true false true (fun _ => before) (fun _ => physical)
 
 private theorem private_address_moves : before.location true .scratch = .inr .scratch := rfl

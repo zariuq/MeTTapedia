@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConstructorView
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.DataAlgorithmic
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedDatatypes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedPackage
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConstructorView
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.DataAlgorithmic
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedDatatypes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedPackage
+import all Init.Prelude
 
 /-!
 # Every closed instance, in the object package
@@ -22,6 +25,9 @@ admissible instance (`listAt_zero_not_admissible`).
 
 The list names are `list`, `nil`, `cons` and `list-rec`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -572,7 +578,7 @@ theorem listsSimple_rules :
 /-- `nil` of the open lists is declared at `Π (A : U₀). List A`. -/
 theorem listOpen_nil_type :
     parameterDecls listOpen nilN =
-      some (.pi (.head (.sort Tower.zero)) (.app (.const listN) (.var 0))) := rfl
+      some (.pi (.head (.sort Tower.zero)) (.app (.const listN) (.var 0))) := by rfl
 
 /-- The nil rule of the open lists. The recursor is applied to the parameter, the
 motive and the two methods, and the scrutinee is `nil` at that parameter. -/
@@ -586,14 +592,14 @@ theorem listOpen_nil_iota_left :
 theorem pairOpen_mk_type :
     parameterDecls pairOpen pairMkN =
       some (TelescopeAbstraction.closeType pairParameter.telescope.context
-        (ctorOpen pairN 2 [.plain (.var 1), .plain (.var 0)] 0)) := rfl
+        (ctorOpen pairN 2 [.plain (.var 1), .plain (.var 0)] 0)) := by rfl
 
 /-- `Pred`'s constructor is declared at its type closed over the parameter. The
 field is `A → num`. -/
 theorem predOpen_mk_type :
     parameterDecls predOpen predMkN =
       some (TelescopeAbstraction.closeType predOpen.parameters.telescope.context
-        (ctorOpen predTypeN 1 [predField numN] 0)) := rfl
+        (ctorOpen predTypeN 1 [predField numN] 0)) := by rfl
 
 end CodeModel
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel

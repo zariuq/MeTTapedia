@@ -1,0 +1,3 @@
+; Lean/14_proof_irrelevance_eta.lean: example (f : Nat -> Nat) : f = (fun x => f x) := rfl
+(given f function)
+(prove eta-for-functions (= f (fn x (f x))) eta)

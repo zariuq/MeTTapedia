@@ -1,9 +1,11 @@
-import Lean.Meta.Tactic.Cbv
-import Mettapedia.Machines.BranchLocalNeed.InferenceControl
-import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
-import Mettapedia.GSLT.Core.DemandExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+module
+
+public import Lean.Meta.Tactic.Cbv
+public import Mettapedia.Machines.BranchLocalNeed.InferenceControl
+public import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
+public import Mettapedia.GSLT.Core.DemandExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 
 /-!
 # Authored equations on the branch-state Need machine
@@ -24,6 +26,9 @@ Effects, foreign calls, constrained argument patterns and arbitrary nested
 scope expressions are outside this fragment. Their separate admission and
 observation interfaces do not become silent errors in an ordinary dialect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

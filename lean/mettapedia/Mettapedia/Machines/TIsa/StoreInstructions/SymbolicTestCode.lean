@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode
 
 /-!
 # Compiling the determinate part of a symbolic firing
@@ -8,6 +10,9 @@ continuation starts, no occurrence is taken or made. The pending
 level holds the original information, its principal answer, the
 settled collect sets, and the open output terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

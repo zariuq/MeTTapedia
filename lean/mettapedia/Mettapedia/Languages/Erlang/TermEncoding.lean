@@ -1,8 +1,20 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Languages.Erlang.Machine
-import Mettapedia.Languages.Erlang.HexArithmetic
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticAnswers
+module
 
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Languages.Erlang.Machine
+import all Mettapedia.Languages.Erlang.Machine
+public import Mettapedia.Languages.Erlang.HexArithmetic
+import all Mettapedia.Languages.Erlang.HexArithmetic
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticAnswers
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticAnswers
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Core Erlang data as GSLT terms
 
@@ -14,6 +26,9 @@ code and its captured environment, as the machine's closures do.
 
 `value` is injective (`value_injective`): distinct values have distinct terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

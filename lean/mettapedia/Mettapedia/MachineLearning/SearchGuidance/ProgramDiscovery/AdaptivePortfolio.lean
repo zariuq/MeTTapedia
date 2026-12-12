@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
+public import Mathlib.Tactic
 
 /-!
 # Adaptive verified-coverage portfolios
@@ -10,6 +12,8 @@ checker-accepted union coverage, budgeted arm allocation, and lineage-aware
 evidence licensing.  Coverage ignores provenance labels; additive evidence
 does not.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
 

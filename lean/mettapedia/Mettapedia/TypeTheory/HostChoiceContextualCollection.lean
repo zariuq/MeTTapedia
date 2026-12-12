@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualCollectionGenerators
+module
+
+public import Mettapedia.TypeTheory.ContextualCollectionGenerators
 
 /-!
 # External host-Choice Collection comparison
@@ -16,6 +18,9 @@ dependency on host Choice is explicit. No internal native Choice law,
 unrestricted original-bound material presentation, or foundational default
 is selected by this comparison module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

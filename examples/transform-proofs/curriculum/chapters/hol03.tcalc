@@ -1,0 +1,3 @@
+(prove dbl_two () (= (double 2) 4) refl)
+(prove tsize_node () (= (tsize (node leaf 5 leaf)) 1) refl)
+(even ev_ss0 2 constructors)

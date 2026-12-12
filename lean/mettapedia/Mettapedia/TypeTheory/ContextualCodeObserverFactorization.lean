@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualCode
-import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
+module
+
+public import Mettapedia.TypeTheory.ContextualCode
+public import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
 
 /-!
 # Dependent observations of contextual code
@@ -19,6 +21,8 @@ lost.
 No staging syntax, evaluator, demand policy, or concrete language calculus is
 selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

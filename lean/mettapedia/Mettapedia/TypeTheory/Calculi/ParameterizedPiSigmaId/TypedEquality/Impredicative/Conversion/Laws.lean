@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Membership
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Facts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Membership
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Facts
 
 /-!
 # The laws of the conversion model
@@ -38,6 +40,8 @@ realizers there (`NInterp.reflect`). So the valuation sending every variable to
 the daimon on the value side and to itself on the realizer side relates each
 variable to itself (`NInterp.reflect_var`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

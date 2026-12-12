@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.LiteralSignatureCommitment
-import Mettapedia.GSLT.LanguageDef.Cost.SignatureSyntax
-import Mathlib.Algebra.Free
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.LiteralSignatureCommitment
+public import Mettapedia.GSLT.LanguageDef.Cost.SignatureSyntax
+public import Mathlib.Algebra.Free
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Atomic keys and the free-monoid interpretation of generated signatures
@@ -12,6 +14,9 @@ ordinary monoid interpretations. Literal authority remains a separate value.
 The exact key serializer reuses the existing checked binary serialization,
 retagging its tree rather than introducing another number encoding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

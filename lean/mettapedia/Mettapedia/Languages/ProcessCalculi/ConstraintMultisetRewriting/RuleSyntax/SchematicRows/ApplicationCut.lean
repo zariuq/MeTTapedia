@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSemantics
 
 /-!
 # Substituting derivations for stored hypotheses
@@ -7,6 +9,9 @@ Every hypothesis of an application derivation may be replaced by a derivation
 over another knowledge base, at its declared caller interpretation. This is
 proved on the two actual DTL constructors, retaining the proof term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

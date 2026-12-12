@@ -1,5 +1,33 @@
-import Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
-import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+module
+
+public import Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
+public import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+
+public meta import Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
+import all Mettapedia.Logic.HostingStyles.Guests.MM0Derivations
+public meta import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+import all Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # MM0 as a guest of the candidate presentation: one table
@@ -102,3 +130,5 @@ theorem mm0_class_table (base : BasePremiseEvaluator) :
 #print axioms mm0_class_table
 
 end Mettapedia.Logic.HostingStyles.Guests
+
+end

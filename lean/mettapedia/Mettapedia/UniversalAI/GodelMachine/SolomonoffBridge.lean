@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.GodelMachine.SelfImprovement
-import Mettapedia.UniversalAI.ValueUnderIgnorance
-import Mettapedia.UniversalAI.UniversalPrediction.SolomonoffBridge
-import Mettapedia.UniversalAI.SolomonoffPrior
-import Mettapedia.UniversalAI.SolomonoffInduction
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.SelfImprovement
+public import Mettapedia.UniversalAI.ValueUnderIgnorance
+public import Mettapedia.UniversalAI.UniversalPrediction.SolomonoffBridge
+public import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mettapedia.UniversalAI.SolomonoffInduction
 
 /-!
 # Fixed mixture models for proof-based self-modification
@@ -16,6 +18,8 @@ The policy results below inherit exact policy optimality and sound modification
 from the generic agent layer. Their utility tolerance is explicit data, and is
 not identified with environmental Kolmogorov complexity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderSyntax
-import Mettapedia.Languages.MM0.Kernel.FirstOrderTheories
-import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderSyntax
+public import Mettapedia.Languages.MM0.Kernel.FirstOrderTheories
+public import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
+public import Std.Data.String.ToNat
 
 /-!
 # Naming the positions of a numbered pattern
@@ -20,6 +22,9 @@ The last section carries constructor support in the direction from MM0 to
 the source: a constraint on the term symbols of an expression is a
 constraint on the constructor names of the pattern it encodes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

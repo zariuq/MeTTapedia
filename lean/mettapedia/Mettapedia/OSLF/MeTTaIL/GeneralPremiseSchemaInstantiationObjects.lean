@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
-import Mettapedia.GSLT.LanguageDef.ContextSupport
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
 
 /-!
 # Object terms survive structural premise interpretation
@@ -8,6 +10,9 @@ Occurrence projection reindexes captured object terms. Explicit substitution
 is executed, rather than left as an object-language node. The result therefore
 has neither pending substitutions nor symbolic collection tails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSlice
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSlice
 
 /-!
 # Contextual dependent sums as actual codomain composition
@@ -7,6 +9,9 @@ Nested total coordinates are reassociated naturally, retaining the base,
 argument, and result. Composition along the argument projection is left
 adjoint to the literal pullback for arbitrary wider slice consumers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

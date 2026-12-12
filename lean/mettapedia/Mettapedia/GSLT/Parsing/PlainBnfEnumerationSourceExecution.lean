@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfRankSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
-import Mathlib.Logic.Function.Iterate
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfRankSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
+public import Mathlib.Logic.Function.Iterate
 
 /-!
 # Authored definition enumeration
@@ -10,6 +12,9 @@ from admitted structured source. Existing contextual execution is compared
 with independent list indices, preserving opaque declaration payloads and
 answer occurrences. This is not heap, scheduler, or generated-runtime adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
 

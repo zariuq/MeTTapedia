@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Language-definition extensions as indexed GSLT layers
@@ -26,6 +29,8 @@ such as proof presentations satisfy the former condition, whereas a logic or
 native-operation layer may intentionally add observable behaviour and must
 prove its own stronger law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Extension
 
@@ -357,7 +362,7 @@ may nest; elaboration flattens them in authored order. -/
 inductive DeclarationDocument (Declaration : Type uTerm) where
   | declaration (value : Declaration)
   | bundle (documents : List (DeclarationDocument Declaration))
-deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.Extension.DeclarationDocument
 
 namespace DeclarationDocument
 
@@ -576,25 +581,19 @@ end ExactDeclarationCodec
 
 /-! ## Negative canary: extension data is not generally derivable from base -/
 
-private def booleanLayer : ExtensionLayer Unit where
-  Fiber := fun _ => Bool
-
-private def booleanAttachedFalse : booleanLayer.Total := ⟨(), false⟩
-private def booleanAttachedTrue : booleanLayer.Total := ⟨(), true⟩
-
 /-- Two extension declarations can share one base and still differ.  Therefore
 the fibre is genuine information, not a redundant function of the base. -/
 def booleanLayerNonTrivialFiber :
-    NonTrivialFiber booleanLayer.erase (fun attached => attached.2) where
-  left := booleanAttachedFalse
-  right := booleanAttachedTrue
+    NonTrivialFiber ({ Fiber := fun _ => Bool } : ExtensionLayer Unit).erase (fun attached => attached.2) where
+  left := ⟨(), false⟩
+  right := ⟨(), true⟩
   sameShadow := rfl
   differentValue := by
     change false ≠ true
     decide
 
 theorem extension_payload_not_determined_by_base :
-    ¬ Factors booleanLayer.erase (fun attached => attached.2) :=
+    ¬ Factors ({ Fiber := fun _ => Bool } : ExtensionLayer Unit).erase (fun attached => attached.2) :=
   booleanLayerNonTrivialFiber.not_factors
 
 end Mettapedia.GSLT.LanguageDef.Extension

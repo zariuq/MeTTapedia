@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgram
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerFormation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgram
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerFormation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramScope
 
 /-!
 # Formation of the assembled general normal-form source program
@@ -12,6 +14,9 @@ uses the existing done-payload bind. These formation laws supply no reduction
 oracle or execution correspondence.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions.NormalProgramFormation
@@ -22,6 +27,7 @@ open SourceLanguage SourceLanguage.Elaboration
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 @[simp] theorem support_wrap {X : Type} {target : X → MetaArity MSig}
     (term : Term (signature MSig target) [] ()) :

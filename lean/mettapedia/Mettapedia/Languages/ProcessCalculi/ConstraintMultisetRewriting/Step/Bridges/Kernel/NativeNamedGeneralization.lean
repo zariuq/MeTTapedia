@@ -1,9 +1,11 @@
-import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
-import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
-import Mettapedia.Languages.HOLLight.QuantifierExpansion
-import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
-import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
+public import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
+public import Mettapedia.Languages.HOLLight.QuantifierExpansion
+public import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
+public import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
 
 /-!
 # Checked named universal generalization from source definitions
@@ -14,6 +16,9 @@ so constants or inner quantifiers in that predicate remain literal. Source
 definition facts must be read and discharged by the existing primitive compiler;
 their printed names do not grant a conversion or theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

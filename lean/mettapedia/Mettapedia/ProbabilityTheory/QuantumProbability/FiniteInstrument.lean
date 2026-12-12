@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-! # Finite quantum instruments and first recorded detection
 
@@ -9,6 +11,8 @@ is the outcome probability; division by that probability is performed
 only on the positive-probability branches. This is the finite
 operator-sum instrument of Preskill, *Measurement and Evolution*, §3.2.4.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.QuantumProbability

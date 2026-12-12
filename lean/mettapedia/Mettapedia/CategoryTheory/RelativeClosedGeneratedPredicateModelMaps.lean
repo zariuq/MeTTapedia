@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateMaps
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateMaps
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
 
 /-!
 # Earning predicate maps from independently realized local meanings
@@ -10,6 +12,9 @@ conjunction. The generated interpretation supplies the terminal and product
 readings and both projection readings. Their commuting squares earn a weak
 closed conjunctive map on the complete equation quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Assembled
-import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeadedHosting
-import Mettapedia.Logic.HostingStyles.AmbientRegions.InRuns
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Assembled
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeadedHosting
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.InRuns
+
+@[expose] public section
 
 /-!
 # The candidate of spaces and regions, stated once
@@ -407,3 +411,5 @@ theorem spacesAndRegions_hostOf_tabular_inRuns (admitsAtoms : AdmitsAtoms admits
 #print axioms spacesAndRegions_hostOf_tabular_inRuns
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

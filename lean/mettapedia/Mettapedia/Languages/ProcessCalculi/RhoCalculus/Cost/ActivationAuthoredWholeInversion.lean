@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeOccurrenceRHS
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeOccurrenceRHS
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalSpec
 
 /-!
 # Inversion of the actual authored whole matcher
@@ -8,6 +10,9 @@ The matcher determines both operands, their source positions, the repeated
 channel and signature tests, and the retained stack tail. These observations
 come from the existing rule rather than a caller-provided redex translation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

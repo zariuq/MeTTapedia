@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceBetaInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceReductionBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceBetaInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceReductionBoundary
 
 /-!
 # Retained beta computation commutes with displayed substitution
@@ -11,6 +13,9 @@ The construction uses the existing context morphisms, component substitution,
 and native opening law. Body and argument meanings retain their shared domain;
 no preservation theorem for arbitrary raw denotations is asserted.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

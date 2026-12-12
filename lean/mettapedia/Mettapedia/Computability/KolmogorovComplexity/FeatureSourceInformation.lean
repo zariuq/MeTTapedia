@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureJointInformation
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureJointInformation
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
 
 /-!
 # Shortest features conditional on their source
@@ -12,6 +14,8 @@ rule then bounds the information needed to identify its shortest feature.
 Every compiler constant precedes the source quantifier. Source-program and
 prefix-reference complexities are connected by the existing proved simulations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

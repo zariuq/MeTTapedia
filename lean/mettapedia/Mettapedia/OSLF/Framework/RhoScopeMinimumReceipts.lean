@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeBoundedReceipts
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeMinimum
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeBoundedReceipts
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeMinimum
 
 /-!+# Constructed scope certificates attaining the actual minimum depth
 
@@ -9,6 +11,9 @@ recursive children of the derivation. Their depth is proved to equal the
 independent minimum, and rejection agrees with the generated scope's
 complement. Other supplied derivations and their origins remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

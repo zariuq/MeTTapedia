@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.BindingAuthority
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.BindingAuthority
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectionViewControls
 
 /-!
 # Contextual binding authority follows the resolved metavariable support
@@ -11,6 +13,8 @@ resolved observation. This is an authorization obligation, not a consequence
 of physical formation or a freshness ledger. The law includes argument
 spines and object binders through the existing support congruence theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

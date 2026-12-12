@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mathlib.Data.List.Rotate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralInPlaceRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mathlib.Data.List.Rotate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralInPlaceRound
 
 /-!
 # Intersection anywhere in the store
@@ -23,6 +25,9 @@ site (`unrotate`).
   holds `crossStore`, solvable and without principal answer
   (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

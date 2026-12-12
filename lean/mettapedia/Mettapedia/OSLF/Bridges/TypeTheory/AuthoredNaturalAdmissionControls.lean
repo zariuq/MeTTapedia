@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalAdmission
+module
+
+public import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalAdmission
+import all Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalAdmission
+public meta import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalAdmission
 
 /-!
 # Authored natural admission controls
@@ -7,6 +11,9 @@ Finite declaration checks exercise the parsed module rows. Proof-bearing
 controls separately exercise substitution, displayed-type adjustment, and
 rejection of a raw executable instance whose branch is undeclared.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

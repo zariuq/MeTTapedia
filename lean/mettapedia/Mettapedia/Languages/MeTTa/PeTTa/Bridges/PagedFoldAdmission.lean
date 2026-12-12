@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PagedFoldCompletion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldCallbackExtraction
-import Mettapedia.Machines.ResumableFinality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PagedFoldCompletion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldCallbackExtraction
+public import Mettapedia.Machines.ResumableFinality
 
 /-!
 # Source-certified admission before a paged fold starts
@@ -16,6 +18,8 @@ program mutation and concurrent use require separate live-admission evidence.
 This reference envelope intentionally keeps its source witness data; it is
 not a claim of minimal physical retention or native root completeness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.WorldModelAdditive
-import Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
+public import Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
 
 /-!
 # Conjugate BinaryEvidence Core
@@ -31,6 +33,8 @@ three families via the `AddCommMonoid` constraint. The `ConjugateEvidence` class
 adds the observation-count homomorphism, enabling count-distribution theorems
 across arbitrary multisets of observations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
 

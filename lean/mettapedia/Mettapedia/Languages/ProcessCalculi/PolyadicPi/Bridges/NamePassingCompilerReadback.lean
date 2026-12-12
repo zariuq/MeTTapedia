@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBinaryReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBinaryReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentEquations
 
 /-!
 # Full active compiler-image readback for name-passing lambda
@@ -13,6 +15,9 @@ Injective reference renaming prevents distinct source references from becoming
 the same target channel. No target execution or static representative is
 restricted to a canonical scheduler or a selected forward implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

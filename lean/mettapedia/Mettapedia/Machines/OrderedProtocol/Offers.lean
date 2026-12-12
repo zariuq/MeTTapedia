@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedProtocol
-import Mettapedia.Logic.ConstraintTypes.Execution
+module
+
+public import Mettapedia.Machines.OrderedProtocol
+public import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-!
 # Heterogeneous producers in the ordered protocol
@@ -9,6 +11,8 @@ of already produced values, its retry receives the world reached by the
 continuation that consumed the last value. A pure logical query can also
 offer its already selected witnesses without undoing changes to the world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

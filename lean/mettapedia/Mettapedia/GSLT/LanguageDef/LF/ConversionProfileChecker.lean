@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
-import Mettapedia.GSLT.LanguageDef.LF.Profiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
+public import Mettapedia.GSLT.LanguageDef.LF.Profiles
 
 /-!
 # Conversion-capable profile-parametric LF checker
@@ -14,6 +16,8 @@ stated declarative typing relation.
 The implementation is generic in the PTS profile and finite LF signature.  It
 contains no DTTBench-specific rule or term.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFConversionProfileChecker
 
@@ -321,9 +325,9 @@ theorem S1 {fuel : Nat} {profile : Profile} {signature : Sig}
 
 /-! ## Positive and negative executable fixtures -/
 
-private def typeTerm : Term := .srt .type
-private def typeIdentity : Term := .lam typeTerm (.var 0)
-private def typeIdentityType : Term := .pi typeTerm typeTerm
+def typeTerm : Term := .srt .type
+def typeIdentity : Term := .lam typeTerm (.var 0)
+def typeIdentityType : Term := .pi typeTerm typeTerm
 
 theorem mettaKernelPrototype_accepts_type_identity :
     check 64 mettaKernelKindResultPrototype [] [] typeIdentity typeIdentityType = true := by
@@ -333,15 +337,15 @@ theorem standardLF_rejects_type_identity :
     check 64 standardLF [] [] typeIdentity typeIdentityType = false := by
   decide
 
-private def etaConstructorType : Term := .pi typeTerm typeTerm
-private def etaPredicateType : Term :=
+def etaConstructorType : Term := .pi typeTerm typeTerm
+def etaPredicateType : Term :=
   .pi etaConstructorType typeTerm
-private def etaExpandedConstructor : Term :=
+def etaExpandedConstructor : Term :=
   .lam typeTerm (.app (.con "F") (.var 0))
-private def etaActualType : Term := .app (.con "P") (.con "F")
-private def etaExpectedType : Term :=
+def etaActualType : Term := .app (.con "P") (.con "F")
+def etaExpectedType : Term :=
   .app (.con "P") etaExpandedConstructor
-private def etaSignature : Sig :=
+def etaSignature : Sig :=
   [.const "F" etaConstructorType,
    .const "P" etaPredicateType,
    .const "x" etaActualType]
@@ -353,7 +357,7 @@ theorem mettaKernelPrototype_accepts_eta_equivalent_type :
       etaExpectedType = true := by
   decide
 
-private def unrelatedExpectedType : Term :=
+def unrelatedExpectedType : Term :=
   .app (.con "P") (.lam typeTerm typeTerm)
 
 theorem mettaKernelPrototype_rejects_nonconvertible_type :

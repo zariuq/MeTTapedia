@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.Array
+module
+
+public import Mettapedia.Machines.CMemory.Array
 
 /-!
 # Positive and negative examples for the C memory model
@@ -33,6 +35,8 @@ lost (`aliased_stores_lose_first_write`).
 Provenance: a block id is never reused, so `malloc` never returns a pointer
 into a block whose death the caller holds (`malloc_never_reuses_dead_block`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

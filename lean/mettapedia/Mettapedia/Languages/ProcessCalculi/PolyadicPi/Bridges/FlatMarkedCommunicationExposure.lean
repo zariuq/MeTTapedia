@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatCommunicationExposure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveScopeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatCommunicationExposure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveScopeTransport
 
 /-!
 # Removing unused scopes keeps the supplied communication's actor origins
@@ -9,6 +11,9 @@ marks therefore strengthen unchanged. Stripping each unused private binder uses
 the real unused-scope equation, preserving the selected prefix identities even
 when unrelated replicated servers and identical one-shot guards are present.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

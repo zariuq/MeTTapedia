@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationSubstitution
 
 /-!
 # Generated dependent families guarded by original predicates
@@ -8,6 +10,9 @@ argument. The generated comprehension family contains a complete supplied
 inhabitant exactly when that argument belongs to the predicate. Its decoder
 and restriction maps are the actual native comprehension constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

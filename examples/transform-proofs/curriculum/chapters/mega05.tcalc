@@ -1,0 +1,6 @@
+(import UnivOf_In ((N set)) (In N (UnivOf N)))
+(import UnivOf_Power ((N set) (X set)) (=> (In X (UnivOf N)) (In (Power X) (UnivOf N))))
+(import UnivOf_Union ((N set) (X set)) (=> (In X (UnivOf N)) (In (Union X) (UnivOf N))))
+(prove univ_power_self ((N set)) (In (Power N) (UnivOf N)) (call UnivOf_Power N N (call UnivOf_In N)))
+(prove univ_power_power ((N set)) (In (Power (Power N)) (UnivOf N)) (call UnivOf_Power N (Power N) (call univ_power_self N)))
+(prove univ_union_power ((N set)) (In (Union (Power N)) (UnivOf N)) (call UnivOf_Union N (Power N) (call univ_power_self N)))

@@ -1,7 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelExecution
+-- Kernel evaluation in this file decides string prefix tests and numeral rendering, whose core bodies these modules keep private.
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-! The generated mailbox kernel executes unchanged after the rho, actor
 and portable libraries are loaded in their checked order. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

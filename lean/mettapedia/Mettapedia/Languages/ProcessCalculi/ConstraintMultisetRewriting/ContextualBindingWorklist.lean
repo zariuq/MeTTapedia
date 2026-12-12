@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCase
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidualContext
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCase
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidualContext
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
 
 /-!
 # Executable contextual binding over an equation worklist
@@ -12,6 +14,8 @@ unrecovered dependencies leave inspectable residuals; only a proved rigid
 clash is refuted here. Fresh-helper imitation and pruning have their own
 frame-changing cases and are not silently replaced by this binding pass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

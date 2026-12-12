@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.ReceiptCodecs
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.ReceiptCodecs
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlaces
 
 /-! # Finite evidence for result-family formation at a dependent place
 
@@ -7,6 +9,9 @@ Each local binder requires both formation of the dependent product in the
 preceding context and formation of its body in the extended context. The
 certificate supplies a universe and a structural typing replay at each level.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlaceFormation

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
+public import Mathlib.Data.List.Basic
+-- Array.all needed for kernel reduction
+import all Init.Data.Array.Basic
 
 /-!
 # Conditional undo at a protected source frontier
@@ -9,6 +13,8 @@ survive it. Writes to cells outside that prefix can be omitted from
 the current interval. This is not a write-time license to omit entries
 when a later persistent action can enlarge the surviving prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,8 +30,9 @@ def retainedUndo (top : Nat) (recent : List (TrailEntry σ)) : List (TrailEntry 
 def withHistory (heap : Heap σ) (older recent : List (TrailEntry σ)) : Memory σ :=
   ⟨heap,(older ++ recent).toArray⟩
 
-private def clip (top : Nat) (memory : Memory σ) : Memory σ :=
+protected def clip (top : Nat) (memory : Memory σ) : Memory σ :=
   ⟨memory.heap.extract 0 top,memory.trail⟩
+open Mettapedia.Logic.LP.RuntimeProtectedUndo (clip)
 
 theorem unwind_last_entry (heap : Heap σ) (older recent : List (TrailEntry σ)) (entry : TrailEntry σ)
     (live : entry.address < heap.size) :
@@ -155,12 +162,18 @@ theorem rewind_saved_filters_the_known_suffix
   unfold RuntimeRetainedCheckpoint.rewindSaved
   rw [filtered]
 
-private abbrev sig : LPSignature.{0,0,0,0} := ⟨Nat,Nat,Unit,fun _ => 1,Unit,fun _ => 1⟩
-private def initial : Memory sig := ⟨#[.const 17],#[]⟩
-private def allocated : Memory sig := ⟨#[.const 17,.var 5 none,.const 19],#[]⟩
-private def currentHeap : Heap sig := #[.const 17,.var 5 (some 2),.const 20]
-private def recent : List (TrailEntry sig) := [⟨1,.var 5 none⟩,⟨2,.const 19⟩]
-private def restored : Memory sig := ⟨#[.const 17,.var 5 none],#[]⟩
+protected abbrev sig : LPSignature.{0,0,0,0} := ⟨Nat,Nat,Unit,fun _ => 1,Unit,fun _ => 1⟩
+open Mettapedia.Logic.LP.RuntimeProtectedUndo (sig)
+protected def initial : Memory sig := ⟨#[.const 17],#[]⟩
+open Mettapedia.Logic.LP.RuntimeProtectedUndo (initial)
+protected def allocated : Memory sig := ⟨#[.const 17,.var 5 none,.const 19],#[]⟩
+open Mettapedia.Logic.LP.RuntimeProtectedUndo (allocated)
+protected def currentHeap : Heap sig := #[.const 17,.var 5 (some 2),.const 20]
+open Mettapedia.Logic.LP.RuntimeProtectedUndo (currentHeap)
+protected def recent : List (TrailEntry sig) := [⟨1,.var 5 none⟩,⟨2,.const 19⟩]
+open Mettapedia.Logic.LP.RuntimeProtectedUndo (recent)
+protected def restored : Memory sig := ⟨#[.const 17,.var 5 none],#[]⟩
+open Mettapedia.Logic.LP.RuntimeProtectedUndo (restored)
 
 theorem the_floor_regression_uses_reached_source_writes :
     (do

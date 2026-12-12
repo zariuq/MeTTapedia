@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
 
 /-! # Source records under normalization and event erasure
 
@@ -8,6 +10,9 @@ commutes with finite-run erasure. The raw-input observer retains source spelling
 the concrete normalization control prevents it from descending through the same
 erasure. Neither observer is read by execution in this profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

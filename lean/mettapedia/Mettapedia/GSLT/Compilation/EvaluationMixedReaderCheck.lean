@@ -1,4 +1,33 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+
+import all Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Decidable source checks for the mixed binding reader
 
@@ -16,7 +45,7 @@ open LanguageDef.WellSorted (parameterType? FreeTypeContext)
 open LanguageDef.SchemaSortInference (pairOccurrences)
 open Uniform.WellFormedCheck (ruleSorts)
 
-private def baseField : TermParam → Bool
+def baseField : TermParam → Bool
   | .simple _ (.base _) => true
   | _ => false
 
@@ -25,7 +54,7 @@ private theorem base_field {p : TermParam} : baseField p = true ↔ ∃ n ty, p 
   | simple n ty => cases ty <;> simp [baseField]
   | abstractionNamed | multiAbstractionNamed => simp [baseField]
 
-private def oneBinder : List TermParam → Bool
+def oneBinder : List TermParam → Bool
   | [p] => slotDepth p == 1 && (match parameterType? p with | some (.arrow ..) => true | _ => false)
   | _ => false
 
@@ -97,13 +126,13 @@ theorem locatedCheck_iff (l : LanguageDef) (t : Pattern) : locatedCheck l t = tr
     | cons x xs rec_ =>
       exact Bool.and_eq_true_iff.mpr ⟨ih _ List.mem_cons_self,rec_ (fun y mem => ih _ (List.mem_cons_of_mem _ mem))⟩
 
-private def sourceForm (l : LanguageDef) (t : Pattern) :=
+def sourceForm (l : LanguageDef) (t : Pattern) :=
   etaLong l [] 0 t == t && bindNames [] t == t && explicitSubst t == t
 
 private theorem source_form (l : LanguageDef) (t : Pattern) : sourceForm l t = true ↔ RepresentedGuest l t := by
   simp [sourceForm,RepresentedGuest,and_assoc]
 
-private def variableSorts (l : LanguageDef) (r : RewriteRule) (ty : String) : Bool :=
+def variableSorts (l : LanguageDef) (r : RewriteRule) (ty : String) : Bool :=
   ((r.left.freeFvarNames ++ r.right.freeFvarNames).all fun x => (FreeTypeContext.ofList r.typeContext x).isSome) &&
     (pairOccurrences l r.left r.right (.base ty)).all fun e => FreeTypeContext.ofList r.typeContext e.name == some e.sort
 
@@ -111,7 +140,7 @@ private theorem variable_sorts (l : LanguageDef) (r : RewriteRule) (ty : String)
     variableSorts l r ty = true ↔ SuppliedSorts l r ty := by
   simp only [variableSorts,SuppliedSorts,Bool.and_eq_true,List.all_eq_true,beq_iff_eq]
 
-private def checkedRoots (l : LanguageDef) (r : RewriteRule) := (ruleSorts l r).all fun
+def checkedRoots (l : LanguageDef) (r : RewriteRule) := (ruleSorts l r).all fun
   | .base name => l.typeNames.contains name && variableSorts l r name
   | _ => true
 
@@ -127,7 +156,7 @@ private theorem checked_roots (l : LanguageDef) (r : RewriteRule) : checkedRoots
     | base root => exact Bool.and_eq_true_iff.mpr ⟨List.contains_iff_mem.mpr (test _ at_).1,(variable_sorts ..).mpr (test _ at_).2⟩
     | _ => rfl
 
-private def sourceBinding (l : LanguageDef) (r : RewriteRule) : Bool := match r.bindings with
+def sourceBinding (l : LanguageDef) (r : RewriteRule) : Bool := match r.bindings with
   | none => Match.binderFree r.left && Match.binderFree r.right
   | some d => admittedFor r d && dependencySortsDeclared l d && r.eraseBinderMetadata == r
 
@@ -156,7 +185,7 @@ theorem ruleCheck_iff (l : LanguageDef) (r : RewriteRule) : ruleCheck l r = true
       · obtain rfl := Option.some.inj (h.symm.trans eq)
         exact ⟨⟨⟨⟨⟨L,R⟩,lf⟩,rf⟩,roots⟩,⟨proper,sorts⟩,canon⟩
 
-private def slotCheck (g : GrammarRule) (i : Nat) : Bool := (g.params[i]?).any baseField
+def slotCheck (g : GrammarRule) (i : Nat) : Bool := (g.params[i]?).any baseField
 
 private theorem slot_check (g : GrammarRule) (i : Nat) : slotCheck g i = true ↔
     ∃ name sort, g.params[i]? = some (.simple name (.base sort)) := by
@@ -164,9 +193,9 @@ private theorem slot_check (g : GrammarRule) (i : Nat) : slotCheck g i = true �
   | none => simp [slotCheck,h]
   | some p => simp [slotCheck,h,base_field]
 
-private def hasRoot (l : LanguageDef) (r : RewriteRule) := (ruleSorts l r).any fun | .base _ => true | _ => false
+def hasRoot (l : LanguageDef) (r : RewriteRule) := (ruleSorts l r).any fun | .base _ => true | _ => false
 
-private theorem has_root (l : LanguageDef) (r : RewriteRule) : hasRoot l r = true ↔
+protected theorem has_root (l : LanguageDef) (r : RewriteRule) : hasRoot l r = true ↔
     ∃ t, .base t ∈ (LanguageDef.EquationSortInference.rootSorts l (LanguageDef.SortedRewriting.instanceContext r) r.left).getD [] ∨
       .base t ∈ (LanguageDef.EquationSortInference.rootSorts l (LanguageDef.SortedRewriting.instanceContext r) r.right).getD [] := by
   rw [hasRoot,List.any_eq_true]
@@ -175,13 +204,15 @@ private theorem has_root (l : LanguageDef) (r : RewriteRule) : hasRoot l r = tru
   · rintro ⟨ty,mem,h⟩
     cases ty <;> first | exact ⟨_,mem⟩ | contradiction
   · rintro ⟨root,mem⟩; exact ⟨.base root,mem,rfl⟩
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (has_root)
 
-private theorem parameter_of_constructor {g : GrammarRule} (read : ReadableConstructor g) (p : TermParam)
+protected theorem parameter_of_constructor {g : GrammarRule} (read : ReadableConstructor g) (p : TermParam)
     (inside : p ∈ g.params) : BindingParameter p := by
   rcases read with base | ⟨q,_,_,one,depth,_⟩
   · obtain ⟨_,_,rfl⟩ := base p inside; trivial
   · obtain rfl := List.mem_singleton.mp (one ▸ inside)
     cases p <;> trivial
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_of_constructor)
 
 structure MixedSource (l : LanguageDef) (s : Spec) : Prop where
   quiet : ∀ r ∈ l.rewrites, r.premises = []
@@ -228,7 +259,7 @@ private theorem ReadableRule.settled {l : LanguageDef} {r : RewriteRule} (ready 
     simp [CheckedBindingRead.alreadySpecified,fixed,plain,quiet,left,right]
   · simp [CheckedBindingRead.alreadySpecified,canonical,known]
 
-private def rootHead : Pattern → Bool | .apply .. => true | _ => false
+def rootHead : Pattern → Bool | .apply .. => true | _ => false
 
 def mixedContractionCheck (l : LanguageDef) (s : Spec) :=
   mixedSourceCheck l s && l.rewrites.all (fun r => rootHead r.left && contractionClass r)
@@ -266,3 +297,5 @@ theorem installed_contractions {m : Machine} (check : mixedContractionCheck m.la
 #print axioms always_reads_checked
 #print axioms mixedSourceCheck_iff
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
+
+end

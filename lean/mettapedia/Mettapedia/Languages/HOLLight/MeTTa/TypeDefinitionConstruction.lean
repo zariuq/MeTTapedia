@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionEquations
-import Mettapedia.Languages.MeTTa.PeTTa.SequentialBindings
-import Mettapedia.Languages.MeTTa.PeTTa.SourceData
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionEquations
+public import Mettapedia.Languages.MeTTa.PeTTa.SequentialBindings
+public import Mettapedia.Languages.MeTTa.PeTTa.SourceData
 
 /-!
 # Sequential construction in the authored type-definition helper
@@ -12,6 +14,9 @@ declarations supply the existing equation and publication continuation.
 The outer type-definition guards and complete authorized history remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,10 +45,10 @@ structure Input where
   cache : List (Atom × Atom)
   receipts : List ReceiptKeys.Entry
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (definitionsSource.program.equations.filter (fun row => row.head == "hol-light:extend-type"))[0]'(by decide)
 
-private def call (head : String) (arguments : List Atom) : Atom :=
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 
 def sourceBody : Atom := equation.body

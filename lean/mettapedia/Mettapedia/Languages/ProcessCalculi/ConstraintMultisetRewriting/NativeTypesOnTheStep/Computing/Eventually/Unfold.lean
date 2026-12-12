@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Normalizer
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Normalizer
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableConversion
 
 /-!
 # One unfolding of each executable comparison, for any reducer
@@ -12,6 +14,9 @@ other weak-head form (a neutral type, the type constant of an inductive type, a 
 it compares the reducer's forms of the two terms as spines. The lemmas hold for every reducer; the tower's
 versions are the instances at its normalizer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

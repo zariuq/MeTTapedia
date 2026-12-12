@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureServiceExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureServiceExecution
 
 /-! The loaded primitive service waits for complete empty source search,
 computes a result and installs its precise row while retaining the runner.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.InferenceControl
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
 
 /-!
 # Extensible schedule-discipline libraries
@@ -19,6 +21,8 @@ Every interpretation returns an occurrence-preserving `Scheduler`.  Thus a
 live-added policy may reorder authorized work, but a primitive which drops,
 duplicates, or invents occurrences cannot inhabit this interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

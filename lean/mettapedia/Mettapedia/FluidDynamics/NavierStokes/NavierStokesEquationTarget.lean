@@ -1,10 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
 
 /-!
 # Concrete Navier-Stokes Equation Target

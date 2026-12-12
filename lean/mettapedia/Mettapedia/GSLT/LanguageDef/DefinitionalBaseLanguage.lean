@@ -1,6 +1,8 @@
-import Mathlib.Logic.Equiv.Defs
-import Mettapedia.GSLT.LanguageDef.DefinitionalTyping
-import Mettapedia.GSLT.LanguageDef.ConstructorSublanguage
+module
+
+public import Mathlib.Logic.Equiv.Defs
+public import Mettapedia.GSLT.LanguageDef.DefinitionalTyping
+public import Mettapedia.GSLT.LanguageDef.ConstructorSublanguage
 
 /-!
 # The base language of a definitional language
@@ -19,6 +21,9 @@ A constructor is primitive when no definition defines it. Statements about
 the constructors of a pattern use the constructor-support predicate of the
 language-definition layer, at the alphabet of primitive constructors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

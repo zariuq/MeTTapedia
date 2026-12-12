@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofExecution
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousCompleteness
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofExecution
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousCompleteness
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+
+@[expose] public section
 
 /-! The complete authored v2 witness evaluator is a computed leaf of the
 actual validated static v2 calculus. Theory dependencies are recovered from
@@ -121,3 +125,5 @@ theorem mixed_proof_derives {theory : Spec.Theory} {allocated : Nat} (hosted : H
 #print axioms mixed_proof_derives
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2
+
+end

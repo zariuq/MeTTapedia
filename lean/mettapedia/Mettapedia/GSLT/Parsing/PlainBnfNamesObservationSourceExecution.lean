@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
-import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceHistory
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceHistory
 
 /-!
 # Ordered names observation in the actual controller source family
@@ -11,6 +13,9 @@ It connects the stored reversed history to the forward reference-event names,
 retaining occurrence order, duplicate payloads, and exact finite-depth answers.
 No source program, decoder, evaluator, or runtime data carrier is added.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfNamesObservationSourceExecution
 

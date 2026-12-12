@@ -1,8 +1,10 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.List.OfFn
-import Mettapedia.OSLF.Framework.ContextualModalSignature
-import Mettapedia.OSLF.Framework.DisplayedContextProfileTransport
-import Mettapedia.OSLF.Framework.CarrierUniverseSignature
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.OfFn
+public import Mettapedia.OSLF.Framework.ContextualModalSignature
+public import Mettapedia.OSLF.Framework.DisplayedContextProfileTransport
+public import Mettapedia.OSLF.Framework.CarrierUniverseSignature
 
 /-!
 # Local hypercube profiles for contextual modal type formers
@@ -18,6 +20,9 @@ compiler cannot silently choose a hypercube vertex.  Profiles transport along
 structural language morphisms because contextual binding arity is invariant
 under reindexing.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

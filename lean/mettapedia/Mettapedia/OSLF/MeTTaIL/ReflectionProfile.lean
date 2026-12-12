@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Reflection profiles beside the five-field language core
@@ -9,6 +11,8 @@ This module supplies the small, dependency-neutral payload used by OSLF
 interpreters.  Admission, coGSLT syntax, and staged realization live in the
 higher `GSLT.LanguageDef.ReflectionExtension` layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.Reflection
 

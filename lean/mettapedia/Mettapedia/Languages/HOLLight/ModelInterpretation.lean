@@ -1,6 +1,8 @@
-import Mettapedia.Languages.OpenTheory.TypeFamilySemantics
-import Mettapedia.Languages.HOLLight.DefinitionAdapters
-import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
+module
+
+public import Mettapedia.Languages.OpenTheory.TypeFamilySemantics
+public import Mettapedia.Languages.HOLLight.DefinitionAdapters
+public import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
 
 /-!
 # HOL Light source meanings and witnessed model extensions
@@ -15,6 +17,9 @@ type extensions use the interpreted predicate and the retained witness. Both
 preserve old-language truth along their explicit signature maps. Uniform
 interpretation of complete polymorphic declaration histories is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

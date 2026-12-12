@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
-import Mettapedia.GSLT.LanguageDef.ReflectiveStructuralCategory
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+public import Mettapedia.GSLT.LanguageDef.ReflectiveStructuralCategory
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Static-theory transport for Cost
@@ -18,6 +20,9 @@ equation mentioning an interaction principal need not survive continuation
 retyping.  Such a theory is rejected by `EquationRetypable`; no malformed
 equation is silently admitted by the weaker syntactic validation gate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.Monoid.Defs
 public import Mettapedia.Machines.MachineRefinement
-public import Mettapedia.GSLT.Contracts.RunAccounts
+public import Mettapedia.CategoryTheory.PathAccounts
 public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
@@ -432,7 +432,7 @@ def stepAccount {Cost : Type*} [AddMonoid Cost] (machine : MachineCore Term)
     Mettapedia.Effects.RunAccount (_root_.CategoryTheory.Paths machine.State)
       (Multiplicative Cost) := by
   letI := stepQuiver machine
-  exact Mettapedia.GSLT.Contracts.Accounts.pathAccount
+  exact Mettapedia.CategoryTheory.PathAccounts.pathAccount
     (fun {before _} _ => Multiplicative.ofAdd (price before))
 
 /-- A readout of the existing account, rather than a second cost accumulator. -/
@@ -464,8 +464,8 @@ theorem sliceCost_succ {Cost : Type*} [AddMonoid Cost]
     conv_rhs => rw [advanced]
     erw [(stepAccount machine price).of_comp]
     simp [stepAccount, Quiver.Hom.toPath,
-      Mettapedia.GSLT.Contracts.Accounts.pathAccount_cons,
-      Mettapedia.GSLT.Contracts.Accounts.pathAccount_nil]
+      Mettapedia.CategoryTheory.PathAccounts.pathAccount_cons,
+      Mettapedia.CategoryTheory.PathAccounts.pathAccount_nil]
 
 theorem sliceCost_of_final {Cost : Type*} [AddMonoid Cost]
     (machine : MachineCore Term) (price : machine.State → Cost) (state : machine.State)

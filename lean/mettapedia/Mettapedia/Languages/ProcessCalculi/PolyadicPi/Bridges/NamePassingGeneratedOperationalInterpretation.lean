@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCarrierComparison
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalRootReadout
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRuleInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCarrierComparison
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalRootReadout
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRuleInterpretation
 
 /-!
 # Interpretation of the independently authored five operational rules
@@ -11,6 +13,9 @@ positions. The complete source endpoint comparisons prove rule admission;
 the generated rule guest then gives a finite-limit and closed compiler with
 the original category interpretation recovered on restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

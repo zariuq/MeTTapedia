@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeMatching
-import Mettapedia.Languages.HOLLight.MeTTa.ContextLookup
-import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
-import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeMatching
+public import Mettapedia.Languages.HOLLight.MeTTa.ContextLookup
+public import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
+public import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
 
 /-!
 # Source term admission through the authored HOL reader
@@ -12,6 +14,9 @@ execute polymorphic schema matching before returning the registered identity.
 These laws concern the actual source reader; constructing an internal term
 record alone does not authorize it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

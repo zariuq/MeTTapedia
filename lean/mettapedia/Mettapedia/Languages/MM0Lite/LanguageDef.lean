@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # MM0-Lite Language Definition
@@ -13,6 +15,8 @@ Design:
 This is intentionally small but executable through the generic MeTTaIL engine,
 so it can be exported and compared across runtime backends.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MM0Lite.LanguageDef
 

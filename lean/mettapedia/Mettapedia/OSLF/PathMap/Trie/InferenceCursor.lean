@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.PathMap.Trie.CursorProtocol
-import Mettapedia.Machines.Cursor.ProofChecking
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.CursorProtocol
+public import Mettapedia.Machines.Cursor.ProofChecking
+
+@[expose] public section
 
 /-!
 # Byte-cursor reads for the shared inference checker
@@ -240,3 +244,5 @@ theorem root_valid {rules : List J → J → Prop} (interface : RuleWitness rule
 end Rows
 
 end Mettapedia.OSLF.PathMap.Trie.InferenceCursor
+
+end

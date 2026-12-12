@@ -1,4 +1,7 @@
-import Mettapedia.Machines.CompilerDemandTrace
+module
+
+public import Mettapedia.Machines.CompilerDemandTrace
+import all Batteries.Data.Except
 
 /-!
 # Revision-scoped refusals at distinct preparation stages
@@ -18,6 +21,9 @@ obligations. `CompilerRefusalReport` supplies the demand-specific compiler
 reporting and publication join; arbitrary compiler failure is not declared
 stable. The work bound counts source observations, not instructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

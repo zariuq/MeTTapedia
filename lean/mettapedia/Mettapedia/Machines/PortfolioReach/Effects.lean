@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PortfolioReach.Race
+module
+
+public import Mettapedia.Machines.PortfolioReach.Race
 
 /-!
 # A search that can act on the world, and when it does not
@@ -30,6 +32,8 @@ The depth bound of this model counts expansions on a path, as the stack
 machine it builds on does. The native meter is the nesting depth of
 activations, which rises and falls along a path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

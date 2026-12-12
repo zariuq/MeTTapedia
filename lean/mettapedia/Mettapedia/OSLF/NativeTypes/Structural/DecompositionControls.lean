@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Structural.DecompositionReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.DecompositionReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -23,35 +28,35 @@ open Mettapedia.OSLF.MeTTaIL
 open GeneralOccurrenceFrontier
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def readoutLanguage : LanguageDef :=
+def readoutLanguage : LanguageDef :=
   { GeneralEquationSeparators.unitLanguage with equations := [] }
 
-private def readoutSnapshot : GeneralExecutionAdmission.Snapshot :=
+def readoutSnapshot : GeneralExecutionAdmission.Snapshot :=
   ⟨readoutLanguage, [], ⟨[], [], []⟩⟩
 
-private def readoutPermissions : GeneralExecutionAdmission.Permissions where
+def readoutPermissions : GeneralExecutionAdmission.Permissions where
   includeDerivedEquations := false
 
-private def readoutSource : Pattern :=
+def readoutSource : Pattern :=
   .apply "Parallel" [.apply "Atom" [], .apply "Zero" []]
 
-private def readoutPlan : GeneralExecutionAdmission.Plan :=
+def readoutPlan : GeneralExecutionAdmission.Plan :=
   ⟨readoutSnapshot, readoutPermissions, [], [], []⟩
 
 private theorem readout_compiled :
     GeneralExecutionAdmission.compile readoutSnapshot readoutPermissions = readoutPlan := by
   cbv
 
-private def readoutRequest : Request :=
+def readoutRequest : Request :=
   ⟨readoutPlan, [], .base "Proc", readoutSource⟩
 
-private def discoveredFree : State readoutRequest := run _ 1 (start _)
+def discoveredFree : State readoutRequest := run _ 1 (start _)
 
-private theorem readout_admitted : Admitted readoutRequest := by
+theorem readout_admitted : Admitted readoutRequest := by
   refine ⟨readout_compiled.symm, rfl, checkOpenPatternWellSorted_sound ?_⟩
   cbv
 
-private def completedFree : State readoutRequest := finish _ readout_admitted
+def completedFree : State readoutRequest := finish _ readout_admitted
 
 private def readoutBinary : GrammarRule := readoutLanguage.terms[2]'(by decide)
 private def readoutBinaryShape : BinaryShape :=
@@ -240,13 +245,13 @@ theorem resuming_component_discovers_its_constructor :
   · cbv
   · exact first_atom
 
-private def rhoPartitionSource : Pattern :=
+def rhoPartitionSource : Pattern :=
   .collection .hashBag [.apply "PZero" [], .apply "PZero" []] none
 
-private def rhoPartitionRequest : Request :=
+def rhoPartitionRequest : Request :=
   GeneralRho.FrontierControls.literalRequest rhoPartitionSource
 
-private def discoveredRhoPartition : State rhoPartitionRequest := run _ 1 (start _)
+def discoveredRhoPartition : State rhoPartitionRequest := run _ 1 (start _)
 
 private theorem rho_partition_admitted : Admitted rhoPartitionRequest :=
   ⟨GeneralRho.FrontierControls.runtime_plan_actual.symm, rfl,

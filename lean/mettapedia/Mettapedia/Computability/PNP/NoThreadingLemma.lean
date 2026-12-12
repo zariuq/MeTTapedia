@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # No-threading lemma for the PNP steelman
@@ -11,6 +13,8 @@ The statement is purely combinatorial: neutrality is equality of the true and
 false counts in each finite fiber, and sufficiency says the witness bit is
 constant on each statistic fiber.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

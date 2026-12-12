@@ -1,5 +1,9 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleBound
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleBound
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

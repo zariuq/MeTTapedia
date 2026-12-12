@@ -1,4 +1,34 @@
-import Mettapedia.Languages.VibeITP.Presentation.AdmissionCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.AdmissionCorrespondence
+
+import all Mettapedia.Languages.VibeITP.Presentation.AdmissionCorrespondence
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Sequential declaration and resulting-theory controls
@@ -46,17 +76,17 @@ private instance stateEquality : DecidableEq AdmissionState := fun first second 
   decidable_of_iff (stateFields first = stateFields second)
     ⟨fun same => stateFields_injective same, congrArg stateFields⟩
 
-private def a : Spec.Term := .lit [1]
-private def b : Spec.Term := .lit [2]
-private def F : Spec.SymId := .fresh 0
-private def c : Spec.SymId := .fresh 1
-private def parameterState : AdmissionState := initialAdmission.allocate (Spec.SymInfo.fvarOf 0)
-private def definitionState : AdmissionState := parameterState.define [F] (.app F [])
-private def defining : List Declaration := [.fvar 0, .definition [F] [0] (.app F [])]
-private def definitionClaim : Spec.Term :=
+def a : Spec.Term := .lit [1]
+def b : Spec.Term := .lit [2]
+def F : Spec.SymId := .fresh 0
+def c : Spec.SymId := .fresh 1
+def parameterState : AdmissionState := initialAdmission.allocate (Spec.SymInfo.fvarOf 0)
+def definitionState : AdmissionState := parameterState.define [F] (.app F [])
+def defining : List Declaration := [.fvar 0, .definition [F] [0] (.app F [])]
+def definitionClaim : Spec.Term :=
   Spec.definitionStatement definitionState.theory.sig c [F] (.app F [])
-private def orderedAxioms : List Declaration := [.axiom (Spec.Term.impl a b), .axiom a, .axiom b]
-private def mp : ProofWitness := .modusPonens (.axiom 0) (.axiom 1)
+def orderedAxioms : List Declaration := [.axiom (Spec.Term.impl a b), .axiom a, .axiom b]
+def mp : ProofWitness := .modusPonens (.axiom 0) (.axiom 1)
 
 private theorem starts (declarations : List Declaration) (after : AdmissionState)
     (computed : admitRun initialAdmission declarations = some after) :
@@ -266,3 +296,5 @@ theorem exhausted_execution_is_not_completed_refusal :
     · exact accepts _ _ _ (by decide +kernel)
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission.Controls
+
+end

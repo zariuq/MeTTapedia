@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsMetering
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsMetering
 
 /-!
 # The partial tensor of runs with local configurations
@@ -41,6 +43,9 @@ Equations may share variables across the two runs; only joint consistency is ask
 * **Blindness is needed** (`TensorControls.blindness_needed`): a maker and a predicate query of the
   maker's space have disjoint spaces and a consistent joint store, and only one order runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

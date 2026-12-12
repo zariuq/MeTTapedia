@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Relay
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Relay
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
 
 /-!
 # Removing a rule removes one occurrence
@@ -26,6 +28,8 @@ the code `0`, the remover removes the occurrence it uses, and the result does no
 * `remove_refused_sealed`: when the zone is guarded, the sealed step refuses the removal, which the
   unrestricted step admits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

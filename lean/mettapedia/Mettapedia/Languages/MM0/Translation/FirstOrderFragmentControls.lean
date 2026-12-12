@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderFragment
-import Mettapedia.Languages.MM0.Translation.FirstOrderControls
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderFragment
+public import Mettapedia.Languages.MM0.Translation.FirstOrderControls
+
+@[expose] public section
 
 /-!
 # Controls for the first-order fragment
@@ -121,3 +125,5 @@ theorem usedDummy_refused : Theory.run? {} usedDummyDevelopment = none := by
   decide +kernel
 
 end Mettapedia.Languages.MM0.Translation.FirstOrderFragmentControls
+
+end

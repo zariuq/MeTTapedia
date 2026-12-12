@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
 
 /-!
 # Aligned apex arm for language-level quote heads
@@ -15,6 +17,9 @@ This arm closes exactly that configuration.  The keyed children remain at
 the ambient endpoint depths; only the relation's depth index drops to zero,
 which the recursive callback supports directly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

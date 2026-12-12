@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Structural projection and delayed substitution
@@ -14,6 +16,8 @@ evaluation, callable-head selection, empty-input errors or internal carriers.
 In particular the root-shape premise cannot be dropped for an unresolved
 variable. Physical ownership and representation checks remain separate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.SequenceProjection
 

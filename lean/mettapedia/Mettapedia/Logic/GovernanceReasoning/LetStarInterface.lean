@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
 
 /-!
 # Shared Let* Interface for MeTTa-Like Evaluators
@@ -22,6 +24,8 @@ generically.  Both PeTTa and HE MeTTa are instances.
 - StdLib.lean: `letRule`, `letStarBaseRule`, `letStarRecRule`
 - MeTTaEval.lean: erasure theorems to `PeTTaEval`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.LetStarInterface
 

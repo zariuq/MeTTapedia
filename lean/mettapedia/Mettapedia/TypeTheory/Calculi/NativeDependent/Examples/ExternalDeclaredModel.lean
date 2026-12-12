@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalHeaderControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalHeaderControls
 
 /-!
 # Actual model realization of dependent primitive declarations
@@ -9,6 +11,9 @@ function, a family over a complete dependent pair, and a supplied section of
 the full pair motive. These primitive data determine real parameter telescopes
 and a model realization whose header/result equations are derived here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

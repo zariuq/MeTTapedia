@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
 
 /-!
 # The free occurrence-bearing path semantics of authored GSLT-IL
@@ -14,6 +16,9 @@ and append, and is uniquely determined by those two clauses.  Relational
 GSLT-IL routes may interpret this free object without becoming functions;
 represented typed fibres may subsequently compile it to a direct map.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.FreePath
 
@@ -315,33 +320,33 @@ end EventInterpretation
 
 namespace DuplicateOccurrenceCanary
 
-private def atom (name : String) : Pattern := .apply name []
-private def space := atom "space"
-private def input := atom "input"
-private def output := atom "output"
+def atom (name : String) : Pattern := .apply name []
+def space := atom "space"
+def input := atom "input"
+def output := atom "output"
 
-private def firstRule : SpaceRule :=
+def firstRule : SpaceRule :=
   { occurrence := atom "first-occurrence"
     space := space
     source := input
     target := output }
 
-private def secondRule : SpaceRule :=
+def secondRule : SpaceRule :=
   { occurrence := atom "second-occurrence"
     space := space
     source := input
     target := output }
 
-private def program : Program :=
+def program : Program :=
   { spaceRules := [firstRule, secondRule]
     routes := []
     routeRules := [] }
 
-private def firstEvent : ProgramEvent program
+def firstEvent : ProgramEvent program
     (inSpace space input) (inSpace space output) :=
   .inSpace firstRule (by simp [program])
 
-private def secondEvent : ProgramEvent program
+def secondEvent : ProgramEvent program
     (inSpace space input) (inSpace space output) :=
   .inSpace secondRule (by simp [program])
 

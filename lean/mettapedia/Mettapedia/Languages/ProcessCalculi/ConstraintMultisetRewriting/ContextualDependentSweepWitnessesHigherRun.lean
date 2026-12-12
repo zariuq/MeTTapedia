@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesHigher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesHigher
 
 /-!
 # The counterpart of `higherStore` with the argument at its declared type: a kernel statement
@@ -14,6 +16,9 @@ The run of the top family on `higherStore` itself, evaluated by the kernel alone
 the check; no kernel statement of it is made. Its compiled run reads `stuck` (an evaluation), and
 `higher_gap_of_ending` reduces the stuck run to that reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

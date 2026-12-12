@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
-import Mettapedia.GSLT.LanguageDef.TypingInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
 
 /-!
 # Continuation decoration on an interaction cut
@@ -23,6 +25,9 @@ laws for a metered runtime.  The profile with exactly the cut's two slots and
 every non-principal constructor in its closure is the one the Cost
 construction iterates; `ContinuationRetyping` defines it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

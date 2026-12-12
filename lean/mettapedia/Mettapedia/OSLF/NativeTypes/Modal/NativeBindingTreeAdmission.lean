@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
 
 /-!
 # Computed admission of authored native modal source trees
@@ -9,6 +11,9 @@ metavariables and binders. This gate reads every selected declaration, rather
 than treating an unsupported source form as an absent operational event.
 Fixed-snapshot operational execution has its own, broader admission boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

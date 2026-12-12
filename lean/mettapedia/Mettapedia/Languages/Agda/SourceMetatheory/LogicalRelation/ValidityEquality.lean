@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityBasic
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityBasic
 
 /-!
 Validity transport through the semantic equivalence laws. In particular,
 pointwise equality and left validity derive right validity, including its
 action on unequal but semantically equal substitutions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

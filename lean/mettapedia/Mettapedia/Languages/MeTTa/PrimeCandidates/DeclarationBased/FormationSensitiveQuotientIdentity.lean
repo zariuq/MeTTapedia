@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeQuotientCwfControls
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientUniverses
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveBasedIdentity
-import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeQuotientCwfControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientUniverses
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveBasedIdentity
+public import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
 
 /-!
 # Native identity in the formed conversion-class CwF
@@ -17,6 +19,9 @@ All equalities below use the existing authored conversion quotient. No native
 K/UIP, extra conversion rule, level instantiation of a fixed declaration, or
 interpretation in an independent semantic host is asserted.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -149,7 +154,7 @@ def nativeWitness {context : Context rules} (type : TypeOver context)
   nativeId (type.reindex (projectionHom context type))
     (left.reindex (projectionHom context type)) (newest context type)
 
-private def doubleExtensionHom {context : Context rules}
+def doubleExtensionHom {context : Context rules}
     (first second : TypeOver context)
     (firstBody : TypeOver (extend context first)) (secondBody : TypeOver (extend context second))
     (baseConversion : Conv rules.headEq first.code second.code rules.computation)
@@ -286,7 +291,7 @@ def basedContext (input : Admitted context) :
   raw := FormationSensitiveBasedIdentity.basedContext context.raw input.type input.left
   formed := FormationSensitiveBasedIdentity.basedContext_formed input.parameters
 
-private theorem schema_motive_formed :
+theorem schema_motive_formed :
     Typing IntrinsicRelator.rules contextAXPDYQ
       (.app (.app (.var 3) (.var 1)) (.var 0)) (sortTm motiveLevel) := by
   have first : Typing IntrinsicRelator.rules contextAXPDYQ
@@ -456,7 +461,7 @@ theorem beta_substitution {source target : Context (OpaqueRelatorExtension.rules
   exact (input.method_substitution substitution).trans
     (input.reindex substitution).beta_value.symm
 
-private theorem native_basedContext_eq (input : Admitted context) :
+theorem native_basedContext_eq (input : Admitted context) :
     extend (extend context input.element) (nativeWitness input.element input.leftTerm) =
       input.basedContext := by
   simp only [extend, nativeWitness, nativeId, TypeOver.reindex, Term.reindex,

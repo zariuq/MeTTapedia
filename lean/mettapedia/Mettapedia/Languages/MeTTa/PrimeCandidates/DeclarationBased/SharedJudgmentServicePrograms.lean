@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceSubstitution
-import Mettapedia.GSLT.Dynamics.ServiceResumption
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceSubstitution
+public import Mettapedia.GSLT.Dynamics.ServiceResumption
 
 /-!
 # Scoped programs with repeatable judgment-service calls
@@ -14,6 +16,9 @@ This candidate composition does not adopt an evaluation strategy, add a
 proof-byte format, or identify a formed HOL proposition with a native proof
 of it. A declined service must remain an observable stopped response.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

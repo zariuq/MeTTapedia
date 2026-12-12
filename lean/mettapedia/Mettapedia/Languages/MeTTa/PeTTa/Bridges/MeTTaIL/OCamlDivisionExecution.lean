@@ -1,8 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16DivisionExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16DivisionExecution
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! The exact shared integer division helper runs under the full loaded
 OCaml library, with its numeric arguments still evaluated.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

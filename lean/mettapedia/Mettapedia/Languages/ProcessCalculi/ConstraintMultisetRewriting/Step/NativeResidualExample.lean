@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
 
 /-!
 # Examples of the native residual
@@ -12,6 +14,8 @@ one occurrence each, optionally telling `X` a constant (`maker`).
 * **Negative: joint consistency is needed** (`tellers_alone`, `tellers_not_after`): a firing telling
   `X = true` and one telling `X = false` are each admitted, and neither is admitted after the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

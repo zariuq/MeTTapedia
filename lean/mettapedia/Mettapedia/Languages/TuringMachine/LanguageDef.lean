@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Turing machines as language definitions
@@ -20,6 +22,9 @@ Every rewrite is premise-free and is headed by `Run`.  The two operands of
 `Run` have different sorts, a state and a tape, and neither is the sort of
 configurations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

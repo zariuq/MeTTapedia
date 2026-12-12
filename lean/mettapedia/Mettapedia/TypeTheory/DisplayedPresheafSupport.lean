@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
-import Mettapedia.GSLT.Topos.PresheafEvidenceSupport
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
+public import Mettapedia.GSLT.Topos.PresheafEvidenceSupport
 
 /-!
 # Predicate support of the proof-relevant presheaf CwF
@@ -9,6 +11,9 @@ with the CwF's actual type substitution, and a term supplies support without
 changing the retained term. The shared family carrier is a functor on the
 category of elements; no second family or transport authority is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

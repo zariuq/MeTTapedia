@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStopAlignment
-import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStopAlignment
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
 
 /-!
 # Canonical stop alignment under semantic-atom reification
@@ -13,6 +15,9 @@ This file transports a canonical stop alignment through both environments.
 Existing semantic stops remain stops after reification, and exact source free
 variables become explicit client stops whenever their endpoint names differ.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

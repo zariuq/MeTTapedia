@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.PreparedWideProduct
+module
+
+public import Mettapedia.Machines.TIsa.PreparedWideProduct
 
 /-!
 # Unsigned magnitude remainder for a literal divisor
@@ -8,6 +10,8 @@ The other branch uses the reciprocal, the high product, and the two
 shifts. All the intermediate word arithmetic in the quotient and in the
 final product and subtraction is justified by explicit bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleOpenings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootFiringAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleOpenings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootFiringAuthority
 
 /-! # Check the writer at every concrete schedule in a proposed exchange
 A logical exchange does not override a seal or a state-dependent writer.
@@ -7,6 +9,9 @@ To certify a path of *publishable* schedules, inspect each proposed
 intermediate word, not just the first and last. This is read-only
 validation of alternative runs, not executing those alternatives in
 the guest. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalSchedulePublication
 open Mettapedia.Logic.LP

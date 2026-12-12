@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedWork
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaScopeMarks
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedWork
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaScopeMarks
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
 
 /-!
 # Compound return obligations in the existing physical scope marks
@@ -13,6 +15,9 @@ The mark data and structural scope lemmas are shared with variable returns.
 These laws are for the maintained source/body profile. They do not supply
 complete mixed-host dispatcher coverage or native body-mode correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

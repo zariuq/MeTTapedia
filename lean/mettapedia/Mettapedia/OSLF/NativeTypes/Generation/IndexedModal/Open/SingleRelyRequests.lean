@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyBeta
-import Mettapedia.TypeTheory.PresheafNativeContextLifting
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyBeta
+public import Mettapedia.TypeTheory.PresheafNativeContextLifting
 
 /-!
 # Actual generated requests for a constant dependent continuation
@@ -8,6 +10,9 @@ The original generated request scope is connected to the independently
 constructed value-and-evidence scope by its typed native substitution.
 The generated target computes through the original native beta rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

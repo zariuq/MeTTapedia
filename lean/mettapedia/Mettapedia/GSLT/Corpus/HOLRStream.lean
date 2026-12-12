@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Corpus.HOLRStreamSource
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStreamSource
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
 
 /-! # The ordinary sorted presentation of the HOL stream reader
 
@@ -7,6 +9,9 @@ Infer the sorts in the certified source rows, then restore their canonical
 binding declarations. Both public projections of the module elaborator take
 their values from this one checked result.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 16000000

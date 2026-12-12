@@ -1,11 +1,13 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.MultiSiteErrorCoordinatePC
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NondimensionalSettlingSchedule
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditSpectralGeometry
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RecurrentGradientHorizon
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorSubstitution
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ZILExactness
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.MultiSiteErrorCoordinatePC
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NondimensionalSettlingSchedule
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditSpectralGeometry
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RecurrentGradientHorizon
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorSubstitution
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ZILExactness
+public import Mathlib.Tactic
 
 /-!
 # Shooting structure and scheduled predictive credit
@@ -42,6 +44,9 @@ spread by operator norm.  A two-mode fixture has the same maximum gain in an
 isotropic and an anisotropic system, while the normal-equation condition
 proxies are respectively `1` and `10000`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

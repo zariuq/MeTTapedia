@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.PureFragment
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Contexts
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.PureFragment
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Contexts
 
 /-!
 # The pure calculus with its contexts, in the candidate in which atoms reduce
@@ -42,6 +44,9 @@ Restated here because its existing form is stated for another carrier: a
 term of a stage is a term of the stage extended by binders that none of its
 variables reaches (`wellSorted_extendOuter`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

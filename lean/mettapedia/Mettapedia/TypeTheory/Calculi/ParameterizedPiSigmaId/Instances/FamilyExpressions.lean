@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Indices
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Indices
 
 /-!
 # Typed expressions as a declared inductive family
@@ -25,6 +28,8 @@ only canonical forms are conditionals whose type field is reducibly equal to the
 constructors whose target is reducibly equal to the index (`canonical_at_tnum`,
 `canonical_at_tbool`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

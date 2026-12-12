@@ -1,6 +1,8 @@
-import Mettapedia.Languages.CHR.MachineProgress
-import Mettapedia.Languages.CHR.MachineAdvance
-import Mettapedia.Languages.CHR.PolicyDeterminism
+module
+
+public import Mettapedia.Languages.CHR.MachineProgress
+public import Mettapedia.Languages.CHR.MachineAdvance
+public import Mettapedia.Languages.CHR.PolicyDeterminism
 
 /-! Reflection of the newest-first semantics by the refined CHR machine.
 
@@ -16,6 +18,9 @@ The proof follows the run of the semantics. Each tick either takes policy
 steps, which re-root the run (`follow_many`), or keeps its abstract state
 while `admin` drops (`tick_progress`). The measure is the run length, then
 `deadRank`, then `admin`, lexicographically. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

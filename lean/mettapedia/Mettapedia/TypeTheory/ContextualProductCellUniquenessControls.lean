@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualProductCellUniqueness
-import Mettapedia.TypeTheory.ContextualLogicalMorphismControls
+module
+
+public import Mettapedia.TypeTheory.ContextualProductCellUniqueness
+public import Mettapedia.TypeTheory.ContextualLogicalMorphismControls
 
 /-!
 # Complete product evaluation and its separate eta obligation
@@ -9,6 +11,9 @@ actual noninjective type decoder. The negative profile adds a Boolean to
 each complete function. Every local beta and strict substitution law holds,
 yet flipping that Boolean is invisible to generic application and evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

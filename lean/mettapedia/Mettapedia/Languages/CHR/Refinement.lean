@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.Operational
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.CHR.Operational
+public import Mathlib.Data.List.Nodup
 
 /-! Erasing occurrence identities from an authorized refined firing yields a
 CHR multiset firing. Propagation history prevents replay of the same ordered
 head occurrences, without identifying newly introduced equal constraints. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingContextTransport
-import Mettapedia.OSLF.Syntax.DeclaredBindingProvenance
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclaredBindingDependent
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingContextTransport
+public import Mettapedia.OSLF.Syntax.DeclaredBindingProvenance
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclaredBindingDependent
 
 /-!
 # The existing declared binding fold in dependent syntax
@@ -11,6 +13,9 @@ All finite sorted contexts and recursively nested wrapper bodies are retained.
 Private binder identities are constructed from the ambient frame, independently
 of the payload's positions. Typing is the independent dependent source judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

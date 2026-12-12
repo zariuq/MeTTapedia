@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
 
 /-!
 # Source-ordered equation selection with firing receipts
@@ -13,6 +15,8 @@ sides stop execution rather than becoming another equation or a default value.
 Priority is an execution choice. No confluence or completeness claim about an
 arbitrary table is inferred from successful matching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

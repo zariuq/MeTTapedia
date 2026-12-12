@@ -1,31 +1,33 @@
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.PLN.Evidence.EvidenceCounts
-import Mettapedia.PLN.Evidence.RevisionMemory
-import Mettapedia.PLN.Evidence.EvidenceKind
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
-import Mettapedia.PLN.Evidence.Convergence
-import Mettapedia.PLN.Evidence.EvidenceHplusQuantale
-import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
-import Mettapedia.PLN.Evidence.EvidenceIntuitionisticProbability
-import Mettapedia.PLN.Evidence.EvidenceProofSystem
-import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
-import Mettapedia.PLN.Evidence.KSEvidenceMeasureBridge
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
-import Mettapedia.PLN.Evidence.PLNCrispEvidence
-import Mettapedia.PLN.Evidence.PLNDerivedFromEvidence
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mettapedia.PLN.Evidence.PLNJointEvidenceNoGo
-import Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
-import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
-import Mettapedia.PLN.Evidence.EvidenceSTVBijection
-import Mettapedia.PLN.Evidence.EvidenceSTVBridge
-import Mettapedia.PLN.Evidence.IdentityEvidence
-import Mettapedia.PLN.Evidence.ComplexEvidenceCarrier
-import Mettapedia.PLN.Evidence.EvidenceKSBridge
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mettapedia.PLN.Evidence.SourceReliability
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.PLN.Evidence.EvidenceCounts
+public import Mettapedia.PLN.Evidence.RevisionMemory
+public import Mettapedia.PLN.Evidence.EvidenceKind
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
+public import Mettapedia.PLN.Evidence.Convergence
+public import Mettapedia.PLN.Evidence.EvidenceHplusQuantale
+public import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
+public import Mettapedia.PLN.Evidence.EvidenceIntuitionisticProbability
+public import Mettapedia.PLN.Evidence.EvidenceProofSystem
+public import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
+public import Mettapedia.PLN.Evidence.KSEvidenceMeasureBridge
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+public import Mettapedia.PLN.Evidence.PLNCrispEvidence
+public import Mettapedia.PLN.Evidence.PLNDerivedFromEvidence
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mettapedia.PLN.Evidence.PLNJointEvidenceNoGo
+public import Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
+public import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
+public import Mettapedia.PLN.Evidence.EvidenceSTVBijection
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
+public import Mettapedia.PLN.Evidence.IdentityEvidence
+public import Mettapedia.PLN.Evidence.ComplexEvidenceCarrier
+public import Mettapedia.PLN.Evidence.EvidenceKSBridge
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mettapedia.PLN.Evidence.SourceReliability
 
 /-!
 # PLN Evidence
@@ -33,3 +35,5 @@ import Mettapedia.PLN.Evidence.SourceReliability
 Evidence carriers, evidence-count views, and bridge interfaces for PLN truth-value
 semantics.
 -/
+
+@[expose] public section

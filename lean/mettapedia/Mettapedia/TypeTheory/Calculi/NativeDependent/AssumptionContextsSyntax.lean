@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Syntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Syntax
 
 /-!
 # Typed proof assumptions and full-motive dependent pair judgments
@@ -13,6 +15,8 @@ The object sort remains fixed. Context extension by every generated motive
 type, arbitrary-domain dependent formers and classifying CwF initiality are
 not supplied by this fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

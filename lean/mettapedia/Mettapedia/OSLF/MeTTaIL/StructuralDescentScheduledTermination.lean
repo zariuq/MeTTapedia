@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledTrees
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledTrees
 
 /-!
 # Finite work for recursive scoped execution
@@ -8,6 +10,9 @@ At a fixed depth, ordered premise tails, quantified bodies and remaining
 collection elements decrease independently. Matcher and provider frames
 retain their separately earned structural work measures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,7 +125,7 @@ def treeEvaluate (cost : matcher.CursorCost) (environment : Environment) (outer 
         | quantified final history valid =>
           exact .branch (.cons (continued _) .nil)
     | congruence source target =>
-      simp only [expand, evaluate, evaluatePremise]
+      simp only [expand, evaluate, evaluatePremise, evaluateScopedPremise, ScopedStepPremise.root]
       split
       · exact .nil
       · split
@@ -134,7 +139,7 @@ def treeEvaluate (cost : matcher.CursorCost) (environment : Environment) (outer 
             apply Scheduler.TaskTree.branch
             exact .cons (treeTarget cost environment outer _ continued) .nil
     | scopedStep step =>
-      simp only [expand, evaluate, evaluatePremise]
+      simp only [expand, evaluate, evaluatePremise, evaluateScopedPremise]
       split
       · exact .nil
       · rename_i actualSource interpreted

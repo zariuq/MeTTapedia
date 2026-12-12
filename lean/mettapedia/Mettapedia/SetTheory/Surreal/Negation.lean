@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.Cut
+module
+
+public import Mettapedia.SetTheory.Surreal.Cut
 
 /-!
 # Negation
@@ -25,6 +27,8 @@ quotient. Everything else follows.
 The level being preserved is worth noticing: `birthday_neg` is an equality, not
 a bound. Negation is the only additive operation of which that is true.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

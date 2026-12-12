@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoDefinedPi
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoDefinedPi
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRuns
 
 /-!
 # A restriction inside a replicated input
@@ -14,6 +16,9 @@ the same reply address.
 Executions select the supplied request order. The caller chooses which
 channels are included in the public observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,10 +73,10 @@ theorem source_receive_shares_scope (request binder privateName reply : Name)
 def forwardingServer (self request allocation binder : Name) : RhoReplicationExtension.Term rhoAtomicNameContext :=
   compileReplicate (body := .output allocation binder) (by trivial) self request binder "" ""
 
-private abbrev forwardingCode (self request allocation binder : Name) : Pattern :=
+abbrev forwardingCode (self request allocation binder : Name) : Pattern :=
   RhoReplicationExtension.expand (forwardingServer self request allocation binder)
 
-private abbrev messages (request : Name) (replies : List Name) : List Pattern :=
+abbrev messages (request : Name) (replies : List Name) : List Pattern :=
   requestMessages (atomicChannel request) (replies.map atomicChannel)
 
 /-- The compiled service and all its current request occurrences, with one

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
-import Mettapedia.Languages.HOLLight.Rules
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+public import Mettapedia.Languages.HOLLight.Rules
 
 /-! # Mathematical observations of constructed HOL theorem handles
 
@@ -8,6 +10,9 @@ Only this specification layer uses canonical tree terms. It ties primitive
 type and constant tokens to a receiving signature and interprets the actual
 term graph rows via `TermAt`. Native inference imports no definitions here.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

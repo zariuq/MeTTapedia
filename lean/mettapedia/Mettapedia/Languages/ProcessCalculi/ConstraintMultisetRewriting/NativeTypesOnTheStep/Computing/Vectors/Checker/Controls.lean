@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Acceptance
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Acceptance
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Acceptance
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Controls of elaboration and synthesis
 
@@ -23,6 +26,9 @@ checker does not decide them.
 recursive call's vectors swapped. Its body is not synthesized, and the refutation reads variables,
 constants and pairs, not applications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

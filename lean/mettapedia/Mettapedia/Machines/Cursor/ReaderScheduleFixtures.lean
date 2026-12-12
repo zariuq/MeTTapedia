@@ -1,4 +1,7 @@
-import Mettapedia.Machines.Cursor.StampedSnapshotsControls
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshotsControls
+public meta import Mettapedia.Machines.Cursor.StampedSnapshotsControls
 
 /-!
 # Reader schedules with exportable observations
@@ -8,6 +11,9 @@ renderer can consume them without obtaining expected answers from a runtime.
 For unordered spaces, the relevant observer compares each reader's complete
 entry bag rather than imposing an unpromised first-answer order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -121,7 +127,7 @@ theorem first_marker (count : Nat) (nonempty : 0 < count) :
 
 theorem retire_next (count retired : Nat) (available : retired < count) :
     remove (prefixStore count retired) retired = prefixStore count (retired + 1) := by
-  simp only [remove, prefixStore, if_pos available, Nat.lt_irrefl, if_false]
+  simp only [remove, prefixStore, ite_eq_left available, Nat.lt_irrefl, ite_false]
   congr 1
   funext id
   by_cases same : id = retired

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemand
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemand
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
 
 /-!
 # Resource-free source dependencies of type inference
@@ -17,6 +19,9 @@ global check is conservative: unrelated rows in that packet are checked too.
 The native capture of that complete packet remains a source-index obligation;
 this module never identifies a partial local row list with an import closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

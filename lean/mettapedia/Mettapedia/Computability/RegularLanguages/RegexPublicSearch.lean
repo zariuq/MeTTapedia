@@ -1,6 +1,8 @@
-import Mettapedia.Computability.RegularLanguages.RegexMemoizedSearch
-import Mettapedia.Computability.RegularLanguages.RegexIteration
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexMemoizedSearch
+public import Mettapedia.Computability.RegularLanguages.RegexIteration
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Selected regex search across original-input starting positions
@@ -14,6 +16,9 @@ native optimization that injects starts into one Pike frontier.
 Full coverage is a terminal restriction on traces, before minimization.
 The UTF-8 observation map retains participation and every capture boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -478,10 +483,10 @@ end ByteObservation
 
 namespace Controls
 
-private def probe (input : List Nat) : Probe Nat Unit input.length :=
+def probe (input : List Nat) : Probe Nat Unit input.length :=
   ⟨fun wanted position => input[position.val]? == some wanted, fun _ position => position.val == 0⟩
 
-private def alternatives : Fin 6 → Node (Fin 6) Nat Unit Unit := fun state =>
+def alternatives : Fin 6 → Node (Fin 6) Nat Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 3
   | 1 => .consume 97 2
@@ -490,7 +495,7 @@ private def alternatives : Fin 6 → Node (Fin 6) Nat Unit Unit := fun state =>
   | 4 => .consume 98 5
   | _ => .accept ()
 
-private def summary {State : Type} {Tag : Type} {length : Nat} :
+def summary {State : Type} {Tag : Type} {length : Nat} :
     RegexPikeVM.Result (Fin (length + 1) × Thread State length) Tag →
       Option (Nat × Nat × List Bool × List (Option Nat))
   | .incomplete | .finished none => none
@@ -505,7 +510,7 @@ theorem full_match_restricts_before_selecting :
     summary (search alternatives (probe [97, 98]) (fun point => point.2.val == 2) 0 30 [0]) =
       some (0, 2, [true], [none, none]) := by decide
 
-private def captured : Fin 4 → Node (Fin 4) Nat Unit Unit := fun state =>
+def captured : Fin 4 → Node (Fin 4) Nat Unit Unit := fun state =>
   match state.val with
   | 0 => .save 0 1
   | 1 => .consume 955 2
@@ -520,7 +525,7 @@ theorem byte_transport_retains_empty_and_unmatched_capture :
     byteObservation "aλb".toList ⟨⟨1, 2⟩, [none, some ⟨1, 1⟩, some ⟨1, 2⟩], [false]⟩ =
       ⟨⟨1, 3⟩, [none, some ⟨1, 1⟩, some ⟨1, 3⟩], [false]⟩ := by decide
 
-private def beginning : Fin 2 → Node (Fin 2) Nat Unit Unit := fun state =>
+def beginning : Fin 2 → Node (Fin 2) Nat Unit Unit := fun state =>
   if state.val = 0 then .assertion () 1 else .accept ()
 
 /-- A suffix may not replace the original haystack when assertions inspect

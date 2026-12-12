@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
+module
+
+public import Mettapedia.Logic.HOL.Semantics.GoedelDummettCountermodel
 
 /-!
 # Derivability order for extensional higher-order natural deduction
@@ -15,6 +17,8 @@ The order below is stated solely in terms of theorem inclusion.  A separating
 formula proves non-equivalence, but does not by itself prove that the stronger
 side includes every theorem of the weaker side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

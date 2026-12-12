@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
 
 /-!
 # Pending alternatives and immediate answers
@@ -10,6 +12,8 @@ instruction pops the latest pending alternative. In the framed machine,
 the stack's top is first and immediate answers are drained through the
 existing single-answer publication instruction before the next pop.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

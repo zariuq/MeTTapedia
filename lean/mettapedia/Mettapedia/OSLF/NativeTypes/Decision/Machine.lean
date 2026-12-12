@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Meaning
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.State
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Meaning
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.State
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

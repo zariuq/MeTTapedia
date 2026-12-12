@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Evaluator
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Evaluator
 
 /-!
 # The transitions of located atoms: every step of a table is a step of the run of its atom
@@ -28,6 +30,9 @@ of the rules computes.
 The other direction, that the run of an atom has no other transition, is the
 subject of the module `Spellings`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

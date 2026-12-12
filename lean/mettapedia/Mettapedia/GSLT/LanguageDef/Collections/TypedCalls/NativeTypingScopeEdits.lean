@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeCapture
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mettapedia.Machines.OrderedDependencyOverlay
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeCapture
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mettapedia.Machines.OrderedDependencyOverlay
 
 /-!
 # Editable typing-scope publication and physical occurrence identity
@@ -17,6 +19,9 @@ typing-packet and inherited-prefix laws for arbitrary mixed edit histories.
 Their native realization still requires the corrected classifier and the
 runtime's publication/overflow discipline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

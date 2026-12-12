@@ -1,5 +1,8 @@
-import Mettapedia.Logic.HOL.NaturalFacts
-import Mettapedia.Languages.HOLLight.HOLSyntaxWire
+module
+
+public import Mettapedia.Logic.HOL.NaturalFacts
+public import Mettapedia.Languages.HOLLight.HOLSyntaxWire
+import all Init.Data.Repr
 
 /-!
 # The typed natural statements at the retained HOL Light boundary
@@ -9,6 +12,9 @@ type/constant names and binder decorations for their native presentation.
 The native proof closure, declaration inventory and axiom policy are checked
 separately. These strings are claims to compare, never accepted theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

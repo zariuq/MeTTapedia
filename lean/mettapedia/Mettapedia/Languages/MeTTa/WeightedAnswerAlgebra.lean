@@ -1,11 +1,13 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroAnswerAlgebra
-import Mathlib.Data.Finsupp.Multiset
-import Mathlib.Data.Finsupp.Order
-import Mathlib.Data.Finsupp.Pointwise
-import Mathlib.LinearAlgebra.Finsupp.LSum
-import Mathlib.Algebra.Order.Kleene
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.Data.Matrix.Mul
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroAnswerAlgebra
+public import Mathlib.Data.Finsupp.Multiset
+public import Mathlib.Data.Finsupp.Order
+public import Mathlib.Data.Finsupp.Pointwise
+public import Mathlib.LinearAlgebra.Finsupp.LSum
+public import Mathlib.Algebra.Order.Kleene
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # One annotation algebra for spaces and answers
@@ -74,6 +76,9 @@ type) when `K` has a multiplication with zero.
 `Presence` is the two-element idempotent commutative semiring of set-valued
 spaces (`+` is "or", `*` is "and").
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

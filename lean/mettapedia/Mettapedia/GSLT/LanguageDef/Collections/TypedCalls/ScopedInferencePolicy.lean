@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedInferenceExpansion
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedInferenceExpansion
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
 
 /-!
 # A witnessed policy read for scoped inference
@@ -10,6 +12,9 @@ is such an operation. An exact versioned replacement must protect
 it too, rather than assume it stays unchanged across snapshots.
 This does not make quotient normalization part of ordinary HE.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

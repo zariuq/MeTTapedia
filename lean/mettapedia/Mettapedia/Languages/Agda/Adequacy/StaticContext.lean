@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticRetraction
-import Mettapedia.Languages.Agda.StaticSpecification.Context
-import Mettapedia.Languages.Agda.Structural.ContextGeometry
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticRetraction
+public import Mettapedia.Languages.Agda.StaticSpecification.Context
+public import Mettapedia.Languages.Agda.Structural.ContextGeometry
 
 /-!
 # Raw static telescopes and lookup correspondence
@@ -10,6 +12,8 @@ the newest and older variables, including the weakening into the full scope.
 The environment equations concern raw syntax; they do not admit an arbitrary
 telescope or substitution as well typed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

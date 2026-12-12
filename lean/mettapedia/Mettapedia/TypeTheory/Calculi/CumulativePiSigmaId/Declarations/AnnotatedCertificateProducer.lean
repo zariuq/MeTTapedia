@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentReplay
-import Mettapedia.Logic.DerivationList
-import Lean.Elab.Tactic
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentReplay
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentReplay
+public import Mettapedia.Logic.DerivationList
+public meta import Mettapedia.Logic.DerivationList
+public meta import Lean.Elab.Tactic
 
 /-!
 # Producing finite annotated certificates from existing source proofs
@@ -23,11 +27,16 @@ open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation TypedEquality.Annotated
 
+public section
+@[expose] section
 def assemble (profile : ComputationProfiles.Selection) {statement : CStatement Tower.Head}
     (code : Checking.Code Tower.Head (decoder profile).Code statement)
     (children : List (Certificate profile)) : Certificate profile :=
   Logic.Derivation.fromChildren statement ⟨statement, code⟩ children
 
+end
+
+public meta section
 open Lean Meta Elab Tactic
 
 private def codeFamily (profile : Expr) : MetaM Expr := do
@@ -110,9 +119,13 @@ private def context (fuel : Nat) (profile : Expr) (proof : Expr) : MetaM Expr :=
         let domain ← derivation fuel profile (pair[pair.size - 1]!)
         mkAppM ``Checking.ContextCode.snoc #[prior, level, domain]
 
+end
+
 syntax (name := annotatedCertificate) "annotated_certificate " num term : tactic
 syntax (name := annotatedContextCertificate) "annotated_context_certificate " num term : tactic
 
+public meta section
+open Lean Meta Elab Tactic
 elab_rules : tactic
   | `(tactic| annotated_certificate $fuel:num $source:term) => withMainContext do
       let proof ← elabTerm source none
@@ -128,7 +141,7 @@ elab_rules : tactic
       profile ← instantiateMVars profile
       let requiredPackage ← mkAppM ``church #[profile]
       unless ← withTransparency .all (isDefEq package requiredPackage) do throwError "Source profile mismatch"
-      let result ← derivation fuel.getNat profile proof
+      let result ← withoutExporting <| derivation fuel.getNat profile proof
       closeMainGoal `annotated_certificate result
   | `(tactic| annotated_context_certificate $fuel:num $source:term) => withMainContext do
       let proof ← elabTerm source none
@@ -138,8 +151,10 @@ elab_rules : tactic
       let arity ← mkFreshExprMVar (mkConst ``Nat)
       let required ← mkAppM ``ContextCertificate #[profile, arity]
       unless ← isDefEq expected required do throwError "Expected an annotated ContextCertificate goal"
-      let result ← context fuel.getNat (← instantiateMVars profile) proof
+      let result ← withoutExporting <| context fuel.getNat (← instantiateMVars profile) proof
       closeMainGoal `annotated_context_certificate result
 
+end
+end
 end Programs.Annotated.JudgmentReplay.Producer
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeNaturalVectorFamilies

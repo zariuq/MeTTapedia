@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralForcing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralForcing
 
 /-!
 # Miller patterns in the tree's fibre: binders, spines of locals, opening and β
@@ -23,6 +25,9 @@ arities.
 * **β along a spine of variables** (`beta_apps`): an abstraction over `ps`, applied to variables of the right
   universes, is equal to its body renamed by `spineRen`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

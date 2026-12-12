@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
 
 /-!
 # The compiled run is the sorted GSLT, for every presentation that passes the checks
@@ -43,6 +45,9 @@ canonical presentation. Its object terms are exactly the authored module's
 hypotheses are stated on the authored module.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
@@ -77,10 +82,14 @@ open TypesRedexesCheck (checkStepSortsIn stepSortsIn_of_check checkTypesRedexesO
 /-! ## Equations on object terms -/
 
 /-- **A check that the clauses read an equation on object terms** at the sorts `sorts`: read by the ordinary matcher,
-both its orientations are aligned rules; the premises of each orientation that binds its variables and is typed at
-some sort step at sorts of `sorts`; and its sides carry no explicit substitution. -/
+each orientation that has clauses (`EquationRules.orientationEmitted`) is an aligned rule; the premises of each
+orientation that binds its variables and is typed at some sort step at sorts of `sorts`; and its sides carry no explicit
+substitution. An orientation without clauses is typed nowhere, as one that moves a value out from under a binder is,
+and the other orientation's converse reads it, so its alignment is not asked. -/
 def checkEquationOnObjects (language : LanguageDef) (sorts : List TypeExpr) (equation : Equation) : Bool :=
-  (!readsRaw equation || orientations.all fun orientation => ruleAligned (orientedRule equation orientation)) &&
+  (!readsRaw equation || orientations.all fun orientation =>
+      !EquationRules.orientationEmitted language equation orientation ||
+        ruleAligned (orientedRule equation orientation)) &&
     (orientations.all fun orientation =>
       !EquationSorts.bindsDeclared (orientedRule equation orientation) ||
         (EquationSorts.orientationSorts language equation orientation).isEmpty ||
@@ -96,7 +105,7 @@ theorem onObjects_of_check {signatures : List LogicRelationDecl} {language : Lan
     EquationsOnObjects signatures language (collectionFreeContexts FreeTypeContext.empty) {type | type ∈ sorts} := by
   have each : ∀ equation ∈ language.equations, checkEquationOnObjects language sorts equation = true :=
     List.all_eq_true.mp checked
-  refine ⟨fun equation member raw orientation => ?_, fun equation member raw =>
+  refine ⟨fun equation member raw orientation emitted => ?_, fun equation member raw =>
       (wellFormed.equations equation member).sorted raw,
     fun equation member notRaw => (wellFormed.equations equation member).distinct notRaw,
     fun equation member orientation binds type typed premise inside => ?_, fun equation member => ?_⟩
@@ -106,7 +115,10 @@ theorem onObjects_of_check {signatures : List LogicRelationDecl} {language : Lan
     rcases parts.1.1.1 with notRaw | aligned
     · rw [raw] at notRaw
       cases notRaw
-    · exact aligned orientation (mem_orientations orientation)
+    · rcases aligned orientation (mem_orientations orientation) with silent | aligned
+      · rw [emitted] at silent
+        cases silent
+      · exact aligned
   · have parts := each equation member
     simp only [checkEquationOnObjects, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', List.all_eq_true,
       List.isEmpty_iff] at parts

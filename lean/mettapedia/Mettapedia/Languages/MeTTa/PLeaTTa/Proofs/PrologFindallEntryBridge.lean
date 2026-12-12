@@ -8,7 +8,12 @@ Trusted boundary: none
 Main exports: FindallControlEntryRelates,
   taskFindall_findallEnter_control_correspondence
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallEntryBridge
 

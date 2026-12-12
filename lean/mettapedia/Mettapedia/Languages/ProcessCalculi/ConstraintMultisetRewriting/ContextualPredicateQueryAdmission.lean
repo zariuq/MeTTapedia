@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardEntryViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardEntryViews
 
 /-!
 # Existing predicate queries at a contextual firing's information cut
@@ -19,6 +21,8 @@ This semantic construction supplies no total decision
 procedure for arbitrary contextual matching. The compiler must still supply
 the control context and embed its full binding problem in the actual firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

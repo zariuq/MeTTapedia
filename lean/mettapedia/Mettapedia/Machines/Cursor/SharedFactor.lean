@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.SharedOccurrenceLog
-import Mettapedia.Machines.Cursor.PrefixBuffer
+module
+
+public import Mettapedia.Machines.Cursor.SharedOccurrenceLog
+public import Mettapedia.Machines.Cursor.PrefixBuffer
 
 /-!
 # Caller-aware views of shared ordered answer factors
@@ -15,6 +17,8 @@ and ordered streams as well as sets, and need no per-suffix membership index.
 This construction does not admit arbitrary equations, merge choice instances,
 or certify the physical cost of a native array operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -330,7 +334,7 @@ theorem suffix_contents (source : List Value) (caller : Input) (start : Nat) :
       (source.drop start).map (fun value => (caller, value)) := by
   simp [records, values, List.extract_eq_take_drop]
 
-private def sample : State Nat Nat 2 :=
+def sample : State Nat Nat 2 :=
   ⟨#[7, 7, 9], ⟨41, 0, 3, true⟩, fun _ => some 0⟩
 
 theorem duplicate_order_and_caller_control :

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.OpenTerms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.OpenTerms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Judgments at the front door: `Γ ⊢ t : φ`, `φ ⊑ ψ`, inhabitation, Σ and Π
@@ -21,6 +23,9 @@ Each judgment has a front-door entry whose answers carry evidence, and a soundne
   fibre, the disjunction and the conjunction of the family (`sigmaHolds_iff`, `piHolds_iff`), decided by the front
   door; otherwise proved by a witness, or refuted by a counter-value (`askSigma_*`, `askPi_*`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,19 @@
-import Mettapedia.Languages.MM0.HOLKernelSourceBindingReadback
-import Mettapedia.Languages.MM0.HOLKernelSetOperationContextReadback
-import Mettapedia.Languages.MM0.HOLKernelInferenceReadback
-import Mettapedia.Languages.MM0.HOLKernelProofReadbackRenaming
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSourceBindingReadback
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationContextReadback
+public import Mettapedia.Languages.MM0.HOLKernelInferenceReadback
+public import Mettapedia.Languages.MM0.HOLKernelProofReadbackRenaming
+
+import all Mettapedia.Languages.MM0.HOLKernelProofEnvironment
+import all Mettapedia.Languages.MM0.HOLKernelProofAllocation
+import all Mettapedia.Languages.MM0.HOLKernelSourceBinding
+import all Mettapedia.Languages.MM0.HOLKernelSourceBindingReadback
+import all Mettapedia.Languages.MM0.HOLKernelStructuralReadback
+import all Mettapedia.Languages.MM0.HOLKernelLogicalFunctionReadback
+import all Mettapedia.Languages.MM0.HOLKernelSetOperationReadback
+import all Mettapedia.Languages.MM0.HOLKernelSetOperationInterpretation
+@[expose] public section
 
 /-!
 # Source readings of maintained HOL compiler environments
@@ -23,6 +35,7 @@ receipts; it is not a field of the syntax reading.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 1200000
 namespace Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback
 open Mettapedia.Logic.HOL
 open Kernel HOLKernelSyntax HOLKernelTermReadback HOLKernelJudgmentReadback
@@ -1006,3 +1019,5 @@ theorem Reading.rebind_admitted (reading : Reading abbreviation profile environm
 
 end Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback
 
+
+end

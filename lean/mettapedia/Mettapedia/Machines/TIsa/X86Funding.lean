@@ -1,9 +1,11 @@
-import Mettapedia.Machines.TIsa.X86Symbolic
-import Mettapedia.Machines.TIsa.X86FrameArithmetic
-import Mettapedia.Machines.TIsa.X86OutcomeLoad
-import Mettapedia.Machines.TIsa.X86FailureHandler
-import Mettapedia.Machines.TIsa.X86ReturnPath
-import Mettapedia.Machines.TIsa.X86Prologue
+module
+
+public import Mettapedia.Machines.TIsa.X86Symbolic
+public import Mettapedia.Machines.TIsa.X86FrameArithmetic
+public import Mettapedia.Machines.TIsa.X86OutcomeLoad
+public import Mettapedia.Machines.TIsa.X86FailureHandler
+public import Mettapedia.Machines.TIsa.X86ReturnPath
+public import Mettapedia.Machines.TIsa.X86Prologue
 
 /-!
 # Native funding blocks in the original Sail semantics
@@ -20,6 +22,9 @@ supply inhabited instances. The current C capture supplies the exact byte
 window at any image placement. These are block-exit contracts; failure-handler,
 ABI and whole-emitter composition remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -700,12 +705,12 @@ open _root_.X86Registers X86RegisterRefinement
 open Sail.ConcurrencyInterfaceV1
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
 
 open Placed (prefixCode code branchCode completeCode)
 
@@ -729,11 +734,11 @@ structure Inputs (state : State) (allowance receiptWord : Word) (flags : BitVec 
   receipt : ∀ index : Fin 8,
     state.mem.get? (1048744 + index.val) = some (receiptWord.extractLsb' (8 * index.val) 8)
 
-private noncomputable abbrev scalarHandlers (other : OtherOpcodeHandlers) : OtherOpcodeHandlers :=
+noncomputable abbrev scalarHandlers (other : OtherOpcodeHandlers) : OtherOpcodeHandlers :=
   { X86FrameStore.linkedHandlers (X86FuelPrefix.baseHandlers other) with
     x86_add_adc_sub_sbb_or_and_xor_cmp_g_e := Functions.x86_add_adc_sub_sbb_or_and_xor_cmp_g_e }
 
-private noncomputable abbrev handlers (other : OtherOpcodeHandlers)
+noncomputable abbrev handlers (other : OtherOpcodeHandlers)
     (extra : OtherTwoByteHandlers) : OtherOpcodeHandlers :=
   X86EscapeFetch.linked (scalarHandlers other) extra
 
@@ -758,10 +763,10 @@ theorem compare (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
       state.mem.get? (4096 + index.val) = some (BitVec.ofNat 8 (prefixCode grade)[index.val]) := by
     intro index
     have within : index.val < (code grade).length := by
-      simp only [code, List.length_append]
+      simp only [Placed.code, List.length_append]
       omega
     have known := loaded ⟨index.val, within⟩
-    simpa only [code, List.getElem_append_left index.isLt] using known
+    simpa only [Placed.code, List.getElem_append_left index.isLt] using known
   obtain ⟨middle, middleFlags, first, framed, remainingRead, gradeRead, flagsRead, middleRip⟩ :=
     X86Symbolic.Controls.fund_remaining (handlers other extra)
       vector state grade allowance receiptWord flags status fault mode segments application quiet
@@ -859,7 +864,7 @@ theorem branch (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
       omega
     have known := loaded ⟨25 + index.val, within⟩
     fin_cases index <;>
-      simpa only [branchCode, code, prefixCode, List.range_succ, List.range_zero, List.map_append,
+      simpa only [branchCode, Placed.code, prefixCode, List.range_succ, List.range_zero, List.map_append,
         List.map_cons, List.map_nil, List.cons_append, List.nil_append,
         List.getElem_cons_zero, List.getElem_cons_succ, Nat.reduceAdd, Nat.reduceMul,
         BitVec.ofNat_toNat, BitVec.setWidth_eq] using known
@@ -924,7 +929,7 @@ theorem backward_target : branchTarget (BitVec.ofInt 32 (-45)) = (4080#48) := by
 theorem maximal_forward_target : (branchTarget (0x7fffffff#32)).toInt = 2147487772 := by decide
 theorem minimal_backward_target : (branchTarget (0x80000000#32)).toInt = -2147479523 := by decide
 
-private def receiptBytes : Finset Nat :=
+def receiptBytes : Finset Nat :=
   {1048744,1048745,1048746,1048747,1048748,1048749,1048750,1048751}
 
 theorem paid (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
@@ -1104,7 +1109,7 @@ theorem realizes_charge (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
             visibleKnown, rip, base, loaded, budget, receipt⟩
       exact ⟨after, nextFlags, remainingRead, gradeRead, flagsRead, executed, framed, bytes, finalRip⟩
 
-private def three : Funding.Grade := ⟨3#32, by decide⟩
+def three : Funding.Grade := ⟨3#32, by decide⟩
 
 theorem paid_wrong_target (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) (state : State) (grade : Funding.Grade)
@@ -1143,7 +1148,7 @@ theorem exhausted_no_early_payment (other : OtherOpcodeHandlers) (extra : OtherT
   rw [same, wrong] at low
   exact (by decide : (10#8) ≠ (7#8)) (Option.some.inj low)
 
-private def sampleState (allowance : Word) : State :=
+def sampleState (allowance : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control
@@ -1170,17 +1175,17 @@ theorem sample_input (allowance : Word) :
   case loaded =>
     intro index
     fin_cases index <;>
-      simp [sampleState, completeCode, branchCode, code, prefixCode, three,
+      simp [sampleState, completeCode, branchCode, Placed.code, prefixCode, three,
         List.range_succ, Std.ExtHashMap.getElem_insert]
   case budget =>
     intro index
     fin_cases index <;>
-      simp [sampleState, completeCode, branchCode, code, prefixCode, three,
+      simp [sampleState, completeCode, branchCode, Placed.code, prefixCode, three,
         List.range_succ, Std.ExtHashMap.getElem_insert]
   case receipt =>
     intro index
     fin_cases index <;>
-      simp [sampleState, completeCode, branchCode, code, prefixCode, three,
+      simp [sampleState, completeCode, branchCode, Placed.code, prefixCode, three,
         List.range_succ, Std.ExtHashMap.getElem_insert]
   all_goals simp [sampleState, Std.ExtDHashMap.get?_insert]
 
@@ -1379,7 +1384,7 @@ def calibrationInput (state : State) (grade : Funding.Grade) (delta : BitVec 32)
 
 namespace Controls
 
-private def three : Funding.Grade := ⟨3#32, by decide⟩
+def three : Funding.Grade := ⟨3#32, by decide⟩
 
 theorem inputs_inhabited (allowance : Word) :
     ∃ state, ∃ origin : X86LegacyFetch.Basis state,
@@ -1507,7 +1512,7 @@ theorem captured_window (state : State) (base : Int) (loaded : codeLoaded state 
   rw [place]
   exact known
 
-private def grade : Funding.Grade := ⟨3#32, by decide⟩
+def grade : Funding.Grade := ⟨3#32, by decide⟩
 
 def writes {state : State} (facts : X86FailureHandler.FrameFacts state) : Finset Nat :=
   X86WriteWords.written facts.statusAddress (List.range 8) ∪
@@ -1616,7 +1621,7 @@ theorem executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
 
 namespace Controls
 
-private def overlay (memory : Std.ExtHashMap Nat (BitVec 8)) (base count : Nat) (value : Nat → BitVec 8) :
+def overlay (memory : Std.ExtHashMap Nat (BitVec 8)) (base count : Nat) (value : Nat → BitVec 8) :
     Std.ExtHashMap Nat (BitVec 8) :=
   (List.range count).foldl (fun memory index => memory.insert (base + index) (value index)) memory
 
@@ -1646,7 +1651,7 @@ private theorem overlay_outside (memory : Std.ExtHashMap Nat (BitVec 8)) (base c
       simpa only [overlay, Std.ExtHashMap.get?_eq_getElem?, Std.ExtHashMap.getElem?_insert,
         beq_iff_eq, if_neg apart, if_neg (Ne.symm apart)] using induction (by omega)
 
-private noncomputable def sampleState : State :=
+noncomputable def sampleState : State :=
   let regs := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let regs := regs.insert .fault_reg false
   let regs := regs.insert .msrs (Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64)))
@@ -1846,7 +1851,7 @@ theorem captured_window (state : State) (base : Int) (loaded : codeLoaded state 
   rw [place]
   exact known
 
-private def grade : Funding.Grade := ⟨3#32, by decide⟩
+def grade : Funding.Grade := ⟨3#32, by decide⟩
 
 noncomputable abbrev handlers (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) : OtherOpcodeHandlers :=
   Placed.handlers (X86ReturnPath.linkedHandlers other) extra
@@ -1977,7 +1982,7 @@ namespace Controls
 
 open Exhaustion.Controls (overlay overlay_inside overlay_outside)
 
-private noncomputable def sampleState : State :=
+noncomputable def sampleState : State :=
   let regs := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let regs := regs.insert .fault_reg false
   let regs := regs.insert .msrs (Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64)))

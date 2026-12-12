@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.Comparisons
+module
+
+public import Mettapedia.Languages.Datalog.Comparisons
 
 /-! Integer guard controls exercise the shared guard evaluator. This component
 does not select or qualify a native Souffle comparison profile. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

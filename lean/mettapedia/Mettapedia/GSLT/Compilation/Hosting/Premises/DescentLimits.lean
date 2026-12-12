@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseStages
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseStages
 
 /-!
 # Where calls cannot descend: cycles, calls fed by answers, generators
@@ -27,6 +29,9 @@ Controls (`Controls`):
 * `z ⇝ z` and `z ⇝ s(x) if z ⇝ x`: the one call `z` has every numeral as an answer (`count_answers_infinite`), so its
   tables are infinite (`count_not_finiteTables`) and no descent exists (`count_no_descent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -3,7 +3,7 @@ module
 public import Mathlib.Order.Heyting.Basic
 public import Mathlib.Order.CompleteLattice.Basic
 public import Mathlib.Order.CompleteBooleanAlgebra
-public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Basic.ENNReal.Basic
 public import Mettapedia.CategoryTheory.LambdaTheory
 public import Mettapedia.PLN.Evidence.BinaryEvidence
 public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition

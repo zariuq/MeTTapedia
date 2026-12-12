@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Fresh type instances at individual read occurrences
 
@@ -8,6 +14,9 @@ retains caller-visible names and every previously produced type variable.
 One signature uses one map, preserving its repeated-variable equations;
 later reads cannot reuse that signature's variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

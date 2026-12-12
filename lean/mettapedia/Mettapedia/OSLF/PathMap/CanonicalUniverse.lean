@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Canonical Universe: Store/Materialize, Co-reference, Hashcons Safety
@@ -14,6 +16,8 @@ Formalizes CeTTa's term universe (`term_universe.c`, `atom.c`).
 | `CAtom.applyRenaming` | var renaming in `term_universe_canonicalize_atom()` |
 | `isHashConsSafe` | `atom_can_hashcons()` |
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.CanonicalUniverse
 

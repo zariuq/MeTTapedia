@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedViews
 
 /-!
 # Registration retains an owner, not merely a pointer description
@@ -8,6 +10,8 @@ lease publication followed by release retains the context's authority and
 the complete resource graph. A native registry needs this ownership bridge
 or an enclosing lifetime that keeps its original borrow valid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

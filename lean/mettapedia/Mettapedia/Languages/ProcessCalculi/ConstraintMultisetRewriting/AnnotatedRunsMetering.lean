@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
 
 /-!
 # Token metering for guarded firings and firings with predicate queries
@@ -33,6 +35,9 @@ before it consumes the fuel the observation forbids.
 
 So without blindness a metered run need not erase to a run: metering can add runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

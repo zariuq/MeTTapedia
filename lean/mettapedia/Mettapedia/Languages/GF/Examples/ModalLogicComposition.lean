@@ -1,6 +1,10 @@
-import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
-import Mettapedia.OSLF.MeTTaIL.LogicSemantics
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
+public import Mettapedia.OSLF.MeTTaIL.LogicSemantics
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+
+@[expose] public section
 
 /-!
 # Modal + Logic Composition: The Hypercube Propositional Layer
@@ -168,3 +172,5 @@ theorem hypercube_three_layers (lang : LanguageDef) (relEnv : RelationEnv) :
   , modal_logic_counit relEnv lang ⟩
 
 end Mettapedia.Languages.GF.Examples.ModalLogicComposition
+
+end

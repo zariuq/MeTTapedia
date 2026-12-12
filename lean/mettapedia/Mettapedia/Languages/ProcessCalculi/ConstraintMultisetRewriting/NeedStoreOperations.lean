@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedSnapshots
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactInteractionExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedSnapshots
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactInteractionExecution
 
 /-!
 # Ordinary resource rules for call-time-choice store operations
@@ -10,6 +12,9 @@ are components to be joined to instruction controls. Updating a private
 copy preserves snapshots with other identities. Publication and permissions
 are separate obligations of that join.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

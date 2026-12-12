@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneIntersection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneIntersection
 
 /-!
 # Pruning a flexible subterm under a rigid head
@@ -16,6 +18,8 @@ bounds the support of `G`'s normal opening by the arguments of `f`. The forcing 
 `ContextualDependentPruneIntersection` then gives the factorization, and `pruneRigidContext`
 is a pruning update that loses no solution of any store containing the equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

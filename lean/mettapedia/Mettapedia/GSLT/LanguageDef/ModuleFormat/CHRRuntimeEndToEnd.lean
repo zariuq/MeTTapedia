@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimePreparation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimePreparation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineObservation
 
 /-! Ground CHR (C0) through the lang library's package port, end to end in
 the PeTTa evaluator model. A ready preparation emits text that loads as the
@@ -10,6 +12,8 @@ publishes the constraints of a completed refined CHR run from the same seeds,
 as a multiset. CeTTa's C evaluator, reader and printer correspond to the model
 by tests; the provider's own wire and dictionary strings are decoded as
 premises. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

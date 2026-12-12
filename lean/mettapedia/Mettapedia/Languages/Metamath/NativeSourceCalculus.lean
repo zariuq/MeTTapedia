@@ -1,7 +1,10 @@
-import Metamath.DeclarativeSpec
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.Languages.Metamath.MMLean4SemanticView
+module
+
+public import Metamath.DeclarativeSpec
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.Languages.Metamath.MMLean4SemanticView
 
 /-!
 # First source-derived native Metamath calculus slice
@@ -17,6 +20,8 @@ The result is intentionally a slice theorem.  General source-ledger lowering,
 non-identity substitution, distinct-variable evidence, and compressed proof
 elaboration remain separate obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.NativeSourceCalculus
 
@@ -37,7 +42,9 @@ def sourceDigest : String :=
 inductive SourceHypothesis where
   | floating (label typecode variableName : String)
   | essential (label : String) (formula : List String)
-deriving Repr, DecidableEq
+deriving DecidableEq
+
+derive_exposed_repr SourceHypothesis
 
 namespace SourceHypothesis
 
@@ -54,7 +61,9 @@ structure SourceAssertion where
   label : String
   mandatory : List SourceHypothesis
   formula : List String
-deriving Repr, DecidableEq
+deriving DecidableEq
+
+derive_exposed_repr SourceAssertion
 
 def rFloat : SourceHypothesis := .floating "tR" "term" "R"
 def sFloat : SourceHypothesis := .floating "tS" "term" "S"
@@ -142,9 +151,9 @@ def contextJudgment (assertion : SourceAssertion) : Pattern :=
     [identityPattern, atomPattern assertion.label,
      contextPattern assertion]
 
-private def dataType : String := "__metamath.Data"
+def dataType : String := "__metamath.Data"
 
-private def constructorRule (head : String) (arity : Nat) : GrammarRule :=
+def constructorRule (head : String) (arity : Nat) : GrammarRule :=
   { label := head
     category := dataType
     params := (List.range arity).map fun index =>
@@ -232,7 +241,7 @@ theorem totalTheory_Term : totalTheory.Term = (Pattern ⊕ List Pattern) := rfl
 def validatedDefinition : ValidatedCalculusLanguageDef :=
   ⟨generatedDefinition, generatedDefinition_valid⟩
 
-private def rawNode (id : String) (children : List RawProof := []) : RawProof :=
+def rawNode (id : String) (children : List RawProof := []) : RawProof :=
   .node { ruleId := ⟨id⟩, arguments := [] } children
 
 def targetRawProof : RawProof :=

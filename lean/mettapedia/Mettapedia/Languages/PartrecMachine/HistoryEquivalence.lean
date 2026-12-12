@@ -1,6 +1,8 @@
-import Mettapedia.Languages.PartrecMachine.HistoryCarrier
-import Mettapedia.OSLF.MeTTaIL.RuleInstances
-import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
+module
+
+public import Mettapedia.Languages.PartrecMachine.HistoryCarrier
+public import Mettapedia.OSLF.MeTTaIL.RuleInstances
+public import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
 
 /-!
 # The static equivalence of the history machine is halting
@@ -25,6 +27,9 @@ the statement, and the fibre contains nothing but history terms; that is what
 makes the argument a statement about the equivalence and not about one chain
 of equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

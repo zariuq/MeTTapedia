@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalPrediction.BitProgramMixture
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.BitProgramMixture
 
 /-!
 # Programmer descriptions and random input on one tape
@@ -7,6 +9,9 @@ A run first reads a self-delimiting description and then passes the unread
 input to the selected generator. Counting a finite tape once by this
 interpreter gives exactly the diagonal numerator of the countable mixture.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,12 +107,12 @@ theorem stageNumerator_eq_tape_count (history : List Bool) (stage : Nat) :
 
 abbrev TapeState := Nat ⊕ (Nat × Nat)
 
-private def withIndex (index : Nat) : Instruction Nat Bool → Instruction TapeState Bool
+def withIndex (index : Nat) : Instruction Nat Bool → Instruction TapeState Bool
   | .silent next => .silent (.inr (index, next))
   | .read no yes => .read (.inr (index, no)) (.inr (index, yes))
   | .emit bit next => .emit bit (.inr (index, next))
 
-private def tapeStep (stage : Nat) : Transition TapeState Bool
+def tapeStep (stage : Nat) : Transition TapeState Bool
   | .inl index => some (.read (.inr (index, 0)) (.inl (index + 1)))
   | .inr (index, state) =>
     ((programAt index).atStage (stage - (index + 1)) state).map (withIndex index)

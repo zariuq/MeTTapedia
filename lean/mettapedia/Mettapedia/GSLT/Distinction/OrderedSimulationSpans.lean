@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Distinction.OrderedSimulation
-import Mettapedia.GSLT.Distinction.SpanTransport
-import Mettapedia.Machines.Cursor.Scheduling
-import Mettapedia.Machines.Cursor.FairObservation
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.Fintype.Order
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
+public import Mettapedia.GSLT.Distinction.SpanTransport
+public import Mettapedia.Machines.Cursor.Scheduling
+public import Mettapedia.Machines.Cursor.FairObservation
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.Fintype.Order
 
 /-!
 # Ordered simulations as span relations
@@ -54,6 +56,9 @@ does not discover the clocks of an arbitrary target computation. Allocation
 fairness supplies sufficient service for finite reservations, without asserting
 termination of the underlying language or identifying a spent budget with an answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

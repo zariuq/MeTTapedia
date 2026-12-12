@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.UniversalPrediction.BitProgramJointLaw
-import Mettapedia.PLN.WorldModel.BayesianObservationLedger
-import Mettapedia.Logic.WorldModel.Basic
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.BitProgramJointLaw
+public import Mettapedia.PLN.WorldModel.BayesianObservationLedger
+public import Mettapedia.Logic.WorldModel.Basic
 
 /-!
 # Indexed observations of a probabilistic program run
@@ -9,6 +11,8 @@ A report fixes a position of the emitted stream. Positions need not arrive
 in order. Each report is interpreted on the same program and tape, and an
 inconsistent set of reports has zero evidence mass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

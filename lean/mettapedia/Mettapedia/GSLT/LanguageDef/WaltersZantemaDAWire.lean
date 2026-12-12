@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
 
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
+import all Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
 /-!
 # Walters--Zantema DA wire projection
 
@@ -11,6 +14,9 @@ unsupported form.  The generated wire is therefore a structural projection of
 the proved Lean presentation rather than an independently maintained rule
 table.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA.Wire
 

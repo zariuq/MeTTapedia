@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilQueryGrowth
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilQueryGrowth
 
 /-!
 # Stable live query views of completed EU rounds
@@ -9,6 +11,9 @@ frontier, reverse-edge, and distinct operand-label query views do not change.
 The statements quantify over actual captured callers and retain physical row
 ordinals, duplicate occurrences, missing handles, and capture refusal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCBoundedByteMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCBoundedByteMemory
 
 /-!
 # Finite-word byte addressing for the M0GC checker
@@ -13,6 +15,8 @@ intermediate proof of concept, not yet mutable memory, allocation, pointer
 provenance, file I/O, Pancake or Clight execution, compiler correctness, or
 machine-code correctness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCWordAddressedMemory
 

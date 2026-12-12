@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
 
 /-!
 # Exact values of the native target
@@ -7,6 +9,8 @@ Pure reads and typed initializers cannot choose an additional result. These
 uniqueness laws support reflection of emitted control fragments; they do not
 assume determinism of physical allocation or external calls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

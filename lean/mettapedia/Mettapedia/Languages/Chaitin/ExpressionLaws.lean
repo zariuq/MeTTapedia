@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.Expressions
-import Mettapedia.Languages.Chaitin.EvaluationLaws
+module
+
+public import Mettapedia.Languages.Chaitin.Expressions
+public import Mettapedia.Languages.Chaitin.EvaluationLaws
 
 /-!
 # Derivation rules for historical expression constructors
@@ -8,6 +10,8 @@ Each rule combines semantic derivations of its operands. Primitive names
 remain subject to dynamic lookup, and conditionals evaluate only the selected
 branch.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin.PureEvaluation
 

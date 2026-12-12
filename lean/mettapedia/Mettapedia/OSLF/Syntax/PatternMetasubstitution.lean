@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
-import Mettapedia.OSLF.Syntax.Strengthening
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+public import Mettapedia.OSLF.Syntax.Strengthening
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-!
 # The scope-correct applier is metavariable instantiation
@@ -26,6 +28,8 @@ of the applier is an instance of a law proved once per signature:
 - the evaluation of an explicit substitution is plugging (`erase_bind_extend`);
 - lowering a value out of binders it does not use is strengthening (`liftBVars_erase_strengthenT`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.PatternMetasubstitution
 

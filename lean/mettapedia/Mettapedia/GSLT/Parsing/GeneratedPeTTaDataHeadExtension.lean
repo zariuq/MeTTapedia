@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
 
 /-!
 # Completed ground execution under additional data constructors
@@ -8,6 +10,9 @@ data-constructor inventory preserves completed execution; it may admit a
 previously unsupported template. No claim equates unsupported or exhausted
 observations, changes native translation, or permits callable result tags.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaDataHeadExtension
 

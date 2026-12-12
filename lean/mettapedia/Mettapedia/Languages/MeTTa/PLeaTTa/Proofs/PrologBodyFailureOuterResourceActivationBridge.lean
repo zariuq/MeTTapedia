@@ -10,7 +10,12 @@ Main exports:
   SpinedFirstLiveReadyOffsetRelates,
   SpinedFirstLiveOuterResourceFrontierRelates.consumeRejectedPrefix
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologBodyFailureOuterResourceActivationBridge
 

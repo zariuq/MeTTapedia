@@ -1,10 +1,12 @@
-import Mettapedia.Logic.HOL.LogicalInduction.Code
-import Mettapedia.Logic.HOL.LogicalInduction.DeductiveProcess
-import Mettapedia.Logic.HOL.LogicalInduction.Market
-import Mettapedia.Logic.HOL.LogicalInduction.Criterion
-import Mettapedia.Logic.HOL.LogicalInduction.BoundedTraders
-import Mettapedia.Logic.HOL.LogicalInduction.Conditioning
-import Mettapedia.Logic.HOL.LogicalInduction.Calibration
+module
+
+public import Mettapedia.Logic.HOL.LogicalInduction.Code
+public import Mettapedia.Logic.HOL.LogicalInduction.DeductiveProcess
+public import Mettapedia.Logic.HOL.LogicalInduction.Market
+public import Mettapedia.Logic.HOL.LogicalInduction.Criterion
+public import Mettapedia.Logic.HOL.LogicalInduction.BoundedTraders
+public import Mettapedia.Logic.HOL.LogicalInduction.Conditioning
+public import Mettapedia.Logic.HOL.LogicalInduction.Calibration
 
 /-!
 # Logical-Induction-Ready HOL Belief Infrastructure

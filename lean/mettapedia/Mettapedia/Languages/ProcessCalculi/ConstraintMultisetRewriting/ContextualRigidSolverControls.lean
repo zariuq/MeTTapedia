@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecompositionControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecompositionControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # Rigid normalization, contextual binding and ordinary firing
@@ -11,6 +13,8 @@ the declared unary hole. Both reductions compose, and their actual answer
 licenses a consuming occurrence step with a surviving frame. A nullary hole
 remains pending after decomposition; a rigid clash is conclusively rejected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

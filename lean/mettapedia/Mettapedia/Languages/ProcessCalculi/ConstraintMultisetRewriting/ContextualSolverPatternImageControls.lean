@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternImages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationRepeatedControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairControls
-import Mettapedia.OSLF.Syntax.BindingScopePullbackFinite
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FiniteScopeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternImages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationRepeatedControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairControls
+public import Mettapedia.OSLF.Syntax.BindingScopePullbackFinite
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FiniteScopeControls
 
 /-!
 # Solver-image controls preserve binding and delimit the structural fragment
@@ -13,6 +15,8 @@ produce pattern images. A repeated occurrence map provides a counterexample
 to dropping the projection-injectivity hypothesis: its valid general answer
 contains a repeated helper spine and falls outside this solver fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

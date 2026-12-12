@@ -1,9 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualQuotient
-import Mathlib.CategoryTheory.Quotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedContextControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualQuotient
+public import Mathlib.CategoryTheory.Quotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedContextControls
 
 /-! # Concrete controls for conversion quotient of formed substitutions -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionInvariant
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ExecutionInvariant
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
 
 /-!
 # Exact value-reaching results of the finite hosted definition compiler
@@ -10,6 +12,9 @@ strategy terminates. Normal results outside the value grammar require a
 separate finish profile.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions.ExecutionReflection
@@ -18,6 +23,7 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation TypedEquality TypedEquality.Normalization
 open SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 theorem head_or_value {dev : Definitions.Development} (built : Compiled dev) {initial : Tower.Tm 0}
     {current : MClosed} (represented : ExecutionInvariant.Represents built initial current) :

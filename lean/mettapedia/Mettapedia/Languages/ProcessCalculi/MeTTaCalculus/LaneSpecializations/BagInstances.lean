@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQuantifiers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQuantifiers
 
 /-!
 # The lanes' space operations as instances of one transform, under the bag observation
@@ -36,6 +38,8 @@ The matcher for remove-atom's argument is a **constant-pattern layer** (`constLa
 `constMatcher`): the argument is a value, its variables literal, compared modulo a theory. It is
 sound, complete, minimal and unitary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

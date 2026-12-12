@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticObservationNaturality
-import Mettapedia.Languages.Agda.Adequacy.StaticRetraction
-import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticObservationNaturality
+public import Mettapedia.Languages.Agda.Adequacy.StaticRetraction
+public import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
 
 /-!
 # Recursive administrative observation controls
@@ -10,6 +12,8 @@ Observation retains application order and the Abs/NoAbs distinction while
 identifying genuinely distinct empty/append representations. Unsupported
 constructors and unsupported substitution images remain outside its domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundEntryFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundEntryFacts
 
 /-!
 # Bind-any metadata at the source binding operation
@@ -8,6 +10,9 @@ source `unifyBinding`, including quoted patterns and list views. Fuel is kept
 at the source operation's original budget; normalizing an operand here does
 not silently replace that budget or assume unification completion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

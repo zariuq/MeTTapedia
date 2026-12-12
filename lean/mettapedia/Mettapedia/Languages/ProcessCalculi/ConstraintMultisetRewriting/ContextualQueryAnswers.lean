@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
 
 /-!
 # Complete symbolic answers of a finite contextual source query
@@ -26,6 +28,8 @@ This is a finite reference collect query. Its exact source-match characterizatio
 is the refinement contract for indexed or factored enumerators; the theorem
 does not prescribe materializing a Cartesian product in a native runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

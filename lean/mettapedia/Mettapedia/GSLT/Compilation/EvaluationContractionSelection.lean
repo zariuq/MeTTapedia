@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationControlSelection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationControlSelection
+import Mathlib.Data.List.Nodup
 
 /-! # Exact contraction from all applicable rule rows
 
@@ -8,6 +11,9 @@ match the corresponding Reduce control. Equal ordered tables of operational
 fields certify the result for every operand vector and every continuation.
 Multiple rules can produce the same result.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -16,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.Substitution (freeVars)
 
-private def checkFlat (r : RewriteRule) :=
+def checkFlat (r : RewriteRule) :=
   r.bindings.isNone && r.premises.isEmpty && isMatchCorrectAux r.left && isMatchCorrectAux r.right &&
     (freeVars r.right).all (fun x => (freeVars r.left).contains x)
 
@@ -26,13 +32,13 @@ private theorem flat_of_check {r : RewriteRule} (ok : checkFlat r = true) : Flat
   obtain ⟨⟨⟨⟨decl,ps⟩,left⟩,right⟩,names⟩ := ok
   exact ⟨decl,ps,left,right,fun {_} mem => names _ mem⟩
 
-private def guestRows (guest : LanguageDef) (head : String) : List (RewriteRule × Nat) :=
+def guestRows (guest : LanguageDef) (head : String) : List (RewriteRule × Nat) :=
   guest.rewrites.zipIdx.filter (fun row => possibleHead head row.1.left)
 
-private def targetRows (target : LanguageDef) (n : Layout) (sort head : String) :=
+def targetRows (target : LanguageDef) (n : Layout) (sort head : String) :=
   target.rewrites.filter (fun r => (ControlShape.first (n.reduce sort) head).admits r.left)
 
-private def liftRow (n : Layout) (sort : String) (p : RewriteRule × Nat) :=
+def liftRow (n : Layout) (sort : String) (p : RewriteRule × Nat) :=
   contractionRule n p.1 p.2 sort (n.wrapperName p.1)
 
 /-- The comparison keeps rule order, duplicate rows and the direction of

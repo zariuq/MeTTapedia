@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruence
 
 /-! # A branching transform profile with an independent GSOS interpretation
 
@@ -15,6 +17,9 @@ behaviour. It uses set-valued observations, no binders and no syntactic tests.
 Its state is actual process syntax; its constraint store is empty. The profile
 does not assert congruence for reflection or multiplicity-sensitive observers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationCompiledMust
-import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCompiledMust
+public import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
 
 /-! # Universal eventual values on visible firings of the installed Transform program
 
@@ -8,6 +10,9 @@ row; internal work may still be enabled. An infinite observation follows
 one actual firing run with infinitely many commits. The initial row and
 the last row of a finite run both count.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationCommitMust
 open FiniteTemporalEnds (Execution)

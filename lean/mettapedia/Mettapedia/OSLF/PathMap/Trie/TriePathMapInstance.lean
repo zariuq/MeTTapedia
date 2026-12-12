@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
-import Mettapedia.OSLF.PathMap.Core
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+public import Mettapedia.OSLF.PathMap.Core
 
 /-!
 # Trie PathMap Instance
@@ -24,6 +26,8 @@ trivially since `Unit` has a single value.
 - FiniteTrie.lean: `FTrie` operations
 - TrieRefinement.lean: lookup correctness theorems
 -/
+
+@[expose] public section
 
 open Mettapedia.PathMap
 

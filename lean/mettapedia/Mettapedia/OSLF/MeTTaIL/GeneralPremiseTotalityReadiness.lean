@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
 
 /-!
 # Checked readiness of complete continuation work
@@ -8,6 +10,9 @@ collection representations and typed local bindings. They are distinct from
 semantic success: a false query or freshness test is a resolved outcome.
 The finite work tree checks every branch, including branches without answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

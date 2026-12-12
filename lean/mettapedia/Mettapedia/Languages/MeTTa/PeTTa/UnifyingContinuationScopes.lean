@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingFrontierScopes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingFrontierScopes
 
 /-!
 # Variable support through the actual binding and selection continuations
@@ -7,6 +9,8 @@ The source helpers retain branch substitutions and saved bodies. Their support
 laws quantify over open terms and arbitrary pending alternatives; unification
 failure or exhaustion is never changed into an artificial successful branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

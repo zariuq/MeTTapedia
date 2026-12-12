@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromNonlinearCommutation
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.GroupTheory.Perm.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromNonlinearCommutation
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.GroupTheory.Perm.Basic
 
 /-!
 # Routed CAROM: adjoints and time-symmetric compositions
@@ -21,6 +23,9 @@ group of invertible maps.  The results concern reversibility only.  They do not
 assert numerical order, consistency, convergence, symplecticity, or that an
 arbitrary learned phase is invertible.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

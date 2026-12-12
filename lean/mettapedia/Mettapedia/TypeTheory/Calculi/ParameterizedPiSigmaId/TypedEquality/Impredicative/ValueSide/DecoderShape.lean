@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Decoding
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Decoding
 
 /-!
 # Codes and their decodings have one shape
@@ -33,6 +35,8 @@ one shape with itself by the clause of dependent pair types
 (`shape_numPair`), and the pairs of proofs `Σ (holds p) (holds q)` form a
 hereditarily total type (`shape_holdsPair`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

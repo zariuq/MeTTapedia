@@ -10,8 +10,13 @@ Main exports:
   SourceControlResourceContextAgrees,
   SpinedRepresentativeProductActivation.resources_throughAlignedContext
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSpinedSourceActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedCursorOwnershipBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSpinedSourceActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedCursorOwnershipBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologProductResourceContextBridge
 

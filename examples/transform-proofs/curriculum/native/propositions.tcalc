@@ -1,0 +1,86 @@
+(store set)
+(prefix "lesson_propositions_")
+(store-map prop)
+(store-map input)
+(store-map allows)
+(store-map literal)
+(store-map proved)
+
+(mode formula (in $formula))
+(mode lookup (in $context $name) (out $formula))
+(mode synth (in $context $proof) (out $formula))
+(mode checks (in $context $formula $proof))
+(mode sum (in $input) (out $kind $left $right))
+
+(infer atom (prop $a declared) --- (formula $a))
+(infer implication (formula $a) (formula $b) --- (formula (implies $a $b)))
+(infer conjunction (formula $a) (formula $b) --- (formula (and $a $b)))
+(infer disjunction (formula $a) (formula $b) --- (formula (or $a $b)))
+
+(infer nearest --- (lookup (bind $v $a $outer) $v $a))
+(infer farther
+  (check (/= $w $v))
+  (lookup $outer $v $a)
+  -------------------------------------
+  (lookup (bind $w $b $outer) $v $a))
+(infer hypothesis (lookup $g $h $a) --- (synth $g $h $a))
+(infer use (lookup $g $h $a) --- (synth $g (use $h) $a))
+(infer application
+  (synth $g $f (implies $a $b))
+  (checks $g $a $x)
+  ---------------------------------
+  (synth $g (apply $f $x) $b))
+(infer first (synth $g $p (and $a $b)) --- (synth $g (fst $p) $a))
+(infer second (synth $g $p (and $a $b)) --- (synth $g (snd $p) $b))
+
+(infer inferred (synth $g $p $a) --- (checks $g $a $p))
+(infer abstraction
+  (checks (bind $h $a $g) $b $p)
+  --------------------------------------------
+  (checks $g (implies $a $b) (intro $h $p)))
+(infer pair
+  (checks $g $a $p)
+  (checks $g $b $q)
+  -----------------------------------------
+  (checks $g (and $a $b) (pair $p $q)))
+(infer left (checks $g $a $p) --- (checks $g (or $a $b) (inl $p)))
+(infer right (checks $g $b $q) --- (checks $g (or $a $b) (inr $q)))
+(infer branches
+  (synth $g $p (or $a $b))
+  (checks (bind $h $a $g) $c $l)
+  (checks (bind $k $b $g) $c $r)
+  ----------------------------------------------
+  (checks $g $c (either $p $h $l $k $r)))
+(infer contradiction
+  (allows false-elimination $bottom)
+  (checks $g $bottom $p)
+  ---------------------------------
+  (checks $g $a (abort $p)))
+
+(admit check-claim
+  (read (claim $name $formula $proof))
+  (formula $formula)
+  (checks empty $formula $proof)
+  (absent (proved $name $_value))
+  -----------------------------------------
+  (proved $name (certified $formula $proof)))
+
+(infer boolean-evidence
+  (input $v (sumbool $a $b))
+  --------------------------------
+  (sum $v sumbool $a $b))
+(infer propositional-evidence
+  (input $v (or $a $b))
+  --------------------------------
+  (sum $v or $a $b))
+(admit split-to-data
+  (read (pick $name $v $type $a $b))
+  (sum $v $kind $l $r)
+  (formula $l)
+  (formula $r)
+  (allows $kind eliminate-to-data)
+  (literal $a $type)
+  (literal $b $type)
+  (absent (proved $name $_value))
+  ----------------------------------------------------------------
+  (proved $name (certified (returns $type) (case $kind $v $a $b))))

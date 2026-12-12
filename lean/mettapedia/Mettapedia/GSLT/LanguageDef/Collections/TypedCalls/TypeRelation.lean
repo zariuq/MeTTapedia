@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates
+import all Init.Data.Repr
 
 /-!
 # PeTTa's type relation, with multiplicity
@@ -61,6 +64,9 @@ finite (SWI-Prolog unifies without the occurs check), and repeated identical
 rows are one declaration (`TypedCalls.Protocol`), where SWI's `get-type`
 counts every row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeAggregationPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeAggregationPortfolio
 
 /-! Raw-input refusal and observation controls for a renamed mode region. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

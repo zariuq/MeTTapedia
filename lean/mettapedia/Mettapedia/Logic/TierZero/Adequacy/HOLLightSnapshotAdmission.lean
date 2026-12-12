@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotData
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteAdmissionTables
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextTable
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotData
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteAdmissionTables
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextTable
 
 /-!
 # One original local admission computes every successor snapshot projection
@@ -11,6 +13,9 @@ context table, real source entry/catalog and canonical metadata together.
 The old source history is not replayed. Logical source authority still comes
 from the actual selected protected premise occurrences of the physical step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

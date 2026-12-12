@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Bisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Bisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
 
 /-!
 # The placement by instantiation against the placement by the `react` former
@@ -38,6 +40,9 @@ store of the `react` placement's placement that represents the same process (`no
 * `quote_drop_of_bound_name`: on `@(*y)!(0)`, also outside the sealed carrier, instantiation and
   the calculus's substitution agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.KnowledgeSubstitution
-import Mettapedia.TypeTheory.BubbleTypingAlgorithmic
+module
+
+public import Mettapedia.TypeTheory.KnowledgeSubstitution
+public import Mettapedia.TypeTheory.BubbleTypingAlgorithmic
 
 /-!
 # Knowledge in solved form: a definition is an instantiation that has not been carried out
@@ -34,6 +36,8 @@ products gives one term two types that the frame does not convert
   definition is decided by the normal forms of the instances, types are unique up to it, and the
   knowledge works together with the declared steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

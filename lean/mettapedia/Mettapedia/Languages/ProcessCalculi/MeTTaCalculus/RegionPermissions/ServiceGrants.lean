@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Tactic
-import Mettapedia.Machines.Kernel.Delegation
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Machines.Kernel.Delegation
 
 /-!
 # Grant lineages in the space service: rights attenuate, restrictions must be inherited
@@ -56,6 +58,8 @@ Both have the shape "authority reaches only along passes from a genesis", but ne
 relation is an instance of the other; one delegation core for both would take the condition for a
 pass as a parameter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

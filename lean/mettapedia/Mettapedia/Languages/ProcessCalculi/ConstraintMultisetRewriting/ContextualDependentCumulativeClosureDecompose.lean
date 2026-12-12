@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureFirst
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureFirst
 
 /-!
 # Closure of the cumulative round: R99's decomposition round, reduced to two rules
@@ -10,6 +12,9 @@ then R75's worklist round (`ContextualDependentDecisiveFragment.fullRound_eq`). 
 (`firstRule_stable`), and refutations offer no update, so the round keeps the class wherever the decomposition of
 local applications and the worklist round do (`decomposeRound_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

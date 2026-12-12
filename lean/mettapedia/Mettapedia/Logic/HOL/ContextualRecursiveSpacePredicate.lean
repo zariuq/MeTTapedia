@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.GeneratedFamilyPredicate
+module
+
+public import Mettapedia.Logic.HOL.GeneratedFamilyPredicate
 
 /-!
 # Recursive-space predicates with open constructor and guard parameters
@@ -8,6 +10,8 @@ positive-code compiler supplies monotonicity and fixed-point proofs; the
 closed signature is recovered by an exact code comparison. Substitution acts
 on every open operation, including beneath the constructor and slot binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
-import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+public import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
 
 /-!
 # Representation changes of the owned Need machine
@@ -10,6 +12,9 @@ with the language-local specification entails commutation of the actual machine
 transition and bounded execution, including faults, resampling and duplicate
 alternatives. No logical validity or effect erasure follows from these laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -824,9 +829,9 @@ theorem allocate?_historyEncodable
 
 namespace HistoryControls
 
-private def cell : CellId := ⟨13, [], 0, 0⟩
+def cell : CellId := ⟨13, [], 0, 0⟩
 
-private def history : List (HeapUpdate Nat Nat Unit) :=
+def history : List (HeapUpdate Nat Nat Unit) :=
   [.cache cell (.value 7), .cache cell (.evaluating 9), .allocate cell 1]
 
 theorem complete_records_keep_all_updates :

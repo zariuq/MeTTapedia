@@ -1,4 +1,6 @@
-import Mettapedia.Languages.TransitionSystem.Contexts
+module
+
+public import Mettapedia.Languages.TransitionSystem.Contexts
 
 /-!
 # Extending a transition table at one state
@@ -19,6 +21,9 @@ So bisimilarity is preserved along a map that adds behaviour.  What such a
 map does to traces is a separate matter, taken up where a pivot extension is
 exhibited.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

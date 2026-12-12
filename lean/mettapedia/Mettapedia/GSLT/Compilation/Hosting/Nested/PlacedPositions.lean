@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
 
 /-!
 # Positions in a placed world
@@ -20,6 +22,9 @@ next, up to the order of worlds. Erasing the locations makes it a position in th
 * **A location names one world** (`Holds.unique`): when the locations of a placed world are distinct, the worlds at
   two positions with one location are one world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

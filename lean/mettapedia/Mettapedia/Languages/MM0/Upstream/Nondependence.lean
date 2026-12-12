@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.Support
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Support
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # MM0 support is a bound on dependence
@@ -25,6 +27,8 @@ other coordinate fixed. When the support misses that index, the denotation is
 unchanged, so it factors through the one-point shadow that keeps nothing
 about the forgotten value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

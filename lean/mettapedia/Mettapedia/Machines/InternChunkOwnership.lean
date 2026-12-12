@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Disposal through allocated chunk owners
@@ -21,6 +23,8 @@ by the native writer mutex and lifetime contract. C allocation layout, atomic
 publication, absence of concurrent disposal and pointer validity retain their
 native qualification obligations; this is not formal verification of C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.InternChunkOwnership

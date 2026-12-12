@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragment
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimplePredicateSyntaxRegression
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragment
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimplePredicateSyntaxRegression
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBinderOperationSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBinderOperationSubstitution
 
 /-!
 # Substitution of actual authored rule instantiation
@@ -8,6 +10,9 @@ its checked dependency arguments and the original scoped assignment. It
 covers binders, explicit substitution and ordered residual collection
 expansion. Ordinary binder elimination has a proved substitution square.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

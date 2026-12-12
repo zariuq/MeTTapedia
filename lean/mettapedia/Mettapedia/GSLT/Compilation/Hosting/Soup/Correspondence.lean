@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Bisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Decision
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
-import Mettapedia.GSLT.Compilation.Hosting.Measures
-import Mettapedia.GSLT.Core.Reducts
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Bisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Decision
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
+public import Mettapedia.GSLT.Core.Reducts
 
 /-!
 # The compiled reflective calculus, hosted
@@ -39,6 +41,9 @@ processes, a step between two classes when members take a step). The target is t
   an admitted firing of a reaction's rule takes one occurrence per member it takes, reads none, and those occurrences are gone
   from its result (`Hosting.taken_not_mem_result`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

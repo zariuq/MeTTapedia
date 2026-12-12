@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseSelection
 
 /-!
 # Case source entry and its ready selection boundary
@@ -8,6 +10,9 @@ existing invocation goal with the authored arm table retained as data.
 Selection commits to a pattern before scheduling its original body. These
 two local operations are adapters for the existing scope owner, not drivers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

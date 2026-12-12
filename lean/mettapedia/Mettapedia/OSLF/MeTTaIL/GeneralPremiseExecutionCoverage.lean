@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseContinuationSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCursor
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseContinuationSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCursor
 
 /-!
 # Semantic coverage of actual suspended premise execution
@@ -11,6 +13,9 @@ independent meaning of its continuation. Every actual transition preserves
 each denoted answer. Finite drainage therefore yields semantic completeness
 for declaration-stratified premise derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

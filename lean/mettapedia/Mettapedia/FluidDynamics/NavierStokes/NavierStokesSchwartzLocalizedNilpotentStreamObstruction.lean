@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesNilpotentShearObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesNilpotentShearObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
 
 /-!
 # Localized Nilpotent Stream Obstruction
@@ -15,6 +17,8 @@ pressure-residual curl at the origin is still the nilpotent one.
 This is an obstruction for a concrete localized nonzero divergence-free
 Schwartz candidate.  It does not claim an exact nonzero Navier-Stokes solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

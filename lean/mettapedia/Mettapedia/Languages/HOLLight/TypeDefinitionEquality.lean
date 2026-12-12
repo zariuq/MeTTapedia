@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.DefinitionAdapters
-import Mettapedia.Languages.HOLLight.EqualityExpansion
-import Mettapedia.Languages.OpenTheory.CheckedSourceTheorem
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionAdapters
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
+public import Mettapedia.Languages.OpenTheory.CheckedSourceTheorem
 
 /-!
 # Equality reflection through witnessed HOL Light type definitions
@@ -11,6 +13,9 @@ capture-avoiding substitution and retain the existence theorem's dependencies.
 The local proof blocks consume these stored equations; they do not introduce
 them as axioms or replace the preceding existence proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

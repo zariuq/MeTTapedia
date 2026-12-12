@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ClosedFunctorNativeReadout
+module
+
+public import Mettapedia.CategoryTheory.ClosedFunctorNativeReadout
 
 /-!
 # Product components of a calibrated closed interpretation square
@@ -8,6 +10,8 @@ product object. Its projections and arbitrary supplied pairs then give the
 same canonical native square. Ordinary local arrow readings are transported
 through the actual natural isomorphism without choosing new callbacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

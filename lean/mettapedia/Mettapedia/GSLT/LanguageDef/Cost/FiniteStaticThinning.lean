@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeThinning
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeThinning
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
 
 /-!
 # Typed insertion of finite-profile static source terms
@@ -9,6 +11,9 @@ then embeds its ambient variables into an arbitrary mixed target context.
 This constructs the typing prerequisite for retained region insertion. It
 does not claim a reflective support action or a retained normalization law.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax

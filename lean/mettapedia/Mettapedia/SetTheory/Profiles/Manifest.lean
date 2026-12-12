@@ -1,13 +1,22 @@
-import Lean.Data.Json
-import Lean.Elab.Command
-import Lean.Meta
-import Lean.Util.CollectAxioms
-import Mettapedia.GSLT.Distinction.RouteGrades
-import Mettapedia.GSLT.Logic.ConstructiveModalStrength
-import Mettapedia.Logic.KernelFoundationManifest
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ClassicalHypersetCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HypersetLogicalStrength
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.SetIndexedAntiFoundation
+module
+
+public import Lean.Data.Json
+public import Lean.Elab.Command
+public import Lean.Meta
+public import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json
+public meta import Lean.Elab.Command
+public meta import Lean.Meta
+public meta import Lean.Util.CollectAxioms
+public import Mettapedia.GSLT.Distinction.RouteGrades
+public import Mettapedia.GSLT.Logic.ConstructiveModalStrength
+public import Mettapedia.Logic.KernelFoundationManifest
+public meta import Mettapedia.Logic.KernelFoundationManifest
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ClassicalHypersetCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HypersetLogicalStrength
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.SetIndexedAntiFoundation
+-- decide evaluates Name.beq and Array.find? over profileAttachments
+import all Init.Prelude
 
 /-!
 # Profile ledgers joined to the checked foundation manifest
@@ -30,6 +39,8 @@ profile. The classical collection development is a model of that profile on
 the material carrier. Material infinity and set-indexed decoration are
 Choice0 models. No foundation is selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,6 +112,17 @@ theorem substitution_commutes (valuation : Nat → Prop) (σ : Nat → Formula)
 /-- The reading of falsity is falsity. -/
 theorem falsity_preserved (valuation : Nat → Prop) :
     denote valuation .falsity ↔ False := Iff.rfl
+
+end Mettapedia.SetTheory.Profiles.Manifest
+
+end
+
+public meta section
+
+namespace Mettapedia.SetTheory.Profiles.Manifest
+
+open Lean Elab Command Meta
+open Mettapedia.Logic.KernelFoundationManifest
 
 /-! ## Classification -/
 
@@ -529,38 +551,43 @@ structure MathematicalCensus where
   safeMathematicalDeclarations : Nat
   checkedBodies : Nat
 
-private def jsonString (value : Json) (field : String) : MetaM String := do
+protected def jsonString (value : Json) (field : String) : MetaM String := do
   match value.getObjValAs? String field with
   | .ok text => return text
   | .error err => throwError "{field}: {err}"
+open Mettapedia.SetTheory.Profiles.Manifest (jsonString)
 
-private def jsonBool (value : Json) (field : String) : MetaM Bool := do
+protected def jsonBool (value : Json) (field : String) : MetaM Bool := do
   match value.getObjValAs? Bool field with
   | .ok flag => return flag
   | .error err => throwError "{field}: {err}"
+open Mettapedia.SetTheory.Profiles.Manifest (jsonBool)
 
-private def jsonNat (value : Json) (field : String) : MetaM Nat := do
+protected def jsonNat (value : Json) (field : String) : MetaM Nat := do
   match value.getObjValAs? Nat field with
   | .ok count => return count
   | .error err => throwError "{field}: {err}"
+open Mettapedia.SetTheory.Profiles.Manifest (jsonNat)
 
-private def jsonArray (value : Json) (field : String) : MetaM (Array Json) := do
+protected def jsonArray (value : Json) (field : String) : MetaM (Array Json) := do
   match value.getObjVal? field with
   | .ok (.arr items) => return items
   | .ok other => throwError "{field} has shape {other}"
   | .error err => throwError "{field}: {err}"
+open Mettapedia.SetTheory.Profiles.Manifest (jsonArray)
 
-private def runtimeCounterpartText (summary : Json) : MetaM (Option String) := do
+protected def runtimeCounterpartText (summary : Json) : MetaM (Option String) := do
   match summary.getObjVal? "runtimeCounterpart" with
   | .ok .null => return none
   | .ok (.str parent) => return some parent
   | .ok other => throwError "runtimeCounterpart has shape {other}"
   | .error err => throwError "runtimeCounterpart: {err}"
+open Mettapedia.SetTheory.Profiles.Manifest (runtimeCounterpartText)
 
 /-- A ledger row is a safe mathematical declaration.
 Inductive profiles are kernel typing, not checked bodies.
 A runtime counterpart on that row would be a second entry, not this body. -/
-private def requireSafeMathematical (name : Name) (summary : Json) : MetaM Unit := do
+protected def requireSafeMathematical (name : Name) (summary : Json) : MetaM Unit := do
   let role ← jsonString summary "checkingRole"
   let body ← jsonBool summary "hasCheckedBody"
   let unsafeFlag ← jsonBool summary "unsafe"
@@ -573,12 +600,14 @@ private def requireSafeMathematical (name : Name) (summary : Json) : MetaM Unit 
   if role != "checkedBody" && role != "kernelInductiveTyping" &&
       role != "primitiveAxiom" && role != "kernelQuotientPrimitive" then
     throwError "{name} has checkingRole {role}"
+open Mettapedia.SetTheory.Profiles.Manifest (requireSafeMathematical)
 
 /-- The safe definition named by runtime-counterpart metadata has a checked body. -/
-private def requireCheckedBody (name : Name) (summary : Json) : MetaM Unit := do
+protected def requireCheckedBody (name : Name) (summary : Json) : MetaM Unit := do
   requireSafeMathematical name summary
   if (← jsonString summary "checkingRole") != "checkedBody" then
     throwError "{name} has no checked body"
+open Mettapedia.SetTheory.Profiles.Manifest (requireCheckedBody)
 
 /-- The manifest command checks these flags against `collectAxioms` and schema 2. -/
 def checkProfileLedger : MetaM MathematicalCensus := do
@@ -658,10 +687,11 @@ def checkProfileLedger : MetaM MathematicalCensus := do
     throwError "checked bodies {bodies} exceed safe mathematical declarations {safe}"
   return { safeMathematicalDeclarations := safe, checkedBodies := bodies }
 
-private def binderJson (binder : Name) (typeText : String) : Json :=
+protected def binderJson (binder : Name) (typeText : String) : Json :=
   Json.mkObj [("name", .str binder.toString), ("type", .str typeText)]
+open Mettapedia.SetTheory.Profiles.Manifest (binderJson)
 
-private def renderedTelescope (name : Name) : MetaM (Array (Name × String)) := do
+protected def renderedTelescope (name : Name) : MetaM (Array (Name × String)) := do
   let info ← getConstInfo name
   forallTelescope info.type fun binders _body => do
     binders.mapM fun binder => do
@@ -670,8 +700,9 @@ private def renderedTelescope (name : Name) : MetaM (Array (Name × String)) := 
       let typeText ← withOptions (fun options => options.setBool `pp.all true) do
         return (← ppExpr binderType).pretty
       return (binderName, typeText)
+open Mettapedia.SetTheory.Profiles.Manifest (renderedTelescope)
 
-private def classificationJson (item : Attachment) : Json :=
+protected def classificationJson (item : Attachment) : Json :=
   Json.mkObj [
     ("declaration", .str item.declaration.toString),
     ("evidence", .str (reprStr item.evidence)),
@@ -684,6 +715,7 @@ private def classificationJson (item : Attachment) : Json :=
     ("requiresUniverseParameter", .bool item.requiresUniverseParameter),
     ("note", .str item.note)
   ]
+open Mettapedia.SetTheory.Profiles.Manifest (classificationJson)
 
 /-- The partial runtime entry is refused by `declarationManifest` and kept out
 of the safe mathematical count. Its counterpart string is metadata. -/
@@ -844,3 +876,5 @@ elab "#profile_ledger_refuse_fake" : command => do
 #profile_ledger_refuse_fake
 
 end Mettapedia.SetTheory.Profiles.Manifest
+
+end

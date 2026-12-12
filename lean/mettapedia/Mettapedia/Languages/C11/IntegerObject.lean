@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerBits
+module
+
+public import Mettapedia.Languages.C11.IntegerBits
 
 /-!
 # Integer object bytes under an explicit layout and padding policy
@@ -18,6 +20,8 @@ indeterminate bytes, effective types, alignment and volatile effects remain
 in the memory/source layer. Other bit-position and padding policies need
 their own implementation profiles.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

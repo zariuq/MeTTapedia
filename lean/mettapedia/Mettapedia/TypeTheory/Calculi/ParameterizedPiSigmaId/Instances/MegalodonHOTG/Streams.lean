@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Lists
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Lists
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Lists
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+@[expose] public section
 
 /-!
 # A stream over a set, by an equation that calls itself
@@ -209,7 +215,7 @@ noncomputable def observeSet : ℕ → ZFSet.{u} → ZFSet.{u}
   | k + 1, s => observeSet k (stailSet s)
 
 theorem observeSet_succ (k : ℕ) (s : ZFSet.{u}) :
-    observeSet (k + 1) s = observeSet k (stailSet s) := rfl
+    observeSet (k + 1) s = observeSet k (stailSet s) := by exact Eq.refl _
 
 /-- Shifting a stream `k` times and reading the first element is reading the function at the
 numeral `k`. -/
@@ -235,7 +241,7 @@ noncomputable def tailSet : ℕ → ZFSet.{u} → ZFSet.{u}
   | k + 1, s => stailSet (tailSet k s)
 
 theorem tailSet_succ (k : ℕ) (s : ZFSet.{u}) :
-    tailSet (k + 1) s = stailSet (tailSet k s) := rfl
+    tailSet (k + 1) s = stailSet (tailSet k s) := by exact Eq.refl _
 
 /-- Shifting first and then `k` times is the same stream as shifting `k` times and then once. -/
 theorem tailSet_stail (k : ℕ) (s : ZFSet.{u}) :
@@ -486,19 +492,19 @@ section Declared
 omit [LevelOrder L]
 
 /-- `Stream` is declared at `set → set`. -/
-theorem streamDecls_stream : streamDecls L streamN = some streamType := rfl
+theorem streamDecls_stream : streamDecls L streamN = some streamType := by exact Eq.refl _
 
 /-- `scons` is declared at its type. -/
-theorem streamDecls_scons : streamDecls L sconsN = some sconsType := rfl
+theorem streamDecls_scons : streamDecls L sconsN = some sconsType := by exact Eq.refl _
 
 /-- `shead` is declared at its type. -/
-theorem streamDecls_shead : streamDecls L sheadN = some sheadType := rfl
+theorem streamDecls_shead : streamDecls L sheadN = some sheadType := by exact Eq.refl _
 
 /-- `stail` is declared at its type. -/
-theorem streamDecls_stail : streamDecls L stailN = some stailType := rfl
+theorem streamDecls_stail : streamDecls L stailN = some stailType := by exact Eq.refl _
 
 /-- `iter` is declared at its type. -/
-theorem streamDecls_iter : streamDecls L iterN = some iterType := rfl
+theorem streamDecls_iter : streamDecls L iterN = some iterType := by exact Eq.refl _
 
 /-- The equation of `shead` on `scons` is one of the family's equations. -/
 theorem sheadScons_member : sheadScons L ∈ streamEquations L :=
@@ -551,19 +557,19 @@ noncomputable def streamValues : DeclName → ZFSet.{u} := fun c =>
   (tableLookup (streamValueTable all) c).getD ∅
 
 /-- The value of `Stream`. -/
-theorem streamValues_stream : streamValues all streamN = streamValue all := rfl
+theorem streamValues_stream : streamValues all streamN = streamValue all := by exact Eq.refl _
 
 /-- The value of `scons`. -/
-theorem streamValues_scons : streamValues all sconsN = sconsValue all := rfl
+theorem streamValues_scons : streamValues all sconsN = sconsValue all := by exact Eq.refl _
 
 /-- The value of `shead`. -/
-theorem streamValues_shead : streamValues all sheadN = sheadValue all := rfl
+theorem streamValues_shead : streamValues all sheadN = sheadValue all := by exact Eq.refl _
 
 /-- The value of `stail`. -/
-theorem streamValues_stail : streamValues all stailN = stailValue all := rfl
+theorem streamValues_stail : streamValues all stailN = stailValue all := by exact Eq.refl _
 
 /-- The value of `iter`. -/
-theorem streamValues_iter : streamValues all iterN = iterValue all := rfl
+theorem streamValues_iter : streamValues all iterN = iterValue all := by exact Eq.refl _
 
 /-- `iter` at a set, a function on that set and an element is the stream of iterates. -/
 theorem iterValue_at {A f a : ZFSet.{u}} (hA : A ∈ all)
@@ -881,9 +887,9 @@ theorem iter_seeds_distinct
   have reads : Reads (L := L) carrierCode.{u} consts :=
     fun _ declared => familyConsts_declared declared
   have same := CDerivable.sound_equality model derived ρ sat
-  have ρ2 : ρ 2 = A := rfl
-  have ρ1 : ρ 1 = a0 := rfl
-  have ρ0 : ρ 0 = a1 := rfl
+  have ρ2 : ρ 2 = A := by exact Eq.refl _
+  have ρ1 : ρ 1 = a0 := by exact Eq.refl _
+  have ρ0 : ρ 0 = a1 := by exact Eq.refl _
   have idFun : ev heads consts idOn ρ = traceLam (graph A (fun x => x)) := by
     unfold idOn
     simp only [ev, ρ2, extend_zero]
@@ -1261,15 +1267,15 @@ def sub3 (x0 x1 x2 : Tm (Head L) n) : Sub (Head L) 3 n :=
 
 omit [LevelOrder L] in
 /-- The first substituted term. -/
-theorem sub3_zero (x0 x1 x2 : Tm (Head L) n) : sub3 x0 x1 x2 0 = x0 := rfl
+theorem sub3_zero (x0 x1 x2 : Tm (Head L) n) : sub3 x0 x1 x2 0 = x0 := by exact Eq.refl _
 
 omit [LevelOrder L] in
 /-- The second substituted term. -/
-theorem sub3_one (x0 x1 x2 : Tm (Head L) n) : sub3 x0 x1 x2 1 = x1 := rfl
+theorem sub3_one (x0 x1 x2 : Tm (Head L) n) : sub3 x0 x1 x2 1 = x1 := by exact Eq.refl _
 
 omit [LevelOrder L] in
 /-- The third substituted term. -/
-theorem sub3_two (x0 x1 x2 : Tm (Head L) n) : sub3 x0 x1 x2 2 = x2 := rfl
+theorem sub3_two (x0 x1 x2 : Tm (Head L) n) : sub3 x0 x1 x2 2 = x2 := by exact Eq.refl _
 
 /-- One use of the third equation, on erasures. -/
 theorem iter_reduces (A f a : Tm (Head L) n) :
@@ -1499,9 +1505,9 @@ theorem iterList_no_setModel (consts : DeclName → ZFSet.{u + 1})
     intro ρ' sat'
     simpa only [CTm.ids, CTm.subst_ids, ev] using sat' i
   have eqv := model.steps step required holds ρ sat
-  have ρ2 : ρ 2 = A := rfl
-  have ρ1 : ρ 1 = idFun := rfl
-  have ρ0 : ρ 0 = a := rfl
+  have ρ2 : ρ 2 = A := by exact Eq.refl _
+  have ρ1 : ρ 1 = idFun := by exact Eq.refl _
+  have ρ0 : ρ 0 = a := by exact Eq.refl _
   have happ : ev heads consts (.app (.var 1) (.var 0)) ρ = a := by
     show traceApp (ρ 1) (ρ 0) = a
     rw [ρ1, ρ0]
@@ -1557,3 +1563,5 @@ end ListsLoop
 end Streams
 end MegalodonHOTG
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation
+
+end

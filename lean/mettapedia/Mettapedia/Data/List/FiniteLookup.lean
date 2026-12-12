@@ -1,5 +1,7 @@
-import Mettapedia.Data.Fin.OptionSequence
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Data.Fin.OptionSequence
+public import Mathlib.Data.List.Basic
 
 /-!
 # Compiling a finite family of lookups to list positions
@@ -14,6 +16,8 @@ occurrence identity matters.
 row retains its source position, even when an earlier row is refused. Its
 lookup theorem identifies the exact source row and compiler result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

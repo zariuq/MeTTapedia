@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLExactSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncodingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLExactSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncodingControls
 
 /-! # Loaded exactness accepts normalization and rejects a strict extension
 
@@ -8,6 +10,9 @@ Removing a duplicate equation preserves every solution. Adding the equation
 is not exact: the identity substitution distinguishes the stores.
 The naturals are object-term labels in this frame, not fixed arithmetic values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

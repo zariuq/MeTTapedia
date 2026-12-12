@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedAppend
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedAppend
+-- Kernel replay compares constant names, so decide must unfold Lean.Name.beq from Init.Prelude.
+import all Init.Prelude
 
 /-!
 # The joined theorem: a formed source program, compiled, executed, and certified by its own run
@@ -66,6 +70,8 @@ The readout of a history (`unifierReadout`) runs the unifier with a stated fuel.
 unifier's need the store has no answer: the projection's store has none at fuel 7 and is checked
 at fuel 8 (`incomplete_checking_grants_no_authority`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

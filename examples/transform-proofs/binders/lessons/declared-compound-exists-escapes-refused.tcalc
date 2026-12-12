@@ -1,0 +1,4 @@
+; The claim of lean03-exists-elim-refused with (p n) declared as one proposition. Refused.
+(prop (p n))
+(claim exists-escapes (implies (exists n (p n)) (p n))
+  (intro h (open h n hn hn)))

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveBindingDomain
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveBindingDomain
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Source-derived finite output domains for conjunctive regions
@@ -10,6 +12,8 @@ reads bound slots only; it does not invent a default for an unbound variable.
 The output catalogue is a semantic enclosure, not a runtime grounding plan,
 an answer bag, or a claim of globally minimal storage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

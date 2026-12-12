@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrderPart2
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrderPart2
 
 /-!
 # VectorCalculusR3FirstOrder

@@ -1,0 +1,11 @@
+; Two uses of one stored equation share the caller, not the private result.
+(= (open-port $caller) (piece (pair $local $local) $caller))
+(= (can-finish $caller $expected)
+   (let $one (open-port $caller)
+     (let $two (open-port $caller)
+       (unify (ports $one $two) $expected yes no))))
+!(can-finish $caller (ports (piece (pair left left) origin) (piece (pair right right) origin)))
+!(can-finish $caller (ports (piece (pair left right) origin) (piece (pair right right) origin)))
+!(can-finish $caller (ports (piece (pair left left) origin) (piece (pair right right) other)))
+!(let $one (open-port $caller)
+   (unify (ports $one $one) (ports (piece (pair left left) origin) (piece (pair right right) origin)) yes no))

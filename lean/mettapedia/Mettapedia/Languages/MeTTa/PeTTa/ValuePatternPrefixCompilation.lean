@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
-import Mettapedia.GSLT.LanguageDef.MatchDecisionPrefixObservationCompilation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionPrefixObservationCompilation
 
 /-! # Shared descriptor prefixes, checked for the candidate being indexed
 A trie's *paths* can be shared by the whole catalogue. A cached pattern
 observation belongs to one source occurrence and its current authority.
 Below a blocked node the empty key is absorbing. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes.Prefixes
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

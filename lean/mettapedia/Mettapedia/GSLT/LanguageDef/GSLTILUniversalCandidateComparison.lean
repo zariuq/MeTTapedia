@@ -1,27 +1,32 @@
-import Mettapedia.GSLT.Core.GeneratedTwoCellUniversal
-import Mettapedia.GSLT.Core.AtomicCertifiedBatchFamily
-import Mettapedia.GSLT.Core.AtomicDeferredDisposition
-import Mettapedia.GSLT.Core.ObservationResidualDisposition
-import Mettapedia.GSLT.Core.ObservationScopeCompletion
-import Mettapedia.GSLT.Core.SearchStreamProductivity
-import Mettapedia.GSLT.Dynamics.SpaceExecutionClosureBoundary
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
-import Mettapedia.GSLT.LanguageDef.DialectGluingMorphisms
-import Mettapedia.GSLT.LanguageDef.GSLTILAtomicRouteCommit
-import Mettapedia.GSLT.LanguageDef.GSLTILContextualDeltaRouteBridge
-import Mettapedia.GSLT.LanguageDef.GSLTILDisplayedRouteValuation
-import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
-import Mettapedia.GSLT.LanguageDef.GSLTILFundedContextualCommit
-import Mettapedia.GSLT.LanguageDef.GSLTILFundedRouteWaveCommit
-import Mettapedia.GSLT.LanguageDef.GSLTILObserverRelativeControl
-import Mettapedia.GSLT.LanguageDef.GSLTILProofSearchInstitutionBridge
-import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteBridge
-import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteStreamPresentation
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteFootprintWaveAdmission
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteRebaseBoundary
-import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
-import Mettapedia.GSLT.LanguageDef.GSLTILUniversalStructure
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.Core.GeneratedTwoCellUniversal
+public import Mettapedia.GSLT.Core.AtomicCertifiedBatchFamily
+public import Mettapedia.GSLT.Core.AtomicDeferredDisposition
+public import Mettapedia.GSLT.Core.ObservationResidualDisposition
+public import Mettapedia.GSLT.Core.ObservationScopeCompletion
+public import Mettapedia.GSLT.Core.SearchStreamProductivity
+public import Mettapedia.GSLT.Dynamics.SpaceExecutionClosureBoundary
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+public import Mettapedia.GSLT.LanguageDef.DialectGluingMorphisms
+public import Mettapedia.GSLT.LanguageDef.GSLTILAtomicRouteCommit
+public import Mettapedia.GSLT.LanguageDef.GSLTILContextualDeltaRouteBridge
+public import Mettapedia.GSLT.LanguageDef.GSLTILDisplayedRouteValuation
+public import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
+public import Mettapedia.GSLT.LanguageDef.GSLTILFundedContextualCommit
+public import Mettapedia.GSLT.LanguageDef.GSLTILFundedRouteWaveCommit
+public import Mettapedia.GSLT.LanguageDef.GSLTILObserverRelativeControl
+public import Mettapedia.GSLT.LanguageDef.GSLTILProofSearchInstitutionBridge
+public import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteBridge
+public import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteStreamPresentation
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteFootprintWaveAdmission
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteRebaseBoundary
+public import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
+public import Mettapedia.GSLT.LanguageDef.GSLTILUniversalStructure
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

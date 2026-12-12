@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureNativeInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureNativeInterpretation
 
 /-!
 # Complete native readout of the closure's unique quantifier arrows
@@ -9,6 +11,9 @@ finite-stage named operator therefore has its independently supplied native
 classifier readout. Complete-operation uniqueness compares it with the
 closure quantifier, retaining the full mapped arrow and both endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

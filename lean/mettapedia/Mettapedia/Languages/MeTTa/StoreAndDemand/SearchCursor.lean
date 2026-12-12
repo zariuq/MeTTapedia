@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Machines.StoreAndDemand.FirstAnswer
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Machines.StoreAndDemand.FirstAnswer
 
 /-!
 # The search-model consumer is an instance of first-answer demand
@@ -10,6 +12,8 @@ first consumer agrees with `Search.once`, including the world left by an answerl
 producer. One counted request here may encompass many internal search steps; it
 does not assert constant matching work or a native fuel correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

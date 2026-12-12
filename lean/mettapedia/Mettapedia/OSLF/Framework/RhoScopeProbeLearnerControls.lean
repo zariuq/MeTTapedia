@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeProbeControls
-import Mettapedia.OSLF.Framework.RhoScopeProbeIdentification
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeProbeControls
+public import Mettapedia.OSLF.Framework.RhoScopeProbeIdentification
 
 /-!
 # Actual scope response revision and silent-round controls
@@ -9,6 +11,9 @@ the distinct output-bearing candidate from a two-name prior. The surviving
 candidate is the actual supplied name. At insufficient funding the same
 round leaves the whole prior unchanged, even though delivery occurred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ProtocolModuloEquations
+module
+
+public import Mettapedia.GSLT.Dynamics.ProtocolModuloEquations
 
 /-!
 # Canonical representatives of a one-step quotient
@@ -13,6 +15,9 @@ classes. The underlying modulo-equations occurrences still retain
 raw receipts. Neither their multiplicity nor the order of a selection
 policy is inferred from endpoint equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,21 +140,21 @@ theorem merge_identifies_fork (stateEquations : Setoid State)
 
 namespace Controls
 
-private inductive StateCase where
+inductive StateCase where
   | normal | alternate | done
 
-private def normalize : StateCase → StateCase
+def normalize : StateCase → StateCase
   | .alternate => .normal
   | state => state
 
-private def equationsCase : Setoid StateCase := Setoid.ker normalize
+def equationsCase : Setoid StateCase := Setoid.ker normalize
 
-private def formsCase : NormalForms equationsCase where
+def formsCase : NormalForms equationsCase where
   normal := normalize
   sound state := by cases state <;> rfl
   same := id
 
-private inductive OnlyAlternate : StateCase → StateCase → Type
+inductive OnlyAlternate : StateCase → StateCase → Type
   | step : OnlyAlternate .alternate .done
 
 /-- Correct static representatives do not ensure an exact transition rule. -/
@@ -161,7 +166,7 @@ theorem omitted_redex_loses_a_successor :
   · rintro ⟨result, ⟨impossible⟩, _⟩
     cases impossible
 
-private inductive BothRepresentatives : StateCase → StateCase → Type
+inductive BothRepresentatives : StateCase → StateCase → Type
   | fromNormal : BothRepresentatives .normal .done
   | fromAlternate : BothRepresentatives .alternate .done
 
@@ -173,10 +178,10 @@ theorem completed_representatives_have_exact_successors :
     rintro _ _ ⟨raw⟩
     cases raw <;> exact ⟨.done, ⟨.fromNormal⟩, rfl⟩)
 
-private inductive Fork where
+inductive Fork where
   | start | left | right
 
-private inductive ForkStep : Fork → Fork → Type
+inductive ForkStep : Fork → Fork → Type
   | left : ForkStep .start .left
   | right : ForkStep .start .right
 

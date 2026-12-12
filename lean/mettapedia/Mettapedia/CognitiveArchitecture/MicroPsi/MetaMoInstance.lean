@@ -21,8 +21,13 @@ Note: Same total dimension as OpenPsi (10) but different decomposition:
 - Goertzel & Lian, "Weakness and Its Quantale"
 -/
 
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mettapedia.CognitiveArchitecture.MicroPsi.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mettapedia.CognitiveArchitecture.MicroPsi.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MicroPsi
 

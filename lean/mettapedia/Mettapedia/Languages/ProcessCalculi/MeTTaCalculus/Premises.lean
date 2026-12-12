@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
 
 /-!
 # MeTTa-Calculus Premises as PremiseProgram
@@ -39,12 +41,14 @@ Semantics aligns with:
   `lean/mettapedia/Mettapedia/Languages/MeTTa/HE/HEPremises.lean`
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Premises
 
 open Mettapedia.OSLF.MeTTaIL.PremiseDatalog
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 
-private def mettaCommRules : List PRule :=
+def mettaCommRules : List PRule :=
   [ { headRel := relMettaComm
       headArgs := [ .var "t", .var "u", .var "p", .var "q", .var "pOut", .var "qOut" ]
       body := [ .computeMany builtinMettaCommWitness
@@ -52,18 +56,18 @@ private def mettaCommRules : List PRule :=
               , .deconstruct (.var "pair") "MRef" ["pOut", "qOut"] ]
       clauseName := some "mettaComm_builtin_witness" } ]
 
-private def mettaStepNoReflectRules : List PRule :=
+def mettaStepNoReflectRules : List PRule :=
   [ { headRel := relMettaStepNoReflect
       headArgs := [ .var "src", .var "tgt" ]
       body := [ .computeMany builtinMettaCommOnlyStep [.var "src"] "tgt" ]
       clauseName := some "mettaStepNoReflect_comm_only_step" } ]
 
-private def mettaCalcBuiltins : List BuiltinFn :=
+def mettaCalcBuiltins : List BuiltinFn :=
   [ { name := builtinMettaCommWitness, arity := 4 }
   , { name := builtinMettaCommOnlyStep, arity := 1 }
   ]
 
-private def mettaCalcAscentHints : List BackendHint :=
+def mettaCalcAscentHints : List BackendHint :=
   [ { builtinName := builtinMettaCommWitness
       backend := "ascent"
       template := builtinMettaCommWitness ++ "({0}, {1}, {2}, {3})" }

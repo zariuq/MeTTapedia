@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.StorePublication
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.StorePublication
 
 /-!
 # Word origins for private snapshot preparation
@@ -9,6 +11,9 @@ copy sources. New words and directory metadata are literals. The
 plan is evaluated against the old snapshot, not against a stream of
 states that can observe its own partial writes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -318,7 +323,7 @@ theorem evaluate_assembled (codes : PackedOccurrences.Codes V) (classify : V →
 
 namespace Examples
 
-private def twoCopies : PackedOccurrences.Layout := ⟨2, #[(7, 42), (9, 42)], 10⟩
+def twoCopies : PackedOccurrences.Layout := ⟨2, #[(7, 42), (9, 42)], 10⟩
 
 theorem take_keeps_the_second_copy_source :
     (.value 0, .copy (.value 1)) ∈ takeWords twoCopies 7 ∧

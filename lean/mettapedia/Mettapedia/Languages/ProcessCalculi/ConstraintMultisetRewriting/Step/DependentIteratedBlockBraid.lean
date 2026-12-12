@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentResidualCube
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentResidualCube
 
 /-!
 # The braid on the helper frames produced by actual residual execution
@@ -9,6 +11,8 @@ legs. The adjacent exchanges retain all three block projections, and the
 braid follows by their joint uniqueness. The last-block exchange is the
 existing native two-block exchange over the first block.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingAlgebra
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingAlgebra
 
 /-!
 # Relative scoped expressions with occurrence-local accounts
@@ -15,6 +17,9 @@ observation is proved structurally.  Raw expressions remain available as
 origin-bearing data; the source observation does not reconstruct them.
 No generated quotient or free account adjunction is asserted in this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

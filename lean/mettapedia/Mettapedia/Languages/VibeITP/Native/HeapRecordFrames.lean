@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsRecordScalarFrame
-import Mettapedia.Languages.VibeITP.Native.HeapCells
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsRecordScalarFrame
+public import Mettapedia.Languages.VibeITP.Native.HeapCells
 
 /-!
 # Reference-count writes preserve scalar arrays with root addresses
@@ -7,6 +9,8 @@ import Mettapedia.Languages.VibeITP.Native.HeapCells
 The address discipline is explicit. Establishing it for reached guest states
 remains a separate obligation; allocation counts alone do not establish it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

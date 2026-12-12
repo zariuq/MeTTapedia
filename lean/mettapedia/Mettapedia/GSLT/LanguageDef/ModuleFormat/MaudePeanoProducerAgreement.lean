@@ -1,10 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageReflection
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageReflection
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! The compiled stage's independently defined typed root firings agree
 with Peano source equation steps. The checked directed profile supplies
 child-witness eligibility; it does not grant backend admission authority. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

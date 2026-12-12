@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Memory.GateEvidence
+module
+
+public import Mettapedia.CognitiveArchitecture.Memory.GateEvidence
 
 /-!
 # Influence through a gate: how a gated store's contents are accounted for
@@ -29,6 +31,8 @@ Results:
   does (`pivotal_principal_changes_curated`). A principal's influence on a
   quorum is exactly its pivotality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.GatedInfluence
 

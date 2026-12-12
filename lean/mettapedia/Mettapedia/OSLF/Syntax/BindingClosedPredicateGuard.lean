@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingGroundedPredicates
-import Mettapedia.OSLF.Syntax.BindingPredicateBooleanGuard
+module
+
+public import Mettapedia.OSLF.Syntax.BindingGroundedPredicates
+public import Mettapedia.OSLF.Syntax.BindingPredicateBooleanGuard
 
 /-!
 # Complete Boolean guards on retained closed origins
@@ -9,6 +11,9 @@ origin. Both Boolean fibres are compared with the actual native predicate
 and its Heyting negation pulled back along the grounding map. The guard is
 not extended to all open programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

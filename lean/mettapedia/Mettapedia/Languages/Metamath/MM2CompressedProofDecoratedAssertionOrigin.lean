@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentationProperties
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentationProperties
 
 /-!
 # Compiler origin of the decorated assertion capabilities
@@ -8,6 +10,9 @@ The speculative direct assertion rule is a member of the transformed target
 inventory by a generic compiler law.  Its captured normal-dispatch bridge is
 an explicit opaque row of the ordered verifier presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

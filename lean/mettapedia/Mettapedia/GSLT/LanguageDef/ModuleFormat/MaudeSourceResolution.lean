@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
-import Mettapedia.Languages.Maude.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
+public import Mettapedia.Languages.Maude.Syntax
 
 /-! Signature-directed resolution of Maude term bubbles. Source parentheses,
 operator precedence and gathering are frontend information. Resolved runtime
@@ -8,6 +10,9 @@ terms contain declaration identifiers and sorted arguments. Alternatives are
 retained until the caller checks uniqueness; traversal order never selects a
 parse. This module does not provide normalization or module certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -39,7 +44,7 @@ def view (source : Packet) : Lower (String × List Packet) :=
 def series (family : String) : Nat → Packet → Lower (List Packet) :=
   SourcePacketView.series view family
 
-private def unescape : List Char → Lower (List Char)
+def unescape : List Char → Lower (List Char)
   | [] => pure []
   | '`' :: char :: rest => (char :: ·) <$> unescape rest
   | ['`'] => .error "unfinished name escape"
@@ -71,7 +76,7 @@ structure Candidate where
   precedence : Nat
   deriving Repr, BEq
 
-private def gatherAllows (operator : SurfaceOperator) (segments : List String)
+def gatherAllows (operator : SurfaceOperator) (segments : List String)
     (index : Nat) (argument : Candidate) : Bool :=
   let name := operator.declaration.sourceName
   if operator.declaration.attributes.associative && operator.precedence > 0 &&
@@ -116,7 +121,7 @@ mutual
               ⟨.app operator.declaration.id fields, operator.declaration.result, operator.precedence⟩
         pure found.eraseDups
 
-  private def callArguments : Nat → List SurfaceOperator → MContext → List String → List Packet →
+  def callArguments : Nat → List SurfaceOperator → MContext → List String → List Packet →
       Lower (List (List MTerm))
     | 0, _, _, _, _ => .error "argument resolution exceeds its finite bubble bound"
     | fuel + 1, operators, context, sorts, arguments => do
@@ -128,7 +133,7 @@ mutual
             pure ((choices.filter (·.sort == sort)).flatMap fun choice => later.map (choice.term :: ·))
         | _, _ => pure []
 
-  private def template : Nat → List SurfaceOperator → MContext → SurfaceOperator → List String → Nat →
+  def template : Nat → List SurfaceOperator → MContext → SurfaceOperator → List String → Nat →
       List Packet → Lower (List (List MTerm))
     | 0, _, _, _, _, _, _ => .error "mixfix resolution exceeds its finite bubble bound"
     | fuel + 1, operators, context, operator, segments, index, source => do

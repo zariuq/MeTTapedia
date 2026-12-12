@@ -1,6 +1,11 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeaded
-import Mettapedia.OSLF.MeTTaIL.LinearMatch
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeaded
+public import Mettapedia.OSLF.MeTTaIL.LinearMatch
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Root steps generated from the constructors of atoms
@@ -420,3 +425,5 @@ theorem generatedRunRoot_step
 #print axioms rootSubject_firstOrder
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

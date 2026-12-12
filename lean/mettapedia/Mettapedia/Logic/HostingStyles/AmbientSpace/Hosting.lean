@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Steps
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Steps
 
 /-!
 # On terms: a theory given by a table is hosted by the member at the space of its table
@@ -28,6 +30,9 @@ import Mettapedia.Logic.HostingStyles.AmbientSpace.Steps
   (`ambient_freeRule_not_preserved`).  Both are as for the candidate with a
   run: they are about the evaluator, which is the same.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

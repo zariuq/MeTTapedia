@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Constructor-signature extensions
@@ -12,6 +14,9 @@ The theorem is deliberately generic.  Large generated signatures should not
 be flattened and re-evaluated whenever a small semantic carrier is appended.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -23,7 +28,9 @@ def ofLists (types : List TypeDecl) (terms : List GrammarRule)
     CalculusLanguageExtension :=
   { newTypes := types, newTerms := terms, rename := rename }
 
-private theorem validateTerm_mono
+/-- A valid constructor stays valid when all its available type names are retained.
+The category and parameter types are the only checks that read the signature. -/
+theorem validateTerm_mono
     (source target : LanguageDef) (term : GrammarRule)
     (clean : source.validateTerm term = [])
     (typesMonotone : ∀ name ∈ source.typeNames, name ∈ target.typeNames) :
@@ -103,22 +110,22 @@ theorem apply_language_validate
 
 namespace Canary
 
-private def oldType : TypeDecl := TypeDecl.plain "signature-extension:old"
-private def newType : TypeDecl := TypeDecl.plain "signature-extension:new"
+def oldType : TypeDecl := TypeDecl.plain "signature-extension:old"
+def newType : TypeDecl := TypeDecl.plain "signature-extension:new"
 
-private def oldTerm : GrammarRule where
+def oldTerm : GrammarRule where
   label := "signature-extension:old-term"
   category := oldType.name
   params := []
   syntaxPattern := []
 
-private def newTerm : GrammarRule where
+def newTerm : GrammarRule where
   label := "signature-extension:new-term"
   category := newType.name
   params := []
   syntaxPattern := []
 
-private def base : CalculusLanguageDef where
+def base : CalculusLanguageDef where
   name := "signature-extension"
   types := [oldType]
   terms := [oldTerm]
@@ -135,7 +142,7 @@ theorem fresh_signature_valid :
     simp [base, oldType, newType, oldTerm, newTerm, ofLists,
       LanguageDef.validateTerm, LanguageDef.typeNames, TypeDecl.plain]
 
-private def duplicateType : TypeDecl :=
+def duplicateType : TypeDecl :=
   TypeDecl.plain "signature-extension:old"
 
 theorem duplicate_sort_invalid :

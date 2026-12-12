@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionPublication
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Admission.AdmissionPublication
 
 /-!
 # Checking before publication in the retained MM0 source
@@ -9,6 +11,9 @@ table handles. The logical snapshot represented by those handles is established
 by the physical publication proof. Publication preserves the cache's preceding
 signature scope; checking in an extended signature requires a driver reset.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,7 +42,7 @@ private def checkedCases : SpaceSemantics.Cases :=
   | .expression [_, _, .expression rows] => (readCases rows).getD []
   | _ => []
 
-private def environment (spaces : Spaces) (admission : Admission) : Subst :=
+def environment (spaces : Spaces) (admission : Admission) : Subst :=
   [("admission", admissionValue admission), ("theory", theoryValue spaces)]
 
 private def checkedEnvironment (spaces : Spaces) (admission : Admission) (answer : Bool) : Subst :=

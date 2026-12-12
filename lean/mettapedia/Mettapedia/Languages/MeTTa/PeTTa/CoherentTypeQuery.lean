@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryEnumeration
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryEnumeration
 
 /-!
 # Coherent type enumeration and checking for the v1.0.6 prototype (rules v2)
@@ -37,6 +39,9 @@ same way (both are consistent with every type), although the two print
 differently. Holes and their readback as `%Undefined%` (R-Hole) concern type
 variables, which a ground fragment does not have.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

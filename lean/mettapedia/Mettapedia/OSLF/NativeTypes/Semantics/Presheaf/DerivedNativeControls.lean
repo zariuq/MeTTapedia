@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointReadout
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeEqualityComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementNativeDeclarationModels
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointReadout
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeEqualityComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementNativeDeclarationModels
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Derived higher-order native controls on actual dependent scalar contexts
@@ -11,6 +13,9 @@ predicate abstraction and application. A nonconstant seed retains exactly
 positive scalar parameters. The printed existential-implication encoding is
 separately refuted against independent least fixed-point semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

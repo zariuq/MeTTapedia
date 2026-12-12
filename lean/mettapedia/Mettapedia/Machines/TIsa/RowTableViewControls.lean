@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.RowTableView
+module
+
+public import Mettapedia.Machines.TIsa.RowTableView
 
 /-! Complete rows, private preparation, and premature/stale publication controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.RowTableView.Controls

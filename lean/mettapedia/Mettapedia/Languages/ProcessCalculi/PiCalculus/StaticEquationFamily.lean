@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StaticEquations
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StaticEquations
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
 
 /-!
 # Scope equations and generated parallel laws in one binding family
@@ -16,6 +18,9 @@ This is an intrinsic static presentation. It does not change the live raw
 equations, compile binding schemas into the executor, or establish comparison
 with the full named structural-congruence quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

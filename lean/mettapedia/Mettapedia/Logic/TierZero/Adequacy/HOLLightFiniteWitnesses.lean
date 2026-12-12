@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteSignatureLookup
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteSignatureLookup
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
 
 /-!
 # Finite observations of original annotation-certificate providers
@@ -9,6 +11,9 @@ finitely many constant/annotation questions. A finite graph retains the exact
 original substitution entries at those keys. No function codec, proof search
 or equality between arbitrary providers is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

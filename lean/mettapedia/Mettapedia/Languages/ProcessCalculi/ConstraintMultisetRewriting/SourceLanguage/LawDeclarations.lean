@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
 
 /-!
 # A surface program is a bag of declarations and equations
@@ -15,6 +17,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLan
   types elaborate the same call with different checks in the two orders. Such an overloaded head is
   consistent and not unambiguous; its elaboration would have to consult every declaration of the head.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

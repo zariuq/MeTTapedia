@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
-import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDynamicsCounterexample
+module
+
+public import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
+public import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDynamicsCounterexample
 
 /-!
 # PLN protocol dynamics

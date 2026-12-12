@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackControls
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackControls
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Statement readback and source derivability are distinct
@@ -11,6 +13,9 @@ The actual well-founded material model refutes a derivation of that formula
 from no assumptions. An acceptance-to-source theorem must therefore also
 use the native inference evidence and its explicit theory policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackControls

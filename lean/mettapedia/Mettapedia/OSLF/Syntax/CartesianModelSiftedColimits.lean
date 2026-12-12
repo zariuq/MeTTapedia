@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianContextProducts
-import Mathlib.CategoryTheory.Limits.Sifted
-import Mathlib.CategoryTheory.Limits.FullSubcategory
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianContextProducts
+public import Mathlib.CategoryTheory.Limits.Sifted
+public import Mathlib.CategoryTheory.Limits.FullSubcategory
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 
 /-!
 # Sifted colimits of cartesian context models
@@ -11,6 +13,8 @@ pointwise colimit of product-preserving interpretations is still a model,
 and the model-category inclusion creates it. The pointwise binary-coproduct
 counterexample shows why the sifted hypothesis matters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

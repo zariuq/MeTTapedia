@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.AdmittedNonbottomCompilation
-import Mettapedia.Logic.HOL.OrderedPositionIndexComparisons
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedNonbottomCompilation
+public import Mettapedia.Logic.HOL.OrderedPositionIndexComparisons
 
 /-!
 # Original admitted Vector child-index comparison
@@ -9,6 +11,9 @@ Its graph is compared with the retained source table. Explicit field beta
 proofs identify the child index with the original open length variable;
 the ordered-query compiler produces the guarded universal comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

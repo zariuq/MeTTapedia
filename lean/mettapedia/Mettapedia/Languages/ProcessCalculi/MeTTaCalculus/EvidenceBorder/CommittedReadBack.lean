@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.WaveTranslation
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.WaveTranslation
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
+
+@[expose] public section
 
 /-!
 # Committed answers, and reading a count back
@@ -607,3 +611,5 @@ theorem read_back_two_ne_source :
 end ReadBack
 
 end Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder
+
+end

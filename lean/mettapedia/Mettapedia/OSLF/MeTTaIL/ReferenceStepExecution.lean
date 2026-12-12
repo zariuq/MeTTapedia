@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-!
 # Executing the reference step relation
@@ -12,6 +14,9 @@ uses the steps one layer down.
 - **Complete**: every valid witness is listed once the fuel reaches its depth
   (`mem_stepsAt_of_stepValid`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,8 +65,8 @@ def premiseAtUsing (recursive : Pattern → List (Witness × Pattern)) (sites : 
         match stepEndpoints premise with
         | none => []
         | some (source, target) =>
-            (recursive (applyBindingsScoped sites bindings (stepDepth sites premise) source)).flatMap
-              fun entry =>
+            (applyBindingsMoved? sites bindings (stepDepth sites premise) source).toList.flatMap fun instantiated =>
+              (recursive instantiated).flatMap fun entry =>
                 (matchPattern target entry.2).filterMap fun matched =>
                   (mergeBindings bindings matched).map fun result =>
                     (.premiseStep entry.1 entry.2 matched result, result)
@@ -154,14 +159,16 @@ theorem premiseValid_of_mem_premiseAtUsing {recursive : Pattern → List (Witnes
     exact .base rfl producedMember
   | .congruence source target, sites, bindings, result, witness, member => by
     simp only [premiseAtUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at member
-    obtain ⟨⟨step, candidate⟩, stepMember, matched, matchedMember, merged, mergedEq, rfl, rfl⟩ := member
-    exact .step rfl (recursiveSound stepMember) matchedMember mergedEq
+      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList] at member
+    obtain ⟨instantiated, moved, ⟨step, candidate⟩, stepMember, matched, matchedMember, merged, mergedEq, rfl, rfl⟩ :=
+      member
+    exact .step rfl moved (recursiveSound stepMember) matchedMember mergedEq
   | .scopedStep premise, sites, bindings, result, witness, member => by
     simp only [premiseAtUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at member
-    obtain ⟨⟨step, candidate⟩, stepMember, matched, matchedMember, merged, mergedEq, rfl, rfl⟩ := member
-    exact .step rfl (recursiveSound stepMember) matchedMember mergedEq
+      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList] at member
+    obtain ⟨instantiated, moved, ⟨step, candidate⟩, stepMember, matched, matchedMember, merged, mergedEq, rfl, rfl⟩ :=
+      member
+    exact .step rfl moved (recursiveSound stepMember) matchedMember mergedEq
 
 theorem premisesValid_of_mem_premisesAtUsing {recursive : Pattern → List (Witness × Pattern)}
     (recursiveSound : ∀ {source witness target}, (witness, target) ∈ recursive source →
@@ -228,7 +235,7 @@ theorem mem_premiseAtUsing_of_premiseValid {recursive : Pattern → List (Witnes
   | .forAll collection parameter body, sites, bindings, result, witness, valid, bounded => by
     cases valid with
     | base baseCase _ => simp [isBase] at baseCase
-    | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+    | step endpoints _ _ _ _ => simp [stepEndpoints] at endpoints
     | @forAll _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [premiseAtUsing, found]
       refine List.mem_map.mpr ⟨bodies, ?_, rfl⟩
@@ -241,31 +248,31 @@ theorem mem_premiseAtUsing_of_premiseValid {recursive : Pattern → List (Witnes
     | base _ member =>
       simp only [premiseAtUsing, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+    | step endpoints _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery relation arguments, sites, bindings, result, witness, valid, _ => by
     cases valid with
     | base _ member =>
       simp only [premiseAtUsing, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+    | step endpoints _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, valid, bounded => by
     cases valid with
     | base baseCase _ => simp [isBase] at baseCase
-    | step endpoints stepped matchedMember merged =>
+    | step endpoints moved stepped matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
       simp only [premiseAtUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, recursiveComplete stepped bounded, _, matchedMember, _, merged, rfl, rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, recursiveComplete stepped bounded, _, matchedMember, _, merged, rfl, rfl⟩
   | .scopedStep premise, sites, bindings, result, witness, valid, bounded => by
     cases valid with
     | base baseCase _ => simp [isBase] at baseCase
-    | step endpoints stepped matchedMember merged =>
+    | step endpoints moved stepped matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
       simp only [premiseAtUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, recursiveComplete stepped bounded, _, matchedMember, _, merged, rfl, rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, recursiveComplete stepped bounded, _, matchedMember, _, merged, rfl, rfl⟩
 
 theorem mem_premisesAtUsing_of_premisesValid {recursive : Pattern → List (Witness × Pattern)} {bound : ℕ}
     (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target →
@@ -338,7 +345,7 @@ def premiseEnoughUsing (check : Pattern → Bool) (sites : Pattern) : Bindings �
       else
         match stepEndpoints premise with
         | none => true
-        | some (source, _) => check (applyBindingsScoped sites bindings (stepDepth sites premise) source)
+        | some (source, _) => (applyBindingsMoved? sites bindings (stepDepth sites premise) source).all check
 
 /-- Whether every premise's step source is completely listed, under every bindings the listing produces
 for the premises before it. -/
@@ -389,7 +396,7 @@ theorem depth_le_of_premiseEnough {check : Pattern → Bool} {bound : ℕ}
   | .forAll collection parameter body, sites, bindings, result, witness, checked, valid => by
     cases valid with
     | base baseCase _ => simp [isBase] at baseCase
-    | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+    | step endpoints _ _ _ _ => simp [stepEndpoints] at endpoints
     | @forAll _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [premiseEnoughUsing, found, List.all_eq_true] at checked
       simp only [Witness.depth]
@@ -398,27 +405,29 @@ theorem depth_le_of_premiseEnough {check : Pattern → Bool} {bound : ℕ}
   | .freshness _, _, _, _, _, _, valid => by
     cases valid with
     | base _ _ => simp [Witness.depth]
-    | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+    | step endpoints _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery _ _, _, _, _, _, _, valid => by
     cases valid with
     | base _ _ => simp [Witness.depth]
-    | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+    | step endpoints _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, checked, valid => by
     cases valid with
     | base baseCase _ => simp [isBase] at baseCase
-    | step endpoints stepped _ _ =>
+    | step endpoints moved stepped _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [premiseEnoughUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints] at checked
+      simp only [premiseEnoughUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved,
+        Option.all_some] at checked
       simp only [Witness.depth]
       exact checkBound checked stepped
   | .scopedStep premise, sites, bindings, result, witness, checked, valid => by
     cases valid with
     | base baseCase _ => simp [isBase] at baseCase
-    | step endpoints stepped _ _ =>
+    | step endpoints moved stepped _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [premiseEnoughUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints] at checked
+      simp only [premiseEnoughUsing, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved,
+        Option.all_some] at checked
       simp only [Witness.depth]
       exact checkBound checked stepped
 

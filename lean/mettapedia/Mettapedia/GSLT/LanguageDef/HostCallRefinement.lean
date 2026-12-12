@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostCallMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostCallMachine
 
 /-!
 # Host calls compose with output-first refinement
@@ -63,6 +65,8 @@ the enclosing machine does.  Whether a given run is moded, as in
 output-first step count unbounded by the reference's.  Mutation of the program
 between answers.  This is a model, not a verified translation of the C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

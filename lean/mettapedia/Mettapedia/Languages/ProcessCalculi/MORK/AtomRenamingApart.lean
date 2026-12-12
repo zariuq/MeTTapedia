@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
 
 /-!
 # Combining independently renamed terms with disjoint supports
@@ -7,6 +9,8 @@ Per-term variants need not preserve sharing across a list. They do preserve
 the whole list when both lists have disjoint variable supports between terms.
 The global maps are constructed by joining the actual component maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

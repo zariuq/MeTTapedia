@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeEvidenceOperations
-import Mettapedia.Languages.Agda.Structural.StaticFunctionality
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeEvidenceOperations
+public import Mettapedia.Languages.Agda.Structural.StaticFunctionality
 
 /-!
 # Joint functionality of core typing and spine action
@@ -9,6 +11,9 @@ formation/typing, and conditional equality between substituted spines in an
 action. The cons case uses argument functionality and the original tail's
 induction hypothesis. No endpoint regularity or Pi inversion is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

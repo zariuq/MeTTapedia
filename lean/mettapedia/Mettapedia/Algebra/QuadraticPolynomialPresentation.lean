@@ -1,8 +1,12 @@
-import Algebra.QuadraticPolynomialPresentation
-import Mettapedia.Algebra.QuadraticPresentation
+module
+
+public import Algebra.QuadraticPolynomialPresentation
+public import Mettapedia.Algebra.QuadraticPresentation
 
 /-! The quadratic algebra construction and its preservation laws live in the
 standalone inference foundation. This module exposes that canonical API. -/
+
+@[expose] public section
 namespace Mettapedia.Algebra.QuadraticPolynomialPresentation
 export _root_.Algebra.QuadraticPolynomialPresentation
   (Controls.bad_root_has_no_factor Controls.cubic_coordinates Controls.cubic_remainder aeval_definingPolynomial_iff

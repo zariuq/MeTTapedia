@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedOccurrences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedOccurrences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
 
 /-!
 # A computed fresh-helper update for an arbitrary named same-hole equation
@@ -11,6 +13,8 @@ other declaration are actual substitutions. The selected equation leaves
 the queue, including when the two maps are equal; remaining equations use
 the new frame. No globally fresh numeric name is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

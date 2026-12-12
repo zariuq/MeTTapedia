@@ -1,11 +1,13 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNLocalMarkovPackages
-import Mettapedia.PLN.Core.PLNCanonicalAPI
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultideductionResidual
-import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
-import Mettapedia.PLN.InferenceControl.PremiseSelection.BRGI
-import Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdExamples
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNLocalMarkovPackages
+public import Mettapedia.PLN.Core.PLNCanonicalAPI
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultideductionResidual
+public import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.BRGI
+public import Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdExamples
 
 /-!
 # Selector→Rewrite→Threshold Positive Regression
@@ -22,6 +24,9 @@ Single-entry build target for the Chapter-9 positive (non-counterexample) path:
 
 Build with `lake build Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdRegression`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.SelectorRewriteThreshold.PLNSelectorRewriteThresholdRegression
 

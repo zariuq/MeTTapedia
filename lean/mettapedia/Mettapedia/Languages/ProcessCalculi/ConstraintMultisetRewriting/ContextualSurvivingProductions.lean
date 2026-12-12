@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformBirthProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleOrigins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformBirthProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleOrigins
 
 /-!
 # Surviving source rows refer to their actual creation descriptors
@@ -10,6 +12,8 @@ not the final row store. Retained input rows keep their original capture
 transport. The resulting descriptor connects final row origins to the
 existing uniform solver's per-birth publication theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

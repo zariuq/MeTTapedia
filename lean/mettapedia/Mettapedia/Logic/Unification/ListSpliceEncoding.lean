@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Unification.ListSpliceTerms
-import Mettapedia.Logic.Unification.ListPrefixMeeting
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Logic.Unification.ListSpliceTerms
+public import Mettapedia.Logic.Unification.ListPrefixMeeting
+public import Mathlib.Data.List.OfFn
 
 /-!
 # List splices and first-order cons terms
@@ -12,6 +14,8 @@ splice congruence, and is injective outright on normalized terms. Substitution
 commutes with encoding, so list constraints have the same solutions as their
 first-order translations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

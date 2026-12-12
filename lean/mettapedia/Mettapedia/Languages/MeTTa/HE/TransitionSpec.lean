@@ -1,12 +1,20 @@
-import MeTTailCore
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public meta import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+import Mathlib.Data.List.Nodup
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TransitionSpec
 
 open MeTTailCore.MeTTaIL.TransitionSpec
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private structure DerivedTransition where
+structure DerivedTransition where
   sourceInstr : String
   sourceLabel : String
   ruleName : String
@@ -14,12 +22,12 @@ private structure DerivedTransition where
   priority : Nat
 deriving Repr
 
-private def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
+def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
   match rw.left with
   | .apply "State" (.apply instrLabel _ :: _) => some instrLabel
   | _ => none
 
-private def addRuleToSource
+def addRuleToSource
     (sources : List TransitionSource)
     (sourceLabel ruleId : String) : List TransitionSource :=
   let sourceInstr := s!"C_{sourceLabel}"
@@ -34,7 +42,7 @@ private def addRuleToSource
       else
         s :: addRuleToSource rest sourceLabel ruleId
 
-private def foldRewriteTransitions
+def foldRewriteTransitions
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedTransition) : Except String (List DerivedTransition) := do
@@ -53,15 +61,15 @@ private def foldRewriteTransitions
                             priority := idx }]
       foldRewriteTransitions rest (idx + 1) next
 
-private def requiredSourceInstrs : List String :=
+def requiredSourceInstrs : List String :=
   ["C_Metta", "C_InterpExpr", "C_InterpFunc", "C_InterpArgs",
    "C_InterpTuple", "C_MettaCall", "C_TypeCast", "C_Return"]
 
-private def missingRequiredSources (sources : List TransitionSource) : List String :=
+def missingRequiredSources (sources : List TransitionSource) : List String :=
   let present := sources.map (·.sourceInstr)
   requiredSourceInstrs.filter (fun src => !present.contains src)
 
-private def sourceInstrClassFor (sourceLabel : String) : String :=
+def sourceInstrClassFor (sourceLabel : String) : String :=
   match sourceLabel with
   | "Metta" => "metta"
   | "InterpExpr" => "interp_expr"
@@ -73,7 +81,7 @@ private def sourceInstrClassFor (sourceLabel : String) : String :=
   | "Return" => "return"
   | _ => "other"
 
-private def transitionKindFor (ruleName sourceLabel : String) : String :=
+def transitionKindFor (ruleName sourceLabel : String) : String :=
   if ruleName.startsWith "M_" then "metta_dispatch"
   else if ruleName.startsWith "IE_" then "interp_expr"
   else if ruleName.startsWith "IF_" then "interp_func"
@@ -84,7 +92,7 @@ private def transitionKindFor (ruleName sourceLabel : String) : String :=
   else if ruleName.startsWith "R_" || sourceLabel == "Return" then "return_finalize"
   else "transition"
 
-private def guardFamilyFor (ruleName : String) : String :=
+def guardFamilyFor (ruleName : String) : String :=
   if ruleName.contains "Error" then "error"
   else if ruleName.contains "Empty" || ruleName.contains "Nil" then "empty_or_nil"
   else if ruleName.contains "Mismatch" || ruleName.contains "Match" then "match"
@@ -94,7 +102,7 @@ private def guardFamilyFor (ruleName : String) : String :=
   else if ruleName.contains "Call" then "callable"
   else "shape"
 
-private def effectKindFor (ruleName sourceLabel : String) : String :=
+def effectKindFor (ruleName sourceLabel : String) : String :=
   if sourceLabel == "Return" || ruleName.startsWith "R_" then "emit_done"
   else if ruleName.contains "Error" then "propagate_error"
   else if ruleName.contains "Recurse" then "recurse_state"
@@ -104,7 +112,7 @@ private def effectKindFor (ruleName sourceLabel : String) : String :=
   else if sourceLabel == "TypeCast" then "emit_return"
   else "advance_state"
 
-private def contractsFor (ruleName : String) : List TransitionContract :=
+def contractsFor (ruleName : String) : List TransitionContract :=
   let base : List TransitionContract :=
     [TransitionContract.memoizationSafe, TransitionContract.specializationSafe]
   let withGround :=
@@ -117,7 +125,7 @@ private def contractsFor (ruleName : String) : List TransitionContract :=
   else
     TransitionContract.deterministicReduction :: withGround
 
-private def dialectExtFor (ruleName sourceLabel : String) : Option String :=
+def dialectExtFor (ruleName sourceLabel : String) : Option String :=
   if ruleName == "M_Expression" then
     some "he_internal_instructions=context-space,call-native"
   else if ruleName == "MC_Grounded" || sourceLabel == "MettaCall" then
@@ -125,7 +133,7 @@ private def dialectExtFor (ruleName sourceLabel : String) : Option String :=
   else
     none
 
-private def toSpecRule (t : DerivedTransition) : TransitionRule :=
+def toSpecRule (t : DerivedTransition) : TransitionRule :=
   { logicalTransitionId := s!"{t.sourceInstr}:{t.ruleName}"
     sourceInstr := t.sourceInstr
     sourceLabel := t.sourceLabel
@@ -210,7 +218,7 @@ def checkHeTransitionSpec (outDir : System.FilePath) : IO UInt32 := do
         IO.println s!"he transition artifact check failed: {e}"
         pure 2
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "he transition-spec commands:"
     , "  export <out-dir>"
@@ -220,7 +228,7 @@ private def usage : String :=
     , "  (exports he.transition_spec.*)"
     ]
 
-private def defaultOutDir : System.FilePath :=
+def defaultOutDir : System.FilePath :=
   "artifacts/transition"
 
 def runCli (args : List String) : IO UInt32 := do

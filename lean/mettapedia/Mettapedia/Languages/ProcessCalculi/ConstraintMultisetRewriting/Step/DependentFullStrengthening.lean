@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableConversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingTower
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableConversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingTower
 
 /-!
 # Strengthening typed equality past an unused variable, in the cumulative tower
@@ -18,6 +20,9 @@ not be shown typed in `Γ` by these means: the checking executable is complete o
 bidirectional fragment, and typing is not closed under expansion. The dead-helper converse needs it
 for made rows given as raw codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

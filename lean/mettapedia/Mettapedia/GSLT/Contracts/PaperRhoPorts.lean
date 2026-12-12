@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.AddressedCommits
-import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
+module
+
+public import Mettapedia.GSLT.Coordination.AddressedCommits
+public import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
 
 /-!
 # Communication on name classes
@@ -11,6 +13,9 @@ input occurrences. Subject separation is sufficient for a diamond of
 selected positive commits; it is not a statement about which candidates
 a later computation can discover on those channels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -79,7 +84,7 @@ theorem assemble_reductions {before after : List Process}
           (assemble earlier) (assemble later) ih)
 
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits
-open Mettapedia.GSLT.Contracts.AddressedCommits (selected independent_of_positive)
+open Mettapedia.GSLT.Coordination.AddressedCommits (selected independent_of_positive)
 
 /-- This specialization works on COMMs and on other positive receipts
 with one subject class. Rho supplies the key, not the transaction

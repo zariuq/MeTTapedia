@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RelationTransferCoordinates
+module
+
+public import Mettapedia.Machines.RelationTransferCoordinates
 
 /-!
 # Incremental take-over behind a publication boundary
@@ -13,6 +15,8 @@ The model supplies the isolation and preparation contract. It does not prove
 that every native reader participates in the same synchronization domain, or
 that private buffers and captured views have been rooted by the C runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

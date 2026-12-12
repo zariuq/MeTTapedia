@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicClauseSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
 
 /-!
 # Clause-Scope Factor Graphs for Ground MLNs
@@ -14,6 +16,8 @@ clause-scope factor graph:
 
 This repairs the main semantic-scope gap in the earlier extensional factor-graph bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicClauseFactorGraph
 
@@ -55,21 +59,21 @@ noncomputable def compiledClauseFactorGraph
   scope i := (M.clauseData i.1).clause.atoms
   potential i := (M.clauseData i.1).evalOnScope
 
-private instance compiledClauseFactorGraphFactorsFintype
+instance compiledClauseFactorGraphFactorsFintype
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) :
     Fintype (compiledClauseFactorGraph M support).factors := by
   dsimp [compiledClauseFactorGraph, ActiveClause]
   infer_instance
 
-private instance compiledClauseFactorGraphStateFintype
+instance compiledClauseFactorGraphStateFintype
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) (a : Atom) :
     Fintype ((compiledClauseFactorGraph M support).stateSpace a) := by
   dsimp [compiledClauseFactorGraph]
   infer_instance
 
-private instance compiledClauseFactorGraphStateDecidableEq
+instance compiledClauseFactorGraphStateDecidableEq
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) (a : Atom) :
     DecidableEq ((compiledClauseFactorGraph M support).stateSpace a) := by

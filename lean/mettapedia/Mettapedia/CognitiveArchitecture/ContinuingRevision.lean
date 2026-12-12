@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.PurposeRevisionOnTransform
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.CognitiveArchitecture.PurposeRevisionOnTransform
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
+public import Mathlib.Data.Nat.Pairing
 
 /-! # Continuing standing and outstanding commitments across purpose changes
 
@@ -11,6 +13,9 @@ framed at the level of occurrence identities. The frame theorem concerns
 revision firings; discharging an obligation belongs to a separately
 authorized rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.ContinuingRevision
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

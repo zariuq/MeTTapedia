@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorSyntax
 
 /-!
 # Complete open-term readout through the closed constructor map
@@ -14,6 +16,8 @@ This joins binding constructor syntax to its closed finite-limit completion.
 It does not turn operational beta/fetch into equality or provide an internal
 category of rewrites.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

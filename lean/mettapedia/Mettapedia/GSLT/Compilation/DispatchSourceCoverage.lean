@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchStageAdmission
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchStageAdmission
+import all Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
 
 /-! # Source-side coverage of the dispatch namespace
 
@@ -7,6 +10,9 @@ For constructor-headed guest rewrites it separates the original rules from
 the new control states in both directions. The remaining directory
 qualification concerns how the ordinary reader transports the two blocks.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern GrammarRule RewriteRule)
@@ -15,7 +21,8 @@ open EvaluationMachineLowering (namespaceNames presentationNames)
 open EvaluationMachineLowering.Administration (possibleHead operationalRow)
 open DispatchStageMachine (Head alphabet)
 open Uniform.CollectionMatching (widest length_le_widest)
-open private app atom from Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
+open Mettapedia.GSLT.Compilation.AuthoredDispatchMachine (atom)
+open Mettapedia.GSLT.Compilation.AuthoredDispatchMachine (app)
 
 /-- Actual source admission supplies the reply distinction and every
 arity required by the abstract dispatch machine, for all declared arms. -/

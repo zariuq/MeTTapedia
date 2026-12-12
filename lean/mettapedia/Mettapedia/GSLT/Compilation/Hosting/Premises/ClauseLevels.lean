@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.UnificationTables
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.UnificationTables
 
 /-!
 # Levels of clauses: calls ranked by the clauses that can answer them
@@ -35,6 +37,9 @@ Controls (`Controls`):
 * With nothing settled, `x ⇝ y if x ⇝ y` and `x ⇝ y if s(x) ⇝ y` fail the level check for every choice
   (`loop_levelFails`, `grow_levelFails`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornUnification
-import Mettapedia.GSLT.Parsing.HornSpecialization
+module
+
+public import Mettapedia.GSLT.Parsing.HornUnification
+public import Mettapedia.GSLT.Parsing.HornSpecialization
 
 /-!
 # Admission of structurally total Horn side rules
@@ -10,6 +12,9 @@ fragment: ground facts and range-safe recursive rules whose arguments never
 grow and at least one argument is a strict syntactic subterm.  The check is
 independent of guest-language names and parser constructors.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSideAdmission
 
@@ -313,7 +318,7 @@ def sideProgramAdmitted (program : Program) (parseRelation : String) : Bool :=
 /-- Total query-directed certificate search for the admitted side fragment.
 Every recursive call must pass the semantic size guard.  The assembled proof
 is replayed before it can escape, so this producer is never an authority. -/
-private def searchSide (program : Program) (parseRelation : String)
+def searchSide (program : Program) (parseRelation : String)
     (goal : GroundAtom) : Option Certificate :=
   program.findSome? fun rule =>
     if rule.head.relation = parseRelation then none

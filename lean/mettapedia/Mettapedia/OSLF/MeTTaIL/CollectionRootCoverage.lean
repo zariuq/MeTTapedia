@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
-import Mettapedia.OSLF.MeTTaIL.CollectionMatchingNormalization
-import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatchingNormalization
+public import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness
 
 /-!
 # Source coverage across collection presentations
@@ -11,6 +13,9 @@ rather than injective occurrence matching, transports those firings to the
 finite matcher. Typing and constructor computation retain the established
 scoped judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

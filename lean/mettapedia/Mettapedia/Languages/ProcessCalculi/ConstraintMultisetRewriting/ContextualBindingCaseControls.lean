@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCaseProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCaseProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
 
 /-!
 # Executed binding recovery exposes the body used by progress
@@ -10,6 +12,8 @@ unavailable ambient variables retain their negative binding-case outcomes.
 An independently supplied model survives the computed case with strictly
 smaller active support potential.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

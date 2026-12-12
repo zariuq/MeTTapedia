@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWCone
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWCone
 
 /-!
 # Actual W substitution over wider contextual parameters
@@ -8,6 +10,9 @@ small future signatures. Equality elimination supplies actual tree
 inverses, while naturality follows from their complete raw-tree readouts.
 The comparison retains every arrow and dependent position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

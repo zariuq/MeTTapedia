@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.WeaknessCalculus
+module
+
+public import Mettapedia.Computability.PNP.WeaknessCalculus
 
 /-!
 # Regression checks for the finite weakness calculus
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.WeaknessCalculus
 These checks keep the finite spectrum/gap and no-threading bridge visible in
 the PNP regression target.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

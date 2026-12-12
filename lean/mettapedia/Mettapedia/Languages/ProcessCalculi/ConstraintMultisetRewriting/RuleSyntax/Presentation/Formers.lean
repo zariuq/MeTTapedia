@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Controls
 
 /-!
 # The types the row formers generate, and the OSLF type system of the presentation
@@ -15,6 +17,9 @@ With the bag's one-element former and its split, "some row of the store has type
 `OSLFTypeSystem` at the sort `Store`, whose types are pairs of a sort and an equation-invariant predicate; its
 diamond is the firing possibility (`oslf_diamond_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -152,7 +157,7 @@ theorem oslf_diamond_iff (supply : Supply label) (positive : ∀ r ∈ rules, Po
     (φ : (langOSLFUsing relEnv (present rules) "Store").Pred "Store") :
     (langOSLFUsing relEnv (present rules) "Store").satisfies (S := "Store") (storeOf label C)
         ((langOSLFUsing relEnv (present rules) "Store").diamond φ) ↔
-      ∃ C', Succ (program ground label (bodies {r | r ∈ rules})) C C' ∧
+      ∃ C', Succ (program ground label (bodies (Program.ofList rules))) C C' ∧
         (langOSLFUsing relEnv (present rules) "Store").satisfies (S := "Store") (storeOf label C') φ :=
   generated_possibility_iff label supply positive knowledge φ
 

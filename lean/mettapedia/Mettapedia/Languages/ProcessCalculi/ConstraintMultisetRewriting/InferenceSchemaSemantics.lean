@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaActivation
 
 /-!
 # Independent source derivations justify activated inference outputs
@@ -8,6 +10,9 @@ An ordinary firing reads exactly that application's ordered premise values.
 The independent source derivation constructor then justifies its output; no
 per-rule soundness callback or proof checker is assumed by the runtime step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

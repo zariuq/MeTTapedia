@@ -1,6 +1,8 @@
-import Mettapedia.PLN.TruthValues.EvidenceHorizonInterval
-import Mettapedia.PLN.TruthValues.PLNTruthTower
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
+module
+
+public import Mettapedia.PLN.TruthValues.EvidenceHorizonInterval
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
 
 /-!
 # NARS frequency intervals and Walley predictive intervals
@@ -28,6 +30,8 @@ References:
 * Pei Wang, "Formalization of Evidence: A Comparative Study", JAGI 1 (2009).
 * Peter Walley, *Statistical Reasoning with Imprecise Probabilities* (1991).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.ProbabilityTheory.WalleyInterval
 

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! Data quotation keeps literal contents even when field names are keywords
 in the caller. These equalities certify data proposals, not language admission. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,21 +16,21 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private def source : LanguageDef := {
+def source : LanguageDef := {
   name := "name := \"quoted\"\nλ😀",
   types := [⟨"Value", .ast⟩],
   terms := [{ label := "Quoted", category := "Value", params := [], syntaxPattern := [.terminal "first line\nsecond line", .terminal "name := \\\"kept\\\""] }],
   equations := [], rewrites := [] }
 
-private def profile : ParserProfileLayer := {
+def profile : ParserProfileLayer := {
   name := "profile\nname := \"kept\"", startSort := "Value",
   classes := [⟨"name := λ😀", .points [955,128512]⟩],
   states := [⟨"Value", "name := λ😀", "quoted\\leaf"⟩] }
 
 local syntax "name" : term
 
-private def quotedSource : LanguageDef := module_language_view% (some source)
-private def quotedProfile : ParserProfileLayer := module_profile_view% (some profile)
+def quotedSource : LanguageDef := module_language_view% (some source)
+def quotedProfile : ParserProfileLayer := module_profile_view% (some profile)
 
 theorem source_proposal_exact : quotedSource = source := by rfl
 theorem profile_proposal_exact : quotedProfile = profile := by rfl

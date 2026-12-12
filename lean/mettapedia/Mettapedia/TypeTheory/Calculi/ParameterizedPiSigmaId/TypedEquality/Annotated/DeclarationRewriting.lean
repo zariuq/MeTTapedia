@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
 
 /-!
 # The rewriting of a package with a list of declarations
@@ -67,6 +69,9 @@ and different right sides, `g (k x) ⟶ A` and `g (k x) ⟶ B`, exists only over
 lists `k` twice (`overlapping_steps`), and admissibility rejects it
 (`overlapping_not_admissible`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

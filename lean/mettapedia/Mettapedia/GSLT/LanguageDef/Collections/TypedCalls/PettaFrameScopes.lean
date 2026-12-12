@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPublication
 
 /-!
 # Typed call frames belong to their retained source scopes
@@ -8,6 +10,9 @@ A collection's saved caller is bounded by the parent depth, not by the child's
 depth. The indexed scope tree keeps these distinct through push and resumption.
 This is a structural invariant of the existing typed/source state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

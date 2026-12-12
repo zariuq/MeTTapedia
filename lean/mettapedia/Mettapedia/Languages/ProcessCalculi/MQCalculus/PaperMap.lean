@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.MQCalculus
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.Interoperability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.MQCalculus
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.Interoperability
 
 /-!
 # MQ-Calculus Paper Clause Map
@@ -10,6 +12,8 @@ lemma names in this repository.
 This keeps review/audit work straightforward: each clause has an explicit theorem
 handle that can be imported by downstream modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

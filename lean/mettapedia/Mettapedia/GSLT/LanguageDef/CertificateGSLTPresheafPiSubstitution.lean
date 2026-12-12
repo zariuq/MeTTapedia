@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTPiVarianceBoundary
-import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTPiVarianceBoundary
+public import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
 
 /-!
 # Dependent proof functions under the actual proof-to-goal observation
@@ -10,6 +12,9 @@ forgets a checked derivation to its goal, and that map is not injective
 on duplicate-assumption contexts. The dependent identity function still
 transports coherently without identifying those derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,15 +29,15 @@ open Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
 
 variable (definition : ValidatedCalculusLanguageDef)
 
-private def observedProofMap :
+def observedProofMap :
     derivationTotalFace definition ⟶ goalFace definition :=
   derivationToGoal definition
 
-private def observedProofDomain :
+def observedProofDomain :
     (goalFace definition).Elements ⥤ Type :=
   derivationFamily definition
 
-private def observedProofCodomain :
+def observedProofCodomain :
     (observedProofDomain definition).Elements ⥤ Type :=
   reindexFamily (observedProofDomain definition)
     (weaken (context := Cat.of (goalFace definition).Elements)

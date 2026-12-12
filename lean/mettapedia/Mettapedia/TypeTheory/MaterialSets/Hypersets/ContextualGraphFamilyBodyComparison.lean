@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodies
 
 /-!
 # Full future comparison of attached bodies and their declared denotations
@@ -9,6 +11,9 @@ the receipt and every future arrow. Material membership is therefore
 exactly witnessed by a native receipt and matching with its declared
 body; the construction does not replace that body with a terminal tag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

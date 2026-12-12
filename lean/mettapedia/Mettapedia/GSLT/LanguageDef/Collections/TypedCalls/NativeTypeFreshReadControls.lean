@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
 
 /-!
 # Repeated polymorphic reads need distinct instantiation scopes
@@ -13,6 +15,9 @@ These controls isolate that remaining source-adapter obligation. They do not
 claim a native regression, and do not authorize replacing the full problem
 by closed declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

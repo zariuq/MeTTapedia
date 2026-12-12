@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SuccessorOrderCoverage
-import Mettapedia.Logic.HOL.SuccessorOrderOffsetWitnesses
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderCoverage
+public import Mettapedia.Logic.HOL.SuccessorOrderOffsetWitnesses
 
 /-!
 # Inactive positions outside a leading/vector/trailing prefix
@@ -10,6 +12,9 @@ remain explicit. The resulting existential keeps the absolute-position equality
 and the successor-offset sum together. Source compilers must construct the
 region-introduction proofs; they are not replaced by a padding assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

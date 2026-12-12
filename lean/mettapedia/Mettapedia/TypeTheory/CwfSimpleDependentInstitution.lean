@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.CwfInhabitationInstitution
-import Mettapedia.Logic.InstitutionCategory
-import Mettapedia.GSLT.Core.ContextualProfileInclusions
+module
+
+public import Mettapedia.TypeTheory.CwfInhabitationInstitution
+public import Mettapedia.Logic.InstitutionCategory
+public import Mettapedia.GSLT.Core.ContextualProfileInclusions
 
 /-!
 # The simple-to-dependent route between CwF inhabitation institutions
@@ -14,6 +16,8 @@ equivalence of the two type theories.  A varying family over `Bool` supplies
 the negative control: its inhabitation depends on the selected global point,
 whereas the inhabitation of every translated simple type is point-independent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

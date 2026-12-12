@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorGuardReadback
-import Mettapedia.Logic.HOL.ConstructorPositionPrograms
+module
+
+public import Mettapedia.Logic.HOL.ConstructorGuardReadback
+public import Mettapedia.Logic.HOL.ConstructorPositionPrograms
 
 /-!
 # Reading original child-index relations from encoded payload guards
@@ -9,6 +11,9 @@ declared row relation at the supplied slot and index. The converse rebuilds
 the guard from those proofs. No functionality or uniqueness of child indices
 is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxModelAgreement
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCanonical
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxModelAgreement
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCanonical
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
 
 /-! Readback of every finite shared-runner prefix and every completed
 mailbox answer. The canonical commit mode is the emitted kernel's actual
 mode. A finite budget remains pending unless the runner proves completion. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

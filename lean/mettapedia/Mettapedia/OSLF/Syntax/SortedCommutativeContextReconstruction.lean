@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextReification
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextReification
 
 /-!
 # Generated context equations reconstructed from normal forms
@@ -8,6 +10,8 @@ normal-form equality therefore reflects those equations, while equality of a
 single ground filling remains insufficient. The resulting equivalence relates
 the independently formed raw context quotient to actual mixed contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

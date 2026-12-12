@@ -1,5 +1,7 @@
-import Algorithms.MeTTa.Simple.Parser
-import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
+module
+
+public import Algorithms.MeTTa.Simple.Parser
+public import Mettapedia.Languages.MeTTa.HE.SyntaxSpec
 
 /-!
 # HE Parser Conformance
@@ -20,28 +22,31 @@ So the honest artifact is a curated Bool-valued fixture pack that downstream
 checks can run against the actual parser implementation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Conformance.HEParserConformance
 
 open MeTTailCore.MeTTaIL.Syntax
 open Algorithms.MeTTa.Simple.Parser
 open Mettapedia.Languages.MeTTa.HE
 
-private def sym (s : String) : Pattern := .apply s []
-private def app (f : String) (args : List Pattern) : Pattern := .apply f args
+def sym (s : String) : Pattern := .apply s []
+def app (f : String) (args : List Pattern) : Pattern := .apply f args
 
-private def parseLineOk? (spec : MeTTailCore.MeTTaSyntax.SyntaxSpec)
+def parseLineOk? (spec : MeTTailCore.MeTTaSyntax.SyntaxSpec)
     (line : String) (expected : Stmt) : Bool :=
   match parseLineWith spec line with
   | .ok stmt => decide (stmt = expected)
   | .error _ => false
 
-private def parseProgramOk? (spec : MeTTailCore.MeTTaSyntax.SyntaxSpec)
+def parseProgramOk? (spec : MeTTailCore.MeTTaSyntax.SyntaxSpec)
     (text : String) (expected : List (Nat × Stmt)) : Bool :=
   match parseProgramWith spec text with
   | .ok forms => decide (forms = expected)
   | .error _ => false
 
-private def parseLineErr? (spec : MeTTailCore.MeTTaSyntax.SyntaxSpec)
+def parseLineErr? (spec : MeTTailCore.MeTTaSyntax.SyntaxSpec)
     (line : String) : Bool :=
   match parseLineWith spec line with
   | .ok _ => false

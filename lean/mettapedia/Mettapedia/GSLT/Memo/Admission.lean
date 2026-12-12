@@ -1,7 +1,9 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Finset.Image
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Order.Basic
 
 /-!
 # Admission: serving memoized macro-steps over a region
@@ -55,6 +57,8 @@ hold every input the call reads: the arguments, and the version of every space i
   one holding part of the answers loses observations, and one holding an answer the call does not give adds one:
   the concrete cases are in `AdmissionReferenceStep`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

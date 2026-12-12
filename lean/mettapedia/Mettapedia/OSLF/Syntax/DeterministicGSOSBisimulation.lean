@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCoalgebraMonad
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCoalgebraMonad
 
 /-!
 # Direct constructor congruence from the actual coalgebra monad
@@ -10,6 +12,8 @@ actual coalgebra-compatible multiplication, proves preservation by every
 free term context. Constructor congruence is a consequence for arbitrary
 independently supplied related arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

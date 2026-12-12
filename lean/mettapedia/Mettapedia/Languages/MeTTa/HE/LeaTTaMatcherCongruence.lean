@@ -1,8 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
-import Mettapedia.Languages.MeTTa.HE.MatcherMergeExistence
-import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+public import Mettapedia.Languages.MeTTa.HE.MatcherMergeExistence
+public import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+meta import Batteries.Tactic.OpenPrivate
+import all Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -2404,7 +2413,7 @@ theorem LeaEliminationTraceAssignmentsExact.toSound
 /-- Virtual binding state used while HE has processed the right operand's
 assignments but has not yet folded its equality list.  Only equality closure
 is virtualized; direct assignments are exactly the live accumulator's. -/
-def withPendingEqualities
+@[expose] def withPendingEqualities
     (b : Bindings) (pending : List (String × String)) : Bindings :=
   { assignments := b.assignments
     equalities := b.equalities ++ pending }
@@ -9066,7 +9075,7 @@ private theorem exists_matchListAccRel_append_equalitySound
 /-- Both derivation-local certificates compose on one common appended list
 proof.  Proof irrelevance aligns only the two proofs of the same declarative
 relation; it identifies no binding presentations. -/
-private theorem exists_matchListAccRel_append_certified
+protected theorem exists_matchListAccRel_append_certified
     {trace : List (String × Metta.Atom)}
     {allowed : List (String × String)}
     {left right : List Atom} {seed mid : Bindings}
@@ -9088,6 +9097,7 @@ private theorem exists_matchListAccRel_append_certified
     exists_matchListAccRel_append_equalitySound hprefixBound hsuffixBound
   refine ⟨hrel, hrelTrace, ?_⟩
   simpa only [Subsingleton.elim hrel' hrel] using hrelBound
+open Mettapedia.Languages.MeTTa.HE.LeaTTaBridge (exists_matchListAccRel_append_certified)
 
 /-- General Type-valued package for one original accumulator-threaded list
 match with both local certificates.  Unlike the reflexive-prefix package, it
@@ -30578,7 +30588,7 @@ structurally unequal raw values.  This is the smallest runtime shape showing
 why the outer joint-system residual is not a strict index for every nested HE
 reconciliation: operational equality insertion must inspect the local class
 again even though the ambient valuation equates `$y` and `$z`. -/
-private def reconciledRawClassCanary : Bindings :=
+def reconciledRawClassCanary : Bindings :=
   { assignments :=
       [("x", .expression [.var "y"]),
        ("w", .expression [.var "z"])]
@@ -31000,3 +31010,5 @@ theorem eliminationTraceAssignmentsExact_bareVariable_rejected :
   simp [DeclMatchSpec.Atom.isVarB] at hbad
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

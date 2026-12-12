@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedSettlingTrace
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedSettlingTrace
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
 
 /-!
 # Transport from raw credit to optimizer direction
@@ -10,6 +12,8 @@ alignment exactly.  A general optimizer transform requires its own error
 budget: coordinatewise rescaling, stale moments, and decoupled weight decay can
 all reverse alignment even when the raw credit is useful.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

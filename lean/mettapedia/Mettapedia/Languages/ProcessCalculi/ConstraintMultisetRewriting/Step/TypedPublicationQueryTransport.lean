@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
 
 /-!
 # Invertible transport of source collect queries
@@ -9,6 +11,9 @@ isomorphism. Its rows are pulled back by the inverse, its observing solution
 is composed with the forward map, and its occurrence answer is retained.
 No extension law for noninvertible refinements is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

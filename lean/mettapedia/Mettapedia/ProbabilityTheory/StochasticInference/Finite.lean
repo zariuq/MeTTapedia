@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorMasses
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorMasses
 
 /-!
 # Exact finite stochastic inference
@@ -10,6 +12,8 @@ contributes one likelihood factor on its declared variables. Report identity
 does not imply probabilistic independence. Hard evidence uses an indicator
 factor. Expectations and event probabilities share the elimination engine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

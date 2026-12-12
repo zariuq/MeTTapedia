@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CheckedByteSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedByteSafety
 
 /-!
 # Separate byte-buffer interfaces
@@ -10,6 +12,8 @@ allocator/release family. Returned views retain their source lifetime.
 These are interface and permission laws. They do not identify a linked native
 object with its source or prove that a foreign implementation obeys its table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

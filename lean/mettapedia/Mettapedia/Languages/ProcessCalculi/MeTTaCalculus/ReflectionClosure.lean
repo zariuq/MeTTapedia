@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
 
 /-!
 # The displayed MeTTa-calculus rules as a relation, with recursive reflection
@@ -20,6 +22,9 @@ executable step has the nested reflection result
 (`Corrected.Controls.corrected_nested`), which the naive reading's COMM-only
 lookahead lacks (`Corrected.Controls.naive_step_misses_nested_reflection`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

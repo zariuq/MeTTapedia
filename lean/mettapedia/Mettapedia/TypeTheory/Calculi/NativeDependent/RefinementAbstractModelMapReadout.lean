@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
 
 /-!
 # Mixed context, substitution and generated-certificate images
@@ -11,6 +13,9 @@ judgment species then preserve their interpretations. The certificate
 comparison retains the supplied trees and uses independently proved
 soundness and deterministic evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

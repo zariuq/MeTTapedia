@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.HOLNativeGSLTMeTTaExport
 
 open Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
-private def render : String :=
+def render : String :=
   "!(import! &self gslt_checked_source_v1)\n\n" ++
   s!"(= (hl-native-source) {renderGSLTSource holLightNativeSource})\n" ++
   s!"(= (hl-native-goal) {renderPattern holLightGoal})\n" ++

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
 
 /-!
 # Physical direct proof-hit execution
@@ -11,6 +13,9 @@ so its read presentation is only a permutation of the reflective read.  The
 lemmas below transport exact matcher witnesses across that permutation before
 reasoning about the complete sink batch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

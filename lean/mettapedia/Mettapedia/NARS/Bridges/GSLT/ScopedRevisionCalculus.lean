@@ -1,7 +1,9 @@
-import Mettapedia.NARS.Bridges.PLN.RevisionSemantics
-import Mettapedia.GSLT.LanguageDef.FirstOrderCalculus
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.NARS.Bridges.PLN.RevisionSemantics
+public import Mettapedia.GSLT.LanguageDef.FirstOrderCalculus
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Checked NARS revision and choice with retained evidence paths
@@ -15,6 +17,9 @@ Soundness covers instantiated applications with nested expressions and actual
 checked open proofs. A checker accepts the proof structure; the external
 statement, validity, and source-scope contracts still need to be true.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

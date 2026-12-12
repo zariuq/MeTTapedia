@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedSharedEvidence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedSharedEvidence
 
 /-!
 # Executable optional declared-calculus rho comparison
@@ -9,6 +11,8 @@ service role and actual native fields. Successful execution returns the
 original request together with the computed result. Equality evidence and
 selected native execution remain distinct requests.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices
 
@@ -23,89 +27,111 @@ namespace ExplicitRuntime
 open ScopedRepresentation.Operations ScopedRepresentation.Conversion
 open Mettapedia.OSLF.NativeTypes.Certificates
 
-private def require (name : String) (passed : Bool) : IO Unit := do
+protected def require (name : String) (passed : Bool) : IO Unit := do
   unless passed do throw (IO.userError ("explicit rho: " ++ name))
 
-private def z {n : Nat} : NativeTerm n := .const zeroName
-private def qz {n : Nat} : NativeTerm n := quote z
-private def dz {n : Nat} : NativeTerm n := drop qz
+protected def z {n : Nat} : NativeTerm n := .const zeroName
+protected def qz {n : Nat} : NativeTerm n := quote ExplicitRuntime.z
+protected def dz {n : Nat} : NativeTerm n := drop ExplicitRuntime.qz
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (dz)
 
-private def proofs : List (Σ claim : Explicit.Claim, Explicit.Derivation claim) :=
-  [ ⟨_, Explicit.reflexivity (context := []) (sort := .pr) z⟩
-  , ⟨_, Explicit.symmetry (Explicit.unit (context := []) z)⟩
-  , ⟨_, Explicit.transitivity (Explicit.unit (context := []) z) (Explicit.reflexivity z)⟩
-  , ⟨_, Explicit.commutativity (context := []) z dz⟩
-  , ⟨_, Explicit.associativity (context := []) z z dz⟩
-  , ⟨_, Explicit.unit (context := []) z⟩
-  , ⟨_, Explicit.eta (context := []) qz⟩
-  , ⟨_, Explicit.parallelCongruence (Explicit.unit (context := []) z) (Explicit.reflexivity dz)⟩
-  , ⟨_, Explicit.outputCongruence (Explicit.eta (context := []) qz) (Explicit.unit z)⟩
-  , ⟨_, Explicit.inputCongruence (Explicit.eta (context := []) qz)
+protected def proofs : List (Σ claim : Explicit.Claim, Explicit.Derivation claim) :=
+  [ ⟨_, Explicit.reflexivity (context := []) (sort := .pr) ExplicitRuntime.z⟩
+  , ⟨_, Explicit.symmetry (Explicit.unit (context := []) ExplicitRuntime.z)⟩
+  , ⟨_, Explicit.transitivity (Explicit.unit (context := []) ExplicitRuntime.z) (Explicit.reflexivity ExplicitRuntime.z)⟩
+  , ⟨_, Explicit.commutativity (context := []) ExplicitRuntime.z dz⟩
+  , ⟨_, Explicit.associativity (context := []) ExplicitRuntime.z ExplicitRuntime.z dz⟩
+  , ⟨_, Explicit.unit (context := []) ExplicitRuntime.z⟩
+  , ⟨_, Explicit.eta (context := []) ExplicitRuntime.qz⟩
+  , ⟨_, Explicit.parallelCongruence (Explicit.unit (context := []) ExplicitRuntime.z) (Explicit.reflexivity dz)⟩
+  , ⟨_, Explicit.outputCongruence (Explicit.eta (context := []) ExplicitRuntime.qz) (Explicit.unit ExplicitRuntime.z)⟩
+  , ⟨_, Explicit.inputCongruence (Explicit.eta (context := []) ExplicitRuntime.qz)
       (Explicit.reflexivity (context := [.nm]) (sort := .pr) (drop (.var 0) : NativeTerm 1))⟩
-  , ⟨_, Explicit.quoteCongruence (Explicit.unit (context := []) z)⟩
-  , ⟨_, Explicit.dropCongruence (Explicit.eta (context := []) qz)⟩
+  , ⟨_, Explicit.quoteCongruence (Explicit.unit (context := []) ExplicitRuntime.z)⟩
+  , ⟨_, Explicit.dropCongruence (Explicit.eta (context := []) ExplicitRuntime.qz)⟩
   ]
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (proofs)
 
-private def captureSource : NativeTerm 1 :=
+protected def captureSource : NativeTerm 1 :=
   input (.var 0) (parallel (drop (.var 0)) (drop (quote (drop (.var 1)))))
-private def captureDestination : NativeTerm 1 :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (captureSource)
+protected def captureDestination : NativeTerm 1 :=
   input (.var 0) (parallel (drop (.var 0)) (drop (.var 1)))
-private def captureProof : Explicit.Derivation
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (captureDestination)
+protected def captureProof : Explicit.Derivation
     ⟨[.nm], .pr, captureSource, captureDestination⟩ :=
   Explicit.inputCongruence (Explicit.reflexivity (.var 0))
     (Explicit.parallelCongruence (Explicit.reflexivity (drop (.var 0)))
       (Explicit.dropCongruence (Explicit.eta (.var 1))))
-private def captureAction : Presentation.Sub Tower.Head 1 0 := fun _ => qz
-private def captureAfterSource : NativeTerm 0 :=
-  input qz (parallel (drop (.var 0)) (drop (quote (drop qz))))
-private def captureAfterTarget : NativeTerm 0 :=
-  input qz (parallel (drop (.var 0)) (drop qz))
-private def capturedCounterfeit : NativeTerm 0 :=
-  input qz (parallel (drop qz) (drop qz))
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (captureProof)
+protected def captureAction : Presentation.Sub Tower.Head 1 0 := fun _ => ExplicitRuntime.qz
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (captureAction)
+protected def captureAfterSource : NativeTerm 0 :=
+  input ExplicitRuntime.qz (parallel (drop (.var 0)) (drop (quote (drop ExplicitRuntime.qz))))
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (captureAfterSource)
+protected def captureAfterTarget : NativeTerm 0 :=
+  input ExplicitRuntime.qz (parallel (drop (.var 0)) (drop ExplicitRuntime.qz))
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (captureAfterTarget)
+protected def capturedCounterfeit : NativeTerm 0 :=
+  input ExplicitRuntime.qz (parallel (drop ExplicitRuntime.qz) (drop ExplicitRuntime.qz))
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (capturedCounterfeit)
 
-private def termRequest (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt)
+def termRequest (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt)
     (term : NativeTerm context.length) : TermRequest context.length where
   context := BindingSignatureEmbedding.context names context
   type := BindingSignatureEmbedding.sortType names sort
   term := term
 
-private def binary (first second : Explicit.Certificate) : Fin 2 → Explicit.Certificate :=
+protected def binary (first second : Explicit.Certificate) : Fin 2 → Explicit.Certificate :=
   Fin.cases first (fun smaller => Fin.cases second (fun impossible => Fin.elim0 impossible) smaller)
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (binary)
 
-private def forgedMiddle : Explicit.Certificate :=
-  .node (.trans [] .pr (parallel z z) z dz)
-    (binary (Tree.erase (Explicit.unit (context := []) z))
+protected def forgedMiddle : Explicit.Certificate :=
+  .node (.trans [] .pr (parallel ExplicitRuntime.z ExplicitRuntime.z) ExplicitRuntime.z dz)
+    (binary (Tree.erase (Explicit.unit (context := []) ExplicitRuntime.z))
       (Tree.erase (Explicit.reflexivity (context := []) (sort := .pr) dz)))
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (forgedMiddle)
 
-private def compactMismatch : EquationEvidence [] .pr :=
+protected def compactMismatch : EquationEvidence [] .pr :=
   .trans (.refl (.op .nil .nil)) (.refl (.op .drp (.cons (.op .quo (.cons (.op .nil .nil) .nil)) .nil)))
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (compactMismatch)
 
-private def sourceZero {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context .pr :=
+protected def sourceZero {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context .pr :=
   .op .nil .nil
-private def sourceQuoteZero {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context .nm :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (sourceZero)
+protected def sourceQuoteZero {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context .nm :=
   .op .quo (.cons sourceZero .nil)
-private def sourceDropZero {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context .pr :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (sourceQuoteZero)
+protected def sourceDropZero {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context .pr :=
   .op .drp (.cons sourceQuoteZero .nil)
-private def bodies : EqualityCertificates.Bodies sig [] metas := .cons sourceZero .nil
-private def etaProof {context : Mettapedia.OSLF.Binding.Ctx sig} (name : Term sig context .nm) :
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (sourceDropZero)
+protected def bodies : EqualityCertificates.Bodies sig [] metas := .cons sourceZero .nil
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (bodies)
+protected def etaProof {context : Mettapedia.OSLF.Binding.Ctx sig} (name : Term sig context .nm) :
     EquationEvidence context .nm := .axiom ⟨3, by decide⟩ bodies .nil (.cons name .nil)
-private def commProof : EquationEvidence [] .pr :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (etaProof)
+protected def commProof : EquationEvidence [] .pr :=
   .axiom ⟨0, by decide⟩ bodies .nil (.cons sourceZero (.cons sourceDropZero .nil))
-private def assocProof : EquationEvidence [] .pr :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (commProof)
+protected def assocProof : EquationEvidence [] .pr :=
   .axiom ⟨1, by decide⟩ bodies .nil
     (.cons sourceZero (.cons sourceDropZero
       (.cons (.op .par (.cons sourceZero (.cons sourceZero .nil))) .nil)))
-private def unitProof : EquationEvidence [] .pr :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (assocProof)
+protected def unitProof : EquationEvidence [] .pr :=
   .axiom ⟨2, by decide⟩ bodies .nil (.cons sourceDropZero .nil)
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (unitProof)
 
-private def compactCapture : EquationEvidence [.nm] .pr :=
+protected def compactCapture : EquationEvidence [.nm] .pr :=
   .cong .inp (.cons (.refl (.var .zero))
     (.cons (.cong .par (.cons (.refl (.op .drp (.cons (.var .zero) .nil)))
       (.cons (.cong .drp (.cons (etaProof (.var (.succ .zero))) .nil)) .nil))) .nil))
-private def compactCaptureClosed : EquationEvidence [] .pr :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (compactCapture)
+protected def compactCaptureClosed : EquationEvidence [] .pr :=
   .substitute (.cons sourceQuoteZero .nil) compactCapture
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (compactCaptureClosed)
 
-private def closedCompact : List (Σ sort : Srt, EquationEvidence [] sort) :=
+protected def closedCompact : List (Σ sort : Srt, EquationEvidence [] sort) :=
   [ ⟨.pr, commProof⟩, ⟨.pr, assocProof⟩, ⟨.pr, unitProof⟩,
     ⟨.nm, etaProof sourceQuoteZero⟩,
     ⟨.pr, .cong .par (.cons assocProof (.cons unitProof .nil))⟩,
@@ -114,6 +140,7 @@ private def closedCompact : List (Σ sort : Srt, EquationEvidence [] sort) :=
     ⟨.pr, .cong .drp (.cons (etaProof sourceQuoteZero) .nil)⟩,
     ⟨.pr, .symm commProof⟩,
     ⟨.pr, .trans unitProof (.symm unitProof)⟩ ]
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.ExplicitRuntime (closedCompact)
 
 /-- Actual external packets exercise each explicit native structural rule. -/
 def externalControls : List (String × Packet × Option Data) :=
@@ -134,96 +161,96 @@ def externalControls : List (String × Packet × Option Data) :=
       (termRequest [] .pr captureAfterSource, termRequest [] .pr capturedCounterfeit),
       Tree.encodeDerivation (Explicit.substitute captureProof [] captureAction)⟩⟩, none)
   , ("native-wrong-displayed-type", ⟨[], .nativeEquation, ⟨.pr,
-      (termRequest [] .nm z, termRequest [] .pr z),
-      Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) z)⟩⟩, none)
+      (termRequest [] .nm ExplicitRuntime.z, termRequest [] .pr ExplicitRuntime.z),
+      Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) ExplicitRuntime.z)⟩⟩, none)
   , ("native-wrong-sort", ⟨[], .nativeEquation, ⟨.nm,
-      (termRequest [] .pr z, termRequest [] .pr z),
-      Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) z)⟩⟩, none)
+      (termRequest [] .pr ExplicitRuntime.z, termRequest [] .pr ExplicitRuntime.z),
+      Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) ExplicitRuntime.z)⟩⟩, none)
   , ("native-wrong-metadata-context", ⟨[.pr], .nativeEquation, ⟨.pr,
-      (termRequest [.nm] .pr z, termRequest [.nm] .pr z),
-      Tree.encodeDerivation (Explicit.reflexivity (context := [.pr]) (sort := .pr) z)⟩⟩, none)
+      (termRequest [.nm] .pr ExplicitRuntime.z, termRequest [.nm] .pr ExplicitRuntime.z),
+      Tree.encodeDerivation (Explicit.reflexivity (context := [.pr]) (sort := .pr) ExplicitRuntime.z)⟩⟩, none)
   , ("native-wrong-proof-context", ⟨[.pr], .nativeEquation, ⟨.pr,
-      (termRequest [.pr] .pr z, termRequest [.pr] .pr z),
-      Tree.encodeDerivation (Explicit.reflexivity (context := [.nm]) (sort := .pr) z)⟩⟩, none)
+      (termRequest [.pr] .pr ExplicitRuntime.z, termRequest [.pr] .pr ExplicitRuntime.z),
+      Tree.encodeDerivation (Explicit.reflexivity (context := [.nm]) (sort := .pr) ExplicitRuntime.z)⟩⟩, none)
   , ("native-unknown-head", ⟨[], .nativeEquation, ⟨.pr,
       (termRequest [] .pr (.const `rho.unknown), termRequest [] .pr (.const `rho.unknown)),
       Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) (.const `rho.unknown))⟩⟩, none)
   , ("native-directed-drop-is-no-equation", ⟨[], .nativeEquation, ⟨.pr,
-      (termRequest [] .pr dz, termRequest [] .pr z),
+      (termRequest [] .pr dz, termRequest [] .pr ExplicitRuntime.z),
       Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) dz)⟩⟩, none)
   , ("native-forged-intermediate", ⟨[], .nativeEquation, ⟨.pr,
-      (termRequest [] .pr (parallel z z), termRequest [] .pr dz),
-      .node (.trans [] .pr (parallel z z) z dz)
-        [Tree.encodeDerivation (Explicit.unit (context := []) z),
+      (termRequest [] .pr (parallel ExplicitRuntime.z ExplicitRuntime.z), termRequest [] .pr dz),
+      .node (.trans [] .pr (parallel ExplicitRuntime.z ExplicitRuntime.z) ExplicitRuntime.z dz)
+        [Tree.encodeDerivation (Explicit.unit (context := []) ExplicitRuntime.z),
           Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) dz)]⟩⟩, none)
   , ("native-missing-child", ⟨[], .nativeEquation, ⟨.pr,
-      (termRequest [] .pr z, termRequest [] .pr z), .node (.symm [] .pr z z) []⟩⟩, none)
+      (termRequest [] .pr ExplicitRuntime.z, termRequest [] .pr ExplicitRuntime.z), .node (.symm [] .pr ExplicitRuntime.z ExplicitRuntime.z) []⟩⟩, none)
   , ("native-extra-child", ⟨[], .nativeEquation, ⟨.pr,
-      (termRequest [] .pr z, termRequest [] .pr z), .node (.refl [] .pr z)
-        [Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) z)]⟩⟩, none)
+      (termRequest [] .pr ExplicitRuntime.z, termRequest [] .pr ExplicitRuntime.z), .node (.refl [] .pr ExplicitRuntime.z)
+        [Tree.encodeDerivation (Explicit.reflexivity (context := []) (sort := .pr) ExplicitRuntime.z)]⟩⟩, none)
   ]
 
 def run : IO Nat := do
   let mut count := 0
   for sample in proofs do
     let proof := Tree.erase sample.2
-    require "original rule" (Explicit.check sample.1 proof)
+    ExplicitRuntime.require "original rule" (Explicit.check sample.1 proof)
     let wrong := { sample.1 with sort := match sample.1.sort with | .nm => .pr | .pr => .nm }
-    require "wrong literal sort" (!(Explicit.check wrong proof))
+    ExplicitRuntime.require "wrong literal sort" (!(Explicit.check wrong proof))
     let input := (termRequest sample.1.context sample.1.sort sample.1.first,
       termRequest sample.1.context sample.1.sort sample.1.second)
-    require "registered native proof route"
+    ExplicitRuntime.require "registered native proof route"
       ((invokeRouted (nativeEquationRequest (sort := sample.1.sort) input proof)).acceptedValue.isSome)
     let wire := Tree.encodeDerivation sample.2
-    require "literal rule codec"
+    ExplicitRuntime.require "literal rule codec"
       ((NativeEquations.rule.get (NativeEquations.rule.put (match proof with | .node code _ => code))).map NativeEquations.rule.put ==
         some (NativeEquations.rule.put (match proof with | .node code _ => code)))
-    require "original proof history through wire"
+    ExplicitRuntime.require "original proof history through wire"
       ((Tree.decodeDerivation wire).map (fun original => NativeEquations.proof.put
         (Tree.encodeDerivation original.2)) == some (NativeEquations.proof.put wire))
     count := count + 5
-  require "forged middle" (!(Explicit.check ⟨[], .pr, parallel z z, dz⟩ forgedMiddle))
+  ExplicitRuntime.require "forged middle" (!(Explicit.check ⟨[], .pr, parallel ExplicitRuntime.z ExplicitRuntime.z, dz⟩ forgedMiddle))
   let variableProof := Tree.erase (Explicit.reflexivity (context := [.nm]) (sort := .nm) (.var 0))
-  require "wrong context with equal length" (!(Explicit.check ⟨[.pr], .nm, .var 0, .var 0⟩ variableProof))
-  require "directed drop refused as equality"
-    (!(Explicit.check ⟨[], .pr, dz, z⟩ (Tree.erase (Explicit.reflexivity (context := []) (sort := .pr) dz))))
+  ExplicitRuntime.require "wrong context with equal length" (!(Explicit.check ⟨[.pr], .nm, .var 0, .var 0⟩ variableProof))
+  ExplicitRuntime.require "directed drop refused as equality"
+    (!(Explicit.check ⟨[], .pr, dz, ExplicitRuntime.z⟩ (Tree.erase (Explicit.reflexivity (context := []) (sort := .pr) dz))))
   count := count + 3
   let substituted := Tree.erase (Explicit.substitute captureProof [] captureAction)
-  require "lifted capture result" (Explicit.check ⟨[], .pr, captureAfterSource, captureAfterTarget⟩ substituted)
-  require "bound variable not captured" (!(Explicit.check ⟨[], .pr, captureAfterSource, capturedCounterfeit⟩ substituted))
-  require "substitution keeps proof occurrences" (decide (substituted.nodeCount = 6))
+  ExplicitRuntime.require "lifted capture result" (Explicit.check ⟨[], .pr, captureAfterSource, captureAfterTarget⟩ substituted)
+  ExplicitRuntime.require "bound variable not captured" (!(Explicit.check ⟨[], .pr, captureAfterSource, capturedCounterfeit⟩ substituted))
+  ExplicitRuntime.require "substitution keeps proof occurrences" (decide (substituted.nodeCount = 6))
   let pair := (termRequest [] .pr captureAfterSource, termRequest [] .pr captureAfterTarget)
-  require "native proof service capture" (ExplicitEquations.check [] .pr pair substituted)
-  require "native proof invocation capture"
+  ExplicitRuntime.require "native proof service capture" (ExplicitEquations.check [] .pr pair substituted)
+  ExplicitRuntime.require "native proof invocation capture"
     (Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation.invoke
       (ExplicitEquations.request (sort := .pr) pair substituted)).acceptedValue.isSome
   count := count + 5
-  let reflexivity := Tree.erase (Explicit.reflexivity (context := []) (sort := .pr) z)
-  let good := termRequest [] .pr z
-  require "native explicit service" (ExplicitEquations.check [] .pr (good, good) reflexivity)
+  let reflexivity := Tree.erase (Explicit.reflexivity (context := []) (sort := .pr) ExplicitRuntime.z)
+  let good := termRequest [] .pr ExplicitRuntime.z
+  ExplicitRuntime.require "native explicit service" (ExplicitEquations.check [] .pr (good, good) reflexivity)
   let wrongType := { good with type := BindingSignatureEmbedding.sortType names .nm }
-  require "native proof wrong displayed type"
+  ExplicitRuntime.require "native proof wrong displayed type"
     (!(ExplicitEquations.check [] .pr (wrongType, good) reflexivity))
   let unknown : NativeTerm 0 := .const (Lean.Name.str .anonymous "unknown-rho-head")
   let unknownRequest := termRequest [] .pr unknown
   let unknownProof := Tree.erase (Explicit.reflexivity (context := []) (sort := .pr) unknown)
-  require "independent structural refl on arbitrary syntax" (Explicit.check ⟨[], .pr, unknown, unknown⟩ unknownProof)
-  require "native proof unknown head refuses"
+  ExplicitRuntime.require "independent structural refl on arbitrary syntax" (Explicit.check ⟨[], .pr, unknown, unknown⟩ unknownProof)
+  ExplicitRuntime.require "native proof unknown head refuses"
     (!(ExplicitEquations.check [] .pr (unknownRequest, unknownRequest) unknownProof))
-  require "compact mismatch refuses expansion" ((Explicit.expand? compactMismatch).isNone)
+  ExplicitRuntime.require "compact mismatch refuses expansion" ((Explicit.expand? compactMismatch).isNone)
   count := count + 5
   match readback [] .pr captureAfterSource, readback [] .pr captureAfterTarget with
   | some first, some second =>
-      require "compact substitution under native input"
+      ExplicitRuntime.require "compact substitution under native input"
         (EqualityCertificates.check compactCaptureClosed first second)
       match Explicit.expand? compactCaptureClosed with
       | none => throw (IO.userError "explicit rho: compact capture expansion failed")
       | some output =>
-          require "compiled binder-lifted literal output"
+          ExplicitRuntime.require "compiled binder-lifted literal output"
             (Explicit.check ⟨[], .pr, captureAfterSource, captureAfterTarget⟩ output)
-          require "compiled capture counterfeit refused"
+          ExplicitRuntime.require "compiled capture counterfeit refused"
             (!(Explicit.check ⟨[], .pr, captureAfterSource, capturedCounterfeit⟩ output))
-          require "compiled capture admitted native proof"
+          ExplicitRuntime.require "compiled capture admitted native proof"
             (ExplicitEquations.check [] .pr pair output)
   | _, _ => throw (IO.userError "explicit rho: capture source readback failed")
   count := count + 4
@@ -236,52 +263,61 @@ def run : IO Nat := do
         | some output =>
             let actual := Explicit.sourceClaim result.left result.right
             let wrong := { actual with sort := match sample.1 with | .nm => .pr | .pr => .nm }
-            require "closed axiom/congruence expansion" (Explicit.check actual output)
-            require "closed expansion wrong-sort refusal" (!(Explicit.check wrong output))
-            require "closed expansion native proof service"
+            ExplicitRuntime.require "closed axiom/congruence expansion" (Explicit.check actual output)
+            ExplicitRuntime.require "closed expansion wrong-sort refusal" (!(Explicit.check wrong output))
+            ExplicitRuntime.require "closed expansion native proof service"
               (ExplicitEquations.check [] sample.1
                 (sourceRequest result.left, sourceRequest result.right) output)
     count := count + 3
   for n in List.range 9 do
     let source := Explicit.ExpansionControls.doubled n
     let compact := Explicit.ExpansionControls.compact n
-    require "compact original endpoints" (EqualityCertificates.check compact source source)
+    ExplicitRuntime.require "compact original endpoints" (EqualityCertificates.check compact source source)
     match Explicit.expand? compact with
     | none => throw (IO.userError "explicit rho: compact expansion failed")
     | some output =>
-        require "compiled literal endpoints" (Explicit.check (Explicit.sourceClaim source source) output)
-        require "proof-node count excludes term payload" (decide (output.nodeCount = 1))
-        require "exponential literal source payload" (decide (termSize source + 1 = 2^(n+1)))
-        require "compiled native proof service"
+        ExplicitRuntime.require "compiled literal endpoints" (Explicit.check (Explicit.sourceClaim source source) output)
+        ExplicitRuntime.require "proof-node count excludes term payload" (decide (output.nodeCount = 1))
+        ExplicitRuntime.require "exponential literal source payload" (decide (termSize source + 1 = 2^(n+1)))
+        ExplicitRuntime.require "compiled native proof service"
           (ExplicitEquations.check [.pr] .pr (sourceRequest source, sourceRequest source) output)
     count := count + 5
   return count
 
 end ExplicitRuntime
 
-private def nilP {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context Srt.pr := .op .nil .nil
-private def par {context : Mettapedia.OSLF.Binding.Ctx sig}
+protected def nilP {context : Mettapedia.OSLF.Binding.Ctx sig} : Term sig context Srt.pr := .op .nil .nil
+protected def par {context : Mettapedia.OSLF.Binding.Ctx sig}
     (first second : Term sig context Srt.pr) : Term sig context Srt.pr :=
   .op .par (.cons first (.cons second .nil))
-private def quo {context : Mettapedia.OSLF.Binding.Ctx sig}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (par)
+protected def quo {context : Mettapedia.OSLF.Binding.Ctx sig}
     (process : Term sig context Srt.pr) : Term sig context Srt.nm := .op .quo (.cons process .nil)
-private def drp {context : Mettapedia.OSLF.Binding.Ctx sig}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (quo)
+protected def drp {context : Mettapedia.OSLF.Binding.Ctx sig}
     (name : Term sig context Srt.nm) : Term sig context Srt.pr := .op .drp (.cons name .nil)
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (drp)
 
-private def closedUnitProof : EquationEvidence [] Srt.pr :=
-  .axiom ⟨2, by decide⟩ (.cons nilP .nil) .nil (.cons nilP .nil)
+protected def closedUnitProof : EquationEvidence [] Srt.pr :=
+  .axiom ⟨2, by decide⟩ (.cons CheckCandidateServices.nilP .nil) .nil (.cons CheckCandidateServices.nilP .nil)
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (closedUnitProof)
 
-private def openChannel : Term sig [Srt.nm, Srt.pr] Srt.nm := .var .zero
-private def openPayload : Term sig [Srt.nm, Srt.pr] Srt.pr := .var (.succ .zero)
-private def openBody : Term sig [Srt.nm, Srt.nm, Srt.pr] Srt.pr :=
+protected def openChannel : Term sig [Srt.nm, Srt.pr] Srt.nm := .var .zero
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (openChannel)
+protected def openPayload : Term sig [Srt.nm, Srt.pr] Srt.pr := .var (.succ .zero)
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (openPayload)
+protected def openBody : Term sig [Srt.nm, Srt.nm, Srt.pr] Srt.pr :=
   par (drp (.var .zero)) (drp (quo (drp (.var (.succ .zero)))))
-private def openCommunication : OperationRequest [Srt.nm, Srt.pr] :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (openBody)
+protected def openCommunication : OperationRequest [Srt.nm, Srt.pr] :=
   AuthoredAdapter.communicationRequest openChannel openPayload openBody
-private def openResult : Operations.NativeTerm 2 :=
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (openCommunication)
+protected def openResult : Operations.NativeTerm 2 :=
   Inversion.E (RhoSemanticRulePolynomial.commTarget
     (BindingCloneAlgebra.terms sig) openPayload openBody)
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (openResult)
 
-private def controls : List (String × Packet × Option Data) :=
+protected def controls : List (String × Packet × Option Data) :=
   [ ("empty-admission", ⟨[], .admission, ⟨.pr, Controls.emptyRequest⟩⟩, some (.atom 0))
   , ("open-quoted-admission", ⟨[.nm], .admission, ⟨.pr, Controls.openRequest⟩⟩, some (.atom 0))
   , ("wrong-sort", ⟨[], .admission, ⟨.pr, Controls.wrongSortRequest⟩⟩, none)
@@ -289,20 +325,20 @@ private def controls : List (String × Packet × Option Data) :=
   , ("unknown-head", ⟨[], .admission, ⟨.pr, Controls.unknownHeadRequest⟩⟩, none)
   , ("unicode-unknown-head", ⟨[], .admission, ⟨.pr,
         { Controls.emptyRequest with term := .const (.str .anonymous "ρ-🌈") }⟩⟩, none)
-  , ("sort-labeled-name", ⟨[], .admission, ⟨.nm, sourceRequest (quo nilP)⟩⟩, some (.atom 0))
-  , ("sort-label-mismatch", ⟨[], .admission, ⟨.pr, sourceRequest (quo nilP)⟩⟩, none)
+  , ("sort-labeled-name", ⟨[], .admission, ⟨.nm, sourceRequest (quo CheckCandidateServices.nilP)⟩⟩, some (.atom 0))
+  , ("sort-label-mismatch", ⟨[], .admission, ⟨.pr, sourceRequest (quo CheckCandidateServices.nilP)⟩⟩, none)
   , ("reflexivity", ⟨[], .equation, ⟨.pr,
-        (Controls.emptyRequest, Controls.emptyRequest), .refl nilP⟩⟩, some (.atom 0))
+        (Controls.emptyRequest, Controls.emptyRequest), .refl CheckCandidateServices.nilP⟩⟩, some (.atom 0))
   , ("unit-equation", ⟨[], .equation, ⟨.pr,
-        (sourceRequest (par nilP nilP), Controls.emptyRequest), closedUnitProof⟩⟩, some (.atom 0))
+        (sourceRequest (par CheckCandidateServices.nilP CheckCandidateServices.nilP), Controls.emptyRequest), closedUnitProof⟩⟩, some (.atom 0))
   , ("forged-reflexivity", ⟨[], .equation, ⟨.pr,
-        (sourceRequest (par nilP nilP), Controls.emptyRequest), .refl nilP⟩⟩, none)
+        (sourceRequest (par CheckCandidateServices.nilP CheckCandidateServices.nilP), Controls.emptyRequest), .refl CheckCandidateServices.nilP⟩⟩, none)
   , ("wrong-equation-sort", ⟨[], .equation, ⟨.pr,
-        (sourceRequest (quo nilP), sourceRequest (quo nilP)), .refl nilP⟩⟩, none)
+        (sourceRequest (quo CheckCandidateServices.nilP), sourceRequest (quo CheckCandidateServices.nilP)), .refl CheckCandidateServices.nilP⟩⟩, none)
   , ("directed-drop", ⟨[], .execution, Controls.dropRequest⟩,
         some ((nativeTerm 0).put (.const zeroName)))
   , ("drop-is-no-equation", ⟨[], .equation, ⟨.pr,
-        (Controls.dropRequest.argument, Controls.emptyRequest), .refl nilP⟩⟩, none)
+        (Controls.dropRequest.argument, Controls.emptyRequest), .refl CheckCandidateServices.nilP⟩⟩, none)
   , ("open-communication", ⟨[.nm, .pr], .execution, openCommunication⟩,
         some ((nativeTerm 2).put openResult))
   , ("actual-proposed-result", ⟨[.nm, .pr], .proposedResult, (openCommunication, openResult)⟩,
@@ -311,34 +347,39 @@ private def controls : List (String × Packet × Option Data) :=
         (openCommunication, .const `rho.unknown)⟩, none)
   , ("wrong-address", ⟨[], .execution, { Controls.dropRequest with address := [false] }⟩, none)
   , ("quoted-redex", ⟨[], .execution,
-        ⟨sourceRequest (quo (drp (quo nilP))), []⟩⟩, none)
+        ⟨sourceRequest (quo (drp (quo CheckCandidateServices.nilP))), []⟩⟩, none)
   , ("unadmitted-execution", ⟨[], .execution, ⟨Controls.unknownHeadRequest, []⟩⟩, none)
   ] ++ ExplicitRuntime.externalControls
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (controls)
 
-private def nativeExample : Packet :=
+protected def nativeExample : Packet :=
   ⟨[], .nativeEquation, ⟨.pr, (Controls.emptyRequest, Controls.emptyRequest),
     Mettapedia.OSLF.NativeTypes.Certificates.Tree.encodeDerivation
       (ScopedRepresentation.Conversion.Explicit.reflexivity (context := []) (sort := .pr)
         (.const zeroName))⟩⟩
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (nativeExample)
 
-private def withRole (value : Packet) (role : Nat) : List Alphabet :=
+protected def withRole (value : Packet) (role : Nat) : List Alphabet :=
   match packet.put value with
   | .pair header (.pair context (.pair _ fields)) =>
       encodeData (.pair header (.pair context (.pair (.atom role) fields)))
   | _ => encodeRequest value
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (withRole)
 
-private def withForeignHeader (value : Packet) : List Alphabet :=
+protected def withForeignHeader (value : Packet) : List Alphabet :=
   match packet.put value with
   | .pair _ fields => encodeData (.pair (.atom 999) fields)
   | _ => encodeRequest value
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (withForeignHeader)
 
-private def withRawNativeProof (proof : Data) : List Alphabet :=
+protected def withRawNativeProof (proof : Data) : List Alphabet :=
   match packet.put nativeExample with
   | .pair header (.pair context (.pair role (.pair sort (.pair input _)))) =>
       encodeData (.pair header (.pair context (.pair role (.pair sort (.pair input proof)))))
   | _ => encodeRequest nativeExample
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (withRawNativeProof)
 
-private def badBodyScope : Data :=
+protected def badBodyScope : Data :=
   let name : Operations.NativeTerm 0 := Operations.quote (.const zeroName)
   let body : Operations.NativeTerm 1 := Operations.drop (.var 0)
   let original := NativeEquations.rule.put (.inputCong [] name name body body)
@@ -347,15 +388,17 @@ private def badBodyScope : Data :=
       let outside : Operations.NativeTerm 2 := .var ⟨1, by decide⟩
       .pair context (.pair kind (.pair name (.pair name' (.pair ((nativeTerm 2).put outside) remaining))))
   | _ => original
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (badBodyScope)
 
-private def extraRuleField : Data :=
+protected def extraRuleField : Data :=
   let original := NativeEquations.rule.put (.refl [] .pr (.const zeroName))
   match original with
   | .pair context (.pair kind (.pair sort (.pair term _))) =>
       .pair context (.pair kind (.pair sort (.pair term (.pair (.atom 0) (.atom 0)))))
   | _ => original
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (extraRuleField)
 
-private def malformedWords : List (String × List Alphabet) :=
+protected def malformedWords : List (String × List Alphabet) :=
   let word := encodeRequest ⟨[], .admission, ⟨.pr, Controls.emptyRequest⟩⟩
   [ ("empty-word", [])
   , ("truncated-word", word.take (word.length - 1))
@@ -369,39 +412,45 @@ private def malformedWords : List (String × List Alphabet) :=
   , ("native-unknown-role", withRole nativeExample 99)
   , ("native-foreign-header", withForeignHeader nativeExample)
   , ("compact-as-native", withRole
-      ⟨[], .equation, ⟨.pr, (Controls.emptyRequest, Controls.emptyRequest), .refl nilP⟩⟩ 4)
+      ⟨[], .equation, ⟨.pr, (Controls.emptyRequest, Controls.emptyRequest), .refl CheckCandidateServices.nilP⟩⟩ 4)
   , ("native-body-outside-scope", withRawNativeProof (.pair badBodyScope (.atom 0)))
   , ("native-extra-rule-field", withRawNativeProof (.pair extraRuleField (.atom 0)))
   ]
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (malformedWords)
 
-private def require (name : String) (passed : Bool) : IO Unit := do
+protected def require (name : String) (passed : Bool) : IO Unit := do
   unless passed do throw (IO.userError ("failed: " ++ name))
 
 namespace SharedRuntime
 open ScopedRepresentation.Operations ScopedRepresentation.Conversion
 open Mettapedia.OSLF.NativeTypes.Certificates
 
-private def fromDerivation
+protected def fromDerivation
     (sample : Σ claim : Explicit.Claim, Explicit.Derivation claim) :
     ScopedSharedEvidence.Storage.Packet :=
   ⟨sample.1.context, sample.1.sort,
     (ExplicitRuntime.termRequest sample.1.context sample.1.sort sample.1.first,
       ExplicitRuntime.termRequest sample.1.context sample.1.sort sample.1.second),
     Shared.emit sample.2⟩
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.SharedRuntime (fromDerivation)
 
-private def z {n : Nat} : NativeTerm n := .const zeroName
-private def qz {n : Nat} : NativeTerm n := quote z
-private def nilRow : ScopedSharedEvidence.Row :=
-  ⟨.refl [] .pr z, fun impossible => Fin.elim0 impossible⟩
-private def symmetryRow (reference : Nat) : ScopedSharedEvidence.Row :=
-  ⟨.symm [] .pr z z, fun _ => reference⟩
-private def identity : ScopedSharedEvidence.Storage.Packet :=
-  fromDerivation ⟨_, Explicit.reflexivity (context := []) (sort := .pr) z⟩
-private def withProof (proof : ScopedSharedEvidence.Proof) :
+protected def z {n : Nat} : NativeTerm n := .const zeroName
+protected def qz {n : Nat} : NativeTerm n := quote SharedRuntime.z
+protected def nilRow : ScopedSharedEvidence.Row :=
+  ⟨.refl [] .pr SharedRuntime.z, fun impossible => Fin.elim0 impossible⟩
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.SharedRuntime (nilRow)
+protected def symmetryRow (reference : Nat) : ScopedSharedEvidence.Row :=
+  ⟨.symm [] .pr SharedRuntime.z SharedRuntime.z, fun _ => reference⟩
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.SharedRuntime (symmetryRow)
+protected def identity : ScopedSharedEvidence.Storage.Packet :=
+  fromDerivation ⟨_, Explicit.reflexivity (context := []) (sort := .pr) SharedRuntime.z⟩
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.SharedRuntime (identity)
+protected def withProof (proof : ScopedSharedEvidence.Proof) :
     ScopedSharedEvidence.Storage.Packet :=
   ⟨[], .pr, identity.2.2.1, proof⟩
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.SharedRuntime (withProof)
 
-private def graphCases : List (String × ScopedSharedEvidence.Storage.Packet × Bool) :=
+protected def graphCases : List (String × ScopedSharedEvidence.Storage.Packet × Bool) :=
   (ExplicitRuntime.proofs.mapIdx fun index sample =>
     (s!"graph-rule-{index}", fromDerivation sample, true)) ++
   [("graph-under-binder", fromDerivation ⟨_, ExplicitRuntime.captureProof⟩, true),
@@ -409,7 +458,7 @@ private def graphCases : List (String × ScopedSharedEvidence.Storage.Packet × 
       Explicit.reflexivity (context := [.nm]) (sort := .nm) (.var 0)⟩, true),
    ("graph-unused-valid-row", withProof ⟨[nilRow, symmetryRow 0], 0⟩, true),
    ("graph-shared-child", withProof ⟨[nilRow,
-      ⟨.trans [] .pr z z z, Fin.cases 0 (fun _ => 0)⟩], 1⟩, true),
+      ⟨.trans [] .pr SharedRuntime.z SharedRuntime.z SharedRuntime.z, Fin.cases 0 (fun _ => 0)⟩], 1⟩, true),
    ("graph-unused-invalid-row", withProof ⟨[nilRow, symmetryRow 99], 0⟩, false),
    ("graph-forward-reference", withProof ⟨[symmetryRow 1, nilRow], 1⟩, false),
    ("graph-cyclic-reference", withProof ⟨[symmetryRow 0], 0⟩, false),
@@ -417,11 +466,12 @@ private def graphCases : List (String × ScopedSharedEvidence.Storage.Packet × 
    ("graph-root-outside-table", withProof ⟨[nilRow], 1⟩, false),
    ("graph-wrong-sort", ⟨[], .nm, identity.2.2.1, identity.2.2.2⟩, false),
    ("graph-wrong-endpoint", ⟨[], .pr,
-      (identity.2.2.1.1, ExplicitRuntime.termRequest [] .pr (output qz z)), identity.2.2.2⟩, false),
+      (identity.2.2.1.1, ExplicitRuntime.termRequest [] .pr (output SharedRuntime.qz SharedRuntime.z)), identity.2.2.2⟩, false),
    ("graph-wrong-native-type", ⟨[], .pr,
       ({identity.2.2.1.1 with type := BindingSignatureEmbedding.sortType names .nm}, identity.2.2.1.2), identity.2.2.2⟩, false)]
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.SharedRuntime (graphCases)
 
-private def malformed : List (String × List Alphabet) :=
+protected def malformed : List (String × List Alphabet) :=
   let encoded := ScopedSharedEvidence.Storage.encodeRequest identity
   [("graph-empty-input", []), ("graph-truncated", encoded.dropLast),
    ("graph-trailing", encoded ++ [0]),
@@ -431,26 +481,27 @@ private def malformed : List (String × List Alphabet) :=
    ("graph-stale-header", match ScopedSharedEvidence.Storage.packet.put identity with
       | .pair _ body => encodeData (.pair (.atom 999) body)
       | other => encodeData other)]
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices.SharedRuntime (malformed)
 
 def runControls : IO UInt32 := do
   let mut count : Nat := 0
   for (name, request, expected) in graphCases do
     let word := ScopedSharedEvidence.Storage.encodeRequest request
     let result := ScopedSharedEvidence.Storage.runRouted word
-    require (name ++ " admission") (result.isSome == expected)
-    require (name ++ " reply")
+    CheckCandidateServices.require (name ++ " admission") (result.isSome == expected)
+    CheckCandidateServices.require (name ++ " reply")
       (result == if expected then some (ScopedSharedEvidence.Storage.reply request) else none)
-    require (name ++ " distinct role") ((ScopedServiceWire.decodeRequest word).isNone)
-    require (name ++ " exact text") (Text.parse (Text.render word) == some word)
+    CheckCandidateServices.require (name ++ " distinct role") ((ScopedServiceWire.decodeRequest word).isNone)
+    CheckCandidateServices.require (name ++ " exact text") (Text.parse (Text.render word) == some word)
     count := count + 4
   for (name, word) in malformed do
-    require name ((ScopedSharedEvidence.Storage.runRouted word).isNone)
+    CheckCandidateServices.require name ((ScopedSharedEvidence.Storage.runRouted word).isNone)
     count := count + 1
   for (name, request, _) in controls do
     let word := ScopedServiceWire.encodeRequest request
-    require (name ++ " original reply")
+    CheckCandidateServices.require (name ++ " original reply")
       (ScopedSharedEvidence.Storage.runRouted word == ScopedServiceWire.run word)
-    require (name ++ " original role")
+    CheckCandidateServices.require (name ++ " original role")
       ((ScopedSharedEvidence.Storage.decodeRequest word).isNone)
     count := count + 2
   IO.println s!"shared declared-calculus rho comparison: {count} controls PASS"
@@ -472,54 +523,55 @@ def exportControls (directory : System.FilePath) : IO UInt32 := do
   return 0
 end SharedRuntime
 
-private def runControls : IO UInt32 := do
+protected def runControls : IO UInt32 := do
   let mut count := 0
   for (name, request, expected) in controls do
     let word := encodeRequest request
-    require (name ++ " text") (Text.parse (Text.render word) == some word)
-    require (name ++ " complete packet")
+    CheckCandidateServices.require (name ++ " text") (Text.parse (Text.render word) == some word)
+    CheckCandidateServices.require (name ++ " complete packet")
       ((decodeRequest word).map packet.put == some (packet.put request))
-    require (name ++ " result")
+    CheckCandidateServices.require (name ++ " result")
       (ScopedServiceWire.run word == expected.map (fun output => encodeData (.pair (packet.put request) output)))
-    require (name ++ " trailing") ((ScopedServiceWire.run (word ++ [0])).isNone)
+    CheckCandidateServices.require (name ++ " trailing") ((ScopedServiceWire.run (word ++ [0])).isNone)
     count := count + 4
   for (name, word) in malformedWords do
-    require name ((ScopedServiceWire.run word).isNone)
+    CheckCandidateServices.require name ((ScopedServiceWire.run word).isNone)
     count := count + 1
   let wideVariable : Operations.NativeTerm 257 := .var ⟨256, by decide⟩
-  require "wide scoped index" ((nativeTerm 257).get ((nativeTerm 257).put wideVariable) == some wideVariable)
-  require "scope is checked" (((nativeTerm 256).get ((nativeTerm 257).put wideVariable)).isNone)
+  CheckCandidateServices.require "wide scoped index" ((nativeTerm 257).get ((nativeTerm 257).put wideVariable) == some wideVariable)
+  CheckCandidateServices.require "scope is checked" (((nativeTerm 256).get ((nativeTerm 257).put wideVariable)).isNone)
   let unicodeConstant : Operations.NativeTerm 0 := .const (.num (.str .anonymous "ρ-🌈") (2 ^ 64))
-  require "unicode and large name" ((nativeTerm 0).get ((nativeTerm 0).put unicodeConstant) == some unicodeConstant)
-  require "compact unicode storage" ((encodeWith (nativeTerm 0) unicodeConstant).length < 20000)
+  CheckCandidateServices.require "unicode and large name" ((nativeTerm 0).get ((nativeTerm 0).put unicodeConstant) == some unicodeConstant)
+  CheckCandidateServices.require "compact unicode storage" ((encodeWith (nativeTerm 0) unicodeConstant).length < 20000)
   let legacy := Mettapedia.GSLT.LanguageDef.CertificateDataEncoding.patternCodec.put
     (Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec.encodeTm
       Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec.towerHeadCodec wideVariable)
-  require "mixed scalar format is refused" (((nativeTerm 257).get legacy).isNone)
-  require "unsafe authored adapter refuses" ((AuthoredAdapter.execute? AuthoredAdapter.unsafeArguments).isNone)
-  require "same intrinsic operation executes"
+  CheckCandidateServices.require "mixed scalar format is refused" (((nativeTerm 257).get legacy).isNone)
+  CheckCandidateServices.require "unsafe authored adapter refuses" ((AuthoredAdapter.execute? AuthoredAdapter.unsafeArguments).isNone)
+  CheckCandidateServices.require "same intrinsic operation executes"
     ((invokeOperation? (AuthoredAdapter.request AuthoredAdapter.unsafeArguments)).isSome)
-  require "invalid alphabet" ((Text.parse "?").isNone)
-  require "whitespace is refused" ((Text.parse " ").isNone)
+  CheckCandidateServices.require "invalid alphabet" ((Text.parse "?").isNone)
+  CheckCandidateServices.require "whitespace is refused" ((Text.parse " ").isNone)
   count := count + 9
-  require "seven required service roles" (decide (requiredServices.length = 7))
-  require "name native-proof role required" (requiredServices.contains (.nativeEquation .nm))
-  require "process native-proof role required" (requiredServices.contains (.nativeEquation .pr))
-  require "native name interface retained"
+  CheckCandidateServices.require "seven required service roles" (decide (requiredServices.length = 7))
+  CheckCandidateServices.require "name native-proof role required" (requiredServices.contains (.nativeEquation .nm))
+  CheckCandidateServices.require "process native-proof role required" (requiredServices.contains (.nativeEquation .pr))
+  CheckCandidateServices.require "native name interface retained"
     (decide ((requiredInterface [] (.nativeEquation .nm)).face = .nativeProof))
-  require "native process interface retained"
+  CheckCandidateServices.require "native process interface retained"
     (decide ((requiredInterface [] (.nativeEquation .pr)).face = .nativeProof))
-  require "compact equation interface retained"
+  CheckCandidateServices.require "compact equation interface retained"
     (decide ((requiredInterface [] (.equation .pr)).face = .certificateBoundary))
-  require "native input body scope checked" ((NativeEquations.rule.get badBodyScope).isNone)
-  require "native rule extra field checked" ((NativeEquations.rule.get extraRuleField).isNone)
+  CheckCandidateServices.require "native input body scope checked" ((NativeEquations.rule.get badBodyScope).isNone)
+  CheckCandidateServices.require "native rule extra field checked" ((NativeEquations.rule.get extraRuleField).isNone)
   count := count + 8
   let explicit ← ExplicitRuntime.run
   count := count + explicit
   IO.println s!"declared-calculus rho comparison: {count} controls PASS"
   return 0
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (runControls)
 
-private def exportControls (directory : System.FilePath) : IO UInt32 := do
+protected def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.FS.createDirAll directory
   let mut rows := ["file\texpected"]
   for (name, request, expected) in controls do
@@ -533,8 +585,9 @@ private def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.FS.writeFile (directory / "controls.tsv") (String.intercalate "\n" rows ++ "\n")
   IO.println s!"exported {controls.length + malformedWords.length} requests"
   return 0
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (exportControls)
 
-private def checkFile (file : System.FilePath) (replyFile : Option System.FilePath) : IO UInt32 := do
+protected def checkFile (file : System.FilePath) (replyFile : Option System.FilePath) : IO UInt32 := do
   match Text.parse (← IO.FS.readFile file) with
   | none => IO.eprintln "invalid request alphabet"; return 2
   | some word =>
@@ -544,13 +597,14 @@ private def checkFile (file : System.FilePath) (replyFile : Option System.FilePa
           if let some destination := replyFile then IO.FS.writeFile destination (Text.render reply)
           IO.println "accepted"
           return 0
+open Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices (checkFile)
 
 def run (arguments : List String) : IO UInt32 := do
   match arguments with
-  | ["controls"] => runControls
+  | ["controls"] => CheckCandidateServices.runControls
   | ["graph-controls"] => SharedRuntime.runControls
   | ["export-graph-controls", directory] => SharedRuntime.exportControls directory
-  | ["export-controls", directory] => exportControls directory
+  | ["export-controls", directory] => CheckCandidateServices.exportControls directory
   | ["check", file] => checkFile file none
   | ["run", file, reply] => checkFile file (some reply)
   | _ =>

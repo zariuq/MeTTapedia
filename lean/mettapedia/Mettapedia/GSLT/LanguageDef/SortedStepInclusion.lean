@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedStep
 
 /-! # Positive inclusion of sorted rewrite systems
 
@@ -7,6 +9,9 @@ steps, with the same bound context, sort, fuel and endpoints. This includes
 steps required by quantified premises. The host relation environment is held
 fixed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.SortedRewriting
 
@@ -63,7 +68,13 @@ theorem sortedAt_of_inclusion (terms : small.terms ⊆ large.terms) (rules : sma
   · intros; apply SortedPremiseAt.relationQuery; assumption
   · intros; apply SortedPremiseAt.forAll <;> assumption
   · intros; apply SortedPremiseAt.congruence <;> assumption
-  · intros; apply SortedPremiseAt.scopedRoot <;> assumption
+  · intros
+    apply SortedPremiseAt.scopedRoot
+    · assumption
+    · exact openSorted_of_terms_subset terms (by assumption)
+    · assumption
+    · assumption
+    · assumption
   · intros; exact .nil
   · intros; apply SortedForAllAt.cons <;> assumption
   · intros; exact .nil _

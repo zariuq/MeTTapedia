@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! # Strict positions and generated value guards
 
@@ -10,6 +12,8 @@ This comparison is on ground rule instances, with guest root reduction
 left as a parameter. An object-language lambda can be a value constructor
 with a binder field; its outer constructor is sufficient for the test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.AuthoredEvaluation

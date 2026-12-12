@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
-import Mettapedia.OSLF.Framework.WMCalculusDependentCapabilitySubjectReduction
+module
+
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
+public import Mettapedia.OSLF.Framework.WMCalculusDependentCapabilitySubjectReduction
 
 /-!
 # Proof-relevant capability answers under WM computation
@@ -12,6 +14,9 @@ transport applies to reducts of the authored contextual LanguageDef through
 its completeness theorem. This is extensional receipt transport, not a claim
 to retain an operational derivation or occurrence trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

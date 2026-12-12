@@ -1,6 +1,8 @@
-import Mettapedia.Examples.PLN.BioHypothesisGeneration
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.Hyperseed.Basic
+module
+
+public import Mettapedia.Examples.PLN.BioHypothesisGeneration
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.Hyperseed.Basic
 
 /-!
 # Incremental Bio Hyperseed Example
@@ -17,6 +19,9 @@ incremental use-case that static noisy-OR semantics does not capture directly:
 the same hypothesis can remain derivable while its evidential payload grows as
 more observations arrive.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.BioIncrementalHyperseed
 
@@ -99,7 +104,7 @@ noncomputable instance : BinaryWorldModel (Multiset BioObservation) BioQuery :=
 noncomputable instance : AdditiveWorldModel (Multiset BioObservation) BioQuery BinaryEvidence :=
   bioEncoder.inducedWorldModel
 
-private noncomputable abbrev bioWMEvidence : Multiset BioObservation → BioQuery → BinaryEvidence :=
+noncomputable abbrev bioWMEvidence : Multiset BioObservation → BioQuery → BinaryEvidence :=
   (inferInstance : AdditiveWorldModel (Multiset BioObservation) BioQuery BinaryEvidence).extract
 
 theorem bioEncoder_observe_eq_of_samePair

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.TuringInterpreter.Adequacy
-import Mettapedia.Languages.TuringMachine.UniversalTable
+module
+
+public import Mettapedia.Languages.Chaitin.TuringInterpreter.Adequacy
+public import Mettapedia.Languages.TuringMachine.UniversalTable
 
 /-!
 # Finite natural derivations and universality of the ordinary Lisp program
@@ -10,6 +12,9 @@ language under its deterministic-table hypothesis. The universal table is
 reused unchanged; its program and prepared input determine the Lisp source
 before any computation takes place.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

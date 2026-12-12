@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialSourceLocation
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialSourceLocation
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Sparse native types for a static TPTP abstract-syntax snapshot
@@ -11,6 +13,8 @@ Downstream clients normally request only a family boundary, so the definitions
 avoid materializing a cross-product of unused predicates.  The language is an
 inert carrier, so its behavioral one-step native types are exactly empty.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntaxNTT
 

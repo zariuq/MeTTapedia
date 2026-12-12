@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairs
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # The refutation of a universe in a component of a pair: its witness and its controls
@@ -14,6 +17,9 @@ right side have the reading of the rule at `U0` (`pairWide_code_read`): a pair t
 lowered annotation does not. What makes the rule sound is the check that the left side is a term of the lowered
 type, which fails here: the rule does not read the store (`pairWide_not_read`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

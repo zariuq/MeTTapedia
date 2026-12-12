@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # A Boolean hole in a term continuation
 
@@ -8,6 +14,9 @@ The enclosing If returns the selected branch. A swapped sort, a spurious
 return value, and a continuation remembering the wrong Boolean distinguish
 the respective observations.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncodingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncodingControls
 
 /-! # Direction, validity and observation boundaries of loaded store operations
 
@@ -8,6 +10,9 @@ Empty-store typing does not invent a valid object. Predicate representation
 forgets duplicate constraints; reconstructing the original list requires
 additional retained data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

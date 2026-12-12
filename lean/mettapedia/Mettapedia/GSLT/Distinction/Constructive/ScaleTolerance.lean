@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Constructive.DepthBound
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.DepthBound
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
 
 /-!
 # Tolerances valued in an ordered group with a unit
@@ -34,6 +36,8 @@ depend on `Classical.choice` while those of `ℤ` and of ordered groups do not.
 
 `Tolerance` itself is unchanged.  The controls are in `ScaleToleranceControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

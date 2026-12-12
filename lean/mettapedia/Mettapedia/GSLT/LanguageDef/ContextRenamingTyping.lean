@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
 
 /-!
 # Typed ambient context renaming
@@ -8,6 +10,8 @@ preserves the types of available ambient variables. Local binder prefixes and
 constructor parameter representations remain unchanged. Injectivity is not
 needed for typing; insertion maps used by Cost satisfy the stronger property.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -49,10 +53,8 @@ theorem MatchesParameterRepresentation.renameAmbientBVarsAt
   | simple => trivial
   | abstractionNamed binderName bodyName type =>
       cases pattern <;> simp_all [MatchesParameterRepresentation, ContextSubstitution.renameAmbientBVarsAt]
-      case lambda binder body => cases binder <;> simp_all
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;> simp_all [MatchesParameterRepresentation, ContextSubstitution.renameAmbientBVarsAt]
-      case multiLambda arity binders body => cases binders <;> simp_all
 
 mutual
   /-- A typed ambient map acts on open terms beneath arbitrary local binders. -/

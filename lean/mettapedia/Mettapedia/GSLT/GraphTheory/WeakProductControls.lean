@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.WeakProduct
-import Mettapedia.GSLT.Core.WebSemanticsControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.WeakProduct
+public import Mettapedia.GSLT.Core.WebSemanticsControls
 
 /-!
 # Projection-coding obstruction
@@ -10,6 +12,8 @@ codes mixed supports outside the original factors, and preserves the native
 lambda identity's distinct arguments.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory.WeakProductControls
 
 open Mettapedia.GSLT.Core
@@ -17,7 +21,7 @@ open Mettapedia.GSLT.Core
 noncomputable local instance (D₁ D₂ : GraphModel) : DecidableEq (D₁ ◇ D₂).Carrier :=
   Classical.decEq _
 
-private def projectionCode (D₁ D₂ : GraphModel) :
+def projectionCode (D₁ D₂ : GraphModel) :
     Finset (D₁.Carrier ⊕ D₂.Carrier) × (D₁.Carrier ⊕ D₂.Carrier) →
       D₁.Carrier ⊕ D₂.Carrier :=
   fun ⟨a, d⟩ => match d with

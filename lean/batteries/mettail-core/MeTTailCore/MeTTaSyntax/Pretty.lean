@@ -1,26 +1,27 @@
-import MeTTailCore.MeTTaIL.Syntax
-import MeTTailCore.MeTTaSyntax.CommandIR
-import MeTTailCore.MeTTaSyntax.Spec
+module
+
+public import MeTTailCore.MeTTaIL.Syntax
+public import MeTTailCore.MeTTaSyntax.CommandIR
+public import MeTTailCore.MeTTaSyntax.Spec
+
+public section
 
 namespace MeTTailCore.MeTTaSyntax
 
 open MeTTailCore.MeTTaIL.Syntax
 
-def SyntaxSpec.displayCommandHead (s : SyntaxSpec) (head : String) : String :=
+@[expose] def SyntaxSpec.displayCommandHead (s : SyntaxSpec) (head : String) : String :=
   match s.headAliases.find? (fun a => a.canonical == head) with
   | some a => a.alias
   | none => head
 
-private def renderList (xs : List String) : String :=
-  String.intercalate " " xs
-
-partial def renderPatternWith (spec : SyntaxSpec) : Pattern → String
+@[expose] partial def renderPatternWith (spec : SyntaxSpec) : Pattern → String
   | .bvar n => s!"@{n}"
   | .fvar x => s!"${x}"
   -- Preserve data constructors exactly; command sugar is rendered only at command level.
   | .apply ctor [] => ctor
   | .apply ctor args =>
-      let body := renderList (args.map (renderPatternWith spec))
+      let body := String.intercalate " " (args.map (renderPatternWith spec))
       if body.isEmpty then
         s!"({ctor})"
       else
@@ -32,9 +33,9 @@ partial def renderPatternWith (spec : SyntaxSpec) : Pattern → String
   | .subst body repl =>
       s!"(subst {renderPatternWith spec body} {renderPatternWith spec repl})"
   | .collection _ elems _ =>
-      s!"(collection {renderList (elems.map (renderPatternWith spec))})"
+      s!"(collection {String.intercalate " " (elems.map (renderPatternWith spec))})"
 
-def renderCommandWith (spec : SyntaxSpec) : SyntaxCommand → String
+@[expose] def renderCommandWith (spec : SyntaxSpec) : SyntaxCommand → String
   | .empty => ""
   | .eval p => s!"{spec.evalPrefix.evalPrefixToken}{renderPatternWith spec p}"
   | .fact p => renderPatternWith spec p
@@ -44,15 +45,15 @@ def renderCommandWith (spec : SyntaxSpec) : SyntaxCommand → String
   | .defineRule lhs rhs premises =>
       let rendered := [renderPatternWith spec lhs, renderPatternWith spec rhs]
         ++ premises.map (renderPatternWith spec)
-      s!"(rule! {renderList rendered})"
+      s!"(rule! {String.intercalate " " rendered})"
   | .defineType lhs rhs =>
       let head := spec.displayCommandHead ":"
       s!"({head} {renderPatternWith spec lhs} {renderPatternWith spec rhs})"
   | .relationFact rel args =>
-      let body := renderList ((rel :: args.map (renderPatternWith spec)))
+      let body := String.intercalate " " ((rel :: args.map (renderPatternWith spec)))
       s!"({spec.loweringHeads.relationFactHead} {body})"
   | .builtinFact rel args =>
-      let body := renderList ((rel :: args.map (renderPatternWith spec)))
+      let body := String.intercalate " " ((rel :: args.map (renderPatternWith spec)))
       s!"({spec.loweringHeads.builtinFactHead} {body})"
   | .setFuel n =>
       s!"(set-fuel {n})"
@@ -65,7 +66,7 @@ def renderCommandWith (spec : SyntaxSpec) : SyntaxCommand → String
   | .removeAtom space atom =>
       s!"(remove-atom! {renderPatternWith spec space} {renderPatternWith spec atom})"
   | .directive head args =>
-      let body := renderList (args.map (renderPatternWith spec))
+      let body := String.intercalate " " (args.map (renderPatternWith spec))
       if body.isEmpty then
         s!"({head})"
       else

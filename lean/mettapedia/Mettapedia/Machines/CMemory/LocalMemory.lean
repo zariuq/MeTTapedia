@@ -1,6 +1,36 @@
-import Mettapedia.Machines.CMemory.ScalarBytes
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalLoop
-import Mettapedia.GSLT.LanguageDef.NativeOpsCDeclarator
+module
+
+public import Mettapedia.Machines.CMemory.ScalarBytes
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalLoop
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCDeclarator
+
+public meta import Mettapedia.Machines.CMemory.ScalarBytes
+import all Mettapedia.Machines.CMemory.ScalarBytes
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalLoop
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCLocalLoop
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsCDeclarator
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCDeclarator
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Retained local C control with typed block-memory effects
@@ -235,52 +265,52 @@ def sampleServices : Services := ⟨ScalarBytes.Controls.abi64, "resize".toList�
 
 theorem actual_return_is_not_replaced :
     execute sampleServices 32 4 noBindings [.return (some (.bool false))] =
-      pure (.returned false) := rfl
+      pure (.returned false) := by rfl
 
 theorem falling_off_is_not_success :
     (execute sampleServices 32 1 noBindings [] >>= fun flow => pure (result flow)) =
-      pure .missingReturn := rfl
+      pure .missingReturn := by rfl
 
 theorem proof_fuel_is_not_c_failure :
     (execute sampleServices 32 0 noBindings [.return (some (.bool false))] >>=
       fun flow => pure (result flow)) =
-      pure .exhausted := rfl
+      pure .exhausted := by rfl
 
 theorem empty_false_branch_does_not_execute_invalid_then :
     execute sampleServices 32 4 noBindings
       [.branch (.bool false) [.effect (.identifier "absent".toList)] [],
-       .return (some (.bool true))] = pure (.returned true) := rfl
+       .return (some (.bool true))] = pure (.returned true) := by rfl
 
 theorem unknown_allocator_not_called :
     readPointer sampleServices noBindings (.call "other".toList
-      [.null, .sizeOf ⟨"Space".toList, 1⟩]) = CProg.undefined := rfl
+      [.null, .sizeOf ⟨"Space".toList, 1⟩]) = CProg.undefined := by rfl
 
 /-- This UInt32 allocator profile does not silently admit a signed argument. -/
 theorem signed_argument_is_not_reinterpreted (value : Int32) :
-    argumentFits ⟨"uint32_t".toList, 0⟩ (.signed value) = false := rfl
+    argumentFits ⟨"uint32_t".toList, 0⟩ (.signed value) = false := by rfl
 
 theorem word_argument_is_admitted (value : UInt32) :
-    argumentFits ⟨"uint32_t".toList, 0⟩ (.unsigned value) = true := rfl
+    argumentFits ⟨"uint32_t".toList, 0⟩ (.unsigned value) = true := by rfl
 
 theorem byte_argument_is_not_reinterpreted (value : UInt8) :
-    argumentFits ⟨"uint32_t".toList, 0⟩ (.byte value) = false := rfl
+    argumentFits ⟨"uint32_t".toList, 0⟩ (.byte value) = false := by rfl
 
 theorem wide_argument_is_not_narrowed (value : UInt64) :
-    argumentFits ⟨"uint32_t".toList, 0⟩ (.unsigned64 value) = false := rfl
+    argumentFits ⟨"uint32_t".toList, 0⟩ (.unsigned64 value) = false := by rfl
 
 theorem record_argument_is_not_a_pointer (fields : List (Name × UInt64)) :
-    argumentFits ⟨"Space".toList, 1⟩ (.wordRecord fields) = false := rfl
+    argumentFits ⟨"Space".toList, 1⟩ (.wordRecord fields) = false := by rfl
 
 theorem known_allocator_uses_actual_request :
     readPointer sampleServices noBindings (.call "resize".toList
-      [.null, .sizeOf ⟨"Space".toList, 1⟩]) = CProg.realloc none 1 := rfl
+      [.null, .sizeOf ⟨"Space".toList, 1⟩]) = CProg.realloc none 1 := by rfl
 
 theorem statement_store_uses_actual_target (left right : Ptr) :
     store sampleServices
       ((noBindings.bind ⟨"uint32_t".toList, 1⟩ "a".toList (.identity (some left))).bind
         ⟨"uint32_t".toList, 1⟩ "b".toList (.identity (some right)))
       (.unary .dereference (.identifier "b".toList)) (.unsignedInteger 17) =
-      CProg.store right (.u32 17) := rfl
+      CProg.store right (.u32 17) := by rfl
 
 theorem local_declaration_restores_previous_binding (previous current : UInt32) :
     execute sampleServices 32 4
@@ -288,10 +318,12 @@ theorem local_declaration_restores_previous_binding (previous current : UInt32) 
       [.declare ⟨"uint32_t".toList, 0⟩ "x".toList (.unsignedInteger current.toNat)] =
       pure (.next (noBindings.bind ⟨"uint32_t".toList, 0⟩ "x".toList (.unsigned previous))) := by
   simp only [execute, initialValue, readWord, readWordWith,
-    current.toNat_lt, if_true, UInt32.ofNat_toNat, Prog.pure_eq, Prog.ret_bind,
+    current.toNat_lt, ite_true, UInt32.ofNat_toNat, Prog.pure_eq, Prog.ret_bind,
     Prog.bind_eq, Context.bind, restore]
   simp only [Function.update_idem, Function.update_self]
 
 end Controls
 
 end Mettapedia.Machines.CMemory.LocalMemory
+
+end

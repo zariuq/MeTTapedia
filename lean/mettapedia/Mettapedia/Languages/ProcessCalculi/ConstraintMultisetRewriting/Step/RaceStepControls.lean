@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
 
 /-!
 # Controls: both inclusions of the causal spectrum are strict
@@ -24,6 +26,8 @@ occurrences (`RaceSpectrum.Ground.valid_iff`), for every term syntax and substit
   (`stepBisimilar_PAR_MIX`) and not history-preserving bisimilar (`not_hpBisimilar_PAR_MIX`): after
   `hs`, the `b` of `MIX` has the `a` in its causal past, and no `b` of `a | b` does.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

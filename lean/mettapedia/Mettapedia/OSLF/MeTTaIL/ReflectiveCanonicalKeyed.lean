@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Key-parametric reflective canonicalization
@@ -12,6 +15,9 @@ The parameter is a key into any linear order.  Cost elaborations can therefore
 order opaque boundary atoms by their normalized semantic values while retaining
 the original structural canonicalizer as the exact default instance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.PatternCode
 
@@ -907,7 +913,7 @@ end
 
 /-! ## Executable policy canaries -/
 
-private def keyedFixtureDeclaration : ReflectivePresentationDecl where
+def keyedFixtureDeclaration : ReflectivePresentationDecl where
   name := "keyed-fixture"
   processSort := "Proc"
   nameSort := "Name"
@@ -919,15 +925,15 @@ private def keyedFixtureDeclaration : ReflectivePresentationDecl where
   -- Closed: the canaries depend only on the keyed order of closed terms.
   quoteScope := .closed
 
-private def keyedFixturePattern : Pattern :=
+def keyedFixturePattern : Pattern :=
   .collection .hashBag [.fvar "a", .fvar "b"] none
 
-private def swapABKey : Pattern → Nat
+def swapABKey : Pattern → Nat
   | .fvar "a" => 1
   | .fvar "b" => 0
   | pattern => PatternCode.patternCode pattern + 2
 
-private def keepABKey : Pattern → Nat
+def keepABKey : Pattern → Nat
   | .fvar "a" => 0
   | .fvar "b" => 1
   | pattern => PatternCode.patternCode pattern + 2

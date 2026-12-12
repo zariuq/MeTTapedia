@@ -1,6 +1,23 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2StepReceipt
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.Machines.Cursor.ProofChecking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2StepReceipt
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2StepReceipt
+public import Mettapedia.GSLT.Meredith.GSLT
+import all Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.Machines.Cursor.ProofChecking
+import all Mettapedia.Machines.Cursor.ProofChecking
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # MM2 execution evidence on the common proof-checking cursor
@@ -190,13 +207,13 @@ def source : Source := ⟨1, fun address => match address with
   | 30 => some ⟨target, .step receipt, [20], 30⟩
   | _ => none⟩
 
-private def checkedRoot (theory : Workspace) (store : Source) (schedule : List Nat)
+def checkedRoot (theory : Workspace) (store : Source) (schedule : List Nat)
     (address : Nat) : Option Workspace := do
   let cursor ← (begin theory store).advance schedule
   let checked ← cursor.root address
   pure checked.judgment
 
-private def workerVerdict (theory : Workspace) (store : Source) (schedule : List Nat)
+def workerVerdict (theory : Workspace) (store : Source) (schedule : List Nat)
     (fuel : Nat) : Option Bool :=
   Mettapedia.Machines.Cursor.ProofChecking.completedVerdict
     (Mettapedia.Machines.OutcomeRunner.run
@@ -260,3 +277,5 @@ end Controls
 #print axioms Controls.omitted_match_receipt_refused
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2InferenceCursor
+
+end

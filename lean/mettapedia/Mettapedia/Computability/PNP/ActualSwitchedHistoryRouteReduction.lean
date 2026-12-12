@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryWrapper
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryWrapper
 
 /-!
 # PNP route reduction: actual switched-history wrappers
@@ -8,6 +10,8 @@ switching premise is actually true, the remaining wrapper obligation is not a
 new kind of bridge theorem. It is exactly the existing finite-image burden for
 the actual switched predictor family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

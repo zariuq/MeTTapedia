@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
 
 /-!
 # Direct common-apex constructors for matched rho frames
@@ -9,6 +11,9 @@ closed normalized values agree.  This module starts the matched-frame closure
 at the semantic boundary: unequal names are related by what their assignments
 restore, rather than by syntactic equality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

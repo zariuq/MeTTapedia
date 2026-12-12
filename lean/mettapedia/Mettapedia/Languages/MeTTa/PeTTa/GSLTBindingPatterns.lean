@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.GSLTDataPatterns
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.GSLTDataPatterns
 
 /-!
 # Literal binding patterns for compiled source data
@@ -11,6 +13,9 @@ checked and converted to this representation before execution.
 These are pattern-boundary laws. Text emission, runtime conformance and whole
 rule compilation remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

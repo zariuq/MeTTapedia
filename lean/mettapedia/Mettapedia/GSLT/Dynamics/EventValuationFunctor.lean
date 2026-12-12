@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.CategoryTheory.EqToHom
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.CategoryTheory.EqToHom
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
 
 /-!
 # Event valuations as functors from free histories
@@ -22,6 +24,8 @@ This classifies chronological, cost, provenance, and revision valuations as
 compositional decorations.  It does not identify any such decoration with a
 denotational semantics, an execution witness, or an admission authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

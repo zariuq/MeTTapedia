@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferSchedules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferSchedules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUseControls
 
 /-! # Two actual edits beneath the same pair of binders
 All four initial parts have the same term. A single shared capture may
 feed two different uses. Watching a sibling's binder reference is not
 equivalent to watching just its destination, nor to checking that both
 final copies are well scoped. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedInterchangeControls
 open Mettapedia.OSLF.Binding

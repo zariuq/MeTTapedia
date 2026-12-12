@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
-import Mettapedia.Machines.OperatorChoice.ObserverContracts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+public import Mettapedia.Machines.OperatorChoice.ObserverContracts
 
 /-!
 # Adaptive ordered-store programs realized by transform runs
@@ -16,6 +18,8 @@ Boolean selection with a possibly interrupted unifier, or prove termination of
 arbitrary source programs. Fresh allocation is an explicit representation
 contract, not an assumed evaluator-equivalence law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

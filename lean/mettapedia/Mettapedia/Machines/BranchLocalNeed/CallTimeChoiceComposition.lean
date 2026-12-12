@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
 
 /-!
 # Compositional execution for branch-local call-time choice
@@ -9,6 +11,8 @@ sound for this observation. A producer placed under `quote`, `need` or `delay`
 is stored as syntax, so replacing that producer requires a relation on stores;
 it is deliberately not an active-context rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

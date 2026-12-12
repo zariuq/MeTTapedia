@@ -1,11 +1,27 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16Wire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16DivisionBody
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16NibbleCall
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16Wire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16DivisionBody
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16NibbleCall
+-- decide evaluates library heads with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! The actual shared hexadecimal encoder follows exact division by
 sixteen, producing the compiler's canonical little-endian digit list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

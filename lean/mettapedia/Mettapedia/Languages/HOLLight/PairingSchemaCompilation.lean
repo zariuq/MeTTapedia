@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.PairingSchemaParameters
-import Mettapedia.Languages.HOLLight.InterpretedCompilation
-import Mettapedia.Languages.HOLLight.CachedSubstitution
-import Mettapedia.Languages.HOLLight.CertifiedBlockAppend
+module
+
+public import Mettapedia.Logic.HOL.PairingSchemaParameters
+public import Mettapedia.Languages.HOLLight.InterpretedCompilation
+public import Mettapedia.Languages.HOLLight.CachedSubstitution
+public import Mettapedia.Languages.HOLLight.CertifiedBlockAppend
 
 /-!
 # Cached native pairing reconstruction at explicit typed operations
@@ -11,6 +13,9 @@ substitution supplies the actual operation terms in two primitive inferences.
 Its membership premise remains to be discharged. The exact native substitution
 image is retained; concrete representations also require their beta conversions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.PairingSchemaCompilation
@@ -64,7 +69,7 @@ structure Arguments (object : HOL.Ty AtomicTy) where
   first : HOL.ClosedTerm Symbol object
   second : HOL.ClosedTerm Symbol object
 
-private def replacement {type : HOL.Ty AtomicTy} (name : String) (term : HOL.ClosedTerm Symbol type) :
+def replacement {type : HOL.Ty AtomicTy} (name : String) (term : HOL.ClosedTerm Symbol type) :
     {entry : SourceVar × CheckedSourceTerm // entry.2.ty = entry.1.ty} :=
   let canonical := reverseCanonical Naming.empty (HOL.ImpredicativeConnectives.expand term)
   ⟨(⟨.global name,canonical.ty⟩,PrimitiveTransport.checkedSource canonical),

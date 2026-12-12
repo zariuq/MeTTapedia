@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
 
 /-!
 # Integer selection in a live space
@@ -8,6 +10,9 @@ Ordinary selected MeTTa bodies of the form `(if (<= $a $b) $a $b)` (or
 space supplies the call and its alternatives. The region interprets the
 selected body and returns to the same caller with the same store and I/O.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -96,10 +101,10 @@ theorem region_exact (operation : Operation) (a b answer : Int) :
     | true => simpa [Operation.run, wins] using Transition.left a b wins
     | false => simpa [Operation.run, wins] using Transition.right a b wins
 
-private def changeControl (base : Configuration) (control : Control) : Configuration :=
+def changeControl (base : Configuration) (control : Control) : Configuration :=
   {base with control}
 
-private def intAtom (value : Int) : Atom := .grounded (.int value)
+def intAtom (value : Int) : Atom := .grounded (.int value)
 
 private theorem advance_next (fuel : Nat) (source target : Configuration)
     (stepped : LiveRegistry.step source = some target) :
@@ -209,7 +214,7 @@ theorem body_cost (selection : Selection) (a b : Int) (base : Configuration) (bi
     LiveRegistry.advance, LiveRegistry.step_eq_indexed]
   rfl
 
-private structure PreparedBody (selected : Control) where
+structure PreparedBody (selected : Control) where
   comparison : Selection
   bindings : Subst
   body : selected = .sequence [.evaluate bindings comparison.body] []
@@ -218,7 +223,7 @@ private structure PreparedBody (selected : Control) where
   leftValue : applySubst bindings (.var comparison.left) = intAtom left
   rightValue : applySubst bindings (.var comparison.right) = intAtom right
 
-private def PreparedBody.recognize (selected : Control) : Option (PreparedBody selected) := do
+def PreparedBody.recognize (selected : Control) : Option (PreparedBody selected) := do
   match control : selected with
   | .sequence [.evaluate bindings body] [] =>
     let query ← Selection.ofBody? body
@@ -229,7 +234,7 @@ private def PreparedBody.recognize (selected : Control) : Option (PreparedBody s
     | _, _ => none
   | _ => none
 
-private def PreparedBody.reply {selected : Control} (body : PreparedBody selected) : Control :=
+def PreparedBody.reply {selected : Control} (body : PreparedBody selected) : Control :=
   .returned [intAtom (body.comparison.operation.run body.left body.right)]
 
 structure Entry (source : Configuration) where
@@ -237,14 +242,14 @@ structure Entry (source : Configuration) where
   selectionStep : LiveRegistry.step source = some selected
   prepared : PreparedBody selected.control
 
-private def ready (source : Configuration) : Bool :=
+def ready (source : Configuration) : Bool :=
   match source.control with
   | .arguments _ (.function head) [] _ _ => !(ioHead head || StdLib.known head)
   | _ => false
 
 /-- Check the selected body at the call site. Multiple selected alternatives
 and noninteger or unevaluated bindings retain ordinary evaluation. -/
-private def admit (source selected : Configuration)
+def admit (source selected : Configuration)
     (stepped : LiveRegistry.step source = some selected) : Option (Entry source) :=
   if ready source then
     (PreparedBody.recognize selected.control).map (⟨selected, stepped, ·⟩)

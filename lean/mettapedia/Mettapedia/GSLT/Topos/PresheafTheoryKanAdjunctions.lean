@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafTheoryActionCoherence
-import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import Mettapedia.GSLT.Topos.PresheafTheoryActionCoherence
+public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Both Kan adjoints of theory inverse image
@@ -10,6 +12,8 @@ categories. Thus every actual comma diagram has its limit and colimit
 in that carrier; existence of the Kan extensions is derived from these
 constructions rather than supplied as a model assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

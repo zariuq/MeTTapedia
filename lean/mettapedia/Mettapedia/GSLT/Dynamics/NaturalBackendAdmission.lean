@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
-import Mathlib.Data.UInt
+module
+
+public import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
+public import Mathlib.Data.UInt
 
 /-!
 # Guarded finite-word realization of unbounded natural successor
@@ -14,6 +16,8 @@ representation, not the unbounded natural result. These proofs concern Lean's
 word operations and the backend contract; they do not verify a CeTTa C backend
 or establish a performance advantage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

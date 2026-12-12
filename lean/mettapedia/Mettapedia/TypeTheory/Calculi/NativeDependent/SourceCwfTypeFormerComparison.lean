@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfComprehensionBody
-import Mettapedia.TypeTheory.CwfYonedaProductSectionComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfComprehensionBody
+public import Mettapedia.TypeTheory.CwfYonedaProductSectionComparison
 
 /-!
 # Generated dependent formers recover their original source families
@@ -10,6 +12,9 @@ The body's actual comprehension map earns the comparison. Products keep
 the canonical comparison of chosen right-Kan representatives rather than
 assuming strict equality of function families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

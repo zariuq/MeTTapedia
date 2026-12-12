@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.EffectfulFamilyObserverFactorization
-import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
+module
+
+public import Mettapedia.TypeTheory.EffectfulFamilyObserverFactorization
+public import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
 
 /-!
 # Readouts of effectful dependent sequencing
@@ -25,6 +27,8 @@ The result separates three obligations:
 
 No evaluation strategy, concrete effect, or language calculus is selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

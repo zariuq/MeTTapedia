@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.DefinitionHistoryMeaning
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionHistoryMeaning
+
+@[expose] public section
 
 /-!
 # Universal-predecessor chronology of original HOL declarations
@@ -283,7 +287,18 @@ condition before its source declaration has been appended. -/
 theorem future_second_row_not_authorized :
     ¬ ∃ recorded ∈ beforeSecondRows,
       recorded.sequent = secondResult.output.abstractionRepresentationTheorem.sequent := by
-  decide +kernel
+  rintro ⟨recorded, member, same⟩
+  have formed := afterTypeHistory.record_formed primitives.functionArity
+    primitives.equalityParameter primitives.equalityRegistered (show recorded ∈ beforeSecondRows from member)
+  rw [same, (admitSourceTypeInTheory_pointwise second_result_admitted).2.2.2.1,
+    CanonicalTerm.equalityDB] at formed
+  cases formed with
+  | app _ rhs =>
+    cases rhs with
+    | free carrierFormed =>
+      have absent := SourceTypeDefinitionTransport.admitted_operator_fresh second_result_admitted
+      rw [SourceTypeDefinitionTransport.operator] at absent
+      simp [TypeFormed, absent] at carrierFormed
 
 theorem repeated_original_admission_refused :
     admitSourceTypeInTheory polymorphicResult.context polymorphicCertificates polymorphicRequest = none :=

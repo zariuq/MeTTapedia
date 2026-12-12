@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
-import Mettapedia.Logic.HOL.UniformListInduction
-import Mettapedia.Logic.HOL.UniformListInductionChart
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
+public import Mettapedia.Logic.HOL.UniformListInduction
+public import Mettapedia.Logic.HOL.UniformListInductionChart
+import all Init.Prelude
 
 /-!
 # Uniform HOL list induction in a formed native declaration interface
@@ -17,6 +20,9 @@ formula; no equation identifies HOL truth with native inhabitation, and no
 interpretation of arbitrary target terms or selected mathematical host is
 claimed. All declarations here are opaque.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -77,7 +83,7 @@ private theorem base_lookup (sort : BaseSort) :
     rules.constantType (baseName sort) = some (sortTm Tower.zero) := by
   cases sort <;> decide
 
-private theorem implication_lookup : rules.constantType `HOLUniformList.implication =
+theorem implication_lookup : rules.constantType `HOLUniformList.implication =
     some (typeAt types 0 (.arr .prop (.arr .prop .prop))) := by decide
 
 private theorem universal_lookup :

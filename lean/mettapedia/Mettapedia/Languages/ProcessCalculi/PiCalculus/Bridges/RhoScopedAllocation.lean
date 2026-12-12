@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedServers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedServers
 
 /-!
 # A stateful name allocator implemented in the rho core
@@ -13,6 +15,9 @@ The generated names are pairwise inequivalent under the existing rho
 equations. This establishes non-repetition within the allocator's stream;
 privacy from external observers requires a separate namespace contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

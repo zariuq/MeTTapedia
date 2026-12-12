@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.Satisfaction
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+module
+
+public import Mettapedia.Logic.HOL.Semantics.Satisfaction
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
 
 /-!
 # Henkin HOL models as a crisp world model
@@ -11,6 +13,8 @@ do not.  This is the world model of the crisp semantics `holSatisfies`
 consequence lifting and query equivalence are the generic theorems of that
 module at this semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 

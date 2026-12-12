@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRun
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRun
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataControls
 
 /-!
 # Actual-source controls for effectful compound returns
@@ -10,6 +12,9 @@ or fail before the constructor is returned. These bounded controls execute
 the maintained owned source machine. The all-budget and retained-state
 controls instantiate its general source theorem, not a native C plan codec.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

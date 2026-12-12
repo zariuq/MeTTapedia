@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Closing a typed free name in an authored language
@@ -9,6 +11,8 @@ Existing bound indices remain unchanged; the closed name points to that new
 outer binder. The result holds for every authored signature, constructor
 spine and collection, with the original binding-parameter representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
@@ -25,11 +29,9 @@ theorem matchesParameterRepresentation_closeFVar_iff
   | abstractionNamed =>
       cases pattern <;> simp only [closeFVar] <;> try rfl
       case fvar => split_ifs <;> rfl
-      case lambda binder body => cases binder <;> simp only [MatchesParameterRepresentation]
   | multiAbstractionNamed =>
       cases pattern <;> simp only [closeFVar] <;> try rfl
       case fvar => split_ifs <;> rfl
-      case multiLambda arity binders body => cases binders <;> simp only [MatchesParameterRepresentation]
 
 mutual
   /-- A typed name can be closed into one additional outer binder. -/

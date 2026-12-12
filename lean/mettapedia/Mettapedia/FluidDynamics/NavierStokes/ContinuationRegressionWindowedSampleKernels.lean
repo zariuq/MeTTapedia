@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatIdentitySampleKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatIdentitySampleKernelObstruction
 
 /-!
 # Windowed sample-kernel regression checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # Rule multiplicity in the Chapter 7 rho graph
@@ -9,6 +11,8 @@ occurrences with the same source and target.  Duplicating COMM leaves the
 extensional relation unchanged but gives distinct retained event witnesses.
 This is the information boundary for a subobject-valued classifying account.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.RhoSchema
 

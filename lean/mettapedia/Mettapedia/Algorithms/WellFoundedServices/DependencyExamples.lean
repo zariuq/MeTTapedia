@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
 
 /-!
 # Dependency analysis: a package catalogue
@@ -14,6 +16,8 @@ Negative controls: an item outside the affected set, a dependency-violating
 order that is not accepted, the cyclic catalogue (blocked schedule, explicit
 cycle, no acyclicity certificate), and a self-dependent item.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

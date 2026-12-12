@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.FiniteLumpability
-import Mettapedia.GraphTheory.Representation.SparseTraversalModule
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteLumpability
+public import Mettapedia.GraphTheory.Representation.SparseTraversalModule
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
 
 /-!
 # Finite stochastic prediction through the weighted traversal module
@@ -20,6 +22,9 @@ The probabilistic GSLT adapter retains complete transition weights, while
 the execution bridge retains the symbolic construction path and its length.
 Exact observation squares transport the computed law, not those paths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

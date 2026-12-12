@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsSpines
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsSpines
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEta
 
 /-!
 # Spines of one local decompose at every type
@@ -27,6 +29,9 @@ The readings between two spines of one local test the base type: a universe, an 
   normal annotation, typed sides of the shape (`AnySpines`) are read from some budget on
   (`tower_spinesUnderN_reads`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

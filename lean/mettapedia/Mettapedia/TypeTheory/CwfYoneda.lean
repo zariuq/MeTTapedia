@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Source CwF types as coherent presheaf families
@@ -12,6 +14,9 @@ exactly with source terms of the substituted type.
 This construction applies to an existing CwF. It does not assume that its
 source is initial or that its types contain any particular type formers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

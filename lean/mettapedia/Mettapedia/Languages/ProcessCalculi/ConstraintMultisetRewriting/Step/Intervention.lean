@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Contention
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Permissions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Contention
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Permissions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
 
 /-!
 # Intervention on the step: restriction of weights at a space handle
@@ -40,6 +42,9 @@ In the race of `Contention.Controls`, the hard do "only `racer`" and the one-ato
 `p` give `racer` probability `1` alike. Meredith's Prop. 3.3 makes hard intervention white-box over
 the positive reals; on the step, an absence guard lets a context perform it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

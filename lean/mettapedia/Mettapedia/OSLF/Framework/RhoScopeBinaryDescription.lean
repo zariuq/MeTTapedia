@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeExpressionCode
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeExpressionCode
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
 
 /-!
 # Binary descriptions with checked sorted scope decoding
@@ -13,6 +15,9 @@ Two process descriptions compose into a quoted parallel description with
 exactly six extra bits. This is a supplied-description construction and
 upper bound, without an assertion about minimal semantic descriptions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

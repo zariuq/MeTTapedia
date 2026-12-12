@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.JudgmentReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.JudgmentReplay
 
 /-!
 # Complete finite evidence for the annotated declarative judgment
@@ -7,6 +9,8 @@ Every existing typing, equality or subtyping derivation has a finite accepted
 certificate. Primitive root completeness is supplied by the selected root
 decoder; no conversion search or normalization is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

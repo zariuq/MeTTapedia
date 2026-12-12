@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # A checked overlap-aware WM vertex
@@ -10,6 +12,9 @@ an `Overlap` sort, along with `OverlapMerge`, `OverlapFactor`, and
 `OverlapCorrect`. This module checks the smallest vertex that exercises that
 axis, without asserting that the other WM extension axes are already sorted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -60,7 +65,7 @@ theorem overlapExtract_sorted :
     (by simp [wmExtVertexLanguageDef, overlapOnlyVertex,
       overlapRules])
 
-private def overlapFree : FreeTypeContext :=
+def overlapFree : FreeTypeContext :=
   FreeTypeContext.ofList
     [("w1", .base "State"), ("w2", .base "State"), ("q", .base "Query")]
 

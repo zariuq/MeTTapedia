@@ -1,7 +1,9 @@
-import Mathlib.Logic.Equiv.Bool
-import Mathlib.Logic.Equiv.Sum
-import Mettapedia.TypeTheory.ObserverErasure
-import Mettapedia.TypeTheory.RouteTransportDiscriminator
+module
+
+public import Mathlib.Logic.Equiv.Bool
+public import Mathlib.Logic.Equiv.Sum
+public import Mettapedia.TypeTheory.ObserverErasure
+public import Mettapedia.TypeTheory.RouteTransportDiscriminator
 
 /-!
 # Transport in a univalent universe observes its paths
@@ -58,6 +60,8 @@ Unlike the Boolean canary of `RouteTransportDiscriminator`, whose two routes are
 codes on a one-point carrier, the loops here are the automorphisms of a type in
 a universe whose identity is equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

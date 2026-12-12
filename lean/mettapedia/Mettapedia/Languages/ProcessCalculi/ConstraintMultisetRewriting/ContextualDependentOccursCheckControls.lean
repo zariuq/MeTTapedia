@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursCheck
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursCheck
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursCheck
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersControls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The occurs check at Π and Σ types on concrete stores
 
@@ -13,6 +17,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
 
 Every run is the actual solver in the actual driver, evaluated by the kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

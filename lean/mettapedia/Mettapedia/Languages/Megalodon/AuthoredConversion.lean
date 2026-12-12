@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationComparison
-import Mettapedia.GSLT.Control.PairedComparisonStore
-import Mettapedia.Languages.Megalodon.AuthoredTerms
-import Mettapedia.Languages.Megalodon.DerivedComparison
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationComparison
+public import Mettapedia.GSLT.Control.PairedComparisonStore
+public import Mettapedia.Languages.Megalodon.AuthoredTerms
+public import Mettapedia.Languages.Megalodon.DerivedComparison
 
 /-!
 # Megalodon's conversion, derived from its authored rules
@@ -22,6 +24,9 @@ two terms. Here that comparison is shown to decide Megalodon's conversion.
 * **What it accepts, it proves** (`accepted_proof`): a yes after `n` questions has a tier-0 proof of at most `6 * n + 1`
   nodes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,7 +136,8 @@ namespace Reads
 theorem word_eq (reads : Reads S) (c : String) (args : List Pattern) :
     S.program.interface.word S.mode (.apply c args) = (words.lookup c).getD [.root] := by
   obtain ⟨d, found, eq⟩ := Option.map_eq_some_iff.mp reads.strategy
-  simp [EvaluationLocalWords.Program.interface, found, (Prod.mk.inj eq).1]
+  simp [EvaluationLocalWords.Program.interface, EvaluationLocalWords.Strategies.interface,
+    EvaluationLocalWords.Strategies.word, EvaluationLocalWords.Program.strategies, found, (Prod.mk.inj eq).1]
 
 theorem word (reads : Reads S) {c : String} {word : Word} (listed : words.lookup c = some word) (args : List Pattern) :
     S.program.interface.word S.mode (.apply c args) = word := by
@@ -141,7 +147,8 @@ theorem accepts (reads : Reads S) (t : Pattern) : S.program.interface.accepts S.
     Mettapedia.GSLT.Control.StructuralValues.recognizes (V := Mettapedia.GSLT.Control.TermView.ofPattern)
       AuthoredConversion.values.fields t := by
   obtain ⟨d, found, eq⟩ := Option.map_eq_some_iff.mp reads.strategy
-  simp [EvaluationLocalWords.Program.interface, found, (Prod.mk.inj eq).2]
+  simp [EvaluationLocalWords.Program.interface, EvaluationLocalWords.Strategies.interface,
+    EvaluationLocalWords.Program.strategies, found, (Prod.mk.inj eq).2]
 
 theorem accepts_value (reads : Reads S) {c : String} (listed : c ∈ ["Lam", "TypeLam", "Imp", "All", "TypeAll"])
     (args : List Pattern) : S.program.interface.accepts S.mode (.apply c args) = true := by
@@ -189,7 +196,15 @@ theorem roots (reads : Reads S) (t : Pattern) :
   have second := plain r₂ (by simp)
   have none₁ : r₁.premises = [] := (Prod.mk.inj (Prod.mk.inj sides.1).2).2
   have none₂ : r₂.premises = [] := (Prod.mk.inj (Prod.mk.inj sides.2).2).2
-  change EvaluationPremiseMachine.run (EvaluationPremiseMachine.table S.program.presentation) t = _
+  have admitted : EvaluationPremiseMachine.Admitted S.program.presentation := by
+    intro r present
+    rw [rules] at present
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at present
+    rcases present with rfl | rfl
+    · simp [EvaluationPremiseMachine.requests?, none₁]
+    · simp [EvaluationPremiseMachine.requests?, none₂]
+  change S.program.source.roots.run t = _
+  rw [EvaluationLocalWords.RootScan.run_eq_ordinary _ admitted]
   unfold EvaluationPremiseMachine.run
   have depth : 0 < sourceHeight t := by cases t <;> simp [sourceHeight]
   cases fuel : sourceHeight t with

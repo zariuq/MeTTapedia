@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedBranchDerivation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallCompositionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedBranchDerivation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallCompositionControls
 
 /-!
 # A source-earned selected expression through the branch composition
@@ -9,6 +11,8 @@ derivations. The new operator-branch, invocation and publication blocks are
 composed from those local derivations, with no whole-expression run premise.
 The five-branch, nonempty-record fixtures are in `HEFunctionBranchControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

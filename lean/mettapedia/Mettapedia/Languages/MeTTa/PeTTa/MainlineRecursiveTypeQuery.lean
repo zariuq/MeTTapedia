@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryFrames
-import Mettapedia.Logic.ConstraintTypes.TraceAnswers
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryFrames
+public import Mettapedia.Logic.ConstraintTypes.TraceAnswers
 
 /-!
 # Binding-producing recursive PeTTa type queries
@@ -14,6 +16,8 @@ The executable carrier is the finite first-order fragment. An unfinished
 search, a graph answer needing rational readback, or an unbounded tail
 of arrow arities is not source refusal and does not authorize a fallback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

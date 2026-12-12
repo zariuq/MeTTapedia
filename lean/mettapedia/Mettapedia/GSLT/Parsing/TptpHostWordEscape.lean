@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.TptpLexicalNames
+module
+
+public import Mettapedia.GSLT.Parsing.TptpLexicalNames
 
 /-!
 # Host-safe spelling of ordinary TPTP words
@@ -10,6 +12,9 @@ outside the source word alphabet, so it cannot collide with a source word.
 This is a representation component, not a claim that a host reader or the
 prepared TPTP executor has already adopted it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

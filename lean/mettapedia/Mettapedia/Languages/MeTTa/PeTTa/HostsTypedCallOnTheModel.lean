@@ -1,6 +1,38 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DeclaredTypesAtACall
-import Mettapedia.Languages.MeTTa.PeTTa.Streaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.AnswerBags
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclaredTypesAtACall
+public import Mettapedia.Languages.MeTTa.PeTTa.Streaming
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+
+import all Mettapedia.Languages.MeTTa.PeTTa.DeclaredTypesAtACall
+import all Mettapedia.Languages.MeTTa.PeTTa.Streaming
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The hosts' typed call, built from the model's own evaluation
@@ -80,16 +112,14 @@ theorem modelValues_stable {program : SpaceSemantics.Program} {expression : Atom
     (done : Finished (evaluated program m expression)) (n : Nat) (enough : m ≤ n) :
     modelValues program n expression = modelValues program m expression := by
   unfold modelValues evaluated
-  rw [Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.AnswerBags.advance_stable
-    done n enough]
+  rw [Streaming.advance_stable done n enough]
 
 /-- A finished call answers the same with more fuel. -/
 theorem modelCall_stable {program : SpaceSemantics.Program} {name : String} {values : List Atom}
     {m : Nat} (done : Finished (called program m name values)) (n : Nat) (enough : m ≤ n) :
     modelCall program n name values = modelCall program m name values := by
   unfold modelCall called
-  rw [Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.AnswerBags.advance_stable
-    done n enough]
+  rw [Streaming.advance_stable done n enough]
 
 /-- **The hosts' typed call over the model.** `program` holds the equations of `name`; its
 declared rows are `rows`. -/
@@ -141,7 +171,7 @@ theorem rows_deliver_by_demand (evaluates : eval onePlusTwo = {.grounded (.int 3
         [Controls.quoteRow, Controls.numberRow] [onePlusTwo] =
       {onePlusTwo, .grounded (.int 3)} := by
   unfold hostRoute
-  rw [if_neg (by simp),
+  rw [ite_eq_right (by simp),
     dedupAlpha_cons_fresh Controls.quoteRow [Controls.numberRow]
       (by intro σ member; simp at member; subst member; decide),
     dedupAlpha_single, ← Multiset.cons_coe, Multiset.cons_bind, Multiset.coe_singleton,
@@ -171,7 +201,7 @@ theorem rows_repeat (evaluates : eval (Controls.num 1) = {Controls.num 1})
       subst inParams <;> rw [DeclaredTypesAtACall.demand_raw_iff] at raw <;> simp at raw
   rw [← nativeRoute_eq_hostRoute Controls.decls Controls.probeKind eval body _ _ noRaw]
   unfold nativeRoute
-  rw [if_neg (by simp)]
+  rw [ite_eq_right (by simp)]
   have delivered : evalArgs eval [Controls.num 1] = {[Controls.num 1]} := by
     simp [evalArgs, evaluates]
   rw [delivered, Multiset.singleton_bind,
@@ -347,3 +377,5 @@ theorem no_fuel_no_answer :
 #print axioms model_rows_from
 
 end Mettapedia.Languages.MeTTa.PeTTa.HostsTypedCallOnTheModel
+
+end

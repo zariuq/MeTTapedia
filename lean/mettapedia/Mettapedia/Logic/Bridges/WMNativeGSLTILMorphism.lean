@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Bridges.WMNativeGSLTIL
-import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
+module
+
+public import Mettapedia.Logic.Bridges.WMNativeGSLTIL
+public import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
 
 /-!
 # Reading maps preserve the proof-relevant WM answer route
@@ -10,6 +12,9 @@ erasing its intermediate state-query request or either checked receipt.
 It gives a forward map of evidence fibres. No converse or equivalence of
 proof histories is inferred from mere operation preservation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.List.Basic
 
 /-!
 # When pairwise compatibility gives a joint wave
@@ -36,6 +38,8 @@ between variables: it is the one tell that is not median-convex.
 The cyclic triangle of disequalities over two values (`triangle_pairwise_consistent`,
 `triangle_not_joint`) shows that running intersection cannot be dropped from the gluing theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

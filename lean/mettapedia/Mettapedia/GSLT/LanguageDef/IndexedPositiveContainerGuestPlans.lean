@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveCaseElaboration
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveCaseElaboration
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
 
 /-!
 # Recursive-call plans from registered-container constructor codes
@@ -15,6 +17,9 @@ Their meaning and the adapters from complete induction bundles remain separate
 obligations. A plan is input to the existing inverse-substitution compiler; it
 confers no typing, semantic interpretation or computation authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

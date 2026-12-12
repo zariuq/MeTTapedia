@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuerySupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryReadSupportRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuerySupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryReadSupportRenaming
+
+@[expose] public section
 
 /-!
 # Transporting successive parts of one ordered space scan
@@ -179,3 +183,5 @@ end RelatedRun
 #print axioms RelatedRun.prepend
 
 end Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
+
+end

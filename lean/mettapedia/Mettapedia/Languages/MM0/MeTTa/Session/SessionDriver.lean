@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationStep
-import Mettapedia.Languages.MM0.MeTTa.Session.DeclarationScope
-import Mettapedia.Languages.MM0.Upstream.Lean3ProofAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Admission.SpecificationStep
+public import Mettapedia.Languages.MM0.MeTTa.Session.DeclarationScope
+public import Mettapedia.Languages.MM0.Upstream.Lean3ProofAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.UpstreamAgreement
+
+@[expose] public section
 
 /-!
 # Physical session invariants and the retained MM0 driver
@@ -665,10 +669,10 @@ theorem ordinary_protocol_specified_history (before after : State) (specificatio
 
 namespace Controls
 
-private def info : Kernel.SortInfo := { provable := true }
-private def specification : List SpecificationEntry := [.sort 0 info]
-private def good : ProofDeclaration := ⟨.sort 0 info, false⟩
-private def wrong : ProofDeclaration := ⟨.sort 1 info, false⟩
+def info : Kernel.SortInfo := { provable := true }
+def specification : List SpecificationEntry := [.sort 0 info]
+def good : ProofDeclaration := ⟨.sort 0 info, false⟩
+def wrong : ProofDeclaration := ⟨.sort 1 info, false⟩
 
 /-- The empty resolved specification completes with start and finish true. -/
 theorem empty_protocol_accepts :
@@ -701,3 +705,5 @@ theorem wrong_then_matching_protocol_stays_refused :
 end Controls
 
 end Mettapedia.Languages.MM0.MeTTa.SessionDriver
+
+end

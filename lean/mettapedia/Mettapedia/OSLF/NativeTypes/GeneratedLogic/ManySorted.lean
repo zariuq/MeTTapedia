@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
 
 /-!
 # Many-sorted native types, as one-sorted native types with sort guards
@@ -21,6 +23,8 @@ Their meaning (`SortedStructure.ssat`) is over carriers by sort.
 
 Binder formers are not sorted here: an abstraction's body is an open term, which no closed sort types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

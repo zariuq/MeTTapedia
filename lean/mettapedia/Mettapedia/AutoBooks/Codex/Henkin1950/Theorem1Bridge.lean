@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Henkin1950.Theorem1Bridge
-import Mettapedia.Tools.NamespaceExports
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.Theorem1Bridge
+public import Mettapedia.Tools.NamespaceExports
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.Henkin1950
 

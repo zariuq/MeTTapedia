@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorContainerFamilyReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorContainerFamilyReading
 
 /-!
 # Whole-family membership for the generated Vector-container predicate
@@ -8,6 +10,8 @@ registered family. The semantic representation has both inverse laws. Concrete
 controls separate a valid zero-child node from missing required children,
 hidden inactive-slot data and a payload outside the constructor image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

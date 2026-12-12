@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Native.TermRetainSource
-import Mettapedia.Languages.VibeITP.Native.HeapArrayDisciplineControls
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermRetainSource
+public import Mettapedia.Languages.VibeITP.Native.HeapArrayDisciplineControls
 
 /-! Actual source invocation, null, prior faults and wrapping reference counts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

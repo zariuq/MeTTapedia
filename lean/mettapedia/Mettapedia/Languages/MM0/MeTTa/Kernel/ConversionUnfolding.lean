@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionResults
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Unfolding
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionResults
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Unfolding
 
 /-!
 # Typed definition conversion in the retained MM0 source
@@ -8,6 +10,9 @@ An unfolded body is not yet a conversion result. The source infers its actual
 type and requires saturation at the declared result sort. The definition and
 term rows are frozen; the concrete cache remains coherent across both checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,9 +33,9 @@ open TableAccess (tableValue declarationRows)
 open Presentation.ComputationalTyping (signatureOf)
 open ConversionResults (resultValue)
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 28)[27]'(by decide)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 28)[27]'(by decide)
 private def resultEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 29)[28]'(by decide)
-private def environment (declaration : Option TermDecl) (terms definitions : Atom) (context : Context)
+def environment (declaration : Option TermDecl) (terms definitions : Atom) (context : Context)
     (symbol : Nat) (arguments : List Preterm) (images : List Nat) : Subst :=
   [("images", indicesValue images), ("arguments", expressionsValue arguments), ("symbol", natural symbol),
     ("context", Data.context context), ("definitions", definitions), ("table", terms),

@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseSeed
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseSeed
+
+@[expose] public section
 
 /-!
 # Resources retained while recording premises
@@ -109,3 +113,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     ⟨installed 6 _ rfl, installed 5 _ rfl, installed 3 _ rfl, installed 15 _ rfl⟩, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseHandoff
+
+end

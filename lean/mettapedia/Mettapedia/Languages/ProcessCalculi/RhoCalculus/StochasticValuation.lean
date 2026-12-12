@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
-import Mettapedia.OSLF.PathMap.Measure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public import Mettapedia.OSLF.PathMap.Measure
 
 /-!
 # Additive stochastic valuations for rho-calculus communication
@@ -17,6 +19,8 @@ turns operational multiplicity into total transition hazard.
 The resulting quantities are unnormalised hazards.  Race probabilities, when
 needed, are obtained by normalising against the total exit hazard.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.StochasticValuation
 

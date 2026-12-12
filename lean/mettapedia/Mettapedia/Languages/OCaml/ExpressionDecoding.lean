@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ExpressionAssemblyCorrectness
+module
+
+public import Mettapedia.Languages.OCaml.ExpressionAssemblyCorrectness
 
 /-! Independent bounded decoding of instruction data back to expression
 trees. Decoding never calls the assembler. A graph reading supplies enough
 fuel and is unique; allocated code cannot describe another expression tree. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

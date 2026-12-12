@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Admission
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Receipts
-import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Admission
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Receipts
+public import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

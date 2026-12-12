@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEIndexedEmissionVisit
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEIndexedEmissionVisit
 
 /-! # Certifying an HE visitor's first offers without finishing the lookup
 After a genuine visitor stop, an indexed traversal need not have returned
@@ -6,6 +8,9 @@ the first offers of declaration order. Check coverage only *before* the
 last emission and the order of successful visits. A checked miss beyond
 the cut is harmless to the offer observer. An unsupported unvisited
 suffix need not be run. No body evaluation or end marker is implied. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEStoppedEquationPrefix
 open EquationVisits

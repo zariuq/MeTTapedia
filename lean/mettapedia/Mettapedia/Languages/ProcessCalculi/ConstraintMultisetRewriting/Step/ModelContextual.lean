@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
 
 /-!
 # The contextual step in set models
@@ -30,6 +32,8 @@ has no closed solution (a closed term in context `x, y` is `x` or `y`), and has 
 model on a one-element sort. Set points with inhabited sorts exist where the closed term model has
 none.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

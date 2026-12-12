@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
 
 /-!
 # Fresh satisfaction support and completed packet growth
@@ -9,6 +11,9 @@ read is assigned zero only by this measurement, never by guard admission.
 The second source payload is headed by `fr`, so it cannot change this support,
 including when both writes use the same handle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

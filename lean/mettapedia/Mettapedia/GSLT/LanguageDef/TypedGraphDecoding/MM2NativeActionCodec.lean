@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxSemantics
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxSemantics
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # Exact MM2 native-action codec
@@ -281,7 +285,7 @@ theorem admits_through_mm2_gslt
 private def fixtureSymbols : List String :=
   ["exec", "key", ",", "g", "7"]
 
-private def fixtureNativeProgram : List NativeAtom :=
+def fixtureNativeProgram : List NativeAtom :=
   [.expression
     [.reference 0, .reference 1,
       .expression [.reference 2],
@@ -333,3 +337,5 @@ theorem absent_reference_fails_resolution :
 #print axioms absent_reference_fails_resolution
 
 end Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeActionCodec
+
+end

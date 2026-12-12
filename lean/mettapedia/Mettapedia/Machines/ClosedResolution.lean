@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Captured resolution remains stable under ambient extension
@@ -15,6 +18,8 @@ The language is a resolution contract, not an HE or PeTTa evaluator, and does
 not model native reflection or foreign-function memory access.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ClosedResolution
@@ -22,14 +27,15 @@ namespace Mettapedia.Machines.ClosedResolution
 inductive Reference where
   | captured (name : Nat)
   | ambient (name : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ClosedResolution.Reference
 
 inductive Code (Value : Type) where
   | input
   | literal (value : Value)
   | call (reference : Reference) (argument : Code Value)
   | ifEqual (left right yes no : Code Value)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Machines.ClosedResolution.Code
 
 namespace Code
 

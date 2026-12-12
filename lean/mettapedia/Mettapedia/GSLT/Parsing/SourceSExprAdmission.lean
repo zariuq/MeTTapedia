@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.Parsing.SourceScanSegments
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.Parsing.SourceLexSegments
-import Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
+module
+
+public import Mettapedia.GSLT.Parsing.SourceScanSegments
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.Parsing.SourceLexSegments
+public import Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
 
 /-! Source admission through the existing scanner, lexer and token parser. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,8 +15,8 @@ namespace Mettapedia.GSLT.Parsing.SourceSExprAdmission
 
 open Algorithms.MeTTa.Simple.Parser
 open SExprTokenRoundTrip
-open private tokenizeWith parserDialectOf parseSingleSExprWith parseSExprOne
-  splitProgramForms from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser
+  (tokenizeWith parserDialectOf parseSingleSExprWith parseSExprOne splitProgramForms)
 
 theorem single_of_tokens (source : String) (expression : SExpr) (valid : safe expression)
     (lexed : tokenizeWith (parserDialectOf MeTTailCore.MeTTaSyntax.petta) source =
@@ -39,9 +43,6 @@ theorem parsed_of_forms (source : String) (expression : SExpr)
     (single : parseSingleSExprWith (parserDialectOf MeTTailCore.MeTTaSyntax.petta) source =
       .ok expression) :
     parseSExprWithDetailed MeTTailCore.MeTTaSyntax.petta source = .ok expression := by
-  unfold parseSExprWithDetailed
-  dsimp only
-  rw [forms]
-  exact single
+  exact parseSExprWithDetailed_of_sourceForm forms single
 
 end Mettapedia.GSLT.Parsing.SourceSExprAdmission

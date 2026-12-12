@@ -1,4 +1,6 @@
-import Mettapedia.Enactive.Razor
+module
+
+public import Mettapedia.Enactive.Razor
 
 /-!
 # Evidence for requirements in Prime specification studies
@@ -13,6 +15,8 @@ consequences use ordinary quantification over the supplied class, with a
 separate existence witness when nonvacuity matters. Comparing a preference
 does not prove that the preferred construction is logically forced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.Requirements
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericEvent
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericEvent
 
 /-!
 # Structure-preserving functors out of the classifier
@@ -11,6 +13,9 @@ event-variable projection along an arrow to a pullback. Its values on the
 generic event objects are event objects over its binding model, and its value
 at every classifier object is an object of valuations for them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

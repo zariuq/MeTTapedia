@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermHenkinWorldBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermHenkinWorldBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

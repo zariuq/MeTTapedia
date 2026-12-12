@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
 
 /-!
 # From Mathlib's machine to the step, as one correspondence
@@ -23,6 +25,9 @@ inside one step of Mathlib's machine.
 * `halts_from_iff`: from a state that reads as the row of a configuration, the program reaches a state halted
   with `w` exactly when Mathlib's machine reaches `halt w` from the configuration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

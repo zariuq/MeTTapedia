@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 
 /-!
 # Assumption-Necessity Counterexamples
@@ -9,6 +11,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 Counterexamples and non-finiteness witnesses used to justify why selected
 global assumptions in endpoint wrappers remain explicit.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.AssumptionNecessity
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportActionLaws
-import Mettapedia.GSLT.Core.LambdaTheoryBicategory
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportActionLaws
+public import Mettapedia.GSLT.Core.LambdaTheoryBicategory
 
 /-!
 # The weak closed theory action on a fixed relative presentation
@@ -14,6 +16,9 @@ laws proved from those comparisons.
 The authored presentation is fixed. This does not construct a signature of
 modal type formers, a free-extension biadjunction or its induced monad.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

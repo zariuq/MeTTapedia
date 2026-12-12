@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
 
 /-!
 # Rewriting inside terms is the rewriting of no finite list of range-restricted rules on one-row bags
@@ -19,6 +21,9 @@ These are statements about `Rewrites`, which is the step for range-restricted po
 (`Machines.AbsenceReading`). A finite program can host rewriting at depth only by a machine that walks the
 row, with many firings per rewrite; no such machine is built here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

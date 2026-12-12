@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NamedShapeGraph
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.Machines.NamedShapeGraph
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-!
 # Scoped constraints from named shape rows
@@ -16,6 +18,8 @@ returns an MGU. Its reference fallback materializes a subterm when a query
 variable faces constructor structure; this is not yet a no-materialization
 native unifier or a variable-normalization algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

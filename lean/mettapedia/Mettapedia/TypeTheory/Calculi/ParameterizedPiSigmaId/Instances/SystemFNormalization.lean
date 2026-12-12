@@ -1,8 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SystemF
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.CodeConstants
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Renaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SystemF
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.CodeConstants
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Renaming
+import all Init.Prelude
 
 /-!
 # Strong normalization of System F from the normalization model
@@ -46,6 +49,9 @@ logic. Negative example: a package with a declared equation is outside the theor
 constant whose equation unfolds again at every step has a typed term with an infinite
 reduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -201,7 +207,7 @@ def realizerSide : Realizers (LevelTower.Head L) where
   shape := realizerShape
   reflects := realizerReflects
   decoderRoles := realizerDecoderRoles
-  numerals := ⟨rfl, rfl⟩
+  numerals := ⟨by unfold realizerRoles; simp [codesOver, zeroName, allProp, holdsName, impName], by unfold realizerRoles; simp [codesOver, zeroName, sucName, allProp, holdsName, impName]⟩
   decodes := fun step => (codesOver L).extend_decoder_step (LevelTower.rules L) step
 
 /-! ## The (codesOver L) are read by the (model L) -/

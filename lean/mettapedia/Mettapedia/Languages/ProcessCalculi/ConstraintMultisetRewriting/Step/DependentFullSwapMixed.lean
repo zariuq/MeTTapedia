@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullSwap
 
 /-!
 # The diamond of a helper firing and a firing without helpers
@@ -13,6 +15,8 @@ keeps the frame.
 composites have the same frame `Γ.A`, the same present occurrences and labels, and knowledge with the
 same solutions. No swap is needed: only one telescope grows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 
 /-!
 # Firings of clauses that replace one part in place
@@ -16,6 +18,9 @@ addressed firing relation:
 Positive: `writes_inPlace` computes the single put. Negative: the successor's knowledge is never the entry
 knowledge (`fires_inPlace` adds an equation), so a firing never returns a state without that equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,7 +144,7 @@ theorem inPlace_fires {m : Policy} {rs : Rules Unit} {L R : Tree} (member : inPl
     (edit : Edit (s.label o) p (X.act θ R) v) (allowed : can (.put (o, p) (X.act θ R)) = true) :
     Fires (E := Extensions.identity.{0, 0, 0, 0} X) (.parts m rs) X s (after X s θ L o a v) can := by
   let f : Firing (Slot O) (Extensions.identity.{0, 0, 0, 0} X) (rulesOf rs) s.frame :=
-    ⟨(inPlace L R).specialize [], ⟨inPlace L R, member, [], rfl⟩, PUnit.unit, θ,
+    ⟨(inPlace L R).specialize [], ⟨⟨(inPlace L R, []), member⟩, rfl⟩, PUnit.unit, θ,
       ⟨[.site (o, p)], [], [.output (o, p)]⟩, []⟩
   have labels : (fun o' => X.act (X.id ()) (s.label o')) = s.label := funext fun o' => X.act_id _
   have info : f.information X (expose m s) = s.knowledge ++ [(X.act θ L, a)] := by

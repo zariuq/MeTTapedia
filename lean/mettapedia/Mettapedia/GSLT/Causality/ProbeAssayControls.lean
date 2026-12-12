@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Causality.ProbeAssayExecution
+module
+
+public import Mettapedia.GSLT.Causality.ProbeAssayExecution
 
 /-!
 # Controls for actual probe delivery, verdicts and separate costs
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

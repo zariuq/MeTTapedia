@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedDispatch
-import Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedDispatch
+public import Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope
 
 /-!
 # Prepared and reached applications in one PeTTa evaluator
@@ -15,6 +17,8 @@ world and binding refinement at each reach. This module specifies the call
 boundary after that production, not the translation of operand goals or the
 construction of their world stream across backtracking.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

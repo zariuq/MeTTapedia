@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfoldingControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollectionSources
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidatesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfoldingControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollectionSources
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidatesControls
 
 /-!
 # Controls for branch collection
@@ -24,6 +26,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Annotated
 * **Two budgets** (`two_budgets`): over the unfolding driven by the sources, no classification
   budget or no depth budget leaves the collection incomplete; with both the frontier is closed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

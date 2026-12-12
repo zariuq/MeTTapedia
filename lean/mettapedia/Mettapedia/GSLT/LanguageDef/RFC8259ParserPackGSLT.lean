@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
-import Mettapedia.GSLT.Parsing.ParserPackSemanticGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
+public import Mettapedia.GSLT.Parsing.ParserPackSemanticGSLT
 
 /-!
 # RFC 8259 ParserPack compilation as a GSLT translation
@@ -13,6 +15,8 @@ Both native type theories are generated from those GSLT endpoints.  Thus the
 parser pipeline composes semantic languages and their exact translations; a
 host plan record never becomes an additional semantic intermediate language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

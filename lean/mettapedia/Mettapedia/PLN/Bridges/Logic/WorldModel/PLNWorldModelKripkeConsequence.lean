@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.Logic.GovernanceReasoning.Core
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.Logic.GovernanceReasoning.Core
 
 /-!
 # Kripke WM Consequence Rules (Deontic Modal Layer)
@@ -11,6 +13,8 @@ deontic-transition models and lifts two core modal bridge theorems:
 - `rexist_reflexive_bridge`  -> strength inequality `rexistFormula φ ⪯ φ`
 - `dts_ob_pe_modal`          -> strength inequality `obFormula φ ⪯ peFormula φ`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeConsequence
 

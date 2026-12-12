@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
-import Mettapedia.OSLF.Syntax.EquationalQuotient
-import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
-import Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public import Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
 
 /-!
 # The authored rho executor against the payload presentation
@@ -15,6 +17,9 @@ cancellation. Each executor step is therefore one step of the presented
 calculus between equation classes, in the strict core and in the book's
 profile with Drop.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2075,16 +2080,16 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
   (RhoStep freeDrop no_freeDrop_step)
 
-private def zeroP : Pattern := .apply "PZero" []
-private def quoteZero : Pattern := .apply "NQuote" [zeroP]
-private def outP (name process : Pattern) : Pattern := .apply "POutput" [name, process]
-private def dropP (name : Pattern) : Pattern := .apply "PDrop" [name]
-private def inpP (name body : Pattern) : Pattern := .apply "PInput" [name, .lambda none body]
+def zeroP : Pattern := .apply "PZero" []
+def quoteZero : Pattern := .apply "NQuote" [zeroP]
+def outP (name process : Pattern) : Pattern := .apply "POutput" [name, process]
+def dropP (name : Pattern) : Pattern := .apply "PDrop" [name]
+def inpP (name body : Pattern) : Pattern := .apply "PInput" [name, .lambda none body]
 
 /-- The payload `@0!(0)`. -/
-private def payload : Pattern := outP quoteZero zeroP
+def payload : Pattern := outP quoteZero zeroP
 
-private def payload₀ : Term sig [] Srt.pr := outT (quoT nilT) nilT
+def payload₀ : Term sig [] Srt.pr := outT (quoT nilT) nilT
 
 theorem control_payload : tProc (Env.empty []) payload = some payload₀ := rfl
 

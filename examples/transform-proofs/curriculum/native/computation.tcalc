@@ -1,0 +1,143 @@
+(store set)
+(prefix "lesson_computation_")
+(store-map given)
+(store-map proved)
+
+(mode bits (in $number) (out $low $high))
+(mode binary-digit (in $value))
+(mode digit (in $low $high) (out $number))
+(mode carry (in $left $right $incoming) (out $low $outgoing))
+(mode add (in $left $right $incoming) (out $sum $evidence))
+(mode evaluate (in $environment $expression) (out $type $value $evidence))
+(mode compare (in $environment $left $right) (out $evidence))
+(mode predecessor (in $number) (out $value))
+(mode even-steps (in $half) (out $proof))
+(mode even-at (in $number) (out $proof))
+(mode check-proof (in $goal $method) (out $proof $evidence))
+
+(infer zero-bits --- (bits zero false zero))
+(infer next-bits --- (bits (bit $b $p) $b $p))
+(infer low --- (binary-digit false))
+(infer high --- (binary-digit true))
+(infer trim --- (digit false zero zero))
+(infer one --- (digit true zero (bit true zero)))
+(infer keep (binary-digit $b) --- (digit $b (bit $x $xs) (bit $b (bit $x $xs))))
+
+(infer carry-000 --- (carry false false false false false))
+(infer carry-001 --- (carry false false true  true  false))
+(infer carry-010 --- (carry false true  false true  false))
+(infer carry-011 --- (carry false true  true  false true))
+(infer carry-100 --- (carry true  false false true  false))
+(infer carry-101 --- (carry true  false true  false true))
+(infer carry-110 --- (carry true  true  false false true))
+(infer carry-111 --- (carry true  true  true  true  true))
+
+(infer finish-sum
+  (digit $c zero $sum)
+  ------------------------------------------------
+  (add zero zero $c $sum (final-carry $c)))
+(infer sum-bit
+  (check (/= (operands $a $b) (operands zero zero)))
+  (bits $a $x $as)
+  (bits $b $y $bs)
+  (carry $x $y $c $low $out)
+  (add $as $bs $out $high $steps)
+  (digit $low $high $sum)
+  -----------------------------------------------------------
+  (add $a $b $c $sum (carry-step $x $y $c $steps)))
+
+(infer natural-zero --- (evaluate $g zero Nat zero value))
+(infer natural-bit
+  (evaluate $g $n Nat $high $steps)
+  (digit $b $high $v)
+  -------------------------------------------
+  (evaluate $g (bit $b $n) Nat $v (bit-step $b $steps)))
+(infer plus
+  (evaluate $g $a Nat $x $px)
+  (evaluate $g $b Nat $y $py)
+  (add $x $y false $sum $p)
+  ------------------------------------------------
+  (evaluate $g (+ $a $b) Nat $sum (plus $px $py $p)))
+(infer double-zero
+  (evaluate $g $n Nat zero $steps)
+  ---------------------------------------------
+  (evaluate $g (double $n) Nat zero (double-zero $steps)))
+(infer double-bits
+  (evaluate $g $n Nat (bit $b $p) $steps)
+  ---------------------------------------------------------------
+  (evaluate $g (double $n) Nat (bit false (bit $b $p)) (double-shift $steps)))
+(infer false-value --- (evaluate $g false Bool false value))
+(infer true-value --- (evaluate $g true Bool true value))
+(infer assumption --- (evaluate (binding $x $type $v) $x $type $v (assume $x)))
+(infer not-true
+  (evaluate $g $p Bool true $w)
+  -----------------------------------------
+  (evaluate $g (not $p) Bool false (not-true $w)))
+(infer not-false
+  (evaluate $g $p Bool false $w)
+  -----------------------------------------
+  (evaluate $g (not $p) Bool true (not-false $w)))
+(infer common-value
+  (evaluate $g $a $type $normal $left)
+  (evaluate $g $b $type $normal $right)
+  ----------------------------------------------------
+  (compare $g $a $b (common $type $normal $left $right)))
+
+(infer computation
+  (compare empty $a $b $evidence)
+  ------------------------------------------------
+  (check-proof (= $a $b) refl (compute refl) $evidence))
+(infer boolean-cases
+  (given $x Bool)
+  (compare (binding $x Bool false) $a $b $left)
+  (compare (binding $x Bool true) $a $b $right)
+  ----------------------------------------------------------------
+  (check-proof (= $a $b) (cases $x) (cases $x refl refl) (cases $left $right)))
+
+(infer witness
+  (evaluate empty $w $type $value $typed)
+  (compare (binding $x $type $value) $a $b $equation)
+  ----------------------------------------------------------------
+  (check-proof (sigma $x $type (= $a $b)) (witness $w)
+               (witness $w refl) (witness-check $typed $equation)))
+(infer witness-written
+  (check-proof $goal (witness $w) $p $evidence)
+  -------------------------------------------
+  (check-proof $goal (witness $w refl) $p $evidence))
+
+(infer predecessor-odd
+  (digit false $n $previous)
+  ---------------------------------------
+  (predecessor (bit true $n) $previous))
+(infer predecessor-even
+  (predecessor $n $previous)
+  ---------------------------------------
+  (predecessor (bit false $n) (bit true $previous)))
+(infer even-zero --- (even-steps zero ev0))
+(infer even-successor
+  (predecessor (bit $b $high) $previous)
+  (even-steps $previous $proof)
+  -------------------------------------------
+  (even-steps (bit $b $high) (evSS $proof)))
+(infer even-base --- (even-at zero ev0))
+(infer even-double (even-steps $n $proof) --- (even-at (bit false $n) $proof))
+(infer constructor-proof
+  (evaluate empty $n Nat $value $computed)
+  (even-at $value $proof)
+  ----------------------------------------------------------------------
+  (check-proof (even $n) constructors $proof (index-check $value $computed)))
+(infer constructor-written
+  (check-proof $goal constructors ev0 $evidence)
+  -----------------------------------------------
+  (check-proof $goal ev0 ev0 $evidence))
+(infer constructor-step-written
+  (check-proof $goal constructors (evSS $p) $evidence)
+  ---------------------------------------------------
+  (check-proof $goal (evSS $p) (evSS $p) $evidence))
+
+(admit check
+  (read (prove $name $goal $method))
+  (check-proof $goal $method $proof $evidence)
+  (absent (proved $name $_value))
+  ---------------------------------------------------------------------
+  (proved $name (certified $goal $proof $evidence)))

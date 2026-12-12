@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochRequestChecks
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochRequestChecks
 
 /-! Actual match and clause requests initialize the next provider epoch
 through the common loaded runner. Their representation checks and name
 coverage follow from source encodings and prepared vocabulary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

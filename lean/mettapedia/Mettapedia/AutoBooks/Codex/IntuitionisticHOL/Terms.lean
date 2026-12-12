@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Types
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Types
+public import Mettapedia.Logic.HOL.Syntax.Subst
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

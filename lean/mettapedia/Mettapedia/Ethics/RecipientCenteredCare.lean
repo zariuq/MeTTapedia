@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.IntentionCoherence
-import Mettapedia.Cybernetics.StructurePreservingRepair
-import Mettapedia.Ethics.TargetCenteredVirtue
+module
+
+public import Mettapedia.Cybernetics.IntentionCoherence
+public import Mettapedia.Cybernetics.StructurePreservingRepair
+public import Mettapedia.Ethics.TargetCenteredVirtue
 
 /-!
 # Recipient-centered care and authorized becoming
@@ -31,6 +33,8 @@ Evil* (2024), especially recipient self-determination, together with the open
 individuation account of D. Weinbaum and V. Veitas (2015), arXiv:1505.06366.
 It assigns no phenomenal scalar or consciousness status to its participants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

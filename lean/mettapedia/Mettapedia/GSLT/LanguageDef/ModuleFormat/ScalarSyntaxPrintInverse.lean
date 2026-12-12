@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCST
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxLeafInverse
-import Mettapedia.GSLT.Parsing.LanguageDefScalarSequence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCST
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxLeafInverse
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarSequence
 
 /-! Successful printing has an original source derivation and reconstructs
 the exact syntax core. The theorem is generic in the authored grammar and
 lexical profile; native parser coverage remains a separate obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

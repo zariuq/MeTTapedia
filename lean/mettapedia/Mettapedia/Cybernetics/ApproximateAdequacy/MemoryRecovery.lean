@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.TaskRelativeMemory
-import Mettapedia.Cybernetics.ApproximateAdequacy.RecoveryDecision
-import Mettapedia.InformationTheory.MarkovRecovery
+module
+
+public import Mettapedia.GSLT.Logic.TaskRelativeMemory
+public import Mettapedia.Cybernetics.ApproximateAdequacy.RecoveryDecision
+public import Mettapedia.InformationTheory.MarkovRecovery
 
 /-!
 # Task-sufficient memory and statistical reconstruction
@@ -14,6 +16,8 @@ the supported family instead use the quantitative `RecoveryDecision` bounds.
 All statistical statements here concern finite state distributions. They do
 not assign a uniform law to an unbounded space of observation histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SettlingStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SettlingStep
 
 /-!
 # Admission after the match
@@ -18,6 +20,9 @@ result.
   every firing a settling step admits is admitted after the match, with its rows typed up to
   agreement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

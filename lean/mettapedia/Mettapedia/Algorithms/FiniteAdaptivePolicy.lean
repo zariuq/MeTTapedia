@@ -1,8 +1,12 @@
-import Mettapedia.Algorithms.FiniteBayesRefinement
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.Algorithms.FiniteBayesRefinement
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-! # Checked rational evaluation of finite observation-contingent policies -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteAdaptivePolicy
 

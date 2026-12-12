@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceRequestExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceRequestExecution
 
 /-!
 # Selected occurrences and source origins of actual inference firings
@@ -9,6 +11,9 @@ activation, selected physical occurrences, qualification and authority.
 It adds no execution rule. Its source origin is recovered from that actual
 activation, rather than supplied as an independent logical certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

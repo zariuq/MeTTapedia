@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.Syntax
+module
+
+public import Mettapedia.Languages.OCaml.Syntax
 
 /-! Linear OCaml patterns bind fresh slots in source order. Clause selection
 stops at the first successful pattern; it never unions later clause bindings.
 The shared GSLT matcher is a separate realization of this source operation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

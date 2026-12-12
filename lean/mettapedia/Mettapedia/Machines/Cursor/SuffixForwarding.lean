@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.SharedFactor
-import Mathlib.Data.List.Range
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.Cursor.SharedFactor
+public import Mathlib.Data.List.Range
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Checked admission of an adjacent shared suffix
@@ -16,6 +18,9 @@ test. This avoids rebuilding an answer-count index for every suffix. General
 tables require their own membership-index refinement, and source compilation
 must establish that a clause belongs to this restricted regional program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,7 +56,7 @@ def admissible [DecidableEq Value] (backing : Array Value) (program : Program In
 def install [DecidableEq Value] (backing : Array Value) (program : Program Input Value) :
     Option (View Input) := if admissible backing program then some (parent program) else none
 
-private def checkSequence : List (Bool × Nat) → Bool × Nat
+def checkSequence : List (Bool × Nat) → Bool × Nat
   | [] => (true, 0)
   | (decision, charge) :: rest =>
       let later := checkSequence rest

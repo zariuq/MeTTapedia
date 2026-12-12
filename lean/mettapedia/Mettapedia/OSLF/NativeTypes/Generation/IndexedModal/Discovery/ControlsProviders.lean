@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Controls
 
 /-! # Automatic contextual discovery retains finite provider origins -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

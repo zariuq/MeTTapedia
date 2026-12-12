@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeFiring
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSRuleQuotient
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeFiring
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSRuleQuotient
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # The admitted finite-action law correspondence with native firing domains
@@ -17,6 +19,9 @@ The reconstructed clause identifiers do not recover redundant identifiers
 of an earlier authored presentation. Infinite action carriers retain the
 forward clause interpretation, not this unrestricted reconstruction theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

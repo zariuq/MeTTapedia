@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingStatic
-import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingStatic
+public import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
 
 /-! # Structural checks on two generated evaluator entries
 
@@ -8,6 +11,9 @@ binding constructor has distinct binder domain, body codomain and result
 sort. Mutations of the installed rows and parameter declarations separate
 each static requirement.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValidationControls
 open Mettapedia.OSLF.MeTTaIL

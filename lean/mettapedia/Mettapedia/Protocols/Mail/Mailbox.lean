@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Mail.Message
+module
+
+public import Mettapedia.Protocols.Mail.Message
 
 /-!
 # A store-and-forward mailbox
@@ -15,6 +17,8 @@ accepted mail is saved to the queue. `deliver_holds` and `deliver_keeps` state
 that property for this mailbox. Identifier-based deduplication then turns
 at-least-once arrival into exactly-once filing (`deliverAll_ids`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Mail
 

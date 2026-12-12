@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimFamily
 
 /-!
 # η-expansion at a Σ base for every elimination spine, and the family above the mixed family
@@ -22,6 +24,9 @@ are conditional decisions; at the tower the hypothesis fails, since the conclusi
 and without principal answer (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`). For every
 store, runs are exact; on `crossStore` they stop postponed (`UnificationWithLevels.DependentFibre.cross_postponed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

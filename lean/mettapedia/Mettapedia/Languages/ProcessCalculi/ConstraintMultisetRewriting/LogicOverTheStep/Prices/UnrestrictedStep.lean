@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
 
 /-!
 # Hennessy–Milner adequacy on the unrestricted first-order step
@@ -42,6 +44,8 @@ So without a finite program, adequacy holds or fails according to the observatio
 `program_adequacy` quantified over all observation sets invariant under renaming is false on the
 unrestricted step (`unrestricted_adequacy_fails`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

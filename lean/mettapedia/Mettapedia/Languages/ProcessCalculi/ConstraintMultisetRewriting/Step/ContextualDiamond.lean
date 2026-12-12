@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
 
 /-!
 # The smallest contextual instance: firings that make fresh helpers
@@ -38,6 +40,8 @@ declaration frames.
   fragment and solvable: its pair is independent, and the check answers unknown at every budget.
   The definition of independence never chooses a solution: the knowledge stays a residual store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

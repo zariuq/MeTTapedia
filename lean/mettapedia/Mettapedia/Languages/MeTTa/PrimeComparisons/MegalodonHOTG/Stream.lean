@@ -1,5 +1,36 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.Joined
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Streams
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.Joined
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Streams
+
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.Joined
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Streams
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Stream observations in the Megalodon HOTG profile
@@ -82,3 +113,5 @@ theorem from0_ne_scons0_from5 :
   MegalodonHOTG.Streams.streams_ne_of_observe_ne from0_differs_at_one
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.MegalodonHOTG.Stream
+
+end

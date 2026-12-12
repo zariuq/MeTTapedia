@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ReplayCore
+module
+
+public import Mettapedia.Logic.HOL.ReplayCore
 
 /-!
 # Replay with acceptance and derivability defined as least predicates
@@ -94,6 +96,8 @@ alone, so the object derivations depend on no axiom of the metalogic.
   Terms and Parallel Substitutions"*, ITP 2015, LNCS 9236, 359–374 (simultaneous
   de Bruijn substitution laws).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

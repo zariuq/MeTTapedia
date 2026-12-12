@@ -1,14 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveFunctionAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdmissionObligations
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveFunctionAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdmissionObligations
 
 /-! Every successfully prepared indexed O0 program derives a complete
 shared execution plan. Kernel, instruction, function and pattern families
 are checked at their real declaration ordinals; no completeness premise is
 supplied to this theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

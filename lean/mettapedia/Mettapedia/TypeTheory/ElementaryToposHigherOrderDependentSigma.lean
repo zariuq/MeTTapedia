@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ElementaryToposGlobalImageAction
-import Mettapedia.TypeTheory.ElementaryToposHigherOrderDependentSigmaStructure
-import Mettapedia.TypeTheory.HigherOrderDependentSigma
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposGlobalImageAction
+public import Mettapedia.TypeTheory.ElementaryToposHigherOrderDependentSigmaStructure
+public import Mettapedia.TypeTheory.HigherOrderDependentSigma
 
 /-!
 # The higher-order dependent language of an elementary topos
@@ -14,6 +16,8 @@ Monic predicate displays are retained as a property of this instance.
 Only objects are raised to the common universe bound. The actual size
 equivalence retains the original arrows, displays and transformations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

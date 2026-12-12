@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
-import Mettapedia.GSLT.Parsing.ParserPackSemanticGSLT
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+public import Mettapedia.GSLT.Parsing.ParserPackSemanticGSLT
+public import Mathlib.Tactic
 
 /-!
 # Plain-BNF denotation to semantic ParserPack compilation
@@ -17,6 +19,9 @@ Compilation is deliberately fail-closed.  A later admission theorem will show
 that every admitted plain-BNF document succeeds; until then, failure remains an
 explicit `none` rather than a fallback grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -472,19 +477,19 @@ end AdmittedCompilation
 
 /-! ## Executable positive and negative controls -/
 
-private def zeroSpan : SourceSpan := { start := 0, stop := 0 }
+protected def zeroSpan : SourceSpan := { start := 0, stop := 0 }
 
-private def oneRuleDocument : Document :=
+def oneRuleDocument : Document :=
   { entries := [
       .rule "s"
         { alternatives := [
-            { elements := [.literal "a" zeroSpan]
-              span := zeroSpan }]
-          span := zeroSpan }
-        zeroSpan]
-    span := zeroSpan }
+            { elements := [.literal "a" PlainBnfDenotationCompilation.zeroSpan]
+              span := PlainBnfDenotationCompilation.zeroSpan }]
+          span := PlainBnfDenotationCompilation.zeroSpan }
+        PlainBnfDenotationCompilation.zeroSpan]
+    span := PlainBnfDenotationCompilation.zeroSpan }
 
-private def oneRuleAuthority : GrammarAuthority :=
+def oneRuleAuthority : GrammarAuthority :=
   { startName := "s", lexicalDeclarations := [] }
 
 /-- Positive control: a real denoted grammar passes both generic compiler
@@ -493,7 +498,7 @@ theorem one_rule_compilation_succeeds :
     (compile? oneRuleDocument oneRuleAuthority).isSome = true := by
   decide +kernel
 
-private def unsupportedLanguage : LanguageDef :=
+def unsupportedLanguage : LanguageDef :=
   { name := "UnsupportedPlainBnfMutation"
     types := [{ name := "s" }]
     terms := [{

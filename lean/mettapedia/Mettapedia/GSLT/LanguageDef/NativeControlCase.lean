@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
 
 /-!
 # Committed case selection as a resumable control frame
@@ -20,6 +22,8 @@ MeTTa matching. The theorems establish control lowering for any such
 operations. Their realization, pattern preparation, effects, and admissible
 early output constraints require separate dialect-level correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

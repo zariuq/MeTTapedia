@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Square
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsMetatheory
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Square
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsMetatheory
+import all Init.Prelude
 
 /-!
 # The constants of set theory over the tower inside the sets
@@ -116,6 +119,9 @@ is strongly normalizing (`holdsEmptyInPower_sn`). Negative examples: the
 proofs that the empty set is a member of itself, and `Π (X : U₀). X`, have no closed term there
 (`setTheoryRules_no_proof_empty_in_empty`, `setTheoryRules_no_closed_emptyType`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -334,22 +340,22 @@ variable (L) in
 /-- **The tower inside the sets with the constants of set theory.** -/
 abbrev setTheory := withFamily (bare L) (setDecls L) (setEquations L)
 
-theorem setDecls_prop : setDecls L propN = some U0 := rfl
-theorem setDecls_holds : setDecls L holdsN = some holdsType := rfl
-theorem setDecls_imp : setDecls L impN = some impType := rfl
-theorem setDecls_all : setDecls L allN = some allType := rfl
-theorem setDecls_in : setDecls L inN = some inType := rfl
-theorem setDecls_empty : setDecls L emptyN = some allSets := rfl
-theorem setDecls_union : setDecls L unionN = some opType := rfl
-theorem setDecls_power : setDecls L powerN = some opType := rfl
-theorem setDecls_univOf : setDecls L univOfN = some opType := rfl
-theorem setDecls_elem : setDecls L elemN = some elemType := rfl
-theorem setDecls_member : setDecls L memberN = some memberType := rfl
-theorem setDecls_the : setDecls L theN = some theType := rfl
-theorem setDecls_eq : setDecls L eqN = some eqType := rfl
-theorem setDecls_sep : setDecls L sepN = some sepType := rfl
-theorem setDecls_repl : setDecls L replN = some replType := rfl
-theorem setDecls_eps : setDecls L epsN = some epsType := rfl
+theorem setDecls_prop : setDecls L propN = some U0 := by rfl
+theorem setDecls_holds : setDecls L holdsN = some holdsType := by rfl
+theorem setDecls_imp : setDecls L impN = some impType := by rfl
+theorem setDecls_all : setDecls L allN = some allType := by rfl
+theorem setDecls_in : setDecls L inN = some inType := by rfl
+theorem setDecls_empty : setDecls L emptyN = some allSets := by rfl
+theorem setDecls_union : setDecls L unionN = some opType := by rfl
+theorem setDecls_power : setDecls L powerN = some opType := by rfl
+theorem setDecls_univOf : setDecls L univOfN = some opType := by rfl
+theorem setDecls_elem : setDecls L elemN = some elemType := by rfl
+theorem setDecls_member : setDecls L memberN = some memberType := by rfl
+theorem setDecls_the : setDecls L theN = some theType := by rfl
+theorem setDecls_eq : setDecls L eqN = some eqType := by rfl
+theorem setDecls_sep : setDecls L sepN = some sepType := by rfl
+theorem setDecls_repl : setDecls L replN = some replType := by rfl
+theorem setDecls_eps : setDecls L epsN = some epsType := by rfl
 
 /-! ## The values -/
 
@@ -431,24 +437,24 @@ noncomputable def setValueTable : List (DeclName × ZFSet.{u}) :=
 noncomputable def setValues : DeclName → ZFSet.{u} := fun c =>
   (tableLookup (setValueTable all classes around) c).getD ∅
 
-theorem setValues_prop : setValues all classes around propN = truthValues := rfl
-theorem setValues_holds : setValues all classes around holdsN = holdsValue := rfl
-theorem setValues_imp : setValues all classes around impN = impValue := rfl
-theorem setValues_all : setValues all classes around allN = allValue classes := rfl
-theorem setValues_in : setValues all classes around inN = inValue all := rfl
-theorem setValues_empty : setValues all classes around emptyN = ∅ := rfl
+theorem setValues_prop : setValues all classes around propN = truthValues := by rfl
+theorem setValues_holds : setValues all classes around holdsN = holdsValue := by rfl
+theorem setValues_imp : setValues all classes around impN = impValue := by rfl
+theorem setValues_all : setValues all classes around allN = allValue classes := by rfl
+theorem setValues_in : setValues all classes around inN = inValue all := by rfl
+theorem setValues_empty : setValues all classes around emptyN = ∅ := by rfl
 theorem setValues_union :
-    setValues all classes around unionN = opValue all ZFSet.sUnion := rfl
+    setValues all classes around unionN = opValue all ZFSet.sUnion := by rfl
 theorem setValues_power :
-    setValues all classes around powerN = opValue all ZFSet.powerset := rfl
-theorem setValues_univOf : setValues all classes around univOfN = opValue all around := rfl
-theorem setValues_elem : setValues all classes around elemN = elemValue all := rfl
-theorem setValues_member : setValues all classes around memberN = ∅ := rfl
-theorem setValues_the : setValues all classes around theN = theValue all := rfl
-theorem setValues_eq : setValues all classes around eqN = eqValue classes := rfl
-theorem setValues_sep : setValues all classes around sepN = sepValue all := rfl
-theorem setValues_repl : setValues all classes around replN = replValue all := rfl
-theorem setValues_eps : setValues all classes around epsN = epsValue all := rfl
+    setValues all classes around powerN = opValue all ZFSet.powerset := by rfl
+theorem setValues_univOf : setValues all classes around univOfN = opValue all around := by rfl
+theorem setValues_elem : setValues all classes around elemN = elemValue all := by rfl
+theorem setValues_member : setValues all classes around memberN = ∅ := by rfl
+theorem setValues_the : setValues all classes around theN = theValue all := by rfl
+theorem setValues_eq : setValues all classes around eqN = eqValue classes := by rfl
+theorem setValues_sep : setValues all classes around sepN = sepValue all := by rfl
+theorem setValues_repl : setValues all classes around replN = replValue all := by rfl
+theorem setValues_eps : setValues all classes around epsN = epsValue all := by rfl
 
 variable {all classes}
 

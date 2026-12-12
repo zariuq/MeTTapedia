@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.Data.Multiset.MapFold
-import Mettapedia.Logic.LinearLogic.KnowledgeTensor
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.Data.Multiset.MapFold
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensor
 
 /-!
 # Tensor proofs over knowledge indexed by frames
@@ -25,6 +27,8 @@ transport along it: `frame` carries the extra atoms, `strengthen` carries the ex
 * `Derives.refines`: the final knowledge refines the transported initial knowledge.
 * `Fresh.not_carried`: an atom made fresh is none of the atoms carried along.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

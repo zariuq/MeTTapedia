@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeFormation
-import Mettapedia.Languages.HOLLight.MeTTa.ProofLookup
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeFormation
+public import Mettapedia.Languages.HOLLight.MeTTa.ProofLookup
 
 /-!
 # Executed type-maplet admission
@@ -9,6 +11,9 @@ signature, including keys ignored by type substitution. This is formation
 admission, independently of the first-match substitution action. Operator
 resolution does not assume the correct arity and can therefore yield refusal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

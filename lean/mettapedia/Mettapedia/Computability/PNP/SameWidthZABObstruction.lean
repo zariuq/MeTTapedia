@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.SameWidthZABObstructionArithmetic
-import Mettapedia.Computability.PNP.SameWidthZABObstructionExactERM
-import Mettapedia.Computability.PNP.SameWidthZABObstructionActualLocal
+module
+
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionArithmetic
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionExactERM
+public import Mettapedia.Computability.PNP.SameWidthZABObstructionActualLocal
 
 /-!
 # P vs NP crux: the same-width exact ZAB branch is already impossible

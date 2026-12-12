@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
 
 /-!
 # A contact rule that looks inside its operand
@@ -13,6 +15,9 @@ introductions each handing over a continuation: on the output side the
 argument of the prefix is not a continuation but a term the rule takes
 apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

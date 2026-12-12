@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureRotation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderOutside
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureRotation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderOutside
 
 /-!
 # The permuted Miller class
@@ -21,6 +23,9 @@ the order of the store:
   (`permutedMiller_of_headDrop`), by R116's answer closure and drop at any position. So the class is closed under every
   progress of general intersection, of rotation then intersection, and of in-place intersection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

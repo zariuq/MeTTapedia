@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardFragments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardFragments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
 
 /-!
 # Lowering a guard on the step: a specification licenses a checkable guard
@@ -37,6 +39,8 @@ All at the store holding one datum occurrence, with a template that reads it.
   specification admits, no certificate and no budget does, and the symbolic invariant proved in
   `GuardFragments.Controls.parity_exact` admits by one test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

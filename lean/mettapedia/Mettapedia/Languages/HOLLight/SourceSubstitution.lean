@@ -1,6 +1,8 @@
-import Mettapedia.Languages.OpenTheory.TheoremSubstitutionRule
-import Mettapedia.Languages.OpenTheory.Definitions
-import Mathlib.Data.String.Basic
+module
+
+public import Mettapedia.Languages.OpenTheory.TheoremSubstitutionRule
+public import Mettapedia.Languages.OpenTheory.Definitions
+public import Mathlib.Data.String.Basic
 
 /-!
 # HOL Light substitution through the shared simple-type syntax
@@ -14,6 +16,9 @@ which cannot match a type name, connects these conventions.
 These laws concern the source calculus and the existing substitution algebra.
 They do not validate an external artifact reader or a native implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

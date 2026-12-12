@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.InvocationContext
+module
+
+public import Mettapedia.Machines.Kernel.InvocationContext
 
 /-!
 # Admission and durability of file publication
@@ -7,6 +9,8 @@ The caller can submit a move after the stream and its writes have settled.
 A matching reply ends transport custody. An indeterminate durability result
 leaves the caller fenced until recovery inspects the volume.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.Kernel.DurablePublication
 

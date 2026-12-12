@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionElimination
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionElimination
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
 
 /-!
 # Conversion tiers: scoping the sub-categories of hostable proof systems
@@ -52,6 +54,9 @@ That is not a defect to hide; it is the precise statement of what the
 conversion lane still owes, and it is why the syntactic tier — Metamath —
 is the vertical that can be built with no new trusted machinery at all.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

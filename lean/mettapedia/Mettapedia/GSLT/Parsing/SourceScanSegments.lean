@@ -1,7 +1,11 @@
-import Algorithms.MeTTa.Simple.Parser
-import Batteries.Tactic.OpenPrivate
-import Mathlib.Data.List.Basic
-import Init.Data.String.Lemmas.Pattern.TakeDrop.Pred
+module
+
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Slice
+public import Algorithms.MeTTa.Simple.Parser
+public import Batteries.Tactic.OpenPrivate
+public import Mathlib.Data.List.Basic
+public import Init.Data.String.Lemmas.Pattern.TakeDrop.Pred
 
 /-!
 Compositional replay of the existing source scanner. Segmenting the input
@@ -10,14 +14,16 @@ Small independently checked transitions can therefore replace one expensive
 closed reduction without replacing the source parser itself.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.SourceScanSegments
 
-open private ProgramScanState stepScan parserDialectOf splitProgramForms from Algorithms.MeTTa.Simple.Parser
-open private ProgramScanState.mk from Algorithms.MeTTa.Simple.Parser
-open private pushChar finalizeCurr grammarLineCommentStartChar? grammarSExprOpenChar
-  grammarSExprCloseChar from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (ProgramScanState stepScan parserDialectOf splitProgramForms)
+open Algorithms.MeTTa.Simple.Parser (ProgramScanState.mk)
+open Algorithms.MeTTa.Simple.Parser
+  (pushChar finalizeCurr grammarLineCommentStartChar? grammarSExprOpenChar grammarSExprCloseChar)
 
 abbrev ScanState := ProgramScanState
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionControls
 
 /-!
 # Controls for the general round
@@ -22,6 +24,9 @@ whose right side is a local outside `H`'s scope: no solution, certified by the r
 cannot read it: its first equation is the intersection, and its second is not a pattern. In the third, the cumulative
 family already refutes from the second equation; the general family agrees, being conservative over it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCCheckedByteMachineIR
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCCheckedByteMachineIR
 
 /-!
 # M0GC fixed-header realization in the checked byte-machine
@@ -20,6 +22,9 @@ StructuredC, portable C, verified object code, or the official MM0/MMB
 format.  The explicit register assignment is proof-oriented and may later be
 refined to a smaller liveness-based allocation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

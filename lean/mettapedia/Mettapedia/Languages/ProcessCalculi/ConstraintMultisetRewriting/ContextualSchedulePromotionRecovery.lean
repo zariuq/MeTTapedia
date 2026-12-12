@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathModelRestriction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathModelRestriction
 
 /-!
 # Actual contextual paths recover guard-retaining schedule data
@@ -10,6 +12,9 @@ compiled question list, never the input path. Conversely, accepted data build
 the original path. Both directions retain the entire endpoint inventory and
 the selected occurrence/fuel lists; no final-state-only quotient is taken.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

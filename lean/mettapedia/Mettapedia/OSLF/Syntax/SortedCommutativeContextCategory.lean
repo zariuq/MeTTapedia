@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextReconstruction
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextReconstruction
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # The independently formed sorted equation/context category
@@ -9,6 +11,8 @@ equations. Closed arrows retain the independently formed term classes. The
 normalization functor is full, faithful and onto objects by the proved context
 reconstruction, while its complete closed-value action is preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

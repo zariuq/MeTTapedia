@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderExecution
-import Mettapedia.GSLT.Parsing.PlainBnfInputCarrier
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfInputCarrier
+import all Init.Data.Repr
 
 /-!
 # Actual scalar-call operands across source and generated syntax
@@ -14,6 +17,9 @@ The checked-input theorem extracts Integer values along the actual declared
 constructor path and instantiates the worker theorem at their canonical value
 image. It does not identify noncanonical Pattern atoms with native wire bytes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfScalarOperandTransport
 
@@ -36,12 +42,12 @@ private theorem source_cons_body_length : sourceCons.body.length = 5 := rfl
 
 def sourceOrderCall : SExpr := sourceCons.body[1]'(by rw [source_cons_body_length]; decide)
 
-private def inputCall? : SExpr → Option SExpr
+def inputCall? : SExpr → Option SExpr
   | .list [relation, left, right, origin, _output] =>
       some (.list [relation, left, right, origin])
   | _ => none
 
-private theorem source_inputs_present : (inputCall? sourceOrderCall).isSome = true := rfl
+theorem source_inputs_present : (inputCall? sourceOrderCall).isSome = true := rfl
 
 /-- Project the actual input mode 1110, without requiring an output binding. -/
 def sourceInputs : SExpr := (inputCall? sourceOrderCall).get source_inputs_present
@@ -50,16 +56,16 @@ theorem source_order_call_shape : sourceOrderCall =
     .list [.atom PlainBnfScalarOrderSource.relation, .atom "?head", .atom "?next",
       .atom "?origin", .atom "?orderDiagnostics"] := rfl
 
-theorem source_inputs_shape : sourceInputs =
+@[defeq] theorem source_inputs_shape : sourceInputs =
     .list [.atom PlainBnfScalarOrderSource.relation, .atom "?head", .atom "?next",
-      .atom "?origin"] := rfl
+      .atom "?origin"] := by rfl
 
-private def wrappedCallee? : SExpr → Option SExpr
+def wrappedCallee? : SExpr → Option SExpr
   | .list [.atom "once", callee] => some callee
   | .list [.atom "superpose", .list [.atom "collapse", callee]] => some callee
   | _ => none
 
-private theorem generated_callee_present (typed : Bool) :
+theorem generated_callee_present (typed : Bool) :
     (wrappedCallee? (callerValue typed)).isSome = true := by cases typed <;> rfl
 
 /-- Syntax projection only; this does not interpret either wrapper. -/

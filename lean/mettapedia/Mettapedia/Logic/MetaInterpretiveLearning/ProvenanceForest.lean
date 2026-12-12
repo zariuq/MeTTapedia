@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Finset.Card
 
 /-!
 # The provenance forest: support recurrences of a ground derivation forest
@@ -25,6 +27,8 @@ example's trees are the learner's sub-hypotheses.
   (`bfam_iff_round`), so exactly the supports of trees with at most `K` labels
   (`round_iff_derR`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MetaInterpretiveLearning.ProvenanceForest
 

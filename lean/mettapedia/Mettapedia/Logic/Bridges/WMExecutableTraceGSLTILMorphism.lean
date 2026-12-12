@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTIL
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
+module
+
+public import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTIL
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
 
 /-!
 # Backend maps preserve the same executable WM history
@@ -9,6 +11,9 @@ request and answer but keeps the authored syntax and every indexed machine
 occurrence fixed. Erasing the trace commutes with backend transport. This is
 forward only: a target backend may support additional requests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

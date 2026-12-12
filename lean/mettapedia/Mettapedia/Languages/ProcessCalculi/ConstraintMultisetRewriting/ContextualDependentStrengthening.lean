@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingReflection
 
 /-!
 # Typed equality reflection and certificate-based body strengthening
@@ -9,6 +11,8 @@ for a raw body recovered in the smaller context. No inhabitants are chosen
 for omitted declarations. The inclusion's declaration compatibility is
 explicit; an arbitrary typed substitution is not assumed to reflect equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

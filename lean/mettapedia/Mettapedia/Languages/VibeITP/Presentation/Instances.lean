@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderRuleInstantiation
-import Mettapedia.Languages.VibeITP.Presentation.Decode
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRuleInstantiation
+public import Mettapedia.Languages.VibeITP.Presentation.Decode
 
 /-!
 # Vibe-ITP presentation: computing rule instances
@@ -9,6 +11,9 @@ rewriting.  Data patterns have no metavariables and are fixed by every
 substitution; this covers the numeral and symbol constants that occur in rule
 schemas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

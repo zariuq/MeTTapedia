@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteUniformRate
+module
+
+public import Mettapedia.Computability.PNP.FiniteUniformRate
 
 /-!
 # P vs NP background theory: finite uniform success bounds
@@ -18,6 +20,8 @@ and exact ERM recovery has the complementary lower bound.
 This is still a fully finite and uniform-sampling result, not yet the full
 i.i.d. or PAC-style generalization theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

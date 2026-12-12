@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RelationalCardinality
-import Mathlib.Algebra.BigOperators.Ring.List
+module
+
+public import Mettapedia.GSLT.Dynamics.RelationalCardinality
+public import Mathlib.Algebra.BigOperators.Ring.List
 
 /-!
 # Bag aggregation over one shared coordinate
@@ -13,6 +15,8 @@ shared coordinate cannot be erased by this law.
 This establishes the aggregation and finite key-domain laws. Native sorted
 range navigation and its charged seeks are separate correspondence controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

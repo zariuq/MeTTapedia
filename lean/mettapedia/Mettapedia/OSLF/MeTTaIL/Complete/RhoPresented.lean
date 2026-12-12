@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.DescentCoherence
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoStandardSites
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.DescentCoherence
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoStandardSites
 
 /-!
 # The GeneralRho.Standard.plan calculus: the canonical explorer is complete modulo its parallel laws
@@ -17,6 +19,9 @@ The plan meets every admission condition of `Complete.DescentCoherence`, so the 
 commits the sorted normal form explores every state reachable by steps modulo the parallel laws,
 up to those laws (`rho_explores`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

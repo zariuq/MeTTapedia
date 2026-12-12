@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
-import Mettapedia.Machines.ReadyQueue
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+public import Mettapedia.Machines.ReadyQueue
+public meta import Mettapedia.Machines.ReadyQueue
+public import Mettapedia.Machines.EventPump
+public meta import Mettapedia.Machines.EventPump
 
 /-!
 # Parked `await` and `whenever`: the wait index, and the fairness each guard needs
@@ -63,6 +68,9 @@ with one of its fireable rows (`run`), putting an awake firing to sleep when its
   failed queue admission retains it, and generation checks reject late actions after reuse.
   The source-to-notification and queue-progress links remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralGroups
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralGroups
 
 /-!
 # One parameter inside several: the unary fragments are decided by the solver with several parameters
@@ -9,6 +11,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Unificati
   store is put in a group of its own.
 * So the solver with several parameters decides every store of the unary fragments (`meetGroupK_decides_unary`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

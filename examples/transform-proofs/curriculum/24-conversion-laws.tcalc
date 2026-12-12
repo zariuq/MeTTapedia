@@ -1,0 +1,12 @@
+; Turn off this declaration and the same reflexivity proof loses its root.
+(allows lean-prop (proof-irrelevance prop))
+(context exercise lean-prop) (sorted exercise P prop)
+(typed exercise p P) (typed exercise q P)
+(request exercise irrelevance (= p q) (refl p))
+
+; This law belongs to pattern splitting, independently of proof conversion.
+(allows agda delete-reflexive-index)
+(context loop agda) (typed loop x A) (fixed-index loop x)
+(path loop p A x x) (motive loop F A x x p)
+(typed loop base (fiber F x reflexivity))
+(request loop loop-case (fiber F x p) (case-refl p base))

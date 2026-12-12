@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeSignature
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
 
 /-!
 # Generated native declaration formation
@@ -9,6 +11,8 @@ Each constructor parameter is formed at its own mixed-context position;
 function parameters are formed by the dependent function rule. Constructor
 graphs are derived from these operations and native logical equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

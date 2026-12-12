@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
 
 /-!
 # `collect`, `all` and `unique` over one pattern are requests with a predicate query
@@ -30,6 +32,8 @@ with its predicate query reads two, and `unique` has no branch).
 Not here: conditions over joint matches of several patterns; `collect` in read mode with a
 pattern for the collection; these conjuncts inside a kernel with other conjuncts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

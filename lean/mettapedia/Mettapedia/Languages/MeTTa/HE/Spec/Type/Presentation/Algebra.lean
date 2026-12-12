@@ -8,7 +8,12 @@ assembled from the existing absorption lemma: the composed head assignment
 is absorbed by satisfaction of the old substitution, and the single new
 assignment is absorbed through the singleton instance of the same lemma.
 -/
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory
 

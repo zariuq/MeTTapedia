@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeRefinementRestriction
-import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeRefinementRestriction
+public import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
 
 /-!
 # Logical predicate operations of the native theory action
@@ -10,6 +12,9 @@ types. Implication and universal quantification have colax comparisons in
 general, with equality when every future restriction lifts up to an
 isomorphism. An equivalence of theories supplies that geometric condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

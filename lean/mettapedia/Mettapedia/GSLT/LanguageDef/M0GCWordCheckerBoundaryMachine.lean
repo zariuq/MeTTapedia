@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCCoreLoopCorrespondence
-import Mettapedia.GSLT.LanguageDef.M0GCWordLoaderControlMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCCoreLoopCorrespondence
+public import Mettapedia.GSLT.LanguageDef.M0GCWordLoaderControlMachine
 
 /-!
 # Combined word-loader and proof-replay boundary machine for M0GC
@@ -18,6 +20,9 @@ Pancake or Clight program, verified compilation, object code, OS, or hardware
 model.  The next refinement must split replay into chronological transitions
 without weakening this module's terminal-observation theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

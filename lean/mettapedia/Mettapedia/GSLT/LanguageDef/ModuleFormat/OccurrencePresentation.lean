@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Envelope
-import Mettapedia.Data.List.PositionedOccurrences
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Data.Multiset.Dedup
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Envelope
+public import Mettapedia.Data.List.PositionedOccurrences
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Multiset.Dedup
 
 /-!
 # Reading a module envelope from a bag of declarations
@@ -12,6 +14,8 @@ field. Identical assertions of a declaration contract at the point of
 reading; the space itself retains all occurrences. Ordinary facts and declarations of other modules are invisible to
 that reading. The export payload is data; the reading has no evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

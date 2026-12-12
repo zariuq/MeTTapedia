@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
 
 /-!
 # Certified residual-value copying for `findall/3`
@@ -15,6 +17,9 @@ The concrete witnesses at the end guard the two different requirements that
 are easy to conflate: different solutions must receive different variables,
 while repeated occurrences inside one solution must retain their sharing.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.FindallCopy
 

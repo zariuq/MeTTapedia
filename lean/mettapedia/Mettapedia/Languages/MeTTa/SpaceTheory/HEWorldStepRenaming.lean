@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ArgumentSelectionRenaming
-import Mettapedia.Languages.MeTTa.HE.WorldNativeRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgumentSelectionRenaming
+public import Mettapedia.Languages.MeTTa.HE.WorldNativeRenaming
 
 /-!
 # Coherent renaming through HE's live world
@@ -9,6 +11,9 @@ world. Context identities and opaque handles stay fixed. The host premises below
 actual primitive service. They do not assume a simulation, and do not claim an unchanged host
 that prints variable spellings is equivariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

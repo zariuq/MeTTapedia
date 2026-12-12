@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Interpreter
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Interpreter
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
 
 /-!
 # Finitely many successors, computed: the computation is silent and one firing chooses
@@ -55,6 +57,9 @@ then `l.length - 1` firings clean and one restarts. Numbers are unary rows.
 * `twoCode` computes `[n + 1, n + 2]` from `[n]` and has a value everywhere (`twoCode_choose`,
   `twoCode_total`): a weak correspondence with two successors at each number (`twoCode_weak`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PresentationReplay
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Lean
+module
+
+public import Mettapedia.GSLT.Parsing.PresentationReplay
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Lean
 
 /-!
 # Presentation data and finite native derivation certificates
@@ -9,6 +11,9 @@ The wire carries the existing expression language and lexical-class data.
 Native certificates decode to choices only; PresentationReplay checks them
 against the original presentation and input before their output is used.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PresentationWire
 

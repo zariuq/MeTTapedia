@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Capturing possible arities without choosing one prematurely
@@ -14,6 +16,8 @@ Choosing only one of two larger arities cannot preserve every later completion.
 The lists denote possible source choices, not a required native allocation;
 an immutable program view or an index may represent them instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

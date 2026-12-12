@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
-import Mettapedia.GSLT.Control.EvaluationObservationControls
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
+public import Batteries.Tactic.OpenPrivate
+public meta import Mettapedia.GSLT.Control.EvaluationObservationControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+public meta import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
 
 /-! # A strategy may read a sibling of the port it edits
 
@@ -9,6 +14,9 @@ eager strategy can fire the right-hand effect under a false left operand.
 A different participant may replace that left value. After replacement by
 a nonvalue, left-to-right evaluation must inspect the left operand first.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -19,16 +27,24 @@ open Control.Declaration (Slot)
 open Control.AuthoredEvaluation
 open Control.AuthoredEvaluation.Examples (node conjunction)
 open EvaluationMetagraphValues (tree)
-open private lazyAnd eagerAnd scan from Mettapedia.GSLT.Control.EvaluationObservationControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation (lazyAnd eagerAnd scan)
 
-private def both (left right : Pattern) := Pattern.apply "And" [left,right]
-private def loop := node "Loop"
-private def boom := node "Boom"
-private def off_ := node "False"
-private abbrev eagerRoot := Root RelationEnv.empty eagerAnd.language eagerAnd.spec
-private abbrev shortRoot := Root RelationEnv.empty lazyAnd.language lazyAnd.spec
-private abbrev eager := eagerAnd.spec.declaration
-private abbrev lazy_ := lazyAnd.spec.declaration
+protected def both (left right : Pattern) := Pattern.apply "And" [left,right]
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (both)
+protected def loop := node "Loop"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (loop)
+protected def boom := node "Boom"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (boom)
+protected def off_ := node "False"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (off_)
+protected abbrev eagerRoot := Root RelationEnv.empty eagerAnd.language eagerAnd.spec
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (eagerRoot)
+protected abbrev shortRoot := Root RelationEnv.empty lazyAnd.language lazyAnd.spec
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (shortRoot)
+protected abbrev eager := eagerAnd.spec.declaration
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (eager)
+protected abbrev lazy_ := lazyAnd.spec.declaration
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.Controls (lazy_)
 
 private def answersAt (m : Machine) (p : Path) (s : Pattern) :=
   (edits m RelationEnv.empty (tree s) p).map (fun e => EvaluationMetagraphValues.term? e.2)

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
 
 /-!
 # Witness-retaining dependent sequencing
@@ -27,6 +29,8 @@ sequencing retains a sigma witness.  Any stronger dependent Kleisli operation
 which hides that witness owes an effect-specific preservation and
 reconstruction theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

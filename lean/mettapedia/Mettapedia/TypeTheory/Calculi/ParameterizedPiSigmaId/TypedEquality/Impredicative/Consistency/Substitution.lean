@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Determinism
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Determinism
 
 /-!
 # Girard's substitution lemma for truth
@@ -22,6 +24,8 @@ For the Kripke clause of a function on a data carrier, the source world and
 the target world are placed side by side, so that an argument from the target
 world can be supplied before the substitution is applied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryForward
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPublicObservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInputObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryForward
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPublicObservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInputObservation
 
 /-!
 # Native observations through the complete unary-to-rho correspondence
@@ -12,6 +14,9 @@ without changing its supplied endpoint. Public output and input observations
 are reflected immediately and realized after finite administration. Their
 generated finite-reachability types therefore agree in both directions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

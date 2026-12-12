@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRefutation
 
 /-!
 # Refutation by a rigid out-of-image local in the presence of metavariables
@@ -17,6 +19,8 @@ equation therefore has no solution in any future context.
 Metavariables applied to arguments (flexible subterms) are outside this
 fragment; their occurrences may be erased by instantiation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeExpression
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeExpression
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # The authored two-atom scope generator and its native reading
@@ -14,6 +16,9 @@ The generator retains a finite syntactic description at every semantic
 depth. Equivalent expressions can have different description costs, so the
 cost belongs to the supplied expression rather than its erased denotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

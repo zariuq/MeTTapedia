@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
 
 /-!
 # Emitting the canonical Metamath source parser
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
 Parser data and their correspondence proofs live in `SourceGSLTParserDefinition`.
 This module owns the exporter and its command-line entry point.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTParserExport
 

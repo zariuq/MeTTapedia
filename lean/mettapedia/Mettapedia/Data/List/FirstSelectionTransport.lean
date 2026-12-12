@@ -1,7 +1,11 @@
-import Mettapedia.Data.List.FirstSelection
+module
+
+public import Mettapedia.Data.List.FirstSelection
 
 /-! First selection commutes with a representation map and an appended older
 suffix when that map preserves the selection or replacement operation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

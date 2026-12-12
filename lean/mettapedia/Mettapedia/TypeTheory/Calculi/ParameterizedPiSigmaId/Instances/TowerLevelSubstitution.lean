@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadMorphism
-import Mettapedia.TypeTheory.UniverseLevel.Bounded
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadMorphism
+public import Mettapedia.TypeTheory.UniverseLevel.Bounded
 
 /-!
 # Level substitution in the tower, with bounded level parameters
@@ -29,6 +31,8 @@ is a member of the universe at `c`
 admissible does not keep the comparison of universes: under `l < 3` the universe at `l + 1` is
 below the universe at `3`, and at `l := 5` it is not (`cumulativeUnder_not_stable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

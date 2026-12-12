@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedRowAssembly
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedRowAssembly
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
 
 /-!
 # Complete assembled rows retain birth conditions and computed answers
@@ -9,6 +11,9 @@ Its actual zero-budget result retains a pending equation. A second body
 computes a key through stored code, consumes a token and reads its answer
 twice; its assembled conditional output cannot invent answer 9.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

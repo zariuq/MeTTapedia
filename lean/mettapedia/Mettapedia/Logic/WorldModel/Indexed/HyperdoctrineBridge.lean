@@ -1,8 +1,10 @@
-import Mettapedia.Logic.WorldModel.Indexed.FixedQueryBridge
-import Mettapedia.Logic.WorldModel.Indexed.Gluing
-import Mettapedia.Logic.WorldModel.Indexed.Survival
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCountingHyperdoctrine
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.FixedQueryBridge
+public import Mettapedia.Logic.WorldModel.Indexed.Gluing
+public import Mettapedia.Logic.WorldModel.Indexed.Survival
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCountingHyperdoctrine
 
 /-!
 # The world-model hyperdoctrine and the doctrine
@@ -44,6 +46,8 @@ bundle's act on predicates; the two meet only through evidence through
 interpretation: the evidence of an existential query is determined by its
 predicate, not computed from the evidence of its witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

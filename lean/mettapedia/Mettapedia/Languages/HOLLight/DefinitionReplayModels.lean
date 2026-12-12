@@ -1,5 +1,28 @@
-import Mettapedia.Languages.HOLLight.SourceProfile
-import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
+module
+
+public import Mettapedia.Languages.HOLLight.SourceProfile
+public import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.HOLLight.SourceProfile
+import all Mettapedia.Languages.HOLLight.DefinitionHistoryModels
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Lean.Data.Json.Basic
+import all Lean.Data.Json.FromToJson.Basic
 
 /-!
 # Models constructed from received constant definitions
@@ -14,6 +37,9 @@ without assuming a final model or a semantic acceptance field. A profile's
 additional axiom commitments require their own truth proofs. Carrier-changing
 type definitions and implementation refinement are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.DefinitionReplayModels
@@ -268,7 +294,7 @@ def after : Registered.State :=
 theorem commands_replayed : Registered.replayFrom emptyAxiomPolicy before commands = some after :=
   (Option.some_get commands_available).symm
 
-theorem two_definition_outputs : after.cache.size = 2 := by decide +kernel
+theorem two_definition_outputs : after.cache.size = 2 := by kernel_reflexivity
 
 theorem definitions_have_model (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) :
     ∃ finalModel : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol,
@@ -286,36 +312,36 @@ theorem definitions_have_model (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbo
 theorem repeated_identity_refused :
     (Registered.apply emptyAxiomPolicy after (commands[0]'(by decide))).isNone = true := by decide +kernel
 
-private def jsonArray (values : List Lean.Json) : Lean.Json := .arr values.toArray
-private def jsonString (value : String) : Lean.Json := .str value
-private def boolJson : Lean.Json := jsonArray [jsonString "op",jsonString "bool",jsonArray []]
-private def functionJson (domain codomain : Lean.Json) : Lean.Json :=
+def jsonArray (values : List Lean.Json) : Lean.Json := .arr values.toArray
+def jsonString (value : String) : Lean.Json := .str value
+def boolJson : Lean.Json := jsonArray [jsonString "op",jsonString "bool",jsonArray []]
+def functionJson (domain codomain : Lean.Json) : Lean.Json :=
   jsonArray [jsonString "op",jsonString "fun",jsonArray [domain,codomain]]
-private def identityTypeJson : Lean.Json := functionJson boolJson boolJson
-private def equalityTypeJson : Lean.Json := functionJson identityTypeJson (functionJson identityTypeJson boolJson)
-private def variableJson (name : String) : Lean.Json :=
+def identityTypeJson : Lean.Json := functionJson boolJson boolJson
+def equalityTypeJson : Lean.Json := functionJson identityTypeJson (functionJson identityTypeJson boolJson)
+def variableJson (name : String) : Lean.Json :=
   jsonArray [jsonString "var",jsonString name,boolJson]
-private def constantJson (name : String) (annotation : Lean.Json) : Lean.Json :=
+def constantJson (name : String) (annotation : Lean.Json) : Lean.Json :=
   jsonArray [jsonString "const",jsonString name,annotation]
-private def applicationJson (function argument : Lean.Json) : Lean.Json :=
+def applicationJson (function argument : Lean.Json) : Lean.Json :=
   jsonArray [jsonString "app",function,argument]
-private def identityBodyJson : Lean.Json :=
+def identityBodyJson : Lean.Json :=
   jsonArray [jsonString "abs",variableJson "x",variableJson "x"]
-private def equationJson (name : String) (body : Lean.Json) : Lean.Json :=
+def equationJson (name : String) (body : Lean.Json) : Lean.Json :=
   applicationJson (applicationJson (constantJson "=" equalityTypeJson)
     (constantJson name identityTypeJson)) body
-private def definitionJson (index : Nat) (name : String) (body conclusion : Lean.Json) : Lean.Json :=
+def definitionJson (index : Nat) (name : String) (body conclusion : Lean.Json) : Lean.Json :=
   Lean.Json.mkObj [("id",Lean.toJson index),("rule",jsonString "DEFINITION"),
     ("arguments",jsonArray [equationJson name body,jsonString name,identityTypeJson]),
     ("theorem",Lean.Json.mkObj [("hypotheses",jsonArray []),("conclusion",conclusion)])]
-private def documentInputs (changed : Bool) : List Lean.Json :=
+def documentInputs (changed : Bool) : List Lean.Json :=
   let first := definitionJson 0 identityName.component identityBodyJson
     (equationJson identityName.component identityBodyJson)
   let secondBody := constantJson identityName.component identityTypeJson
   let second := definitionJson 1 aliasName.component secondBody
     (if changed then variableJson "changed_definition_conclusion" else equationJson aliasName.component secondBody)
   [first,second]
-private def documentJson (changed : Bool) : Lean.Json :=
+def documentJson (changed : Bool) : Lean.Json :=
   Lean.Json.mkObj [("sourceRevision",jsonString SourceProfile.sourceRevision),
     ("profile",jsonString "definition-reference-control"),
     ("definitions",jsonArray (documentInputs changed)),("commitments",jsonArray [])]
@@ -334,7 +360,7 @@ theorem profile_loaded :
     SourceProfile.load? SourceProfile.primitiveBasis referenceDocument = some referenceProfile :=
   (Option.some_get profile_available).symm
 
-theorem profile_has_two_definitions : referenceProfile.reference.received.registered.cache.size = 2 := by decide +kernel
+theorem profile_has_two_definitions : referenceProfile.reference.received.registered.cache.size = 2 := by kernel_reflexivity
 
 theorem profile_definitions_have_model :
     ∃ finalModel : HOL.HenkinModel.{0,0,1} AtomicTy Symbol,

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
-import Mettapedia.Languages.MeTTa.HE.ScopedTypeCatalogue
-import Mettapedia.Languages.MeTTa.HE.ArgumentSelectionRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
+public import Mettapedia.Languages.MeTTa.HE.ScopedTypeCatalogue
+public import Mettapedia.Languages.MeTTa.HE.ArgumentSelectionRenaming
 
 /-!
 # A finite name bound for the complete typed invocation
@@ -10,6 +12,9 @@ every family in a derivation, including families used by abandoned signatures.
 The width of each inferred batch, not just the number of operands, bounds
 the number of queries at the next argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

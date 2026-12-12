@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
-import Mettapedia.OSLF.Framework.WMCalculusCombinedPresentationSignature
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedPresentationSignature
 
 /-!
 # Relational model of the structural combined WM presentation
@@ -16,6 +18,9 @@ without an initially supported source term or establish full equation-modulo
 subject reduction.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralRelationalModel
 
 open Mettapedia.OSLF.Binding
@@ -30,7 +35,7 @@ open Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 
 set_option autoImplicit false
 
-private abbrev StructuralSignature := signatureOf combinedStructuralLanguageDef
+abbrev StructuralSignature := signatureOf combinedStructuralLanguageDef
 
 private theorem congrArgThree {A B C D : Type} (function : A → B → C → D)
     {a a' : A} {b b' : B} {c c' : C}

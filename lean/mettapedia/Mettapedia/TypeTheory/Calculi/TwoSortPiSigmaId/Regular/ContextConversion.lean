@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SubjectReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SubjectReduction
 
 /-!
 # Conversion of regular dependent telescopes
@@ -9,6 +11,9 @@ regular judgments, including later dependent entries, in both directions.
 Neither context formation nor target type formation is inferred merely
 from convertibility.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

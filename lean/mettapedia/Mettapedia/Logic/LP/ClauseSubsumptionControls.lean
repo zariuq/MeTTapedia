@@ -1,6 +1,14 @@
-import Mettapedia.Logic.LP.ClauseSubsumption
+module
+
+public import Mettapedia.Logic.LP.ClauseSubsumption
+public meta import Mettapedia.Logic.LP.ClauseSubsumption
+public import Mettapedia.Logic.LP.Core
+public meta import Mettapedia.Logic.LP.Core
 
 /-! Positive, negative and occurrence-sensitive clause controls. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.ClauseSubsumption.Controls
 

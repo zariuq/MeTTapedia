@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
-import Mettapedia.OSLF.Framework.HerbrandSorts
-import Mettapedia.Machines.LevinSearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
+public meta import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
+public import Mettapedia.OSLF.Framework.HerbrandSorts
+public meta import Mettapedia.OSLF.Framework.HerbrandSorts
+public import Mettapedia.Machines.LevinSearch
+public meta import Mettapedia.Machines.LevinSearch
 
 /-!
 # Backward search on counters: symbolic states, the Herbrand bridge, and a Levin portfolio
@@ -25,6 +30,9 @@ A Levin portfolio of three search plans (breadth-first, reversed breadth-first, 
 gives the same answers as the certificate, and each of its answers is a theorem (`levin_reaches`,
 `levin_cannotReach`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

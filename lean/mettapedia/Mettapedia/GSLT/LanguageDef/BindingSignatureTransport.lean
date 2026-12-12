@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.OSLF.Syntax.SignatureMorphism
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
 
 /-!
 # Structural transport of the derived binding signature
@@ -8,6 +10,8 @@ The operator action comes from the structural language map's actual constructor
 membership proof. Parameter scopes and their multiplicities are transported
 from the authored declaration; no target signature is specified separately.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax
 

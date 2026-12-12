@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionTransport
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionTransport
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
 
 /-! # Retained body checkpoints precede actual return checking -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

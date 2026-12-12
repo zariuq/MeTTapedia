@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.GSLT.Core.GSLT
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.GSLT.Core.GSLT
+public import Mathlib.Logic.Relation
 
 /-!
 # Using intrinsic HOL proofs to establish operational invariants
@@ -14,6 +16,8 @@ The model may be a non-full Henkin model. Operational states must have
 admissible interpretations. Runs that additionally use equations require a
 separate equation-invariance premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

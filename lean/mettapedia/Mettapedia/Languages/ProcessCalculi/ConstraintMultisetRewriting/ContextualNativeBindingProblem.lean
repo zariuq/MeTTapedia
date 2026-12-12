@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseWitnesses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRowPacking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseWitnesses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRowPacking
 
 /-!
 # A source-transparent control row and the native net-input binding problem
@@ -21,6 +23,8 @@ selections and arbitrary program contexts require their own comparison.
 The construction is stated once over compiled bodies; ordinary/shared and
 mixed captured-template schedules are instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

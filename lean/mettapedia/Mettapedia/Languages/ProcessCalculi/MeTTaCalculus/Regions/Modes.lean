@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Steps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Steps
 
 /-!
 # Regions and their two modes
@@ -45,6 +47,9 @@ alternatives.  That is exact in the branch-local mode, where the alternatives se
 one snapshot and one of them fires.  In the committed mode a later alternative
 sees the write of an earlier one, so the alternatives together are not the rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

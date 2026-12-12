@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
 
 /-!
 # Trusted versions whose polymorphic argument is ground
@@ -47,6 +49,9 @@ flow back (a third refutation, a pure callee binding the open argument, is
 outside this model). ANY parameters are the unguarded ones (`%Undefined%`,
 `_`); GROUND, INSTANCE, CONSTANT and space parameters are outside it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
-import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicBatch
 
 /-!
 # Allocating a population of matches at one snapshot
@@ -9,6 +11,9 @@ blocks of output identities. These are reservations, not store
 updates. In particular, a member cannot find another member's new
 output using the batch's entry-snapshot guards.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ variable {signature : LPSignature} {program : Program (Terms (Term signature))}
 A claimed collection is tested at the observation boundary separately. -/
 structure Request (program : Program (Terms (Term signature))) where
   rule : RuleSyntax.Rule (Terms (Term signature))
-  member : rule ∈ program
+  member : program.Occurrences rule
   taken : List ℕ
   read : List ℕ
   seen : List (Finset ℕ)

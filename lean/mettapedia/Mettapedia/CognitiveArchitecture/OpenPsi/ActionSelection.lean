@@ -20,7 +20,12 @@ always takes priority.
 - Cai, Goertzel et al., "OpenPsi: Realizing Dörner's 'Psi' Cognitive Model" (2011)
 -/
 
-import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.OpenPsi
 

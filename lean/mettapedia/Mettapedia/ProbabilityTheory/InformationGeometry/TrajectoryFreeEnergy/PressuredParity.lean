@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.NoisyParity
-import Mathlib.Analysis.Complex.Trigonometric
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.NoisyParity
+public import Mathlib.Analysis.Complex.Trigonometric
 
 /-!
 # The noisy parity family is the optimizer of its declared task
@@ -14,6 +16,8 @@ task pressure, while every pair of individual coordinates stays independent.
 This concerns a finite one-step model, not an implementation of causal
 control on a physical system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

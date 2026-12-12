@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ClosedOperationProofs
-import Mettapedia.Logic.HOL.SetTraceProductProofs
-import Mettapedia.Logic.HOL.SetPairProjectionProofs
+module
+
+public import Mettapedia.Logic.HOL.ClosedOperationProofs
+public import Mettapedia.Logic.HOL.SetTraceProductProofs
+public import Mettapedia.Logic.HOL.SetPairProjectionProofs
 
 /-!
 # Closed operators for the material-set code interface
@@ -9,6 +11,9 @@ All eight derived operations have actual bodies over the set signature and
 the explicit selector. Their substitution laws instantiate the generic
 closure construction and its retained beta receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetCodeOperators

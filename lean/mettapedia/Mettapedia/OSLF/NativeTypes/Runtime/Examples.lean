@@ -1,8 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Display
-import Mettapedia.OSLF.NativeTypes.Runtime.Controls
-import Mettapedia.OSLF.NativeTypes.Runtime.GenerationControls
-import Mettapedia.OSLF.NativeTypes.Runtime.ModalInstanceControls
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.DriverControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Display
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Display
+public import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+public import Mettapedia.OSLF.NativeTypes.Runtime.GenerationControls
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.GenerationControls
+public import Mettapedia.OSLF.NativeTypes.Runtime.ModalInstanceControls
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.ModalInstanceControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.DriverControls
 
 /-!
 # Running generated native judgments on original language presentations
@@ -12,6 +18,9 @@ installed retained formula machine. Formula branches share the supplied work
 account. Printed observations are the receipts encountered by this query;
 settling a query does not enumerate every possible receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSourceState
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSourceState
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
 
 /-!
 # The actual compiled clause represents its independent source state update
@@ -12,6 +14,8 @@ No solver completion assumption is needed.
 The row observation is conditional matching in every future family.
 Additional inspections of native representations need their own comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

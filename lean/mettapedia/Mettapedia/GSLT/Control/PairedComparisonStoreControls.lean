@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.PairedComparisonStore
-import Mettapedia.GSLT.Control.PairedComparisonControls
+module
+
+public import Mettapedia.GSLT.Control.PairedComparisonStore
+public import Mettapedia.GSLT.Control.PairedComparisonControls
 
 /-!
 # Examples for `PairedComparisonStore`
@@ -7,6 +9,8 @@ import Mettapedia.GSLT.Control.PairedComparisonControls
 The store of a question about pairs holds its answer and not the other one. A circular definition leaves its question
 open: the store grows without an answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

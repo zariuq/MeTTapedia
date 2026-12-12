@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelationalRouteSemantics
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.GSLT.Core.RelationalRouteSemantics
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Compatible premise executions as relational routes
@@ -24,6 +26,9 @@ separate success is insufficient for compatible composition.
 * `SharedBinding.conflicting_route`: two relation queries that succeed
   separately need not compose.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.PremiseRouteSemantics
 

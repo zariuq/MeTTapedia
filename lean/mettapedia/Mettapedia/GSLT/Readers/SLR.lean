@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-!
 # SLR(1) tables for a token-level grammar, computed ahead of time
@@ -21,6 +23,8 @@ Example: for the rows `s ::= "a" s | "b"` the automaton has a shift on `a` and o
 start state and no conflict. Negative example: the ambiguous `e ::= e "+" e | "x"` has a
 shift/reduce conflict on `+`. Both are checked by the executable controls at the end.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

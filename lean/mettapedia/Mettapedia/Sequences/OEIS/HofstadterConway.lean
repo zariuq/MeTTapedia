@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Sequences.OEIS.Basic
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Sequences.OEIS.Basic
 
 /-!
 # The Hofstadter--Conway sequence
@@ -8,6 +10,8 @@ This module formalizes OEIS A004001 and its centered transform A004074.
 The nested recurrence is named for Douglas Hofstadter and John Conway; the
 OEIS entries were contributed by N. J. A. Sloane.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.HofstadterConway
 

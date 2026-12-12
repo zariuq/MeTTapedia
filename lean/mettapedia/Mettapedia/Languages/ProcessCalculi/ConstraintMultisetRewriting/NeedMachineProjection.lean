@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachine
 
 /-!
 # Projecting controlled firings to their actual heap firings
@@ -8,6 +10,9 @@ accumulated equation history. The proof applies to this ground machine's
 positive and heap-absence rules. Guards are checked at the original world;
 no count guard or nonrigid unification profile is claimed by this result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

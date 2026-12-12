@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FiniteModelContexts
-import Mettapedia.OSLF.Framework.FiniteModelContextual
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModelContexts
+public import Mettapedia.OSLF.Framework.FiniteModelContextual
 
 /-!
 # Finding certificates
@@ -32,6 +34,9 @@ the same verdicts as a hand-written certificate, so the search itself carries no
   (`contextualRelation`, `Certificate.ofContextualCells`), and the finder searches for it the same way,
   assigning only the cells of steps whose premises already hold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

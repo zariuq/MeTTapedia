@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedRawConstructions
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedRawConstructions
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
 
 /-!
 # Authored quantified and implicative predicate declarations
@@ -16,6 +18,8 @@ interpretation are subsequent theorems. Quantifiers along newly generated
 arrows, the positioned modal layer and the entire free-extension adjunction
 are not consequences merely of this raw presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticArguments
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticArguments
 
 /-!
 # Complete cube alphabet interpreted by actual free presheaf enrichment
@@ -7,6 +9,9 @@ Every generated native code/kinding declaration is interpreted by its actual
 free code object, independent kinding fibre or constructed formation section.
 The header/result parser comparison is proved separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

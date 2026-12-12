@@ -1,6 +1,10 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeapUnique
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeapUnique
 
 /-! Concrete shared term graphs, literal bytes and interpretation refusals. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

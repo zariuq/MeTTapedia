@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldState
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldState
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Agent world-state evidence bridge for PLN
@@ -9,6 +11,8 @@ This bridge proves the additional law obtained when its evidence coordinate is
 an additive PLN world model.  Keeping the specialization here prevents the
 general context and compaction theory from depending on PLN.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.Bridges.PLN.WorldStateEvidence
 

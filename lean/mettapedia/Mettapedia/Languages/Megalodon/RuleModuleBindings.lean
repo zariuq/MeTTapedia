@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleInterning
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleInterning
 
 /-!
 # Components answering judgments of the Megalodon kernel rule module
@@ -61,6 +63,8 @@ What the models leave out.
   probing of the hash table, the collector) is left out here too.  A node's id stands for its
   pointer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

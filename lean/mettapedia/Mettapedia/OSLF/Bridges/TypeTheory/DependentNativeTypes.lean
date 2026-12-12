@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
-import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
-import Mettapedia.TypeTheory.DisplayedPresheafSupport
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
-import Mettapedia.TypeTheory.PresheafDependentBaseChange
+module
+
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+public import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
+public import Mettapedia.TypeTheory.DisplayedPresheafSupport
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
+public import Mettapedia.TypeTheory.PresheafDependentBaseChange
 
 /-!
 # Dependent native types through the shared presheaf family model
@@ -19,6 +21,9 @@ This joins the dependent operations relevant to NTT Propositions 20 and 22.
 It does not assert a generated-syntax initiality theorem, the full logical
 slice pseudofunctor, or the all-toposes 2-functor of Theorem 23.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

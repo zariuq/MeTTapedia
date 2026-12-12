@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InferenceExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InferenceExtraction
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
 
 /-! # Source-derived argument typing for theorem instantiation
 
 The source binder check consumes the certified inference and bound-variable
 computations. The finite association table is the actual theory signature.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProgram
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEArgumentMetatypeRole
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadVariants
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorld
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProgram
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEArgumentMetatypeRole
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadVariants
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorld
 
 /-!
 # Actual occurrence-scoped type reads for the finite range source slice
@@ -12,6 +14,8 @@ queries still run and allocate their result names; an unfinished query is not
 replaced by an empty list. These are laws for the internal inferred reader,
 not a global identification with public HE get-type or argument admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

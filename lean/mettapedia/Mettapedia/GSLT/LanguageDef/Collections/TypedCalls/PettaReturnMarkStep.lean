@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkTyped
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkTyped
 
 /-!
 # Every actual typed/source dispatcher step preserves return lineage
@@ -8,6 +10,9 @@ The selected frame is already in its body phase. Its argument phases cannot
 be mistaken for owned inner calls, even when identical frames occur elsewhere.
 All marker choices are the output of the deterministic positional update.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

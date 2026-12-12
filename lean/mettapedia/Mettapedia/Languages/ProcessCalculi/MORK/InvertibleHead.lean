@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
 
 /-!
 # MORK: Invertible Compat-Head Fragment
@@ -50,6 +52,9 @@ head function, and `staged_inverse_exec_sound` refines it to concrete
 * F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University Press, 1998
   (first-order term matching, ground substitutions, and variable coverage).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -775,7 +780,7 @@ where
         obtain ⟨σ2, hrel2, hcompat2, happly2⟩ := matchAtomRelList_self_compat σ1 es σ hcompat1 hg.2
         refine ⟨σ2, MatchAtomRel.expr_cons hrel1 hrel2, hcompat2, congrArg₂ List.cons ?_ happly2⟩
         have hm2 := matchAtom_complete hrel2
-        have hext := matchAtom_lookupExtends.matchAtomList_lookupExtends (by simpa only [matchAtom] using hm2)
+        have hext := matchAtom_lookupExtends hm2
         rw [applySubst_ground_ext hext (happly1 ▸ hg.1), happly1]
 
 /-- Self-matching from empty accumulator: a pattern matches its own ground substitution. -/

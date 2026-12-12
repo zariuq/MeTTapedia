@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricSemantics
 
 /-!
 # Produced bags for a finite family of symmetric CMR matches
@@ -7,6 +9,8 @@ Profile: one occurrence-bag store and ambient rules. All members use one
 source assignment, with independent local assignments. This value relation
 does not choose an admission discipline or erase chronological observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

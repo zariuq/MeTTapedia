@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
 
 /-!
 # Actual selected-commitment execution in the authored HOL checker
@@ -7,6 +9,9 @@ The source retrieves one named commitment, reads both formulas in the same
 registered declaration context, compares them and checks the Boolean carrier.
 Its axiom dependency is retained separately from proof-premise occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

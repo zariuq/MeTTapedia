@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
 
 /-!
 # Reusable publication after actual contextual solving
@@ -16,6 +18,8 @@ The publication theorem compares schema matching with an independent source
 relation: instances of the original template under solutions of the original
 equation problem. Unfinished solver queues are not discarded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraph
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
-import Mettapedia.Logic.ModalMuCalculusBuchi
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraph
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
+public import Mettapedia.Logic.ModalMuCalculusBuchi
 
 /-!
 # Certified finite-model strategy for executable native queries
@@ -12,6 +14,9 @@ shared proof-carrying verdict. Positivity refusal, insufficient allowance, and
 semantic refutation stay separate. A covered observation connects these finite
 answers to an independently specified source span, which may be infinite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

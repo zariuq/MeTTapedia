@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.Logic.LP.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.Logic.LP.Substitution
 
 /-!
 # Rational trees: the terms of the rational-tree fibre
@@ -44,6 +46,8 @@ trees with equality, substitutions assign them to variables, and the action is s
 finite terms embed (`ofTerm`, `ofTerm_subst`, `ofTerm_injective`), and a tree that becomes finite
 under a substitution was finite already (`eq_ofTerm_of_subst`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

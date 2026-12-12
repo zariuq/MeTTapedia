@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.Syntax
-import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
+module
+
+public import Mettapedia.Languages.Agda.Structural.Syntax
+public import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
 
 /-!
 # Raw context geometry of the structural Agda signature
@@ -9,6 +11,8 @@ codes of sort `type`. All operations specialize the generic binding telescope.
 The controls establish scope, dependence, and capture behavior of raw syntax.
 They do not provide formation, typing, or an admitted category with families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

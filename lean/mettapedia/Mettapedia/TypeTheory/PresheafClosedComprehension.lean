@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafCodomainCosmos
-import Mettapedia.CategoryTheory.OverPullbackFrobenius
+module
+
+public import Mettapedia.TypeTheory.PresheafCodomainCosmos
+public import Mettapedia.CategoryTheory.OverPullbackFrobenius
 
 /-!
 # Closed comprehension for presheaf dependent specifications
@@ -11,6 +13,9 @@ the existing dependent sum and dependent product adjunctions, this supplies
 the closed codomain semantics along every natural program map inside a
 fixed presheaf category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

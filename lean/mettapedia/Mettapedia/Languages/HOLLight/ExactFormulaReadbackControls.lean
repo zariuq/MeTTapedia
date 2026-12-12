@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
-import Mettapedia.Languages.HOLLight.SourceProfileModels
-import Mettapedia.Languages.HOLLight.ConstructorPayloadGuards
+module
+
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+public import Mettapedia.Languages.HOLLight.ConstructorPayloadGuards
 
 /-!
 # Exact formula readback controls on an accepted source replay
@@ -10,6 +12,9 @@ conclusions, retained hypotheses and absent cache entries are refused. A term
 with an uninterpreted equality symbol has the same reversed source bytes as
 primitive equality but is correctly refused by the fragment check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

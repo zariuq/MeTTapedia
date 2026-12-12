@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.FiringReceipts
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.FiringReceipts
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
 
 /-!
 # Conditional composition of receipts tied to actual guarded rewriting firings
@@ -12,6 +14,9 @@ condition expands to a run of the existing guarded rewriting process.
 This is composition of matched receipts. It does not enumerate open overlaps,
 identify event traces, or justify atomic replacement across interference.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

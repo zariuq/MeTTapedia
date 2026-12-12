@@ -1,11 +1,35 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataCompilationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataInventoryExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
-import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivativeNormalization
-import Mettapedia.OSLF.Framework.CarrierObjectClosureTransport
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+import all Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataCompilationExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataCompilationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataInventoryExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataInventoryExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+public import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivativeNormalization
+import all Mettapedia.GSLT.LanguageDef.TopDownMatchDerivativeNormalization
+public import Mettapedia.OSLF.Framework.CarrierObjectClosureTransport
+import all Mettapedia.OSLF.Framework.CarrierObjectClosureTransport
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Retained relative-control matcher source
 
@@ -30,6 +54,9 @@ admission remain explicit; no broader scoped matcher or declaration-typing
 claim follows from these matching and execution laws.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataNormalizedExecution
@@ -46,11 +73,11 @@ open MatchAutomataCompilationExecution (shapeTerm subjectTerm)
 open MatchAutomataSourceExecution (listValue)
 open scoped ProgramQuotation
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
 
 def source : ProgramQuotation.QuotedProgram :=
   petta_source_file%
@@ -479,7 +506,7 @@ theorem relative_captured_returns (bindings : Subst) (state : State) (base : Pos
   relative_call bindings state base observation pending arguments captured
     (relative_body_returns state base observation pending)
 
-private def termOptionTerm : Option Term → Term
+def termOptionTerm : Option Term → Term
   | none => .symbol "None"
   | some value => .application "Some" [value]
 
@@ -973,7 +1000,7 @@ private def cacheEnvironment (normal : NormalForm Term)
    ("observation", encoded (obligationTerm observation)),
    ("controls", encoded (encodeList (encodeList obligationTerm) normal.controls))]
 
-private def cacheRows (normal : NormalForm Term) (observation : TopDownMatchDerivatives.Observation Term)
+def cacheRows (normal : NormalForm Term) (observation : TopDownMatchDerivatives.Observation Term)
     (activations : List (Nat × Position)) :=
   activations.map fun activation =>
     (activation, TopDownMatchDerivativeNormalization.activationDerivative normal observation activation)

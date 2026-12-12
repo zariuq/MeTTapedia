@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticRealization
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticRealization
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
 
 /-!
 # The qualified generated mixed source model
@@ -11,6 +13,9 @@ supplied type, complete term class, predicate and admitted substitution in a
 chosen mixed scope. Raw context objects remain retained, and coherent
 classifying comparisons are a separate construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Spatial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Spatial
 
 /-!
 # Where presentation without premises stops
@@ -28,6 +30,9 @@ the guard `x₁ = 5`, reading the row `x`, is admitted at the first and refused 
 ask; a tell that binds a caller's unknown (`RuleSyntax.Examples.answer_binds_caller`) changes only the knowledge,
 so its effect is visible only in a term that carries the knowledge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,7 +80,7 @@ and `spawn` does not. -/
 theorem absence_not_presented (R : Reading) (rules : List (Rule Rows)) :
     ¬ ∀ C : Conf, Trivial C.equations →
       ((langDiamondUsing relEnv (presentWith R rules) (Examples.everything relEnv _)).1 (storeOf Prod.fst C) ↔
-        ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [Examples.spawn]})) C C') := by
+        ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [Examples.spawn]))) C C') := by
   intro exact
   have atEmpty := (exact Examples.emptyConf (fun _ member => absurd member List.not_mem_nil)).mpr
     spawn_fires_alone
@@ -233,15 +238,15 @@ open RuleSyntax.Examples (X E demo openRequest boundRequest guardFiring everywhe
 the guard `x₁ = 5` reads the row `x`; the knowledge `x = 5` decides it. -/
 theorem knowledge_decides :
     openRequest.present = boundRequest.present ∧ openRequest.label = boundRequest.label ∧
-      (step X ℕ E demo).Admits (s := boundRequest) (guardFiring 5 (Or.inr (Or.inr (Or.inl rfl)))) ∧
-      ¬ (step X ℕ E demo).Admits (s := openRequest) (guardFiring 5 (Or.inr (Or.inr (Or.inl rfl)))) := by
+      (step X ℕ E demo).Admits (s := boundRequest) (guardFiring 5 ⟨some (some none), rfl⟩) ∧
+      ¬ (step X ℕ E demo).Admits (s := openRequest) (guardFiring 5 ⟨some (some none), rfl⟩) := by
   refine ⟨rfl, rfl, guardFive_admitted, ?_⟩
   intro admitted
   obtain ⟨-, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
-  have known : (guardFiring 5 (Or.inr (Or.inr (Or.inl rfl)))).information X openRequest =
+  have known : (guardFiring 5 ⟨some (some none), rfl⟩).information X openRequest =
       [(.var 1, RuleSyntax.Examples.x)] := rfl
   have solved : X.Models (a := PUnit.unit) (b := PUnit.unit) (everywhere 7)
-      ((guardFiring 5 (Or.inr (Or.inr (Or.inl rfl)))).information X openRequest) := by
+      ((guardFiring 5 ⟨some (some none), rfl⟩).information X openRequest) := by
     rw [known]
     intro e inside
     rw [List.mem_singleton.mp inside]

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # PathMap ↔ RelationEnv Bridge
@@ -36,6 +38,9 @@ Key instances:
 - `Engine.lean`:    `Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv`
 - PathMap MORK:     `hyperon/MORK/`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap
 

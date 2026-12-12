@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.All
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.All
 
 /-!
 # A definition by rows, compiled to the recursor of the numbers
@@ -39,6 +41,9 @@ abstraction of its body.
 recursor at zero, `num-rec (λ _. F) c (λ k x. x) zero`, which the tree's synthesis types and which
 steps to `c`. A later definition uses it in its types and rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

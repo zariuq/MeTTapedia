@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityFamilySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityFamilySubstitution
 
 /-!
 # A checked non-neutral diagonal family with computed arguments
@@ -9,6 +11,9 @@ fails the neutral-elimination qualification. Distinct checked arguments can
 still be substituted; the generated dependent types have the same interpreted
 fibre because both endpoint certificates in each identity former are shared.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +29,7 @@ def computedEndpoint : Tower.Tm 1 := .app (.lam (.var 0)) (.var 0)
 def computedEndpointCode : Code Tower.Head NoConversion 1 :=
   .appElim functionType functionType consumerCode .var
 def diagonalFamily : Tower.Tm 1 := .id functionType computedEndpoint computedEndpoint
-private abbrev familyLevel : Tower.Head :=
+abbrev familyLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
 def diagonalFamilyCode : Code Tower.Head NoConversion 1 :=
   .idForm familyLevel functionFormation computedEndpointCode computedEndpointCode

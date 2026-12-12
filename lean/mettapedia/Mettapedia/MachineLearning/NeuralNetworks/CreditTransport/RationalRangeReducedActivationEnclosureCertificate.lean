@@ -1,5 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalActivationEnclosureCertificate
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalRangeReducedExpEnclosureCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalActivationEnclosureCertificate
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalRangeReducedExpEnclosureCertificate
+
+@[expose] public section
 
 /-!
 # Range-reduced rational activation certificates
@@ -300,3 +304,5 @@ end
 end RationalRangeReducedActivationEnclosureCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

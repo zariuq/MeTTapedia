@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
 
 /-! Successful source matches extend to ordinary instances of both emitted
 pattern-rule forms, including their actual control and environment fields.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

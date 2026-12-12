@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormersControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormersControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormersControls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Spines with three arguments on concrete stores
 
@@ -15,6 +18,9 @@ Over `A X : U0`, with a local `g : U0 → U0 → U0 → U0` bound by the abstrac
 
 Every run is the actual solver in the actual driver, evaluated by the kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

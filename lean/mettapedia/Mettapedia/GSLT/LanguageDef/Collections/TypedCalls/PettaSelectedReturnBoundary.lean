@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnWork
 
 /-!
 # The selected frame's terminal obligation reaches its actual result guard
@@ -8,6 +10,9 @@ active work and at its own scope depth; inherited frames and older alternatives
 are unrestricted. Resolution and the guard service are executed at the reached
 state. No successful result or completed call is an input to these laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

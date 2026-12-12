@@ -1,0 +1,222 @@
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -4,13 +4,14 @@
+  * own store (tcalc_store.c, tcalc_trie.c), and printed by tcalc_cli.c as an
+  * exploration of tcalc's own is:
+  *   - an atom is a CeTTa term: an id of the run's term universe;
+- *   - the atoms of the state at hand are the atoms of one native space, a bag
+- *     that keeps every copy, read by tcalc through the space's own scan and
+- *     indexes (the TcStoreOps below, over space_match_scan);
++ *   - the atoms of the state at hand are the atoms of one native space: a
++ *     bag that keeps every copy, or a set that keeps each presence once.
++ *     tcalc reads it through the space's own scan and indexes (TcStoreOps);
+  *   - tcalc decides every firing of each rule there (tc_find_firings: the
+  *     protocol tc_fire, the checks reading the space too), and each admitted
+  *     firing names the state it reaches: the state's atoms less the taken
+- *     occurrences, with the made atoms;
++ *     occurrences, with the made atoms. A set edit that leaves membership
++ *     unchanged does not give a successor;
+  *   - the states met are kept in a visited table by an incremental multiset
+  *     hash (the sum of a mix of each atom's term id, copies counted) and their
+  *     exact canonical forms (the distinct term ids, sorted, each with its
+@@ -351,11 +352,60 @@
+     for (size_t i = 0; i < r->pool_len; i++) visit(visit_context, r->pool[i].id);
+ }
+ 
++static size_t sp_held_lower_bound(const SpRun *r, AtomId id, size_t lo) {
++    size_t hi = r->held_len;
++    while (lo < hi) {
++        size_t mid = lo + (hi - lo) / 2;
++        if (r->held[mid].id < id) lo = mid + 1;
++        else hi = mid;
++    }
++    return lo;
++}
++
++/* The atom of the held state whose term is ID, or SIZE_MAX. */
++static size_t sp_held_find(const SpRun *r, AtomId id) {
++    size_t at = sp_held_lower_bound(r, id, 0);
++    return at < r->held_len && r->held[at].id == id ? at : SIZE_MAX;
++}
++
++/* A set edit is a membership flip, not a sum of occurrences. Check all
++ * takes against the entry set before dropping any unchanged memberships. */
++static bool sp_set_normalize(SpRun *r) {
++    size_t kept = 0, at = 0;
++    for (size_t j = 0; j < r->changes; ) {
++        AtomId id = r->change[j].id;
++        /* Group keys increase: never search the already checked prefix. */
++        if (at < r->held_len && r->held[at].id < id)
++            at = sp_held_lower_bound(r, id, at + 1);
++        bool present = at < r->held_len && r->held[at].id == id;
++        at += present;
++        bool taken = false, made = false;
++        do {
++            if (r->change[j].delta < 0) {
++                if (!present || taken) {
++                    r->refusal = "a take does not name a distinct presence in the held set";
++                    return false;
++                }
++                taken = true;
++            } else made = true;
++        } while (++j < r->changes && r->change[j].id == id);
++        bool after = (present && !taken) || made;
++        if (present != after)
++            r->change[kept++] = (SpChange){id, after ? 1 : -1};
++    }
++    r->changes = kept;
++    return true;
++}
++
+ /* The state the changes r->change make to the state the space holds: its
+  * canonical form merged with them, its hash moved by them.  UINT32_MAX when
+  * memory ran out. */
+ static uint32_t sp_successor(SpRun *r) {
+     qsort(r->change, r->changes, sizeof *r->change, sp_change_order);
++    if (r->how.store == TC_STORE_SET) {
++        if (!sp_set_normalize(r)) return UINT32_MAX;
++        if (!r->changes) return r->at;
++    }
+     if (!sp_grow((void **)&r->built, &r->built_cap, r->held_len + r->changes, sizeof *r->built))
+         return UINT32_MAX;
+     uint64_t hash = r->hash;
+@@ -395,6 +445,28 @@
+     return true;
+ }
+ 
++/* A contiguous run of new presences from the sorted target form. Let the
++ * space reserve and index them as a batch; a singleton needs no buffer. */
++static bool sp_space_add_presences(SpRun *r, const SpAtomCopies *atoms, size_t count) {
++    AtomId singleton, *ids = count == 1 ? &singleton : malloc(count * sizeof *ids);
++    if (!ids) return false;
++    uint64_t delta = 0;
++    bool ok = true;
++    for (size_t i = 0; i < count; i++) {
++        if (atoms[i].copies != 1) { ok = false; break; }
++        ids[i] = atoms[i].id;
++        delta += sp_mix(ids[i]);
++    }
++    CettaIndex before = space_length64(&r->space);
++    ok = ok && space_add_alpha_keys_batch(&r->space, ids, count) &&
++         space_length64(&r->space) == before + count;
++    if (count != 1) free(ids);
++    if (!ok) return false;
++    r->hash += delta;
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, count);
++    return true;
++}
++
+ static bool sp_space_remove(SpRun *r, AtomId id, uint64_t copies) {
+     for (uint64_t k = 0; k < copies; k++) {
+         if (!space_remove_atom_id(&r->space, id)) return false;
+@@ -407,19 +479,26 @@
+ static bool sp_move(SpRun *r, uint32_t q) {
+     const SpState s = r->state[q];
+     const SpAtomCopies *to = r->pool + s.form;
++    bool set = r->how.store == TC_STORE_SET;
+     size_t i = 0, j = 0;
+     while (i < r->held_len || j < s.len) {
+         if (j >= s.len || (i < r->held_len && r->held[i].id < to[j].id)) {
+             if (!sp_space_remove(r, r->held[i].id, r->held[i].copies)) return false;
+             i++;
+         } else if (i >= r->held_len || to[j].id < r->held[i].id) {
+-            if (!sp_space_add(r, to[j].id, to[j].copies)) return false;
+-            j++;
++            if (set) {
++                size_t first = j++;
++                while (j < s.len && (i >= r->held_len || to[j].id < r->held[i].id)) j++;
++                if (!sp_space_add_presences(r, to + first, j - first)) return false;
++            } else {
++                if (!sp_space_add(r, to[j].id, to[j].copies)) return false;
++                j++;
++            }
+         } else {
+             if (to[j].copies > r->held[i].copies) {
+-                if (!sp_space_add(r, to[j].id, to[j].copies - r->held[i].copies)) return false;
++                if (set || !sp_space_add(r, to[j].id, to[j].copies - r->held[i].copies)) return false;
+             } else if (to[j].copies < r->held[i].copies) {
+-                if (!sp_space_remove(r, to[j].id, r->held[i].copies - to[j].copies)) return false;
++                if (set || !sp_space_remove(r, to[j].id, r->held[i].copies - to[j].copies)) return false;
+             }
+             i++;
+             j++;
+@@ -436,18 +515,6 @@
+     return true;
+ }
+ 
+-/* The atom of the state held whose term is ID: its place in the canonical
+- * form, or SIZE_MAX. */
+-static size_t sp_held_find(const SpRun *r, AtomId id) {
+-    size_t lo = 0, hi = r->held_len;
+-    while (lo < hi) {
+-        size_t mid = lo + (hi - lo) / 2;
+-        if (r->held[mid].id < id) lo = mid + 1;
+-        else hi = mid;
+-    }
+-    return lo < r->held_len && r->held[lo].id == id ? lo : SIZE_MAX;
+-}
+-
+ /* ---- tcalc's reads of the space (TcStoreOps) ---------------------------------- */
+ 
+ /* The order a read lists its atoms in: the structural order of their terms
+@@ -634,8 +701,10 @@
+         r->change[r->changes++] = (SpChange){id, 1};
+     }
+     uint32_t q = sp_successor(r);
+-    if (q == UINT32_MAX) return TC_COMMIT_NO_MEMORY;
++    if (q == UINT32_MAX) return r->refusal ? TC_COMMIT_HOST_ERROR : TC_COMMIT_NO_MEMORY;
+     cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_TCALC_SPACE_FIRING);
++    if (r->how.store == TC_STORE_SET && q == r->at)
++        return TC_COMMIT_DONE;  /* admitted but not a step on a set */
+     for (size_t i = 0; i < r->nexts; i++)
+         if (r->next[i] == q) return TC_COMMIT_DONE;   /* each successor once */
+     if (!sp_grow((void **)&r->next, &r->next_cap, r->nexts + 1, sizeof *r->next)) return TC_COMMIT_NO_MEMORY;
+@@ -713,8 +782,10 @@
+     qsort(ids, n, sizeof *ids, sp_id_order);
+     uint64_t hash = 0;
+     size_t len = 0;
++    bool set = r->how.store == TC_STORE_SET;
+     if (!sp_grow((void **)&r->built, &r->built_cap, n ? n : 1, sizeof *r->built)) { free(ids); return UINT32_MAX; }
+     for (size_t i = 0; i < n; i++) {
++        if (set && len && r->built[len - 1].id == ids[i]) continue;
+         hash += sp_mix(ids[i]);
+         if (len && r->built[len - 1].id == ids[i]) r->built[len - 1].copies++;
+         else r->built[len++] = (SpAtomCopies){ids[i], 1};
+@@ -862,7 +933,7 @@
+             "set/every on this space requires ground propagation; takes, tells and store-dependent checks are not admitted";
+     const char *axis = NULL;
+     if (how->step != TC_STEP_ONE) axis = "step";
+-    else if (how->store != TC_STORE_MULTISET) axis = "store";
++    else if (how->store != TC_STORE_MULTISET && how->store != TC_STORE_SET) axis = "store";
+     else if (how->observe != TC_OBSERVE_OUTCOMES) axis = "observe";
+     else if (how->backend != TC_BACKEND_C) axis = "backend";
+     if (axis) {
+@@ -939,7 +1010,7 @@
+     *report = (TcalcReport){0};
+     SpRun *r = calloc(1, sizeof *r);
+     if (!r) return false;
+-    bool ok = sp_setup(r, env, program, how, false);
++    bool ok = sp_setup(r, env, program, how, how->store == TC_STORE_SET);
+     size_t halts = 0;
+     const TcTerm *halt = tc_program_halts(program, &halts);
+     if (ok && halts) {
+--- a/tests/tcalc/space_fixtures.sh
++++ b/tests/tcalc/space_fixtures.sh
+@@ -6,12 +6,15 @@
+ # does not run yet is refused before anything is printed (exit status 2, an
+ # error naming the store), and is counted, never compared.  The fixtures of
+ # the milestone must run: bag_rules_take_two_copies fires on its two copies
+-# and bag_rules_take_one_copy refuses the firing on its one copy.
++# and bag_rules_take_one_copy refuses the firing on its one copy. Set stores
++# must also implement the separate membership and stuttering laws.
+ set -u
+ bin=$1
+ shift
+ ran=0 refused=0 failures=0
+-required="bag_rules_take_two_copies bag_rules_take_one_copy"
++required="bag_rules_take_two_copies bag_rules_take_one_copy \
++bag_rules_count_set bag_rules_reads_share_set bag_rules_take_one_of_two_set \
++bag_rules_take_two_copies_set independent_set_store"
+ for f in "$@"; do
+     [ -f "$f" ] || continue
+     profile=$(sed -n '1s/^\(;\|\/\/\|%\) profile: //p' "$f")

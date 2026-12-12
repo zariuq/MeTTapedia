@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetry
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetry
+public import Mathlib.Tactic.IntervalCases
+-- cbv needs Array.all body from Init
+import all Init.Data.Array.Basic
 
 /-!
 # A moved open tail and a pending unifier in one PeTTa world
@@ -9,6 +13,8 @@ controls. A newly reached global is protected below the persistent
 floor. Major collection removes an earlier unrelated cell, so the
 old number for the free tail names the right list instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -33,26 +39,40 @@ open RuntimeCellRelocation (Label cells)
 open RuntimeMemoryPacking (packMemory packHeap_read packHeap_size)
 open RuntimeListCompletion (FreeSpine)
 
-private def name : ScopedVar Sigma.vars := .at 7 ⟨"Tail",0⟩
-private def saved : HeapMemory := ⟨#[.const (.atom "unrelated"),.var name none,.const .nil],#[]⟩
-private def before : HeapMemory :=
+protected def name : ScopedVar Sigma.vars := .at 7 ⟨"Tail",0⟩
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (name)
+protected def saved : HeapMemory := ⟨#[.const (.atom "unrelated"),.var name none,.const .nil],#[]⟩
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (saved)
+protected def before : HeapMemory :=
   {saved with heap := (saved.heap.push (.const (.atom "persistent"))).push (.const (.atom "temporary"))}
-private def after : HeapMemory := {saved with heap := saved.heap.push (.const (.atom "persistent"))}
-private def current : World := ⟨⟨RuntimeDatabase.Database.ofProgram [],before,11,[(.atom "global",3)]⟩,4⟩
-private def freeTail : FreeSpine Sigma := ⟨saved,[],1,name,rfl⟩
-private theorem keptSaved : RuntimeRetainedCheckpoint.Extends saved after := ⟨rfl,rfl⟩
-private def appendEntry : AppendChoice Sigma := ⟨2,freeTail,2,2⟩
-private def appendTask : Task Sigma := .appendChoice appendEntry 2
-private def appendReady : Task Sigma := .appendChoice {appendEntry with left := freeTail.inRetained keptSaved} 2
-private def comparison : RuntimeUnification.Configuration Sigma.scoped :=
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (before)
+protected def after : HeapMemory := {saved with heap := saved.heap.push (.const (.atom "persistent"))}
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (after)
+protected def current : World := ⟨⟨RuntimeDatabase.Database.ofProgram [],before,11,[(.atom "global",3)]⟩,4⟩
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (current)
+protected def freeTail : FreeSpine Sigma := ⟨saved,[],1,name,rfl⟩
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (freeTail)
+protected theorem keptSaved : RuntimeRetainedCheckpoint.Extends saved after := ⟨rfl,rfl⟩
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (keptSaved)
+protected def appendEntry : AppendChoice Sigma := ⟨2,freeTail,2,2⟩
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (appendEntry)
+protected def appendTask : Task Sigma := .appendChoice appendEntry 2
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (appendTask)
+protected def appendReady : Task Sigma := .appendChoice {appendEntry with left := freeTail.inRetained keptSaved} 2
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (appendReady)
+protected def comparison : RuntimeUnification.Configuration Sigma.scoped :=
   ⟨saved,[(1,2),(2,1)],[(2,2)],0,.compare⟩
-private def unifyTask : Task Sigma := .unifyData 1 (.running comparison)
-private def unifyReady : Task Sigma := .unifyData 1 (.running {comparison with memory := after})
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (comparison)
+protected def unifyTask : Task Sigma := .unifyData 1 (.running comparison)
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (unifyTask)
+protected def unifyReady : Task Sigma := .unifyData 1 (.running {comparison with memory := after})
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (unifyReady)
 private def pending := [appendTask,unifyTask]
 private def outer : Roots := ⟨[4],[],[]⟩
 private def generation : Generations (TermNode (Label Sigma.scoped)) := ⟨⟨cells before.heap,[]⟩,0,∅⟩
 private def allRoots := protectUndo before (retryRoots current pending outer)
-private def retained : Finset Nat := {1,2,3,4}
+protected def retained : Finset Nat := {1,2,3,4}
+open Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCollectedRetryControls (retained)
 private abbrev edge := graph TermNode.children generation.machine.heap
 
 private theorem app_retry : rebase current appendTask = .ok (appendReady,after) := by cbv

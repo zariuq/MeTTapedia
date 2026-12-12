@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
 
 /-!
 # Quotation and discarded effects: a two-strategy counterexample
@@ -11,6 +13,8 @@ that quotation alone forces non-strict argument evaluation.
 The requirement controls concern these two evaluators. They illustrate joint
 compatibility and incompatibility without characterizing all Prime systems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.QuotationDemand
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
 
 /-!
 # Whole quantified functions through a nonidentity weak closed map
@@ -12,6 +14,8 @@ readings, a changing future parameter and double composition retain their
 independent inputs. A constant-truth operation fails the local universal
 format by an actual rejected value and complete operation uniqueness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -33,10 +37,10 @@ def quantifiers := HigherOrderInternalPredicateQuantifiedObject.operations logic
 private instance identity_closed : MonoidalClosedFunctor (𝟭 Type) :=
   (InternalPredicateQuantifiedObject.Map.identity quantifiers).closed
 
-private instance raised_lex : PreservesFiniteLimits uliftFunctor.{0, 0} :=
+instance raised_lex : PreservesFiniteLimits uliftFunctor.{0, 0} :=
   preservesFiniteLimits_of_natIso uliftFunctorTrivial.symm
 
-private instance raised_closed : MonoidalClosedFunctor uliftFunctor.{0, 0} :=
+instance raised_closed : MonoidalClosedFunctor uliftFunctor.{0, 0} :=
   CartesianClosedFunctorCoherence.closed_of_naturalIso uliftFunctorTrivial
 
 def raisedPredicates : InternalConjunctiveObject.Map quantifiers.predicates quantifiers.predicates where

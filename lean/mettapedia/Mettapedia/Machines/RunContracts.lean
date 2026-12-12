@@ -1,10 +1,12 @@
-import Mettapedia.Machines.RunContracts.TestPlan
-import Mettapedia.Machines.RunContracts.ScopedOutcome
-import Mettapedia.Machines.RunContracts.Completion
-import Mettapedia.Machines.RunContracts.Diagnostics
-import Mettapedia.Machines.RunContracts.Runner
-import Mettapedia.Machines.RunContracts.Document
-import Mettapedia.Machines.RunContracts.ProcessReceipt
+module
+
+public import Mettapedia.Machines.RunContracts.TestPlan
+public import Mettapedia.Machines.RunContracts.ScopedOutcome
+public import Mettapedia.Machines.RunContracts.Completion
+public import Mettapedia.Machines.RunContracts.Diagnostics
+public import Mettapedia.Machines.RunContracts.Runner
+public import Mettapedia.Machines.RunContracts.Document
+public import Mettapedia.Machines.RunContracts.ProcessReceipt
 
 /-!
 # Run contracts, scoped outcomes, and process reporting

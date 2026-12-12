@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Labelled
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Labelled
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
 
 /-!
 # Labelled transitions under renaming, and their typing
@@ -12,6 +14,9 @@ transitions, which scope extrusion needs.
 
 Transitions keep typed object processes typed object processes (`LStep.typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

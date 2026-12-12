@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
 
 /-!
 # Proof-relevant typing of hereditary Cost images
@@ -10,6 +12,9 @@ This module retains the exact cut-derived source-constructor witness through
 the static map.  Recursive canonical arguments can therefore distinguish the
 two Cost colours without inspecting reserved wire prefixes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

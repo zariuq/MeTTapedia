@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireReader
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireReader
+import all Mettapedia.GSLT.Compilation.EvaluationWireReader
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.GSLT.Compilation.EvaluationWirePaths
 
 /-! # Transporting a source port policy through argument cells
 
@@ -8,6 +12,9 @@ children. Carry the remaining permissions while crossing its argument list.
 The cells are administrative states: a guest observation can finish only
 on an object. Nothing determines new permission from the identity of a
 shared list node. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -15,8 +22,11 @@ open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open RulePositions (Policy probe ContextStep context_exact)
 open EvaluationMetagraphValues (tag tree trees_eq)
-open private readText from Mettapedia.GSLT.Compilation.EvaluationWireReader
-open private form cell sym text from Mettapedia.GSLT.Compilation.EvaluationWirePaths
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (readText)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (text)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (sym)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (cell)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (form)
 open private tag_inj from Mettapedia.GSLT.Compilation.EvaluationWirePaths
 
 /-- Fail at incomplete cell paths and accept the empty path at an object. -/
@@ -84,7 +94,7 @@ inductive Traversal where
   | object
   | arguments (allowed : List Bool)
 
-private def allow (m : Policy) (c : String) (xs : List Pattern) (offset : Nat) : List Bool :=
+def allow (m : Policy) (c : String) (xs : List Pattern) (offset : Nat) : List Bool :=
   List.ofFn fun i : Fin xs.length => m (tag c) (xs.map tree) (offset+i)
 
 def inspect (m : Policy) : Traversal → Tree → Path → Option Tree

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
 
 /-! # Ordered occurrence correspondence of the actual compiled row lists -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

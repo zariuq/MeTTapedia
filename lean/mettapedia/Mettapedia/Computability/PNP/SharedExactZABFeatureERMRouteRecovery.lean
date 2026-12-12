@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
 
 /-!
 # P vs NP grassroots: shared exact ZAB feature ERM recovery
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
 This module packages recovery-data constructors and weighted recovery lower
 bounds for the shared-basis exact `(zfeat(z), a, b)` ERM routes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

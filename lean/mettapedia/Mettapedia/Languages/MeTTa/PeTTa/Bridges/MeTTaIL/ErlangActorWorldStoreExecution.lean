@@ -1,10 +1,26 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorProcessStoreCorrespondence
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorWorldWire
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorProcessStoreCorrespondence
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorWorldWire
+-- decide evaluates library heads with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! The loaded actor commit updates exactly the selected source process.
 In-flight messages, the fresh-pid counter and prior administrative history
 are retained. Choosing the next machine state remains the operation's
 separate sequential/mailbox correspondence obligation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

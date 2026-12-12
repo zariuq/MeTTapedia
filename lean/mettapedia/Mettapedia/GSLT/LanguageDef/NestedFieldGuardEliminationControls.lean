@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
-import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
 
 /-!
 # Guard recovery with interleaved registered List and Vector fields
@@ -8,6 +10,8 @@ The existing mixed description retains two open data fields, direct children,
 a List shape and a dependent Vector shape. These controls select zero shape
 codes, recover both shape premises, and reject a false shape guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

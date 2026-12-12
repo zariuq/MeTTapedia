@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
+
+@[expose] public section
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with

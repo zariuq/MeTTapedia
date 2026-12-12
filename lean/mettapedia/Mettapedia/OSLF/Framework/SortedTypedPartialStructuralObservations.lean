@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedStructuralObservations
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedStructuralObservations
 
 /-!
 # Typed structural fragments on genuinely generated subalgebras
@@ -15,6 +17,8 @@ structural part of the downward-closed subalgebra comparison. It does not
 identify a partial instrument IPO system with restricted formulas or infer
 that partial equivalence agrees with the current full observer system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

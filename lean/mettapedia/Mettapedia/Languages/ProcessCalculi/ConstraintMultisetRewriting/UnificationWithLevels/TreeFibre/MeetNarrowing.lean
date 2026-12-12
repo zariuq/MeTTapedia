@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Families
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowContext
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Families
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowContext
 
 /-!
 # Meet narrowing in the tree's fibre: a declaration lowered to the universe it is seen at
@@ -24,6 +26,9 @@ equal to a type of `U_u` (`HoldsVar.small`). So where `u` lies below `w`, the de
 The rule compares two universe heads by `S.R.cumulative` only. In the tower that is the order of level expressions
 under every valuation, so a comparison that holds at some valuations and fails at others selects no narrowing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentity
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentityExt
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyIdentity
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentityExt
 
 /-!
 # Actual discrete identity and dependent J across the material universe lift
@@ -14,6 +16,9 @@ is assumed to have a smaller presentation.
 This is the discrete identity interpretation. Full-future graph matching
 remains a separate observation and does not replace the identity witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftIdentity

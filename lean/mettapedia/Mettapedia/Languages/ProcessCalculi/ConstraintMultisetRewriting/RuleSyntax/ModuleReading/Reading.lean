@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Syntax
 
 /-!
 # A rule module read as a set-store program, by demand
@@ -21,6 +23,8 @@ Stage `0` of rule `l` is `demandRow lhs` (`stagePattern`). For each module rule 
 Every rule only reads and makes. **T0** (`readRule_propagates_iff`): the reading of a module rule is
 in the licensed fragment `SetStoreSyntax.Propagates` exactly when the rule is range-restricted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -330,9 +334,20 @@ def readRule (l : L) (r : ModuleRule (readingSignature σ L)) :
     List (ReadName L × Rule (Terms (Term (readingSignature σ L)))) :=
   steps l r.lhs r.rhs [] r.premises
 
-/-- **The reading of a module**: the rules of every module rule's reading. -/
+/-- **The reading of a module**: the rules of every module rule's reading, one site per module rule
+and position in its reading. -/
 def reading (M : L → ModuleRule (readingSignature σ L)) : Program (Terms (Term (readingSignature σ L))) :=
-  {rule | ∃ l, rule ∈ (readRule l (M l)).map Prod.snd}
+  ⟨Σ l : L, Fin ((readRule l (M l)).map Prod.snd).length, fun i => ((readRule i.1 (M i.1)).map Prod.snd)[i.2]⟩
+
+/-- The rules of the reading are those of the module rules' readings. -/
+theorem mem_reading {M : L → ModuleRule (readingSignature σ L)} {rule : Rule (Terms (Term (readingSignature σ L)))} :
+    rule ∈ reading M ↔ ∃ l, rule ∈ (readRule l (M l)).map Prod.snd := by
+  constructor
+  · rintro ⟨⟨l, k⟩, rfl⟩
+    exact ⟨l, List.getElem_mem _⟩
+  · rintro ⟨l, inside⟩
+    obtain ⟨k, small, rfl⟩ := List.getElem_of_mem inside
+    exact ⟨⟨l, ⟨k, small⟩⟩, rfl⟩
 
 /-- The reading as a list, module rule by module rule in the order `labels` gives. -/
 def readingList (M : L → ModuleRule (readingSignature σ L)) (labels : List L) :
@@ -344,12 +359,12 @@ theorem mem_reading_of_mem_list {M : L → ModuleRule (readingSignature σ L)} {
     (inside : rule ∈ (readingList M labels).map Prod.snd) : rule ∈ reading M := by
   obtain ⟨⟨name, rule'⟩, member, rfl⟩ := List.mem_map.mp inside
   obtain ⟨l, _, inRule⟩ := List.mem_flatMap.mp member
-  exact ⟨l, List.mem_map.mpr ⟨_, inRule, rfl⟩⟩
+  exact mem_reading.mpr ⟨l, List.mem_map.mpr ⟨_, inRule, rfl⟩⟩
 
 theorem mem_list_of_mem_reading {M : L → ModuleRule (readingSignature σ L)} {labels : List L}
     (every : ∀ l, l ∈ labels) {rule : Rule (Terms (Term (readingSignature σ L)))}
     (inside : rule ∈ reading M) : rule ∈ (readingList M labels).map Prod.snd := by
-  obtain ⟨l, member⟩ := inside
+  obtain ⟨l, member⟩ := mem_reading.mp inside
   obtain ⟨pair, inRule, rfl⟩ := List.mem_map.mp member
   exact List.mem_map.mpr ⟨pair, List.mem_flatMap.mpr ⟨l, every l, inRule⟩, rfl⟩
 
@@ -429,6 +444,7 @@ theorem mem_reading_iff {rule : Rule (Terms (Term (readingSignature σ L)))} :
           rule = askRule l (M l).lhs (targets pre) source) ∨
         (∃ pre p post, (M l).premises = pre ++ p :: post ∧ rule = stepRule l (M l).lhs (targets pre) p) ∨
         rule = finalRule l (M l).lhs (targets (M l).premises) (M l).rhs := by
+  rw [mem_reading]
   constructor
   · rintro ⟨l, inside⟩
     exact ⟨l, by simpa using of_mem_steps (l := l) [] (M l).premises inside⟩
@@ -537,7 +553,8 @@ theorem readRule_propagates_iff (l : L) (r : ModuleRule (readingSignature σ L))
 /-- **T0.** Every rule of the reading of a range-restricted module is `Propagates`. -/
 theorem reading_propagates {M : L → ModuleRule (readingSignature σ L)} (rr : ∀ l, RangeRestricted (M l)) :
     ∀ rule ∈ reading M, Propagates rule := by
-  rintro rule ⟨l, inside⟩
+  intro rule member
+  obtain ⟨l, inside⟩ := mem_reading.mp member
   exact (readRule_propagates_iff l (M l)).mpr (rr l) rule inside
 
 end Licence

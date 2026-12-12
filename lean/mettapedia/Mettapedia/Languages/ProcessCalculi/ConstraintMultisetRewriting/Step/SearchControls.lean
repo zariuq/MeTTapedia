@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchPolicy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchTabling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchPolicy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchTabling
 
 /-!
 # Controls for bounded search
@@ -23,6 +25,8 @@ itself first and then the answer `1`. Its tree is infinite; the answer `1` occur
   (`misread_refutes`, `misread_loses`); no finished record of `left` is sound
   (`misread_record_unsound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -171,7 +175,7 @@ theorem take_found (k : ℕ) : (leftRec.take .dfs 1 (k + 2) (.inr .root)).found 
       have unfold : leftRec.take .dfs 1 (k + 1 + 2) (.inr .root) =
           leftRec.stepUntil .dfs 1 (leftRec.take .dfs 1 (k + 2) (.inr .root)) :=
         Function.iterate_succ_apply' _ _ _
-      rw [unfold, Space.stepUntil, if_pos (by rw [ih]; rfl), ih]
+      rw [unfold, Space.stepUntil, ite_eq_left (by rw [ih]; rfl), ih]
 
 /-- **`take 1` is finished for its own contract, not for the full search**: the full search is cut
 off at every budget, for every policy. -/
@@ -180,7 +184,7 @@ theorem take_stops_early (k : ℕ) :
       (leftRec.first .dfs (k + 2) (.inr .root)) = some ([0], 0) ∧
       ∀ (P : Policy (List ℕ × (ℕ ⊕ Node))) (j : ℕ), (leftRec.search P j (.inr .root)).status = .cutOff := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [Config.takeStatus, if_pos (by rw [take_found]; decide)]
+  · rw [Config.takeStatus, ite_eq_left (by rw [take_found]; decide)]
   · rw [Space.first, take_found]
     rfl
   · intro P j

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ResidualLagrangian
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ResidualLagrangian
 
 /-!
 # Tied-parameter derivatives of a residual Lagrangian
@@ -9,6 +11,8 @@ several slots of one node contributes once per active occurrence.  The main
 result differentiates the actual parameterized residual Lagrangian and
 identifies each shared-parameter coordinate with `tiedParameterAggregate`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

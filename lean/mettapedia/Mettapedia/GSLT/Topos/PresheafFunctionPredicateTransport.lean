@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateReification
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateReification
 
 /-!
 # Transport of function predicates along predicate-respecting maps
@@ -46,6 +48,8 @@ change.  Nothing here should be read as licensing that widening.
 - Williams & Stay, "Native Type Theory" (ACT 2021), §3 and §5.
 - Jacobs, "Categorical Logic and Type Theory" (1999), Ch. 1.
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory MonoidalCategory CartesianMonoidalCategory
 

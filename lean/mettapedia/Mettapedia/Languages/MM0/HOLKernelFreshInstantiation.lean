@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelSourceInstantiation
-import Mettapedia.Languages.MM0.Kernel.ContextExtension
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSourceInstantiation
+public import Mettapedia.Languages.MM0.Kernel.ContextExtension
+
+@[expose] public section
 
 /-!
 # Allocated native contexts for source HOL beta receipts
@@ -169,3 +173,5 @@ def canonicalBeta (signature : Signature sorts terms)
 #print axioms nativeContext_wellFormed
 #print axioms canonicalBeta
 end Mettapedia.Languages.MM0.HOLKernelFreshInstantiation
+
+end

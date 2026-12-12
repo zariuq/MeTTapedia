@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequencingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequencingControls
 
 /-!
 # The computed program retains a reusable source/native comparison
@@ -9,6 +11,9 @@ binding and reads its schema twice. The state comparison is preserved
 after that actual second firing. Replacing the exposed answer by 9 is
 not an equivalent representation, even when the physical world is equal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

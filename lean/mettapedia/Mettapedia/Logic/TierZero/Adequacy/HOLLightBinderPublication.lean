@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLocatedAdequacy
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
-import Mettapedia.Logic.HOL.Embedding.ConversionPrice
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLocatedAdequacy
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
+public import Mettapedia.Logic.HOL.Embedding.ConversionPrice
 
 /-! A five-inference HOL Light proof with a free function, a declared predicate
 and a bound argument. The expected sequent is built independently of replay.
 Its hypothesis and conclusion both have typed images in the dependent core. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,26 +21,26 @@ open Mettapedia.Languages.HOLLight.FirstOrder
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open HOL.Embedding.SimpleSliceOfDependent
 
-private def a := Ty.var (Name.global "A")
-private def predName : Const := .mk (Name.global "cross_pred") .undefined
-private def x (t : Ty) : SourceVar := ⟨Name.global "x", t⟩
-private def g (t : Ty) : SourceVar := ⟨Name.global "g", .function t .bool⟩
-private def f (t : Ty) := CanonicalTerm.constant predName (.function t .bool)
-private def right (t : Ty) := CanonicalTerm.free (g t)
-private def hyp (t : Ty) := CanonicalTerm.equalityOfSameType (f t) (right t) rfl
-private def lhs (t : Ty) := CanonicalTerm.applicationOfFunction (f t) (.free (x t)) .bool (by simp [f, CanonicalTerm.constant, CanonicalTerm.free, x])
-private def rhs (t : Ty) := CanonicalTerm.applicationOfFunction (right t) (.free (x t)) .bool (by simp [right, g, CanonicalTerm.free, x])
-private def concl (t : Ty) := CanonicalTerm.equalityOfSameType
+def a := Ty.var (Name.global "A")
+def predName : Const := .mk (Name.global "cross_pred") .undefined
+def x (t : Ty) : SourceVar := ⟨Name.global "x", t⟩
+def g (t : Ty) : SourceVar := ⟨Name.global "g", .function t .bool⟩
+def f (t : Ty) := CanonicalTerm.constant predName (.function t .bool)
+def right (t : Ty) := CanonicalTerm.free (g t)
+def hyp (t : Ty) := CanonicalTerm.equalityOfSameType (f t) (right t) rfl
+def lhs (t : Ty) := CanonicalTerm.applicationOfFunction (f t) (.free (x t)) .bool (by simp [f, CanonicalTerm.constant, CanonicalTerm.free, x])
+def rhs (t : Ty) := CanonicalTerm.applicationOfFunction (right t) (.free (x t)) .bool (by simp [right, g, CanonicalTerm.free, x])
+def concl (t : Ty) := CanonicalTerm.equalityOfSameType
   (.abstractFree (x t) (lhs t)) (.abstractFree (x t) (rhs t)) rfl
 
 def claim (t : Ty) : Theorem := Theorem.emptyResult {hyp t} (concl t)
 
-private def vx := CanonicalTerm.free (x a)
-private def reflX := Theorem.emptyResult ∅ (CanonicalTerm.equalityOfSameType vx vx rfl)
-private def assumed := Theorem.emptyResult {hyp a} (hyp a)
-private def applied := Theorem.emptyResult {hyp a} (CanonicalTerm.equalityOfSameType (lhs a) (rhs a) rfl)
+def vx := CanonicalTerm.free (x a)
+def reflX := Theorem.emptyResult ∅ (CanonicalTerm.equalityOfSameType vx vx rfl)
+def assumed := Theorem.emptyResult {hyp a} (hyp a)
+def applied := Theorem.emptyResult {hyp a} (CanonicalTerm.equalityOfSameType (lhs a) (rhs a) rfl)
 
-private def node (i : Nat) (out : Theorem) (request : InferenceRequest)
+def node (i : Nat) (out : Theorem) (request : InferenceRequest)
     (parents : List Nat) : ProofExecution.Receipt :=
   ⟨out, .inference request, parents, ("BINDER_PUBLICATION", i)⟩
 
@@ -58,11 +63,11 @@ theorem protected_run : InferenceKernelReachability.Reaches (validatedHolCalculu
 theorem rejects_erasure : (ProofSystem.checker emptyAxiomPolicy).check
     (Theorem.emptyResult ∅ (concl .bool)) certificate = false := by decide +kernel
 
-private abbrev Fn := HOL.Ty.arr (Base := AtomicTy) .prop .prop
+abbrev Fn := HOL.Ty.arr (Base := AtomicTy) .prop .prop
 
-private def leftFn {Γ : HOL.Ctx AtomicTy} : HOL.Term Symbol Γ Fn :=
+def leftFn {Γ : HOL.Ctx AtomicTy} : HOL.Term Symbol Γ Fn :=
   .const (.constant predName (.function .bool .bool) (by simp))
-private def rightFn {Γ : HOL.Ctx AtomicTy} : HOL.Term Symbol Γ Fn :=
+def rightFn {Γ : HOL.Ctx AtomicTy} : HOL.Term Symbol Γ Fn :=
   .const (.variable (g .bool) (by simp [g]))
 
 def assumptionImage : HOL.Term Symbol [] .prop := .eq leftFn rightFn
@@ -117,8 +122,8 @@ namespace Publication
 open RuleSyntax RuleSyntax.OneFrame SignatureFormation
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (mem_fire)
 
-private def schema := Ty.function a .bool
-private def licensed (s : Signature) : Bool :=
+def schema := Ty.function a .bool
+def licensed (s : Signature) : Bool :=
   (s.constants predName).any (Ty.same schema)
 
 inductive Row where
@@ -139,10 +144,13 @@ def inventory (s : Signature) (wanted : Theorem) : State (Terms Row) Nat :=
         ((ProofSystem.checker emptyAxiomPolicy).check wanted certificate)
     | _ => .request wanted⟩
 
-abbrev machine := RuleSyntax.step X Nat (ext action) (Set.range rule)
+/-- The program with one site per theorem, holding the rule that issues it. -/
+abbrev program : RuleSyntax.Program (Terms Row) := ⟨Theorem, rule⟩
+
+abbrev machine := RuleSyntax.step X Nat (ext action) program
 
 def issue (s : Signature) (wanted : Theorem) :
-    Firing Nat (ext action) (Set.range rule) (inventory s wanted).frame :=
+    Firing Nat (ext action) program (inventory s wanted).frame :=
   ⟨rule wanted, ⟨wanted, rfl⟩, PUnit.unit, PUnit.unit, ⟨[0], [1], [2]⟩, []⟩
 
 theorem admits_iff (s : Signature) (wanted : Theorem) :
@@ -198,8 +206,8 @@ theorem publishes (s : Signature) (wanted : Theorem)
     Firing.opened, RuleInstance.map, relabel, mem_fire, X,
     Interface.Frames.ofSubstitution, action, RuleSyntax.RuleOccurrences.Closed.action]
 
-private def base := DefinitionAdapters.ContextControls.coreContext.signature
-private def good := base.addConstant predName schema
+def base := DefinitionAdapters.ContextControls.coreContext.signature
+def good := base.addConstant predName schema
 
 theorem admitted : machine.Admits (s := inventory good (claim .bool)) (issue good (claim .bool)) :=
   (admits_iff _ _).2 ⟨by simp [good, Signature.addConstant], replay⟩

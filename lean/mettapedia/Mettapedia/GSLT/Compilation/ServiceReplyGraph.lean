@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteServiceReplies
-import Mettapedia.GSLT.Control.EvaluationMust
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteServiceReplies
+public import Mettapedia.GSLT.Control.EvaluationMust
 
 /-! # Existential and universal first replies on a finite reachable graph
 
@@ -9,6 +11,9 @@ region then determines both the possible replies and whether every execution
 returns. A cycle with an exit can contribute an answer and fail the latter
 test. The graph summary observes reply membership and universal predicates.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ServiceReplyGraph
 open InevitableObservation (Inevitable)

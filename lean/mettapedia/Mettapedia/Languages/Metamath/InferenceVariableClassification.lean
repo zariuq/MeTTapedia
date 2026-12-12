@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
-import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjection
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
 
 /-!
 # Variable-classification bridge for Metamath inference
@@ -9,6 +11,9 @@ live verifier and operational specification classify symbol names relative to
 the caller's active variables.  This file states the exact frame-respect
 condition under which those ordered, duplicate-preserving lists agree.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceVariableClassification
 

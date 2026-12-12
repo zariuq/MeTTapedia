@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
-import Mettapedia.GSLT.Core.OrderedQueryCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
+public import Mettapedia.GSLT.Core.OrderedQueryCompilation
 
 /-!
 # Ground-dense equation matching lifted to space/query compilation
@@ -11,6 +13,8 @@ environment occurrence; a failed match contributes none.  Lifting with
 `spaceRealization` therefore preserves exact equation order and duplicate
 matches across the complete space view.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GroundDenseQueryCompilation
 

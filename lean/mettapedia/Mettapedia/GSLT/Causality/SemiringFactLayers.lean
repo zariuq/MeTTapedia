@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Causality.SemiringFactProofs
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactProofs
 
 /-! # Which original proof occurrences a semi-naive round adds
 Compare the first-new-premise traversal with fresh full unfolding at
 every depth. The layer is uniquely determined as a bag of labelled
 proofs; uniqueness is *not* by cancellation in the annotation semiring. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Proofs
 open Choices (joins delta mass tariff)

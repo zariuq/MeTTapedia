@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationMachine
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationMachine
 
 /-! Soundness of conservative graph declarations against registered HOL. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations

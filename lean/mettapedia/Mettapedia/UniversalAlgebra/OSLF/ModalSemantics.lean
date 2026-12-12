@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.UniversalAlgebra.GSLT.ContextualRewriting
+module
+
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.UniversalAlgebra.GSLT.ContextualRewriting
 
 /-!
 # OSLF modalities for oriented equation systems
@@ -9,6 +11,8 @@ rewrite system.  They are deliberately not attached to the underlying
 equations alone: opposite orientations have the same convertibility but can
 have different one-step modal observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

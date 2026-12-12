@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
 
 /-!
 # Firings over ground terms, for the fragments' theorems and controls
@@ -14,6 +16,9 @@ fragments use there.
 * `exists_fresh`, `fresh_outputs`: a store always has fresh identities for any labels.
 * `taken_nil_present`: a firing that takes nothing keeps every occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

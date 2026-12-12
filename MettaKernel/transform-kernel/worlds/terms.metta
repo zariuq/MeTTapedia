@@ -1,0 +1,6 @@
+!(t0:send-admission (admit-judgment eqj 2))
+!(t0:send-admission (admit-rule refl ($x0) (prem (given $x0) no-prem) (eqj $x0 $x0)))
+!(t0:send-claim (claim dup-ids 1 () () no-prem () () (eqj a a) ((t1 a) (t1 b)) (node 1 refl ((term t1)) no-node)))
+!(t0:send-claim (claim unique-ids 1 () () no-prem () () (eqj a a) ((t1 a) (t2 b)) (node 1 refl ((term t1)) no-node)))
+!(t0:run)
+!(world terms (accepted (t0:accepted)) (rules (t0:rules)))

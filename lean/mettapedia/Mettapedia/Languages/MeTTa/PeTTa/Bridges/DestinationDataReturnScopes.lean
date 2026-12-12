@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRaw
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRaw
 
 /-!
 # Compound return obligations in actual retained collection scopes
@@ -7,6 +9,9 @@ Each root occurrence carries its own fresh recipe. An inner collection does
 not owe its parent's result: its saved caller retains that obligation while
 the inner frontier computes unrestricted values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

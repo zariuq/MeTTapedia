@@ -1,6 +1,38 @@
-import Mettapedia.Machines.CMemory.Array
-import Mettapedia.Machines.OrderedDependencyArrays
-import Mettapedia.Machines.CountedArrayReserve
+module
+
+public import Mettapedia.Machines.CMemory.Array
+public import Mettapedia.Machines.OrderedDependencyArrays
+public import Mettapedia.Machines.CountedArrayReserve
+
+import all Mettapedia.Machines.CMemory.Array
+import all Mettapedia.Machines.OrderedDependencyArrays
+import all Mettapedia.Machines.CountedArrayReserve
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Layer 2: from block memory to Co5's split heaps
@@ -458,3 +490,5 @@ theorem nextCapacity_eq_chosenCapacity {Value : Type} (required cap : UInt32)
   simp only [nextCapacity, CountedArrayReserve.chosenCapacity, capacity]
 
 end Mettapedia.Machines.CMemory.Lift
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeProbeRounds
-import Mettapedia.GSLT.Causality.ProbeCampaignCompletion
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeProbeRounds
+public import Mettapedia.GSLT.Causality.ProbeCampaignCompletion
 
 /-!
 # Constructed scope receipts for every actual paid campaign response
@@ -9,6 +11,9 @@ packets are read from actual endpoints, and each reported scope verdict has
 a constructed dependent receipt at the returned intrinsic name. Complete
 affordable campaigns inherit the exact paid ledger and response count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

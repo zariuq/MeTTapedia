@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
-import Mettapedia.GSLT.LanguageDef.CaptureScopeControls
-import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
+module
+
+public import Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+public import Mettapedia.GSLT.LanguageDef.CaptureScopeControls
+public import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
 
 /-!
 # Controls: the capture convention and its binding declaration agree
@@ -24,7 +26,16 @@ two.
 - **Negative: the side conditions.** Each of three rules is typed by the capture convention and not against its
   capture declaration: one whose produced side holds an explicit substitution, one declaring its metavariable twice,
   and one declaring a metavariable its matched side does not hold.
+- **Negative: every occurrence of the matched side is typed.** In `L(^x. ^y. P(X[x, y], X[y, x]))` with
+  `X : [T, U] → V`, the matched side is typed in its capture context, the produced side against the declaration, and
+  the binding occurrence of `X` names `x : T` and `y : U`; the second occurrence gives the dependency of sort `T` the
+  binder `y : U`, so the rule has no typing against its declaration.
+- **Positive: an occurrence may repeat a binder.** In `K(^x. ^y. P(X[x, y], X[y, y]))` with `X : [T, T] → V`, the
+  second occurrence gives `y` to both dependencies, and the rule is typed against its declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,7 +53,8 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope SortedEquationInstanceAt readsRaw)
 open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
-open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck (checkDeclaredTyping declaredTyping_of_check)
+open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck (checkDeclaredTyping declaredTyping_of_check
+  checkDeclaredHasType bindingCheck checkLeftOccurrences checkLeftOccurrences_iff)
 open Mettapedia.GSLT.LanguageDef.SortedRewritingControls (base binderLanguage binderSort deepenScope identitySource
   liftedTarget deepenBindings)
 open Mettapedia.GSLT.LanguageDef.CaptureScopeControls (deepenEquation)
@@ -266,6 +278,101 @@ theorem unusedRule_not_declared :
   rw [absent] at occurs
   cases occurs
 
+/-! ## Every occurrence of the matched side is typed against the declaration -/
+
+/-- The binder sorts `T` and `U`, and the body sort `V`. -/
+def sortT : TypeExpr := .base "T"
+def sortU : TypeExpr := .base "U"
+def sortV : TypeExpr := .base "V"
+
+/-- `L` binds a `T` and then a `U` over a `V`, `K` binds two `T`s over a `V`, and `P` pairs two `V`s. -/
+def occurrenceLanguage : LanguageDef where
+  name := "DeclaredOccurrences"
+  types := [{ name := "T" }, { name := "U" }, { name := "V" }]
+  terms := [
+    { label := "L", category := "V", params := [.abstraction "body" (.arrow sortT (.arrow sortU sortV))],
+      syntaxPattern := [.terminal "L", .nonTerminal "body"] },
+    { label := "K", category := "V", params := [.abstraction "body" (.arrow sortT (.arrow sortT sortV))],
+      syntaxPattern := [.terminal "K", .nonTerminal "body"] },
+    { label := "P", category := "V", params := [.simple "a" sortV, .simple "b" sortV],
+      syntaxPattern := [.terminal "P", .nonTerminal "a", .nonTerminal "b"] }]
+  equations := []
+  rewrites := []
+
+/-- An occurrence of `X` with its arguments. -/
+def occurrenceRow (site : RulePatternSite) (path : List Nat) (arguments : List Pattern) : MetavariableOccurrence :=
+  { name := "X", site, path, arguments }
+
+/-- `X : [T, U] → V`, given `x` and `y` in order at its binding occurrence, exchanged at its second occurrence, and in
+order on the produced side. -/
+def crossedSpec : RuleBindingSpec :=
+  { dependencies := [("X", [sortT, sortU])]
+    occurrences := [occurrenceRow .left [0, 0, 0, 0] [.bvar 1, .bvar 0],
+      occurrenceRow .left [0, 0, 0, 1] [.bvar 0, .bvar 1], occurrenceRow .right [0, 0, 0] [.bvar 1, .bvar 0]] }
+
+/-- `L(^x. ^y. P(X[x, y], X[y, x])) ~> L(^x. ^y. X[x, y])` under `crossedSpec`. -/
+def crossedRule : RewriteRule where
+  name := "Crossed"
+  typeContext := [("X", sortV)]
+  premises := []
+  left := .apply "L" [.lambda none (.lambda none (.apply "P" [.fvar "X", .fvar "X"]))]
+  right := .apply "L" [.lambda none (.lambda none (.fvar "X"))]
+  bindings := some crossedSpec
+
+/-- `X` is captured under `x : T` and `y : U`, the innermost binder first. -/
+def crossedScope : BinderScope := fun name => if name = "X" then [sortU, sortT] else []
+
+/-- The matched side is typed in its capture context, the produced side against the declaration, and the binding
+occurrence of `X` names `x : T` and `y : U` as its dependencies. -/
+theorem crossed_parts_checked :
+    checkScopedHasType occurrenceLanguage (captureContext crossedScope (instanceContext crossedRule)) []
+        crossedRule.left sortV = true ∧
+      checkDeclaredHasType occurrenceLanguage crossedRule crossedSpec [] [] crossedRule.right sortV = true ∧
+      bindingCheck crossedRule crossedSpec crossedScope "X" [0, 0, 0, 0] = true := by
+  decide +kernel
+
+/-- The second occurrence of `X` gives its dependency of sort `T` the binder `y : U`. -/
+theorem crossed_occurrences_refused : checkLeftOccurrences crossedRule crossedSpec crossedScope = false := by
+  decide +kernel
+
+/-- **Negative control: an occurrence of the matched side whose arguments are not of its dependencies' sorts leaves
+the rule without a typing against its declaration**, though its matched side, its produced side and its binding
+occurrence are typed (`crossed_parts_checked`). -/
+theorem crossed_not_declared : ¬ DeclaredTyping occurrenceLanguage crossedRule crossedSpec crossedScope sortV := by
+  intro typed
+  have checked := checkLeftOccurrences_iff.mpr typed.occurrences
+  rw [crossed_occurrences_refused] at checked
+  cases checked
+
+/-- `X : [T, T] → V`, given `x` and `y` in order at its binding occurrence, `y` twice at its second occurrence, and in
+order on the produced side. -/
+def repeatedSpec : RuleBindingSpec :=
+  { dependencies := [("X", [sortT, sortT])]
+    occurrences := [occurrenceRow .left [0, 0, 0, 0] [.bvar 1, .bvar 0],
+      occurrenceRow .left [0, 0, 0, 1] [.bvar 0, .bvar 0], occurrenceRow .right [0, 0, 0] [.bvar 1, .bvar 0]] }
+
+/-- `K(^x. ^y. P(X[x, y], X[y, y])) ~> K(^x. ^y. X[x, y])` under `repeatedSpec`. -/
+def repeatedRule : RewriteRule where
+  name := "Repeated"
+  typeContext := [("X", sortV)]
+  premises := []
+  left := .apply "K" [.lambda none (.lambda none (.apply "P" [.fvar "X", .fvar "X"]))]
+  right := .apply "K" [.lambda none (.lambda none (.fvar "X"))]
+  bindings := some repeatedSpec
+
+/-- `X` is captured under `x : T` and `y : T`. -/
+def repeatedScope : BinderScope := fun name => if name = "X" then [sortT, sortT] else []
+
+/-- **Positive control: an occurrence other than the binding one may give one binder to two dependencies of its
+sort.** -/
+theorem repeated_declared : DeclaredTyping occurrenceLanguage repeatedRule repeatedSpec repeatedScope sortV :=
+  declaredTyping_of_check (by decide +kernel)
+
+#print axioms Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping.exists_spineOccurrence_of_occurrenceAt?
+#print axioms Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck.checkLeftOccurrences_iff
+#print axioms Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck.checkLeftOccurrences_congr
+#print axioms Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck.declaredTyping_of_check
+#print axioms Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck.checkDeclaredTyping_of_declaredTyping
 #print axioms Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement.declaredTyping_captureBindingSpec
 #print axioms Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement.ruleTyping_of_declaredTyping_captureBindingSpec
 #print axioms Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement.sortedEquationInstanceAt_captureDeclared
@@ -280,5 +387,9 @@ theorem unusedRule_not_declared :
 #print axioms substitutedRule_not_declared
 #print axioms twiceDeclaredRule_not_declared
 #print axioms unusedRule_not_declared
+#print axioms crossed_parts_checked
+#print axioms crossed_occurrences_refused
+#print axioms crossed_not_declared
+#print axioms repeated_declared
 
 end Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreementControls

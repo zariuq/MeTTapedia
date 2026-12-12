@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeCall
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeCall
 
 /-!
 The two typed reference arguments, unit return and full post-state of the
@@ -7,6 +9,8 @@ proved ordered destructor and first-node unlink relations. The operational
 context, callbacks and compact allocator statistics are retained exactly.
 Binding this interface name to its admitted C symbol is an artifact obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

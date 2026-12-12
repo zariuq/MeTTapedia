@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.WMFreeSemanticModelBoundary
-import Mettapedia.OSLF.Framework.WMCalculusGeneratedFreeReading
+module
+
+public import Mettapedia.Languages.OpenTheory.WMFreeSemanticModelBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusGeneratedFreeReading
 
 /-!
 # The boundary of the generated WM reading
@@ -10,6 +12,9 @@ strictly into the unquotiented list model when two named theorem atoms
 retain distinct append orders. This positive/negative pair isolates the
 separation hypothesis in the free-generation theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

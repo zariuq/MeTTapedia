@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastCoordinates
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastCoordinates
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
+-- Kernel cbv reduction needs Nat.repr from Init.Data.Repr.
+import all Init.Data.Repr
 
 /-!
 # Casts over a live annotation and subtype index
@@ -9,6 +13,8 @@ the imported subtype preserve that variable, adding new names of their
 own. Exhaustion retains the three conflicting types in order; an early
 match need not read either subtype. A missing import is not exhaustion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -23,34 +29,41 @@ open Spec.Eval.Entry (Value)
 open IndexedSpaceQuery (NameExtension)
 open HEPullRawCast
 open TypeReadSupply (Supply)
-open private view views source subject base ground external p live first second keep_first keep_second
-  from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls (view views source subject base ground external p live first second keep_first keep_second)
 
-private def request : Request :=
+protected def request : Request :=
   ⟨["only-request"],[.var "authored"],Value.ofAtom subject,.symbol "NoCompatibleType",Bindings.empty⟩
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (request)
 
-private def limits : Limits := ⟨12,12⟩
+protected def limits : Limits := ⟨12,12⟩
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (limits)
 
-private def observed := (run view.read (plan source limits request 30 first)).answer
+protected def observed := (run view.read (plan source limits request 30 first)).answer
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (observed)
 
-private def rejected : List Atom :=
+protected def rejected : List Atom :=
   match observed.1 with
   | .decided (.exhausted types) => types
   | _ => []
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (rejected)
 
-private def word := reports request (.exhausted rejected)
+protected def word := reports request (.exhausted rejected)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (word)
 
 private theorem exhausted : observed.1 = .decided (.exhausted rejected) := by cbv
 
-private theorem reached_read : Read view.read source limits request first observed.2 word :=
+protected theorem reached_read : Read view.read source limits request first observed.2 word :=
   (read_exact view.read source limits request first observed.2 word).mpr
     ⟨30,.exhausted rejected,Prod.ext exhausted rfl,rfl⟩
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (reached_read)
 
-private def headName : Atom → String
+protected def headName : Atom → String
   | .expression (.symbol head :: _) => head
   | _ => ""
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (headName)
 
-private def shared : Option String := (rejected.head?.map fun atom => (atomVariables atom).head?).getD none
+protected def shared : Option String := (rejected.head?.map fun atom => (atomVariables atom).head?).getD none
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (shared)
 
 theorem exhausted_diagnostics_keep_the_local_and_imported_types_in_order :
     rejected.map headName = ["Root","Local","Imported"] ∧ word.length = 3 :=
@@ -70,23 +83,27 @@ theorem the_same_cast_reaches_an_ordered_word_with_a_grown_map :
       (by cbv) keep_first keep_second reached_read
   exact ⟨q,reached,depth,final,extension,wordKept,left,right,pull depth (Nat.le_refl _)⟩
 
-private def accepted : HEPullCast.PlanResult Bindings → Bool
+protected def accepted : HEPullCast.PlanResult Bindings → Bool
   | .decided (.selected (.matched (.expression (.symbol "Root" :: _)) _ _)) => true
   | _ => false
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (accepted)
 
-private def inspectedSubtype : Key × Reply → Bool
+protected def inspectedSubtype : Key × Reply → Bool
   | (.typeMatches _ .supertype _,_) => true
   | _ => false
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (inspectedSubtype)
 
-private def early := (run view.read (plan source limits {request with expected := .var "wanted"} 30 first))
+protected def early := (run view.read (plan source limits {request with expected := .var "wanted"} 30 first))
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (early)
 
 theorem first_compatible_type_does_not_inspect_the_subtype_suffix :
     accepted early.answer.1 = true ∧ early.reads.any inspectedSubtype = false :=
   ⟨by cbv,by cbv⟩
 
-private def unavailableImport : Key → Reply
+protected def unavailableImport : Key → Reply
   | .typeMatches (some _) .supertype _ => .typeMatches none
   | key => view.read key
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (unavailableImport)
 
 private def unavailableImportExplicit : Key → Reply
   | .typeMatches (some _) .supertype _ => .typeMatches none

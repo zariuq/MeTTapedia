@@ -1,10 +1,83 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuest
+module
 
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuest
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuest
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResults
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLowering
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorPrograms
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationAdmissionReplay
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PairSpine
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeCongruence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+import all Mettapedia.TypeTheory.IndexedContainerInduction
+import all Mettapedia.TypeTheory.IndexedPositiveContainer
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionCode
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveHeadMap
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FunctionArgumentAdapters
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationLevelInstantiation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeArgumentChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Algorithm
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallReordering
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+import all Mettapedia.GSLT.LanguageDef.IndexedInductive
+import all Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsSyntax
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+import all Mettapedia.Logic.Relation.PathConfluence
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDeclarationSpine
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDelta
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependencies
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 /-!
 # Generated declaration-prefix admission and opaque formation.
 
 The producer, checker, source requests and proof limits are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

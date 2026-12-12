@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionAdmission
 
 /-!
 # Current-world execution of admitted guarded candidates
@@ -9,6 +11,9 @@ machine by the established component theorems, not by running that machine.
 Admission refusal retains the entrance. A missing second target retains the
 first write and pending second request. A held witness may refuse copying.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

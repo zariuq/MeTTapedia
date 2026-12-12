@@ -1,5 +1,8 @@
-import Mettapedia.Machines.ShapeCutComposition
-import Mathlib.Data.List.MinMax
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.ShapeCutComposition
+public import Mathlib.Data.List.MinMax
 
 /-!
 # A complete finite catalogue of bounded structural cuts
@@ -13,6 +16,8 @@ This is completeness within bounded structural masks, not completeness for
 all payload-dependent policies or unrestricted globally optimal storage.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.FiniteCutCatalogue
@@ -23,7 +28,8 @@ inductive Mask
   | keep
   | hole
   | branch (left right : Mask)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.FiniteCutCatalogue.Mask
 
 def Mask.depth : Mask → Nat
   | .keep | .hole => 0

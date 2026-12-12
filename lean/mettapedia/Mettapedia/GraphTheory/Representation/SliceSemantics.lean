@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.Basic
-import Mettapedia.CategoryTheory.SliceObservation
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
+public import Mettapedia.CategoryTheory.SliceObservation
 
 /-!
 # Graph representations in Mathlib's category of meanings
@@ -11,6 +13,8 @@ a subclass of semantically valid functions. This fully faithful comparison
 lets the general observation-change results apply without replacing graph
 algorithms by a new abstract machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

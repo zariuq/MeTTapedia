@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilation
-import Mettapedia.Languages.HOLLight.CachedHypothesisDischarge
+module
+
+public import Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilation
+public import Mettapedia.Languages.HOLLight.CachedHypothesisDischarge
 
 /-!
 # Received source equalities with cached source-premise discharge
@@ -10,6 +12,9 @@ hypotheses after compilation. This operation preserves the earlier cache,
 adds four discharge nodes, and retains precisely the source proofs' axiom
 dependencies. A source replay must supply the stated cache readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

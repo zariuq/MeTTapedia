@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.FlatBagSubsumption
-import Mettapedia.Algebra.Collections.FiniteUnifierBasis
+module
+
+public import Mettapedia.Algebra.Collections.FlatBagSubsumption
+public import Mettapedia.Algebra.Collections.FiniteUnifierBasis
 
 /-!
 # Complete irredundant bases for flat bags with independent rests
@@ -10,6 +12,8 @@ Stable pruning retains maximal classes in original enumeration order.
 Mathematical existence for arbitrary variable universes is classical, not
 an executable semantic oracle. Nested AC and aliased rest slots are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

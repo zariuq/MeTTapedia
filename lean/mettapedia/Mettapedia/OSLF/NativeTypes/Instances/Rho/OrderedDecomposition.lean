@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CarrierEquations
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Decomposition
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CarrierEquations
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Structural
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Decomposition
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,0 +1,5 @@
+(prove example#1 (forall ((p Prop) (h1 p) (h2 p)) (proofEq p h1 h2)) (intro (p a b) (irrelevant p a b)))
+(prove example#2 (forall ((P (-> N Prop)) (a (P (s (s (s z))))) (b (P (s (s (s z)))))) (Eq (Sub P) (sub P (s (s (s z))) a) (sub P (s (s (s z))) b)))
+ (intro (P a b) (map-proof (P (s (s (s z)))) (Sub P) (sub P (s (s (s z)))) a b (irrelevant (P (s (s (s z)))) a b))))
+(prove example#3 (forall ((f (-> N N))) (Eq (-> N N) f (fn ((x N)) (f x)))) (intro (f) (eta (-> N N) f)))
+(prove example#4 (forall ((p Point)) (Eq Point p (point (x p) (y p)))) (intro (p) (eta Point p)))

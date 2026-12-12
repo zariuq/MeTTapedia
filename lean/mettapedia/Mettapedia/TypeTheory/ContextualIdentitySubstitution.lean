@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualIdentityTypes
+module
+
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
 
 /-!
 # Substitution coherence of full set-family identity elimination
@@ -19,6 +21,8 @@ The negative control reuses the existing indiscrete identity formation and
 its dependent diagonal motive. Pulling that motive to an off-diagonal point
 has no section, so context reindexing does not repair an invalid eliminator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

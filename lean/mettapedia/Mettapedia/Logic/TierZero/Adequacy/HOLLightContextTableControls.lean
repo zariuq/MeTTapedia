@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextTable
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedRootControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextTable
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedRootControls
 
 /-! # Actual source proof/declaration registration and immutable slot controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

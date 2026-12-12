@@ -1,8 +1,12 @@
-import Mettapedia.QuantumTheory.YangMills.OSGateAudit
+module
+
+public import Mettapedia.QuantumTheory.YangMills.OSGateAudit
 
 /-!
 # Yang-Mills OS-gate canary regression
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

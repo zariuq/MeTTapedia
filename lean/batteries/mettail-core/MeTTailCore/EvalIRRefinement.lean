@@ -1,4 +1,10 @@
-import MeTTailCore.EvalIRMachine
+module
+
+meta import MeTTailCore.EvalIR
+public import MeTTailCore.EvalIRMachine
+public meta import MeTTailCore.EvalIRMachine
+
+@[expose] public section
 
 namespace MeTTailCore.EvalIRRefinement
 

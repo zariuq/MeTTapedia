@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelSource
 
 /-! Source rendering of the actual mailbox entry program. Every successful
 render reads back as exactly the program used by its execution proofs. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

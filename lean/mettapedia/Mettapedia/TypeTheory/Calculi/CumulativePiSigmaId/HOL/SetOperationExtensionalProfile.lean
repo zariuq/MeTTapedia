@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationSignature
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualityOperations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationInsertionCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationSignature
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualityOperations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationInsertionCoherence
+import all Init.Prelude
 
 /-!
 # An extensional proof profile for the common material signature
@@ -16,6 +19,9 @@ proofs below use only the logical operations and proof family, so neither
 extensionality constant is used to form its own type. The constants are
 object-theory commitments, separate from native identity and conversion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

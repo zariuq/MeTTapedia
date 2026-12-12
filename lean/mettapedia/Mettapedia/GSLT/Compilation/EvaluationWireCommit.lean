@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationLiveness
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
+import all Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationLiveness
 
 /-! # Revalidating and publishing a stored equation at an encoded object
 
@@ -7,6 +10,9 @@ The write permission refers to the compiled operand path and the actual
 replacement. The declarations remain persistent. A separate theorem gives
 the corresponding declared-rule admission on the source view of this store.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL
@@ -26,7 +32,7 @@ variable {O : Type} [DecidableEq O] {m : Machine}
 
 def physicalWrite (r : Receipt O) : Write O := .put (r.subject,route r.path) (wire r.answer)
 
-private def translatePermission (can : Write O → Bool) : Write O → Bool
+def translatePermission (can : Write O → Bool) : Write O → Bool
   | .put (o,p) t => (EvaluationMetagraphValues.term? t).any fun s => can (.put (o,route p) (wire s))
   | .insert o t => (EvaluationMetagraphValues.term? t).any fun s => can (.insert o (wire s))
   | .erase o => can (.erase o)

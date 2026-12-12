@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation
 
 /-!
 # Ordered source composition for range's superpose producer
@@ -7,6 +9,8 @@ Each emitted item is evaluated under Undefined from the retained producer
 frame. The composition consumes source derivations for those items, including
 the recursive range call; it never accepts a finished-result array as an oracle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

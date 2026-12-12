@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
-import Mettapedia.GSLT.Causality.OccurrenceRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
+public import Mettapedia.GSLT.Causality.OccurrenceRealization
 
 /-!
 # Contextual traces of paths are the round equivalence of words
@@ -32,6 +34,8 @@ runs (`trace_eq_iff_roundEquiv`).
 * **The two tiles agree** (`route_sites`, `swapped_sites`): a tile of `concurrency` at a class is
   a round of two at a representative, and its two routes fire the two orders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

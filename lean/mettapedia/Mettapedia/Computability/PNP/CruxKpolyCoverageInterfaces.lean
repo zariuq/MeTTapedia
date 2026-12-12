@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.ClockedKpolyBridgeEquivalence
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyBridgeEquivalence
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
 
 /-!
 # PNP `Kpoly` coverage anchors: finite-cover and clocked interfaces
 
 Generic equivalences between exact-visible compression, clocked realization, finite predictor-image covers, and clocked finite-learning payloads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

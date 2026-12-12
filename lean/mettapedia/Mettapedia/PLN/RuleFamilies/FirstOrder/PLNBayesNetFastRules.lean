@@ -1,9 +1,11 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.MeasureTheory.MeasurableSpace.Instances
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.MeasureTheory.MeasurableSpace.Instances
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScreeningOffFromCondIndep
 
 /-!
 # Bayesian Networks as a Tractable Sublayer: Exactness Conditions for Fast PLN Deduction
@@ -18,6 +20,8 @@ For Bayesian networks, these assumptions arise from the graph structure (d-separ
 properties).  A general d-separation soundness theorem is a larger project; here we prove the
 chain case directly from the BN product-form semantics.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -940,9 +944,9 @@ instance : IsProbabilityMeasure cpt.jointMeasure :=
   jointMeasure_isProbabilityMeasure (bn := forkBN) cpt
 
 -- Abbreviations for event sets
-private abbrev fA := eventEq (bn := forkBN) Three.A true
-private abbrev fB := eventEq (bn := forkBN) Three.B true
-private abbrev fC := eventEq (bn := forkBN) Three.C true
+abbrev fA := eventEq (bn := forkBN) Three.A true
+abbrev fB := eventEq (bn := forkBN) Three.B true
+abbrev fC := eventEq (bn := forkBN) Three.C true
 
 -- Measurability lemmas
 private lemma measurable_fA : MeasurableSet fA := measurable_eventEq forkBN Three.A true

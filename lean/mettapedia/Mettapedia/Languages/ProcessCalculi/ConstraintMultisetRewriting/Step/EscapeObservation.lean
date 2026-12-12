@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFrames
 
 /-!
 # Traces refine observation in the one-frame instance
@@ -23,6 +25,8 @@ agree (`Interface.FrameProbe.observes_iff_of_aut`, for the transports that renam
 The converse fails in this instance: its isomorphisms keep every label and rename nothing, while
 observation identifies rows that the knowledge alone equates, and renames private identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

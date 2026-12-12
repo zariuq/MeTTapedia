@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentUniverseInterpretation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentTypeInterpretation
-import Mettapedia.TypeTheory.TarskiDecodedFamilyCoherence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentUniverseInterpretation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentTypeInterpretation
+public import Mettapedia.TypeTheory.TarskiDecodedFamilyCoherence
 
 /-!
 # Native constructor code values and contextual type isomorphisms
@@ -16,6 +18,9 @@ semantic requirement. An explicit nontrivial comparison between the common
 context presentations is an alternative. These are interface constructions,
 not an inhabitant of a common native model or an unbounded universe model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -24,8 +24,13 @@ Sealed here (the laws any implementation answer must satisfy):
    nothing by construction.  A complete empty sequence is the separate,
    exhaustive negative case.
 -/
-import Mathlib.Data.List.Dedup
-import Mathlib.Order.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Order.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.OutcomeListContracts
 
@@ -34,7 +39,8 @@ namespace Mettapedia.Languages.MeTTa.HE.OutcomeListContracts
 /-- The exhaustion kinds carried by the live budget ledger. -/
 inductive ExhaustionKind where
   | resource | depth | typeCapacity | evaluatorStack | evaluatorCapacity
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OutcomeListContracts.ExhaustionKind
 
 /-- The four-valued check outcome, matching the live engine's status
 vocabulary, with incompleteness carrying its exhaustion kind. -/
@@ -43,7 +49,8 @@ inductive CheckOutcome where
   | refuted
   | undetermined
   | incomplete (why : ExhaustionKind)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OutcomeListContracts.CheckOutcome
 
 /-- A lawful budgeted judgment: semantic verdicts are budget-stable, and
 verdicts are semantically sound.  The stability laws ARE the
@@ -222,7 +229,8 @@ structure CollectionContract where
   multiplicitySemantic : Bool
   unboundedComplete : Bool
   memoPublishes : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OutcomeListContracts.CollectionContract
 
 /-- The observation induced by the two collection-policy bits.  All four
 combinations have content: exact sequence, bag up to permutation, ordered
@@ -317,7 +325,8 @@ inductive InferenceAPI where
   | profiledBudgeted
   | structuralProfiled
   | structuralProfiledBudgeted
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OutcomeListContracts.InferenceAPI
 
 def InferenceAPI.name : InferenceAPI → String
   | .profiled => "eval_get_atom_types_profiled"
@@ -389,7 +398,8 @@ inductive SearchAPI where
   | firstInhabitant
   | forwardStep
   | forwardClosure
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OutcomeListContracts.SearchAPI
 
 def SearchAPI.name : SearchAPI → String
   | .inhabitants => "search-inhabitants"

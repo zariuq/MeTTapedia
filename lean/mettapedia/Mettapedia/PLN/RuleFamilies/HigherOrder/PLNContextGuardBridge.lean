@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.WorldModelITV
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelITV
 
 /-!
 # Context-Guard Bridge for WM-PLN
@@ -11,6 +13,8 @@ The point is not to introduce a second context semantics.  The bridge reuses
 `WMJudgmentCtx` from `BinaryWorldModel`: context-complete examples fire via
 `query_of_base`, while the empty context has no base evidence to fire from.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
 

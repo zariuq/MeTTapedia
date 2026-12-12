@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
-import Mettapedia.Logic.EqualityRecipe
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
+public import Mettapedia.Logic.EqualityRecipe
 
 /-!
 # Lean as a checker boundary: Lean4Lean/Lean4Less integration boundary
@@ -26,6 +28,9 @@ The split is deliberate:
 Formerly `Mettapedia.Languages.Lean.Lean4LessNIKGuest`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.Lean.Lean4LessNIKGuest`; it is now `Mettapedia.Languages.Lean.Lean4LessCheckerBoundary`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Lean4LessCheckerBoundary
 

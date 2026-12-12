@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Contractum
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Contractum
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragment
 
 /-!
 # The program: four rules of the step defined by rule syntax
@@ -23,6 +25,9 @@ What the syntax says, as theorems:
 * the canonical opening of a rule is fresh at every state of this frame action
   (`canonical_fresh_here`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,6 +125,15 @@ def program : RuleSyntax.Program (RuleSyntax.Contextual.Terms sig) :=
 theorem mem_program {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms sig)} :
     r ∈ program ↔ r = commRule ∨ r = heatRule ∨ r = clearBagRule ∨ r = clearZeroRule := by
   simp [program]
+
+/-- The site of the communication rule. -/
+abbrev commOccurrence : program.Occurrences commRule := ⟨none, rfl⟩
+/-- The site of the heating rule. -/
+abbrev heatOccurrence : program.Occurrences heatRule := ⟨some none, rfl⟩
+/-- The site of the rule clearing a bag. -/
+abbrev clearBagOccurrence : program.Occurrences clearBagRule := ⟨some (some none), rfl⟩
+/-- The site of the rule clearing the null process. -/
+abbrev clearZeroOccurrence : program.Occurrences clearZeroRule := ⟨some (some (some PUnit.unit)), rfl⟩
 
 theorem commRule_mem : commRule ∈ program := mem_program.mpr (.inl rfl)
 theorem heatRule_mem : heatRule ∈ program := mem_program.mpr (.inr (.inl rfl))
@@ -236,11 +250,11 @@ abbrev Firing (s : State) := RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declar
 
 /-- **The canonical opening is fresh at every state of this frame action.** -/
 theorem canonical_fresh_here (s : State) (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms sig))
-    (member : r ∈ program) (selection : Selection ℕ) (seen : List (Finset ℕ)) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection seen).Fresh knowledge s := by
+    (occurrence : program.Occurrences r) (selection : Selection ℕ) (seen : List (Finset ℕ)) :
+    (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection seen).Fresh knowledge s := by
   intro B g h
   obtain ⟨u, state, rule⟩ :=
-    RuleSyntax.Contextual.canonical_fresh (S := sig) s r member selection seen B g h
+    RuleSyntax.Contextual.canonical_fresh (S := sig) s r occurrence selection seen B g h
   refine ⟨u, fun t mentioned => ?_, fun t inside => ?_⟩
   · exact (congrArg (fun x => Equal x ((Interface.Frames.contextual sig).act g t))
       (state t mentioned)).mpr (fun _ => obsSimilar_refl _)

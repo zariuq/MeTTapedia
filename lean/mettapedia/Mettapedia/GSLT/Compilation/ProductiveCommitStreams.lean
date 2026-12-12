@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.CommittedStopping
-import Mettapedia.Logic.Relation.ProductiveTrace
+module
+
+public import Mettapedia.GSLT.Compilation.CommittedStopping
+public import Mettapedia.Logic.Relation.ProductiveTrace
 
 /-! # Infinite streams of committed object moves
 
@@ -8,6 +10,9 @@ sequence of destinations. Each successive destination uses a finite block
 of actual Transform firings with exactly one commit. The end of each block
 is the start of the next, including its occurrence identities.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ProductiveCommitStreams
 
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

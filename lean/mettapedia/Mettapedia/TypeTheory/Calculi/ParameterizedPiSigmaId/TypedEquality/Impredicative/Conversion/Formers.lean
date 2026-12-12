@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Formation
 
 /-!
 # Type formers as terms of universes in the conversion model
@@ -26,6 +28,8 @@ valuations of the one extension are related valuations of the other, the
 realizers being converted along the typed equality of the realizer instances
 (`ValidMorN.convert`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

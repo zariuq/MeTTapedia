@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressedSchedules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressedSchedules
 
 /-! # When can an observer forget the order between branch words?
 An action can denote a labelled branch segment, including its internal word.
@@ -7,6 +9,9 @@ actions exactly when every adjacent exchange at a reachable prefix preserves
 the observation through every possible suffix. This is a semantic criterion,
 not a decision procedure. A language with restricted schedules need only
 consider its permitted paths, not all permutations. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BranchWords
 open JointRound (run run_append)

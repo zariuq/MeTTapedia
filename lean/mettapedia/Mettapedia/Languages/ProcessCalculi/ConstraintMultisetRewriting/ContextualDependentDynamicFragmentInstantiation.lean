@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaElimination
 
 /-!
 # Instantiating the newest metavariable keeps opened sides in the fragment
@@ -14,6 +16,8 @@ dynamic pattern fragment: its occurrences of `F` collapse to renamings of `u`.
 Opening commutes with substitution, so the instantiated equation, opened, is the opened equation
 instantiated under the local binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

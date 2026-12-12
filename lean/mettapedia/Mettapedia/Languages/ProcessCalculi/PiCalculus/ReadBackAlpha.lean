@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBack
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBack
 
 /-!
 # Read-backs up to α
@@ -11,6 +13,9 @@ process:
   (`readBack_restricts`, `readBack_toPattern`);
 - a restriction no component uses is garbage (`nu_garbage`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

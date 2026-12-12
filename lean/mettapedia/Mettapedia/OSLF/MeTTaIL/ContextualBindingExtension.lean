@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
 
 /-!
 # Binding preservation through ordered contextual premises
@@ -10,6 +12,9 @@ Consequently an authored left-hand side still denotes the matched source
 after all premises have run. Recursive premises use the actual contextual
 step judgment; no replacement evaluator is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

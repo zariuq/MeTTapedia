@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ContextualPredicateModelScopeUniverseLift
-import Mettapedia.TypeTheory.ContextualPredicateValueSubstitution
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementContextualRefinementControls
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateModelScopeUniverseLift
+public import Mettapedia.TypeTheory.ContextualPredicateValueSubstitution
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementContextualRefinementControls
 
 /-!
 # Retained values and rejected assumptions through predicate-model lifts
@@ -13,6 +15,9 @@ refinement substitution. A mixed scope retains its ordinary proposition
 variable through an assumption, while a false assumption still rejects the
 complete empty argument array.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

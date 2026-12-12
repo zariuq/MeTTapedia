@@ -1,10 +1,12 @@
-import Mettapedia.Machines.RuntimePlumbing.ContextualReuse
-import Mettapedia.Machines.RuntimePlumbing.DeclarationDependencies
-import Mettapedia.Machines.RuntimePlumbing.RegionalCandidates
-import Mettapedia.Machines.RuntimePlumbing.ViewCoordinates
-import Mettapedia.Machines.RuntimePlumbing.ProgressTransfer
-import Mettapedia.Machines.ReadCertifiedQueryReuse
-import Mettapedia.Machines.Cursor.ReaderResidualIndexControls
+module
+
+public import Mettapedia.Machines.RuntimePlumbing.ContextualReuse
+public import Mettapedia.Machines.RuntimePlumbing.DeclarationDependencies
+public import Mettapedia.Machines.RuntimePlumbing.RegionalCandidates
+public import Mettapedia.Machines.RuntimePlumbing.ViewCoordinates
+public import Mettapedia.Machines.RuntimePlumbing.ProgressTransfer
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
+public import Mettapedia.Machines.Cursor.ReaderResidualIndexControls
 
 /-!
 # Model-computed runtime adapter controls
@@ -15,6 +17,8 @@ API, normalizes only representations named by the contract, and compares the
 result. Negative rows are outputs of the deliberately wrong alternatives.
 Occurrence IDs are retained even when payloads coincide.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

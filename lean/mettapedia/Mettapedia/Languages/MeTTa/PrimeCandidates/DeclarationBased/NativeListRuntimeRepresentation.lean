@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
 
 /-!
 # Native List representation at the MeTTa runtime seam
@@ -20,6 +22,9 @@ implementation against the runtime expression carrier, but makes no claim
 that object-language elimination and runtime work have the same cost or
 demand.  That stronger correspondence remains a separate performance gate.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

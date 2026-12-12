@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryCallGraph
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryServices
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryCallGraph
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryServices
 
 /-!
 # Recursive type inquiries across private allocation histories
@@ -14,6 +16,9 @@ This compares the same recursion and subtype budgets on two uncached runs.
 It is the recursive coordinate theorem, not yet a theorem for arbitrary
 cache-hit schedules or for equal physical work budgets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

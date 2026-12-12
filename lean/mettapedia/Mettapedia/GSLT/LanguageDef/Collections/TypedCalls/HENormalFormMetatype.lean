@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormWildcard
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormWildcard
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
 
 /-!
 # Inference's substituted metatype cut does not establish source applicability
@@ -10,6 +12,8 @@ protocol still examines the authored variable formal and asks for that
 operand's inferred type, which is CompletionDataType, not Expression.
 Both variants have no expression-subject rows and no Undefined type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

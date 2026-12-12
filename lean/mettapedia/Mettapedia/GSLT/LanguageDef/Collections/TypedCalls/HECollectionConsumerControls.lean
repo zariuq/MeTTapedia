@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseSource
 
 /-!
 # Actual collection and numeric-consumer controls
@@ -9,6 +11,8 @@ future variables remain unbound through collection; variables mentioned by
 a later fold query may legitimately become aliases during that selection.
 The full authored outer let is a separate composition obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

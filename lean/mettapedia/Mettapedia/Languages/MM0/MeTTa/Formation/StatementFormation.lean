@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Formation.ContextFormation
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formation.ContextFormation
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
 
 /-!
 # Statement formation by the retained MM0 program
@@ -11,6 +13,9 @@ retain the inference cache's current-signature contract. Other tables and
 state cells are preserved; a completed `False` remains distinct from a fault
 or an exhausted run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,7 +34,7 @@ open ListSubstitution (expressionsValue)
 open TableAccess (tableValue declarationRows)
 open Presentation.ComputationalTyping (signatureOf)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 106)[105]'(by decide)
 private def typeEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 107)[106]'(by decide)
@@ -44,7 +49,7 @@ private def typeCases := casesOf typeEquation.body
 private def saturatedCases := casesOf saturatedEquation.body
 private def inferredBody : Atom := (typeCases[1]'(by decide)).2
 
-private def environment (sorts terms : Handle) (context : Context) (expression : Preterm) : Subst :=
+def environment (sorts terms : Handle) (context : Context) (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("context", Data.context context),
     ("table", tableValue terms), ("sorts", tableValue sorts)]
 private def typeEnvironment (sorts : Handle) (inferred : Option Kernel.ExpressionType) : Subst :=
@@ -250,7 +255,7 @@ theorem captured_returns (sorts terms cache : Handle) (sortEntries : List (Nat Ã
 
 /-! ## Ordered lists of statements -/
 
-private def listEquation : SpaceSemantics.Equation :=
+def listEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 109)[108]'(by decide)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 110)[109]'(by decide)
@@ -260,7 +265,7 @@ private def viewCases := casesOf viewEquation.body
 private def nextCases := casesOf nextEquation.body
 private def consBody : Atom := (viewCases[1]'(by decide)).2
 
-private def listEnvironment (sorts terms : Handle) (context : Context) (expressions : List Preterm) : Subst :=
+def listEnvironment (sorts terms : Handle) (context : Context) (expressions : List Preterm) : Subst :=
   [("expressions", expressionsValue expressions), ("context", Data.context context),
     ("table", tableValue terms), ("sorts", tableValue sorts)]
 private def viewEnvironment (sorts terms : Handle) (context : Context) (expressions : List Preterm) : Subst :=

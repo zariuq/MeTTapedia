@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RunSourceReadback
+module
+
+public import Mettapedia.Languages.HOLLight.RunSourceReadback
 
 /-! # Forward records from the loaded continuation pullback
 
@@ -7,6 +9,9 @@ equations have already been read from its accepted source history. At an
 endomorphism carrier its right fold computes forward event updates. The
 carrier equivalence changes representation; it assumes no update equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

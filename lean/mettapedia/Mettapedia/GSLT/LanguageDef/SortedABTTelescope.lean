@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
 
 /-!
 # Prefix-scoped telescope fields over the existing sorted ABT
@@ -13,6 +15,8 @@ This does not implement native name resolution, freshening, the `(In field k)`
 selector, or the C alpha comparator.  Those source/representation bridges are
 separate from this theorem about the actual sorted ABT carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

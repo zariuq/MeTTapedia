@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
 
 /-!
 # Expressivity boundary of hardwired natural-coordinate fusion
@@ -14,6 +16,9 @@ to decaying old precision, with zero retained precision giving overwrite.
 Smaller gates instead discount the new observation; they are recorded as a
 separate calibration freedom rather than mislabeled as forgetting.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

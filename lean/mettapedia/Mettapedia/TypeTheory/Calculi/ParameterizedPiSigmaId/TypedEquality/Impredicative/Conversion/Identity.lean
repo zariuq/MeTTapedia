@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Telescopes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Motives
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Telescopes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Motives
 
 /-!
 # Identity elimination by transport in the conversion model
@@ -30,6 +32,8 @@ computes on the value side to a transport related to the method, and the
 declared result's relation is included in that of the redex's type. On the
 realizer side the step is a step of the realizer side's computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

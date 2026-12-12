@@ -1,4 +1,7 @@
-import Mettapedia.Machines.NativeCallReturn
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Machines.NativeCallReturn
 
 /-!
 # Fold completion before dialect projection
@@ -12,6 +15,8 @@ packets, as required by this operation's existing dialect policy.
 Native callback evaluation, argument preflight, single-answer admission and
 scratch-arena ownership remain separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

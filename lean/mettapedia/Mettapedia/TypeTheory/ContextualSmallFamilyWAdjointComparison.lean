@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWComparison
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWComparison
 
 /-!
 # Complete W polynomials and existing dependent-function adjoints
@@ -9,6 +11,9 @@ dependent-section carrier on its small future cone. The inverse retains
 all arrows and positions, and branch evaluation and restriction commute.
 No smallness of the wider parameter category is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

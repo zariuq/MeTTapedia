@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidate
 
 /-!
 # The application candidate satisfies actual joint freshness
@@ -8,6 +10,9 @@ Three separate paired namespaces supply the rule and the two datum openings.
 Filtering out shared data removes unused scope members, never merges the two
 schematic selections, and retains the existing joint-freshness predicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ theorem candidate_fresh (judgmentTag arrowTag : Nat) (s : Store O) (major minor 
     source.scope.knowledge source.scope.present source.scope.label family distinct opened below
   change Bag.Fresh X source.scope
     (⟨PUnit.unit, (candidate judgmentTag arrowTag (sourceBound source) source major minor made).scopeBag.members⟩ :
-      Bag Tm E (Set.univ : RuleSyntax.Program RowTerms) PUnit.unit)
+      Bag Tm E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program RowTerms) PUnit.unit)
   rw [← candidateScopes_members]
   exact fresh
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackHeightPotential
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReader
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackHeightPotential
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+
+@[expose] public section
 
 /-! A checked affine height bound for every derivation of the authored
 Datalog parser plan. This makes an independent complete root catalogue
@@ -100,3 +104,5 @@ theorem insufficient_root_potential_refused :
   decide +kernel
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourceReader
+
+end

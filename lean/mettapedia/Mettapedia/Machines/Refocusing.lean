@@ -1,7 +1,9 @@
-import Mathlib.Combinatorics.Quiver.Path
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.OrderedAdministration
-import Mettapedia.GSLT.Distinction.FrontierObservation
+module
+
+public import Mathlib.Combinatorics.Quiver.Path
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.OrderedAdministration
+public import Mettapedia.GSLT.Distinction.FrontierObservation
 
 /-!
 # Kinded refocusing machines
@@ -41,6 +43,8 @@ A deterministic strategy is the single-candidate case
 (`Strategy.branching_source_iff`). Without frames the machine is an ordered
 candidate scan at the root (`BranchingStrategy.root`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.VectorTreeFieldEmbedding
-import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
-import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
+module
+
+public import Mettapedia.Logic.HOL.VectorTreeFieldEmbedding
+public import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
 
 /-!
 # Full-signature field storage with distinct answers and guarded recovery
@@ -12,6 +14,9 @@ retained selection and constructor premises hold. Two Boolean answers are
 stored distinctly, the original source predicate remains restrictive, and
 bottom has no represented source witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

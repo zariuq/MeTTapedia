@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingFill
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingFill
 
 /-!
 # Staging the newest binding before reusing its registers
@@ -11,6 +13,9 @@ live lengths alone. Restoring the ordinary agenda cursor
 makes it possible to remap that agenda using the same registers
 for the next phase.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

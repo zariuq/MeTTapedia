@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStepControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStepControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CompositionControls
 
 /-!
 # Conditional transport with shared reads and prefix-sensitive guards
@@ -11,6 +13,8 @@ the consumed call is absent. The compiled conditional pair preserves admission
 under its actual principal answer. A later binding cannot supply the principal
 interface of an earlier empty equation prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

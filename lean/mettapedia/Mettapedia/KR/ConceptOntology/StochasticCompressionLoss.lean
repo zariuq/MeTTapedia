@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptOntology.StochasticSufficiencyControls
-import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
-import Mettapedia.Cybernetics.ApproximateAdequacy.ObservationCoupling
+module
+
+public import Mettapedia.KR.ConceptOntology.StochasticSufficiencyControls
+public import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ObservationCoupling
 
 /-!
 # Measured concept-compression loss
@@ -10,6 +12,8 @@ For a different consumer that values the hidden bit, its distortion is
 measured under an independent, declared uniform distribution. Pairwise
 observer distortion and task-value error are different quantities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology.StochasticSufficiency.CompressionControl
 

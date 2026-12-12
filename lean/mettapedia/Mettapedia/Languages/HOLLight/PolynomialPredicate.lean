@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.PolynomialPredicate
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
-import Mettapedia.Languages.HOLLight.ExportReplay
+module
+
+public import Mettapedia.Logic.HOL.PolynomialPredicate
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
+public import Mettapedia.Languages.HOLLight.ExportReplay
 
 /-!
 # Empty-policy primitive proofs for polynomial predicate operators
@@ -13,6 +15,9 @@ that generated proof. The resulting pointwise law has no external
 monotonicity premise. These are primitive proof graphs, not native datatype
 definition or recursive-function packages.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.PolynomialPredicate

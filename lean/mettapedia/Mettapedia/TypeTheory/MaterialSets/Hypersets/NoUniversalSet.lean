@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
 
 /-!
 # No hyperset contains every hyperset
@@ -23,6 +25,8 @@ well-founded hyperset (`WellFoundedPart.not_exists_universal`).
 **Controls.** The Russell set of `Ω` is empty (`russell_quineAtom`); the Russell set of a
 well-founded hyperset is the hyperset itself (`russell_of_wf`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

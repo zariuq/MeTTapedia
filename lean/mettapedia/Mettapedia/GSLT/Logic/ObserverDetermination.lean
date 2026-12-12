@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+module
+
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
 
 /-!
 # How an equivalence determines its admissible observers
@@ -35,6 +37,8 @@ unchanged exactly when every added context preserves it, and a single added
 context that does not preserve it separates a pair the old class identifies
 (`not_relEquiv_sup_of_not_preserved`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

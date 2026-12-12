@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.RunTerms
-import Mettapedia.Logic.HostingStyles.AmbientSpace.RootSubject
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.RunTerms
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.RootSubject
 
 /-!
 # Containment: in the contained presentation a run steps by its own space
@@ -46,6 +48,9 @@ So the plain matching evaluator gives containment between the ambient spaces
 that answer nothing for a run, and not beyond them; the guard `notRun` gives
 it at every ambient space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

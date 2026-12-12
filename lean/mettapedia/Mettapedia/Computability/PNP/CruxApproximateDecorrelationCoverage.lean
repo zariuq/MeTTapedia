@@ -1,12 +1,14 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationTolerance
-import Mettapedia.Computability.PNP.CruxRandomizedResidualPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationTolerance
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualPromotedPacket
 
 /-!
 # PNP approximate-decorrelation coverage ledger
@@ -16,6 +18,8 @@ approximate-decorrelation repair class.  It builds on the randomized-residual
 packet and promotes approximate decorrelation to a theorem-backed coverage
 surface, leaving only the manuscript-specific `Kpoly` bridge open.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

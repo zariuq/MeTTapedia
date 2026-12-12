@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.StaticFunctionality
-import Mettapedia.Languages.Agda.Structural.StaticPiFormation
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticFunctionality
+public import Mettapedia.Languages.Agda.Structural.StaticPiFormation
 
 /-!
 # Endpoint regularity for the canonical structural presentation
@@ -14,6 +16,9 @@ The algebra states its reusable dependencies explicitly. Its canonical
 instance supplies all of them by the earlier rule-tree folds. No endpoint
 theorem or preservation result is assumed in that instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.CalculusExtension
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.CalculusExtension
 
 /-!
 # Proof-carrying GSLT definitions
@@ -20,6 +22,9 @@ one primitive source rule is implemented by a target proof-DAG template, are a
 strict extension of this nucleus and require an explicit calculus of premise
 holes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

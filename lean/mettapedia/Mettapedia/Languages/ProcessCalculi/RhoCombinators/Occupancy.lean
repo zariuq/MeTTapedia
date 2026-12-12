@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
 
 /-!
 # Occupancy: deciding which sub-calculus a term belongs to
@@ -33,6 +35,8 @@ names a constructor-free step can produce, while a constructor step provably
 escapes that bound (`Basic.constructor_creates_name`).  Occupancy is coarser and
 survives the constructors exactly when `RuleClosed` holds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

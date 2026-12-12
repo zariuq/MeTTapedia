@@ -1,9 +1,11 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCredit
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCredit
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Internalizing conserved causal credit in pure rho
@@ -24,6 +26,9 @@ internalizing interpreter.  A separate negative theorem exhibits the boundary
 of the image-context discipline: a target context with the receipt channel can
 consume the receipt before the protocol does.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTRhoInternalization
@@ -1283,7 +1288,7 @@ private theorem subst_signalAwait
   exact subst_finalAwait donorCredit emptyReceipt emptySignal targetCredit
     (depth + 1)
 
-private theorem commRes_redemptionHandler
+theorem commRes_redemptionHandler
     (signal donorCredit emptyReceipt emptySignal targetCredit : Nat) :
     commRes
       (awaitResource signal
@@ -1297,7 +1302,7 @@ private theorem commRes_redemptionHandler
   apply semanticCommSubst_awaitResource
   exact subst_finalAwait donorCredit emptyReceipt emptySignal targetCredit 1
 
-private theorem commRes_finalAwait
+theorem commRes_finalAwait
     (donorCredit emptyReceipt emptySignal targetCredit : Nat) :
     commRes
       (awaitResource donorCredit
@@ -1309,7 +1314,7 @@ private theorem commRes_finalAwait
   apply semanticCommSubst_awaitResource
   exact subst_redemptionProducts emptyReceipt emptySignal targetCredit 1
 
-private theorem commRes_redemptionProducts
+theorem commRes_redemptionProducts
     (emptyReceipt emptySignal targetCredit : Nat) :
     commRes (redemptionProducts emptyReceipt emptySignal targetCredit) rhoZero =
       redemptionProducts emptyReceipt emptySignal targetCredit := by
@@ -3339,7 +3344,7 @@ private theorem subst_receiptSuccessProducts
   rw [semanticSubstProc_resourceToken,
     semanticSubstProc_resourceToken]
 
-private theorem commRes_receiptSuccessHandler
+theorem commRes_receiptSuccessHandler
     (emptySignal receipt fullSignal : Nat) :
     commRes
       (awaitResource emptySignal
@@ -3350,7 +3355,7 @@ private theorem commRes_receiptSuccessHandler
   apply semanticCommSubst_awaitResource
   exact subst_receiptSuccessProducts receipt fullSignal 1
 
-private theorem commRes_receiptSuccessProducts
+theorem commRes_receiptSuccessProducts
     (receipt fullSignal : Nat) :
     commRes (receiptSuccessProducts receipt fullSignal) rhoZero =
       receiptSuccessProducts receipt fullSignal := by

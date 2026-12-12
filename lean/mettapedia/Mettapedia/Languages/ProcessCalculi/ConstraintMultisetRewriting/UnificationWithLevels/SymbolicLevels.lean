@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.StepConnection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.StepConnection
 
 /-!
 # The level part of a store, decided symbolically
@@ -19,6 +21,8 @@ valuation:
 Positive control: the cross store's level part `a ≤ b` is satisfiable, so the store is not refuted
 by levels. Negative control: adding `b + 1 ≤ a` refutes it at every valuation (`cross_strict`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

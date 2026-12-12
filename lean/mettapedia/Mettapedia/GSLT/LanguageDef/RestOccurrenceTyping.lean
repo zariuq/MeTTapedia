@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
-import Mettapedia.OSLF.MeTTaIL.RestOccurrenceAddress
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
+public import Mettapedia.OSLF.MeTTaIL.RestOccurrenceAddress
 
 /-!
 # Typed contexts of authored collection rests
@@ -9,6 +11,8 @@ Rest-site addresses select collection nodes, not term holes. Descending a
 rest-aware schema derivation through the decoded enclosing context retains
 the collection's rest premise and the exact ordered binder-sort prefix.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

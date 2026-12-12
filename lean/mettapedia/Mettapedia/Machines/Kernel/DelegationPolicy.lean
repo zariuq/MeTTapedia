@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.Delegation
+module
+
+public import Mettapedia.Machines.Kernel.Delegation
 
 /-!
 # Additional policies for capability passing
@@ -9,6 +11,8 @@ trace erasure relates every policy run to an actual run of the original core.
 Confinement therefore holds for every policy, without claiming that every
 originally reachable authority remains reachable under a restrictive policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

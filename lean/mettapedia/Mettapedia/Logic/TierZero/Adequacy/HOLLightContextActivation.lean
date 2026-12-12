@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSelectedAdmission
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.WireDataABT
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaKernel
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSelectedAdmission
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.WireDataABT
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaKernel
 
 /-!
 # Original registered HOL commands activated at exact immutable context IDs
@@ -16,6 +18,9 @@ Context identifiers have an explicit interpretation as actual TheoryContext
 values. Routing follows the command's computed context, never printed names
 or an assumed injectivity property of a digest.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

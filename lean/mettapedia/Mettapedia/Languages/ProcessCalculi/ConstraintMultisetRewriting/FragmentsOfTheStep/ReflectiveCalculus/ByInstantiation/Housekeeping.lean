@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Effects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Effects
 
 /-!
 # Housekeeping: heating and clearing keep the represented process and decrease the weight
@@ -9,6 +11,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Fragments
   shape, is admitted as soon as a grounding solves its information; `copair_solves` builds that
   grounding from a solution of the knowledge and an assignment of the rule's unknowns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Hygiene
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Hygiene
 
 /-!
 # Computed matching: steps without left-side bindings
@@ -22,6 +24,8 @@ the checker accepts (`compressed_step_complete`).
 - R. Pollack, *How to Believe a Machine-Checked Proof*, in *Twenty-Five Years
   of Constructive Type Theory*, Oxford University Press, 1998.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

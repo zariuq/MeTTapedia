@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCollectionGenerators
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCollectionGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
 
 /-!
 # Constructed successor receipts for the material coalgebra recipient
@@ -20,6 +22,9 @@ Dependent formation and separation use these actual dictionaries. This
 raises the receipt bound, and does not turn relative original-bound
 recipient universality into full finality for the larger power functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

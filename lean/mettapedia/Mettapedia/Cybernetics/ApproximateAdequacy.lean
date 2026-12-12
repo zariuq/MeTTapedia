@@ -1,21 +1,23 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
-import Mettapedia.Cybernetics.ApproximateAdequacy.SquareIteration
-import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
-import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
-import Mettapedia.Cybernetics.ApproximateAdequacy.LogicalCharacterisation
-import Mettapedia.Cybernetics.ApproximateAdequacy.MassFunction
-import Mettapedia.Cybernetics.ApproximateAdequacy.ProbabilisticSquares
-import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
-import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
-import Mettapedia.Cybernetics.ApproximateAdequacy.Hosting
-import Mettapedia.Cybernetics.ApproximateAdequacy.Combined
-import Mettapedia.Cybernetics.ApproximateAdequacy.RecoveryDecision
-import Mettapedia.Cybernetics.ApproximateAdequacy.MemoryRecovery
-import Mettapedia.Cybernetics.ApproximateAdequacy.DeliveryExample
-import Mettapedia.Cybernetics.ApproximateAdequacy.RoadMapExample
-import Mettapedia.Cybernetics.ApproximateAdequacy.DelayedFailureExample
-import Mettapedia.ProbabilityTheory.FiniteApproximateLumpability
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
+public import Mettapedia.Cybernetics.ApproximateAdequacy.SquareIteration
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
+public import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+public import Mettapedia.Cybernetics.ApproximateAdequacy.LogicalCharacterisation
+public import Mettapedia.Cybernetics.ApproximateAdequacy.MassFunction
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ProbabilisticSquares
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Hosting
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Combined
+public import Mettapedia.Cybernetics.ApproximateAdequacy.RecoveryDecision
+public import Mettapedia.Cybernetics.ApproximateAdequacy.MemoryRecovery
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DeliveryExample
+public import Mettapedia.Cybernetics.ApproximateAdequacy.RoadMapExample
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DelayedFailureExample
+public import Mettapedia.ProbabilityTheory.FiniteApproximateLumpability
 
 /-!
 # Approximate adequacy of a model of a world
@@ -68,3 +70,5 @@ certificates relate and compose.
   approximate observation squares, mix through priors, compose by coupling
   costs, and inherit additive or geometric iteration bounds.
 -/
+
+@[expose] public section

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Lean
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public meta import Lean
 
 /-!
 # Kernel-checked replay of finite Atom runs
@@ -10,10 +13,13 @@ per-state invariant checks are independently checked by Lean's kernel.
 The supplied equations compose these receipts for the actual runner.
 -/
 
-open Lean Meta Elab Command Term
+public section
+
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.CheckedAtomReplay
+
+@[expose] section
 
 /-- Equations of an existing runner and its state-threaded invariant check.
 No executable realization is defined by this record. -/
@@ -34,7 +40,11 @@ structure Spec where
   checkStop : ∀ {space}, check space = true → step space = none →
     ∀ fuel, checkRun fuel space = true
 
-meta section
+end
+
+public meta section
+
+open Lean Meta Elab Command Term
 
 private def checkedOptions (options : Options) : Options :=
   debug.skipKernelTC.set (Elab.async.set options false) false

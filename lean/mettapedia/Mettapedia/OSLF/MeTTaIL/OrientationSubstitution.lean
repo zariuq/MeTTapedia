@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationFrame
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationFrame
 
 /-!
 # The action commutes with substitution
@@ -22,6 +24,8 @@ normal form, when it does at data and at occurrences. A bound occurrence keeps
 its frame under the action, so it receives the acted replacement unchanged; a decorated one is
 conjugated, `^(g w g⁻¹)`, and `(g w g⁻¹) · (g · R) = (g w) · R = g · (w · R)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetCodeOperators
-import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
+module
+
+public import Mettapedia.Logic.HOL.SetCodeOperators
+public import Mettapedia.Logic.HOL.Syntax.ConstantSubstitutionComposition
 
 /-!
 # Constant renaming commutes with the set-code constructions
@@ -8,6 +10,9 @@ The laws factor through the actual pairing, sum, trace and projection
 constructors. They avoid unfolding the complete closed operator bodies when
 the primitive signature is embedded in a larger one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetCodeConstantMap

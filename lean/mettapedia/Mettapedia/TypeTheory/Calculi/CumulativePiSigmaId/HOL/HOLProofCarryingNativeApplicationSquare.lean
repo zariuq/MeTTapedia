@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofCarryingPairTraceSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceContextualApplicationAgreement
-import Mettapedia.Logic.HOL.ProofCarryingIdentityOperation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofCarryingPairTraceSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceContextualApplicationAgreement
+public import Mettapedia.Logic.HOL.ProofCarryingIdentityOperation
 
 /-!
 # Native application inside a retained-proof HOL program
@@ -15,6 +17,9 @@ that application.
 The source proof and semantic section remain explicit. This is not an SemanticService
 admission theorem or a CeTTa runtime correspondence claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
 
 /-!
 # Schematic-row observations through the shared region-query interface
@@ -15,6 +17,8 @@ licence is separate. For shared-only labels the occurrence set agrees exactly
 with the existing single-firing observation, including multiplicities of distinct
 occurrences with equal payloads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

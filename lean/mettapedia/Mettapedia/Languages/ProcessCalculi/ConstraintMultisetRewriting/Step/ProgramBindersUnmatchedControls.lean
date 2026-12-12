@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersUnmatched
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPending
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersUnmatched
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPending
 
 /-!
 # Controls for unmatched calls under binders
@@ -21,6 +23,8 @@ The constants are `f` and `g`, the ambient context `[f, g]`.
   unmatched, and `(f (λy. g y))`, which the η equation matches. Absence is asked at every future
   solution, so the call is not returned.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

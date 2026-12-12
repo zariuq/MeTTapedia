@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.TermView
+module
+
+public import Mettapedia.Languages.MeTTa.TermView
+
+@[expose] public section
 
 /-!
 # Reusing partially prepared query fields
@@ -96,3 +100,5 @@ example : prepareFields closed [(false, .variable x)] ≠
     freshFields closed [(false, .variable x)] := by decide
 
 end Mettapedia.Languages.MeTTa.QueryFieldSubstitution
+
+end

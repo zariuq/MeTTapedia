@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SubmissionCompilationCorrectness
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
+module
+
+public import Mettapedia.GSLT.LanguageDef.SubmissionCompilationCorrectness
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
 
 /-!
 # Checker authorities for compilation traces
@@ -26,6 +28,9 @@ Formerly `Mettapedia.GSLT.LanguageDef.NIKCompilationAuthority`, part of the nati
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKCompilationAuthority`; it is now `Mettapedia.GSLT.LanguageDef.CompilationTraceAuthority`.
 Renamed declarations: `acceptedTrace_defaultNIKExecution` → `acceptedTrace_submission_execution`, `acceptedTrace_combinedDefaultNIKExecution` → `acceptedTrace_combined_submission_execution`, `CertifiedMachineCompilation.compilation_checked_by_NIK` → `CertifiedMachineCompilation.compilation_checked_by_submission_profile`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompilationTraceAuthority
 

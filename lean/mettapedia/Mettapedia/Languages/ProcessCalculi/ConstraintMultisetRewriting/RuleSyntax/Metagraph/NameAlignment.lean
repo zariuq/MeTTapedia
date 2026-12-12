@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FreshResultNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FreshResultNames
 
 /-! # Construct a finite renaming fixing an external interface
 Words are aligned in semantic slot order, not allocator chronology. A
 repeated name must have the same aliases on both sides. Each accepted
 position fixes its target for the rest of the walk. The returned swaps
 can be replayed; no enumeration or infinite supply of names is needed. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
 variable {V : Type} [DecidableEq V]
 abbrev Word (V : Type) := List (V × V)

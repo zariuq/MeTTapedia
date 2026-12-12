@@ -1,6 +1,12 @@
-import Mettapedia.Languages.Megalodon.ComparisonReceipt
-import Mettapedia.Languages.Megalodon.ComparisonQuestionSeed
-import Mettapedia.GSLT.Compilation.ProgramTextRecording
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonOutcome
+public import Mettapedia.Languages.Megalodon.ComparisonQuestionSeed
+public import Mettapedia.GSLT.Compilation.ProgramTextRecording
+import all Init.Data.ToString.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-! # The recorded comparison program
 
@@ -23,11 +29,11 @@ open ProgramText.Recording (attach head)
 open ConversionEvidence (MegRule)
 
 def tag := "comparison-fire"
-private def v (n : Nat) := Atom.var ("v" ++ toString n)
+def v (n : Nat) := Atom.var ("v" ++ toString n)
 
 /-- The two sides of the primitive equation of a firing. The binder
 expansions use the actual scope-library answer in the last read. -/
-private def endpoints : String → Option (String × Atom × Atom)
+def endpoints : String → Option (String × Atom × Atom)
   | "Beta" => some ("Beta",app (lam (v 1) (v 2)) (v 3),v 5)
   | "TypeBeta" => some ("TypeBeta",typeApp (typeLam (v 1)) (v 2),v 4)
   | "again/Tm" => some ("unfold",v 2,v 6)
@@ -43,7 +49,7 @@ private def endpoints : String → Option (String × Atom × Atom)
 def row (kind : String) (left right : Atom) (label : String) (reads : List Atom) :=
   form tag [str kind,left,right,str label,cells reads]
 
-private def entry (raw : Atom) : Option (Rule × Atom) := do
+def entry (raw : Atom) : Option (Rule × Atom) := do
   let name ← EvaluationLocalWords.Inventory.ruleName raw
   let (kind,p,q) ← endpoints name
   let .rule r ← ProgramText.item raw | none

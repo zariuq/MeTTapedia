@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Where the name frame, the corrected semantics and `QX` agree, and where they differ
 
@@ -20,6 +24,9 @@ same program, openings and rows as `ReflQuotient.Controls`.
   `b | a`, meet at `QX` and not at `QN` (at any opening), and the corrected semantics, which compares them as
   written, refuses too: at the spine `QN` agrees with the corrected semantics and `QX` does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

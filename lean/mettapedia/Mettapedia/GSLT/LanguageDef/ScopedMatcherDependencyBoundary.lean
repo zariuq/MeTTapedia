@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundaryControls
-import Mettapedia.OSLF.Syntax.ScopedMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.MetaDependencyBoundaryControls
+public import Mettapedia.OSLF.Syntax.ScopedMatching
 
 /-!
 # The scoped matcher's contextual-dependency boundary
@@ -9,6 +11,8 @@ Actual matching results are compared with actual instantiation witnesses.
 These controls exercise whole-slot, subset and permuted dependencies, while
 including recursive rigid operators beneath accumulated binders.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ScopedMatcherDependencyBoundary
 

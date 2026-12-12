@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.DirectionalMatching
-import Mettapedia.Logic.LP.Matching
-import Mettapedia.Logic.LP.FirstOrderBridge
+module
+
+public import Mettapedia.Logic.LP.DirectionalMatching
+public import Mettapedia.Logic.LP.Matching
+public import Mettapedia.Logic.LP.FirstOrderBridge
 
 /-!
 # Checked clause-subsumption witnesses
@@ -15,6 +17,8 @@ Equality predicates are treated syntactically like any other predicate here;
 this is not matching modulo equality or a superposition calculus. The semantic
 implication theorem uses arbitrary first-order structures via FirstOrderBridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.ClauseSubsumption
 

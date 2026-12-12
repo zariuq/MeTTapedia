@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Substitution
-import Mettapedia.Languages.Agda.Structural.Syntax
-import Mettapedia.OSLF.Syntax.BindingTelescope
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Substitution
+public import Mettapedia.Languages.Agda.Structural.Syntax
+public import Mettapedia.OSLF.Syntax.BindingTelescope
 
 /-!
 # Raw static syntax in the binding signature
@@ -11,6 +13,8 @@ Both abstraction forms and the universe annotation of every type are retained.
 Renaming and simultaneous substitution agree with the generic binding action.
 This correspondence concerns raw syntax, without asserting formation or typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

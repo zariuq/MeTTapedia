@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Replication.Placement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Replication.Placement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
 
 /-!
 # Replication as read occurrences: the weak correspondence
@@ -20,6 +22,9 @@ state shows the process it reads back modulo π's static theory.
   atom, or a replicated communication that reads a replicated atom and takes an output atom.
 * **Every process whose free names are public is hosted** (`initial_related`), replicated inputs included.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

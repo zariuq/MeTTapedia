@@ -1,14 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineStoreExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
-import Mettapedia.Languages.CHR.MachineStore
-import Mettapedia.Languages.CHR.MachinePublication
-import Mettapedia.Languages.MeTTa.PeTTa.ReadSourceAfterRender
-import Mettapedia.Languages.CHR.Declared
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineStoreExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompiler
+public import Mettapedia.Languages.CHR.MachineStore
+public import Mettapedia.Languages.CHR.MachinePublication
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadSourceAfterRender
+public import Mettapedia.Languages.CHR.Declared
 
 /-! The observer reads the machine's result back. Its decoders invert the
 machine's encodings: lists, identifiers, values, occurrences and store
 slots decode to exactly what was encoded, given fuel at least the size of
 the encoded atom; a coherent store decodes to its contents. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

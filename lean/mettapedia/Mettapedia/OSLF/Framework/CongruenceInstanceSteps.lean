@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # Instances of rules whose premises are congruence premises
@@ -13,6 +15,9 @@ and bag rests included), and what the premises bind agrees with the instantiatin
 admissible rule of the language has that shape (`Authors`); every instance of an authored shape steps
 (`step_of_authors`). A plain rule, without premises, is the case `ContextualStep.step_of_instance`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

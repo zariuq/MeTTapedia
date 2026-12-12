@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Basic
 
 /-!
 # Demand boundaries, suspension observations, and persistent contexts
@@ -27,6 +30,8 @@ receipts into these mathematical objects.  Causal publication remains in
 here by definition.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines.DemandBoundary
 
 /-! ## Rights form a fail-closed attenuation boundary -/
@@ -34,7 +39,8 @@ namespace Mettapedia.Machines.DemandBoundary
 inductive Right where
   | force
   | inspect
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.Right
 
 abbrev Rights := Finset Right
 
@@ -158,13 +164,15 @@ theorem demo_sameOrigin_strictly_finer :
 inductive Lookup (Name Ref : Type*) where
   | missing (key : Name)
   | found (ref : Ref)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.Lookup
 
 /-- The semantic representation is a persistent parent-linked chain. -/
 inductive Context (Name Ref : Type*) where
   | empty
   | bind (parent : Context Name Ref) (key : Name) (ref : Ref)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.Context
 
 namespace Context
 
@@ -186,13 +194,15 @@ def depth : Context Name Ref → Nat
 structure ViewEntry (Name Origin : Type*) where
   key : Name
   origin : Origin
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.Context.ViewEntry
 
 structure Window (Name Origin : Type*) where
   shown : Nat
   total : Nat
   entries : List (ViewEntry Name Origin)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.Context.Window
 
 /-- A bounded public projection.  Its result type has no place for a cell. -/
 def window (origin : Ref → Origin) (context : Context Name Ref)
@@ -265,23 +275,27 @@ public `Context.window` projection uses only `origin`. -/
 structure BindingRef (Cell Term : Type*) where
   cell : Cell
   origin : Term
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.BindingRef
 
 inductive Outcome (Value Fault : Type*) where
   | value (value : Value)
   | fault (fault : Fault)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.Outcome
 
 inductive Cache (Value Fault : Type*) where
   | unevaluated
   | blackhole
   | done (outcome : Outcome Value Fault)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.Cache
 
 structure CellRecord (Term Value Fault : Type*) where
   origin : Term
   cache : Cache Value Fault
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DemandBoundary.CellRecord
 
 abbrev Heap (Cell Term Value Fault : Type*) :=
   Cell → Option (CellRecord Term Value Fault)

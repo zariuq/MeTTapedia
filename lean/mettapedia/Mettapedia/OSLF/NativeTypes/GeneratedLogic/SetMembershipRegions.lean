@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+
+@[expose] public section
 
 /-!
 # Fixed points of modal native types on the finite region of a hereditarily finite set

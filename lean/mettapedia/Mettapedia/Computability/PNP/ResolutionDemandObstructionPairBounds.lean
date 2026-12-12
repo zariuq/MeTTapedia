@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
+module
+
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
 
 /-!
 # P vs NP crux: pair advantage bounds
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
 Invariant-feature classifiers can only obtain doubled advantage from orbit mass
 where the residual side channel resolves an involution pair.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

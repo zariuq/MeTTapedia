@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPreparationExtensions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProducerRowControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPreparationExtensions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProducerRowControls
 
 /-!
 # Capture transport acts on real producer values without freshening schema locals
@@ -9,6 +11,8 @@ the initial caller family. A nonidentity binding changes its shared output;
 the retained schema's private variable is untouched. Pure extensions reflect
 asks, while that binding can make an earlier unsupported question true.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

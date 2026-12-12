@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryOrder
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryOrder
 
 /-!
 # The order in which premise execution delivers its results
@@ -17,6 +19,9 @@ expansion law for this denotation (`expand_law`). So every finite expansion
 tree reads out the denotation of its task (`tree_answers`), and the drained
 machine delivers exactly `results`, in order (`finish_results`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

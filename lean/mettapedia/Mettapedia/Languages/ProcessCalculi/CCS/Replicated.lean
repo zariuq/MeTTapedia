@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # CCS with replication
@@ -23,6 +25,9 @@ replication, so the replication theory's canonical form decides its static theor
 - Busi, Gabbrielli and Zavattaro (2009), "On the expressive power of recursion, replication and iteration in process
   calculi", Mathematical Structures in Computer Science 19(6)
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredProgramReduction
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptChecking
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredOrigins
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredProgramReduction
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptChecking
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredOrigins
 
 /-!
 # Endpoint-image comparison with the independent scoped execution judgment
@@ -12,6 +14,9 @@ original valid firing, its selected authored ordinal and its exact endpoints.
 The image records endpoint existence; the separate event family retains the
 whole receipt and the independently selected native schema view.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

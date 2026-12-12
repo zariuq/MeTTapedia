@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.StaticAdmission
-import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
-import Mettapedia.Languages.Agda.Structural.StaticTypeEquivalence
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticAdmission
+public import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
+public import Mettapedia.Languages.Agda.Structural.StaticTypeEquivalence
 
 /-!
 # Shared derived operations on structural static evidence
@@ -14,6 +16,9 @@ conversion injectivity, normalization or preservation result is a field.
 The derived operations construct explicit trees. Changing a context declaration
 uses identity on raw terms but a nontrivial conversion at its newest variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

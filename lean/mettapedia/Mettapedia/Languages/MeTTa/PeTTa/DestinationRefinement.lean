@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
 
 /-!
 # Binding refinement in the occurrence-wise Destination owner
@@ -8,6 +10,9 @@ Bindings are constraints: a later record refines an earlier record when
 every later solution is an earlier solution. This permits retained and
 copied caller presentations without assuming literal list equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

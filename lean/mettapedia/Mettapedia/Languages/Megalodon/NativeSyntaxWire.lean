@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Megalodon syntax over ordinary CeTTa data
@@ -8,6 +10,8 @@ These codecs preserve every Mathdata type, term and proof constructor.
 They are independent of a MeTTa dialect or Prime foundation. Decoding
 constructs untrusted syntax; it does not grant proof or import authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

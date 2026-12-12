@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ArgumentRenderingMachine
-import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+module
+
+public import Mettapedia.Languages.HOLLight.ArgumentRenderingMachine
+public import Mettapedia.GSLT.LanguageDef.CertificateDataTraversal
+
+@[expose] public section
 
 /-!
 # Executed naming of original HOL data arguments
@@ -221,7 +225,9 @@ noncomputable def dataRun (value : Data) (input pending output result : List Alp
       have left := ihFirst (encodeData second ++ input) (0 :: pending) (4 :: output) (some 4)
       have right := ihSecond input pending ((encodeData first).reverse ++ 4 :: output) (some 2)
       have a := EvalsToInTime.trans _ 1 1 _ _ _ enter header
-      have b := EvalsToInTime.trans _ 2 _ _ _ _ a (by simpa [List.append_assoc] using left)
+      have b := EvalsToInTime.trans _ 2 (dataCost first) _ _
+        (some (config (some .next) (some 2) (encodeData second ++ input) (0 :: pending)
+          ((encodeData first).reverse ++ 4 :: output) result)) a (by simpa [List.append_assoc] using left)
       have all := EvalsToInTime.trans _ _ _ _ _ _ b right
       convert all using 1
       all_goals simp [encodeData_pair, dataCost, List.reverse_append, List.reverse_cons, List.append_assoc]
@@ -375,7 +381,9 @@ noncomputable def outputs {term : DBTerm} {source : SourceTerm} (shape : Applica
   have final := StackMachineComposition.oneStep (next_empty (some 2) [] (encodeWith sourceTermCodec source).reverse)
   have endCheck := StackMachineComposition.oneStep (tail_empty (encodeWith sourceTermCodec source).reverse)
   have reverse := reverseRun (encodeWith sourceTermCodec source).reverse [] none
-  have first := EvalsToInTime.trans _ 1 _ _ _ _ begin (by simpa using walked)
+  have first := EvalsToInTime.trans _ 1 (termCost term) _ _
+    (some (config (some .next) (some 2) [] [] (encodeWith sourceTermCodec source).reverse []))
+    begin (by simpa using walked)
   have second := EvalsToInTime.trans _ _ 1 _ _ _ first final
   have third := EvalsToInTime.trans _ _ 1 _ _ _ second endCheck
   have all := EvalsToInTime.trans _ _ _ _ _ _ third reverse

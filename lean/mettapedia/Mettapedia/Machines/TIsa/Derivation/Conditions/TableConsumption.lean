@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswers
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableAnswers
 
 /-!
 # Counts and presence after a pure continuation
@@ -8,6 +10,9 @@ remainder once for that reply and multiplies by its multiplicity. Presence only 
 derivable reply whose remainder succeeds. Neither computation supplies a first answer or an
 ordered stream, and neither grants permission to publish a match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

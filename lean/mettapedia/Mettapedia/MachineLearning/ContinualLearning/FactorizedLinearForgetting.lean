@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Tactic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Tactic
 
 /-!
 # Parameterization-dependent forgetting in linear models
@@ -29,6 +31,8 @@ The theorem is about finite linear-quadratic dynamics.  It does not turn the
 paper's empirical monotonic-width observation into a universal theorem for
 nonlinear networks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

@@ -1,9 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalAdequacy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedNeedMachinePreservationExamples
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalAdequacy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedNeedMachinePreservationExamples
 
 /-! # Finite execution and admission controls -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace ScopedNeedNaturalSemantics

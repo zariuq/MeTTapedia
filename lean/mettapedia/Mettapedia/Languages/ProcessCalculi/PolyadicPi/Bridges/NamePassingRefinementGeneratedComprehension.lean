@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafComprehensionCertificates
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedLogicalContract
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafComprehensionCertificates
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedLogicalContract
 
 /-!
 # Generated comprehension values beside actual compiled prefixes
@@ -14,6 +16,9 @@ supplied rho execution prefix.
 This is a specification for the initial program interface. It supplies no
 dependent guest instruction or evidence action for the current runtime state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DefinitionalExpansionExamples
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DefinitionalExpansionExamples
+import all Init.Prelude
 
 /-!
 # Contextual preservation with real dependent consumers
@@ -12,6 +15,9 @@ dependent pair's type component, project its value, and compute in a binder
 domain. A negative signature preserves conversion classes but supplies a body
 of the wrong declared type, refuting preservation without body checking.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

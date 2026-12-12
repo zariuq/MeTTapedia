@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
 
 /-!
 # The finite observation bound of an authored GSOS presentation
@@ -9,6 +11,8 @@ argument values are retained separately. This theorem permits arbitrary
 action carriers; it is the boundary needed to distinguish finite-premise
 presentations from natural laws that test infinitely many input actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

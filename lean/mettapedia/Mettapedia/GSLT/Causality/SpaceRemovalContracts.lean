@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceInteraction
+module
+
+public import Mettapedia.GSLT.Causality.ResourceInteraction
 
 /-!
 # Removing from a space: what is removed, and what the removal answers
@@ -35,6 +37,8 @@ agree, and the count is `1` or `0` (`removeOne_eq_removeAll_of_nodup`, `removeAl
 * Without a rollback, a first removal that succeeded stays when the second fails, while removing the pair at
   once fails and changes nothing (`sequential_removal_not_atomic`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

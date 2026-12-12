@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafSetting
-import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafSetting
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
 
 /-!
 # Products with a program context in the operational classifier
@@ -10,6 +12,9 @@ projection of the product in the equation-context base. The cartesian lift
 proves the product universal property, including uniqueness of its event
 component. Thus subsequent binder comparisons apply at event-bearing stages.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -29,7 +34,7 @@ open Mettapedia.OSLF.Binding.IntrinsicScopedLocalActedClassifier
 variable {S : Signature} (R : List (LocalRule S))
 variable {M : List (MetaArity S)} (equations : List (EqAxiom S M))
 
-private theorem base_isHomLift {a b : Classifier R equations} (f : a ⟶ b) :
+theorem base_isHomLift {a b : Classifier R equations} (f : a ⟶ b) :
     IsHomLift (CoGrothendieck.forget (fibres R equations)) f.base f :=
   IsHomLift.map (CoGrothendieck.forget (fibres R equations)) f
 

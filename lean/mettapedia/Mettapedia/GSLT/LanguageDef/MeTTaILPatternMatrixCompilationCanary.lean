@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Transfer and mutation canary for MeTTaIL pattern-matrix compilation
@@ -18,6 +20,9 @@ therefore exercises the reusable compilation boundary rather than a private
 fixture representation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilationCanary
@@ -34,16 +39,16 @@ export Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation.Matrix
 
 end Matrix
 
-private def termType : TypeDecl := TypeDecl.plain "Term"
+def termType : TypeDecl := TypeDecl.plain "Term"
 
-private def parameter (name : String) : TermParam :=
+def parameter (name : String) : TermParam :=
   .simple name (.base termType.name)
 
-private def constructor (label : String) (parameters : List TermParam) :
+def constructor (label : String) (parameters : List TermParam) :
     GrammarRule :=
   { label, category := termType.name, params := parameters, syntaxPattern := [] }
 
-private def terms : List GrammarRule :=
+def terms : List GrammarRule :=
   [ constructor "Left" []
   , constructor "Right" []
   , constructor "Unknown" []
@@ -53,17 +58,17 @@ private def terms : List GrammarRule :=
   , constructor "Fallback" [parameter "left", parameter "right"]
   ]
 
-private def specificRule : RewriteRule :=
+def specificRule : RewriteRule :=
   RewriteRule.mk (bindings := none) "SpecificRule" [] []
     (.apply "Pair" [.apply "Left" [], .fvar "X"])
     (.apply "Specific" [.fvar "X"])
 
-private def repeatedRule : RewriteRule :=
+def repeatedRule : RewriteRule :=
   RewriteRule.mk (bindings := none) "RepeatedRule" [] []
     (.apply "Pair" [.fvar "X", .fvar "X"])
     (.apply "Same" [.fvar "X"])
 
-private def fallbackRule : RewriteRule :=
+def fallbackRule : RewriteRule :=
   RewriteRule.mk (bindings := none) "FallbackRule" [] []
     (.apply "Pair" [.fvar "X", .fvar "Y"])
     (.apply "Fallback" [.fvar "X", .fvar "Y"])
@@ -178,7 +183,7 @@ def validatedLanguage : ValidatedLanguageDef :=
 def validatedReorderedLanguage : ValidatedLanguageDef :=
   ⟨reorderedLanguage, reorderedLanguage_validate⟩
 
-private abbrev base : BasePremiseEvaluator :=
+abbrev base : BasePremiseEvaluator :=
   fun _ _ _ => []
 
 /-- Run the total generic compiler with the canonical syntactic rule
@@ -197,13 +202,13 @@ theorem run_eq_rewriteAt (definition : LanguageDef) (source : Pattern) :
   simpa [run] using
     (Matrix.compileLanguage_evalAll_eq_rewriteAt base definition 0 source)
 
-private def unequalPair : Pattern :=
+def unequalPair : Pattern :=
   .apply "Pair" [.apply "Left" [], .apply "Right" []]
 
-private def specificResult : Pattern :=
+def specificResult : Pattern :=
   .apply "Specific" [.apply "Right" []]
 
-private def fallbackResult : Pattern :=
+def fallbackResult : Pattern :=
   .apply "Fallback" [.apply "Left" [], .apply "Right" []]
 
 /-- Positive control: both successful reducts appear in authored order; the

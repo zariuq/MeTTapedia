@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
-import Mettapedia.TypeTheory.GuardEvidenceComprehension
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
+public import Mettapedia.TypeTheory.GuardEvidenceComprehension
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

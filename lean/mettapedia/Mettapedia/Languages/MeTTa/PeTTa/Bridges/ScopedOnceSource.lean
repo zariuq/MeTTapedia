@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedGuardSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedGuardSource
 
 /-! Complete literal first-witness execution in the captured-query profile.
 The raw operands and reached frame are retained at query entry. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

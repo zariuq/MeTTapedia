@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormInnerRow
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormInnerRow
 
 /-!
 # Nested wildcard boundary of normal-form admission
@@ -9,6 +11,8 @@ case remains accepted. The native normal-form probes accept the two nested
 cases, so this records a native matcher/admission gap rather than certifying
 that consumer from the model's correct behaviour.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

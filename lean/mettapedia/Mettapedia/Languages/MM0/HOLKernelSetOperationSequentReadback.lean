@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackCoherence
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackCoherence
 
 /-!
 # Exact ordered sequent readback for the maintained MM0 material profile
@@ -12,6 +14,9 @@ round-trips, and successful canonical reading has an exact native encoding.
 These are statement and representation results. Native proof acceptance and
 reconstruction of an ordinary source derivation remain separate judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelSetOperationReadback
@@ -110,7 +115,7 @@ def encodeSequent (references : HOLKernelSyntax.Symbol → Nat) {gamma : Ctx Uni
       (sequent.1.map (fun formula => holds references (encode references names depth formula))))
     (holds references (encode references names depth sequent.2))
 
-private def parseSequent (references : HOLKernelSyntax.Symbol → Nat) {gamma : Ctx Unit}
+def parseSequent (references : HOLKernelSyntax.Symbol → Nat) {gamma : Ctx Unit}
     (names : Names gamma) (depth : Nat) (formation : Preterm) : Preterm → Option (ScopedSequent gamma)
   | .app (.app (.term implication) antecedent) (.app (.term assertion) conclusion) => do
       if readHead references implication = some .im ∧ readHead references assertion = some .thm then

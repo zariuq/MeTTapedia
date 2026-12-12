@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Weighting.WeightTheory
-import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
-import Mathlib.Data.Multiset.Replicate
+module
+
+public import Mettapedia.GSLT.Weighting.WeightTheory
+public import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
+public import Mathlib.Data.Multiset.Replicate
 
 /-!
 # Funding actual weighted configurations
@@ -14,6 +16,8 @@ This presentation concerns supplied events at their actual representatives.
 Equation-invariant classification, a complete event catalogue and a concrete
 execution backend are separate admission conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

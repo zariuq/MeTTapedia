@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
-import Mettapedia.Languages.MeTTa.HE.TypeCheck
-import Mettapedia.Languages.MeTTa.HE.RawBindingKey
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
+public import Mettapedia.Languages.MeTTa.HE.TypeCheck
+public import Mettapedia.Languages.MeTTa.HE.RawBindingKey
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
 
 /-!
 # Covered singleton raw casts
@@ -12,6 +14,9 @@ the covered executable word, and the independent cast derivation. The two
 record presentations agree after removing repeated literal equality edges;
 this is not an assertion of equality of their raw record layouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

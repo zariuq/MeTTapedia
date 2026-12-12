@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
-import Mettapedia.GSLT.Dedukti.OrthogonalCheck
-import Mettapedia.Logic.Relation.NormalFormDecision
-import Mathlib.Data.List.GetD
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
+public import Mettapedia.GSLT.Dedukti.OrthogonalCheck
+public import Mettapedia.Logic.Relation.NormalFormDecision
+public import Mathlib.Data.List.GetD
 
 /-!
 # The intensional face: the declaration as a theory of the λΠ-calculus modulo rewriting
@@ -30,6 +32,8 @@ Positive examples: the translated rules of addition and of polymorphic `length` 
 the orthogonality test (`Examples.add_orthogonal`, `Examples.list_orthogonal`). Negative example:
 the translated overlapping rules do not (`Examples.overlap_not_orthogonal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelComparison
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapFunctorComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelComparison
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapFunctorComposition
 
 /-!
 # The whole generated compiler preserves the return-indexed category
@@ -11,6 +13,9 @@ source internal category with the name-indexed target category. Both chosen
 matching-pullback projections, arbitrary generalized matching edges and the
 inverse vertex and edge components are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

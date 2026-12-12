@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseControls
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerChildConditions
-import Mettapedia.Logic.HOL.IndexedPredicateInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseControls
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerChildConditions
+public import Mettapedia.Logic.HOL.IndexedPredicateInterpretation
 
 /-!
 # A genuine child-array model for original Cons premises
@@ -9,6 +11,9 @@ The source coding extends the generated Nil value at its active child and
 uses bottom at every inactive slot. The strengthened child predicate keeps
 both generated membership and the non-bottom motive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

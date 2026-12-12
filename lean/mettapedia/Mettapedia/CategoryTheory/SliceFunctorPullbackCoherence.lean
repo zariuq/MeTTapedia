@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.SliceFunctorPullbackComparison
-import Mettapedia.CategoryTheory.CanonicalSlicePullback
-import Mathlib.CategoryTheory.Functor.TwoSquare
+module
+
+public import Mettapedia.CategoryTheory.SliceFunctorPullbackComparison
+public import Mettapedia.CategoryTheory.CanonicalSlicePullback
+public import Mathlib.CategoryTheory.Functor.TwoSquare
 
 /-!
 # Coherent complete pullback comparisons
@@ -10,6 +12,8 @@ fixed by both projections. The resulting equations compare actual functor
 composition, identity, and pasting of base routes, retaining the complete
 display map. No chosen pullback objects are identified by assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

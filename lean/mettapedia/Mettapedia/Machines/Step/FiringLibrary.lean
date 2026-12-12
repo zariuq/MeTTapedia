@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Machines.Step.Firing
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Machines.Step.Firing
 
 /-!
 # The transform library's firing is a firing of the algebra
@@ -25,6 +27,8 @@ Positive example: `Controls.independent_takes_commute`.  Negative example:
 `Controls.one_copy_two_takes` (two takes of one stored copy are each valid and
 are not independent: the second does not validate after the first).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

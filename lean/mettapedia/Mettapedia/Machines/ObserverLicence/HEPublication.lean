@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ObserverLicence.HEProjection
+module
+
+public import Mettapedia.Machines.ObserverLicence.HEProjection
 
 /-!
 # A budgeted coordinator execution really publishes a preferred batch
@@ -8,6 +10,8 @@ services in the single-publication coordinator. Earlier readiness shortens
 the constructed schedule; ready publication spends no expansion unit. This
 supplies execution existence alongside the arbitrary-schedule safety law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

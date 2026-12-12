@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Indexed.Survival
-import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.Survival
+public import Mettapedia.CognitiveArchitecture.Agent.WellbeingObserverTransformationBoundary
 
 /-!
 # Shared appraisals are the view law
@@ -12,6 +14,9 @@ appraisals by observer-preserving maps and the collision no-go are derived
 from the general view law (`preserves_shared_appraisal_of_law`,
 `no_shared_appraisal_of_collision_of_law`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

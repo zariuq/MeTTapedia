@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpace
-import Mettapedia.MachineLearning.NeuralNetworks.WeightSpaceRelationEquivariance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpace
+public import Mettapedia.MachineLearning.NeuralNetworks.WeightSpaceRelationEquivariance
 
 /-!
 # Arbitrary-depth structural minimality in weight space
@@ -20,6 +22,8 @@ and column permutations from each rectangular grid; adjacent incidence then
 proves that the independently recovered permutations of every shared hidden
 layer are equal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

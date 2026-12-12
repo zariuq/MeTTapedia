@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Translation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Translation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
 
 /-!
 # The reflective calculus into the step: Gorla's criteria, one by one
@@ -52,6 +54,9 @@ and success sensitiveness too (`encodeRow_valid`), and is not homomorphic
 `nil_not_succeeds`); a process whose translation diverges, so that divergence reflection is not
 vacuous, is in `Divergence` (`encode_omega_diverges`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

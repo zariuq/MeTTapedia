@@ -1,4 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Depth-one Anderson gain and its nonlinear rate boundary
@@ -27,6 +29,8 @@ fixed point methods (but not in those converging quadratically)*,
 arXiv:1810.08455, Algorithm 2.1, equations (2.6), (3.27)--(3.28),
 Theorem 4.1, and Section 5.1.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

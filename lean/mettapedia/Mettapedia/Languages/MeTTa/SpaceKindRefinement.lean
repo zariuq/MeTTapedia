@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceKindContracts
-import Mathlib.Data.Finsupp.Order
-import Mathlib.Data.List.Rotate
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindContracts
+public import Mathlib.Data.Finsupp.Order
+public import Mathlib.Data.List.Rotate
 
 /-!
 # Occurrence-level refinement of space kinds: a kind specifies a behaviour, an engine refines it
@@ -62,6 +64,9 @@ in a separate layer (`OSLF.PathMap.HEBridge`), as `countedBag` does. The
 revisioned-world modules (`MeTTaRevisionedQueryBindEval`,
 `MeTTaFiniteRevisionedKernel`) likewise compare occurrence bags, not row order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

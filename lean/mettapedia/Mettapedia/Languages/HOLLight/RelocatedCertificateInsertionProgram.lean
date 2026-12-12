@@ -1,6 +1,13 @@
-import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
-import Mettapedia.Languages.HOLLight.EmittedCertificateInsertionProgram
-import Mettapedia.Languages.HOLLight.GraphRelocationEmissionProgram
+module
+
+public import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
+public import Mettapedia.Languages.HOLLight.EmittedCertificateInsertionProgram
+public import Mettapedia.Languages.HOLLight.GraphRelocationEmissionProgram
+public meta import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
+public meta import Mettapedia.Languages.HOLLight.EmittedCertificateInsertionProgram
+public meta import Mettapedia.Languages.HOLLight.GraphRelocationEmissionProgram
+@[expose] public section
+
 /-!
 # Original relocation, certificate parsing and chronological insertion instructions
 
@@ -168,7 +175,7 @@ def keyEquality : DecidableEq (target premiseCount internalCount block safe).K :
 local instance : DecidableEq (target premiseCount internalCount block safe).K:=keyEquality premiseCount internalCount block safe
 def registerEquality : DecidableEq (target premiseCount internalCount block safe).σ := by append_literal_equality
 open Lean Elab Tactic Meta in
-private partial def structuralLabelEquality (type : Expr) : MetaM Expr := do
+private meta partial def structuralLabelEquality (type : Expr) : MetaM Expr := do
   let type ← withTransparency .all (whnf type)
   match type.getAppFn.constName?,type.getAppArgs.toList with
   | some ``Option,[inner] => mkAppOptM ``Option.instDecidableEq #[some inner,some (← structuralLabelEquality inner)]
@@ -207,7 +214,7 @@ abbrev Key : Type := by
     goal.assign (← Lean.Meta.withTransparency .all (Lean.Meta.reduce expression false false true))
 def fixedKeys : List Key := by claim_program_keys
 open Lean Elab Tactic Meta in
-private partial def structuralKeyFiniteness (type : Expr) : MetaM Expr := do
+partial def structuralKeyFiniteness (type : Expr) : MetaM Expr := do
   let type ← withTransparency .all (whnf type)
   match type.getAppFn.constName?,type.getAppArgs.toList with
   | some ``Option,[inner] => mkAppOptM ``instFintypeOption #[some inner,some (← structuralKeyFiniteness inner)]
@@ -349,3 +356,5 @@ theorem prepared_completed_exact (receipts : List Mettapedia.Languages.HOLLight.
     (RelocatedCertificateInsertion.outputs internalCount block safe receipts payload roots base earlier aligned)
     period fuel completed
 end Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion.Program
+
+end

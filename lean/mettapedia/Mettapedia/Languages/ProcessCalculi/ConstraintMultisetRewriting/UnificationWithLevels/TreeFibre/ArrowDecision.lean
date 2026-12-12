@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ArrowSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ArrowSolver
 
 /-!
 # Equations between arrow codes: progress by shape and decision
@@ -12,6 +14,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Unificati
 * **Decided** (`arrows_decided`): on `InArrows`, the tree's driver reaches, at some budget and every larger one, a
   principal answer or a certified refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

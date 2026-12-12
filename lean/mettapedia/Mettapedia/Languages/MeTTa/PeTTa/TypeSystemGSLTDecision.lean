@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
 
 /-!
 # Decision semantics for the PeTTa guard system (four-valued,
@@ -28,6 +30,9 @@ completeness direction — `undetermined` implies genuine underivability —
 is the named next obligation of the correspondence arc, not claimed
 here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDecision
 
@@ -668,7 +673,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
 
-private def canaryUnionProof : RawProof :=
+def canaryUnionProof : RawProof :=
   .node
     { ruleId := TypeSystemGSLT.ruleId "has-type-union"
       arguments := [vNum, tNum, tCons tNum tNil] }

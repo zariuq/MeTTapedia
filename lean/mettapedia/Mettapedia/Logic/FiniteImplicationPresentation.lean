@@ -1,13 +1,17 @@
-import Mettapedia.Logic.FiniteHornClosureCharacterization
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.Logic.FiniteHornClosureCharacterization
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Card
 
 /-! A finite explicit implication table presents every closure response on
 a finite carrier. Rule premises are finite sets; execution still uses the
 independently defined derivation trees. This construction claims existence,
 not a small basis or an efficient way to discover unknown responses. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

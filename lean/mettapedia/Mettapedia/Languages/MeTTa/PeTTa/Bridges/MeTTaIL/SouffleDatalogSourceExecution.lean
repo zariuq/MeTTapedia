@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendMeaning
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSourceExact
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendMeaning
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSourceExact
 
 /-! Selected ordinary-source packets and admitted preparation compose with
 the retained MeTTa loop. Completed facts preserve and reflect the authored
 source projection and independent literal/name meaning. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

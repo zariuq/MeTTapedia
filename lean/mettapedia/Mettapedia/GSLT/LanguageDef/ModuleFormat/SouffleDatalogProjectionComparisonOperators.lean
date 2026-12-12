@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
 
 /-! Structural compilation of the six declared comparison operators.
 Operands are retained in order; evaluating comparisons is a separate layer. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

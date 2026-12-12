@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PartialStructuralObservers
-import Mettapedia.OSLF.Framework.ObserverReconstruction
+module
+
+public import Mettapedia.OSLF.Framework.PartialStructuralObservers
+public import Mettapedia.OSLF.Framework.ObserverReconstruction
 
 /-!
 # Actual administrative firings of the labelled instrument calculus
@@ -14,6 +16,9 @@ Reflection of arbitrary runtime responses additionally uses the independently
 defined observer setting. In particular, freshness alone does not license
 reflection in the presence of authored interference.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
-import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
+public import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
 
 /-!
 # Whole-context binder bodies in the clone presheaf model
@@ -10,6 +12,9 @@ the result-sort program representable. The equivalence below applies to every
 multisorted binding clone, including the equation quotient, and does not
 identify an operational step with an equation of programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,7 @@ universe u
 
 variable {S : Signature}
 
-private abbrev CloneContext (A : BindingCloneAlgebra.Algebra.{u} S) :=
+protected abbrev CloneContext (A : BindingCloneAlgebra.Algebra.{u} S) :=
   ContextObject A.substitution.toClone
 
 /-- The representable for an entire ordered binder context. -/
@@ -33,8 +38,8 @@ def binders (A : BindingCloneAlgebra.Algebra.{u} S) (scope : Ctx S) :
     Base A ⥤ Type u :=
   yoneda.obj (ContextObject.ofList A.substitution.toClone scope)
 
-private def bodyToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
-    (context : CloneContext A) (scope : Ctx S) (result : S.Srt)
+def bodyToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
+    (context : MultiBinderPresheaf.CloneContext A) (scope : Ctx S) (result : S.Srt)
     (body : Mettapedia.GSLT.LanguageDef.MultiSortedClone.concat A.substitution.toClone
         (ContextObject.ofList A.substitution.toClone scope) context ⟶
       ContextObject.ofList A.substitution.toClone [result]) :
@@ -70,8 +75,8 @@ private def bodyToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
           argument environment ≫ body)
     rw [pairNaturality, Category.assoc]
 
-private def tensorNatToBody (A : BindingCloneAlgebra.Algebra.{u} S)
-    (context : CloneContext A) (scope : Ctx S) (result : S.Srt)
+def tensorNatToBody (A : BindingCloneAlgebra.Algebra.{u} S)
+    (context : MultiBinderPresheaf.CloneContext A) (scope : Ctx S) (result : S.Srt)
     (operation : (binders A scope ⊗ yoneda.obj context) ⟶ programs A result) :
     Mettapedia.GSLT.LanguageDef.MultiSortedClone.concat A.substitution.toClone
         (ContextObject.ofList A.substitution.toClone scope) context ⟶
@@ -85,7 +90,7 @@ private def tensorNatToBody (A : BindingCloneAlgebra.Algebra.{u} S)
 /-- A function of a whole binder context is exactly one semantic body in
 that context, naturally in its ambient variables. -/
 def scopedBodyEquiv (A : BindingCloneAlgebra.Algebra.{u} S)
-    (context : CloneContext A) (scope : Ctx S) (result : S.Srt) :
+    (context : MultiBinderPresheaf.CloneContext A) (scope : Ctx S) (result : S.Srt) :
     ((binders A scope).functorHom (programs A result)).obj
         (Opposite.op context) ≃
       A.substitution.Carrier (scope ++ context.context) result :=
@@ -156,7 +161,7 @@ def scopedBodyEquiv (A : BindingCloneAlgebra.Algebra.{u} S)
 /-- Extend an ambient substitution past a whole binder context while
 preserving every binder projection. -/
 def extendScope (A : BindingCloneAlgebra.Algebra.{u} S)
-    (scope : Ctx S) {first last : CloneContext A}
+    (scope : Ctx S) {first last : MultiBinderPresheaf.CloneContext A}
     (f : first ⟶ last) :
     Mettapedia.GSLT.LanguageDef.MultiSortedClone.concat A.substitution.toClone
         (ContextObject.ofList A.substitution.toClone scope) first ⟶
@@ -170,7 +175,7 @@ def extendScope (A : BindingCloneAlgebra.Algebra.{u} S)
 
 @[simp] theorem extendScope_fst
     (A : BindingCloneAlgebra.Algebra.{u} S) (scope : Ctx S)
-    {first last : CloneContext A} (f : first ⟶ last) :
+    {first last : MultiBinderPresheaf.CloneContext A} (f : first ⟶ last) :
     extendScope A scope f ≫
         Mettapedia.GSLT.LanguageDef.MultiSortedClone.fstProjection
           A.substitution.toClone
@@ -183,7 +188,7 @@ def extendScope (A : BindingCloneAlgebra.Algebra.{u} S)
 
 @[simp] theorem extendScope_snd
     (A : BindingCloneAlgebra.Algebra.{u} S) (scope : Ctx S)
-    {first last : CloneContext A} (f : first ⟶ last) :
+    {first last : MultiBinderPresheaf.CloneContext A} (f : first ⟶ last) :
     extendScope A scope f ≫
         Mettapedia.GSLT.LanguageDef.MultiSortedClone.sndProjection
           A.substitution.toClone
@@ -196,7 +201,7 @@ def extendScope (A : BindingCloneAlgebra.Algebra.{u} S)
 
 @[simp] theorem extendScope_id
     (A : BindingCloneAlgebra.Algebra.{u} S) (scope : Ctx S)
-    (context : CloneContext A) :
+    (context : MultiBinderPresheaf.CloneContext A) :
     extendScope A scope (𝟙 context) =
       𝟙 (Mettapedia.GSLT.LanguageDef.MultiSortedClone.concat
         A.substitution.toClone
@@ -210,7 +215,7 @@ def extendScope (A : BindingCloneAlgebra.Algebra.{u} S)
 
 @[simp] theorem extendScope_comp
     (A : BindingCloneAlgebra.Algebra.{u} S) (scope : Ctx S)
-    {first middle last : CloneContext A}
+    {first middle last : MultiBinderPresheaf.CloneContext A}
     (f : first ⟶ middle) (g : middle ⟶ last) :
     extendScope A scope (f ≫ g) =
       extendScope A scope f ≫ extendScope A scope g := by
@@ -228,7 +233,7 @@ def extendScope (A : BindingCloneAlgebra.Algebra.{u} S)
 
 /-- Read the function at the context extended by all its bound variables. -/
 theorem scopedBodyEquiv_apply (A : BindingCloneAlgebra.Algebra.{u} S)
-    (context : CloneContext A) (scope : Ctx S) (result : S.Srt)
+    (context : MultiBinderPresheaf.CloneContext A) (scope : Ctx S) (result : S.Srt)
     (function : ((binders A scope).functorHom (programs A result)).obj
       (Opposite.op context)) :
     scopedBodyEquiv A context scope result function =
@@ -365,7 +370,7 @@ def scopedBodiesIso (A : BindingCloneAlgebra.Algebra.{u} S)
 substitution past an ordered binder context. -/
 theorem map_extendScope {A B : BindingCloneAlgebra.Algebra.{u} S}
     (h : FreeBindingClone.Hom A B) (scope : Ctx S)
-    {first last : CloneContext A} (f : first ⟶ last) :
+    {first last : MultiBinderPresheaf.CloneContext A} (f : first ⟶ last) :
     h.toCloneTranslation.contextFunctor.map (extendScope A scope f) =
       extendScope B scope (h.toCloneTranslation.contextFunctor.map f) := by
   unfold extendScope
@@ -379,7 +384,7 @@ theorem map_extendScope {A B : BindingCloneAlgebra.Algebra.{u} S}
 ambient substitution, including the locally bound variables. -/
 theorem map_scoped_substitute {A B : BindingCloneAlgebra.Algebra.{u} S}
     (h : FreeBindingClone.Hom A B) (scope : Ctx S)
-    {first last : CloneContext A} (f : first ⟶ last)
+    {first last : MultiBinderPresheaf.CloneContext A} (f : first ⟶ last)
     {result : S.Srt} (body : A.substitution.Carrier
       (scope ++ last.context) result) :
     h.raw.map (A.substitution.toClone.substitute body (extendScope A scope f)) =
@@ -424,7 +429,7 @@ def mapScopedFunctions {A B : BindingCloneAlgebra.Algebra.{u} S}
 body, at every context and for every ordered local binder list. -/
 theorem mapScopedFunctions_body {A B : BindingCloneAlgebra.Algebra.{u} S}
     (h : FreeBindingClone.Hom A B) (scope : Ctx S) (result : S.Srt)
-    (context : CloneContext A)
+    (context : MultiBinderPresheaf.CloneContext A)
     (function : ((binders A scope).functorHom (programs A result)).obj
       (Opposite.op context)) :
     scopedBodyEquiv B
@@ -439,7 +444,7 @@ theorem mapScopedFunctions_body {A B : BindingCloneAlgebra.Algebra.{u} S}
 /-- Identity interpretation fixes every contextual function, not only its
 represented body. -/
 theorem mapScopedFunctions_id (A : BindingCloneAlgebra.Algebra.{u} S)
-    (scope : Ctx S) (result : S.Srt) (context : CloneContext A)
+    (scope : Ctx S) (result : S.Srt) (context : MultiBinderPresheaf.CloneContext A)
     (function : ((binders A scope).functorHom (programs A result)).obj
       (Opposite.op context)) :
     ((mapScopedFunctions (FreeBindingClone.Hom.id A) scope result).app
@@ -455,7 +460,7 @@ theorem mapScopedFunctions_comp
     {A B C : BindingCloneAlgebra.Algebra.{u} S}
     (first : FreeBindingClone.Hom A B)
     (second : FreeBindingClone.Hom B C)
-    (scope : Ctx S) (result : S.Srt) (context : CloneContext A)
+    (scope : Ctx S) (result : S.Srt) (context : MultiBinderPresheaf.CloneContext A)
     (function : ((binders A scope).functorHom (programs A result)).obj
       (Opposite.op context)) :
     ((mapScopedFunctions (FreeBindingClone.Hom.comp first second)

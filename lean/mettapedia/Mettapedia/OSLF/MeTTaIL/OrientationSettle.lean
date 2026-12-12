@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationAuthored
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationAuthored
 
 /-!
 # Settling is idempotent
@@ -18,6 +20,8 @@ before settling changes nothing after normalizing again, when every action coeff
 decoration, and the values agree in `G ∗ F(V)`; on any other body the action depends on the coefficient's
 element alone (`frameAct_congr`) and respects the normal form of the body (`frameAct_normal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

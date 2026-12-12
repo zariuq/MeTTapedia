@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorEncoding
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorEncoding
 
 /-!
 # Substitution for typed constructor payloads
@@ -7,6 +9,8 @@ Substitution acts on every data field and commutes with handler application,
 unused-handler abstraction and constructor encoding. These laws apply under
 arbitrary typed contexts and support retained beta proofs for generated guards.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

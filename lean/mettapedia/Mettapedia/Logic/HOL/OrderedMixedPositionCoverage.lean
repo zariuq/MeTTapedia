@@ -1,9 +1,11 @@
-import Mettapedia.Logic.HOL.MixedPositionCoverage
-import Mettapedia.Logic.HOL.OrderedPositionFunctionality
-import Mettapedia.Logic.HOL.OrderedPositionConversion
-import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
-import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
-import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
+module
+
+public import Mettapedia.Logic.HOL.MixedPositionCoverage
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionality
+public import Mettapedia.Logic.HOL.OrderedPositionConversion
+public import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
+public import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
+public import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
 
 /-!
 # Coverage supplied by the actual ordered-position compiler
@@ -12,6 +14,9 @@ The three segments are a leading child, a length-indexed vector segment and
 a trailing child. Their index labels may differ. Source field telescopes and
 allowed-field predicates remain explicit in the original constructor guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

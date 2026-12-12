@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
 
 /-!
 # Levin/Hutter Enumeration Theorem (Lower-Semicomputable Semimeasures)
@@ -18,6 +20,8 @@ The construction follows the same pattern as the prefix-measure enumeration:
 extract `Nat.Partrec.Code` from a dyadic witness and choose the unique semimeasure
 realized by that code.
 -/
+
+@[expose] public section
 
 noncomputable section
 

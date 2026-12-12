@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.Reduction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
-import Mettapedia.OSLF.Syntax.PositionEnumeration
+module
+
+public import Mettapedia.Languages.Agda.Structural.Reduction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
 
 /-!
 # Local rule data for elimination-spine computation
@@ -9,6 +11,9 @@ Each rule declares only its own parameters. The beta body has one term
 argument; the remaining spine is a separate parameter. Computation uses
 metavariable application supplied by the generic binding signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

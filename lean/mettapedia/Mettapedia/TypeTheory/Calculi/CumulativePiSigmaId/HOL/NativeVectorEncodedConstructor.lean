@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.RawVectorConstructors
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorConstructorProjections
-import Mettapedia.Logic.HOL.ProofSyntaxAppend
+module
+
+public import Mettapedia.Logic.HOL.RawVectorConstructors
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorConstructorProjections
+public import Mettapedia.Logic.HOL.ProofSyntaxAppend
 
 /-!
 # Original Vec rows over an encoded recursive-space constructor
@@ -11,6 +13,9 @@ their equations feed the existing row producer. The remaining commitments
 are choice instances, natural recursion instances and raw-constructor field
 injectivity; no Vec-specific projection or injectivity law is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

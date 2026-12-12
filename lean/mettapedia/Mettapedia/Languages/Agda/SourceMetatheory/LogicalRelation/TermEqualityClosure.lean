@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.TypeEqualityClosure
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.TypeEqualityClosure
 
 /-!
 Semantic term equality has reducible endpoints and is symmetric/transitive.
@@ -6,6 +8,8 @@ Pi comparisons can be transferred to the original function terms by typed
 head expansion. No normality is presumed for the intermediate paths stored
 in the Pi equality clause.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

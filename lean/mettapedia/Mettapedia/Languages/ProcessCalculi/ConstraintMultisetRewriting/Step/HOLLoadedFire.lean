@@ -1,7 +1,18 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFireBody
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFireBody
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFireBody
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedDisjunction
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
+import all Mettapedia.Languages.HOLLight.ExactReadbackCache
 /-! # Meaning of the actual loaded occurrence-update definition -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

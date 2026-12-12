@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceRelabeling
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleTraversal
-import Mettapedia.OSLF.Syntax.ContextualFamilyABTInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceRelabeling
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleTraversal
+public import Mettapedia.OSLF.Syntax.ContextualFamilyABTInstantiation
 
 /-! # Physical preparation of fresh stored-schema views
 
@@ -11,6 +13,8 @@ captures retain their shared identities. The computed views agree with the
 actual contextual occurrence preparation, including every rule position.
 Permission and execution policy are separate from this preparation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

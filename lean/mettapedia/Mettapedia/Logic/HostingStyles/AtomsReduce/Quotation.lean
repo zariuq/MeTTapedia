@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Statics
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Rules
-import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Statics
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Rules
+public import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
 
 /-!
 # Quotation in the candidate: sealed against reduction, released by dropping
@@ -46,6 +48,9 @@ abstraction whose body drops a quotation that mentions the bound variable
 reduces, by beta and then by release, to the quoted atom with the argument in
 place of the variable (`substitution_enters_quotation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.SourceSyntax
-import Mettapedia.Machines.TIsa.Typing
-import Mettapedia.Machines.TIsa.Continuation
+module
+
+public import Mettapedia.Machines.TIsa.SourceSyntax
+public import Mettapedia.Machines.TIsa.Typing
+public import Mettapedia.Machines.TIsa.Continuation
 
 /-!
 # t-ISA scalar instructions as finite transform effects
@@ -15,6 +17,9 @@ Invalid-input recipes preserve every data cell and transfer the existing
 control token to the supplied invalid-input handler. The handler's status
 writes, static admission and concrete native templates have separate proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -239,7 +244,7 @@ theorem alias_fires :
 theorem memory_needs_its_resource_lowering :
     (lower? (.load .u64 .word64 0 1 2 0)).isNone = true := by decide
 
-private def invalidBooleanState : Control.Location Reg → Word
+def invalidBooleanState : Control.Location Reg → Word
   | .inl _ => 11
   | .inr register => if register = 2 then 2 else 77
 

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.OptionBounds
+module
+
+public import Mettapedia.SetTheory.Surreal.OptionBounds
 
 /-!
 # A number is the average of its bracket
@@ -41,6 +43,8 @@ recurse on. There the missing bound is supplied by `ofNat_succ_le_of_lt`:
 integer addition law. The mirror case is `-ofNat k`, which has no left
 options.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

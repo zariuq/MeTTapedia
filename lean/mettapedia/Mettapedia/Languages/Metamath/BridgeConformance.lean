@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.GroundedSemantics
-import Mettapedia.Languages.Metamath.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
+module
+
+public import Mettapedia.Languages.Metamath.GroundedSemantics
+public import Mettapedia.Languages.Metamath.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-!
 # Metamath Bridge Conformance Checks
@@ -8,6 +10,8 @@ import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 These checks assert that mettapedia's Metamath bridge wrappers preserve the
 same acceptance/error/step behavior as direct `mm-lean4` entrypoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.BridgeConformance
 

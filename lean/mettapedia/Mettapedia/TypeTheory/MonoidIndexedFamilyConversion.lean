@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ConversionDecisionComparison
-import Mettapedia.UniversalAlgebra.Instances.FreeMonoidNormalization
+module
+
+public import Mettapedia.TypeTheory.ConversionDecisionComparison
+public import Mettapedia.UniversalAlgebra.Instances.FreeMonoidNormalization
 
 /-!
 # Conversion for types indexed by free-monoid expressions
@@ -22,6 +24,8 @@ The fragment is a conversion laboratory, not a proposed complete dependent
 type theory.  In particular it selects no universe, identity, effect, or
 surface-language policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

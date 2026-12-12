@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: resolveCompileAliases_aliasPairs, AliasLedgerAgrees.resolveBoth,
   compileSuperposeBranches_alias_resolution_sound
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFinalization
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFinalization
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypedSharedResultAdequacy
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerAliasFinalizationAdequacy
 

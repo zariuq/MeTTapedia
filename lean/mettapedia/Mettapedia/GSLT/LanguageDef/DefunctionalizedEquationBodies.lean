@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContinuationArenaBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuationArenaBridge
 
 /-!
 # Equation bodies compiled to first-order resume frames
@@ -72,6 +74,8 @@ continuation over a conditional (`normBind`) costs code size, not meaning; a
 native compiler would share it through a join point.  This is a model of the
 compiler and machine, not a verified translation of CeTTa's C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

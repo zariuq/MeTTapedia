@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataRecipe
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataRecipe
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
 
 /-!
 # Pending constructor equations through actual local source steps
@@ -12,6 +14,9 @@ equation. At the saved suffix, no debt remains and the reached read follows.
 This local source component does not claim native plan adequacy or replace
 the owned scope dispatcher with another evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

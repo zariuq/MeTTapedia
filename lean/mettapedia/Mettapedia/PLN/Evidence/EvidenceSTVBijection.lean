@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.EvidenceIntuitionisticProbability
-import KnuthSkilling.Core.Basic
-import Mathlib.Data.ENNReal.Inv
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.EvidenceIntuitionisticProbability
+public import KnuthSkilling.Core.Basic
+public import Mathlib.Data.ENNReal.Inv
 
 /-!
 # BinaryEvidence ↔ SimpleTruthValue Bijection
@@ -27,6 +29,8 @@ BinaryEvidence (n⁺, n⁻)  ←——bijection——→  (strength s, confidenc
 
 When you project to strength alone, you lose the "how much evidence" information.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.EvidenceSTVBijection
 

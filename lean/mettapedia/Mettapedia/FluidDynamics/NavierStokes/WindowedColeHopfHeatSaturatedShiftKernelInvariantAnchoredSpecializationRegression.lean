@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantAnchoredSpecialization
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantAnchoredSpecialization
 
 /-!
 # Regression Tests for Componentwise Anchored Specialization of the Invariant Saturated Shift-Kernel Exactness Theorem
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

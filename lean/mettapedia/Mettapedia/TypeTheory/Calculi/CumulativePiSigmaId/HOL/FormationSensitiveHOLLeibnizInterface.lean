@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizZFSetInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizZFSetInterpretation
 
 /-!
 # An alternative native presentation of HOL equality
@@ -13,6 +15,9 @@ The retained source comparison and its Henkin/set interpretation justify
 comparing these presentations. They do not by themselves provide a model
 of arbitrary native terms or complete proof compilation in this signature.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

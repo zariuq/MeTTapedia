@@ -11,7 +11,7 @@ checks just its declared earlier references and the code at its own position.
 The checked equations compose to a witness for chronological replay.
 -/
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 

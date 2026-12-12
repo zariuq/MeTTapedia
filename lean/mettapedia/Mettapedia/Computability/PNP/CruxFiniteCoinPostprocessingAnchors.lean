@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsCore
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsPostprocessedSide
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsObstructions
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsRetained
+module
+
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsCore
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsPostprocessedSide
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsObstructions
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsRetained
 
 /-!
 # PNP finite-coin postprocessing anchors

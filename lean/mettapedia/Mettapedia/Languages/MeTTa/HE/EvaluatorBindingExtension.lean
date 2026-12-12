@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 

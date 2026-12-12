@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Admission normal forms: the rewrite system and its termination
@@ -67,6 +70,8 @@ This file proves `step_decreases` (each step lowers the measure `μ`) and
 `step_wellFounded` (no infinite rewriting, in any order).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.AdmissionRewriting
@@ -77,19 +82,22 @@ inductive Sym
   | fls
   | emp
   | other (n : ℕ)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionRewriting.Sym
 
 /-- Literals: integers and symbols. -/
 inductive Lit
   | int (n : ℤ)
   | sym (s : Sym)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionRewriting.Lit
 
 /-- A branch pattern: a binding variable, or a literal. -/
 inductive Pat
   | bind
   | lit (l : Lit)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionRewriting.Pat
 
 /-- Heads of strict calls. -/
 inductive Name
@@ -99,14 +107,16 @@ inductive Name
   | lt
   | le
   | user (n : ℕ)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionRewriting.Name
 
 /-- The list iterators. -/
 inductive Iter
   | foldl
   | map
   | filter
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionRewriting.Iter
 
 /-- The variables an iterator's body form binds. -/
 def Iter.binders : Iter → ℕ

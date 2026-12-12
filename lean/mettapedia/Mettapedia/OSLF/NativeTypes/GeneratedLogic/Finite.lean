@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
 
 /-!
 # Deciding generated formulas on a finite structure
@@ -19,6 +21,9 @@ carrier has entries, since each round that changes the predicate changes how man
 the structure. Evaluation is structural recursion over finite lists, so the kernel decides the verdicts
 of a concrete finite structure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceTable
-import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceTable
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceTable
+public import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+public meta import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
 
 /-! # Forward exchange with an open continuation
 
@@ -7,6 +11,9 @@ The generated contraction is retrieved by its actual emitted name. A loose
 outer index tests extending the ambient context while swapping the two nearer
 binders. Removing the guest declaration exhibits the mistaken capture result.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.Controls
 open Mettapedia.OSLF.MeTTaIL

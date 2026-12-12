@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
-import Mettapedia.Languages.MM0.Kernel.DerivedTheoremExtension
-import Mettapedia.Languages.MM0.Kernel.ProofExtension
-import Mettapedia.Languages.MM0.RuleModuleBindings
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
+public import Mettapedia.Languages.MM0.Kernel.DerivedTheoremExtension
+public import Mettapedia.Languages.MM0.Kernel.ProofExtension
+public import Mettapedia.Languages.MM0.RuleModuleBindings
 
 /-!
 # Soundness of Typed Holes (`thy.admit-hole`, `thy.fill-hole`, `MMB_PROOF_SORRY`) in MM0
@@ -27,6 +29,9 @@ This file proves the soundness of hole-aware checking in `MM0Kernel.module`:
    Single-hole discharge, 2-step acyclic fill chain, dummy-threaded inline `Sorry` cut,
    and refusal of circular self-fills.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -240,10 +245,10 @@ theorem fillHoleGuard_ok_iff (h : Nat) (resolvedHs : IdSet) :
 
 section Examples
 
-private def exDecl : TheoremDecl := ⟨[.bound 0], [.var 0], .var 0⟩
-private def exSig : TermSignature := fun _ => none
-private def exDefs : Definition.Signature := fun _ => none
-private def exBase : TheoremSignature := fun _ => none
+def exDecl : TheoremDecl := ⟨[.bound 0], [.var 0], .var 0⟩
+def exSig : TermSignature := fun _ => none
+def exDefs : Definition.Signature := fun _ => none
+def exBase : TheoremSignature := fun _ => none
 
 private theorem ex_base_derives :
     Derives exSig exDefs exBase exDecl.arguments exDecl.hypotheses exDecl.conclusion :=

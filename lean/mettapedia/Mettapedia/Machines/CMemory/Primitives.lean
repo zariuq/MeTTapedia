@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.Block
-import Mettapedia.GSLT.Logic.AbstractSeparationLogic
+module
+
+public import Mettapedia.Machines.CMemory.Block
+public import Mettapedia.GSLT.Logic.AbstractSeparationLogic
 
 /-!
 # The C memory primitives as local actions
@@ -40,6 +42,8 @@ state well formed (`act_wellFormed`), and every load and store that is defined
 there lands inside a live block (`load_lands_in_live_block`,
 `store_lands_in_live_block`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

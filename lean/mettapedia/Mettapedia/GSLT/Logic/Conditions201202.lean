@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Logic.RhoBagReactiveSystem
-import Mettapedia.GSLT.Logic.ParallelLeastEnablerFails
-import Mettapedia.GSLT.Logic.TypeIPOContextCongruenceControls
+module
+
+public import Mettapedia.GSLT.Logic.RhoBagReactiveSystem
+public import Mettapedia.GSLT.Logic.ParallelLeastEnablerFails
+public import Mettapedia.GSLT.Logic.TypeIPOContextCongruenceControls
+
+@[expose] public section
 
 /-!
 # Conditions 20.1 and 20.2 on rho's closed COMM/parallel-bag presentation
@@ -196,3 +200,5 @@ theorem everyContext_not_leastEnablerComposes :
 #print axioms everyContext_not_leastEnablerComposes
 
 end Mettapedia.GSLT.Conditions201202
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SubjectReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SubjectReduction
 
 /-!
 # Executable bidirectional checking for the regular two-sort kernel
@@ -7,6 +9,9 @@ Synthesis and checking below consume the exact accessibility normalizer.  The
 returned typing derivations are theorem-layer fields and erase; ordinary
 execution supplies only a context, term, and (for checking) expected type.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

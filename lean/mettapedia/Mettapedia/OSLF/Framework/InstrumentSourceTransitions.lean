@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentSourceFilling
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentSourceFilling
 
 /-!
 # Exact proper-reaction comparison at actual source context labels
@@ -10,6 +12,8 @@ reconstruct reaction contexts; a hereditary source-purity invariant excludes
 administrative reactions. Neither result assumes injective ground action or
 infers interactive adequacy solely from fresh observer names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

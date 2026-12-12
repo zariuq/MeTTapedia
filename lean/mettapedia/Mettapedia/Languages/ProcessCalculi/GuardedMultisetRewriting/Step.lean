@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceSemantics
 
 /-!
 # The step of the guarded rewriting calculus: the two-line law
@@ -35,6 +37,8 @@ A transform's sources bind their variables one after another (`TermLayer.Step`).
 uses one substitution. `stepChain_iff` says they agree: a chain of per-pattern steps from the empty
 substitution ends exactly at the substitutions that solve every pattern and bind nothing else.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

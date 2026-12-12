@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 Kernel-checked semantics for the exact multilinear case-split engine.
@@ -8,6 +10,8 @@ proved sound here over characteristic-zero fields.  A separate finite-DAG
 checker can therefore replay large memoized traces without trusting Python or
 the search strategy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.Certificate.Multilinear
 

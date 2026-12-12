@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax

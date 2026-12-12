@@ -1,11 +1,16 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.AttemptIdentity
-import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.AttemptIdentity
+public import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
 
 /-! A persisted reservation and a one-use local dispatch permit are different
 objects. This model counts grants, not external effects. Its validity argument
 is supplied by checking the current ledger owner, generation and active phase.
 Restart invalidates old permits; it does not manufacture a fresh reservation. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.ErrorBoundaryContracts.DispatchPermit
 

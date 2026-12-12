@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
-import Mettapedia.Languages.MM0.ServiceInferenceCache
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
+public import Mettapedia.Languages.MM0.ServiceInferenceCache
 
 /-!
 # Declaration lookup in the retained MM0 source
@@ -8,6 +10,9 @@ Private tables store ordinary indexed rows. The source distinguishes no
 match, one match and repeated matches; equal repeated values remain repeated
 observations. Lookup is read-only and does not itself authorize a declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,13 +52,13 @@ def queryAnswer : List Atom → Atom
   | [value] => ListAccess.optionValue (some value)
   | _ :: _ :: _ => .symbol "MM0:Malformed"
 
-private def environment (handle : Handle) (index : Nat) : Subst :=
+def environment (handle : Handle) (index : Nat) : Subst :=
   [("key", natural index), ("table", tableValue handle)]
 
 private def tableEnvironment (handle : Handle) (index : Nat) : Subst :=
   ("space", handleValue handle) :: environment handle index
 
-private def equation : SpaceSemantics.Equation := dataSource.program.equations[5]'(by decide)
+def equation : SpaceSemantics.Equation := dataSource.program.equations[5]'(by decide)
 
 private def declarationEquation : SpaceSemantics.Equation :=
   dataSource.program.equations[7]'(by decide)
@@ -324,7 +329,7 @@ appends an indexed row to the existing space and returns the same capability.
 This operation alone permits duplicates; authorization belongs to admission.
 -/
 
-private def publishEquation : SpaceSemantics.Equation :=
+def publishEquation : SpaceSemantics.Equation :=
   dataSource.program.equations[4]'(by decide)
 
 private def publishCases : SpaceSemantics.Cases :=
@@ -335,7 +340,7 @@ private def publishCases : SpaceSemantics.Cases :=
 private def publishListBody : Atom := (publishCases[0]'(by decide)).2
 private def publishTableBody : Atom := (publishCases[1]'(by decide)).2
 
-private def publishEnvironment (handle : Handle) (index : Nat) (value : Atom) : Subst :=
+def publishEnvironment (handle : Handle) (index : Nat) (value : Atom) : Subst :=
   [("tail", tableValue handle), ("first", ListAccess.listValue [natural index, value])]
 
 private def publishBound (handle : Handle) (index : Nat) (value : Atom) : Subst :=

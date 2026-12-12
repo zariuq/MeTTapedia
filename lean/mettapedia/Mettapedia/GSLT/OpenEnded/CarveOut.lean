@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.OpenEnded.DisjunctiveBubbles
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.OpenEnded.DisjunctiveBubbles
+public import Mathlib.Logic.Relation
 
 /-!
 # The principal requests: a sub-fibration closed under conjunction
@@ -49,6 +51,8 @@ targets" (`isLeast_saturated`); the full reachability observer is saturated
 (`diamond_single_not_saturated`), and observing `b` and `d` is
 (`diamond_through_b_isLeast`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

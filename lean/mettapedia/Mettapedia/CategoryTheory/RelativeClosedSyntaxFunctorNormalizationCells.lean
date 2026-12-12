@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCellUniqueness
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCellUniqueness
 
 /-!
 # Intrinsic local admission for the reconstructed comparison
@@ -13,6 +15,8 @@ The comparison concerns an actual closed functor and its reconstructed
 assignment. The free-extension category and biadjunction are separate
 constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

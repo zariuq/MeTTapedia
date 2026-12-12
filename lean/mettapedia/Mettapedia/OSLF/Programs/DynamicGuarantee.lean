@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Programs.GradualGuarantee
+module
+
+public import Mettapedia.OSLF.Programs.GradualGuarantee
 
 /-!
 # The dynamic gradual guarantee, with evidence as meets
@@ -49,6 +51,8 @@ Controls: the semantics does detect errors (`Controls.cast_error`,
 guarantee is inhabited: a more precise program can fail where the less precise
 one succeeds (`Controls.more_precise_fails`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

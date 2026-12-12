@@ -1,7 +1,9 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceBackward
-import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
-import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceStrict
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceBackward
+public import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
+public import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceStrict
 
 /-!
 # Adequacy on the ordered-system layer
@@ -18,6 +20,9 @@ complete observations are compared. Unfinished shared configurations separately
 read back to exact depth-first reference prefixes, with bounded administrative
 overhead and no termination premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

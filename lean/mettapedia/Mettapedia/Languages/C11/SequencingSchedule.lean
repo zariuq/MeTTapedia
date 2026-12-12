@@ -1,7 +1,9 @@
-import Mettapedia.Languages.C11.Sequencing
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.OfMap
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.Languages.C11.Sequencing
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.OfMap
+public import Mathlib.Order.WellFounded
 
 /-!
 # Executable scheduling of finite C evaluation occurrences
@@ -18,6 +20,8 @@ of C programs. Calls and loops may construct further evaluations forever.
 Memory safety, operator validity and interaction admission must also hold
 at the selected occurrence. The scheduling rules alone do not certify them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
-import Mettapedia.Computability.KolmogorovComplexity.FeatureGlobalSearch
-import Mettapedia.Machines.HierarchicalPrefixCost
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureGlobalSearch
+public import Mettapedia.Machines.HierarchicalPrefixCost
 
 /-!
 # Hierarchical incremental search with retained compiled workers
@@ -15,6 +17,8 @@ codeword lengths. Its local work is actual four-stack checked-worker time,
 not a claimed linear bound in the original interpreter's two evaluations.
 The variable-cost administration and interpreter-cost join remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

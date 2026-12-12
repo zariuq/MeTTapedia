@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopedDependentEventFutures
-import Mettapedia.OSLF.Syntax.RhoScopedReactionReceiptControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedDependentEventFutures
+public import Mettapedia.OSLF.Syntax.RhoScopedReactionReceiptControls
 
 /-!
 # Original dependent target and receipt distinctions across admitted futures
@@ -10,6 +12,9 @@ these witnesses. Infinitely many supplied original rule receipts also share
 their endpoints and target witness while remaining distinct. Fresh-variable
 extension preserves both distinctions through the actual native action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

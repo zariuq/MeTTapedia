@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectHeadReduction
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectHeadReduction
+
+@[expose] public section
 
 /-!
 # Controls for the witness-indexed relation at the object package

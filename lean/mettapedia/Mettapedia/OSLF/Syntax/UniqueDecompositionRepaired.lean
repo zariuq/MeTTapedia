@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.UniqueDecompositionFails
-import Mettapedia.OSLF.Syntax.NormalFormStrength
+module
+
+public import Mettapedia.OSLF.Syntax.UniqueDecompositionFails
+public import Mettapedia.OSLF.Syntax.NormalFormStrength
 
 /-!
 # Unique decomposition, with the hypothesis that makes it true
@@ -21,6 +23,8 @@ proved here in both directions -- the count is invariant (in the counterexample
 module) and it is complete (here) -- which is unique decomposition into primes
 for this monoid, and is what the corrected proposition rests on.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

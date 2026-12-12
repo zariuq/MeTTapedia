@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRulePolynomial
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRulePolynomial
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
 /-!
 # A free event graph for one premise-free authored rule
@@ -10,6 +12,8 @@ Its event graph is the rule's parameter object with the authored conclusion
 as endpoint arrow. The universal map into any interpretation is that
 interpretation's actual firing action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

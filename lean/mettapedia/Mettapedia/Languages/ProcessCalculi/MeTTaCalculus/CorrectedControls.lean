@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
 
 /-!
 # Separating examples for the corrected MeTTa-calculus step
@@ -24,6 +26,9 @@ reduct under the variable convention is proved by induction on derivations
 * The manuscript's alpha side condition alone would identify processes with
   different reducts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

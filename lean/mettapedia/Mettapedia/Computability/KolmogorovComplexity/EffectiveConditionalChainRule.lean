@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalLowerChainRule
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalLowerChainRule
 
 /-!
 # Effective conditional prefix-complexity chain rule
@@ -10,6 +12,8 @@ evaluation checks the candidate head prefix and tail suffix.  Unbounded search
 over those total checks is partial recursive; prefix-freeness makes any
 successful split unique.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.Typing
-import Mettapedia.GSLT.Contexts.HostingInvariants
+module
+
+public import Mettapedia.GSLT.Dedukti.Typing
+public import Mettapedia.GSLT.Contexts.HostingInvariants
 
 /-!
 # The λΠ-calculus modulo rewriting as a theory presented through its contexts
@@ -33,6 +35,8 @@ occurs once (`TermContext.ofContext`).
 builds a theory with one interface from it, a static equivalence that filling
 respects, and a reduction.  It is used again for the source of a translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

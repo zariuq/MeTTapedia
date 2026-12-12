@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadOccurrenceEvidence
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidenceControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadOccurrenceEvidence
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidenceControls
 
 /-! # Physical evidence from two equal declarations separated by data -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadOccurrenceControls
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -13,19 +18,19 @@ open ClauseHeadEvidenceControls (Goal sample engine World Mark Cut args admissio
 open PeTTaHeadOccurrenceEvidence (Records Record capture lookup)
 open MainlineClauseExecution (run initialNames)
 
-private def app (h : String) (xs : List Atom) := Atom.expression (.symbol h :: xs)
-private def eqn := app "=" [app "f" [app "head-choice" []],app "let"
+def app (h : String) (xs : List Atom) := Atom.expression (.symbol h :: xs)
+def eqn := app "=" [app "f" [app "head-choice" []],app "let"
   [.var "u",app "add-atom" [.symbol "&events",app "published" []],.symbol "yes"]]
-private def atoms : List Atom := [.symbol "metadata",eqn,.symbol "between",eqn]
+def atoms : List Atom := [.symbol "metadata",eqn,.symbol "between",eqn]
 
-private def records : Records Goal Empty := fun i =>
+def records : Records Goal Empty := fun i =>
   if i=1 ∨ i=3 then some ⟨eqn,sample⟩ else none
 
-private def opened := initialNames (named "f") [] args none
-private def claim (id base : Nat) (cut : Cut) : ClauseHeadComparison.Claim Cut :=
+def opened := initialNames (named "f") [] args none
+def claim (id base : Nat) (cut : Cut) : ClauseHeadComparison.Claim Cut :=
   ⟨id,base,cut,fun name => if name=40 ∨ name=base then named "cooked" else .var name⟩
 
-private def events := do
+def events := do
   let cs ← capture records 0 atoms
   return admissions (run 96 (enriched id args (engine (Sum.inr : String → Sum Mark String)))
     (marked cs) [] [] (named "f") args none)

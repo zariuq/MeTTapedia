@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86OutcomeLoad
-import Mettapedia.Machines.TIsa.X86FuelPrefix
+module
+
+public import Mettapedia.Machines.TIsa.X86OutcomeLoad
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
 
 /-!
 # Fetched zero-extended immediate writes to general registers
@@ -15,6 +17,9 @@ separately restrict destinations to its admitted register and scratch map.
 Controls retain dirty upper bits, the actual R14 cap encoding, and an immediate
 mutation. Entry checks, loops and ABI composition remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -225,11 +230,11 @@ theorem executes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     rfl
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells (destination : Fin 16) (value : BitVec 32) : List (Nat × BitVec 8) :=
+def cells (destination : Fin 16) (value : BitVec 32) : List (Nat × BitVec 8) :=
   (List.range 6).map fun index => (4096 + index,BitVec.ofNat 8 (((code destination value)[index]?).getD 0))
 
 private theorem distinct (destination : Fin 16) (value : BitVec 32) :
@@ -239,7 +244,7 @@ private theorem distinct (destination : Fin 16) (value : BitVec 32) :
     decide
   simpa only [List.nodup_iff_pairwise_ne,List.pairwise_map,beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (destination : Fin 16) (value : BitVec 32) : State :=
+noncomputable def before (destination : Fin 16) (value : BitVec 32) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

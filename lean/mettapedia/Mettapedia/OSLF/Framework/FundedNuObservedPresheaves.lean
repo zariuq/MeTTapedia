@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FundedNuObservationEvidence
-import Mettapedia.TypeTheory.DisplayedPresheafTransport
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuObservationEvidence
+public import Mettapedia.TypeTheory.DisplayedPresheafTransport
 
 /-!
 # Native families on the resource-indexed actual observation image
@@ -15,6 +17,9 @@ its whole resource-substitution action to the actual observed profiles.
 This preserves supplied witnesses and future restrictions, without making
 hidden state families or original infinite predicates observable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

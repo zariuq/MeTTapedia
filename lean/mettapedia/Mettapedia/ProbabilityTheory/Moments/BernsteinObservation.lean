@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
-import Mettapedia.GSLT.Dynamics.OrderedListFold
+module
+
+public import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
 
 /-!
 # Ordered execution of finite Bernstein observations
@@ -13,6 +15,8 @@ normalization separately.
 These are exact real-arithmetic semantics. Transition counts exclude constructing
 the coefficients and evaluating the supplied continuous function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

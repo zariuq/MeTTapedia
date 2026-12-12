@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReader
-import Mettapedia.GSLT.Parsing.GrammarArgumentLayoutLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReader
+public import Mettapedia.GSLT.Parsing.GrammarArgumentLayoutLaws
 
 /-! Finite admission of a source-syntax description. The same checker is
 used for imported modules and runtime grammar data; it checks declaration
 facts and constructs the existing parser/shape certificates. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

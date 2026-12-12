@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Marginals and fixed outcome-only utilities
@@ -11,6 +13,8 @@ repeated sampling with a retained parameter; see `LatentReuse` for that boundary
 
 Reference: Kyburg (1988), *Higher Order Probabilities*.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.HigherOrderProbability
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
+-- cbv/decide reduces Nat.repr in TypeReadSupply.freeSuffix
+import all Init.Data.Repr
 
 /-!
 # One map for the two names of a generated range continuation
@@ -8,6 +12,8 @@ The return name is fresh relative to the already chosen result
 name. Pairing them in that order preserves both pairings and the
 incoming interface, even when the supplies use different counters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,7 +25,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (GroundedValue)
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply (Supply)
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates (extend_fresh_name)
 open Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry (Call)
-open private rangeTemplate from Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation (rangeTemplate)
 
 theorem allocate_related (p : Equiv.Perm String) (live : List String) (first second : Supply)
     (leftAvoid rightAvoid : List String)
@@ -86,8 +92,10 @@ theorem entrySyntax_renamed (p : Equiv.Perm String) (first second : Names) (call
 
 namespace Controls
 
-private def first : Supply := ⟨["source","result#0"],0⟩
-private def second : Supply := ⟨["source","ret#8"],7⟩
+protected def first : Supply := ⟨["source","result#0"],0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation.Controls (first)
+protected def second : Supply := ⟨["source","ret#8"],7⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation.Controls (second)
 
 theorem changed_counters_do_not_change_either_binders_meaning :
     let a := allocate first []

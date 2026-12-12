@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerObjectConstruction
+module
+
+public import Mettapedia.Languages.C11.IntegerObjectConstruction
 
 /-!
 # Contents of constructed integer declarations
@@ -14,6 +16,8 @@ boundary, not a classification of every C11 indeterminate expression as
 undefined behavior. Executing explicit source initializers, volatile reads
 and character reads needs the corresponding source/access rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

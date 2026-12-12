@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteWCones
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWBranchSpan
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteWCones
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWBranchSpan
 
 /-!
 # Actual W root and branch observations across a successor site
@@ -9,6 +11,9 @@ future branches. Their existing whole-tree equivalence is compared with
 root-label and current-branch observations by inspecting the actual
 indexed raw trees, including their signature transports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

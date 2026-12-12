@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReadAdmissionProfiles
+module
+
+public import Mettapedia.Machines.Cursor.ReadAdmissionProfiles
 
 /-!
 # Actual retirement requires a valid timestamp history
@@ -8,6 +10,8 @@ Birth/death bounds are derived for its constructors, not postulated as a take
 result. They exclude a malformed future-death record which removal would
 otherwise leave unchanged. Retained historical offers are not current takes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

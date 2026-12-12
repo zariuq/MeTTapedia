@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OwnedBind
+module
+
+public import Mettapedia.Machines.OwnedBind
 
 /-!
 # Splicing an entered native caller into its parent
@@ -13,6 +15,8 @@ trace. The target removes the administrative child frame, not producer work or
 semantic source charges. This finite component-trace law does not verify C
 pointer lifetimes, heap evacuation, arbitrary source control or foreign clients.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

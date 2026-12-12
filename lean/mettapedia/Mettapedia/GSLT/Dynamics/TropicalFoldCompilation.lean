@@ -1,5 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.TropicalExpression
-import Mettapedia.GSLT.Dynamics.SymmetricAffineFold
+module
+
+public import Mettapedia.GSLT.LanguageDef.TropicalExpression
+import all Mettapedia.GSLT.LanguageDef.TropicalExpression
+public import Mettapedia.GSLT.Dynamics.SymmetricAffineFold
+import all Mettapedia.GSLT.Dynamics.SymmetricAffineFold
+import all Mathlib.Data.List.Dedup
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
+import all Init.Data.List.Scan.Basic
+@[expose] public section
 
 /-!
 # Tropical fold compilation: PeTTa `foldall` over min-plus and max-plus steps
@@ -604,3 +615,5 @@ theorem accPlusItem_duplicates_count :
 end Controls
 
 end Mettapedia.GSLT.Dynamics.TropicalFoldCompilation
+
+end

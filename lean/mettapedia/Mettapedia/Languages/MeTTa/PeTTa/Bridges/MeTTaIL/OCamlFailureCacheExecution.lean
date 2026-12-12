@@ -1,5 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ProviderCacheExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ProviderCacheExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ProviderCacheExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ProviderCacheExecution
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-! The loaded provider-cache implementation accepts encoded O0 failure
 rows and preserves the other plan fields. Semantic failure authorization
@@ -51,3 +70,5 @@ theorem failure_append_returns (state : State) (language : LanguageDef) (terms :
 #print axioms failure_append_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureCacheExecution
+
+end

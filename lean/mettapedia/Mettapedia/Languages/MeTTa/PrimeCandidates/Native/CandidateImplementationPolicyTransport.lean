@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
 
 /-!
 # Observation policies for admitted execution maps
@@ -16,6 +18,9 @@ implementation map may hide target distinctions and thereby make additional
 policies valid only on its image.  Such capabilities require fresh
 recognition; transport itself does not mint them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

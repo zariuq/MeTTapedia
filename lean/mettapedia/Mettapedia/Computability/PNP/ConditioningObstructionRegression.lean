@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
-import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
-import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
-import Mettapedia.Computability.PNP.ConditioningObstructionAnyRecoding
-import Mettapedia.Computability.PNP.ConditioningObstructionBoolPair
+module
+
+public import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
+public import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
+public import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
+public import Mettapedia.Computability.PNP.ConditioningObstructionAnyRecoding
+public import Mettapedia.Computability.PNP.ConditioningObstructionBoolPair
 
 /-!
 # Regression checks for conditioning obstructions
@@ -11,6 +13,8 @@ These wrappers pin the finite-count countermodels used by the PNP v11 crux
 audit: conditioning can collapse a uniform label map, and it can also destroy
 independence between coordinates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ConditioningObstructionRegression
 

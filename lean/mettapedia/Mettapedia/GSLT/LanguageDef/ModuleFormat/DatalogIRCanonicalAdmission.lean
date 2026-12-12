@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
 
 /-! Successfully compiled positive clauses satisfy the existing canonical
 template checks. The proof covers both atom queries and comparison guards. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

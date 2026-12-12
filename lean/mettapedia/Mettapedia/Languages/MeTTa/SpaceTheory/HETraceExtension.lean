@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
-import Mettapedia.Machines.NameSupplies.OrbitRepresentatives
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
+public import Mettapedia.Machines.NameSupplies.OrbitRepresentatives
 
 /-!
 # Extending a name convention after publication
@@ -8,6 +10,9 @@ Find the finite support of every published value and its full binding frame. A l
 can extend the correspondence on fresh names provided that it preserves these histories and
 the given retained support. A private name in an already emitted answer is not fresh again.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

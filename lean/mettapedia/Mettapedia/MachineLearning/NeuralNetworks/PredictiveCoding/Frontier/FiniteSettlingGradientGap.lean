@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
-import Mathlib.Analysis.Convex.Strong
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
+public import Mathlib.Analysis.Convex.Strong
 
 /-!
 # Finite-settling predictive-coding gradient error
@@ -15,6 +17,8 @@ positive/negative fixture.
 The resulting bound separates finite-settling error from equilibrium mismatch.
 It therefore does not silently identify a finite PC update with backpropagation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

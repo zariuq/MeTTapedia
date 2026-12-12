@@ -1,6 +1,9 @@
-import Mathlib.Data.Countable.Basic
-import Mathlib.Logic.Equiv.List
-import Mathlib.Data.Fintype.EquivFin
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Countable.Basic
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Nostr events (NIP-01)
@@ -27,6 +30,8 @@ can carry several valid signatures (`signature_not_unique`), and anything keyed
 by the identifier must depend only on the signed fields (`signed_fields_eq`).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Protocols.Nostr
 
 /-- A 32-byte x-only public key, in hex. -/
@@ -46,13 +51,15 @@ structure Unsigned where
   kind : Nat
   tags : List Tag
   content : String
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Nostr.Unsigned
 
 /-- A signed event. -/
 structure Event extends Unsigned where
   id : EventId
   sig : Sig
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Nostr.Event
 
 /-- The values of the tags with a given name, in order: the second element of
 each tag whose first element is the name. -/

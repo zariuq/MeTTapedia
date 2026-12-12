@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! The authored vocabulary and structural transitions of the indexed OCaml
 machine. Code dispatch and pattern requests are installed by the program
 compiler. Primitive queries retain their explicit provider interface. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

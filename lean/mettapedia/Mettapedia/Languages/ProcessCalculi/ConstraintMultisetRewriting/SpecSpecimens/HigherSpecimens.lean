@@ -1,12 +1,50 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RegionalEquality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumContextuality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.SharedUnknown
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.FreshOpenings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.OwnedStore
-import Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
-import Mettapedia.OSLF.MeTTaIL.ReflectiveContextualQuote
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RegionalEquality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumContextuality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.SharedUnknown
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.FreshOpenings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.OwnedStore
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveContextualQuote
+public import Mettapedia.GSLT.Core.NonFactorization
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RegionalEquality
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumContextuality
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.SharedUnknown
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.FreshOpenings
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.OwnedStore
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveContextualQuote
+import all Mettapedia.GSLT.Core.NonFactorization
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Spec-by-example suite (Part II): Higher dimensions D5, D6, D8, D9, D10
@@ -110,10 +148,10 @@ def asymProgram : Program Tm := {auditRule, consumeRule}
 def ledgerState : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => c 5⟩
 
 def auditFiring : Firing ℕ E asymProgram PUnit.unit :=
-  ⟨auditRule, Or.inl rfl, PUnit.unit, Subst.id atoms, ⟨[], [0], []⟩, []⟩
+  ⟨auditRule, ⟨none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], []⟩, []⟩
 
 def consumeFiring : Firing ℕ E asymProgram PUnit.unit :=
-  ⟨consumeRule, Or.inr rfl, PUnit.unit, Subst.id atoms, ⟨[0], [], []⟩, []⟩
+  ⟨consumeRule, ⟨some PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0], [], []⟩, []⟩
 
 theorem audit_information :
     auditFiring.information X ledgerState = [(c 5, c 5)] := rfl
@@ -408,16 +446,16 @@ def suspendedState : State Tm ℕ :=
   ⟨PUnit.unit, [], {0, 1, 2}, fun o => if o = 0 then c 77 else if o = 1 then c 10 else c 20⟩
 
 def oneShotFirst : Firing ℕ E handlerProgram PUnit.unit :=
-  ⟨oneShotRule 10, Or.inl rfl, PUnit.unit, Subst.id atoms, ⟨[0, 1], [], [3]⟩, []⟩
+  ⟨oneShotRule 10, ⟨none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0, 1], [], [3]⟩, []⟩
 
 def oneShotSecond : Firing ℕ E handlerProgram PUnit.unit :=
-  ⟨oneShotRule 20, Or.inr (Or.inl rfl), PUnit.unit, Subst.id atoms, ⟨[0, 2], [], [4]⟩, []⟩
+  ⟨oneShotRule 20, ⟨some none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0, 2], [], [4]⟩, []⟩
 
 def multiShotFirst : Firing ℕ E handlerProgram PUnit.unit :=
-  ⟨multiShotRule 10, Or.inr (Or.inr (Or.inl rfl)), PUnit.unit, Subst.id atoms, ⟨[1], [0], [3]⟩, []⟩
+  ⟨multiShotRule 10, ⟨some (some none), rfl⟩, PUnit.unit, Subst.id atoms, ⟨[1], [0], [3]⟩, []⟩
 
 def multiShotSecond : Firing ℕ E handlerProgram PUnit.unit :=
-  ⟨multiShotRule 20, Or.inr (Or.inr (Or.inr rfl)), PUnit.unit, Subst.id atoms, ⟨[2], [0], [4]⟩, []⟩
+  ⟨multiShotRule 20, ⟨some (some (some PUnit.unit)), rfl⟩, PUnit.unit, Subst.id atoms, ⟨[2], [0], [4]⟩, []⟩
 
 theorem multiShotFirst_information :
     multiShotFirst.information X suspendedState = [(c 10, c 10), (c 77, c 77)] := rfl
@@ -620,3 +658,5 @@ theorem streamTail_lookahead_not_contractive :
 end ContextualFairProductive
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens
+
+end

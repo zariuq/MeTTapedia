@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.DeFinettiPermutationCone
-import Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
-import Mathlib.Probability.Kernel.Basic
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiPermutationCone
+public import Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
+public import Mathlib.Probability.Kernel.Basic
 
 /-!
 # Kernel-Level Interface for Categorical de Finetti
@@ -10,6 +12,8 @@ Markov kernels `κ : Y → Ω` by requiring the interface pointwise in `y : Y`.
 
 No finite-rate quantitative bounds are introduced here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

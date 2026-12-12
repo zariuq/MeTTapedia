@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSObservation
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSObservation
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # A natural infinite-action law beyond finite GSOS observation
@@ -13,6 +15,8 @@ Consequently no finite rule family per operator and output action denotes
 this law. The separator concerns finite-premise reconstruction, not finite
 successor sets or existence of the operational lifting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

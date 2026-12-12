@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentationReports
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEPresentationReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentationReports
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEPresentationReplay
 
 /-! Construct selection commands for licensed moves using the computed
 catalogue, rather than assuming a source-machine simulation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

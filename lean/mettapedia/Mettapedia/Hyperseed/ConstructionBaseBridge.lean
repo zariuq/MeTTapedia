@@ -1,5 +1,7 @@
-import Mettapedia.Hyperseed.Regression
-import Mettapedia.KR.ConceptOntology.ConstructionBase
+module
+
+public import Mettapedia.Hyperseed.Regression
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
 
 /-!
 # Hyperseed Construction-Base Bridge
@@ -17,6 +19,8 @@ This does not replace Hyperseed closure. It gives an FCA-style wrapper around
 the existing closure/perspective kernel so that `thatsAllAt` / `openWorldAt`
 can be read directly on Hyperseed examples.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed
 

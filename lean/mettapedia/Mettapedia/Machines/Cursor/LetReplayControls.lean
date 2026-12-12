@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.LetPlacement
+module
+
+public import Mettapedia.Machines.Cursor.LetPlacement
 
 /-!
 # A minimal model of a guide which forgets its let result
@@ -10,6 +12,8 @@ The independently constructed retained-packet route uses the source producer
 and its actual continuation. This isolates the lost-choice/replayed-effect
 defect from any decision about transactional effect publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

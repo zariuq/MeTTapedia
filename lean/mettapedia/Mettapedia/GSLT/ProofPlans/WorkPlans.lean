@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.ProofPlans.Execution
+module
+
+public import Mettapedia.GSLT.ProofPlans.Execution
+import all Mathlib.Data.List.Sort
 
 /-!
 # Work plans: proof plans whose steps act
@@ -38,6 +41,9 @@ of `Contextual`), and the identity of each obligation occurrence (so that a
 discharge cited twice is executed and charged per citation, as
 `Cost.Controls.shared_obligation_paid_twice` requires).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

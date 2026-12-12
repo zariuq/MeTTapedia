@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardedPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardedPaths
 
 /-! # Proposed rectangle paths and exact permission lifting -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

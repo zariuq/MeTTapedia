@@ -1,8 +1,14 @@
-import Mettapedia.Machines.Cursor.ReaderDenseMultiplicity
+module
+
+public import Mettapedia.Machines.Cursor.ReaderDenseMultiplicity
+public meta import Mettapedia.Machines.Cursor.ReaderDenseMultiplicity
 
 /-!
 # Packed multiplicity controls and exportable native expectations
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

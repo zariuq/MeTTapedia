@@ -1,5 +1,14 @@
-import Mettapedia.Languages.Lean.Declarations.Profile
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+module
+
+public import Mettapedia.Languages.Lean.Declarations.Profile
+public import Mettapedia.Languages.Lean.Declarations.Reader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+
+public meta import Mettapedia.Languages.Lean.Declarations.Profile
+public meta import Mettapedia.Languages.Lean.Declarations.Reader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+
+@[expose] public section
 
 /-!
 # Dependent law fields retain their binding and erasure information
@@ -122,3 +131,5 @@ example : InductiveMeTTaData.readTerm (.expression [.symbol "Projection", .symbo
   simp [InductiveMeTTaData.readTerm]
 
 end Mettapedia.Languages.Lean.Declarations.DependentFieldControls
+
+end

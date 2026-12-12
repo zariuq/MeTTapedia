@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Syntax
+module
+
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Syntax
 
 /-!
 # A semantic recursor for accessible points, without choice
@@ -16,6 +18,9 @@ semantic recursor `recSem R F a` describes that value, and it satisfies the
 unfolding equation at every accessible point of a respecting step
 (`recSem_unfold`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

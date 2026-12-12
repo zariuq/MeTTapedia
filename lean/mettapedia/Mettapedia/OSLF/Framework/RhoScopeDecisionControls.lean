@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecisionInterpretation
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeControls
-import Mettapedia.OSLF.Framework.RhoScopeSeedReadings
-import Mettapedia.OSLF.Framework.RhoFiniteQuotationOriginTransport
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecisionInterpretation
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeControls
+public import Mettapedia.OSLF.Framework.RhoScopeSeedReadings
+public import Mettapedia.OSLF.Framework.RhoFiniteQuotationOriginTransport
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
 
 /-!
 # Positive and negative controls for complete atomic-scope decisions
@@ -13,6 +15,9 @@ self-loops. A current open name can be excluded and admitted after a supplied
 future substitution, separating static equation invariance from preservation
 of negative answers across future contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSpanPrepare
-import Mettapedia.Machines.TIsa.X86PlacedArithmetic
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSpanPrepare
+public import Mettapedia.Machines.TIsa.X86PlacedArithmetic
 
 /-!
 # Reserving the whole agenda extension before decomposition
@@ -9,6 +11,9 @@ resident words. The guard compares the number requested with
 capacity minus live count. It does not add an untrusted width
 to an ordinal, and it does not publish a partially added agenda.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

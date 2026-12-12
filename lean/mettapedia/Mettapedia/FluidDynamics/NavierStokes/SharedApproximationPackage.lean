@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
-import Mettapedia.FluidDynamics.NavierStokes.FiniteModeKernelLimit
-import Mettapedia.FluidDynamics.NavierStokes.ManuscriptTruncationPackage
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
+public import Mettapedia.FluidDynamics.NavierStokes.FiniteModeKernelLimit
+public import Mettapedia.FluidDynamics.NavierStokes.ManuscriptTruncationPackage
 
 /-!
 # Shared Approximation Package for the NS Grassroots Lane
@@ -10,6 +12,8 @@ Instead of keeping two merely compatible approximation stories, it records one
 common finite-mode family `approx : ℕ → G → G` and derives both packages from
 that same object.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

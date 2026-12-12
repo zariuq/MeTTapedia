@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Dispatch coverage: a reusable soundness calculus for candidate prefilters
@@ -43,6 +45,8 @@ or tabling a call replaces computation rather than narrowing candidates, and
 owes a strictly stronger congruence obligation deliberately not formalized
 here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.DispatchCoverage
 

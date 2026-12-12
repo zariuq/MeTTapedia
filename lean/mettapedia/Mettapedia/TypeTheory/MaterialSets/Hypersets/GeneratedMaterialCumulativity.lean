@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
 
 /-!
 # Cumulative interpretation of the whole generated material core
@@ -13,6 +15,8 @@ enclosure. It is included in the enclosure of the whole successor grammar;
 the latter has additional derivations, and no equality of those grammars or
 internal transfinite closure principle is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalAdmission
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentComparison
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalAdmission
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentComparison
 
 /-!
 # Complete authored expression readings from earned primitive admission
@@ -10,6 +12,9 @@ authored predicate expression, with its whole function and independently
 formed endpoint objects. Modal bodies and constructor images use this same
 comparison rather than an extra whole-expression preservation hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

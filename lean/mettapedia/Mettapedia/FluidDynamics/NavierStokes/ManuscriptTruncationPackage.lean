@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
-import Mettapedia.FluidDynamics.NavierStokes.FiniteModeKernelLimit
-import Mathlib.Order.Filter.Tendsto
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
+public import Mettapedia.FluidDynamics.NavierStokes.FiniteModeKernelLimit
+public import Mathlib.Order.Filter.Tendsto
 
 /-!
 # Manuscript-Shaped Truncation Package for the NS Grassroots Lane
@@ -16,6 +18,8 @@ from the manuscript's finite-mode layer:
 The point is not to claim that the SG analytic theorem is done.  The point is
 to make its exact Lean target explicit in one place.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

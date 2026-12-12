@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # Explicit names for versioned and live value contexts
@@ -16,6 +18,8 @@ select a default reference mode, copy a reachable heap, or retain execution
 history. A context may itself contain handles whose operational meaning is
 outside these lexical lookup laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

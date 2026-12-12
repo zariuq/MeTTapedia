@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ProofSystems
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProofSystems
 
 /-!
 # Verification tiers
@@ -32,6 +34,8 @@ The tiers of the native inference kernel are classes of guest kernels ordered in
 way, by what checking recomputes. MM0's class, whose only conversion is definition
 unfolding with explicit evidence, sits at the explicit end.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

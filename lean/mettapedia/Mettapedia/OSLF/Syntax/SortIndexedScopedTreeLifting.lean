@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
 
 /-!
 # Lifting depth-indexed scoped derivations to a chosen sort context
@@ -9,6 +11,9 @@ context is supplied, each child context is uniquely obtained by adjoining
 the binder list retained by its constructor. Cartesian premise-position
 transport gives a recursive lift of complete proof-relevant derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open Mettapedia.OSLF.Binding.SortIndexedScopedOperationalPresentation
 open Mettapedia.OSLF.Binding.IndexedRulePolynomialMorphisms
 open Mettapedia.OSLF.Binding.FiniteRulePremiseLists
 
-private abbrev oldPresentation (relEnv : RelationEnv) (lang : LanguageDef) :=
+abbrev oldPresentation (relEnv : RelationEnv) (lang : LanguageDef) :=
   Mettapedia.OSLF.Binding.ScopedOperationalPresentation.presentation relEnv lang
 
 /-- Every old tree has a sort-indexed lift above a supplied root context

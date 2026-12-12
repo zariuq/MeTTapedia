@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.CompositeObservationDiscipline
+module
+
+public import Mettapedia.GSLT.Dynamics.CompositeObservationDiscipline
 
 /-!
 # One-pass realization of composite observation disciplines
@@ -14,6 +16,8 @@ while retaining the other component's state.  The main theorem proves that
 this single-pass product implements the extensional projection-and-product
 collector exactly, including partial failure.
 -/
+
+@[expose] public section
 
 -- Record coordinates retain their independent universe parameters.
 set_option linter.checkUnivs false

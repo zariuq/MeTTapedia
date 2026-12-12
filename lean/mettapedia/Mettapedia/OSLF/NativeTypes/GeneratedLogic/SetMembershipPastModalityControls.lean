@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
 
 /-!
 # Controls: past modalities and quantifiers over the type, by finite search
@@ -12,6 +14,9 @@ read among the hereditary terms.
 - Some set has a member and only empty members (`some_set_of_empty_members`); no set is both empty and inhabited
   (`no_empty_inhabited_set`); not every set has a member (`not_every_set_inhabited`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

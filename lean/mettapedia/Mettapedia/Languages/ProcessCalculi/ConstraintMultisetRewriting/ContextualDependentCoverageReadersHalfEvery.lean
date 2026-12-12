@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfChain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4EveryClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfChain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4EveryClosure
 
 /-!
 # The readers' half of coverage for the every-rule family
@@ -14,6 +16,9 @@ reduced store is one less, and the front reader applies again behind it.
 `EveryReads` closes the named readers under the front reader, and **firing follows from eventual every-reading**
 (`firing_of_everyReads`, `tower_every_decided_of_everyReads`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

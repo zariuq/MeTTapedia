@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedInvocationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationOrbitPort
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedInvocationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationOrbitPort
 
 /-! Choose the source invocation authority before querying it. A typed
 error is already a value; a host takes priority over embedded syntax;
 only ordinary invocations may ask the current space for equations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,7 +51,7 @@ inductive Route (dispatch : GroundedDispatch) (input : Input) : Mode → Type wh
   | equations {mode : Mode} (safe : mode.mayInvoke input) (ordinary : NonGroundedCallRel dispatch input.value.erase) :
       Route dispatch input mode
 
-private def chooseSafe (dispatch : GroundedDispatch) (available : ∀ op, Decidable (dispatch.executable op))
+def chooseSafe (dispatch : GroundedDispatch) (available : ∀ op, Decidable (dispatch.executable op))
     (input : Input) (mode : Mode) (safe : mode.mayInvoke input) : Route dispatch input mode :=
   match checked : recognize dispatch available input mode with
   | some hosted => .grounded hosted

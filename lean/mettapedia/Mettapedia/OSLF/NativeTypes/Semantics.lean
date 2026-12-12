@@ -1,28 +1,32 @@
-import Mettapedia.OSLF.NativeTypes.Comparison.Formula
-import Mettapedia.OSLF.NativeTypes.Modal.QuerySearch
-import Mettapedia.OSLF.NativeTypes.Modal.QuerySearchControls
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.LiteralChannelContexts
-import Mettapedia.OSLF.NativeTypes.Semantics.Generated
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Controls
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Readout
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.RelyControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
-import Mettapedia.OSLF.NativeTypes.Semantics.Operational
-import Mettapedia.OSLF.NativeTypes.Semantics.Checking
-import Mettapedia.OSLF.NativeTypes.Semantics.Controls
-import Mettapedia.OSLF.NativeTypes.Semantics.Display
-import Mettapedia.OSLF.NativeTypes.Semantics.DisplayExamples
-import Mettapedia.OSLF.NativeTypes.Semantics.Families
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Controls
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPointsControls
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraphControls
-import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPointControls
-import Mettapedia.OSLF.NativeTypes.Semantics.ObservedModalFormula
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalSimulation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Comparison.Formula
+public import Mettapedia.OSLF.NativeTypes.Modal.QuerySearch
+public import Mettapedia.OSLF.NativeTypes.Modal.QuerySearchControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.LiteralChannelContexts
+public import Mettapedia.OSLF.NativeTypes.Semantics.Generated
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Controls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Possibility
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Readout
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.RelyControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
+public import Mettapedia.OSLF.NativeTypes.Semantics.Operational
+public import Mettapedia.OSLF.NativeTypes.Semantics.Checking
+public import Mettapedia.OSLF.NativeTypes.Semantics.Controls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Display
+public import Mettapedia.OSLF.NativeTypes.Semantics.DisplayExamples
+public import Mettapedia.OSLF.NativeTypes.Semantics.Families
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Controls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPointsControls
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraphControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPointControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.ObservedModalFormula
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalSimulation
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

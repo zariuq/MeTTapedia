@@ -1,5 +1,8 @@
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixLanguageDef
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixLanguageDef
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
 
 /-!
 # Module authoring for occurrence-wise matrix materialization
@@ -21,6 +24,9 @@ retain each input occurrence; independent matrix denotation agrees with the
 extensional refinement. These results do not verify mutable matrix storage or
 an external implementation of the module reader or executor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

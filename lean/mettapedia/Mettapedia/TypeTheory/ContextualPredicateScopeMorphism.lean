@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualPredicateMorphism
-import Mettapedia.TypeTheory.ContextualPredicateModelScopes
-import Mettapedia.TypeTheory.ContextualTelescopeMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateMorphism
+public import Mettapedia.TypeTheory.ContextualPredicateModelScopes
+public import Mettapedia.TypeTheory.ContextualTelescopeMorphism
 
 /-!
 # Actual mixed-scope images of contextual predicate morphisms
@@ -11,6 +13,9 @@ finite variable readings retain all supplied dependent values, and successful
 guarded argument assembly computes the mapped substitution. No comparison of
 complete expressions or generated rule trees is a capability field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

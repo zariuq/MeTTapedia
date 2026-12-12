@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.ShannonEntropy.Faddeev
-import Mettapedia.InformationTheory.ShannonEntropy.ShannonKhinchin
-import InformationTheory.ShannonEntropy.Equivalence
+module
+
+public import Mettapedia.InformationTheory.ShannonEntropy.Faddeev
+public import Mettapedia.InformationTheory.ShannonEntropy.ShannonKhinchin
+public import InformationTheory.ShannonEntropy.Equivalence
 
 /-!
 # Entropy axiom systems through their canonical interpretation
@@ -9,6 +11,8 @@ The semantic records remain independently defined. Their reversible interpretati
 compose with the canonical function-preserving equivalence. Existence is a separate
 corollary; counting clauses does not establish axiomatic minimality.
 -/
+
+@[expose] public section
 namespace Mettapedia.InformationTheory
 
 def faddeevShannonKhinchinEquiv : FaddeevEntropy ≃ ShannonKhinchinEntropy :=

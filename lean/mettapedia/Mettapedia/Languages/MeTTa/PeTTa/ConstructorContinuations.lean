@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorRealization
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorRealization
 
 /-!
 # Completed constructor schedules under arbitrary source callers
@@ -9,6 +11,8 @@ has identical observations, including faults, suspension and effects in the
 caller. This does not identify the cutoffs at equal initial fuel or claim
 reflection of arbitrary unfinished operand schedules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

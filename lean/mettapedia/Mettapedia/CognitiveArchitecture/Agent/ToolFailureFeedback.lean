@@ -1,4 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
 
 /-!
 # Failure-preserving tool feedback
@@ -21,25 +24,31 @@ Runtime witnesses are `tests/test_websearch.py`,
 projection cases in `tests/test_runtime_context.py` / `test_runtime_cetta.py`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.ToolFailureFeedback
 
 inductive FailureStage where
   | preparation | provider | tool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ToolFailureFeedback.FailureStage
 
 inductive FailureCode where
   | missingKey | network | authentication | invalidCall | contextBudget
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ToolFailureFeedback.FailureCode
 
 structure Failure where
   stage : FailureStage
   code : FailureCode
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ToolFailureFeedback.Failure
 
 inductive Outcome where
   | returned (rows : List Nat)
   | failed (failure : Failure)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ToolFailureFeedback.Outcome
 
 def missingKey : Outcome := .failed ⟨.tool, .missingKey⟩
 def emptyResult : Outcome := .returned []
@@ -71,7 +80,8 @@ theorem network_and_authentication_diagnostics_were_erased :
 inductive Feedback where
   | results (rows : List Nat)
   | error (failure : Failure)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ToolFailureFeedback.Feedback
 
 def encode : Outcome → Feedback
   | .returned rows => .results rows

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.AffineDecisionListFamily
-import Mettapedia.Computability.PNP.SparseThresholdAffineFamily
-import Mettapedia.Computability.PNP.SameRouteInterface
+module
+
+public import Mettapedia.Computability.PNP.AffineDecisionListFamily
+public import Mettapedia.Computability.PNP.SparseThresholdAffineFamily
+public import Mettapedia.Computability.PNP.SameRouteInterface
 
 /-!
 # P vs NP grassroots: exact-data domain recovery bounds for affine candidate classes
@@ -21,6 +23,8 @@ and show that once the target lies in one of those classes, the weighted exact
 recovery theorem from `SameRouteInterface.lean` applies immediately with the
 matching bit budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

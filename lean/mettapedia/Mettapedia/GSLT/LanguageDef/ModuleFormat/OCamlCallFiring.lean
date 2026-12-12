@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallComposition
 
 /-! Two actual generated root firings, function dispatch and pattern entry,
 complete one independent source call. Pattern identity comes from the
 prepared pool; caller continuations and receipt histories remain explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

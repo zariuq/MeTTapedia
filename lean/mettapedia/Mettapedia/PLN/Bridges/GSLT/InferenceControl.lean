@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
-import Mettapedia.Machines.BranchLocalNeed.InferenceControl
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+public import Mettapedia.Machines.BranchLocalNeed.InferenceControl
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Evidence-guided, cost-aware inference control
@@ -25,6 +27,9 @@ the cost actually incurred.  This module makes that separation executable:
 The controller is deliberately allowed to use an inaccurate estimate.  A bad
 estimate may make search slow; it cannot mint a proof or alter a receipt.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

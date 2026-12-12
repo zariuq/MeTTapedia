@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.WordExecution
-import Mettapedia.Machines.TIsa.Derivation.Solutions
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
+public import Mettapedia.Machines.TIsa.Derivation.Solutions
 
 /-!
 # t-ISA with store instructions
@@ -25,6 +27,9 @@ promoted word program is executing it in the word profile (`execute_ofTIsa`), wi
 derived machine's backtracking over the occurrences of a premise is an `EARLY_EXIT_LOOP` over store
 indices (`StoreInstructions.FiringLoop`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

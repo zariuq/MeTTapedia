@@ -1,0 +1,52 @@
+-- Megalodon's terms, and when two of them are convertible.
+--
+-- A term computes by applying an abstraction, to a term or to a type.  Conversion adds the two etas, which read
+-- any term as an abstraction, and the unfolding of a defined name.  The definitions are data: the atoms of the
+-- relation "defined", each a name and its body, in the order of their declaration.
+--
+-- WeakHead evaluates a term to a value or to a head nothing fires at; which fields it visits is derived from the
+-- rewrites.  A comparison of two terms is derived from the two theories and this strategy
+-- (metta/gslt/lib/gslt_comparison.metta).  It unfolds a name only when the two ends differ.  Lazily says which of two
+-- defined names unfolds first: the one declared later.
+Module MegalodonConversion {
+  Theory Computation() {
+    Types { Tp; Tm; Name; Index; }
+    Terms {
+      "Prop" . |- "prop" : Tp;
+      "Base" . index:Index |- "base" index : Tp;
+      "Arr" . domain:Tp, codomain:Tp |- domain "->" codomain : Tp;
+      "Forall" . ^a.body:[Tp -> Tp] |- "forall" body : Tp;
+      "Named" . name:Name |- name : Tm;
+      "Prim" . index:Index |- "prim" index : Tm;
+      "App" . function:Tm, argument:Tm |- function argument : Tm;
+      "Lam" . domain:Tp, ^x.body:[Tm -> Tm] |- "fun" domain "=>" body : Tm;
+      "Imp" . left:Tm, right:Tm |- left "==>" right : Tm;
+      "All" . domain:Tp, ^x.body:[Tm -> Tm] |- "all" domain "," body : Tm;
+      "TypeApp" . function:Tm, argument:Tp |- function "[" argument "]" : Tm;
+      "TypeLam" . ^a.body:[Tp -> Tm] |- "Fun" body : Tm;
+      "TypeAll" . ^a.body:[Tp -> Tm] |- "All" body : Tm;
+    }
+    Equations {}
+    Rewrites {
+      "Beta" . argument:Tm |- "App"("Lam"(domain, ^.body), argument) ~> [argument/#0]body;
+      "TypeBeta" . argument:Tp |- "TypeApp"("TypeLam"(^.body), argument) ~> [argument/#0]body;
+    }
+  }
+  Theory Conversion() {
+    Computation()
+    Equations {
+      "Eta" . domain:Tp, f:Tm | x # f |- "Lam"(domain, ^x."App"(f, x)) = f;
+      "TypeEta" . f:Tm | a # f |- "TypeLam"(^a."TypeApp"(f, a)) = f;
+    }
+    Rewrites {
+      "Unfold" . name:Name, body:Tm | "defined"(name, body) |- "Named"(name) ~> body;
+    }
+  }
+  Strategy WeakHead for Computation {
+    Value { Lam(_, _); TypeLam(_); Imp(_, _); All(_, _); TypeAll(_); }
+  }
+  Strategy Lazily for Conversion {
+    Unfold: later;
+  }
+  theory Conversion()
+}

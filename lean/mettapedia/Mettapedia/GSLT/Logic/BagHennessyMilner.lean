@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.BagSaturated
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.GSLT.Logic.BagSaturated
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Hennessy–Milner for parallel contexts
@@ -18,6 +20,8 @@ reaction of the composite leads to a formula. A class of admissible contexts fix
   left unmatched is told apart by some reaction in the context leading to the conjunction of formulas that separate its
   result from each result of the other side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

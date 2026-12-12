@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Reduction
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Confluence
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.FVarSubst
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Reduction
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Confluence
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.FVarSubst
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
 
 /-!
 # the two-sort experiment: Subject Reduction (Type Preservation)
@@ -28,6 +30,9 @@ The proof follows the standard locally nameless approach (Aydemir et al. 2008):
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 - Adjedj et al., "Martin-Löf à la Coq" (2023)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.SubjectReduction
 

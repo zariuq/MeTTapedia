@@ -1,5 +1,7 @@
-import Mettapedia.Languages.FiniteChoice.ScopedObservation
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.FiniteChoice.ScopedObservation
+public import Mathlib.Logic.Relation
 
 /-!
 # Producer and interface correspondence for scoped observations
@@ -8,6 +10,9 @@ Finite scans inspect actual rows. Negative grades keep exact point premises,
 checked at their subject of use. Parser consumption and type-level emptiness
 remain separate from result cardinality. No runtime representation is assumed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.FiniteChoice.ScopedObservation
 

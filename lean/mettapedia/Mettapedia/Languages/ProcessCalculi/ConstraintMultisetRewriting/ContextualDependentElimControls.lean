@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepElimSigma
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesStuckSigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepElimSigma
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesStuckSigma
 
 /-!
 # Controls of the elimination reading and of the Σ step on the sweep's witnesses
@@ -20,6 +22,9 @@ of the mixed family, or of the family above it, reads `committed` has a principa
 (`*_committed_of_ending`). The compiled runs read `committed` at budgets 16 and 64 for the stores named in each
 statement; that reading is an evaluation, not a kernel statement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
 
 /-!
 # Tarski universes for the well-founded material interpretation
@@ -16,6 +18,8 @@ claim for inaccessible cardinals.
 Reference: Brown and Pąk, "A Tale of Two Set Theories", Section 2 (2019),
 https://arxiv.org/abs/1907.08368.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.Embedding.ZFSetTarskiUniverses

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Store
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Store
 
 /-!
 # Building shared terms in a canonical store
@@ -26,6 +28,8 @@ Examples (`SharingControls`): `λ. (0 1)` and `λ. (0 2)` are one node with noth
 (the shifts store leaves one unused node here); `(x z)` and `(x y)` are one node; `(x z)` and
 `(z x)` are two.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

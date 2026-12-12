@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCallOperands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCallOperands
 
 /-!
 # Atomic operands in the actual scoped call frame
@@ -8,6 +10,9 @@ reading a captured variable does not turn the captured value into executable
 syntax. The source scheduler prepares an arbitrary finite argument list in
 one entry step and two steps per operand, retaining the caller's continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

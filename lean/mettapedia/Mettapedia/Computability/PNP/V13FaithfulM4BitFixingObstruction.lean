@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulM4AdaptiveGaugeProduct
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulM4AdaptiveGaugeProduct
+
+@[expose] public section
 
 /-!
 # Bit-fixing obstruction for the current concrete connector
@@ -57,3 +61,5 @@ theorem v13M4Concrete_bitFixingReadout_obstruction :
 #print axioms v13M4Concrete_bitFixingReadout_obstruction
 
 end Mettapedia.Computability.PNP
+
+end

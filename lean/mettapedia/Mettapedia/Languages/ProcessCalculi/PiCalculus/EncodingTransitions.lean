@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.UnguardedOutputs
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.UnguardedOutputs
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
 
 /-!
 # Where the pi-to-rho encoding fails to follow or to reflect a step
@@ -26,6 +28,9 @@ does not reflect them either.
   and the process does not.  The image of that listening context separates a
   restricted inaction from inaction, which no context separates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

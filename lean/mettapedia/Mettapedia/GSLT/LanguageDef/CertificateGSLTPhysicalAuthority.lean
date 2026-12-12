@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOperationalAuthority
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOperationalAuthority
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # A physical CeTTa ABI authority for CertificateGSLT shields
@@ -22,6 +24,9 @@ separate implementation-correspondence theorem.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKCertificateGSLTPhysicalShield`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKCertificateGSLTPhysicalShield`; it is now `Mettapedia.GSLT.LanguageDef.CertificateGSLTPhysicalAuthority`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

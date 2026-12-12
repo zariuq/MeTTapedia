@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Formation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TypeLike
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Formation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TypeLike
 
 /-!
 # Root computations in model SN
@@ -25,6 +27,8 @@ Heads that the package identifies have one pack at every level, and one shape:
 universes of one level, or two leaves (`ValueSide.head_coherent`). This gives
 the equality of such heads by the same argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

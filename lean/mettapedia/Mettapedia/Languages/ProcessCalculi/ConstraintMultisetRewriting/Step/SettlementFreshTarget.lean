@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementInstances
 
 /-!
 # Helpers minted in the result frame: the same-target form is strictly stronger
@@ -19,6 +21,9 @@ firing `mint` takes, reads, makes and tells nothing and mints one helper of the 
 So the same-target form is a sufficient special case and strictly stronger
 (`strong_form_strictly_stronger`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LowRankAdaptation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LowRankAdaptation
 
 /-!
 # Online low-rank consolidation
@@ -22,6 +24,8 @@ explicit invalid boundary.  No theorem here identifies distribution shifts
 from loss windows, proves that plateau-triggered segmentation is optimal, or
 establishes the source's empirical accuracy and forgetting results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

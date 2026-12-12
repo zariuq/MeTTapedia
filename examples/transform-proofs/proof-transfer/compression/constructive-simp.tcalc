@@ -1,0 +1,10 @@
+; Constructive propositional-equivalence interpretation of simp-generated Eq Prop chains.
+(symbol useTruthIff (forall ((P Prop)) (-> (iffP P truth) P)) useTruthIff)
+(symbol iffRefl (forall ((P Prop)) (iffP P P)) iffRefl)
+(symbol iffSym (forall ((P Prop) (Q Prop)) (-> (iffP P Q) (iffP Q P))) iffSym)
+(symbol iffTrans (forall ((P Prop) (Q Prop) (R Prop)) (-> (iffP P Q) (iffP Q R) (iffP P R))) iffTrans)
+(symbol eqSelfIff (forall ((A Type) (a A)) (iffP (eq A a a) truth)) eqSelfIff)
+(symbol addCancelIff (forall ((m N) (k N) (n N)) (iffP (eq N (plus n m) (plus n k)) (eq N m k))) addCancelIff)
+(symbol congIff (forall ((A Type) (x A) (y A) (f (-> A Prop))) (-> (eq A x y) (iffP (f x) (f y)))) congIff)
+(symbol applyCongIff (forall ((A Type) (f (-> A Prop)) (g (-> A Prop))) (-> (eq (-> A Prop) f g) (forall ((x A)) (iffP (f x) (g x))))) applyCongIff)
+(symbol congrBothIff (forall ((A Type) (f (-> A Prop)) (g (-> A Prop)) (x A) (y A)) (-> (eq (-> A Prop) f g) (eq A x y) (iffP (f x) (g y)))) congrBothIff)

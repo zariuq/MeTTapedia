@@ -1,4 +1,6 @@
-import Mettapedia.Machines.AdmissionRewriting.Dialects
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.Dialects
 
 /-!
 # The prepared tier's normal forms in PeTTa
@@ -51,6 +53,8 @@ after the bound expression: one that binds and retires `$y` makes the source a
 comparison (`TypedCalls.LetScopes.Controls.rule8_checked_before`); CeTTa now reads
 it there (`TypedCalls.LetScopes.rule8_c_order_exact`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

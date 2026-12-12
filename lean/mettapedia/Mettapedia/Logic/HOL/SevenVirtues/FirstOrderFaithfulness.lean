@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.FirstOrder
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
+module
+
+public import Mettapedia.Logic.HOL.Embedding.FirstOrder
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
 
 /-!
 # Farmer's Theorem 2 for first-order logic, at the level of consequence
@@ -27,6 +29,8 @@ standard HOL models may have empty base carriers.
   interpretation is not faithful; the standard model with an empty individual
   carrier refutes the translation of the valid sentence `∃ x. ⊤`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

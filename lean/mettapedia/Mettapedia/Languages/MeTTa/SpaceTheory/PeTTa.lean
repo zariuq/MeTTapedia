@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # A PeTTa space snapshot as a call catalogue
@@ -16,6 +20,9 @@ the source body activations, with their order and multiplicity.
 This is the symbol-headed loader from `SpaceSemantics`. Primitive priority,
 argument demand, and evaluation of a selected body belong to the caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

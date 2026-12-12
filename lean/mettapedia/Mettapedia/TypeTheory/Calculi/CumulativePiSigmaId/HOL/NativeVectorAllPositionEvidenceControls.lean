@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllPositionEvidence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistenceControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllPositionEvidence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistenceControls
 
 /-!
 # End-to-end positional witness controls
@@ -9,6 +11,9 @@ predicate. A separate pointwise proof supplies position witnesses, after
 which the new producer constructs actual All existence. The realizable
 empty-head model refutes omitting the position-witness premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

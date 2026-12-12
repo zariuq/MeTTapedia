@@ -1,11 +1,13 @@
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.VisibleLayerGFInstance
-import Mettapedia.Languages.GF.StoreToLogicalForm
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.OSLF.QuantifiedFormula2
-import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
-import Mettapedia.CategoryTheory.PLNInstance
+module
+
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.VisibleLayerGFInstance
+public import Mettapedia.Languages.GF.StoreToLogicalForm
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.OSLF.QuantifiedFormula2
+public import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
+public import Mettapedia.CategoryTheory.PLNInstance
 
 /-!
 # Legacy HandCrafted OSLF → NTT Composition
@@ -51,6 +53,9 @@ Negative example:
   `Mettapedia.Languages.GF.GFCoreNTTDiagnostics` and
   `Mettapedia.Languages.GF.GFRealSyntaxNTTDiagnostics`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.OSLFToNTT
 

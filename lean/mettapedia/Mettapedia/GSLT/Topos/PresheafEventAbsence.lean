@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
 
 /-!
 # Native absence of admitted contextual events
@@ -10,6 +12,8 @@ Present absence agrees with this native predicate when admitted source fibres
 reflect availability along context maps. Ordinary event naturality alone is
 not such a reflection condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

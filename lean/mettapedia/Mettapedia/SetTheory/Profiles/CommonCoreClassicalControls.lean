@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreClassicalCollection
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassicalCollection
 
 /-!
 # Shared deductions and separating model controls
@@ -13,6 +15,9 @@ Preservation of membership by the well-founded inclusion does not make it
 an elementary embedding for unbounded formulas. The Quine sentence is a
 concrete counterexample to such unrestricted formula transfer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

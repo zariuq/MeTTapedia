@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceProofFlow
+module
+
+public import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceProofFlow
 
 /-!
 # Exact returned-fibre comparison for revisioned occurrence proof flow
@@ -11,6 +13,9 @@ The pending-command counterexample keeps full GSLT-IL strictly outside that
 image; the proof-fibre equivalence does not claim an equivalence with all
 commands or select an operational host.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.RevisionedOccurrenceReturnedFibre
 

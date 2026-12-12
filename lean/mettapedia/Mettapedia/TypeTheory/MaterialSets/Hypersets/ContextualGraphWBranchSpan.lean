@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphDiagrams
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphDiagrams
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
 
 /-!
 # The actual current branch span of hereditary future W trees
@@ -11,6 +13,9 @@ branch is natural because the tree's hereditary law already compares
 all future arrows and positions. This constructs the span from the W
 data, rather than assuming a material reading of trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Logic.Relation
 
 /-!
 # Transaction dependencies as rely–guarantee claims
@@ -48,6 +50,8 @@ that result on the stores it admits (`Determines`, `validated_result`); proving
 that a dependency language determines the results of every query it is used
 for is the substantive obligation of a transaction implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

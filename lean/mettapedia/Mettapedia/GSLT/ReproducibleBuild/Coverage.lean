@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.ReproducibleBuild.RecursiveVerifiability
-import Mettapedia.GSLT.ReproducibleBuild.Feasibility
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.RecursiveVerifiability
+public import Mettapedia.GSLT.ReproducibleBuild.Feasibility
 
 /-!
 # Theorem-level coverage of Hatta's R1--R7
@@ -17,6 +19,8 @@ theorems are MeTTapedia extensions.  In particular, Hatta's R5 motivates full
 trajectory retention; the replay equivalence used here additionally requires
 the explicit premises in `TrajectoryReplay.ReplayPremises`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

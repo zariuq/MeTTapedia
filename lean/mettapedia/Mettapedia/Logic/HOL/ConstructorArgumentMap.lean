@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.CurriedFieldPrograms
-import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
+module
+
+public import Mettapedia.Logic.HOL.CurriedFieldPrograms
+public import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
 
 /-!
 # Constructor transport through an arbitrary typed argument map
@@ -9,6 +11,9 @@ proofs expose the wrapper, and recovery on the admitted argument relation
 reflects raw equality to the original payload and children. The payload
 types need no particular finite-constructor encoding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

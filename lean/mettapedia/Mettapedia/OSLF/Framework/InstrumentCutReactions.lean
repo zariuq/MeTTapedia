@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentCutExposure
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutExposure
 
 /-!
 # Full administrative probe reactions with retained authored occurrences
@@ -8,6 +10,8 @@ Its labelled relation is the shared categorical IPO relation. Occurrences
 retain the supplied origin and argument trees; support never silently assumes
 that an arbitrary origin type is inhabited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

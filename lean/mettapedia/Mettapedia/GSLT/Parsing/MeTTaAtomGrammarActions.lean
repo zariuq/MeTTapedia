@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareGrammarActions
-import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareGrammarActions
+public import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
 
 /-!
 # Grammar-row realization of typed MeTTa atom actions
@@ -20,6 +22,9 @@ row-context admission, exact slot realization and value-representation
 correspondence. Checking only the operands of invoked primitives does not
 establish the complete input-context admission used here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -332,7 +337,7 @@ def binderRow : List StructuralAtom :=
     .nonterminal "variables" "Binders" "binders", .terminal "]" "close",
     .terminal ":" "colon", .nonterminal "body" "Formula" "formula"]
 
-private def fixtureRule (label : String) (atoms : List StructuralAtom) : CompiledRule :=
+def fixtureRule (label : String) (atoms : List StructuralAtom) : CompiledRule :=
   { source := {
       label := label
       category := "Formula"

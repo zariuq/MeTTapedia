@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
 
 /-!
 # The characterization of positive programs, unfolded; the even constants by a program given as a function
@@ -27,6 +29,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   `Machines.correspondence`) are statements about the step whose firing is one match, one candidate for the
   size of a firing (`RuleSyntax/JointFirings/` compares the candidates).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,7 +73,7 @@ theorem frameClosed_iff_own_closure (R : Multiset Expr → Multiset Expr → Pro
 /-- **What `presented_iff_frameClosed` says**: a relation on bags is the rewriting of some set of
 range-restricted positive rules exactly when it is the frame closure of some table. -/
 theorem presented_iff_closure (R : Multiset Expr → Multiset Expr → Prop) :
-    (∃ P : Program (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
+    (∃ P : Program.{0, 0, 0} (OneFrame.Terms Tm), (∀ r ∈ P, RangeRestrictedPositive r) ∧
         ∀ M M', SetRewrites P M M' ↔ R M M') ↔
       ∃ T : Multiset Expr → Multiset Expr → Prop, ∀ M M', frameClosure T M M' ↔ R M M' := by
   rw [presented_iff_frameClosed]
@@ -81,9 +86,10 @@ theorem presented_iff_closure (R : Multiset Expr → Multiset Expr → Prop) :
 /-- **Ground take/make rules suffice**: the rewriting of any set of range-restricted positive rules is the
 rewriting of a set of ground rules that take rows and make rows. -/
 theorem ground_suffices (P : Program (OneFrame.Terms Tm)) :
-    ∃ Q : Program (OneFrame.Terms Tm), (∀ r ∈ Q, ∃ taken made : List Expr, r = groundRule taken made) ∧
+    ∃ Q : Program.{0, 0, 0} (OneFrame.Terms Tm),
+      (∀ r ∈ Q, ∃ taken made : List Expr, r = groundRule taken made) ∧
       ∀ M M', SetRewrites Q M M' ↔ SetRewrites P M M' :=
-  ⟨kernelProgram (SetRewrites P), fun _ ⟨taken, made, _, same⟩ => ⟨taken, made, same⟩,
+  ⟨kernelProgram (SetRewrites P), fun _ ⟨⟨⟨taken, made⟩, _⟩, same⟩ => ⟨taken, made, same.symm⟩,
     setRewrites_kernel_iff fun _ _ N rewrites => setRewrites_frame N rewrites⟩
 
 /-! ## `Presents` is an operational correspondence -/
@@ -110,12 +116,12 @@ def presentsCorrespondence {O : Type uO} [DecidableEq O] {P : Program (OneFrame.
 
 /-- **The program `j ↦ (take sym (2 j), make yes)`**: one ground rule for each natural number. -/
 def evensProgram : Program (OneFrame.Terms Tm) :=
-  Set.range fun j : ℕ => groundRule [.sym (2 * j)] [yes]
+  ⟨ℕ, fun j => groundRule [.sym (2 * j)] [yes]⟩
 
 /-- **The program given by that function rewrites as the oracle of the even constants.** -/
 theorem evensProgram_rewrites (M M' : Multiset Expr) : SetRewrites evensProgram M M' ↔ Oracle evens M M' := by
   constructor
-  · rintro ⟨r, ⟨j, rfl⟩, rewrites⟩
+  · rintro ⟨r, ⟨(j : ℕ), rfl⟩, rewrites⟩
     obtain ⟨rest, split, made⟩ := (rewrites_groundRule_iff _ _ M M').mp rewrites
     exact ⟨.sym (2 * j), ⟨j, rfl⟩, rest, split, made⟩
   · rintro ⟨e, ⟨j, rfl⟩, rest, split, made⟩
@@ -133,10 +139,10 @@ theorem evensProgram_not_finite (rules : List SRule) :
 
 /-- **On the step: no finite range-restricted positive program presents the oracle of the even constants.** -/
 theorem evens_not_presented (rules : List SRule) (fragment : ∀ r ∈ rules, RangeRestrictedPositive r) :
-    ¬ Presents ℕ {r | r ∈ rules} (Oracle evens) := fun presents =>
+    ¬ Presents ℕ (Program.ofList rules) (Oracle evens) := fun presents =>
   oracle_evens_not_finite rules fun M M' =>
     (rewrites_iff_set rules M M').trans
-      (setRewrites_of_presents (fun r member => fragment r member) presents M M')
+      (setRewrites_of_presents (fun r member => fragment r (Program.mem_ofList.mp member)) presents M M')
 
 /-! ## Side by side -/
 

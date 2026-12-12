@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CompletenessWitnessRegression
 

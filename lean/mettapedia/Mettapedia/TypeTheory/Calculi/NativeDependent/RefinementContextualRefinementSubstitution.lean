@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementValues
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualProducts
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementValues
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualProducts
 
 /-!
 # Substitution of generated contextual refinement values
@@ -10,6 +12,8 @@ heterogeneous introduction and forgetting equations for complete supplied
 term classes. Guards are actual generated entailments and are transported
 through the contextual section square.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

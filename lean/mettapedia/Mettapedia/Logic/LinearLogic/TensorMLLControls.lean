@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearLogic.TensorMLLEncoding
-import Mettapedia.GSLT.Causality.ResourceTensorSequentControls
+module
+
+public import Mettapedia.Logic.LinearLogic.TensorMLLEncoding
+public import Mettapedia.GSLT.Causality.ResourceTensorSequentControls
 
 /-!
 # Existing MLL proof controls for the finite-copy translation
@@ -10,6 +12,8 @@ weight semantics refutes leftover deletion for every finite declaration-copy
 list, even outside the image of this compiler. A deliberately colliding code
 demonstrates why the forward theorem is not a generic reflection theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

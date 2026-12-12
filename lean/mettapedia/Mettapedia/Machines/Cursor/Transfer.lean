@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Guarded transfer between cursor realizations
@@ -12,6 +14,8 @@ map. No uniform physical state, replay, or preferred backend is required.
 These are semantic transfer laws. A C adapter must establish ownership,
 snapshot and relocation obligations in its provider state and its local map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

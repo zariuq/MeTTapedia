@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopeConsequence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEndpointInversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSelectionCompatibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScopeConsequence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEndpointInversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSelectionCompatibility
 
 /-!
 # An equation forces recovery over the common parameter context
@@ -14,6 +16,8 @@ recovers the entire typed endpoint, without a caller-supplied smaller type.
 This theorem concerns a witnessed endpoint equality. It does not replace
 metavariables in an unsolved problem or discard inhabitation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

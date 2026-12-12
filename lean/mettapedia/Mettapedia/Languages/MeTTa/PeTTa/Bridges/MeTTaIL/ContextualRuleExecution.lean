@@ -1,10 +1,30 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Resumption
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Resumption
+import all Mettapedia.Languages.MeTTa.PeTTa.Resumption
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
+import all Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Retained first-order contextual rule execution
 
@@ -15,6 +35,9 @@ explicit: the current wire admits freshness, congruence and variable-only
 relation queries, while scoped-step and quantified premises are refused.
 Pattern, binding, rule, and language carriers are reused throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,15 +57,15 @@ open RelationPremiseExecution (providerEnv providerRowsTerm bindingResultsTerm)
 open MeTTaILMatchAutomataExecution (Strategy)
 open MeTTaILSubtermMatchAutomata (BoundMatch)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
-private abbrev patternValue (value : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern value)
-private abbrev patternsValue (values : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns values)
-private abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
-private abbrev resultsValue (results : List Bindings) : Atom := encoded (bindingResultsTerm results)
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
+abbrev patternValue (value : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern value)
+abbrev patternsValue (values : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns values)
+abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
+abbrev resultsValue (results : List Bindings) : Atom := encoded (bindingResultsTerm results)
+abbrev number (value : Nat) : Atom := encoded (.natural value)
 
 def strategyTerm : Strategy → Term
   | .bottomUp => .symbol "MatchBottomUp"
@@ -435,7 +458,7 @@ private theorem append_bindings_return (caller : Subst) (state : State)
       (left.map bindingsTerm) (right.map bindingsTerm) (v "head") (v "tail")
       (by simpa only [resultsValue, encoded, canonical, MatchAutomataSourceExecution.listValue] using captured)
 
-private abbrev languageWire (language : LanguageDef) (types terms : Term)
+abbrev languageWire (language : LanguageDef) (types terms : Term)
     (contexts premises : RewriteRule → Term) : Term :=
   MatchAutomataExecution.matchingProjectionTerm language types terms (.symbol "LNil") contexts premises
 
@@ -1135,7 +1158,7 @@ private theorem matchesAt_body_returns (state : State) (strategy : Strategy) (la
 private def matcherHead : Strategy → String
   | .bottomUp => "gslt:automata:language-bottom"
   | .topDown => "gslt:automata:language-top"
-private def matcherResult (strategy : Strategy) (patterns : List PatternPlan) (subject : PatternPlan) : Term :=
+def matcherResult (strategy : Strategy) (patterns : List PatternPlan) (subject : PatternPlan) : Term :=
   match strategy with
   | .bottomUp => MatchAutomataExecution.bottomRunTerm patterns subject
   | .topDown => MatchAutomataExecution.topRunTerm patterns subject
@@ -1453,7 +1476,7 @@ theorem language_contextual_returns (state : State) (strategy : Strategy)
     language_contextual_captured_returns [] state strategy language types terms contexts fields rows
       providerAdmitted admitted projected depth subject _ (by simp [applySubst, CettaWireAtom.encode])
 
-private def strategyEntryHead : Strategy → String
+def strategyEntryHead : Strategy → String
   | .bottomUp => "gslt:rule:language-contextual-bottom-reducts"
   | .topDown => "gslt:rule:language-contextual-top-reducts"
 private def strategyEntryEquation (strategy : Strategy) : SpaceSemantics.Equation :=
@@ -1636,7 +1659,7 @@ open MeTTaILFirstOrderContextualExecution.Controls
 /-- The controls use the sole partial premise adapter. Its unsuccessful case
 has an explicit marker; the admitted-row theorem below proves that marker is
 unreachable in each executable fixture. -/
-private def premiseFields (rule : RewriteRule) : Term :=
+def premiseFields (rule : RewriteRule) : Term :=
   (premisesTerm? rule.premises).getD (.symbol "UnprojectedPremises")
 
 private theorem projected_fields (language : LanguageDef) (admitted : languageAdmitted language = true) :

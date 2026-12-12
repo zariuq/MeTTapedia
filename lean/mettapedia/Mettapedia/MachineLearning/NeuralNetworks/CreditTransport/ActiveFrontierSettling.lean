@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
 
 /-!
 # Active-frontier settling
@@ -15,6 +17,9 @@ that a frontier which misses the active coordinate can stall completely.
 Changing a frontier or using a higher-order proposal still requires the
 endpoint safeguard supplied by `SafeguardedCompositeBlock`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

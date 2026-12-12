@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRequest
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRequest
 
 /-! Administrative primitive request and answer configurations retain the
 source operator, ordered arguments, result and complete continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

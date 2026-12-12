@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ProjectionIndexedElementaryToposComprehension
-import Mettapedia.TypeTheory.ElementaryToposCodomainClosedControls
-import Mettapedia.CategoryTheory.ElementaryToposPredicateControls
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedElementaryToposComprehension
+public import Mettapedia.TypeTheory.ElementaryToposCodomainClosedControls
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateControls
 
 /-!
 
@@ -12,6 +14,8 @@ independently supplied finite witness after nonidentity substitution.
 A nonmonic constant map separates arbitrary image sums from strong
 display sums, and a commuting non-Cartesian square cannot supply base change.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

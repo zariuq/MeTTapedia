@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.GraphTheory.InterpretationTransport
-import Mettapedia.GSLT.Core.WebSemanticsControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.InterpretationTransport
+public import Mettapedia.GSLT.Core.WebSemanticsControls
+-- singleton_code unfolds Mathlib's @[no_expose] encodeMultiset (no exposed equation for encode of a multiset)
+import all Mathlib.Logic.Equiv.Multiset
 
 /-! Nonidentity representation controls on the infinite natural-number web. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.InterpretationTransportControls
 

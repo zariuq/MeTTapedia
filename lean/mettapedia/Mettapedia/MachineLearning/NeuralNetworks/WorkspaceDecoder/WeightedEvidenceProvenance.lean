@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SelectiveBeliefContract
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SelectiveBeliefContract
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
 
 /-!
 # Content accounting for weighted evidence and principled forgetting
@@ -9,6 +11,9 @@ and nonstationary-fusion spines, genuinely new weighted-evidence content, and
 proved or declared scope boundaries.  The final theorem computes every count
 in the kernel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

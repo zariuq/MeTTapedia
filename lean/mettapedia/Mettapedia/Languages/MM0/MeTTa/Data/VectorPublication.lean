@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.VectorAccess
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.VectorAccess
 
 /-!
 # Publication in the retained MM0 proof vector
@@ -8,6 +10,9 @@ visible prefix. Publication preserves every other space and all state cells.
 This is a representation theorem; the shared-proof driver must separately
 establish that the supplied conclusion was checked in its current scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ open NamedSpaces (Handle)
 open Store (natural row)
 open VectorAccess (vectorValue)
 
-private def environment (handle : Handle) (size : Nat) (value : Atom) : Subst :=
+def environment (handle : Handle) (size : Nat) (value : Atom) : Subst :=
   [("value", value), ("size", natural size), ("space", handleValue handle)]
 
 theorem publication_clause (handle : Handle) (size : Nat) (value : Atom) :

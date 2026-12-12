@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaExpressionElaboration
-import Mettapedia.Languages.C11.IntegerObjectConstruction
+module
+
+public import Mettapedia.Languages.C11.CestaExpressionElaboration
+public import Mettapedia.Languages.C11.IntegerObjectConstruction
 
 /-!
 # Cesta integer declarations into constructed object requests
@@ -25,6 +27,9 @@ initializer. Non-VLA lifetimes begin at block entry; explicit initializers
 execute when their declaration is reached. The native byte parser and
 complete ordinary-C declaration elaboration are separate boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

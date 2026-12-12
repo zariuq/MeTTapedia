@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Compositionality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Compositionality
 
 /-!
 # The calculus of the separation: systems, where composition brings rules
@@ -29,6 +31,9 @@ and the rows of `@0(y).0 | @0!(0)` is composable with the image of `0` (the four
 row), and beside it reduces (`image_nil_not_unit`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings
@@ -40,6 +45,7 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical (canonicalize)
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
 open ByInstantiation (sig G Closed read zeroT knowledge)
+open RuleSyntax.Equivalence (SameRules)
 
 /-! ## The calculus of systems -/
 
@@ -182,7 +188,7 @@ theorem represented_solvable {s : ByInstantiation.State} {P : RhoProcess}
 /-- **A system with no rule has no reduction.** -/
 theorem ruleless_stuck (s : ByInstantiation.State) (T : System) : ¬ SystemReduces ⟨∅, s⟩ T := by
   rintro ⟨_, f, _, _⟩
-  exact Set.notMem_empty _ f.member
+  exact RuleSyntax.Program.notMem_empty f.member
 
 /-- `@0(y).0 | @0!(0)` communicates. -/
 theorem receiver_sender_communicates : ∃ P', rhoLanguageDefGSLT.Step (par receiver sender) P' :=
@@ -198,13 +204,13 @@ theorem moves_of_step {s : ByInstantiation.State} {P P' : RhoProcess}
   · exact ⟨s₂, communicates_moves comm⟩
   · exact ⟨t, administers_moves first⟩
 
-/-- The composite of a rule-less system with the image of `0` is the four-rule program on the
-tensor. -/
-theorem composite_ruleless_eq (ω : G [] .nm) (s : ByInstantiation.State) :
-    (stepParallelSolvable ω).par ⟨∅, s⟩ ⟨ByInstantiation.program, encode nil⟩ =
+/-- The composite of a rule-less system with the image of `0` has the rules of the four-rule program,
+and the tensor as its state. -/
+theorem composite_ruleless_same (ω : G [] .nm) (s : ByInstantiation.State) :
+    SameRules ((stepParallelSolvable ω).par ⟨∅, s⟩ ⟨ByInstantiation.program, encode nil⟩)
       ⟨ByInstantiation.program, tensor s (encode nil)⟩ := by
-  show (⟨∅ ∪ ByInstantiation.program, tensor s (encode nil)⟩ : System) = _
-  rw [Set.empty_union]
+  show SameRules ⟨∅ + ByInstantiation.program, tensor s (encode nil)⟩ _
+  exact ⟨by simp, rfl⟩
 
 /-- **The image of `0` is not a unit of the composition**: the rule-less system holding the rows of
 `@0(y).0 | @0!(0)` has no reduction; it is composable with the image of `0`, and beside it it has
@@ -216,7 +222,7 @@ theorem image_nil_not_unit (ω : G [] .nm) :
         ((stepParallelSolvable ω).par ⟨∅, receiverSenderRows⟩ ⟨ByInstantiation.program, encode nil⟩) T := by
   refine ⟨ruleless_stuck receiverSenderRows, (tensor_solvable_iff _ _).mpr
     ⟨represented_solvable (encode_represents _), represented_solvable (encode_represents _)⟩, ?_⟩
-  rw [composite_ruleless_eq]
+  have same := composite_ruleless_same ω receiverSenderRows
   obtain ⟨P', step⟩ := receiver_sender_communicates
   have represented : ByInstantiation.Represents (tensor receiverSenderRows (encode nil))
       (par (par receiver sender) nil) := by
@@ -224,7 +230,9 @@ theorem image_nil_not_unit (ω : G [] .nm) :
     obtain ⟨right, onRight⟩ := encode_represents nil
     exact ⟨_, tensor_represents onLeft onRight (fromProcess_par _ _)⟩
   obtain ⟨t, move⟩ := moves_of_step represented (rho_closedBeside _ _ nil step)
-  exact ⟨⟨ByInstantiation.program, t⟩, rfl, move⟩
+  exact ⟨⟨_, t⟩, rfl,
+    (RuleSyntax.transition_iff_of_support (X := knowledge) (O := ℕ)
+      (E := RuleSyntax.Contextual.declarations sig) same.support _ _).mpr move⟩
 
 #print axioms image_operationalCorrespondence
 #print axioms image_divergenceReflecting
@@ -236,7 +244,7 @@ theorem image_nil_not_unit (ω : G [] .nm) :
 #print axioms represented_solvable
 #print axioms ruleless_stuck
 #print axioms moves_of_step
-#print axioms composite_ruleless_eq
+#print axioms composite_ruleless_same
 #print axioms image_nil_not_unit
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings

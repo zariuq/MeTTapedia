@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAdequacyLemmas
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAdequacyLemmas
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
 
 /-!
 # Forward adequacy: every specified answer list is realized by the machine
@@ -28,6 +30,9 @@ The motive `Fwd` states this for each judgment form:
 - S. Fischer, O. Kiselyov, and C.-c. Shan, *Purely Functional Lazy Non-Deterministic
   Programming*, Journal of Functional Programming 21(4–5):413–465, 2011.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

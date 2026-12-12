@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.GuidedAlgorithmicMemory
-import Mettapedia.Logic.WorldModel.Algorithmic
-import Mettapedia.UniversalAI.ZetaProgramPrior
+module
+
+public import Mettapedia.CognitiveArchitecture.GuidedAlgorithmicMemory
+public import Mettapedia.Logic.WorldModel.Algorithmic
+public import Mettapedia.UniversalAI.ZetaProgramPrior
 
 /-!
 # Incremental compression and cross-task algorithmic memory
@@ -32,6 +34,8 @@ problem-solving-method memory interface.  A positive bridge promotes an
 executable compression feature to a retained program.  Negative controls
 separate compression, retention, guide learning, and machine plurality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.CompressionTransfer
 

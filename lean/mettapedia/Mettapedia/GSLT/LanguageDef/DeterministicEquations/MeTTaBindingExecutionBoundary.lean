@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlBinders
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlCorrespondence
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlBinders
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlCorrespondence
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -141,3 +145,5 @@ theorem actual_zero_alias_materializes
     Metta.Bindings.resolve_singleton_val_self_of_not_mem, Metta.Atom.vars]
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit.Control
+
+end

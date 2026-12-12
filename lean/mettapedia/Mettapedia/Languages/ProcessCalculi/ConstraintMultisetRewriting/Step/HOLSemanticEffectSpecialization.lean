@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedSemanticEffect
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLKnowledgePullback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFireSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedSemanticEffect
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLKnowledgePullback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFireSpecialization
 
 /-! # Semantic effects agree with indexed solution refinement
 
@@ -8,6 +10,9 @@ Store typing and morphism validity follow from the supplied indexed data.
 The remaining obligations are exactly the two solution pullbacks and the
 occurrence update. Neither exactness nor permission is required here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

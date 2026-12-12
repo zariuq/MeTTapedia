@@ -1,0 +1,2308 @@
+--- a/Exchangeability/Probability/InfiniteProduct.lean
++++ b/Exchangeability/Probability/InfiniteProduct.lean
+@@ -3,14 +3,16 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Constructions.Pi
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
+-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+-import Mathlib.Topology.Basic
+-import Mathlib.MeasureTheory.Constructions.Cylinders
+-import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+-import Mathlib.Probability.ProductMeasure
++module
++
++public import Mathlib.MeasureTheory.Constructions.Pi
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
++public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
++public import Mathlib.Topology.Basic
++public import Mathlib.MeasureTheory.Constructions.Cylinders
++public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
++public import Mathlib.Probability.ProductMeasure
+ 
+ /-!
+ # Infinite Products of Identically Distributed Measures
+@@ -73,6 +75,8 @@
+ * Kallenberg, "Foundations of Modern Probability" (2002), Theorem 6.10 (Kolmogorov extension)
+ * Billingsley, "Probability and Measure" (1995), Section 36 (Product measures)
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Probability/MeasureKernels.lean
++++ b/Exchangeability/Probability/MeasureKernels.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Constructions.Pi
+-import Mathlib.MeasureTheory.PiSystem
+-import Mathlib.Probability.Kernel.Basic
++module
++
++public import Mathlib.MeasureTheory.Constructions.Pi
++public import Mathlib.MeasureTheory.PiSystem
++public import Mathlib.Probability.Kernel.Basic
+ 
+ /-!
+ # Measurability of Product Measure Kernels
+@@ -34,6 +36,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped BigOperators MeasureTheory
+--- a/Exchangeability/Util/StrictMono.lean
++++ b/Exchangeability/Util/StrictMono.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Data.Fin.Tuple.Basic
+-import Mathlib.Data.Finset.Sort
++module
++
++public import Mathlib.Data.Fin.Tuple.Basic
++public import Mathlib.Data.Finset.Sort
+ 
+ /-!
+ # Strictly Monotone Function Utilities
+@@ -28,6 +30,8 @@
+ The file has no project dependencies - imports only mathlib.
+ All lemmas are general-purpose utilities for `Fin` and strict monotonicity.
+ -/
++
++@[expose] public section
+ 
+ namespace Exchangeability.Util.StrictMono
+ 
+--- a/Exchangeability/PathSpace/CylinderHelpers.lean
++++ b/Exchangeability/PathSpace/CylinderHelpers.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.MeasurableSpace.Constructions
++module
++
++public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+ 
+ /-!
+ # Cylinder Sets on Path Space
+@@ -35,6 +37,8 @@
+ particular proof approach (martingale, Koopman, L²). It only imports mathlib
+ and has no project dependencies.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/Probability/CondExpBasic.lean
++++ b/Exchangeability/Probability/CondExpBasic.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.ConditionalExpectation
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++module
++
++public import Mathlib.Probability.ConditionalExpectation
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+ 
+ /-!
+ # Basic Helper Lemmas for Conditional Expectation
+@@ -24,6 +26,8 @@
+ - `indicator_iUnion_tsum_of_pairwise_disjoint`: Union of disjoint indicators equals their sum
+ 
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ProbabilityTheory Topology
+--- a/Exchangeability/Probability/CondExpHelpers/AEComb.lean
++++ b/Exchangeability/Probability/CondExpHelpers/AEComb.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++module
++
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+ 
+ /-!
+ # Combining Finitely Many A.E. Equalities
+@@ -16,6 +18,8 @@
+ * `finset_sum_ae_eq`: If each `f i` is a.e.-equal to `g i` on a finite index set `s`,
+   then the pointwise sums over `s` are a.e.-equal.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ENNReal BigOperators
+--- a/Exchangeability/Probability/CondExpHelpers/Convergence.lean
++++ b/Exchangeability/Probability/CondExpHelpers/Convergence.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
++module
++
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Integral.DominatedConvergence
++public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+ 
+ /-!
+ # Convergence Lemmas for Conditional Expectation
+@@ -19,6 +21,8 @@
+ * `exists_subseq_ae_tendsto_of_condExpL1_tendsto`: From L¹ convergence to a.e. convergence
+   of a subsequence
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ENNReal BigOperators
+--- a/Exchangeability/Probability/CondExpHelpers/Integrability.lean
++++ b/Exchangeability/Probability/CondExpHelpers/Integrability.lean
+@@ -3,11 +3,13 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Unique
+-import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+-import Mathlib.Probability.ConditionalExpectation
+-import Mathlib.Probability.Independence.Conditional
++module
++
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Unique
++public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
++public import Mathlib.Probability.ConditionalExpectation
++public import Mathlib.Probability.Independence.Conditional
+ 
+ /-!
+ # Integrability and σ-algebra Factorization for Conditional Expectation
+@@ -22,6 +24,8 @@
+ * `condExp_indicator_ae_bound_one`: CE of indicator is a.e. in [0,1]
+ * `sigma_factor_le`: Pullback σ-algebra inequality for factorizations
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ENNReal BigOperators
+--- a/Exchangeability/Probability/CondIndep/Bounded/Approximation.lean
++++ b/Exchangeability/Probability/CondIndep/Bounded/Approximation.lean
+@@ -3,11 +3,13 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
+-import Mathlib.MeasureTheory.Function.SimpleFunc
+-import Mathlib.MeasureTheory.Function.SimpleFuncDense
+-import Mathlib.MeasureTheory.Integral.DominatedConvergence
++module
++
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
++public import Mathlib.MeasureTheory.Function.SimpleFunc
++public import Mathlib.MeasureTheory.Function.SimpleFuncDense
++public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+ 
+ /-!
+ # Approximation Infrastructure for Bounded Measurable Extension
+@@ -25,6 +27,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Section 6.1
+ -/
++
++@[expose] public section
+ 
+ open scoped Classical
+ 
+--- a/Exchangeability/Probability/CondProb.lean
++++ b/Exchangeability/Probability/CondProb.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.ConditionalExpectation
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
++module
++
++public import Mathlib.Probability.ConditionalExpectation
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
+ 
+ /-!
+ # Conditional Probability
+@@ -27,6 +29,8 @@
+ All proofs are complete with no sorries.
+ 
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ProbabilityTheory Topology
+--- a/Exchangeability/Probability/IntegrationHelpers.lean
++++ b/Exchangeability/Probability/IntegrationHelpers.lean
+@@ -3,11 +3,13 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+-import Mathlib.MeasureTheory.Function.L2Space
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+-import Mathlib.Analysis.InnerProductSpace.Basic
++module
++
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
++public import Mathlib.MeasureTheory.Function.L2Space
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
++public import Mathlib.Analysis.InnerProductSpace.Basic
+ 
+ /-!
+ # Integration Helper Lemmas
+@@ -29,6 +31,8 @@
+ 
+ The file has no project dependencies - imports only mathlib.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Probability/Martingale/OrderDual.lean
++++ b/Exchangeability/Probability/Martingale/OrderDual.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Process.Filtration
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Probability.Process.Filtration
++public import Mathlib.Tactic
+ 
+ /-!
+ # OrderDual Infrastructure for Martingale Convergence
+@@ -17,6 +19,8 @@
+ - `Filtration.ofAntitone`: Package a decreasing sequence as an increasing filtration on ℕᵒᵈ
+ - `iSup_ofAntitone_eq_F0`: For antitone F, ⨆ i, F i.ofDual = F 0 (not ⨅ n, F n!)
+ -/
++
++@[expose] public section
+ 
+ open Filter MeasureTheory
+ open scoped Topology ENNReal BigOperators
+--- a/Exchangeability/Probability/Martingale/Reverse.lean
++++ b/Exchangeability/Probability/Martingale/Reverse.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Martingale.Basic
+-import Mathlib.Probability.Process.Filtration
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.Tactic
++module
++
++public import Mathlib.Probability.Martingale.Basic
++public import Mathlib.Probability.Process.Filtration
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.Tactic
+ 
+ /-!
+ # Reverse Martingale Infrastructure
+@@ -24,6 +26,8 @@
+ - `revCEFinite_martingale`: The reversed process is a forward martingale
+ - `eLpNorm_one_condExp_le_of_integrable`: L¹ boundedness of conditional expectations
+ -/
++
++@[expose] public section
+ 
+ open Filter MeasureTheory
+ open scoped Topology ENNReal BigOperators
+--- a/Exchangeability/Probability/MartingaleExtras.lean
++++ b/Exchangeability/Probability/MartingaleExtras.lean
+@@ -3,13 +3,15 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Martingale.Basic
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+-import Mathlib.Probability.Kernel.CondDistrib
+-import Mathlib.Probability.Kernel.Composition.Comp
+-import Mathlib.MeasureTheory.MeasurableSpace.Prod
+-import Mathlib.MeasureTheory.Function.FactorsThrough
++module
++
++public import Mathlib.Probability.Martingale.Basic
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
++public import Mathlib.Probability.Kernel.CondDistrib
++public import Mathlib.Probability.Kernel.Composition.Comp
++public import Mathlib.MeasureTheory.MeasurableSpace.Prod
++public import Mathlib.MeasureTheory.Function.FactorsThrough
+ 
+ /-!
+ # Martingale Helper Lemmas (Fully Proved)
+@@ -39,6 +41,8 @@
+ * Durrett, *Probability: Theory and Examples* (2019), Section 5.5
+ * Williams, *Probability with Martingales* (1991)
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ProbabilityTheory Topology
+--- a/Exchangeability/Probability/TimeReversalCrossing.lean
++++ b/Exchangeability/Probability/TimeReversalCrossing.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Martingale.Upcrossing
++module
++
++public import Mathlib.Probability.Martingale.Upcrossing
+ 
+ /-!
+ # Time-Reversal Crossing Bound
+@@ -38,6 +40,8 @@
+ * Williams (1991), *Probability with Martingales*, Theorem 11.9 (upcrossing lemma)
+ * Durrett (2019), *Probability: Theory and Examples*, Section 5.5
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory
+ open scoped ENNReal
+--- a/Exchangeability/Tail/TailSigma.lean
++++ b/Exchangeability/Tail/TailSigma.lean
+@@ -3,9 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-
+-import Mathlib.MeasureTheory.MeasurableSpace.Pi
+-import Mathlib.MeasureTheory.Measure.MeasureSpace
++module
++
++public import Mathlib.MeasureTheory.MeasurableSpace.Pi
++public import Mathlib.MeasureTheory.Measure.MeasureSpace
+ 
+ /-!
+ # Tail σ-algebras on path space and for general processes
+@@ -33,6 +34,8 @@
+ - Conservative use of attributes (@[simp] only on definitional aliases)
+ 
+ -/
++
++@[expose] public section
+ 
+ namespace Exchangeability.Tail
+ 
+--- a/ForMathlib/MeasureTheory/Measure/TrimInstances.lean
++++ b/ForMathlib/MeasureTheory/Measure/TrimInstances.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.Trim
++module
++
++public import Mathlib.MeasureTheory.Measure.Trim
+ 
+ /-!
+ # Sigma-Finiteness for Trimmed Measures
+@@ -27,6 +29,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*
+ -/
+ 
++@[expose] public section
++
+ open MeasureTheory
+ 
+ namespace MeasureTheory.Measure
+--- a/Exchangeability/PathSpace/Shift.lean
++++ b/Exchangeability/PathSpace/Shift.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Constructions.Pi
++module
++
++public import Mathlib.MeasureTheory.Constructions.Pi
+ 
+ /-!
+ # Shift Operator on Path Space
+@@ -37,6 +39,8 @@
+ - Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*
+ - Fristedt-Gray (1997), *A Modern Approach to Probability Theory*
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory
+ 
+--- a/Exchangeability/Probability/ConditionalKernel/CondExpKernel.lean
++++ b/Exchangeability/Probability/ConditionalKernel/CondExpKernel.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Kernel.CondDistrib
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
++module
++
++public import Mathlib.Probability.Kernel.CondDistrib
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
+ 
+ /-!
+ # Conditional Expectation via Conditional Distribution Kernels
+@@ -17,6 +19,8 @@
+ * `condExp_indicator_eq_integral_condDistrib`: Conditional expectation of an indicator
+   function can be expressed as integration against the conditional distribution kernel.
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory ProbabilityTheory
+ open scoped ENNReal
+--- a/Exchangeability/DeFinetti/ViaL2/BlockAvgDef.lean
++++ b/Exchangeability/DeFinetti/ViaL2/BlockAvgDef.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
++module
++
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+ 
+ /-!
+ # Block Cesàro Average Definition
+@@ -24,6 +26,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Chapter 1
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaL2/Clip01.lean
++++ b/Exchangeability/DeFinetti/ViaL2/Clip01.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Topology.MetricSpace.Lipschitz
+-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+-import Mathlib.Topology.Algebra.Order.LiminfLimsup
++module
++
++public import Mathlib.Topology.MetricSpace.Lipschitz
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
++public import Mathlib.Topology.Algebra.Order.LiminfLimsup
+ 
+ /-!
+ # Clip01: Clamping to [0,1]
+@@ -25,6 +27,8 @@
+ * `continuous_clip01`: `clip01` is continuous
+ * `l1_convergence_under_clip01`: L¹ convergence is preserved under `clip01`
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaL2/WindowMachinery.lean
++++ b/Exchangeability/DeFinetti/ViaL2/WindowMachinery.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+-import Mathlib.Data.Fintype.Fin
++module
++
++public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
++public import Mathlib.Data.Fintype.Fin
+ 
+ /-!
+ # Window Machinery for Cesàro Averages
+@@ -26,6 +28,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Chapter 1
+ -/
++
++@[expose] public section
+ 
+ namespace Exchangeability.DeFinetti.ViaL2
+ 
+--- a/Exchangeability/Probability/LpNormHelpers.lean
++++ b/Exchangeability/Probability/LpNormHelpers.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.L2Space
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
++module
++
++public import Mathlib.MeasureTheory.Function.L2Space
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+ 
+ /-!
+ # Lp Norm Helper Lemmas
+@@ -28,6 +30,8 @@
+ These results are standard in probability theory but not currently in mathlib in this
+ exact form. They eliminate boilerplate in proofs involving L² convergence.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Probability/SigmaAlgebraHelpers.lean
++++ b/Exchangeability/Probability/SigmaAlgebraHelpers.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.AEEqFun
+-import Mathlib.MeasureTheory.Function.StronglyMeasurable.Basic
+-import Mathlib.Order.Filter.Basic
++module
++
++public import Mathlib.MeasureTheory.Function.AEEqFun
++public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Basic
++public import Mathlib.Order.Filter.Basic
+ 
+ /-!
+ # σ-Algebra Helpers for AEStronglyMeasurable
+@@ -25,6 +27,8 @@
+ 
+ * Kallenberg (2005), *Foundations of Modern Probability*, for general treatment
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Util/FinsetHelpers.lean
++++ b/Exchangeability/Util/FinsetHelpers.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Data.Finset.Card
+-import Mathlib.Data.Fintype.Card
++module
++
++public import Mathlib.Data.Finset.Card
++public import Mathlib.Data.Fintype.Card
+ 
+ /-!
+ # Finset Helper Lemmas
+@@ -15,6 +17,8 @@
+ 
+ * `Finset.filter_val_lt_card`: Cardinality of filtered Fin elements by value bound
+ -/
++
++@[expose] public section
+ 
+ namespace Finset
+ 
+--- a/Exchangeability/Util/ProductBounds.lean
++++ b/Exchangeability/Util/ProductBounds.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Analysis.Normed.Field.Basic
+-import Mathlib.Algebra.BigOperators.Fin
++module
++
++public import Mathlib.Analysis.Normed.Field.Basic
++public import Mathlib.Algebra.BigOperators.Fin
+ 
+ /-!
+ # Product Bounds for Bounded Sequences
+@@ -17,6 +19,8 @@
+ * `abs_prod_le_one`: |∏ f| ≤ 1 when all |f i| ≤ 1
+ * `abs_prod_sub_prod_le`: |∏ f - ∏ g| ≤ ∑ |f_j - g_j| when factors bounded by 1
+ -/
++
++@[expose] public section
+ 
+ namespace Exchangeability.Util
+ 
+--- a/Exchangeability/Contractability.lean
++++ b/Exchangeability/Contractability.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+-import Exchangeability.Probability.InfiniteProduct
+-import Exchangeability.Util.StrictMono
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
++public import Exchangeability.Probability.InfiniteProduct
++public import Exchangeability.Util.StrictMono
+ 
+ /-!
+ # Contractability and Exchangeability
+@@ -62,6 +64,8 @@
+ * Kallenberg, "Probabilistic Symmetries and Invariance Principles" (2005), Theorem 1.1
+ * Kallenberg, "Foundations of Modern Probability" (2002), Theorem 11.10
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory ProbabilityTheory
+ 
+--- a/Exchangeability/DeFinetti/MartingaleHelpers.lean
++++ b/Exchangeability/DeFinetti/MartingaleHelpers.lean
+@@ -3,11 +3,13 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+-import Mathlib.Data.Finset.Sort
+-import Mathlib.Order.Basic
+-import Mathlib.Data.Real.Basic
+-import Exchangeability.PathSpace.CylinderHelpers
++module
++
++public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
++public import Mathlib.Data.Finset.Sort
++public import Mathlib.Order.Basic
++public import Mathlib.Data.Real.Basic
++public import Exchangeability.PathSpace.CylinderHelpers
+ 
+ /-!
+ # Helper Lemmas for Martingale-based de Finetti Proof
+@@ -30,6 +32,8 @@
+ * `IndicatorAlgebra`: Helper lemmas for indicator functions
+ * Re-exports from `PathSpace.CylinderHelpers` for compatibility
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/Probability/TripleLawDropInfo/PairLawHelpers.lean
++++ b/Exchangeability/Probability/TripleLawDropInfo/PairLawHelpers.lean
+@@ -3,12 +3,14 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
+-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+-import Mathlib.MeasureTheory.Function.FactorsThrough
+-import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+-import Exchangeability.Probability.CondExpBasic
++module
++
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
++public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
++public import Mathlib.MeasureTheory.Function.FactorsThrough
++public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
++public import Exchangeability.Probability.CondExpBasic
+ 
+ /-!
+ # Helper Lemmas for RN-Derivative Approach to Kallenberg 1.3
+@@ -26,6 +28,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Lemma 1.3
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory MeasurableSpace
+ open scoped ENNReal Classical
+--- a/Exchangeability/Probability/CondExpHelpers.lean
++++ b/Exchangeability/Probability/CondExpHelpers.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondExpHelpers.AEComb
+-import Exchangeability.Probability.CondExpHelpers.Convergence
+-import Exchangeability.Probability.CondExpHelpers.Integrability
++module
++
++public import Exchangeability.Probability.CondExpHelpers.AEComb
++public import Exchangeability.Probability.CondExpHelpers.Convergence
++public import Exchangeability.Probability.CondExpHelpers.Integrability
+ 
+ /-!
+ # Helper lemmas for conditional expectation
+--- a/Exchangeability/Probability/Martingale/Crossings.lean
++++ b/Exchangeability/Probability/Martingale/Crossings.lean
+@@ -3,14 +3,16 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Martingale.Basic
+-import Mathlib.Probability.Martingale.Convergence
+-import Mathlib.Probability.Process.Filtration
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.Tactic
+-import Exchangeability.Probability.MartingaleExtras
+-import Exchangeability.Probability.TimeReversalCrossing
+-import Exchangeability.Probability.Martingale.Reverse
++module
++
++public import Mathlib.Probability.Martingale.Basic
++public import Mathlib.Probability.Martingale.Convergence
++public import Mathlib.Probability.Process.Filtration
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.Tactic
++public import Exchangeability.Probability.MartingaleExtras
++public import Exchangeability.Probability.TimeReversalCrossing
++public import Exchangeability.Probability.Martingale.Reverse
+ 
+ /-!
+ # Downcrossings and Pathwise Reversal Lemmas
+@@ -34,6 +36,8 @@
+ - `aestronglyMeasurable_iInf_of_tendsto_ae_antitone`: Limit is F_inf-measurable
+ - `ae_limit_is_condexp_iInf`: Limit equals condExp w.r.t. intersection σ-algebra
+ -/
++
++@[expose] public section
+ 
+ open Filter MeasureTheory
+ open scoped Topology ENNReal BigOperators
+--- a/Exchangeability/Probability/CondExp.lean
++++ b/Exchangeability/Probability/CondExp.lean
+@@ -3,14 +3,16 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondExpBasic
+-import Exchangeability.Probability.CondProb
+-import Exchangeability.Probability.IntegrationHelpers
+-import ForMathlib.MeasureTheory.Measure.TrimInstances
+-import Mathlib.Probability.Independence.Basic
+-import Mathlib.Probability.Independence.Conditional
+-import Mathlib.Probability.Martingale.Basic
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondexpL2
++module
++
++public import Exchangeability.Probability.CondExpBasic
++public import Exchangeability.Probability.CondProb
++public import Exchangeability.Probability.IntegrationHelpers
++public import ForMathlib.MeasureTheory.Measure.TrimInstances
++public import Mathlib.Probability.Independence.Basic
++public import Mathlib.Probability.Independence.Conditional
++public import Mathlib.Probability.Martingale.Basic
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondexpL2
+ 
+ /-!
+ # Conditional Expectation API for Exchangeability Proofs
+@@ -96,6 +98,8 @@
+ * Mathlib's conditional expectation infrastructure (`MeasureTheory.Function.ConditionalExpectation`)
+ * Mathlib's conditional independence (`ProbabilityTheory.CondIndep`)
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ProbabilityTheory Topology
+--- a/Exchangeability/ConditionallyIID.lean
++++ b/Exchangeability/ConditionallyIID.lean
+@@ -3,12 +3,14 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+-import Mathlib.MeasureTheory.Measure.GiryMonad
+-import Mathlib.MeasureTheory.Constructions.Pi
+-import Exchangeability.Contractability
+-import Exchangeability.Probability.MeasureKernels
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
++public import Mathlib.MeasureTheory.Measure.GiryMonad
++public import Mathlib.MeasureTheory.Constructions.Pi
++public import Exchangeability.Contractability
++public import Exchangeability.Probability.MeasureKernels
+ 
+ /-!
+ # Conditionally i.i.d. Sequences and de Finetti's Theorem
+@@ -69,6 +71,8 @@
+ * Kallenberg, "Foundations of Modern Probability" (2002), Theorem 11.10 (de Finetti)
+ * Diaconis & Freedman, "Finite Exchangeable Sequences" (1980)
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory ProbabilityTheory
+ 
+--- a/Exchangeability/Core.lean
++++ b/Exchangeability/Core.lean
+@@ -3,13 +3,15 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Data.Fin.Tuple.Basic
+-import Mathlib.Logic.Equiv.Fintype
+-import Mathlib.MeasureTheory.Constructions.Cylinders
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+-import Mathlib.Tactic.Measurability
+-import Exchangeability.Contractability
++module
++
++public import Mathlib.Data.Fin.Tuple.Basic
++public import Mathlib.Logic.Equiv.Fintype
++public import Mathlib.MeasureTheory.Constructions.Cylinders
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
++public import Mathlib.Tactic.Measurability
++public import Exchangeability.Contractability
+ 
+ /-!
+ # Exchangeability and Full Exchangeability
+@@ -48,6 +50,8 @@
+ This approach directly proves the equivalence without requiring measure
+ construction machinery.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/L2Helpers.lean
++++ b/Exchangeability/DeFinetti/L2Helpers.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Contractability
+-import Mathlib.MeasureTheory.Function.L2Space
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++module
++
++public import Exchangeability.Contractability
++public import Mathlib.MeasureTheory.Function.L2Space
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+ 
+ /-!
+ # Helper Lemmas for L² de Finetti Proof
+@@ -29,6 +31,8 @@
+ - Fin index reindexing lemmas for filtered sums
+ 
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaMartingale/IndicatorAlgebra.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/IndicatorAlgebra.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.PathSpace.CylinderHelpers
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.PathSpace.CylinderHelpers
+ 
+ /-!
+ # Indicator Algebra for Finite Cylinders
+@@ -26,6 +28,8 @@
+ 
+ These are extracted from ViaMartingale.lean to enable modular imports.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/DeFinetti/ViaMartingale/ShiftOperations.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/ShiftOperations.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Contractability
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.DeFinetti.MartingaleHelpers
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Contractability
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.DeFinetti.MartingaleHelpers
+ 
+ /-!
+ # Shift Operations for Martingale Proof
+@@ -21,6 +23,8 @@
+ 
+ These are extracted from ViaMartingale.lean to enable modular imports.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/Probability/TripleLawDropInfo/DropInfo.lean
++++ b/Exchangeability/Probability/TripleLawDropInfo/DropInfo.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
++module
++
++public import Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+ 
+ /-!
+ # Kallenberg Lemma 1.3: Drop-Info Property via Contraction
+@@ -34,6 +36,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Lemma 1.3
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory MeasurableSpace
+ open scoped ENNReal Classical
+--- a/Exchangeability/Probability/Martingale/Convergence.lean
++++ b/Exchangeability/Probability/Martingale/Convergence.lean
+@@ -3,11 +3,13 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Martingale.Basic
+-import Mathlib.Probability.Martingale.Convergence
+-import Mathlib.Probability.Process.Filtration
+-import Mathlib.Tactic
+-import Exchangeability.Probability.Martingale.Crossings
++module
++
++public import Mathlib.Probability.Martingale.Basic
++public import Mathlib.Probability.Martingale.Convergence
++public import Mathlib.Probability.Process.Filtration
++public import Mathlib.Tactic
++public import Exchangeability.Probability.Martingale.Crossings
+ 
+ /-!
+ # Martingale Convergence Theorems
+@@ -25,6 +27,8 @@
+ * Durrett, *Probability: Theory and Examples* (2019), Section 5.5
+ * Williams, *Probability with Martingales* (1991), Theorem 12.12
+ -/
++
++@[expose] public section
+ 
+ open Filter MeasureTheory
+ open scoped Topology ENNReal BigOperators
+--- a/Exchangeability/Probability/CondIndep/Basic.lean
++++ b/Exchangeability/Probability/CondIndep/Basic.lean
+@@ -3,14 +3,18 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.ConditionalExpectation
+-import Mathlib.Probability.Independence.Integration
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
+-import Mathlib.MeasureTheory.Function.LpSpace.Complete
+-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+-import Exchangeability.Probability.CondExpHelpers
+-import Exchangeability.Probability.CondExp
++module
++
++public import Mathlib.Probability.ConditionalExpectation
++public import Mathlib.Probability.Independence.Integration
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
++public import Mathlib.MeasureTheory.Function.LpSpace.Complete
++public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
++public import Exchangeability.Probability.CondExpHelpers
++public import Exchangeability.Probability.CondExp
++
++@[expose] public section
+ 
+ open scoped Classical
+ 
+--- a/Exchangeability/DeFinetti/CommonEnding.lean
++++ b/Exchangeability/DeFinetti/CommonEnding.lean
+@@ -3,15 +3,17 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.PiSystem
+-import Mathlib.Probability.Kernel.Basic
+-import Mathlib.Dynamics.Ergodic.Ergodic
+-import Exchangeability.Contractability
+-import Exchangeability.ConditionallyIID
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.PathSpace.Shift
+-import Exchangeability.Probability.MeasureKernels
++module
++
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.PiSystem
++public import Mathlib.Probability.Kernel.Basic
++public import Mathlib.Dynamics.Ergodic.Ergodic
++public import Exchangeability.Contractability
++public import Exchangeability.ConditionallyIID
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.PathSpace.Shift
++public import Exchangeability.Probability.MeasureKernels
+ 
+ /-!
+ # Common Ending for de Finetti Proofs
+@@ -49,6 +51,8 @@
+ * Kallenberg (2005), Chapter 10: Stationary Processes and Ergodic Theory (FMP 10.2-10.4)
+ 
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Tail/ShiftInvariantMeasure.lean
++++ b/Exchangeability/Tail/ShiftInvariantMeasure.lean
+@@ -3,11 +3,13 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.PathSpace.Shift
+-import Exchangeability.Contractability
+-import Exchangeability.Core
+-import Mathlib.MeasureTheory.PiSystem
++module
++
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.PathSpace.Shift
++public import Exchangeability.Contractability
++public import Exchangeability.Core
++public import Mathlib.MeasureTheory.PiSystem
+ 
+ /-!
+ # Shift Invariance of Tail σ-Algebra for Exchangeable Sequences
+@@ -35,6 +37,8 @@
+ - Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Chapter 1
+ - Fristedt-Gray (1997), *A Modern Approach to Probability Theory*, Section II.4
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory
+ open Exchangeability.PathSpace (shift)
+--- a/Exchangeability/Probability/CenteredVariables.lean
++++ b/Exchangeability/Probability/CenteredVariables.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.L2Helpers
+-import Exchangeability.Probability.IntegrationHelpers
+-import Exchangeability.Probability.LpNormHelpers
+-import Mathlib.MeasureTheory.Integral.Bochner.Basic
++module
++
++public import Exchangeability.DeFinetti.L2Helpers
++public import Exchangeability.Probability.IntegrationHelpers
++public import Exchangeability.Probability.LpNormHelpers
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+ 
+ /-!
+ # Centered Variable Infrastructure for L² Proofs
+@@ -26,6 +28,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Chapter 1
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaMartingale/FutureRectangles.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FutureRectangles.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Contractability
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Contractability
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+ 
+ /-!
+ # Future Rectangles and π-System Machinery
+@@ -23,6 +25,8 @@
+ 
+ These are the key lemmas for the reverse martingale proof of de Finetti's theorem.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/DeFinetti/ViaMartingale/RevFiltration.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/RevFiltration.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+ 
+ /-!
+ # Reverse Filtration and Tail σ-Algebra
+@@ -27,6 +29,8 @@
+ 
+ These are extracted from ViaMartingale.lean to enable modular imports.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/Probability/ConditionalKernel/JointLawEq.lean
++++ b/Exchangeability/Probability/ConditionalKernel/JointLawEq.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.Kernel.CompProdEqIff
+-import Exchangeability.Probability.ConditionalKernel.CondExpKernel
+-import Exchangeability.Probability.TripleLawDropInfo.DropInfo
++module
++
++public import Mathlib.Probability.Kernel.CompProdEqIff
++public import Exchangeability.Probability.ConditionalKernel.CondExpKernel
++public import Exchangeability.Probability.TripleLawDropInfo.DropInfo
+ 
+ /-!
+ # Conditional Expectation Equality from Joint Laws
+@@ -20,6 +22,8 @@
+ * `condExp_eq_of_joint_law_eq`: Conditional expectations w.r.t. different σ-algebras
+   coincide when the joint laws match and one σ-algebra is contained in the other.
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory ProbabilityTheory
+ open scoped ENNReal
+--- a/Exchangeability/Probability/TripleLawDropInfo.lean
++++ b/Exchangeability/Probability/TripleLawDropInfo.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers
+-import Exchangeability.Probability.TripleLawDropInfo.DropInfo
++module
++
++public import Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers
++public import Exchangeability.Probability.TripleLawDropInfo.DropInfo
+ 
+ /-!
+ # Kallenberg Lemma 1.3: Drop-Info Property via Contraction
+--- a/Exchangeability/Probability/Martingale.lean
++++ b/Exchangeability/Probability/Martingale.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.Martingale.OrderDual
+-import Exchangeability.Probability.Martingale.Reverse
+-import Exchangeability.Probability.Martingale.Crossings
+-import Exchangeability.Probability.Martingale.Convergence
++module
++
++public import Exchangeability.Probability.Martingale.OrderDual
++public import Exchangeability.Probability.Martingale.Reverse
++public import Exchangeability.Probability.Martingale.Crossings
++public import Exchangeability.Probability.Martingale.Convergence
+ 
+ /-!
+ # Martingale Convergence for De Finetti
+--- a/Exchangeability/Probability/CondIndep/Indicator.lean
++++ b/Exchangeability/Probability/CondIndep/Indicator.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondIndep.Basic
++module
++
++public import Exchangeability.Probability.CondIndep.Basic
+ 
+ /-!
+ # Conditional Independence - Extension from Indicators to Simple Functions
+@@ -20,6 +22,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Section 6.1
+ -/
++
++@[expose] public section
+ 
+ open scoped Classical
+ 
+--- a/Exchangeability/DeFinetti/ViaL2/BlockAverages.lean
++++ b/Exchangeability/DeFinetti/ViaL2/BlockAverages.lean
+@@ -3,32 +3,34 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.WindowMachinery
+-import Exchangeability.DeFinetti.L2Helpers
+-import Exchangeability.Contractability
+-import Exchangeability.ConditionallyIID
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.IntegrationHelpers
+-import Exchangeability.Probability.LpNormHelpers
+-import Exchangeability.Util.FinsetHelpers
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.Tail.ShiftInvariantMeasure
+-import Mathlib.MeasureTheory.Function.L2Space
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.MeasureTheory.Function.LpSpace.Basic
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+-import Mathlib.MeasureTheory.Function.AEEqFun
+-import Mathlib.MeasureTheory.MeasurableSpace.MeasurablyGenerated
+-import Mathlib.MeasureTheory.PiSystem
+-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+-import Mathlib.MeasureTheory.Measure.Stieltjes
+-import Mathlib.Analysis.InnerProductSpace.MeanErgodic
+-import Mathlib.Probability.Kernel.Basic
+-import Mathlib.Probability.Kernel.Condexp
+-import Mathlib.Probability.Kernel.Disintegration.CondCDF
+-import Mathlib.Probability.CDF
+-import Mathlib.Algebra.Order.Group.MinMax
++module
++
++public import Exchangeability.DeFinetti.ViaL2.WindowMachinery
++public import Exchangeability.DeFinetti.L2Helpers
++public import Exchangeability.Contractability
++public import Exchangeability.ConditionallyIID
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.IntegrationHelpers
++public import Exchangeability.Probability.LpNormHelpers
++public import Exchangeability.Util.FinsetHelpers
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.Tail.ShiftInvariantMeasure
++public import Mathlib.MeasureTheory.Function.L2Space
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.MeasureTheory.Function.LpSpace.Basic
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
++public import Mathlib.MeasureTheory.Function.AEEqFun
++public import Mathlib.MeasureTheory.MeasurableSpace.MeasurablyGenerated
++public import Mathlib.MeasureTheory.PiSystem
++public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
++public import Mathlib.MeasureTheory.Measure.Stieltjes
++public import Mathlib.Analysis.InnerProductSpace.MeanErgodic
++public import Mathlib.Probability.Kernel.Basic
++public import Mathlib.Probability.Kernel.Condexp
++public import Mathlib.Probability.Kernel.Disintegration.CondCDF
++public import Mathlib.Probability.CDF
++public import Mathlib.Algebra.Order.Group.MinMax
+ 
+ /-!
+ # de Finetti's Theorem via L² Contractability
+@@ -72,6 +74,8 @@
+   Chapter 1, pages 26-27: "Second proof of Theorem 1.1"
+ 
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Tail/CondExpShiftInvariance.lean
++++ b/Exchangeability/Tail/CondExpShiftInvariance.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Tail.ShiftInvariantMeasure
+-import Mathlib.Probability.ConditionalExpectation
++module
++
++public import Exchangeability.Tail.ShiftInvariantMeasure
++public import Mathlib.Probability.ConditionalExpectation
+ 
+ /-!
+ # Shift Invariance of Conditional Expectations for Exchangeable Sequences
+@@ -27,6 +29,8 @@
+ 
+ - Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Theorem 1.2
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory
+ open Exchangeability.Tail
+--- a/Exchangeability/DeFinetti/ViaMartingale/FutureFiltration.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FutureFiltration.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.DeFinetti.ViaMartingale.RevFiltration
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.DeFinetti.ViaMartingale.RevFiltration
+ 
+ /-!
+ # Future Filtration
+@@ -28,6 +30,8 @@
+ 
+ These are extracted from ViaMartingale.lean to enable modular imports.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/DeFinetti/ViaMartingale/KallenbergChain.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/KallenbergChain.lean
+@@ -3,12 +3,14 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Contractability
+-import Exchangeability.Core
+-import Exchangeability.DeFinetti.ViaMartingale.RevFiltration
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.Probability.TripleLawDropInfo.DropInfo
+-import Exchangeability.Probability.Martingale.Convergence
++module
++
++public import Exchangeability.Contractability
++public import Exchangeability.Core
++public import Exchangeability.DeFinetti.ViaMartingale.RevFiltration
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.Probability.TripleLawDropInfo.DropInfo
++public import Exchangeability.Probability.Martingale.Convergence
+ 
+ /-!
+ # Kallenberg Chain Lemma for Reverse Filtration
+@@ -51,6 +53,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, page 28
+ -/
++
++@[expose] public section
+ 
+ open MeasureTheory MeasurableSpace Filter
+ open scoped ENNReal Topology
+--- a/Exchangeability/Probability/ConditionalKernel.lean
++++ b/Exchangeability/Probability/ConditionalKernel.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.ConditionalKernel.CondExpKernel
+-import Exchangeability.Probability.ConditionalKernel.JointLawEq
++module
++
++public import Exchangeability.Probability.ConditionalKernel.CondExpKernel
++public import Exchangeability.Probability.ConditionalKernel.JointLawEq
+ 
+ /-!
+ # Conditional Expectation via Conditional Distribution Kernels
+--- a/Exchangeability/Probability/CondIndep/Bounded/Extension.lean
++++ b/Exchangeability/Probability/CondIndep/Bounded/Extension.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondIndep.Indicator
+-import Exchangeability.Probability.CondIndep.Bounded.Approximation
++module
++
++public import Exchangeability.Probability.CondIndep.Indicator
++public import Exchangeability.Probability.CondIndep.Bounded.Approximation
+ 
+ /-!
+ # Conditional Independence - Bounded Measurable Extension
+@@ -23,6 +25,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Section 6.1
+ -/
++
++@[expose] public section
+ 
+ open scoped Classical
+ 
+--- a/Exchangeability/DeFinetti/ViaL2/CesaroConvergence.lean
++++ b/Exchangeability/DeFinetti/ViaL2/CesaroConvergence.lean
+@@ -3,23 +3,25 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.BlockAvgDef
+-import Exchangeability.DeFinetti.ViaL2.BlockAverages
+-import Exchangeability.DeFinetti.L2Helpers
+-import Exchangeability.Contractability
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.IntegrationHelpers
+-import Exchangeability.Probability.LpNormHelpers
+-import Exchangeability.Probability.CenteredVariables
+-import Exchangeability.Probability.SigmaAlgebraHelpers
+-import Exchangeability.Util.FinsetHelpers
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.Tail.ShiftInvariantMeasure
+-import Mathlib.MeasureTheory.Function.L2Space
+-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+-import Mathlib.MeasureTheory.Function.LpSpace.Basic
+-import Mathlib.MeasureTheory.Integral.Bochner.Set
+-import Mathlib.Analysis.InnerProductSpace.MeanErgodic
++module
++
++public import Exchangeability.DeFinetti.ViaL2.BlockAvgDef
++public import Exchangeability.DeFinetti.ViaL2.BlockAverages
++public import Exchangeability.DeFinetti.L2Helpers
++public import Exchangeability.Contractability
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.IntegrationHelpers
++public import Exchangeability.Probability.LpNormHelpers
++public import Exchangeability.Probability.CenteredVariables
++public import Exchangeability.Probability.SigmaAlgebraHelpers
++public import Exchangeability.Util.FinsetHelpers
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.Tail.ShiftInvariantMeasure
++public import Mathlib.MeasureTheory.Function.L2Space
++public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
++public import Mathlib.MeasureTheory.Function.LpSpace.Basic
++public import Mathlib.MeasureTheory.Integral.Bochner.Set
++public import Mathlib.Analysis.InnerProductSpace.MeanErgodic
+ 
+ /-!
+ # Cesàro Convergence via L² Bounds
+@@ -38,6 +40,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, Lemma 1.2 and "Second proof"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaMartingale/FiniteCylinders.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FiniteCylinders.lean
+@@ -3,12 +3,14 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Contractability
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
+-import Exchangeability.Probability.MeasureKernels
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Contractability
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
++public import Exchangeability.Probability.MeasureKernels
+ 
+ /-!
+ # Finite Cylinder Machinery for Kallenberg Lemma 1.3
+@@ -29,6 +31,8 @@
+ The key insight is that contractability implies distributional equality for
+ cylinder sets, which extends to the full σ-algebra via π-λ theorem.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/DeFinetti/ViaMartingale/CondExpConvergence.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/CondExpConvergence.lean
+@@ -3,12 +3,14 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
+-import Exchangeability.DeFinetti.ViaMartingale.FutureRectangles
+-import Exchangeability.DeFinetti.ViaMartingale.KallenbergChain
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
++public import Exchangeability.DeFinetti.ViaMartingale.FutureRectangles
++public import Exchangeability.DeFinetti.ViaMartingale.KallenbergChain
+ 
+ /-!
+ # Conditional Expectation Convergence from Contractability
+@@ -23,6 +25,8 @@
+ 
+ These are key steps in the martingale proof of de Finetti's theorem.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/Probability/CondIndep/Bounded/Projection.lean
++++ b/Exchangeability/Probability/CondIndep/Bounded/Projection.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondIndep.Bounded.Extension
++module
++
++public import Exchangeability.Probability.CondIndep.Bounded.Extension
+ 
+ /-!
+ # Conditional Independence - Projection Theorems
+@@ -26,6 +28,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Section 6.1
+ -/
++
++@[expose] public section
+ 
+ open scoped Classical
+ 
+--- a/Exchangeability/DeFinetti/ViaL2/MainConvergence.lean
++++ b/Exchangeability/DeFinetti/ViaL2/MainConvergence.lean
+@@ -3,21 +3,23 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.BlockAverages
+-import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
+-import Exchangeability.DeFinetti.L2Helpers
+-import Exchangeability.Contractability
+-import Exchangeability.ConditionallyIID
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.IntegrationHelpers
+-import Exchangeability.Tail.TailSigma
+-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+-import Mathlib.MeasureTheory.Function.AEEqFun
+-import Mathlib.Probability.Kernel.Basic
+-import Mathlib.Probability.Kernel.Condexp
+-import Mathlib.Probability.Kernel.Disintegration.CondCDF
+-import Mathlib.Probability.Kernel.Disintegration.MeasurableStieltjes
+-import Mathlib.Probability.CDF
++module
++
++public import Exchangeability.DeFinetti.ViaL2.BlockAverages
++public import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
++public import Exchangeability.DeFinetti.L2Helpers
++public import Exchangeability.Contractability
++public import Exchangeability.ConditionallyIID
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.IntegrationHelpers
++public import Exchangeability.Tail.TailSigma
++public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
++public import Mathlib.MeasureTheory.Function.AEEqFun
++public import Mathlib.Probability.Kernel.Basic
++public import Mathlib.Probability.Kernel.Condexp
++public import Mathlib.Probability.Kernel.Disintegration.CondCDF
++public import Mathlib.Probability.Kernel.Disintegration.MeasurableStieltjes
++public import Mathlib.Probability.CDF
+ 
+ /-!
+ # Main Convergence Theorems via L² Approach
+@@ -37,6 +39,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, "Second proof of Theorem 1.1"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaMartingale/DirectingMeasure.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/DirectingMeasure.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Mathlib.Probability.Kernel.Condexp
+-import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
+-import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Mathlib.Probability.Kernel.Condexp
++public import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
++public import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
+ 
+ /-!
+ # Directing Measure Construction
+@@ -31,6 +33,8 @@
+ * `directingMeasure_X0_marginal` - ν ω B = E[1_{X₀∈B} | tail](ω) a.e.
+ * `conditional_law_eq_directingMeasure` - All X_n have directing measure as conditional law
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/Probability/CondIndep/Bounded.lean
++++ b/Exchangeability/Probability/CondIndep/Bounded.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondIndep.Bounded.Approximation
+-import Exchangeability.Probability.CondIndep.Bounded.Extension
+-import Exchangeability.Probability.CondIndep.Bounded.Projection
++module
++
++public import Exchangeability.Probability.CondIndep.Bounded.Approximation
++public import Exchangeability.Probability.CondIndep.Bounded.Extension
++public import Exchangeability.Probability.CondIndep.Bounded.Projection
+ 
+ /-!
+ # Conditional Independence - Bounded Measurable Extension
+--- a/Exchangeability/DeFinetti/ViaL2/AlphaIic.lean
++++ b/Exchangeability/DeFinetti/ViaL2/AlphaIic.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.MainConvergence
++module
++
++public import Exchangeability.DeFinetti.ViaL2.MainConvergence
+ 
+ /-!
+ # Alpha_Iic: Raw CDF Functions for Directing Measure
+@@ -31,6 +33,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, "Second proof of Theorem 1.1"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Probability/CondIndep/KallenbergIndicator.lean
++++ b/Exchangeability/Probability/CondIndep/KallenbergIndicator.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondIndep.Bounded
++module
++
++public import Exchangeability.Probability.CondIndep.Bounded
+ 
+ /-!
+ # Kallenberg 1.3 Indicator Conditional Independence
+@@ -19,6 +21,8 @@
+ 
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*, Lemma 1.3
+ -/
++
++@[expose] public section
+ 
+ open scoped Classical
+ 
+--- a/Exchangeability/DeFinetti/ViaL2/AlphaIicCE.lean
++++ b/Exchangeability/DeFinetti/ViaL2/AlphaIicCE.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.AlphaIic
+-import Exchangeability.Probability.IntegrationHelpers
++module
++
++public import Exchangeability.DeFinetti.ViaL2.AlphaIic
++public import Exchangeability.Probability.IntegrationHelpers
+ 
+ /-!
+ # Canonical Conditional Expectation Version of Alpha_Iic
+@@ -30,6 +32,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, "Second proof of Theorem 1.1"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/Probability/CondIndep.lean
++++ b/Exchangeability/Probability/CondIndep.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.Probability.CondIndep.Basic
+-import Exchangeability.Probability.CondIndep.Indicator
+-import Exchangeability.Probability.CondIndep.Bounded
+-import Exchangeability.Probability.CondIndep.KallenbergIndicator
++module
++
++public import Exchangeability.Probability.CondIndep.Basic
++public import Exchangeability.Probability.CondIndep.Indicator
++public import Exchangeability.Probability.CondIndep.Bounded
++public import Exchangeability.Probability.CondIndep.KallenbergIndicator
+ 
+ /-!
+ # Conditional Independence
+--- a/Exchangeability/DeFinetti/ViaL2/AlphaConvergence.lean
++++ b/Exchangeability/DeFinetti/ViaL2/AlphaConvergence.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.AlphaIicCE
++module
++
++public import Exchangeability.DeFinetti.ViaL2.AlphaIicCE
+ 
+ /-!
+ # Alpha Convergence: Endpoint Limits for alphaIicCE
+@@ -26,6 +28,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, "Second proof of Theorem 1.1"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaMartingale/LocalInfrastructure.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/LocalInfrastructure.lean
+@@ -3,12 +3,14 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+-import Mathlib.MeasureTheory.Constructions.Cylinders
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.CondIndep
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
++public import Mathlib.MeasureTheory.Constructions.Cylinders
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.CondIndep
+ 
+ /-!
+ # Local Infrastructure Lemmas for ViaMartingale
+@@ -26,6 +28,8 @@
+ 
+ These lemmas are extracted from ViaMartingale.lean to enable modular imports.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/DeFinetti/ViaL2/DirectingMeasureCore.lean
++++ b/Exchangeability/DeFinetti/ViaL2/DirectingMeasureCore.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.AlphaConvergence
++module
++
++public import Exchangeability.DeFinetti.ViaL2.AlphaConvergence
+ 
+ /-!
+ # Directing Measure Core: CDF and Measure Construction
+@@ -32,6 +34,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, "Second proof of Theorem 1.1"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaMartingale/PairLawEquality.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/PairLawEquality.lean
+@@ -3,15 +3,17 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Core
+-import Exchangeability.Contractability
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.CondIndep
+-import Exchangeability.Probability.TripleLawDropInfo
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure
++module
++
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Core
++public import Exchangeability.Contractability
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.CondIndep
++public import Exchangeability.Probability.TripleLawDropInfo
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure
+ 
+ /-!
+ # Pair-Law Equality from Contractability
+@@ -37,6 +39,8 @@
+ 
+ These are extracted from ViaMartingale.lean to enable modular imports.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory
+--- a/Exchangeability/DeFinetti/ViaL2/DirectingMeasureIntegral.lean
++++ b/Exchangeability/DeFinetti/ViaL2/DirectingMeasureIntegral.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.DirectingMeasureCore
++module
++
++public import Exchangeability.DeFinetti.ViaL2.DirectingMeasureCore
+ 
+ /-!
+ # Directing Measure Integrals: Bridge Lemma and Conditional Expectation
+@@ -29,6 +31,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, "Second proof of Theorem 1.1"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/ViaMartingale/Factorization.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/Factorization.lean
+@@ -3,20 +3,22 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.ConditionalExpectation
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Contractability
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.CondIndep
+-import Exchangeability.Probability.Martingale
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
+-import Exchangeability.DeFinetti.ViaMartingale.FiniteCylinders
+-import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
+-import Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra
+-import Exchangeability.DeFinetti.ViaMartingale.PairLawEquality
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.PathSpace.CylinderHelpers
++module
++
++public import Mathlib.Probability.ConditionalExpectation
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Contractability
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.CondIndep
++public import Exchangeability.Probability.Martingale
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
++public import Exchangeability.DeFinetti.ViaMartingale.FiniteCylinders
++public import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
++public import Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra
++public import Exchangeability.DeFinetti.ViaMartingale.PairLawEquality
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.PathSpace.CylinderHelpers
+ 
+ /-!
+ # Factorization Lemmas for Martingale Proof
+@@ -36,6 +38,8 @@
+ These establish that contractability implies the product structure needed for
+ de Finetti's theorem.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory Topology
+--- a/Exchangeability/DeFinetti/ViaMartingale/FiniteProduct.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FiniteProduct.lean
+@@ -3,19 +3,21 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.ConditionalExpectation
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Exchangeability.Contractability
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.Martingale
+-import Exchangeability.Probability.MeasureKernels
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
+-import Exchangeability.DeFinetti.ViaMartingale.FiniteCylinders
+-import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
+-import Exchangeability.DeFinetti.ViaMartingale.Factorization
+-import Exchangeability.PathSpace.CylinderHelpers
++module
++
++public import Mathlib.Probability.ConditionalExpectation
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Exchangeability.Contractability
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.Martingale
++public import Exchangeability.Probability.MeasureKernels
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
++public import Exchangeability.DeFinetti.ViaMartingale.FiniteCylinders
++public import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
++public import Exchangeability.DeFinetti.ViaMartingale.Factorization
++public import Exchangeability.PathSpace.CylinderHelpers
+ 
+ /-!
+ # Finite Product Formula
+@@ -44,6 +46,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Chapter 1, Theorem 1.1
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ProbabilityTheory Topology
+--- a/Exchangeability/DeFinetti/BridgeProperty.lean
++++ b/Exchangeability/DeFinetti/BridgeProperty.lean
+@@ -3,9 +3,11 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaMartingale.FiniteProduct
+-import Exchangeability.Probability.MeasureKernels
+-import Exchangeability.Util.StrictMono
++module
++
++public import Exchangeability.DeFinetti.ViaMartingale.FiniteProduct
++public import Exchangeability.Probability.MeasureKernels
++public import Exchangeability.Util.StrictMono
+ 
+ /-!
+ # Bridge Property: Product Formula for Indicators
+@@ -36,6 +38,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Theorem 1.1 (pages 26-28)
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped BigOperators MeasureTheory Topology
+--- a/Exchangeability/DeFinetti/ViaMartingale.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale.lean
+@@ -3,40 +3,42 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Mathlib.Probability.ConditionalExpectation
+-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+-import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+-import Mathlib.MeasureTheory.MeasurableSpace.Prod
+-import Mathlib.Probability.Martingale.Basic
+-import Mathlib.Probability.Kernel.CondDistrib
+-import Mathlib.Probability.Kernel.Condexp
+-import Mathlib.Probability.Kernel.Composition.Comp
+-import Exchangeability.Core
+-import Exchangeability.Contractability
+-import Exchangeability.ConditionallyIID
+-import Exchangeability.Probability.CondExp
+-import Exchangeability.Probability.CondExpHelpers
+-import Exchangeability.Probability.CondIndep
+-import Exchangeability.Probability.Martingale
+-import Exchangeability.Probability.TripleLawDropInfo
+-import Exchangeability.Tail.TailSigma
+-import Exchangeability.DeFinetti.MartingaleHelpers
+-import Exchangeability.DeFinetti.CommonEnding
+-import Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure
+-import Exchangeability.DeFinetti.ViaMartingale.PairLawEquality
+-import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
+-import Exchangeability.DeFinetti.ViaMartingale.RevFiltration
+-import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
+-import Exchangeability.DeFinetti.ViaMartingale.FutureRectangles
+-import Exchangeability.DeFinetti.ViaMartingale.FiniteCylinders
+-import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
+-import Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure
+-import Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra
+-import Exchangeability.DeFinetti.ViaMartingale.Factorization
+-import Exchangeability.DeFinetti.ViaMartingale.FiniteProduct
+-import Exchangeability.Probability.MeasureKernels
+-import Exchangeability.Probability.ConditionalKernel
++module
++
++public import Mathlib.Probability.ConditionalExpectation
++public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
++public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
++public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
++public import Mathlib.MeasureTheory.MeasurableSpace.Prod
++public import Mathlib.Probability.Martingale.Basic
++public import Mathlib.Probability.Kernel.CondDistrib
++public import Mathlib.Probability.Kernel.Condexp
++public import Mathlib.Probability.Kernel.Composition.Comp
++public import Exchangeability.Core
++public import Exchangeability.Contractability
++public import Exchangeability.ConditionallyIID
++public import Exchangeability.Probability.CondExp
++public import Exchangeability.Probability.CondExpHelpers
++public import Exchangeability.Probability.CondIndep
++public import Exchangeability.Probability.Martingale
++public import Exchangeability.Probability.TripleLawDropInfo
++public import Exchangeability.Tail.TailSigma
++public import Exchangeability.DeFinetti.MartingaleHelpers
++public import Exchangeability.DeFinetti.CommonEnding
++public import Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure
++public import Exchangeability.DeFinetti.ViaMartingale.PairLawEquality
++public import Exchangeability.DeFinetti.ViaMartingale.ShiftOperations
++public import Exchangeability.DeFinetti.ViaMartingale.RevFiltration
++public import Exchangeability.DeFinetti.ViaMartingale.FutureFiltration
++public import Exchangeability.DeFinetti.ViaMartingale.FutureRectangles
++public import Exchangeability.DeFinetti.ViaMartingale.FiniteCylinders
++public import Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence
++public import Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure
++public import Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra
++public import Exchangeability.DeFinetti.ViaMartingale.Factorization
++public import Exchangeability.DeFinetti.ViaMartingale.FiniteProduct
++public import Exchangeability.Probability.MeasureKernels
++public import Exchangeability.Probability.ConditionalKernel
+ 
+ /-!
+ # de Finetti's Theorem via Reverse Martingales
+@@ -95,6 +97,8 @@
+ 
+ See `VIAMARTINGALE_BLOCKERS.md` for detailed status.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped MeasureTheory ProbabilityTheory Topology
+--- a/Exchangeability/DeFinetti/ViaL2/MoreL2Helpers.lean
++++ b/Exchangeability/DeFinetti/ViaL2/MoreL2Helpers.lean
+@@ -3,20 +3,22 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.Clip01
+-import Exchangeability.DeFinetti.ViaL2.BlockAverages
+-import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
+-import Exchangeability.DeFinetti.ViaL2.MainConvergence
+-import Exchangeability.DeFinetti.ViaL2.DirectingMeasureIntegral
+-import Exchangeability.DeFinetti.L2Helpers
+-import Exchangeability.DeFinetti.BridgeProperty
+-import Exchangeability.Contractability
+-import Exchangeability.Tail.CondExpShiftInvariance
+-import Exchangeability.Util.StrictMono
+-import Exchangeability.Util.ProductBounds
+-import Mathlib.MeasureTheory.Function.LpSpace.Basic
+-import Mathlib.Data.Finset.Sort
+-import Mathlib.Analysis.SpecialFunctions.Choose
++module
++
++public import Exchangeability.DeFinetti.ViaL2.Clip01
++public import Exchangeability.DeFinetti.ViaL2.BlockAverages
++public import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
++public import Exchangeability.DeFinetti.ViaL2.MainConvergence
++public import Exchangeability.DeFinetti.ViaL2.DirectingMeasureIntegral
++public import Exchangeability.DeFinetti.L2Helpers
++public import Exchangeability.DeFinetti.BridgeProperty
++public import Exchangeability.Contractability
++public import Exchangeability.Tail.CondExpShiftInvariance
++public import Exchangeability.Util.StrictMono
++public import Exchangeability.Util.ProductBounds
++public import Mathlib.MeasureTheory.Function.LpSpace.Basic
++public import Mathlib.Data.Finset.Sort
++public import Mathlib.Analysis.SpecialFunctions.Choose
+ 
+ /-!
+ # Additional L² Helpers and Incomplete Lemmas
+@@ -39,6 +41,8 @@
+ to allow the main proof structure to be complete. Each sorry can be replaced with
+ a proper proof.
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ 
+--- a/Exchangeability/DeFinetti/TheoremViaMartingale.lean
++++ b/Exchangeability/DeFinetti/TheoremViaMartingale.lean
+@@ -3,10 +3,12 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaMartingale
+-import Exchangeability.DeFinetti.CommonEnding
+-import Exchangeability.Contractability
+-import Exchangeability.ConditionallyIID
++module
++
++public import Exchangeability.DeFinetti.ViaMartingale
++public import Exchangeability.DeFinetti.CommonEnding
++public import Exchangeability.Contractability
++public import Exchangeability.ConditionallyIID
+ 
+ /-!
+ # de Finetti's Theorem - Martingale Proof
+@@ -39,6 +41,8 @@
+ * Aldous (1983), *Exchangeability and related topics*, École d'Été de
+   Probabilités de Saint-Flour XIII
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped BigOperators MeasureTheory Topology Classical
+--- a/Exchangeability/DeFinetti/ViaL2.lean
++++ b/Exchangeability/DeFinetti/ViaL2.lean
+@@ -3,11 +3,13 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2.BlockAverages
+-import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
+-import Exchangeability.DeFinetti.ViaL2.MainConvergence
+-import Exchangeability.DeFinetti.ViaL2.DirectingMeasureIntegral
+-import Exchangeability.DeFinetti.ViaL2.MoreL2Helpers
++module
++
++public import Exchangeability.DeFinetti.ViaL2.BlockAverages
++public import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
++public import Exchangeability.DeFinetti.ViaL2.MainConvergence
++public import Exchangeability.DeFinetti.ViaL2.DirectingMeasureIntegral
++public import Exchangeability.DeFinetti.ViaL2.MoreL2Helpers
+ 
+ /-!
+ # de Finetti's Theorem via L² Contractability
+--- a/Exchangeability/DeFinetti/Theorem.lean
++++ b/Exchangeability/DeFinetti/Theorem.lean
+@@ -3,7 +3,9 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.TheoremViaMartingale
++module
++
++public import Exchangeability.DeFinetti.TheoremViaMartingale
+ 
+ /-!
+ # de Finetti's Theorem - Default Export
+--- a/Exchangeability/DeFinetti/TheoremViaL2.lean
++++ b/Exchangeability/DeFinetti/TheoremViaL2.lean
+@@ -3,8 +3,10 @@
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Cameron Freer
+ -/
+-import Exchangeability.DeFinetti.ViaL2
+-import Exchangeability.DeFinetti.CommonEnding
++module
++
++public import Exchangeability.DeFinetti.ViaL2
++public import Exchangeability.DeFinetti.CommonEnding
+ 
+ /-!
+ # de Finetti's Theorem - L² Proof (Completed)
+@@ -49,6 +51,8 @@
+ * Kallenberg (2005), *Probabilistic Symmetries and Invariance Principles*,
+   Theorem 1.1 (pages 26-27), "Second proof"
+ -/
++
++@[expose] public section
+ 
+ noncomputable section
+ open scoped BigOperators MeasureTheory Topology Classical

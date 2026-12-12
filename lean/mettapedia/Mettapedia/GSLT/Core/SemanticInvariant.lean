@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Semantic invariants of graph-structured lambda theories
@@ -29,6 +31,8 @@ one semantic value whenever the chosen observation is invariant; operational
 history is retained in the source category rather than collapsed into the
 discrete target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

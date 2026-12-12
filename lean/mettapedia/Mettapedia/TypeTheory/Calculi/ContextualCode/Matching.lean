@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
 
 /-!
 # Matching: inspecting code with patterns
@@ -24,6 +26,8 @@ HE issue #579 asks for a quotation whose variables neither unification nor
 substitution can enter. The template `(quote $x ($x))` is such a quotation
 (`issue579_*`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

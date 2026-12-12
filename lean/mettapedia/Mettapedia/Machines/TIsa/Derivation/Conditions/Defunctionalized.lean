@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ContinuationPassing
-import Mettapedia.Machines.TIsa.Derivation.Defunctionalized
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ContinuationPassing
+public import Mettapedia.Machines.TIsa.Derivation.Defunctionalized
 
 /-!
 # The defunctionalized evaluator of rules with conditions
@@ -18,6 +20,9 @@ tail call. `eval_sound`: whatever it computes is the CPS meaning (`Config.meanin
 from every configuration it computes the CPS meaning, by a logical relation on continuation data that
 needs no termination measure; `eval_run_iff`: started from a store, it computes `run`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

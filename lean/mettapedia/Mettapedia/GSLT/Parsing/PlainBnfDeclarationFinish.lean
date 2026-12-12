@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAdmission
-import Mettapedia.GSLT.Parsing.PlainBnfValidationFinishSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAdmission
+public import Mettapedia.GSLT.Parsing.PlainBnfValidationFinishSourceExecution
 
 /-!
 # Ordered declaration collection, diagnostic append, and finish
@@ -13,6 +15,9 @@ lexical/reference/start diagnostics are not assumed to have been validated.
 The component Steps are related at their exact encoded values. This is not yet
 execution of the enclosing validation rule or its generated PeTTa body.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationFinish
 

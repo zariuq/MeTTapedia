@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.ScopedBindingInstrumentControls
-import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
-import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
+module
+
+public import Mettapedia.OSLF.Framework.ScopedBindingInstrumentControls
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessors
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelSourceAdequacy
 
 /-!
 # Original least-context rho transitions as a binding-instrument base
@@ -17,6 +19,9 @@ original successors, independently of the number of firing receipts or raw
 syntax representatives. Structural ask/get steps are still explicit
 instruments; they are not granted reduction permission beneath binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

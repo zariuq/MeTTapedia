@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Work
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Work
 
 /-!
 # Where certifying on classes wins, for every chain
@@ -20,6 +22,9 @@ certificate. The upper bound is quadratic in `n` and the lower bound quartic: th
 number of states per class, and it is lost when `n` is close to `k`. With one action, one observation
 and four classes the condition holds from nine states on (`four_classes_from_nine`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

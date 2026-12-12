@@ -1,15 +1,16 @@
 /-
 # Universal Hyperprior: Dyadic Arithmetic
 
-Computable operations on dyadic contexts and evidence.
-
-All operations use only ℤ and ℕ arithmetic, making them fully decidable and
-suitable for actual computation (e.g., in PLN).
+Pending operations on dyadic contexts and evidence. The checked posterior
+parameters and their requested-grid bounds are in `DyadicPosterior`.
 
 -/
+module
 
-import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
-import Mathlib.Data.Int.Basic
+public import Mettapedia.UniversalAI.UniversalHyperprior.DyadicPosterior
+public import Mathlib.Data.Int.Basic
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalHyperprior.Dyadic
 
@@ -44,38 +45,6 @@ def dyadicPosteriorPrecision (ctx : DyadicContext) (n : ℕ) : DyadicValue :=
   -- Add them (handles denominator alignment)
   sorry  -- TODO: Implement precision addition correctly
 
-/-- Compute posterior mean (dyadic)
-
-Formula: (priorPrec * μ₀ + obsPrec * x̄) / postPrec
-
-For Universal Hyperprior with μ₀ = 0, this simplifies to:
-  posteriorMean = (obsPrec * x̄) / postPrec = x̄ * (obsPrec / postPrec)
-
-The ratio (obsPrec / postPrec) is in [0, 1] and represents how much we trust
-the data vs. the prior.
--/
-def dyadicPosteriorMean (ctx : DyadicContext) (ev : DyadicEvidence) : DyadicValue :=
-  if ev.n = 0 then
-    DyadicValue.zero
-  else
-    -- For μ₀ = 0 (Universal Hyperprior case)
-    if ctx.μ₀_num = 0 then
-      -- posteriorMean = x̄ * (n/σ²) / (1/τ₀² + n/σ²)
-      -- Simplify: x̄ * n / (σ²/τ₀² + n)
-      sorry  -- TODO: Implement formula with integer arithmetic
-    else
-      -- General case: weighted average of μ₀ and x̄
-      sorry  -- TODO: Implement general weighted average
-
-/-- Compute posterior variance (dyadic)
-
-Formula: 1 / posteriorPrecision
--/
-def dyadicPosteriorVariance (ctx : DyadicContext) (n : ℕ) (precision : ℕ) : DyadicValue :=
-  let post_prec := dyadicPosteriorPrecision ctx n
-  -- Compute 1 / post_prec using the div operation with specified precision
-  DyadicValue.div DyadicValue.one post_prec precision
-
 /-- Compute log marginal likelihood (approximate, dyadic)
 
 This is the most complex computation. Formula (from Murphy 2007):
@@ -97,10 +66,7 @@ def dyadicLogMarginalLikelihood (ctx : DyadicContext) (ev : DyadicEvidence)
     (precision : ℕ) : DyadicValue :=
   sorry  -- TODO: Implement using dyadic approximations of sqrt and log
 
-/-! ## Decidability
-
-All dyadic operations are decidable since they only use ℤ and ℕ arithmetic.
--/
+/-! ## Decidability of the represented dyadic data -/
 
 example (a b : DyadicValue) : Decidable (a.num = b.num ∧ a.denom_pow = b.denom_pow) :=
   inferInstance

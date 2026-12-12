@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
 
 /-!
 # The independent value relation of a CMR match class
@@ -8,6 +10,8 @@ Source values and rule-local values are separate assignments. Tells constrain
 the local assignment; the existing after-tells guard judgment is unchanged.
 The relation is proved invariant before it is lifted to symmetric classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

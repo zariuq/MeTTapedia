@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableGuardedFamilies
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableGuardedFamilies
 
 /-!
 # Native declarations of predicates on generalized observations
@@ -9,6 +11,9 @@ gives an original representable predicate, hence generated native predicate
 and comprehension declarations. Their readouts retain the actual future
 restriction of the observed value and the complete supplied inhabitant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

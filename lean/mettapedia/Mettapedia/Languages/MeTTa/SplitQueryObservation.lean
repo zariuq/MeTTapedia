@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.TermView
+module
+
+public import Mettapedia.Languages.MeTTa.TermView
+
+@[expose] public section
 
 /-!
 # Borrowed fields of an application
@@ -93,3 +97,5 @@ example : Mettapedia.Logic.LP.unifyFuel 8 [(x, a), (x, b)] = none := by
   decide
 
 end Mettapedia.Languages.MeTTa.SplitQueryObservation
+
+end

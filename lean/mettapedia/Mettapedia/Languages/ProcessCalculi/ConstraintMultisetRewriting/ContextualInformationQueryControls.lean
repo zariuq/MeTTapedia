@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformationQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformationQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveControls
 
 /-! # Actual shared-query refutation supplies information; a new joined witness invalidates it -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

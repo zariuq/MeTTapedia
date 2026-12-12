@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseComparisons
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseComparisons
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseComparisons
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Cumulative provenance and successor closure controls
@@ -203,7 +217,9 @@ def labelled (T : Type) [Encodable T] : LabelledContext Stages where
       (OutcomeLabels.chainGraph point.1.unop.unop)
       ((ArgumentCoding.ofEncodable T).graph point.2)
     injective := by
-      rintro ⟨first, a⟩ ⟨second, b⟩ same
+      intro _p1 _p2 same
+      cases _p1; rename_i first a
+      cases _p2; rename_i second b
       dsimp only at same
       rw [AccessiblePointedGraph.mk_kpairGraph, AccessiblePointedGraph.mk_kpairGraph,
         OutcomeLabels.mk_chainGraph, OutcomeLabels.mk_chainGraph] at same
@@ -273,3 +289,5 @@ theorem strict_code_substitution_fails :
 end SubstitutionOrigins
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseControls
+
+end

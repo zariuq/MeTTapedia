@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
 
 /-!
 # Rule extension for interpreted conditional rewriting
@@ -10,6 +12,9 @@ those operations, rule inclusion transports every finite conditional
 derivation, including recursively used congruence premises and quantified
 premises.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
 

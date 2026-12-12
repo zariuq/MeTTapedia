@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
 
 /-!
 # The named-assignment observation of retained frame action
@@ -8,6 +10,9 @@ first-key assignment. Equal assignments therefore give equal target actions
 for every current source representative, even when positional values differ.
 This comparison does not identify their retained child forests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

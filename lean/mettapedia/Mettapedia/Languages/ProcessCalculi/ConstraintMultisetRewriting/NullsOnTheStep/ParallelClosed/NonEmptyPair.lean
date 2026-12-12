@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
 
 /-!
 # The separation without the empty store
@@ -19,6 +21,9 @@ The program `program'`: `fire` (take the trigger `V`, make `T` where `U` is abse
   non-empty stores**, preserving and reflecting reachable success, goes into any presentation with a
   parallel context rule or into the reduction of any rho rule set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

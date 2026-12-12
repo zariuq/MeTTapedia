@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstruction
 
 
 /-!
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstr
 
 Actual-local ZAB decision-list width-gap consequences, including the full-rule bit-vector endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

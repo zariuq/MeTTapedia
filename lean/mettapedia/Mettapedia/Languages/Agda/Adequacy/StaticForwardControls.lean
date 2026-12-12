@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticAdmission
-import Mettapedia.Languages.Agda.StaticSpecification.Examples
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticAdmission
+public import Mettapedia.Languages.Agda.StaticSpecification.Examples
 
 /-!
 # Controls for source derivations entering structural statics
@@ -8,6 +10,9 @@ These examples translate actual source proof trees, including typed beta and
 eta, an ordered two-argument elimination, and different dependent substitution
 images. Distinct source proofs of a sort keep distinct roots after translation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

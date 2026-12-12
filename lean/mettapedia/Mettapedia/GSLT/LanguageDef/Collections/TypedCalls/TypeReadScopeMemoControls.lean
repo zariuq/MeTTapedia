@@ -1,7 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemoHistory
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemoHistory
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoControls
+-- kernel evaluation (cbv) of the scoped-query controls reaches these upstream bodies (string/bytearray order, Nat.repr, Nat.land, min/max factories)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-! # Actual scoped-query controls through edits, imports and invalidation -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

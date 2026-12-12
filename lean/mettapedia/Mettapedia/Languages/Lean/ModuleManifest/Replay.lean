@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ReadOnlyQuery.FirstReads
-import Mettapedia.Languages.Lean.ModuleManifest
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery.FirstReads
+public import Mettapedia.Languages.Lean.ModuleManifest
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Read certificates for Lean import resolution
@@ -9,6 +11,9 @@ The read plan links the checked catalogue against a registry snapshot. It visits
 the ordered occurrences up to and including the first unavailable dependency.
 An observation can be reused in another snapshot when those reads agree.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.ModuleManifest
 
@@ -38,7 +43,7 @@ def observeImports (snapshot : Snapshot limits) (edges : List Occurrence) :
 
 /-- The scan carries the successful prefix in reverse. Each transition issues
 one lookup, and a successful scan reverses its prefix once. -/
-private def scanImports : List Occurrence → List (Resolved limits) →
+def scanImports : List Occurrence → List (Resolved limits) →
     ReadOnlyQuery.Program Dependency (Option (RegistryEntry limits))
       (Option (List (Resolved limits)))
   | [], reversed => .pure (some reversed.reverse)
@@ -127,7 +132,7 @@ def reuseImports? {edges : List Occurrence} (receipt : ImportReceipt limits edge
     some receipt.val.answer
   else none
 
-private instance : Hashable Dependency where
+instance : Hashable Dependency where
   hash dep := match dep.reference with
     | .registry name => hash (false, name, dep.commitment)
     | .file path => hash (true, path, dep.commitment)

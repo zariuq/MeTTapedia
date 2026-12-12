@@ -1,9 +1,11 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.ProbabilityTheory.BayesianInference.Variational
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.ProbabilityTheory.BayesianInference.Variational
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Distributional spaces
@@ -13,6 +15,8 @@ Atoms denote events on worlds, not alternatives in a categorical bag of atoms.
 Conditioning is partial; evidence with zero mass is retained for later retraction.
 A product likelihood is derived only for the independent-channel construction.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.DistributionalSpace

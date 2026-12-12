@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationRenaming
 
 /-!
 # Renaming the actual raw matcher and merge
@@ -7,6 +9,9 @@ Transport is proved for the evaluator's four request shapes at their
 actual recursive depth. The limited premises concern the primitive
 source comparisons and the selected order of merge visits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

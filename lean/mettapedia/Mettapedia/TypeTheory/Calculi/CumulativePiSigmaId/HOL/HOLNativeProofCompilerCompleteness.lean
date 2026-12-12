@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ImpredicativeProofCore
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeRepresentation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
+module
+
+public import Mettapedia.Logic.HOL.ImpredicativeProofCore
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeRepresentation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
 
 /-!
 # Total compilation on the retained core proof fragment
@@ -12,6 +14,9 @@ typing laws; totality does not grant a new axiom or proof rule. The compiler
 for proofs modulo definitional conversion, which uses no equality operation,
 is total on its core fragment outright.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

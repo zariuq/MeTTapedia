@@ -1,7 +1,11 @@
-import Mettapedia.Computability.BinaryWordAddition
-import Mettapedia.Computability.FramedWordMapping
-import Mettapedia.Computability.WordHomomorphismMachine
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.Computability.BinaryWordAddition
+public import Mettapedia.Computability.FramedWordMapping
+public import Mettapedia.Computability.WordHomomorphismMachine
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+
+@[expose] public section
 
 /-!
 # Executed addition of original graph-address words
@@ -136,6 +140,14 @@ noncomputable def mappedOutputs (left right : Nat) :
     List.finRange_zero,Matrix.cons_val_zero,Matrix.cons_val_succ] at *
   omega
 
+/-- An identity handoff changes only the tape expression, not the
+machine, output, or time witness. -/
+def withIdentityInput {tm : FinTM2} {input : List (tm.Γ tm.k₀)}
+    {output : Option (List (tm.Γ tm.k₁))} {time : Nat}
+    (run : TM2OutputsInTime tm input output time) :
+    TM2OutputsInTime tm (input.map id) output time := by
+  simpa only [List.map_id] using run
+
 noncomputable def preparedOutputs (left right : Nat) : TM2OutputsInTime preparedMachine (inputWire left right)
     (some (BinaryWordAddition.encodedInput (left,right))) (preparedClock left right) := by
   let words : Fin 2 → List (Option Bool) := ![bits left,bits right]
@@ -146,17 +158,13 @@ noncomputable def preparedOutputs (left right : Nat) : TM2OutputsInTime prepared
     simp [words,sumTemplate,Indexed.instantiate,BinaryWordAddition.encodedInput,BinaryWordAddition.packet,bits]
   rw [inputSame,outSame] at ran
   have joined := StackMachineComposition.outputs mappedMachine (Indexed.machine sumTemplate) (Equiv.refl (Option (Option Bool)))
-    (inputWire left right) (mappedWire left right) (BinaryWordAddition.encodedInput (left,right)) _ _ (mappedOutputs left right) (by
-      change TM2OutputsInTime (Indexed.machine sumTemplate) ((mappedWire left right).map id) _ _
-      simpa only [List.map_id] using ran)
+    (inputWire left right) (mappedWire left right) (BinaryWordAddition.encodedInput (left,right)) _ _ (mappedOutputs left right) (withIdentityInput ran)
   simpa [preparedMachine,preparedClock,sumTemplate] using joined
 
 noncomputable def addedOutputs (left right : Nat) : TM2OutputsInTime addedMachine (inputWire left right)
     (some (bits (left+right))) (addedClock left right) := by
   have joined := StackMachineComposition.outputs preparedMachine BinaryWordAddition.machine (Equiv.refl (Option Bool))
-    (inputWire left right) (BinaryWordAddition.encodedInput (left,right)) (bits (left+right)) _ _ (preparedOutputs left right) (by
-      change TM2OutputsInTime BinaryWordAddition.machine ((BinaryWordAddition.encodedInput (left,right)).map id) _ _
-      simpa only [List.map_id,bits] using BinaryWordAddition.naturalOutputs left right)
+    (inputWire left right) (BinaryWordAddition.encodedInput (left,right)) (bits (left+right)) _ _ (preparedOutputs left right) (withIdentityInput (show TM2OutputsInTime BinaryWordAddition.machine (BinaryWordAddition.encodedInput (left,right)) (some (bits (left+right))) _ from BinaryWordAddition.naturalOutputs left right))
   convert joined using 1
   · rfl
   · simp only [addedClock]; omega
@@ -165,9 +173,7 @@ noncomputable def projectedOutputs (left right : Nat) : TM2OutputsInTime project
     (some (digitWord (left+right))) (projectedClock left right) := by
   have ran := digitOutputs (left+right)
   have joined := StackMachineComposition.outputs addedMachine digitMachine (Equiv.refl (Option Bool))
-    (inputWire left right) (bits (left+right)) (digitWord (left+right)) _ _ (addedOutputs left right) (by
-      change TM2OutputsInTime digitMachine ((bits (left+right)).map id) _ _
-      simpa only [List.map_id] using ran)
+    (inputWire left right) (bits (left+right)) (digitWord (left+right)) _ _ (addedOutputs left right) (withIdentityInput ran)
   apply WordEqualityMachine.within joined
   simp only [projectedClock,digitWord,bits,List.length_map]
   omega
@@ -181,9 +187,7 @@ noncomputable def outputs (left right : Nat) : TM2OutputsInTime machine (inputWi
     rw [digit_natural]
   rw [outputSame] at ran
   have joined := StackMachineComposition.outputs projectedMachine (WordTemplateMachine.machine finalTemplate) (Equiv.refl Alphabet)
-    (inputWire left right) (digitWord (left+right)) (natWord (left+right)) _ _ (projectedOutputs left right) (by
-      change TM2OutputsInTime (WordTemplateMachine.machine finalTemplate) ((digitWord (left+right)).map id) _ _
-      simpa only [List.map_id] using ran)
+    (inputWire left right) (digitWord (left+right)) (natWord (left+right)) _ _ (projectedOutputs left right) (withIdentityInput ran)
   simpa [machine,clock,finalTemplate] using joined
 
 theorem input_length (left right : Nat) : (inputWire left right).length =

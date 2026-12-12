@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.AveragedGradientProjection
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.MetricDependentSteepestDescent
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.AveragedGradientProjection
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.MetricDependentSteepestDescent
 
 /-!
 # Minimum-interference credit and its conditional advantage boundary
@@ -18,6 +20,9 @@ score exactly when the retention weight exceeds an explicit observable
 threshold.  Compatible gradients give a negative boundary example: the
 projection is exactly backpropagation and no strict advantage is possible.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

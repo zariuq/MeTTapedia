@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetLaterArguments
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ExplicitDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetLaterArguments
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ExplicitDefinitions
 
 /-!
 # An explicit definition has a set model
@@ -23,6 +25,9 @@ since the body of an explicit definition is typed before the constant is declare
 constant `bad` with `bad ⟶ suc bad` of the executable model of the candidate
 (`ObjectAppendByEquations.lean`) has no set model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

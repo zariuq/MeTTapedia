@@ -1,11 +1,13 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessCore
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessSupport
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessAdvantage
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessPackages
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessCore
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessSupport
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessAdvantage
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessPackages
 
 /-!
 # PNP residual-side-information anchors: exact post-switch active orbit
@@ -13,6 +15,8 @@ import Mettapedia.Computability.PNP.PostSwitchResidualWitnessPackages
 This module records the concrete active-orbit pure residual package and
 prediction witness on the exact visible post-switch surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

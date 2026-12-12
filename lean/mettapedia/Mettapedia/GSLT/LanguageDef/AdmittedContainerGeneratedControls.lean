@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerGenerated
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerGenerated
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
 
 /-!
 # Actual admitted Vector controls for generated constructor representations
@@ -10,6 +12,9 @@ are proved faithful directly from tree constructors, independently of the
 generated representation. Empty source sorts and malformed encodings remain
 separate observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

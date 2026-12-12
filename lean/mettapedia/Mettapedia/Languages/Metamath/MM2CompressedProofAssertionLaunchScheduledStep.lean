@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchScheduler
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchScheduler
 
 /-!
 # Assembled scheduled compressed assertion step
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchScheduler
 The matcher slice and cursor scheduler inventory are joined only after their
 support theorems have been established independently.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

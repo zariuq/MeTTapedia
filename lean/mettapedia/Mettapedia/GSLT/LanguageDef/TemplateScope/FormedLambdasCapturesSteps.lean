@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
 
 /-!
 One-step kernel proofs that `bag cfgLF` equals the route answer.
 Each step rewrites one call of the shipped `step`. The bag theorem
 lifts that run to fuel 16 with `run_mono`.
 -/
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.TemplateScope
 open Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas

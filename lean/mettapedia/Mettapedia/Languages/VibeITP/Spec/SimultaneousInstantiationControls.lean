@@ -1,6 +1,10 @@
-import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
 
 /-! Exact simultaneous substitution and the finite-word lowering boundary. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

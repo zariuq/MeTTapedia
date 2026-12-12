@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Logic.Relation
 
 /-!
 # GF Compact Rewrite Kernel: Termination and Confluence Skeleton
@@ -19,6 +21,8 @@ Design choice:
 - This provides a reusable base that can be extended to richer contexts
   (lambda/subst/collection) without changing the proof architecture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.KernelConfluence
 

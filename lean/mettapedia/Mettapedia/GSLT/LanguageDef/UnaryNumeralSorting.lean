@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Unary numerals as sorted terms
@@ -9,6 +11,8 @@ one sort has the unary numerals built from them as terms of that sort, in
 every typing context.  A numeral is an object pattern: it contains no pending
 substitution and no open collection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

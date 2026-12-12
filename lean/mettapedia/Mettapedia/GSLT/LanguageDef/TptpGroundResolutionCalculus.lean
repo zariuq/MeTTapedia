@@ -1,7 +1,32 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
-import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
-import Mettapedia.Languages.TPTP.GroundCNFAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
+public import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
+public import Mettapedia.Languages.TPTP.GroundCNFAuthority
+
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Legacy
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.List.Lex
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
+import all Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
+import all Mettapedia.Languages.TPTP.GroundCNFAuthority
+
+@[expose] public section
 
 /-!
 # Ground resolution as an authored calculus GSLT
@@ -27,7 +52,7 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 open Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label := label
   category := category
@@ -37,10 +62,10 @@ private def ctor (label category : String)
   evalPolicy? := none
 }
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
-private def schema (id : String) (metavariables : List String)
+def schema (id : String) (metavariables : List String)
     (premises : List Pattern) (conclusion : Pattern) : RuleSchema := {
   id := ⟨id⟩
   metavariables := metavariables.map fun name => (name, 0)
@@ -96,16 +121,16 @@ def literalsJ (value : Pattern) : Pattern :=
 def resolveJ (orientation pivot left right result : Pattern) : Pattern :=
   a "GroundResolve" [orientation, pivot, left, right, result]
 
-private def p := Pattern.fvar "pivot"
-private def h := Pattern.fvar "head"
-private def xs := Pattern.fvar "xs"
-private def ys := Pattern.fvar "ys"
-private def zs := Pattern.fvar "zs"
-private def left := Pattern.fvar "left"
-private def right := Pattern.fvar "right"
-private def leftRest := Pattern.fvar "leftRest"
-private def rightRest := Pattern.fvar "rightRest"
-private def result := Pattern.fvar "result"
+def p := Pattern.fvar "pivot"
+def h := Pattern.fvar "head"
+def xs := Pattern.fvar "xs"
+def ys := Pattern.fvar "ys"
+def zs := Pattern.fvar "zs"
+def left := Pattern.fvar "left"
+def right := Pattern.fvar "right"
+def leftRest := Pattern.fvar "leftRest"
+def rightRest := Pattern.fvar "rightRest"
+def result := Pattern.fvar "result"
 
 def removePositiveHead : RuleSchema :=
   schema "ground-resolution:remove-positive-head" ["pivot", "xs"] []
@@ -1401,7 +1426,7 @@ def positiveP : Pattern := cons (positive atomP) nil
 def negativeP : Pattern := cons (negative atomP) nil
 def empty : Pattern := nil
 
-private def node (id : String) (arguments : List Pattern)
+def node (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := ⟨id⟩, arguments := arguments } children
 
@@ -1523,3 +1548,5 @@ end Canary
 #print axioms Canary.invented_result_rejected
 
 end Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCalculus
+
+end

@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootConstruction
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootConstruction
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
 
 /-! The existing complete root search realizes typed constructor/vector
 rule instances. Published targets reflect to the same ordinary instance;
 every such instance is eventually published with an actual receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

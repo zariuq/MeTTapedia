@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.NamedElaboration
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Logic.HOL.Syntax.NamedElaboration
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Closed elaboration of constants and curried applications
@@ -17,6 +19,8 @@ constants that preserves them (`elaborates_mapConst_iff`): two signatures
 with different name spaces type the same applicative terms exactly when they
 agree on the types of corresponding names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

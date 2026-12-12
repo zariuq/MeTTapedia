@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
-import Mettapedia.Logic.HOL.WitnessedExtension
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
+public import Mettapedia.Logic.HOL.WitnessedExtension
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
 
 /-!
 # Virtue 1: a simple and highly uniform syntax
@@ -35,6 +37,8 @@ Negative example: equality cannot be dropped. Without equality or logical
 constructors and with no constants there is no sentence at all
 (`no_pure_lambda_sentence`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
 
 /-!
 # Executable context conversion of typing certificates
@@ -9,6 +11,8 @@ variable image is an explicit cast to the independently formed old type;
 older images remain variables. In particular, nested binding and conversion
 premises use the same capture-avoiding action as ordinary substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

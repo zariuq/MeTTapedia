@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.StatefulPriorityTraversal
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
-import Mettapedia.Machines.OrderedPriorityDemand
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StatefulPriorityTraversal
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
+public import Mettapedia.Machines.OrderedPriorityDemand
 
 /-!
 # Stateful HE priority and first-demand controls
@@ -10,6 +12,9 @@ provider implements only its native instruction, and every supplied transition
 is proved to be an actual contextual HE worker step. Unsupported child work
 remains pending. No whole evaluation or source completion is supplied by a host.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

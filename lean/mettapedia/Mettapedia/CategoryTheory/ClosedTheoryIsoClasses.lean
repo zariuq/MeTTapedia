@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.BicategoryIsoClasses
-import Mettapedia.GSLT.Core.LambdaTheoryBicategory
+module
+
+public import Mettapedia.CategoryTheory.BicategoryIsoClasses
+public import Mettapedia.GSLT.Core.LambdaTheoryBicategory
 
 /-!
 # Closed theory maps up to natural isomorphism
@@ -9,6 +11,8 @@ are actual finite-limit and canonical-exponential preserving functors,
 identified precisely when their complete functors are naturally isomorphic.
 No object or raw presentation is quotiented.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

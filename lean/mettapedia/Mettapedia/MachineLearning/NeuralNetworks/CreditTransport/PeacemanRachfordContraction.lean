@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearForwardBackward
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearForwardBackward
 
 /-!
 # Quantitative Peaceman--Rachford splitting
@@ -27,6 +29,9 @@ Networks*, NeurIPS 2020, arXiv:2006.08591, especially equations (A5), (A9),
 and (A10).  The strict forward--backward endpoint below sharpens the
 non-strict inequality stated around equation (6).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

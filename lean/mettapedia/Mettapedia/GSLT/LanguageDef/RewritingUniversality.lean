@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.Bindings
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.RuleApplication
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceSteps
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.Bindings
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.RuleApplication
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceSteps
 
 /-!
 # Every recursively enumerable relation is a step relation
@@ -35,6 +37,9 @@ what its metavariables are bound to (`schema_congr`), a match of a schema keeps 
 extension of its bindings (`schema_extends`), and a schema matches each of its instances with bindings
 that agree with the instance (`schema_match_complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,7 +131,7 @@ theorem merge_agrees {substitution : Bindings} :
           have headStep : Mettapedia.OSLF.MeTTaIL.EngineCoded.mergeEntry first (name, value) = some first := by
             unfold Mettapedia.OSLF.MeTTaIL.EngineCoded.mergeEntry
             rw [found]
-            exact if_pos equal
+            exact ite_eq_left equal
           rw [headStep, ← Mettapedia.OSLF.MeTTaIL.EngineCoded.mergeBindings_eq]
           exact merge_agrees rest first agreesFirst agreesRest
 
@@ -144,7 +149,7 @@ mutual
         simp only [applyBindings]
         rw [schemas_congr arguments same]
   termination_by sizeOf pattern
-  decreasing_by all_goals sizeOf_pattern_dec
+  decreasing_by sizeOf_pattern_dec
 
   theorem schemas_congr {names : List String} {patterns : List Pattern} (schemas : Schemas names patterns)
       {first second : Bindings}
@@ -204,7 +209,7 @@ mutual
             · simp at found
         | _ => simp [matchPattern] at found
   termination_by sizeOf pattern
-  decreasing_by all_goals sizeOf_pattern_dec
+  decreasing_by sizeOf_pattern_dec
 
   theorem schemas_extends {names : List String} {patterns : List Pattern} (schemas : Schemas names patterns)
       {terms : List Pattern} {matched larger : Bindings} (found : matched ∈ matchArgs patterns terms)
@@ -242,10 +247,10 @@ mutual
         rename_i label patterns
         obtain ⟨matched, inArgs, agrees⟩ := schemas_match_complete arguments substitution
         refine ⟨matched, ?_, agrees⟩
-        simp only [applyBindings, matchPattern, beq_self_eq_true, List.length_map, Bool.and_self, if_true]
+        simp only [applyBindings, matchPattern, beq_self_eq_true, List.length_map, Bool.and_self, ite_true]
         exact inArgs
   termination_by sizeOf pattern
-  decreasing_by all_goals sizeOf_pattern_dec
+  decreasing_by sizeOf_pattern_dec
 
   theorem schemas_match_complete {names : List String} {patterns : List Pattern} (schemas : Schemas names patterns)
       (substitution : Bindings) :
@@ -287,7 +292,7 @@ mutual
             · simp at found
         | _ => simp [matchPattern] at found
   termination_by sizeOf pattern
-  decreasing_by all_goals sizeOf_pattern_dec
+  decreasing_by sizeOf_pattern_dec
 
   theorem schemas_match_sound {names : List String} {patterns : List Pattern} (schemas : Schemas names patterns)
       {terms : List Pattern} {matched : Bindings} (found : matched ∈ matchArgs patterns terms) :
@@ -1070,7 +1075,8 @@ theorem numeral_step_iff {m : ℕ} {target : Pattern} :
 section Alignment
 
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (notDeeper notDeeperList extraNotDeeper extraNotDeeperList sourceAligned
-  premiseAligned ruleAligned ReferenceProfile notDeeper_of_binderFree)
+  premiseAligned ruleAligned ReferenceProfile notDeeper_of_binderFree keepsCaptures keepsCaptures_of_captureDepth_zero
+  captureSitesOf_root)
 
 mutual
   theorem extraNotDeeper_of_binderFree (lhs : Pattern) (extra : List Pattern) :
@@ -1099,26 +1105,34 @@ mutual
           extraNotDeeperList_of_binderFree lhs extra patterns free.2, Bool.and_self]
 end
 
-theorem sourceAligned_of_binderFree (sites : Pattern) (source : Pattern) (free : binderFree source = true) :
+/-- A binder-free source is aligned at sites that capture every metavariable at the root: it uses each value where
+it was captured. -/
+theorem sourceAligned_of_binderFree (sites : Pattern) (source : Pattern) (free : binderFree source = true)
+    (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) :
     sourceAligned sites source = true := by
   cases source with
   | fvar _ => rfl
-  | _ => exact notDeeper_of_binderFree sites _ free
+  | _ =>
+      exact Bool.and_eq_true_iff.mpr
+        ⟨notDeeper_of_binderFree sites _ free, keepsCaptures_of_captureDepth_zero rooted _⟩
 
 /-- **A rule read by the capture convention, without a declaration, with binder-free sides and binder-free
-congruence premises, is aligned.** -/
+congruence premises, is aligned**: it captures every metavariable at the root, where its premises use them. -/
 theorem ruleAligned_of_binderFree (rule : RewriteRule)
     (byCapture : Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture rule = true)
     (premises : ∀ premise ∈ rule.premises, ∃ source target, premise = .congruence source target ∧
-      binderFree source = true)
+      binderFree source = true ∧ binderFree target = true)
     (right : binderFree rule.right = true) (undeclared : rule.bindings = none)
     (left : binderFree rule.left = true) : ruleAligned rule = true := by
+  have rooted := captureSitesOf_root left (List.all_eq_true.mpr fun premise inside => by
+    obtain ⟨source, target, rfl, -, targetFree⟩ := premises premise inside
+    exact targetFree)
   unfold ruleAligned
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true]
   refine ⟨⟨⟨byCapture, fun premise inside => ?_⟩, extraNotDeeper_of_binderFree _ _ _ right⟩,
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree undeclared left⟩
-  obtain ⟨source, target, rfl, free⟩ := premises premise inside
-  exact sourceAligned_of_binderFree _ source free
+  obtain ⟨source, target, rfl, free, -⟩ := premises premise inside
+  exact sourceAligned_of_binderFree _ source free rooted
 
 theorem binderFree_codePattern : ∀ code : Code, binderFree (codePattern code) = true
   | .zero | .succ | .left | .right => rfl
@@ -1142,16 +1156,16 @@ theorem profile : ReferenceProfile (universal c) := by
     refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl rfl (Schema.binderFree conclusion)
     simp only [judgmentRule, valuePremises, List.mem_append, List.mem_map] at inside
     rcases inside with ⟨entry, _, rfl⟩ | ⟨pattern, inPremises, rfl⟩
-    · exact ⟨_, _, rfl, binderFree_valuesP _⟩
-    · exact ⟨_, _, rfl, Schema.binderFree (Schemas.member premiseSchemas inPremises)⟩
+    · exact ⟨_, _, rfl, binderFree_valuesP _, rfl⟩
+    · exact ⟨_, _, rfl, Schema.binderFree (Schemas.member premiseSchemas inPremises), rfl⟩
   · refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl rfl rfl
     simp only [relationRule, List.mem_cons, List.not_mem_nil, or_false] at inside
     rcases inside with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨_, _, rfl, rfl⟩
-    · exact ⟨_, _, rfl, rfl⟩
-    · exact ⟨_, _, rfl, rfl⟩
-    · exact ⟨_, _, rfl, rfl⟩
-    · refine ⟨_, _, rfl, ?_⟩
+    · exact ⟨_, _, rfl, rfl, rfl⟩
+    · exact ⟨_, _, rfl, rfl, rfl⟩
+    · exact ⟨_, _, rfl, rfl, rfl⟩
+    · exact ⟨_, _, rfl, rfl, rfl⟩
+    · refine ⟨_, _, rfl, ?_, rfl⟩
       simp [haltsP, mv, binderFree, binderFreeList, binderFree_codePattern]
 
 end Alignment

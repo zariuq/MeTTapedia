@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedDecision
-import Mettapedia.Languages.MeTTa.HE.CheckedRawRecord
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedDecision
+public import Mettapedia.Languages.MeTTa.HE.CheckedRawRecord
 
 /-!
 # Checked preparation of grounded outcomes
@@ -10,6 +12,9 @@ constraint records. The certificate proves its theory and name support;
 it is not supplied by the host. A proved incompatibility filters the
 occurrence, but insufficient allowance declines the whole plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open Spec.Bindings.ScopeObservation (LogicalMergeRel bindingSatisfied_append_iff
 def conjoined (native caller : Bindings) : Bindings :=
   ⟨native.assignments ++ caller.assignments, native.equalities ++ caller.equalities⟩
 
-private def renewed (p : Policy) (native : Bindings) (before : Frame) (reached : Entry.Value.Environment)
+def renewed (p : Policy) (native : Bindings) (before : Frame) (reached : Entry.Value.Environment)
     (proof : Entry.Value.UnifyRel p.rebuilding before.environment
       (Entry.Value.ofAtom (bindingLeftPacket native)) (Entry.Value.ofAtom (bindingRightPacket native)) reached) :
     { after : Frame // Frame.NativeRenewRel p native before after } :=
@@ -247,7 +252,7 @@ private theorem rows_represented {p : Policy} {dispatch : Spec.Eval.GroundedDisp
       exact result ▸ .cons lifted (ih related)
   | rejected absent _ ih => exact .rejected absent (ih paired)
 
-private theorem resumed_represented {p : Policy} {dispatch : Spec.Eval.GroundedDispatch} {operator : Atom}
+theorem resumed_represented {p : Policy} {dispatch : Spec.Eval.GroundedDispatch} {operator : Atom}
     {arguments : List Atom} {original : Entry.Value} {expected : Option Atom} {before : Frame}
     {outcome : GroundedResult Entry.Value} {first second : List Result}
     (source : NativeOutcomeRel p dispatch operator arguments original expected before outcome (.resume first))
@@ -278,7 +283,7 @@ private theorem done_unchanged {p : Policy} {dispatch : Spec.Eval.GroundedDispat
     | cons _ _ => cases shape
   | runtimeError _ | noReduce | incorrectArgument => cases source; exact ⟨_, rfl⟩
 
-private def selectResults (allowance : Nat) :
+def selectResults (allowance : Nat) :
     (before : List Result) → (records : List Bindings) →
       Option {after : List Result // after.map (fun result => result.2.bindings) = records ∧
         List.Forall₂ ResultAgreement before after}

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativePropositionReadout
-import Mettapedia.TypeTheory.NativeLocalTypeOperations
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePropositionReadout
+public import Mettapedia.TypeTheory.NativeLocalTypeOperations
 
 /-!
 # Substitution of actual native proposition terms
@@ -9,6 +11,9 @@ under substitution. The term action below is the actual local CwF term
 substitution, transported across that earned type equality. Its quote and
 holds operations commute with predicate inverse image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

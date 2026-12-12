@@ -1,7 +1,11 @@
-import Algorithms.Quantitative.FiniteL1RatChecker
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Real.Basic
+module
+
+public import Algorithms.Quantitative.FiniteL1RatChecker
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Real.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms
 
@@ -150,13 +154,13 @@ theorem hardBEST_patternRateBound_of_exists_certificate
 
 section Smoke
 
-private def smokePatternSet : Finset (Fin 1) := {0}
-private def smokeF : Fin 1 → ℚ := fun _ => (1 / 3 : ℚ)
-private def smokeG : Fin 1 → ℚ := fun _ => (1 / 3 : ℚ)
-private def smokeBadF : Fin 1 → ℚ := fun _ => (1 : ℚ)
-private def smokeBadG : Fin 1 → ℚ := fun _ => (0 : ℚ)
-private def smokeWrMass : Fin 1 → ℝ := fun p => (smokeF p : ℝ)
-private def smokeWorMass : Fin 1 → ℝ := fun p => (smokeG p : ℝ)
+def smokePatternSet : Finset (Fin 1) := {0}
+def smokeF : Fin 1 → ℚ := fun _ => (1 / 3 : ℚ)
+def smokeG : Fin 1 → ℚ := fun _ => (1 / 3 : ℚ)
+def smokeBadF : Fin 1 → ℚ := fun _ => (1 : ℚ)
+def smokeBadG : Fin 1 → ℚ := fun _ => (0 : ℚ)
+def smokeWrMass : Fin 1 → ℝ := fun p => (smokeF p : ℝ)
+def smokeWorMass : Fin 1 → ℝ := fun p => (smokeG p : ℝ)
 
 private lemma smoke_hcheck_true :
     finiteL1RateChecker smokePatternSet smokeF smokeG 0 (1 : ℚ) = true := by

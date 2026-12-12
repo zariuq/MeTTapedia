@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.GSLTScope.SimpleFragmentExecutable
-import Mettapedia.GSLT.Scope.Interaction
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSpineLift
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.GSLTScope.SimpleFragmentExecutable
+public import Mettapedia.GSLT.Scope.Interaction
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSpineLift
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
+
+@[expose] public section
 
 /-!
 # Beck–Chevalley squares on the simple fragment

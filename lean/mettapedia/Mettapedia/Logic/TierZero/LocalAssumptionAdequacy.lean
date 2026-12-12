@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.LocalAssumptionHosting
-import Mettapedia.Logic.TierZero.ScopedJudgments
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
+module
+
+public import Mettapedia.Logic.TierZero.LocalAssumptionHosting
+public import Mettapedia.Logic.TierZero.ScopedJudgments
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-!
 # Adequacy of the installed agenda program for scoped implication and conjunction
@@ -41,6 +43,9 @@ exactly when the goal is derivable in an independent natural-deduction judgment 
 as `RunsAsSortedGSLT` states it; the weak operational correspondence with the Transform step that
 the structure also carries is not restated. The atoms are the module's two constants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -222,7 +227,7 @@ theorem encForm_injective : Function.Injective encForm := by
 
 /-! ## The authored rules, read from the loaded presentation -/
 
-private def v (name : String) : Pattern := .fvar name
+def v (name : String) : Pattern := .fvar name
 
 /-- The module's `run` (the name `run` alone is the tier-zero kernel's). -/
 local notation "runState" => LocalAssumptionHosting.run

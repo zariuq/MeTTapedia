@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedTraversal
 
 /-! # Realization of the generated multi-sort evaluation machine
 
@@ -6,6 +8,9 @@ The focus sort is determined by the pending continuation. Each contraction
 uses the compiled rule rows at that inner sort. Both source and target
 keep the complete enclosing stack when control returns to a different sort.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (GrammarRule LanguageDef Pattern TypeExpr)
@@ -24,7 +29,7 @@ def ContractionLaw (m : Machine) (n : Layout) (target : LanguageDef) (src dst : 
     Step dst target (.apply (n.reduce g.category) [.apply g.label fields,k]) out ↔
       ∃ t, Step src m.language (.apply g.label fields) t ∧ out = .apply (n.eval g.category) [t,k]
 
-private theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
+theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
     (checked : TraversalLaws m n l sort) (finished : RootExecution.finishedChecked n l sort = true)
     (guestEnv targetEnv : RelationEnv) (contractions : ContractionLaw m n l guestEnv targetEnv) (node : Node m)
     (good : Typed m sort node) (out : Pattern) :

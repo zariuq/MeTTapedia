@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.WMPLNBridge
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.Logic.BDD.WMPLNBridge
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Exact reindexing of ProbLog worlds and BDD weighted model counting
@@ -15,6 +17,8 @@ and a semantic equivalence between BDD evaluation and the chosen world
 query. It does not turn a posterior-probability readout into additive WM
 evidence, nor does it assert that every source program has been compiled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

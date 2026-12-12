@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecNames
+import all Init.Prelude
 
 /-!
 # Guest index syntax for the authored Nat/Vec declarations
@@ -13,6 +16,9 @@ This semantic comparison does not identify an `Add` application with a numeral
 by raw syntax, and it grants no guest conversion authority. Formation and the
 declared computation rules for arithmetic remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

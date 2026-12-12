@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ElementaryToposGeometric
-import Mettapedia.CategoryTheory.FibrationAdjunctionTwoCategory
-import Mettapedia.CategoryTheory.MonoArrowImageComparisonCoherence
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposGeometric
+public import Mettapedia.CategoryTheory.FibrationAdjunctionTwoCategory
+public import Mettapedia.CategoryTheory.MonoArrowImageComparisonCoherence
 
 /-!
 # Elementary-topos action on actual image-comprehension adjunctions
@@ -12,6 +14,8 @@ square. Natural transformations retain both endpoint components and the
 complete compatibility cube. Higher-order object profiles are assembled
 separately from this ambient adjunction action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Pair reconstruction from membership proofs
@@ -8,6 +10,8 @@ equality transport. It does not inspect a set representation. Concrete set
 constructions and abstract operation parameters can supply the same interface.
 All inputs and outputs remain actual retained proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

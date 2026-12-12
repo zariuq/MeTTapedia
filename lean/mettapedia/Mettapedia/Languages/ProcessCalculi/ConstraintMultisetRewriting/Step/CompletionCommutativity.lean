@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionCorrectness
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionCorrectness
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Control: commutativity cannot be oriented, so completion fails
@@ -18,6 +20,8 @@ ground simplification order that is not total, since `a·b` and `b·a` have the 
 With a total order the same ground equation would be oriented (`stuck_needs_partial`): failure here
 is a property of the partial order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,7 +47,7 @@ def size : GroundTerm sig → ℕ
 
 instance : Preorder (GroundTerm sig) := Preorder.lift size
 
-instance : WellFoundedLT (GroundTerm sig) := ⟨InvImage.wf size wellFounded_lt⟩
+instance : WellFoundedLT (GroundTerm sig) := InvImage.wf size wellFounded_lt
 
 theorem lt_iff_size {s t : GroundTerm sig} : s < t ↔ size s < size t := Iff.rfl
 

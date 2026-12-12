@@ -1,27 +1,29 @@
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.L1
-import Mathlib.MeasureTheory.Integral.Layercake
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.MeasureTheory.Function.SimpleFunc
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
-import Mathlib.MeasureTheory.Integral.Lebesgue.Norm
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Topology.Semicontinuity.Basic
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mathlib.Probability.Kernel.Basic
-import Mathlib.Order.KonigLemma
-import Mettapedia.UniversalAI.SolomonoffInduction
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.Analysis.RationalApproximation
+module
+
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.L1
+public import Mathlib.MeasureTheory.Integral.Layercake
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.MeasureTheory.Function.SimpleFunc
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Norm
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.Analysis.SumIntegralComparisons
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Topology.Semicontinuity.Basic
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mathlib.Probability.Kernel.Basic
+public import Mathlib.Order.KonigLemma
+public import Mettapedia.UniversalAI.SolomonoffInduction
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.Analysis.RationalApproximation
 
 /-!
 # Value Under Ignorance in Universal Artificial Intelligence
@@ -67,6 +69,8 @@ the probability mass that "leaks" when a hypothesis only predicts finite prefixe
 - Extends existing AIXI `value` functions from `BayesianAgents.lean`
 - Choquet integral defined via characteristic function integration
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.ValueUnderIgnorance
 

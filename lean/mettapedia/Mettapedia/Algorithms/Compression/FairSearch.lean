@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.Search
+module
+
+public import Mettapedia.Algorithms.Compression.Search
 
 /-!
 # Coverage of the cost-and-age search
@@ -8,6 +10,8 @@ paths therefore reach the service trace even in the presence of infinitely
 many cheaper alternatives. Empty residual work certifies coverage of that
 reachable region; a finite budget alone does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

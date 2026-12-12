@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessSupport
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessSupport
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
 
 /-!
 # Active post-switch residual advantage and fork obstruction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectors
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectors
+import all Init.Prelude
 
 /-!
 # Vector programs by the dependent eliminator
@@ -19,6 +22,9 @@ substitutions (`append_nil` and `append_cons` are obtained from `append_typed` t
 closed program `appendProgram` has the dependent function type
 `Π (A : U0) (n m : num). vec A n → vec A m → vec A (add n m)` (`appendProgram_typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

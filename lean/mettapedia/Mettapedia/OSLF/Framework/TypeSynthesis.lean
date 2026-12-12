@@ -1,12 +1,15 @@
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.LogicSemantics
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.LogicSemantics
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # OSLF Type Synthesis: LanguageDef → OSLFTypeSystem
@@ -46,6 +49,9 @@ No manual proof is needed for any specific language!
 - Meredith & Stay, "Operational Semantics in Logical Form" §6 (the algorithm)
 - Williams & Stay, "Native Type Theory" (ACT 2021) §3
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.TypeSynthesis
 

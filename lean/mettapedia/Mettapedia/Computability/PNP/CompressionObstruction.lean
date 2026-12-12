@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.LocalityObstruction
+module
+
+public import Mettapedia.Computability.PNP.LocalityObstruction
 
 /-!
 # P vs NP crux: arbitrary local rules have no short uniform encodings
@@ -15,6 +17,8 @@ Combined with `LocalityObstruction`, this shows that on bounded-degree neighborh
 many. Any recovery of a `poly(log m)` hypothesis class must therefore prove a strong extra
 compression property.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

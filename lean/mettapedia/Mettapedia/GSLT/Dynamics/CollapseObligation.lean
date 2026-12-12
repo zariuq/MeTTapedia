@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.Logic.TheoryModel.ExpectedWeakness
-import Mathlib.Data.ENat.Lattice
+module
+
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.Logic.TheoryModel.ExpectedWeakness
+public import Mathlib.Data.ENat.Lattice
 
 /-!
 # Observers as obligations: admissible implementations and their best cost
@@ -49,6 +51,8 @@ Scope: implementations are compared by their completed emission streams, as in
 `CollapseAlgebra`; effects, interleavings, partial runs and resource lifetimes
 are not observed here, and costs are supplied, not derived from a machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

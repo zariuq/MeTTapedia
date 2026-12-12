@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
 
 /-!
 # Independence of firings, defined semantically, and dependent traces
@@ -37,6 +39,8 @@ over every solution in every later frame; independence compares classes of state
 unification problem therefore leaves independence defined, and leaves a check free to answer
 unknown.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

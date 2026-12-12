@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPolarizedServices
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPolarizedServices
 
 /-!
 # Qualified target-scope substitution for actual shared service calls
@@ -17,6 +19,9 @@ formed native substitution and the same assembly's qualification. No result
 equates wire syntax with an open native argument, chooses a global strategy,
 or extends the square to arbitrary machine heaps and sharing consumers.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

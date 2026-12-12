@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
-import Mettapedia.Logic.HOL.VectorTreeSuccessorFixture
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
+public import Mettapedia.Logic.HOL.VectorTreeSuccessorFixture
 
 /-!
 # Actual stored-constructor domain in the successor fixture
@@ -9,6 +11,9 @@ parsed solved/branch inventory. Constant bottom children provide an explicit
 padding witness. Admission here is shape and padding; recursive least-family
 membership and native source-context adequacy are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.FrameFilter
-import Mettapedia.Machines.ResourceOwnership
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.FrameFilter
+public import Mettapedia.Machines.ResourceOwnership
 
 /-!
 # Retained physical cells preserve the full schematic source label
@@ -9,6 +11,8 @@ relation requires actual cells, not a default value that could hide a missing
 row. Complete cells preserve the stored schema, private equations and capture
 arguments together. The existing heap collector supplies physical retention.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

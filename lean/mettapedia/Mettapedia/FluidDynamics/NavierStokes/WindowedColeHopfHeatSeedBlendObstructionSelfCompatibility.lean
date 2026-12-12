@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendFrontier
 
 /-!
 # Seed-Blend Self-Compatibility Coefficient Laws
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendFronti
 Direct coefficient constraints forced by self-compatibility for the affine
 seed-blend route `u(t,x) = a * ω(t,x) + b * ω(1,x)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
+module
 
+public import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
+import all Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
+import all Init.Data.List.Sort.Impl
+import all Mathlib.Data.List.Nodup
 /-!
 # What MM2 cannot express locally
 
@@ -87,6 +92,9 @@ against it (`Mainline`):
   *Constraint Handling Rules*, Cambridge University Press (priority-staged
   joins and downward-staged absence guards).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
 
 /-!
 # Finite-coin postprocessing: exact tolerance and defect transfer
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObser
 Observed-support-injective postprocessing, or an observed left inverse, preserves
 finite-coin tolerance certificates and maximum output defect exactly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchReplyGraph
-import Mathlib.Data.Set.Functor
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchReplyGraph
+public import Mathlib.Data.Set.Functor
 
 /-! # A compositional semantics of possibly unanswered dispatches
 
@@ -9,6 +11,9 @@ infinite wait. These observations form the ordinary option transformer on
 the powerset monad. This interpretation uses the guest step relation
 directly and applies to infinite state spaces and infinite answer sets.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchMayMustSemantics
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

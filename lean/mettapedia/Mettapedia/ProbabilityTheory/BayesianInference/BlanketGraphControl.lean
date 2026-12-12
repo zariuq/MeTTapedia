@@ -1,7 +1,11 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.BlanketFactorization
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.BlanketFactorization
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
 
 /-! # The fork blanket in the existing Bayesian-network graph interface -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference.FiniteMarkovBlanket.GraphControl
 

@@ -1,10 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+public meta import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
 
 /-! Compositional source syntax for OCaml O0, Maude M0 and textual Core
 Erlang. These modules author source forms only. Parsing a form does not admit
 its operations, equation theory or compiler-generated primitives for execution.
 Packed alternatives are retained until a separate selection policy is applied. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

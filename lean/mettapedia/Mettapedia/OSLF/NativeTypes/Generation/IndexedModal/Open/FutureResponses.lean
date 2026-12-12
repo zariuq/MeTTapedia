@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChange
 
 /-!
 # Future-sensitive universal response classifiers
@@ -10,6 +12,8 @@ dependent target condition. Universal may membership retains the event
 existential and quantifies over every future request. It does not assert
 the existence of a natural section selecting response events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

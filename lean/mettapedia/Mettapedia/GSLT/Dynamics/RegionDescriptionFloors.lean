@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionInformationCoding
-import Mettapedia.InformationTheory.FiniteDescriptionFloors
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionInformationCoding
+public import Mettapedia.InformationTheory.FiniteDescriptionFloors
 
 /-!
 # Description floors for observable region classes
@@ -14,6 +16,9 @@ also reconstruct the context pays for the disjoint union instead. Context
 storage, decoder construction, query cost, lifetime and revision validation
 are not removed by calling the payload sufficient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

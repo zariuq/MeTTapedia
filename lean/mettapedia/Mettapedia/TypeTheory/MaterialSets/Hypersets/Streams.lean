@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
-import Mathlib.SetTheory.ZFC.Rank
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
+public import Mathlib.SetTheory.ZFC.Rank
 
 /-!
 # Two readings of a stream
@@ -57,6 +59,8 @@ distinct starting numbers give distinct streams (`fromStream_injective`).
 R. Milner, *Communication and Concurrency*, Prentice Hall, 1989 (bisimilarity is finer than
 trace equivalence); P. Aczel, *Non-well-founded Sets*, CSLI Lecture Notes 14, 1988.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

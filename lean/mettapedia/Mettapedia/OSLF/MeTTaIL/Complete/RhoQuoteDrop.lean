@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
 
 /-!
 # Rho modulo its parallel laws and the name equation
@@ -18,6 +20,9 @@ Positive example: the channels `@0` and `@(*@0)` are one name (`quoteDrop_identi
 example: the channels `@0` and `@{}` stay distinct, since the parallel laws do not identify an
 empty parallel composition with `PZero` (`emptyWrapper_separates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

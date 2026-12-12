@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.ModEq
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Nat.ModEq
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Reserved-zero serial numbers
@@ -15,6 +17,8 @@ adjacent publication. It is not a global order on unbounded histories.
 This is an ordering core for versioned storage and caches. It makes no claim
 that a checksum detects every torn write or that native page I/O is atomic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

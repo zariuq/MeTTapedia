@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentTreeDecision
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentTreeDecision
 
 /-!
 # Complete shape tests of the actual constructor algebra
@@ -10,6 +12,8 @@ Boolean equality readout is derived from the independently defined structural
 satisfaction and executable evaluator, rather than defining satisfaction by
 the expected comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

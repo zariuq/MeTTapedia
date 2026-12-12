@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInterface
-import Mettapedia.Languages.MM0.Kernel.DerivedTheoremExtension
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInterface
+public import Mettapedia.Languages.MM0.Kernel.DerivedTheoremExtension
+
+@[expose] public section
 
 /-!
 # Symbolic source schedules export independently justified MM0 schemas
@@ -164,3 +168,5 @@ theorem instantiate_and_cut (wellFormed : theory.WellFormed)
 
 end Certificate
 end Mettapedia.Logic.TierZero.Adequacy.MM0SymbolicExport
+
+end

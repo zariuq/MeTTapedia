@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ConditionTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ConditionTransport
 
 /-!
 # Finite preconditions for sequential occurrence commits
@@ -12,6 +14,8 @@ Occurrence exclusion is needed even when all final writes cancel: creating and
 then consuming an occurrence still requires its initial absence. Labels alone
 cannot in general express that exclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

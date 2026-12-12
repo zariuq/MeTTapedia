@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedPresentation
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateOperationMaps
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedPresentation
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedLogicalReadout
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateOperationMaps
 
 /-!
 # Logical qualifications on the actual combined native declarations
@@ -10,6 +12,9 @@ Both quantified operations are the actual translated declaration arrows;
 the function comparisons do not insert a different operation. Implication
 has the corresponding complete binary-arrow reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedTransport
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedChecking
-import Mettapedia.TypeTheory.BubbleElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedTransport
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedChecking
+public import Mettapedia.TypeTheory.BubbleElaboration
 
 /-!
 # Interpreted typed natural computation instances
@@ -15,6 +17,9 @@ agreement of their codes follows from reading coherence, rather than being a
 new premise of proof composition. The result carrier remains fixed by the
 natural predicate interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

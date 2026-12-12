@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
 
 /-!
 # Persistent registration, consumption, and triggering are distinct
@@ -9,6 +11,9 @@ is level-enabled, not implicitly once-per-tuple or false-to-true-edge enabled.
 A one-shot registration stops after that same read. A one-shot consuming
 receiver distinguishes the order of two otherwise independent additions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

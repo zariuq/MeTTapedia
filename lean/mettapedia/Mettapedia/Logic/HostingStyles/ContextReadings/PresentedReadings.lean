@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.Multiplicity
-import Mettapedia.Logic.HostingStyles.ContextReadings.EquationShapes
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.Multiplicity
+public import Mettapedia.Logic.HostingStyles.ContextReadings.EquationShapes
 
 /-!
 # The readings of a presented language
@@ -62,6 +64,9 @@ is `junkLabel`).  Three consequences:
 The comparison of the readings is therefore made from the other side, into
 the cartesian reading (`ContextTheory.regionToCartesian`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

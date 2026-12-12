@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedFormationSemantics
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedFormationSemantics
 
 /-!
 # Generated-row selection for guarded selected-native introduction
@@ -8,6 +10,9 @@ selected authored occurrence.  The proof follows the generator family and
 does not enumerate a completed calculus.  Semantic soundness of an instance
 remains a separate, source-indexed obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -9,7 +9,12 @@ Main exports: MaterializedSoftCutControl,
   materializedSoftCutControlsGoals, MaterializedControlAgrees,
   CanonicalTypeCheckClosure
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalTermForestBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalTermForestBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologGoalControlCarryBridge
 

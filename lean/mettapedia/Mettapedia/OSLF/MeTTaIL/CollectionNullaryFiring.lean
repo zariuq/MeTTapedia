@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseNullaryTransport
-import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentDepth
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseNullaryTransport
+public import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentDepth
 
 /-!
 # Replaying nullary-guarded firings at prepared collection presentations
@@ -10,6 +12,9 @@ presentation, with canonical captures. Guard transport preserves the complete
 premise history; the existing substitution comparison transports the result.
 No set-free condition is imposed on the supplied recursive match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

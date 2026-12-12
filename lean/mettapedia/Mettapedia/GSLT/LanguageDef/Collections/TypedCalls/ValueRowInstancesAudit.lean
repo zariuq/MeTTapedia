@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRowInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRowInstances
 
 /-! # First-path instance and private-observation dependencies -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRowInstances
 

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
-import Mettapedia.OSLF.NativeTypes.Generation.EquationAdmission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
+public import Mettapedia.OSLF.NativeTypes.Generation.EquationAdmission
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

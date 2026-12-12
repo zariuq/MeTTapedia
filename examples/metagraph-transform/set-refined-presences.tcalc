@@ -1,0 +1,22 @@
+; After linking the two unknowns, the formerly distinct slots are one presence.
+(step one)
+(store set)
+(left $x)
+(right $y)
+(slot $x)
+(slot $y)
+(start)
+
+(rule link
+  (take (start))
+  (read (left $a) (right $b))
+  (tell (= $a $b) (= $a red))
+  (make (count-me)))
+(rule one
+  (take (count-me))
+  (count 1 (slot red))
+  (make (counted once)))
+(rule two
+  (take (count-me))
+  (count 2 (slot red))
+  (make (counted twice)))

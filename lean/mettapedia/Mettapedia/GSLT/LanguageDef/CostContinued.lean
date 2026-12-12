@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostInteractive
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostInteractive
 
 /-!
 # The Cost image is again wrappable
@@ -10,6 +12,9 @@ ordinary signature-derived envelopes around that core.  Their exposed fields
 have the source-process and token-stack sorts, respectively, so they are not
 misclassified as continuation-bearing introductions of the wrapped carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

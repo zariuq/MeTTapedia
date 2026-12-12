@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementIso
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementIso
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
 
 /-!
 # Native state equality does not fix embedded source meanings
@@ -9,6 +11,8 @@ source maps agree, but their right variables denote different native names.
 An identity transport fails candidate covariance; the nonidentity declaration
 swap satisfies both source-map laws. Exchanging roles tests the other map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

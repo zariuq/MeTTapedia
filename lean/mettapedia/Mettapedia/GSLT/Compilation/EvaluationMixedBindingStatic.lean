@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingValidation
-import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingValidation
+public import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+import Mettapedia.GSLT.Compilation.EvaluationReadPolicies
+
+@[expose] public section
 
 /-! # Static gates of the read mixed-source evaluator
 
@@ -15,9 +20,8 @@ open Control.AuthoredEvaluation (Spec Machine)
 open SourceInventory
 open LanguageDef.ModuleSource
 open DeclarationKeys (allTerms)
-open private parameter_of_constructor from Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
-open private no_algebras from Mettapedia.GSLT.Compilation.EvaluationReadPolicies
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open EvaluationMachineLowering.BindingSource (parameter_of_constructor)
+open EvaluationMachineLowering.SourceInventory (no_algebras)
 
 private theorem collection_free_extends {l : LanguageDef} (s : Spec) (kind : CollType)
     (source : l.usesCollection kind = false) {g : GrammarRule} (inside : g ∈ allTerms l s) :

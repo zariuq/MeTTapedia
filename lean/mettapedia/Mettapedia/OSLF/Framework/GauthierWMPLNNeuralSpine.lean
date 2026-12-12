@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.GauthierOEISModKPruning
-import Mettapedia.OSLF.Framework.GSLTWorldModel
-import Mettapedia.OSLF.Framework.InferenceQuantale
+module
+
+public import Mettapedia.OSLF.Framework.GauthierOEISModKPruning
+public import Mettapedia.OSLF.Framework.GSLTWorldModel
+public import Mettapedia.OSLF.Framework.InferenceQuantale
 
 /-!
 # Gauthier WM-PLN Neural Spine
@@ -9,6 +11,9 @@ This file connects the certified Gauthier OEIS analyses to the generic
 GSLT/WM-PLN evidence layer, and states the decoder-mask theorem used by the
 symbolic-neural interface.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GauthierWMPLNNeuralSpine
 

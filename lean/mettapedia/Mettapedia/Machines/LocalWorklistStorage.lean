@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Local scratch worklists and owned spills
@@ -10,6 +13,8 @@ that prefix and its order. Allocation failure retains the original buffer and
 ownership. Native allocation sizes, memcpy/realloc and pointer lifetime are
 separate C correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

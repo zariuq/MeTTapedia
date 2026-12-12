@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedSyntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedSyntax
 
 /-!
 # Rule-aware firing compared with raw and target-depth-only application
@@ -12,6 +14,8 @@ The old raw result remains a negative control: ambient-scope checks alone do
 not detect a change of binder identity when both terms are closed. These
 worked rules do not establish general conditional-premise scope correctness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

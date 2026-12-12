@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BranchLocalNeed.Representation
-import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
-import Mettapedia.GSLT.Distinction.OrderedSimulation
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.Representation
+public import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
 
 /-!
 # The owned Need machine as an ordered system, and representation changes as
@@ -21,6 +23,9 @@ The independent execution machine uses this interface too. Receipt projection
 is an ordered simulation, and recorded depth-first prefixes recover the full
 reference frontier, including causal graphs and pending alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

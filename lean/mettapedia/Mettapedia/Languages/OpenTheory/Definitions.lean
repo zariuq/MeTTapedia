@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.Binding
-import Mettapedia.Languages.OpenTheory.CoreRules
+module
+
+public import Mettapedia.Languages.OpenTheory.Binding
+public import Mettapedia.Languages.OpenTheory.CoreRules
 
 /-!
 # OpenTheory definitional extensions
@@ -15,6 +17,8 @@ below establish exact admission and provenance properties.  They do not call
 this operation conservative: semantic model extension or syntactic elimination
 is a separate theorem obligation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

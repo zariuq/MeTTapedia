@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorGrounding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorMachineView
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorGrounding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorMachineView
 
 /-!
 # All live evaluator clauses and their literal driver payloads
@@ -9,6 +11,9 @@ matches against determined calls recover the driver's held payload from an
 actual constraint model. No conversion or native evaluation premise is used
 as a source matching test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -22,6 +27,7 @@ open Presentation
 open SourceLanguage SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
 open NormalEvaluatorGrounding (DriverEntry callAt callCode clause)
+open SourceLanguage.HeadSeparation
 
 local instance closedTerms : ProgramBinders.ClosedTerms MSig where
   closed := fun | () => csym "closed-hole"

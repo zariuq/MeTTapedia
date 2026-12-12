@@ -1,7 +1,9 @@
-import Mettapedia.InformationTheory.CodebookRelativity
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Tactic
+module
+
+public import Mettapedia.InformationTheory.CodebookRelativity
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Tactic
 
 /-!
 # Finite positive priors as prefix-code priors within a factor of two
@@ -34,6 +36,8 @@ Reference: M. T. Bennett, *The Wrong Razor*, Proposition A.5 in the
 complete-proofs appendix (2026).  Bennett invokes Kraft–McMillan after rounding;
 the equal-tag construction here proves the same stated conclusion directly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

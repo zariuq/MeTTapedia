@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
 
 /-!
 # Fusion for mixed-universe contextual W folds
@@ -7,6 +9,9 @@ An actual natural algebra homomorphism commutes with the separately
 constructed folds, even when its source and target consumer universes
 are independent. The comparison tests complete future branch tables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

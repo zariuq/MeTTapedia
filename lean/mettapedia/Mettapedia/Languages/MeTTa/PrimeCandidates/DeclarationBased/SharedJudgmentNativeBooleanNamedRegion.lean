@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanConstancy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedIdentityRegions
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanConstancy
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanConstancy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedIdentityRegions
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedIdentityRegions
+import all Init.Prelude
 
 /-!
 # A derived Boolean region in retained, named contexts
@@ -14,6 +19,9 @@ it neither erases the original proof nor invalidates its source judgment.
 An explicitly retained binding can still be used. The source context assumes
 only Boolean endpoints and paths, not uniqueness or a decision oracle.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

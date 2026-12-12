@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualCartesianCellIdentity
-import Mettapedia.TypeTheory.ContextualDisplayCartesianControls
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mettapedia.TypeTheory.ContextualCartesianCellIdentity
+public import Mettapedia.TypeTheory.ContextualDisplayCartesianControls
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Complete readings and fixed display contexts
@@ -10,6 +12,9 @@ through a nonidentity successor base. Reversing a bounded witness fixes its
 base projection but changes the complete substitution, showing why a base
 projection alone cannot establish the required identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

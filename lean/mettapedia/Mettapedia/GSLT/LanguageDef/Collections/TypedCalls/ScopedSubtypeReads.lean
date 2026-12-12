@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
 
 /-!
 # Per-query subtype-row instantiation
@@ -10,6 +12,9 @@ rounds. Matching, result extraction, pre-round duplicate policy and ancestry
 filtering reuse their existing owners. Exhaustion returns no completed list,
 while retaining the actual advanced supply.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

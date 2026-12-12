@@ -1,4 +1,31 @@
-import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.WholeFile
+module
+
+public import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.WholeFile
+
+public meta import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.WholeFile
+import all Mettapedia.Languages.MM0.SpecPrinterRoundTrip.WholeFile
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Prelude
+@[expose] public section
 
 /-!
 # Kernel-Checked Positive & Negative Controls for `.mm0` Printer Round-Trip (Phase D.4, Layer 4)
@@ -55,7 +82,7 @@ private theorem firstOccDummies_eq_K :
   funext nargs e
   exact firstOccDummiesAcc_eq_K e nargs []
 
-private def ctrlD4Names : SpecNames where
+def ctrlD4Names : SpecNames where
   sortName
     | 0 => some "wff"
     | 1 => some "nat"
@@ -73,20 +100,20 @@ private def ctrlD4Names : SpecNames where
     | 1 => some "thm_id"
     | _ => none
 
-private def ctrlD4WffInfo : SortInfo := ⟨false, false, true, false⟩
-private def ctrlD4NatInfo : SortInfo := ⟨false, false, false, false⟩
-private def ctrlD4PsfInfo : SortInfo := ⟨true, true, false, true⟩
-private def ctrlD4ImDecl : TermDecl := ⟨[.regular 0 ∅, .regular 0 ∅], 0, ∅⟩
-private def ctrlD4AllDecl : TermDecl := ⟨[.bound 1, .regular 0 ∅], 0, ∅⟩
-private def ctrlD4IdDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def ctrlD4IdDefBody : Definition.Body := ⟨[], .app (.app (.term 0) (.var 0)) (.var 0)⟩
-private def ctrlD4AbsDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def ctrlD4AbsDefActualBody : Definition.Body := ⟨[], .var 0⟩
-private def ctrlD4BindDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def ctrlD4BindDefBody : Definition.Body := ⟨[1], .app (.app (.term 1) (.var 1)) (.var 0)⟩
-private def ctrlD4ThmDecl : TheoremDecl := ⟨[.regular 0 ∅], [.var 0], .var 0⟩
+def ctrlD4WffInfo : SortInfo := ⟨false, false, true, false⟩
+def ctrlD4NatInfo : SortInfo := ⟨false, false, false, false⟩
+def ctrlD4PsfInfo : SortInfo := ⟨true, true, false, true⟩
+def ctrlD4ImDecl : TermDecl := ⟨[.regular 0 ∅, .regular 0 ∅], 0, ∅⟩
+def ctrlD4AllDecl : TermDecl := ⟨[.bound 1, .regular 0 ∅], 0, ∅⟩
+def ctrlD4IdDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def ctrlD4IdDefBody : Definition.Body := ⟨[], .app (.app (.term 0) (.var 0)) (.var 0)⟩
+def ctrlD4AbsDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def ctrlD4AbsDefActualBody : Definition.Body := ⟨[], .var 0⟩
+def ctrlD4BindDefDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def ctrlD4BindDefBody : Definition.Body := ⟨[1], .app (.app (.term 1) (.var 1)) (.var 0)⟩
+def ctrlD4ThmDecl : TheoremDecl := ⟨[.regular 0 ∅], [.var 0], .var 0⟩
 
-private def ctrlD4Entries : List SpecificationEntry :=
+def ctrlD4Entries : List SpecificationEntry :=
   [ .sort 0 ctrlD4WffInfo
   , .sort 1 ctrlD4NatInfo
   , .sort 2 ctrlD4PsfInfo
@@ -98,7 +125,7 @@ private def ctrlD4Entries : List SpecificationEntry :=
   , .axiomDecl 0 ctrlD4ThmDecl
   , .theoremDecl 1 ctrlD4ThmDecl ]
 
-private def ctrlD4Decls : List ProofDeclaration :=
+def ctrlD4Decls : List ProofDeclaration :=
   [ ⟨.sort 0 ctrlD4WffInfo, false⟩
   , ⟨.sort 1 ctrlD4NatInfo, false⟩
   , ⟨.sort 2 ctrlD4PsfInfo, false⟩
@@ -263,7 +290,7 @@ theorem ctrl_d4_spec_entries_roundtrip_positive :
       obtain ⟨hver, _, hwfT, hax⟩ := printSpecEntries_verify_sound ctrlD4Entries_wf hprint hv
       exact ⟨text, theory, hprint, hasc, hmeaning, hv, hver, hwfT, hax⟩
 
-private def ctrlD4DepNames : SpecNames where
+def ctrlD4DepNames : SpecNames where
   sortName
     | 0 => some "wff"
     | 1 => some "nat"
@@ -274,10 +301,10 @@ private def ctrlD4DepNames : SpecNames where
   thmName
     | _ => none
 
-private def ctrlD4DepDecl : TermDecl :=
+def ctrlD4DepDecl : TermDecl :=
   ⟨[.bound 1, .regular 0 ({0} : Finset Nat)], 0, ({0} : Finset Nat)⟩
 
-private def ctrlD4DepEntries : List SpecificationEntry :=
+def ctrlD4DepEntries : List SpecificationEntry :=
   [ .sort 0 ctrlD4WffInfo
   , .sort 1 ctrlD4NatInfo
   , .term 0 ctrlD4DepDecl ]
@@ -335,7 +362,7 @@ theorem ctrl_d4_nonempty_deps_roundtrip_positive :
 
 /-- All 11 non-I/O Stage 1 `.mm0` statement forms (`sort`, `delimiter`, `term`, `def` abstract
 and concrete, `prefix`, `infixl`, `infixr`, `coercion`, `notation`, `axiom`, `theorem`). -/
-private def ctrlAll11RawStmts : List RawStmt :=
+def ctrlAll11RawStmts : List RawStmt :=
   [ .sort "wff" false false true false
   , .sort "nat" true true false true
   , .delimiter "$($" "$)$"
@@ -427,7 +454,7 @@ theorem ctrl_d4_neg_invalid_math_tokens :
 /-- **Negative Control 4:** incomplete `SpecNames` table causes `printSpecEntries` to return `none`. -/
 theorem ctrl_d4_neg_missing_name_returns_none :
     printSpecEntries ⟨fun _ => none, fun _ => none, fun _ => none⟩ ctrlD4Entries = none :=
-  rfl
+  by rfl
 
 /-- **Negative Control 5:** verifying a mismatched proof declaration (wrong sort modifier `pure := true` on `wff`)
 against printed `.mm0` bytes is rejected (`none`) by `specVerifyBytes?`. -/
@@ -458,3 +485,5 @@ theorem ctrl_d4_neg_corrupted_bytes_rejected :
   decide +kernel
 
 end Mettapedia.Languages.MM0.SpecPrinterRoundTrip
+
+end

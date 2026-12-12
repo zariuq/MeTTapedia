@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Combining a language and its proof calculus inside one GSLT
@@ -24,6 +26,9 @@ the conservative coproduct totalization.  An extension whose two components
 communicate should instead use `GSLT.interactingSum` with explicit interaction
 laws.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TotalGSLT
 

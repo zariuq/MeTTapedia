@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
 
 /-!
 # Finite reader detachment before physical contraction
@@ -15,6 +17,8 @@ Allocation failure, pointer ownership and concurrent publication are separate.
 Full-slot copying is one concrete construction, not a lower bound: sparse
 captures or persistent sharing may preserve the same rights at another cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedClosureReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedClosureReadout
 
 /-!
 # With enough fuel the readout returns the image
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedC
 The second half of "success of the readout is the image", stated for the readout with
 guarantees attached, and the two halves together.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRealizers
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRealizers
 
 /-!
 # Strongly normalizing codes need not decode to strongly normalizing types
@@ -18,6 +20,9 @@ form can decode to a type without a normal form.
 The realizers of codes are therefore the codes whose decoding is strongly
 normalizing, not all strongly normalizing codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.SingleAddressSpace
+module
+
+public import Mettapedia.Machines.Kernel.SingleAddressSpace
 
 /-!
 # Constructing and sealing an authority genesis
@@ -11,6 +13,8 @@ kernel transition system, not to boot installation.
 The model separates a stable communication graph from later frame lending.
 It does not model executable loading or hardware protection-key enforcement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

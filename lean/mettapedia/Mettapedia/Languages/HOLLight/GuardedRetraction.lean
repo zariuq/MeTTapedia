@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.GuardedRetraction
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
+module
+
+public import Mettapedia.Logic.HOL.GuardedRetraction
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
 
 /-!
 # Native HOL Light blocks for guarded retractions
@@ -10,6 +12,9 @@ for the guarded injectivity rule and a functional representation of Boolean
 values. The blocks work under any axiom policy and specialize to the empty
 policy. No datatype retraction law is inserted by this logical construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.GuardedRetraction

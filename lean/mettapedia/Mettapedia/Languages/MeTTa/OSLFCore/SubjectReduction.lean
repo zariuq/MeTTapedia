@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Types
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Types
 
 /-!
 # MeTTa's Type System Does Not Satisfy Subject Reduction
@@ -38,6 +40,9 @@ MeTTa has no such mechanism: types are atoms, typed by lookup, not inference.
 * Martin-Löf à la Coq (arXiv:2310.06376): `literature/HoTT/martin_lof_a_la_coq_2310.06376.pdf`
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 
 /-! ## Subject Reduction Property -/
@@ -67,25 +72,25 @@ def AtomReduces (space : Atomspace) (a b : Atom) : Prop :=
 
 /-! ## The Counterexample -/
 
-private def t_atom   : Atom := .symbol "t"
-private def Vec_atom : Atom := .symbol "Vec"
-private def n_atom   : Atom := .symbol "n"
+def t_atom   : Atom := .symbol "t"
+def Vec_atom : Atom := .symbol "Vec"
+def n_atom   : Atom := .symbol "n"
 
 /-- The type `(Vec n)` — a type indexed by the free symbol `n`. -/
-private def VecN : Atom := .expression [Vec_atom, n_atom]
+def VecN : Atom := .expression [Vec_atom, n_atom]
 
 /-- The type `(Vec 0)` — the type after `n` is "evaluated" to `0`. -/
-private def Vec0 : Atom := .expression [Vec_atom, .grounded (.int 0)]
+def Vec0 : Atom := .expression [Vec_atom, .grounded (.int 0)]
 
 /-- The rewrite rule `(= (Vec n) (Vec 0))` — reduces the type `VecN` to `Vec0`. -/
-private def vecRewriteRule : Atom := .expression [.symbol "=", VecN, Vec0]
+def vecRewriteRule : Atom := .expression [.symbol "=", VecN, Vec0]
 
 /-- The counterexample atomspace containing:
     - `(: t (Vec n))` — type annotation making `t : (Vec n)` hold
     - `(= (Vec n) (Vec 0))` — rewrite rule that reduces the type
 
     Note: there is NO annotation `(: t (Vec 0))` in this space. -/
-private def counterSpace : Atomspace :=
+def counterSpace : Atomspace :=
   Atomspace.empty.add (typeAnnotation t_atom VecN) |>.add vecRewriteRule
 
 /-! ## The Three Key Lemmas -/

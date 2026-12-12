@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
 
 /-!
 # Concept Geometry ↔ ProbabilityTheory Bridges

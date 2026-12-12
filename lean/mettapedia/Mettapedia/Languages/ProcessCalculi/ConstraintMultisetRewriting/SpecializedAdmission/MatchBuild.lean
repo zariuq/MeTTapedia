@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Specializer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Specializer
 
 /-!
 # Matching and building are correct
@@ -14,6 +16,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Specializ
 Registers are written above the compiler's high-water mark only (`SameBelow`), so a binding, once
 made, keeps its register.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -170,6 +174,18 @@ theorem getApp_none {names : Nat} {rs : Regs} {src f len dst : Nat}
     (hv : rs src = .app f vs) : vs.length ≠ len := by
   intro hl
   simp [MInstr.exec, hv, hl] at h
+
+/-- **Why a scan may visit one bucket.** When a scan's body starts by taking the scanned register
+apart as `f` with `len` arguments, a row passes the body only if its label is such an
+application; rows of any other head fail, so the printed loop visits the bucket of `f` only. -/
+theorem scan_bucket_sound (names : Nat) (rs : Regs) (src f len dst : Nat) (rest : List MInstr)
+    (l : Tm) (h : (MInstr.run names (.getApp src f len dst :: rest) (rs.write src l)).isSome = true) :
+    ∃ vs, l = .app f vs ∧ vs.length = len := by
+  obtain ⟨rs', hrun⟩ := Option.isSome_iff_exists.mp h
+  obtain ⟨rs₁, h1, -⟩ := MInstr.run_cons_some hrun
+  obtain ⟨vs, hv, hl, -⟩ := getApp_some h1
+  rw [Regs.write_same] at hv
+  exact ⟨vs, hv, hl⟩
 
 /-- A single test: on success the registers are unchanged and `P` holds at every agreeing
 assignment; on failure it holds at none. -/

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
 
 /-!
 # An unifier over packed equations and term handles
@@ -9,6 +11,9 @@ original binding is retained on the elimination trail. Exhausting
 fuel suspends the work; malformed input or insufficient storage is
 not a proof of inconsistency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -315,7 +320,7 @@ theorem complete (symbols : Symbols σ) (state : State) (equations : Equations �
 
 namespace Examples
 
-private def arena : Arena :=
+def arena : Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 42⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩, ⟨⟨2, 1⟩, 1, 1⟩], #[0, 1]⟩
 
 def solvedTrail : Option State → Option Words

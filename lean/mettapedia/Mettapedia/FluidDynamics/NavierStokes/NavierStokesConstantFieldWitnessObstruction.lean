@@ -1,8 +1,10 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
 
 /-!
 # Constant-field finite-time witness obstruction
@@ -20,6 +22,8 @@ spatial domain.
 So the tempting steady exact solution is blocked by one honest concrete field of
 the witness record, not by an interface mismatch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

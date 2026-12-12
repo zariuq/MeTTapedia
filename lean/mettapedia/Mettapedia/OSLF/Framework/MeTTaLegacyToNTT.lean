@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.MeTTaToNTT
+module
+
+public import Mettapedia.OSLF.Framework.MeTTaToNTT
 
 /-!
 # MeTTa Full Legacy OSLF -> NTT Bridge Module
@@ -7,6 +9,9 @@ Legacy-named module wrapper for the historical full-state MeTTa OSLF->NTT
 bridge. This preserves the existing implementation while stabilizing naming
 for migration to HE/PeTTa-aligned concrete instances.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MeTTaLegacyToNTT
 

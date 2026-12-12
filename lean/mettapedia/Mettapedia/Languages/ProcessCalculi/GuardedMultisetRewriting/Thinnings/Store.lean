@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.CTerm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.CTerm
 
 /-!
 # A shared store of thinned nodes
@@ -25,6 +27,8 @@ form, so it does not depend on where its variables sit in the scope.
   equal** (`unfold_eq_iff`): alpha-equivalence is one comparison of references.
 * Interning a relevant node keeps the store canonical (`intern_canonical`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

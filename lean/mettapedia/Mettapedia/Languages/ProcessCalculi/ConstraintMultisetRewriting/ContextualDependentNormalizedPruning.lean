@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDeclarationNormalization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDeclarationNormalization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDispatch
 
 /-!
 # Retrying actual pruning after certified declaration normalization
@@ -10,6 +12,9 @@ through the typed extension comparison, and recognition is retried. Both
 updates are composed. If neither route recognizes a pruning step, the exact
 original problem remains pending.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

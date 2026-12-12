@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Complete-action deterministic corridors in a generalized parser
@@ -13,6 +15,8 @@ independent general operation relation. The exact returned value is retained.
 This theorem neither constructs LR tables nor establishes a native table's
 grammar completeness; those are separate boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

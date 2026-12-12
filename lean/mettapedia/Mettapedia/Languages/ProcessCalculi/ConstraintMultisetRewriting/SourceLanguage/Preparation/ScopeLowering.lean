@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.BindingTemplates
-import Mettapedia.Machines.TIsa.WordScalar
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.BindingTemplates
+public import Mettapedia.Machines.TIsa.WordScalar
 
 /-!
 # Lowering a fresh scope to t-ISA words
@@ -9,6 +11,9 @@ word code consists of an addition and an unsigned comparison. The
 comparison recognizes precisely the non-wrapping case. Register choices
 are parameters, and an entire admitted interval can use one width check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

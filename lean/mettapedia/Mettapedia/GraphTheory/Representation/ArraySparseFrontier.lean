@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ArrayFoldCorrespondence
-import Mettapedia.GraphTheory.Representation.WeightedSparseFrontier
+module
+
+public import Mettapedia.GSLT.Dynamics.ArrayFoldCorrespondence
+public import Mettapedia.GraphTheory.Representation.WeightedSparseFrontier
 
 /-!
 # Packed array realization of sparse graph traversal
@@ -10,6 +12,9 @@ without allocating a list. The source row's order and duplicates, when present
 in a weighted row, are retained. Scalar arithmetic remains exact semiring
 arithmetic; this is not a machine-floating-point or C-heap verification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

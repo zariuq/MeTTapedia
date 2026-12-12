@@ -1,5 +1,7 @@
-import Mettapedia.Languages.CHR.Admission
-import Mettapedia.Languages.CHR.Operational
+module
+
+public import Mettapedia.Languages.CHR.Admission
+public import Mettapedia.Languages.CHR.Operational
 
 /-! Tuple normal form. A term may carry a tuple of values either as one
 value or as the tuple of those values' terms; both denote the same data.
@@ -7,6 +9,8 @@ The normal form writes every tuple as a term tuple. Normalizing keeps each
 term's variables and instantiations, is idempotent, and keeps admission. A
 guard over normalized terms evaluates as before, up to the normalized term
 named by an `uninstantiated` fault. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

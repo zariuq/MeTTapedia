@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Tables
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Rows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Determined
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Tables
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Rows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Determined
 
 /-!
 # Evaluating a condition: the call row asked, the value told
@@ -53,6 +55,9 @@ evaluation is admitted at a fixed point of `f` (`selfCall_anchored`, `selfCall_n
 * The state must read as rows: `OpenRow.probe_point_admitted`, `OpenRow.probe_eval_refused` (a row that holds
   an unknown nothing determines; the arguments are anchored).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -174,12 +179,24 @@ theorem anchored_of_wellModed (wellModed : ρ.WellModed) : ρ.ArgumentsAnchored 
 
 end RuleWithCondition
 
-/-- **The program evaluated by an interpretation**: each rule at points of evaluation where the
+/-- **The sites of an evaluated program**: a rule of the program with points of evaluation where the
 interpretation answers, with arguments of the right number. -/
+abbrev EvaluatedSite (I : Interpretation ℕ Expr) (P : Set (RuleWithCondition ℕ Tm)) :=
+  {x : RuleWithCondition ℕ Tm × List EvalPoint // x.1 ∈ P ∧ x.2.length = x.1.conditions.length ∧
+    ∀ q ∈ x.1.conditions.zip x.2, I q.1.name q.2.1 = some q.2.2 ∧ q.2.1.length = q.1.arguments.length}
+
+/-- **The program evaluated by an interpretation**: one site per rule and points of evaluation where the
+interpretation answers, with arguments of the right number, holding the rule evaluated there. -/
 def evaluated (I : Interpretation ℕ Expr) (P : Set (RuleWithCondition ℕ Tm)) : Program (OneFrame.Terms Tm) :=
-  {r | ∃ ρ ∈ P, ∃ pts : List EvalPoint, pts.length = ρ.conditions.length ∧
-    (∀ q ∈ ρ.conditions.zip pts, I q.1.name q.2.1 = some q.2.2 ∧ q.2.1.length = q.1.arguments.length) ∧
-    r = ρ.evalAt pts}
+  ⟨EvaluatedSite I P, fun x => x.1.1.evalAt x.1.2⟩
+
+theorem mem_evaluated {I : Interpretation ℕ Expr} {P : Set (RuleWithCondition ℕ Tm)}
+    {r : Rule (OneFrame.Terms Tm)} :
+    r ∈ evaluated I P ↔ ∃ ρ ∈ P, ∃ pts : List EvalPoint, pts.length = ρ.conditions.length ∧
+      (∀ q ∈ ρ.conditions.zip pts, I q.1.name q.2.1 = some q.2.2 ∧ q.2.1.length = q.1.arguments.length) ∧
+      r = ρ.evalAt pts :=
+  ⟨fun ⟨⟨⟨ρ, pts⟩, inP, lengths, answered⟩, same⟩ => ⟨ρ, inP, pts, lengths, answered, same.symm⟩,
+    fun ⟨ρ, inP, pts, lengths, answered, same⟩ => ⟨⟨⟨ρ, pts⟩, inP, lengths, answered⟩, same.symm⟩⟩
 
 /-- The ground graph of an interpretation contains the rows of its points of evaluation. -/
 theorem pointRow_mem_groundGraph {I : Interpretation ℕ Expr} {c : Condition ℕ Tm} {pt : EvalPoint}
@@ -190,18 +207,18 @@ theorem pointRow_mem_groundGraph {I : Interpretation ℕ Expr} {c : Condition �
 
 variable {O : Type} [DecidableEq O]
 
-/-- **The evaluated firing** with the given choices; it reads no table row. -/
+/-- **The evaluated firing** at an occurrence of it, with the given choices; it reads no table row. -/
 def evalFiring {P : Program (OneFrame.Terms Tm)} (ρ : RuleWithCondition ℕ Tm) (pts : List EvalPoint)
-    (member : ρ.evalAt pts ∈ P) (c : Choice O (Subst rowSig)) : Firing O E P PUnit.unit :=
-  ⟨ρ.evalAt pts, member, PUnit.unit, c.opening, ⟨c.taken, c.read, c.made⟩, c.seen⟩
+    (occurrence : P.Occurrences (ρ.evalAt pts)) (c : Choice O (Subst rowSig)) : Firing O E P PUnit.unit :=
+  ⟨ρ.evalAt pts, occurrence, PUnit.unit, c.opening, ⟨c.taken, c.read, c.made⟩, c.seen⟩
 
 section Firings
 
 variable (s : SState O) (ρ : RuleWithCondition ℕ Tm) (pts : List EvalPoint)
   (lengths : pts.length = ρ.conditions.length)
   (argLengths : ∀ q ∈ ρ.conditions.zip pts, q.2.1.length = q.1.arguments.length)
-  {P Q : Program (OneFrame.Terms Tm)} (mE : ρ.evalAt pts ∈ P) (mP : ρ.at rows (ρ.pointRows pts) ∈ Q)
-  (c : Choice O (Subst rowSig))
+  {P Q : Program (OneFrame.Terms Tm)} (mE : P.Occurrences (ρ.evalAt pts))
+  (mP : Q.Occurrences (ρ.at rows (ρ.pointRows pts))) (c : Choice O (Subst rowSig))
 
 /-- The equations both firings share: the knowledge, the take and read equations, and the rule's own
 tells, opened. -/
@@ -726,7 +743,7 @@ theorem argument_call (σ : Subst rowSig) (a : Expr) (zero : σ 0 = toTerm a) (o
 theorem argumentOnly_point_admitted :
     (step X ℕ E {argumentOnly.at rows (argumentOnly.pointRows argumentPoints)}).Admits (s := emptyStore)
       (pointFiring (A := Presentation.Schematic.A) argumentOnly (argumentOnly.pointRows argumentPoints)
-        (Set.mem_singleton _) argumentChoice) := by
+        (Program.singletonOccurrence _) argumentChoice) := by
   refine (admits_iff _).mpr ⟨argument_fresh _ rfl, ⟨List.nodup_nil, List.nodup_singleton 0, rfl, rfl, rfl, rfl⟩,
     ?_, ?_, fun check inside => absurd inside List.not_mem_nil, fun q inside => absurd inside List.not_mem_nil⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [pointFiring, argumentChoice, emptyStore, Selection.commit]
@@ -745,12 +762,12 @@ theorem argumentOnly_point_admitted :
 sending it to `8`. -/
 theorem argumentOnly_eval_refused :
     ¬ (step X ℕ E {argumentOnly.evalAt argumentPoints}).Admits (s := emptyStore)
-      (evalFiring argumentOnly argumentPoints (Set.mem_singleton _) argumentChoice) := by
+      (evalFiring argumentOnly argumentPoints (Program.singletonOccurrence _) argumentChoice) := by
   intro admitted
   obtain ⟨-, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
   let σ : Subst rowSig := fun x => if x = 1 then toTerm (.sym 5) else toTerm (.sym 8)
   have solved : X.Models (a := PUnit.unit) (b := PUnit.unit) σ
-      ((evalFiring argumentOnly argumentPoints (Set.mem_singleton _) argumentChoice).information X emptyStore) := by
+      ((evalFiring argumentOnly argumentPoints (Program.singletonOccurrence _) argumentChoice).information X emptyStore) := by
     intro e inside
     simp [Firing.information, Firing.matching, Firing.opened, RuleInstance.map, evalFiring, argumentChoice,
       emptyStore, Frames.applyStore, argumentOnly, argumentPoints, RuleWithCondition.evalAt] at inside
@@ -806,7 +823,7 @@ theorem selfCall_not_wellModed : ¬ selfCall.WellModed := by
 theorem selfCall_point_admitted :
     (step X ℕ E {selfCall.at rows (selfCall.pointRows selfPoints)}).Admits (s := emptyStore)
       (pointFiring (A := Presentation.Schematic.A) selfCall (selfCall.pointRows selfPoints)
-        (Set.mem_singleton _) argumentChoice) := by
+        (Program.singletonOccurrence _) argumentChoice) := by
   refine (admits_iff _).mpr ⟨argument_fresh _ rfl, ⟨List.nodup_nil, List.nodup_singleton 0, rfl, rfl, rfl, rfl⟩,
     ?_, ?_, fun check inside => absurd inside List.not_mem_nil, fun q inside => absurd inside List.not_mem_nil⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [pointFiring, argumentChoice, emptyStore, Selection.commit]
@@ -825,11 +842,11 @@ theorem selfCall_point_admitted :
 order of evaluation computes the argument before the value. -/
 theorem selfCall_eval_admitted :
     (step X ℕ E {selfCall.evalAt selfPoints}).Admits (s := emptyStore)
-      (evalFiring selfCall selfPoints (Set.mem_singleton _) argumentChoice) :=
+      (evalFiring selfCall selfPoints (Program.singletonOccurrence _) argumentChoice) :=
   (eval_iff_point emptyStore selfCall selfPoints rfl (fun q inside => by
       simp only [selfCall, selfPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
       subst inside
-      rfl) (Set.mem_singleton _) (Set.mem_singleton _) argumentChoice emptyStore_ground selfCall_anchored).mpr
+      rfl) (Program.singletonOccurrence _) (Program.singletonOccurrence _) argumentChoice emptyStore_ground selfCall_anchored).mpr
     selfCall_point_admitted
 
 end SelfCall

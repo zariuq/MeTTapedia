@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexCharacterInterpretation
-import Mettapedia.Computability.RegularLanguages.ObservationTable
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexCharacterInterpretation
+public import Mettapedia.Computability.RegularLanguages.ObservationTable
+
+@[expose] public section
 
 /-!
 # The observation table by the authored rules
@@ -106,3 +110,5 @@ theorem authored_derivative_is_unsimplified :
   decide
 
 end Mettapedia.GSLT.LanguageDef.RegexObservationTable
+
+end

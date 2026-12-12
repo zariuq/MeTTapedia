@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
-import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
+public import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
 
 /-!
 # Henkin semantics of closed-term constant substitution
@@ -15,6 +17,8 @@ This is constant-to-term interpretation at fixed simple types. Type-changing
 interpretations have separate admissibility obligations. Constants may be
 expanded to compound terms; they need not be renamed to other constants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

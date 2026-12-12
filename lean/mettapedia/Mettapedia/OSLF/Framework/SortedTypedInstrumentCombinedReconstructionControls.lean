@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentCombinedReconstruction
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentCombinedReconstruction
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeControls
 
 /-!
 # Actual typed observer separation with unit-rule competition
@@ -15,6 +17,8 @@ nonidentity source context retains both its changed input and complete
 channel sibling. All reconstruction claims here use literal categorical
 labels and explicitly inhabited administrative origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeExpansion
-import Mettapedia.OSLF.Framework.PathTypeSynthesis
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeExpansion
+public import Mettapedia.OSLF.Framework.PathTypeSynthesis
 
 /-!
 # Retained rewrite-recipe traces and finite-path possibility
@@ -12,6 +14,9 @@ endpoint conversions, including paths with no primitive rewrite at all.
 The modal readout is existential finite reachability in the existing path GSLT.
 It does not certify all executions, termination, or exhaustive absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

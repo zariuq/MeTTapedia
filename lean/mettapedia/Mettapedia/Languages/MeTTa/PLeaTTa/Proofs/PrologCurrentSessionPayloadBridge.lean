@@ -10,7 +10,12 @@ Main exports:
   SpinedActiveProductPayloadResourceRelatesAt.reindex,
   SpinedRepresentativeProductActivation.spinedProductPayloadResourceRelates
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedRetainedPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedRetainedPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionPayloadBridge
 

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.Erlang.TermEncoding
-import Mettapedia.Languages.Erlang.PatternProperties
+module
+
+public import Mettapedia.Languages.Erlang.TermEncoding
+public import Mettapedia.Languages.Erlang.PatternProperties
+import all Mettapedia.Languages.Erlang.Primitives
 
 /-!
 # The answers of the Erlang primitive judgments
@@ -25,6 +28,9 @@ proper lists 4, function arities 4, and the applications 55 (of which the tables
 the boolean operators 12).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitives
@@ -33,7 +39,9 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.Erlang
 open Mettapedia.Languages.Erlang.TermEncoding (sign integer atom value values number primitive)
 open Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Arithmetic (node word)
-open private compareInt compareNat rank from Mettapedia.Languages.Erlang.Primitives
+open Mettapedia.Languages.Erlang (rank)
+open Mettapedia.Languages.Erlang (compareNat)
+open Mettapedia.Languages.Erlang (compareInt)
 
 namespace R
 export Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Arithmetic (count order countIs wordIs orderIs divIs addQ subQ

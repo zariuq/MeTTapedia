@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # HE legacy one-way matcher
@@ -12,6 +14,9 @@ the same atom utilities without forcing a module cycle through `Space.lean`.
 `simpleMatch` is deliberately **not** the authoritative HE query matcher for
 equations; G3 moves that public query interface onto `matchAtoms`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

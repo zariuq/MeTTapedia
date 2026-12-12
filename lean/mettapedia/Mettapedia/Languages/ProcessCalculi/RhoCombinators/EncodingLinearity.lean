@@ -23,8 +23,12 @@ up to congruence, and hence that each encoding's trace is unique.  Linearity
 rules out a name with two partners; carrying that to a uniqueness statement about
 `Step` is a further argument.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Encoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Encoding
+
+@[expose] public section
 
 set_option autoImplicit false
 

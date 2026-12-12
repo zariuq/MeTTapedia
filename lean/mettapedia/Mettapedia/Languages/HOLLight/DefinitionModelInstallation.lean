@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.TypeDefinitionExtensions
+module
+
+public import Mettapedia.Languages.HOLLight.TypeDefinitionExtensions
+
+@[expose] public section
 
 /-!
 # Installation of original admitted source declarations

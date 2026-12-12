@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.Control.EvaluationObservations
-import Mettapedia.GSLT.Control.EvaluationView
-import Mettapedia.GSLT.Control.EvaluationTransitionCost
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.ProbabilityTheory.BayesianInference.SensoryActiveInterface
+module
+
+public import Mettapedia.GSLT.Control.EvaluationObservations
+public import Mettapedia.GSLT.Control.EvaluationView
+public import Mettapedia.GSLT.Control.EvaluationTransitionCost
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.ProbabilityTheory.BayesianInference.SensoryActiveInterface
+import Mettapedia.GSLT.Control.AuthoredStrategyReadbacks
 
 /-! # Distinguishing publication order, faults, costs and enclosing frames
 
@@ -11,6 +15,9 @@ The closed examples use the public module/strategy reader. The sensory
 experiment selects the enclosing branch by a hidden bit of a shielded
 instantaneous distribution.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
@@ -25,11 +32,11 @@ open Examples
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 8192
 
-private def boolLanguage : LanguageDef := module_language_view% ShortCircuit.language.toOption
-private def lambdaLanguage : LanguageDef := module_language_view% CallByValue.language.toOption
-private def searchLanguage : LanguageDef := module_language_view% FairAlternatives.language.toOption
+protected def boolLanguage : LanguageDef := module_language_view% ShortCircuit.language.toOption
+protected def lambdaLanguage : LanguageDef := module_language_view% CallByValue.language.toOption
+protected def searchLanguage : LanguageDef := module_language_view% FairAlternatives.language.toOption
 
-private def model (lang : LanguageDef) (spec : Spec) (valid : lang.validate = [])
+protected def model (lang : LanguageDef) (spec : Spec) (valid : lang.validate = [])
     (scopedOk : issues lang spec = []) (eqFree : lang.isEquationFree = true)
     (quiet : lang.rewrites.all (fun r => r.premises.all (fun p => !(LanguageClasses.asksStep p))) = true) :
     Machine :=
@@ -37,18 +44,22 @@ private def model (lang : LanguageDef) (spec : Spec) (valid : lang.validate = []
     have := List.all_eq_true.mp (List.all_eq_true.mp quiet r hr) p hp
     simpa using this⟩⟩
 
-private def scan := model searchLanguage ⟨["Spin","Answer"],[]⟩
+open Mettapedia.GSLT.Control.AuthoredEvaluation (boolLanguage lambdaLanguage searchLanguage model)
+
+protected def scan := model searchLanguage ⟨["Spin","Answer"],[]⟩
   (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-private def spin := model searchLanguage ⟨["Answer"],[]⟩
+protected def spin := model searchLanguage ⟨["Answer"],[]⟩
   (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-private def byValue := model lambdaLanguage ⟨["Lam","Ok"],[⟨"App",[0,1]⟩]⟩
+protected def byValue := model lambdaLanguage ⟨["Lam","Ok"],[⟨"App",[0,1]⟩]⟩
   (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-private def byName := model lambdaLanguage ⟨["Lam","Ok"],[⟨"App",[0]⟩]⟩
+protected def byName := model lambdaLanguage ⟨["Lam","Ok"],[⟨"App",[0]⟩]⟩
   (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-private def lazyAnd := model boolLanguage ⟨["True","False","Boom"],[⟨"And",[0]⟩]⟩
+protected def lazyAnd := model boolLanguage ⟨["True","False","Boom"],[⟨"And",[0]⟩]⟩
   (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-private def eagerAnd := model boolLanguage ⟨["True","False","Boom"],[⟨"And",[0,1]⟩]⟩
+protected def eagerAnd := model boolLanguage ⟨["True","False","Boom"],[⟨"And",[0,1]⟩]⟩
   (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+open Mettapedia.GSLT.Control.AuthoredEvaluation (scan spin byValue byName lazyAnd eagerAnd)
 
 private theorem checkedEntry {A E : Type} {v : Except E A} {a : A} (h : v.toOption = some a) : v = .ok a := by
   cases v with
@@ -68,20 +79,20 @@ private theorem boolLoaded : ShortCircuit.language.toOption = some boolLanguage 
 private theorem lambdaLoaded : CallByValue.language.toOption = some lambdaLanguage := by decide +kernel
 private theorem searchLoaded : FairAlternatives.language.toOption = some searchLanguage := by decide +kernel
 
-private theorem scanSelected :
+protected theorem scanSelected :
     (deriveModule [] FairAlternatives.module "(evaluation (values \"Spin\" \"Answer\"))").toOption = some scan :=
-  selected scan searchLoaded (by decide_cbv)
-private theorem spinSelected :
+  selected scan searchLoaded (by rw [read_scan]; rfl)
+protected theorem spinSelected :
     (deriveModule [] FairAlternatives.module "(evaluation (values \"Answer\"))").toOption = some spin :=
-  selected spin searchLoaded (by decide_cbv)
-private theorem cbvSelected : (deriveModule [] CallByValue.module cbv).toOption = some byValue :=
-  selected byValue lambdaLoaded (by decide_cbv)
-private theorem cbnSelected : (deriveModule [] CallByValue.module cbn).toOption = some byName :=
-  selected byName lambdaLoaded (by decide_cbv)
+  selected spin searchLoaded (by rw [read_fair]; rfl)
+protected theorem cbvSelected : (deriveModule [] CallByValue.module cbv).toOption = some byValue :=
+  selected byValue lambdaLoaded (by rw [read_by_value]; rfl)
+protected theorem cbnSelected : (deriveModule [] CallByValue.module cbn).toOption = some byName :=
+  selected byName lambdaLoaded (by rw [read_by_name]; rfl)
 private theorem shortSelected : (deriveModule [] ShortCircuit.module short).toOption = some lazyAnd :=
-  selected lazyAnd boolLoaded (by decide_cbv)
+  selected lazyAnd boolLoaded (by rw [read_short_circuit]; rfl)
 private theorem eagerSelected : (deriveModule [] ShortCircuit.module eager).toOption = some eagerAnd :=
-  selected eagerAnd boolLoaded (by decide_cbv)
+  selected eagerAnd boolLoaded (by rw [read_eager]; rfl)
 
 end Mettapedia.GSLT.Control.AuthoredEvaluation
 
@@ -91,6 +102,7 @@ namespace Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Examples
+open Mettapedia.GSLT.Control.AuthoredEvaluation (scanSelected spinSelected cbvSelected cbnSelected)
 
 def value? : Report → Option Pattern
   | .value p => some p
@@ -121,9 +133,11 @@ theorem scan_observations {xs : List Pattern} (actual : searchWord = some xs) :
   exact ⟨(modal_adequacy ..).mpr (by decide +kernel),mt (modal_adequacy ..).mp (by decide +kernel),
     (modal_adequacy ..).mpr (by decide +kernel),mt (modal_adequacy ..).mp (by decide +kernel)⟩
 
-private def reports (module_ : LanguageDef.ModuleSource.Module) (text : String) (term : Pattern) :
+protected def reports (module_ : LanguageDef.ModuleSource.Module) (text : String) (term : Pattern) :
     Option (List Report) :=
   (deriveModule [] module_ text).toOption.map fun m => (m.query RelationEnv.empty 2 term).reports
+
+open Mettapedia.GSLT.Control.AuthoredEvaluation.Publication.Controls (reports)
 
 /-- The fault-aware observer sees a stuck application. Projecting successful
 values gives the same empty answer word as two rounds of an unproductive loop. -/
@@ -138,10 +152,12 @@ theorem fault_observation :
   · exact (modal_adequacy ..).mpr rfl
   · exact mt (modal_adequacy ..).mp (by decide +kernel)
 
-private def conjunctionExperiment (text : String) : Option (List Pattern × List Report × List Report) :=
+protected def conjunctionExperiment (text : String) : Option (List Pattern × List Report × List Report) :=
   (deriveModule [] ShortCircuit.module text).toOption.map fun m =>
     (sourceNext RelationEnv.empty m.language m.spec conjunction,
       (m.query RelationEnv.empty 2 conjunction).reports,(m.query RelationEnv.empty 3 conjunction).reports)
+
+open Mettapedia.GSLT.Control.AuthoredEvaluation.Publication.Controls (conjunctionExperiment)
 
 /-- At the final budget the two strategies give the same answer word. At
 the earlier budget and at the intermediate-term observation they differ.
@@ -175,13 +191,15 @@ open Examples
 
 def conjunctionWith (left : String) : Pattern := .apply "And" [node left,node "Loop"]
 
-private def exposed (m : Machine) (left : String) :=
+protected def exposed (m : Machine) (left : String) :=
   (m.load RelationEnv.empty (conjunctionWith left)).map focused?
 
-private def outcomes (m : Machine) (left : String) :=
+protected def outcomes (m : Machine) (left : String) :=
   (m.query RelationEnv.empty 3 (conjunctionWith left)).reports
 
-private def eagerMachine := (deriveModule [] ShortCircuit.module eager).toOption
+protected def eagerMachine := (deriveModule [] ShortCircuit.module eager).toOption
+
+open Mettapedia.GSLT.Control.AuthoredEvaluation.FrameView.Controls (exposed outcomes eagerMachine)
 
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 8192

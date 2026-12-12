@@ -1,5 +1,10 @@
-import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
-import Mettapedia.Computability.FramedFieldSelection
+module
+
+public import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
+public import Mettapedia.Computability.FramedFieldSelection
+-- the kernel check of `outputs` reduces the cache wires and reaches List.mergeSort, which is
+-- not exposed upstream; with its body hidden that check does not finish
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Executed cached source-claim checking
@@ -10,6 +15,9 @@ source pattern, and checks the selected theorem's actual claim. Missing rows,
 invalid source scope and a changed claim produce completed Boolean refusal.
 Logical validity of the stored theorem is a separate chronological invariant.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -89,7 +97,8 @@ noncomputable def lookupOutputs (roots : Array Nat) (values : Array Theorem) (qu
   rw [selection_exact] at selected
   have joined := StackMachineComposition.outputs selection ChainedCache.machine (Equiv.refl (Option Alphabet))
     (inputWire roots values query goal) (ChainedCache.sourcePacket theoremCodec roots values query)
-    (response roots values query) _ _ selected (by
+    (response roots values query) _ (400 * ((ChainedCache.sourcePacket theoremCodec roots values query).length + 1)^2)
+    selected (by
       change TM2OutputsInTime ChainedCache.machine ((ChainedCache.sourcePacket theoremCodec roots values query).map id) _ _
       simpa only [List.map_id, response] using ChainedCache.outputs theoremCodec roots values query)
   apply WordEqualityMachine.within joined
@@ -170,7 +179,7 @@ noncomputable def successOutputs (goal : Pattern) (out : Theorem) :
   rw [reverse_exact] at selected
   have joined := StackMachineComposition.outputs reverseMachine ClaimCheckingMachine.machine
     (Equiv.refl (Option Alphabet)) (reverseWire goal out) (ClaimCheckingMachine.inputWire goal out)
-    [ClaimCheckingMachine.result goal out] _ _ selected (by
+    [ClaimCheckingMachine.result goal out] _ (ClaimCheckingMachine.clock goal out) selected (by
       change TM2OutputsInTime ClaimCheckingMachine.machine ((ClaimCheckingMachine.inputWire goal out).map id) _ _
       simpa only [List.map_id] using ClaimCheckingMachine.outputs goal out)
   apply WordEqualityMachine.within joined
@@ -277,7 +286,7 @@ noncomputable def checkOutputs (roots : Array Nat) (values : Array Theorem) (que
   rw [guard_selection_exact] at selected
   have joined := StackMachineComposition.outputs guardSelection guardedMachine (Equiv.refl (Option Alphabet))
     (retainedWire roots values query goal) (guardedWire roots values query goal) [result roots values query goal]
-    _ _ selected (by
+    _ ((ClaimCheckingMachine.coefficient + 50) * ((inputWire roots values query goal).length + 1)^3) selected (by
       change TM2OutputsInTime guardedMachine ((guardedWire roots values query goal).map id) _ _
       simpa only [List.map_id] using guardedOutputs roots values query goal)
   apply WordEqualityMachine.within joined
@@ -301,7 +310,8 @@ noncomputable def outputs (roots : Array Nat) (values : Array Theorem) (query : 
       (coefficient * ((inputWire roots values query goal).length + 1)^3) := by
   have joined := StackMachineComposition.outputs retainedMachine checkMachine (Equiv.refl (Option Alphabet))
     (inputWire roots values query goal) (retainedWire roots values query goal) [result roots values query goal]
-    _ _ (retainedOutputs roots values query goal) (by
+    _ ((ClaimCheckingMachine.coefficient + 120) * ((inputWire roots values query goal).length + 1)^3)
+    (retainedOutputs roots values query goal) (by
       change TM2OutputsInTime checkMachine ((retainedWire roots values query goal).map id) _ _
       simpa only [List.map_id] using checkOutputs roots values query goal)
   apply WordEqualityMachine.within joined

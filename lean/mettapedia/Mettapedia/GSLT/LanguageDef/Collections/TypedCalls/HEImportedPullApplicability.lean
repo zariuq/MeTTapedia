@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRecursiveTypes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullApplicability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRecursiveTypes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullApplicability
+
+@[expose] public section
 
 /-!
 # Imported type cursors in the pull-based HE planner
@@ -204,3 +208,5 @@ def portsInScope {Presentation MatchState Presented : Type} (source : TypeSource
 #print axioms symbolic_pending_reads_nothing
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullApplicability
+
+end

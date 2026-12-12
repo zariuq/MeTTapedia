@@ -1,9 +1,13 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.HOLLight.MM0Meaning
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
-import Mettapedia.Languages.MM0.Translation.FirstOrderHOLMeaning
-import Mettapedia.Logic.HOL.SevenVirtues.UniformSyntax
-import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.HOLLight.MM0Meaning
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+public import Mettapedia.Languages.MM0.Translation.FirstOrderHOLMeaning
+public import Mettapedia.Logic.HOL.SevenVirtues.UniformSyntax
+public import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
+
+@[expose] public section
 
 /-!
 # Virtue 7: practical extensions of simple type theory, implemented and sound
@@ -60,3 +64,5 @@ HOL Light clone verified in HOL4 down to machine code (ITP 2022).
 #print axioms Mettapedia.Logic.HOL.SevenVirtues.UniformSyntax.denote_conjunction_general
 #check @Mettapedia.Logic.HOL.DefinitionHistory.old_derivation_conservative
 #print axioms Mettapedia.Logic.HOL.DefinitionHistory.old_derivation_conservative
+
+end

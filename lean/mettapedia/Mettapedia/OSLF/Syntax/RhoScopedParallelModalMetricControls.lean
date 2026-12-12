@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelModalMetric
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelModalMetric
 
 /-!
 # Question-order controls on actual rho interaction states
@@ -8,6 +10,9 @@ communication partner first; the other inserts an always-true question
 before it. The same waiting input and zero have distances one and one half.
 Their logical equivalence kernels nevertheless agree on every process pair.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

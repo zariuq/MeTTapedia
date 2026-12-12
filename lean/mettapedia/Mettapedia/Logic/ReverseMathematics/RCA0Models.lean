@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ReverseMathematics.Systems
-import Mettapedia.Logic.ReverseMathematics.TuringIdeal
+module
+
+public import Mettapedia.Logic.ReverseMathematics.Systems
+public import Mettapedia.Logic.ReverseMathematics.TuringIdeal
 
 /-!
 # Turing ideals are ω-models of RCA₀
@@ -31,6 +33,8 @@ nonempty and closed under the join, under complements and under sets
 definition of oracle computations inside `L₂` (Kleene's normal form,
 relativized), which is not formalized here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

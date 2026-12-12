@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-!
 # Stamped Witnesses as Guarded PLN Revision Inputs
@@ -9,6 +11,8 @@ This bridge connects the generic KR stamped-witness guard to the raw finite
 PLN Revision rule.  Raw Revision stays additive; stamped inputs are allowed to
 feed it only when the existing pairwise stamp-disjointness certificate succeeds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
 

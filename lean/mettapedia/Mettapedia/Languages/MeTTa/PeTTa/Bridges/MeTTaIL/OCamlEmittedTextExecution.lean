@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedFiniteEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedFiniteEvaluation
 
 /-! Execution is joined to the program actually read from accepted emitted
 text, loaded after the controller. Parsing, emission and source evaluation
 remain separate premises with their own correspondence theorems. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

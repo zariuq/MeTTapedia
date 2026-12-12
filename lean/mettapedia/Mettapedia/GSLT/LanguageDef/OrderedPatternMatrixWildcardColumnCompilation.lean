@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
 
 /-!
 # Ordered pattern matrices with wildcard-column elimination
@@ -14,6 +16,8 @@ order, multiplicity, and rule-continuation behavior are unchanged.  A `drop`
 node records the operation in the residual program.  This exposes later rigid
 columns without duplicating wildcard rows into every constructor branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

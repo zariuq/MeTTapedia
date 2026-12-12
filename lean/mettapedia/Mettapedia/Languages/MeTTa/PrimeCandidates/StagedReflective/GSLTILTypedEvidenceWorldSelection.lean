@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceWorldPrograms
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILMultiworldPolicyTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceWorldPrograms
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILMultiworldPolicyTransport
 
 /-!
 # Capability selection derived from typed proof-world routes
@@ -23,6 +25,9 @@ free-path syntax that determines structural language transport.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILTypedEvidenceWorldNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILTypedEvidenceWorldNIKSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILTypedEvidenceWorldSelection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

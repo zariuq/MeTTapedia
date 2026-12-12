@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedStructuredFunctors
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericFactor
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedStructuredFunctors
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericFactor
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
 
 /-!
 # The model of a structure-preserving functor
@@ -15,6 +17,9 @@ the occurrence and premises. The value of the functor at the arrow of any
 firing tree is the fold of the tree with these actions, and the laws of a
 model follow from the laws of the free model of trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

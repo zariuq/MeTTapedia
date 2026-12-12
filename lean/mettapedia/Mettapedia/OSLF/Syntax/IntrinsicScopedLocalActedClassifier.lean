@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFibres
-import Mettapedia.CategoryTheory.StrictCoGrothendieck
-import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFibres
+public import Mettapedia.CategoryTheory.StrictCoGrothendieck
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 
 /-!
 # The classifier of a rule-local operational presentation
@@ -17,6 +19,9 @@ The classifier is the contravariant Grothendieck construction of the event
 contexts over the equation contexts. Its zero-event objects form the
 equation-context category, fully and faithfully.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

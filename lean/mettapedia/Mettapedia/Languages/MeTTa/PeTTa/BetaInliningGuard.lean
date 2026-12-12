@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BetaInliningSuperpose
-import Mettapedia.Languages.MeTTa.PeTTa.BetaInliningControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BetaInliningSuperpose
+public import Mettapedia.Languages.MeTTa.PeTTa.BetaInliningControls
 
 /-!
 # A head pattern inlined as a case
@@ -20,6 +22,9 @@ with variables agrees with its case once the variables are renamed apart; withou
 apart, the caller's binding of `$q` captures the pattern's `$q` and the case answers
 nothing (`Controls.pair_head_case_captured`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,7 +53,7 @@ theorem lookup_append (first second : Subst) (name : String) :
       by_cases same : key = name
       · subst same; simp [Subst.lookup, List.find?]
       · have different : (key == name) = false := by simp [same]
-        simp only [List.cons_append, lookup_cons, if_neg same]
+        simp only [List.cons_append, lookup_cons, ite_eq_right same]
         exact ih
 
 /-- The variables a renaming must keep apart. -/
@@ -70,7 +75,7 @@ theorem lookup_lift {names : String → String} {vars : List String}
       · subst same; simp
       · have renamedDifferent : names key ≠ names x :=
           fun equal => same (injective key keyIn x member equal)
-        rw [if_neg renamedDifferent, if_neg same]
+        rw [ite_eq_right renamedDifferent, ite_eq_right same]
         exact tail
 
 /-- What matching on top of a lifted environment keeps: every binding is of a variable in
@@ -305,7 +310,7 @@ theorem matchAtom_binds :
           rw [lookup_cons]
           by_cases same : x = y
           · subst same; rw [found] at h; cases h
-          · rw [if_neg same]; exact h
+          · rw [ite_eq_right same]; exact h
   | expression items ih =>
       intro acc v bound matched
       cases v with
@@ -550,9 +555,9 @@ namespace Controls
 
 open BetaInliningControls (answersOf)
 
-private def int (value : Int) : Atom := .grounded (.int value)
-private def sym (name : String) : Atom := .symbol name
-private def call (head : String) (arguments : List Atom) : Atom :=
+def int (value : Int) : Atom := .grounded (.int value)
+def sym (name : String) : Atom := .symbol name
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 
 /-- `(= (z 0) yes)`: a constant head. -/

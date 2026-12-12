@@ -1,8 +1,10 @@
-import Mathlib.Probability.ProductMeasure
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Probability.Distributions.Bernoulli
-import Mettapedia.Logic.MarkovLogicAbstract
+module
+
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.Distributions.Bernoulli
+public import Mettapedia.Logic.MarkovLogicAbstract
 
 /-!
 # ProbLog Distribution Semantics for Countably Infinite Facts
@@ -41,6 +43,8 @@ For countably many **independent** probabilistic facts (ProbLog-style):
 - Kallenberg, "Foundations of Modern Probability", 3rd ed., 2021 (Theorem 8.24)
 - Cohn, "Measure Theory", 2nd ed., 2013 (Proposition 10.6.1)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.ProbLog.Infinite
 

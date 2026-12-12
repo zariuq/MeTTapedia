@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexClosureComposition
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexClosureComposition
 
 /-!
 # Preferred-prefix preservation in the Pike frontier driver
@@ -8,6 +10,8 @@ first-visit memoization. A successful preferred root list retains its result
 when lower-priority roots are appended. A completed outcome on the combined
 call is required: insufficient work is never silently treated as success.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -96,7 +100,7 @@ theorem execute_prefix_success [DecidableEq Key]
 
 namespace Controls
 
-private def graph : Fin 5 → Node (Fin 5) Unit Unit Nat := fun pc =>
+def graph : Fin 5 → Node (Fin 5) Unit Unit Nat := fun pc =>
   match pc.val with
   | 0 => .consume () 1
   | 1 => .accept 7
@@ -104,12 +108,12 @@ private def graph : Fin 5 → Node (Fin 5) Unit Unit Nat := fun pc =>
   | 3 => .consume () 4
   | _ => .accept 9
 
-private def probe : OrderedGraphSearch.Probe Unit Unit 2 :=
+def probe : OrderedGraphSearch.Probe Unit Unit 2 :=
   ⟨fun _ position => position.val < 2, fun _ _ => false⟩
 
-private def initial (pc : Fin 5) : Thread (Fin 5) 2 := ⟨(pc, 0), fun _ => none, []⟩
+def initial (pc : Fin 5) : Thread (Fin 5) 2 := ⟨(pc, 0), fun _ => none, []⟩
 
-private def observed : Result (Thread (Fin 5) 2) Nat → Option (Nat × Nat)
+def observed : Result (Thread (Fin 5) 2) Nat → Option (Nat × Nat)
   | .finished (some (thread, tag)) => some (thread.point.2.val, tag)
   | _ => none
 

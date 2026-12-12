@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BehavioralEquationDescentControls
-import Mettapedia.OSLF.Syntax.BehavioralEquationDescentConstructors
-import Mettapedia.OSLF.Syntax.BehavioralEquationDescentSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.BehavioralEquationDescentControls
+public import Mettapedia.OSLF.Syntax.BehavioralEquationDescentConstructors
+public import Mettapedia.OSLF.Syntax.BehavioralEquationDescentSubstitution
 
 /-!
 # Binding, substitution and complete quotient-clause controls
@@ -12,6 +14,9 @@ position-sensitive probe separates those retained witnesses in the same
 equation quotient. Substitution of an enabled prefix for an inert variable
 fails the unqualified operational substitution square.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

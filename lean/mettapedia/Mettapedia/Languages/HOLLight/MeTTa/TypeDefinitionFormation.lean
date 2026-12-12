@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionAdmission
+module
+
+public import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionAdmission
 
 /-!
 # Formation and earned derivations of the source type-definition laws
@@ -9,6 +11,9 @@ polymorphic equality declaration, and the retained existence theorem. No
 formation or derivation of either returned law is assumed. Execution of the
 complete two-publication event remains a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

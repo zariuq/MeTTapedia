@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.Lowering
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.Lowering
 
 /-!
 # Evaluating contexts of the authored candidate forms
@@ -12,6 +14,9 @@ These laws concern entering an initializer, subject or collected producer. They
 do not turn a held value into a computation, define first demand by collection,
 or extend the existing source model to dynamic closures or HE streaming.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

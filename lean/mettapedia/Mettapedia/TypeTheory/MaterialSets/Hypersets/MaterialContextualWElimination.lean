@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
 
 /-!
 # Dependent elimination and initial folds of actual material contextual W
@@ -13,6 +15,9 @@ definitions are noncomputable because that indexed recursor has no Lean code
 generator implementation; this does not select a tree, world, arrow, or
 representative and requires no choice axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

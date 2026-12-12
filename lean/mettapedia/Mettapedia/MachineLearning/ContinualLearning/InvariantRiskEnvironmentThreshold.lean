@@ -1,7 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Tactic
 
 /-!
 # Environment-count and normalized-solution geometry for invariant risk
@@ -31,6 +33,8 @@ risk comparison, or its complete environment threshold theorem.  They make
 the geometric boundaries available without attributing those stronger
 statistical conclusions to linear algebra alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -580,12 +584,12 @@ theorem linearlyIndependent_positiveVariance_unique_maximalDirection
 
 /-! ## Positive and negative executable fixtures -/
 
-private abbrev Plane :=
+abbrev Plane :=
   EuclideanSpace ℝ (Fin 2)
 
 /-- The two coordinate axes provide a concrete independent environment
 family for the Gram-inverse construction. -/
-private noncomputable def standardPlaneEnvironments :
+noncomputable def standardPlaneEnvironments :
     Fin 2 → Plane :=
   EuclideanSpace.basisFun (Fin 2) ℝ
 
@@ -625,12 +629,12 @@ theorem repeatedPlaneEnvironments_gram_not_isUnit :
     hinjective rfl
   norm_num at hequal
 
-private noncomputable def horizontalBase : Plane :=
+noncomputable def horizontalBase : Plane :=
   EuclideanSpace.single 0 2
 
 /-- The first-coordinate constraint used to instantiate the abstract
 minimum-norm certificate on a nontrivial fiber. -/
-private noncomputable def horizontalConstraint :
+noncomputable def horizontalConstraint :
     Plane →ₗ[ℝ] ℝ where
   toFun := fun point ↦ point 0
   map_add' := by

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticEffectBody
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedMapStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticEffectBody
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedMapStore
 
 /-! # The stronger transported-equation profile
 
@@ -8,6 +10,9 @@ source equations and equality with the settled equation predicate. Predicate
 equality forgets duplicate list entries; it is not equality of the original
 Lean lists. This profile is kept separate from general semantic refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

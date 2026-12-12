@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineLocalTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineHeapTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineLocalTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineHeapTyping
 
 /-!
 # Whole-control preservation for the first-class Need candidate
@@ -16,6 +18,9 @@ outcomes exclude. Retry qualification classifies reason shapes, not the event
 that produced them. This theorem asserts neither normalization nor independent
 source adequacy.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

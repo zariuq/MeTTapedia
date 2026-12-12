@@ -1,8 +1,10 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.NNReal.Basic
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.NNReal.Basic
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
 
 /-!
 # Nondeterminism and probability: no distributive law, and the repair
@@ -39,6 +41,9 @@ no-go shows cannot be kept when both choices are idempotent.  Keeping sets of
 distributions requires convexity instead (the convex powerset monad of Jacobs,
 and of Goy and Petrişan by a weak distributive law).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

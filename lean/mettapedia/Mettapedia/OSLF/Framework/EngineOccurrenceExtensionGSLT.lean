@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.EngineOccurrenceGSLT
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrenceExtension
+module
+
+public import Mettapedia.OSLF.Framework.EngineOccurrenceGSLT
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrenceExtension
 
 /-!
 # A certified rule-position shift on exact operational evidence
@@ -11,6 +13,9 @@ translation of entire GSLTs unless such equalities hold at every request.
 The prefix theorem in `PremiseAwareOccurrenceExtension` supplies one source
 of the required list equality under explicit engine-compatibility laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

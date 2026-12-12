@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Unmatched
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Unmatched
 
 /-!
 # PeTTa on the machine: a finishing batch
@@ -18,6 +20,9 @@ PeTTa's 41 rules, from the store holding the configuration that finishes a seque
   (`complete_reached`), and `petta_finishing_on_machine`: **the machine reports the batch**: at the
   timed demand, `[[done]]`, the trace PeTTa's evaluation reports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

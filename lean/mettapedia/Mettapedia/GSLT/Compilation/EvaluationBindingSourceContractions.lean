@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
-import Mettapedia.GSLT.Compilation.EvaluationRuleBindings
-import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+public import Mettapedia.GSLT.Compilation.EvaluationRuleBindings
+public import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
+import all Mettapedia.GSLT.Compilation.EvaluationScopedContraction
 
 /-! # Forward declared occurrences in a generated contraction
 
@@ -8,6 +11,9 @@ Adding the machine constructor and its fresh continuation shifts each
 guest path by one edge. The first binding and its capture depth remain the
 same. The resulting renaming is identical on every locally nameless body.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorEdge
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorEdge
 
 /-! # Shared-formal constructor and demanded reentry audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

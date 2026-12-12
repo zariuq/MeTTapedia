@@ -1,13 +1,17 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
 
 /-!
 # PNP residual-side-information counterexample coverage
 
 This module packages the broad residual-side-information counterexample layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

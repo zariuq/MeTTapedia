@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflectionData
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflectionData
 
 /-!
 # Source algebra for the administrative equality presentation
@@ -8,6 +10,9 @@ premise positions. Each new case builds source equality from interpreted
 children and an actual typed head equality. Empty and cons prefix equations
 use raw observation equations without erasing their native histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -13,14 +13,19 @@ This module:
 3. Proves that abstract equivalence implies linguistic equivalence
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
-import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
-import Mettapedia.Languages.GF.HandCrafted.Czech.Verbs
-import Mettapedia.Languages.GF.HandCrafted.Czech.Pronouns
-import Mettapedia.Languages.GF.HandCrafted.Czech.Numerals
-import Mettapedia.Languages.GF.HandCrafted.Czech.Agreement
-import Mettapedia.Languages.GF.HandCrafted.Czech.Properties
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Verbs
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Pronouns
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Numerals
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Agreement
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Properties
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Linearization
 

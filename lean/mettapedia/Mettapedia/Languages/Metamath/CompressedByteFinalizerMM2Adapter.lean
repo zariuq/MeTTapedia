@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+module
+
+public import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
 
 /-!
 # Compact compressed-proof finalizer to MM2 static inventory
@@ -14,6 +16,9 @@ It deliberately does not manufacture a proof-end datum, run the scheduler,
 or derive a verdict.  The proof-end datum remains dynamic source data and the
 MM2 verifier consumes it together with the selected static inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

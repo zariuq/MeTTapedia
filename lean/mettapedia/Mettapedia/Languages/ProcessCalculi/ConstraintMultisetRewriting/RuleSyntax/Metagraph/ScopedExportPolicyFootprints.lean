@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportRunFutures
-import Mettapedia.OSLF.Syntax.ContextualReindexSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportRunFutures
+public import Mettapedia.OSLF.Syntax.ContextualReindexSupport
 
 /-! # Check only the permission policies selected by this word
 A registered policy names the finite set of literal scope numbers it can
@@ -7,6 +9,9 @@ observe. Fixing such a number during comparison does not prevent either
 execution from allocating it. An unregistered policy declines the
 certificate only if the word actually uses it. No permission to execute a
 guest operation follows from failure or success of registration alone. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export.Single
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

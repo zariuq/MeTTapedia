@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCase
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCase
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
 
 /-!
 # Progress belongs to the binding case actually returned by recovery
@@ -9,6 +11,8 @@ Their support bounds remove that name from the retained equations. Every
 original model is itself a residual model, with a strictly smaller finite
 active potential; no finite ambient declaration family is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

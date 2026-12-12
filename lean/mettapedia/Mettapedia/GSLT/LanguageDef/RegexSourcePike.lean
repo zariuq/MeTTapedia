@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexSourceAuthored
-import Mettapedia.Computability.RegularLanguages.RegexPikeCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSourceAuthored
+public import Mettapedia.Computability.RegularLanguages.RegexPikeCorrespondence
+
+@[expose] public section
 
 /-!
 # Actual authored compiler and Pike execution realize source selected captures
@@ -72,14 +76,14 @@ theorem accumulator_selected_iff {length : Nat} (pattern : Pattern) (checked : G
 
 namespace Controls
 
-private def initial (pattern : Pattern) (length : Nat) : Thread (Graph.Owned (compile pattern)) length :=
+def initial (pattern : Pattern) (length : Nat) : Thread (Graph.Owned (compile pattern)) length :=
   ⟨(⟨.root, Graph.compile_entry_owned pattern⟩, 0), fun _ => none, []⟩
 
-private def final (pattern : Pattern) (length : Nat) (position : Fin (length + 1))
+def final (pattern : Pattern) (length : Nat) (position : Fin (length + 1))
     (registers : Registers length) (choices : List Bool) : Thread (Graph.Owned (compile pattern)) length :=
   ⟨(⟨.ending, by simp [Graph.addresses, compile, Instruction.address]⟩, position), registers, choices⟩
 
-private def probe (length : Nat) : Probe Graph.CharacterClass String length :=
+def probe (length : Nat) : Probe Graph.CharacterClass String length :=
   ⟨fun class_ position =>
     if position.val < length then
       match class_ with
@@ -96,8 +100,8 @@ private theorem closureEnough (pattern : Pattern) :
   rw [Graph.owned_card _ (Graph.compile_addresses_nodup pattern)]
   exact Nat.le_refl _
 
-private def emptyCapture : Pattern := .capture 1 .epsilon
-private def emptyCaptureLast : Thread (Graph.Owned (compile emptyCapture)) 0 :=
+def emptyCapture : Pattern := .capture 1 .epsilon
+def emptyCaptureLast : Thread (Graph.Owned (compile emptyCapture)) 0 :=
   final emptyCapture 0 0 (write (write (fun _ => none) 2 0) 3 0) []
 
 /-- The actual authored result and actual Pike execution select a participating
@@ -114,8 +118,8 @@ theorem authored_empty_capture_has_its_exact_source_observation :
     (closureEnough emptyCapture) (by decide)).mp (by rfl)
   exact ⟨selected, by decide⟩
 
-private def alternatives : Pattern := .alt (.literal 97) (.seq (.literal 97) (.literal 98))
-private def alternativesLast : Thread (Graph.Owned (compile alternatives)) 2 :=
+def alternatives : Pattern := .alt (.literal 97) (.seq (.literal 97) (.literal 98))
+def alternativesLast : Thread (Graph.Owned (compile alternatives)) 2 :=
   final alternatives 2 2 (fun _ => none) [true]
 
 /-- Full matching excludes the earlier short prefix before selecting the
@@ -129,11 +133,11 @@ theorem authored_full_match_constrains_before_selection :
     (initial alternatives 2) alternativesLast (closureBudget alternatives) 3
     (closureEnough alternatives) (by decide)).mp (by rfl)
 
-private def failedCapture : Pattern :=
+def failedCapture : Pattern :=
   .alt (.capture 1 (.seq (.literal 97) (.literal 98))) (.literal 97)
-private def cleanLast : Thread (Graph.Owned (compile failedCapture)) 1 :=
+def cleanLast : Thread (Graph.Owned (compile failedCapture)) 1 :=
   final failedCapture 1 1 (fun _ => none) [true]
-private def leakedLast : Thread (Graph.Owned (compile failedCapture)) 1 :=
+def leakedLast : Thread (Graph.Owned (compile failedCapture)) 1 :=
   final failedCapture 1 1 (write (fun _ => none) 2 0) [true]
 
 /-- The failed branch's capture-start write cannot leak into the selected
@@ -164,3 +168,5 @@ theorem discarded_capture_write_is_not_a_source_observation :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexSelection.Source.Pike
+
+end

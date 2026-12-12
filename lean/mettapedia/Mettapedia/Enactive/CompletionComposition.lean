@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
-import Mettapedia.Enactive.CompletionFibre
-import Mettapedia.Order.PrincipalCompletion
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Composition
+public import Mettapedia.Enactive.CompletionFibre
+public import Mettapedia.Order.PrincipalCompletion
 
 /-!
 # Composition of typed completion fibres
@@ -16,6 +18,8 @@ A strict compatibility relation can coexist with commuting updates, while
 noncommuting updates on one completion fibre give an order-sensitive
 coordination.  Thus neither notion is silently substituted for the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mathlib.Combinatorics.Quiver.Subquiver
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mathlib.Combinatorics.Quiver.Subquiver
 
 /-!
 # Admission of complete proposed paths
@@ -8,6 +10,8 @@ The wide subquiver retains every vertex and exactly the permitted arrows.
 A proposed path has a unique lift precisely when every one of its generators
 is permitted. The forgetful map retains the complete edge data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedNativeReturn
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECompletedNativeBatch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedCast
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedNativeReturn
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECompletedNativeBatch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedCast
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
 
 /-!
 # Checked body offers for scoped HE
@@ -13,6 +15,8 @@ schedules. Producer-completed values are returned or cast in the reached
 world; they are not reentered as functions. Both cases use the existing
 body rule and its actual surrounding continuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,18 +50,19 @@ abbrev Output := Leaf × List Continuation
 abbrev Catalogue (space : Space) (lookup : CastLookup) (p : Policy) (task : Task) :=
   Cover (fun out : Output => Plan space lookup p task out.1 out.2)
 
-private local instance (value : Atom) : Decidable (IsEmptyOrErrorRel value) :=
+protected instance (value : Atom) : Decidable (IsEmptyOrErrorRel value) :=
   decidable_of_iff _ (isEmptyOrErrorRel_iff_isEmptyOrError value).symm
 
-private local instance (p : Policy) (value : Entry.Value) : Decidable (FunctionPending p value) :=
+protected instance (p : Policy) (value : Entry.Value) : Decidable (FunctionPending p value) :=
   decidable_of_iff (HELookupBatchCode.needsFunction p value = true) (HELookupBatchCode.needsFunction_iff p value)
 
-private def returnedChild : (value : Entry.Value) →
+protected def returnedChild : (value : Entry.Value) →
     Option { child : Entry.Value // ∃ status, value = .expression status [.symbol "return", child] }
   | .expression status [.symbol "return", child] => some ⟨child, status, rfl⟩
   | _ => none
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers (returnedChild)
 
-private theorem return_shape {value : Entry.Value} {atom : Atom}
+protected theorem return_shape {value : Entry.Value} {atom : Atom}
     (found : value.erase = .expression [.symbol "return", atom]) :
     ∃ status child, value = .expression status [.symbol "return", child] := by
   cases value with
@@ -71,8 +76,9 @@ private theorem return_shape {value : Entry.Value} {atom : Atom}
       cases head <;> simp [Entry.Value.erase] at headEq ⊢
       exact headEq
     exact ⟨status, child, congrArg (fun x => Entry.Value.expression status [x, child]) headShape⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers (return_shape)
 
-private def functionResult (space : Space) (lookup : CastLookup) (p : Policy) (live : List Atom)
+protected def functionResult (space : Space) (lookup : CastLookup) (p : Policy) (live : List Atom)
     (scope : List String) (caller : Option Atom) (value : Entry.Value) (frame : Frame) :
     Catalogue space lookup p (.boundary live scope caller .functionDone value frame) :=
   match read : returnedChild value with
@@ -101,9 +107,11 @@ private def functionResult (space : Space) (lookup : CastLookup) (p : Policy) (l
         | functionReturn =>
           rename_i status child
           exact (noReturn child.erase (by simp [Entry.Value.erase])).elim)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers (functionResult)
 
-private theorem refused_not_stopped : ¬IsEmptyOrErrorRel Atom.notReducible := by
+protected theorem refused_not_stopped : ¬IsEmptyOrErrorRel Atom.notReducible := by
   simp [IsEmptyOrErrorRel, IsErrorRel, Atom.notReducible, Atom.empty]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers (refused_not_stopped)
 
 def compileOn (alphabet : List String) (space : Space) (p : Policy) (allowance : Nat) :
     (task : Task) → Option (Catalogue space (boundedLookup alphabet) p task)
@@ -216,7 +224,7 @@ inductive Choice where
 abbrev Selected (retained : List String) (space : Space) (p : Policy) (task : Task) :=
   { output : Output // Plan space (boundedLookup (alphabetFor retained space task)) p task output.1 output.2 }
 
-private def chooseCompleted (retained : List String) (space : Space) (p : Policy) (allowance : Nat)
+protected def chooseCompleted (retained : List String) (space : Space) (p : Policy) (allowance : Nat)
     (choice : CheckedNativeReturn.Choice) : (task : Task) → Option (Selected retained space p task)
   | .boundary live scope _ (.native original (some expected) .completed) value frame => do
     let reads := invocationTypeScope scope live original.erase expected frame.bindings
@@ -224,6 +232,7 @@ private def chooseCompleted (retained : List String) (space : Space) (p : Policy
     let selected ← CheckedNativeReturn.select names reads space p frame value expected allowance choice
     return ⟨(.returning selected.val, []), .nativeCompletedTyped selected.property⟩
   | _ => none
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers (chooseCompleted)
 
 def select (retained : List String) (space : Space) (p : Policy) (task : Task) (allowance : Nat) :
     Choice → Option (Selected retained space p task)
@@ -363,11 +372,12 @@ theorem represents (retained : List String) (space : Space) (p : Policy)
 
 variable {Context World : Type}
 
-private theorem allow (env : WorldEnvironment Context World) (lookup : env.lookup = scopedLookup)
+protected theorem allow (env : WorldEnvironment Context World) (lookup : env.lookup = scopedLookup)
     {alphabet : List String} {world : World} {scope : Context} {p : Policy} {task : Task} {output : Output}
     (bound : Plan (env.view world scope) (boundedLookup alphabet) p task output.1 output.2) :
     Plan (env.view world scope) env.lookup p task output.1 output.2 :=
   lookup.symm ▸ forget_bound bound
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers (allow)
 
 def offersAt (code : Presentation Context World) (env : WorldEnvironment Context World)
     (lookup : env.lookup = scopedLookup) (p : Policy) (task : Task) (world : World) (scope : Context)

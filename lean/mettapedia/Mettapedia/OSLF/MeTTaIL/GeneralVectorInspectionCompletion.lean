@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralGrammarLookupCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressMetadata
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralGrammarLookupCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressMetadata
 
 /-! Grammar inspection is complete on sorted constructor/vector schemas
 with unique constructor labels and uniquely determined collection carriers.
 Each inferred result is the source free-context assignment at that name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

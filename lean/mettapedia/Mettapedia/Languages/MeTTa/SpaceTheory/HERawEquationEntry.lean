@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
+
+@[expose] public section
 
 /-!
 # From a typed raw return to a materialized call
@@ -62,3 +66,5 @@ abbrev Result := Value × RawBindingScopeExit.Frame
 #print axioms Call.input_is_local_read
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+
+end

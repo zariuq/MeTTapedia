@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # General policy factorization through observation readouts
@@ -14,6 +16,8 @@ The result type is required to be inhabited only so that a total policy on
 values are never produced by the discipline and impose no semantic
 constraint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

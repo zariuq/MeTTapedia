@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProducerAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProducerAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountQueries
 
 /-!
 # Native queries check the whole source resource precondition
@@ -10,6 +12,8 @@ Required and forbidden identities are checked against the actual inventory.
 Only source port shapes and the store-independent possibility flag use a
 point condition on the invocation control row.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

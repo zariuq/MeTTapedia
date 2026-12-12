@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.RecursiveSpacePredicate
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
-import Mettapedia.Logic.HOL.PredicateFixedPointSemantics
-import Mettapedia.TypeTheory.RecursiveSpace
+module
+
+public import Mettapedia.Logic.HOL.RecursiveSpacePredicate
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+public import Mettapedia.Logic.HOL.PredicateFixedPointSemantics
+public import Mettapedia.TypeTheory.RecursiveSpace
 
 /-!
 # Guard and padding controls for the positive recursive-space operator
@@ -11,6 +13,9 @@ a successor node has exactly its zeroth child active. Hidden non-bottom padding
 is refused even when every active child satisfies the predicate. Complementing
 the recursive predicate violates monotonicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -98,7 +103,7 @@ theorem one_from_zero : holds (fun tree => tree = zero) one := by
     rfl
   · intro absent
     have nonzero : n ≠ 0 := fun equal => absent ⟨rfl,equal⟩
-    simp only [if_neg nonzero]
+    simp only [ite_eq_right nonzero]
 
 theorem hidden_tail_active_child_valid :
     ∀ n, active true n → (if n = 0 ∨ n = 1 then zero else RecursiveSpace.bottom) = zero := by

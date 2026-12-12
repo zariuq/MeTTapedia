@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.BetaEtaDeltaConv
+module
+
+public import Mettapedia.Languages.Megalodon.BetaEtaDeltaConv
 
 /-!
 # Totality & Exact `BetaEtaDeltaConv` Equivalence of `conv.lazy` under `DefAcyclic`
@@ -40,6 +42,9 @@ remaining acyclic) enjoy the full totality and both-ways βηδ-conversion equiv
      `DefAcyclic`.
    - Every exported theorem audited strictly within `[propext, Classical.choice, Quot.sound]`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +106,7 @@ theorem tmMentions_leftHead_imp {k : Name} {m : Tm}
   | db _ | named _ | prim _ | lam _ _ | imp _ _ | all _ _ | typeLam _ | typeAll _ =>
     exact h
 
-private def listMax (xs : List Nat) : Nat := xs.foldl max 0
+def listMax (xs : List Nat) : Nat := xs.foldl max 0
 
 private theorem le_foldl_max_init (xs : List Nat) (init : Nat) : init ≤ xs.foldl max init := by
   induction xs generalizing init with
@@ -132,7 +137,7 @@ private theorem map_attach_eq_map {α β : Type*} (xs : List α) (g : α → β)
     · exact ih (fun p => f ⟨p.1, List.mem_cons_of_mem x p.2⟩)
         (fun p => hf ⟨p.1, List.mem_cons_of_mem x p.2⟩)
 
-private noncomputable def defHeightAux (tt : TermTrie) {n : Name} (h : Acc (DefDepends tt) n) : Nat :=
+noncomputable def defHeightAux (tt : TermTrie) {n : Name} (h : Acc (DefDepends tt) n) : Nat :=
   Acc.recOn (motive := fun _ _ => Nat) h fun n _ ih =>
     match hget : ttGetFn tt n with
     | .defn a b =>
@@ -1905,9 +1910,9 @@ theorem betaEtaDeltaConv_iff_normEq_genProp_defAcyclic
 
 section Controls
 
-private def nmQ : Name := .nil
-private def nmD : Name := .o .nil
-private def nmP : Name := .i .nil
+def nmQ : Name := .nil
+def nmD : Name := .o .nil
+def nmP : Name := .i .nil
 
 /-- Concrete theory with a **late-realized parameter**:
 1. `nmQ : prop` (parameter, rank 0)
@@ -1915,14 +1920,14 @@ private def nmP : Name := .i .nil
 3. `nmP : prop → prop := λ(x:prop). x` (parameter realized late at rank 2 > 1!)
 
 This breaks `RankedAcyclic` (`nmD` at rank 1 mentions `nmP` at rank 2) while preserving `DefAcyclic`. -/
-private def lateRealizedTT : TermTrie :=
+def lateRealizedTT : TermTrie :=
   ttPutFn
     (ttPutFn
       (ttPutFn .nil nmQ (.param .prop) .z)
       nmD (.defn (.arr .prop .prop) (.lam .prop (.app (.named nmP) (.db .z)))) (.s .z))
     nmP (.defn (.arr .prop .prop) (.lam .prop (.db .z))) (.s (.s .z))
 
-private def lateRealizedEnv : TermEnv := ⟨.nil, lateRealizedTT⟩
+def lateRealizedEnv : TermEnv := ⟨.nil, lateRealizedTT⟩
 
 private theorem lateRealizedTT_get_Q : ttGetFn lateRealizedTT nmQ = .param .prop := by
   decide

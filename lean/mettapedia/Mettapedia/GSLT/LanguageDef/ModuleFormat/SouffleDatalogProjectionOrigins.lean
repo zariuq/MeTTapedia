@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionOrder
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionOrder
+public import Mathlib.Data.List.Nodup
 
 /-! Each projected statement retains its source-item position and its position
 within a grouped declaration. Erasure agrees with structural projection,
 including arbitrary accumulator tails and duplicate statement occurrences. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

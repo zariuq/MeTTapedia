@@ -1,6 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureCoordinates
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! # Positive and negative controls for fresh-name closure transport -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

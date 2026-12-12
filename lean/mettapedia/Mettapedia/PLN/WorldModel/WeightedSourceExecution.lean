@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.WeightedSourcePrograms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.AnswerCollection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.PLN.WorldModel.WeightedSourcePrograms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.AnswerCollection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # Weighted finite computations on the source answer collector
@@ -12,6 +14,8 @@ Scores are retained by the weighted observer of captured traces, not added as
 an unsupported source primitive. This proves a concrete exhaustive source run,
 collector completion and equality of its weighted fold with the BDD circuit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

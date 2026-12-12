@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GovernanceReasoning.TreatyKernelAcceptance
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.TreatyKernelAcceptance
 
 /-!
 # Governance Acceptance Preorders
@@ -14,6 +16,8 @@ This module introduces:
 - Provenance-aware admitted-trace filtering over assessed treaty events.
 - Soundness lemmas connecting admitted events to admitted traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.AcceptancePreorder
 

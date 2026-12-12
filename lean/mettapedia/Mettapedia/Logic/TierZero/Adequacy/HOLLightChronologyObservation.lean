@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
-import Mettapedia.Languages.HOLLight.RegisteredReplayModels
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
+public import Mettapedia.Languages.HOLLight.RegisteredReplayModels
 
 /-!
 # Exact registered histories refine the minimal context-license observation
@@ -9,6 +11,9 @@ licensing. Each accepted original history projects to the latter while also
 retaining exact cache addresses and its independently constructed model frame.
 Neither observation grants authority to arbitrary unused public cache rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

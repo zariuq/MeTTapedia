@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPrediction
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
 
 /-!
 # Enumeration Bridge (Chapter 2 → Chapter 3)
@@ -26,6 +28,8 @@ The idea is:
 This is the clean “mixture route”: it keeps the deep Levin / machine representation theorems
 out of the critical path while making the dependency explicit and localized.
 -/
+
+@[expose] public section
 
 noncomputable section
 

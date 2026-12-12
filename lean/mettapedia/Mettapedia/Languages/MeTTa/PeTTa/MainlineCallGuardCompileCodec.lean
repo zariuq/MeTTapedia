@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileQueryExact
-import Mettapedia.GSLT.LanguageDef.CanonicalPartialCodec
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileQueryExact
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.GSLT.LanguageDef.CanonicalPartialCodec
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-!
 # Canonical codec for the PeTTa call-guard compiler language
@@ -16,6 +19,9 @@ not the public identity boundary.  `canonicalCompileControlCodec` restricts
 it to the exact image of `encodeCompileLanguageControl`; transition meaning
 continues to come only from `compileLanguageStep?`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
 

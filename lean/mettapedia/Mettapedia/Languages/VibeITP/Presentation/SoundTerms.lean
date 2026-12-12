@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.SoundArith
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SoundArith
 
 /-!
 # Vibe-ITP presentation: soundness of the term rules
@@ -6,6 +8,9 @@ import Mettapedia.Languages.VibeITP.Presentation.SoundArith
 Formation and annotation rules, shifting, plugging arguments, and
 instantiating a free variable each preserve `Meaning`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

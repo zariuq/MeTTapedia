@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Readers.Megalodon.Record
+module
+
+public import Mettapedia.GSLT.Readers.Megalodon.Record
 
 /-!
 # Megalodon's printing of an object has exactly one reading
@@ -15,6 +17,9 @@ a keyword no other row of its sort has, or is a single number token, and `0` is 
 (`head_rows`, `rows_by_head`, `nat_rows`, `zero_not_pos`); the children then follow in order
 (`items_unique`). Only the sort of whole files is left out: its empty row is a prefix of every file.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

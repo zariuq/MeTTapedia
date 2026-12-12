@@ -76,8 +76,15 @@ lemma probSimplex_nonneg {k : ℕ} (θ : ProbSimplex k) (a : Fin k) :
 lemma probSimplex_sum_one {k : ℕ} (θ : ProbSimplex k) :
     ∑ a, (θ : Fin k → ℝ) a = 1 := θ.2.2
 
-lemma measurableSet_stdSimplex (k : ℕ) : MeasurableSet (stdSimplex ℝ (Fin k)) :=
-  (isClosed_stdSimplex ℝ (Fin k)).measurableSet
+lemma measurableSet_stdSimplex (k : ℕ) : MeasurableSet (stdSimplex ℝ (Fin k)) := by
+  have hclosed : IsClosed ((⋂ i : Fin k, { f : Fin k → ℝ | 0 ≤ f i }) ∩ { f | ∑ i, f i = 1 }) :=
+    IsClosed.inter
+      (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i))
+      (isClosed_eq (by fun_prop) continuous_const)
+  convert hclosed.measurableSet using 1
+  ext f
+  simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+  rfl
 
 /-! ## Categorical PMF -/
 

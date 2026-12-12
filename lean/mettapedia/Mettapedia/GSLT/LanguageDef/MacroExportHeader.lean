@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportTheorem
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportTheorem
 
 /-!
 # Header export: one C function or function-like macro per instance
@@ -17,6 +19,8 @@ parameter types, and the function returns the value of its final `return`
 expression. `MacroExportLowering` records what that costs a caller.
 `probe_macro_correct` gives the meaning of the exported probe macro at a use.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportHeader
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
-import Mettapedia.GSLT.LanguageDef.Interaction.Strength
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
+public import Mettapedia.GSLT.LanguageDef.Interaction.Strength
 
 /-!
 # All base rules at the contact, and a rule that is not a cut
@@ -11,6 +13,9 @@ consisting of the contact.  The contextual rule's left side is a wrapper, not
 a cut, and with no equation it is not equal to one: the theory does not have
 the third strength, literally or up to the equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

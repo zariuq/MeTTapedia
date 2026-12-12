@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Qualified membership through one checked head conversion
@@ -13,6 +15,8 @@ closure alone does not include this condition.
 This file covers one head step, not arbitrary beta, declaration roots, or a
 conversion path containing those steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

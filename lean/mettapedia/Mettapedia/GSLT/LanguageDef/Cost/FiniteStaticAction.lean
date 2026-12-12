@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
 
 /-!
 # Supported finite static-frame action
@@ -9,6 +11,9 @@ values after source tagging and binder reinsertion. The visible/sealed context
 split and typed equation relation are the existing ones. No normalization
 stability assumption or second retained tree is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

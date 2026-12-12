@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.ContextTheory
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+module
+
+public import Mettapedia.GSLT.Contexts.ContextTheory
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
 
 /-!
 # One interface: the relative equivalence of a class of contexts
@@ -16,6 +18,8 @@ class of all contexts.  So probes extend relative equivalences from one
 interface to many, and from contexts on one sort to contexts between sorts
 and stages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAToRadixDigitMachine
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAAddition
+module
 
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAToRadixDigitMachine
+import all Mettapedia.GSLT.LanguageDef.WaltersZantemaDAToRadixDigitMachine
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAAddition
+import all Mettapedia.GSLT.LanguageDef.WaltersZantemaDAAddition
 /-!
 # Universal loop facts for the radix-digit addition program
 
@@ -8,6 +11,9 @@ These lemmas expose the loop invariant of the target radix-digit program. They a
 stated over an arbitrary finite lookup table; source-language correctness is
 connected separately through the table extracted from the DA rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RadixDigitAdditionCorrectness
 

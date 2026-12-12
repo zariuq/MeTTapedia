@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusOSLF
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusOSLF
 
 /-!
 # Generated focus questions with retained membership certificates
@@ -8,6 +10,9 @@ finite semantic rely domains and a dependent executable postcondition.
 Verification returns proof, an invalid certificate, or unfinished work.
 It does not turn an invalid certificate into a semantic refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

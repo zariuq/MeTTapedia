@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Fragment
-import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Fragment
+public import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
 
 /-!
 # Agreement of HE's exact type relation with simply typed HOL
@@ -24,6 +26,9 @@ Supporting results: on the fragment the exact candidate list of every atom
 is a singleton, either a static type or `%Undefined%` (`exact_shape`), and
 a HOL-typed expression has exactly one candidate (`exact_unique_of_holTyped`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCoherentSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCoherentSubstitution
 
 /-!
 # Steps on canonical representatives
@@ -31,6 +33,9 @@ well-sorted sources. That conclusion needs a hypothesis: a member that is a bag
 with a rest variable is not flattened by canonicalization, and a step inside it
 is a `ParCong` step (`top_comm_fails_with_rest`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

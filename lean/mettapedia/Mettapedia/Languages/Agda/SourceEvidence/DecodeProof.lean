@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Agda.SourceEvidence.ProofCode
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.ProofCode
 
 /-! An executable decoder: malformed scope, indices, constructor parameters,
 or ordered premise lists are rejected. Success contains actual source evidence. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec
 open Mettapedia.Languages.Agda.StaticSpecification

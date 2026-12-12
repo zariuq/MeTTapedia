@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.SpecificationMatching
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SpecificationMatching
+import all Mettapedia.Languages.MM0.Presentation.SpecificationMatching
+@[expose] public section
 
 /-! # Specification alignment executes the actual sequential admission checks -/
 
@@ -126,3 +130,5 @@ theorem verify_computes (specification : List SpecificationEntry) (declarations 
     (.cons (Evaluates.list .nil) (.cons (Evaluates.list .nil) (.cons (Evaluates.list .nil) (.cons (Evaluates.list .nil) .nil)))))
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalSpecification
+
+end

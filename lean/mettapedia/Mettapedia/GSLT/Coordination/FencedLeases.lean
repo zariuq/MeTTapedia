@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Image
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Leases with fencing: a crash-tolerant take
@@ -78,6 +80,8 @@ Fencing alone allows one write per epoch, so two successive holders both write
 most one write per task needs the key at the effect's boundary: a sink that deduplicates by task
 (`FencedResource.dedup_at_most_one`), fenced as well (`FencedResource.fenced_keyed_once`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

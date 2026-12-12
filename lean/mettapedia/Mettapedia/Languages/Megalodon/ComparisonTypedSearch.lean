@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecordedElaboration
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecordedElaboration
+
+@[expose] public section
 
 /-! # Searching only paths that lift into the original kernel
 
@@ -48,7 +52,7 @@ def Permitted (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary) (rows
   h.target = b ∧ h.occurrence.record ∈ rows ∧ h.occurrence.ends = some (raw (w.write s a),raw (w.write s b)) ∧
   readMove rows h.occurrence = some h.use_ ∧ coversTerm v v.bound b ∧ Fires tt h.use_ a b
 
-private def checkHop (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary) (rows : List Atom)
+def checkHop (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary) (rows : List Atom)
     (a : Tm) (m : Move) (target : Atom) : Option (Hop × Tm) := do
   let u ← readMove rows m
   let p ← readObject target
@@ -56,7 +60,7 @@ private def checkHop (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary
   guard (Fires tt u a b)
   return (⟨m,u,b⟩,b)
 
-private def menu (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary) (rows records : List Atom) (a : Tm) :=
+def menu (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary) (rows records : List Atom) (a : Tm) :=
   (movesFrom records (raw (w.write s a))).filterMap fun (m,wire) => checkHop s tt w v rows a m wire
 
 private theorem checkHop_iff {s tt w v rows a m wire h b} : checkHop s tt w v rows a m wire = some (h,b) ↔
@@ -115,7 +119,7 @@ theorem Lifts.linked {s tt w v rows a hs b} (path : Lifts s tt w v rows a hs b) 
 
 -- Check a proposed occurrence at its named position before examining other
 -- positions. The ordinary menu remains the specification of admission.
-private def choose (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary) (rows records : List Atom)
+def choose (s : Spelling) (tt : TermTrie) (w : Places) (v : Vocabulary) (rows records : List Atom)
     (a : Tm) (hint : Explanation.Use) : Option (Hop × Tm) :=
   (movesFrom records (raw (w.write s a))).findSome? fun (m,wire) => do
     guard (m.backwards == hint.backwards && RecordedPaths.position m.context == hint.position)
@@ -161,7 +165,7 @@ theorem withProposal_iff {hints s tt w a b rows limit} : (withProposal hints s t
     obtain ⟨article,checked,_⟩ := actual.linked.article
     simp [withProposal,chosen,checked]
 
-private def propose (rows : List Atom) (a b : Pattern) :=
+def propose (rows : List Atom) (a b : Pattern) :=
   ((Recording.events rows).bind (fun es => Explanation.derive es a b)).getD []
 
 def fromRows (s : Spelling) (tt : TermTrie) (w : Places) (a b : Tm) (rows : List Atom) (limit : Nat) :=

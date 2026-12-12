@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromInheritance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromInheritance
 
 /-!
 # Typed, selective, and routed workspace frontier
@@ -17,6 +19,9 @@ constant expert is already optimal.  Existing theorems supply selective-gain
 separation, exact affine composition obstructions, arbitrary-switching
 instability, common-Lyapunov stability, and checker-owned safety inheritance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

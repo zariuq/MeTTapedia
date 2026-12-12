@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
 
 /-!
 # The names available to raw binding readback
@@ -8,6 +10,9 @@ from the reached slots, but cannot introduce new coordinates.
 This holds for the actual marked traversal, including cyclic
 assignments and the surface policy for unresolved variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

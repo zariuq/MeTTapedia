@@ -1,5 +1,7 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Contextual code: templates with parameters bound inside the code
@@ -27,6 +29,8 @@ proves the laws of substitution (`subst_subst`) and of filling holes
 (`Pat.fill_bind`, `Pat.fill_rename`), and the injectivity of filling a pattern
 that covers all its holes (`Pat.fill_injective`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

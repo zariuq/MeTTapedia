@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
-import Mettapedia.Languages.MeTTa.HE.Eval
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
+public import Mettapedia.Languages.MeTTa.HE.Eval
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # HE's result rule against HE's interpreter
@@ -44,6 +49,9 @@ can answer something else, so one sampled budget would not settle an answer.
 This is a comparison on the call fragment with `Atom` and undefined result
 types, not an adequacy theorem for the whole HE language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

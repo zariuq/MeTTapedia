@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesHeatShearFiniteEnergyObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesHeatShearFiniteEnergyObstruction
 
 /-!
 # Navier-Stokes heat-shear finite-energy obstruction regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesHeatShearFiniteEnergyOb
 Focused theorem-level checks for the manuscript-facing heat-shear finite-energy
 obstruction file.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

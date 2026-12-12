@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionCallCases
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionCallCases
 
 /-! # Local completion gate and marked-ready source/slot audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

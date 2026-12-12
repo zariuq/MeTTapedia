@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveMixedListElimination
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveMixedListElimination
+import all Init.Prelude
 
 /-!
 # Native HOL proof rules on mixed-environment operands
@@ -8,6 +11,9 @@ the common environment, rather than obtained by assuming that these operands
 were typable in the smaller HOL-only environment. Constants and conversion
 equations are transported from that independently constructed environment.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

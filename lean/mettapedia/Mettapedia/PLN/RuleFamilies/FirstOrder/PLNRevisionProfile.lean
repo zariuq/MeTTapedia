@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-!
 # Revision Rule-Family Profile
@@ -10,6 +12,8 @@ Revision continues to be the `BinaryEvidence` additive evidence-count rule.
 The profile also carries the duplicate-source negative canary, so callers do
 not confuse raw additive revision with provenance-aware duplicate suppression.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 

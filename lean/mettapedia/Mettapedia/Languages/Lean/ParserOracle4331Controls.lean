@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Lean.ParserOracle4331
+module
+
+public import Mettapedia.Languages.Lean.ParserOracle4331
+
+@[expose] public section
 
 /-!
 # Pinned parser-adapter and live-scope controls
@@ -110,3 +114,5 @@ run_cmd do
   logInfo "LocalParserLogControl passed: identical declaration log, different effective parse"
 
 end Mettapedia.Languages.Lean.ParserOracle4331.Controls
+
+end

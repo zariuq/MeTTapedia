@@ -1,5 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchRunner
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchRunner
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # Retained collection occurrences in the shared search dictionary
@@ -9,6 +16,8 @@ representation and readiness proofs fill the same realization used by the
 generic runner, explorer and graph readout. Source coverage and permission to
 select this descriptor during emission remain separate admission obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

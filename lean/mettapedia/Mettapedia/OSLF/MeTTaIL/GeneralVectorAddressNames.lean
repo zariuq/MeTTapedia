@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
 
 /-! Address discovery on constructor/vector schemas records exactly their
 free metavariable occurrences, in authored order. Closed constants therefore
 require no grammar descent during binding inference.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

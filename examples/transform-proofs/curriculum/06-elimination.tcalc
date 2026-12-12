@@ -1,0 +1,8 @@
+; The two branch hypotheses are local. This elimination returns a proposition.
+(prop P) (prop Q)
+(claim swap-or (implies (or P Q) (or Q P)) (intro h (either h p (inr p) q (inl q))))
+
+; The same case expression has data as its result. The informative sum can
+; return 0 or 1; an ordinary proof of P or Q cannot decide that data in Rocq.
+(input h (sumbool P Q))
+(pick side h Nat 0 1)

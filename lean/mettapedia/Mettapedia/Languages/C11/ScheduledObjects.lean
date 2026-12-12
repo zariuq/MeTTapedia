@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.SequencingSchedule
-import Mettapedia.Languages.C11.ObjectStep
+module
+
+public import Mettapedia.Languages.C11.SequencingSchedule
+public import Mettapedia.Languages.C11.ObjectStep
 
 /-!
 # Sequenced occurrence execution connected to byte/object memory
@@ -22,6 +24,8 @@ typed source lvalues, function calls and volatile/external actions must
 construct and extend these plans through their own source rules. These
 kernel receipts are not committed host effects or publication authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

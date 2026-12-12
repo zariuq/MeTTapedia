@@ -1,5 +1,9 @@
-import Mettapedia.Logic.ASP.LRAT
-import Mettapedia.Logic.ASP.FirstUIP
+module
+
+public import Mettapedia.Logic.ASP.LRAT
+public import Mettapedia.Logic.ASP.FirstUIP
+
+@[expose] public section
 
 /-!
 # Reverse unit propagation for learned nogoods: the proof events a solver emits
@@ -628,3 +632,5 @@ theorem check_append_empty {F : CNF} {actions : List Action} {R : Retained} {cac
 end LRATEmission
 
 end Mettapedia.Logic.ASP
+
+end

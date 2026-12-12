@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentConstantReturn
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedApplicationFamily
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentConstantReturn
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedApplicationFamily
+
+@[expose] public section
 
 /-!
 # A computed application selects a dependent identity family
@@ -41,13 +45,13 @@ open ZFSetReplayComputedArgumentConstantReturn (term lowerFormation upperFormati
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
 private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
-private abbrev lowerJoin : Tower.Head :=
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev lowerJoin : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev upperJoin : Tower.Head :=
+abbrev upperJoin : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ Tower.zero))
 
 def family : Tower.Tm 2 := .id (.head zero) (.var 0) (.var 1)
@@ -211,3 +215,5 @@ theorem forged_family_instance_rejected (depth : Nat) :
 #print axioms forged_family_instance_rejected
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayComputedApplicationFamilyControls
+
+end

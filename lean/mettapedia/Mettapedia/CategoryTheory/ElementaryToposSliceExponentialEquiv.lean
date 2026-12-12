@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposSliceTranspose
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposSliceTranspose
 
 /-!
 # Complete transposition and substitution of fibrewise functions
@@ -8,6 +10,8 @@ actual two projections of the fibre pullback and retains the complete
 partial-function classification. These proofs precede the construction of
 the slice adjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

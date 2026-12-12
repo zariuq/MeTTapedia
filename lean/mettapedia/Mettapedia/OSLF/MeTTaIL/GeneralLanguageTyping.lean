@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-!
 # Typing transport through selected operational declarations
@@ -8,6 +10,9 @@ Object typing continues to use the same authored grammar and contexts.
 The transport applies to arbitrary patterns, binding depths and typing
 alternatives, independently of the execution algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

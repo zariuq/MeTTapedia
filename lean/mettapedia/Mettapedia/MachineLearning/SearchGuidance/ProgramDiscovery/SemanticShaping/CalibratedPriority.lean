@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FairSafety
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FairSafety
 
 /-!
 # Optimal survival-priority under explicit calibration assumptions
@@ -9,6 +11,9 @@ therefore maximizes that expectation when the score is calibrated to those
 probabilities.  The theorem is deliberately conditional: a two-candidate
 fixture shows that a reversed calibration reverses the ranking.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping
 

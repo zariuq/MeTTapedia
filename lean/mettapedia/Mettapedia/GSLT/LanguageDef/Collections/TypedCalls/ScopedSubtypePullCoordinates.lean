@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureCoordinates
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeSearch
-import Mettapedia.Machines.ReadOnlyQueryStateComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeClosureCoordinates
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeSearch
+public import Mettapedia.Machines.ReadOnlyQueryStateComposition
 
 /-!
 # The generated subtype cursor preserves its observation coordinates
@@ -10,6 +12,9 @@ empty, the next probe may allocate names even when it finishes or
 produces a semantic limit diagnostic. Neither case rewrites the
 existing parent indices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

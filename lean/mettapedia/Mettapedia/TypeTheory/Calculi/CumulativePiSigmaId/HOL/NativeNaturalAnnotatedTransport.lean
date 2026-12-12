@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedElaboration
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedElaboration
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateComputation
 
 /-!
 # Instantiation and composition through coherent annotated readings
@@ -13,6 +15,9 @@ the reader's coherence theorem establishes that their middle codes agree.
 These operations join represented steps. A complete interpreter for the
 source's typed conversion certificates remains a separate consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

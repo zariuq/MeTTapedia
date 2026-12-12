@@ -1,6 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionSelectionExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionSelectionExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionSelectionExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedCollectionCanonical
 
 /-!
 # Collection batches in MeTTa
@@ -10,6 +28,9 @@ the existing scoped engine. Allocation decisions and nested match histories
 remain in the wire. The direct residual construction requires arranged input;
 its comparison with the semantic batch is proved in ScopedCollectionCanonical.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -61,11 +82,11 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program Equation)
 open Eval BridgeKit
 
-private def collectionMachineProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program
+def collectionMachineProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program
 
 theorem collectionMachineProof_source_quote : collectionMachineProofSource = source.program := by rfl
 
-private def collectionMachineObservedInheritedHeads : List String :=
+def collectionMachineObservedInheritedHeads : List String :=
   ((collectionMachineProofSource.equations.flatMap (fun row => CompleteExecution.sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(collectionMachineProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -75,33 +96,33 @@ def collectionMachineProofInheritedHeads : List String := ["gslt:automata:length
 theorem collectionMachineProofInheritedHeads_derived :
     collectionMachineObservedInheritedHeads = collectionMachineProofInheritedHeads := by decide +kernel
 
-theorem collectionMachineProof_source_count : collectionMachineProofSource.equations.length = 14 := by decide +kernel
+theorem collectionMachineProof_source_count : collectionMachineProofSource.equations.length = 14 := by kernel_reflexivity
 
 theorem collectionMachineProof_inherited_count : collectionMachineObservedInheritedHeads.length = 6 := by
   rw [collectionMachineProofInheritedHeads_derived]
-  decide +kernel
+  kernel_reflexivity
 
-private def collectionMachineScopedMetadataEquations : List SpaceSemantics.Equation :=
+def collectionMachineScopedMetadataEquations : List SpaceSemantics.Equation :=
   [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[174]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[180]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[207]'(by decide +kernel)]
 
-private def collectionMachinePriorMetadataEquations : List SpaceSemantics.Equation :=
+def collectionMachinePriorMetadataEquations : List SpaceSemantics.Equation :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program.equations[4]'(by decide +kernel)]
 
-private def collectionMachineScopedMetadataDeclarations : List Atom :=
+def collectionMachineScopedMetadataDeclarations : List Atom :=
   [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[174]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[180]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[207]'(by decide +kernel)]
 
-private def collectionMachinePriorMetadataDeclarations : List Atom :=
+def collectionMachinePriorMetadataDeclarations : List Atom :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program.declarations[4]'(by decide +kernel)]
 
-private def collectionMachineMetadataBase : Program where
+def collectionMachineMetadataBase : Program where
   equations := collectionMachineScopedMetadataEquations ++ collectionMachinePriorMetadataEquations
   declarations := collectionMachineScopedMetadataDeclarations ++ collectionMachinePriorMetadataDeclarations
 
@@ -111,16 +132,16 @@ def collectionMachineProofLibrary : Library := ⟨collectionMachineMetadataBase,
 def collectionMachineProofHeads (head : String) : Bool :=
   !head.startsWith "gslt:" || collectionMachineProofLibrary.owns head || collectionMachineProofInheritedHeads.contains head
 
-theorem collectionMachineProof_checked : collectionMachineProofLibrary.check = true := by decide +kernel
+theorem collectionMachineProof_checked : collectionMachineProofLibrary.check = true := by kernel_reflexivity
 
-theorem collectionMachineProof_equation_count : collectionMachineProofLibrary.runtime.equations.length = 20 := by decide +kernel
+theorem collectionMachineProof_equation_count : collectionMachineProofLibrary.runtime.equations.length = 20 := by kernel_reflexivity
 
 private def collectionMachinePriorSources := RuleExecutionProgram.interpretedPremiseSupportSources.take 6
 private def collectionMachineLaterSources := RuleExecutionProgram.interpretedPremiseSupportSources.drop 7
 
 private theorem collectionMachineScoped_equations_indices :
     (List.finRange RuleExecutionProgram.scopedProgram.equations.length).filter (fun index => (fun row => collectionMachineProofHeads row.head) (RuleExecutionProgram.scopedProgram.equations.get index)) =
-      [⟨0, by decide +kernel⟩, ⟨1, by decide +kernel⟩, ⟨174, by decide +kernel⟩, ⟨180, by decide +kernel⟩, ⟨207, by decide +kernel⟩] := by decide +kernel
+      [⟨0, by decide +kernel⟩, ⟨1, by decide +kernel⟩, ⟨174, by decide +kernel⟩, ⟨180, by decide +kernel⟩, ⟨207, by decide +kernel⟩] := by kernel_reflexivity
 
 private theorem collectionMachineScoped_equations : RuleExecutionProgram.scopedProgram.equations.filter (fun row => collectionMachineProofHeads row.head) = collectionMachineScopedMetadataEquations := by
   rw [CompleteExecution.source_filter_indices, collectionMachineScoped_equations_indices]
@@ -128,7 +149,7 @@ private theorem collectionMachineScoped_equations : RuleExecutionProgram.scopedP
 
 private theorem collectionMachinePrior_equations_indices :
     (List.finRange (collectionMachinePriorSources.flatMap (fun source => source.program.equations)).length).filter (fun index => (fun row => collectionMachineProofHeads row.head) ((collectionMachinePriorSources.flatMap (fun source => source.program.equations)).get index)) =
-      [⟨164, by decide +kernel⟩] := by decide +kernel
+      [⟨164, by decide +kernel⟩] := by kernel_reflexivity
 
 private theorem collectionMachinePrior_equations : (collectionMachinePriorSources.flatMap (fun source => source.program.equations)).filter (fun row => collectionMachineProofHeads row.head) = collectionMachinePriorMetadataEquations := by
   rw [CompleteExecution.source_filter_indices, collectionMachinePrior_equations_indices]
@@ -139,7 +160,7 @@ private theorem collectionMachineOwned_equations : collectionMachineProofSource.
   exact List.all_eq_true.mp (by decide +kernel)
 
 private theorem collectionMachineLater_equations : (collectionMachineLaterSources.flatMap (fun source => source.program.equations)).filter (fun row => collectionMachineProofHeads row.head) = [] := by
-  have checked : (collectionMachineLaterSources.flatMap (fun source => source.program.equations)).all (fun row => !((fun row => collectionMachineProofHeads row.head) row)) = true := by decide +kernel
+  have checked : (collectionMachineLaterSources.flatMap (fun source => source.program.equations)).all (fun row => !((fun row => collectionMachineProofHeads row.head) row)) = true := by kernel_reflexivity
   apply List.filter_eq_nil_iff.mpr
   intro row member kept
   have rejected := List.all_eq_true.mp checked row member
@@ -164,7 +185,7 @@ private theorem collectionMachineProof_physical_equations : collectionMachinePro
 
 private theorem collectionMachineScoped_declarations_indices :
     (List.finRange RuleExecutionProgram.scopedProgram.declarations.length).filter (fun index => (retainedCallDeclaration collectionMachineProofHeads) (RuleExecutionProgram.scopedProgram.declarations.get index)) =
-      [⟨0, by decide +kernel⟩, ⟨1, by decide +kernel⟩, ⟨174, by decide +kernel⟩, ⟨180, by decide +kernel⟩, ⟨207, by decide +kernel⟩] := by decide +kernel
+      [⟨0, by decide +kernel⟩, ⟨1, by decide +kernel⟩, ⟨174, by decide +kernel⟩, ⟨180, by decide +kernel⟩, ⟨207, by decide +kernel⟩] := by kernel_reflexivity
 
 private theorem collectionMachineScoped_declarations : RuleExecutionProgram.scopedProgram.declarations.filter (retainedCallDeclaration collectionMachineProofHeads) = collectionMachineScopedMetadataDeclarations := by
   rw [CompleteExecution.source_filter_indices, collectionMachineScoped_declarations_indices]
@@ -172,7 +193,7 @@ private theorem collectionMachineScoped_declarations : RuleExecutionProgram.scop
 
 private theorem collectionMachinePrior_declarations_indices :
     (List.finRange (collectionMachinePriorSources.flatMap (fun source => source.program.declarations)).length).filter (fun index => (retainedCallDeclaration collectionMachineProofHeads) ((collectionMachinePriorSources.flatMap (fun source => source.program.declarations)).get index)) =
-      [⟨164, by decide +kernel⟩] := by decide +kernel
+      [⟨164, by decide +kernel⟩] := by kernel_reflexivity
 
 private theorem collectionMachinePrior_declarations : (collectionMachinePriorSources.flatMap (fun source => source.program.declarations)).filter (retainedCallDeclaration collectionMachineProofHeads) = collectionMachinePriorMetadataDeclarations := by
   rw [CompleteExecution.source_filter_indices, collectionMachinePrior_declarations_indices]
@@ -183,7 +204,7 @@ private theorem collectionMachineOwned_declarations : collectionMachineProofSour
   exact List.all_eq_true.mp (by decide +kernel)
 
 private theorem collectionMachineLater_declarations : (collectionMachineLaterSources.flatMap (fun source => source.program.declarations)).filter (retainedCallDeclaration collectionMachineProofHeads) = [] := by
-  have checked : (collectionMachineLaterSources.flatMap (fun source => source.program.declarations)).all (fun row => !((retainedCallDeclaration collectionMachineProofHeads) row)) = true := by decide +kernel
+  have checked : (collectionMachineLaterSources.flatMap (fun source => source.program.declarations)).all (fun row => !((retainedCallDeclaration collectionMachineProofHeads) row)) = true := by kernel_reflexivity
   apply List.filter_eq_nil_iff.mpr
   intro row member kept
   have rejected := List.all_eq_true.mp checked row member
@@ -281,7 +302,7 @@ private theorem machine_primitive {head : String}
     (supported : MachineTransport.executionHeads head = true) :
     RetainedMatchingWire.scopedPrimitiveHeads head = true := by
   have checked : MachineTransport.executionHeadNames.all
-      RetainedMatchingWire.scopedPrimitiveHeads = true := by decide +kernel
+      RetainedMatchingWire.scopedPrimitiveHeads = true := by kernel_reflexivity
   exact List.all_eq_true.mp checked head (List.contains_iff_mem.mp supported)
 
 theorem machine_agreement :

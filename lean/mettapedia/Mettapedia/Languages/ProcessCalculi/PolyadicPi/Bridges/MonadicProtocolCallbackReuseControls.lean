@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackReuse
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackReuse
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
 
 /-!
 # Bound-callback reuse controls
@@ -10,6 +12,9 @@ callback is used, contraction can instead identify a reference subject
 with its call-valued payload. The two resulting closed processes are
 separated by the existing structural-invariant channel-role judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCells
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCells
 
 /-!
 # Canonical composition of base functor actions
@@ -8,6 +10,8 @@ pullbacks. Their complete comparison is earned from both projections of the
 mapped original pullback. It identifies their composition operations and
 gives a natural isomorphism of the two actual internal-category functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

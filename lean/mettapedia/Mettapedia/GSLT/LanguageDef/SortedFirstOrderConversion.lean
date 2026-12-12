@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DefinitionalBaseLanguage
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefinitionalBaseLanguage
 
 /-!
 # Deduction modulo definitions, and why definitions add nothing
@@ -16,6 +18,9 @@ derivable modulo the definitions exactly when its unfolding is derivable
 from the unfolded hypotheses in the base presentation. So a definition
 changes how statements are written and never what can be proved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

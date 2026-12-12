@@ -1,7 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-! The fixed-width scalar decoder admits only canonical word constructors.
 This inverse is needed when printed lexical data is read back as syntax. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.BitFamilyUniformRecovery
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyUniformRecovery
 
 /-!
 # Regression checks for finite uniform bit-budget recovery
@@ -7,6 +9,8 @@ These wrappers pin the pure counting form of the grassroots bit-budget bridge.
 They sit below the rational-rate layer: the only hypothesis is the finite
 cardinality threshold with an explicit `2^s` code budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteUniformRecoveryRegression
 

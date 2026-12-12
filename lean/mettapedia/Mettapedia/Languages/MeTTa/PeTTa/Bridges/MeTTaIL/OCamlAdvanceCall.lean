@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickStopped
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgePassiveCapture
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickStopped
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgePassiveCapture
 
 /-! Advance has two evaluated numeric arguments and one raw machine.
 Its public call uses precisely those declared demands.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

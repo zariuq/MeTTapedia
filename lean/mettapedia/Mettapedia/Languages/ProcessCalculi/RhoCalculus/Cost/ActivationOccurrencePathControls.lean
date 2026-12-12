@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitPolicyControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitPolicyControls
+
+@[expose] public section
 
 /-!
 # Nonempty generated paths and quotation-scope controls
@@ -152,3 +156,5 @@ theorem funded_open_quote_runtime_rejected (authority : String) :
     RawCostProc.runtimeBinderSafeAt, RawCostName.runtimeBinderSafeAt]
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathControls
+
+end

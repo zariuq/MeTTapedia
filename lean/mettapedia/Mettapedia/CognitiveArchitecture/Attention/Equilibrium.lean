@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Attention.Spreading
+module
+
+public import Mettapedia.CognitiveArchitecture.Attention.Spreading
 
 /-!
 # Restart-walk views of caller-scheduled STI dynamics
@@ -11,6 +13,8 @@ spread/decay/stimulate has effective input u. Variable inputs are unrolled below
 Consolidation does not change STI. Reserves and the slower tiers are not modelled
 by this affine slice; their conservation laws remain in ThreeTimescale.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.CognitiveArchitecture.Attention.Equilibrium

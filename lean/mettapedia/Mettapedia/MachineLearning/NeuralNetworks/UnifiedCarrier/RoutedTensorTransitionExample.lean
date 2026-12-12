@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RoutedTensorTransition
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RoutedTensorTransition
 
 /-!
 # Executable routed-transition fixture
@@ -12,6 +14,9 @@ The model source and JSON artifact are authenticated by the external fixture
 verifier.  The theorems below independently decode the recorded binary32 rows
 and check the exact rational transition in the Lean kernel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

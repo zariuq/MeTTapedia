@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextPublication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextPublication
 
 /-!
 # Actual registered-source catalog installation preserves client authority
@@ -9,6 +11,9 @@ client schemas, activations and actor rights are preserved. The new entry
 still performs the original local command admission and uses actual selected
 protected premises. It grants no additional object-theory axiom authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Machines.CellHeapScheduledExecution
+module
+
+public import Mettapedia.Machines.CellHeapScheduledExecution
 
 /-! An answer is held twice by occurrence, but copied once by cell. The
 producer loses its unrelated cell at a minor checkpoint and its remaining
 cell on undo. The held answers remain readable after a major checkpoint. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

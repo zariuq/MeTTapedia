@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentReactiveFibres
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceReactiveFibres
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitMonotonicity
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentReactiveFibres
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceReactiveFibres
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitMonotonicity
 
 /-!
 # Actual kit IPO branching and modal adequacy at every interface
@@ -13,6 +15,8 @@ then bounds every kit successor. Modal completeness applies to arbitrary
 supported native left and right states, including auxiliary sorts, rather
 than requiring a constructor-generated left state or a finite kit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

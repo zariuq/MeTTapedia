@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
 
 /-! The four authored constant projections preserve the literal payload
 exactly. Every reference step from such a call has the declared result;
 matching another constructor or returning another value is impossible. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

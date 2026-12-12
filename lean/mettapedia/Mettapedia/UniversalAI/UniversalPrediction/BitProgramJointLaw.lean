@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalPrediction.BitProgramTape
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.BitProgramTape
 
 /-!
 # The joint law of the program and its random tape
@@ -8,6 +10,8 @@ probability measure on an emitted prefix gives the exact posterior over both.
 The output projection can lose continuation mass without losing worlds from
 the underlying sample space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

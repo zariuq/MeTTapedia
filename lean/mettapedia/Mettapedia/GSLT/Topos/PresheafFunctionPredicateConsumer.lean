@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateReification
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateReification
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # A worked consumer of function predicates over two stages
@@ -44,6 +46,8 @@ authored higher-order term through that route to this function predicate,
 with evaluation and substitution correspondence, remains an integration
 obligation. This arithmetic consumer does not establish that correspondence.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Opposite
 

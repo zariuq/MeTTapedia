@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
 
 /-!
 # Units and funding in the positive rho meter
@@ -17,6 +19,8 @@ authority still has to be supplied and consumed.
 These results preserve the public positive relation.  They do not add a
 free execution rule for unit-key wrappers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

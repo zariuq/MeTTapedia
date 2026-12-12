@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilySolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilySolver
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Controls for the families solver, in the tree's tower
@@ -22,6 +25,9 @@ kernel.
   annotated at `Π (x : U0). U1` and `Π (x : U0). U2` is not read, and it has no solution: deleting it, as for one
   unknown at one annotation, would add solutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

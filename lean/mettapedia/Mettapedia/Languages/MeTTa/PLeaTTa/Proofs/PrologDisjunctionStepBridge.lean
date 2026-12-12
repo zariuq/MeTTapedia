@@ -9,7 +9,12 @@ Main exports: TaskChoiceActivationAgrees,
   literal_disjunction_step_correspondence,
   literal_selected_unify_failure_two_step_correspondence
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologDisjunctionStepBridge
 

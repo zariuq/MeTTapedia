@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
 
 /-!
 # Source insertion with captured payloads and retained callers
@@ -9,6 +11,9 @@ payload stays raw source data until the reached bindings read it. The
 five-step prefix includes operand preparation, mutation and result refinement;
 it neither replays an effect nor executes a captured payload as code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
-import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
+public import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
 
 /-!
 # Transporting retained rule constructors with their event graphs
@@ -13,6 +15,9 @@ This is the graph-generator component of an operational interpretation. A
 premise-bearing polynomial additionally needs an action on its recursive
 positions and their possibly extended binder contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

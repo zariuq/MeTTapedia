@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryPathMaps
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryPathMaps
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Whole composable paths, context changes and retained occurrences
@@ -9,6 +11,8 @@ identifies all endpoint values. Independent occurrence identifiers remain in
 the complete paths. The internal composition and nonidentity internal map
 are exercised at supplied nonconstant sections, rather than only identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

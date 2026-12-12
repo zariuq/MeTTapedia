@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetComprehensionProofs
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.SetComprehensionProofs
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Retained membership transport and empty-set reasoning
@@ -7,6 +9,9 @@ import Mettapedia.Logic.HOL.PredicateFixedPoint
 These programs keep equality transport, subset specialization and the
 weakening of closed set-law proofs explicit. They add no set axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -49,7 +54,7 @@ def weakenLaw {added : Ty Unit} (law : ClosedFormula ZFSetHenkinInterpretation.S
   apply ProofSyntax.castIndices rfl ?_ (PredicateFixedPoint.weakenProof proof)
   simp only [lawAt_eq_weakenCtx, weaken, HOL.rename_weakenCtx]
 
-private theorem substituteWeak {type added : Ty Unit}
+theorem substituteWeak {type added : Ty Unit}
     (point : Term Const Γ added) (term : Term Const Γ type) :
     HOL.subst (Subst.single point) (weaken term) = term := instantiate_weaken point term
 

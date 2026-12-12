@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
 
 /-! Source candidates guarded by complete presence, followed by two ordered
 insertions. Producer occurrences, fresh answers and allocation refusal are
 distinct observations throughout the composition. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

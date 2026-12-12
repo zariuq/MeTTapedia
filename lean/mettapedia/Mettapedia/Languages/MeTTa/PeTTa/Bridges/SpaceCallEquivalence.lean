@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBodyNormalization
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBodyNormalization
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
 
 /-!
 # Equality of certified MeTTa calls on finite domains
@@ -13,6 +15,8 @@ single-answer certificate leaves the comparison undecided.
 The observation includes ordered answers, final store and I/O. The input
 atoms and any exact instruction budget are independent observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -172,13 +176,13 @@ example : check (loadedAtoms source.program) [bit 2] = some false := by decide +
 example : check (loadedAtoms source.program ++ loadedAtoms duplicate.program) [bit 0, bit 1] = none :=
   by decide +kernel
 
-private def thresholdSource : QuotedProgram :=
+def thresholdSource : QuotedProgram :=
   petta_source% "(= (above-direct $n) (> $n 3))\n(= (above-flipped $n) (< 3 $n))"
     sha256 "7f38a62f87b8a45fa643f2c55805443fff07099ecaa38d9eb4e7daa5ad944dad"
 
-private def thresholdProgram : Program := index (loadedAtoms thresholdSource.program)
-private def directBody : Atom := thresholdSource.program.equations[0].body
-private def flippedBody : Atom := thresholdSource.program.equations[1].body
+def thresholdProgram : Program := index (loadedAtoms thresholdSource.program)
+def directBody : Atom := thresholdSource.program.equations[0].body
+def flippedBody : Atom := thresholdSource.program.equations[1].body
 private def thresholdSlot (name : String) : Option String :=
   if name = "n" then some "n" else none
 

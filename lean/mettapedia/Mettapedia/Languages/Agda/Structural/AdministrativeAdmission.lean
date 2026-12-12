@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeEndpointRegularity
-import Mettapedia.Languages.Agda.Structural.StaticAdmission
-import Mettapedia.Languages.Agda.Structural.StaticContextConversion
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeEndpointRegularity
+public import Mettapedia.Languages.Agda.Structural.StaticAdmission
+public import Mettapedia.Languages.Agda.Structural.StaticContextConversion
 
 /-!
 # Admitted contexts for the administrative presentation
@@ -11,6 +13,9 @@ and substitution syntax; derivation histories remain in their companion
 fibres. Dependent context conversion is instantiated with the proved native
 endpoint operation, rather than an assumed regularity law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

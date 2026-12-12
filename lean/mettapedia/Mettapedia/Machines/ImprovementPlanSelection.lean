@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ImprovementSourceProgram
+module
+
+public import Mettapedia.Machines.ImprovementSourceProgram
 
 /-!
 # Choosing between source improvement and atomic upsert
@@ -12,6 +14,8 @@ The result is optimal among these two modeled plans, not among all programs.
 Measured native prices and conversion costs must justify an implementation's
 instantiation. Source semantic debit is a different observation from this cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,22 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataProgram
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+import all Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+import all Mathlib.Data.List.Nodup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Retained rule operations and conservative matcher composition
 
@@ -10,6 +25,9 @@ function names. Existing matcher paths transport through the ordinary PeTTa
 program-agreement theorem: dispatch, argument demand and selected bodies are
 checked against both loaded sources. Captured values remain data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +49,7 @@ def source : ProgramQuotation.QuotedProgram :=
 def premiseSource : ProgramQuotation.QuotedProgram :=
   petta_source_file%
     "../../../../../../../../metta/gslt/lib/gslt_premise_operations.metta"
-    sha256 "113de1196a63b2784a7780d82c7b6972f0f949baceda161e82b5b0a5e0ff52db"
+    sha256 "9c2dabb6659fc33d69868a7083738a47e19b669d64dba5c211bf5a866ed47e07"
 
 def program : Program :=
   MatchAutomataProgram.program.append (source.program.append premiseSource.program)
@@ -94,7 +112,7 @@ The quoted artifact is independent of the source execution judgments. -/
 def scopedSource : ProgramQuotation.QuotedProgram :=
   petta_source_file%
     "../../../../../../../../metta/gslt/lib/gslt_scoped_execution.metta"
-    sha256 "01978e71dedad9a468f39fe1ec54f3acc6851a07ff62b34595e6e534c8fa71e4"
+    sha256 "d2bccceac0e437e82597481ee110ff3238427de4a41259e1fe93546cdba8db38"
 
 def scopedProgram : Program := scopedSource.program
 
@@ -206,97 +224,97 @@ theorem premiseSchedulerProgram_equation_count : premiseSchedulerProgram.equatio
 theorem premiseMachineRunProgram_equation_count : premiseMachineRunProgram.equations.length = 3 := by rfl
 
 
-private def interpretedTypedSitesSource : ProgramQuotation.QuotedProgram :=
+def interpretedTypedSitesSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_typed_sites.metta"
     sha256 "70cbcf95d6ff191c34c3240f18ce26ac8d4289eb3990e61679ffb89cc000f01c"
 
-private def interpretedDescentExecutionSource : ProgramQuotation.QuotedProgram :=
+def interpretedDescentExecutionSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_descent_execution.metta"
     sha256 "ac6898f665cc26f9e7cc3190f110adb1e1cbf773a0fe114bb78501d62a502bf9"
 
-private def interpretedCompleteSource : ProgramQuotation.QuotedProgram :=
+def interpretedCompleteSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_complete.metta"
     sha256 "86918154a2bd3259288bbe0e7bfc8c1881ec6ccaa0359904c045b87d5ea394a9"
 
-private def interpretedCollectionLawsSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionLawsSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_laws.metta"
     sha256 "24a3e67c782270ba3ac7633d38c91b76ec14b2d4bd37269f811776e64fd30212"
 
-private def interpretedCanonicalSource : ProgramQuotation.QuotedProgram :=
+def interpretedCanonicalSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_canonical.metta"
     sha256 "43e88bc231cafbcf276cdd566d90a9160634f9582539c4832a6e37f55af8c9c5"
 
-private def interpretedCollectionSelectionSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionSelectionSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_selection.metta"
     sha256 "2c505e3b3b6241668e0c3f95d50ac1983666560234f4d03161d39e88dd659593"
 
-private def interpretedCollectionMachineSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionMachineSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_machine.metta"
     sha256 "34addb0bd7d4b78a6883cc7238a0c4741358085b9b22bdf490398a4cbd0e2b46"
 
-private def interpretedCollectionLoggedSearchSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionLoggedSearchSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_logged_search.metta"
     sha256 "5a7619553f9217e7a984cf38845db3aa270bdc8674539235c7501b2201a97362"
 
-private def interpretedCollectionBackendSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionBackendSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_backend.metta"
     sha256 "f84721542634893db493c69002d0b2689ca04ed4ac633981f34f62c15d3c5b03"
 
-private def interpretedCollectionContextsSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionContextsSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_contexts.metta"
     sha256 "81fee57af76a29ea16a1419c43fbb063be3ec88a6fc58e90eedfe03ab860ac93"
 
-private def interpretedRecursiveCollectionSource : ProgramQuotation.QuotedProgram :=
+def interpretedRecursiveCollectionSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_recursive_collection.metta"
     sha256 "e4ed176d2a640e0f98edca03c71ca922c0b5bae94697a50fad9cc2c3496a7628"
 
-private def interpretedCollectionPresentationSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionPresentationSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_presentation.metta"
     sha256 "01c97faf6f6a8aa54f5af704c39cbce46166a1f076de29fef855861b47929a0b"
 
-private def interpretedCollectionHandoffSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionHandoffSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_handoff.metta"
     sha256 "14b11b539d59f89ae41722a5175b97b61502f582fcb7b8cde847441e3dbccc6d"
 
 /-- Earlier source snapshot retained as the closed primitive transport donor.
 The selected source owner quotes the current physical artifact. -/
-private def interpretedCollectionContinuationSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionContinuationSource : ProgramQuotation.QuotedProgram :=
   petta_source% "; A prepared recursive allocation owns one retained typed/premise state.\n(: gslt:collection-continuation:begin\n  (-> Atom Atom Atom Atom Atom Atom Atom Atom %Undefined%))\n(= (gslt:collection-continuation:begin\n     $environment $depth $bound $type $index $rule $spec $prepared)\n  (case $prepared\n    (((PreparedCollectionMatch $source $answer $history)\n      (let* (($next-depth (+ $depth 1))\n             ($goal (DescentRootGoal $next-depth $bound $type $source $index))\n             ($tail (DescentDone $goal))\n             ($expanded (gslt:descent:continue-root-answer\n               $environment $depth $bound $type $source $index $rule $spec\n               $answer $tail LNil))\n             ($state (gslt:collection-backend:expansion-state $expanded)))\n        (RecursiveCollectionContinuation $prepared $state))))))\n\n(: gslt:collection-continuation:run (-> Atom Atom Atom %Undefined%))\n(= (gslt:collection-continuation:run $environment $work $frame)\n  (case $frame\n    (((RecursiveCollectionContinuation $prepared $state)\n      (let $next (gslt:descent:run $environment $work $state)\n        (RecursiveCollectionContinuation $prepared $next))))))\n\n(: gslt:collection-continuation:results (-> Atom Atom Atom %Undefined%))\n(= (gslt:collection-continuation:results $prepared $expected $answers)\n  (case $answers\n    ((LNil LNil)\n     ((LCons (PremiseResult $goal (RootAnswer $trace $captured $completed $history $target)) $rest)\n      (let $later (gslt:collection-continuation:results $prepared $expected $rest)\n        (if (== $captured $expected)\n          (LCons (RecursiveCollectionContinued $prepared\n                   (RootAnswer $trace $captured $completed $history $target)) $later)\n          $later))))))\n\n(: gslt:collection-continuation:publication (-> Atom %Undefined%))\n(= (gslt:collection-continuation:publication $frame)\n  (case $frame\n    (((RecursiveCollectionContinuation\n        (PreparedCollectionMatch $source (ScopedMatcherAnswer $captured $trace) $allocation-history)\n        (PremiseState $tasks $answers $unresolved $work))\n      (gslt:collection-continuation:results\n        (PreparedCollectionMatch $source (ScopedMatcherAnswer $captured $trace) $allocation-history)\n        $captured $answers)))))\n"
     sha256 "9e633218ef92c971c475a1ffbcf43a8c319d277f513f5a0a155426e99e56f86f"
 
-private def interpretedCollectionOccurrencesSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionOccurrencesSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_occurrences.metta"
     sha256 "1a1cfbef65f6a0320ea0fa2e1a067665f14b950ea2f6fedcdc6e573839b2d352"
 
-private def interpretedCollectionInstallSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionInstallSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_install.metta"
     sha256 "d1892fde9b7cecf4f826095d08629fb0d65892dd0e7e1cedf4261ae601f18a85"
 
-private def interpretedCollectionMatchLanesSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionMatchLanesSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_match_lanes.metta"
     sha256 "e03684e60d567dd54beecd15074f74a4c9a8eb25ac36038112f6f1ff638e077c"
 
 /-- Earlier source snapshot retained as the closed primitive transport donor.
 The selected source owner quotes the current physical artifact. -/
-private def interpretedCollectionCollectorSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionCollectorSource : ProgramQuotation.QuotedProgram :=
   petta_source% "; Prepare one newly published recursive match and start its shared continuation.\n(: gslt:occurrence-collector:allocate (-> Atom Atom Atom Atom Atom Atom %Undefined%))\n(= (gslt:occurrence-collector:allocate $names $environment $depth $origin $query $answer)\n  (case (OccurrenceAllocationInput $origin $query $environment)\n    (((OccurrenceAllocationInput\n        (RecursiveOccurrenceJob\n          (RuleJob $index $declaration $original-site)\n          (CollectionSiteVariant $origin-site\n            (RuleJobSite $address $context $focus $bound $type $frames)))\n        (ScopedMatcherRequest $rule $spec $ambient $side $path $match-depth $initial $schema $target)\n        (PremiseEnvironment $declarations $rewrites $specifications $provider $reflection $free))\n      (if (gslt:premise:binding-admitted $rule $spec)\n        (if (gslt:premise:open-well-sorted $declarations $free $bound $type $focus)\n          (case (gslt:collection-handoff:prepare $names $query $answer)\n            ((None None)\n             ((Some $prepared)\n              (let* (($allocated-origin\n                        (RecursiveCollectionOrigin\n                          (RuleJob $index $declaration $original-site)\n                          (CollectionSiteVariant $origin-site\n                            (RuleJobSite $address $context $focus $bound $type $frames))\n                          $answer))\n                     ($frame (gslt:occurrence-batch:frame-begin\n                       $allocated-origin $environment $depth $bound $type $index $rule $spec $prepared)))\n                (Some $frame)))))\n          None)\n        None)))))\n\n(: gslt:occurrence-collector:collect (-> Atom Atom Atom Atom Atom Atom %Undefined%))\n(= (gslt:occurrence-collector:collect $names $environment $depth $origin $query $answers)\n  (case $answers\n    ((LNil LNil)\n     ((LCons $answer $rest)\n      (let* (($first (gslt:occurrence-collector:allocate\n                       $names $environment $depth $origin $query $answer))\n             ($later (gslt:occurrence-collector:collect\n                       $names $environment $depth $origin $query $rest)))\n        (case $first\n          ((None $later)\n           ((Some $frame) (LCons $frame $later)))))))))\n\n; Advance one retained matcher and prepare only its fresh answer suffix.\n(: gslt:occurrence-collector:advance-lane (-> Atom Atom Atom Atom %Undefined%))\n(= (gslt:occurrence-collector:advance-lane $names $environment $depth $lane)\n  (case $lane\n    (((RecursiveOccurrenceLane $origin $query $state $spent)\n      (case (gslt:occurrence-matcher:advance $names $lane)\n        (((RecursiveOccurrenceMatches $next $answers)\n          (let $frames (gslt:occurrence-collector:collect\n                         $names $environment $depth $origin $query $answers)\n            (RecursiveOccurrenceLaneAllocations $next $frames)))))))))\n\n(: gslt:occurrence-collector:advance-lanes (-> Atom Atom Atom Atom %Undefined%))\n(= (gslt:occurrence-collector:advance-lanes $names $environment $depth $lanes)\n  (case $lanes\n    ((LNil (RecursiveOccurrenceLanesAllocations LNil LNil))\n     ((LCons $lane $rest)\n      (case (gslt:occurrence-collector:advance-lane $names $environment $depth $lane)\n        (((RecursiveOccurrenceLaneAllocations $next $fresh)\n          (case (gslt:occurrence-collector:advance-lanes $names $environment $depth $rest)\n            (((RecursiveOccurrenceLanesAllocations $next-rest $later)\n              (let $all (gslt:automata:append $fresh $later)\n                (RecursiveOccurrenceLanesAllocations (LCons $next $next-rest) $all))))))))))))\n"
     sha256 "3d2b3b9a27806ba08536065927c3fc24c8e306443c3cd955325a36e105be063d"
 
-private def interpretedCollectionOccurrenceMachineSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionOccurrenceMachineSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_occurrence_machine.metta"
     sha256 "bfbca7b35bfa678b4145030bf631bbe7bc4e6291cfb2e10561e152db0468f0df"
 
-private def interpretedCollectionOccurrenceDiscoverySource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionOccurrenceDiscoverySource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_collection_occurrence_discovery.metta"
     sha256 "e9a6245831dd80046f26c38e13509251840c3c5c4a6d7c5460e1fdab76fadcdc"
 
 /-- Earlier source snapshot retained as the closed primitive transport donor.
 The selected source owner quotes the current physical artifact. -/
-private def interpretedCollectionOccurrenceSearchSource : ProgramQuotation.QuotedProgram :=
+def interpretedCollectionOccurrenceSearchSource : ProgramQuotation.QuotedProgram :=
   petta_source% "; Retained occurrence execution behind the shared search interface.\n(: gslt:occurrence-search:run (-> Atom Atom Atom Atom Atom %Undefined%))\n(= (gslt:occurrence-search:run $names $depth $plan $source $work)\n  (case $plan\n    (((CompletePlan\n        (PremiseEnvironment $declarations $rewrites $specifications $provider $reflection $free)\n        $permissions $bound $expected $rules $equations $admitted)\n      (let* (($canonical (gslt:canon:canon $names $source))\n             ($initial (gslt:occurrence-discovery:begin\n               $declarations $free $permissions $bound $expected $canonical $rules))\n             ($state (gslt:occurrence-machine:run $names\n               (PremiseEnvironment $declarations $rewrites $specifications $provider $reflection $free)\n               $depth $work $initial)))\n        (gslt:occurrence-search:with-state $plan $source $state))))))\n\n(: gslt:occurrence-search:resume (-> Atom Atom Atom Atom %Undefined%))\n(= (gslt:occurrence-search:resume $names $depth $run $work)\n  (case $run\n    (((RecursiveOccurrenceRun\n        (CompletePlan $environment $permissions $bound $expected $rules $equations $admitted)\n        $source $state $published)\n      (let $next (gslt:occurrence-machine:run $names $environment $depth $work $state)\n        (gslt:occurrence-search:with-state\n          (CompletePlan $environment $permissions $bound $expected $rules $equations $admitted)\n          $source $next))))))\n\n(: gslt:occurrence-search:lanes-complete (-> Atom %Undefined%))\n(= (gslt:occurrence-search:lanes-complete $lanes)\n  (case $lanes\n    ((LNil True)\n     ((LCons (RecursiveOccurrenceLane $origin $request $state $spent) $rest)\n      (if (gslt:recursive-collection:complete $state)\n        (gslt:occurrence-search:lanes-complete $rest) False)))))\n\n(: gslt:occurrence-search:frames-idle (-> Atom %Undefined%))\n(= (gslt:occurrence-search:frames-idle $frames)\n  (case $frames\n    ((LNil True)\n     ((LCons (RecursiveOccurrenceFrame $origin\n        (RecursiveCollectionContinuation $prepared\n          (PremiseState $agenda $answers $unresolved $work))) $rest)\n      (case $agenda\n        ((LNil (gslt:occurrence-search:frames-idle $rest))\n         ((LCons $task $tasks) False)))))))\n\n(: gslt:occurrence-search:frames-resolved (-> Atom %Undefined%))\n(= (gslt:occurrence-search:frames-resolved $frames)\n  (case $frames\n    ((LNil True)\n     ((LCons (RecursiveOccurrenceFrame $origin\n        (RecursiveCollectionContinuation $prepared\n          (PremiseState $agenda $answers $unresolved $work))) $rest)\n      (case $unresolved\n        ((LNil (gslt:occurrence-search:frames-resolved $rest))\n         ((LCons $obligation $obligations) False)))))))\n\n(: gslt:occurrence-search:status (-> Atom %Undefined%))\n(= (gslt:occurrence-search:status $run)\n  (case $run\n    (((RecursiveOccurrenceRun $plan $source\n        (RecursiveOccurrenceState $lanes (RecursiveOccurrenceBatch $frames $log)) $published)\n      (if (gslt:occurrence-search:lanes-complete $lanes)\n        (if (gslt:occurrence-search:frames-idle $frames)\n          (if (gslt:occurrence-search:frames-resolved $frames)\n            SearchComplete SearchBlocked)\n          SearchPending)\n        SearchPending)))))\n\n(: gslt:occurrence-search:finish (-> Atom Atom %Undefined%))\n(= (gslt:occurrence-search:finish $plan $packet)\n  (case (OccurrenceFinishInput $plan $packet)\n    (((OccurrenceFinishInput\n        (CompletePlan $environment $permissions $bound $expected $rules $equations $admitted)\n        (RecursiveOccurrencePublication\n          (RecursiveCollectionOrigin\n            (RuleJob $ordinal $declaration $originalSite)\n            (CollectionSiteVariant $original\n              (RuleJobSite $address $context $focus $focusBound $focusType $frames))\n            $allocation)\n          (RecursiveCollectionContinued\n            (PreparedCollectionMatch $preparedSource\n              (ScopedMatcherAnswer $captured $trace) $allocationHistory)\n            (RootAnswer $outcomeTrace $outcomeCaptured $completed $history $target))))\n      (let* (($presented (gslt:rule:scope-fill $context $preparedSource))\n             ($job (RuleJob $ordinal $declaration\n               (RuleJobSite $address $context $preparedSource $focusBound $focusType $frames)))\n             ($request (RuleJobRequestProjection\n               $environment $permissions $bound $expected $presented $job))\n             ($result (PremiseResult (RootGoal $focusBound $focusType $preparedSource $ordinal)\n               (RootAnswer $trace $captured $completed $history $target))))\n        (gslt:rule:job-finish-root $request $result))))))\n\n(: gslt:occurrence-search:read-log (-> Atom Atom %Undefined%))\n(= (gslt:occurrence-search:read-log $plan $packets)\n  (case $packets\n    ((LNil LNil)\n     ((LCons $packet $rest)\n      (let* (($finished (gslt:occurrence-search:finish $plan $packet))\n             ($later (gslt:occurrence-search:read-log $plan $rest)))\n        (case $finished\n          (((Some $receipt) (LCons $receipt $later))\n           (None $later))))))))\n\n(: gslt:occurrence-search:with-state (-> Atom Atom Atom %Undefined%))\n(= (gslt:occurrence-search:with-state $plan $source $state)\n  (case $state\n    (((RecursiveOccurrenceState $lanes (RecursiveOccurrenceBatch $frames $log))\n      (let $published (gslt:occurrence-search:read-log $plan $log)\n        (RecursiveOccurrenceRun $plan $source $state $published))))))\n\n(: gslt:occurrence-search:publication (-> Atom %Undefined%))\n(= (gslt:occurrence-search:publication $run)\n  (case $run\n    (((RecursiveOccurrenceRun $plan $source $state $published) $published))))\n\n(: gslt:occurrence-search:target (-> Atom Atom %Undefined%))\n(= (gslt:occurrence-search:target $names $receipt)\n  (case $receipt\n    (((RuleJobReceipt $job $trace $captured $completed $history $local $target)\n      (gslt:canon:canon $names $target)))))\n"
     sha256 "a3288d04780aa15ff63e44d38f3ecdc4a8691e28f12cf244b4dac159e32a3d6c"
 
-private def interpretedRunnerSource : ProgramQuotation.QuotedProgram :=
+def interpretedRunnerSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../metta/gslt/lib/gslt_runner.metta"
     sha256 "c7f97a840f35d77a9b41a121b4e3dc5ff30a50bac7241f25cde4e96b9544f21a"
 

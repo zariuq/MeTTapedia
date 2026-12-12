@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCompleteForest
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCompleteForest
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendMeaning
+
+@[expose] public section
 
 /-! Complete source-reference reading from codepoints. The finite catalogue
 retains every parser derivation before semantic projection. This is the
@@ -72,3 +76,5 @@ theorem sourceProgram_denotes (environment : Engine.RelationEnv) (input : List N
     exact SourceMeaning.normalization_sound projected normalized normalizedRead
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.ReferenceReader
+
+end

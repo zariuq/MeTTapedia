@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
 
 /-!
 # Current observations of complete future W polynomials
@@ -8,6 +10,9 @@ Its root label and current branch evaluation commute with the native
 parameter action. These maps expose an actual reduction span for material
 readings without treating recentered cone diagrams as literal equals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ImplicationExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.ImplicationExpansion
 
 /-!
 # Original MP graph templates with runtime axiom fields
@@ -9,6 +11,9 @@ computed axiom union are physical fields. No incoming dependency basis is fixed
 in this descriptor. Physical extraction and union production earn the two axiom
 fields before this emitter is run.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.DynamicModusPonensTemplates

@@ -1,5 +1,19 @@
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+
+import all Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
+import all Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite full-observation transport controls
@@ -85,8 +99,7 @@ theorem actual_new_child_every_stage (stage result : Nat) :
           IndexedCoalgebraQuotientControls.newReceipt stage result) ∧
       (coalgebra.app (world stage)
         (result, stageValue stage 0 (Nat.zero_lt_succ stage) false)).val.holds
-          ⟨⟨world (stage + 1), IndexedCoalgebraQuotientControls.advance stage⟩,
-            IndexedCoalgebraQuotientControls.newReceipt stage result⟩ :=
+          { obj := ⟨world (stage + 1), IndexedCoalgebraQuotientControls.advance stage⟩, val := IndexedCoalgebraQuotientControls.newReceipt stage result } :=
   ⟨IndexedCoalgebraQuotientControls.new_receipt_every_stage stage result,
     IndexedCoalgebraQuotientControls.new_receipt_admitted stage result⟩
 
@@ -149,3 +162,5 @@ theorem forward_simulation_changes_material (result : Nat) :
   exact no_empty_child _ _ _ _ _ impossible
 
 end Mettapedia.GSLT.ContextualObservedCoalgebraTransportControls
+
+end

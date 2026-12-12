@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.TptpFofAlphaExplicitNnfLanguageDef
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.TptpFofAlphaExplicitNnfLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Authored NNF-to-alpha-explicit TPTP presentation transform
@@ -19,6 +21,9 @@ allocate exactly the current frontier.  Generic contextual execution supplies
 all recursion.  No native naming primitive or TPTP-specific evaluator is
 used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

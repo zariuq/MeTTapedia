@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-! # Concrete instances and controls for TelescopeAbstraction -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 
@@ -39,11 +43,11 @@ theorem identity_type_formed (level : LevelExpr Nat) :
   · exact .sort _
   · exact .sorts _ _
 
-private def zero : LevelExpr Nat := .const 0
-private def one : LevelExpr Nat := .succ zero
-private def two : LevelExpr Nat := .succ one
+def zero : LevelExpr Nat := .const 0
+def one : LevelExpr Nat := .succ zero
+def two : LevelExpr Nat := .succ one
 
-private def specialization : Sub Tower.Head 2 0 :=
+def specialization : Sub Tower.Head 2 0 :=
   consSub (sortTm zero) (consSub (sortTm one) (renSub Fin.elim0))
 
 @[simp] private theorem specialization_newest : specialization 0 = sortTm zero := rfl

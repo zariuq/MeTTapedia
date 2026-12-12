@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Captured source and effectful, repeated loader visits
@@ -15,6 +17,8 @@ and execution input needs no collision-freedom assumption. Conversely,
 fingerprint equality alone does not establish source equality. Translating
 C buffers, stdio, Python compilation and failure keys is a separate task.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -157,10 +161,10 @@ theorem failed_capture_prevents_visits (provider : Provider Byte Operation Value
     attempt provider none current steps = (current, []) := by
   rfl
 
-private def inspect : Provider Nat Nat (List Nat) :=
+def inspect : Provider Nat Nat (List Nat) :=
   fun _ bytes current => (current, bytes)
 
-private def increment : Provider Nat Nat Nat :=
+def increment : Provider Nat Nat Nat :=
   fun _ _ current => (current.map (· + 1), current.headD 0)
 
 /-- An intervening write changes reopened input but not captured input. -/

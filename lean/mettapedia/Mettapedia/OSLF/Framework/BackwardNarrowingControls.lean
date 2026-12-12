@@ -1,4 +1,11 @@
-import Mettapedia.OSLF.Framework.BackwardNarrowingGround
+module
+
+public import Mettapedia.OSLF.Framework.BackwardNarrowingGround
+public meta import Mettapedia.OSLF.Framework.BackwardNarrowingGround
+public import Mettapedia.OSLF.Framework.BackwardSearchPlans
+public meta import Mettapedia.OSLF.Framework.BackwardSearchPlans
+public import Mettapedia.OSLF.Framework.BackwardNarrowing
+public meta import Mettapedia.OSLF.Framework.BackwardNarrowing
 
 /-!
 # Controls: backward narrowing on first-order counters
@@ -31,6 +38,9 @@ that halts (`halting_complete`). Without linearity both facts fail: under `a ~> 
 `pair x x` has no symbolic predecessor although `pair a b` steps into it (`twin_incomplete`), and a
 rule repeating a variable on its left side gives a non-linear predecessor (`merge`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

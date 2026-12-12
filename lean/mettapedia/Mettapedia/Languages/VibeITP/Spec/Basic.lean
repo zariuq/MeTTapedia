@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Vibe-ITP specification: words, literals, symbols and terms
 
@@ -22,6 +25,8 @@ The reference kernel computes with unsigned 64-bit words.  Every place where
 it refuses an operation because a word computation would wrap is stated here
 exactly; these conditions are part of what the checker accepts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,7 +68,8 @@ inductive Builtin where
   | litGet
   | isSafeCode
   | executedTo
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.VibeITP.Spec.Builtin
 
 /-- Protocol slot of each built-in constant.  Slots 0 and 1 hold the markers
 for bound variables and literals, which are not applicable symbols. -/
@@ -110,19 +116,22 @@ allocated during a checker run. -/
 inductive SymId where
   | builtin (b : Builtin)
   | fresh (n : Nat)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.VibeITP.Spec.SymId
 
 inductive SymKind where
   | constant
   | fvar
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.VibeITP.Spec.SymKind
 
 /-- Immutable data of an allocated symbol.  The arity is the length of the
 binder list; a free variable binds nothing in any argument. -/
 structure SymInfo where
   kind : SymKind
   binders : List Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.VibeITP.Spec.SymInfo
 
 def SymInfo.arity (info : SymInfo) : Nat := info.binders.length
 
@@ -158,7 +167,7 @@ inductive Term where
   | bvar (index : Nat)
   | lit (bytes : List UInt8)
   | app (head : SymId) (args : List Term)
-deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.VibeITP.Spec.Term
 
 mutual
 /-- Structural equality; symbols compare by allocation identity. -/

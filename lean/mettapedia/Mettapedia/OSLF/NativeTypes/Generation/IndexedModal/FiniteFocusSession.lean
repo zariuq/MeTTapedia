@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
 
 /-!
 # Retained verification of finite-rely membership certificates
@@ -7,6 +9,9 @@ A unit of work checks one rely request against the supplied certificate.
 The immutable certificate retains complete firing origins. A rejected
 certificate is distinct from a refutation of the semantic type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.Borrowing
+module
+
+public import Mettapedia.Machines.CMemory.Borrowing
 
 /-!
 # Parametric footprints
@@ -9,6 +11,8 @@ one. Zero-length views are included. This is a geometric interpretation, not
 an assertion that a symbolic input contains one byte. Numeric native accesses
 must not treat the abstract unit as a concrete C extent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

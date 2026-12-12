@@ -1,0 +1,1 @@
+(world f5-absent (accepted (gen gen-d via-gen-d-ab)) (rules (nf set-a wff-a wff-b gen-d via-gen-d-ab)))

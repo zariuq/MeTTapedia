@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Witnesses of a sort, searched
@@ -17,6 +19,9 @@ objects. A sort's closed terms can be enumerated from the grammar, though, and e
   equivalent to `t` is a predecessor of `t` (`step_of_equivalent_target`), so a candidate predecessor with `φ` proves
   `⧫φ` at `t`, and one without refutes `⊟φ`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

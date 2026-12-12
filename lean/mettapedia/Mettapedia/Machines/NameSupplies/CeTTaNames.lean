@@ -1,6 +1,8 @@
-import Mettapedia.Machines.NameSupplies.HashCollision
-import Mettapedia.Machines.NameSupplies.PortableNames
-import Mettapedia.Machines.PartialHashIndex
+module
+
+public import Mettapedia.Machines.NameSupplies.HashCollision
+public import Mettapedia.Machines.NameSupplies.PortableNames
+public import Mettapedia.Machines.PartialHashIndex
 
 /-!
 # CeTTa's generated-name representation
@@ -11,6 +13,8 @@ The form called unforgeable keeps only the digest. The model distinguishes
 these equality contracts and the random-function premise of the collision
 bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

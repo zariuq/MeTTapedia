@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Builders
-import Mettapedia.Languages.HOLLight.FirstOrder.Decoding
-import Mettapedia.Languages.HOLLight.Rules
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Builders
+public import Mettapedia.Languages.HOLLight.FirstOrder.Decoding
+public import Mettapedia.Languages.HOLLight.Rules
 
 /-!
 # What the judgments of HOL Light's calculus mean
@@ -14,6 +16,9 @@ Instantiation of a rule by its arguments is computed through `substSchema`, whic
 through the label and list builders and leaves every encoded tree unchanged
 (`substSchema_treeP`, `substSchema_groundP`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

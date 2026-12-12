@@ -1,10 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BagMemberCommunication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.BagMemberCommunication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
+import all Mathlib.Data.List.Sort
 
 /-! # A nested COMM is one addressed firing, and duplicate sends are two witnesses
 The example transmits an actual process to a continuation which drops its
 bound name. A constant continuation would not test communication substitution.
 A mismatched channel or two inputs alone do not fire. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.DirectBagControls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon)

@@ -1,6 +1,9 @@
-import Mathlib.Data.Int.ModEq
-import Mathlib.Tactic.NormNum
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Int.ModEq
+public import Mathlib.Tactic.NormNum
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # C11 integer value conversions
@@ -20,6 +23,8 @@ The declarative conversion relation uses ranges and integer multiples. The
 executable converter uses Euclidean remainder, with both directions proved.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.C11
@@ -28,13 +33,15 @@ inductive SignedRepresentation where
   | signMagnitude
   | onesComplement
   | twosComplement (minimumIsNormal : Bool)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.SignedRepresentation
 
 inductive IntegerFormat where
   | unsigned (precision : Nat) (positive : 0 < precision)
   | signed (precision : Nat) (positive : 0 < precision)
       (representation : SignedRepresentation)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.IntegerFormat
 
 def powerOfTwo (precision : Nat) : Int := 2 ^ precision
 
@@ -48,8 +55,11 @@ def IntegerFormat.lower : IntegerFormat → Int
   | .signed precision _ .signMagnitude
   | .signed precision _ .onesComplement => 1 - powerOfTwo precision
 
+-- Preserve the named arguments of the public equations.
+set_option linter.unusedVariables false in
 def IntegerFormat.upper : IntegerFormat → Int
-  | .unsigned precision _ | .signed precision _ _ => powerOfTwo precision - 1
+  | .unsigned a a_1 => powerOfTwo a - 1
+  | .signed a a_1 a_2 => powerOfTwo a - 1
 
 def IntegerFormat.Represents (format : IntegerFormat) (value : Int) : Prop :=
   format.lower ≤ value ∧ value ≤ format.upper
@@ -98,17 +108,20 @@ theorem IntegerFormat.span_positive (format : IntegerFormat) : 0 < format.span :
 structure IntegerValue (format : IntegerFormat) where
   value : Int
   valid : format.Represents value
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.IntegerValue
 
 inductive ConversionDestination where
   | boolean
   | integer (format : IntegerFormat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.ConversionDestination
 
 inductive ConversionOutcome where
   | value (value : Int)
   | signal (identifier : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.ConversionOutcome
 
 inductive SignedDisposition (precision : Nat) (positive : 0 < precision)
     (representation : SignedRepresentation) where

@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.OpenEnded.ComputationBubbles
-import Mettapedia.GSLT.OpenEnded.CarrierBubbles
-import Mathlib.Order.UpperLower.Closure
-import Mathlib.Order.UpperLower.Principal
-import Mathlib.Order.UpperLower.CompleteLattice
-import Mathlib.Order.Antichain
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import Mettapedia.GSLT.OpenEnded.ComputationBubbles
+public import Mettapedia.GSLT.OpenEnded.CarrierBubbles
+public import Mathlib.Order.UpperLower.Closure
+public import Mathlib.Order.UpperLower.Principal
+public import Mathlib.Order.UpperLower.CompleteLattice
+public import Mathlib.Order.Antichain
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Disjunctive bubbles: the canonical object that always exists
@@ -52,6 +54,8 @@ syntax-directed package of `SufficientBubbles` is principal (`pkg_upset_principa
 in the diamond a single reachability observation is not principal and the full
 observer is (`diamond_single_not_principal`, `diamond_full_principal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

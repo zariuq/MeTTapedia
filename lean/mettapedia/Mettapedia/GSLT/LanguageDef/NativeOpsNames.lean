@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSource
 
 /-! Character certificates for the operational compiler's emitted identifiers. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

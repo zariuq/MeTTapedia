@@ -1,6 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationHeterogeneousFamily
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationHeterogeneousFamily
+import all Mettapedia.GSLT.Compilation.EvaluationHeterogeneousFamily
+public meta import Mettapedia.GSLT.Compilation.EvaluationHeterogeneousFamily
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+@[expose] public section
 
 /-! # Staged certificates for generated heterogeneous gate modules -/
 set_option autoImplicit false
@@ -20,7 +30,7 @@ set_option maxHeartbeats 800000 in
 private theorem literal_cert (o : Fields) (d : Demand) : (generated o d).module_ = literal o d := by
   cases o <;> cases d <;> decide_cbv
 
-private def represented : Fields → Demand → LanguageDef
+def represented : Fields → Demand → LanguageDef
   | .testFirst,.test => module_language_view% ((withEntry [] (literal .testFirst .test) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
   | .testFirst,.resultThenTest => module_language_view% ((withEntry [] (literal .testFirst .resultThenTest) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
   | .resultFirst,.test => module_language_view% ((withEntry [] (literal .resultFirst .test) LanguageDef.ModuleSource.CheckedViews.rows).toOption)
@@ -46,3 +56,5 @@ theorem target_read (o : Fields) (d : Demand) : readings (generated o d).module_
   rw [literal_cert,readings_staged,represented_cert,Option.bind_some,sorted_cert]
 
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution.HeterogeneousChoice
+
+end

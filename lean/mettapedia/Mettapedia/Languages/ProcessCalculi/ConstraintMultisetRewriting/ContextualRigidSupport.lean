@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
 
 /-!
 # Rigid normalization introduces no active declaration
@@ -9,6 +11,8 @@ binding contexts. Their support is bounded by the original equation support.
 The resulting finite active roster and its candidate-image potential cannot
 increase. No restriction on flexible application arguments is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

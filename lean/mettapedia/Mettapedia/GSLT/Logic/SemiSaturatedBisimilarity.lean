@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.IPOSystem
+module
+
+public import Mettapedia.GSLT.Logic.IPOSystem
 
 /-!
 # Least labels characterize saturated bisimilarity, semi-saturated
@@ -22,6 +24,8 @@ and lets the answering side react in the label's context, however it likes (**se
 - So the two coincide (`semiSaturated_iff_saturated`), and least-labelled bisimilarity, being finer, is contained in
   both (`saturated_of_ipoBisimilar`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

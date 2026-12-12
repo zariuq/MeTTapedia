@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Semantic validation of inference-definition extensions
@@ -13,6 +15,8 @@ then inherits soundness for the composite definition.  Old derivations still
 transport through the ordinary definition-extension theorem; no learned
 rule can create semantic truth merely by being syntactically admissible.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
 

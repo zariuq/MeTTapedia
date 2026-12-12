@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
-import Mettapedia.Logic.HOL.VectorChildArrayInactivePadding
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
+public import Mettapedia.Logic.HOL.VectorChildArrayInactivePadding
+
+@[expose] public section
 
 /-!
 # Actual source inactivity implies padding of the constructed child array
@@ -79,3 +83,5 @@ theorem sourceInactivePadding_free (payload elements : Term Const Γ (E ⇒ .pro
 #print axioms sourceInactivePadding
 #print axioms sourceInactivePadding_free
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorInactivePadding
+
+end

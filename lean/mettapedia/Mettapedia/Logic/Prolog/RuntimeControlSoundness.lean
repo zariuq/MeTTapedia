@@ -1,7 +1,9 @@
-import Mettapedia.Logic.Prolog.RuntimeControl
-import Mettapedia.Logic.Prolog.PureRuntime
-import Mettapedia.Logic.LP.RuntimeQueryConservation
-import Mettapedia.Logic.LP.RuntimeUnificationSoundness
+module
+
+public import Mettapedia.Logic.Prolog.RuntimeControl
+public import Mettapedia.Logic.Prolog.PureRuntime
+public import Mettapedia.Logic.LP.RuntimeQueryConservation
+public import Mettapedia.Logic.LP.RuntimeUnificationSoundness
 
 /-!
 # Grounding the canonical typed Prolog runtime
@@ -15,6 +17,9 @@ The present certificate covers the embedded pure definite-clause fragment.
 Each additional typed control action must extend the semantic certificate
 before it can inherit a stronger grounding claim.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeControl
 

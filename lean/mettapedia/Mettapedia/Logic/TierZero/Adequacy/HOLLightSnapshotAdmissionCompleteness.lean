@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublication
 
 /-!
 # Every original admitted finite command has an actual snapshot installation
@@ -9,6 +11,9 @@ and actual ordered parent values, then computes the coupled activation. The
 statement includes all primitive and declaration constructors, without source
 history replay or an arbitrary-function serialization assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

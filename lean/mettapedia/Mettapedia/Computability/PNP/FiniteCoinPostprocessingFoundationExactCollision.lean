@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
 
 /-!
 # Finite-coin postprocessing: collision and erasure consequences
@@ -9,6 +11,8 @@ Exact preservation turns a successful many-to-one postprocessing repair into a
 concrete observed collision, and gives predicate-erasure iff boundaries for
 lossless postprocessors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

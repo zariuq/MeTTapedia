@@ -1,3 +1,5 @@
+module
+
 /-!
 # Declared types of applications: the design choices and their trade-offs
 
@@ -43,6 +45,8 @@ Equations are ground and are read as one rewrite step; arguments are taken
 as already evaluated. Type matching is syntactic equality. The properties
 are properties of this model of the two judgments, not of the Rust code.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.DeclaredApplicationTypes
 
@@ -325,9 +329,9 @@ theorem Typed.ignored_app {Γ : Theory} {h args T} (ha : Γ.HasArrow h)
 
 /-! ## The witnesses -/
 
-private abbrev s (name : String) : Term := .sym name
-private abbrev socrates : Term := .app "Human" [s "Socrates"]
-private abbrev time : Term := .app "Human" [s "Time"]
+abbrev s (name : String) : Term := .sym name
+abbrev socrates : Term := .app "Human" [s "Socrates"]
+abbrev time : Term := .app "Human" [s "Time"]
 
 /-- `(: Socrates Entity) (: Time NotEntity) (: p Prop)
 (: Human (-> Entity Prop)) (: proof-id (-> TrueProp TrueProp))

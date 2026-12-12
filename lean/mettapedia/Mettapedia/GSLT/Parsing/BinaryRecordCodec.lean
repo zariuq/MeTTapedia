@@ -1,6 +1,9 @@
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Tactic
 
 /-!
 # Declared binary record decoding
@@ -11,6 +14,8 @@ operations a language-independent observation: decoded values, the exact
 remaining suffix, or the first decoding failure. Payload decoding uses a
 bulk prefix/suffix split, independently of recursive certificate parsers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

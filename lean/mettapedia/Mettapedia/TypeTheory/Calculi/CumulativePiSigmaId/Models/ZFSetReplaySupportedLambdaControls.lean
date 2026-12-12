@@ -1,5 +1,34 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationCoherence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationCoherence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationControls
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationCoherence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationCoherence
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Prelude
+@[expose] public section
 
 /-!
 # Two checked whole functions with a computed projection body
@@ -34,18 +63,19 @@ open ZFSetReplayQualifiedLambdaApplicationControls
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev lowerLevel : Tower.Head :=
+protected abbrev lowerLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ (.succ Tower.zero)))
-private abbrev higherLevel : Tower.Head :=
+open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplaySupportedLambdaControls (lowerLevel)
+protected abbrev higherLevel : Tower.Head :=
   .sort (.succ (.max (.succ Tower.zero) (.succ (.succ Tower.zero))))
-private abbrev upperLevel : Tower.Head :=
+open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplaySupportedLambdaControls (higherLevel)
+abbrev upperLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev aboveUpperLevel : Tower.Head :=
+protected abbrev aboveUpperLevel : Tower.Head :=
   .sort (.succ (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
+open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplaySupportedLambdaControls (aboveUpperLevel)
 
-def productType : Tower.Tm 1 := .pi (.head zero) (.head one)
+def productType : Tower.Tm 1 := .pi (.head (.sort Tower.zero : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))
 def program : Tower.Tm 1 := .lam projectedBody
 def directCode : Code Tower.Head NoConversion 1 :=
   .lamIntro lowerLevel projectedLowerFormation projectedLowerBodyCode
@@ -66,7 +96,7 @@ theorem codes_differ : directCode ≠ liftedCode := by
   cases equal
 
 theorem program_body_computes :
-    projectedBody = .fst ZFSetReplayApplicationComparisonControls.body := rfl
+    projectedBody = .fst ZFSetReplayApplicationComparisonControls.body := by rfl
 
 /-- The two actual checked certificates assemble equal *whole function sets*
 for every interpretation of heads and declared constants. This uses the
@@ -83,7 +113,7 @@ theorem checked_computed_body_function_agrees
     accepted_assembles heads constants Tower.rules noConversionCheck liftedCode lifted_checked
   refine ⟨direct, lifted, atDirect, atLifted, ?_⟩
   exact checked_lambda_values_eq_of_supported heads constants Tower.rules
-    context (.head zero) (.head one) projectedBody lowerLevel higherLevel
+    context (.head (.sort Tower.zero : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) projectedBody lowerLevel higherLevel
     projectedLowerFormation (.cumul lowerLevel projectedLowerFormation)
     projectedLowerBodyCode projectedLowerBodyCode direct lifted
     direct_checked lifted_checked atDirect atLifted rfl projected_body_supported
@@ -100,14 +130,14 @@ theorem direct_domain_has_empty_input
 pair, then eliminating its first projection. It is not a context variable. -/
 def computedArgument : Tower.Tm 1 := .fst reduct
 def computedArgumentCode : Code Tower.Head NoConversion 1 :=
-  .fstElim (.id (.head one) (.var 0) (.var 0)) reductCode
+  .fstElim (.id (.head (.sort (.succ Tower.zero) : Tower.Head)) (.var 0) (.var 0)) reductCode
 def computedProgram : Tower.Tm 1 := .app (.lam projectedBody) computedArgument
 def directApplicationCode : Code Tower.Head NoConversion 1 :=
-  .appElim (.head one) (.head one)
+  .appElim (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))
     (.lamIntro upperLevel projectedUpperFormation projectedUpperBodyCode)
     computedArgumentCode
 def liftedApplicationCode : Code Tower.Head NoConversion 1 :=
-  .appElim (.head one) (.head one)
+  .appElim (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))
     (.lamIntro aboveUpperLevel (.cumul upperLevel projectedUpperFormation)
       projectedUpperBodyCode) computedArgumentCode
 
@@ -116,13 +146,13 @@ theorem computed_argument_supported :
   decide +kernel
 
 theorem computed_argument_checked :
-    check Tower.rules noConversionCheck context computedArgument (.head one)
+    check Tower.rules noConversionCheck context computedArgument (.head (.sort (.succ Tower.zero) : Tower.Head))
       computedArgumentCode = true := by
   decide +kernel
 
 theorem computed_argument_qualified :
     computedArgumentCode.resultFormationsNeutral Tower.rules
-      TowerDecisions.headTarget contextCode computedArgument (.head one) = true := by
+      TowerDecisions.headTarget contextCode computedArgument (.head (.sort (.succ Tower.zero) : Tower.Head)) = true := by
   decide +kernel
 
 /-- The checked projection inhabits the input set actually retained by the
@@ -134,18 +164,18 @@ theorem computed_argument_in_retained_domain
     let heads := interpretHead h ∅ (twoCode h).1 (fun _ => 0)
     ∃ formed argument domain,
       assemble heads constants projectedUpperFormation
-        (.pi (.head one) (.head one)) (.head upperLevel) = some formed ∧
-      assemble heads constants computedArgumentCode computedArgument (.head one) =
+        (.pi (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))) (.head upperLevel) = some formed ∧
+      assemble heads constants computedArgumentCode computedArgument (.head (.sort (.succ Tower.zero) : Tower.Head)) =
         some argument ∧
       formed.productDomain? = some domain ∧
       ∀ env, valid h env → argument.value env ∈ domain env := by
   let heads := interpretHead h ∅ (twoCode h).1 (fun _ => 0)
   have formationChecked : check Tower.rules noConversionCheck context
-      (.pi (.head one) (.head one)) (.head upperLevel)
+      (.pi (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))) (.head upperLevel)
       projectedUpperFormation = true := by decide +kernel
   obtain ⟨formed, atFormation, product⟩ := accepted_assembles heads constants
     Tower.rules noConversionCheck projectedUpperFormation formationChecked
-  obtain ⟨domain, atDomain⟩ := product (.head one) (.head one) rfl
+  obtain ⟨domain, atDomain⟩ := product (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) rfl
   obtain ⟨argument, atArgument, _⟩ := accepted_assembles heads constants
     Tower.rules noConversionCheck computedArgumentCode computed_argument_checked
   refine ⟨formed, argument, domain, atFormation, atArgument, atDomain, ?_⟩
@@ -154,18 +184,18 @@ theorem computed_argument_in_retained_domain
     TowerDecisions.headTarget FormationSensitive.towerUniverseRegularity
     successor_qualified (universeModel h ∅ (twoCode h).1 (fun _ => 0) (twoCode h).2)
     (empty_constants_model heads constants) context contextCode (valid h)
-    context_checked (context_assembles h constants) upperLevel (.head one)
-    (.head one) projectedUpperFormation formed domain formationChecked
+    context_checked (context_assembles h constants) upperLevel (.head (.sort (.succ Tower.zero) : Tower.Head))
+    (.head (.sort (.succ Tower.zero) : Tower.Head)) projectedUpperFormation formed domain formationChecked
     atFormation atDomain computedArgument computedArgumentCode argument
     computed_argument_checked computed_argument_qualified atArgument env admitted
 
 theorem direct_application_checked :
-    check Tower.rules noConversionCheck context computedProgram (.head one)
+    check Tower.rules noConversionCheck context computedProgram (.head (.sort (.succ Tower.zero) : Tower.Head))
       directApplicationCode = true := by
   decide +kernel
 
 theorem lifted_application_checked :
-    check Tower.rules noConversionCheck context computedProgram (.head one)
+    check Tower.rules noConversionCheck context computedProgram (.head (.sort (.succ Tower.zero) : Tower.Head))
       liftedApplicationCode = true := by
   decide +kernel
 
@@ -179,9 +209,9 @@ compared after independent checking. -/
 theorem checked_computed_argument_applications_agree
     (heads : Tower.Head → ZFSet.{u}) (constants : DeclName → ZFSet.{u}) :
     ∃ direct lifted : Meaning.{u} 1,
-      assemble heads constants directApplicationCode computedProgram (.head one) =
+      assemble heads constants directApplicationCode computedProgram (.head (.sort (.succ Tower.zero) : Tower.Head)) =
         some direct ∧
-      assemble heads constants liftedApplicationCode computedProgram (.head one) =
+      assemble heads constants liftedApplicationCode computedProgram (.head (.sort (.succ Tower.zero) : Tower.Head)) =
         some lifted ∧
       direct.value = lifted.value := by
   obtain ⟨direct, atDirect, _⟩ :=
@@ -192,7 +222,7 @@ theorem checked_computed_argument_applications_agree
       liftedApplicationCode lifted_application_checked
   refine ⟨direct, lifted, atDirect, atLifted, ?_⟩
   exact checked_structural_lambda_applications_agree heads constants Tower.rules
-    context (.head one) (.head one) projectedBody computedArgument
+    context (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) projectedBody computedArgument
     upperLevel aboveUpperLevel projectedUpperFormation
     (.cumul upperLevel projectedUpperFormation) computedArgumentCode
     computedArgumentCode projectedUpperBodyCode projectedUpperBodyCode
@@ -208,13 +238,13 @@ theorem checked_computed_application_returns_input
     (constants : DeclName → ZFSet.{u}) :
     ∃ result : Meaning.{u} 1,
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        directApplicationCode computedProgram (.head one) = some result ∧
+        directApplicationCode computedProgram (.head (.sort (.succ Tower.zero) : Tower.Head)) = some result ∧
       ∀ env, valid h env → result.value env = env 0 := by
   let heads := interpretHead h ∅ (twoCode h).1 (fun _ => 0)
   obtain ⟨formed, argument, domain, atFormation, atArgument, atDomain, inside⟩ :=
     computed_argument_in_retained_domain h constants
   have bodyChecked : check Tower.rules noConversionCheck
-      (.snoc context (.head one)) projectedBody (.head one)
+      (.snoc context (.head (.sort (.succ Tower.zero) : Tower.Head))) projectedBody (.head (.sort (.succ Tower.zero) : Tower.Head))
       projectedUpperBodyCode = true := by decide +kernel
   obtain ⟨bodyMeaning, atBody, _⟩ := accepted_assembles heads constants
     Tower.rules noConversionCheck projectedUpperBodyCode bodyChecked
@@ -223,15 +253,15 @@ theorem checked_computed_application_returns_input
   refine ⟨result, atResult, ?_⟩
   intro env admitted
   have appValue := application_lambda_value heads constants upperLevel
-    (.head one) (.head one) projectedBody computedArgument
+    (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) projectedBody computedArgument
     projectedUpperFormation computedArgumentCode projectedUpperBodyCode
     formed argument result bodyMeaning domain atFormation atDomain atBody
     atArgument atResult env (inside env admitted)
   have bodyValue := agrees_with_type_expressions heads constants
-    projectedUpperBodyCode projectedBody (.head one) bodyMeaning
+    projectedUpperBodyCode projectedBody (.head (.sort (.succ Tower.zero) : Tower.Head)) bodyMeaning
     projected_body_supported atBody (extend env (argument.value env))
   have argumentValue := agrees_with_type_expressions heads constants
-    computedArgumentCode computedArgument (.head one) argument
+    computedArgumentCode computedArgument (.head (.sort (.succ Tower.zero) : Tower.Head)) argument
     computed_argument_supported atArgument env
   calc
     result.value env = bodyMeaning.value (extend env (argument.value env)) := appValue
@@ -252,9 +282,9 @@ theorem both_checked_computed_applications_return_input
     (constants : DeclName → ZFSet.{u}) :
     ∃ direct lifted : Meaning.{u} 1,
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        directApplicationCode computedProgram (.head one) = some direct ∧
+        directApplicationCode computedProgram (.head (.sort (.succ Tower.zero) : Tower.Head)) = some direct ∧
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        liftedApplicationCode computedProgram (.head one) = some lifted ∧
+        liftedApplicationCode computedProgram (.head (.sort (.succ Tower.zero) : Tower.Head)) = some lifted ∧
       ∀ env, valid h env →
         direct.value env = env 0 ∧ lifted.value env = env 0 := by
   obtain ⟨direct, lifted, atDirect, atLifted, same⟩ :=
@@ -286,3 +316,5 @@ theorem both_checked_computed_applications_return_input
 #print axioms both_checked_computed_applications_return_input
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplaySupportedLambdaControls
+
+end

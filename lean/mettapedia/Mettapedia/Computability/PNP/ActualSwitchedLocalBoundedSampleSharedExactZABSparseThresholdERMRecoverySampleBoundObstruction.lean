@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleBound
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleBound
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
 
 /-!
 # P vs NP route bridge: bounded-sample actual locality forces a large
@@ -18,6 +20,8 @@ the bounded sample budget to exceed `2^(2*(n + 2*k) + 1)` on `BitVec n`.
 This is still conditional route-diagnostic work, not a closure theorem for the
 surviving injective sparse-threshold branch.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePropertyDecoder
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePropertyDecoder
 
 /-!
 # PNP `Kpoly` support/full-rule anchors: point and query decoders
 
 Point-query and query-family decoder characterizations by reachable support.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

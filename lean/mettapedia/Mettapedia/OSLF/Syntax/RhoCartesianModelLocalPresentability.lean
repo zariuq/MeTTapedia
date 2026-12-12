@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFormalComparison
-import Mettapedia.OSLF.Syntax.RhoCartesianContextModels
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFormalComparison
+public import Mettapedia.OSLF.Syntax.RhoCartesianContextModels
 
 /-!
 # Locally finite presentability for authored rho contexts
@@ -9,6 +11,9 @@ reflective rho presentation.  The name and process representations are
 finitely presentable model objects.  The constant Boolean presheaf remains
 an explicit nonmodel control: it violates the authored context-product laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,7 @@ open Mettapedia.OSLF.Binding.RhoCartesianContextModels
 
 attribute [local instance] Cardinal.fact_isRegular_aleph0
 
-private instance : HasFiniteProducts Contexts :=
+instance : HasFiniteProducts Contexts :=
   hasFiniteProducts_of_has_binary_and_terminal
 
 theorem rho_models_locally_finitely_presentable :

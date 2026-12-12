@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleOneBlock
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleOneBlock
 
 /-!
 # CruxSynthesisRegressionKpolySupportRuleOneBlock
 
 One-block full-rule support regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FiniteConstructorEncoding
+module
+
+public import Mettapedia.TypeTheory.FiniteConstructorEncoding
 
 /-!
 # Field maps on finite constructor data and payloads
@@ -8,6 +10,8 @@ are precomposed with those maps, giving a covariant map of payloads. Encoding
 commutes with the construction. Field retractions lift to payload retractions
 on the represented guarded image, without a countability assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

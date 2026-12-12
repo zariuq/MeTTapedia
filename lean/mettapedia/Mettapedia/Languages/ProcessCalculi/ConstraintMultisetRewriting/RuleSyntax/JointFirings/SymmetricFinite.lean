@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
-import Mathlib.Data.Finset.Image
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Finite representatives of the admitted symmetric CMR matches
@@ -10,6 +12,8 @@ enumerator is executable. Choosing admitted firing witnesses is a separate
 noncomputable existence theorem; it supplies no joint-freshness or native
 enumeration-cost claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

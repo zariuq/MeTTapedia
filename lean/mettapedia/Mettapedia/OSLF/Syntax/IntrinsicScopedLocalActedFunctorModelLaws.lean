@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModels
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericLaws
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModels
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericLaws
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
 
 /-!
 # The laws of the model of a structure-preserving functor
@@ -12,6 +14,9 @@ of a law at a stage is the image of the generic data of a context under a map
 into the functor's value at that context, so the laws of the free model of
 trees hold for the functor's actions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualEvaluationReferences
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedContext
+module
+
+public import Mettapedia.TypeTheory.ContextualEvaluationReferences
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedContext
 
 /-!
 # Scoped evaluation references for admitted service programs
@@ -20,6 +22,9 @@ at one common final scope. They do not assert naturality of arbitrary handlers
 between different native scopes, identify a space handle with a logical context,
 or select a surface meaning for `&self` or a default reference mode.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

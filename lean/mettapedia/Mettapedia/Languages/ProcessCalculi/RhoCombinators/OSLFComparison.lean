@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Characteristic
-import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Characteristic
+public import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
 
 /-!
 # Comparison with the structural-modal logic of OSLF
@@ -42,6 +44,9 @@ exhaustive consumers, including its certificate calculus, so it is proposed
 here rather than performed.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCombinators
@@ -76,7 +81,7 @@ def shapeName : Shape → String
   | .consSyn => "consSyn"
 
 /-- A bag of encoded arguments. -/
-private def bagOf (l : List Pattern) : Pattern := .collection .hashBag l none
+def bagOf (l : List Pattern) : Pattern := .collection .hashBag l none
 
 /-- A process as the list of its encoded components.  An atom becomes an
 application node whose arguments are encoded as bags in turn; this is

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
 
 /-!
 # Relative expressions for added binding operators
@@ -13,6 +15,8 @@ full clone map on the generators. The raw syntax is kept separately from
 the later equational quotient. It supplies expression provenance, not a
 reconstruction of literal authority from semantic generator elements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

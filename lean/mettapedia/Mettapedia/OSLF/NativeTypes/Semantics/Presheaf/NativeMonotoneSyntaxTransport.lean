@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntax
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementBinderSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntax
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementBinderSubstitution
 
 /-!
 # Capture-avoiding transport of native monotone operator formulas
@@ -8,6 +10,9 @@ The full operator type, checked monotonicity proposition and emitted
 fixed-point formulas commute with the existing raw substitution and renaming
 operations, including every predicate and argument binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

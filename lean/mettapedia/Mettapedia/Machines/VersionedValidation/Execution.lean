@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQueryExecution
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryExecution
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Serving a retained adaptive query at a reached snapshot
@@ -9,6 +11,8 @@ reuse a decision for a different program, even when its read stamp
 would agree. The retained answer and its reads are served by the
 existing versioned strategy, including restamping and recomputation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

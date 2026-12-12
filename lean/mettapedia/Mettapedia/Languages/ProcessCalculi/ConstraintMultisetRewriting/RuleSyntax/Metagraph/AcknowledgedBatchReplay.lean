@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedProjectionVisit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedProjectionVisit
 
 /-! # What a sequential storage batch acknowledges
 Success means that each input was accepted. Refusal identifies a completed
 prefix and stops before the suffix. It need not restore previous inputs
 or even leave the private physical representation readable. Grouping a
 sequence for transport must not weaken that contract. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AcknowledgedBatchReplay
 open CheckedProjectionVisit ProjectionMoveCost
 open NativeProviderContracts.ProjectionMove (Projection)

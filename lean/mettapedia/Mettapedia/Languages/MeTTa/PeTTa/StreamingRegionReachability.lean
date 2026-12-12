@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionPreservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionPreservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
 
 /-!
 # Entry and paid prefixes retain the right region owners
@@ -8,6 +10,8 @@ Every actual request earns marker ordering and complete continuation links.
 The logical-variable allocation counter is not used as a marker identity.
 An arbitrary suspended prefix retains the same invariant on resumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

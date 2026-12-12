@@ -1,7 +1,9 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
 
 /-!
 # Coverage-Objective Counterexamples
@@ -16,6 +18,8 @@ Main message:
 So coverage (even with fixed budget/cardinality) is not enough to recover risk-sensitive
 selection quality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 open scoped BigOperators

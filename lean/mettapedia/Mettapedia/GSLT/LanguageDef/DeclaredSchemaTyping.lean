@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
-import Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
+public import Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-!
 # Rules typed against their binding declarations
@@ -16,7 +18,10 @@ occurrence. This module types a rule against its declaration.
   it (`ArgumentsTyped`). The judgment follows child addresses, as a declaration names its occurrences by address.
 * **A typing of a rule against its declaration** (`DeclaredTyping`): the matched side captures every metavariable
   exactly in its scope, as a capture-convention typing's does; every metavariable has a binding occurrence there, which
-  names each capture binder once, as a dependency of the binder's sort; and the produced side is typed as above.
+  names each capture binder once, as a dependency of the binder's sort; every occurrence there supplies, for each
+  dependency, a bound variable of the dependency's sort, as the produced side's occurrences do; and the produced side
+  is typed as above. The metavariable addresses of a pattern are exactly its enumerated occurrences
+  (`exists_spineOccurrence_of_occurrenceAt?`, with its converse `CaptureBindingSpec.spineOccurrences_address`).
 * **The reduct is an object term of the place** (`DeclaredTyping.reduct_wellSorted`): the reduct of the rule
   (`ReferenceStep.ruleReduct?`), at values that are object terms of their sorts in their scopes, renames each value's
   binders as its occurrence states, and a renaming that keeps the binders' sorts keeps an object term's sort. Read as
@@ -25,6 +30,8 @@ occurrence. This module types a rule against its declaration.
   binders the occurrence adds (`capture_preserves`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
@@ -32,7 +39,8 @@ namespace Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Substitution (instantiateBVar liftBVars)
-open Mettapedia.OSLF.MeTTaIL.RuleBinding (dependencies? arguments? ContextualValue instantiateValue?)
+open Mettapedia.OSLF.MeTTaIL.RuleBinding (dependencies? arguments? occurrenceAt? occurrenceDepthAt? ContextualValue
+  instantiateValue?)
 open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (bindingArguments? firstOccurrence? contextualValue? assignment
   declaredReduct? lookup_assignment contextualValue?_fits)
 open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (captureSpine SpineOccurrence spineOccurrences spineOccurrencesList)
@@ -170,8 +178,9 @@ structure BindingTyped (rule : RewriteRule) (spec : RuleBindingSpec) (scope : Bi
 
 /-- **A typing of a rule against its binding declaration**, at one type with one binder scope for its metavariables:
 the matched side captures every metavariable exactly in its scope; every metavariable of the rule's instances has its
-binding occurrence on the matched side, typed against the declaration; the produced side is typed against the
-declaration, at canonical binder metadata, as object terms are. -/
+binding occurrence on the matched side, typed against the declaration, and every occurrence there supplies, for each
+dependency, a bound variable of the dependency's sort among the binders of its scope; the produced side is typed
+against the declaration, at canonical binder metadata, as object terms are. -/
 structure DeclaredTyping (language : LanguageDef) (rule : RewriteRule) (spec : RuleBindingSpec)
     (scope : BinderScope) (type : TypeExpr) : Prop where
   left : ScopedHasType language (captureContext scope (instanceContext rule)) [] rule.left type
@@ -179,6 +188,119 @@ structure DeclaredTyping (language : LanguageDef) (rule : RewriteRule) (spec : R
   canonical : rule.right.hasCanonicalBinderMetadata = true
   bound : ∀ entry ∈ instanceContext rule, ∃ path, firstOccurrence? entry.1 rule.left = some path
   binding : ∀ name path, firstOccurrence? name rule.left = some path → BindingTyped rule spec scope name path
+  occurrences : ∀ name path, occurrenceAt? rule.left path = some name → ∃ dependencies arguments,
+    dependencies? spec name = some dependencies ∧ arguments? rule spec name .left path = some arguments ∧
+      ArgumentsTyped (scope name) arguments dependencies
+
+/-! ## The occurrences of a pattern, by address -/
+
+mutual
+/-- **Every metavariable address of a pattern is one of its enumerated occurrences**
+(`CaptureBindingSpec.spineOccurrences`), named by the metavariable there, under the binders the address passes. Its
+converse is `CaptureBindingSpec.spineOccurrences_address`. -/
+theorem exists_spineOccurrence_of_occurrenceAt? (capture : String → Nat) (site : RulePatternSite)
+    (base : List Nat) (depth : Nat) (pattern : Pattern) {path : List Nat} {name : String}
+    (found : occurrenceAt? pattern path = some name) :
+    ∃ entry ∈ spineOccurrences capture site base depth pattern, entry.occurrence.name = name ∧
+      entry.occurrence.path = base ++ path ∧ occurrenceDepthAt? pattern path depth = some entry.depth := by
+  cases pattern with
+  | bvar => cases path <;> cases found
+  | fvar other =>
+      cases path with
+      | nil =>
+          obtain rfl := Option.some.inj found
+          exact ⟨_, List.mem_singleton_self _, rfl, by simp, by simp [occurrenceDepthAt?]⟩
+      | cons => cases found
+  | apply constructor arguments =>
+      cases path with
+      | nil => cases found
+      | cons index path =>
+          obtain ⟨argument, selected, inner⟩ := Option.bind_eq_some_iff.mp found
+          obtain ⟨entry, inside, named, address, height⟩ :=
+            exists_spineOccurrenceList_of_occurrenceAt? capture site base depth 0 arguments selected inner
+          exact ⟨entry, inside, named, by simpa using address, by simpa [occurrenceDepthAt?, selected] using height⟩
+  | lambda binder body =>
+      cases path with
+      | nil => cases found
+      | cons index path =>
+          cases index with
+          | succ => cases found
+          | zero =>
+              obtain ⟨entry, inside, named, address, height⟩ :=
+                exists_spineOccurrence_of_occurrenceAt? capture site (base ++ [0]) (depth + 1) body found
+              exact ⟨entry, inside, named, by simpa using address, height⟩
+  | multiLambda arity binders body =>
+      cases path with
+      | nil => cases found
+      | cons index path =>
+          cases index with
+          | succ => cases found
+          | zero =>
+              obtain ⟨entry, inside, named, address, height⟩ :=
+                exists_spineOccurrence_of_occurrenceAt? capture site (base ++ [0]) (depth + arity) body found
+              exact ⟨entry, inside, named, by simpa using address, height⟩
+  | subst body replacement =>
+      cases path with
+      | nil => cases found
+      | cons index path =>
+          cases index with
+          | zero =>
+              obtain ⟨entry, inside, named, address, height⟩ :=
+                exists_spineOccurrence_of_occurrenceAt? capture site (base ++ [0]) (depth + 1) body found
+              exact ⟨entry, List.mem_append_left _ inside, named, by simpa using address, height⟩
+          | succ index =>
+              cases index with
+              | succ => cases found
+              | zero =>
+                  obtain ⟨entry, inside, named, address, height⟩ :=
+                    exists_spineOccurrence_of_occurrenceAt? capture site (base ++ [1]) depth replacement found
+                  exact ⟨entry, List.mem_append_right _ inside, named, by simpa using address, height⟩
+  | collection kind elements rest =>
+      cases path with
+      | nil => cases found
+      | cons index path =>
+          by_cases within : index < elements.length
+          · simp only [occurrenceAt?, within, ↓reduceIte] at found
+            obtain ⟨element, selected, inner⟩ := Option.bind_eq_some_iff.mp found
+            obtain ⟨entry, inside, named, address, height⟩ :=
+              exists_spineOccurrenceList_of_occurrenceAt? capture site base depth 0 elements selected inner
+            exact ⟨entry, List.mem_append_left _ inside, named, by simpa using address,
+              by simpa only [occurrenceDepthAt?, within, ↓reduceIte, selected, Option.bind_some] using height⟩
+          · simp only [occurrenceAt?, within, ↓reduceIte] at found
+            split at found
+            · rename_i atRest
+              obtain ⟨rfl, rfl⟩ := (by simpa only [Bool.and_eq_true, beq_iff_eq, List.isEmpty_iff] using atRest :
+                index = elements.length ∧ path = [])
+              subst found
+              exact ⟨⟨⟨name, site, base ++ [elements.length], _⟩, depth, some kind⟩,
+                List.mem_append_right _ (List.mem_singleton_self _), rfl, rfl, by simp [occurrenceDepthAt?]⟩
+            · cases found
+  termination_by structural pattern
+
+/-- The occurrences of a list of patterns, the `index`-th at child address `start + index`. -/
+theorem exists_spineOccurrenceList_of_occurrenceAt? (capture : String → Nat) (site : RulePatternSite)
+    (base : List Nat) (depth start : Nat) (patterns : List Pattern) {index : Nat} {pattern : Pattern}
+    {path : List Nat} {name : String} (selected : patterns[index]? = some pattern)
+    (found : occurrenceAt? pattern path = some name) :
+    ∃ entry ∈ spineOccurrencesList capture site base depth start patterns, entry.occurrence.name = name ∧
+      entry.occurrence.path = base ++ (start + index) :: path ∧
+        occurrenceDepthAt? pattern path depth = some entry.depth := by
+  cases patterns with
+  | nil => cases selected
+  | cons first rest =>
+      cases index with
+      | zero =>
+          obtain rfl := Option.some.inj selected
+          obtain ⟨entry, inside, named, address, height⟩ :=
+            exists_spineOccurrence_of_occurrenceAt? capture site (base ++ [start]) depth first found
+          exact ⟨entry, List.mem_append_left _ inside, named, by simpa using address, height⟩
+      | succ index =>
+          obtain ⟨entry, inside, named, address, height⟩ :=
+            exists_spineOccurrenceList_of_occurrenceAt? capture site base depth (start + 1) rest selected found
+          exact ⟨entry, List.mem_append_right _ inside, named,
+            by simpa [Nat.add_assoc, Nat.add_comm 1] using address, height⟩
+  termination_by structural patterns
+end
 
 /-! ## The reduct is an object term -/
 
@@ -206,12 +328,14 @@ theorem representation_of_instantiate {parameter : TermParam} {schema result : P
   cases parameter with
   | simple => trivial
   | abstractionNamed binderName bodyName type =>
-      obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
-      obtain ⟨body', rfl⟩ := instantiated none body rfl
+      obtain ⟨label, body, rfl⟩ :=
+        (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨body', rfl⟩ := instantiated label body rfl
       trivial
   | multiAbstractionNamed binderNames bodyName type =>
-      obtain ⟨arity, body, rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
-      obtain ⟨body', rfl⟩ := instantiatedMulti arity [] body rfl
+      obtain ⟨arity, labels, body, rfl⟩ :=
+        (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨body', rfl⟩ := instantiatedMulti arity labels body rfl
       trivial
 
 /-- **What the reduct reads of each metavariable**: its value an object term of its sort in its scope, its binding

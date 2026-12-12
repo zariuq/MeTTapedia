@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedExecution
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightChronologyControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedExecution
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightChronologyControls
 
 /-!
 # From one root and no theorem assumptions to declaration and weakening
@@ -9,6 +11,9 @@ admits the type declaration, then transports the old theorem to the licensed
 new context. Both context tokens remain present. Initial theorem space is
 empty; all three requests are ordinary public data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

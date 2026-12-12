@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
-import Mettapedia.Languages.HOLLight.ConstructorPayload
-import Mettapedia.Languages.HOLLight.IndexedConstructorDefinitions
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
+public import Mettapedia.Languages.HOLLight.ConstructorPayload
+public import Mettapedia.Languages.HOLLight.IndexedConstructorDefinitions
 
 /-!
 # Primitive certificates for constructor payload membership
@@ -10,6 +12,9 @@ belongs to the emitted constructor-image predicate. Compilation uses the empty
 axiom policy. Registering the closed predicate body uses the existing source
 definition checker; this is not the complete recursive datatype guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

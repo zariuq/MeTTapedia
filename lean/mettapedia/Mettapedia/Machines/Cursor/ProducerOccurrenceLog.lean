@@ -1,10 +1,13 @@
-import Mettapedia.Machines.OwnedPullDriverCost
-import Mettapedia.Machines.Cursor.SharedOccurrenceOwnership
-import Mettapedia.Machines.Cursor.SharedFactorMachine
-import Mettapedia.Machines.ExecutionHistoryReadout
-import Mettapedia.GSLT.Core.InferenceRecordingPrefix
-import Mettapedia.GSLT.Contracts.RunAccounts
-import Mettapedia.Machines.Cursor.Amortized
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Machines.OwnedPullDriverCost
+public import Mettapedia.Machines.Cursor.SharedOccurrenceOwnership
+public import Mettapedia.Machines.Cursor.SharedFactorMachine
+public import Mettapedia.Machines.ExecutionHistoryReadout
+public import Mettapedia.GSLT.Core.InferenceRecordingPrefix
+public import Mettapedia.CategoryTheory.PathAccounts
+public import Mettapedia.Machines.Cursor.Amortized
 
 /-!
 # One selected producer feeding an owned occurrence log
@@ -144,6 +147,8 @@ independently chosen computations, effectful broadcast, late subscription,
 native parallel execution, or compiled-code verification.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Cursor.ProducerOccurrenceLog
@@ -205,7 +210,7 @@ def initial (producer : Producer) (context : Context) (limit : Nat) :
 def pending (state : Configuration Producer Borrowed Stored Context Output Effect Handoff clients) :
     Option Borrowed := state.execution.bind (fun execution => execution.pending)
 
-private def stage
+def stage
     (state : Configuration Producer Borrowed Stored Context Output Effect Handoff clients)
     (execution : Execution Producer Borrowed Effect Handoff)
     (outcome : ProducerOutcome Producer Borrowed Effect Handoff) :
@@ -237,7 +242,7 @@ private def stage
 /-- Capture refusal and allocation refusal retain the original borrowed return.
 The attempted independent copy, if any, remains the capture service's cleanup
 responsibility. Only successful append clears the pending return. -/
-private def admit (capture : Borrowed → Option Stored) (capacity : Stored → Bool)
+def admit (capture : Borrowed → Option Stored) (capacity : Stored → Bool)
     (state : Configuration Producer Borrowed Stored Context Output Effect Handoff clients)
     (execution : Execution Producer Borrowed Effect Handoff) (value : Borrowed) :
     Notice Borrowed Stored Effect Handoff ×
@@ -3902,18 +3907,18 @@ theorem run_mapCarriers [DecidableEq Output] [DecidableEq Stored']
           (run sourceStep sourceCapture sourceCapacity sourceCompatible ticks
             (pump sourceStep sourceCapture sourceCapacity sourceCompatible state).2).2⟩
 
-private def addressShift (address : Nat) : Nat := address + 1
+def addressShift (address : Nat) : Nat := address + 1
 
-private def twoConsumers : SharedOccurrenceOwnership.Configuration Nat Unit 2 :=
+def twoConsumers : SharedOccurrenceOwnership.Configuration Nat Unit 2 :=
   ⟨⟨0, [4, 5], fun client => some client.val, false, 4⟩, {((), 9)}⟩
 
-private def pendingActive : Configuration Unit Nat Nat Nat Unit Nat Nat 2 :=
+def pendingActive : Configuration Unit Nat Nat Nat Unit Nat Nat 2 :=
   ⟨some ⟨(), some 0, 3, .active⟩, 8, twoConsumers⟩
 
-private def pendingRequest : Configuration Unit Nat Nat Nat Unit Nat Nat 2 :=
+def pendingRequest : Configuration Unit Nat Nat Nat Unit Nat Nat 2 :=
   ⟨some ⟨(), some 0, 3, .effect 7⟩, 8, twoConsumers⟩
 
-private def carrierDiscovery : Discovery Unit Nat Nat Nat Nat Nat where
+def carrierDiscovery : Discovery Unit Nat Nat Nat Nat Nat where
   residual := fun _ => []
   pending := fun value => [value]
   context := fun value => [value]
@@ -3921,13 +3926,13 @@ private def carrierDiscovery : Discovery Unit Nat Nat Nat Nat Nat where
   handoff := fun request => [request]
   record := fun _ => []
 
-private def carrierStep : Unit → ProducerOutcome Unit Nat Nat Nat := fun _ => .progress ()
+def carrierStep : Unit → ProducerOutcome Unit Nat Nat Nat := fun _ => .progress ()
 
-private def carrierCapture (value : Nat) : Option Nat := some value
+def carrierCapture (value : Nat) : Option Nat := some value
 
-private def carrierCapacity : Nat → Bool := fun _ => true
+def carrierCapacity : Nat → Bool := fun _ => true
 
-private def carrierContext : Nat → Bool := fun _ => true
+def carrierContext : Nat → Bool := fun _ => true
 
 private theorem carrierDiscovery_shift :
     DiscoveryNatural carrierDiscovery carrierDiscovery id addressShift addressShift addressShift
@@ -5145,10 +5150,10 @@ theorem run_readback {Context Output : Type} {readers : Nat}
         mapProducer readback (run indexedStep capture capacity compatible ticks state).2) :=
   run_mapProducer readback indexedStep flatStep step_readback capture capacity compatible ticks state
 
-private def sample : Checked Nat Nat 1 :=
+def sample : Checked Nat Nat 1 :=
   ⟨⟨#[7, 7], ⟨41, 0, 2, true⟩, fun _ => some 0⟩, by constructor <;> decide⟩
 
-private def staged : Configuration (Checked Nat Nat 1) (Nat × Nat) (Nat × Nat)
+def staged : Configuration (Checked Nat Nat 1) (Nat × Nat) (Nat × Nat)
     Nat Nat Empty Empty 2 :=
   (pump indexedStep some (fun _ => true) (fun _ => true) (initial sample 0 2)).2
 
@@ -5426,7 +5431,9 @@ open Mettapedia.Machines.ExecutionHistoryReadout
 inductive HistoryOccurrence (clients : Nat) where
   | admission (position : Nat)
   | delivery (client : Fin clients) (position : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.ProducerOccurrenceLog.HistoryOccurrence
 
 def admissionOccurrence (position : Nat) : HistoryOccurrence clients :=
   .admission position
@@ -5925,7 +5932,7 @@ bound arbitrary callback work, physical instructions or external services.
 
 namespace Accounting
 
-open _root_.CategoryTheory Mettapedia.Effects Mettapedia.GSLT.Contracts.Accounts
+open _root_.CategoryTheory Mettapedia.Effects Mettapedia.CategoryTheory.PathAccounts
 
 variable {Producer Borrowed Stored Context Output Effect Handoff : Type}
 variable {clients : Nat}
@@ -12122,16 +12129,16 @@ theorem finite_zero_and_unmetered_are_distinct :
   change (5 : ℤ) ≤ 0 at funded
   omega
 
-private def trancheBank : Ledger Nat := ⟨Finsupp.single 0 7, 0⟩
-private def trancheGrant : Ledger Nat := reserved 0 1 (by decide) trancheBank 5
-private def tranchePrefix :=
+def trancheBank : Ledger Nat := ⟨Finsupp.single 0 7, 0⟩
+def trancheGrant : Ledger Nat := reserved 0 1 (by decide) trancheBank 5
+def tranchePrefix :=
   advance (Lease.provider M price 1) C (Lease.price M price 1) 2
     (Lease.attachPacket C M price 1 trancheGrant start)
-private def trancheUsed : Ledger Nat := Lease.ledgerOf C M price 1 tranchePrefix.2
-private def trancheCut := (Lease.forget M price 1).outcome C tranchePrefix.2
-private def trancheMove : Transfer Nat := ⟨0, 1, by decide, 2⟩
-private def trancheFunded : Ledger Nat := trancheMove.apply trancheUsed
-private def trancheTail :=
+def trancheUsed : Ledger Nat := Lease.ledgerOf C M price 1 tranchePrefix.2
+def trancheCut := (Lease.forget M price 1).outcome C tranchePrefix.2
+def trancheMove : Transfer Nat := ⟨0, 1, by decide, 2⟩
+def trancheFunded : Ledger Nat := trancheMove.apply trancheUsed
+def trancheTail :=
   resume (Lease.provider M price 1) C (Lease.price M price 1) 3
     (tranchePrefix.1, Lease.attachOutcome C M price 1 trancheFunded trancheCut)
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingUniversalProperty
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificateSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingUniversalProperty
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificateSubstitution
 
 /-!
 # Classifying images of retained generated certificates
@@ -12,6 +14,9 @@ qualified logical and primitive-preserving model map, after the earned context
 and annotation comparisons. A program interface substitutes this full section;
 it does not erase the supplied proof tree or infer a guest typing judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

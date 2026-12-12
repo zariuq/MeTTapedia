@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeRecursiveExtensionalCompiler
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceQualifiedExtensionalSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeRecursiveExtensionalCompiler
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceQualifiedExtensionalSemantics
 
 /-!
 # Trace correctness of recursive qualified HOL compilation
@@ -10,6 +12,9 @@ and their exact output terms inhabit the compositional qualified trace
 judgment.  In particular, an extensional proof may occur below implication,
 quantification, equality transport, or another extensional rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

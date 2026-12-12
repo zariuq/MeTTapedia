@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.KernelCommit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.KernelCommit
 
 /-!
 # The `full-of` check: a step rechecks every space an absence scanned
@@ -75,6 +77,9 @@ right), the walk of `(absent (read &plain $x))` finds the plain space empty at r
 * **whole-space revisions**: a moved revision refuses the step even when the write was undone and
   the absence still holds (`undone_write_refused`); the check is safe, not exact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

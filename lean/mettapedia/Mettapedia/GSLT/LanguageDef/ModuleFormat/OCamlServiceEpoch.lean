@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveEpoch
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveEpoch
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
 
 /-! Each source-authorized service extension preserves the same combined
 provider meaning and actual admission invariant. Both service families
 retain all earlier row positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

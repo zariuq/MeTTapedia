@@ -1,0 +1,3 @@
+; Compute the weakest precondition by substituting the RHS into the postcondition.
+(show assigned (triple (= (+ (get 0) 1) 3)
+                       (assign 1 (+ (get 0) 1)) (= (get 1) 3)) assignment)

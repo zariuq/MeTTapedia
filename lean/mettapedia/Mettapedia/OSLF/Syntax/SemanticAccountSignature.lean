@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
-import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+public import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
 
 /-!
 # A semantic account operator over a full binding signature
@@ -13,6 +15,9 @@ Substitution still carries the entire mixed environment beneath every original
 binder. This construction supplies a semantic presentation, not a language
 transformer or an operational account implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

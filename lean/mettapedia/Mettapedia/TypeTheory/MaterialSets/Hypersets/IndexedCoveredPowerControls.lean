@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctorControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctorControls
 
 /-!
 # Infinite future controls for the parameter-supported power
@@ -13,6 +15,9 @@ A predicate with an empty present part can admit an incorrectly indexed
 argument later. It satisfies every present support test but cannot form an
 indexed power element. Thus the whole-future support law is necessary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

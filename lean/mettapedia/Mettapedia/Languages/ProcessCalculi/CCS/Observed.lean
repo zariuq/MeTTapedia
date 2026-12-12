@@ -1,8 +1,19 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
-import Mettapedia.GSLT.LanguageDef.Interaction.ObserverStrength
-import Mettapedia.GSLT.LanguageDef.Interaction.StrengthInstances
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+module
 
+public import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
+import all Mettapedia.Languages.ProcessCalculi.CCS.Interaction
+public import Mettapedia.GSLT.LanguageDef.Interaction.ObserverStrength
+import all Mettapedia.GSLT.LanguageDef.Interaction.ObserverStrength
+public import Mettapedia.GSLT.LanguageDef.Interaction.StrengthInstances
+import all Mettapedia.GSLT.LanguageDef.Interaction.StrengthInstances
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+import all Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
 /-!
 # CCS with an observer that opens the action prefix
 
@@ -15,6 +26,9 @@ reaction.
 Neither CCS nor the extension has every rule's left side literally a cut; the extension's base rules are headed by
 parallel composition, by the sum, or by one of the adjoined formers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

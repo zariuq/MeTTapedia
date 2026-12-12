@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LayoutKinds
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutKinds
 
 /-!
 # Layout accessors as C expressions
@@ -22,6 +24,8 @@ every well-formed layout, what each accessor computes:
 - `eval_set`: writing one field of a single-case word, `LayoutAlgebra.set`;
 - the kind accessors: `derive` in steps, and the operations of `LayoutKinds`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

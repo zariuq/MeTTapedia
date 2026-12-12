@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.UniversalGrammarCore
-import Mettapedia.Languages.GF.OSLFToNTT
+module
+
+public import Mettapedia.Languages.GF.UniversalGrammarCore
+public import Mettapedia.Languages.GF.OSLFToNTT
 
 /-!
 # Selected Weakest UG Core
@@ -14,6 +16,9 @@ so it factors through the selected core quotient.
 This avoids the vacuity of defining “semantics-preserving” by already assuming
 factorization through `semanticCore`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.UGCoreSelected
 

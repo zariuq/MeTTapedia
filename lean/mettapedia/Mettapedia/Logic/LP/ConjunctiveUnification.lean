@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.TotalUnification
-import Mettapedia.Logic.LP.StandardizeApart
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
+public import Mettapedia.Logic.LP.StandardizeApart
 
 /-!
 # A conjunction of patterns as one unification problem
@@ -45,6 +47,8 @@ instead of each leg using its own copy, constrains both legs at once and loses
 the solution the copies have (`Controls.copies_unifiable`,
 `Controls.shared_not_unifiable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalAlignment
 
 /-!
 # Certified boundary views of reached Cost plans
@@ -9,6 +11,9 @@ certified boundary entry.  This module exposes that entry through the generic
 semantic consumers without making the two boundary syntaxes share a fake
 constructor.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

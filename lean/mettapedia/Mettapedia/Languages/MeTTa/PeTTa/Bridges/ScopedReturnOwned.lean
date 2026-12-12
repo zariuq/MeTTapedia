@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnActive
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnActive
 
 /-!
 # Return preservation of the maintained owned surface step
@@ -7,6 +9,9 @@ The macro adapters are checked against their actual computed source actions.
 The raw dispatcher is used only in its genuine fallthrough branch, where
 the local source theorem's phase conditions have already been earned.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

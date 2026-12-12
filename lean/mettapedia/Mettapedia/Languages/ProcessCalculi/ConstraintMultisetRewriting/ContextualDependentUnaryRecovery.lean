@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryScope
 
 /-!
 # Normalization and extraction forced by a two-argument equation
@@ -9,6 +11,8 @@ fresh arguments transports to the normal body, which must lie in the outer
 scope. Successful normalization therefore yields a typed outer value solving
 the original body, with no additional inversion or checker failure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

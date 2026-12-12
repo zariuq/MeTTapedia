@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RadixDigitAdditionCorrectness
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
+module
 
+public import Mettapedia.GSLT.LanguageDef.RadixDigitAdditionCorrectness
+import all Mettapedia.GSLT.LanguageDef.RadixDigitAdditionCorrectness
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
+import all Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
 /-!
 # Universal loop facts for the radix-digit multiplication program
 
@@ -9,6 +12,9 @@ The target program is the fixed grade-school loop from
 closed DA presentation.  The results below keep the table-row receipts and
 source-rule origins in the target execution trace.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RadixDigitMultiplicationCorrectness
 

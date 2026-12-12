@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStagedSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStagedSemantics
 
 /-!
 # SWI-PeTTa: the logical update view at call grain
@@ -36,6 +38,9 @@ table are established here and in the neighbouring files:
 * definition: a translation kept from its definition stays as it was when its
   reads change (`Controls.late_definition_by_grain`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,7 +113,7 @@ theorem every_call_is_live (store : World → Key → Fact) (world : World)
 namespace Controls
 
 /-- Whether the callee has an equation decides between a call and data. -/
-private def callOrData : Program Unit Bool Bool := .read () .pure
+def callOrData : Program Unit Bool Bool := .read () .pure
 
 /-- `(= (late_caller) (late_callee 1))` is translated before `late_callee` has
 an equation. A translation kept from its definition still reads data after the

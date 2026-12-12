@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionMajorant
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionMajorant
 
 /-!
 # Extraction majorant regression checks
@@ -9,6 +11,8 @@ reading) and the majorant-norm repair (truncation contractive, tail gains
 `(r1/r0)^(D+1)`, RG-scaled tail bounded by `irrelevantScale`).  Axiom audits
 are guarded so any future `sorry` or extra axiom fails the build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

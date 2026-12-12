@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
 
 /-!
 # An explicit equation view of HE's ready-call frontier
@@ -11,6 +13,9 @@ frontier. The selected representative is retained with the ordered
 work: HE's continuation will unify each fresh pattern with that
 representative. Neither an expected type nor a capture is quotiented.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

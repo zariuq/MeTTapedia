@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedSlotJoin
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStickyPublicationTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedSlotJoin
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStickyPublicationTrace
 
 /-! # Complete demanded source program, SLOT join and publication audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

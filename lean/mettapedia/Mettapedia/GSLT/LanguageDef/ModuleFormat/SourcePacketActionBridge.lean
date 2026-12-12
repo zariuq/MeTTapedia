@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketEncoding
-import Mettapedia.GSLT.Parsing.SourcePacketActions
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketEncoding
+public import Mettapedia.GSLT.Parsing.SourcePacketActions
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
 
 /-! The exported constructor actions produce the same ordered packet data
 used by source-certificate reconstruction. Slot selection is explicit. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

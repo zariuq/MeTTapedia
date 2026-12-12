@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusSemantics
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusSemantics
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Combined settings and checked evidence-calculus proof templates
@@ -9,6 +11,9 @@ four model carriers. Open proof templates retain externally supplied contracts
 and observations. The checker controls below distinguish legitimate chaining
 from attempts to use likelihoods as counts or count readouts as frequencies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Contracts.DialectProfileComposition
-import Mettapedia.GSLT.Contracts.LiveTheoryProjections
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
-import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
-import Mettapedia.GSLT.Contracts.GroundAliasUnion
-import Mettapedia.GSLT.LanguageDef.LiveModuleSteps
+module
+
+public import Mettapedia.GSLT.Contracts.DialectProfileComposition
+public import Mettapedia.GSLT.Contracts.LiveTheoryProjections
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
+public import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
+public import Mettapedia.GSLT.Contracts.GroundAliasUnion
+public import Mettapedia.GSLT.LanguageDef.LiveModuleSteps
 
 /-! # Reading a live space as a theory
 
@@ -13,6 +15,9 @@ read footprints; they need not use the same algorithm or ask the same
 questions. To carry it to another profile, check its effective answers.
 These are read-only results, not authority to repeat an effect. No default
 realization or equation theory is selected here. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LiveSpaceTheory
 

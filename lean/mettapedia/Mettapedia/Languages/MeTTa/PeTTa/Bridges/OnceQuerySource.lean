@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ConstantQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ConstantQuerySource
 
 /-!
 # First-query evidence at the scoped source invocation
@@ -13,6 +15,9 @@ open-fact runtime conformance and source operand preparation are not inferred
 from this boundary theorem. Row-probe costs and its five control inspections
 are deliberately not identified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

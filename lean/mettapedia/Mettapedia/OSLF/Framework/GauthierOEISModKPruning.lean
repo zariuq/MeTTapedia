@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GauthierOEISPruningSoundness
+module
+
+public import Mettapedia.OSLF.Framework.GauthierOEISPruningSoundness
 
 /-!
 # Gauthier OEIS Mod-k Residue Pruning
@@ -7,6 +9,9 @@ This file adds a certified residue abstraction for the Gauthier OEIS E1
 evaluator.  The modulus is configurable; the `k = 2` instance is the parity
 base case, while larger `k` refine search pruning with more residue classes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GauthierOEISModKPruning
 

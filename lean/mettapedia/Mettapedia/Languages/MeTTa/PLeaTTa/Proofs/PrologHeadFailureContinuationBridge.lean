@@ -8,10 +8,15 @@ Trusted boundary: none
 Main exports:
   RepresentativeRetainedCallFrontier.afterHeadFailure
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationFailureBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeProductActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationFailureBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeProductActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologHeadFailureContinuationBridge
 

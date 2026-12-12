@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedUniverseClosure
-import Mettapedia.SetTheory.OpenTower.InternalTower
-import Foundation.FirstOrder.SetTheory.Basic
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedUniverseClosure
+public import Mettapedia.SetTheory.OpenTower.InternalTower
+public import Foundation.FirstOrder.SetTheory.Basic
 
 /-!
 # The external tower: one level of `ZFSet` inside the next
@@ -44,6 +46,8 @@ The embedding, its injectivity and its preservation of membership are free of ch
 image set `carrierCode` uses Mathlib's `ZFSet.range`, and its closure uses replacement, both
 of which depend on choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

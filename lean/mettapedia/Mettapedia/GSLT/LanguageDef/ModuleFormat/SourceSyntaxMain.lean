@@ -1,10 +1,15 @@
-import Lean
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxCommand
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Lean
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxCommand
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 
 /-! A compiled entry point for module-driven source syntax I/O. Module
 loading uses the existing reader and elaborator; all operations call the
 same checked source interface as an interpreted driver. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxMain
 

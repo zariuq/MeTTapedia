@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
-import Mettapedia.Languages.HOLLight.SourceProfileModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceDisjunction
+module
+
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+public import Mettapedia.Languages.HOLLight.SourceDisjunction
+
+@[expose] public section
 
 /-!
 # Reading finite native record clauses in their received source model

@@ -1,4 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+
+import all Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+public section
 
 /-!
 # Source-formula validation in ordinary MM2
@@ -290,7 +298,7 @@ private def lookupTemplate (owner key request candidate frontier : Atom) :
     [.symbol "mm-source-keyed-object-lookup", owner, key, request,
       candidate, objectRootKey, frontier]
 
-private def typecodeLookupKey : Atom :=
+protected def typecodeLookupKey : Atom :=
   .symbol "mm-source-formula-typecode-lookup"
 
 private def bodyConstantLookupKey : Atom :=
@@ -316,7 +324,7 @@ private def missingTemplate (owner request candidate : Atom) : Atom :=
     [.symbol "mm-source-object-missing", owner, request, candidate]
 
 private def globalTypecodeLookupTemplate : Atom :=
-  lookupTemplate (.var "source") typecodeLookupKey typecodeControlTemplate
+  lookupTemplate (.var "source") MM2SourceFormulaValidation.typecodeLookupKey typecodeControlTemplate
     typecodeTemplate (.var "global-frontier")
 
 private def globalBodyLookupTemplate (key control candidate : Atom) : Atom :=
@@ -741,6 +749,16 @@ def formulaValidationRules : List Atom :=
    validationSymbolMoreVariableRule,
    validationSymbolLastRule, validationSymbolShapeFaultRule]
 
+/-- No formula-validation rule is a normal body cursor. -/
+theorem formulaValidationRules_no_normal_body_carrier :
+    formulaValidationRules.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No formula-validation rule contains a variable-headed expression. -/
+theorem formulaValidationRules_fixedExpressionHeads :
+    formulaValidationRules.all fixedExpressionHeads = true := by
+  decide +kernel
+
 def formulaValidationDirectives : List SourceExecFact :=
   [validationStartDirective, validationMalformedRequestDirective,
    validationTypecodeConstantDirective, validationTypecodeVariableDirective,
@@ -788,11 +806,11 @@ private structure MissingContinuation where
   rule : Atom
 
 private def formulaValidationFoundContinuations : List FoundContinuation :=
-  [{ key := typecodeLookupKey, kind := .constant,
+  [{ key := MM2SourceFormulaValidation.typecodeLookupKey, kind := .constant,
       rule := validationTypecodeConstantRule },
-   { key := typecodeLookupKey, kind := .variable,
+   { key := MM2SourceFormulaValidation.typecodeLookupKey, kind := .variable,
       rule := validationTypecodeVariableRule },
-   { key := typecodeLookupKey, kind := .label,
+   { key := MM2SourceFormulaValidation.typecodeLookupKey, kind := .label,
       rule := validationTypecodeLabelRule },
    { key := bodyConstantLookupKey, kind := .constant,
       rule := validationBodyConstantRule },
@@ -815,7 +833,7 @@ private def formulaValidationFoundContinuations : List FoundContinuation :=
 
 private def formulaValidationMissingContinuations :
     List MissingContinuation :=
-  [{ key := typecodeLookupKey, rule := validationTypecodeMissingRule },
+  [{ key := MM2SourceFormulaValidation.typecodeLookupKey, rule := validationTypecodeMissingRule },
    { key := bodyConstantLookupKey, rule := validationBodyMissingRule },
    { key := bodyVariableLookupKey, rule := validationBodyMissingRule },
    { key := activeVariableLookupKey, rule := validationActiveMissingRule }]
@@ -862,96 +880,96 @@ private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
 private def fixtureName (name : String) (start stop : Nat) : LocatedName :=
   { span := fixtureSpan start stop, name }
 
-private def fixtureOwner : Atom := .symbol "formula-validation-source"
-private def fixtureValidationKey : Atom :=
+protected def fixtureOwner : Atom := .symbol "formula-validation-source"
+protected def fixtureValidationKey : Atom :=
   .symbol "formula-validation-caller"
-private def fixtureTypecode : LocatedName := fixtureName "wff" 0 3
+protected def fixtureTypecode : LocatedName := fixtureName "wff" 0 3
 private def fixtureVariable : LocatedName := fixtureName "x" 4 5
-private def fixtureBody : List LocatedName := [fixtureVariable]
+protected def fixtureBody : List LocatedName := [fixtureVariable]
 private def fixtureFormula : ConstantHeadedFormula :=
   { typecode := "wff", body := [.var "x"] }
 private def fixtureFormulaAtom : Atom := formulaAtom fixtureFormula
 private def fixtureGlobalEntries : List ObjectOccurrence :=
-  [{ kind := .constant, occurrence := fixtureTypecode },
+  [{ kind := .constant, occurrence := MM2SourceFormulaValidation.fixtureTypecode },
    { kind := .variable, occurrence := fixtureVariable }]
 private def fixtureActiveEntries : List ObjectOccurrence :=
   [activeOccurrenceEntry fixtureVariable]
-private def fixtureGlobalFrontier : Atom :=
+protected def fixtureGlobalFrontier : Atom :=
   objectFrontierKey fixtureGlobalEntries
 private def fixtureActiveFrontier : Atom :=
   objectFrontierKey fixtureActiveEntries
 private def fixtureRequest : Atom :=
-  formulaValidationRequestAtom fixtureOwner 0 fixtureValidationKey
-    fixtureTypecode fixtureBody fixtureFormulaAtom
+  formulaValidationRequestAtom MM2SourceFormulaValidation.fixtureOwner 0 MM2SourceFormulaValidation.fixtureValidationKey
+    MM2SourceFormulaValidation.fixtureTypecode MM2SourceFormulaValidation.fixtureBody fixtureFormulaAtom
 
-private def fixtureTypecodeControl : Atom :=
-  formulaTypecodeControlAtom fixtureOwner 0 fixtureValidationKey
-    fixtureTypecode fixtureBody fixtureFormulaAtom fixtureGlobalFrontier
+protected def fixtureTypecodeControl : Atom :=
+  formulaTypecodeControlAtom MM2SourceFormulaValidation.fixtureOwner 0 MM2SourceFormulaValidation.fixtureValidationKey
+    MM2SourceFormulaValidation.fixtureTypecode MM2SourceFormulaValidation.fixtureBody fixtureFormulaAtom MM2SourceFormulaValidation.fixtureGlobalFrontier
     fixtureActiveFrontier
 
-private def fixtureBodyControl : Atom :=
-  formulaBodyControlAtom fixtureOwner 0 fixtureValidationKey fixtureTypecode
-    fixtureBody fixtureFormulaAtom fixtureVariable []
+protected def fixtureBodyControl : Atom :=
+  formulaBodyControlAtom MM2SourceFormulaValidation.fixtureOwner 0 MM2SourceFormulaValidation.fixtureValidationKey MM2SourceFormulaValidation.fixtureTypecode
+    MM2SourceFormulaValidation.fixtureBody fixtureFormulaAtom fixtureVariable []
     (runtimeSymAtom (.var "x")) (.expression [.symbol "mm-nil"])
-    fixtureGlobalFrontier fixtureActiveFrontier
+    MM2SourceFormulaValidation.fixtureGlobalFrontier fixtureActiveFrontier
 
-private def startCanaryAtoms : List Atom :=
+protected def startCanaryAtoms : List Atom :=
   [validationStartRule, fixtureRequest,
-   objectFrontierAtom fixtureOwner fixtureGlobalFrontier,
-   objectFrontierAtom (activeVariableLedgerOwner fixtureOwner)
+   objectFrontierAtom MM2SourceFormulaValidation.fixtureOwner MM2SourceFormulaValidation.fixtureGlobalFrontier,
+   objectFrontierAtom (activeVariableLedgerOwner MM2SourceFormulaValidation.fixtureOwner)
      fixtureActiveFrontier]
 
-private def startCanarySpace : Space := startCanaryAtoms.toFinset
+protected def startCanarySpace : Space := MM2SourceFormulaValidation.startCanaryAtoms.toFinset
 
-private theorem startCanaryAtoms_nodup : startCanaryAtoms.Nodup := by
+private theorem startCanaryAtoms_nodup : MM2SourceFormulaValidation.startCanaryAtoms.Nodup := by
   decide +kernel
 
 private theorem startCanaryAtoms_supported :
-    cSupportedSourceExecFacts startCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceFormulaValidation.startCanaryAtoms =
       [validationStartDirective] := by
   rfl
 
 theorem startCanary_selects_directive :
-    selectNextScheduled (supportedSourceExecFactsOfSpace startCanarySpace) =
+    selectNextScheduled (supportedSourceExecFactsOfSpace MM2SourceFormulaValidation.startCanarySpace) =
       some validationStartDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
+    MM2SourceFormulaValidation.startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
     startCanaryAtoms_supported
 
 theorem startCanary_inhabits_target_native_type :
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
-      (reflectiveSourceExecGSLT .leaveInert)).satisfies startCanarySpace
+      (reflectiveSourceExecGSLT .leaveInert)).satisfies MM2SourceFormulaValidation.startCanarySpace
       (reflectiveSourceExecExactTargetNativeType
-        (fireReflectiveSourceExecFact startCanarySpace
+        (fireReflectiveSourceExecFact MM2SourceFormulaValidation.startCanarySpace
           validationStartDirective)).pred := by
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected startCanary_selects_directive)
 
 private theorem startCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact startCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceFormulaValidation.startCanaryAtoms
         validationStartDirective).toFinset =
-      fireReflectiveSourceExecFact startCanarySpace
+      fireReflectiveSourceExecFact MM2SourceFormulaValidation.startCanarySpace
         validationStartDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
+    MM2SourceFormulaValidation.startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationStartDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      startCanaryAtoms validationStartDirective startCanaryAtoms_nodup)
+      MM2SourceFormulaValidation.startCanaryAtoms validationStartDirective startCanaryAtoms_nodup)
 
 theorem startCanary_emits_exact_typecode_lookup :
-    keyedLookupAtom fixtureOwner typecodeLookupKey fixtureTypecodeControl
-        fixtureTypecode
-        objectRootKey fixtureGlobalFrontier ∈
-      fireReflectiveSourceExecFact startCanarySpace
+    keyedLookupAtom MM2SourceFormulaValidation.fixtureOwner MM2SourceFormulaValidation.typecodeLookupKey MM2SourceFormulaValidation.fixtureTypecodeControl
+        MM2SourceFormulaValidation.fixtureTypecode
+        objectRootKey MM2SourceFormulaValidation.fixtureGlobalFrontier ∈
+      fireReflectiveSourceExecFact MM2SourceFormulaValidation.startCanarySpace
         validationStartDirective := by
   rw [← startCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
 
 private def activeFoundCanaryAtoms : List Atom :=
   [validationActiveVariableRule,
-   lookupFoundAtom (activeVariableLedgerOwner fixtureOwner)
-     fixtureBodyControl fixtureVariable (activeOccurrenceEntry fixtureVariable),
+   lookupFoundAtom (activeVariableLedgerOwner MM2SourceFormulaValidation.fixtureOwner)
+     MM2SourceFormulaValidation.fixtureBodyControl fixtureVariable (activeOccurrenceEntry fixtureVariable),
    formulaValidationRuleCaptureRow "symbol-more-constant"
      validationSymbolMoreConstantRule,
    formulaValidationRuleCaptureRow "symbol-more-variable"
@@ -960,7 +978,7 @@ private def activeFoundCanaryAtoms : List Atom :=
    formulaValidationRuleCaptureRow "symbol-shape-fault"
      validationSymbolShapeFaultRule]
 
-private def activeFoundCanarySpace : Space := activeFoundCanaryAtoms.toFinset
+protected def activeFoundCanarySpace : Space := activeFoundCanaryAtoms.toFinset
 
 private theorem activeFoundCanaryAtoms_nodup :
     activeFoundCanaryAtoms.Nodup := by decide +kernel
@@ -968,7 +986,7 @@ private theorem activeFoundCanaryAtoms_nodup :
 private theorem activeFoundCanary_fire_agreement :
     (cFireReflectiveSourceExecFact activeFoundCanaryAtoms
         validationActiveVariableDirective).toFinset =
-      fireReflectiveSourceExecFact activeFoundCanarySpace
+      fireReflectiveSourceExecFact MM2SourceFormulaValidation.activeFoundCanarySpace
         validationActiveVariableDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
     activeFoundCanaryAtoms validationActiveVariableDirective
@@ -980,30 +998,30 @@ private theorem activeFoundCanary_fire_agreement :
       activeFoundCanaryAtoms_nodup)
 
 theorem activeFoundCanary_validates_exact_tagged_occurrence :
-    formulaSymbolValidatedAtom fixtureBodyControl ∈
-      fireReflectiveSourceExecFact activeFoundCanarySpace
+    formulaSymbolValidatedAtom MM2SourceFormulaValidation.fixtureBodyControl ∈
+      fireReflectiveSourceExecFact MM2SourceFormulaValidation.activeFoundCanarySpace
         validationActiveVariableDirective := by
   rw [← activeFoundCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
 
 private def wrongTaggedFormula : ConstantHeadedFormula :=
   { typecode := "wff", body := [.const "x"] }
-private def wrongTaggedFormulaAtom : Atom := formulaAtom wrongTaggedFormula
+protected def wrongTaggedFormulaAtom : Atom := formulaAtom wrongTaggedFormula
 private def wrongTaggedControl : Atom :=
-  formulaBodyControlAtom fixtureOwner 0 fixtureValidationKey fixtureTypecode
-    fixtureBody wrongTaggedFormulaAtom fixtureVariable []
+  formulaBodyControlAtom MM2SourceFormulaValidation.fixtureOwner 0 MM2SourceFormulaValidation.fixtureValidationKey MM2SourceFormulaValidation.fixtureTypecode
+    MM2SourceFormulaValidation.fixtureBody MM2SourceFormulaValidation.wrongTaggedFormulaAtom fixtureVariable []
     (runtimeSymAtom (.const "x")) (.expression [.symbol "mm-nil"])
-    fixtureGlobalFrontier fixtureActiveFrontier
+    MM2SourceFormulaValidation.fixtureGlobalFrontier fixtureActiveFrontier
 
 private def wrongTagCanaryAtoms : List Atom :=
   [validationBodyVariableTagMismatchRule,
-   lookupFoundAtom fixtureOwner wrongTaggedControl fixtureVariable
+   lookupFoundAtom MM2SourceFormulaValidation.fixtureOwner wrongTaggedControl fixtureVariable
      { kind := .variable, occurrence := fixtureVariable },
    formulaValidationFaultContinuationRow
-     fixtureValidationKey
+     MM2SourceFormulaValidation.fixtureValidationKey
      validationMalformedRequestRule]
 
-private def wrongTagCanarySpace : Space := wrongTagCanaryAtoms.toFinset
+protected def wrongTagCanarySpace : Space := wrongTagCanaryAtoms.toFinset
 
 private theorem wrongTagCanaryAtoms_nodup :
     wrongTagCanaryAtoms.Nodup := by decide +kernel
@@ -1011,7 +1029,7 @@ private theorem wrongTagCanaryAtoms_nodup :
 private theorem wrongTagCanary_fire_agreement :
     (cFireReflectiveSourceExecFact wrongTagCanaryAtoms
         validationBodyVariableTagMismatchDirective).toFinset =
-      fireReflectiveSourceExecFact wrongTagCanarySpace
+      fireReflectiveSourceExecFact MM2SourceFormulaValidation.wrongTagCanarySpace
         validationBodyVariableTagMismatchDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
     wrongTagCanaryAtoms validationBodyVariableTagMismatchDirective
@@ -1024,14 +1042,14 @@ private theorem wrongTagCanary_fire_agreement :
       wrongTagCanaryAtoms_nodup)
 
 theorem wrongTagCanary_faults_without_completion :
-    formulaValidationFaultAtom fixtureOwner 0 fixtureValidationKey
-        fixtureTypecode fixtureBody wrongTaggedFormulaAtom
+    formulaValidationFaultAtom MM2SourceFormulaValidation.fixtureOwner 0 MM2SourceFormulaValidation.fixtureValidationKey
+        MM2SourceFormulaValidation.fixtureTypecode MM2SourceFormulaValidation.fixtureBody MM2SourceFormulaValidation.wrongTaggedFormulaAtom
         "body-tag-mismatch" ∈
-      fireReflectiveSourceExecFact wrongTagCanarySpace
+      fireReflectiveSourceExecFact MM2SourceFormulaValidation.wrongTagCanarySpace
         validationBodyVariableTagMismatchDirective /\
-    formulaValidationCompleteAtom fixtureOwner 0 fixtureValidationKey
-        fixtureTypecode fixtureBody wrongTaggedFormulaAtom ∉
-      fireReflectiveSourceExecFact wrongTagCanarySpace
+    formulaValidationCompleteAtom MM2SourceFormulaValidation.fixtureOwner 0 MM2SourceFormulaValidation.fixtureValidationKey
+        MM2SourceFormulaValidation.fixtureTypecode MM2SourceFormulaValidation.fixtureBody MM2SourceFormulaValidation.wrongTaggedFormulaAtom ∉
+      fireReflectiveSourceExecFact MM2SourceFormulaValidation.wrongTagCanarySpace
         validationBodyVariableTagMismatchDirective := by
   rw [← wrongTagCanary_fire_agreement]
   decide +kernel
@@ -1040,10 +1058,10 @@ theorem wrongTagCanary_faults_without_completion :
 is classified by the OSLF-derived native type of the reflective execution
 GSLT. -/
 def startCanary_oslf_native_trace :
-    ReflectiveNativeTypeTrace .leaveInert 1 startCanaryAtoms
-      (cReflectiveSourceWorkQueueRunN .leaveInert 1 startCanaryAtoms).1 :=
+    ReflectiveNativeTypeTrace .leaveInert 1 MM2SourceFormulaValidation.startCanaryAtoms
+      (cReflectiveSourceWorkQueueRunN .leaveInert 1 MM2SourceFormulaValidation.startCanaryAtoms).1 :=
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 1
-    startCanaryAtoms
+    MM2SourceFormulaValidation.startCanaryAtoms
 
 section AxiomAudit
 

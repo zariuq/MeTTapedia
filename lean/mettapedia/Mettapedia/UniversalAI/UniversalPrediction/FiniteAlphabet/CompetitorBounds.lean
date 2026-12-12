@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
 
 /-!
 # Competitor Bounds (Finite Alphabet): Hook B meets M₂
@@ -14,6 +16,8 @@ It packages the key composition step:
 Here we keep the bound in the generic `log(1/c)` form, since the finite-alphabet development
 currently exposes the dominance constant as an explicit code weight (rather than a `Kpf`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet
 

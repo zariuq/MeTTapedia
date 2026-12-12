@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.StepConnection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.StepConnection
 
 /-!
 # Solved answers fix exactly the solutions: principality as an equalizer
@@ -20,6 +22,8 @@ Positive control: `X par ≐ arr (V par) gnd`, whose solutions are exactly the a
 `X = arr V gnd`. Negative control: the identity assignment does not solve it, and it is not fixed by
 the answer (`identity_not_fixed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

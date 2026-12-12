@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BeliefFunctions.Basic
-import Mettapedia.ProbabilityTheory.BeliefFunctions.IncidenceExecution
+module
+
+public import Mettapedia.ProbabilityTheory.BeliefFunctions.Basic
+public import Mettapedia.ProbabilityTheory.BeliefFunctions.IncidenceExecution
 
 /-!
 # Dempster-Shafer Belief Functions

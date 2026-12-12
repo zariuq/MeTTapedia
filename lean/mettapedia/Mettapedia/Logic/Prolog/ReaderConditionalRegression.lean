@@ -1,4 +1,10 @@
-import Mettapedia.Logic.Prolog.ReaderConditional
+module
+
+public import Mettapedia.Logic.Prolog.ReaderConditional
+public meta import Mettapedia.Logic.Prolog.ReaderConditional
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderConditionalRegression
 
@@ -10,10 +16,10 @@ inductive ProfileError where
   | unknown
 deriving DecidableEq, Repr
 
-private def emptyImports : ReaderDirective.ImportProfile Unit :=
+def emptyImports : ReaderDirective.ImportProfile Unit :=
   fun _ => .ok []
 
-private def profile : ReaderConditional.ConditionProfile ProfileError
+def profile : ReaderConditional.ConditionProfile ProfileError
   | .call atom =>
       match atom.symbol.name, List.ofFn atom.args with
       | "on", [] => .ok true
@@ -22,11 +28,11 @@ private def profile : ReaderConditional.ConditionProfile ProfileError
       | _, _ => .error .unknown
   | _ => .error .unknown
 
-private def clauseName? : ReaderSource.Form -> Option String
+def clauseName? : ReaderSource.Form -> Option String
   | .clause clause => some clause.head.symbol.name
   | _ => none
 
-private def loadedClauseNames (source : String) : Option (List String) :=
+def loadedClauseNames (source : String) : Option (List String) :=
   match ReaderConditional.loadSourceWith profile
       (ReaderDirective.effectWith emptyImports) defaults source with
   | .ok loaded => some (loaded.forms.filterMap clauseName?)

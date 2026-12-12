@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
 
 /-!
 # Matched-frame canonicality boundary canary
@@ -11,6 +13,9 @@ ambient support.  Those supports are part of the semantic atom key, so the
 two occurrences receive distinct common names even though their restored
 values agree.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

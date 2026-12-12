@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
-import Mettapedia.GSLT.Compilation.EvaluationAddressedSource
-import Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
-import Mettapedia.GSLT.Compilation.EvaluationCapturePorts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedSource
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
+public import Mettapedia.GSLT.Compilation.EvaluationCapturePorts
 
 /-! # Exact output words for local replacements at a typed cut -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Mettapedia.OSLF.Binding Mettapedia.OSLF.MeTTaIL

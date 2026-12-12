@@ -1,5 +1,8 @@
-import Mettapedia.Algebra.Collections.Unification
-import Mettapedia.Algebra.Collections.FlatElementEncoding
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Algebra.Collections.Unification
+public import Mettapedia.Algebra.Collections.FlatElementEncoding
 
 /-!
 # Symbolic unifier families for two flat bags with independent rests
@@ -12,6 +15,8 @@ are typed separately from element variables; repeated element variables are
 preserved. This is not arbitrary nested associative-commutative unification.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algebra.Collections.FlatBagUnifiers
@@ -22,7 +27,8 @@ open Unification (matchings flat_bag_unify_iff)
 inductive RestSlot where
   | left
   | right
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.Collections.FlatBagUnifiers.RestSlot
 
 @[ext] structure Answer (A X : Type*) where
   elements : X → Element A X

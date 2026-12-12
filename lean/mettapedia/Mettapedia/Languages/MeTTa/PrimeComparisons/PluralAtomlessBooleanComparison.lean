@@ -1,6 +1,50 @@
-import Mettapedia.GSLT.LanguageDef.AtomlessBooleanEquationalEmbedding
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.AtomlessBooleanEquationalEmbedding
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison
+
+public meta import Mettapedia.GSLT.LanguageDef.AtomlessBooleanEquationalEmbedding
+import all Mettapedia.GSLT.LanguageDef.AtomlessBooleanEquationalEmbedding
+public meta import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+import all Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public meta import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison
+import all Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Atomless first-order semantics in the candidate comparison
@@ -36,16 +80,16 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceDepende
 
 universe u v
 
-private abbrev priorTheory :=
+abbrev priorTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.theory.{u, v}
 
-private abbrev priorContract :=
+abbrev priorContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.contract.{u, v}
 
-private abbrev atomlessTheory :=
+abbrev atomlessTheory :=
   Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderAuthority.theory
 
-private abbrev atomlessContract :=
+abbrev atomlessContract :=
   Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderAuthority.contract
 
 /-- The established candidate/Boolean waist or the richer atomless first-order
@@ -53,24 +97,24 @@ authority. -/
 abbrev Kind := Sum
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.Kind Unit
 
-def structuralDTTKind : Kind :=
+@[expose] def structuralDTTKind : Kind :=
   .inl
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.structuralDTTKind
 
-def selectedDependentPiKind : Kind :=
+@[expose] def selectedDependentPiKind : Kind :=
   .inl
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.selectedDependentPiKind
 
-def booleanIdentityKind (arity : Nat) : Kind :=
+@[expose] def booleanIdentityKind (arity : Nat) : Kind :=
   .inl
     (Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.booleanIdentityKind
       arity)
 
-def atomlessBooleanKind : Kind := .inr ()
+@[expose] def atomlessBooleanKind : Kind := .inr ()
 
-def theory := Coproduct.theory priorTheory.{u, v} atomlessTheory
+@[expose] def theory := Coproduct.theory priorTheory.{u, v} atomlessTheory
 
-def contract :=
+@[expose] def contract :=
   Coproduct.contract priorTheory.{u, v} atomlessTheory priorContract.{u, v}
     atomlessContract
 
@@ -78,7 +122,7 @@ def priorInclusion :=
   Coproduct.leftInclusion priorTheory.{u, v} atomlessTheory priorContract.{u, v}
     atomlessContract
 
-def atomlessInclusion :=
+@[expose] def atomlessInclusion :=
   Coproduct.rightInclusion priorTheory.{u, v} atomlessTheory priorContract.{u, v}
     atomlessContract
 
@@ -191,3 +235,5 @@ end Canary
 #print axioms Canary.equational_authority_does_not_collapse_into_direct_decision
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
-import Mettapedia.Logic.HOL.OrderedConstructorSelectedExistence
-import Mettapedia.GSLT.LanguageDef.DirectPositionSelectionControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
+public import Mettapedia.Logic.HOL.OrderedConstructorSelectedExistence
+public import Mettapedia.GSLT.LanguageDef.DirectPositionSelectionControls
 
 /-!
 # Source index beta and selected existential child controls
@@ -11,6 +13,9 @@ produce retained beta evidence. A wrong outer/inner index is refused in the
 independent natural model. The admitted Cons example uses generated source
 selection and retains child evidence under that same existential slot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

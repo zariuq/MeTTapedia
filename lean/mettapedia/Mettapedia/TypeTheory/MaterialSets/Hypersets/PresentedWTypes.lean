@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeOperations
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeOperations
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
 
 /-!
 # Same-bound material W formation from constructed term graphs
@@ -12,6 +14,8 @@ Bounded shape and child readout, followed by accessibility recursion, constructs
 the inverse without selecting an encoding witness. Position labels retain
 every branch address, including arbitrarily large position carriers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

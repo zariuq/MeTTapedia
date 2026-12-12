@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # The first HE-to-candidate Data translation kernel
@@ -13,6 +15,9 @@ argument is held or evaluated.
 The syntax map is hygienic by construction: it translates constructor heads
 only.  Bound indices and free metavariable names are fixed pointwise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

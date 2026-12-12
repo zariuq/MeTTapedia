@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitOccurrenceReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ExecutableBudgetAcceptance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitOccurrenceReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ExecutableBudgetAcceptance
 
 /-!
 # Exact occurrence accounting for admitted finite execution
@@ -15,6 +17,9 @@ The chronological entry readout agrees with the existing spends and receipt.
 Pricing remains an observation applied after exact authorization, with a
 nonnegativity premise where prefix acceptance requires it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

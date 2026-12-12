@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayNeutralCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReductionCoherence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayEnvironmentBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayNeutralCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReductionCoherence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayEnvironmentBoundary
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Coherent replay of a higher-order pair update
@@ -16,6 +20,9 @@ predicate. Agreement must then follow the certificate-substitution law, not
 an assertion that the neutral fragment is closed under substitution.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayNeutralCoherenceControls
@@ -30,13 +37,13 @@ open Mettapedia.SetTheory
 
 universe u
 
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
-private abbrev functionLevel : Tower.Head :=
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
+abbrev functionLevel : Tower.Head :=
   .sort (.max (.max Tower.zero Tower.zero) (.max Tower.zero Tower.zero))
-private abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
+abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
 
 def arrow {n : Nat} : Tower.Tm n := .pi ground ground
 def pairType {n : Nat} : Tower.Tm n := .sigma ground ground
@@ -44,18 +51,18 @@ def context : Tower.Ctx 1 := .snoc .nil arrow
 def contextCode : ContextCode Tower.Head NoConversion 1 :=
   .snoc .nil pairLevel (.piForm zero zero .headType .headType)
 
-private def arrowFormation {n : Nat} : Replay n := .piForm zero zero .headType .headType
-private def pairFormation {n : Nat} : Replay n := .sigmaForm zero zero .headType .headType
-private def functionFormation {n : Nat} : Replay n :=
+def arrowFormation {n : Nat} : Replay n := .piForm zero zero .headType .headType
+def pairFormation {n : Nat} : Replay n := .sigmaForm zero zero .headType .headType
+def functionFormation {n : Nat} : Replay n :=
   .piForm pairLevel pairLevel pairFormation pairFormation
 
 def program : Tower.Tm 1 :=
   .lam (.pair (.app (.var 1) (.fst (.var 0))) (.snd (.var 0)))
 def programType : Tower.Tm 1 := .pi pairType pairType
 
-private def updatedFirstCode : Replay 2 :=
+def updatedFirstCode : Replay 2 :=
   .appElim ground ground .var (.fstElim ground .var)
-private def preservedSecondCode : Replay 2 := .sndElim ground ground .var
+def preservedSecondCode : Replay 2 := .sndElim ground ground .var
 
 def lowerCode : Replay 1 :=
   .lamIntro functionLevel functionFormation

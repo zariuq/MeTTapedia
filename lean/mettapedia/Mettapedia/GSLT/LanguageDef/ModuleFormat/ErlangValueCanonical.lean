@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCanonical
 
 /-! Every compiled Erlang value is fixed by the emitted kernel's canonical
 commit, including recursively captured closures. This is a representation
 law, separate from source-value typing and evaluation adequacy. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

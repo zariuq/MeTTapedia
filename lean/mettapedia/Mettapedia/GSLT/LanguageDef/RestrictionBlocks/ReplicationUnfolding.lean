@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationInstance
 
 /-!
 # Unfolding replicated components of a block
@@ -12,6 +14,9 @@ block or of copies unfolded before (`Unfolds`), and those within a number of unf
 A redex of a process may take copies of replicated molecules, so the canonical form of a process holds the redex only
 after unfolding; these are the forms a step of the canonical form is read from.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

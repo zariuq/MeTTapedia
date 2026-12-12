@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Firings
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Firings
 
 /-!
 # A firing at the empty path and a root commit
@@ -18,6 +20,9 @@ whole occurrence and makes a new one.
   not (`top_to_roots` asks for one).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts
@@ -35,8 +40,8 @@ variable {O : Type} [DecidableEq O] {Hom : Unit → Unit → Type} (X : Frames (
 
 /-! ## The root program -/
 
-/-- **The root program of a set of clauses**: their cores, fired on whole atoms. -/
-def cores (rs : Rules Unit) : Program (@Values Unit) := {r | ∃ c ∈ rs.clauses, r = c.core}
+/-- **The root program of a set of clauses**: their cores, one site per clause, fired on whole atoms. -/
+def cores (rs : Rules Unit) : Program (@Values Unit) := ⟨rs.clauses, fun c => c.1.core⟩
 
 /-- A generic opening at the whole atoms of a state. -/
 def GenericRoot (s : State (@Values Unit) O) (θ : Hom () ()) (L R : Tree) : Prop :=
@@ -83,9 +88,9 @@ theorem fires_roots_iff {rs : Rules Unit} (shape : ∀ c ∈ rs.clauses, ∃ L R
   have labels : (fun x => X.act (X.id ()) (s.label x)) = s.label := funext fun x => X.act_id _
   constructor
   · rintro ⟨⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩, admitted, rfl⟩
-    obtain ⟨c, cmem, ruleIs⟩ := member
+    obtain ⟨⟨c, cmem⟩, ruleIs⟩ := member
     obtain ⟨L, R, rfl⟩ := shape c cmem
-    have ruleIs' : rule = (inPlace L R).core := ruleIs
+    have ruleIs' : rule = (inPlace L R).core := ruleIs.symm
     subst ruleIs'
     obtain ⟨⟨fresh, -, -, takeLen, readLen, makeLen, -⟩, enabled, solvable, -⟩ := admitted
     obtain ⟨o, rfl⟩ := List.length_eq_one_iff.mp (takeLen.symm : taken.length = 1)
@@ -113,7 +118,7 @@ theorem fires_roots_iff {rs : Rules Unit} (shape : ∀ c ∈ rs.clauses, ∃ L R
     simp [afterRoot]
   · rintro ⟨L, R, θ, o, o', cmem, present, unused, generic, solvable, rfl⟩
     let f : Firing O (Extensions.identity.{0, 0, 0, 0} X) (cores rs) s.frame :=
-      ⟨(inPlace L R).core, ⟨inPlace L R, cmem, rfl⟩, PUnit.unit, θ, ⟨[o], [], [o']⟩, []⟩
+      ⟨(inPlace L R).core, ⟨⟨inPlace L R, cmem⟩, rfl⟩, PUnit.unit, θ, ⟨[o], [], [o']⟩, []⟩
     have info : f.information X s = s.knowledge ++ [(X.act θ L, s.label o)] := by
       show X.applyStore (X.id ()) s.knowledge ++ [(X.act θ L, X.act (X.id ()) (s.label o))] ++ [] ++ [] = _
       rw [X.applyStore_id, X.act_id]

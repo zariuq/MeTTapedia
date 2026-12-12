@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerReadout
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerReadout
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
 
 /-! Stopped controller ticks preserve the complete machine. The machine
 argument is captured raw and the quantum is evaluated as declared Number,
 using the common mixed-demand call theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

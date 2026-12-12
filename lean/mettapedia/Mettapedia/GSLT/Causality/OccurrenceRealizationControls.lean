@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.OccurrenceRealization
+module
+
+public import Mettapedia.GSLT.Causality.OccurrenceRealization
 
 /-!
 # Occurrence-block controls
@@ -8,6 +10,8 @@ endpoints. Each expands to a two-phase target execution. Histories retain the
 selected labels, including repeated labels, while endpoint erasure cannot
 recover them. Accounting includes both target phases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

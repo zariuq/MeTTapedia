@@ -1,9 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedCastPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedCastPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedCastPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
 
 /-! Run typed casts on the same condition, return and publication rules as other entered
 HE requests. Both the type-family order and existing annotation marks are observable. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +34,7 @@ private def parametric : Atom := .expression [.symbol "List", .var "x"]
 private def supplied (types : List Atom) : World := (fun present => if present then types.map
     (fun type => .expression [.symbol ":", .symbol "datum", type]) else [], [])
 
-private def initialFrame : Frame := Spec.Eval.Completed.Controls.heldFrame
+def initialFrame : Frame := Spec.Eval.Completed.Controls.heldFrame
 private def valueRequest (expected : Atom) : Request := ⟨[], ["x#0"], .symbol "datum", expected, initialFrame⟩
 private def binds := valueRequest (.var "wanted")
 private def failure := valueRequest (.symbol "Bool")
@@ -90,7 +98,7 @@ private def twoDiagnostics (ready : Compiled env (supplied [knownType, knownType
 #guard ((literal (supplied [parametric, knownType]) (valueRequest knownType) 12).isNone)
 #guard ((literal (supplied [knownType]) (valueRequest knownType) 12).isSome)
 
-private def deliveredByKind : Request := ⟨[], [], .var "x", Atom.expressionType, initialFrame⟩
+def deliveredByKind : Request := ⟨[], [], .var "x", Atom.expressionType, initialFrame⟩
 
 #guard ((literal (supplied [knownType]) deliveredByKind 12).isNone)
 

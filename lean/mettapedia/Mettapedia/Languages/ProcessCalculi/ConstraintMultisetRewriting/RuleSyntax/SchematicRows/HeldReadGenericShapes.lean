@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericSpan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericSpan
 
 /-!
 # Shapes, resources and actual guards of the generic read protocol
@@ -8,6 +10,8 @@ remaining shapes, access modes and empty guards are computed from the actual
 rules; physical enabling keeps source presence and fresh output allocation
 explicit. No admission or solver conclusion is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

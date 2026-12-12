@@ -1,0 +1,8 @@
+; coq_software_foundations/plf-current/StlcProp.v, Theorem preservation: if t steps to u and t has type T, so has u.
+; Lesson 42 of ../../curriculum, with lambda as the engine's binder: the beta case uses the body's typing at the
+; argument, and there is no substitution lemma.
+(theorem preservation ((s (step $t $u)) (h (typed $t $T))) (typed $u $T)
+  (induct s
+    (ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (body arg))))
+    (ST_App1 (left) (invert h (fn arg) (T_App (ih left fn) arg)))
+    (ST_App2 (val right) (invert h (fn arg) (T_App fn (ih right arg))))))

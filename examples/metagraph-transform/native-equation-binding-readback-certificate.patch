@@ -1,0 +1,93 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -438,6 +438,7 @@
+     uint64_t instance, storage, collection;
+     AtomId id[TCALC_BINDING_MEMO_SIZE];
+     TcTerm term[TCALC_BINDING_MEMO_SIZE];
++    AtomId nonplain_plus_one;
+ } TcalcBindingMemo;
+ #endif
+ 
+@@ -2735,14 +2736,20 @@
+ }
+ 
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++static bool tcalc_binding_memo_current(const TcalcBindingMemo *book,
++                                        const TermUniverse *u) {
++    return book && book->owner == u && book->instance == u->instance_id &&
++        book->storage == u->storage_epoch && book->collection == u->collection_epoch;
++}
++
+ static void tcalc_binding_memo_enter(TcalcSpaceCacheEntry *entry, const TermUniverse *u) {
+     if (!entry->binding_memo)
+         entry->binding_memo = calloc(1u, sizeof(*entry->binding_memo));
+     TcalcBindingMemo *book = entry->binding_memo;
+     if (!book) return;
+-    if (book->owner != u || book->instance != u->instance_id ||
+-        book->storage != u->storage_epoch || book->collection != u->collection_epoch) {
++    if (!tcalc_binding_memo_current(book, u)) {
+         memset(book->term, 0, sizeof(book->term));
++        book->nonplain_plus_one = 0u;
+         book->owner = u;
+         book->instance = u->instance_id;
+         book->storage = u->storage_epoch;
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -1748,6 +1748,15 @@
+     uint32_t copies;
+ } TcalcSlgNativeGroup;
+ 
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++static void tcalc_slg_note_nonplain(const TcalcSlgState *st, AtomId id) {
++    TcalcSpaceCacheEntry *entry = st->entry;
++    if (!entry->memo_on_force) return;
++    if (!entry->memo_active) tcalc_binding_memo_enter(entry, entry->binding_owner);
++    if (entry->memo_active) entry->binding_memo->nonplain_plus_one = id + 1u;
++}
++#endif
++
+ /* Terminal root-only use. Neither a native tag nor caller arena atom is
+  * made a table key. Existing clause/branch order and the PeTTa grouping
+  * both operate on the same recorded occurrence word. */
+@@ -1758,9 +1767,23 @@
+     if (!u || !count || st->call_len != 1u || st->edge_len ||
+         count != st->deriv_len || count > TCALC_SPACE_MAX_ANSWERS)
+         return false;
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    /* A generation-scoped representation refusal chooses canonical
++     * readback, not a missing answer. Look for it before deep inspection. */
++    const TcalcBindingMemo *book = st->entry->binding_memo;
++    if (st->entry->memo_on_force && tcalc_binding_memo_current(book, u) &&
++        book->nonplain_plus_one)
++        for (uint32_t i = 0u; i < count; i++)
++            if (st->native_returns[i].atom + 1u == book->nonplain_plus_one) return false;
++#endif
+     if (count == 1u) {
+         AtomId id = st->native_returns[0].atom;
+-        if (!tcalc_slg_native_plain(u, id, 0u)) return false;
++        if (!tcalc_slg_native_plain(u, id, 0u)) {
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++            tcalc_slg_note_nonplain(st, id);
++#endif
++            return false;
++        }
+         Atom *value = term_universe_copy_atom(u, a, id);
+         if (!value) return false;
+         *out = cetta_call_completed_value(value);
+@@ -1786,8 +1809,14 @@
+         TcTerm hi = (TcTerm)(key >> 32u), lo = (TcTerm)key;
+         uint64_t group = tcalc_mult_map_get(&map, hi, lo);
+         if (!group) {
+-            if (!tcalc_slg_native_plain(u, id, 0u) ||
+-                !tcalc_mult_map_add(&map, hi, lo, group_len + 1u, NULL)) {
++            if (!tcalc_slg_native_plain(u, id, 0u)) {
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++                tcalc_slg_note_nonplain(st, id);
++#endif
++                ok = false;
++                break;
++            }
++            if (!tcalc_mult_map_add(&map, hi, lo, group_len + 1u, NULL)) {
+                 ok = false;
+                 break;
+             }

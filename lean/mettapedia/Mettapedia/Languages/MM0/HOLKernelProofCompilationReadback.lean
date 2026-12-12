@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelContextualProofReadback
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelContextualProofReadback
 
 /-!
 # Independent admission of the complete maintained HOL compiler
@@ -12,6 +14,8 @@ case, the pointwise child is reconstructed under the fresh argument name;
 only the environment's bounded leaf certificates are weakened. No arbitrary
 proof-tree renaming or supplied source derivation is used for admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelProofCompilationReadback

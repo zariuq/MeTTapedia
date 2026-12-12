@@ -1,8 +1,13 @@
-import Mettapedia.Machines.Supercompilation.DrivingControls
-import Mettapedia.ProbabilityTheory.BayesianNetworks.GradedFactorChain
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSpecializationControls
+module
+
+public import Mettapedia.Machines.Supercompilation.DrivingControls
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.GradedFactorChain
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSpecializationControls
 
 /-! # Foundation audit for guarded driving and its two semantic clients -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines
 open Mettapedia.Machines.Supercompilation

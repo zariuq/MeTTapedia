@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryServices
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryServices
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRows
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # A retained closure hit followed by a genuinely fresh read
@@ -10,6 +15,9 @@ unchanged. Both then execute the actual open annotation read. Their raw
 fresh names differ, but one final coordinate world relates the whole trace.
 The allocation counters here belong to the model, not a native cost claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

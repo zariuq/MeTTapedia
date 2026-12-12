@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
+module
+
+public import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
 
 /-!
 # Exact Megalodon Kernel Admission (`KnownAuth`, `Deps`, `FILL-HOLE-IDX`, Acyclic Realization)
@@ -38,6 +40,9 @@ together with the repaired transitive-reachability realization rule:
      definition (`param X`, `def D := X`, `realize X := Y`) is accepted and preserves
      `DefAcyclic`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1446,12 +1451,12 @@ theorem fullReachableThy_invariants {ps : Prims} {rs : Names} {T : FullIdxThy}
 
 namespace Controls
 
-private def ctrlX : Name := .o .nil
-private def ctrlD : Name := .i .nil
-private def ctrlY : Name := .o (.o .nil)
-private def ctrlH : Name := .i (.o .nil)
-private def ctrlT : Name := .i (.i .nil)
-private def falseProp : Tm := .all .prop (.db .z)
+def ctrlX : Name := .o .nil
+def ctrlD : Name := .i .nil
+def ctrlY : Name := .o (.o .nil)
+def ctrlH : Name := .i (.o .nil)
+def ctrlT : Name := .i (.i .nil)
+def falseProp : Tm := .all .prop (.db .z)
 
 /-- **Negative control 1 (2-definition realization cycle refused):**
 After `param X : prop`, `def D : prop := X`, attempting to realize `X := D -> False`

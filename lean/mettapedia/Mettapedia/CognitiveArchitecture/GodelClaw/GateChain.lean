@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
 
 /-!
 # GodelClaw Gate Chain: Decision Policy
@@ -12,6 +14,8 @@ This module also provides a generic `GateChain` structure parameterized by
 the number and type of gates, so the specific 6-gate instance is just one
 configuration.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
 

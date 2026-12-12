@@ -13,14 +13,19 @@ Main exports:
   TaskPayloadAgrees.afterUnifySuccessData,
   administrative_prefix_correspondence
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBooleanAliasSafety
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalMguSimulation
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalMguVariant
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSequentialMgu
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenCallStep
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBooleanAliasSafety
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalMguSimulation
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalMguVariant
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSequentialMgu
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenCallStep
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologOrdinaryStepBridge
 
@@ -3843,7 +3848,7 @@ theorem executable_unify_spellings_are_distinct
         .compilerAlias left right := by
   simp [NormalizedAlphaGoalsAgree.ExecutableUnifySpelling.goal]
 
-private def threeAdministrativeGoals :
+def threeAdministrativeGoals :
     List PeTTaSpec.PrologCore.Goal :=
   [.truth, .conjunction [.truth]]
 

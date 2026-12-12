@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
 
 /-!
 # Scoped application with an open declaration and two inferred occurrences
@@ -12,6 +19,8 @@ Each type occurrence has its own variables inside the operand's query. The
 legal first occurrence can share a name with a past publication; the
 invocation's type query does not otherwise protect that publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,23 +40,34 @@ open ScopedTypeCatalogue (lookup lookup_iff)
 open RecursiveTasks.Contextual (WorldConfiguration)
 open Mettapedia.GSLT.Contracts.OccurrenceObservers (Trace)
 
-private def resultType : Atom := .symbol "R"
-private def headAtom : Atom := .symbol "apply-type"
-private def operandAtom : Atom := .symbol "input"
-private def form := Atom.expression [headAtom, operandAtom]
-private def arrow (name : String) : Atom := .expression [.symbol "->", .var name, resultType]
-private def repeated (name : String) : Atom := .expression [.symbol "Pair", .var name, .var name]
-private def writeType (subject type : Atom) : Atom := .expression [.symbol ":", subject, type]
+protected def resultType : Atom := .symbol "R"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (resultType)
+protected def headAtom : Atom := .symbol "apply-type"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (headAtom)
+protected def operandAtom : Atom := .symbol "input"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (operandAtom)
+protected def form := Atom.expression [headAtom, operandAtom]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (form)
+protected def arrow (name : String) : Atom := .expression [.symbol "->", .var name, resultType]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (arrow)
+protected def repeated (name : String) : Atom := .expression [.symbol "Pair", .var name, .var name]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (repeated)
+protected def writeType (subject type : Atom) : Atom := .expression [.symbol ":", subject, type]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (writeType)
 
-private def space : Space := ⟨[
+protected def space : Space := ⟨[
   writeType headAtom (arrow "schemaDomain"),
   writeType operandAtom (repeated "schemaElement"),
   writeType operandAtom (repeated "anotherElement")
 ]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (space)
 
-private def names := ["domain", "parked", "new"]
-private def homeScope := invocationTypeScope [] [] form resultType Frame.empty.bindings
-private def domain := Atom.var "domain"
+protected def names := ["domain", "parked", "new"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (names)
+protected def homeScope := invocationTypeScope [] [] form resultType Frame.empty.bindings
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (homeScope)
+protected def domain := Atom.var "domain"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (domain)
 private def types := [repeated "parked", repeated "new"]
 private def selected : SelectedTypePolicy := ⟨arrow "domain", [domain], resultType, rfl⟩
 private def homeLookup := boundedLookup names homeScope space
@@ -120,8 +140,9 @@ theorem local_domain_cannot_be_reused :
 #guard !(lookup names homeScope space Frame.empty.bindings operandAtom domain).contains [repeated "parked", repeated "parked"]
 #guard !(lookup names homeScope space Frame.empty.bindings operandAtom domain).contains [repeated "domain", repeated "new"]
 
-private abbrev Selection (view : CastLookup) (outcome : InvocationSelection) :=
+protected abbrev Selection (view : CastLookup) (outcome : InvocationSelection) :=
   Profile.historical.service.selection space view .unmarked [] [] form headAtom resultType Frame.empty outcome
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (Selection)
 
 private theorem selectionOf {checks returned : List (Sum Atom Frame)}
     (operand : List.Forall₂ (TypeCheckRel .unmarked domain Frame.empty) types checks)
@@ -234,9 +255,11 @@ private def machineFires (chosen : { answer : InvocationSelection // Selection (
 
 #guard checked.map machineFires == some true
 
-private def earlier : Result := (.var "parked", Frame.empty)
-private def history : Trace Result := [[earlier], [earlier]]
-private def before : WorldConfiguration Unit Unit :=
+protected def earlier : Result := (.var "parked", Frame.empty)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (earlier)
+protected def history : Trace Result := [[earlier], [earlier]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples (history)
+protected def before : WorldConfiguration Unit Unit :=
   ⟨(), (), .work (.atom [] [] (Entry.Value.ofAtom form) resultType Frame.empty),
     [.tupleTail (.var "parked")], [earlier]⟩
 
@@ -275,10 +298,10 @@ representation keeps the same parked frame and both prior publications. -/
 theorem finite_choices_keep_history :
     ∃ answer, Selection scopedLookup answer ∧ ∃ p : Equiv.Perm String,
       p "parked" = "parked" ∧
-      HEWorldStepRenaming.configuration p (Equiv.refl Unit) before = before ∧
+      HEWorldStepRenaming.configuration p (Equiv.refl Unit) Examples.before = Examples.before ∧
       HEWorldStepRenaming.renameTrace p history = history ∧
       Selection (boundedLookup (ScopedInvocationSupport.alphabet
-        (fixedNames ["parked"] before history space [] [] headAtom [operandAtom] resultType Frame.empty)
+        (fixedNames ["parked"] Examples.before history space [] [] headAtom [operandAtom] resultType Frame.empty)
         space headAtom [operandAtom])) (answer.rename p) := by
   obtain ⟨first, hasFirst⟩ := accepts "parked" (by decide)
   obtain ⟨second, hasSecond⟩ := accepts "new" (by decide)
@@ -293,7 +316,7 @@ theorem finite_choices_keep_history :
   have run := selectionOf admitted finished (by simp [comparisons, checkedFrames])
   have source : Selection scopedLookup (.selected selected (checkedFrames comparisons)) := forget_bound .historical run
   obtain ⟨p, fixed, context, prior, runs⟩ := represents .historical space .unmarked [] [] headAtom [operandAtom]
-    resultType Frame.empty ["parked"] before history source
+    resultType Frame.empty ["parked"] Examples.before history source
   exact ⟨_, source, p, fixed _ (by simp), context, prior, runs⟩
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits.Examples

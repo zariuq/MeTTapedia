@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # What the weak-terminal assignment forgets
@@ -11,6 +13,8 @@ the same image. An equality not entailed by empty knowledge consequently
 becomes entailed after this assignment. A proper injective frame extension
 provides the positive comparison and retains all observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

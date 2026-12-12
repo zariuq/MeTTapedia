@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.X86PlacedMemory
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedMemory
 
 /-! # Adjacent qword stores through a shared base register -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

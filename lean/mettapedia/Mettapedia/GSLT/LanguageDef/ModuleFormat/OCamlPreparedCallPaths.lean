@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFunctionSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochFailureAuthorization
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFunctionSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochFailureAuthorization
 
 /-! A successful source closure call is realized by three actual occurrence
 GSLT steps: return-to-application, source function dispatch and pattern entry.
 The source machine makes one step; administrative target steps retain the
 complete caller continuation and the source environment extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

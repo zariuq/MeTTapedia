@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationReadouts
 
 /-!
 # Equation archives cannot hide unresolved work
@@ -7,6 +9,9 @@ Draining an equation cursor forwards all of its unresolved obligations to
 the global frontier. Global completion therefore earns local completion of
 each archived cursor, together with all retained source-universe job checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

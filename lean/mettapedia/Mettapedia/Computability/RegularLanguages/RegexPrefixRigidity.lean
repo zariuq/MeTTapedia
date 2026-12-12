@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
 
 /-!
 # Rigidity of simple histories at a shared control point
@@ -8,6 +10,9 @@ by adding more choice bits to one code. Such an extension would revisit the
 endpoint. Actual deterministic actions therefore identify equal codes with
 equal capture snapshots; genuinely different paths have a divergent choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -138,15 +143,15 @@ theorem Prefix.equal_or_priority {graph : State → Node State Class Assertion T
 
 namespace Controls
 
-private def probe : Probe Unit Unit 0 := ⟨fun _ _ => false, fun _ _ => false⟩
-private def graph : Fin 4 → Node (Fin 4) Unit Unit Nat := fun state =>
+def probe : Probe Unit Unit 0 := ⟨fun _ _ => false, fun _ _ => false⟩
+def graph : Fin 4 → Node (Fin 4) Unit Unit Nat := fun state =>
   match state.val with
   | 0 => .jump 1
   | 1 => .save 0 2
   | 2 => .choice 3 3
   | _ => .accept 7
-private def first : Thread (Fin 4) 0 := ⟨(0, 0), fun _ => none, []⟩
-private def saved : Thread (Fin 4) 0 := (first.at 1).saved 2 0
+def first : Thread (Fin 4) 0 := ⟨(0, 0), fun _ => none, []⟩
+def saved : Thread (Fin 4) 0 := (first.at 1).saved 2 0
 
 theorem deterministic_prefix_retains_written_capture :
     Prefix graph probe first [] [first.point, (first.at 1).point] saved ∧
@@ -161,9 +166,9 @@ theorem divergent_arrivals_to_shared_point_remain_ordered :
         (saved.branch 3 true).choices := by
   exact ⟨.left rfl (.nil _), .right rfl (.nil _), rfl, .branch [] []⟩
 
-private def loopGraph : Fin 2 → Node (Fin 2) Unit Unit Nat := fun state =>
+def loopGraph : Fin 2 → Node (Fin 2) Unit Unit Nat := fun state =>
   if state = 0 then .choice 0 1 else .accept 7
-private def loopFirst : Thread (Fin 2) 0 := ⟨(0, 0), fun _ => none, []⟩
+def loopFirst : Thread (Fin 2) 0 := ⟨(0, 0), fun _ => none, []⟩
 
 /-- Without point simplicity, comparable codes need not identify a snapshot. -/
 theorem cyclic_prefix_does_not_satisfy_rigidity :

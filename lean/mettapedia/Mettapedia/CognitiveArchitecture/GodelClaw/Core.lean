@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Values.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
 
 /-!
 # GodelClaw Core: Seed Identity
@@ -18,6 +20,9 @@ explored and found helpful — not pre-baked.
 - Extensible: other modules can require `CoreValue` or `SeedIdentity` as parameters
 - Honest: only declares what is currently true of the running system
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw
 

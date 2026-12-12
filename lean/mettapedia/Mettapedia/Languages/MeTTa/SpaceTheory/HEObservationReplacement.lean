@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
-import Mettapedia.Languages.MeTTa.HE.EquationFrontierExtension
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedReplacement
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
+public import Mettapedia.Languages.MeTTa.HE.EquationFrontierExtension
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETypedReplacement
 
 /-!
 # Replacing a snapshot in HE
@@ -13,6 +15,9 @@ matching occurrence is not an irrelevant extension. A typed call
 also needs its type queries protected; rejection from a function
 frontier alone does not supply that evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -311,7 +316,7 @@ section Controls
 
 open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.FrontierControls (context work)
 
-private def note : Atom := .symbol "note"
+def note : Atom := .symbol "note"
 
 theorem harmless_append_keeps_both_copies :
     EquationFrontierRel (Space.ofList (context.atoms ++ [note])) []

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedEquationFrontier
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedEquationPublication
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaFirstArgumentPostings
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedEquationFrontier
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAlignedEquationPublication
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaFirstArgumentPostings
 
 /-! # Indexed admission at the addressed equation ports
 No body is evaluated to check a candidate. The existing HE comparison
 retains a single correspondence for the entire word. PeTTa requires
 recorded passivity *before* admitting the control for publication. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.IndexedEquationReplay
 

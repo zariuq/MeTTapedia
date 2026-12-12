@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.ContextualDataFibration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.ContextualDataFibration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
 
 /-!
 # Contextual Data transport along language routes
@@ -15,6 +17,9 @@ The construction is a term of candidate's selected semantic CwF.  It does not
 claim that the current syntax parser already elaborates every contextual
 route; that independent definability direction remains an I2 obligation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

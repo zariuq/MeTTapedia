@@ -1,6 +1,25 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.CanonicalPresentation
 
 /-!
 # The π-calculus with its structural congruence: the certified view of `Pi.module`
@@ -9,6 +28,9 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 (`pi_loaded`), with the relation signatures elaboration infers for its queries (`piSignatures`, `pi_signatures`); its
 canonical presentation, binder display names erased (`piCanonical`, `pi_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

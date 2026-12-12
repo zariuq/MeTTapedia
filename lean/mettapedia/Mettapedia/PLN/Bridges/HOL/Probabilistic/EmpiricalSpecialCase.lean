@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Probability.Distributions.Uniform
-import Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Probability.Distributions.Uniform
+public import Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 
 /-!
 # Empirical Special Case of Probabilistic HOL
@@ -18,6 +20,8 @@ This semantic probability layer stays distinct from the dynamic belief-process
 layer motivated by Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor,
 *Logical Induction*, arXiv:1609.03543v5 (2020).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 

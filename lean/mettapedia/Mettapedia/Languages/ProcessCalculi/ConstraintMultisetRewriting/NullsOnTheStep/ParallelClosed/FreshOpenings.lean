@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.StartPrivacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.StartPrivacy
 
 /-!
 # The line on the step with fresh openings: success is switched off only through a shared unknown
@@ -38,6 +40,8 @@ Controls:
 * **positivity is needed**: an absence check is refused beside a ground row that shares nothing
   (`Scope.CompositionControls.absence_refused_beside_ground`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,7 +187,7 @@ open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Rule
 
 theorem tellProgram_positive : ∀ r ∈ tellProgram, Positive r := by
   intro r member
-  have isTell : r = tellRule := member
+  have isTell : r = tellRule := Program.mem_singleton.mp member
   rw [isTell]
   exact tellRule_positive
 
@@ -317,13 +321,13 @@ def readMake : Rule Tm := ⟨PUnit.unit, ⟨[], [x], [], [], [c 9]⟩, []⟩
 
 theorem readMake_positive : ∀ r ∈ ({readMake} : Program Tm), Positive r := by
   intro r member
-  have isRead : r = readMake := member
+  have isRead : r = readMake := Program.mem_singleton.mp member
   rw [isRead]
   exact ⟨fun _ member => absurd member List.not_mem_nil, rfl⟩
 
 /-- Read row `0` of the system with the rule's unknown opened as `x₁`, make identity `1`. -/
 def readAt : Firing ℕ E ({readMake} : Program Tm) PUnit.unit :=
-  ⟨readMake, rfl, PUnit.unit, RuleSyntax.Examples.shift, ⟨[], [0], [1]⟩, []⟩
+  ⟨readMake, ⟨PUnit.unit, rfl⟩, PUnit.unit, RuleSyntax.Examples.shift, ⟨[], [0], [1]⟩, []⟩
 
 theorem readAt_information : readAt.information X knowsSix = [(x, c 6), (.var 1, x)] := rfl
 

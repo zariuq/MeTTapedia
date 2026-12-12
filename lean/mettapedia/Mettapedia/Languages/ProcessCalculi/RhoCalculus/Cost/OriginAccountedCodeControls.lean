@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeImage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedCommitmentExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.OriginAccountedCodeImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedCommitmentExecution
 
 /-!
 # Whole-source and binder controls for the actual accounted decoder image
@@ -10,6 +12,9 @@ binder. A semantic unit annotation still carries positive literal authority and
 remains a signed runtime node. These are source-readout comparisons; resource
 firing and arbitrary mixed-sort generated contexts retain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

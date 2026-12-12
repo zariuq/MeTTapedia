@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
 
 /-!
 # Reflecting the steps of a canonical form into the process
@@ -19,6 +21,9 @@ components.
   canonical component each: the parts and the copies the unfolding takes come from the block and from copies of the
   replicated components they read, and what the reaction leaves reads beside the rest as the unfolding's does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

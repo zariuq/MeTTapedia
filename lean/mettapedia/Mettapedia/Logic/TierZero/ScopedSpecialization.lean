@@ -1,10 +1,14 @@
-import Mettapedia.Logic.TierZero.ScopedSharing
+module
+
+public import Mettapedia.Logic.TierZero.ScopedSharing
 
 /-! # Reusing a checked finite flat image with a schematic fallback
 
 A proposed address is only a hint. A hit matches the complete authored
 witness and scope. A miss runs the guest instance operation, so a fixed
 specialization may be reused across proofs of an infinite guest. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Flat.Specialization
 universe u

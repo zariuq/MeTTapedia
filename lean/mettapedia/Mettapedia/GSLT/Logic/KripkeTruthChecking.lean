@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.KripkeFixedPoint
-import Mettapedia.Logic.RuleMulticategoryGraphs
+module
+
+public import Mettapedia.GSLT.Logic.KripkeFixedPoint
+public import Mettapedia.Logic.RuleMulticategoryGraphs
 
 /-!
 # Finite checking of grounded circular-truth evidence
@@ -14,6 +16,8 @@ the free proof multicategory. Finite-system decision is connected to the
 same certificate authority. An ungrounded semantic verdict is different from
 an unchecked certificate or an unfinished computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -277,7 +281,7 @@ namespace Controls
 
 open Example
 
-private def fact : Certificate (J := Sentence) (B := Unit) :=
+def fact : Certificate (J := Sentence) (B := Unit) :=
   .node (.base (), true) (.baseHolds ()) 0 Fin.elim0
 
 theorem fact_accepts : check Example.system (Example.system.spec .fact, true) fact = true := by decide

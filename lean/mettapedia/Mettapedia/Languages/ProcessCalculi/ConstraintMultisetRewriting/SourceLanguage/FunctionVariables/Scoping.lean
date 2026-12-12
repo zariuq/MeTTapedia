@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Clauses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Clauses
 
 /-!
 # Scope and sites of the code a clause makes
@@ -15,6 +17,8 @@ For the elaboration under a clause (`elabH`):
 * **Sites** (`elabH_sites`, `elabH_nodup`): every binder site of the code extends the path, and no two
   binders of the code share a site.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.Logic.TierZero.ScopedFlat
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.DerivationGraph
-import Mettapedia.Languages.Micromath.InstructionSemantics
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.Logic.TierZero.ScopedFlat
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.DerivationGraph
+public import Mettapedia.Languages.Micromath.InstructionSemantics
 
 /-! # Transporting Micromath proof receipts and fresh definitions through Tier-0
 
@@ -20,6 +22,8 @@ streams—including fresh definitions, opaque allocations, slot overwrites,
 self-aliasing, unset-slot defaults, and forward-reference refusal boundaries—into
 verified Tier-0 proof histories with lockstep bisimulation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -790,12 +794,12 @@ def targetSystem (b : Backend) : ProofRelevantGSLT where
     Evidence := fun s t => { r : Receipt // TargetEvent H axioms b s t r }
     erases_iff := fun _ _ => nonempty_subtype }
 
-private def receiptEquiv (b : Backend) (s t : SourceState) :
+def receiptEquiv (b : Backend) (s t : SourceState) :
     (sourceSystem H axioms).steps.Evidence s t ≃
       (targetSystem H axioms b).steps.Evidence (states s) (states t) :=
   Equiv.subtypeEquivRight (event_iff H axioms b s t)
 
-private def exactArrow {X Y : ProofRelevantGSLT} (e : X.theory.Term ≃ Y.theory.Term)
+def exactArrow {X Y : ProofRelevantGSLT} (e : X.theory.Term ≃ Y.theory.Term)
     (congruent : ∀ {s t}, X.theory.Equiv s t → Y.theory.Equiv (e s) (e t))
     (events : ∀ s t, X.steps.Evidence s t ≃ Y.steps.Evidence (e s) (e t)) : ExactTranslation X Y where
   mapTerm := e

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorProgram
 
 /-!
 # Current supplement-reader observations for the demanded constructor
@@ -8,6 +10,8 @@ no-expression-row global agreement theorem does not apply. These are direct
 observations of the occurrence-scoped inference driver with currentOps.
 The private-name supply is still threaded by the existing evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

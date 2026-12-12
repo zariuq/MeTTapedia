@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.GSLTFormationCheckedTelescopePrograms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.GSLTFormationCheckedTelescopePrograms
 
 /-!
 # A dependent proof-return program with retained checking evidence
@@ -14,6 +16,8 @@ The negative controls reject invalid evidence and exhibit a regular universe
 policy under which a formed open judgment cannot acquire its closed product.
 Neither counterexample changes the installed cumulative rules.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

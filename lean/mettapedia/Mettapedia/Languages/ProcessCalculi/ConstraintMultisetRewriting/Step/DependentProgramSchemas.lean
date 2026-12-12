@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaArguments
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaArguments
 
 /-!
 # Dependent rule schemas and occurrence selections
@@ -13,6 +15,8 @@ The source matching relation below evaluates explicit typed arguments and
 old rows in their supplied environment. It does not define matching by the
 target firing's admission predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

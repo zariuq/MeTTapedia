@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceDataDefs
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceDataDefs
 
 /-!
 # Source-Bound Phase A MMB Machine Specifications for `MM0Kernel.module`
@@ -9,6 +11,9 @@ continuation `Step` combinators (zero `PSum` mutual overhead, definitional `rfl`
 for every continuation step) and `natRank`-bounded termination for the two counted loops
 (`mmb.uheap-disj` and `mmb.copy-heap-uheap`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

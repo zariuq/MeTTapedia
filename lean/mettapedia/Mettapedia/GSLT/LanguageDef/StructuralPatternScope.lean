@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Scope under constructor maps
@@ -6,6 +8,8 @@ import Mettapedia.GSLT.LanguageDef.StructuralCategory
 A constructor map changes no binder and no variable, so a pattern and its image are well scoped, and ground, at the
 same depths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

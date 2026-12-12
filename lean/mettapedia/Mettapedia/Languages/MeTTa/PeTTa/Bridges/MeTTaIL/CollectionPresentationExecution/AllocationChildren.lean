@@ -1,7 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationAdvance
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationAdvance
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-! Native construction of allocation child requests. The caller supplies
 ordered residuals; normalization and ordering are separate obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -25,9 +34,10 @@ def source : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../../metta/gslt/lib/gslt_collection_allocation_children.metta"
     sha256 "43c5415f0ea012f4bc0b1bbbbc1e83d36526cb400ff34f5088c01249dc3f4465"
 
-private def appendSource : SpaceSemantics.Program where
+protected def appendSource : SpaceSemantics.Program where
   equations := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel)]
   declarations := [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationChildren (appendSource)
 
 def library : Library :=
   ⟨{equations := [],declarations := []},

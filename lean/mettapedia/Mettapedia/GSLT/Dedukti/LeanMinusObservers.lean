@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Dedukti.LeanMinusCanonicity
-import Mettapedia.GSLT.Dedukti.LeanMinusPaperNormalForm
-import Mettapedia.GSLT.Dedukti.LeanMinusFrozenAgreement
-import Mettapedia.GSLT.Dedukti.TypePreservation
-import Mettapedia.GSLT.Contexts.TermsAlone
-import Mettapedia.GSLT.Distinction.Dictionary
-import Mettapedia.Logic.HostingStyles.Observers
-import Mettapedia.Logic.TheoryModel.EpsilonHosting
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dedukti.LeanMinusCanonicity
+public import Mettapedia.GSLT.Dedukti.LeanMinusPaperNormalForm
+public import Mettapedia.GSLT.Dedukti.LeanMinusFrozenAgreement
+public import Mettapedia.GSLT.Dedukti.TypePreservation
+public import Mettapedia.GSLT.Contexts.TermsAlone
+public import Mettapedia.GSLT.Distinction.Dictionary
+public import Mettapedia.Logic.HostingStyles.Observers
+public import Mettapedia.Logic.TheoryModel.EpsilonHosting
 
 /-!
 # The translations of Lean's universe levels into Dedukti, as observers of levels
@@ -178,6 +180,9 @@ package.  That pair is evidence of a checker, not a theorem of this module.
 The positive and negative examples of the definitions are in
 `LeanMinusObserversControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

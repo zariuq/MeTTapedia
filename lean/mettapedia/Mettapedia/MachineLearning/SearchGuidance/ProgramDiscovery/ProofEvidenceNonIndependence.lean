@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.Adjudications33
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
-import Mettapedia.PLN.Evidence.SourceReliability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Adjudications33
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
+public import Mettapedia.PLN.Evidence.SourceReliability
 
 /-!
 # OEIS proof adjudications as dependence-aware WM-PLN evidence
@@ -12,6 +14,8 @@ Independent review can contribute a separate source only when its lineage is
 declared disjoint.  Source reliability remains an input to the graded layer;
 the existence of a proof does not manufacture a calibration rate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.OEISAdjudicationEvidence
 

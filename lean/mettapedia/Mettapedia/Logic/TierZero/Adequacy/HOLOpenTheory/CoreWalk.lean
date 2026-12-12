@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CoreReflection
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CoreReflection
 
 /-! Exact local correspondence at a chosen node and its supplied child
 addresses, including repeated citations and an existing checked prefix. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 theorem Projects.one_walk {fr : Frame} {label : String} {ps : List Tm} {goal : Tm}
@@ -121,7 +126,7 @@ theorem Instruction.issue_one (i : Instruction) (sig : ArticleSignature) (fr : F
   exact ⟨s,kids,shape,rep,step.one_walk _ [] kids read⟩
 
 /-- A source primitive either imports a grant admitted by the receiver, or
-    issues a single Kernel2 atom using the matching nonbinding instruction. -/
+    issues a single LogicalFramework atom using the matching nonbinding instruction. -/
 inductive Publication (policy : AxiomPolicy) (fr : Frame) : CoreRequest → Theorem → Prop where
   | grant (sq : Sequent) (out : Theorem) (g : Tm) (permitted : policy sq) (support : out.axioms = {sq})
       (hyps : EncSet g out.sequent.hyp) (imported : lookupT [assertion g (encCT sq.concl)] [] (.hyp 0) =
@@ -178,19 +183,19 @@ end Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore.Controls
 
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
-private def p : CanonicalTerm := .free ⟨Name.global "p",Ty.bool⟩
-private def atom : Tm := encCT p
-private def one : Tm := setT [atom]
-private def zero : Tm := setT []
-private def fr : Frame := ⟨0,[]⟩
-private def dataAtoms : List Tm := [typing atom boolT, givenTm one, givenTm zero]
+def p : CanonicalTerm := .free ⟨Name.global "p",Ty.bool⟩
+def atom : Tm := encCT p
+def one : Tm := setT [atom]
+def zero : Tm := setT []
+def fr : Frame := ⟨0,[]⟩
+def dataAtoms : List Tm := [typing atom boolT, givenTm one, givenTm zero]
 
 /-- The same theorem occurrence discharges both deductAntisym premises. The
     EQ_MP consumes the resulting equality and the still-resident assumption. -/
-private def firstSteps : List (String × List Kid) :=
+def firstSteps : List (String × List Kid) :=
   [("hol:ASSUME",[.hyp 0,.hyp 1]),
    ("hol:DEDUCT_ANTISYM_RULE",[.node 0,.node 0,.hyp 2,.hyp 2,.hyp 2])]
 
@@ -204,9 +209,9 @@ theorem wrong_hypotheses_refused :
 theorem wrong_premise_order_refused :
     runT (articleEnv 4) fr dataAtoms [] (firstSteps ++ [("hol:EQ_MP",[.node 0,.node 1,.hyp 1])]) = none := by decide
 
-private def assumption : Theorem := Theorem.emptyResult {p} p
-private def tag : Sequent := ⟨{p},p⟩
-private def marked : Theorem := Theorem.axiomResult tag ⟨rfl,by intro y hy; have same : y = p := Finset.mem_singleton.mp hy; subst y; rfl⟩
+def assumption : Theorem := Theorem.emptyResult {p} p
+def tag : Sequent := ⟨{p},p⟩
+def marked : Theorem := Theorem.axiomResult tag ⟨rfl,by intro y hy; have same : y = p := Finset.mem_singleton.mp hy; subst y; rfl⟩
 
 theorem identical_sequent_different_grant :
     assumption.sequent = marked.sequent ∧ PrimitiveStep (.core (.assume p)) assumption ∧

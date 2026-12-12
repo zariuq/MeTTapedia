@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRankedSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRankedSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
 
 /-!
 # Earlier-header interpretation and retained primitive source meanings
@@ -11,6 +13,9 @@ The bounded qualifier cannot imply realization of that later declaration.
 The generated model's primitive meanings are also read back at their original
 headers through the actual presentation comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

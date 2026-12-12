@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SnapshotCopy
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SnapshotCopy
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
 
 /-!
 # Per-cell representation of call-time-choice stores
@@ -9,6 +11,9 @@ trace retains order and repetitions. The representation supplies the complete
 snapshot-copy invariant for every source store. This is the storage component
 of instruction lowering, not a whole-program adequacy claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

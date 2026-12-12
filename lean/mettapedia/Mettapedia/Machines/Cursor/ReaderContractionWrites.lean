@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReaderContraction
+module
+
+public import Mettapedia.Machines.Cursor.ReaderContraction
 
 /-!
 # Joint physical-write and contraction schedules
@@ -9,6 +11,8 @@ The reference captures entry slots at opening and never recomputes them after
 a write. This is a sequential reference construction. Its list operations do
 not establish constant-time native writes or native allocation/ownership laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

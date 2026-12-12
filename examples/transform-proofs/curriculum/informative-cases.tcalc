@@ -1,0 +1,13 @@
+; The branches contain proofs. A case may return an informative constructor
+; as soon as its evidence checks in the current environment.
+(rule informative-start (read (decide-by $n $a $b $p)) (make (decision-goal empty $a $b $p)))
+(rule informative-split (read (decision-goal $e $a $b (cases $d $h $yes $k $no)) (decision-input $d $p $np))
+  (make (decision-goal (bind $h $p $e) $a $b $yes) (decision-goal (bind $k $np $e) $a $b $no)))
+(rule informative-arms (read (decision-goal $e $a $b (cases $d $h $yes $k $no)) (decision-input $d $p $np)
+    (decision-ok (bind $h $p $e) $a $b $yes) (decision-ok (bind $k $np $e) $a $b $no))
+  (make (decision-ok $e $a $b (cases $d $h $yes $k $no))))
+(rule informative-left (read (decision-goal $e $a $b (left $p))) (make (check-proof $e $a $p)))
+(rule informative-left-ok (read (decision-goal $e $a $b (left $p)) (checked-proof $e $a $p)) (make (decision-ok $e $a $b (left $p))))
+(rule informative-right (read (decision-goal $e $a $b (right $p))) (make (check-proof $e $b $p)))
+(rule informative-right-ok (read (decision-goal $e $a $b (right $p)) (checked-proof $e $b $p)) (make (decision-ok $e $a $b (right $p))))
+(rule informative-result (read (decide-by $n $a $b $p) (decision-ok empty $a $b $p)) (make (decision-proof $n $p)))

@@ -1,14 +1,18 @@
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSupport
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionBoolZ
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSurjectivity
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionRouteWrappers
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSupport
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionBoolZ
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSurjectivity
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionRouteWrappers
 
 /-!
 # PNP `Kpoly` coverage anchors: AB-visible invariant mass barriers
 
 AB-visible invariant family barriers, positive-mass disagreement, agreement-mass, and non-surjectivity anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

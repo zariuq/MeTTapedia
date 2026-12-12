@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaCorrespondence
 
 /-!
 # Expressiveness boundary of the first rooted LF conversion presentation
@@ -23,6 +25,9 @@ generic proof for the corresponding contextual reduction.  A replacement
 presentation must make ambient binder depth part of its proof interface rather
 than treating normalization equality as a proof certificate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFRootedBetaEtaAdequacyBoundary
 
@@ -288,12 +293,12 @@ theorem exists_accepted_pi_certificate_iff
     subst target
     exact ⟨.refl, by simp [check]⟩
 
-private def runtimeType : LF.Term := .srt .type
-private def runtimeIdentity : LF.Term :=
+def runtimeType : LF.Term := .srt .type
+def runtimeIdentity : LF.Term :=
   .lam runtimeType (.var 0)
-private def runtimePiBetaSource : LF.Term :=
+def runtimePiBetaSource : LF.Term :=
   .pi runtimeType (.app runtimeIdentity runtimeType)
-private def runtimePiBetaTarget : LF.Term :=
+def runtimePiBetaTarget : LF.Term :=
   .pi runtimeType runtimeType
 
 /-- Negative completeness fixture: LF semantics does reduce a beta redex under

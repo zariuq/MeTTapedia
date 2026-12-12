@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReduction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReduction
 
 /-!
 # PNP local route coverage: atomic evidence budget anchors
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReduction
 Atomic-evidence budget exactness coverage anchors for the local PNP crux
 packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

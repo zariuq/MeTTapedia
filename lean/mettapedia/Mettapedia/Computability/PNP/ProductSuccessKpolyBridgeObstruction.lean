@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+module
+
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
 /-!
 # P vs NP crux: product success bridge obstruction
 

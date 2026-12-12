@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.AuthorityControls
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.GSLT.Contracts.AuthorityControls
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Six contract dimensions are independent
@@ -52,6 +54,8 @@ rely–guarantee claim, and authority lives in the same kind of separation
 algebra (`Mettapedia.GSLT.Contracts.RelyGuaranteeClaims`); independence of the
 dimensions does not require a separate kind of structure for each.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

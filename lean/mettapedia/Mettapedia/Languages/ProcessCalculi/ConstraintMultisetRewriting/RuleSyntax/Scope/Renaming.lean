@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
 
 /-!
 # Renaming unknowns: a bisimulation of the step, and scope extension
@@ -37,6 +39,8 @@ state (`renameState`: every term of the knowledge and every label) and on a firi
   (`RenamingControls.scope_extension_needs_fixed`): renaming the unknown the neighbour constrains
   turns a composition whose success is unreachable into one that succeeds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,7 +132,7 @@ def renameState (π : Renaming A) (s : State (Terms T) O) : State (Terms T) O :=
 /-- **Rename a firing**: its opening, followed by the renaming. -/
 def renameFiring (π : Renaming A) {P : Program (Terms T)} (f : Firing O (ext A) P PUnit.unit) :
     Firing O (ext A) P PUnit.unit :=
-  ⟨f.rule, f.member, f.ext, A.compose π.forward f.opening, f.selection, f.seen⟩
+  ⟨f.rule, f.occurrence, f.ext, A.compose π.forward f.opening, f.selection, f.seen⟩
 
 omit [DecidableEq O] in
 theorem renameState_symm (π : Renaming A) (s : State (Terms T) O) :

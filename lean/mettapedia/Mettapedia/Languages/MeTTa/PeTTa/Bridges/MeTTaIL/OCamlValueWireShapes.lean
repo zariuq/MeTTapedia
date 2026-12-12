@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlByteExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlResultServices
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlByteExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlResultServices
 
 /-! Outer value shapes expose the existing codec without unfolding captured
 environments or recursive fields during execution proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

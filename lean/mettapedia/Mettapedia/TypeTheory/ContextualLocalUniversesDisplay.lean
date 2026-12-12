@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
-import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
-import Mathlib.CategoryTheory.Functor.FullyFaithful
+module
+
+public import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
 
 /-!
 # Display maps of local family presentations
@@ -10,6 +12,8 @@ retains each complete comprehension substitution. Consequently its action
 on display arrows is a bijection for every supplied pair of local objects,
 even when their decoded types agree and their presentations differ.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

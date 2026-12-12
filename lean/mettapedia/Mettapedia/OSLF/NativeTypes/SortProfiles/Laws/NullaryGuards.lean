@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerRenaming
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerRenaming
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

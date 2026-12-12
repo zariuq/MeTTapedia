@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFieldGuards
-import Mettapedia.Logic.HOL.ConstructorArgumentMap
-import Mettapedia.Logic.HOL.ConstructorGuardSubstitution
-import Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
-import Mettapedia.Logic.HOL.ConstructorAdmissionGuardTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFieldGuards
+public import Mettapedia.Logic.HOL.ConstructorArgumentMap
+public import Mettapedia.Logic.HOL.ConstructorGuardSubstitution
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
+public import Mettapedia.Logic.HOL.ConstructorAdmissionGuardTransport
 
 /-!
 # Recovery for the complete parsed stored Vector-tree constructor
@@ -12,6 +14,9 @@ signature. Its admission comes from the actual parsed field and position
 programs. Original shape and padding evidence expose the payload guard;
 primitive field recovery then fixes the whole admitted payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -94,13 +99,13 @@ theorem recoverAdmitted_free (supplied : VectorTreeFieldEmbedding.Inputs Const �
       (IndexedVectorTreeStoredFieldGuards.rowImplication Δ supplied source numbers zero one tags)
       (IndexedVectorTreeStoredFieldGuards.rowImplication_free Δ supplied source numbers zero one tags) tag payload children present presentFree
 
-private theorem selectionPrinciple_subst {type : Ty Base}
+theorem selectionPrinciple_subst {type : Ty Base}
     (selection : Term Const Γ (SelectionProofs.Selection type)) (images : Subst Const Γ Ξ) :
     HOL.subst images (SelectionProofs.principle selection) =
       SelectionProofs.principle (HOL.subst images selection) := by
   simp only [SelectionProofs.principle,HOL.subst,SelectionProofs.subst_instanceFormula,subst_weaken,Subst.lift]
 
-private def shiftSelection {type : Ty Base}
+def shiftSelection {type : Ty Base}
     (selection : Term Const Γ (SelectionProofs.Selection type))
     (proof : ProofSyntax Const Δ (SelectionProofs.principle selection)) (images : Subst Const Γ Ξ)
     {assumptions : List (Formula Const Ξ)}

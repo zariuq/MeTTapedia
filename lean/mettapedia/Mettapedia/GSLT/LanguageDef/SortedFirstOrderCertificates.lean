@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Certificates for many-sorted first-order inference
@@ -11,6 +13,9 @@ Checking uses the declaration-derived typing checker at every rule application.
 The independent certificate judgment erases to `SortedFirstOrderRules.Derives`;
 it does not obtain its meaning from a backend checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

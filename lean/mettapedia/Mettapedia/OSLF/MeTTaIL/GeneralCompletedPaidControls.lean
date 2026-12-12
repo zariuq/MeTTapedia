@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts
 
 /-!
 # Paid native evidence from a completed authored frontier
@@ -14,6 +16,9 @@ Delivery costs two units and inspection costs three. A five-unit purse
 is consumed by a completed verdict. Four units deliver the target but do
 not fund inspection, so the silent result leaves both hypotheses standing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

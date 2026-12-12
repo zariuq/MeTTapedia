@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Hosted
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Hosted
 
 /-!
 # `map` with a function argument, under the clause by value
@@ -23,6 +25,8 @@ Under the clause that calls a tuple as it stands the body differs only in passin
 (`asWritten_body`): the argument of the call through `$f` is a variable that holds a value. No run under
 that clause is given here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

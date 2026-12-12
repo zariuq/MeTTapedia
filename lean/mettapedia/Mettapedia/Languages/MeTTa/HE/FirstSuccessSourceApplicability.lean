@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
-import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessPreparedArguments
+public import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+
+@[expose] public section
 
 /-!
 # Actual-source applicability witnesses and retained path multiplicity
@@ -1962,11 +1966,11 @@ theorem fresh_polymorphic_scoped_step (state : RecursiveTasks.Configuration)
 
 namespace ScopedSelectionControls
 
-private def incoming : Bindings := Bindings.empty.assign "t" (.symbol "Number")
+@[no_expose] def incoming : Bindings := Bindings.empty.assign "t" (.symbol "Number")
 private def argument : Atom := .grounded (.bool true)
-private def call : Atom := .expression [.symbol "ident", argument]
-private def candidates : List Atom := [(.expression [.symbol "->", .var "private", .var "private"])]
-private def saved : RecursiveTasks.Configuration :=
+@[no_expose] def call : Atom := .expression [.symbol "ident", argument]
+@[no_expose] def candidates : List Atom := [(.expression [.symbol "->", .var "private", .var "private"])]
+@[no_expose] def saved : RecursiveTasks.Configuration :=
   ⟨Space.empty, .work (.functions call Atom.undefinedType incoming 8 candidates []),
     [.filter], [(.symbol "AlreadyPublished", incoming)]⟩
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
 
 /-! # Fixed-specification admission controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,14 +12,14 @@ namespace Mettapedia.Languages.MM0.Kernel.SpecificationControls
 
 open SpecificationAdmission
 
-private def claim : TheoremDecl := ⟨[], [], .term 7⟩
-private def specification : List SpecificationEntry :=
+def claim : TheoremDecl := ⟨[], [], .term 7⟩
+def specification : List SpecificationEntry :=
   [.sort 0 { provable := true }, .term 7 ⟨[], 0, ∅⟩,
     .axiomDecl 10 claim, .theoremDecl 11 claim]
-private def initialDeclarations : List ProofDeclaration :=
+def initialDeclarations : List ProofDeclaration :=
   [⟨.sort 0 { provable := true }, false⟩, ⟨.term 7 ⟨[], 0, ∅⟩, false⟩,
     ⟨.axiomDecl 10 claim, false⟩]
-private def declarations : List ProofDeclaration := initialDeclarations ++
+def declarations : List ProofDeclaration := initialDeclarations ++
   [⟨.definition 9 ⟨[], 0, ∅⟩ ⟨[], .term 7⟩, true⟩,
     ⟨.theoremDecl 20 claim [] (.theoremApp 10 [] []), true⟩,
     ⟨.theoremDecl 11 claim [] (.theoremApp 20 [] []), false⟩]

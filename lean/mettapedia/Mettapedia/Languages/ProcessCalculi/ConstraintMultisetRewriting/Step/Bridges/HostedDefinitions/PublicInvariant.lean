@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicQuery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicQuery
 
 /-!
 # Public source answers reflect actual machine reachability
@@ -9,6 +11,9 @@ finished public branch must have read a done reply of the machine. Failed
 helper residuals cannot be counted as public results.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions.PublicInvariant
@@ -17,6 +22,7 @@ open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration
 open PublicQuery (rows keys result site query frame)
+open SourceLanguage.TerminalAnswers
 
 local instance msigClosed : ProgramBinders.ClosedTerms MSig where
   closed := fun | () => csym "unused"

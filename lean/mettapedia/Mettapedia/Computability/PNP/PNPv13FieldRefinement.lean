@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
+module
+
+public import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
 
 /-!
 # PNP v13 fixed-field refinement
@@ -9,6 +11,8 @@ cell has strictly more next-success points than next-failure points, then any
 genuine finite refinement of that field has a refined cell with the same
 strict imbalance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

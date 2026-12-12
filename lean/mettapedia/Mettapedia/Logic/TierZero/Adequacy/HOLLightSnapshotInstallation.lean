@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotAdmission
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotAdmission
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
 
 /-!
 # Computed snapshot installation retains real source lookup and exact contexts
@@ -9,6 +11,9 @@ all earlier source entries and immutable contexts remain available. Its
 original Entry routing follows the one checked source command. Rooted source
 validity still requires exactly its selected protected premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

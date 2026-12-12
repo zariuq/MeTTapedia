@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
-import Mettapedia.GSLT.Dynamics.RegionHolePlan
+module
+
+public import Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
+public import Mettapedia.GSLT.Dynamics.RegionHolePlan
 
 /-!
 # Ordered occurrence bodies and suspension holes
@@ -26,6 +28,8 @@ erasing work is insufficient for a finite-fuel optimization; the graded
 occurrence family itself must commute.  This is why an unlimited-fuel fast
 path does not automatically authorize the same lowering under finite fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

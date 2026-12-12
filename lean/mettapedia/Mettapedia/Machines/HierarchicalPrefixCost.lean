@@ -1,4 +1,6 @@
-import Mettapedia.Machines.HierarchicalPrefixLaws
+module
+
+public import Mettapedia.Machines.HierarchicalPrefixLaws
 
 /-!
 # Transition and administrative-selector counts for the live hierarchy
@@ -10,6 +12,8 @@ Administrative selectors count clock loading, selection, stopped-worker
 inspection and delegation; they do not charge the variable-time internals
 of phase construction, input initialization or output decoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

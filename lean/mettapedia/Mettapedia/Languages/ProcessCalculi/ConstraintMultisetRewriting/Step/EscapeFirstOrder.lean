@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
 
 /-!
 # Escape-relative transport of the exact-query alphabet: sightings escape mid-run
@@ -23,6 +25,8 @@ observations retain their generic admission; they do not supply a fixed sighted 
   pointwise relates the results. The exchange carries the sighted set to itself, and the transports
   that rename occurrences relate the two runs (`ObserverControls.sighting_dissolved`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
 
 /-!
 # Principal contextual binding at the declared parameter interface
@@ -13,6 +15,8 @@ Refusal of this particular operation is not a proof of inconsistency:
 reflexive equations also contain their own metavariable. General spines,
 decomposition and flex-flex solving are separate solver cases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

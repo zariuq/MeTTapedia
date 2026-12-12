@@ -1,8 +1,10 @@
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.GroupTheory.Perm.Fin
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # A comparison-only lower bound for complete ordered delivery
@@ -16,6 +18,8 @@ This is a total comparison-work bound. It is not a per-pop lower bound and
 does not apply to direct addressing, radix operations, maintained order or
 previously paid sorting. Unreachable branches are removed before counting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

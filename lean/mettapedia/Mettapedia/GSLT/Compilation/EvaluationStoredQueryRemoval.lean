@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
 
 /-! # Removing one fact filters precisely the witnesses which read it -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Megalodon.SourceAdmission
-import Mettapedia.Languages.Megalodon.SourceBinderRefinement
-import Mettapedia.Languages.Megalodon.NativeSession
-import Mettapedia.Languages.Megalodon.SourceRuleProof
+module
+
+public import Mettapedia.Languages.Megalodon.SourceAdmission
+public import Mettapedia.Languages.Megalodon.SourceBinderRefinement
+public import Mettapedia.Languages.Megalodon.NativeSession
+public import Mettapedia.Languages.Megalodon.SourceRuleProof
 
 /-!
 # Source-safe data on the shared borrowed cursor
@@ -15,6 +17,8 @@ nor creates a second inference engine.
 Native implementations may retain validated scope metadata on immutable terms
 and contexts. They must not trust a flag decoded from ordinary program data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -164,7 +168,7 @@ theorem retained_root_uses_all_sorts {state : State Judgment} (safe : CachedSafe
 
 structure Session (environment : Environment) (revision : Nat)
     (read : NodeId → Option NativeSyntaxWire.Wire) where
-  private mk ::
+  protected mk ::
   native : NativeSession.Session environment (source revision read)
   environmentSafe : SourceAdmission.EnvironmentSafe environment
   cachedSafe : CachedSafe native.state
@@ -176,7 +180,7 @@ def begin (environment : Environment) (safe : SourceAdmission.EnvironmentSafe en
 
 structure Resumed (environment : Environment) (revision : Nat)
     (read : NodeId → Option NativeSyntaxWire.Wire) where
-  private mk ::
+  protected mk ::
   native : NativeSession.Resumed environment (source revision read)
   environmentSafe : SourceAdmission.EnvironmentSafe environment
   cachedSafe : CachedSafe native.session.state
@@ -236,10 +240,13 @@ theorem resume_partition {environment : Environment} {revision : Nat}
   NativeSession.resume_partition session.native normalizationBound rowBound schedule
 
 namespace Controls
-private def closed : Context := ⟨0, [], []⟩
-private def proposition : Tm := .all .prop (.db 0)
-private def ordinary : SourceNode :=
+protected def closed : Context := ⟨0, [], []⟩
+open Mettapedia.Languages.Megalodon.SourceCursor.Controls (closed)
+protected def proposition : Tm := .all .prop (.db 0)
+open Mettapedia.Languages.Megalodon.SourceCursor.Controls (proposition)
+protected def ordinary : SourceNode :=
   ⟨⟨⟨0, [], [proposition]⟩, proposition⟩, .hyp 0, [], 0⟩
+open Mettapedia.Languages.Megalodon.SourceCursor.Controls (ordinary)
 
 theorem ordinary_hypothesis_decodes : decode (NativeCursorWire.encodeNode ordinary) = some ordinary :=
   (decode_iff _ _).mpr ⟨NativeCursorWire.node_roundtrip ordinary, by decide⟩

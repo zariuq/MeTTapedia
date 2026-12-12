@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingEquationExtension
-import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationExtension
+public import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
 
 /-!
 # Equation extension of retained operational event graphs
@@ -10,6 +12,8 @@ assignments, and locations remain available. The state quotient and identity
 event map form a graph morphism. These morphisms compose with successive
 equation extensions and commute with literal rule-list embeddings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

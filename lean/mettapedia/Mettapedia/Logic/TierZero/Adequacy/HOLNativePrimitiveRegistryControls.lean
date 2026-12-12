@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveRegistryHistory
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchInstanceControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveRegistryHistory
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchInstanceControls
 
 /-! Independent fixed-world controls for primitive allocation licensing. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveRegistryControls
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeSignature HOLNativeInference
 open HOLNativeHosted

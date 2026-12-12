@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TheoryModel.Consistency
-import Mettapedia.Logic.TheoryModel.IdentityCarve
+module
+
+public import Mettapedia.Logic.TheoryModel.Consistency
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
 
 /-!
 # Declared types: open, extended and closed
@@ -49,6 +51,8 @@ Controls: two constructor names over the natural numbers, where membership of a 
 name is undetermined while the type is open and refuted once it is closed
 (`Control.third_undetermined_while_open`, `Control.third_refuted_once_closed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

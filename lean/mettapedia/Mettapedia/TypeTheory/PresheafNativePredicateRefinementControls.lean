@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateContextTail
-import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
-import Mettapedia.TypeTheory.PresheafNativeRefinementTermSubstitution
-import Mathlib.Data.Fintype.Card
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateContextTail
+public import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
+public import Mettapedia.TypeTheory.PresheafNativeRefinementTermSubstitution
+public import Mathlib.Data.Fintype.Card
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Varying native refinement and dependent suffix controls
@@ -13,6 +15,9 @@ Actual chosen introduction, substitution and suffix comparisons retain the
 supplied receipts. Erasing inhabitants or suffix witnesses fails the
 corresponding reconstruction controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

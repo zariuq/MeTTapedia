@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
 
 /-! # Contextual instantiation around the sole schematic occurrence
 
 A nonempty hole in a term with a single metavariable occurrence leaves no
 metavariables among the enclosing heads or their off-path siblings.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSchemaInstantiation
 open Mettapedia.OSLF.Binding

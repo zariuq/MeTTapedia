@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.StandardizeApart
+module
+
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.StandardizeApart
 
 /-!
 # Logic Programming Kernel: SLD Resolution
@@ -35,6 +37,9 @@ compound terms including nested function symbol applications.
 - Apt, "Logic Programming", Ch. 4 (SLD Trees)
 - van Emden & Kowalski, "Semantics of predicate logic as a programming language", 1976
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 
@@ -327,13 +332,13 @@ private def freshProg : Program freshSig :=
 
 /-- First unifier: send the scope-0 query variable to `a`, leave the scope-1
 activation variable alone. -/
-private def freshTheta1 : Subst freshSig.scoped :=
+private noncomputable def freshTheta1 : Subst freshSig.scoped :=
   fun v => match v.scope with
     | 0 => .const .a
     | _ + 1 => .var v
 
 /-- Second unifier: send the scope-1 activation variable to `b`. -/
-private def freshTheta2 : Subst freshSig.scoped :=
+private noncomputable def freshTheta2 : Subst freshSig.scoped :=
   fun v => match v.scope with
     | 1 => .const .b
     | _ => .var v

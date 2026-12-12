@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureRoutesPredictors
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureRoutesPredictors
 
 /-!
 # Shared `(a,b)` feature route families and bit budgets
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABFeatureRoutesPredictors
 This module packages reduced-surface realizability predicates, their encoded
 classifier families, and the resulting bit-budget lower-bound interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

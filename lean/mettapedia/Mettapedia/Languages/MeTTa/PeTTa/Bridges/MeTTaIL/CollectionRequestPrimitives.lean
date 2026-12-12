@@ -1,6 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionLoggedSearchExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionLoggedSearchExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralRuleJobExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionLoggedSearchExecution
+-- Kernel evaluation of String.startsWith needs Init String bodies that are not exposed to modules.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # Native collection request primitives
@@ -10,6 +18,8 @@ elaboration.  The native request builder reads those fields without traversing
 captured payloads.  Its source correspondence is qualified on arranged root
 collections, as supplied by canonical search commits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

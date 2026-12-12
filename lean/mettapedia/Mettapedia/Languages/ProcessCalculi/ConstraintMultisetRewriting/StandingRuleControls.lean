@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleMachine
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeupControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleMachine
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeupControls
 
 /-!
 # An installed absence rule wakes on equations and survives its firing
@@ -9,6 +11,9 @@ physical row, but makes the absence of f(0) certain. A physical-only wake
 index misses this enabling. The reference index wakes it, and its actual
 candidate firing keeps the installation while producing its answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

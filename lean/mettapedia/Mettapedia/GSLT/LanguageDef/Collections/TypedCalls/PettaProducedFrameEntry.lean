@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentReturnEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnReadRecipe
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentReturnEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnReadRecipe
 
 /-!
 # Source-produced frame entry inside the complete host
@@ -12,6 +14,9 @@ collection parents remain in place; none is required to return this operand.
 This is the equation-entry boundary, not yet preservation of the selective
 contract through an optimized body or a native compiler realization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

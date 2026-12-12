@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeRouteDemand
-import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
-import Mettapedia.GSLT.Dynamics.ContinuationRegionSwitching
-import Mettapedia.GSLT.Core.ConsumerGenerations
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeRouteDemand
+public import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
+public import Mettapedia.GSLT.Dynamics.ContinuationRegionSwitching
+public import Mettapedia.GSLT.Core.ConsumerGenerations
 
 /-!
 # Native continuation transfer and goal revision
@@ -27,6 +29,9 @@ representation comparison retains pending returns, source context, consumer
 positions and public roots. Capture services and native owner validity are
 separate realization obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

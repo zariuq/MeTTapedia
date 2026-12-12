@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.CurriedFieldPrograms
-import Mettapedia.Logic.HOL.FiniteConstructorFieldProjection
-import Mettapedia.Logic.HOL.ProofSyntaxCongruence
+module
+
+public import Mettapedia.Logic.HOL.CurriedFieldPrograms
+public import Mettapedia.Logic.HOL.FiniteConstructorFieldProjection
+public import Mettapedia.Logic.HOL.ProofSyntaxCongruence
 
 /-!
 # Typed maps between constructor field telescopes
@@ -12,6 +14,8 @@ different arities. Handler precomposition is
 contravariant; application to the original fields computes the covariant
 mapped argument tuple by retained beta proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorReconstructionValues
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorReconstructionValues
 
 /-!
 # Annotated abstraction and authored equalizer reconstruction
@@ -8,6 +10,8 @@ the independent evaluator constructs its abstraction. Authored equalizer lifts
 retain their defining pair of arrows, candidate, and commutativity tree. The
 mapped guard is derived from the genuine source equation and functoriality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

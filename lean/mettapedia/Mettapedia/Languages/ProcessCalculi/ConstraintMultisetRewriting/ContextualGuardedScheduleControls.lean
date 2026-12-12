@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
 
 /-!
 # A bounded joint solve cannot repair a refused original guard
@@ -9,6 +11,9 @@ but its earlier nonbinding guard has a countermodel. Every actual bounded
 return retains that failure. The positive body computes a key through
 stored code and checks the returned answer before its second publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

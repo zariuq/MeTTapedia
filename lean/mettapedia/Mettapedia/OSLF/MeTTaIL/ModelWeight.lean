@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperNormal
-import Mathlib.Algebra.Order.BigOperators.Group.List
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperNormal
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # A weight for the model's normal forms
@@ -12,6 +14,9 @@ two nodes; the canonical form keeps the weight of a bag and drops a set's repeti
 weight (`weight_canon_le`). A term that every normal form keeps is a model normal form
 (`normal_of_fixed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

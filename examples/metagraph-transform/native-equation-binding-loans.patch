@@ -1,0 +1,823 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -489,6 +489,11 @@
+     size_t data_fact_len;
+     uint64_t compile_count;
+     uint64_t hit_count;
++#if defined(CETTA_TCALC_RESIDENT_FACT_PROBE) && defined(CETTA_TCALC_BINDING_LOAN_PROBE)
++    /* Only while the serialized SLG call holds its native read scope. */
++    const TermUniverse *binding_owner;
++    bool binding_return;
++#endif
+ } TcalcSpaceCacheEntry;
+ 
+ typedef struct {
+@@ -2643,7 +2648,7 @@
+ 
+ /* Transfer only a requested value (for a posting key or a local binding).
+  * The cursor and the caller's read scope already attest its source. */
+-static TcTerm tcalc_resident_value(TcalcSpaceCacheEntry *entry,
++static TcTerm tcalc_resident_value(const TcalcSpaceCacheEntry *entry,
+                                     const TermUniverse *u, AtomId id) {
+     const CettaTermHdr *hdr = tu_hdr(u, id);
+     if (!hdr) return 0u;
+@@ -2678,7 +2683,9 @@
+ 
+ #ifdef CETTA_TCALC_RESIDENT_FACT_OBSERVER
+ enum { TCALC_FACT_CAPTURE, TCALC_FACT_DECLINE, TCALC_FACT_FIELDS, TCALC_FACT_EAGER,
+-       TCALC_FACT_RETIRED, TCALC_FACT_REUSED_SLOT };
++       TCALC_FACT_RETIRED, TCALC_FACT_REUSED_SLOT, TCALC_FACT_BIND_LOAN,
++       TCALC_FACT_FORCE_LOAN, TCALC_FACT_CAR_LOAN, TCALC_FACT_SEND_LOAN,
++       TCALC_FACT_NORMALIZE_ROOT, TCALC_FACT_SUSPEND_LOAN };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -4698,6 +4705,12 @@
+         bool refreshed = tcalc_space_refresh_data_facts(entry, space, message, sizeof message);
+ #endif
+         if (refreshed) {
++#if defined(CETTA_TCALC_RESIDENT_FACT_PROBE) && defined(CETTA_TCALC_BINDING_LOAN_PROBE)
++            const char *binding_opt = resident.owner ? getenv("CETTA_TCALC_LOAN_BINDINGS") : NULL;
++            entry->binding_return = binding_opt && strcmp(binding_opt, "return") == 0;
++            entry->binding_owner = (entry->binding_return ||
++                (binding_opt && strcmp(binding_opt, "1") == 0)) ? resident.owner : NULL;
++#endif
+             TcTerm call_tc = 0u;
+             if (tcalc_ground_atom_to_tc(entry->terms, entry->bool_sym,
+                                         entry->float_sym, ready_call, 0u,
+@@ -4705,6 +4718,10 @@
+                 handled = tcalc_space_exec_slg(entry, call_tc, ready_call,
+                                                language_id, presence_only, a, out);
+             }
++#if defined(CETTA_TCALC_RESIDENT_FACT_PROBE) && defined(CETTA_TCALC_BINDING_LOAN_PROBE)
++            entry->binding_owner = NULL;
++            entry->binding_return = false;
++#endif
+         }
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+         if (resident.owner) term_universe_collection_inhibit_leave(resident.owner);
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -6,6 +6,55 @@
+  *
+  * Included by native/tcalc/tcalc_cetta_module.c. */
+ 
++#if defined(CETTA_TCALC_RESIDENT_FACT_PROBE) && defined(CETTA_TCALC_BINDING_LOAN_PROBE)
++#define TCALC_SLG_BINDING_LOANS 1
++#define TCALC_LOCAL_NATIVE (UINT64_C(1) << 63u)
++typedef uint64_t TcalcSlgLocal;
++
++static inline TcalcSlgLocal tcalc_slg_loan(AtomId id) {
++    return id < TCALC_LOCAL_NATIVE ? TCALC_LOCAL_NATIVE | id : 0u;
++}
++
++static inline AtomId tcalc_slg_loan_id(TcalcSlgLocal value) {
++    return (value & TCALC_LOCAL_NATIVE)
++        ? (AtomId)(value & ~TCALC_LOCAL_NATIVE) : CETTA_ATOM_ID_NONE;
++}
++
++static inline bool tcalc_slg_forward_local(const TcalcSpaceCacheEntry *entry,
++                                             TcTerm source, TcTerm target,
++                                             TcalcSlgLocal *locals, bool assign) {
++    const TcTerms *terms = entry->terms;
++    if (!entry->binding_owner || tc_kind(terms, source) != TC_LOCAL ||
++        tc_kind(terms, target) != TC_LOCAL) return false;
++    TcalcSlgLocal value = locals[tc_index(terms, source)];
++    uint32_t slot = tc_index(terms, target);
++    if (tcalc_slg_loan_id(value) == CETTA_ATOM_ID_NONE ||
++        (!assign && locals[slot] && locals[slot] != value)) return false;
++    locals[slot] = value;
++    return true;
++}
++#else
++typedef TcTerm TcalcSlgLocal;
++#endif
++
++static inline TcTerm tcalc_slg_force(const TcalcSpaceCacheEntry *entry,
++                                     TcalcSlgLocal value, bool *fallback) {
++#ifdef TCALC_SLG_BINDING_LOANS
++    AtomId loan = tcalc_slg_loan_id(value);
++    if (loan != CETTA_ATOM_ID_NONE) {
++        TCALC_FACT_EVENT(TCALC_FACT_FORCE_LOAN, 1u);
++        TcTerm term = entry->binding_owner
++            ? tcalc_resident_value(entry, entry->binding_owner, loan) : 0u;
++        if (!term) *fallback = true;
++        return term;
++    }
++#else
++    (void)entry;
++    (void)fallback;
++#endif
++    return (TcTerm)value;
++}
++
+ static inline bool tcalc_term_is_real_expr(const TcTerms *terms,
+                                            const TcalcSpaceCacheEntry *entry,
+                                            TcTerm t) {
+@@ -101,7 +150,7 @@
+ 
+ static bool tcalc_slg_match(const TcTerms *terms,
+                             const TcalcSpaceCacheEntry *entry,
+-                            TcTerm pat, TcTerm val, TcTerm *locals,
++                            TcTerm pat, TcTerm val, TcalcSlgLocal *locals,
+                             uint32_t depth, bool *fallback) {
+     if (depth > TCALC_SPACE_MAX_DEPTH) {
+         *fallback = true;
+@@ -114,7 +163,8 @@
+             locals[idx] = val;
+             return true;
+         }
+-        return tcalc_slg_terms_equal(terms, entry, locals[idx], val, fallback);
++        TcTerm known = tcalc_slg_force(entry, locals[idx], fallback);
++        return known && tcalc_slg_terms_equal(terms, entry, known, val, fallback);
+     }
+     if (pat == val) return true;
+     if (pk != TC_EXPRESSION || tc_kind(terms, val) != TC_EXPRESSION)
+@@ -138,7 +188,7 @@
+  * the ordinary value path and the dialect's equality. */
+ static bool tcalc_slg_match_resident(TcalcSpaceCacheEntry *entry,
+                                       const TermUniverse *u, TcTerm pat,
+-                                      AtomId id, TcTerm *locals,
++                                      AtomId id, TcalcSlgLocal *locals,
+                                       uint32_t depth, bool *fallback) {
+     const CettaTermHdr *hdr = tu_hdr(u, id);
+     if (!hdr || depth > TCALC_SPACE_MAX_DEPTH) {
+@@ -147,6 +197,20 @@
+     }
+     TcTerms *terms = entry->terms;
+     TcKind kind = tc_kind(terms, pat);
++#ifdef TCALC_SLG_BINDING_LOANS
++    if (kind == TC_LOCAL && hdr->tag == ATOM_EXPR && u == entry->binding_owner) {
++        uint32_t slot = tc_index(terms, pat);
++        TcalcSlgLocal loan = tcalc_slg_loan(id);
++        if (loan && !locals[slot]) {
++            locals[slot] = loan;
++            TCALC_FACT_EVENT(TCALC_FACT_BIND_LOAN, 1u);
++            return true;
++        }
++        /* This fragment contains only admitted, immutable ground values.
++         * The same id within its current owner passes self-comparison. */
++        if (loan && locals[slot] == loan) return true;
++    }
++#endif
+     if (kind == TC_SYMBOL && hdr->tag == ATOM_SYMBOL) {
+         size_t n = 0u;
+         const char *literal = tc_bytes(terms, pat, &n);
+@@ -178,7 +242,7 @@
+ 
+ static inline bool tcalc_slg_match_data(TcalcSpaceCacheEntry *entry,
+                                          const TcalcDataRelIndex *rel,
+-                                         uint32_t occ, TcTerm pat, TcTerm *locals,
++                                         uint32_t occ, TcTerm pat, TcalcSlgLocal *locals,
+                                          bool *fallback) {
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+     if (rel->resident.owner) {
+@@ -190,15 +254,17 @@
+     return tcalc_slg_match(entry->terms, entry, pat, rel->atoms[occ], locals, 0u, fallback);
+ }
+ 
+-static TcTerm tcalc_slg_inst(TcTerms *terms, TcTerm pat, const TcTerm *locals,
++static TcTerm tcalc_slg_inst(TcalcSpaceCacheEntry *entry, TcTerm pat,
++                             const TcalcSlgLocal *locals,
+                              uint32_t depth, bool *fallback) {
+     if (!pat || depth > TCALC_SPACE_MAX_DEPTH) {
+         *fallback = true;
+         return 0u;
+     }
++    TcTerms *terms = entry->terms;
+     TcKind k = tc_kind(terms, pat);
+     if (k == TC_LOCAL) {
+-        TcTerm v = locals[tc_index(terms, pat)];
++        TcTerm v = tcalc_slg_force(entry, locals[tc_index(terms, pat)], fallback);
+         if (!v) *fallback = true;
+         return v;
+     }
+@@ -211,7 +277,7 @@
+     bool changed = false;
+     for (uint32_t i = 0u; i < n; i++) {
+         TcTerm orig = tc_item(terms, pat, i);
+-        TcTerm sub = tcalc_slg_inst(terms, orig, locals, depth + 1u, fallback);
++        TcTerm sub = tcalc_slg_inst(entry, orig, locals, depth + 1u, fallback);
+         if (*fallback || !sub) {
+             if (items != stack_items) free(items);
+             return 0u;
+@@ -227,12 +293,14 @@
+ 
+ /* Instantiate PAT only if every local inside PAT is currently bound; returns 0
+  * (without setting fallback) when any local inside PAT is still unbound. */
+-static TcTerm tcalc_slg_try_inst_ground(TcTerms *terms, TcTerm pat,
+-                                        const TcTerm *locals, uint32_t depth) {
++static TcTerm tcalc_slg_try_inst_ground(TcalcSpaceCacheEntry *entry, TcTerm pat,
++                                        const TcalcSlgLocal *locals, uint32_t depth,
++                                        bool *fallback) {
+     if (!pat || depth > 32u) return 0u;
++    TcTerms *terms = entry->terms;
+     TcKind k = tc_kind(terms, pat);
+     if (k == TC_LOCAL)
+-        return locals[tc_index(terms, pat)];
++        return tcalc_slg_force(entry, locals[tc_index(terms, pat)], fallback);
+     if (k != TC_EXPRESSION) return pat;
+     uint32_t n = tc_length(terms, pat);
+     if (n == 0u) return pat;
+@@ -242,7 +310,7 @@
+     bool changed = false;
+     for (uint32_t i = 0u; i < n; i++) {
+         TcTerm orig = tc_item(terms, pat, i);
+-        TcTerm sub = tcalc_slg_try_inst_ground(terms, orig, locals, depth + 1u);
++        TcTerm sub = tcalc_slg_try_inst_ground(entry, orig, locals, depth + 1u, fallback);
+         if (!sub) {
+             if (items != stack_items) free(items);
+             return 0u;
+@@ -506,6 +574,13 @@
+     uint32_t callee_id;
+ } TcalcSlgEdge;
+ 
++#ifdef TCALC_SLG_BINDING_LOANS
++typedef struct {
++    uint32_t deriv;
++    AtomId atom;
++} TcalcSlgNativeReturn;
++#endif
++
+ typedef struct {
+     TcalcSpaceCacheEntry *entry;
+     CettaLanguageId language_id;
+@@ -550,7 +625,7 @@
+     TcTerm *list_out_slab;
+     uint32_t list_out_len, list_out_cap;
+ 
+-    TcTerm *local_slab;
++    TcalcSlgLocal *local_slab;
+     uint32_t local_len, local_cap;
+ 
+     TcalcSlgSubPair *sub_slab;
+@@ -561,6 +636,10 @@
+ 
+     TcalcSlgEdge *edges;
+     uint32_t edge_len, edge_cap;
++#ifdef TCALC_SLG_BINDING_LOANS
++    TcalcSlgNativeReturn *native_returns;
++    uint32_t native_len, native_cap;
++#endif
+ } TcalcSlgState;
+ 
+ static void tcalc_slg_free(TcalcSlgState *st) {
+@@ -581,6 +660,9 @@
+     free(st->sub_slab);
+     free(st->derivs);
+     free(st->edges);
++#ifdef TCALC_SLG_BINDING_LOANS
++    free(st->native_returns);
++#endif
+ }
+ 
+ static bool tcalc_slg_grow_cm(TcalcSlgState *st) {
+@@ -612,7 +694,17 @@
+     size_t mask = st->cm_cap - 1u;
+     size_t slot = (size_t)tcalc_mix64((uint64_t)call_tc) & mask;
+     while (st->cm_keys[slot]) {
+-        if (st->cm_keys[slot] == call_tc) return st->cm_vals[slot] - 1u;
++        if (st->cm_keys[slot] == call_tc) {
++#ifdef TCALC_SLG_BINDING_LOANS
++            /* A consumer of the root would form a dependency cycle. An
++             * unpublished native root is not in the term/answer table. */
++            if (st->native_len && st->cm_vals[slot] == 1u) {
++                st->fallback = true;
++                return UINT32_MAX;
++            }
++#endif
++            return st->cm_vals[slot] - 1u;
++        }
+         slot = (slot + 1u) & mask;
+     }
+     if (st->call_len >= TCALC_SPACE_MAX_SLG_CALLS) {
+@@ -700,13 +792,13 @@
+     return true;
+ }
+ 
+-static uint32_t tcalc_slg_alloc_locals(TcalcSlgState *st, const TcTerm *src,
++static uint32_t tcalc_slg_alloc_locals(TcalcSlgState *st, const TcalcSlgLocal *src,
+                                        uint32_t count) {
+     if (count == 0u) return 0u;
+     if (st->local_len + count > st->local_cap) {
+         uint32_t ncap = st->local_cap ? st->local_cap * 2u : 256u;
+         while (ncap < st->local_len + count) ncap *= 2u;
+-        TcTerm *grown = realloc(st->local_slab, (size_t)ncap * sizeof(*grown));
++        TcalcSlgLocal *grown = realloc(st->local_slab, (size_t)ncap * sizeof(*grown));
+         if (!grown) { st->fallback = true; return UINT32_MAX; }
+         st->local_slab = grown;
+         st->local_cap = ncap;
+@@ -714,6 +806,12 @@
+     uint32_t off = st->local_len;
+     memcpy(st->local_slab + off, src, (size_t)count * sizeof(*src));
+     st->local_len += count;
++#if defined(TCALC_SLG_BINDING_LOANS) && defined(CETTA_TCALC_RESIDENT_FACT_OBSERVER)
++    if (st->entry->binding_owner)
++        for (uint32_t slot = 0u; slot < count; slot++)
++            if (tcalc_slg_loan_id(src[slot]) != CETTA_ATOM_ID_NONE)
++                TCALC_FACT_EVENT(TCALC_FACT_SUSPEND_LOAN, 1u);
++#endif
+     return off;
+ }
+ 
+@@ -805,31 +903,57 @@
+     return true;
+ }
+ 
++static inline bool tcalc_slg_append_deriv(TcalcSlgState *st, uint32_t caller_id,
++                                            uint32_t clause_idx, uint32_t branch_ord,
++                                            TcTerm val, uint32_t sub_off,
++                                            uint32_t sub_len) {
++    if (st->deriv_len >= TCALC_SPACE_MAX_SLG_DERIVS) {
++        st->fallback = true;
++        return false;
++    }
++    if (st->deriv_len == st->deriv_cap) {
++        uint32_t ncap = st->deriv_cap ? st->deriv_cap * 2u : 64u;
++        TcalcSlgDeriv *grown = realloc(st->derivs, (size_t)ncap * sizeof(*grown));
++        if (!grown) { st->fallback = true; return false; }
++        st->derivs = grown;
++        st->deriv_cap = ncap;
++    }
++    st->derivs[st->deriv_len++] = (TcalcSlgDeriv){
++        .call_id = caller_id,
++        .clause_idx = clause_idx,
++        .branch_ord = branch_ord,
++        .sub_off = sub_off,
++        .sub_len = sub_len,
++        .val = val,
++    };
++    return true;
++}
++
++#ifdef TCALC_SLG_BINDING_LOANS
++static void tcalc_slg_record_native_return(TcalcSlgState *st, uint32_t clause_idx,
++                                            uint32_t branch_ord, AtomId atom) {
++    if (st->native_len == st->native_cap) {
++        uint32_t cap = st->native_cap ? st->native_cap * 2u : 16u;
++        TcalcSlgNativeReturn *returns =
++            realloc(st->native_returns, (size_t)cap * sizeof(*returns));
++        if (!returns) { st->fallback = true; return; }
++        st->native_returns = returns;
++        st->native_cap = cap;
++    }
++    uint32_t index = st->deriv_len;
++    if (tcalc_slg_append_deriv(st, 0u, clause_idx, branch_ord, 0u, 0u, 0u))
++        st->native_returns[st->native_len++] = (TcalcSlgNativeReturn){index, atom};
++}
++#endif
++
+ static void tcalc_slg_emit_value(TcalcSlgState *st, uint32_t caller_id,
+                                  uint32_t clause_idx, uint32_t branch_ord,
+                                  TcTerm val, uint32_t sub_off, uint32_t sub_len) {
+     if (val > st->max_term_seen) st->max_term_seen = val;
+-    if (!st->presence_only) {
+-        if (st->deriv_len >= TCALC_SPACE_MAX_SLG_DERIVS) {
+-            st->fallback = true;
+-            return;
+-        }
+-        if (st->deriv_len == st->deriv_cap) {
+-            uint32_t ncap = st->deriv_cap ? st->deriv_cap * 2u : 64u;
+-            TcalcSlgDeriv *grown = realloc(st->derivs, (size_t)ncap * sizeof(*grown));
+-            if (!grown) { st->fallback = true; return; }
+-            st->derivs = grown;
+-            st->deriv_cap = ncap;
+-        }
+-        st->derivs[st->deriv_len++] = (TcalcSlgDeriv){
+-            .call_id = caller_id,
+-            .clause_idx = clause_idx,
+-            .branch_ord = branch_ord,
+-            .sub_off = sub_off,
+-            .sub_len = sub_len,
+-            .val = val,
+-        };
+-    }
++    if (!st->presence_only &&
++        !tcalc_slg_append_deriv(st, caller_id, clause_idx, branch_ord, val,
++                                sub_off, sub_len))
++        return;
+     if (tcalc_slg_seen_cv_insert(st, caller_id, val)) {
+         if (st->fallback) return;
+         if (st->val_len == st->val_cap) {
+@@ -859,9 +983,12 @@
+     uint32_t nargs = spec->cap_len + (spec->kind == TCHO_FOLDL ? 2u : 1u);
+     TcTerm items[TCALC_SPACE_MAX_HO_CAPS + 3u];
+     items[0] = spec->helper_head_tc;
+-    const TcTerm *saved_locals = st->local_slab + task.local_off;
+-    for (uint32_t i = 0u; i < spec->cap_len; i++)
+-        items[1u + i] = saved_locals[spec->cap_locals[i]];
++    const TcalcSlgLocal *saved_locals = st->local_slab + task.local_off;
++    for (uint32_t i = 0u; i < spec->cap_len; i++) {
++        items[1u + i] = tcalc_slg_force(st->entry, saved_locals[spec->cap_locals[i]],
++                                         &st->fallback);
++        if (st->fallback) return;
++    }
+     TcTerm elem = tc_item(terms, task.list_tc, task.cur_idx);
+     if (spec->kind == TCHO_FOLDL) {
+         items[1u + spec->cap_len] = task.acc_tc;
+@@ -919,7 +1046,7 @@
+ 
+ static void tcalc_slg_run_frame(TcalcSlgState *st, uint32_t caller_id,
+                                 uint32_t clause_idx, uint32_t branch_ord,
+-                                uint32_t pc, TcTerm *locals, uint32_t sub_off,
++                                uint32_t pc, TcalcSlgLocal *locals, uint32_t sub_off,
+                                 uint32_t sub_len, uint32_t query_depth);
+ 
+ /* Execute one indexed data pattern match against REL, invoking either the next
+@@ -928,7 +1055,7 @@
+  * hash indexes whenever argument keys are bound. */
+ static void tcalc_slg_exec_indexed_query(
+         TcalcSlgState *st, uint32_t caller_id, uint32_t clause_idx,
+-        uint32_t branch_ord, uint32_t next_pc, TcTerm *locals, uint32_t sub_off,
++        uint32_t branch_ord, uint32_t next_pc, TcalcSlgLocal *locals, uint32_t sub_off,
+         uint32_t sub_len, uint32_t query_depth, const TcalcJoinSpec *join,
+         uint32_t leg_pos, uint32_t rel_idx, TcTerm pat_tc) {
+     TcalcSpaceCacheEntry *entry = st->entry;
+@@ -946,8 +1073,14 @@
+     TcTerm bound_val[TCALC_DATA_IDX_COLS] = {0};
+     bool safe_col[TCALC_DATA_IDX_COLS] = {false};
+     for (uint32_t p = 0u; p < check_cols; p++) {
++#ifdef TCALC_SLG_BINDING_LOANS
++        if (entry->binding_owner && !rel->arg_idx[p].cap &&
++            !(p < 2u && rel->pair12_idx.cap))
++            continue;
++#endif
+         TcTerm arg_pat = tc_item(terms, pat_tc, p + 1u);
+-        TcTerm v = tcalc_slg_try_inst_ground(terms, arg_pat, locals, 0u);
++        TcTerm v = tcalc_slg_try_inst_ground(entry, arg_pat, locals, 0u, &st->fallback);
++        if (st->fallback) return;
+         if (v && entry->numbers_by_value && tc_kind(terms, v) == TC_EXPRESSION &&
+             (rel->arg_idx[p].cap || (p < 2u && rel->pair12_idx.cap)) &&
+             !(tc_length(terms, v) == 2u && tc_item(terms, v, 0u) == entry->float_sym) &&
+@@ -1004,8 +1137,8 @@
+     }
+ #endif
+ 
+-    TcTerm trial_small[32];
+-    TcTerm *trial = cl->nlocals <= 32u
++    TcalcSlgLocal trial_small[32];
++    TcalcSlgLocal *trial = cl->nlocals <= 32u
+         ? trial_small : malloc((size_t)cl->nlocals * sizeof(*trial));
+     if (!trial) { st->fallback = true; return; }
+ 
+@@ -1060,7 +1193,7 @@
+  * a CALL/HO_LIST waiter, or forks on a QUERY/JOIN/FORK/SUPERPOSE. */
+ static void tcalc_slg_run_frame(TcalcSlgState *st, uint32_t caller_id,
+                                 uint32_t clause_idx, uint32_t branch_ord,
+-                                uint32_t pc, TcTerm *locals, uint32_t sub_off,
++                                uint32_t pc, TcalcSlgLocal *locals, uint32_t sub_off,
+                                 uint32_t sub_len, uint32_t query_depth) {
+     TcalcSpaceCacheEntry *entry = st->entry;
+     const TcalcExecClause *cl = &entry->clauses[clause_idx];
+@@ -1079,17 +1212,29 @@
+             pc = op->jump_pc;
+             break;
+         case TCEXEC_MOV: {
+-            TcTerm v = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++#ifdef TCALC_SLG_BINDING_LOANS
++            if (tcalc_slg_forward_local(entry, op->primary, op->target, locals, true)) {
++                pc++;
++                break;
++            }
++#endif
++            TcTerm v = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             locals[tc_index(terms, op->target)] = v;
+             pc++;
+             break;
+         }
+         case TCEXEC_MATCH: {
+-            TcTerm v = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++#ifdef TCALC_SLG_BINDING_LOANS
++            if (tcalc_slg_forward_local(entry, op->primary, op->target, locals, false)) {
++                pc++;
++                break;
++            }
++#endif
++            TcTerm v = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+-            TcTerm trial_small[32];
+-            TcTerm *trial = cl->nlocals <= 32u
++            TcalcSlgLocal trial_small[32];
++            TcalcSlgLocal *trial = cl->nlocals <= 32u
+                 ? trial_small : malloc((size_t)cl->nlocals * sizeof(*trial));
+             if (!trial) { st->fallback = true; return; }
+             memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+@@ -1105,10 +1250,16 @@
+             break;
+         }
+         case TCEXEC_TRY_MATCH: {
+-            TcTerm v = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++#ifdef TCALC_SLG_BINDING_LOANS
++            if (tcalc_slg_forward_local(entry, op->primary, op->target, locals, false)) {
++                pc++;
++                break;
++            }
++#endif
++            TcTerm v = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+-            TcTerm trial_small[32];
+-            TcTerm *trial = cl->nlocals <= 32u
++            TcalcSlgLocal trial_small[32];
++            TcalcSlgLocal *trial = cl->nlocals <= 32u
+                 ? trial_small : malloc((size_t)cl->nlocals * sizeof(*trial));
+             if (!trial) { st->fallback = true; return; }
+             memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+@@ -1128,9 +1279,24 @@
+             break;
+         }
+         case TCEXEC_PRIM: {
+-            TcTerm a = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++#ifdef TCALC_SLG_BINDING_LOANS
++            if (entry->binding_owner && op->prim == TCPRIM_CAR &&
++                tc_kind(terms, op->primary) == TC_LOCAL) {
++                AtomId id = tcalc_slg_loan_id(locals[tc_index(terms, op->primary)]);
++                const TermUniverse *u = entry->binding_owner;
++                TcalcSlgLocal child = id == CETTA_ATOM_ID_NONE
++                    ? 0u : tcalc_slg_loan(tu_child(u, id, 0u));
++                if (child) {
++                    locals[tc_index(terms, op->target)] = child;
++                    TCALC_FACT_EVENT(TCALC_FACT_CAR_LOAN, 1u);
++                    pc++;
++                    break;
++                }
++            }
++#endif
++            TcTerm a = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             TcTerm b = (!st->fallback && op->secondary)
+-                ? tcalc_slg_inst(terms, op->secondary, locals, 0u, &st->fallback)
++                ? tcalc_slg_inst(entry, op->secondary, locals, 0u, &st->fallback)
+                 : 0u;
+             if (st->fallback) return;
+             TcTerm res = tcalc_slg_eval_prim(entry, st->language_id, op->prim,
+@@ -1142,7 +1308,7 @@
+             break;
+         }
+         case TCEXEC_IF: {
+-            TcTerm cv = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++            TcTerm cv = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             bool truth = false;
+             if (tcalc_term_as_bool(terms, entry, st->language_id, cv, &truth)) {
+@@ -1158,8 +1324,8 @@
+         }
+         case TCEXEC_FORK: {
+             if (query_depth > 48u) { st->fallback = true; return; }
+-            TcTerm trial_small[32];
+-            TcTerm *trial = cl->nlocals <= 32u
++            TcalcSlgLocal trial_small[32];
++            TcalcSlgLocal *trial = cl->nlocals <= 32u
+                 ? trial_small : malloc((size_t)cl->nlocals * sizeof(*trial));
+             if (!trial) { st->fallback = true; return; }
+             uint32_t bo1 = (sub_len == 0u) ? ++st->branch_seq : branch_ord;
+@@ -1177,7 +1343,7 @@
+         }
+         case TCEXEC_SUPERPOSE: {
+             if (query_depth > 48u) { st->fallback = true; return; }
+-            TcTerm seq = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++            TcTerm seq = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             if (!tcalc_term_is_real_expr(terms, entry, seq)) {
+                 st->fallback = true;
+@@ -1185,8 +1351,8 @@
+             }
+             uint32_t n = tc_length(terms, seq);
+             if (n == 0u) return;
+-            TcTerm trial_small[32];
+-            TcTerm *trial = cl->nlocals <= 32u
++            TcalcSlgLocal trial_small[32];
++            TcalcSlgLocal *trial = cl->nlocals <= 32u
+                 ? trial_small : malloc((size_t)cl->nlocals * sizeof(*trial));
+             if (!trial) { st->fallback = true; return; }
+             uint32_t dst_idx = tc_index(terms, op->target);
+@@ -1221,7 +1387,7 @@
+             return;
+         }
+         case TCEXEC_HO_CALL: {
+-            TcTerm sub_tc = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++            TcTerm sub_tc = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             if (!tcalc_term_is_real_expr(terms, entry, sub_tc) ||
+                 tc_length(terms, sub_tc) == 0u) {
+@@ -1283,9 +1449,9 @@
+         case TCEXEC_HO_LIST: {
+             if (op->jump_pc >= entry->ho_list_len) { st->fallback = true; return; }
+             const TcalcHoListSpec *spec = &entry->ho_lists[op->jump_pc];
+-            TcTerm list_tc = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++            TcTerm list_tc = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             TcTerm init_tc = (!st->fallback && spec->kind == TCHO_FOLDL)
+-                ? tcalc_slg_inst(terms, op->secondary, locals, 0u, &st->fallback)
++                ? tcalc_slg_inst(entry, op->secondary, locals, 0u, &st->fallback)
+                 : 0u;
+             if (st->fallback) return;
+             if (!tcalc_term_is_real_expr(terms, entry, list_tc)) {
+@@ -1335,7 +1501,7 @@
+             return;
+         }
+         case TCEXEC_CALL: {
+-            TcTerm sub_tc = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++            TcTerm sub_tc = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             uint32_t sub_id = tcalc_slg_demand_call(st, sub_tc);
+             if (st->fallback || sub_id == UINT32_MAX) return;
+@@ -1349,7 +1515,18 @@
+             return;
+         }
+         case TCEXEC_RETURN: {
+-            TcTerm val = tcalc_slg_inst(terms, op->primary, locals, 0u, &st->fallback);
++#ifdef TCALC_SLG_BINDING_LOANS
++            if (entry->binding_return && !st->presence_only && caller_id == 0u &&
++                sub_len == 0u && st->waiter_head[0] == UINT32_MAX &&
++                tc_kind(terms, op->primary) == TC_LOCAL) {
++                AtomId id = tcalc_slg_loan_id(locals[tc_index(terms, op->primary)]);
++                if (id != CETTA_ATOM_ID_NONE) {
++                    tcalc_slg_record_native_return(st, clause_idx, branch_ord, id);
++                    return;
++                }
++            }
++#endif
++            TcTerm val = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+             if (st->fallback) return;
+             tcalc_slg_emit_value(st, caller_id, clause_idx, branch_ord, val,
+                                  sub_off, sub_len);
+@@ -1525,6 +1702,128 @@
+     }
+ }
+ 
++#ifdef TCALC_SLG_BINDING_LOANS
++/* Plain native values round trip through the existing TC representation
++ * without changing their shape or representation class. Leave opaque
++ * and dialect-encoded values to the canonical emitter. */
++static bool tcalc_slg_native_plain(const TermUniverse *u, AtomId atom, uint32_t depth) {
++    if (depth > TCALC_SPACE_MAX_DEPTH) return false;
++    const CettaTermHdr *hdr = tu_hdr(u, atom);
++    if (!hdr) return false;
++    if (hdr->tag == ATOM_SYMBOL) {
++        SymbolId sym = hdr->sym_or_head;
++        const char *name = symbol_bytes(g_symbols, sym);
++        return name && !memchr(name, '\0', symbol_len(g_symbols, sym));
++    }
++    if (hdr->tag == ATOM_GROUNDED) {
++        GroundedKind k = tu_ground_kind(u, atom);
++        if (k == GV_INT) return true;
++        if (k == GV_STRING) {
++            const char *bytes = tu_string_cstr(u, atom);
++            return bytes && !memchr(bytes, '\0', tu_string_len(u, atom));
++        }
++        return false;
++    }
++    if (hdr->tag != ATOM_EXPR || (hdr->aux32 & CETTA_TERM_HDR_HAS_VARS))
++        return false;
++    CettaExprLen length = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++    for (CettaExprLen i = 0u; i < length; i++)
++        if (!tcalc_slg_native_plain(u, tu_child(u, atom, i), depth + 1u))
++            return false;
++    return true;
++}
++
++typedef struct {
++    Atom *value;
++    uint32_t copies;
++} TcalcSlgNativeGroup;
++
++/* Terminal root-only use. Neither a native tag nor caller arena atom is
++ * made a table key. Existing clause/branch order and the PeTTa grouping
++ * both operate on the same recorded occurrence word. */
++static bool tcalc_slg_native_root_word(const TcalcSlgState *st, Arena *a,
++                                       CettaCallOutcome *out) {
++    const TermUniverse *u = st->entry->binding_owner;
++    uint32_t count = st->native_len;
++    if (!u || !count || st->call_len != 1u || st->edge_len ||
++        count != st->deriv_len || count > TCALC_SPACE_MAX_ANSWERS)
++        return false;
++    if (count == 1u) {
++        AtomId id = st->native_returns[0].atom;
++        if (!tcalc_slg_native_plain(u, id, 0u)) return false;
++        Atom *value = term_universe_copy_atom(u, a, id);
++        if (!value) return false;
++        *out = cetta_call_completed_value(value);
++        TCALC_FACT_EVENT(TCALC_FACT_SEND_LOAN, 1u);
++        return true;
++    }
++
++    bool he = st->language_id == CETTA_LANGUAGE_HE;
++    TcalcSlgNativeGroup *groups = malloc((size_t)count * sizeof(*groups));
++    uint32_t *order = he ? malloc((size_t)count * sizeof(*order)) : NULL;
++    TcalcMultMap map = {0};
++    bool ok = groups && (!he || order) && tcalc_mult_map_init(&map, count);
++    Atom *result = ok ? atom_expr_builder_begin(a, (CettaExprLen)count) : NULL;
++    ok = result != NULL;
++    if (ok && he) {
++        for (uint32_t i = 0u; i < count; i++) order[i] = i;
++        /* There are no sub-answer ranks in an edge-free native root. */
++        tcalc_he_heapsort_derivs(st, NULL, order, count);
++    }
++    uint32_t group_len = 0u;
++    for (uint32_t i = 0u; ok && i < count; i++) {
++        AtomId id = st->native_returns[he ? order[i] : i].atom;
++        /* IDs encodable as local loans cannot overflow this shift. */
++        uint64_t key = id + 1u;
++        TcTerm hi = (TcTerm)(key >> 32u), lo = (TcTerm)key;
++        uint64_t group = tcalc_mult_map_get(&map, hi, lo);
++        if (!group) {
++            Atom *value = tcalc_slg_native_plain(u, id, 0u)
++                ? term_universe_copy_atom(u, a, id) : NULL;
++            if (!value || !tcalc_mult_map_add(&map, hi, lo, group_len + 1u, NULL)) {
++                ok = false;
++                break;
++            }
++            groups[group_len++] = (TcalcSlgNativeGroup){value, 0u};
++            group = group_len;
++        }
++        groups[group - 1u].copies++;
++        if (he) result->expr.elems[i] = groups[group - 1u].value;
++    }
++    if (ok && !he) {
++        uint32_t out_pos = 0u;
++        for (uint32_t i = 0u; i < group_len; i++)
++            for (uint32_t k = 0u; k < groups[i].copies; k++)
++                result->expr.elems[out_pos++] = groups[i].value;
++    }
++    free(order);
++    free(groups);
++    tcalc_mult_map_free(&map);
++    if (ok) {
++        Atom *finished = atom_expr_builder_finish(a, result);
++        if (!finished) return false;
++        *out = cetta_call_completed_frontier(finished);
++        TCALC_FACT_EVENT(TCALC_FACT_SEND_LOAN, count);
++    }
++    return ok;
++}
++
++/* A native token has not been published to a waiter. If another kind of
++ * return has joined the root word, ordinary TC labels decide classes and
++ * multiplicities for all of its derivations before they are observed. */
++static bool tcalc_slg_finish_native_derivs(TcalcSlgState *st) {
++    for (uint32_t i = 0u; i < st->native_len; i++) {
++        TcalcSlgNativeReturn d = st->native_returns[i];
++        TcTerm owned = tcalc_resident_value(st->entry, st->entry->binding_owner, d.atom);
++        if (!owned) return false;
++        st->derivs[d.deriv].val = owned;
++        if (owned > st->max_term_seen) st->max_term_seen = owned;
++    }
++    TCALC_FACT_EVENT(TCALC_FACT_NORMALIZE_ROOT, st->native_len);
++    return true;
++}
++#endif
++
+ static bool tcalc_space_exec_slg(TcalcSpaceCacheEntry *entry, TcTerm call_tc,
+                                  Atom *call_atom, CettaLanguageId language_id,
+                                  bool presence_only, Arena *a,
+@@ -1564,8 +1863,8 @@
+                 const TcalcExecClause *cl = &entry->clauses[cidx];
+                 if (tc_length(terms, cl->lhs_tc) == call_arity)
+                     any_same_arity = true;
+-                TcTerm locals_small[32];
+-                TcTerm *locals = cl->nlocals <= 32u
++                TcalcSlgLocal locals_small[32];
++                TcalcSlgLocal *locals = cl->nlocals <= 32u
+                     ? locals_small : malloc((size_t)cl->nlocals * sizeof(*locals));
+                 if (!locals) { st.fallback = true; break; }
+                 memset(locals, 0, (size_t)cl->nlocals * sizeof(*locals));
+@@ -1678,8 +1977,8 @@
+                                         olen);
+                     if (!final_tc) { st.fallback = true; break; }
+                     if (final_tc > st.max_term_seen) st.max_term_seen = final_tc;
+-                    TcTerm locals_small[32];
+-                    TcTerm *locals = cl->nlocals <= 32u
++                    TcalcSlgLocal locals_small[32];
++                    TcalcSlgLocal *locals = cl->nlocals <= 32u
+                         ? locals_small : malloc((size_t)cl->nlocals * sizeof(*locals));
+                     if (!locals) { st.fallback = true; break; }
+                     memcpy(locals, st.local_slab + lt.local_off,
+@@ -1693,8 +1992,8 @@
+                 continue;
+             }
+ 
+-            TcTerm locals_small[32];
+-            TcTerm *locals = cl->nlocals <= 32u
++            TcalcSlgLocal locals_small[32];
++            TcalcSlgLocal *locals = cl->nlocals <= 32u
+                 ? locals_small : malloc((size_t)cl->nlocals * sizeof(*locals));
+             if (!locals) { st.fallback = true; break; }
+             memcpy(locals, st.local_slab + w.local_off,
+@@ -1743,6 +2042,18 @@
+         }
+     }
+ 
++#ifdef TCALC_SLG_BINDING_LOANS
++    if (st.native_len) {
++        if (tcalc_slg_native_root_word(&st, a, out)) {
++            ok = true;
++            goto cleanup;
++        }
++        if (!tcalc_slg_finish_native_derivs(&st)) goto cleanup;
++        if (st.max_term_seen > 1048576u)
++            entry->terms_need_reset = true;
++    }
++#endif
++
+     if (presence_only) {
+         size_t nvals = 0u;
+         for (uint32_t vn = st.val_head[root_id]; vn != UINT32_MAX;

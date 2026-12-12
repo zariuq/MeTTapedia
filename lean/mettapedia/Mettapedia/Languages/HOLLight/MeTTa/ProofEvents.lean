@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Publication
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Publication
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
 
 /-!
 # Actual inference events through the authored HOL dispatcher
@@ -9,6 +11,9 @@ source. A repeated receipt address is refused before dispatch. Successful
 inference results retain their exact cache payload and ordered premise receipt.
 Source rule preservation does not yet authorize every definition/cache history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

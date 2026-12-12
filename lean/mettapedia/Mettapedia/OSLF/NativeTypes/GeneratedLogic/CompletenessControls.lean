@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CountingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CountingControls
 
 /-!
 # Controls: a complete front door on a finite region
@@ -8,6 +10,9 @@ Under full β, `(λx. ok) ((λy. y) Err)` reaches finitely many terms, and premi
 state's steps. Its closure under steps and parts has ten terms (`closure_two_results`), so `ask` decides
 every forward formula about it within ten rounds, whatever the formula (`two_results_decided`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

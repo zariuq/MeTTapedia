@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Distinction.BehaviouralMetric
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
-import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.ProbeDial
+module
+
+public import Mettapedia.GSLT.Distinction.BehaviouralMetric
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+public import Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.ProbeDial
 
 /-!
 # Graded congruences over a GSLT are behavioural distances
@@ -45,6 +47,8 @@ two.
   the quantitative Hennessy–Milner theorem it is also the logical distance
   (`contextGraded_logicalDistance`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

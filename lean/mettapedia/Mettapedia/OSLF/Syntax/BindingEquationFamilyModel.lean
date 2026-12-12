@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingEquationFamilyCongruence
-import Mettapedia.OSLF.Syntax.BindingTermCongruenceQuotient
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationFamilyCongruence
+public import Mettapedia.OSLF.Syntax.BindingTermCongruenceQuotient
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
 
 /-!
 # Full binding models for small equation families
@@ -14,6 +16,9 @@ supported fragment also receives the existing presheaf interpretation.
 No collection law or generated Cost equation is invented by this construction;
 the caller must supply its actual equation family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

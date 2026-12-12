@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualMaterialization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualMaterialization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
 
 /-!
 # Generated contextual families with material decoding
@@ -19,6 +21,9 @@ code carrier includes the semantic functors and their material dictionaries.
 The raised external enclosure does not assert an internally small inductive-recursive
 universe or unrestricted fixed-level collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

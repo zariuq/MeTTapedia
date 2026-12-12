@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+
+@[expose] public section
 
 /-!
 # The backward-branching boundary for rho OSLF
@@ -177,3 +181,5 @@ theorem directionalSystem_not_imageFiniteModulo
 #print axioms directionalSystem_not_imageFiniteModulo
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.BackwardBranchingBoundary
+
+end

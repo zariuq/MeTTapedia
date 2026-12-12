@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.ReflectionClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.ReflectionClosure
 
 /-!
 # The MeTTa-calculus COMM and REFL rules as firings of the transform candidate
@@ -44,6 +46,9 @@ Separating examples against the executable `MeTTaCalculus.step`:
   executable reduct (the occurs check meets one shared name), while the firing
   with the two patterns opened apart is valid.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

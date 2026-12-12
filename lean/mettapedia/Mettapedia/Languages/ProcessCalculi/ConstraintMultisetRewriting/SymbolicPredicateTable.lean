@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
 
 /-!
 # Finite predicate tables retain candidate-dependent matching
@@ -12,6 +14,8 @@ Support is constructed from the finite inventory across the declared
 admissible candidates. This semantic construction supplies no algorithm
 for deciding arbitrary matching or completing an unfinished search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

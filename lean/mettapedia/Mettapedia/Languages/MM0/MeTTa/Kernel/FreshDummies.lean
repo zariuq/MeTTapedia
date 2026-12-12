@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Freshness
-import Mettapedia.Languages.MM0.MeTTa.Kernel.BinderChecking
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Freshness
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.BinderChecking
 
 /-!
 # Complete dummy-image checking by the retained MM0 source
@@ -9,6 +11,9 @@ After accepting a dummy it appends that variable to the checked arguments, so
 later dummies must also be fresh for earlier images. Neither tables nor the
 inference cache change during these checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,11 +30,11 @@ open ListAccess (listValue viewValue)
 open ListSubstitution (expressionsValue)
 open Support (indicesValue)
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 69)[68]'(by decide)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 69)[68]'(by decide)
 private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 70)[69]'(by decide)
 private def sortEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 71)[70]'(by decide)
 private def freshEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 72)[71]'(by decide)
-private def environment (target : Context) (arguments : List Preterm) (sorts images : List Nat) : Subst :=
+def environment (target : Context) (arguments : List Preterm) (sorts images : List Nat) : Subst :=
   [("images", indicesValue images), ("sorts", indicesValue sorts), ("arguments", expressionsValue arguments), ("target", Data.context target)]
 private def viewEnvironment (target : Context) (arguments : List Preterm) (sorts images : List Nat) : Subst :=
   [("arguments", expressionsValue arguments), ("target", Data.context target),

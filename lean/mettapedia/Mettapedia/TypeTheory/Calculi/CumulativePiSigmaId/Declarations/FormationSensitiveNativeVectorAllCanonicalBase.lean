@@ -1,7 +1,19 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalAlignment
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalFront
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalAlignment
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalFront
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Original native Vector All production through its base argument
@@ -11,6 +23,8 @@ evidence. Its assembled code is identified with the original bounded
 producer result and independently replayed. Closed code receipts are proof
 data. The original executable producer and checker are unchanged.
 -/
+
+@[expose] public section
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
 set_option autoImplicit false
@@ -41,13 +55,13 @@ private theorem third_alignment_accepted :
       (congrArg₂ Bool.and Front.replay2 Alignment.canonical_alignmentGuard)
 
 
-private theorem third_alignment_present :
+theorem third_alignment_present :
     (FormationSensitiveElaboration.align NativeVectorAll.rules NativeVectorAll.choices
       123 .nil (applicationPrefix 2) (prefixType 2) Alignment.functionView Front.code2).isSome = true := by
   exact FormationSensitiveElaboration.alignment_produced_of_replay NativeVectorAll.rules NativeVectorAll.decoder NativeVectorAll.choices
     123 .nil (applicationPrefix 2) (prefixType 2) Alignment.functionView Front.code2 third_alignment_accepted
 
-private noncomputable def actualAlignment2 :=
+noncomputable def actualAlignment2 :=
   FormationSensitiveElaboration.producedAlignmentCode NativeVectorAll.rules NativeVectorAll.choices
     123 .nil (applicationPrefix 2) (prefixType 2) Alignment.functionView Front.code2 third_alignment_present
 
@@ -69,22 +83,22 @@ private theorem actualAlignment2_replay :
     third_alignment_present).symm.trans third_alignment_accepted
 
 
-private def thirdDomain : Tower.Tm 0 :=
+def thirdDomain : Tower.Tm 0 :=
   match Alignment.functionView with | .pi domain _ => domain | _ => .head .legacyGround
-private def thirdBody : Tower.Tm 1 :=
+def thirdBody : Tower.Tm 1 :=
   match Alignment.functionView with | .pi _ body => body | _ => .head .legacyGround
 
 private theorem motiveView_shape : Alignment.functionView = .pi thirdDomain thirdBody := rfl
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in
-private theorem base_present :
+theorem base_present :
     (FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
       123 .nil unitEvidence thirdDomain).isSome = true := by
   rw [FormationSensitiveElaboration.check_success,ReplayComponents.choices_for_proof_evaluation]
   decide +kernel
 
-private noncomputable def actualBaseCode := FormationSensitiveElaboration.producedTermCode NativeVectorAll.rules
+noncomputable def actualBaseCode := FormationSensitiveElaboration.producedTermCode NativeVectorAll.rules
   NativeVectorAll.choices 123 .nil unitEvidence thirdDomain base_present
 
 private theorem actualBaseCode_origin :
@@ -107,7 +121,7 @@ private theorem actualBaseCode_replay :
   decide +kernel
 
 
-private noncomputable def actualCode3 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 0 :=
+noncomputable def actualCode3 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 0 :=
   .appElim thirdDomain thirdBody actualAlignment2 actualBaseCode
 
 set_option maxRecDepth 10000 in

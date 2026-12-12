@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModelReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapNormalization
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModelReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapNormalization
 
 /-!
 # Complete recovered binding operations through declaration maps
@@ -11,6 +13,9 @@ It applies to arbitrary finite-limit closed interpretations into the source
 generated category. Arbitrary closed functors may have different native
 choices; their strict chosen stability is not asserted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

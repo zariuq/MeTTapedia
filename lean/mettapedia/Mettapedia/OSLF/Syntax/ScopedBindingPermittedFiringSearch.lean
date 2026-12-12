@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearch
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearch
 
 /-!
 # Executable complete search in the actual permitted binding category
@@ -8,6 +10,8 @@ Reaction permission is tested separately on every enumerated complete
 path. The resulting search is sound and complete for the existing actual
 restricted firing record, not just for its own acceptance predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

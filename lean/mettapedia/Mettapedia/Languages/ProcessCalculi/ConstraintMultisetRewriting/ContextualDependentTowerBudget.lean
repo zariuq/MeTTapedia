@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Elaboration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Elaboration
 
 /-!
 # Executable normalization eventually succeeds on typed tower terms
@@ -11,6 +13,9 @@ about the actual fuelled reducer used by the dependent solver, at every
 larger budget, and includes directed normality of its output. No closed
 inhabitant of the context is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

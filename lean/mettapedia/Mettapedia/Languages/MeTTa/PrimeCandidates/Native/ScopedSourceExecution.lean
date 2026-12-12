@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedRecordedExecution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedRecordedExecution
 
 /-!
 # Native admission of actually executed scoped source values
@@ -9,6 +11,9 @@ execution plus independent source, environment, heap and primitive typing.
 It does not identify named TemplateScope values, first-class computation
 closures, open constraints or an irreversible effect world with these values.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

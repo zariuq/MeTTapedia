@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
 
 /-!
 # Unicode-domain transport through admitted lexical declarations
@@ -10,6 +12,9 @@ The public runtime must separately establish typed input admission and that
 the authored validator's successful execution satisfies these invariants.
 No source evaluator or alternate grammar representation is introduced here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfLexicalDomain
 

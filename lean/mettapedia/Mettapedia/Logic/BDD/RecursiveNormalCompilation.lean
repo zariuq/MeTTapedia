@@ -1,5 +1,7 @@
-import Mettapedia.Logic.NormalProgramLoops
-import Mettapedia.Logic.BDD.NormalCompletion
+module
+
+public import Mettapedia.Logic.NormalProgramLoops
+public import Mettapedia.Logic.BDD.NormalCompletion
 
 /-!
 # Certified probability for recursive stratified ground programs
@@ -14,6 +16,8 @@ For non-stratified programs, the projected Boolean observation means existence
 of a stable model satisfying the goals. It does not select a distribution over
 multiple stable models. Enumeration of loops may be exponential.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

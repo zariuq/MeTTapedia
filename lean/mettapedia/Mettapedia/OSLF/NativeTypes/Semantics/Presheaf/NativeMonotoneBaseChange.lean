@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificate
-import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificate
+public import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
 
 /-!
 # Checked native monotonicity at every base change
@@ -9,6 +11,9 @@ along an arbitrary context map. The checked native proposition therefore
 earns monotonicity of every reindexed actual operator. No monotonicity
 component is supplied by the semantic model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

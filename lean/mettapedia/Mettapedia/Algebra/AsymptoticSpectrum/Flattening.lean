@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.Freshness
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.TensorProduct.Matrix
-import Mathlib.RingTheory.Flat.Basic
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.Freshness
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.TensorProduct.Matrix
+public import Mathlib.RingTheory.Flat.Basic
 
 /-!
 # Flattening rank: a spectral point
@@ -24,6 +26,9 @@ that cut (`exists_send_across_cut`).
 The route of `rank_kronecker` and of the block-diagonal rank follows OpenAI's formalization accompanying *Euclidean
 geometry in the asymptotic spectrum of tensors* (2026), modules `KroneckerRank` and `BlockDiagRank`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.AsymptoticSpectrum
 

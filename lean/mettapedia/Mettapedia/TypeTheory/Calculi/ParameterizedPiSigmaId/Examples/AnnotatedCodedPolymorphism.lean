@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedPredicatePolymorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CodedHOL
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Examples
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedPredicatePolymorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CodedHOL
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Examples
 
 /-!
 # Polymorphic programs in the coded reading
@@ -12,6 +14,9 @@ The chosen finite set of type codes witnesses these computations only; it is
 not asserted to be a universe model of the source rule package. A false
 universe interpretation refutes the generated source-head typing formula.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedCodedPolymorphism

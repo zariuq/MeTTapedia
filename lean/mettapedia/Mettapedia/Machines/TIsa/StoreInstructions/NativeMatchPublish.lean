@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremise
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLevels
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremise
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLevels
 
 /-!
 # Publishing a successful native open match
@@ -9,6 +11,9 @@ endpoint keeps every published root. The success endpoint stores
 one handle; that descriptor denotes the computed binding words,
 not a precomputed match. Every other published level remains live.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

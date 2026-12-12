@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.Substitution
+module
+
+public import Mettapedia.Languages.SUMO.Native.Substitution
 
 /-!
 # General world semantics for SUMO's native logical core
@@ -19,6 +21,8 @@ The fields deliberately impose neither functional nor Boolean extensionality
 on formula intensions. Individual SUMO modal doctrines may add frame and
 intension laws, but the native core does not silently choose them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -359,7 +363,7 @@ inductive DomainToken where
 
 abbrev DomainCarrier := Sum (Unit -> Prop) DomainToken
 
-private def token (value : DomainToken) : DomainCarrier := .inr value
+def token (value : DomainToken) : DomainCarrier := .inr value
 
 /-- A small model with one fixed binary operator and one variadic operator of
 minimum arity one.  Its optional arguments repeat the second domain entry. -/

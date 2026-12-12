@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationStage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeEquationInstances
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchReadback
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchingTyping
-import Mettapedia.Languages.Maude.PeanoTermination
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationStage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeEquationInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchingTyping
+public import Mettapedia.Languages.Maude.PeanoTermination
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-! Authored equation instances fire through the actual normalization-stage
 rule table. Sorted captures read back to forward source equation steps;
 equation evidence remains separate from the source transition rules R. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
 
 /-! A library's numeric call metadata can be read from its own source while
 the actual execution takes place in a larger agreeing loaded program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,6 @@
+; Rocq ICL09.ap_id: a Node has two recursive children and two distinct hypotheses.
+(given t Term)
+(prove identity-substitution (= (ap-id t) t) (induct t))
+
+; The same unknown occurs in both terms. Ask the calculus for its value.
+(unify swap (node $x (const 1)) (node (const 1) $x) $x)

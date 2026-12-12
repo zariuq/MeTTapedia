@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Substitution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Substitution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # Literal native data in contextual families and finite substitution environments
@@ -9,6 +11,9 @@ The inclusion keeps every tuple field and commutes with changing that family.
 Finite substitution arrays use the existing raw algorithm with an explicit
 lookup; scoped inputs never inspect the default outside the array.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

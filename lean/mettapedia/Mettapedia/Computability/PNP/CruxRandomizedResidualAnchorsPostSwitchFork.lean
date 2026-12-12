@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PostSwitchForkObstruction
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchForkObstruction
 
 /-!
 # PNP randomized-residual anchors: post-switch fork
 
 Exact post-switch fork anchors exposing retained-b and nonzero-column witnesses from strict half-accuracy advantage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

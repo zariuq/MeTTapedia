@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Quotient
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Quotient
 
 /-!
 # A small set theory on the step
@@ -23,6 +25,9 @@ Sets over `U0` are predicates `U0 → U0`; membership `A ∈ S` is the type `S A
 * **Non-membership transports** (`negFamily`, `negRespect_typed`): `λS. S X → ⊥` has the respect term
   `λS T e n m. n (snd (e X) m)`, which uses the backward map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

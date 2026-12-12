@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublications
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublications
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
 
 /-! # Inherited data, fresh success receipts and transport-domain controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

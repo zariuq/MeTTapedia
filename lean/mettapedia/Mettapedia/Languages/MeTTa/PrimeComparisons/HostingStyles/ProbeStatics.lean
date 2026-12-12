@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NucleusDerivedModalTyping
-import Mettapedia.GSLT.LanguageDef.Contexts.Presented
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.Logic.HostingStyles.ContextShape
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NucleusDerivedModalTyping
+public import Mettapedia.GSLT.LanguageDef.Contexts.Presented
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.Logic.HostingStyles.ContextShape
 
 /-!
 # The static equivalence of the candidate presentation
@@ -32,6 +34,9 @@ The second fact about the statics is an asymmetry.  The equation identifies
 `prime-drop (prime-quote atom)` with `atom`
 (`dropped_quoted_ne_contract`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

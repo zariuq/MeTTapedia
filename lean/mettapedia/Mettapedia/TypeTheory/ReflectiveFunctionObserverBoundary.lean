@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ReflectiveCode
-import Mettapedia.TypeTheory.DependencyExtensionalityReadoutSquare
+module
+
+public import Mettapedia.Computability.ReflectiveCode
+public import Mettapedia.TypeTheory.DependencyExtensionalityReadoutSquare
 
 /-!
 # Reflective quotation at an extensional function boundary
@@ -20,6 +22,8 @@ The result is local to a selected function carrier and observer.  It does not
 select a global equality discipline, staging calculus, code representation,
 or product language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

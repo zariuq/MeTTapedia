@@ -1,12 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mathlib.Tactic.IntervalCases
+import all Init.Data.Repr
 
 /-! Compact O0 values inhabit the actual authored IR sorts. Constructor
 certificates select the module's declared rows by label; they do not install
 a parallel grammar or infer typing from successful execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

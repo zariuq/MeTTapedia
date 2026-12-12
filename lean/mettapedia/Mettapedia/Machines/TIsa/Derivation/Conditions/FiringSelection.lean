@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
 
 /-!
 # Reaching any permitted firing through the compiled cursor
@@ -7,6 +9,9 @@ Agreement on a given command sequence does not by itself show that the compiled 
 reach every source firing. The ordered frontier supplies that converse: pass its earlier
 occurrences, then publish the selected occurrence once. A finite per-poll allowance suffices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

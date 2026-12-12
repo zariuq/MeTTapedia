@@ -1,7 +1,9 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic
 
 /-!
 # Independent finite sampling
@@ -11,6 +13,8 @@ between independence at a fixed environment and dependence after mixing over a
 shared environment. The probability objects are Mathlib `PMF`s; finite sums are
 used only to expose formulas useful for executable batch implementations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.IndependentFiniteSampling
 

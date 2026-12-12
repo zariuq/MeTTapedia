@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.PathAlgebra.FinLanguage
-import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.PathAlgebra.FinLanguage
+public import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
 
 /-!
 # Zippy's path-algebra laws, checked against the finite-language semantics
@@ -68,6 +70,8 @@ reaching for is `restrict_union`: restriction distributes over union.
 * `repos/Zippy/formal.egg` -- the 29-rewrite equational theory checked here.
 * `repos/Zippy/README.md` -- the free-monoid/idempotent-semiring prose.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.PathAlgebra
 

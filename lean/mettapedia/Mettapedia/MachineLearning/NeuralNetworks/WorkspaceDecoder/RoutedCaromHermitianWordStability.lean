@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromSimultaneousBlocks
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromBalancedScalarShiftStability
-import Mathlib.Analysis.InnerProductSpace.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromSimultaneousBlocks
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromBalancedScalarShiftStability
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Routed CAROM: Hermitian word-energy stability
@@ -16,6 +18,9 @@ under complex scalars, obeys the parallelogram identity, and contracts every
 jointly nilpotent residual family.  A tunable balance parameter then absorbs
 the cross term between a complex scalar contraction and the residual.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

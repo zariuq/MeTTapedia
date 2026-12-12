@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.KeyedParserDispatch
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Parsing.KeyedParserDispatch
 
 /-!
 # Stable data boundary for Lean parser descriptions
@@ -9,6 +12,8 @@ describing or exporting them does not prove their parsing semantics.
 Version-specific Lean imports belong in the adapter, not in this schema.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Lean.ParserDescription
@@ -17,7 +22,8 @@ inductive Name where
   | anonymous
   | str (parent : Name) (component : String)
   | num (parent : Name) (component : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.ParserDescription.Name
 
 inductive Description where
   | constant (name : Name)
@@ -33,13 +39,15 @@ inductive Description where
   | sepBy (body : Description) (separator : String) (separatorParser : Description) (trailing : Bool)
   | sepBy1 (body : Description) (separator : String) (separatorParser : Description) (trailing : Bool)
   | unicodeSymbol (text ascii : String) (preserveForPrinting : Bool)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.ParserDescription.Description
 
 inductive Reference where
   | alias (name : Name) (arity : Nat)
   | category (name : Name)
   | parser (name : Name)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.ParserDescription.Reference
 
 /-- Implementations that must be supplied before the descriptor can be
 realized; repeated references retain their occurrence order. -/
@@ -58,7 +66,8 @@ structure Packet where
   declaration : Name
   phase : Mettapedia.GSLT.Parsing.KeyedParserDispatch.Phase
   description : Description
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.ParserDescription.Packet
 
 /-- Serialized declaration registrations. Scope operations and local entries
 are additional events; this inventory alone is not the effective grammar. -/
@@ -68,7 +77,8 @@ inductive RegistryEntry where
   | category (name declaration : Name)
       (behavior : Mettapedia.GSLT.Parsing.KeyedParserDispatch.IdentBehavior)
   | parser (category declaration : Name) (priority : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.ParserDescription.RegistryEntry
 
 def admitted (expected : Mettapedia.GSLT.Parsing.KeyedParserDispatch.Profile) (packet : Packet) : Bool :=
   decide (packet.profile = expected)

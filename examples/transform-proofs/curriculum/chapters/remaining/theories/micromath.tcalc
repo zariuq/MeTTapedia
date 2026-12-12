@@ -1,0 +1,4 @@
+(signature D Type) (signature Prop Type) (signature eq (-> D D Prop))
+(operation prf (-> Prop Type))
+(compute leibniz (prf (eq ?x ?y)) (forall ((P (-> D Prop))) (-> (prf (P ?x)) (prf (P ?y)))))
+(notation leibniz-path prf eq reverse)

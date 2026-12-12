@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Complete product and function readings of natural cells
@@ -8,6 +10,8 @@ Evaluation naturality and the target's actual closed adjunction determine a
 function cell when its argument and result components are fixed. No identity
 at the product of a function with its argument is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

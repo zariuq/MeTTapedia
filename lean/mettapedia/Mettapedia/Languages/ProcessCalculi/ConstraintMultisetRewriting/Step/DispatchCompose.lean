@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibre
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibre
 
 /-!
 # Licenses compose
@@ -16,6 +18,9 @@ For maps of frame instances `Φ : X → Y` and `Ψ : Y → Z` and their composit
 * on classes of stores (`LicensedOn.comp`) and on every store (`Licensed.comp`);
 * so a chain of licensed edges dispatches to its cheapest end (`dispatch_admits_iff_comp`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

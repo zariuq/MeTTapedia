@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsLocalControlProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLocalControlProfiles
 
 /-!
 # Actual statement lowering and continuation boundaries
@@ -8,6 +10,8 @@ and the complete while label/scope suffix. They do not execute a replacement
 loop machine. The following execution proofs use the emitted continuation
 and the existing TargetRun label lookup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

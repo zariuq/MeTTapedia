@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepElimSigma
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursBoundFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepElimSigma
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursBoundFamily
 
 /-!
 # The family with the occurs rule at a bound variable as a compiled program, and its sweep
@@ -10,6 +12,9 @@ The round of `boundFamily` restated with the rank fixed in the types (`boundRoun
 (`endingBound`), which is the ending of the family's run at every budget and number of rounds (`endingBound_run`);
 and the verdict and the sweep of problems under the family (`Problem.verdictBound`, `sweepBound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

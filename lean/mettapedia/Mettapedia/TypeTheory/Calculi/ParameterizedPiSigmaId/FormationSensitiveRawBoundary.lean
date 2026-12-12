@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
 
 /-!
 # Raw typing does not supply formation-sensitive authorization
@@ -12,6 +14,8 @@ not a consistency or strength separation about dependent type theories.
 In particular, forgetting formation-sensitive proofs cannot turn preservation
 for that judgment into the legacy signature's uniform raw preservation law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

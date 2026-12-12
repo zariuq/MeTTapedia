@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.PatternCode
-import Mettapedia.OSLF.Framework.RuleInstanceSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
-import Mettapedia.Languages.TransitionSystem.LanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
+public import Mettapedia.OSLF.Framework.RuleInstanceSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
+public import Mettapedia.Languages.TransitionSystem.LanguageDef
 
 /-!
 # Authored root rewrites compiled to the transform step
@@ -26,6 +28,9 @@ authored order (`compile`, `compile_origins`). A source term is one row.
   binders, collection patterns and unbound result variables. A refusal names
   the rule. The source keeps its meaning (`Controls.literal_source_steps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -687,7 +692,7 @@ theorem choice_two_firings {O : Type} [DecidableEq O] [Infinite O] {schemas : Li
     {s : SState O} (reads : ReadsBag s {encode (.apply "Choose" [first, second])}) :
     encode first ≠ encode second ∧
       ∀ target ∈ [first, second],
-        ∃ (g : Firing O E {r | r ∈ rootRules schemas} s.frame)
+        ∃ (g : Firing O E (RuleSyntax.Program.ofList (rootRules schemas)) s.frame)
           (admitted : (schematicStep O (rootRules schemas)).Admits (s := s) g),
           ReadsBag ((schematicStep O (rootRules schemas)).result g admitted) {encode target} := by
   refine ⟨fun same => different (encode_injective same), fun target member => ?_⟩

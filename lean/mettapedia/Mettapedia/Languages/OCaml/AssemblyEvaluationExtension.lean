@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.AssemblyPreservation
-import Mettapedia.Languages.OCaml.EvaluationExtension
+module
+
+public import Mettapedia.Languages.OCaml.AssemblyPreservation
+public import Mettapedia.Languages.OCaml.EvaluationExtension
 
 /-! Append-only arena growth preserves existing evaluation and closure
 application with the same constructor declarations and code identities. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

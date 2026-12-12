@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeObserverSupport
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeObserverSupport
 
 /-!
 # Source reconstruction from hereditary zero observer support
@@ -9,6 +11,8 @@ on actual raw terms and descends through their generated equations. It is
 restricted to contexts whose input is the original base sort; no arbitrary
 observer-frame erasure is claimed to preserve closed-value action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

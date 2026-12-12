@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Unions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Preserved
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Unions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Preserved
 
 /-!
 # Unions: the separation from the program text, and divergence
@@ -33,6 +35,9 @@ exactly when the source of `P.union Q` does. With `Composition.answers_withDead`
 are equal, configuration by configuration) the correspondence `Composition.unionCorrespondence` keeps
 the bag and divergence; what it does not keep is the number of alternatives, dead ones included.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

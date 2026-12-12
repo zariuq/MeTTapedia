@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.LiteralPaths
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.LiteralPaths
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # Ground outputs from checked dependencies on an actual matched input
@@ -9,6 +11,9 @@ including families with unresolved names. This is stronger than equality of
 closed readings. The certificate concerns zero-arity template holes and is a
 sufficient, executable condition on actual source templates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

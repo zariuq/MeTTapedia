@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeRepresentative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeRepresentative
 
 /-!
 # The whole-rule language does not authorize parallel contexts
@@ -8,6 +10,9 @@ configuration representative cannot match its contact-headed left side at
 any recursive depth. Concrete located rho steps nevertheless have their
 existing multiset frame law. These are distinct operational interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

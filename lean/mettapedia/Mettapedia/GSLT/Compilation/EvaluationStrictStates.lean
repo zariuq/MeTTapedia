@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictProfile
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictProfile
 
 /-! # Nested physical continuations and semantic configurations
 
@@ -7,6 +9,9 @@ frame path. On a descent, the current argument is excluded from storage and
 the parent continuation is stored last. Groundness of a plugged constructor
 suffices to recover the child and all suspended operands separately.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

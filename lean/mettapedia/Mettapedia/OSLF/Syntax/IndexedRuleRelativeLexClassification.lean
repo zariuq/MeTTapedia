@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteProductClassification
-import Mathlib.CategoryTheory.ObjectProperty.Equivalence
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteProductClassification
+public import Mathlib.CategoryTheory.ObjectProperty.Equivalence
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Relative finite-limit classification of finitary indexed rule algebras
@@ -13,6 +15,8 @@ constructor and premise positions through the small-context equivalence.
 Binding and equation models vary in the larger authored classifier and are
 not identified with this fixed-family component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

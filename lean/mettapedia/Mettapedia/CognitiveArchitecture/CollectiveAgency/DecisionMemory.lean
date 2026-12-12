@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.InferenceHive
-import Mettapedia.Cybernetics.ApproximateAdequacy.MemoryRecovery
+module
+
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.InferenceHive
+public import Mettapedia.Cybernetics.ApproximateAdequacy.MemoryRecovery
 
 /-!
 # Exact authority and approximate collective decisions
@@ -14,6 +16,9 @@ KL budget. The theorem combines exact eligibility from retained safety queries
 with the existing recovery regret bound. Numerical approximation never grants
 permission. These are finite belief profiles, not uniform laws on all histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

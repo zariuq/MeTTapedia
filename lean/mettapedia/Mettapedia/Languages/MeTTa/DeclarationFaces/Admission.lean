@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Sorting
-import Mettapedia.Languages.MeTTa.DeclarationFaces.LexicographicDescent
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Sorting
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.LexicographicDescent
 
 /-!
 # The admission boundary: decidable checks for one declaration
@@ -29,6 +31,8 @@ the agreement theorems use (`Admitted`).
 
 Positive and negative examples are in `DeclarationFaces.Controls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

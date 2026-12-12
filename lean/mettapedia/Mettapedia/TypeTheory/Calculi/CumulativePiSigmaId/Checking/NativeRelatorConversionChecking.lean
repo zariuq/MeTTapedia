@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorRootConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionChecking
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Checked conversion for the unchanged native List/identity/relator package
@@ -14,6 +18,9 @@ Logical use retains independent source admission and target formation via
 establishes preservation of the eliminators' typing rules. No declaration or
 computation package is changed or combined with MIL here.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

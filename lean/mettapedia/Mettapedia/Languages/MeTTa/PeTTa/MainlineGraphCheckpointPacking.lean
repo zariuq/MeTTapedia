@@ -1,6 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
-import Mettapedia.Logic.LP.RuntimeCheckpointCollection
-import Mettapedia.Logic.LP.RuntimeUnifierPacking
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+public import Mettapedia.Logic.LP.RuntimeCheckpointCollection
+public import Mettapedia.Logic.LP.RuntimeUnifierPacking
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+import all Mettapedia.Logic.LP.RuntimeCheckpointCollection
+import all Mettapedia.Logic.LP.RuntimeUnifierPacking
+
+@[expose] public section
 
 /-!
 # Transporting PeTTa graph retries through collection
@@ -36,7 +43,7 @@ def packWorld (retained : Finset Nat) (current : World) : World :=
 
 theorem pack_at_memory (retained : Finset Nat) (current : World) (memory : HeapMemory) :
     packWorld retained (atMemory current memory) =
-      atMemory (packWorld retained current) (packMemory retained memory) := rfl
+      atMemory (packWorld retained current) (packMemory retained memory) := by rfl
 
 theorem pack_preserves_persistent_names (retained : Finset Nat) (current : World) :
     (packWorld retained current).world.database = current.world.database ∧
@@ -55,7 +62,7 @@ def packFreeSpine (retained : Finset Nat) (entry : FreeSpine Sigma) (keep : entr
 abbrev packUnifier (retained : Finset Nat) :=
   RuntimeUnifierPacking.packMachine (σ := Sigma.scoped) retained
 
-private def unifierRoots : RuntimeUnification.Machine Sigma.scoped → List Nat
+def unifierRoots : RuntimeUnification.Machine Sigma.scoped → List Nat
   | .running active => (active.agenda ++ active.visited).flatMap fun pair => [pair.1,pair.2]
   | .terminal _ => []
 
@@ -193,3 +200,5 @@ theorem packed_rebase {retained : Finset Nat} {current : World} {task ready : Ta
 #print axioms packed_rebase
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCheckpointPacking
+
+end

@@ -1,8 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedForwardExecution
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+public meta import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationMixedForwardBackend
 
 /-! # The finite source gate and the directional exchange observation -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls
 open Mettapedia.OSLF.MeTTaIL
@@ -12,26 +19,35 @@ open DeclaredRewriteRuleControls (start swapped captured)
 open LanguageDef.ModuleSource
 open scoped LanguageDef.ModuleSource.ComputedViews
 
-private abbrev exchange := DeclaredRewriteRuleControls.PermutingRule.module
-private def raw : LanguageDef := module_language_view% ((withEntry [] exchange CheckedViews.rows).toOption)
-private def named : LanguageDef := module_language_view% ((CheckedViews.inferOutput raw).map Prod.fst)
-private def guest : LanguageDef := named.eraseBinderMetadata
-private def strategy : Spec := ⟨["Result","Nu"],[]⟩
+protected abbrev exchange := DeclaredRewriteRuleControls.PermutingRule.module
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (exchange)
+protected def raw : LanguageDef := module_language_view% ((withEntry [] exchange CheckedViews.rows).toOption)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (raw)
+protected def named : LanguageDef := module_language_view% ((CheckedViews.inferOutput raw).map Prod.fst)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (named)
+protected def guest : LanguageDef := named.eraseBinderMetadata
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest)
+protected def strategy : Spec := ⟨["Result","Nu"],[]⟩
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (strategy)
 
 set_option maxHeartbeats 1600000 in
-private theorem raw_read : (withEntry [] exchange CheckedViews.rows).toOption = some raw := by decide_cbv
+protected theorem raw_read : (withEntry [] exchange CheckedViews.rows).toOption = some raw := by decide_cbv
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (raw_read)
 
 set_option maxHeartbeats 1600000 in
-private theorem named_read : CheckedViews.inferOutput raw = some (named,[]) := by decide_cbv
+protected theorem named_read : CheckedViews.inferOutput raw = some (named,[]) := by decide_cbv
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (named_read)
 
-private theorem guest_read :
+protected theorem guest_read :
     DeclaredRewriteRuleControls.PermutingRule.language.toOption.map LanguageDef.eraseBinderMetadata = some guest := by
   have eq : DeclaredRewriteRuleControls.PermutingRule.language.toOption = some named :=
     (CheckedViews.of_rows raw_read named_read).1
   rw [eq]; rfl
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest_read)
 
 set_option maxHeartbeats 950000 in
-private theorem source_gate : mixedForwardCheck guest strategy = true := by decide_cbv
+protected theorem source_gate : mixedForwardCheck guest strategy = true := by decide_cbv
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (source_gate)
 
 /-- Kernel-certified membership of the authored exchange after display
 erasure. The stored occurrence permutation survives that erasure. -/

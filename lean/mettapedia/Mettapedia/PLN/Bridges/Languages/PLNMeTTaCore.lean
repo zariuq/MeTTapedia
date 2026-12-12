@@ -1,13 +1,15 @@
-import Mettapedia.PLN.Evidence.EvidenceSTVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
-import Mettapedia.PLN.TruthValues.PLNBinaryCounts
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
+public import Mettapedia.PLN.TruthValues.PLNBinaryCounts
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
 
 /-!
 # PLN-MeTTaCore Bridge
@@ -50,6 +52,9 @@ We prove these are equivalent under valid inputs, giving a single source of trut
 - MeTTaCore: Evaluation semantics
 - lib_pln.metta: MeTTa PLN implementation
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNMeTTaCore
 

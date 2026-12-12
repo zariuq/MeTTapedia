@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Counting
+module
+
+public import Mettapedia.Logic.ASP.Counting
 
 /-!
 # Circuits: decision-DNNF and partitioned-operation graphs, evaluated in a semiring
@@ -35,6 +37,8 @@ decomposable, deterministic circuit; a decision-DNNF uses only decision sums
 
 The controls show each condition is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

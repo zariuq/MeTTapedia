@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
-import Mettapedia.Logic.HOL.PredicateProducts
-import Mettapedia.Logic.HOL.CheckableFragment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+public import Mettapedia.Logic.HOL.PredicateProducts
+public import Mettapedia.Logic.HOL.CheckableFragment
 
 /-!
 # Annotated predicate readings over a closed lexical interpretation
@@ -15,6 +17,8 @@ former or universe. Head-equality and level-instantiation compatibility require
 separate proofs for each lexical interpretation. Background assumptions remain
 explicit closed formulas; no root theorem or extensionality policy is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSeparation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSeparation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
 
 /-!
 # Physical resource conservation along the existing declarative Cost paths
@@ -19,6 +21,9 @@ resource system with the same demands.
 These results concern `CostStepPath`. Transport to an executable `CostPath`
 requires preservation through its explicit structural-normalization seams.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

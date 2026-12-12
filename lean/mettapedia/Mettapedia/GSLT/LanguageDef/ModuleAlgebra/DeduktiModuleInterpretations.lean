@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ClosedTermGluing
-import Mettapedia.GSLT.Dedukti.CousineauDowekMorphism
-import Mettapedia.GSLT.Dedukti.TwoRoutes
-import Mettapedia.GSLT.Dedukti.ConfluenceApplied
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ClosedTermGluing
+public import Mettapedia.GSLT.Dedukti.CousineauDowekMorphism
+public import Mettapedia.GSLT.Dedukti.TwoRoutes
+public import Mettapedia.GSLT.Dedukti.ConfluenceApplied
 
 /-!
 # Joining the Cousineau-Dowek and Holide constant interpretations
@@ -19,6 +21,9 @@ a translation from the native OpenTheory kernel. The inventories do not
 encode the complete source types or rules, and this construction does not
 assert that arbitrary theory joins are conservative or confluent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

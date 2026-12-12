@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedPlanReification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPlanOccurrenceAvailability
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedPlanReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPlanOccurrenceAvailability
 
 /-!
 # Availability transposition for hereditary rho normalization
@@ -12,6 +14,9 @@ canonicalizer.  The theorem is restricted to the selected static constructor
 fragment: the generated reflection profile contains both Cost colors, while
 an atomized static frame contains constructors from exactly one color.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

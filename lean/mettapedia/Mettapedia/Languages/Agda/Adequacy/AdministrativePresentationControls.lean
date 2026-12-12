@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativePresentationPreservation
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeBetaControls
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativePresentationPreservation
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeBetaControls
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedAgreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedAgreement
 
 /-!
 # The native concurrent step: a clear family fired at once
@@ -28,6 +30,8 @@ the state of a sequentialization of `M`.
   word of single moves in every order of its labels, ending at a bisimilar state
   (`Concurrent.chain`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

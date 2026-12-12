@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
 
 /-!
 # "That's all": a closure clause is an absence statement, sound exactly on an owned region
@@ -41,6 +43,9 @@ inductive reading survives every other creation that goes through its constructo
 (`generated_survives`) and fails when another party creates a row that no rule makes
 (`adding_breaks_generated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

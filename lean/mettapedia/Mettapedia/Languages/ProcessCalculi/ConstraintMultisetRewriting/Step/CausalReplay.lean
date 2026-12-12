@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.StepBridge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
+module
+
+public import Mettapedia.GSLT.Causality.StepBridge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
 
 /-!
 # Counterfactual replay on the step
@@ -26,6 +28,9 @@ mechanism writes on its row (`replayTable`, the row form of Grok's `written`). O
   (prediction). Summed over the predicted stores, the weights give back the step's likelihood of
   the record, its Bayesian-network joint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -166,8 +171,8 @@ theorem replay_average (A : SubstitutionAction (Atom V β Unit) S)
   · refine Finset.sum_congr rfl fun u _ => ?_
     rw [PMF.ofFintype_apply]
     by_cases same : foldEval graph assignment u order (fun _ => default) = x
-    · rw [if_pos same, if_pos same.symm, mul_one]
-    · rw [if_neg same, if_neg (Ne.symm same), mul_zero, ENNReal.toReal_zero]
+    · rw [ite_eq_left same, ite_eq_left same.symm, mul_one]
+    · rw [ite_eq_right same, ite_eq_right (Ne.symm same), mul_zero, ENNReal.toReal_zero]
   · intro u _
     split_ifs
     · exact PMF.apply_ne_top _ _

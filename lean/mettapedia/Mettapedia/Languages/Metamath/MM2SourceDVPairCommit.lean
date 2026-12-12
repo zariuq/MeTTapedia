@@ -1,5 +1,33 @@
-import Mettapedia.Languages.Metamath.MM2SourceDVPairPlan
-import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceDVPairPlan
+public import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+
+public meta import Mettapedia.Languages.Metamath.MM2SourceDVPairPlan
+import all Mettapedia.Languages.Metamath.MM2SourceDVPairPlan
+public meta import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+import all Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Transactional `$d` pair append in ordinary MM2
@@ -403,44 +431,43 @@ theorem dvPairCommitRules_extract_exact :
 
 /-! ## Complete one-pair executions -/
 
-private def fixtureOwner : Atom := .symbol "dv-pair-commit-source"
-private def fixturePair : DVPair := ("x", "y")
-private def fixtureStatementPosition : Nat := 7
-private def fixturePairPosition : Nat := 2
-private def fixtureKey : Atom :=
-  sourceDVPairOccurrenceKey fixtureOwner fixtureStatementPosition
+def fixturePair : DVPair := ("x", "y")
+def fixtureStatementPosition : Nat := 7
+def fixturePairPosition : Nat := 2
+def fixtureKey : Atom :=
+  sourceDVPairOccurrenceKey (Atom.symbol "dv-pair-commit-source") fixtureStatementPosition
     fixturePairPosition
-private def fixtureOccurrenceFrontier : Atom := .symbol "occurrence-before"
-private def fixtureActiveFrontier : Atom := .symbol "activity-before"
-private def fixtureLeftRow : Atom := callerDVRow fixtureOwner "x" "y"
-private def fixtureRightRow : Atom := callerDVRow fixtureOwner "y" "x"
+def fixtureOccurrenceFrontier : Atom := .symbol "occurrence-before"
+def fixtureActiveFrontier : Atom := .symbol "activity-before"
+def fixtureLeftRow : Atom := callerDVRow (Atom.symbol "dv-pair-commit-source") "x" "y"
+def fixtureRightRow : Atom := callerDVRow (Atom.symbol "dv-pair-commit-source") "y" "x"
 
-private def firstLiveAuthorization : Atom :=
-  dvPairAuthorizationAtom fixtureOwner fixtureStatementPosition
+def firstLiveAuthorization : Atom :=
+  dvPairAuthorizationAtom (Atom.symbol "dv-pair-commit-source") fixtureStatementPosition
     fixturePairPosition fixturePair .live
 
-private def firstLiveProgram : List Atom :=
+def firstLiveProgram : List Atom :=
   dvPairCommitRules ++
     [firstLiveAuthorization,
-      lookupMissingAtom fixtureOwner firstLiveAuthorization fixturePair,
-      dvOccurrenceFrontierAtAtom fixtureOwner fixtureOccurrenceFrontier,
-      sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+      lookupMissingAtom (Atom.symbol "dv-pair-commit-source") firstLiveAuthorization fixturePair,
+      dvOccurrenceFrontierAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier,
+      sourceActivityFrontierAtom (activeDistinctLedgerOwner (Atom.symbol "dv-pair-commit-source"))
         fixtureActiveFrontier]
 
 theorem firstLiveProgram_commits_exact_capability :
     let final :=
       (cReflectiveSourceWorkQueueRunN .leaveInert 1 firstLiveProgram).1
-    dvOccurrenceLinkAtAtom fixtureOwner fixtureOccurrenceFrontier fixtureKey
+    dvOccurrenceLinkAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier fixtureKey
         { pair := fixturePair, kind := .first } ∈ final ∧
-      dvOccurrenceFrontierAtAtom fixtureOwner fixtureKey ∈ final ∧
-      activeDistinctLinkAtom fixtureOwner fixtureActiveFrontier fixtureKey
+      dvOccurrenceFrontierAtAtom (Atom.symbol "dv-pair-commit-source") fixtureKey ∈ final ∧
+      activeDistinctLinkAtom (Atom.symbol "dv-pair-commit-source") fixtureActiveFrontier fixtureKey
         .first .live fixtureLeftRow fixtureRightRow ∈ final ∧
-      sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+      sourceActivityFrontierAtom (activeDistinctLedgerOwner (Atom.symbol "dv-pair-commit-source"))
         fixtureKey ∈ final ∧
       fixtureLeftRow ∈ final ∧ fixtureRightRow ∈ final ∧
-      dvPairCommittedAtom fixtureOwner fixtureStatementPosition
+      dvPairCommittedAtom (Atom.symbol "dv-pair-commit-source") fixtureStatementPosition
         fixturePairPosition fixturePair ∈ final ∧
-      dvPairCommitReloadTriggerAtom fixtureOwner ∈ final ∧
+      dvPairCommitReloadTriggerAtom (Atom.symbol "dv-pair-commit-source") ∈ final ∧
       firstLiveAuthorization ∉ final := by
   decide +kernel
 
@@ -450,29 +477,29 @@ def firstLiveProgram_has_oslf_native_trace :
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 1
     firstLiveProgram
 
-private def firstInertAuthorization : Atom :=
-  dvPairAuthorizationAtom fixtureOwner fixtureStatementPosition
+def firstInertAuthorization : Atom :=
+  dvPairAuthorizationAtom (Atom.symbol "dv-pair-commit-source") fixtureStatementPosition
     fixturePairPosition fixturePair .inert
 
-private def firstInertProgram : List Atom :=
+def firstInertProgram : List Atom :=
   dvPairCommitRules ++
     [firstInertAuthorization,
-      lookupMissingAtom fixtureOwner firstInertAuthorization fixturePair,
-      dvOccurrenceFrontierAtAtom fixtureOwner fixtureOccurrenceFrontier,
-      sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+      lookupMissingAtom (Atom.symbol "dv-pair-commit-source") firstInertAuthorization fixturePair,
+      dvOccurrenceFrontierAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier,
+      sourceActivityFrontierAtom (activeDistinctLedgerOwner (Atom.symbol "dv-pair-commit-source"))
         fixtureActiveFrontier]
 
 theorem firstInertProgram_commits_without_capability :
     let final :=
       (cReflectiveSourceWorkQueueRunN .leaveInert 2 firstInertProgram).1
-    dvOccurrenceLinkAtAtom fixtureOwner fixtureOccurrenceFrontier fixtureKey
+    dvOccurrenceLinkAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier fixtureKey
         { pair := fixturePair, kind := .first } ∈ final ∧
-      activeDistinctLinkAtom fixtureOwner fixtureActiveFrontier fixtureKey
+      activeDistinctLinkAtom (Atom.symbol "dv-pair-commit-source") fixtureActiveFrontier fixtureKey
         .first .inert fixtureLeftRow fixtureRightRow ∈ final ∧
       fixtureLeftRow ∉ final ∧ fixtureRightRow ∉ final ∧
-      dvPairCommittedAtom fixtureOwner fixtureStatementPosition
+      dvPairCommittedAtom (Atom.symbol "dv-pair-commit-source") fixtureStatementPosition
         fixturePairPosition fixturePair ∈ final ∧
-      dvPairCommitReloadTriggerAtom fixtureOwner ∈ final := by
+      dvPairCommitReloadTriggerAtom (Atom.symbol "dv-pair-commit-source") ∈ final := by
   decide +kernel
 
 def firstInertProgram_has_oslf_native_trace :
@@ -481,44 +508,44 @@ def firstInertProgram_has_oslf_native_trace :
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 2
     firstInertProgram
 
-private def priorOccurrence : MarkedDVOccurrence :=
+def priorOccurrence : MarkedDVOccurrence :=
   { pair := fixturePair, kind := .first }
-private def priorOccurrenceCursor : Atom := .symbol "first-occurrence"
-private def priorOccurrenceNext : Atom := fixtureOccurrenceFrontier
-private def priorActiveCursor : Atom := .symbol "first-activity"
+def priorOccurrenceCursor : Atom := .symbol "first-occurrence"
+def priorOccurrenceNext : Atom := fixtureOccurrenceFrontier
+def priorActiveCursor : Atom := .symbol "first-activity"
 
-private def duplicateAuthorization : Atom :=
-  dvPairAuthorizationAtom fixtureOwner fixtureStatementPosition
+def duplicateAuthorization : Atom :=
+  dvPairAuthorizationAtom (Atom.symbol "dv-pair-commit-source") fixtureStatementPosition
     fixturePairPosition fixturePair .live
 
-private def duplicateProgram : List Atom :=
+def duplicateProgram : List Atom :=
   dvPairCommitRules ++
     [duplicateAuthorization,
-      lookupFoundAtAtom fixtureOwner duplicateAuthorization fixturePair
+      lookupFoundAtAtom (Atom.symbol "dv-pair-commit-source") duplicateAuthorization fixturePair
         priorOccurrenceCursor priorOccurrence,
-      dvOccurrenceLinkAtAtom fixtureOwner priorOccurrenceCursor
+      dvOccurrenceLinkAtAtom (Atom.symbol "dv-pair-commit-source") priorOccurrenceCursor
         priorOccurrenceNext priorOccurrence,
-      dvOccurrenceFrontierAtAtom fixtureOwner fixtureOccurrenceFrontier,
-      activeDistinctLinkAtom fixtureOwner priorActiveCursor
+      dvOccurrenceFrontierAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier,
+      activeDistinctLinkAtom (Atom.symbol "dv-pair-commit-source") priorActiveCursor
         fixtureActiveFrontier .first .live fixtureLeftRow fixtureRightRow,
-      sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+      sourceActivityFrontierAtom (activeDistinctLedgerOwner (Atom.symbol "dv-pair-commit-source"))
         fixtureActiveFrontier,
       fixtureLeftRow, fixtureRightRow]
 
 theorem duplicateProgram_preserves_shared_capability :
     let final :=
       (cReflectiveSourceWorkQueueRunN .leaveInert 3 duplicateProgram).1
-    dvOccurrenceLinkAtAtom fixtureOwner fixtureOccurrenceFrontier fixtureKey
+    dvOccurrenceLinkAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier fixtureKey
         { pair := fixturePair, kind := .duplicate } ∈ final ∧
-      activeDistinctLinkAtom fixtureOwner fixtureActiveFrontier fixtureKey
+      activeDistinctLinkAtom (Atom.symbol "dv-pair-commit-source") fixtureActiveFrontier fixtureKey
         .duplicate .shared fixtureLeftRow fixtureRightRow ∈ final ∧
-      activeDistinctLinkAtom fixtureOwner priorActiveCursor
+      activeDistinctLinkAtom (Atom.symbol "dv-pair-commit-source") priorActiveCursor
         fixtureActiveFrontier .first .live fixtureLeftRow fixtureRightRow ∈
           final ∧
       fixtureLeftRow ∈ final ∧ fixtureRightRow ∈ final ∧
-      dvPairCommittedAtom fixtureOwner fixtureStatementPosition
+      dvPairCommittedAtom (Atom.symbol "dv-pair-commit-source") fixtureStatementPosition
         fixturePairPosition fixturePair ∈ final ∧
-      dvPairCommitReloadTriggerAtom fixtureOwner ∈ final ∧
+      dvPairCommitReloadTriggerAtom (Atom.symbol "dv-pair-commit-source") ∈ final ∧
       duplicateAuthorization ∉ final := by
   decide +kernel
 
@@ -528,15 +555,15 @@ def duplicateProgram_has_oslf_native_trace :
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 3
     duplicateProgram
 
-private def reloadProgram : List Atom :=
-  [dvPairCommitReloadRule, dvPairCommitReloadTriggerAtom fixtureOwner] ++
+def reloadProgram : List Atom :=
+  [dvPairCommitReloadRule, dvPairCommitReloadTriggerAtom (Atom.symbol "dv-pair-commit-source")] ++
     dvPairCommitStaticRows
 
 theorem reloadProgram_restores_complete_rule_family :
     let final :=
       (cReflectiveSourceWorkQueueRunN .leaveInert 1 reloadProgram).1
     (dvPairCommitCoreRules.all fun rule => rule ∈ final) = true ∧
-      dvPairCommitReloadTriggerAtom fixtureOwner ∉ final := by
+      dvPairCommitReloadTriggerAtom (Atom.symbol "dv-pair-commit-source") ∉ final := by
   decide +kernel
 
 def reloadProgram_has_oslf_native_trace :
@@ -546,15 +573,15 @@ def reloadProgram_has_oslf_native_trace :
 
 /-! ## Severance controls -/
 
-private def otherPair : DVPair := ("u", "v")
+def otherPair : DVPair := ("u", "v")
 
 /-- The lookup result and authorization must name the same exact pair. -/
 theorem firstLiveRule_rejects_mismatched_pair :
     (cmatchInputSpec []
       [firstLiveCommitRule, firstLiveAuthorization,
-        lookupMissingAtom fixtureOwner firstLiveAuthorization otherPair,
-        dvOccurrenceFrontierAtAtom fixtureOwner fixtureOccurrenceFrontier,
-        sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+        lookupMissingAtom (Atom.symbol "dv-pair-commit-source") firstLiveAuthorization otherPair,
+        dvOccurrenceFrontierAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier,
+        sourceActivityFrontierAtom (activeDistinctLedgerOwner (Atom.symbol "dv-pair-commit-source"))
           fixtureActiveFrontier]
       firstLiveCommitDirective.rule.input).isEmpty = true := by
   decide +kernel
@@ -565,8 +592,8 @@ theorem firstLiveRule_rejects_wrong_result_owner :
       [firstLiveCommitRule, firstLiveAuthorization,
         lookupMissingAtom (.symbol "other-source") firstLiveAuthorization
           fixturePair,
-        dvOccurrenceFrontierAtAtom fixtureOwner fixtureOccurrenceFrontier,
-        sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+        dvOccurrenceFrontierAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier,
+        sourceActivityFrontierAtom (activeDistinctLedgerOwner (Atom.symbol "dv-pair-commit-source"))
           fixtureActiveFrontier]
       firstLiveCommitDirective.rule.input).isEmpty = true := by
   decide +kernel
@@ -575,10 +602,10 @@ theorem firstLiveRule_rejects_wrong_result_owner :
 theorem firstLiveRule_rejects_found_occurrence :
     (cmatchInputSpec []
       [firstLiveCommitRule, firstLiveAuthorization,
-        lookupFoundAtAtom fixtureOwner firstLiveAuthorization fixturePair
+        lookupFoundAtAtom (Atom.symbol "dv-pair-commit-source") firstLiveAuthorization fixturePair
           priorOccurrenceCursor priorOccurrence,
-        dvOccurrenceFrontierAtAtom fixtureOwner fixtureOccurrenceFrontier,
-        sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+        dvOccurrenceFrontierAtAtom (Atom.symbol "dv-pair-commit-source") fixtureOccurrenceFrontier,
+        sourceActivityFrontierAtom (activeDistinctLedgerOwner (Atom.symbol "dv-pair-commit-source"))
           fixtureActiveFrontier]
       firstLiveCommitDirective.rule.input).isEmpty = true := by
   decide +kernel
@@ -610,3 +637,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2SourceDVPairCommit
+
+end

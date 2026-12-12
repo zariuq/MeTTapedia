@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSource
+
+@[expose] public section
 
 /-! The shared packet inverse reaches Datalog's independent program IR.
 Its declaration profile is computed from the actual Datalog parser tables.
@@ -52,3 +56,5 @@ theorem printed_program_packet (program : Program) (text : String)
 #print axioms printed_program_packet
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.PacketCoverage
+
+end

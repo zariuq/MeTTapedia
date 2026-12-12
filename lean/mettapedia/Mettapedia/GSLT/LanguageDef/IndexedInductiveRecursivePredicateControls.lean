@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveRecursiveSpaceControls
-import Mettapedia.Logic.HOL.IndexedFamilyPredicate
-import Mettapedia.TypeTheory.IndexedPolynomialDataPredicate
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveRecursiveSpaceControls
+public import Mettapedia.Logic.HOL.IndexedFamilyPredicate
+public import Mettapedia.TypeTheory.IndexedPolynomialDataPredicate
 
 /-!
 # Admitted-family controls for the recursive-space HOL least predicate
@@ -11,6 +13,9 @@ nonempty values. Hidden padding, absent payloads, wrong tags and wrong vector
 indices are refused. These are semantic controls of the HOL predicate syntax;
 native source definitions and executable representation codecs remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

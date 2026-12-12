@@ -1,5 +1,27 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaLoopPersistence
-import Mettapedia.Languages.MeTTa.HE.SigmaCanonicalTransfer
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaLoopPersistence
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaLoopPersistence
+public import Mettapedia.Languages.MeTTa.HE.SigmaCanonicalTransfer
+import all Mettapedia.Languages.MeTTa.HE.SigmaCanonicalTransfer
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -3812,3 +3834,5 @@ theorem leaMatch_observational_sound_leaf
   exact leaMatch_observational_sound hlea
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+
+end

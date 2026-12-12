@@ -1,8 +1,46 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+public meta import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+import all Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public meta import Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
+public meta import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public meta import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Typed carrier for official TPTP include-resolution environments
@@ -27,10 +65,10 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
 open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
-private def ctor (label category : String)
+protected def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category
@@ -47,48 +85,48 @@ def addedTypes : List TypeDecl := [
   TypeDecl.plain "TptpIncludeResolution:SourceEnvironment"]
 
 def addedTerms : List GrammarRule := [
-  ctor "tptp-include-resolution:source-document"
+  TptpOfficialIncludeResolutionCarrier.ctor "tptp-include-resolution:source-document"
     "TptpIncludeResolution:SourceDocument"
     [("canonical-id", "String"), ("digest", "String"),
       ("official-file", "Tptp92Ast:tptp-file")],
-  ctor "tptp-include-resolution:source-documents-nil"
+  TptpOfficialIncludeResolutionCarrier.ctor "tptp-include-resolution:source-documents-nil"
     "TptpIncludeResolution:SourceDocuments" [],
-  ctor "tptp-include-resolution:source-documents-cons"
+  TptpOfficialIncludeResolutionCarrier.ctor "tptp-include-resolution:source-documents-cons"
     "TptpIncludeResolution:SourceDocuments"
     [("head", "TptpIncludeResolution:SourceDocument"),
       ("tail", "TptpIncludeResolution:SourceDocuments")],
-  ctor "tptp-include-resolution:include-binding"
+  TptpOfficialIncludeResolutionCarrier.ctor "tptp-include-resolution:include-binding"
     "TptpIncludeResolution:IncludeBinding"
     [("from-source", "String"), ("requested-file", "String"),
       ("target-source", "String")],
-  ctor "tptp-include-resolution:include-bindings-nil"
+  TptpOfficialIncludeResolutionCarrier.ctor "tptp-include-resolution:include-bindings-nil"
     "TptpIncludeResolution:IncludeBindings" [],
-  ctor "tptp-include-resolution:include-bindings-cons"
+  TptpOfficialIncludeResolutionCarrier.ctor "tptp-include-resolution:include-bindings-cons"
     "TptpIncludeResolution:IncludeBindings"
     [("head", "TptpIncludeResolution:IncludeBinding"),
       ("tail", "TptpIncludeResolution:IncludeBindings")],
-  ctor "tptp-include-resolution:source-environment"
+  TptpOfficialIncludeResolutionCarrier.ctor "tptp-include-resolution:source-environment"
     "TptpIncludeResolution:SourceEnvironment"
     [("documents", "TptpIncludeResolution:SourceDocuments"),
       ("bindings", "TptpIncludeResolution:IncludeBindings")]]
 
-private def signatureBase : CalculusLanguageDef :=
+protected def signatureBase : CalculusLanguageDef :=
   CalculusLanguageDef.extend TptpOfficialAbstractSyntax.language {}
 
-private def signatureExtension : CalculusLanguageExtension :=
+protected def signatureExtension : CalculusLanguageExtension :=
   ConstructorSignatureExtension.ofLists addedTypes addedTerms
     (some "TptpOfficialIncludeResolutionCarrierV1")
 
-private def signatureCalculusLanguage : CalculusLanguageDef :=
-  signatureExtension.apply signatureBase
+protected def signatureCalculusLanguage : CalculusLanguageDef :=
+  TptpOfficialIncludeResolutionCarrier.signatureExtension.apply TptpOfficialIncludeResolutionCarrier.signatureBase
 
-def language : LanguageDef := signatureCalculusLanguage.toLanguageDef
+def language : LanguageDef := TptpOfficialIncludeResolutionCarrier.signatureCalculusLanguage.toLanguageDef
 
 @[simp] theorem typeNames_exact :
     language.typeNames = TptpOfficialAbstractSyntax.language.typeNames ++
       addedTypes.map (·.name) := by
-  simp [language, signatureCalculusLanguage, signatureExtension,
-    signatureBase, ConstructorSignatureExtension.ofLists,
+  simp [language, TptpOfficialIncludeResolutionCarrier.signatureCalculusLanguage, TptpOfficialIncludeResolutionCarrier.signatureExtension,
+    TptpOfficialIncludeResolutionCarrier.signatureBase, ConstructorSignatureExtension.ofLists,
     LanguageDef.typeNames]
 
 @[simp] theorem constructorSignatures_exact :
@@ -98,7 +136,7 @@ def language : LanguageDef := signatureCalculusLanguage.toLanguageDef
       addedTerms.map fun declaration =>
         (declaration.label, declaration.params.length) := by
   simp [RewriteValidationCertificate.constructorSignatures, language,
-    signatureCalculusLanguage, signatureExtension, signatureBase,
+    TptpOfficialIncludeResolutionCarrier.signatureCalculusLanguage, TptpOfficialIncludeResolutionCarrier.signatureExtension, TptpOfficialIncludeResolutionCarrier.signatureBase,
     ConstructorSignatureExtension.ofLists]
 
 private theorem added_type_names_nodup :
@@ -106,7 +144,7 @@ private theorem added_type_names_nodup :
   decide +kernel
 
 private theorem added_type_names_disjoint :
-    List.Disjoint signatureBase.typeNames (addedTypes.map (·.name)) := by
+    List.Disjoint TptpOfficialIncludeResolutionCarrier.signatureBase.typeNames (addedTypes.map (·.name)) := by
   rw [List.disjoint_left]
   intro name sourceMembership addedMembership
   simp [addedTypes] at addedMembership
@@ -121,12 +159,12 @@ private theorem added_term_labels_nodup :
   decide +kernel
 
 private theorem added_term_labels_disjoint :
-    List.Disjoint (signatureBase.terms.map (·.label))
+    List.Disjoint (TptpOfficialIncludeResolutionCarrier.signatureBase.terms.map (·.label))
       (addedTerms.map (·.label)) := by
   have sourceNamespaced :
-      (signatureBase.terms.map (·.label)).all
+      (TptpOfficialIncludeResolutionCarrier.signatureBase.terms.map (·.label)).all
         (fun label => label.startsWith "tptp92-ast:") = true := by
-    simpa [signatureBase] using
+    simpa [TptpOfficialIncludeResolutionCarrier.signatureBase] using
       TptpOfficialAbstractSyntax.constructorLabels_namespaced
   have addedSeparate :
       (addedTerms.map (·.label)).all
@@ -153,9 +191,9 @@ private theorem added_terms_valid (term : GrammarRule)
 
 theorem language_validate : language.validate = [] := by
   apply ConstructorSignatureExtension.apply_language_validate
-    signatureBase addedTypes addedTerms
+    TptpOfficialIncludeResolutionCarrier.signatureBase addedTypes addedTerms
       (some "TptpOfficialIncludeResolutionCarrierV1")
-  · simpa [signatureBase] using TptpOfficialAbstractSyntax.language_validate
+  · simpa [TptpOfficialIncludeResolutionCarrier.signatureBase] using TptpOfficialAbstractSyntax.language_validate
   · rfl
   · rfl
   · exact added_type_names_nodup
@@ -173,15 +211,15 @@ private theorem source_supported :
 
 private theorem language_terms :
     language.terms = TptpOfficialAbstractSyntax.language.terms ++ addedTerms := by
-  simp [language, signatureCalculusLanguage, signatureExtension,
-    signatureBase, ConstructorSignatureExtension.ofLists]
+  simp [language, TptpOfficialIncludeResolutionCarrier.signatureCalculusLanguage, TptpOfficialIncludeResolutionCarrier.signatureExtension,
+    TptpOfficialIncludeResolutionCarrier.signatureBase, ConstructorSignatureExtension.ofLists]
 
 private theorem terms_supported :
     language.terms.all CanonicalWire.grammarRuleSupported = true := by
   have source := source_supported
   simp only [CanonicalWire.languageSupported, Bool.and_eq_true] at source
   rw [language_terms, List.all_append]
-  simp [source.1.2, addedTerms, ctor, CanonicalWire.grammarRuleSupported,
+  simp [source.1.2, addedTerms, TptpOfficialIncludeResolutionCarrier.ctor, CanonicalWire.grammarRuleSupported,
     CanonicalWire.termParamSupported, CanonicalWire.typeExprSupported]
 
 theorem language_supported : CanonicalWire.languageSupported language := by
@@ -196,14 +234,14 @@ def writeWire (path : System.FilePath) : IO Unit :=
 
 /-! ## Exact host-to-carrier codec -/
 
-def encodeString (value : String) : Pattern := a value
+def encodeString (value : String) : Pattern := TptpOfficialIncludeResolutionCarrier.a value
 
 def decodeString? : Pattern -> Option String
   | .apply value [] => some value
   | _ => none
 
 def encodeSourceDocument (document : SourceDocument) : Pattern :=
-  a "tptp-include-resolution:source-document"
+  TptpOfficialIncludeResolutionCarrier.a "tptp-include-resolution:source-document"
     [encodeString document.canonicalId, encodeString document.digest,
       document.officialFile]
 
@@ -216,9 +254,9 @@ def decodeSourceDocumentShape? : Pattern -> Option SourceDocument
   | _ => none
 
 def encodeSourceDocuments : List SourceDocument -> Pattern
-  | [] => a "tptp-include-resolution:source-documents-nil"
+  | [] => TptpOfficialIncludeResolutionCarrier.a "tptp-include-resolution:source-documents-nil"
   | document :: documents =>
-      a "tptp-include-resolution:source-documents-cons"
+      TptpOfficialIncludeResolutionCarrier.a "tptp-include-resolution:source-documents-cons"
         [encodeSourceDocument document, encodeSourceDocuments documents]
 
 def decodeSourceDocumentsShape? : Pattern -> Option (List SourceDocument)
@@ -231,7 +269,7 @@ def decodeSourceDocumentsShape? : Pattern -> Option (List SourceDocument)
   | _ => none
 
 def encodeIncludeBinding (binding : IncludeBinding) : Pattern :=
-  a "tptp-include-resolution:include-binding"
+  TptpOfficialIncludeResolutionCarrier.a "tptp-include-resolution:include-binding"
     [encodeString binding.fromSource, encodeString binding.requestedFile,
       encodeString binding.targetSource]
 
@@ -245,9 +283,9 @@ def decodeIncludeBindingShape? : Pattern -> Option IncludeBinding
   | _ => none
 
 def encodeIncludeBindings : List IncludeBinding -> Pattern
-  | [] => a "tptp-include-resolution:include-bindings-nil"
+  | [] => TptpOfficialIncludeResolutionCarrier.a "tptp-include-resolution:include-bindings-nil"
   | binding :: bindings =>
-      a "tptp-include-resolution:include-bindings-cons"
+      TptpOfficialIncludeResolutionCarrier.a "tptp-include-resolution:include-bindings-cons"
         [encodeIncludeBinding binding, encodeIncludeBindings bindings]
 
 def decodeIncludeBindingsShape? : Pattern -> Option (List IncludeBinding)
@@ -260,7 +298,7 @@ def decodeIncludeBindingsShape? : Pattern -> Option (List IncludeBinding)
   | _ => none
 
 def encodeSourceEnvironment (environment : SourceEnvironment) : Pattern :=
-  a "tptp-include-resolution:source-environment"
+  TptpOfficialIncludeResolutionCarrier.a "tptp-include-resolution:source-environment"
     [encodeSourceDocuments environment.documents,
       encodeIncludeBindings environment.bindings]
 
@@ -290,7 +328,7 @@ def decodeSourceEnvironmentShape? : Pattern -> Option SourceEnvironment
   induction documents with
   | nil => rfl
   | cons document documents inductionHypothesis =>
-      simp [encodeSourceDocuments, decodeSourceDocumentsShape?, a,
+      simp [encodeSourceDocuments, decodeSourceDocumentsShape?, TptpOfficialIncludeResolutionCarrier.a,
         inductionHypothesis]
 
 @[simp] theorem decodeIncludeBindingShape_encodeIncludeBinding
@@ -307,7 +345,7 @@ def decodeSourceEnvironmentShape? : Pattern -> Option SourceEnvironment
   induction bindings with
   | nil => rfl
   | cons binding bindings inductionHypothesis =>
-      simp [encodeIncludeBindings, decodeIncludeBindingsShape?, a,
+      simp [encodeIncludeBindings, decodeIncludeBindingsShape?, TptpOfficialIncludeResolutionCarrier.a,
         inductionHypothesis]
 
 @[simp] theorem decodeSourceEnvironmentShape_encodeSourceEnvironment
@@ -315,7 +353,7 @@ def decodeSourceEnvironmentShape? : Pattern -> Option SourceEnvironment
     decodeSourceEnvironmentShape? (encodeSourceEnvironment environment) =
       some environment := by
   cases environment
-  simp [encodeSourceEnvironment, decodeSourceEnvironmentShape?, a]
+  simp [encodeSourceEnvironment, decodeSourceEnvironmentShape?, TptpOfficialIncludeResolutionCarrier.a]
 
 theorem encodeSourceEnvironment_injective :
     Function.Injective encodeSourceEnvironment := by
@@ -400,7 +438,7 @@ theorem admitted_environment_inhabits_carrier :
   decide +kernel
 
 theorem malformed_outer_constructor_is_rejected :
-    decodeSourceEnvironment? (a "not-a-source-environment") = none := by
+    decodeSourceEnvironment? (TptpOfficialIncludeResolutionCarrier.a "not-a-source-environment") = none := by
   rfl
 
 theorem malformed_official_file_is_not_well_sorted :
@@ -476,3 +514,5 @@ end Canary
 #print axioms Canary.ambiguous_documents_fail_in_resolver
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionCarrier
+
+end

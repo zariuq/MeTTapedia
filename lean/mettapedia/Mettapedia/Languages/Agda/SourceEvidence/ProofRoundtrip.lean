@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.SourceEvidence.DecodeProof
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.DecodeProof
 
 /-! Exact source-proof reconstruction, including all ordered derivation histories. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec
 open Mettapedia.Languages.Agda.StaticSpecification

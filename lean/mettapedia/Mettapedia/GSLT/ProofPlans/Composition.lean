@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.ProofPlans.Derivations
-import Mettapedia.OSLF.Programs.Composition
+module
+
+public import Mettapedia.GSLT.ProofPlans.Derivations
+public import Mettapedia.OSLF.Programs.Composition
 
 /-!
 # Plan composition is joint completion
@@ -37,6 +39,9 @@ three-cycle, whose holonomy is negation (`Triangle.holonomy_is_negation`).  With
 `Same(z, x)` in place of `Diff(z, x)`, the plans compose
 (`Untwisted.joint`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

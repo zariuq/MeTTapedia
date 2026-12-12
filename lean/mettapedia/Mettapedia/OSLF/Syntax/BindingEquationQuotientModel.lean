@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientSubstitution
 
 /-!
 # Binding operators on equation classes
@@ -9,6 +11,8 @@ compares substitution beneath every argument's binder list with the semantic
 lift in the quotient clone; no equation is assumed to preserve occurrence
 counts or to have a canonical representative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

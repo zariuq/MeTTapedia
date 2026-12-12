@@ -1,8 +1,54 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
-import Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+module
 
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStatic
+import all Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+import all Mettapedia.GSLT.LanguageDef.ContinuedCategory
+import all Mettapedia.GSLT.LanguageDef.SchemaTyping
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionValidation
+import all Mettapedia.GSLT.LanguageDef.CanonicalSection
+import all Mettapedia.GSLT.LanguageDef.CostStatic
+import all Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
+import all Mettapedia.GSLT.LanguageDef.ReflectiveConstructorSupport
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedTyping
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+import all Mettapedia.GSLT.LanguageDef.ConstructorSupport
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+import all Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+import all Mettapedia.GSLT.LanguageDef.ReflectiveStructuralCategory
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Mettapedia.GSLT.LanguageDef.SemanticCategory
+import all Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+import all Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # The explicit reflection boundary of the finite Cost fragment
 
@@ -16,6 +62,9 @@ by the selected finite fragment: the required static equations are absent.
 This comparison does not install reflection in the finite generator and
 does not identify the ordinary matcher with reflective COMM.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

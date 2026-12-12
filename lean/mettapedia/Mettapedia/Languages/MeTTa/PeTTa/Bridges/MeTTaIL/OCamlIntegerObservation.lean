@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerEncode
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerDecode
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerEncode
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerDecode
 
 /-! Public integer construction and readback have exact completed
 observations under the loaded OCaml runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

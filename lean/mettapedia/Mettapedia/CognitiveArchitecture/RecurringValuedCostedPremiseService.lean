@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.RecurrentParallelMindAgentWave
-import Mettapedia.CognitiveArchitecture.ValuedCostedPremiseService
+module
+
+public import Mettapedia.CognitiveArchitecture.RecurrentParallelMindAgentWave
+public import Mettapedia.CognitiveArchitecture.ValuedCostedPremiseService
 
 /-!
 # A real valued and costed premise service in the recurrent portfolio
@@ -21,6 +23,9 @@ zero.  An explicit binding retains both clocks.  This is important for a real
 OS-thread realization, where queue position, trigger time, logical request ID,
 and completion time need not coincide.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
 
 /-!
 # Origin-sensitive modules compiled to MM0 declarations
@@ -17,6 +19,9 @@ assembled module. Numeric references in a separately compiled fragment move
 by named lookup into that inventory. Constructor and axiom relocation are
 proved against the actual compiled declarations, not an abstract table map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

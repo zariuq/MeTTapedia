@@ -1,6 +1,11 @@
-import Mathlib.Data.List.Defs
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Defs
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,8 @@ structure St where
   argumentEnd : Nat
   errorAllocated : Bool := false
   invalidStackAccess : Bool := false
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.MetaQualification.St
 
 /-- Reporting a cyclic qualification may allocate on the local stack.  The
 fixed path first exposes every argument cell through `lTop`. -/
@@ -58,13 +64,15 @@ structure Plan where
   usesNewClauseAfterPublish : Bool
   usesWhereNodeAfterUnlock : Bool
   keepsOriginalClause : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.AssertionReference.Plan
 
 structure AfterGC where
   newClauseLive : Bool
   whereNodeLive : Bool
   originalClauseLive : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.AssertionReference.AfterGC
 
 /-- Clause GC may run after publication and predicate unlock. -/
 def collect (p : Plan) : AfterGC :=
@@ -105,7 +113,8 @@ waits until an already started fill is complete. -/
 inductive Order where
   | mutationFirst
   | fillFirst
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.IndexFill.Order
 
 /-- Contribution of one newly asserted clause to a freshly built index. -/
 def fixedCount : Order → Nat
@@ -129,14 +138,16 @@ inductive Phase where
   | idle
   | scanning
   | done
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.IndexFill.Phase
 
 structure FillSt where
   phase : Phase := .idle
   linked : Bool := false
   indexed : Nat := 0
   mutationDone : Bool := false
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.IndexFill.FillSt
 
 /-- The predicate lock makes the mutation finish before filling starts, or
 makes it wait until an already started fill is complete. There is deliberately
@@ -184,7 +195,8 @@ structure Completion where
   entriesVisible : Bool
   invalidVisible : Bool
   fillingVisible : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.IndexFill.Completion
 
 /-- Release completion followed by an acquire observation. -/
 def releaseComplete (invalid : Bool) : Completion :=
@@ -206,7 +218,8 @@ structure St where
   stampVisible : Bool := false
   linkVisible : Bool := false
   generationVisible : Bool := false
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.Publication.St
 
 def Safe (s : St) : Prop :=
   (s.linkVisible = true → s.payloadVisible = true) ∧
@@ -251,7 +264,8 @@ acquire load. -/
 structure IndexView where
   entriesVisible : Bool
   goodFromVisible : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.Publication.IndexView
 
 def IndexView.Safe (s : IndexView) : Prop :=
   s.goodFromVisible = true → s.entriesVisible = true
@@ -284,7 +298,8 @@ structure Announcement where
   sampled : Nat
   visible : Nat
   current : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.TransactionStart.Announcement
 
 def Stable (a : Announcement) : Prop :=
   a.sampled = a.current ∧ a.visible = a.sampled
@@ -326,7 +341,8 @@ structure St where
   registered : Bool
   lastModified : Nat
   oldestGoal : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.StaticReload.St
 
 /-- Reload publishes generation `u`, then under the predicate lock records
 `last_modified = u` and registers the definition. -/
@@ -395,7 +411,8 @@ theorem indexed_complete (visible accepts : α → Bool) (lost : α)
   simp [resume, hmem, hcoverage]
 
 inductive C where | lost | oldTail | added
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.RetractContinuation.C
 
 def visible : C → Bool := fun _ => true
 def accepts : C → Bool := fun _ => true
@@ -425,7 +442,8 @@ structure Plan where
   retiresReplacedSupervisor : Bool
   drainsClosureLingering : Bool
   ownsEmbeddedClauses : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.WrapperOwnership.Plan
 
 def Safe (p : Plan) : Prop :=
   p.atomicSlotUpdate = true ∧
@@ -457,7 +475,8 @@ structure Plan where
   holdsClause : Bool
   readsClauseAfterUnlock : Bool
   readsBorrowedNodeAfterUnlock : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.PostUnlock.Plan
 
 def Safe (p : Plan) : Prop :=
   (p.readsClauseAfterUnlock = true → p.holdsClause = true) ∧
@@ -480,12 +499,14 @@ namespace SplitGeneration
 inductive Domain where
   | global
   | transaction
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.SplitGeneration.Domain
 
 structure Gen where
   domain : Domain
   sequence : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Prolog.SWI.ReadyFixes.SplitGeneration.Gen
 
 def Coherent (read old new : Gen) : Prop := read = old ∨ read = new
 

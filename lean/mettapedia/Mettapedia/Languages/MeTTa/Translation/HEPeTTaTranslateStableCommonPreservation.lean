@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommonHelpers
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommonHelpers
 
 /-!
 # HE Stable-Common Preservation
@@ -7,6 +9,9 @@ HE-side stable-common preservation theorems extracted from
 `HEPeTTaTranslate.lean` so they can be checked separately under tighter
 resource limits.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

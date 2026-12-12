@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
-import Mettapedia.OSLF.MeTTaIL.ScopedMatchingInversion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+public import Mettapedia.OSLF.MeTTaIL.ScopedMatchingInversion
 
 /-!
 # Metavariables that depend on no binder
@@ -8,6 +10,8 @@ A declaration may say that a metavariable depends on none of the binders around 
 term met, lowered past the binders around the occurrence, and only when that term uses none of them
 (`captures_closed_iff`); and an occurrence under binders receives the value, lifted past them (`placed_closed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

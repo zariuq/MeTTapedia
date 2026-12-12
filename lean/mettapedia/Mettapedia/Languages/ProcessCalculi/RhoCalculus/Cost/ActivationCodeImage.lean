@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Activation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Activation
 
 /-!
 # Purse-free admitted images of authored rho code
@@ -15,6 +17,9 @@ declaration-derived rho sorting judgment.  Runtime support and binder safety
 remain separate operational requirements; a sorted open quotation need not
 belong to the closed runtime fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

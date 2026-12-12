@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexAuthoredComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexAuthoredComparison
 
 /-!
 # Discriminating authored regex controls
@@ -8,6 +10,9 @@ remain scalar data, and insufficient derivation depth returns no observation
 rather than a false rejection. Nullable concatenation and wildcard matching
 exercise recursive rules beyond literal equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

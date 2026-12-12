@@ -1,12 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.MeasureTheory.Function.L2Space
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKitIff
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+public import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # Navier-Stokes Schwartz Initial Data
@@ -20,6 +22,8 @@ repaired theorem target directly.
 This is the local insertion point for the manuscript's torus-to-`ℝ^3`
 Schwartz-data route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

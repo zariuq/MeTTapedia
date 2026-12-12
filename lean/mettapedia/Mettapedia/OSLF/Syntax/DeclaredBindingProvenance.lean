@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingInterpretation
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingInterpretation
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
 
 /-!
 # Retained origins and binding occurrences of authored programs
@@ -9,6 +11,9 @@ instance identifier labels its actual declared binding occurrences. Lowering
 does not identify either the entries or their receipts. These mathematical
 identifiers are not a representation bridge to private native identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

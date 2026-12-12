@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-!
 # Constructor imitation joins the executable fresh-frame worklist
@@ -9,6 +11,8 @@ ambient argument to another hole. Imitation introduces actual field helpers;
 later bindings eliminate that dependence. Binding fields give their helper
 its own local variables without adding the caller's ambient variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

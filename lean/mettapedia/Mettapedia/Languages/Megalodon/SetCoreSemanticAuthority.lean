@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
+module
+
+public import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
 
 /-!
 # External set-core semantics for a selected Megalodon profile
@@ -19,6 +21,9 @@ This is a semantic profile for a proper set-theoretic fragment, not a model of
 the full Egal/HOTG preamble.  Extending coverage or the model signature must
 add the corresponding native-compilation and model-soundness proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

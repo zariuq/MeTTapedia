@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.HOL.Tables
-import Mettapedia.GSLT.Readers.GrammarCorrespondence
+module
+
+public import Mettapedia.GSLT.Readers.HOL.Tables
+public import Mettapedia.GSLT.Readers.GrammarCorrespondence
 
 /-!
 # The ProofTrace reader's check reads exactly the `.module` grammar
@@ -17,6 +19,9 @@ HOL Light but the grammar and the lexical layer. Not proved here: that the SLR e
 whenever one exists (the tables are untrusted), and the agreement of the generated engines'
 tokenizers with `TokenProfileV2.tokenize` (they are checked against each other on files).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -90,9 +95,9 @@ theorem reader_complete (P : Pattern) (s : String) (toks : List String)
 
 /-! ## Controls -/
 
-private def q : Tree := .leaf "quote_tok" "\""
+def q : Tree := .leaf "quote_tok" "\""
 
-private def bool : Tree := .node "ty_app" [.leaf "name_tok" "bool", .node "args_empty" []]
+def bool : Tree := .node "ty_app" [.leaf "name_tok" "bool", .node "args_empty" []]
 
 /-- Positive control: `{"id": 4, "pr": ["MK_COMB", 3, 0]}` is a checked proof record. -/
 theorem control_mk_comb :

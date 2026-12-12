@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLProofExport
-import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
-import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
+module
+
+public import Mettapedia.Languages.MM0.HOLProofExport
+public import Mettapedia.Logic.HOL.Embedding.HypersetHenkinInterpretation
+public import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
 
 /-!
 # Material HOL deductions for the maintained MM0 proof exporter
@@ -10,6 +12,9 @@ premise is realizable by a cyclic hyperset and unrealizable by a well-founded
 set. Exporting the proof therefore requires neither global foundation nor a
 change to the proof kernel. Codes retain a separate interpreted membership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.LikelihoodRatio
-import KnuthSkilling.Information.InformationEntropy
-import Mettapedia.InformationTheory.ShannonEntropy.Interface
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.LikelihoodRatio
+public import KnuthSkilling.Information.InformationEntropy
+public import Mettapedia.InformationTheory.ShannonEntropy.Interface
 
 /-!
 # KL Divergence Bridge: UAI ↔ K&S ↔ Mathlib
@@ -42,6 +44,8 @@ Mathlib (InformationTheory.KullbackLeibler.Basic)
 ```
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.KLDivergenceBridge
 

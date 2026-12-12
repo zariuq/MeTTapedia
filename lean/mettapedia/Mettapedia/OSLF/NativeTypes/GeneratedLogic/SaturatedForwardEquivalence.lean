@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
 
 /-! A context and an admitted label can present the same reductions on a
 closed region. The chosen presentation of a context works at every source in
 that region, so a bisimulation can use it on both sides. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

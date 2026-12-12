@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SharedPortSkeleton
-import Mettapedia.Logic.LP.StandardizeApart
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SharedPortSkeleton
+public import Mettapedia.Logic.LP.StandardizeApart
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-! # Lowering joint part queries to existing first-order unification
 Auxiliary variables name source occurrence addresses. They are disjoint
 from rule and caller variables. One constructor equation per distinct
 parent supplies *all* its child ports. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortEquationPlans
 open Mettapedia.Logic.LP PrincipalPart JointPartRequests SharedPortSkeleton
 variable {σ : LPSignature} {O : Type}

@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-! # Word slots following an activation's metadata -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

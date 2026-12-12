@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualLocatedEvents
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualLocatedEvents
 
 /-!
 # Equation classes of located operational events
@@ -10,6 +12,8 @@ equation-class states. At the empty context its endpoint image is exactly the
 existing step-modulo-equations relation. An equation changes which states an
 event connects, but it creates no new event without a firing witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

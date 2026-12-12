@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflPacking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflPacking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
 
 /-!
 # One source step at a child location
@@ -34,6 +36,9 @@ itself, `child_comm_admitted` and `child_steps_once` (the located COMM at a rede
 at every fresh opening, is a source step at `l`, and reaches the second phase.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStep
@@ -61,17 +66,20 @@ theorem located_cases {r : Rule Tm} (member : r ∈ located) :
     r = atRule rootLoc commRule ∨ r = atRule rootLoc heatRule ∨ r = atRule rootLoc clearRule ∨
       r = commChild ∨ r = heatChild ∨ r = cool ∨ r = closeRoot ∨ r = closeChild ∨ r = openRoot ∨
       r = openChild := by
-  rcases (Set.mem_union _ _ _).mp member with front | opens
-  · rcases (Set.mem_union _ _ _).mp front with root | child
-    · obtain ⟨r', member', rfl⟩ := (Set.mem_image _ _ _).mp root
-      rcases mem_program.mp member' with rfl | rfl | rfl
-      · exact .inl rfl
-      · exact .inr (.inl rfl)
-      · exact .inr (.inr (.inl rfl))
-    · simp only [childRules, Set.mem_insert_iff, Set.mem_singleton_iff] at child
-      rcases child with rfl | rfl | rfl | rfl | rfl <;> simp
-  · simp only [openRules, Set.mem_insert_iff, Set.mem_singleton_iff] at opens
-    rcases opens with rfl | rfl <;> simp
+  obtain ⟨((i | i) | i), rfl⟩ := member
+  · rcases i with _ | _ | ⟨⟩
+    · exact .inl rfl
+    · exact .inr (.inl rfl)
+    · exact .inr (.inr (.inl rfl))
+  · rcases i with _ | _ | _ | _ | ⟨⟩
+    · exact .inr (.inr (.inr (.inl rfl)))
+    · exact .inr (.inr (.inr (.inr (.inl rfl))))
+    · exact .inr (.inr (.inr (.inr (.inr (.inl rfl)))))
+    · exact .inr (.inr (.inr (.inr (.inr (.inr (.inl rfl))))))
+    · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl rfl)))))))
+  · rcases i with _ | ⟨⟩
+    · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl rfl))))))))
+    · exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr rfl))))))))
 
 /-- **What the located program makes**: rows at a location, the `Pending` token of an opening, or a `Done`
 token at the rule's `L` and `M`. -/
@@ -399,7 +407,7 @@ theorem check_fails_done {label : O → Pattern} {C : Configuration Pattern O} {
     apply MeTTaCalculus.Corrected.psubst_getD_congr_on
     intro v occurs
     have notZ : v ≠ "Z" := fun same => apart (same ▸ occurs)
-    simp only [h, if_neg notZ, Option.getD_some]
+    simp only [h, ite_eq_right notZ, Option.getD_some]
     rw [psubst_comp]
     rfl
   obtain ⟨u, solvedU, onState, onRule⟩ := Comm.information_amalgamates_matched (Y := QN) (s := embed label C) g
@@ -750,7 +758,7 @@ variable {O : Type*} [DecidableEq O]
 /-- The located COMM at a child: take the inputs `first`, `second` and the token `token`; make `made₁`, `made₂`
 and the token `madeTok`. -/
 def commChildAt (ρ : PSubst) (first second token made₁ made₂ madeTok : O) : Firing O QNE located PUnit.unit :=
-  ⟨commChild, commChild_mem, PUnit.unit, ρ, ⟨[first, second, token], [], [made₁, made₂, madeTok]⟩, []⟩
+  ⟨commChild, ReflLocated.commChildOccurrence, PUnit.unit, ρ, ⟨[first, second, token], [], [made₁, made₂, madeTok]⟩, []⟩
 
 /-- The instance of the located COMM's unknowns. -/
 def childInstance (t u channel left right l m : Pattern) : PSubst := fun v =>
@@ -879,14 +887,12 @@ theorem child_steps_once {m x p : Pattern} (label : O → Pattern) (C : Configur
   · exact absurd step notStep
   · exact ⟨admitted, step, done⟩
 
-theorem closeChild_mem : closeChild ∈ located :=
-  Or.inl (Or.inr (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _
-    (Set.mem_insert_of_mem _ (Set.mem_singleton _))))))
+theorem closeChild_mem : closeChild ∈ located := ⟨_, ReflLocated.closeChildOccurrence.2⟩
 
 /-- The inner close at a child: take the reflection `reflection`, the grandchild's token `innerToken` and the
 token `token`; make the row `made₁` and the token `madeTok`. -/
 def closeChildAt (ρ : PSubst) (reflection innerToken token made₁ madeTok : O) : Firing O QNE located PUnit.unit :=
-  ⟨closeChild, closeChild_mem, PUnit.unit, ρ, ⟨[reflection, innerToken, token], [], [made₁, madeTok]⟩, []⟩
+  ⟨closeChild, ReflLocated.closeChildOccurrence, PUnit.unit, ρ, ⟨[reflection, innerToken, token], [], [made₁, madeTok]⟩, []⟩
 
 /-- The instance of the inner close's unknowns. -/
 def innerCloseInstance (x p c l m : Pattern) : PSubst := fun v =>
@@ -1258,7 +1264,7 @@ instance (s : Store O) (place : Option O) (o : O) : Decidable (s.available place
   unfold Store.available
   infer_instance
 
-private def controlAt (s : Store O) (slot : O) (phase : Phase) : Option (Ticket O) :=
+def controlAt (s : Store O) (slot : O) (phase : Phase) : Option (Ticket O) :=
   match s.route slot with
   | some (.control t found) => if found = phase then some t else none
   | _ => none
@@ -1277,7 +1283,7 @@ private theorem control_at_some {s : Store O} {slot : O} {phase : Phase} {t : Ti
         simp [controlAt, actual]
       · simp [controlAt, actual, equal]
 
-private def checked {A : Type*} (gate : Prop) [Decidable gate] (out : A) : Option A :=
+def checked {A : Type*} (gate : Prop) [Decidable gate] (out : A) : Option A :=
   if gate then some out else none
 
 private theorem checked_some {A : Type*} {gate : Prop} [Decidable gate] {built out : A} :
@@ -1427,7 +1433,7 @@ guard policy asks absence of the selected or newly allocated child. -/
 inductive GuardPolicy where
   | whole | physical
 
-private def childCheckRows (s : Store O) : Operation → List O → List O → List O → Finset O
+def childCheckRows (s : Store O) : Operation → List O → List O → List O → Finset O
   | .openRoot, [], [_], [_, key] => s.region key
   | .openChild, [], [_, _], [_, key] => s.region key
   | .closeRoot, [_, token], [], [_] =>
@@ -1596,14 +1602,14 @@ theorem usePhysicalGuards_last {s : Store O} (run : (step (O := O) .whole).toSte
   | nil => rfl
   | cons _ _ _ ih => exact ih
 
-private def namesAvoid (xs ys : List String) : Bool :=
+def namesAvoid (xs ys : List String) : Bool :=
   xs.all fun x => !(ys.contains x)
 
 private theorem namesAvoid_iff (xs ys : List String) :
     namesAvoid xs ys = true ↔ ∀ x ∈ xs, x ∉ ys := by
   simp [namesAvoid, List.all_eq_true]
 
-private def conventionalPair (t a u b : Pattern) : Bool :=
+def conventionalPair (t a u b : Pattern) : Bool :=
   let tv := pvars t
   let uv := pvars u
   namesAvoid tv uv && namesAvoid tv (pvars b) && namesAvoid uv (pvars a) &&
@@ -1634,10 +1640,10 @@ theorem writtenComm_pFor_iff (t x a u y b : Pattern) (bs : Bindings) :
   change (if x = y ∧ conventionalPair t a u b = true then MeTTaCalculus.Corrected.unify t u else none) =
     some bs ↔ _
   by_cases good : x = y ∧ conventionalPair t a u b = true
-  · rw [if_pos good]
+  · rw [ite_eq_left good]
     exact ⟨fun found => ⟨good.1, (conventionalPair_iff t a u b).mp good.2, found⟩,
       fun found => found.2.2⟩
-  · rw [if_neg good]
+  · rw [ite_eq_right good]
     constructor
     · intro impossible
       cases impossible
@@ -1793,11 +1799,11 @@ theorem written_result_publications (policy : GuardPolicy) (rows : Store O → O
 occurrence. Physical routing and symbolic guard admission remain the
 existing checks; neither can be supplied by an authored spelling. -/
 
-private def writtenParallel : Pattern → Option (Pattern × Pattern)
+def writtenParallel : Pattern → Option (Pattern × Pattern)
   | .collection .hashBag [a, b] none => some (a, b)
   | _ => none
 
-private def writtenReflection : Pattern → Option (Pattern × Pattern)
+def writtenReflection : Pattern → Option (Pattern × Pattern)
   | .apply "MRef" [channel, body] => some (channel, body)
   | _ => none
 
@@ -1937,11 +1943,11 @@ theorem startAuthored_reads (s : State Tm O) (syntaxAt : O → Pattern)
     AuthoredReads (startAuthored s syntaxAt) := by
   constructor
   · intro o dead
-    exact if_neg dead
+    exact ite_eq_right dead
   · intro o live σ _
     change o ∈ s.present at live
     change AuthoredRead σ (s.label o) (if o ∈ s.present then some (syntaxAt o) else none)
-    rw [if_pos live, encoded o live]
+    rw [ite_eq_left live, encoded o live]
     exact NameLaws.refl _
 
 /-- The authoritative source lookup cannot turn a ticket or a row in
@@ -1954,7 +1960,7 @@ theorem Store.authoredRow_eq_some_iff (s : Store O) (place : Option O) (o : O) (
       o ∈ s.raw.present ∧ s.route o = some (.cell place) ∧ s.authored o = some text := by
   by_cases there : o ∈ s.raw.present ∧ s.route o = some (.cell place)
   · simp [Store.authoredRow, there]
-  · simp only [Store.authoredRow, if_neg there, reduceCtorEq]
+  · simp only [Store.authoredRow, ite_eq_right there, reduceCtorEq]
     exact ⟨False.elim, fun ready => there ⟨ready.1, ready.2.1⟩⟩
 
 theorem Store.authoredRow_readback {s : Store O} {place : Option O} {o : O} {source : Pattern}
@@ -2026,7 +2032,7 @@ theorem result_authoredReads (policy : GuardPolicy)
     change AuthoredRead σ ((f.raw.result QN s.raw).label slot)
       (if slot ∈ (f.raw.result QN s.raw).present then
         ((f.raw.selection.made.zip texts.toList).lookup slot).getD (s.authored slot) else none)
-    rw [if_pos live]
+    rw [ite_eq_left live]
     by_cases made : slot ∈ f.raw.selection.made
     · obtain ⟨i, index, selected⟩ := List.getElem_of_mem made
       have textIndex : i < texts.toList.length := by simpa using index

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
-import Mettapedia.ProbabilityTheory.Hypercube.FocalExpectations
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
+public import Mettapedia.ProbabilityTheory.Hypercube.FocalExpectations
 
 /-! # First-passage laws for imprecise initial distributions
 
@@ -9,6 +11,8 @@ of its canonical path laws. The resulting interval includes every
 intermediate probability. Coarsening states preserves the interval when
 each row projects to the declared coarse kernel and the target is observable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.CredalFirstPassage
 

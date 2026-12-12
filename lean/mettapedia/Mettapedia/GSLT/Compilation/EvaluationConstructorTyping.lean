@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationOrdinarySchemaTyping
-import Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinarySchemaTyping
+public import Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
+import all Mettapedia.GSLT.Compilation.EvaluationAdministration
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # The source typing of generated registers, objects and suspended frames
 
@@ -7,6 +12,9 @@ An operand register has the sort of its original parameter. A frame stores
 the other operands in their original order and the enclosing continuation.
 Forming the principal variable context does not require guessing a sort.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -16,8 +24,8 @@ open LanguageDef.WellSorted
 open LanguageDef.SortedRewriting (ofList_eq_some_of_mem)
 open Administration (operands kont register_separate)
 open private argName_injective inside_registers from Mettapedia.GSLT.Compilation.EvaluationAdministration
-open private BaseParams from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (BaseParams)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 def localContext (n : Layout) (g : GrammarRule) : List (String × TypeExpr) :=
   (register n.forbidden g.params.length "continuation",.base (n.kont g.category)) ::

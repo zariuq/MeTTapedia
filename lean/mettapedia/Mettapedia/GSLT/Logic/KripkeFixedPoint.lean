@@ -1,8 +1,10 @@
-import Mathlib.Data.Set.Insert
-import Mathlib.Data.Set.Card
-import Mettapedia.TypeTheory.Authority
-import Mettapedia.Logic.Diagonal.Lawvere
-import Mettapedia.Logic.StableIteration
+module
+
+public import Mathlib.Data.Set.Insert
+public import Mathlib.Data.Set.Card
+public import Mettapedia.TypeTheory.Authority
+public import Mettapedia.Logic.Diagonal.Lawvere
+public import Mettapedia.Logic.StableIteration
 
 /-!
 # The partial escape: Kripke's least fixed point in the knowledge order
@@ -69,6 +71,8 @@ and the Boolean iteration of the jump (`groundedDecide`) returns exactly its ver
 Base facts are three-valued too (`baseHolds`, `baseFails`, disjoint), so a
 bubble's own budgeted verdicts can ground the system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

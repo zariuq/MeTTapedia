@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
-import Mettapedia.CategoryTheory.RelativeClosedBaseInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
+public import Mettapedia.CategoryTheory.RelativeClosedBaseInterpretation
 
 /-!
 # Actual base comparison meanings over a weak closed functor
@@ -13,6 +15,8 @@ Formal header values are read independently in the target's native choices.
 The input contains no expression compatibility or declaration-realization
 law. Independent target object sizes are retained at a common hom universe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

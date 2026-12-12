@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionRouteObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionRouteObstruction
 
 /-!
 # Pressure Gauge Rigidity
@@ -11,6 +13,8 @@ witness existence exactly when the pressure difference has zero spatial
 gradient on that slab.  Likewise, for a fixed whole-space output velocity, two
 admitted pressures differ only by a globally zero-spatial-gradient gauge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

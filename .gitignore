@@ -93,6 +93,14 @@ lean/mettapedia/scripts/*
 !lean/mettapedia/scripts/gen_native_ops_source_snapshot.py
 !lean/mettapedia/scripts/vibe_itp_source_slices.py
 !lean/mettapedia/scripts/check_prime_spec_boundary.py
+!lean/mettapedia/scripts/CheckScopedCallReceipts.lean
+!lean/mettapedia/scripts/CheckBinderPresentations.lean
+!lean/mettapedia/scripts/CheckJudgmentSources.lean
+!lean/mettapedia/scripts/CheckJudgmentExecution.lean
+!lean/mettapedia/scripts/CheckConstructorBehavior.lean
+!lean/mettapedia/scripts/CheckDiagramSeparation.lean
+!lean/mettapedia/scripts/CheckInputPositions.lean
+!lean/mettapedia/scripts/CheckScopedReplies.lean
 !lean/mettapedia/scripts/check_two_sort_boundaries.py
 !lean/mettapedia/scripts/check_faddeev_axioms.lean
 !lean/mettapedia/scripts/prime_study_status.lean
@@ -105,6 +113,7 @@ lean/mettapedia/scripts/*
 !lean/mettapedia/scripts/check_library_sanity.sh
 !lean/mettapedia/scripts/export_mm0_module_controls.lean
 !lean/mettapedia/scripts/export_match_automata_controls.lean
+!lean/mettapedia/scripts/ExportPrivateCallControls.lean
 !lean/mettapedia/scripts/check_resource_history.lean
 !lean/mettapedia/scripts/check_tmetta_transform.lean
 !lean/mettapedia/scripts/check_headline_witnesses.py

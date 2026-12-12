@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.Recursion
-import Mettapedia.Machines.Step.RegionStamps
+module
+
+public import Mettapedia.GSLT.Memo.Recursion
+public import Mettapedia.Machines.Step.RegionStamps
 
 /-!
 # Dynamic read footprints in a changing world
@@ -10,6 +12,8 @@ nested reader the footprint includes the reads behind each answer it used,
 even when that answer was obtained without running the inner reader again.
 The history instance validates set membership, not occurrence identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Memo.ReadFootprints

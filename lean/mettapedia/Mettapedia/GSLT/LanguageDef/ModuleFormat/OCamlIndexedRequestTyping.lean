@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
 
 /-! Request typing depends on the encoded pattern index, not on the first
 occurrence returned by a source-pattern lookup. Source authorization keeps
 its separate pool-membership and failed-match evidence. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

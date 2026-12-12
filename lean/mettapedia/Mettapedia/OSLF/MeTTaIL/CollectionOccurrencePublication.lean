@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesFootprint
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesFootprint
 
 /-! # Original rule-job readout of retained occurrence publications -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

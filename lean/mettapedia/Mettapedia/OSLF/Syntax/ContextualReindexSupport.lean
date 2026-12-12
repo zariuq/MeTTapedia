@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # Support and image sizes under declaration-interface transport
@@ -8,6 +10,8 @@ Transporting the parameter context and result sort changes neither the
 mentioned holes nor the number of nodes. A reindexing image mentions exactly
 its destination identity. These laws require no finite declaration carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

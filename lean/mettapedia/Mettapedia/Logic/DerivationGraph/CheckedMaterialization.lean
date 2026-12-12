@@ -1,4 +1,6 @@
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.Logic.DerivationGraph
 
 /-!
 # Materializing the cache of an already checked derivation graph
@@ -8,6 +10,8 @@ This equality permits certified producers to construct that cache directly
 when they already possess replay evidence. It grants no authority to an
 unchecked node or a failed replay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

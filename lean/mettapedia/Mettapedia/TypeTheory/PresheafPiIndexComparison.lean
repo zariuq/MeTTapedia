@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafElementSubstitutionLifting
-import Mettapedia.TypeTheory.CategoryOfElementsBaseChange
+module
+
+public import Mettapedia.TypeTheory.PresheafElementSubstitutionLifting
+public import Mettapedia.TypeTheory.CategoryOfElementsBaseChange
 
 /-!
 # Future-arrow indices for presheaf dependent products
@@ -11,6 +13,8 @@ observed element reached after substitution. This file compares both the
 future-argument object types and their evidence-bearing index categories.
 It does not yet construct the right-Kan limit or Beck-Chevalley comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

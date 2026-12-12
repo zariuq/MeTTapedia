@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Micromath.SharedChecking
-import Mettapedia.Languages.Micromath.CheckingControls
+module
+
+public import Mettapedia.Languages.Micromath.SharedChecking
+public import Mettapedia.Languages.Micromath.CheckingControls
 
 /-!
 # Shared Micromath proof graphs and exact premise references
@@ -8,6 +10,8 @@ One checked derivation is cited in two premise positions. The stored graph
 retains both references without duplicating that subproof. Future addresses,
 changed results and the semantically invalid shared-input join are refused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.SharedCheckingControls

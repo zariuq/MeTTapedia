@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationSequenceSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySourceControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedUnifyingQueryContinuation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceSourceLink
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationSequenceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySourceControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedUnifyingQueryContinuation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceSourceLink
 
 /-! Kernel audit of the owned surface/typed occurrence source connection. -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls

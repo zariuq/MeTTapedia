@@ -1,4 +1,6 @@
-import Mettapedia.Machines.MatchIndexProjection
+module
+
+public import Mettapedia.Machines.MatchIndexProjection
 
 /-!
 # An invalidated head index for source artifacts
@@ -13,6 +15,8 @@ It excludes index construction, hash probes and native allocation. The C
 mutation hooks, index completeness flag and memory lifetimes remain separate
 conformance obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.SourceArtifactIndex

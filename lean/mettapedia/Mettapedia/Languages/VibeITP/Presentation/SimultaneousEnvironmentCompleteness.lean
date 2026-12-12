@@ -1,9 +1,14 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousEnvironmentSoundness
-import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousEnvironmentSoundness
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
 
 /-! Every actually prepared replacement environment and first-match lookup
 has a derivation in any rule set containing the original kernel and the
 simultaneous schemas. Declaration and value-formation proofs are reused. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

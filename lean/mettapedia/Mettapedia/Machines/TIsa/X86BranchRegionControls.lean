@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86BranchRegion
-import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchRegion
+public import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
+
+@[expose] public section
 
 /-!
 # Generated two-branch regions
@@ -28,13 +32,13 @@ theorem assembled : assemble chunks = some emission := by decide
 theorem boundaries : labelsAt 0 chunks = some labels := by decide
 theorem duplicated_boundary_refused : assemble (lower left 11 ++ (lower right 12 ++ tail)) = none := by decide
 
-private noncomputable abbrev seed := X86MemoryFieldLoad.entryFixture
-private def cells : List (Nat × Byte) :=
+noncomputable abbrev seed := X86MemoryFieldLoad.entryFixture
+def cells : List (Nat × Byte) :=
   (List.finRange emission.bytes.length).map (fun index =>
     (4096 + index.val,emission.bytes[index.val]'index.isLt))
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
 
-private noncomputable def before (first second : Word) : State :=
+noncomputable def before (first second : Word) : State :=
   let native := X86Move.putPointer (put (put seed.native 12 second) 11 first) (address 4096 0)
   { native with mem := Std.ExtHashMap.ofList cells }
 
@@ -181,3 +185,5 @@ theorem early_skips_missing_resource (other : OtherOpcodeHandlers) (extra : Othe
   exact ⟨after,source,run,pointer,frame⟩
 
 end Mettapedia.Machines.TIsa.X86BranchRegion.Controls
+
+end

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorDriverReadback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerEmbedded
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorPublic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorDriverReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerEmbedded
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorPublic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NormalEvaluatorStore
 
 /-!
 # Pointwise certificates for the actual normal-profile public evaluator
@@ -11,6 +13,8 @@ the already certified scanner beneath the actual marker and public frames.
 Held done replies and the public payload return have separate phases.
 Preservation under every source move is proved in the following modules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,6 +26,7 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation TypedEquality TypedEquality.Normalization
 open SourceLanguage SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 variable {dev : Definitions.Development} (built : Compiled dev) (D : Discipline MSig [] ())
 

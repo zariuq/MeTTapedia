@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraLabelledGraph
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraLabelledGraph
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
 
 /-!
 # Faithful material readings of small contextual coalgebras
@@ -19,6 +21,9 @@ Material context rows retain the deterministic transport; child rows retain
 the actual future arrow and the behavioral value of the admitted child.
 Occurrences with equal behavioral readings remain distinct in the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

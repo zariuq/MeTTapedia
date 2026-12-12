@@ -1,4 +1,6 @@
-import MeTTaIL.Semantics.Eval
+module
+
+public import MeTTaIL.Semantics.Eval
 
 /-!
 # One traversal for pure evaluation and recorded queries
@@ -6,6 +8,8 @@ import MeTTaIL.Semantics.Eval
 Root lookup is the only effect of the traversal. An interpretation of
 that effect may return the reduct directly or retain its observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchFrame
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnaryPersistentBoundary
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningTracing
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchFrame
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnaryPersistentBoundary
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningTracing
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
 
 /-!
 # Every supplied unary compiler firing reads back to the chosen source fetch
@@ -12,6 +14,9 @@ directions. Opening that envelope follows the supplied trace's same actors;
 the selected unary boundary recovers the supplied endpoint, including one-shot
 consumption, persistent reuse, private scopes and all untouched components.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

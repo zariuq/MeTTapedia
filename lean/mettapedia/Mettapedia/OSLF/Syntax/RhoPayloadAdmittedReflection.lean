@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
 
 /-!
 # Scope-preserving reflection of the payload rho presentation
@@ -9,6 +11,9 @@ inventory. Both the selected redex and its reduct therefore satisfy the
 executor's quotation-aware admission judgment. Structural congruence alone
 would not establish quotation safety for an arbitrary representative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

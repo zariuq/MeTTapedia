@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeapExtension
-import Mettapedia.Languages.VibeITP.Native.TermHeapControls
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeapExtension
+public import Mettapedia.Languages.VibeITP.Native.TermHeapControls
 
 /-! Fresh insertion preserves actual shared graphs; freeing a child breaks them. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardProjection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardProjection
 
 /-!
 # First-order plans for the mainline PeTTa call guard
@@ -18,6 +20,9 @@ so even an empty family retains its authority key.  Execution distinguishes a
 current empty result from explicit fallback, and cold-path validity requires
 exact compiler production rather than coordinate consistency alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
 
@@ -94,7 +99,7 @@ def ArgumentsAccept
         ArgumentsAccept snapshot modes sources values
   | _, _, _ => False
 
-private def decidableArgumentsAccept (snapshot : Snapshot) :
+def decidableArgumentsAccept (snapshot : Snapshot) :
     (modes : List ArgMode) → (sources values : List Term) →
       Decidable (ArgumentsAccept snapshot modes sources values)
   | [], [], [] => isTrue trivial

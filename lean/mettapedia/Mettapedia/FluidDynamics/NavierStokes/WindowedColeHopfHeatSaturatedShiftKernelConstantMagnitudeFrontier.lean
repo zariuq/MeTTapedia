@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
 
 /-!
 # Constant-Magnitude Saturated Shift-Kernel Frontier
@@ -12,6 +14,8 @@ If the concrete windowed vorticity tendril has constant absolute magnitude `r`
 at every time and point, then the saturated candidate is exactly a zero-shift
 live-only kernel with coefficient `a / (1 + r)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMResidualCurlExpansion
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMResidualCurlExpansion
 
 /-!
 # Regression checks for the BKM residual-curl expansion defect layer
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

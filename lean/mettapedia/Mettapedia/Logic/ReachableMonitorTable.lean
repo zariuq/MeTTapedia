@@ -1,7 +1,9 @@
-import Mettapedia.Logic.Relation.BoundedReachability
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.NodupEquivFin
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.Logic.Relation.BoundedReachability
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.NodupEquivFin
+public import Mathlib.Data.Set.Finite.Basic
 
 /-! # Numbering the reachable states of a finite-alphabet monitor
 
@@ -10,6 +12,8 @@ When the discovered list contains the initial memory and is closed under
 every letter, its indices give a transition matrix for all finite words.
 The ambient memory needs only decidable equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.ReachableMonitorTable
@@ -94,9 +98,9 @@ def closed (xs : List R) : Bool := xs.all fun r => (List.finRange n).all fun a =
 theorem closed_iff (xs : List R) : closed δ xs = true ↔ ∀ r ∈ xs, ∀ a, δ r a ∈ xs := by
   simp only [closed,List.all_eq_true,List.mem_finRange,true_implies,decide_eq_true_eq]
 
-private def index (xs : List R) (r : R) (mem : r ∈ xs) : Fin xs.length := ⟨xs.idxOf r,List.idxOf_lt_length_of_mem mem⟩
+def index (xs : List R) (r : R) (mem : r ∈ xs) : Fin xs.length := ⟨xs.idxOf r,List.idxOf_lt_length_of_mem mem⟩
 
-private theorem read_index (xs : List R) (r : R) (mem : r ∈ xs) : xs[index xs r mem] = r :=
+theorem read_index (xs : List R) (r : R) (mem : r ∈ xs) : xs[index xs r mem] = r :=
   List.getElem_idxOf (List.idxOf_lt_length_of_mem mem)
 
 def compile (fuel : Nat) : Option (Table δ start) :=

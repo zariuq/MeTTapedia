@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Explicit pattern-equality decision service
@@ -16,6 +18,9 @@ query the decision and then dispatch on the result constructor.
 The service decides only pattern identity. It performs no reduction and does
 not inspect any language-specific constructor vocabulary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ def equal : Pattern :=
 def different : Pattern :=
   .apply "pattern-equality-decision:different" []
 
-private def ctor (label : String) : GrammarRule := {
+def ctor (label : String) : GrammarRule := {
   label
   category := "PatternEqualityDecision:Result"
   params := []

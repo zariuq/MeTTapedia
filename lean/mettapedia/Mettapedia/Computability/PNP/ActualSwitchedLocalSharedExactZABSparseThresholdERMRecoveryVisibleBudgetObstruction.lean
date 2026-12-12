@@ -1,11 +1,13 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMVisibleBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMVisibleBudgetObstruction
 
 /-!
 # P vs NP route obstruction: manuscript-facing sparse-threshold recovery data
@@ -30,6 +32,8 @@ forces
 and the full-rule / bounded-sample endpoints are impossible below that
 threshold.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

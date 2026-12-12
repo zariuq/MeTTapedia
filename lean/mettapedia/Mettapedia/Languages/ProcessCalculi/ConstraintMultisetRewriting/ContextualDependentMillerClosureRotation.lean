@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureInPlace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureInPlace
 
 /-!
 # The stratified Miller class under rotation, then intersection
@@ -10,6 +12,9 @@ through the rotation's renaming, is a pattern answer (`PatternAnswer.comp`, the 
 rotated store is the store renamed, in its order (`headDrop_renamingIso`). So the class is closed under it
 (`stratifiedMiller_olderIntersectRule`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

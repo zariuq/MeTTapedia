@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Erlang.Machine
-import Mettapedia.Languages.Erlang.Assembly
+module
+
+public import Mettapedia.Languages.Erlang.Machine
+public import Mettapedia.Languages.Erlang.Assembly
 
 /-! # Visiting Core Erlang operands in either order
 
@@ -9,6 +11,9 @@ before building a tuple, invoking a primitive or issuing an actor request.
 Function position, sequence, clause choice and guard semantics use the existing
 Erlang machine. The left-to-right reading agrees at every machine state.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.Erlang.OperandEvaluationOrder
 
@@ -31,7 +36,7 @@ theorem independent_values {α β : Type*} (o : Order) (operands : List α) (val
     o.gathered (((o.visit operands).map value).reverse) = operands.map value := by
   cases o <;> simp [Order.visit,Order.gathered,List.map_reverse]
 
-private def enter (o : Order) (p : Program) (k : Build) (args : List Code) (e : Environment) (stack : Continuation) :=
+def enter (o : Order) (p : Program) (k : Build) (args : List Code) (e : Environment) (stack : Continuation) :=
   startArguments p k (o.visit args) e stack
 
 def executeAt (o : Order) (p : Program) (pc : Code) (inst : Instruction) (e : Environment) (stack : Continuation) :=
@@ -93,7 +98,7 @@ def competingFaults : Program := assemble (tuple [
 def sends : Program := assemble (tuple [
   actor .send [variableRef 0,atom "first"],actor .send [variableRef 0,atom "second"]])
 
-private def observations (o : Order) (p : Program) (q : MachineState) : Nat → Except InternalError (List Value)
+def observations (o : Order) (p : Program) (q : MachineState) : Nat → Except InternalError (List Value)
   | 0 => pure []
   | n+1 => do
     match ← run o p 100 q with
@@ -101,12 +106,12 @@ private def observations (o : Order) (p : Program) (q : MachineState) : Nat → 
       return message :: (← observations o p (.returned [message] stack) n)
     | _ => pure []
 
-private def hasFault (o : Order) (f : Fault) : Bool :=
+def hasFault (o : Order) (f : Fault) : Bool :=
   match run o competingFaults 100 (begin competingFaults) with
   | .ok (.halted (.error actual)) => actual == f
   | _ => false
 
-private def valueOf (o : Order) : Bool :=
+def valueOf (o : Order) : Bool :=
   match run o independent 100 (begin independent) with
   | .ok (.halted (.ok [actual])) => actual == .literal (.integer 7)
   | _ => false
@@ -116,7 +121,7 @@ theorem fault_order : hasFault .leftToRight .badarith = true ∧
 
 theorem subtraction_positions : valueOf .leftToRight = true ∧ valueOf .rightToLeft = true := by decide_cbv
 
-private def messages (o : Order) :=
+def messages (o : Order) :=
   (observations o sends (.evaluate sends.entry [.pid 7] []) 3).toOption.map
     (List.map fun | .literal (.atom a) => a | _ => "")
 

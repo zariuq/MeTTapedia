@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.FocusedAccess
-import Mettapedia.GSLT.Contracts.AuthorityControls
+module
+
+public import Mettapedia.Algebra.FocusedAccess
+public import Mettapedia.GSLT.Contracts.AuthorityControls
 
 /-!
 # Capabilities on regions of a trie
@@ -31,6 +33,8 @@ capability goes through the focus below its prefix
 The rights are any separation algebra: `Access` (none, read, consume) here, and the
 append and monotone-read rights of `Mettapedia.GSLT.Contracts.AppendAuthority`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

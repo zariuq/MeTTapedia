@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BackDoorAny
-import Mettapedia.GSLT.Causality.DoCalculus.Identification
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BackDoorAny
+public import Mettapedia.GSLT.Causality.DoCalculus.Identification
 
 /-!
 # Where a do-free `identify` answer is not a checker step
@@ -12,6 +14,9 @@ and conditioning `A`, both Booleans hold and both checkers refuse. The
 do-free answer is the target of that `rule2` shape, and absorbing `{B}` lands
 on the `rule3` shape; both checker premises are false.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

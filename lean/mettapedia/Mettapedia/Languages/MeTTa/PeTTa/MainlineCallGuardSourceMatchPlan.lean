@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
+
+@[expose] public section
 
 /-!
 # Source-derived match plans for the PeTTa call guard
@@ -33,14 +37,14 @@ export Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 end FirstOrder
 
-private def app (constructor : String)
+protected def app (constructor : String)
     (arguments : List FirstOrder.PatternPlan := []) : FirstOrder.PatternPlan :=
   .application constructor arguments
 
-private def planVar (name : String) : FirstOrder.PatternPlan :=
+def planVar (name : String) : FirstOrder.PatternPlan :=
   .metavariable name
 
-private def variableName? : FirstOrder.PatternPlan → Option String
+def variableName? : FirstOrder.PatternPlan → Option String
   | .metavariable name => some name
   | _ => none
 
@@ -56,7 +60,7 @@ deriving Repr
 
 def DeclarationMatchPlan.encode
     (plan : DeclarationMatchPlan) : FirstOrder.PatternPlan :=
-  app "petta-call-guard:declaration"
+  MainlineCallGuardSourceMatchPlan.app "petta-call-guard:declaration"
     [ planVar plan.occurrence, planVar plan.head, planVar plan.inputs
     , plan.output.encode ]
 
@@ -68,9 +72,9 @@ deriving Repr
 
 def DeclarationsMatchPlan.encode :
     DeclarationsMatchPlan → FirstOrder.PatternPlan
-  | .nil => app "petta-call-guard:declarations-nil"
+  | .nil => MainlineCallGuardSourceMatchPlan.app "petta-call-guard:declarations-nil"
   | .cons head tail =>
-      app "petta-call-guard:declarations-cons"
+      MainlineCallGuardSourceMatchPlan.app "petta-call-guard:declarations-cons"
         [head.encode, planVar tail]
 
 /-- Argument-cursor shapes admitted by the backend. -/
@@ -81,9 +85,9 @@ deriving Repr
 
 def InputCursorMatchPlan.encode :
     InputCursorMatchPlan → FirstOrder.PatternPlan
-  | .nil => app "petta-call-guard:terms-nil"
+  | .nil => MainlineCallGuardSourceMatchPlan.app "petta-call-guard:terms-nil"
   | .cons head tail =>
-      app "petta-call-guard:terms-cons" [head.encode, planVar tail]
+      MainlineCallGuardSourceMatchPlan.app "petta-call-guard:terms-cons" [head.encode, planVar tail]
 
 /-- Complete supported state matcher.  Repeated source names remain repeated
 in this data, so a later matcher backend must preserve equality constraints. -/
@@ -102,24 +106,24 @@ deriving Repr
 
 def StateMatchPlan.encode : StateMatchPlan → FirstOrder.PatternPlan
   | .running owner revision head arity remaining accepted =>
-      app "petta-call-guard:compile-running"
+      MainlineCallGuardSourceMatchPlan.app "petta-call-guard:compile-running"
         [ planVar owner, planVar revision, planVar head, planVar arity
         , remaining.encode, planVar accepted ]
   | .arguments owner revision head arity declaration remaining inputCursor
       modes accepted =>
-      app "petta-call-guard:compile-arguments"
+      MainlineCallGuardSourceMatchPlan.app "petta-call-guard:compile-arguments"
         [ planVar owner, planVar revision, planVar head, planVar arity
         , declaration.encode, planVar remaining, inputCursor.encode
         , planVar modes, planVar accepted ]
   | .result owner revision head arity declaration remaining modes accepted =>
-      app "petta-call-guard:compile-result"
+      MainlineCallGuardSourceMatchPlan.app "petta-call-guard:compile-result"
         [ planVar owner, planVar revision, planVar head, planVar arity
         , declaration.encode, planVar remaining, planVar modes
         , planVar accepted ]
 
 /-! ## Structural decoding and translation validation -/
 
-private def decodeDeclarationCore? : FirstOrder.PatternPlan →
+def decodeDeclarationCore? : FirstOrder.PatternPlan →
     Option DeclarationMatchPlan
   | .application "petta-call-guard:declaration"
       [occurrence, head, inputs, output] => do
@@ -133,7 +137,7 @@ private def decodeDeclarationCore? : FirstOrder.PatternPlan →
           output := ValuePlan.ofPattern output }
   | _ => none
 
-private def decodeDeclarationsCore? : FirstOrder.PatternPlan →
+def decodeDeclarationsCore? : FirstOrder.PatternPlan →
     Option DeclarationsMatchPlan
   | .application "petta-call-guard:declarations-nil" [] => some .nil
   | .application "petta-call-guard:declarations-cons" [head, tail] => do
@@ -142,7 +146,7 @@ private def decodeDeclarationsCore? : FirstOrder.PatternPlan →
       pure (.cons headPlan tailName)
   | _ => none
 
-private def decodeInputCursorCore? : FirstOrder.PatternPlan →
+def decodeInputCursorCore? : FirstOrder.PatternPlan →
     Option InputCursorMatchPlan
   | .application "petta-call-guard:terms-nil" [] => some .nil
   | .application "petta-call-guard:terms-cons" [head, tail] => do
@@ -150,7 +154,7 @@ private def decodeInputCursorCore? : FirstOrder.PatternPlan →
       pure (.cons (ValuePlan.ofPattern head) tailName)
   | _ => none
 
-private def decodeStateMatchCore? : FirstOrder.PatternPlan →
+def decodeStateMatchCore? : FirstOrder.PatternPlan →
     Option StateMatchPlan
   | .application "petta-call-guard:compile-running"
       [owner, revision, head, arity, remaining, accepted] => do
@@ -374,16 +378,16 @@ example : (compileBranch? ⟨0, by decide⟩).isSome = true := by
 
 /-- A foreign state constructor cannot be assigned call-guard behavior. -/
 example :
-    compileStateMatch? (app "petta-call-guard:foreign-state") = none := by
+    compileStateMatch? (MainlineCallGuardSourceMatchPlan.app "petta-call-guard:foreign-state") = none := by
   rfl
 
 /-- A malformed declaration spine fails rather than dropping its tail. -/
 example :
     compileStateMatch?
-      (app "petta-call-guard:compile-running"
+      (MainlineCallGuardSourceMatchPlan.app "petta-call-guard:compile-running"
         [ planVar "owner", planVar "revision", planVar "head"
         , planVar "arity"
-        , app "petta-call-guard:declarations-cons" [planVar "head-only"]
+        , MainlineCallGuardSourceMatchPlan.app "petta-call-guard:declarations-cons" [planVar "head-only"]
         , planVar "accepted" ]) = none := by
   rfl
 
@@ -399,3 +403,5 @@ example :
 #print axioms branchAt_rule
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceMatchPlan
+
+end

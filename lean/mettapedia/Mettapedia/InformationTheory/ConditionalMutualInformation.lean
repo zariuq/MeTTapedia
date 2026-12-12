@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.MarkovProjection
+module
+
+public import Mettapedia.InformationTheory.MarkovProjection
 
 /-!
 # Conditional information along finite paths
@@ -9,6 +11,8 @@ Here the information lost at each hop adds exactly to the divergence from the
 joint path law to its Markov-chain projection. Factorization through the middle
 coordinate supplies a sufficient condition for zero loss.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.FiniteRV
 

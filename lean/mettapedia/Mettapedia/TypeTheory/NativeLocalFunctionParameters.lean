@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafParameterFamilies
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitutionCoherence
-import Mettapedia.TypeTheory.ContextualLocalUniverses
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafParameterFamilies
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitutionCoherence
+public import Mettapedia.TypeTheory.ContextualLocalUniverses
 
 /-!
 # Native parameter spaces for dependent function presentations
@@ -12,6 +14,9 @@ An actual dependent context map supplies its name by the native product
 base-change comparison. Evaluation uses the native adjunction's counit.
 No internal universe or arbitrary-model interpretation is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

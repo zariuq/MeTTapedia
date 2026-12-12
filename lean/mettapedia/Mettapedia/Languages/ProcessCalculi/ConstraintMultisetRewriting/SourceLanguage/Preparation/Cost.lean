@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
 
 /-!
 # Charging a chosen schedule of the source calculus
@@ -9,6 +11,8 @@ Its meters account for solving, selecting a frontier item, and serving
 a space request. Structural costs are counted by the labelled source
 step. In particular a query returning an empty bag still makes a read.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

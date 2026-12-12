@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-!
 # Logic Programming Kernel: Unification Completeness Canaries
@@ -6,6 +8,8 @@ import Mettapedia.Logic.LP.UnificationComplete
 Finite FO fixtures for the global semantic completeness endpoint
 `unifyFuel_exists_of_unifies`, with focused coverage of occurs-check behavior.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

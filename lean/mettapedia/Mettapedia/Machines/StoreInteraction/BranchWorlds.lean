@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SplitPhaseRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SplitPhaseRuns
 
 /-!
 # Private alternative worlds do not multiply a shared resource
@@ -8,6 +10,8 @@ execution of isolated alternatives, not two consumptions in the shared world.
 The existing split-phase model opens a private view on its first branch event;
 it does not silently fork every branch at one earlier common call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.QuadraticPolynomialPresentation
-import Mettapedia.GSLT.LanguageDef.PolynomialReadoutEvaluation
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Algebra.QuadraticPolynomialPresentation
+public import Mettapedia.GSLT.LanguageDef.PolynomialReadoutEvaluation
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Executed multiplication of quadratic normal forms
@@ -13,6 +15,9 @@ Coefficient expressions use the existing readout evaluator with caller-supplied
 query values. The output agrees with quadratic multiplication and the monic
 polynomial remainder under the declared coefficient interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Algebra.QuadraticExecution
@@ -53,7 +58,7 @@ def productResult (a b x y z w : Pattern) : Pattern :=
   done (add (mul x z) (mul a (mul y w)))
     (add (add (mul x w) (mul y z)) (mul b (mul y w)))
 
-private def context (names : List String) := names.map (·, TypeExpr.base "Coefficient")
+def context (names : List String) := names.map (·, TypeExpr.base "Coefficient")
 
 def squareRule : RewriteRule := RewriteRule.mk (bindings := none) "Square" (context ["a", "b"]) []
   (request (fv "a") (fv "b") omega omega) (done (fv "a") (fv "b"))

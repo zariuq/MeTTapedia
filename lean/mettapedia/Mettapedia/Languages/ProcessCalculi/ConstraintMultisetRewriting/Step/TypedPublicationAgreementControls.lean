@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SyntacticShadow
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SyntacticShadow
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
 
 /-!
 # Raw output typing can distinguish agreeing typed substitutions
@@ -10,6 +12,9 @@ At Ground -> Ground, identity agrees with an expansion which evaluates
 The expansion cannot: its additional call applies g to a universe-valued
 argument. Both substitutions are typed at their declared source context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

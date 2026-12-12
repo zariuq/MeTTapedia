@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.SpecificationAdmission
+module
+
+public import Mettapedia.Languages.MM0.Kernel.SpecificationAdmission
 
 /-!
 # Complete checking against a resolved MM0 specification
@@ -7,6 +9,8 @@ Acceptance consumes every specification declaration. The admitted axiom list
 is exactly the specification's axiom list, in order and with its full payloads.
 Auxiliary definitions and proved theorems cannot add assumptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

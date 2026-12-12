@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CanonicalZABRecoveryInterface
-import Mettapedia.Computability.PNP.ExactZABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.CanonicalZABRecoveryInterface
+public import Mettapedia.Computability.PNP.ExactZABERMRoute
 
 /-!
 # P vs NP grassroots: ERM into the canonical exact `(zfeat(z), a, b)` route
@@ -11,6 +13,8 @@ Once the wrapper is really "ERM over this one exact local class", the canonical
 code witness is not extra data: it is exactly the ERM-selected decision-list
 code at each index.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

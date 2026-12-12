@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Finite distributions and Mathlib's probability mass functions
@@ -20,6 +22,9 @@ finite type.
   approximate bisimulation are membership in their supports
   (`LabelledMarkovChain.supportStep_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

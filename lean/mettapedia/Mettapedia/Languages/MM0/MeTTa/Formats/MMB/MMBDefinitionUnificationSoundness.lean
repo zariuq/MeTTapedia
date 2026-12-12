@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBRunSoundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBRunSoundness
 
 /-!
 # Definition-unifier scope and substitution images
@@ -8,6 +10,9 @@ Extending an ordered substitution image vector preserves existing slot
 meanings within that earned scope. The machine and kernel judgments are the
 existing ones; saved expression slots remain distinct from dummy images.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -780,38 +785,38 @@ theorem step_unfold_preserves_stack (signature : TermSignature) (definitions : D
 
 namespace Controls
 
-private def regular : ExprType := ⟨0, false, ∅⟩
-private def bound (index : Nat) : ExprType := ⟨0, true, {index}⟩
-private def publicArgs : List ExprType := [bound 0, bound 1, bound 2, bound 3, bound 4, bound 5]
-private def binaryEntry : TermEntry := ⟨0, [regular, regular], regular, none⟩
-private def commands : List UnifyCmd := [.termSave 1, .termSave 0, .dummy 0, .dummy 0, .ref 3]
-private def definitionEntry : TermEntry := ⟨0, [regular], regular, some commands⟩
-private def binaryDecl : TermDecl := ⟨[.regular 0 ∅, .regular 0 ∅], 0, ∅⟩
-private def definitionDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def sourceInner : Preterm := Preterm.applyArgs (.term 0) [.var 1, .var 2]
-private def sourceOuter : Preterm := Preterm.applyArgs (.term 1) [sourceInner, .var 1]
-private def imageInner : Preterm := Preterm.applyArgs (.term 0) [.var 6, .var 7]
-private def imageOuter : Preterm := Preterm.applyArgs (.term 1) [imageInner, .var 6]
-private def body : Definition.Body := ⟨[0, 0], sourceOuter⟩
-private def signature : TermSignature := fun term =>
+def regular : ExprType := ⟨0, false, ∅⟩
+def bound (index : Nat) : ExprType := ⟨0, true, {index}⟩
+def publicArgs : List ExprType := [bound 0, bound 1, bound 2, bound 3, bound 4, bound 5]
+def binaryEntry : TermEntry := ⟨0, [regular, regular], regular, none⟩
+def commands : List UnifyCmd := [.termSave 1, .termSave 0, .dummy 0, .dummy 0, .ref 3]
+def definitionEntry : TermEntry := ⟨0, [regular], regular, some commands⟩
+def binaryDecl : TermDecl := ⟨[.regular 0 ∅, .regular 0 ∅], 0, ∅⟩
+def definitionDecl : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def sourceInner : Preterm := Preterm.applyArgs (.term 0) [.var 1, .var 2]
+def sourceOuter : Preterm := Preterm.applyArgs (.term 1) [sourceInner, .var 1]
+def imageInner : Preterm := Preterm.applyArgs (.term 0) [.var 6, .var 7]
+def imageOuter : Preterm := Preterm.applyArgs (.term 1) [imageInner, .var 6]
+def body : Definition.Body := ⟨[0, 0], sourceOuter⟩
+def signature : TermSignature := fun term =>
   if term = 0 ∨ term = 1 then some binaryDecl else if term = 2 then some definitionDecl else none
-private def definitions : Definition.Signature := fun term => if term = 2 then some body else none
-private def tables : Tables := ⟨[⟨false, false, true, false⟩], [binaryEntry, binaryEntry, definitionEntry], []⟩
-private def sourceState : Statements.Decoding :=
+def definitions : Definition.Signature := fun term => if term = 2 then some body else none
+def tables : Tables := ⟨[⟨false, false, true, false⟩], [binaryEntry, binaryEntry, definitionEntry], []⟩
+def sourceState : Statements.Decoding :=
   ⟨[some (.var 0), some sourceOuter, some sourceInner, some (.var 1), some (.var 2)], [0, 0]⟩
-private def initial : Formats.MMB.State :=
+def initial : Formats.MMB.State :=
   ⟨(List.range 6).map (fun index => ⟨.var index, bound index⟩), [], (List.range 6).map Elem.expr, [], 6, 6⟩
-private def proofCommands : List ProofCmd := [.dummy 0, .dummy 0, .termSave 0, .ref 6, .termSave 1, .ref 3, .termSave 2]
-private def finalState : Formats.MMB.State :=
+def proofCommands : List ProofCmd := [.dummy 0, .dummy 0, .termSave 0, .ref 6, .termSave 1, .ref 3, .termSave 2]
+def finalState : Formats.MMB.State :=
   ⟨initial.store ++ [⟨.var 6, bound 6⟩, ⟨.var 7, bound 7⟩,
     ⟨.app 0 [6, 7], ⟨0, false, {6, 7}⟩⟩, ⟨.app 1 [8, 6], ⟨0, false, {6, 7}⟩⟩,
     ⟨.app 2 [3], ⟨0, false, {3}⟩⟩],
     [.expr 10, .expr 9], initial.heap ++ [.expr 6, .expr 7, .expr 8, .expr 9, .expr 10], [], 8, 8⟩
-private def context : Context := [.bound 0, .bound 0, .bound 0, .bound 0, .bound 0, .bound 0, .bound 0, .bound 0]
-private def main : List Elem := [.expr 0, .goal 0 1]
-private def hypotheses : List Nat := [2, 1, 2]
-private def before : Unifier := ⟨[9], [(3, false)], main, hypotheses⟩
-private def after : Unifier := ⟨[], [(3, false), (9, true), (8, true), (6, false), (7, false)], main, hypotheses⟩
+def context : Context := [.bound 0, .bound 0, .bound 0, .bound 0, .bound 0, .bound 0, .bound 0, .bound 0]
+def main : List Elem := [.expr 0, .goal 0 1]
+def hypotheses : List Nat := [2, 1, 2]
+def before : Unifier := ⟨[9], [(3, false)], main, hypotheses⟩
+def after : Unifier := ⟨[], [(3, false), (9, true), (8, true), (6, false), (7, false)], main, hypotheses⟩
 
 private theorem available (term : Nat) (entry : TermEntry) (read : tables.terms[term]? = some entry) :
     ∃ declaration definition, Statements.termDecl tables.terms entry = some (declaration, definition) ∧
@@ -1044,9 +1049,9 @@ private theorem definitionsAvailable (term : Nat) (entry : TermEntry) (value : L
     subst entry
     exact ⟨definitionDecl, body, by decide, by simp [signature], by simp [definitions], bodyTyped⟩
 
-private def unfoldingBefore : Formats.MMB.State := { finalState with stack := [.expr 9, .goal 10 9, .expr 0] }
-private def unfoldingAfter : Formats.MMB.State := { finalState with stack := [.goal 9 9, .expr 0] }
-private def noTheorems : TheoremSignature := fun _ => none
+def unfoldingBefore : Formats.MMB.State := { finalState with stack := [.expr 9, .goal 10 9, .expr 0] }
+def unfoldingAfter : Formats.MMB.State := { finalState with stack := [.goal 9 9, .expr 0] }
+def noTheorems : TheoremSignature := fun _ => none
 
 private theorem unfoldingStack :
     StackSound signature definitions noTheorems context [] unfoldingBefore.store unfoldingBefore.stack := by

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
 
 /-!
 # Structural equations on semantic Cost regions
@@ -7,6 +9,9 @@ The relation in this module preserves stable frame, declaration, colour, and
 boundary-slot identity.  Its exact normal-form theorem concerns the complete
 dependent semantic tree, not merely the compact pattern obtained by erasure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

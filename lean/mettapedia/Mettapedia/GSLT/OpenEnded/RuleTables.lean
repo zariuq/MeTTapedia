@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.OpenEnded.IdealCompletion
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.GSLT.OpenEnded.IdealCompletion
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Realizing the open-ended top as a rule table
@@ -30,6 +32,8 @@ Two finite tables that disagree on one identifier have no common extension,
 so, for instance, the finite tables with one identifier and two possible
 schemas have no strongest top (`no_greatest_table_top`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

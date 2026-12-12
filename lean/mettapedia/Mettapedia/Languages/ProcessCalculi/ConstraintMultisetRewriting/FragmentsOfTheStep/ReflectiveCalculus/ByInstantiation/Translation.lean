@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Rows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Rows
 
 /-!
 # The translation from the source, and its inverse on the image
@@ -12,6 +14,9 @@ variable, the drop of quoted code becomes `dropq`, and every other constructor i
 * `toTwin_closed`: the translation succeeds on every closed process of the source, and its result
   reads back to the process (with `represent_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,1 @@
+(theorem p8 ((x tm)) () (eq (lam x (app (app (ch) (ca)) x)) (app (ch) (ca))) () (refl ((app (ch) (ca)))))

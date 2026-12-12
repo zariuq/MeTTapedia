@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedFieldProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedFieldProjection
 
 /-! # Closed field projection: shared variables, exact capture, and refusals -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

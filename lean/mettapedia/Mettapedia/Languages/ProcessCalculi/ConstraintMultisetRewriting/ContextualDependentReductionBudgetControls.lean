@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTowerBudget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTowerBudget
 
 /-!
 # Sufficient and insufficient budgets of the actual normalizer
@@ -7,6 +9,9 @@ A family with k beta steps succeeds at k+1 units of fuel and is unfinished
 at k. Every member is typed. The untyped self-application loop exhausts
 every budget, showing why the typing/normalization boundary matters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

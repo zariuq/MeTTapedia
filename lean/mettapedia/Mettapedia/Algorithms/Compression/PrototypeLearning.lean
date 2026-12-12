@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.CostedArtifact
+module
+
+public import Mettapedia.Algorithms.Compression.CostedArtifact
 
 /-!
 # Ordered prototype reconstruction and bounded deterministic fitting
@@ -12,6 +14,8 @@ The fitting laws use arbitrary ordered scores and arbitrary partial updates.
 They do not assume associative floating addition or claim that Lloyd updates
 find a global optimum. Acceptance remains the original task's fixed predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

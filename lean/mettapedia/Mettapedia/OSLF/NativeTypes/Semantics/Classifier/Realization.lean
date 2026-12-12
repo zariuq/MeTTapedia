@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Model
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticCasts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Model
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticCasts
 
 /-!
 # Every generated classifier declaration has its independent native meaning
@@ -8,6 +10,9 @@ The common native interpreter reads the independently assembled parameter
 contexts and returns the actual membership family or structural-image code.
 Full dependent native expressions inherit the common substitution semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

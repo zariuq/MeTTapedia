@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
 
 /-!
 # Compression of full dependent sections to small future cones
@@ -13,6 +15,9 @@ The small-cone construction itself also applies to wider parameter
 presheaves. The older dependent-section interface compared here is
 restricted to a small category of parameters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

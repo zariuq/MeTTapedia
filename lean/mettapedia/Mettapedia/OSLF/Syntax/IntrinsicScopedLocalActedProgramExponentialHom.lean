@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponential
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponential
 
 /-!
 # Selected binder arrows at operational classifier stages
@@ -8,6 +10,9 @@ uses the actual parameter product comparison, and restores them after changing
 stage. It applies to stages carrying event variables and all equation-class
 assignments, including assignments which identify metavariables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

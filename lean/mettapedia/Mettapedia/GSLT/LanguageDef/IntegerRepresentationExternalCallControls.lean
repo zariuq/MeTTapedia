@@ -1,5 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCall
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCall
+import all Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCall
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExtension
+import all Mettapedia.GSLT.LanguageDef.IntegerRepresentationExtension
+import all Batteries.Data.Except
+import all Init.Data.UInt.Basic
+import all Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+import all Mettapedia.GSLT.LanguageDef.ArithmeticExternalCallPilot
+import all Mettapedia.GSLT.LanguageDef.ExtensionComposition
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
+import all Mettapedia.GSLT.Dynamics.RepresentationSwitching
+import all Mettapedia.GSLT.Parsing.SourceIntegerProvider
+import all Mettapedia.Languages.C11.IntegerBits
+import all Mettapedia.Languages.C11.IntegerStep
 
 /-!
 # Controls for represented providers and signed dispatch
@@ -9,6 +23,9 @@ is a mathematical reference for checking the composition, not a GMP model.
 Negative controls distinguish a corrupt signed decoder, unchecked overflow,
 resource failure, and a source zero-divisor decline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

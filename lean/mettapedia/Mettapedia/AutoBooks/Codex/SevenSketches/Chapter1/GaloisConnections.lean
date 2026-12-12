@@ -1,4 +1,8 @@
-import Mathlib.Order.Closure
+module
+
+public import Mathlib.Order.Closure
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.SevenSketches.Chapter1
 

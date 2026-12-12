@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeCheckpointCollection
-import Mettapedia.Logic.LP.RuntimeTrailCompaction
+module
+
+public import Mettapedia.Logic.LP.RuntimeCheckpointCollection
+public import Mettapedia.Logic.LP.RuntimeTrailCompaction
 
 /-!
 # Collection after normalizing the source trail
@@ -9,6 +11,8 @@ coalescing. The trail position of a saved retry comes from the
 history transformation; its heap mark and persistent floor come
 from the separate address forwarding map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

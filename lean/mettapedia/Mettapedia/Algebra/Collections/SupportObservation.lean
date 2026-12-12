@@ -1,5 +1,9 @@
-import Mettapedia.Algebra.Collections.Unification
-import Mathlib.Data.Finset.Dedup
+module
+
+public import Mettapedia.Algebra.Collections.Unification
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Fin
 
 /-!
 # Observations of a written list that factor through its support
@@ -41,11 +45,14 @@ is a support observation; the braces node itself is kept as written, and
 equality of quoted code compares it position by position.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algebra.Collections.SupportObservation
 
 open Mettapedia.Algebra.Collections.Unification
+open scoped BigOperators
 
 variable {V : Type*} {β : Type*}
 
@@ -110,6 +117,64 @@ theorem factorsThroughSupport_of_membership (observe : List V → β)
   congr 1
   funext v
   simp only [← List.mem_toFinset, same]
+
+/-! ## Persistent reads -/
+
+omit [DecidableEq V] in
+/-- Projecting the chosen positions onto their values gives every supported
+answer. The same position can answer any number of ports. -/
+theorem range_read_values {Port : Type*} (presentation : Port → List V) :
+    Set.range (fun (positions : ∀ i, Fin (presentation i).length) i => (presentation i).get (positions i)) =
+      {values | ∀ i, values i ∈ presentation i} := by
+  ext values
+  constructor
+  · rintro ⟨positions, rfl⟩ i
+    exact List.get_mem _ _
+  · intro members
+    choose positions read using fun i => List.mem_iff_get.mp (members i)
+    exact ⟨positions, funext read⟩
+
+private theorem card_read_value (written : List V) (value : V) :
+    Fintype.card {position : Fin written.length // written.get position = value} = written.count value := by
+  rw [Fintype.card_subtype]
+  exact (List.Vector.count_toList value (⟨written, rfl⟩ : List.Vector V written.length)).symm
+
+/-- The fibre above an ordered tuple of supported values has one choice
+per occurrence at each read port. Multiplication counts repeated reads
+as separate ports while keeping one observed answer for the tuple. -/
+theorem card_read_fibre {Port : Type*} [Fintype Port] [DecidableEq Port]
+    (presentation : Port → List V) (values : Port → V) :
+    Fintype.card {positions : ∀ i, Fin (presentation i).length //
+      ∀ i, (presentation i).get (positions i) = values i} = ∏ i, (presentation i).count (values i) := by
+  let fibre : Type _ := (i : Port) → {position : Fin (presentation i).length //
+    (presentation i).get position = values i}
+  let e : {positions : ∀ i, Fin (presentation i).length //
+      ∀ i, (presentation i).get (positions i) = values i} ≃ fibre :=
+    { toFun := fun selected i => ⟨selected.val i, selected.property i⟩
+      invFun := fun selected => ⟨fun i => (selected i).val, fun i => (selected i).property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  rw [Fintype.card_congr e]
+  simp only [fibre, Fintype.card_pi, card_read_value]
+
+/-- A duplicate-free representative has one positional reading of each
+supported value tuple. -/
+theorem card_read_fibre_of_nodup {Port : Type*} [Fintype Port] [DecidableEq Port]
+    (presentation : Port → List V) (values : Port → V)
+    (canonical : ∀ i, (presentation i).Nodup) (supported : ∀ i, values i ∈ presentation i) :
+    Fintype.card {positions : ∀ i, Fin (presentation i).length //
+      ∀ i, (presentation i).get (positions i) = values i} = 1 := by
+  rw [card_read_fibre]
+  simp only [fun i => (canonical i).count_of_mem (supported i), Finset.prod_const_one]
+
+example : Fintype.card {positions : Fin 4 → Fin 2 // ∀ port,
+    ([0, 0] : List Nat).get (positions port) = 0} = 16 := by
+  exact (card_read_fibre (Port := Fin 4) (fun _ => ([0, 0] : List Nat)) (fun _ => 0)).trans (by decide)
+
+example : ¬ ∃ positions : Fin 4 → Fin 2, ∀ port, ([0, 0] : List Nat).get (positions port) = 1 := by
+  decide
+
+/-! ## Name ownership -/
 
 /-- The names a construct owns: those it uses and does not share. -/
 def owned (shared used : List V) : Finset V :=

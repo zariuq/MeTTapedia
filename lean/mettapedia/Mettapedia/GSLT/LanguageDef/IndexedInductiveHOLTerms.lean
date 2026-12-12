@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
-import Mettapedia.Logic.HOL.IndexedConstructorTerms
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+public import Mettapedia.Logic.HOL.IndexedConstructorTerms
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
 
 /-!
 # HOL index terms for the authored Nat and Vector telescope language
@@ -10,6 +12,8 @@ HOL terms. The generic constructor compiler then produces the actual result-
 and child-index functions. Arithmetic operations are explicit closed inputs;
 their interpretation laws imply agreement with the source index evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

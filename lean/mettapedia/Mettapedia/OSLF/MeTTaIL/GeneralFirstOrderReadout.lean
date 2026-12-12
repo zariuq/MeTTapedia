@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
 
 /-!
 # First-order scoped firings have ordinary rule readouts
@@ -8,6 +10,9 @@ schemas the metadata reads back to an ordinary substitution. The result below
 compares the independent matching and instantiation judgments, rather than
 comparing a definition to its own executable spelling.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

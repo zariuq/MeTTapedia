@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Where Zero's status information actually goes
@@ -43,6 +45,9 @@ The inert fallback is then what it always was: an **observer** convention —
 *show me the answers, or the subject if there are none* — which is exactly the
 open-world reading, sitting one level above the kernel rather than inside it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroQuiescence
 

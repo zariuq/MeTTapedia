@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
 
 /-!
 # Typing ordered arguments of indexed-family applications
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclara
 Each argument is checked against the current domain. Substitution in the
 codomain supplies the function type for the remaining arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledSelfCompatibilityRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledSelfCompatibilityRigidity
 
 /-!
 # Scaled Windowed Route Bridge Obstructions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledSelfCompa
 This module was split out of `WindowedColeHopfHeatSelfCompatibilityObstruction.lean`
 to keep the scaled windowed route obstruction organized by mathematical role.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

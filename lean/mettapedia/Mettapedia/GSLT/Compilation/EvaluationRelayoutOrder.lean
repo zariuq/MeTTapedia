@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationRelayoutGroundRules
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRelayoutGroundRules
 
 /-! # Field transport for first, finite-prefix, and exhaustive answer queries
 
@@ -6,6 +8,9 @@ Related source and target inputs have position-wise related answer lists
 and identical completion statuses at every budget. This applies separately
 to frame-step rounds and guest-contraction rounds.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout
 open Control.StructuralValues

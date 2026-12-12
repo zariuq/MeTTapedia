@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsSubstitution
 
 /-!
 # Substitution under the two dependent pair binders
@@ -8,6 +10,9 @@ object tuple. The independently constructed one-binder and two-binder lifts
 commute with actual dependent pair packing. This comparison is derived
 from the native comprehension maps and family base-change equalities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

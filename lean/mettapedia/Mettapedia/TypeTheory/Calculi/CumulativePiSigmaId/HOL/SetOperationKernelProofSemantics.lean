@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationCheckedCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialProofSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilyConversionBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationCheckedCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialProofSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilyConversionBoundary
+
+@[expose] public section
 
 /-!
 # Common-profile kernel checking and actual dependent proof meaning
@@ -89,3 +93,5 @@ theorem semantic_codec_does_not_reflect_values :
 #print axioms checked_truth_hasMeaning
 #print axioms semantic_codec_does_not_reflect_values
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.SetOperationKernelProofSemantics
+
+end

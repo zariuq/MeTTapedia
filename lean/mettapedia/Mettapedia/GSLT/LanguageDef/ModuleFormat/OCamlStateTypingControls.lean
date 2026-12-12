@@ -1,11 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCoveragePreservation
-import Mettapedia.Languages.OCaml.Examples
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCoveragePreservation
+public import Mettapedia.Languages.OCaml.Examples
+public meta import Mettapedia.Languages.OCaml.Examples
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
 
 /-! Real pending source-machine states retain encodable, sorted closed
 configurations across the core examples. Malformed runtime sorts and
 unresolved pattern references are separating controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

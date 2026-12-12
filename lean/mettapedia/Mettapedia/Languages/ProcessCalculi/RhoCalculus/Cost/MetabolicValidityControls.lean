@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicFundingExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicFundingExecution
 
 /-!
 # Source funding validity is stronger than executable rho data
@@ -8,6 +10,9 @@ can communicate this data, but it does not earn any signing-atom expenditure.
 Source runtime admission rejects that cell. Thus structural cell counts become
 token prices only under the declared unit-cell or signature-valuation contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

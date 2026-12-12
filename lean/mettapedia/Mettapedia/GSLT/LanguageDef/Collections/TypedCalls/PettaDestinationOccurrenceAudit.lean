@@ -1,8 +1,13 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationRefinementControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationRefinementControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
 
 /-! Kernel audit of actual Destination and typed occurrence binding preservation. -/
+
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding,

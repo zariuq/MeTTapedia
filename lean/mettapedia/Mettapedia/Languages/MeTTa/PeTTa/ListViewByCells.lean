@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifierReadsEquations
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifierReadsEquations
 
 /-!
 # A list view is an equation once every list is spelled cell by cell
@@ -44,6 +46,9 @@ view and then the list; data headed by the symbol `cons`, whose first item is th
 Refused: a view of a symbol; a view of the empty list; a list that is its own rest; two
 views of one unknown with different first items; an improper list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

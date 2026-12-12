@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Sort
+module
+
+public import Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Sort
 
 /-! # Stable bounded selection with integer scores
 
@@ -7,6 +10,9 @@ higher scores first, and preserves input order at equal scores. Truncation
 then enforces the requested result budget. Scores are integers; this module
 does not identify a floating-point computation with real arithmetic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

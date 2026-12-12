@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.FindallCopy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.FindallCopy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
 
 /-!
 # Demand-driven nested execution for the sealed machine
@@ -21,6 +23,9 @@ and starts a fresh inner control; exit combines the still-current persistent
 state with that frame.  Restoring a stale world or counter is therefore not a
 constructor of this representation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.DemandDrivenStep
 

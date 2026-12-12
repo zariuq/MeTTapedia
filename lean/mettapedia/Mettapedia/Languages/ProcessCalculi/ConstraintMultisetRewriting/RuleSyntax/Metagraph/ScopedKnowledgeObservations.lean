@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportFutures
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportFutures
 
 /-! # Exact guard answers are independent of solver choices, not of the cut
 The semantic observer quantifies over all future declaration families.
 Two completed classifications agree if the two possible truth values have
 witnesses on exactly the same sides. Residual queues and search costs are
 not compared by this argument. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

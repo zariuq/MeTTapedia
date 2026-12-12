@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
 
 /-!
 # PNP v13 trace-capture boundary
@@ -15,6 +17,8 @@ precisely when its output is constant on the target-relevant trace fibers.
 Capturing every Boolean observer is therefore equivalent to having no
 target-relevant trace collision.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

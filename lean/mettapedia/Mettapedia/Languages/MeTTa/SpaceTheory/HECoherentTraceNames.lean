@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsUpToRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsUpToRenaming
 
 /-!
 # A single name witness for a whole HE trace
@@ -8,6 +10,9 @@ between answer occurrences. A trace which retains those correlations needs one p
 fixing the public names, for all its ticks and all its rows. Publication deltas preserve that
 same witness when the source and target run already have coherently related views.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

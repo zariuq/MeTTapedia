@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinSignedBiasQuantizerObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinSignedBiasQuantizerObstruction
 
 /-!
 # P vs NP grassroots: dithered signed-bias quantizer obstruction
@@ -17,6 +19,8 @@ So any successful finite dithered quantizer must contain some output bucket
 that merges a positive-bias output/seed pair with a negative-bias
 output/seed pair.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

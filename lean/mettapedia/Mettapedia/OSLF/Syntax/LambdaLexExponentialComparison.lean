@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.LambdaChosenExponential
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
-import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaChosenExponential
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
+public import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
 # The authored lambda binder in the generated finite-limit interpretation
@@ -15,6 +17,9 @@ chosen function object in this presheaf interpretation; a finite-limit target
 is not asserted to carry exponentials merely because it has finite limits.
 Operational beta remains a step between distinct raw terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,7 +69,7 @@ theorem uncurry_internalHomTransportIso {C : Type*} [Category C]
         (pre domain.inv).app Y') = _
   rw [← Category.assoc, uncurry_pre_app, uncurry_natural_right]
 
-private instance : HasFiniteProducts (Syntactic.Ctxt sig) :=
+instance : HasFiniteProducts (Syntactic.Ctxt sig) :=
   hasFiniteProducts_of_has_binary_and_terminal
 
 /-- The actual raw lambda context theory interpreted by Yoneda. -/

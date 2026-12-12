@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.AlphaKey
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.AlphaKey
 
 /-!
 # A payload set with alpha-invariant schematic insertion
@@ -9,6 +11,8 @@ Duplicate insertion is determined by this key. It does not deduplicate
 occurrence bags, erase provenance or identify rows merely because their readings
 happen to agree. Zones and authorities belong outside this payload abstraction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

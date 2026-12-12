@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ConversionPrice
-import Mettapedia.TypeTheory.FreeConversion
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ConversionPrice
+public import Mettapedia.TypeTheory.FreeConversion
 
 /-!
 # Explicit conversion evidence for the dependent comparison core
@@ -15,6 +17,8 @@ its mere existence is equivalent to declarative typing with conversion.  Thus
 conversion work has a precise boundary: an implementation either constructs
 the path while checking or receives it in the certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

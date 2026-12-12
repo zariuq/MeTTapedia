@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
 
 /-!
 # Controls: deciding generated formulas on finite structures
@@ -12,6 +14,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
   carries the verdict back to every term of `tiny` whose root is neither `Out` nor `Par`. The verdict at
   "may fire" is negative, and the abstraction claims nothing there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

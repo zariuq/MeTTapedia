@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
-import Mettapedia.Machines.ReadOnlyQueryDemand
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
+public import Mettapedia.Machines.ReadOnlyQueryDemand
 
 /-!
 # Demand-directed admission from completed type observations
@@ -14,6 +16,9 @@ argument selection and stops tuple reads at the first empty component. It
 does not call the source evaluator on decline and does not execute a program
 body. Primitive services in `Ops` remain pure and fixed within the scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

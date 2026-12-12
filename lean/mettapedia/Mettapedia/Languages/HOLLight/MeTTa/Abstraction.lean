@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.FreeVariables
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.FreeVariables
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
 
 /-!
 # Executed closing of a typed free variable
@@ -13,6 +15,9 @@ Registered type identities make comparison of free variables faithful. A
 variable with the same printed name at a different type remains free. This
 traversal does not admit theorem records or discharge hypothesis freshness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -585,12 +590,12 @@ theorem authored_abs_shared_derivation (world : DefinitionAdapters.TheoryContext
 
 namespace Controls
 
-private def needle : SourceVar := ⟨Name.global "p", Ty.bool⟩
+def needle : SourceVar := ⟨Name.global "p", Ty.bool⟩
 private theorem boolean_formed : TypeFormed SourceProfile.primitiveContext.signature Ty.bool :=
   DefinitionAdapters.ContextControls.boolean_formed.mono
     (DefinitionAdapters.ContextControls.core_includes.trans
       (SourceProfile.core_includes_individual.trans SourceProfile.individual_includes))
-private def captured (hypotheses : List DBTerm) : Subst :=
+def captured (hypotheses : List DBTerm) : Subst :=
   [("variable", .expression [.symbol "Some", variableAtom registeredOperatorAtom needle]),
    ("premise", .expression [.symbol "Some", Transitivity.theoremValue DeclarationTable.primitiveIdentity []
       Ty.bool (.free needle) (.free needle)

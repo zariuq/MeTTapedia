@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ResourceFrame
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Logic.ResourceFrame
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Resource separation in the generated native logic
@@ -13,6 +15,8 @@ The generated OSLF box quantifies predecessors. It is not the forward demonic
 postcondition used by `ResourceFrame.SafeTriple`; the distinction is retained
 by the explicit specifications below.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

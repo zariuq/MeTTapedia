@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
 
 /-!
 # Policy-Aware WM Fixpoint Closure
@@ -14,6 +16,8 @@ state adapter for weighted/source-aware Kripke WM states:
 - policy closure = least fixpoint closure on that adapted state,
 - policy iteration = `immediateIter` on that adapted state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicy
 

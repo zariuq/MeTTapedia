@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86ControlFlags
-import Mettapedia.Machines.TIsa.X86BranchGate
-import Mettapedia.Machines.TIsa.X86LoadBounds
+module
+
+public import Mettapedia.Machines.TIsa.X86ControlFlags
+public import Mettapedia.Machines.TIsa.X86BranchGate
+public import Mettapedia.Machines.TIsa.X86LoadBounds
 
 /-!
 # Fetched strict unsigned cap gate
@@ -16,6 +18,9 @@ bound and a JA-to-JAE mutation. This is a native gate theorem; its combination
 with immediate setup, counter initialization and a resource entry step is a
 separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -195,16 +200,16 @@ theorem prefix_frame (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 9).map fun offset => (4096 + offset, BitVec.ofNat 8 (((code 9 14 (55#32))[offset]?).getD 0))
 
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
 
-private noncomputable def before (index bound : Word) : State :=
+noncomputable def before (index bound : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -294,7 +299,7 @@ theorem excess_rejected (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
   obtain ⟨after,run,_,rip⟩ := outcome other extra vector (0x100000000#64) (0xffffffff#64)
   exact ⟨after,run,rip⟩
 
-private noncomputable def changed : State := { before 0 0 with mem := (before 0 0).mem.insert 4100 (0x83#8) }
+noncomputable def changed : State := { before 0 0 with mem := (before 0 0).mem.insert 4100 (0x83#8) }
 
 theorem changed_condition_rejected : ¬codeLoaded changed 4096 (code 9 14 (55#32)) := by
   intro loaded

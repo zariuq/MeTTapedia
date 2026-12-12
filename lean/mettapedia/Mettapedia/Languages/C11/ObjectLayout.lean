@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ArrayPointers
-import Mathlib.Algebra.Order.Floor.Div
+module
+
+public import Mettapedia.Languages.C11.ArrayPointers
+public import Mathlib.Algebra.Order.Floor.Div
 
 /-!
 # Constructed array and aggregate layouts
@@ -18,6 +20,8 @@ packed/empty aggregates require further profiles. Member types, effective
 types and elaboration from declarations are not erased by a layout theorem;
 their source connection is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

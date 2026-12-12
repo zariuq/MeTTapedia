@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HMLObservationQuotient
+module
+
+public import Mettapedia.Logic.HMLObservationQuotient
 
 /-!
 # Positive and negative controls for funded modal equivalence
@@ -12,6 +14,8 @@ The observation quotient admits compatible consumers and rejects an
 unobservable state decoder. All maximal supplied runs, including exhausted
 runs with unfinished code, obey the same earned readout contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

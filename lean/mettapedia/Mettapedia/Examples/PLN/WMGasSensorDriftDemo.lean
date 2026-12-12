@@ -38,10 +38,13 @@ from batch 1 and batch 10.  Extraction script:
 
 0 sorry.
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.Examples.PLN.BrokenSensorDemo
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Examples.PLN.BrokenSensorDemo
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.WMGasSensorDriftDemo
 

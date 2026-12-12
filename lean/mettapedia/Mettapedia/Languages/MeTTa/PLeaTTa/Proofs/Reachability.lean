@@ -5,8 +5,12 @@ Substitution acyclicity as a configuration invariant of the actual PLeaTTa
 small-step semantics.  The invariant covers both the active branch and every
 stored alternative, because `pull` can make any stored branch active.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

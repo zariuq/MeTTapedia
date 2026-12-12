@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.GSLT.Correspondence
-import Mettapedia.Languages.Chaitin.TuringInterpreter.NaturalAdequacy
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.Correspondence
+public import Mettapedia.Languages.Chaitin.TuringInterpreter.NaturalAdequacy
 
 /-!
 # Turing completeness through the authored historical Lisp language
@@ -12,6 +14,9 @@ no access to a terminal configuration. The fixed universal table is reused.
 Successful return is distinguished from a blocked configuration: the pure
 core deliberately has no rule that performs streaming input or output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
 
 /-!
 # The identity eliminator read at the reflexivity point
@@ -17,6 +19,8 @@ and `y` denote alike, and the method is an element of its parameter type
 `P x (refl x)` (`jType_method`), which is the motive at the point. No hypothesis on
 the contractum is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

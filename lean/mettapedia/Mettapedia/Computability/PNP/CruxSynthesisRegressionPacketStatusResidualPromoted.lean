@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
 
 /-!
 # Regression checks for the residual-promoted PNP crux packet
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
 Residual-side-information promoted-packet status wrappers extracted from the
 historical packet-status regression module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

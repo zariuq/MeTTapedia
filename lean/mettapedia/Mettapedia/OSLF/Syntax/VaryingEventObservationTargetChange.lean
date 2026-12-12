@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.VaryingEventObservations
-import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.CategoryTheory.Functor.EpiMono
+module
+
+public import Mettapedia.OSLF.Syntax.VaryingEventObservations
+public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.CategoryTheory.Functor.EpiMono
 
 /-!
 # Change of semantic target for event observations
@@ -12,6 +14,9 @@ varying event diagram and its chosen reduction predicates to a new target.
 Preservation of *image* observations is a further condition; mapping a
 chosen mono does not by itself identify it with the image of mapped events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,7 +41,7 @@ def EventDiagram.mapTarget : EventDiagram B E where
 
 variable [H.PreservesMonomorphisms]
 
-private noncomputable def mappedReduction (X : Observation G) :
+noncomputable def mappedReduction (X : Observation G) :
     Subobject (H.obj (G.pairs.obj X.base)) := by
   letI : Mono (H.map X.reduction.arrow) :=
     Functor.PreservesMonomorphisms.preserves X.reduction.arrow

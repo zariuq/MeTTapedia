@@ -1,4 +1,6 @@
-import Mettapedia.Machines.GuardedConsumerProjection
+module
+
+public import Mettapedia.Machines.GuardedConsumerProjection
 
 /-!
 # Ordered batching for insert-on-absence guards
@@ -15,6 +17,8 @@ consumer information, and the successful guard-set contract is a separate
 admission requirement. The earlier projection theorem supplies a finite
 capture of binding coordinates; it does not alone justify deduplication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

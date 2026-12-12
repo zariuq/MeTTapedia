@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.NativePremiseCompilation
-import Mettapedia.Languages.HOLLight.FirstOrder.Completeness
-import Mettapedia.Languages.HOLLight.FirstOrder.PortableKernel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativePremiseCompilation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Completeness
+public import Mettapedia.Languages.HOLLight.FirstOrder.PortableKernel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
 
 /-! Two computational premises of the portable HOL Light rule catalog.
 Type inference remains partial in the supplied binder frame. Type
 instantiation works on the source's scoped representation and keeps a free
 variable free even when its new type coincides with a binder annotation.
 Both handlers leave theorem-producing rules and unselected calls in place. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.FirstOrder.NativePremises

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mettapedia.TypeTheory.Authority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConstructibleDuality
-import Mettapedia.Logic.TheoryModel.OpenDeclarations
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mettapedia.TypeTheory.Authority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConstructibleDuality
+public import Mettapedia.Logic.TheoryModel.OpenDeclarations
 
 /-!
 # The no-value zoo
@@ -80,6 +82,9 @@ on both:
   to HE's normal form where something succeeded and no `Empty` arrived
   (`heNormalize_eq_withoutErrors`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

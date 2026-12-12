@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivatives
-import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivativeNormalization
-import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivatives
+public import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivativeNormalization
+public import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Binding-exact subterm automata for first-order MeTTaIL subjects
@@ -15,6 +17,9 @@ does not bypass the equality check for a repeated metavariable.
 First-order subject plans are the existing `PatternPlan` carrier; erasure
 gives ordinary MeTTaIL patterns. No new term or binding semantics is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -327,9 +332,9 @@ theorem language_matches_exact (language : LanguageDef) (subject : PatternPlan) 
 
 namespace NormalizedControls
 
-private def unary : PatternPlan := .application "f" [.metavariable "x"]
-private def unarySubject : PatternPlan := .application "f" [.application "a" []]
-private def observed : List BoundMatch :=
+def unary : PatternPlan := .application "f" [.metavariable "x"]
+def unarySubject : PatternPlan := .application "f" [.application "a" []]
+def observed : List BoundMatch :=
   [⟨⟨[], 0⟩, [("x", .apply "a" [])]⟩, ⟨⟨[], 1⟩, [("x", .apply "a" [])]⟩]
 
 theorem duplicate_order_preserved :
@@ -360,8 +365,8 @@ end NormalizedControls
 
 namespace SiteControls
 
-private def leaf : PatternPlan := .application "a" []
-private def siblings : PatternPlan := .application "pair" [leaf, leaf]
+def leaf : PatternPlan := .application "a" []
+def siblings : PatternPlan := .application "pair" [leaf, leaf]
 
 theorem repeated_sibling_positions :
     selectSite? siblings [0] = some (.apply "pair" [] .hole [leaf.erase], leaf) ∧

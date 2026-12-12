@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.SortedTerms
+module
+
+public import Mettapedia.GSLT.Control.SortedTerms
 
 /-!
 # Linear shapes: complements, meets and residuals
@@ -13,6 +15,8 @@ signature:
 * Exhaustiveness and reachability are decided by the residual of the earlier shapes (`exhaustive_iff`,
   `reachable_iff`), and a residual shape is a witness of uncovered terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

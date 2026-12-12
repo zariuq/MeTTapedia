@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Contexts
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Contexts
 
 /-!
 # The repaired rule returns values on code-free terms
@@ -24,6 +26,8 @@ code-free and returns code (`Probes.ga_result_is_code`); under
 `rustEqualToInput` the code-free term `(g (fr (h)))` has 4 answers where its
 unfolding `(wrap (fr (h)))` has 2 (`Probes.rust_violates_alias`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

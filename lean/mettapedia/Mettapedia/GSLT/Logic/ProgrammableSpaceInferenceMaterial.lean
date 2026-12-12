@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProgrammableSpaceInference
-import Mettapedia.GSLT.Logic.ProgrammableSpaceReadings
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpaceInference
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceReadings
 
 /-!
 # Persistent inference has a policy-independent material support
@@ -11,6 +13,9 @@ derivability. A finite prefix has that value precisely when it is rule-closed.
 This theorem concerns support; receipts, work and convergence time are other
 readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,13 +64,13 @@ theorem list_support_comparison (atoms : List Atom) :
 
 variable {Instance : Type v} {theory : Theory Atom Instance}
 
-def eventual (run : Run theory) : HSet.{u} := value coding run.support
-def closure (theory : Theory Atom Instance) : HSet.{u} := value coding theory.closure
-def prefixValue (run : Run theory) (tick : Nat) : HSet.{u} := value coding (run.facts tick)
+def eventual (run : Run theory) : HSet.{u} := value coding (· ∈ run.support)
+def closure (theory : Theory Atom Instance) : HSet.{u} := value coding (· ∈ theory.closure)
+def prefixValue (run : Run theory) (tick : Nat) : HSet.{u} := value coding (· ∈ run.facts tick)
 
 theorem fair_eventual_exact (run : Run theory) (fair : run.RuleInstanceFair) :
     eventual coding run = closure coding theory :=
-  congrArg (value coding) (run.support_eq_closure fair)
+  congrArg (fun facts => value coding (· ∈ facts)) (run.support_eq_closure fair)
 
 theorem fair_material_policies_agree (first second : Run theory)
     (firstFair : first.RuleInstanceFair) (secondFair : second.RuleInstanceFair) :
@@ -82,6 +87,6 @@ theorem finite_prefix_exact_iff (run : Run theory) (tick : Nat) :
 
 theorem eventual_membership (run : Run theory) (fair : run.RuleInstanceFair) (atom : Atom) :
     coding.reading atom ∈ eventual coding run ↔ theory.Derivable atom :=
-  (fact_member_iff coding run.support atom).trans (run.eventually_iff_derivable fair atom)
+  (fact_member_iff coding (· ∈ run.support) atom).trans (run.eventually_iff_derivable fair atom)
 
 end Mettapedia.GSLT.ProgrammableSpaceInferenceMaterial

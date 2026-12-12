@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
-import Mettapedia.Logic.ConstraintTypes.TraceProgress
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
+public import Mettapedia.Logic.ConstraintTypes.TraceProgress
 
 /-! Recursive depth is a suspension boundary, not a type outcome. Increasing
 depth preserves the ordered offers already made, including their bindings. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

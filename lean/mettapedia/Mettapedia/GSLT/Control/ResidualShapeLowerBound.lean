@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Control.ValueRootPartition
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.GSLT.Control.ValueRootPartition
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.Nodup
 
 /-! # Witnesses for the number of positive return patterns
 
@@ -8,11 +10,14 @@ A list of misses gives a lower bound if every positive pattern covering two
 of them also accepts a known hit. All positive patterns covering a ground
 term can be enumerated by replacing subtrees with holes.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.ResidualShapeLowerBound
 variable {V : TermView} [DecidableEq V.Con]
 
-private def combinations {A : Type} : List (List A) → List (List A)
+def combinations {A : Type} : List (List A) → List (List A)
   | [] => [[]]
   | xs :: xss => xs.flatMap fun x => (combinations xss).map (x :: ·)
 

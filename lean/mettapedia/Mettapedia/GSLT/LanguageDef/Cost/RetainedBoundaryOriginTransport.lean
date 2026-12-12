@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
-import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentPrefixRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentPrefixRefinement
 
 /-!
 # Transport retained children across changed occurrence paths
@@ -10,6 +12,9 @@ existing semantic subtrees to the new table.  The comparison observes each
 complete indexed subtree, so frame data and current authored representatives
 are preserved as well as patterns and certificate multiplicities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

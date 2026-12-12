@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedTransitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.StepAlone
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedTransitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.StepAlone
 
 /-!
 # The bag of answers over classes of held histories
@@ -62,6 +64,8 @@ Potentially infinite histories are not treated: a source run that ends is finite
 classes are finite words.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -90,7 +94,7 @@ abbrev HeldFrom (word : List (Use (CRule S) ℕ)) (s : HostState S) (a : ℕ) : 
 
 /-- **A held state with no firing.** -/
 def HeldTerminal (s : HostState S) : Prop :=
-  ∀ f : HeldFiring N P s, ¬ f.Admits (Interface.Frames.contextual S) (controlRules N)
+  ∀ f : HeldFiring N P s, ¬ f.Admits (Interface.Frames.contextual S) (controlRules N).support
 
 /-- **A complete held class**: a word of origins that some held history follows to a held state
 with no firing. -/
@@ -121,7 +125,8 @@ theorem heldTerminal_iff (s : HostState S) : HeldTerminal N P s ↔ Terminal N P
       lift_admits (Interface.Frames.contextual S) g admitted available code
     exact still f fAdmitted
   · intro terminal f admitted
-    obtain ⟨baseAdmitted, -⟩ := heldFiring_project admitted
+    obtain ⟨j, atSite⟩ := heldFiring_member admitted
+    obtain ⟨baseAdmitted, -⟩ := heldFiring_project admitted ⟨j, atSite⟩
     exact terminal _ ⟨_, baseAdmitted, rfl⟩
 
 end Terminal
@@ -158,7 +163,8 @@ theorem chain_of_run {t : RState (RuleSyntax.Contextual.Terms S) ℕ ℕ (CRule 
   | cons f admitted rest ih =>
       intro s a h shaped
       subst h
-      obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted
+      obtain ⟨j, atSite⟩ := heldFiring_member admitted
+      obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted ⟨j, atSite⟩
       obtain ⟨a', taken, made, shaped'⟩ := StepAlone.shaped_fires N shaped baseAdmitted
       obtain ⟨s'', a'', last, chain⟩ := ih _ a' endpoint shaped'
       exact ⟨s'', a'', last, Chain.append (Chain.single ⟨f, rfl, admitted, taken, made, endpoint⟩) chain⟩
@@ -211,7 +217,8 @@ theorem shaped_of_heldFrom (q : Comp κ Γ star Ty) (unopened : ∀ t ∈ q.data
       exact ⟨rep.notRow, rep.present, rep.rows⟩
   | snoc _ last ih =>
       obtain ⟨f, -, admitted, -, made, result⟩ := last
-      obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted
+      obtain ⟨j, atSite⟩ := heldFiring_member admitted
+      obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted ⟨j, atSite⟩
       obtain ⟨a', -, made', shaped'⟩ := StepAlone.shaped_fires N ih baseAdmitted
       have sameState := holding_injective (endpoint.symm.trans result)
       obtain ⟨sameRow, -⟩ := List.cons.inj (made'.symm.trans made)
@@ -225,11 +232,12 @@ consumes the row the other takes. -/
 theorem held_firings_compete (q : Comp κ Γ star Ty)
     (unopened : ∀ t ∈ q.data, ∀ x ∈ support t, x.scopes = []) {w : List (Use (CRule S) ℕ)}
     {s : HostState S} {a : ℕ} (held : HeldFrom N P q w s a) {f : HeldFiring N P s}
-    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N)) :
+    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N).support) :
     f.selection.taken = [a] ∧
       ∀ s' : HostState S, f.result (Interface.Frames.contextual S) = heldState N P s' → a ∉ s'.present := by
   have shaped := shaped_of_heldFrom N q unopened held
-  obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted
+  obtain ⟨j, atSite⟩ := heldFiring_member admitted
+  obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted ⟨j, atSite⟩
   obtain ⟨a', taken, made, shaped'⟩ := StepAlone.shaped_fires N shaped baseAdmitted
   have made₀ : f.selection.made = [a'] := made
   have fresh : a' ∉ s.present := fun inside =>
@@ -252,7 +260,7 @@ theorem adjacent_not_exchangeable (q : Comp κ Γ star Ty)
     (unopened : ∀ t ∈ q.data, ∀ x ∈ support t, x.scopes = []) {w : List (Use (CRule S) ℕ)}
     {s₀ s₁ : HostState S} {a₀ a₁ : ℕ} {u : Use (CRule S) ℕ} (held : HeldFrom N P q w s₀ a₀)
     (first : HeldFires N P u s₀ a₀ s₁ a₁) (f : HeldFiring N P s₀)
-    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N)) :
+    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N).support) :
     f.selection.taken ≠ [a₁] := by
   have shaped := shaped_of_heldFrom N q unopened held
   obtain ⟨taken, -⟩ := held_firings_compete N q unopened held admitted
@@ -273,7 +281,7 @@ def CompleteHeldRun (P : SourceLanguage.Program κ Γ star Ty) (q : Comp κ Γ s
     (w : List (Use (CRule S) ℕ)) : Prop :=
   ∃ run : (heldStep N).toStep.Run (heldState N P (start N P q)), originsOf N run = w ∧
     ∀ f : RFiring ℕ ℕ (RuleSyntax.Contextual.declarations S) (ofRules (Tm := RuleSyntax.Contextual.Terms S) Unit)
-      run.last, ¬ f.Admits (Interface.Frames.contextual S) (controlRules N)
+      run.last, ¬ f.Admits (Interface.Frames.contextual S) (controlRules N).support
 
 /-- **Complete held classes are the origins of complete runs of the held-rule step.** -/
 theorem completeHeldRun_iff (q : Comp κ Γ star Ty) (unopened : ∀ t ∈ q.data, ∀ x ∈ support t, x.scopes = [])
@@ -412,11 +420,11 @@ theorem bag_of_held_classes (spaces : Term S Γ star → Multiset (Row κ Γ sta
   refine ⟨M, fun ν => ?_, fun w complete => ?_, ?_⟩
   · rw [count ν]
     by_cases complete : CompleteClass N P q ν
-    · rw [if_pos complete, if_pos ((completeHeldRun_map_iff N q plainP plainQ unopened ν).mpr complete)]
-    · rw [if_neg complete, if_neg fun c => complete ((completeHeldRun_map_iff N q plainP plainQ unopened ν).mp c)]
+    · rw [ite_eq_left complete, ite_eq_left ((completeHeldRun_map_iff N q plainP plainQ unopened ν).mpr complete)]
+    · rw [ite_eq_right complete, ite_eq_right fun c => complete ((completeHeldRun_map_iff N q plainP plainQ unopened ν).mp c)]
   · obtain ⟨ν, rfl⟩ := completeHeld_named N q plainP plainQ unopened ((completeHeldRun_iff N q unopened w).mp complete)
     refine ⟨ν, Multiset.count_pos.mp ?_, rfl⟩
-    rw [count ν, if_pos ((completeHeldRun_map_iff N q plainP plainQ unopened ν).mp complete)]
+    rw [count ν, ite_eq_left ((completeHeldRun_map_iff N q plainP plainQ unopened ν).mp complete)]
     exact Nat.one_pos
   · rw [answers]
     congr 1

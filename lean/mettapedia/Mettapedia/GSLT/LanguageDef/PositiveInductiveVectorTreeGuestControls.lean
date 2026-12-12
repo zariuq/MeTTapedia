@@ -1,8 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeSolvedChecks
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResultsChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBranchChecks
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveIndexedContainerBundleRealization
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeSolvedChecks
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResultsChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBranchChecks
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveIndexedContainerBundleRealization
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Qualified VectorTree receipts and provider comparisons
@@ -11,6 +23,8 @@ Declaration admission and constructor checks are qualified independently.
 Their existing judgments meet here in the proof-relevant iota receipts and
 complete textual-provider inventory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

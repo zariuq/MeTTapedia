@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ReverseMathematics.RCA0Models
+module
+
+public import Mettapedia.Logic.ReverseMathematics.RCA0Models
 
 /-!
 # The halting set separates ACA₀ from RCA₀ in ω-models
@@ -18,6 +20,8 @@ Over the signature of primitive recursive functions, the halting set
   classes of RCA₀ and ACA₀ (Simpson §VIII.1).
 * `Models.haltingSet_mem`: every ω-model of ACA₀ contains `K`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

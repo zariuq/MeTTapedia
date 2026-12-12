@@ -1,10 +1,12 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Real.Basic
-import Mettapedia.UniversalAI.BayesianAgents.Core
-import Mettapedia.UniversalAI.BayesianAgents.InfiniteHistoryCompat
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.UniversalAI.BayesianAgents.Core
+public import Mettapedia.UniversalAI.BayesianAgents.InfiniteHistoryCompat
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
 
 /-!
 # Chapter 7 (core-generic): AIXItl convergence schema
@@ -16,6 +18,8 @@ This module factors out the **Chapter 7 best-vote + proof-enumeration convergenc
 It intentionally does **not** re-develop step-counting semantics (`ToPartrec`, etc.); it packages the
 logical prerequisites needed for AIXItl→AIXI-style ε-optimality results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI.Core
 

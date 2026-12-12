@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
 
 /-!
 # The unifier decides within its fuel
@@ -32,6 +34,8 @@ argument is met three levels deeper than it is written, and the unifier still de
 `Controls.cyclic_binding_runs_out` (with `$x` bound to `(g $x)`, which is not idempotent,
 `unify` runs out on `$x` against `$x`: the hypothesis is used).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

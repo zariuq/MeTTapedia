@@ -1,48 +1,53 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PaperAmbiguityPGFBridge
 
 open Mettapedia.Languages.GF.HandCrafted.Abstract
 open Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
 
-private def mkLeaf (name cat : String) : AbstractNode :=
+def mkLeaf (name cat : String) : AbstractNode :=
   .leaf name (.base cat)
 
-private def mkApp1 (fname d1 res : String) (a1 : AbstractNode) : AbstractNode :=
+def mkApp1 (fname d1 res : String) (a1 : AbstractNode) : AbstractNode :=
   .apply { name := fname, type := .arrow (.base d1) (.base res) } [a1]
 
-private def mkApp2 (fname d1 d2 res : String) (a1 a2 : AbstractNode) : AbstractNode :=
+def mkApp2 (fname d1 d2 res : String) (a1 a2 : AbstractNode) : AbstractNode :=
   .apply { name := fname, type := .arrow (.base d1) (.arrow (.base d2) (.base res)) } [a1, a2]
 
-private def mkApp3 (fname d1 d2 d3 res : String) (a1 a2 a3 : AbstractNode) : AbstractNode :=
+def mkApp3 (fname d1 d2 d3 res : String) (a1 a2 a3 : AbstractNode) : AbstractNode :=
   .apply {
       name := fname
       type := .arrow (.base d1) (.arrow (.base d2) (.arrow (.base d3) (.base res)))
     } [a1, a2, a3]
 
-private def presTemp : AbstractNode :=
+def presTemp : AbstractNode :=
   mkApp2 "TTAnt" "Tense" "Ant" "Temp"
     (mkLeaf "TPres" "Tense") (mkLeaf "ASimul" "Ant")
 
-private def posPol : AbstractNode := mkLeaf "PPos" "Pol"
-private def johnNPTree : AbstractNode := mkApp1 "UsePN" "PN" "NP" (mkLeaf "john_PN" "PN")
-private def annaNPTree : AbstractNode := mkApp1 "UsePN" "PN" "NP" (mkLeaf "anna_PN" "PN")
-private def manCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "man_N" "N")
-private def babyCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "baby_N" "N")
-private def telescopeCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "telescope_N" "N")
-private def cribCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "crib_N" "N")
-private def theManTree : AbstractNode :=
+def posPol : AbstractNode := mkLeaf "PPos" "Pol"
+def johnNPTree : AbstractNode := mkApp1 "UsePN" "PN" "NP" (mkLeaf "john_PN" "PN")
+def annaNPTree : AbstractNode := mkApp1 "UsePN" "PN" "NP" (mkLeaf "anna_PN" "PN")
+def manCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "man_N" "N")
+def babyCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "baby_N" "N")
+def telescopeCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "telescope_N" "N")
+def cribCNTree : AbstractNode := mkApp1 "UseN" "N" "CN" (mkLeaf "crib_N" "N")
+def theManTree : AbstractNode :=
   mkApp2 "DetCN" "Det" "CN" "NP" (mkLeaf "the_Det" "Det") manCNTree
-private def theBabyTree : AbstractNode :=
+def theBabyTree : AbstractNode :=
   mkApp2 "DetCN" "Det" "CN" "NP" (mkLeaf "the_Det" "Det") babyCNTree
-private def theTelescopeTree : AbstractNode :=
+def theTelescopeTree : AbstractNode :=
   mkApp2 "DetCN" "Det" "CN" "NP" (mkLeaf "the_Det" "Det") telescopeCNTree
-private def theCribTree : AbstractNode :=
+def theCribTree : AbstractNode :=
   mkApp2 "DetCN" "Det" "CN" "NP" (mkLeaf "the_Det" "Det") cribCNTree
-private def withTelescopeAdvTree : AbstractNode :=
+def withTelescopeAdvTree : AbstractNode :=
   mkApp2 "PrepNP" "Prep" "NP" "Adv" (mkLeaf "with_Prep" "Prep") theTelescopeTree
-private def inCribAdvTree : AbstractNode :=
+def inCribAdvTree : AbstractNode :=
   mkApp2 "PrepNP" "Prep" "NP" "Adv" (mkLeaf "in_Prep" "Prep") theCribTree
 
 /-- VP-attachment reading: John [sees the man] [with the telescope]. -/

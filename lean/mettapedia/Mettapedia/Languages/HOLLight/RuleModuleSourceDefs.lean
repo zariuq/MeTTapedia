@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.HOLLightKernelSource
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
-import Mettapedia.Languages.HOLLight.RuleModuleKernelSoundness
+module
+
+public import Mettapedia.Languages.HOLLight.HOLLightKernelSource
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+public import Mettapedia.Languages.HOLLight.RuleModuleKernelSoundness
 
 /-!
 # Full Source-Bound Value Decoder and Head Specifications for `HOLLightKernel.module`
@@ -13,6 +15,9 @@ head-indexed soundness specification (`HLHeadSound`) covering **all 318 judgment
 real mathematical statements and a **`| _, _, _ => False`** catch-all (zero heads fall through to
 `True`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

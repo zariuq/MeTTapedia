@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
 
 /-!
 # Tabling bounded search
@@ -17,6 +19,8 @@ record instead of exploring the state (`Space.runMemo`).
   finished therefore breaks soundness where the state's search never finishes; the control is in
   `SearchControls` (`Controls.misread_record_unsound`, `Controls.misread_refutes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

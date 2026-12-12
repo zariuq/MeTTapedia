@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardRestrictions
-import Mettapedia.Languages.HOLLight.ConstructorPayload
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardRestrictions
+public import Mettapedia.Languages.HOLLight.ConstructorPayload
 
 /-!
 # Primitive membership certificates with a data restriction
@@ -8,6 +10,9 @@ The source proof supplies evidence that the first Boolean field is true before
 introducing the restricted constructor guard. All beta, conjunction and
 existential steps are retained and compiled under the empty axiom policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.Theory
-import Mettapedia.Languages.VibeITP.Presentation.Instances
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Theory
+public import Mettapedia.Languages.VibeITP.Presentation.Instances
+public import Std.Data.String.ToNat
+import all Init.Data.Repr
 
 /-!
 # Vibe-ITP presentation: validation of concrete kernel packages
@@ -11,6 +14,9 @@ the mathematical status of a theory's axioms. The allocated-symbol, axiom and
 definition identifiers occupy separate namespaces and enumerate distinct
 indices, so the extended package has exact rule lookup.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -486,16 +492,16 @@ theorem kernelValidated_lookup (T : Theory) (allocated : Nat) {r : FORule}
 
 namespace AdmissionControls
 
-private def freshInfo (n : Nat) : Option SymInfo :=
+def freshInfo (n : Nat) : Option SymInfo :=
   if n = 0 then some (.fvarOf 0)
   else if n = 1 then some { kind := .constant, binders := [] }
   else none
 
-private def controlSig : Sig := sigOf freshInfo
-private def atom : Term := .app (.fresh 0) []
-private def defn : Definition := ⟨.fresh 1, [], .lit []⟩
-private def theory : Theory := ⟨controlSig, [atom], [defn]⟩
-private def leaf (id : String) : RawProof := .node ⟨⟨id⟩, []⟩ []
+def controlSig : Sig := sigOf freshInfo
+def atom : Term := .app (.fresh 0) []
+def defn : Definition := ⟨.fresh 1, [], .lit []⟩
+def theory : Theory := ⟨controlSig, [atom], [defn]⟩
+def leaf (id : String) : RawProof := .node ⟨⟨id⟩, []⟩ []
 
 theorem controlTheory_hosted : Hosted theory 2 := by
   constructor

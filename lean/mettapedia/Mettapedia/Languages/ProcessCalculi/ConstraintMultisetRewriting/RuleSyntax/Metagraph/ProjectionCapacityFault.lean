@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectedBagExploration
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AcknowledgedBatchReplay
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectedBagExploration
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AcknowledgedBatchReplay
 
 /-! # Failure on growth of a private occurrence buffer
 Each successful add appends one occurrence, including duplicates. A real
 buffer grows geometrically and does not unallocate its capacity when a
 neighbouring state drops a copy. Denying a selected growth therefore
 depends on the *history* of visited states, not just the input state's key. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionCapacityFault
 open AcknowledgedExploration AcknowledgedBatchReplay ProjectionMoveCost ProjectionMerge
 open Search.StructuralBreadthFirst (Frontier explore)

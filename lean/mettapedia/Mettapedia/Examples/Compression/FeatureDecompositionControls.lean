@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
-import Mettapedia.Examples.Compression.FeatureSourceInformationControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDecompositionInformation
+public import Mettapedia.Examples.Compression.FeatureSourceInformationControls
 
 /-!
 # Selected-residual and information-partition controls
@@ -8,6 +10,8 @@ An actual partial algorithm diverges on the empty residual but succeeds on
 nonempty residuals. Rank search reaches a later successful computation. The
 canonical universal interpreters instantiate the uniform information bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.EmbodiedChoice
-import Mettapedia.ProbabilityTheory.BayesianInference.PolicyObjective
-import Mettapedia.ProbabilityTheory.BayesianInference.Variational
+module
+
+public import Mettapedia.CognitiveArchitecture.EmbodiedChoice
+public import Mettapedia.ProbabilityTheory.BayesianInference.PolicyObjective
+public import Mettapedia.ProbabilityTheory.BayesianInference.Variational
 
 /-! # Active inference as a situated choice of controller
 
@@ -11,6 +13,9 @@ can rank a finite authorized menu. Exact ties remain available prior to a
 selection convention. On receiving an observation, conditioning either
 returns a posterior or reports zero evidence in the stated model.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
 open Mettapedia.Ethics.ContingentChoice Mettapedia.InformationTheory

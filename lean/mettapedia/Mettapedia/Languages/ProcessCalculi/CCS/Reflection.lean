@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
-import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbientsReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
+public import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbientsReflection
 
 /-!
 # The rule firing of CCS, by occurrence
@@ -16,6 +18,9 @@ index:
 
 The authored rules fire exactly as the specification says (`step_iff_raw`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

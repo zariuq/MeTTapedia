@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourceClaimHistory
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourceClaimHistory
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Actual competition for a metabolic stack message
@@ -11,6 +14,9 @@ semantics. The contextual receiver transfers the complete payload to a
 different channel. Exclusive claims concern the original occurrence; equal
 messages reissued by continuations are fresh occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +47,7 @@ theorem transfer_safe : binderSafeAt "NQuote" 0 transferReceiver = true := by
   simp [transferReceiver, transferBody, input, output, binderSafeAt, binderSafeListAt,
     metabolic, acquisition, spent, pop, zero]
 
-private def headerPrime (header : Header)
+def headerPrime (header : Header)
     (closed : RhoClosedTermWellSorted rhoProc header.pattern) :
     { pattern : Pattern // IsPrime pattern } :=
   ⟨canonicalize header.pattern,
@@ -49,37 +55,37 @@ private def headerPrime (header : Header)
     canonicalize_isCanonical _, header.canonical_nonunit,
     fun _ => header.canonical_nonbag _ none⟩
 
-private def ownerPrime (count : Nat) : { pattern : Pattern // IsPrime pattern } :=
+def ownerPrime (count : Nat) : { pattern : Pattern // IsPrime pattern } :=
   headerPrime (.input metabolic (ownerBody count)) (ownerProcess (count + 1)).2
 
-private def transferPrime : { pattern : Pattern // IsPrime pattern } :=
+def transferPrime : { pattern : Pattern // IsPrime pattern } :=
   headerPrime (.input metabolic transferBody)
     ((rhoClosedTermWellSorted_process_iff _).mpr ⟨transfer_typed, transfer_safe⟩)
 
-private def messagePrime {Head : Type u} (encoding : Encoding Head) (stack : Stack Head) :
+def messagePrime {Head : Type u} (encoding : Encoding Head) (stack : Stack Head) :
     { pattern : Pattern // IsPrime pattern } :=
   headerPrime (.output metabolic (payload encoding stack)) (messageProcess encoding stack).2
 
-private theorem ownerPrime_shape (count : Nat) :
+theorem ownerPrime_shape (count : Nat) :
     (ownerPrime count).1 = input (canonicalize metabolic) (canonicalize (ownerBody count)) := by
   simp only [ownerPrime, headerPrime, Header.pattern, canonicalize_input]
   rfl
 
-private theorem transferPrime_shape :
+theorem transferPrime_shape :
     transferPrime.1 = input (canonicalize metabolic) (canonicalize transferBody) := by
   simp only [transferPrime, headerPrime, Header.pattern, canonicalize_input]
   rfl
 
-private theorem messagePrime_shape {Head : Type u} (encoding : Encoding Head)
+theorem messagePrime_shape {Head : Type u} (encoding : Encoding Head)
     (stack : Stack Head) :
     (messagePrime encoding stack).1 =
       output (canonicalize metabolic) (canonicalize (payload encoding stack)) := by
   simp only [messagePrime, headerPrime, Header.pattern, canonicalize_output]
   rfl
 
-private def ownerOccurrence (count : Nat) : Occurrence := ⟨0, .computation, ownerPrime count⟩
-private def transferOccurrence : Occurrence := ⟨1, .context, transferPrime⟩
-private def messageOccurrence {Head : Type u} (encoding : Encoding Head)
+def ownerOccurrence (count : Nat) : Occurrence := ⟨0, .computation, ownerPrime count⟩
+def transferOccurrence : Occurrence := ⟨1, .context, transferPrime⟩
+def messageOccurrence {Head : Type u} (encoding : Encoding Head)
     (stack : Stack Head) : Occurrence := ⟨2, .computation, messagePrime encoding stack⟩
 
 def configuration {Head : Type u} (encoding : Encoding Head) (stack : Stack Head)
@@ -91,7 +97,7 @@ theorem configuration_distinct {Head : Type u} (encoding : Encoding Head)
   simp [Distinct, configuration, Configuration.ofList, ownerOccurrence, transferOccurrence,
     messageOccurrence]
 
-private def ownerRule {Head : Type u} (encoding : Encoding Head) (stack : Stack Head)
+def ownerRule {Head : Type u} (encoding : Encoding Head) (stack : Stack Head)
     (count : Nat) : GroundComm where
   inputChannel := canonicalize metabolic
   outputChannel := canonicalize metabolic
@@ -101,7 +107,7 @@ private def ownerRule {Head : Type u} (encoding : Encoding Head) (stack : Stack 
   outputPrime := by rw [← messagePrime_shape]; exact (messagePrime encoding stack).2
   channels := rfl
 
-private def transferRule {Head : Type u} (encoding : Encoding Head) (stack : Stack Head) :
+def transferRule {Head : Type u} (encoding : Encoding Head) (stack : Stack Head) :
     GroundComm where
   inputChannel := canonicalize metabolic
   outputChannel := canonicalize metabolic

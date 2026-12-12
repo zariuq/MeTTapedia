@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholePlanRows
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDirectInstructions
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCoveragePreservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholePlanRows
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDirectInstructions
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCoveragePreservation
 
 /-! Complete prepared plans supply their own instruction rows and actual
 root firings for direct instructions and indexed variable lookup. Reachable
 states supply continuation encodings through the source invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

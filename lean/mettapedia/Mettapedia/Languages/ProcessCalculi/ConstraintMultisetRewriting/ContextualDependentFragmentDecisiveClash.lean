@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyDependent
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyDependent
 
 /-!
 # Rigid clashes under abstractions
@@ -16,6 +18,9 @@ or `λ f g. f a ≐ λ f g. g a`. Such an equation never holds:
 The reading under abstractions keeps the bound locals fixed under every later substitution
 (`ClashAt.subst`), so the refutation holds at every later context (`clash_not_equal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

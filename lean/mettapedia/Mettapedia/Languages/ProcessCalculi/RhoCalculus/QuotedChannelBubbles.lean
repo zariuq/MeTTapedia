@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelDetermination
-import Mettapedia.GSLT.Logic.ObserverBubble
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelDetermination
+public import Mettapedia.GSLT.Logic.ObserverBubble
 
 /-!
 # Sealing: two bubbles over the quoted-channel calculus
@@ -22,6 +24,8 @@ The two bubbles disagree about `nil ∣ nil` and `nil` without contradiction
 observers (`sealed_equality_closedUnder`) and not for the open ones
 (`sealed_equality_not_closedUnder_open`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

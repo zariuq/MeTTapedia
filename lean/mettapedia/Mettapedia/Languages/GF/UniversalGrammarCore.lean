@@ -1,7 +1,9 @@
-import Mettapedia.Languages.GF.LinguisticInvariance
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.Languages.GF.LinguisticInvariance
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # Universal Grammar as a Shared Semantic Core
@@ -20,6 +22,9 @@ This is a **weak, formal UG** result: it is about shared abstract/semantic
 structure inside the current GF architecture, not a biological or empirical
 theory of all human languages.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.UniversalGrammarCore
 

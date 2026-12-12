@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCanonicalAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorPremiseAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCanonicalAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorPremiseAdmission
 
 /-! The compiler's atom and guard schemas pass the existing schema type
 checker in their actual generated declaration context. Body occurrence
 positions supply anonymous variables; source range restriction supplies
 the variables used in conclusions and comparison inputs. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

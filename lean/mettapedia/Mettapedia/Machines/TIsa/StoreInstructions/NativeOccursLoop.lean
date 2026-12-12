@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursNode
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursNode
 
 /-!
 # A native occurrence scan up to a target handle
@@ -8,6 +10,9 @@ that bit to the initialized scratch prefix. The emitted back
 edge increments the loop index only if the target is still
 ahead. Term records and the agenda are not rewritten by marking.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

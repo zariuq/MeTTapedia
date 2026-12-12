@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralRepresentation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralRepresentation
 
 /-! # Readback of every physical successor and finite publication
 
@@ -6,6 +8,9 @@ The invariant starts at the loaded term. Each checked physical step gives
 a typed successor and a finite sequence of source-machine steps. This
 includes the final halt, which only publishes the current return.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

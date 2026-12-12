@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
-import Mettapedia.OSLF.Syntax.BinderLocalPremise
+module
+
+public import Mettapedia.OSLF.Syntax.AuthoredPositionedRulePolynomial
+public import Mettapedia.OSLF.Syntax.BinderLocalPremise
 
 /-!
 # Interpreting a binder-local step premise in a binding clone
@@ -10,6 +12,9 @@ value are lifted separately through that extension. This yields the exact
 child judgment needed by a conditional-rule polynomial. At the free term
 model it agrees with contextual syntactic instantiation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +29,7 @@ universe u v
 
 variable {S : Signature} {M : List (MetaArity S)}
 
-private def variableEnvironment (A : BindingCloneAlgebra.Algebra.{u} S)
+def variableEnvironment (A : BindingCloneAlgebra.Algebra.{u} S)
     (Γ : Ctx S) : BindingSubstitutionAlgebra.Environment S
       A.substitution.Carrier Γ Γ :=
   fun _ var => A.substitution.injectVar var

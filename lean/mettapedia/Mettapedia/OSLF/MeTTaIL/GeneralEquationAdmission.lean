@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures
 
 /-!
 # Executable balance admission for authored scoped equations
@@ -12,6 +14,9 @@ instance has one node fewer per rest slot than the weighted side
 contributions, exact variable multiplicities and equal rest counts, rather than
 from equal raw template sizes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

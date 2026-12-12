@@ -1,12 +1,16 @@
-import Mettapedia.OSLF.Syntax.VariableArgumentRecognition
-import Mettapedia.OSLF.Syntax.PartialRenaming
-import Mettapedia.OSLF.Syntax.ScopedBindingFrameCancellation
+module
+
+public import Mettapedia.OSLF.Syntax.VariableArgumentRecognition
+public import Mettapedia.OSLF.Syntax.PartialRenaming
+public import Mettapedia.OSLF.Syntax.ScopedBindingFrameCancellation
 
 /-! # Moving an open part between two binding contexts
 At the capture site the formal parameters must be distinct variables. At the
 use site their actual arguments can be arbitrary well-sorted terms. The
 existing strengthening and simultaneous substitution do the work. Neither
 heap identity nor the number of enclosing binders specifies this movement. -/
+
+@[expose] public section
 namespace Mettapedia.OSLF.Binding.PartTransfer
 open ScopedEncoding (Scope BindingContext BindingFrame fillContext argumentsAt assembleArguments)
 variable {S : Signature} {Δ Γ Θ : Ctx S} {s : S.Srt}

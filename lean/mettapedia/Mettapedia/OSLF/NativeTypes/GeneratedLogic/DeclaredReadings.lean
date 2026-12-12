@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriver
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationFreeReadings
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriver
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationFreeReadings
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Set readings declared with a language
@@ -38,6 +40,9 @@ predecessors and quantifiers over a type look only at those.
   each internal boundary at any presentation (`either_step_iff`); a step of consume is a step of either
   (`consume_either`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

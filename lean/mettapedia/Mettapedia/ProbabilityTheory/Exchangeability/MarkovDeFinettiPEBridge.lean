@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransport
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransport
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
 
 /-! LLM primer:
 - This file bridges carrier transport → SuccessorMatrixPartialExchangeable.
@@ -12,6 +14,8 @@ import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridge
 
 # Carrier Transport → Successor-Matrix Partial Exchangeability
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -2471,7 +2475,7 @@ theorem rowProcessLaw_restrict_permInvariant
     have hw_inv_ne_top : w⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hw_pos.ne'
     set Qa := w⁻¹ • Pa with hQa_def
     have hQa_prob : Qa Set.univ = 1 := by
-      rw [hQa_def, Measure.smul_apply, smul_eq_mul,
+      rw [hQa_def, smul_apply, smul_eq_mul,
           ENNReal.inv_mul_cancel hw_pos.ne' hw_ne_top]
     have : IsProbabilityMeasure Qa := ⟨hQa_prob⟩
     -- Exchangeable Pa X implies Exchangeable Qa X (scaling preserves measure equality)
@@ -2495,7 +2499,7 @@ theorem rowProcessLaw_restrict_permInvariant
     -- Cancel w⁻¹ using Measure.ext + ENNReal.mul_right_inj
     ext s hs
     have := congr_arg (· s) hσ_Qa
-    simp only [Measure.smul_apply, smul_eq_mul] at this
+    simp only [smul_apply, smul_eq_mul] at this
     exact (ENNReal.mul_right_inj hw_inv_ne_zero hw_inv_ne_top).mp this
 
 /-- The row process under P.restrict{ω₀=a} is ConditionallyIID (with some kernel).
@@ -2530,7 +2534,7 @@ theorem conditionallyIID_rowProcessLaw_restrict
         (Measure.restrict_apply_univ _ ▸ measure_mono (Set.subset_univ _))
     set Qa := w⁻¹ • Pa with hQa_def
     have : IsProbabilityMeasure Qa := ⟨by
-      rw [hQa_def, Measure.smul_apply, smul_eq_mul,
+      rw [hQa_def, smul_apply, smul_eq_mul,
           ENNReal.inv_mul_cancel hw_pos.ne' hw_ne_top]⟩
     -- Perm invariance for Qa's row process law
     have hperm_Qa : ∀ σ : Equiv.Perm ℕ,
@@ -2582,7 +2586,7 @@ theorem conditionallyIID_rowProcessLaw_restrict
     have hw_inv_ne_top : w⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hw_pos.ne'
     ext s hs
     have := congr_arg (· s) h_Qa
-    simp only [Measure.smul_apply, smul_eq_mul] at this
+    simp only [smul_apply, smul_eq_mul] at this
     exact (ENNReal.mul_right_inj hw_inv_ne_zero hw_inv_ne_top).mp this
 
 end PerRowJointPE

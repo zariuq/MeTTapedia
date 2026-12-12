@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BackDoorCheck
-import Mettapedia.GSLT.Causality.DoCalculus.Derivation
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BackDoorCheck
+public import Mettapedia.GSLT.Causality.DoCalculus.Derivation
 
 /-!
 # Back door inside the derivation tree
@@ -10,6 +12,9 @@ the authored rules, to the do-free adjustment `Σ_z P(z) P(y | x, z)`.
 Under the positivity that derivation collects, the two ends agree in
 `gDenote`, so the query `Factors` through the observational joint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-! # Sorting checks for arbitrary declared rewrite systems
 
 Language-specific controls are in `GSLT.Examples.AuthoredRuleSorting`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
 

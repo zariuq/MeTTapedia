@@ -1,10 +1,14 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionRemainder
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionRemainder
 
 /-!
 # Yang-Mills Extraction Remainder Regression
 
 Regression wrappers for the coefficient-surface post-extraction remainder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

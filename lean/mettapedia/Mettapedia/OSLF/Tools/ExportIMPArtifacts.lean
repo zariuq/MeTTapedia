@@ -1,27 +1,32 @@
-import Mettapedia.Languages.IMP.LookupPlan
-import Mettapedia.Languages.IMP.RewriteIR
-import Mettapedia.Languages.IMP.TransitionSpec
-import Mettapedia.Languages.IMP.SpecProfile
+module
+
+public import Mettapedia.Languages.IMP.LookupPlan
+public import Mettapedia.Languages.IMP.RewriteIR
+public import Mettapedia.Languages.IMP.TransitionSpec
+public import Mettapedia.Languages.IMP.SpecProfile
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Tools.ExportIMPArtifacts
 
-private def defaultOutDir : System.FilePath := "artifacts/imp"
+def defaultOutDir : System.FilePath := "artifacts/imp"
 
-private def exportAll (outDir : System.FilePath) : IO UInt32 := do
+def exportAll (outDir : System.FilePath) : IO UInt32 := do
   let a ← Mettapedia.Languages.IMP.LookupPlan.exportIMPLookupPlan outDir
   let b ← Mettapedia.Languages.IMP.TransitionSpec.exportIMPTransitionSpec outDir
   let c ← Mettapedia.Languages.IMP.RewriteIR.exportIMPRewriteIR outDir
   let d ← Mettapedia.Languages.IMP.SpecProfile.exportProfile outDir
   if a == 0 && b == 0 && c == 0 && d == 0 then pure 0 else pure 2
 
-private def checkAll (outDir : System.FilePath) : IO UInt32 := do
+def checkAll (outDir : System.FilePath) : IO UInt32 := do
   let a ← Mettapedia.Languages.IMP.LookupPlan.checkIMPLookupPlan outDir
   let b ← Mettapedia.Languages.IMP.TransitionSpec.checkIMPTransitionSpec outDir
   let c ← Mettapedia.Languages.IMP.RewriteIR.checkIMPRewriteIR outDir
   let d ← Mettapedia.Languages.IMP.SpecProfile.checkProfile outDir
   if a == 0 && b == 0 && c == 0 && d == 0 then pure 0 else pure 3
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "imp artifact commands:"
     , "  export-all <out-dir>"

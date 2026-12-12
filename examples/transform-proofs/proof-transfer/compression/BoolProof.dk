@@ -1,0 +1,47 @@
+def neg (p : hol.term hol.bool) := hol.proof p -> hol.proof hol.false.
+def dneLaw := hol.forall hol.bool (p : hol.term hol.bool => hol.eq hol.bool (hol.not (hol.not p)) p).
+def dne (d : hol.proof dneLaw) (p : hol.term hol.bool) (f : neg p -> hol.proof hol.false) : hol.proof p :=
+ hol.EQ_MP (hol.not (hol.not p)) p
+ (hol.forall_elim hol.bool (x : hol.term hol.bool => hol.eq hol.bool (hol.not (hol.not x)) x) d p)
+ (hol.imp_intro (hol.not p) hol.false (h : hol.proof (hol.not p) => f (hol.imp_elim p hol.false h))).
+def cases (d : hol.proof dneLaw) (p : hol.term hol.bool) (g : hol.term hol.bool)
+ (t : hol.proof p -> hol.proof g) (f : neg p -> hol.proof g) : hol.proof g :=
+ dne d g (n : neg g => n (f (x : hol.proof p => n (t x)))).
+def trueP := hol.true_intro.
+def falseN (h : hol.proof hol.false) := h.
+def andPP := hol.and_intro.
+def andN1 (p : hol.term hol.bool) (q : hol.term hol.bool) (n : neg p) : neg (hol.and p q) :=
+ h : hol.proof (hol.and p q) => n (hol.and_elim1 p q h).
+def andN2 (p : hol.term hol.bool) (q : hol.term hol.bool) (n : neg q) : neg (hol.and p q) :=
+ h : hol.proof (hol.and p q) => n (hol.and_elim2 p q h).
+def orP1 := hol.or_intro1.
+def orP2 := hol.or_intro2.
+def orNN (p : hol.term hol.bool) (q : hol.term hol.bool) (n : neg p) (m : neg q) : neg (hol.or p q) :=
+ h : hol.proof (hol.or p q) => hol.or_elim p q hol.false h n m.
+def impP1 (p : hol.term hol.bool) (q : hol.term hol.bool) (n : neg p) : hol.proof (hol.imp p q) :=
+ hol.imp_intro p q (h : hol.proof p => hol.false_elim q (n h)).
+def impP2 (p : hol.term hol.bool) (q : hol.term hol.bool) (h : hol.proof q) : hol.proof (hol.imp p q) :=
+ hol.imp_intro p q (x : hol.proof p => h).
+def impPN (p : hol.term hol.bool) (q : hol.term hol.bool) (h : hol.proof p) (n : neg q) : neg (hol.imp p q) :=
+ f : hol.proof (hol.imp p q) => n (hol.imp_elim p q f h).
+def notP (p : hol.term hol.bool) (h : neg p) := hol.imp_intro p hol.false h.
+def notN (p : hol.term hol.bool) (h : hol.proof p) : neg (hol.not p) :=
+ n : hol.proof (hol.not p) => hol.imp_elim p hol.false n h.
+def eqPP (p : hol.term hol.bool) (q : hol.term hol.bool) (a : hol.proof p) (b : hol.proof q) :=
+ hol.PROP_EXT p q (h : hol.proof q => a) (h : hol.proof p => b).
+def eqNN (p : hol.term hol.bool) (q : hol.term hol.bool) (a : neg p) (b : neg q) :=
+ hol.PROP_EXT p q (h : hol.proof q => hol.false_elim p (b h)) (h : hol.proof p => hol.false_elim q (a h)).
+def eqPN (p : hol.term hol.bool) (q : hol.term hol.bool) (a : hol.proof p) (b : neg q) : neg (hol.eq hol.bool p q) :=
+ h : hol.proof (hol.eq hol.bool p q) => b (hol.EQ_MP p q h a).
+def eqNP (p : hol.term hol.bool) (q : hol.term hol.bool) (a : neg p) (b : hol.proof q) : neg (hol.eq hol.bool p q) :=
+ h : hol.proof (hol.eq hol.bool p q) => a (hol.EQ_MP q p (hol.SYM hol.bool p q h) b).
+def emLaw := hol.forall hol.bool (p : hol.term hol.bool => hol.or p (hol.not p)).
+def dneFromEM (law : hol.proof emLaw) : hol.proof dneLaw :=
+ hol.forall_intro hol.bool (p : hol.term hol.bool => hol.eq hol.bool (hol.not (hol.not p)) p)
+ (p : hol.term hol.bool => hol.PROP_EXT (hol.not (hol.not p)) p
+  (hp : hol.proof p => hol.imp_intro (hol.not p) hol.false
+   (np : hol.proof (hol.not p) => hol.imp_elim p hol.false np hp))
+  (nn : hol.proof (hol.not (hol.not p)) => hol.or_elim p (hol.not p) p
+   (hol.forall_elim hol.bool (q : hol.term hol.bool => hol.or q (hol.not q)) law p)
+   (x : hol.proof p => x)
+   (np : hol.proof (hol.not p) => hol.false_elim p (hol.imp_elim (hol.not p) hol.false nn np)))).

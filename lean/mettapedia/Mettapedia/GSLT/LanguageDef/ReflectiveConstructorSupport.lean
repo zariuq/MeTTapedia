@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Constructor support under reflective canonicalization
@@ -11,6 +13,8 @@ boundary exact, so later syntax constructions can transport a
 declaration-derived constructor fragment through the sole authored canonical
 section.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

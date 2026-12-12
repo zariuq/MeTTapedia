@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
 
 /-!
 # Saturated Frontier for the Masked Common-Shift Kernel Family
@@ -12,6 +14,8 @@ stays at `x` or moves to `x + s` according to the Boolean mask.  So the full
 per-anchor invariance assumptions of the generic shift-kernel theorem collapse
 to a single shift-invariance hypothesis for that common shift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

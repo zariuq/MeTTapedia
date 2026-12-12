@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionCapacityFault
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionCapacityFault
 
 /-! # Peak live occurrences during a private projection move
 Minimal write count does not imply minimal transient occupancy. Count
 live occurrences, not total bytes or space used by indexes. No observer
 may read the intermediate private states when using the two-phase plan. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionPeakCapacity
 open ProjectionMoveCost ProjectionMerge ProjectionMergeOptimal
 variable {A : Type}

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionRawCanonicalization
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesTree
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionRawCanonicalization
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesTree
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

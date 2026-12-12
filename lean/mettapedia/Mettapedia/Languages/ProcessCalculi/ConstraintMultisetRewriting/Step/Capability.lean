@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoreControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalDecision
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationEnumerationProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AdmissionObservationCoverControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoreControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalDecision
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationEnumerationProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AdmissionObservationCoverControls
 
 /-!
 # Semantic meaning and executable capability
@@ -47,6 +49,8 @@ exactly when it means what it says; an exhausted budget claims nothing.
   input agreement at the demanded depth (`productive`). Instance: the stream tail, which demands one
   more level (`shiftProtocol`) and has no same-depth protocol (`shift_no_same_depth_protocol`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -189,9 +193,9 @@ theorem DecisionProfile.attempt_sound (e : D.Syntax) (guard : (b : Obj) → Hom 
   unfold DecisionProfile.attempt
   by_cases recognized : D.recognize e = true
   · by_cases decided : D.decide e = true
-    · simp only [recognized, decided, if_true]
+    · simp only [recognized, decided, ite_true]
       exact ambient_residual_sound
-    · simp only [recognized, decided, if_true]
+    · simp only [recognized, decided, ite_true]
       exact .refuted fun solvable => decided ((D.sound e recognized).mpr solvable)
   · simp only [recognized]
     exact ambient_residual_sound
@@ -226,7 +230,7 @@ theorem DecisionProfile.dispatch_sound {p : Problem Tm} (guard : (b : Obj) → H
   | some r =>
       unfold DecisionProfile.dispatch
       by_cases decided : D.decide r.presented = true
-      · simp only [decided, if_true]
+      · simp only [decided, ite_true]
         exact ambient_residual_sound
       · simp only [decided]
         have decides := D.sound r.presented r.recognized

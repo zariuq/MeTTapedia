@@ -1,8 +1,13 @@
-import Mettapedia.Languages.CHR.MachinePolicyRuns
+module
+
+public import Mettapedia.Languages.CHR.MachinePolicyRuns
 
 /-! The machine makes progress. A goal tick is at least one policy step; a
 scan or search tick is at least one policy step, or it keeps the operational
 state while the work left before the next step decreases. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

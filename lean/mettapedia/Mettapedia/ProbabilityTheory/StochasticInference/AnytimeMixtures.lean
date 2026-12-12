@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
 
 /-!
 # Bounded inference in a binary model grammar
@@ -8,6 +10,9 @@ Each completed model gives the masses of the evidence and the joint
 query and evidence. The unvisited prior mass bounds both the missing
 query mass and the missing evidence mass.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -269,10 +274,10 @@ theorem Trace.advance_spends_one {depth : Nat} (trace : Trace depth) (path : Lis
 
 namespace Controls
 
-private def prior : UnitProbability := ⟨1 / 4, by decide +kernel, by decide +kernel⟩
-private def first : Joint := ⟨⟨1 / 4, 1 / 2⟩, by decide +kernel, by decide +kernel, by decide +kernel⟩
-private def second : Joint := ⟨⟨1 / 4, 1 / 4⟩, by decide +kernel, le_rfl, by decide +kernel⟩
-private def leaf (path : List Bool) : Joint := if path == [true] then second else first
+def prior : UnitProbability := ⟨1 / 4, by decide +kernel, by decide +kernel⟩
+def first : Joint := ⟨⟨1 / 4, 1 / 2⟩, by decide +kernel, by decide +kernel, by decide +kernel⟩
+def second : Joint := ⟨⟨1 / 4, 1 / 4⟩, by decide +kernel, le_rfl, by decide +kernel⟩
+def leaf (path : List Bool) : Joint := if path == [true] then second else first
 
 theorem exact_answer_from_completed_work :
     ((Trace.pending (depth := 1)).summarize prior leaf).interval? = some (0, 1) ∧

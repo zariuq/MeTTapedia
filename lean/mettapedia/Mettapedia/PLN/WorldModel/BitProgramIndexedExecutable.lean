@@ -1,4 +1,7 @@
-import Mettapedia.PLN.WorldModel.BitProgramObservationLedger
+module
+
+public import Mettapedia.PLN.WorldModel.BitProgramObservationLedger
+public meta import Mettapedia.PLN.WorldModel.BitProgramObservationLedger
 
 /-!
 # Finite evaluation of indexed stream evidence
@@ -8,6 +11,9 @@ answer its largest indicated position. Its finite evaluator adds the
 existing fair-tape counts for those prefixes. A run only needs to reach
 the positions actually mentioned in the evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

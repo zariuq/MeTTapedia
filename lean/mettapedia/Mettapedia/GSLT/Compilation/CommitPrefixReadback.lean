@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
+module
+
+public import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
 
 /-! # The next publication after a physical firing prefix
 
@@ -8,6 +10,9 @@ row determines all their possible finite words of future committed rows.
 This also decides when a particular physical prefix witnesses the end of a
 maximal visible history.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.MaximalCommitExecutions
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

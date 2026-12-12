@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperations
 
 /-!
 # Complete structural readings of polyadic binding primitives
@@ -9,6 +11,9 @@ are packed by their actual terminal-context curry; private bodies retain the
 whole supplied name function. These calculations apply before choosing any
 runtime interpretation of the binding algebra.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

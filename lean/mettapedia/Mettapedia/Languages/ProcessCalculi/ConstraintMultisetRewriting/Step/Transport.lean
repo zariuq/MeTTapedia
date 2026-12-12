@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
 
 /-!
 # Transport of firings along isomorphisms of states
@@ -46,6 +48,8 @@ needs transport.
   `Similar.same_last`), and keeps every site account whose grades are invariant under transport and
   under alikeness (`Similar.account_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

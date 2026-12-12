@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13BoolPairRepeatedAbstract
+module
+
+public import Mettapedia.Computability.PNP.PNPv13BoolPairRepeatedAbstract
 
 /-!
 # PNP v13 Bool-pair: repeated fielded obstruction
 
 One-cell fixed-field failure and localized bad-cell witnesses for repeated Boolean-square cuts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

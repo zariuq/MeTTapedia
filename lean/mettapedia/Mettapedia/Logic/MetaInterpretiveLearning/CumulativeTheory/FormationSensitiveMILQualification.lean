@@ -1,5 +1,8 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopmentComplete
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILIotaPreservation
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopmentComplete
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILIotaPreservation
+import all Init.Prelude
 
 /-!
 # Qualified contextual preservation for actual native hypothesis computation
@@ -12,6 +15,9 @@ judgments, including their original dependent displayed types.
 No normalization, raw execution confluence, or total conversion decision is
 asserted. The proof-only completion is not installed as a runtime rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

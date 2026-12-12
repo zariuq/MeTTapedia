@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadTable
-import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadTable
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadTable
+public import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
+public meta import Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
 
 /-! # Competing explicit declarations and an eta-address counterexample -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.Controls
 open Mettapedia.OSLF.MeTTaIL

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
 
 /-!
 # Predicate assumptions and quantified entailment
@@ -10,6 +12,8 @@ predicate. The resulting implication, disjunction and existential laws retain
 that context restriction. Quantifier introduction and elimination use actual
 sections or actual image coverage, rather than merely present inhabitants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

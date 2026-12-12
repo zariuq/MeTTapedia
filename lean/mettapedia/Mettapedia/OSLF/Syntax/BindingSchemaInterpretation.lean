@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingEquationalModels
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationalModels
 
 /-!
 # Raw interpretation of binding equation schemas
@@ -6,6 +8,8 @@ import Mettapedia.OSLF.Syntax.BindingEquationalModels
 Schema folds and their syntactic comparisons depend only on a binding clone.
 They are independent of generated equation closure and its quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

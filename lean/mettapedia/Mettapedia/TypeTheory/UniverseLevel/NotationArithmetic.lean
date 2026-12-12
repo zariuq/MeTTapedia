@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.UniverseLevel.Notation
-import Mettapedia.TypeTheory.UniverseLevel.NotationCode
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
+public import Mettapedia.TypeTheory.UniverseLevel.NotationCode
 
 /-!
 # Arithmetic of the ordinal notations below ε₀
@@ -14,6 +16,8 @@ The operations are defined on every tree. The laws that mention a normal form
 are the ones that fail off normal form, where `1 + ω` is a different tree from
 `ω`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

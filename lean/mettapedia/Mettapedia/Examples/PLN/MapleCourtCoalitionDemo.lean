@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # Maple Court Coalition Demo: Elevator Maintenance Quorum
@@ -16,6 +18,8 @@ to agree before updating the elevator-health assessment."
 
 All declarations are closed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.MapleCourtCoalitionDemo
 

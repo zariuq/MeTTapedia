@@ -1,4 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeQuery
+module
+
+public import Mettapedia.Logic.LP.RuntimeQuery
+public meta import Mettapedia.Logic.LP.RuntimeQuery
 
 /-!
 # Demand-driven query regressions
@@ -8,6 +11,9 @@ that a cut in one predicate frame removes both a nested call's alternatives and
 later clauses of that predicate.  Both runs also close back to the query-entry
 heap and trail.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RuntimeQueryRegression
 

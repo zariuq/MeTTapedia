@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
 
 /-!
 # Grounded Oracle Layer for PeTTa Evaluation
@@ -47,6 +49,8 @@ MeTTaEvalG      (+ grounded dispatch via oracle)        ← this file (GroundedO
 - PeTTa transpiler: `hyperon/PeTTa/transpiler.pl`
 - `MeTTaEval`: `Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa
 

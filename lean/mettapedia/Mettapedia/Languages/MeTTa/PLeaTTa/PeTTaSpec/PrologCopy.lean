@@ -6,8 +6,12 @@ Purpose: Independent finite-tree copying with injective fresh alpha-renaming.
 Trusted boundary: none
 Main exports: Term.IsFreshCopy, PreparedTermCopy, prepareTermCopy
 -/
-import Mathlib.Data.List.Basic
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologResolver
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologResolver
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
 

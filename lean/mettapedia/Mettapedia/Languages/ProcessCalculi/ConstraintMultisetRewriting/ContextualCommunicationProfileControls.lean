@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationPlugging
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationGround
-import Mettapedia.OSLF.Syntax.RhoContextScopeComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationPlugging
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationGround
+public import Mettapedia.OSLF.Syntax.RhoContextScopeComparison
 
 /-!
 # Intrinsic communication, quotation and declared reaction-context controls
@@ -12,6 +14,9 @@ and retain the source's explicit boundary on reaction contexts.
 The intrinsic quotation-crossing example is explicitly separated from the
 canonical rho carrier, whose quotations seal their bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -284,7 +289,7 @@ open RhoPayloadParameterizedRuntime (mapClass mapClass_eq_iff)
 open ContextualCommunicationAdequacy.Payload (Store InterpretedStep
   every_source_has_store canonical_surface_step_iff_firing canonical_surface_firing_reflects_paper)
 
-private theorem emptyHasNoFreeProcesses (name : String) :
+theorem emptyHasNoFreeProcesses (name : String) :
     FreeSortContext.empty name ≠ some rhoReflectivePresentation.processSort := by
   simp [FreeSortContext.empty]
 
@@ -327,31 +332,31 @@ open ContextualCommunicationAdequacy.Payload (Store InterpretedStep source_step_
 
 attribute [local instance] Classical.propDecidable
 
-private def ambientProcess : Term base [.pr] .pr := .var .zero
-private def relayChannel : Term base [.pr] .nm := freeT "relay"
+def ambientProcess : Term base [.pr] .pr := .var .zero
+def relayChannel : Term base [.pr] .nm := freeT "relay"
 
 /-- The next channel comes from the received process. The payload of that
 next send is the caller's process, not the received one. -/
-private def relayBody : Term base [.pr, .pr] .pr :=
+def relayBody : Term base [.pr, .pr] .pr :=
   outT (quoT (.var .zero)) (.var (.succ .zero))
 
-private def receiveTwice : Term base [.pr, .pr] .pr :=
+def receiveTwice : Term base [.pr, .pr] .pr :=
   parT (.var .zero) (.var .zero)
 
-private def listener : Term base [.pr] .pr := inpT (quoT (drpT (quoT code))) receiveTwice
+def listener : Term base [.pr] .pr := inpT (quoT (drpT (quoT code))) receiveTwice
 
 /-- Even an executable COMM inside the quoted packet is suspended here. -/
-private def sealed : Term base [.pr] .pr :=
+def sealed : Term base [.pr] .pr :=
   drpT (quoT (parT code (inpT (freeT "answer") (.var .zero))))
 
-private def relayStart : Term base [.pr] .pr :=
+def relayStart : Term base [.pr] .pr :=
   parT (parT (outT (quoT (drpT relayChannel)) code) (inpT relayChannel relayBody))
     (parT listener sealed)
 
-private def relayMiddle : Term base [.pr] .pr :=
+def relayMiddle : Term base [.pr] .pr :=
   parT (parT (outT (quoT code) ambientProcess) listener) sealed
 
-private def relayEnd : Term base [.pr] .pr :=
+def relayEnd : Term base [.pr] .pr :=
   parT (parT ambientProcess ambientProcess) sealed
 
 private theorem relay_step :
@@ -396,7 +401,7 @@ theorem scoped_relay_has_two_commits :
   obtain ⟨target, invented, _⟩ := target_step_reads_back atEnd extra
   exact relay_end_has_no_step target invented
 
-private def supplyCaller : Sub base [.pr] []
+def supplyCaller : Sub base [.pr] []
   | _, .zero => parT code code
 
 /-- Supplying a parallel caller repacks each of the two result variables

@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.Algebra.Collections.SupportObservation
 
 /-!
 # Pure collection-membership premises
@@ -13,12 +16,16 @@ The enumeration retains the collection's list order and duplicate occurrences.
 An open rest is not a completed collection and supplies no relation rows.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CollectionReadRelation
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
+open scoped BigOperators
 
 def name : String := "collection-member"
 
@@ -43,6 +50,26 @@ theorem row_iff (kind : CollType) (elements : List Pattern) (query : Pattern) (r
     exact ⟨element, member, rfl⟩
   · rintro ⟨element, member, rfl⟩
     exact ⟨element, member, rfl⟩
+
+/-- Source tuple addresses are the addresses of the listed elements. -/
+theorem tuple_at (kind : CollType) (elements : List Pattern) (query : Pattern)
+    (position : Fin elements.length) :
+    (environment.tuples name [.collection kind elements none, query])[position.val]? =
+      some [.collection kind elements none, elements.get position] := by
+  simp [environment, rows]
+
+/-- Fix the values cited at the ports of a persistent membership query.
+Its source choices project onto the tuple of values with the product of
+their multiplicities. A set presents precisely one occurrence per class. -/
+theorem card_membership_fibre {Port : Type*} [Fintype Port] [DecidableEq Port]
+    (kind : CollType) (elements : List Pattern) (queries values : Port → Pattern) :
+    Fintype.card {positions : Port → Fin elements.length // ∀ i,
+      (environment.tuples name [.collection kind elements none, queries i])[(positions i).val]? =
+        some [.collection kind elements none, values i]} = ∏ i, elements.count (values i) := by
+  rw [← Mettapedia.Algebra.Collections.SupportObservation.card_read_fibre (fun _ : Port => elements) values]
+  apply Fintype.card_congr
+  exact Equiv.subtypeEquivRight fun positions => by simp only [tuple_at, Option.some.injEq, List.cons.injEq,
+    true_and, and_true]
 
 theorem unknown_relation (relation : String) (arguments : List Pattern) (different : relation ≠ name) :
     environment.tuples relation arguments = [] := by simp [environment, different]

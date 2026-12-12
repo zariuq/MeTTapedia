@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # First-order control for the recursive HE evaluator
@@ -17,6 +19,9 @@ The profile retains the evaluator's explicit fuel and its accumulation of all
 applicable function types. It is not an identification with a native runtime
 that selects only its first applicable type, or with effectful evaluation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory (aliasConstraints)
 

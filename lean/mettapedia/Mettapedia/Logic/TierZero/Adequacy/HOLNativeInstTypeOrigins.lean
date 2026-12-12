@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
 
 /-! # Declaration origins throughout native HOL type instantiation
 
@@ -8,6 +10,9 @@ constant appended by the term sweep comes from an actual source constant
 row and a transformed type annotation. The invariant covers all allocated
 rows, including intermediate rows which are absent from the returned roots.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeOrigins
 open HOLNativeTermGraph HOLNativeSignature HOLNativeInference HOLNativeInference.TypeInstantiation
 
@@ -19,7 +24,7 @@ structure Origins (reg : Registry) (src : Graph) (es : Maplets) (g : Graph) : Pr
   constants : ∀ (j c ty : Id), src.terms.size ≤ j → keyAt? g j = some (.const c ty) →
     ∃ (i oldTy : Id), keyAt? src i = some (.const c oldTy) ∧ TyImage es g oldTy ty
 
-private theorem from_rows {A B : Type} [DecidableEq B] (f : A → B) (old : Array A) (a : A)
+protected theorem from_rows {A B : Type} [DecidableEq B] (f : A → B) (old : Array A) (a : A)
     {i : Id} {row : A} (read : (internBy f old a).1[i]? = some row) : old[i]? = some row ∨ row = a := by
   unfold internBy at read
   split at read
@@ -27,6 +32,7 @@ private theorem from_rows {A B : Type} [DecidableEq B] (f : A → B) (old : Arra
   · by_cases eq : i = old.size
     · subst i; exact Or.inr (by simpa using read.symm)
     · exact Or.inl (by simpa [Array.getElem?_push,eq] using read)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeOrigins (from_rows)
 
 theorem Origins.start (a : AllArities reg src) : Origins reg src es src := by
   refine ⟨.refl _,a,?_⟩

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
-import Mettapedia.Coalgebra.CoherentPrefixTower
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLInfinitary
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
+public import Mettapedia.Coalgebra.CoherentPrefixTower
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLInfinitary
 
 /-!
 # Infinitary proof and observation boundary
@@ -30,6 +32,8 @@ stream property, while the coherent tower of every segment retains exactly
 the full stream.  Finite execution can therefore approximate an infinitary
 meaning without being mislabeled as a complete decision procedure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

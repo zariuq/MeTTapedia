@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorCaptureTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorCaptureTyping
 
 /-! Constructor/vector rules with a read-only provider premise construct
 actual scoped root firings. Every query argument is instantiated from the
 matched source; row position and typed provider evidence are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

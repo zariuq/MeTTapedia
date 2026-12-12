@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexExtendedAccumulatorExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexExtendedAccumulatorExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+
+@[expose] public section
 
 /-!
 # Authored lowering and reversal of dependent regex patterns
@@ -342,3 +346,5 @@ theorem compile_authored_completed {input : Term} {target : Pattern} (lowered : 
   (compile_authored_computes lowered).completed fuel finished
 
 end Mettapedia.GSLT.LanguageDef.RegexExtendedLoweringExecution
+
+end

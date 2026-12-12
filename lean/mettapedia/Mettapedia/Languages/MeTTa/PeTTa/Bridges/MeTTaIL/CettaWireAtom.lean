@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.GSLT.LanguageDef.CettaWireEquality
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # The shared CeTTa data carrier as PeTTa atoms
@@ -10,6 +12,8 @@ This adapter retains symbols, quoted strings, naturals and applications.
 Applications stay expressions even at arity zero. Captured wire values have
 no program variables, so substitution cannot reinterpret their contents.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

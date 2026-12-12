@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Reusing a completed empty-queue observation
 
@@ -14,6 +17,8 @@ invalidations even when their logical projection happens to stay equal.
 These are abstract protocol contracts, not an implementation refinement proof.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Agents.GatewayQuietPolling
@@ -21,13 +26,15 @@ namespace Mettapedia.Protocols.Agents.GatewayQuietPolling
 structure Job where
   id : Nat
   expired : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayQuietPolling.Job
 
 inductive Observation where
   | exhausted
   | expired (id : Nat)
   | claimed (id : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayQuietPolling.Observation
 
 /-- Actual head transitions distinguish a completed absence from progress. -/
 def producer : List Job → List Job × Observation
@@ -38,7 +45,8 @@ structure State where
   pending : List Job
   generation : Nat
   quiet : Option Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayQuietPolling.State
 
 def Valid (s : State) : Prop := s.quiet = some s.generation → s.pending = []
 

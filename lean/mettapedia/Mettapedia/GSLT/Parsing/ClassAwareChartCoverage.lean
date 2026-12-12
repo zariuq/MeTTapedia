@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareChartDemandExecution
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareChartDemandExecution
 
 /-! Independent whole-input coverage of an exactly decoded native forest.
 None means unfinished chart construction; false means the supplied forest
 does not pass the representation or coverage checks. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,36 @@
-import Mettapedia.Languages.MM0.SpecGrammarStage1
-import Mettapedia.Languages.MM0.SpecGrammarStage2
-import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+module
+
+public import Mettapedia.Languages.MM0.SpecGrammarStage1
+public import Mettapedia.Languages.MM0.SpecGrammarStage2
+public import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+
+public meta import Mettapedia.Languages.MM0.SpecGrammarStage1
+import all Mettapedia.Languages.MM0.SpecGrammarStage1
+public meta import Mettapedia.Languages.MM0.SpecGrammarStage2
+import all Mettapedia.Languages.MM0.SpecGrammarStage2
+public meta import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+import all Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # `MM0Spec.module` Soundness: `checkExpr`, Math Lexer, and Coercion Engine
@@ -2622,3 +2652,5 @@ theorem coeStateRel_addCoercion
 
 
 end Mettapedia.Languages.MM0.SpecParserSoundness
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
-import Mettapedia.Computability.PNP.ExactZABTargetInterface
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
+public import Mettapedia.Computability.PNP.ExactZABTargetInterface
 
 /-!
 # PNP grassroots: manuscript structure beyond actual locality
@@ -21,6 +23,8 @@ The full-rule counterexample remains available below; these strengthened
 interfaces explicitly rule it out when their bit budget is below the exact
 visible truth-table budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTDataChecks
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.RequestSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTDataChecks
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.RequestSteps
 
 /-!
 # Request templates and their data conditions activate into ordinary steps
@@ -14,6 +16,9 @@ choices. It concerns data-only request conditions, not arbitrary observed
 regions or event-trace equality. General schema admission, publication rights
 and logical soundness of the source recipe remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
 
 /-!
 # Reflexivity reduces the queue while preserving its remaining model
@@ -8,6 +10,8 @@ An identical equation contributes no constraint on an assignment. Dropping
 it preserves the candidate itself, cannot enlarge active-image potential,
 and strictly decreases the equation count. No fresh interface is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

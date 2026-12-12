@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationAlgorithm
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationAlgorithm
 
 /-!
 # Reducibility infrastructure for regular two-sort normalization
@@ -10,6 +12,9 @@ closure alone cannot prove accessibility of application, as the self-
 application counterexample demonstrates.  The remaining bridge therefore has
 to be a genuinely type-indexed logical relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

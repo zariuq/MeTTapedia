@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceRuns
+module
+
+public import Mettapedia.GSLT.Causality.ResourceRuns
 
 /-!+# Exact funding of an independently supplied resource history
 
@@ -10,6 +12,8 @@ Prices are additional data; they need not be firing counts or host work.
 This comparison concerns consumptive, unordered funding. Located ordered
 keys require their own head and location tests.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

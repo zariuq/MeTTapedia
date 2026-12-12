@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicSortedCoverage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicSortedCoverage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
 
 /-!
 # Complete intrinsic rho quotient and canonical sorted patterns
@@ -10,6 +12,9 @@ inverse, without choosing quotient representatives. Both inverse laws are
 earned from coverage and canonical equality reflection. Comparing canonical
 patterns consequently gives a constructive decision of source class equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedInstructionObservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEntryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedInstructionObservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEntryControls
 
 /-!
 # Concrete instruction observations and raw-step separation
@@ -9,6 +11,9 @@ episode. Whole source-entry programs also instantiate native fixed-point
 reachability, with the same complete ordered result observations as the
 ordinary machine. Shared resampling is refuted in that modal semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
 
 /-!
 # The encoding invents no progress, without restriction and replication
@@ -17,6 +20,8 @@ carries both, the process itself communicates there.
 This reflects the existence of a step.  It does not match the target of the
 step of the encoding with the encoding of a reduct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

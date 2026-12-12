@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.SemanticInvariant
-import Mettapedia.GraphTheory.Representation.RepresentationGSLT
-import Mettapedia.GraphTheory.Representation.WorldModelGSLT
+module
+
+public import Mettapedia.GSLT.Core.SemanticInvariant
+public import Mettapedia.GraphTheory.Representation.RepresentationGSLT
+public import Mettapedia.GraphTheory.Representation.WorldModelGSLT
 
 /-!
 # Semantic invariants of finite-graph representation machines
@@ -19,6 +21,8 @@ and query phases are not invariant under query execution.  Thus the
 interface records a selected mathematical observation rather than silently
 declaring every property of a state to be semantic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.SemanticInvariant
 

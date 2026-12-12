@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPreparedReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPreparedReturn
 
 /-!
 # Closed structural argument boundaries for HE calls
@@ -17,6 +19,9 @@ No operand evaluation equality is assumed by the call theorem.
 This slice uses closed declarations and single applicability. Open formals,
 first-success selection and C memory/layout correspondence remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

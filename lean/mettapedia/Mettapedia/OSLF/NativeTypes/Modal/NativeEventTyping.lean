@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventFibre
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventFibre
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
 
 /-!
 # Sorted readouts of complete scoped operational events
@@ -9,6 +11,9 @@ The resulting source, focus and target values inhabit the original authored
 sorted carriers. Rely values and their scoped assignments remain part of the
 event, together with the ordered execution evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

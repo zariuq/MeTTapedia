@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.CursorEnvironment
+module
+
+public import Mettapedia.Languages.Megalodon.CursorEnvironment
+
+@[expose] public section
 
 /-!
 # Context formation and conversion enlarge a checker's read footprint
@@ -159,3 +163,5 @@ end Controls
 #print axioms Controls.witness_only_misses_conversion_withdrawal
 
 end Mettapedia.Languages.Megalodon.ContextReadFootprint
+
+end

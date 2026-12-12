@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionScopeSemantics
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionScopeSemantics
 
 /-!
 # Scoped connection search returns checked scoped proofs
@@ -8,6 +10,8 @@ clause source. Its helpers are the same first-order scans. These theorems
 show that their actual successful computations replay at the same scope;
 search is not defined by filtering candidates through the checker.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

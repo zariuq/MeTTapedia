@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedBinderExchange
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedBinderExchange
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationValues
 
 /-!
 # Complete scope laws on independently formed continuation arrows
@@ -9,6 +11,9 @@ private-name abstraction. The comparison with left-hand categorical currying
 is earned from the actual exchange, associator and product projections.
 Both private positions and the ambient parameter are retained separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

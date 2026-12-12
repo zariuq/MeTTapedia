@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRefined
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRefined
 
 /-!
 # Located ambients
@@ -21,6 +23,9 @@ ambient boundary it does not name, needs no law here: an ambient's content stand
 around the ambient's marker and its content, and moving another restriction across that boundary is scope extrusion
 and exchange of restrictions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInstantiation
-import Mettapedia.Logic.HOL.IndexedMotiveInhabitance
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInstantiation
+public import Mettapedia.Logic.HOL.IndexedMotiveInhabitance
 
 /-!
 # Applying an annotated dependent product interpretation
@@ -11,6 +13,8 @@ source readings and the actual proof syntax for the application judgment.
 Readings alone do not establish a source typing derivation. Function and
 argument predicate-membership proofs remain explicit inputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

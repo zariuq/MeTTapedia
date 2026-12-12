@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.TreeEvaluation
-import Mettapedia.Languages.OCaml.TreeValueCorrespondence
-import Mettapedia.Languages.OCaml.PrimitiveShape
+module
+
+public import Mettapedia.Languages.OCaml.TreeEvaluation
+public import Mettapedia.Languages.OCaml.TreeValueCorrespondence
+public import Mettapedia.Languages.OCaml.PrimitiveShape
 
 /-! Arithmetic and comparison transfer between tree operands and allocated
 values, including functional-comparison and division faults. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
 
 /-!
 # A rigid constant with a witness
@@ -14,6 +16,8 @@ witness sends each step to one step.
 Rigidity is necessary: a root step from a constant to itself is a term with no
 normal form, by the same accessibility argument as a looping reduction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

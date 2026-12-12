@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireInterchange
-import Mettapedia.GSLT.Compilation.EvaluationRegisteredControls
-import Mettapedia.GSLT.Compilation.EvaluationRuleWithdrawal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireInterchange
+public import Mettapedia.GSLT.Compilation.EvaluationRegisteredControls
+public import Mettapedia.GSLT.Compilation.EvaluationRuleWithdrawal
 
 /-! # Two roots sharing a node and reading the same rule
 
@@ -9,6 +11,9 @@ declarations live, contractions using the same declaration commute.
 Withdrawing just that declaration makes both of its receipts stale while
 an equal declaration continues to authorize its own receipt.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths.Controls
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
@@ -17,9 +22,10 @@ open RuleSyntax RuleSyntax.Metagraph Publication
 open EvaluationStoredEquation (Use Receipt)
 open EvaluationStoredEquation.Controls (machine snap offered input result)
 open EvaluationMachineLowering.SourceInventory (ordinarySourceCheck_iff)
-open private separate from Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+open Mettapedia.GSLT.Compilation.EvaluationStoredEquation.Controls (separate)
 
-private def peer : Receipt Nat := {offered 0 with subject := 3}
+protected def peer : Receipt Nat := {offered 0 with subject := 3}
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.Controls (peer)
 
 private theorem other_subject {o : Nat} {s i r} (u : Use machine RelationEnv.empty snap 2 s i r) :
     Use machine RelationEnv.empty snap o s i {r with subject := o} := by

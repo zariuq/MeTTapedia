@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalStopAlignment
 
 /-!
 # Keyed canonicalization over collapsing-stop alignment
@@ -13,6 +15,9 @@ This is deliberately weaker than unrestricted semantic-leaf congruence.
 Traversing a Quote or bare parallel would be unsound because absorption and
 sorting may observe endpoint-local differences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

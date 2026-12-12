@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticScope
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticPrimitiveReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticSigmaReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticScope
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticPrimitiveReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticSigmaReadout
 
 /-!
 # Simultaneous source readout induction
@@ -11,6 +13,9 @@ constructor readouts are earned locally, including the full-motive sum case
 and its typed packing comparison. No whole-evaluator or whole-derivation
 soundness assumption is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

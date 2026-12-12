@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ContextualValueComparison
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestInstantiationLaws
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualValueComparison
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestInstantiationLaws
 
 /-! # Capture and re-use of a residual by the existing authored rule matcher
 The executable capture records one contextual collection. At use its
@@ -8,6 +10,9 @@ members are instantiated separately but at the *same* occurrence assignment.
 The untouched caller ambient segment is carried under both local prefixes.
 The declaration may reorder variables or supply compound actual arguments.
 Nothing in this comparison represents an unresolved rest as an empty list. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AuthoredRestTransport
 open Mettapedia.OSLF.MeTTaIL Mettapedia.OSLF.MeTTaIL.Syntax
 open RuleBinding ScopedRuleMatching
@@ -15,7 +20,7 @@ open Mettapedia.OSLF.Binding Mettapedia.OSLF.Binding.PatternPresentation
 
 abbrev Member (n : Nat) := Term patSig (ctxOf n) PatSrt.pat
 
-private def fields {Γ : Ctx patSig} :
+def fields {Γ : Ctx patSig} :
     (vs : List (Term patSig Γ PatSrt.pat)) → Args patSig (List.replicate vs.length ([],PatSrt.pat)) Γ
   | [] => .nil
   | t::ts => .cons t (fields ts)

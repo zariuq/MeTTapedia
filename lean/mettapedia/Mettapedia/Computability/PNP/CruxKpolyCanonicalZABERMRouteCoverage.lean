@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CanonicalZABERMInterface
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
+module
+
+public import Mettapedia.Computability.PNP.CanonicalZABERMInterface
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
 
 /-!
 # PNP `Kpoly` coverage: canonical ZAB ERM route
@@ -8,6 +10,8 @@ This module isolates the optional manuscript-facing canonical exact
 `(zfeat(z), a, b)` ERM recovery route from the broad `Kpoly` compression-bridge
 coverage surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

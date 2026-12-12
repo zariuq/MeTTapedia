@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedOnceSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedOnceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
 
 /-!
 # First-witness source entry with a captured pattern
@@ -8,6 +10,9 @@ The authored pattern remains in the source tree and in every prepared frame.
 Its literal reading is obtained from the reached equations. Slot names are
 allocated from the original code, not from a substituted literal expression.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

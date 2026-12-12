@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
 
 /-! # The declaration read for an administrative binding value
 
@@ -6,6 +8,9 @@ The body register lies below one anonymous binder on both sides. The
 continuation lies at the outer scope. Their occurrence addresses therefore
 carry distinct dependency spines, preserved when a value returns.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueDeclaration
 open Mettapedia.OSLF.MeTTaIL

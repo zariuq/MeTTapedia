@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorLeafComparisons
-import Mettapedia.CategoryTheory.ClosedFunctorNativeSquares
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorLeafComparisons
+public import Mettapedia.CategoryTheory.ClosedFunctorNativeSquares
 
 /-!
 # Whole active-premise endpoint squares
@@ -9,6 +11,9 @@ category compiler. Product and complete function comparisons preserve each
 evidence argument and passive source separately. Their endpoints agree with
 the actual parallel/restriction evidence constructions in the target guest.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

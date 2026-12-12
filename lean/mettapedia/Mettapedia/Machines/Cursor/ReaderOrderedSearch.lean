@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CanonicalIndexDirectory
+module
+
+public import Mettapedia.Machines.CanonicalIndexDirectory
 
 /-!
 # Counted lower-bound and successor search in ordered trees
@@ -12,6 +14,8 @@ balance theorem then earns an exponential inverse bound on probes. Native
 rotations/deletion, pointer retention, and variable-width key-comparison costs
 remain separate obligations; no linear list operation receives this bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

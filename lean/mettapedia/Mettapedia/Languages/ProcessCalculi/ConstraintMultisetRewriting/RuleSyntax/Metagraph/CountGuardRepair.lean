@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardUpdates
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardAdmissions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardUpdates
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardAdmissions
 
 /-! # Repair a derived rule-admission mask after one accepted edit
 The footprint comes from the declaration, including absent keys. A zero
 input bound contributes no read. Rule order and duplicate declarations
 are preserved. The old mask must belong to this same fixed program and
 entry bag; no answers or permissions are stored in it. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardRepair
 open StableCountGuards (eligible watched)
 open CountGuardAdmissions (mask)

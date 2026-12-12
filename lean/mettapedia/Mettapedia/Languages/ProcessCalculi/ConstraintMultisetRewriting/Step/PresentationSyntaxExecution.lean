@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSyntaxSource
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSyntaxSource
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleExecution
 
 /-! # Scalar rule documents executing through the occurrence calculus
 
@@ -10,6 +12,9 @@ admission obligation is the actual occurrence calculus's obligation. Parsed
 syntax alone never issues permission. State-document and whole-language
 assembly are separate from this rule/selection source interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

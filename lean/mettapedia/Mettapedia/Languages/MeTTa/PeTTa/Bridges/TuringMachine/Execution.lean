@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
-import Mettapedia.Languages.TuringMachine.MathlibBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables
+public import Mettapedia.Languages.TuringMachine.MathlibBridge
 
 /-!
 # Terminal equation executions retain the Turing result
@@ -9,6 +11,9 @@ half-tapes and the scanned symbol. For a deterministic table it is exactly
 the established partial execution function. This supplies both output
 preservation and reflection without a fuel bound or a second interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

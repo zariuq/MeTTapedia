@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualSplitting
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualSplitting
 
 /-!
 # Events are sparse, and the sparseness is the content
@@ -15,6 +17,8 @@ So `Fire` is a proper sub-bundle of `Split` over a single fibre, which is the
 strongest version of the claim -- sparseness is not a fact about which states are
 reachable but about which cuts of one state are live.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

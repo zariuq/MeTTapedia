@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.HeadRanges
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SchematicIndex
+module
+
+public import Mettapedia.Algorithms.Search.HeadRanges
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SchematicIndex
 
 /-!
 # Schematic readings survive the concrete two-range native index
@@ -10,10 +12,13 @@ cannot omit a reading. The captured view must satisfy its sorted-key
 invariant. Retrieval and exact admission remain separate operations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.NativeHeadIndex
 
+open Mettapedia.Algorithms.Search
 open Mettapedia.Logic.LP
 
 variable {signature : LPSignature}

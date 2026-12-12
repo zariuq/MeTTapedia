@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ConstructorArgumentRecoveryInternalization
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecoveryControls
+module
+
+public import Mettapedia.Logic.HOL.ConstructorArgumentRecoveryInternalization
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecoveryControls
 
 /-!
 # Reusing the universal stored-payload law with its original admission guard
@@ -14,6 +16,9 @@ The existing recursive-space model also separates guarded recovery from an
 unguarded variant: permitting bottom as a stored field would require it to
 be an encoded field, which it is not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -58,7 +63,7 @@ theorem fieldLawViaStatement_free : fieldLawViaStatement.FunctionExtensionalityF
   ConstructorArgumentMap.fieldInjective_free given.raw lower raise domain _ reusedRecovery
     True.intro reusedRecovery_free
 
-private def discharge : ProofSyntax.HypothesisSubstitution (statement :: premises) premises :=
+def discharge : ProofSyntax.HypothesisSubstitution (statement :: premises) premises :=
   Fin.cases lawProof (fun occurrence => .hyp occurrence)
 
 private theorem discharge_free (occurrence : Fin (statement :: premises).length) :
@@ -79,7 +84,7 @@ theorem dischargedFieldLaw_holds :
   Soundness.extDerivation_sound dischargedFieldLaw.erase
     (model.functionsRespectEqv_of_fullDomains full) (fun _ => trivial) assumptions_realizable
 
-private def hypothesisCount (occurrence : Nat) : ProofSyntax.Tree Const → Nat
+def hypothesisCount (occurrence : Nat) : ProofSyntax.Tree Const → Nat
   | .node _ observation count children =>
       (if observation.hypothesisOccurrence = some occurrence then 1 else 0) +
         (List.ofFn (fun index : Fin count => hypothesisCount occurrence (children index))).sum

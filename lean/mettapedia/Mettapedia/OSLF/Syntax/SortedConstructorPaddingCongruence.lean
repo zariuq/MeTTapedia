@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
-import Mettapedia.CategoryTheory.GroundPathContextCongruence
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
+public import Mettapedia.CategoryTheory.GroundPathContextCongruence
 
 /-!
 # Complete contextual congruence on the actual padding equation quotient
@@ -8,6 +10,8 @@ The earned normalization equivalence reflects all closed-origin RPOs,
 including origin-identity spans. Literal-label IPO bisimilarity is therefore
 preserved by every actual equation-class context for every chosen rule set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

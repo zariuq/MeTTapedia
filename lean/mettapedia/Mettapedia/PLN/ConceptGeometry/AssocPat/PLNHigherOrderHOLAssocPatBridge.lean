@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
 
 /-!
 # Higher-Order Predicate ASSOC/PAT Bridge
@@ -21,6 +23,8 @@ inheritance relation already induced by the finite predicate vocabulary.
 - L. Henkin, *Completeness in the Theory of Types*, Journal of Symbolic Logic
   15(2), 81–91 (1950) (`HenkinModel` semantics).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
 

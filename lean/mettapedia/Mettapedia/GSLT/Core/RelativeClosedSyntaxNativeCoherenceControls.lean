@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeCoherence
-import Mettapedia.GSLT.Core.RelativeClosedSyntaxNativeTranslationControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeCoherence
+public import Mettapedia.GSLT.Core.RelativeClosedSyntaxNativeTranslationControls
 
 /-!
 # Complete native coherence and raw-choice separators
@@ -11,6 +13,9 @@ the supplied native terminal inverse has a different raw code after native
 identity translation, while the earned identity comparison gives its actual
 isomorphism. Coherence therefore retains choices rather than erasing them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

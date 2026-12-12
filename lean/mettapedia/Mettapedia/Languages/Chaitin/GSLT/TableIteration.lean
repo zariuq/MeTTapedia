@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.GSLT.PureReturns
-import Mettapedia.Languages.Chaitin.TuringInterpreter.Prefixes
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.PureReturns
+public import Mettapedia.Languages.Chaitin.TuringInterpreter.Prefixes
 
 /-!
 # One complete table iteration as an ordinary historical Lisp program
@@ -15,6 +17,9 @@ back to the same configuration. Every invocation terminates, including on
 finite non-deterministic tables; choosing the first row is historical Lisp's
 policy. Agreement with all authored table rewrites requires determinism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

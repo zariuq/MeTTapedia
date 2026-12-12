@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
 
 /-!
 # Preparatory control for a framed machine
@@ -8,6 +10,8 @@ preparation or enter ordinary control. It cannot publish, and ordinary
 control does not acquire any extra moves. The world, continuation cells,
 and ordered answer history are shared rather than recreated at entry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

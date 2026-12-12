@@ -1,17 +1,21 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationTolerance
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationBias
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationTolerance
 
 /-!
 # PNP finite-coin postprocessing anchors: matching obstructions
 
 Counterexamples and obstruction anchors showing when pointwise or predicate information is weaker than a preserving coin matching.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

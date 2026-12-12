@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
 
 /-!
 # Constructing prefix-sum witnesses
@@ -7,6 +9,9 @@ The zero-start diagonal follows from the retained induction principle.
 The general existence construction keeps the output existential, so dynamic
 prefixes need no additional arithmetic constant or chosen output operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

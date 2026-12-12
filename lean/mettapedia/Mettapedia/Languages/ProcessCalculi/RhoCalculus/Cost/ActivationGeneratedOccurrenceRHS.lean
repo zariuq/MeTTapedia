@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrenceInventory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrenceInventory
 
 /-!
 # Full authored RHS comparison for actual occurrence successors
@@ -9,6 +11,9 @@ traced successor, retaining multiplicities, exact keys and located purses.
 The occurrence path starts from literal encoded components; canonical entry
 requires a separate normalization versus communication compatibility law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.ContextMorphism
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Contexts.ContextMorphism
+public import Mathlib.Logic.Relation
 
 /-!
 # A logical framework with a declared conversion
@@ -40,6 +42,8 @@ The typing discipline is intrinsic, so a step relates two terms of one type
 by construction: preservation of types under the declared computation rule is
 the content of the well-typed substitution `Tm.subst`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

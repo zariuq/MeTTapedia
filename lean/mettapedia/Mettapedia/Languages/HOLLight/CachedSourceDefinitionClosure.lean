@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.CachedSourceDefinitionTable
-import Mettapedia.Logic.HOL.ContextualConversionFree
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceDefinitionTable
+public import Mettapedia.Logic.HOL.ContextualConversionFree
 
 /-!
 # Bounded closure of checked defining equations
@@ -10,6 +12,9 @@ Completion means that no authored table key remains; it does not mean beta
 normality or normalization for a larger source language. Exhausted results
 retain their actual term and equality evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

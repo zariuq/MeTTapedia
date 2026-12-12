@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Executable
-import Mettapedia.OSLF.NativeTypes.Semantics.Display
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable
+public import Mettapedia.OSLF.NativeTypes.Semantics.Display
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

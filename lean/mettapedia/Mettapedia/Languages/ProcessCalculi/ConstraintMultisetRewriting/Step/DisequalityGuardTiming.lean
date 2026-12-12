@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-! # Asking a disequality before and after extending its frame
 
@@ -8,6 +10,8 @@ protected singleton whose only label is `blue`. At each substitution this
 query expresses exactly the indicated inequality. The old and extended
 frames of one admitted first-order firing give different guard verdicts.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Disequality.GuardTiming
 

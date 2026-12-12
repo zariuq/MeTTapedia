@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEndpointInversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSelectionCompatibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEndpointInversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSelectionCompatibility
 
 /-!
 # Selecting a normal dependent context without checker search
@@ -10,6 +12,8 @@ Its formation is reflected from the original typed normal declaration.
 Universe witnesses are used only in proofs; the operation does not extract
 a universe choice from a proposition or run another bounded checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,12 +110,12 @@ theorem formation_reflects {source target : Context S.R} (inclusion : Inclusion 
   exact ⟨level, universeWitness, CheckingAlgorithm.sound facts roots heads algebra declared reflected source.formed
     (universe_type (S := S) universeWitness)⟩
 
-private theorem prefixFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
+protected theorem prefixFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
     (formed : CtxFormed S.R (.snoc Γ type)) : CtxFormed S.R Γ := by
   cases formed
   assumption
 
-private theorem lastFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
+protected theorem lastFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
     (formed : CtxFormed S.R (.snoc Γ type)) : IsType S.R Γ type := by
   cases formed
   assumption
@@ -122,7 +126,7 @@ def select : {n : Nat} → (raw : Ctx Head n) → (formed : CtxFormed S.R raw) �
       ⟨⟨empty S.R, ⟨Fin.elim0, fun index => index.elim0, fun index => index.elim0⟩,
         fun index => index.elim0⟩, fun index => index.elim0⟩
   | _, .snoc raw type, formed, normal, mask => do
-      let prior ← select raw (prefixFormed formed) normal.prefix (fun index => mask index.succ)
+      let prior ← select raw (ContextualDependentNormalSelection.prefixFormed formed) normal.prefix (fun index => mask index.succ)
       if retained : mask 0 = true then
         match inverted : ContextualDependentInversion.invert
             (ContextualDependentInversion.lookup prior.inclusion.forward) type with
@@ -130,10 +134,10 @@ def select : {n : Nat} → (raw : Ctx Head n) → (formed : CtxFormed S.R raw) �
         | some code =>
             have image := ContextualDependentInversion.invert_sound type prior.inclusion.forward _
               (ContextualDependentInversion.lookup_exact prior.inclusion.forward prior.inclusion.injective) code inverted
-            some (prior.keep (formed := lastFormed formed) retained code
+            some (prior.keep (formed := ContextualDependentNormalSelection.lastFormed formed) retained code
               (formation_reflects facts roots heads algebra headTypingUnique complete declared reflects
-                prior.inclusion prior.compatible code type (lastFormed formed) normal.last image) image)
-      else some (prior.drop (formed := lastFormed formed) (Bool.eq_false_iff.mpr retained))
+                prior.inclusion prior.compatible code type (ContextualDependentNormalSelection.lastFormed formed) normal.last image) image)
+      else some (prior.drop (formed := ContextualDependentNormalSelection.lastFormed formed) (Bool.eq_false_iff.mpr retained))
 
 /-- Every selected declaration retains all dependencies of its declared type. -/
 def Closed {n : Nat} (raw : Ctx Head n) (mask : Fin n → Bool) : Prop :=
@@ -175,7 +179,7 @@ theorem select_of_closed {n : Nat} (raw : Ctx Head n) :
   | snoc raw type ih =>
       intro formed normal mask closed
       obtain ⟨prior, priorFound⟩ := Option.isSome_iff_exists.mp
-        (ih (prefixFormed formed) normal.prefix (fun index => mask index.succ) closed.prefix)
+        (ih (ContextualDependentNormalSelection.prefixFormed formed) normal.prefix (fun index => mask index.succ) closed.prefix)
       simp only [select, priorFound]
       split
       · rename_i retained

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesInversionBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesInversionBridge
 
 /-!
 # Raven Asymmetric Induction as Guarded Bayes Inversion
@@ -14,6 +16,8 @@ through the observed base rate, with the same explicit admissibility guard used
 by `PLNBayesInversionBridge`.  This is a point-strength bridge, not an interval
 tightness theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder
 

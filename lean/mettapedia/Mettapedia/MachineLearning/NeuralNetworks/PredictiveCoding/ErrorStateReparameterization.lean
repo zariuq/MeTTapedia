@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PreconditionedLearning
 
 /-!
 # State/error reparameterization and the initial sPC wavefront
@@ -17,6 +19,8 @@ coordinate-free Fréchet-derivative level.  The wavefront section separately
 formalizes the paper's `λ^(L-i)` law and treats numerical detectability as an
 explicit tolerance predicate, never as equality to zero in real arithmetic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

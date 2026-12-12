@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreLogicalCompilation
-import Mettapedia.SetTheory.Profiles.CommonCoreClassicalCollection
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreLogicalCompilation
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassicalCollection
 
 /-!
 # Typed schema requests for native common-set logical compilation
@@ -11,6 +13,9 @@ the concrete well-founded and hyperset models. Strong Collection retains the
 host choice dependency of those ordinary-existence models. These results do
 not assert a C parser or proof-checker correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Funding
-import Mettapedia.Machines.TIsa.X86CallWrapper
+module
+
+public import Mettapedia.Machines.TIsa.X86Funding
+public import Mettapedia.Machines.TIsa.X86CallWrapper
 
 /-!
 # The captured funding image returns through the public ABI
@@ -20,6 +22,9 @@ a preserved suffix, and rejected unpaid receipts, scratch values and premature
 epilogue-entry claims. This fixed captured program does not certify the emitter
 function for other programs or the fifteen named source consumers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -293,19 +298,19 @@ private theorem outside_written (location start count : Nat) (base : BitVec 48)
   rw [point] at same
   omega
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private def saved (index : Fin 5) : Word :=
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def saved (index : Fin 5) : Word :=
   #[7#64, 99#64, 42#64, 0x0123456789abcdef#64, 0xfedcba9876543210#64][index.val]'(by exact index.isLt)
-private def frameAddress (slot : Fin 4) : Nat :=
+def frameAddress (slot : Fin 4) : Nat :=
   #[1048720, 1048728, 1048736, 1048744][slot.val]'(by exact slot.isLt)
-private def frameValue (allowance receipt : Word) (slot : Fin 4) : Word :=
+def frameValue (allowance receipt : Word) (slot : Fin 4) : Word :=
   #[99#64, 77#64, allowance, receipt][slot.val]'(by exact slot.isLt)
-private noncomputable def cells (allowance receipt : Word) : List (Nat × BitVec 8) :=
+noncomputable def cells (allowance receipt : Word) : List (Nat × BitVec 8) :=
   (List.range 120).map (fun index => (4087 + index, BitVec.ofNat 8 ((X86Funding.Capture.image[index]?).getD 0))) ++
   (List.finRange 4).flatMap (fun slot => (List.range 8).map (fun byte =>
     (frameAddress slot + byte, (frameValue allowance receipt slot).extractLsb' (8 * byte) 8))) ++
@@ -319,7 +324,7 @@ private theorem distinct (allowance receipt : Word) :
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (allowance receipt : Word) : State :=
+noncomputable def before (allowance receipt : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

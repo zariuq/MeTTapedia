@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.CheckedSourceTheorem
+module
+
+public import Mettapedia.Languages.OpenTheory.CheckedSourceTheorem
 
 /-!
 # Controls for source-retaining OpenTheory definition checking
@@ -8,6 +10,8 @@ constant-definition square.  The final pair records why retaining source
 syntax is substantive: alpha-equivalent definitions have the same canonical
 term while inducing distinct provenance-bearing constants.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory.CheckedSourceTheoremCanary
 

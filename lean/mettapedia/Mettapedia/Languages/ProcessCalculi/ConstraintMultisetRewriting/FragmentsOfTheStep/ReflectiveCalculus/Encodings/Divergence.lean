@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
 
 /-!
 # Divergence both ways, with a process that diverges
@@ -17,6 +19,9 @@ as well as reflected.
 * **The hypothesis of divergence reflection is met** (`encode_omega_diverges`): the translation of the
   self-reproducing process diverges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,14 +1,16 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
-import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMSampleLowerBound
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
+public import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMSampleLowerBound
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP route obstruction: concentrated recovery measures force large `q`
@@ -29,6 +31,8 @@ already forces `q ≥ 1/2`.  So no manuscript-facing actual-local sparse-
 threshold recovery packet can exist with `q < 1/2` on any nontrivial visible
 surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

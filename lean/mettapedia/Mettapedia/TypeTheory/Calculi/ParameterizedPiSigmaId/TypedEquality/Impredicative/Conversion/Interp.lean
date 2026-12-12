@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Reading
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Carriers
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Reading
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Carriers
 
 /-!
 # The interpretation of the conversion model
@@ -36,6 +38,8 @@ Read clause by clause, the interpretation realizes
 Nothing of model SN is copied: every statement is the value side's, read at the
 value model of the conversion model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

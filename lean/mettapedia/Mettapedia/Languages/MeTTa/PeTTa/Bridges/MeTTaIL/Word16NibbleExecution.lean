@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! The shared hexadecimal helper's actual source rows encode and decode
 all sixteen nibbles. Invalid constructors remain a separate refusal case.
@@ -16,7 +44,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit OCamlControllerSource
 
-def nibble (digit : Nat) : Term := .application "PApp" [.string ("R16Nibble" ++ toString digit), .symbol "LNil"]
+@[expose] def nibble (digit : Nat) : Term := .application "PApp" [.string ("R16Nibble" ++ toString digit), .symbol "LNil"]
 
 private theorem nibble_selected (digit : Fin 16) :
     ((List.range 16).map (fun d => SpaceSemantics.Equation.mk "gslt:word16:nibble"
@@ -112,3 +140,5 @@ theorem bad_nibble_returns (state : State) :
 #print axioms bad_nibble_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.Word16NibbleExecution
+
+end

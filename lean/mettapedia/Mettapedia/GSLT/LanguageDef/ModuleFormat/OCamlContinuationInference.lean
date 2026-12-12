@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
-import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
 
 /-! The authored argument, cons, Boolean and match continuations share one
 capture shape. Their closed source payload never contributes an address.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

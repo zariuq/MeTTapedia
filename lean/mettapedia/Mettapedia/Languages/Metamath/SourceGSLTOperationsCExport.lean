@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.SourceGSLTOperations
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTOperations
 
 /-!
 # Export admitted Metamath source-operation bindings as a dense C program
@@ -8,6 +10,9 @@ streaming transaction APIs.  Numeric operation and field identities are
 derived from the validated source-operation presentation; native code does
 not select behavior by production-name convention.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTOperationsCExport
 
@@ -80,26 +85,26 @@ theorem role_indices_in_bounds :
     ∀ role ∈ allFoldRoles, roleIndex role < allFoldRoles.length := by
   decide
 
-private def cString (value : String) : String :=
+def cString (value : String) : String :=
   "\"" ++ value ++ "\""
 
-private def uint32 (value : Nat) : String :=
+def uint32 (value : Nat) : String :=
   s!"UINT32_C({value})"
 
-private def renderRole (role : FoldRole) : String :=
+def renderCHeaderRole (role : FoldRole) : String :=
   "    " ++ cString role.atom
 
-private def renderCardinality : FieldCardinality → String × String
+def renderCardinality : FieldCardinality → String × String
   | .exactlyOne => (uint32 1, uint32 1)
   | .oneOrMore => (uint32 1, "CETTA_STATEMENT_UNBOUNDED")
   | .zeroOrMore => (uint32 0, "CETTA_STATEMENT_UNBOUNDED")
 
-private def renderField (field : FieldPlan) : String :=
+def renderField (field : FieldPlan) : String :=
   let bounds := renderCardinality field.cardinality
   "    { " ++ uint32 (roleIndex field.role) ++ ", " ++ bounds.1 ++
     ", " ++ bounds.2 ++ " }"
 
-private def renderOperations : List OperationPlan → Nat → List String
+def renderOperations : List OperationPlan → Nat → List String
   | [], _ => []
   | plan :: rest, firstField =>
       let row :=
@@ -109,7 +114,7 @@ private def renderOperations : List OperationPlan → Nat → List String
           ", " ++ uint32 plan.fields.length ++ " }"
       row :: renderOperations rest (firstField + plan.fields.length)
 
-private def renderArray (rows : List String) : String :=
+def renderArray (rows : List String) : String :=
   String.intercalate ",\n" rows
 
 def renderedCHeader : String :=
@@ -120,7 +125,7 @@ def renderedCHeader : String :=
   "#include <stdint.h>\n" ++
   "#include \"statement_program.h\"\n\n" ++
   "static const char *const cetta_metamath_source_roles_v1[] = {\n" ++
-  renderArray (allFoldRoles.map renderRole) ++ "\n};\n\n" ++
+  renderArray (allFoldRoles.map renderCHeaderRole) ++ "\n};\n\n" ++
   "static const CettaStatementFieldPlan " ++
   "cetta_metamath_source_fields_v1[] = {\n" ++
   renderArray (fields.map renderField) ++ "\n};\n\n" ++

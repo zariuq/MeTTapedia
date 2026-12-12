@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeLift
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeLift
 
 /-! # Constructing the actual native beta answer
 
@@ -7,6 +9,9 @@ including an index below, at or above the binder being eliminated. At the
 binder the argument is lifted to its insertion depth. The public beta clause
 reuses that result in either declared application layout.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.DemandReplay
 open Mettapedia.OSLF.MeTTaIL Syntax Substitution ReferenceStep

@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BoundedLoadCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundedLoadCapture
+
+@[expose] public section
 
 /-!
 # Source-to-native load contracts at actual consumer sites
@@ -82,10 +86,10 @@ theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
 
 namespace Controls
 
-private noncomputable abbrev fixture := X86MemoryFieldLoad.entryFixture
-private noncomputable def fieldSite : ProgramCapture.Program × ProgramCapture.Span := sites[8]'(by rw [site_count];decide)
-private def fieldInstruction : Instruction := ⟨true,6,1,0,⟨8,by decide⟩,330,by decide,by decide,by decide⟩
-private def fieldValue : Word := 0x80000001000000ff
+noncomputable abbrev fixture := X86MemoryFieldLoad.entryFixture
+noncomputable def fieldSite : ProgramCapture.Program × ProgramCapture.Span := sites[8]'(by rw [site_count];decide)
+def fieldInstruction : Instruction := ⟨true,6,1,0,⟨8,by decide⟩,330,by decide,by decide,by decide⟩
+def fieldValue : Word := 0x80000001000000ff
 
 theorem field_is_captured : fieldSite ∈ sites := List.getElem_mem (by rw [site_count];decide)
 theorem field_decoded : decode? fieldSite.1 fieldSite.2 = some fieldInstruction := by kernel_reflexivity
@@ -158,3 +162,5 @@ end Controls
 #print axioms Controls.actual_field_site
 #print axioms Controls.truncated_field_refused
 end Mettapedia.Machines.TIsa.X86BoundedLoadSites
+
+end

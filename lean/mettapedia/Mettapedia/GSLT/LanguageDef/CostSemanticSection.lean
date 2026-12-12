@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticRelation
 
 /-!
 # Exact sections on retained semantic Cost syntax
@@ -7,6 +9,9 @@ Semantic Cost elaborations normalize in place.  The induced least structural
 equivalence is characterized exactly by equality of complete proof-relevant
 normal forms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

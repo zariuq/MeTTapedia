@@ -1,11 +1,33 @@
-import Mettapedia.GSLT.Compilation.SharedPortReceipts
-import Mettapedia.GSLT.Compilation.SharedIndexedPorts
-import Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls
-import Mettapedia.GSLT.Control.EvaluationObservationControls
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.SharedPortReceipts
+public import Mettapedia.GSLT.Compilation.SharedIndexedPorts
+public import Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public meta import Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Compilation.SharedPortReceipts
+public meta import Mettapedia.GSLT.Compilation.SharedIndexedPorts
+public meta import Mettapedia.GSLT.Control.EvaluationObservationControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+-- kernel decide of the shared-port batch reaches these upstream bodies (hash-map memo, string order, Nat.repr, Nat.land, min/max factories)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Std.Data.DHashMap.Basic
+-- kernel decide of the shared-port batch also reaches the hash-map internals
+import all Init.Data.Nat.Power2.Basic
+import all Init.Prelude
+import all Std.Data.DHashMap.Internal.AssocList.Basic
+import all Std.Data.DHashMap.Internal.Index
 
 /-! # Shared nodes with different permissions, witnesses and provider revisions -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -16,19 +38,26 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open Control.QueryOccurrences (Fact Call provider)
 open EvaluationMetagraphValues (tag tree term?)
 open Control.AuthoredEvaluation.Examples (node)
-open private eagerAnd scan from Mettapedia.GSLT.Control.EvaluationObservationControls
-open private model lang facts from Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation (eagerAnd scan)
+open Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls (model lang facts)
 
-private def both (left right : Pattern) := Pattern.apply "And" [left,right]
-private def loop := node "Loop"
-private def off_ := node "False"
-private def boom := node "Boom"
-private def start := node "Start"
-private def vals := [tree loop,tree off_,tree (both off_ loop),tree (both loop loop),tree start]
-private def heap : Heap := [.node (tag "Loop") [],.node (tag "False") [],.node (tag "And") [1,0],
+protected def both (left right : Pattern) := Pattern.apply "And" [left,right]
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (both)
+protected def loop := node "Loop"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (loop)
+protected def off_ := node "False"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (off_)
+protected def boom := node "Boom"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (boom)
+protected def start := node "Start"
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (start)
+protected def vals := [tree loop,tree off_,tree (both off_ loop),tree (both loop loop),tree start]
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (vals)
+protected def heap : Heap := [.node (tag "Loop") [],.node (tag "False") [],.node (tag "And") [1,0],
   .node (tag "And") [0,0],.node (tag "Start") []]
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (heap)
 
-private def world : World Nat where
+protected def world : World Nat where
   heap := heap
   values := vals
   layout := ((((Layout.empty.push (r := .node (tag "Loop") []) (v := tree loop) rfl).push
@@ -37,17 +66,20 @@ private def world : World Nat where
     (r := .node (tag "Start") []) (v := tree start) rfl
   roots := ⟨{0,1,2,3,4},fun o => if o = 0 then 2 else if o = 1 then 3 else 4⟩
   valid := by intro o _; dsimp [vals]; split <;> (try split) <;> decide
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (world)
 
 theorem physical_alias :
     follow? world.heap (world.roots.target 0) [1] = some 0 ∧
     follow? world.heap (world.roots.target 1) [0] = some 0 ∧
     follow? world.heap (world.roots.target 1) [1] = some 0 := by decide +kernel
 
-private def sharedRequests : List (Nat × Path) := [(0,[1]),(1,[1]),(1,[0]),(0,[1])]
-private def armReads :=
+protected def sharedRequests : List (Nat × Path) := [(0,[1]),(1,[1]),(1,[0]),(0,[1])]
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (sharedRequests)
+protected def armReads :=
   let cache := Memo.empty (candidates eagerAnd.language RelationEnv.empty) world.values
   let (out,after) := batch eagerAnd world sharedRequests cache
   (out.map (fun (e : (Nat × Path) × Witness × Tree) => (e.1,term? e.2.2)),after.entries.size)
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (armReads)
 
 /-- The three physical ports alias the very same node. The same candidate
 changes a different enclosing value at each allowed occurrence. -/
@@ -66,8 +98,10 @@ private def duplicated :=
 #guard duplicated = ([(2,some 0,some (node "Spin")),(2,some 1,some (node "Answer")),(2,some 2,some (node "Answer")),
   (3,some 0,some (node "Spin")),(3,some 1,some (node "Answer")),(3,some 2,some (node "Answer"))],1)
 
-private def unrelated : Fact := ⟨"other",[node "Red"]⟩
-private def receipt (rows : List Fact) := Receipt.capture (provider rows) lang 1 start
+protected def unrelated : Fact := ⟨"other",[node "Red"]⟩
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (unrelated)
+protected def receipt (rows : List Fact) := Receipt.capture (provider rows) lang 1 start
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (receipt)
 
 /-- Adding an unrelated fact retains the ordered ordinary answers.
 An empty read, a duplicate removed from a table and a reordering of
@@ -98,7 +132,8 @@ theorem handle_reused_in_other_arena :
     (candidates lang env (tree start)).length = 3 ∧ (candidates lang env (tree loop)).isEmpty = true := by
   decide +kernel
 
-private def calls (_ : Nat) : List Call := [("sample",[.fvar "c"])]
+protected def calls (_ : Nat) : List Call := [("sample",[.fvar "c"])]
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (calls)
 /-- A new trailing unrelated fact leaves the existing positions intact.
 Prepending that same fact changes the indexed observer's answer. -/
 theorem ordinal_checks :
@@ -113,10 +148,11 @@ private def moveIndexed (new_ : List Fact) :=
 #guard moveIndexed (unrelated::facts) = none
 #guard moveIndexed (facts ++ [unrelated]) = some [[0,0],[0,1],[0,2]]
 
-private def indexed (rows : List Fact) :=
+protected def indexed (rows : List Fact) :=
   let c := Memo.empty (indexedCandidates rows lang calls) world.values
   let (word,final_) := batch model world [(2,[]),(3,[])] c
   (word.map (fun (e : (Nat × Path) × FactWitness × Tree) => (e.1.1,e.2.1.1)),final_.entries.size)
+open Mettapedia.GSLT.Compilation.PositionedEvaluation.SharedControls (indexed)
 
 private def indexedWord (rows : List Fact) :=
   let here := replaceResults (tree start) [] (indexedCandidates rows lang calls (tree start))

@@ -1,9 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Normalization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.Qualified
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.ListFunction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.ValueType
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.QualifiedControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Spines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Normalization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.Qualified
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.ListFunction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.ValueType
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.QualifiedControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Spines
+import all Init.Prelude
 
 /-!
 # The hypotheses of the answer theorems, across the qualified packages of the tree
@@ -39,6 +42,9 @@ module says which packages meet which hypothesis.
   related to itself (`qualified_heads_reflexive`), so there the answers of the full reduction are exactly
   the answers without heads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -340,7 +346,7 @@ theorem executable_recursive : RecursiveFields ExecutableModel.ctors := by
   rcases mem with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> simp
 
 /-- The sort of sets is a rigid constant. -/
-theorem set_rigid : (ExecutableModel.setting fun _ => 0).roles ExecutableModel.setN = .rigid := rfl
+theorem set_rigid : (ExecutableModel.setting fun _ => 0).roles ExecutableModel.setN = .rigid := by rfl
 
 /-- The sort of sets is typed at `U₀`. -/
 theorem set_typed :

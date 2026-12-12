@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.StatementMachine
+module
+
+public import Mettapedia.Languages.C11.StatementMachine
 
 /-!
 # Finite source histories and actual statement-machine endpoints
@@ -10,6 +12,9 @@ a source history with exactly one source transition per consumed machine tick.
 Visible events remain ordered occurrences, including expression boundaries
 and loop iterations. These finite laws do not imply program termination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

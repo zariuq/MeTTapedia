@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+
+@[expose] public section
 
 /-!
 # Function and chain frames on a raw activation
@@ -607,3 +611,5 @@ theorem complete_noninstruction (caller : Atom) {value : Value} (terminal : embe
 #print axioms wrapper_input_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
+
+end

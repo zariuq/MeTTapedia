@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyERM
-import Mettapedia.Computability.PNP.ExactABTargetInterface
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyERM
+public import Mettapedia.Computability.PNP.ExactABTargetInterface
 
 /-!
 # P vs NP grassroots: ERM over exact raw `(a, b)` feature classes
@@ -10,6 +12,8 @@ affine-feature and sparse-threshold classes.
 Since the local hypothesis class is already fixed, the ERM-selected code is the
 route witness directly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

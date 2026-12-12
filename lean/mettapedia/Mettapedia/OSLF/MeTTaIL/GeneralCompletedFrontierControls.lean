@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralCompletedExecutionProfile
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralCompletedExecutionProfile
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
 
 /-!
 # Completed conditional-equation occurrence controls
@@ -9,6 +11,9 @@ actual generic completion algorithm. Its checked certificate places both
 distinct authored origins in one real finite execution. Duplicate provider
 rows remain equation evidence rather than additional physical events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

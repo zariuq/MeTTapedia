@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.SkewLayoutCost
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.SkewLayoutCost
 
 /-!
 # Controls for the skew layout
@@ -21,6 +23,8 @@ which the skew ranks forbid, makes the lookup of its last element linear in
 its length (`chain_lookup_linear`, `chain_invalid`); so does an unbounded chain
 of deltas (`deltas_lookup_linear`, `deltas_invalid`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

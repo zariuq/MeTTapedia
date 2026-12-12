@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
+module
+
+public import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
 
 /-!
 # Dyadic division: exponent-shift and rounding controls
@@ -13,6 +15,8 @@ The positive controls below independently compare the repaired integer code
 with real division.  They cover formerly truncated exponent shifts, a negative
 dividend rounded down, and inputs with nontrivial denominators.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

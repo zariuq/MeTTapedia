@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentAbstractionComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentSumSections
-import Mettapedia.TypeTheory.CwfYonedaComparisonControls
-import Mettapedia.TypeTheory.CwfYonedaEmptyProductControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentAbstractionComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDependentSumSections
+public import Mettapedia.TypeTheory.CwfYonedaComparisonControls
+public import Mettapedia.TypeTheory.CwfYonedaEmptyProductControls
 
 /-!
 # Generated dependent former and abstraction controls
@@ -15,6 +17,9 @@ The imported controls additionally separate present-only observations from
 future functions and exhibit the failure of complete source recovery when
 the source function presentation lacks eta.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

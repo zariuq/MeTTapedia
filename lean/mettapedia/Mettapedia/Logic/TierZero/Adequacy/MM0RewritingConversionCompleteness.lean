@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingCatalog
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingCatalog
 
 /-!
 # Every independent MM0 conversion has an actual guarded rewriting run
@@ -7,6 +9,9 @@ The construction assembles ordinary request packets and process firings. Each
 subderivation leaves its conversion facts available to its parent. Ordered
 argument conversions use the same finite shared-read list as congruence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

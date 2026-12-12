@@ -1,11 +1,16 @@
-import Mettapedia.Ownership.InterfaceRefinement
-import Mettapedia.Ownership.Controls.Admission
+module
+
+public import Mettapedia.Ownership.InterfaceRefinement
+public import Mettapedia.Ownership.Controls.Admission
 
 /-!
 # Controls: interface refinement
 
 Examples admitted and refused, and the axiom audit of the named theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,8 +20,8 @@ open Mettapedia.Machines.CMemory.Borrowing
 
 namespace Controls
 
-private def required : Signature := ⟨[.borrowed 8 false], false, .borrowed 0 0 8 false false, [], []⟩
-private def optional : Signature := { required with result := .borrowed 0 0 8 false true }
+def required : Signature := ⟨[.borrowed 8 false], false, .borrowed 0 0 8 false false, [], []⟩
+def optional : Signature := { required with result := .borrowed 0 0 8 false true }
 
 theorem nonnull_implements_nullable : signatureRefines required optional = true := by decide
 theorem nullable_does_not_implement_nonnull : signatureRefines optional required = false := by decide

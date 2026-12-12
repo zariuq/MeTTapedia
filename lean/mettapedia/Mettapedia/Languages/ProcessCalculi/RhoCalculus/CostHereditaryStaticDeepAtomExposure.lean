@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
 
 /-!
 # Deep collapsing-atom exposure for hereditary rho Cost
@@ -9,6 +11,9 @@ depth.  This module generalizes the syntactic shell certificate from one
 Quote/Drop or one singleton parallel to an arbitrary finite nesting of those
 two collapsing forms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

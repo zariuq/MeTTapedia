@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeForward
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeForward
 
 /-!+# Full exponential reading of a weak native expression translation
 
@@ -8,6 +10,9 @@ evaluation and both inputs of the product inverse. The actual exchange and
 uncurry equations identify its complete value with the composite canonical
 comparison, rather than identifying independently selected objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

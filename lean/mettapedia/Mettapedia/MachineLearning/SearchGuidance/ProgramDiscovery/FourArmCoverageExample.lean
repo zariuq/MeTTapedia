@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 
 /-!
 # Exact six-program verifier-guidance fixture
@@ -8,6 +10,9 @@ programs pass the checker.  The other channels alter priorities, proposal
 mass, or submission order without receiving authority over the accepted
 ledger.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.VerifierGuidance
 namespace FourArmCoverageExample

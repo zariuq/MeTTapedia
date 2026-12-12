@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationNative
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationNative
 
 /-!
 # Complete base arrows under native normalization
@@ -7,6 +9,8 @@ Native normalization changes constructor choices while retaining base
 objects. Naturality of its actual comparison gives the entire base-arrow
 square, with the object readings made explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

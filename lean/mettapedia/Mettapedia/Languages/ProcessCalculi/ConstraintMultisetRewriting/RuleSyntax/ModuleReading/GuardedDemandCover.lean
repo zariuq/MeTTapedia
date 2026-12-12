@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.CoalescedGroundDemands
-import Mettapedia.Logic.LP.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.CoalescedGroundDemands
+public import Mettapedia.Logic.LP.Substitution
 
 /-!
 # Guard-aware sharing of symbolic demand
@@ -15,6 +17,9 @@ that inspect an answer's hidden derivation or effects are not domain
 restrictions; sharing a table for those requires retaining more than
 the call and public result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -89,16 +94,16 @@ theorem tagged_symbolic_cover_serves_client
 
 namespace GuardControls
 
-private abbrev BooleanConstants : LPSignature :=
+abbrev BooleanConstants : LPSignature :=
   ⟨Bool, Unit, Empty, Empty.elim, Empty, Empty.elim⟩
 
-private def target (which : Bool) : GuardedDemand BooleanConstants :=
+def target (which : Bool) : GuardedDemand BooleanConstants :=
   ⟨.const which, fun assignment => assignment () = .const which⟩
 
-private def general (required : Bool) : GuardedDemand BooleanConstants :=
+def general (required : Bool) : GuardedDemand BooleanConstants :=
   ⟨.var (), fun assignment => assignment () = .const required⟩
 
-private def chooseTag (chosen : Bool) : Subst BooleanConstants := fun _ => .const chosen
+def chooseTag (chosen : Bool) : Subst BooleanConstants := fun _ => .const chosen
 
 theorem matching_guard_has_a_specialization :
     Nonempty ((general true).Factors (target true)) :=

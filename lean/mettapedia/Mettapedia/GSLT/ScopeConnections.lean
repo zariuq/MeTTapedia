@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Scope.WorldModel
-import Mettapedia.GSLT.Scope.Simulation
-import Mettapedia.GSLT.Scope.RevisionWorkflow
-import Mettapedia.GSLT.Scope.Provenance
-import Mettapedia.Cybernetics.MindWorldBisimulation
-import Mettapedia.Cybernetics.MindWorldApproximation
+module
+
+public import Mettapedia.GSLT.Scope.WorldModel
+public import Mettapedia.GSLT.Scope.Simulation
+public import Mettapedia.GSLT.Scope.RevisionWorkflow
+public import Mettapedia.GSLT.Scope.Provenance
+public import Mettapedia.Cybernetics.MindWorldBisimulation
+public import Mettapedia.Cybernetics.MindWorldApproximation
 
 /-!
 # The scope algebra on existing connections
@@ -49,3 +51,5 @@ the library.
   squares give bounded defects on process arrows, and goal weighting can
   hide a defect.
 -/
+
+@[expose] public section

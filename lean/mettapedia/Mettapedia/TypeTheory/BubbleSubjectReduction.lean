@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.KnowledgeSubstitution
-import Mettapedia.TypeTheory.BubbleTypingAlgorithmic
+module
+
+public import Mettapedia.TypeTheory.KnowledgeSubstitution
+public import Mettapedia.TypeTheory.BubbleTypingAlgorithmic
 
 /-!
 # A term that computes keeps its type
@@ -29,6 +31,8 @@ it: the second control is a rule with one and not the other.
   type of numbers is stable under shifting (`Controls.zeroToNat_shiftStable`), and it sends the
   typed term `0 : nat` to `nat`, which is not typed at `nat`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

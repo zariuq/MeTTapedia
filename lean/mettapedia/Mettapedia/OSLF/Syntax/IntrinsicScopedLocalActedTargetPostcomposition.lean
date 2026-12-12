@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservationEquations
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservationEquations
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 
 /-!
 # Qualified postcomposition of operational interpretations
@@ -9,6 +11,9 @@ Finite products, the selected binding exponentials and event projection
 pullbacks survive postcomposition through their categorical preservation
 properties. The construction applies to all natural transformations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

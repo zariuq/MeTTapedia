@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCBoundedReplayControlMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCBoundedReplayControlMachine
 
 /-!
 # Complete bounded certificate-replay control for M0GC
@@ -22,6 +24,9 @@ optimized ABI, mutable target-addressed store, generated C/Pancake/Clight
 program, verified object code, OS, or hardware model.  Later backends must
 refine this machine without weakening its observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

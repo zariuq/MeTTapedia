@@ -14,8 +14,12 @@ Main exports: BindingRel, Bindings, Bindings.empty, Bindings.lookupVal, Bindings
   Bindings.removeVal, Bindings.hasLoop, Bindings.addValRaw, Bindings.addEqRaw
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Pretty
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Pretty
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

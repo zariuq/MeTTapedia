@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
 
 /-!
 # Resolved-wildcard provenance counterexample
@@ -13,6 +15,9 @@ result for `%Undefined%`. The source counterexamples below separate that
 rule from raw wildcard provenance. Runtime comparisons consume these
 independent facts downstream.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.WildcardProvenanceCounterexample
 
@@ -105,7 +110,7 @@ theorem corrected_spec_relation_rejects_nested_resolved_wildcard_conflict :
 
 /-! ## Ordinary `%Undefined%` remains bindable -/
 
-private def consistentUndefinedIncoming : TypeSubst :=
+def consistentUndefinedIncoming : TypeSubst :=
   [("y", Atom.undefinedType)]
 
 /-- Positive boundary: after provenance is checked on the raw atoms, an

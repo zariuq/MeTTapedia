@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.DependentChecking
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PathSystems
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.DependentChecking
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PathSystems
 
 /-!
 # Formation-preserving dependent steps through the front door
@@ -15,6 +17,9 @@ code, to the target, typed by its request (`certificateSystem`). The front door 
 - **the native type holds exactly when some certificate's system satisfies it** (`native_iff_frontDoor`), since every
   inhabitant has a certificate and every checked certificate is sound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

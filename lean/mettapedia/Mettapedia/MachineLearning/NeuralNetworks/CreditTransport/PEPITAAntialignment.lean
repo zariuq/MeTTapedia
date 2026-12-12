@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FeedbackAlignmentDegeneracy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FeedbackAlignmentDegeneracy
 
 /-!
 # Error-driven input modulation and antialignment
@@ -36,6 +38,8 @@ training dynamics or empirical efficacy.
 Source artifact SHA-256:
 `af65c31d19e2a03165dd3a9ba18f47ca0c749f41cd590deb84d30c505a544d92`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

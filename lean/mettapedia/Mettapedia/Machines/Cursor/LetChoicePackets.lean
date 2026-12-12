@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
 
 /-!
 # A transform branch retains its computed let choice
@@ -14,6 +16,8 @@ phase can use it at its declared evaluation boundary. Occurrence ordinals
 here distinguish the model's results; the counter-erasure law does not require
 a native implementation to allocate an extra identifier for each result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

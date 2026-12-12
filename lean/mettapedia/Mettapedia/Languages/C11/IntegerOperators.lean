@@ -1,6 +1,9 @@
-import Mettapedia.Languages.C11.IntegerScalar
-import Mettapedia.Languages.C11.IntegerBits
-import Mathlib.Data.Nat.Bitwise
+module
+
+public import Mettapedia.Languages.C11.IntegerScalar
+public import Mettapedia.Languages.C11.IntegerBits
+public import Mathlib.Data.Nat.Bitwise
+import all Init.Data.Nat.Bitwise.Basic
 
 /-!
 # C11 promoted integer operators
@@ -17,6 +20,9 @@ retains noncanonical normal negative zeros. Padding, operand evaluation,
 sequencing, plain-char/enum/bit-field elaboration and compiler correspondence
 remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

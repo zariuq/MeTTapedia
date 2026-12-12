@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
-import Mettapedia.PLN.Comparisons.ErrorCharacterization
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
-import Mettapedia.ProbabilityTheory.FiniteEventMass
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
+public import Mettapedia.PLN.Comparisons.ErrorCharacterization
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
 
 /-!
 # Query error from dependence and compatible joint information
@@ -12,6 +14,8 @@ distance is attained by a compatible allocation, so the bound is sharp for the
 information retained in the five deduction inputs. No screening assumption is
 needed. More joint information may narrow the interval further.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons.ScreeningErrorBounds
 

@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfLexicalInhabitation
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfLexicalInhabitation
+import all Init.Data.Repr
+import all Init.Data.Int.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Authored lexical-matcher inhabitation in contextual execution
@@ -14,6 +20,9 @@ including unvalidated ones. Equivalence with nonemptiness separately requires
 valid, strictly increasing Unicode scalars. This is not malformed-input
 admission, a physical integer implementation, or generated PeTTa adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfLexicalMatcherSourceExecution
 
@@ -126,7 +135,7 @@ theorem provider_source_admitted :
 
 def scalar (value : Nat) : SExpr := .atom (toString value)
 
-theorem natural_integer_spelling (value : Nat) : toString (value : Int) = toString value := rfl
+theorem natural_integer_spelling (value : Nat) : toString (value : Int) = toString value := by rfl
 
 private theorem tuples_less (left right : Nat) :
     relations.tuples "ground-integer-less" [encode (scalar left), encode (scalar right)] =

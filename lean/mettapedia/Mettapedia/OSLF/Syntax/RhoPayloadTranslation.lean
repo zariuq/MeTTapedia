@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
 
 /-!
 # Authored rho processes in the payload presentation
@@ -20,6 +22,9 @@ The translation is parameterised by an environment giving the process
 received at each bound index. Under an input the environment is extended by
 the new variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

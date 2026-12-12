@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
 
 /-!
 # Uninterpreted versions on an admitted domain
@@ -9,6 +11,9 @@ domain explicit, requiring calls to remain inside it. Clients derive these
 local obligations from source analysis and a tested entry gate; they need not
 make false global claims about every well-typed call.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

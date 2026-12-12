@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.BiformObserverControl
-import Mettapedia.GSLT.LanguageDef.BiformTheoryCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformObserverControl
+public import Mettapedia.GSLT.LanguageDef.BiformTheoryCanary
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

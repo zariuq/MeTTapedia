@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
 
 /-!
 # Chosen reduction observations of authored operational models
@@ -8,6 +10,8 @@ event endpoints are three different structures. A chosen mono and a factor
 through it need no image construction. Exactness becomes available when the
 target has images; maps of observations need not reflect reductions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

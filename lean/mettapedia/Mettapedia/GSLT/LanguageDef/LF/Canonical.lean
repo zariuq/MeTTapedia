@@ -15,8 +15,11 @@ instantiation, which contracts it while constructing the result.
 Its scope is the typed action skeleton after simple erasure.  It is not a
 normalizer or authentication route for dependent DTTBench source witnesses.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.LF.Profiles
+public import Mettapedia.GSLT.LanguageDef.LF.Profiles
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFCanonical
 

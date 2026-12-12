@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedQuotientValuesSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedQuotientControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConversionQuotientControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedQuotientValuesSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedQuotientControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConversionQuotientControls
 
 /-!
 # Actual typed eta readouts at a supplied dependent function
@@ -14,6 +16,9 @@ The set model remains conditional on the explicit cofinal-inaccessibles
 hypothesis. Formation, Church--Rosser and annotation lifting are supplied
 by the independently earned tower results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

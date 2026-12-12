@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalRefinement
 
 /-!
 # Eager elimination of exhausted host nodes
@@ -43,6 +45,8 @@ prefix law of `machines_query_answers` still holds, answer for answer.
 and dropping it loses the answers it would yield
 (`HostGoalOrderControls.rash_runs`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

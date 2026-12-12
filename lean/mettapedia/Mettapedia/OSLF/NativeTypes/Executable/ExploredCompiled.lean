@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Executable.Explored
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
-import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.Explored
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
 
 /-!
 # Exact verdicts on the explorer of a compiled language
@@ -20,6 +22,9 @@ Two uses:
   states is the obligation that the abstraction loses no answer; the good states are typically the
   well-sorted ones, which every firing produces (`Receipt.target_sorted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

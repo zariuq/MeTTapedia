@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SpatialExecution
-import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceSpatial
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SpatialExecution
+public import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceSpatial
 
 /-!
 # Source meaning of the emitted spatial checker
@@ -10,6 +12,9 @@ every specified answer occurrence. The source answer list is supplied by the
 source semantics; this module does not certify arbitrary runtime matchers or
 untrusted serialized cursors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,13 +44,13 @@ theorem eventually_public_positive_iff (before : Effects.State) (session : Execu
         (BagModel.encode session.bag) :=
   (eventually_positive_iff before session).trans (Instances.SpatialBag.meaning_at_bag _ _).symm
 
-private theorem packet_admitted (expected : List Pattern) :
+theorem packet_admitted (expected : List Pattern) :
     Execution.admitted (BagModel.packet expected) = true := by
   induction expected with
   | nil => rfl
   | cons value rest ih => simpa [BagModel.packet, Execution.admitted] using ih
 
-private theorem atLeast_admitted (value : Pattern) (count : Nat) :
+theorem atLeast_admitted (value : Pattern) (count : Nat) :
     Execution.admitted (BagModel.atLeast value count) = true := by
   induction count with
   | zero => rfl

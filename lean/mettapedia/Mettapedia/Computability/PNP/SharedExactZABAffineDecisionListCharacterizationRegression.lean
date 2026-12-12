@@ -1,7 +1,11 @@
-import Mettapedia.Computability.PNP.CanonicalABTargetRoute
-import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
-import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionActualInterface
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListCharacterization
+module
+
+public import Mettapedia.Computability.PNP.CanonicalABTargetRoute
+public import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABDecisionListStructuralObstructionActualInterface
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListCharacterization
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

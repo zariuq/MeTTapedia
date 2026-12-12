@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
 
 /-!
 # Runs of the reference Need machine that return to a stack bottom
@@ -22,6 +24,9 @@ such a run.
 * `Returns.seq_iff`: a run under an extra frame `f` is a run to `f` followed by
   the runs that pop `f`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

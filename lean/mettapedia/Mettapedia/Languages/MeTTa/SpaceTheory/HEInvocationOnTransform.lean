@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorkView
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorkView
 
 /-!
 # HE invocation and retained work on the Transform step
@@ -10,6 +12,9 @@ equation query, a captured work item, and the grounded host operation.
 It does not receive the enclosing stack or publication history. The
 rules append the new frames to that same underlying continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,14 +117,14 @@ theorem operation_exact (code : Presentation Context World) (env : WorldEnvironm
   · rintro ⟨reply, next, body, frames, allowed, planned, width, answer⟩
     exact ⟨s, r, w, c, reply, next, body, frames, rfl, rfl, allowed, planned, width, answer⟩
 
-private def varList (keys : List Nat) : List Tm := keys.map .var
-private def taken : Tm := pattern 7 (varList [0, 1, 2, 3, 4, 5])
+def varList (keys : List Nat) : List Tm := keys.map .var
+def taken : Tm := pattern 7 (varList [0, 1, 2, 3, 4, 5])
 
-private def made (s : Shape) : Tm :=
+def made (s : Shape) : Tm :=
   appTerm (.var 6)
     (([.var 7, .var 1, (varList s.slots).foldr appTerm (.var 2), .var 3, .var 4] : List Tm).foldr appTerm (.var 8))
 
-private def ask (s : Shape) : Condition Nat Tm :=
+def ask (s : Shape) : Condition Nat Tm :=
   { name := s.port, arguments := varList [0, 1, 5],
     value := (varList (6 :: 7 :: 8 :: s.slots)).foldr appTerm (symTerm 0) }
 

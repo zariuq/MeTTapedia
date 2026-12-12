@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnInvocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnInvocation
 
 /-!
 # Owned surface handlers preserve computed compound-return marks
@@ -7,6 +9,9 @@ The real sequence, case and query handlers provide their reached controls,
 records and frontiers. Local source compound laws and frame refinement earn
 the obligations on those controls; the mark update remains the shared one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

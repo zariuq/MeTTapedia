@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocated
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflUniformNames
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocated
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocated
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflUniformNames
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflUniformNames
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Packing a child at the name frame
 
@@ -27,6 +31,9 @@ That every row of the child is cooled before the close is the close's absence gu
 (`ReflLocated.Controls.close_root_fires`, `close_root_waits`). That the rows are the reduct's components is
 the REFL correspondence's business.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,14 +112,13 @@ theorem psubst_cooled (σ : PSubst) (acc : Pattern) (rows : List Pattern) :
 
 /-! ## Cooling at the name frame -/
 
-theorem cool_mem : cool ∈ located :=
-  Or.inl (Or.inr (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _))))
+theorem cool_mem : cool ∈ located := ⟨_, ReflLocated.coolOccurrence.2⟩
 
 variable {O : Type*}
 
 /-- The cooling firing at the name frame: take the token `d` and the row `r`, make the token `d'`. -/
 def coolAt (ρ : PSubst) (d r d' : O) : Firing O QNE located PUnit.unit :=
-  ⟨cool, cool_mem, PUnit.unit, ρ, ⟨[d, r], [], [d']⟩, []⟩
+  ⟨cool, ReflLocated.coolOccurrence, PUnit.unit, ρ, ⟨[d, r], [], [d']⟩, []⟩
 
 theorem coolAt_information (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst) (d r d' : O) :
     (coolAt ρ d r d').information QN (embed label C) =
@@ -125,7 +131,7 @@ theorem coolAt_label [DecidableEq O] (label : O → Pattern) (C : Configuration 
     (d r d' : O) :
     ((coolAt ρ d r d').result QN (embed label C)).label d' = psubst ρ (doneTok locL locM (par accC leftPart)) := by
   show (if d' = d' then psubst ρ (doneTok locL locM (par accC leftPart)) else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem psubst_doneTok (σ : PSubst) (l m c : Pattern) :
     psubst σ (doneTok l m c) = doneTok (psubst σ l) (psubst σ m) (psubst σ c) := by

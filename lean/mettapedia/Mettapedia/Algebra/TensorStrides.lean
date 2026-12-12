@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.TensorShape
+module
+
+public import Mettapedia.Algebra.TensorShape
 
 /-!
 # Coordinate bounds for signed strided tensor views
@@ -12,6 +14,8 @@ Addresses are measured in scalar cells. Native byte alignment, complete-cell
 capacity, pointer validity and integer/shape representation remain separate
 obligations unless an explicit checked-word law states otherwise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Algebra.TensorStrides

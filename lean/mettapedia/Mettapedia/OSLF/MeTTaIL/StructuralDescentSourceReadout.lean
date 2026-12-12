@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredPlans
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredOrigins
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentBindingMetadata
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredPlans
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredOrigins
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentBindingMetadata
 
 /-!
 # Complete receipt comparison with original scoped source declarations
@@ -10,6 +12,9 @@ with omitted root binding annotations, the premise-free comparison uses the
 original source schemas, grammar, typed captures and exact RHS instance.
 It does not equate the annotated runtime language with the original source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

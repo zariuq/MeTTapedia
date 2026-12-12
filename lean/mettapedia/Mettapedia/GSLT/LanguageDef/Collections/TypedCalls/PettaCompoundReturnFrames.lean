@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnFrames
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnState
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnFrames
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnState
 
 /-!
 # Compound return obligations in actual typed caller frames
@@ -10,6 +12,9 @@ view. Source steps refine its record; actual typed row entry captures the
 pending return before changing the active destination. The input pattern is
 not replaced by a variable or a precomputed body result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

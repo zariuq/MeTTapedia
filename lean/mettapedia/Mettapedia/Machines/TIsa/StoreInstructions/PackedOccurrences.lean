@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.Execution
-import Mettapedia.Machines.TIsa.X86PlacedQwordLoad
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.Execution
+public import Mettapedia.Machines.TIsa.X86PlacedQwordLoad
 
 /-!
 # Word layout for an occurrence store
@@ -11,6 +13,9 @@ wrapping a counter or claiming to encode a value without a code.
 The published count is a word; the checked x86 load of that word
 implements SIZE.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -202,8 +207,8 @@ theorem lower_size_x86 {store : Store V} {packed : Layout} (formed : pack codes 
 
 namespace Examples
 
-private def words : Codes Word := ⟨some, some, fun h => by cases h; rfl⟩
-private def two : Store Word := ⟨[(0, 42), (1, 42)], 2⟩
+def words : Codes Word := ⟨some, some, fun h => by cases h; rfl⟩
+def two : Store Word := ⟨[(0, 42), (1, 42)], 2⟩
 
 theorem equal_values_keep_two_occurrences :
     (pack words two).map (fun memory => memory.occurrences.toList) = some [(0, 42), (1, 42)] := by

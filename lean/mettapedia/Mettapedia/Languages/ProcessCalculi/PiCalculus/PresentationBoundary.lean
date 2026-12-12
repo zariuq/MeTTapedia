@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
 
 /-!
 # Boundaries of the named and authored pi presentations
@@ -19,6 +21,9 @@ uses structural congruence, so its unit-reduced endpoint need not be a raw
 engine endpoint. The last controls expose this representation boundary;
 they do not assert failure of a modulo-equations comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

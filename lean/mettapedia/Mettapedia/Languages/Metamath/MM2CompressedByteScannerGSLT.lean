@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.Languages.Metamath.MM2CompressedProofByteSemanticsBridge
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.Languages.Metamath.MM2CompressedProofByteSemanticsBridge
 
 /-!
 # Incremental Appendix-B byte scanner as a GSLT transformation
@@ -17,6 +19,9 @@ This module establishes the GSLT-level classifier route and its exact row
 observations; the later theorem that those rows fire in an assembled reflective
 MM2 program remains a separate execution seam.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

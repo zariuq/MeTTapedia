@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConversionRecipes
+module
+
+public import Mettapedia.Logic.HOL.ConversionRecipes
 
 /-!
 # Beta-conversion recipes from the existing normal-order evaluator
@@ -8,6 +10,9 @@ actual redex positions form ordinary checked recipes under the beta-only
 policy, with no additional equation declarations. Comparing normal forms
 therefore produces explicit equality evidence rather than a trusted cast.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ConversionRecipes

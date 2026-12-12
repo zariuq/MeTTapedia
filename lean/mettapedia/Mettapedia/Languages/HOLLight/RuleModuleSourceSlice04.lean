@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 04 (Rows 243–334: `vsubst`, `inst`, `safe_mk_eq`, `split_eq`, `alphaorder`)

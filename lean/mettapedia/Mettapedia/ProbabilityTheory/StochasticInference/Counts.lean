@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Count evidence
@@ -8,6 +10,9 @@ When payloads are observations of the same declared experiment, the count
 view reads the active observations of that experiment. The resulting counts
 can use the existing PLN and NARS finite evidence interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

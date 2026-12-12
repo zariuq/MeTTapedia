@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalAskExclusion
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalAskExclusion
 
 /-!
 # Complete original-successor support and conditional get recovery
@@ -10,6 +12,8 @@ earned pure matched result excludes that competing original alternative;
 whole-family administrative get inversion then reads its exact coordinate.
 Purity is not inferred from a current observation or chosen decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

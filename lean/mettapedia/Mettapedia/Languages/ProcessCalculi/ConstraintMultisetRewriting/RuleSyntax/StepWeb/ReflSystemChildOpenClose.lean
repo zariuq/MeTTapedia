@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRootBag
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRootBag
 
 /-!
 # Non-root segment closers, `openChild`, `closeChild`, and solution extension across child steps
@@ -20,6 +22,9 @@ firing-level foundation (`openChild` and `closeChild`) of milestone P4 at the na
   `closeChildAt`, proves its universal absence guard waits for grandchild cooling, and extends
   solutions across every child rule so `FreeOnPats` persists across recursive `REFL` segments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -494,18 +499,17 @@ theorem rootCells_refl_comm_backward {label₀ label₂ label₄ : O → Pattern
 
 /-! ## Opening at a child (`openChildAt`) -/
 
-theorem openChild_mem : openChild ∈ located :=
-  Or.inr (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+theorem openChild_mem : openChild ∈ located := ⟨_, ReflLocated.openChildOccurrence.2⟩
 
 /-- Opening at a child `l`: read `reflection` (`x?(p) @ l`) and `parentToken` (`Pending(l, m)`);
 make `made₁` (`p @ Child(l, x, p)`) and `madeTok` (`Pending(Child(l, x, p), l)`). -/
 def openChildAt (ρ : PSubst) (reflection parentToken made₁ madeTok : O) :
     Firing O QNE located PUnit.unit :=
-  ⟨openChild, openChild_mem, PUnit.unit, ρ, ⟨[], [reflection, parentToken], [made₁, madeTok]⟩, []⟩
+  ⟨openChild, ReflLocated.openChildOccurrence, PUnit.unit, ρ, ⟨[], [reflection, parentToken], [made₁, madeTok]⟩, []⟩
 
 def openChildAtX (ρ : PSubst) (reflection parentToken made₁ madeTok : O) :
     Firing O E located PUnit.unit :=
-  ⟨openChild, openChild_mem, PUnit.unit, ρ, ⟨[], [reflection, parentToken], [made₁, madeTok]⟩, []⟩
+  ⟨openChild, ReflLocated.openChildOccurrence, PUnit.unit, ρ, ⟨[], [reflection, parentToken], [made₁, madeTok]⟩, []⟩
 
 omit [DecidableEq O] in
 theorem openChild_fresh_exists (label : O → Pattern) (C : Configuration Pattern O)
@@ -704,11 +708,11 @@ theorem openChild_reads (label : O → Pattern) (C : Configuration Pattern O)
     exact nameLaws_childLoc_iff.mpr ⟨lEq, chEq, pEq⟩
   have lbl₁ : (res label C (openChildAt ρ reflection parentToken made₁ madeTok)).label made₁ =
       psubst ρ (atLoc reflP (childLoc locL channelUnknown reflP)) := by
-    show (if made₁ = made₁ then _ else _) = _; rw [if_pos rfl]; rfl
+    show (if made₁ = made₁ then _ else _) = _; rw [ite_eq_left rfl]; rfl
   have lblT : (res label C (openChildAt ρ reflection parentToken made₁ madeTok)).label madeTok =
       psubst ρ (pendingTok (childLoc locL channelUnknown reflP) locL) := by
     show (if madeTok = made₁ then _ else if madeTok = madeTok then _ else _) = _
-    rw [if_neg (Ne.symm madeDistinct), if_pos rfl]; rfl
+    rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]; rfl
   rw [lbl₁, lblT]
   simp only [psubst_atLoc_any, psubst_pendingTok]
   exact ⟨info_known _ solvedInfo,
@@ -823,7 +827,7 @@ theorem openChild_extends (label : O → Pattern) (C : Configuration Pattern O)
 
 def closeChildAtX (ρ : PSubst) (reflection innerToken token made₁ madeTok : O) :
     Firing O E located PUnit.unit :=
-  ⟨closeChild, closeChild_mem, PUnit.unit, ρ,
+  ⟨closeChild, ReflLocated.closeChildOccurrence, PUnit.unit, ρ,
     ⟨[reflection, innerToken, token], [], [made₁, madeTok]⟩, []⟩
 
 omit [DecidableEq O] in
@@ -887,12 +891,12 @@ theorem closeChild_reads (label : O → Pattern) (C : Configuration Pattern O)
   have lbl₁ :
       (res label C (closeChildAt ρ reflection innerToken token made₁ madeTok)).label made₁ =
         psubst ρ (atLoc (pFor (tProc accC) channelUnknown pZero) locL) := by
-    show (if made₁ = made₁ then _ else _) = _; rw [if_pos rfl]; rfl
+    show (if made₁ = made₁ then _ else _) = _; rw [ite_eq_left rfl]; rfl
   have lblT :
       (res label C (closeChildAt ρ reflection innerToken token made₁ madeTok)).label madeTok =
         psubst ρ (doneTok locL locM pZero) := by
     show (if madeTok = made₁ then _ else if madeTok = madeTok then _ else _) = _
-    rw [if_neg (Ne.symm madeDistinct), if_pos rfl]; rfl
+    rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]; rfl
   rw [lbl₁, lblT]
   simp only [psubst_atLoc_any, psubst_pFor, psubst_tProc, psubst_pZero, psubst_doneTok]
   exact ⟨known,

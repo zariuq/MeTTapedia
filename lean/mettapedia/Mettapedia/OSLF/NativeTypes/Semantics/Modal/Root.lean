@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal
-import Mettapedia.OSLF.NativeTypes.Modal.NativeElimination
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeElimination
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

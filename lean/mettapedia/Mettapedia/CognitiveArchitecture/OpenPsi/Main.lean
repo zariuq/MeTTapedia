@@ -25,7 +25,11 @@ Imports all OpenPsi components based on actual sources:
 The PAD model is used by MicroPsi, NOT OpenPsi!
 -/
 
-import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
-import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
-import Mettapedia.CognitiveArchitecture.OpenPsi.ActionSelection
-import Mettapedia.CognitiveArchitecture.OpenPsi.MetaMoInstance
+module
+
+public import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
+public import Mettapedia.CognitiveArchitecture.OpenPsi.Basic
+public import Mettapedia.CognitiveArchitecture.OpenPsi.ActionSelection
+public import Mettapedia.CognitiveArchitecture.OpenPsi.MetaMoInstance
+
+@[expose] public section

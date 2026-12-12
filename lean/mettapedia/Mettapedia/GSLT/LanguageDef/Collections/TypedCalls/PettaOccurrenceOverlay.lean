@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
 
 /-!
 # Occurrence-wise typed-call overlay over the Destination source owner
@@ -16,6 +18,9 @@ law; its ordering and native reader remain separate qualification obligations.
 This is not a replacement body evaluator or an assertion of complete native
 PeTTa conformance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

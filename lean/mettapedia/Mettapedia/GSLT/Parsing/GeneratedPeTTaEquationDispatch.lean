@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
 
 /-!
 # Literal equation-head dispatch in existing generated source syntax
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
 The extraction and scan retain raw S-expressions, physical row identities,
 and every ordered matching occurrence. No equation body is evaluated here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaEquationDispatch
 

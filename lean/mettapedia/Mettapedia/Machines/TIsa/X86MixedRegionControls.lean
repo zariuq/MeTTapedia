@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86MixedRegion
+module
+
+public import Mettapedia.Machines.TIsa.X86MixedRegion
 
 /-!
 # Mixed region with initially absent destinations
@@ -7,6 +9,9 @@ A self-copy is elided, a live input is copied into an uninitialized physical
 destination, and the branch either skips arithmetic or initializes another
 destination with ADD. Source steps retain the zero-cost control transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,13 +104,13 @@ theorem success_source :
     Relation.ReflTransGen (Counted program) (Cells.encode keys (initial true),0) (Cells.encode keys afterAdd,6) :=
   (prefix_source true).tail add_source
 
-private noncomputable abbrev seed := X86BranchGate.Controls.entryFixture 6 0
+noncomputable abbrev seed := X86BranchGate.Controls.entryFixture 6 0
 private noncomputable abbrev seedOrigin := seed.2.toBasis
-private def cells : List (Nat × Byte) := (List.finRange emission.bytes.length).map (fun index =>
+def cells : List (Nat × Byte) := (List.finRange emission.bytes.length).map (fun index =>
   (4096 + index.val,emission.bytes[index.val]'index.isLt))
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
 
-private noncomputable def before (take : Bool) : State :=
+noncomputable def before (take : Bool) : State :=
   let regs := ((seed.1.regs.erase .r11).erase .rdx).erase .r14
   let native := { seed.1 with regs := regs, mem := Std.ExtHashMap.ofList cells }
   X86Move.putPointer (put native 6 (if take then (1#64) else (0#64))) (address 4096 0)

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
 
 /-!
 # Credit-mechanism telemetry
@@ -12,6 +14,8 @@ Raw-credit alignment is mechanism telemetry.  Finite task descent belongs to
 the transported direction together with a directional task model and a step
 budget; a counterexample below shows why these claims must not be conflated.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

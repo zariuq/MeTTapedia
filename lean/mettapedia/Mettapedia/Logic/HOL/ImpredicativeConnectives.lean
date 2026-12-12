@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
 
 /-!
 # Impredicative elimination of derived HOL connectives
@@ -16,6 +18,8 @@ These are the implication/quantifier encodings used by the Megalodon logical
 preamble. Equality is retained as supplied by the source signature; this module
 does not identify its primitive equality with a particular Leibniz definition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.ImpredicativeConnectives
 

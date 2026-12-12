@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialSubstitution
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialSubstitution
 
 /-!
 # Parameter-substitution controls for dependent polynomial induction
@@ -8,6 +10,8 @@ base. The base substitution is parity: it is nonconstant and identifies 0
 with 2. The comparisons therefore exercise a genuine parameter change rather
 than an identity substitution on a constant family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Ground closures may be bound in their ground form
@@ -31,6 +33,8 @@ CeTTa realizes this at the exclusive frame's local-slot write in `src/match.c`
 arena lifetime of the built atom to rollback order, remain realization
 obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,9 +108,9 @@ theorem groundBound_extends {σ τ : Subst} (grows : Extends τ σ)
 
 /-! ## The side conditions are necessary -/
 
-private def template : Atom := .expression [.symbol "f", .var "v"]
+def template : Atom := .expression [.symbol "f", .var "v"]
 
-private def bindV (value : Atom) : Subst :=
+def bindV (value : Atom) : Subst :=
   fun x => if x = "v" then some value else none
 
 /-- With `v` unbound the one-step instance is `(f v)`; binding `v` later

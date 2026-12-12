@@ -1,0 +1,8 @@
+; Receiver declarations for the two tested interfaces. An empty profile has
+; the shared structural rules. Each active law is an independently read atom.
+(theory lean-prop)
+(theory rocq-prop)
+(theory agda-default)
+(theory agda-without-K)
+(allows lean-prop (proof-irrelevance prop))
+(allows agda-default delete-reflexive-index)

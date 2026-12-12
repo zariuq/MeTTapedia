@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.Escrow
+module
+
+public import Mettapedia.GSLT.Coordination.Escrow
 
 /-!
 # Escrow rebalancing makes progress
@@ -29,6 +31,8 @@ below the request, and refusing the request is then correct, not starvation. Bet
 requests a round is a resource held by one requester; giving it to the oldest request first is the
 aging of `Liveness.FairLeaseService` and of `OccurrenceCommits.Liveness.PriorityRemedies`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

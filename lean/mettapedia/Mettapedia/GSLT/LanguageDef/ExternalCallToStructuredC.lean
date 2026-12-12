@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall
-import Mettapedia.GSLT.LanguageDef.StructuredCNTT
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall
+public import Mettapedia.GSLT.LanguageDef.StructuredCNTT
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Init.Data.Repr
 
 /-!
 # External-call programs lowered to StructuredC programs
@@ -13,77 +16,80 @@ visible target syntax rather than being hidden in a parallel implementation
 record.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredC
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.ArithmeticExtension.ExactInteger
 open Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
-private def identifier (name : String) : Pattern :=
+def identifier (name : String) : Pattern :=
   a "structured-c:identifier" [a name]
 
-private def functionName (name : String) : Pattern :=
+def functionName (name : String) : Pattern :=
   a "structured-c:function-name" [a name]
 
-private def externalName (name : String) : Pattern :=
+def externalName (name : String) : Pattern :=
   a "structured-c:external-name" [a name]
 
-private def namedType (name : String) : Pattern :=
+def namedType (name : String) : Pattern :=
   a "structured-c:type-named" [identifier name]
 
-private def pointerType (name : String) (isConst : Bool) : Pattern :=
+def pointerType (name : String) (isConst : Bool) : Pattern :=
   let base := namedType name
   let target := if isConst then a "structured-c:type-const" [base] else base
   a "structured-c:type-pointer" [target]
 
-private def variableExpression (name : String) : Pattern :=
+def variableExpression (name : String) : Pattern :=
   a "structured-c:expression-variable" [identifier name]
 
-private def symbol (name : String) : Pattern :=
+def symbol (name : String) : Pattern :=
   a "structured-c:expression-constant"
     [a "structured-c:value-symbol" [identifier name]]
 
-private def integer (value : Nat) : Pattern :=
+def integer (value : Nat) : Pattern :=
   a "structured-c:expression-constant"
     [a "structured-c:value-integer" [a (toString value)]]
 
-private def expressionList : List Pattern → Pattern
+def expressionList : List Pattern → Pattern
   | [] => a "structured-c:expressions-nil"
   | expression :: rest =>
       a "structured-c:expressions-cons" [expression, expressionList rest]
 
-private def call (name : String) (arguments : List Pattern) : Pattern :=
+def call (name : String) (arguments : List Pattern) : Pattern :=
   a "structured-c:expression-call"
     [externalName name, expressionList arguments]
 
-private def statements : List Pattern → Pattern
+def statements : List Pattern → Pattern
   | [] => a "structured-c:statements-nil"
   | statement :: rest =>
       a "structured-c:statements-cons" [statement, statements rest]
 
-private def effect (expression : Pattern) : Pattern :=
+def effect (expression : Pattern) : Pattern :=
   a "structured-c:effect" [expression]
 
-private def returnExpression (expression : Pattern) : Pattern :=
+def returnExpression (expression : Pattern) : Pattern :=
   a "structured-c:return" [expression]
 
-private def recordStep (programCounter : Nat) : Pattern :=
+def recordStep (programCounter : Nat) : Pattern :=
   effect (call "cetta_external_call_generated_record_step_v1"
     [variableExpression "receipt", integer programCounter])
 
-private def recordExternal (programCounter : Nat) : Pattern :=
+def recordExternal (programCounter : Nat) : Pattern :=
   effect (call "cetta_external_call_generated_record_external_v1"
     [variableExpression "receipt", integer programCounter, integer 0,
      variableExpression "external_status"])
 
-private def finish (outcome : String) : Pattern :=
+def finish (outcome : String) : Pattern :=
   call "cetta_external_call_generated_finish_v1"
     [variableExpression "receipt", symbol outcome]
 
-private def outcomeCases (valueProgramCounter : Nat) : Pattern :=
+def outcomeCases (valueProgramCounter : Nat) : Pattern :=
   let cases := [
     ("CETTA_EXTERNAL_CALL_GENERATED_EXTERNAL_VALUE_V1",
       "CETTA_EXTERNAL_CALL_GENERATED_VALUE_V1"),
@@ -102,7 +108,7 @@ private def outcomeCases (valueProgramCounter : Nat) : Pattern :=
         rest])
     (a "structured-c:cases-nil")
 
-private def guardedPrefix : List Pattern := [
+def guardedPrefix : List Pattern := [
   recordStep 0,
   a "structured-c:if" [
     call "cetta_external_call_exact_integer_is_zero_v1"
@@ -121,23 +127,23 @@ def generatedFunctionName : CoreOp → String
   | .trem => "cetta_generated_exact_integer_trem_v1"
   | .frem => "cetta_generated_exact_integer_frem_v1"
 
-private def parameter (name typeName : String)
+def parameter (name typeName : String)
     (pointer isConst : Bool) : Pattern :=
   a "structured-c:parameter" [identifier name,
     if pointer then pointerType typeName isConst else namedType typeName]
 
-private def parameterList : List Pattern → Pattern
+def parameterList : List Pattern → Pattern
   | [] => a "structured-c:parameters-nil"
   | item :: rest =>
       a "structured-c:parameters-cons" [item, parameterList rest]
 
-private def generatedParameters : Pattern := parameterList [
+def generatedParameters : Pattern := parameterList [
   parameter "first" "CettaExternalCallExactIntegerV1" true true,
   parameter "second" "CettaExternalCallExactIntegerV1" true true,
   parameter "output" "CettaExternalCallExactIntegerV1" true false,
   parameter "receipt" "CettaExternalCallGeneratedReceiptV1" true false]
 
-private def externalParameters : Pattern := parameterList [
+def externalParameters : Pattern := parameterList [
   parameter "first" "CettaExternalCallExactIntegerV1" true true,
   parameter "second" "CettaExternalCallExactIntegerV1" true true,
   parameter "output" "CettaExternalCallExactIntegerV1" true false]
@@ -187,17 +193,17 @@ def lowerExternalCallProgram? (program : Pattern) : Option Pattern :=
 def operations : List CoreOp :=
   [.add, .sub, .mul, .tquot, .fquot, .trem, .frem]
 
-private def externalDeclaration (operation : CoreOp) : Pattern :=
+def externalDeclaration (operation : CoreOp) : Pattern :=
   a "structured-c:external-function" [externalName (targetLinkName operation),
     namedType "CettaExternalCallGeneratedExternalV1", externalParameters]
 
-private def externalDeclarations : List Pattern → Pattern
+def externalDeclarations : List Pattern → Pattern
   | [] => a "structured-c:external-functions-nil"
   | item :: rest =>
       a "structured-c:external-functions-cons"
         [item, externalDeclarations rest]
 
-private def functions : List Pattern → Pattern
+def functions : List Pattern → Pattern
   | [] => a "structured-c:functions-nil"
   | item :: rest =>
       a "structured-c:functions-cons" [item, functions rest]

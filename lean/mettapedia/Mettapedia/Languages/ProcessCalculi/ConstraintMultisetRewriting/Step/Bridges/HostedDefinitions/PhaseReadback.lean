@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionPrefixes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionPrefixes
 
 /-! # Literal phase readback for arbitrary source equations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

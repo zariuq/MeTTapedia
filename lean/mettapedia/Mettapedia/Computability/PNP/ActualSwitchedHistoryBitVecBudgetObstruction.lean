@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryRouteReduction
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionFinalERM
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryRouteReduction
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionFinalERM
 
 /-!
 # PNP route obstruction: switched-history wrappers at manuscript bit budgets
@@ -17,6 +19,8 @@ if a concrete fielded switching instance is true and the actual switched family
 is still surjective, then neither the exact-visible nor the clocked wrapper can
 hold at that budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

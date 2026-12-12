@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReadExpressionLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReadExpressionLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
 
 /-! Live borrowed reads, effectful ordered slices, exact refusals, undefined storage and stored-type controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -442,7 +446,7 @@ theorem preparing_read_actual_lowering (scope : Scope) (supply : NativeIR.Supply
   cases array <;> simp only [preparedReadExpression, NativeLowering.expression?,
     NativeLowering.location?, NativeLowering.arguments?, inferExpr, inferLocation, inferExprList,
     lookupFunction, preparingInterface, preparedType, List.find?_cons, List.find?_nil, List.any_nil,
-    Bool.false_eq_true, if_false, if_true]
+    Bool.false_eq_true, ite_false, ite_true]
   all_goals rfl
 
 theorem preparing_read_child_instance (array : Bool)

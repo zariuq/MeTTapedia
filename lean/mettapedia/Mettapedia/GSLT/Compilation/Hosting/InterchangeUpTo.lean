@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedFiringDiamond
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.InterchangeControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointConsistencyControl
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedFiringDiamond
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.InterchangeControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointConsistencyControl
 
 /-!
 # Interchange up to an equivalence, and the addressed step
@@ -31,6 +33,9 @@ same solutions in every later frame. The order of told equations is not observed
   equations have no common solution (`Interchange.JointControl`). No square closes from their two ends, even up to
   `KnowledgeEquivalent`: firings with disjoint writes are not thereby interchangeable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

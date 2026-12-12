@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ObserverDetermination
+module
+
+public import Mettapedia.GSLT.Logic.ObserverDetermination
 
 /-!
 # Probe contexts as a dial on the observer class
@@ -19,6 +21,8 @@ equivalent for the class with no probes and separated once a probe that opens
 one of them is adjoined (`inert_constants_separated_by_probe`).  Labels are
 saturated throughout; no minimality of labels is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

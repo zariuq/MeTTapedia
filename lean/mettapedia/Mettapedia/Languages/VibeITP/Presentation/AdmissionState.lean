@@ -1,5 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
-import Mettapedia.Languages.VibeITP.Spec.ProtocolAdmission
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolAdmission
+
+@[expose] public section
 
 /-!
 # Resolved static Vibe declaration admission
@@ -181,3 +185,5 @@ def checkStatic (declarations : List Declaration) (witness : ProofWitness) (clai
   checkAdmitted initialAdmission declarations witness claimed
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission
+
+end

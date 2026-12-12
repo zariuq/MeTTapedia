@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseFrames
 
 /-!
 # A resolved clause's joint source problem is the actual firing problem
@@ -9,6 +11,8 @@ actor variables are distinct before compilation. Native preparation embeds
 the complete source problem into the current allocated declaration frame.
 This includes body equations and preserves the original caller equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

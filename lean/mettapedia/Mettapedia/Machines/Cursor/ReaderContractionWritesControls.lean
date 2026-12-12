@@ -1,8 +1,12 @@
-import Mettapedia.Machines.Cursor.ReaderContractionWrites
+module
+
+public import Mettapedia.Machines.Cursor.ReaderContractionWrites
 
 /-!
 # Mixed write/read/copy/compaction schedules
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

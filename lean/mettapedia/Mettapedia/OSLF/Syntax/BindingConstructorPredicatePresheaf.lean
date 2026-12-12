@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingConstructorPredicateMaps
-import Mathlib.CategoryTheory.Subfunctor.Image
+module
+
+public import Mettapedia.OSLF.Syntax.BindingConstructorPredicateMaps
+public import Mathlib.CategoryTheory.Subfunctor.Image
 
 /-!
 # Binding constructor predicates as actual presheaf images
@@ -10,6 +12,9 @@ image of the independently constructed binding-operation natural
 transformation. Its comprehension fibre is equivalent to complete
 argument receipts; different arguments can inhabit the same output fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCursorMatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingResume
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCursorMatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingResume
 
 /-!
 # Native port scopes and their retained parent data
@@ -10,6 +12,9 @@ The preceding level still owns its equation prefix and
 use cells and keeps its already-advanced posting cursor.
 This is the data needed after a recursive child returns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2500000

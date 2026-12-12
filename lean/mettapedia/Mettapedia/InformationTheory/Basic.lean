@@ -1,8 +1,12 @@
-import InformationTheory.Basic
+module
+
+public import InformationTheory.Basic
 
 /-! The canonical probability and valuation infrastructure is provided by the
 standalone inference foundation. This namespace exposes the same declarations
 to MeTTapedia consumers, without defining a second carrier or proof suite. -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 

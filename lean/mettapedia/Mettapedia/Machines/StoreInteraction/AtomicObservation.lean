@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SplitPhaseRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SplitPhaseRuns
 
 /-!
 # Delivery does not determine the atomicity boundary
@@ -8,6 +10,8 @@ inserted between the takes can nevertheless see an intermediate store that
 is unavailable at either boundary of the batch. All controls use the existing
 occurrence-commit run relation, not an alternative definition of firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Compilation.ControlledCommitTraces
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.Control.OccurrenceProfileFibration
+module
+
+public import Mettapedia.GSLT.Compilation.ControlledCommitTraces
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.Control.OccurrenceProfileFibration
 
 /-! # Controllers on the public compiler's committed object rows -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ResolvedCommits
 

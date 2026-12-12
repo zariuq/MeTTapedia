@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
+module
+
+public import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
 
 /-!
 # Driving known prefixes of adaptive reads
@@ -9,6 +11,8 @@ Driving records an ordered dependency prefix, including absent values. At
 entry the full prefix must still agree, either by value or by a sound stamp
 check. The theorem retains the semantic read trace as well as the answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

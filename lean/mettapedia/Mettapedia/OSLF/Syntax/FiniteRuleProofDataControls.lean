@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleProofData
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleProofData
+
+@[expose] public section
 
 set_option autoImplicit false
 

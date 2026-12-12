@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
 
 /-!
 # Canonical action at reflective syntax folds
@@ -9,6 +11,9 @@ nonstructural source operations: quotation cancellation and parallel
 normalization. They do not postulate a globally natural canonicalizer. A
 concrete typed action must separately prove its local cancellation law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

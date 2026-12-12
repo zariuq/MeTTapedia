@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
 
 /-!
 # Shared MeTTa rendering for first-order LF certificates
@@ -8,6 +10,9 @@ These renderers serialize LF runtime data only.  They do not validate terms,
 proofs, or sources; generated artifacts remain subject to the live source and
 kernel checks.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFFirstOrderMeTTaRender
 

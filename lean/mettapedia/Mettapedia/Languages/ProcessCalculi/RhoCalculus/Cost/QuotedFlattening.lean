@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.QuotedFlattening
-import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedIterationObstruction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.QuotedFlattening
+public import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedIterationObstruction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
 
 /-!
 # Admitted nested Cost wrappers and their structural flattening obstruction
@@ -11,6 +13,9 @@ Cost object. They are closed, sorted and reflection-certified, and the actual
 region compiler supplies their retained elaborations. No compact Cost2
 canonical section is assumed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.QuotedFlattening
 

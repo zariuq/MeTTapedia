@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
 
 /-!
 # Explicit evaluation and translation-time callability
@@ -16,6 +18,8 @@ compiler theorem preserves the complete answer list, hence multiplicities.
 This models the evaluation boundary, not PeTTa's error handlers, effects,
 quotation, variable substitution, or recursive equation execution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
 

@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldSourceLoop
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldSourceLoop
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-! The collection append source leaf is earned from its closed declaration,
 the operand kind cut, and one saved-pair primitive operation. No expression
 type inference is demanded for its two held operands. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

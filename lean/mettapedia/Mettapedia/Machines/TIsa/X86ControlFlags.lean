@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86LogicalFlags
-import Mettapedia.Machines.TIsa.X86StateFrame
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Machines.TIsa.X86LogicalFlags
+public import Mettapedia.Machines.TIsa.X86StateFrame
+public import Mathlib.Tactic.IntervalCases
 /-!
 # Nonarithmetic flag preservation
 
@@ -12,6 +14,9 @@ follows from a frame that retains the whole flags register.
 AC readback follows from the masked relation. It can therefore be retained
 through administrative branches while arithmetic status flags change.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86ControlFlags

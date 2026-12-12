@@ -1,20 +1,22 @@
-import Mettapedia.OSLF.Main
-import Mettapedia.OSLF.DeliverableAudit
-import Mettapedia.OSLF.CoreMain
-import Mettapedia.Languages.MeTTa.PeTTa
-import Mettapedia.Languages.MeTTa.PeTTa.TypingResearch
-import Mettapedia.Logic.LP
-import Mettapedia.OSLF.MeTTaIL.LPRelationEnvBridge
-import Mettapedia.PLN.Bridges.Logic.LPWorldModelBridge
-import Mettapedia.OSLF.PathMap
-import Mettapedia.OSLF.Framework.ImageFinite
-import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
-import Mettapedia.OSLF.Framework.AssumptionNecessity
-import Mettapedia.OSLF.Framework.ToposTOGLBridge
-import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
-import Mettapedia.OSLF.Framework.PaperClaimTracker
-import Mettapedia.OSLF.Framework.PaperParityCanaries
-import Mettapedia.OSLF.Framework.NTTClaimTracker
+module
+
+public import Mettapedia.OSLF.Main
+public import Mettapedia.OSLF.DeliverableAudit
+public import Mettapedia.OSLF.CoreMain
+public import Mettapedia.Languages.MeTTa.PeTTa
+public import Mettapedia.Languages.MeTTa.PeTTa.TypingResearch
+public import Mettapedia.Logic.LP
+public import Mettapedia.OSLF.MeTTaIL.LPRelationEnvBridge
+public import Mettapedia.PLN.Bridges.Logic.LPWorldModelBridge
+public import Mettapedia.OSLF.PathMap
+public import Mettapedia.OSLF.Framework.ImageFinite
+public import Mettapedia.OSLF.Framework.PiRhoCanonicalBridge
+public import Mettapedia.OSLF.Framework.AssumptionNecessity
+public import Mettapedia.OSLF.Framework.ToposTOGLBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
+public import Mettapedia.OSLF.Framework.PaperClaimTracker
+public import Mettapedia.OSLF.Framework.PaperParityCanaries
+public import Mettapedia.OSLF.Framework.NTTClaimTracker
 
 /-!
 # OSLF Specification Index
@@ -295,6 +297,8 @@ The formalization otherwise relies only on:
 
 No custom `axiom` placeholders are used in this OSLF slice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.SpecIndex
 

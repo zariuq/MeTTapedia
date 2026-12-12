@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignatureEquivalence
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignatureEquivalence
 
 /-!
 # Dependent contextual signatures on small complete future cones
@@ -8,6 +10,9 @@ An arbitrary wider parameter is retained in the transported native shape
 and body. Their natural signature equivalence induces a concrete small
 future signature and full indexed W tree maps at every parameter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

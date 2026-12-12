@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
-import Mettapedia.OSLF.MeTTaIL.PatternTokens
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+public import Mettapedia.OSLF.MeTTaIL.PatternTokens
 
 /-!
 # First-order rule packages for the generic inference checker
@@ -12,6 +14,9 @@ inductive relation whose rule instances substitute an argument vector for
 metavariables. This bridge concerns structural instantiation;
 `argumentValidAt 0` checks ground binding structure, not a many-sorted signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

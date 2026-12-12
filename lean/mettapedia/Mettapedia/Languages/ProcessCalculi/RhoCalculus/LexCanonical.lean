@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.Machines.Cursor.Fold
+import all Mathlib.Data.List.Sort
+import all Init.Data.Repr
+import all Batteries.Data.Except
 
 /-!
 # Lexicographic canonical forms for pure rho
@@ -23,6 +28,9 @@ prefix-free serialization, `ser`, and proves that nothing else changes:
 The sort is insertion sort by `lexLe` on serializations, both simple structural
 recursions that a MeTTa runtime can carry out.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -474,7 +482,7 @@ theorem bagContents_map_resortLex (patterns : List Pattern) :
   rw [sameTest] at filtered
   exact filtered
 
-theorem sortLex_singleton (pattern : Pattern) : sortLex [pattern] = [pattern] := rfl
+theorem sortLex_singleton (pattern : Pattern) : sortLex [pattern] = [pattern] := by rfl
 
 theorem resortLex_collapseBag (patterns : List Pattern) :
     resortLex (collapseBag patterns) = collapseBag (sortLex (patterns.map resortLex)) := by
@@ -2200,16 +2208,16 @@ end Compare
 
 namespace Controls
 
-private def decode : Decoder :=
+def decode : Decoder :=
   ⟨fun name => literal ("$" ++ name ++ ":7"), fun _ => literal "D"⟩
 
-private def emptyContext : Context := ⟨[], 0⟩
-private def zero : Pattern := .apply "PZero" []
-private def drop (name : Pattern) : Pattern := .apply "PDrop" [name]
-private def quote (body : Pattern) : Pattern := .apply "NQuote" [body]
-private def receive (body : Pattern) : Pattern :=
+def emptyContext : Context := ⟨[], 0⟩
+def zero : Pattern := .apply "PZero" []
+def drop (name : Pattern) : Pattern := .apply "PDrop" [name]
+def quote (body : Pattern) : Pattern := .apply "NQuote" [body]
+def receive (body : Pattern) : Pattern :=
   .apply "PInput" [.fvar "ch", .lambda "x" body]
-private def parallel (children : List Pattern) : Pattern := .collection .hashBag children none
+def parallel (children : List Pattern) : Pattern := .collection .hashBag children none
 
 /-- Sibling receives pop scope, but do not reuse the previous alpha index. -/
 theorem siblings_keep_monotone_counter :
@@ -2276,18 +2284,18 @@ theorem actual_prefix_survives_split :
         (start decode emptyContext (receive (drop (.bvar 0))))) := by
   exact pause_composition decode 19 237 _
 
-private def textWork (delays : Nat) (bytes : Bytes) : Work :=
+def textWork (delays : Nat) (bytes : Bytes) : Work :=
   ⟨List.replicate delays (.text []) ++ [.text bytes], emptyContext, false⟩
 
 /-- This is the real whole-process cursor after its constructor expansion. -/
-private def readyPar : Work :=
+def readyPar : Work :=
   (nextEvent decode ⟨[.proc (parallel [])], emptyContext, false⟩).2
 
-private def leftCut : Compare.Saved decode :=
+def leftCut : Compare.Saved decode :=
   Cursor.advance (Compare.provider decode) Compare.client (fun _ _ => 1) 1
     ⟨(), .left, ⟨readyPar, readyPar⟩⟩
 
-private def rightCut : Compare.Saved decode :=
+def rightCut : Compare.Saved decode :=
   Cursor.advance (Compare.provider decode) Compare.client (fun _ _ => 1) 1
     ⟨(), .firstRight, ⟨readyPar, readyPar⟩⟩
 
@@ -2330,7 +2338,7 @@ theorem right_ready_byte_consumed_once :
     simp [event, Compare.afterLeftHeld]
   · decide +kernel
 
-private def compareText (left right : Work) : Option (Except Unit Ordering) :=
+def compareText (left right : Work) : Option (Except Unit Ordering) :=
   Compare.completed decode (Compare.resume decode 64 (Compare.start decode left right))
 
 theorem delayed_right_byte_is_neither_end_nor_lost :

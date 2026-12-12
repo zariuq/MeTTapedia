@@ -1,0 +1,2 @@
+(theorem p9 ((x tm) (z tm)) () (eq (lam z (lam x (app x x))) (lam z z)) ()
+  (abs (z (lam x (app x x)) z) (eta (x x))))

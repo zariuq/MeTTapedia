@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionLedgerResidualSideInformationSubrepairs
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionLedgerResidualSideInformationWitnesses
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionLedgerResidualSideInformationPackages
+module
+
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionLedgerResidualSideInformationSubrepairs
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionLedgerResidualSideInformationWitnesses
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionLedgerResidualSideInformationPackages
 
 /-!
 # Regression checks for residual-side-information PNP crux ledger surfaces

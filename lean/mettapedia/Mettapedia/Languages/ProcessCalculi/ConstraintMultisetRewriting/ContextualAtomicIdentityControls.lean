@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleAllocation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleAllocation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
 
 /-!
 # A recycled source identity is not a fresh single-firing output
@@ -14,6 +16,8 @@ Thus atomic assembly with exact numeric identities needs either a lifetime
 representation or an explicit stronger allocation contract. The finite
 resource-set summary alone does not identify these two row histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

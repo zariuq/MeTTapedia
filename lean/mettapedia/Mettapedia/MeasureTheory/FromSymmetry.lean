@@ -1,5 +1,7 @@
-import Mettapedia.MeasureTheory.AdditiveValuation
-import Mettapedia.MeasureTheory.Integration
+module
+
+public import Mettapedia.MeasureTheory.AdditiveValuation
+public import Mettapedia.MeasureTheory.Integration
 
 /-!
 # Additive valuations and their measurable interpretations

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Corpus.HOLRStream
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStream
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-! # The assembled HOL byte reader and its declaration origins
 
@@ -8,6 +10,8 @@ format uses the same instantiated prefix, schema and equality declarations
 throughout the shared input. Re-instantiating a declaration over its own
 result produces an origin collision.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -43,12 +47,13 @@ theorem stream_declarations_and_reactions :
     ["PinnedPrefix","SchemaPart0","BytesEqualEmpty","Start","LoopEmpty","EndCountRead","StreamRead"].all
       (fun label => (holRStream.rewrites.map RewriteRule.name).count label == 1) = true := by decide +kernel
 
-private def declaredRuleNames (source : «Module») : List String := source.theories.flatMap fun t =>
+protected def declaredRuleNames (source : «Module») : List String := source.theories.flatMap fun t =>
   match t.body with
   | .extend _ blocks => blocks.flatMap fun block => match block with
     | .rewrites rows => rows.map RewriteRule.name
     | _ => []
   | _ => []
+open Mettapedia.GSLT.LanguageDef.ModuleSource.HOLRReaderControls (declaredRuleNames)
 
 /-- Every component's authored reductions occur in order, following the
 full byte-record library. This compares the entire 255-name sequence. -/
@@ -57,7 +62,8 @@ theorem ordered_rewrites : holRStream.rewrites.map RewriteRule.name =
       [HOLRPrefix.module,HOLRSchema.module,HOLREquality.module,HOLRHeader.module,
         HOLRRecords.module,HOLRTrailer.module,HOLRFinal.module].flatMap declaredRuleNames := by decide +kernel
 
-private abbrev emptyBytes : Pattern := .apply "BNil" []
+protected abbrev emptyBytes : Pattern := .apply "BNil" []
+open Mettapedia.GSLT.LanguageDef.ModuleSource.HOLRReaderControls (emptyBytes)
 
 /-- A request enters the public stream reader, and byte equality of two
 empty sequences executes in the same loaded language. -/
@@ -71,11 +77,13 @@ theorem stream_steps :
 
 /-- Both mutations preserve the original imports and the parameter
 declaration of Format. Only its body changes. -/
-private def changeBody (body : Expr) : «Module» :=
+protected def changeBody (body : Expr) : «Module» :=
   {HOLRStream.module with theories := HOLRStream.module.theories.map fun t =>
     if t.name = "Format" then {t with body} else t}
+open Mettapedia.GSLT.LanguageDef.ModuleSource.HOLRReaderControls (changeBody)
 
-private def useData (part : Expr) := Expr.letIn "h" (.apply ["data","Data"] [.ref "r"]) part
+protected def useData (part : Expr) := Expr.letIn "h" (.apply ["data","Data"] [.ref "r"]) part
+open Mettapedia.GSLT.LanguageDef.ModuleSource.HOLRReaderControls (useData)
 
 /-- Applying the original public Format to a value with structurally
 matching constructors still requires its particular Signature instance. -/

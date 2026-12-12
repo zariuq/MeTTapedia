@@ -1,5 +1,17 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureBPredicates
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureBPredicates
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json.Printer
+public meta import Lean.Elab.Command
+import all Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
+import all Mettapedia.Computability.KolmogorovComplexity.FeaturePredicates
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureBPredicates
+import all Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+
+@[expose] public section
 
 /-!
 # Conditional-interpreter adapter controls

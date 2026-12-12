@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Readers.HOL.Load
+module
+
+public import Mettapedia.GSLT.Readers.HOL.Load
 
 /-!
 # The HOL loader's cut by owner
@@ -15,6 +17,9 @@ This file proves, for every input record sequence:
 Not proved here: that the builders then make one node per record (they are partial definitions,
 run on the corpora; the node census of the report counts it).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,13 +67,13 @@ theorem notePremise_firstOk (o : Nat) (st : OwnSt) (p : Nat) (hpo : p < o)
     simp only [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds] at hq
     by_cases hpq : p = q
     · subst hpq
-      simp only [if_true] at hq
+      simp only [ite_true] at hq
       split at hq
       · simp only [Option.some.injEq] at hq
         subst hq
         exact ⟨hpo, hroot⟩
       · simp at hq
-    · simp only [hpq, if_false] at hq
+    · simp only [hpq, ite_false] at hq
       exact h q f hq
   · split
     · exact h
@@ -110,7 +115,7 @@ theorem ownStep_inv (steps : Array (Option PTStep)) (named : Nat → Bool) (forc
   split
   · next s hs =>
     by_cases hx : isExtension s = true
-    · simp only [hx, if_true]
+    · simp only [hx, ite_true]
       refine ⟨h.own_size, h.first_size, fun j o hj => ?_, h.first_ok, fun j s' hj hs' hx' => ?_, h.inference⟩
       · obtain ⟨a, b, c⟩ := h.own_ok j o hj
         exact ⟨by omega, b, c⟩
@@ -122,7 +127,7 @@ theorem ownStep_inv (steps : Array (Option PTStep)) (named : Nat → Bool) (forc
           simp [hx] at hx'
         · exact h.visited j s' hge hs' hx'
     · have hx' : isExtension s = false := by simpa using hx
-      simp only [hx', Bool.false_eq_true, if_false]
+      simp only [hx', Bool.false_eq_true, ite_false]
       -- the owner o of record i
       generalize ho : (if named i || (forced[i]?).getD false || (st.multi[i]?).getD false then i
         else ((st.first[i]?).join).getD i) = o
@@ -262,7 +267,7 @@ theorem groupsOf_fold (own : Array (Option Nat)) (o : Nat) : ∀ (k : Nat) (i : 
       rw [Std.HashMap.getD_insert]
       by_cases ho : o' = o
       · subst ho
-        simp only [beq_self_eq_true, if_true, Array.toList_push, List.mem_append, List.mem_singleton]
+        simp only [beq_self_eq_true, ite_true, Array.toList_push, List.mem_append, List.mem_singleton]
         rw [ih]
         constructor
         · rintro (⟨hk, h⟩ | rfl)
@@ -273,7 +278,7 @@ theorem groupsOf_fold (own : Array (Option Nat)) (o : Nat) : ∀ (k : Nat) (i : 
           · exact Or.inl ⟨hlt, h⟩
           · exact Or.inr (by omega)
       · have hne : (o' == o) = false := by simpa using ho
-        simp only [hne, Bool.false_eq_true, if_false]
+        simp only [hne, Bool.false_eq_true, ite_false]
         rw [ih]
         constructor
         · rintro ⟨hk, h⟩; exact ⟨by omega, h⟩

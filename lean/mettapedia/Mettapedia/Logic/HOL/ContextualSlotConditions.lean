@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedChildHypotheses
+module
+
+public import Mettapedia.Logic.HOL.IndexedChildHypotheses
 
 /-!
 # Named child-condition bodies and retained slot specialization
@@ -7,6 +9,9 @@ The named formula retains both active edge/membership obligations and inactive
 padding. Specialization and its proof-fragment property are established with
 the contextual signature and predicate still arbitrary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.RecursiveSpacePredicate.Contextual

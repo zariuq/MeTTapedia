@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted
 
 /-!
 # Weighted Kripke WM Provenance-Overlap Layer
@@ -16,6 +18,8 @@ It proves:
 * recovery of additive weighted evidence when states are disjoint,
 * lifted consequence/trusted-gate theorem wrappers through fallback revision.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlap
 

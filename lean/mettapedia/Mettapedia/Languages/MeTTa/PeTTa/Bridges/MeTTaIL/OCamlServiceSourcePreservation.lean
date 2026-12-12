@@ -1,16 +1,20 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceCacheInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveTick
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlMatchFailureTick
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlClauseFailureTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointRestart
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAllPrimitiveExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceCacheInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveTick
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlMatchFailureTick
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlClauseFailureTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointRestart
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAllPrimitiveExecution
 
 /-! Actual loaded service ticks preserve the complete source epoch invariant
 and the source control point of the restarted runner. Primitive computation
 is supplied by the exhaustive loaded-dispatch theorem, not by a caller.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

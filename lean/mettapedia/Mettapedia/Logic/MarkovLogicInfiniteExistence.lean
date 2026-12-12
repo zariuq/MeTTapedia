@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Measure.Portmanteau
-import Mettapedia.Logic.MarkovLogicInfiniteCompactness
-import Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
+module
+
+public import Mathlib.MeasureTheory.Measure.Portmanteau
+public import Mettapedia.Logic.MarkovLogicInfiniteCompactness
+public import Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR
 
 /-!
 # Infinite MLN Existence Packaging
@@ -32,6 +34,9 @@ This is still weaker than the full Singla--Domingos stack, because uniqueness,
 tail/extremal Gibbs structure, and regular-conditional packaging remain future
 work.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteExistence
 

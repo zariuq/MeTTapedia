@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateRefinement
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateRefinement
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
 
 /-!
 # Predicate refinement through proof-retaining dependent sums
@@ -10,6 +12,9 @@ source-total comparison. The comparison retains both the supplied inhabitant
 and its origin. A predicate-respecting map into a target family extends to
 every refined receipt by the computational sum adjunction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoEquationRuleModels
-import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
+module
+
+public import Mettapedia.OSLF.Syntax.RhoEquationRuleModels
+public import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
 
 /-!
 # The intrinsic communication generator and authored rho COMM rule
@@ -14,6 +16,9 @@ the closed rho carrier. The intrinsic constructor survives the source equation
 quotient. Immediate reduct equality is not asserted: authored semantic
 substitution can contract quoted Drops that intrinsic substitution retains.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,12 +35,12 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 
-private abbrev raw := BindingCloneAlgebra.terms sig
+protected abbrev raw := BindingCloneAlgebra.terms sig
 
 def intrinsicSource (channel : Term sig [] Srt.nm)
     (payload : Term sig [] Srt.pr)
     (body : Term sig [Srt.nm] Srt.pr) : Term sig [] Srt.pr :=
-  commSource raw channel payload body
+  commSource RhoAuthoredCommRuleCover.raw channel payload body
 
 def authoredInputFirst (channel : Term sig [] Srt.nm)
     (payload : Term sig [] Srt.pr)
@@ -114,13 +119,13 @@ judgment index of that occurrence. -/
 def intrinsicCommTree (channel : Term sig [] Srt.nm)
     (payload : Term sig [] Srt.pr)
     (body : Term sig [Srt.nm] Srt.pr) :
-    (rules raw).Fix ()
-      (judgment raw (intrinsicSource channel payload body)
-        (commTarget raw payload body)) :=
-  .roll (RuleShape.comm (A := raw) (Γ := []) channel payload body)
+    (rules RhoAuthoredCommRuleCover.raw).Fix ()
+      (judgment RhoAuthoredCommRuleCover.raw (intrinsicSource channel payload body)
+        (commTarget RhoAuthoredCommRuleCover.raw payload body)) :=
+  .roll (RuleShape.comm (A := RhoAuthoredCommRuleCover.raw) (Γ := []) channel payload body)
     (fun impossible => impossible.elim)
 
-private noncomputable abbrev sourceAlgebra :=
+noncomputable abbrev sourceAlgebra :=
   (FreeBindingEquationModel.presented rhoSourceE).algebra
 
 /-- The same constructor survives the full intrinsic source equation model,
@@ -130,8 +135,8 @@ noncomputable def sourceEquationCommTree (channel : Term sig [] Srt.nm)
     (body : Term sig [Srt.nm] Srt.pr) :
     (rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw (intrinsicSource channel payload body)
-          (commTarget raw payload body))) :=
+        (judgment RhoAuthoredCommRuleCover.raw (intrinsicSource channel payload body)
+          (commTarget RhoAuthoredCommRuleCover.raw payload body))) :=
   interpretTree (FreeBindingClone.interpretHom sourceAlgebra) _
     (intrinsicCommTree channel payload body)
 
@@ -149,8 +154,8 @@ theorem comm_source_and_rule_cover (channel : Term sig [] Srt.nm)
       (authoredResult payload body) ∧
     Nonempty ((rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw (intrinsicSource channel payload body)
-          (commTarget raw payload body)))) :=
+        (judgment RhoAuthoredCommRuleCover.raw (intrinsicSource channel payload body)
+          (commTarget RhoAuthoredCommRuleCover.raw payload body)))) :=
   ⟨source_structurally_congruent channel payload body,
    authored_comm_all channel payload body,
    ⟨sourceEquationCommTree channel payload body⟩⟩
@@ -243,8 +248,8 @@ theorem comm_closed_source_and_rule_cover
       (authoredResult payload body) ∧
     Nonempty ((rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw (intrinsicSource channel payload body)
-          (commTarget raw payload body)))) := by
+        (judgment RhoAuthoredCommRuleCover.raw (intrinsicSource channel payload body)
+          (commTarget RhoAuthoredCommRuleCover.raw payload body)))) := by
   have cover := comm_source_and_rule_cover channel payload body
   exact ⟨encoded_comm_source_admitted_of_safe channel payload body
       channelSafe payloadSafe bodySafe,
@@ -262,12 +267,12 @@ theorem no_unqualified_comm_target_structural_comparison :
         (body : Term sig [Srt.nm] Srt.pr),
       StructuralCongruence
         (authoredResult payload body)
-        (encodeTerm (commTarget raw payload body)) := by
+        (encodeTerm (commTarget RhoAuthoredCommRuleCover.raw payload body)) := by
   intro all
   let body : Term sig [Srt.nm] Srt.pr :=
     Term.op Op.drp (.cons (.var .zero) .nil)
   have bad := all nilP body
-  have targetEq : commTarget raw nilP body = RhoSchema.commTarget := by
+  have targetEq : commTarget RhoAuthoredCommRuleCover.raw nilP body = RhoSchema.commTarget := by
     rfl
   have sourceEq : authoredResult nilP body = authoredCommReduct := by
     rfl
@@ -286,12 +291,12 @@ theorem no_quoteSafe_comm_target_structural_comparison :
       intrinsicQuoteSafe 1 body = true →
       StructuralCongruence
         (authoredResult payload body)
-        (encodeTerm (commTarget raw payload body)) := by
+        (encodeTerm (commTarget RhoAuthoredCommRuleCover.raw payload body)) := by
   intro all
   let body : Term sig [Srt.nm] Srt.pr :=
     Term.op Op.drp (.cons (.var .zero) .nil)
   have bad := all nilP body (by decide +kernel) (by decide +kernel)
-  have targetEq : commTarget raw nilP body = RhoSchema.commTarget := by
+  have targetEq : commTarget RhoAuthoredCommRuleCover.raw nilP body = RhoSchema.commTarget := by
     rfl
   have sourceEq : authoredResult nilP body = authoredCommReduct := by
     rfl

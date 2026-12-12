@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCExpression
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCExpression
+import all Batteries.Data.Except
 
 /-!
 # Complete statement and function recognition for emitted C
@@ -7,6 +10,9 @@ Labels, scoped blocks, explicit initialization loops and switch breaks remain
 target syntax. Recognition does not grant types or external-call authority.
 Every successful complete entry consumes the entire supplied token list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -279,7 +285,7 @@ end
 
 namespace ArrayDeclarationControls
 
-private def types : TypeNames := ["Atom".toList]
+def types : TypeNames := ["Atom".toList]
 
 theorem inferred_pointer_array_retains_actual_root :
     statement? 64 types
@@ -559,9 +565,6 @@ theorem unit_text_of_parts (names : TypeNames) (characters : List Char)
   rw [lexed]
   exact parsed
 
-private def exampleTypes : TypeNames := ["void".toList, "uint64_t".toList,
-  "uint8_t".toList, "bool".toList, "Pair".toList]
-
 private def labelTokens : List Token := [
  .punctuation ['{'],
  .identifier ['b', 'e', 'g', 'i', 'n'],
@@ -781,7 +784,7 @@ theorem local_deeper_const_pointer_refused : blockText? exampleTypes
 
 namespace CleanupDeclarationControls
 
-private def types : TypeNames := ["Guard".toList]
+def types : TypeNames := ["Guard".toList]
 
 private def exact_callback_and_initializer_retainedTokens : List Token := [.punctuation ['{'], .identifier ['_', '_', 'a', 't', 't', 'r', 'i', 'b', 'u', 't', 'e', '_', '_'], .punctuation ['('], .punctuation ['('], .identifier ['c', 'l', 'e', 'a', 'n', 'u', 'p'], .punctuation ['('], .identifier ['l', 'e', 'a', 'v', 'e'], .punctuation [')'], .punctuation [')'], .punctuation [')'], .identifier ['G', 'u', 'a', 'r', 'd'], .identifier ['g', 'u', 'a', 'r', 'd'], .punctuation ['='], .identifier ['e', 'n', 't', 'e', 'r'], .punctuation ['('], .punctuation [')'], .punctuation [';'], .punctuation ['}']]
 

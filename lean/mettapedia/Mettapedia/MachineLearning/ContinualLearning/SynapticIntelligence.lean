@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.ElasticWeightConsolidation
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.ElasticWeightConsolidation
 
 /-!
 # Synaptic intelligence: online path ledgers and discrete curvature
@@ -29,6 +31,8 @@ No theorem identifies this path-dependent importance with an endpoint Hessian
 for a general nonlinear loss.  The source explicitly warns that such an
 identification requires special quadratic structure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.MetricSpace.Basic
+module
+
+public import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.MetricSpace.Basic
 
 /-!
 # Exact dyadic arithmetic and accuracy-controlled limits
@@ -16,6 +18,8 @@ the unfinished posterior arithmetic or assert that a fixed precision-free
 posterior routine converges. The legacy posterior approximation obligation
 remains separate in `ApproximationBounds`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

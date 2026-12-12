@@ -1,6 +1,8 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.List.Basic
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
 
 /-!
 # Controlled Prefix Measures (Finite Alphabet)
@@ -20,6 +22,8 @@ Positive example:
 Negative example:
 * this file does not yet define any controlled Solomonoff universal mixture.
 -/
+
+@[expose] public section
 
 noncomputable section
 

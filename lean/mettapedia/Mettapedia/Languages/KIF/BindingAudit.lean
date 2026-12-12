@@ -1,4 +1,6 @@
-import Mettapedia.Languages.KIF.LogicalSyntaxAudit
+module
+
+public import Mettapedia.Languages.KIF.LogicalSyntaxAudit
 
 /-!
 # Quantifier-binding audit for SUO-KIF
@@ -10,6 +12,9 @@ name within its own variable class, and every explicitly bound variable must
 occur free in its body. The latter catches misspellings that implicit
 top-level quantification would otherwise hide.
  -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +31,7 @@ structure BindingIssue where
   span : SourceSpan
   deriving DecidableEq, Repr
 
-private def binderVariables : Term → List (String × SourceSpan)
+def binderVariables : Term → List (String × SourceSpan)
   | .list _ variables =>
       variables.filterMap fun
         | .atom value =>
@@ -37,7 +42,7 @@ private def binderVariables : Term → List (String × SourceSpan)
         | .list _ _ => none
   | .atom _ => []
 
-private def quantifierParts? : Term → Option (LocatedSymbol × Term × Term)
+def quantifierParts? : Term → Option (LocatedSymbol × Term × Term)
   | .list _ [headTerm, binder, body] => do
       let head ← headTerm.asSymbol?
       if head.text = "forall" || head.text = "exists" then
@@ -70,7 +75,7 @@ mutual
         freeVariables fuel term ++ freeVariablesInTerms fuel rest
 end
 
-private def duplicateBindingIssues
+def duplicateBindingIssues
     (quantifier : LocatedSymbol) (variables : List (String × SourceSpan)) :
     List BindingIssue :=
   variables.foldl
@@ -85,7 +90,7 @@ private def duplicateBindingIssues
         issues)
     []
 
-private def unusedBindingIssues
+def unusedBindingIssues
     (quantifier : LocatedSymbol) (variables : List (String × SourceSpan))
     (fuel : Nat) (body : Term) : List BindingIssue :=
   let freeInBody := freeVariables fuel body
@@ -94,7 +99,7 @@ private def unusedBindingIssues
     else some ⟨.unusedBinder quantifier.text binding.1, binding.2⟩
 
 mutual
-  private def auditBindingsInTerm : Nat → Term → List BindingIssue
+  def auditBindingsInTerm : Nat → Term → List BindingIssue
     | 0, term => [⟨.internalFuelExhausted, term.span⟩]
     | fuel + 1, term =>
         match quantifierParts? term with
@@ -108,7 +113,7 @@ mutual
             | .atom _ => []
             | .list _ children => auditBindingsInTerms fuel children
 
-  private def auditBindingsInTerms : Nat → List Term → List BindingIssue
+  def auditBindingsInTerms : Nat → List Term → List BindingIssue
     | _, [] => []
     | fuel, term :: rest =>
         auditBindingsInTerm fuel term ++ auditBindingsInTerms fuel rest

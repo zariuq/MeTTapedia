@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.ImplicitFunction.Bivariate
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.LinearSettling
+module
+
+public import Mathlib.Analysis.Calculus.ImplicitFunction.Bivariate
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.LinearSettling
 
 /-!
 # Linear deep-equilibrium bridge
@@ -9,6 +11,8 @@ linear workspace residual.  The derivative result is licensed by the same
 spectral-radius condition as the settling results in `LinearSettling`; it makes
 no claim about a trained nonlinear decoder or a state-dependent Jacobian.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -131,7 +135,7 @@ noncomputable def linearDEQStateDerivative
     Parameter → State → State →L[ℂ] State :=
   fun _ _ => 1 - model.linearPart
 
-private theorem linearDEQParameterDerivative_eventually
+theorem linearDEQParameterDerivative_eventually
     {Parameter : Type uParameter} [NormedAddCommGroup Parameter]
     [NormedSpace ℂ Parameter]
     {State : Type uState} [NormedAddCommGroup State] [NormedSpace ℂ State]
@@ -144,7 +148,7 @@ private theorem linearDEQParameterDerivative_eventually
   exact linearDEQResidual_hasFDerivAt_parameter
     model drive point.1 point.2
 
-private theorem linearDEQStateDerivative_eventually
+theorem linearDEQStateDerivative_eventually
     {Parameter : Type uParameter} [NormedAddCommGroup Parameter]
     [NormedSpace ℂ Parameter]
     {State : Type uState} [NormedAddCommGroup State] [NormedSpace ℂ State]
@@ -157,7 +161,7 @@ private theorem linearDEQStateDerivative_eventually
   exact linearDEQResidual_hasFDerivAt_state
     model drive point.1 point.2
 
-private theorem continuousAt_linearDEQParameterDerivative
+theorem continuousAt_linearDEQParameterDerivative
     {Parameter : Type uParameter} [NormedAddCommGroup Parameter]
     [NormedSpace ℂ Parameter]
     {State : Type uState} [NormedAddCommGroup State] [NormedSpace ℂ State]
@@ -165,7 +169,7 @@ private theorem continuousAt_linearDEQParameterDerivative
     ContinuousAt ↿(linearDEQParameterDerivative drive) center := by
   exact continuousAt_const
 
-private theorem continuousAt_linearDEQStateDerivative
+theorem continuousAt_linearDEQStateDerivative
     {Parameter : Type uParameter} [NormedAddCommGroup Parameter]
     [NormedSpace ℂ Parameter]
     {State : Type uState} [NormedAddCommGroup State] [NormedSpace ℂ State]

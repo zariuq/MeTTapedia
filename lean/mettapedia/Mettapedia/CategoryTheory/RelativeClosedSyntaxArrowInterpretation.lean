@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
 
 /-!
 # Exact admission and whole restriction of new primitive arrows
@@ -11,6 +13,8 @@ exactly when the original declarations are realized and the independently
 supplied new endpoints match their authored domains and codomains.
 Restriction recovers the whole original quotient interpretation functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

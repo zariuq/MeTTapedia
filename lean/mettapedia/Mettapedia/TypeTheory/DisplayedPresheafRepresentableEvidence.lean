@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Representable origin specifications along a native program map
@@ -10,6 +12,9 @@ the target element category. Naturality of the program map transports every
 origin, and native sum elimination extends this transport to all receipts.
 This concerns one common context category, not arbitrary target contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

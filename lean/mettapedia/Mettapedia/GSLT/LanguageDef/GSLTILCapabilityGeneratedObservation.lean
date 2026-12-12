@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationUniversal
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationUniversal
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
 
 /-!
 # Capability-generated observation domains along represented GSLT-IL routes
@@ -16,6 +18,9 @@ authorizes independent composition remains an explicit parameter, and a
 source construction can use a parallel node only when that family is
 inhabited for the selected pair.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.RouteEquipment
 

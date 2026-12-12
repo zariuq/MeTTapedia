@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
 
 /-!
 # The effects of the lower layers as one monad
@@ -56,8 +58,11 @@ operation of the other.  Here:
 So the speculative layer is the tensor of choice, weights and costs, beside
 local state.  What a tensor cannot provide is sharing a world between branches:
 that is the commit, where the coordination results of
-`Mettapedia.GSLT.Contracts.Coordination` apply.
+`Mettapedia.GSLT.Coordination.CoordinationFreedom` apply.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

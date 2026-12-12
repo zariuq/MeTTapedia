@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
-import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
+public import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
 
 /-!
 # Contextual families of authored rule occurrences
@@ -10,6 +12,9 @@ variables. The action along a context map is the existing simultaneous
 substitution on instances. This is the parameter object needed to specify
 the endpoints requested by each binder-local premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

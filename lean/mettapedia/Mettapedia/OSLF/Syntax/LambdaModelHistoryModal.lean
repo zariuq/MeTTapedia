@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ClosedBindingControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelModal
+module
+
+public import Mettapedia.OSLF.Syntax.ClosedBindingControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelModal
 
 /-!
 # A binder-local firing through histories and the OSLF observation
@@ -9,6 +11,9 @@ lambda variable. Its free evidence survives as an individual one-step
 history, and its endpoint image induces a may-observation. The two lambda
 programs remain distinct code despite the operational step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,16 +31,16 @@ open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalModelModal
 open Mettapedia.OSLF.Binding.EventGraphModalTransport
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
-private abbrev A := BindingCloneAlgebra.terms LambdaContextualRung.sig
-private noncomputable abbrev Y := SubstitutionModel.free rules A
+abbrev A := BindingCloneAlgebra.terms LambdaContextualRung.sig
+noncomputable abbrev Y := SubstitutionModel.free rules A
 
 noncomputable local instance : Quiver (State rules Y [] .term) :=
   modelQuiver rules Y [] .term
 
-private def sourceState : State rules Y [] .term :=
+def sourceState : State rules Y [] .term :=
   ⟨applyFunctionArgs A .lam sampleLamSource⟩
 
-private def targetState : State rules Y [] .term :=
+def targetState : State rules Y [] .term :=
   ⟨applyFunctionArgs A .lam sampleLamTarget⟩
 
 /-- The authored lambda congruence step has a retained individual firing

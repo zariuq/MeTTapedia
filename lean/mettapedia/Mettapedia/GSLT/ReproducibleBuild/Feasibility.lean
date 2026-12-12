@@ -1,9 +1,11 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Tactic
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Core.ReproducibleBuild
-import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
-import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Core.ReproducibleBuild
+public import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+public import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
 
 /-!
 # Resource-feasible verification with declared coverage
@@ -40,6 +42,8 @@ References:
 
 The proof-relevant plan, coverage calculus, and independence results are new.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

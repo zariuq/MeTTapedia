@@ -1,6 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzExponential
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzFullTypedContexts
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzTypedFragment
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzExponential
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzFullTypedContexts
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzTypedFragment
 
 /-!
 # Full Typed Topological Interpretation
@@ -26,6 +28,8 @@ where `exp` is the exponential (internal hom) of étale spaces.
 
 * Awodey-Butz (2000), "Topological Completeness for Higher-Order Logic", Section 3
 -/
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -64,7 +68,7 @@ namespace TopologicalInterpretation
 variable {X : Type w} [TopologicalSpace X]
 variable {I : TopologicalInterpretation Base Const X}
 
-private theorem continuous_castCarrier
+theorem continuous_castCarrier
     {Y : Type*} [TopologicalSpace Y]
     {E F : EtaleSpace X}
     (h : E = F)
@@ -73,7 +77,7 @@ private theorem continuous_castCarrier
   cases h
   simpa using g.continuous
 
-private theorem proj_castCarrier
+theorem proj_castCarrier
     {E F : EtaleSpace X}
     (h : E = F)
     (p : E.Carrier) :

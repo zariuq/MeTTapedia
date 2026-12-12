@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelSetSemantics
-import Mettapedia.OSLF.Syntax.RhoCartesianModelFiniteGeneration
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelSetSemantics
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelFiniteGeneration
 
 /-!
 # Set-valued finite-limit semantics for authored rho models
@@ -9,6 +11,9 @@ presentation extend to finite-limit-preserving set-valued semantics on the
 relative finite-presentation category. Restriction recovers the original
 authored model naturally in substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

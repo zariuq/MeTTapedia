@@ -1,4 +1,8 @@
-import Mathlib.Order.CompleteBooleanAlgebra
+module
+
+public import Mathlib.Order.CompleteBooleanAlgebra
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

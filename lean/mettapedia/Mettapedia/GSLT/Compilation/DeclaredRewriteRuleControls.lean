@@ -1,12 +1,22 @@
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability
+public meta import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public meta import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # A declared directional swap from an authored rewrite
 
 The target `Result` distinguishes the swapped reduct from a capture-only
 reading. A start at `Result` tests the missing converse independently.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,10 +1,14 @@
-import Mettapedia.Logic.LP.DirectionalMatchingSearch
-import Mettapedia.Logic.LP.VariantMatching
-import Lean.Data.Json
+module
+
+public import Mettapedia.Logic.LP.DirectionalMatchingSearch
+public import Mettapedia.Logic.LP.VariantMatching
+public import Lean.Data.Json
 
 /-! Executable join observations, with scope separation at each row selection.
 The corpus observes original rows, instantiated rows, occurrence positions and
 all query-pattern images together, so variable aliases remain visible. -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.DirectionalMatchingSearchOracle
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NestedSafePoints
+module
+
+public import Mettapedia.Machines.NestedSafePoints
 
 /-!
 # Collection of one allocation universe
@@ -11,6 +13,8 @@ universe, including foreign readers, must appear in its activation roots.
 This extends the abstract collector model with universe selection. It does
 not prove that native C observers register every root or acquire a guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

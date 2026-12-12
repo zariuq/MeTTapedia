@@ -1,9 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalCompilation
 
 /-! Every finite equality row has an actual source equality derivation.
 False comparisons and values outside the declared envelope have no row;
 absence outside that envelope is not advertised as a source decision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

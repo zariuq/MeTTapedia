@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
 
 /-!
 # Finite representations of the existing PeTTa configurations
@@ -13,6 +15,9 @@ list and the empty unallocated tail justify exact reconstruction.
 This module supplies the configuration representation needed by a LanguageDef
 transition simulation. The representation theorem alone is not that simulation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
 
@@ -236,7 +241,7 @@ def readFrame : Atom → Option Frame
     readFrame (frameData frame) = some frame := by
   cases frame <;> simp [frameData, readFrame]
 
-private def readFrames (values : List Atom) : Option (List Frame) := values.mapM readFrame
+def readFrames (values : List Atom) : Option (List Frame) := values.mapM readFrame
 
 @[simp] private theorem readFrames_map (frames : List Frame) :
     readFrames (frames.map frameData) = some frames := by

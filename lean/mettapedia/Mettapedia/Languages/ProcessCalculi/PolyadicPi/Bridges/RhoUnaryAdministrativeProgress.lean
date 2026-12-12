@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryTargetSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryTargetSteps
 
 /-!
 # Administrative progress of the concrete unary rho runtime
@@ -10,6 +12,9 @@ Exposing these two occurrences preserves the entire residual list. Their
 authored COMM consumes one unit of credit and preserves the source by its
 actual structural equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

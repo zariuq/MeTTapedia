@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
 
 /-!
 # Set-valued semantics of certificate-GSLT definitions
@@ -13,6 +15,9 @@ their premise environment, and plugging is interpreted by ordinary function
 composition.  A derivation-valued interpretation consequently pulls target
 models back to source models; this is the semantic content of proof transport.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

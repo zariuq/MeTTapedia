@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
 
 /-!
 # Emitting the role gate
@@ -8,6 +10,9 @@ load/compare/branch probes. Branches share a refusal target.
 Images smaller than the signed rel32 range need no per-probe
 displacement test once all their endpoints are placed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,9 +24,9 @@ open MemoryBinding (bitWire termWire)
 
 variable {slot candidate : Word}
 
-private def comparison : List ℕ := registerCode 0x39 0 2
+def comparison : List ℕ := registerCode 0x39 0 2
 
-private def rejection (start refused : ℕ) : List ℕ :=
+def rejection (start refused : ℕ) : List ℕ :=
   X86NativeJcc.code (X86PreparedCompare.negative .notEqual) (compareDelta (start + 7) refused)
 
 def probe (spot : WordAt slot) (start refused : ℕ) : List ℕ :=
@@ -99,13 +104,13 @@ theorem checked_of_emitted (image : NativeImage.View) (start refused : ℕ) (ide
 
 namespace Examples
 
-private def offered : WordAt 0x1000 :=
+def offered : WordAt 0x1000 :=
   ⟨0, ⟨0x1000, by decide +kernel, by decide +kernel, by decide +kernel⟩⟩
 
-private def held : WordAt 0x2000 :=
+def held : WordAt 0x2000 :=
   ⟨0, ⟨0x2000, by decide +kernel, by decide +kernel, by decide +kernel⟩⟩
 
-private def image : NativeImage.View :=
+def image : NativeImage.View :=
   NativeImage.View.ofArray (((emit offered [held] 0 24) ++ [0x90]).map (BitVec.ofNat 8)).toArray
 
 theorem one_probe_emits_a_checked_gate : Gate image 0 23 24 offered [held] :=

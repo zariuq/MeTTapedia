@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.IndexedVectorLookupWitnesses
-import Mettapedia.Logic.HOL.NaturalConstructorCases
-import Mettapedia.Logic.HOL.IndexedVectorPositionBounds
-import Mettapedia.Logic.HOL.SuccessorOrderCoverage
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorLookupWitnesses
+public import Mettapedia.Logic.HOL.NaturalConstructorCases
+public import Mettapedia.Logic.HOL.IndexedVectorPositionBounds
+public import Mettapedia.Logic.HOL.SuccessorOrderCoverage
 
 /-!
 # Retained bounded-position coverage for vector lookup
@@ -10,6 +12,9 @@ The induction motive quantifies the requested position inside each current
 index/vector pair. A witness carries both the original lookup and element
 membership. Arithmetic assumptions remain explicit throughout the proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

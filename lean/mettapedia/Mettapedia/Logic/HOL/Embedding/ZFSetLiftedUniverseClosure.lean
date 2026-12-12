@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
 
 /-!
 # Least-universe formation preserved across the actual ZFSet lift
@@ -13,6 +15,8 @@ No larger cofinal-inaccessibles hypothesis is required for that comparison.
 Such a hypothesis is needed only for the separately stated comparison with
 the globally defined larger-ambient `univOf` operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

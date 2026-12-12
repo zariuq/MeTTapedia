@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
-import Mettapedia.GSLT.Compilation.ModuleReachability
-import Mettapedia.GSLT.Compilation.GeneratedVariableNames
+module
+
+public import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.Compilation.GeneratedVariableNames
 
 /-! # Emitting the control states of a derived evaluator as an ordinary module
 
@@ -15,6 +17,9 @@ theorem concerns the actual generated module. Identifying its machine
 administration and contraction events with an observer of the original
 presentation requires an additional relation on reachable configurations.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -40,13 +45,13 @@ def constructorRow (name result : String) (args : List TermParam) : GrammarRule 
   {label := name,category := result,params := args,syntaxPattern := []}
 def controlRule (name : String) (ctx : List (String × TypeExpr)) (lhs rhs : Pattern) : RewriteRule :=
   {name,typeContext := ctx,premises := [],left := lhs,right := rhs}
-private abbrev app := Pattern.apply
-private abbrev var_ := Pattern.fvar
+abbrev app := Pattern.apply
+abbrev var_ := Pattern.fvar
 
 def load (n : Layout) (s : String) (t : Pattern) := app (n.eval s) [t,app (n.halt s) []]
 def value (n : Layout) (s : String) (t : Pattern) := app (n.done_ s) [t]
 
-private def sortCtors (n : Layout) (s : String) : List GrammarRule :=
+def sortCtors (n : Layout) (s : String) : List GrammarRule :=
   let term := baseParam "term" s
   let k := baseParam "kont" (n.kont s)
   [constructorRow (n.eval s) n.state [term,k],constructorRow (n.ret s) n.state [term,k],

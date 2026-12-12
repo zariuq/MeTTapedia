@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencySound
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Binders
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Definable
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencySound
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Binders
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Definable
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEncoding
 
 /-!
 # Choice is not derivable from the program's codes
@@ -82,6 +84,9 @@ This is the type-theoretic counterpart of the fact that choice is not provable
 in simple type theory: it is not a consequence of impredicative higher-order
 logic, while it is a theorem about Σ-types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

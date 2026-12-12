@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.QuantifiedProgramTheory
-import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
+module
+
+public import Mettapedia.CategoryTheory.QuantifiedProgramTheory
+public import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
 
 /-!
 # Implication-qualified program theories and complete quantification
@@ -11,6 +13,8 @@ retained: their complete implication action follows from the two chosen
 qualifications and operation uniqueness. Compatible map isomorphisms retain
 both program and proposition readings and the derived event square.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

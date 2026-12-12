@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMaterializer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMaterializer
 
 /-!
 # An actual materialize-and-consume execution denotes a schematic read
@@ -14,6 +16,9 @@ Freshness does not itself hide a row from other ambient firings. Contextual
 replacement additionally requires a private access scope or a protocol-phase
 restriction; the isolated run equivalence does not supply that restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

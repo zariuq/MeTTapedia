@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticTypeReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticTypeReadout
 
 /-!
 # Source product section readouts
@@ -9,6 +11,9 @@ conversion, then compared with the chosen implementation through the mixed
 annotation congruence rules. The resulting lambda and application retain their
 complete authored codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

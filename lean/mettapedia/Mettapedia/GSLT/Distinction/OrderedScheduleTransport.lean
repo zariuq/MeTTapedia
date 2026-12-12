@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.OrderedSimulation
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
 
 /-! # Transporting a schedule through an ordered simulation
 
@@ -6,6 +8,8 @@ An index selects an occurrence in the successor list. Two occurrences with
 the same endpoint may have different indices. A missing occurrence stops
 the scheduled run. The same indices lift an entire infinite path.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Distinction
 universe u v

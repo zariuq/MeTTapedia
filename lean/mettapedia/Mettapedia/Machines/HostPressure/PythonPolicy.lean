@@ -1,4 +1,6 @@
-import Mettapedia.Machines.HostPressure
+module
+
+public import Mettapedia.Machines.HostPressure
 
 /-!
 # Correspondence of observer decisions
@@ -13,6 +15,8 @@ Floating-point comparisons on the running interpreter are exercised by replay.
 The operational boundary includes snapshot and stamp I/O, journal receipt,
 and mail submission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

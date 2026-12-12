@@ -1,10 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The classification under the last family: constant heads, twins, endpoints, refutations
 
 The second part of the classification of `ContextualDependentAcceptance3Controls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

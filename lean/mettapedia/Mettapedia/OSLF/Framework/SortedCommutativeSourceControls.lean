@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceCategory
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceCategory
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentControls
 
 /-!
 # Conservative source equations and genuinely new observer contexts
@@ -10,6 +12,8 @@ Its separately defined context erasure is not a closed-value action
 retraction: an auxiliary frame erases to a hole while its ground term erases
 to the source unit. This rejects observation reflection from faithfulness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

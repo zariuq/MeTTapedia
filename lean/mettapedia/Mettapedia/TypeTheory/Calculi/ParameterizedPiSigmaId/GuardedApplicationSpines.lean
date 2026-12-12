@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FunctionArgumentAdapters
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FunctionArgumentAdapters
 
 /-!
 # Complete guarded application spines
@@ -9,6 +11,9 @@ typing, exact readings and an actual membership proof. Applying the complete
 spine derives the residual source type and retains the resulting proof data.
 No whole-method closure or residual typing theorem is supplied as a premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

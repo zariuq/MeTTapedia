@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Intrinsic.Comparison
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Comparison
 
 /-!
 # Constructing retained Agda firing trees
@@ -7,6 +9,9 @@ Each function here supplies a constructor of the generic indexed rule
 polynomial. Ordered child positions and the local binder contexts survive.
 The helpers for zero or one premise do not choose witnesses from propositions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

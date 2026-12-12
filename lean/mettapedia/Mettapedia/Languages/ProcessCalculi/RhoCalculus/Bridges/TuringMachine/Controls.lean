@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.UniversalOutputs
-import Mettapedia.Languages.TuringMachine.ClassicMachines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.UniversalOutputs
+public import Mettapedia.Languages.TuringMachine.ClassicMachines
 
 /-!
 # Tape-protocol controls
@@ -9,6 +11,9 @@ neighbor and all other cells. Port names and tape symbols are separated by
 structural observations. Quotation sealing distinguishes valid dynamic
 cell construction from capturing an outer variable inside a literal quote.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

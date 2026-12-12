@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.NarrowingToRho
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.NarrowingToRho
 
 /-!
 # Two redexes, one result: reflection makes rho's lifts ambiguous on firings
@@ -16,6 +18,9 @@ reach stores with the same bag. The narrowing to rho's reduction therefore has l
 to heating of their ends, already on rho's own communication. In this example the two results
 coincide through reflection: the name equation makes the forwarded message the received one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

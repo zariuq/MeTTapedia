@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.BetaPreservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.BetaPreservation
 
 /-! # Conversion and beta preservation for the cumulative universe profile -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation

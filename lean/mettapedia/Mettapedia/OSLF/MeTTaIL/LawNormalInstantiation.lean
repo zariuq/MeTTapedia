@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalMatching
 
 /-!
 # Instantiation respects the collection laws
@@ -8,6 +10,9 @@ with captures related by law moves gives results related by law moves
 (`instantiateWith?_lawSame`), for every binder operation that respects them. Ordinary binder
 elimination does (`instantiateBVar_lawSame`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

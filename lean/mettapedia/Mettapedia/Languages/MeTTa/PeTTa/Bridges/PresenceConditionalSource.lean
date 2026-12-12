@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
 
 /-!
 # Literal presence conditionals with retained source continuations
@@ -7,6 +9,9 @@ The condition runs once. Its reached equations select one authored branch;
 the other branch is retained during the condition but is never evaluated.
 The source collection's allocation boundary remains observable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # A suffix's summary from its list's, bit by bit
@@ -33,6 +35,8 @@ between its holders once each, so the whole walk costs linear time per bit.
 has one, and its tail has none.  Keeping the list's summary for the suffix
 would be wrong, and the scan is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

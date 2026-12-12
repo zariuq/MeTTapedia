@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
-import Mettapedia.Languages.Metamath.MM2CompressedByteScannerGSLT
+module
+
+public import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
+public import Mettapedia.Languages.Metamath.MM2CompressedByteScannerGSLT
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Compact compressed-byte classifier to MM2 row adapter
@@ -12,6 +17,9 @@ proves their shared phase, classification, and public-row boundary.
 It does not claim that an MM2 row has fired in an assembled program.  That
 requires the later owner, cursor, and scheduler execution bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

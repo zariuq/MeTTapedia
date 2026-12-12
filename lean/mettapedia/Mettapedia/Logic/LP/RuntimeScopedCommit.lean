@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeQuery
+module
+
+public import Mettapedia.Logic.LP.RuntimeQuery
 
 /-!
 # Scoped commitment on the LP choice stack
@@ -8,6 +10,9 @@ The interpretation of that suffix is the saved failure continuation of
 `ScopedCommit.eval`. The proofs use the runtime's actual transitions for
 cut, disjunction, meta-call, return and checkpoint restoration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

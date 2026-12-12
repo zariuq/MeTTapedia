@@ -1,14 +1,20 @@
-import Mathlib.Data.Multiset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Basic
 
 /-! How much a completed occurrence observation determines. A timed trace
 records the batch published at each tick, including silent ticks, so an
 observer may also stop at any fuel limit. Only a completed search reports absence. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Contracts.OccurrenceObservers
 
 inductive Demand where
   | timed | ordered | bag | count | first | presence | absence
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Contracts.OccurrenceObservers.Demand
 
 abbrev Trace (A : Type*) := List (List A)
 

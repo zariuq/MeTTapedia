@@ -1,0 +1,9 @@
+(fold shiftAbove ((cut N) (inc N) (t Tm)) Tm t
+ ((var k) (ifTm (lt k cut) (var k) (var (plus k inc))))
+ ((lam b) (lam (rec-b (plus cut one) inc)))
+ ((app f a) (app (rec-f cut inc) (rec-a cut inc))))
+(define shift ((inc N)) (to Tm Tm) (shiftAbove zero inc))
+(fold subst ((j N) (replacement Tm) (t Tm)) Tm t
+ ((var k) (ifTm (same k j) replacement (var k)))
+ ((lam b) (lam (rec-b (plus j one) (shift one replacement))))
+ ((app f a) (app (rec-f j replacement) (rec-a j replacement))))

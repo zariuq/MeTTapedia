@@ -1,5 +1,7 @@
-import Mettapedia.FoundationalMeaning.Basic
-import Mettapedia.SetTheory.OpenTower.ConsistencyTower
+module
+
+public import Mettapedia.FoundationalMeaning.Basic
+public import Mettapedia.SetTheory.OpenTower.ConsistencyTower
 
 /-!
 # Reflection by evidence
@@ -29,6 +31,8 @@ its evidence for that system's soundness supports.
 model for the stronger system, the theorem is grounded at the weaker of the
 checker's and the evidence's reliabilities (`grounded_by_evidence`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

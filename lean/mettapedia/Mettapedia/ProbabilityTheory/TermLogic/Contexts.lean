@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
-import Mathlib.MeasureTheory.Measure.Count
+module
+
+public import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
+public import Mathlib.MeasureTheory.Measure.Count
 
 /-!
 # Term logic with an implicit context
@@ -30,6 +32,8 @@ References: Simpson, *The interpretation of interaction in contingency tables* (
 §6.1 on confounding and Simpson's paradox; Reichenbach, *The Theory of Probability* (1949), §72, on the reference
 class.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.TermLogic
 

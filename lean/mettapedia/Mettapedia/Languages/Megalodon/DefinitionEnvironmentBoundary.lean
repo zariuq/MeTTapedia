@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Definition typing, shadowing, and finite delta expansion
@@ -22,6 +24,8 @@ name from the body's hash; `DocParam` checks an external term/type association.
 Neither that content-addressed admission process nor its complete soundness is
 modeled by the tail-checking predicate used here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

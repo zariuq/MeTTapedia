@@ -1,9 +1,14 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousTraversalSoundness
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousLegacySoundness
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousTraversalSoundness
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousLegacySoundness
 
 /-! The additive v2 rules derive only statements of the independent v2
 calculus. Preparation discharges every environment-reading premise before
 the traversal result becomes a theorem. Theory axioms remain explicit. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

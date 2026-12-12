@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.ExactZABInjectiveERMRouteCrux
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ExactZABInjectiveERMRouteCrux
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Regression checks for widened injective exact-ZAB ERM route contradictions
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ExactZABInjectiveERMRouteCruxRegression
 

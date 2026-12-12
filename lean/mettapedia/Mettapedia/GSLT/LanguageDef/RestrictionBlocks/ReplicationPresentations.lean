@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecular
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecular
 
 /-!
 # Presentations of a state of a calculus with replication
@@ -17,6 +19,9 @@ when they can:
   within the arity when the canonical form's replicated components copy molecules (`compress_molecular`), within the
   arity times the ceiling otherwise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

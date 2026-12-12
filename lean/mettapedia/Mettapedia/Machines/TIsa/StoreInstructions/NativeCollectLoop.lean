@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMark
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMark
+
+@[expose] public section
 
 /-!
 # Native all-solutions collection
@@ -205,7 +209,7 @@ theorem Plan.of_all {size : ℕ} (tag : Fin size → Observation) (fits : Fin si
     (ordinal : ℕ) (bound : ordinal ≤ size) : Plan tag fits ordinal := by
   generalize eq : size - ordinal = distance
   induction distance using Nat.strong_induction_on generalizing ordinal with
-  | h n ih =>
+  | ind n ih =>
     by_cases done : ordinal = size
     · subst ordinal; exact .exhausted
     · let i : Fin size := ⟨ordinal, by omega⟩
@@ -329,3 +333,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       (Covered.word output ⟨i.val, writable⟩).union markWrites, stable, exact, done⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectLoop
+
+end

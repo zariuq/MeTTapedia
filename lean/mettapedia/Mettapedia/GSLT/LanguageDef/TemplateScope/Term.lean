@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
 
 /-!
 # Template scope, part 1: scope-bearing terms and the environment action
@@ -41,6 +44,8 @@ consumer across a refinement is a different statement and fails for
 non-monotone observers (see `TemplateScope.Corpus`).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 
 open Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
@@ -56,7 +61,8 @@ activations have distinct paths, so copies are fresh by construction. -/
 inductive Nm (X : Type v) where
   | src (x : X)
   | inst (ρ : Path) (n : Nm X)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TemplateScope.Nm
 
 /-- Scope-bearing terms.  `lam x own body` binds the parameter `x` (lexically)
 and the store names `src y`, `y ∈ own` (its own names), in `body`. -/
@@ -74,7 +80,8 @@ inductive Tm (S : Type u) (X : Type v) where
   | pquote (c : Tm S X)
   | letP (p v b : Tm S X)
   | alt (t₁ t₂ : Tm S X)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TemplateScope.Tm
 
 /-- Ground values: what a ground store may hold.  A quotation is ground: its
 content is code, not a store-name occurrence. -/
@@ -84,7 +91,8 @@ inductive GVal (S : Type u) (X : Type v) where
   | quote (c : Tm S X)
   /-- Contextual code, the ground value of `Tm.ctx`. -/
   | ctx (ks : List (Nm X)) (body : Tm S X)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TemplateScope.GVal
 
 variable {S : Type u} {X : Type v}
 

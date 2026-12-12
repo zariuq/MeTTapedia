@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.Reader
-import Mettapedia.Languages.Chaitin.Expressions
+module
+
+public import Mettapedia.Languages.Chaitin.Reader
+public import Mettapedia.Languages.Chaitin.Expressions
 
 /-!
 # Chaitin's 1997 M-expression frontend
@@ -10,6 +12,8 @@ comments. A double quote switches one expression to literal S-expression mode;
 an apostrophe is the unary Lisp quote operator, whose argument is still read in
 M-expression mode. Top-level `define` commands install unevaluated definitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin.Frontend
 

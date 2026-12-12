@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
 
 /-!
 # Actual scoped Need-machine execution controls
@@ -12,6 +14,9 @@ Native answers are raw presentation terms. Failure controls retain stable
 versus retryable status, while unfinished fuel retains a live frontier rather
 than furnishing a negative logical result.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

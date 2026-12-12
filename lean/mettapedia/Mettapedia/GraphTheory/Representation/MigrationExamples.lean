@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
-import Mettapedia.GraphTheory.Representation.MultiView
+module
+
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixGSLT
+public import Mettapedia.GraphTheory.Representation.MultiView
 
 /-!
 # Worked representation-migration decisions
@@ -16,6 +18,8 @@ inspects all `m` occurrences, whereas a matrix query reads one cell.  Storage
 counts follow the existing representation definitions: `2m` endpoint cells
 for the edge list and `n²` Boolean cells for the matrix.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.MigrationExamples
 

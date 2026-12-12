@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceConsumers
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceReadings
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceConsumers
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceReadings
 
 /-!
 # Actual receipt batches and dependent sections on their fact support
@@ -9,6 +11,8 @@ of a requested supported fact. This map is computed from the authored list;
 there is no selected representative or choice principle in the construction.
 The observed whole sections are exactly the compatible occurrence sections.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReactions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReactions
 
 /-!
 # An opened location reads back as its place
@@ -20,6 +22,9 @@ a marker's reading ignores where it sits, and any other component reads neither 
 - L. Cardelli & A. D. Gordon (2000), *Mobile Ambients*, Theoretical Computer Science 240(1), 177–213
   (the `open` reduction, which dissolves an ambient's boundary and leaves its content in place).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

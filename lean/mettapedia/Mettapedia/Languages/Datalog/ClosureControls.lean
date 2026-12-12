@@ -1,27 +1,32 @@
-import Mettapedia.Languages.Datalog.ClosureCompletion
-import Mettapedia.Languages.Datalog.ComparisonControls
+module
+
+public import Mettapedia.Languages.Datalog.ClosureCompletion
+public import Mettapedia.Languages.Datalog.ComparisonControls
 
 /-! Executable separating controls for source fact closure and logical keys.
 The corresponding ordinary-source/native execution join is separate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 
 namespace Mettapedia.Languages.Datalog.Closure.Controls
 
-private def policy := Comparisons.Controls.integerPolicy
+def policy := Comparisons.Controls.integerPolicy
 
-private def atom (name : String) : Atom := ⟨[name], []⟩
-private def fact (name : String) : GroundFact := ⟨[name], []⟩
-private def rule (head body : String) : Statement :=
+def atom (name : String) : Atom := ⟨[name], []⟩
+def fact (name : String) : GroundFact := ⟨[name], []⟩
+def rule (head body : String) : Statement :=
   .rule ⟨atom head, [.atom (atom body)]⟩
 
-private def cyclic : Program := ⟨[
+def cyclic : Program := ⟨[
   rule "B" "A", rule "C" "A", rule "D" "B", rule "D" "C", rule "A" "D"]⟩
 
-private def after (ticks : Nat) : State := run policy cyclic ticks (initial [fact "A"])
+def after (ticks : Nat) : State := run policy cyclic ticks (initial [fact "A"])
 
-private def key (statementIndex : Nat) (premise : String) : DerivationKey :=
+def key (statementIndex : Nat) (premise : String) : DerivationKey :=
   ⟨statementIndex, [], [fact premise]⟩
 
 theorem prefix_is_pending :
@@ -64,7 +69,7 @@ theorem wrong_conclusions_and_wrong_keys_are_absent :
       key 2 "C" ∉ (after 3).keys := by
   decide +kernel
 
-private def refused : Program := ⟨[
+def refused : Program := ⟨[
   .rule ⟨atom "Bad", [.atom (atom "A"),
     .comparison ⟨.less, .literal (.number 1), .literal (.number 0)⟩]⟩]⟩
 

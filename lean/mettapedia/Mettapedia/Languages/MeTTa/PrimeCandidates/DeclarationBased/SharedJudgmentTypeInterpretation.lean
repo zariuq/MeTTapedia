@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentInterpretation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveBasedIdentity
-import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentInterpretation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveBasedIdentity
+public import Mettapedia.TypeTheory.ContextualBasedIdentityOperations
 
 /-!
 # Native dependent constructors on the same interpretation
@@ -17,6 +19,9 @@ and the semantic beta/substitution clauses are restricted to the admitted
 meanings named below. No full-versus-based J comparison, identity policy,
 unbounded universe construction or evaluation profile is selected.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

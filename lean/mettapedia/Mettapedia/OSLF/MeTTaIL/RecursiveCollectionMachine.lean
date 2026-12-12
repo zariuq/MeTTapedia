@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceipts
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceipts
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
 
 /-!
 # Retained recursive collection matching
@@ -13,6 +15,9 @@ Allocation enumeration at a collection node is eager. A tick bounds task
 expansions, not allocation construction cost. No source-admission authority is
 granted by these machine definitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

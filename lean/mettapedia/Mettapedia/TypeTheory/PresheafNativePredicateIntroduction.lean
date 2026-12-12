@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateRefinement
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateRefinement
 
 /-!
 # Introduction and forgetting of native predicate refinements
@@ -8,6 +10,9 @@ uniquely through refinement. Both inverse laws retain the complete original
 receipt. Specializing to natural sections gives native introduction and
 forgetting with their computation and uniqueness laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

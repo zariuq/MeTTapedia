@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
 
 /-! A well-typed provider row can still assert a wrong answer. Source
 meaning rejects it, while valid value and fault rows retain their evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,9 +17,9 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompilation
 open Mettapedia.Languages
 open Mettapedia.OSLF.MeTTaIL Syntax
 
-private def inputs : List OCaml.Value := [.literal (.integer 2), .literal (.integer 3)]
-private def five : OCaml.Result := .ok (.literal (.integer 5))
-private def six : OCaml.Result := .ok (.literal (.integer 6))
+def inputs : List OCaml.Value := [.literal (.integer 2), .literal (.integer 3)]
+def five : OCaml.Result := .ok (.literal (.integer 5))
+def six : OCaml.Result := .ok (.literal (.integer 6))
 
 theorem correct_answer_sound : PrimitiveRowsSound
     (GeneralPremise.ProviderAppend.appendRows provider [primitiveRow .add inputs five]) :=

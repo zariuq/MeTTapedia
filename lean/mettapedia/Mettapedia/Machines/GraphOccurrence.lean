@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceTraceWork
+module
+
+public import Mettapedia.Machines.ResourceTraceWork
 
 /-!
 # Occurrence tests on a shared, fixed graph
@@ -12,6 +14,9 @@ The list-frontier projection below justifies leaving duplicate pending pointers
 on a native stack and discarding them when popped. This concerns graph search,
 not the correctness of the native binding dereferencer or pointer lifetimes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

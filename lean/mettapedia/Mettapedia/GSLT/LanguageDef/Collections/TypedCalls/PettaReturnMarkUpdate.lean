@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaScopeMarks
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaScopeMarks
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedStep
 
 /-!
 # Positional mark updates read actual transition results
@@ -14,6 +16,9 @@ Collection push/pop and cut filtering keep the physical occurrence layout.
 This metadata function is not, by itself, a correctness certificate for a
 source or native transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

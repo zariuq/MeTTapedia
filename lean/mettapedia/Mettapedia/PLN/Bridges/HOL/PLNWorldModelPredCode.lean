@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
-import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.PredCode.Basic
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.PredCode.Basic
 
 /-!
 # Predicate codes as a crisp world model
@@ -11,6 +13,9 @@ and those it does not.  This is the world model of the crisp semantics
 
 This is a useful fragment, but it is not the general Church/Henkin HOL layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNWorldModelPredCode
 

@@ -15,8 +15,13 @@ Main exports:
   SupportedPreparedCandidateAgrees.unifyB_complete_of_headResolution,
   matched_clause_eq_ok_task_correspondence
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguComposition
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguComposition
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologActivationUnifierBridge
 

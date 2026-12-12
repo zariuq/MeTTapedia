@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricResources
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchWords
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricResources
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchWords
 
 /-!
 # Resource alignment of symmetric first-order CMR bags
@@ -8,6 +10,8 @@ Profile: one occurrence-bag store, ambient programs, jointly fresh finite
 bags, own-information guards after tells. Class alignment preserves all taken
 occurrences and aligns fresh identities in output position order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

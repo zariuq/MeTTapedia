@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.MaterializedSparseFrontier
+module
+
+public import Mettapedia.GraphTheory.Representation.MaterializedSparseFrontier
 
 /-!
 # Sparse traversal controls
@@ -7,6 +9,9 @@ The examples distinguish entry visits from finalization, lawful neighbor
 enumeration from duplicate occurrences, and natural walk counts from a
 coefficient readout that loses information.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

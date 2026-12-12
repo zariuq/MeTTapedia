@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleComposition
 
 /-!
 # Four-block history interchange of the actual contextual tensor
@@ -8,6 +10,8 @@ composites are related in the existing native trace quotient. The bridge
 uses admitted schedule interpretation, its composition theorem and the
 proved correspondence with TensorPlan.realize.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

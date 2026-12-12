@@ -1,20 +1,22 @@
-import Mettapedia.Languages.GF
-import Mettapedia.Languages.IMP
-import Mettapedia.Languages.KIF
-import Mettapedia.Languages.Lean
-import Mettapedia.Languages.HOLLight
-import Mettapedia.Languages.MM0
-import Mettapedia.Languages.MM0Lite
-import Mettapedia.Languages.MeTTa
-import Mettapedia.Languages.Metamath
-import Mettapedia.Languages.TPTP
-import Mettapedia.Languages.MinskyLite
-import Mettapedia.Languages.PartrecMachine
-import Mettapedia.Languages.TuringMachine
-import Mettapedia.Languages.ChoicePoints
-import Mettapedia.Languages.OSLFNTTReadout
-import Mettapedia.Languages.ProcessCalculi
-import Mettapedia.Languages.Prolog
+module
+
+public import Mettapedia.Languages.GF
+public import Mettapedia.Languages.IMP
+public import Mettapedia.Languages.KIF
+public import Mettapedia.Languages.Lean
+public import Mettapedia.Languages.HOLLight
+public import Mettapedia.Languages.MM0
+public import Mettapedia.Languages.MM0Lite
+public import Mettapedia.Languages.MeTTa
+public import Mettapedia.Languages.Metamath
+public import Mettapedia.Languages.TPTP
+public import Mettapedia.Languages.MinskyLite
+public import Mettapedia.Languages.PartrecMachine
+public import Mettapedia.Languages.TuringMachine
+public import Mettapedia.Languages.ChoicePoints
+public import Mettapedia.Languages.OSLFNTTReadout
+public import Mettapedia.Languages.ProcessCalculi
+public import Mettapedia.Languages.Prolog
 
 /-!
 # Languages
@@ -25,3 +27,5 @@ bridges used by MeTTapedia.
 This module gathers the existing language-family hubs rather than importing
 individual implementation files directly.
 -/
+
+@[expose] public section

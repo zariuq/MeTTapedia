@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Lean.Declarations.BlockReader
-import Mettapedia.Languages.Lean.Declarations.Profile
+module
+
+public import Mettapedia.Languages.Lean.Declarations.BlockReading
+public import Mettapedia.Languages.Lean.Declarations.Profile
+
+@[expose] public section
 
 /-!
 # Tagged block admission into the existing description inventory

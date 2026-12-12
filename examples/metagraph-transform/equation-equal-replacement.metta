@@ -1,0 +1,5 @@
+(= (emission-only) retained)
+!(emission-only)
+!(remove-atom &self (= (emission-only) retained))
+!(add-atom &self (= (emission-only) retained))
+!(emission-only)

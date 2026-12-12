@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
-import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Firings
+module
+
+public import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
+public import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Firings
 
 /-!
 # Bag rewriting, hosted strictly and member by member
@@ -32,6 +34,9 @@ rows by the compiled rules (`Machines.rewriting`), and the step of the compiled 
   source, since two composable one-row states side by side have two rows. The root compiler refuses the bag rewrite
   that the bag compiler accepts (`Controls.spend_root_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,7 +215,7 @@ theorem parallelIsUnion (compiled : compile language = .ok program) :
 footprint of an admitted firing holds exactly the rows of a part `matched` of `a`, and the firing completes the
 source step from `matched + rest` to `made + rest`, to a state that hosts its result. -/
 theorem footprint_matched (compiled : compile language = .ok program) {a : Multiset Pattern} {s : SState ℕ}
-    (related : (stepWeak relEnv compiled).related a s) (g : Firing ℕ E {r | r ∈ program} s.frame)
+    (related : (stepWeak relEnv compiled).related a s) (g : Firing ℕ E (RuleSyntax.Program.ofList program) s.frame)
     (admitted : (schematicStep ℕ program).Admits (s := s) g) :
     ∃ rows : ℕ → Expr, Reads s rows ∧ s.present.val.map rows = a.map encode ∧
       ∃ matched made rest : Multiset Pattern, a = matched + rest ∧
@@ -221,7 +226,7 @@ theorem footprint_matched (compiled : compile language = .ok program) {a : Multi
   refine ⟨rows, reads, hosts, ?_⟩
   obtain ⟨θ, takes, -, equations, after⟩ := rewrite_of_admitted reads (compile_fragment compiled) g admitted
   obtain ⟨-, ⟨takenNodup, madeNodup, -, readLength, produceLength, -⟩, enabled, -⟩ := (admits_iff g).mp admitted
-  obtain ⟨taken, made, ruleIs⟩ := rule_shape compiled g.member
+  obtain ⟨taken, made, ruleIs⟩ := rule_shape compiled (RuleSyntax.Program.mem_ofList.mp g.member)
   have readNil : g.selection.read = [] := by
     have none : g.selection.read.length = 0 := by
       rw [← readLength, ruleIs]
@@ -252,7 +257,8 @@ theorem footprint_matched (compiled : compile language = .ok program) {a : Multi
     Multiset.map_injective encode_injective (by rw [Multiset.map_add, matchedIs, restIs]; exact split)
   have rewrites : Rewrites program (a.map encode) ((g.rule.body.produce.map (inst θ) : Multiset Expr) +
       (s.present \ g.selection.taken.toFinset).val.map rows) := by
-    refine ⟨g.rule, g.member, θ, (s.present \ g.selection.taken.toFinset).val.map rows, ?_, ?_, equations, rfl⟩
+    refine ⟨g.rule, RuleSyntax.Program.mem_ofList.mp g.member, θ,
+      (s.present \ g.selection.taken.toFinset).val.map rows, ?_, ?_, equations, rfl⟩
     · rw [takes, split]
     · intro q member
       rw [ruleIs] at member

@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Compiling a tail publication word
@@ -21,6 +24,8 @@ options and ownership remain separate native admission obligations.
 The negative examples require both fallback positions and leading projections.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.HETailReturnPacket
@@ -35,7 +40,8 @@ inductive Return (α : Type) where
   | marker (payload : α)
   | latent (payload : α)
   | data (payload : α)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HETailReturnPacket.Return
 
 /-- Projecting a payload may do arbitrary work. It is not assumed idempotent. -/
 def project (p : α → α) : Return α → Return α

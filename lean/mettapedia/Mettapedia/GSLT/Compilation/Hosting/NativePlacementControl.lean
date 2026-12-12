@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Mechanisms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Congruence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Mechanisms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # The native placement of the reflective calculus, measured
@@ -57,6 +59,9 @@ Controls, at the store of four rows that represents `@0?.0 | @0!(0) | @(@0!(0))?
 * `Controls.same_rows_not_independent`: the communication on `@0` opened at two instances takes the same two rows
   both times; both are admitted, and they are independent in no order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

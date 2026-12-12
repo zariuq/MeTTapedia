@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionCost
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionCost
 
 /-!
 # Partial interpretations of MeTTa Native terms as interaction endpoints
@@ -18,6 +20,9 @@ interpret staged, typed, spatial, or external-service terms without changing the
 generic computation type.  Failure to lower a term means that the associated
 interaction fibre is empty; it never manufactures a fallback interpretation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionInterpretation

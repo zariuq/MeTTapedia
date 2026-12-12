@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
 
 /-!
 # Regression checks for the Kpoly-compression promoted PNP crux packet
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
 Kpoly-compression-bridge promoted-packet status wrappers extracted from the
 historical packet-status regression module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

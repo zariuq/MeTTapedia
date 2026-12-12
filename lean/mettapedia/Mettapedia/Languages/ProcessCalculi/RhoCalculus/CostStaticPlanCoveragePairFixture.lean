@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageZeroFixture
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageZeroFixture
 
 /-! # Root context pair for the zero-name coverage fixture -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PresheafSiteLift
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
-import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
+module
+
+public import Mettapedia.TypeTheory.PresheafSiteLift
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
+public import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
 
 /-!
 # Complete future cones on an explicitly raised equivalent site
@@ -15,6 +17,9 @@ comprehension have explicit inverse context maps, and whole compatible
 sections have both inverse laws. This translates authored lower families;
 it does not assert that every upper family is a lower image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundSyntax
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundData
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundSyntax
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundSyntax
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundData
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundData
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
 
 /-!
 # The named EU round reaches and returns its actual counted body
@@ -10,6 +21,9 @@ closed readings determine the actual freshened equation selection. Local
 query admission, collection completion, copying and numeric return are
 derived, followed by the real predicate-delimiter restoration step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

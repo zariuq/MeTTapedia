@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.SortedABTRefinement
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.SortedABTRefinement
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
 
 /-!
 # Mixed-variable scope of the Lean Mathdata term substitution
@@ -23,6 +25,8 @@ Mathdata term substitution has a different traversal boundary at type syntax;
 its equivalence with this port is a separate question. This module does not
 assert a counterexample to the external checker or its admitted documents.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

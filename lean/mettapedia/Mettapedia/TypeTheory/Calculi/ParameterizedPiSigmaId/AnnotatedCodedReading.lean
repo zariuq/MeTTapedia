@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Syntax
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.Syntax.ConstMap
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Syntax
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
 
 /-!
 # A uniform coded reading of the annotated grammar
@@ -11,6 +13,8 @@ abstraction retains its domain and passes a HOL function to the code builder.
 The operation signature carries syntax only. Its laws and a universe/theory
 interpretation are additional obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedReading

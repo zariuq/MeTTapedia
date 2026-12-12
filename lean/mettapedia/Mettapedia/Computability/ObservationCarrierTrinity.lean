@@ -1,6 +1,8 @@
-import Mettapedia.Computability.ComputationalTrinity
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Computability.ComputationalTrinity
+public import Mathlib.Data.Multiset.Sort
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Observation-carrier calibration for a computational-trinity comparison
@@ -24,6 +26,8 @@ The model uses constant Boolean presheaves.  It does not by itself establish
 an adequacy theorem for HE, PeTTa, CeTTa, MORK, or MM2; each engine requires an
 explicit bridge from its actual observation type and execution relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.ObservationCarrierTrinity
 
@@ -65,7 +69,7 @@ def comparison : Comparison Context where
     ext context answers
     rfl
 
-private def here : Contextᵒᵖ := Opposite.op (Discrete.mk PUnit.unit)
+def here : Contextᵒᵖ := Opposite.op (Discrete.mk PUnit.unit)
 
 /-- Order is lost already at the bag: two streams with the same occurrences
 in different order are distinct programs with one bag. -/

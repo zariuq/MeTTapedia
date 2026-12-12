@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Partitions
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Partitions
 
 /-!
 # The stationary parity mechanism at perfect task success
@@ -12,6 +14,8 @@ An independently evaluated binary-gate circuit realizes the same output
 function. This is functional correctness at the output observation, not a
 communication-calculus encoding or an atomicity/distribution theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

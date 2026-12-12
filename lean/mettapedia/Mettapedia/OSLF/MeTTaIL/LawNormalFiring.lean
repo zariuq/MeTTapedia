@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalSites
-import Mettapedia.OSLF.MeTTaIL.LawNormalReflective
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalSites
+public import Mettapedia.OSLF.MeTTaIL.LawNormalReflective
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
 
 /-!
 # Firing at law-normal forms
@@ -11,6 +13,9 @@ and its selected binder operation respects the laws (`LawFiringAdmissible`). The
 captures are the normal forms of the original captures, and the reduct is law-equal to the
 original (`rootFiring_normalize`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.PiInjectivity
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.PiInjectivity
 
 /-! Audit every declaration whose actual origin is a promoted source module,
 including private and generated declarations. The independent-source import
 boundary is checked against the compiled transitive project closure. -/
+
+@[expose] public section
 
 open Lean Lean.Elab.Command
 run_cmd do

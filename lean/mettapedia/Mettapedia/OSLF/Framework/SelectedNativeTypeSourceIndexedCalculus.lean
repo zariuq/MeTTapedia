@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
-import Mettapedia.GSLT.LanguageDef.SourcePreservingCalculusCoproduct
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
+public import Mettapedia.GSLT.LanguageDef.SourcePreservingCalculusCoproduct
 
 /-!
 # Source-preserving selected native-type calculus
@@ -20,6 +22,9 @@ both authored constructors and generated typing constructors.
 Elimination is not part of this construction.  It can be added only after its
 binder and eigenvariable support has an independently checked formulation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

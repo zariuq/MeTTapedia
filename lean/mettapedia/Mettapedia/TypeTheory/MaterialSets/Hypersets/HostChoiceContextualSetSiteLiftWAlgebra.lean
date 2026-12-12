@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftW
-import Mettapedia.TypeTheory.ContextualFutureSiteWAlgebra
-import Mettapedia.TypeTheory.WiderContextualWSignatureAlgebra
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftW
+public import Mettapedia.TypeTheory.ContextualFutureSiteWAlgebra
+public import Mettapedia.TypeTheory.WiderContextualWSignatureAlgebra
 
 /-!
 # Actual material W algebra comparison through the larger model
@@ -11,6 +13,9 @@ Their composite gives an actual upper algebra whose independently defined
 fold agrees with the original fold for every natural tree. The consumer
 universe is independent of the original and successor tree bounds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

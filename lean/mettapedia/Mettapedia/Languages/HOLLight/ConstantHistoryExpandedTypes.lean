@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionSupport
+module
+
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionSupport
+
+@[expose] public section
 
 /-!
 # Original constant histories over subsequently extended type tables
@@ -328,9 +332,54 @@ theorem history_instance_agreement {initial final : TheoryContext}
     (history_reindex_agreement history later types functionArity equalityParameter equalityRegistered
       (initialModel other assignment) (initialModel_fullDomains _ _) substitution)
 
+/-- Type formation observes the operator table, not the constant table. -/
+theorem withTypes_typeFormed_iff (original later : Signature) (type : Ty) :
+    TypeFormed (withTypes original later) type ↔ TypeFormed later type := by
+  fun_induction TypeFormed later type with
+  | case1 => simp [TypeFormed]
+  | case2 operator arguments ih =>
+      simp only [TypeFormed]
+      constructor
+      · intro formed
+        exact ⟨formed.1, fun argument member => (ih argument member).mp (formed.2 argument member)⟩
+      · intro formed
+        exact ⟨formed.1, fun argument member => (ih argument member).mpr (formed.2 argument member)⟩
+
 namespace Controls
 
 open UniformTypeDefinitionFamily UniformTypeDefinitionFamily.Controls DefinitionAdapters.ContextControls
+
+private theorem alias_schema :
+    DefinitionHistoryModels.Controls.polymorphicAliasResult.definition.ty =
+      Ty.function (.var TypeFamilySemantics.Controls.alpha) (.var TypeFamilySemantics.Controls.alpha) := by
+  have accepted : _ = some DefinitionHistoryModels.Controls.polymorphicAliasResult :=
+    (Option.some_get DefinitionHistoryModels.Controls.polymorphic_alias_admission).symm
+  have checked := (checkSource_sound _ _ (admitConstantInTheory_result accepted).1).1
+  have body := (SourceTerm.check_eq_some_iff _ _).mp checked
+  have inferred := DefinitionHistoryModels.Controls.polymorphicAliasResult.definition.checked
+  rw [← body] at inferred
+  simp only [DefinitionHistoryModels.Controls.polymorphicAliasBody, SourceTerm.toDB, DBTerm.inferType] at inferred
+  exact (Option.some.inj inferred).symm.trans ModelInterpretation.Controls.polymorphicIdentity_schema
+
+private theorem nested_parameter :
+    UniformTypeDefinitionModels.Controls.nestedInstance.apply (.var TypeFamilySemantics.Controls.alpha) =
+      SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest
+        UniformTypeDefinitionModels.Controls.booleanInstance := by
+  simp [UniformTypeDefinitionModels.Controls.nestedInstance, TypeSubst.lookup]
+
+private theorem malformed_parameter :
+    UniformTypeDefinitionModels.Controls.malformedInstance.apply (.var TypeFamilySemantics.Controls.alpha) =
+      .op TypeOp.function [] := by
+  simp [UniformTypeDefinitionModels.Controls.malformedInstance, TypeSubst.lookup]
+
+private theorem old_operator_unregistered :
+    DefinitionHistoryModels.Controls.polymorphicAliasResult.context.signature.typeOperators
+      (SourceTypeDefinitionTransport.operator polymorphicRequest) = none := by
+  rw [history_typeOperators DefinitionHistoryModels.Controls.polymorphicDefinitions]
+  apply TheoryContext.operator_unregistered
+  simp [coreContext, baseContext, booleanContext, TheoryContext.addConstant, TheoryContext.addTypeOperator,
+    TheoryContext.empty, operatorName, constantName, SourceTypeDefinitionTransport.operator,
+    polymorphicRequest, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
 
 /-- This is the original alias's public instance at the newly defined
 Boolean carrier, not an alternative alias declaration. -/
@@ -340,14 +389,28 @@ def aliasNewCarrierAnnotation : Ty := UniformTypeDefinitionModels.Controls.neste
 theorem alias_new_carrier_formed :
     TypeFormed (withTypes DefinitionHistoryModels.Controls.polymorphicAliasResult.context.signature
       polymorphicResult.context.signature) aliasNewCarrierAnnotation := by
-  apply (typeFormedB_eq_true_iff _ _).mp
-  decide +kernel
+  apply (withTypes_typeFormed_iff _ _ _).mpr
+  rw [aliasNewCarrierAnnotation, alias_schema, TypeSubst.apply_function, nested_parameter]
+  have inherited := (admitSourceTypeInTheory_result polymorphic_result_admitted).1
+  have functions := inherited.1 TypeOp.function 2
+    (by rw [history_typeOperators DefinitionHistoryModels.Controls.polymorphicDefinitions];
+        exact core_includes.1 TypeOp.function 2 function_registered)
+  exact TypeFormed.function _ functions UniformTypeDefinitionModels.Controls.boolean_carrier_formed
+    UniformTypeDefinitionModels.Controls.boolean_carrier_formed
 
 /-- The same annotation was genuinely unavailable in the old type table. -/
 theorem alias_new_carrier_not_previously_formed :
     typeFormedB DefinitionHistoryModels.Controls.polymorphicAliasResult.context.signature
       aliasNewCarrierAnnotation = false := by
-  decide +kernel
+  apply Bool.eq_false_iff.mpr
+  intro checked
+  have formed := (typeFormedB_eq_true_iff _ _).mp checked
+  rw [aliasNewCarrierAnnotation, alias_schema, TypeSubst.apply_function, nested_parameter] at formed
+  have carrier := (TypeFormed.function_components _ formed).1
+  rw [SourceTypeDefinitionTransport.sourceCarrierType, TypeFormed] at carrier
+  have arity := carrier.1
+  rw [old_operator_unregistered] at arity
+  cases arity
 
 theorem alias_new_carrier_original_instance :
     ConstantInstance (withTypes DefinitionHistoryModels.Controls.polymorphicAliasResult.context.signature
@@ -390,7 +453,19 @@ theorem malformed_alias_instance_refused :
       polymorphicResult.context.signature)
       (UniformTypeDefinitionModels.Controls.malformedInstance.apply
         DefinitionHistoryModels.Controls.polymorphicAliasResult.definition.ty) = false := by
-  decide +kernel
+  apply Bool.eq_false_iff.mpr
+  intro checked
+  have formed := (withTypes_typeFormed_iff _ _ _).mp ((typeFormedB_eq_true_iff _ _).mp checked)
+  rw [alias_schema, TypeSubst.apply_function, malformed_parameter] at formed
+  have bad := (TypeFormed.function_components _ formed).1
+  rw [TypeFormed] at bad
+  have arity := bad.1
+  have inherited := (admitSourceTypeInTheory_result polymorphic_result_admitted).1
+  have functions := inherited.1 TypeOp.function 2
+    (by rw [history_typeOperators DefinitionHistoryModels.Controls.polymorphicDefinitions];
+        exact core_includes.1 TypeOp.function 2 function_registered)
+  rw [functions] at arity
+  cases arity
 
 end Controls
 

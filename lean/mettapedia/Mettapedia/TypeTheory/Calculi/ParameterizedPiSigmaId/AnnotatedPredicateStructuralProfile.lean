@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading
-import Mettapedia.Logic.HOL.PredicateSigmaInterpretation
-import Mettapedia.Logic.HOL.EqualityWitness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading
+public import Mettapedia.Logic.HOL.PredicateSigmaInterpretation
+public import Mettapedia.Logic.HOL.EqualityWitness
 
 /-!
 # A pair-image and guarded equality profile for structural readings
@@ -11,6 +13,8 @@ identity endpoints may have any carrier. Identity membership retains both
 endpoint guards. No interpretation of arbitrary intensional Id or J follows.
 Pair projection laws remain explicit inputs to the existing Sigma theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

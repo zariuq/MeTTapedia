@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NetworkJournalGate
+module
+
+public import Mettapedia.Machines.NetworkJournalGate
 
 /-!
 # Finite input queues across a durability pause
@@ -12,6 +14,9 @@ The model counts one finite queue. DMA rings, private outboxes, event payloads,
 device timing and the native observer require separate bindings. In particular,
 it does not assert that permission to run alone supplies enough capture service.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

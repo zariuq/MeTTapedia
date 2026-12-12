@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-!
 # Transfer of an immutable frame into an active word frame
@@ -10,6 +12,9 @@ cells may change. A resident source is reusable when a saved continuation
 is restored more than once. The bytes copy from memory rather than
 specializing to the expected contents of the descriptor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -200,7 +205,7 @@ structure Reached (layout : Layout slots) (words : Words slots) (written : List 
   outside : ∀ a, (∀ i ∈ written, a ≠ address layout.target i) → after.memory a = before.memory a
   outputs : ∀ i ∈ written, after.memory (address layout.target i) = some (words i)
 
-private def copied (layout : Layout slots) (words : Words slots) (s : WordState) (i : Fin slots) : WordState :=
+def copied (layout : Layout slots) (words : Words slots) (s : WordState) (i : Fin slots) : WordState :=
   (s.write scratch (words i)).store (address layout.target i) (words i)
 
 private theorem not_at_other_slot (bank : WordRegion.Region slots) (i j : Fin slots) (neq : i ≠ j) :

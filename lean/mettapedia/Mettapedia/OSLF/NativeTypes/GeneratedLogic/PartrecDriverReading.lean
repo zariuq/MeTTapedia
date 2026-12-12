@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
-import Mettapedia.OSLF.Framework.GeneralCanonicalAgreementControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
+public import Mettapedia.OSLF.Framework.GeneralCanonicalAgreementControls
 
 /-!
 # The partial-recursive machine, read at the front door
@@ -14,6 +16,9 @@ faithfully in its reference structure:
   machine through the local profile;
 - **the machine's own driver** (`driverReading`), whose constructor tests are those of the configuration category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservedBisimulation
-import Mettapedia.KR.ConceptOntology.FCA
+module
+
+public import Mettapedia.GSLT.Core.ObservedBisimulation
+public import Mettapedia.KR.ConceptOntology.FCA
 
 /-!
 # Formal concepts over observer-relative behavioral classes
@@ -16,6 +18,8 @@ family implies bisimilarity.  Thus behavioral classes can be recovered from
 distinction-bearing attributes when, and only when, the chosen attributes are
 jointly separating.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

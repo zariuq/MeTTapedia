@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
 
 /-!
 # PNP barrier status
@@ -8,6 +10,8 @@ ledger result into a global complexity route.  A local stop-grade packet is not
 barrier-cleared until the relativization, natural-proof, and algebrization
 checks have explicit Lean evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

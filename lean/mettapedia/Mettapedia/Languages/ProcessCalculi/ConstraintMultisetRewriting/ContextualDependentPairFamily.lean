@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRefutingFamily
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPairClash
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWithinExact
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRefutingFamily
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPairClash
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWithinExact
 
 /-!
 # The family with the refutation of a universe in a component of a pair
@@ -24,6 +26,9 @@ reads `stuck`, which it does at budget 16 (`ContextualDependentSweep.Witnesses.n
 missing reader is the narrowing of a declaration. For every store, runs are exact
 (`ContextualDependentEtaDepth.stuck_keeps_solutions`, `UnificationWithLevels.DependentFibre.outcome_exact`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

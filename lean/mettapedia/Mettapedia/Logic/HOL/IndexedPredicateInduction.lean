@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PredicateFixedPointInduction
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPointInduction
 
 /-!
 # Guarded induction with an explicit index-dependent motive
@@ -8,6 +10,8 @@ relation supplies each index. The lifted motive quantifies over all such
 indices; eliminating it uses the actual root proof. The layer-closure premise
 remains explicit and is not replaced by an unindexed property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,30 @@
-import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+
+public meta import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+import all Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Controls for the MMB proof machine
@@ -66,17 +92,17 @@ theorem hypothesesFirst_rejected :
 
 /-! ## Execution through the shared machine interface -/
 
-private def initial : State := ⟨[], [], [], [], 0, 0⟩
+def initial : State := ⟨[], [], [], [], 0, 0⟩
 
-private def pStore : List Alloc := [⟨.app 0 [], constant 0⟩]
+def pStore : List Alloc := [⟨.app 0 [], constant 0⟩]
 
-private def pResult : State := ⟨pStore, [.proof 0], [], [], 0, 0⟩
+def pResult : State := ⟨pStore, [.proof 0], [], [], 0, 0⟩
 
-private def axiomCommands : List ProofCmd := [.term 0, .thm 0]
+def axiomCommands : List ProofCmd := [.term 0, .thm 0]
 
 /-- The retained residual is inside the theorem's unification, with the
     allocation identity and return continuation still present. -/
-private def insideUnification : Config :=
+def insideUnification : Config :=
   .unify pStore .apply ⟨[0], [], [], []⟩ [.term 0]
     (.theorem ⟨pStore, [], [], [], 0, 0⟩ 0 false) []
 
@@ -195,3 +221,5 @@ theorem failed_stream_remains_refused :
   rfl
 
 end Mettapedia.Languages.MM0.Formats.MMB.Controls
+
+end

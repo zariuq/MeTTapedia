@@ -1,7 +1,12 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
 
 /-! A raw fixture word retains its name, exact bits, and checked finiteness.
 The two admissibility proofs are checked for each numeral. -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport

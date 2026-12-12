@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitContextSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitContextSupport
 
 /-!
 # The actual many-sorted context category selected by an instrument kit
@@ -8,6 +10,8 @@ earned hereditary support. Every original source term and context belongs
 to every kit. Increasing a kit gives a genuine functor whose complete arrow
 action is the unchanged supplied class; no ambient fullness is inferred.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

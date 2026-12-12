@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInevitability
-import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInevitability
+public import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+public meta import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMachine
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInevitability
 
 /-! # Equal answers and an infinite sibling in an authored scoped module -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.QueryControls
 open Mettapedia.OSLF.MeTTaIL

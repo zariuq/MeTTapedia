@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedIdentityBoundary
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedIdentityBoundary
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Current material observations of the actual contextual graph universe
@@ -15,6 +17,8 @@ and acquires a member later. Its initial material agreement cannot recover
 full future matching. No reflection of implication or arbitrary dependent
 receipt families is inferred from the primitive observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

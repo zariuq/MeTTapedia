@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ResourceMachineBounds
-import Mettapedia.GSLT.LanguageDef.ResourcePreorder
+module
+
+public import Mettapedia.GSLT.LanguageDef.ResourceMachineBounds
+public import Mettapedia.GSLT.LanguageDef.ResourcePreorder
 
 /-!
 # Executed translations beyond polynomial clocks
@@ -14,6 +16,9 @@ Polynomial clocks recover the existing `OperationalTranslation`, with output
 size derived from the actual writing work. Thus arbitrary computation and
 polynomial simulation share their semantic and operational obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

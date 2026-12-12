@@ -1,8 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClassPatternFailure
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClassPatternFailure
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClassPatternFailure
 
 /-! The class runner commits a successful pattern and settles on a failed
 one. A zero-work page keeps searching and cannot authorize failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

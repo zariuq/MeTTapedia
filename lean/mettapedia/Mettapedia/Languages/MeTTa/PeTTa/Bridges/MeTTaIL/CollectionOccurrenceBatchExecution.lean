@@ -1,10 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
-import Mettapedia.Tools.KernelReflexivity
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
+module
+
+-- String prefix tests unfolded when the kernel decides the batch library's heads
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+public import Mettapedia.Tools.KernelReflexivity
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
 
 /-!
 # Native chronological batches of prepared collection occurrences
@@ -12,6 +19,8 @@ import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
 The native batch retains each full occurrence and recursive allocation. Its
 per-frame suffix drain realizes the proved receipt-permutation account.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -53,7 +62,7 @@ theorem batchProofInheritedHeads_derived :
       (fun head => head.startsWith "gslt:" && !(source.program.equations.map (·.head)).contains head)).eraseDups =
         batchProofInheritedHeads := by decide +kernel
 
-private def batchMetadataBase : SpaceSemantics.Program where
+def batchMetadataBase : SpaceSemantics.Program where
   equations := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program.equations[12]'(by decide +kernel),
@@ -225,7 +234,7 @@ def stateTerm (batch : State plan bound expected sourcePattern) : Term :=
   .application "RecursiveOccurrenceBatch"
     [encodeList frameTerm batch.frames, encodeList publicationTerm batch.log]
 
-private def decodeRecursiveAnswer? : Term → Option RecursiveCollectionMachine.Answer
+def decodeRecursiveAnswer? : Term → Option RecursiveCollectionMachine.Answer
   | .application "RecursiveCollectionAnswer" [assignment, trace] => do
       pure ⟨← ScopedRuleJobReadoutExecution.decodeAssignment? assignment,
         ← decodeList RecursiveCollectionExecution.decodeEvent? trace⟩
@@ -238,7 +247,7 @@ private theorem decodeRecursiveAnswer?_answerTerm (answer : RecursiveCollectionM
     RecursiveCollectionExecution.decodeEvent?_eventTerm,
     ScopedRuleJobReadoutExecution.decodeAssignment?_assignmentTerm]
 
-private def decodeOrdinaryAnswer? : Term → Option GeneralScopedMatchMachine.Answer
+def decodeOrdinaryAnswer? : Term → Option GeneralScopedMatchMachine.Answer
   | .application "ScopedMatcherAnswer" [assignment, trace] => do
       pure ⟨← ScopedRuleJobReadoutExecution.decodeAssignment? assignment,
         ← ScopedRuleJobReadoutExecution.decodeTrace? trace⟩
@@ -254,7 +263,7 @@ private theorem decodeOrdinaryAnswer?_matcherAnswerTerm (answer : GeneralScopedM
   simp [RuleInstantiationExecution.GeneralExecution.matcherAnswerTerm, decodeOrdinaryAnswer?,
     ScopedRuleJobReadoutExecution.decodeAssignment?_assignmentTerm, decodedTrace]
 
-private def decodePrepared? : Term → Option RecursiveCollectionHandoff.Prepared
+def decodePrepared? : Term → Option RecursiveCollectionHandoff.Prepared
   | .application "PreparedCollectionMatch" [source, ordinary, history] => do
       pure ⟨← InferenceCettaWire.decodePattern source, ← decodeOrdinaryAnswer? ordinary,
         ← decodeList RecursiveCollectionExecution.decodeEvent? history⟩
@@ -267,7 +276,7 @@ private theorem decodePrepared?_preparedTerm (prepared : RecursiveCollectionHand
     decodeOrdinaryAnswer?_matcherAnswerTerm, decodeList_encodeList,
     RecursiveCollectionExecution.decodeEvent?_eventTerm]
 
-private def decodeSiteVariant? : Term → Option CollectionSelection.SiteVariant
+def decodeSiteVariant? : Term → Option CollectionSelection.SiteVariant
   | .application "CollectionSiteVariant" [original, site] => do
       pure ⟨← ScopedRuleJobReadoutExecution.decodeSite? original,
         ← ScopedRuleJobReadoutExecution.decodeSite? site⟩
@@ -278,7 +287,7 @@ private theorem decodeSiteVariant?_variantTerm (variant : CollectionSelection.Si
   cases variant
   simp [CollectionContextExecution.variantTerm, decodeSiteVariant?]
 
-private def decodeOccurrenceOrigin? : Term →
+def decodeOccurrenceOrigin? : Term →
     Option (CollectionOccurrenceHandoff.Job × RecursiveCollectionMachine.Answer)
   | .application "RecursiveCollectionOrigin" [original, variant, answer] => do
       let job ← ScopedRuleJobReadoutExecution.decodeJob? original

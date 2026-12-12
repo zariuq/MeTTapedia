@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierSpecialization
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierCanary
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierSpecialization
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierCanary
 
 /-!
 # Graded Quantifier Canary Suite
@@ -10,6 +12,8 @@ These are intentionally stated against `GradedQuantifierSemantics` itself,
 rather than only through the Sugeno/Choquet fuzzy-domain wrappers, so that the
 generic graded spine is exercised as a first-class interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

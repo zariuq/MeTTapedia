@@ -1,8 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.MicromathTransport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathTransport
 
 /-! Interpretation of Micromath equations in the predicate encoding used by
 `MmEquality.dk`. The challenge contributes explicit grants. Ordinary proof
 instructions and conservative symbol definitions can then extend that theory. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.Adequacy.MicromathLeibniz
 
 open Mettapedia.Languages.Micromath

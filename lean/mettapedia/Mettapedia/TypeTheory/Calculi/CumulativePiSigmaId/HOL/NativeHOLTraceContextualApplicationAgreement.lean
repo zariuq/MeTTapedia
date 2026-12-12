@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceMixedTermSemantics
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceContextualBridge
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceMixedTermSemantics
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceContextualBridge
 
 /-!
 # Hosted HOL application through native dependent application
@@ -12,6 +14,9 @@ application constructor and has exactly the source HOL trace value.
 This is a comparison on the shared simple-type fragment, not uniqueness of
 all denotations or an interpretation of genuinely varying dependent fibres.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

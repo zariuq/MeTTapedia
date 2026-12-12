@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

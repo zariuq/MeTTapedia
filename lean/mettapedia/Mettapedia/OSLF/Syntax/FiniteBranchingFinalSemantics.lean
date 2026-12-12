@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeCofree
-import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruence
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeCofree
+public import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCongruence
 
 /-!
 # Final finite-branching semantics and its independent bisimulation kernel
@@ -12,6 +14,8 @@ coalgebra whose two projections have the same final readout. This earns
 kernel equality at arbitrary action alphabets and transfers the proved
 free-context congruence to complete final observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

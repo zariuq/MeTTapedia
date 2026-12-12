@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPrediction.EnumerationBridge
-import Mettapedia.UniversalAI.UniversalPrediction.BetaPredictor
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.EnumerationBridge
+public import Mettapedia.UniversalAI.UniversalPrediction.BetaPredictor
 
 /-!
 # Beta-family competitors for universal prediction (dominance/regret)
@@ -15,6 +17,8 @@ We **do not** prove these predictors are computable here; instead we keep that a
 explicit hypothesis `E.IsComputable μ`, so the regret bounds “turn on” immediately
 once an enumeration theorem is supplied.
 -/
+
+@[expose] public section
 
 noncomputable section
 

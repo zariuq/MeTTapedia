@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Program
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Program
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+import all Init.Prelude
 
 /-!
 # Structural development acceptance is distinct from typing qualification
@@ -11,6 +14,9 @@ The nearby addition definition passes both checks. These controls compare
 the real gates; a checker's refusal is not used to infer failure of every
 semantic root-preservation property of an extended package.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

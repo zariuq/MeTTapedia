@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCalibrationContracts
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderInformationSets
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCalibrationContracts
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderInformationSets
 
 /-!
 # Untrusted Oracle Adapters
@@ -12,6 +14,9 @@ The point is not to trust learned models as semantics.  The point is to require
 that anything learned be wrapped in certified interfaces before it can influence
 certified chaining decisions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

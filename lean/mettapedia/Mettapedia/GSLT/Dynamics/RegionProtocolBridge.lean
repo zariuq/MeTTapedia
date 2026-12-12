@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.Machines.LiveRegionAdmission
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.Machines.LiveRegionAdmission
 
 /-!
 # Region portfolios at the existing indexed cursor boundary
@@ -13,6 +15,8 @@ This bridge is deliberately for full-response boundaries. A lossy summary
 cannot implement this interface merely because it preserves a final scalar;
 it needs its own sufficient continuation observer and residual reconstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerCodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.StepConnection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerCodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.StepConnection
 
 /-!
 # Inversion, pruning and intersection, by construction, each exact
@@ -26,6 +28,8 @@ from this, each defined by a construction and each exact.
 Since every transition is exact, a run that empties the store ends with a principal answer of `Frames.Principal`
 (`ExactTransitions.solved_principal`); the solver and its decision on the pattern fragment are in `MillerSolver`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

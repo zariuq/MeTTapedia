@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoGroundedScopeProbeReceipts
-import Mettapedia.OSLF.Framework.RhoScopeAssayFutureControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoGroundedScopeProbeReceipts
+public import Mettapedia.OSLF.Framework.RhoScopeAssayFutureControls
 
 /-!
 # Grounded native guards and the open-variable separator
@@ -15,6 +17,9 @@ substitution. A supplied positive receipt retains its origin, least depth
 and ordered premises. An underfunded delivered specimen still yields no
 verdict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

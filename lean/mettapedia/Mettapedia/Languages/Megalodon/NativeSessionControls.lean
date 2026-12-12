@@ -1,4 +1,18 @@
-import Mettapedia.Languages.Megalodon.NativeSession
+module
+
+public import Mettapedia.Languages.Megalodon.NativeSession
+import all Mettapedia.Languages.Megalodon.NativeSession
+import all Mettapedia.Machines.OutcomeRunner
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.GSLT.Distinction.SpanTransport
+import all Mettapedia.Machines.Cursor.Protocol
+import all Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
+import all Mettapedia.GSLT.Dynamics.ResumptionAlgebra
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.Languages.Megalodon.BorrowedProofCursor
+import all Mettapedia.Logic.DerivationGraph.CheckedCursor
+
+@[expose] public section
 
 /-! # Native session acceptance, exhaustion, malformed rows and unfinished batches -/
 
@@ -8,16 +22,16 @@ namespace Mettapedia.Languages.Megalodon.NativeSession.Controls
 open MathdataKernel ProofJudgment BorrowedProofCursor ObservedCursor
 open Mettapedia.Logic.DerivationGraph.BorrowedCursor
 
-private def p : Tm := .named "p"
-private def environment : Environment :=
+def p : Tm := .named "p"
+def environment : Environment :=
   { terms := [⟨"p", .prop, none⟩, ⟨"alias", .prop, some p⟩]
     known := [⟨"proof", .named "alias"⟩] }
-private def claim : Judgment := ⟨⟨0, [], []⟩, p⟩
-private def source : Source := ⟨7, fun address => match address with
+def claim : Judgment := ⟨⟨0, [], []⟩, p⟩
+def source : Source := ⟨7, fun address => match address with
   | 10 => some ⟨claim, .known "proof", [], 10⟩
   | 20 => some ⟨claim, .hyp 0, [], 20⟩
   | _ => none⟩
-private def afterTen : State Judgment := ⟨7, [(10, 0)], #[claim]⟩
+def afterTen : State Judgment := ⟨7, [(10, 0)], #[claim]⟩
 
 theorem known_waits_for_conversion :
     observeStep environment 0 source (start source) 10 = .exhausted := by
@@ -77,6 +91,8 @@ theorem paused_batch_cannot_publish :
   simp [finish, resume, begin, row_budget_pauses_without_refuting]
 
 theorem wire_decoder_has_no_authority_backdoor :
-    (sourceOfWire 7 (fun _ => some (.application "Sealed" [.string "proof"]))).read 10 = none := rfl
+    (sourceOfWire 7 (fun _ => some (.application "Sealed" [.string "proof"]))).read 10 = none := by rfl
 
 end Mettapedia.Languages.Megalodon.NativeSession.Controls
+
+end

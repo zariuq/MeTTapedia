@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornCertificate
+module
+
+public import Mettapedia.GSLT.Parsing.HornCertificate
 
 /-!
 # Presentation-declared dynamic syntax
@@ -10,6 +12,8 @@ below knows no declaration, scope, priority, associativity, or guest-language
 policy.  Every transition is accepted only by replaying a certificate against
 the admitted Horn program.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.DynamicEnvironment
 

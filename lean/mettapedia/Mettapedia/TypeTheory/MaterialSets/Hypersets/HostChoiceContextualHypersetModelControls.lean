@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModel
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModel
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
 
 /-!
 # Actual member type-former controls
@@ -12,6 +14,9 @@ functions agree at every present argument and disagree at a later argument.
 Thus the member model's dependent product cannot be recovered from present
 evaluation alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

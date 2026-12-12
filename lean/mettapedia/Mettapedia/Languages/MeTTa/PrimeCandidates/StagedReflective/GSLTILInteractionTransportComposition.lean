@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILInteractionTransport
+module
+
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILInteractionTransport
 
 /-!
 # Compositionality of proof-relevant GSLT-IL interaction transport
@@ -17,6 +19,9 @@ not reflect to one source history.  Compositional transport nevertheless
 retains exactly the same sites and occurrence evidence in its nested and
 flattened forms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILInteractionTransportComposition
 

@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.WorkSpan
+module
+
+public import Mettapedia.Algebra.WorkSpan
 
 /-!
 # Finite-worker parallel crossover and background optimization
@@ -13,6 +15,8 @@ sought. It accounts for search delay, baseline progress, contention, transfer,
 and the cost of the optimized residual. Correct transfer of that residual is
 an independent obligation supplied by the execution theory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.ParallelCrossover
 

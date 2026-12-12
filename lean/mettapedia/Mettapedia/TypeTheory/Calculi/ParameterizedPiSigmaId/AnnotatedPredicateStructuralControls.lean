@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateStructuralProfile
-import Mettapedia.Logic.HOL.PredicateSigmaControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateStructuralProfile
+public import Mettapedia.Logic.HOL.PredicateSigmaControls
+import all Init.Prelude
 
 /-!
 # Structural dispatch and selected identity-guard controls
@@ -10,6 +13,9 @@ then refused unless the profile chooses one. These dispatch controls do not
 assert semantic pair laws for arbitrary lexical constants. The guarded identity
 controls use the independent natural-index/tree-evidence model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

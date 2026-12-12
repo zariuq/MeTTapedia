@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRuleCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRuleCoverage
 
 /-! Lambda dispatch connects existing indexed function rules to pattern
 requests. A successful request enters the same source body/environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

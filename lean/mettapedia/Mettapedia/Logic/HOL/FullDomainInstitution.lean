@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.TypeDerivedSignature
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+module
+
+public import Mettapedia.Logic.HOL.TypeDerivedSignature
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
 
 /-!
 # The full-domain institution of type-derived HOL signatures
@@ -14,6 +16,8 @@ sentences are unchanged, and target full models are forgotten to Henkin
 models. This supplies satisfaction invariance, not model coverage or
 reflection of semantic consequence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

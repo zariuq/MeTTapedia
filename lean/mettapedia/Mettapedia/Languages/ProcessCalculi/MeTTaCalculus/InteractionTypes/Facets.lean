@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.FootprintTypes
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.FootprintTypes
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
 
 /-!
 # Facets: rights per name, checked when a commit is formed
@@ -57,6 +59,9 @@ occurrence carries `receive` at a name, no step of the system ever takes from it
 authority run exactly when its commits make only names held before them
 (`RegionPermissions.AuthorityRun.dynamicRun`, `RegionPermissions.authorityRun_iff_dynamicRun`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

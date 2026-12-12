@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
-import MeTTailCore.MeTTaSyntax.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public import MeTTailCore.MeTTaSyntax.Atom
 
 /-!
 # Embedding the versioned PeTTa source carrier
@@ -10,6 +12,8 @@ projection makes that boundary explicit, and its left-inverse laws prove that
 the source embedding loses no atom data. These are representation theorems;
 operational correspondence is stated by the separate reader and machine proofs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.SourceEmbedding
 

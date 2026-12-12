@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedAddressedCommit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedAddressedCommit
 
 /-! # A retained declaration is not a new member of the guest space
 
@@ -7,6 +9,9 @@ natural-number addressed checker. They are not a runtime layout. Only the
 specific declaration read can refer into the retained side. Every guest
 read, including an adaptive read of an absent address, and every write
 permission is interpreted on the current side. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RetainedSpace
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

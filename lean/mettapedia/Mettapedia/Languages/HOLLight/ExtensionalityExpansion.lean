@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.QuantifierExpansion
-import Mettapedia.Languages.OpenTheory.DerivedRulesEta
+module
+
+public import Mettapedia.Languages.HOLLight.QuantifierExpansion
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEta
 
 /-!
 # Constructive eta certificates with an explicit axiom policy
@@ -9,6 +11,9 @@ substitution, expanded to INST_TYPE followed by INST. The resulting graph
 retains that exact axiom dependency. Its conclusion is the eta equation for
 the supplied canonical function, including functions containing lambdas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

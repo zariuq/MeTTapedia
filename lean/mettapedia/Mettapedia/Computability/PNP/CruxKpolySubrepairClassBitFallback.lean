@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.CruxLedger
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
 /-!
 # PNP `Kpoly` bit-coded fallback subrepair classes
 
 Bit-coded bounded-sample fallback boundary and obstruction subrepair classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

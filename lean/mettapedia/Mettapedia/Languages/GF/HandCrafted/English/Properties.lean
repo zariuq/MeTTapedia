@@ -8,8 +8,11 @@ Connects English concrete syntax to abstract GF notions.
 - Czech/Properties.lean: pattern followed
 - GF Abstract.lean: NodeEquiv, NodeLinearize
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+public import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Properties
 

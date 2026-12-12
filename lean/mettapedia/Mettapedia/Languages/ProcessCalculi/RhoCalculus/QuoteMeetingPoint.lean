@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DropFreeTermination
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PayloadQuoteBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DropFreeTermination
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PayloadQuoteBoundary
 
 /-!
 # Where value and code observers meet: quote, drop and substitution in rho
@@ -41,6 +43,9 @@ the collapse proved in the quoted-channel calculus: once a code position is
 admitted, the equality it preserves is the code equality.  It concerns
 structural congruence, not a bisimilarity over the full calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

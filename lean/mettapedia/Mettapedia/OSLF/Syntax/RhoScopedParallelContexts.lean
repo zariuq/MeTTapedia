@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelInventory
-import Mettapedia.GSLT.Logic.BagRelativePushout
-import Mettapedia.GSLT.Logic.RelativePushoutFullComparison
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelInventory
+public import Mettapedia.GSLT.Logic.BagRelativePushout
+public import Mettapedia.GSLT.Logic.RelativePushoutFullComparison
 
 /-!
 # Relative pushouts of actual scoped rho parallel contexts
@@ -11,6 +13,9 @@ comparison, including every competing apex, leg and mediator. Relative
 pushouts and their exact minimality criterion therefore hold on the original
 equation quotient, independently of a chosen syntax representative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

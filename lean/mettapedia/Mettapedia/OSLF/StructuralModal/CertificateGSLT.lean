@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.StructuralModal.Formula
-import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
-import Mettapedia.OSLF.Framework.ReductionSpanTypeSynthesis
+module
+
+public import Mettapedia.OSLF.StructuralModal.Formula
+public import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
+public import Mettapedia.OSLF.Framework.ReductionSpanTypeSynthesis
 
 /-!
 # CertificateGSLT replay for structural-modal claims
@@ -17,6 +19,9 @@ Once that theorem exists, the existing `WireArticle` authority and
 `CheckedLowering` machinery provide the certificate and representation boundaries over the same
 checker semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.StructuralModal.CertificateGSLT
 

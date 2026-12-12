@@ -1,0 +1,296 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -431,6 +431,16 @@
+     uint32_t locals;
+ } TcalcSpaceCompiledRule;
+ 
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++enum { TCALC_BINDING_MEMO_SIZE = 256 };
++typedef struct {
++    const TermUniverse *owner;
++    uint64_t instance, storage, collection;
++    AtomId id[TCALC_BINDING_MEMO_SIZE];
++    TcTerm term[TCALC_BINDING_MEMO_SIZE];
++} TcalcBindingMemo;
++#endif
++
+ typedef struct {
+     Space *space;
+     uint64_t space_instance_id;
+@@ -494,6 +504,11 @@
+     const TermUniverse *binding_owner;
+     bool binding_return;
+ #endif
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    TcalcBindingMemo *binding_memo;
++    bool memo_active;
++    bool memo_on_force;
++#endif
+ } TcalcSpaceCacheEntry;
+ 
+ typedef struct {
+@@ -548,6 +563,12 @@
+ 
+ static void tcalc_space_entry_release_compiled(TcalcSpaceCacheEntry *entry) {
+     if (!entry) return;
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    free(entry->binding_memo);
++    entry->binding_memo = NULL;
++    entry->memo_active = false;
++    entry->memo_on_force = false;
++#endif
+     free(entry->rule_dep_heads);
+     entry->rule_dep_heads = NULL;
+     entry->rule_dep_len = 0u;
+@@ -2649,6 +2670,9 @@
+ /* Transfer only a requested value (for a posting key or a local binding).
+  * The cursor and the caller's read scope already attest its source. */
+ static TcTerm tcalc_resident_value(const TcalcSpaceCacheEntry *entry,
++                                    const TermUniverse *u, AtomId id);
++
++static TcTerm tcalc_resident_value_uncached(const TcalcSpaceCacheEntry *entry,
+                                     const TermUniverse *u, AtomId id) {
+     const CettaTermHdr *hdr = tu_hdr(u, id);
+     if (!hdr) return 0u;
+@@ -2681,6 +2705,53 @@
+     }
+ }
+ 
++#if defined(CETTA_TCALC_BINDING_MEMO_PROBE) && defined(CETTA_TCALC_RESIDENT_FACT_OBSERVER)
++void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
++enum { TCALC_FACT_BINDING_MEMO_HIT = 12 };
++#endif
++
++static inline TcTerm tcalc_resident_value(const TcalcSpaceCacheEntry *entry,
++                                           const TermUniverse *u, AtomId id) {
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    TcalcBindingMemo *book = entry->memo_active ? entry->binding_memo : NULL;
++    if (book && book->owner == u) {
++        size_t slot = tcalc_mix64(id) & (TCALC_BINDING_MEMO_SIZE - 1u);
++        TcTerm exact = book->term[slot];
++        if (exact && book->id[slot] == id) {
++#ifdef CETTA_TCALC_RESIDENT_FACT_OBSERVER
++            cetta_tcalc_resident_fact_event(TCALC_FACT_BINDING_MEMO_HIT, 1u);
++#endif
++            return exact;
++        }
++        TcTerm value = tcalc_resident_value_uncached(entry, u, id);
++        if (value) {
++            book->id[slot] = id;
++            book->term[slot] = value;
++        }
++        return value;
++    }
++#endif
++    return tcalc_resident_value_uncached(entry, u, id);
++}
++
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++static void tcalc_binding_memo_enter(TcalcSpaceCacheEntry *entry, const TermUniverse *u) {
++    if (!entry->binding_memo)
++        entry->binding_memo = calloc(1u, sizeof(*entry->binding_memo));
++    TcalcBindingMemo *book = entry->binding_memo;
++    if (!book) return;
++    if (book->owner != u || book->instance != u->instance_id ||
++        book->storage != u->storage_epoch || book->collection != u->collection_epoch) {
++        memset(book->term, 0, sizeof(book->term));
++        book->owner = u;
++        book->instance = u->instance_id;
++        book->storage = u->storage_epoch;
++        book->collection = u->collection_epoch;
++    }
++    entry->memo_active = true;
++}
++#endif
++
+ #ifdef CETTA_TCALC_RESIDENT_FACT_OBSERVER
+ enum { TCALC_FACT_CAPTURE, TCALC_FACT_DECLINE, TCALC_FACT_FIELDS, TCALC_FACT_EAGER,
+        TCALC_FACT_RETIRED, TCALC_FACT_REUSED_SLOT, TCALC_FACT_BIND_LOAN,
+@@ -2706,18 +2777,39 @@
+         .storage = u.storage_epoch, .collection = u.collection_epoch, .roots = ids};
+     term_universe_collection_inhibit_enter(&u);
+     ok = ok && tcalc_resident_current(&old, &u) && !term_universe_collect(&u, NULL);
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    TcalcSpaceCacheEntry compiled = {0};
++    compiled.terms = tc_terms_new();
++    if (!compiled.terms) ok = false;
++    if (ok) tcalc_binding_memo_enter(&compiled, &u);
++    ok = ok && compiled.memo_active;
++    for (uint32_t i = 0u; ok && i < 32u; i++) {
++        TcTerm value = tcalc_resident_value(&compiled, &u, ids[i]);
++        ok = value && tc_value(compiled.terms, value) == 10000 + (int64_t)i;
++    }
++#endif
+     term_universe_collection_inhibit_leave(&u);
+     for (uint32_t n = 0u; ok && n < 3u; n++)
+         ok = term_universe_collect(&u, NULL);
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    if (ok) tcalc_binding_memo_enter(&compiled, &u);
++#endif
+     uint32_t reused = 0u;
+     for (uint32_t i = 0u; ok && i < 32u; i++) {
+         int64_t value = 20000 + (int64_t)i;
+         AtomId id = tu_intern_int(&u, value);
+         ok = id != CETTA_ATOM_ID_NONE && tu_int(&u, id) == value;
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++        TcTerm refreshed = ok ? tcalc_resident_value(&compiled, &u, id) : 0u;
++        ok = ok && refreshed && tc_value(compiled.terms, refreshed) == value;
++#endif
+         for (uint32_t j = 0u; j < 32u; j++)
+             if (id == ids[j]) reused++;
+     }
+     ok = ok && reused != 0u && !tcalc_resident_current(&old, &u);
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    tcalc_space_entry_release_compiled(&compiled);
++#endif
+     if (ok) TCALC_FACT_EVENT(TCALC_FACT_REUSED_SLOT, reused);
+     term_universe_free(&u);
+     arena_free(&arena);
+@@ -4699,6 +4791,12 @@
+         TcalcResidentRead resident = entry->data_dep_len
+             ? tcalc_resident_read(space) : (TcalcResidentRead){0};
+         if (resident.owner) term_universe_collection_inhibit_enter(resident.owner);
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++        const char *memo_opt = resident.owner ? getenv("CETTA_TCALC_LOAN_BINDINGS") : NULL;
++        if (memo_opt && strcmp(memo_opt, "memo") == 0)
++            tcalc_binding_memo_enter(entry, resident.owner);
++        entry->memo_on_force = memo_opt && strcmp(memo_opt, "hybrid") == 0;
++#endif
+         bool refreshed = tcalc_space_refresh_data_facts(entry, space, message,
+                                                          sizeof message, resident);
+ #else
+@@ -4708,6 +4806,9 @@
+ #if defined(CETTA_TCALC_RESIDENT_FACT_PROBE) && defined(CETTA_TCALC_BINDING_LOAN_PROBE)
+             const char *binding_opt = resident.owner ? getenv("CETTA_TCALC_LOAN_BINDINGS") : NULL;
+             entry->binding_return = binding_opt && strcmp(binding_opt, "return") == 0;
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++            entry->binding_return = entry->binding_return || entry->memo_on_force;
++#endif
+             entry->binding_owner = (entry->binding_return ||
+                 (binding_opt && strcmp(binding_opt, "1") == 0)) ? resident.owner : NULL;
+ #endif
+@@ -4724,6 +4825,10 @@
+ #endif
+         }
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++        entry->memo_active = false;
++        entry->memo_on_force = false;
++#endif
+         if (resident.owner) term_universe_collection_inhibit_leave(resident.owner);
+ #endif
+     }
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -20,6 +20,16 @@
+         ? (AtomId)(value & ~TCALC_LOCAL_NATIVE) : CETTA_ATOM_ID_NONE;
+ }
+ 
++static inline TcTerm tcalc_slg_loan_term(TcalcSpaceCacheEntry *entry, AtomId id) {
++    const TermUniverse *u = entry->binding_owner;
++    if (!u) return 0u;
++#ifdef CETTA_TCALC_BINDING_MEMO_PROBE
++    if (entry->memo_on_force && !entry->memo_active)
++        tcalc_binding_memo_enter(entry, u);
++#endif
++    return tcalc_resident_value(entry, u, id);
++}
++
+ static inline bool tcalc_slg_forward_local(const TcalcSpaceCacheEntry *entry,
+                                              TcTerm source, TcTerm target,
+                                              TcalcSlgLocal *locals, bool assign) {
+@@ -37,14 +47,13 @@
+ typedef TcTerm TcalcSlgLocal;
+ #endif
+ 
+-static inline TcTerm tcalc_slg_force(const TcalcSpaceCacheEntry *entry,
++static inline TcTerm tcalc_slg_force(TcalcSpaceCacheEntry *entry,
+                                      TcalcSlgLocal value, bool *fallback) {
+ #ifdef TCALC_SLG_BINDING_LOANS
+     AtomId loan = tcalc_slg_loan_id(value);
+     if (loan != CETTA_ATOM_ID_NONE) {
+         TCALC_FACT_EVENT(TCALC_FACT_FORCE_LOAN, 1u);
+-        TcTerm term = entry->binding_owner
+-            ? tcalc_resident_value(entry, entry->binding_owner, loan) : 0u;
++        TcTerm term = tcalc_slg_loan_term(entry, loan);
+         if (!term) *fallback = true;
+         return term;
+     }
+@@ -149,7 +158,7 @@
+ }
+ 
+ static bool tcalc_slg_match(const TcTerms *terms,
+-                            const TcalcSpaceCacheEntry *entry,
++                            TcalcSpaceCacheEntry *entry,
+                             TcTerm pat, TcTerm val, TcalcSlgLocal *locals,
+                             uint32_t depth, bool *fallback) {
+     if (depth > TCALC_SPACE_MAX_DEPTH) {
+@@ -1734,6 +1743,7 @@
+ }
+ 
+ typedef struct {
++    AtomId atom;
+     Atom *value;
+     uint32_t copies;
+ } TcalcSlgNativeGroup;
+@@ -1763,8 +1773,6 @@
+     uint32_t *order = he ? malloc((size_t)count * sizeof(*order)) : NULL;
+     TcalcMultMap map = {0};
+     bool ok = groups && (!he || order) && tcalc_mult_map_init(&map, count);
+-    Atom *result = ok ? atom_expr_builder_begin(a, (CettaExprLen)count) : NULL;
+-    ok = result != NULL;
+     if (ok && he) {
+         for (uint32_t i = 0u; i < count; i++) order[i] = i;
+         /* There are no sub-answer ranks in an edge-free native root. */
+@@ -1778,19 +1786,28 @@
+         TcTerm hi = (TcTerm)(key >> 32u), lo = (TcTerm)key;
+         uint64_t group = tcalc_mult_map_get(&map, hi, lo);
+         if (!group) {
+-            Atom *value = tcalc_slg_native_plain(u, id, 0u)
+-                ? term_universe_copy_atom(u, a, id) : NULL;
+-            if (!value || !tcalc_mult_map_add(&map, hi, lo, group_len + 1u, NULL)) {
++            if (!tcalc_slg_native_plain(u, id, 0u) ||
++                !tcalc_mult_map_add(&map, hi, lo, group_len + 1u, NULL)) {
+                 ok = false;
+                 break;
+             }
+-            groups[group_len++] = (TcalcSlgNativeGroup){value, 0u};
++            groups[group_len++] = (TcalcSlgNativeGroup){.atom = id};
+             group = group_len;
+         }
+         groups[group - 1u].copies++;
+-        if (he) result->expr.elems[i] = groups[group - 1u].value;
++        if (he) order[i] = (uint32_t)(group - 1u);
+     }
+-    if (ok && !he) {
++    tcalc_mult_map_free(&map);
++    /* A later inadmissible representation routes the whole word to
++     * canonical readback. Do not copy its already certified prefix. */
++    for (uint32_t i = 0u; ok && i < group_len; i++)
++        ok = (groups[i].value = term_universe_copy_atom(u, a, groups[i].atom)) != NULL;
++    Atom *result = ok ? atom_expr_builder_begin(a, (CettaExprLen)count) : NULL;
++    ok = result != NULL;
++    if (ok && he) {
++        for (uint32_t i = 0u; i < count; i++)
++            result->expr.elems[i] = groups[order[i]].value;
++    } else if (ok) {
+         uint32_t out_pos = 0u;
+         for (uint32_t i = 0u; i < group_len; i++)
+             for (uint32_t k = 0u; k < groups[i].copies; k++)
+@@ -1798,7 +1815,6 @@
+     }
+     free(order);
+     free(groups);
+-    tcalc_mult_map_free(&map);
+     if (ok) {
+         Atom *finished = atom_expr_builder_finish(a, result);
+         if (!finished) return false;
+@@ -1814,7 +1830,7 @@
+ static bool tcalc_slg_finish_native_derivs(TcalcSlgState *st) {
+     for (uint32_t i = 0u; i < st->native_len; i++) {
+         TcalcSlgNativeReturn d = st->native_returns[i];
+-        TcTerm owned = tcalc_resident_value(st->entry, st->entry->binding_owner, d.atom);
++        TcTerm owned = tcalc_slg_loan_term(st->entry, d.atom);
+         if (!owned) return false;
+         st->derivs[d.deriv].val = owned;
+         if (owned > st->max_term_seen) st->max_term_seen = owned;

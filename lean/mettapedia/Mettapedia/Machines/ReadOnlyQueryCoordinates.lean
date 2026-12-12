@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Coordinates of adaptive read observations
@@ -7,6 +9,8 @@ A coordinate change must preserve every reached read, not only the
 answer. The laws below compose such changes through the existing
 query operations without altering their visit order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

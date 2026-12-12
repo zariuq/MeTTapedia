@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Machines.OwnedPullDriver
+module
+
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Machines.OwnedPullDriver
 
 /-!
 # Owned foreign callbacks: interruption before guest continuation
@@ -25,6 +27,8 @@ control tags, pointer lifetimes, source debits, query-close failure, the supplie
 cleanup trace and the C correspondence retain separate obligations. Guest-origin
 yields and the nonyieldable backend-unwind fallback are outside this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +60,7 @@ def referenceDecision (outcome : Outcome Value Fault Cause) : Decision Value Fau
       | [] => .failure
       | first :: rest => .answers (first :: rest)
 
-private def completedValue (item : NativeCallReturn.Returned Value Fault Empty Unit) :
+def completedValue (item : NativeCallReturn.Returned Value Fault Empty Unit) :
     Option Value :=
   match item.2 with
   | .value .completed value => some value
@@ -139,7 +143,7 @@ def guestTrace (guest : Guest Value Fault) : Decision Value Fault Cause →
   | .raised fault => guest.raised fault
   | .interrupted _ => []
 
-private def keepsCallback (guest : Guest Value Fault) : Decision Value Fault Cause → Bool
+def keepsCallback (guest : Guest Value Fault) : Decision Value Fault Cause → Bool
   | .answers (_ :: _ :: _) => guest.keepAlternatives
   | _ => false
 

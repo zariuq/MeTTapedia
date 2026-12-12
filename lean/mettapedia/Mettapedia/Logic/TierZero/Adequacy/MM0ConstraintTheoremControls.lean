@@ -1,5 +1,19 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintTheoremApplication
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintTheoremApplication
+import all Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintTheoremApplication
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremControls
+import all Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintParameters
+import all Mettapedia.Logic.TierZero.Adequacy.MM0RewritingRuleLibrary
+import all Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestResolution
+@[expose] public section
 
 /-!
 # Actual MM0 dependency admission controls for constraint request activation
@@ -162,3 +176,5 @@ theorem the_repeated_read_selection_is_unchanged :
     (RequestActivation.physicalSelection repeatedReceipt).read = [1, 1] := rfl
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintTheoremControls
+
+end

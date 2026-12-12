@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorReadout
-import Mettapedia.Logic.HOL.CurriedPredicateProofs
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorReadout
+public import Mettapedia.Logic.HOL.CurriedPredicateProofs
 
 /-!
 # Retained separation of encoded constructor occurrences
@@ -9,6 +11,9 @@ An equality between distinct encoded occurrences would identify these two
 propositions. The construction uses the actual handler encoder and retained
 beta/application proofs; no constructor separation axiom is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -59,8 +64,20 @@ def observe_selected_constant (signature : List (List (Ty Base))) (occurrence : 
       (withHandler signature occurrence (constant (signature.get occurrence) formula))) formula) := by
   have readout := encode_beta (Δ := assumptions) signature occurrence arguments
     (withHandler signature occurrence (constant (signature.get occurrence) formula))
-  have selected := ProofSyntax.castIndices rfl
-    (by rw [select_withHandler]) readout
+  have hsel : Term.eq
+      (observe signature (encode signature occurrence arguments)
+        (withHandler signature occurrence (constant (signature.get occurrence) formula)))
+      (applyArguments (signature.get occurrence)
+        (selectHandler signature occurrence
+          (withHandler signature occurrence (constant (signature.get occurrence) formula)))
+        arguments) =
+      Term.eq
+        (observe signature (encode signature occurrence arguments)
+          (withHandler signature occurrence (constant (signature.get occurrence) formula)))
+        (applyArguments (signature.get occurrence)
+          (constant (signature.get occurrence) formula) arguments) := by
+    rw [select_withHandler]
+  have selected := ProofSyntax.castIndices rfl hsel readout
   exact .eqTrans selected (constant_beta _ formula arguments)
 
 def observe_other_false (signature : List (List (Ty Base))) (first second : Fin signature.length)
@@ -69,8 +86,19 @@ def observe_other_false (signature : List (List (Ty Base))) (first second : Fin 
     ProofSyntax Const assumptions (.eq
       (observe signature (encode signature second arguments) (withHandler signature first handler)) .bot) := by
   have readout := encode_beta (Δ := assumptions) signature second arguments (withHandler signature first handler)
-  have selected := ProofSyntax.castIndices rfl
-    (by rw [select_otherHandler signature first second different handler]) readout
+  have hsel : Term.eq
+      (observe signature (encode signature second arguments)
+        (withHandler signature first handler))
+      (applyArguments (signature.get second)
+        (selectHandler signature second (withHandler signature first handler))
+        arguments) =
+      Term.eq
+        (observe signature (encode signature second arguments)
+          (withHandler signature first handler))
+        (applyArguments (signature.get second)
+          (constant (signature.get second) .bot) arguments) := by
+    rw [select_otherHandler signature first second different handler]
+  have selected := ProofSyntax.castIndices rfl hsel readout
   exact .eqTrans selected (constant_beta _ .bot arguments)
 
 def separate_occurrences (signature : List (List (Ty Base))) (first second : Fin signature.length)

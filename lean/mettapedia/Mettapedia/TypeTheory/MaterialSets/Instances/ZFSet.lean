@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.DependentSum
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
-import Mettapedia.SetTheory.ZFSet.OrderedPair
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.DependentSum
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
 
 /-!
 # The `ZFSet` model, where membership is a proposition
@@ -27,6 +29,8 @@ Comparisons with the HOL and contextual set models:
 classically, so `dependentReplacement` and the results about `Image` here use
 `Classical.choice`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,12 @@
-import Mettapedia.Computability.RegularLanguages.Library
-import Mettapedia.Computability.RegularLanguages.AlphabetMap
-import Mettapedia.Computability.RegularLanguages.Regularity
-import Mettapedia.Computability.RegularLanguages.Utf8Spans
-import Mettapedia.Computability.RegularLanguages.ObservationTable
-import Mettapedia.Computability.RegularLanguages.Examples
+module
+
+public import Mettapedia.Computability.RegularLanguages.Library
+public import Mettapedia.Computability.RegularLanguages.AlphabetMap
+public import Mettapedia.Computability.RegularLanguages.Regularity
+public import Mettapedia.Computability.RegularLanguages.Utf8Spans
+public import Mettapedia.Computability.RegularLanguages.ObservationTable
+public import Mettapedia.Computability.RegularLanguages.Examples
+@[expose] public section
+
+
+end

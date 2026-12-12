@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceDataDefs
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceDataDefs
 
 /-!
 # Source-Bound Phase B Semantic Route Specifications for `MM0Kernel.module`
@@ -8,6 +10,9 @@ Defines exact functional specifications for all 157 functional Phase B semantic 
 `sem.cfd*`, `sem.conv-*`, `sem.proof-check*`, `sem.admit-{sort,term,def,axiom}`) and exact
 `DepsResolve`-indexed relational specifications for the 10 `sem.admit-thm*` judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

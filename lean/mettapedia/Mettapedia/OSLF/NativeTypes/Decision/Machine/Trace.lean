@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Machine
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

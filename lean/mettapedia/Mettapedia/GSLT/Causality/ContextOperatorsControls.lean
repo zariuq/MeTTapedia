@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Causality.ContextBindings
-import Mettapedia.GSLT.Causality.WeightedResponseTypes
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Causality.ContextBindings
+public import Mettapedia.GSLT.Causality.WeightedResponseTypes
 
 /-!
 # Controls for the context operators
@@ -43,6 +45,8 @@ import Mettapedia.GSLT.Causality.WeightedResponseTypes
   experiment with two individuals (`retention_beyond_condition`), so on the
   readout the condition is sufficient and not necessary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

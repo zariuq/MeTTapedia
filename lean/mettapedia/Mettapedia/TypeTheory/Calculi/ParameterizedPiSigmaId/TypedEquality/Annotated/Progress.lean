@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.FormFacts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadSteps
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.FormFacts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadSteps
 
 /-!
 # Progress for annotated types
@@ -29,6 +31,8 @@ type former, never the progress statement itself.
   relevant type constants are not equal, and the subtyping rules send a type only to types of
   the same kind (`below_kind`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

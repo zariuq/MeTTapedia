@@ -1,8 +1,10 @@
-import Mathlib.CategoryTheory.Iso
-import Mettapedia.GSLT.LanguageDef.SymbolMapCode
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
-import Mettapedia.GSLT.LanguageDef.Contexts.Interacting
-import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
+module
+
+public import Mathlib.CategoryTheory.Iso
+public import Mettapedia.GSLT.LanguageDef.SymbolMapCode
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
+public import Mettapedia.GSLT.LanguageDef.Contexts.Interacting
+public import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
 
 /-!
 # Effective sections and isomorphic theories
@@ -23,6 +25,9 @@ shows it is a property of the isomorphism class.
 A theory whose static equivalence is undecidable along a computable family is
 therefore isomorphic to no theory with an effective section.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

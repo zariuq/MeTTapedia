@@ -1,9 +1,11 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionSearch
-import Mettapedia.Logic.LP.FirstOrderConnectionSoundness
-import Mettapedia.Logic.LP.FirstOrderConnectionScopedSearch
-import Mettapedia.Logic.LP.FirstOrderConnectionScopeBounds
-import Mettapedia.Logic.LP.UnificationComplete
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionSearch
+public import Mettapedia.Logic.LP.FirstOrderConnectionSoundness
+public import Mettapedia.Logic.LP.FirstOrderConnectionScopedSearch
+public import Mettapedia.Logic.LP.FirstOrderConnectionScopeBounds
+public import Mettapedia.Logic.LP.UnificationComplete
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # First-order connection trace objects, search and ranked collection
@@ -17,6 +19,8 @@ per-use clause copies, with actual-unifier scope preservation from
 `FirstOrderConnectionScopeBounds`. Full first-order refutational completeness
 remains separate from accepted-trace witness completeness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

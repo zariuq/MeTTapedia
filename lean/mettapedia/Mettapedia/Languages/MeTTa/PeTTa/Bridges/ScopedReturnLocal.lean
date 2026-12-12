@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnPreparation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnPreparation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryReturn
 
 /-!
 # Return obligations through actual local source transitions
@@ -12,6 +14,9 @@ Prefix code may be arbitrary and argument-return delimiters may skip younger
 work. Sequential-let is handled by the existing outer surface owner before
 this local component is invoked.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

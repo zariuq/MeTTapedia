@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSuperposeSource
-import Mettapedia.Languages.MeTTa.HE.ScalarValueCasts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSuperposeSource
+public import Mettapedia.Languages.MeTTa.HE.ScalarValueCasts
 
 /-!
 # Arithmetic source returns under retained contextual frames
@@ -10,6 +12,8 @@ arithmetic service boundaries must work under the reached frame itself.
 These statements use the existing stateful source judgments. The read-only
 completed source profile deliberately has no grounded-call constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

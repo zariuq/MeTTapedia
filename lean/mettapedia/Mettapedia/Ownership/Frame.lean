@@ -1,6 +1,8 @@
-import Mettapedia.Ownership.Admission
-import Mettapedia.Ownership.Interface
-import Mettapedia.Ownership.Composition
+module
+
+public import Mettapedia.Ownership.Admission
+public import Mettapedia.Ownership.Interface
+public import Mettapedia.Ownership.Composition
 
 /-!
 # The frame rule of ownership admission
@@ -36,6 +38,8 @@ caller by the lent loan (`instantiateView`), and a whole view's unit is the
 whole lent span. The native projection of C bodies onto plans remains a
 separate boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

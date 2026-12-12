@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSyntax
 
 /-!
 # Syntax inclusion commutes with every scoped renaming
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSynta
 Protected variables in dependent binders remain protected. Constructor and
 predicate arguments retain their original order under both symbol inclusions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationEqualizers
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationEqualizers
 
 /-!
 # Independent expression readouts from an actual closed functor
@@ -12,6 +14,8 @@ retains a supplied arrow, its two endpoints, and its equalizer candidate.
 No declaration realization or whole-expression evaluation law is supplied.
 The simultaneous generated-rule reconstruction is assembled separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Control.EvaluationView
-import Mettapedia.GSLT.Control.SortedEvaluation
-import Mettapedia.GSLT.Compilation.FiniteMustQuery
-import Mettapedia.Logic.Relation.BoundedReachability
-import Mettapedia.Logic.Relation.GeneralizedBuchi
+module
+
+public import Mettapedia.GSLT.Control.EvaluationView
+public import Mettapedia.GSLT.Control.SortedEvaluation
+public import Mettapedia.GSLT.Compilation.FiniteMustQuery
+public import Mettapedia.Logic.Relation.BoundedReachability
+public import Mettapedia.Logic.Relation.GeneralizedBuchi
 
 /-! # Universal eventual reports on settled evaluation paths
 
@@ -13,6 +15,9 @@ The graph records the plugged term of a settled configuration. The ordered
 simulation transports the all-path judgment between this graph and the
 machine. Fair service of distinct search branches is a separate query.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Must
 open Mettapedia.GSLT.InevitableObservation
@@ -142,7 +147,7 @@ def Result.verdict : Result X → Mettapedia.GSLT.PrefixVerdicts.Verdict
   | .yes => .yes
   | .no .. => .no
 
-private def restrict (g : X → Finset X) (region : Finset X) (x : region) : Finset region :=
+def restrict (g : X → Finset X) (region : Finset X) (x : region) : Finset region :=
   region.attach.filter fun y => y.val ∈ g x.val
 
 private theorem mem_restrict {g : X → Finset X} {region : Finset X} {x y : region} :

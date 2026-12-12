@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBuchiAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCyclic
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBuchiAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCyclic
 
 /-!
 # Checker capabilities realized by CertificateGSLT
@@ -27,6 +29,9 @@ authority at its explicitly declared uniform scope.  General parity,
 alternating fixed points, and higher-cell authority remain separate
 obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.CheckerCapabilities
 

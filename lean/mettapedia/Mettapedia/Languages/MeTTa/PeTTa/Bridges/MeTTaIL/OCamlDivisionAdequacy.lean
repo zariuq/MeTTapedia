@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionPrimitive
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveReflection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionPrimitive
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveReflection
 
 /-! Public signed division and remainder preserve and reflect independent
 source evaluation, including the ordinary zero-divisor fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

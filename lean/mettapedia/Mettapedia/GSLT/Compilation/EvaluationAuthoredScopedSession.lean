@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMachine
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedMachine
 
 /-! # A persistent Transform store for the generated evaluation machine
 
@@ -6,6 +8,9 @@ Every initial object is checked at its submitted sort. The loader chooses
 one symbol table for all initial objects and all source clauses. Subsequent
 firings retain that table and carry forward the actual physical knowledge.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.MeTTaIL

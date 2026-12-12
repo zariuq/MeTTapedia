@@ -6,8 +6,13 @@ elaborator.  The result records whether failure was ordinary rejection, an
 effect-claim mismatch, or conversion-fuel exhaustion.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Pure.AtomicFixtures
-import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Pure.AtomicFixtures
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaLinearTraceChecker
 
@@ -32,7 +37,7 @@ structure ReplayResult where
   firstRejectedAt : Option Nat
   deriving Repr
 
-private def effectClaimMatches (core : Core) (action : AtomicAction) :
+def effectClaimMatches (core : Core) (action : AtomicAction) :
     Option Nat → Bool
   | none => true
   | some claimed => computedSpineLength? core action == some claimed

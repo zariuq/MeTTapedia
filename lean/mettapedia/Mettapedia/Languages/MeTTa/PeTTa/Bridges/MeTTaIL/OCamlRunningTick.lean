@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickDispatch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerTickExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickDispatch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerTickExecution
 
 /-! Running controller ticks execute the existing normalized runner. Its
 complete state and receipt histories remain inside the controller value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

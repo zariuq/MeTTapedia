@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.Algebra.OccurrenceIdentity
+module
+
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.Algebra.OccurrenceIdentity
 
 /-!
 # Policy-neutral atomic snapshot transactions
@@ -22,6 +24,8 @@ The result is deliberately small:
 Retry, serial fallback, compatible merge, and rejection are policies over the
 deferred constructor.  They are not built into this transaction boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

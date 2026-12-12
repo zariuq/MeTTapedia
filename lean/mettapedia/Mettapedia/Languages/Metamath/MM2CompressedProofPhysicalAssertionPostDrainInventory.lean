@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDrain
-import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledFourErasures
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDrain
+public import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledFourErasures
 
 /-!
 # Executable inventory after the assertion predecessor drain
@@ -8,6 +10,9 @@ The four scheduled erasures reduce the source-authorized executable inventory
 to the dormant assertion rejoin and the normal-dispatch bridge.  This module
 keeps that finite-list calculation opaque to downstream scheduler proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

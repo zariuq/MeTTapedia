@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.DefinitionHistories
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AnnotatedProgressBit
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.DefinitionHistories
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AnnotatedProgressBit
+import all Init.Prelude
 
 /-!
 # Checked definitions over a computing two-point carrier
@@ -9,6 +12,9 @@ declarations. The history names a carrier, a function carrier, an identity
 function and a genuinely dependent reflexivity family. Its erasure and
 conservativity are instances of the general history theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationsReadout
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorInterpretation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenEquations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationsReadout
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorInterpretation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenEquations
 
 /-!
 # The categorical continuation compiler in the actual pi equation model
@@ -11,6 +13,9 @@ both source terms and received bodies. The comparison reads supplied raw
 program bodies through the actual exponential decoder and evaluation, with
 complete ambient substitutions retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

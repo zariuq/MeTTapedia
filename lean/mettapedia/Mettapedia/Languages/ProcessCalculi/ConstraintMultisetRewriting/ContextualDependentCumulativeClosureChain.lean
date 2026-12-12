@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosure
 
 /-!
 # Closure of the cumulative round, layer by layer: the upper layers
@@ -15,6 +17,9 @@ prune-and-solve, the spine at a flexible base, and R110's cumulative rule.
 as soon as every rule below does (`Obligations`). Refutations need nothing. So closure of the cumulative round on
 `PermutedMiller` is exactly the list of rule obligations in `Obligations`, each a statement about one rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationQualification
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Requirements
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationQualification
 
 /-!
 # Shared implementation requirements for scoped computations
@@ -18,6 +20,9 @@ This is a shared admission/execution study for the existing finite scoped
 sequencing fragment. It neither selects a language nor connects the separate
 native J, mathematical-host, or demand-machine rule packages by implication.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

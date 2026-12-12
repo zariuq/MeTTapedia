@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.PointedPredicateTemplate
-import Mettapedia.Languages.HOLLight.RegisteredProofGraph
-import Mettapedia.Languages.HOLLight.RegisteredSubstitution
-import Mettapedia.Languages.HOLLight.PointedPredicateInstantiation
+module
+
+public import Mettapedia.Languages.HOLLight.PointedPredicateTemplate
+public import Mettapedia.Languages.HOLLight.RegisteredProofGraph
+public import Mettapedia.Languages.HOLLight.RegisteredSubstitution
+public import Mettapedia.Languages.HOLLight.PointedPredicateInstantiation
 
 /-!
 # Registered specialization of a cached pointed witness
@@ -19,6 +21,8 @@ closedness, the subsequent type-definition command and its equations retain
 their separate admission obligations. Native implementation refinement is not
 inferred from the finite replay controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RegisteredPointedPredicate

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorChildArrayLookup
-import Mettapedia.Logic.HOL.SuccessorOrderTransforms
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrayLookup
+public import Mettapedia.Logic.HOL.SuccessorOrderTransforms
 
 /-!
 # Uniform suffix behavior of constructed vector child arrays
@@ -9,6 +11,9 @@ inside the vector-induction motive. The supplied sum relation identifies the
 same position throughout the proof. Its zero and successor transformations
 require no additional Peano premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

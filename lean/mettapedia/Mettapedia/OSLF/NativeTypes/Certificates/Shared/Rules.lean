@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
-import Mettapedia.Data.List.BlockIndex
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public import Mettapedia.Data.List.BlockIndex
+
+@[expose] public section
 
 /-!
 # Checked sharing of finite rule evidence
@@ -146,7 +150,7 @@ performed counter, it includes slots after a refusal. -/
 def premiseSlots (rows : List (Row P)) : Nat :=
   (rows.map (fun row => (P.premises row.rule).length)).sum
 
-private def inspectPremisesAt (lookup : Nat → Option P.Judgment) (row : Row P) :
+def inspectPremisesAt (lookup : Nat → Option P.Judgment) (row : Row P) :
     List (Fin (P.premises row.rule).length) → Bool × Nat
   | [] => (true, 0)
   | position :: rest =>
@@ -164,7 +168,7 @@ private theorem inspectPremisesAt_eq (lookup : Nat → Option P.Judgment)
   | cons position rest ih =>
       simp only [inspectPremisesAt, inspectPremises, agrees, ih]
 
-private def readTape (atRow : Nat → Option (Row P)) (cutoff index : Nat) : Option P.Judgment :=
+def readTape (atRow : Nat → Option (Row P)) (cutoff index : Nat) : Option P.Judgment :=
   if index < cutoff then (atRow index).map (fun row => P.conclusion row.rule) else none
 
 omit [DecidableEq P.Judgment] in
@@ -177,7 +181,7 @@ private theorem readTape_append (past remaining : List (Row P))
   · simp only [readTape, ite_eq_right inside, List.getElem?_map,
       List.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside), Option.map_none]
 
-private def checkRowsOnTape (atRow : Nat → Option (Row P)) (root : Nat) (wanted : P.Judgment)
+def checkRowsOnTape (atRow : Nat → Option (Row P)) (root : Nat) (wanted : P.Judgment)
     (rowsDone slotsDone : Nat) : List (Row P) → Bool × Nat × Nat
   | [] => (decide ((atRow root).map (fun row => P.conclusion row.rule) = some wanted),
       rowsDone, slotsDone + 1)
@@ -220,7 +224,7 @@ private theorem checkRowsOnTape_correct (root : Nat) (wanted : P.Judgment)
           simp [concluded, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
       · simp [show checked.map _ = concluded from rfl, ite_eq_right accepted]
 
-private def tapeEntry (rows : List (Row P)) (blocks : List (List (Row P))) (index : Nat) :
+def tapeEntry (rows : List (Row P)) (blocks : List (List (Row P))) (index : Nat) :
     Option (Row P) :=
   if index < 32 then rows[index]? else Mettapedia.Data.List.BlockIndex.read 32 blocks index
 
@@ -249,10 +253,10 @@ theorem checkJudgmentsWithWork_eq_inspectRows (certificate : Certificate P) (wan
   have correct := checkRowsOnTape_correct certificate.root wanted
     (tapeEntry certificate.rows (Mettapedia.Data.List.BlockIndex.fromList 32 certificate.rows))
     [] 0 certificate.rows (tapeEntry_fromList certificate.rows)
-  simp only [List.map_nil, List.length_nil, Nat.zero_add] at correct
-  simp only [checkJudgmentsWithWork, correct]
+  cases h : (inspectRows [] certificate.rows).table <;>
+    simpa only [checkJudgmentsWithWork, List.map_nil, List.length_nil, Nat.zero_add, h] using correct
 
-private def checkRowsIndexed (root : Nat) (wanted : P.Judgment)
+def checkRowsIndexed (root : Nat) (wanted : P.Judgment)
     (table : Array P.Judgment) (rowsDone slotsDone : Nat) :
     List (Row P) → Bool × Nat × Nat
   | [] => (decide (table[root]? = some wanted), rowsDone, slotsDone + 1)
@@ -286,7 +290,7 @@ private theorem checkRowsIndexed_eq (root : Nat) (wanted : P.Judgment)
       · simp [ite_eq_right accepted]
 
 
-private def checkJudgmentsWithIndex (certificate : Certificate P) (wanted : P.Judgment) :
+def checkJudgmentsWithIndex (certificate : Certificate P) (wanted : P.Judgment) :
     Bool × Nat × Nat :=
   checkRowsIndexed certificate.root wanted #[] 0 0 certificate.rows
 
@@ -297,6 +301,7 @@ first refusing slot and both work counters, including a failed root lookup. -/
   funext presentation equality certificate wanted
   simp only [checkJudgmentsWithWork_eq_inspectRows, checkJudgmentsWithIndex, checkRowsIndexed_eq,
     Nat.zero_add]
+  all_goals cases (inspectRows [] certificate.rows).table <;> rfl
 
 def checkJudgments (certificate : Certificate P) (wanted : P.Judgment) : Bool :=
   (checkJudgmentsWithWork certificate wanted).1
@@ -306,17 +311,19 @@ section Controls
 private def testPresentation : Presentation :=
   ⟨Bool, Bool, id, fun rule => if rule then [false, false] else []⟩
 
-private instance : DecidableEq testPresentation.Judgment := Bool.decEq
-
 private def repeatedPremise : Certificate testPresentation :=
   ⟨[⟨false, fun _ => 0⟩, ⟨true, fun _ => 0⟩], 1⟩
 
 private def futurePremise : Certificate testPresentation :=
   ⟨[⟨true, fun _ => 1⟩, ⟨false, fun _ => 0⟩], 1⟩
 
-example : checkJudgmentsWithWork repeatedPremise true = (true, 2, 3) := by decide +kernel
+example :
+    letI : DecidableEq testPresentation.Judgment := Bool.decEq
+    checkJudgmentsWithWork repeatedPremise true = (true, 2, 3) := by decide +kernel
 
-example : checkJudgmentsWithWork futurePremise false = (false, 1, 1) := by decide +kernel
+example :
+    letI : DecidableEq testPresentation.Judgment := Bool.decEq
+    checkJudgmentsWithWork futurePremise false = (false, 1, 1) := by decide +kernel
 
 end Controls
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.HOLLight.RuleInstantiationExecution
-import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
-import Mettapedia.Computability.StackMachineSpaceGrowth
+module
+
+public import Mettapedia.Languages.HOLLight.RuleInstantiationExecution
+public import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
+public import Mettapedia.Computability.StackMachineSpaceGrowth
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Executed source-node admission in the direct HOL compiler
@@ -17,6 +22,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.HOLLight.RuleNodeAdmission
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Turing Polynomial
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
 open Mettapedia.OSLF.Binding.WireCodec Mettapedia.OSLF.Binding.WireCodec.Binary
@@ -93,9 +100,7 @@ noncomputable def selectedOutputs (definition : ValidatedCalculusLanguageDef) (f
   rw [same] at selected
   have joined := StackMachineComposition.outputs (Indexed.machine selector) (RuleInstantiationExecution.machine definition.1)
     (Equiv.refl Alphabet) (inputWire ruleInstance goal) (sourceWire ruleInstance)
-    (RuleInstantiationExecution.output definition ruleInstance) _ _ selected (by
-      change TM2OutputsInTime (RuleInstantiationExecution.machine definition.1) ((sourceWire ruleInstance).map id) _ _
-      simpa only [List.map_id] using RuleInstantiationExecution.outputs definition firstOrder ruleInstance)
+    (RuleInstantiationExecution.output definition ruleInstance) _ _ selected (identity_handoff% (RuleInstantiationExecution.outputs definition firstOrder ruleInstance))
   apply WordEqualityMachine.within joined
   have size := input_length ruleInstance goal
   have square := Nat.pow_le_pow_left (show (sourceWire ruleInstance).length + 1 ≤ (inputWire ruleInstance goal).length + 1 by omega) 2
@@ -195,9 +200,7 @@ noncomputable def selectedConclusionOutputs (definition : ValidatedCalculusLangu
   rw [same] at selected
   have joined := StackMachineComposition.outputs (Indexed.machine conclusionSelector) conclusionMachine (Equiv.refl Alphabet)
     (retainedWire definition ruleInstance goal) (RuleInstantiationExecution.output definition ruleInstance)
-    (conclusionResponse definition ruleInstance) _ _ selected (by
-      change TM2OutputsInTime conclusionMachine ((RuleInstantiationExecution.output definition ruleInstance).map id) _ _
-      simpa only [List.map_id] using conclusionOutputs definition ruleInstance)
+    (conclusionResponse definition ruleInstance) _ _ selected (identity_handoff% (conclusionOutputs definition ruleInstance))
   apply WordEqualityMachine.within joined
   have size : (RuleInstantiationExecution.output definition ruleInstance).length ≤ (retainedWire definition ruleInstance goal).length := by
     rw [retained_framing]
@@ -299,15 +302,10 @@ noncomputable def outputs (definition : ValidatedCalculusLanguageDef) (ruleInsta
   have second := StackMachineComposition.outputs (Indexed.machine selector) (WordEqualityMachine.machine Alphabet)
     (Equiv.refl (Option Alphabet)) (wire definition ruleInstance goal)
     (WordEqualityMachine.packet (1 :: goalWire goal) (conclusionResponse definition ruleInstance))
-    [result definition ruleInstance goal] _ _ selected (by
-      change TM2OutputsInTime (WordEqualityMachine.machine Alphabet)
-        ((WordEqualityMachine.packet (1 :: goalWire goal) (conclusionResponse definition ruleInstance)).map id) _ _
-      simpa only [List.map_id] using compared)
+    [result definition ruleInstance goal] _ _ selected (identity_handoff% (compared))
   have joined := StackMachineComposition.outputs (WordHomomorphismMachine.machine liftSymbol) compareMachine
     (Equiv.refl (Option (Option Alphabet))) (projectedWire definition ruleInstance goal) (wire definition ruleInstance goal)
-    [result definition ruleInstance goal] _ _ lifted (by
-      change TM2OutputsInTime compareMachine ((wire definition ruleInstance goal).map id) _ _
-      simpa only [List.map_id, compareMachine] using second)
+    [result definition ruleInstance goal] _ _ lifted (identity_handoff% (second))
   apply WordEqualityMachine.within joined
   have packetSize := WordEqualityMachine.packet_length ((1 : Alphabet) :: goalWire goal) (conclusionResponse definition ruleInstance)
   simp only [selector, List.length_cons, List.length_nil, wire] at *
@@ -340,14 +338,10 @@ noncomputable def outputs (definition : ValidatedCalculusLanguageDef) (firstOrde
       (clock definition ruleInstance goal) := by
   have first := StackMachineComposition.outputs (retainedMachine definition.1) projectedMachine (Equiv.refl (Option Alphabet))
     (inputWire ruleInstance goal) (retainedWire definition ruleInstance goal) (projectedWire definition ruleInstance goal)
-    _ _ (retainedOutputs definition firstOrder ruleInstance goal) (by
-      change TM2OutputsInTime projectedMachine ((retainedWire definition ruleInstance goal).map id) _ _
-      simpa only [List.map_id] using projectedOutputs definition ruleInstance goal)
+    _ _ (retainedOutputs definition firstOrder ruleInstance goal) (identity_handoff% (projectedOutputs definition ruleInstance goal))
   exact StackMachineComposition.outputs (preparedMachine definition.1) Comparison.machine (Equiv.refl (Option Alphabet))
     (inputWire ruleInstance goal) (projectedWire definition ruleInstance goal) [result definition ruleInstance goal]
-    _ _ first (by
-      change TM2OutputsInTime Comparison.machine ((projectedWire definition ruleInstance goal).map id) _ _
-      simpa only [List.map_id] using Comparison.outputs definition ruleInstance goal)
+    _ _ first (identity_handoff% (Comparison.outputs definition ruleInstance goal))
 
 theorem packet_lengths (definition : ValidatedCalculusLanguageDef) (firstOrder : FirstOrderCalculus definition.1)
     (ruleInstance : RuleInstance) (goal : Pattern) :
@@ -439,17 +433,13 @@ noncomputable def jobOutputs (definition : ValidatedCalculusLanguageDef) (firstO
       ((coefficient definition.1 + 20 * (payloadCoefficient definition.1 + 1)) * ((inputWire ruleInstance goal).length + 1)^2) := by
   have first := StackMachineComposition.outputs (retainedMachine definition.1) projectedMachine (Equiv.refl (Option Alphabet))
     (inputWire ruleInstance goal) (retainedWire definition ruleInstance goal) (projectedWire definition ruleInstance goal)
-    _ _ (retainedOutputs definition firstOrder ruleInstance goal) (by
-      change TM2OutputsInTime projectedMachine ((retainedWire definition ruleInstance goal).map id) _ _
-      simpa only [List.map_id] using projectedOutputs definition ruleInstance goal)
+    _ _ (retainedOutputs definition firstOrder ruleInstance goal) (identity_handoff% (projectedOutputs definition ruleInstance goal))
   have saved := RetainedWordExecution.outputs Comparison.machine (fun accepted => accepted)
     (projectedWire definition ruleInstance goal) (result definition ruleInstance goal) [] _
     (Comparison.outputs definition ruleInstance goal)
   have joined := StackMachineComposition.outputs (preparedMachine definition.1) retainedComparisonMachine (Equiv.refl (Option Alphabet))
     (inputWire ruleInstance goal) (projectedWire definition ruleInstance goal) (jobOutput definition ruleInstance goal)
-    _ _ first (by
-      change TM2OutputsInTime retainedComparisonMachine ((projectedWire definition ruleInstance goal).map id) _ _
-      simpa only [List.map_id, jobOutput, retainedComparisonMachine] using saved)
+    _ _ first (identity_handoff% (saved))
   apply WordEqualityMachine.within joined
   have original := clock_polynomial definition firstOrder ruleInstance goal
   obtain ⟨_, projected⟩ := packet_lengths definition firstOrder ruleInstance goal

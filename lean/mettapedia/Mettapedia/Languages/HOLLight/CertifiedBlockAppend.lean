@@ -1,5 +1,7 @@
-import Mettapedia.Logic.DerivationGraph.CheckedMaterialization
-import Mettapedia.Languages.HOLLight.GraphExpansion
+module
+
+public import Mettapedia.Logic.DerivationGraph.CheckedMaterialization
+public import Mettapedia.Languages.HOLLight.GraphExpansion
 
 /-!
 # Appending a certified block through the existing graph semantics
@@ -9,6 +11,9 @@ determines its complete receiving cache. The construction preserves every
 receipt and physical address and equals the original replaying append.
 Independent receivers still check the emitted primitive inferences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,18 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClausePostings
-import Mettapedia.Machines.VisiblePrefixAdapter.AttemptWords
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternOpenCalls
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternOpenProbes
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClausePostings
+public import Mettapedia.Machines.VisiblePrefixAdapter.AttemptWords
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternOpenCalls
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternOpenProbes
 
 /-! # Three distinct licences for reordering passive head selection
 Fixed proper values, fixed cells (possibly improper), and open calls do
 not have the same overlap test. On unrestricted open calls the only
 universally safe inversions are across different arities. These are
 completed original offer words, not cut budgets or failed inspections. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenClauseOrder
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

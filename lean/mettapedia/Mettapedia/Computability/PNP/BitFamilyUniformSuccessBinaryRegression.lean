@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.BitFamilyUniformSuccessBinary
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyUniformSuccessBinary
 
 /-!
 # Regression checks for binary bit-family success rates
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.BitFamilyUniformSuccessBinary
 These wrappers pin the strict positivity bridge from `s < m` to the uniform
 exact-recovery rate on two-point input domains.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BitFamilyUniformSuccessBinaryRegression
 

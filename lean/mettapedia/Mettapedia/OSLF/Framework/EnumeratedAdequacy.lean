@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.OSLF.Framework.FormulaAdequacy
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
-import Mettapedia.GSLT.Logic.MinimalEnablingContext
+module
+
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.OSLF.Framework.FormulaAdequacy
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public import Mettapedia.GSLT.Logic.MinimalEnablingContext
 
 /-!
 # Image-finiteness from a successor-class enumeration
@@ -16,6 +18,9 @@ least-enabling contexts alike), and hence the OSLF box-free fragment and the
 context-decorated formula language.  Adequacy for such a theory is therefore
 unconditional once its stepper is proved complete.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

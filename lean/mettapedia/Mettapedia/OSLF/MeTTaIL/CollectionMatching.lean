@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionSelectionCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionCanonical
 
 /-!
 # Stateful matching of unordered collections modulo their declared equality
@@ -13,6 +15,9 @@ ordered row judgment. The finite algorithm is sound and complete relative to
 its element and rest handlers. This is a compositional collection operation;
 it does not grant an arbitrary handler correctness or admit a language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

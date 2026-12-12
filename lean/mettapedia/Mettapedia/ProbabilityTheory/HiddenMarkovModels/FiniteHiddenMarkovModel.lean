@@ -1,10 +1,12 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Probability.Kernel.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProbabilityMassFunction.Monad
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+module
+
+public import Mathlib.Basic.ENNReal.BigOperators
+public import Mathlib.Probability.Kernel.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
 
 /-!
 # Finite Hidden Markov Models
@@ -16,6 +18,8 @@ This file gives a clean finite-state/finitely-emitting HMM interface:
 
 We deliberately stop before Baum-Welch or continuous-state infrastructure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

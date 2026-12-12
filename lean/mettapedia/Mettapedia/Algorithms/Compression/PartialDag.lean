@@ -1,4 +1,7 @@
-import Mettapedia.Algorithms.Compression.CompactDag
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Algorithms.Compression.CompactDag
 
 /-!
 # Partial operators in the shared compact DAG
@@ -9,6 +12,8 @@ an independent selected root. Malformed references still fail the traversal.
 Argument order determines the first propagated fault. This model assumes
 actual functions, not effectful or nondeterministic evaluator callbacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

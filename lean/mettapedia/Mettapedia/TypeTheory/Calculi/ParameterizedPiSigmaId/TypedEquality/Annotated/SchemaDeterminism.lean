@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ComputationSchemas
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ComputationSchemas
 
 /-!
 # Determinism of annotated root steps read off rewrite schemas
@@ -20,6 +22,8 @@ second condition for finitely many left sides at once (`AllApart`). The first
 condition is decided by `coversAll`, for the left sides of declared computations by
 `DeclaredComputation.checkCovers`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizedPruning
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDispatchControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizedPruning
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantDispatchControls
 
 /-!
 # A declaration whose apparent argument dependency beta-reduces away
@@ -9,6 +11,9 @@ mentions x, so direct discovery declines it. An independently proved beta
 equality types the source equation. Certified declaration normalization and
 queue recognition then produce a principal answer for that original input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornIntegerProvider
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
+module
+
+public import Mettapedia.GSLT.Parsing.HornIntegerProvider
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
 
 /-!
 # Authored scalar lists and their existing structured wire representation
@@ -16,6 +18,9 @@ encoder; it is not defined by invoking that encoder or the source decoder.
 No text rendering, host reading, SWI codec, or physical C correspondence is
 claimed here. Unicode validity, ordering, and grammar admission remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

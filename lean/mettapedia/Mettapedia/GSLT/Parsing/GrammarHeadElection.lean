@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
 
 /-!
 # Grammar-derived head election
@@ -12,6 +14,8 @@ The result is an intermediate *plan*, not another formula representation.  A
 later typed compiler must admit the plan against the source constructor's
 exact child and result sorts before it can emit an action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

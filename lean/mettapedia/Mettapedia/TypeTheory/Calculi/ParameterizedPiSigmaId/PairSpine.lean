@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Algorithm
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Algorithm
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Raw pair spines and finite projection readouts
@@ -13,6 +15,8 @@ The final tail is retained as data. Computation and readout laws use ordinary
 contextual reduction; reconstruction uses the separately stated typed pair eta
 rule and the formation of each dependent projection fibre.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

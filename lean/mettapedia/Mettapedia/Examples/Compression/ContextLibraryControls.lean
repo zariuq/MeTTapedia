@@ -1,6 +1,8 @@
-import Mettapedia.Algorithms.Compression.ConstructorTrees
-import Mettapedia.Algorithms.Compression.DeferredArguments
-import Mettapedia.Algorithms.Compression.TemplateReification
+module
+
+public import Mettapedia.Algorithms.Compression.ConstructorTrees
+public import Mettapedia.Algorithms.Compression.DeferredArguments
+public import Mettapedia.Algorithms.Compression.TemplateReification
 
 /-!
 # Constructor-aware source libraries and computational demand
@@ -10,6 +12,8 @@ Their controls distinguish constructor identity, multiplicity, delayed effects
 and nondeterministic answers. These audit declarations do not identify the
 nonreflective demand model with arbitrary runtime source evaluation.
 -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Algorithms.Compression.ConstructorTrees.catalogue_covers
 #print axioms Mettapedia.Algorithms.Compression.ConstructorTrees.decode_encode

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
 
 /-!
 # The inductive type is the tree's provenance closure of its constructor schemas
@@ -22,6 +24,9 @@ is no such system (`twoWriters_no_system`), while membership holds (`Numbers.two
 The schema-level analogue of `Provenance.SystemStep`, with its preservation for every family of
 writers whose installed schemas activate constructor instances, is the declaration this needs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

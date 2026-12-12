@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeCongruence
-import Mettapedia.Logic.Relation.PathConfluence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeCongruence
+public import Mettapedia.Logic.Relation.PathConfluence
 
 /-!
 # Checked conversion codes as proof-retaining paths
@@ -14,6 +16,8 @@ not assume a diamond for authored steps: a native application must map these
 paths into its auxiliary parallel graph and supply that graph's executable
 diamond separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,7 +44,7 @@ instance stepGraphQuiver (n : Nat) : Quiver (StepGraph headEq decodeRoot n) wher
   Hom left right := {code : StepCode Head RootCode n //
     code.decode headEq decodeRoot = some (left, right)}
 
-private def transport {V : Type} [Quiver V] {a b c d : V}
+def transport {V : Type} [Quiver V] {a b c d : V}
     (source : a = c) (target : b = d) (path : Path a b) : Path c d :=
   source ▸ target ▸ path
 

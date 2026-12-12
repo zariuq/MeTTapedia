@@ -1,6 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSuperposeSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSuperposeSource
+-- cbv of the first-success worker reaches these upstream bodies (string order/defs, Int/Nat repr, Nat.land, min/max factories)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Defs
 
 /-! # Reached square calls under the finite superpose source boundary -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
 
 /-!
 # Stuttering firings on the set store
@@ -19,6 +21,8 @@ each instance.
   `disciplinedStepWith_taking_iff_of_no_takes`), so read-only programs sit at both.
 * **They differ exactly at stuttering firings that take a row** (`stepWith_taking_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

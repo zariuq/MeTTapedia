@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-!
 # The reference relation and the static theory of restriction blocks
@@ -9,6 +11,9 @@ Over any calculus with restriction (`BlockLanguage`): the generators of its stat
 static theory's (`equationStep_iff`). Extrusion at any member of a bag is an instance of the declared law
 (`extrusion_instance_at`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -247,10 +252,11 @@ open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule a
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVarsList_eq_map)
 
 omit laws in
-/-- **Extrusion at any member of a bag, read through its declaration.** -/
+/-- **Extrusion at any member of a bag, read through its declaration.** The member's display name is not
+read. -/
 theorem extrusion_instance_at {ambient : Nat} {members : List Pattern} {selected : Nat}
-    (inside : selected < members.length) {body : Pattern}
-    (chosen : members[selected] = .apply block.restrict [.lambda none body])
+    (inside : selected < members.length) {binder : Option String} {body : Pattern}
+    (chosen : members[selected] = .apply block.restrict [.lambda binder body])
     (bodyScoped : body.isWellScopedAt (1 + ambient) = true)
     (othersScoped : (Pattern.collection .hashBag (members.eraseIdx selected) none).isWellScopedAt ambient = true)
     (membersScoped : (Pattern.collection .hashBag members none).isWellScopedAt ambient = true) :
@@ -277,11 +283,11 @@ theorem extrusion_instance_at {ambient : Nat} {members : List Pattern} {selected
   · simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, bodyScoped', liftedList']
   · simp only [matchRuleAt, matchRuleWithAt]
     refine mem_matchAtWith_bag.mpr ⟨_, rfl, mem_matchBagAtWith_cons.mpr
-      ⟨.apply block.restrict [.lambda none body], selected,
+      ⟨.apply block.restrict [.lambda binder body], selected,
         List.mem_zipIdx_iff_getElem?.mpr (by simp [List.getElem?_eq_getElem inside, chosen]),
         [("P", ⟨[.base block.name], ambient, body⟩)], ?_, ?_⟩⟩
     · refine mem_matchAtWith_apply.mpr ⟨_, rfl, mem_matchArgsAtWith_cons.mpr
-        ⟨_, [], _, rfl, mem_matchAtWith_lambda.mpr ⟨none, body, rfl, mem_matchAtWith_fvar.mpr ?_⟩,
+        ⟨_, [], _, rfl, mem_matchAtWith_lambda.mpr ⟨binder, body, rfl, mem_matchAtWith_fvar.mpr ?_⟩,
           mem_matchArgsAtWith_nil.mpr ⟨rfl, rfl⟩⟩⟩
       simp [captureWith?_literal, capture?, orientedRule, scopeExtrusionOf, dependencies?, arguments?,
         occurrenceDeclared, sitePattern?, occurrenceAt?, recoverValue?_one bodyScoped, assign, lookup]

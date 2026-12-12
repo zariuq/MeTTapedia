@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryClosing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryClosing
 
 /-!
 # Source-name reindexing and the concrete scoped rho compiler
@@ -9,6 +11,9 @@ identical compiled code. This law also handles the extra stored-code binders
 of persistent rho servers; they are target implementation binders rather
 than additional source variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

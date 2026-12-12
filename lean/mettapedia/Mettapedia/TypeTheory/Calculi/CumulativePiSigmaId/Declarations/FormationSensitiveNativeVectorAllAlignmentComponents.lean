@@ -1,5 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllReplayComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllReplayComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
 
 /-!
 # Native Vector All normalization and alignment gates
@@ -9,6 +17,8 @@ Its alignment guard retains actual target formation and replay, universe and
 cumulative policies, and the conversion checker. This component does not yet
 establish acceptance of the complete All evidence program.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 set_option autoImplicit false

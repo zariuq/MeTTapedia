@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionTame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionTame
 
 /-!
 # Steps respect alpha-equivalence, and the variable convention along runs
@@ -38,6 +40,9 @@ substitution on patterns, with the five choices stated there.
 Tameness is needed: `FiniteConventionControls` gives two alpha-equivalent processes, one of them with a code,
 whose COMM reducts in the bag presentation are not alpha-equivalent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,7 +113,7 @@ theorem rename_cancel {g : String → String} {l : List String} (inj : ∀ a ∈
 theorem levelRename_injOn (n : ℕ → ℕ → String) (inj : ∀ L i L' i', n L i = n L' i' → L = L' ∧ i = i') (D : ℕ)
     (l : List String) : ∀ a ∈ l, ∀ b ∈ l, levelRename n D l a = levelRename n D l b → a = b := by
   intro a ha b hb same
-  simp only [levelRename, if_pos ha, if_pos hb] at same
+  simp only [levelRename, ite_eq_left ha, ite_eq_left hb] at same
   exact (List.idxOf_inj ha).mp (inj _ _ _ _ same).2
 
 /-! ## Ground principal unifiers along a renaming -/
@@ -140,7 +145,7 @@ theorem groundPrincipal_of_rename {t u : Pattern} {G : String → String} {bs' :
   obtain ⟨bs, look, keys⟩ : ∃ bs : Bindings, (∀ v ∈ pvars t ++ pvars u, bs.lookup v = bs'.lookup (G v)) ∧
       ∀ e ∈ bs, e.1 ∈ pvars t ++ pvars u :=
     ⟨(pvars t ++ pvars u).map fun v => (v, (bs'.lookup (G v)).getD (.fvar v)), fun v member => by
-      rw [lookup_graph, if_pos member]
+      rw [lookup_graph, ite_eq_left member]
       obtain ⟨w, found, -⟩ := value v member
       simp [found], fun e member => by
       obtain ⟨v, inVs, rfl⟩ := List.mem_map.mp member
@@ -474,8 +479,8 @@ theorem bagComm_respects_alpha {M N N' : Multiset Pattern}
       fun v _ bound => by rw [noB] at bound; exact List.not_mem_nil bound⟩
   -- one renaming for both inputs
   let G : String → String := fun v => if v ∈ pvars t then G₁ v else G₂ v
-  have onT : ∀ v ∈ pvars t, G v = G₁ v := fun v member => if_pos member
-  have onU : ∀ v ∈ pvars u, G v = G₂ v := fun v member => if_neg fun inT => apart.patterns v inT member
+  have onT : ∀ v ∈ pvars t, G v = G₁ v := fun v member => ite_eq_left member
+  have onU : ∀ v ∈ pvars u, G v = G₂ v := fun v member => ite_eq_right fun inT => apart.patterns v inT member
   have renameT : rename G t = rename G₁ t := rename_congr onT
   have renameU : rename G u = rename G₂ u := rename_congr onU
   have injG : ∀ a ∈ pvars t ++ pvars u, ∀ b ∈ pvars t ++ pvars u, G a = G b → a = b := by

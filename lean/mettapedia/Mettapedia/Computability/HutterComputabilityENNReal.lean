@@ -1,6 +1,8 @@
-import Mettapedia.Computability.HutterComputabilityClosure
+module
 
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mettapedia.Computability.HutterComputabilityClosure
+
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # ENNReal helpers for Hutter-style lower semicomputability
@@ -14,6 +16,8 @@ To connect those to `LowerSemicomputable`, we need a small bridge:
 * rewrite `((∑' i, f i).toReal)` as `∑' i, (f i).toReal` (requires `f i ≠ ⊤`), and
 * apply the real-valued `tsum` closure lemma.
  -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.Hutter
 

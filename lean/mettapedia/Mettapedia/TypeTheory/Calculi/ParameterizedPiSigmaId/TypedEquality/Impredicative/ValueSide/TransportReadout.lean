@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Transport
-import Mettapedia.TypeTheory.ObserverTransportCompatibility
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Transport
+public import Mettapedia.TypeTheory.ObserverTransportCompatibility
 
 /-!
 # The transport commutes with the extensional readout
@@ -37,6 +39,8 @@ itself is not an observer of the readout: a value and its weak-head expansion
 `ObserverTransportCompatibility`: an observer commutes with transport when it
 factors through the extensional readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

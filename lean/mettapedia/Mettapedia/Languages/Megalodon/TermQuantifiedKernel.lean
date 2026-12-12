@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Megalodon term-quantified kernel authority
@@ -16,6 +18,9 @@ arbitrary term-context depth representable in a finite inference
 definition; the separate ABT refinement identifies these operations with
 the support-indexed physical carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -614,11 +619,11 @@ theorem definition_valid : definition.isValid = true := by
 
 def validated : ValidatedCalculusLanguageDef := ⟨definition, definition_valid⟩
 
-private def ruleInstance (id : String) (arguments : List Pattern) :
+def ruleInstance (id : String) (arguments : List Pattern) :
     RuleInstance :=
   { ruleId := ruleId id, arguments }
 
-private def node (id : String) (arguments : List Pattern)
+def node (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node (ruleInstance id arguments) children
 
@@ -639,93 +644,93 @@ def goal : Pattern :=
   proves signature (encodeTypeContext []) (encodeProofContext [])
     (encodeTm (.imp forallDomain forallDomain))
 
-private def addZeroZeroArticle : RawProof :=
+def addZeroZeroArticle : RawProof :=
   node "megalodon-term-add-zero" [encodeNat 0]
 
-private def shiftVarZeroByZeroArticle : RawProof :=
+def shiftVarZeroByZeroArticle : RawProof :=
   node "megalodon-term-shift-var-zero"
     [encodeNat 0, encodeNat 0, encodeNat 0] [addZeroZeroArticle]
 
-private def shiftVarZeroBelowOneArticle : RawProof :=
+def shiftVarZeroBelowOneArticle : RawProof :=
   node "megalodon-term-shift-var-below" [encodeNat 1, encodeNat 0]
 
-private def shiftNamedArticle : RawProof :=
+def shiftNamedArticle : RawProof :=
   node "megalodon-term-shift-named"
     [encodeNat 1, encodeNat 1, a "PName"]
 
-private def shiftBodyArticle : RawProof :=
+def shiftBodyArticle : RawProof :=
   node "megalodon-term-shift-app"
     [ encodeNat 1, encodeNat 1,
       encodeTm (.named "PName"), encodeTm (.db 0),
       encodeTm (.named "PName"), encodeTm (.db 0) ]
     [shiftNamedArticle, shiftVarZeroBelowOneArticle]
 
-private def shiftDomainArticle : RawProof :=
+def shiftDomainArticle : RawProof :=
   node "megalodon-term-shift-all"
     [encodeNat 1, encodeNat 0, encodeTp (.base 0),
       encodeTm forallBody, encodeTm forallBody]
     [shiftBodyArticle]
 
-private def shiftNilArticle : RawProof :=
+def shiftNilArticle : RawProof :=
   node "megalodon-term-shift-proof-nil" [encodeNat 1, encodeNat 0]
 
-private def shiftProofContextArticle : RawProof :=
+def shiftProofContextArticle : RawProof :=
   node "megalodon-term-shift-proof-cons"
     [encodeNat 1, encodeNat 0, encodeTm forallDomain,
       encodeProofContext [], encodeTm forallDomain, encodeProofContext []]
     [shiftDomainArticle, shiftNilArticle]
 
-private def typeNamedPArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeNamedPArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-named-zero"
     [a "PName", encodeTp pType, encodeSignature [],
       encodeTypeContext context]
 
-private def typeVarZeroArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeVarZeroArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-var-zero"
     [signature, encodeTypeContext context, encodeTp (.base 0)]
 
-private def typeBodyArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeBodyArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-app"
     [signature, encodeTypeContext (.base 0 :: context),
       encodeTm (.named "PName"),
       encodeTm (.db 0), encodeTp (.base 0), encodeTp .prop]
     [typeNamedPArticle (.base 0 :: context), typeVarZeroArticle context]
 
-private def typeDomainArticle (context : List MathdataKernel.Tp) : RawProof :=
+def typeDomainArticle (context : List MathdataKernel.Tp) : RawProof :=
   node "megalodon-term-type-all"
     [signature, encodeTypeContext context, encodeTp (.base 0),
       encodeTm forallBody]
     [typeBodyArticle context]
 
-private def proofHypArticle : RawProof :=
+def proofHypArticle : RawProof :=
   node "megalodon-term-proof-hyp-zero"
     [signature, encodeTypeContext [.base 0], encodeProofContext [],
       encodeTm forallDomain]
     [typeDomainArticle [.base 0]]
 
-private def substNamedArticle : RawProof :=
+def substNamedArticle : RawProof :=
   node "megalodon-term-subst-named"
     [encodeNat 0, encodeTm (.db 0), a "PName"]
 
-private def substVarArticle : RawProof :=
+def substVarArticle : RawProof :=
   node "megalodon-term-subst-var-equal"
     [encodeNat 0, encodeTm (.db 0), encodeTm (.db 0)]
     [shiftVarZeroByZeroArticle]
 
-private def substBodyArticle : RawProof :=
+def substBodyArticle : RawProof :=
   node "megalodon-term-subst-app"
     [encodeNat 0, encodeTm (.db 0), encodeTm (.named "PName"),
       encodeTm (.db 0), encodeTm (.named "PName"), encodeTm (.db 0)]
     [substNamedArticle, substVarArticle]
 
-private def proofTermApplicationArticle : RawProof :=
+def proofTermApplicationArticle : RawProof :=
   node "megalodon-term-proof-all-elim"
     [signature, encodeTypeContext [.base 0],
       encodeProofContext [forallDomain], encodeTp (.base 0),
       encodeTm forallBody, encodeTm (.db 0), encodeTm forallBody]
     [proofHypArticle, typeVarZeroArticle [], substBodyArticle]
 
-private def proofAllIntroductionArticle : RawProof :=
+def proofAllIntroductionArticle : RawProof :=
   node "megalodon-term-proof-all-intro"
     [signature, encodeTypeContext [], encodeProofContext [forallDomain],
       encodeProofContext [forallDomain], encodeTp (.base 0),

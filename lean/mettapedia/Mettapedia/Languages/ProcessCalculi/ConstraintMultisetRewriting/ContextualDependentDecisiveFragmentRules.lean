@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPattern
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPattern
 
 /-!
 # The prune and exchange rules are eventually constant
@@ -14,6 +16,8 @@ Hence the rigid round settles on every class on which, at each nonempty store, o
 distinct-locals, pattern, prune or exchange rules fires at every large enough budget, and on which
 every progressing answer stays in the class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

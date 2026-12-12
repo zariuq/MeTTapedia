@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
 
 /-! # The loaded HOL definition history over the indexed frame carriers
 
@@ -8,6 +10,9 @@ morphism and occurrence domains. Other parameters keep their supplied
 interpretation. The admitted definition history constructs a full-domain
 model on those same carriers. Its operational specialization is not assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

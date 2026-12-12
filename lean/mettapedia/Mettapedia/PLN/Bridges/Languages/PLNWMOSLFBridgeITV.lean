@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.PLN.WorldModel.WorldModelITV
-import Mettapedia.OSLF.Framework.QuantaleCoherence
+module
+
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.PLN.WorldModel.WorldModelITV
+public import Mettapedia.OSLF.Framework.QuantaleCoherence
 
 /-!
 # PLN ↔ WMΣ ↔ OSLF Bridge (Typed Queries, ITV Layer)
@@ -13,6 +15,9 @@ Typed ITV bridge above the typed WM and OSLF layers:
 - transport/coherence bundle connecting ITV atom thresholds to
   `Framework.QuantaleCoherence.language_quantale_coherence_bundle`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridgeITV
 

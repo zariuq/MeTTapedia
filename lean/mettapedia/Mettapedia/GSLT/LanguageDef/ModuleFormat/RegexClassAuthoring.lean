@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexClassInterpretation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexClassInterpretation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-!
 # Typed module presentation of symbolic character classes
@@ -12,6 +14,9 @@ This is an algebra presentation, not an installation of equations into the
 host evaluator. Native interval preparation is a realization of the stated
 set observation; its implementation is a separate conformance obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,7 +118,7 @@ def Law.name : Law → String
   | .foldEmpty => "class-fold-empty"
   | .foldTwice => "class-fold-twice"
 
-private def p : Schema := .parameter "p"
+def p : Schema := .parameter "p"
 
 def Law.sides : Law → Schema × Schema
   | .unionEmptyLeft => (.union .empty p, p)
@@ -151,7 +156,7 @@ theorem Law.sound (provider : Provider) (foldLaws : FoldLaws provider)
     differenceEmptyRight | differenceEmptyLeft | complementEmpty | complementUniverse =>
       simp [Law.sides, Schema.instantiate, p, meaning]
 
-private def operator (label category : String) (arguments : List (String × String)) : GrammarRule where
+def operator (label category : String) (arguments : List (String × String)) : GrammarRule where
   label := label
   category := category
   params := arguments.map fun argument => .simple argument.1 (.base argument.2)

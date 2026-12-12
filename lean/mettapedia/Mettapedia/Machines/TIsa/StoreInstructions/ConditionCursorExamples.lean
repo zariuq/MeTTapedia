@@ -1,8 +1,13 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeConditionCandidate
-import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeConditionCandidate
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
 
 /-! The mixed tape rejects once, succeeds twice, then exhausts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -14,7 +19,7 @@ open Derivation.Conditions (PointedMatch Answers)
 open Derivation.Conditions.GroundAtomFiring (matcher)
 open ConditionCursorProgram (WordState headerRegion tapeRegion Ready offered)
 
-private def codec : PackedOccurrences.Codes (Unit × Word) where
+def codec : PackedOccurrences.Codes (Unit × Word) where
   encode := fun result => some result.2
   decode := fun word => some ((), word)
   reads := by
@@ -22,17 +27,17 @@ private def codec : PackedOccurrences.Codes (Unit × Word) where
     cases equal
     rfl
 
-private def service : Answers Unit Word Word Unit :=
+def service : Answers Unit Word Word Unit :=
   ⟨⟨fun _ _ point => point⟩, fun _ _ => [3, 7, 7]⟩
 
-private def condition : Condition Unit Word := ⟨7, (), []⟩
+def condition : Condition Unit Word := ⟨7, (), []⟩
 
 theorem compiled_reject_and_duplicate :
     (ConditionAnswerTape.enter codec (matcher Word) service condition (PointedMatch.start (matcher Word))).map
       (·.words) = some [0, 7, 7] := by
   decide +kernel
 
-private def exampleState (pos : Nat) : WordState :=
+def exampleState (pos : Nat) : WordState :=
   ⟨fun reg => if reg = 0 then 4096 else 0,
     fun reg => if reg = headerRegion then ⟨4096, 24, .readWrite⟩ else ⟨8192, 24, .readWrite⟩,
     fun _ => 0,
@@ -58,7 +63,7 @@ theorem example_ready (pos : Nat) (bound : pos ≤ 3) :
     omega
   rcases slots with rfl | rfl | rfl <;> rfl
 
-private def run : Nat → WordState → Option (List (Word × Option Word))
+def run : Nat → WordState → Option (List (Word × Option Word))
   | 0, _ => some []
   | n + 1, state =>
     match WordExecution.execute state ConditionCursorProgram.program with
@@ -74,7 +79,7 @@ theorem tisa_does_not_deduplicate :
     run 3 (exampleState 0) ≠ some [(1, some 0), (2, some 7), (0, none)] := by
   decide +kernel
 
-private def overlap : WordState :=
+def overlap : WordState :=
   { exampleState 0 with regions := fun _ => ⟨4096, 24, .readWrite⟩ }
 
 theorem overlapping_tape_and_header_refused : ¬ Ready [0, 7, 7] 0 overlap := by
@@ -83,7 +88,7 @@ theorem overlapping_tape_and_header_refused : ¬ Ready [0, 7, 7] 0 overlap := by
   change 4096 + 24 ≤ 4096 ∨ 4096 + 8 * 3 ≤ 4096 at impossible
   omega
 
-private def image : NativeImage.View :=
+def image : NativeImage.View :=
   NativeImage.View.ofArray
     (((NativeConditionCandidate.emit 0 65 64) ++ [0x90, 0x90, 0x90]).map (BitVec.ofNat 8)).toArray
 

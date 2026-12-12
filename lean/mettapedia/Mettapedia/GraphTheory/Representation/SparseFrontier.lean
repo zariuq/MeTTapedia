@@ -1,7 +1,9 @@
-import Mettapedia.GraphTheory.Representation.NeighborTraversal
-import Mettapedia.GraphTheory.Representation.MatrixSemantics
-import Mettapedia.GSLT.Dynamics.OrderedListFold
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Mettapedia.GraphTheory.Representation.NeighborTraversal
+public import Mettapedia.GraphTheory.Representation.MatrixSemantics
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # One sparse traversal semantics for adjacency rows and CSR
@@ -15,6 +17,8 @@ The edge-visit account counts neither row-header access nor list slicing,
 matrix construction, coefficient arithmetic or memory allocation. Packing
 rows preserves their actual lists, not only the graph they describe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

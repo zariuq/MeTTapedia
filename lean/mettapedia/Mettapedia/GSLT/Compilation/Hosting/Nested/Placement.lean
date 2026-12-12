@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.Hosting.Ledger
-import Mettapedia.GSLT.Compilation.Hosting.Closing
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reordering
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadCanon
-import Mettapedia.Languages.ProcessCalculi.Ambient.Plain
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Ledger
+public import Mettapedia.GSLT.Compilation.Hosting.Closing
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reordering
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadCanon
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Plain
 
 /-!
 # Nested soups on the ledger store: ambients as located atoms
@@ -31,6 +33,9 @@ location, a name the ledger issues, and its content is the atoms placed at it.
 * **The potential** (`potential`) weighs an atom by its size, twice when it is not settled: not placed (a process not
   yet heated) or placed at an opened location.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
-import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
+
+@[expose] public section
 
 /-!
 # Exact preservation of regular compiled programs
@@ -114,3 +118,5 @@ theorem ordered_alternatives_cannot_be_reversed :
 
 end Controls
 end Mettapedia.GSLT.LanguageDef.RegexExtendedConservativity
+
+end

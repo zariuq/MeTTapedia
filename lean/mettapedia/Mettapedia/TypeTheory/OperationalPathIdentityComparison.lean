@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.IdentityObservationComparison
-import Mettapedia.TypeTheory.ResponseIndexedResultFamily
-import Mettapedia.GSLT.Core.SemanticInvariant
+module
+
+public import Mettapedia.TypeTheory.IdentityObservationComparison
+public import Mettapedia.TypeTheory.ResponseIndexedResultFamily
+public import Mettapedia.GSLT.Core.SemanticInvariant
 
 /-!
 # Operational paths and identity observations
@@ -21,6 +23,9 @@ Thus extensional equality can read operational paths only through an explicitly
 conserved denotation.  It is not obtained by reclassifying state transition as
 identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

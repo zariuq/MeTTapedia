@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Time-ordered spectral insertion
@@ -27,6 +29,8 @@ The primary PDF used here has SHA-256
 This file does not formalize the source's Chebyshev/Jacobi constructions,
 sharp asymptotic constants, nonlinear objectives, or experiments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

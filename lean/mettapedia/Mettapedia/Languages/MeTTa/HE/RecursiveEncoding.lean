@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveTasks
-import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveTasks
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
 
 /-!
 # Data representation of complete retained HE evaluator control
@@ -10,6 +12,9 @@ emitted occurrences. Payload atoms remain syntax. Decoding reconstructs pure
 control data; it grants no ownership, external-effect or publication authority.
 Grounded dispatch remains an explicit interpretation parameter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

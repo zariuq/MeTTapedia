@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise
 
 /-!
 # Native decision and bindings for a packed MATCH occurrence
@@ -10,6 +12,9 @@ then writes the t-ISA boolean. On success its private binding bank
 represents the new abstract level. Installing that level as the
 caller's current continuation is a separate publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityEquality
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityEquality
 
 /-!
 Dependent Pi validity constructed from domain and opened-codomain validity.
@@ -6,6 +8,8 @@ Its family uses canonical predicates at the actual substituted codes. Equal
 substitutions act on the codomain through paired substitutions, retaining the
 transport of the argument across the compared domains.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

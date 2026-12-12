@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallMapConstructions
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallMapConstructions
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
 
 /-!
 # Actual contextual covers retaining enumeration data
@@ -20,6 +22,9 @@ Both generators can inhabit larger universes. No enumeration is selected
 from a nonemptiness proof, no cover is asserted to have a chosen inverse,
 and these constructions do not establish internal Collection or realignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

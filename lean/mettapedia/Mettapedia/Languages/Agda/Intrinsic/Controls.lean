@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Intrinsic.Execution
+module
 
+public import Mettapedia.Languages.Agda.Intrinsic.Execution
+import all Mettapedia.Languages.Agda.Intrinsic.Execution
 /-!
 # Structural execution controls
 
@@ -8,6 +10,9 @@ contexts, coincident endpoints with distinct firing histories, and the
 difference between a depth bound and irreducibility. They concern computation
 and scope, not a claim of complete Agda typing or declaration admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -123,10 +128,10 @@ theorem untyped_self_step_observable :
       (Semantics.state omegaTerm) :=
   (Semantics.diamond_iff _ _).mpr ⟨omegaTerm, untyped_self_step, rfl⟩
 
-private def firstValuation : Authored.Val [] :=
+def firstValuation : Authored.Val [] :=
   Authored.valuation (.var .zero) (.var .zero) zero star star star star zero
 
-private def secondValuation : Authored.Val [] :=
+def secondValuation : Authored.Val [] :=
   Authored.valuation (.var .zero) (.var .zero) zero star star star star star
 
 /-- The common metavariable telescope retains assignments even when a rule

@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.List.ProdSigma
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.List.ProdSigma
+public import Mathlib.Tactic
 
 /-!
 # Retained work: prefixes, residuals, routes and observers
@@ -35,6 +37,8 @@ The model is the observation, not the machines: the native routes realize it
 by the general machine's continued state, the hub's owned continuations, the
 relational count cursor and the logical-update view of pinned matches.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

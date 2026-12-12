@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MahloUniverses.Superuniverse
+module
+
+public import Mettapedia.TypeTheory.MahloUniverses.Superuniverse
 
 /-!
 # Small family-enclosing operators exist exactly under cofinal inaccessibles
@@ -15,6 +17,8 @@ the level are unbounded (`nonempty_smallFamilyEnclosingUniverseOperator_iff`): t
 `CofinalInaccessibles` of `leastEnvelopeOperator` is not a convenience but the exact condition for
 the superuniverse interface to have any small operator at all.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

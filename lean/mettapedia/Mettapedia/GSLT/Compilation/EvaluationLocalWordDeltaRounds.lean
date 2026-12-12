@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordFiniteRounds
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordFiniteRounds
 
 /-! # Semi-naive evaluation of the ground set-store fragment
 
@@ -7,6 +9,9 @@ allows all remaining reads from the snapshot. A match with entirely old
 inputs already contributed its output during the preceding sweep. These
 facts give exact agreement at every physical round.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.FiniteRounds
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -56,7 +61,7 @@ theorem delta_iff {old all σ ps result} : result ∈ deltaSolutions old all σ 
             exact ih.mpr ⟨xs,live,⟨n,later,new_⟩,tail⟩
           · exact GroundJoin.solutions_iff.mpr ⟨xs,live,tail⟩
 
-private def deltaMakes (old rows : List Atom) (c : Cmd) :=
+def deltaMakes (old rows : List Atom) (c : Cmd) :=
   (deltaSolutions old rows [] c.reads).filterMap (outputAt c)
 
 def deltaSweep (code old rows : List Atom) : List Atom :=

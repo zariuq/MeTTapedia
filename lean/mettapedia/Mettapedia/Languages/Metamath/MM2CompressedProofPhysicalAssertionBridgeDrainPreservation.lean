@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeExactMembership
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeExactMembership
 
 /-!
 # Exact bridge preservation across the physical assertion drain
@@ -7,6 +9,9 @@ The compact assertion launcher leaves four obsolete executable probes behind.
 They fire inertly in the real least-key MORK schedule.  This module proves that
 their four physical erasures preserve the exact normal-dispatch bridge row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

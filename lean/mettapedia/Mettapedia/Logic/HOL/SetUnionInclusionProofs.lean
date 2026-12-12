@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetFamilyInclusionProofs
+module
+
+public import Mettapedia.Logic.HOL.SetFamilyInclusionProofs
 
 /-!
 # Retained monotonicity of unions and indexed unions
@@ -7,6 +9,9 @@ Union membership is transported through its actual witness. For an indexed
 union, domain inclusion and guarded fibre inclusion transport the chosen
 index and its membership, then introduce that witness in the destination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

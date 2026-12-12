@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.SourceNativeReadouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.SourceNativeReadouts
 
 /-!
 # Delivered and complete answer bags through origin-checked native histories
@@ -8,6 +10,9 @@ row readings. Mapping these sets over the source's counted words retains
 duplicate answer occurrences. Delivered finite cuts and quiescent complete
 executions are separate statements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

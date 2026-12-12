@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
 
 /-!
 # Formation, resources and information at a computed contextual activation
@@ -13,6 +15,8 @@ The three obligations share the selection and activation and cannot be
 chosen as unrelated coordinates. Authority and complete-root scope coverage
 are additional formation obligations at the situated interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

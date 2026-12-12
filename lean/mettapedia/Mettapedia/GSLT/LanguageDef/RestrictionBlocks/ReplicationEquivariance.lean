@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonFacts
 
 /-!
 # Renaming a term renames its canonical block
@@ -8,6 +10,9 @@ renamed outside (`canonP_rename`): a constructor's arguments are read from their
 closes, a bag joins and a replication collects its molecules, and each of these commutes with renaming once the
 canonical form is taken. Exchanging two restrictions keeps the canonical form (`normal_exchange`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

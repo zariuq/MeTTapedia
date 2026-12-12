@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ImmediateStorePublication
-import Mettapedia.Data.List.CountedErase
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+module
+
+public import Mettapedia.Machines.ImmediateStorePublication
+public import Mettapedia.Data.List.CountedErase
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
 
 /-!
 # Immediate publication after dialect selection
@@ -11,6 +13,8 @@ physical identities only after that selection has completed. No second
 unification is part of publication. These are the selection/publication parts
 of the dialect contracts, not whole typed builtin invocation theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

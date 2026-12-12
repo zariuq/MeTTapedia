@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Provenance
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Provenance
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
 
 /-!
 # Publication rights imply the protected-space admission boundary
@@ -15,6 +17,9 @@ These are publication rights; take/read/observation rights, binding authority,
 logical justification of installed rules and native enforcement remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

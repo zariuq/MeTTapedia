@@ -1,11 +1,20 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedSearch
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineOperandGraphControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedSearch
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveRegistryGraph
 
 /-! A declared and a reached call to the same source predicate, in one
 evaluator. The observations in this example are closed scalar results. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

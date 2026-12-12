@@ -1,7 +1,11 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinBalancedEvidence
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinImbalance
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinQuantization
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinBalancedEvidence
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinImbalance
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinQuantization
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

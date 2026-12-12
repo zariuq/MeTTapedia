@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantShape
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantShape
 
 /-!
 # An actual scoped constraint for argument independence
@@ -7,6 +9,9 @@ The two applications are formed under two independent rigid arguments.
 The existing scoped interpretation transports this constraint through every
 outer substitution. Constant abstraction satisfies it by beta reduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

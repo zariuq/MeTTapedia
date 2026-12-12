@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.HE.SimpleMatch
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
-import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.HE.SimpleMatch
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+public import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
 
 /-!
 # G3 staged agreement for the HE equation-query interface
@@ -24,6 +26,9 @@ observable once the queried atom itself still contains variables; that core
 `Bindings.resolve` / `Bindings.apply` repair is deferred to G3b on purpose.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -33,13 +38,13 @@ mutual
 /-- Structural depth bound needed only for the local fuel-stability lemmas in
 `QueryInterfaceAgreement`; kept local so bounded G3 does not depend on the
 LeaTTa bridge layer. -/
-private def atomDepth : Atom → Nat
+def atomDepth : Atom → Nat
   | .symbol _ => 0
   | .var _ => 0
   | .grounded _ => 0
   | .expression es => listDepth es + 1
 
-private def listDepth : List Atom → Nat
+def listDepth : List Atom → Nat
   | [] => 0
   | a :: as => max (atomDepth a) (listDepth as)
 
@@ -239,7 +244,7 @@ private theorem freshenEquationAgainst_stable_of_depth
 /-- The historical equation-query helper, kept here only as a proof-model for
 the staged G3 comparison theorem. The live runtime interface is `queryEquations`
 in `Space.lean`; this legacy helper should not be reintroduced downstream. -/
-private def queryEquationsLegacyModel
+def queryEquationsLegacyModel
     (space : Space) (atom : Atom) (fuel : Nat := 100) :
     List (Atom × Bindings) :=
   space.atoms.zipIdx.filterMap fun (eq, idx) =>
@@ -252,7 +257,7 @@ private def queryEquationsLegacyModel
     | _ => none
 
 /-- Visible-avoid legacy query helper, again only for the staged G3 theorem. -/
-private def queryEquationsAgainstVisibleLegacyModel
+def queryEquationsAgainstVisibleLegacyModel
     (space : Space) (atom : Atom) (fuel : Nat := 100) :
     List (Atom × Bindings) :=
   let avoid := (collectVars atom fuel).eraseDups
@@ -273,7 +278,7 @@ private theorem mergeBindings_empty_right_local (b : Bindings) (n : Nat) :
 /-- Legacy one-way query on an already-freshened equation pair. This isolates
 the matcher migration from the separate fuel-sensitive freshening wrapper in
 `queryEquations`. -/
-private def queryFreshenedLegacyModel
+def queryFreshenedLegacyModel
     (lhs rhs atom : Atom) (fuel : Nat) : List (Atom × Bindings) :=
   match simpleMatch lhs atom Bindings.empty fuel with
   | some b => [(rhs, b)]
@@ -283,7 +288,7 @@ private def queryFreshenedLegacyModel
 `matchAtoms`/`mergeBindings` interface with the outer space scan and freshening
 step factored away, so the bounded G3 theorem can focus on the matcher change
 itself. -/
-private def queryFreshenedFaithfulModel
+def queryFreshenedFaithfulModel
     (lhs rhs atom : Atom) (fuel : Nat) : List (Atom × Bindings) :=
   (matchAtoms atom lhs fuel).flatMap fun qb =>
     (mergeBindings qb Bindings.empty fuel).filterMap fun merged =>
@@ -1740,7 +1745,7 @@ theorem queryFreshened_ground_legacy_lifts
 enough to see every variable of every equation LHS/RHS in the scanned space,
 so the freshening wrapper has stabilized. This is intentionally local to the
 query migration proof; the stronger global stability story stays outside G3. -/
-private def EquationFresheningAdequate (space : Space) (fuel : Nat) : Prop :=
+def EquationFresheningAdequate (space : Space) (fuel : Nat) : Prop :=
   ∀ {eq : Atom} {idx : Nat} {lhs rhs : Atom},
     (eq, idx) ∈ space.atoms.zipIdx →
     eq = .expression [.symbol "=", lhs, rhs] →

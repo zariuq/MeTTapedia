@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinControls
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookupNative
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinControls
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinControls
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookupNative
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookupNative
 /-! A compiled two-atom clause on compact typed carrier references. Pool
 matching pins relation and literal identities before premise search. The
 dictionary expands the references back into canonical semantic IR. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

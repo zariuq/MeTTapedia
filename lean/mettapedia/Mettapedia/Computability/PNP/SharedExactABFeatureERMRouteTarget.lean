@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteCore
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteCore
 
 /-!
 # Shared exact `(a,b)` affine-feature ERM targets
@@ -7,6 +9,8 @@ This module derives target data, compression targets, surface-card bounds, and
 non-surjectivity consequences for shared exact affine-feature and
 sparse-threshold ERM families.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

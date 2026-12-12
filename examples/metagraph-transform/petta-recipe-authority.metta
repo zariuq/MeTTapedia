@@ -1,0 +1,10 @@
+(= (data-recipe $x) (rule rec (read (flag $x)) (make (result $x))))
+(= (held-recipe $x) (quote (rule rec (read (flag $x)) (make (result $x)))))
+!(initial (collapse (data-recipe a)) (collapse (held-recipe a)))
+!(add-atom &self (= (irrelevant $x) elsewhere))
+!(unrelated (collapse (data-recipe a)))
+!(add-atom &self (= (flag $x) (interpreted $x)))
+!(defined (collapse (data-recipe a)) (collapse (held-recipe a)))
+!(remove-atom &self (= (flag $x) (interpreted $x)))
+!(restored (collapse (data-recipe a)))
+

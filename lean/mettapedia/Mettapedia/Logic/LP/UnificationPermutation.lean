@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.IndependentOutputUnification
+module
+
+public import Mettapedia.Logic.LP.IndependentOutputUnification
 
 /-!
 # The chosen unifier under a change of variable coordinates
@@ -9,6 +11,8 @@ decision of the existing Martelli--Montanari algorithm, including elimination
 orientation and occurs checks. The transport acts on the full substitution,
 so later shared-variable constraints retain their meaning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

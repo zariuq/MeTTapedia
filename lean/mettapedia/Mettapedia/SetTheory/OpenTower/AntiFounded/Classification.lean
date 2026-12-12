@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Branching
-import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Branching
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
 
 /-!
 # The closed stages of the hypersets: between `V_κ` and `B_κ`
@@ -53,6 +55,9 @@ universes is unchanged. Around `Ω` the least stage has well-founded part `V_ω`
 `.2` (`valid_dot2_hclosed`) and refute the linearity schema `.3` (`not_valid_dot3_hclosed`),
 whereas on the closed sets of `ZFSet` `.3` is valid (`Potentialism.valid_dot3_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

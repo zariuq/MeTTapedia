@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Unary numerals in an authored signature
@@ -10,6 +12,8 @@ proves the facts a generated rule needs before it can pass
 `LanguageDef.validate`: which constructors a numeral mentions, that it has no
 metavariable, binder or dangling index, and that the encoding is injective.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

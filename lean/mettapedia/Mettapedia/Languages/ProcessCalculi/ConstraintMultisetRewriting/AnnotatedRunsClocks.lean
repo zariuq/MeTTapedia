@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
 
 /-!
 # Vector clocks of runs, characterized by the causal order
@@ -49,6 +51,8 @@ trace (`written_clock_traceEquiv`). The **run clock**, how many firings of a run
 is an account of runs into a commutative monoid, hence a functor on static and on contextual traces
 (`runClock_factors_static`, `runClock_factors_contextual`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -186,7 +190,7 @@ theorem swapIndex_succ (p k : ℕ) : swapIndex (p + 1) (k + 1) = swapIndex p k +
 
 theorem swapIndex_of_ne {p k : ℕ} (first : k ≠ p) (second : k ≠ p + 1) : swapIndex p k = k := by
   unfold swapIndex
-  rw [if_neg first, if_neg second]
+  rw [ite_eq_right first, ite_eq_right second]
 
 theorem swapIndex_zero_succ (p : ℕ) : swapIndex (p + 1) 0 = 0 := by
   unfold swapIndex

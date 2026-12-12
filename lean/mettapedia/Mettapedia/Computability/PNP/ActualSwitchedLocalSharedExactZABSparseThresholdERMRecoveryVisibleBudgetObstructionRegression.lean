@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -20,11 +24,11 @@ local instance exactVisiblePostSwitchSurfaceBitVec2k0NonemptyActualSparseRecover
 
 noncomputable def bitVec1k0UniformMeasureActualSparseRecoveryVisibleBudget :
     PMF (ExactVisiblePostSwitchData (BitVec 1) 0) :=
-  PMF.uniformOfFintype _
+  Mettapedia.Computability.PNP.PMF.uniformPMF _
 
 noncomputable def bitVec2k0UniformMeasureActualSparseRecoveryVisibleBudget :
     PMF (ExactVisiblePostSwitchData (BitVec 2) 0) :=
-  PMF.uniformOfFintype _
+  Mettapedia.Computability.PNP.PMF.uniformPMF _
 
 theorem fullRuleActualSwitchedLocalInterface_sharedExactZABSparseThresholdERMRecoveryData_visibleWidth_le_bitVec1k0r1_regression
     (h :

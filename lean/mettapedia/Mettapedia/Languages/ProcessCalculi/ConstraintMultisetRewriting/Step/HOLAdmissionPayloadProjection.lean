@@ -1,7 +1,19 @@
-import Mettapedia.Languages.HOLLight.DefinitionPayloadProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitions
+module
 
+public import Mettapedia.Languages.HOLLight.DefinitionPayloadProjection
+import all Mettapedia.Languages.HOLLight.DefinitionPayloadProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitions
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitions
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Lean.Data.Json.Basic
+import all Lean.Data.Json.FromToJson.Basic
+import all Mathlib.Data.Multiset.Defs
 /-! # Source payloads for the received preparation and admission definitions -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,7 +28,7 @@ def declaredNames : List String :=
   ["tc_prepared_event", "tc_admitted_event", "tc_solution_preparation",
     "tc_guard_profile", "tc_profile_inclusion"]
 
-private def sourceSymbols : ExportCodec.Symbols :=
+def sourceSymbols : ExportCodec.Symbols :=
   ⟨SourceProfile.primitiveBasis.symbols.operators,
     [("/\\", conjunctionConstant), ("=", Const.equality), ("?", existentialConstant),
       ("!", universalConstant), ("==>", implicationConstant)]⟩
@@ -65,7 +77,7 @@ private theorem coverage (row : Lean.Json) (present : row ∈ HOLAdmissionDefini
     (List.all_eq_true.mp (List.all_eq_true.mp checked row present) key observed)
   exact (of_decide_eq_true same : key = available).symm ▸ retained
 
-private theorem plan_available :
+theorem plan_available :
     (definitionPayloads? sourceSymbols HOLAdmissionDefinitionData.records).isSome = true := by
   decide +kernel
 

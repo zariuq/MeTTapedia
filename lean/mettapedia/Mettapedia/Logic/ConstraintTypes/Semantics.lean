@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.OpenMembership
+module
+
+public import Mettapedia.Logic.ConstraintTypes.OpenMembership
 
 /-!
 # Predicate languages, reindexing and existential hiding
@@ -9,6 +11,8 @@ image, left adjoint to substitution/preimage. Dropping hidden delayed goals is
 an operational policy; the fibre theorem below states exactly when it is also
 an exact existential projection. No satisfiability test is added to collection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

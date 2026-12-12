@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelPredCode
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelPredCode
 
 /-!
 # Countably infinitary predicate codes as a crisp world model
@@ -11,6 +13,9 @@ generic `queryStrength_le_iAnd_component` and `queryStrength_le_iOr_of_component
 
 It is intentionally separate from the Church-style HOL layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNWorldModelPredCodeInfinitary
 

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
 
 /-! Compose a checked retained syntax core with an existing language's
 source elaboration. Printing consumes syntax data, and execution consumes the
 lowered value. This adapter proves neither the source elaboration's semantics
 nor complete native parser/selection coverage. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

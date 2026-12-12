@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RewritingUniversality
-import Mettapedia.GSLT.Compilation.ModuleProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewritingUniversality
+public import Mettapedia.GSLT.Compilation.ModuleProgram
 
 /-!
 # A module of judgments that the uniform compiler accepts
@@ -16,6 +18,9 @@ compiler `ModuleProgram.compileAt` accepts it at the sort of judgments (`judgmen
 reads has the left-hand sides, premises and right-hand sides of these rules, in order (the elaboration infers the
 sorts of their metavariables), the declared constructors, and no equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

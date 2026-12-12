@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderFourBlock
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CanonicalFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderFourBlock
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CanonicalFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTrace
 
 /-!
 # Four actual blocks, distinct schedules and lawful trace observations
@@ -10,6 +12,9 @@ order 1,3,2,4; the tensor of the sequential components executes 1,2,3,4.
 The actual native runs differ, their interchange is proved, and the existing
 trace category rejects a schedule observer while retaining event count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

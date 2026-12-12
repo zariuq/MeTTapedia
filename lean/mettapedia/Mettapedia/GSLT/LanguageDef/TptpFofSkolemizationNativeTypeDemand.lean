@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationLanguageDef
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationLanguageDef
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Selected native-type demand for FOF Skolemization
@@ -12,6 +14,9 @@ endpoints of its one-dimensional modal profile.  The demand is the complete
 finite input to the shared selected-native-type generator; it does not define
 a second typing calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +61,7 @@ def rootType (index : Fin source.language.rewrites.length) : TypeExpr :=
   | _ => .base "TptpFofSkolemize:FormResult"
 
 set_option maxHeartbeats 800000 in
-private theorem rootLeftTyped
+theorem rootLeftTyped
     (index : Fin source.language.rewrites.length) :
     HasType source.language
       (FreeTypeContext.ofList
@@ -66,7 +71,7 @@ private theorem rootLeftTyped
   fin_cases index <;> decide +kernel
 
 set_option maxHeartbeats 800000 in
-private theorem rootRightTyped
+theorem rootRightTyped
     (index : Fin source.language.rewrites.length) :
     HasType source.language
       (FreeTypeContext.ofList
@@ -75,7 +80,7 @@ private theorem rootRightTyped
   apply checkHasType_sound
   fin_cases index <;> decide +kernel
 
-private theorem rootSourceIsObject
+theorem rootSourceIsObject
     (index : Fin source.language.rewrites.length) :
     isObjectPattern (source.language.rewrites.get index).left = true := by
   fin_cases index <;> decide +kernel

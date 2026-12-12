@@ -1,4 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public meta import Mettapedia.OSLF.MeTTaIL.RuleBinding
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

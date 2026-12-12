@@ -1,9 +1,12 @@
-import MeTTailCore
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
-import Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
-import Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
-import Mettapedia.Languages.MeTTa.PeTTa.RewriteIRV2
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import MeTTailCore
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public import Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
+public import Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.RewriteIRV2
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
 
 /-!
 # PeTTa Rewrite IR Artifact Derivation
@@ -12,6 +15,8 @@ Program-parametric rewrite IR for PeTTa spaces. The source of truth is
 `pettaSpaceToLangDef s`, matching the formal PeTTa rule compilation used in the
 OSLF/GSLT bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.RewriteIR
 
@@ -23,18 +28,19 @@ open Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
 open Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
 open Mettapedia.Languages.MeTTa.PeTTa
 
-private def orderedUniq (xs : List String) : List String :=
+protected def orderedUniq (xs : List String) : List String :=
   xs.eraseDups
 
-private def orderedUniqNat (xs : List Nat) : List Nat :=
+protected def orderedUniqNat (xs : List Nat) : List Nat :=
   xs.eraseDups
 
-private def listGet? {α : Type} : List α → Nat → Option α
+protected def listGet? {α : Type} : List α → Nat → Option α
   | [], _ => none
   | x :: _, 0 => some x
-  | _ :: xs, n + 1 => listGet? xs n
+  | _ :: xs, n + 1 => RewriteIR.listGet? xs n
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (listGet?)
 
-private structure DerivedRule where
+protected structure DerivedRule where
   ruleId : String
   ruleName : String
   sourceInstr : String
@@ -54,25 +60,27 @@ private structure DerivedRule where
   ruleMode : MeTTailCore.MeTTaIL.RewriteIR.RewriteIRRuleMode
   rootUpdate : Option MeTTailCore.MeTTaIL.RewriteIRV2.RootUpdateHint
 deriving Repr
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (DerivedRule)
 
-private def premiseRelations (rw : RewriteRule) : List String :=
+def premiseRelations (rw : RewriteRule) : List String :=
   rw.premises.filterMap fun
     | .relationQuery rel _ => some rel
     | _ => none
 
-private def premiseVars : Premise → List String
+protected def premiseVars : Premise → List String
   | .freshness fc =>
-      orderedUniq (fc.varName :: orderedScopedFreeVars fc.term)
+      RewriteIR.orderedUniq (fc.varName :: orderedScopedFreeVars fc.term)
   | .congruence lhs rhs =>
-      orderedUniq (orderedScopedFreeVars lhs ++ orderedScopedFreeVars rhs)
+      RewriteIR.orderedUniq (orderedScopedFreeVars lhs ++ orderedScopedFreeVars rhs)
   | .scopedStep step =>
-      orderedUniq (orderedScopedFreeVars step.source ++ orderedScopedFreeVars step.target)
+      RewriteIR.orderedUniq (orderedScopedFreeVars step.source ++ orderedScopedFreeVars step.target)
   | .relationQuery _ args =>
-      orderedUniq (args.flatMap orderedScopedFreeVars)
+      RewriteIR.orderedUniq (args.flatMap orderedScopedFreeVars)
   | .forAll collection param body =>
-      orderedUniq (collection :: param :: premiseVars body)
+      RewriteIR.orderedUniq (collection :: param :: Mettapedia.Languages.MeTTa.PeTTa.RewriteIR.premiseVars body)
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (premiseVars)
 
-private def premiseVarFlowAux
+protected def premiseVarFlowAux
     (seen : List String) (idx : Nat) :
     List Premise → List MeTTailCore.MeTTaIL.RewriteIRV2.PremiseVarFlow
   | [] => []
@@ -82,19 +90,22 @@ private def premiseVarFlowAux
       { premiseIndex := idx
         premiseVars := vars
         introducedVars := introduced } ::
-        premiseVarFlowAux (seen ++ introduced) (idx + 1) rest
+        RewriteIR.premiseVarFlowAux (seen ++ introduced) (idx + 1) rest
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (premiseVarFlowAux)
 
-private def derivePremiseVarFlow
+protected def derivePremiseVarFlow
     (lhsVars : List String) (premises : List Premise) :
     List MeTTailCore.MeTTaIL.RewriteIRV2.PremiseVarFlow :=
   premiseVarFlowAux lhsVars 0 premises
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (derivePremiseVarFlow)
 
-private def rhsMissingVars
+protected def rhsMissingVars
     (lhsVars : List String)
     (premiseVarFlow : List MeTTailCore.MeTTaIL.RewriteIRV2.PremiseVarFlow)
     (rhsVars : List String) : List String :=
-  let available := orderedUniq (lhsVars ++ premiseVarFlow.flatMap (·.introducedVars))
-  orderedUniq (rhsVars.filter (fun x => !(available.contains x)))
+  let available := RewriteIR.orderedUniq (lhsVars ++ premiseVarFlow.flatMap (·.introducedVars))
+  RewriteIR.orderedUniq (rhsVars.filter (fun x => !(available.contains x)))
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (rhsMissingVars)
 
 /--
 Split RHS vars that are still missing after the ordinary lhs/premise flow.
@@ -110,15 +121,16 @@ missing after lhs/premise-introduced flow, we export it as requiring eager
 binding rather than guessing symbolic-output support that Rust/MM2 does not yet
 realize generally.
 -/
-private def splitRhsVarObligations
+protected def splitRhsVarObligations
     (premises : List Premise) (rhsMissing : List String) :
     List String × List String :=
   if premises.isEmpty then
     (rhsMissing, [])
   else
     ([], rhsMissing)
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (splitRhsVarObligations)
 
-private def rootUpdateHint? :
+protected def rootUpdateHint? :
     Pattern → Pattern → Option MeTTailCore.MeTTaIL.RewriteIRV2.RootUpdateHint
   | .apply lhsCtor lhsArgs, .apply rhsCtor rhsArgs =>
       let shared := Nat.min lhsArgs.length rhsArgs.length
@@ -130,20 +142,23 @@ private def rootUpdateHint? :
           rhsRootCtor := rhsCtor
           lhsArity := lhsArgs.length
           rhsArity := rhsArgs.length
-          preservedArgPositions := orderedUniqNat preserved
-          changedArgPositions := orderedUniqNat changed }
+          preservedArgPositions := RewriteIR.orderedUniqNat preserved
+          changedArgPositions := RewriteIR.orderedUniqNat changed }
   | _, _ => none
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (rootUpdateHint?)
 
-private def hasCompatHeadConstraintArg : Pattern → Bool
+protected def hasCompatHeadConstraintArg : Pattern → Bool
   | .apply _ _ => true
   | .collection _ (_ :: _) _ => true
   | _ => false
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (hasCompatHeadConstraintArg)
 
-private def ruleHasCompatHeadConstraint : Pattern → Bool
+protected def ruleHasCompatHeadConstraint : Pattern → Bool
   | .apply _ args => args.any hasCompatHeadConstraintArg
   | _ => false
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (ruleHasCompatHeadConstraint)
 
-private def ruleModeOf
+protected def ruleModeOf
     (lhs : Pattern) (rhsFreshVars : List String) :
     MeTTailCore.MeTTaIL.RewriteIR.RewriteIRRuleMode :=
   if ruleHasCompatHeadConstraint lhs then
@@ -152,13 +167,14 @@ private def ruleModeOf
     .ordinaryForward
   else
     .symbolicOutput
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (ruleModeOf)
 
-private def deriveRule (rw : RewriteRule) (idx : Nat) : DerivedRule :=
+protected def deriveRule (rw : RewriteRule) (idx : Nat) : DerivedRule :=
   let key := sourceKeyOfPattern rw.left
   let premJsonList := rw.premises.map Premise.renderJson
-  let lhsVars := orderedUniq (orderedScopedFreeVars rw.left)
+  let lhsVars := RewriteIR.orderedUniq (orderedScopedFreeVars rw.left)
   let premiseVarFlow := derivePremiseVarFlow lhsVars rw.premises
-  let rhsVars := orderedUniq (orderedScopedFreeVars rw.right)
+  let rhsVars := RewriteIR.orderedUniq (orderedScopedFreeVars rw.right)
   let rhsMissing := rhsMissingVars lhsVars premiseVarFlow rhsVars
   let (rhsFreshVars, rhsEvalRequires) := splitRhsVarObligations rw.premises rhsMissing
   { ruleId := s!"R{idx}"
@@ -179,8 +195,9 @@ private def deriveRule (rw : RewriteRule) (idx : Nat) : DerivedRule :=
     rhsEvalRequires := rhsEvalRequires
     ruleMode := ruleModeOf rw.left rhsFreshVars
     rootUpdate := rootUpdateHint? rw.left rw.right }
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (deriveRule)
 
-private def foldRewriteRules
+protected def foldRewriteRules
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedRule) : List DerivedRule :=
@@ -188,7 +205,8 @@ private def foldRewriteRules
   | [] => acc
   | rw :: rest =>
       let next := acc ++ [deriveRule rw idx]
-      foldRewriteRules rest (idx + 1) next
+      RewriteIR.foldRewriteRules rest (idx + 1) next
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (foldRewriteRules)
 
 private theorem foldRewriteRules_length
     (rules : List RewriteRule) (idx : Nat) (acc : List DerivedRule) :
@@ -208,7 +226,7 @@ private theorem foldRewriteRules_length
         _ = acc.length + (rest.length + 1) := by
               simp [next, List.length_append, Nat.add_left_comm, Nat.add_comm]
 
-private def toArtifactRule (r : DerivedRule) : RewriteIRRule :=
+protected def toArtifactRule (r : DerivedRule) : RewriteIRRule :=
   { ruleId := r.ruleId
     ruleName := r.ruleName
     sourceInstr := r.sourceInstr
@@ -227,6 +245,7 @@ private def toArtifactRule (r : DerivedRule) : RewriteIRRule :=
     rhsEvalRequires := r.rhsEvalRequires
     ruleMode := r.ruleMode
     rootUpdate := r.rootUpdate }
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (toArtifactRule)
 
 def derivePeTTaRewriteIR? (s : PeTTaSpace) : Except String RewriteIRArtifact := do
   let lang := pettaSpaceToLangDef s
@@ -286,7 +305,7 @@ theorem derivePeTTaRewriteIR_rule_count
     (foldRewriteRules (pettaSpaceToLangDef s).rewrites 0 []).length = s.rules.length := by
   simpa [pettaSpaceToLangDef] using foldRewriteRules_length s.rules 0 []
 
-private def sampleSpace : PeTTaSpace :=
+def sampleSpace : PeTTaSpace :=
   { facts := []
     rules :=
       [{ name := "sample_rule"
@@ -302,7 +321,7 @@ def sampleDerivationIsOk : Bool :=
 
 #guard sampleDerivationIsOk = true
 
-private def symbolicOutputSampleSpace : PeTTaSpace :=
+protected def symbolicOutputSampleSpace : PeTTaSpace :=
   { facts := []
     rules :=
       [{ name := "tail_rule"
@@ -310,6 +329,7 @@ private def symbolicOutputSampleSpace : PeTTaSpace :=
          premises := []
          left := .apply "tail" [.fvar "xs"]
          right := .apply "cons" [.fvar "x", .fvar "xs"] }] }
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (symbolicOutputSampleSpace)
 
 def symbolicOutputSampleDerivationIsOk : Bool :=
   match derivePeTTaRewriteIR? symbolicOutputSampleSpace with
@@ -324,7 +344,7 @@ def symbolicOutputSampleDerivationIsOk : Bool :=
 
 #guard symbolicOutputSampleDerivationIsOk = true
 
-private def compatHeadSampleSpace : PeTTaSpace :=
+protected def compatHeadSampleSpace : PeTTaSpace :=
   { facts := []
     rules :=
       [{ name := "use_wrap"
@@ -332,6 +352,7 @@ private def compatHeadSampleSpace : PeTTaSpace :=
          premises := []
          left := .apply "use" [.apply "mk" [.fvar "x"], .fvar "y"]
          right := .apply "pair" [.fvar "x", .fvar "y"] }] }
+open Mettapedia.Languages.MeTTa.PeTTa.RewriteIR (compatHeadSampleSpace)
 
 def compatHeadSampleDerivationIsOk : Bool :=
   match derivePeTTaRewriteIR? compatHeadSampleSpace with
@@ -346,7 +367,7 @@ def compatHeadSampleDerivationIsOk : Bool :=
 
 #guard compatHeadSampleDerivationIsOk = true
 
-private def emptySampleSpace : PeTTaSpace :=
+def emptySampleSpace : PeTTaSpace :=
   { facts := []
     rules := [] }
 

@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.Syntax.PositiveGSOSControls
-import Mettapedia.OSLF.Syntax.DeterministicGSOSRuleQuotient
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCofreeControls
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalBialgebra
-import Mettapedia.OSLF.Syntax.GSOSNativeGuardControls
-import Mettapedia.OSLF.Syntax.GSOSNativeOccurrenceControls
-import Mettapedia.OSLF.Syntax.GSOSNativeHistoryControls
-import Mettapedia.OSLF.Syntax.BehavioralEquationDescentBindingControls
-import Mettapedia.OSLF.Syntax.LabelwiseFiniteBehaviourControls
+module
+
+public import Mettapedia.OSLF.Syntax.PositiveGSOSControls
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSRuleQuotient
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCofreeControls
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalBialgebra
+public import Mettapedia.OSLF.Syntax.GSOSNativeGuardControls
+public import Mettapedia.OSLF.Syntax.GSOSNativeOccurrenceControls
+public import Mettapedia.OSLF.Syntax.GSOSNativeHistoryControls
+public import Mettapedia.OSLF.Syntax.BehavioralEquationDescentBindingControls
+public import Mettapedia.OSLF.Syntax.LabelwiseFiniteBehaviourControls
 
 /-!
 # Admitted behavior rules, native guards and behavioral congruence
@@ -48,3 +50,5 @@ does not admit every higher-order rule format or every raw language
 presentation. Language-specific operational comparisons require their
 own observation and admission theorems.
 -/
+
+@[expose] public section

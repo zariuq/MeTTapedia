@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundary
-import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocusControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundary
+public import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocusControls
 
 /-!
 # Shared-protocol controls at a two-level retained native site
@@ -8,6 +10,9 @@ Cursor observation checks the protocol handoff. The independent host-model
 source proof then supplies its complete world-machine continuation. Neither
 the cursor observation nor the local host contract is a C execution theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

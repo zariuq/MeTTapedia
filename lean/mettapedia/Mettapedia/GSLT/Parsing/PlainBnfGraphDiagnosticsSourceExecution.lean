@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
 
 /-!
 # Ordered graph diagnostics from the authored source rules
@@ -16,6 +18,9 @@ it is not the productive/nullable selector used by the discovery controller.
 These are selected contextual source-execution results over structured String
 definitions, not a full Analyze caller, generated PeTTa, or native theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGraphDiagnosticsSourceExecution
 

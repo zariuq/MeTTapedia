@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.ProbLogPublicTheorems
-import Mettapedia.Logic.LP.FunctionFree
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Logic.BDD.ProbLogPublicTheorems
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mathlib.Tactic
 
 /-!
 # ProbLog Public Examples
@@ -22,6 +24,8 @@ Negative example:
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore.Examples
 

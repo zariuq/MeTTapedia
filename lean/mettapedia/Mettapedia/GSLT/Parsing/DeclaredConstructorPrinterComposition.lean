@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
+module
+
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
 
 /-! Compositional equations for printing actual authored constructor rows.
 Lexical lookup, row selection and parameter sorts remain explicit. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

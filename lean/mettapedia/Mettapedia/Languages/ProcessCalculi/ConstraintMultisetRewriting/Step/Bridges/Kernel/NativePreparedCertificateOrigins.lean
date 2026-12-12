@@ -1,15 +1,20 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeInstanceFields
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeInstanceFields
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
 
 /-!
 # Certificate origins in the original prepared field program
 
-Every made row of the actual twenty-nine-schema program is a field cell.
+Every made row of the actual prepared field program is a field cell.
 A live certificate after any admitted firing therefore retains its old
 occurrence identity and payload under the actual frame pullback. The same
 holds over finite runs. This is a boundary of the prepared program; it adds
 no certificate producer, request protocol or native consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -17,17 +22,19 @@ set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativePreparedCertificateOrigins
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open NativeClauseData NativeFieldSchema InterpretedFrames NativeInstanceFields
+open NativeFieldSchema InterpretedFrames NativeInstanceFields
 
-attribute [local irreducible] NativeClauseData.signature
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
+
+attribute [local irreducible] RecordSignature.signature
 
 universe w u
 
-variable {ops : Operations} (table : Fin 29 → Syntax ops)
+variable {R : RecordSignature Field} (table : Fin n → Syntax R)
   (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
   (profile : NativeInstanceFields.Profile table model)
 
-abbrev Certificate := Σ index : Fin 29, Locals table model profile index
+abbrev Certificate := Σ index : Fin n, Locals table model profile index
 
 abbrev nativeStep (O : Type u) [DecidableEq O] :=
   (RuleSyntax.step (frames (NativeInstanceFields.Value table model profile)) O extensions
@@ -45,9 +52,9 @@ theorem opened_produce_not_certificate
     (member : term ∈ (firing.opened (frames (NativeInstanceFields.Value table model profile))).produce)
     (environment : (extensions.target firing.ext).Carrier) (certificate : Certificate table model profile) :
     term environment ≠ Sum.inr certificate := by
-  rcases firing with ⟨rule, memberRule, extension, opening, selection, seen⟩
-  change ∃ index, (NativeInstanceFields.schema table model domains profile index).rule = rule at memberRule
-  obtain ⟨index, rfl⟩ := memberRule
+  rcases firing with ⟨rule, ⟨index, memberRule⟩, extension, opening, selection, seen⟩
+  change (NativeInstanceFields.schema table model domains profile index).rule = rule at memberRule
+  subst memberRule
   change term ∈ (((table index).writes.map
     (NativeInstanceFields.cell table model domains profile index (table index).after)).map
       (fun term => Function.comp term opening)) at member
@@ -108,11 +115,11 @@ theorem run_certificate_origin :
 omit [DecidableEq O] in
 /-- At an actual prepared snapshot every later certificate has the sole
 original certificate identity and its original index, locals and effect. -/
-theorem snapshot_run_certificate_origin (index : Fin 29)
+theorem snapshot_run_certificate_origin (index : Fin n)
     (values : Locals table model profile index) (generation : Field → Nat)
-    (run : (nativeStep table model domains profile NativeFieldExecution.Occurrence).Run
+    (run : (nativeStep table model domains profile (NativeFieldExecution.Occurrence Field)).Run
       (NativeInstanceFields.snapshot table model domains profile index values generation))
-    (environment : run.last.frame.Carrier) (occurrence : NativeFieldExecution.Occurrence)
+    (environment : run.last.frame.Carrier) (occurrence : (NativeFieldExecution.Occurrence Field))
     (certificate : Certificate table model profile)
     (present : occurrence ∈ run.last.present)
     (labelled : run.last.label occurrence environment = Sum.inr certificate) :
@@ -127,11 +134,11 @@ theorem snapshot_run_certificate_origin (index : Fin 29)
 omit [DecidableEq O] in
 /-- Removing the actual certificate cannot be repaired by any finite run
 of these field schemas. No producer rule occurs in this program. -/
-theorem withoutCertificate_run_no_certificate (index : Fin 29)
+theorem withoutCertificate_run_no_certificate (index : Fin n)
     (values : Locals table model profile index) (generation : Field → Nat)
-    (run : (nativeStep table model domains profile NativeFieldExecution.Occurrence).Run
+    (run : (nativeStep table model domains profile (NativeFieldExecution.Occurrence Field)).Run
       (NativeInstanceFields.withoutCertificate table model domains profile index values generation))
-    (environment : run.last.frame.Carrier) (occurrence : NativeFieldExecution.Occurrence)
+    (environment : run.last.frame.Carrier) (occurrence : (NativeFieldExecution.Occurrence Field))
     (certificate : Certificate table model profile) (present : occurrence ∈ run.last.present) :
     run.last.label occurrence environment ≠ Sum.inr certificate := by
   intro labelled
@@ -146,18 +153,18 @@ omit [DecidableEq O] in
 /-- Conditional positive control: the actual case guard and profile check
 earn a one-firing run, and its certificate is retained. This does not assert
 a new closed HOL case or implement certificate production. -/
-theorem prepared_guarded_run_retains_certificate (index : Fin 29)
+theorem prepared_guarded_run_retains_certificate (index : Fin n)
     (values : Locals table model profile index) (generation : Field → Nat)
     (guard : (model.denote (table index).guard values.1).down)
     (permitted : profile.holds index values.1 values.2) :
-    ∃ run : (nativeStep table model domains profile NativeFieldExecution.Occurrence).Run
+    ∃ run : (nativeStep table model domains profile (NativeFieldExecution.Occurrence Field)).Run
         (NativeInstanceFields.snapshot table model domains profile index values generation),
       run.word.length = 1 ∧ NativeFieldExecution.certificate ∈ run.last.present ∧
         ∀ environment : run.last.frame.Carrier,
           run.last.label NativeFieldExecution.certificate environment = Sum.inr (⟨index, values⟩ : Certificate table model profile) := by
   let selected := NativeInstanceFields.firing table model domains profile index generation
   let initial := NativeInstanceFields.snapshot table model domains profile index values generation
-  have admitted : (nativeStep table model domains profile NativeFieldExecution.Occurrence).Admits (s := initial) selected :=
+  have admitted : (nativeStep table model domains profile (NativeFieldExecution.Occurrence Field)).Admits (s := initial) selected :=
     (NativeInstanceFields.admitted_iff table model domains profile index values generation).mpr ⟨guard, permitted⟩
   have notTaken : NativeFieldExecution.certificate ∉ selected.selection.taken := by
     change NativeFieldExecution.certificate ∉ (table index).writes.map (NativeFieldExecution.row generation)

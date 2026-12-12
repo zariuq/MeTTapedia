@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreHelperLent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRunsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreHelperLent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRunsControls
 
 /-!
 # Controls for the zoned reading of the helper step
@@ -15,6 +17,9 @@ function-valued helper, guarded by the pin.
 * `a_placed_helper_run_is_a_lent_proof`: a two-step local run placed beside a context is a
   graded proof at the frame of the placement, with the identities of the context lent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

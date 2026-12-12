@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.InterpLaws
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.InterpLaws
 
 /-!
 # Partial equivalences, expansion, renaming and cumulativity
@@ -36,6 +39,8 @@ this: a value model with all of them whose inductive type lists a computing
 constant has an inductive relation that is not transitive
 (`UndeclaredControl.interpAt_facts_needs_declared`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

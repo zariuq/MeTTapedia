@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
 
 /-!
 # Validation of finite continuation signatures
@@ -8,6 +10,9 @@ the selected continuation positions.  Its generated signature is valid
 exactly when its constructor closure contains no duplicate declarations.
 No hereditary closure or iteration property is assumed by this criterion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

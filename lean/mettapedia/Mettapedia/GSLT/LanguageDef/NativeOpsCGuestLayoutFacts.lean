@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestRepresentation
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLayoutFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestRepresentation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLayoutFacts
 
 /-! Shared character/name/type certificates for the complete actual header. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

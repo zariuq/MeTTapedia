@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLGenericProofFamily
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLGenericProofFamily
 
 /-!
 # Predicate equality over an arbitrary declared HOL signature
@@ -13,6 +15,9 @@ This construction supplies a signature, rather than proof capabilities for
 every HOL rule. Proof decoding and the extensional principles have their own
 typing and semantic obligations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

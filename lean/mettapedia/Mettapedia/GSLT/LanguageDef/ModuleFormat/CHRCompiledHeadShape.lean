@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchReadout
 
 /-! Every successfully compiled CHR head has the shared constructor/vector
 shape. The bag-selection theorem can therefore read actual matched head
 occurrences and the exact remainder from one retained assignment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

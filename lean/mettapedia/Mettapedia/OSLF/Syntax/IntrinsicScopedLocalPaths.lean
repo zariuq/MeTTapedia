@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Finite paths of rule-local derivations
@@ -8,6 +10,9 @@ One edge is a complete firing tree at its exact endpoints. Mathlib's free
 path construction retains the ordered sequence of these edges. Substitution
 acts on every tree, using its existing binder-aware action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,39 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedReaderInventory
-import Mettapedia.GSLT.Compilation.EvaluationReadTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedReaderInventory
+public import Mettapedia.GSLT.Compilation.EvaluationReadTraversal
+
+import all Mettapedia.GSLT.Compilation.EvaluationMixedReaderInventory
+import all Mettapedia.GSLT.Compilation.EvaluationReadTraversal
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+import all Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+@[expose] public section
 
 /-! # Selecting the actual instructions of a mixed evaluator
 
@@ -15,12 +49,13 @@ open Syntax CoreReduction
 open Control.AuthoredEvaluation (Machine)
 open SourceInventory
 open Administration (operationalRow rawRows ControlShape possibleHead)
-open private rawInputFor selected_for represented_for from Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open ValueSorts (rawInputFor)
+open private selected_for represented_for from Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private projected_filter projected_selection from Mettapedia.GSLT.Compilation.EvaluationReadTraversal
-open private parameter_of_constructor from Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_of_constructor)
 
-private def cooked (m : Machine) (r : RewriteRule) := (representRow (rowPresentation m.language m.spec) r).eraseBinderMetadata
+def cooked (m : Machine) (r : RewriteRule) := (representRow (rowPresentation m.language m.spec) r).eraseBinderMetadata
 
 private theorem erased {r : RewriteRule} (quiet : r.premises = []) (left : Match.binderFree r.left)
     (right : Match.binderFree r.right) : r.eraseBinderMetadata = r := by
@@ -137,3 +172,5 @@ theorem unchanged_selection {m : Machine} (covered : MixedSource m.language m.sp
 #print axioms selected_inventory
 #print axioms unchanged_selection
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
+
+end

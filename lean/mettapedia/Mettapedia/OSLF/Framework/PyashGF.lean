@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.Framework.PyashGFModel
-import Mettapedia.OSLF.Framework.PyashCoreProofs
+module
+
+public import Mettapedia.OSLF.Framework.PyashGFModel
+public import Mettapedia.OSLF.Framework.PyashCoreProofs
 
 /-!
 # Pyash GF Bridge Proofs
 
 Proof and closure layer over `PyashGFModel`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashGF
 
@@ -22,7 +27,7 @@ open Mettapedia.OSLF.Framework.PyashCoreInstance
 /-- Package a Pyash predicate for the sole equation-respecting OSLF.  Pyash's
 current presentation has no authored equation generators, so invariance is a
 proved specialization of the general quotient semantics. -/
-private def pyashGFEquationPredicate (predicate : Pattern → Prop) :
+def pyashGFEquationPredicate (predicate : Pattern → Prop) :
     EquationPredicate (langGSLT pyashCore) :=
   equationPredicateOfEquationFree (by rfl) predicate
 

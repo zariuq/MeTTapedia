@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMap
-import Mettapedia.TypeTheory.ContextualPredicateCellIdentity
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMap
+public import Mettapedia.TypeTheory.ContextualPredicateCellIdentity
 
 /-!
 # Local display readings and primitive instances
@@ -11,6 +13,9 @@ forces every such primitive instance at an already fixed caller context.
 No condition at all authored families or all predicate assumptions is a
 field of declaration identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

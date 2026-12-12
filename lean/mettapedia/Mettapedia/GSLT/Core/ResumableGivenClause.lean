@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GivenClauseLoop
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.GSLT.Core.GivenClauseLoop
+public import Mettapedia.Machines.Cursor.Fold
 
 /-!
 # A given-clause instance of ordinary resumable cursor work
@@ -20,6 +22,8 @@ is not licensed by this adapter, nor does it impose this policy on all PLN,
 rewriting, or saturation algorithms. Simplification and deletion are algorithm
 operations, not hidden cursor operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

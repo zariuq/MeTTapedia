@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RelativeBindingCongruence
+module
+
+public import Mettapedia.OSLF.Syntax.RelativeBindingCongruence
 
 /-!
 # Full substitution on relative binding classes
@@ -8,6 +10,9 @@ sort. A substitution environment supplies entire quotient classes, including
 new operators beneath binders. Representative choices do not affect the
 operation, by pointwise full-environment congruence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

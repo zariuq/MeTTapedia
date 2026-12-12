@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContexts
-import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContexts
+public import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
 
 /-!
 # Equation transport and directed firing below a retained binder
@@ -10,6 +12,9 @@ source earns its typed binder-body site; other inputs retain a site-generation
 obligation. The shared queue then performs both equation orientations and all
 authored primitive rules at that same licensed site.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

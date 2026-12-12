@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionIndexComparisons
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionIndexComparisons
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Ordered-index proof controls
@@ -9,6 +11,9 @@ alignment which is false outside that guard. Standard natural-number models
 separate heterogeneous active indices and an unaligned zero-count segment.
 The latter is semantically dead, but does not satisfy uniform alignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

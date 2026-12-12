@@ -1,7 +1,27 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Specialization
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
-import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+module
 
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Specialization
+import all Mettapedia.GSLT.Compilation.Hosting.Soup.Specialization
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
+import all Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
+public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+import all Mettapedia.GSLT.LanguageDef.ReflectionExtension
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Deriving the soup presentation from the language definition
 
@@ -31,6 +51,9 @@ ordinary substitution, which the separating program of `Mechanisms` tells apart.
 are the signature. Prefix CCS compiles to one rule for each of its two reactions, heating and clearing
 (`ccsPrefix_derived_text`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeFactorization
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeFactorization
 
 /-!
 # Full administrative probe IPO inversion at every native typed value
@@ -9,6 +11,8 @@ support. The remaining identity recovers the selected instrument, whole
 input and output, and a retained authored occurrence. No source-purity or
 source-sort inhabitance hypothesis is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

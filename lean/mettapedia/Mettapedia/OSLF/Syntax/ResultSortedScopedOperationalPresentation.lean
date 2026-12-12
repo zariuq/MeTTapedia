@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+module
+
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
 
 /-!
 # Result-sorted authored operational constructors
@@ -15,6 +17,9 @@ This is a typed subpresentation of the raw operational rules. Constructing a
 shape from an arbitrary raw firing still needs the general typed matching and
 conditional-premise theorem; the interface does not assume that theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

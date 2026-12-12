@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
-import Mettapedia.Machines.Step.ResidualReader
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
+public import Mettapedia.Machines.Step.ResidualReader
 
 /-!
 # The row-order store is an ordered index whose key is the slot
@@ -22,6 +24,8 @@ Positive example: `Controls.live_rows_are_viewed`.  Negative example:
 `Controls.dead_row_leaves_later_views` (a row removed at tick `3` is in the
 view of time `2` and not in the view of time `3`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

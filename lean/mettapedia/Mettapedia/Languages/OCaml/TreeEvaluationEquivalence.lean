@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.TreeEvaluationReflection
-import Mettapedia.Languages.OCaml.TreeValueReadback
+module
+
+public import Mettapedia.Languages.OCaml.TreeEvaluationReflection
+public import Mettapedia.Languages.OCaml.TreeValueReadback
 
 /-! Evaluation equivalence for each exact tree result, including compound
 values and closures. Uniqueness of indexed-value readback closes the reverse
 direction without treating physical function addresses as source values. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

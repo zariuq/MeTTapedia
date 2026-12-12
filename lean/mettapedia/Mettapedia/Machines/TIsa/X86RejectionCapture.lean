@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86SuccessCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86SuccessCapture
+
+@[expose] public section
 
 /-!
 # Both guard-refusal paths of the actual t-ISA image
@@ -286,3 +290,5 @@ theorem public_refuses (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
 #print axioms body_refuses
 #print axioms public_refuses
 end Mettapedia.Machines.TIsa.X86RejectionCapture
+
+end

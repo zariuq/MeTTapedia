@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.OpenSortChecking
+module
+
+public import Mettapedia.GSLT.Compilation.OpenSortChecking
 
 /-! # Replacing individual clause calls with a checked decision
 
@@ -7,6 +9,9 @@ remaining clauses use the same body and substitution. Correctness of each
 decided ground call suffices for equality of the entire positive program's
 derived answers, including recursive clients of the optimized predicate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.CertifiedCallChecking
 
@@ -79,7 +84,7 @@ def openChecker (L : LanguageDef) (propose : Expr → Option SortCall) : Checker
   fun r x y => do
     guard (r == typedRelation && y == .sym 0)
     let c ← propose x
-    guard (c.input == x && isObjectPattern c.term)
+    guard (c.input == x && isObjectPattern c.term && c.term.hasCanonicalBinderMetadata)
     return OpenSortChecking.accepts L c.bound c.term c.expected
 
 theorem openChecker_correct {L R program} (compiled : TypedProgram L R program)
@@ -90,11 +95,12 @@ theorem openChecker_correct {L R program} (compiled : TypedProgram L R program)
     cases guessed : propose x with
     | none => simp [openChecker, guessed] at response
     | some c =>
-      by_cases usable : c.input = x ∧ isObjectPattern c.term = true
-      · obtain ⟨rfl,object⟩ := usable
-        simp [openChecker, guessed, object] at response
+      by_cases usable : (c.input = x ∧ isObjectPattern c.term = true) ∧ c.term.hasCanonicalBinderMetadata = true
+      · obtain ⟨⟨rfl, object⟩, canonical⟩ := usable
+        simp [openChecker, guessed, object, canonical] at response
         rw [←response]
-        exact OpenSortChecking.open_iff_compiled compiled c.bound c.term c.expected object
+        simpa [SortCall.input, Pattern.eraseBinderMetadata_eq_self_of_canonical canonical] using
+          OpenSortChecking.open_iff_compiled compiled c.bound c.term c.expected object
       · simp [openChecker, guessed, usable] at response
   · have rejected : (r == typedRelation && y == Expr.sym 0) = false := by
       apply Bool.eq_false_of_not_eq_true

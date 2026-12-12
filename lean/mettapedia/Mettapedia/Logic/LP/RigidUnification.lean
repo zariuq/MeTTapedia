@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Unification with protected variables
@@ -11,6 +13,8 @@ answer yields ordinary LP substitutions that fix every protected identity.
 This construction specifies finite first-order terms. It neither implements
 waiting nor licenses changing scoped eigenvariables or higher-order binders.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RigidUnification
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
-import Mathlib.Tactic.Convert
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
+public import Mathlib.Tactic.Convert
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationTyping
 
 /-!
 # Independent native-indexed polarized typing
@@ -17,6 +19,8 @@ sequencing retains the existing native pair, while `sigmaNative` packages a
 native index with a general value, including a thunk. No new native conversion
 rule, normalization claim, effect permission, or surface profile is selected.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

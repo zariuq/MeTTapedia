@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
 
 /-!
 # Regression checks for clocked `Kpoly` gap assessment
@@ -7,6 +9,8 @@ These wrappers pin the assessment that the accumulated clocked finite-learning
 payload is exactly the existing finite predictor-image obligation, together
 with the corresponding finite-image obstruction forms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ClockedKpolyGapAssessmentRegression
 

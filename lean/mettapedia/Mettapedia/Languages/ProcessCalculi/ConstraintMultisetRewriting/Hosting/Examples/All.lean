@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.Fragments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.SecondOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.Recursion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.UserPrograms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.Fragments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.SecondOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.Recursion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.UserPrograms
 
 /-!
 # Examples of hosted programs

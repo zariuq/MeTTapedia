@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticObservation
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticObservation
 
 /-!
 # Renaming and substitution of successful observations
@@ -8,6 +10,8 @@ and binder lifts. The observation uses the source's existing actions on its
 result. Substitution correspondence requires the actual variable images to
 have the specified source observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

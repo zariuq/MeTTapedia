@@ -1,7 +1,13 @@
-import Mettapedia.Languages.Lean.Declarations.GuardSyntax
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.Lean.Declarations.GuardSyntax
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Init.Data.Repr
 
 /-! MeTTa data for scoped constructor laws, with explicit bound-variable nodes. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

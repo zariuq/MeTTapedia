@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public meta import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+public meta import Mettapedia.GSLT.LanguageDef.InferenceExtraction
 
 /-!
 # Checked admission of generated inference definitions
@@ -9,6 +13,9 @@ profile to a proof-carrying source package.  The generated definition is not
 accepted as a separate caller-supplied argument: it is recomputed from the root
 immediately before ordinary checked-source admission.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CheckedInferenceExtraction
 

@@ -1,4 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotationExtensions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotationExtensions
+-- decide runs the HOL Light admission checker, which sorts, compares and prints with these Init bodies.
+import all Init.Data.ByteArray.Lex
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-!
 # Isolated policy, substitution-ledger and declaration controls
@@ -7,6 +16,8 @@ These closed source-kernel histories exercise the extension helpers. They
 are not imports of the native packet's later AXIOM or TYPE_DEFINITION rows.
 The staged real packet prefix separately qualifies its actual INST_TYPE.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,7 +73,7 @@ theorem checked : command.check SourceProfileModels.policy
       theoremFormedB SourceProfileModels.referenceState.context.signature instances node.conclusion = true then
     some (⟨SourceProfileModels.referenceState.context, [node.conclusion]⟩ : Registered.Output)
     else none) = _
-  rw [if_pos ⟨parameters, shaped⟩]
+  rw [ite_eq_left ⟨parameters, shaped⟩]
   rfl
 
 def after : Registered.State :=

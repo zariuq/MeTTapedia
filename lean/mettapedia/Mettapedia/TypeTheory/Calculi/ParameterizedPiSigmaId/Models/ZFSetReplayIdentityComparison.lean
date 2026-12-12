@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityGeneration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityGeneration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaReduction
 
 /-!
 # Identity fibres compared through checked endpoint certificates
@@ -13,6 +15,8 @@ Root beta comparisons retain their local argument-membership premises and
 an independently checked qualified reduct. These are proved fragments of
 certificate comparison, not unrestricted coherence or semantic typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaGroundSourceBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaGroundSourceBoundary
 
 /-!
 # Source delivery from a recognized private input/result pair
@@ -10,6 +12,9 @@ their concrete intrinsic return checks. Other nonconstant requests retain
 their reached values. CONSTANT exclusions keep their separate effective
 query and residual-instance obligations; this module does not erase them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

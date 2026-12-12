@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerIntersection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerIntersection
 
 /-!
 # Reading Miller equations from codes
@@ -16,6 +18,9 @@ returns is correct by construction. Each reader also reads every code of its sha
 
 Positive examples are the completeness lemmas; negative examples (the same local twice) are in `MillerControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

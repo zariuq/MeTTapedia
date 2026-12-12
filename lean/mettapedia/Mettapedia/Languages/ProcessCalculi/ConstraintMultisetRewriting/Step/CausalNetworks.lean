@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalCells
-import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalCells
+public import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
 
 /-!
 # A causal Bayesian network as a cell system
@@ -33,6 +35,8 @@ With one regime (`Unit`) and the conditional probability table as weights (`cptW
   variable starves (`StepBridge.restriction_starves`); the regime atom of `StepBridge` overrides
   instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

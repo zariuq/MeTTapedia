@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeRuns
 
 /-! # Execute admitted interchanges without converting a solver decline into refusal
 The replay takes only event labels. It does not import the source run's
 assignments or make up its outcomes. A semantically successful word
 completes with its exact labelled observations or stops at an actual
 incomplete solver cut, with the original published prefix still available. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Firings
 open Mettapedia.OSLF.Binding

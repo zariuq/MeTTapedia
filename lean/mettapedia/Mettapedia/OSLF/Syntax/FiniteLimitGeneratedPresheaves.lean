@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LawvereFiniteLimitBoundary
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
+module
+
+public import Mettapedia.OSLF.Syntax.LawvereFiniteLimitBoundary
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedYoneda
 
 /-!
 # Finite-limit-generated context presheaves
@@ -15,6 +17,8 @@ the free finite-limit completion of the authored context category has not been
 proved here; nor does finite-limit closure supply the Cartesian-closed and
 predicate structure required by the full classifying theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

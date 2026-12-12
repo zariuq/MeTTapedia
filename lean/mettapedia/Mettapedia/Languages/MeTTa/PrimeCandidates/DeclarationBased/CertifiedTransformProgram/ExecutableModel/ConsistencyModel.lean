@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Model
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.InstanceNames
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Model
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRules
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.InstanceNames
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
+import all Init.Prelude
 
 /-!
 # The consistency model of the executable package with its codes
@@ -19,6 +22,9 @@ with these codes through its own reduction:
 
 This file builds that reduction, its shape, and the model's laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

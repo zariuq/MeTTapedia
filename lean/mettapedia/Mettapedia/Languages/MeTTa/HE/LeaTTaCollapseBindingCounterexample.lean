@@ -1,5 +1,7 @@
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.BindingLaws
+module
+
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.BindingLaws
 
 /-!
 # Collapse/superpose binding round-trip
@@ -15,12 +17,14 @@ behavior.  The negative canary keeps malformed, manually constructed pairs
 outside that protocol from being mistaken for binding payloads.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.LeaTTaCollapseBindingCounterexample
 
 open Metta
 open Metta.Minimal
 
-private def captured : Bindings :=
+def captured : Bindings :=
   [.val "q" (.sym "A")]
 
 /-- The opaque carrier restores every relation in its original order. -/

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
 
 /-!
 # The height map of the closed stages and its two sections
@@ -28,6 +30,9 @@ is a section of the height map, and it is the right adjoint one.
 `B_κ` differ (`fibre_not_subsingleton`). Over `ω` the fibre is not even a chain
 (`exists_incomparable_hclosed`). The fibre over `0` is `{∅}` (`height_eq_zero_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

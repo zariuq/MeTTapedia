@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.SmallStep
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SmallStep
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
 
 /-!
 # Theorem Q: Quiescent Atoms Self-Evaluate Officially
@@ -27,6 +29,9 @@ Payoff: `minimalStep_absorbs_chain_subst` — the substitution half of
 instruction, on the characterized domain.  (The source-progress half needs
 the master theorem M; we state only what we prove.)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

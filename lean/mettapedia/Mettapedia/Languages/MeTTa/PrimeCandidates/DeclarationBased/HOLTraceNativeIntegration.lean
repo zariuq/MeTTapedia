@@ -1,20 +1,22 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataSoundness
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLNaturalDeductionTraceAttachment
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceDisplayedTerms
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizProofSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeProofCoverage
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalConservativity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeExtensionalProofTranslation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceExtensionalCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizDisplayed
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionTrace
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionUniverse
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionHOTG
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLUniformListTraceRepresentation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceContextMorphisms
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceDisplayedSubstitution
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceProofBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataSoundness
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLNaturalDeductionTraceAttachment
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceDisplayedTerms
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizProofSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeProofCoverage
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalConservativity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeExtensionalProofTranslation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceExtensionalCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizDisplayed
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionTrace
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionUniverse
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLCompiledMapFusionHOTG
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLUniformListTraceRepresentation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceContextMorphisms
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceDisplayedSubstitution
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceProofBridge
 
 /-!
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -45,3 +47,5 @@ uniform-list integration:
 * literal type-code agreement with the shifted full HOTG set carrier, including
   map fusion instantiated at actual powerset and least-universe operations.
 -/
+
+@[expose] public section

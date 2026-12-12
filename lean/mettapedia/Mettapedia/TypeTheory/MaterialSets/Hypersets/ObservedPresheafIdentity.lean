@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyIdentity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyIdentity
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyIdentity
+@[expose] public section
 
 /-!
 # Material decoding of contextual observed identity
@@ -177,9 +183,9 @@ two retained endpoint values, not only an external equality proposition. -/
 def contextWitness
     (point : (DisplayedPresheafIdentity.identityContext (domain source target observation graphs transport)).Elements) :
     FamilyCwf.Elements (FamilyIdentity.identitySet
-      (contextualMemberEquiv source target observation graphs ⟨point.1, point.2.1.1.1⟩ point.2.1.1.2)
-      (contextualMemberEquiv source target observation graphs ⟨point.1, point.2.1.1.1⟩ point.2.1.2)) :=
-  witnessMemberEquiv (contextualMemberEquiv source target observation graphs ⟨point.1, point.2.1.1.1⟩)
+      (contextualMemberEquiv source target observation graphs { obj := point.1, val := point.2.1.1.1 } point.2.1.1.2)
+      (contextualMemberEquiv source target observation graphs { obj := point.1, val := point.2.1.1.1 } point.2.1.2)) :=
+  witnessMemberEquiv (contextualMemberEquiv source target observation graphs { obj := point.1, val := point.2.1.1.1 })
     point.2.1.1.2 point.2.1.2 point.2.2
 
 theorem contextWitness_value
@@ -196,10 +202,10 @@ abbrev growingDomain :=
   domain growingSource growingTarget growingObservation growingGraphs growingTransport
 
 def cyclicBase : (classFace growingSource growingTarget growingObservation).Elements :=
-  ⟨world 1, classOf (growingObservation.app (world 1)) (stageValue 1 1 (by omega) false)⟩
+  { obj := world 1, val := classOf (growingObservation.app (world 1)) (stageValue 1 1 (by omega) false) }
 
 def cyclicMember : FamilyCwf.Elements
-    (decodedFamily (fun value => growingGraphs ⟨world 1, value⟩) cyclicBase.2) :=
+    (decodedFamily (fun value => growingGraphs { obj := world 1, val := value }) cyclicBase.2) :=
   ⟨HSet.quineAtom, by
     change HSet.quineAtom ∈ decodedFamily _
       (classOf (growingObservation.app (world 1)) (stageValue 1 1 (by omega) false))
@@ -210,7 +216,7 @@ def cyclicEndpoint : growingDomain.obj cyclicBase :=
   (contextualMemberEquiv growingSource growingTarget growingObservation growingGraphs cyclicBase).symm cyclicMember
 
 def cyclicIdentityPoint : (DisplayedPresheafIdentity.identityContext growingDomain).Elements :=
-  ⟨world 1, (DisplayedPresheafIdentity.diagonal growingDomain).app (world 1) ⟨cyclicBase.2, cyclicEndpoint⟩⟩
+  { obj := world 1, val := (DisplayedPresheafIdentity.diagonal growingDomain).app (world 1) ⟨cyclicBase.2, cyclicEndpoint⟩ }
 
 /-- J for an endpoint-dependent natural motive returns the actual Quine
 member in the nonconstant empty/Quine observed family. -/
@@ -226,10 +232,10 @@ abbrev alternativeDomain :=
   domain growingSource growingTarget growingObservation alternativeGraphs alternativeTransport
 
 def alternativeBase : (classFace growingSource growingTarget growingObservation).Elements :=
-  ⟨world 0, classOf (growingObservation.app (world 0)) (stageValue 0 0 (by omega) false)⟩
+  { obj := world 0, val := classOf (growingObservation.app (world 0)) (stageValue 0 0 (by omega) false) }
 
 def alternativeMember (tag : Bool) : FamilyCwf.Elements
-    (decodedFamily (fun value => alternativeGraphs ⟨world 0, value⟩) alternativeBase.2) :=
+    (decodedFamily (fun value => alternativeGraphs { obj := world 0, val := value }) alternativeBase.2) :=
   ⟨HSet.mk (PowerClassFamilyDescent.Controls.selectedGraph tag), by
     change HSet.mk (PowerClassFamilyDescent.Controls.selectedGraph tag) ∈ decodedFamily _
       (classOf (growingObservation.app (world 0)) (stageValue 0 0 (by omega) false))
@@ -259,9 +265,11 @@ theorem alternativeEndpoints_distinct : alternativeEndpoint false ≠ alternativ
 even in a context where both endpoint members exist. -/
 theorem actual_offDiagonal_empty :
     ¬ Nonempty ((DisplayedPresheafIdentity.witnessFamily alternativeDomain).obj
-      ⟨world 0, ⟨⟨alternativeBase.2, alternativeEndpoint false⟩, alternativeEndpoint true⟩⟩) :=
+      { obj := world 0, val := ⟨⟨alternativeBase.2, alternativeEndpoint false⟩, alternativeEndpoint true⟩ }) :=
   DisplayedPresheafIdentity.offDiagonal_empty alternativeDomain alternativeBase _ _ alternativeEndpoints_distinct
 
 end Controls
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ObservedPresheafIdentity
+
+end

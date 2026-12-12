@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedTraceProducts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedTraceProducts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
 
 /-!
 # The set model carried up one universe
@@ -11,6 +13,8 @@ a package all carry from a head valuation to the pointwise lift of that
 valuation. The set of every lower set, read one universe up, is not the value
 of any term at a lifted environment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

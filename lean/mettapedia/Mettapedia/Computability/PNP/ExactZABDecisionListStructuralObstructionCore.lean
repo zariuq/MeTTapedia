@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
-import Mettapedia.Computability.PNP.FirstActiveFeature
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionCore
+module
+
+public import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+public import Mettapedia.Computability.PNP.FirstActiveFeature
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionCore
 
 /-!
 # PNP crux: raw exact ZAB decision-list structural obstruction
@@ -11,6 +13,8 @@ This module contains the route-level obstruction for raw exact
 `ActualSwitchedLocalInterface` wrappers live in
 `ExactZABDecisionListStructuralObstructionActualInterface`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

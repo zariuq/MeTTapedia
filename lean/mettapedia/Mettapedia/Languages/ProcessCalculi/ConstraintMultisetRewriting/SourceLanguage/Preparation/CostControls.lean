@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Cost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleRace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Cost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleRace
 
 /-! # Charged schedules for a shared-space query and insertion -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -9,13 +14,13 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Source
 
 open Elaboration Toolkit ExampleRace
 
-private def preferred (prioritizeReads : Bool) (branch : Branch mkeys [] () MTy) : Bool :=
+def preferred (prioritizeReads : Bool) (branch : Branch mkeys [] () MTy) : Bool :=
   match spaceRequest branch with
   | some (.query ..) => prioritizeReads
   | some (.insert ..) => !prioritizeReads
   | _ => false
 
-private def schedule (prioritizeReads : Bool) : Strategy mkeys [] () MTy where
+def schedule (prioritizeReads : Bool) : Strategy mkeys [] () MTy where
   chooses state branch := branch ∈ state.branches ∧
     (preferred prioritizeReads branch = true ∨ ∀ other ∈ state.branches, preferred prioritizeReads other = false)
   solverSteps _ branch := branch.store.length

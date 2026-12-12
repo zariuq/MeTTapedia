@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ReadOnlySpecialization
-import Mettapedia.Machines.OrderedGuardPipeline
-import Mettapedia.GSLT.Distinction.OrderedSimulation
+module
+
+public import Mettapedia.Machines.ReadOnlySpecialization
+public import Mettapedia.Machines.OrderedGuardPipeline
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
 
 /-!
 # Bounded driving and folding of read-certified configurations
@@ -16,6 +18,8 @@ other non-memory parameters of its interpretation). An entry checks both
 that authority and its actual ordered read footprint. An absent or stale
 entry dispatches the current configuration to the source interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

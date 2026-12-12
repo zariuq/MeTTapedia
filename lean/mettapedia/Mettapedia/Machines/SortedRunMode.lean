@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ModeAggregation
+module
+
+public import Mettapedia.Machines.ModeAggregation
 
 /-!
 # The sorted run fold used by label propagation
@@ -13,6 +15,9 @@ instead of assuming that the source implements the histogram readout.
 `none` is not an evaluator empty-answer event. The enclosing source bypasses
 mode on an empty vote list and keeps the old vertex label instead.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

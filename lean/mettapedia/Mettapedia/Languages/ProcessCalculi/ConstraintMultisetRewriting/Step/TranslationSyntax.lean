@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
 
 /-!
 # Second-order frames inside dependent frames: the syntax
@@ -24,6 +26,9 @@ the instantiated term. Renaming and object substitution commute with the transla
 expected one on the object positions and the metavariable positions, so that it lifts through
 binders by a one-line lemma.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

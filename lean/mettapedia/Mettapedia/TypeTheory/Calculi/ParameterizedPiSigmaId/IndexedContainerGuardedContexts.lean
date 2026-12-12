@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFormation
 
 /-!
 # Checked guarded contexts for generated constructor fields
@@ -10,6 +12,9 @@ The existing context reader computes every predicate guard and refuses a
 carrier or lexical mismatch. This is a selected fixed-carrier reading, not
 an interpretation of arbitrary universe-valued source families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
-import Mathlib.Logic.Relation
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
 
 /-!
 # The equation engine, step by step
@@ -39,6 +41,8 @@ Fuel bounds the depth of an evaluation and steps count its size.
   breadth (`stepBound_le`).  The bound is exponential in the fuel: an
   expression of `breadth` items evaluates each of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

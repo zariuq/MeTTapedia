@@ -1,0 +1,252 @@
+diff --git a/native/tcalc/tcalc_cetta_module.c b/native/tcalc/tcalc_cetta_module.c
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -124,6 +124,45 @@
+     return atom_expr(a, kept, (CettaExprLen)count);
+ }
+ 
++/* Select report facts by literal heading, after exploration. Preserve
++ * their term identities, order, and multiplicity, and every record that
++ * is not an outcome (including interpretation and explored metadata). */
++static Atom *project_outcomes(Arena *a, Atom *result, const SymbolId *heads,
++                              CettaExprLen head_count) {
++    Atom *out = atom_expr_builder_begin(a, result->expr.len);
++    if (!out) return NULL;
++    for (CettaExprIndex i = 0; i < result->expr.len; ++i) {
++        Atom *record = result->expr.elems[i];
++        if (record->kind == ATOM_EXPR && record->expr.len > 1u &&
++            atom_is_symbol(record->expr.elems[0], "outcome")) {
++            if (!cetta_expr_len_mul_fits_size(record->expr.len, sizeof(Atom *)))
++                return NULL;
++            Atom **items = malloc((size_t)record->expr.len * sizeof(*items));
++            if (!items) return NULL;
++            CettaExprLen used = 1u;
++            items[0] = record->expr.elems[0];
++            for (CettaExprIndex j = 1u; j < record->expr.len; ++j) {
++                Atom *fact = record->expr.elems[j];
++                if (fact->kind != ATOM_EXPR || fact->expr.len == 0u ||
++                    fact->expr.elems[0]->kind != ATOM_SYMBOL)
++                    continue;
++                SymbolId tag = fact->expr.elems[0]->sym_id;
++                for (CettaExprIndex k = 0; k < head_count; ++k)
++                    if (tag == heads[k]) {
++                        items[used++] = fact;
++                        break;
++                    }
++            }
++            if (used != record->expr.len)
++                record = atom_expr(a, items, used);
++            free(items);
++            if (!record) return NULL;
++        }
++        out->expr.elems[i] = record;
++    }
++    return atom_expr_builder_finish(a, out);
++}
++
+ /* (Error (tcalc:OPERATION ARG ...) MESSAGE), naming the operation as lib/tcalc.metta does. */
+ static Atom *refusal(Arena *a, Atom *head, Atom **args, uint32_t nargs, const char *message) {
+     Atom **items = arena_alloc(a, sizeof(Atom *) * (nargs + 1u));
+@@ -4415,7 +4454,7 @@
+     }
+     Operation op;
+     uint32_t arity;
+-    bool source_text = false;
++    bool source_text = false, project_heads = false;
+     if (strcmp(name, "load") == 0) op = OP_LOAD, arity = 1;
+     else if (strcmp(name, "outcomes") == 0) op = OP_OUTCOMES, arity = 2;
+     else if (strcmp(name, "step") == 0) op = OP_STEP, arity = 3;
+@@ -4425,6 +4464,8 @@
+     else if (strcmp(name, "space_cache_stats") == 0) op = OP_SPACE_CACHE_STATS, arity = 2;
+     else if (strcmp(name, "outcomes_source") == 0) op = OP_OUTCOMES, arity = 2, source_text = true;
+     else if (strcmp(name, "query_source") == 0) op = OP_QUERY, arity = 3, source_text = true;
++    else if (strcmp(name, "outcomes_source_heads") == 0)
++        op = OP_OUTCOMES, arity = 3, source_text = true, project_heads = true;
+     else return false;
+ 
+     char message[512] = {0};
+@@ -4577,6 +4618,33 @@
+         *out = cetta_call_completed_value(refusal(a, head, args, nargs, message));
+         return true;
+     }
++    SymbolId *heads = NULL;
++    CettaExprLen head_count = 0;
++    if (project_heads) {
++        Atom *selection = args[2];
++        if (selection->kind != ATOM_EXPR) {
++            *out = cetta_call_completed_value(refusal(a, head, args, nargs,
++                "expected an expression of heading strings"));
++            return true;
++        }
++        head_count = selection->expr.len;
++        if (!cetta_expr_len_mul_fits_size(head_count, sizeof(*heads)) ||
++            !(heads = malloc((size_t)(head_count ? head_count : 1u) * sizeof(*heads)))) {
++            *out = cetta_call_completed_value(refusal(a, head, args, nargs, "error: out of memory"));
++            return true;
++        }
++        for (CettaExprIndex i = 0; i < head_count; ++i) {
++            Atom *label = selection->expr.elems[i];
++            if (!is_string(label) || atom_string_len(label) > UINT32_MAX) {
++                free(heads);
++                *out = cetta_call_completed_value(refusal(a, head, args, nargs,
++                    "expected an expression of heading strings"));
++                return true;
++            }
++            heads[i] = symbol_intern_bytes(g_symbols, (const uint8_t *)label->ground.sval,
++                                           (uint32_t)atom_string_len(label));
++        }
++    }
+     size_t program_length = 0, third_length = 0;
+     char *program_text = NULL, *operand_text = NULL;
+     const char *program = NULL, *third = NULL;
+@@ -4609,10 +4677,12 @@
+     if (result) fclose(result);
+     if (error) fclose(error);
+     Atom *value = status == 0 && result_text ? output_atoms(a, result_text) : NULL;
++    if (value && project_heads)
++        value = project_outcomes(a, value, heads, head_count);
+     if (!value)
+         value = refusal(a, head, args, nargs,
+                         error_text && error_text[0] ? error_text : "error: out of memory");
+-    free(program_text); free(operand_text); free(result_text); free(error_text);
++    free(heads); free(program_text); free(operand_text); free(result_text); free(error_text);
+     *out = cetta_call_completed_value(value);
+     return true;
+ }
+diff --git a/lib/tcalc.metta b/lib/tcalc.metta
+--- a/lib/tcalc.metta
++++ b/lib/tcalc.metta
+@@ -46,6 +46,11 @@
+ (= (__cetta_tcalc_source_query $source $profile $pattern)
+    (function (chain (eval (__cetta_lib_tcalc_query_source $source $profile $pattern)) $result (return $result))))
+ 
++(: __cetta_tcalc_source_report (-> String String Expression Atom))
++(: __cetta_lib_tcalc_outcomes_source_heads (-> Atom Atom Atom Atom))
++(= (__cetta_tcalc_source_report $source $profile $heads)
++   (function (chain (eval (__cetta_lib_tcalc_outcomes_source_heads $source $profile $heads)) $result (return $result))))
++
+ ; Evaluate CALL in SPACE through demand-driven tcalc rules guarded by per-head
+ ; version counters, preserving exact MeTTa answer multiplicities and returning
+ ; each answer directly. Undefined heads stay data and definitions outside the
+diff --git a/lib/petta/tcalc.metta b/lib/petta/tcalc.metta
+--- a/lib/petta/tcalc.metta
++++ b/lib/petta/tcalc.metta
+@@ -11,6 +11,7 @@
+ (= (tcalc:query $program $profile $pattern) (__cetta_lib_tcalc_query $program $profile $pattern))
+ (= (__cetta_tcalc_source_outcomes $source $profile) (__cetta_lib_tcalc_outcomes_source $source $profile))
+ (= (__cetta_tcalc_source_query $source $profile $pattern) (__cetta_lib_tcalc_query_source $source $profile $pattern))
++(= (__cetta_tcalc_source_report $source $profile $heads) (__cetta_lib_tcalc_outcomes_source_heads $source $profile $heads))
+ (: tcalc:space-eval (-> %Undefined% Atom %Undefined%))
+ (= (tcalc:space-eval $space $call) (__cetta_lib_tcalc_space_eval $space $call))
+ (: tcalc:space-program (-> %Undefined% Atom %Undefined%))
+diff --git a/lib/prime/tcalc.metta b/lib/prime/tcalc.metta
+--- a/lib/prime/tcalc.metta
++++ b/lib/prime/tcalc.metta
+@@ -11,6 +11,7 @@
+ (= (tcalc:query $program $profile $pattern) (function (case (__cetta_lib_tcalc_query $program $profile $pattern) (($result (return $result))))))
+ (= (__cetta_tcalc_source_outcomes $source $profile) (function (case (__cetta_lib_tcalc_outcomes_source $source $profile) (($result (return $result))))))
+ (= (__cetta_tcalc_source_query $source $profile $pattern) (function (case (__cetta_lib_tcalc_query_source $source $profile $pattern) (($result (return $result))))))
++(= (__cetta_tcalc_source_report $source $profile $heads) (function (case (__cetta_lib_tcalc_outcomes_source_heads $source $profile $heads) (($result (return $result))))))
+ (: tcalc:space-eval (-> %Undefined% Atom %Undefined%))
+ (= (tcalc:space-eval $space $call) (function (case (__cetta_lib_tcalc_space_eval $space $call) (($result (return $result))))))
+ (: tcalc:space-program (-> %Undefined% Atom %Undefined%))
+diff --git a/lib/tcalc_gslt_observe.metta b/lib/tcalc_gslt_observe.metta
+--- a/lib/tcalc_gslt_observe.metta
++++ b/lib/tcalc_gslt_observe.metta
+@@ -470,7 +470,7 @@
+       ($refused $refused))))
+ (= (tcalc:gslt-observe $obs $path $theory $supply $sort $start $relations)
+    (case (gslt:obs-prepare $obs $path $theory $supply $sort $start $relations)
+-     (((Prepared $read $text) (gslt:obs-answer $read (gslt:obs-run $text)))
++     (((Prepared $read $text) (gslt:obs-answer $read (gslt:obs-run-for $read $text)))
+       ($refused $refused))))
+ ; the observation B read on the run that observation A cuts: A's program, its halts, with B's
+ ; targets observed and not halted at (the cut keeps A's answer, and in general not B's)
+@@ -485,8 +485,9 @@
+                  (let $joined (Obs (gslt:append $ta $tb) $ca $ma $aa $da $fa $ka $reta $sa $la)
+                    (case (gslt:obs-text $joined (gslt:length $ta) $lang $supply $sort $start $relations)
+                      (((Text $text $search)
+-                       (gslt:obs-answer (Obs $tb $cb $mb $ab $db $fb $kb $retb $search $lb)
+-                         (gslt:obs-shift (gslt:length $ta) (gslt:obs-run $text) True)))
++                       (let $right (Obs $tb $cb $mb $ab $db $fb $kb $retb $search $lb)
++                         (gslt:obs-answer $right
++                           (gslt:obs-shift (gslt:length $ta) (gslt:obs-run-for $right $text) True))))
+                       ($refused $refused)))))
+                 (($o1 $o2) (tcalc:gslt-refused "an observation outside the family" (Pt $ra $rb)))))))
+           ((gslt:refused $why $what) (tcalc:gslt-refused $why $what)))))
+@@ -500,6 +501,10 @@
+ (= (gslt:obs-run $text)
+    (let $result (__cetta_tcalc_source_outcomes $text "")
+      (gslt:obs-ran (gslt:tuple-list $result))))
++(= (gslt:obs-run-for $read $text)
++   (let* (($heads (gslt:obs-report-names (gslt:obs-evidence-heads $read)))
++          ($result (__cetta_tcalc_source_report $text "" $heads)))
++     (gslt:obs-ran (gslt:tuple-list $result))))
+ (= (gslt:obs-after-first-line $text)
+    (let ($first $rest) (gslt:obs-text-parts $text) (str:join "\n" $rest)))
+ (= (gslt:obs-ran $items) (gslt:obs-ran-from $items LNil False))
+@@ -509,6 +514,26 @@
+      (if (== $head outcome) (gslt:obs-ran-from $rest (gslt:tuple-list $tail) $finished)
+      (if (== $head explored) (gslt:obs-ran-from $rest $outcome (gslt:member (finished true) (gslt:tuple-list $tail)))
+          (gslt:obs-ran-from $rest $outcome $finished)))))
++; The native reader takes headings as data, not a callable sequence.
++(= (gslt:obs-report-names LNil) ())
++(= (gslt:obs-report-names (LCons $head $tail))
++   (let* (($name (str:symbol->string $head)) ($rest (gslt:obs-report-names $tail)))
++     (cons-atom $name $rest)))
++; Halt markers and frontier are part of the readback. Graph, move menus and
++; monitor rows are needed only by requests that actually read those families.
++(= (gslt:obs-evidence-heads (Obs $targets $combine $modality $arrow $depth $fuel $cardinality $returned $search $formula))
++   (let* (($temporal (not (== $formula none)))
++          ($walk (or (== $modality must) $temporal))
++          ($normal (or $walk (or (== $arrow =>!) (gslt:obs-has-normal-form (gslt:obs-placed-kinds $targets)))))
++          ($core (LCons hit (LCons frontier (LCons hitAny (LCons hitAll (LCons hitK
++                   (LCons mustFails (LCons metAll (LCons ltlAccept (LCons ltlReject LNil))))))))))
++          ($moves (if $normal (LCons demand (LCons answer (LCons seen (LCons oneStep (LCons after LNil))))) LNil))
++          ($graph (if (or $walk (== $returned path)) (LCons edge (LCons origin LNil)) LNil))
++          ($escape (if (== $modality must) (LCons escapes LNil) LNil))
++          ($violation (if (== $modality invariant) (LCons violation LNil) LNil))
++          ($monitor (if $temporal (LCons mon LNil) LNil)))
++     (gslt:append $core
++       (gslt:append $moves (gslt:append $graph (gslt:append $escape (gslt:append $violation $monitor)))))))
+ (= (gslt:obs-halted $outcome)
+    (or (gslt:member (hitAny) $outcome) (or (gslt:member (hitAll) $outcome) (or (gslt:member (hitK) $outcome) (or (gslt:member (mustFails) $outcome)
+      (or (gslt:member (metAll) $outcome) (or (gslt:member (ltlAccept) $outcome) (gslt:member (ltlReject) $outcome))))))))
+@@ -555,10 +580,16 @@
+ ; the hits that count: (hit I X) atoms, and under =>! or a normal-form target the normal forms among
+ ; the terms the arrow reads (a normal-form target is every normal form)
+ (= (gslt:obs-hits $search $arrow $placed $outcome)
+-   (let* (($nf (gslt:obs-normal-forms $search $outcome))
+-          ($hits (gslt:obs-atoms-of hit $outcome))
+-          ($marked (gslt:obs-normal-hits 1 $placed $nf (gslt:obs-via-atoms $arrow $outcome))))
+-     (gslt:append $marked (if (== $arrow =>!) (gslt:obs-hits-in $hits $nf) $hits))))
++   (let* (($hits (gslt:obs-atoms-of hit $outcome))
++          ($at-end (== $arrow =>!))
++          ($normal-target (gslt:obs-has-normal-form $placed)))
++     (if (or $at-end $normal-target)
++         (let* (($nf (gslt:obs-normal-forms $search $outcome))
++                ($marked (if $normal-target
++                             (gslt:obs-normal-hits 1 $placed $nf (gslt:obs-via-atoms $arrow $outcome))
++                             LNil)))
++           (gslt:append $marked (if $at-end (gslt:obs-hits-in $hits $nf) $hits)))
++         $hits)))
+ (= (gslt:obs-via-atoms $arrow $outcome)
+    (gslt:obs-firsts (gslt:obs-atoms-of (gslt:obs-via $arrow) $outcome)))
+ (= (gslt:obs-firsts LNil) LNil)
+@@ -620,10 +651,14 @@
+           ($several (and (== $combine all) (> (gslt:length $targets) 1)))
+           ($hits (gslt:obs-hits $search (gslt:obs-hit-arrow $modality $several $formula $arrow) $placed $outcome))
+           ($states (gslt:obs-dedup (gslt:obs-hit-states $hits)))
+-          ($edges (gslt:obs-edges (gslt:obs-atoms-of edge $outcome)))
+-          ($origin (case (gslt:obs-firsts (gslt:obs-atoms-of origin $outcome)) (((LCons $o $os) $o) (LNil none))))
+           ($bounded (case $modality (((bounded $n) True) ($m False))))
+           ($complete (and $finished (or $bounded (not (gslt:member (frontier) $outcome)))))
++          ; Paths and completed universal or temporal checks use the graph.
++          ($graph (or (== $returned path) (and $complete (or (== $modality must) (not (== $formula none))))))
++          ($edges (if $graph (gslt:obs-edges (gslt:obs-atoms-of edge $outcome)) LNil))
++          ($origin (if $graph
++                      (case (gslt:obs-firsts (gslt:obs-atoms-of origin $outcome)) (((LCons $o $os) $o) (LNil none)))
++                      none))
+           ($bound (if $finished (bound depth) (bound fuel)))
+           ($reached (if (== $combine any) (not (== $states LNil)) (gslt:obs-every-index 1 (gslt:length $targets) (gslt:obs-hit-indices $hits)))))
+      (if (not (== $formula none))

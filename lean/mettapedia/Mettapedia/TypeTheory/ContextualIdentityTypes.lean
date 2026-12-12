@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadder
-import Mettapedia.TypeTheory.IdentityEliminationCapabilities
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadder
+public import Mettapedia.TypeTheory.IdentityEliminationCapabilities
 
 /-!
 # Identity formation and intrinsic J over contextual structure
@@ -23,6 +25,8 @@ global UIP or equality reflection merely from the name of the rule.
 Substitution stability of the J operation itself is deliberately not bundled
 here; it is a further coherence property over reindexed identity contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

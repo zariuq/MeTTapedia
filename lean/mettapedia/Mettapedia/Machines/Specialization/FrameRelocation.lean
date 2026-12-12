@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Specialization.CopyingCollector
+module
+
+public import Mettapedia.Machines.Specialization.CopyingCollector
 
 /-!
 # Relocating roots of a prepared frame
@@ -7,6 +9,9 @@ A slot holds a scalar or an address. Copying visits the root closure,
 then translates the addressed slots into the copied table. Position,
 scalar tags, root observations and identity sharing are preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,13 +125,13 @@ theorem relocated_slot_observation (graph : Graph Address Label) {initial : List
 
 namespace Controls
 
-private def graph : Graph Nat String where
+def graph : Graph Nat String where
   label node := if node = 4 then "outer" else "inner"
   children node := if node = 4 then [6, 6] else []
 
-private def frame : List (Int ⊕ Nat) := [.inl 8, .inr 4, .inr 4, .inr 6]
+def frame : List (Int ⊕ Nat) := [.inl 8, .inr 4, .inr 4, .inr 6]
 
-private def relocateWithRoom (capacity : Nat) : Option (List (Int ⊕ Nat)) :=
+def relocateWithRoom (capacity : Nat) : Option (List (Int ⊕ Nat)) :=
   (discover graph (roots frame) capacity).bind fun copied =>
     (relocate copied.table frame).map (List.map (Sum.map id Fin.val))
 

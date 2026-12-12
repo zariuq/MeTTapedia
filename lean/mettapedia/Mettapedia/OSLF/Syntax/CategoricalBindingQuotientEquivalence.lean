@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
 
 /-!
 # Binding and equation classification over the quotient context category
@@ -10,6 +12,8 @@ equivalence covers natural maps, including noninvertible ones.
 
 Operational firing events remain separate proof-relevant structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

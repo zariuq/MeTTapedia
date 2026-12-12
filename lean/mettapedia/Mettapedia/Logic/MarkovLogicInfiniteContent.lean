@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
-import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
+module
+
+public import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
+public import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
 
 /-!
 # Infinite MLN Cylinder Content from Finite-Dimensional Families
@@ -15,6 +17,9 @@ need later:
 
 `content (localQueryEvent Λ q) = P Λ (localConstraintSet Λ q)`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteContent
 

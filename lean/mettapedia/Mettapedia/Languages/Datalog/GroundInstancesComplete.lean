@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.GroundInstances
+module
+
+public import Mettapedia.Languages.Datalog.GroundInstances
 
 /-! Ground instruction coverage is stated at logical firing identity.
 Validation positions are supplied by the actual finite snapshot join. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

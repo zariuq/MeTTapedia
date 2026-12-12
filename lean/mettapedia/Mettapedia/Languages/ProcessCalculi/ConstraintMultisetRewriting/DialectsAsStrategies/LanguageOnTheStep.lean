@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RefinedScheduler
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.LinearTake
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RefinedScheduler
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.LinearTake
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
 
 /-!
 # A language is a step, a strategy over its runs, and an observation
@@ -56,6 +58,9 @@ which answers are available.
    independent takers in both orders; the pair of takers of one fact above: interfering effects make
    several outcomes possible.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

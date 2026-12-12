@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedLength
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedLength
+public import Mettapedia.Logic.Prolog.SourceRuntime
+-- Kernel decide/cbv reduction needs List.mergeSort and Array.all bodies from Init.
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Array.Basic
 
 /-! Executed open-length, alias, rollback and rational-spine controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

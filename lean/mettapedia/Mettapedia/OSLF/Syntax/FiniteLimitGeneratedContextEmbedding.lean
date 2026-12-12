@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedPresheaves
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedPresheaves
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
 # The context embedding preserves authored finite products
@@ -11,6 +13,8 @@ preserves the terminal context and binary products already present in syntax.
 This constrains the domain of any free finite-limit universal property: maps
 out of the authored context category must preserve its existing products.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

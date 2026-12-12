@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotionRecovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotionRecovery
 
 /-!
 # Common-frame transport computed from contextual certificate data
@@ -8,6 +10,9 @@ checking the guards or storing a source path. When the certificate is accepted,
 the map agrees with the original execution path's capture map. This supplies a
 common declaration frame for process data while retaining every earlier scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

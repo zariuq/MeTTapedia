@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSubstitution
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSubstitution
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
 
 /-!
 # Compiling proofs modulo definitional conversion
@@ -17,6 +19,9 @@ compiled proof retypes by `Typing.conv` at the proof family of the converted
 conclusion.  The logical rules compile exactly as `compile` compiles them, on
 every proof of the shared fragment and for every operation algebra.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

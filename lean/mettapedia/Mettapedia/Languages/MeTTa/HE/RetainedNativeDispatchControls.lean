@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.RetainedNativeDispatch
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RetainedNativeDispatch
+
+@[expose] public section
 
 /-!
 # Native effects, duplicate answers and two retained caller levels
@@ -188,73 +192,73 @@ open Mettapedia.Machines.OrderedProtocol.Completion (OrderedStateFlatMapRel)
 abbrev StoreWorld := Bool → List Atom
 abbrev World := StoreWorld × List Frame
 
-private def row (name : String) : Atom := .expression [.symbol "row", .symbol name]
-private def leg : Atom := .expression [.symbol "row", .var "choice"]
-private def pattern : Atom := .expression [.symbol ",", leg, leg]
-private def selection (name : String) : Bindings := Bindings.empty.assign "choice" (.symbol name)
+def row (name : String) : Atom := .expression [.symbol "row", .symbol name]
+def leg : Atom := .expression [.symbol "row", .var "choice"]
+def pattern : Atom := .expression [.symbol ",", leg, leg]
+def selection (name : String) : Bindings := Bindings.empty.assign "choice" (.symbol name)
 
 def initialWorld : World :=
   (fun label => if label then [row "a", row "b"] else [.symbol "outside"], [])
 
-private def body (argument : Entry.Value) : Entry.Value :=
+def body (argument : Entry.Value) : Entry.Value :=
   .expression .active [.symbol "call-native", .symbol "match-test", .symbol "remove-other", argument]
 
-private def template (argument : Entry.Value) : Entry.Value :=
+def template (argument : Entry.Value) : Entry.Value :=
   .expression .active [.symbol "function", body argument]
 
 /-- The fixture's rows are closed, so they have no private locals to open or
 project. An exhaustive scan uses the existing HE matcher, not a supplied
 table of answers. Each row attempt, including negative ones, is covered. -/
-private def leaf (world : World) (label : Bool) (depth : Nat) : Space.MatchQuery.AtomicRead :=
+def leaf (world : World) (label : Bool) (depth : Nat) : Space.MatchQuery.AtomicRead :=
   fun _ query =>
     let work := (world.1 label).map (MatchRequest.atoms query)
     if work.all (matchCovered depth) then some (work.flatMap (evalMatch depth)) else none
 
-private def capture (world : World) (label : Bool) (depth : Nat := 12) : Option (List Bindings) :=
+def capture (world : World) (label : Bool) (depth : Nat := 12) : Option (List Bindings) :=
   Space.MatchQuery.capture (leaf world label depth) depth pattern
 
-private def raw (selected : List Bindings) : List (Entry.Value × Bindings) :=
+def raw (selected : List Bindings) : List (Entry.Value × Bindings) :=
   selected.map fun binding => (template (.var "choice"), binding)
 
-private def answer (world : World) (label : Bool) (selected : Atom) : Entry.Value :=
+def answer (world : World) (label : Bool) (selected : Atom) : Entry.Value :=
   number ((if selected = .symbol "a" then 10 else 20) + if row "b" ∈ world.1 label then 1 else 0)
 
-private def removeOther (world : World) (label : Bool) (selected : Atom) : World :=
+def removeOther (world : World) (label : Bool) (selected : Atom) : World :=
   (Function.update world.1 label ((world.1 label).erase (if selected = .symbol "a" then row "b" else row "a")),
     world.2)
 
-private def returned (w : World) (label : Bool) (selected : Atom) : Entry.Value :=
+def returned (w : World) (label : Bool) (selected : Atom) : Entry.Value :=
   .expression .active [.symbol "return", answer w label selected]
 
-private def arguments (label : Bool) : List Entry.Value :=
+def arguments (label : Bool) : List Entry.Value :=
   [.grounded (.bool label), Entry.Value.ofAtom pattern, template (.var "choice")]
 
 def call (label : Bool) : Entry.Value :=
   .expression .active (.symbol "match" :: arguments label)
 
-private def dispatch : Spec.Eval.GroundedDispatch where
+def dispatch : Spec.Eval.GroundedDispatch where
   executable operator := operator = .symbol "match"
   outcome := fun _ _ _ => False
   valueProvenance := fun _ _ => .emitted
   bindingMode := fun _ _ => .materialized
 
-private def baseServices : WorldServices Bool World where
+def baseServices : WorldServices Bool World where
   contextPayload label := .bool label
   snapshots := some (SnapshotServices.appendModel Bool StoreWorld)
   nativeCall label before name function selected frame results after :=
     name = .symbol "match-test" ∧ function = .symbol "remove-other" ∧
       results = [(returned before label selected, frame)] ∧ after = removeOther before label selected
 
-private def decode (_ : Bool) : Entry.Value → Option (Bool × Atom × Entry.Value)
+def decode (_ : Bool) : Entry.Value → Option (Bool × Atom × Entry.Value)
   | .expression _ [.symbol "match", .grounded (.bool address), pat, body] =>
       some (address, pat.erase, body)
   | _ => none
 
-private def select (_ : Bool) (world : World) (_ : List Atom) (_ : List String) (_ : Frame)
+def select (_ : Bool) (world : World) (_ : List Atom) (_ : List String) (_ : Frame)
     (address : Bool) : Space.MatchQuery.AtomicRead :=
   leaf world address 12
 
-private def services : WorldServices Bool World := withSnapshotMatch baseServices decode select 12
+def services : WorldServices Bool World := withSnapshotMatch baseServices decode select 12
 
 def environment : WorldEnvironment Bool World where
   view world label := .ofList (world.1 label)
@@ -265,7 +269,7 @@ def environment : WorldEnvironment Bool World where
 def initial : WorldConfiguration Bool World :=
   ⟨initialWorld, true, .work (.call [] [] (call true) Atom.undefinedType Frame.empty), [], []⟩
 
-private def firstWorld := removeOther initialWorld true (.symbol "a")
+def firstWorld := removeOther initialWorld true (.symbol "a")
 def finalWorld := removeOther firstWorld true (.symbol "b")
 
 private theorem deletion_view : firstWorld.1 true = [row "a"] := by decide +kernel
@@ -540,7 +544,7 @@ theorem captured_order_can_change_bag :
     simp [number, Entry.Value.erase]
   exact missing (same.mem_iff.mp appears)
 
-private def evaluator : Entry.Value := .expression .active [.symbol "eval", call true]
+def evaluator : Entry.Value := .expression .active [.symbol "eval", call true]
 
 private theorem native_invoked_template (world : World) (name : String) (frame : Frame)
     (live : List Atom) (scope : List String) (caller : Option Atom) :

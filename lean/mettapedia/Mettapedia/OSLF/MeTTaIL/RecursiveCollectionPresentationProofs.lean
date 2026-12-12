@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentation
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentation
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
 
 /-!
 # Source evidence for executable receipt reconstruction
@@ -8,6 +10,9 @@ Reconstruction preserves the source collection class and produces a specific
 ordinary scoped matching witness with the original captured assignment. The
 ordinary evidence is deterministic; it adds no allocation or derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000

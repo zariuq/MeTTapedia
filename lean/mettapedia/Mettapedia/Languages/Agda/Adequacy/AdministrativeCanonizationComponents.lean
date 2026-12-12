@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonization
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeComponentTransport
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonization
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeComponentTransport
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

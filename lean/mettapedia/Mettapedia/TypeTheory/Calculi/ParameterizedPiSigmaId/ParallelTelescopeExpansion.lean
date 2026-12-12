@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
 
 /-!
 # Expanding simultaneous domain declarations into a dependent telescope
@@ -13,6 +15,8 @@ domains. Formation and preservation are derived from structural weakening;
 head interpretation commutes with expansion. The negative control isolates
 the unshifted-domain mistake even when all annotations share one type.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

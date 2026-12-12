@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Chaitin.Bridges.MeTTa.WireData
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+module
+
+public import Mettapedia.Languages.Chaitin.Bridges.MeTTa.WireData
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 

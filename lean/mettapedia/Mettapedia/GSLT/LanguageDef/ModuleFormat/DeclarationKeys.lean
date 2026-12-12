@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # Declaration keys and source occurrences
@@ -9,6 +11,8 @@ The finite set of meanings at a key distinguishes absence, agreement and
 conflict. Source positions can be part of a key where order is meaningful;
 for a named constructor they can instead be evidence carried by its occurrence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.DeclarationKeys
 

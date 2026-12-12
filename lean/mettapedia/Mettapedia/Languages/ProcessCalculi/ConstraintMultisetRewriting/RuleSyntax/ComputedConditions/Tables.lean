@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Syntax
 
 /-!
 # Reading a stored row of a table is telling a point of the table
@@ -37,6 +39,9 @@ The function is evaluated in one of two places: by the rows the store holds, or 
 the specialization in the program. The step is the same.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions
@@ -65,15 +70,16 @@ structure Choice (O : Type uO) (S : Type uS) where
 
 variable {A : SubstitutionAction T S} {O : Type uO} [DecidableEq O] {R : Tabulation F T}
 
-/-- **The firing of the table read** with the given choices. -/
-def tableFiring {P : Program (Terms T)} (ρ : RuleWithCondition F T) (member : ρ.tableRule R ∈ P)
-    (c : Choice O S) : Firing O (ext A) P PUnit.unit :=
-  ⟨ρ.tableRule R, member, PUnit.unit, c.opening, ⟨c.taken, c.read ++ c.tables, c.made⟩, c.seen⟩
+/-- **The firing of the table read** at an occurrence of it, with the given choices. -/
+def tableFiring {P : Program (Terms T)} (ρ : RuleWithCondition F T)
+    (occurrence : P.Occurrences (ρ.tableRule R)) (c : Choice O S) : Firing O (ext A) P PUnit.unit :=
+  ⟨ρ.tableRule R, occurrence, PUnit.unit, c.opening, ⟨c.taken, c.read ++ c.tables, c.made⟩, c.seen⟩
 
-/-- **The firing of the rule at points** with the given choices; it reads no table row. -/
+/-- **The firing of the rule at points** at an occurrence of it, with the given choices; it reads no
+table row. -/
 def pointFiring {P : Program (Terms T)} (ρ : RuleWithCondition F T) (points : List T)
-    (member : ρ.at R points ∈ P) (c : Choice O S) : Firing O (ext A) P PUnit.unit :=
-  ⟨ρ.at R points, member, PUnit.unit, c.opening, ⟨c.taken, c.read, c.made⟩, c.seen⟩
+    (occurrence : P.Occurrences (ρ.at R points)) (c : Choice O S) : Firing O (ext A) P PUnit.unit :=
+  ⟨ρ.at R points, occurrence, PUnit.unit, c.opening, ⟨c.taken, c.read, c.made⟩, c.seen⟩
 
 /-! ## The information is the same -/
 
@@ -95,7 +101,8 @@ theorem matching_points (s : State (Terms T) O) (θ : S) :
       rw [matching_points s θ qs os fun o' inside => fixed o' (List.mem_cons_of_mem _ inside)]
 
 variable {P Q : Program (Terms T)} (s : State (Terms T) O) (ρ : RuleWithCondition F T)
-  (mT : ρ.tableRule R ∈ P) (points : List T) (mP : ρ.at R points ∈ Q) (c : Choice O S)
+  (mT : P.Occurrences (ρ.tableRule R)) (points : List T) (mP : Q.Occurrences (ρ.at R points))
+  (c : Choice O S)
 
 /-- **The two firings have the same information**: the read of each stored row is the tell of its
 point. -/
@@ -161,7 +168,7 @@ theorem terms_at_sub {t : T} (inside : t ∈ (ρ.at R points).terms) :
   tauto
 
 variable {P Q : Program (Terms T)} (s : State (Terms T) O)
-  (mT : ρ.tableRule R ∈ P) (mP : ρ.at R points ∈ Q) (c : Choice O S)
+  (mT : P.Occurrences (ρ.tableRule R)) (mP : Q.Occurrences (ρ.at R points)) (c : Choice O S)
 
 /-- **Freshness is the same**: the rule at points has the table read's terms and the points, and the
 points are fixed. -/
@@ -222,7 +229,8 @@ end Pieces
 section Admission
 
 variable {P Q : Program (Terms T)} (s : State (Terms T) O) (ρ : RuleWithCondition F T)
-  (mT : ρ.tableRule R ∈ P) (points : List T) (mP : ρ.at R points ∈ Q) (c : Choice O S)
+  (mT : P.Occurrences (ρ.tableRule R)) (points : List T) (mP : Q.Occurrences (ρ.at R points))
+  (c : Choice O S)
 
 omit [DecidableEq O] in
 theorem holds_iff {σ : S} :
@@ -274,25 +282,24 @@ variable {G : Set T} {P : Set (RuleWithCondition F T)}
 
 omit [DecidableEq O] in
 /-- Every firing of the program of table reads whose rule is the table read of `ρ` is the table firing
-of its choices. -/
+of its choices, at its own occurrence. -/
 theorem eq_tableFiring (g : Firing O (ext A) (tabled R P) PUnit.unit) {ρ : RuleWithCondition F T}
-    (member : ρ.tableRule R ∈ tabled R P) (isRule : g.rule = ρ.tableRule R) :
-    g = tableFiring (A := A) ρ member ⟨g.opening, g.selection.taken,
+    (isRule : g.rule = ρ.tableRule R) :
+    g = tableFiring (A := A) ρ ⟨g.site, g.rule_site.trans isRule⟩ ⟨g.opening, g.selection.taken,
       g.selection.read.take ρ.rule.body.read.length, g.selection.read.drop ρ.rule.body.read.length,
       g.selection.made, g.seen⟩ := by
-  obtain ⟨rule, inP, ⟨⟩, opening, ⟨taken, read, made⟩, seen⟩ := g
+  obtain ⟨rule, ⟨i, inP⟩, ⟨⟩, opening, ⟨taken, read, made⟩, seen⟩ := g
   obtain rfl : rule = ρ.tableRule R := isRule
   simp only [tableFiring, List.take_append_drop]
 
 omit [DecidableEq O] in
 /-- Every firing of the program at a graph whose rule is `ρ` at `points` is the point firing of its
-choices, with no table rows. -/
+choices, at its own occurrence, with no table rows. -/
 theorem eq_pointFiring (h : Firing O (ext A) (specialized R G P) PUnit.unit) {ρ : RuleWithCondition F T}
-    {points : List T} (member : ρ.at R points ∈ specialized R G P) (isRule : h.rule = ρ.at R points)
-    (tables : List O) :
-    h = pointFiring (A := A) ρ points member ⟨h.opening, h.selection.taken, h.selection.read, tables,
-      h.selection.made, h.seen⟩ := by
-  obtain ⟨rule, inP, ⟨⟩, opening, ⟨taken, read, made⟩, seen⟩ := h
+    {points : List T} (isRule : h.rule = ρ.at R points) (tables : List O) :
+    h = pointFiring (A := A) ρ points ⟨h.site, h.rule_site.trans isRule⟩ ⟨h.opening, h.selection.taken,
+      h.selection.read, tables, h.selection.made, h.seen⟩ := by
+  obtain ⟨rule, ⟨i, inP⟩, ⟨⟩, opening, ⟨taken, read, made⟩, seen⟩ := h
   obtain rfl : rule = ρ.at R points := isRule
   rfl
 
@@ -304,8 +311,8 @@ theorem table_to_points (fixedGraph : ∀ g ∈ G, Fixed A g) (s : State (Terms 
     (admitted : (step (frames A) O (ext A) (tabled R P)).Admits (s := s) g)
     {ρ : RuleWithCondition F T} (inP : ρ ∈ P) (isRule : g.rule = ρ.tableRule R)
     (onGraph : ∀ o ∈ g.selection.read.drop ρ.rule.body.read.length, s.label o ∈ G) :
-    ∃ (c : Choice O S) (member : ρ.at R (c.tables.map s.label) ∈ specialized R G P),
-      g = tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c ∧
+    ∃ (c : Choice O S) (member : (specialized R G P).Occurrences (ρ.at R (c.tables.map s.label))),
+      g = tableFiring (A := A) ρ ⟨g.site, g.rule_site.trans isRule⟩ c ∧
       (c.tables.map s.label).length = ρ.conditions.length ∧
       (step (frames A) O (ext A) (specialized R G P)).Admits (s := s)
         (pointFiring (A := A) ρ (c.tables.map s.label) member c) ∧
@@ -313,9 +320,9 @@ theorem table_to_points (fixedGraph : ∀ g ∈ G, Fixed A g) (s : State (Terms 
   obtain ⟨c, hc⟩ : ∃ c : Choice O S, c = ⟨g.opening, g.selection.taken,
       g.selection.read.take ρ.rule.body.read.length, g.selection.read.drop ρ.rule.body.read.length,
       g.selection.made, g.seen⟩ := ⟨_, rfl⟩
-  have same : g = tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c := by
+  have same : g = tableFiring (A := A) ρ ⟨g.site, g.rule_site.trans isRule⟩ c := by
     rw [hc]
-    exact eq_tableFiring g _ isRule
+    exact eq_tableFiring g isRule
   have shapes := (admits_iff g).mp admitted
   have readLength : (ρ.tableRule R).body.read.length = g.selection.read.length := by
     rw [← isRule]
@@ -334,12 +341,13 @@ theorem table_to_points (fixedGraph : ∀ g ∈ G, Fixed A g) (s : State (Terms 
     obtain ⟨o, member, rfl⟩ := List.mem_map.mp inside
     exact onGraph o (tablesEq ▸ member)
   have fixed : ∀ x ∈ c.tables.map s.label, Fixed A x := fun x inside => fixedGraph x (onGraph' x inside)
-  have member : ρ.at R (c.tables.map s.label) ∈ specialized R G P := at_mem_specialized inP lengths onGraph'
+  have member : (specialized R G P).Occurrences (ρ.at R (c.tables.map s.label)) :=
+    specializedOccurrence inP lengths onGraph'
   have readSplit : ρ.rule.body.read.length = c.read.length := by
     rw [readEq, List.length_take]
     omega
   have admitted' : (step (frames A) O (ext A) (tabled R P)).Admits (s := s)
-      (tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c) := same ▸ admitted
+      (tableFiring (A := A) ρ ⟨g.site, g.rule_site.trans isRule⟩ c) := same ▸ admitted
   refine ⟨c, member, same, lengths, ((tableFiring_admits_iff s ρ _ _ member c rfl lengths fixed).mp admitted').1,
     ?_⟩
   rw [same]
@@ -355,18 +363,18 @@ theorem points_to_table (fixedGraph : ∀ g ∈ G, Fixed A g) (s : State (Terms 
     (length : points.length = ρ.conditions.length) (onGraph : ∀ g ∈ points, g ∈ G)
     (tables : List O) (labels : tables.map s.label = points)
     (stored : ∀ o ∈ tables, o ∈ s.present ∧ o ∉ h.selection.taken) :
-    ∃ (c : Choice O S) (member : ρ.at R points ∈ specialized R G P),
+    ∃ (c : Choice O S) (member : (specialized R G P).Occurrences (ρ.at R points)),
       c.tables = tables ∧ h = pointFiring (A := A) ρ points member c ∧
       (step (frames A) O (ext A) (tabled R P)).Admits (s := s)
-        (tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c) ∧
-      (tableFiring (A := A) ρ (tableRule_mem_tabled (R := R) inP) c).result (frames A) s =
+        (tableFiring (A := A) ρ (tabledOccurrence (R := R) inP) c) ∧
+      (tableFiring (A := A) ρ (tabledOccurrence (R := R) inP) c).result (frames A) s =
         h.result (frames A) s := by
-  have member : ρ.at R points ∈ specialized R G P := at_mem_specialized inP length onGraph
+  let member : (specialized R G P).Occurrences (ρ.at R points) := ⟨h.site, h.rule_site.trans isRule⟩
   obtain ⟨c, hc⟩ : ∃ c : Choice O S,
       c = ⟨h.opening, h.selection.taken, h.selection.read, tables, h.selection.made, h.seen⟩ := ⟨_, rfl⟩
   have same : h = pointFiring (A := A) ρ points member c := by
     rw [hc]
-    exact eq_pointFiring h member isRule tables
+    exact eq_pointFiring h isRule tables
   have tablesEq : c.tables = tables := by rw [hc]
   have takenEq : c.taken = h.selection.taken := by rw [hc]
   have fixed : ∀ x ∈ points, Fixed A x := fun x inside => fixedGraph x (onGraph x inside)

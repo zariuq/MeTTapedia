@@ -1,14 +1,16 @@
-import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.MixtureMeasure
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorConcentration
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorMartingale
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PrefixMeasure
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ValueContinuity
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Algebra.InfiniteSum.Ring
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.Instances.ENNReal.Lemmas
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.BayesianPosterior
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.MixtureMeasure
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorConcentration
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorMartingale
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PrefixMeasure
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ValueContinuity
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Topology.Algebra.InfiniteSum.Ring
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Expected Total Variation Distance (Leike, thesis, Definition 5.26 and Lemma 5.27)
@@ -22,6 +24,8 @@ Thompson sampling:
 We work on finite prefix types `Fin n → Step`, so conditional laws can be expressed by restricting
 and renormalizing the finite-dimensional marginals.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ExpectedTotalVariation
 

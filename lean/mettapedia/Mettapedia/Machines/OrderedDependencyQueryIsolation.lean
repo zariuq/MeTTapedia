@@ -1,5 +1,9 @@
-import Mettapedia.Machines.OrderedDependencyStore
-import Mettapedia.GSLT.Dynamics.JoinAggregation
+module
+
+public import Mettapedia.Machines.OrderedDependencyStore
+public import Mettapedia.GSLT.Dynamics.JoinAggregation
+
+@[expose] public section
 
 /-!
 # Query-specific isolation of native module reads
@@ -305,3 +309,5 @@ theorem unknown_heads_and_extensible_rows_are_not_refuted :
 end Controls
 
 end Mettapedia.Machines.OrderedDependencyQueryIsolation
+
+end

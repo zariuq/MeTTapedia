@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringOpening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableDiscovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringOpening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableDiscovery
 
 /-!
 # Completeness of the scoped reading, and firing on the rigid out-of-scope row
@@ -18,6 +20,9 @@ In the cumulative tower, with the actual normalizer and universe choices:
   opening of its right side has in its rigid support a local outside those arguments, the rigid rule refutes the
   store from some budget on, and the firing round is not stuck there (`firingRound_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

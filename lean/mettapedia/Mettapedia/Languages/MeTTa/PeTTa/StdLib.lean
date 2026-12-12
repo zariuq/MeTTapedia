@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
-import Mettapedia.Languages.MeTTa.OSLFCore.ByteString
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
+public import Mettapedia.Languages.MeTTa.OSLFCore.ByteString
+public import Mathlib.Data.List.Sort
 
 /-!
 # PeTTa ground primitives
@@ -23,6 +25,8 @@ the order of mixed values is outside this primitive fragment.
 Strings retain their exact bytes through the shared ByteString image. Open
 membership and non-scalar type inference remain outside this primitive profile.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.StdLib
 
@@ -245,7 +249,7 @@ theorem parseAtom_no_marker {value atom : Atom} (parsed : parseAtom value = .ok 
       | int number => exact text_case (toString number) parsed
       | bool | custom => simp only [parseAtom,bind,Except.bind] at parsed; cases parsed
 
-private def booleanBinary (state : State) (head : String)
+def booleanBinary (state : State) (head : String)
     (operation : Bool → Bool → Bool) (arguments : List Atom) : Result :=
   match arguments with
   | [.grounded (.bool left), .grounded (.bool right)] => .ok (state, [boolean (operation left right)])
@@ -657,7 +661,7 @@ have their own scoped import/unification boundaries in the unifying machine.
 
 open Mettapedia.Languages.ProcessCalculi.MORK (atomFreeVars)
 
-private def VarsWithin (allowed : String → Prop) (term : Atom) : Prop :=
+def VarsWithin (allowed : String → Prop) (term : Atom) : Prop :=
   ∀ key ∈ atomFreeVars term, allowed key
 
 private theorem freeVars_expression_mem {key : String} {items : List Atom} :

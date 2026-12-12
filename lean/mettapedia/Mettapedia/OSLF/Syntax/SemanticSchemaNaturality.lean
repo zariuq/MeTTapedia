@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSchemaInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSchemaInterpretation
 
 /-!
 # Naturality of authored binding schemas
@@ -10,6 +12,8 @@ interpretation, including arguments beneath operator binders and an ordinary
 closing substitution. It supplies the endpoint law needed by operational
 rule actions over equation models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

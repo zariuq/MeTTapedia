@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundRefinement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafCompletion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryWordCompletion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCapacity
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCopyCapacity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundRefinement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafCompletion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryWordCompletion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCapacity
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCopyCapacity
 
 /-!
 # Resource-sufficient completion of actual live EU rounds
@@ -14,6 +16,9 @@ identities cover the remaining occurrences plus already collected packets.
 The invariant follows actual intermediate states; raw array capacity is not
 used as a substitute for free, non-retired identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

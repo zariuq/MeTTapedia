@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.FactLinearResources
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.GSLT.Causality.FactLinearResources
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # Rho communication cannot be rendered by keep-only rules up to output barbs
@@ -26,6 +28,8 @@ lose what it saw.
 The barb is read syntactically at the top of a parallel composition; only the two processes of the step
 are inspected, so no invariance of the barb under structural congruence is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

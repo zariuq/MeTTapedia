@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
 
 /-!
 # Cyclic pre-proofs: where the automaton goes
@@ -40,6 +42,9 @@ lose the open leaf.  So the global condition is not the limit of the local
 ones — which is precisely why it is an automaton and not a fold.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.Cyclic
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -75,12 +80,12 @@ their unfolding equation.  The definition deliberately has **no axioms**,
 so it derives nothing outright; all the interest is in what cycles are
 allowed to conclude. -/
 
-private def tmType : TypeDecl := TypeDecl.plain "Tm"
+def tmType : TypeDecl := TypeDecl.plain "Tm"
 
-private def constructor0 (label : String) : GrammarRule :=
+def constructor0 (label : String) : GrammarRule :=
   { label := label, category := "Tm", params := [], syntaxPattern := [] }
 
-private def constructor1 (label : String) : GrammarRule :=
+def constructor1 (label : String) : GrammarRule :=
   { label := label, category := "Tm"
     params := [.simple "arg" (.base "Tm")], syntaxPattern := [] }
 
@@ -101,15 +106,15 @@ unrestricted discharge proves genuine nonsense, not merely unprovable
 judgments. -/
 def bogus : Pattern := .apply "cy-bogus" []
 
-private def cyclicTerms : List GrammarRule :=
+def cyclicTerms : List GrammarRule :=
   [constructor0 "cy-nu", constructor0 "cy-mu", constructor0 "cy-bogus",
     constructor1 "cy-body"]
 
-private def cyclicJudgments : List JudgmentDecl := [{ head := "Holds", arity := 1 }]
+def cyclicJudgments : List JudgmentDecl := [{ head := "Holds", arity := 1 }]
 
 /-- Greatest-fixed-point unfolding.  On a cycle this is the *productive*
 step: it is what licenses coinduction. -/
-private def nuUnfold : RuleSchema :=
+def nuUnfold : RuleSchema :=
   { id := ⟨"cy-nu-unfold"⟩
     metavariables := []
     premises := [holds nuFormula]
@@ -117,7 +122,7 @@ private def nuUnfold : RuleSchema :=
     sideConditions := [] }
 
 /-- Greatest-fixed-point folding. -/
-private def nuFold : RuleSchema :=
+def nuFold : RuleSchema :=
   { id := ⟨"cy-nu-fold"⟩
     metavariables := []
     premises := [holds (body nuFormula)]
@@ -126,7 +131,7 @@ private def nuFold : RuleSchema :=
 
 /-- Least-fixed-point unfolding.  Structurally identical to its greatest
 counterpart, and on a cycle it licenses nothing. -/
-private def muUnfold : RuleSchema :=
+def muUnfold : RuleSchema :=
   { id := ⟨"cy-mu-unfold"⟩
     metavariables := []
     premises := [holds muFormula]
@@ -134,26 +139,26 @@ private def muUnfold : RuleSchema :=
     sideConditions := [] }
 
 /-- Least-fixed-point folding. -/
-private def muFold : RuleSchema :=
+def muFold : RuleSchema :=
   { id := ⟨"cy-mu-fold"⟩
     metavariables := []
     premises := [holds (body muFormula)]
     conclusion := holds muFormula
     sideConditions := [] }
 
-private def cyclicLanguage : LanguageDef :=
+def cyclicLanguage : LanguageDef :=
   { name := "cyclic-fixed-point"
     types := [tmType]
     terms := cyclicTerms
     equations := []
     rewrites := [] }
 
-private def cyclicCalculus :
+def cyclicCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := cyclicJudgments
     rules := [nuUnfold, nuFold, muUnfold, muFold] }
 
-private def cyclic : CalculusLanguageDef :=
+def cyclic : CalculusLanguageDef :=
   CalculusLanguageDef.extend cyclicLanguage cyclicCalculus
 
 private theorem cyclic_validate : cyclic.toLanguageDef.validate = [] := by
@@ -249,10 +254,10 @@ theorem discharge_cannot_factor_through_provability :
 
 /-! ## Two cycles that no local check separates -/
 
-private def nuUnfoldInstance : RuleInstance := ⟨⟨"cy-nu-unfold"⟩, []⟩
-private def nuFoldInstance : RuleInstance := ⟨⟨"cy-nu-fold"⟩, []⟩
-private def muUnfoldInstance : RuleInstance := ⟨⟨"cy-mu-unfold"⟩, []⟩
-private def muFoldInstance : RuleInstance := ⟨⟨"cy-mu-fold"⟩, []⟩
+def nuUnfoldInstance : RuleInstance := ⟨⟨"cy-nu-unfold"⟩, []⟩
+def nuFoldInstance : RuleInstance := ⟨⟨"cy-nu-fold"⟩, []⟩
+def muUnfoldInstance : RuleInstance := ⟨⟨"cy-mu-unfold"⟩, []⟩
+def muFoldInstance : RuleInstance := ⟨⟨"cy-mu-fold"⟩, []⟩
 
 private theorem nuUnfold_instantiates :
     instantiateRule? cyclicValidated nuUnfoldInstance =

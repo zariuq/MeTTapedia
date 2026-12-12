@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoRuntime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoRuntime
 
 /-!
 # Discriminating controls for the actual runtime inventory
@@ -8,6 +10,9 @@ The rejected configurations test stale and duplicate tokens, unissued replies,
 source-name aliasing and mismatched stored handlers. Each tests a specific
 condition needed to invert arbitrary actual runtime communications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

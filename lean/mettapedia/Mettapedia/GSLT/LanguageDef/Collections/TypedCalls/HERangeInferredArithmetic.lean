@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeAdmissionBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeAdmissionBoundary
 
 /-!
 # Range arithmetic through actual inferred reads
@@ -7,6 +9,8 @@ The source composition reuses the existing scalar return, literal delivery,
 and selected-call algebra. Only the reached typing/admission ports change;
 addition and comparison remain the original local primitive operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

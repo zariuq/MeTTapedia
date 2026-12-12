@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.StructuralValueCost
+module
+
+public import Mettapedia.GSLT.Control.StructuralValueCost
 
 /-! # Settling structural evaluation between guest contractions
 
@@ -7,6 +9,9 @@ Each administrative step removes a credit. On resumption the replaced child
 is absent from the remaining demand list, so its size cannot increase the
 remaining credit.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues
 variable {V : TermView} {E : Type}
@@ -65,7 +70,7 @@ inductive Cut (V : TermView) (E : Type) where
   | value (term : V.Term)
   | branches (rows : List (List E × {q : State V // Safe q}))
 
-private def returned : State V → Option V.Term
+def returned : State V → Option V.Term
   | .ret v [] => some v
   | _ => none
 

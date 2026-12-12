@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPhases
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnScopes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPhases
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnScopes
 
 /-!
 # A return-obligation view of typed source scopes
@@ -9,6 +11,9 @@ binding record and substitutes the suspended outer continuation when typed
 prefix calls are active. No simulation or equality of executions is inferred
 merely from the existence of this view.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

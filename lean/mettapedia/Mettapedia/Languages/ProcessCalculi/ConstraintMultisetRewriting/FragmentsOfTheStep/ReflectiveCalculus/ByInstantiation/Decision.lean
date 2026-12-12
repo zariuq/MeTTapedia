@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.ReactComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.ReactComparison
 
 /-!
 # The channel match is decided by canonical forms of names
@@ -12,6 +14,9 @@ decided by the source's canonical forms of names; canonical forms are a decision
 not the meaning of any term. Controls: channels that are not name equivalent do not communicate
 (`inequivalent_channels_refused`); `@(*@0)` and `@0` do (`quote_drop_channels_admitted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
 
 /-- The canonical communication firing on two rows, making a third. -/
 abbrev commFiring (s : State) (o₁ o₂ o₃ : ℕ) : Firing s :=
-  RuleSyntax.Contextual.canonical (F := s.frame) commRule commRule_mem ⟨[o₁, o₂], [], [o₃]⟩ []
+  RuleSyntax.Contextual.canonical (F := s.frame) commRule commOccurrence ⟨[o₁, o₂], [], [o₃]⟩ []
 
 /-- **What an admitted communication says about the values of its rows.** -/
 theorem comm_values {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
@@ -81,9 +86,9 @@ theorem comm_admitted_of {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
     | .channel => c₁
     | .body => b₁
     | .payload => q₂
-  exact canonical_admits (s := s) commRule commRule_mem ⟨[o₁, o₂], [], [o₃]⟩ rfl rfl rfl
+  exact canonical_admits (s := s) commRule commOccurrence ⟨[o₁, o₂], [], [o₃]⟩ rfl rfl rfl
     (by simp [distinct]) (by simp) rfl rfl rfl (by simp [present₁, present₂]) (by simp [fresh₃])
-    ⟨_, copair_solves commRule commRule_mem ⟨[o₁, o₂], [], [o₃]⟩ rfl rfl g₀ known h (by
+    ⟨_, copair_solves commRule commOccurrence ⟨[o₁, o₂], [], [o₃]⟩ rfl rfl g₀ known h (by
       intro p x inside
       simp only [commRule, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
         List.not_mem_nil, or_false, Prod.mk.injEq] at inside

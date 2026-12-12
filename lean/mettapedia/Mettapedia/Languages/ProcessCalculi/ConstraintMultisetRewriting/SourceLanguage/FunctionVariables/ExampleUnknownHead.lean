@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawExtension
 
 /-!
 # A call whose head is unknown when it is reached
@@ -28,6 +30,8 @@ The condition of the law of extension (`Extension.callsApart`: every datum the p
 separated from the added equation) fails at such a call for every equation whose left-hand side has the
 shape of the tuple (`not_separated`): a call through a variable can be answered by any of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

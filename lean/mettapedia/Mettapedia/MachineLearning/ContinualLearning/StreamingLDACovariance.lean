@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Streaming LDA covariance and shrinkage
@@ -26,6 +28,8 @@ The development does not prove feature quality, statistical consistency of
 the covariance estimate, calibration, classification accuracy, or any
 source-reported speed or memory comparison.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

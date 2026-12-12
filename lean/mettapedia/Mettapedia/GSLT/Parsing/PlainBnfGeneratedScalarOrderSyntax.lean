@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaDispatch
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaDispatch
 
 /-!
 # The actual NativeType-selected scalar-order equations
@@ -8,6 +10,9 @@ and their inferred NativeTypes. Both the raw fallback and admitted family are
 read here. Projections retrieve original equations and physical source lines;
 shape checks neither replace the bodies nor supply their meaning.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
 
@@ -154,7 +159,7 @@ theorem caller_rows_count (typed : Bool) : (callerRows typed).length = 2 := by
 def callerRow (typed : Bool) : Nat × SExpr :=
   (callerRows typed)[1]'(by rw [caller_rows_count]; decide)
 
-private def letParts? : SExpr → Option (SExpr × SExpr × SExpr)
+def letParts? : SExpr → Option (SExpr × SExpr × SExpr)
   | .list [.atom "let", schema, value, continuation] => some (schema, value, continuation)
   | _ => none
 

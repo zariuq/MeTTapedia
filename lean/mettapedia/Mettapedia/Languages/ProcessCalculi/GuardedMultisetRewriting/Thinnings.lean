@@ -1,14 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Thin
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.CTerm
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Store
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Build
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Names
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Calculus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Thin
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.CTerm
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Store
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Build
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Names
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Calculus
 
 /-!
 # The guarded rewriting calculus on thinnings: the core term layer
@@ -37,3 +39,5 @@ node records exactly which variables of its scope it uses, and every edge carrie
 * `Thinnings.Calculus`: the calculus with this term layer: processes, LCF and Need cells on the
   store.
 -/
+
+@[expose] public section

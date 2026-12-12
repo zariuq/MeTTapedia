@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.Operations
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mettapedia.Logic.BDD.Operations
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Existential projection of a trailing BDD variable block
@@ -10,6 +12,8 @@ existing Boolean OR operation. Correctness requires the ordered BDD invariant:
 an arbitrary tree may test the same eliminated variable inconsistently along
 one path. The result has only the source-variable carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

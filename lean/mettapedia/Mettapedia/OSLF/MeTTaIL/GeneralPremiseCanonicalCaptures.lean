@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
 
 /-!
 # Canonical captured values from actual matcher derivations
@@ -8,6 +10,9 @@ context map. Canonical target metadata therefore gives canonical stored bodies.
 The property survives ordered and permutation matching, including collection
 rest captures and restoration of a lexical quantifier parameter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

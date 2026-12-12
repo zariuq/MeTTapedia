@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.SetTheory.CarveOuts.Sheaves
-import Mettapedia.SetTheory.CarveOuts.SheafPowers
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.SetTheory.CarveOuts.Sheaves
+import all Mettapedia.SetTheory.CarveOuts.Sheaves
+public import Mettapedia.SetTheory.CarveOuts.SheafPowers
+import all Mettapedia.SetTheory.CarveOuts.SheafPowers
+@[expose] public section
 
 /-!
 # Families valued in sheaves, placed in the option graph
@@ -318,3 +324,5 @@ theorem sheafReading_claims_no_fibre :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheaves
+
+end

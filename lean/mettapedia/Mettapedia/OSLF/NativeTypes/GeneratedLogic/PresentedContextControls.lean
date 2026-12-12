@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedContexts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.ReductionBisimilarity
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedContexts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.ReductionBisimilarity
 
 /-!
 # Controls: the contact theory's presented transitions at the front door
@@ -13,6 +15,9 @@ of occurrences. Through `transition_iff_closed`, their transitions are read by t
   established at the front door.
 - **`A` placed in `Join([-], Nil)` does not move there** (`a_stays_in_contact`), refuted at the front door.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

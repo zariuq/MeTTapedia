@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mathlib.Data.List.Nodup
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mathlib.Data.List.Nodup
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # A logical strength consequence of unrestricted modal reflection
@@ -16,6 +18,8 @@ unrestricted image-finite Hennessy--Milner reflection principle has this
 explicit logical consequence. No omniscience principle or reflection theorem
 is assumed in the construction or in finite modal agreement itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

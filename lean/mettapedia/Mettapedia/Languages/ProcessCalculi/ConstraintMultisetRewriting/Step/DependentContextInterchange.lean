@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextResidual
 
 /-!
 # Placing actual interchange witnesses
@@ -8,6 +10,8 @@ with the new native residuals, and the retained continuation comparison is
 placed explicitly. The resulting witness factors through the existing
 canonical generators and exchanges exactly the original two event positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

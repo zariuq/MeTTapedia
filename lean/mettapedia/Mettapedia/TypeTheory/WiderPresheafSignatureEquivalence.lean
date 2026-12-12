@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
+module
+
+public import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
 
 /-!
 # Constructed type-former maps from dependent signature equivalences
@@ -10,6 +12,9 @@ inverse transformations. The context, shape, position and consumer universes
 are independent. No product equivalence or type-former law is supplied as
 input, and no fibre inverse is selected from propositional surjectivity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +49,7 @@ theorem positions_heq {point : E} {first second : shape.obj point} (same : first
   cases eq_of_heq values
   rfl
 
-private def equalityEquiv {A B : Type k} (same : A = B) : A ≃ B := by
+def equalityEquiv {A B : Type k} (same : A = B) : A ≃ B := by
   cases same
   exact Equiv.refl A
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM0Transfer.DistinctnessProjection
+module
+
+public import Mettapedia.Languages.Metamath.MM0Transfer.DistinctnessProjection
 
 /-!
 # Valid source-variable identification and derived theorem copies
@@ -13,6 +15,8 @@ This provides all valid identification instances, not merely the finite
 partitions observed by an implementation's bundle scan. Correspondence to
 the converter's canonical bundle labels and frame reordering is separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

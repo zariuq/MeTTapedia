@@ -1,8 +1,11 @@
-import Mettapedia.Languages.Lean.ParserDescription
-import Lean
+module
+
+public import Mettapedia.Languages.Lean.ParserDescription
+public import Lean
+import all Lean.Parser.Basic
 
 /-!
-# Lean 4.33.1 parser-description adapter
+# Lean 4.36 parser-description adapter
 
 All matches on Lean's descriptor representation are isolated here. Both
 round trips are kernel proved. Every constructor is explicit, so a changed
@@ -15,6 +18,8 @@ controls before changing the accepted release/profile. Named parser aliases
 remain implementation references; a version string alone does not certify them.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Lean.ParserAdapter4331
@@ -22,7 +27,7 @@ namespace Mettapedia.Languages.Lean.ParserAdapter4331
 open ParserDescription
 
 def profile : Mettapedia.GSLT.Parsing.KeyedParserDispatch.Profile :=
-  { schema := 1, release := "4.33.1", adapter := "lean-parser-descr-v1" }
+  { schema := 1, release := "4.36.0", adapter := "lean-parser-descr-v1" }
 
 def hostSupported : Bool := Lean.versionString == profile.release
 

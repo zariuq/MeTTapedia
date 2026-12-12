@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftCoherence
 
 /-!
 # Arbitrary parameter substitution for the actual set-model lift
@@ -13,6 +15,9 @@ Whole compatible sections have constructed inverse comparisons. Restricting
 a section along any parameter map commutes with the upper member decoder,
 and identity and composition preserve the complete section values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTransitionFamily
-import Mettapedia.GSLT.LanguageDef.StructuredCBuilder
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTransitionFamily
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Source-derived StructuredC fragments for the cold call-guard compiler
@@ -22,6 +25,9 @@ one authored source predicate.  Delta calls receive every field of the selected
 target state, or select one fixed terminal result.  None chooses a declaration,
 mode, plan, family, result, or branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -127,14 +133,14 @@ def holeTerm : String :=
 def atomTerm : String :=
   "CETTA_PETTA_CALL_GUARD_TERM_ATOM_V1"
 
-private def variableExpressions (names : List String) : List Pattern :=
+def variableExpressions (names : List String) : List Pattern :=
   names.map variableExpression
 
-private def transitionBody (delta : String) (arguments : List Pattern)
+def transitionBody (delta : String) (arguments : List Pattern)
     (outcome : String := advancedOutcome) : Pattern :=
   statements [effect (call delta arguments), returnSymbol outcome]
 
-private def guardedTransitionBody (queryName : String)
+def guardedTransitionBody (queryName : String)
     (queryArguments : List Pattern) (delta : String)
     (deltaArguments : List Pattern)
     (outcome : String := advancedOutcome) : Pattern :=
@@ -261,7 +267,7 @@ theorem beginDeclarationSuccess_shape : beginDeclarationSuccess = statements [
     returnSymbol advancedOutcome] := by
   rfl
 
-private def appendInputModeBody (mode payload : Pattern) : Pattern :=
+def appendInputModeBody (mode payload : Pattern) : Pattern :=
   transitionBody appendArgumentModeDelta
     (variableExpressions
       [ "state", "owner", "revision", "head", "arity", "occurrence"
@@ -355,7 +361,7 @@ theorem openInputBody_shape : openInputBody =
     statements [openInputDecision] := by
   rfl
 
-private def appendResultPlanBody (output mode payload : Pattern) : Pattern :=
+def appendResultPlanBody (output mode payload : Pattern) : Pattern :=
   transitionBody appendCompiledPlanDelta
     (variableExpressions
       [ "state", "owner", "revision", "head", "arity", "remaining"

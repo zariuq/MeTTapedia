@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedRefocus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedRefocus
 
 /-!
 # Every reference run in evaluation contexts is a machine run, up to renaming of fresh scopes
@@ -16,6 +18,8 @@ scope, the machine into the scope of its firing.
 * The invariant: the machine's rows unload to the reference rows renamed; the reference rows name
   scopes below the reference counter, the machine's below its own; the renaming fixes scope `0`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

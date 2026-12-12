@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RunsTells
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RunsTells
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
 
 /-!
 # On a ground space every read and take is decided
@@ -30,6 +32,9 @@ out of fuel on an idempotent substitution). The ground case here stays as the st
 that asks nothing of the reader's bindings: `unifyTerms_ground_decides` holds for bindings
 that are not idempotent too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

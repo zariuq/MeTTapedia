@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
 
 /-!
 # Declaring further constants
@@ -30,6 +32,8 @@ is not contained in the result
 (`ConstantDeclarationControls.everyName_not_sub`), so the inclusion needs the
 listed names to be new.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

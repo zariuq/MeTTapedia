@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
 
 /-!+# Material decoding under full future base change
 
@@ -12,6 +14,9 @@ categories gives equality of the whole material values and carriers.
 This equality uses coverage of complete future arguments, not only present
 arguments, and never decodes a context or arrow from its material label.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

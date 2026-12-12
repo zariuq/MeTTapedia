@@ -1,6 +1,8 @@
-import Mathlib.Data.List.GetD
-import Mettapedia.OSLF.Syntax.ContextSubstitutionComparison
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mathlib.Data.List.GetD
+public import Mettapedia.OSLF.Syntax.ContextSubstitutionComparison
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-!
 # Typed values at executable rule occurrences
@@ -10,6 +12,8 @@ and occurrence substitution; it does not discharge an authored language's
 many-sorted typing obligations. A declared dependency list still determines the
 exact prefix length, and the ambient segment is kept separate from it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.PatternPresentation
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.ReactComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.ReactComparison
 
 /-!
 # The programs run on the engine, read through the program's step
@@ -17,6 +19,9 @@ the run ends at. `Q` is `@0!(0)` (`outputZero`), `R` the same process.
 * the three programs with a continuation that uses the received name and its drop:
   `name_and_drop_payload`, `name_and_drop_parallel`, `name_and_drop_nested`, each ending at `Q`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

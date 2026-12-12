@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
 
 /-!
 # What a program answers when its alternatives share the world: a set of bags
@@ -25,6 +27,8 @@ that end with different bags of answers, when an alternative writes a space anot
   write of the counter, or compare bags up to a permutation of the supply's values; neither is proved
   here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

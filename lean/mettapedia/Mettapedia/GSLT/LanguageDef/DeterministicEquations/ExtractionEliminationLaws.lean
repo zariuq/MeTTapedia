@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionLaws
 
 /-! # Checked source elimination
 
@@ -7,12 +9,30 @@ other branch is not an evaluated operand. The extractor must prove the branch
 runs from the actual source; these laws do not supply guest computations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction
 
-def encodePair {α β : Type} (left : α → Term) (right : β → Term) (value : α × β) : Term :=
-  named "Pair" [left value.1, right value.2]
+/-- Pairs are encoded by destructuring, so the encoding computes on the components it
+receives: a pair built from a closed value passes that value itself, not a projection. -/
+def encodePair {α β : Type} (left : α → Term) (right : β → Term) : α × β → Term
+  | (first, second) => named "Pair" [left first, right second]
+
+theorem encodePair_eq_proj {α β : Type} (left : α → Term) (right : β → Term) (value : α × β) :
+    encodePair left right value = named "Pair" [left value.1, right value.2] := rfl
+
+/-- Control: the component reaches the component encoder as given. -/
+example {α : Type} (left : α → Term) (x : α) :
+    encodePair left natural (x, 0) = named "Pair" [left x, natural 0] := rfl
+
+/-- Control: a different component gives a different encoding. -/
+example {α : Type} (left : α → Term) (x : α) :
+    encodePair left natural (x, 0) ≠ named "Pair" [left x, natural 1] := by
+  intro equal
+  simp only [encodePair, named, Term.expr.injEq, List.cons.injEq] at equal
+  exact absurd (natural_injective equal.2.2.1) (by decide)
 
 theorem boolean_injective : Function.Injective boolean := by
   intro left right equal

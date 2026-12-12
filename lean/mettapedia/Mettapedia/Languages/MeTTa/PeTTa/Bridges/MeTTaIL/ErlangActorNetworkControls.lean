@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorDeliveryCorrespondence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorDeliveryCorrespondence
 
 /-! Repeated values retain channel occurrences. A later same-channel
 selection is refused; another sender can be delivered independently.
 An unavailable selected index does not establish network quiescence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

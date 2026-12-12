@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ControlProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ControlProtocol
 
 /-! # Composition of the existing scoped contexts and their literal stack encoding -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

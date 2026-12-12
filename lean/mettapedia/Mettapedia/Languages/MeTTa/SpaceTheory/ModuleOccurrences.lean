@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Modules
-import Mathlib.Data.List.Sigma
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Modules
+public import Mathlib.Data.List.Sigma
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # The declaration occurrences of a shared HE module
@@ -11,6 +13,9 @@ within that module. Reading a diamond keeps the shared origins once,
 even if two of them carry equal atoms. This is not a claim of position
 stability across edits, or of a commutative ordered answer stream.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -125,12 +130,12 @@ theorem he_origin_pushout {Result : Type*} (store : ModuleStore) (root module : 
 
 section Controls
 
-private def store (module : ModId) : Space :=
+def store (module : ModId) : Space :=
   Space.ofList (if module = 1 then [.symbol "left"] else if module = 2 then [.symbol "right"]
     else if module = 3 then [.symbol "shared", .symbol "shared"] else [])
-private def main : ModuleNode := ⟨Space.empty, []⟩
-private def leftFirst := (main.importModule 1 [3]).importModule 2 [3]
-private def rightFirst := (main.importModule 2 [3]).importModule 1 [3]
+def main : ModuleNode := ⟨Space.empty, []⟩
+def leftFirst := (main.importModule 1 [3]).importModule 2 [3]
+def rightFirst := (main.importModule 2 [3]).importModule 1 [3]
 
 /-- The shared module contributes both of its written copies, once
 each. Looking at their payloads alone would identify them incorrectly. -/

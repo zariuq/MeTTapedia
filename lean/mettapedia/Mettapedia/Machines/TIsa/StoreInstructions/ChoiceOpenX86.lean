@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutX86
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutX86
 
 /-! Fetched native placement of a new choice, then publication of its extents. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

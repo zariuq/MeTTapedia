@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedFormulaComparison
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedFormulaComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicControls
 
 /-!
 # Infinite controls for bounded logical comparison
@@ -11,6 +13,8 @@ futures, whereas the unbounded assertion that every value is inhabited fails
 after embedding. These are logical comparison controls, not models of the
 material set axioms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

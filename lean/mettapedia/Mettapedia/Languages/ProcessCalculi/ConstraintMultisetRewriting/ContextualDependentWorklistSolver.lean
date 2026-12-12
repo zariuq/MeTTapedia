@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigid
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigid
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
 
 /-!
 # A solver step built from the qualified rules
@@ -27,6 +29,8 @@ The newest declaration of a context is read from its last entry, whose universe 
 by the existing checker (`newestOf`). The newest-variable dispatcher is the step's solving rule;
 the general pattern step of the dependent unifier instantiates the same `Solver` interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

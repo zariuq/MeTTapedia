@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerInstance
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerInstance
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 /-!
 # Finitely many successor classes, and adequacy for rho
@@ -16,6 +18,9 @@ list.  This discharges the image-finiteness hypothesis of the generic
 Hennessy–Milner theorem, so adequacy holds for rho unconditionally, under any
 observation set of equation-invariant predicates.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
 
@@ -66,10 +71,8 @@ def canonicalSuccessorList (term : RhoProcess) : List RhoProcess :=
   let successors := rewriteAt rhoRuleInterpretation rhoBasePremises rhoCalc 1
     source.1
   successors.pmap
-    (fun _ step => source.stepTarget step)
-    (by
-      intro target member
-      exact ⟨1, mem_rewriteAt_iff_stepAt.mp member⟩)
+    (fun (target : Pattern) (step : RhoStep source.1 target) => source.stepTarget step)
+    (fun target member => ⟨1, mem_rewriteAt_iff_stepAt.mp member⟩)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Membership in the typed runtime list exposes membership in the raw

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.JudgmentEquationInitiality
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mathlib.CategoryTheory.Functor.Const
+module
+
+public import Mettapedia.TypeTheory.JudgmentEquationInitiality
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mathlib.CategoryTheory.Functor.Const
 
 /-!
 # Coherent native evidence obtained from generated judgments
@@ -15,6 +17,9 @@ Local model operations and their natural maps are data; global soundness,
 an interpreter and receipt uniqueness are proved here. This does not infer
 current-state evidence from an initial certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

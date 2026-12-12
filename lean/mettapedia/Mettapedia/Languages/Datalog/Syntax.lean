@@ -1,8 +1,14 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Mathlib.Data.List.Basic
 
 /-! Canonical data for the positive, function-free Souffle core. Source
 locations are separate from statement order and clause-local variable names.
 Floating literals retain their IEEE word; comparison is a distinct policy. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,14 +16,17 @@ namespace Mettapedia.Languages.Datalog
 
 inductive AttributeType where
   | symbol | number | unsigned | floating
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.AttributeType
+derive_enum_index _root_.Mettapedia.Languages.Datalog.AttributeType
+deriving instance BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.Datalog.AttributeType
 
 inductive Value where
   | symbol (contents : String)
   | number (value : Int)
   | unsigned (value : Nat)
   | floating (word : UInt64)
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Value
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.Datalog.Value
 
 def Value.type : Value → AttributeType
   | .symbol _ => .symbol
@@ -39,7 +48,8 @@ inductive Argument where
   | literal (value : Value)
   | var (name : String)
   | anonymous
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Argument
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Argument
 
 def Argument.vars : Argument → List String
   | .var name => [name]
@@ -61,39 +71,46 @@ def Argument.Matches (assignment : Assignment) : Argument → Value → Prop
 structure Atom where
   relation : QualifiedName
   arguments : List Argument
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Atom
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Atom
 
 def Atom.variables (atom : Atom) : List String := atom.arguments.flatMap Argument.vars
 
 structure GroundFact where
   relation : QualifiedName
   values : List Value
-  deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.GroundFact
+deriving instance DecidableEq, BEq, ReflBEq, LawfulBEq for _root_.Mettapedia.Languages.Datalog.GroundFact
 
 def Atom.Matches (assignment : Assignment) (schema : Atom) (fact : GroundFact) : Prop :=
   schema.relation = fact.relation ∧ List.Forall₂ (Argument.Matches assignment) schema.arguments fact.values
 
 inductive ComparisonOperator where
   | equal | different | less | lessEqual | greater | greaterEqual
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.ComparisonOperator
+derive_enum_index _root_.Mettapedia.Languages.Datalog.ComparisonOperator
+deriving instance BEq for _root_.Mettapedia.Languages.Datalog.ComparisonOperator
 
 structure Comparison where
   operator : ComparisonOperator
   left : Argument
   right : Argument
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Comparison
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Comparison
 
 def Comparison.arguments (comparison : Comparison) : List Argument := [comparison.left,comparison.right]
 
 inductive Premise where
   | atom (value : Atom)
   | comparison (value : Comparison)
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Premise
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Premise
 
 structure Clause where
   head : Atom
   body : List Premise
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Clause
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Clause
 
 def Clause.positiveAtoms (clause : Clause) : List Atom :=
   clause.body.filterMap fun premise => match premise with
@@ -114,12 +131,14 @@ def Clause.providedVariables (clause : Clause) : List String :=
 structure Attribute where
   name : String
   type : AttributeType
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Attribute
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Attribute
 
 structure RelationDeclaration where
   name : QualifiedName
   attributes : List Attribute
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.RelationDeclaration
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.RelationDeclaration
 
 inductive Statement where
   | declaration (value : RelationDeclaration)
@@ -127,11 +146,13 @@ inductive Statement where
   | rule (value : Clause)
   | input (relation : QualifiedName)
   | output (relation : QualifiedName)
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Statement
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Statement
 
 structure Program where
   statements : List Statement
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.Program
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.Program
 
 /-- A finite one-step explanation identity. Validation replays and numeric
 comparison evidence are not new keys; unfolded proof trees are separate. -/
@@ -139,6 +160,7 @@ structure DerivationKey where
   statementIndex : Nat
   grounding : List (String × Value)
   positivePremises : List GroundFact
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Datalog.DerivationKey
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Datalog.DerivationKey
 
 end Mettapedia.Languages.Datalog

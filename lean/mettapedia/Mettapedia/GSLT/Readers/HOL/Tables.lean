@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Readers.HOL.Syntax
-import Mettapedia.GSLT.Readers.Export
+module
+
+public import Mettapedia.GSLT.Readers.HOL.Syntax
+public meta import Mettapedia.GSLT.Readers.HOL.Syntax
+public import Mettapedia.GSLT.Readers.Export
+public meta import Mettapedia.GSLT.Readers.Export
 
 /-!
 # The ProofTrace reader's tables, computed from the `.module` ahead of time
@@ -10,6 +14,9 @@ and no token two terminals could both read with different actions in one state. 
 the grammar (`REFL`, `v`, `c`, `id`, ...) is also a name and `,` is both a fixed spelling and a
 name (HOL Light's pair constant), so this is the check that names and keywords never compete.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

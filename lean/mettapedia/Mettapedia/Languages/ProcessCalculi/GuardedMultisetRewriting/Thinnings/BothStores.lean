@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedSteps
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedSteps
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
 
 /-!
 # Shifts and thinnings: one semantics, two stores
@@ -22,6 +24,8 @@ This is the only module of the thinnings layer that imports the shifts layer
 * **Measured on the same inputs** (`Measurements`, decided by the kernel): where the two stores'
   costs differ, and by how much, on small examples.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

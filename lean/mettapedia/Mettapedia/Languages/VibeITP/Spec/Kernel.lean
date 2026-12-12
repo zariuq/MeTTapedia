@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Spec.Basic
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Basic
 
 /-!
 # Vibe-ITP specification: kernel term operations and primitive theorems
@@ -21,6 +23,8 @@ The primitive literal theorems use the kernel's number literals: one byte below
 multiplication wrap modulo `2 ^ 64`; there is no division theorem for a zero
 divisor and no ordering theorem unless the first number is smaller.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

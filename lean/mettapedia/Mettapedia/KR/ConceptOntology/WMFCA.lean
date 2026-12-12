@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.FCARecovery
+module
+
+public import Mettapedia.KR.ConceptOntology.FCARecovery
 
 /-!
 # World-Model Formal Concept Analysis
@@ -11,6 +13,9 @@ The provenance state deliberately uses finite stamp sets rather than pretending
 that idempotent revision is an additive monoid. Evidence extraction is additive
 for disjoint revisions; overlapping revisions are deduplicated by stamp.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology.WMFCA
 
@@ -407,15 +412,15 @@ end ContextualEnvelope
 
 section Canaries
 
-private def canaryCatalog :
+def canaryCatalog :
     ProvenanceCatalog (Fin 3) Unit Bool Unit Unit Nat where
   source := fun _ => ()
   group := fun stamp => stamp.val == 2
   observe := fun _ _ _ => 1
 
-private def canaryBase : ProvenanceState (Fin 3) := {0}
-private def canaryCorrelated : ProvenanceState (Fin 3) := {1}
-private def canaryIndependent : ProvenanceState (Fin 3) := {2}
+def canaryBase : ProvenanceState (Fin 3) := {0}
+def canaryCorrelated : ProvenanceState (Fin 3) := {1}
+def canaryIndependent : ProvenanceState (Fin 3) := {2}
 
 /-- Positive canary: a distinct stamp in an already represented dependence
 group does not inflate the group-count statistic. -/

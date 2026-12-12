@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionLowering
 
 /-!
 # Two-sided execution of admitted guarded scalar expressions
@@ -7,6 +9,8 @@ Successful local setup supplies the scalar tags used here. The compilation
 environment is the actual source frame's declared scope. Target paths execute
 the emitted guards and private temporaries, including ordered early returns.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

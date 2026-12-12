@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.BohmTree
-import Mathlib.Data.Option.Basic
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTree
+public import Mathlib.Data.Option.Basic
+public import Mathlib.Data.List.Basic
 
 /-!
 # Helper Lemmas for Böhm Tree Computation
@@ -23,6 +25,8 @@ congruence properties of Böhm trees.
 - Barendregt, "The Lambda Calculus", Chapter 8-10
 - Current formalization: BohmTree.lean
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

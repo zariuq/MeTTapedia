@@ -1,5 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
-import Mettapedia.Machines.TIsa.Derivation.SymbolicReopening
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicReopening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.AnswerCounts
 
 /-!
 # Symbolic search over finite programs and occurrence stores
@@ -11,6 +14,9 @@ firing. A successful search publishes the residual knowledge; a failed
 candidate consumes neither a live occurrence nor a fresh identity.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
@@ -21,11 +27,22 @@ open RuleSyntax.OneFrame (Terms)
 open RuleSyntax.JointFirings.SymmetricMatches (ResultModel)
 open RuleSyntax.FirstOrderLicence (firingChecks admits_iff_checked)
 
-variable {signature : LPSignature}
+universe u p
 
-abbrev Rules (signature : LPSignature) := List (RuleSyntax.Rule (Terms (Term signature)))
+variable {signature : LPSignature.{u, u, p, u}}
+
+abbrev Rules (signature : LPSignature.{u, u, p, u}) := List (RuleSyntax.Rule (Terms (Term signature)))
+/-- The program of a list of rules: one site per entry, so a rule listed twice occurs twice. -/
 def Rules.program (rules : Rules signature) : RuleSyntax.Program (Terms (Term signature)) :=
-  {rule | rule ∈ rules}
+  RuleSyntax.Program.ofList rules
+
+/-- The sites of the program of a list of rules, in order. -/
+def Rules.sites (rules : Rules signature) : List rules.program.Site :=
+  (List.finRange rules.length).map (RuleSyntax.Program.ofListSite rules)
+
+theorem Rules.mem_sites (rules : Rules signature) (site : rules.program.Site) : site ∈ rules.sites :=
+  List.mem_map.mpr ⟨RuleSyntax.Program.ofListIndex rules site, List.mem_finRange _,
+    RuleSyntax.Program.ofListSite_ofListIndex rules site⟩
 
 structure Attempt (rules : Rules signature) (before : LiveWorld signature) where
   seed : Selection (program := rules.program) before.state
@@ -54,21 +71,31 @@ end Accepted
 variable [DecidableEq signature.vars] [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
   (slots : signature.vars ≃ ℕ) (rules : Rules signature) (before : LiveWorld signature)
 
-def attemptAt (rule : { r // r ∈ rules })
-    (pick : { p // p ∈ portChoices before.live rule.val.body.take.length rule.val.body.read.length }) :
+def attemptAt (rule : RuleSyntax.Rule (Terms (Term signature))) (site : rules.program.Occurrences rule)
+    (pick : { p // p ∈ portChoices before.live rule.body.take.length rule.body.read.length }) :
     Attempt rules before :=
-  let opened := before.prepare slots rule.val rule.property 0 0
+  let opened := before.prepare slots rule site 0 0
   ⟨opened.selected before.live before.visible pick, by
-    change before.reserve 0 rule.val.body.produce.length =
-      before.reserve 0 (before.reserve 0 rule.val.body.produce.length).length
+    change before.reserve 0 rule.body.produce.length =
+      before.reserve 0 (before.reserve 0 rule.body.produce.length).length
     rw [before.reserve_length]⟩
 
-def attemptsOf (rule : { r // r ∈ rules }) : List (Attempt rules before) :=
-  (portChoices before.live rule.val.body.take.length rule.val.body.read.length).attach.map
-    (attemptAt slots rules before rule)
+def attemptsOf (rule : RuleSyntax.Rule (Terms (Term signature))) (site : rules.program.Occurrences rule) :
+    List (Attempt rules before) :=
+  (portChoices before.live rule.body.take.length rule.body.read.length).attach.map
+    (attemptAt slots rules before rule site)
 
+/-- **The attempts**: every site of the program, in order, with every choice of rows. -/
 def attempts : List (Attempt rules before) :=
-  rules.attach.flatMap (attemptsOf slots rules before)
+  rules.sites.flatMap fun site => attemptsOf slots rules before (rules.program.rule site)
+    (rules.program.occurrence site)
+
+theorem attemptsOf_occurrence (rule : RuleSyntax.Rule (Terms (Term signature)))
+    (site : rules.program.Occurrences rule) :
+    attemptsOf slots rules before (rules.program.rule site.1) (rules.program.occurrence site.1) =
+      attemptsOf slots rules before rule site := by
+  obtain ⟨i, rfl⟩ := site
+  rfl
 
 structure Pending (rules : Rules signature) (before : LiveWorld signature) where
   selected : Selection (program := rules.program) before.state
@@ -120,8 +147,7 @@ theorem attempts_cover (source : Firing before.state rules.program)
     (admitted : source.Admits (act signature) before.state) :
     ∃ attempt ∈ attempts slots rules before, ∃ success, attempt.check = some success ∧
       SameInput source success.selected.firing := by
-  let rule : { r // r ∈ rules } := ⟨source.rule, source.member⟩
-  let opened := before.prepare (program := rules.program) slots rule.val rule.property 0 0
+  let opened := before.prepare (program := rules.program) slots source.rule source.occurrence 0 0
   let take := source.selection.taken
   let read := source.selection.read
   have listed : (take, read) ∈ opened.ports before.live := by
@@ -142,13 +168,14 @@ theorem attempts_cover (source : Firing before.state rules.program)
   obtain ⟨answer, solved⟩ := proposed_collections_include_every_admitted_choice seed _ _ license
   have found := (evaluateInferred_exact seed answer chosen).mpr ⟨solved, license⟩
   have allocation : seed.firing.selection.made = before.reserve 0 seed.firing.selection.made.length := by
-    change before.reserve 0 rule.val.body.produce.length =
-      before.reserve 0 (before.reserve 0 rule.val.body.produce.length).length
+    change before.reserve 0 source.rule.body.produce.length =
+      before.reserve 0 (before.reserve 0 source.rule.body.produce.length).length
     rw [before.reserve_length]
   let attempt : Attempt rules before := ⟨seed, allocation⟩
   have member : attempt ∈ attempts slots rules before := by
     apply List.mem_flatMap.mpr
-    refine ⟨rule, List.mem_attach _ _, ?_⟩
+    refine ⟨source.site, rules.mem_sites source.site, ?_⟩
+    rw [attemptsOf_occurrence slots rules before source.rule source.occurrence]
     apply List.mem_map.mpr
     exact ⟨pick, List.mem_attach _ _, rfl⟩
   obtain ⟨success, passed, selected⟩ := attempt.check_selected chosen answer found

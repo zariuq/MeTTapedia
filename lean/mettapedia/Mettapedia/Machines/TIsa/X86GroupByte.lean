@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86SubByteImmediate
-import Mettapedia.Machines.TIsa.X86AddImmediate
+module
+
+public import Mettapedia.Machines.TIsa.X86SubByteImmediate
+public import Mettapedia.Machines.TIsa.X86AddImmediate
 
 /-!
 # Fetched ADD, SUB and CMP with a nonnegative byte immediate
@@ -8,6 +10,9 @@ The three group-one forms share decoding and signed extension.
 CMP retains its operand. ADD and SUB install the modular result.
 The returned flags describe the sum carry or subtraction borrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

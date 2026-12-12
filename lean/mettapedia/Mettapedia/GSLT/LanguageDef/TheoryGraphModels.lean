@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.TheoryGraph
-import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryGraph
+public import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

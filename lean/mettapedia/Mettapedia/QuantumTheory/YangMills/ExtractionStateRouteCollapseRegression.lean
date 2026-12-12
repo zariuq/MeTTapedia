@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionStateRouteCollapse
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionStateRouteCollapse
 
 /-!
 # Yang-Mills Extraction-State Route Collapse Regression
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.ExtractionStateRouteCollapse
 Regression wrappers and concrete examples for the odd-cutoff route-collapse
 surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

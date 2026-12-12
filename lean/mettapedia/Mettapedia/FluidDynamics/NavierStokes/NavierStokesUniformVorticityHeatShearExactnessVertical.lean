@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessCore
 
 /-!
 # Vertical Drift Heat-Shear Exactness
 
 This module contains the vertical constant-drift heat-shear exactness and obstruction surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

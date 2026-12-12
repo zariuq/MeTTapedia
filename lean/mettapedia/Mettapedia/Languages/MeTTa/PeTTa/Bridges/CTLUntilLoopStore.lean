@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedViews
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedViews
 
 /-!
 # Exact all-self store views between EU iterations
@@ -10,6 +12,9 @@ facts and current frontier. A completed round leaves its old frontier in
 place and appends the fresh next frontier. Actual cleanup removes precisely
 the old frontier, establishing the existing candidate-bag transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferenceConstants
-import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRuleAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferenceConstants
+public import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRuleAdmission
 
 /-! Generated O0 families share one admission composition. Exact inference
 at the authored grammar transports to every prepared snapshot with that
 grammar, then the existing selected-rule checks are discharged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

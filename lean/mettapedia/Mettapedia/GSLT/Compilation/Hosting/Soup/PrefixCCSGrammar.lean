@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSLanguage
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSLanguage
 
 /-!
 # Prefix CCS: the sorted closed patterns are the grammar's
@@ -15,6 +17,9 @@ Each hypothesis is needed: a free variable typed `Proc` is sorted and is no proc
 `Ccs.fvar_not_proc`); a bag with an open tail is typed `Proc` and is no process (`Ccs.openTail_typed`,
 `Ccs.openTail_not_proc`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

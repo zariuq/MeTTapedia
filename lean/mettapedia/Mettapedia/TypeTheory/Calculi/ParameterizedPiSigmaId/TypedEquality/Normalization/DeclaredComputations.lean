@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
 
 /-!
 # Root computations of declared constants
@@ -15,6 +17,8 @@ of the listed computations; it is closed under renaming and substitution; its
 steps occur at spines of the listed constants; and it is deterministic when
 each listed computation is.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

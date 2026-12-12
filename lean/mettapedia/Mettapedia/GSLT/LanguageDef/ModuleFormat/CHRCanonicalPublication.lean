@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCanonicalResult
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCanonicalResult
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
 
 /-! The prepared CHR plan declares no equation or flattening/extrusion law.
 Its canonical commit is exactly bag canonicalization. The shared publication
 receipt therefore has the same source selection and compact result, with
 only its unordered remainder represented in canonical order. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

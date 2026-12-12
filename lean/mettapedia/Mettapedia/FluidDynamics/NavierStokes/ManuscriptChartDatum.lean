@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
+public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Manuscript-Flavored Chart Datum for the NS Grassroots Lane
@@ -16,6 +18,8 @@ Everything remains finite-mode and local.  The point is to turn the D.4
 formula shape into a concrete Lean model that feeds the already-existing
 approximation and topology shells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

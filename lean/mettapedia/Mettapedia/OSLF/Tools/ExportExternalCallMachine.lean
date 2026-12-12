@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExternalCallMachine
+
+
+@[expose] public section
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveQueryLeaves
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveQueryLeaves
 
 /-! Current intrinsic-query leaf audit for effective constant admission. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveQueryLeaves.accepted_is_complete_singleton
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveQueryLeaves.actual_symbol_query

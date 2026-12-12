@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalPresheafComparison
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaScopedConditionalExample
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedSharedLocalPresheafComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaScopedConditionalExample
 
 /-!
 # A real binder-local firing through the unpruned shared-to-local adapter
@@ -8,6 +10,9 @@ The existing LamCong history contains the actual open beta firing below its
 binder. Its local image retains that history and gives a genuine reduction
 section. The child's target cannot be represented by weakening a closed term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

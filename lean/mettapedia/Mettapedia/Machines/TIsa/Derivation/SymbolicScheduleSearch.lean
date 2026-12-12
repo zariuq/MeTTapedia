@@ -1,9 +1,11 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicBatchAllocation
-import Mettapedia.Machines.TIsa.Derivation.SymbolicComplete
-import Mettapedia.Machines.TIsa.Derivation.SymbolicJointReopening
-import Mettapedia.Machines.TIsa.Derivation.SerialReopening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicBatchAllocation
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicComplete
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicJointReopening
+public import Mettapedia.Machines.TIsa.Derivation.SerialReopening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
+public import Mathlib.Data.List.Sublists
 
 /-!
 # Finite symbolic population search
@@ -14,6 +16,8 @@ of its batch is needed to establish one of its guards. Each fixed
 batch width is a finite search. Maximality only needs distinct
 match keys, which also gives a finite bound on the width.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +35,8 @@ open SymbolicBatch (Request requestBatch)
 
 variable {signature : LPSignature} [DecidableEq signature.vars]
 
-private abbrev A := FirstOrder.action signature
+protected abbrev A := FirstOrder.action signature
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch (A)
 abbrev Member (signature : LPSignature) (program : Program (Terms (Term signature))) :=
   OneMember (A (signature := signature)) ℕ program
 
@@ -43,7 +48,7 @@ private abbrev Ready {program : Program (Terms (Term signature))} (m : Member si
 
 private def requestOf {program : Program (Terms (Term signature))} (m : Member signature program)
     (ready : Ready m) : Request program :=
-  ⟨m.rule, m.member, m.selection.taken, m.selection.read, m.seen, ready.1, ready.2.1, ready.2.2.2⟩
+  ⟨m.rule, m.occurrence, m.selection.taken, m.selection.read, m.seen, ready.1, ready.2.1, ready.2.2.2⟩
 
 private def requestsOf {program : Program (Terms (Term signature))} :
     (members : List (Member signature program)) → (∀ m ∈ members, Ready m) → List (Request program)
@@ -75,10 +80,10 @@ private theorem same_inputs {program : Program (Terms (Term signature))}
   | @cons l r ls rs aligned _ ih =>
     have takes : l.selection.taken = r.selection.taken := aligned.taken
     have reads : l.selection.read = r.selection.read := aligned.read
-    have rule : l.rule = r.rule := aligned.rule
+    have site : l.site = r.site := aligned.site
     obtain ⟨tailTakes, tailReads, tailKeys⟩ := ih
     have keys : l.key = r.key := by
-      simp only [RuleSyntax.JointFirings.Member.key, rule, takes, reads]
+      simp only [RuleSyntax.JointFirings.Member.key, site, takes, reads]
     exact ⟨congrArg₂ List.append takes tailTakes, congrArg₂ List.append reads tailReads,
       congrArg₂ List.cons keys tailKeys⟩
 
@@ -99,7 +104,8 @@ private theorem enabled_after_reservation {program : Program (Terms (Term signat
 
 variable (rules : Rules signature)
 
-private def seenChoices : List (Finset ℕ) := before.live.sublists.map List.toFinset
+protected def seenChoices : List (Finset ℕ) := before.live.sublists.map List.toFinset
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch (seenChoices)
 
 omit [DecidableEq signature.vars] in
 private theorem listed_seen {seen : Finset ℕ} (contained : seen ⊆ before.state.present) :
@@ -112,26 +118,41 @@ private theorem listed_seen {seen : Finset ℕ} (contained : seen ⊆ before.sta
     exact List.mem_toFinset.mp (before.visible.symm ▸ contained found)
   exact List.mem_map.mpr ⟨kept, List.mem_sublists.mpr List.filter_sublist, same⟩
 
-private def seenWords : ℕ → List (List (Finset ℕ))
+protected def seenWords : ℕ → List (List (Finset ℕ))
   | 0 => [[]]
   | n + 1 => tuples (seenChoices before) (n + 1)
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch (seenWords)
 
 omit [DecidableEq signature.vars] in
-private theorem mem_seenWords (count : ℕ) (seen : List (Finset ℕ)) :
+protected theorem mem_seenWords (count : ℕ) (seen : List (Finset ℕ)) :
     seen ∈ seenWords before count ↔ seen.length = count ∧ ∀ set ∈ seen, set ∈ seenChoices before := by
   cases count with
   | zero => cases seen <;> simp [seenWords]
   | succ count => exact mem_tuples _ _ _
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch (mem_seenWords)
 
 /-- Exhaustive reference search for collect claims. An optimized search
 can propose only the claim determined by the principal solution. -/
+def inventoryAt (rule : RuleSyntax.Rule (Terms (Term signature))) (site : rules.program.Occurrences rule) :
+    List (Request rules.program) :=
+  (portChoices before.live rule.body.take.length rule.body.read.length).attach.flatMap fun ports =>
+    (seenWords before rule.collect.length).attach.map fun seen =>
+      let shape := (portChoices_iff before.live _ _ _ _).mp ports.property
+      let width := ((mem_seenWords before _ _).mp seen.property).1
+      ⟨rule, site, ports.val.1, ports.val.2, seen.val, shape.1.symm, shape.2.1.symm, width.symm⟩
+
+/-- The requests of every site of the program, in order. -/
 def inventory : List (Request rules.program) :=
-  rules.attach.flatMap fun entry =>
-    (portChoices before.live entry.val.body.take.length entry.val.body.read.length).attach.flatMap fun ports =>
-      (seenWords before entry.val.collect.length).attach.map fun seen =>
-        let shape := (portChoices_iff before.live _ _ _ _).mp ports.property
-        let width := ((mem_seenWords before _ _).mp seen.property).1
-        ⟨entry.val, entry.property, ports.val.1, ports.val.2, seen.val, shape.1.symm, shape.2.1.symm, width.symm⟩
+  rules.sites.flatMap fun site =>
+    inventoryAt before rules (rules.program.rule site) (rules.program.occurrence site)
+
+omit [DecidableEq signature.vars] in
+theorem inventoryAt_occurrence (rule : RuleSyntax.Rule (Terms (Term signature)))
+    (site : rules.program.Occurrences rule) :
+    inventoryAt before rules (rules.program.rule site.1) (rules.program.occurrence site.1) =
+      inventoryAt before rules rule site := by
+  obtain ⟨i, rfl⟩ := site
+  rfl
 
 omit [DecidableEq signature.vars] in
 private theorem ports_listed (m : Member signature rules.program) (ready : Ready m)
@@ -155,7 +176,8 @@ private theorem request_listed (m : Member signature rules.program) (ready : Rea
     (collects : ∀ seen ∈ m.seen, seen ⊆ before.state.present) :
     requestOf m ready ∈ inventory before rules := by
   apply List.mem_flatMap.mpr
-  refine ⟨⟨m.rule, m.member⟩, List.mem_attach _ _, ?_⟩
+  refine ⟨m.site, rules.mem_sites m.site, ?_⟩
+  rw [inventoryAt_occurrence before rules m.rule m.occurrence]
   apply List.mem_flatMap.mpr
   refine ⟨⟨_, ports_listed before rules m ready distinct usable⟩, List.mem_attach _ _, ?_⟩
   have seen : m.seen ∈ seenWords before m.rule.collect.length :=
@@ -418,15 +440,16 @@ theorem atWidth_covers_maximal_models (members : List (Member signature rules.pr
     rw [keys]
     exact admitted.2.2 other allowed distinct (fun k tagged => contains k (keys ▸ tagged)) key inside
 
-abbrev Key (signature : LPSignature) := RuleSyntax.Rule (Terms (Term signature)) × List ℕ × List ℕ
+/-- **The key of a request or a member**: its site, its taken rows and its read rows. -/
+abbrev Key (program : Program (Terms (Term signature))) := program.Site × List ℕ × List ℕ
 
-def requestKey {program : Program (Terms (Term signature))} (request : Request program) : Key signature :=
-  (request.rule, request.taken, request.read)
+def requestKey {program : Program (Terms (Term signature))} (request : Request program) : Key program :=
+  (request.member.1, request.taken, request.read)
 
-def keyInventory : List (Key signature) :=
-  rules.flatMap fun rule =>
-    (portChoices before.live rule.body.take.length rule.body.read.length).map
-      fun ports => (rule, ports.1, ports.2)
+def keyInventory : List (Key rules.program) :=
+  rules.sites.flatMap fun site =>
+    (portChoices before.live (rules.program.rule site).body.take.length
+      (rules.program.rule site).body.read.length).map fun ports => (site, ports.1, ports.2)
 
 theorem requestBatch_keys (requests : List (Request rules.program)) :
     (requestBatch before slots requests).members.map RuleSyntax.JointFirings.Member.key =
@@ -456,7 +479,8 @@ theorem distinct_joint_width
     obtain ⟨m, inside, rfl⟩ := List.mem_map.mp here
     have geometry := ports_listed before rules m (admitted.1.2.2.2 m inside)
       ((List.nodup_flatMap.mp admitted.1.2.1).1 m inside) (Bag.enabled_member admitted.2.1 inside)
-    exact List.mem_flatMap.mpr ⟨m.rule, m.member,
+    rw [← m.occurrence.2] at geometry
+    exact List.mem_flatMap.mpr ⟨m.site, rules.mem_sites m.site,
       List.mem_map.mpr ⟨(m.selection.taken, m.selection.read), geometry, rfl⟩⟩
   simpa only [List.length_map] using distinct.length_le_of_subset subset
 
@@ -511,24 +535,26 @@ private theorem joint_test_accepts (requests : List (Request rules.program)) :
       (SymbolicBatch.advanceRequests_exact before slots .joint requests answer _).mpr
         ⟨ready, prepared, licensed, solved, rfl⟩⟩
 
-private def strictSuperset (base trial : List (Key signature)) : Bool :=
-  letI : DecidableEq (Key signature) := (SymbolicComplete.ordered rules).equality
+protected def strictSuperset (base trial : List (Key rules.program)) : Bool :=
+  letI : DecidableEq (Key rules.program) := (SymbolicComplete.ordered rules).equality
   base.all (fun k => decide (k ∈ trial)) && trial.any (fun k => decide (k ∉ base))
+open Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch (strictSuperset)
 
-private theorem strictSuperset_exact (base trial : List (Key signature)) :
+private theorem strictSuperset_exact (base trial : List (Key rules.program)) :
     strictSuperset rules base trial = true ↔ base ⊆ trial ∧ ∃ k ∈ trial, k ∉ base := by
   simp only [strictSuperset, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq]
   exact Iff.rfl
 
-def extensionSeen (base : List (Key signature)) : Bool :=
-  letI : DecidableEq (Key signature) := (SymbolicComplete.ordered rules).equality
+def extensionSeen (base : List (Key rules.program)) : Bool :=
+  letI : DecidableEq (Key rules.program) := (SymbolicComplete.ordered rules).equality
   (List.range ((keyInventory before rules).length + 1)).any fun width =>
     (atWidth before rules width).any fun reqs =>
       let keys := reqs.map requestKey
       (decide keys.Nodup && strictSuperset rules base keys) &&
-        (SymbolicBatch.advanceRequests before slots .joint reqs).isSome
+        -- `advanceRequests` lives in `max v site`; pin `v` so the search stays in the signature's universe.
+        (SymbolicBatch.advanceRequests.{0} before slots .joint reqs).isSome
 
-theorem extensionSeen_exact (base : List (Key signature)) :
+theorem extensionSeen_exact (base : List (Key rules.program)) :
     extensionSeen before slots rules base = true ↔
       ∃ trial : Bag ℕ (ext A) rules.program before.state.frame,
         trial.Admits (act signature) before.state ∧ trial.Distinct ∧
@@ -562,7 +588,7 @@ theorem extensionSeen_exact (base : List (Key signature)) :
     · exact keys ▸ extra
 
 def maximalOK (batch : Bag ℕ (ext (FirstOrder.action signature)) rules.program before.state.frame) : Bool :=
-  letI : DecidableEq (Key signature) := (SymbolicComplete.ordered rules).equality
+  letI : DecidableEq (Key rules.program) := (SymbolicComplete.ordered rules).equality
   let keys := batch.members.map RuleSyntax.JointFirings.Member.key
   decide keys.Nodup &&
     (decide ((keyInventory before rules).length ≤ keys.length) || !(extensionSeen before slots rules keys))

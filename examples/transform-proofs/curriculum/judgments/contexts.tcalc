@@ -1,0 +1,10 @@
+; A context inclusion is pointwise preservation of successful lookups.
+; map checks this at an arbitrary key, with all possible aliases of update keys.
+(theorem extend-context (?x ?a) ((inc (incl ?g ?d)))
+  (incl (ext ?g ?x ?a) (ext ?d ?x ?a))
+  (map (incl (ext ?g ?x ?a) (ext ?d ?x ?a))))
+(theorem weakening () ((ht (typed ?g ?t ?T)) (inc (incl ?g ?d))) (typed ?d ?t ?T)
+  (induct ht
+    (T_Var (entry) (T_Var (map (entry ?d ?ht.x ?T))))
+    (T_App (fn arg) (T_App (ih fn inc) (ih arg inc)))
+    (T_Abs (body) (T_Abs (ih body (extend-context (at ?ht.x ?ht.a) inc))))))

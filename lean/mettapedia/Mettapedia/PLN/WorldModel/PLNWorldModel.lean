@@ -1,2 +1,4 @@
 -- Re-export: import from the canonical location.
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel

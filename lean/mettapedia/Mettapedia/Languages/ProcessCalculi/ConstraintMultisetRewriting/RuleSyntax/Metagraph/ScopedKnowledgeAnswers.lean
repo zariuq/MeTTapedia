@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedConstraintModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedConstraintModels
 
 /-! # Live equality and impossibility at a contextual solver cut
 Inspect the existing solver's most general answer, not the presentation of
 a variable or one chosen ground instance. Asking whether equality is possible
 may need a second, private solver branch. It never tells into the parent.
 A refuted entry problem has no model: it does not authorize either guard. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

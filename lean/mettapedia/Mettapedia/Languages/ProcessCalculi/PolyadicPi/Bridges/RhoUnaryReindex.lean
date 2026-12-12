@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCredit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryCredit
 
 /-!
 # Reindexing concrete unary implementation phases
@@ -10,6 +12,9 @@ all persistent-server phases and allocator phases, not only ordinary
 communication. The laws allow the concrete reply receiver to bind a new
 source name while every unrelated active occurrence keeps its endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
 
 /-!
 # Strong normalization and confluence of simply typed beta
@@ -19,6 +21,8 @@ the two facts on which normalize-and-compare checking rests.
 Together they give unique normal forms (`normalForm_unique`), and joinability
 coincides with equality of normal forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

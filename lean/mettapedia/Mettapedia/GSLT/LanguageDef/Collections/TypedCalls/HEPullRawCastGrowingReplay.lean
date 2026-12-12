@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastSupport
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeSourceCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastSupport
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeSourceCoordinates
 
 /-!
 # A raw cast retains the coordinates of earlier observations
@@ -10,6 +12,8 @@ next pull. Exhaustion can then report those mismatches in order under
 one final map. A completed positive comparison still commits to that
 type's full matching word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

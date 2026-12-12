@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Profiles.Instances
-import Mettapedia.SetTheory.Profiles.AntiFoundationViews
-import Mettapedia.SetTheory.AntiFoundation.Library
+module
+
+public import Mettapedia.SetTheory.Profiles.Instances
+public import Mettapedia.SetTheory.Profiles.AntiFoundationViews
+public import Mettapedia.SetTheory.AntiFoundation.Library
 
 /-!
 # The well-founded bubble
@@ -35,6 +37,8 @@ membership: the sets below which membership is well founded.
 No choice principle is used in this module; the hyperset comparison inherits only `propext`
 and `Quot.sound`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

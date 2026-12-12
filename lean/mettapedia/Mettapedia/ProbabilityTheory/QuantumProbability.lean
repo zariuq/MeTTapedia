@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.QuantumProbability.Basic
-import Mettapedia.ProbabilityTheory.QuantumProbability.BornRule
-import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetection
+module
+
+public import Mettapedia.ProbabilityTheory.QuantumProbability.Basic
+public import Mettapedia.ProbabilityTheory.QuantumProbability.BornRule
+public import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetection
 
 /-!
 # Quantum Probability

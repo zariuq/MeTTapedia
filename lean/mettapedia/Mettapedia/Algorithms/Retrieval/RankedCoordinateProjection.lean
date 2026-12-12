@@ -1,5 +1,8 @@
-import Mettapedia.Algebra.SupportTensor
-import Mathlib.Data.List.Sort
+module
+
+import all Init.Data.List.Sort.Basic
+public import Mettapedia.Algebra.SupportTensor
+public import Mathlib.Data.List.Sort
 
 /-!
 Ranking sparse entries need not materialize names or repack scalar scores.
@@ -11,6 +14,8 @@ an initial rounded addition or assume an IEEE arithmetic identity. Scores
 are ordered values; rejecting nonfinite native scores is a separate gate.
 These are operation correspondence laws, not verification of a native sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

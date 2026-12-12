@@ -1,7 +1,35 @@
-import Mettapedia.Machines.ObserverLicence
-import Mettapedia.Machines.OrderedRead
-import Lean.Util.CollectAxioms
-import Lean.Compiler.Old
+module
+
+public import Mettapedia.Machines.ObserverLicence
+public import Mettapedia.Machines.OrderedRead
+public import Lean.Util.CollectAxioms
+public import Lean.Compiler.Old
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Compiler.Old
+public meta import Lean.Elab.Command
+import all Mettapedia.Machines.ObserverLicence
+import all Mettapedia.Machines.OrderedRead
+import all Mettapedia.Machines.ObserverLicence.AdmissionSoundness
+import all Mettapedia.Machines.ObserverLicence.HEPortfolio
+import all Mettapedia.Machines.ObserverLicence.HEPreferredAnswers
+import all Mettapedia.Machines.ObserverLicence.HEProjection
+import all Mettapedia.Machines.ObserverLicence.HEPublication
+import all Mettapedia.Machines.ObserverLicence.HEWitness
+import all Mettapedia.Machines.ObserverLicence.HEWitnessRuns
+import all Mettapedia.Machines.ObserverLicence.PortfolioBridge
+import all Mettapedia.Machines.ObserverLicence.Presentations
+import all Mettapedia.Machines.ObserverLicence.Table
+import all Mettapedia.Machines.ObserverLicence.WeightedCounts
+import all Mettapedia.Machines.OrderedRead.BinarySeek
+import all Mettapedia.Machines.OrderedRead.ComparisonLowerBound
+import all Mettapedia.Machines.OrderedRead.DenseRankScatter
+import all Mettapedia.Machines.OrderedRead.OrderedDemand
+import all Mettapedia.Machines.OrderedRead.RankTournament
+import all Mettapedia.Machines.OrderedRead.RankTournamentCosts
+import all Mettapedia.Machines.OrderedRead.Sequences
+
+@[expose] public section
 
 /-!
 The kernel declarations are checked separately from Lean's generated partial

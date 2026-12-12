@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport
 
 /-!
 # Sound alphabet bounds of the source-derived term universe
@@ -8,6 +10,9 @@ the universe's typing/scope filter and its independent completeness proof:
 finite saturation can use closure for every carrier member, rather than only
 for a manually selected set of already reached states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.Framework.GeneralFiniteTermUniverse

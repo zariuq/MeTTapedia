@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedTyping
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyedTyping
 
 /-!
 # Reflective-support stability of rho canonicalization
@@ -10,6 +12,9 @@ iterable syntax transformations: canonicalization does not move an opaque
 free parameter out of an ordinary binder on which it depends, and quotation
 seals the surrounding binder support.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
 
@@ -628,10 +633,8 @@ theorem matchesParameterRepresentation_canonicalize
   | simple => exact fun _ => trivial
   | abstractionNamed binderName bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, canonicalize]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;> simp [MatchesParameterRepresentation, canonicalize]
-      case multiLambda arity binders body => cases binders <;> simp
 
 /-- Key-parametric rho canonicalization preserves the authored binder
 representation of a constructor argument at every quote-visible depth. -/
@@ -648,12 +651,10 @@ theorem matchesParameterRepresentation_canonicalizeByAt
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt]
-      case multiLambda arity binders body => cases binders <;> simp
 
 /-- Two-depth keyed rho canonicalization preserves the authored binder
 representation of a constructor argument. -/
@@ -671,12 +672,10 @@ theorem matchesParameterRepresentation_canonicalizeByDepths
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths]
-      case multiLambda arity binders body => cases binders <;> simp
 
 /-- Eliminate the normalized singleton argument spine of rho's quote
 constructor and apply the quote/drop support theorem. -/

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.Driver
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.Driver
 
 /-!
 # The ρ driver read in ρ's language
@@ -14,6 +16,9 @@ substitution. Its reading by steps (`reading`) is the native structure of ρ in 
   process when some equivalent term is `X` applied to arguments of `X`'s parameter types; the parallel constructor's
   test holds of every process, and its formula says that the process splits as a bag, by the singleton law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,11 +133,10 @@ theorem ordinary_iff {rule : GrammarRule} (member : rule ∈ rhoCalc.terms) (not
         (fun quote => notQuote quote.1)] at same
       have canonAdmitted := process_canonicalize admitted
       rw [same] at canonAdmitted
-      obtain ⟨canonTyped, canonObject, canonSealed⟩ := process_iff.mp canonAdmitted
+      obtain ⟨canonTyped, canonObject, canonSealed, metadata⟩ := process_iff.mp canonAdmitted
       obtain ⟨rule', member', label, -, -, partsTyped⟩ := hasType_apply_inversion canonTyped
       have sameRule := rhoCalc_labelDeterministic member' member label.symm
       subst sameRule
-      have metadata := metadata_proc canonTyped canonObject
       have scope := isWellScopedAt_of_binderSafeAt "NQuote" canonSealed
       simp only [isObjectPattern] at canonObject
       simp only [Pattern.hasCanonicalBinderMetadata] at metadata
@@ -157,7 +161,7 @@ theorem parallel_iff {rule : GrammarRule} (shape : rule.bareParams = [.simple "p
     {source : Pattern} (admitted : process source = true) :
     (∃ value : Value FreeTypeContext.empty [] rule, canonicalize source = canonicalize value.val.pattern) ↔
       (referenceStructure relEnv rhoCalc reading).sat Env.closed (.split .hashBag .top .top) source := by
-  obtain ⟨typed, object, sealed⟩ := process_iff.mp admitted
+  obtain ⟨typed, object, sealed, -⟩ := process_iff.mp admitted
   have good : Good FreeTypeContext.empty [] 0 source := ⟨object, typed, sealed⟩
   refine iff_of_true ⟨⟨.collection "ps" .hashBag TypeExpr.proc [source] none shape (.cons typed (.nil _ _)),
     by simpa [ConstructorValue.pattern, isObjectPattern, isObjectPatternList] using object⟩, ?_⟩ ?_

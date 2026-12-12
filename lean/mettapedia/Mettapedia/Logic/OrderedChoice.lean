@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.List.Pairwise
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.List.Pairwise
 
 /-!
 # Ordered choice is Kleisli composition in the early-exit monad
@@ -24,6 +26,8 @@ dispatch is a consequence:
 Controls: two overlapping pure stages do not commute, and a stage that changes the state does not commute with one
 that reads it, so neither condition can be dropped.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

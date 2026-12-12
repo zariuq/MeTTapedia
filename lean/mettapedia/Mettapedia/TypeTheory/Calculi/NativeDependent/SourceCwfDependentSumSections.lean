@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypeFormerTerms
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTypeFormerTerms
 
 /-!
 # Complete generated sums decode to the original witness pairs
@@ -7,6 +9,9 @@ The independently formed generated sum family carries every original sum
 section. Its canonical decoder agrees with the original complete sum
 comparison, through every substituted environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

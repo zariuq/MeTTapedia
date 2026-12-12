@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.Logic.WMMarkov
+module
+
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.Logic.WMMarkov
 
 /-!
 # Finite Hidden Markov Complete-Data Statistics as a WM Bridge
@@ -21,6 +23,8 @@ Negative example:
 * this does not recover hidden-state posteriors from observation sequences
   alone, so it is not a Baum-Welch layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

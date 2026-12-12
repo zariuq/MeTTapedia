@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.Common.Common
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.Common.Common
 
 /-!
 # Multi-Step Reduction for ρ-Calculus
@@ -19,6 +21,8 @@ This is the foundation for the spice calculus (n-step lookahead).
 - Meredith & Radestock (2005): "A Reflective Higher-Order Calculus"
 - Meredith (2026): "How the Agents Got Their Present Moment"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

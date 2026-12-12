@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Instructions
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Machine
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Instructions
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Machine
 
 /-!
 # Instructions of the machine with computed conditions
@@ -8,6 +10,9 @@ Use the same instruction type as the premise machine. A computed question opens 
 current bindings; trying a point uses the same success and retry structure as a premise. The
 instruction leaves the store unchanged, including at the final candidate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

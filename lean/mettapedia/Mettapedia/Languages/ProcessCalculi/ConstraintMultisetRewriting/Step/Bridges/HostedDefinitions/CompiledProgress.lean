@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingCompiled
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingCompiled
 
 /-!
 # Directed normalization survives the complete compiled execution chain
@@ -9,6 +11,9 @@ whole-frontier controller without an additional grounding assumption. This
 does not derive accessibility from answer existence or extend the value
 profile's endpoint to arbitrary normal forms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

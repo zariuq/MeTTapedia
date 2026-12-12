@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.LambdaPiUnion
-import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.LambdaPiUnion
+public import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
 
 /-!
 # Two ways to say that some sorts of a language are closed
@@ -16,6 +18,9 @@ are allowed.  This module relates them.
   modulo in `dkLanguage` (`dkLanguage_lfSorts_from_self`,
   `dkLanguage_lfSorts_not_sortsClosed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

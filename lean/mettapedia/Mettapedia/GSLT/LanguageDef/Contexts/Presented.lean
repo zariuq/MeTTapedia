@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contexts.ContextMorphism
-import Mettapedia.GSLT.LanguageDef.Contexts.SymbolMaps
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
+module
+
+public import Mettapedia.GSLT.Contexts.ContextMorphism
+public import Mettapedia.GSLT.LanguageDef.Contexts.SymbolMaps
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
 
 /-!
 # The contexts of a presented language
@@ -25,6 +27,9 @@ A language definition presents a symmetric multicategory of contexts.
 At the interface of the interacting sort with an empty stage this is the
 behavioural theory that the interactive presentation already has.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

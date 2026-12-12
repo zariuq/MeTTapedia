@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseComparisons
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseComparisons
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWBaseChange
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseComparisons
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWBaseChange
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Closed-code controls on the observed growing family
@@ -143,7 +156,7 @@ source retains the future cyclic member. -/
 def projection := PowerClassPresheafProducts.projection input.family
 
 def cyclicPoint : input.extension.base.Elements :=
-  ⟨later.1, ⟨later.2, PowerClassContextualMaterialization.Growing.futureArgument⟩⟩
+  { obj := later.1, val := ⟨later.2, PowerClassContextualMaterialization.Growing.futureArgument⟩ }
 
 theorem substituted_pi_carrier (point : input.extension.base.Elements) :
     ((ContextualClosedUniverseCodes.decodeFamily Seeds observedSeedModel arrowCoding
@@ -224,3 +237,5 @@ theorem fresh_w_cannot_preserve_all_merged_values :
 end FreshLabels
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseControls
+
+end

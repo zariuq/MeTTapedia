@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCumulativity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
-import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeTypes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCumulativity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
+public import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeTypes
 
 /-!
 # Generated dependent material families of observed operational systems
@@ -18,6 +20,9 @@ encode context indices without claiming a host-context decoder. Native
 predicate classification concerns the same contextual family readout;
 past modal lifting remains a separate operational condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

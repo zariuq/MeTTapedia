@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-! # Sequential association and the empty statement in t-ISA -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

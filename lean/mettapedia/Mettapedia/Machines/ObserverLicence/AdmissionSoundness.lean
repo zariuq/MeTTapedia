@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ObserverLicence.PortfolioBridge
+module
+
+public import Mettapedia.Machines.ObserverLicence.PortfolioBridge
 
 /-!
 # From a classified admission key to the operational host law
@@ -9,6 +11,8 @@ whole-run equivalence. The computed positive-demand admission then inherits
 the existing host-run refinement and actual witness publication. Validated
 zero demand is the separate no-generator-execution case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

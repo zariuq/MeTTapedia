@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLaws
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLaws
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
 
 /-!
 # Soundness of the canonical form with replication
@@ -11,6 +13,9 @@ Every move the canonical form with replication makes is a chain of laws through 
 - `replicate_molecules_equivalent`: a replicated block is its replicated molecules side by side, since a block is
   its molecules side by side (`molecules_equivalent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

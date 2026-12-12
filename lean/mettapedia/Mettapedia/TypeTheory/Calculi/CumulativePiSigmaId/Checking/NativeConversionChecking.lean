@@ -1,8 +1,12 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILRootConversionCode
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeDependencies
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILQualification
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionChecking
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeDependencies
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILQualification
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionChecking
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Native conversion checking at the formation-sensitive admission boundary
@@ -16,6 +20,9 @@ Conversion checking enters typing only alongside an admitted source and an
 independently formed target type. Forward-step checking can additionally use
 the actual MIL preservation theorem. Symmetric conversion is not execution.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

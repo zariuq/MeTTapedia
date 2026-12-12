@@ -1,5 +1,8 @@
-import Mettapedia.Machines.SpaceService
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+module
+
+public import Mettapedia.Machines.SpaceService
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+import all Batteries.Data.Except
 
 /-!
 # Conservative observations over a revisioned native store
@@ -16,6 +19,9 @@ of out-of-band mutation are separate implementation obligations. The MeTTa
 client (`space:observe`, `space:commit`) is checked by trace replay; these laws
 alone are not a proof of its interpreter or filesystem implementation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeStoreTransactions
 

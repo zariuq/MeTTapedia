@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Pack
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Pack
 
 /-!
 # Packs of simple inductive types
@@ -17,6 +19,8 @@ closed field types:
 The numbers are the instance with the constructors `zero`, without fields,
 and `suc`, with one recursive field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalInterpretation
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalInterpretation
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Complete constructor-domain and operational-admission controls
@@ -10,6 +12,9 @@ have concrete discriminating readings. These are constructor-model controls;
 the five-rule compiler is separately checked at its actual generated guest
 and endpoint equations, with no guest numeric execution claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

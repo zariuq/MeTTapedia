@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMDataRegression
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMDataRegression
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

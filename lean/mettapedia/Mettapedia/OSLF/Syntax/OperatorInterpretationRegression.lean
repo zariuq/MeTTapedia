@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphism
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
 
 /-!
 # Ordinary substitution naturality does not suffice for operator composition
@@ -19,6 +21,8 @@ Thus ordinary-substitution compatibility is a valid local law but does not by
 itself license composition of arbitrary binding-argument interpretations.
 No new signature, interpretation record, or recursive translation is defined.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.OperatorInterpretationRegression
 

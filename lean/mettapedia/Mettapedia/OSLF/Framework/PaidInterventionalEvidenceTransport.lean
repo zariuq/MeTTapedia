@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.PaidInterventionalNativeEvidence
+module
+
+public import Mettapedia.OSLF.Framework.PaidInterventionalNativeEvidence
 
 /-!
 # Coherent transport of complete paid witnesses
@@ -9,6 +11,9 @@ families and their comprehension spaces. The dependent sum retains the
 original witness even when the public index map is not injective; its
 universal elimination computes the supplied mapped receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

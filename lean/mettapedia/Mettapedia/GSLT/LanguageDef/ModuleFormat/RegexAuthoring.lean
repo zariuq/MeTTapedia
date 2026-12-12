@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.GSLT.LanguageDef.RegexTheory
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.GSLT.LanguageDef.RegexTheory
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
 
 /-!
 # Regex theory in the shared human authoring notation
@@ -10,6 +12,9 @@ The exact equality below checks every field against the structured theory
 used by the derivative correspondence proofs. A native `.module` frontend
 can reuse these declaration meanings without adding new core primitives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

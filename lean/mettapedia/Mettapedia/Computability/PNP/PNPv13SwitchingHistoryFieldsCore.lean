@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationConcrete
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationConcrete
 
 /-!
 # PNP v13 switching fixed history fields
 
 Fixed history-field certificates, success-determination obstructions, and same-cell failure matching.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.DecayingFastWeightMemory
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.DecayingFastWeightMemory
 
 /-!
 # Differentiable plasticity
@@ -23,6 +25,9 @@ Hebbian rule forgets even under zero activity.
 The results do not prove meta-learning convergence, biological plausibility,
 Oja-rule stability, or any empirical claim in the source.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

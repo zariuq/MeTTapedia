@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Checking
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.ArrowControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Checking
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.ArrowControls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

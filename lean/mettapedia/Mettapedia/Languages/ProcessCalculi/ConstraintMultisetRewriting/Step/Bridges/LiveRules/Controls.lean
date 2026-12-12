@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.OriginCards
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.Readouts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Closure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Exec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.OriginCards
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.Readouts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Closure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Exec
 
 /-!
 # Two actual firings, four held-origin runs, and live-rule boundaries
@@ -13,6 +15,9 @@ Captured knowledge and linear rule consumption are separate candidate
 behaviours; they are not covered by the persistent projection.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -23,17 +28,21 @@ open OneFrame (Terms frames ext)
 open Derived (link)
 open MeTTaCalculus.OccurrenceCommits (fire)
 
-private abbrev X := frames (Closed.action Nat)
-private abbrev E := ext (Closed.action Nat)
-private abbrev Q : Program (Terms Nat) := {link 1 2}
-private abbrev P : Program (Terms Nat) := ∅
-private def labels (_ : Fin 2) : Rule (Terms Nat) := link 1 2
-private def zone (_ : Fin 2) : Unit := ()
+abbrev X := frames (Closed.action Nat)
+abbrev E := ext (Closed.action Nat)
+abbrev Q : Program (Terms Nat) := {link 1 2}
+abbrev P : Program (Terms Nat) := ∅
+def labels (_ : Fin 2) : Rule (Terms Nat) := link 1 2
+def zone (_ : Fin 2) : Unit := ()
 
 def start : State (Terms Nat) Nat := ⟨PUnit.unit, [], {0, 1}, fun _ => 1⟩
 
-def first : Firing Nat E (P ∪ Q) start.frame :=
-  ⟨link 1 2, Or.inr rfl, PUnit.unit, PUnit.unit, ⟨[0], [], [2]⟩, []⟩
+/-- The one site of the link among the rules offered. -/
+abbrev linkSite : (offeredRules P Q).Occurrences (link 1 2) :=
+  Program.ofSetOccurrence (Program.mem_support.mpr (Program.mem_add.mpr (.inr (Program.mem_singleton.mpr rfl))))
+
+def first : Firing Nat E (offeredRules P Q) start.frame :=
+  ⟨link 1 2, linkSite, PUnit.unit, PUnit.unit, ⟨[0], [], [2]⟩, []⟩
 
 theorem first_admitted : first.Admits X start := by
   refine ⟨⟨?_, List.nodup_singleton 0, List.nodup_singleton 2, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
@@ -48,8 +57,8 @@ theorem first_admitted : first.Admits X start := by
     exact ⟨fun _ inside => absurd inside List.not_mem_nil,
       fun _ inside => absurd inside List.not_mem_nil⟩
 
-def second : Firing Nat E (P ∪ Q) (first.result X start).frame :=
-  ⟨link 1 2, Or.inr rfl, PUnit.unit, PUnit.unit, ⟨[1], [], [3]⟩, []⟩
+def second : Firing Nat E (offeredRules P Q) (first.result X start).frame :=
+  ⟨link 1 2, linkSite, PUnit.unit, PUnit.unit, ⟨[1], [], [3]⟩, []⟩
 
 theorem second_admitted : second.Admits X (first.result X start) := by
   refine ⟨⟨?_, List.nodup_singleton 1, List.nodup_singleton 3, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
@@ -69,24 +78,24 @@ def baseExecution : (baseEvents X E (P := P) (Q := Q)).Execution 2 start :=
   ⟨⟨first, first_admitted⟩, ⟨⟨second, second_admitted⟩, PUnit.unit⟩⟩
 
 def baseRun : BaseRuns X E (P := P) (Q := Q) start 2 :=
-  (step X Nat E (P ∪ Q)).toStep.countedExecutionRunEquiv
+  (step X Nat E (offeredRules P Q)).toStep.countedExecutionRunEquiv
     (fun {_} firing => (firing.rule, firing.selection)) start 2 baseExecution
 
 theorem offered_twice : Offers Q (Finset.univ : Finset (Fin 2)) labels := by
   intro rule
   constructor
   · intro member
-    exact ⟨0, Finset.mem_univ _, (Set.mem_singleton_iff.mp member).symm⟩
+    exact ⟨0, Finset.mem_univ _, (Program.mem_singleton.mp member).symm⟩
   · rintro ⟨_, _, same⟩
-    exact Set.mem_singleton_iff.mpr same.symm
+    exact Program.mem_singleton.mpr same.symm
 
 def twoUses (state : State (Terms Nat) Nat)
     (firing : (baseEvents X E (P := P) (Q := Q)).Choice state) :
     Uses X E (ids := Finset.univ) (code := labels) zone state firing ≃ Fin 2 := by
   have same : firing.val.rule = link 1 2 := by
-    rcases firing.val.member with impossible | member
-    · exact (Set.notMem_empty _ impossible).elim
-    · exact Set.mem_singleton_iff.mp member
+    rcases Program.mem_add.mp (mem_offeredRules.mp firing.val.member) with impossible | member
+    · exact (Program.notMem_empty impossible).elim
+    · exact Program.mem_singleton.mp member
   refine (heldUsesEquiv X E zone state firing).trans ?_
   refine ⟨Subtype.val, fun identity => ⟨identity, Finset.mem_univ _, same.symm⟩,
     fun _ => rfl, fun _ => rfl⟩

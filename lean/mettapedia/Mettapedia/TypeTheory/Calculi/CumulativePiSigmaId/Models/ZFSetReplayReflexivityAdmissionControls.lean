@@ -1,5 +1,33 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayIdentityComparisonControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayIdentityComparisonControls
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayIdentityComparisonControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayIdentityComparisonControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Computed reflexivity: exact endpoint-admission boundary
@@ -77,3 +105,5 @@ theorem endpoint_agreement_valid_and_invalid (h : CofinalInaccessibles.{u})
 #print axioms endpoint_agreement_valid_and_invalid
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayReflexivityAdmissionControls
+
+end

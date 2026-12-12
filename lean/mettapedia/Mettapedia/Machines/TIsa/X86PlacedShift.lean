@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
-import Mettapedia.Machines.TIsa.X86Shift
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
+public import Mettapedia.Machines.TIsa.X86Shift
 
 /-! # An immediate shift at a placed instruction boundary -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphism
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # Strict signature maps on equational theories
@@ -14,6 +16,8 @@ The generator obligation does not yet construct translated equation schemas
 over a mapped metavariable signature. That separate construction can discharge
 the obligation here; arbitrary closure preservation is not assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

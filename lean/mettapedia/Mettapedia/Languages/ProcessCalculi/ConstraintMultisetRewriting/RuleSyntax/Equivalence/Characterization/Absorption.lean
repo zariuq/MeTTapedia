@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.AbsorptionBack
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.AbsorptionBack
 
 /-!
 # A program of every positive rule hides how many rows `5` there are: the bound is needed
@@ -27,6 +29,8 @@ by a positive rule of the program making that constant: there is no fresh consta
 states" holds.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization
@@ -41,13 +45,8 @@ open AtOneFrame (Sys Cong Moves fresh_identity extendState_eq_self)
 /-- **A positive program**: every rule of it is positive. -/
 def PositiveProgram (P : Program Tm) : Prop := ∀ r ∈ P, Positive r
 
-theorem positiveProgram_positiveRules : PositiveProgram positiveRules := fun _ positive => positive
-
-/-- A firing whose rule is in another program, as a firing of that program: the same rule, opening,
-selection and seen sets. -/
-def moveFiring {P P' : Program Tm} {a : PUnit.{1}} (f : Firing ℕ E P a) (inside : f.rule ∈ P') :
-    Firing ℕ E P' a :=
-  ⟨f.rule, inside, f.ext, f.opening, f.selection, f.seen⟩
+theorem positiveProgram_positiveRules : PositiveProgram positiveRules := fun _ positive =>
+  Program.mem_ofSet.mp positive
 
 /-- **The candidate**: one program containing every positive rule at both sides, and states equal or
 one row `5` apart. -/
@@ -60,7 +59,7 @@ theorem program_apply (c : Basic Tm ℕ E) (P : Program Tm) (s : State Tm ℕ) :
     P ⊆ (c.apply X (⟨P, s⟩ : Sys)).program := by
   cases c with
   | rows ids label => exact fun _ inside => inside
-  | rules added => exact Set.subset_union_left
+  | rules added => exact Program.subset_add_left
   | tell equations => exact fun _ inside => inside
   | extend extension => exact fun _ inside => inside
 
@@ -98,13 +97,13 @@ theorem absorbing_context_at {P : Program Tm} (sub : positiveRules ⊆ P) {Ss Ts
   · rw [← same]
     refine ⟨1, by rw [Basic.rename_one]; exact applies, ?_⟩
     rw [Basic.rename_one]
-    exact ⟨sub.trans (program_apply c P Ss), rfl, Or.inl rfl⟩
+    exact ⟨fun _ inside => program_apply c P Ss (sub inside), rfl, Or.inl rfl⟩
   · cases c with
     | rows ids label =>
         obtain ⟨π, apart⟩ := exists_perm_avoid Ts.present ids
         exact ⟨π, apart, sub, rfl, Or.inr (Or.inl (oneMore_rows more ids label applies π apart))⟩
     | rules added =>
-        exact ⟨1, Basic.applies_of_ids_empty rfl _, sub.trans Set.subset_union_left, rfl,
+        exact ⟨1, Basic.applies_of_ids_empty rfl _, fun _ inside => Program.subset_add_left (sub inside), rfl,
           Or.inr (Or.inl more)⟩
     | tell equations =>
         exact ⟨1, Basic.applies_of_ids_empty rfl _, sub, rfl,
@@ -119,7 +118,7 @@ theorem absorbing_context_at {P : Program Tm} (sub : positiveRules ⊆ P) {Ss Ts
         obtain ⟨π, apart⟩ := exists_perm_avoid Ts.present ids
         exact ⟨π, apart, sub, rfl, Or.inr (Or.inr (oneMore_rows' more ids label applies π apart))⟩
     | rules added =>
-        exact ⟨1, Basic.applies_of_ids_empty rfl _, sub.trans Set.subset_union_left, rfl,
+        exact ⟨1, Basic.applies_of_ids_empty rfl _, fun _ inside => Program.subset_add_left (sub inside), rfl,
           Or.inr (Or.inr more)⟩
     | tell equations =>
         exact ⟨1, Basic.applies_of_ids_empty rfl _, sub, rfl,
@@ -165,11 +164,12 @@ theorem absorbing_reduces_at {P : Program Tm} (sub : positiveRules ⊆ P) {Ss Ts
     have dNotMade : d ∉ f.selection.made := fun h =>
       freshD (Finset.mem_union_right _ (List.mem_toFinset.mpr h))
     obtain ⟨g, positive, admittedG, static⟩ :=
-      answer_forward (moveFiring f (Set.mem_univ _)) admitted dNotPresent dNotMade
+      answer_forward (f.relocate (Program.ofSetOccurrence (Set.mem_univ _))) admitted dNotPresent dNotMade
     have toT : Cong ⟨P, fiveMore Ss d⟩ ⟨P, Ts⟩ :=
       congruent_of_static P (static_fiveMore more dNotPresent)
+    obtain ⟨j, holds⟩ := sub positive
     obtain ⟨T', movedT, relatedT⟩ :=
-      candidate_congruent.reduces toT (reduces_of_admits (moveFiring g (sub positive)) admittedG)
+      candidate_congruent.reduces toT (reduces_of_admits (g.relocate ⟨j, holds⟩) admittedG)
     have result : Cong ⟨P, f.result X Ss⟩ T' :=
       (congruent_of_static P static).trans relatedT
     have programT : T'.program = P := movedT.1
@@ -182,15 +182,16 @@ theorem absorbing_reduces_at {P : Program Tm} (sub : positiveRules ⊆ P) {Ss Ts
     obtain ⟨programB, g, admittedG, reachedB⟩ := movedB
     have reachedB' : g.result X (fiveMore Ts d) = B'.state := reachedB
     obtain ⟨f', positive, admittedF, static⟩ :=
-      answer_backward freshD (moveFiring g (Set.mem_univ _)) admittedG
+      answer_backward freshD (g.relocate (Program.ofSetOccurrence (Set.mem_univ _))) admittedG
     have shapeB : B' = ⟨P, g.result X (fiveMore Ts d)⟩ := by
       obtain ⟨BP, Bs⟩ := B'
       simp only at programB reachedB'
       rw [programB, reachedB']
     rw [shapeB] at relatedB
-    have result : Cong ⟨P, f.result X Ss⟩ ⟨P, (moveFiring f' (sub positive)).result X Ts⟩ :=
+    obtain ⟨j, holds⟩ := sub positive
+    have result : Cong ⟨P, f.result X Ss⟩ ⟨P, (f'.relocate ⟨j, holds⟩).result X Ts⟩ :=
       relatedB.trans (congruent_of_static P static).symm
-    exact ⟨_, reduces_of_admits (moveFiring f' (sub positive)) admittedF, _, _, result, self _ sub,
+    exact ⟨_, reduces_of_admits (f'.relocate ⟨j, holds⟩) admittedF, _, _, result, self _ sub,
       Congruent.refl _⟩
 
 /-- **Moves of the candidate are answered up to the congruence.** -/
@@ -241,7 +242,7 @@ theorem positive_rules_absorb : Cong ⟨positiveRules, oneFive⟩ ⟨positiveRul
 
 /-- **Beside the program of every rule, one row `5` and two rows `5` are congruent.** -/
 theorem every_rule_absorbs : Cong ⟨everyRule, oneFive⟩ ⟨everyRule, twoFives⟩ :=
-  absorbing_congruent ⟨Set.subset_univ _, rfl, Or.inr (Or.inl oneMore_fives)⟩
+  absorbing_congruent ⟨fun r _ => Program.mem_ofSet.mpr (Set.mem_univ r), rfl, Or.inr (Or.inl oneMore_fives)⟩
 
 /-- They are not statically equivalent. -/
 theorem not_static_fives : ¬ Static oneFive twoFives := by
@@ -260,7 +261,8 @@ theorem not_bounded_positiveRules : ¬ Bounded positiveRules := by
 
 /-- **The program of every rule mentions every constant.** -/
 theorem not_bounded_everyRule : ¬ Bounded everyRule := fun bounded =>
-  not_bounded_positiveRules (let ⟨B, bound⟩ := bounded; ⟨B, fun r _ => bound r (Set.mem_univ r)⟩)
+  not_bounded_positiveRules
+    (let ⟨B, bound⟩ := bounded; ⟨B, fun r _ => bound r (Program.mem_ofSet.mpr (Set.mem_univ r))⟩)
 
 /-- **The bound is needed, even for positive programs**: without it, congruent systems need not have
 statically equivalent states, and congruence of states beside one positive program is not the static

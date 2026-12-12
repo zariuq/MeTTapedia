@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLBindingGenesis
-import Mettapedia.Logic.TierZero.SharedPayload
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLBindingGenesis
+public import Mettapedia.Logic.TierZero.SharedPayload
 
 /-! Addressed symbol provenance for the binding and theory-genesis graph.
 The wire carries recursively defined HOL constants and type operators as
 atom/pair graphs. Only scalar constructor labels, names, ordered addresses
 and origin labels appear in the typed instruction stream. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open Mettapedia.OSLF.Binding.WireCodec
@@ -16,7 +21,7 @@ inductive Tag where
   | bound (owner : Nat)
   | app | abs | weaken | beta | termMap | typeMap | inst | instType
 
-private def fields : HOLSyntaxArena.Head → Tag × Option Data
+def fields : HOLSyntaxArena.Head → Tag × Option Data
   | .tyVar n => (.tyVar,some (nameCodec.put n))
   | .opSymbol o => (.opSymbol,some (typeOpCodec.put o))
   | .constSymbol c => (.constSymbol,some (constantCodec.put c))

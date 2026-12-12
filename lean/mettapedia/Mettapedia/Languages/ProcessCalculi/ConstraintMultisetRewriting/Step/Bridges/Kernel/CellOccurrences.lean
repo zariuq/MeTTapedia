@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CheckedCells
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CheckedCells
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Checked cell updates with real occurrence effects
@@ -18,6 +20,9 @@ This is the ground machine-word fragment: it has no symbolic unknowns or
 logical constraints. Its word values and control counter remain in the state
 and its readout. It is not the general symbolic kernel's knowledge model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -137,9 +142,9 @@ theorem present_result {edges : List (Edge Key)} (state : State Key) (firing : F
     change key ∈ state.keys at key_mem
     rw [occurrence_result]
     by_cases written : key ∈ firing.edge.recipe.writes
-    · rw [if_pos written]
+    · rw [ite_eq_left written]
       exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨key, written, rfl⟩)
-    · rw [if_neg written]
+    · rw [ite_eq_right written]
       apply Finset.mem_union_left
       refine Finset.mem_sdiff.mpr ⟨Finset.mem_image.mpr ⟨key, key_mem, rfl⟩, ?_⟩
       rintro old
@@ -152,10 +157,10 @@ theorem present_result {edges : List (Edge Key)} (state : State Key) (firing : F
       have absent : key ∉ firing.edge.recipe.writes :=
         fun written => untouched (Finset.mem_image.mpr ⟨key, written, rfl⟩)
       refine Finset.mem_image.mpr ⟨key, key_mem, ?_⟩
-      rw [occurrence_result, if_neg absent]
+      rw [occurrence_result, ite_eq_right absent]
     · obtain ⟨key, written, rfl⟩ := Finset.mem_image.mp made
       refine Finset.mem_image.mpr ⟨key, support (Finset.mem_union_left _ written), ?_⟩
-      rw [occurrence_result, if_pos written]
+      rw [occurrence_result, ite_eq_left written]
 
 /-- Closed machine cells have equality as conversion and no unknowns.
 The term carrier is the actual nontrivial cell payload type. -/

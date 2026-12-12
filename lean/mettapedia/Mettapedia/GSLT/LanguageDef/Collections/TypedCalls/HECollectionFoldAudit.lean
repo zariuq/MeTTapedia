@@ -1,8 +1,12 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldControls
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldControls
 
 /-! Principal checks for the source-level collection fold body. The full
 collapse source ingress and native lowering are separate obligations. -/
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

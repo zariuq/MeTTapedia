@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
 
 /-! Literal dispatch's actual binding compiler succeeds in every language
 with the authored O0 grammar and sorts, including prepared provider epochs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

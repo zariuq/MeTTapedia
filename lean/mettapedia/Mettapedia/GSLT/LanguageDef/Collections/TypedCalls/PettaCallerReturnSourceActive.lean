@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceInvocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceInvocation
 
 /-! Source scopes preserve active or suspended typed return obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

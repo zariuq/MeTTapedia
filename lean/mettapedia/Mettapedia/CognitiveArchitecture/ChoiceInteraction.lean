@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.ContingentChoicePolicy
-import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
+module
+
+public import Mettapedia.Ethics.ContingentChoicePolicy
+public import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
 
 /-! # The indexed interaction protocol of contingent choices
 
@@ -10,6 +12,9 @@ budget and the posterior information cell. A committed result retains the
 cell that licenses it. The environment supplies a reply; the resolver
 selects a command. Both become part of the proof-relevant GSLT event.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.ChoiceInteraction
 open Mettapedia.Ethics.ContingentChoice

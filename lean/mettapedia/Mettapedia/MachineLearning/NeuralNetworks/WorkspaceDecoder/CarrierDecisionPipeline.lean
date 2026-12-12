@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedChildInitialization
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedChildInitialization
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
 
 /-!
 # Carrier decision and policy-readout pipeline
@@ -17,6 +19,8 @@ embedding, or bias can create legal support. A source checker separately pins
 the concrete Python expressions. Binary32 primitives and trained parameters
 remain separate replay obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

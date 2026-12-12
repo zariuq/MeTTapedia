@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.OrderedMixedPositionCoverage
+module
+
+public import Mettapedia.Logic.HOL.OrderedMixedPositionCoverage
 
 /-!
 # Reusable transfer from a canonical position plan to original activity
@@ -7,6 +9,9 @@ The source guard and retained count/label equations establish one universally
 quantified transfer theorem. Arithmetic region proofs can then be supplied
 independently without duplicating the source constructor encoding in them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

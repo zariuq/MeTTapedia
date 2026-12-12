@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FundedNuAssays
-import Mettapedia.OSLF.Framework.AssayRevisionMetric
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuAssays
+public import Mettapedia.OSLF.Framework.AssayRevisionMetric
 
 /-!
 # Revision locality for genuine greatest-fixed-point approximations
@@ -14,6 +16,9 @@ state stabilization bound they also retain the original hypothesis predicate.
 The converse is deliberately absent: equal limit predicates can have different
 approximation sequences. Prices and occurrence receipts remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

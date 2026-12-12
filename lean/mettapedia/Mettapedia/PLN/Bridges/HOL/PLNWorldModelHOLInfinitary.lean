@@ -1,3 +1,5 @@
+module
+
 /-!
 # Retired Legacy HOL Infinitary Name
 

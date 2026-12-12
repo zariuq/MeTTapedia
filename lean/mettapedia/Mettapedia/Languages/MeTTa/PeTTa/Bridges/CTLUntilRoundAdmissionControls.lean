@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmission
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRoundControls
 
 /-!
 Uniform admission of the actual mixed-store round, independently of its
@@ -7,6 +11,9 @@ execution outcome. Zero copy capacity permits suspension, not reference
 handoff. A retained caller tail and duplicate guard declarations lie outside
 the whole-leaf admission profile and remain visible to source execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

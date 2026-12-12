@@ -1,8 +1,23 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRControllerSource
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-! The CHR package port is ordinary MeTTa over the refined controller. It
 reads controller states to record the identifier given to each posted seed
 and to expose terminal outcomes; it constructs no controller state. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

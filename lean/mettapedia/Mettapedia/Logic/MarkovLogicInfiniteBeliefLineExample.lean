@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicInfiniteExistence
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteExistence
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 
 /-!
 # Infinite Belief-Line MLN Example
@@ -25,6 +27,9 @@ specification-determined WM query strength for every finite query.
 **Negative example.**  `w = log 3 ≈ 1.1`.  Budget exceeds 1.  Existence still
 holds, but the proved uniqueness theorem does not apply.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteBeliefLineExample
 

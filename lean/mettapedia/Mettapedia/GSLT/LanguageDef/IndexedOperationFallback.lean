@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedOperationPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedOperationPrograms
 
 /-! # Choosing written or registered interfaces for the indexed backends
 
@@ -7,6 +9,9 @@ optional fallback supplies a checked default only for an exact registered
 direct core whose source contains no operation rows. A result retains both
 the origin and the effective module whose signature was checked.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -31,10 +36,10 @@ structure Selection where
 
 def Selection.operations (s : Selection) : List Operation := s.effectiveSource.operationRows
 
-private def defaultFor (m : ModuleSource.Module) :=
+def defaultFor (m : ModuleSource.Module) :=
   (select m).bind fun s => (identify s.core).map (fun b => (InterfaceOrigin.registered,b.annotated))
 
-private def interfaceFor (policy : InterfacePolicy) (m : ModuleSource.Module) :
+def interfaceFor (policy : InterfacePolicy) (m : ModuleSource.Module) :
     Option (InterfaceOrigin × ModuleSource.Module) :=
   match policy with
   | .strict => some (.authored,m)

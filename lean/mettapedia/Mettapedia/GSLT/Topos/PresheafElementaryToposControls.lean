@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafElementaryToposAction
-import Mettapedia.GSLT.Topos.PresheafTheoryActionControls
+module
+
+public import Mettapedia.GSLT.Topos.PresheafElementaryToposAction
+public import Mettapedia.GSLT.Topos.PresheafTheoryActionControls
 
 /-!
 # Geometric presheaf action and its observation boundaries
@@ -13,6 +15,8 @@ representable readout through the complete new action. The constructed
 classifier distinguishes a proper predicate from truth, while a qualified
 theory map still fails to preserve predicate implication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

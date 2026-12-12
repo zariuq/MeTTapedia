@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaLineageSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaLineageSafety
 
 /-!
 # Fixed-head structure for executable-schema lineage
@@ -8,6 +10,9 @@ module separates the latter from inventory membership so large compiler
 inventories can establish their initial authorization structurally rather than
 by one monolithic membership reduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

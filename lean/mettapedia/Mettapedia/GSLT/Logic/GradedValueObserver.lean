@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.Constructive.DepthBound
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.DepthBound
 
 /-!
 # Exact-value modal observations for a presented graded system
@@ -14,6 +16,8 @@ formula language; interpreting the exact-value atoms back gives the converse
 bisimulation comparison. Neither interpretation is assumed by the graded
 system, and the exact-value atomic carrier need not be finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BehavioralEquationDescent
+module
+
+public import Mettapedia.OSLF.Syntax.BehavioralEquationDescent
 
 /-!
 # A genuine binder and an independently computed quotient coalgebra
@@ -9,6 +11,9 @@ Moving a prefix across that binder preserves complete successor classes.
 The quotient is proper: a prefix remains distinguishable from an inert term.
 An equation identifying those two has no descended coalgebra for this law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

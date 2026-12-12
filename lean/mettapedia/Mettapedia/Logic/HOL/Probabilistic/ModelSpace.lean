@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.MeasurableSpace.Defs
-import Mettapedia.Logic.HOL.Semantics.Satisfaction
+module
+
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mettapedia.Logic.HOL.Semantics.Satisfaction
 
 /-!
 # Indexed Model Spaces for Probabilistic HOL
@@ -16,6 +18,8 @@ layer inspired by Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor,
 *Logical Induction*, arXiv:1609.03543v5 (2020), while remaining strictly
 separate from that layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Probabilistic
 

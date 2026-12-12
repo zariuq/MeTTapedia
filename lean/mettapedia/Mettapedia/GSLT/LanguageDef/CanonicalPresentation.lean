@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # The canonical presentation of a language
@@ -16,6 +18,9 @@ Where the reader attaches none, the condition holds of every instance: the captu
 binder the other orientation would have to exclude. An equation written by hand with such a condition and no
 declaration loses the condition with the names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

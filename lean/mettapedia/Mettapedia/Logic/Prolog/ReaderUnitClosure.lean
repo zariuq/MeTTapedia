@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderUnit
+module
+
+public import Mettapedia.Logic.Prolog.ReaderUnit
 
 /-!
 # Finite source-unit dependency closure
@@ -14,6 +16,9 @@ indicators.  Import selectors, private visibility, declarations,
 initializations, and external dependencies remain recorded, so this result is
 not an execution-readiness certificate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderUnitClosure
 
@@ -48,17 +53,17 @@ inductive Error (key epsilon rho : Type) where
   | resolve (request : ReaderUnit.Import) (error : rho)
   | exhaustedInputMeasure
 
-private structure Pending (key : Type) where
+structure Pending (key : Type) where
   key : key
   source : String
 
-private structure State (key : Type) where
+structure State (key : Type) where
   pending : List (Pending key)
   seen : List key
   reversedUnits : List (NamedUnit key)
   reversedExternal : List (External key)
 
-private def resolveImport (resolver : Resolver key rho)
+def resolveImport (resolver : Resolver key rho)
     (request : ReaderUnit.Import) :
     Except (Error key epsilon rho)
       (List (Pending key) × List (External key)) := do
@@ -68,7 +73,7 @@ private def resolveImport (resolver : Resolver key rho)
     | .source key source => (sources ++ [{ key, source }], external)
     | .external key => (sources, external ++ [{ key, request }])) ([], []))
 
-private def resolveImports (resolver : Resolver key rho) :
+def resolveImports (resolver : Resolver key rho) :
     List ReaderUnit.Import ->
       Except (Error key epsilon rho)
         (List (Pending key) × List (External key))
@@ -79,7 +84,7 @@ private def resolveImports (resolver : Resolver key rho) :
       let (laterSources, laterExternal) <- resolveImports resolver rest
       pure (currentSources ++ laterSources, currentExternal ++ laterExternal)
 
-private def loop [DecidableEq key]
+def loop [DecidableEq key]
     (effect : ReaderLoader.Effect epsilon)
     (operators : ReaderOperator.Table) (resolver : Resolver key rho) :
     Nat -> State key -> Except (Error key epsilon rho) (Closure key)
@@ -138,13 +143,13 @@ structure FlatLink (key : Type) where
   declarations : List (key × SourceSignature.Goal)
   pendingGoals : List (key × SourceSignature.Goal)
 
-private structure LinkState (key : Type) where
+structure LinkState (key : Type) where
   program : SourceSignature.Program
   symbols : List SourceSignature.PredicateIndicator
   reversedDeclarations : List (key × SourceSignature.Goal)
   reversedPendingGoals : List (key × SourceSignature.Goal)
 
-private def linkAux : List (NamedUnit key) -> LinkState key ->
+def linkAux : List (NamedUnit key) -> LinkState key ->
     Except LinkError (LinkState key)
   | [], state => .ok state
   | named :: rest, state =>

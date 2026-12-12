@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientLaws
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatIdentitySampleKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelCoefficientLaws
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatIdentitySampleKernelObstruction
 
 /-!
 # Identity-Anchor Sample-Kernel Specialization of the General Linear Shift-Kernel Obstruction
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatIdentitySampleK
 This file shows that the newer general finite shift-kernel shell subsumes the
 older identity-anchor sampled-kernel sum law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

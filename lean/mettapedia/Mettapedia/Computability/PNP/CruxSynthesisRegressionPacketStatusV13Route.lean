@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
-import Mettapedia.Computability.PNP.CruxKpolyCanonicalZABERMRouteCoverage
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
+public import Mettapedia.Computability.PNP.CruxKpolyCanonicalZABERMRouteCoverage
 
 /-!
 # Regression checks for V13 route coverage in the PNP crux packet
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.CruxKpolyCanonicalZABERMRouteCoverage
 Canonical ZAB ERM and V13 route-coverage wrappers extracted from the historical
 packet-status regression module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

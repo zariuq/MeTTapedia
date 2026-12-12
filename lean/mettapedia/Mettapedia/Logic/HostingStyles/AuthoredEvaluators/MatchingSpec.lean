@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.AuthoredEvaluator
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.AuthoredEvaluator
 
 /-!
 # What the matching evaluator computes, equation by equation
@@ -26,6 +28,9 @@ functions, one equation for each case.
   a list of inputs, and the matching evaluator in terms of it
   (`matchingEvaluator_apply`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

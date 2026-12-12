@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualitySemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualitySemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialSemantics
 
 /-!
 # The predicate-equality operation in the four material interpretations
@@ -11,6 +13,9 @@ interpretation over the original six-operation signature. The four carriers
 retain their distinct membership relations. Proof-term denotation and native
 identity policies are separate from this operation-value comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.SetOperationPredicateSemantics

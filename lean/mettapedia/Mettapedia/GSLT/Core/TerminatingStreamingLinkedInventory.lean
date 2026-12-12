@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LinkedInventoryLoader
-import Mettapedia.GSLT.Core.TerminatingStreamingRowEmission
+module
+
+public import Mettapedia.GSLT.Core.LinkedInventoryLoader
+public import Mettapedia.GSLT.Core.TerminatingStreamingRowEmission
 
 /-!
 # Linked-inventory emission for terminating streaming GSLTs
@@ -13,6 +15,9 @@ This is a data-transform boundary, not a claim that the stream classifier and
 the downstream loader have the same state space. Their operational paths stay
 separate and are joined only through the inspectable finite artifact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

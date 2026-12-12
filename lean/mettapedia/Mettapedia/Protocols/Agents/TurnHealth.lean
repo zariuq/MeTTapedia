@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A model turn's owned outcome, and the pacing of a failed turn
@@ -30,6 +32,8 @@ Counterexamples:
 This is an abstract contract, not a refinement proof of
 `src/turn_health_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

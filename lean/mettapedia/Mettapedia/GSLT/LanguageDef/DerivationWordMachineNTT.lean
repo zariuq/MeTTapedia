@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # OSLF and native-type gates for the derivation-word machine
@@ -13,6 +15,9 @@ presentation.  The closed missing-finish transition gives a non-vacuous
 operational witness without assuming any particular calculus service or
 record decoder implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

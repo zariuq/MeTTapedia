@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DemandRunner
+module
+
+public import Mettapedia.GSLT.Compilation.DemandRunner
 
 /-!
 # Termination of emitted demand programs
@@ -7,6 +9,9 @@ Each emitted read rule makes at most one external lookup. A finite
 reachable table therefore bounds all the calls that have to report
 exhaustion, even when the external relation as a whole is infinite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

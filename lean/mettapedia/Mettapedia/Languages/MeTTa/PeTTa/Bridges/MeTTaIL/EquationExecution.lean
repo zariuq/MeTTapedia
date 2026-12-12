@@ -1,8 +1,29 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecutionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderEquationCompilation
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecutionProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecutionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderEquationCompilation
+import all Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderEquationCompilation
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # PeTTa execution of retained authored-equation witnesses
 
@@ -11,6 +32,9 @@ relation-premise fold with equation and query occurrence identities. Source
 declarations have exact first-order admission separately from this matching
 projection; no authored equation is inserted into the directed rewrite list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,19 +73,19 @@ def equationTerm (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (
 def equationsTerm (contexts : Mettapedia.OSLF.MeTTaIL.Syntax.Equation → Term) (plans : List RulePlan) : Term :=
   encodeList (equationTerm contexts) plans
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
-private abbrev tracesValue (traces : List (List Nat × Bindings)) : Atom := encoded (tracesTerm traces)
-private abbrev rowsValue (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Atom :=
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
+abbrev tracesValue (traces : List (List Nat × Bindings)) : Atom := encoded (tracesTerm traces)
+abbrev rowsValue (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Atom :=
   encoded (providerRowsTerm rows)
-private abbrev premisesValue (plans : List PremisePlan) : Atom := encoded (premisesTerm plans)
+abbrev premisesValue (plans : List PremisePlan) : Atom := encoded (premisesTerm plans)
 private abbrev resultsValue (results : List Bindings) : Atom := encoded (bindingResultsTerm results)
 
-private abbrev variablePremisesValue (plans : List VariablePremisePlan) : Atom :=
+abbrev variablePremisesValue (plans : List VariablePremisePlan) : Atom :=
   encoded (RelationPremiseExecution.variablePremisesTerm plans)
 
 /-- A source-shape specialization of the existing canonical trace fold. -/

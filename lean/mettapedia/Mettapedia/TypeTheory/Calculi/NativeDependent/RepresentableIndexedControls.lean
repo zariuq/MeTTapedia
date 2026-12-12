@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedTerms
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedTerms
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Complete bounded witnesses and an empty indexed fibre
@@ -10,6 +12,9 @@ of Fin (n + 1). Different bounded witnesses over one index remain distinct.
 A separate successor map has no witness over zero and a witness over twelve.
 These are native dependent calculations, without compiled numeral execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

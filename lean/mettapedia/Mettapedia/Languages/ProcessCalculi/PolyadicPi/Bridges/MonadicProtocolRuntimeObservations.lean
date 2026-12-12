@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservationSubjects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservationSubjects
 
 /-!
 # Public listeners in the mixed tuple runtime
@@ -9,6 +11,9 @@ an original source listener, of unary or binary arity. Offered callback waiters
 and committed field listeners have private subjects. The two enclosing name
 telescopes and all static endpoint equations preserve this observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

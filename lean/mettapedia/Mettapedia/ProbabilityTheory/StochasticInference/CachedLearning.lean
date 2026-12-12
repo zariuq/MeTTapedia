@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
-import Mettapedia.ProbabilityTheory.StochasticInference.Propagation
-import Mettapedia.ProbabilityTheory.StochasticInference.RowStatistics
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+public import Mettapedia.ProbabilityTheory.StochasticInference.Propagation
+public import Mettapedia.ProbabilityTheory.StochasticInference.RowStatistics
 
 /-!
 # Exact statistics and mixture learning from retained factors
@@ -10,6 +12,9 @@ Keeping a binary latent coordinate yields the two observation likelihoods
 needed to fit its mixing probability across independent cases with fixed
 emission models. A scope-preserving edit reuses the existing factor plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

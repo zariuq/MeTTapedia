@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Composable semantic observers for typed graph decoding
@@ -13,6 +15,8 @@ The final counterexample records an important boundary.  Separate
 no-dead-end arguments for two masks do not imply that their intersection has
 a completion; their witnesses may be incompatible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -155,11 +159,11 @@ theorem conjunction_hasCompletion_iff_jointlyCompletable
       JointlyCompletable left right pre := by
   rfl
 
-private def acceptsFalse : List Bool → Prop
+def acceptsFalse : List Bool → Prop
   | [false] => True
   | _ => False
 
-private def acceptsTrue : List Bool → Prop
+def acceptsTrue : List Bool → Prop
   | [true] => True
   | _ => False
 

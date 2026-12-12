@@ -1,5 +1,7 @@
-import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Spaces: when equal content means interchangeable, and when it cannot
@@ -36,6 +38,8 @@ the licence, and copy-on-write is what restores it.
 The forcing theorem is stated over abstract update laws, not over the
 particular update defined here, so it applies to any store satisfying them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.SpaceExtensionality
 

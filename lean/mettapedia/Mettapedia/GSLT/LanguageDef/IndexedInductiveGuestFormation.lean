@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-!
 # Checked formation of every generated indexed computation row
@@ -16,6 +18,9 @@ These formed endpoints do not alone grant a declared computation rule authority.
 An empty inventory checks vacuously; formation of the family and eliminator
 declarations remains a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

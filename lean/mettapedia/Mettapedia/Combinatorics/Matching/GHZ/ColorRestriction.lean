@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.GHZ.OfficialDefinitions
+module
+
+public import Mettapedia.Combinatorics.Matching.GHZ.OfficialDefinitions
 
 /-!
 # Color restriction for ordered perfect-matching equations
@@ -6,6 +8,8 @@ import Mettapedia.Combinatorics.Matching.GHZ.OfficialDefinitions
 A witness restricts along an injection of color types. Nonexistence is therefore
 monotone upward in the number of colors, at every vertex count.
 -/
+
+@[expose] public section
 
 namespace MonochromaticQuantumGraph
 

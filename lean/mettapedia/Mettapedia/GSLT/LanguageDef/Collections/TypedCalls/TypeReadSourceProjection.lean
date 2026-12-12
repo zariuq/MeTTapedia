@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeCapture
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeCapture
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
 
 /-!
 # The typing packet determines actual scoped inference
@@ -14,6 +16,9 @@ to be immutable.
 These are source representation laws. Native opaque-header classification,
 index coverage and compressed dependency tokens require their own codecs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.FiniteSearchCertificate
-import Mettapedia.Algorithms.OnlineBulkSwitch
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.GSLT.Core.FiniteSearchCertificate
+public import Mettapedia.Algorithms.OnlineBulkSwitch
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Source-operation ledgers for selective and bulk execution
@@ -14,6 +16,8 @@ qualified pure bulk traversal can avoid the per-quantum agenda overhead while
 performing the same source work. This does not assert that every runtime bulk
 mode avoids those operations or that arbitrary host services can be folded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

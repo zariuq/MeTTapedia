@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Razor
-import Mathlib.Data.Set.Card
+module
+
+public import Mettapedia.Enactive.Razor
+public import Mathlib.Data.Set.Card
 
 /-!
 # Abstraction, semantic compression, and complexity confounding
@@ -26,6 +28,8 @@ and greater weakness can agree, which is the mathematical content needed for
 the claimed confounding possibility.  The independent disagreement canary in
 `Enactive.Razor` proves that the correlation is not universal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

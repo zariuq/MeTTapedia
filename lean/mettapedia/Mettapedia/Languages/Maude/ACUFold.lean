@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Maude.Semantics
-import Mettapedia.Languages.Maude.DecidableEquality
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.Maude.Semantics
+public import Mettapedia.Languages.Maude.DecidableEquality
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.List.Nodup
 
 /-! Typed fold presentations of one declared ACU operation. The certificate
 names the actual operator and its complete identity term. Folding retains
@@ -9,6 +11,8 @@ multiplicity; permutation is licensed by commutativity. These results use
 the source equation relation and do not replace a module's E-normalization,
 coherence certificate or native matcher correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

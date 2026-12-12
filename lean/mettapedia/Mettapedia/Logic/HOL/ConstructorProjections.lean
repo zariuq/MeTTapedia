@@ -1,4 +1,7 @@
-import Mettapedia.Logic.HOL.SelectionProofs
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.SelectionProofs
 
 /-!
 # Selected projections of a three-argument constructor
@@ -9,6 +12,9 @@ be determined by its image. Choice then constructs projections with proved
 computation equations. Values outside the constructor image have no specified
 projection behavior.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -129,17 +135,8 @@ def thirdProjection (selection : Term Const Γ (SelectionProofs.Selection third)
 
 variable {Δ : List (Formula Const Γ)}
 
-private theorem subst_vars {τ : Ty Base} (term : Term Const Γ τ) :
+theorem subst_vars {τ : Ty Base} (term : Term Const Γ τ) :
     subst (fun {σ} (index : Var Γ σ) => Term.var index) term = term := subst_id term
-
-private theorem subst_drop_shift {α τ : Ty Base} (value : Term Const Γ α) (term : Term Const Γ τ) :
-    subst (Subst.comp (Subst.single value) (fun index => Term.var (.vs index))) term = term := by
-  have identity : (Subst.comp (Subst.single value) (fun index => Term.var (.vs index)) : Subst Const Γ Γ) =
-      (fun {τ} (index : Var Γ τ) => Term.var index) := by
-    funext type index
-    rfl
-  rw [identity]
-  exact subst_id term
 
 def specialize (constructor : Term Const Γ (Constructor first second third carrier))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)

@@ -62,8 +62,12 @@ and a non-interference theorem.
 - C. McBride, *The Derivative of a Regular Type is its Type of One-Hole Contexts*,
   2001.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
 
 /-!
 # The structural quotient asks nothing of the guards
@@ -15,6 +17,8 @@ terms are proofs; they do not decide which proofs are equal.
 * `System.eqv_iff_readout_of_typed`: so proofs from the same atoms are, whatever knowledge each
   starts from.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

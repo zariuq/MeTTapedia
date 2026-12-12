@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeResumptionRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExitRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeResumptionRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExitRenaming
 
 /-!
 # Freshening the checked child and reading back the actual range word
@@ -9,6 +11,8 @@ The checked child extends the existing map once. The return through
 the native and saved scopes uses that same map for every exposure,
 every private fill, and the final marked pair of value and frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

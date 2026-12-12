@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
 
 /-!
 # The gradual guarantee for candidate execution plans (model level)
@@ -21,6 +23,9 @@ remaining obligation for calling candidate's Need layer a gradual type theory
 in the sense of New–Licata–Ahmed, and it is recorded as such in the
 research-spec draft rather than assumed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GradualGuarantee
 

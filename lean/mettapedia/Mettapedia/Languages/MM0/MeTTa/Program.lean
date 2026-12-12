@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.StdLib
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLib
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # The pinned MM0 MeTTa program
@@ -12,6 +14,8 @@ inputs; quotation fails if a digest differs from this qualified version.
 The source-reader boundary is the one declared by ProgramQuotation. Program
 execution and its MM0 agreement are separate theorems about this data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

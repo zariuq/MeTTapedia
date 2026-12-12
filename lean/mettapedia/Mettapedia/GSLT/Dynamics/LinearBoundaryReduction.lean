@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Exact elimination of an internal linear component
@@ -17,6 +19,8 @@ prove invertibility for an arbitrary graph, a dynamic transfer-function law,
 or a reduction of general nonlinear programs. A singular-block control shows
 why a single response function is not always an adequate boundary object.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

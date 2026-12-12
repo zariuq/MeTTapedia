@@ -1,10 +1,28 @@
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
-import Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
-import Mettapedia.Languages.Metamath.MM2SourceEventTransformation
-import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+module
 
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+import all Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public import Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
+import all Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
+public import Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+import all Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+public import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+import all Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+import all Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Occurrence-indexed action-kind dispatch for Metamath source deltas
 
@@ -14,6 +32,9 @@ which of those two rules may be activated at an explicit action occurrence.
 It therefore supplies a finite, order-preserving dispatch input without
 turning a source row into executable code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,22 +131,22 @@ def admittedSourceActionPlanActionKindRows {owner : Atom}
 
 /-! ## Verifier-owned finite action dispatch -/
 
-private def sourceActionKindDispatchLocation : Atom :=
+def sourceActionKindDispatchLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-source-action-kind-dispatch"]
 
-private def sourceActionKindDispatchSelfTemplate : Atom :=
+def sourceActionKindDispatchSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceActionKindDispatchLocation,
       .var "source-action-kind-dispatch-input",
       .var "source-action-kind-dispatch-output"]
 
-private def sourceActionRunningTemplate : Atom :=
+def sourceActionRunningTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-running", .var "source", .var "position",
       .var "next-position", .var "statement", .var "dispatch-input",
       .var "dispatch-output", .var "action-position", .var "action-count"]
 
-private def sourceActionKindRowTemplate : Atom :=
+def sourceActionKindRowTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-kind",
       .expression [.symbol "mm-source-action-owner", .var "source",
@@ -137,18 +158,18 @@ executable handler. -/
 def sourceActionKindHandlerRow (kind rule : Atom) : Atom :=
   .expression [.symbol "mm-internal-source-action-kind-rule", kind, rule]
 
-private def sourceActionKindHandlerTemplate : Atom :=
+def sourceActionKindHandlerTemplate : Atom :=
   .expression [.symbol "mm-internal-source-action-kind-rule",
     .var "action-kind", .var "action-handler-rule"]
 
-private def sourceActionKindDispatchPatternAtoms : List Atom :=
+def sourceActionKindDispatchPatternAtoms : List Atom :=
   [sourceActionKindDispatchSelfTemplate, sourceActionRunningTemplate,
     sourceActionKindRowTemplate, sourceActionKindHandlerTemplate]
 
-private def sourceActionKindDispatchInput : Atom :=
+def sourceActionKindDispatchInput : Atom :=
   .expression (.symbol "," :: sourceActionKindDispatchPatternAtoms)
 
-private def sourceActionKindDispatchOutput : Atom :=
+def sourceActionKindDispatchOutput : Atom :=
   .expression [.symbol "O",
     .expression [.symbol "+", .var "action-handler-rule"]]
 
@@ -195,7 +216,7 @@ private theorem sourceActionAddRule_kind_dispatchable :
       true := by
   decide +kernel
 
-private def sourceActionAddRuleWithKindDispatch : Atom :=
+def sourceActionAddRuleWithKindDispatch : Atom :=
   (appendCapturedRuleSink? sourceActionKindDispatchCaptureTemplate
     (.var "source-action-kind-dispatch-rule") sourceActionAddRule).get
       (by simpa using sourceActionAddRule_kind_dispatchable)
@@ -221,7 +242,7 @@ private theorem sourceActionRemoveRule_kind_dispatchable :
       true := by
   decide +kernel
 
-private def sourceActionRemoveRuleWithKindDispatch : Atom :=
+def sourceActionRemoveRuleWithKindDispatch : Atom :=
   (appendCapturedRuleSink? sourceActionKindDispatchCaptureTemplate
     (.var "source-action-kind-dispatch-rule") sourceActionRemoveRule).get
       (by simpa using sourceActionRemoveRule_kind_dispatchable)
@@ -504,20 +525,20 @@ def sourceActionKindDispatchStaticRows : List Atom :=
    sourceActionKindHandlerRow (.symbol "mm-source-action-remove")
      sourceActionRemoveRuleWithKindDispatchAndFinish]
 
-private def kindDispatchCanarySource : Atom := .symbol "source"
+def kindDispatchCanarySource : Atom := .symbol "source"
 
-private def kindDispatchCanaryRunning : Atom :=
+def kindDispatchCanaryRunning : Atom :=
   .expression
     [.symbol "mm-source-action-running", kindDispatchCanarySource,
       natAtom 3, natAtom 4, .symbol "statement", .symbol "dispatch-input",
       .symbol "dispatch-output", natAtom 0, natAtom 1]
 
-private def kindDispatchCanaryKindRow (occurrence : Nat) : Atom :=
+def kindDispatchCanaryKindRow (occurrence : Nat) : Atom :=
   runtimeActionKindRow
     (sourceActionOwner kindDispatchCanarySource 3) occurrence
     (.add (.symbol "payload"))
 
-private def kindDispatchCanaryHandler : Atom :=
+def kindDispatchCanaryHandler : Atom :=
   sourceActionKindHandlerRow (.symbol "mm-source-action-add")
     (.symbol "handler")
 

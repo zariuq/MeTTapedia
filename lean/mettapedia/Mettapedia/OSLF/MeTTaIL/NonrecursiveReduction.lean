@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Exact one-layer execution for nonrecursive LanguageDefs
@@ -13,6 +15,9 @@ When every rule is moreover unconditional and places its right side without
 shifting, one step is exactly a syntactic match of some rule's left side followed
 by substitution into its right side (`step_iff_mem_rootReducts`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 

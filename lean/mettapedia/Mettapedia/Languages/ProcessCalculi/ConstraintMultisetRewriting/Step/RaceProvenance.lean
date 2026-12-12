@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistories
 
 /-!
 # Provenance bisimilarity: a rung above history-preserving identity
@@ -36,6 +38,8 @@ and the makers of every identity that an event took or that is present have alre
 have fired before, and taken something that is now gone, so it is not admitted
 (`freshAt_of_assigned`). Each of the three conditions is needed (`RaceProvenanceControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

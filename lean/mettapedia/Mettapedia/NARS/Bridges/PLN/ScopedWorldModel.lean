@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WorldModel.PartialObservationStore
-import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
-import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
+module
+
+public import Mettapedia.Logic.WorldModel.PartialObservationStore
+public import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
+public import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
 
 /-!
 # Path-scoped NARS and PLN world-model observations
@@ -11,6 +13,8 @@ store revision. The established readback preserves confidence and, at positive
 confidence, frequency. It does not identify NARS inference rules with PLN rules
 or assign every path one global statement probability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.PLN.ScopedWorldModel
 

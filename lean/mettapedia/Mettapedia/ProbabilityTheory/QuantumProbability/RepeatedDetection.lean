@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.QuantumProbability.FiniteInstrument
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.QuantumProbability.FiniteInstrument
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-! # Repeated measured first detection
 
@@ -10,6 +12,8 @@ missed. Its trace retains exactly the missing probability. Tick zero is the
 first application of the instrument.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetection
 open Matrix Finset Filter Mettapedia.InformationTheory
@@ -17,7 +21,7 @@ open scoped Matrix BigOperators ComplexOrder Topology
 variable {n : Nat} {J O : Type} [Fintype J] [Fintype O] [DecidableEq O]
 abbrev Operator (n : Nat) := Matrix (Fin n) (Fin n) ℂ
 
-private noncomputable def sandwich (V : Operator n) : Operator n →ₗ[ℝ] Operator n where
+noncomputable def sandwich (V : Operator n) : Operator n →ₗ[ℝ] Operator n where
   toFun A := V * A * Vᴴ
   map_add' _ _ := by simp [mul_add,add_mul]
   map_smul' _ _ := by simp

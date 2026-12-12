@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinEffective
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinEffective
 
 /-!
 # Dyadic threshold requests for discrete coding
@@ -15,6 +17,8 @@ effective request stream.
 
 All statements use `Nat` capacities; no real-valued limits are needed.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

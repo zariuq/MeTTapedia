@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.GSLTIL
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.Controls
-import Mettapedia.Languages.TuringMachine.Bridges.GSLTILControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.GSLTIL
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.Controls
+public import Mettapedia.Languages.TuringMachine.Bridges.GSLTILControls
 
 /-!
 # Controls for historical Lisp blocks in GSLT-IL
@@ -9,6 +11,9 @@ Concrete returned tapes agree in all three execution views. A modal readout
 rejects a different written cell, and the extra answer of a nondeterministic
 table obstructs local coverage of the historical first-match interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

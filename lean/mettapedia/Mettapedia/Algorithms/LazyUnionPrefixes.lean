@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.LazyProductPrefixes
+module
+
+public import Mettapedia.Algorithms.LazyProductPrefixes
 
 /-!
 # Lazy union of alternative derivation caches
@@ -9,6 +11,8 @@ prefixes suffice for a global k-prefix, including tied costs and empty
 alternatives. This is the alternative-family operation paired with the
 lazy child-product operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

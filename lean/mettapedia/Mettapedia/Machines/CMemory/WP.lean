@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.Array
-import Mettapedia.GSLT.Logic.SymbolicHeap
+module
+
+public import Mettapedia.Machines.CMemory.Array
+public import Mettapedia.GSLT.Logic.SymbolicHeap
 
 /-!
 # Weakest-precondition rules for C programs over block memory
@@ -50,6 +52,8 @@ its live bounds are valid; and the pure facts of a dynamic array.
 * **Negative.**  A load of an indeterminate cell has no weakest precondition
   (`Controls.load_indeterminate_not_wp`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

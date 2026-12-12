@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
-import Mettapedia.GSLT.Equations.PreferredSection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
+public import Mettapedia.GSLT.Equations.PreferredSection
 
 /-!
 # Printing the equations of a space
@@ -14,6 +16,9 @@ The preference order is only consulted among the members actually
 written in the class. A cyclic ground equation can have infinitely many
 consequences without making this choice range over infinitely many terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -136,13 +141,13 @@ section RawInspection
 
 open Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics (query)
 
-private def a : Pattern := .apply "A" []
-private def b : Pattern := .apply "B" []
-private def aAtom : Atom := .symbol "A"
-private def bAtom : Atom := .symbol "B"
-private def witness : Atom := .symbol "Found"
-private def core : LanguageDef := .empty "raw-inspection"
-private def withEquality : LanguageDef := { core with equations := aliasEquations a [b] }
+def a : Pattern := .apply "A" []
+def b : Pattern := .apply "B" []
+def aAtom : Atom := .symbol "A"
+def bAtom : Atom := .symbol "B"
+def witness : Atom := .symbol "Found"
+def core : LanguageDef := .empty "raw-inspection"
+def withEquality : LanguageDef := { core with equations := aliasEquations a [b] }
 
 /-- Querying a raw space differs from querying its quotient. A space with
 only the atom A answers its literal match for A and not its literal match

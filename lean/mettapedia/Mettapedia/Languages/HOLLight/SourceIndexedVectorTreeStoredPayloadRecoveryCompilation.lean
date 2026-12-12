@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.SourceIndexedVectorTreeStoredConstructorRecoveryCompilation
-import Mettapedia.Logic.HOL.ConstructorArgumentRecoveryLaws
+module
+
+public import Mettapedia.Languages.HOLLight.SourceIndexedVectorTreeStoredConstructorRecoveryCompilation
+public import Mettapedia.Logic.HOL.ConstructorArgumentRecoveryLaws
 
 /-!
 # Source-backed universal recovery of stored Vector-tree payloads
@@ -14,6 +16,9 @@ the common retained compiler under the empty axiom policy. Provider-root
 discharge, whole-family/source-context interpretation and external native
 replay remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceOpeningRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawQueryConsumerRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceOpeningRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawQueryConsumerRenaming
+
+@[expose] public section
 
 /-!
 # One protected name map across HE query replies
@@ -100,3 +104,5 @@ theorem reserve_suffix_related {p : Equiv.Perm String} {live : List String} {fir
 #print axioms equalBranches_renamed
 
 end Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
+
+end

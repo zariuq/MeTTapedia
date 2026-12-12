@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SubstitutionStability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SubstitutionStability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalComposition
 
 /-!
 # Principal answers preserve the guards of ordinary occurrence firings
@@ -13,6 +15,8 @@ For the actual step, original shape and resource tests remain explicit. A
 substitution may identify distinct output terms, so an equality of substituted
 output lists cannot replace the original occurrence/output identity check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

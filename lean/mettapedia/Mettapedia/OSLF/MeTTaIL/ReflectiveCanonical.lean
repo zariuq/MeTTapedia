@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+public meta import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Canonical matching compiled from reflective presentation data
@@ -12,6 +15,9 @@ checks in the declaration's selected rewrite rule.
 Languages and rules without a unique matching declaration continue to call
 the original structural matcher directly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

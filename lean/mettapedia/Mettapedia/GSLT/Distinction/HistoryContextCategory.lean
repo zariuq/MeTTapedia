@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.HistoryCoverage
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryCoverage
 
 /-!
 # One context category for the history grammar
@@ -58,6 +60,8 @@ equivalence of `Splits` with the firing relation of `HistoryGrammar`, which
 uses multiset erasure and subtraction, is the host profile
 `HistoryContextHostProfile`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

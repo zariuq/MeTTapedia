@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDeclarations
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedFibreReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfDeclarations
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedFibreReadout
 
 /-!
 # Native interpretation of source dependent declarations
@@ -9,6 +11,9 @@ sections. Generated object scopes are compared with represented source
 contexts in both directions, retaining every generalized element. Raw
 evaluation then proves realization of the independently authored headers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RecurrentIndependentMechanisms
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.NeuromodulatedPlasticity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RecurrentIndependentMechanisms
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.NeuromodulatedPlasticity
 
 /-!
 # Sparse neuromodulated memory
@@ -20,6 +22,9 @@ as recurrent content: a dense update modifies dormant memory.
 The active set and modulation signals are inputs to the semantics.  This file
 does not assert that a learned router or modulator selects them well.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

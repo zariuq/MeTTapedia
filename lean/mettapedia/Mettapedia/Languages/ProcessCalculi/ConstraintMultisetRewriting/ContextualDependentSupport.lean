@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PartialSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PartialSubstitution
 
 /-!
 # Native support, variable maps, and scope inversion
@@ -9,6 +11,8 @@ The unifier's variable inverse is the variable-valued case of that partial
 substitution. Its exact support criterion includes every binder and every
 annotation constructor; no arbitrary value is supplied for a missing slot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

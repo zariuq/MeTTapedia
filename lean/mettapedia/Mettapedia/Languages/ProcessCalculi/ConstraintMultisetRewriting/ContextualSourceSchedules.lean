@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSourceState
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSourceState
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScheduleComposition
 
 /-!
 # Selected source schedules before admission
@@ -10,6 +12,8 @@ updates. Capture extensions, information deltas and physical effects are
 compiled from these data. Ill-shaped or refused schedules remain representable
 and must be rejected by admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

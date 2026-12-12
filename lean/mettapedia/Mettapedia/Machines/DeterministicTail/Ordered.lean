@@ -1,4 +1,6 @@
-import Mettapedia.Machines.DeterministicTail
+module
+
+public import Mettapedia.Machines.DeterministicTail
 
 /-!
 # The deterministic tail loop with ordered effects
@@ -7,6 +9,8 @@ The bag model is the quotient of a stronger execution that retains effects in th
 order. The loop uses a reversed accumulator and then reverses it once. It does not need a
 continuation stack or repeatedly append to the accumulated prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompiledContinuationAnswerProducer
-import Mettapedia.GSLT.Dynamics.ContinuationRegionSwitching
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledContinuationAnswerProducer
+public import Mettapedia.GSLT.Dynamics.ContinuationRegionSwitching
 
 /-!
 # From lowered answer bodies to incremental shared continuations
@@ -14,6 +16,8 @@ Continuation functions in this bridge are semantic closures. A native compiler
 must realize them with its finite resume labels and capture maps. The generic
 machine also accepts first-order frame data, as the transfer controls exhibit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

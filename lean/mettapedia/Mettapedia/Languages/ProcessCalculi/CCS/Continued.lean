@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Section
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Section
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
 
 /-!
 # CCS is a continued interactive GSLT in the sense of the three clauses
@@ -9,6 +11,9 @@ is a section of the static equivalence; and the contractum, the two continuation
 continuation signature and has the wrapped sort. The reaction's source stays sorted when the two continuations move to
 the wrapped fibre: each prefix, a guard, sits in the base copy of its sum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

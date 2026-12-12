@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.ProofEvents
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.ProofEvents
 
 /-!
 # Finite source-event paths execute the authored replay loop
@@ -8,6 +10,9 @@ complete source states. It retains event order and duplicate premise addresses.
 The replay theorem executes the quoted `hol-light:run-from` equation itself.
 It is an execution-composition law, not a logical soundness interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

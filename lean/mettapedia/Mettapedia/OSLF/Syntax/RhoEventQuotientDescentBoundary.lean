@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedAuthoredContexts
-import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
-import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedAuthoredContexts
+public import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
 
 /-!
 # Located rho events and the equation-context quotient
@@ -12,6 +14,9 @@ proof-relevant event presheaf to the equation-quotient context category.
 Equation-class states do descend; the event comparison therefore needs a
 separate quotient or a base retaining the relevant occurrence data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

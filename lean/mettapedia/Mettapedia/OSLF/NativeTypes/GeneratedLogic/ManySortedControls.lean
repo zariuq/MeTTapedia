@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Controls: sorted verdicts at the front door
@@ -16,6 +18,9 @@ structure (`sorted_of_proved`, `not_sorted_of_refuted`):
 - `Send(A, Nil)` is not built by `Send` from a process and a name, in that order (`send_sorts_checked`);
 - the process `Send(A, Nil)` has no step (`send_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

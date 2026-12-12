@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSInterpolation
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSInterpolation
 
 /-!
 # Reconstruction of finite-premise nondeterministic GSOS rules
@@ -12,6 +14,8 @@ successor sets. These arguments establish exact denotation in both directions.
 The converse in this file requires finite action carriers. Forward finite
 clause instantiation permits arbitrary actions and remains separately proved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

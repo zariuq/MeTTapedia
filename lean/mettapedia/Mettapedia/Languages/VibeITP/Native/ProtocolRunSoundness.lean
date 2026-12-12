@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.DecodedBounds
-import Mettapedia.Languages.VibeITP.Native.SourceFileAgreement
-import Mettapedia.Languages.VibeITP.Spec.ProtocolRegistrations
-import Mettapedia.Languages.VibeITP.Spec.ProtocolRunCompletion
+module
+
+public import Mettapedia.Languages.VibeITP.Native.DecodedBounds
+public import Mettapedia.Languages.VibeITP.Native.SourceFileAgreement
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolRegistrations
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolRunCompletion
+
+@[expose] public section
 
 /-!
 Raw-byte soundness of the independent observation-bearing protocol. The source
@@ -153,3 +157,5 @@ theorem raw_bytes_success_exact_challenge_total {ε : Type} (capability : Capabi
   exact ⟨total, by omega⟩
 
 end Mettapedia.Languages.VibeITP.Native.ProtocolRunSoundness
+
+end

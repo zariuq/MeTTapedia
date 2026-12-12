@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragment
 
 /-!
 # Permitted contextual instantiation preserves structural patterns
@@ -10,6 +12,8 @@ image along the existing argument spine. This law states the actual
 restriction on solver substitutions; arbitrary applications remain available
 outside the fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

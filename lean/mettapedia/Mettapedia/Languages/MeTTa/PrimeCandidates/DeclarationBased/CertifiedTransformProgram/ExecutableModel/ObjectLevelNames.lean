@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSetSteps
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.LevelNamesModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.MappedSchemas
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEmbedding
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSetSteps
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.LevelNamesModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.MappedSchemas
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEmbedding
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # The object package with level names

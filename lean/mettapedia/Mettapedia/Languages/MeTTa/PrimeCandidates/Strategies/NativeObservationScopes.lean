@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationWork
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeEquationWork
 
 /-!
 # Private nested observations in authored Need evaluation
@@ -15,6 +17,9 @@ bindings. Nested observations are pure barriers: their branch caches are
 private and do not replace the caller's heap. Foreign effects and leases of
 another observation's handle are outside this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

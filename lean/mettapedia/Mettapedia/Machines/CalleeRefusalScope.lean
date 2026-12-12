@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CalleeAdmission
-import Mettapedia.Machines.RevisionedQueryFacts
+module
+
+public import Mettapedia.Machines.CalleeAdmission
+public import Mettapedia.Machines.RevisionedQueryFacts
 
 /-!
 # Callee-owned compilation refusal and input-local fallback
@@ -14,6 +16,8 @@ This reuses RevisionedQueryFacts for the cache and CalleeAdmission for the
 route. Native stamp completeness, truthful compiler refusal, synchronization
 and body execution remain separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

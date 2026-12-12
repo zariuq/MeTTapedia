@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuralSelection
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralSelection
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
 
 /-!
 # Structural selection through Cost transports
@@ -10,6 +12,9 @@ recursive pattern position, even though their actions on names need not be
 injective.  This module reflects selected target positions through those
 transports while retaining the exact source context and binder depth.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

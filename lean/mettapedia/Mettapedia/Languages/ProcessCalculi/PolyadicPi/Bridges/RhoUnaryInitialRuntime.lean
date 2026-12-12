@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventory
 
 /-!
 # Supplied compiler outputs initialize the actual shared runtime
@@ -8,6 +10,9 @@ real allocator listener and its cursor token. Both source and actual rho
 readouts use their existing structural equations. The token and seed bounds
 are supplied by the explicit nominal world, not by a scheduler or an oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

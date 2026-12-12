@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
 
 /-!
 # Origin-selective erasure through guarded structural equations
@@ -9,6 +11,9 @@ original body, so the existing unfolding equation absorbs its erased copy.
 The guard condition is invariant under the complete existing static relation,
 including unused scope, extrusion, exchange and congruence under inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

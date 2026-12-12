@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedTensorProofs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedTensorProofs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Unordered connection controls over actual physical CMR selections
@@ -9,6 +11,8 @@ an equal raw rule. A backwards-listed chain is genuinely sorted before it
 runs. Missing suppliers, nonexclusive consumers, a self-cycle and a two-event
 cycle are distinguished; graph ordering alone never manufactures resources.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

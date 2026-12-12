@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
-import Mettapedia.Machines.VisiblePrefixAdapter.AttemptWords
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
+public import Mettapedia.Machines.VisiblePrefixAdapter.AttemptWords
 
 /-! # Exact order admission when a visitor can stop after k attempts
 Only occurrences that can never match may exchange positions invisibly
 to every successful-offer/inspection window. A disjoint clause is not
 necessarily a dead clause. Counts here are matcher attempts, not guest
 evaluation fuel, arbitrary side effects, or the identities of failures. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder.Attempts
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
 
 /-!
 # Source instantiation controls
@@ -8,6 +10,9 @@ Two distinct Boolean hypotheses can become one after type substitution.
 The source executes its insertion traversal and retains the resulting order.
 Shadowed malformed maplets remain subject to complete admission checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyERM
-import Mettapedia.Computability.PNP.FiniteUniformRecovery
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyERM
+public import Mettapedia.Computability.PNP.FiniteUniformRecovery
 
 /-!
 # P vs NP grassroots: bit-family uniform recovery
@@ -9,6 +11,8 @@ This file connects the pure finite uniform recovery threshold to the
 encoded-family ERM selector requiring a nonempty code type; the bit-family
 wrapper already packages the canonical inhabitant of `BitCode s`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,11 +1,15 @@
-import Mettapedia.Algorithms.Compression.FramedTree
-import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
+module
+
+public import Mettapedia.Algorithms.Compression.FramedTree
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
 
 /-! # Exact structural fields for rules stored as atoms
 The representation uses ordinary framed terms. A successful parse consumes
 all fields; malformed data are not an empty program. Literal metagraph
 terms are fields in their own right, not flattened tables or bit encodings.
 These codecs are a reference representation, not a required native layout. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleData
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.UniversalAI.TimeBoundedAIXI.Coding (encodeNatBits decodeNatBits decodeNatBits_encodeNatBits)

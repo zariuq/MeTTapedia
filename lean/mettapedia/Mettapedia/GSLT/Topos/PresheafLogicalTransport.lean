@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Topos.PresheafImageComprehension
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
-import Mettapedia.GSLT.Topos.PresheafEventModalities
+module
+
+public import Mettapedia.GSLT.Topos.PresheafImageComprehension
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
+public import Mettapedia.GSLT.Topos.PresheafEventModalities
 
 /-!
 # Presheaf restriction transports the native logical structure
@@ -26,6 +28,8 @@ graphs does not receive these equalities from this construction.
 References: Williams and Stay, Native Type Theory (2021), Sections 3 and 5;
 Mac Lane and Moerdijk, Sheaves in Geometry and Logic (1994), presheaf logic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

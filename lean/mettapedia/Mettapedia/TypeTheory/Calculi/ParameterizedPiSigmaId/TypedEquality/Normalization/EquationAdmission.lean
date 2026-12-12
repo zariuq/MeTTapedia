@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
 
 /-!
 # Checking a finite family of proposed computation equations
@@ -14,6 +16,8 @@ this search budget, not a proof that the equation is false. The budget here is
 the existing recursive checker's fuel per row; a native shared work allowance
 is an independent implementation contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

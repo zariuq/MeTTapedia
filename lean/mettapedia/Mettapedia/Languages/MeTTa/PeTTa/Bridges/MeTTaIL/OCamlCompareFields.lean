@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareTraversal
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareTraversal
 
 /-! Ordered field lists use the same universal value traversal, preserving
 duplicate positions and stopping at the first non-equal comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

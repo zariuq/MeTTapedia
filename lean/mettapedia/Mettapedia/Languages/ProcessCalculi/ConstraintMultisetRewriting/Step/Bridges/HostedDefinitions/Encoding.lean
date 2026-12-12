@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+import all Init.Prelude
 
 /-!
 # Native scoped terms represented as literal hosted data
@@ -16,6 +19,9 @@ including type formers and terms beneath binders. Raw annotated lambdas use a
 distinct tag, so a written domain is never silently discarded.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions
@@ -29,7 +35,7 @@ open SourceLanguage SourceLanguage.Elaboration
 def nodeC (tag : String) (children : List MClosed) : MClosed := ctuple (csym tag :: children)
 def nodeD (tag : String) (children : List MData) : MData := tuple (sym tag :: children)
 
-private def patternData : Pattern → MClosed
+def patternData : Pattern → MClosed
   | .apply tag children => nodeC tag (children.map patternData)
   | _ => csym ""
 

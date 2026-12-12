@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsInterpretation
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsInterpretation
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
 
 /-!
 # Endpoint images in the actual left Kan extension
@@ -9,6 +11,9 @@ Its restriction comparison is the actual Kan unit, and its preservation of
 density colimits supplies the coequalizer preservation used by the reduction
 comparison. These constructions do not require a structured Yoneda model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

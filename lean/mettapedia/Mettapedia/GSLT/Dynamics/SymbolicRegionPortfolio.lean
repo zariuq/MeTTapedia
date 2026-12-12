@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.Logic.BDD.SymbolicCTL
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.Logic.BDD.SymbolicCTL
 
 /-!
 # Symbolic fixed-point pages as certified regions
@@ -14,6 +16,8 @@ This adapter preserves the existing finite symbolic solver's semantics. It
 does not yet extract nested CTL formulas from PeTTa source, certify native
 diagram memory or identify solver passes with source-language rounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

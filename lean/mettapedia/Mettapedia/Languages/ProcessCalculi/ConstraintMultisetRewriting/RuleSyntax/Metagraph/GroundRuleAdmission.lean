@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
 
 /-! # Checking a proposed firing on the closed structural frame
 Occurrences, not equal labels, are counted and collected. Questions are
 asked after adding the selected matches and tells; inconsistent information
 does not make the checks vacuously true. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundRuleAdmission
 open RuleDomains RuleDomains.ClosedValues Interface
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

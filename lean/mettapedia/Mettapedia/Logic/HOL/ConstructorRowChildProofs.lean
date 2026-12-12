@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
-import Mettapedia.Logic.HOL.ConstructorChildWitnesses
+module
+
+public import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
+public import Mettapedia.Logic.HOL.ConstructorChildWitnesses
 
 /-!+# Original-row child evidence for constructor methods
 
@@ -8,6 +10,9 @@ strengthened child condition then yields membership and motive evidence at
 its retained index. A row method can consume that witness within its scope;
 the result cannot depend on a selected representative of the index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

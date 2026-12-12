@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.RelationStoreFloors
-import Mettapedia.Computability.KolmogorovComplexity.Prefix
+module
+
+public import Mettapedia.InformationTheory.RelationStoreFloors
+public import Mettapedia.Computability.KolmogorovComplexity.Prefix
 
 /-!
 # The mean floor for self-delimiting stores
@@ -15,6 +17,8 @@ information in a uniformly drawn relation.
 * `choose_le_two_rpow_mean_length` : for codes of the `N`-element relations,
   `C(M, N) ≤ 2 ^ (mean length)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreFloors
 

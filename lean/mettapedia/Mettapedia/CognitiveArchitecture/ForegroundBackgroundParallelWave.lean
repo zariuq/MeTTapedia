@@ -1,7 +1,9 @@
-import Mettapedia.CognitiveArchitecture.ForegroundChainingActivationPolicy
-import Mettapedia.CognitiveArchitecture.AttentionGuidedMindAgentWave
-import Mettapedia.GSLT.Dynamics.CertifiedBatchParallelBridge
-import Mettapedia.GSLT.Dynamics.ReplayableParallelAdmission
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundChainingActivationPolicy
+public import Mettapedia.CognitiveArchitecture.AttentionGuidedMindAgentWave
+public import Mettapedia.GSLT.Dynamics.CertifiedBatchParallelBridge
+public import Mettapedia.GSLT.Dynamics.ReplayableParallelAdmission
 
 /-!
 # A real foreground loop with a parallel background organizer
@@ -18,6 +20,9 @@ foreground continuation store.  It can receive a separate resource account,
 but its two schedules disagree at the declared workspace observer.  It must
 therefore be deferred or serialized rather than admitted as a parallel wave.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -370,11 +375,11 @@ def replayableParallelBackend :
         (Grade := Nat) (fun _work : Work => 1) Work.foregroundBridge
         Work.refreshPremiseIndex⟩
 
-private instance workspaceRevisionDecidableEq :
+instance workspaceRevisionDecidableEq :
     DecidableEq (deterministicTheory workspaceStep observeWorkspace).Revision :=
   inferInstanceAs (DecidableEq Work)
 
-private instance workspaceQueryDecidableEq :
+instance workspaceQueryDecidableEq :
     DecidableEq (deterministicTheory workspaceStep observeWorkspace).Query :=
   inferInstanceAs (DecidableEq Unit)
 

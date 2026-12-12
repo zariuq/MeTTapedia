@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RankRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughPhases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RankRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughPhases
 
 /-!
 # The tree's in-place solver, audited: level variables, cumulativity, and runs with no budget of rounds
@@ -18,6 +20,9 @@ telescope's length, then the number of equations. Two facts its uses need are pr
   decides exactly where some budget does (`Decided.ofRank_isSome_iff`). For the in-place solver this holds over every
   telescope, since its rank counts declarations and equations, not occurrence weights.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MahloUniverses.VonNeumannUniverse
+module
+
+public import Mettapedia.TypeTheory.MahloUniverses.VonNeumannUniverse
 
 /-!
 # A model of Mahlo reflection: the universe of `V_κ` at a Mahlo cardinal
@@ -24,6 +26,8 @@ Controls.
   inaccessibles, inaccessible levels exist below every ordinal of the level, and reflection still
   fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

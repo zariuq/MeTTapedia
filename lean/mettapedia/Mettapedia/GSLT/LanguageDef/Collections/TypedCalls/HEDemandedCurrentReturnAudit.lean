@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReturn
 
 /-! # Retained-frame current return and scalar-instance audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
 
 /-!
 # Demand-synchronized derived index compilation
@@ -15,6 +18,8 @@ is exact for every lagging prefix and that an unobserved append followed by
 rollback restores the prior indexed state without index maintenance.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation
 
 open Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
@@ -25,17 +30,20 @@ inductive Effect where
   | rollbackSuffix
   | overwrite
   | eraseArbitrary
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation.Effect
 
 structure Shape where
   keyBits : Nat
   effects : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation.Shape
 
 structure Plan where
   keyBits : Nat
   effects : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DemandSynchronizedIndexCompilation.Plan
 
 def supported : Effect → Bool
   | .lookup | .insertFresh | .rollbackSuffix => true

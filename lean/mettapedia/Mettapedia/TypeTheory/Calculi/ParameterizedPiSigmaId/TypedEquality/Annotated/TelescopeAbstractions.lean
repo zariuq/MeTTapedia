@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
 
 /-!
 # Abstractions over a telescope: typing and β
@@ -25,6 +27,9 @@ arguments are typed along the telescope cannot be dropped, since the conclusion 
 body at them; an untyped argument gives an untyped term, and no equality at a type holds of
 it: both sides of a derivable equality over a formed context are typed (`CEqual.typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

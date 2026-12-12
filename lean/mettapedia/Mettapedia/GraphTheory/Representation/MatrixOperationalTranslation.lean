@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.MatrixBridge
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GraphTheory.Representation.MatrixBridge
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Operational contracts between graph lookup representations
@@ -18,6 +20,8 @@ granularities differ.
   linear probe over three-vertex edge lists step for step into
   adjacency-matrix lookup.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.MatrixOperationalTranslation
 

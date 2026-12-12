@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # The authored portable HOL Light MeTTa checker
@@ -8,6 +10,8 @@ The declarations below quote the actual library sources. They do not replace
 any checker operation by a native HOL primitive. Source reading is the named
 boundary of ProgramQuotation; execution uses the existing PeTTa semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

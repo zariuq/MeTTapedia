@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallFiring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallFiring
 
 /-! The source request fixes the pattern row's pool index. Pattern identity
 is recovered from the actual root receipt before looking up its source row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

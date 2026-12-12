@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConstructibleDuality
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConstructibleDuality
 
 /-!
 # The evidence database: Belnap's four cells, without explosion
@@ -26,6 +28,9 @@ contextual congruence and implicit ex falso are absent by default, while
 both principles can be represented by authored rules.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.ConstructibleDualityCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -34,20 +39,20 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-! ## The core language and the two evidence tables -/
 
-private def evidenceType : TypeDecl := TypeDecl.plain "EV"
+def evidenceType : TypeDecl := TypeDecl.plain "EV"
 
-private def atomRule (label : String) : GrammarRule :=
+def atomRule (label : String) : GrammarRule :=
   { label := label, category := "EV", params := [], syntaxPattern := [] }
 
-private def atomAlpha : Pattern := .apply "atom-alpha" []
-private def atomBeta : Pattern := .apply "atom-beta" []
-private def atomGamma : Pattern := .apply "atom-gamma" []
-private def atomDelta : Pattern := .apply "atom-delta" []
+def atomAlpha : Pattern := .apply "atom-alpha" []
+def atomBeta : Pattern := .apply "atom-beta" []
+def atomGamma : Pattern := .apply "atom-gamma" []
+def atomDelta : Pattern := .apply "atom-delta" []
 
-private def holdsJ (atom : Pattern) : Pattern := .apply "Holds" [atom]
-private def deniedJ (atom : Pattern) : Pattern := .apply "Denied" [atom]
+def holdsJ (atom : Pattern) : Pattern := .apply "Holds" [atom]
+def deniedJ (atom : Pattern) : Pattern := .apply "Denied" [atom]
 
-private def evidenceCore : LanguageDef :=
+def evidenceCore : LanguageDef :=
   { name := "certificate-gslt-evidence-database"
     types := [evidenceType]
     terms := [atomRule "atom-alpha", atomRule "atom-beta",
@@ -55,30 +60,30 @@ private def evidenceCore : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def evidenceCalculus :
+def evidenceCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments :=
       [{ head := "Holds", arity := 1 }, { head := "Denied", arity := 1 }] }
 
-private def holdsAlphaRule : RuleSchema :=
+def holdsAlphaRule : RuleSchema :=
   { id := ⟨"holds-alpha"⟩, metavariables := [], premises := []
     conclusion := holdsJ atomAlpha }
 
-private def holdsBetaRule : RuleSchema :=
+def holdsBetaRule : RuleSchema :=
   { id := ⟨"holds-beta"⟩, metavariables := [], premises := []
     conclusion := holdsJ atomBeta }
 
-private def deniedAlphaRule : RuleSchema :=
+def deniedAlphaRule : RuleSchema :=
   { id := ⟨"denied-alpha"⟩, metavariables := [], premises := []
     conclusion := deniedJ atomAlpha }
 
-private def deniedDeltaRule : RuleSchema :=
+def deniedDeltaRule : RuleSchema :=
   { id := ⟨"denied-delta"⟩, metavariables := [], premises := []
     conclusion := deniedJ atomDelta }
 
-private def holdsRules : List RuleSchema := [holdsAlphaRule, holdsBetaRule]
+def holdsRules : List RuleSchema := [holdsAlphaRule, holdsBetaRule]
 
-private def deniedRules : List RuleSchema :=
+def deniedRules : List RuleSchema :=
   [deniedAlphaRule, deniedDeltaRule]
 
 /-! ## The database is the join of the two tables -/
@@ -89,7 +94,7 @@ private theorem evidenceCore_validate (rules : List RuleSchema) :
     simp [rulesDefinition, evidenceCore, evidenceType, atomRule,
       LanguageDef.typeNames, TypeDecl.plain]
 
-private theorem holds_valid :
+theorem holds_valid :
     (rulesDefinition evidenceCore evidenceCalculus holdsRules).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [evidenceCore_validate]
@@ -111,7 +116,7 @@ private theorem holds_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private theorem denied_valid :
+theorem denied_valid :
     (rulesDefinition evidenceCore evidenceCalculus deniedRules).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [evidenceCore_validate]
@@ -133,7 +138,7 @@ private theorem denied_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private theorem database_valid :
+theorem database_valid :
     (rulesDefinition evidenceCore evidenceCalculus
       (holdsRules ++ deniedRules)).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
@@ -157,7 +162,7 @@ private theorem database_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def database : ValidatedCalculusLanguageDef :=
+def database : ValidatedCalculusLanguageDef :=
   ⟨rulesDefinition evidenceCore evidenceCalculus (holdsRules ++ deniedRules),
     database_valid⟩
 
@@ -182,7 +187,7 @@ theorem tables_amalgamate :
 
 /-! ## The four cells, inhabited -/
 
-private theorem holdsAlpha_instantiates :
+theorem holdsAlpha_instantiates :
     instantiateRule? database ⟨⟨"holds-alpha"⟩, []⟩ =
       some ([], holdsJ atomAlpha) := by
   simp [instantiateRule?, database, rulesDefinition, evidenceCore,
@@ -200,7 +205,7 @@ private theorem holdsBeta_instantiates :
     CalculusLanguageDef.lookupRule?, argumentsValidAt, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem deniedAlpha_instantiates :
+theorem deniedAlpha_instantiates :
     instantiateRule? database ⟨⟨"denied-alpha"⟩, []⟩ =
       some ([], deniedJ atomAlpha) := by
   simp [instantiateRule?, database, rulesDefinition, evidenceCore,
@@ -218,7 +223,7 @@ private theorem deniedDelta_instantiates :
     CalculusLanguageDef.lookupRule?, argumentsValidAt, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private def holdsAlphaDerivation : Derivation database (holdsJ atomAlpha) :=
+def holdsAlphaDerivation : Derivation database (holdsJ atomAlpha) :=
   .byRule ⟨⟨"holds-alpha"⟩, []⟩
     (instantiateRule?_eq_some_iff_application.mp holdsAlpha_instantiates)
     .nil
@@ -228,7 +233,7 @@ private def holdsBetaDerivation : Derivation database (holdsJ atomBeta) :=
     (instantiateRule?_eq_some_iff_application.mp holdsBeta_instantiates)
     .nil
 
-private def deniedAlphaDerivation :
+def deniedAlphaDerivation :
     Derivation database (deniedJ atomAlpha) :=
   .byRule ⟨⟨"denied-alpha"⟩, []⟩
     (instantiateRule?_eq_some_iff_application.mp deniedAlpha_instantiates)
@@ -260,8 +265,7 @@ private theorem database_application_shape {ruleInstance : RuleInstance}
             rule = deniedAlphaRule ∨ rule = deniedDeltaRule := by
         have := lookup
         simp only [database, rulesDefinition, evidenceCore, holdsRules,
-          deniedRules, CalculusLanguageDef.lookupRule?,
-          CalculusLanguageDef.rules] at this
+          deniedRules, CalculusLanguageDef.lookupRule?] at this
         all_goals simp_all
         rcases this with ⟨_, ruleEq⟩ | ⟨_, ⟨_, ruleEq⟩ | ⟨_, ⟨_, ruleEq⟩ |
           ⟨_, _, ruleEq⟩⟩⟩
@@ -349,13 +353,13 @@ theorem alpha_verdict_conflicted :
 
 /-! ## Explosion is authorable: ex falso as an opt-in rule -/
 
-private def explosionRule : RuleSchema :=
+def explosionRule : RuleSchema :=
   { id := ⟨"alpha-conflict-yields-gamma"⟩
     metavariables := []
     premises := [holdsJ atomAlpha, deniedJ atomAlpha]
     conclusion := holdsJ atomGamma }
 
-private theorem exploded_valid :
+theorem exploded_valid :
     (rulesDefinition evidenceCore evidenceCalculus
       ((holdsRules ++ deniedRules) ++ [explosionRule])).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
@@ -379,7 +383,7 @@ private theorem exploded_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def exploded : ValidatedCalculusLanguageDef :=
+def exploded : ValidatedCalculusLanguageDef :=
   ⟨rulesDefinition evidenceCore evidenceCalculus
     ((holdsRules ++ deniedRules) ++ [explosionRule]), exploded_valid⟩
 

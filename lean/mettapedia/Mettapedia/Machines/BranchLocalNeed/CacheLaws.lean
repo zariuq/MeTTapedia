@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # reference Need cell lifecycle laws
@@ -64,6 +66,9 @@ single case analysis:
   Non-deterministic Programming"*, ICFP 2009, 11–22 (call-time choice and
   branch-local memoization).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedCacheLaws
 
@@ -1335,9 +1340,9 @@ theorem production_not_repeated_on_path
 
 namespace CompletedReceiptControls
 
-private def cell : CellId := ⟨1, [], 0, 0⟩
+def cell : CellId := ⟨1, [], 0, 0⟩
 
-private def world (cache : Cache Nat Unit) : World Unit Unit Nat Unit Unit Unit :=
+def world (cache : Cache Nat Unit) : World Unit Unit Nat Unit Unit Unit :=
   { lineage := 1
     path := []
     heap := {
@@ -1356,20 +1361,20 @@ def spec : Spec Unit Nat Nat Unit Nat Unit Unit Unit where
 def start : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   ⟨world (.evaluating 3), .returned (.value 21) [.commit cell 3, .resume 0], {}⟩
 
-private def withControl (control : Control Nat Nat Nat Unit Unit) :
+def withControl (control : Control Nat Nat Nat Unit Unit) :
     Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with control := control }
 
-private def suspendedDemand : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
+def suspendedDemand : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with world := world .suspended, control := .force cell [] }
 
-private def lateDelivery : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
+def lateDelivery : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with world := world (.value 21), control := .force cell [] }
 
-private def siblingProduction (branch : Nat) : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
+def siblingProduction (branch : Nat) : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with world := start.world.fork branch }
 
-private def receiptAt (fuel : Nat) : Option (CompletedReceipt Nat Unit Unit) :=
+def receiptAt (fuel : Nat) : Option (CompletedReceipt Nat Unit Unit) :=
   ((runFrontier spec fuel [start])[0]?).bind completedReceipt?
 
 /-- One actual commit followed by two actual cache demands. Equal values

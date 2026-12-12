@@ -1,13 +1,17 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.LookupPlans
 
 open MeTTailCore.MeTTaIL.LookupPlan
 
-private def argB (pos : Nat) : SignatureArg :=
+def argB (pos : Nat) : SignatureArg :=
   { position := pos, mode := .bound }
 
-private def argF (pos : Nat) : SignatureArg :=
+def argF (pos : Nat) : SignatureArg :=
   { position := pos, mode := .free }
 
 /-- Minimal PeTTa lookup-family contract for `match` over space facts.

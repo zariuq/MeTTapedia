@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
 
 /-!
 # Typed substitution of retained successor arithmetic
@@ -7,6 +9,9 @@ The closed zero and successor programs are unchanged. All three displayed
 Peano premises and their hypothesis occurrences move through the same typed
 substitution as the surrounding proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

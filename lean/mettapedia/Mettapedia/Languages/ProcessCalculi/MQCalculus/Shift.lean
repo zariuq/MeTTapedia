@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.Syntax
 
 /-!
 # MQ-Calculus: Shift Function
@@ -21,6 +23,8 @@ shift(c, in i {P,Q})    = if i < c then in i {shift(c,P), shift(c,Q)}
 
 - Stay & Meredith (2026), Section 2
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

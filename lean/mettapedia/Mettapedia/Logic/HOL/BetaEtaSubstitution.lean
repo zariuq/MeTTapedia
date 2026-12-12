@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.EtaNormalization
+module
+
+public import Mettapedia.Logic.HOL.EtaNormalization
 
 /-!
 # Contextual transport of typed beta/eta conversion
@@ -8,6 +10,8 @@ constructors, renaming, and simultaneous substitution. Pointwise convertible
 substitutions remain convertible when inserted into an arbitrary typed term.
 No semantic model, normalization strategy, or declaration policy is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

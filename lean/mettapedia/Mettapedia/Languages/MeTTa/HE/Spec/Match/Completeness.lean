@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
-import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public import Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -21,7 +26,7 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private abbrev Spec.Match := Spec.Match.Merge.MatchRel
+abbrev Spec.Match := Spec.Match.Merge.MatchRel
   Spec.Match.Merge.equalityGroundedSemantic
 
 private theorem assignmentsNonVariable_empty :

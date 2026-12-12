@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualWReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualWReindexing
 
 /-!
 # Original-bound contextual W families over wider parameters
@@ -8,6 +10,9 @@ future context arrows. The transported parameter and the dependent
 position family remain in every local signature. Context restriction
 uses actual tree recursion and the constructed future-prefix functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

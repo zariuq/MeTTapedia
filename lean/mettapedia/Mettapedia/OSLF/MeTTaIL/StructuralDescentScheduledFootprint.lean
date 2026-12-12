@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
 
 /-!
 # Free names of the scheduled descent machine stay within a footprint
@@ -9,6 +11,9 @@ rows mention only names in the footprint, so does every task and answer the sche
 reaches: matching, instantiation, collections and reducts introduce no new free names. A finite
 snapshot of the free-type context on the footprint therefore answers every lookup a run makes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -224,7 +229,7 @@ theorem evaluate_premise_free_within (footprint : List String) (environment : En
           exact ⟨⟨admitted, stored, elementsCovered⟩, ⟨admitted, stored⟩, elementsCovered, continued⟩
         · intro answer member; cases member
   | congruence source target =>
-      simp only [evaluatePremise]
+      simp only [evaluatePremise, evaluateScopedPremise, ScopedStepPremise.root]
       split
       · constructor <;> intro item member <;> cases member
       · split
@@ -239,7 +244,7 @@ theorem evaluate_premise_free_within (footprint : List String) (environment : En
             exact ⟨actualCovered, ⟨admitted, stored, actualCovered⟩, continued⟩
           · intro answer member; cases member
   | scopedStep step =>
-      simp only [evaluatePremise]
+      simp only [evaluatePremise, evaluateScopedPremise]
       split
       · constructor <;> intro item member <;> cases member
       · rename_i actual interpreted
@@ -735,7 +740,7 @@ theorem evaluate_premise_covered (environment : Environment) (outer : Goal) (dep
             covered, elementsCovered, continued⟩
         · intro result member; cases member
   | congruence source target =>
-      simp only [evaluatePremise]
+      simp only [evaluatePremise, evaluateScopedPremise, ScopedStepPremise.root]
       split
       · constructor <;> intro item member <;> cases member
       · split
@@ -746,7 +751,7 @@ theorem evaluate_premise_covered (environment : Environment) (outer : Goal) (dep
             exact ⟨trivial, ⟨covered.1, covered.2.1, trivial⟩, continued⟩
           · intro result member; cases member
   | scopedStep step =>
-      simp only [evaluatePremise]
+      simp only [evaluatePremise, evaluateScopedPremise]
       split
       · constructor <;> intro item member <;> cases member
       · constructor

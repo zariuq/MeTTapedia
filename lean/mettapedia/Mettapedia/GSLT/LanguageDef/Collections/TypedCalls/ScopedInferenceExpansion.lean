@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEApplicabilityReadTransport
-import Mettapedia.Machines.ReadOnlyQueryExpansion
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEApplicabilityReadTransport
+public import Mettapedia.Machines.ReadOnlyQueryExpansion
 
 /-!
 # Primitive read footprints of scoped inference
@@ -11,6 +13,9 @@ Nested inference calls are not primitive cache keys: their annotation,
 classification and closure requests contribute to the ordered footprint.
 An unavailable closure remains unfinished, not an empty type family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

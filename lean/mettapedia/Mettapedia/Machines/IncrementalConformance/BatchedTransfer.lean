@@ -1,4 +1,6 @@
-import Mettapedia.Machines.IncrementalConformance.TransferAccounting
+module
+
+public import Mettapedia.Machines.IncrementalConformance.TransferAccounting
 
 /-!
 # Bounded conversion scratch for ordered batched transfer
@@ -21,6 +23,8 @@ a native callback must finish owning its accepted copies before region reset.
 A count threshold is not a byte threshold; its native resource refinement needs
 an additional row-size bound or a byte-based flush trigger.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Unification.ListSpliceEncoding
+module
+
+public import Mettapedia.Logic.Unification.ListSpliceEncoding
 
 /-!
 # Where evaluation happens: data positions, result rules and list values
@@ -62,6 +64,8 @@ literal survives `tuple:from` then `list:from` unchanged (`eval_round_trip`). Th
 in `EvaluationControls` replay a probe table under the three dialects and show
 that HE, which runs a native's output, runs the data `tuple:from` converted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

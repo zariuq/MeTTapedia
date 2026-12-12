@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedVectorPositions
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPositions
 
 /-!
 # Position-dependent transport of vector membership
@@ -8,6 +10,9 @@ index and vector. A cons step obtains the head implication at zero and moves
 the tail implications through successor positions. No arithmetic, recursor,
 selection or projection law is a premise of this membership transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

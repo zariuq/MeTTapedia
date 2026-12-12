@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
-import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveComparison
-import Mettapedia.OSLF.MeTTaIL.ScopedMatchMonotonicity
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
+public import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveComparison
+public import Mettapedia.OSLF.MeTTaIL.ScopedMatchMonotonicity
 
 /-!
 # Source-selected reflective execution in an explicit context
@@ -12,6 +14,9 @@ traversal, premise machine and binder operation. Canonical comparison changes
 only repeated name-body acceptance; captured contexts and raw values remain
 unchanged. Contextual interpretation of binder-opening premises is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

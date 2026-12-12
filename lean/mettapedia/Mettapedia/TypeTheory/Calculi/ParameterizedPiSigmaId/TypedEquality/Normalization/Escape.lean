@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductivePacks
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductivePacks
 
 /-!
 # Escape and reflexivity
@@ -13,6 +15,8 @@ reducible term is reducibly equal to itself. The universe case refers to the
 relations below the current level, so the statement is proved for any family
 of lower relations that is itself reflexive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

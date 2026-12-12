@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
 
 /-!
 # Finite-Mode Fixed-Pressure Exact Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressure
 Focused regression checks for the fixed-pressure exact witness/global-output
 obstructions on the constant-one two-mode branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCFlatHeaderLoaderCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCFlatHeaderLoaderCorrespondence
 
 /-!
 # Canonical body bytes for M0GC
@@ -13,6 +15,8 @@ canonicality of the M0GC physical records.  It is independent of C source
 semantics, pointer casts, compilers, object code, operating systems, and
 hardware.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCCanonicalBodyBytes
 

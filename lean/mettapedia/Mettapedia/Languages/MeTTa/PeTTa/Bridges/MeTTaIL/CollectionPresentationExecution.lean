@@ -1,11 +1,42 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
-import Mettapedia.Tools.KernelReflexivity
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+public import Mettapedia.Tools.KernelReflexivity
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+import all Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+public meta import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Tools.KernelReflexivity
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+import all Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public meta import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+import all Mettapedia.GSLT.LanguageDef.BagEquationDecision
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
+import all Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # Native reconstruction of ordinary collection presentations
@@ -54,28 +85,33 @@ theorem presentationProofInheritedHeads_derived :
       (fun head => head.startsWith "gslt:" && !(source.program.equations.map (·.head)).contains head)).eraseDups =
         presentationProofInheritedHeads := by decide +kernel
 
-private def programBlocks : List SpaceSemantics.Program :=
+protected def programBlocks : List SpaceSemantics.Program :=
   RuleExecutionProgram.scopedProgram :: RuleExecutionProgram.interpretedPremiseSupportSources.map
     (fun (item : ProgramQuotation.QuotedProgram) => item.program)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution (programBlocks)
 
 /-- Addresses of the inherited calls in physical source order. The equation
 and its arrow declaration occupy the same position in each source. -/
-private def inheritedPositions : Nat → List Nat
+protected def inheritedPositions : Nat → List Nat
   | 0 => [0, 1, 65, 120]
   | 3 => [12, 26]
   | 6 => [5]
   | 11 => [0]
   | _ => []
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution (inheritedPositions)
 
-private def readRows (p : SpaceSemantics.Program) (positions : List Nat) :
+protected def readRows (p : SpaceSemantics.Program) (positions : List Nat) :
     List SpaceSemantics.Equation × List Atom :=
   (positions.filterMap (fun n => p.equations[n]?), positions.filterMap (fun n => p.declarations[n]?))
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution (readRows)
 
-private def inheritedBlocks := programBlocks.zipIdx.map fun (p, i) => readRows p (inheritedPositions i)
+protected def inheritedBlocks := programBlocks.zipIdx.map fun (p, i) => readRows p (inheritedPositions i)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution (inheritedBlocks)
 
-private def presentationMetadataBase : SpaceSemantics.Program where
+protected def presentationMetadataBase : SpaceSemantics.Program where
   equations := inheritedBlocks.flatMap Prod.fst
   declarations := inheritedBlocks.flatMap Prod.snd
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution (presentationMetadataBase)
 
 private theorem inheritedPositions_in_bounds (i : Fin 23) :
     (inheritedPositions i.val).all (fun n =>
@@ -142,7 +178,7 @@ theorem presentationProof_agreement :
 
 end ProofMetadata
 
-def presentationTerm {α : Type} (element : α → Term)
+@[expose] def presentationTerm {α : Type} (element : α → Term)
     (result : α × List EquationalScopedReceipts.Event) : Term :=
   .application "RecursivePresentation" [element result.1, encodeList eventTerm result.2]
 
@@ -790,7 +826,7 @@ theorem equal_values_distinct_addresses :
   simp at address
 
 theorem incomplete_occurrence_refused :
-    decodeOccurrence? (.application "AlgebraSourceOccurrence" [.symbol "Token"]) = none := rfl
+    decodeOccurrence? (.application "AlgebraSourceOccurrence" [.symbol "Token"]) = none := by rfl
 
 #print axioms decodeOccurrence?_occurrenceTerm
 #print axioms occurrenceTerm_injective
@@ -806,3 +842,5 @@ theorem incomplete_occurrence_refused :
 #print axioms incomplete_occurrence_refused
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.Grouping
+
+end

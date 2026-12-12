@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Yoneda
-import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
+module
+
+public import Mathlib.CategoryTheory.Yoneda
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
 
 /-!
 # Two-cell action on category-indexed dependent families
@@ -12,6 +14,8 @@ The action is jointly faithful: covariant representable families distinguish
 distinct natural transformations.  Consequently this dependent semantics
 neither creates nor erases context-level two-cell distinctions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

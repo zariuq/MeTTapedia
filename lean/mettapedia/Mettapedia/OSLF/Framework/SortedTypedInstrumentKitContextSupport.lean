@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitSupport
 
 /-!
 # Whole sorted contexts and factor closure for an instrument kit
@@ -9,6 +11,8 @@ from that grammar and conversely reconstructs it. Filling, composition and
 their factor readouts descend through the independently formed AC1 context
 equations and apply to arbitrary ground values and source interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

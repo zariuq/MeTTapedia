@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
 
 /-!
 # The exchange of two uses in proof terms
@@ -16,6 +18,8 @@ exchange is an equation between proofs.
   another's tells; it is not an equation of all uses.
 * `System.exchange_of_no_guards`: where no use asks anything, every two uses exchange.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

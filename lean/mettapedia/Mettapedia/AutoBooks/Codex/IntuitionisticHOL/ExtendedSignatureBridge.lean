@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # `.module` controls
@@ -25,6 +27,9 @@ a replacement of a missing constructor and an unknown theory are refused; replac
 operation by a bag would add commutativity, and a commutative monoid's by a set would add
 idempotence, so both are refused.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramDriverExecution
-import Mettapedia.Coalgebra.CoherentPrefixTower
-import Mettapedia.Machines.ExecutionHistoryReadout
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramDriverExecution
+public import Mettapedia.Coalgebra.CoherentPrefixTower
+public import Mettapedia.Machines.ExecutionHistoryReadout
 
 /-!
 # Resumption and publication of program runs
@@ -23,6 +25,9 @@ execution of both is the model of this file. Resuming the driver's observation
 of a job enumeration gives exactly the driver's observation of the same jobs
 with the added budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -610,11 +615,11 @@ theorem ProgramRun.ofInvocations_term (jobs : List Invocation) :
 
 /-! ## The authored resumption -/
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
 
 private inductive Helper where | resumeJob | resumeJobs | resume | publicationFrom | publication
 
@@ -734,7 +739,7 @@ local macro "resumption_template" : tactic => `(tactic|
 
 /-! ### The driver beneath -/
 
-private def resumptionHeads : List String :=
+def resumptionHeads : List String :=
   ["gslt:program:resume-job", "gslt:program:resume-jobs", "gslt:program:resume",
    "gslt:program:publication-from", "gslt:program:publication"]
 
@@ -1341,7 +1346,7 @@ namespace Delivery
 
 open Mettapedia.Machines Mettapedia.Machines.ExecutionHistoryReadout
 
-private instance : DecidableEq GeneralRuleJobs.Receipt :=
+instance : DecidableEq GeneralRuleJobs.Receipt :=
   fun _ _ => decidable_of_iff _ ScopedRuleJobReadoutExecution.receiptTerm_injective.eq_iff
 
 def advance {StreamId : Type} [DecidableEq StreamId] (producer : Nat)

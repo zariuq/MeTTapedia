@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Opaque identity during one foreign answer read
@@ -20,6 +23,8 @@ arena identity, allocation failure and the registry's later release protocol
 remain separate implementation obligations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ForeignReferenceAliases
@@ -28,7 +33,8 @@ structure Key where
   runtime : Nat
   arena : Nat
   foreignAtom : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ForeignReferenceAliases.Key
 
 abbrev Entries := List (Key × Nat)
 
@@ -47,7 +53,8 @@ theorem find_append (key : Key) (first second : Entries) :
 structure State where
   next : Nat
   entries : Entries
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ForeignReferenceAliases.State
 
 def empty (next : Nat) : State := ⟨next, []⟩
 

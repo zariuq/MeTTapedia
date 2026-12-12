@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
 
 /-!
 # Executable formation evidence from structural typing replay
@@ -9,6 +11,8 @@ The operations reuse certificate renaming and substitution, including their
 conversion payloads. They do not search for a derivation or select a witness
 from propositional completeness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

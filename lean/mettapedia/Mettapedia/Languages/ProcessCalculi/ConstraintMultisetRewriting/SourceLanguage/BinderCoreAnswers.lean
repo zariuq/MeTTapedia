@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.BinderCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.BinderCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # The binder core at the level of answers: the reachability theorem does not lift
@@ -23,6 +25,8 @@ run answers `(s z)` (`answers_differ`), although an intermediate alternative sho
 (`shows_open_call`), as the
 reachability theorem says.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

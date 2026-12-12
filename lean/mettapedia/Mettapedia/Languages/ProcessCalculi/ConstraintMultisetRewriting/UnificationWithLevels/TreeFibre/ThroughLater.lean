@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainArrows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPrune
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainArrows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPrune
 
 /-!
 # Unknowns met by a store, mentioned by later declarations: the instantiated, reordered telescope
@@ -23,6 +25,9 @@ fragment. **Every store of `Through Q` is settled when every store of `Q` is** (
 update, hence a principal answer over the instantiated, reordered telescope, or no solution. For the arrow codes with
 codomains (`throughArrows_settles`), the solver of arrow codes decides the store before the later declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

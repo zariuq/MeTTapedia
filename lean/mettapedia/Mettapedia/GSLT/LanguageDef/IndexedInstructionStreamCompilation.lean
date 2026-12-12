@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Generated indexed-instruction stream compilation
@@ -14,6 +17,8 @@ exact unsigned 64-bit carrier before either a continuation or terminal update
 is accepted.  The central chunking theorem proves that streaming across source
 token boundaries is identical to decoding the flattened byte stream.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.IndexedInstructionStreamCompilation
 

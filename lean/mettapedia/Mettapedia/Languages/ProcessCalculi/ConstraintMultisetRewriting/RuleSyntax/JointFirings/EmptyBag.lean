@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Exec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Exec
 
 /-!
 # The bag without members, under each candidate
@@ -18,6 +20,9 @@ nothing fires would run forever. `bagStep` asks for a member. With members:
 * **a maximal bag** (`nil_maximal_iff`): the empty bag is maximal exactly when the knowledge is solvable
   and no bag of distinct matches with a member is admitted: where the bag step has stopped.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +106,7 @@ result. -/
 theorem exec_without_match :
     items.step {100} 100 = ∅ ∧
       ∃ f : Bag ℕ E (program items 100) PUnit.unit,
-        f.AdmitsEveryAsSet X (space {100}) (program items 100) ∧ f.members ≠ [] ∧
+        f.AdmitsEveryAsSet X (space {100}) (program items 100).support ∧ f.members ≠ [] ∧
           (f.result X (space {100})).present = ∅ := by
   have addsNew : ∀ σ ∈ items.solutions {100}, Disjoint (items.adds σ) {100} := by
     intro σ solution
@@ -109,7 +114,8 @@ theorem exec_without_match :
   obtain ⟨⟨f, every⟩, all⟩ := exec_is_every items_presented items_consume (S := {100}) (e := 100)
     (by decide) addsNew
   refine ⟨by decide, f, every, fun empty => ?_, (all f every).1.trans (by decide)⟩
-  have listed := every.2.2 (kernelMember items 100).firing (Or.inl rfl)
+  have listed := every.2.2 (kernelMember items 100).firing
+    (Program.mem_support.mpr (kernelMember items 100).firing.member)
     (kernelMember_admitted items (S := {100}) (by decide))
   rw [empty] at listed
   exact absurd listed List.not_mem_nil

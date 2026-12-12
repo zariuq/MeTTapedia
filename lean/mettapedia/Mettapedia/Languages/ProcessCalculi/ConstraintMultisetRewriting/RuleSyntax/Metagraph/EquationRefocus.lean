@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
 
 /-! # Resuming left-to-right, innermost equation search
 
@@ -8,6 +10,8 @@ contract. The observer is the first eligible path, counting one check per
 considered port and one per tested node. The counts do not price building
 the replacement term, finding a matching equation inside a node test,
 validating live declarations, or representing a path. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsMatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsMatch
 
 /-!
 # `collapse` as an observation over the valid firings at one store
@@ -29,6 +31,8 @@ stay inside that answer.
   candidate step has the missing primitive. A predicate query that selects
   the query's matches is spoiled by the same added occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

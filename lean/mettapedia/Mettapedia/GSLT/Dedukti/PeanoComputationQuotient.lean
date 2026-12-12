@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Core.ComputationQuotient
-import Mettapedia.GSLT.Dedukti.PeanoFiber
-import Mettapedia.GSLT.Dedukti.Separation
+module
+
+public import Mettapedia.GSLT.Core.ComputationQuotient
+public import Mettapedia.GSLT.Dedukti.PeanoFiber
+public import Mettapedia.GSLT.Dedukti.Separation
 
 /-! A Dedukti reduction is computational; publishing a numeral is observable.
 Promotion preserves which numeral is published and every finite trace of
 publication labels. A literal-match census changes on exactly the same two
 input occurrences. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Dedukti.PeanoComputationQuotient
@@ -115,8 +120,8 @@ theorem plus_zero_needs_work (n : Nat) :
       (by simp [peanoTheory, Theory.ofSig, peanoRules])
     simpa [plusZero, plus, zero] using Step.root root
 
-private def add23 := State.pending (plus (numeral 2) (numeral 3))
-private def five := State.pending (numeral 5)
+def add23 := State.pending (plus (numeral 2) (numeral 3))
+def five := State.pending (numeral 5)
 
 theorem literal_census_changes :
     [add23, five].countP (· == five) = 1 ∧

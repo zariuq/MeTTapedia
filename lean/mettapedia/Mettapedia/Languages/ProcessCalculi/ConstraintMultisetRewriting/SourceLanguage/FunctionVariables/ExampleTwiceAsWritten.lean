@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwice
 
 /-!
 # `twice` as written, under the clause that calls the tuple as it stands
@@ -11,6 +13,8 @@ bag `{(S (inc Z))}` (`runs_answers`): the inner call is never made.
 This is the control for `ExampleTwice.runs_answers`: the same text, the same reference semantics, the
 other clause, and another bag (`bags_differ`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

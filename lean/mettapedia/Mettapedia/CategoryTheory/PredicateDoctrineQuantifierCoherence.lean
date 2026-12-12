@@ -11,7 +11,7 @@ fields are required. The pointwise equations also identify the corresponding
 functors between the ordered predicate fibres.
 -/
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 

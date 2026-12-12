@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
-import Mettapedia.ProbabilityTheory.Hypercube.MeasurableModels
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
+public import Mettapedia.ProbabilityTheory.Hypercube.MeasurableModels
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
 
 /-! # Eventual detection under the canonical Markov trajectory measure
 
@@ -9,6 +11,8 @@ next coordinate gives the first-passage recurrence. Continuity from below
 then identifies the probability of the eventual-hit event on infinite
 paths with the limit of the finite-horizon computations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
 

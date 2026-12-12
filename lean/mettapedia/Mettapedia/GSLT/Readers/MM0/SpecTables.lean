@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Readers.MM0.SpecSyntax
-import Mettapedia.GSLT.Readers.Export
+module
+
+public import Mettapedia.GSLT.Readers.MM0.SpecSyntax
+public meta import Mettapedia.GSLT.Readers.MM0.SpecSyntax
+public import Mettapedia.GSLT.Readers.Export
+public meta import Mettapedia.GSLT.Readers.Export
 
 /-!
 # The `.mm0` reader's tables: the specification `gen-tables` mirrors
@@ -9,6 +13,9 @@ generic `Export`. The control below is checked when this file is checked: no SLR
 token two terminals could both read with different actions in one state (MM0's pseudo-keywords are
 also identifiers, so this is the check that they never compete).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

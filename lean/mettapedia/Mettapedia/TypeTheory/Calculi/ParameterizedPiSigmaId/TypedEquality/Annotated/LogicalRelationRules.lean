@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationConstants
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Carriers
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationConstants
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Carriers
 
 /-!
 # Validity of the rules of the annotated calculus
@@ -38,6 +40,8 @@ conversion: `refl`, `symm`, `trans`, `convEq`, `subEq`. Congruence: `piCong`,
 `reflCong`. Computation: `betaPi`, `betaFst`, `betaSnd`, `root`. η: `etaPi`,
 `etaSigma`. Subtyping: `subEqual`, `subUniv`, `subPi`, `subSigma`, `subTrans`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
 
 /-!
 # Literal concatenation does not preserve alternative identity
@@ -14,6 +16,8 @@ occurrences preserves multiplicity but cannot recover their rule identities.
 The native branch still needs a source-preserving repair before a universal
 derivation round-trip theorem can describe it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

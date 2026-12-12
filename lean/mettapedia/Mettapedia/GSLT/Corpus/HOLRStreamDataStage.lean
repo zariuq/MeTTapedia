@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Corpus.HOLRStreamInput
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryStages
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStreamInput
+public meta import Mettapedia.GSLT.Corpus.HOLRStreamInput
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryStages
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryStages
 
 /-! # The shared byte record library and HOL declarations -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
@@ -13,7 +20,7 @@ open EntryStages
 
 def start : Value × Nat := (inputState.1,inputState.2 + 1)
 def dataCalls : List Path := [["records","Library"],["data","Data"]]
-private def byteLibrary : Value × Nat := module_value_state% (unary importsOnly ["records","Library"] start).toOption
+def byteLibrary : Value × Nat := module_value_state% (unary importsOnly ["records","Library"] start).toOption
 private theorem byteChecked : unary importsOnly ["records","Library"] start = .ok byteLibrary := by
   apply ok_of_toOption
   decide +kernel

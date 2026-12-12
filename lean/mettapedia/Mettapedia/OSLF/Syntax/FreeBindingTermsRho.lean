@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingTerms
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingTerms
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # The rho binding signature inhabits the free raw-term construction
@@ -9,6 +11,8 @@ independent operator-count interpretation distinguishes a process with a
 name-bound continuation from the null process. The example concerns the raw
 term rung; rho's equations and COMM rule are further presentation data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

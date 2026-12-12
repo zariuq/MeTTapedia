@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveRootClassification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrenceAbsorption
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveRootClassification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrenceAbsorption
 
 /-!
 # Typed root cases for hereditary rho Cost generators
@@ -15,6 +17,9 @@ This is a classifier, not yet a normalization bridge.  Static cases still
 require restoration evidence, while the aligned case requires recursive
 child alignment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

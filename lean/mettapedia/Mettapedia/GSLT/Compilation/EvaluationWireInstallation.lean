@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireCommit
-import Mettapedia.GSLT.Compilation.EvaluationWireHeapAllocation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireCommit
+public import Mettapedia.GSLT.Compilation.EvaluationWireHeapAllocation
+
+@[expose] public section
 
 /-! # Installing the declaration occurrences and executing from the resulting heap
 
@@ -106,3 +110,5 @@ theorem registered_runs (ordinary : OrdinarySource m.language) (fo : FirstOrderR
       exact ⟨out,path.tail edge,kept',last⟩
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantShape
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantShape
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
 
 /-!
 # Discovering an independent-result Pi shape from its actual annotation
@@ -9,6 +11,9 @@ and both component types are checked in the original outer context. Failure
 to recognize the shape or finish either check leaves the candidate unresolved.
 The original whole annotation and universe metadata are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

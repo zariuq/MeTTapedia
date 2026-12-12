@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMRecoveryHeavyRegionCharacterization
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryRegionObstructionRegression
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMRecoveryHeavyRegionCharacterization
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryRegionObstructionRegression
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

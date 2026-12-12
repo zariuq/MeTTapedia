@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionScoped
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionScoped
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Actual connection unifiers preserve the scope bound of their inputs
@@ -10,6 +12,8 @@ images cannot introduce a variable outside the selected input scopes.
 Thus later clause activations are disjoint from the current live agenda;
 freshness is not an assumed property of an unspecified solver.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

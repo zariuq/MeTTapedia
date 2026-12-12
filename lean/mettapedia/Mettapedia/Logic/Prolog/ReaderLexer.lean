@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Prolog.SourceSignature
-import Mettapedia.Logic.Prolog.ReaderEscape
-import Mettapedia.Logic.Prolog.ReaderUnicode
+module
+
+public import Mettapedia.Logic.Prolog.SourceSignature
+public import Mettapedia.Logic.Prolog.ReaderEscape
+public import Mettapedia.Logic.Prolog.ReaderUnicode
 
 /-!
 # SWI-shaped Prolog source lexer
@@ -15,6 +17,8 @@ Numeric lexemes are retained exactly for the numeric parser; this module does
 not round through a host float. Unsupported escapes and unterminated source
 forms return located errors rather than being silently repaired.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderLexer
 
@@ -88,7 +92,7 @@ structure Error where
   kind : ErrorKind
 deriving DecidableEq, Repr
 
-private def takeWhile (predicate : Char -> Bool) :
+def takeWhile (predicate : Char -> Bool) :
     List Char -> List Char × List Char
   | [] => ([], [])
   | character :: rest =>
@@ -98,7 +102,7 @@ private def takeWhile (predicate : Char -> Bool) :
       else
         ([], character :: rest)
 
-private def isIdentifierContinue (character : Char) : Bool :=
+def isIdentifierContinue (character : Char) : Bool :=
   character.isAlphanum || character = '_' || ReaderUnicode.isNameScalar character
 
 def isGraphic (character : Char) : Bool :=
@@ -112,12 +116,12 @@ theorem isGraphic_spelling (character : Char) :
   rw [characters]
   rfl
 
-private def isNumberContinue (previous character : Char) : Bool :=
+def isNumberContinue (previous character : Char) : Bool :=
   character.isAlphanum || character = '_' || character = '\'' ||
     ((character = '+' || character = '-') &&
       (previous = 'e' || previous = 'E'))
 
-private def takeNumberTail : Char -> List Char -> List Char × List Char
+def takeNumberTail : Char -> List Char -> List Char × List Char
   | _, [] => ([], [])
   | previous, character :: rest =>
       if previous = '\'' then
@@ -161,7 +165,7 @@ def simpleEscape : Char -> Option Char
   | '`' => some '`'
   | _ => none
 
-private def scanQuoted : Nat -> Char -> Position -> List Char -> Position ->
+def scanQuoted : Nat -> Char -> Position -> List Char -> Position ->
     List Char -> Except Error (String × List Char × Position)
   | 0, delimiter, start, _, _, _ =>
       .error { position := start, kind := .unterminatedQuote delimiter }
@@ -207,7 +211,7 @@ private def scanQuoted : Nat -> Char -> Position -> List Char -> Position ->
         scanQuoted fuel delimiter start rest (position.advance character)
           (character :: reversed)
 
-private def skipBlockComment : Nat -> Nat -> Position -> List Char ->
+def skipBlockComment : Nat -> Nat -> Position -> List Char ->
     Position -> Except Error (List Char × Position)
   | 0, _, start, _, _ =>
       .error { position := start, kind := .unterminatedBlockComment }
@@ -228,15 +232,15 @@ private def skipBlockComment : Nat -> Nat -> Position -> List Char ->
           skipBlockComment fuel depth start rest
             (position.advance character)
 
-private def token (kind : Kind) (start stop : Position) : Token :=
+def token (kind : Kind) (start stop : Position) : Token :=
   { kind, span := { start, stop } }
 
-private def fullStopFollows : List Char -> Bool
+def fullStopFollows : List Char -> Bool
   | [] => true
   | '/' :: '*' :: _ => true
   | next :: _ => ReaderLexer.isLayout next || next = '%'
 
-private def scanAux : Nat -> List Char -> Position ->
+def scanAux : Nat -> List Char -> Position ->
     Except Error (List Token)
   | 0, [], _ => .ok []
   | 0, _ :: _, position =>

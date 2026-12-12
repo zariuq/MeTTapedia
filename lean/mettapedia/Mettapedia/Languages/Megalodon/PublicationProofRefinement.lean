@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.DeltaNormalInvariant
-import Mettapedia.Languages.Megalodon.SourceProofInvariant
+module
+
+public import Mettapedia.Languages.Megalodon.DeltaNormalInvariant
+public import Mettapedia.Languages.Megalodon.SourceProofInvariant
 
 /-!
 # Native inference and the publication proof algorithm
@@ -11,6 +13,8 @@ resource observation comparable to the Lean native checker. The theorem
 compares independent operations on the admitted source fragment. It does not
 verify OCaml execution, exception delivery, source parsing or hash admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

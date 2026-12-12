@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.KpolyFeatureRouteQuantaleBoundary
-import Mettapedia.Computability.PNP.KpolySupportSurjectivityQuantaleObstruction
+module
+
+public import Mettapedia.Computability.PNP.KpolyFeatureRouteQuantaleBoundary
+public import Mettapedia.Computability.PNP.KpolySupportSurjectivityQuantaleObstruction
 
 /-!
 # Kpoly and quantale route-class obstruction after shortcut removal
@@ -12,6 +14,8 @@ and resolve a positive-weight weakness pair.
 
 No final complexity-class separation is asserted here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

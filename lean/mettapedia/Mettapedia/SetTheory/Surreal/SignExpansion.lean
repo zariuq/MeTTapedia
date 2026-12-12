@@ -1,4 +1,6 @@
-import Mathlib.SetTheory.Ordinal.Arithmetic
+module
+
+public import Mathlib.SetTheory.Ordinal.Arithmetic
 
 /-!
 # Surreal numbers as sign expansions
@@ -29,6 +31,8 @@ on the quotient, and `ω` above every natural number.  Addition and
 multiplication are Conway's recursions and are not here; that port is a
 separate and much larger obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

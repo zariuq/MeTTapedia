@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryArguments
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryArguments
 
 /-!
 # Ordered signature rows under growing private coordinates
@@ -8,6 +10,9 @@ The row's range and all remaining row variables stay protected through that
 growth. Normalization must preserve resource closure, name support and the
 coordinate action; resource closure alone does not imply the latter laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

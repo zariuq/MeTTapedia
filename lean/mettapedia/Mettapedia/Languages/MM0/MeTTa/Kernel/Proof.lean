@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Conversion
-import Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ProofResults
-import Mettapedia.Languages.MM0.Presentation.CalculusWitness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Conversion
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ProofResults
+public import Mettapedia.Languages.MM0.Presentation.CalculusWitness
 
 /-!
 # Supplied proofs in the retained MM0 source
@@ -11,6 +13,9 @@ input, supplied inline or as a saved vector. Its only mutation is the scoped typ
 correspondence follows the source's evaluation order, including absence that
 stops before the remaining witness is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -144,10 +149,10 @@ private def convertedEquation : SpaceSemantics.Equation := (kernelSource.program
 private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 11)[10]'(by decide)
 private def childEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 12)[11]'(by decide)
 
-private def baseEnvironment (tables : Tables) (context : Context) : Subst :=
+def baseEnvironment (tables : Tables) (context : Context) : Subst :=
   [("hypotheses", hypothesesValue tables), ("context", Data.context context),
     ("theorems", tableValue tables.theorems), ("definitions", tableValue tables.definitions), ("table", tableValue tables.terms)]
-private def environment (tables : Tables) (context : Context) (witness : ProofWitness) : Subst :=
+def environment (tables : Tables) (context : Context) (witness : ProofWitness) : Subst :=
   ("witness", witnessValue witness) :: baseEnvironment tables context
 private def childrenEnvironment (tables : Tables) (context : Context) (children : List ProofWitness) : Subst :=
   ("children", listValue (children.map witnessValue)) :: baseEnvironment tables context
@@ -817,7 +822,7 @@ theorem certificate_accepted_iff_gslt_path (theory : Kernel.Theory)
       (exists_congr fun after => completed_derivation_iff_path program _ after _ [] [])
 
 private def checkEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 2)[1]'(by decide)
-private def checkEnvironment (tables : Tables) (context : Context) (witness : ProofWitness) (claim : Preterm) : Subst :=
+def checkEnvironment (tables : Tables) (context : Context) (witness : ProofWitness) (claim : Preterm) : Subst :=
   ("claim", Data.preterm claim) :: ("proof", witnessValue witness) :: baseEnvironment tables context
 private theorem check_unique : program.equations.filter (fun e => e.head == "mm0:check-proof") = [checkEquation] := by decide
 private theorem check_formals : checkEquation.arguments =

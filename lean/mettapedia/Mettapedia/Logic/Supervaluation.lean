@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.PrefixVerdicts
+module
+
+public import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-!
 # Supervaluation over admissible completions
@@ -28,6 +30,8 @@ An information state `s` admits completions `c`; a completion determines the ans
 * Partial oracles: an evaluator monotone in the information of its oracle is sound for the supervaluation over
   total oracles (`MonotoneEval.sound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

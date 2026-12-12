@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Normed.Group.Real
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mettapedia.QuantumTheory.YangMills.ExtractionProjection
+module
+
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mettapedia.QuantumTheory.YangMills.ExtractionProjection
 
 /-!
 # Yang-Mills Extraction Observable Audit
@@ -15,6 +17,8 @@ This file packages the downstream consequence of that split: any observable
 that depends only on the standard extraction is unchanged by the higher
 `5..dmax` extracted block.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

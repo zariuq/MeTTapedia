@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ObserverErasure
-import Mettapedia.GraphTheory.Walk.ModeCellProofThinnessBoundary
+module
+
+public import Mettapedia.TypeTheory.ObserverErasure
+public import Mettapedia.GraphTheory.Walk.ModeCellProofThinnessBoundary
 
 /-!
 # Observers of walks on the path graph
@@ -14,6 +16,9 @@ transports every proof observer to accepted terms, whereas endpoint erasure
 still loses length.  The transport reuses the generic equivalence law for
 observer factorization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

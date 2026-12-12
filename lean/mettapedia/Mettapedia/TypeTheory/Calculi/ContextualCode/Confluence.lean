@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction
 
 /-!
 # Confluence of contextual code
@@ -17,6 +19,8 @@ reduces, and a pattern that covers its holes determines how they were filled
 `instAll_iff` characterizes the bracket exactly: it names `W` if and only if
 `W` is normal and the filled code reduces to `W`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

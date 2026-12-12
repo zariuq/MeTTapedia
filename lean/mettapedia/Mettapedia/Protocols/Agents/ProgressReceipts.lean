@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Progress receipts and the service watchdog
@@ -31,6 +33,8 @@ nothing renews the watchdog forever.
 This is an abstract contract, not a refinement proof of
 `src/progress_receipt_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

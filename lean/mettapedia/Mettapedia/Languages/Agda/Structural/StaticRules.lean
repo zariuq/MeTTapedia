@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticSyntax
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticSyntax
 
 /-!
 # Finite-universe Pi statics as ordered structural rule data
@@ -20,6 +22,8 @@ with that specification, structural admissibility, and algorithmic realization
 are separate obligations. Neither conversion nor substitution is an untyped
 rewrite rule in this static presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

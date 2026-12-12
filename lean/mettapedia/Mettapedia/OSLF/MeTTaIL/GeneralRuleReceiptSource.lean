@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
 
 /-!
 # Source typing recovered from complete primitive receipts
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
 Licensed typing and objecthood, local canonical source metadata, and the
 canonical checked target together recover the complete caller judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayContextConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayContextConversion
 
 /-!
 # Computed typing certificates across dependent term contexts
@@ -9,6 +11,9 @@ original annotation by a computed conversion and extracted formation proof.
 They consume checked replacement children; they neither search for those
 children nor select certificates from propositional subject reduction.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

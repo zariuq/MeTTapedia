@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageNativeMeaning
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalLocalModels
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageNativeMeaning
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalLocalModels
 
 /-!
 # Weak closed native augmentation of constructor-image models
@@ -11,6 +13,9 @@ closed native augmentation. Both the complete old modal diagram and weak
 base functor are recovered. No global modal theory action or free-extension
 adjunction is supplied as model data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

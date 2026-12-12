@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Lattice.Lemmas
-import Mathlib.Data.Finset.SDiff
-import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
+module
+
+public import Mathlib.Data.Finset.Lattice.Lemmas
+public import Mathlib.Data.Finset.SDiff
+public import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
 
 /-!
 # First-occurrence stores and the store trail
@@ -126,6 +128,8 @@ slot writes, so cell indices differ between runs and answers agree up to the
 names of unbound variables.  The collector's copying and its renaming of the
 store trail and of store marks are not modelled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -576,7 +580,7 @@ theorem putAll_empty (state : State inventory Value)
   induction updates generalizing state with
   | nil => rfl
   | cons update updates inductionHypothesis =>
-      simp only [putAll, run, put, Finset.notMem_empty, if_false]
+      simp only [putAll, run, put, Finset.notMem_empty, ite_false]
       exact inductionHypothesis _
 
 @[simp] theorem put_slots (direct : Finset inventory.Slot) (state : State inventory Value)
@@ -651,7 +655,7 @@ theorem rollbackTo?_write_of_le {m : Nat} {state : State inventory Value}
     simp [write]
   unfold rollbackTo?
   unfold mark at le
-  rw [sizes, if_pos (by omega), if_pos le,
+  rw [sizes, ite_eq_left (by omega), ite_eq_left le,
     show state.trail.length + 1 - m = (state.trail.length - m) + 1 by omega]
   simp [rollbackN, undoOne?_write]
 
@@ -1181,7 +1185,7 @@ theorem next_corresponds (firstStores : body.FirstStores U)
                 congr 1
                 funext i
                 by_cases reads : i ∈ step.reads
-                · simp only [reads, if_true]
+                · simp only [reads, ite_true]
                   apply stack.agree' i
                   by_cases inU : i ∈ U
                   · exact .inr ((firstStores _ step next found).1
@@ -1404,7 +1408,7 @@ theorem Trailed.step (storesFresh : body.StoresFresh U) {discipline : Discipline
     · rw [List.take_left]
       exact trailed
   · next noChoice =>
-      rw [if_neg noChoice] at extraOnlyLive
+      rw [ite_eq_right noChoice] at extraOnlyLive
       cases trailed with
       | nil => exact .nil _ _
       | @cons _ _ frame older above marked later rest =>
@@ -1523,7 +1527,7 @@ theorem inPlace_most_recent_store (storesFresh : body.StoresFresh U)
                   fun emptied => (later i emptied).2 stored
                 show (empty restored (config.stores.drop frame.storeMark)).slots i =
                   some value
-                simp only [empty, notEmptied, if_false]
+                simp only [empty, notEmptied, ite_false]
                 rw [kept i inU, holds]
 
 theorem rel_some_inv {α β : Type*} {R : α → β → Prop} {a : α} {right : Option β}
@@ -1838,7 +1842,7 @@ theorem step (storesFresh : body.StoresFresh U) {pos : List Bool}
     rw [body.defined_append U found outcome, Finset.mem_union, not_or] at notStored
     have unwritten : i ∉ step.writes := fun written =>
       notStored.2 (Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr written, inU⟩)
-    rw [putAll_slots, if_neg unwritten]
+    rw [putAll_slots, ite_eq_right unwritten]
     exact mirror.unstored' i inU notStored.1
   have cleanAfter := mirror.clean'.putAll (step.writes.map fun i => (i, values i))
   have extended : pos <+: pos ++ [outcome] := List.prefix_append _ _
@@ -1854,7 +1858,7 @@ theorem step (storesFresh : body.StoresFresh U) {pos : List Bool}
           (⟨pos, mark direct, stores.length⟩ :: directFrames) stores step.writes =
           stores ++ step.writes.filter fun i => decide (i ∈ U) := by
         unfold recorded
-        rw [if_pos ⟨rfl, List.cons_ne_nil _ _⟩]
+        rw [ite_eq_left ⟨rfl, List.cons_ne_nil _ _⟩]
         rfl
       rw [recordedEq]
       refine Mirror.frame (restoredTrailed := trailed)
@@ -1882,7 +1886,7 @@ theorem step (storesFresh : body.StoresFresh U) {pos : List Bool}
         have recordedEq : recorded (.storeTrailed U) (directFrame :: directOlder) stores
             step.writes = stores ++ step.writes.filter fun i => decide (i ∈ U) := by
           unfold recorded
-          rw [if_pos ⟨rfl, List.cons_ne_nil _ _⟩]
+          rw [ite_eq_left ⟨rfl, List.cons_ne_nil _ _⟩]
           rfl
         rw [recordedEq]
         obtain ⟨frameOutcome, below⟩ := above

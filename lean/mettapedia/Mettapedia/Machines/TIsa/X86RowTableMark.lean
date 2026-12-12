@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86RowTableStore
-import Mettapedia.Machines.TIsa.RowTableInitialization
+module
+
+public import Mettapedia.Machines.TIsa.X86RowTableStore
+public import Mettapedia.Machines.TIsa.RowTableInitialization
+
+@[expose] public section
 
 /-!
 # Published mark updates through actual native stores
@@ -144,3 +148,5 @@ end Controls
 #print axioms Controls.preserves_unpublished_tail
 #print axioms Controls.unchecked_tail_write_breaks_invariant
 end Mettapedia.Machines.TIsa.X86RowTableMark
+
+end

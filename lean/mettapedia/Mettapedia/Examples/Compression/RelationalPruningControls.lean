@@ -1,6 +1,10 @@
-import Mettapedia.Algorithms.Compression.RelationalPruning
+module
+
+public import Mettapedia.Algorithms.Compression.RelationalPruning
 
 /-! Positive and negative finite controls for relational completion guards. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,9 +12,9 @@ namespace Mettapedia.Examples.Compression.RelationalPruningControls
 
 open Algorithms.Compression.RelationalPruning
 
-private def task : Examples Nat Nat := ⟨[(0, 2)], [(0, 99)], true⟩
-private def vocabulary : List Nat := [0, 1, 1, 4, 2, 3]
-private def relation : Nat → Nat → List Nat
+def task : Examples Nat Nat := ⟨[(0, 2)], [(0, 99)], true⟩
+def vocabulary : List Nat := [0, 1, 1, 4, 2, 3]
+def relation : Nat → Nat → List Nat
   | 1, 0 => [1, 1]
   | 1, 1 => [2]
   | 4, 1 => [2]

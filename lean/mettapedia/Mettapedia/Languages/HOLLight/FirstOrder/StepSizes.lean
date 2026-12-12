@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Steps
-import Mettapedia.Languages.MM0.Translation.LemmaSimulation
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Steps
+public import Mettapedia.Languages.MM0.Translation.LemmaSimulation
 
 /-!
 # The size of the proof of one node
@@ -14,6 +16,9 @@ builder by builder.
 The bounds compose through `Within size factor degree value`, which says
 `value ≤ factor * (size + 1) ^ degree`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

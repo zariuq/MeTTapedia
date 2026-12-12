@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Programs.NativeType
-import Mettapedia.OSLF.Programs.Completion
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.Programs.NativeType
+public import Mettapedia.OSLF.Programs.Completion
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Program native types in a `LanguageDef`
@@ -36,6 +38,9 @@ Program-level facts, all about the generated OSLF of the language:
   (`extension_forth`), but `b` gains a step (`extension_not_back`), so the
   step-future modality is not preserved (`extension_diamond_not_natural`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

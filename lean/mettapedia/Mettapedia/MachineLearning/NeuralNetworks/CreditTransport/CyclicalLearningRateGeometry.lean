@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Cyclical learning-rate geometry on quadratic modes
@@ -26,6 +28,8 @@ noncommuting modes, stochasticity, momentum, regularization, or another
 mechanism absent here.  No empirical speed, accuracy, or generalization claim
 is formalized.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

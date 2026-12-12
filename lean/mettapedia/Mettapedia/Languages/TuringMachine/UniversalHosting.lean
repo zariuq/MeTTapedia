@@ -1,6 +1,8 @@
-import Mettapedia.Languages.TuringMachine.Universal
-import Mettapedia.Languages.TuringMachine.Hosted
-import Mettapedia.GSLT.Contexts.TermsAlone
+module
+
+public import Mettapedia.Languages.TuringMachine.Universal
+public import Mettapedia.Languages.TuringMachine.Hosted
+public import Mettapedia.GSLT.Contexts.TermsAlone
 
 /-!
 # The universal Turing-machine theory hosts every machine, in the category of theories
@@ -53,6 +55,9 @@ on.  The map into the universal theory is not stated on that source.
   `Run` inside a term, through bags and binders, and its typing has to be
   proved in every presentation that the universal theory maps into.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

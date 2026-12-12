@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualSeparation
 
 /-!
 # Lawful and coherent transport up to dead names
@@ -39,6 +41,8 @@ On the live step, for residuals of firings that take and read nothing the step m
 
 The strict separation law fails (`strict_separation_fails`), so the strict `Lawful` does not hold.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

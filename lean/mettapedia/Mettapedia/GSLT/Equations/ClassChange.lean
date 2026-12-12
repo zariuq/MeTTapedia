@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Equations.RecipeMatching
+module
+
+public import Mettapedia.GSLT.Equations.RecipeMatching
 
 /-! # Relabelling, merging, and repairing constructor recipes
 
@@ -8,6 +10,8 @@ forward transport, and may bring two recipes into conflict at their new
 argument key. The exact functional-dependency test identifies this
 additional work before a graph may be used as a reconciled catalogue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
-import Mettapedia.Machines.TIsa.X86Arithmetic
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
+public import Mettapedia.Machines.TIsa.X86Arithmetic
 
 /-! # Register arithmetic at a placed instruction -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

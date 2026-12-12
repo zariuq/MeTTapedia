@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.PathIntegral
-import Mathlib.Algebra.Tropical.Basic
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+module
+
+public import Mettapedia.GSLT.Dynamics.PathIntegral
+public import Mathlib.Algebra.Tropical.Basic
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
 
 /-!
 # One decoration, many semirings
@@ -24,6 +26,9 @@ semiring is the choice of dynamical reading.
   `⊤` exactly when every path has infinite charge, unlike the complex instance, where opposite
   amplitudes cancel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
+import all Init.Prelude
 
 /-!
 # Lists and their append, as sets
@@ -45,6 +48,9 @@ the value of its term in the model (`append_one_two_value`). Negative examples: 
 (`append_not_commutative`, `append_one_two_value_ne`); and the empty set is not a list
 (`empty_not_mem_listSet`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -10,7 +10,12 @@ Main exports:
   PrivateScheduledResume,
   PrivateScheduledResume.nextHistory
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerResourceBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledAnswerPropagationBridge
 

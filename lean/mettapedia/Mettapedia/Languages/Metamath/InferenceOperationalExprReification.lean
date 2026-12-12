@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
+module
+
+public import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
 
 /-!
 # Canonical reification of operational Metamath expressions
@@ -13,6 +15,9 @@ This is a canonical section of `operationalExpr`, not a reverse source-proof
 theorem.  It does not recover labels, finite substitution syntax, database
 chronology, or a runtime stack prefix.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceOperationalExprReification
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.RegexRepetitionLowering
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRepetitionLowering
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Mathlib.Tactic
 
 /-!
 # Attributed projection of physical regex CSTs
@@ -19,6 +21,9 @@ packed-forest disambiguator, or proof that native C implements this function.
 An unrecognized interpretation returns `none` without classifying its source
 as malformed mathematics. Source spans remain in the caller's CST.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -541,10 +546,10 @@ theorem Projects.names_extend {view : Flags → Term → Option Form}
 
 namespace Controls
 
-private def literal (value : Nat) : Term := cst "re-src:literal" [cst "re-src:lex-scalar" [cp value]]
-private def flag (name : String) : Term := cst "re-src:flags-one" [cst name]
-private def capture (body : Term) : Term := cst "re-src:capture" [body]
-private def sequence (first second : Term) : Term := cst "re-src:sequence" [first, second]
+def literal (value : Nat) : Term := cst "re-src:literal" [cst "re-src:lex-scalar" [cp value]]
+def flag (name : String) : Term := cst "re-src:flags-one" [cst name]
+def capture (body : Term) : Term := cst "re-src:capture" [body]
+def sequence (first second : Term) : Term := cst "re-src:sequence" [first, second]
 
 theorem captures_are_allocated_in_preorder :
     project (view? 20) 20 {} (capture (sequence (literal 97) (capture (literal 98)))) =
@@ -574,7 +579,7 @@ theorem unknown_escape_and_non_scalar_are_not_invented_literals :
     project (view? 20) 20 {} (cst "re-src:escape" [cst "re-src:lex-escaped" [cp 100]]) = none ∧
       project (view? 20) 20 {} (literal 55296) = none := by decide
 
-private def digit (value : Nat) : Term := cst "re-src:lex-digit" [cp value]
+def digit (value : Nat) : Term := cst "re-src:lex-digit" [cp value]
 
 theorem mixed_unicode_decimal_counts :
     digits? 8 (cst "re-src:digits-more" [digit 1633,

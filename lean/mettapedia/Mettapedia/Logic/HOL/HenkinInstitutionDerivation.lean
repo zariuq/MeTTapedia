@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.HenkinInstitution
-import Mettapedia.Logic.HOL.StandardAxiomProperties
+module
+
+public import Mettapedia.Logic.HOL.HenkinInstitution
+public import Mettapedia.Logic.HOL.StandardAxiomProperties
 
 /-!
 # Extensional HOL derivability inside the Henkin institution
@@ -14,6 +16,8 @@ Choice, infinity, and excluded middle are not implicit in this result.  They
 remain formulas or theory extensions whose model properties must be supplied
 separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

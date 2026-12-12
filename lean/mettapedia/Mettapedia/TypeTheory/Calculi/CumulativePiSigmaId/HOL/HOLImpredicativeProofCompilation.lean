@@ -1,10 +1,12 @@
-import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformList
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerNaturalityControls
+module
+
+public import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformList
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerNaturalityControls
 
 /-!
 # Total retained HOL proof compilation into a dependent host
@@ -20,6 +22,9 @@ This is a theorem about supplied, intrinsically typed source proof trees. It
 does not infer such a tree from a proposition, certify the truth of source
 axioms, or require a runtime to rebuild a proof at every evaluation step.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.BetaEtaConfluence
+module
+
+public import Mettapedia.Logic.HOL.BetaEtaConfluence
 
 /-!
 # Beta/eta normal forms under context operations
@@ -7,6 +9,8 @@ Weakening and the rigid logical constructors preserve beta/eta normality.
 Application additionally needs a non-lambda head. Abstraction has a separate
 eta boundary: even a normal body can acquire an outer eta contraction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.StoredIdUnification
+module
+
+public import Mettapedia.Machines.StoredIdUnification
 
 /-!
 # Free-frame shortcuts and reversible frame counters
@@ -12,6 +14,8 @@ The counter cache is maintained across append and rollback; a counter that
 does not represent the active trail does not justify the shortcut. This is a
 logical binding-trail model, not a native frame allocator or overflow proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

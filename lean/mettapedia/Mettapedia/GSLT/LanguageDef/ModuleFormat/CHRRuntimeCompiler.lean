@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompilerProtocol
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologFrontend
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologPrinter
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramCodec
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachinePortExecution
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
-import Mettapedia.Languages.CHR.Operational
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompilerProtocol
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologFrontend
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologPrinter
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramCodec
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachinePortExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+public import Mettapedia.Languages.CHR.Operational
 
 /-! Pure preparation for the ground CHR language package. Source reading,
 captured-occurrence interpretation, preparation and final-store observation
@@ -18,6 +20,9 @@ the refined CHR execution itself runs in MeTTa, on the CHR machine of
 Posting order is the captured occurrences in their capture order, then the
 source query in source order. The observation names the captured
 occurrences that the run consumed and the final occurrences it created. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -536,12 +541,12 @@ def nativeAdmit (source core plan execution compiler : String) : String :=
 /-- The package's compiler when CeTTa runs ground CHR in MeTTa: libraries
 shipped beside the package (paths relative to it) and their entry functions.
 No native provider is involved. -/
-private def specifierName : Mettapedia.Logic.Prolog.ReaderOperator.Specifier → String
+def specifierName : Mettapedia.Logic.Prolog.ReaderOperator.Specifier → String
   | .fx => "fx" | .fy => "fy" | .xf => "xf" | .yf => "yf"
   | .xfx => "xfx" | .xfy => "xfy" | .yfx => "yfx"
 
 /-- A MeTTa string literal for an operator name: only `"` and `\` need escapes. -/
-private def mettaString (name : String) : String :=
+def mettaString (name : String) : String :=
   "\"" ++ String.join (name.toList.map fun c =>
     if c = '"' then "\\\"" else if c = '\\' then "\\\\" else c.toString) ++ "\""
 

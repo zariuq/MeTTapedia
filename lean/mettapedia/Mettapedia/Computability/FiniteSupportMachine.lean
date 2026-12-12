@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Packaging supported stack programs without changing their transitions
@@ -11,6 +13,8 @@ The total label selector has an entry-label fallback outside the support.
 The support proofs show that successful source runs never take that fallback.
 Constructing the finite package is preparation, not a native execution bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

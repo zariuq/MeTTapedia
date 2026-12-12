@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Execution
+module
+
+public import Mettapedia.Machines.TIsa.X86Execution
 
 /-!
 # Register and byte footprints on the actual Sail state
@@ -8,6 +10,9 @@ preserving every other location and the model's remaining state fields.
 It extends the existing register-only frame, and composes footprints by
 union. Code-byte preservation follows from disjointness with the writes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

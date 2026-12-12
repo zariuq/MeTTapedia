@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: SupportedRetainedCallFrontier,
   SupportedCallEntryPrefilterRelates.callPull_supported_retained_frontier
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCursorAlternativeBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCursorAlternativeBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologSupportedCallFrontierBridge
 

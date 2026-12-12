@@ -1,6 +1,10 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModel
+public import Mettapedia.Logic.HOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

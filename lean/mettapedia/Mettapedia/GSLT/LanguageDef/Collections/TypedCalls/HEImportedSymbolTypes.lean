@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESubtypeDemands
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEApplicabilityReadTransport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEImportedAnnotations
-import Mettapedia.Languages.MeTTa.HE.RawTypeQueries
-import Mettapedia.Machines.ReadOnlyQueryExpansion
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESubtypeDemands
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEApplicabilityReadTransport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEImportedAnnotations
+public import Mettapedia.Languages.MeTTa.HE.RawTypeQueries
+public import Mettapedia.Machines.ReadOnlyQueryExpansion
 
 /-!
 # Imported symbol inference with witnessed subtype reads
@@ -17,6 +19,9 @@ This connects the ordered annotation and subtype matching profiles
 to the source demand discipline; it does not impose equation-aware
 matching on ordinary HE.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

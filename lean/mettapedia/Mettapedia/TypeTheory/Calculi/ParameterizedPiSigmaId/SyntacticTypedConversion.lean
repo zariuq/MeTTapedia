@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
 
 /-!
 # Conversion whose intermediate types are intrinsically formed
@@ -21,6 +23,8 @@ formed-endpoint conversion, but no converse is claimed. Lifting an arbitrary
 raw path would require the separately named computation-preservation and,
 for reversed steps, subject-expansion data.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

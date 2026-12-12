@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.InterfaceObservationKitEmbedding
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceObservationKitEmbedding
 
 /-!
 # Monotonic admission of actual observation contexts
@@ -11,6 +13,8 @@ original kit therefore implies agreement for the restricted one.
 The result changes observer admission. It does not restrict reaction rules,
 change their firing semantics or infer an executor for arbitrary predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

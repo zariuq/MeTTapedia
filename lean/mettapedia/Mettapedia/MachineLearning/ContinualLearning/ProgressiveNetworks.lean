@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
 
 /-!
 # Progressive columns: exact preservation, transfer, and scaling boundaries
@@ -21,6 +23,9 @@ older column has triangular growth.  A fixed-width shared lateral pool instead
 has a constant per-column increment, but that compression is an architectural
 alternative rather than an identity with the source construction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

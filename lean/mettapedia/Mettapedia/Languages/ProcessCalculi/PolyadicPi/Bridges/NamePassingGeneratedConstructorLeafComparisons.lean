@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonicalRemaining
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonicalRemaining
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
 
 /-!
 # Leaf comparisons and whole evidence ports
@@ -10,6 +12,9 @@ normalization comparisons are literal object transports. This calibrates
 the canonical constructor squares with the independently recovered evidence
 ports of the actual category compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

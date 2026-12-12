@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCalculus
-import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCalculus
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
 
 /-!
 # Semantic decoding for source-indexed selected native types
@@ -18,6 +20,9 @@ binder-free sound fragment.  Successful decoding reconstructs the original
 wire exactly; foreign carriers, stale occurrence indices, obsolete auxiliary
 heads, and wrong arities remain outside the semantic image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

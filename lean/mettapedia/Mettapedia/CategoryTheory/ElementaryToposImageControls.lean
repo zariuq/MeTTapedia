@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ElementaryToposImages
-import Mettapedia.CategoryTheory.TypeSubobjectClassifier
-import Mettapedia.CategoryTheory.MonoArrowImageControls
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImages
+public import Mettapedia.CategoryTheory.TypeSubobjectClassifier
+public import Mettapedia.CategoryTheory.MonoArrowImageControls
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Independent controls for the elementary topos image construction
@@ -11,6 +13,8 @@ domain consists of the even output values. The comparison reads the actual
 input value and excludes odd outputs. Distinct dependent input positions
 have the same constructed image, so that image cannot decode every receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

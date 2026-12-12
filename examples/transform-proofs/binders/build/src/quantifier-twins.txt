@@ -1,0 +1,7 @@
+# id and what it is | Lean's exit status (0 accepted, 1 refused) | the Lean text
+q1 the witness 1 for n = 0|1|example : ∃ n : Nat, n = 0 := ⟨1, rfl⟩
+q2 the variable of an exists used after leaving it|1|example (p : Nat → Prop) : (∃ n, p n) → p n := fun h => h.elim (fun n hn => hn)
+q3 a witness kept apart from the inner binder|0|example : ∀ x : Nat, ∃ y : Nat, ∀ z : Nat, y = x := fun x => ⟨x, fun z => rfl⟩
+q4 a witness captured by an inner binder of its name|1|example : ∀ x : Nat, ∃ y : Nat, ∀ x : Nat, y = x := fun x => ⟨x, fun x => rfl⟩
+q5 some y for all x gives for every x some y|0|example (R : Nat → Nat → Prop) : (∃ y, ∀ x, R x y) → ∀ x, ∃ y, R x y := fun h x => h.elim (fun y k => ⟨y, k x⟩)
+q6 for every x some y swapped into some y for all x|1|example (R : Nat → Nat → Prop) : (∀ x, ∃ y, R x y) → ∃ y, ∀ x, R x y := fun h => ⟨y, fun x => (h x).elim (fun y k => k)⟩

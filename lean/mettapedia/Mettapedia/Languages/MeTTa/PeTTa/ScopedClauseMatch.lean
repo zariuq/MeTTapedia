@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRename
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRename
+import all Init.Data.Repr
 
 /-!
 # Clause matching commutes with fresh instantiation
@@ -7,6 +10,9 @@ One scope extends every successful binding of a clause. Freshness excludes
 the renamed variables from the caller. Later substitutions can refine a
 shared binding without changing which clause variable it came from.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,7 +23,7 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst applySubst applySubst_compo
 open SpaceSemantics (matchValue)
 open Unifying (freshName rename FreshFor renameKeys lookup_append_renamed)
 
-private def suffix (ticket : Nat) : List Char := ("#" ++ toString ticket).toList.reverse
+def suffix (ticket : Nat) : List Char := ("#" ++ toString ticket).toList.reverse
 
 def checkFresh (ticket : Nat) (caller : Subst) : Bool :=
   caller.all fun binding =>

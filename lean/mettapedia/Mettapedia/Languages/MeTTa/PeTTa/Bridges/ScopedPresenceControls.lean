@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedPresenceSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedPresenceSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedPresenceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
 
 /-! Presence, allocation, sibling retention and partially published effects. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

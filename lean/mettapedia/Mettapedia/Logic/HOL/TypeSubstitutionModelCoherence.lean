@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.TypeSubstitutionCompositionSemantics
+module
+
+public import Mettapedia.Logic.HOL.TypeSubstitutionCompositionSemantics
 
 /-!
 # Model-level coherence of standard-domain type reducts
@@ -9,6 +11,8 @@ equivalence is the cast along this equality, not an arbitrary equivalence.
 This strengthens sentence-level coherence for these particular reducts without
 identifying isomorphic models in general.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

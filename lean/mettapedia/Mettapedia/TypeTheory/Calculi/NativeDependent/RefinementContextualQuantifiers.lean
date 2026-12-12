@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionDisplays
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionDisplays
 
 /-!
 # Generated quantifiers and their display adjunctions
@@ -8,6 +10,8 @@ Their adjunctions use guarded assumption substitutions across the supplied
 data display. Existential elimination transports entailment only; it does not
 extract a selected data inhabitant from erased existence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

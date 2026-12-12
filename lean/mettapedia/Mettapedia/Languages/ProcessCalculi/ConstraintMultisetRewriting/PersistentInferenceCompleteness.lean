@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceComposition
 
 /-!
 # Every source proof vector has an actual physical inference realization
@@ -10,6 +12,9 @@ fresh theorem occurrence. Assumption nodes select the supplied positions.
 The resulting observation is the original proof vector, with its input
 position map substituted; this is stronger than concluding only derivability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

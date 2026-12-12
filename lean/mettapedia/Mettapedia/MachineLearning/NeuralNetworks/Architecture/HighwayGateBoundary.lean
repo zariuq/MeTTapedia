@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ReZeroIgnition
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ReZeroIgnition
 
 /-!
 # Highway-gate interpolation and Jacobian boundary
@@ -23,6 +25,8 @@ The standard logistic gate is also proved strictly between zero and one at
 every finite input.  Thus a finite negative bias approximates, but never
 literally realizes, the exact carry endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -214,11 +218,11 @@ theorem hasDerivAt_scalarHighway_identity_of_gate_zero_agreement
     transform_hasDeriv gate_hasDeriv using 1
   simp [gate_zero, transform_agrees]
 
-private def counterTransform (_ : ℝ) : ℝ := 1
+def counterTransform (_ : ℝ) : ℝ := 1
 
-private def counterGate (input : ℝ) : ℝ := input
+def counterGate (input : ℝ) : ℝ := input
 
-private def counterHighway (input : ℝ) : ℝ :=
+def counterHighway (input : ℝ) : ℝ :=
   scalarHighway counterTransform counterGate input
 
 theorem counter_gate_is_zero :

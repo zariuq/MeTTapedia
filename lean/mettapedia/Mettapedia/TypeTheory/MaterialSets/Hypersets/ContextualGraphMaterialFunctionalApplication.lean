@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalProducts
 
 /-!
 # Natural material application on the exact argument kernel
@@ -9,6 +11,9 @@ factors through the argument observation exactly because of the retained
 all-future compatibility certificate. Its computation square holds for
 each actual native receipt, and therefore for whole natural sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

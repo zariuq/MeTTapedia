@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AuthorityObservation
 
 /-!
 # Authority-observation examples
@@ -8,6 +10,9 @@ receipts can therefore have the same aggregate price while remaining distinct
 authority evidence.  Consequently no total reconstruction can recover exact
 receipts from aggregate prices.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 namespace AuthorityObservationExamples

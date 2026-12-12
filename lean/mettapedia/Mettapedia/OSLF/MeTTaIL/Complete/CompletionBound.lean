@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
 
 /-! Finite equation-class search is complete at every sufficiently large
 work budget. This strengthens the existential completion witness to the
 bound required by a runner with an arbitrary positive work quantum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

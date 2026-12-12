@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Shared subgoals under proof-size budgets
@@ -46,6 +48,8 @@ condition that fails.
   asks a premise at its own budget is outside the law
   (`sameBudget_not_budgetLocal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -204,7 +208,7 @@ variable {S}
 /-- A stored negative answer serves every smaller budget. -/
 theorem noProof_downward {c : Ctx} {g : Goal} {b B : ℕ} (hbB : b ≤ B)
     (h : S.NoProofWithin c g B) : S.NoProofWithin c g b :=
-  Set.subset_eq_empty (S.within_mono hbB) h
+  Set.eq_empty_of_subset (S.within_mono hbB) h
 
 end ProofSystem
 
@@ -453,7 +457,7 @@ theorem tabledChain_eq_chain {F : Unfolding Goal Proof}
     rw [tabledChain, chain]
     apply hF
     intro g' b' hb'
-    simp only [dif_pos hb']
+    simp only [dite_eq_left hb']
     cases hTg : T g' b' with
     | none => simp only [Option.getD_none]; exact ih b' hb' g'
     | some s => simp only [Option.getD_some]; exact hT g' b' s hTg

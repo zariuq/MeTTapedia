@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.Syntax.Closed
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.Syntax.Closed
 
 /-!
 # Closing substitution-natural operations with retained beta receipts
@@ -8,6 +10,9 @@ The operation supplies its actual syntax and its substitution law. Closing
 its arguments produces a lambda term; application has a constructed retained
 beta proof, uniformly in the surrounding context and hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL
@@ -76,7 +81,7 @@ theorem weakenCtx_body (context : Ctx Base) : weakenCtx context operation.body =
     rw [weakenCtx_cons,previous]
     exact operation.rename_bodyAt (Rename.weaken (σ := added))
 
-private theorem substituteWeak {type : Ty Base} (value : Term Const Γ second) (term : Term Const Γ type) :
+theorem substituteWeak {type : Ty Base} (value : Term Const Γ second) (term : Term Const Γ type) :
     HOL.subst (Subst.single value) (HOL.weaken term) = term := instantiate_weaken value term
 
 def beta (left : Term Const Γ first) (right : Term Const Γ second) :

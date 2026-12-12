@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplates
 
 /-!
 # Row-local equations in the existing constructed-template grammar
@@ -9,6 +11,8 @@ shared outputs have no additional template-condition payload. Lowering uses
 the existing rule; schema conditions are published as data, not asserted
 as requirements on the caller's global information.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

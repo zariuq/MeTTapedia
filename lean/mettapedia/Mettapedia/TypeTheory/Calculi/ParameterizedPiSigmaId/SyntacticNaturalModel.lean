@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationCompanions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationCompanions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
 
 /-!
 # The declaration-aware syntactic natural model
@@ -33,6 +35,8 @@ fibre is also the form needed by the proof-relevant route equipment: the tight
 pairing map has a companion, while no quotient of construction witnesses is
 imposed here.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
 
 
 /-!
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInte
 
 Basic bounded sample-majority thresholds and explicit-default tie-break anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

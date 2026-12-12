@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.Core
+module
+
+public import Mettapedia.Logic.Prolog.Core
 
 /-!
 # Prolog Operational Semantics
@@ -48,6 +50,8 @@ and disjunction is transparent. See `Logic.LP.RuntimeScopedCommit`.
 - Sterling & Shapiro, *The Art of Prolog* (1994), Ch. 11
 - PeTTa `translator.pl`, `translate_expr/3`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog
 

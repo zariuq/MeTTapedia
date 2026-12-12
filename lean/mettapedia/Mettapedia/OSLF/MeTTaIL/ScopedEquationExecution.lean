@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
 
 /-!
 # Executing declared equations with contextual metavariables
@@ -23,6 +25,9 @@ The results enumerate instances of `LanguageDef.equations`, retaining equation,
 orientation and match occurrences. They are not directed language rewrites.
 The generated equation relations read declared equations through this interpreter.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
 

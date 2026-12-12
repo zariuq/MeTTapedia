@@ -1,4 +1,6 @@
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.Logic.DerivationGraph
 
 /-!
 # Borrowed cursors for finite derivation graphs
@@ -12,6 +14,8 @@ Raw states are execution data, not authenticated evidence. Sound reuse requires
 a checked prefix in the same rule system and source snapshot. Native ownership,
 source decoding and physical indexing costs remain separate refinements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

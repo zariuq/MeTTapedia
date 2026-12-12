@@ -1,15 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
-import Mettapedia.GSLT.Parsing.HornCertificateGSLT
-import Mettapedia.GSLT.Parsing.CanonicalSourceOperationalGSLT
-import Mettapedia.GSLT.Parsing.HornEquationInstantiation
-import Mettapedia.GSLT.Parsing.PlainBnfSourceTextAppend
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
-import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
-import Mettapedia.GSLT.Parsing.PlainBnfGraphSemantics
-import Mettapedia.GSLT.Parsing.PlainBnfDenotationCompilation
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
-import Mettapedia.GSLT.Parsing.PlainBnfDenotationValueCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+public import Mettapedia.GSLT.Parsing.HornCertificateGSLT
+public import Mettapedia.GSLT.Parsing.CanonicalSourceOperationalGSLT
+public import Mettapedia.GSLT.Parsing.HornEquationInstantiation
+public import Mettapedia.GSLT.Parsing.PlainBnfSourceTextAppend
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
+public import Mettapedia.GSLT.Parsing.PlainBnfSemanticAdmission
+public import Mettapedia.GSLT.Parsing.PlainBnfGraphSemantics
+public import Mettapedia.GSLT.Parsing.PlainBnfDenotationCompilation
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
+public import Mettapedia.GSLT.Parsing.PlainBnfDenotationValueCodec
 
 /-!
 # Plain-BNF semantic and compilation boundary
@@ -20,3 +22,5 @@ and the exact physical CeTTa value codecs.  Operational correspondence for the
 authored GSLT programs and native parser implementations remains a separate
 layer.
 -/
+
+@[expose] public section

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+module
+
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
 
 /-!
 # Class-aware lexical correspondence for ParserPack
@@ -13,6 +15,9 @@ Source recognition and compiled matching are distinct proof-relevant
 relations.  Their exact-CST fibres are equivalent for every lexical state,
 and the compiler retains the source-state occurrence as production evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -956,7 +961,7 @@ abbrev CSTTerminalMatchesAt
   { derivation : TerminalMatchesAt profile input matcher start stop //
     derivation.cst = output }
 
-private def sourcePresentation : Presentation := {
+def sourcePresentation : Presentation := {
   name := "ParserPackLexicalSource"
   definitions := []
   members := []
@@ -2372,42 +2377,42 @@ theorem CompiledStructuralProduction.source_get
 
 /-! ## Positive and negative calibration -/
 
-private def recursiveStartProfile : ParserProfileLayer := {
+def recursiveStartProfile : ParserProfileLayer := {
   name := "RecursiveStart"
   startSort := "S"
   classes := []
   states := []
 }
 
-private def recursiveStartBinding : Binding := {
+def recursiveStartBinding : Binding := {
   literalRef := fun token => some token
   lexicalSortRef := fun _ => none
   categoryRef := id
   ruleRef := id
 }
 
-private def recursiveStartEmpty : GrammarRule := {
+def recursiveStartEmpty : GrammarRule := {
   label := "s-empty"
   category := "S"
   params := []
   syntaxPattern := []
 }
 
-private def recursiveStartCons : GrammarRule := {
+def recursiveStartCons : GrammarRule := {
   label := "s-cons"
   category := "S"
   params := [.simple "left" (.base "S")]
   syntaxPattern := [.nonTerminal "left", .terminal "a"]
 }
 
-private def recursiveStartRules : List CompiledRule := [
+def recursiveStartRules : List CompiledRule := [
   (compileRule? recursiveStartBinding recursiveStartEmpty).get (by decide),
   (compileRule? recursiveStartBinding recursiveStartCons).get (by decide)]
 
-private def recursiveStartScalars (token : String) : Option (List Nat) :=
+def recursiveStartScalars (token : String) : Option (List Nat) :=
   if token = "a" then some [97] else none
 
-private def recursiveStartPlan : CompiledParserPackPlan :=
+def recursiveStartPlan : CompiledParserPackPlan :=
   (compileParserPackPlan? recursiveStartScalars recursiveStartProfile
     recursiveStartRules).get (by decide)
 
@@ -2416,7 +2421,7 @@ private theorem recursiveStartAgreement :
       recursiveStartRules recursiveStartPlan :=
   .of_compilation (by rfl)
 
-private def recursiveStartTree : Nat → CST
+def recursiveStartTree : Nat → CST
   | 0 => .node "s-empty" 0 0 []
   | n + 1 => .node "s-cons" 0 (n + 1) [recursiveStartTree n]
 
@@ -2465,7 +2470,7 @@ theorem recursive_start_prefix_not_whole_input :
     exact ⟨preserveSourcePlanDerivation recursiveStartAgreement source⟩
   · exact synthetic_entry_rejects_trailing_input (by decide)
 
-private def exampleProfile : ParserProfileLayer := {
+def exampleProfile : ParserProfileLayer := {
   name := "Example"
   startSort := "Scalar"
   classes := [
@@ -2475,14 +2480,14 @@ private def exampleProfile : ParserProfileLayer := {
       ruleLabel := "lex-unescaped" }]
 }
 
-private def exampleState : LexicalStateDecl :=
+def exampleState : LexicalStateDecl :=
   { resultSort := "Scalar", className := "unescaped",
     ruleLabel := "lex-unescaped" }
 
 private def exampleStateOccurrence : ListOccurrence exampleProfile.states :=
   ⟨0, by decide⟩
 
-private def duplicateStateProfile : ParserProfileLayer :=
+def duplicateStateProfile : ParserProfileLayer :=
   { exampleProfile with states := [exampleState, exampleState] }
 
 /-- Equal lexical rows at different positions remain distinct occurrences.

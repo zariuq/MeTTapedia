@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
-import Mettapedia.GSLT.Compilation.EvaluationMixedPublicExecution
-import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPublicExecution
+public import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
 
 /-! # Guest answers through the directional public evaluator
 
@@ -8,6 +10,9 @@ A single finite test reads the authored source and strategy. Its qualifying
 outputs are the actual public programs. Their bounded reach observers can
 be interpreted directly against evaluation in the guest language.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

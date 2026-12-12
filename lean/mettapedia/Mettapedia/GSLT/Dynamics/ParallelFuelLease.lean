@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.WorkSpan
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Tactic
 
 /-!
 # Parallel fuel leases
@@ -24,6 +26,8 @@ live in `Prop`, so ordinary runtime evaluation need not retain a transition
 history.  Lease topology, refill quantum, optional audit logging, and
 scheduling are policy layers above this conservation kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

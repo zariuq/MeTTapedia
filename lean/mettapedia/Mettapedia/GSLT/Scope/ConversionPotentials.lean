@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Scope.ConversionRates
+module
+
+public import Mettapedia.GSLT.Scope.ConversionRates
 
 /-!
 # Log potentials and uniqueness of a virtual token
@@ -9,6 +11,8 @@ differ by one positive global scale. Fixing the price of the root fixes that
 scale. The result uses all reversible paths, including variable-length paths
 and repeated edges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

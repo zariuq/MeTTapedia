@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedSingleCell
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedSingleCell
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedControls
 
 /-!
 # Copied and discarded signed code under one physical cell
@@ -11,6 +13,9 @@ real firing, and every execution from either configuration has depth at most
 one. Signed redex syntax therefore neither replenishes authority when copied
 nor incurs an extra firing when discarded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

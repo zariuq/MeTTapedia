@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # OSLF native types for authentic PeTTa call-guard control
@@ -13,6 +15,9 @@ These are the semantic OSLF native types of the three operational GSLTs.  A
 separate shared proof-calculus construction may later give them a syntactic
 presentation; no language-specific substitute is introduced here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
 

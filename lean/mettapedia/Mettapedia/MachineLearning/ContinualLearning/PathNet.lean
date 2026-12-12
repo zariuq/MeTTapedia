@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Routed module paths with frozen transfer
@@ -27,6 +29,8 @@ Two boundaries are executable.  Freezing every module exhausts plasticity,
 and an overlapping later update without freezing can change the source
 computation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

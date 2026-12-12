@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ProofRelevantJudgment
-import Mettapedia.GSLT.LanguageDef.TwoNTTCoherence
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantJudgment
+public import Mettapedia.GSLT.LanguageDef.TwoNTTCoherence
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
 
 /-!
 # ParserPack compilation as an exact GSLT translation
@@ -15,6 +17,9 @@ target step relation.  It is not a semantic pipeline node in its own right.
 The public endpoints are the source and target GSLTs, their proof-relevant
 step fibres, and the generated OSLF native-type readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

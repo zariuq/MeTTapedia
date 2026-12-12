@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoReflection
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoReflection
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
 
 /-!
 # Typed original COMM receipts in the selected execution environment
@@ -9,6 +11,9 @@ bag positions. The completed RHS uses the selected reflective operation. Its
 source and target satisfy the actual grammar checker in arbitrary ambient
 contexts. The independent firing then yields a checked executable receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

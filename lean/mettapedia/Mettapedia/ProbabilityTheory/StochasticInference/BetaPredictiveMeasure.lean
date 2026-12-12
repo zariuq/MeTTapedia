@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
-import Mathlib.Probability.Distributions.Beta
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
+public import Mathlib.Probability.Distributions.Beta
 
 /-!
 # Beta normalizers for exact rational prediction
@@ -8,6 +10,8 @@ The executable mass agrees with the Beta normalizer for the counts with
 unit prior shape parameters. Ratios therefore integrate the repeated
 Bernoulli outcomes against the updated Beta law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

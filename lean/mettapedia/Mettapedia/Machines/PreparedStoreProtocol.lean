@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
 
 /-!
 # A prepared primitive store publication protocol
@@ -15,6 +17,8 @@ machine-word overflow and C correspondence are not proved here. Readiness is a
 semantic dependency condition: the direct publication function consumes its
 evidence without rematching. A checked wrapper is also supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

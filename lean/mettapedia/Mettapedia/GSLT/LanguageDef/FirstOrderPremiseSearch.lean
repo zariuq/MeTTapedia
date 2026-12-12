@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderRules
-import Mettapedia.TypeTheory.PromotionAdmission.Unification
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRules
+public import Mettapedia.TypeTheory.PromotionAdmission.Unification
 
 /-! Bounded candidate production with premise-determined names. The search
 uses the shared proved occurs-checked unifier, freshens each rule invocation,
 and threads one substitution through ordered premises. Explicit seeds retain
 the caller's theorem and substitution choices. The final checking boundary is
 the actual admitted calculus. Exhaustion never establishes underivability. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
@@ -85,7 +90,7 @@ inductive Work where
   | enter (branch : Branch)
   | alternatives (branch : Branch) (goal : Goal) (remaining : List Goal) (rules : List FORule)
 
-private def candidates (rules : List FORule) (goal : Goal) (substitution : Substitution) :
+def candidates (rules : List FORule) (goal : Goal) (substitution : Substitution) :
     Except String (List FORule) := do
   match goal.seed with
   | some (.node name _ _) =>
@@ -99,7 +104,7 @@ private def candidates (rules : List FORule) (goal : Goal) (substitution : Subst
           | .apply actual _ => actual == head
           | _ => false
 
-private def activate (allowance : Nat) (branch : Branch) (goal : Goal) (_remaining : List Goal) (rule : FORule) :
+def activate (allowance : Nat) (branch : Branch) (goal : Goal) (_remaining : List Goal) (rule : FORule) :
     Except String (PromotionAdmission.UnifyResult String Nat × List UTerm × List UTerm × List (Option Seed)) := do
   let names := rule.vars.zip ((List.range rule.vars.length).map (branch.nextVariable + ·))
   let conclusion ← schema names rule.conclusion
@@ -117,7 +122,7 @@ private def activate (allowance : Nat) (branch : Branch) (goal : Goal) (_remaini
     (pair.1.subst branch.substitution, pair.2.subst branch.substitution)
   return (PromotionAdmission.unify allowance instantiated, arguments, premises, seeds)
 
-private def assemble (nodes : List Node) (substitution : Substitution) : Nat → Nat → Option RawProof
+def assemble (nodes : List Node) (substitution : Substitution) : Nat → Nat → Option RawProof
   | 0, _ => none
   | fuel + 1, slot => do
       let node ← nodes.find? (fun node => node.slot == slot)
@@ -125,7 +130,7 @@ private def assemble (nodes : List Node) (substitution : Substitution) : Nat →
       let children ← node.children.mapM (assemble nodes substitution fuel)
       return .node ⟨⟨node.rule⟩, arguments⟩ children
 
-private def loop (rules : List FORule) (unificationAllowance : Nat) (truncated : Option String) :
+def loop (rules : List FORule) (unificationAllowance : Nat) (truncated : Option String) :
     Nat → List Work → Nat → Nat → Report
   | _, [], steps, attempts =>
       ⟨match truncated with | some reason => .exhausted reason | none => .noCandidate, steps, attempts⟩

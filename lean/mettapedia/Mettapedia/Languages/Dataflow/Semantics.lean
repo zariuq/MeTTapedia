@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Dataflow.Core
+module
+
+public import Mettapedia.Languages.Dataflow.Core
 
 /-!
 # Operational semantics and adequacy for the dataflow language
@@ -19,6 +21,8 @@ reachability invariant is preserved, independent firings commute, a
 well-formed program never deadlocks, and every terminal state assigns the
 returned cell exactly its denotation — under every schedule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Dataflow
 

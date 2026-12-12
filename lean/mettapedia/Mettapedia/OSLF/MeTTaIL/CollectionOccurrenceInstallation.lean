@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
 
 /-!
 # Installing newly matched allocations without restarting retained work
@@ -7,6 +9,9 @@ New allocations begin with no publications. Installation therefore extends
 the retained frame list while preserving the complete chronological account.
 It neither advances old continuations nor repeats their existing results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

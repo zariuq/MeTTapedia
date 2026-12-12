@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialProducts
 
 /-!
 # Complete dependent sections with actual material bodies
@@ -9,6 +11,9 @@ on whole compatible sections. Their material readings retain the
 ordered argument/result graph, while the literal section equations keep
 the stronger receipt information needed by dependent continuations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

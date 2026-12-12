@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
 
 /-!
 # Pattern removal through ordered exact deletion
@@ -12,6 +14,8 @@ observations, atomic publication or the number of deletion operations.
 The theorem qualifies the row transformation used by the explicit dialect
 adapter. It is not verification of a native matcher, allocator or C execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -94,9 +98,16 @@ example : eraseSnapshot [1, 1, 2] [1] ≠ [2] := by decide
 /-- Endpoint agreement does not make the target's operation count one. -/
 example : ([1, 1, 2].filter (· == 1)).length = 2 := by decide
 
+/-- Structural matching binds a variable to each row. -/
 example (rows : List Atom) (name : String) :
-    eraseSnapshot rows (rows.filter (removalMatches (.var name))) = rows := by
-  change eraseSnapshot rows (rows.filter (fun _ => false)) = rows
-  simp [eraseSnapshot]
+    eraseSnapshot rows (rows.filter (removalMatches (.var name))) = [] := by
+  have allRowsMatch : removalMatches (.var name) = fun _ => true := by
+    funext row
+    rfl
+  rw [allRowsMatch, eraseSnapshot_filter]
+  simp
+
+/-- The native operation requires a value before it uses the matcher. -/
+example (name : String) : Effects.removalNeedsValue (.var name) = true := rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.PatternRemovalTransport

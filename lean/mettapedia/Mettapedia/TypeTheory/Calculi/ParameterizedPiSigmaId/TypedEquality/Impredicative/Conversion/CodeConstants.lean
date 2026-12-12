@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Telescopes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.CodeReading
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Telescopes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.CodeReading
 
 /-!
 # The code constants in the conversion model
@@ -36,6 +38,8 @@ Then each code constant is a valid term of its declared type (`valid_codeN`):
   decoding of a code reaching a constructor spine reaches its typed decoding,
   of a code reaching a neutral term a neutral type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

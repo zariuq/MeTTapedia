@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ExecutionControl
-import Mettapedia.Machines.RegisterCode
+module
+
+public import Mettapedia.Machines.ExecutionControl
+public import Mettapedia.Machines.RegisterCode
 
 /-!
 # Computation operands lowered into prepared register regions
@@ -15,6 +17,9 @@ classification, root invocation arguments, byte encoding, branch flattening,
 semantic source charges and C pointer ownership remain separate obligations.
 RegisterCode's call fuel is not identified with source fuel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

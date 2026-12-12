@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.PresheafSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+module
+
+public import Mettapedia.TypeTheory.PresheafSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeCumulativity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
 
 /-!
 # Material families on the constructed successor site
@@ -17,6 +19,9 @@ fixed-level internal universe nor asserts that every upper semantic family
 is a translation. The ambient material carrier gives a concrete obstruction
 to the latter claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

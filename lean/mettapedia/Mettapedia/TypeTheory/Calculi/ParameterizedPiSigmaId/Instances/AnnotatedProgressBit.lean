@@ -1,9 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.CoreHeadReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationForms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Progress
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchInterp
-import Mettapedia.TypeTheory.UniverseLevel.Order
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.CoreHeadReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationForms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Progress
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchInterp
+public import Mettapedia.TypeTheory.UniverseLevel.Order
 
 /-!
 # Progress for a two-point type with negation
@@ -14,6 +17,8 @@ Every progress obligation holds, including a root step at each canonical
 scrutinee, so a type of a universe progresses. The application `not tt` takes
 that root step, and its erasure is not a weak-head normal form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

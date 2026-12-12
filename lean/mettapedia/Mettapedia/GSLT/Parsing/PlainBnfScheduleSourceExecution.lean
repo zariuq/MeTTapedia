@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
 
 /-!
 # Authored discovery scheduling
@@ -9,6 +11,9 @@ both actual heap partitions and the persistent first-binding trie. This is a
 selected source/contextual execution connection, not a generated runtime,
 whole discovery-loop correctness theorem, or alternative queue implementation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfScheduleSourceExecution
 

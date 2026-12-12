@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ChoiceNonderivability
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
-import Mettapedia.Logic.ModalCompanion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ChoiceNonderivability
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
+public import Mettapedia.Logic.ModalCompanion
 
 /-!
 # Intuitionistic derivations as proofs of the package
@@ -84,6 +86,9 @@ the examples that use them are typing theorems and are not evaluated.
 * S. Negri and J. von Plato, *Intuitionistic and modal logic in Gödel's Resultate
   Grundlagen*, Logique et Analyse 268, 439–465, doi:10.2143/LEA.268.0.3295055.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

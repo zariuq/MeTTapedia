@@ -1,7 +1,21 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredReverseDependencies
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+module
 
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
+import all Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredReverseDependencies
+import all Mettapedia.GSLT.Parsing.PlainBnfStructuredReverseDependencies
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfHeapCombineSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfReverseIndexSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfReverseReferencesSourceExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
+import all Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
+import all Mettapedia.GSLT.Parsing.PlainBnfWakeContextualExecution
+import all Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
+import all Mettapedia.GSLT.Parsing.PlainBnfWakeGraphInitialization
 /-!
 # Full candidate provenance of live controller heap payloads
 
@@ -11,6 +25,9 @@ contents; it is not another controller state or an execution interpreter.
 Membership provenance does not assert unique pending positions or discard
 payload multiplicity. Those are separate worklist invariants.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
 
@@ -164,8 +181,8 @@ theorem singleton_iff (input : List Item) (item : Item) (scheduled : Trie SExpr)
       simpa [contents, PlainBnfPairingHeapObservation.contents] using member
     exact ⟨item, present, same⟩
 
-private def original : Definition := ⟨"s", ⟨[], ⟨0, 1⟩⟩, ⟨0, 1⟩⟩
-private def changedSpan : Definition := ⟨"s", ⟨[], ⟨0, 1⟩⟩, ⟨0, 2⟩⟩
+def original : Definition := ⟨"s", ⟨[], ⟨0, 1⟩⟩, ⟨0, 1⟩⟩
+def changedSpan : Definition := ⟨"s", ⟨[], ⟨0, 1⟩⟩, ⟨0, 2⟩⟩
 
 theorem actual_candidate_positive :
     FromCandidates (candidates [original])

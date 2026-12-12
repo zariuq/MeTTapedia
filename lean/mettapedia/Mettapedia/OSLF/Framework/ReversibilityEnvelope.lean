@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # The Reversibility Envelope S†
@@ -29,6 +31,9 @@ only in the boundary condition (the initial empty trace).
 - Danos & Krivine, "Reversible CCS"
 - Phillips & Ulidowski, "Reversible process calculi"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ReversibilityEnvelope
 

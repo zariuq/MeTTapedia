@@ -1,7 +1,15 @@
-import Mettapedia.Languages.Erlang.Network
+module
+
+public import Mettapedia.Languages.Erlang.Network
+public meta import Mettapedia.Languages.Erlang.Network
+public import Mettapedia.Languages.Erlang.Mailbox
+public meta import Mettapedia.Languages.Erlang.Mailbox
 
 /-! Separating controls for FIFO on each channel, independent-channel
 overtaking, duplicate occurrences, and delivery before receive. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

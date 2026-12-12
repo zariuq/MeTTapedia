@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
 
 /-!
 # Sub-distributions: the stopped completion and the metric of a probabilistic GSLT
@@ -19,6 +21,9 @@ indicators.
   completion (`behaviouralMetric_eq_logicalDistance`), and it vanishes exactly
   on Larsen–Skou bisimilarity (`behaviouralMetric_eq_zero_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

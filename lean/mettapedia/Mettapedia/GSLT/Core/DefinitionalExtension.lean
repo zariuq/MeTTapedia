@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalRealization
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealization
 
 /-!
 # Definitional extensions of a GSLT
@@ -14,6 +16,8 @@ reachability after expansion. The path certificate retains the base steps,
 so the latter theorem does not identify their costs with the costs of the
 extended rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -174,7 +178,7 @@ private theorem nonemptyPath_resp_right {source contractum target : base.Term}
   | single step => exact .single (base.rewrites_resp_right step after)
   | tail previous step => exact .tail previous (base.rewrites_resp_right step after)
 
-private theorem executionPath_of_nonemptyPath {source target : base.Term}
+theorem executionPath_of_nonemptyPath {source target : base.Term}
     (path : Relation.TransGen base.Step source target) : Nonempty (ExecutionPath base source target) := by
   induction path with
   | single step => exact ⟨.cons ⟨step⟩ (.refl _)⟩

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalLinearizationCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalLinearizationCertificate
 
 /-!
 # Local existence of regional gradient certificates
@@ -10,6 +12,9 @@ budget.  This module proves that local existence result while keeping the
 radius existential: extracting a useful radius for an implementation still
 requires a quantitative enclosure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

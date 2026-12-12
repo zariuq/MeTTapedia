@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCarom
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCarom
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
 
 /-!
 # Routed CAROM: affine switched phases and commutation
@@ -14,6 +16,9 @@ The degree-two interference energy from `InterferenceGram` therefore detects
 the entire obstruction for linear phases, while affine phases retain a
 separate, explicit bias term.  No nonlinear or empirical claim is made here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

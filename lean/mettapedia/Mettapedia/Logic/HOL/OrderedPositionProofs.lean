@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionPrograms
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionPrograms
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
 
 /-!
 # Retained index consequences of ordered position programs
@@ -10,6 +12,9 @@ has that index. This consequence needs no arithmetic axioms: both lookup
 branches retain their index equation, including under residual-slot binders.
 Heterogeneous plans require additional position-sensitive comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -45,7 +50,7 @@ theorem graph_beta_free {assumptions : List (Formula Const Γ)}
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   exact CurriedGuardProgramProofs.beta2_free _ _ _
 
-private theorem subst_raised {type bound : Ty Base} (images : Subst Const Γ Δ) (term : Term Const Γ type) :
+theorem subst_raised {type bound : Ty Base} (images : Subst Const Γ Δ) (term : Term Const Γ type) :
     HOL.subst (fun entry => weaken (σ := bound) (images entry)) term = weaken (HOL.subst images term) := by
   change HOL.subst (fun entry => weaken (σ := bound) (images entry)) term =
     HOL.rename Rename.weaken (HOL.subst images term)

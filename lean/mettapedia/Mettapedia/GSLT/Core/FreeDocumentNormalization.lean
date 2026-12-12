@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Core.FreeDocumentComposition
+module
+
+public import Mettapedia.GSLT.Core.FreeDocumentComposition
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 

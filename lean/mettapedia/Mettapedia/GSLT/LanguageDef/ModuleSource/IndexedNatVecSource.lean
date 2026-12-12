@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecNames
 
 /-!
 # Named Nat/Vec declarations into indexed admission
@@ -14,6 +16,8 @@ This is a concrete consumer of the general declaration syntax. Other indexed
 and mutual signatures need their own interpretation into the generic polynomial
 interface. The source profile does not grant guest iota or arithmetic conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceSubst
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceSubst
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
 
 /-! # A common fold for graph interpretations of ordinary INST
 Independent source vocabularies and semantic models can each interpret the
 same five graph constructors, simultaneous maplet lookup, and lexical scopes.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference.OrdinaryMorphism
 open HOLNativeTermGraph
 

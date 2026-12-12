@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
 
 /-!
 # Vector Calculus R3: Vorticity
 
 Concrete vorticity identities for linear and non-transported heat-shear fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

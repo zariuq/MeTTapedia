@@ -9,7 +9,12 @@ Main exports: GoalAgreesSupported, GoalsAgreeSupported,
   GoalAgrees.subst_of_supported, GoalsAgree.subst_of_supported,
   splitDomainBranch_supported, splitDomain_same_type_domain_rejected
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerSubstitutionAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerSubstitutionAdequacy
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerGoalSubstitutionAdequacy
 

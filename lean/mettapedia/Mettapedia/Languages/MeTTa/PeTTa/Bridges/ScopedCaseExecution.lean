@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
 
 /-!
 # Actual case source steps and their retained caller
@@ -8,6 +10,9 @@ The complete first-match evidence determines the selected record and source
 body. Attaching older protected work changes neither the key producer's
 fresh slot nor the ready selection decision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

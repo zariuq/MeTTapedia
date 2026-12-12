@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86ShiftBlock
+module
+
+public import Mettapedia.Machines.TIsa.X86ShiftBlock
 
 /-!
 # Word and shift components in one resource-operation library
@@ -7,6 +9,9 @@ The sum is a compilation presentation. Both components retain existing cell
 actions and original native execution proofs, including partial input
 readbacks and frames at every fetched prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86DataPrimitive

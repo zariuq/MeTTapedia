@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Extension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Extension
+import all Init.Prelude
 
 /-!
 # The definition as a constant computes by its own rules
@@ -14,6 +17,9 @@ source order (`devNormalize`); what the run returns is reached by the extended p
   there, because a step of the extension from a term without the new constants is a step of the
   package (`dev_step_old`), and answers are unique because the extension is Church–Rosser.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

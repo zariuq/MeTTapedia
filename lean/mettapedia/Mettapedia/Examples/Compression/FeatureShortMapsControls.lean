@@ -1,9 +1,13 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureShortMaps
-import Mettapedia.Examples.Compression.FeatureInformationControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureShortMaps
+public import Mettapedia.Examples.Compression.FeatureInformationControls
 
 /-! Actual universal-machine instances of the short-map theorem. A fixed
 feature works for arbitrarily long sources, so the constant bound is not a
 finite-source or empty-instance statement. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

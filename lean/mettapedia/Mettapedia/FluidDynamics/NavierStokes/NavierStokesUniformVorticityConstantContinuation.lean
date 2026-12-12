@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantCandidates
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantCandidates
 
 /-!
 # Constant-Field Uniform-Continuation Clauses
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstan
 This module contains the constant-field uniform-vorticity continuation
 clauses and their without-regularity witnesses for nonzero constant data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyPowerClassification
-import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamilyControls
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyPowerClassification
+public import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamilyControls
 
 /-!
 # Infinite future powers over actual material-indexed families
@@ -13,6 +15,8 @@ The whole section/subfamily classifier has both actual inverse laws, and
 the small-family universe decodes the whole power family. No occurrence,
 representative or hypothetical small-section carrier is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +105,7 @@ def tagSubfamily : Subfamily pulled where
 abbrev classifyingMap := (parameterizedClassifier forgetTags results).symm tagSubfamily
 abbrev powerSection := toSection forgetTags (power results) classifyingMap
 
-def tagPoint (tag : Bool) : tagged.Elements := ⟨world 0, ((point 0 0).2, tag)⟩
+def tagPoint (tag : Bool) : tagged.Elements := { obj := world 0, val := ((point 0 0).2, tag) }
 abbrev tagCode (tag : Bool) : PowerAt results (point 0 0) := powerSection.val (tagPoint tag)
 
 theorem forgetTags_identifies :

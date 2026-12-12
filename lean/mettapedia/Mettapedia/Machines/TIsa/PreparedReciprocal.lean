@@ -1,4 +1,6 @@
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Tactic.Ring
 
 /-!
 # Invariant-divisor quotient used by the prepared emitter
@@ -8,6 +10,8 @@ numerator. Then factor its quotient into the high-product extraction and
 the two shifts used by the emitter for a positive non-power-of-two
 divisor. The algebra is independent of word size.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxFiniteCoinSubrepairLedger
-import Mettapedia.Computability.PNP.CruxLocalPacketStatus
+module
+
+public import Mettapedia.Computability.PNP.CruxFiniteCoinSubrepairLedger
+public import Mettapedia.Computability.PNP.CruxLocalPacketStatus
 
 /-!
 # Regression checks for finite-coin PNP crux ledger surfaces
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.CruxLocalPacketStatus
 Finite-coin subrepair and broad uncovered-class ledger regressions extracted
 from the historical `CruxSynthesisRegressionLedger` module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

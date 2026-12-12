@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Constructive.DepthBound
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassFamilyDescent
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.DepthBound
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassFamilyDescent
 
 /-!
 # Constructed material families for exact finite-depth observations
@@ -17,6 +19,8 @@ into infinite bisimilarity or turn a nonzero approximation into identity
 transport. Finite successor enumerations and complete finite vocabularies
 remain explicit data of the presented system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

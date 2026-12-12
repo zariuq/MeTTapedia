@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimplePredicateSyntax
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimplePredicateSyntax
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

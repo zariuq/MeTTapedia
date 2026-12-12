@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mathlib.Computability.Halting
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.Computability.Halting
 
 /-!
 # Computability boundaries for static and operational GSLTs
@@ -10,6 +12,8 @@ carrier whose equations do not even have a recursive enumeration. If the
 same condition licenses a directed rewrite between the tags, even positive
 reachability is not recursively enumerable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

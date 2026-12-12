@@ -1,8 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingObservations
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecutionControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingObservations
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingObservations
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecutionControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecutionControls
 
 /-! # A generated contextual lambda site with an original beta event -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

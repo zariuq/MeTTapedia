@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceStep
 
 /-!
 # The REFL correspondence at the name frame: a REFL step whose premise is one COMM, forward
@@ -19,6 +21,9 @@ Ingredients: `openRoot_admitted`, `heating_live`, `child_commit`, `refl_commit_c
 patterns is carried through the opening and the heating (`openRoot_extends`, `heating_live`'s extension clause,
 `splits_agree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,7 +87,7 @@ theorem open_back [DecidableEq O] (label : O → Pattern) (C : Configuration Pat
 /-- The located COMM at the syntactic frame. -/
 def commChildAtX [DecidableEq O] (ρ : PSubst) (first second token made₁ made₂ madeTok : O) :
     Firing O E located PUnit.unit :=
-  ⟨commChild, commChild_mem, PUnit.unit, ρ, ⟨[first, second, token], [], [made₁, made₂, madeTok]⟩, []⟩
+  ⟨commChild, ReflLocated.commChildOccurrence, PUnit.unit, ρ, ⟨[first, second, token], [], [made₁, made₂, madeTok]⟩, []⟩
 
 theorem commChildAt_eq [DecidableEq O] (ρ : PSubst) (first second token made₁ made₂ madeTok : O) :
     commChildAt ρ first second token made₁ made₂ madeTok =

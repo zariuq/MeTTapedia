@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpaceTypeInstantiation
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceTypeInstantiation
 
 /-!+# Constructor-function payloads in the source replay model
 
@@ -9,6 +11,9 @@ replay model; it does not assign an arbitrary carrier to a function type.
 Constructor occurrences and all fields remain distinguishable, while an
 unused function remains outside the constructor-data image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

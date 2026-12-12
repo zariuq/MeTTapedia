@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOccurrenceSlots
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOccurrenceSlots
 
 /-!
 # Open arguments at a compiled equation head
@@ -8,6 +10,9 @@ constructor can expose fields that fill private slots, including fields
 that still refer to caller variables. A comparison needing caller
 bindings goes through the source unifier before the body is entered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,11 +43,11 @@ theorem HeadMatch.execute_exact {bindings : Subst} {patterns values : List Atom}
   | slots _ reads => exact reads.arguments_exact.symm
   | unifier => rfl
 
-private def freshLocal (key : String) (bindings : Subst) : Bool :=
+def freshLocal (key : String) (bindings : Subst) : Bool :=
   bindings.all fun binding =>
     decide (binding.1 ≠ key) && decide (key ∉ atomFreeVars binding.2)
 
-private theorem freshLocal_sound {key : String} {bindings : Subst}
+theorem freshLocal_sound {key : String} {bindings : Subst}
     (checked : freshLocal key bindings = true) : FreshLocal key bindings := by
   intro binding present
   have both := List.all_eq_true.mp checked binding present
@@ -93,7 +98,7 @@ mutual
   termination_by sizeOf patterns
 end
 
-private def readReadyHead (bindings : Subst) (patterns values : List Atom) : HeadMatch bindings patterns values :=
+def readReadyHead (bindings : Subst) (patterns values : List Atom) : HeadMatch bindings patterns values :=
   match readFields bindings patterns values with
   | some ⟨updates, reads⟩ => .slots updates reads
   | none => .unifier
@@ -246,7 +251,7 @@ theorem enterReadyBody_run (registry : SpaceSemantics.Program) (caller : Configu
     lowered valid named notRemove notMatch notNative entered]
   rfl
 
-private def readyRows (answers : List String) : Option Control :=
+def readyRows (answers : List String) : Option Control :=
   let rows := answers.map fun answer =>
     Atom.expression [.symbol "=", .expression [.symbol "ready"], .symbol answer]
   let caller := start (NamedSpaces.Store.new rows []) (.symbol "entered")
@@ -345,9 +350,9 @@ theorem symbolBranch_rejects_non_symbol (caller : Configuration) (bindings : Sub
 
 end PreparedEquality
 
-private def pattern : Atom := .expression [.symbol "Box", .var "local"]
+def pattern : Atom := .expression [.symbol "Box", .var "local"]
 
-private def openBox : Atom := .expression [.symbol "Box", .var "caller"]
+def openBox : Atom := .expression [.symbol "Box", .var "caller"]
 
 theorem checked_borrows_open_field :
     (checkedHead [] [pattern] [openBox]).usesSlots = true := by decide +kernel
@@ -362,7 +367,7 @@ theorem checked_repeated_local_uses_unifier :
 theorem checked_rigid_miss :
     (checkedHead [] [pattern] [.expression [.symbol "Other", .var "caller"]]).execute = .clash := rfl
 
-private theorem boxReads :
+theorem boxReads :
     ReadsFields [] [pattern] [openBox] [("local", .var "caller")] :=
   .cons (.tuple (by decide +kernel) (by decide +kernel)
     (.cons (.symbol [] "Box" (by decide +kernel))

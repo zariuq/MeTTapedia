@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.StoredNames
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Replay
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.StoredNames
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Replay
 
 /-!
 # Running a table with the family of the equality of names
@@ -37,6 +39,9 @@ names one of them, or the family (`partOf`), and the rule at that number is a
 rule of the part named (`rule_mem_partRules`).  So the entries of a trace are
 counted by part.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

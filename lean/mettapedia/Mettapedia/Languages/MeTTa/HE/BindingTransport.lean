@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.ArgFrameMachine
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgFrameMachine
 
 /-!
 # Binding Transport Correctness
@@ -15,6 +17,9 @@ binding-threading discipline.
 | `BindingDelta` | diff from `bindings_builder_merge_commit` |
 | `applyAssignDelta_append` | sequential arg evaluation = batch |
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

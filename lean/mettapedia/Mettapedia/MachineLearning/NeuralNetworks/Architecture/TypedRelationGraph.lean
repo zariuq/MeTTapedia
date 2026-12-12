@@ -1,6 +1,8 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.List.Defs
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.List.Defs
 
 /-!
 # Finite typed relation graphs
@@ -15,6 +17,8 @@ cell once for each occurrence.  `lastRoleIn` specifies that last-write
 semantics.  `RelationFunctional` is the exact condition under which edge-list
 order becomes observationally irrelevant.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

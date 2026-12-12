@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteClosureDuality
-import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteClosureDuality
+public import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
 
 /-!
 # Finite-limit generation of opposite cartesian models
@@ -11,6 +13,8 @@ authored contexts. This statement uses all finite diagram shapes. Transport
 into the internal finite-presentation full subcategory remains a separate
 comparison, needed for its unrestricted universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.ScopedAliasSections
+module
+
+public import Mettapedia.GSLT.Contracts.ScopedAliasSections
 
 /-! # The free algebra after atomic identification
 
@@ -6,6 +8,9 @@ Only leaves are identified. Application is still a free binary constructor.
 An open pattern has the usual first-order meaning, with one value per
 variable, not one independent value per occurrence of a variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

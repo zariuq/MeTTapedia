@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
 
 /-!
 # PNP bounded sample-majority combinatorics
 
 Bounded sample index types, sparse override supports, small-subset counting, radius covers, and fallback-family counting lemmas.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

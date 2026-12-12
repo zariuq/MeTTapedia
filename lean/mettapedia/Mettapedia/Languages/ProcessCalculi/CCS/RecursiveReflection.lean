@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Recursive
-import Mettapedia.Languages.ProcessCalculi.CCS.Reflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Recursive
+public import Mettapedia.Languages.ProcessCalculi.CCS.Reflection
 
 /-!
 # The rule firing of CCS with recursion, by occurrence
@@ -25,6 +27,9 @@ as the specification says (`step_iff_raw`).
 - L. G. Meredith and M. Stay, *Operational Semantics in Logical Form*, 2021 (GSLT/MeTTaIL reflection of process
   calculi).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

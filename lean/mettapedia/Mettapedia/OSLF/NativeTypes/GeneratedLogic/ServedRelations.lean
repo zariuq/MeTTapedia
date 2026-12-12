@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Relations served by dynamic services, at the front door
@@ -19,6 +21,9 @@ The runtime's plan semantics resolves a dynamic request with its output schemas 
 relation instantiates what is bound; their agreement on the driver's admitted terms belongs to the integration of the
 normalized driver (`Instances/Normalized`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

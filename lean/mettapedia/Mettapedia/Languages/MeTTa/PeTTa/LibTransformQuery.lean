@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
 
 /-!
 # Reads alone, against PeTTa's `match`
@@ -11,6 +13,8 @@ head and tail; without it, the matcher is the structural one (`matchValue_eq_mat
 For such a pattern, a transform that reads it on a ground store gives exactly `query`'s
 answers and leaves the store unchanged (`transform_read_eq_query`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

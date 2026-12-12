@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.TemplateMatching
+module
+
+public import Mettapedia.Algorithms.Compression.TemplateMatching
 
 /-! Stateful filling of named second-order skeleton holes. A vocabulary
 supplies finite alternatives per role/name key. One environment is threaded
@@ -6,6 +8,8 @@ through all siblings, so choosing a predicate once constrains every later
 occurrence of that hole. The ranked syntax and substitution laws are the
 same ones used by source abstraction; type admission and example consistency
 remain separate obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

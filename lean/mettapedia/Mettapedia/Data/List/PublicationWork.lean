@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Work of immediate and prepared ordered deletion
@@ -16,6 +19,8 @@ layout costs; a natural-valued tariff describes only the named operations.
 Validation across an intervening change is explicit and may refuse.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Data.List.PublicationWork
@@ -24,7 +29,8 @@ structure Work where
   predicates : Nat
   comparisons : Nat
   cells : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Data.List.PublicationWork.Work
 
 def Work.plus (first second : Work) : Work :=
   ⟨first.predicates + second.predicates, first.comparisons + second.comparisons,
@@ -36,7 +42,8 @@ def Work.price (predicate equality cell : Nat) (work : Work) : Nat :=
 structure Measured (Value : Type*) where
   value : Value
   work : Work
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Data.List.PublicationWork.Measured
 
 universe u
 variable {Row : Type u}

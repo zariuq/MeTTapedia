@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingCenter
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingCenter
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingControls
 
 /-!
 # Authored binding-equation stream controls
@@ -9,6 +11,9 @@ vertex. Its negative control retains the authored binding metadata but
 changes the equation to the false assertion that every body is identity.
 These finite binding-model controls are separate from operational execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

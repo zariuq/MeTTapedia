@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.GHZ.NoCancellation
-import Mettapedia.Combinatorics.Matching.Crossing
+module
+
+public import Mettapedia.Combinatorics.Matching.GHZ.NoCancellation
+public import Mettapedia.Combinatorics.Matching.Crossing
 
 /-!
 # The star-circuit normal form
@@ -19,6 +21,8 @@ Everything here is a property of *support-minimal GHZ systems above four sites*.
 implies there are none, so each such property is implied back by it: these are equivalent structural
 targets, not weaker hypotheses.  See `allDegenerate_iff_official` for that argument written out.
 -/
+
+@[expose] public section
 
 namespace GHZ.StarNormalForm
 

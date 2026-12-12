@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Attention.Equilibrium
+module
+
+public import Mettapedia.CognitiveArchitecture.Attention.Equilibrium
 
 /-!
 # ECAN importance diffusion and its PageRank core
@@ -34,6 +36,8 @@ application); an atom with no incident atoms gives nothing structurally (the
 upstream focus agent divides by zero there); rent is per cycle, without the
 elapsed-time multiplier. Real arithmetic; floating point is not certified.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.CognitiveArchitecture.Attention.ImportanceDiffusion

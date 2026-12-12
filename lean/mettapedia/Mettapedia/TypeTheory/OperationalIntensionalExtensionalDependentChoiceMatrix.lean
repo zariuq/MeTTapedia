@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DiscreteOnDependentRightAdjoint
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentFactorization
+module
+
+public import Mettapedia.TypeTheory.DiscreteOnDependentRightAdjoint
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalDependentFactorization
 
 /-!
 # Choice matrix for dependent operational, intensional, and extensional modes
@@ -22,6 +24,8 @@ The negative clauses are deliberately narrow.  They refute universal
 unchanged reuse, not every possible repaired, restricted, or separately
 structured dependent lift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

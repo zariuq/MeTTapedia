@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
 
 /-! # Storing each bound register once in a demand continuation
 
@@ -7,6 +9,9 @@ the input and discharged goals. A native continuation carries one per
 distinct register. Conversion in each direction commutes with every
 ground rule instance and therefore preserves and reflects set closure.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DemandFrameCompression
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -16,7 +21,7 @@ open RuleSyntax.ComputedConditions (Relations RuleWithCondition)
 open Uniform.DemandTransformation
 open Mettapedia.GSLT.OpenEnded
 
-private def atSlot : Nat → Expr → Expr
+def atSlot : Nat → Expr → Expr
   | 0, .app x _ => x
   | i+1, .app _ xs => atSlot i xs
   | _,_ => .sym 0
@@ -30,7 +35,7 @@ private theorem slot {xs : List Nat} {x i} (θ : Nat → Expr) (found : xs[i]? =
     | zero => obtain rfl : y = x := Option.some.inj found; rfl
     | succ i => exact ih found
 
-private def repack (before after_ : List Nat) (stored : Expr) : Expr :=
+def repack (before after_ : List Nat) (stored : Expr) : Expr :=
   (after_.map (fun x => atSlot (before.idxOf x) stored)).foldr Expr.app (.sym 0)
 
 private theorem repack_values (src dst : List Nat) (θ : Nat → Expr) (incl : ∀ x ∈ dst, x ∈ src) :
@@ -44,7 +49,7 @@ private theorem repack_values (src dst : List Nat) (θ : Nat → Expr) (incl : �
     rw [slot θ index,ih (fun y hy => incl y (List.mem_cons_of_mem _ hy))]
     rfl
 
-private def fields (compact : Bool) (c : Clause) (j : Nat) :=
+def fields (compact : Bool) (c : Clause) (j : Nat) :=
   if compact then (boundAt c j).eraseDups else boundAt c j
 
 private theorem fields_mem (a b : Bool) (c : Clause) (j x : Nat) :
@@ -60,7 +65,7 @@ def convert (program : List Clause) (src dst : Bool) : Expr → Expr
     | none => row
   | row => row
 
-private def stage (compact : Bool) (c : Clause) (i j : Nat) := supplementaryRow i j (valuesTerm (fields compact c j))
+def stage (compact : Bool) (c : Clause) (i j : Nat) := supplementaryRow i j (valuesTerm (fields compact c j))
 
 private theorem convert_stage {program : List Clause} {i c} (present : program[i]? = some c)
     (j : Nat) (src dst : Bool) (θ : Nat → Expr) :

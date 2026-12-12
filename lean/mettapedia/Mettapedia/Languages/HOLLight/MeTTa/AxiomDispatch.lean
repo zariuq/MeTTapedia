@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.AxiomExecution
-import Mettapedia.Languages.MeTTa.PeTTa.BoundCallComposition
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.AxiomExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.BoundCallComposition
 
 /-!
 # Actual AXIOM dispatch to the captured authored helper
@@ -11,6 +13,9 @@ reads the selected commitment, checks formula equality and the Boolean carrier,
 then either publishes the exact payload or refuses the event. Logical
 authorization remains separate from these source execution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

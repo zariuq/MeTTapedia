@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceOwnership
+module
+
+public import Mettapedia.Machines.ResourceOwnership
 
 /-!
 # Relocation as an observation-preserving relation on the reachable graph
@@ -32,6 +34,8 @@ relation, derived here from four premises on the finite resource heaps of
 Root discovery, the authority to read a physical address, the currency of a
 cached observation and concurrent mutation are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

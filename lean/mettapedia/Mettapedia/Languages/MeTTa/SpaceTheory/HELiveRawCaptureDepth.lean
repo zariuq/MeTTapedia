@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
+
+@[expose] public section
 
 /-!
 # Inline capture in the reached HE invocation
@@ -94,3 +98,5 @@ theorem typed_capture_operand_at_reached_depth {env : Environment Context World}
 #print axioms typed_capture_operand_at_reached_depth
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

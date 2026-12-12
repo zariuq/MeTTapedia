@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Checked type comparisons for a first-success cast
@@ -11,6 +13,9 @@ type and preserve a fresh variable pair as an equality. An already mentioned var
 receive a value when its class is empty and its materialized root certifies the extension.
 A singleton raw self-assignment is not an empty class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,7 +54,7 @@ theorem policy_match {expected actual : Atom} {before after : Bindings}
 abbrev Wild (left right : Atom) := left = Atom.undefinedType ∨ left = Atom.atomType ∨
       right = Atom.undefinedType ∨ right = Atom.atomType
 
-private theorem wildcard_match {left right : Atom} (wild : Wild left right) (b : Bindings) :
+theorem wildcard_match {left right : Atom} (wild : Wild left right) (b : Bindings) :
     TypeMatchRel left right b b := by
   rcases wild with rfl | rfl | rfl | rfl
   · exact .undefinedLeft _ _
@@ -57,7 +62,7 @@ private theorem wildcard_match {left right : Atom} (wild : Wild left right) (b :
   · exact .undefinedRight _ _
   · exact .atomRight _ _
 
-private theorem ordinary {left right : Atom} (notWild : ¬Wild left right) :
+theorem ordinary {left right : Atom} (notWild : ¬Wild left right) :
     left ≠ Atom.undefinedType ∧ left ≠ Atom.atomType ∧ right ≠ Atom.undefinedType ∧ right ≠ Atom.atomType := by
   simpa only [Wild, not_or] using notWild
 
@@ -94,7 +99,7 @@ private theorem keep_before {before : Bindings} {key : String} (fresh : key ∉ 
   intro name inScope
   exact Function.update_of_ne (fun same => fresh (by rw [← same]; exact inScope)) _ _
 
-private theorem value_model (before : Frame) (key : String) (value : Atom)
+theorem value_model (before : Frame) (key : String) (value : Atom)
     (fresh : key ∉ specBindingVars before.bindings) (away : key ∉ typeVars value) :
     ∃ valuation : String → Atom, TypeBindingSatisfied valuation (before.bindings.assign key value) := by
   obtain ⟨model, holds⟩ := before.certified.satisfiable
@@ -116,7 +121,7 @@ private theorem value_model (before : Frame) (key : String) (value : Atom)
   simpa [Bindings.assign, no_assignment fresh] using (bindingSatisfied_append_iff next before.bindings
       (⟨[(key, value)], []⟩ : Bindings)).mpr ⟨keep_before fresh holds _, extra⟩
 
-private theorem equality_model (before : Frame) (key other : String) (fresh : key ∉ specBindingVars before.bindings) :
+theorem equality_model (before : Frame) (key other : String) (fresh : key ∉ specBindingVars before.bindings) :
     ∃ valuation : String → Atom, TypeBindingSatisfied valuation (before.bindings.addEquality key other) := by
   obtain ⟨model, holds⟩ := before.certified.satisfiable
   let next := Function.update model key (model other)
@@ -134,7 +139,7 @@ private theorem equality_model (before : Frame) (key other : String) (fresh : ke
   simpa [Bindings.addEquality] using (bindingSatisfied_append_iff next before.bindings
       (⟨[], [(key, other)]⟩ : Bindings)).mpr ⟨keep_before fresh holds _, extra⟩
 
-private theorem variable_matches_value {key : String} {value : Atom} {out : Bindings}
+theorem variable_matches_value {key : String} {value : Atom} {out : Bindings}
     (nonvar : isVariableB value = false) (matched : MatchRel equalityGroundedSemantic (.var key) value out) :
     out = Bindings.empty.assign key value ∧ ¬AtomOccurs value key := by
   cases matched with
@@ -220,7 +225,7 @@ theorem self_value_mismatch {b : Bindings} {key : String} {value : Atom}
   obtain ⟨rfl, _⟩ := variable_matches_value nonvar source
   exact self_value_no_merge cycle nonvar merged
 
-private theorem inserted_at_root (before : Frame) (key root : String) (value : Atom)
+theorem inserted_at_root (before : Frame) (key root : String) (value : Atom)
     (empty : before.bindings.classValues key = [])
     (released : presentedValuation (Value.eraseEnvironment before.environment) key = .var root)
     (acyclic : root ∉ typeVars ((Value.eraseEnvironment before.environment).apply value)) :
@@ -275,7 +280,7 @@ private theorem single_equality_merge {b out : Bindings} {key other : String}
       have count := defined.length_eq
       simp [empty] at count
 
-private def insertValue (before : Frame) (key : String) (value : Atom)
+def insertValue (before : Frame) (key : String) (value : Atom)
     (notWild : ¬Wild (.var key) value) (nonvar : isVariableB value = false)
     (empty : before.bindings.classValues key = []) (safe : key ∉ typeVars value)
     (model : ∃ valuation, TypeBindingSatisfied valuation (before.bindings.assign key value)) :
@@ -291,7 +296,7 @@ private def insertValue (before : Frame) (key : String) (value : Atom)
       obtain ⟨rfl, _⟩ := variable_matches_value nonvar related
       exact single_value_merge empty merged) model
 
-private def valueComparison (before : Frame) (key : String) (value : Atom)
+def valueComparison (before : Frame) (key : String) (value : Atom)
     (notWild : ¬Wild (.var key) value) (nonvar : isVariableB value = false) :
     Option (Decision (.var key) value before.bindings) :=
   if occurs : key ∈ typeVars value then
@@ -314,7 +319,7 @@ private def valueComparison (before : Frame) (key : String) (value : Atom)
     some (.mismatch (self_value_mismatch notWild nonvar cycle))
   else none
 
-private def freshEquality (before : Frame) (key other : String) (free : key ∉ specBindingVars before.bindings)
+def freshEquality (before : Frame) (key other : String) (free : key ∉ specBindingVars before.bindings)
     (empty : (before.bindings.addEquality key other).classValues key = []) :
     Decision (.var key) (.var other) before.bindings :=
   .success (before.bindings.addEquality key other) (by
@@ -327,7 +332,7 @@ private def freshEquality (before : Frame) (key other : String) (free : key ∉ 
     obtain rfl := variable_matches_variable matched
     exact single_equality_merge empty merged) (equality_model before key other free)
 
-private def byVariable (before : Frame) (key : String) (actual : Atom) (notWild : ¬Wild (.var key) actual) :
+def byVariable (before : Frame) (key : String) (actual : Atom) (notWild : ¬Wild (.var key) actual) :
     Option (Decision (.var key) actual before.bindings) :=
   match actual with
   | .var other =>

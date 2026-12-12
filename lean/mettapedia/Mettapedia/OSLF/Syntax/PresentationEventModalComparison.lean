@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalEventObservations
-import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalEventObservations
+public import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Modal observation of retained authored firings
@@ -10,6 +12,9 @@ graph induces exactly the existing OSLF may-step modality. The image forgets
 which rule occurrence fired; the graph and its substitution action remain
 available to history-sensitive consumers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

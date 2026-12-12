@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeCompile
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeConfluence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeCompile
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeConfluence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+import all Init.Prelude
 
 /-!
 # Definitions by several equations over the numbers, as case trees
@@ -31,6 +34,9 @@ positions included (`half` inspects the predecessor of its argument), and the
 package meets the root-shape obligations of weak-head reduction with these
 roles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -142,8 +148,8 @@ def roles : Roles Tower.Head := fun name =>
 def familyOf : DeclName → DeclName := fun c =>
   if c = zero ∨ c = succ then num else if c = tt ∨ c = ff then bool else .anonymous
 
-theorem roles_num : roles num = .inductive numCtors := rfl
-theorem roles_bool : roles bool = .inductive boolCtors := rfl
+theorem roles_num : roles num = .inductive numCtors := by rfl
+theorem roles_bool : roles bool = .inductive boolCtors := by rfl
 
 /-- Only `num` and `bool` are inductive types. -/
 theorem roles_inductive {T : DeclName} {cs : List (DeclName × List (Field Tower.Head))}
@@ -344,8 +350,7 @@ theorem max_stuck {x : Tm Tower.Head n} (neutral : Neutral roles x) (u : Tm Towe
 
 /-- The second equation of `max` matches `max x zero` all the same. -/
 theorem max_second_matches (x : Tm Tower.Head n) :
-    maxEquations[1].Matches roles familyOf [x, .const zero] [x] :=
-  rfl
+    maxEquations[1].Matches roles familyOf [x, .const zero] [x] := by rfl
 
 /-- `half zero` steps to `zero`. -/
 theorem half_zero :
@@ -421,8 +426,7 @@ theorem pick_succ_zero (x : Tm Tower.Head n) :
 
 /-- The second equation of `pick` matches `pick x zero`. -/
 theorem pick_second_matches (x : Tm Tower.Head n) :
-    pickEquations[1].Matches roles familyOf [x, .const zero] [x] :=
-  rfl
+    pickEquations[1].Matches roles familyOf [x, .const zero] [x] := by rfl
 
 /-- Yet for a neutral `x`, `pick x zero` is stuck: the first equation is
 blocked on `x`, so the second does not fire. -/

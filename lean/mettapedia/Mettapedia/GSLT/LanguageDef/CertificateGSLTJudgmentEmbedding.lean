@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+module
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
 
 /-!
 # Proof-relevant embeddings between ground CertificateGSLT judgments
@@ -30,6 +32,9 @@ translation.  It does not claim that an arbitrary embedding of closed
 `Pattern` judgments preserves ABT constructors or substitution.  Those laws
 belong to the upstream presentation morphism that induces this layer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

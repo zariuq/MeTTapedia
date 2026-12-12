@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocus
-import Mettapedia.Languages.MeTTa.HE.RetainedNativeDispatchControls
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeDispatchFocus
+public import Mettapedia.Languages.MeTTa.HE.RetainedNativeDispatchControls
 
 /-!
 # A native call under two context callers, including a repeated identity
@@ -8,6 +10,9 @@ The active leaf refers to the root's context identity through another
 context. Updating that leaf changes the root's view, not the intervening
 context's store. All three caller levels retain the shared reached world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

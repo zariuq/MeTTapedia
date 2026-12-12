@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Data.Finset.Card
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+public import Mettapedia.Machines.ReadOnlyQuery
+public meta import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public meta import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+public meta import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
 
 /-!
 # HE MeTTa Types
@@ -19,6 +25,9 @@ Foundation types for the Hyperon Experimental MeTTa interpreter formalization.
 * `ResultPair` / `ResultSet` - Interpreter output types
 * `ResultEqBag` / `ResultEqOrdered` - Result equivalence relations
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -1081,7 +1090,7 @@ private def nested :=
 #guard nested.applyFullCovered (.var "x") 4
 #guard !nested.applyFullCovered (.var "x") 3
 
-private def cyclic := Bindings.empty.assign "x" (.var "x")
+def cyclic := Bindings.empty.assign "x" (.var "x")
 
 /-- A detected cycle is a covered negative result; exhaustion is not. -/
 theorem cycle_is_complete :
@@ -1141,17 +1150,17 @@ operator — bindings become first-class citizens in the term language. The
 collapse-bind/superpose-bind pair is a modal operator (□/◇) acting on the full
 (term, context) pair. -/
 
-private def encodeAssignment : String × Atom → Atom
+def encodeAssignment : String × Atom → Atom
   | (v, a) => .expression [.symbol v, a]
 
-private def decodeAssignment? : Atom → Option (String × Atom)
+def decodeAssignment? : Atom → Option (String × Atom)
   | .expression [.symbol v, a] => some (v, a)
   | _ => none
 
-private def encodeEquality : String × String → Atom
+def encodeEquality : String × String → Atom
   | (a, c) => .expression [.symbol a, .symbol c]
 
-private def decodeEquality? : Atom → Option (String × String)
+def decodeEquality? : Atom → Option (String × String)
   | .expression [.symbol a, .symbol c] => some (a, c)
   | _ => none
 

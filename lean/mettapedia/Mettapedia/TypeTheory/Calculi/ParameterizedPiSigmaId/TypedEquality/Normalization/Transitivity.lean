@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Irrelevance
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Irrelevance
 
 /-!
 # Symmetry and transitivity
@@ -9,6 +11,8 @@ the reducibility derivation; weak-head normal forms are unique, so the normal
 forms of a middle term agree, and in the pair case the codomain packs at
 reducibly equal first projections agree by irrelevance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

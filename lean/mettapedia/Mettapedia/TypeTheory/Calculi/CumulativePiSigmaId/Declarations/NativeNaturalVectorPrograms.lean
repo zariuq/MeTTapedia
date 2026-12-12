@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationLevelInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveHeadMap
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationLevelInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveHeadMap
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
 
 /-!
 # Natural addition and vector append using the declared eliminators
@@ -17,6 +19,9 @@ again and no semantic equality is added to conversion.
 The programs use the existing scoped core. Textual authoring, constructor-case
 elaboration and native backend realization retain their separate interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

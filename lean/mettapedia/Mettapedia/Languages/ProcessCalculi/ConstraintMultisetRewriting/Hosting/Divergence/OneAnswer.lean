@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Sets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Sets
 
 /-!
 # Why a configuration is followed by several states: a reachable state shows one answer
@@ -21,6 +23,9 @@ Configuration by configuration, the forward half of the hosting is a frontier of
   query's configuration and the exhausted configuration to the start state, which has no firing
   (`start_still`, `start_related`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

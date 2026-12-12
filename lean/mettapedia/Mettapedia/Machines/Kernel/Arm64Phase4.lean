@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # AArch64 Phase-4 scheduler and containment laws
@@ -7,6 +9,8 @@ The finite policy behind the Cesta GIC/timer mechanism: one current task,
 one saved frame per task, and task-B-only fault containment.  Device-register
 programming and exception-frame assembly remain separate native boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

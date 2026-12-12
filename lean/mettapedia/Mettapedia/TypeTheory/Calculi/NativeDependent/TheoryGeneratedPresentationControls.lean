@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryGeneratedPresentation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryGeneratedPresentation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedControls
 
 /-!
 # Conservation, dependent inhabitants and authored-origin controls
@@ -10,6 +12,9 @@ distinct, one indexed family has varying inhabited and empty fibres, and
 supplied bounded positions remain retained. A false independent equation is
 rejected; duplicated valid equation occurrences retain distinct rule trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

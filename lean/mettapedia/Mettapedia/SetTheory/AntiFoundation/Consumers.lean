@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.AntiFoundation.Core
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Core
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph
 
 /-!
 # One labelled consumer
@@ -16,6 +18,8 @@ respect labelled bisimilarity. Labelled processes ask for the labelled
 relation, not for Boffa's. Unlabelled bisimilarity of accessible pointed graphs
 also forgets multiplicity: two edges to a childless node match one edge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

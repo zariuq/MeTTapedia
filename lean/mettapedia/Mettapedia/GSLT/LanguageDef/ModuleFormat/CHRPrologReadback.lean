@@ -1,12 +1,37 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologPrinter
-import Mettapedia.Languages.CHR.TupleNormal
-import Batteries.Data.List.Lemmas
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologPrinter
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologPrinter
+public import Mettapedia.Languages.CHR.TupleNormal
+import all Mettapedia.Languages.CHR.TupleNormal
+public import Batteries.Data.List.Lemmas
+import all Init.Data.Repr
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! Canonical source reads back as its IR. The printed form of a C0 program
 denotes, as Prolog terms, the terms below; lowering those terms gives the
 program's IR back in tuple normal form, with every variable at its printed
 index. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

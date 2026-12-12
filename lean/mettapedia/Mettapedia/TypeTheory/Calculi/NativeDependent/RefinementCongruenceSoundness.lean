@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementStructuralSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPairContextInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractCongruenceSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementStructuralSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPairContextInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractCongruenceSoundness
 
 /-!
 # Annotation-sensitive constructor equations in dependent models
@@ -11,6 +13,9 @@ the same actual model data. The constructor equations follow from evaluating
 their supplied term equations at those shared dependent types. Primitive
 argument equations retain their actual dependent telescope arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

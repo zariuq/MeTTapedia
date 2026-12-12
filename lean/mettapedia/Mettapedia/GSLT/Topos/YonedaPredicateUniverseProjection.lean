@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateUniverseBridge
-import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateUniverseBridge
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
 
 /-!
 # The original mixed-universe Yoneda projection
@@ -11,6 +13,8 @@ retained and the base arrow is the inverse product comparison. This earns
 the original projection's canonical exponential preservation, independently
 of any equality between the original object and morphism universes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
 
 /-!
 # Step spending as an observation discipline
@@ -15,6 +17,8 @@ occurrences, and a monoidal readout internalizes those occurrences in the
 state.  A partial grading remains partial; reflection is obtained only from
 the existing explicit `StepSpend.Total` obligation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.StepSpendObservation
 

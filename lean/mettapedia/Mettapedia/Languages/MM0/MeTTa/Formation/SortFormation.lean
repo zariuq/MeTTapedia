@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.TableAccess
-import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.TableAccess
+public import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
 
 /-!
 # Sort uses in the retained MM0 source
@@ -9,6 +11,9 @@ results exclude pure sorts, statements require provability, and fresh dummies
 exclude both strict and free sorts. Lookup does not authorize a declaration.
 The source computes these flags without changing the sort table or any cell.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,8 +60,8 @@ def signature (entries : List (Nat × SortInfo)) : Kernel.SortSignature := fun i
 
 private def notEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 85)[84]'(by decide)
 private def andEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 86)[85]'(by decide)
-private def sortEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 92)[91]'(by decide)
-private def infoEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 93)[92]'(by decide)
+def sortEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 92)[91]'(by decide)
+def infoEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 93)[92]'(by decide)
 
 private def casesOf (body : Atom) : SpaceSemantics.Cases :=
   match body with
@@ -67,14 +72,14 @@ private def andCases := casesOf andEquation.body
 private def infoCases := casesOf infoEquation.body
 private def dummyBody : Atom := (infoCases[5]'(by decide)).2
 
-private def infoEnvironment (info : Option SortInfo) (use : Use) : Subst :=
+def infoEnvironment (info : Option SortInfo) (use : Use) : Subst :=
   [("useInput", useValue use), ("valueInput", optionValue (info.map sortValue))]
 
 private def flagsEnvironment (info : SortInfo) (use : Use) : Subst :=
   [("free", boolean info.free), ("provable", boolean info.provable),
    ("strict", boolean info.strict), ("pure", boolean info.pure)] ++ infoEnvironment (some info) use
 
-private def sortEnvironment (handle : Handle) (index : Nat) (use : Use) : Subst :=
+def sortEnvironment (handle : Handle) (index : Nat) (use : Use) : Subst :=
   [("use", useValue use), ("sort", natural index), ("sorts", tableValue handle)]
 
 private theorem not_unique : program.equations.filter (fun e => e.head == "mm0:form-not") = [notEquation] := by decide

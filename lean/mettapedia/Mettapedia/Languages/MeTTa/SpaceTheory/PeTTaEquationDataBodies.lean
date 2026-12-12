@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaQuotedClosure
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaQuotedClosure
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
 
 /-! # Selecting data-producing equations from a live PeTTa catalogue
 Either the selected body is a quotation, or its authored constructors
 are inert in this program. Constructor admission does not recurse into
 the values carried by variables. Results retain declaration order and
 multiplicity. Declining a body is not failure of the guest call. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataBodies
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

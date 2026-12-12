@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
-import Mettapedia.GSLT.Parsing.GrammarConstructorActions
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActions
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Constructor values selected from exact ParserPack certificates
@@ -19,6 +21,9 @@ The source reflection theorem uses the existing exact source-plan agreement.
 It does not claim that an arbitrary native forest is complete or that an
 unmatched span/guard extension implements this certificate authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -574,14 +579,14 @@ theorem missing_action_refuses_catalogue (input : List Nat) (tree : CST) :
 /-! The controls below are a certificate boundary canary, not a second MM0
 grammar. Two physical source derivations can intentionally construct one AST. -/
 
-private def controlProfile : ParserProfileLayer := {
+def controlProfile : ParserProfileLayer := {
   name := "SelectedValueCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def controlPlan : CompiledParserPackPlan := {
+def controlPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "SelectedValueCanary"
     startSort := "Value"
@@ -593,11 +598,11 @@ private def controlPlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def controlRows : Catalogue := rootCatalogueRows 1 controlProfile controlPlan [65]
+def controlRows : Catalogue := rootCatalogueRows 1 controlProfile controlPlan [65]
 
-private def controlActions : ActionTable := ⟨[.slot 0, .slot 0], []⟩
+def controlActions : ActionTable := ⟨[.slot 0, .slot 0], []⟩
 
-private def controlValue : Atom := .expression [.symbol "cp", .grounded (.int 65)]
+def controlValue : Atom := .expression [.symbol "cp", .grounded (.int 65)]
 
 private theorem controlHeightBound : RootHeightBound controlProfile controlPlan [65] 1 := by
   intro tree derivation

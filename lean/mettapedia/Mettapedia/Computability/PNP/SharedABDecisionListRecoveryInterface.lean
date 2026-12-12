@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABTargetInterfaceCore
+module
+
+public import Mettapedia.Computability.PNP.SharedABTargetInterfaceCore
 
 /-!
 # Shared raw `(a,b)` decision-list recovery interface
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABTargetInterfaceCore
 This module keeps the decision-list-specific exact-recovery lower bound
 separate from the generic shared-AB target-data interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

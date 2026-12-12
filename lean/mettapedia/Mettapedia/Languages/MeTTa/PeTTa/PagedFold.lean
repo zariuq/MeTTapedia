@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EvaluatorAccounting
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EvaluatorAccounting
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
 
 /-!
 # A retained host-fold driver over actual evaluator steps
@@ -15,6 +17,8 @@ Effects and nondeterministic callbacks must not be entered speculatively:
 collecting all callback answers before the suffix could change SWI interleaving.
 The defensive boundary is diagnostic, not a claimed native choicepoint codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

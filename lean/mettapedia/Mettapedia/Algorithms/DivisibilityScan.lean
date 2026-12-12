@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Ordered divisibility scans
@@ -10,6 +12,8 @@ matter in general. A product-divisibility certificate permits forgetting
 order at the endpoint; it does not identify intermediate candidates.
 The arithmetic includes zero divisors, unlike partial integer evaluators.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.DivisibilityScan
 

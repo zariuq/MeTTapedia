@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.Causal
-import Mettapedia.GSLT.Causality.ProbabilitiesOfCausation
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.Causal
+public import Mettapedia.GSLT.Causality.ProbabilitiesOfCausation
 
 /-!
 # Abduction over several random steps, and rung-3 identification
@@ -58,6 +60,9 @@ can be resolved by unit: the response law of each unit at weighted rung two.
   data, while the pooled data are those of the half helped, half hurt
   population and of the half always, half never one, with PNS `1/2` and `0`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

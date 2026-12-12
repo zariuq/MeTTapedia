@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
 
 /-!
 # Occurrence equivariance of the joint step
@@ -8,6 +10,8 @@ Renaming transports an entire bag, including each member's claimed census.
 The members use the same frame openings and the same rules. Freshness,
 admission, and the atomic result commute with the renaming.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,86 @@
+--- a/space.c
++++ b/space.c
+@@ -17341,7 +17341,7 @@
+         return false;
+     /* The rest, when its ids cannot decide, one atom at a time. */
+     for (; first < atom_count; first++)
+-        space_add_atom_id(s, atom_ids[first]);
++        if (!space_add_atom_id_accept(s, atom_ids[first])) return false;
+     return true;
+ }
+ 
+@@ -17584,7 +17584,7 @@
+      * earlier atoms left. */
+     if (target && space_is_map(target)) {
+         for (CettaCount i = 0u; i < atom_count; i++)
+-            space_add_atom_id(s, atom_ids[i]);
++            if (!space_add_atom_id_accept(s, atom_ids[i])) return false;
+         return true;
+     }
+     if (!target || atom_count == 0u || !atom_ids ||
+@@ -17758,7 +17758,7 @@
+     /* Oracle replay keeps ordered multiplicity and overlay behavior for every
+        fragment the backend declines, including variables and wide symbols. */
+     for (CettaCount i = 0; i < atom_count; i++)
+-        space_add_atom_id(s, atom_ids[i]);
++        if (!space_add_atom_id_accept(s, atom_ids[i])) return false;
+     return space_term_universe_last_error_code(s) == TERM_UNIVERSE_ERROR_NONE;
+ }
+ 
+--- a/tcalc_space.c
++++ b/tcalc_space.c
+@@ -101,6 +101,7 @@
+     /* the state expanded and the states its firings reach */
+     uint32_t at;
+     SpCandidate *open; size_t opens, open_cap;
++    AtomId *ingress; size_t ingress_cap;
+     TcTerm *material; size_t material_cap;
+     uint64_t *left; size_t left_cap;
+     uint32_t *next; size_t nexts, next_cap;
+@@ -400,9 +401,7 @@
+ 
+ static bool sp_space_add(SpRun *r, AtomId id, uint64_t copies) {
+     for (uint64_t k = 0; k < copies; k++) {
+-        CettaIndex before = space_length64(&r->space);
+-        space_add_atom_id(&r->space, id);
+-        if (space_length64(&r->space) != before + 1) return false;
++        if (!space_add_atom_ids_batch(&r->space,&id,1)) return false;
+         r->hash += sp_mix(id);
+     }
+     cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, copies);
+@@ -421,8 +420,25 @@
+ static size_t sp_held_find(const SpRun *r, AtomId id);
+ static bool sp_move(SpRun *r, uint32_t q) {
+     const SpState s = r->state[q];
+-    const SpAtomCopies *to = r->pool + s.form;
++    const SpAtomCopies *to = s.len ? r->pool + s.form : NULL;
+     size_t i = 0, j = 0;
++    /* The projection is private. When entering a closed bag from empty,
++     * publish its already ordered inventory in one acknowledged store batch. */
++    if (!r->held_len && !s.residents && s.len>1) {
++        size_t n=0;
++        for (size_t k=0;k<s.len;++k) {
++            if (to[k].copies>SIZE_MAX-n) return false;
++            n+=(size_t)to[k].copies;
++        }
++        if (!sp_grow((void **)&r->ingress,&r->ingress_cap,n,sizeof *r->ingress)) return false;
++        size_t at=0;
++        for (size_t k=0;k<s.len;++k)
++            for (uint64_t c=0;c<to[k].copies;++c) r->ingress[at++]=to[k].id;
++        if (!space_add_atom_ids_batch(&r->space,r->ingress,n)) return false;
++        r->hash=s.hash;
++        cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD,n);
++        j=s.len;
++    }
+     while (i < r->held_len || j < s.len) {
+         if (j >= s.len || (i < r->held_len && r->held[i].id < to[j].id)) {
+             if (!sp_space_remove(r, r->held[i].id, r->held[i].copies)) return false;
+@@ -886,7 +902,7 @@
+     free(r->atom_of); free(r->term_key); free(r->term_value);
+     free(r->state); free(r->pool); free(r->slot);
+     free(r->held); free(r->next); free(r->change); free(r->built);
+-    free(r->halt); free(r->outcome); free(r->open); free(r->left); free(r->material);
++    free(r->halt); free(r->outcome); free(r->open); free(r->ingress); free(r->left); free(r->material);
+     free(r->read); free(r->read_key); free(r->read_first); free(r->read_len);
+ }
+ 

@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConstructionBaseBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConstructionBaseBridge
 
 /-!
 # Typed open-world observation channels
@@ -24,6 +26,9 @@ the declared observation carrier promotes to global strict feature implication
 only when the source projection is surjective.  Finite and non-surjective
 controls show why that premise is material.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

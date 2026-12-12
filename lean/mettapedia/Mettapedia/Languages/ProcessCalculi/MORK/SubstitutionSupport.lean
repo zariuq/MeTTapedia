@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
 
 /-! A first-lookup substitution leaves terms unchanged when none of their
 variables is a key. This is a law of the actual substitution algorithm. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

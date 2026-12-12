@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
 
 /-!+# Tail-threaded construction of the existing symbolic regex graph
 
@@ -7,6 +9,8 @@ pattern is reassociated and no address, priority or capture write is changed.
 The refinement theorem compares complete ordered instruction lists, not only
 their recognized languages. Native copying and ownership costs are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

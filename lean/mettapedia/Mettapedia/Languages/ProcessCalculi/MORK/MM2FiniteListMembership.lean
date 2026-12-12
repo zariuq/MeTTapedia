@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.FiniteListMembership
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.GSLT.Core.FiniteListMembership
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
 
 /-!
 # Finite list membership in ordinary MM2
@@ -16,6 +18,9 @@ captured expression: rebuilding the enclosing row may change the compact
 indices of variables inside that capture even though its logical fields are
 unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -159,62 +164,62 @@ theorem represented_observation_is_source_backed
 
 /-! ## Authored ordinary-MM2 rules -/
 
-private def location (priority name : String) : Atom :=
+def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
 
-private def hitLocation :=
+def hitLocation :=
   location "00" "mm-list-membership-hit"
-private def missingLocation :=
+def missingLocation :=
   location "01" "mm-list-membership-missing"
-private def advanceLocation :=
+def advanceLocation :=
   location "02" "mm-list-membership-advance"
-private def reloadLocation :=
+def reloadLocation :=
   location "35" "mm-list-membership-reload"
 
-private def nilTemplate : Atom :=
+def nilTemplate : Atom :=
   .expression [.symbol "mm-nil"]
 
-private def consTemplate (head tail : Atom) : Atom :=
+def consTemplate (head tail : Atom) : Atom :=
   .expression [.symbol "mm-cons", head, tail]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def requestTemplate (head tail : Atom) : Atom :=
+def requestTemplate (head tail : Atom) : Atom :=
   .expression
     [.symbol "mm-list-membership-request", .var "membership-owner",
       .var "membership-request", .var "membership-target",
       .var "membership-visited-reverse", consTemplate head tail]
 
-private def emptyRequestTemplate : Atom :=
+def emptyRequestTemplate : Atom :=
   .expression
     [.symbol "mm-list-membership-request", .var "membership-owner",
       .var "membership-request", .var "membership-target",
       .var "membership-visited-reverse", nilTemplate]
 
-private def hitRequestTemplate : Atom :=
+def hitRequestTemplate : Atom :=
   requestTemplate (.var "membership-target")
     (.var "membership-remaining")
 
-private def anyRequestTemplate : Atom :=
+def anyRequestTemplate : Atom :=
   requestTemplate (.var "membership-head")
     (.var "membership-remaining")
 
-private def foundTemplate : Atom :=
+def foundTemplate : Atom :=
   .expression
     [.symbol "mm-list-membership-found", .var "membership-owner",
       .var "membership-request", .var "membership-target",
       .var "membership-visited-reverse", .var "membership-remaining"]
 
-private def missingTemplate : Atom :=
+def missingTemplate : Atom :=
   .expression
     [.symbol "mm-list-membership-missing", .var "membership-owner",
       .var "membership-request", .var "membership-target",
       .var "membership-visited-reverse"]
 
-private def nextRequestTemplate : Atom :=
+def nextRequestTemplate : Atom :=
   .expression
     [.symbol "mm-list-membership-request", .var "membership-owner",
       .var "membership-request", .var "membership-target",
@@ -222,18 +227,18 @@ private def nextRequestTemplate : Atom :=
         (.var "membership-visited-reverse"),
       .var "membership-remaining"]
 
-private def returnCapabilityTemplate : Atom :=
+def returnCapabilityTemplate : Atom :=
   membershipReturnCapabilityRow (.var "membership-owner")
     (.var "membership-request") (.var "membership-return-rule")
     (.var "membership-return-trigger")
 
-private def exactRequestRowTemplate : Atom :=
+def exactRequestRowTemplate : Atom :=
   .var "membership-exact-request-row"
 
-private def exactReturnCapabilityRowTemplate : Atom :=
+def exactReturnCapabilityRowTemplate : Atom :=
   .var "membership-exact-return-capability-row"
 
-private def reloadTriggerTemplate : Atom :=
+def reloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-list-membership", .var "membership-owner"]
 
@@ -243,10 +248,10 @@ def membershipReloadTriggerAtom (owner : Atom) : Atom :=
 def membershipReloadCapabilityRow (rule : Atom) : Atom :=
   .expression [.symbol "mm-internal-list-membership-reloader", rule]
 
-private def membershipReloadCapabilityTemplate : Atom :=
+def membershipReloadCapabilityTemplate : Atom :=
   membershipReloadCapabilityRow (.var "membership-reload-rule")
 
-private def sinkAtom : Sink → Atom
+def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom =>
@@ -254,29 +259,29 @@ private def sinkAtom : Sink → Atom
   | .tail count atom =>
       .expression [.symbol "tail", .symbol (toString count), atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
       .expression (.symbol "O" :: sinks.map sinkAtom)]
 
-private def sourceFactorAtom : SourceFactor → Atom
+def sourceFactorAtom : SourceFactor → Atom
   | .btm pattern => .expression [.symbol "BTM", pattern]
   | .eqConstraint pattern witness =>
       .expression [.symbol "==", pattern, witness]
   | .neqConstraint pattern witness =>
       .expression [.symbol "!=", pattern, witness]
 
-private def explicitInputAtom (factors : List SourceFactor) : Atom :=
+def explicitInputAtom (factors : List SourceFactor) : Atom :=
   .expression (.symbol "I" :: factors.map sourceFactorAtom)
 
-private def mkExplicitRule (loc : Atom) (factors : List SourceFactor)
+def mkExplicitRule (loc : Atom) (factors : List SourceFactor)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, explicitInputAtom factors,
       .expression (.symbol "O" :: sinks.map sinkAtom)]
 
-private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
+def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
     (patterns : List Atom) (sinks : List Sink) : SourceExecFact :=
   { atom
     loc
@@ -287,14 +292,14 @@ private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
         guards := []
         tmpl := mkTemplate sinks } }
 
-private def hitSelf : Atom := selfTemplate hitLocation "membership-hit"
-private def hitFactors : List SourceFactor :=
+def hitSelf : Atom := selfTemplate hitLocation "membership-hit"
+def hitFactors : List SourceFactor :=
   [.btm hitSelf,
    .btm hitRequestTemplate,
    .eqConstraint hitRequestTemplate exactRequestRowTemplate,
    .btm returnCapabilityTemplate,
    .eqConstraint returnCapabilityTemplate exactReturnCapabilityRowTemplate]
-private def hitSinks : List Sink :=
+def hitSinks : List Sink :=
   [.remove exactRequestRowTemplate,
     .remove exactReturnCapabilityRowTemplate,
     .add foundTemplate, .add (.var "membership-return-rule"),
@@ -313,15 +318,15 @@ def membershipHitDirective : SourceExecFact :=
         guards := []
         tmpl := mkTemplate hitSinks } }
 
-private def missingSelf : Atom :=
+def missingSelf : Atom :=
   selfTemplate missingLocation "membership-missing"
-private def missingFactors : List SourceFactor :=
+def missingFactors : List SourceFactor :=
   [.btm missingSelf,
    .btm emptyRequestTemplate,
    .eqConstraint emptyRequestTemplate exactRequestRowTemplate,
    .btm returnCapabilityTemplate,
    .eqConstraint returnCapabilityTemplate exactReturnCapabilityRowTemplate]
-private def missingSinks : List Sink :=
+def missingSinks : List Sink :=
   [.remove exactRequestRowTemplate,
     .remove exactReturnCapabilityRowTemplate,
     .add missingTemplate, .add (.var "membership-return-rule"),
@@ -340,16 +345,16 @@ def membershipMissingDirective : SourceExecFact :=
         guards := []
         tmpl := mkTemplate missingSinks } }
 
-private def advanceSelf : Atom :=
+def advanceSelf : Atom :=
   selfTemplate advanceLocation "membership-advance"
 /-- Ordered scheduling offers `hit` and `missing` before `advance`.  A terminal
 rule removes the exact request row, so the fallback can match any surviving
 nonempty request without encoding value disequality as a space query. -/
-private def advanceFactors : List SourceFactor :=
+def advanceFactors : List SourceFactor :=
   [.btm advanceSelf, .btm membershipReloadCapabilityTemplate,
    .btm anyRequestTemplate,
    .eqConstraint anyRequestTemplate exactRequestRowTemplate]
-private def advanceSinks : List Sink :=
+def advanceSinks : List Sink :=
   [.add (.var "membership-reload-rule"),
     .remove exactRequestRowTemplate, .add nextRequestTemplate,
     .add reloadTriggerTemplate]
@@ -388,17 +393,17 @@ def membershipRuleCaptureRow (kind : String) (rule : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-list-membership-rule", .symbol kind, rule]
 
-private def hitCaptureTemplate : Atom :=
+def hitCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-list-membership-rule", .symbol "hit",
       .var "membership-hit-rule"]
 
-private def missingCaptureTemplate : Atom :=
+def missingCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-list-membership-rule", .symbol "missing",
       .var "membership-missing-rule"]
 
-private def advanceCaptureTemplate : Atom :=
+def advanceCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-list-membership-rule", .symbol "advance",
       .var "membership-advance-rule"]
@@ -408,11 +413,11 @@ def membershipRuleCaptureRows : List Atom :=
    membershipRuleCaptureRow "missing" membershipMissingRule,
    membershipRuleCaptureRow "advance" membershipAdvanceRule]
 
-private def reloadPatterns : List Atom :=
+def reloadPatterns : List Atom :=
   [reloadTriggerTemplate, hitCaptureTemplate,
     missingCaptureTemplate, advanceCaptureTemplate]
 
-private def reloadSinks : List Sink :=
+def reloadSinks : List Sink :=
   [.remove reloadTriggerTemplate,
     .add (.var "membership-hit-rule"),
     .add (.var "membership-missing-rule"),
@@ -448,18 +453,18 @@ theorem membershipRules_extract_exact :
 
 /-! ## Scheduled positive and negative controls -/
 
-private def canaryOwner : Atom := .symbol "membership-owner"
-private def canaryRequest : Atom := .symbol "membership-request"
-private def canaryNeedle : Atom := .symbol "needle"
-private def canaryOther : Atom := .symbol "other"
-private def canaryReturnRule : Atom := .symbol "membership-client-reloader"
-private def canaryReturnTrigger : Atom := .symbol "membership-client-trigger"
+def canaryOwner : Atom := .symbol "membership-owner"
+def canaryRequest : Atom := .symbol "membership-request"
+def canaryNeedle : Atom := .symbol "needle"
+def canaryOther : Atom := .symbol "other"
+def canaryReturnRule : Atom := .symbol "membership-client-reloader"
+def canaryReturnTrigger : Atom := .symbol "membership-client-trigger"
 
-private def canaryReturnCapability : Atom :=
+def canaryReturnCapability : Atom :=
   membershipReturnCapabilityRow canaryOwner canaryRequest
     canaryReturnRule canaryReturnTrigger
 
-private def hitCanaryProgram : List Atom :=
+def hitCanaryProgram : List Atom :=
   membershipRules ++ membershipRuleCaptureRows ++
     [membershipReloadRuleCaptureRow] ++
     [canaryReturnCapability] ++
@@ -495,7 +500,7 @@ theorem hitCanary_inhabits_exact_native_target :
   simp [cReflectiveSourceWorkQueueStep, hitCanary_selects_exact_hit,
     hitCanaryTarget]
 
-private def unequalCanaryProgram : List Atom :=
+def unequalCanaryProgram : List Atom :=
   membershipRules ++ membershipRuleCaptureRows ++
     [membershipReloadRuleCaptureRow] ++
     [canaryReturnCapability] ++
@@ -564,7 +569,7 @@ def unequalAdvance_has_oslf_native_trace :
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 4
     unequalCanaryProgram
 
-private def missingCanaryProgram : List Atom :=
+def missingCanaryProgram : List Atom :=
   membershipRules ++ membershipRuleCaptureRows ++
     [membershipReloadRuleCaptureRow] ++
     [canaryReturnCapability] ++

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionProjectionInvariants
-import Mettapedia.Languages.Metamath.InferenceCheckHypGraph
-import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
-import Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionProjectionInvariants
+public import Mettapedia.Languages.Metamath.InferenceCheckHypGraph
+public import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
+public import Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Reverse bridge from `DB.checkHyp` to assertion-instance semantics
@@ -13,6 +15,9 @@ the authored-order finite substitution; the result exposes ordered hypothesis
 instances, essential-hypothesis substitution semantics, and exact extensional
 correspondence with the live output map.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceCheckHypReverse
 

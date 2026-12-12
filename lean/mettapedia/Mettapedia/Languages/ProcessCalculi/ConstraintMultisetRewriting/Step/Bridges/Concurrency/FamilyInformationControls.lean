@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeRoundExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeRoundExecution
 
 /-!
 # Shared names and distinct private copies in actual native information
@@ -9,6 +11,8 @@ and both tell the shared equation X = Y. Their joint model leaves X and Y as
 one symbolic target name. Identifying the two private copies instead makes
 the same information inconsistent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

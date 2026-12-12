@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Independence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Independence
 
 /-!
 # Composition restored: systems side by side whose unknowns are private
@@ -48,6 +50,8 @@ firing and switches success off; absence over ground rows, independent of everyt
 beside a ground row; an unsolvable neighbour refuses; a neighbour mentioning the firing's own opened
 unknown makes the opening not fresh.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

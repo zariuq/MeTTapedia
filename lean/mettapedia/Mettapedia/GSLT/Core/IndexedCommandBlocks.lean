@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Completed transport blocks of indexed GSLT commands
@@ -15,6 +17,8 @@ Returned commands compute within their own fibre. A subsequent transport
 requires a new explicit request. Completed requests compose through the
 standard categorical composition without adding an implicit scheduling rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

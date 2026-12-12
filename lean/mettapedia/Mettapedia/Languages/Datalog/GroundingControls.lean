@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Datalog.Grounding
-import Mettapedia.Languages.Datalog.JoinControls
+module
+
+public import Mettapedia.Languages.Datalog.Grounding
+public import Mettapedia.Languages.Datalog.JoinControls
+
+@[expose] public section
 
 set_option autoImplicit false
 

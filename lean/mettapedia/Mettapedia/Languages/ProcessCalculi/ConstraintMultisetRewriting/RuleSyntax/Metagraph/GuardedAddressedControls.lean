@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedEdits
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedEdits
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedEdits
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Mathlib.Data.Multiset.Defs
 /-! # Positive and negative controls for overlapping addressed edits with live permissions, tells, and guards
 Separates all eight interactions:
 1. Overlapping outer/inner edits with compatible tells and a surviving guard close up to
@@ -11,6 +16,9 @@ Separates all eight interactions:
 6. A sibling-sensitive exposed-part guard breaks an overlapping peak when the sibling moves first;
 7. State-dependent live permission revocation on one root stalls a sibling root's edit;
 8. Non-decreasing rules return `.unranked` honestly rather than claiming a conflict. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedControls

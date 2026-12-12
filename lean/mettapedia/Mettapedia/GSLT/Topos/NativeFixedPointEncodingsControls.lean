@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Separating controls for native fixed-point encodings
@@ -9,6 +11,8 @@ different. A seeded operator gives a proper, nonconstant least fixed point.
 An actual nonidentity map tests fixed-point substitution. The literal source
 encodings are tested against independent fixed-point semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

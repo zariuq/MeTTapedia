@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowContext
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowContext
 
 /-!
 # Narrowing one universe declaration at any position, at an equation that forces it
@@ -20,6 +22,9 @@ declaration at any position of the context.
 Not covered: an equation whose sides are abstractions (the unknown held under a binder), and the declarations of
 applied unknowns, which are not universes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

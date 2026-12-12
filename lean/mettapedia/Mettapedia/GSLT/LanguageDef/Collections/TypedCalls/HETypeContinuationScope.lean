@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
 
 /-!
 # Type-variable retention in the emitted HE call protocol
@@ -16,6 +18,8 @@ models the closed-resolved part of apply_and_retain's marked payload action;
 unresolved private aliases and retained-record mutation need their separate
 projection law. The source binding witnesses are independently earned.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

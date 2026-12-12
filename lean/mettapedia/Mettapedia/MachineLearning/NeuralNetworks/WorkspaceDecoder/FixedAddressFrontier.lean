@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FiniteDampedSettling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FiniteDampedSettling
 
 /-!
 # Fixed-address frontier transitions
@@ -15,6 +17,8 @@ source checker separately pins the tensor slices, rounding boundary, gather
 indices, masking, and child-write loop.  No floating-point or neural-primitive
 equivalence is claimed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

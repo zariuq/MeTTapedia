@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
+module
+
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
 
 /-!
 # Effective sections of the reflective static equivalence
@@ -11,6 +13,9 @@ relation.  Such a section is still a section on the closed terms of the
 interacting sort, and it is effective when a computable function on
 structural codes tracks it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

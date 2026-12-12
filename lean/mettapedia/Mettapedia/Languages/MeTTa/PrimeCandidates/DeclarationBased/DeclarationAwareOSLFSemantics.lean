@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareStructuralTyping
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareStructuralTyping
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
 
 /-!
 # OSLF semantics of declaration-aware cumulative-tower candidate structural typing
@@ -17,6 +19,9 @@ search may derive malformed constructor data, while the positive intrinsic
 fibre rejects it.  Exact adequacy is therefore indexed by canonical support;
 it is not a property of arbitrary raw patterns.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

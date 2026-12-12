@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.TensorDSL.Syntax
-import Mettapedia.Languages.MeTTa.TensorDSL.Valence
-import Mettapedia.Languages.MeTTa.TensorDSL.Reduction
-import Mettapedia.Languages.MeTTa.TensorDSL.Lowering
-import Mettapedia.Languages.MeTTa.TensorDSL.Properties
+module
+
+public import Mettapedia.Languages.MeTTa.TensorDSL.Syntax
+public import Mettapedia.Languages.MeTTa.TensorDSL.Valence
+public import Mettapedia.Languages.MeTTa.TensorDSL.Reduction
+public import Mettapedia.Languages.MeTTa.TensorDSL.Lowering
+public import Mettapedia.Languages.MeTTa.TensorDSL.Properties
 
 /-!
 # MeTTa Tensor DSL (Optional Profile)

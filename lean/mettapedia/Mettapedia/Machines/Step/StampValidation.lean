@@ -1,7 +1,9 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
-import Mettapedia.Machines.Step.Firing
-import Mathlib.Data.List.Perm.Subperm
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
+public import Mettapedia.Machines.Step.Firing
+public import Mathlib.Data.List.Perm.Subperm
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Validating a branch by the stamps of its rows
@@ -53,6 +55,8 @@ part).
 hypotheses.  Not modelled: the reclamation of dead rows, ordered spaces (where
 which copy is taken is observable), and stored atoms with variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

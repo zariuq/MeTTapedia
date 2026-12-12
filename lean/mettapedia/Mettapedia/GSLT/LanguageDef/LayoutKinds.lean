@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LayoutDeclarations
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutDeclarations
 
 /-!
 # Field kinds: how a word is derived and how it travels
@@ -30,6 +32,8 @@ The theorems:
 - `exactly_one_kind`: in a well-formed flags word every bit belongs to
   exactly one field, hence has exactly one kind.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

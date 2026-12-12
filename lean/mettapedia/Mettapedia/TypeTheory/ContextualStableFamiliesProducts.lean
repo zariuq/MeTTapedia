@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualProductSections
+module
+
+public import Mettapedia.TypeTheory.ContextualProductSections
 
 /-!
 # Complete stable products in the original families model
@@ -8,6 +10,8 @@ contextual substitution laws. This supplies the source capability needed
 by the complete native family and generated-term comparisons, retaining
 the original type and term carriers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
 
 /-!
 # The named frontier cleanup reaches its counted source body
@@ -10,6 +12,9 @@ the local frontier variable. Counted cleanup then runs at that reached frame,
 returns its captured occurrence count with the tuple of removal replies, and
 restores the predicate delimiter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

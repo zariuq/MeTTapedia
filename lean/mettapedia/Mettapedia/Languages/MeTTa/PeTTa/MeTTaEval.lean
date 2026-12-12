@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
 
 /-!
 # Full 4-Argument MeTTa Evaluation Relation
@@ -56,6 +58,8 @@ is a list of `(value, output-bindings)` pairs.
 - `PeTTaEval`: `Mettapedia.Languages.MeTTa.PeTTa.Eval`
 - `MeTTaType`: `Mettapedia.Languages.MeTTa.PeTTa.TypeSystem`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
-import Mettapedia.Logic.LP.TotalUnificationStructural
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
-import Mettapedia.Tools.KernelReducibleCopies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
+public import Mettapedia.Logic.LP.TotalUnificationStructural
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+public import Mettapedia.Tools.KernelReducibleCopies
 
 /-! # Root-frontier controls retaining complete source answer records -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 64000000

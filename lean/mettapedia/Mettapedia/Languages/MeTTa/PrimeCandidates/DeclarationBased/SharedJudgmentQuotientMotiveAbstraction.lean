@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientMotiveCoverage
-import Mettapedia.TypeTheory.ContextualBasedIdentityScope
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityInputCoherence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentQuotientMotiveCoverage
+public import Mettapedia.TypeTheory.ContextualBasedIdentityScope
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityInputCoherence
 
 /-!
 # Exact native J and abstraction of submitted motives
@@ -11,6 +13,9 @@ submitted native expression is an additional requirement. These interfaces
 are compared without changing the required native input domain or the
 conversion relation of the candidate presentation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

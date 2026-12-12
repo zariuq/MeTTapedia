@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPaths
-import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPaths
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeTransformExamples
 
 /-!
 # Collection preserves occurrences and restoration keeps the reached space
@@ -8,6 +10,9 @@ The fixture captures two equal occurrences separated by an Empty result,
 edits the program while keeping their snapshot handles, then restores them
 in the edited world. A missing handle is not a failed merge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,23 +56,23 @@ def code : HENativeOnTransform.Presentation Bool World where
     exact Prod.ext (HENativeTransformExamples.code.world_injective fields.1)
       (framesData_injective (List.cons.inj fields.2).1)
 
-private def original : Base := fun _ => []
-private def changed : Base :=
+def original : Base := fun _ => []
+def changed : Base :=
   Function.update original true [.expression [.symbol "=", .symbol "example", .symbol "new"]]
-private def before : World := (original, [])
-private def once : World := (original, [Frame.empty])
-private def twice : World := (original, [Frame.empty, Frame.empty])
-private def reached : World := (changed, twice.2)
+def before : World := (original, [])
+def once : World := (original, [Frame.empty])
+def twice : World := (original, [Frame.empty, Frame.empty])
+def reached : World := (changed, twice.2)
 
-private def datum : Result := (.symbol "value", Frame.empty)
-private def vacant : Result := (Entry.Value.ofAtom Atom.empty, Frame.empty)
-private def batch : List Result := [datum, vacant, datum]
+def datum : Result := (.symbol "value", Frame.empty)
+def vacant : Result := (Entry.Value.ofAtom Atom.empty, Frame.empty)
+def batch : List Result := [datum, vacant, datum]
 
-private def pairAt (position : Int) : Entry.Value :=
+def pairAt (position : Int) : Entry.Value :=
   .expression .active [datum.1, .grounded (.int position)]
 
-private def pairs : List Entry.Value := [pairAt 0, pairAt 1]
-private def packed : Entry.Value := .expression .active pairs
+def pairs : List Entry.Value := [pairAt 0, pairAt 1]
+def packed : Entry.Value := .expression .active pairs
 
 private theorem capture :
     CaptureRowsRel snapshots true before batch [] packed twice := by
@@ -83,16 +88,16 @@ private theorem restore :
   have second : snapshots.restore true reached (.int 1) Frame.empty := ⟨1, rfl, rfl⟩
   exact .cons first (.emptyCaller _ _) (.cons second (.emptyCaller _ _) .nil)
 
-private def waiting : Focus Bool World :=
+def waiting : Focus Bool World :=
   here before true [.collect Frame.empty] [] [] (.returning batch)
 
-private def collectingDone : Focus Bool World :=
+def collectingDone : Focus Bool World :=
   here twice true [] [] [] (.returning [(packed, Frame.empty)])
 
-private def restoring : Focus Bool World :=
+def restoring : Focus Bool World :=
   here reached true [] [] [] (.work (.restore pairs [] Frame.empty))
 
-private def restoringDone : Focus Bool World :=
+def restoringDone : Focus Bool World :=
   here reached true [] [] [] (.returning [datum, datum])
 
 /-- Hold two equal values under distinct handles, omitting only Empty. -/
@@ -120,7 +125,7 @@ theorem restores_both_in_edited_space :
     code rfl Frame.empty restore initial
   exact ⟨start, final, initial, path, done, length.trans rfl⟩
 
-private def withoutSnapshots : WorldEnvironment Bool World :=
+def withoutSnapshots : WorldEnvironment Bool World :=
   { env with services := { env.services with snapshots := none } }
 
 theorem collection_requires_snapshot_service {start final}
@@ -137,12 +142,12 @@ theorem collection_requires_snapshot_service {start final}
 
 private def literal : Task := .minimal [] [] none datum.1 Frame.empty
 
-private def collapse : Task :=
+def collapse : Task :=
   .minimal [] [] none (.expression .active [.symbol "collapse-bind", datum.1]) Frame.empty
 
-private def begun : Focus Bool World := here before true [] [] [] (.work collapse)
+def begun : Focus Bool World := here before true [] [] [] (.work collapse)
 
-private def singletonDone : Focus Bool World :=
+def singletonDone : Focus Bool World :=
   here once true [] [] [] (.returning [(.expression .active [pairAt 0], Frame.empty)])
 
 /-- Starting at the language instruction reaches its packed value through
@@ -177,7 +182,7 @@ theorem collapse_of_literal_executes :
   exact ⟨start, final, initial, firstPath.append tail, done,
     adds.trans (congrArg₂ Nat.add (firstSize.trans rfl) (secondSize.trans rfl))⟩
 
-private def missing : Task := .restore [pairAt 2] [] Frame.empty
+def missing : Task := .restore [pairAt 2] [] Frame.empty
 
 private theorem not_stored {service : SnapshotServices Bool World} {frame : Frame}
     (chosen : env.services.snapshots = some service) (loaded : service.restore true reached (.int 2) frame) : False := by

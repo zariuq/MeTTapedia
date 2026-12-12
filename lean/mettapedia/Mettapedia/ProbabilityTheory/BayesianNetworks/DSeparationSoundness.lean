@@ -20,15 +20,18 @@ using Mathlib's measure-theoretic `CondIndep`, and proves basic properties.
 - Koller & Friedman, "Probabilistic Graphical Models" (2009), Chapter 3
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988)
 -/
+module
 
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationMoralEquiv
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
-import Mathlib.Data.Fintype.Card
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.PiSystem
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationMoralEquiv
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.PiSystem
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 

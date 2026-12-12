@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
-import Mettapedia.Logic.GovernanceReasoning.Bridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
+public import Mettapedia.Logic.GovernanceReasoning.Bridge
 
 /-!
 # Abstract Modal Query Encoder
@@ -29,6 +31,9 @@ The `DeonticQueryEncoder` instance is a projection of an existing field.
 - Shanahan, M. (1999). "The event calculus explained"
 - Hobbs, J. (1985). "Ontological Promiscuity"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.ModalQueryEncoding
 

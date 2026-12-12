@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinFibers
 
 /-!
 # Finite-coin imbalance tolerance obligations
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

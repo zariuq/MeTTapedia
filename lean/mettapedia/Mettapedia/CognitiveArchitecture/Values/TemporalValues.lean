@@ -18,7 +18,12 @@ optimizing current satisfaction without regard for distant future.
 - Jonas, "The Imperative of Responsibility" (1979) - Ethics for the technological age
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.Temporal
 

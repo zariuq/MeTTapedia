@@ -1,7 +1,37 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanNames
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanPolicy
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanNames
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanPolicy
+public import Lean.Elab.Tactic.Cbv
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanNames
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanNames
+public meta import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
+public meta import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanPolicy
+import all Mettapedia.Languages.MeTTa.PeTTa.OutputPlanPolicy
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Exposed results and the source branch-alias counterexample
@@ -101,3 +131,5 @@ theorem literal_true_native_head_rejects_before_its_write :
     nativeObservation = some ([.expression []],0) := by decide +kernel
 
 end Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaOutputPlanControls
+
+end

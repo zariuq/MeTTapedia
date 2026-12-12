@@ -1,7 +1,9 @@
-import Mathlib.Data.List.GetD
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
-import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveComparison
+module
+
+public import Mathlib.Data.List.GetD
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveComparison
 
 /-!
 # Canonical repeated-capture comparison under context reindexing
@@ -16,6 +18,9 @@ Re-canonicalization is essential: renaming can change the chosen parallel
 order. These results concern ordinary binder scope, not quotation sealing or
 arbitrary term-valued reflective substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

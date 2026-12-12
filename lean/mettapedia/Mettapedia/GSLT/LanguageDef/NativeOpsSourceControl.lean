@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
 
 /-!
 # Lexical statements and finite source loops
@@ -9,6 +11,8 @@ only that scope's local cells, retaining caller writes, heap effects, external
 effects and the sticky context fault. Assignment resolves its location before
 evaluating its value. These relations impose no execution fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

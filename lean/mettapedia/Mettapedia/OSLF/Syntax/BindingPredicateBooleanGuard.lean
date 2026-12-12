@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingPredicateFutureLogic
-import Mathlib.Data.Bool.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.BindingPredicateFutureLogic
+public import Mathlib.Data.Bool.Basic
 
 /-!
 # Boolean guard compatibility on the full substitution base
@@ -14,6 +16,9 @@ A predicate with an admitted and an excluded term therefore has no such
 Boolean guard. Its generic variable satisfies neither the native predicate
 nor its Heyting negation. This does not prohibit local executable decisions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

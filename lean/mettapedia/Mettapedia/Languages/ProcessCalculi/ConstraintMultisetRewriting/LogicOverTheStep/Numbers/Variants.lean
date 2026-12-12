@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
 
 /-!
 # Re-storing any numeral, one position at a time
@@ -24,6 +26,8 @@ table that respects the value lens.
   the storage-dependent division the one-row control `OnTheStep.division_one_row` shows that the
   respect hypothesis is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -302,7 +306,7 @@ theorem countRule_fires : ∃ D, Step (action exactTable) incrLabel (countRule f
     show (Check.«matches» (action exactTable) σ incrLabel start.present (foo (.num five))).card = 1
     classical
     unfold Check.«matches»
-    rw [show start.present = {0} from rfl, Finset.filter_singleton, if_pos]
+    rw [show start.present = {0} from rfl, Finset.filter_singleton, ite_eq_left]
     · exact Finset.card_singleton 0
     · exact fun _ => rfl
 

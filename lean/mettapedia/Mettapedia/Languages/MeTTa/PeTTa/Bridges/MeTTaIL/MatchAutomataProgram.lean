@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.PureData
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.PureData
 
 /-!
 # Retained MeTTa source for the two subterm matching machines
@@ -9,6 +11,8 @@ realizations. Its equations are retained verbatim as constructor data. The
 quotation reader is the existing named boundary; source pins and equation
 inventory checks do not themselves prove execution correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

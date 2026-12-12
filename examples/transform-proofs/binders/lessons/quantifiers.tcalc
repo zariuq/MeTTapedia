@@ -1,0 +1,70 @@
+; Proofs with "for all" and "exists", added to the proof language of ../../curriculum/logic.tcalc (read before
+; this file, unchanged): claim, intro, apply, pair, fst, snd, inl, inr, either keep their rules there.
+; These rules are trusted, and they see nameless propositions only.
+;
+;   (intro X P)        against (forall BODY): X is a new variable of the context, as (intro H P) against an
+;                      implication makes H a new hypothesis
+;   (apply F T)        where F proves (forall BODY): the instance of BODY at the term T
+;   (witness T P)      against (exists BODY): P proves the instance of BODY at T
+;   (open P X H K)     where P proves (exists BODY): K proves the goal with a new variable X and H : BODY
+;   refl               against (= T T)
+;
+; A term a proof mentions (T above) is written with names. Its nameless form is proposed by the rules of
+; names.tcalc, as a row (lowered SCOPE T U); the rules here check that U lies within the context (within) and
+; compute the instance themselves.
+
+; The names a proof binds: (intro X P), (open P X H K), and (either P H L K R) of the proof language.
+(binding-form intro 1) (binding-form open 2 3) (binding-form either 2 4)
+
+; The context of an environment: its variables' names, innermost first, and how many they are.
+(rule context-empty (read (ask-context empty)) (make (context empty none 0)))
+(rule context-hypothesis (read (ask-context (bind $h $a $e))) (make (ask-context $e)))
+(rule context-hypothesis-is (read (ask-context (bind $h $a $e)) (context $e $s $n))
+  (make (context (bind $h $a $e) $s $n)))
+(rule context-variable (read (ask-context (term $x $e))) (make (name $x) (ask-context $e)))
+(rule context-variable-is (read (ask-context (term $x $e)) (context $e $s $n) (next $n $m))
+  (check (< $n $m) (<= $m (+ $n 1))) (make (context (term $x $e) (scope $x $s) $m)))
+
+; for all: introduce
+(rule forall-enter (read (check-proof $e (forall $body) (intro $x $p))) (make (check-proof (term $x $e) $body $p)))
+(rule forall-intro (read (check-proof $e (forall $body) (intro $x $p)) (checked-proof (term $x $e) $body $p))
+  (make (checked-proof $e (forall $body) (intro $x $p))))
+; a hypothesis found outside a variable of the context is read one binder further in
+(rule past-variable (read (lookup (term $x $outer) $v)) (make (lookup $outer $v)))
+(rule lift-found (read (lookup (term $x $outer) $v) (found $outer $v $t)) (make (want (shift 1 $t))))
+(rule lifted-found (read (lookup (term $x $outer) $v) (found $outer $v $t) (is (shift 1 $t) $u))
+  (make (found (term $x $outer) $v $u)))
+; for all: use
+(rule forall-operand (read (infer-proof $e (apply $f $t)) (synth $e $f (forall $body))) (make (ask-context $e)))
+(rule forall-term (read (infer-proof $e (apply $f $t)) (synth $e $f (forall $body)) (context $e $s $n))
+  (make (lower $s $t)))
+(rule forall-instance (read (infer-proof $e (apply $f $t)) (synth $e $f (forall $body)) (context $e $s $n)
+                            (lowered $s $t $u))
+  (make (want (within $n $u)) (want (instance $body $u))))
+(rule forall-use (read (infer-proof $e (apply $f $t)) (synth $e $f (forall $body)) (context $e $s $n)
+                       (lowered $s $t $u) (is-within $n $u) (is (instance $body $u) $r))
+  (make (synth $e (apply $f $t) $r)))
+
+; exists: introduce
+(rule exists-witness (read (check-proof $e (exists $body) (witness $t $p))) (make (ask-context $e)))
+(rule exists-term (read (check-proof $e (exists $body) (witness $t $p)) (context $e $s $n)) (make (lower $s $t)))
+(rule exists-instance (read (check-proof $e (exists $body) (witness $t $p)) (context $e $s $n) (lowered $s $t $u))
+  (make (want (within $n $u)) (want (instance $body $u))))
+(rule exists-enter (read (check-proof $e (exists $body) (witness $t $p)) (context $e $s $n) (lowered $s $t $u)
+                         (is-within $n $u) (is (instance $body $u) $r))
+  (make (check-proof $e $r $p)))
+(rule exists-intro (read (check-proof $e (exists $body) (witness $t $p)) (context $e $s $n) (lowered $s $t $u)
+                         (is-within $n $u) (is (instance $body $u) $r) (checked-proof $e $r $p))
+  (make (checked-proof $e (exists $body) (witness $t $p))))
+; exists: use. The goal is read one binder further in, so it cannot mention the new variable.
+(rule open-ask (read (check-proof $e $goal (open $p $x $h $k))) (make (infer-proof $e $p) (want (shift 1 $goal))))
+(rule open-enter (read (check-proof $e $goal (open $p $x $h $k)) (synth $e $p (exists $body)) (is (shift 1 $goal) $g))
+  (make (check-proof (bind $h $body (term $x $e)) $g $k)))
+(rule open (read (check-proof $e $goal (open $p $x $h $k)) (synth $e $p (exists $body)) (is (shift 1 $goal) $g)
+                 (checked-proof (bind $h $body (term $x $e)) $g $k))
+  (make (checked-proof $e $goal (open $p $x $h $k))))
+
+(rule refl (read (check-proof $e (= $t $t) refl)) (make (checked-proof $e (= $t $t) refl)))
+
+; A nameless claim is proved when its proof is checked in the empty environment.
+(rule claim-proved (read (nameless-claim $n $a $p) (checked-proof empty $a $p)) (make (proved-nameless $n $a $p)))

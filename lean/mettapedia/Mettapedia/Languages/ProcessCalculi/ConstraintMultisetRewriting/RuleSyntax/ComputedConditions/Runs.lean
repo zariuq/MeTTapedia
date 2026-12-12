@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Evaluation
 
 /-!
 # Evaluation along a run: the evaluated program on states that read as bags
@@ -45,6 +47,9 @@ are so bound (`evalAt_makes`).
 * `evaluated_run_reads`: along every run of the evaluated program from a state that reads as a bag, every state
   reads as a bag; so `graph_to_evaluated` applies at every state the run reaches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -206,7 +211,7 @@ end Fragment
 conditions. -/
 theorem evaluated_fragment {I : Interpretation ℕ Expr} {P : Set (RuleWithCondition ℕ Tm)}
     (evaluable : ∀ ρ ∈ P, ρ.Evaluable) : ∀ r ∈ evaluated I P, DeterminedPositive r := by
-  rintro r ⟨ρ, inP, pts, lengths, -, rfl⟩
+  rintro r ⟨⟨⟨ρ, pts⟩, inP, lengths, -⟩, rfl⟩
   exact evalAt_fragment ρ pts lengths (evaluable ρ inP)
 
 /-- **The rules of the evaluated program make determined rows**, when made unknowns are bound by matching or by
@@ -214,7 +219,7 @@ a condition's value. -/
 theorem evaluated_makes {I : Interpretation ℕ Expr} {P : Set (RuleWithCondition ℕ Tm)}
     (made : ∀ ρ ∈ P, ∀ t : Tm, t ∈ ρ.rule.body.produce → ∀ x ∈ t.freeVars, ρ.Binds x) :
     ∀ r ∈ evaluated I P, MakesDetermined r := by
-  rintro r ⟨ρ, inP, pts, lengths, -, rfl⟩
+  rintro r ⟨⟨⟨ρ, pts⟩, inP, lengths, -⟩, rfl⟩
   exact evalAt_makes ρ pts lengths (made ρ inP)
 
 /-! ## The firings of the evaluated program and of the program at the graph -/
@@ -224,24 +229,29 @@ section Programs
 variable {O : Type} [DecidableEq O] {I : Interpretation ℕ Expr} {P : Set (RuleWithCondition ℕ Tm)}
 
 /-- **A rule evaluated where an interpretation answers has its point reading in the program at the
-interpretation's ground graph.** -/
+interpretation's ground graph**: its site there is the rule with the rows of the points. -/
+def specializedOfEvaluated {ρ : RuleWithCondition ℕ Tm} (member : ρ ∈ P) {pts : List EvalPoint}
+    (lengths : pts.length = ρ.conditions.length)
+    (answers : ∀ q ∈ ρ.conditions.zip pts, I q.1.name q.2.1 = some q.2.2) :
+    (specialized rows (groundGraph I) P).Occurrences (ρ.at rows (ρ.pointRows pts)) :=
+  specializedOccurrence member (by simp [RuleWithCondition.pointRows, lengths]) fun g inside => by
+    obtain ⟨q, inZip, rfl⟩ := List.mem_map.mp inside
+    exact pointRow_mem_groundGraph (answers q inZip)
+
 theorem evaluated_to_specialized {ρ : RuleWithCondition ℕ Tm} (member : ρ ∈ P) {pts : List EvalPoint}
     (lengths : pts.length = ρ.conditions.length)
     (answers : ∀ q ∈ ρ.conditions.zip pts, I q.1.name q.2.1 = some q.2.2) :
-    ρ.at rows (ρ.pointRows pts) ∈ specialized rows (groundGraph I) P := by
-  refine at_mem_specialized member ?_ fun g inside => ?_
-  · simp [RuleWithCondition.pointRows, lengths]
-  · obtain ⟨q, inZip, rfl⟩ := List.mem_map.mp inside
-    exact pointRow_mem_groundGraph (answers q inZip)
+    ρ.at rows (ρ.pointRows pts) ∈ specialized rows (groundGraph I) P :=
+  ⟨_, (specializedOfEvaluated member lengths answers).2⟩
 
 omit [DecidableEq O] in
-/-- Every firing of a program whose rule is `ρ` evaluated at points is the evaluated firing of its choices. -/
+/-- Every firing of a program whose rule is `ρ` evaluated at points is the evaluated firing of its
+choices, at its own occurrence. -/
 theorem eq_evalFiring {Q : Program (OneFrame.Terms Tm)} (f : Firing O E Q PUnit.unit)
-    {ρ : RuleWithCondition ℕ Tm} {pts : List EvalPoint} (member : ρ.evalAt pts ∈ Q)
-    (isRule : f.rule = ρ.evalAt pts) :
-    f = evalFiring ρ pts member ⟨f.opening, f.selection.taken, f.selection.read, [], f.selection.made,
-      f.seen⟩ := by
-  obtain ⟨rule, inQ, ⟨⟩, opening, ⟨taken, read, made⟩, seen⟩ := f
+    {ρ : RuleWithCondition ℕ Tm} {pts : List EvalPoint} (isRule : f.rule = ρ.evalAt pts) :
+    f = evalFiring ρ pts ⟨f.site, f.rule_site.trans isRule⟩ ⟨f.opening, f.selection.taken,
+      f.selection.read, [], f.selection.made, f.seen⟩ := by
+  obtain ⟨rule, ⟨i, inQ⟩, ⟨⟩, opening, ⟨taken, read, made⟩, seen⟩ := f
   obtain rfl : rule = ρ.evalAt pts := isRule
   rfl
 
@@ -251,19 +261,19 @@ interpretation answers, and the point firing at those points' rows is admitted. 
 theorem evaluated_to_graph (s : SState O) (f : Firing O E (evaluated I P) PUnit.unit)
     (admitted : (step X O E (evaluated I P)).Admits (s := s) f) :
     ∃ (ρ : RuleWithCondition ℕ Tm) (pts : List EvalPoint) (c : Choice O (Subst rowSig))
-      (mE : ρ.evalAt pts ∈ evaluated I P)
-      (mP : ρ.at rows (ρ.pointRows pts) ∈ specialized rows (groundGraph I) P),
+      (mE : (evaluated I P).Occurrences (ρ.evalAt pts))
+      (mP : (specialized rows (groundGraph I) P).Occurrences (ρ.at rows (ρ.pointRows pts))),
       ρ ∈ P ∧ f = evalFiring ρ pts mE c ∧
       (step X O E (specialized rows (groundGraph I) P)).Admits (s := s)
         (pointFiring (A := Presentation.Schematic.A) ρ (ρ.pointRows pts) mP c) := by
-  obtain ⟨ρ, inP, pts, lengths, answered, isRule⟩ := f.member
+  obtain ⟨ρ, inP, pts, lengths, answered, isRule⟩ := mem_evaluated.mp f.member
   obtain ⟨c, hc⟩ : ∃ c : Choice O (Subst rowSig),
       c = ⟨f.opening, f.selection.taken, f.selection.read, [], f.selection.made, f.seen⟩ := ⟨_, rfl⟩
-  have mE : ρ.evalAt pts ∈ evaluated I P := ⟨ρ, inP, pts, lengths, answered, rfl⟩
-  have mP := evaluated_to_specialized inP lengths fun q inside => (answered q inside).1
+  let mE : (evaluated I P).Occurrences (ρ.evalAt pts) := ⟨f.site, f.rule_site.trans isRule⟩
+  let mP := specializedOfEvaluated inP lengths fun q inside => (answered q inside).1
   have same : f = evalFiring ρ pts mE c := by
     rw [hc]
-    exact eq_evalFiring f mE isRule
+    exact eq_evalFiring f isRule
   have admitted' : (step X O E (evaluated I P)).Admits (s := s) (evalFiring ρ pts mE c) := same ▸ admitted
   exact ⟨ρ, pts, c, mE, mP, inP, same,
     eval_to_point s ρ pts lengths (fun q inside => (answered q inside).2) mE mP c admitted'⟩
@@ -316,17 +326,18 @@ theorem graph_to_evaluated (anchored : ∀ ρ ∈ P, ρ.ArgumentsAnchored) {s : 
     (reads : Reads s rowsOf) (h : Firing O E (specialized rows (groundGraph I) P) PUnit.unit)
     (admitted : (step X O E (specialized rows (groundGraph I) P)).Admits (s := s) h) :
     ∃ (ρ : RuleWithCondition ℕ Tm) (pts : List EvalPoint) (c : Choice O (Subst rowSig))
-      (mE : ρ.evalAt pts ∈ evaluated I P)
-      (mP : ρ.at rows (ρ.pointRows pts) ∈ specialized rows (groundGraph I) P),
+      (mE : (evaluated I P).Occurrences (ρ.evalAt pts))
+      (mP : (specialized rows (groundGraph I) P).Occurrences (ρ.at rows (ρ.pointRows pts))),
       ρ ∈ P ∧ h = pointFiring (A := Presentation.Schematic.A) ρ (ρ.pointRows pts) mP c ∧
       (step X O E (evaluated I P)).Admits (s := s) (evalFiring ρ pts mE c) := by
-  obtain ⟨ρ, inP, points, length, onGraph, isRule⟩ := h.member
+  obtain ⟨ρ, inP, points, length, onGraph, isRule⟩ := mem_specialized.mp h.member
   obtain ⟨c, hc⟩ : ∃ c : Choice O (Subst rowSig),
       c = ⟨h.opening, h.selection.taken, h.selection.read, [], h.selection.made, h.seen⟩ := ⟨_, rfl⟩
-  have member : ρ.at rows points ∈ specialized rows (groundGraph I) P := at_mem_specialized inP length onGraph
+  let member : (specialized rows (groundGraph I) P).Occurrences (ρ.at rows points) :=
+    ⟨h.site, h.rule_site.trans isRule⟩
   have same : h = pointFiring (A := Presentation.Schematic.A) ρ points member c := by
     rw [hc]
-    exact eq_pointFiring h member isRule []
+    exact eq_pointFiring h isRule []
   have admitted' : (step X O E (specialized rows (groundGraph I) P)).Admits (s := s)
       (pointFiring (A := Presentation.Schematic.A) ρ points member c) := same ▸ admitted
   obtain ⟨-, -, -, ⟨_, σ, solved⟩, -⟩ := (admits_iff _).mp admitted'
@@ -346,7 +357,7 @@ theorem graph_to_evaluated (anchored : ∀ ρ ∈ P, ρ.ArgumentsAnchored) {s : 
     exact point_of_tell isGraph told
   obtain ⟨pts, lengths, mapped, answered⟩ := exists_points ρ.conditions points length each
   subst mapped
-  have mE : ρ.evalAt pts ∈ evaluated I P := ⟨ρ, inP, pts, lengths, answered, rfl⟩
+  let mE : (evaluated I P).Occurrences (ρ.evalAt pts) := ⟨⟨⟨ρ, pts⟩, inP, lengths, answered⟩, rfl⟩
   exact ⟨ρ, pts, c, mE, member, inP, same,
     (eval_iff_point_reads s ρ pts lengths (fun q inside => (answered q inside).2) mE member c reads
       (anchored ρ inP)).mpr admitted'⟩
@@ -453,11 +464,12 @@ theorem evalStep_iff (I : Interpretation ℕ Expr) (ρ : RuleWithCondition ℕ T
 theorem rewritesBy_evaluated_iff {I : Interpretation ℕ Expr} {P : Set (RuleWithCondition ℕ Tm)}
     {B B' : Multiset Expr} : RewritesBy (evaluated I P) B B' ↔ ∃ ρ ∈ P, EvalStep I ρ B B' := by
   constructor
-  · rintro ⟨r, ⟨ρ, inP, pts, lengths, answered, rfl⟩, single⟩
+  · rintro ⟨r, member, single⟩
+    obtain ⟨ρ, inP, pts, lengths, answered, rfl⟩ := mem_evaluated.mp member
     exact ⟨ρ, inP, (evalStep_iff I ρ B B').mpr ⟨pts, lengths, answered, single⟩⟩
   · rintro ⟨ρ, inP, evaluates⟩
     obtain ⟨pts, lengths, answered, single⟩ := (evalStep_iff I ρ B B').mp evaluates
-    exact ⟨ρ.evalAt pts, ⟨ρ, inP, pts, lengths, answered, rfl⟩, single⟩
+    exact ⟨ρ.evalAt pts, mem_evaluated.mpr ⟨ρ, inP, pts, lengths, answered, rfl⟩, single⟩
 
 /-! ## The evaluated program along runs -/
 
@@ -485,7 +497,8 @@ theorem evaluated_forward [Infinite O] (evaluable : ∀ ρ ∈ P, ρ.Evaluable) 
       ReadsBag (f.result X s) bag' := by
   obtain ⟨pts, lengths, answered, single⟩ := (evalStep_iff I ρ bag bag').mp evaluates
   obtain ⟨f, admitted, -, reads'⟩ := readsBag_forward_determined (P := evaluated I P) (r := ρ.evalAt pts)
-    ⟨ρ, member, pts, lengths, answered, rfl⟩ (evalAt_fragment ρ pts lengths (evaluable ρ member)) reads single
+    (mem_evaluated.mpr ⟨ρ, member, pts, lengths, answered, rfl⟩) (evalAt_fragment ρ pts lengths (evaluable ρ member))
+    reads single
   exact ⟨f, admitted, reads'⟩
 
 /-- **The atomic evaluation of a program's rules on bags, as a system.** -/

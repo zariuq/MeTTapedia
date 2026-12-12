@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Arithmetic.FourierMotzkin
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.Logic.Arithmetic.FourierMotzkin
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Bounded projection of rational halfspaces
@@ -10,6 +12,8 @@ at most the requested number of lower/upper pairs. These consequences
 give an outer projection at every budget. Deduplication preserves their
 conjunction. Sufficient work recovers the full projection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,7 +71,7 @@ theorem takePairs_complete {n : Nat} (low high : List (Bound n)) (fuel : Nat)
       rw [ih _ (by omega)]
       rfl
 
-private def equalityBound {n : Nat} (low high : List (Bound n)) : Option (Bound n) :=
+def equalityBound {n : Nat} (low high : List (Bound n)) : Option (Bound n) :=
   low.find? fun b => !b.strict && decide (b ∈ high)
 
 private theorem equalityBound_sound {n : Nat} {low high : List (Bound n)} {b : Bound n}
@@ -78,17 +82,17 @@ private theorem equalityBound_sound {n : Nat} {low high : List (Bound n)} {b : B
 
 /-- When a pivot has matching closed lower and upper bounds, substituting
 that equality requires only linearly many pairs. -/
-private def plannedPairs {n : Nat} (low high : List (Bound n)) : List (Atom n) :=
+def plannedPairs {n : Nat} (low high : List (Bound n)) : List (Atom n) :=
   match equalityBound low high with
   | none => allPairs low high
   | some b => low.map (fun lo => cross lo b) ++ high.map (cross b)
 
-private def plannedCount {n : Nat} (low high : List (Bound n)) : Nat :=
+def plannedCount {n : Nat} (low high : List (Bound n)) : Nat :=
   match equalityBound low high with
   | none => low.length * high.length
   | some _ => low.length + high.length
 
-private def takePlanned {n : Nat} (fuel : Nat) (low high : List (Bound n)) : List (Atom n) :=
+def takePlanned {n : Nat} (fuel : Nat) (low high : List (Bound n)) : List (Atom n) :=
   match equalityBound low high with
   | none => takePairs high low fuel
   | some b => (low.take fuel).map (fun lo => cross lo b) ++
@@ -144,11 +148,11 @@ private theorem plannedPairs_subset {n : Nat} (low high : List (Bound n)) :
 def pairCount {n : Nat} (rows : List (Atom (n + 1))) : Nat :=
   plannedCount (lowers rows) (uppers rows)
 
-private def leading {n : Nat} : Coeff n → ℚ
+def leading {n : Nat} : Coeff n → ℚ
   | .nil => 0
   | .cons c rest => if c = 0 then leading rest else c
 
-private def normalScale {n : Nat} (row : Atom n) : ℚ :=
+def normalScale {n : Nat} (row : Atom n) : ℚ :=
   let c := leading row.term.coeff
   if c = 0 then 1 else |c|⁻¹
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # Routing stability under logit perturbations
@@ -14,6 +16,8 @@ The result is independent of how logits or routing noise are produced.  It can
 therefore be reused for precision-biased reads, expert routing, and other
 finite selection mechanisms without identifying their probability models.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 
 /-!
 # PLN Link Calculus: Measure-Theoretic Soundness (Deduction)
@@ -17,6 +19,8 @@ measure-theoretic theorem `pln_deduction_from_total_probability_ctx` from
 We intentionally do **not** claim anything about weights here: weight/evidence soundness is a
 separate meta-level story.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
 

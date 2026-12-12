@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.PatternSourceSupport
-import Mathlib.Data.Set.Card
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.PatternSourceSupport
+public import Mathlib.Data.Set.Card
 
 /-!
 # Anti-unification and completion weakness
@@ -21,6 +23,9 @@ Thus anti-unification and Bennett's Razor are complementary.  LGG preserves
 the strongest common structure; weakness chooses the least commitment only
 after the admissible hypothesis fibre and observation presentation are fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

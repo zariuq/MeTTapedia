@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.FreshDummiesCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreshDummiesCorrespondence
 
 /-! # Fresh dummy admission distinguishes support, sorts, arity and history -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,7 +17,7 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => freshProgram
 local notation "H" => computationalHost
 
-private def target : Context := [.bound 0, .bound 0, .bound 1, .regular 2 {0}, .regular 2 ∅]
+def target : Context := [.bound 0, .bound 0, .bound 1, .regular 2 {0}, .regular 2 ∅]
 
 private theorem checked (arguments : List Preterm) (sorts images : List Nat) (result : Bool)
     (calculation : Definition.checkDummies target arguments sorts images = result) :

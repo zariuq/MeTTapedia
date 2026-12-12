@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesLawsNecessity
-import Mettapedia.GSLT.LanguageDef.TemplateScope.QueryCorpus
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesLawsNecessity
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.QueryCorpus
 
 /-!
 # Binding by role: MeTTa as one signature, the query rules as instances
@@ -30,6 +32,8 @@ import Mettapedia.GSLT.LanguageDef.TemplateScope.QueryCorpus
     sealed code to the form's root, so two calls of a lambda that quotes `$y`
     quote one `$y`; the resolution gives the lambda's own `$y`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles
 

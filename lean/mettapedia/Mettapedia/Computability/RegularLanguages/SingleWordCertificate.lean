@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.Utf8Spans
+module
+
+public import Mettapedia.Computability.RegularLanguages.Utf8Spans
 
 /-!
 # Finite-path certificates for token selection
@@ -16,6 +18,9 @@ path. UTF-8 injectivity then licenses byte equality for whole-token selection.
 This is a graph-operation model, not a verification of native pointer layout,
 allocation, the graph construction algorithm or a regex dialect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,7 +223,7 @@ theorem certified_utf8_fullToken (graph : State → Node Char State Tag)
   rw [certified_fullToken graph admitted]
   simp only [utf8Bytes_injective.eq_iff]
 
-private def literalGraph : Nat → Node Char Nat Nat
+def literalGraph : Nat → Node Char Nat Nat
   | 0 => .epsilon 1
   | 1 => .literal 'λ' 2
   | 2 => .literal '🦀' 3

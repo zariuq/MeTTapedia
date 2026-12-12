@@ -1,0 +1,7 @@
+; Uniqueness of types without the case of a variable. Refused.
+(theorem arrow-result ((e (eq (arrow $a $r) (arrow $b $s)))) (eq $r $s) (invert e () (refl)))
+(theorem same-argument ((e (eq $r $s))) (eq (arrow $a $r) (arrow $a $s)) (invert e () (refl)))
+(theorem unique_types ((d (typed $e $T)) (d2 (typed $e $T2))) (eq $T $T2)
+  (induct d
+    (T_App (f a) (invert d2 (f2 a2) (arrow-result (ih f f2))))
+    (T_Abs (body) (invert d2 (body2) (suppose body (v b) (same-argument (ih b (body2 v))))))))

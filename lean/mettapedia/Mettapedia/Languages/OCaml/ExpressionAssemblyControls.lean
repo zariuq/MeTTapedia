@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.ExpressionDecoding
-import Mettapedia.Languages.OCaml.AssemblyEvaluationExtension
+module
+
+public import Mettapedia.Languages.OCaml.ExpressionDecoding
+public import Mettapedia.Languages.OCaml.AssemblyEvaluationExtension
 
 /-! Assembly preserves operand/clause order and existing closures. An
 operand swap cannot describe the allocated code, and replacing an old
 instruction is refused by the append-only contract. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,9 +15,9 @@ namespace Mettapedia.Languages.OCaml.ExpressionAssemblyControls
 
 open ExpressionTree Assembly
 
-private def ordered : ExpressionTree := .primitive .subtract [.integer 1, .integer 2]
-private def swapped : ExpressionTree := .primitive .subtract [.integer 2, .integer 1]
-private def oldArena : Array Instruction := #[.literal (.integer 7), .lambda .bind 0]
+def ordered : ExpressionTree := .primitive .subtract [.integer 1, .integer 2]
+def swapped : ExpressionTree := .primitive .subtract [.integer 2, .integer 1]
+def oldArena : Array Instruction := #[.literal (.integer 7), .lambda .bind 0]
 
 theorem ordered_reads : Reads (ordered.assemble []).code ordered (ordered.assemble []).entry :=
   assembled_reads ordered []

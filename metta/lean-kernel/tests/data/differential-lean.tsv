@@ -1,0 +1,18 @@
+# Init.Prelude of Lean 4.36.0
+# mode interpreted
+seq	name	kind	class	fuel	ms	size	detail
+1	A	admitted	admitted	16	1	10	at fuel 16
+2	B	refused	type's sort not established	16	1	10	x
+3	C	admitted	admitted	32	1	10	at fuel 32
+4	D	pending	fuel ended	64	1	10	in the value
+5	E	admitted	admitted	16	1	10	
+6	F	refused	value not checked	16	1	10	
+7	G	admitted	admitted	16	1	10	
+8	H	admitted	admitted	16	1	10	
+9	I	admitted	admitted	16	1	10	
+10	J	admitted	admitted	32	1	10	
+11	K.«term_+_»	admitted	admitted	16	1	10	
+12	L	refused	block check refused	16	1	10	
+13	M	admitted	admitted	16	1	10	
+14	N	admitted	admitted	16	1	10	
+15	Q.mk	admitted	admitted	16	1	10	

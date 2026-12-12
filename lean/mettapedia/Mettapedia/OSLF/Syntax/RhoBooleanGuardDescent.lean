@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedEquationContextControls
-import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
-import Mettapedia.GSLT.Causality.ComplementaryAssay
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationContextControls
+public import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
+public import Mettapedia.GSLT.Causality.ComplementaryAssay
 
 /-!
 # Boolean guard descent and representative-sensitive races
@@ -15,6 +17,9 @@ answers. Equation-saturating its two branches enables both at one name
 class. This separator concerns representative-based guarding; it does not
 claim that evaluating one Boolean on one literal spelling returns two bits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

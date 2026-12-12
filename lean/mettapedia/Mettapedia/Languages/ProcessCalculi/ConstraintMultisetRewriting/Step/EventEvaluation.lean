@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-! # Budgeted evaluation under a fixed admission profile
 
@@ -13,6 +15,8 @@ discovery must be included in the state or a separate interaction contract.
 No completeness, fairness, preferred schedule or enumeration policy is built
 into the calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

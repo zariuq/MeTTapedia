@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimpleTerms
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSimpleTerms
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

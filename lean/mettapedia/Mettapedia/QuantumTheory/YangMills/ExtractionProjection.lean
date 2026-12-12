@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Yang-Mills Extraction Projection Audit
@@ -14,6 +16,8 @@ This file isolates the algebraic compatibility claim
 `P≤4 = P≤4 ∘ P≤dmax` on coefficient families indexed by canonical dimension.
 It does not define the actual jet-based extraction map from local functionals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

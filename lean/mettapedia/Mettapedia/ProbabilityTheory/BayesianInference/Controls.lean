@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Variational
-import Mettapedia.ProbabilityTheory.BayesianInference.PriorReduction
-import Mettapedia.ProbabilityTheory.BayesianInference.Information
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Variational
+public import Mettapedia.ProbabilityTheory.BayesianInference.PriorReduction
+public import Mettapedia.ProbabilityTheory.BayesianInference.Information
 
 /-!
 # Finite Bayesian positive and negative controls
@@ -9,6 +11,8 @@ The controls compute a two-state posterior, a prior reduction, and impossible
 evidence. They also show why prior support and a fixed likelihood are necessary
 for reusing an old posterior.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference.Controls
 

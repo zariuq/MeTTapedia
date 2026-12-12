@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCanonicalCommutation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 
 /-!
 # The canonical stepper is complete
@@ -21,6 +23,9 @@ canonical form agrees by the substitution commutation theorem and the bag
 laws.  Depth one suffices on canonical bags because their components are
 never bags, so no `ParCong` descent can fire.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.JsonTermRung
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.LanguageDefSignature
+module
+
+public import Mettapedia.OSLF.Syntax.JsonTermRung
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.LanguageDefSignature
 
 /-!
 # The authored JSON data presentation and its list desugaring
@@ -14,6 +16,9 @@ The `BigRat` authoring sort is an external scalar parameter; it does not
 claim that raw source tokens are already parsed as Lean rationals.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.JsonAuthoredComparison
@@ -22,11 +27,11 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Binding.JsonTermRung
 open Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.LanguageDefSignature
 
-private def value : TypeExpr := .base "Value"
-private def field : TypeExpr := .base "Field"
-private def bool : TypeExpr := .base "Bool"
-private def bigRat : TypeExpr := .base "BigRat"
-private def str : TypeExpr := .base "Str"
+def value : TypeExpr := .base "Value"
+def field : TypeExpr := .base "Field"
+def bool : TypeExpr := .base "Bool"
+def bigRat : TypeExpr := .base "BigRat"
+def str : TypeExpr := .base "Str"
 
 /-- The Chapter 7 JSON constructor presentation. Ordered lists are authored
 as `vec` parameters; the intrinsic signature exposes their nil/cons grammar. -/

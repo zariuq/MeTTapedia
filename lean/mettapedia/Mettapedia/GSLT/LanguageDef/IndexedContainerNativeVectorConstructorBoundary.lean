@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadBoundary
+
+@[expose] public section
 
 /-!
 # Full-model constructor boundary for the original mixed-vector reading
@@ -34,3 +38,5 @@ theorem original_reading_refuses_full_injectivity {Γ : Ctx Base}
 
 #print axioms original_reading_refuses_full_injectivity
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorBoundary
+
+end

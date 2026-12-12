@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceSystemsControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextInterpretation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceSystemsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextInterpretation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
 
 /-! # Native interpretation fibres can be empty, while scoped coexistence remains available -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaControls
 
 /-!
 # Native observations of the name-passing compiler
@@ -9,6 +11,8 @@ logic. A definition with a variable body exposes the complementary boundary:
 its translated server has a native successor, while the abridged source has
 none. Thus the comparison is neither empty nor unrestricted backward transport.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Validity
 
 /-!
 # Validity in the consistency model
@@ -17,6 +19,8 @@ variable to related terms of its substituted type.
   denotation of the first is included in that of the second.
 * A context is valid when each entry is a valid type in the context before it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

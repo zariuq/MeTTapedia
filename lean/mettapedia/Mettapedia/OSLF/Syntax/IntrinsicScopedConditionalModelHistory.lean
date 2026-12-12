@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-!
 # Finite histories of a contextual substitution-operational model
@@ -9,6 +11,9 @@ a quiver. Free paths retain the ordered occurrences. Model morphisms and
 contextual substitutions act on those paths by their prescribed actions
 on individual events. No image predicate is used in this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.Languages.OCaml.PatternMatching
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.PatternMatching
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! A resumable environment machine for indexed OCaml code. Arguments and
 tuple/constructor fields run right to left. Captured code and environments
 are immutable; recursive closures refer to their group instead of carrying
 cyclic environments. This is a Lean reference executor, not the emitted
 GSLT realization or the source correspondence theorem. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

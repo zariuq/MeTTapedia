@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
-import Mettapedia.TypeTheory.IndexedGSOSCoalgebraMonad
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
+public import Mettapedia.TypeTheory.IndexedGSOSCoalgebraMonad
 
 /-!
 # Operational lifting for labelwise finite GSOS behavior
@@ -14,6 +16,8 @@ Substitution and relabeling require the actual variable-coalgebra square.
 Direct images may identify successors. No recovery of branch occurrences,
 cofree adjunction, equation descent or interactive congruence is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

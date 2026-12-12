@@ -1,0 +1,87 @@
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -935,8 +935,13 @@
+     return true;
+ }
+ 
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ static uint32_t tcalc_slg_demand_key(TcalcSlgState *st, TcalcSlgCallKey key) {
+     if (!key) { st->fallback = true; return UINT32_MAX; }
++#else
++static uint32_t tcalc_slg_demand_call(TcalcSlgState *st, TcTerm key) {
++    if (key > st->max_term_seen) st->max_term_seen = key;
++#endif
+     if ((size_t)(st->call_len + 1u) * 2u >= st->cm_cap) {
+         if (!tcalc_slg_grow_cm(st)) { st->fallback = true; return UINT32_MAX; }
+     }
+@@ -1005,9 +1010,9 @@
+     return id;
+ }
+ 
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ static uint32_t tcalc_slg_demand_call(TcalcSlgState *st, TcTerm call_tc) {
+     if (call_tc > st->max_term_seen) st->max_term_seen = call_tc;
+-#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+     TcalcSpaceCacheEntry *entry = st->entry;
+     if (entry->native_calls &&
+         (!entry->wide_calls || tcalc_slg_wide_recipe(entry, call_tc, NULL))) {
+@@ -1026,11 +1031,9 @@
+         }
+         TCALC_FACT_EVENT(TCALC_FACT_KEY_OWNED, 1u);
+     }
+-#endif
+     return tcalc_slg_demand_key(st, call_tc);
+ }
+ 
+-#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ static uint32_t tcalc_slg_demand_recipe(TcalcSlgState *st, TcTerm recipe,
+                                           const TcalcSlgLocal *locals) {
+     TcalcSpaceCacheEntry *entry = st->entry;
+@@ -2234,11 +2237,11 @@
+            (st.demand_head < st.demand_len || st.resume_head < st.resume_len)) {
+         while (!st.fallback && st.demand_head < st.demand_len) {
+             uint32_t cid = st.demand_q[st.demand_head++];
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             TcalcSlgCallKey key = st.call_keys[cid];
+             TcTerm c_tc = (TcTerm)key;
+             TcTerm hd;
+             uint32_t call_arity;
+-#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             AtomId native_call = tcalc_slg_loan_id(key);
+             if (native_call != CETTA_ATOM_ID_NONE) {
+                 const TermUniverse *u = entry->assembly_owner;
+@@ -2248,17 +2251,19 @@
+                 hd = tcalc_intern_symbol(terms, head);
+                 if (!hd) { st.fallback = true; break; }
+                 TCALC_FACT_EVENT(TCALC_FACT_NATIVE_DISPATCH, 1u);
+-            } else
+-#endif
+-            {
++            } else {
+                 if (tc_kind(terms, c_tc) != TC_EXPRESSION || tc_length(terms, c_tc) == 0u)
+                     continue;
+                 hd = tc_item(terms, c_tc, 0u);
+                 call_arity = tc_length(terms, c_tc);
+-#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+                 if (entry->native_calls) TCALC_FACT_EVENT(TCALC_FACT_OWNED_DISPATCH, 1u);
+-#endif
+             }
++#else
++            TcTerm c_tc = st.call_keys[cid];
++            if (tc_kind(terms, c_tc) != TC_EXPRESSION || tc_length(terms, c_tc) == 0u)
++                continue;
++            TcTerm hd = tc_item(terms, c_tc, 0u);
++#endif
+             uint32_t hidx = UINT32_MAX;
+             for (uint32_t i = 0u; i < entry->head_count; i++) {
+                 if (entry->head_syms[i] == hd) { hidx = i; break; }
+@@ -2266,6 +2271,9 @@
+             if (hidx == UINT32_MAX) continue;
+             uint32_t lo = entry->head_off[hidx];
+             uint32_t hi = entry->head_off[hidx + 1u];
++#ifndef CETTA_TCALC_NATIVE_KEYS_PROBE
++            uint32_t call_arity = tc_length(terms, c_tc);
++#endif
+             bool any_same_arity = false;
+             for (uint32_t k = lo; k < hi && !st.fallback; k++) {
+                 uint32_t cidx = entry->head_clause_idx[k];

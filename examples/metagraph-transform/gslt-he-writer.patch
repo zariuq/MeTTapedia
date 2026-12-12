@@ -1,0 +1,465 @@
+diff --git a/lib/tcalc_gslt_module.metta b/lib/tcalc_gslt_module.metta
+--- a/lib/tcalc_gslt_module.metta
++++ b/lib/tcalc_gslt_module.metta
+@@ -780,13 +780,13 @@
+ ; ---- modules: the theories of a module and of its imports, under their qualifiers; an import
+ ; names a module file, beside the importing one or in a library directory ----
+ (= (gslt:directory $path)
+-   (let $parts (gslt:tuple-list (str:split "/" $path))
+-     (str:join "/" (gslt:list-to-tuple-r (gslt:drop-last $parts)))))
++   (let* (($parts (gslt:tuple-list (str:split "/" $path)))
++          ($prefix (gslt:list-to-tuple (gslt:drop-last $parts))))
++     (str:join "/" $prefix)))
+ (= (gslt:list-to-tuple LNil) ())
+-(= (gslt:list-to-tuple (LCons $x $xs)) (cons-atom $x (gslt:list-to-tuple $xs)))
++(= (gslt:list-to-tuple (LCons $x $xs))
++   (let $tail (gslt:list-to-tuple $xs) (cons-atom $x $tail)))
+ (= (gslt:tuple-list $t) (if (== $t ()) LNil (let ($h $rest) (decons-atom $t) (LCons $h (gslt:tuple-list $rest)))))
+-(= (gslt:list-to-tuple-r LNil) ())
+-(= (gslt:list-to-tuple-r (LCons $x $xs)) (cons-atom $x (gslt:list-to-tuple-r $xs)))
+ (= (gslt:drop-last LNil) LNil)
+ (= (gslt:drop-last (LCons $x LNil)) LNil)
+ (= (gslt:drop-last (LCons $x (LCons $y $ys))) (LCons $x (gslt:drop-last (LCons $y $ys))))
+diff --git a/lib/tcalc_gslt_core.metta b/lib/tcalc_gslt_core.metta
+--- a/lib/tcalc_gslt_core.metta
++++ b/lib/tcalc_gslt_core.metta
+@@ -451,7 +451,9 @@
+         (if (== (get-metatype $t) Expression)
+             (if (== $t ()) $t
+                 (let ($h $rest) (decons-atom $t)
+-                  (cons-atom (gslt:literalize $unbound $h) (gslt:literalize $unbound $rest))))
++                  (let* (($head (gslt:literalize $unbound $h))
++                         ($tail (gslt:literalize $unbound $rest)))
++                    (cons-atom $head $tail))))
+             $t)))))
+ (= (gslt:literal-goal $unbound $g)
+    (case $g
+diff --git a/lib/tcalc_gslt.metta b/lib/tcalc_gslt.metta
+--- a/lib/tcalc_gslt.metta
++++ b/lib/tcalc_gslt.metta
+@@ -347,16 +347,24 @@
+          (((Rules $rules)
+            (let* (($atoms (gslt:append (gslt:peak-atoms peak 0 $cpeaks) (gslt:peak-atoms coverPeak 0 $vpeaks)))
+                   ($ranks (gslt:rank-facts canonical (gslt:append $clauses $atoms)))
+-                  ($lines (gslt:rules-text-onto (gslt:append (gslt:reverse $rules) (gslt:check-rules)) LNil)))
+-             (some (format-args "((store set)\n(step every)\n{}\n{})"
+-                     ((gslt:join-lines (gslt:reverse $lines)) (gslt:lines-text (gslt:append (gslt:repr-lines $atoms) $ranks)))))))
++                  ($lines (gslt:rules-text-onto (gslt:append (gslt:reverse $rules) (gslt:check-rules)) LNil))
++                  ($code (gslt:join-lines (gslt:reverse $lines)))
++                  ($data (gslt:lines-text (gslt:append (gslt:repr-lines $atoms) $ranks))))
++             (some (format-args "((store set)\n(step every)\n{}\n{})" ($code $data)))))
+           ((Unmoded $key) (refused-check "a clause that is not moded" $key)))))
+       ((Refusal $class $name) (refused-check (gslt:refusal-reason $class) (refusal $class $name))))))
+-; the answers of a query, a list, or (check-failed RESULT) when the run gives none
++; Only a completed check licenses representative search. An unfinished
++; search with no observed counterexample does not prove anything.
+ (= (gslt:query-answers $result)
+    (if (== (size-atom $result) 3)
+        (let ($interp $answers $explored) $result
+-         (let ($head $rest) (decons-atom $answers) (let ($outcome $items) (decons-atom $rest) (gslt:tuple-list $items))))
++         (case $explored
++           (((explored (states $s) (work $w) (finished true) (cycle $c))
++             (let ($head $rest) (decons-atom $answers)
++               (if (== $head answers)
++                   (let ($outcome $items) (decons-atom $rest) (gslt:tuple-list $items))
++                   (check-failed $result))))
++            ($other (check-failed $result)))))
+        (check-failed $result)))
+ ; (Checks CPEAKS VPEAKS UNJOINED UNCOVERED), or (Checks CPEAKS VPEAKS (check-failed WHY) LNil)
+ (= (gslt:run-checks $policies $lang)
+@@ -451,7 +459,9 @@
+ ; the values of a stage atom: the unknowns bound so far (the reversed accumulator, read in order)
+ (= (gslt:values $acc) (gslt:list-to-tuple (gslt:reverse $acc)))
+ (= (gslt:stage-atom $key $j $acc)
+-   (cons-atom (str:string->symbol (format-args "{}/{}" ($key $j))) (gslt:values $acc)))
++   (let* (($name (str:string->symbol (format-args "{}/{}" ($key $j))))
++          ($values (gslt:values $acc)))
++     (cons-atom $name $values)))
+ ; the rules of one clause: (Rules RULES) or (Unmoded KEY)
+ (= (gslt:goal-rules $key $j $acc LNil $rel $in $out $rules)
+    (if (gslt:all-member (gslt:term-vars $out LNil) $acc)
+@@ -489,9 +499,10 @@
+ (= (gslt:clause-rel (clause $rel $in $out $goals)) $rel)
+ (= (gslt:demand-rules $i LNil $acc) (Rules $acc))
+ (= (gslt:demand-rules $i (LCons $c $cs) $acc)
+-   (case (gslt:clause-rules (str:concat (repr (gslt:clause-rel $c)) (format-args ".{}" ($i))) $c)
+-     (((Rules $rs) (gslt:demand-rules (+ $i 1) $cs (gslt:append-onto $rs $acc)))
+-      ($unmoded $unmoded))))
++   (let $rel (gslt:clause-rel $c)
++     (case (gslt:clause-rules (str:concat (repr $rel) (format-args ".{}" ($i))) $c)
++       (((Rules $rs) (gslt:demand-rules (+ $i 1) $cs (gslt:append-onto $rs $acc)))
++        ($unmoded $unmoded)))))
+ (= (gslt:append-onto LNil $acc) $acc)
+ (= (gslt:append-onto (LCons $x $xs) $acc) (gslt:append-onto $xs (LCons $x $acc)))
+ 
+@@ -502,21 +513,51 @@
+      (((var $x) (gslt:var-name (var $x) $vars))
+       ($other
+         (if (== (get-metatype $t) Expression)
+-            (if (== $t ()) $t (let ($h $rest) (decons-atom $t) (cons-atom (gslt:rename-vars $h $vars) (gslt:rename-vars $rest $vars))))
++            (if (== $t ()) $t
++                (let ($h $rest) (decons-atom $t)
++                  (let* (($head (gslt:rename-vars $h $vars))
++                         ($tail (gslt:rename-vars $rest $vars)))
++                    (cons-atom $head $tail))))
+             $t)))))
+-(= (gslt:clause-list-form LNil) ())
+-(= (gslt:clause-list-form (LCons $x $xs)) (cons-atom $x (gslt:clause-list-form $xs)))
+-; an integer comparison is held as (smallerThan A B), MeTTa's < being an operation, and written (< A B)
++; A compiled integer comparison uses smallerThan in the IR. Render the
++; guard head as < without rewriting any literal payload in the rule.
++(= (gslt:render-guard $guard)
++   (case $guard
++     (((smallerThan $a $b) (cons-atom < ($a $b)))
++      ($other $other))))
++(= (gslt:render-guards $guards)
++   (if (== $guards ()) ()
++       (let ($g $rest) (decons-atom $guards)
++         (let* (($first (gslt:render-guard $g))
++                ($tail (gslt:render-guards $rest)))
++           (cons-atom $first $tail)))))
++(= (gslt:render-clause $clause)
++   (let ($head $args) (decons-atom $clause)
++     (if (== $head check)
++         (let $guards (gslt:render-guards $args) (cons-atom check $guards))
++         $clause)))
++(= (gslt:render-clauses LNil $vars) ())
++(= (gslt:render-clauses (LCons $clause $rest) $vars)
++   (let* (($first (gslt:render-clause (gslt:rename-vars $clause $vars)))
++          ($tail (gslt:render-clauses $rest $vars)))
++     (cons-atom $first $tail)))
+ (= (gslt:rule-text (tcrule $name $clauses))
+-   (let* (($form (cons-atom rule (cons-atom $name (gslt:clause-list-form $clauses))))
+-          ($vars (gslt:reverse (gslt:term-vars $form LNil))))
+-     (str:join "(< " (str:split "(smallerThan " (repr (gslt:rename-vars $form $vars))))))
++   (let* (($body (gslt:list-to-tuple $clauses))
++          ($named (cons-atom $name $body))
++          ($vars (gslt:reverse (gslt:term-vars $named LNil)))
++          ($clauses-text-form (gslt:render-clauses $clauses $vars))
++          ($renamed-name (gslt:rename-vars $name $vars))
++          ($named-form (cons-atom $renamed-name $clauses-text-form))
++          ($form (cons-atom rule $named-form)))
++     (repr $form)))
+ (= (gslt:rules-text LNil) "")
+ (= (gslt:rules-text (LCons $r $rs)) (let* (($t (gslt:rule-text $r)) ($rest (gslt:rules-text $rs))) (format-args "{}\n{}" ($t $rest))))
+ (= (gslt:rules-text-onto LNil $acc) $acc)
+-(= (gslt:rules-text-onto (LCons $r $rs) $acc) (gslt:rules-text-onto $rs (LCons (gslt:rule-text $r) $acc)))
++(= (gslt:rules-text-onto (LCons $r $rs) $acc)
++   (let $line (gslt:rule-text $r) (gslt:rules-text-onto $rs (LCons $line $acc))))
+ (= (gslt:join-lines LNil) "")
+-(= (gslt:join-lines (LCons $l $ls)) (str:join "\n" (gslt:list-to-tuple (LCons $l $ls))))
++(= (gslt:join-lines (LCons $l $ls))
++   (let $parts (gslt:list-to-tuple (LCons $l $ls)) (str:join "\n" $parts)))
+ 
+ ; the run (DemandTransformation.runRules): the seed asks the moves of the current atom, the commit
+ ; replaces it by an answer
+@@ -615,15 +656,21 @@
+ (= (gslt:halt-line exhaustive) "")
+ (= (gslt:halt-line stopping) "(halt (found))\n")
+ (= (gslt:policies-line $policies)
+-   (format-args "; policies: (typing {}) (search {})\n" ((gslt:policy typing $policies) (gslt:policy search $policies))))
++   (let* (($typing (gslt:policy typing $policies)) ($search (gslt:policy search $policies)))
++     (format-args "; policies: (typing {}) (search {})\n" ($typing $search))))
++(= (gslt:render-program $policies $mode $ordered)
++   (let* (($lines (gslt:rules-text-onto $ordered LNil))
++          ($policies-text (gslt:policies-line $policies))
++          ($halt (gslt:halt-line $mode))
++          ($body (gslt:join-lines (gslt:reverse $lines))))
++     (format-args "{}(store set)\n(step every)\n{}{}\n"
++       ($policies-text $halt $body))))
+ (= (gslt:program-text-in $policies $mode $clauses $run)
+    (case (gslt:demand-rules 0 $clauses LNil)
+      (((Rules $rules)
+        (let* (($extra (case $run ((run (gslt:run-rules)) (reach (gslt:reach-rules (gslt:policy search $policies))) ($o LNil))))
+-              ($all (gslt:append (gslt:reverse $rules) $extra))
+-              ($lines (gslt:rules-text-onto $all LNil)))
+-         (format-args "{}(store set)\n(step every)\n{}{}\n"
+-           ((gslt:policies-line $policies) (gslt:halt-line $mode) (gslt:join-lines (gslt:reverse $lines))))))
++              ($all (gslt:append (gslt:reverse $rules) $extra)))
++         (gslt:render-program $policies $mode $all)))
+       ((Unmoded $key) (tcalc:gslt-refused "a clause that is not moded" $key)))))
+ (= (tcalc:gslt-text $path $theory $supply $run) (tcalc:gslt-text-with LNil $path $theory $supply $run))
+ (= (tcalc:gslt-text-with $policies $path $theory $supply $run)
+@@ -635,11 +682,20 @@
+             ((Refusal $class $name) (gslt:refusal $class $name))))))
+       ((gslt:refused $why $what) (tcalc:gslt-refused $why $what)))))
+ (= (tcalc:gslt-write $path $theory $supply $run $out) (tcalc:gslt-write-with LNil $path $theory $supply $run $out))
++; The file primitive accepts more inputs than the renderer promises and
++; reports a write failure as a value in some dialects. Only its unit result
++; authorizes the caller's success receipt.
++(= (gslt:publish-text $out $text $receipt)
++   (if (== (get-type $text) String)
++       (case (fs:write $out $text)
++         ((() $receipt)
++          ($failure (tcalc:gslt-refused "artifact write failed" ($out $failure)))))
++       (tcalc:gslt-refused "expected rendered program text" $out)))
+ (= (tcalc:gslt-write-with $policies $path $theory $supply $run $out)
+    (let $text (tcalc:gslt-text-with $policies $path $theory $supply $run)
+      (case $text
+        (((tcalc:gslt-refused $why $detail) $text)
+-        ($s (let $w (fs:write $out $s) (tcalc:gslt-written $out)))))))
++        ($s (gslt:publish-text $out $s (tcalc:gslt-written $out)))))))
+ 
+ ; ---- terms written in the module's notation ----
+ (= (gslt:pattern-reader)
+@@ -748,9 +804,10 @@
+ (= (gslt:reached-atoms $i (LCons $t $ts)) (LCons (reached $i) (gslt:reached-atoms (+ $i 1) $ts)))
+ (= (gslt:found-rule exhaustive $targets) LNil)
+ (= (gslt:found-rule stopping $targets)
+-   (LCons (gslt:rule-text (tcrule found (LCons (cons-atom read (gslt:list-to-tuple (gslt:reached-atoms 1 $targets)))
+-                                          (LCons (make (found)) LNil))))
+-     LNil))
++   (let* (($places (gslt:list-to-tuple (gslt:reached-atoms 1 $targets)))
++          ($premises (cons-atom read $places)))
++     (LCons (gslt:rule-text (tcrule found (LCons $premises (LCons (make (found)) LNil))))
++       LNil)))
+ (= (gslt:lines-text LNil) "")
+ (= (gslt:lines-text (LCons $l $ls)) (str:concat $l (str:concat "\n" (gslt:lines-text $ls))))
+ ; A program whose run reaches every term within DEPTH moves of START, a term of SORT in module
+@@ -792,8 +849,8 @@
+                                 (gslt:append (LCons (gslt:stepped-rule) LNil)
+                                 (gslt:append (gslt:repr-lines $facts)
+                                 (gslt:append $ranks (gslt:start-lines $search (gslt:numeral $depth) $place $places))))))))
+-                       ($w (fs:write $out (str:concat $text $tail))))
+-                  (tcalc:gslt-written $out)))))))
++                       ($artifact (str:concat $text $tail)))
++                  (gslt:publish-text $out $artifact (tcalc:gslt-written $out))))))))
+         ((Refusal $class $name) (gslt:refusal $class $name))))))
+ ; A program whose run starts at (current START): the seed asks its moves, the commit takes it.
+ (= (tcalc:gslt-run-write $path $theory $supply $sort $start $relations $out)
+@@ -812,8 +869,9 @@
+                   (let* (($reader (gslt:pattern-reader))
+                          ($place (gslt:place-term LNil (tbase $sort) (gslt:read-term $reader $lang $start)))
+                          ($facts (gslt:relation-facts $reader $lang $relations))
+-                         ($w (fs:write $out (str:concat $text (gslt:lines-text (gslt:append (gslt:repr-lines $facts) (LCons (repr (current $place)) LNil)))))))
+-                    (tcalc:gslt-written $out)))))))
++                         ($tail (gslt:lines-text (gslt:append (gslt:repr-lines $facts) (LCons (repr (current $place)) LNil))))
++                         ($artifact (str:concat $text $tail)))
++                    (gslt:publish-text $out $artifact (tcalc:gslt-written $out))))))))
+           ((Refusal $class $name) (gslt:refusal $class $name))))))
+       ((gslt:refused $why $what) (tcalc:gslt-refused $why $what))))))
+ ; A program asking whether TERM, in module notation, has SORT under the binder CONTEXT (a list of
+@@ -831,19 +889,22 @@
+    (let $policies (gslt:resolve-policies $given $lang)
+        (case (gslt:demand-rules 0 (gslt:typing-program-clauses (gslt:policy typing $policies) $lang) LNil)
+          (((Rules $rules)
+-           (let* (($question (, (gslt:context-of-sorts $context) (gslt:encode $pattern) (tc $sort)))
+-                  ($lines (gslt:rules-text-onto (gslt:reverse $rules) LNil))
+-                  ($text (format-args "{}(store set)\n(step every)\n{}\n" ((gslt:policies-line $policies) (gslt:join-lines (gslt:reverse $lines)))))
++           (let* (($context-term (gslt:context-of-sorts $context))
++                  ($body (gslt:encode $pattern))
++                  ($question (, $context-term $body (tc $sort)))
++                  ($text (gslt:render-program $policies exhaustive (gslt:reverse $rules)))
+                   ($tail (gslt:lines-text
+                            (LCons (gslt:rule-text (tcrule typed.query (LCons (read (answer typed $question unit)) (LCons (make (typed)) LNil))))
+                              (LCons (repr (demand typed $question)) LNil))))
+-                  ($w (fs:write $out (str:concat $text $tail))))
+-             (tcalc:gslt-written $out)))
++                  ($artifact (str:concat $text $tail)))
++             (gslt:publish-text $out $artifact (tcalc:gslt-written $out))))
+           ((Unmoded $key) (tcalc:gslt-refused "a clause that is not moded" $key))))))
+ ; The place of a term of SORT, in module notation, at the empty binder context, as tcalc writes it.
+ (= (tcalc:gslt-place-text $path $theory $sort $term)
+    (case (gslt:read-module-theory $path $theory)
+-     (((gslt:language $lang) (repr (gslt:place-term LNil (tbase $sort) (gslt:read-term (gslt:pattern-reader) $lang $term))))
++     (((gslt:language $lang)
++       (let $place (gslt:place-term LNil (tbase $sort) (gslt:read-term (gslt:pattern-reader) $lang $term))
++         (repr $place)))
+       ((gslt:refused $why $what) (tcalc:gslt-refused $why $what)))))
+ 
+ ; ---- a smoke program: each rule's left side with its variables filled by closed terms ----
+@@ -967,10 +1028,12 @@
+ ; per seed: a marker (fired I) once its term takes a step, and one move asked from it
+ (= (gslt:smoke-lines $marker $i LNil) LNil)
+ (= (gslt:smoke-lines $marker $i (LCons ($sort $t) $rest))
+-   (LCons (gslt:rule-text (tcrule (str:string->symbol (format-args "{}.{}" ($marker $i)))
+-                            (LCons (read (answer step (gslt:encode $t) (var 0))) (LCons (make ($marker $i)) LNil))))
+-     (LCons (repr (reach (s z) (gslt:place-term LNil $sort $t)))
+-       (gslt:smoke-lines $marker (+ $i 1) $rest))))
++   (let* (($term (gslt:encode $t))
++          ($place (gslt:place-term LNil $sort $t)))
++     (LCons (gslt:rule-text (tcrule (str:string->symbol (format-args "{}.{}" ($marker $i)))
++                              (LCons (read (answer step $term (var 0))) (LCons (make ($marker $i)) LNil))))
++       (LCons (repr (reach (s z) $place))
++         (gslt:smoke-lines $marker (+ $i 1) $rest)))))
+ ; A program asking one move from each rule's left side, its variables filled by the least closed
+ ; terms of their sorts (a variable of a sort with none by a free name), with a marker (fired I) for
+ ; each that takes a step, and from each congruence rule's left side at depth 2, the variable its
+@@ -993,10 +1056,11 @@
+                              ($seeds (if (== $rws LNil) (gslt:smoke-default $known) $ruled))
+                              ($deep (gslt:congruence-seeds $terms $known $rws $rws))
+                              ($facts (gslt:dedup (gslt:smoke-relation-facts $terms $known $rws)))
+-                             ($w (fs:write $out (str:concat $text (gslt:lines-text
+-                                   (gslt:append (gslt:repr-lines $facts)
+-                                   (gslt:append (gslt:smoke-lines fired 1 $seeds) (gslt:smoke-lines congruence 1 $deep))))))))
+-                        (tcalc:gslt-smoke-written $out (gslt:length $rws) (gslt:length $seeds) (gslt:length $deep)))))))))))
++                             ($tail (gslt:lines-text (gslt:append (gslt:repr-lines $facts)
++                                      (gslt:append (gslt:smoke-lines fired 1 $seeds) (gslt:smoke-lines congruence 1 $deep)))))
++                             ($artifact (str:concat $text $tail)))
++                        (gslt:publish-text $out $artifact
++                          (tcalc:gslt-smoke-written $out (gslt:length $rws) (gslt:length $seeds) (gslt:length $deep))))))))))))
+           ((Refusal $class $name) (gslt:refusal $class $name)))))
+       ((gslt:refused $why $what) (tcalc:gslt-refused $why $what)))))
+ 
+@@ -1142,10 +1206,13 @@
+             (none $rest))))
+         ($plain $rest)))))
+ (= (gslt:typed-ask $marker $i $term $sort)
+-   (LCons (gslt:rule-text (tcrule (str:string->symbol (format-args "{}.{}" ($marker $i)))
+-                            (LCons (read (answer typed (, nil (gslt:encode $term) (gslt:type-term (tbase $sort))) unit))
++   (let* (($value (gslt:encode $term))
++          ($type (gslt:type-term (tbase $sort)))
++          ($question (, nil $value $type)))
++     (LCons (gslt:rule-text (tcrule (str:string->symbol (format-args "{}.{}" ($marker $i)))
++                            (LCons (read (answer typed $question unit))
+                               (LCons (make ($marker $i)) LNil))))
+-     (LCons (repr (demand typed (, nil (gslt:encode $term) (gslt:type-term (tbase $sort))))) LNil)))
++       (LCons (repr (demand typed $question)) LNil))))
+ (= (gslt:typed-lines $marker $i LNil) LNil)
+ (= (gslt:typed-lines $marker $i (LCons ($sort $t) $rest))
+    (gslt:append (gslt:typed-ask $marker $i $t $sort) (gslt:typed-lines $marker (+ $i 1) $rest)))
+@@ -1171,11 +1238,12 @@
+                       ($formed (gslt:append (gslt:static-positives $known $terms) $indexed))
+                       ($misformed (gslt:append (gslt:static-negatives $known $terms)
+                                     (gslt:append (gslt:index-mismatches $indexed $indexed) (gslt:indexed-misformed $terms $indexed $terms))))
+-                      ($lines (gslt:rules-text-onto (gslt:reverse $rules) LNil))
+-                      ($text (format-args "{}(store set)\n(step every)\n{}\n" ((gslt:policies-line (gslt:resolve-policies $policies $lang)) (gslt:join-lines (gslt:reverse $lines)))))
+-                      ($w (fs:write $out (str:concat $text (gslt:lines-text
+-                            (gslt:append (gslt:typed-lines wellformed 1 $formed) (gslt:typed-lines misformed 1 $misformed)))))))
+-                 (tcalc:gslt-static-written $out (gslt:length $types) (gslt:length $atoms) (gslt:length $terms)
+-                   (gslt:length $formed) (gslt:length $misformed)))))))
++                      ($text (gslt:render-program (gslt:resolve-policies $policies $lang) exhaustive (gslt:reverse $rules)))
++                      ($tail (gslt:lines-text
++                              (gslt:append (gslt:typed-lines wellformed 1 $formed) (gslt:typed-lines misformed 1 $misformed))))
++                      ($artifact (str:concat $text $tail)))
++                 (gslt:publish-text $out $artifact
++                   (tcalc:gslt-static-written $out (gslt:length $types) (gslt:length $atoms) (gslt:length $terms)
++                     (gslt:length $formed) (gslt:length $misformed))))))))
+           ((Unmoded $key) (tcalc:gslt-refused "a clause that is not moded" $key)))))
+       ((gslt:refused $why $what) (tcalc:gslt-refused $why $what)))))
+diff --git a/lib/tcalc_gslt_observe.metta b/lib/tcalc_gslt_observe.metta
+--- a/lib/tcalc_gslt_observe.metta
++++ b/lib/tcalc_gslt_observe.metta
+@@ -182,8 +182,9 @@
+    (let $rest (gslt:obs-pattern-lines $arrow (+ $i 1) $ts)
+      (case $t
+        (((placed pattern $text)
+-         (LCons (format-args "(rule obs/hit.{} (read ({} (at $obsBound $obsType {}))) (make (hit {} (at $obsBound $obsType {}))))"
+-                  ($i (gslt:obs-via $arrow) $text $i $text)) $rest))
++         (let $via (gslt:obs-via $arrow)
++           (LCons (format-args "(rule obs/hit.{} (read ({} (at $obsBound $obsType {}))) (make (hit {} (at $obsBound $obsType {}))))"
++                    ($i $via $text $i $text)) $rest)))
+         ($o $rest)))))
+ ; the atoms a target asks: the representative of its place
+ (= (gslt:obs-target-atoms $search LNil) LNil)
+@@ -217,11 +218,13 @@
+    (if (> $j $k) LNil (gslt:append (gslt:obs-k-apart-from $j (+ $j 1) $k) (gslt:obs-k-apart (+ $j 1) $k))))
+ (= (gslt:obs-k-apart-from $j $l $k)
+    (if (> $l $k) LNil (LCons (check (/= (var (+ 1 (* 2 $j))) (var (+ 1 (* 2 $l))))) (gslt:obs-k-apart-from $j (+ $l 1) $k))))
++(= (gslt:obs-reads $patterns)
++   (let $parts (gslt:list-to-tuple $patterns) (cons-atom read $parts)))
+ (= (gslt:obs-certificate-rules $na $cardinality)
+    (gslt:append (gslt:obs-any-rules 1 $na)
+-   (LCons (tcrule obs/all (LCons (cons-atom read (gslt:list-to-tuple (gslt:obs-hit-reads (gslt:obs-indices 1 $na) 0))) (LCons (make (hitAll)) LNil)))
++   (LCons (tcrule obs/all (LCons (gslt:obs-reads (gslt:obs-hit-reads (gslt:obs-indices 1 $na) 0)) (LCons (make (hitAll)) LNil)))
+      (case $cardinality
+-       (((k $k) (LCons (tcrule obs/k (gslt:append (LCons (cons-atom read (gslt:list-to-tuple (gslt:obs-k-reads 1 $k))) LNil)
++       (((k $k) (LCons (tcrule obs/k (gslt:append (LCons (gslt:obs-reads (gslt:obs-k-reads 1 $k)) LNil)
+                                        (gslt:append (gslt:obs-k-within 1 $k $na) (gslt:append (gslt:obs-k-apart 1 $k) (LCons (make (hitK)) LNil))))) LNil))
+         ($o LNil))))))
+ ; under must, a term is no target when it differs from each target's place (raw), or its
+@@ -258,13 +261,13 @@
+        (gslt:append
+          (if (== $arrow =>+)
+              (LCons (tcrule (gslt:obs-name avoid.start $g) (LCons (read (origin (var 0))) (LCons (make (avoid $g (var 0))) LNil))) LNil)
+-             (LCons (tcrule (gslt:obs-name avoid.start $g) (gslt:append (LCons (cons-atom read (gslt:list-to-tuple (LCons (origin (var 0)) $r0))) LNil)
++             (LCons (tcrule (gslt:obs-name avoid.start $g) (gslt:append (LCons (gslt:obs-reads (LCons (origin (var 0)) $r0)) LNil)
+                                             (gslt:append $c0 (LCons (make (avoid $g (var 0))) LNil)))) LNil))
+        (gslt:append
+          (if (== $search raw)
+-             (LCons (tcrule (gslt:obs-name avoid.move $g) (gslt:append (LCons (cons-atom read (gslt:list-to-tuple (LCons (avoid $g (var 1)) (LCons (answer move (var 1) (var 2)) $r2)))) LNil)
++             (LCons (tcrule (gslt:obs-name avoid.move $g) (gslt:append (LCons (gslt:obs-reads (LCons (avoid $g (var 1)) (LCons (answer move (var 1) (var 2)) $r2))) LNil)
+                                            (gslt:append $c2 (LCons (make (avoid $g (var 2)) (avoidEdge $g (var 1) (var 2))) LNil)))) LNil)
+-             (LCons (tcrule (gslt:obs-name avoid.move $g) (gslt:append (LCons (cons-atom read (gslt:list-to-tuple (LCons (avoid $g (at (var 5) (var 6) (var 7))) (LCons (answer step (var 7) (var 3)) (LCons (answer canonPlace (at (var 5) (var 6) (var 3)) (var 2)) $r2))))) LNil)
++             (LCons (tcrule (gslt:obs-name avoid.move $g) (gslt:append (LCons (gslt:obs-reads (LCons (avoid $g (at (var 5) (var 6) (var 7))) (LCons (answer step (var 7) (var 3)) (LCons (answer canonPlace (at (var 5) (var 6) (var 3)) (var 2)) $r2)))) LNil)
+                                            (gslt:append $c2 (LCons (make (avoid $g (var 2)) (avoidEdge $g (at (var 5) (var 6) (var 7)) (var 2))) LNil)))) LNil))
+          (LCons (tcrule (gslt:obs-name avoid.path $g) (LCons (read (avoidEdge $g (var 0) (var 1))) (LCons (make (avoidPath $g (var 0) (var 1))) LNil)))
+          (LCons (tcrule (gslt:obs-name avoid.longer $g) (LCons (read (avoidPath $g (var 0) (var 1)) (avoidEdge $g (var 1) (var 2))) (LCons (make (avoidPath $g (var 0) (var 2))) LNil)))
+@@ -276,7 +279,8 @@
+ (= (gslt:obs-ones $n) (if (> $n 0) (LCons 1 (gslt:obs-ones (- $n 1))) LNil))
+ (= (gslt:obs-bits-vars $j $n $set) (if (> $j $n) LNil (LCons (if (== $j $set) 0 (var (+ 20 $j))) (gslt:obs-bits-vars (+ $j 1) $n $set))))
+ (= (gslt:obs-bits-after $j $n $set) (if (> $j $n) LNil (LCons (if (== $j $set) 1 (var (+ 20 $j))) (gslt:obs-bits-after (+ $j 1) $n $set))))
+-(= (gslt:obs-bits $list) (cons-atom bits (gslt:list-to-tuple $list)))
++(= (gslt:obs-bits $list)
++   (let $parts (gslt:list-to-tuple $list) (cons-atom bits $parts)))
+ (= (gslt:obs-met-sets $i $n)
+    (if (> $i $n) LNil
+        (LCons (tcrule (gslt:obs-name meet $i) (LCons (read (met (gslt:obs-bits (gslt:obs-bits-vars 1 $n $i)) (var 0)) (hit $i (var 0)))
+@@ -326,7 +330,7 @@
+ (= (gslt:ltl-not-hit-rules $search $i LNil) LNil)
+ (= (gslt:ltl-not-hit-rules $search $i (LCons $t $ts))
+    (LCons (case (gslt:obs-apart $search (var 0) (LCons $t LNil) 10)
+-            (((Apart $r $c) (tcrule (gslt:obs-name nothit $i) (gslt:append (LCons (cons-atom read (gslt:list-to-tuple (LCons (seen (var 0)) $r))) LNil)
++            (((Apart $r $c) (tcrule (gslt:obs-name nothit $i) (gslt:append (LCons (gslt:obs-reads (LCons (seen (var 0)) $r)) LNil)
+                                                               (gslt:append $c (LCons (make (notHit $i (var 0))) LNil)))))))
+      (gslt:ltl-not-hit-rules $search (+ $i 1) $ts)))
+ ; the product of the exploration and the monitor: (mon Q X); (ltlAccept) and (ltlReject) once a run
+@@ -342,7 +346,7 @@
+ (= (gslt:ltl-start-rules $op $atoms LNil $k) LNil)
+ (= (gslt:ltl-start-rules $op $atoms (LCons $case $cases) $k)
+    (LCons (tcrule (gslt:obs-name ltl.start $k)
+-            (LCons (cons-atom read (gslt:list-to-tuple (LCons (origin (var 0)) (gslt:ltl-literals $atoms $case (var 0)))))
++            (LCons (gslt:obs-reads (LCons (origin (var 0)) (gslt:ltl-literals $atoms $case (var 0))))
+               (LCons (make (mon (gslt:ltl-at $op wait $case) (var 0))) LNil)))
+      (gslt:ltl-start-rules $op $atoms $cases (+ $k 1))))
+ (= (gslt:ltl-at $op $q (Pt $a $b)) (gslt:ltl-delta $op $q $a $b))
+@@ -353,7 +357,7 @@
+ (= (gslt:ltl-step-cases $op $atoms $q LNil $k) LNil)
+ (= (gslt:ltl-step-cases $op $atoms $q (LCons $case $cases) $k)
+    (LCons (tcrule (gslt:obs-name ltl.step $k)
+-            (LCons (cons-atom read (gslt:list-to-tuple (LCons (mon $q (var 0)) (LCons (edge (var 0) (var 1)) (gslt:ltl-literals $atoms $case (var 1))))))
++            (LCons (gslt:obs-reads (LCons (mon $q (var 0)) (LCons (edge (var 0) (var 1)) (gslt:ltl-literals $atoms $case (var 1)))))
+               (LCons (make (mon (gslt:ltl-at $op $q $case) (var 1))) LNil)))
+      (gslt:ltl-step-cases $op $atoms $q $cases (+ $k 1))))
+ ; the halt atoms: each an atom that, once made, stays, and fixes the answer for every run that
+@@ -383,7 +387,8 @@
+           ((some (Refusal $class $name))
+            (if (== $fuel none)
+                (ObsRefused "a module observed raw, its search by representatives refused, with no fuel" (refusal $class $name))
+-               (Chose raw (format-args "the search by representatives refused: {} {}" ((gslt:refusal-reason $class) $name)))))))))
++               (let $reason (gslt:refusal-reason $class)
++                 (Chose raw (format-args "the search by representatives refused: {} {}" ($reason $name))))))))))
+ (= (gslt:obs-fuel $fuel) (if (== $fuel none) 1000000 $fuel))
+ ; the atoms a target is read from: the arrow's, but every term reached where a monitor reads the
+ ; targets as properties of the terms of a run (an invariant over several targets each, a formula)
+@@ -420,13 +425,15 @@
+                             ($atoms (gslt:append (gslt:obs-start-atoms $search $d $place)
+                                    (gslt:append (gslt:obs-target-atoms $search $placed) (gslt:relation-facts $reader $lang $relations))))
+                             ($ranks (gslt:rank-facts $compiled-search (gslt:append $clauses (LCons $place (gslt:append $placed $atoms)))))
+-                            ($lines (gslt:rules-text-onto (gslt:append (gslt:reverse $rules) $ours) LNil)))
++                            ($lines (gslt:rules-text-onto (gslt:append (gslt:reverse $rules) $ours) LNil))
++                            ($budget (gslt:obs-fuel $fuel))
++                            ($halts (gslt:lines-text (gslt:obs-halts $modality $combine $arrow $cardinality $returned $ours-placed $formula)))
++                            ($rules-text (gslt:join-lines (gslt:reverse $lines)))
++                            ($data-text (gslt:lines-text
++                              (gslt:append (gslt:obs-pattern-lines (gslt:obs-hit-arrow $modality $several $formula $arrow) 1 $placed)
++                                (gslt:append (gslt:repr-lines $atoms) $ranks)))))
+                        (Text (format-args "; observation: search {}, {}\n(store set)\n(step every)\n(budget {})\n{}\n{}\n{}"
+-                               ($search $why (gslt:obs-fuel $fuel)
+-                                (gslt:lines-text (gslt:obs-halts $modality $combine $arrow $cardinality $returned $ours-placed $formula))
+-                                (gslt:join-lines (gslt:reverse $lines))
+-                                (gslt:lines-text (gslt:append (gslt:obs-pattern-lines (gslt:obs-hit-arrow $modality $several $formula $arrow) 1 $placed)
+-                                                 (gslt:append (gslt:repr-lines $atoms) $ranks)))))
++                               ($search $why $budget $halts $rules-text $data-text))
+                              $search)))
+                     ((Unmoded $key) (tcalc:gslt-refused "a clause that is not moded" $key)))))
+                 ((Refusal $class $name) (gslt:refusal $class $name))))))
+@@ -447,7 +454,7 @@
+       (none (tcalc:gslt-refused "an observation that is not (observe ENTRY ...)" $obs)))))
+ (= (tcalc:gslt-observe-write $obs $path $theory $supply $sort $start $relations $out)
+    (case (gslt:obs-prepare $obs $path $theory $supply $sort $start $relations)
+-     (((Prepared $read $text) (let $w (fs:write $out $text) (tcalc:gslt-written $out)))
++     (((Prepared $read $text) (gslt:publish-text $out $text (tcalc:gslt-written $out)))
+       ($refused $refused))))
+ ; the first line of the observation's program: the search it is written under, and why
+ (= (tcalc:gslt-observe-policy $obs $path $theory $supply $sort $start $relations)

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPackage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPackage
+import all Init.Prelude
 
 /-!
 # A tiny dependently typed interpreter on the step
@@ -18,6 +21,9 @@ answer `n` has type `nat`. A firing that hands the answer to a hole of the decla
 constants, equal in no frame (`val_not_nat`). A typed interpreter needs its value types to compute
 in conversion (`val tnat ≡ nat`, a large elimination); computed by firings, they never meet.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -15,7 +15,12 @@ Exports: determinism (functionality), coincidence with the executable-free
 `apply` function in both directions, and unresolved-variable preservation.
 The structural runtime bridge is maintained downstream in `LeaTTaTypeImage`.
 -/
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
 

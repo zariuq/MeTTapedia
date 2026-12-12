@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalCodeConstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalCodeConstruction
 
 /-!
 # Regression checks for the actual switched-local ZAB code construction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalCodeConstruction
 These checks protect the concrete route where a manuscript supplies one
 bounded ZAB decision-list code per output index.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

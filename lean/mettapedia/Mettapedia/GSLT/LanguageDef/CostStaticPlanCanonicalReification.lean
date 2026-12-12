@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStopReifiedCongruence
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStopReifiedCongruence
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanCanonicalAlignment
 
 /-!
 # Canonical static-plan alignment after semantic-atom reification
@@ -13,6 +15,9 @@ root-table embeddings.  Exact authored free variables form the second stop
 case, because independently constructed endpoint environments may assign them
 different semantic-atom names.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

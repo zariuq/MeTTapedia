@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualHeyting
-import Mathlib.Order.Heyting.Hom
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualHeyting
+public import Mathlib.Order.Heyting.Hom
 
 /-!
 # Heyting substitution along generated quotient arrows
@@ -8,6 +10,8 @@ The actual generated substitution quotient acts on predicate classes. The
 resulting maps preserve the generated Heyting operations and compose with
 the category's substitutions. No quotient representative changes the action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

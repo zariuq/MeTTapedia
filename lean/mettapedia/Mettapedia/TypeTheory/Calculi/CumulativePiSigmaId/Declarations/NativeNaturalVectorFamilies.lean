@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
+import all Init.Prelude
 
 /-!
 # Native natural numbers and length-indexed vectors
@@ -14,6 +17,9 @@ are established independently of the later uniform preservation theorem.
 Consequently the declarations form informative candidates before their raw
 equations receive checked computational authority.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NetworkBackpressureModule
+module
+
+public import Mettapedia.Machines.NetworkBackpressureModule
 
 /-!
 # Finite receiver traces through the authored transition boundary
@@ -13,6 +15,9 @@ The consumer role at a TLS transport boundary is executed by the networking
 service; the byte projection establishes no physical domain authority or
 scheduling-justice premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

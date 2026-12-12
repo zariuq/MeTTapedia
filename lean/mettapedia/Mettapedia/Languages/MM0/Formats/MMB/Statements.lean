@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Formats.MMB.Machine
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.Machine
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
 
 /-!
 # MMB declarations as kernel declarations
@@ -21,6 +23,8 @@ types and unify streams. This module reads them as kernel declarations.
 Decoding spends fuel on nesting and on siblings; twice the number of commands
 is enough.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

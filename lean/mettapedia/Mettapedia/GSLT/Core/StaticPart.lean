@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.StepFree
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # The static part of an operational GSLT
@@ -15,6 +17,8 @@ square associated with a chosen translation on syntax.
 The comparison into a running theory is a forward map. It covers the
 target's steps precisely when the target is itself step-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

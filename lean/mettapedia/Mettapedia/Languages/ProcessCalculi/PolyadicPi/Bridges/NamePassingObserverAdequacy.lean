@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContexts
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContexts
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
 
 /-!
 # Contextual adequacy for authored function-service clients
@@ -15,6 +17,9 @@ source context is covered; arbitrary quotation tests and unrelated target
 frames are outside this grammar. This is a contextual comparison of program
 interfaces, not unrestricted contextual equivalence of bare emitted quotes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

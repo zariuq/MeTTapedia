@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
 /-!
 # Behavioural distance over a GSLT and its quantitative Hennessy–Milner theorem
@@ -51,6 +53,8 @@ The controls are in `BehaviouralMetricControls`: without finite branching the
 logical distance of two states can be `0` while their behavioural distance is
 `1`, and a threshold of the distance is not transitive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.Logic.LP.Core
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
+module
+
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.Logic.LP.Core
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
 
 /-!
 # LogicSemantics — Bridge from typed logic extensions to LP.Core
@@ -46,6 +48,9 @@ obligation.
 - Lloyd, *Foundations of Logic Programming*, 2nd ed., 1987
 - van Emden & Kowalski, "Semantics of predicate logic as a programming language", 1976
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.LogicSemantics
 

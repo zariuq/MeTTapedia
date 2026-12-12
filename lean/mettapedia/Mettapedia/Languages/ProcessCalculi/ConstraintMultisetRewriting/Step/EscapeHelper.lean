@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulHelper
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulHelper
 
 /-!
 # Escape-relative transport of helper firings: the name-blind diamond, both sides
@@ -32,6 +34,8 @@ fresh helper, valued `X` and valued `Y`.
   holds a reference to `1`, every isomorphism of the start renames by an automorphism of its record,
   which fixes `1`, and the two firings are not trace equivalent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

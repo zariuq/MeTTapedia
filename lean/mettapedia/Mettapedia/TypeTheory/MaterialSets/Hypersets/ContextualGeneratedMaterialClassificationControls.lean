@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedMaterialClassification
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedMaterialClassification
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
 
 /-!
 # Generated material-map classification controls
@@ -11,6 +13,9 @@ classification comparisons retain cyclic payloads and whole natural
 sections. The product receipts distinguish functions that agree at every
 present argument, while identity and unary W supply empty-fibre controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

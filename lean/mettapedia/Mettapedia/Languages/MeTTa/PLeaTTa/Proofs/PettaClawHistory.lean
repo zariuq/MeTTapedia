@@ -11,7 +11,11 @@ Main exports: HostSession.supply_transcript_exact,
   HistoryRun.append_only,
   pettaClaw_append_open_request
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 namespace PettaClawHistory

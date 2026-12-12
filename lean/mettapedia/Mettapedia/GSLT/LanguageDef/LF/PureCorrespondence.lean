@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
-import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaAtomicRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaAtomicRefinement
 
 /-!
 # Pure to LF beta-eta correspondence
@@ -15,6 +17,8 @@ responsible for checking whether translated domains and products are
 well-formed.  Thus this module translates syntax and conversion evidence, but
 does not turn a merely structural Pure trace into a typed LF proof.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFPureCorrespondence
 

@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
-import Mathlib.Analysis.Calculus.Deriv.AffineMap
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
+public import Mathlib.Analysis.Calculus.Deriv.AffineMap
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Schwartz Directional Rigidity on `ℝ^3`
@@ -16,6 +18,8 @@ profile must be zero.
 This isolates a structural reason why line-invariant shear-style ansatzes from
 the non-decaying lane do not transfer directly to the Schwartz lane.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

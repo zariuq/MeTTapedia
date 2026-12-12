@@ -1,14 +1,20 @@
-import Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSymbolicReading
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Formation and validation of the generated grammar -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Control.AuthoredEvaluation (Spec)
 open LanguageDef.ModuleSource
 open DeclarationKeys (allTypes allTerms)
-open private validateTypeExpr validateSyntaxPattern from Mettapedia.OSLF.MeTTaIL.Syntax
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open LanguageDef (validateSyntaxPattern)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 private def referenced (l : LanguageDef) := l.terms.flatMap (fun g => g.category :: g.params.flatMap (baseSorts ·.typeExpr))
 private def complete (l : LanguageDef) := {l with «types» := l.types ++ implicitSorts l}

@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldNativeEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionClosedAppend
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldNativeEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionClosedAppend
 
 /-! Source execution of the emitted collection fold. Each induction step
 executes one append through `metta`, substitutes its actual result through
 `chain`, and invokes the next one-step helper through `eval`. The only
 operation leaf supplied here is one append, never a completed fold. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

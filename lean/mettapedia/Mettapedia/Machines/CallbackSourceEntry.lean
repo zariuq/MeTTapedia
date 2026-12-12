@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SourceAccounting
+module
+
+public import Mettapedia.Machines.SourceAccounting
 
 /-!
 # Callback entry selects the complete canonical source schedule
@@ -22,6 +24,8 @@ certify C dialect elaboration or a primitive worker's implementation, or identif
 an expression that looks like a value with a delivered completed packet. Those
 are native correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

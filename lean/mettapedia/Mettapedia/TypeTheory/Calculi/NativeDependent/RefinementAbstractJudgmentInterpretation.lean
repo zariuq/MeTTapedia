@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
 
 /-!
 # Authored semantic judgments in local predicate models
@@ -10,6 +12,9 @@ requires the interpreted predicate to be top. Primitive realization concerns
 only the authored parameter headers and term results. It includes no derived
 judgment or whole-interpreter soundness premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

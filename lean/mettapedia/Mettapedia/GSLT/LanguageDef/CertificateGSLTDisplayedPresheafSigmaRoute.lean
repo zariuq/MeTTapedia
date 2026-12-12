@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSigma
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCanonicalRouteTrinity
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSigma
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCanonicalRouteTrinity
 
 /-!
 # Completed routes as dependent companions of checked certificate proofs
@@ -11,6 +13,9 @@ previously established natural route/proof isomorphism. Neither component
 is inferred from modal support, and no new proof search is performed when
 the retained route is read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessTransport
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearFiniteWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessTransport
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearFiniteWitnesses
 
 /-!
 # Repaired finite-energy witnesses for uniform-vorticity examples
@@ -8,6 +10,8 @@ This module contains the repaired finite-energy regularity and structured
 concrete clauses for constant, linear-shear, heat-shear, and transported
 heat-shear data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

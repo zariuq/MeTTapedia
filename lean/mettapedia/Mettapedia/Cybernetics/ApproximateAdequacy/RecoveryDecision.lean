@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.FiniteRecovery
-import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
-import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
+module
+
+public import Mettapedia.InformationTheory.FiniteRecovery
+public import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DecisionBounds
 
 /-!
 # Bayesian updates and decisions after finite recovery
@@ -10,6 +12,8 @@ Discarded KL bounds reconstructed expectations and approximate decision regret.
 After conditioning, the applicable budget is the new posterior's KL loss;
 no uniform conditioning guarantee is inferred from the old budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,10 +164,10 @@ theorem concrete_regret_bound :
 
 def retainedLikelihood (c : Bool) : ℝ := if c then 2 else 1
 
-private theorem likelihood_nonneg (c : Bool) : 0 ≤ retainedLikelihood c := by
+theorem likelihood_nonneg (c : Bool) : 0 ≤ retainedLikelihood c := by
   cases c <;> norm_num [retainedLikelihood]
 
-private theorem observation_possible :
+theorem observation_possible :
     0 < evidence FiniteRecovery.Controls.source
       (retainedLikelihood ∘ FiniteRecovery.Controls.mergedView) := by
   norm_num [evidence, FiniteRecovery.Controls.source, FiniteRecovery.Controls.mergedView,

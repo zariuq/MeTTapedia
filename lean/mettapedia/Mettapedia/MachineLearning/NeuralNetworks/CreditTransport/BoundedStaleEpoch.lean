@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Bounded-stale coordinate epochs
@@ -20,6 +22,8 @@ fixture shows that an unfair schedule can leave one coordinate unchanged, and
 a one-coordinate fixture shows that an out-of-budget stale packet can expand
 the state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

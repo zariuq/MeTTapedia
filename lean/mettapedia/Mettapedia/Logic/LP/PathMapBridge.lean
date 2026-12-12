@@ -1,7 +1,9 @@
-import Mettapedia.Logic.LP.FunctionFreeEvaluation
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Logic.LP.FunctionFreeEvaluation
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # LP ↔ PathMap Bridge
@@ -21,6 +23,8 @@ a relational store for conjunctive queries.
 
 - Green, Karvounarakis, Tannen, "Provenance Semirings", PODS 2007.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

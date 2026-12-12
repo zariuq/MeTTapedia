@@ -1,10 +1,14 @@
-import Mettapedia.Machines.ResumableSearchRunner
+module
+
+public import Mettapedia.Machines.ResumableSearchRunner
 
 /-! A resumable filter over independently supplied candidates. One outer
 tick advances exactly one retained inner machine. Completed candidates are
 classified before starting the next; the tick allowance is never reset.
 The result classification is separate from search and scheduling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

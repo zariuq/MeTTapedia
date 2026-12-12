@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetPairingProofs
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.SetPairingProofs
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Retained graph construction over the material-set profile
@@ -8,6 +10,9 @@ Graphs are functional images of the declared domain under the ordered-pair
 mapping. Membership and functionality are derived from replacement and the
 existing pairing construction, with actual source binders and hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

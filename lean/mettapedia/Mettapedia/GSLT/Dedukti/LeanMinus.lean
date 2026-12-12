@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.TypingSubstitution
-import Mettapedia.GSLT.Dedukti.Render
+module
+
+public import Mettapedia.GSLT.Dedukti.TypingSubstitution
+public import Mettapedia.GSLT.Dedukti.Render
 
 /-!
 # The Dedukti theory of Blanqui and Vaishnav for Lean⁻
@@ -56,6 +58,8 @@ argument of that type.
 
 What is proved about them is in `LeanMinusConversion` and `LeanMinusExamples`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

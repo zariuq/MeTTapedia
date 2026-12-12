@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentCheck
 
 /-!
 # Finite tables of unification
@@ -29,6 +31,9 @@ Controls (`Controls`): the library alone has finite tables at every call (`libra
 settle relations 8 to 16, an elimination does not pass the check of descent, whose parts cannot see that the unknowns
 decrease (`eliminate_not_checked`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -672,7 +677,7 @@ theorem compiled_libraryOnly {language : LanguageDef} {supply : List String} {pr
     obtain ⟨-, equationsOnly⟩ := EquationRules.allEquationClauses_spec equationsComputed
     have ruleRelation : ∀ c ∈ ruleCs, c.relation = 0 := fun c inside => by
       obtain ⟨rule, -, lowered⟩ := rulesOnly c inside
-      exact DemandRules.tripleClause_relation lowered
+      exact DemandRules.readTriple_relation lowered
     have equationRelation : ∀ c ∈ equationCs, c.relation = 1 := fun c inside => by
       obtain ⟨e, eIn, isOf⟩ := equationsOnly c inside
       exact EquationRules.GeneratorClause.relation (.inl ⟨e, eIn, isOf⟩)

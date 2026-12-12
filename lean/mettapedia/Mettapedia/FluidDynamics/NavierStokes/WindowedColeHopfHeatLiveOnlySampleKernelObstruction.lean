@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorObstruction
 
 /-!
 # Live-Only Sample/Shift Kernel Obstruction on the Windowed Cole-Hopf Heat Route
@@ -17,6 +19,8 @@ literal live-only bridge.
 The same argument then specializes immediately to finite shift kernels with
 zero seed coefficients.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

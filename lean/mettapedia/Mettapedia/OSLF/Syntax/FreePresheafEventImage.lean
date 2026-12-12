@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
-import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
-import Mathlib.CategoryTheory.Subfunctor.Image
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+module
+
+public import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
+public import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
+public import Mathlib.CategoryTheory.Subfunctor.Image
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 
 /-!
 # Endpoint images of freely adjoined event graphs
@@ -15,6 +17,9 @@ This is the image comparison needed by the Chapter 7 graph layer. It does
 not assert that finite limits alone provide images, or that the resulting
 presheaf model is the free cartesian-closed classifying theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

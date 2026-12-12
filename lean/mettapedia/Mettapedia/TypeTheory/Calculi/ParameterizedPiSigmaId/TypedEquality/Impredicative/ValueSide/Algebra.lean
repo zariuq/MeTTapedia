@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Daimon
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Daimon
 
 /-!
 # Realizer algebras and the candidate reading over them
@@ -32,6 +34,8 @@ a code by `codes`, a point of a rigid type by `top`, a number by the meet of the
 realizers of the shapes of its representatives, and a function by Girard's
 clause over the meanings of its domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSemantics
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.TypeTheory.GuardEvidenceComprehension
+module
+
+public import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSemantics
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.TypeTheory.GuardEvidenceComprehension
 
 /-!
 # Equation-aware occurrences as interactions and dependent native receipts
@@ -11,6 +13,9 @@ justification; the primitive event and its one-step history remain separate.
 The postcondition is indexed by the actual target and can retain arbitrary
 evidence. Predicate support is an additional erasure, never a receipt decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

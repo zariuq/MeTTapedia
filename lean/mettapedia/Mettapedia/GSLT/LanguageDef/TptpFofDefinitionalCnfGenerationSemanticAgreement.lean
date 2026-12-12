@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingSemanticAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingSemanticAgreement
 
 /-!
 # Semantic agreement of authored definitional CNF generation
@@ -10,6 +12,9 @@ introduced-predicate row carrying the same id and the enclosing variable
 arity.  The final theorem identifies the engine result with the independent
 three-clause semantics exactly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

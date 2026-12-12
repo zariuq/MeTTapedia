@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
 
 /-!
 # Indexed and mutual constructor descriptions
@@ -8,6 +10,8 @@ length indices and Boolean payloads. The mutual example crosses between two
 family indices. Their interpretations are compared with independent Lean data,
 rather than with another abbreviation of the compiled polynomial.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

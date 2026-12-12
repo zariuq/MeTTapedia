@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
 
 /-!
 # Many-sorted native types as higher-order logic
@@ -10,6 +12,9 @@ and the formula holds there (`denote_translateSorted`). The translation uses onl
 variables, constants, application, abstraction and equality (`basisOnly_translateSorted`), with the sort guards as
 type relations of the one-sorted signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

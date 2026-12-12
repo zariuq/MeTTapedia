@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CaptureScope
-import Mettapedia.GSLT.LanguageDef.SortedStepControls
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
-import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.CaptureScope
+public import Mettapedia.GSLT.LanguageDef.SortedStepControls
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+public import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
 
 /-!
 # Controls: one capture context
@@ -13,7 +15,8 @@ import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
   right side as the scope-correct applier does: on `L1 (^x. x)` both give `L2 (^x. ^y. #1)`.
 - **Negative.** `L1 (^x. X) ~> Out X` uses `X` under no binder. The core refuses the occurrence, since its capture
   spine names a binder the use does not have, while the applier, which does not lower, emits `Out #0` with `#0`
-  naming no binder.
+  naming no binder. The reference reduct refuses it as the core does (`outward_no_reduct`), and lowers a value that
+  leaves no binder it uses (`outward_lowers`).
 - **Premise targets and quantified parameters.** The target of `X ~> Y`, typed under the one binder its step
   stands under, captures `Y` at its scope's length; and the parameter of `∀ x ∈ xs`, whose scope a premise typing
   makes its collection's, is captured in the body's binding sites at that scope's length, one, where the reference
@@ -24,6 +27,9 @@ import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
   where the rule `L1 (^x. X) ~> L2 (^x. ^y. X)` is not: an equation typing reads both sides under weakening, so its
   scope is not the capture context of either side.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,6 +109,18 @@ theorem outward_escapes :
     applyBindingsScoped outwardRule.left (assignedValues deepenAssignment) 0 outwardRule.right =
       .apply "Out" [.bvar 0] ∧ (Pattern.apply "Out" [.bvar 0]).isWellScopedAt 0 = false := by
   decide
+
+/-- **The reference reduct refuses it too**: the value names the binder it would leave, so there is no reduct. -/
+theorem outward_no_reduct :
+    ReferenceStep.ruleReduct? outwardRule (assignedValues deepenAssignment) = none := by
+  decide +kernel
+
+/-- **A value that leaves no binder it uses is lowered past the binder**: `L1 (^x. c)` gives `Out c`, and a value
+naming an enclosing binder still names it outside `^x`. -/
+theorem outward_lowers :
+    ReferenceStep.ruleReduct? outwardRule [("X", .apply "c" [])] = some (.apply "Out" [.apply "c" []]) ∧
+      ReferenceStep.ruleReduct? outwardRule [("X", .bvar 1)] = some (.apply "Out" [.bvar 0]) := by
+  decide +kernel
 
 /-! ## Premise targets and quantified parameters -/
 

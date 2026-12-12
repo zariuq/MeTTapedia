@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleAllocation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualOccurrenceRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleAllocation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualOccurrenceRenaming
 
 /-!
 # Original guard cuts follow their own private allocation context
@@ -9,6 +11,8 @@ not the body's final map. Later declaration extensions retain the saved
 cut's equations and rows without adding later information. The compiled
 cut list therefore preserves and reflects all original all-future asks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

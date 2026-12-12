@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
 
 /-!
 # Dependent signatures for authored families and operations
@@ -12,6 +14,8 @@ dependent products into the existing locally scoped dependent syntax.
 Formation of the resulting types belongs to the selected universe and
 computation rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

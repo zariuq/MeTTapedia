@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationPredicateFamilySemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationPredicateFamilySemantics
 
 /-!
 # The material-signature proof model as a displayed compiler algebra
@@ -9,6 +11,9 @@ resulting algebra uses a full-domain Henkin model: native dependent products
 range over the whole carrier, while the source quantifiers carry admissibility.
 The generic fusion theorem can then interpret every computed proof term.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

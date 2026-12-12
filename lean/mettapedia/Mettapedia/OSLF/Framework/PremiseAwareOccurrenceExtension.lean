@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
+module
+
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
 
 /-!
 # Occurrence transport under an execution-preserving rule prefix
@@ -11,6 +13,9 @@ incrementing each old rule position. The hypotheses are stated at the
 premise-aware engine boundary; they must be proved for each proposed theory
 change, and cannot be inferred from rule-list inclusion alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

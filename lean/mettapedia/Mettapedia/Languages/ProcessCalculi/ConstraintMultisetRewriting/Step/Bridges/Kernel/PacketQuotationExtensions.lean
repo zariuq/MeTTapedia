@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.PacketQuotation
 
 /-!
 # Policy and two-output declaration evidence for packet quotation
@@ -9,6 +11,9 @@ source outputs. A replay from an empty registered state must establish the
 earlier derivation of that cached theorem; isolated cache membership alone
 is not such a history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,7 +53,7 @@ theorem type_definition_checked (policy : AxiomPolicy) [DecidablePred policy]
   rw [← same] at received
   have self : request.existence.structuralSame request.existence = true :=
     (Theorem.structuralSame_eq_true_iff _ _).mpr rfl
-  simp only [Registered.Command.check, found, bind, Option.bind, self, if_true, received]
+  simp only [Registered.Command.check, found, bind, Option.bind, self, ite_true, received]
   change (if theoremFormedB result.context.signature
       (ExportReplay.instanceCertificates result.context.signature)
       result.output.abstractionRepresentationTheorem = true ∧
@@ -57,7 +62,7 @@ theorem type_definition_checked (policy : AxiomPolicy) [DecidablePred policy]
       result.output.representationAbstractionTheorem = true then
     some (⟨result.context, [result.output.abstractionRepresentationTheorem,
       result.output.representationAbstractionTheorem]⟩ : Registered.Output) else none) = _
-  rw [if_pos formed]
+  rw [ite_eq_left formed]
 
 theorem type_definition_apply (policy : AxiomPolicy) [DecidablePred policy]
     (before : Registered.State) (oldInstances : InstanceWitnesses)

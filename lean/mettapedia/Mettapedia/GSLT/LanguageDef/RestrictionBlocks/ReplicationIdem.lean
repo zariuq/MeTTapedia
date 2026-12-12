@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationDuplicates
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationDuplicates
 
 /-!
 # The canonical form of a canonical form
@@ -10,6 +12,9 @@ under some order of its restrictions; so a canonical block is its own canonical 
 canonical form (`canonicalOf_canonicalOf`). Hence a renaming reads a canonical form as it reads the pattern
 (`canonicalOf_rename_canonicalOf`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

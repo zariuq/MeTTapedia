@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLGuardSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLProfileInclusionSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLGuardSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLProfileInclusionSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionModel
 
 /-! # One constructed model for the explicit admission constructors
 
@@ -8,6 +10,9 @@ The same model interprets effects and events, all future solution morphisms,
 the guard constructor, readiness-based preparation and profile inclusion.
 The general admission interface continues to admit arbitrary predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

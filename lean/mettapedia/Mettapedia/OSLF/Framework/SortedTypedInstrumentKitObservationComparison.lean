@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitPayloadReconstruction
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitMonotonicity
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitPayloadReconstruction
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitMonotonicity
 
 /-!
 # Complete context and kit comparisons at the generated observational ceiling
@@ -11,6 +13,8 @@ parallel residue is retained, and output support is independently earned
 from the actual supported context. These scoped comparisons do not assert
 arbitrary payload-bisimulation congruence outside the generated subalgebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

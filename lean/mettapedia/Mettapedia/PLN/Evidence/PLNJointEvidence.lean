@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Core.CompletePLN
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.PLN.Core.CompletePLN
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # PLN Joint BinaryEvidence Semantics (Dirichlet over Worlds)
@@ -24,6 +26,8 @@ This file is intentionally small: it provides the core extraction operations and
 "revision commutes with extraction" lemmas.  It is a good substrate for a complete PLN proof
 calculus whose judgments carry joint evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.PLNJointEvidence
 

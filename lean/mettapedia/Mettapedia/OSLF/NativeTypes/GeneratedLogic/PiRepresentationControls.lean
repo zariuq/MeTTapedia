@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeRepresentation
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartnerControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeRepresentation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartnerControls
 
 /-!
 # Controls: representation independence of π molecules
@@ -16,6 +18,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartnerControls
   replacing `a` by the used name `b` creates one (`collidedPair_internal`) and is no renaming step
   (`rename_onto_used_name`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

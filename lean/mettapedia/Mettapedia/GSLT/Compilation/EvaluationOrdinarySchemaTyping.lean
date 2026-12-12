@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationVariableContexts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationVariableContexts
 
 /-! # Ordinary sorted terms as judgments for first-order rule schemata -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

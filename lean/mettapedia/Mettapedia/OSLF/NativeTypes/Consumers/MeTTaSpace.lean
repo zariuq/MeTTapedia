@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroNativeKernel
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaZeroExtension
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroNativeKernel
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaZeroExtension
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Native query contracts for the Zero / PeTTa space boundary
@@ -18,6 +20,9 @@ rule. The selected-rule comparison requires the existing `NoFactEquations`
 condition. These are finite one-step contracts, not whole-dialect evaluation
 or a comparison with CeTTa's finite-Horn quotation ABI.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

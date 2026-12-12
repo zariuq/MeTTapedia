@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualCwfUniverseLift
+module
+
+public import Mettapedia.TypeTheory.ContextualCwfUniverseLift
 
 /-!
 # Dependent values survive a change of contextual carrier sizes
@@ -8,6 +10,8 @@ Its common-level lift retains a genuinely varying finite family, a supplied
 section and a nonidentity substitution. Comprehension returns the exact
 supplied witness; distinct sections remain distinct after lifting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

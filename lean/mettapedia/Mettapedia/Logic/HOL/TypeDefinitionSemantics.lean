@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
-import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
+module
+
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+public import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
 
 /-!
 # Witnessed type definitions in full-domain HOL models
@@ -13,6 +15,8 @@ so all old-language sentences retain their truth value.
 The witness is the semantic obligation discharged by the type-definition
 premise. It is not an assumed model-extension or soundness interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

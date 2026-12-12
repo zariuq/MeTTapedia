@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRuleCode
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRuleCode
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEntry
 
 /-!
 # Two operative uses of one stored rule body
@@ -10,6 +12,8 @@ clause reads that same physical code occurrence twice, obtaining the body
 ports through unification. It consumes requests 1 and 2 and produces both
 correlated results in one actual firing. The code remains stored.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

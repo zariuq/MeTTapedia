@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticPredicateReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticPredicateReadout
 
 /-!
 # Retained refinement readouts in the generated source model
@@ -10,6 +12,9 @@ predicate at that argument. Mixed annotation congruence then identifies the
 authored introduction and forgetting with the chosen source operations.
 No unrestricted section is inferred from a conditionally formed term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteIIDAgreement
+module
+
+public import Mettapedia.Computability.PNP.FiniteIIDAgreement
 
 /-!
 # Finite-family agreement bounds
@@ -7,6 +9,8 @@ The shared union bound controls samples consistent with an incorrect decoded
 predictor. Code-indexed bounds retain the authored encoding; bounds over
 realized predictors account for each distinct function once.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.EncodedFamily
 

@@ -1,6 +1,18 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoinSquare
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoinSquare
+import all Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoinSquare
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+@[expose] public section
 
 /-!
 # Physical normal-result handoff
@@ -899,3 +911,5 @@ theorem physical_canonical_normal_result_step
 #print axioms physical_canonical_normal_result_step
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalResult
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinCalls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinCalls
 
 /-!
 # Toward the converse of the interpreter join: step inversion and renamed administrative firings
@@ -19,6 +21,9 @@ unifier at every firing. This file proves the pieces every stage of that proof u
 What remains is the stage invariant along the whole run (selection, allocation, building both sides,
 the store's firing), composing these renamings; it is not proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

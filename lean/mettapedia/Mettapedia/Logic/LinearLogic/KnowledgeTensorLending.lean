@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensor
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensor
 
 /-!
 # Three zones: knowledge, lent atoms and owned atoms
@@ -21,6 +23,8 @@ frame rule for owned atoms is derived (`Lends.frame`): a frame is lent and never
   hold without the other's tell, run in both orders to the same state. The shared context is not
   duplicated: one occurrence serves both reads. The two-zone tensor needs a copy for each.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

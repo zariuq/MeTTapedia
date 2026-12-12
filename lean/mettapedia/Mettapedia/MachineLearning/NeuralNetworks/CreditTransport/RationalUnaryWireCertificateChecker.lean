@@ -1,5 +1,36 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalActivationEnclosureCertificate
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalExpressionCertificateChecker
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalActivationEnclosureCertificate
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalExpressionCertificateChecker
+
+import all Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalActivationEnclosureCertificate
+import all Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalExpressionCertificateChecker
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Decidable rational unary-wire certificates
@@ -212,68 +243,68 @@ theorem UnaryWireCertificate.check_sound {Variable : Type u}
 
 /-! ## Positive and corrupt-record fixtures -/
 
-private abbrev OneVariable := Fin 1
+protected abbrev OneVariable := Fin 1
 
-private def environment : OneVariable → ℚ := fun _ => 1 / 2
+protected def environment : RationalUnaryWireCertificateChecker.OneVariable → ℚ := fun _ => 1 / 2
 
-private def input : WireCertificate OneVariable :=
+protected def input : WireCertificate RationalUnaryWireCertificateChecker.OneVariable :=
   .var 0 (1 / 2) (1 / 2) 0
 
-private def sigmoidWire : UnaryWireCertificate OneVariable where
+protected def sigmoidWire : UnaryWireCertificate RationalUnaryWireCertificateChecker.OneVariable where
   operation := .sigmoid
-  body := input
+  body := RationalUnaryWireCertificateChecker.input
   activation := sigmoidHalf
   exactRadius := 1
   errorRadius := 1 / 100
 
-theorem sigmoidWire_is_accepted : sigmoidWire.check environment = true := by
-  simp only [UnaryWireCertificate.check, sigmoidWire]
+theorem sigmoidWire_is_accepted : RationalUnaryWireCertificateChecker.sigmoidWire.check RationalUnaryWireCertificateChecker.environment = true := by
+  simp only [UnaryWireCertificate.check, RationalUnaryWireCertificateChecker.sigmoidWire]
   rw [sigmoidHalf_is_accepted]
-  norm_num [input, environment, WireCertificate.check,
+  norm_num [RationalUnaryWireCertificateChecker.input, RationalUnaryWireCertificateChecker.environment, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
     WireCertificate.errorRadius, registeredOutputRadiusRat,
     registeredPairRateRat, sigmoidHalf]
 
 theorem sigmoidWire_sound :
     |((5 / 8 : ℚ) : ℝ) - Real.sigmoid (1 / 2)| ≤ ((1 / 100 : ℚ) : ℝ) := by
-  simpa [sigmoidWire, sigmoidHalf, input, UnaryWireCertificate.runtimeValue,
+  simpa [RationalUnaryWireCertificateChecker.sigmoidWire, sigmoidHalf, RationalUnaryWireCertificateChecker.input, UnaryWireCertificate.runtimeValue,
     UnaryWireCertificate.expression, WireCertificate.expression,
-    RegisteredExpr.realEval, realEnvironment, environment,
+    RegisteredExpr.realEval, realEnvironment, RationalUnaryWireCertificateChecker.environment,
     RegisteredUnaryOp.realMap] using
-      sigmoidWire.check_sound sigmoidWire_is_accepted
+      RationalUnaryWireCertificateChecker.sigmoidWire.check_sound sigmoidWire_is_accepted
 
-private def siluWire : UnaryWireCertificate OneVariable where
+protected def siluWire : UnaryWireCertificate RationalUnaryWireCertificateChecker.OneVariable where
   operation := .silu
-  body := input
+  body := RationalUnaryWireCertificateChecker.input
   activation := siluHalf
   exactRadius := 1 / 2
   errorRadius := 1 / 100
 
-theorem siluWire_is_accepted : siluWire.check environment = true := by
-  simp only [UnaryWireCertificate.check, siluWire]
+theorem siluWire_is_accepted : RationalUnaryWireCertificateChecker.siluWire.check RationalUnaryWireCertificateChecker.environment = true := by
+  simp only [UnaryWireCertificate.check, RationalUnaryWireCertificateChecker.siluWire]
   rw [siluHalf_is_accepted]
-  norm_num [input, environment, WireCertificate.check,
+  norm_num [RationalUnaryWireCertificateChecker.input, RationalUnaryWireCertificateChecker.environment, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
     WireCertificate.errorRadius, registeredOutputRadiusRat,
     registeredPairRateRat, siluHalf]
 
-private def understatedSigmoidError : UnaryWireCertificate OneVariable :=
-  { sigmoidWire with errorRadius := 0 }
+def understatedSigmoidError : UnaryWireCertificate RationalUnaryWireCertificateChecker.OneVariable :=
+  { RationalUnaryWireCertificateChecker.sigmoidWire with errorRadius := 0 }
 
 theorem understated_sigmoid_error_is_rejected :
-    understatedSigmoidError.check environment = false := by
-  norm_num [understatedSigmoidError, sigmoidWire, input, environment,
+    understatedSigmoidError.check RationalUnaryWireCertificateChecker.environment = false := by
+  norm_num [understatedSigmoidError, RationalUnaryWireCertificateChecker.sigmoidWire, RationalUnaryWireCertificateChecker.input, RationalUnaryWireCertificateChecker.environment,
     UnaryWireCertificate.check, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
     WireCertificate.errorRadius, registeredOutputRadiusRat,
     registeredPairRateRat, sigmoidHalf, sigmoidHalf_is_accepted]
 
-private def mismatchedSigmoidArgument : UnaryWireCertificate OneVariable :=
-  { sigmoidWire with activation := { sigmoidHalf with argument := 0 } }
+def mismatchedSigmoidArgument : UnaryWireCertificate RationalUnaryWireCertificateChecker.OneVariable :=
+  { RationalUnaryWireCertificateChecker.sigmoidWire with activation := { sigmoidHalf with argument := 0 } }
 
 theorem mismatched_sigmoid_argument_is_rejected :
-    mismatchedSigmoidArgument.check environment = false := by
-  norm_num [mismatchedSigmoidArgument, sigmoidWire, input, environment,
+    mismatchedSigmoidArgument.check RationalUnaryWireCertificateChecker.environment = false := by
+  norm_num [mismatchedSigmoidArgument, RationalUnaryWireCertificateChecker.sigmoidWire, RationalUnaryWireCertificateChecker.input, RationalUnaryWireCertificateChecker.environment,
     UnaryWireCertificate.check, WireCertificate.check,
     WireCertificate.runtimeValue, sigmoidHalf, ActivationEnclosure.check]
 
@@ -290,3 +321,5 @@ end
 end RationalUnaryWireCertificateChecker
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

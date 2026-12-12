@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveConsequences
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveConsequences
 
 /-!
 # Declared inductive families
@@ -28,6 +30,8 @@ every value-field type and index type at `ps₂` is reducibly equal to the one a
 Constructor forms of the reading are rigid when the constructors are declared as
 constructors under distinct names (`FamilyDecl.view_rigid`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

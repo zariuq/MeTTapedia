@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
 
 /-!
 # Local renaming and directed schematic subsumption
@@ -9,6 +11,8 @@ and therefore gives inclusion of readings, not equality. These are syntactic
 instance witnesses, not arbitrary behavioural equivalence or equality obtained
 only after solving the caller's knowledge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

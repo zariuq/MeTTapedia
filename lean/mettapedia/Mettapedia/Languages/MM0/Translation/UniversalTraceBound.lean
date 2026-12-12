@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Translation.CertificateEquivalence
-import Mettapedia.Languages.MM0.Translation.FirstOrderUniversality
+module
+
+public import Mettapedia.Languages.MM0.Translation.CertificateEquivalence
+public import Mettapedia.Languages.MM0.Translation.FirstOrderUniversality
 
 /-!
 # A proved size gap between explicit and computing certificates of halting
@@ -34,6 +36,9 @@ computing checker does not.
 The separation is about this theory. A theory with induction can prove the same claims
 with short proofs, and lower bounds between proof systems in general are open.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

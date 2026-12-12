@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanFixedHeadIndexCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
-import Mettapedia.Data.List.OrderedPrefilter
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanFixedHeadIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
+public import Mettapedia.Data.List.OrderedPrefilter
 
 /-!
 # Rigid-coordinate selection for the admitted plan carrier
@@ -11,6 +13,8 @@ allocation here. Missing rigid keys retain the candidate. For a closed
 query with the chosen coordinate available, exact per-rule matching after
 the filter preserves the whole ordered answer word.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanRigidCoordinateCompilation
 

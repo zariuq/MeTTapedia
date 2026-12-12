@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # A logarithmic lower-bound seek in a ranked view
@@ -10,6 +12,8 @@ sentinels. A perfect-capacity bisection performs one probe per level and one
 at a leaf, and returns the first true rank. The tariff counts oracle probes;
 term comparison and the native rank-access representation have their own costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

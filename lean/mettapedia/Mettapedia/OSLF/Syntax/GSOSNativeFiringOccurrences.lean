@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.GSOSNativeFiring
+module
+
+public import Mettapedia.OSLF.Syntax.GSOSNativeFiring
 
 /-!
 # Authored positive-premise occurrence inventories
@@ -9,6 +11,9 @@ positions. Coverage supplies a representative of each normalized positive
 address, but the complete firing retains every original occurrence. The
 normalization comparison preserves targets and does not identify histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

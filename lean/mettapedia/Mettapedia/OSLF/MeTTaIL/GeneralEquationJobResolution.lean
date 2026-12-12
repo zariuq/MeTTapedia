@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobObligations
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobObligations
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
 
 /-!
 # Resolution of every actual typed equation-match branch
@@ -11,6 +13,9 @@ captures therefore removes the outer job's premise obligations. The source
 gate remains a separate requirement, and no completeness claim follows from
 drainage alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.AnnotatedRawMatching
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
-import Mettapedia.Languages.MeTTa.HE.EqualityClosure
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.Languages.MeTTa.HE.AnnotatedRawMatching
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+public import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+public import Mettapedia.Util.LinearHash
 
 /-!
 # Reading ordered annotated records as raw frames
@@ -10,6 +12,9 @@ The representative groups the names, not the erased payload. The selected
 annotated value is the first stored value of the ordered class, exactly
 as in a local record read. Constructor cycles require no finite model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,7 +96,7 @@ theorem frame_has_exact_names (record : Record) (name : String) :
     rw [← ordered_eq (leader_mem record name)]
     exact self_mem record name
 
-private def recordSlot (record : Record) (key : String) : Slot :=
+def recordSlot (record : Record) (key : String) : Slot :=
   (classAt record key).payload.elim (.representative (record.erase.eqRepresentative key)) Slot.assigned
 
 private theorem slot_same_class {record : Record} {root name : String}

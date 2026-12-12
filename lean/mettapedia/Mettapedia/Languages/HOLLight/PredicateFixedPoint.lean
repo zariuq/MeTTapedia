@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
 
 /-!
 # Primitive HOL Light proofs of least-predicate induction and unfolding
@@ -11,6 +13,9 @@ requests, so the same graphs replay under the empty policy. The fixed-point
 schema keeps its monotonicity premise. These logical schemas do not supply a
 datatype-specific carrier definition or its generated monotonicity proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.PredicateFixedPoint

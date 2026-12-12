@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
 
 /-! Exact unbounded integer and occurrence-ID readings for the compiled
 CHR data. The existing radix nibble codec is reused. Noncanonical spellings,
 including leading zero digits and negative zero, receive no reading. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

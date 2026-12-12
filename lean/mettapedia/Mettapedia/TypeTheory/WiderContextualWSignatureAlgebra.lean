@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignatureEquivalence
-import Mettapedia.TypeTheory.WiderContextualWAlgebras
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignatureEquivalence
+public import Mettapedia.TypeTheory.WiderContextualWAlgebras
 
 /-!
 # Wider algebra values under complete dependent W signature equivalence
@@ -8,6 +10,9 @@ Every future dependent position is translated explicitly. The algebra
 comparison and the equality of independently constructed folds permit
 consumer values in a universe independent of the small tree signatures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

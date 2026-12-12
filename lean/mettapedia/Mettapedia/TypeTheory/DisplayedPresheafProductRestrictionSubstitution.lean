@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.DependentProductPresheafSubstitution
-import Mettapedia.TypeTheory.DisplayedPresheafProductRestrictionOperations
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitutionCoherence
-import Mettapedia.TypeTheory.DependentProductArgumentTransport
-import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
+module
+
+public import Mettapedia.TypeTheory.DependentProductPresheafSubstitution
+public import Mettapedia.TypeTheory.DisplayedPresheafProductRestrictionOperations
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitutionCoherence
+public import Mettapedia.TypeTheory.DependentProductArgumentTransport
+public import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
 
 /-!
 # Native products under program and theory substitution
@@ -11,6 +13,9 @@ Program substitution and change of theory use independent canonical
 comparisons. Their mixed square retains the entire supplied dependent
 function and the actual comprehension lift of its argument context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

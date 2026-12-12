@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 
 /-!
 # Moving ordinary variables to fresh nullary metavariables
@@ -8,6 +10,8 @@ metavariable instantiation and simultaneous substitution perform abstraction;
 restoration interprets the fresh declaration in an ambient context. Both
 operations retain every operator's declared binder list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

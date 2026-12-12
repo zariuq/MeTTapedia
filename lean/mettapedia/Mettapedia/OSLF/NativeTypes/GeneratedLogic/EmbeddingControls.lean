@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SyntacticEmbeddings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.MuEmbedding
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorEmbeddings
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SyntacticEmbeddings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.MuEmbedding
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorEmbeddings
 
 /-!
 # Controls: embedding the other formula languages
@@ -20,6 +22,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorEmbeddings
 - **Propositional codes.** An implication's premise is read at the opposite polarity
   (`implication_shape`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

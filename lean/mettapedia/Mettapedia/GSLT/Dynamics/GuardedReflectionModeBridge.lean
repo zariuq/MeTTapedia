@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.SpaceGuardedReflection
-import Mettapedia.TypeTheory.GuardedTimeModeTheory
+module
+
+public import Mettapedia.GSLT.Dynamics.SpaceGuardedReflection
+public import Mettapedia.TypeTheory.GuardedTimeModeTheory
 
 /-!
 # Bridge from revision modes to space-guarded reflection
@@ -9,6 +11,8 @@ snapshot discipline used by reflective space execution have the same
 revision semantics.  This bridge states that agreement and shows that
 meaning preservation is independent of the selected tick cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

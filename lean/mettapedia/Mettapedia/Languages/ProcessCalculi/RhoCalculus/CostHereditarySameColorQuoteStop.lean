@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySameColorParallelStopApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundarySideCell
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableStopApex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySameColorParallelStopApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundarySideCell
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryVariableStopApex
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

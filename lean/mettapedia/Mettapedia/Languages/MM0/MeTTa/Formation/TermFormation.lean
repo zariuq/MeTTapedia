@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formation.ContextFormation
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formation.ContextFormation
 
 /-!
 # Term declaration formation in the retained MM0 source
@@ -7,6 +9,9 @@ The source admits a payload only after checking its context, result sort and
 return dependencies. Formation is read-only. Fresh identifiers and sequential
 publication are separate admission obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open Store (natural)
 open ListAccess (listValue)
 open TableAccess (tableValue)
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 100)[99]'(by decide)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 100)[99]'(by decide)
 private def contextEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 101)[100]'(by decide)
 private def resultEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 102)[101]'(by decide)
 private def casesOf (body : Atom) : SpaceSemantics.Cases :=
@@ -35,7 +40,7 @@ private def contextCases := casesOf contextEquation.body
 private def resultCases := casesOf resultEquation.body
 private def declarationBody := (cases[0]'(by decide)).2
 private def admittedContextBody := (contextCases[1]'(by decide)).2
-private def environment (handle : Handle) (declaration : TermDecl) : Subst :=
+def environment (handle : Handle) (declaration : TermDecl) : Subst :=
   [("valueInput", Data.declaration declaration), ("sorts", tableValue handle)]
 private def resultEnvironment (answer : Bool) (context : Context) (deps : Finset Nat) : Subst :=
   [("deps", Data.dependencies deps), ("context", Data.context context), ("conditionInput", boolean answer)]

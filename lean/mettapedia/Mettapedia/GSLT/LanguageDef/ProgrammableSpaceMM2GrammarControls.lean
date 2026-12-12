@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ResumableControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ResumableControls
+
+@[expose] public section
 
 /-!
 # Explicit BTM source, physical receipts and actual cursor resumption
@@ -201,3 +205,5 @@ theorem empty_explicit_input_admitted :
   decide +kernel
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2GrammarControls
+
+end

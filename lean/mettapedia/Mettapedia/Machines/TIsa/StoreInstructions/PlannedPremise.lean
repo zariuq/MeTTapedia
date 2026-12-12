@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.MatchPlan
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.MatchPlan
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
 
 /-!
 # An open pattern plan refines the store MATCH instruction
@@ -8,6 +10,9 @@ The position still identifies an occurrence, not a value. Eligibility
 is separate from term matching. A successful plan determines exactly
 the next level's bindings; a refusal leaves all levels unmodified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

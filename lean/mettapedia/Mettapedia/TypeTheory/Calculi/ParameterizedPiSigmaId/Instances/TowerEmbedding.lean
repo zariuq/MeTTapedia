@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
-import Mettapedia.TypeTheory.UniverseLevel.Extension
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+public import Mettapedia.TypeTheory.UniverseLevel.Extension
 
 /-!
 # The tower along embeddings of level orders
@@ -20,6 +22,8 @@ Positive example: the typing of the first universe in the second one, over the n
 numbers, is a typing over every level order. Negative example: the map of heads that
 sends every level constant to the least level does not reflect the order of universes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.GSLT.Causality.ResourceReads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.GSLT.Causality.ResourceReads
 
 /-!
 # Realized constraint firings in the existing resource semantics
@@ -17,6 +19,8 @@ a theorem about linear connection proof objects, concurrency, or a native
 runtime. Atomic take-and-republish keeps the sequential firing observation;
 it does not assert preservation of concurrent independence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

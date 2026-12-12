@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.TypedEqualityEmbedding
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.TypedEqualityEmbedding
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
 
 /-!
 # The simple fragment of the executable dependent package
@@ -8,6 +10,9 @@ The actual package's own head rules instantiate the generic fragment theorem.
 Translated simple terms are native `Typed objectRules` terms and inherit the
 package's normalization theorem. There is no separate simple-type authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

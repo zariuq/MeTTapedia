@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
 
 /-!
 # First-order rule substitution preserves the declared object carrier
@@ -7,6 +9,9 @@ The theorem transports a schema in its authored variable context to an
 arbitrary typed caller context. The actual captured values provide both
 sorting and representation evidence, including any binders inside values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

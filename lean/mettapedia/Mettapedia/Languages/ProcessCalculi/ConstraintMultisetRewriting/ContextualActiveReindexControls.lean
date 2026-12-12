@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-!
 # Finite roster transport moves arities as well as arbitrary identities
@@ -9,6 +11,8 @@ nullary declaration stays fixed. The actual model and its four-node roster
 potential survive the transport. Reusing the old declaration at the new name
 would give the wrong parameter context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

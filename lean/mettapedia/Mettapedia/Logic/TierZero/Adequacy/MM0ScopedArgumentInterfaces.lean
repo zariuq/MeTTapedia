@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualPatterns
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualScopeBodies
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualPatterns
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualScopeBodies
 
 /-!
 # MM0 formal dependencies become actual contextual argument interfaces
@@ -14,6 +16,8 @@ Exactness is proved against MM0's complete occurrence-independence judgment.
 Definition-body free-variable admission is a separate binder-sensitive judgment
 and is not replaced by this theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

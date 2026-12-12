@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Correspondences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Correspondences
 
 /-!
 # Rules that are consumed when they fire and write themselves back
@@ -30,6 +32,9 @@ program, as the step of `Q` does on the rows and the knowledge.
   with the program's result on the rows and the knowledge. The correspondence is of transitions,
   not of firings counted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,9 +90,9 @@ theorem mk_congr {T : State Tm O} {r₁ r₂ : Finset R} {h₁ h₂ : R → Held
 variable (X : Frames Tm Hom) {E : Extensions.{uO, uH, uE} Hom} {P' Q : Program Tm}
   {rules : Finset R} {code : R → Rule Tm}
 
-/-- **A firing, as a firing of a program** that contains the rule it fires. -/
+/-- **A firing, as a firing of a program** at a site of the rule it fires. -/
 def toProgram {s : State Tm O} (f : RFiring O R E (codes zoneOf) (consuming zoneOf s rules code))
-    (member : (consuming zoneOf s rules code).codeOf f.use ∈ P') : Firing O E P' s.frame :=
+    (member : P'.Occurrences ((consuming zoneOf s rules code).codeOf f.use)) : Firing O E P' s.frame :=
   ⟨(consuming zoneOf s rules code).codeOf f.use, member, f.ext, f.opening, f.selection, f.seen⟩
 
 section Agreement
@@ -136,7 +141,7 @@ variable [DecidableEq O]
 
 /-- **Admission agrees**: a firing is admitted exactly when its firing of the program is admitted,
 it uses a held occurrence, and it makes one new rule identity and nothing else. -/
-theorem admits_iff (member : (consuming zoneOf s rules code).codeOf f.use ∈ P') :
+theorem admits_iff (member : P'.Occurrences ((consuming zoneOf s rules code).codeOf f.use)) :
     f.Admits X (∅ : Set (Rule Tm)) ↔ (toProgram f member).Admits X s ∧
       ∃ ρ ρ', f.use = Use.held ρ ∧ ρ ∈ rules ∧ f.madeRules = [ρ'] ∧ ρ' ∉ rules ∧
         f.installed = [] ∧ f.removedRules = [] ∧ f.published = [] := by
@@ -155,7 +160,7 @@ variable [DecidableEq R]
 
 /-- **The result agrees**: the program's result, the used occurrence replaced by the new one under
 the same rule. -/
-theorem result_consuming (member : (consuming zoneOf s rules code).codeOf f.use ∈ P') {ρ ρ' : R}
+theorem result_consuming (member : P'.Occurrences ((consuming zoneOf s rules code).codeOf f.use)) {ρ ρ' : R}
     (use : f.use = Use.held ρ) (made : f.madeRules = [ρ']) (noInstalled : f.installed = [])
     (noRemoved : f.removedRules = []) (noPublished : f.published = []) :
     f.result X = consuming zoneOf ((toProgram f member).result X s) (insert ρ' (rules.erase ρ))
@@ -215,7 +220,7 @@ theorem lift_admits {s : State Tm O} (g : Firing O E P' s.frame) (admitted : g.A
   subst isRule
   let f : RFiring O R E (codes zoneOf) (consuming zoneOf s rules code) :=
     ⟨Use.held ρ, ext, opening, selection, seen, [ρ'], [], [], []⟩
-  have member : (consuming zoneOf s rules code).codeOf f.use ∈ P' := inP
+  let member : P'.Occurrences ((consuming zoneOf s rules code).codeOf f.use) := inP
   have same : toProgram f member = ⟨code ρ, inP, ext, opening, selection, seen⟩ := rfl
   refine ⟨f, (admits_iff X f member).mpr ⟨?_, ρ, ρ', rfl, held, rfl, new, rfl, rfl, rfl⟩, ?_⟩
   · rw [same]
@@ -259,9 +264,11 @@ theorem consumed_closed (offers : Offers Q rules code) {s : State Tm O}
   have shapes : f.RuleShapes (∅ : Set (Rule Tm)) := admitted.1.2.2
   obtain ⟨ρ, ρ', use, held, made, new, noInstalled, noRemoved, noPublished⟩ :=
     (ruleShapes_iff f).mp shapes
-  have member : (consuming zoneOf s rules code).codeOf f.use ∈ Q := by
+  have inQ : (consuming zoneOf s rules code).codeOf f.use ∈ Q := by
     rw [use]
     exact (offers _).mpr ⟨ρ, held, rfl⟩
+  obtain ⟨i, atI⟩ := inQ
+  let member : Q.Occurrences ((consuming zoneOf s rules code).codeOf f.use) := ⟨i, atI⟩
   obtain ⟨programAdmitted, -⟩ := (admits_iff X f member).mp admitted
   exact ⟨(toProgram f member).result X s, ρ, ρ', held, new,
     result_consuming X f member use made noInstalled noRemoved noPublished,
@@ -320,18 +327,23 @@ theorem consumed_reachable_iff [Infinite R] (offers : Offers Q rules code) (s : 
 variable (R E) in
 /-- **Held persistently, or consumed and written back: the same properties of the rows and the
 knowledge are reached.** -/
-theorem persistent_iff_consumed [Infinite R] (offers : Offers Q rules code) (zone : R → Z)
+theorem persistent_iff_consumed [Infinite R] {Q : Program.{uO, uT, max uO uT} Tm} (offers : Offers Q rules code)
+    (zone : R → Z)
     (s : State Tm O) (φ : State Tm O → Prop) :
     (∃ u : RState Tm O R (Rule Tm) Z,
         (theoryOf (RState Tm O R (Rule Tm) Z)
-          (Succ (rstep X O R E (ofRules Z) (∅ : Program Tm)).toStep)).MultiStep
+          (Succ (rstep X O R E (ofRules Z) (∅ : Set (Rule Tm))).toStep)).MultiStep
           (holding s rules code zone) u ∧ φ u.toState) ↔
       ∃ u : RState Tm O R (Rule Tm) Z,
         (theoryOf (RState Tm O R (Rule Tm) Z)
           (Succ (rstep X O R E (codes zoneOf) (∅ : Set (Rule Tm))).toStep)).MultiStep
           (consuming zoneOf s rules code) u ∧ φ u.toState := by
   have persistent := program_reachable_iff R X E (P := (∅ : Program Tm)) offers zone s φ
-  rw [Set.empty_union] at persistent
+  rw [Program.support_empty] at persistent
+  have same : Succ (step X O E ((∅ : Program Tm) + Q)).toStep = Succ (step X O E Q).toStep :=
+    funext fun s => funext fun t =>
+      propext (transition_iff_of_support (X := X) (O := O) (E := E) (by simp) s t)
+  rw [same] at persistent
   exact persistent.symm.trans (consumed_reachable_iff R X E offers s φ)
 
 end Transitions
@@ -365,13 +377,13 @@ theorem offers_one : Offers one ({0} : Finset ℕ) (fun _ => link (c 1) (c 2)) :
   intro r
   constructor
   · intro inside
-    have same : r = link (c 1) (c 2) := inside
+    have same : r = link (c 1) (c 2) := Program.mem_singleton.mp inside
     exact ⟨0, Finset.mem_singleton_self 0, same.symm⟩
   · rintro ⟨_, -, rfl⟩
-    exact (Set.mem_singleton (link (c 1) (c 2)) : link (c 1) (c 2) ∈ one)
+    exact ⟨PUnit.unit, rfl⟩
 
 /-- **The program fires at the token.** -/
-theorem program_fires : (tokenFiring (P := one) 2 rfl).Admits X Examples.tokenState :=
+theorem program_fires : (tokenFiring (P := one) 2 ⟨PUnit.unit, rfl⟩).Admits X Examples.tokenState :=
   token_admitted 2 _
 
 /-- **Control**: with one rule identity, which is held, the store admits no firing, though the
@@ -389,10 +401,10 @@ theorem store_fires :
       Succ (rstep X ℕ ℕ E (codes (fun _ : Rule Tm => ())) (∅ : Set (Rule Tm))).toStep
         (consuming (fun _ : Rule Tm => ()) Examples.tokenState {0} (fun _ => link (c 1) (c 2)))
         (consuming (fun _ : Rule Tm => ())
-          ((tokenFiring (P := one) 2 rfl).result X Examples.tokenState)
+          ((tokenFiring (P := one) 2 ⟨PUnit.unit, rfl⟩).result X Examples.tokenState)
           (insert ρ' (({0} : Finset ℕ).erase ρ))
           (Function.update (fun _ => link (c 1) (c 2)) ρ' (link (c 1) (c 2)))) :=
-  consumed_lift ℕ X E offers_one ⟨tokenFiring 2 rfl, program_fires, rfl⟩
+  consumed_lift ℕ X E offers_one ⟨tokenFiring 2 ⟨PUnit.unit, rfl⟩, program_fires, rfl⟩
 
 /-- **The new identity is free data of a firing**: two admitted firings of the store over the one
 firing of the program, with the program's result on the rows and the knowledge, that hold the link
@@ -405,10 +417,10 @@ theorem new_identity_free :
         (f₁.result X).toState = (f₂.result X).toState ∧
           (f₁.result X).rules ≠ (f₂.result X).rules := by
   obtain ⟨f₁, admitted₁, result₁⟩ := lift_admits X (zoneOf := fun _ : Rule Tm => ())
-    (rules := {0}) (code := fun _ => link (c 1) (c 2)) (tokenFiring (P := one) 2 rfl)
+    (rules := {0}) (code := fun _ => link (c 1) (c 2)) (tokenFiring (P := one) 2 ⟨PUnit.unit, rfl⟩)
     program_fires (ρ := 0) (ρ' := 1) (Finset.mem_singleton_self 0) rfl (by decide)
   obtain ⟨f₂, admitted₂, result₂⟩ := lift_admits X (zoneOf := fun _ : Rule Tm => ())
-    (rules := {0}) (code := fun _ => link (c 1) (c 2)) (tokenFiring (P := one) 2 rfl)
+    (rules := {0}) (code := fun _ => link (c 1) (c 2)) (tokenFiring (P := one) 2 ⟨PUnit.unit, rfl⟩)
     program_fires (ρ := 0) (ρ' := 2) (Finset.mem_singleton_self 0) rfl (by decide)
   have rules₁ : (f₁.result X).rules = insert 1 (({0} : Finset ℕ).erase 0) :=
     congrArg RState.rules result₁

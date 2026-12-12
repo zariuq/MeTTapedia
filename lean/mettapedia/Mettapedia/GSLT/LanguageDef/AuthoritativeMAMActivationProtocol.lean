@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.ScopedAuthoritativeSlotCompilation
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.ScopedAuthoritativeSlotCompilation
 
 /-!
 # Semantic activation protocol for the MeTTa abstract machine
@@ -15,6 +17,8 @@ the activation.  The ordered continuation compiler is proved to preserve the
 source occurrence list exactly, so order, multiplicity, and duplicate
 occurrences survive activation and escape.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.AuthoritativeMAMActivationProtocol
 

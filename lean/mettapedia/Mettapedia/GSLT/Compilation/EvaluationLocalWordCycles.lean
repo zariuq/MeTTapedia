@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordControls
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
-import Mettapedia.GSLT.Control.LocalStrategyCycles
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalWordControls
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
+public import Mettapedia.GSLT.Control.LocalStrategyCycles
+public meta import Mettapedia.GSLT.Control.LocalStrategyCycles
 
 /-! # Forced infinite computations on the seven authored lambda machines -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Divergence
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -33,7 +41,7 @@ def certificates : List Certificate := [
   ⟨"Applicative",19,.entersCycle 5⟩,⟨"Normal",5,.returns 6⟩,⟨"HybridNormal",9,.returns 8⟩,
   ⟨"HybridApplicative",15,.entersCycle 3⟩]
 
-private def checkArgument (p : Program) (c : Certificate) : Bool :=
+def checkArgument (p : Program) (c : Certificate) : Bool :=
   match c.argument with
   | .entersCycle n => reachesCycle p.interface c.key discarded n c.period
   | .returns n => Control.LocalStrategy.returnedAt p.interface c.key discarded n == some (Pattern.fvar "a")

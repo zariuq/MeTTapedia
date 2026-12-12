@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.NaturalClosure
+module
+
+public import Mettapedia.Logic.HOL.NaturalClosure
 
 /-!
 # Closure-premised induction over admitted Henkin predicates
@@ -8,6 +10,8 @@ Term closure therefore admits it whenever zero, successor and the property
 are admitted; full function domains are unnecessary. This is the guarded
 induction statement, distinct from ordinary closure elimination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

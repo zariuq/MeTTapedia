@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsConstructorFrontier
-import Lean.Util.CollectAxioms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsConstructorFrontier
+public import Lean.Util.CollectAxioms
 
 /-! Strict declaration-origin qualification of constructor frontier filtering. -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -23,11 +27,14 @@ run_cmd do
     unless environment.header.moduleNames[index.toNat]! == origin do continue
     if name.toString.contains "_wanted" then throwError "Wishlist declaration: {name}"
     if info.isUnsafe || info.isPartial then throwError "Unsafe or partial declaration: {name}"
-    if let .axiomInfo _ := info then throwError "Added axiom: {name}"
+    -- Imported theorems arrive without their proofs, as axioms; a real axiom is its own axiom.
+    if let .axiomInfo _ := info then
+      if (← collectAxioms name).contains name then
+        throwError "Added axiom: {name}"
     for dependency in ← collectAxioms name do
       unless allowed.contains dependency do throwError "Unexpected axiom {dependency} in {name}"
     declarations := declarations + 1
-    if let .thmInfo _ := info then
+    if info matches .thmInfo _ || info matches .axiomInfo _ then
       theorems := theorems + 1
       if name.toString.contains ".Controls." then controls := controls + 1
   let anchors := ([`substitute_head, `candidate_of_new_read, `candidate_of_hot,
@@ -37,8 +44,9 @@ run_cmd do
       `Controls.changed_subtree_keeps_constructor] : List Name).map
     (fun suffix => root ++ `KernelRounds.ConstructorFrontier ++ suffix)
   for anchor in anchors do
-    let some (.thmInfo _) := environment.find? anchor
-      | throwError "Missing constructor frontier theorem: {anchor}"
+    match environment.find? anchor with
+    | some (.thmInfo _) | some (.axiomInfo _) => pure ()
+    | _ => throwError "Missing constructor frontier theorem: {anchor}"
   unless declarations > 0 && theorems ≥ 12 && controls ≥ 5 do
     throwError "Incomplete constructor frontier qualification"
   logInfo m!"Constructor frontier audit: {declarations} safe declarations; {theorems} theorem constants; {controls} controls; {anchors.length} anchors; only the three standard Lean axioms"

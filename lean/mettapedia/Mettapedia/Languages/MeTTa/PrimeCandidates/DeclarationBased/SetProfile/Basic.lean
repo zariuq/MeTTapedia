@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.TheoremDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.TheoremDefinitions
+import all Init.Prelude
 
 /-!
 # The Prime `set:` proof language and its native proofs
@@ -38,6 +41,9 @@ This module is that profile, in the calculus the kernel checks:
   `λr. λh. h r` and typed at the proof family of `∀r. Falsum → r` in the chart
   with the rule (`exFalso_typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

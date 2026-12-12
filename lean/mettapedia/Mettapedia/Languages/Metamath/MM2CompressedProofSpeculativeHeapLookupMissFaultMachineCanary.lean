@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultLookupCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultLookupCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultLookupCanary
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

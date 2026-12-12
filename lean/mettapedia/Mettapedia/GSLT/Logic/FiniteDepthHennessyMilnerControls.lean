@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerCharacteristic
-import Mettapedia.GSLT.Logic.HennessyMilnerBehavioralCoverControls
+module
+
+public import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerCharacteristic
+public import Mettapedia.GSLT.Logic.HennessyMilnerBehavioralCoverControls
 
 /-!
 # Infinite branching and the actual-label boundary
@@ -14,6 +16,8 @@ exactly the finite prefixes. Every finitary formula agrees at the roots,
 yet two-round matching fails. The shared finite alternatives are retained,
 so negation does not create a spurious one-sided comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.PLN.WorldModel.WMHypercubeClassification
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.PLN.WorldModel.WMHypercubeClassification
 
 /-!
 # GSLT Weight Map = WM Extract Bridge
@@ -45,6 +47,8 @@ simulation on the corresponding world models.
 - `OSLF/Framework/HypercubeGSLTFunctor.lean` — forward transport theorem
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.WeightMapBridge
 

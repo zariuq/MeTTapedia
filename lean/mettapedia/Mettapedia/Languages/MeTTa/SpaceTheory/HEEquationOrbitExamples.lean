@@ -1,8 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationOrbitPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationOrbitPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationOrbitPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationEntry
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationEntry
 
 /-!
 # Run both sharing choices through the HE machine
@@ -11,6 +20,9 @@ The source permits the two equations to choose the same fresh variable, or diffe
 Their bodies run on the common machine with the same start state and rule list. An earlier
 observation is part of the retained name interface, even when this query cannot see it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,18 +44,18 @@ open HELookupBatchCode (Compiled compileKnown)
 open HESnapshotExamples (World env code)
 open Rows (answers matcher)
 
-private def initial : World :=
+def initial : World :=
   (fun inside => if inside then
     [.expression [.symbol "=", .symbol "a", .var "x"],
      .expression [.symbol "=", .symbol "a", .var "y"]] else [], [])
 
-private def query : Input := ⟨[], [], .symbol "a", Frame.empty⟩
+def query : Input := ⟨[], [], .symbol "a", Frame.empty⟩
 private def lookup : Request := .invoke query (.raw none)
-private def exposed : Result := (.var "earlier", query.frame)
-private def previous : List String := HEWorldStepRenaming.TraceExtension.traceNames [[exposed]]
-private abbrev Batches := List (Batch (env.view initial true) query (.raw none))
+def exposed : Result := (.var "earlier", query.frame)
+def previous : List String := HEWorldStepRenaming.TraceExtension.traceNames [[exposed]]
+abbrev Batches := List (Batch (env.view initial true) query (.raw none))
 
-private def checked (fuel : Nat) : Option Batches :=
+def checked (fuel : Nat) : Option Batches :=
   compile (env.view initial true) query (.raw none) previous fuel
 
 theorem exhausted_cannot_claim_no_match : (checked 0).isNone = true := by
@@ -106,7 +118,7 @@ private def certificate (program : Compiled code env .unmarked) : Bool :=
 #guard ((prepare "earlier" "earlier").map certificate) == some true
 #guard ((prepare "earlier" "y").map certificate) == some true
 
-private def liveInput : Input := { query with live := [.var "earlier"] }
+def liveInput : Input := { query with live := [.var "earlier"] }
 
 theorem a_live_name_cannot_be_captured (batch : Batch (env.view initial true) liveInput (.raw none)) :
     ∀ work ∈ batch.val, work.body ≠ .var "earlier" := by

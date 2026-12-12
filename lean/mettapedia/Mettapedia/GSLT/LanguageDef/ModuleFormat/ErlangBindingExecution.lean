@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-! General argument binding and lexical lookup paths through the actual
 authored Erlang structural rules. These laws do not execute a reference
 interpreter to supply target steps. Complete instruction/service agreement
 remains a separate qualification obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

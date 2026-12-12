@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeterminism
 
 /-!
 # Numbered JSON envelopes and their source-node readback
@@ -9,6 +11,9 @@ rows, order and multiplicity are retained. The result joins a licensed source
 cache to the original numbered JSON record, rather than merely to its body.
 It does not establish file-byte identity or accept a source proof command.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

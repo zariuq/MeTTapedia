@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicSignatureCodec
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicFundingReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicSignatureCodec
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicFundingReadout
 
 /-!
 # Complete source stacks in the rho metabolic protocol
@@ -11,6 +13,9 @@ protocol session carries one located source stack; source location and receipt
 remain separate from the session's declared target channel. This is not a
 translation of arbitrary cost terms or contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

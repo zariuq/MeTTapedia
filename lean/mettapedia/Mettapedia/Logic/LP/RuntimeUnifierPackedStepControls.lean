@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.RuntimeUnifierPackedStep
-import Mettapedia.Logic.LP.RuntimePackedAcyclic
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Logic.LP.RuntimeUnifierPackedStep
+public import Mettapedia.Logic.LP.RuntimePackedAcyclic
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Source unifier runs across a hole in the heap
@@ -10,6 +12,9 @@ binds the younger free variable, then disagrees on a constant and
 restores the previous cell. A separate corrupt variable cycle shows
 why a fuel-exhaustion address is not an invariant of graph packing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -24,7 +29,7 @@ open RuntimeUnifierPackedStep (Ready packed_run_from_ready)
 open RuntimePackedDeref (NoVariableCycles VariableEdge packHeap_full_width moveRead)
 open RuntimeMemoryPacking (packMemory packHeap packHeap_read)
 
-private abbrev sig : LPSignature.{0,0,0,0} := ⟨Nat,Nat,Unit,fun _ => 1,Unit,fun _ => 1⟩
+abbrev sig : LPSignature.{0,0,0,0} := ⟨Nat,Nat,Unit,fun _ => 1,Unit,fun _ => 1⟩
 
 private theorem no_cycles_without_links (heap : Heap sig) (empty : ∀ a b, ¬VariableEdge heap a b) :
     NoVariableCycles heap := by
@@ -32,11 +37,11 @@ private theorem no_cycles_without_links (heap : Heap sig) (empty : ∀ a b, ¬Va
   obtain ⟨target,first,_⟩ := Relation.TransGen.head'_iff.mp cycle
   exact empty start target first
 
-private def cycleHeap : Heap sig := #[.app () #[2],.const 99,.app () #[0]]
-private def cycleMemory : Memory sig := ⟨cycleHeap,#[]⟩
-private def cycleKept : Finset Nat := {0,2}
-private def rational : Configuration sig := ⟨cycleMemory,[(0,2)],[],0,.compare⟩
-private def afterExpansion : Configuration sig := {rational with agenda := [(2,0)],visited := [(0,2)]}
+def cycleHeap : Heap sig := #[.app () #[2],.const 99,.app () #[0]]
+def cycleMemory : Memory sig := ⟨cycleHeap,#[]⟩
+def cycleKept : Finset Nat := {0,2}
+def rational : Configuration sig := ⟨cycleMemory,[(0,2)],[],0,.compare⟩
+def afterExpansion : Configuration sig := {rational with agenda := [(2,0)],visited := [(0,2)]}
 
 private theorem rational_ready : Ready cycleKept rational := by
   refine ⟨⟨?_,?_⟩,?_,?_,?_,?_⟩
@@ -99,12 +104,12 @@ theorem a_rational_comparison_keeps_its_visited_pair_and_finishes :
   · rw [packed_run_from_ready cycleKept 3 _ rational_supported,finished]
     rfl
 
-private def bindingMemory : Memory sig := ⟨#[.var 10 none,.const 99,.var 20 none,.const 5,.const 6],#[]⟩
-private def boundMemory : Memory sig :=
+def bindingMemory : Memory sig := ⟨#[.var 10 none,.const 99,.var 20 none,.const 5,.const 6],#[]⟩
+def boundMemory : Memory sig :=
   ⟨#[.var 10 none,.const 99,.var 20 (some 0),.const 5,.const 6],#[⟨2,.var 20 none⟩]⟩
-private def bindingKept : Finset Nat := {0,2,3,4}
-private def attempt : Configuration sig := ⟨bindingMemory,[(0,2),(3,4)],[],0,.compare⟩
-private def afterBinding : Configuration sig := {attempt with memory := boundMemory,agenda := [(3,4)]}
+def bindingKept : Finset Nat := {0,2,3,4}
+def attempt : Configuration sig := ⟨bindingMemory,[(0,2),(3,4)],[],0,.compare⟩
+def afterBinding : Configuration sig := {attempt with memory := boundMemory,agenda := [(3,4)]}
 
 private theorem attempt_ready : Ready bindingKept attempt := by
   refine ⟨⟨?_,?_⟩,?_,?_,?_,?_⟩
@@ -158,7 +163,7 @@ theorem bind_then_mismatch_undoes_the_moved_write :
   · rw [packed_run_from_ready bindingKept 4 _ attempt_supported,sourceFail]
     rfl
 
-private def malformed : Heap sig := #[.var 10 (some 2),.const 99,.var 20 (some 0)]
+def malformed : Heap sig := #[.var 10 (some 2),.const 99,.var 20 (some 0)]
 
 theorem a_corrupt_cycle_does_not_keep_its_budget_witness :
     malformed.deref 0 = .ok (.variableCycle 0) ∧

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
 
 /-!
 # A read as one firing at the call answers the same under every consumer
@@ -27,6 +29,8 @@ with `transform`.
 Not here: the same for takes (a take is validated at its firing by definition), and the
 library's text (this is about the model).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -223,7 +227,7 @@ private theorem grounded_rows : ∀ value ∈ [one, two], isGroundAtom value = t
   simp only [List.mem_cons, List.not_mem_nil, or_false] at found
   rcases found with rfl | rfl <;> decide
 
-private def dropDelivered (value : Atom) (store : Store) : Store :=
+def dropDelivered (value : Atom) (store : Store) : Store :=
   store.filter fun row => row != .expression [.symbol "n", value]
 
 /-- Real writes are allowed by the preserving-consumer law. In this

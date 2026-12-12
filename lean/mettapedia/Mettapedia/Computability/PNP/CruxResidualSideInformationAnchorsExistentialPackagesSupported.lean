@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesCore
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesCore
 
 /-!
 # PNP residual-side-information anchors: supported existential packages
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentia
 This module records the exact supported-obstruction-package boundaries for
 existential positive-advantage and strict-half residual repair.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

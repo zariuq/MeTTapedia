@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.Presentation
+module
+
+public import Mettapedia.GSLT.Dedukti.Presentation
 
 /-!
 # Structural theory morphisms: interpreting constants by closed terms
@@ -29,6 +31,8 @@ Interpretations compose, and so do both obligations
 (`Interpretation.comp`, `Interpretation.Respects.comp`,
 `Interpretation.Typed.comp`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

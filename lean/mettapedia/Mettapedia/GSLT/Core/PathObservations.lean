@@ -1,6 +1,10 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-! Ordered observations of the edges of a path. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,7 +39,7 @@ theorem observations_comp
   | nil => simp [Path.comp]
   | cons past edge ih => simp [Path.comp, ih, List.append_assoc]
 
-private def observationsWithSuffix
+def observationsWithSuffix
     (observe : ∀ {source target : V}, (source ⟶ target) → List A)
     {source : V} : {target : V} → Path source target → List A → List A
   | _, .nil, suffix => suffix
@@ -50,7 +54,7 @@ private theorem observationsWithSuffix_eq
   | cons past edge ih =>
       simp only [observationsWithSuffix, observations_cons, ih, List.append_assoc]
 
-private def collectObservations
+def collectObservations
     (observe : ∀ {source target : V}, (source ⟶ target) → List A)
     {source target : V} (path : Path source target) : List A :=
   observationsWithSuffix observe path []

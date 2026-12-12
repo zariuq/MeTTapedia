@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingModel
-import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingModel
+public import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
 
 /-!
 # Interpreting terms with metavariables by natural families of elements
@@ -16,6 +18,8 @@ arguments.
 The interpretation of a term is the existing fold into this algebra, so the
 substitution lemma is the existing `interpret_bind`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

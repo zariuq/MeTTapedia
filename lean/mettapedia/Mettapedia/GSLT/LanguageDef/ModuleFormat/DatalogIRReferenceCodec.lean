@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPrimitiveRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPrimitiveRows
 
 /-! Expansion of the physical reference pool recovers semantic IR data.
 The dictionary is the one emitted by executable preparation. No source
 characters or alternate runtime representation are introduced here. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

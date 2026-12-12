@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoLeastPartners
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoLeastPartners
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+
+@[expose] public section
 
 /-!
 # Controls: ρ's least partners and their schemas
@@ -97,3 +101,5 @@ theorem waiting_not_semiSaturated_inert :
   fun bisimilar => waitingInput_not_partner_bisimilar_nil ((semiSaturated_iff_partnerBisimilar _ _).mp bisimilar)
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.Rho.LeastPartners.Controls
+
+end

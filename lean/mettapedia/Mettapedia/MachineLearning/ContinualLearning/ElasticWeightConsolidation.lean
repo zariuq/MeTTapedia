@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.FisherRetentionBridge
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.FisherRetentionBridge
 
 /-!
 # Elastic-weight consolidation as additive information
@@ -19,6 +21,8 @@ The Fisher/Laplace interpretation is local.  Zero precision provides no
 retention force, and negative "precision" ceases to be a penalty; both
 boundaries are recorded explicitly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

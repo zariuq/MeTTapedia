@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestHeaderSnapshot
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestHeaderSnapshot
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1000000

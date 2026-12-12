@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Supervaluation
-import Mettapedia.GSLT.Control.DispatchControls
+module
+
+public import Mettapedia.Logic.Supervaluation
+public import Mettapedia.GSLT.Control.DispatchControls
 
 /-!
 # First-match dispatch over a partial answer oracle
@@ -23,6 +25,8 @@ question `q` has no answer yet. A completion is a total oracle keeping every ans
     unknown binding is not asked, which is exact only where the waiting premise is visible in the outcome. When the
     dependent premise answers no to every question it could ask, it is not (`dependent_invisible`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

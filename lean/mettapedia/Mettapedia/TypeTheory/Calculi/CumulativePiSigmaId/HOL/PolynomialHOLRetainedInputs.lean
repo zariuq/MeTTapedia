@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedCompilation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedCompilation
 
 /-!
 # Retained proof plans at their actual compiler inputs
@@ -8,6 +10,9 @@ keeps its original source reconstruction and premise positions. Its child input
 action supplies the actual compiler substitutions; no flattening of object and
 proof binders is selected. Trees and filling are the existing polynomial Free.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

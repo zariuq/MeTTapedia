@@ -1,6 +1,10 @@
-import Mettapedia.Algorithms.CertifiedLogarithm
+module
+
+public import Mettapedia.Algorithms.CertifiedLogarithm
 
 /-! # Certified rational enclosures of finite logarithmic objectives -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.CertifiedLogScore
 

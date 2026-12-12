@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
-import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
+public import Mathlib.Data.List.Basic
 
 /-!
 # FIFO refinement for the authored BNF reachability transformation
@@ -13,6 +15,9 @@ rotation and accumulator rules from the live authored presentation.
 These are queue refinement and source-instantiation theorems, not a theorem
 about the entire generated PeTTa evaluator or its resource behavior.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReachableQueue
 

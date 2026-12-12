@@ -1,13 +1,15 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Attention
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.OnlineRegret
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.AdapterReachability
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.DerivedCadence
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.BeliefInstantiation
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Consolidation
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Certificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Attention
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.OnlineRegret
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.AdapterReachability
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.DerivedCadence
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.BeliefInstantiation
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Consolidation
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Certificate
 
 /-!
 # Two-timescale adaptation
@@ -20,3 +22,5 @@ deadlines, cadence derived from counted updates and evidence loss, evidence
 de-duplication, update ordering, retention, and the boundary where weight
 updates are unnecessary.
 -/
+
+@[expose] public section

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILCoherentCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILCoherentCompilation
 
 /-!
 # Occurrence-preserving GSLT-IL compilation cells
@@ -22,6 +24,9 @@ The separating canary proves why the extra layer is necessary: two distinct
 authored occurrences induce distinct compilation cells even though their
 proposition-valued retained wire steps are equal.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.OccurrenceCells
 
@@ -286,46 +291,46 @@ end OccurrenceCompilation
 
 namespace DuplicateOccurrenceCanary
 
-private def atom (name : String) : Pattern := .apply name []
-private def space := atom "space"
-private def input := atom "input"
-private def output := atom "output"
+def atom (name : String) : Pattern := .apply name []
+def space := atom "space"
+def input := atom "input"
+def output := atom "output"
 
-private def firstRule : SpaceRule :=
+def firstRule : SpaceRule :=
   { occurrence := atom "first-occurrence"
     space := space
     source := input
     target := output }
 
-private def secondRule : SpaceRule :=
+def secondRule : SpaceRule :=
   { occurrence := atom "second-occurrence"
     space := space
     source := input
     target := output }
 
-private def program : Program :=
+def program : Program :=
   { spaceRules := [firstRule, secondRule]
     routes := []
     routeRules := [] }
 
-private def firstEvent : ProgramEvent program
+def firstEvent : ProgramEvent program
     (inSpace space input) (inSpace space output) :=
   .inSpace firstRule (by simp [program])
 
-private def secondEvent : ProgramEvent program
+def secondEvent : ProgramEvent program
     (inSpace space input) (inSpace space output) :=
   .inSpace secondRule (by simp [program])
 
-private abbrev sourceBoundary : Boundary :=
+abbrev sourceBoundary : Boundary :=
   (inSpace space input, (WireCell.ofEvent firstEvent).sourceIR)
 
-private abbrev targetBoundary : Boundary :=
+abbrev targetBoundary : Boundary :=
   (inSpace space output, (WireCell.ofEvent firstEvent).targetIR)
 
-private def firstCell : OccurrenceWireCell program sourceBoundary targetBoundary :=
+def firstCell : OccurrenceWireCell program sourceBoundary targetBoundary :=
   OccurrenceWireCell.ofEvent firstEvent
 
-private def secondCell : OccurrenceWireCell program sourceBoundary targetBoundary :=
+def secondCell : OccurrenceWireCell program sourceBoundary targetBoundary :=
   OccurrenceWireCell.ofEvent secondEvent
 
 /-- Distinct authored occurrences remain distinct compilation cells. -/

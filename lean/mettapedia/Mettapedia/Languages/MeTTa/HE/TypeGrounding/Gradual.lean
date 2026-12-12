@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Fragment
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
-import Mettapedia.Logic.TheoryModel.Consistency
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Fragment
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
+public import Mettapedia.Logic.TheoryModel.Consistency
 
 /-!
 # `%Undefined%` as the unknown type of Abstracting Gradual Typing
@@ -34,6 +36,9 @@ transitive (`agt_not_transitive`).
 Runtime matcher comparisons consume these source laws in downstream
 implementation studies. They are not premises of this semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding.Gradual
 
@@ -583,8 +588,8 @@ theorem gradual_wildcards_consistent {type : Atom}
     (consistent_pair_iff _).mpr ⟨static, Or.inl ⟨rfl, concrete.static⟩, Or.inr concrete⟩,
     (consistent_pair_iff _).mpr ⟨static, Or.inr concrete, Or.inl ⟨rfl, concrete.static⟩⟩⟩
 
-private def number : Atom := .symbol "Number"
-private def string : Atom := .symbol "String"
+def number : Atom := .symbol "Number"
+def string : Atom := .symbol "String"
 
 /-- AGT consistency is not transitive: `Number ~ ?` and `? ~ String`, yet
 `Number ≁ String`. -/

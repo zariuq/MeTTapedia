@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryAlignedRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
 
 /-!
 # Reached-root cells of the non-boundary plan-stop residual
@@ -69,6 +71,9 @@ form* — and a whole `canonicalizeByDepths` frame with its atoms restored in
 place.  Closing it needs a normal-form/canonical-form bridge that the
 atom/atom producers of `RhoStaticPlanBoundaryRestoration` do not supply.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

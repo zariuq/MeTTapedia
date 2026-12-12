@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PropositionalSlice
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.Logic.HOL.PropositionalSlice
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # A decidable bubble of the HOL fiber: the quantifier-free `bool` fragment
@@ -25,6 +27,8 @@ The decision is for the propositional image only: atoms are propositional
 constants, and no quantifier, base type or equation is in the fragment. It says
 nothing about the full calculus, whose theoremhood is not decidable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

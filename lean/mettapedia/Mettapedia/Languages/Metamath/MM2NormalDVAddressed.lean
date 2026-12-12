@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
-import Mettapedia.Languages.Metamath.MM2NormalAssertionEntryAddressed
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+public import Mettapedia.Languages.Metamath.MM2NormalAssertionEntryAddressed
+import all Mettapedia.Languages.Metamath.MM2Transformation
+
+@[expose] public section
 
 /-!
 # Address-parametric disjoint-variable execution
@@ -1022,7 +1027,7 @@ theorem normalDVLeftNilPhaseAt_inhabits_target_native_type
 
 /-! ## Right-body variable step and caller-DV authority -/
 
-private def normalDVRightVariablePatternAtomsAt : List Atom :=
+def normalDVRightVariablePatternAtomsAt : List Atom :=
   [.expression
       [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
         .var "pc", .var "label", .var "next-hyp-position",
@@ -1086,7 +1091,7 @@ theorem normalDVRightVariablePhaseAt_selects_directive
         callerDVRow])
     (by rfl)
 
-private def normalDVRightVariableSubstitutionAt
+def normalDVRightVariableSubstitutionAt
     (scopeOwner proofOwner proofAddress : Atom)
     (assertionLabel : String) (nextPairPosition pairEnd : Nat)
     (leftVariable rightVariable : String)
@@ -2439,3 +2444,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2NormalDVAddressed
+
+end

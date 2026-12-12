@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalPrediction.ErrorBounds
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.ErrorBounds
 
 /-!
 # Loss-specific decisions and sharp cumulative regret
@@ -14,6 +16,8 @@ The finite analytic certificate yields Hutter's general loss bound
 `R ≤ D + sqrt (4 L D + D²)`, with `L` the optimal cumulative loss. Prefix
 entropy includes its root term: the chain rule sums to `Dₙ - D₀`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

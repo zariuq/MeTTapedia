@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.Substitution
 
 /-!
 # Matching computed on codes
@@ -11,6 +13,9 @@ element in turn (`bagRun`). Each combination is computable on codes when the rea
 the reading (`matchPatternReading_computable`). Plain matching is matching through the identity reading, so it is
 computable on codes too (`matchPattern_computable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

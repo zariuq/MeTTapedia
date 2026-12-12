@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivationScopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivationScopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
 
 /-!
 # Contextual views of selected occurrence uses
@@ -13,6 +15,8 @@ The physical selection is the input index of the prepared views: no read is
 turned into a new physical occurrence. This prepares terms and a scope
 ledger; step admission, guards and theorem provenance are not defined here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

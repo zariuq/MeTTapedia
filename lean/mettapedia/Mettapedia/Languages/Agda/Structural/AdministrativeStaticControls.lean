@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionality
-import Mettapedia.Languages.Agda.Structural.AdministrativeInclusion
-import Mettapedia.Languages.Agda.Structural.SpineStaticControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionality
+public import Mettapedia.Languages.Agda.Structural.AdministrativeInclusion
+public import Mettapedia.Languages.Agda.Structural.SpineStaticControls
 
 /-!
 # Controls for recursive administrative equality
@@ -10,6 +12,9 @@ A variable argument changes to distinct beta-equal terms; a dependent result
 code changes with it. Conditional equality at an unsupported annotation does
 not mint a formation or context derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

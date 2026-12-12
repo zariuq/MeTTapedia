@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.RecurrentParallelMindAgentWave
-import Mettapedia.GSLT.Core.ResourceBackpressureAdmission
+module
+
+public import Mettapedia.CognitiveArchitecture.RecurrentParallelMindAgentWave
+public import Mettapedia.GSLT.Core.ResourceBackpressureAdmission
 
 /-!
 # Backpressure for one recurrent mind-agent cycle
@@ -15,6 +17,9 @@ STI/LTI and trace-native engine cost.  Admission also remains distinct from
 parallel-wave authority: the admitted pair still needs observer-relative
 serializability before it may run concurrently.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

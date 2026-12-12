@@ -1,11 +1,15 @@
-import Mettapedia.Languages.CHR.Operational
-import Mettapedia.Languages.CHR.Admission
+module
+
+public import Mettapedia.Languages.CHR.Operational
+public import Mettapedia.Languages.CHR.Admission
 
 /-! Admitted programs store only declared constraints. Under a program whose
 rule bodies tell only declared constraints, a refined run from declared
 constraints keeps every stored constraint, and every constraint a pending
 goal tells, declared. Admission (`Admission.diagnose`) establishes the
 condition on rule bodies. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

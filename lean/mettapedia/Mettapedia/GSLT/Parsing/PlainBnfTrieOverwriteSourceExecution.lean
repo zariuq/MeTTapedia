@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
 
 /-!
 # Authored sparse-trie overwrite execution
@@ -11,6 +13,9 @@ The only primitive is the existing ground structural scalar disequality.
 The result concerns this selected source/contextual language. It is not a
 generated PeTTa or C execution theorem, nor a whole-worklist theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfTrieOverwriteSourceExecution
 
@@ -534,7 +539,7 @@ theorem insufficient_depth_has_no_partial_value (key : List Scalar) (payload : S
 
 /-- A duplicated actual matching source occurrence produces two answers. The
 singleton theorem depends on the admitted six-row family, not deduplication. -/
-private def duplicateValueLanguage : LanguageDef :=
+def duplicateValueLanguage : LanguageDef :=
   { language with rewrites := language.rewrites ++ (language.rewrites.drop 1).take 1 }
 
 theorem duplicate_matching_occurrence_is_observable (payload : SExpr) :

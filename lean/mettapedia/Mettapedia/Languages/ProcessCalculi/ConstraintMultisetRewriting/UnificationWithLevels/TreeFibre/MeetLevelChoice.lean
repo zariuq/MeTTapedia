@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralGroups
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.LevelChoice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralGroups
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.LevelChoice
 
 /-!
 # Rule choice of the true meet without a level valuation
@@ -12,6 +14,9 @@ only; in the tower that is the order of level expressions at every valuation (`t
   either orientation. Nothing is refuted and no direction is guessed: the store is postponed, with an exact residual.
 * **The reading is the same at every valuation** (`readFlexK_valuation_free`, `meetComparableKB_valuation_free`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSupport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.RootDeterminism
+import all Init.Prelude
 
 /-!
 # Harmless and harmful completion of an actual declared definition
@@ -9,6 +12,9 @@ The old stuck call add one zero ceases to be an answer. Checked footprints
 license the former and reject reuse for the latter. Forged and stale context
 caches are refused independently of the requested name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

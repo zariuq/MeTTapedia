@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Trie Morphisms: Catamorphism
@@ -17,6 +19,8 @@ cached, and side-effecting variants; we formalize stepping (the canonical spec).
 - Meijer, Fokkinga, Paterson (1991): "Bananas, Lenses, Envelopes and Barbed Wire"
 - PathMap crate: `morphisms.rs`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

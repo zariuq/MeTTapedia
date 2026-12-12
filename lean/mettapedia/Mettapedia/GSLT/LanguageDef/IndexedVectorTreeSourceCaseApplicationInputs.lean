@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceWitnessControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceWitnessControls
 
 /-!
 # Retained inputs for the original case applications
@@ -11,6 +13,8 @@ are explicit, independently realized inputs. Neither an All guard nor the
 parent result is assumed; both the All witness and its existential query
 are constructed by retained proof programs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -88,11 +92,12 @@ theorem sound {formula : ClosedFormula Native.Const} (proof : ProofSyntax Native
   Soundness.extDerivation_sound proof.erase (model.functionsRespectEqv_of_fullDomains full)
     (fun _ => trivial) hypotheses_realizable
 
-private def familyMotive (predicate : ClosedTerm Native.Const (Native.E ⇒ .prop)) :
+protected def familyMotive (predicate : ClosedTerm Native.Const (Native.E ⇒ .prop)) :
     ClosedTerm Native.Const (Native.E ⇒ Native.W ⇒ .prop) :=
   .lam (.lam (.app (weaken (weaken predicate)) (.var (.vs .vz))))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs (familyMotive)
 
-private def familyMotive_beta {H : List (ClosedFormula Native.Const)}
+protected def familyMotive_beta {H : List (ClosedFormula Native.Const)}
     (predicate : ClosedTerm Native.Const (Native.E ⇒ .prop))
     (point : ClosedTerm Native.Const Native.E) (evidence : ClosedTerm Native.Const Native.W) :
     ProofSyntax Native.Const H (.eq (.app (.app (familyMotive predicate) point) evidence) (.app predicate point)) := by
@@ -101,6 +106,7 @@ private def familyMotive_beta {H : List (ClosedFormula Native.Const)}
   simp only [instantiate,HOL.subst,Subst.lift,Subst.single,subst_weaken,PredicateFixedPoint.subst_single_weaken]
   rw [← weaken,PredicateFixedPoint.subst_single_weaken]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs (familyMotive_beta)
 
 private theorem familyMotive_beta_free {H : List (ClosedFormula Native.Const)}
     (predicate : ClosedTerm Native.Const (Native.E ⇒ .prop))
@@ -110,12 +116,13 @@ private theorem familyMotive_beta_free {H : List (ClosedFormula Native.Const)}
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   exact CurriedGuardProgramProofs.beta2_free _ _ _
 
-private def motiveOfMember {H : List (ClosedFormula Native.Const)}
+protected def motiveOfMember {H : List (ClosedFormula Native.Const)}
     (predicate : ClosedTerm Native.Const (Native.E ⇒ .prop))
     (point : ClosedTerm Native.Const Native.E) (evidence : ClosedTerm Native.Const Native.W)
     (member : ProofSyntax Native.Const H (.app predicate point)) :
     ProofSyntax Native.Const H (.app (.app (familyMotive predicate) point) evidence) :=
   .impE (.eqPropER (familyMotive_beta predicate point evidence)) member
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs (motiveOfMember)
 
 private theorem motiveOfMember_free {H : List (ClosedFormula Native.Const)}
     (predicate : ClosedTerm Native.Const (Native.E ⇒ .prop))
@@ -146,7 +153,7 @@ def allPredicate (length : ClosedTerm Native.Const Native.N) (vector : ClosedTer
     (NativeVectorComputationRows.GuardedFamily.nil_apply (NativeVectorAll.Reading.operations Native.original Native.selection) family)
   exact .impE (.eqPropEL (.eqApp nilEvidence alignment)) coded
 
-@[irreducible] private def consAll (length : ClosedTerm Native.Const Native.N)
+@[irreducible] protected def consAll (length : ClosedTerm Native.Const Native.N)
     (head : ClosedTerm Native.Const Native.E) (tail : ClosedTerm Native.Const Native.V)
     (headProof : ProofSyntax Native.Const hypotheses (.app (.app motive head) headEvidence))
     (tailProof : ProofSyntax Native.Const hypotheses (.app (allPredicate length tail) nilEvidence)) :
@@ -160,6 +167,7 @@ def allPredicate (length : ClosedTerm Native.Const Native.N) (vector : ClosedTer
     _ (arrays.toSignature.consValue length head tail) (.eqRefl _)
     ((NativeVectorAll.Reading.operations Native.original Native.selection).cons_apply family length head tail)
   exact .impE (.eqPropEL (.eqApp (PredicateSigma.pair Native.pairs headEvidence nilEvidence) alignment)) coded
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs (consAll)
 
 def tailAll : ProofSyntax Native.Const hypotheses (.app (allPredicate one tailVector) tailEvidence) :=
   consAll Native.original.zero zeroBranchValue arrays.nil branchMotive nilAll

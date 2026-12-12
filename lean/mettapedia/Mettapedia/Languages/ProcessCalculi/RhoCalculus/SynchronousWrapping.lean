@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous
-import Mettapedia.GSLT.LanguageDef.ContinuationSignatureInversion
-import Mettapedia.GSLT.LanguageDef.Interaction.CollectionCutShape
-import Mettapedia.GSLT.LanguageDef.Continued.CutShape
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous
+public import Mettapedia.GSLT.LanguageDef.ContinuationSignatureInversion
+public import Mettapedia.GSLT.LanguageDef.Interaction.CollectionCutShape
+public import Mettapedia.GSLT.LanguageDef.Continued.CutShape
 
 /-!
 # The synchronous rho calculus is not wrappable
@@ -20,6 +22,9 @@ continuation signature takes a wrapped process.  The asynchronous calculus
 needs only the first and the third, and the pi calculus, which substitutes
 the carried name without quoting it, needs only the first two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

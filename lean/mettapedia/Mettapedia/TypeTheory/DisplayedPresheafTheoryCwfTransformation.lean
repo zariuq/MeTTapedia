@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwf
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformation
-import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwf
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformation
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
 
 /-!
 # Corrected native CwF transformations induced by theory transformations
@@ -11,6 +13,9 @@ element arrow. The corrected comprehension square identifies that action
 with the total-context action. Naturality in every native display map is
 proved from the cartesian comprehension laws and the base naturality square.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

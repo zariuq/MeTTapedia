@@ -1,6 +1,9 @@
-import Mettapedia.Machines.TIsa.Bytes
-import Mettapedia.Machines.TIsa.Registers
-import Mathlib.Data.List.Pairwise
+module
+
+public import Mettapedia.Machines.TIsa.Bytes
+public import Mettapedia.Machines.TIsa.Registers
+public import Mathlib.Data.List.Pairwise
+import all Init.Data.Repr
 
 /-!+# Native layout data and checked byte footprints
 
@@ -8,6 +11,9 @@ Layouts name disjoint byte ranges inside an enclosing object. The external
 adapter supplies actual C sizes and offsets. Checking this data establishes
 the representation's bounds and separation, independently of native code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

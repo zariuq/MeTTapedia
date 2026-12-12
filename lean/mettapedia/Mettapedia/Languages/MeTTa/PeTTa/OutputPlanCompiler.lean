@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlan
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaStaging
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlan
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaStaging
 
 /-!
 # Structural output-plan compilation
@@ -15,6 +17,8 @@ this admission boundary; they are not assigned empty source meanings. Full
 source/compiler adequacy, typed alternatives, dynamic program updates and
 compiler-local readout remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

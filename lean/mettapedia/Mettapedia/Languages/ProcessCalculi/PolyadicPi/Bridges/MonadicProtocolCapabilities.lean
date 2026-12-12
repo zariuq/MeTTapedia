@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPhaseReflection
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolScopeReflection
-import Mettapedia.OSLF.Syntax.VariableArgumentRecognition
-import Mettapedia.OSLF.Syntax.VariablePosition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPhaseReflection
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolScopeReflection
+public import Mettapedia.OSLF.Syntax.VariableArgumentRecognition
+public import Mettapedia.OSLF.Syntax.VariablePosition
 
 /-!
 # Computed private capabilities of a committed tuple protocol
@@ -17,6 +19,9 @@ rules and strengthening operation. It is not another transition relation.
 Transporting the selected occurrences through arbitrary structural equations
 requires the separate occurrence-provenance comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,7 +135,7 @@ theorem ambient_has_no_private {Γ : Ctx sig} {sort : Srt} (n : Nat)
     (fun _ name => sameVar_prefix_ambient (privatePrefix n) Γ
       (privateVar n i port) name) term
 
-private theorem prefix_inverse_private : ∀ (bs Γ : Ctx sig)
+theorem prefix_inverse_private : ∀ (bs Γ : Ctx sig)
     {sort : Srt} (name : Var bs sort),
     (Strengthener.ofWeakenPrefix sig (Γ := Γ) bs).un sort
       (injPrefix bs name) = none
@@ -171,7 +176,7 @@ theorem placement_term_extend {Γ : Ctx sig} {sort : Srt} (n : Nat) (i : Fin n)
   funext s name
   exact placement_extend n i s name
 
-private def sessionInverse {Γ : Ctx sig} (n : Nat) (i : Fin n) :
+def sessionInverse {Γ : Ctx sig} (n : Nat) (i : Fin n) :
     Strengthener (prependRen (key n i .session) (ambient (Γ := Γ) n)) :=
   (Strengthener.ofWeakenPrefix sig (privatePrefix n)).prepend (key n i .session)
     (prefix_inverse_private (privatePrefix n) Γ (privateVar n i .session))

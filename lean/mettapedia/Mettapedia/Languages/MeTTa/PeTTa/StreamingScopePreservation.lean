@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopeInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopeInvariant
 
 /-!
 # Allocation support survives every actual streaming transition
@@ -7,6 +9,8 @@ Existing source-phase preservation earns the reached world and active payload.
 Monotone allocation weakens the untouched frontier; actual collection copies
 earn their new identities. No template scan or reserved source names is added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

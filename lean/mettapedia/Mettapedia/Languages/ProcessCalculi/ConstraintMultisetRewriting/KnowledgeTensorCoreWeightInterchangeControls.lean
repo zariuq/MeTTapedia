@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
 
 /-!
 # Control: the interchange law fails for absence too
@@ -15,6 +17,9 @@ So the failure of the interchange law is not a feature of counting. Absence grad
 correlated in every random surrounding (`cut_harris`), and the interchange law still fails for
 them; separation, not the shape of the grade, is what restores it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

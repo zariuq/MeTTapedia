@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnesses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnesses
 
 /-!
 # The witnesses at a Σ base type and with two projections, reduced to the compiled run
@@ -13,6 +15,9 @@ theorem.
 The witness with a projection below an application is a kernel statement
 (`ContextualDependentSweepWitnessesStuck.below_gap`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

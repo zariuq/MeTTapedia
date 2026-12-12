@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Examples.MixedPremiseSortedTree
-import Mettapedia.OSLF.Syntax.ResultSortedScopedAdmission
+module
+
+public import Mettapedia.GSLT.Examples.MixedPremiseSortedTree
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedAdmission
 
 /-!
 # All-node typing for the authored mixed firing
@@ -9,6 +11,8 @@ result-sorted firing tree with its exact history. Erasing the result-sort
 annotations yields a raw scoped tree for which every recursive occurrence,
 not just the root, has an authored common endpoint sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +30,7 @@ open Mettapedia.OSLF.Binding.ResultSortedScopedFreeModel
 open Mettapedia.OSLF.Binding.ResultSortedScopedHistory
 open Mettapedia.OSLF.Binding.ResultSortedScopedAdmission
 
-private def term : TypeExpr := .base "Term"
+protected def term : TypeExpr := .base "Term"
 
 /-- The exact authored execution produces a complete sorted tree whose
 erasure has endpoint typing at every recursive premise occurrence. -/
@@ -38,9 +42,9 @@ theorem mixed_execution_all_nodes_typed
     ∃ tree :
       (Mettapedia.OSLF.Binding.ResultSortedScopedOperationalPresentation.presentation
         RelationEnv.empty recursiveLanguage FreeTypeContext.empty).Derivation
-          () ⟨2, [], term, wrapped, expected⟩,
+          () ⟨2, [], Mettapedia.GSLT.Examples.MixedPremiseAllNodesAdmission.term, wrapped, expected⟩,
       decodeSorted? RelationEnv.empty recursiveLanguage
-        FreeTypeContext.empty ⟨2, [], term, wrapped, expected⟩ tree =
+        FreeTypeContext.empty ⟨2, [], Mettapedia.GSLT.Examples.MixedPremiseAllNodesAdmission.term, wrapped, expected⟩ tree =
           some history ∧
       AllNodesAdmitted
         (Mettapedia.OSLF.Binding.SortIndexedScopedFreeModel.authoredRules
@@ -50,12 +54,12 @@ theorem mixed_execution_all_nodes_typed
         () ⟨2, [], wrapped, expected⟩
         ((toContextSortedFree RelationEnv.empty recursiveLanguage
           FreeTypeContext.empty).toFun ()
-            ⟨2, [], term, wrapped, expected⟩ tree) := by
+            ⟨2, [], Mettapedia.GSLT.Examples.MixedPremiseAllNodesAdmission.term, wrapped, expected⟩ tree) := by
   obtain ⟨tree, exactHistory⟩ :=
     mixed_sorted_tree_decodes_execution history selected observedIndex
   exact ⟨tree, exactHistory,
     eraseTree_allNodesHaveType RelationEnv.empty recursiveLanguage
-      FreeTypeContext.empty ⟨2, [], term, wrapped, expected⟩ tree⟩
+      FreeTypeContext.empty ⟨2, [], Mettapedia.GSLT.Examples.MixedPremiseAllNodesAdmission.term, wrapped, expected⟩ tree⟩
 
 #print axioms mixed_execution_all_nodes_typed
 

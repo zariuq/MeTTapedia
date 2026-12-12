@@ -1,5 +1,7 @@
-import Mettapedia.Machines.AdditiveTreeFold
-import Mettapedia.Machines.SourceAccounting
+module
+
+public import Mettapedia.Machines.AdditiveTreeFold
+public import Mettapedia.Machines.SourceAccounting
 
 /-!
 # Occurrence numbering before plan normalization
@@ -15,6 +17,8 @@ dynamic scheduling, source-to-plan classification and C pointer storage
 retain separate correspondence obligations. Failed native drafts must remain
 unpublished, since the C traversal can have assigned an earlier prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanSelection
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanSelection
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
 
 /-!
 # Exact free-variable views of Cost static plans
@@ -9,6 +11,9 @@ view.  For a selected free-variable occurrence, this file packages the two
 equalities saying that the view retains exactly the supplied zipper and leaf.
 The package is positional: it never searches the boundary table by name.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

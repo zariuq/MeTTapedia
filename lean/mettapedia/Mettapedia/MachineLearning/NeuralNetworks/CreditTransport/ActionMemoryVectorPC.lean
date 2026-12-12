@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryLocalPCEnergy
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CyclicEPCRefinement
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryLocalPCEnergy
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CyclicEPCRefinement
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Width-generic local predictive coding
@@ -20,6 +22,8 @@ These theorems characterize the update form.  They do not certify floating-
 point executions or optimizer transitions.  Such transitions require a
 source-bound conformance fixture and the realized-displacement admission gate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace ActionMemoryVectorPC

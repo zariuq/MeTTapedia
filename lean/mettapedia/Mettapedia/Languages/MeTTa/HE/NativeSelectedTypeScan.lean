@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # First-success replay of the native HE function-type scan
@@ -14,6 +16,9 @@ The constructive inverse extracts those replies from any independent scan;
 the unvisited suffix remains unresolved. This is a service-reply interface,
 not a proof that CeTTa's applicability callback implements that service.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

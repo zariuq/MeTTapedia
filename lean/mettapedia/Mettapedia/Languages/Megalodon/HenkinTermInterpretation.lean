@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.HenkinTypeFragment
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTypeFragment
 
 /-!
 # Intrinsic HOL interpretation of native Megalodon terms
@@ -15,6 +17,8 @@ therefore requires plain types for the symbols actually used, and reconstructs
 an intrinsic context from a plain native context. Unrelated polymorphic symbols
 are allowed. Exact partial erasure records the native syntax and binder types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

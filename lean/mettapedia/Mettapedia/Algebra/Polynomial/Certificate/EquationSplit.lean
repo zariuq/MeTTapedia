@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Polynomial.Certificate.CoordinateSplit
+module
+
+public import Mettapedia.Algebra.Polynomial.Certificate.CoordinateSplit
 
 /-!
 The semantic parent-to-child connector for coordinate-refinement trees.
@@ -14,6 +16,8 @@ Every parent point extends to one Boolean child, and every child point
 restricts to a parent point. These are statements about the displayed equation
 systems, independent of how a search procedure discovers them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.Certificate.EquationSplit
 

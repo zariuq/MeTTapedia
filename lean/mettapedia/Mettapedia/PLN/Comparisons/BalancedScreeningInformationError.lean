@@ -1,1 +1,3 @@
-import Mettapedia.PLN.Comparisons.ScreeningInformationError
+module
+
+public import Mettapedia.PLN.Comparisons.ScreeningInformationError

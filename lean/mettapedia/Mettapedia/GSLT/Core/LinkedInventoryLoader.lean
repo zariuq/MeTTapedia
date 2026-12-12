@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.FiniteInventoryLoader
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
+module
+
+public import Mettapedia.GSLT.Core.FiniteInventoryLoader
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
 
 /-!
 # Linked-row realization of finite inventory loading
@@ -14,6 +16,9 @@ This is the reusable semantic seam between presentation transformation and a
 concrete set-valued runtime.  Runtime encoding and execution remain separate
 realization obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

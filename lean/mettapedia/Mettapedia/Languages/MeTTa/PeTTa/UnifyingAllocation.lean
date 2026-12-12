@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
 
 /-!
 # Logical identities are preserved by the actual unifier
@@ -10,6 +12,8 @@ pattern unifier, quoted bindings and argument traversal. It is not a premise
 imposed on a matching service. Instantiating support with allocated activation
 scopes connects these laws to the scoped source boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

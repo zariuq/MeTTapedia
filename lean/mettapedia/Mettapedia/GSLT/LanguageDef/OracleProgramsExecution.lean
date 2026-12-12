@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OraclePrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.OraclePrograms
 
 /-! # Executing an oracle program and replaying its transcript
 
@@ -7,6 +9,8 @@ Program acceptance and world replay can then be checked independently.
 For an underspecified effect contract a deterministic implementation may
 choose one of several admissible replies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.OraclePrograms

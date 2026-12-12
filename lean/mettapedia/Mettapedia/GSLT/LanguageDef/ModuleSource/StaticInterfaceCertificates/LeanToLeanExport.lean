@@ -1,9 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 
 /-! # Static signature certificate for LeanToLeanExport -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open scoped ComputedViews

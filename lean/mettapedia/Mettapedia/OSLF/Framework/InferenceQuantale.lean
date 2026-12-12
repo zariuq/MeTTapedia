@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GSLTEvidence
+module
+
+public import Mettapedia.OSLF.Framework.GSLTEvidence
 
 /-!
 # The Inference Quantale: Unifying KS, Meredith, and WM-PLN
@@ -24,6 +26,9 @@ The shadow chain is functorial only post-Born.
 - Knuth & Skilling, "Foundations of Inference" (2012)
 - L. Gregory Meredith, "Computation, Causality, and Consciousness" (2026)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.InferenceQuantale
 

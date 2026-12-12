@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.PredicatePairing
-import Mathlib.Data.Nat.Pairing
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.PredicatePairing
+public import Mathlib.Data.Nat.Pairing
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Faithful pairing controls and representation boundaries
@@ -11,6 +13,8 @@ outside its image. Both satisfy the same projection laws. The tagged control
 separates exact admission from mere inhabitance. A finite carrier with more
 than one element cannot support these total homogeneous pair projections.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

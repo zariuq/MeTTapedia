@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSelfEditControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PinnedRuleUse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSelfEditControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PinnedRuleUse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
 
 /-! # What changes when code itself is observable
 A guard can see an ordinary code atom in the data space. Moving code into
 that space need not preserve an earlier answer. Choosing a separate code
 source does not silently filter anything from either ordinary space. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleObservationControls
 open GroundLiveDispatcher Publication RulePositions RuleDomains RuleData RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

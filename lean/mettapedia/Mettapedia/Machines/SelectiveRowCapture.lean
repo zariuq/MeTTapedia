@@ -1,9 +1,15 @@
-import Mettapedia.Machines.CapturedRowReaders
-import Mettapedia.Machines.MatchIndexProjection
+module
+
+public import Mettapedia.Machines.CapturedRowReaders
+public import Mettapedia.Machines.MatchIndexProjection
+import all Batteries.Data.Except
 
 /-! Captured rows can be projected after a source declaration becomes known.
 Selection preserves occurrence order and the decoder's first error. Index
 candidates may be conservative; the exact head predicate remains authoritative. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

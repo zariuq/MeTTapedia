@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.ClosedCalls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.ClosedCalls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsConversion
 
 /-!
 # Append with implicit lengths: the made row has the call's declared type
@@ -22,6 +24,9 @@ type `vec num (add zero p)`, where it is typed because addition computes in conv
 `vec 1`, which never meets the call's type (`VectorPrograms.append_result_types`,
 `VectorPrograms.add_not_in_knowledge`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

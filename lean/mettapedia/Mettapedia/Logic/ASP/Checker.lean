@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ASP.Kernel
-import Mathlib.Data.List.Sublists
-import Mettapedia.Logic.StableIteration
+module
+
+public import Mettapedia.Logic.ASP.Kernel
+public import Mathlib.Data.List.Sublists
+public import Mettapedia.Logic.StableIteration
 
 /-!
 # The executable stable-model checker and enumerator
@@ -29,6 +31,8 @@ semantics of `Kernel` on `Set`.
 * `Program.loopCheck` and `Program.externalSupportFin` decide loops and
   external support (`loopCheck_iff`, `externalSupportFin_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

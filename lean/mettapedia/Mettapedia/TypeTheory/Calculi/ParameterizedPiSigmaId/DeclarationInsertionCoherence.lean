@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
 
 /-!
 # Coherence of one fresh declaration insertion
@@ -8,6 +10,8 @@ into that signature have the same selected types and root computation steps.
 This comparison is about the actual declaration machinery, independently of
 the language that supplies the typed entry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

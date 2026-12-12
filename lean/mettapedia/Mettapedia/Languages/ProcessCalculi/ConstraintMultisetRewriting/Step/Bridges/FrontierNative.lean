@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCore
 
 /-!
 # A frontier controller storing native representatives
@@ -15,6 +17,9 @@ and proof-producing probe builder are shared with sequencing profiles.
 Coverage is semantic evidence. A finite name bound does not decide negative
 admission, and an incomplete search cannot construct a completed expansion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

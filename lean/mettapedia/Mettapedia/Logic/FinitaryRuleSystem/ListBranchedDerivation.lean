@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Fin
-import Mettapedia.Logic.FinitaryRuleSystem.Initiality
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mettapedia.Logic.FinitaryRuleSystem.Initiality
 
 /-!
 # List-branched finite derivations
@@ -13,6 +15,8 @@ indexed initiality, independently of any object logic or bootstrap host.
 Replay, ordered witness traces, and node counts retain different observations
 of this common finite construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

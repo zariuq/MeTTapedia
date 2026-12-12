@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMatcher
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMatcher
 
 /-!
 # Adaptive argument-type inference under extended private coordinates
@@ -8,6 +10,9 @@ metatype cut and first-local successful unifier are retained. This models
 inference applicability; it does not replace a source call's separate
 argument-evaluation demand with the substituted formal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

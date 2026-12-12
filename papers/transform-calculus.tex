@@ -198,7 +198,7 @@ do not claim that any implementation realizes the step exactly.
 hypotheses; those marked with a footnote are formalized. We do not claim that the dependent
 unifier decides every store of the dynamic pattern fragment: with universes included silently
 that claim is false, and Section~\ref{sec:frames} gives the counterexample. We do not claim a
-fibration of language profiles, a complete account of every MeTTa dialect, or a probability
+fibration of all authored language profiles, a complete account of every MeTTa dialect, or a probability
 semantics beyond finite races. Section~\ref{sec:shown} separates what is proved from what is
 argued, and Appendix~\ref{app:open} lists the open problems.
 
@@ -495,7 +495,7 @@ Let $W$ hold $\occ{0}{\mathit{cancel}(0)}$ and two requests, and let
 At the start $\mathit{ask}$ is refused: $u$ is unknown, and the solution with $u=0$ matches
 $\mathit{cancel}(0)$. After $\mathit{bind}_1$ it is admitted; after $\mathit{bind}_0$ it is
 refused. After $\mathit{bind}_1$, adding $\mathit{cancel}(1)$ to the space refuses it again,
-while adding $\mathit{cancel}(2)$ does not.\footnote{\lean{OccurrenceCorePlacement.NoneExample}.}
+while adding $\mathit{cancel}(2)$ does not.\footnote{\lean{OccurrenceCorePlacement.AbsenceExample}.}
 The verdict on $\kw{none}$ quantifies over every solution, so an unknown that \emph{might} match
 blocks the firing.
 \end{example}
@@ -751,15 +751,15 @@ agree.\footnote{\lean{ProgramNeed.need\_adequacy}, \lean{ProgramNeed.need\_eval\
 compared run by run. The step, restricted to one ground rule per transition of HE's read-only
 machine, is strongly bisimilar to that machine.\footnote{\lean{DialectsAsStrategies.HEOnTheStep.he\_on\_the\_step}.}
 HE's equation query and PeTTa's call request read the same occurrences exactly when their
-patterns agree.\footnote{\lean{DialectsAsStrategies.TriangleFootprints.read\_word\_triangle}.} For
+patterns agree.\footnote{\lean{DialectsAsStrategies.HEOnTheStep.read\_word\_triangle}.} For
 calls with symbol heads and no list cells that reach a value, every complete HE run publishes
-the bag that PeTTa streams from some fuel on.\footnote{\lean{DialectsAsStrategies.TriangleFootprints.EveryRun.answer\_bags\_every\_run}.}
+the bag that PeTTa streams from some fuel on.\footnote{\lean{DialectsAsStrategies.HEOnTheStep.EveryRun.answer\_bags\_every\_run}.}
 The differences are named and hold on every run: a call that matches nothing returns itself in
 HE and yields nothing in PeTTa; a conditional on a non-Boolean returns the call in HE and takes the
 \mt{else} branch in PeTTa; and a declared argument type gives an error in HE where PeTTa, without
-the declaration, answers.\footnote{\lean{DialectsAsStrategies.TriangleFootprints.EveryRun.uncovered\_every\_run},
-\lean{DialectsAsStrategies.TriangleFootprints.IfDifference.if\_non\_boolean\_differs},
-\lean{DialectsAsStrategies.TriangleFootprints.DeclaredEveryRun.declared\_every\_run}.} These models are the step
+the declaration, answers.\footnote{\lean{DialectsAsStrategies.HEOnTheStep.EveryRun.uncovered\_every\_run},
+\lean{DialectsAsStrategies.HEOnTheStep.NamedDifferences.IfDifference.if\_non\_boolean\_differs},
+\lean{DialectsAsStrategies.HEOnTheStep.DeclaredEveryRun.declared\_every\_run}.} These models are the step
 restricted to each dialect's machine; placing HE with one rule per rule of its specification is
 open, and PeTTa's evaluator is placed rule for rule in Section~\ref{sec:hosting}.
 
@@ -804,7 +804,7 @@ is admitted exactly when its admission is derivable.\footnote{\lean{AnnotatedRun
 \lean{AnnotatedRuns.CertainChecks.admitsDerivably\_iff}.} At any frame, asking $\kw{none}\ p$ at
 every solution is refuting each extension: $K\entails\kw{none}\ p$ holds exactly when, for every
 occurrence $o$, the store $K\cup\{p\keq\row(o)\}$ has no solution. No principal answer is
-needed.\footnote{\lean{Interface.DependentFull.entails\_none\_iff}.}
+needed.\footnote{\lean{Interface.DependentFull.entails\_absent\_iff}.}
 
 \subsection{What a query observes}
 
@@ -1190,7 +1190,1522 @@ configuration.\footnote{The lowering is \lean{QueryRulesOnTheStep.compile}, with
 \lean{evalOnTheStep}, \lean{returns\_on\_the\_step}.} The
 matching is a query here, not the knowledge.
 
-\subsection{Hosting $\pi$ and encoding it in $\rho$}\label{sec:pirho}
+\subsection{Presentation, evaluation strategy, query and refinement}\label{sec:evaluation-strategy}
+
+Let $P=(\Sigma,E,R)$ present the terms, equations and rewrites. An evaluation strategy $S$
+can specify value constructors, strict argument positions and the order in which to visit them.
+The pair $(P,S)$ then determines which contractions a context permits. A query $Q$ specifies
+what to observe along these executions. For example, take $({\lambda x.\,\mathsf{Ok}})\,
+(\mathsf{Ok}\;\mathsf{Ok})$ in a language where $\mathsf{Ok}$ is a value and only a lambda
+can be applied. Call by name returns $\mathsf{Ok}$. Call by value attempts the inner application
+and reports an unmatched redex. The presentation and the input are the same in both runs.
+
+Consider a presentation that passes source validation, has no equations (including implicit
+collection equations), and has no step premises at any depth. Its rules may still bind
+variables, test freshness, query relations or quantify over a collection. In a well-scoped
+strategy declaration, the ordered strict indices of each constructor are distinct ordinary
+argument positions, and value constructors have no strict indices. For this class the
+authored declaration admits a derived frame machine exactly when it has the specified source
+reading and the presentation meets these conditions. Its reference semantics closes an
+eligible root contraction under the evaluation contexts. At each contraction boundary the
+machine realizes exactly these steps, in the order of the rule occurrences and their
+instantiations.\footnote{\lean{AuthoredEvaluation.module\_coverage},
+\lean{contract\_iff}, \lean{machine\_source\_step}, \lean{machine\_blocks}
+and \lean{ordered\_outcomes}.}
+
+A strict argument may have a sort with no declared value constructor. Its
+evaluation can still take observable steps. For example, suppose
+$\mathsf{Tick}\to\mathsf{Still}$ and $\mathsf{Work}\to\mathsf{Done}$, and only
+the second operand's sort has a value, $\mathsf{Done}$. Left-first evaluation
+of $\mathsf{Pair}(\mathsf{Tick},\mathsf{Work})$ exposes
+$\mathsf{Pair}(\mathsf{Still},\mathsf{Work})$ and then gets stuck. Right-first
+evaluation exposes $\mathsf{Pair}(\mathsf{Tick},\mathsf{Done})$. In either
+order the root contraction of the pair is unreachable. The declaration
+decides this condition by inspecting the sorts of the demanded operands.
+For sort-preserving rules, dropping such root candidates preserves the entire
+ordered machine frontier at every finite fuel on sorted inputs. It also
+preserves and reflects eventual observations on all maximal runs.\footnote{%
+\lean{firstUnreturningSlot\_iff}, \lean{lowered\_prune\_unreturning},
+\lean{frontier\_prune\_unreturning} and \lean{Must.prune\_unreturning\_iff}.}
+
+For ordinary many-sorted constructor signatures a source qualification
+also establishes admission of the emitted program. Here constructor arguments
+have base sorts, rule heads are declared constructors, and the rewrite rows
+are premise-free first-order patterns without binding declarations. Once the
+original module and strategy pass the guest checks at their required sorts,
+every declared root sort has a public generated evaluator. The theorem
+derives the emitted signatures, variable contexts, structural checks and
+uniform compilation from the source. Closed source-object typing of a query's
+two endpoints supplies the checks on its loaded and final machine
+configurations.\footnote{\lean{SourceInventory.always\_prepares},
+\lean{accepts\_of\_source\_objects} and \lean{metagraph\_prepares}.}
+
+An answer may record a value, a blocked term or an unmatched redex. Exploring one complete
+finite layer at a time gives the same ordered list of reports on the machine and the reference
+reading after every number of rounds. Two derivations that return the same value contribute
+two entries. Each finitely derivable report eventually appears, including in the presence of
+an infinite sibling branch. An empty frontier certifies exhaustion. A frontier that is still
+active can have already supplied answers.\footnote{\lean{AuthoredEvaluation.independent\_query},
+\lean{eventually\_reports} and \lean{FairOccurrenceEnumeration.complete\_no\_later\_answers}.}
+A query for the existence of a result can use an endpoint set. A query that counts proofs
+needs evidence of the separate derivations. This distinction also applies when intermediate
+machine steps are hidden.
+
+For the declaration that enters a looping branch and has two further rules producing the
+same answer, after two rounds and every later budget the prefix contains that answer twice.
+The first-answer and two-answer requests are satisfied. Requesting three, or requesting
+exhaustion, remains pending. Presence tests on a finite publication word characterize its
+support, threshold-count tests characterize its multiset, and position tests characterize
+the ordered word. At a reached, settled machine state with a fixed relation environment,
+plugging the focused term into its frame stack determines its future ordered reports.
+For eager conjunction, the same focused $\mathsf{Loop}$ under
+$\mathsf{And}(\mathsf{False},-)$ and $\mathsf{And}(\mathsf{True},-)$ yields different
+values.\footnote{\lean{AnswerControls.fairAlternatives\_after\_two},
+\lean{Publication.native\_adequacy}, \lean{Publication.weighted\_threshold},
+\lean{FrameView.publications} and \lean{FrameView.Controls.focus\_cannot\_predict}.}
+
+Consider instead an ordered dispatch with an explicit store. One arm writes and fails.
+The next reads the store, returns what it saw, and writes on success. Starting from a
+clean store, the observations (answer, final store) are (written, written) under immediate
+execution, (clean, written) under speculative commit, and (clean, clean) under preview.
+For a list of $n$ arms with total guard and trial operations, the derived scan-and-trial
+machine returns the source outcome and store within $2n+1$ transitions, and a terminal
+answer obtained earlier agrees with it. The transparency criterion below then characterizes
+agreement of all three modes. In the authored example the guard and trial operations
+themselves take guest rewrites. The $2n+1$ bound counts arm-control transitions.
+\footnote{\lean{DispatchMachine.finishes}, \lean{DispatchMachine.sound},
+\lean{DispatchMachine.modes\_agree\_iff} and \lean{AuthoredDispatchMachine.derive}.}
+
+When guards or trials have competing rules, the source judges a possible publication
+by following one execution to each service's first reply. Its universal judgment
+requires every maximal service execution to reply and meet the continuation's
+condition. The finite checker enumerates all competing replies at each call and checks
+the emitted transitions up to the corresponding control points. For a certified
+invocation, the public reach query on a typed publication succeeds exactly when the
+source can publish it. Every maximal visible commitment history on the emitted
+program meets a publication predicate exactly when the source's universal judgment
+holds. Here maximality concerns the sequence of observable commitments.
+Whenever the public query finds an endpoint different from its start, the
+installed demand program also admits an infinite sequence of silent seed
+firings. The same first commit remains possible after every finite prefix
+of this sequence. A runtime promising to make progress therefore owes a
+scheduling argument.\footnote{\lean{DispatchBranchingRefinement.public\_exact},
+\lean{DispatchBranchingRefinement.maximal\_commits\_iff} and
+\lean{EvaluationCommitMust.scheduler\_separation}.}
+
+There is an exact coverage test for the exhaustive service query. Some finite budget
+suffices precisely when a reply is inevitable and every reachable state before a first
+reply passes the intermediate-state check and supplies a complete finite successor
+table. Every sufficiently large budget then gives the same ordered list. Counting
+occurrences matters here. Two rules returning an identical reply give two entries.
+Adding a self-loop to a guard that can also proceed leaves its successful execution
+available while making the exhaustive guard query stay open at every finite budget.
+\footnote{\lean{FiniteServiceReplies.coverage}, \lean{complete\_eventually},
+\lean{singleton\_iff} and \lean{avoiding\_loop}.}
+If every constructor of the store sort is nullary, typing inversion gives an
+exact finite list of its closed inputs. Checking a nonempty list in its entirety
+then establishes both dispatch judgments for every well-sorted input store.
+The example has two such inputs, clean and written. On the cyclic extension,
+starting clean admits a successful publication and an infinite guard execution
+on the very same call.\footnote{\lean{DispatchStoreDomain.worlds\_exact},
+\lean{all\_stores} and \lean{cycling\_may\_and\_fails\_must}.}
+
+A structural qualification applies to all stores generated by a checked
+first-order guest alphabet. The original guest rewrites form the first part
+of the extended program; the remaining operational rules are the six
+instructions for each arm followed by exhaustion. The strategy visits the
+service operand and carries the saved store in a passive position.
+Inverting the actual rule matcher and the strategy's permitted contexts
+recovers each reachable state of this program. While a service is active,
+one guest rewrite advances its expression; its first recognizable reply
+selects the continuation specified by the effect mode. These two cases
+preserve and reflect both possible and inevitable publication over
+arbitrarily long runs. In particular a service can write the current store
+or add another constructor $\mathsf{Next}$ and retry, yielding infinitely
+many distinct answers from a single input.\footnote{\lean{AuthoredDispatchMachine.authored\_block},
+\lean{fires\_instruction}, \lean{DispatchStageMachine.step\_exact},
+\lean{source\_reach} and \lean{source\_must}.}
+For a qualified output of the public compiler, every reachable evaluator
+configuration reads back to a reachable dispatch phase, including configurations
+that are inspecting a service operand. Starting from a checked store, every
+source publication is found at some finite search budget on the uniform
+backend. A predicate holds eventually on every maximal visible commitment
+history exactly when the original dispatch judgment guarantees it. This last
+observation counts the initial row and subsequent commits.\footnote{\lean{DispatchPublicStages.Prepared.readback},
+\lean{DispatchPublicStages.Prepared.realize} and \lean{DispatchPublicStages.Prepared.must\_commits}.}
+
+For publication queries on an arbitrary guest, dispatch has a compositional
+interpretation in the option transformer on the powerset monad. An event
+$\mathsf{some}(r)$ records a possible result and final store. The presence
+of $\mathsf{none}$ records a maximal execution that can fail to publish.
+Sequential composition continues separately from each returned result and
+propagates the possibility of nonpublication. Two such interpretations are
+equal precisely when every possible-publication query and every universal
+publication predicate agree. Fair positive search discovers each finite
+witness at every sufficiently large budget, including when a sibling can
+loop forever. A closed finite graph also decides the universal predicates.
+Its finite-coverage condition permits cycles with exits: the pre-reply
+reachable set must be finite and every reachable silent state must have a
+complete successor table. A program that always returns and a program that
+can also loop can therefore have the same possible answer and different
+universal observations.\footnote{\lean{DispatchMayMustSemantics.full\_abstraction},
+\lean{DispatchPositiveSearch.exact\_answers}, \lean{ServiceReplyGraph.coverage} and
+\lean{DispatchGraphObservations.agreement\_iff}.}
+
+The derived frame presentation can be supplied as a module to the Transform compiler.
+Recompiling a printed module whose reader recovers the same canonical presentation and
+relation signatures yields the same clauses for the certified backend. The forward
+backend for a class of declared, premise-free rewrites uses a renaming relation to
+instantiate the result. For a rule permuting two named binders, reversing the rule or
+replacing the permutation by capture gives different reachability answers.
+\footnote{\lean{EvaluationMachineLowering.emission\_coverage},
+\lean{contraction\_arguments}, \lean{DerivedEvaluator.recompiled} and
+\lean{DeclaredRewriteRules.eventual\_move\_iff}.}
+Variable names in the emitted program must also survive ordinary name
+resolution. A guest may itself declare a nullary constructor named
+$\mathsf{operand0}$ or $\mathsf{v}$. The generator retains a preferred
+register name when it is available and otherwise selects a fresh one.
+For dispatch this change preserves the graph of firings at each position
+in the ordered instruction list. The converse collision matters too: a guest
+variable may already have the proposed name of a control constructor.
+\footnote{\lean{GeneratedVariableNames.fresh}, \lean{injective\_on}
+and \lean{AuthoredDispatchMachine.fires\_instruction}.}
+The general correspondence between the generated control-state rows and the ordered
+occurrences of the source frame machine remains to be established across all strategies.
+
+For same-sort strict operands and checked unary abstraction values there is a
+whole-run result. Preparation reads the original module and its emitted frame
+module. Each reachable emitted configuration has a typed, scope-safe readback and
+a corresponding source-machine path. For qualified closed queries the public
+Transform observer reaches a value exactly when the fair source query contains
+it. For example, applying $\lambda x.\lambda y.x$ to the identity returns a
+constant function whose body is the identity. Applying
+$\lambda x.\lambda y.y$ to that same argument returns the identity itself.
+Both returned terms are well typed, and the two queries distinguish them under
+both call by value and call by name.\footnote{\lean{BindingExecution.Prepared.reflected\_endpoint},
+\lean{Prepared.closed\_answers\_iff} and \lean{caller\_under\_retained\_lambda}.}
+
+An alternative target is a persistent finite acyclic graph with ordered child
+ports. An application exposes its operands as ports, and a reversible leaf
+retains the complete syntax of a binder or other term the strategy treats
+as opaque. For a chosen live occurrence and port path, a licensed source
+contraction can replace the subvalue by copying the path to its root. Every
+such licensed edit reads back to a source contraction, and other live
+occurrences retain their values. At the empty path this statement concerns
+replacement of a root value; admission of a root rule has its own guards and
+knowledge. A graph may contain two disjoint editable ports while a
+language strategy licenses only one. In $\mathsf{And}(\mathsf{False},\mathsf{Loop})$
+the eager strategy licenses the effect in the second port. Short-circuit
+evaluation returns false without that effect. For the finite rule-scan class, an
+executable port evaluator decodes the occurrence, computes the selected path,
+matches the authored rules at that redex and returns a witness with each
+replacement. Its outputs at a specified port are exactly the encoded source
+contracta there. Decoding the occurrence and matching a guest rule still have
+their own costs.\footnote{\lean{PositionedEvaluation.position\_exact},
+\lean{physical\_exact}, \lean{located\_iff}, \lean{edits\_exact},
+\lean{other\_roots} and \lean{Metagraph.roots\_iff}.}
+
+The encoding of a language term matters here. An application stores its
+operands in a linked list. The second operand therefore has address
+$[1,1,0]$: enter the list, follow its tail, then take its head.
+In general operand $i$ needs $i+2$ links. Two enclosing constructors can
+hold the same operand list while requiring opposite evaluation orders.
+No policy that consults only the current list cell can implement both
+orders on their shared spine. A traversal that carries the enclosing
+constructor's permitted operands realizes the original policy at every
+guest address. The address cost has no constant bound over all arities.
+\footnote{\lean{OppositeOrders.no\_local\_policy}, \lean{inspect\_route},
+\lean{route\_length} and \lean{FarOperand.no\_constant\_bound}.}
+
+On the ordinary first-order fragment, the stored declarations can themselves
+be read by occurrence. From a well-formed registration, a source redex and
+its matching environment issue a residual rule. A labelled firing reads
+the specified declaration and replaces the redex at the permitted path.
+For the unlabelled firing, fixing just the destination determines the
+entire resulting store. Equal declarations can still supply different
+read witnesses. At a fixed live data root, consecutive firings take the
+equation knowledge left by their predecessors. Finite reachability and
+eventual observation on all maximal local runs agree with source
+evaluation, reading the term back from that root after every firing.
+The same correspondence preserves and reflects every finitary modal native
+type generated from predicates of that term and the local contraction modality.
+If current-term equality is observable, two valid installations agree on this
+entire fragment exactly when their decoded terms agree. Their heap layouts,
+occurrence identifiers and consistent equation stores may differ.
+The prepared public frame program and the stored-rule execution agree on
+completed value queries. The registered table is fixed during these runs.
+\footnote{\lean{physical\_publication}, \lean{physical\_outputs},
+\lean{physical\_reach}, \lean{physical\_must}, \lean{native\_observations}, \lean{same\_modal\_view} and \lean{installed\_physical\_queries}.}
+
+The executable stored-rule entry reads the source module and evaluation
+declaration, prepares its ordinary frame program, and interns its declarations
+and input in a chronological record heap. The live occurrence of a rule
+retains its own ordinal even when an equal rule shares its node. A commit
+can use a replacement handle already in that heap. The executable check
+requires the handle to denote the actual contractum, revalidates the
+receipt, and applies the addressed path copy. With the result handle
+available, the new record count for a guest path $i_1,\ldots,i_d$ is
+exactly $\sum_{j=1}^d(i_j+2)$. The same record suffix updates the
+containment index. These are counts of the reference path copy.
+Reading, validating and interning have their own costs.
+\footnote{\lean{prepares\_stored\_queries}, \lean{handle\_admission},
+\lean{handle\_fires} and \lean{handle\_allocation}.}
+
+When the replacement has no existing handle, the allocator constructs it
+before publishing the path copy. The executable search issues the actual
+ordered receipts of each current world and commits every permitted candidate.
+On this fragment the resulting list of successor objects agrees with source
+decomposition in order and multiplicity. Finite exploration eventually
+finds every reachable object. At every reporting budget the public
+stored-rule query returns exactly the derived machine's first, requested
+number, or exhaustive prefix of answers, together with its completion
+status. It detects an unmatched redex by inspecting the available
+receipts.\footnote{\lean{allocated\_admission}, \lean{allocated\_fires},
+\lean{ordered\_issues}, \lean{explore\_exact} and \lean{askStored\_exact}.}
+
+An evaluation signature can combine ordinary constructors at several sorts
+with unary abstraction constructors. For a field of type
+$\mathit{Key}\to\mathit{Expr}$ in a constructor of sort
+$\mathit{Object}$, the generated value rule returns the same open body.
+Its continuation lies outside the binder. For the source class with
+ordinary demanded ports, settled scope declarations and typed contractions
+at each possible focus sort, every finite endpoint of the read evaluator
+comes from a well-sorted source configuration with its pending frames.
+Conversely, each such reachable configuration has a target run. The same
+correspondence preserves eventual publication on every maximal evaluation
+path. For a guest admitted by the directional compiler, reaching a value
+through the public query is equivalent to reaching it by source evaluation.
+\footnote{\lean{mixedSourceCheck\_iff}, \lean{mixed\_runs} and
+\lean{authored\_source\_values}.}
+The general traversal result treats a unary binding field and an
+ordinary constructor of arbitrary arity. A constructor containing both
+a demanded operand and a binding field runs in the native generators and
+requires a further traversal proof.
+
+For the authored exchange of two restrictions, the named and canonical
+inputs emit the same ordered Transform clauses. The resulting programs
+give identical verdicts at each fuel and depth budget. Erasing the
+display names on the raw reduct preserves the exchanged indices.
+For a source-qualified directional output, an eventual value predicate
+also agrees on finite maximal and infinite productive commit executions
+of its emitted Transform program.\footnote{\lean{named\_source\_values},
+\lean{ExchangeOutputs.verdict} and \lean{source\_must\_commits}.}
+
+An issued equation can be executed by the live addressed-rule interpreter.
+Its residual contains a read of the particular source declaration and
+a take and make at the particular data port. Distinct equal declarations
+retain separate read grants. The two-field stored equation and the
+ten-field encoded addressed clause have different decoders.\footnote{
+\lean{equation\_is\_not\_rule}, \lean{named\_history} and
+\lean{reflected\_next}.}
+A constructed argument at a produced occurrence separates this calculus
+from the current directional clause compiler. For instance, a captured
+body $\mathsf{Out}(0,1)$ can receive the arguments
+$\mathsf{Join}(0,1),0$ beneath two name binders. A scoped match computes the new body. One addressed firing reads
+the original body and replaces its enclosing root, obtaining exactly
+the reference reduct. The initial store can consist of that source
+occurrence alone, and supplied names may have arbitrary finite size.
+The same issuer works over any many-sorted binding signature for one
+captured body at a proper source port and one use in a typed output
+context. It checks the fixed surrounding constructors and siblings.
+At capture, distinct variables must cover the body's dependencies.
+At use, well-scoped terms may repeat or construct arguments. For a live
+source matching the issued ticket the dispatcher returns the exact
+updated store on a grant and refuses on a denied write. The single firing
+counts publication. Preparing the ticket can inspect the whole root and
+perform substitution. The index-only directional clause compiler in Lean
+refuses the constructed use.\footnote{
+\lean{same\_guest\_answer}, \lean{one\_root}, \lean{EvaluationScopedRootRule.results\_exact},
+\lean{EvaluationScopedRootRule.commit\_exact} and \lean{no\_directional\_clause}.}
+
+A public compiler now derives these addressed clauses from a module and
+an evaluation strategy. The two typed schema readers supply the declared
+capture and use. The generator finds their positions, reconstructs the
+rigid contexts and verifies the variable pattern on the input. Omitted
+capture annotations may be materialized when the reference matches and
+reducts agree, preserving each premise-free step witness. The supported
+class is characterized at every source ordinal and possible result sort.
+A complete refusal list identifies each failing position, including those
+after the first error.
+On an independently recognized source row with one body occurrence on
+each side, the raw matcher's complete reduct list equals the public row
+runner's result on a canonical closed subject.\footnote{
+\lean{public\_coverage}, \lean{issues\_detect\_refusal}, \lean{inventory}, \lean{witness\_iff} and
+\lean{module\_raw\_word}.}
+
+An authored sequential strategy may select fields by their signature names.
+For example, \texttt{seq App(function, argument)} continues to demand the
+function first if the presentation exchanges the parameters. Each admitted
+name identifies a unique ordinary field and its type. A permutation of
+the parameters carries that field to its new slot. Agreement with a
+positional declaration yields the same compiled program. A fixed sequence
+also expands into one-hole contexts: each clause requires all earlier
+fields to be values and selects the next pending field. The head-only fragment expresses precisely the value
+predicates with finite head support that are constant
+across a constructor's arguments and false on uninspected leaves. This
+distinguishes a pair that always counts as a value from the inductive
+requirement that both components be values.\footnote{\lean{field\_iff}, \lean{field\_reindex},
+\lean{named\_eq\_positional}, \lean{contexts\_exact}, \lean{value\_heads\_iff}.}
+
+A recursive value row can inspect selected children. In
+\texttt{Pair(Value, Value)} both fields must be values, whereas
+\texttt{Envelope(Value, \_)} inspects only its payload. The demand
+declaration orders the required fields. On the class where the order
+visits exactly those fields, the derived frame machine realizes and reads
+back every finite returning source derivation with its guest rewrite
+witnesses in order. A value returns unchanged with an empty guest-event
+word. For an input that is already a value, publication costs exactly two
+logical steps per visited constructor and two per visited child edge. A
+wildcard subtree contributes no steps. Breadth-first enumeration preserves reporting order and multiplicity
+at each depth and eventually reports every finite returning derivation,
+including when another branch diverges. The saved frame can erase its old
+focused operand. Its constructor,
+stage and ordered siblings determine the same future guest-event words
+through any reachable stack. For arbitrary nesting there is no fixed
+depth of term inspection sufficient for deciding the value judgment.
+The emitted strict-data return row preserves every operand and the
+continuation.\footnote{\lean{execution\_iff}, \lean{ask\_exact}, \lean{silent\_return\_iff}, \lean{value\_publication},
+\lean{stored\_stack\_sufficient}, \lean{no\_depth\_classifier} and
+\lean{return\_rows}.}
+
+A value-return declaration and a local instruction to try the root can
+differ on the same presentation. Suppose $\mathsf{Tick}\to\mathsf{Ok}$
+is a guest rule. Declaring both heads as values in a structural evaluation
+returns $\mathsf{Tick}$ immediately. Writing a root attempt at
+$\mathsf{Tick}$ performs the guest step. A final root attempt can be erased
+without changing its offer exactly when the frontier is closed and empty.
+Deleting disabled attempts throughout a local strategy preserves and reflects
+finite guest-event words when a child update preserves the restriction on
+its parent. Lookup by constructor head has this property through ordinary
+and binding fields. A restriction that changes when the child becomes ready
+can distinguish the two runs. Each refocusing transition pairs the successor occurrences in order. At
+equal machine fuel the two frontiers have the same readbacks, answers,
+enabled candidates and guest events. An infinite path takes the same
+successor index at every choice on the other machine. Thus an
+infinite-path specification stated on these observations transfers in
+both directions. Root rules hidden from an evaluator remain
+available to raw guest premises with their source occurrence indices.\footnote{%
+\lean{RootRestriction.terminal\_iff}, \lean{RootRestriction.runs\_iff},
+\lean{ValueRoots.stable}, \lean{Controls.live\_permission},
+\lean{RootRestriction.frontier}, \lean{ValueRoots.infinite\_iff} and
+\lean{emitted\_value\_rows}.}
+
+For a terminal root attempt on closed, sorted constructor data, the generator
+can establish a miss by subtracting every competing linear, premise-free
+left pattern from the constructor domain. It retains the successful rules
+in declaration order. The remaining disjoint patterns each return their
+input with the same continuation. The checker reads the emitted rule table
+and compares its entry, resumptions, successful contractions and residual
+returns with the authored strategy. Once the demanded fields have returned
+values, the physical root menu realizes the source offer occurrence by
+occurrence. For example, three matches can yield the ordered answers
+$[\mathsf{First},\mathsf{First},\mathsf{Second}]$, while a miss returns the
+original constructor once with no guest event. A recursive premise requires
+evidence that its alternatives have been exhausted before such a return is
+justified.\footnote{\lean{ValueRootPartition.return\_count},
+\lean{NativeRootFallback.Installed.scan} and
+\lean{NativeRootFallback.Installed.offer}.}
+
+The size of this translation has a lower bound. In the two-field example,
+28 distinct sorted misses are pairwise separated: a positive constructor
+pattern that matches two also matches a successful input. Thus any
+equivalent table of positive return patterns on this domain needs at least
+28 rows, the number actually emitted. Restricting the first operand to
+already returned values still requires at least 24. One shared test for
+the failure of all four original masks yields the same return menu.
+This separates the number of positive patterns from the cost of deciding
+a miss.\footnote{\lean{ResidualShapeLowerBound.required} and
+\lean{Group.return\_iff\_guard}.}
+
+For a repeated metavariable the emitter freshens each occurrence in the
+shape test and compares every later capture with the first capture of that
+name. Every first-order constructor pattern admits such a linear template.
+With $N$ variable occurrences and $D$ distinct names, the comparison list
+has exactly $N-D$ pairs. Each pair carries its operand sort. Distinct
+constructor heads select the negative continuation. Equal heads replace
+one pair by their pairs of fields, in order. An empty list selects the
+positive continuation. The source signature determines exactly which sorts
+can appear in that list. A comparison takes at most one more ordinary firing
+than the total number of nodes in its initial left operands. A low work
+allowance can expire before either continuation is selected.\footnote{%
+\lean{linearization\_coverage}, \lean{first\_occurrence\_cost},
+\lean{ConstructorEquality.match\_iff}, \lean{Probe.comparisonSorts\_exact}
+and \lean{Wire.Installed.settles}.}
+
+The first successful test transfers to the complete original menu. For
+example, two equality rules producing the same answer and a third requiring
+all three operands to agree can give three distinct occurrences. A failure
+of every test returns the original term once. A common checker reads both
+the authored source and the emitted table. For each ready constructor input
+it certifies a forced interval with no reported guest occurrence, followed
+by the original ordered offer or by the unchanged return. The interval can
+have length zero at a direct offer. Congruence modulo guest equations needs
+its own equality decision.\footnote{\lean{QualifiedValueRoot.Certificate.observation}.}
+
+A root rule can also ask for two child steps with the same result.
+Each child may have a successor while the two sets of successors are
+disjoint. The unchanged value is then the correct return. For
+equation-free constructor rules whose questions are captured subterms,
+the emitter installs a finite table of ordinary rules. A single substitution
+joins all the child answers. In a synchronous set-store round each enabled
+join writes its result and a hit marker. The same round closes the ready
+subject. A subsequent round may read closure and test absence of a hit.
+For a closed, well-sorted term of height $h$, the test settles within
+$3h+2$ further service rounds of the request. The number of matches per round
+depends on the data. Two left-result proofs
+and one right-result proof on each operand give $2^2+1^2=5$ compatible
+proof pairs. The absence test uses their support, and the answer observer
+retains their individual occurrences. Every successful wrapper preserves
+the complete ordered list of child proofs, and the raw guest scanner gives
+the same ordered proofs in the combined program at every proof bound.
+Sequentializing the service can change the answer. For a requested unary
+subject, seven~single-rule firings can publish absence while an enabled
+literal rule still awaits its turn.\footnote{%
+\lean{ClosedPremises.Arm.fires\_iff},
+\lean{Installed.orderedChildren}, \lean{Hit.ordered} and
+\lean{Installation.Installed.miss\_exact}.}
+
+The service generator starts from the source clauses and the guarded
+constructors selected by the authored strategy. Each generated body
+decodes to its exact schema of reads, absence checks and writes. The
+private guard relation uses the constructor's declared sort, and a
+packet produced by the writer reads back with its complete rule table
+and premise lists. The raw guest prefix copies source rules in order
+under fresh private names. Sorting and range restriction close its
+constructor alphabet through each premise and result. Enclosing rules
+with fresh control heads cannot supply an extra raw proof. For the
+guarded first-order class, the authored visit words and the sorted
+source rules determine the complete table, including continuations,
+ordinary hits, value returns and publication. Source conditions on
+names and the constructor plans suffice for installation. Every
+successor in the emitted table's finite menu is a reference firing,
+and every reference firing occurs in that menu.\footnote{%
+\lean{body\_decodes}, \lean{withClosedService\_coverage},
+\lean{read\_written}, \lean{emitted\_prefix\_qualifies} and
+\lean{withClosedService\_installs}, \lean{readPlans\_of\_declarations},
+\lean{emitted\_packet\_installs} and \lean{emitted\_successors\_exact}.}
+
+The table gives an executable reference reading of that controller.
+In the premised lowering, a named visit invokes a call at the operand's
+declared sort. Its private return puts the result in that operand
+before running the rest of the rule body. A completed walk of the
+generated visit body preserves and reflects the ordered child and
+return events, followed by the events of its terminal body. This
+equivalence concerns completed call walks. Qualification of native
+return execution and progress of suspended calls have separate
+obligations.\footnote{\lean{CallReturn.walk\_iff},
+\lean{ClauseCalls.returns\_iff\_derives} and \lean{authored\_calls}.}
+
+The root entry matches the input and builds the remaining bindings from
+the actual child returns. Each completed walk contributes a source proof
+occurrence, and each source proof occurrence has such a walk. A sufficient
+descent bound qualifies the complete menu before the terminal instruction
+can interpret an empty list as a miss. Sharing a returned term can save a
+resumption while retaining its producers. At each ordered premise port, the
+receipt may be replaced by another proof of the same returned term. For a
+fixed producer vector, this expansion recovers exactly the corresponding
+ordered sublist of source receipts. A complete menu at a root-only word
+can include a self-returning contraction, which witnesses an avoiding
+run for an all-path value observation.\footnote{%
+\lean{source\_occurrence\_iff\_walk}, \lean{completedAt\_iff},
+\lean{terminal\_agrees}, \lean{expand\_producer} and
+\lean{unique\_producer\_vector} and \lean{completed\_menu\_with\_loop}.}
+
+The composed private controller checks the sort of every constructor call.
+A visit selects the declared strategy for that operand, and its private
+return restores the caller's strategy and the rest of the word. A later
+guard tests the returned operand. A root hit starts the current strategy on
+the reduct, while a closed miss resumes the suffix on the same subject.
+The finite catalogue check resolves each field and subsidiary strategy.
+For well-sorted constructor inputs satisfying that check, a sort-preserving
+guest service and a sufficient descent bound for each root request, the
+completed walks realize and reflect the source derivations and the derived
+refocusing machine with the same chronological list of rewrite proofs. At
+a depth cut the root request has no reply. Whole-run liveness and
+publication order across branches require additional scheduler and
+progress theorems.\footnote{%
+\lean{PrivateCalls.Source.EvaluationWord.checkCoverage\_iff},
+\lean{PrivateCalls.Source.EvaluationWord.walk\_iff\_source},
+\lean{PrivateCalls.Source.EvaluationWord.walk\_iff\_machine} and
+\lean{PrivateCalls.Source.Controller.rootReplies\_empty\_iff}.}
+
+An effective call supplies its ordered entries to the checked continuation
+arena. One expansion preserves and reflects the corresponding private
+steps. Every entry extends its own trace, including entries that return
+the same value. A saved caller receives the return before it can become a
+published answer.\footnote{\lean{SharedCalls.checked\_frontier\_iff},
+\lean{SharedCalls.entered\_in\_order} and
+\lean{PrivateCalls.Source.EvaluationWord.effective}.}
+
+In sequential call by need, a force calls the thunk in a heap with its
+allocation marked busy. The private return checks the same allocation in
+the returned heap and settles it there. A subsequent demand reads the
+stored value. Completed walks have the same value and final heap as the
+natural semantics, and a call that tries to read a busy cell cannot return
+a value. This model threads a heap through the calls. Concurrent consumers
+sharing a live allocation additionally need a settlement and wakeup
+protocol in the store.\footnote{\lean{NeedCalls.walk\_iff\_need} and
+\lean{NeedCalls.busy\_no\_return}.}
+
+The compiled observer of the guarded constructor class reads the paper
+clauses together with their constructor and sort layout. Each input is
+checked at its declared sort before its constructor ordinals enter the
+observer. Returned values and histories reference a shared term graph.
+A work cut can publish an ordered prefix while the query remains pending.
+Completion of the table and termination along every source path are
+separate observations.\footnote{\lean{PrivateCalls.Compile.input\_sorted}.}
+
+The authored export selects the strategy from the elaborated module and
+resolves its subsidiary declarations. The resulting signature retains the
+source sorts and constructor order, and records the sort and binding mode
+of every port. CeTTa reads subjects in the ordinary module pattern syntax
+against that installed signature. An installation owns the compiled
+premises and the pattern reader used by its queries. Its reports identify
+the selected theory and strategy.\footnote{%
+\lean{PrivateCalls.Compile.emitted\_signature}.}
+
+For the scoped lambda presentation, a visit into a unary binder opens
+its body at a local name. The private return closes that name in both
+the subject and the receipt before the caller resumes. Admission reads
+the capture rule and constructor sorts. The selected strategy supplies
+the evaluation word and value grammar. The wire keeps
+local indices distinct from offsets into the ambient context. The
+ambient key stays fixed when scope insertion or removal changes its
+numerical source index. The checked private machine gives the same
+finite answers and ordered beta occurrences as the independent natural
+semantics across the seven admitted strategies and the two field layouts.
+\footnote{\lean{ScopedIndex.readAt\_atDepth},
+\lean{ScopedIndex.weaken\_outside}, \lean{ScopedIndex.remove\_local}
+and \lean{EvaluationLocalPrivateCalls.walk\_iff\_sestoft}.}
+
+The metered call carries the unused guest allowance on return. A root
+contraction spends one unit, and an unpaid candidate returns its focused
+redex. A cut in a subsidiary is returned through its saved caller with
+the already charged history. The private-call judgment and the refocused
+source cursor have the same finite budget observations on every qualified
+lambda input. The compiled observer exercises the two budgets separately,
+including on a growing run.\footnote{%
+\lean{EvaluationLocalMeteredCalls.walk\_iff\_sestoft}.}
+
+The first-order constructor export can also meter guest contractions.
+Multiple eligible candidates give multiple source runs and ordered
+receipts. Reading a cut backward distinguishes a cut in the current call
+from a cut reached after an actual return. The finite-budget readback
+therefore applies to branching refocused runs, including their
+chronological histories. A cut at a given allowance witnesses a finite
+source path that would spend a further contraction. The admitted field
+visits descend structurally. This gives a finite set of replies at each
+guest budget even when some branches diverge without a budget or fail to
+return a value.\footnote{\lean{private\_walk\_iff\_refocused},
+\lean{cut\_iff\_longer\_path} and \lean{finite\_authored\_wave}.}
+
+For a guest-ordered query, the observer completes successive depths of
+the guest budget. It orders the returned proof occurrences first by the
+number of contractions and then by the chronological sequence of rule
+ordinals and ordered premise proofs. An interrupted depth leaves the
+prefix from the last completed depth available. When the source menus are
+strictly ordered by their occurrence keys, breadth-first publication is
+already sorted by this order on histories. A permutation of a complete
+prefix has a unique sorted reading, and later depths preserve a quota
+already satisfied there.\footnote{%
+\lean{keyed\_prefix\_order}, \lean{completed\_prefix\_exact} and
+\lean{keyed\_quota\_stable}.}
+
+A retained ordered query keeps the active table and sends new answers in
+intervals. Each interval gives the number of earlier published occurrences,
+the last completed depth, and the total paid work. The independent checkpoint
+checker verifies that appending this interval gives the exact source prefix.
+Thus equal values returned by distinct derivations keep their multiplicity.
+Completion supplies the ordinary full report. The finite branching and
+distinct occurrence-key conditions determine when a depth can be published
+as a unit. A more general frontier can release an earlier prefix once it
+knows a lower bound on every unseen occurrence key.\footnote{%
+\lean{Publication.Prefix.extends}, \lean{Resumption.expected\_prefix} and
+\lean{Resumption.verifyInterval}. The general lower-bound law is
+\lean{OrderedFrontier.Frontier.publish\_exact}, with monotone publication
+given by \lean{OrderedFrontier.Frontier.extends}.}
+
+The local-word source machine supplies occurrence keys directly. At each
+root it records the selected slot in the ordered offer, including distinct
+slots with identical witnesses and results. Field entry, field return and
+other administrative moves add no digits. An address has one digit per
+guest contraction and one extra while a selected contraction awaits its
+firing. Shortlex bounds every extension of an unfinished address, and
+prepending a caller's address preserves and reflects the order of local
+addresses. This lets several callers use the same local order.
+The source frontier returns exactly the occurrences below the least
+remaining bound. Advancing the frontier extends this prefix, and the
+address of each published occurrence can be replayed to recover its
+value and guest events. A finite returning path with closed reachable
+menus eventually becomes ready under FIFO scheduling. A completed
+private root return uses the same slot as the focused source machine.
+An unfinished root menu remains in the frontier even when dispatch
+would yield the same blocked configuration as a closed miss.
+Exhaustion requires both an empty runnable queue and no open menus.
+A compiled producer that streams its menu out of order must supply
+stable occurrence keys and a bound on the unproduced keys.\footnote{%
+\lean{Occurrences.evaluates\_iff}, \lean{Path.unique\_end},
+\lean{Path.guest\_count}, \lean{Occurrences.rank\_prepend},
+\lean{Snapshot.publish\_replay}, \lean{Snapshot.publish\_extends},
+\lean{Snapshot.eventually\_ready}, \lean{SourceOccurrences.selects\_iff\_returns}
+and \lean{Snapshot.finished\_all}.}
+
+The native observer calls the generated word controller
+for one instruction at a time. A field offer saves a return port and
+a private continuation. A root offer asks for its ordered menu, and a
+settled empty menu enables the written suffix. The observer retains the
+unprocessed suffix of the current contraction depth and appends the
+children of processed jobs to the next depth. The head of these queues
+gives the least remaining address. Every source return below that
+address has already been published, even within an unfinished
+depth. Retained publications carry this address, so a client can tell
+a partial prefix from completion at a whole depth. For first-order
+rules, scanning declarations and their ordered
+premise choices gives a strict proof-key order even when different
+occurrences return the same value. In the five-answer
+premise-join example, the first answer took 23 native work ticks and all
+five took 29, compared with 139 for either query under the previous
+observer.\footnote{%
+\lean{WaveFrontier.pending\_ordered}, \lean{WaveFrontier.published\_before\_pending},
+\lean{WaveFrontier.published\_exact} and \lean{RootMenuOrder.sorted\_menu\_exact}.}
+
+The compiler can also address the declarations of an open root menu.
+At address $p$, empty fallthrough can still return at $p$ until the
+producer knows a hit. With that witness, the remaining work has lower
+bound $p \mathbin{+\!+} [k]$, where $k$ counts the children already
+admitted in order. A direct proof from a later declaration can
+establish nonemptiness with $k=0$. Its reply occupies its source slot
+when the cursor reaches that declaration. Admitting a settled batch
+reuses the producer's place in the next queue, and its remaining
+cursor follows the batch. All children of a later parent retain their
+order. Inside a premise join, the completed left inputs and the
+certified prefix of the current continuation form a prefix of the
+whole join.\footnote{%
+\lean{RootMenuFrontier.scan\_by\_head}, \lean{RootMenuFrontier.closed\_menu\_split},
+\lean{MenuPrefix.bounds\_unseen}, \lean{MenuPrefix.peer\_before},
+\lean{RootMenuFrontier.child\_blocks\_ordered} and \lean{RootMenuFrontier.joinedPrefix}.}
+
+An addressed visit beneath a binder carries the lexical context in which
+its operands are read. A scoped table can identify calls up to a change
+of fresh names while keeping the assumptions and argument positions that
+determine their meaning. The reply is interpreted in the receiving
+scope. Equal result terms can carry distinct source occurrence
+addresses.\footnote{\lean{ScopedTableKeys.same\_key\_nominal\_iff}
+and \lean{ScopedTableKeys.open\_stored}.}
+
+A step premise can call on a part captured beneath a binder. Its source
+height is strictly smaller than the matched constructor's height, and
+subsequent matches preserve that input. Thus the original term's height
+bounds the depth of every source witness in this class. The same
+constructor words can use this root service alongside the first-order
+one. The lowered rule opens each premise over its own names, closes its
+private reply, and continues the join under the original captures.
+The compiled clause can issue owned names even when the program has no
+assumption families. Re-entry through a host guard carries the actual
+term and keeps the two name owners distinct. Captured terms and premise
+derivations have separate ports, and the declared premise ports determine
+the order inside a rule. The example joins two scoped calls on the same
+body and preserves all five pairs that agree on their result.\footnote{%
+\lean{EvaluationScopedPremiseDescent.witness\_bound},
+\lean{EvaluationScopedPremiseDescent.roots\_exact} and
+\lean{ScopedPremises.Plan.paper}.}
+
+The author can also supply the telescope and endpoint sort explicitly.
+A premise on a captured body uses the same lowering with either
+spelling. The explicit form checks its declaration against the retained
+dependencies. A freshness condition can strengthen the capture by
+removing a binder, and matching then requires a body that can be read in
+that smaller context. In a compound step the schema selects a proper
+part at its lexical depth. Instantiating that part reads the original
+match and strictly decreases source height. Both module readers use the
+same lexical binding read before they erase names in an explicitly
+scoped endpoint.\footnote{%
+\lean{CoreReduction.capturedStep\_agrees},
+\lean{EvaluationScopedPremiseDescent.descendants\_height} and
+\lean{EvaluationScopedPremiseDescent.captured\_request}.}
+
+The ordered observer can pull a reply from an unfinished scoped premise
+join. The compiler emits the candidate declarations for each constructor
+in source order. Matching a declaration fixes its premise inputs and
+saves its captures. The producer visits tuples of child replies in
+lexicographic order and passes each tuple to the compiled check. A scoped
+child request opens its abstraction once and stores both returned
+ports reclosed. Readers share that prefix and keep their own positions.
+The source proof identifies the checked tuple list with the original
+premise continuations, including repeats. A rejected tuple preserves the
+parent address until a complete check supplies evidence of a child.\footnote{%
+\lean{EvaluationScopedPremiseDescent.captured\_request},
+\lean{ScopedPremiseTuples.stepsAt\_by\_head},
+\lean{ScopedPremiseTuples.source\_eq\_checkedTuples},
+\lean{ScopedPremiseTuples.sourcePrefix} and
+\lean{MenuPrefix.checked\_keeps\_parent}.}
+
+An occurrence in the addressed observer carries the same typed path
+as in the staged history policy. The path retains each choice digit
+and chronological event. The current source frontier certifies exactly
+those path reports below its remaining address. Supplying successive
+certified cuts to the staged interpreter gives the same eventual
+reports, while the ordered observer projects their keys in source
+order.\footnote{%
+\lean{History.snapshot\_reports} and \lean{History.snapshot\_staged\_reports}.}
+
+\paragraph{Tabled premised inference.}
+The immediate consequence operator applies the declared rule bodies to
+an assumed answer relation. Its least fixed point is exactly the
+answers with scoped derivations. When a table is supported by those
+derivations and closed under the rule bodies, its answer sets agree
+with the least model at the reached requests. The closure condition
+includes requests with empty answer sets. On finite request and value
+domains, demand-driven saturation reaches such a closed table. Each
+successful addition registers a new request or a new answer. The
+ordered observation records occurrences in addition to the logical
+set of replies.\footnote{%
+\lean{Program.leastModel\_iff\_derivable},
+\lean{CallTableReplay.tabled\_iff\_leastModel},
+\lean{CallTableReplay.mem\_tabulate\_iff\_leastModel} and
+\lean{Tabling.closure\_eq\_tables}.}
+
+For fixed premises that are ready in the same scope, logical conjunction
+permits permutation. The associated execution histories can record the
+premises in different orders. A continuation that constructs its next
+request from a reply makes that dependency part of the rule body. Its
+order must respect that dependency. The first-report policy stops at
+the first publication along the history selected by its underlying
+policy.\footnote{\lean{CallReturn.evaluation\_require\_perm} and
+\lean{HistoryResolver.Policy.reports\_stopAtReport}.}
+
+An ordered whole-run check starts the source and emitted machines at their
+respective loads and records original rule ordinals through publication.
+When both breadth-first searches exhaust their frontiers, equality compares
+the entire lists of histories and answers, including multiplicity. For an
+admitted target scanner, a finite source evaluation and a sequence of
+reference firings publishing the corresponding original ordinals then
+exist together. An open frontier identifies the side still requiring work.
+The two searches may use different physical budgets.\footnote{%
+\lean{Histories.agreement\_iff} and \lean{Histories.replay\_iff}.}
+
+The universal query reads the same installed guards. From a complete raw
+graph, the checker recomputes every outgoing reference menu. The graph
+supports a universal value verdict and replay of both kinds of avoiding
+path, a terminal and a nonempty cycle. For the qualified first-order
+strategies, a saved frame identifies the declared operand, the untouched
+siblings and the suffix to resume. The wire checker verifies the sorts
+of these fields and the entire menu obtained on return. A native edge
+implements a finite segment of the source refocusing machine. At each
+such edge the source advances or an administrative rank strictly
+decreases. This transfers universal success in both directions through
+nested strict visits, including the case where a child can fail or loop.
+A run with the closed-miss rule removed can still finish its physical
+work. Its missing return edge fails the menu check.\footnote{%
+\lean{Checked.terminal\_replay}, \lean{Checked.cycle\_replay},
+\lean{Saved.put\_sorted}, \lean{segmented\_iff} and
+\lean{CheckedFrames.authored\_must}.}
+
+Source admission also guarantees readback for the constructed states. A
+named visit to a sorted constructor yields a sorted operand and a saved
+frame. The guest sort check types the left side, each request target at
+its input sort, and the result. A recursive request reads a proper
+subterm of the matched input. Its reply types the variables captured by
+the target, so the resulting contraction retains the original sort.
+Together these checks cover every successor of a sorted controller
+state. The initial load then supplies a typed source representation
+along each path of a checked native graph.\footnote{%
+\lean{LocalVisits.operand}, \lean{TypedStack.read},
+\lean{SourceTyping.Checked.preserves}, \lean{TypedState.read\_successors}
+and \lean{CheckedFrames.reachable}.}
+
+The named visits also determine the frame rule inventory. The entry
+selects the first field and saves its siblings. Each return fills that
+field, then selects the next field or reaches the terminal instruction.
+The generated entry and resume keys select exactly their respective
+rows when adjacent rule groups have disjoint control shapes. The
+correspondence covers every successor at these configurations. Along a
+run from the typed load, an earlier visit leaves a value in its field.
+Filling a later field preserves that property, including a repeated
+visit to the same position. The checked graph therefore supplies both
+the source type and the readiness of each reached continuation.\footnote{%
+\lean{LocalVisits.emits\_frames}, \lean{frameInventory\_checks},
+\lean{entry\_agreement}, \lean{resume\_agreement},
+\lean{controller\_readiness} and \lean{CheckedFrames.reachable\_ready}.}
+
+Each root wrapper preserves its rule name, complete ordered child proofs
+and continuation. For an ordinary root with no value reading, an empty
+menu leaves the state blocked. For a guarded root the emitter appends a
+private miss row. The row's premise merges an already matched constructor
+assignment. The visited fields establish the value test at a reached site,
+so an empty guest menu supplies one unchanged return. At both sorts of
+root the ordered menu recovers the successor set of the source terminal
+instruction.\footnote{%
+\lean{emitGuardedBlock\_checks}, \lean{rootRows\_of\_emit},
+\lean{site\_frames\_of\_inventory}, \lean{Installed.ordered\_root},
+\lean{ready\_at\_guarded\_root} and \lean{ordinary\_matches\_finish}.}
+
+The physical observer has its own work allowance. One computed sweep of
+the printed ground read, absence and make rules equals one simultaneous
+store round. Publication identifies a reached fixed point and its first
+closing inspection. An ordered search also has a breadth allowance.
+Giving each frontier enough work exposes the authored prefix at the
+requested breadth. When a later frontier runs out of work, previously
+published answers retain their order and the request can remain
+pending.\footnote{\lean{GroundRules.sweep\_iff},
+\lean{Program.work\_threshold}, \lean{runWithWork\_exact} and
+\lean{eventual\_answer}.}
+
+There is also a validation for a single input. Saturate the graph of
+source evaluator states from that input and, independently, the graph of
+reference steps read back from the emitted module. Once both are closed,
+compare their sets of value endpoints. A disagreement reports both set
+differences. An unfinished exploration identifies the open graph. This
+procedure is complete for support on finite reachable carriers with an
+admitted target scanner, including graphs with cycles. For a qualified
+typed endpoint, a successful comparison transports the result to the
+public Transform reach query. In one recursive example the direct input
+$\mathsf{Leaf}$ returns itself, while the premise of
+$\mathsf{Run}(\mathsf{Leaf})$ has two proofs yielding $\mathsf{Ok}$ and a
+third yielding $\mathsf{Other}$. The finite validation certifies the two
+distinct result values.\footnote{%
+\lean{FiniteSupport.finite\_coverage}, \lean{FiniteSupport.separates} and
+\lean{FiniteSupport.public\_convergence}.}
+
+For a qualified closed evaluator, a source derivation returns $v$ exactly
+when the public Transform reach query eventually confirms $v$. The
+qualification inspects the actual competing control rows and checks guest
+type preservation at the result sorts. Realization follows the source
+derivation through each suspended operand. Readback follows the target
+from its loaded state, including changed operands and finite prefixes of calls
+that have yet to return. This equates finite publication support with
+that of the fair source enumerator. Endpoint support alone leaves the
+order and multiplicity of physical answers undetermined.\footnote{%
+\lean{evaluation\_returns}, \lean{readback}, \lean{public\_convergence},
+\lean{fair\_support}.}
+
+The distinction already appears for three visited data constructors.
+One source offers a nested envelope first and a pair second. Both values
+take ten logical frame steps, so logical breadth-first order preserves
+the source tie. Their emitted CEK publication costs are eight and seven:
+physical breadth-first order puts the pair first. Replacing the pair by a
+leaf also changes the logical first answer. A query measured in guest
+contractions puts the first authored alternative first in both examples.
+Its normalization finishes a forced administrative block before exposing
+the ordered next contraction frontier. Exactly the returning witness words
+of length below $n$ are present after $n$ guest reporting layers.
+\footnote{\lean{settleGuest\_spec}, \lean{guest\_exact},
+\lean{guest\_prefix\_iff}.}
+
+The value-return check also accepts the independently generated native
+CEK rule table. It reconstructs the operand assignment and continuation
+from each rule and checks the corresponding transfer on its right side.
+A second matching row prevents deterministic qualification even if it
+repeats the first row's result. For a typed input already satisfying
+the recursive value grammar, the whole physical run is forced. Including
+the final halt, a ready leaf takes two evaluator transitions and a ready
+binary pair of leaves takes seven. These counts measure CEK transitions. The Transform engine may use
+several firings to implement one.
+\footnote{\lean{transfer\_step\_iff}, \lean{native\_value},
+\lean{maximal\_length}, \lean{must\_value\_iff}.}
+
+A module can declare several strategies for one theory. Its presentation
+and ordered strategy catalogue are read from the same source document.
+Lookup uses the target theory and local name, counting declaration
+occurrences. A duplicated key is ambiguous even when its two bodies are
+equal. An unresolved field in a different block leaves a successful
+lookup and execution intact. A caller may use a local strategy for an
+imported theory under its qualified path. Reordering the catalogue
+preserves the selected compiler result, including missing-key and
+ambiguity diagnostics.\footnote{\lean{select\_iff}, \lean{select\_ambiguous},
+\lean{local\_permute}, \lean{document\_tree\_iff} and \lean{local\_coverage}.}
+
+Under a change of theory names, the number of matches for a local key
+increases by exactly the number of formerly foreign occurrences that
+map to that key. Consequently, reflection at that key suffices for
+selection to commute with renaming. The map may identify unrelated
+theories. When the destination grammar rows agree, both named and visual
+blocks elaborate to the same evaluation declaration under the new
+qualification. A destination machine exists precisely when the destination
+language admits that declaration and its rules have the required
+placements. Changing the rewrite rules still requires a separate
+behavioral correspondence.\footnote{\lean{matching\_count},
+\lean{matching\_count\_iff}, \lean{select\_rename}, \lean{qualified\_build\_iff}
+and \lean{qualified\_coverage}.}
+
+Named sequential directives also support a change of argument layout.
+At a demanded source ordinal the executable transport recovers the
+parameter name, resolves its unique ordinary field in the destination
+and checks its parameter type. It also checks the arities of the value
+heads. When the relevant constructors permute their parameters while
+preserving names, types and binding information, rebinding the entire
+demand table gives the declaration obtained by rereading the named
+source. Identity and composition hold on this class. Two imported
+lambda signatures place the function at positions zero and one,
+respectively. Both execute the same call-by-name request at the
+corresponding application. Keeping the original ordinal in the second
+language forces the discarded argument.\footnote{\lean{rebind\_named},
+\lean{rebind\_id}, \lean{rebind\_comp} and \lean{local\_field\_transport}.}
+
+Recursive value patterns and visual contexts also follow a field permutation.
+For example, exchanging the payload and annotation fields changes
+\texttt{Envelope(Value,\_)} to \texttt{Envelope(\_,Value)}. The directive
+\texttt{seq Envelope(payload)} keeps its spelling. Keeping the previous
+value pattern conflicts with the new demand. Moving demand to the
+annotation as well gives a consistent strategy that can get stuck on an
+input whose payload evaluates. The executable transport checks both
+value membership and demand order, then reads each ground, premise-free
+guest rule at its ordinal and compares its pattern and computed reduct
+under the same permutation. Duplicate rules retain distinct ordinals.
+
+Under these checks, corresponding typed inputs give position-wise
+corresponding proof words and values and equal completion status for
+every first, finite-prefix, or exhaustive query at every budget. This
+holds separately for frame-step and guest-contraction rounds. A pair
+of independently qualified closed Transform programs also agrees on
+finite publication of corresponding endpoints. Each endpoint observer
+may need a different search bound. For ordinary first-order rules with captures, the destination
+matcher recomputes its witness. The source substitution reconstructs the
+redex; the field permutation determines its image. Matching that image
+recovers the destination binding list, including its order. Rechecking
+the two witnesses relates the reducts. In a rule that projects one of
+two fields, both layouts return the same value while the binding lists
+have opposite orders. Copying the old witness fails. Replaying it at
+the new layout preserves the whole ordered answer list at every budget,
+including distinct proofs of the same term. This result allows repeated
+variables and opaque captured binder terms. Transport through changed
+binding contexts and external effects remains open.\footnote{%
+\lean{marks\_comp}, \lean{required\_iff}, \lean{Captures.Translation.typed\_order}
+and \lean{Captures.Translation.emitted\_iff}.}
+
+\paragraph{Words of local evaluation instructions.}
+A constructor may name fields to visit, a subsidiary strategy for a
+visit, and the points at which to try a root contraction. A successful
+contraction restarts the strategy on its result. A completed empty
+attempt advances in the word; an incomplete empty attempt suspends.
+A sibling-head guard can condition a visit on the result of an earlier
+visit. These choices matter for Sestoft's hybrid applicative strategy:
+a function with a neutral head can contain an abstraction whose body
+still reduces. Completing that function before the argument and
+completing it afterward can give identical normal forms with opposite
+orders for two beta events.\cite{sestoft-local-reduction}
+
+The source evaluates a field under its subsidiary and resumes its parent
+on the updated term. The derived frame saves the place and the remaining
+word. Every finite returning run of the refocused machine realizes a
+source derivation with exactly its guest events, and each such derivation
+has a machine run. A separate lowering for the single-sort, single-beta
+fragment emits Transform frames and calls the existing scope program.
+All seven strategies execute with either physical ordering of the two
+application fields. A checker reads the entire emitted program, including
+the strategy facts, root discriminator, constructor-specific frames and
+seventeen fixed controller rules. The read and write of each rule share
+one assignment. Consistent register renaming preserves its set of ground
+instances. In the positive set-store semantics the parsed and generated
+programs consequently agree on single firings and at every simultaneous
+round from the same seed. The native execution checks compare complete
+redex histories, successful values and budget
+outcomes. For $\Omega=(\lambda x.xx)(\lambda x.xx)$, a separate checker follows only
+singleton successors. A nonempty cycle back to the same evaluation at an
+empty stack produces an infinite path and rules out any finite return.
+On $(\lambda x.a)\,\Omega$, a forced prefix can expose the same cyclic
+subcall under a pending frame. This rules out a later publication
+by the enclosing call. The other four strategies have forced finite
+paths returning $a$.
+
+For all seven strategies, on every lambda term of either field layout,
+a finite machine return exists with a given value and ordered witness
+list exactly when the independent big-step rules derive that judgment.
+The rules cover open terms, reduction beneath binders and an inert
+constant. A neutral term retains its neutral head when a stronger
+subsidiary revisits it. This justifies the final failed root test in the
+hybrid applicative machine. Replaying a derivation with a different
+event recorder gives the same value and relates both histories
+contraction by contraction. On this domain, absence of a finite
+derivation is equivalent to an infinite machine path with one successor
+at every step. Field visits preserve the parent shape when a subsidiary
+returns, and beta substitution preserves the term grammar. For
+$G=\lambda x.(x\,x)\,x$, by-name reduction of $G\,G$ keeps adding
+pending arguments. A raw application missing its function field can
+block. Whole-program operational adequacy for the native Transform
+lowering remains open.\footnote{%
+\lean{LocalStrategy.machine\_iff}, \lean{Verified.bigStep}, \lean{Verified.contractions}, \lean{Verified.infinite\_iff},
+\lean{Beta.scan}, \lean{Beta.head\_exact\_iff},
+\lean{Inventory.inspect\_iff}, \lean{Inventory.testedSlot\_eq},
+\lean{Frames.counts} and \lean{LocalStrategy.reachesCycle\_excludes}.}
+
+The substitution program supplies a further operational check. A separate
+reader decodes its 106 read/make rules, originating in the presented beta
+rule and 25 scope clauses. The reference continuation stores a slot for
+each occurrence of a bound register. The physical continuation stores
+each distinct register once. Repeating the appropriate slots reconstructs
+every reference read and write at a ground assignment. For any finite
+pool of genuine requests the decoded program therefore produces exactly
+the reference beta answers under the reader's binder-display erasure.
+Every such answer appears in a finite simultaneous round. The physical
+check also preserves the sort of each port: the numeral zero and the
+empty argument list have different wire constructors but the same symbol
+in the projected row algebra. At the refocusing machine a budget $k$
+permits a finite answer exactly when its guest trace has length at most
+$k$. If a trace continues past $k$, the machine can report its prefix
+and the next focused redex before the next charge.\footnote{%
+\lean{DemandFrameCompression.answers\_iff}, \lean{Guest.Readback.root\_iff},
+\lean{SetExecution.round\_agreement}, \lean{SetExecution.beta\_after\_finite\_rounds},
+\lean{SetExecution.budget\_answer} and \lean{SetExecution.budget\_cut}.}
+A checked dependency invariant also applies to the interleaved raw store.
+Starting from the public evaluation seed, a published value requires a
+return to the empty continuation with the same value and history in the
+preceding round. A pending redex requires a contraction request with zero
+fuel and the same redex and history there. A guard may release one of its
+two saved continuations. On reachable states both continue the evaluation
+or request contraction. Seeding the store directly with a choice whose
+branch is a publication can break the invariant.\footnote{%
+\lean{Publication.done\_origin}, \lean{Publication.pending\_origin},
+\lean{Publication.load\_supported} and \lean{Controls.arbitrary\_seed\_publishes}.}
+The controller has a stronger path property. In each checked program,
+every instruction that can produce a control row reads exactly one
+control row. At each finite synchronous round, a control row is present
+exactly when a chain of firings from one initial row reaches it, with
+each auxiliary read available at its firing round. An unrelated return
+in the store cannot supply a second control premise. The named push,
+pop and guard rules have a direct interpretation at every constructor
+arity. A push saves the untouched arguments, parent mode, remaining
+instructions and parent stack. A pop refills that hole with the child's
+value and takes the budget and history from the child's return.
+A sibling test takes three primitive firings, including field selection,
+head comparison and choice of continuation. All selected fields on a
+well-shaped lambda input have such a site, including a binder body.
+An explicit instruction cursor preserves and reflects every finite source
+return with its remaining budget and full physical redex log.\footnote{%
+\lean{Threads.round\_iff}, \lean{PortRules.installed\_iff},
+\lean{Sites.lambda\_site}, \lean{Site.subcall}, \lean{Guards.site\_guard},
+and \lean{Verified.registers\_iff}.}
+
+During a raw execution the controller can issue helper demands. Only the
+helper rules can publish a helper answer or an intermediate helper stage.
+Every finite set of auxiliary reads can be explained in the decoded
+closure of a common finite request pool. Consequently a raw beta reply
+on an encoded input projects to a source reduct, even while other
+activations use the store. A canonical reply agrees with that reduct up
+to binder-display erasure. A commit must consume an answer keyed to the
+same redex, record the old subject and debit exactly one unit.\footnote{%
+\lean{RawHelper.canonical\_reply}, \lean{RawHelper.committed\_root}
+and \lean{RootExecution.commit\_iff}.}
+For the seven checked strategies, every finite source derivation now
+produces a publication on the complete parsed program, starting from the
+public load. Each requested source contraction produces its exact raw
+substitution result. With sufficient beta allowance the store publishes
+the final value and the ordered redex history, up to binder-display
+erasure. With a smaller allowance it publishes exactly that many past
+redexes and the next unperformed redex. A cut can occur inside a
+subsidiary call. Each finite budget observation of the refocused
+machine is reached in finitely many physical rounds, including a cut
+on a nonreturning run. In particular, for the growing by-name
+computation $G\,G$ above, every allowance $n$ publishes $G\,G$ as pending
+with exactly $n$ copies of the redex in its history.\footnote{\lean{DemandReplay.requested\_root},
+\lean{NativeControl.source\_publishes}, \lean{NativeControl.source\_pending},
+\lean{Runs.budget\_publication} and \lean{NativeControl.growing\_pending}.}
+On a reachable beta reply, exact physical agreement with a source
+reduct is equivalent to passing an executable output-shape check. For
+example, putting the empty-list symbol in the index of a bound variable
+preserves the untyped projection of zero and fails this
+check.\footnote{\lean{RawHelper.wire\_reply\_iff} and
+\lean{RawHelper.malformed\_index}.}
+The implication is now discharged for every reachable reply to a
+well-formed redex. The intermediate stages retain the types of their
+saved registers conditional on the original input registers. The 106
+physical transfers preserve those implications in either operand layout.
+Consequently a request for a source redex admits precisely the encoded
+source reducts, even with other, ill-typed requests in the store. Two
+replies to the same redex agree across rounds. A positive debit requires
+its request and the corresponding reply to be available together and
+continues with the exact source reduct.\footnote{%
+\lean{WireTypes.rounds\_safe}, \lean{BetaTransaction.requested\_iff},
+\lean{BetaTransaction.unique} and \lean{BetaTransaction.debits\_iff}.}
+The live plan facts also agree with source lookup: successful compilation
+gives unique mode and constructor keys, and no subsequent firing creates
+a new declaration.\footnote{\lean{DataOrigin.origin} and
+\lean{PlanKeys.live\_word}.}
+For a successful public qualification, the converse now holds for the
+complete program. Every finite-round done row reconstructs a finite
+source derivation within the beta allowance, with its exact value and
+ordered contraction history under binder-display erasure. Every pending
+row reconstructs a source budget cut at the next named redex. The proof
+covers arbitrary physical output atoms, including executions that
+interleave lookups and subsidiary returns. It classifies every reader
+of the eight controller-state tags and carries a source cursor through
+each saved frame.\footnote{\lean{Readback.reachable},
+\lean{Readback.done\_iff} and \lean{Readback.pending\_iff}.}
+At a fixed allowance, any two publications from one load agree on verdict,
+physical value or pending redex, and the whole history, even across
+different rounds. The proof uses the unique root candidate and accounts
+for the fact that a zero-allowance attempt cannot commit.\footnote{%
+\lean{Budget.unique\_loaded} and \lean{Readback.unique\_publication}.}
+Every well-shaped lambda input and finite beta allowance now produces
+exactly one publication. A subsidiary field visit descends in term size.
+Returning from the visit either spends a beta unit or restores the original
+field, after which the remaining instruction word is shorter. These three
+quantities give a well-founded induction even when beta reduction grows
+the term. A serial controller that revisits its own subject can make an
+infinite sequence of silent calls at zero beta cost.\footnote{%
+\lean{Budget.delivers}, \lean{Readback.exactly\_one} and
+\lean{Controls.serial\_without\_delivery}.}
+The executable observer preloads the declarations and computes simultaneous
+set rounds by joining one newly available read with the other reads. A
+range check on every emitted rule ensures that this procedure enumerates
+all its ground results. For a fixed load the set of all physical rows is finite. A stage can
+read an answer obtained from a different substitution call because the
+answer proves the same Horn premise. Advancing the stage still belongs
+to its original call's finite table. All requests originate from the
+finite set of reached controls. A bound on physical term size over the
+finite input and rule alphabet accounts for multiple encodings of one
+table entry. Consequently the entire store stabilizes. If its first
+stable snapshot has index $n$, every work limit through $n$ exposes no
+outcome, and every larger limit costs $n+1$ inspections and returns the
+same store with the unique source receipt. The total reference runner
+computes this threshold and store in one scan without a supplied work
+limit.\footnote{%
+\lean{PooledTables.preserves}, \lean{NativeWork.finite\_store},
+\lean{NativeWork.delivery\_threshold} and \lean{NativeWork.deliver\_spec}.}
+Seventy
+executions on the two field layouts agreed with the executable model on
+all 4,694 intermediate and terminal snapshots and on the limits adjacent
+to completion.\footnote{\lean{FiniteRounds.checked\_export},
+\lean{FiniteRounds.stage\_exact}, \lean{FiniteRounds.finishes} and
+\lean{NativeWork.terminal\_iff}.}
+The two layouts need different work to expose the same guest result.
+For $G=\lambda x.\,(x\,x)\,x$, a by-value run of $G\,G$ with a guest
+allowance of two contractions publishes the next redex at 137 native
+inspections in the declared layout and at 147 in the reordered layout.
+At the common native limit of 137, the latter returns unknown.
+
+The authored Megalodon comparison checks whether two terms of the same
+type are convertible. Its weak-head strategy determines where to compute.
+When both heads have definitions, the authored unfolding order selects
+which one to open. Rule order selects the first matching relation and
+row order selects its first matching body. The rank on that row is used
+only when comparing distinct waiting heads. An arbitrary renumbering
+preserves the conversions generated by the presentation. It preserves
+every comparison-machine move exactly when it preserves the yielding
+decision at every pair of distinct defined heads. Equal ranks go left.
+For a definition followed by an alias for it, later-first used one
+unfolding and earlier-first used three. Both comparisons returned
+yes.\footnote{\lean{Tables.source\_entry\_iff},
+\lean{Theory.within\_mapRanks}, \lean{Theory.order\_iff} and
+\lean{RankControls.splitting\_tie\_observable}.}
+
+The checked text contains 175 rules. The query also supplies the initial
+facts, a work limit and both verdict halts. Its term traversal computes
+the kernel's set of mentioned names, including names under binders and
+in definitions. The loader selects one positive table fact or records
+the absence of a definition. These facts give exactly the kernel
+question's initial store. Over a well-typed acyclic environment and
+binding-closed inputs of the same type, the first successful inspection returns yes
+exactly for convertible terms, and no exactly for the others. All smaller
+limits yield unknown. Term and type eta admit an exact partial inverse
+to expansion when the proposed function can be lowered past the new
+binder. Moving a function occurrence from the enclosing binder to
+the new one can reverse the verdict.\footnote{\lean{ComparisonText.text\_rules},
+\lean{Query.prepare\_asked}, \lean{Query.typed\_delivery},
+\lean{Query.proposition\_delivery} and \lean{EtaQualification.inverse\_of\_view}.}
+
+For a positive external outcome the evidence observer accepts primitive
+firings in either direction and builds a Tier-0 article against the two
+original terms and definitions. The checker recomputes every cited
+firing at its stated position. A comparison answering yes in $n$ source
+questions admits a transcript of at most $2n$ edges and an article of
+at most $6n+1$ nodes. These count proof work separately from inspections
+of the native store.\footnote{%
+\lean{Query.replay\_sound} and \lean{Query.has\_transcript}.}
+
+The compiled observer can feed a positive receipt directly into typed
+replay. At an application or binder, the constructor and named field
+identify the receiving port. The reader checks the child sort and the
+binder sort in both layouts. The receiving checker starts from the two
+original terms in their theory and typing context. An unfolding is checked
+against that theory's declaration, and the final comparison must close at
+the same term on both sides. Evidence supplies the actions of this check, while
+the receiving publication rule holds the authority to admit the theorem.
+\footnote{\lean{ReceiptPortTransport.emittedField\_of\_compile},
+\lean{readPort\_transport\_unique} and
+\lean{Positioned.reviewStream\_eq\_review}.}
+
+For a work allowance $B$, let $p$ count the producer's work to finish
+search and projection, and let $v$ count the receiving replay work. The producer
+can exhaust at $p>B$. A completed projection permits a checked receipt
+when replay succeeds and $p+v\le B$. The receiving meter is provisional
+until the projection ends, so an early refusal of a prefix cannot turn an
+unfinished projection into a negative answer. Folding the ordered
+instructions during projection gives the same checked article as folding
+the collected instructions. For fixed charges, interleaving their delivery
+preserves the settled observation. Physical runs can differ in the
+provisional work discarded at an unfinished projection.\footnote{%
+\lean{Projection.certifyStream\_eq\_certify},
+\lean{ReceiptBudget.settle\_eq\_staged} and \lean{settle\_permutation}.}
+
+In recording mode fourteen existing rules write an additional fact when
+they fire. It names the rule, both endpoints of the primitive equation
+and its instantiated read ports. Erasing these facts gives the ordinary
+set of rows at each round. A reachable verdict has the same first paid
+inspection in both programs. The evidence reader checks each recorded
+payload and its read ports and guards against the rule. Congruence of
+term constructors lets one recorded equation justify two different
+occurrences in a proof. Each cited occurrence in an executable snapshot
+has an ordinary rule whose instantiated reads were available at the
+preceding round. Every returned article checks against the original
+question.\footnote{%
+\lean{Recording.snapshot\_record\_iff}, \lean{Recording.projected},
+\lean{Recording.typed\_delivery}, \lean{Recording.readEvent\_licensed},
+\lean{Recording.reconstruct\_sound} and \lean{Recording.reconstruct\_provenance}.}
+
+For a fixed finite snapshot with a positive verdict, any interpretation of
+the term constructors that satisfies the recorded ground equations assigns
+the same value to both inputs. In particular one may interpret terms modulo
+contextual uses of exactly those equations. This gives a finite derivation
+from the records in that snapshot. A reference search returns a shortest
+such path and its occurrences read back in the guest patterns.\footnote{%
+\lean{RecordedMeaning.verdict\_sound}, \lean{RecordedPaths.of\_delivery},
+\lean{Recording.readable\_record}, \lean{RecordedPaths.recover\_spec} and
+\lean{RecordedPaths.objectTranscript\_spec}.}
+
+Transport to the source kernel also checks the two binder namespaces. A
+term-index-zero argument discarded by beta beneath a term quantifier can
+be reintroduced on the wire beneath a sibling type quantifier. There it
+has no term binder. The source search checks each proposed intermediate
+and continues with other recorded occurrences after a refusal. At any
+primitive allowance it returns an article exactly when a permitted source
+path fits. Wrapping an admitted path in a source context preserves its
+record identifiers and use count under the appropriate child placement.
+Every qualified positive execution on binding-closed inputs with protected,
+closed definitions admits such a path. The proof follows the head reductions
+in their recorded directions and uses context closure to reassemble the
+comparison. Unfolding refers to the original definition table. The public
+reader can recover an article even when its proposed path fails. A compact
+report suffices if its firing records still decode against their supporting
+reads. For same-typed inputs in a well-typed acyclic environment, the authored
+work limit determines whether the observer returns an answer. At or above
+the first verdict, an article is produced exactly for convertible terms.
+\footnote{\lean{TypedSearch.withProposal\_iff}, \lean{TypedSearch.misplaced\_refused},
+\lean{TypedSearch.Lifts.under}, \lean{TypedSearch.encode\_under},
+\lean{TypedDelivery.source\_path}, \lean{TypedDelivery.certify\_retained} and
+\lean{TypedDelivery.typed\_question}.}
+
+The converse recognition problem has a constructive solution for flat
+one-hole contexts. A hole must be pending, each explicit value guard must
+be settled, and the other fields are unrestricted. Each enabled written
+clause contributes one occurrence. A finite family denotes a single fixed
+operand sequence on every readiness assignment exactly when the checker
+returns one. An overlap is witnessed by two pending fields, possibly the
+same field in two distinct clauses. A gap is witnessed by a set of
+settled fields for which some demanded field is pending and no clause
+applies. At a successful stage, the next hole has precisely the completed
+prefix as its set of guards. Selecting it and removing its clause recovers
+the same order as reconstructing the sequence by the number of guards.
+The proof also identifies root readiness and transports holes and tests
+together under a reindexing. These results quantify over readiness
+assignments. A separating assignment need not be realized by a closed
+term of a particular sort.\footnote{\lean{decision\_sound},
+\lean{serializable\_iff}, \lean{extract\_eq\_recover},
+\lean{public\_focus\_coverage}, \lean{focus\_ready\_iff},
+\lean{seq\_focus\_compile} and \lean{reindexed\_word}.}
+
+When some operands are provably settled, a more precise qualification
+removes their holes and discharges their value guards. The resulting
+test is complete for assignments satisfying those settlement facts.
+A nonempty sort whose constructors are all value heads supplies such
+a fact for every conforming term at that sort. For example, two
+unconditional holes overlap when both operands are pending. If both
+operands must be tags and every tag is a value, a conforming pair
+immediately reaches its root. Withdrawing one tag from the value
+declaration gives a well-sorted pair realizing the original overlap.
+\footnote{\lean{relative\_iff}, \lean{sorted\_word},
+\lean{tag\_pairs\_ready} and \lean{two\_pending\_tags}.}
+
+The mixed compiler selects a placement for each source ordinal and result
+sort. A closed first-order literal compiles to an addressed take and
+replacement. A scoped capture contributes its retained inner read. A
+first-order rule outside that capture shape matches the selected term and
+instantiates the right side before publication. A capture-convention rule
+with several sites retains each captured part and uses one assignment
+to instantiate the result. These placements use the same
+occurrence store, symbol table and focus. For example, three rules can
+send $\mathsf{Start}(A)$ to $\mathsf{Result}(A)$. In source order their
+firings append one, two and one matching equations to their respective
+histories. An answer observer sees three occurrences. An observer of
+retained reads can distinguish the middle firing. Each issued clause
+preserves the other live occurrences. For the two first-order placements
+the output word at a typed cut agrees with the original matcher after
+checking result sort and write permission.\footnote{%
+\lean{EvaluationAddressedClauses.public\_coverage},
+\lean{EvaluationAddressedClauses.inventory}, \lean{row\_raw\_word}
+and \lean{EvaluationAddressedClauses.Session.fires}.}
+
+In the authored beta rule the two reads identify the body under its
+binder and the argument beside it. One firing takes the application,
+reads those parts in source order and publishes the capture-avoiding
+substitution. Its history grows by three matching equations.
+Every capture port below rigid constructors survives typed instantiation.
+At such an instance, the physical answer word agrees with the reference
+matcher after result reification and write authorization. Both call by
+value and call by name generate this same kind of clause; the declared
+order determines when the application is ready. A rule using the same
+body twice in its input requires the two captures to agree. Two distinct
+rules returning the same value still contribute two answers.\footnote{%
+\lean{beta\_table}, \lean{beta\_reducts}, \lean{beta\_targets},
+\lean{captureReads\_instance}, \lean{instantiated\_capture\_word}
+and \lean{EvaluationReadReplacement.fires}.}
+
+For a constructor-headed first-order input, a rule may request a guest step
+on a variable captured strictly below the root. Each reply matches the
+premise target and extends the branch's bindings. Every later request
+continues to use a proper subterm of the original input. Thus its height
+bounds proof depth. At that bound the ordered reply list agrees with the
+reference list, including its proof trees. Only the resulting parent
+replacement is submitted for publication. For example, if two rules give
+one result and a third gives another, two sibling requests required to
+agree return four witnesses for the first result and one for the second.
+The caller can declare the queried child a value and still use its raw guest
+steps in a rule premise.\footnote{\lean{EvaluationPremiseMachine.run\_word},
+\lean{EvaluationPremiseMachine.run\_iff}, \lean{recursive\_publication\_word}.}
+
+The scoped machine uses the strategy to select a guest port and retains
+a fixed operator table for the live store. Its ordered menu contains one
+result at each successful source position. A single assignment instantiates
+the original input and output schemas. The two observed ports, the live
+input and the actual write grant determine the committed update. Strict
+descent through ordinary base-sort operands restores the original
+evaluation context for every typed replacement, including when a
+suspended sibling contains a binder. At the selected source sort, with a
+live canonical input and full write permission, the physical output word
+of a recognized row equals its raw source reduct word plugged into that
+evaluation context. The kernel checks the three-row inventory of the
+authored branching example.\footnote{\lean{ordered\_answers},
+\lean{physical\_event}, \lean{context\_cut}, \lean{raw\_focus\_word} and
+\lean{public\_table}.}
+For two identical reducible siblings, reversing the declared demand order
+changes the first physical write from $[1,1]$ to $[1,2,1]$ in this
+encoding. Another equal data occurrence retains its label. Two distinct
+rules publishing the same answer yield two answers. A third rule can
+restore the data and still append the two observations, leaving a live
+search frontier at every finite budget.\footnote{\lean{step\_effect},
+\lean{eventual\_iff}, \lean{loop\_pending} and \lean{Compiled.history}.}
+
+The CeTTa directional compiler also emits constructed use arguments
+and restrictive input spines with the existing scope operations. It
+strengthens a captured body by deleting the withheld binder slots in
+descending order. The sequence of actual lower judgments on encoded
+terms succeeds precisely for that compaction. Its domain consists of
+bodies that use only retained locals, with the entire ambient suffix
+preserved. Full input permutations incur zero such cuts. The independent
+test compares open as well as closed bodies.\footnote{
+\lean{emitted\_strengthening}, \lean{mask\_defined}, \lean{capture\_iff}
+and \lean{restore\_ambient}.}
+
+Withdrawing declaration occurrences from the live set filters the ordered
+receipt list by exactly the withdrawn identities. A surviving receipt
+still publishes the same result. For finite positive external queries
+there is also a proof-relevant reading of the premises. An indexed
+schematic firing establishes a common substitution, while an addressed
+firing checks the selected live equation and facts. For the two premises
+$E(x,y),E(y,z)$ the same fact occurrence can fill both positions. Deleting
+a duplicate fact can remove one derivation while preserving another with
+the same final value and its original ordinals.
+\footnote{\lean{withdrawal\_word}, \lean{withdrawal\_commit},
+\lean{EvaluationStoredQuery.physical\_iff\_use} and \lean{surviving\_erase}.}
+
+The same declaration can serve two data occurrences pointing to one heap
+node. When the occurrences are distinct and separate from the declaration
+store, either contraction preserves the other's licensed event. In either
+order, the prepared events read the same designated occurrences and stage
+their own path copies. The final live values agree and the equation logs
+agree up to permutation. An observer of the order of the two publications
+can distinguish the executions.\footnote{\lean{occurrence\_diamond},
+\lean{Executes.fires}, \lean{log\_order} and \lean{shared\_order\_observations}.}
+
+For a fixed guest and relation environment, a shared node can store its
+ordered list of candidate contractions. A request at an occurrence
+computes its demanded port in the current enclosing term. A cache hit at
+that port supplies the candidates; each replacement is applied at the
+requested occurrence. The resulting list preserves rule witnesses,
+duplicate answers and the order of the requested addresses. A committed
+path copy preserves the interpretation of all previously allocated handles.
+An external provider can also change. At any finite recursive proof depth
+the concrete relation calls made during a scan give a finite validation
+test: if every recorded call still returns its original ordered rows, the
+entire witness list is preserved. An empty lookup must also be recorded.
+An observer of absolute fact ordinals requires a stronger test. Inserting a
+fact of a different relation at the front of a table preserves its answers
+by value but shifts every contributing ordinal.\footnote{\lean{PositionedEvaluation.batch\_exact},
+\lean{Memo.afterRun}, \lean{EvaluationLookupTrace.replay}, \lean{Memo.restore?},
+\lean{numberedCheck\_sound} and \lean{SharedControls.visible\_fact\_positions}.}
+
+For a second-order rule the heap address of an open subterm still leaves
+its use-site arguments unspecified. Once a capture has succeeded, two use
+spines give the same assignment and rebuilt destination precisely when the
+images of every formal occurring in the recovered body agree. These images
+are compared after application of the principal assignment. A constant body
+can therefore be reused across a swap; a pair referring to both parameters
+distinguishes it. The finite check lists the formals with positive occurrence
+count. For syntactic equality a registered presentation supplies the term
+comparator.\footnote{\lean{EvaluationScopedReuse.run\_reuse\_iff},
+\lean{scoped\_check\_iff} and \lean{compareTerms\_exact}.}
+
+At one live root of a finite acyclic metagraph, finite reach of a
+value agrees with the public query on the emitted frame program for the
+qualified sorted and binding profiles. Other roots may evaluate between
+two firings of the queried root. A universal progress guarantee requires
+more: the source guarantee must hold, and no reachable world before the
+goal may admit an infinite suffix of firings exclusively at other roots.
+Two occurrences can initially share the same search term. One occurrence
+can take its looping branch forever while the other can still reach
+the answer in one firing at every tick.\footnote{\lean{Prepared.metagraph\_value},
+\lean{PositionedEvaluation.world\_must\_iff}, \lean{recurring\_selection\_hits}
+and \lean{SchedulingControls.shared\_fork\_starvation}.}
+
+Recursive step premises also admit a positive evaluation query for every validated
+equation-free presentation with a well-scoped value and strictness declaration. Bound the
+depth of root derivations by $b$ and explore the resulting frame machine up to $b$ guest
+contractions. A finite source path reaches a given endpoint exactly when every sufficiently
+large $b$ finds it. For example, closing $\mathsf{Leaf}\to\mathsf{Ok}$ under a unary
+$\mathsf{Wrap}$ by a step premise yields a contraction of
+$\mathsf{Wrap}(\mathsf{Wrap}(\mathsf{Leaf}))$ at proof depth three.
+A smaller bound leaves the positive query pending.\footnote{\lean{RecursiveSearch.coverage},
+\lean{RecursiveSearch.run\_exact} and \lean{RecursiveSearch.found\_iff}.}
+
+For a filtered diagram of operational theories, a finite path between two specified
+stage representatives in the colimit has a witness in a common stage after transporting
+both endpoints there. Suppose that a computable sequence offers common stages and pairs
+of routes and that every cospan extends to one of the offered pairs by a commuting
+triangle on each side. If each stage has an effective positive path test, enumerating
+offered stages and finite local budgets finds precisely the positive colimit answers.
+The search compares the transported endpoints inside each stage. A negative answer at
+one stage can be overturned later. An $\mathbb{N}$-indexed sequence of the preceding
+frame evaluators, with forward translations between consecutive stages, instantiates
+the test.\footnote{\lean{FilteredEvaluationSearch.between}, \lean{cofinal\_search},
+\lean{naturalStages\_cofinal} and \lean{FilteredEvaluationSearch.found\_iff}.}
+
+A deadline can observe the raw depth of a branch in the frame machine. Agreement at
+every deadline characterizes equality of the least raw depth at which the requested report
+occurs, including its absence. With $\mathsf{Ok}$ itself as the unused argument of
+$\lambda x.\mathsf{Ok}$, the first accepting branch takes six machine transitions by name
+and eight by value. Both return $\mathsf{Ok}$. These costs count machine transitions,
+independently of the time needed to match a rule or service a search queue.
+\footnote{\lean{TransitionCost.deadlines\_exact} and \lean{Publication.Controls.unused\_value\_deadlines}.}
+
+For Core Erlang, a declaration generates the argument-list visiting, return and reversal
+rules used by the existing arena machine. Both directions restore successful operands to
+their lexical positions. In particular subtraction of $4$ from $11$ returns $7$ in both
+orders. Competing erroneous operands produce \texttt{badarith} in one order and
+\texttt{badfun(3)} in the other, even without a send. Two sends distinguish the orders
+while the tuple of their returned values retains its lexical order. The list traversal
+result applies at arbitrary arity given the operand returns. Instruction, closure, primitive
+and actor semantics outside this traversal come from the Erlang language modules.
+\footnote{\lean{OperandEvaluationOrder.run\_left}, \lean{Controls.fault\_order},
+\lean{Controls.send\_order} and \lean{ErlangOperandMachine.lexical\_operands}.}
+Sequence and multiple-value let now share a generated continuation plan.
+Sequence discards the entire returned vector. Let checks its length and
+extends the saved lexical environment with the matched values. A fault
+unwinds either frame. These entry and return laws hold for arbitrary
+program counters and either visiting order.\footnote{\lean{Execution.emitted\_entry},
+\lean{sequence\_return}, \lean{let\_return} and \lean{fault\_unwinds}.}
+
+
+\subsection{Hosting \texorpdfstring{$\pi$}{pi} and encoding it in \texorpdfstring{$\rho$}{rho}}\label{sec:pirho}
 
 Lybech analyses the translation of $\pi$ into $\rho$ by Meredith and
 Radestock~\cite{meredith-radestock-rho} and replaces it by one indexed by a namespace $n$ and a value
@@ -1245,6 +2760,49 @@ the row and uses neither identities nor fresh unknowns for it. Whether a composi
 of $\pi$ with restriction into pure $\rho$ can preserve barbed congruence against every $\rho$
 context is open (Appendix~\ref{app:open}).
 
+\paragraph{Transporting a history policy.}
+Fix a set of report values. At each root of a proof-relevant GSLT, a policy states which
+next occurrences it permits after a finite path and which values it may report there.
+Order policies by inclusion of their permissions and reports. A translation pulls a policy
+back by mapping the whole path and its proposed next occurrence. This operation preserves
+identities, composition and intersection of independent tests. Its Grothendieck construction
+therefore gives a fibration over proof-relevant GSLTs. A family of expressible policies
+inherits this transport exactly when it is closed under these pullbacks. Exchanging two
+parallel occurrences with identical endpoints can take a policy outside a declaration
+language that names only one of them.\footnote{\lean{Mettapedia.GSLT.Control.OccurrenceProfiles.projection\_fibered},
+\lean{fragment\_fibered}, \lean{transport\_iff}, and \lean{Controls.two\_declarations\_not\_closed}.}
+
+For the hosted compiler, consider tests that read the same word of committed object rows,
+with administrative firings silent. A finite list of independent restrictions admits a report
+on the controlled physical execution exactly when the sorted source has an execution with that
+word and endpoint and every restriction, including the base policy, admits that report on the
+word.\footnote{\lean{Mettapedia.GSLT.Compilation.ResolvedCommits.emitted\_profile}.}
+
+The demand program can share an installation with another moded program. Pair each
+defined and external relation identifier with its component tag, dispatch provider calls
+by tag, and select the guest's commit relations. From its initial object row, a controller
+then admits exactly the same committed words, final rows and controller states as in the
+sorted guest. The internal preparation steps may differ. If both components can commit
+to the shared current row, one may take $0$ to $1$ and the other $1$ to $2$. The combined
+word $[1,2]$ becomes observable.\footnote{\lean{Mettapedia.GSLT.Compilation.InstalledDemandProfile.emitted\_control}
+and \lean{Controls.changing\_scheduler\_changes\_word}.}
+
+At an authored rule occurrence, a structural change of vocabulary preserves the binder
+depth, the ordered dependency arguments and the result of substituting those arguments
+for the bound variables of a contextual value. An injective map of constructor names
+also preserves and reflects recovery of that value from the matched object. These
+statements apply inside quantified and scoped premises.\footnote{\lean{Mettapedia.GSLT.Control.AuthoredBindingTransport.admission\_map},
+\lean{instantiate\_occurrence\_map} and \lean{recover\_map}.}
+
+Isolation can change this observation when a failed trial writes data used by another arm.
+For an observer of outcomes and the full store, equality of immediate execution, speculative
+execution and a read-only preview on every ordered list of arms has an exact test. Whenever
+an arm's guard says yes, its immediate and speculative trials must return the same optional
+answer, its immediate trial must preserve the store, and a successful speculative trial
+must preserve the store. A failed speculative trial may write privately.\footnote{\lean{Mettapedia.GSLT.GuardedResolution.EffectIsolation.all\_programs\_iff}.}
+
+\input{transform-calculus-readable-kernels}
+
 %======================================================================
 \section{What is shown and what is not}\label{sec:shown}
 %======================================================================
@@ -1279,7 +2837,7 @@ replay of read-only queries.
 
 \paragraph{Not claimed.} That the dependent solver decides the whole dynamic pattern fragment;
 that bisimilarity is a congruence for programs; a congruence that counts answers; a fibration of
-language profiles; a probability semantics for runs beyond finite races; placements of HE and
+all authored language profiles; a probability semantics for runs beyond finite races; placements of HE and
 PeTTa with one rule per rule of their specifications and the knowledge doing the matching; and a
 separation of $\pi$ with restriction from pure $\rho$ under barbed congruence.
 Appendix~\ref{app:open} states each as an open problem.
@@ -1336,7 +2894,9 @@ and unrelated arrivals, a taken occurrence, and a score changed by a shared bind
 
 \paragraph{Profiles and their morphisms.} Give demand, effect and observation choices of a MeTTa
 dialect one formal interface. Which translations of profiles preserve and reflect scope,
-multiplicity, pending work and effects? When do profiles form a fibration over the step?
+multiplicity, pending work and effects? For occurrence-history restrictions, pullback closure
+gives the semantic criterion (Section~\ref{sec:hosting}). Which declaration languages realize
+this transport effectively for binders, changing demand and externally visible effects?
 
 \paragraph{True concurrency.} Assemble the transport of residuals, squares and higher cells under
 a change of frame, including fresh helpers. Under which conditions do squares compose into cubes,
@@ -1424,6 +2984,11 @@ G\'erard Berry and G\'erard Boudol.
 The chemical abstract machine.
 \emph{Theoretical Computer Science}, 96(1):217--248, 1992.
 
+\bibitem{brown-kaliszyk-pak-hotg}
+Chad E. Brown, Cezary Kaliszyk and Karol P{\k{a}}k.
+Higher-order Tarski Grothendieck as a foundation for formal proof.
+In \emph{Interactive Theorem Proving (ITP 2019)}, LIPIcs 141, 9:1--9:16, 2019.
+
 \bibitem{cardelli-gordon-ambients}
 Luca Cardelli and Andrew D. Gordon.
 Mobile ambients.
@@ -1433,6 +2998,11 @@ Mobile ambients.
 Kapali P. Eswaran, Jim N. Gray, Raymond A. Lorie and Irving L. Traiger.
 The notions of consistency and predicate locks in a database system.
 \emph{Communications of the ACM}, 19(11):624--633, 1976.
+
+\bibitem{fiore-plotkin-turi}
+Marcelo Fiore, Gordon Plotkin and Daniele Turi.
+Abstract syntax and variable binding.
+In \emph{Logic in Computer Science (LICS 1999)}, pages 193--202. IEEE, 1999.
 
 \bibitem{fruehwirth-chr}
 Thom Fr\"uhwirth.
@@ -1453,6 +3023,17 @@ Academic Press, 1989.
 Daniele Gorla.
 Towards a unified approach to encodability and separation results for process calculi.
 \emph{Information and Computation}, 208(9):1031--1053, 2010.
+
+\bibitem{harrison-hol-light}
+John Harrison.
+HOL Light: an overview.
+In \emph{Theorem Proving in Higher Order Logics (TPHOLs 2009)}, LNCS 5674, pages 60--66.
+Springer, 2009.
+
+\bibitem{hurd-opentheory}
+Joe Hurd.
+The OpenTheory standard theory library.
+In \emph{NASA Formal Methods (NFM 2011)}, LNCS 6617, pages 177--191. Springer, 2011.
 
 \bibitem{launchbury-lazy}
 John Launchbury.
@@ -1535,6 +3116,12 @@ arXiv:1704.03080, 2017.
 Rob J. van Glabbeek.
 The individual and collective token interpretations of Petri nets.
 In \emph{Proceedings of CONCUR}, LNCS 3653, pages 323--337, 2005.
+
+\bibitem{sestoft-local-reduction}
+P.~Sestoft.
+Demonstrating lambda calculus reduction.
+In \emph{The Essence of Computation}, LNCS 2566, pp.~420--435, 2002.
+\url{https://www.itu.dk/people/sestoft/papers/sestoft-lamreduce.pdf}.
 
 \end{thebibliography}
 

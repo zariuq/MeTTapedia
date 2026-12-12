@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Corpus.HOLRStreamComponents
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStreamComponents
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
 
 /-! # The assembled stages of the HOL reader -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000

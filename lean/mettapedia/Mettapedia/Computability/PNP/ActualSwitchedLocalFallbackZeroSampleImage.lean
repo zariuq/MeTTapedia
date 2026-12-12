@@ -1,12 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # PNP crux: the zero-sample structured fallback wrapper has exactly the fallback image
@@ -25,6 +27,8 @@ small-image interfaces used elsewhere in the route:
 So any zero-sample repair must prove genuine smallness of the fallback family.
 The wrapper contributes no hidden compression content at all.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeListSearch
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativeListPrograms
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeListSearch
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativeListPrograms
 
 /-!
 # Checked List-relator programs as exact native searches
@@ -15,6 +17,9 @@ The authored endpoint syntax, exact raw proof, intrinsic term, and returned
 semantic evidence remain separately inspectable.  A missing recursive premise
 cannot construct the plan.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -42,7 +47,7 @@ relation over authored Pattern endpoints. -/
 def successorRelation : IntrinsicMILNativeSearch.ProofRel Pattern Pattern where
   evidence source target := Step successor source target
 
-private theorem successorOccurrence_subsingleton (source : Pattern) :
+theorem successorOccurrence_subsingleton (source : Pattern) :
     Subsingleton (AnswerOccurrence successorRelation source) := by
   constructor
   rintro ⟨firstTarget, firstEvidence⟩ ⟨secondTarget, secondEvidence⟩

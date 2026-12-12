@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremises
-import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseModelControls
-import Mettapedia.Logic.HOL.ContextualConstructorInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremises
+public import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseModelControls
+public import Mettapedia.Logic.HOL.ContextualConstructorInstantiation
+
+@[expose] public section
 
 /-!
 # Original Cons cases retain the extracted source premises
@@ -86,3 +90,5 @@ theorem retainedCase_free : retainedCase.FunctionExtensionalityFree :=
 
 end
 end Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremiseControls
+
+end

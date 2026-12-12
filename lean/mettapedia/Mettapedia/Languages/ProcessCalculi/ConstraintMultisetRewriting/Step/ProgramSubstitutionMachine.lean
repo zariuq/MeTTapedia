@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramSubstitution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramSubstitution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
 
 /-!
 # The core's environment machine computes the closure semantics
@@ -22,6 +24,9 @@ body and environment (`encV`).
   value, and is a contextual execution on the step (`ProgramSubstitution.eval_executes`); every
   halting run of the machine ends in a closure whose read-back is the substitution value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

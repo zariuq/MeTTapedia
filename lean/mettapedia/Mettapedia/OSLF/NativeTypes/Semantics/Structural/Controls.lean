@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.LambdaControls
-import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodeControls
-import Mettapedia.OSLF.NativeTypes.Modal.ContextControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.LambdaControls
+public import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodeControls
+public import Mettapedia.OSLF.NativeTypes.Modal.ContextControls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
 
 /-!
 # Heterogeneous equations: postponement and wake-up
@@ -23,6 +25,8 @@ assumed about the types before they are shown equal.
 Agreement of types is stable under further instantiation (`TypesAgree.comp`), so a woken
 equation stays homogeneous at every later context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

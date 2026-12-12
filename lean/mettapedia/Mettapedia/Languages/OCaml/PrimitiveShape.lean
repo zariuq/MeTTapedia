@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ValueShape
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.ValueShape
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! Primitive observations preserve data shape and function presence. Internal
 IR diagnostics retain their original payloads and are not equated here. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

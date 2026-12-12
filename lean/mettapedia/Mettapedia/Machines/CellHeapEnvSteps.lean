@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CellHeapEnvironment
+module
+
+public import Mettapedia.Machines.CellHeapEnvironment
 
 /-!
 # Local transition simulation: cells versus a finite environment
@@ -9,6 +11,8 @@ A representation-preserving write such as path compression does not change
 the reference environment. Class updates apply to representatives; a refused
 update is not an observation of an absent name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

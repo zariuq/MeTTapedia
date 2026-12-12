@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mettapedia.GSLT.Core.OperationalRealizationAccounts
+module
+
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mettapedia.GSLT.Core.OperationalRealizationAccounts
 
 /-!
 # Accounting for arbitrary implementation prefixes
@@ -11,6 +13,9 @@ supplied target execution, including unfinished and interleaved phases.
 It accounts for actual transitions rather than only a selected forward
 implementation. The potential may depend on the related source state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

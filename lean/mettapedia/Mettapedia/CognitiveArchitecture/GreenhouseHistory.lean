@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.HistoryPolicy
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Causality.HistoryPolicy
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-! # Remembering a signal and using it for an agent's purpose
 
@@ -9,6 +11,8 @@ a dry-bed test it must be protected while the other valve is exercised.
 Both tasks share the same plant, logged run so far, and action consequences.
 Only the criterion for a successful continuation changes.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.GreenhouseHistory
 open Mettapedia.GSLT Mettapedia.GSLT.Causality

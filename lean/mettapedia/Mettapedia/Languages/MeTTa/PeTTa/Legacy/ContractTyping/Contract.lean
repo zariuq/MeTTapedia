@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Erasure
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Legacy.ContractTyping.Erasure
 
 /-!
 # The call contract
@@ -19,6 +21,8 @@ The joint result test ranges over every declaration and re-tests the arguments, 
 test is retained; `contract_call/5` ranges over the declarations admissible at entry and retains
 only the result. Runs without type errors are the same (`erasure_preserves_observations`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

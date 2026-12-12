@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
 
 /-!
 # P vs NP route obstruction: manuscript-facing sparse-threshold recovery packets
@@ -16,6 +18,8 @@ surface must already fit inside that quotient budget.  So the route cannot
 rescue recovery merely by asking for a small quotient-code presentation instead
 of surjectivity onto the full Boolean rule space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

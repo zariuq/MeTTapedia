@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
 
 /-!
 # Reindexing the actual structural evidence tree
@@ -12,6 +14,8 @@ This does not assert Boolean-decision invariance under arbitrary
 renaming: identifying two well-formed assumptions can repair a formerly
 mismatched type. The final control exhibits that distinction explicitly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

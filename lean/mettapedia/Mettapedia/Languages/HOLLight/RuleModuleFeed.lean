@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleReader
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleReader
 
 /-!
 # The feed of a compiled reader: pending wrappers, the HOLR loop, promises, the record table
@@ -125,6 +127,8 @@ Notes for proving here: the mutually inductive judgments are handled by mutual s
 on their derivations (term-mode `match` with all indices as patterns); the `induction` tactic does
 not take mutual inductive types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

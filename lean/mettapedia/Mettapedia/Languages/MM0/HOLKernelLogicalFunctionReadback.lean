@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.BetaNormalization
-import Mettapedia.Languages.MM0.HOLKernelLogicalOperations
-import Mettapedia.Languages.MM0.HOLKernelTermReadbackCoherence
+module
+
+public import Mettapedia.Logic.HOL.BetaNormalization
+public import Mettapedia.Languages.MM0.HOLKernelLogicalOperations
+public import Mettapedia.Languages.MM0.HOLKernelTermReadbackCoherence
 
 /-!
 # Curried logical functions in the maintained native HOL profile
@@ -11,6 +13,8 @@ primitive Boolean forms. Their intrinsic readings are ordinary typed HOL
 lambdas. Primitive constructors retain their existing reading; the two
 presentations agree through explicit beta-conversion evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelLogicalFunctionReadback

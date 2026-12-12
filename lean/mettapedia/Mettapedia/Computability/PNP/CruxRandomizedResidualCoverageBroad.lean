@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
 
 /-!
 # PNP broad randomized-residual coverage
 
 The broad randomized-residual coverage package over finite-coin residuals and exact post-switch residuals.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

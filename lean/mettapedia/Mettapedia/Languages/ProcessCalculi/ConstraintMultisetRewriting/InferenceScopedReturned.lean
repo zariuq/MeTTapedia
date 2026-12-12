@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedActivation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidReturned
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedActivation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidReturned
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
 
 /-!
 # Actual scoped solver returns supply the original installed inference firing
@@ -11,6 +13,9 @@ calculus. A concrete completed solver return then supplies an ordinary
 selected firing with that same source ID, inputs and ordered physical reads.
 The already established proof-relevant judgment projection applies directly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

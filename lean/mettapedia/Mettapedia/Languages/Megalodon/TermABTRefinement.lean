@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Megalodon term-variable ABT refinement
@@ -17,6 +20,8 @@ substitution, unused-binder removal, and scope check commute with the
 Mathdata kernel operations.  A later sorted refinement must supply the
 independent type-variable axis before polymorphic proof rules are lowered.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Megalodon.TermABTRefinement
 
@@ -43,7 +48,8 @@ inductive Head where
   | termTypeApp
   | termTypeLam
   | termTypeAll
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.TermABTRefinement.Head
+deriving instance DecidableEq for Head
 
 abbrev ABT := Term Head
 abbrev ABTFields := Fields Head
@@ -67,48 +73,55 @@ private def two (head : Head)
     (.cons leftDepth left (.cons rightDepth right .nil))
 
 @[simp] private theorem lift_leaf (cutoff amount : Nat) (head : Head) :
-    Term.lift cutoff amount (leaf head) = leaf head := by
-  simp [leaf, Term.lift, Term.Fields.lift]
+    Term.lift cutoff amount (Term.node head Fields.nil : ABT) = (Term.node head Fields.nil : ABT) := by
+  simp [Term.lift, Term.Fields.lift]
 
 @[simp] private theorem instantiateAt_leaf (depth : Nat)
     (replacement : ABT) (head : Head) :
-    Term.instantiateAt depth replacement (leaf head) = leaf head := by
-  simp [leaf, Term.instantiateAt, Term.Fields.instantiateAt]
+    Term.instantiateAt depth replacement (Term.node head Fields.nil : ABT) = (Term.node head Fields.nil : ABT) := by
+  simp [Term.instantiateAt, Term.Fields.instantiateAt]
 
 @[simp] private theorem dropAt_leaf (cutoff : Nat) (head : Head) :
-    Term.dropAt? cutoff (leaf head) = some (leaf head) := by
-  simp [leaf, Term.dropAt?, Term.Fields.dropAt?]
+    Term.dropAt? cutoff (Term.node head Fields.nil : ABT) = some (Term.node head Fields.nil : ABT) := by
+  simp [Term.dropAt?, Term.Fields.dropAt?]
 
 @[simp] private theorem supportedAt_leaf (depth : Nat) (head : Head) :
-    Term.supportedAt depth (leaf head) = true := by
-  simp [leaf, Term.supportedAt, Term.Fields.supportedAt]
+    Term.supportedAt depth (Term.node head Fields.nil : ABT) = true := by
+  simp [Term.supportedAt, Term.Fields.supportedAt]
+
+local notation "abtLeaf" => (fun (head : Head) => (Term.node head Fields.nil : ABT))
+local notation "abtOne" => (fun (head : Head) (binders : Nat) (field : ABT) =>
+  (Term.node head (Fields.cons binders field Fields.nil) : ABT))
+local notation "abtTwo" => (fun (head : Head) (leftBinders : Nat) (left : ABT)
+    (rightBinders : Nat) (right : ABT) =>
+  (Term.node head (Fields.cons leftBinders left (Fields.cons rightBinders right Fields.nil)) : ABT))
 
 /-- Types are structural data for the term-variable axis. -/
 def encodeType : Tp → ABT
-  | .var index => one .typeVar 0 (leaf (.dataNat index))
-  | .prop => leaf .typeProp
-  | .base index => one .typeBase 0 (leaf (.dataNat index))
+  | .var index => abtOne .typeVar 0 (abtLeaf (.dataNat index))
+  | .prop => abtLeaf .typeProp
+  | .base index => abtOne .typeBase 0 (abtLeaf (.dataNat index))
   | .arr domain codomain =>
-      two .typeArr 0 (encodeType domain) 0 (encodeType codomain)
-  | .all body => one .typeAll 0 (encodeType body)
+      abtTwo .typeArr 0 (encodeType domain) 0 (encodeType codomain)
+  | .all body => abtOne .typeAll 0 (encodeType body)
 
 /-- Lower Mathdata terms to the single-axis, field-indexed physical carrier. -/
 def encode : Tm → ABT
   | .db index => .idx index
-  | .named name => one .termNamed 0 (leaf (.dataName name))
-  | .prim index => one .termPrim 0 (leaf (.dataNat index))
+  | .named name => abtOne .termNamed 0 (abtLeaf (.dataName name))
+  | .prim index => abtOne .termPrim 0 (abtLeaf (.dataNat index))
   | .app function argument =>
-      two .termApp 0 (encode function) 0 (encode argument)
+      abtTwo .termApp 0 (encode function) 0 (encode argument)
   | .lam type body =>
-      two .termLam 0 (encodeType type) 1 (encode body)
+      abtTwo .termLam 0 (encodeType type) 1 (encode body)
   | .imp domain codomain =>
-      two .termImp 0 (encode domain) 0 (encode codomain)
+      abtTwo .termImp 0 (encode domain) 0 (encode codomain)
   | .all type body =>
-      two .termAll 0 (encodeType type) 1 (encode body)
+      abtTwo .termAll 0 (encodeType type) 1 (encode body)
   | .typeApp function type =>
-      two .termTypeApp 0 (encode function) 0 (encodeType type)
-  | .typeLam body => one .termTypeLam 0 (encode body)
-  | .typeAll body => one .termTypeAll 0 (encode body)
+      abtTwo .termTypeApp 0 (encode function) 0 (encodeType type)
+  | .typeLam body => abtOne .termTypeLam 0 (encode body)
+  | .typeAll body => abtOne .termTypeAll 0 (encode body)
 
 /-- Partial inverse for rigid type subtrees. -/
 def decodeType? : ABT → Option Tp
@@ -161,10 +174,10 @@ def decode? : ABT → Option Tm
   | prop => rfl
   | base index => rfl
   | arr domain codomain domainHypothesis codomainHypothesis =>
-      simp [encodeType, two, decodeType?, domainHypothesis,
+      simp [encodeType, decodeType?, domainHypothesis,
         codomainHypothesis]
   | all body inductionHypothesis =>
-      simp [encodeType, one, decodeType?, inductionHypothesis]
+      simp [encodeType, decodeType?, inductionHypothesis]
 
 @[simp] theorem decode_encode (term : Tm) :
     decode? (encode term) = some term := by
@@ -173,19 +186,19 @@ def decode? : ABT → Option Tm
   | named name => rfl
   | prim index => rfl
   | app function argument functionHypothesis argumentHypothesis =>
-      simp [encode, two, decode?, functionHypothesis, argumentHypothesis]
+      simp [encode, decode?, functionHypothesis, argumentHypothesis]
   | lam type body bodyHypothesis =>
-      simp [encode, two, decode?, bodyHypothesis]
+      simp [encode, decode?, bodyHypothesis]
   | imp domain codomain domainHypothesis codomainHypothesis =>
-      simp [encode, two, decode?, domainHypothesis, codomainHypothesis]
+      simp [encode, decode?, domainHypothesis, codomainHypothesis]
   | all type body bodyHypothesis =>
-      simp [encode, two, decode?, bodyHypothesis]
+      simp [encode, decode?, bodyHypothesis]
   | typeApp function type functionHypothesis =>
-      simp [encode, two, decode?, functionHypothesis]
+      simp [encode, decode?, functionHypothesis]
   | typeLam body bodyHypothesis =>
-      simp [encode, one, decode?, bodyHypothesis]
+      simp [encode, decode?, bodyHypothesis]
   | typeAll body bodyHypothesis =>
-      simp [encode, one, decode?, bodyHypothesis]
+      simp [encode, decode?, bodyHypothesis]
 
 theorem encode_injective : Function.Injective encode := by
   intro left right equality
@@ -201,10 +214,10 @@ theorem encode_injective : Function.Injective encode := by
   | prop => rfl
   | base index => rfl
   | arr domain codomain domainHypothesis codomainHypothesis =>
-      simp [encodeType, two, signature, Term.conforms, Term.Fields.conforms,
+      simp [encodeType, signature, Term.conforms, Term.Fields.conforms,
         domainHypothesis, codomainHypothesis]
   | all body inductionHypothesis =>
-      simp [encodeType, one, signature, Term.conforms, Term.Fields.conforms,
+      simp [encodeType, signature, Term.conforms, Term.Fields.conforms,
         inductionHypothesis]
 
 @[simp] theorem encode_conforms (term : Tm) :
@@ -214,25 +227,25 @@ theorem encode_injective : Function.Injective encode := by
   | named name => rfl
   | prim index => rfl
   | app function argument functionHypothesis argumentHypothesis =>
-      simp [encode, two, signature, Term.conforms, Term.Fields.conforms,
+      simp [encode, signature, Term.conforms, Term.Fields.conforms,
         functionHypothesis, argumentHypothesis]
   | lam type body bodyHypothesis =>
-      simp [encode, two, signature, Term.conforms, Term.Fields.conforms,
+      simp [encode, signature, Term.conforms, Term.Fields.conforms,
         bodyHypothesis]
   | imp domain codomain domainHypothesis codomainHypothesis =>
-      simp [encode, two, signature, Term.conforms, Term.Fields.conforms,
+      simp [encode, signature, Term.conforms, Term.Fields.conforms,
         domainHypothesis, codomainHypothesis]
   | all type body bodyHypothesis =>
-      simp [encode, two, signature, Term.conforms, Term.Fields.conforms,
+      simp [encode, signature, Term.conforms, Term.Fields.conforms,
         bodyHypothesis]
   | typeApp function type functionHypothesis =>
-      simp [encode, two, signature, Term.conforms, Term.Fields.conforms,
+      simp [encode, signature, Term.conforms, Term.Fields.conforms,
         functionHypothesis]
   | typeLam body bodyHypothesis =>
-      simp [encode, one, signature, Term.conforms, Term.Fields.conforms,
+      simp [encode, signature, Term.conforms, Term.Fields.conforms,
         bodyHypothesis]
   | typeAll body bodyHypothesis =>
-      simp [encode, one, signature, Term.conforms, Term.Fields.conforms,
+      simp [encode, signature, Term.conforms, Term.Fields.conforms,
         bodyHypothesis]
 
 /-! ## Shift refinement -/
@@ -244,10 +257,10 @@ theorem encode_injective : Function.Injective encode := by
   | prop => rfl
   | base index => rfl
   | arr domain codomain domainHypothesis codomainHypothesis =>
-      simp [encodeType, two, Term.lift, Term.Fields.lift,
+      simp [encodeType, Term.lift, Term.Fields.lift,
         domainHypothesis, codomainHypothesis]
   | all body inductionHypothesis =>
-      simp [encodeType, one, Term.lift, Term.Fields.lift,
+      simp [encodeType, Term.lift, Term.Fields.lift,
         inductionHypothesis]
 
 /-- Generic physical shifting computes Mathdata term shifting exactly. -/
@@ -259,29 +272,29 @@ theorem encode_shift (cutoff amount : Nat) (term : Tm) :
       by_cases below : index < cutoff <;>
         simp [Tm.shift, encode, Term.lift, below]
   | named name =>
-      simp [Tm.shift, encode, one, Term.lift, Term.Fields.lift]
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift]
   | prim index =>
-      simp [Tm.shift, encode, one, Term.lift, Term.Fields.lift]
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift]
   | app function argument functionHypothesis argumentHypothesis =>
-      simp [Tm.shift, encode, two, Term.lift, Term.Fields.lift,
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift,
         functionHypothesis, argumentHypothesis]
   | lam type body bodyHypothesis =>
-      simp [Tm.shift, encode, two, Term.lift, Term.Fields.lift,
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift,
         bodyHypothesis, lift_encodeType]
   | imp domain codomain domainHypothesis codomainHypothesis =>
-      simp [Tm.shift, encode, two, Term.lift, Term.Fields.lift,
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift,
         domainHypothesis, codomainHypothesis]
   | all type body bodyHypothesis =>
-      simp [Tm.shift, encode, two, Term.lift, Term.Fields.lift,
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift,
         bodyHypothesis, lift_encodeType]
   | typeApp function type functionHypothesis =>
-      simp [Tm.shift, encode, two, Term.lift, Term.Fields.lift,
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift,
         functionHypothesis, lift_encodeType]
   | typeLam body bodyHypothesis =>
-      simp [Tm.shift, encode, one, Term.lift, Term.Fields.lift,
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift,
         bodyHypothesis]
   | typeAll body bodyHypothesis =>
-      simp [Tm.shift, encode, one, Term.lift, Term.Fields.lift,
+      simp [Tm.shift, encode, Term.lift, Term.Fields.lift,
         bodyHypothesis]
 
 /-! ## Substitution refinement -/
@@ -295,11 +308,11 @@ theorem encode_shift (cutoff amount : Nat) (term : Tm) :
   | prop => rfl
   | base index => rfl
   | arr domain codomain domainHypothesis codomainHypothesis =>
-      simp [encodeType, two, Term.instantiateAt,
+      simp [encodeType, Term.instantiateAt,
         Term.Fields.instantiateAt,
         domainHypothesis, codomainHypothesis]
   | all body inductionHypothesis =>
-      simp [encodeType, one, Term.instantiateAt,
+      simp [encodeType, Term.instantiateAt,
         Term.Fields.instantiateAt,
         inductionHypothesis]
 
@@ -318,34 +331,34 @@ theorem encode_instantiateAt (depth : Nat) (replacement body : Tm) :
           simp [Tm.instantiateAt, encode, Term.instantiateAt, below, equal,
             ← encode_shift]
   | named name =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt]
   | prim index =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt]
   | app function argument functionHypothesis argumentHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, functionHypothesis, argumentHypothesis]
   | lam type body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, bodyHypothesis,
         instantiateAt_encodeType]
   | imp domain codomain domainHypothesis codomainHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, domainHypothesis, codomainHypothesis]
   | all type body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, bodyHypothesis,
         instantiateAt_encodeType]
   | typeApp function type functionHypothesis =>
-      simp [Tm.instantiateAt, encode, two, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, functionHypothesis,
         instantiateAt_encodeType]
   | typeLam body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, bodyHypothesis]
   | typeAll body bodyHypothesis =>
-      simp [Tm.instantiateAt, encode, one, Term.instantiateAt,
+      simp [Tm.instantiateAt, encode, Term.instantiateAt,
         Term.Fields.instantiateAt, bodyHypothesis]
 
 theorem encode_instantiate (replacement body : Tm) :
@@ -362,10 +375,10 @@ theorem encode_instantiate (replacement body : Tm) :
   | prop => rfl
   | base index => rfl
   | arr domain codomain domainHypothesis codomainHypothesis =>
-      simp [encodeType, two, Term.dropAt?, Term.Fields.dropAt?,
+      simp [encodeType, Term.dropAt?, Term.Fields.dropAt?,
         domainHypothesis, codomainHypothesis]
   | all body inductionHypothesis =>
-      simp [encodeType, one, Term.dropAt?, Term.Fields.dropAt?,
+      simp [encodeType, Term.dropAt?, Term.Fields.dropAt?,
         inductionHypothesis]
 
 /-- Generic unused-binder removal computes Mathdata removal exactly. -/
@@ -379,34 +392,34 @@ theorem encode_dropAt? (cutoff : Nat) (body : Tm) :
       · by_cases equal : index = cutoff <;>
           simp [Tm.dropAt?, encode, Term.dropAt?, below, equal]
   | named name =>
-      simp [Tm.dropAt?, encode, one, Term.dropAt?, Term.Fields.dropAt?]
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?]
   | prim index =>
-      simp [Tm.dropAt?, encode, one, Term.dropAt?, Term.Fields.dropAt?]
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?]
   | app function argument functionHypothesis argumentHypothesis =>
-      simp [Tm.dropAt?, encode, two, Term.dropAt?, Term.Fields.dropAt?,
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?,
         ← functionHypothesis, ← argumentHypothesis,
         Option.map_eq_bind, Option.bind_assoc]
   | lam type body bodyHypothesis =>
-      simp [Tm.dropAt?, encode, two, Term.dropAt?, Term.Fields.dropAt?,
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?,
         dropAt_encodeType, ← bodyHypothesis,
         Option.map_eq_bind, Option.bind_assoc]
   | imp domain codomain domainHypothesis codomainHypothesis =>
-      simp [Tm.dropAt?, encode, two, Term.dropAt?, Term.Fields.dropAt?,
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?,
         ← domainHypothesis, ← codomainHypothesis,
         Option.map_eq_bind, Option.bind_assoc]
   | all type body bodyHypothesis =>
-      simp [Tm.dropAt?, encode, two, Term.dropAt?, Term.Fields.dropAt?,
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?,
         dropAt_encodeType, ← bodyHypothesis,
         Option.map_eq_bind, Option.bind_assoc]
   | typeApp function type functionHypothesis =>
-      simp [Tm.dropAt?, encode, two, Term.dropAt?, Term.Fields.dropAt?,
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?,
         ← functionHypothesis, dropAt_encodeType,
         Option.map_eq_bind, Option.bind_assoc]
   | typeLam body bodyHypothesis =>
-      simp [Tm.dropAt?, encode, one, Term.dropAt?, Term.Fields.dropAt?,
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?,
         ← bodyHypothesis, Option.map_eq_bind, Option.bind_assoc]
   | typeAll body bodyHypothesis =>
-      simp [Tm.dropAt?, encode, one, Term.dropAt?, Term.Fields.dropAt?,
+      simp [Tm.dropAt?, encode, Term.dropAt?, Term.Fields.dropAt?,
         ← bodyHypothesis, Option.map_eq_bind, Option.bind_assoc]
 
 /-! ## Scope refinement -/
@@ -414,16 +427,16 @@ theorem encode_dropAt? (cutoff : Nat) (body : Tm) :
 @[simp] theorem supportedAt_encodeType (depth : Nat) (type : Tp) :
     Term.supportedAt depth (encodeType type) = true := by
   induction type with
-  | var index => simp [encodeType, one, Term.supportedAt,
+  | var index => simp [encodeType, Term.supportedAt,
       Term.Fields.supportedAt]
   | prop => simp [encodeType]
-  | base index => simp [encodeType, one, Term.supportedAt,
+  | base index => simp [encodeType, Term.supportedAt,
       Term.Fields.supportedAt]
   | arr domain codomain domainHypothesis codomainHypothesis =>
-      simp [encodeType, two, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encodeType, Term.supportedAt, Term.Fields.supportedAt,
         domainHypothesis, codomainHypothesis]
   | all body inductionHypothesis =>
-      simp [encodeType, one, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encodeType, Term.supportedAt, Term.Fields.supportedAt,
         inductionHypothesis]
 
 /-- Exact term-variable scope predicate for Mathdata terms. -/
@@ -445,25 +458,25 @@ theorem supportedAt_encode (depth : Nat) (term : Tm) :
   | named name => rfl
   | prim index => rfl
   | app function argument functionHypothesis argumentHypothesis =>
-      simp [encode, two, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encode, Term.supportedAt, Term.Fields.supportedAt,
         supportedAt, functionHypothesis, argumentHypothesis]
   | lam type body bodyHypothesis =>
-      simp [encode, two, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encode, Term.supportedAt, Term.Fields.supportedAt,
         supportedAt, bodyHypothesis]
   | imp domain codomain domainHypothesis codomainHypothesis =>
-      simp [encode, two, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encode, Term.supportedAt, Term.Fields.supportedAt,
         supportedAt, domainHypothesis, codomainHypothesis]
   | all type body bodyHypothesis =>
-      simp [encode, two, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encode, Term.supportedAt, Term.Fields.supportedAt,
         supportedAt, bodyHypothesis]
   | typeApp function type functionHypothesis =>
-      simp [encode, two, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encode, Term.supportedAt, Term.Fields.supportedAt,
         supportedAt, functionHypothesis]
   | typeLam body bodyHypothesis =>
-      simp [encode, one, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encode, Term.supportedAt, Term.Fields.supportedAt,
         supportedAt, bodyHypothesis]
   | typeAll body bodyHypothesis =>
-      simp [encode, one, Term.supportedAt, Term.Fields.supportedAt,
+      simp [encode, Term.supportedAt, Term.Fields.supportedAt,
         supportedAt, bodyHypothesis]
 
 /-! ## Positive and negative canaries -/
@@ -475,7 +488,7 @@ theorem closedUniversal_supported :
   rfl
 
 def wrongUniversalDepth : ABT :=
-  two .termAll 0 (encodeType .prop) 0 (.idx 0)
+  abtTwo .termAll 0 (encodeType .prop) 0 (.idx 0)
 
 /-- A body field that forgets the universal binder is rejected by decoding. -/
 theorem wrongUniversalDepth_rejected :

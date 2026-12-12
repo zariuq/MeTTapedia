@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
-import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
 
 /-!
 # Checked agreement of native instruction trees
@@ -10,6 +12,9 @@ scopes, branches, calls, stores and temporary identities. Its acceptance
 requires two successful translations; two refusals do not constitute agreement.
 Execution preservation and reflection are separate semantic obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

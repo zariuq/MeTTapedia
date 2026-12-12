@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.RuntimeExec
-import Mettapedia.Languages.MeTTa.SuiteBase.RuntimeKernelClassified
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeExec
+public import Mettapedia.Languages.MeTTa.SuiteBase.RuntimeKernelClassified
 
 /-!
 # Runtime-Kernel Package
 
 Internal package/theorem layer for the MeTTa runtime-boundary package.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.RuntimeKernel
 

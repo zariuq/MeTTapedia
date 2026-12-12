@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.NativePowerEvaluationReadout
-import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerEvaluationReadout
+public import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
 
 /-!
 # Native classifier readback at every complete generalized value
@@ -8,6 +10,9 @@ The native proposition presentation cast changes neither the returned sieve
 nor its truth readout. This makes actual native application readouts available
 to the local function-object comparison without a predicate oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

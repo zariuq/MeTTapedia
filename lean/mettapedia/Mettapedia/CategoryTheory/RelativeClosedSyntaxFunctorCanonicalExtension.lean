@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalization
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalization
 
 /-!
 # Canonical admission of the independently supplied interpretation
@@ -11,6 +13,8 @@ arrow. Thus the interpretation itself satisfies the local extension contract.
 The comparison and uniqueness concern these actual local declaration
 readings. A free-extension action and its adjunction are further constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFinite
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFinite
 
 /-! # Reopen admitted ground-source matches without changing their keys -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +60,7 @@ theorem newMade_disjoint {first second : ℕ} (different : first ≠ second)
 def reopen (slots : signature.vars ≃ ℕ) (index : ℕ)
     (f : Firing (Term signature × ℕ) (E (signature := signature)) P PUnit.unit) :
     Firing (Term signature × ℕ) (E (signature := signature)) P PUnit.unit :=
-  ⟨f.rule, f.member, PUnit.unit, (FirstOrderFreshFamily.opening slots index).comp f.opening,
+  ⟨f.rule, f.occurrence, PUnit.unit, (FirstOrderFreshFamily.opening slots index).comp f.opening,
     {f.selection with made := newMade index f.selection.made}, f.seen⟩
 
 omit [DecidableEq signature.vars] [DecidableEq signature.constants] [DecidableEq signature.functionSymbols] in

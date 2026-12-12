@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
 
 /-! # A fixed dispatcher is not a fixed finite set of one-firing clauses
 A clause has its own read arity even when it matches at proper parts.
@@ -7,6 +9,9 @@ object reads *with the same selection in one firing*. Packing a state,
 using administrative firings, or hiding the read sequence changes that
 comparison. There is no bound of this kind on the stored data accepted
 by the dispatcher. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleReflectionArity
 open Publication RulePositions RuleDomains RuleData GroundLiveDispatcher RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -25,11 +30,12 @@ theorem reads_live (m : Policy) (s : State T O) (known : ground.Models (a := ())
     let view := expose m s; let c := readRule (xs.map view.label)
     ∃ t, issueClause? m none (fun _ => true) s c (request xs) = some t := by
   intro view c
-  let f := RuleDispatch.event c (proposal s c (request xs)) Set.univ (Set.mem_univ _)
+  let f := RuleDispatch.detached c (proposal s c (request xs))
   have shape : GroundRuleAdmission.shape view f = true := by
-    simp [GroundRuleAdmission.shape,f,RuleDispatch.event,proposal,request,c,readRule,Clause.specialize]
+    simp [GroundRuleAdmission.shape,f,RuleDispatch.detached,RuleDispatch.event,proposal,request,c,readRule,
+      Clause.specialize]
   have resource : RootCommit.validate view.present f.selection = true := by
-    simpa [RootCommit.validate,f,RuleDispatch.event,proposal,request] using live
+    simpa [RootCommit.validate,f,RuleDispatch.detached,RuleDispatch.event,proposal,request] using live
   have info : f.information ground view = s.knowledge ++ xs.map (fun i => (view.label i,view.label i)) := by
     change s.knowledge.map (fun e => (e.1,e.2)) ++ [] ++ ((xs.map view.label).map (fun p => p)).zipWith
         (fun p i => (p,view.label i)) xs ++ [] = _

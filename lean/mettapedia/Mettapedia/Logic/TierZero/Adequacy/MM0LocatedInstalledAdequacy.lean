@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedReachability
-import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInstallation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedReachability
+public import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInstallation
+
+@[expose] public section
 
 /-! # Conservatively installed schemas preserve actual located reachability -/
 
@@ -25,3 +29,5 @@ theorem installed_located_reaches_iff_base (installation : MM0SchemaInstallation
   exact installation.conservative wellFormed target hypotheses expression
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedInstalledAdequacy
+
+end

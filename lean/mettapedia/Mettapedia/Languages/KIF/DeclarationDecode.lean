@@ -1,4 +1,6 @@
-import Mettapedia.Languages.KIF.Parser
+module
+
+public import Mettapedia.Languages.KIF.Parser
 
 /-!
 # Source-located SUO-KIF declaration decoding
@@ -8,6 +10,9 @@ build a SUMO symbol table. Every other well-formed top-level S-expression is
 retained as a formula. Recognition is syntactic and source-located; it neither
 asserts consistency nor proves the formulas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,17 +62,17 @@ def Term.asString? : Term → Option LocatedString
       if value.kind = .stringLiteral then some ⟨value.text, value.span⟩ else none
   | Term.list _ _ => none
 
-private def requireSymbol (term : Term) : Except DeclarationError LocatedSymbol :=
+def requireSymbol (term : Term) : Except DeclarationError LocatedSymbol :=
   match term.asSymbol? with
   | some symbol => .ok symbol
   | none => .error ⟨.expectedSymbol, term.span⟩
 
-private def requireString (term : Term) : Except DeclarationError LocatedString :=
+def requireString (term : Term) : Except DeclarationError LocatedString :=
   match term.asString? with
   | some text => .ok text
   | none => .error ⟨.expectedString, term.span⟩
 
-private def decimalDigit? : Char → Option Nat
+def decimalDigit? : Char → Option Nat
   | '0' => some 0
   | '1' => some 1
   | '2' => some 2
@@ -80,19 +85,19 @@ private def decimalDigit? : Char → Option Nat
   | '9' => some 9
   | _ => none
 
-private def naturalFromChars : List Char → Nat → Option Nat
+def naturalFromChars : List Char → Nat → Option Nat
   | [], value => some value
   | character :: rest, value =>
       match decimalDigit? character with
       | none => none
       | some digit => naturalFromChars rest (10 * value + digit)
 
-private def parseNatural (text : String) : Option Nat :=
+def parseNatural (text : String) : Option Nat :=
   match text.toList with
   | [] => none
   | characters => naturalFromChars characters 0
 
-private def requireNatural (term : Term) : Except DeclarationError Nat :=
+def requireNatural (term : Term) : Except DeclarationError Nat :=
   match term.asSymbol? with
   | some symbol =>
       match parseNatural symbol.text with
@@ -100,7 +105,7 @@ private def requireNatural (term : Term) : Except DeclarationError Nat :=
       | none => .error ⟨.expectedNatural, symbol.span⟩
   | none => .error ⟨.expectedNatural, term.span⟩
 
-private def wrongArity (head : LocatedSymbol) (expected actual : Nat) :
+def wrongArity (head : LocatedSymbol) (expected actual : Nat) :
     Except DeclarationError (Option SuoDeclaration) :=
   .error ⟨.wrongArity head.text expected actual, head.span⟩
 
@@ -175,12 +180,12 @@ structure DeclarationInventory where
   errors : List DeclarationError
   deriving Repr
 
-private structure InventoryState where
+structure InventoryState where
   reversedDeclarations : List SuoDeclaration
   reversedFormulas : List Term
   reversedErrors : List DeclarationError
 
-private def inventoryForms : List Term → InventoryState → InventoryState
+def inventoryForms : List Term → InventoryState → InventoryState
   | [], state => state
   | term :: rest, state =>
       match decodeDeclaration term with

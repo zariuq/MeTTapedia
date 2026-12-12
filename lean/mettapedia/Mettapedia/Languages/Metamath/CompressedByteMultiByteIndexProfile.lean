@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.TerminatingStreamingLinkedInventory
-import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
+module
+
+public import Mettapedia.GSLT.Core.TerminatingStreamingLinkedInventory
+public import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
 
 /-!
 # Reified two-byte compact-index profile
@@ -15,6 +17,9 @@ and the following `A` selects index twenty. The companion trailing-`U`
 control reaches the explicit end-of-input fault instead of inventing a
 terminal index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

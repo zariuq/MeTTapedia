@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractConstructorInterpretation
-import Mettapedia.TypeTheory.ContextualPredicateScopeMorphism
-import Mettapedia.TypeTheory.ContextualSumMorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractConstructorInterpretation
+public import Mettapedia.TypeTheory.ContextualPredicateScopeMorphism
+public import Mettapedia.TypeTheory.ContextualSumMorphism
 
 /-!
 # Local maps between independent mixed predicate models
@@ -14,6 +16,9 @@ compatibility field for whole expressions or generated proof trees.
 Successful value checks are preserved. Failure reflection is not required:
 a contextual map may identify distinct type or predicate presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

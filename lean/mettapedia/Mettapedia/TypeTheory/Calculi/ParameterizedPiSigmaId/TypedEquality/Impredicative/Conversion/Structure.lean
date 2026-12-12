@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Substitutions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Substitutions
 
 /-!
 # Valid parts, renamings and substitutions in the conversion model
@@ -13,6 +15,8 @@ valuations of the target to related valuations of the source, on both sides;
 it then keeps validity. Instantiating the last variable of a context by a valid
 term is valid, and so is every variable of a structured context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

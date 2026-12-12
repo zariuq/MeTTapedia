@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.InternalFixedPoints
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.MonotoneControls
-import Mettapedia.GSLT.Topos.NativePowerEquality
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.InternalFixedPoints
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.MonotoneControls
+public import Mettapedia.GSLT.Topos.NativePowerEquality
 
 /-!
 # Local-predicate controls and the printed fixed-point corrections
@@ -10,6 +12,8 @@ independent least fixed point is empty. The printed universal-implication
 reading of nu computes the least fixed point. Both controls use the actual
 local power presheaf, rather than quantifying only over global predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

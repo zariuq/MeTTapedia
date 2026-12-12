@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SpectralPolynomialAcceleration
 
 /-!
 # Active-subspace acceleration for deep error-coordinate inference
@@ -18,6 +20,9 @@ checkable equation for task-gradient differences; it is not inferred from
 positive precision or from one decreasing energy trace.  A uniformly
 approximate nonlinear block inherits the existing explicit error floor.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

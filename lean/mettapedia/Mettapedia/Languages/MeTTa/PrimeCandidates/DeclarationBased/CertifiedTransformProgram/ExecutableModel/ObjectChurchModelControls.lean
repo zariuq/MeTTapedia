@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchJRelation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchJRelation
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Controls for the object reading

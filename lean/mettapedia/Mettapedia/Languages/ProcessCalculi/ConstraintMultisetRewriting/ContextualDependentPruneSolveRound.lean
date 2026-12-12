@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolveRule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPrune
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolveRule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPrune
 
 /-!
 # The prune-and-solve round: conservativity, eventual constancy, settling
@@ -11,6 +13,9 @@ the rule reads no budget, so the rule is eventually constant on every store (`pr
 (`pruneSolveRound_const`). The round makes the intersection round's move wherever that round moves
 (`pruneSolveRound_eq_of_intersect`, `pruneSolve_decided_of_intersect`), and it is not stuck where the rule fires.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

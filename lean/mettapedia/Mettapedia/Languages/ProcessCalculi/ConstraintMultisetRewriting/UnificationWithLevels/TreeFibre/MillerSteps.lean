@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerRules
 
 /-!
 # The Miller steps: delete, value, prune, and the refutations
@@ -15,6 +17,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Unificati
 Each update is exact through `replace_exact` (or the tree's `exact_iff_update`), and its residual store is the
 β-re-read instance of the whole store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

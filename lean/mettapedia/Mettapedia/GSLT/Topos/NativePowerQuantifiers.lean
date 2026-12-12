@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.NativePowerPiComparison
-import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerPiComparison
+public import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
 
 /-!
 # Quantifiers retain the complete local predicate representation
@@ -9,6 +11,9 @@ projection, transports both actual quantifiers. Universal quantification
 keeps every future generalized section; existential quantification retains
 its actual witness. Neither law is a global-fibre approximation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

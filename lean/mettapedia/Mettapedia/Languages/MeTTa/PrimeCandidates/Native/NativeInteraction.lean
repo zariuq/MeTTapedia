@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.InteractionComposition
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.RhoNonCollapse
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.GSLT.Core.InteractionComposition
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.RhoNonCollapse
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # Interaction paths in the staged scoped-reflective family model
@@ -19,6 +21,9 @@ handler receives authority to manufacture a transition.
 This is a semantic internalization boundary.  It does not claim that the
 corresponding authored syntax has already been added to candidate's grammar.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteraction

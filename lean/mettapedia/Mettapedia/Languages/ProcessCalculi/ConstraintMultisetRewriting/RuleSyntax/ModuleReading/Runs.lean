@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
 
 /-!
 # T1 for executions
@@ -14,6 +16,8 @@ the closure is finite (`closure_finite`) and a terminal run exists for every dis
 finite closed carrier). Conversely a terminal run forces that finiteness
 (`finite_of_terminal_run`): the hypothesis is exactly what termination needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -148,14 +152,15 @@ variable {σ : LPSignature.{0, 0, 0, 0}} {L : Type} [Fintype L]
   {C₀ : Term (readingSignature σ L)}
 
 variable (M) in
-/-- The reading's rules as a list. -/
-noncomputable def readingRules : List (Rule (Terms (Term (readingSignature σ L)))) :=
-  (readingList M Finset.univ.toList).map Prod.snd
+/-- The reading's sites as a list: every module rule's label with every position of its read rules. -/
+noncomputable def readingSites : List (reading M).Site :=
+  (Finset.univ : Finset (Σ l : L, Fin ((readRule l (M l)).map Prod.snd).length)).toList
 
 omit [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
   [DecidableEq σ.relationSymbols] [DecidableEq L] in
-theorem readingRules_covers : ∀ rule ∈ reading M, rule ∈ readingRules M :=
-  fun _ inside => mem_list_of_mem_reading (fun l => Finset.mem_toList.mpr (Finset.mem_univ l)) inside
+theorem readingSites_covers : ∀ i, i ∈ readingSites M :=
+  fun i => Finset.mem_toList.mpr
+    (Finset.mem_univ (α := Σ l : L, Fin ((readRule l (M l)).map Prod.snd).length) i)
 
 /-- **T1, every run.** Every disciplined terminal run of the reading from `{(demand C₀)} ∪ Rel` ends
 with exactly the rows the semantics describes. -/
@@ -167,8 +172,8 @@ theorem terminal_run_eq_semanticRows (slots : σ.vars ≃ ℕ) (discipline : Dis
     (uniquePolicy : discipline = .unique → Determinate (P := reading M) after) :
     (after : Set (Term (readingSignature σ L))) = semanticRows M Rel C₀ :=
   (discipline_terminal_eq_closure (signature := readingSignature σ L) (P := reading M) slots discipline timing
-    (reading_propagates rr) (readingRules M)
-    readingRules_covers (seed_ground ground relGround) run terminal uniquePolicy).trans
+    (reading_propagates rr) (readingSites M)
+    readingSites_covers (seed_ground ground relGround) run terminal uniquePolicy).trans
     (closure_eq_semanticRows rr ground relGround)
 
 /-- **T1, every run, demands and values.** A disciplined terminal run holds `(demand C)` exactly for

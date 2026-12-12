@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeVM
-import Mathlib.Data.List.Lex
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeVM
+public import Mathlib.Data.List.Lex
 
 /-!+# Finite accepting paths and their observable priorities
 
@@ -9,6 +11,8 @@ thread's history. Point simplicity includes the accepting endpoint and uses
 the pair of program counter and input position. It is deliberately different
 from accepting only consumption-progressing repetition parses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -320,19 +324,19 @@ theorem leastSimple_exists_unique [Fintype State]
 
 namespace Controls
 
-private def probe (length : Nat) : Probe Unit Unit length :=
+def probe (length : Nat) : Probe Unit Unit length :=
   ⟨fun _ position => position.val < length, fun _ _ => false⟩
 
-private def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
+def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
   ⟨(state, 0), fun _ => none, []⟩
 
-private def observed {State : Type} {Tag : Type} {length : Nat} :
+def observed {State : Type} {Tag : Type} {length : Nat} :
     RegexPikeVM.Result (Thread State length) Tag → Option (Nat × Option Nat × List Bool)
   | .incomplete | .finished none => none
   | .finished (some (thread, _)) =>
       some (thread.point.2.val, (thread.registers 0).map Fin.val, thread.choices)
 
-private def nullableRotation : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def nullableRotation : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 4
   | 1 => .save 0 2
@@ -340,7 +344,7 @@ private def nullableRotation : Fin 5 → Node (Fin 5) Unit Unit Unit := fun stat
   | 3 => .jump 1
   | _ => .accept ()
 
-private def rotationLast : Thread (Fin 5) 0 :=
+def rotationLast : Thread (Fin 5) 0 :=
   (((initial 0 0).branch 1 false).saved 2 0).branch 4 true
 
 theorem nullable_rotation_has_simple_accepting_path :
@@ -354,7 +358,7 @@ theorem nullable_rotation_selects_the_simple_exit :
     observed (RegexPikeVM.run nullableRotation (probe 0) (fun _ => true) 24 1 [initial 0 0]) =
       some (0, some 0, [false, true]) := by decide
 
-private def consumingReentry : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def consumingReentry : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 4
   | 1 => .save 0 2
@@ -375,14 +379,14 @@ theorem global_node_only_suppression_loses_a_real_full_match :
     (firstVisits (fun thread => thread.point) (edges consumingReentry (probe 2)) eligible
       60 [first] ∅).map List.length = some 1 := by decide
 
-private def captureCollision : Fin 4 → Node (Fin 4) Unit Unit Unit := fun state =>
+def captureCollision : Fin 4 → Node (Fin 4) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 2
   | 1 => .save 0 3
   | 2 => .save 1 3
   | _ => .accept ()
 
-private def captureEligible (thread : Thread (Fin 4) 0) : Bool := (thread.registers 1).isSome
+def captureEligible (thread : Thread (Fin 4) 0) : Bool := (thread.registers 1).isSome
 
 /-- Control-independent instructions do not suffice when eligibility itself
 inspects captures: ordinary first-visit merging can discard an eligible path. -/

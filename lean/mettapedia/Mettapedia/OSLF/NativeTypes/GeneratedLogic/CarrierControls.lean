@@ -1,5 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
 
 /-!
 # Controls: the typing former reads the declared carriers
@@ -25,6 +31,9 @@ The integer carrier reads atoms with `String.toInt?`, which recurses on string p
 kernel, so its rows are checked by evaluation. Before the typing former read the carriers, `rx:literal a` had no type:
 its argument is an atom of `Scalar`, which the declaration-derived typing does not know.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

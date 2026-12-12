@@ -1,11 +1,18 @@
-import Mettapedia.GSLT.Compilation.SelectedModuleProgram
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.Compilation.SelectedModuleProgram
+public meta import Mettapedia.GSLT.Compilation.SelectedModuleProgram
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 
 /-! # Selecting authored theories in libraries with no default entry
 
 Qualification evaluates the explicitly selected compiler results on three
 library files. The parameterized composition requires two arguments.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.LibraryEntryControls
 open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr)
 open Mettapedia.GSLT.LanguageDef.ModuleSource (Module Path)

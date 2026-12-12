@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ContextHML
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Nat.Lattice
+module
+
+public import Mettapedia.GSLT.Logic.ContextHML
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Nat.Lattice
 
 /-!
 # Assembly Theory and Namespace Copy Number
@@ -28,6 +30,8 @@ density/phase-transition claims for explicit future work.
 - Meredith, "Computation, Causality, and Consciousness" (2026), §23
 - Cronin & Walker, "Assembly Theory"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

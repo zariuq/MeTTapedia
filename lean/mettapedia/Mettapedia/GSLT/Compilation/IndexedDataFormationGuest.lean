@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSelectedTyping
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSelectedTyping
+
+@[expose] public section
 
 /-! # Guest typing of accepted Nat/Vec data
 
@@ -85,3 +89,5 @@ theorem answer_guest {p : Program} {source : ModuleSource.Module} (installed : i
   exact ⟨v,T,by simp [rx,hv],by simp [rA,hT],typed⟩
 
 end Mettapedia.GSLT.Compilation.IndexedDataFormation
+
+end

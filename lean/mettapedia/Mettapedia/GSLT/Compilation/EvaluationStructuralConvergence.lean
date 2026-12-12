@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralReflection
-import Mettapedia.GSLT.Compilation.EvaluationStructuralQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralReflection
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralQueries
 
 /-! # Source answers and the Transform observer of the emitted recursive-data evaluator
 
@@ -7,6 +9,9 @@ The qualification reads the guest independently at every used result sort,
 checks its actual target control rows, and types the two query endpoints.
 It permits branching and diverging guest computations.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

@@ -1,16 +1,71 @@
-import Mettapedia.OSLF.NativeTypes.Product.AcceptanceRows
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls
-import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoorControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerControls
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Product.AcceptanceRows
+public meta import Mettapedia.OSLF.NativeTypes.Product.AcceptanceRows
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoorControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoorControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+
+import all Mettapedia.OSLF.NativeTypes.Product.AcceptanceRows
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls
+import all Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoorControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerControls
+import all Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The instance languages' rows for the executable
@@ -307,3 +362,5 @@ def recursiveDefinitionsText : String := definitionsText CCSRecControls.definiti
   | .error _ => true
 
 end Mettapedia.OSLF.NativeTypes.Product
+
+end

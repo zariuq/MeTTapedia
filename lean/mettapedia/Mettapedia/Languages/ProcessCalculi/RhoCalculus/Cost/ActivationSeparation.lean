@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCodeImage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCodeImage
 
 /-!
 # Resource separation for the existing funded rho relation
@@ -13,6 +15,9 @@ system: exactly the selected heads leave, and no purse is added or removed
 apart from those a contractum releases. On separated configurations a
 contractum releases none.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

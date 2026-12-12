@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
 
 /-!
 # Compiling a register decision to fetched x86
@@ -8,6 +10,9 @@ word and jumps to the common continuation. Placement of the
 entire emitted fragment is sufficient for the individual
 instruction premises; memory is unchanged on every path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

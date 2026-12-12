@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
 
 /-!
 # The generated possibility is the firing possibility of `RuleSyntax.step` itself
@@ -14,6 +16,9 @@ rows out of the bag and puts its yielded rows in (`bag_of_admitted`): its made i
 made rows, and every other present identity keeps its label. Conversely every way of finding a rule's consumed
 rows in the bag is an admitted firing (`admitted_of_bag`), with fresh made identities (`exists_fresh`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,7 +40,7 @@ universe uO
 
 /-- **The step of a program over ground rows**, at the one frame: `RuleSyntax.step` itself. -/
 abbrev groundStep (O : Type uO) [DecidableEq O] (rules : List (Rule Rows)) :=
-  step (frames ground) O (ext ground) {r | r ∈ rules}
+  step (frames ground) O (ext ground) (Program.ofList rules)
 
 variable {O : Type uO} [DecidableEq O] {rules : List (Rule Rows)}
 
@@ -73,7 +78,7 @@ theorem exists_fresh [Infinite O] : ∀ (used : Finset O) (n : ℕ),
 
 section Firing
 
-variable {s : State Rows O} (g : Firing O (ext ground) {r | r ∈ rules} s.frame)
+variable {s : State Rows O} (g : Firing O (ext ground) (Program.ofList rules) s.frame)
 
 omit [DecidableEq O] in
 theorem opened_ground : g.opened (frames ground) = g.rule.body :=
@@ -142,7 +147,7 @@ theorem bag_of_admitted (admitted : (groundStep O rules).Admits (s := s) g) :
   have tells : Trivial g.rule.body.tell := fun e member => split e (List.mem_append_right _ member)
   have takenLabels := map_of_trivial takeLength takes
   have readLabels := map_of_trivial readLength reads
-  refine ⟨g.member, ?_, ?_⟩
+  refine ⟨g.mem_ofList, ?_, ?_⟩
   · simp only [guardsHold, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
     refine ⟨tells, fun c member => ?_⟩
     cases c with
@@ -181,7 +186,7 @@ with trivial knowledge is an admitted firing of `RuleSyntax.step`**, when identi
 theorem admitted_of_bag [Infinite O] {r : Rule Rows} (member : r ∈ rules) (positive : Positive r)
     (holds : guardsHold r = true) {s : State Rows O} (knowledge : Trivial s.knowledge) {rest : Multiset Expr}
     (split : ((consumes r : List Expr) : Multiset Expr) + rest = stateBag s) :
-    ∃ (g : Firing O (ext ground) {r | r ∈ rules} s.frame) (admitted : (groundStep O rules).Admits (s := s) g),
+    ∃ (g : Firing O (ext ground) (Program.ofList rules) s.frame) (admitted : (groundStep O rules).Admits (s := s) g),
       stateBag ((groundStep O rules).result g admitted) = ((yields r : List Expr) : Multiset Expr) + rest := by
   rw [consumes, ← Multiset.coe_add, add_assoc] at split
   obtain ⟨taken, takenNodup, takenIn, takenLabels⟩ :=
@@ -199,7 +204,9 @@ theorem admitted_of_bag [Infinite O] {r : Rule Rows} (member : r ∈ rules) (pos
     exact Multiset.mem_add.mpr (Or.inl (Multiset.mem_coe.mpr (List.mem_dedup.mpr member))))
   obtain ⟨made, madeNodup, madeLength, madeFresh⟩ := exists_fresh s.present r.body.produce.length
   have collectEmpty : r.collect = [] := positive.1
-  let g : Firing O (ext ground) {r | r ∈ rules} s.frame := ⟨r, member, PUnit.unit, (), ⟨taken, read, made⟩, []⟩
+  obtain ⟨occurrence⟩ := Program.exists_occurrence_ofList member
+  let g : Firing O (ext ground) (Program.ofList rules) s.frame :=
+    ⟨r, occurrence, PUnit.unit, (), ⟨taken, read, made⟩, []⟩
   have info : g.information (frames ground) s = s.knowledge ++ Selection.equations s.label r.body.take taken ++
       Selection.equations s.label r.body.read read ++ r.body.tell := information_ground g
   have trivialInfo : Trivial (g.information (frames ground) s) := by
@@ -251,7 +258,7 @@ theorem generated_possibility_direct [Infinite O] {relEnv : RelationEnv} (positi
     {s : State Rows O} (knowledge : Trivial s.knowledge)
     (φ : EquationPredicate (langGSLTUsing relEnv (present rules))) :
     (langDiamondUsing relEnv (present rules) φ).1 (stateStore s) ↔
-      ∃ (g : Firing O (ext ground) {r | r ∈ rules} s.frame) (admitted : (groundStep O rules).Admits (s := s) g),
+      ∃ (g : Firing O (ext ground) (Program.ofList rules) s.frame) (admitted : (groundStep O rules).Admits (s := s) g),
         φ.1 (stateStore ((groundStep O rules).result g admitted)) := by
   refine (diamond_storeCode_iff φ _).trans ?_
   constructor
@@ -305,7 +312,7 @@ holds, and so `RuleSyntax.step` has an admitted firing there whose result's stor
 equations. -/
 theorem direct_holds {relEnv : RelationEnv} :
     (langDiamondUsing relEnv (present demo) (isTwo relEnv demo)).1 (stateStore tokenState) ∧
-      ∃ (g : Firing ℕ (ext ground) {r | r ∈ demo} tokenState.frame)
+      ∃ (g : Firing ℕ (ext ground) (Program.ofList demo) tokenState.frame)
         (admitted : (groundStep ℕ demo).Admits (s := tokenState) g),
         (isTwo relEnv demo).1 (stateStore ((groundStep ℕ demo).result g admitted)) := by
   have holds : (langDiamondUsing relEnv (present demo) (isTwo relEnv demo)).1 (stateStore tokenState) := by

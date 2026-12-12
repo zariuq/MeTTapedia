@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeProbeLearner
-import Mettapedia.OSLF.Framework.RhoScopeReceiptSearchControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeProbeLearner
+public import Mettapedia.OSLF.Framework.RhoScopeReceiptSearchControls
 
 /-!
 # Actual scope probe verdicts, underfunding and retained delivery
@@ -10,6 +12,9 @@ latter. With insufficient inspection funding it is delivered but yields no
 verdict. Absent offers also yield no verdict, at a different resource state.
 The prices in this control are declared delivery and inspection schedules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

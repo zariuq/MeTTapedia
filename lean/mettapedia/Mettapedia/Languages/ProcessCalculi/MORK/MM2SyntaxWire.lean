@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 
 /-!
 # MM2 syntax wire projection
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 The generic ParserPack compiler consumes this canonical rendering of the same
 authored MM2 syntax definition used by the Lean parser and OSLF/NTT results.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxWire
 
@@ -26,7 +31,7 @@ theorem wire_nonempty : wire ≠ "" := by
 
 /-- Removing the variable constructor changes the authenticated language
 source rather than merely changing generated metadata. -/
-private def mm2SyntaxWithoutVariable := {
+def mm2SyntaxWithoutVariable := {
   mm2Syntax with
   terms := mm2Syntax.terms.filter (fun rule => rule.label != "mm2:variable")
 }

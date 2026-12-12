@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
-import Mettapedia.OSLF.Syntax.BindingEquationExtension
-import Mettapedia.OSLF.Syntax.EquationTransport
+module
+
+public import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+public import Mettapedia.OSLF.Syntax.BindingEquationExtension
+public import Mettapedia.OSLF.Syntax.EquationTransport
 
 /-!
 # Context categories under authored equation extension
@@ -11,6 +13,9 @@ products, is full and essentially surjective, and obeys the identity and
 composition laws on the actual equation classes. New equations may still
 identify previously distinct arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -143,7 +148,7 @@ open Mettapedia.OSLF.Binding.BindingEquationExtension
 open Mettapedia.OSLF.Binding.Duplication
 open Mettapedia.GSLT.LanguageDef.MultiSortedClone
 
-private theorem emptyIncluded :
+theorem emptyIncluded :
     AxiomInclusion ([] : List (EqAxiom dsig [])) dupE := by
   intro i
   exact Fin.elim0 i

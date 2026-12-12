@@ -1,12 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
-import Mathlib.Algebra.BigOperators.Ring.List
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Std.Data.HashMap.Lemmas
 
 /-! # Keep a real witness and sum the weights of its class
 Deduplicating witnesses is not summing them. A table accumulates every
 input once; one actual payload per key is retained even when the class
 weight is zero. The observation attached to a key must agree on its
 members. Multiplication need not commute. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceClassWeights
 open TraceFrontiers
 variable {A C K : Type*} [DecidableEq C] [Hashable C] [Semiring K]

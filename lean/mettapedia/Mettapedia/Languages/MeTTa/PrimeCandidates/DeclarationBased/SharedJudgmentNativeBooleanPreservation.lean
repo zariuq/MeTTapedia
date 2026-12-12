@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRelatorPreservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanConversion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRelatorPreservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanConversion
 
 /-!
 # Preservation for the full native Boolean, List, J and relator package
@@ -9,6 +11,9 @@ source judgments in the same extended calculus. The contextual theorem includes
 the inherited lambda, pair and identity congruences. It is finite subject
 reduction, not a normalization theorem or a total conversion algorithm.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

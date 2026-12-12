@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedPredicateInduction
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.IndexedPredicateInduction
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Interpreting strengthened indexed predicates
@@ -8,6 +10,8 @@ Intersection keeps both meanings at the same point. The lifted motive
 quantifies over the model's admitted index values, retaining the actual
 root premise instead of choosing an index or assuming full domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

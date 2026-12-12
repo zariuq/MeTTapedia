@@ -1,5 +1,13 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
-import Mettapedia.Logic.HOL.UniformListInductionRevisionViews
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+public import Mettapedia.Logic.HOL.UniformListInductionRevisionViews
+public meta import Mettapedia.Logic.HOL.UniformListInductionRevisionViews
+public import Mettapedia.Logic.HOL.UniformListInduction
+public meta import Mettapedia.Logic.HOL.UniformListInduction
+public import Mettapedia.Machines.RevisionDependencySet
+public meta import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # Bounded learning, proof import and revision reuse of one uniform HOL claim
@@ -17,6 +25,9 @@ Recognition misses, malformed certificates and stale dependencies are not
 countermodels. Intrinsic HOL proofs remain distinct from native dependent
 proof inhabitants and from unchecked external proof bytes.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

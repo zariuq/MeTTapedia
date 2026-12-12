@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.PredicateDoctrineQuantifierCoherence
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrineQuantifierCoherence
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
 
 /-!
 # Structural predicates from actual constructor maps
@@ -11,6 +13,8 @@ retains every parameter and both inputs. Its root predicate is the actual
 constructor image; it need not distinguish syntactic names identified by
 the admitted theory equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

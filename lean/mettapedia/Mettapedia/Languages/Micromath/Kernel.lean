@@ -1,4 +1,7 @@
-import Mathlib.Data.Set.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Micromath's static binary-superposition inference rules
@@ -14,6 +17,8 @@ calculus. Allocation, theorem slots, UInt64 bounds, binary decoding and the
 C implementation are separate obligations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Micromath
@@ -25,7 +30,8 @@ structure Claim where
   f : Symbol
   x : Symbol
   y : Symbol
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Micromath.Claim
 
 universe u
 abbrev Assignment (D : Type u) := Symbol → D → D → D

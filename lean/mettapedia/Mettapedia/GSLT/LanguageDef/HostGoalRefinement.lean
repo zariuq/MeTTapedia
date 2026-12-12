@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalCorrespondence
 
 /-!
 # Host goals evaluated by the machines meet the host specification
@@ -48,6 +50,8 @@ Whether a given program meets `GoalsModed` is not decided here, beyond
 `goalsModed_of_moded`.  Step bounds: the stuttering simulation of
 `HostCallRefinement` does not bound the output-first steps by the reference's.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

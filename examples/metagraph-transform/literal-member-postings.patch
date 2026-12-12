@@ -1,0 +1,51 @@
+--- a/space.c
++++ b/space.c
+@@ -7156,6 +7156,9 @@
+         exact_index_add_row(idx, atom_id, row);
+         return;
+     }
++    /* A bag also answers literal membership of open or otherwise
++     * non-indexable atoms. Their identity is not a pattern certificate. */
++    if (!space_is_set(s)) exact_index_add_row(idx,atom_id,row);
+     SymbolId head = tu_head_sym(s->native.universe, atom_id);
+     if (head == SYMBOL_ID_NONE)
+         idx->inexact_unheaded++;
+@@ -7169,6 +7172,7 @@
+     ExactAtomIndex *idx = &s->native.exact_idx;
+     if (atom_id_is_exact_indexable(s, atom_id))
+         return exact_index_remove_row(idx, atom_id, row);
++    if (!space_is_set(s) && !exact_index_remove_row(idx,atom_id,row)) return false;
+     SymbolId head = tu_head_sym(s->native.universe, atom_id);
+     if (head == SYMBOL_ID_NONE) {
+         if (idx->inexact_unheaded == 0u)
+@@ -14342,7 +14346,7 @@
+                                          AtomId moved) {
+     if (!exact_index_forget_row(s, removed, row))
+         return false;
+-    if (moved_from != row && atom_id_is_exact_indexable(s, moved)) {
++    if (moved_from != row && (!space_is_set(s) || atom_id_is_exact_indexable(s, moved))) {
+         if (!exact_index_remove_row(&s->native.exact_idx, moved, moved_from))
+             return false;
+         exact_index_add_row(&s->native.exact_idx, moved, row);
+@@ -19969,8 +19973,19 @@
+     /* A set answers from its presence index, kept current by the rows
+      * added since; another space from its exact index, rebuilt here when
+      * stale and a rebuild is allowed, as exact_index_head_exact does. */
+-    if (space_is_set(s))
+-        return space_set_holds(s, atom_id, NULL);
++    if (space_is_set(s)) {
++        /* Set insertion deliberately identifies alpha-variants. This query
++         * asks whether the literal stored ID is present. For stable ground
++         * IDs the existing set key already is the requested ID. */
++        TermUniverse *u=s->native.universe;
++        if (u && tu_hdr(u,atom_id) && !tu_has_vars(u,atom_id)) {
++            if (s->native.id_present_dirty && !s->native.exact_idx_dirty) {
++                if (exact_index_holds_id(&s->native.exact_idx,atom_id)) return true;
++                if (atom_id_is_exact_indexable(s,atom_id)) return false;
++            } else if (id_present_sync(s)) return id_present_contains(&s->native,atom_id);
++        }
++        return space_contains_atom_id(s,atom_id);
++    }
+     if (s->native.exact_idx_dirty && space_keeps_exact_index(s) &&
+         s->native.secondary_index_deferral_depth == 0u &&
+         s->native.marked == 0u) {

@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Operational
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Operational
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

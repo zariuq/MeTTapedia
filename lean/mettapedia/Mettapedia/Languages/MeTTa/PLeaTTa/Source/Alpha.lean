@@ -14,7 +14,11 @@ Main exports: distinctVarsAux, renameVars, canonicalizeVars, alphaEq, AlphaEquiv
   instance for AlphaEquivalent
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

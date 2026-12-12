@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.DialectGluing
-import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.DialectGluing
+public import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
 
 /-!
 # Structural inclusion morphisms for dialect gluing
@@ -22,6 +24,9 @@ differently.  A piecewise mediator satisfies both extensional triangles even
 though the total symbol actions differ.  The general mediator and uniqueness
 for arbitrary compatible spans are not established here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DialectGluingMorphisms
 
@@ -202,68 +207,68 @@ equal, although the total symbol actions are unequal.  A piecewise mediator
 exists and satisfies both triangles in the quotient category.
 -/
 
-private def agreementBase : LanguageDef :=
+def agreementBase : LanguageDef :=
   { name := "gluing-base-agreement-base"
     types := [TypeDecl.plain "B"]
     terms := []
     equations := []
     rewrites := [] }
 
-private def agreementLeft : LanguageDef :=
+def agreementLeft : LanguageDef :=
   { name := "gluing-base-agreement-left"
     types := [TypeDecl.plain "B", TypeDecl.plain "L"]
     terms := []
     equations := []
     rewrites := [] }
 
-private def agreementRight : LanguageDef :=
+def agreementRight : LanguageDef :=
   { name := "gluing-base-agreement-right"
     types := [TypeDecl.plain "B", TypeDecl.plain "R"]
     terms := []
     equations := []
     rewrites := [] }
 
-private def agreementTarget : LanguageDef :=
+def agreementTarget : LanguageDef :=
   { name := "gluing-base-agreement-target"
     types := [TypeDecl.plain "B", TypeDecl.plain "TL", TypeDecl.plain "TR"]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem agreementBase_validate : agreementBase.validate = [] := by
+theorem agreementBase_validate : agreementBase.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [agreementBase, LanguageDef.typeNames, TypeDecl.plain]
 
-private theorem agreementLeft_validate : agreementLeft.validate = [] := by
+theorem agreementLeft_validate : agreementLeft.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [agreementLeft, LanguageDef.typeNames, TypeDecl.plain]
 
-private theorem agreementRight_validate : agreementRight.validate = [] := by
+theorem agreementRight_validate : agreementRight.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [agreementRight, LanguageDef.typeNames, TypeDecl.plain]
 
-private theorem agreementTarget_validate : agreementTarget.validate = [] := by
+theorem agreementTarget_validate : agreementTarget.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [agreementTarget, LanguageDef.typeNames, TypeDecl.plain]
 
-private def agreementGlued : LanguageDef :=
+def agreementGlued : LanguageDef :=
   glue "gluing-base-agreement" agreementBase agreementLeft agreementRight
 
-private theorem agreementGlued_validate : agreementGlued.validate = [] := by
+theorem agreementGlued_validate : agreementGlued.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [agreementGlued, glue, agreementBase, agreementLeft, agreementRight,
       LanguageDef.typeNames, TypeDecl.plain]
 
-private def renameSort (source target : String) (name : String) : String :=
+def renameSort (source target : String) (name : String) : String :=
   if name = source then target else name
 
-private def agreementLeftSymbols : LanguageDefSymbolMap :=
+def agreementLeftSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with sort := renameSort "L" "TL" }
 
-private def agreementRightSymbols : LanguageDefSymbolMap :=
+def agreementRightSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with sort := renameSort "R" "TR" }
 
-private def agreementMediatorSymbols : LanguageDefSymbolMap :=
+def agreementMediatorSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with
     sort := fun name =>
       if name = "L" then "TL" else if name = "R" then "TR" else name }
@@ -286,7 +291,7 @@ private theorem agreementTarget_has_TR :
     [TypeDecl.plain "B", TypeDecl.plain "TL", TypeDecl.plain "TR"]
   exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))
 
-private def agreementLeftMap :
+def agreementLeftMap :
     StructuralMorphism ⟨agreementLeft, agreementLeft_validate⟩
       ⟨agreementTarget, agreementTarget_validate⟩ where
   symbols := agreementLeftSymbols
@@ -311,7 +316,7 @@ private def agreementLeftMap :
     change List.Mem rewrite [] at membership
     cases membership
 
-private def agreementRightMap :
+def agreementRightMap :
     StructuralMorphism ⟨agreementRight, agreementRight_validate⟩
       ⟨agreementTarget, agreementTarget_validate⟩ where
   symbols := agreementRightSymbols
@@ -336,7 +341,7 @@ private def agreementRightMap :
     change List.Mem rewrite [] at membership
     cases membership
 
-private theorem agreementRightBaseCollisionsCovered :
+theorem agreementRightBaseCollisionsCovered :
     RightBaseCollisionsCovered agreementBase agreementLeft agreementRight where
   types declaration rightMember collision := by
     change List.Mem declaration [TypeDecl.plain "B", TypeDecl.plain "R"]
@@ -359,20 +364,20 @@ private theorem agreementRightBaseCollisionsCovered :
     change List.Mem rewrite [] at membership
     cases membership
 
-private def agreementLeftInclusion :
+def agreementLeftInclusion :
     StructuralMorphism ⟨agreementLeft, agreementLeft_validate⟩
       ⟨agreementGlued, agreementGlued_validate⟩ :=
   leftInclusionMorphism "gluing-base-agreement" agreementBase
     agreementLeft_validate agreementGlued_validate
 
-private def agreementRightInclusion :
+def agreementRightInclusion :
     StructuralMorphism ⟨agreementRight, agreementRight_validate⟩
       ⟨agreementGlued, agreementGlued_validate⟩ :=
   rightInclusionMorphism "gluing-base-agreement"
     agreementRightBaseCollisionsCovered
     agreementRight_validate agreementGlued_validate
 
-private def agreementBaseIntoLeft :
+def agreementBaseIntoLeft :
     StructuralMorphism ⟨agreementBase, agreementBase_validate⟩
       ⟨agreementLeft, agreementLeft_validate⟩ where
   symbols := LanguageDefSymbolMap.id
@@ -394,7 +399,7 @@ private def agreementBaseIntoLeft :
     change List.Mem rewrite [] at membership
     cases membership
 
-private def agreementBaseIntoRight :
+def agreementBaseIntoRight :
     StructuralMorphism ⟨agreementBase, agreementBase_validate⟩
       ⟨agreementRight, agreementRight_validate⟩ where
   symbols := LanguageDefSymbolMap.id
@@ -416,7 +421,7 @@ private def agreementBaseIntoRight :
     change List.Mem rewrite [] at membership
     cases membership
 
-private def agreementMediator :
+def agreementMediator :
     StructuralMorphism ⟨agreementGlued, agreementGlued_validate⟩
       ⟨agreementTarget, agreementTarget_validate⟩ where
   symbols := agreementMediatorSymbols

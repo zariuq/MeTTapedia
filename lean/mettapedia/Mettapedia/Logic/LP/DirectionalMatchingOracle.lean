@@ -1,12 +1,16 @@
-import Mettapedia.Logic.LP.DirectionalMatching
-import Mettapedia.Logic.LP.VariantMatching
-import Lean.Data.Json
+module
+
+public import Mettapedia.Logic.LP.DirectionalMatching
+public import Mettapedia.Logic.LP.VariantMatching
+public import Lean.Data.Json
 
 /-!
 Executable finite reference corpus for native matching correspondence checks.
 The output includes complete observed variable images, not just success flags.
 This uses the proved LP operations independently of the native graph matcher.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.DirectionalMatchingOracle
 

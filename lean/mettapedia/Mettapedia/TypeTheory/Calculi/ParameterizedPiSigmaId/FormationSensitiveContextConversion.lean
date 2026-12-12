@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
 
 /-!
 # Context conversion through a checked identity substitution
@@ -8,6 +10,8 @@ formation-sensitive body derivation. The map is the existing identity
 substitution, checked against the two actual telescopes. No syntax rewriting
 or type erasure is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

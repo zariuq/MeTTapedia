@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationPremise
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationPremise
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Exact evidence for source-bound relation premises
@@ -18,6 +20,9 @@ a query preserves the binding environment exactly.  Ordered rows of such
 queries are then equivalent to `PremisesAt`, without deduplication or a second
 premise evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -352,13 +357,13 @@ end ContractRow
 
 namespace Canary
 
-private def duplicateRelation : String :=
+def duplicateRelation : String :=
   "bound-evidence:duplicate"
 
-private def secondRelation : String :=
+def secondRelation : String :=
   "bound-evidence:second"
 
-private def rewrite : RewriteRule where
+def rewrite : RewriteRule where
   name := "bound-evidence-rewrite"
   typeContext := [("x", .base "X"), ("y", .base "Y")]
   premises :=
@@ -367,29 +372,29 @@ private def rewrite : RewriteRule where
   left := .apply "bound-evidence-pair" [.fvar "x", .fvar "y"]
   right := .fvar "x"
 
-private def duplicateView : View rewrite where
+def duplicateView : View rewrite where
   relation := duplicateRelation
   arguments := [.fvar "x", .fvar "x"]
   argumentTypes := [.base "X", .base "X"]
 
-private def secondView : View rewrite where
+def secondView : View rewrite where
   relation := secondRelation
   arguments := [.fvar "y"]
   argumentTypes := [.base "Y"]
 
-private def xValue : Pattern :=
+def xValue : Pattern :=
   .apply "bound-evidence:x" []
 
-private def yValue : Pattern :=
+def yValue : Pattern :=
   .apply "bound-evidence:y" []
 
-private def bindings : Bindings :=
+def bindings : Bindings :=
   [("x", xValue), ("y", yValue)]
 
-private def language : LanguageDef :=
+def language : LanguageDef :=
   LanguageDef.empty "bound-evidence-language"
 
-private def allowRelations : RelationEnv where
+def allowRelations : RelationEnv where
   tuples relation arguments :=
     if relation = duplicateRelation ∨ relation = secondRelation then
       [arguments]

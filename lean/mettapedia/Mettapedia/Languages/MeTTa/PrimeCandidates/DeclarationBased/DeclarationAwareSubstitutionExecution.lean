@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionReflection
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionReflection
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Execution of the authored canonical binding rules
@@ -9,6 +11,9 @@ Its premises become recursive congruence calls in the ordinary `LanguageDef`
 interpreter.  There is no substitution callback and no supplied proof tree.
 The term representation remains the existing canonical first-order codec.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

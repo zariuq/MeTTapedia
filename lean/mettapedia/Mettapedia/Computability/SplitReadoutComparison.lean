@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mettapedia.Computability.FragmentwiseComputationalTrinityExactness
-import Mettapedia.TypeTheory.ExtensionalReadout
+module
+
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mettapedia.Computability.FragmentwiseComputationalTrinityExactness
+public import Mettapedia.TypeTheory.ExtensionalReadout
 
 /-!
 # Computational-trinity comparisons induced by split readouts
@@ -17,6 +19,8 @@ obligation.  Route, occurrence, evidence, provenance, and cost distinctions
 may therefore remain outside the exact fragment unless their observations are
 proved invariant on readout fibres.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

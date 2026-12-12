@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Checker
+module
+
+public import Mettapedia.Logic.ASP.Checker
 
 /-!
 # Weight rules, and their normalization by sequential weight counters
@@ -88,6 +90,8 @@ model of the reduct, kept when it contains exactly the guessed ones (`Program.st
 occur negated, the complement atoms and `⊥`, never the counters, which is what makes the
 controls' independent check of the normalization cheap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

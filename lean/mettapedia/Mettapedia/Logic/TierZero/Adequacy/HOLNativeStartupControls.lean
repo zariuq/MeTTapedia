@@ -1,24 +1,34 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHOLLightSession
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationsControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHOLLightSession
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationsControls
+-- Kernel evaluation in this file needs these core bodies (array scans, list merge sort), which their modules keep private.
+import all Init.Data.Array.Basic
+import all Init.Data.List.Sort.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight DefinitionAdapters ContextControls
 open HOLNativeDeclarations HOLNativeTermGraph HOLNativePreservation HOLNativeDeclarationsControls
 open HOLNativeRegisteredStore HOLNativeHOLLightSession
 
-private def reserveName (n : Nat) : Name := ⟨List.replicate (n+1) "", ""⟩
+protected def reserveName (n : Nat) : Name := ⟨List.replicate (n+1) "", ""⟩
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (reserveName)
 private theorem reserve_injective : Function.Injective reserveName := by
   intro i j eq
   have sizes := congrArg (fun (n : Name) => n.namespaceComponents.length) eq
   simpa [reserveName] using sizes
 
-private def operators : Id → TypeOp
+protected def operators : Id → TypeOp
   | 0 => TypeOp.function
   | 1 => TypeOp.bool
   | n+2 => .mk (reserveName n) .undefined
-private def constants : Id → Const
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (operators)
+protected def constants : Id → Const
   | 0 => Const.equality
   | n+1 => .mk (reserveName n) .undefined
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (constants)
 
 private theorem opInjective : Function.Injective operators := by
   intro i j same
@@ -30,7 +40,8 @@ private theorem constInjective : Function.Injective constants := by
 
 private theorem syntax_ok : admitSyntax coreGraph = some #[] := by decide +kernel
 private abbrev cache := Cache.admitted syntax_ok
-private abbrev dt := theoryNames coreTable
+protected abbrev dt := theoryNames coreTable
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (dt)
 private theorem opNames : dt.typeNames = #[.global "->",.global "bool"] := by decide +kernel
 private theorem sync : TableSync dt coreContext coreGraph operators constants (cache.symbols operators constants).type := by
   refine ⟨by decide +kernel,?_,opInjective,constInjective,⟨?_,?_⟩,?_,?_,?_,?_⟩
@@ -97,27 +108,32 @@ theorem fresh_arrow_spelling :
     !dt.typeNameFresh (sourceOperatorName (.global "fun")) &&
      dt.typeNameFresh (sourceOperatorName (.global "->")) := by decide +kernel
 
-private def x := Name.global "x"
+protected def x := Name.global "x"
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (x)
 
-private def prefixProgram : List Call := [
+protected def prefixProgram : List Call := [
   .build (.namedRow (.var x 1)), .build (.namedRow (.abs x 1 0)),
   .constant (.global "identity") 1 ("define",0),
   .flat #[.refl 2] ⟨0,[],("exists",1)⟩,
   .build (.namedRow (.const 0 6)), .build (.namedRow (.app 2 1))]
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (prefixProgram)
 
-private def introduce (raw : String) : Call :=
+protected def introduce (raw : String) : Call :=
   .typeDefinition (.global raw) (.global "absCopy") (.global "repCopy") [] 3 1 ("typedef",2)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (introduce)
 
-private def program : List Call := prefixProgram ++ [introduce "->",
+protected def program : List Call := prefixProgram ++ [introduce "->",
   .frame (.enter .deductAntisym ("use",3)),.frame (.cite 2),.frame (.cite 3),.frame .ret]
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (program)
 
-private def observed : Option (List Id × List Id × Nat) := do
+protected def observed : Option (List Id × List Id × Nat) := do
   let s ← openSession coreTable coreGraph #[]
   guard ((run s (prefixProgram ++ [introduce "fun"])).isNone)
   let out ← run s program
   let row ← out.store.proofs[4]?
   let theoremRow ← HOLNativeInference.view out.store 4
   return (row.parents,theoremRow.grants,out.store.proofs.size)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeStartupControls (observed)
 
 theorem frame_uses_both_new_laws : observed = some ([2,3],[],5) := by decide +kernel
 

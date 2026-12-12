@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4UnderFamily
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4GapInner
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4UnderFamily
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4GapInner
 
 /-!
 # Controls for the under-binder family
@@ -14,6 +16,9 @@ An annotation that mentions a later declaration through a **used** binder, `λ p
 `Π (p : Id G b b). U0` with `F` older than `b`, is refuted (`used_under_refuted`, `used_unsolvable`): an older
 metavariable cannot depend on `p`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

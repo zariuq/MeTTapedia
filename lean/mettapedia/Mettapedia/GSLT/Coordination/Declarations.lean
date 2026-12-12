@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.InvariantConfluence
-import Mettapedia.GSLT.Coordination.HomeLocation
+module
+
+public import Mettapedia.GSLT.Coordination.InvariantConfluence
+public import Mettapedia.GSLT.Coordination.HomeLocation
 
 /-!
 # Coordination as a region policy: what can be chosen, what must be declared
@@ -50,6 +52,9 @@ Commits that take nothing and query nothing need no coordination at all, under a
 invariant they keep one at a time that is merge-closed, and their replicas always merge to a legal
 serial run (`monotone_free`, from `ReplicaMerge.monotone_merge_legal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

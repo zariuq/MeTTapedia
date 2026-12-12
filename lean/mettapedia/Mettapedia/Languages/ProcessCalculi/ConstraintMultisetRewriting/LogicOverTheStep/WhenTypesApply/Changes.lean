@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ParityBoundary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ParityBoundary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
 
 /-!
 # What a type must survive: firings, growth, more observers, substitution
@@ -55,6 +57,9 @@ instantiation (`Interface.Frames.models_comp`) and form a type
 (`UnificationWithLevels.models_of_agree`). Control: a raw reading at one representative is not a
 type (`Distinctions.TypingConcepts.etaRow_not_isConcept`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootCommit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootCommit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
 
 /-! # A conservative position-labelled extension of the rule step
 Root firings use the existing rule syntax, knowledge and opening. A language
@@ -8,6 +10,8 @@ value of one present occurrence. It is not a deletion of a constructor port.
 The constructor-context instance has an independent physical realization on
 immutable shared atoms. A dialect decides which contexts permit such moves.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Interface (Frames)

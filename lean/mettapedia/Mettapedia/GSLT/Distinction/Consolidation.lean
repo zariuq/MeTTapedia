@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Distinction.ProductionLicences
-import Mettapedia.GSLT.Distinction.CausalGluing
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Distinction.ProductionLicences
+public import Mettapedia.GSLT.Distinction.CausalGluing
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # One notion, two modules: identifications across the lane modules
@@ -30,6 +32,8 @@ changing either statement.
   (`soundKey_iff_constantOnFibers`), so a `NonTrivialFiber` refutes a key
   (`not_soundKey_of_fiber`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

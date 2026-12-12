@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentContexts
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentContexts
 
 /-!+# Conservative source context inclusion from complete partial readouts
 
@@ -9,6 +11,8 @@ context equations preserve the reading, which recovers source normalization
 on every embedded context. This proves context-class injectivity without a
 ground-action faithfulness assumption or a source-sort inhabitant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

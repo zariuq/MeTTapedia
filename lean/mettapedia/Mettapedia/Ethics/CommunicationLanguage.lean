@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 
 /-!
 # The communication episode, authored as a language definition
@@ -20,6 +22,9 @@ over that generated theory.
   the rules do not inspect them.
 * A completed episode does not step (`completed_irreducible`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

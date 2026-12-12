@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
 
 /-!
 # Private-scope, occurrence, and guard controls for active frontiers
@@ -8,6 +10,8 @@ Its payload is the sender's private name, not the receiver's private name.
 The persistent-listener example keeps an equal duplicate output occurrence.
 The guard control rejects flattening an enabled process out of an input body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

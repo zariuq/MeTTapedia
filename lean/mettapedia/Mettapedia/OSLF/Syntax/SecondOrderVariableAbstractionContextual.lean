@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionNaturality
-import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionNaturality
+public import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
 
 /-!
 # Restoring contextual authored schema instances
@@ -8,6 +10,8 @@ A fresh nullary metavariable may be restored by an open ambient term. Captured
 schema bodies are transported with their declared dependencies intact. The
 comparison uses the existing contextual instantiator and ordinary substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

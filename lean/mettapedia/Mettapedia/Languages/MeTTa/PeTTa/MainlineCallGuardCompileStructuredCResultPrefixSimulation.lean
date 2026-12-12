@@ -1,4 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenInputSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenInputSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenInputSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+@[expose] public section
 
 /-!
 # Shared generated StructuredC prefix for result states
@@ -506,3 +512,5 @@ theorem normalize_prefix_exact (data : ResultStateData) (fuel : Nat) :
 #print axioms normalize_prefix_exact
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCResultPrefixSimulation
+
+end

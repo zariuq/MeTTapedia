@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.RGBootstrap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrap
 
 /-!
 # Yang-Mills RG Bootstrap Regression
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.RGBootstrap
 Regression wrappers for the extended-extraction numerical contraction audit and
 the affine bootstrap invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

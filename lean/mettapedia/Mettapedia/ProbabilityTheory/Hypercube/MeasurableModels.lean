@@ -1,10 +1,12 @@
-import Mettapedia.InformationTheory.FiniteProbability
-import Mathlib.Probability.Distributions.Geometric
-import Mathlib.Probability.Kernel.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Monad
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Regular
-import Mathlib.Order.Filter.Ultrafilter.Basic
+module
+
+public import Mettapedia.InformationTheory.FiniteProbability
+public import Mathlib.Probability.Distributions.Geometric
+public import Mathlib.Probability.Kernel.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Regular
+public import Mathlib.Order.Filter.Ultrafilter.Basic
 
 /-!
 # Finite, countable and atomless probability
@@ -13,6 +15,8 @@ The finite simplex has a measure interpretation through the discrete PMF
 bridge. Countable atomic measures, atomless Borel measures and finitely
 additive charges give separate witnesses for support and regularity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.MeasurableModels
 

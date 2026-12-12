@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
 
 /-!
 # Equality modus ponens executed by the authored checker
@@ -9,6 +11,9 @@ Registered identities and shared STT typing justify both source guards.
 Ordered hypothesis and dependency unions are computed by the source library.
 These execution laws do not authorize arbitrary proof-cache insertions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

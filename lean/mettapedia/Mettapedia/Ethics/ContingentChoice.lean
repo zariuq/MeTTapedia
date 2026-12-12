@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.FoundationalMeaningChoicePoint
+module
+
+public import Mettapedia.Ethics.FoundationalMeaningChoicePoint
 
 /-! # Finite, budgeted inquiry before a commitment
 
@@ -9,6 +11,9 @@ The decision procedure computes all immediately warranted commitments and
 all questions from which every possible response admits a successful
 continuation. A successful plan depends only on the replies it receives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Ethics.ContingentChoice

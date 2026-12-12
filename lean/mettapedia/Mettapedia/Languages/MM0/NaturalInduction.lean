@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.NaturalClosure
-import Mettapedia.Logic.HOL.NaturalClosureInduction
+module
+
+public import Mettapedia.Languages.MM0.NaturalClosure
+public import Mettapedia.Logic.HOL.NaturalClosureInduction
 
 /-!
 # The MM0 HOL closure-premised induction interface
@@ -13,6 +15,8 @@ The common intrinsic formula has its Henkin meaning without full domains.
 The native source/format comparison remains an executed qualification, not a
 formal refinement of the MM1 compiler or the full HOL presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

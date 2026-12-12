@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.ProfileIndexedInterpretation
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedInterpretation
 
 /-!
 # Constructed common, Foundation and classical profile fragments
@@ -9,6 +11,9 @@ carrier when Foundation is absent. These fragments do not stand for full
 ZF, CZF, AFA or HOTG, and Foundation here is the declared regularity sentence,
 not an automatically adopted membership-induction schema.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

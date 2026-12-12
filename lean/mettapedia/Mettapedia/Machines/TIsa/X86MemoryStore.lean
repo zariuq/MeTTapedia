@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86MemoryReadback
-import Mettapedia.Machines.TIsa.X86SibStore
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryReadback
+public import Mettapedia.Machines.TIsa.X86SibStore
 
 /-!
 # Source stores and the native byte representation
@@ -11,6 +13,9 @@ framed descriptors retain explicit exclusions from the physical write footprint.
 No expected output or compiler-correctness premise is supplied. Native fetch,
 bounds-prefix composition, admission and complete programs have separate joins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

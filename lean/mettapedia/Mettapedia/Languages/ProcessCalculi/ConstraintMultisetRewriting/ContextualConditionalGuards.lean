@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
 
 /-!
 # Nonbinding guards account for each row's latent equations
@@ -8,6 +10,8 @@ Presence, absence and counts use conditional matching, rather than matching
 the displayed value while ignoring its obligations. Admission asks quantify
 over all future solutions at their original joint information cut.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

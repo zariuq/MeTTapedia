@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyMeaningfulSchwartzAffineScalar
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyMeaningfulSchwartzAffineScalar
 
 /-!
 # Navier-Stokes Energy: Meaningful Schwartz Energy Inequalities
 
 Semantic layer split from `NavierStokesEnergyMeaningfulSchwartz`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

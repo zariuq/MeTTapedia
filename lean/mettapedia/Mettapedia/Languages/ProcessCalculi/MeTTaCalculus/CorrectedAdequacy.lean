@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
 
 /-!
 # Corrected COMM as one firing of the transform candidate step
@@ -24,6 +26,9 @@ mention only pattern variables. This module removes both restrictions.
   `ReflectionClosure.Step`, instantiated with principal unifiers and
   alpha-equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

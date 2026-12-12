@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ByteStorageData
+module
+
+public import Mettapedia.Languages.C11.ByteStorageData
 
 /-!
 # Checked data for byte/object requests and residual configurations
@@ -17,6 +19,8 @@ extensional; it does not discard shadowed records from saved finite data.
 
 The configuration data remain records, not an assumed Cesta/GSLT adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

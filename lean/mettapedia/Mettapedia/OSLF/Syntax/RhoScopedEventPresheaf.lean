@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
-import Mathlib.CategoryTheory.Subfunctor.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # Original scoped rho events as a varying contextual graph
@@ -10,6 +12,9 @@ source equations and commute with all actual syntactic substitutions.
 Existential event support is compared with the independently authored
 permitted-path transition relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

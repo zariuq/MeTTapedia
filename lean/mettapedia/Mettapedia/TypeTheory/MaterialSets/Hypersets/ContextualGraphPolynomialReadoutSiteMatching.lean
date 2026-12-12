@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutMatching
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutMatching
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
 
 /-!
 # Material polynomial comparison across a successor site
@@ -10,6 +12,9 @@ actual states, with recovery of both branch directions and comparison of
 actual label and argument bodies, constructs matching at every future
 world. Internal pair nodes and all body edges remain in the comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

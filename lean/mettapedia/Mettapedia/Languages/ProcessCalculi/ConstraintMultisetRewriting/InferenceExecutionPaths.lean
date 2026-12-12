@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
-import Mettapedia.GSLT.Core.PathObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
+public import Mettapedia.GSLT.Core.PathObservations
 
 /-!
 # The existing selected physical inference graph and its free paths
@@ -9,6 +11,9 @@ Edges contain an actor and the existing selected firing, including its
 computed source activation, selected rows and authority evidence. Paths use
 Mathlib's free category and recover the original selected traces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

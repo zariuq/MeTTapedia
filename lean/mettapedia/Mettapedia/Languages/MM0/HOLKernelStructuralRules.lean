@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelJudgment
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelJudgment
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-!
 # Structured MM0 proofs for the maintained HOL context rules
@@ -9,6 +11,8 @@ Their native applications retain explicit substitutions and ordered child
 proofs. Availability is a lookup in the selected theorem signature; sequential
 admission of that signature remains a separate premise of the kernel theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,7 +71,7 @@ abbrev CheckedProof (expression : Preterm) :=
   { witness : ProofWitness //
     ProofWitness.Checks terms definitions theorems context hypotheses witness expression }
 
-private theorem regular_admissible (values : List Preterm) (sort : Nat)
+theorem regular_admissible (values : List Preterm) (sort : Nat)
     (typed : ∀ value ∈ values, Preterm.HasType terms context value [] sort) :
     Substitution.Admissible terms (values.map (fun _ => .regular sort ∅)) context values := by
   apply (Substitution.admissible_iff_typed_of_regular_formals _ _ _ _ ?_).mpr

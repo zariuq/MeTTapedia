@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.CarrierUniverseSignatureFunctor
-import Mettapedia.GSLT.LanguageDef.InferenceSignatureLookup
+module
+
+public import Mettapedia.OSLF.Framework.CarrierUniverseSignatureFunctor
+public import Mettapedia.GSLT.LanguageDef.InferenceSignatureLookup
 
 /-!
 # Per-carrier typing language definition
@@ -14,6 +16,9 @@ The result is a validated calculus language, not merely a list of names.
 It is still only the per-carrier foundation: contextual modalities and their
 formation/introduction/elimination rules are generated in later layers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -352,21 +357,21 @@ def validated (source : ValidatedLanguageDef) : ValidatedCalculusLanguageDef :=
 
 namespace Canary
 
-private def carrier : TypeDecl :=
+def carrier : TypeDecl :=
   TypeDecl.plain "carrier-typing-canary:Term"
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "carrier-typing-canary"
     types := [carrier]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, LanguageDef.typeNames, carrier, TypeDecl.plain]
 
-private def source : ValidatedLanguageDef :=
+def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
 /-- One carrier contributes one binary typing judgment and one axiom. -/

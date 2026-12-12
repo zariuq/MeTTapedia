@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.HostChoiceContextualSmallMapModel
-import Mettapedia.TypeTheory.ContextualPresheafExactness
-import Mathlib.CategoryTheory.RegularCategory.Basic
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-import Mathlib.CategoryTheory.Topos.Sheaf
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualSmallMapModel
+public import Mettapedia.TypeTheory.ContextualPresheafExactness
+public import Mathlib.CategoryTheory.RegularCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Topos.Sheaf
 
 /-!
 # The optional presheaf ambient category
@@ -22,6 +24,9 @@ constructions rather than assuming them as an ambient model interface.
 Host-selected covering receipts occur only in the explicitly named descent
 and inverse factories. They are external checking-model data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

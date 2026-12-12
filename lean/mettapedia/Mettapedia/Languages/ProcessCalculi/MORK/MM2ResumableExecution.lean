@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Suspension at MM2 rule boundaries
@@ -24,6 +26,9 @@ transaction receipt. `activationRead` is the restored logical read. Native
 currentness uses the live `SpaceReadToken`; these theorems do not equate the
 two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -311,7 +316,7 @@ theorem activation_permit_of_refuted
 
 /-- Gate one supplied raw shell before the existing consume operation.
 The programmable entry below additionally checks current source membership. -/
-private def gatedRawActivation
+def gatedRawActivation
     (authorized : List Atom → RawExecFact → Bool)
     (inspect : List Atom → RawExecFact → GuardInspection)
     (space : List Atom) (raw : RawExecFact) : ControlledActivation :=
@@ -766,7 +771,7 @@ theorem selected_no_matches_exact_remainder
 
 open Mettapedia.GSLT.Core.InferenceControl.Recording
 
-private def observeActivationResult (history : Option (Prefix RawExecFact))
+def observeActivationResult (history : Option (Prefix RawExecFact))
     (raw : RawExecFact) (result : ResumedActivation) : Option (Prefix RawExecFact) × ResumedActivation :=
   match history with
   | none => (none, result)
@@ -871,7 +876,7 @@ namespace ProgrammableControls
 
 open Mettapedia.GSLT.Core.InferenceControl.Recording
 
-private def rawRule (priority label input output : String) : RawExecFact :=
+def rawRule (priority label input output : String) : RawExecFact :=
   ⟨Controls.rule priority label input output,
     .expression [.symbol priority, .symbol label],
     .expression [.symbol ",", Controls.fact input],

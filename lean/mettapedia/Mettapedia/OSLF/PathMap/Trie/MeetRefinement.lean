@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.MeetSubtractRefinement
-import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSorted
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.MeetSubtractRefinement
+public import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSorted
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Meet Refinement — `FTrie.meet` ↪ `CTrie.inter`
@@ -10,6 +12,8 @@ import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 This file upgrades `meet` from root-only agreement to full pathwise lookup
 refinement, using the same sorted-child merge discipline as `join`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

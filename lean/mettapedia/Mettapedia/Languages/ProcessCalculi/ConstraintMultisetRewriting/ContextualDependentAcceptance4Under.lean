@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfEvery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfEvery
 
 /-!
 # Dead binders under live binders: the solutions, the weight and the class
@@ -22,6 +24,9 @@ and so the permuted Miller class (`PermutedMiller.dropsDead`), and it removes on
 The executable reading of `DropsDead` and its eventual constancy are in `ContextualDependentAcceptance4UnderReading`;
 the family running every rule behind it is in `ContextualDependentAcceptance4UnderFamily`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

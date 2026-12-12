@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.PropositionalFormula
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalFormula
 
 /-!
 # Propositional cut as GSLT rewriting
@@ -11,6 +13,8 @@ principal conjunction cut is one contraction.
 
 No Foundation import. No LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

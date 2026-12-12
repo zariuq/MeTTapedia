@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Recursor
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Recursor
 
 /-!
 # Consequences for simple inductive types
@@ -14,6 +16,8 @@ For the typed equality of a rule package:
   recursor to a constructor form, the method applied to the fields and to the
   recursive calls has the application's type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

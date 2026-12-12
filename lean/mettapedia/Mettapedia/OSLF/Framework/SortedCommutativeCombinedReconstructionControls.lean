@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeCombinedReconstruction
-import Mettapedia.OSLF.Framework.SortedCommutativeUnitReactionControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeCombinedReconstruction
+public import Mettapedia.OSLF.Framework.SortedCommutativeUnitReactionControls
 
 /-!
 # Unit-rule competition and complete future reconstruction coexist
@@ -15,6 +17,8 @@ Duplicate origins remain different firing evidence. Missing administrative
 origins remove every ask even though the original unit rule can still
 fire under get. No unique-get or nonunit-redex admission is inferred.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
-import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
 
 /-!
 # Field-image and constructor-inventory controls
@@ -9,6 +11,8 @@ shape lengths and the canonical Vector shape. Invalid shape fields must be
 refused even when the position counts are unchanged. Constructor occurrences
 and empty result fibres remain explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -72,7 +76,7 @@ theorem shape_image {context : List interface.SortCode} (name : String) (entry :
     · subst name
       have same : vectorEntry = entry := by simpa [registry] using registered
       subst entry
-      simp only [shapeGuard, show ("Vector" : String) ≠ "List" by decide, if_false]
+      simp only [shapeGuard, show ("Vector" : String) ≠ "List" by decide, ite_false]
       change target = model.denote (weakenCtx _ zero)
         (model.extend (indices.valuation model encodeValue empty environment) target) ↔ _
       rw [model.denote_weakenCtx]

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ContextualCBPV
+module
+
+public import Mettapedia.Machines.ContextualCBPV
 
 /-!
 # Scoped first acceptance preserves the returned packet
@@ -8,6 +10,8 @@ The target is a scope followed by sequencing into packet-preserving commit.
 Entry and accepted-return transitions are compared explicitly. Raised control
 bypasses the commit; conditional obligations are retained without solving them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

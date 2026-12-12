@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTyping
 
 /-!
 # Store and world laws for native Need typing
@@ -14,6 +16,9 @@ cell type. Conversion of an outcome or cache still requires the existing
 formation-sensitive target-formation and conversion premises. None of these
 laws infer typing from runtime success or prove whole-machine preservation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

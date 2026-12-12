@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTermination
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingNormalization
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTermination
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingNormalization
 
 /-!
 # Assignment accounting for suspended recursive matching
@@ -11,6 +13,9 @@ pending agenda must jointly retain that list, including repeated assignments
 from distinct allocations. Allocation-event validity is a further trace-level
 obligation; this readout does not identify logical derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000

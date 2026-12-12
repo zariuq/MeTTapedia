@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
 
 /-! Composition and decomposition of exact scalar spans. These laws connect
 grammar-driven printing with the original source-recognition judgment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

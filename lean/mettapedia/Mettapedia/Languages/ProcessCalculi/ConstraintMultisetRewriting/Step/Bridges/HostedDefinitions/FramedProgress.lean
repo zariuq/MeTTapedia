@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.BranchProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.BranchProgress
 
 /-!
 # Ground equation execution beneath one returning source bind
@@ -7,6 +9,9 @@ The pending continuation returns data and performs no further call. Its
 actual bind and return moves terminate even if the bind rejects the reply.
 This is the continuation used by the public interpreter query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

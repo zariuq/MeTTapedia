@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
-import Mettapedia.TypeTheory.PresheafDependentIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+public import Mettapedia.TypeTheory.PresheafDependentIdentity
 
 /-!
 # Native dependent functions on authored certificate families
@@ -9,6 +11,9 @@ a dependent type in presheaf slice semantics. Abstraction and application
 through the generic dependent adjunction return the supplied derivation,
 including its exact ordered premise-use list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

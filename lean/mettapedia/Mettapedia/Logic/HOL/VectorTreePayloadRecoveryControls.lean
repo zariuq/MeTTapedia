@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorTreePayloadRecovery
-import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbeddingControls
+module
+
+public import Mettapedia.Logic.HOL.VectorTreePayloadRecovery
+public import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbeddingControls
 
 /-!
 # Whole-inventory recovery with restrictive source guards
@@ -9,6 +11,9 @@ provider laws. The complete payload guard accepts the represented true
 answer and the equal-length branch, refuses the false answer and an unused
 payload, and supports retained recovery through the actual function programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

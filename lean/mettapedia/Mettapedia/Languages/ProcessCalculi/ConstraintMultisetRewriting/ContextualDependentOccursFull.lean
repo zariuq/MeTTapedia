@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongWeakening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRecognitionConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongWeakening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRecognitionConversion
 
 /-!
 # The occurs check along every type-former position
@@ -26,6 +28,9 @@ The **full occurs rule** refutes a store with an equation `V ≐ T` (or `T ≐ V
 occurs properly in `T`, with a certificate. The **full occurs round** extends R94's last round, the
 recognition round, by it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

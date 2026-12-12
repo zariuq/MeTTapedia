@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CausalDirectionIdentifiability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CausalDirectionIdentifiability
 
 /-!
 # Rank-one curvature trichotomy
@@ -14,6 +16,9 @@ commuting curvatures and observational energy blindness in a fitted Gaussian
 DAG are both proved boundaries, but they are not asserted to be equivalent
 causal-identifiability criteria.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry
 

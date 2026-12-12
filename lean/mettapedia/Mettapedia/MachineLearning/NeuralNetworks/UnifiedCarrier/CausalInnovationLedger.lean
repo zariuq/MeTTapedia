@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
 
 /-!
 # Exactly-once causal innovation
@@ -21,6 +23,9 @@ Protocol (2026).  Correct assignment of causal identities and conditional
 information remain external obligations; the ledger cannot infer causality
 from a payload alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

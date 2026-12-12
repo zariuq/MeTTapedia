@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
 
 /-!
 # Controls: certificates for a language with equations
@@ -19,6 +21,9 @@ laws and the authored equation.
   (`conditional_laws_hold`, `safe_modulo_conditional`). The careless model is refused for it as well
   (`careless_refused_conditional`): a premise does not excuse sides that disagree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

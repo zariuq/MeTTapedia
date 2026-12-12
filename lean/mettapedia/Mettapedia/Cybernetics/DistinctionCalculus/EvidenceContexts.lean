@@ -1,9 +1,11 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Examples
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Examples
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-!
 # Contexts, evidence, distinctions and resonance
@@ -45,6 +47,8 @@ are the chapter's.
 
 Positive and negative examples follow each concept.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

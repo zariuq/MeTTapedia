@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
 
 /-!
 # Controls: `Atom` inside compound types
@@ -14,6 +16,8 @@ every value is an `Atom` (a nominal fact with a variable pattern), `wide` is dec
 * `mixed_refused_every_order`: `(f wide 1 "s")` is refused in every order of its arguments; with
   improper helpers it would be admitted (`mixed_admitted_if_improper`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

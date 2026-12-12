@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ContextualInvocation
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Machines.ContextualInvocation
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Dynamic invocation from program-owned operand templates
@@ -16,6 +18,9 @@ template compilation, native admission and borrowed-pointer lifetimes retain
 their separate correspondence obligations. No allocation or timing bound follows
 from the mathematical absence of an application constructor in the target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

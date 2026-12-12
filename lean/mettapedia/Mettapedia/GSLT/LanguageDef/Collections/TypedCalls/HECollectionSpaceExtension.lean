@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
-import Mettapedia.Languages.MeTTa.HE.EquationFrontierExtension
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSourcePorts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+public import Mettapedia.Languages.MeTTa.HE.EquationFrontierExtension
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSourcePorts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
 
 /-!
 # Extending the range source with the actual collection equations
@@ -12,6 +14,8 @@ do not replace the existing range dependencies. Complete old frontiers are
 preserved with their physical prefix positions and contextual records. This
 is an explicit extension theorem, not an identification with all stdlib rows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

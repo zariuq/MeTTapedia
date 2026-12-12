@@ -1,9 +1,11 @@
-import Mettapedia.Logic.LP.RuntimeMaterialize
-import Mettapedia.Logic.LP.RuntimeClauseEntry
-import Mettapedia.Logic.LP.RuntimeException
-import Mettapedia.Logic.LP.RuntimeTermHash
-import Mettapedia.Logic.LP.RuntimeTermAcyclic
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mettapedia.Logic.LP.RuntimeMaterialize
+public import Mettapedia.Logic.LP.RuntimeClauseEntry
+public import Mettapedia.Logic.LP.RuntimeException
+public import Mettapedia.Logic.LP.RuntimeTermHash
+public import Mettapedia.Logic.LP.RuntimeTermAcyclic
+public import Mettapedia.Machines.ScopedCommit
 
 /-!
 # Demand-driven execution of typed LP clauses
@@ -27,6 +29,9 @@ heap/trail checkpoint restored before resumption; cut retains only choices
 older than the current predicate frame.  The fresh activation scope is
 persistent query state and is therefore never rewound by backtracking.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeQuery
@@ -874,7 +879,7 @@ def prepareListLength {σ : LPSignature} [DecidableEq σ.constants]
     | .error error => .error (.memory error)
   pure { memory, lengthRoot, valueRoot }
 
-private def predicateIndicatorConstant {σ : LPSignature}
+def predicateIndicatorConstant {σ : LPSignature}
     (heap : Heap σ.scoped) (address : Addr) : Except QueryError σ.constants := do
   let dereferenced ←
     match heap.deref address with
@@ -1317,11 +1322,11 @@ theorem termIdentical_same_of_deref {σ : LPSignature}
 
 /-! ## Read-only term variance -/
 
-private def relationImage? (pairs : List (Addr × Addr)) (left : Addr) :
+def relationImage? (pairs : List (Addr × Addr)) (left : Addr) :
     Option Addr :=
   (pairs.find? fun entry => decide (entry.1 = left)).map Prod.snd
 
-private def relationPreimage? (pairs : List (Addr × Addr)) (right : Addr) :
+def relationPreimage? (pairs : List (Addr × Addr)) (right : Addr) :
     Option Addr :=
   (pairs.find? fun entry => decide (entry.2 = right)).map Prod.fst
 
@@ -3413,7 +3418,7 @@ theorem termVariablesStep_of_roots_allocate {σ : LPSignature}
       beginUnifyStep { state with memory } variablesRoot listRoot continuation := by
   simp [termVariablesStep, hRoots, hAllocate]
 
-private def numberVariableAssignments (occurrences : List Addr)
+def numberVariableAssignments (occurrences : List Addr)
     (singletons : Bool) : Nat → List Addr → List (Addr × Option Nat) × Nat
   | next, [] => ([], next)
   | next, root :: rest =>

@@ -1,4 +1,9 @@
-import MeTTailCore.MeTTaIL.Syntax
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.MeTTaIL.Syntax
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaSyntax
 
@@ -35,6 +40,7 @@ inductive SyntaxCommand where
   | removeAtom : Pattern → Pattern → SyntaxCommand
   /-- Fallback escape hatch for dialect-specific directives. -/
   | directive : String → List Pattern → SyntaxCommand
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaSyntax.SyntaxCommand
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaSyntax.SyntaxCommand
 
 end MeTTailCore.MeTTaSyntax

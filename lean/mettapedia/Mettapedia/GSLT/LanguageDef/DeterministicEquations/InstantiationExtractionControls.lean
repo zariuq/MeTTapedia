@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationExtraction
 
 /-! # Complete source-derived theorem instantiation controls
 
@@ -8,6 +10,8 @@ source values; declaration admission and validation of external atoms remain
 separate boundaries.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Instantiation.Controls
@@ -16,10 +20,11 @@ open Mettapedia.Languages.MM0
 open Kernel
 open Presentation.ComputationalContext
 
-private def inputs (signature : List (Nat × TermDecl)) (target : Context)
+protected def inputs (signature : List (Nat × TermDecl)) (target : Context)
     (declaration : TheoremDecl) (arguments : List Preterm) : List Term :=
   [encodeList (encodePair natural encodeDeclaration) signature, encodeList encodeBinder target,
     encodeTheoremDecl declaration, encodeList Presentation.encode arguments]
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Instantiation.Controls (inputs)
 
 private theorem accepted (signature : List (Nat × TermDecl)) (target : Context)
     (declaration : TheoremDecl) (arguments : List Preterm) (result : TheoremInstance)
@@ -37,13 +42,18 @@ private theorem refused (signature : List (Nat × TermDecl)) (target : Context)
   (instantiate_refuses_iff signature target declaration arguments).mpr
     ((TheoremDecl.instantiate_none_iff _ _ _ _).mp source)
 
-private def target : Context := [.bound 0, .regular 0 ∅, .regular 0 {0}]
-private def dependent : TheoremDecl :=
+protected def target : Context := [.bound 0, .regular 0 ∅, .regular 0 {0}]
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Instantiation.Controls (target)
+protected def dependent : TheoremDecl :=
   ⟨[.bound 0, .regular 0 {0}], [.var 1, .var 0, .var 1], .var 1⟩
-private def independent : TheoremDecl :=
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Instantiation.Controls (dependent)
+protected def independent : TheoremDecl :=
   ⟨[.bound 0, .regular 0 ∅], [.var 1], .var 1⟩
-private def submitted : List Preterm := [.var 0, .var 2]
-private def orderedResult : TheoremInstance := ⟨[.var 2, .var 0, .var 2], .var 2⟩
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Instantiation.Controls (independent)
+protected def submitted : List Preterm := [.var 0, .var 2]
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Instantiation.Controls (submitted)
+protected def orderedResult : TheoremInstance := ⟨[.var 2, .var 0, .var 2], .var 2⟩
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Instantiation.Controls (orderedResult)
 
 theorem ordered_repeated_premises :
     Applies instantiateProgram dataEqualityHost instantiateHead

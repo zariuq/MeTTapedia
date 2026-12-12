@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryEvidence
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryEvidence
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
 
 /-!
 # Finite-profile specialization of retained boundary evidence
@@ -9,6 +11,9 @@ proof-relevant boundary carrier. Source type/support coordinates remain raw
 key data; the region plan must establish their source-fibre coherence.
 No second boundary identity or table traversal is introduced here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

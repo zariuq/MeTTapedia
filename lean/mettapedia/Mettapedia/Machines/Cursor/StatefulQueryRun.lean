@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.QueryCore
-import Mettapedia.Machines.QueryState
+module
+
+public import Mettapedia.Machines.Cursor.QueryCore
+public import Mettapedia.Machines.QueryState
 
 /-!
 # Completion of finite stateful query clients by the common cursor
@@ -9,6 +11,8 @@ actual answer, final service state, ordered request/reply history and invoice.
 Each visited request needs one inspection; observing the terminal return needs
 one more. A service call's internal work remains outside that inspection count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

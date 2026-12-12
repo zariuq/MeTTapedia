@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.RecursiveSpacePredicate
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpacePredicate
+module
+
+public import Mettapedia.Logic.HOL.RecursiveSpacePredicate
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpacePredicate
 
 /-!
 # HOL predicate operators for indexed polynomial presentations
@@ -10,6 +12,8 @@ positive operator denotes exactly its guarded constructor step. This model
 connection does not supply source definitions of those guards or executable
 encoders for arbitrary source declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

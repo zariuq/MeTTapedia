@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Filter
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrames
+module
+
+public import Mathlib.Data.Multiset.Filter
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrames
 
 /-!
 # The whole calculus: knowledge, lent atoms, owned atoms, checks, over frames
@@ -24,6 +26,8 @@ The two-zone tensor logic, its lent zone, the frame grades and the frame-indexed
 fragments of this calculus: one frame without checks, one frame with checks, or frames without
 checks. `KnowledgeTensorFragments` proves that their runs are runs of this calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

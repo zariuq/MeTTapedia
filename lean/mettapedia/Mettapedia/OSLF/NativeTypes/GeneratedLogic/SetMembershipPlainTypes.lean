@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPracticalStage
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPracticalStage
 
 /-!
 # Types of plain bodies, and representatives grown by adjunction
@@ -24,6 +26,9 @@ all hereditarily finite sets are reached from the empty set's by adjunctions.
 - **The practical stage's representatives close too** (`bodyReps_check`): its growth over sublists is the same growth
   (`growReps_eq_growWith`), so its closedness check always passes (`practicalOK_eq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.SLR
-import Mettapedia.GSLT.Readers.TokenProfileV2
+module
+
+public import Mettapedia.GSLT.Readers.SLR
+public import Mettapedia.GSLT.Readers.TokenProfileV2
 
 /-!
 # A reader's tables, for any `.module` grammar with a version-2 token profile
@@ -18,6 +20,8 @@ rest bytes and its excepted spellings. A version-1 profile is exported through
 `conflictFree` is the executable control each language checks: no SLR conflict, and no token that
 two terminals could both read with different actions in one state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86InvalidCapture
-import Mettapedia.Machines.TIsa.CheckedAdmission
+module
+
+public import Mettapedia.Machines.TIsa.X86InvalidCapture
+public import Mettapedia.Machines.TIsa.CheckedAdmission
+
+@[expose] public section
 
 /-!
 # Source bounds failure related to the actual proposition call
@@ -245,3 +249,5 @@ end Controls
 #print axioms admitted_failure_executes
 #print axioms Controls.end_pointer_fires
 end Mettapedia.Machines.TIsa.X86BoundsFailureSource
+
+end

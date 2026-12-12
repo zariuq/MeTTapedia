@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.StaticAsk
-import Mettapedia.Machines.AnswerCardinality
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.StaticAsk
+public import Mettapedia.Machines.AnswerCardinality
 
 /-!
 # Running a straight-line region without choice frames
@@ -12,6 +14,9 @@ the preceding conditions. The surrounding choice point remains owned by the call
 The result preserves ordered pending firings, including their bindings, takes and makes. It
 does not identify the location of every primitive transition within the block.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

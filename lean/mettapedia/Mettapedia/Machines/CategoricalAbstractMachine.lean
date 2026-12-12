@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mathlib.Data.List.Basic
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mathlib.Data.List.Basic
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # The historical categorical abstract machine
@@ -25,6 +27,9 @@ The instruction table also lists the primitives, `wind`, `freeze` and
 `unfreeze` of Sections 4 and 5. They have no rule here; the value-graph machine
 of `CategoricalAbstractMachineGraph` executes them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -197,17 +202,17 @@ abbrev compile : Expr → Code := compileSource
 theorem compile_nonempty (term : Source extended) : compileSource term ≠ [] := by
   cases term <;> simp [compileSource]
 
-private inductive SymbolicValue (extended : Bool) where
+inductive SymbolicValue (extended : Bool) where
   | environment (depth : Nat)
   | term (expression : Source extended)
 
-private structure SymbolicState (extended : Bool) where
+structure SymbolicState (extended : Bool) where
   register : SymbolicValue extended
   stack : List (SymbolicValue extended)
 
 /-- Symbolically execute instructions to reconstruct their source expression.
 The final canonical check distinguishes compiler output from extra raw work. -/
-@[simp] private def decodeAux : Code → SymbolicState extended → Option (SymbolicState extended)
+@[simp] def decodeAux : Code → SymbolicState extended → Option (SymbolicState extended)
   | [], state => some state
   | .first :: rest, ⟨.environment depth, stack⟩ =>
       decodeAux rest ⟨.environment (depth + 1), stack⟩
@@ -240,7 +245,7 @@ The final canonical check distinguishes compiler output from extra raw work. -/
       else none
   | _, _ => none
 
-private theorem decodeAux_lookup (index depth : Nat) (rest : Code)
+theorem decodeAux_lookup (index depth : Nat) (rest : Code)
     (stack : List (SymbolicValue extended)) :
     decodeAux (List.replicate index .first ++ .second :: rest) ⟨.environment depth, stack⟩ =
       decodeAux rest ⟨.term (.var (depth + index)), stack⟩ := by
@@ -250,7 +255,7 @@ private theorem decodeAux_lookup (index depth : Nat) (rest : Code)
       simp only [List.replicate_succ, List.cons_append, decodeAux]
       simpa only [Nat.add_assoc, Nat.add_comm 1 index] using ih (depth + 1)
 
-private theorem decodeAux_compile (expression : Source extended) (rest : Code)
+theorem decodeAux_compile (expression : Source extended) (rest : Code)
     (stack : List (SymbolicValue extended)) :
     decodeAux (compileSource expression ++ rest) ⟨.environment 0, stack⟩ =
       decodeAux rest ⟨.term expression, stack⟩ := by

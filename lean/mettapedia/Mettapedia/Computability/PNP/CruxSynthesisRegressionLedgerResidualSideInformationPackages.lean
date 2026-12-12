@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesCore
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesSupported
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesExactSuccess
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesCore
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesSupported
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesExactSuccess
 
 /-!
 # Regression checks for residual-side-information support packages
@@ -10,6 +12,8 @@ Pure residual, supported-obstruction-package, and exact-success wrappers
 extracted from the historical residual-side-information ledger regression
 module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

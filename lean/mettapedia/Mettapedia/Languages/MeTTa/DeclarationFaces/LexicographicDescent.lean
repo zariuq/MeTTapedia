@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Termination
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Termination
 
 /-!
 # Lexicographic descent: recursion on a list of positions
@@ -26,6 +28,8 @@ normalizing terms (`acc_lexLt`).
 
 Structural descent is the case of one position.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorPredicateRepresentation
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPredicateRepresentation
 
 /-!
 # A selected field embedded through a complete constructor inventory
@@ -8,6 +10,9 @@ signature. Other fields of the selected row are supplied explicitly; the
 selected field itself needs no default value. Recovery follows from the
 constructor-field law and the two retained selection principles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

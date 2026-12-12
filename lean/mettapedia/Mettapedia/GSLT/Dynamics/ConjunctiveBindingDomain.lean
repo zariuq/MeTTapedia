@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveBindingJoin
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveBindingJoin
 
 /-!
 # Finite-domain and variable-coverage obligations for binding joins
@@ -9,6 +11,8 @@ already captured or occurs in a factor. The finite domain must also contain
 captured values and every retained row coordinate. These are input properties,
 not a test obtained by first enumerating the answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

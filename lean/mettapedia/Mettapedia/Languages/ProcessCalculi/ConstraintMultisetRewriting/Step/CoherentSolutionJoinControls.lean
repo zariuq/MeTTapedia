@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoherentSolutionJoin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoherentSolutionJoin
 
 /-!
 # Distinct frame codes may have the same action
@@ -7,6 +9,8 @@ The extra Boolean tag is invisible on terms. Solutions with either code are
 distinct as raw morphisms and equal in the action quotient used by the
 solution join. Uniqueness in that quotient does not assert raw-code equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

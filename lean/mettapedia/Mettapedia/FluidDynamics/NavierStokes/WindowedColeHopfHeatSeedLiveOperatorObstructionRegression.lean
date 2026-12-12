@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorObstruction
 
 /-!
 # Regression Tests for Componentwise Seed/Live Operator Obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

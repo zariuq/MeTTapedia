@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.Tasks
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.Tasks
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
 
 /-!
 # Two rho programs that run forever with few live processes
@@ -22,6 +24,9 @@ on the closed channel `x = @0`.
 The runs are generic in the runtime (naming and memory disciplines, costs), in the finder of each
 COMM and in the worker that runs it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

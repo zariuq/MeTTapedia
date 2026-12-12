@@ -9,7 +9,12 @@ Main exports: ActiveFindallTerminalAnswerResourceAgrees,
   ContextualTerminalFindallAnswerExitRelates,
   ContextualFindallAnswerRelates.terminalExit
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallAnswerExitBridge
 

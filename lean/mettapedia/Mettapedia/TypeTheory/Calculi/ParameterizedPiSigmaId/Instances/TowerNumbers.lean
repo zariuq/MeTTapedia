@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.IotaComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.IotaComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
 /-!
 # The cumulative tower with natural numbers
 
@@ -16,6 +19,8 @@ and distinct, type formers are injective and distinguished, reduction,
 including the recursor's computation, preserves typing, and the conversion
 algorithm is sound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

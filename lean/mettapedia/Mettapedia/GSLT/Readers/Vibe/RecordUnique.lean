@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Readers.Vibe.Record
+module
+
+public import Mettapedia.GSLT.Readers.Vibe.Record
 
 /-!
 # Vibe's encoding of an instruction, or of a file, has exactly one reading
@@ -16,6 +18,9 @@ two rows share an opcode (`rows_are_shapes`, `shapes_opcode`, `shapes_by_opcode`
 leaves are a valid reading of its row (`rowValid_of_tree`), and so are the leaves of Vibe's encoding
 (`rowValid_of_ops`); the scanner reads a row as a function (`BinaryTokens.row_unique`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,6 +1,8 @@
-import Mathlib.Data.NNReal.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Removing a datum from a weighted sample
@@ -18,6 +20,8 @@ recover the leave-one-out target there (`divideOut_fails_at_zero`).
 This is the exact change of measure.  It says nothing about the variance of the reweighted sums or
 the bias of a self-normalized estimator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

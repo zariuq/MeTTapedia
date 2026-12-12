@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
-import Mettapedia.OSLF.Syntax.ContextualReindexSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+public import Mettapedia.OSLF.Syntax.ContextualReindexSupport
 
 /-!
 # Reindexing preserves the actual finite solver roster and model potential
@@ -9,6 +11,8 @@ candidate assignment back along its inverse preserves the sum of image sizes
 on that roster. This connects named selections to finite local progress
 arguments without imposing finiteness on the ambient declaration family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

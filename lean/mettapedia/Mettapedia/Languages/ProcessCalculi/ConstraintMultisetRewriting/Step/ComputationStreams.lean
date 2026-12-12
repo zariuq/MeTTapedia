@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunProfile
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunProfile
 
 /-!
 # Infinite profile executions have no erased administrative progress
@@ -9,6 +11,9 @@ and the decoded configurations form an infinite source reduction. This
 states correspondence for a given stream, without a fairness or termination
 claim about an external scheduler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

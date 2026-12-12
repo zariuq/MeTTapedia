@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafRepresentableEvidence
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceApplication
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafRepresentableEvidence
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceApplication
 
 /-!
 # Origin-retaining dependent function specifications
@@ -10,6 +12,9 @@ its independently supplied dependent answer. The complete function is built
 by the native product adjunction; universal sum elimination extends it to
 the compiler receipt. Naturality preserves both components.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

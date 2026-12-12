@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.MixedResidueSeparatedRootIPO
-import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
+module
+
+public import Mettapedia.CategoryTheory.MixedResidueSeparatedRootIPO
+public import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
 
 /-!
 # Complete raw IPOs with a free frame and an outer parallel reaction
@@ -10,6 +12,8 @@ residue and a pure parallel context have distinct normal outer shapes.
 Their actual commuting bound is therefore its complete relative pushout,
 including every competing apex and every mediator equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

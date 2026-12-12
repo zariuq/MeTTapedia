@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-!
 # Existing-cell heap/frame operations and Python candidate modules
@@ -44,6 +46,9 @@ loaded, elaborated, and round-trip verified at compile time. Their rewrite
 execution is not thereby connected to `PyState.stepOp`; in particular the
 authored continuation machine is distinct from this finite operation model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

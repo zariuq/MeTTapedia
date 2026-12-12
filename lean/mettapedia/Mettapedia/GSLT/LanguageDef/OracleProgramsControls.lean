@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.OracleProgramsInternal
-import Mettapedia.GSLT.LanguageDef.OracleProgramsDeterminacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.OracleProgramsInternal
+public import Mettapedia.GSLT.LanguageDef.OracleProgramsDeterminacy
 
 /-!
 # A stateful queue and a reply-dependent service client
@@ -8,6 +10,8 @@ The first reply decides both which operation occurs next and its argument.
 The world accepts many requests this client never makes. The recursive
 poller demonstrates the open-control result after any finite slice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.OraclePrograms.Controls

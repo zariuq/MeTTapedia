@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+module
+
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
 
 /-!
 # Eta is not a theorem of the axiom-free OpenTheory kernel
@@ -55,6 +57,9 @@ instance `⊢ (λ x. f x) y = f y` at the same variable
 (`Eta.betaTheorem_derives_and_taggedDefaultInterpretation_holds`): the two
 sides of eta agree at every argument and differ only in the tag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

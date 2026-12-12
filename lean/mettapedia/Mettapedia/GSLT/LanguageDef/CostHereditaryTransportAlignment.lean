@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
 
 /-!
 # Hereditary alignment of structural Cost transport
@@ -14,6 +16,9 @@ assembly.  It does not assert a static closure for any language; a concrete
 language must construct the root bridge from its authored generator and
 restoration semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

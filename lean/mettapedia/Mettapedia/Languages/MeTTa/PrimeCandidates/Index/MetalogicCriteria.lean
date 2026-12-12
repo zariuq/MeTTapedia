@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ScopedIdentity
-import Mettapedia.Computability.CompassionateTrinityPressure
-import Mettapedia.GSLT.Core.ObservationIndexedPruning
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.SuperpositionOccurrencePressure
+module
+
+public import Mettapedia.TypeTheory.ScopedIdentity
+public import Mettapedia.Computability.CompassionateTrinityPressure
+public import Mettapedia.GSLT.Core.ObservationIndexedPruning
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.SuperpositionOccurrencePressure
 
 /-!
 # Comparison criteria for higher-order MeTTa metalogics
@@ -25,6 +27,9 @@ The current evidence supports a narrow commitment:
 Nothing here chooses global K, global non-K, univalence, a final collection
 type, or a complete ethics of artificial minds.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

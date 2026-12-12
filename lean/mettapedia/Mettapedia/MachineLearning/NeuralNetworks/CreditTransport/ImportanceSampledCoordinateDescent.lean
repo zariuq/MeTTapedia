@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.UniformBlockExpectedDescent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.UniformBlockExpectedDescent
 
 /-!
 # Importance-sampled coordinate descent
@@ -25,6 +27,8 @@ This form is reusable for sparse predictive-coding settling: the theorem does
 not infer smoothness, strong convexity, or a useful active set merely from
 coordinate sparsity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

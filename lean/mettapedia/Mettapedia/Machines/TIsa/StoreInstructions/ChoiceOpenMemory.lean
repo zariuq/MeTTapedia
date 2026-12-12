@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory
 
 /-!
 # Placing a new choice in a segment
@@ -7,6 +9,9 @@ A prepared opening names one unused handle slot and one reusable arena
 slot. The payload is written before either extent is published. Older
 handles and records need not be copied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

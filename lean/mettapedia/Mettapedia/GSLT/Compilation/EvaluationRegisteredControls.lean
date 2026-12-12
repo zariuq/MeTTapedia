@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationRegisteredQueries
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
-import Mettapedia.GSLT.Compilation.EvaluationWireGrain
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRegisteredQueries
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+public import Mettapedia.GSLT.Compilation.EvaluationWireGrain
 
 /-! # Address and authority controls on the compiled rule store -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths.Controls
 open Mettapedia.OSLF.MeTTaIL
@@ -14,7 +19,7 @@ open Control.AuthoredEvaluation (Machine)
 open EvaluationStoredEquation.Controls (machine snap offered lhs rhs input result)
 open EvaluationStoredEquation (Use)
 open EvaluationMachineLowering.SourceInventory (ordinarySourceCheck_iff ordinarySourceCheck)
-open private separate from Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+open Mettapedia.GSLT.Compilation.EvaluationStoredEquation.Controls (separate)
 
 private def programRows := [equation lhs rhs,equation lhs rhs,wire input,wire input]
 private def rawRule := equation lhs rhs

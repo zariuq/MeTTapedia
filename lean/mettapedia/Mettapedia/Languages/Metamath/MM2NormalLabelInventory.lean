@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
-import Mettapedia.Languages.Metamath.MM2DataEncoding
+module
+
+public import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+public import Mettapedia.Languages.Metamath.MM2DataEncoding
 
 /-!
 # Source-derived finite label inventories for normal Metamath proofs
@@ -15,6 +17,9 @@ transformation before it is encoded as MM2 atoms.  Thus the executable rows
 are driven by the GSLT data transformation rather than by a fixture name or a
 host-side proof lookup.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

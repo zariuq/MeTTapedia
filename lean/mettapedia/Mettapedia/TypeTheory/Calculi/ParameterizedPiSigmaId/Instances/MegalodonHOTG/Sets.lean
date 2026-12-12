@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PackageSum
-import Mettapedia.TypeTheory.UniverseLevel.Above
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PackageSum
+public import Mettapedia.TypeTheory.UniverseLevel.Above
 
 /-!
 # The tower of universes inside the sets
@@ -60,6 +62,8 @@ Negative examples: the sets are contained in no universe at a level of `L`
 Scope: the named universes and their typings in every package over these rules. The set model
 is in `MegalodonHOTG.SetsModel`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

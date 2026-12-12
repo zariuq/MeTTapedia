@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultErasure
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultMethodChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultErasure
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultMethodChecking
+-- decide compares tower constants by name; Lean.Name.beq is not exposed upstream
+import all Init.Prelude
 
 /-!
 # Base-profile instances of the erased Vector result proof
@@ -10,6 +14,8 @@ projection and evidence-map bodies. No fresh definition name occurs in the
 translated proof. A fresh source name remains unavailable in the base unless
 it is expanded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllResultComparison.Named.Erasure.Controls

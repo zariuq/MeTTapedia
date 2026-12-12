@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
 
 /-!
 # Executable reduction commutes with renaming
@@ -14,6 +16,8 @@ evaluator does: a contraction, a congruence position and an unfinished run are a
 renaming, because the strategy never inspects a variable. The root-free evaluator of a rule
 package without declared computation commutes trivially.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

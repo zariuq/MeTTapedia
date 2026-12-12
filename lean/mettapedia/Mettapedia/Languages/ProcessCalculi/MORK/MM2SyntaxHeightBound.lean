@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackHeightPotential
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackHeightPotential
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+
+@[expose] public section
 
 /-!
 # Complete derivation-height bound for the MM2 syntax ParserPack
@@ -93,7 +97,7 @@ theorem mm2_root_enumeration_complete
 
 /-! ## Mutation control -/
 
-private def zeroWidthProgramCycle : CompiledStructuralProduction := {
+def zeroWidthProgramCycle : CompiledStructuralProduction := {
   label := "mm2:invented-zero-width-program-cycle"
   resultSort := "MM2Program"
   items := [.nonterminal "MM2Program", .terminal .eof]
@@ -106,7 +110,7 @@ private def zeroWidthProgramCycle : CompiledStructuralProduction := {
   }
 }
 
-private def zeroWidthCycleMutation : CompiledParserPackPlan :=
+def zeroWidthCycleMutation : CompiledParserPackPlan :=
   { mm2ParserPackPlan with
     structural := zeroWidthProgramCycle :: mm2ParserPackPlan.structural }
 
@@ -122,3 +126,5 @@ theorem zero_width_program_cycle_is_rejected :
 #print axioms zero_width_program_cycle_is_rejected
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxHeightBound
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationDepth
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationDepth
 
 /-!
 # Source children visited by the output-plan compiler
@@ -8,6 +10,8 @@ allowance. The omitted conditional branch contributes the existing empty
 producer, whose compilation is a leaf. These are structural bounds, unrelated
 to evaluator fuel or to termination of a source producer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

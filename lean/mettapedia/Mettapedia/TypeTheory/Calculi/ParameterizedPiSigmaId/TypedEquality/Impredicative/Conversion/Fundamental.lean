@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Spines
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Spines
 
 /-!
 # The fundamental lemma of the conversion model
@@ -48,6 +50,8 @@ themselves. So in a formed context of a sound package:
 * a typed term is related to itself by the candidate of its evaluated value at
   its own type (`Typed.shapeN`): the candidate records the weak-head shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

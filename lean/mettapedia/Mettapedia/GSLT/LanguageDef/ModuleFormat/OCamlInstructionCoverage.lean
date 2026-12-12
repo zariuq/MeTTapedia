@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInput
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectedBaseCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralGeneratedVectorCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralSelectedRuleBounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInput
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectedBaseCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralGeneratedVectorCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralSelectedRuleBounds
 
 /-! All selected generated instruction rows realize their ordinary source
 instances as actual root firings. Inferred captures and output-name bounds
 come from the actual admission plan, not per-program witness assumptions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConjunctionPlanning
+module
+
+public import Mettapedia.Machines.ConjunctionPlanning
 
 /-!
 # Dependency-directed candidate reuse
@@ -19,6 +21,8 @@ effects, changes to the probe itself, and unreported writes are outside it.
 The work counters count candidate recomputations and row-predicate calls, not
 dependency lookup, map lookup, cache allocation, instructions, or elapsed time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

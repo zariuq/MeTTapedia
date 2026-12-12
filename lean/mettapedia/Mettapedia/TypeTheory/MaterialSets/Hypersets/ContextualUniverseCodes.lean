@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
 
 /-!
 # Formation-preserving codes under base substitution
@@ -14,6 +16,9 @@ from a coslice-local classifier or an internally small universe. The
 pointwise material enclosure remains a readout: equality of present carrier
 sets need not permit transport of a generated family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

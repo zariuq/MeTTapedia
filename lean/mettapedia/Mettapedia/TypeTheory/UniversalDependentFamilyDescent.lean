@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IdentityObservationComparison
+module
+
+public import Mettapedia.TypeTheory.IdentityObservationComparison
 
 /-!
 # Universal descent of dependent families
@@ -25,6 +27,8 @@ These are type-level factorization results.  They do not by themselves supply
 substitution coherence, universe closure, a type-theory interpretation, or a
 translation between concrete calculi.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

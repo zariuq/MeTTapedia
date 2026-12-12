@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalEquations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalEquations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenControls
 
 /-!
 # Full categorical function, scope and collision controls
@@ -10,6 +12,9 @@ value retains its original scope. A noninjective ambient substitution
 identifies old names while leaving the return binder distinct. Whole source
 scope equations are tested as natural-transformation equalities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

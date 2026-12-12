@@ -1,7 +1,9 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureOrthogonality
-import Mettapedia.Computability.KolmogorovComplexity.DirectionalInformation
-import Mettapedia.Computability.KolmogorovComplexity.LogarithmicBounds
-import Mettapedia.Examples.Compression.FeatureIncrementalControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureOrthogonality
+public import Mettapedia.Computability.KolmogorovComplexity.DirectionalInformation
+public import Mettapedia.Computability.KolmogorovComplexity.LogarithmicBounds
+public import Mettapedia.Examples.Compression.FeatureIncrementalControls
 
 /-!
 # Orthogonality controls on the shared machines and chain representation
@@ -10,6 +12,8 @@ Canonical-machine corollaries discharge reference-machine and compiler
 premises. A genuine finite two-stage shortest chain tests positional splitting;
 it is not substituted for a universal interpreter in the information theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

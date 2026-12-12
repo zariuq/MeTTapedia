@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOLControls
-import Mettapedia.Languages.HOLLight.InterpretedCompilation
-import Mettapedia.Tools.StageData
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOLControls
+public import Mettapedia.Languages.HOLLight.InterpretedCompilation
+public import Mettapedia.Tools.StageData
 
 /-!
 # Retained constructor proofs at supplied native operations
@@ -11,6 +13,9 @@ Semantic evaluation of the source natural carrier is not executed by the
 proof producer. The explicit interpretation supplies actual closed arithmetic
 terms; native symbol admission and provenance remain separate checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

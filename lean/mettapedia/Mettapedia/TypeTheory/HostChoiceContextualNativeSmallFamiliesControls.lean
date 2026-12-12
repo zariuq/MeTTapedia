@@ -1,5 +1,13 @@
-import Mettapedia.TypeTheory.HostChoiceContextualNativeSmallFamilies
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeControls
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualNativeSmallFamilies
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeControls
+
+import all Mettapedia.TypeTheory.HostChoiceContextualNativeSmallFamilies
+import all Mettapedia.TypeTheory.ContextualSmallFamilyNativeControls
+import all Mathlib.CategoryTheory.Elements
+
+@[expose] public section
 
 /-!+# Growing material parameters in the optional native comparison
 
@@ -39,25 +47,25 @@ def parameters : Siteᵒᵖ ⥤ Type 1 where
     (stageReading.map first) (stageReading.map second)
 
 def elementReading : parameters.Elements ⥤ ContextualSmallFamilyUniverseControls.parameters.Elements where
-  obj point := ⟨stageReading.obj point.1, point.2⟩
-  map arrow := ⟨stageReading.map arrow.1, arrow.2⟩
+  obj point := { obj := stageReading.obj point.obj, val := point.val }
+  map arrow := { hom := stageReading.map arrow.hom, map_val := arrow.map_val }
   map_id _ := by
-    apply Subtype.ext
+    apply Functor.Elements.hom_ext
     rfl
   map_comp _ _ := by
-    apply Subtype.ext
+    apply Functor.Elements.hom_ext
     rfl
 
 def arguments := elementReading ⋙ ContextualSmallFamilyUniverseControls.cyclicSmall
 
 def argumentReading : arguments.Elements ⥤ ContextualSmallFamilyUniverseControls.cyclicSmall.Elements where
-  obj point := ⟨elementReading.obj point.1, point.2⟩
-  map arrow := ⟨elementReading.map arrow.1, arrow.2⟩
+  obj point := { obj := elementReading.obj point.obj, val := point.val }
+  map arrow := { hom := elementReading.map arrow.hom, map_val := arrow.map_val }
   map_id _ := by
-    apply Subtype.ext
+    apply Functor.Elements.hom_ext
     rfl
   map_comp _ _ := by
-    apply Subtype.ext
+    apply Functor.Elements.hom_ext
     rfl
 
 def results := argumentReading ⋙ ContextualSmallFamilyTypeFormerControls.positionResults
@@ -65,11 +73,11 @@ def results := argumentReading ⋙ ContextualSmallFamilyTypeFormerControls.posit
 def unitFamily : parameters.Elements ⥤ Type := ContextualSmallFamilyTypeFormerControls.smallUnit
 
 def greatestResult : NatTrans (overArguments arguments unitFamily) results where
-  app argument := TypeCat.ofHom fun _ => ⟨argument.2.1.val, Nat.le_refl _⟩
+  app argument := TypeCat.ofHom fun _ => ⟨argument.val.1.val, Nat.le_refl _⟩
   naturality first second arrow := by
     apply ConcreteCategory.hom_ext
     intro _
-    exact Subtype.ext (congrArg (fun member : arguments.obj second.1 => member.1.val) arrow.2).symm
+    exact Subtype.ext (congrArg (fun member : arguments.obj second.obj => member.1.val) arrow.map_val).symm
 
 def zeroResult : NatTrans (overArguments arguments unitFamily) results where
   app _ := TypeCat.ofHom fun _ => ⟨0, Nat.zero_le _⟩
@@ -78,7 +86,7 @@ def zeroResult : NatTrans (overArguments arguments unitFamily) results where
     intro _
     exact Subtype.ext rfl
 
-def parameter (number : Nat) (material : HSet.{0}) : parameters.Elements := ⟨stage number, material⟩
+def parameter (number : Nat) (material : HSet.{0}) : parameters.Elements := { obj := stage number, val := material }
 
 def greatest (point : parameters.Elements) : ProductAt arguments results point :=
   piCurryValue arguments results greatestResult point PUnit.unit
@@ -90,14 +98,14 @@ theorem greatest_evaluation (point : parameters.Elements) (argument : arguments.
     (evaluateValue arguments results point (greatest point) argument).val = argument.1.val :=
   congrArg Subtype.val (congrArg
     (fun operation : NatTrans (overArguments arguments unitFamily) results =>
-      operation.app ⟨point, argument⟩ PUnit.unit)
+      operation.app { obj := point, val := argument } PUnit.unit)
     (pi_uncurry_curry arguments results greatestResult))
 
 theorem zero_evaluation (point : parameters.Elements) (argument : arguments.obj point) :
     (evaluateValue arguments results point (zero point) argument).val = 0 :=
   congrArg Subtype.val (congrArg
     (fun operation : NatTrans (overArguments arguments unitFamily) results =>
-      operation.app ⟨point, argument⟩ PUnit.unit)
+      operation.app { obj := point, val := argument } PUnit.unit)
     (pi_uncurry_curry arguments results zeroResult))
 
 theorem same_present_all_arguments (material : HSet.{0})
@@ -109,8 +117,8 @@ theorem same_present_all_arguments (material : HSet.{0})
   exact congrArg Fin.val (Fin.eq_zero argument.1)
 
 def laterArgument (number : Nat) : (futureDomain arguments (parameter 0 HSet.quineAtom)).Elements :=
-  ⟨⟨stage (number + 1), (homOfLE (Nat.zero_le (number + 1))).op.op⟩,
-    ContextualSmallFamilyUniverseControls.newCyclicMember number⟩
+  { obj := ⟨stage (number + 1), (homOfLE (Nat.zero_le (number + 1))).op.op⟩,
+    val := ContextualSmallFamilyUniverseControls.newCyclicMember number }
 
 theorem greatest_future_value (number : Nat) :
     ((greatest (parameter 0 HSet.quineAtom)).val (laterArgument number)).val = number + 1 := rfl

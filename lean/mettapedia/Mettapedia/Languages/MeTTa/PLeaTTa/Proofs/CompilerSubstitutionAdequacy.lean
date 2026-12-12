@@ -12,7 +12,15 @@ Main exports: VariableStateAgreesOn,
   compileSuperposeBranches_alias_continuation_sound (restricted same-domain
     compatibility result)
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAliasFinalizationAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAliasFinalizationAdequacy
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerSubstitutionAdequacy
 

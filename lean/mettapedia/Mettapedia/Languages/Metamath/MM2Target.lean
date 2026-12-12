@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 
 /-!
 # Supplied MM2 target presentation
@@ -22,6 +24,9 @@ verifier also runs on the kernel binary itself: the unit fixtures `test_stack_si
 `test_stack_fhyps` and `test_dv_yz_required` are accepted and `test22`, `test24`,
 `test26` and `test27` are rejected for the stated reasons.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2Transformation
 

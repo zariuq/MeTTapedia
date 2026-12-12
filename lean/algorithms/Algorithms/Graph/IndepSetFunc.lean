@@ -11,6 +11,9 @@ multi-GB Mathlib .olean files into virtual memory.
 The completeness proof and structural decomposition lemmas live in
 IndepSetChecker.lean (Batteries only).
 -/
+module
+
+@[expose] public section
 
 /-- Backtracking search for k-independent sets in a graph on `Fin n`.
     Returns `true` iff an independent set of size `remaining` exists

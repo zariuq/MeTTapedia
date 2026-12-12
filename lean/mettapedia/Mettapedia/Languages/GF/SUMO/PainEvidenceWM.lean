@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mettapedia.Languages.GF.SUMO.EvidenceModel
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mettapedia.Languages.GF.SUMO.EvidenceModel
+public import Provenance.Semirings.Which
 
 /-!
 # WM-PLN Evidence Analysis: Pain Reclassification
@@ -26,6 +28,8 @@ This file provides:
 - RepairLog.lean: RepairDecision record for Pain
 - O'Hagan 2019, Morita et al. 2008 (evidence methodology)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.PainEvidenceWM
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentQueryTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentQueryTransport
 
 /-!
 # The comparison argument's actual demanded inference and state retention
@@ -8,6 +10,8 @@ reader. Its kind and inferred roles remain distinct; fresh-name supply is
 threaded through the reader, while the successful constant-type match keeps
 the complete incoming type-substitution state unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

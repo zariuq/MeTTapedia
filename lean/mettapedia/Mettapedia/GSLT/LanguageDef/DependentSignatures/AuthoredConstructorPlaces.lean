@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransform
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransform
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairNativeProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A declaration-driven policy for independent constructor fields
@@ -12,6 +16,9 @@ suffices for replacement without any index transport. The open constructor
 body is additionally typechecked in the extended context. Sibling values
 and a field address are input data; a target is never supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.AuthoredConstructorPlaces
@@ -308,10 +315,10 @@ abbrev elemSource : Tower.Tm 0 := vconsApp natTm zeroTm add empty
 abbrev tailSource : Tower.Tm 0 := vconsApp natTm zeroTm zeroTm appendEmpty
 abbrev finish : Tower.Tm 0 := vconsApp natTm zeroTm zeroTm empty
 
-private def sortProof (a : Tower.Tm 0) := FormationSensitiveElaboration.elaborate Programs.rules Programs.decoder
+def sortProof (a : Tower.Tm 0) := FormationSensitiveElaboration.elaborate Programs.rules Programs.decoder
   Programs.choices 96 ctx a (sortTm elementLevel)
 
-private def packetFor (label : Nat) (domain : Tower.Tm 0) (i : Fin inventory.length)
+def packetFor (label : Nat) (domain : Tower.Tm 0) (i : Fin inventory.length)
     (σ : Sub Tower.Head inventory[i].arity 0) : Option Packet := do
   let domainProof ← sortProof domain
   let outerProof ← sortProof resultType

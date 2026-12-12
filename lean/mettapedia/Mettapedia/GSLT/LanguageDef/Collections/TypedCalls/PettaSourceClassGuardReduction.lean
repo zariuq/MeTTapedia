@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedClassGuardReduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedClassGuardReduction
 
 /-! # Checked primitive-number guards retain the source-world support gate -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

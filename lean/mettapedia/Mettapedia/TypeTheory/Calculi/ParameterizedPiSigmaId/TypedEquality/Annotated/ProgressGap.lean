@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Progress
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Progress
 
 /-!
 # A computing constant with no root step
@@ -13,6 +16,8 @@ universe in the empty context. It takes no annotated weak-head step, and its
 erasure is not a weak-head normal form of a type. Progress fails for a typed
 term of a universe, and the root-step obligation is the fact that fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -80,7 +85,7 @@ def gapChurch : ChurchRules gapRules where
     · subst ht; rfl
     by_cases hd : name = badName
     · subst hd; rfl
-    simp only [gapRules, gapConstType, gapConstTypeA, hb, ht, hd, if_false, Option.map_none]
+    simp only [gapRules, gapConstType, gapConstTypeA, hb, ht, hd, ite_false, Option.map_none]
   erase_step := fun impossible => impossible.elim
 
 def gapRoles : Roles GapHead := fun name =>
@@ -94,13 +99,13 @@ theorem gapRoles_bit : gapRoles bitName = .inductive [(ttName, [])] := by
 
 theorem gapRoles_tt : gapRoles ttName = .constructor 0 := by
   have hb : ttName ≠ bitName := by decide
-  rw [gapRoles, if_neg hb, if_pos rfl]
+  rw [gapRoles, ite_eq_right hb, ite_eq_left rfl]
 
 theorem gapRoles_bad :
     gapRoles badName = .computes 1 (.split 0 .constructor fun _ => .leaf) := by
   have hb : badName ≠ bitName := by decide
   have ht : badName ≠ ttName := by decide
-  rw [gapRoles, if_neg hb, if_neg ht, if_pos rfl]
+  rw [gapRoles, ite_eq_right hb, ite_eq_right ht, ite_eq_left rfl]
 
 theorem declared_bit : gapChurch.constantType bitName = some (.head .u0) := by
   simp [gapChurch, gapConstTypeA, bitName]
@@ -108,14 +113,14 @@ theorem declared_bit : gapChurch.constantType bitName = some (.head .u0) := by
 theorem declared_tt : gapChurch.constantType ttName = some (.const bitName) := by
   have hb : ttName ≠ bitName := by decide
   change gapConstTypeA ttName = some (.const bitName)
-  rw [gapConstTypeA, if_neg hb, if_pos rfl]
+  rw [gapConstTypeA, ite_eq_right hb, ite_eq_left rfl]
 
 theorem declared_bad :
     gapChurch.constantType badName = some (.pi (.const bitName) (.head .u0)) := by
   have hb : badName ≠ bitName := by decide
   have ht : badName ≠ ttName := by decide
   change gapConstTypeA badName = some (.pi (.const bitName) (.head .u0))
-  rw [gapConstTypeA, if_neg hb, if_neg ht, if_pos rfl]
+  rw [gapConstTypeA, ite_eq_right hb, ite_eq_right ht, ite_eq_left rfl]
 
 theorem bit_type_typed : CTyped gapChurch .nil (.head .u0) (.head .u1) :=
   .headType trivial
@@ -188,7 +193,7 @@ theorem gap_not_arity_zero (c : DeclName) {inspect : InspectTree} :
     rw [gapRoles_bad] at role
     injection role with h
     cases h
-  · rw [gapRoles, if_neg hb, if_neg ht, if_neg hd] at role
+  · rw [gapRoles, ite_eq_right hb, ite_eq_right ht, ite_eq_right hd] at role
     cases role
 
 theorem const_no_whstep {n : Nat} {c : DeclName} {u : Tm GapHead n} :

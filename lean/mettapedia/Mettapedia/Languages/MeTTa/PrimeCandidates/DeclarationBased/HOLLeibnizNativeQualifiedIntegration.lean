@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceRecursiveExtensionalCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalConservativity
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveSimpleFragment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceRecursiveExtensionalCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLExtensionalConservativity
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveSimpleFragment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
 
 /-!
 # Qualified HOL inside the native dependent tower
@@ -30,6 +32,9 @@ universe tower.  The trace result is parameterized by one set carrier and does
 not require inaccessible-cardinal closure; the latter enters only when this
 package is composed with the actual HOTG universe interpretation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

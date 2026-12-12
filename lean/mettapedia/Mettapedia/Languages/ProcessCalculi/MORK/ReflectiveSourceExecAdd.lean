@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
 
 /-!
 # Positive outputs of one reflective source directive
@@ -7,6 +9,9 @@ A target-specific proof may identify one successful matcher row and one add
 sink without unfolding the reflective executor.  Later add-only sinks preserve
 the emitted atom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

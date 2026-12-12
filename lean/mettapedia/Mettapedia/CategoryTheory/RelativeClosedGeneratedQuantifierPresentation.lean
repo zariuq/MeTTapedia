@@ -1,5 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSyntax
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierSyntax
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
+
+@[expose] public section
 
 /-!
 # Quantifier declarations indexed by every supplied typed generated arrow
@@ -51,7 +55,7 @@ def quantifier (kind : Kind) (route : Route original) :
       ((argumentSyntax original language).power (mappedRoute original language route).target) :=
   ArrowExtension.generator original (arrowDeclaration original language) ⟨kind, route⟩
 
-private def parallelPair {first second : Object (arrowSignature original language)}
+def parallelPair {first second : Object (arrowSignature original language)}
     (before after : RawHom first second) : EquationExtension.Declaration (arrowSignature original language) :=
   ⟨first, second, before, after⟩
 

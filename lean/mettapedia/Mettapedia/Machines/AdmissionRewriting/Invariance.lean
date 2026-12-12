@@ -1,5 +1,7 @@
-import Mettapedia.Machines.AdmissionRewriting.Dialects
-import Mettapedia.Machines.AdmissionModuloEquations
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.Dialects
+public import Mettapedia.Machines.AdmissionModuloEquations
 
 /-!
 # Admission on normal forms: invariant under the equations, faithful to the original
@@ -23,6 +25,8 @@ that respects the facts, and the normalizer is canonical.  Every theorem of
 * `metered_normalizer_observable`: under a fuel meter the normalizer is observable, so a
   metered run must be given the original spelling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureSoundness
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureSoundness
 
 /-! Reachable closure frames preserve old facts and retain concrete
 settlement evidence. A completed frame records a drained shared search and
 successful commit of that publication without changing its fact snapshot. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

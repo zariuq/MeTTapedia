@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # Physical locations remain rigid under ordinary value unification
@@ -11,6 +13,8 @@ Actual take/read equations then enforce their declared physical locations.
 Equal or unifiable payloads in other spaces cannot supply those occurrences.
 Publication rights and logical validity remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

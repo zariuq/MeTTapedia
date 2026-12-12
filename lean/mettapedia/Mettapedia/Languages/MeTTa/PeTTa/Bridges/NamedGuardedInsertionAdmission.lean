@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
 
 /-!
 # Uniform admission of named guarded publication bodies
@@ -9,6 +11,9 @@ Captured payload readings and fresh destinations are transported through the
 actual operand preparation, clause selection and Boolean-return equations.
 No successful guard evaluation or store mutation is an admission premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

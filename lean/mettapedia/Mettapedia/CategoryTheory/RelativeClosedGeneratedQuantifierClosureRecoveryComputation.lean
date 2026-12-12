@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryEquations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryEquations
 
 /-!
 # Finite-stage reconstruction of universal equations
@@ -8,6 +10,9 @@ Equalizer equations reconstruct their actual parallel arrows and candidate;
 the uniqueness case decodes the recovered equalizer target and retains its
 whole supplied commutativity equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

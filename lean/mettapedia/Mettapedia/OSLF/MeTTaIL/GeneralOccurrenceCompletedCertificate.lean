@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchiveCompleteness
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdmissionState
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchiveCompleteness
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdmissionState
 
 /-!
 # Completed executions construct their coverage certificate
@@ -11,6 +13,9 @@ readout. The reached representatives include the source and both neighbours
 of every recorded equation edge. These invariants establish that the actual
 certificate checker accepts a completed execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

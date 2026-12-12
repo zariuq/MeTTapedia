@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
 
 /-!
 # Observation disciplines over proof-relevant event histories
@@ -21,6 +23,8 @@ This lets evidence, provenance, work/span, and partial resource authority use
 the same interface without pretending that they share one semiring or
 quantale.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

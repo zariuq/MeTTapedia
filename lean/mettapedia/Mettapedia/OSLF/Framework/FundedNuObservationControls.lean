@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FundedNuReceiptPresheaves
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuReceiptPresheaves
 
 /-!
 # Complete observation classes, resource changes and certificate controls
@@ -8,6 +10,9 @@ one and two. Length three shares the persistent loop's complete profile;
 one more cell separates them. A visible dependent value is retained through
 the actual observation family, while a hidden-length family cannot descend.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

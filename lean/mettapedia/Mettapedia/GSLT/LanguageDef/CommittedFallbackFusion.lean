@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CommittedFallbackNative
-import Mettapedia.Machines.IntegerGuardPartition
+module
+
+public import Mettapedia.GSLT.LanguageDef.CommittedFallbackNative
+public import Mettapedia.Machines.IntegerGuardPartition
 
 /-!
 # Admitting a choice-free guard prefix
@@ -24,6 +26,8 @@ establish the local admission facts for each fast path. Inspection counts can
 change under fusion; the declared observation retains outcomes, answer order,
 world and any remaining live cursor, rather than internal polling ticks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

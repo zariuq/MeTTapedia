@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
 
 /-!
 # Closure β and substitution β (Plotkin's correspondence), joined with contextual λ execution
@@ -23,6 +25,8 @@ The λ fragment is stated on the intrinsically scoped λ terms of the contextual
   contextual execution on the step (`LambdaExecution.finite_execution_iff`) reaches a state
   representing the value. Both accounts describe the same computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

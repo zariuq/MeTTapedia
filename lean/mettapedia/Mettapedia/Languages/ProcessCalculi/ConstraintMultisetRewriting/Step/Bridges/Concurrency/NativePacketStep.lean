@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ContextPackets
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ContextPackets
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-!
 # An unguarded native match as an actual program firing
@@ -15,6 +17,8 @@ The admission theorem concerns unguarded live native firings with their real
 syntactic shapes. It does not assert a guarded compiler, a round comparison,
 or transport of a native solver's returned frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,7 +99,8 @@ def program {s : NativeState S O Γ sort} (f : LiveFiring s) (use : Nat) :
 def firing {s : NativeState S O Γ sort} (f : LiveFiring s) (use : Nat) :
     RuleSyntax.Firing (Ports O) (RuleSyntax.OneFrame.ext (packetAction (S := S) (O := O) (Γ := Γ) (sort := sort)))
       (program f use) PUnit.unit :=
-  ⟨rule f use,Set.mem_singleton _,PUnit.unit,TaggedAssignments.identity S,selection f,[]⟩
+  ⟨rule f use, RuleSyntax.Program.singletonOccurrence _, PUnit.unit, TaggedAssignments.identity S,
+    selection f, []⟩
 
 def source {s : NativeState S O Γ sort} (f : LiveFiring s) (base use : Nat) :=
   RuleSyntax.OneFrame.embed (label f base use) (configuration s base)
@@ -398,7 +403,7 @@ theorem model_fit {s : NativeState S O Γ sort} (f : LiveFiring s) {base use : N
       (packetAction (S := S) (O := O) (Γ := Γ) (sort := sort)).Solves substitution
         (readRow s use occurrence,label f base use (.inl occurrence)) := by
     intro occurrence member
-    rw [label,if_neg (unmade occurrence member)]
+    rw [label,ite_eq_right (unmade occurrence member)]
     exact read_row_solved s base use substitution captured occurrence
   simp only [Selection.problem,SubstitutionAction.models_append]
   refine ⟨⟨⟨?old,?take⟩,?read⟩,?tell⟩

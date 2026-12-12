@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.FundedAssay
+module
+
+public import Mettapedia.GSLT.Causality.FundedAssay
 
 /-!
 # Complete funded assay prefixes and scheduling qualifications
@@ -10,6 +12,8 @@ produce a verdict, while an underfunded delivered session is also stuck.
 Thus absence of a verdict is not itself evidence that the environment failed
 to answer or that the hypothesis was false.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

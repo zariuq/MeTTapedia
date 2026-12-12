@@ -1,7 +1,9 @@
-import Mettapedia.Languages.TuringMachine.PartrecBridge
-import Mettapedia.Languages.TuringMachine.NativeTypes
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
-import Mettapedia.Computability.KolmogorovComplexity.PrefixMass
+module
+
+public import Mettapedia.Languages.TuringMachine.PartrecBridge
+public import Mettapedia.Languages.TuringMachine.NativeTypes
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixMass
 
 /-!
 # Effective conditional prefix machines as authored Turing languages
@@ -15,6 +17,9 @@ The effective trimmed interpreter supplies one table hosting every effective
 conditional prefix machine with a fixed compiler prefix and preserved outputs.
 A one-way streaming input protocol requires a separate operational model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterStageX86
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterPlan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterStageX86
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterPlan
 
 /-! The fetched x86 trace of the complete prepared register prefix. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

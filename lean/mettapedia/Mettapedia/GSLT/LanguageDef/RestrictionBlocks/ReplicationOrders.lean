@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSettle
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSettle
 
 /-!
 # The orders a block is read under
@@ -20,6 +22,9 @@ without any order, so these orders are carried along by a renaming:
 - **Transport** (`readingOrders_transport`, `readingOrders_transport_inverse`): when one block's signatures are the
   other's carried along an order, the reading orders of one composed with that order are reading orders of the other.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

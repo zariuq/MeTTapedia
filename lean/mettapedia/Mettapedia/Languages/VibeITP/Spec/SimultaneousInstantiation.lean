@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Spec.Kernel
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Kernel
 
 /-!
 # Simultaneous free-variable instantiation
@@ -10,6 +12,8 @@ recursively substitutes inside an inserted replacement. Word-overflow guards
 are retained. This module does not extend the older binary decoder or assert
 that sequential instantiation has the same refusal behavior.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualBoundedCollection
+module
+
+public import Mettapedia.TypeTheory.ContextualBoundedCollection
 
 /-!
 # Collection diagrams from retained future receipts
@@ -16,6 +18,9 @@ surjectivity requires generators to exist. An optional external-host
 comparison populates these generators from pointwise proof-smallness and
 covering existence; this module does not use that comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

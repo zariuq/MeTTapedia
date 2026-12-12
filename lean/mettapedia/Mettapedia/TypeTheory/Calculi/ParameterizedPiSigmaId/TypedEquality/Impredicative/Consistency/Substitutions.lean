@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Denotation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Denotation
 
 /-!
 # Related substitutions
@@ -8,6 +10,8 @@ type. They follow world morphisms and extend by a related pair. In a valid
 context they form a partial equivalence, because the type of each variable
 has one denotation under related substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

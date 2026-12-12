@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86MemoryReadback
-import Mettapedia.Machines.TIsa.X86Bounds
-import Mettapedia.Machines.TIsa.X86ExecutionProfile
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryReadback
+public import Mettapedia.Machines.TIsa.X86Bounds
+public import Mettapedia.Machines.TIsa.X86ExecutionProfile
 
 /-!
 # Native bounds inputs derived from the shared memory representation
@@ -17,6 +19,9 @@ aligned canonical frame, loaded code and fetch-mode conditions are explicit.
 Data access, other memory forms, handler/ABI execution and complete
 admission/hosting retain their own obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

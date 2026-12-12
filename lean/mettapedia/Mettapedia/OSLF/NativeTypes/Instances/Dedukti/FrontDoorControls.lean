@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoor
-import Mettapedia.GSLT.Dedukti.PeanoFiber
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Dedukti.FrontDoor
+public import Mettapedia.GSLT.Dedukti.PeanoFiber
 
 /-!
 # Controls: Peano arithmetic in the λΠ-calculus modulo, at the front door
@@ -12,6 +14,9 @@ through the front door, with the kernel evaluating the answers:
 - `2 + 3` has a step (the region it reaches), and the evaluator finds one;
 - `2 + 3` reaches `5`, and `5` has no step (a closed region of the whole computation).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

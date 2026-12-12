@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
-import Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofRawFixtureCanary
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

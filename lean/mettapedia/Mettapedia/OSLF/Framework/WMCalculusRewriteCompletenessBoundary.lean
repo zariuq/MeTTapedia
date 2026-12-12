@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
-import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
+public import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
 
 /-!
 # A closed semantic equality missing from contextual WM reduction
@@ -14,6 +16,9 @@ reading but are not reachable from one another by the authored contextual
 step relation. This is a negative operational-completeness result, not a
 proposal to orient an equation or to erase directional computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,11 +125,11 @@ theorem pure_contextStepStar_invariant
         pure_contextStep_invariant pureMiddle last
       exact ⟨pureLast, sameFirst.trans sameLast⟩
 
-private def a : WMTerm .evidence :=
+def a : WMTerm .evidence :=
   .extract (.state "a") (.query "q")
-private def b : WMTerm .evidence :=
+def b : WMTerm .evidence :=
   .extract (.state "b") (.query "q")
-private def c : WMTerm .evidence :=
+def c : WMTerm .evidence :=
   .extract (.state "c") (.query "q")
 
 def leftAssoc : WMTerm .evidence := .combine (.combine a b) c

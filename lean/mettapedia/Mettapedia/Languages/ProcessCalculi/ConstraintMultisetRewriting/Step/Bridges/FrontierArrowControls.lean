@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowFunctionVariables
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Bags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowFunctionVariables
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Bags
 
 /-!
 # Rejected binds, pending probes, and duplicate equations behind sequencing
@@ -9,6 +11,9 @@ dead child. Its native controller expansion is empty and retires the parent.
 A pending probe cannot claim that result. Duplicate equation ordinals remain
 two alternatives even after entering through a let continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

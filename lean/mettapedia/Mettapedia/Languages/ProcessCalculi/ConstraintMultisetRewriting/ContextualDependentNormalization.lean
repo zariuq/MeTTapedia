@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
 
 /-!
 # Safe normalization of independently typed equation stores
@@ -10,6 +12,8 @@ certificate; no raw-checker completeness or backwards subject expansion is
 used. An unfinished endpoint is retained. At every fuel the complete store
 has exactly the same solutions at every future frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StringListView
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StringListView
 
 /-! Datalog's reserved identifiers are read from its authored selection
 port. The vocabulary follows the pinned Souffle 2.5 scanner; constructor
 grammar, word selection and semantic IR remain separate layers. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

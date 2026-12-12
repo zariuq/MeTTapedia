@@ -1,9 +1,43 @@
-import Mettapedia.Machines.Cursor.SharedFactor
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.Machines.Cursor.SuffixForwarding
-import Mettapedia.Machines.Cursor.SharedFactorMachine
+module
 
+public import Mettapedia.Machines.Cursor.SharedFactor
+import all Mettapedia.Machines.Cursor.SharedFactor
+public import Mettapedia.Machines.ResourceOwnership
+import all Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+import all Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.Machines.Cursor.SuffixForwarding
+import all Mettapedia.Machines.Cursor.SuffixForwarding
+public import Mettapedia.Machines.Cursor.SharedFactorMachine
+import all Mettapedia.Machines.Cursor.SharedFactorMachine
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mettapedia.Machines.Cursor.PrefixBuffer
+import all Mettapedia.Machines.Cursor.Fold
+import all Mettapedia.Machines.Cursor.SequenceCost
+import all Mettapedia.Machines.Cursor.SharedOccurrenceLog
+import all Mettapedia.Machines.Cursor.TailSummary
+import all Mettapedia.Machines.CMemory.ExecutableStorage
+import all Mettapedia.Machines.ReadOnlyQuery
+import all Mettapedia.Machines.ReadyQueue
+import all Mettapedia.Algebra.OccurrenceIdentity
+import all Mettapedia.CategoryTheory.PathAccounts
+import all Mettapedia.GSLT.Core.NonFactorization
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.GSLT.Distinction.SimulationComposition
+import all Mettapedia.GSLT.Dynamics.MemoizationObserver
+import all Mettapedia.GSLT.Dynamics.StoreReachability
+import all Mettapedia.Logic.LP.FiniteDependencyClosure
+import all Mettapedia.Tools.ExposedRepr
 /-!
 # Storage and operation accounts for suffix factors
 
@@ -19,6 +53,9 @@ checks, indexed reads and deliveries separately. Translating these counts to
 time requires bounds for the corresponding primitives. In particular an
 arbitrary collapse algebra's `combine` does not have unit physical cost.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -522,7 +559,7 @@ theorem chainAccount_bounds (size headerBytes wordBytes bound readers recordByte
       Nat.add_le_add_right (chain_retained_bytes_le _ _ _ _ _ _ bounded retainedRoots)
         (size * recordBytes)
 
-private abbrev sample : Array Nat := #[7, 7, 9]
+abbrev sample : Array Nat := #[7, 7, 9]
 
 /-- Retaining every element does not retain the allocation containing their
 slots. A view must also own that backing allocation. -/

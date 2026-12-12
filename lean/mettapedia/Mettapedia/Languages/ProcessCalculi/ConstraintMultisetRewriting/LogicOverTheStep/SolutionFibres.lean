@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ModalComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ModalComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
 
 /-!
 # OSLF in the fibre over one solution, and OSLF of the step
@@ -24,6 +26,9 @@ of transition systems into the step at every solution (`PlainStep`).
   solution, which the told equation excludes. Knowledge that refines the solution away is exactly
   what the fibre cannot see.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

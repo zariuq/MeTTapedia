@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SourceContextAdmission
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.Machines.SourceContextAdmission
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Guarded caller segments and the ordinary scheduling boundary
@@ -21,6 +23,8 @@ the context, each worker's word refinement, solver synchronization and C memory
 safety retain their implementation obligations. The count below is a logical
 machine-word count, not the cost of a native physical step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

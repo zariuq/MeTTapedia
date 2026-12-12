@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRelyInputs
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRelyInputs
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalControls
 
 /-!
 # Environment-only rely functions retain complete generated modal values
@@ -11,6 +13,9 @@ agrees with the previously checked successor-rule interpretation. Changing
 only the rely function changes a complete result, and actual future
 substitution changes the parameter reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

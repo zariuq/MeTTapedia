@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornIntegerProvider
+module
+
+public import Mettapedia.GSLT.Parsing.HornIntegerProvider
 
 /-!
 # Occurrence-indexed Horn execution with source-authenticated providers
@@ -20,6 +22,9 @@ does not establish semantic refutation. Completeness needs range safety only
 for the provider equation occurrences used by the proposed path. Native
 PeTTa/C execution and source-to-target representation are separate boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -423,20 +428,20 @@ theorem exhausted_head_has_no_step (program : Program) (action : Action)
 
 /-! ## Occurrence-sensitive controls -/
 
-private def demoQuery : GroundAtom :=
+def demoQuery : GroundAtom :=
   ⟨"less", .cons (.integer 0) (.cons (.integer 1) .nil)⟩
 
-private def demoGoal : GroundAtom := ⟨"accepted", .nil⟩
+def demoGoal : GroundAtom := ⟨"accepted", .nil⟩
 
-private def demoRule : Rule :=
+def demoRule : Rule :=
   ⟨"client", ⟨"accepted", .nil⟩,
     [⟨"less", .cons (.integer 0) (.cons (.integer 1) .nil)⟩]⟩
 
-private def demoCapability : Rule :=
+def demoCapability : Rule :=
   ⟨"capability", ⟨"oslf-external-relation-decl-v1",
     .cons (.atom "less") (.cons (.integer 2) .nil)⟩, []⟩
 
-private def demoEquation : Rule :=
+def demoEquation : Rule :=
   let query := Term.app "less" (.cons (.integer 0) (.cons (.integer 1) .nil))
   ⟨"provider", ⟨"metta-equation",
     .cons (.app "gslt:less" (.cons query .nil))
@@ -450,7 +455,7 @@ private def demoResidual : GroundTerm :=
     (.cons (.app "quote" (.cons (queryTerm demoQuery) .nil))
       (.cons (.app "metta-nullary" (.cons (.atom "empty") .nil)) .nil)))
 
-private def demoProgram : Program :=
+def demoProgram : Program :=
   [demoRule, demoCapability, demoEquation, demoRule]
 
 private theorem demoProviderResult :
@@ -487,7 +492,7 @@ theorem wrong_query_is_refused :
     replayStep? demoProgram (.provider 1 2)
       [(1, ⟨"less", .cons (.integer 1) (.cons (.integer 0) .nil)⟩)] = none := by decide
 
-private def forgedEquation : Rule :=
+def forgedEquation : Rule :=
   ⟨"forged", ⟨"metta-equation",
     .cons (.app "gslt:less" (.cons
       (.app "less" (.cons (.integer 0) (.cons (.integer 1) .nil))) .nil))
@@ -505,7 +510,7 @@ theorem actual_forged_answer_is_refused :
     simp [runAt?, instantiated, evalAnswers?]
   exact provider_wrong_answers_are_refused [] returned (by decide)
 
-private def emptyEquation : Rule :=
+def emptyEquation : Rule :=
   ⟨"empty-provider", ⟨"metta-equation",
     .cons (.app "gslt:less" (.cons
       (.app "less" (.cons (.integer 0) (.cons (.integer 1) .nil))) .nil))
@@ -556,7 +561,7 @@ It is defined without paths, certificates, or replay. The negative controls
 show that local semantic soundness is additional to executable well-formedness.
 -/
 
-private def demoVocabulary (goal : GroundAtom) : Prop :=
+def demoVocabulary (goal : GroundAtom) : Prop :=
   goal.relation ∈ ["accepted", "less", "oslf-external-relation-decl-v1", "metta-equation"]
 
 private theorem instantiateAtom_preserves_relation {substitution : Substitution}
@@ -597,7 +602,7 @@ theorem terminal_path_preserves_independent_vocabulary :
     StateHolds demoVocabulary [(2, demoGoal)] :=
   rule_then_provider_has_semantic_path.terminal_soundness demoRulesSound demoProvidersSound
 
-private def forbiddenFact : Rule := ⟨"forbidden-fact", ⟨"forbidden", .nil⟩, []⟩
+def forbiddenFact : Rule := ⟨"forbidden-fact", ⟨"forbidden", .nil⟩, []⟩
 
 theorem executable_fact_can_violate_independent_meaning :
     replayStep? [forbiddenFact] (.rule 0 []) [(1, ⟨"forbidden", .nil⟩)] = some [] ∧

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWSubstitutionControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWSubstitutionControls
 
 /-!
 # Growing generated W families across the actual material universe raise
@@ -11,6 +13,9 @@ control retains two distinct parameter occurrences whose lower and upper
 material readings match, so universe raising does not turn observational
 agreement into native identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

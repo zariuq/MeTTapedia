@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.InterfaceInfinitaryModalLogic
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceInfinitaryModalLogic
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Finitary adequacy with explicit covers of actual reaction successors
@@ -10,6 +12,8 @@ not be installed as an equation relation. Equality and already earned IPO
 bisimilarity provide two sufficient instances. Complete infinitary and
 finitary readings therefore agree under the stated cover hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionAdmission
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedInsertionAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
 
 /-! Named candidate admission, one-packet delivery, held/copy refusal and
 partial-publication resumption. Duplicate guard clauses are not collapsed. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

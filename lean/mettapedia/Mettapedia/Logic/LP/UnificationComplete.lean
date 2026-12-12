@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.Logic.LP.UnificationMGU
 public import Mettapedia.Logic.LP.MMMeasure
-public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Logic Programming Kernel: Unification Fuel Completeness

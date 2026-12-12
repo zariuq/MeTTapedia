@@ -1,8 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+module
 
+import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram.MatcherSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Finite relation-tuple matching through retained rule equations
 
@@ -13,6 +29,9 @@ Canonical merge order, conflicting bindings and duplicate tuple occurrences
 remain observable. These operations consume supplied finite tuple data and do
 not establish a provider, authority or revision contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,17 +101,17 @@ def tuplesTerm (tuples : List (List Pattern)) : Term :=
 /-- Each matching occurrence contributes a distinct ordered binding result. -/
 def bindingResultsTerm (results : List Bindings) : Term := encodeList bindingsTerm results
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
-private abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
-private abbrev optionValue (bindings : Option Bindings) : Atom := encoded (bindingsOptionTerm bindings)
-private abbrev namesValue (names : List String) : Atom := encoded (namesTerm names)
-private abbrev tuplesValue (tuples : List (List Pattern)) : Atom := encoded (tuplesTerm tuples)
-private abbrev resultsValue (results : List Bindings) : Atom := encoded (bindingResultsTerm results)
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
+abbrev optionValue (bindings : Option Bindings) : Atom := encoded (bindingsOptionTerm bindings)
+abbrev namesValue (names : List String) : Atom := encoded (namesTerm names)
+abbrev tuplesValue (tuples : List (List Pattern)) : Atom := encoded (tuplesTerm tuples)
+abbrev resultsValue (results : List Bindings) : Atom := encoded (bindingResultsTerm results)
 
 attribute [local simp] a v encoded patternValue patternsValue bindingsValue optionValue namesValue tuplesValue resultsValue
 
@@ -242,7 +261,8 @@ private theorem argument_body_returns (state : State) (seed : Bindings) (name : 
     PureReturns program (environment .argument (encoded (.string name)) (patternValue value) seed) state
       (equation .argument).body state (optionValue (relationArgument? seed name value)) := by
   let caller := environment .argument (encoded (.string name)) (patternValue value) seed
-  have lookedUp := automata_captured_returns (by decide +kernel)
+  have lookedUp := automata_captured_returns (code := a "gslt:automata:binding" [v "name", v "seed"])
+      (RuleExecutionProgram.matcherCall_supported "binding" ["name", "seed"])
     (MatchAutomataBindingExecution.binding_captured_returns caller state name seed
       [v "name", v "seed"] (by simp [caller, environment, Helper.first, Helper.second, applySubst, Subst.lookup]))
   rw [argument_shape]
@@ -614,7 +634,7 @@ def providerRowTerm (row : Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) :
 def providerRowsTerm (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Term :=
   encodeList providerRowTerm rows
 
-private abbrev rowsValue (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Atom :=
+abbrev rowsValue (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Atom :=
   encoded (providerRowsTerm rows)
 
 private def rowsEquation : SpaceSemantics.Equation :=
@@ -1083,7 +1103,8 @@ private theorem query_body_returns (state : State) (language : LanguageDef)
     (by simp [builtinBound, argumentsBound, schemasBound, caller, queryEnvironment, applySubst, Subst.lookup])
   have tuplesReturned : PureReturns program providedBound state
       (a "gslt:automata:append" [v "builtin", v "provided"]) state (tuplesValue tuples) := by
-    apply automata_captured_returns (by decide +kernel)
+    apply automata_captured_returns (code := a "gslt:automata:append" [v "builtin", v "provided"])
+      (RuleExecutionProgram.matcherCall_supported "append" ["builtin", "provided"])
     simpa only [tuples_as_list, List.map_append, tuples] using
       MatchAutomataSourceExecution.append_captured_returns providedBound state
         (builtin.map InferenceCettaWire.encodePatterns) (provided.map InferenceCettaWire.encodePatterns)
@@ -1263,7 +1284,7 @@ theorem rootFrontier_firstOrder (relations : RelationEnv) (language : LanguageDe
 
 end VariableSourceProgram
 
-private abbrev premisesValue (plans : List VariablePremisePlan) : Atom := encoded (variablePremisesTerm plans)
+abbrev premisesValue (plans : List VariablePremisePlan) : Atom := encoded (variablePremisesTerm plans)
 
 private def argumentNamesEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:argument-names")[0]'(by decide +kernel)
@@ -1431,7 +1452,8 @@ private theorem results_as_list (results : List Bindings) :
 private theorem result_append_captured_returns (caller : Subst) (state : State) (left right : List Bindings)
     (captured : [v "head", v "tail"].map (applySubst caller) = [resultsValue left, resultsValue right]) :
     PureReturns program caller state foldResultsConsResult state (resultsValue (left ++ right)) := by
-  apply automata_captured_returns (by decide +kernel)
+  apply automata_captured_returns (code := foldResultsConsResult)
+      (RuleExecutionProgram.matcherCall_supported "append" ["head", "tail"])
   simpa only [foldResultsConsResult, a, v, results_as_list, List.map_append] using
     MatchAutomataSourceExecution.append_captured_returns caller state
       (left.map bindingsTerm) (right.map bindingsTerm) (v "head") (v "tail")
@@ -1649,12 +1671,12 @@ theorem checked_premises_captured_returns (caller : Subst) (state : State)
 
 namespace Controls
 
-private def legacySourcePlan : RulePlan :=
+def legacySourcePlan : RulePlan :=
   { name := "legacy-variable-source", typeContext := [],
     premises := [⟨"r", [.metavariable "x", .metavariable "x"]⟩],
     left := .metavariable "x", right := .metavariable "x" }
 
-private def constructedSourcePlan : RulePlan :=
+def constructedSourcePlan : RulePlan :=
   { legacySourcePlan with premises := [⟨"r", [.application "wrap" [.metavariable "x"]]⟩] }
 
 theorem variable_source_view_accepts :

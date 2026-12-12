@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ContextualEffectInitiality
-import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolComparison
-import Mettapedia.TypeTheory.DependentSequencingReadout
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualEffectInitiality
+public import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolComparison
+public import Mettapedia.TypeTheory.DependentSequencingReadout
 
 /-!
 # Response-indexed protocols and free contextual choice
@@ -25,6 +27,8 @@ an independent valuation of the retained protocol event.
 These are comparison results, not a choice of CBPV syntax, algebraic-effect
 syntax, handler policy, scheduler, or language calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Executable.Finite
-import Mettapedia.OSLF.NativeTypes.Semantics.SuccessorObservation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.Finite
+public import Mettapedia.OSLF.NativeTypes.Semantics.SuccessorObservation
 
 /-!
 # Finite behavioural checking of successor observations
@@ -9,6 +11,9 @@ of a possibly infinite source. Its positive and negative answers refer to
 actual infinite source paths. The source needs a commuting successor map;
 neither initiality nor a source enumeration is required by this strategy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

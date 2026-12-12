@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialTypeFormerEquivalence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftFormation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualIdentitySiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialTypeFormerEquivalence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftFormation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualIdentitySiteLift
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialTypeFormerEquivalence
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftFormation
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualIdentitySiteLift
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Complete material family comparisons across the successor site
@@ -24,7 +39,7 @@ universe u
 variable {C : Type u} [Category.{u} C]
 variable {original : LabelledContext C}
 
-private def raiseEquiv {A : Type (u + 1)} {B : Type u} (comparison : A ≃ B) :
+def raiseEquiv {A : Type (u + 1)} {B : Type u} (comparison : A ≃ B) :
     A ≃ ULift.{u + 1, u} B where
   toFun term := ⟨comparison term⟩
   invFun term := comparison.symm term.down
@@ -77,7 +92,7 @@ def reindex {other : LabelledContext C} (domain : MaterialFamily original)
 variable (domain : MaterialFamily original) (body : MaterialFamily domain.extension)
 variable (arrows : (first second : Cᵒᵖ) → ArgumentCoding (first ⟶ second))
 
-private def piFormed :
+def piFormed :
     Equivalence (MaterialContextualSiteLiftTypeFormers.Pi.formed domain body arrows)
       (ContextualSiteLiftMaterial.family (domain.pi body arrows)) where
   fibre point := raiseEquiv (MaterialContextualSiteLiftTypeFormers.Pi.semanticEquiv domain body arrows point)
@@ -93,7 +108,7 @@ def pi :
   (ofEquality (MaterialContextualSiteLiftFormation.pi_formed_eq domain body arrows).symm).trans
     (piFormed domain body arrows)
 
-private def sigmaFormed :
+def sigmaFormed :
     Equivalence (MaterialContextualSiteLiftTypeFormers.Sigma.formed domain body)
       (ContextualSiteLiftMaterial.family (domain.sigma body)) where
   fibre point := raiseEquiv (MaterialContextualSiteLiftTypeFormers.Sigma.semanticEquiv domain body point)
@@ -107,7 +122,7 @@ def sigma :
       (ContextualSiteLiftMaterial.family (domain.sigma body)) :=
   (ofEquality (MaterialContextualSiteLiftFormation.sigma_formed_eq domain body).symm).trans (sigmaFormed domain body)
 
-private noncomputable def wFormed :
+noncomputable def wFormed :
     Equivalence (MaterialContextualWSiteLift.formed domain body arrows)
       (ContextualSiteLiftMaterial.family (domain.w body arrows)) where
   fibre point := raiseEquiv (MaterialContextualWSiteLift.semanticEquiv domain body arrows point)
@@ -146,3 +161,5 @@ def sigmaUnder {other : LabelledContext C} (change : NatTrans other.base origina
   value := domain.sigmaUnder_value body change
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSiteEquivalence
+
+end

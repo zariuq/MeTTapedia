@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentReturnEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentHostControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentReturnEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentHostControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
 
 /-!
 # Dependency audit for source-produced argument alignment
@@ -13,6 +15,9 @@ Ready positions are operand recipes, not permanently established typings.
 Neither successful body evaluation nor native compiler adequacy follows from
 the alignment invariant or this dependency audit.
 -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -30,7 +35,9 @@ private def roots : List Name :=
   for (name, info) in env.constants.toList do
     if roots.any (·.isPrefixOf name) then
       match info with
-      | .thmInfo _ =>
+      -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+      -- still reports their recorded axioms, so both kinds are audited the same way.
+      | .thmInfo _ | .axiomInfo _ =>
           checked := checked + 1
           let axioms ← liftCoreM (collectAxioms name)
           let bad := axioms.filter (· ∉ allowed)

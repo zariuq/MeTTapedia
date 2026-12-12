@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaParserBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaParserBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+
+@[expose] public section
 
 /-!
 # Generated MM2 parsing with executable-schema lineage
@@ -120,3 +124,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenLineageExecution
+
+end

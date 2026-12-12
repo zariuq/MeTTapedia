@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ControlProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ControlProtocol
 
 /-!
 # Reading the result of an actual done-pattern bind
@@ -10,6 +12,9 @@ gives a reading of the original machine reply with the same done payload.
 This is a law of the actual source store and contextual substitution.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions.PublicReadout
@@ -17,6 +22,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration
+open SourceLanguage.HeadSeparation
 
 def pattern {X : Type} {family : X → MetaArity MSig}
     (result : Term (signature MSig family) [] ()) : Term (signature MSig family) [] () :=

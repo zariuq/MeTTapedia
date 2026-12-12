@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRecurrentTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceCanary
 
 /-!
 # Separating examples for recurrent GSLT traces
@@ -10,6 +12,9 @@ visiting `true` infinitely often.  The same locally legal cycle cannot prove
 recurrence when no state is accepting: its two required strict rank decreases
 would form an impossible loop.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.RecurrentTraceCanary
 

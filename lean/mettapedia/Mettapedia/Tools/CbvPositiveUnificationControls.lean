@@ -1,6 +1,10 @@
-import Mettapedia.Tools.CbvPositiveUnification
+module
+
+public import Mettapedia.Tools.CbvPositiveUnification
 
 /-! Checked projections and refusal controls for the optional unifier evaluator. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesContributions
-import Mettapedia.Languages.MM0.Presentation.TypingTheory
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesContributions
+public import Mettapedia.Languages.MM0.Presentation.TypingTheory
 
 /-!
 # Exact execution of MM0's complete free-variable computation
@@ -9,6 +11,9 @@ signature and context. Their results and refusals agree with independently
 defined binding judgments. Resource exhaustion remains an unfinished run.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 2048
 
@@ -16,6 +21,7 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalFreeVariables
 
 open Kernel ComputationalContext ComputationalTyping ComputationalArguments
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
+open Mettapedia.Data.Nat.SortedNaturals (sortedNaturals_eq_sort)
 
 local notation "P" => freeVariablesProgram
 local notation "A" => freeVariablesEquations
@@ -65,6 +71,7 @@ private theorem contributed_computes (context formal : Context) (arguments : Lis
       encodeExpressions arguments, encodeDependencies dependencies]
       (R (contribution.bind fun free =>
         (images? context formal arguments (dependencies.sort (· ≤ ·))).map (free ++ ·))) := by
+  rw [← sortedNaturals_eq_sort]
   cases contribution with
   | none => exact ⟨1, by rw [free_apply _ (by decide)]; rfl⟩
   | some free =>

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBindingRestriction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedBindingRestriction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcomposition
 
 /-!
 # Program restriction commutes with qualified change of target
@@ -8,6 +10,9 @@ Postcomposition of equation-context interpretations uses the same binding
 preservation data as the operational classifier. Restricting before or after
 target change is the canonical associator on the actual carrier functors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

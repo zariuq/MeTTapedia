@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalAdequacy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalAdequacy
 
 /-!
 # Immediate suspension demand and eager sequencing
@@ -15,6 +17,9 @@ forwarding cell; its protocol world therefore differs even if its native
 dependent pair agrees. Payloads remain raw native terms, not normalized CBPV
 values. No full CBPV profile is selected here.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

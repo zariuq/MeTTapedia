@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCommitSoundness
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureReachability
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCommitSoundness
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureReachability
 
 /-! Every finite native-model prefix contains only decodable, independently
 derivable Datalog facts. The invariant includes pending and faulted states;
 it does not assert search exhaustion or source-firing coverage. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

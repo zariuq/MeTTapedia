@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-!
 # Original binding terms inside an arbitrary contextual declaration family
@@ -8,6 +10,8 @@ their binding arities. Contextual assignment cannot change these rigid
 terms. Object substitution and plugging commute with that inclusion.
 No finiteness or supply of metavariable declarations is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Finite
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Finite
 
 /-!
 # History-dependent likelihoods
@@ -8,6 +10,9 @@ reports are available. Retraction edits the raw ledger and takes a fresh
 snapshot. The likelihood model supplies the conditional law at the new
 history, including histories with missing reports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ variable {Id Payload : Type*}
 def history (entries : List (EvidenceEntry Id Payload)) : List (Id × Payload) :=
   entries.map fun entry => (entry.id, entry.payload)
 
-private def scoreEntries (model : HistoryModel Id Payload domains) :
+def scoreEntries (model : HistoryModel Id Payload domains) :
     List (EvidenceEntry Id Payload) → List (EvidenceEntry Id (Potential domains))
   | [] => []
   | entry :: older =>

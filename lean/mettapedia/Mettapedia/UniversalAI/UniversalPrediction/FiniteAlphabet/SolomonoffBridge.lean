@@ -1,6 +1,8 @@
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumerationTheoremSemimeasure
+module
+
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumerationTheoremSemimeasure
 
 /-!
 # Solomonoff Bridge (Finite Alphabet): Chapter 2 → Chapter 3
@@ -20,6 +22,8 @@ This is “real Hutter” in the sense that:
 * the enumeration is concrete (no toy axioms), and
 * the dominance constant is an explicit code weight `encodeWeight code`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
 

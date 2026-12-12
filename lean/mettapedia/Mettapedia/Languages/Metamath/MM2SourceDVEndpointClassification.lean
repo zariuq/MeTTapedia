@@ -1,5 +1,13 @@
-import Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchWitness
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchWitness
+
+import all Mettapedia.Languages.Metamath.MM2SourceActiveFloatingLookup
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchWitness
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # `$d` endpoint classification in ordinary MM2
@@ -107,122 +115,136 @@ def decodeDVEndpointClassificationAtom (owner : Atom) :
 
 /-! ## Exact two-endpoint protocol -/
 
-private def location (priority name : String) : Atom :=
+def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
 
-private def startLocation :=
+def startLocation :=
   location "02" "mm-source-dv-endpoint-start"
-private def leftFoundLocation :=
+protected def leftFoundLocation :=
   location "03" "mm-source-dv-endpoint-left-found"
-private def leftMissingLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (leftFoundLocation)
+protected def leftMissingLocation :=
   location "03" "mm-source-dv-endpoint-left-missing"
-private def rightFoundLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (leftMissingLocation)
+protected def rightFoundLocation :=
   location "03" "mm-source-dv-endpoint-right-found"
-private def rightMissingLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (rightFoundLocation)
+protected def rightMissingLocation :=
   location "03" "mm-source-dv-endpoint-right-missing"
-private def reloadLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (rightMissingLocation)
+protected def reloadLocation :=
   location "36" "mm-source-dv-endpoint-reload"
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (reloadLocation)
 
-private def leftNameTemplate : Atom :=
+def leftNameTemplate : Atom :=
   .expression
     [.symbol "mm-source-name", .var "left-span", .var "left-name"]
-private def rightNameTemplate : Atom :=
+def rightNameTemplate : Atom :=
   .expression
     [.symbol "mm-source-name", .var "right-span", .var "right-name"]
-private def pairTemplate : Atom :=
+def pairTemplate : Atom :=
   .expression
     [.symbol "mm-pair", .var "left-name", .var "right-name"]
 
-private def requestTemplate : Atom :=
+def requestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-request", .var "source",
       .var "statement-position", .var "pair-count", .var "pair-position",
       pairTemplate]
 
-private def validatedPairTemplate : Atom :=
+protected def validatedPairTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validated", .var "source",
       .var "statement-position", .var "pair-position", pairTemplate,
       leftNameTemplate, rightNameTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (validatedPairTemplate)
 
-private def pairValidationCompleteTemplate : Atom :=
+protected def pairValidationCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-complete",
       .var "source", .var "statement-position", .var "pair-count"]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (pairValidationCompleteTemplate)
 
-private def activeOwnerTemplate : Atom :=
+protected def activeOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-hypothesis-ledger", .var "source"]
-private def activeFrontierTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (activeOwnerTemplate)
+protected def activeFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", activeOwnerTemplate,
       .var "active-floating-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (activeFrontierTemplate)
 
-private def leftControlTemplate : Atom :=
+def leftControlTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-left", .var "source",
       .var "statement-position", .var "pair-count", .var "pair-position",
       pairTemplate, rightNameTemplate, .var "active-floating-frontier"]
 
-private def rightControlTemplate : Atom :=
+protected def rightControlTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-right", .var "source",
       .var "statement-position", .var "pair-count", .var "pair-position",
       pairTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (rightControlTemplate)
 
-private def floatingLookupTemplate (control candidate : Atom) : Atom :=
+def floatingLookupTemplate (control candidate : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-active-floating-lookup", .var "source",
       control, candidate, objectRootKey,
       .var "active-floating-frontier"]
 
-private def floatingFoundTemplate (control candidate : Atom) : Atom :=
+protected def floatingFoundTemplate (control candidate : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-active-floating-found", .var "source",
       control, candidate, .var "floating-runtime-row"]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (floatingFoundTemplate)
 
-private def floatingMissingTemplate (control candidate : Atom) : Atom :=
+protected def floatingMissingTemplate (control candidate : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-active-floating-missing", .var "source",
       control, candidate]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (floatingMissingTemplate)
 
-private def liveTemplate : Atom :=
+protected def liveTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-status", .var "source",
       .var "statement-position", .var "pair-position", pairTemplate,
       .symbol "mm-source-dv-endpoints-live"]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (liveTemplate)
 
-private def inertTemplate : Atom :=
+protected def inertTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-status", .var "source",
       .var "statement-position", .var "pair-position", pairTemplate,
       .symbol "mm-source-dv-endpoints-inert"]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (inertTemplate)
 
-private def activeFloatingReloadTemplate : Atom :=
+def activeFloatingReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-source-active-floating", .var "source"]
-private def reloadTriggerTemplate : Atom :=
+def reloadTriggerTemplate : Atom :=
   .expression [.symbol "mm-reload-source-dv-endpoint", .var "source"]
 
 def dvEndpointReloadTriggerAtom (owner : Atom) : Atom :=
   .expression [.symbol "mm-reload-source-dv-endpoint", owner]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
-      .expression (.symbol "O" :: sinks.map sinkAtom)]
+      .expression (.symbol "O" :: sinks.map MM2SourceDVEndpointClassification.sinkAtom)]
 
-private def mkCompatDirective (atom loc : Atom) (priority : Nat)
+protected def mkCompatDirective (atom loc : Atom) (priority : Nat)
     (name : String) (patterns : List Atom) (sinks : List Sink) :
     SourceExecFact :=
   { atom
@@ -233,45 +255,52 @@ private def mkCompatDirective (atom loc : Atom) (priority : Nat)
         input := .compat (mkPattern patterns)
         guards := []
         tmpl := mkTemplate sinks } }
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (mkCompatDirective)
 
-private def startSelf : Atom := selfTemplate startLocation "dv-endpoint-start"
-private def startPatterns : List Atom :=
+def startSelf : Atom := selfTemplate startLocation "dv-endpoint-start"
+protected def startPatterns : List Atom :=
   [startSelf, requestTemplate, validatedPairTemplate,
     pairValidationCompleteTemplate, activeFrontierTemplate]
-private def startSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (startPatterns)
+def startSinks : List Sink :=
   [.add startSelf, .remove requestTemplate,
     .add (floatingLookupTemplate leftControlTemplate leftNameTemplate),
     .add activeFloatingReloadTemplate, .add reloadTriggerTemplate]
 
-def endpointStartRule : Atom := mkRule startLocation startPatterns startSinks
+def endpointStartRule : Atom := MM2SourceDVEndpointClassification.mkRule startLocation startPatterns startSinks
 def endpointStartDirective : SourceExecFact :=
   mkCompatDirective endpointStartRule startLocation 2
     "mm-source-dv-endpoint-start" startPatterns startSinks
 
-private def leftFoundSelf : Atom :=
+protected def leftFoundSelf : Atom :=
   selfTemplate leftFoundLocation "dv-endpoint-left-found"
-private def leftFoundObservation : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (leftFoundSelf)
+protected def leftFoundObservation : Atom :=
   floatingFoundTemplate leftControlTemplate leftNameTemplate
-private def leftFoundPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (leftFoundObservation)
+protected def leftFoundPatterns : List Atom :=
   [leftFoundSelf, leftFoundObservation]
-private def leftFoundSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (leftFoundPatterns)
+protected def leftFoundSinks : List Sink :=
   [.add leftFoundSelf, .remove leftFoundObservation,
     .add (floatingLookupTemplate rightControlTemplate rightNameTemplate),
     .add activeFloatingReloadTemplate, .add reloadTriggerTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (leftFoundSinks)
 
 def endpointLeftFoundRule : Atom :=
-  mkRule leftFoundLocation leftFoundPatterns leftFoundSinks
+  MM2SourceDVEndpointClassification.mkRule leftFoundLocation leftFoundPatterns leftFoundSinks
 def endpointLeftFoundDirective : SourceExecFact :=
   mkCompatDirective endpointLeftFoundRule leftFoundLocation 3
     "mm-source-dv-endpoint-left-found" leftFoundPatterns leftFoundSinks
 
-private def terminalRuleFor (loc : Atom) (stem : String)
+protected def terminalRuleFor (loc : Atom) (stem : String)
     (observation result : Atom) : Atom × SourceExecFact :=
   let self := selfTemplate loc stem
   let patterns := [self, observation]
   let sinks : List Sink := [.add self, .remove observation, .add result]
-  let atom := mkRule loc patterns sinks
+  let atom := MM2SourceDVEndpointClassification.mkRule loc patterns sinks
   (atom, mkCompatDirective atom loc 3 stem patterns sinks)
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (terminalRuleFor)
 
 def endpointLeftMissingRule : Atom :=
   (terminalRuleFor leftMissingLocation "mm-source-dv-endpoint-left-missing"
@@ -333,19 +362,23 @@ def endpointRuleRow (rule : Atom) : Atom :=
 
 def endpointStaticRows : List Atom := endpointStepRules.map endpointRuleRow
 
-private def reloadSelf : Atom :=
+protected def reloadSelf : Atom :=
   selfTemplate reloadLocation "dv-endpoint-reload"
-private def reloadRuleTemplate : Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (reloadSelf)
+protected def reloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-endpoint-rule",
       .var "dv-endpoint-rule"]
-private def reloadPatterns : List Atom :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (reloadRuleTemplate)
+protected def reloadPatterns : List Atom :=
   [reloadSelf, reloadTriggerTemplate, reloadRuleTemplate]
-private def reloadSinks : List Sink :=
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (reloadPatterns)
+protected def reloadSinks : List Sink :=
   [.add reloadSelf, .remove reloadTriggerTemplate,
     .add (.var "dv-endpoint-rule")]
+open Mettapedia.Languages.Metamath.MM2SourceDVEndpointClassification (reloadSinks)
 
-def endpointReloadRule : Atom := mkRule reloadLocation reloadPatterns reloadSinks
+def endpointReloadRule : Atom := MM2SourceDVEndpointClassification.mkRule reloadLocation reloadPatterns reloadSinks
 def endpointReloadDirective : SourceExecFact :=
   mkCompatDirective endpointReloadRule reloadLocation 36
     "mm-source-dv-endpoint-reload" reloadPatterns reloadSinks
@@ -365,200 +398,200 @@ theorem endpointRules_extract_exact :
 
 /-! ## Rule-local execution receipts -/
 
-private def fixtureOwner : Atom := .symbol "dv-endpoint-source"
-private def fixturePair : DVPair := ("x", "y")
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureOwner : Atom := .symbol "dv-endpoint-source"
+protected def fixturePair : DVPair := ("x", "y")
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "dv-endpoint.mm", start, stop }
-private def leftName : LocatedName :=
-  { span := fixtureSpan 3 4, name := "x" }
-private def rightName : LocatedName :=
-  { span := fixtureSpan 5 6, name := "y" }
-private def frontier : Atom := .expression [.symbol "active-hypothesis-frontier"]
-private def request : Atom :=
-  dvEndpointClassificationRequestAtom fixtureOwner 0 1 0 fixturePair
-private def leftControl : Atom :=
-  dvEndpointLeftControlAtom fixtureOwner 0 1 0 fixturePair rightName frontier
-private def rightControl : Atom :=
-  dvEndpointRightControlAtom fixtureOwner 0 1 0 fixturePair
-private def leftRuntime : Atom :=
-  hypothesisLookupRow fixtureOwner (.floating "wx" "wff" "x")
-private def rightRuntime : Atom :=
-  hypothesisLookupRow fixtureOwner (.floating "wy" "wff" "y")
+protected def leftName : LocatedName :=
+  { span := MM2SourceDVEndpointClassification.fixtureSpan 3 4, name := "x" }
+protected def rightName : LocatedName :=
+  { span := MM2SourceDVEndpointClassification.fixtureSpan 5 6, name := "y" }
+protected def frontier : Atom := .expression [.symbol "active-hypothesis-frontier"]
+protected def request : Atom :=
+  dvEndpointClassificationRequestAtom MM2SourceDVEndpointClassification.fixtureOwner 0 1 0 MM2SourceDVEndpointClassification.fixturePair
+protected def leftControl : Atom :=
+  dvEndpointLeftControlAtom MM2SourceDVEndpointClassification.fixtureOwner 0 1 0 MM2SourceDVEndpointClassification.fixturePair MM2SourceDVEndpointClassification.rightName MM2SourceDVEndpointClassification.frontier
+protected def rightControl : Atom :=
+  dvEndpointRightControlAtom MM2SourceDVEndpointClassification.fixtureOwner 0 1 0 MM2SourceDVEndpointClassification.fixturePair
+protected def leftRuntime : Atom :=
+  hypothesisLookupRow MM2SourceDVEndpointClassification.fixtureOwner (.floating "wx" "wff" "x")
+protected def rightRuntime : Atom :=
+  hypothesisLookupRow MM2SourceDVEndpointClassification.fixtureOwner (.floating "wy" "wff" "y")
 
 theorem endpointStartDirective_sinks_exact :
     endpointStartDirective.rule.tmpl.sinks = startSinks := by
   rfl
 
-private def startCertificate : Atom :=
-  dvPairValidatedAtom fixtureOwner 0 0 fixturePair leftName rightName
-private def startComplete : Atom :=
-  dvPairValidationCompleteAtom fixtureOwner 0 1
-private def startFrontier : Atom :=
-  sourceActivityFrontierAtom (activeHypothesisLedgerOwner fixtureOwner)
-    frontier
-private def startData : List Atom :=
-  [request, startCertificate, startComplete, startFrontier]
-private def startRead : List Atom := endpointStartRule :: startData
-private def startSubst₁ : Subst :=
+protected def startCertificate : Atom :=
+  dvPairValidatedAtom MM2SourceDVEndpointClassification.fixtureOwner 0 0 MM2SourceDVEndpointClassification.fixturePair MM2SourceDVEndpointClassification.leftName MM2SourceDVEndpointClassification.rightName
+protected def startComplete : Atom :=
+  dvPairValidationCompleteAtom MM2SourceDVEndpointClassification.fixtureOwner 0 1
+protected def startFrontier : Atom :=
+  sourceActivityFrontierAtom (activeHypothesisLedgerOwner MM2SourceDVEndpointClassification.fixtureOwner)
+    MM2SourceDVEndpointClassification.frontier
+protected def startData : List Atom :=
+  [MM2SourceDVEndpointClassification.request, MM2SourceDVEndpointClassification.startCertificate, MM2SourceDVEndpointClassification.startComplete, MM2SourceDVEndpointClassification.startFrontier]
+protected def startRead : List Atom := endpointStartRule :: MM2SourceDVEndpointClassification.startData
+protected def startSubst₁ : Subst :=
   (cmatchAtom [] startSelf endpointStartRule).getD []
-private def startSubst₂ : Subst :=
-  (cmatchAtom startSubst₁ requestTemplate request).getD []
-private def startSubst₃ : Subst :=
-  (cmatchAtom startSubst₂ validatedPairTemplate startCertificate).getD []
-private def startSubst₄ : Subst :=
-  (cmatchAtom startSubst₃ pairValidationCompleteTemplate startComplete).getD []
-private def startSubst₅ : Subst :=
-  (cmatchAtom startSubst₄ activeFrontierTemplate startFrontier).getD []
+protected def startSubst₂ : Subst :=
+  (cmatchAtom MM2SourceDVEndpointClassification.startSubst₁ requestTemplate MM2SourceDVEndpointClassification.request).getD []
+protected def startSubst₃ : Subst :=
+  (cmatchAtom MM2SourceDVEndpointClassification.startSubst₂ validatedPairTemplate MM2SourceDVEndpointClassification.startCertificate).getD []
+protected def startSubst₄ : Subst :=
+  (cmatchAtom MM2SourceDVEndpointClassification.startSubst₃ pairValidationCompleteTemplate MM2SourceDVEndpointClassification.startComplete).getD []
+protected def startSubst₅ : Subst :=
+  (cmatchAtom MM2SourceDVEndpointClassification.startSubst₄ activeFrontierTemplate MM2SourceDVEndpointClassification.startFrontier).getD []
 
 private theorem start_match_path :
-    MatchWitnessPath startRead startPatterns [] [] startSubst₅
-      [startFrontier, startComplete, startCertificate, request,
+    MatchWitnessPath MM2SourceDVEndpointClassification.startRead startPatterns [] [] MM2SourceDVEndpointClassification.startSubst₅
+      [MM2SourceDVEndpointClassification.startFrontier, MM2SourceDVEndpointClassification.startComplete, MM2SourceDVEndpointClassification.startCertificate, MM2SourceDVEndpointClassification.request,
         endpointStartRule] := by
   apply MatchWitnessPath.cons (witness := endpointStartRule)
-    (after := startSubst₁) (by simp [startRead]) (by rfl)
-  apply MatchWitnessPath.cons (witness := request)
-    (after := startSubst₂) (by
-      change request ∈ endpointStartRule :: startData
+    (after := MM2SourceDVEndpointClassification.startSubst₁) (by simp [MM2SourceDVEndpointClassification.startRead]) (by rfl)
+  apply MatchWitnessPath.cons (witness := MM2SourceDVEndpointClassification.request)
+    (after := MM2SourceDVEndpointClassification.startSubst₂) (by
+      change MM2SourceDVEndpointClassification.request ∈ endpointStartRule :: MM2SourceDVEndpointClassification.startData
       apply List.mem_cons_of_mem
-      change request ∈ request :: [startCertificate, startComplete,
-        startFrontier]
+      change MM2SourceDVEndpointClassification.request ∈ MM2SourceDVEndpointClassification.request :: [MM2SourceDVEndpointClassification.startCertificate, MM2SourceDVEndpointClassification.startComplete,
+        MM2SourceDVEndpointClassification.startFrontier]
       exact List.mem_cons_self) (by rfl)
-  apply MatchWitnessPath.cons (witness := startCertificate)
-    (after := startSubst₃) (by
-      change startCertificate ∈ endpointStartRule :: startData
+  apply MatchWitnessPath.cons (witness := MM2SourceDVEndpointClassification.startCertificate)
+    (after := MM2SourceDVEndpointClassification.startSubst₃) (by
+      change MM2SourceDVEndpointClassification.startCertificate ∈ endpointStartRule :: MM2SourceDVEndpointClassification.startData
       apply List.mem_cons_of_mem
-      change startCertificate ∈ request :: startCertificate ::
-        [startComplete, startFrontier]
+      change MM2SourceDVEndpointClassification.startCertificate ∈ MM2SourceDVEndpointClassification.request :: MM2SourceDVEndpointClassification.startCertificate ::
+        [MM2SourceDVEndpointClassification.startComplete, MM2SourceDVEndpointClassification.startFrontier]
       exact List.mem_cons_of_mem _ List.mem_cons_self) (by rfl)
-  apply MatchWitnessPath.cons (witness := startComplete)
-    (after := startSubst₄) (by
-      change startComplete ∈ endpointStartRule :: startData
+  apply MatchWitnessPath.cons (witness := MM2SourceDVEndpointClassification.startComplete)
+    (after := MM2SourceDVEndpointClassification.startSubst₄) (by
+      change MM2SourceDVEndpointClassification.startComplete ∈ endpointStartRule :: MM2SourceDVEndpointClassification.startData
       apply List.mem_cons_of_mem
-      change startComplete ∈ request :: startCertificate :: startComplete ::
-        [startFrontier]
+      change MM2SourceDVEndpointClassification.startComplete ∈ MM2SourceDVEndpointClassification.request :: MM2SourceDVEndpointClassification.startCertificate :: MM2SourceDVEndpointClassification.startComplete ::
+        [MM2SourceDVEndpointClassification.startFrontier]
       exact List.mem_cons_of_mem _
         (List.mem_cons_of_mem _ List.mem_cons_self)) (by rfl)
-  apply MatchWitnessPath.cons (witness := startFrontier)
-    (after := startSubst₅) (by
-      change startFrontier ∈ endpointStartRule :: startData
+  apply MatchWitnessPath.cons (witness := MM2SourceDVEndpointClassification.startFrontier)
+    (after := MM2SourceDVEndpointClassification.startSubst₅) (by
+      change MM2SourceDVEndpointClassification.startFrontier ∈ endpointStartRule :: MM2SourceDVEndpointClassification.startData
       apply List.mem_cons_of_mem
-      change startFrontier ∈ request :: startCertificate :: startComplete ::
-        [startFrontier]
+      change MM2SourceDVEndpointClassification.startFrontier ∈ MM2SourceDVEndpointClassification.request :: MM2SourceDVEndpointClassification.startCertificate :: MM2SourceDVEndpointClassification.startComplete ::
+        [MM2SourceDVEndpointClassification.startFrontier]
       exact List.mem_cons_of_mem _
         (List.mem_cons_of_mem _
           (List.mem_cons_of_mem _ List.mem_cons_self))) (by rfl)
   exact MatchWitnessPath.nil _ _
 
 private theorem start_match_row :
-    startSubst₅ ∈
+    MM2SourceDVEndpointClassification.startSubst₅ ∈
       (cmatchInputSpec []
-        (endpointStartDirective.atom :: startData.erase
+        (endpointStartDirective.atom :: MM2SourceDVEndpointClassification.startData.erase
           endpointStartDirective.atom)
         endpointStartDirective.rule.input).map Prod.fst := by
   have pathMember := matchWitnessPath_mem_cmatchInputSpec start_match_path
   have eraseExact :
-      startData.erase endpointStartDirective.atom = startData := by
+      MM2SourceDVEndpointClassification.startData.erase endpointStartDirective.atom = MM2SourceDVEndpointClassification.startData := by
     decide +kernel
   rw [eraseExact]
   rw [show endpointStartDirective.atom = endpointStartRule by rfl]
   rw [show endpointStartDirective.rule.input =
     .compat { atoms := startPatterns } by rfl]
-  simpa only [startRead] using pathMember
+  simpa only [MM2SourceDVEndpointClassification.startRead] using pathMember
 
 theorem startCanary_emits_exact_left_lookup :
-    activeFloatingLookupAtom fixtureOwner leftControl leftName objectRootKey
-        frontier ∈
-      cFireReflectiveSourceExecFact startData endpointStartDirective := by
-  apply mem_cFireReflectiveSourceExecFact_of_add_sink startData
+    activeFloatingLookupAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.leftControl MM2SourceDVEndpointClassification.leftName objectRootKey
+        MM2SourceDVEndpointClassification.frontier ∈
+      cFireReflectiveSourceExecFact MM2SourceDVEndpointClassification.startData endpointStartDirective := by
+  apply mem_cFireReflectiveSourceExecFact_of_add_sink MM2SourceDVEndpointClassification.startData
     endpointStartDirective [.add startSelf, .remove requestTemplate]
     (floatingLookupTemplate leftControlTemplate leftNameTemplate)
-    (activeFloatingLookupAtom fixtureOwner leftControl leftName objectRootKey
-      frontier)
+    (activeFloatingLookupAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.leftControl MM2SourceDVEndpointClassification.leftName objectRootKey
+      MM2SourceDVEndpointClassification.frontier)
     [.add activeFloatingReloadTemplate, .add reloadTriggerTemplate]
-    (by rfl) startSubst₅ start_match_row (by rfl)
+    (by rfl) MM2SourceDVEndpointClassification.startSubst₅ start_match_row (by rfl)
   intro sink member
   simp at member
   rcases member with rfl | rfl <;> exact ⟨_, rfl⟩
 
-private def leftFoundObservedAtom : Atom :=
-  activeFloatingFoundAtom fixtureOwner leftControl leftName leftRuntime
-private def leftFoundData : List Atom := [leftFoundObservedAtom]
-private def leftFoundRead : List Atom :=
-  [endpointLeftFoundRule, leftFoundObservedAtom]
-private def leftFoundSubst₁ : Subst :=
+protected def leftFoundObservedAtom : Atom :=
+  activeFloatingFoundAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.leftControl MM2SourceDVEndpointClassification.leftName MM2SourceDVEndpointClassification.leftRuntime
+protected def leftFoundData : List Atom := [MM2SourceDVEndpointClassification.leftFoundObservedAtom]
+protected def leftFoundRead : List Atom :=
+  [endpointLeftFoundRule, MM2SourceDVEndpointClassification.leftFoundObservedAtom]
+protected def leftFoundSubst₁ : Subst :=
   (cmatchAtom [] leftFoundSelf endpointLeftFoundRule).getD []
-private def leftFoundSubst₂ : Subst :=
-  (cmatchAtom leftFoundSubst₁ leftFoundObservation
-    leftFoundObservedAtom).getD []
+protected def leftFoundSubst₂ : Subst :=
+  (cmatchAtom MM2SourceDVEndpointClassification.leftFoundSubst₁ leftFoundObservation
+    MM2SourceDVEndpointClassification.leftFoundObservedAtom).getD []
 
 private theorem leftFound_match_path :
-    MatchWitnessPath leftFoundRead leftFoundPatterns [] [] leftFoundSubst₂
-      [leftFoundObservedAtom, endpointLeftFoundRule] := by
+    MatchWitnessPath MM2SourceDVEndpointClassification.leftFoundRead leftFoundPatterns [] [] MM2SourceDVEndpointClassification.leftFoundSubst₂
+      [MM2SourceDVEndpointClassification.leftFoundObservedAtom, endpointLeftFoundRule] := by
   apply MatchWitnessPath.cons (witness := endpointLeftFoundRule)
-    (after := leftFoundSubst₁) (by simp [leftFoundRead]) (by rfl)
-  apply MatchWitnessPath.cons (witness := leftFoundObservedAtom)
-    (after := leftFoundSubst₂) (by simp [leftFoundRead]) (by rfl)
+    (after := MM2SourceDVEndpointClassification.leftFoundSubst₁) (by simp [MM2SourceDVEndpointClassification.leftFoundRead]) (by rfl)
+  apply MatchWitnessPath.cons (witness := MM2SourceDVEndpointClassification.leftFoundObservedAtom)
+    (after := MM2SourceDVEndpointClassification.leftFoundSubst₂) (by simp [MM2SourceDVEndpointClassification.leftFoundRead]) (by rfl)
   exact MatchWitnessPath.nil _ _
 
 private theorem leftFound_match_row :
-    leftFoundSubst₂ ∈
+    MM2SourceDVEndpointClassification.leftFoundSubst₂ ∈
       (cmatchInputSpec []
-        (endpointLeftFoundDirective.atom :: leftFoundData.erase
+        (endpointLeftFoundDirective.atom :: MM2SourceDVEndpointClassification.leftFoundData.erase
           endpointLeftFoundDirective.atom)
         endpointLeftFoundDirective.rule.input).map Prod.fst := by
   have pathMember := matchWitnessPath_mem_cmatchInputSpec leftFound_match_path
   have eraseExact :
-      leftFoundData.erase endpointLeftFoundDirective.atom =
-        leftFoundData := by
+      MM2SourceDVEndpointClassification.leftFoundData.erase endpointLeftFoundDirective.atom =
+        MM2SourceDVEndpointClassification.leftFoundData := by
     decide +kernel
   rw [eraseExact]
   rw [show endpointLeftFoundDirective.atom = endpointLeftFoundRule by rfl]
   rw [show endpointLeftFoundDirective.rule.input =
     .compat { atoms := leftFoundPatterns } by rfl]
-  simpa only [leftFoundRead, leftFoundData] using pathMember
+  simpa only [MM2SourceDVEndpointClassification.leftFoundRead, MM2SourceDVEndpointClassification.leftFoundData] using pathMember
 
 theorem leftFoundCanary_emits_exact_right_lookup :
-    activeFloatingLookupAtom fixtureOwner rightControl rightName objectRootKey
-        frontier ∈
-      cFireReflectiveSourceExecFact leftFoundData
+    activeFloatingLookupAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.rightControl MM2SourceDVEndpointClassification.rightName objectRootKey
+        MM2SourceDVEndpointClassification.frontier ∈
+      cFireReflectiveSourceExecFact MM2SourceDVEndpointClassification.leftFoundData
         endpointLeftFoundDirective := by
-  apply mem_cFireReflectiveSourceExecFact_of_add_sink leftFoundData
+  apply mem_cFireReflectiveSourceExecFact_of_add_sink MM2SourceDVEndpointClassification.leftFoundData
     endpointLeftFoundDirective
     [.add leftFoundSelf, .remove leftFoundObservation]
     (floatingLookupTemplate rightControlTemplate rightNameTemplate)
-    (activeFloatingLookupAtom fixtureOwner rightControl rightName objectRootKey
-      frontier)
+    (activeFloatingLookupAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.rightControl MM2SourceDVEndpointClassification.rightName objectRootKey
+      MM2SourceDVEndpointClassification.frontier)
     [.add activeFloatingReloadTemplate, .add reloadTriggerTemplate]
-    (by rfl) leftFoundSubst₂ leftFound_match_row (by rfl)
+    (by rfl) MM2SourceDVEndpointClassification.leftFoundSubst₂ leftFound_match_row (by rfl)
   intro sink member
   simp at member
   rcases member with rfl | rfl <;> exact ⟨_, rfl⟩
 
-private def rightFoundSelf : Atom :=
+protected def rightFoundSelf : Atom :=
   selfTemplate rightFoundLocation "mm-source-dv-endpoint-right-found"
-private def rightFoundObservationTemplate : Atom :=
+protected def rightFoundObservationTemplate : Atom :=
   floatingFoundTemplate rightControlTemplate rightNameTemplate
-private def rightFoundPatterns : List Atom :=
-  [rightFoundSelf, rightFoundObservationTemplate]
-private def leftMissingSelf : Atom :=
+protected def rightFoundPatterns : List Atom :=
+  [MM2SourceDVEndpointClassification.rightFoundSelf, MM2SourceDVEndpointClassification.rightFoundObservationTemplate]
+protected def leftMissingSelf : Atom :=
   selfTemplate leftMissingLocation "mm-source-dv-endpoint-left-missing"
-private def leftMissingObservationTemplate : Atom :=
+protected def leftMissingObservationTemplate : Atom :=
   floatingMissingTemplate leftControlTemplate leftNameTemplate
-private def leftMissingPatterns : List Atom :=
-  [leftMissingSelf, leftMissingObservationTemplate]
-private def rightMissingSelf : Atom :=
+protected def leftMissingPatterns : List Atom :=
+  [MM2SourceDVEndpointClassification.leftMissingSelf, MM2SourceDVEndpointClassification.leftMissingObservationTemplate]
+protected def rightMissingSelf : Atom :=
   selfTemplate rightMissingLocation "mm-source-dv-endpoint-right-missing"
-private def rightMissingObservationTemplate : Atom :=
+protected def rightMissingObservationTemplate : Atom :=
   floatingMissingTemplate rightControlTemplate rightNameTemplate
-private def rightMissingPatterns : List Atom :=
-  [rightMissingSelf, rightMissingObservationTemplate]
+protected def rightMissingPatterns : List Atom :=
+  [MM2SourceDVEndpointClassification.rightMissingSelf, MM2SourceDVEndpointClassification.rightMissingObservationTemplate]
 
-private def liveObservation : Atom :=
-  activeFloatingFoundAtom fixtureOwner rightControl rightName rightRuntime
-private def leftMissingObservation : Atom :=
-  activeFloatingMissingAtom fixtureOwner leftControl leftName
-private def rightMissingObservation : Atom :=
-  activeFloatingMissingAtom fixtureOwner rightControl rightName
+protected def liveObservation : Atom :=
+  activeFloatingFoundAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.rightControl MM2SourceDVEndpointClassification.rightName MM2SourceDVEndpointClassification.rightRuntime
+protected def leftMissingObservation : Atom :=
+  activeFloatingMissingAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.leftControl MM2SourceDVEndpointClassification.leftName
+protected def rightMissingObservation : Atom :=
+  activeFloatingMissingAtom MM2SourceDVEndpointClassification.fixtureOwner MM2SourceDVEndpointClassification.rightControl MM2SourceDVEndpointClassification.rightName
 
 private theorem terminalCanary_emits_result
     (rule self observationPattern observed resultTemplate result : Atom)
@@ -598,73 +631,73 @@ private theorem terminalCanary_emits_result
     sinks_exact final rowMember instantiates
 
 theorem rightFoundCanary_emits_live :
-    dvEndpointClassificationAtom fixtureOwner 0 0 fixturePair .live ∈
-      cFireReflectiveSourceExecFact [liveObservation]
+    dvEndpointClassificationAtom MM2SourceDVEndpointClassification.fixtureOwner 0 0 MM2SourceDVEndpointClassification.fixturePair .live ∈
+      cFireReflectiveSourceExecFact [MM2SourceDVEndpointClassification.liveObservation]
         endpointRightFoundDirective := by
-  apply terminalCanary_emits_result endpointRightFoundRule rightFoundSelf
-    rightFoundObservationTemplate liveObservation liveTemplate
-    (dvEndpointClassificationAtom fixtureOwner 0 0 fixturePair .live)
-    endpointRightFoundDirective rightFoundPatterns (by rfl)
-    ((cmatchAtom [] rightFoundSelf endpointRightFoundRule).getD []) (by rfl)
+  apply terminalCanary_emits_result endpointRightFoundRule MM2SourceDVEndpointClassification.rightFoundSelf
+    MM2SourceDVEndpointClassification.rightFoundObservationTemplate MM2SourceDVEndpointClassification.liveObservation liveTemplate
+    (dvEndpointClassificationAtom MM2SourceDVEndpointClassification.fixtureOwner 0 0 MM2SourceDVEndpointClassification.fixturePair .live)
+    endpointRightFoundDirective MM2SourceDVEndpointClassification.rightFoundPatterns (by rfl)
+    ((cmatchAtom [] MM2SourceDVEndpointClassification.rightFoundSelf endpointRightFoundRule).getD []) (by rfl)
     ((cmatchAtom
-      ((cmatchAtom [] rightFoundSelf endpointRightFoundRule).getD [])
-      rightFoundObservationTemplate liveObservation).getD []) (by rfl)
+      ((cmatchAtom [] MM2SourceDVEndpointClassification.rightFoundSelf endpointRightFoundRule).getD [])
+      MM2SourceDVEndpointClassification.rightFoundObservationTemplate MM2SourceDVEndpointClassification.liveObservation).getD []) (by rfl)
     (by rfl) (by rfl) (by rfl) (by decide) (by rfl)
 
-private def rightFoundOSLFAtoms : List Atom :=
-  [endpointRightFoundRule, liveObservation]
-private def rightFoundOSLFSource : Space := rightFoundOSLFAtoms.toFinset
-private theorem rightFoundOSLFAtoms_nodup : rightFoundOSLFAtoms.Nodup := by
+protected def rightFoundOSLFAtoms : List Atom :=
+  [endpointRightFoundRule, MM2SourceDVEndpointClassification.liveObservation]
+protected def rightFoundOSLFSource : Space := MM2SourceDVEndpointClassification.rightFoundOSLFAtoms.toFinset
+private theorem rightFoundOSLFAtoms_nodup : MM2SourceDVEndpointClassification.rightFoundOSLFAtoms.Nodup := by
   decide +kernel
 private theorem rightFoundOSLFAtoms_supported :
-    cSupportedSourceExecFacts rightFoundOSLFAtoms =
+    cSupportedSourceExecFacts MM2SourceDVEndpointClassification.rightFoundOSLFAtoms =
       [endpointRightFoundDirective] := by
   rfl
 private theorem rightFoundOSLF_selects :
     selectNextScheduled
-        (supportedSourceExecFactsOfSpace rightFoundOSLFSource) =
+        (supportedSourceExecFactsOfSpace MM2SourceDVEndpointClassification.rightFoundOSLFSource) =
       some endpointRightFoundDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    rightFoundOSLFAtoms endpointRightFoundDirective
+    MM2SourceDVEndpointClassification.rightFoundOSLFAtoms endpointRightFoundDirective
     rightFoundOSLFAtoms_nodup rightFoundOSLFAtoms_supported
 
 theorem rightFoundCanary_inhabits_target_native_type :
-    let target := fireReflectiveSourceExecFact rightFoundOSLFSource
+    let target := fireReflectiveSourceExecFact MM2SourceDVEndpointClassification.rightFoundOSLFSource
       endpointRightFoundDirective
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
       (reflectiveSourceExecGSLT .leaveInert)).satisfies
-      rightFoundOSLFSource
+      MM2SourceDVEndpointClassification.rightFoundOSLFSource
       (reflectiveSourceExecExactTargetNativeType target).pred := by
   dsimp only
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected rightFoundOSLF_selects)
 
 theorem leftMissingCanary_emits_inert :
-    dvEndpointClassificationAtom fixtureOwner 0 0 fixturePair .inert ∈
-      cFireReflectiveSourceExecFact [leftMissingObservation]
+    dvEndpointClassificationAtom MM2SourceDVEndpointClassification.fixtureOwner 0 0 MM2SourceDVEndpointClassification.fixturePair .inert ∈
+      cFireReflectiveSourceExecFact [MM2SourceDVEndpointClassification.leftMissingObservation]
         endpointLeftMissingDirective := by
-  apply terminalCanary_emits_result endpointLeftMissingRule leftMissingSelf
-    leftMissingObservationTemplate leftMissingObservation inertTemplate
-    (dvEndpointClassificationAtom fixtureOwner 0 0 fixturePair .inert)
-    endpointLeftMissingDirective leftMissingPatterns (by rfl)
-    ((cmatchAtom [] leftMissingSelf endpointLeftMissingRule).getD []) (by rfl)
+  apply terminalCanary_emits_result endpointLeftMissingRule MM2SourceDVEndpointClassification.leftMissingSelf
+    MM2SourceDVEndpointClassification.leftMissingObservationTemplate MM2SourceDVEndpointClassification.leftMissingObservation inertTemplate
+    (dvEndpointClassificationAtom MM2SourceDVEndpointClassification.fixtureOwner 0 0 MM2SourceDVEndpointClassification.fixturePair .inert)
+    endpointLeftMissingDirective MM2SourceDVEndpointClassification.leftMissingPatterns (by rfl)
+    ((cmatchAtom [] MM2SourceDVEndpointClassification.leftMissingSelf endpointLeftMissingRule).getD []) (by rfl)
     ((cmatchAtom
-      ((cmatchAtom [] leftMissingSelf endpointLeftMissingRule).getD [])
-      leftMissingObservationTemplate leftMissingObservation).getD []) (by rfl)
+      ((cmatchAtom [] MM2SourceDVEndpointClassification.leftMissingSelf endpointLeftMissingRule).getD [])
+      MM2SourceDVEndpointClassification.leftMissingObservationTemplate MM2SourceDVEndpointClassification.leftMissingObservation).getD []) (by rfl)
     (by rfl) (by rfl) (by rfl) (by decide) (by rfl)
 
 theorem rightMissingCanary_emits_inert :
-    dvEndpointClassificationAtom fixtureOwner 0 0 fixturePair .inert ∈
-      cFireReflectiveSourceExecFact [rightMissingObservation]
+    dvEndpointClassificationAtom MM2SourceDVEndpointClassification.fixtureOwner 0 0 MM2SourceDVEndpointClassification.fixturePair .inert ∈
+      cFireReflectiveSourceExecFact [MM2SourceDVEndpointClassification.rightMissingObservation]
         endpointRightMissingDirective := by
-  apply terminalCanary_emits_result endpointRightMissingRule rightMissingSelf
-    rightMissingObservationTemplate rightMissingObservation inertTemplate
-    (dvEndpointClassificationAtom fixtureOwner 0 0 fixturePair .inert)
-    endpointRightMissingDirective rightMissingPatterns (by rfl)
-    ((cmatchAtom [] rightMissingSelf endpointRightMissingRule).getD []) (by rfl)
+  apply terminalCanary_emits_result endpointRightMissingRule MM2SourceDVEndpointClassification.rightMissingSelf
+    MM2SourceDVEndpointClassification.rightMissingObservationTemplate MM2SourceDVEndpointClassification.rightMissingObservation inertTemplate
+    (dvEndpointClassificationAtom MM2SourceDVEndpointClassification.fixtureOwner 0 0 MM2SourceDVEndpointClassification.fixturePair .inert)
+    endpointRightMissingDirective MM2SourceDVEndpointClassification.rightMissingPatterns (by rfl)
+    ((cmatchAtom [] MM2SourceDVEndpointClassification.rightMissingSelf endpointRightMissingRule).getD []) (by rfl)
     ((cmatchAtom
-      ((cmatchAtom [] rightMissingSelf endpointRightMissingRule).getD [])
-      rightMissingObservationTemplate rightMissingObservation).getD [])
+      ((cmatchAtom [] MM2SourceDVEndpointClassification.rightMissingSelf endpointRightMissingRule).getD [])
+      MM2SourceDVEndpointClassification.rightMissingObservationTemplate MM2SourceDVEndpointClassification.rightMissingObservation).getD [])
       (by rfl)
     (by rfl) (by rfl) (by rfl) (by decide) (by rfl)
 

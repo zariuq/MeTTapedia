@@ -1,87 +1,89 @@
-import Mettapedia.Languages.HOLLight.SealedInference
-import Mettapedia.Languages.HOLLight.ArgumentNamingMachine
-import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
-import Mettapedia.Languages.HOLLight.QuantifierArgumentProgram
-import Mettapedia.Languages.HOLLight.MixedDefinitionModelFamily
-import Mettapedia.Languages.HOLLight.MixedTypeDefinitionModels
-import Mettapedia.Languages.HOLLight.MixedTypeDefinitionExtensions
-import Mettapedia.Languages.HOLLight.MixedDefinitionModels
-import Mettapedia.Languages.HOLLight.QuantifierEmission
-import Mettapedia.Languages.HOLLight.SourceProfile
-import Mettapedia.Languages.HOLLight.DefinitionSchemaClosure
-import Mettapedia.Languages.HOLLight.DefinitionSchemaInstances
-import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
-import Mettapedia.Languages.HOLLight.Rules
-import Mettapedia.Languages.HOLLight.DefinitionAdapters
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.HOLLight.HOLRDeliveries
-import Mettapedia.Languages.HOLLight.RuleModulePrimitives
-import Mettapedia.Languages.HOLLight.RuleModuleComparisonLaws
-import Mettapedia.Languages.HOLLight.RuleModuleInterning
-import Mettapedia.Languages.HOLLight.RuleModuleComponents
-import Mettapedia.Languages.HOLLight.RuleModuleReader
-import Mettapedia.Languages.HOLLight.RuleModuleHandles
-import Mettapedia.Languages.HOLLight.RuleModuleFeed
-import Mettapedia.Languages.HOLLight.RuleModuleCaches
-import Mettapedia.Languages.HOLLight.IncrementalExecution
-import Mettapedia.Languages.HOLLight.ModelInterpretation
-import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
-import Mettapedia.Languages.HOLLight.FirstOrder.Validation
-import Mettapedia.Languages.HOLLight.FirstOrder.Multifunctor
-import Mettapedia.Languages.HOLLight.FirstOrder.PortableKernel
-import Mettapedia.Languages.HOLLight.InferenceCompiler
-import Mettapedia.Languages.HOLLight.ChronologicalDriver
-import Mettapedia.Languages.HOLLight.ChronologicalDriverCorrectness
-import Mettapedia.Languages.HOLLight.ChronologicalTaskEncoding
-import Mettapedia.Languages.HOLLight.ChronologicalInsertion
-import Mettapedia.Languages.HOLLight.EmittedCertificateInsertion
-import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
-import Mettapedia.Languages.HOLLight.SavedRootInsertion
-import Mettapedia.Languages.HOLLight.EncodedTableInsertion
-import Mettapedia.Languages.HOLLight.ChronologicalBlockCorrespondence
-import Mettapedia.Languages.HOLLight.EffectiveEvidenceHosting
-import Mettapedia.Languages.HOLLight.EffectiveEvidenceCompilation
-import Mettapedia.Languages.HOLLight.EffectiveKernelSearchBridge
-import Mettapedia.Languages.HOLLight.CheckingDiscipline
-import Mettapedia.Languages.HOLLight.KernelAtlas
-import Mettapedia.Languages.HOLLight.ChronologicalTaskExecution
-import Mettapedia.Languages.HOLLight.ReturnedRootPrefixExtraction
-import Mettapedia.Languages.HOLLight.DynamicModusPonensRelocation
-import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
-import Mettapedia.Languages.HOLLight.EmittedCertificateInsertionProgram
-import Mettapedia.Languages.HOLLight.SavedRootInsertionProgram
-import Mettapedia.Languages.HOLLight.EncodedTableInsertionProgram
-import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertionProgram
-import Mettapedia.Languages.HOLLight.InferenceCompilerControls
-import Mettapedia.Languages.HOLLight.InferenceCompilerSize
-import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
-import Mettapedia.Languages.HOLLight.ArgumentRenderingMachine
-import Mettapedia.Languages.HOLLight.AdmittedArgumentRendering
-import Mettapedia.Languages.HOLLight.AdmittedArgumentProgram
-import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
-import Mettapedia.Languages.HOLLight.ArgumentVectorProgram
-import Mettapedia.Languages.HOLLight.ArgumentListRendering
-import Mettapedia.Languages.HOLLight.ArgumentListProgram
-import Mettapedia.Languages.HOLLight.RuleArgumentRendering
-import Mettapedia.Languages.HOLLight.RuleArgumentProgram
-import Mettapedia.Languages.HOLLight.RuleArgumentRetentionProgram
-import Mettapedia.Languages.HOLLight.MM0Meaning
-import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
-import Mettapedia.Languages.HOLLight.SourceTypeDefinitionTransport
-import Mettapedia.Languages.HOLLight.ModelAssignmentSupport
-import Mettapedia.Languages.HOLLight.ModelInstanceCoherence
-import Mettapedia.Languages.HOLLight.ConstantHistoryInstanceCoherence
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionFamily
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionModels
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionSupport
-import Mettapedia.Languages.HOLLight.ConstantHistoryExpandedTypes
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
-import Mettapedia.Languages.HOLLight.MixedDefinitionHistory
-import Mettapedia.Languages.HOLLight.DefinitionSchemaSubstitution
-import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
+module
+
+public import Mettapedia.Languages.HOLLight.SealedInference
+public import Mettapedia.Languages.HOLLight.ArgumentNamingMachine
+public import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
+public import Mettapedia.Languages.HOLLight.QuantifierArgumentProgram
+public import Mettapedia.Languages.HOLLight.MixedDefinitionModelFamily
+public import Mettapedia.Languages.HOLLight.MixedTypeDefinitionModels
+public import Mettapedia.Languages.HOLLight.MixedTypeDefinitionExtensions
+public import Mettapedia.Languages.HOLLight.MixedDefinitionModels
+public import Mettapedia.Languages.HOLLight.QuantifierEmission
+public import Mettapedia.Languages.HOLLight.SourceProfile
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaClosure
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaInstances
+public import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mettapedia.Languages.HOLLight.DefinitionAdapters
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.HOLLight.HOLRDeliveries
+public import Mettapedia.Languages.HOLLight.RuleModulePrimitives
+public import Mettapedia.Languages.HOLLight.RuleModuleComparisonLaws
+public import Mettapedia.Languages.HOLLight.RuleModuleInterning
+public import Mettapedia.Languages.HOLLight.RuleModuleComponents
+public import Mettapedia.Languages.HOLLight.RuleModuleReader
+public import Mettapedia.Languages.HOLLight.RuleModuleHandles
+public import Mettapedia.Languages.HOLLight.RuleModuleFeed
+public import Mettapedia.Languages.HOLLight.RuleModuleCaches
+public import Mettapedia.Languages.HOLLight.IncrementalExecution
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
+public import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Validation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Multifunctor
+public import Mettapedia.Languages.HOLLight.FirstOrder.PortableKernel
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
+public import Mettapedia.Languages.HOLLight.ChronologicalDriver
+public import Mettapedia.Languages.HOLLight.ChronologicalDriverCorrectness
+public import Mettapedia.Languages.HOLLight.ChronologicalTaskEncoding
+public import Mettapedia.Languages.HOLLight.ChronologicalInsertion
+public import Mettapedia.Languages.HOLLight.EmittedCertificateInsertion
+public import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
+public import Mettapedia.Languages.HOLLight.SavedRootInsertion
+public import Mettapedia.Languages.HOLLight.EncodedTableInsertion
+public import Mettapedia.Languages.HOLLight.ChronologicalBlockCorrespondence
+public import Mettapedia.Languages.HOLLight.EffectiveEvidenceHosting
+public import Mettapedia.Languages.HOLLight.EffectiveEvidenceCompilation
+public import Mettapedia.Languages.HOLLight.EffectiveKernelSearchBridge
+public import Mettapedia.Languages.HOLLight.CheckingDiscipline
+public import Mettapedia.Languages.HOLLight.KernelAtlas
+public import Mettapedia.Languages.HOLLight.ChronologicalTaskExecution
+public import Mettapedia.Languages.HOLLight.ReturnedRootPrefixExtraction
+public import Mettapedia.Languages.HOLLight.DynamicModusPonensRelocation
+public import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
+public import Mettapedia.Languages.HOLLight.EmittedCertificateInsertionProgram
+public import Mettapedia.Languages.HOLLight.SavedRootInsertionProgram
+public import Mettapedia.Languages.HOLLight.EncodedTableInsertionProgram
+public import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertionProgram
+public import Mettapedia.Languages.HOLLight.InferenceCompilerControls
+public import Mettapedia.Languages.HOLLight.InferenceCompilerSize
+public import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
+public import Mettapedia.Languages.HOLLight.ArgumentRenderingMachine
+public import Mettapedia.Languages.HOLLight.AdmittedArgumentRendering
+public import Mettapedia.Languages.HOLLight.AdmittedArgumentProgram
+public import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
+public import Mettapedia.Languages.HOLLight.ArgumentVectorProgram
+public import Mettapedia.Languages.HOLLight.ArgumentListRendering
+public import Mettapedia.Languages.HOLLight.ArgumentListProgram
+public import Mettapedia.Languages.HOLLight.RuleArgumentRendering
+public import Mettapedia.Languages.HOLLight.RuleArgumentProgram
+public import Mettapedia.Languages.HOLLight.RuleArgumentRetentionProgram
+public import Mettapedia.Languages.HOLLight.MM0Meaning
+public import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
+public import Mettapedia.Languages.HOLLight.SourceTypeDefinitionTransport
+public import Mettapedia.Languages.HOLLight.ModelAssignmentSupport
+public import Mettapedia.Languages.HOLLight.ModelInstanceCoherence
+public import Mettapedia.Languages.HOLLight.ConstantHistoryInstanceCoherence
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionFamily
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionModels
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionSupport
+public import Mettapedia.Languages.HOLLight.ConstantHistoryExpandedTypes
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
+public import Mettapedia.Languages.HOLLight.MixedDefinitionHistory
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaSubstitution
+public import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
 /-!
 # HOL Light: kernel, theories, replay and inference-presentation hosting
 
@@ -130,3 +132,5 @@ saved proofs and polynomial certificate-size bounds. Its declared translation
 clock is distinct from the execution-backed realizations formalized in
 `GSLT.LanguageDef.ProofSystemExecution`.
 -/
+
+@[expose] public section

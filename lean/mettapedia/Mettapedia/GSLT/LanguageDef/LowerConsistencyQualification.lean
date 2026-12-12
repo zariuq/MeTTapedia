@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.OSLF.Framework.InitialityConsistencySeparation
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.OSLF.Framework.InitialityConsistencySeparation
 
 /-!
 # Model qualification implies lower-level consistency
@@ -18,6 +20,9 @@ alone does not.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKLowerConsistencyQualification`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKLowerConsistencyQualification`; it is now `Mettapedia.GSLT.LanguageDef.LowerConsistencyQualification`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

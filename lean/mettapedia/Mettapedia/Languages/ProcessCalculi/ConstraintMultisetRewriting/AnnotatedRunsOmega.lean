@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FairFiringRuns
 
 /-!
 # ω-runs of the candidate step, and fairness
@@ -24,6 +26,8 @@ closure. Here the candidate step is such a system.
   every finite prefix of it extends to a strongly fair ω-run
   (`OmegaControls.taker_extends_fairly`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

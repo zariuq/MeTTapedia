@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
-import Mettapedia.GSLT.Causality.ResourceInstancePermission
+module
+
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
+public import Mettapedia.GSLT.Causality.ResourceInstancePermission
 
 /-!
 # Swarms sharing physical space
@@ -14,6 +16,8 @@ The presentation reuses resource interactions, permissions and occurrence
 paths. Independent moves commute at their endpoint while retaining different
 orders. Safety does not imply that a desired rearrangement is reachable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

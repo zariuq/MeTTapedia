@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Representation
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Representation
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # Typed binder lookup in the authored HOL Light library
@@ -9,6 +11,9 @@ the shared HOL positional elaboration. Typed names are reflected through
 the admitted context, so equal spellings at distinct types remain distinct.
 The source context and the initial positional offset are both retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

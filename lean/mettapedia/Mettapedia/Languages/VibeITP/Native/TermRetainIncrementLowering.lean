@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsStrictBinaryComposition
-import Mettapedia.Languages.VibeITP.Native.TermRetainReadLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStrictBinaryComposition
+public import Mettapedia.Languages.VibeITP.Native.TermRetainReadLowering
 
 /-!
 # Admitted term-retain increment through shared arithmetic
@@ -8,6 +10,9 @@ The actual count read and literal operand instantiate generic strict-binary
 composition. The result includes upstream's unsigned wraparound behavior.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.VibeITP.Native.TermRetainIncrementLowering
@@ -15,10 +20,10 @@ namespace Mettapedia.Languages.VibeITP.Native.TermRetainIncrementLowering
 open Mettapedia.GSLT.LanguageDef
 open NativeOps NativeWord64 HeapCells
 
-private abbrev interface := NativeOpsSourceGuestSnapshot.expectedInterface
-private abbrev reference : Expr := .variable "t"
-private abbrev count : Expr := .field reference "rc"
-private abbrev increment : Expr := .binary (.word .add) count (.word 1)
+abbrev interface := NativeOpsSourceGuestSnapshot.expectedInterface
+abbrev reference : Expr := .variable "t"
+abbrev count : Expr := .field reference "rc"
+abbrev increment : Expr := .binary (.word .add) count (.word 1)
 
 theorem increment_child_laws {SourceWorld TargetWorld : Type}
     (worldRelated : SourceWorld → TargetWorld → Prop)

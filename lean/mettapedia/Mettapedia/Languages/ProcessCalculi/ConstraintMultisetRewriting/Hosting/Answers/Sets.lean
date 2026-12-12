@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
 
 /-!
-# The answers read from the step alone: the set of answers, not the bag
+# The answers read from the step's relation: the set of answers, not the bag
 
 The run theorems match a configuration of the source by a **frontier**: one represented state for each
 live alternative, so the frontier's multiplicities are those of the source's live alternatives
@@ -18,11 +20,17 @@ start and nothing else, is the **set** of answers:
   theorems use (each equation scoped, with its own site and binder sites distinct; the query scoped
   from its site, with distinct sites).
 
-That the bag is not determined by the step is the exhibit in `Answers.SameStart`: two programs with
-the same rules and the same start state have different bags (`Answers.SameStart.bags_differ`). The
-exhibit in `Answers.Bags` is weaker: its two programs have one translation and different start states,
-and the larger bag is read off one reachable state counted twice.
+`stepAnswers` reads the relation `Fires`, which does not see multiplicities
+(`fires_iff_of_support`). That the bag is not determined by the relation is the exhibit in
+`Answers.SameStart`: two programs with the same set of rules and the same start state have different
+bags (`Answers.SameStart.bags_differ`); their translations are different bags of rules
+(`Answers.SameStart.counts_differ`). The exhibit in `Answers.Bags` is weaker: its two programs have
+one set of rules and different start states, and the larger bag is read off one reachable state
+counted twice. The bag of answers read off the step's firings counted per site is in
+`Alternatives.SiteClasses`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

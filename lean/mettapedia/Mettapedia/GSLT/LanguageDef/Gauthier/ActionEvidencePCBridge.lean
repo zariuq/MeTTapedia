@@ -14,8 +14,13 @@ the same legal support; this is an information-parity result, not an efficacy
 claim.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.AlignmentEvidence
-import Mettapedia.PLN.Bridges.PredictiveCoding.CategoricalEvidenceRegisterBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.AlignmentEvidence
+public import Mettapedia.PLN.Bridges.PredictiveCoding.CategoricalEvidenceRegisterBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierActionEvidencePCBridge
 

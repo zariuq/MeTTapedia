@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Membership in ordered reflective sink batches
@@ -7,6 +9,9 @@ For a fixed atom, a staged sink retains its current membership, sets it, or
 clears it. Authored order composes these updates. Head and tail use the
 selected extrema of the actual staged support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

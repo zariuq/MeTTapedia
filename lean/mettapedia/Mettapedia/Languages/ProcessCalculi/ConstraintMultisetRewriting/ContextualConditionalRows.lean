@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualViewNaturality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualViewNaturality
 
 /-!
 # Stored values with latent equations in the same private frame
@@ -11,6 +13,8 @@ opens the value and equations with one assignment. Ordinary stored rows are
 the empty-equation fragment. Equations may live under different object
 binders; their observation contexts and sorts remain explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

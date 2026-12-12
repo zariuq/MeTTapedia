@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Metaphysics.FiniteShadowSafety
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mettapedia.Logic.Metaphysics.FiniteShadowSafety
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! # Equal long-run shares leave every finite allocation open
 
@@ -9,6 +11,8 @@ of slots tends to zero. Every prescribed finite history, followed by either
 next allocation, can satisfy this objective. The proof appends a strictly
 alternating tail. Finite protection against neglect is a separate condition.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Ethics.AsymptoticChoice
 open Mettapedia.Logic.Metaphysics.Ultrainfinite

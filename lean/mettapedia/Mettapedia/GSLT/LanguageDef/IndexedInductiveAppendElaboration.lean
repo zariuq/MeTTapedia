@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveCaseElaboration
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveCaseElaboration
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+import all Init.Prelude
 
 /-!
 # Scoped append clauses compiled against the admitted vector inventory
@@ -19,6 +22,9 @@ The authored source interface carries a noncomputable natural interpretation;
 this concrete comparison is kernel-evaluated theory. Executable source
 reification must be connected separately rather than inferred from it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

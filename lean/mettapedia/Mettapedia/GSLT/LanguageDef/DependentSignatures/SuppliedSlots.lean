@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.InferredRootPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.InferredRootPrograms
 
 /-! # Offered values for one-sided dependent rules
 
@@ -8,11 +10,14 @@ this an executable source of proposals, including for one-sided equations.
 Validation of dependent argument types remains the receipt checker's job.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.SuppliedSlots
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
-private def vectors {X : Type*} : (n : Nat) → (Fin n → List X) → List (Fin n → X)
+def vectors {X : Type*} : (n : Nat) → (Fin n → List X) → List (Fin n → X)
   | 0, _ => [Fin.elim0]
   | n+1, options => (options 0).flatMap fun x =>
     (vectors n (fun i => options i.succ)).map (fun rest => Fin.cases x rest)
@@ -37,7 +42,7 @@ private theorem mem_vectors {X : Type*} (n : Nat) (options : Fin n → List X) (
 
 variable {H : Type} [DecidableEq H] {n m : Nat}
 
-private def options (p : Tm H n) (source : Tm H m) (offers : Fin n → List (Tm H m)) (i : Fin n) :
+def options (p : Tm H n) (source : Tm H m) (offers : Fin n → List (Tm H m)) (i : Fin n) :
     List (Tm H m) :=
   if AlgebraicSchema.variableMultiplicity i p = 0 then offers i else (Matching.values i p source).head?.toList
 

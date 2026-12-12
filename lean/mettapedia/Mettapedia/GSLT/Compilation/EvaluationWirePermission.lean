@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireTraces
-import Mettapedia.GSLT.Control.EvaluationObservationControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireTraces
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Batteries.Tactic.OpenPrivate
+public meta import Mettapedia.GSLT.Compilation.EvaluationWirePaths
+public meta import Mettapedia.GSLT.Compilation.EvaluationWireFiring
 
 /-! # The constructor must survive entry into a shared argument list
 
@@ -10,6 +14,9 @@ allow the descent into their list field. Once there, a policy that sees
 only the current node and its children has lost the constructor. An
 observer of the chosen operand separates these two behaviours.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
@@ -19,7 +26,6 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open RulePositions (Policy probe ContextStep context_exact)
 open EvaluationMetagraphValues (tag)
 open Control.AuthoredEvaluation (Machine)
-open private form text from Mettapedia.GSLT.Compilation.EvaluationWirePaths
 
 /-- Permission to reach some operand of either constructor is permission
 to enter its list. Below that point the two probes are identical at all
@@ -42,17 +48,20 @@ namespace OppositeOrders
 open scoped LanguageDef.ModuleSource.Commands LanguageDef.ModuleSource.ComputedViews
 #module_file "../../../../../metta/gslt/examples/evaluation/PortOrders.module"
 
-private def lang : LanguageDef := module_language_view% PortOrders.language.toOption
-open private model from Mettapedia.GSLT.Control.EvaluationObservationControls
-private def order : Control.AuthoredEvaluation.Spec :=
+protected def lang : LanguageDef := module_language_view% PortOrders.language.toOption
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.OppositeOrders (lang)
+open Mettapedia.GSLT.Control.AuthoredEvaluation (model)
+protected def order : Control.AuthoredEvaluation.Spec :=
   ⟨["Done"],[⟨"LeftFirst",[0,1]⟩,⟨"RightFirst",[1,0]⟩]⟩
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.OppositeOrders (order)
 def machine : Machine := model lang order (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 def work := Pattern.apply "Work" []
 def done_ := Pattern.apply "Done" []
 def two (head : String) := Pattern.apply head [work,work]
 
-private def destinations (head : String) (p : Path) :=
+protected def destinations (head : String) (p : Path) :=
   (results machine RelationEnv.empty (wire (two head)) p).map (fun ans => readWire ans.2)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.OppositeOrders (destinations)
 
 #guard destinations "LeftFirst" [0] = [some (.apply "LeftFirst" [done_,work])]
 #guard destinations "LeftFirst" [1] = []

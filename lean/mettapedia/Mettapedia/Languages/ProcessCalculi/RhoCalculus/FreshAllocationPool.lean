@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-! # Finite-pool allocation for the authored restriction rule
 
@@ -8,6 +10,9 @@ each eligible handle once; the sampling law chooses uniformly among
 those handles. At exhaustion the allocation relation returns no tuple.
 An allocated handle is reserved before the next draw.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

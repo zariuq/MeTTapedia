@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexSemantics
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexSemantics
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Canonical prenex FOF LanguageDef
@@ -21,6 +23,9 @@ defined in a separate transformation language; this carrier contains no
 evaluation policy, equation, or rewrite.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
@@ -33,7 +38,7 @@ open Mettapedia.GSLT.LanguageDef.TptpFofPrenexSemantics
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category

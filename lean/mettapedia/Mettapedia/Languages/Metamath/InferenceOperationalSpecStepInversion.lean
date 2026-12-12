@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
+module
+
+public import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
 
 /-!
 # Exact inversion of singleton Metamath operational steps
@@ -13,6 +15,9 @@ This is inversion internal to `Metamath.Spec.ProofValidFrom`.  In particular,
 the assertion equivalence does not reify an arbitrary operational frame,
 substitution, or expression into the projected generated calculus.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceOperationalSpecStepInversion
 

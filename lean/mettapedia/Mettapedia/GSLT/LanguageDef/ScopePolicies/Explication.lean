@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explicit
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explicit
 
 /-!
 # Writing out what the query-wide policy and lexical fresh inferred
@@ -20,6 +22,8 @@ import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explicit
   whose rule-M elaboration and whose explicit form differ in the order of one
   own list, and in nothing else.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

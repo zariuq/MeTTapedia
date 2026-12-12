@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedIndexedEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentSpecifications
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedForgetSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedIndexedEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentSpecifications
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedForgetSubstitution
 
 /-!
 # Generated terms for independently supplied compiler specifications
@@ -11,6 +13,9 @@ map with the actual receipt's forgetful substitution. Its native output is
 the same whole target certificate as universal sum elimination, at every
 represented observation world and along every future contextual arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.OrderedDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.OrderedDispatch
 
 /-!
 # Ordered-dispatch controls
@@ -9,17 +11,19 @@ failure/exhaustion. They do not assert concrete MeTTa execution or the
 left-linear profile of an arbitrary source pattern.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations.OrderedDispatch.Controls
 
-private def equation (name head : String) (parameters : List Term) (body : Term) : Equation :=
+def equation (name head : String) (parameters : List Term) (body : Term) : Equation :=
   { name, head, params := parameters, body }
 
-private def specific : Equation := equation "specific" "choose" [.sym "a"] (.sym "specific-answer")
-private def wildcard : Equation := equation "wildcard" "choose" [.var "x"] (.sym "fallback-answer")
-private def overlap : Program := [specific, wildcard]
-private def pureHost : Host := { primitive := fun _ _ => .unhandled }
+def specific : Equation := equation "specific" "choose" [.sym "a"] (.sym "specific-answer")
+def wildcard : Equation := equation "wildcard" "choose" [.var "x"] (.sym "fallback-answer")
+def overlap : Program := [specific, wildcard]
+def pureHost : Host := { primitive := fun _ _ => .unhandled }
 
 theorem overlapping_patterns_select_first :
     (selectCase (compileHead overlap "choose") [.sym "a"]).map (fun hit => hit.1.sourceIndex) =
@@ -49,7 +53,7 @@ theorem foreign_head_does_not_renumber_occurrences :
     (compileHead [specific, equation "foreign" "other" [] (.sym "other-answer"), wildcard]
       "choose").map (·.sourceIndex) = [0, 2] := rfl
 
-private def allArities : Program :=
+def allArities : Program :=
   [equation "zero" "arity" [] (.sym "zero-answer"),
    equation "one" "arity" [.var "x"] (.sym "one-answer"),
    equation "two" "arity" [.var "x", .var "y"] (.sym "two-answer")]
@@ -72,10 +76,10 @@ theorem declared_unmatched_pattern_refuses :
     dispatchCaseWith (eval [specific] pureHost 1) (compileHead [specific] "choose") [.sym "b"] =
       .failure := rfl
 
-private def faultHost : Host :=
+def faultHost : Host :=
   { primitive := fun head _ => if head = "faulting-primitive" then .fault else .unhandled }
 
-private def failing : Equation :=
+def failing : Equation :=
   equation "first-fails" "choose" [.sym "a"] (.expr [.sym "faulting-primitive"])
 
 theorem selected_primitive_failure_is_not_rescued :
@@ -86,9 +90,9 @@ theorem later_body_would_succeed_after_failure :
     dispatchCaseWith (eval [failing, wildcard] faultHost 2)
       (compileHead [wildcard] "choose") [.sym "a"] = .value (.sym "fallback-answer") := rfl
 
-private def demanding : Equation :=
+def demanding : Equation :=
   equation "first-needs-more-fuel" "choose" [.sym "a"] (.expr [.sym "helper"])
-private def helper : Equation := equation "helper" "helper" [] (.sym "helper-answer")
+def helper : Equation := equation "helper" "helper" [] (.sym "helper-answer")
 
 theorem selected_body_exhaustion_is_not_rescued :
     dispatchCaseWith (eval [demanding, wildcard, helper] pureHost 1)

@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllTypedMaps
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllTypedMaps
+
+@[expose] public section
 
 /-!
 # Local typed computation of the All evidence maps
@@ -536,3 +540,5 @@ theorem forward_cons_function_control : Equal rules AllComputation.Cons.context
 #print axioms forward_unknown_cons_control
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllMapComputation
+
+end

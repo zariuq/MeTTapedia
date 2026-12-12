@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRun
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRun
 
 /-!
 # Checked function frontiers and their complete source answer prefixes
@@ -9,6 +11,9 @@ clause scan. Duplicate equations remain distinct source occurrences.
 This slice covers variable formal recipes; constructor recipes are not
 silently admitted by this check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -115,9 +120,9 @@ theorem checked_ground_function_run {Context : Type} (program : SpaceSemantics.P
 
 namespace Controls
 
-private def declaration (name : String) (body : Atom) : SpaceSemantics.Equation := ⟨"keep", [.var name], body⟩
-private def first : SpaceSemantics.Equation := declaration "x" (.var "x")
-private def second : SpaceSemantics.Equation := declaration "other" (.var "other")
+def declaration (name : String) (body : Atom) : SpaceSemantics.Equation := ⟨"keep", [.var name], body⟩
+def first : SpaceSemantics.Equation := declaration "x" (.var "x")
+def second : SpaceSemantics.Equation := declaration "other" (.var "other")
 
 theorem duplicate_equations_are_checked_not_erased :
     checksHead {equations := [first, first, second], declarations := []} "keep" 0 2 = true := by decide +kernel

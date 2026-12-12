@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
+public import Mettapedia.Logic.Relation.Normalization
 
 /-! # Critical overlaps of literal rules at permitted parts
 For finite ground rules on immutable ordered constructors, every interfering
@@ -7,6 +9,9 @@ pair is already visible at the left side of one rule. Another rule may
 match there or anywhere the constructor's replacement map allows below it.
 The other local peaks are siblings or lifts of smaller peaks. This does
 not hold for a sibling-sensitive guard or an observable shared-node update. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedCriticalPairs
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open KolmogorovComplexity (BinString)

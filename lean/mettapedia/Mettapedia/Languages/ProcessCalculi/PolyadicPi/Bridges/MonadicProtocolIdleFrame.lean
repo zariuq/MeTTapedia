@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectObservations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectObservations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
 
 /-!
 # Ordinary occurrences beside offered and pending tuple sessions
@@ -12,6 +14,9 @@ arity. Its target head is the actual unary lowering, and its source arity
 and persistence remain available for selecting a real source communication.
 Guard bodies are retained unchanged and are opaque to active observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

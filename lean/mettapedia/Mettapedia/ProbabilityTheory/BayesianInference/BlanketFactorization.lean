@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.MarkovBlanket
-import Mettapedia.ProbabilityTheory.FiniteLumpability
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.MarkovBlanket
+public import Mettapedia.ProbabilityTheory.FiniteLumpability
 
 /-!
 # Factorized statistical interfaces and their temporal boundary
@@ -12,6 +14,8 @@ independence theorem is inherited from the finite factorization theorem.
 Temporal sufficiency is a further kernel condition: the control demonstrates
 two equal current views with different future views.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference.FiniteMarkovBlanket
 

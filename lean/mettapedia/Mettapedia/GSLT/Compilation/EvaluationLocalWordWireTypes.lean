@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReplySoundness
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReplySoundness
 
 /-! # Physical types of substitution registers
 
@@ -7,6 +9,9 @@ binder display. A checked pattern has exactly the type requirements of its
 variable occurrences, under every assignment. This works in both directions:
 a read supplies those requirements and they license a write.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.WireTypes
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -134,11 +139,11 @@ def put : (ty : Ty) → Value ty → Atom
   | .pair a b => fun v => form "," [put a v.1,put b v.2]
   | .triple a b c => fun v => form "," [put a v.1,put b v.2.1,put c v.2.2]
 
-private def Tuple : List Ty → Type
+def Tuple : List Ty → Type
   | [] => Unit
   | t :: ts => Value t × Tuple ts
 
-private def pack : (ts : List Ty) → Tuple ts → List Atom
+def pack : (ts : List Ty) → Tuple ts → List Atom
   | [],_ => []
   | t :: ts,v => put t v.1 :: pack ts v.2
 

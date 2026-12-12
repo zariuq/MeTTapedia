@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingMemory
 
 /-!
 # A fetched finite-tree binding step
@@ -8,6 +10,9 @@ graph, trail entry, and new agenda are staged in that order.
 After the last stage the native block re-enters dispatch with
 exactly the working state of the packed finite unifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

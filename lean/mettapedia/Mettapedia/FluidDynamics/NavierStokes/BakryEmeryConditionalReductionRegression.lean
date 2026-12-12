@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.BakryEmeryConditionalReduction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.BakryEmeryConditionalReduction
 
 /-!
 # Regression checks for the abstract Bakry-Emery conditional reduction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.CanonicalGrammar
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Typing
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalGrammar
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Typing
 
 /-!
 # Morphisms of canonical terms, admitted as deterministic equations
@@ -22,6 +24,8 @@ sort (`morphism_returns`), for the canonical value of every derivation
 (`canon_returns`).  The last section carries this through for a recursive
 morphism on a checked grammar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

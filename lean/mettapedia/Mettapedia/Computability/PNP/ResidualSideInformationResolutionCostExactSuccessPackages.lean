@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
 
 /-!
 # Residual side-information resolution cost: exact-success packages
 
 Exact-success hypotheses repackaged as full residual-resolution budget and supported obstruction data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

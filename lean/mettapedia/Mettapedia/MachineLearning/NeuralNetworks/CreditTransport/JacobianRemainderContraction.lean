@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LocalAmortizedInitialization
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LocalAmortizedInitialization
 
 /-!
 # Jacobian-remainder contraction for nonlinear credit solvers
@@ -11,6 +13,8 @@ budget from a differentiable remainder whose Jacobian is Lipschitz away from a
 zero-Jacobian expansion point.  In both cases the sum of the linear and
 nonlinear factors must remain strictly below one on the declared ball.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

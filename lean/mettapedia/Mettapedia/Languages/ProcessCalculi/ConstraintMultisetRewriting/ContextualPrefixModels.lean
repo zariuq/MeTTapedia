@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
 
 /-!
 # Adding unused contextual declarations conservatively extends prefix models
@@ -9,6 +11,8 @@ from their future events. A source model lifts by the existing capture
 transport; inclusion reflects equality without an inverse for off-image
 operators or an inhabitant at every sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

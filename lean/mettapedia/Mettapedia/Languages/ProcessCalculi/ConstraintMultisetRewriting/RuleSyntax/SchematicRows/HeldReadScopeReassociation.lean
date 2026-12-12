@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
 
 /-!
 # Reassociating actual joint freshness across a datum activation
@@ -13,6 +15,8 @@ The identity-extension firing below is a scope probe, not an admitted runtime
 step: its empty resource selection is not claimed to fit the rule's body.
 The conclusions use the existing Core freshness judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,9 +54,9 @@ theorem datum_fresh (source : RuleSyntax.State Tm O) (extension : E.Ext source.f
 abbrev identityExtensions : Extensions.{uO, uH, 0} Hom := Extensions.identity X
 
 def scopeFiring {U : Type uLater} (member : Member O E P extension) :
-    RuleSyntax.Firing U (identityExtensions X) (Set.univ : Program Tm) (E.target extension) where
+    RuleSyntax.Firing U (identityExtensions X) (Program.ofSet Set.univ : Program Tm) (E.target extension) where
   rule := member.rule
-  member := Set.mem_univ _
+  occurrence := Program.ofSetOccurrence (Set.mem_univ _)
   ext := PUnit.unit
   opening := member.opening
   selection := ⟨[], [], []⟩

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeSearch
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeSearch
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
 
 /-!
 # HE consumers of a symbolic subtype search
@@ -10,6 +12,9 @@ A cast can stop at the first compatible offered type before either of
 those exhaustive outcomes. An unfinished proof observation is not an HE
 diagnostic or a completed negative type query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchSafety
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSubtermSafety
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedMatchSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchSafety
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSubtermSafety
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedMatchSafety
 
 /-!
 # Schema-derived executable authority
@@ -12,6 +14,9 @@ inventory is then too strong: the directive's schema is fixed, while its data
 is deliberately dynamic.  This module separates fixed executable structure
 from values inherited through a substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

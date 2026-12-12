@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Mode-outbox keys: strictly increasing, whatever the clock does
@@ -23,6 +25,8 @@ two requests read the same nanosecond, or when the clock steps back.
 This is an abstract contract, not a refinement proof of
 `channels/telegram_control_io.metta` or `durable_telegram.Channel.key`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

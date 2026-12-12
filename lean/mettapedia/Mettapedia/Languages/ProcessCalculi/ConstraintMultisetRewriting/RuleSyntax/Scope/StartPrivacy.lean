@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.HidingFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.HidingFirstOrder
 
 /-!
 # Privacy at the start suffices: success persists for every positive run
@@ -25,6 +27,8 @@ request's run opens (so that run is not private, `CompositionControls.opened_not
 still persists, because only the start must be private. The shared-unknown control
 (`CompositionControls.shared_success_unreachable`) shows that privacy at the start is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

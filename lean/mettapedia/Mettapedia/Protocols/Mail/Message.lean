@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Nodup
-import Mathlib.Logic.Relation
-import Mathlib.Order.WellFounded
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.WellFounded
 
 /-!
 # Mail messages and threads (RFC 5322)
@@ -19,6 +21,8 @@ and no reply chain loops. Uniqueness within a log is an explicit hypothesis
 here, since a log may receive the same message twice; deduplication is the
 mailbox's job (`Mail.Mailbox`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Mail
 

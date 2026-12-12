@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveRowMatching
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveRowMatching
 
 /-!
 # Sequential row binding and conjunctive provenance
@@ -10,6 +12,8 @@ This is the composition edge between source-style nested matches and the
 variable-at-a-time join semantics; it does not erase unused-variable or
 finite-domain obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

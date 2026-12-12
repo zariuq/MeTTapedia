@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInstTypeLicensing
 
 /-! Positive and refusal controls for native schema matching and generated
 constant occurrences under simultaneous type instantiation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchInstanceControls
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeSignature HOLNativeInference
 

@@ -12,8 +12,13 @@ Main exports:
   SpinedRepresentativeProductActivation.activeResourceStackAgrees,
   SpinedActiveProductRelates.afterCutThroughResourceStack
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceContextBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceContextBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologProductResourceTransitionBridge
 

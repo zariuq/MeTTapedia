@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsText
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Corpus
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsText
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Corpus
+import all Init.Prelude
 
 /-! # Authored binding operations and their scope and typing controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -17,14 +23,14 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 def tabulate := contextual_operations%
   "Operations { Tabulate (n : Nat, body : [i : Fin n] Nat) : Vec Nat n; }"
 
-private def globals : Scope Unit 0 := fun x =>
+def globals : Scope Unit 0 := fun x =>
   if x ∈ ["Nat", "Fin", "Vec"] then some (.const (.mkSimple x)) else none
 
-private def typesOf (ops : List Operation) : Option (List (String × Tm Unit 0)) :=
+def typesOf (ops : List Operation) : Option (List (String × Tm Unit 0)) :=
   (profiles globals (fun _ _ => none) Lean.Name.mkSimple [] ops).map fun rows =>
     rows.map fun (name, profile) => (name, profile.type)
 
-private def c {n : Nat} (name : String) : Tm Unit n := .const (.mkSimple name)
+def c {n : Nat} (name : String) : Tm Unit n := .const (.mkSimple name)
 
 /-- The length parameter is bound in the slot domain and remains the
 length of the result vector after the slot's local index is discharged. -/

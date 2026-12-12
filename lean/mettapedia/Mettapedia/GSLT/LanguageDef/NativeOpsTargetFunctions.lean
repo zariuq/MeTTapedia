@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
-import Mettapedia.GSLT.LanguageDef.NativeOpsInvocationState
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
+public import Mettapedia.GSLT.LanguageDef.NativeOpsInvocationState
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
 
 /-!
 # Native bodies and ordered invocation certificates
@@ -12,6 +14,8 @@ External leaves are checked against their individual admitted ABI contract.
 No source evaluator defines target validation, and no numerical execution
 bound is introduced by these finite witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

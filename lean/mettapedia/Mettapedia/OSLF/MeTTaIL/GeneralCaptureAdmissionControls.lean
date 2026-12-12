@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
 
 /-!
 # Capture and sort rejection in an admitted binding language
@@ -8,6 +10,9 @@ The typed binder admits a closed body capture with an empty input spine.
 Its own bound variable cannot escape through that same capture. Independent
 sort checks reject a well-scoped Name value at a Term metavariable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

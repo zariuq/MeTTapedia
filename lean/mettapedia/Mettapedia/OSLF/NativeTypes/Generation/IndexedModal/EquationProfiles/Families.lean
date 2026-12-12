@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Frontier
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Frontier
 
 /-!
 # Finite response families over certified equation profiles
@@ -13,6 +15,9 @@ This operational companion does not infer source reconstruction, focus
 admission, or the vocabulary of a generated former. Those obligations remain
 with its caller, including the existing `FocusQuery` interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

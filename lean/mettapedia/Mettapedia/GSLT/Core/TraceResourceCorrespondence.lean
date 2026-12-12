@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ResourceAwareControl
+module
+
+public import Mettapedia.GSLT.Core.ResourceAwareControl
 
 /-!
 # Total additive trace grades as exact resource demand
@@ -12,6 +14,8 @@ The correspondence constructs an exact purse only when the source account is
 explicitly supplied as that demand.  Merely reading a trace grade does not mint
 such a source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

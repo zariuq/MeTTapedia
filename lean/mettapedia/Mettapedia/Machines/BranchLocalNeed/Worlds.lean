@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Data.Finset.Union
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Data.Finset.Union
 
 /-!
 # Finite causal configurations for dependency-sensitive publication
@@ -26,6 +28,8 @@ Functionality is exactly conflict-freedom for that relation.  This fragment does
 not claim to model effects, allocation, or all native cell-state transitions;
 those become event labels and causal/conflict laws in an instantiated basis.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedWorlds
 
@@ -511,11 +515,11 @@ def conflict (a b : Event) : Prop :=
 
 def branchEvents (event : Event) : Finset Event := {.firstWrite, .secondWrite, event}
 
-private theorem branch_closed (event : Event) : basis.Closed (branchEvents event) := by
+theorem branch_closed (event : Event) : basis.Closed (branchEvents event) := by
   cases event <;> ext other <;> cases other <;>
     simp [FiniteCausalBasis.close, basis, branchEvents]
 
-private theorem branch_consistent (event : Event) : ConflictFree conflict (branchEvents event) := by
+theorem branch_consistent (event : Event) : ConflictFree conflict (branchEvents event) := by
   intro a b inA inB
   cases event <;> cases a <;> cases b <;>
     simp [branchEvents, conflict, FiniteCausalBasis.unorderedConflict,

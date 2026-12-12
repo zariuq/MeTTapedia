@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ArrowRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ArrowRules
 
 /-!
 # The tree's driver on equations between arrow codes: first-order unification with universe levels, decided
@@ -23,6 +25,9 @@ Unlike `InFlexRigid`, no side has to be an unknown and an unknown may stand alon
 * Kept by every progress (`arrowRound_stable`); **progress by shape** (`arrowRound_ne_stuck`); **decided**
   (`arrows_decided`): at some budget and every larger one, a principal answer or a certified refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

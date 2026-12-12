@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
 /-!
 # Binary evidence adapter for OSLF semantics
@@ -44,6 +46,9 @@ algebra) structure:
 - Meredith & Stay, "Operational Semantics in Logical Form"
 - Knuth & Skilling, "Foundations of Inference" (one-way scalar fidelity)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.EvidenceSemantics
 

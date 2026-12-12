@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Data.Multiset.UnionInter
+module
+
+public import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Data.Multiset.UnionInter
 
 /-!
 # Parallel contexts do not compose least enablers
@@ -40,6 +42,8 @@ question of whether the `MinimalEnablingContext` obligation could be discharged
 for parallel contexts.  It could not, and the reason is not a missing
 construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

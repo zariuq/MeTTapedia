@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.DefinitionHistories
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DefinitionHistoryControls
-import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionHistoryErasure
-import Mettapedia.SetTheory.Profiles.MaterialDefinitionHistoryControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.DefinitionHistories
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DefinitionHistoryControls
+public import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionHistoryErasure
+public import Mettapedia.SetTheory.Profiles.MaterialDefinitionHistoryControls
 
 /-!
 # Checked definitions, conservative erasure and material meaning
@@ -37,3 +39,5 @@ installation. They do not admit arbitrary recursive equations, prove the
 general native checker correct, or choose a native foundation. Native type
 alias admission and dependency currentness have separate execution controls.
 -/
+
+@[expose] public section

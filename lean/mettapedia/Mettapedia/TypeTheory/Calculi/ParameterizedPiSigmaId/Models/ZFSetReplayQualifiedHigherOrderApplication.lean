@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
 
 /-!
 # Comparing applications of independently computed functions
@@ -10,6 +12,8 @@ actual replay assemblies of such higher-order applications on valid context
 environments. It does not normalize arbitrary accepted terms or assert global
 certificate independence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollection
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+@[expose] public section
 
 /-!
 # Functional images and future-totality controls for internal Collection
@@ -241,7 +247,7 @@ def tooLateTest : CoveredFuturePowerClassifier.StablePredicate
 theorem present_total :
     ∀ child : values.obj (world 0),
       Member (world 0) child (HostChoiceContextualSetInterpretationControls.Infinite.lateSet.val (world 0)) →
-        ∃ witness : values.obj (world 0), tooLateTest.holds ⟨world 0, (PUnit.unit, (child, witness))⟩ :=
+        ∃ witness : values.obj (world 0), tooLateTest.holds { obj := world 0, val := (PUnit.unit, (child, witness)) } :=
   fun child belongs => (HostChoiceContextualSetInterpretationControls.Infinite.late_has_no_present_member child belongs).elim
 
 theorem future_total_fails :
@@ -258,7 +264,7 @@ theorem no_all_future_collector :
         Member target child (values.map arrow
           (HostChoiceContextualSetInterpretationControls.Infinite.lateSet.val (world 0))) →
           ∃ witness : values.obj target, Member target witness (values.map arrow collection) ∧
-            tooLateTest.holds ⟨target, (PUnit.unit, (child, witness))⟩ := by
+            tooLateTest.holds { obj := target, val := (PUnit.unit, (child, witness)) } := by
   rintro ⟨_, covers⟩
   obtain ⟨_, _, law⟩ := covers (world 1) ContextualMaterialCoalgebraControls.firstAdvance (emptySet.val (world 1))
     ((futureMember_iff _ _ _).mp HostChoiceContextualSetInterpretationControls.Infinite.late_has_later_member)
@@ -267,3 +273,5 @@ theorem no_all_future_collector :
 end Infinite
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollectionControls
+
+end

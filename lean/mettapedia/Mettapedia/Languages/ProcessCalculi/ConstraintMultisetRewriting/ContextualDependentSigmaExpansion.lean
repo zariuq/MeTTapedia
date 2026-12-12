@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
 
 /-!
 # Curried expansion of a local dependent pair binder
@@ -17,6 +19,8 @@ After expansion the projections of the packed pair are typed-equal to the
 new rigid locals, so a projection argument `π₁ p`, `π₂ p` becomes a variable
 argument up to the typed equality that the scoped interpretation respects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

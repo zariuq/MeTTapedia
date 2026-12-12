@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Defunctionalized
-import Mettapedia.Machines.TIsa.Derivation.Machine
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Defunctionalized
+public import Mettapedia.Machines.TIsa.Derivation.Machine
 
 /-!
 # The abstract machine of rules with conditions
@@ -20,6 +22,9 @@ an exhausted list fails (`ask` at the end), and the newest choice point resumes 
   transitions (`step_ofConfig`), so its runs are the derived machine's runs (`steps_ofConfig`) and
   its outcome from a store is the derived evaluator's run (`machine_run_plain_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

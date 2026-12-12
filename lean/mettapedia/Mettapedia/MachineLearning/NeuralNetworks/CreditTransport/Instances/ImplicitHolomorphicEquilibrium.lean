@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.ContinuousHolomorphic
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ImplicitEquilibrium
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.ContinuousHolomorphic
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ImplicitEquilibrium
 
 /-!
 # Implicit holomorphic equilibrium branches
@@ -11,6 +13,8 @@ the branch derivative is obtained from the implicit-function theorem rather
 than assumed.  Disk-wide regularity remains an explicit additional premise for
 a finite-radius contour readout.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances
 

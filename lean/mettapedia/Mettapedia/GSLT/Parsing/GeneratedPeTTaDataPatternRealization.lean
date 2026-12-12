@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternReadback
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternExecution
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaFactMeaning
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternReadback
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternExecution
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaFactMeaning
 
 /-!
 # Checked native constructor text reaches its source value
@@ -13,6 +15,9 @@ For whole generic facts this establishes execution of the selector code
 extracted from the checked equation. Computed-let selection, fresh clause
 activation and the compiler's relational branches remain separate contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

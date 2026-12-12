@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
 
 /-!
 # Authored predicate readouts in local models
@@ -8,6 +10,9 @@ display quantifiers and ordinary proposition readouts. Image formation uses
 existential truth, with no selection of a data inhabitant. Ordered primitive
 arguments are checked against their complete mixed scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

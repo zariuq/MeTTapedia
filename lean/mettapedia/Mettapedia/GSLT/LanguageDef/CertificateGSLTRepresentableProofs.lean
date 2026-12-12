@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
-import Mettapedia.GSLT.Topos.Yoneda
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
+public import Mettapedia.GSLT.Topos.Yoneda
 
 /-!
 # Certificate proofs as representable presheaf elements
@@ -12,6 +14,9 @@ presheaves, not an identification of Prime's judgmental equality with the
 extensional internal language of the presheaf topos.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
@@ -19,7 +24,7 @@ namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 open _root_.CategoryTheory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def goalContext (definition : ValidatedCalculusLanguageDef)
+def goalContext (definition : ValidatedCalculusLanguageDef)
     (goal : Pattern) : ClassifyingContext definition := ⟨[goal]⟩
 
 /-- The represented proof at one stage is exactly a one-element derivation

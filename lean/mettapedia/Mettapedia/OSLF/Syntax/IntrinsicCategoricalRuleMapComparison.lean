@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalScopedRuleActionMaps
-import Mettapedia.OSLF.Syntax.IntrinsicRuleActionComparison
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalScopedRuleActionMaps
+public import Mettapedia.OSLF.Syntax.IntrinsicRuleActionComparison
 
 /-!
 # Authored conditional rules satisfy the categorical action-map contract
@@ -9,6 +11,9 @@ canonical presheaf target. This module compares its actual, position-indexed
 witness transport with the general categorical input and rule-action maps.
 No firing witness is replaced by mere endpoint existence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

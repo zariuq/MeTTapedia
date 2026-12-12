@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoProducerAgreement
-import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoProducerAgreement
+public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! The actual root-only compiled plan's occurrence semantics agrees with
 source Peano equation reduction. Complete receipts keep their native traces
 and histories; only their source meaning is read back here. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Native types in a higher-order signature that defines the language's relations
@@ -25,6 +27,9 @@ theory able to define them, a set theory for instance, states the native types a
 Positive and negative examples are in the instances: the membership language read in set theory
 (`SetMembershipKernel`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiring
 
 /-!
 # Decomposing identity types with one carrier
@@ -23,6 +25,9 @@ The **identity round** prepares the store, tries the identity decomposition on t
 and otherwise runs the fragment round. Every refutation is certified, every progress lowers the
 rank, and the round is eventually constant on every store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,8 +117,8 @@ def idDecomposeActive (fuel : Nat) {Γ : Context S.R} {scopeType : TypeOver Γ} 
               scope.target A with
           | none => none
           | some carrier =>
-              have lefts := id_endpoints_typed (S := S) (by rw [← leftCode]; exact active.left.typed)
-              have rights := id_endpoints_typed (S := S) (by rw [← rightCode]; exact active.right.typed)
+              have lefts := id_endpoints_typed (S := S) (show Typed S.R scope.target.raw (.id A a b) active.type.code by rw [← leftCode]; exact active.left.typed)
+              have rights := id_endpoints_typed (S := S) (show Typed S.R scope.target.raw (.id A' a' b') active.type.code by rw [← rightCode]; exact active.right.typed)
               let first : Active scope.target :=
                 ⟨carrier.val, ⟨a, by rw [carrier.property]; exact lefts.1⟩,
                   ⟨a', by rw [carrier.property, ← same]; exact rights.1⟩⟩

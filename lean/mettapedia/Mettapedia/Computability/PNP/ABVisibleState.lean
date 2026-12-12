@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.VisiblePostSwitchData
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.Computability.PNP.VisiblePostSwitchData
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # P vs NP grassroots: the reduced raw visible data domain `(a, b)`
@@ -12,6 +14,8 @@ visible bit coordinates `(a, b)`.
 The point is not to claim that the switched family truly ignores `z`. The point
 is to make that prospective factorization target explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

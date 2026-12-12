@@ -1,7 +1,9 @@
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.VisibleLayerGFInstance
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.OSLF.QuantifiedFormula2
+module
+
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.VisibleLayerGFInstance
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.OSLF.QuantifiedFormula2
 
 /-!
 # End-to-End Example: Anaphora Binding ("John walks. He sleeps.")
@@ -19,6 +21,9 @@ Working at the `GrammarState` level with explicit patterns, this complements:
 - the retired two-quantifier legacy scope study formerly carried by
   `ScopeAmbiguity.lean`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.AnaphoraBinding
 

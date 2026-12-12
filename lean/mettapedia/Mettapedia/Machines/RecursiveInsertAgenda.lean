@@ -1,7 +1,9 @@
-import Mettapedia.Logic.LP.PropositionalChainer
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.List.Perm.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Logic.LP.PropositionalChainer
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.Perm.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # A resumable agenda for recursive insert-once programs
@@ -16,6 +18,8 @@ The step bound counts agenda transitions. It is not a bound on grounding,
 index probes, evaluator instructions, or native execution time. Admission of
 a source-language region and its observations is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

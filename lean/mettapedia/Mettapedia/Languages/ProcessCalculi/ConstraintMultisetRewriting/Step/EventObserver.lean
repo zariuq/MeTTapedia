@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
 
 /-! # Observation after admission
 
@@ -8,6 +10,8 @@ the complete original path. This construction does not extend observations
 to refused preparations and does not claim erasure when observations control
 which edges are available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

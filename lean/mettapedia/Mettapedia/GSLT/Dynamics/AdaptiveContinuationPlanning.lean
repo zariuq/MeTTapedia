@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
+module
+
+public import Mettapedia.GSLT.Dynamics.CertifiedRepresentationPlanning
 
 /-!
 # Background planning at live continuation boundaries
@@ -20,6 +22,8 @@ asserted here. Declared compilation receipts are separate from source-language
 operations. This finite execution theorem does not assert scheduler fairness,
 physical resource bounds, or a speedup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

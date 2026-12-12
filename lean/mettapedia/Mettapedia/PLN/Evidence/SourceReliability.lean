@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.PLN.Evidence.EvidenceKind
+module
+
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.PLN.Evidence.EvidenceKind
 
 /-!
 # Source Reliability Model (Dawid-Skene Layer)
@@ -44,6 +46,8 @@ Key separation (Dawid & Skene 1979):
 - Colson & Cooke 2018: classical model for expert validation
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.SourceReliability
 

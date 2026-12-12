@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.LindenbaumSet
+module
+
+public import Mettapedia.Logic.HOL.LindenbaumSet
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

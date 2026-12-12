@@ -1,6 +1,8 @@
-import Mathlib.Logic.Equiv.Nat
-import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+module
+
+public import Mathlib.Logic.Equiv.Nat
+public import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 
 /-!
 # Infinite Bounded-Graph MLN Example
@@ -26,6 +28,9 @@ Negative example: if `|u| + |v| / 2 >= 1`, the present uniqueness theorem no
 longer applies; the specification may still have DLR measures, but uniqueness
 is outside the proved regime.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteBoundedGraphExample
 

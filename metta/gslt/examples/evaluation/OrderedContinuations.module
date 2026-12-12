@@ -1,0 +1,21 @@
+Module OrderedContinuations {
+  Theory Choice() {
+    Types { Term; }
+    Terms {
+      "Ok" . |- "ok" : Term;
+      "Choose" . |- "choose" : Term;
+      "Detour" . |- "detour" : Term;
+      "Grow" . |- "grow" : Term;
+    }
+    Equations {}
+    Rewrites {
+      "TakeDetour" . |- "Choose" ~> "Detour";
+      "AnswerNow" . |- "Choose" ~> "Ok";
+      "FinishDetour" . |- "Detour" ~> "Ok";
+      "KeepGrowing" . |- "Grow" ~> "Grow";
+      "AnswerGrowing" . |- "Grow" ~> "Ok";
+    }
+  }
+  Strategy Breadth for Choice { Value { Ok; } }
+  theory Choice()
+}

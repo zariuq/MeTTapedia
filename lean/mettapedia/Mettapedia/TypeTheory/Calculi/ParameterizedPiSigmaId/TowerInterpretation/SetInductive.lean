@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.IotaKnowledge
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.MappedSchemas
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.IotaKnowledge
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.MappedSchemas
 
 /-!
 # Simple inductive types in the set tower
@@ -96,6 +98,9 @@ empty type; a constructor value under a name the declaration does not have is no
 its set (`InductiveReading.foreign_not_mem`); and with one name on two constructors the
 recursion has no solution (`ZFSetInductive.sharedTag_no_recursion`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+module
+
+public import Mettapedia.Logic.HOL.DefinitionHistoryProofConservativity
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
 
 /-!
 # Definitions and retained proofs over actual cyclic material values
@@ -14,6 +16,8 @@ Constant expansion can make two assumptions the same formula while keeping
 their hypothesis occurrences distinct. This is fixed-simple-type semantics;
 it neither selects a native foundation nor admits additional set axioms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

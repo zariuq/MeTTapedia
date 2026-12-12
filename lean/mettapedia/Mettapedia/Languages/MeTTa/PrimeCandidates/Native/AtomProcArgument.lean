@@ -1,4 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
 
 /-!
 # Atom and Proc at the compiled argument boundary
@@ -13,6 +16,8 @@ ordinary observation of code, explicit activation, shared demand and unused
 arguments. No source reader or correspondence with a C evaluator is assumed.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.Native.AtomProcArgument
@@ -23,7 +28,8 @@ open Mettapedia.Machines.BranchLocalNeed.CallTimeChoice
 inductive Mode where
   | atom
   | proc
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.Native.AtomProcArgument.Mode
 
 /-- The continuation receives code or a shared suspension at index zero.
 The producer's captured environment is unchanged in both cases. -/

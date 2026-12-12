@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.TelescopeAbstractions
+import all Init.Prelude
 
 /-!
 # Explicit domains for the natural computation used by dependent append
@@ -11,6 +14,9 @@ independently typed function. Its zero/successor equations retain their exact
 root permissions. No former-injectivity or uniform annotated-admission premise
 is assumed; full dependent append annotation remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

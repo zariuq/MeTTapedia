@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: ReachableUnboundPublicAnswerWitness,
   reachable_unbound_p_q_public_answer
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerVisibilityBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundNestedCallRegression
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerVisibilityBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologUnboundNestedCallRegression
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologUnboundPublicAnswerRegression
 

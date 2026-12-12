@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersLeftmost
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersLeftmost
 
 /-!
 # Leftmost-innermost reduction on the step
@@ -24,6 +26,8 @@ complete for reductions whose redex has no match strictly inside, frozen positio
 (`leftmost_step_complete_atoms`). The step's checks cannot leave frozen positions out: whether a
 position inside the redex is frozen depends on heads the call's solutions may still choose.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallBoundary
 
 /-!
 # The mixed call: commitment and exhaustion
@@ -7,6 +9,9 @@ One mixed lookup commits an invocation which then fails and changes the
 world. Another has wrong arity and allows tuple fallback. The two cases
 differ before any argument or body is evaluated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

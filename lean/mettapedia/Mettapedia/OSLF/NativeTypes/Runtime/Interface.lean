@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Description
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Meaning
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Meaning
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

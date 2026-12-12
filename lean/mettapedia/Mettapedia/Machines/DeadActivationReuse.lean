@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Reusing a dead activation's slot vector
@@ -13,6 +15,8 @@ preserves rooted values and aliasing. Root reads, writes, captures and ordered
 publication respect that relation. Native admission must establish the root
 exclusion, argument staging, capacity and collector invariants separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

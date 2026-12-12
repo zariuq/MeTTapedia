@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AffineFixedPointAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AffineFixedPointAcceleration
 
 /-!
 # Weight averaging versus prediction averaging
@@ -22,6 +24,8 @@ generalization, finds a wide optimum, or is safe on an arbitrary nonconvex
 loss.  They identify the local structural premise behind the source's
 weight-average versus ensemble approximation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

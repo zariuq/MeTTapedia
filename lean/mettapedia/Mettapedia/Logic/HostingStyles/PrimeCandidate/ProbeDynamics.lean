@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.ProbeStatics
-import Mettapedia.Logic.HostingStyles.ReductionRank
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles.ProbeStatics
+public import Mettapedia.Logic.HostingStyles.ReductionRank
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # The reduction of the candidate presentation
@@ -32,6 +34,9 @@ six rules, for every evaluator of the premises.
   dropping, to the Need for `prime-drop (prime-quote atom)`; the two are
   apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

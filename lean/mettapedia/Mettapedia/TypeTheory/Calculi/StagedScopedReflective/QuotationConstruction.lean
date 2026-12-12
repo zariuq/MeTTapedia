@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
 
 /-!
 # Quoted templates select their own substitution stage
@@ -7,6 +9,9 @@ These controls use the existing staged syntax and its substitution action.
 They distinguish changing a runtime variable from filling a code-stage hole.
 No surface syntax, drop evaluator, or new conversion equation is selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelBindingInterpretation
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelBindingInterpretation
 
 /-!
 # Native HOL proof readback with explicit binding-rule authority
@@ -8,6 +10,9 @@ with the licensed binding interpretation. Native acceptance is checked
 independently. Every successful result contains an ordinary HOL proof and
 the exact source reading of its actual native conclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelProofReadback

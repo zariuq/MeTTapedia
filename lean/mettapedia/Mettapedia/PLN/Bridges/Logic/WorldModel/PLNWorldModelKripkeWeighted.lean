@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.MapFold
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
+module
+
+public import Mathlib.Data.Multiset.MapFold
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
 
 /-!
 # Weighted / Source-Aware Kripke WM Variant
@@ -9,6 +11,8 @@ This module adds a weighted, provenance-labeled Kripke WM state where each
 pointed model contributes an integer weight. It proves a weight-1 specialization
 bridge back to the unweighted Kripke WM semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted
 

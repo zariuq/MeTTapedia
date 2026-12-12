@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantCandidatePart1
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantCandidatePart1
 
 /-!
 # Saturated shift-kernel invariant candidate regression checks
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSatur
 Candidate/saturated-coefficient regressions for the windowed saturated
 shift-kernel invariant route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

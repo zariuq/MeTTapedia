@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
-import Mettapedia.Languages.Megalodon.PreambleDependencyRestriction
-import Mettapedia.Languages.HOLLight.SetOperationReplay
+module
+
+public import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
+public import Mettapedia.Languages.Megalodon.PreambleDependencyRestriction
+public import Mettapedia.Languages.HOLLight.SetOperationReplay
+
+@[expose] public section
 
 /-!
 # A checked Megalodon powerset proof in the common material signature
@@ -120,3 +124,5 @@ theorem native_proof_hyperset_meaning
       exact powerIntroduction_hypersets presentation)
 
 end Mettapedia.Languages.Megalodon.SetOperationProofTransport
+
+end

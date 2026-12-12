@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReadAdmissionProfiles
+module
+
+public import Mettapedia.Machines.Cursor.ReadAdmissionProfiles
 
 /-!
 # Historical and live delivery under an effectful but noninterfering client
@@ -9,6 +11,8 @@ have exactly the same observed answer list and final store. This concerns
 these retained candidates and a total state-transforming client; it is not
 an equivalence for arbitrary source continuations or changed match frontiers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

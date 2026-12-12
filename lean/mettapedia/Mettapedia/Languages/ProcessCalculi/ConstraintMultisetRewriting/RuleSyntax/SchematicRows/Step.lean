@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Selection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Regions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Selection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Regions
 
 /-!
 # A direct single-firing instance with per-datum binders
@@ -16,6 +18,8 @@ freshness scope. Shared outputs and explicit schematic closure outputs are
 distinguished by the rule syntax. Closing an arbitrary existing shared witness
 is not inferred automatically.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
-import Mettapedia.Languages.OpenTheory.CanonicalTyping
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphDemands
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
+public import Mettapedia.Languages.OpenTheory.CanonicalTyping
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphDemands
 
 /-! # Checking untrusted HOL type and term banks, directly on addresses
 
@@ -9,6 +11,9 @@ address). Repeated edges reuse that set. An abstraction checks the innermost
 requirement and decrements the outer indices. The execution stores only IDs,
 types and requirements. Tree interpretations below are proof-only.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 

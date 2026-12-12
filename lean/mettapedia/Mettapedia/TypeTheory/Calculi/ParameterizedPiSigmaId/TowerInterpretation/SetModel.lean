@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayUniverseModel
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
-import Mettapedia.SetTheory.ZFSet.OrderedPair
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayUniverseModel
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
 
 /-!
 # The set interpretation of annotated terms
@@ -36,6 +38,8 @@ function gives the empty set (`traceApp_eq_empty_of_not_mem`).
 the source of `Classical.choice` in this module; every set value built with a
 graph, a family union or a trace product depends on it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

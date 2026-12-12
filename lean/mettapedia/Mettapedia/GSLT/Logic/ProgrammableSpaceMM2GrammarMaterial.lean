@@ -1,5 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2GrammarControls
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceResumableInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2GrammarControls
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceResumableInstances
+
+public meta import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2GrammarControls
+import all Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2GrammarControls
+public meta import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceResumableInstances
+import all Mettapedia.GSLT.LanguageDef.ProgrammableSpaceResumableInstances
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Explicit BTM execution and its material continuation
@@ -230,3 +263,5 @@ theorem empty_source_has_no_continuation :
     languages policies read coding (world 3) continuation
 
 end Mettapedia.GSLT.Logic.ProgrammableSpaceMM2GrammarMaterial
+
+end

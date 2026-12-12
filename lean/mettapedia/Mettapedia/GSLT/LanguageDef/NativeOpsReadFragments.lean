@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetSwitchReturns
-import Mettapedia.GSLT.LanguageDef.NativeOpsFieldLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetSwitchReturns
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFieldLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
 
 /-!
 # Exact checked read fragments
@@ -11,6 +13,8 @@ The emitted context check follows the helper, and an index result is stored
 before that check. A non-null reference does not establish a live read.
 Undefined storage reads have no execution, independently of context faults.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalReflective
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalReflective
 
 /-!
 # The quote-drop equation as a normal form
@@ -18,6 +20,9 @@ Quote-drop steps are closed under context substitution and index lifting
 renaming of indices (`normalize_substitute_renaming`, `normalize_liftBVars`), keeps free names
 (`normalize_freeFvarNames`) and adds no name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

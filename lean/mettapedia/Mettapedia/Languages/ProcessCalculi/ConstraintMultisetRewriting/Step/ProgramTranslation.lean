@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Semantic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Semantic
 
 /-!
 # Schemas of row rewriting, and their firings on the step
@@ -33,6 +35,8 @@ made occurrence's label is the made term at its scope, an open term the store de
 The schemas are well formed (`Schema.WellFormed`): every made variable is matched by a take or read
 pattern, and there is at most one read pattern, so read selections are distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

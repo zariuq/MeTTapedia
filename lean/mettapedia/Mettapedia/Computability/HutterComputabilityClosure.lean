@@ -1,11 +1,13 @@
-import Mettapedia.Computability.HutterComputability
+module
 
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Data.Finset.Interval
-import Mathlib.Topology.Order.MonotoneConvergence
+public import Mettapedia.Computability.HutterComputability
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.Data.Finset.Interval
+public import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
 # Closure lemmas for Hutter-style lower semicomputability
@@ -28,6 +30,8 @@ The construction is the standard diagonal one:
 We prove convergence via Tannery's theorem (`tendsto_tsum_of_dominated_convergence`), viewing the
 diagonal approximants as a dominated family of series.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.Hutter
 

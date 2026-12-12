@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedSequentialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedSequentialization
 
 /-!
 # Finite guard-cut graphs ordered by the existing Kahn scheduler
@@ -7,6 +9,8 @@ Vertices are rule-use occurrences. Resource edges retain shared reads;
 guard edges select the exact predecessor set at a guarded event. Different
 choices of cut yield different graphs rather than one asserted process order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

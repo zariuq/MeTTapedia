@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritanceOverlap
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritancePLNBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritanceOverlap
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.AbstractInheritancePLNBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
 
 /-!
 # Concept Geometry ↔ PLN Bridges

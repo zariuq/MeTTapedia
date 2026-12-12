@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceRounds
 
 /-!
 # Firing in place: the inversion row for an older metavariable
@@ -22,6 +24,9 @@ read without them (`Weakens`), with normal codes, and every such reading is the 
 codes succeeds from some budget on (`strengthen_eventually`), the separated store keeps it (`separate_mem`), so the
 placed rule fires on the row (`placedAt_fires`), and the placed round is not stuck there (`placedRound_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

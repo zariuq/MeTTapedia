@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedContextComparison
-import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedContextComparison
+public import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
 
 /-!
 # Corrected comparison of generated dependent model maps
@@ -10,6 +12,9 @@ including naturality and the corrected comprehension square. The inverse is
 also a genuine corrected cell. Unique classifying cells require their local
 primitive and logical admission conditions, separately from this existence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

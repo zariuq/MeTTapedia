@@ -1,8 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
-import Mettapedia.Languages.HOLLight.TypeMatching
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
+public import Mettapedia.Languages.HOLLight.TypeMatching
+public meta import Mettapedia.Languages.HOLLight.TypeMatching
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public meta import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCheckedHealth
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRefinement
 
 /-! # Registered formation of a native HOL primitive occurrence
 
@@ -10,6 +17,9 @@ The current declaration table types the actual graph slots in use. Every
 explicit INST and INST_TYPE maplet is inspected, including shadowed and
 unused entries. A successful primitive and genuine prior source receipts
 yield a checked registered proof command under that very theory context. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredPrimitive
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open Mettapedia.Languages.OpenTheory.SignatureFormation Mettapedia.Languages.HOLLight.DefinitionAdapters

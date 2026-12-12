@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeapControls
-import Mettapedia.Languages.VibeITP.Native.HeapRecordFrames
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeapControls
+public import Mettapedia.Languages.VibeITP.Native.HeapRecordFrames
 
 /-!
 # Content and ownership counters do not exclude metadata aliasing
@@ -8,6 +10,8 @@ These deliberately forged heaps are not asserted reachable by the guest.
 They show why preserving meaning across reference-count writes needs a reached
 pointer discipline in addition to contents and allocation extents.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

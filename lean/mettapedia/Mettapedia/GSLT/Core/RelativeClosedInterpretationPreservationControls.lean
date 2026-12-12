@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Complete native witnesses of finite-limit and closed interpretation
@@ -13,6 +15,8 @@ the supplied Boolean, whereas equalizing identity with negation has no native
 inhabitant. These are readouts of the earned quotient functor, not supplied
 preservation laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

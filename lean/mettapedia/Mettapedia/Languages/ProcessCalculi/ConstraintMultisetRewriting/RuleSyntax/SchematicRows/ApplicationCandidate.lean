@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOpening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOpening
 
 /-!
 # A concrete candidate for the single application rule
@@ -8,6 +10,9 @@ two. The premise occurrences may coincide: their datum binders are opened per
 position. The candidate reads both premises and allocates one fresh result;
 its admission is still the original row-labelled firing judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,12 +69,12 @@ theorem candidate_information (judgmentTag arrowTag bound : Nat) (s : Store O) (
 open JointFirings
 
 abbrev ScopeMember (a : PUnit) :=
-  Member Tm E (Set.univ : RuleSyntax.Program RowTerms) (a := a) PUnit.unit
+  Member Tm E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program RowTerms) (a := a) PUnit.unit
 
 def privateScope {a : PUnit} (bound index : Nat) : Row RowTerms a → List (Nat × ScopeMember a)
   | .shared _ => []
   | .schematic closure =>
-      [(index, ⟨RowUse.scopeRule closure, Set.mem_univ _, privateOpening bound index, ⟨[], [], []⟩, []⟩)]
+      [(index, ⟨RowUse.scopeRule closure, RuleSyntax.Program.ofSetOccurrence (Set.mem_univ _), privateOpening bound index, ⟨[], [], []⟩, []⟩)]
 
 def candidateScopes (judgmentTag arrowTag bound : Nat) (s : Store O) (major minor made : O) :
     List (Nat × ScopeMember s.frame) :=

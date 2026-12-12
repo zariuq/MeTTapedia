@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
 
 /-!
 # Code equality agrees for the two name disciplines
@@ -8,6 +10,8 @@ a free parameter by its spelling. The slot model stores that position as the
 owner of a slot; the identity model stores it on a code name. `codeEq` gives
 the same answer either way.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

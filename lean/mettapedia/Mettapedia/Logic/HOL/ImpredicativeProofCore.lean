@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
+module
+
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
 
 /-!
 # The retained implication, quantification and equality proof fragment
@@ -10,6 +12,8 @@ those rules. It is stable under occurrence transport and object renaming.
 Derived logical rules are excluded even when their conclusions happen to be
 core formulas. This distinguishes a proof translation from a term translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

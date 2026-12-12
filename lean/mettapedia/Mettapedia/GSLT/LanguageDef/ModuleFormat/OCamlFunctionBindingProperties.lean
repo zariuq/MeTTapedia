@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionShapes
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionShapes
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
 
 /-! Generated dispatch rows expose exactly their runtime capture names.
 Every output capture is supplied by the input, and their root sort is read
 from the actual constructor vocabulary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

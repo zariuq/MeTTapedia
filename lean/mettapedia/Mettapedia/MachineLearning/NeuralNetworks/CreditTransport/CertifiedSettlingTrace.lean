@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
 
 /-!
 # Proof-carrying traces for finite predictive settling
@@ -10,6 +12,8 @@ be reconstructed mechanically.  The resulting theorem turns a reconstructible
 row into raw-credit alignment and finite task descent without identifying the
 row with an optimizer displacement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

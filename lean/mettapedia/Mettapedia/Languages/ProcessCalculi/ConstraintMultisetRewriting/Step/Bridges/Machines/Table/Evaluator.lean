@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.DirectionalMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
+module
+
+public import Mettapedia.Logic.LP.DirectionalMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TermRewriting
 
 /-!
 # Executable root-schema evaluation using the existing first-order matcher
@@ -14,6 +16,9 @@ exactly `Machines.RootStep`. This is a statement about possible results;
 duplicate table entries can repeat a result in the list. Actual native
 firings are connected by the existing root-rule correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

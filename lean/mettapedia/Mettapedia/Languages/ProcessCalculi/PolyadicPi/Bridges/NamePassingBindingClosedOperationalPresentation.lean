@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredOperationalProfile
-import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredOperationalProfile
+public import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
 
 /-!
 # Independent beta and environment-fetch evidence declarations
@@ -11,6 +13,9 @@ in the static binding-equation theory before adjoining operational evidence.
 Fresh evidence generators have exactly these independently formed endpoints.
 This construction does not consult a process model or a semantic firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
 
 /-!
 # The knowledge's equality is decided by one evaluation, exactly under the value law
@@ -21,6 +23,8 @@ This module shows when one evaluation decides it.
   action for every table, and it agrees with the one-evaluation test exactly where the table
   respects the value lens.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,14 +144,14 @@ theorem naive_fails :
       rw [evalOp_some (c := storedDiv (.int 5) (.int 2))]
       show (if value (Stored.int 2) = 0 then none else some (storedDiv (.int 5) (.int 2))) =
         some (storedDiv (.int 5) (.int 2))
-      exact if_neg nonzeroInt
+      exact ite_eq_right nonzeroInt
     have right : eval storedDivTable (halfFrac.subst fun _ => .num (.int 5)) =
         .num (storedDiv (.int 5) (.frac 2)) := by
       show evalOp storedDivTable .divide (.num (.int 5)) (.num (.frac 2)) = _
       rw [evalOp_some (c := storedDiv (.int 5) (.frac 2))]
       show (if value (Stored.frac 2) = 0 then none else some (storedDiv (.int 5) (.frac 2))) =
         some (storedDiv (.int 5) (.frac 2))
-      exact if_neg nonzeroFrac
+      exact ite_eq_right nonzeroFrac
     rw [left, right] at atFive
     simp only [NTerm.map, NTerm.num.injEq] at atFive
     have quotient : Int.tdiv 5 2 = 2 := by decide

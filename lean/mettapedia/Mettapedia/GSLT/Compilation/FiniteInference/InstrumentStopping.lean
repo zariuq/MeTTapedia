@@ -1,5 +1,38 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.MeasuredStopping
-import Mettapedia.ProbabilityTheory.QuantumProbability.FiniteInstrument
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.MeasuredStopping
+public import Mettapedia.ProbabilityTheory.QuantumProbability.FiniteInstrument
+
+public meta import Mettapedia.GSLT.Compilation.FiniteInference.MeasuredStopping
+import all Mettapedia.GSLT.Compilation.FiniteInference.MeasuredStopping
+public meta import Mettapedia.ProbabilityTheory.QuantumProbability.FiniteInstrument
+import all Mettapedia.ProbabilityTheory.QuantumProbability.FiniteInstrument
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-! # Basis measurements and subspace detectors
 
@@ -211,3 +244,5 @@ theorem different_detection :
 end ThreeRails
 
 end Mettapedia.GSLT.Compilation.FiniteInference.InstrumentStopping
+
+end

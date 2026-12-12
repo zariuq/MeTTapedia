@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
-import Mettapedia.Languages.MM0.Kernel.SignatureExtension
+module
+
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+public import Mettapedia.Languages.MM0.Kernel.SignatureExtension
 
 /-!
 # Preserving the same MM0 evidence through checked theory growth
@@ -9,6 +11,8 @@ entries. The conversion witness, proof witness, context, hypothesis list and
 computed conclusion are unchanged. Refusals are not monotone: a previously
 unknown symbol may become available later.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

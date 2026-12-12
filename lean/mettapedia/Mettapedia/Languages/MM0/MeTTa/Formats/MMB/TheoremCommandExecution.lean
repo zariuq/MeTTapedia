@@ -1,6 +1,20 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+module
 
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Ordered binary theorem-command preparation
 
@@ -11,6 +25,9 @@ Projection and recording do not validate incoming witnesses. Binary signature
 decoding, structural matching and final chronological checking are separate
 parts of the complete theorem-command correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -43,7 +60,7 @@ inductive Projection where
   | conclusion
   deriving DecidableEq
 
-private def Projection.head : Projection → String
+def Projection.head : Projection → String
   | .witness => "mm0:mmb:proof-values"
   | .conclusion => "mm0:mmb:proof-conclusions"
 private def Projection.name : Projection → String

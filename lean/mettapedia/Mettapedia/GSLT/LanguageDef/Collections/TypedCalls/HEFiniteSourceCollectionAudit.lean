@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSourceCollector
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSourceCollector
 
 /-! # Axiom audit for the finite source producer and retained collector -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

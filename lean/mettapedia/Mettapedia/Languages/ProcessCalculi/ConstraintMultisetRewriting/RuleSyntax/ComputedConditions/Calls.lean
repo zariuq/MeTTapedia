@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
 
 /-!
 # A function defined by a rule of the program: the call through a pending row
@@ -65,6 +67,9 @@ alternative: the request takes the alternative's row and keeps the continuation 
 sequential (a failed bind fails the alternative), so consuming at the request is right; for a rule of a
 program whose rows a neighbour shares, the request here does not consume.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

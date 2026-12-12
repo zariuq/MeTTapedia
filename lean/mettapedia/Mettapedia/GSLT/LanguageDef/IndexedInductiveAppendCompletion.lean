@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AppendDefinitionCompletion
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AppendDefinitionCompletion
 
 /-!
 # The maintained source append programme reaches checked definition completion
@@ -14,6 +16,9 @@ recursive append program. For other modules, success below certifies the
 proposed body's typing; source-equation fidelity additionally needs the
 corresponding producer comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

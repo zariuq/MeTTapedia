@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.GSLTMindWorldCorrespondence
-import Mettapedia.GSLT.Scope.Simulation
+module
+
+public import Mettapedia.Cybernetics.GSLTMindWorldCorrespondence
+public import Mettapedia.GSLT.Scope.Simulation
 
 /-!
 # Exact mind–world correspondences are functional simulations
@@ -42,6 +44,9 @@ statement here that mentions a correspondence depend on `Classical.choice`
 through `Real`; the underlying translations are choice-free
 (`square_iff_exists_operationalTranslation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

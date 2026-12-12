@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofObligations
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeGenericProofCompilerCallGuardSemantics
-import Mettapedia.Logic.HOL.BoundedLogicalSearch
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.BoundedHOLProofPlanning
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofObligations
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeGenericProofCompilerCallGuardSemantics
+public import Mettapedia.Logic.HOL.BoundedLogicalSearch
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.BoundedHOLProofPlanning
 
 /-!
 # Actual scoped proof-reconstruction controls
@@ -13,6 +15,9 @@ occurrence yields a different retained tree and native projection. Missing
 premises cannot compile. A separate constant-free signature exhibits a true
 goal with a backward route requiring a countermodel-refuted premise.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic
@@ -31,14 +36,14 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 open FormationSensitiveHOLGenericProofInstances.CallGuard
 
-private instance (type : Ty Unit) : DecidableEq (Constant type) := fun first second => by
+instance (type : Ty Unit) : DecidableEq (Constant type) := fun first second => by
   cases first <;> cases second
   all_goals first | exact .isTrue rfl | exact .isFalse (by intro same; cases same)
 
-private abbrev signature := FormationSensitiveHOLInvariant.signature
-private abbrev operations := Operations.logicalOnly signature proofName proofName_fresh
-private abbrev predicateType : Ty Unit := stateType ⇒ .prop
-private abbrev context : Ctx Unit := [stateType, predicateType]
+abbrev signature := FormationSensitiveHOLInvariant.signature
+abbrev operations := Operations.logicalOnly signature proofName proofName_fresh
+abbrev predicateType : Ty Unit := stateType ⇒ .prop
+abbrev context : Ctx Unit := [stateType, predicateType]
 
 def atom : Formula Constant context := .app (.var (.vs .vz)) (.var .vz)
 
@@ -197,7 +202,7 @@ theorem returns_older {n : Nat} (predicate value older newer : Tower.Tm n) :
     (StepCore.betaPi (root := RootComputation.empty) (headEq := fun _ _ => False)
       (rename wk older) newer)
 
-private abbrev leafPlans := fun index : route.Premise =>
+abbrev leafPlans := fun index : route.Premise =>
   BoundedHOLProofPlanning.plan HOL.BoundedLogicalSearch.contextCandidates 1 (route.query index)
 
 theorem searched_answer : searched.answer = some found := (Option.some_get searched_succeeds).symm

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationCorrect
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationCorrect
 
 /-!
 # Successful compilation is independent of a larger structural allowance
@@ -7,6 +9,8 @@ Increasing compiler recursion allowance changes neither the generated plan
 nor its allocation/alias state after success. This is separate from evaluator
 fuel: it permits no change to an execution cutoff or an earlier effect.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

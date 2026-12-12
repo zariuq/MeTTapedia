@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectFiring
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolStructuralOwnership
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectFiring
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolStructuralOwnership
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Actual private protocol updates retain the whole supplied endpoint
@@ -11,6 +13,9 @@ output on its enabled port. The selected-subject update therefore follows
 any supplied structurally exposed firing, preserving all other occurrences
 and the actual enclosing scopes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

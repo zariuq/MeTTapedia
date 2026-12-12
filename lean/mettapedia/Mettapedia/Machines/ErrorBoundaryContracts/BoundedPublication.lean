@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.BranchOutcomes
-import Mettapedia.Machines.VisiblePrefixAdapter.Inspections
-import Mettapedia.Machines.RunContracts.Completion
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.BranchOutcomes
+public import Mettapedia.Machines.VisiblePrefixAdapter.Inspections
+public import Mettapedia.Machines.RunContracts.Completion
 
 /-!
 # Finite-prefix publication with provisional diagnostics
@@ -10,6 +12,8 @@ error occurrence does not fill a preferred slot. Its fallback value
 is considered only after the producer has reported exhaustion.
 The finite offered list is not by itself evidence of exhaustion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

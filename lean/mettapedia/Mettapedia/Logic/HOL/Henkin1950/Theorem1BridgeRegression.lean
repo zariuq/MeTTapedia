@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.Theorem1Bridge
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.Theorem1Bridge
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

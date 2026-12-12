@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.DefinitionReplayModels
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionReplayModels
 
 /-! # Extending an accepted definition history
 
@@ -6,6 +8,9 @@ Sequential reference admission agrees with concatenation. Its existing
 constant-history construction proves that the earlier theorem cache is
 retained, allowing all earlier semantic interpretations to be reused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

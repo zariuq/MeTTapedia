@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedDispatchReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedDispatchReplay
 
 /-!
 # Paired typed equation lookup through publication
@@ -7,6 +9,8 @@ The paired lookup must actually issue the equation bodies. The same
 installed receiver then runs those bodies in stack order. An absent
 read or a completed empty read is not an issued body word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +32,7 @@ open Spec.Eval.Completed (Policy)
 open Spec.Type.RuntimeRefinement (renameTypeVars)
 open ScheduledAlternatives (SourceStep EvalAgenda)
 open TypeReadSupply (Supply)
-open private opened_function_flag from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEquationDispatch
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (opened_function_flag)
 
 variable {Context Parent World : Type} [DecidableEq Parent]
 

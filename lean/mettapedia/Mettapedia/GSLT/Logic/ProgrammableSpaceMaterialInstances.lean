@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterial
-import Mettapedia.GSLT.Logic.ProgrammableSpaceReadings
-import Mettapedia.GSLT.Logic.ProgrammableSpaceAtomCoding
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceInstances
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterial
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceReadings
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceAtomCoding
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceInstances
+
+import all Mettapedia.GSLT.Logic.ProgrammableSpaceMaterial
+import all Mettapedia.GSLT.Logic.ProgrammableSpaceReadings
+import all Mettapedia.GSLT.Logic.ProgrammableSpaceAtomCoding
+import all Mettapedia.GSLT.LanguageDef.ProgrammableSpaceInstances
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Concrete support and policy/outcome observers of shared executions
@@ -103,9 +136,11 @@ theorem registered_started : Started languages policies registered := by
   apply start_started
   exact initial_started languages policies atoms
 
-def beforeState : family.obj (world 3) := ⟨registered, registered_started, by decide⟩
+def beforeState : family.obj (world 3) :=
+  ⟨registered, registered_started, Nat.le_succ 2⟩
 def afterState : family.obj (world 3) :=
-  ⟨afterRewrite, step_started languages policies actual_rewrite_action registered_started, by decide⟩
+  ⟨afterRewrite, step_started languages policies actual_rewrite_action registered_started,
+    Nat.le_refl 3⟩
 
 theorem actual_computation_keeps_current_facts :
     factValue beforeState.val = factValue afterState.val := rfl
@@ -128,3 +163,5 @@ theorem current_facts_do_not_determine_observed_behaviour :
         actual_computation_changes_declared_account.1)
 
 end Mettapedia.GSLT.ProgrammableSpaceMaterialInstances
+
+end

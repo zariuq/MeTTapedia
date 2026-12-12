@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.ScopedMetagraph
+module
+
+public import Mettapedia.Logic.TierZero.ScopedMetagraph
 
 /-! # Checking a finite proof inside a theory-indexed metagraph
 
@@ -7,6 +9,8 @@ theory determines the annotations required by each inference. Search edges can
 point forward or form cycles. They have no effect on a logical inference.
 The streaming evaluator is compared with projection followed by ordinary
 derivation-graph replay, including failure in any submitted row. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.MetagraphReplay

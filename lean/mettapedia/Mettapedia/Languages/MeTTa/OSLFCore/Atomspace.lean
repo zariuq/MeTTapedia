@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # MeTTaCore Atomspace
@@ -18,6 +20,8 @@ The Atomspace is the queryable knowledge store in MeTTa. It holds atoms
 * [Hyperon Experimental Spec](https://trueagi-io.github.io/hyperon-experimental/metta/)
 * Meta-MeTTa paper: k (knowledge) register
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 

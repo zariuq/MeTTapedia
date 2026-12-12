@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
 
 /-! Function dispatch in the prepared occurrence GSLT derives its selected
 row and pattern reference from the source program. Provider replacement
 preserves the actual source declaration and execution ordinal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

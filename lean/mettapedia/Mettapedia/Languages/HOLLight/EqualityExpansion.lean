@@ -1,7 +1,11 @@
-import Mettapedia.Languages.HOLLight.GraphExpansion
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.HOLLight.ProofDataEncoding
-import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
+module
+
+public import Mettapedia.Languages.HOLLight.GraphExpansion
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.HOLLight.ProofDataEncoding
+public import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
+
+@[expose] public section
 
 /-!
 # Explicit equality-rule expansion for HOL Light

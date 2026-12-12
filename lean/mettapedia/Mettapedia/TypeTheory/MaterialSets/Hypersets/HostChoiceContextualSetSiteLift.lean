@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
-import Mettapedia.TypeTheory.PresheafSiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
+public import Mettapedia.TypeTheory.PresheafSiteLift
 
 /-!
 # The actual contextual set model on a successor site
@@ -15,6 +17,9 @@ identifies every upper member of an embedded set as an embedded lower
 member at the same actual future arrow. External host Choice is inherited
 from the two actual final models; it is not a native foundation rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
-import Mathlib.CategoryTheory.Subobject.Limits
+module
+
+public import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
+public import Mathlib.CategoryTheory.Subobject.Limits
 
 /-!
 # Event graphs as a slice over paired programs
@@ -15,6 +17,9 @@ predicate that some event exists. The slice presentation is the general
 categorical interface: in another target it requires products, while images
 and coproducts are separate additional structure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ universe u v w
 variable {C : Type u} [Category.{v} C]
 variable (V : C ⥤ Type w)
 
-private abbrev Pair := FunctorToTypes.prod V V
+abbrev Pair := FunctorToTypes.prod V V
 
 /-- In a type-valued functor category, the categorical image of a map is
 the subfunctor of its pointwise range. This compares the generic image API

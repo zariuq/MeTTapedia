@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedPredicateQueryAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffectsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedPredicateQueryAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffectsControls
 
 /-! # A reversed complete scanner preserves the bag but invalidates order -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

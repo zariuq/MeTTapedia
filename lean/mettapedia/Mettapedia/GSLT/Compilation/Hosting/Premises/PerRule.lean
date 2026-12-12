@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # Rewrites with premises: each clause of a move by its own route
@@ -43,6 +45,9 @@ Controls (`Controls`), on the program `a ⇝ b`, `f(x) ⇝ f(y) if x ⇝ y`:
   (`under_not_one_firing`);
 * the image of the normal form `b` is quiet, while the seed of the demand route fires there (`normal_form`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

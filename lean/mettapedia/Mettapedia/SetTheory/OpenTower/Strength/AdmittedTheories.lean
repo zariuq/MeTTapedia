@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
-import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ClassicalHypersetCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
+module
+
+public import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ClassicalHypersetCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
 
 /-!
 # A plural family of admitted theories: well-founded against anti-founded
@@ -46,6 +48,9 @@ two maximal members of the family.
   membership of hypersets is a relation on those sets that is not their membership: the code of
   the Quine atom is related to itself and is not a member of itself (`codeMem_quineAtom_self`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
+module
+
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
 
 /-!
 # Typed Semantic-Layer Gate for Intensional WM-PLN
@@ -7,6 +9,8 @@ This module packages the small representation-layer lesson used by the
 Chapter-12 ASSOC/PAT work: semantic layer tags should select the existing
 inheritance channels, not define a second inheritance semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
 

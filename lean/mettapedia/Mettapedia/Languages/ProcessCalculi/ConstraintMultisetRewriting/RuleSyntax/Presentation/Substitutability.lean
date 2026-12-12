@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Spatial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Spatial
 
 /-!
 # Substitutability on finite programs of the fragment
@@ -34,6 +36,9 @@ closed strong one with no context, the types are a named fragment of the generat
 finite and ground. All the generated formulas together are finer: a singleton type tells apart stores that
 differ only in how many copies of a row they hold (the tree's `Equivalence.agree_iff_objectEquivalent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,7 +131,7 @@ of `Possibility.generated_possibility_iff` for the generated logic of the presen
 theorem sat_possibly_storeOf_iff (supply : Supply label) (positive : ∀ r ∈ rules, Positive r)
     {C : Configuration Expr O} (knowledge : Trivial C.equations) (A : Formula 0) :
     (referenceStructure relEnv (present rules)).sat Env.closed (.possibly .any A) (storeOf label C) ↔
-      ∃ C', Succ (program ground label (bodies {r | r ∈ rules})) C C' ∧
+      ∃ C', Succ (program ground label (bodies (Program.ofList rules))) C C' ∧
         (referenceStructure relEnv (present rules)).sat Env.closed A (storeOf label C') := by
   refine (sat_possibly_iff A _).trans ?_
   constructor
@@ -176,7 +181,7 @@ include supply positive in
 theorem translate_sat : ∀ (φ : Mettapedia.GSLT.HennessyMilner.Formula Expr Unit) (C : Configuration Expr O),
     Trivial C.equations →
       ((referenceStructure relEnv (present rules)).sat Env.closed (translate φ) (storeOf label C) ↔
-        (stepSystem (program ground label (bodies {r | r ∈ rules})) (barbs label)).sat φ C)
+        (stepSystem (program ground label (bodies (Program.ofList rules))) (barbs label)).sat φ C)
   | .top, _, _ => Iff.rfl
   | .atom t, C, _ => sat_barb_storeOf label t C
   | .conj left right, C, knowledge =>
@@ -199,7 +204,7 @@ include supply positive in
 theorem back_sat {φ : Formula 0} (barbed : Barbed φ) :
     ∃ ψ : Mettapedia.GSLT.HennessyMilner.Formula Expr Unit, ∀ C : Configuration Expr O, Trivial C.equations →
       ((referenceStructure relEnv (present rules)).sat Env.closed φ (storeOf label C) ↔
-        (stepSystem (program ground label (bodies {r | r ∈ rules})) (barbs label)).sat ψ C) := by
+        (stepSystem (program ground label (bodies (Program.ofList rules))) (barbs label)).sat ψ C) := by
   induction barbed with
   | top => exact ⟨.top, fun _ _ => Iff.rfl⟩
   | bot => exact ⟨.neg .top, fun _ _ => ⟨False.elim, fun refuted => refuted trivial⟩⟩
@@ -250,9 +255,9 @@ end Step
 
 /-! ## The theorem -/
 
-theorem bodies_finite (rules : List (Rule Rows)) : (bodies {r | r ∈ rules}).Finite :=
+theorem bodies_finite (rules : List (Rule Rows)) : (bodies (Program.ofList rules)).Finite :=
   (List.finite_toSet (rules.map fun r => (r.body : RuleInstance Expr))).subset fun _ ⟨r, member, same⟩ =>
-    List.mem_map.mpr ⟨r, member, same⟩
+    List.mem_map.mpr ⟨r, Program.mem_ofList.mp member, same⟩
 
 variable {O : Type uO} [DecidableEq O] (label : O → Expr)
 
@@ -265,7 +270,7 @@ theorem substitutability (supply : Supply label) (positive : ∀ r ∈ rules, Po
     (∀ φ : Formula 0, Barbed φ →
       ((referenceStructure relEnv (present rules)).sat Env.closed φ (storeOf label C) ↔
         (referenceStructure relEnv (present rules)).sat Env.closed φ (storeOf label D))) ↔
-      (stepSystem (program ground label (bodies {r | r ∈ rules})) (barbs label)).Bisimilar C D := by
+      (stepSystem (program ground label (bodies (Program.ofList rules))) (barbs label)).Bisimilar C D := by
   rw [← program_adequacy ground label supply (bodies_finite rules) (barbs label) (barbs_invariant label) C D]
   constructor
   · intro agree ψ

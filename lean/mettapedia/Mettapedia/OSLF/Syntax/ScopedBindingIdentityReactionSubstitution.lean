@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingPermissionSubstitution
-import Mettapedia.CategoryTheory.GroundPathFramePermissionFiring
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingPermissionSubstitution
+public import Mettapedia.CategoryTheory.GroundPathFramePermissionFiring
 
 /-!
 # Complete instantiated firings with actual identity reaction contexts
@@ -11,6 +13,8 @@ equation earns the new complete square through the actual inherited hole
 variables. Identity reaction contexts earn minimality from every competing
 candidate, so no substituted IPO or firing-preservation law is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

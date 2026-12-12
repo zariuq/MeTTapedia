@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetListContextual
-import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
-import Mettapedia.Logic.HOL.Embedding.UniformListPredicateFamily
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetListContextual
+public import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
+public import Mettapedia.Logic.HOL.Embedding.UniformListPredicateFamily
 
 /-!
 # The retained HOL list theory over actual set-coded lists
@@ -15,6 +17,8 @@ Functions in the full-domain Henkin model correspond to actual set graphs.
 The map constant uses the existing graph construction and its application.
 No internal-universe closure or choice for an empty element carrier is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

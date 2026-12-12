@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.ExactABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.ExactABERMInterface
 
 /-!
 # P vs NP crux: exact raw `(a, b)` affine-family routes still face truth-table explosion
@@ -10,6 +12,8 @@ non-shared exact raw `(a, b)` affine-family route on `BitVec n`.
 Even after passing to the exact raw visible bits `(a, b)`, any surjective route
 still has to pay for the full exact visible surface on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

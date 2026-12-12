@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoParticipantRounds
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoParticipantRounds
 
 /-! # What every permutation of a selected compiled round leaves behind
 
 The surviving inventory is calculated from the original occurrence IDs,
 before any communication, and the reacta of the selected redexes. This
 does not say that all maximal matchings select the same redexes. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus

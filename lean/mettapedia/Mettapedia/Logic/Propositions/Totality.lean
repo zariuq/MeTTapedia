@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Propositions.Scrutability
+module
+
+public import Mettapedia.Logic.Propositions.Scrutability
 
 /-!
 # Positive bases and the that's-all truth
@@ -30,6 +32,8 @@ a positive sentence as basic, and define outstripping in terms of it".
   some sentence tells from it, no scenario's positive truths form a
   scrutability base (`not_scrutabilityBase_of_open`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

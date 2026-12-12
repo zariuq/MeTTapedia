@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
-import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
-import Mettapedia.Languages.VibeITP.Presentation.Soundness
-import Mettapedia.Languages.VibeITP.Native.Word64Bridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
+public import Mettapedia.Languages.VibeITP.Presentation.Soundness
+public import Mettapedia.Languages.VibeITP.Native.Word64Bridge
 
 /-!
 # Exact computed arithmetic leaves for the Vibe rule package
@@ -18,6 +20,9 @@ judgment; the addition relation is not silently changed to word addition.
 Native bit-vector division and byte encoding specialize the same boundary.
 This does not yet connect the generated guest's C bodies to these leaves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

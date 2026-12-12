@@ -1,22 +1,24 @@
-import GFCore.Syntax
-import GFCore.Json
-import GFCore.Check
-import GFCore.Export
-import GFCore.Driver
-import GFCore.SigGen
-import GFCore.LexGen
-import GFCore.Repair
-import GFCore.RGLView
-import GFCore.ConceptId
-import GFCore.Grounding
-import GFCore.Frame
-import GFCore.FrameExtract
-import GFCore.Entailment
-import GFCore.Term
-import GFCore.Atom
-import GFCore.NormClause
-import GFCore.TermExtract
-import GFCore.AtomExtract
-import GFCore.AtomEntailment
-import GFCore.Background
-import GFCore.Variance
+module
+
+public import GFCore.Syntax
+public import GFCore.Json
+public import GFCore.Check
+public import GFCore.Export
+public import GFCore.Driver
+public import GFCore.SigGen
+public import GFCore.LexGen
+public import GFCore.Repair
+public import GFCore.RGLView
+public import GFCore.ConceptId
+public import GFCore.Grounding
+public import GFCore.Frame
+public import GFCore.FrameExtract
+public import GFCore.Entailment
+public import GFCore.Term
+public import GFCore.Atom
+public import GFCore.NormClause
+public import GFCore.TermExtract
+public import GFCore.AtomExtract
+public import GFCore.AtomEntailment
+public import GFCore.Background
+public import GFCore.Variance

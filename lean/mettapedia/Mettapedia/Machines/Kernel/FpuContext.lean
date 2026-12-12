@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Per-domain x86 floating-point context custody
@@ -8,6 +10,8 @@ owns one saved image.  A switch saves the departing image before restoring the
 arriving image.  The native `FXSAVE64`/`FXRSTOR64` instructions, interrupt
 entry assembly and compiler ABI remain separate conformance boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstConstructor
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstConstructor
 
 /-! Constructor metadata for the first argument of an authored root rule.
 An actual firing supplies the observed outer and first-argument labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

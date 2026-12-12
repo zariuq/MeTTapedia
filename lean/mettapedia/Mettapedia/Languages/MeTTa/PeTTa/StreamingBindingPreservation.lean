@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingInvariant
 
 /-!
 # Every actual streaming step preserves branch binding validity
@@ -7,6 +9,8 @@ The proof follows the independent controller, delivery and placement rules.
 Ordinary phases reuse the existing unifier's actual refinement theorem.
 Collection, first demand and caught faults preserve the retained frontier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

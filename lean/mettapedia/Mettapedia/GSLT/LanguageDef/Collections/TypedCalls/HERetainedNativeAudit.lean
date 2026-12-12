@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundaryControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundaryControls
 
 /-! # Stateful native dispatch, retained callers and shared-protocol dependencies
 
 The audit covers source semantics and its protocol instance. It does not
 certify a C callback or its physical binding/arena representation.
 -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -25,7 +29,9 @@ private def roots : List Name :=
     for (name, info) in env.constants.toList do
       if root.isPrefixOf name then
         match info with
-        | .thmInfo _ =>
+        -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+        -- still reports their recorded axioms, so both kinds are audited the same way.
+        | .thmInfo _ | .axiomInfo _ =>
             checked := checked + 1
             let axioms ← liftCoreM (collectAxioms name)
             let bad := axioms.filter (· ∉ allowed)

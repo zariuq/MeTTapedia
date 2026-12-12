@@ -1,7 +1,38 @@
+module
+
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
-import Mettapedia.Languages.MeTTa.PLeaTTa.SubstMachine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+public import Mettapedia.Languages.MeTTa.PLeaTTa.SubstMachine
+
+import all Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+import all Mettapedia.Languages.MeTTa.PLeaTTa.SubstMachine
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 namespace HostMachine
@@ -150,20 +181,20 @@ def unwindFrames {Binding : Type} (core : Conf Binding)
           | .table outer _ _ _ _ :: rest =>
               unwindFrames (restoreCallerForError outer core) host rest error
 
-private def transactionRollbackOuter : Conf Unit :=
+def transactionRollbackOuter : Conf Unit :=
   { cur := none
     alts := []
     world := {}
     counter := 3
     qterm := Atom.sym "query" }
 
-private def transactionRollbackInner : Conf Unit :=
+def transactionRollbackInner : Conf Unit :=
   { transactionRollbackOuter with
     world := { transactionRollbackOuter.world with
       selfAtoms := [Atom.sym "transient"] }
     counter := 11 }
 
-private def transactionRollbackHost : HostSession := {}
+def transactionRollbackHost : HostSession := {}
 
 /-- Ordinary failure and an escaping exception both discard a transaction's
     world mutation.  The exception path nevertheless retains the advanced
@@ -548,7 +579,7 @@ def fromCoreOutcome {Binding : Type} (state : State Binding) :
   | .exhausted core => .exhausted { state with core }
   | .errored core error => unwindError { state with core } error
 
-private def fromCoreRunOutcome {Binding : Type} (host : HostSession) :
+def fromCoreRunOutcome {Binding : Type} (host : HostSession) :
     RunOutcomeWith Binding → RunOutcome Binding
   | .done core => .done { core, host }
   | .limited core => .limited { core, host }
@@ -1582,3 +1613,5 @@ theorem runWith_disabled (engine : SubstEngine) (prog : Prog)
 
 end HostMachine
 end Mettapedia.Languages.MeTTa.PLeaTTa
+
+end

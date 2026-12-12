@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Joint contextual source queries with shared local variables
@@ -10,6 +12,8 @@ opens a whole stored schema in its own scope, even when physical identities
 repeat. Caller captures enter a later model only by its injective renaming.
 The finite joint equation problem uses the existing scoped binding terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

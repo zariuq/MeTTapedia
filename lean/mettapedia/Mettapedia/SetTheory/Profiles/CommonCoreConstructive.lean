@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCore
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedTheory
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCore
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedTheory
 
 /-!
 # The common material laws in the varying constructive graph model
@@ -14,6 +16,8 @@ and a literal cyclic set exclude classical logic and Foundation from this
 intuitionistic theory's consequence closure. Graph anti-foundation remains
 the model's separate bounded-diagram decoration result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -13,8 +13,13 @@ Main exports: translationSupportDomain,
   compileSuperposeBranchesFuel_initial_supported_sound,
   compileSuperposeBranches_alias_supported_finalization_from_contract
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGoalSubstitutionAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGeneratedNames
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGoalSubstitutionAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerGeneratedNames
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerTranslationSupportAdequacy
 

@@ -1,11 +1,14 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EPCChartDescent
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorSubstitution
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Group.Prod
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EPCChartDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorSubstitution
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Group.Prod
+public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
 # Laplace approximation: values, coordinates and learning derivatives
@@ -20,6 +23,9 @@ The convention is negative log evidence, with the volume correction
 *Accurate Approximations for Posterior Moments and Marginal Densities*, JASA
 81 (1986), 82–86, DOI 10.1080/01621459.1986.10478240.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LaplaceContracts
@@ -606,7 +612,7 @@ theorem noise_mode_minimizes (e v a z : ℝ) (ha : 0 < a) :
 theorem noise_partial (e v a z : ℝ) (ha : 0 < a) :
     HasDerivAt (fun b => noiseEnergy e v b z)
       (1/(2*a) - (e-v*z)^2/(2*a^2)) a := by
-  have hq := (hasDerivAt_const a ((e-v*z)^2)).div ((hasDerivAt_id a).const_mul 2) (by positivity)
+  have hq := (hasDerivAt_const a ((e-v*z)^2)).div ((hasDerivAt_id a).const_mul 2) (mul_ne_zero two_ne_zero ha.ne')
   have hl := ((hasDerivAt_id a).log ha.ne').div_const 2
   apply (((hq.const_add (z^2/2)).add hl).add_const (Real.log (2*Real.pi))).congr_deriv
   simp only [id_eq]
@@ -657,7 +663,7 @@ theorem noise_marginal_derivative (e v a : ℝ) (ha : 0 < a) :
       (1/(2*(a+v^2)) - e^2/(2*(a+v^2)^2)) a := by
   have hsum : 0 < a+v^2 := add_pos_of_pos_of_nonneg ha (sq_nonneg v)
   have hx := (hasDerivAt_id a).add_const (v^2)
-  have hq := (hasDerivAt_const a (e^2)).div (hx.const_mul 2) (by positivity)
+  have hq := (hasDerivAt_const a (e^2)).div (hx.const_mul 2) (mul_ne_zero two_ne_zero hsum.ne')
   have hl := (hx.log hsum.ne').div_const 2
   apply ((hq.add hl).add_const (Real.log (2*Real.pi)/2)).congr_deriv
   simp only [id_eq]

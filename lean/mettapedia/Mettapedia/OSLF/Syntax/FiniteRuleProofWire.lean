@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
 
 /-!
 # Natural-number labels for the shared finite-rule proof wire
@@ -9,6 +11,8 @@ All checking and proof reconstruction execute the shared implementation.
 The round trips retain the supplied ordered proof history; rejecting a wire
 does not refute its judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

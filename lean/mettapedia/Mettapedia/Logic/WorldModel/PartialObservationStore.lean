@@ -1,4 +1,6 @@
-import Mettapedia.Logic.WorldModel.Observation
+module
+
+public import Mettapedia.Logic.WorldModel.Observation
 
 /-!
 # Chronological stores of partial observations
@@ -8,6 +10,8 @@ retains the earlier answer. This regime is monoidal and generally
 noncommutative. Mapping stored values preserves the complete revision
 operation and every query, without requiring additive evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.PartialObservationStore
 

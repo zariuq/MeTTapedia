@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionHelper
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionHelper
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
 
 /-! Division modes map to the independent source operators. Ordinary
 faults and wrapped integer results keep the exact source result codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

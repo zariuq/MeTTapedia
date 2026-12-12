@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
+module
 
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
 /-!
 # Runs of the executable package
 
@@ -14,6 +16,9 @@ enough: with `f : num → num`, the elimination at `refl (λ n. f n)` with point
 and endpoint `f` is typed, because `λ n. f n` and `f` are equal functions, and
 the linear rule reduces it, but its witness is not its point.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

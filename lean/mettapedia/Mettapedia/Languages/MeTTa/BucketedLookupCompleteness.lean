@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PatternSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PatternSelection
 
 /-!
 # Complete bucketed lookups for two-way matching
@@ -49,6 +51,8 @@ such queries (`he_number_query_needs_promoted_candidates`), and that equality
 is outside this model.  The key scheme is read from the C source; agreement of
 the C with this model is measured by differential testing, not proved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -179,11 +183,11 @@ theorem exactScheme_complete (exactIndexable : Atom → Bool) :
   obtain ⟨θ, equal⟩ := (meets_ground_iff groundQuery).mp meetsQuery
   unfold file
   by_cases filedExact : exactIndexable row = true ∧ Ground row
-  · rw [if_pos filedExact]
+  · rw [ite_eq_left filedExact]
     rw [subst_ground θ filedExact.2] at equal
     rw [equal]
     exact List.mem_cons_self
-  · rw [if_neg filedExact]
+  · rw [ite_eq_right filedExact]
     cases headed : head? row with
     | none => simp [probe]
     | some h =>
@@ -208,9 +212,9 @@ theorem exact_bucket_suffices (exactIndexable : Atom → Bool) {query : Atom}
   · refine ⟨isExact, ?_⟩
     unfold file at isExact
     by_cases filedExact : exactIndexable row = true ∧ Ground row
-    · rw [if_pos filedExact] at isExact
+    · rw [ite_eq_left filedExact] at isExact
       exact Key.exact.inj isExact
-    · rw [if_neg filedExact] at isExact
+    · rw [ite_eq_right filedExact] at isExact
       cases headOfRow : head? row <;> simp [headOfRow] at isExact
   · cases headOfQuery : head? query with
     | none => simp [headOfQuery] at inHead
@@ -267,7 +271,7 @@ theorem open_query_needs_guard (exactIndexable : Atom → Bool)
   have groundRow : Ground groundQuery := by decide
   have filedExact : file exactIndexable groundQuery = Key.exact groundQuery := by
     unfold file
-    rw [if_pos ⟨indexable, groundRow⟩]
+    rw [ite_eq_left ⟨indexable, groundRow⟩]
   rw [filedExact] at filed
   simp [probe, openQuery, groundQuery, head?] at filed
 
@@ -346,7 +350,7 @@ theorem shared_solution_renames_apart
     have h₁ : ∃ y, ρ₁ y = ρ₁ x := ⟨x, rfl⟩
     have chosen : Classical.choose h₁ = x := injective₁ _ _ (Classical.choose_spec h₁)
     have value : τ (ρ₁ x) = some (subst σ (.var x)) := by
-      simp only [τ, dif_pos h₁, chosen]
+      simp only [τ, dite_eq_left h₁, chosen]
     simp only [subst, value, Option.getD_some]
   have atSecond : ∀ x, subst τ (.var (ρ₂ x)) = subst σ (.var x) := by
     intro x
@@ -354,14 +358,14 @@ theorem shared_solution_renames_apart
     have h₂ : ∃ y, ρ₂ y = ρ₂ x := ⟨x, rfl⟩
     have chosen : Classical.choose h₂ = x := injective₂ _ _ (Classical.choose_spec h₂)
     have value : τ (ρ₂ x) = some (subst σ (.var x)) := by
-      simp only [τ, dif_neg h₁, dif_pos h₂, chosen]
+      simp only [τ, dite_eq_right h₁, dite_eq_left h₂, chosen]
     simp only [subst, value, Option.getD_some]
   have elsewhere : ∀ v, (∀ x, ρ₁ x ≠ v) → (∀ x, ρ₂ x ≠ v) →
       subst τ (.var v) = subst σ (.var v) := by
     intro v not₁ not₂
     have h₁ : ¬ ∃ x, ρ₁ x = v := fun ⟨x, same⟩ => not₁ x same
     have h₂ : ¬ ∃ x, ρ₂ x = v := fun ⟨x, same⟩ => not₂ x same
-    have value : τ v = σ v := by simp only [τ, dif_neg h₁, dif_neg h₂]
+    have value : τ v = σ v := by simp only [τ, dite_eq_right h₁, dite_eq_right h₂]
     simp only [subst, value]
   have renamedRow : ∀ (ρ : String → String),
       (∀ x, subst τ (.var (ρ x)) = subst σ (.var x)) →

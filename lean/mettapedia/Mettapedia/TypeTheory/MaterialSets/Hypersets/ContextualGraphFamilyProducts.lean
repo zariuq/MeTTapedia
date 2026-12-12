@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
 
 /-!
 # Actual contextual sums, products and application through graph receipts
@@ -10,6 +12,9 @@ no supplied term graphs. Abstraction compares entire compatible sections;
 application uses the actual comprehension substitution. Both dependent
 sum coordinates remain available through the same literal decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

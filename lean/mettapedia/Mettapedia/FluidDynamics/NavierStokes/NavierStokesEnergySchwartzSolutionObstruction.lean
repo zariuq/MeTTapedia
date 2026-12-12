@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionKernel
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzHeatShearObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzRankOneShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionKernel
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzHeatShearObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzRankOneShearObstruction
 
 /-!
 # Line-Invariant Obstruction for Nonzero Slice-Schwartz Solutions
@@ -12,6 +14,8 @@ nonzero slice-Schwartz energy-identity lane.  A Schwartz spatial slice on
 an exact nonzero slice-Schwartz Navier-Stokes solution cannot have all velocity
 slices invariant along such a direction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

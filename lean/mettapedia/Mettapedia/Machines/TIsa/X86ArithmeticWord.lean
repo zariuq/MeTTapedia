@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mettapedia.Machines.TIsa.X86FetchEntry
-import Mettapedia.Machines.TIsa.X86ControlFlags
-import Mettapedia.Machines.TIsa.X86WordPrimitive
+module
+
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mettapedia.Machines.TIsa.X86FetchEntry
+public import Mettapedia.Machines.TIsa.X86ControlFlags
+public import Mettapedia.Machines.TIsa.X86WordPrimitive
 
 /-!
 # One-instruction ADD/SUB at an observed native entry
@@ -10,6 +12,9 @@ The original fetched register instruction reads both operands, writes its
 result and arithmetic flags, and advances RIP. The three actual bytes and
 all other architectural locations are accounted for explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86ArithmeticWord

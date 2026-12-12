@@ -1,4 +1,31 @@
-import Mettapedia.Languages.HOLLight.SavedRootInsertion
+module
+
+public import Mettapedia.Languages.HOLLight.SavedRootInsertion
+
+public meta import Mettapedia.Languages.HOLLight.SavedRootInsertion
+import all Mettapedia.Languages.HOLLight.SavedRootInsertion
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mathlib.Logic.Equiv.Defs
+public section
 
 /-!
 # Original codec values physically inserted into the resolver table
@@ -42,7 +69,7 @@ local instance {arity : Nat} (index : Fin arity) :
       (Indexed.machine (SavedRootInsertion.selectTemplate index)).k₁) :=
   inferInstanceAs (Inhabited Alphabet)
 
-def valueProjection {arity : Nat} (index : Fin arity) :=
+@[expose] def valueProjection {arity : Nat} (index : Fin arity) :=
   StackMachineComposition.machine (Indexed.machine (SavedRootInsertion.selectTemplate index))
     (WordHomomorphismMachine.machine valueImage) (Equiv.refl Alphabet)
 
@@ -82,7 +109,7 @@ noncomputable def valueProjectionOutputs {arity : Nat} (index : Fin arity)
     field, List.length_map, Triples.encode_length]
   omega
 
-def retainedValue {arity : Nat} (index : Fin arity) :=
+@[expose] def retainedValue {arity : Nat} (index : Fin arity) :=
   RetainedWordExecution.WithOutput.Framed.machine (valueProjection index)
     (Equiv.refl (Option Alphabet)) (Equiv.refl Alphabet)
 
@@ -141,7 +168,7 @@ local instance : Inhabited ((SavedRootInsertion.retainedProjection (1 : Fin 3)).
     (SavedRootInsertion.retainedProjection (1 : Fin 3)).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
 
-def projections := StackMachineComposition.machine
+@[expose] def projections := StackMachineComposition.machine
   (SavedRootInsertion.retainedProjection (1 : Fin 3)) (retainedValue (2 : Fin 4))
   (Equiv.refl (Option Alphabet))
 
@@ -212,7 +239,7 @@ local instance : Inhabited ((FramedFieldSelection.machine (Γ := Alphabet) Saved
     (FramedFieldSelection.machine (Γ := Alphabet) SavedRootInsertion.route).k₁) :=
   inferInstanceAs (Inhabited (Option Alphabet))
 
-def routed := StackMachineComposition.machine projections
+@[expose] def routed := StackMachineComposition.machine projections
   (FramedFieldSelection.machine (Γ := Alphabet) SavedRootInsertion.route)
   (Equiv.refl (Option Alphabet))
 
@@ -245,7 +272,7 @@ noncomputable def routedOutputs (codec : Codec A) (values : Array A) (next : A) 
   rw [final_length]
   omega
 
-def machine := StackMachineComposition.machine routed TableAppend.machine
+@[expose] def machine := StackMachineComposition.machine routed TableAppend.machine
   (Equiv.refl (Option Alphabet))
 
 theorem packet_bound (codec : Codec A) (values : Array A) (next : A) :
@@ -367,3 +394,5 @@ theorem future_is_missing :
 end Controls
 
 end Mettapedia.Languages.HOLLight.EncodedTableInsertion
+
+end

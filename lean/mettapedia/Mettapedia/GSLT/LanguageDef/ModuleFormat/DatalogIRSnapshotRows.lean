@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceCodec
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutableOrigins
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceCodec
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutableOrigins
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
 
 /-! The actual prepared provider preserves its primitive comparison theory
 when fact snapshots change. Input facts reconstruct through the same emitted
 reference dictionary used by the runtime observations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

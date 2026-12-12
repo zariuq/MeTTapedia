@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControl
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControl
 
 /-!
 # Snapshot support of controls and edit continuations
@@ -8,6 +10,9 @@ indices inside values are relative to that snapshot and are not themselves
 snapshot names. Decoding depends only on this finite support. Filling the
 new-store marker preserves all old references when its name is fresh.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 
 /-!
 # Composition of open construction routes
@@ -9,6 +11,8 @@ typed variables.  A substitution replaces each variable by a route of exactly
 the required kind.  Identity and associative substitution make route
 composition lawful before any route is evaluated or flattened.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 

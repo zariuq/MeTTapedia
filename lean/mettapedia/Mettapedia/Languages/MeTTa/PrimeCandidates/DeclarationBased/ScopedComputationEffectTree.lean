@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OpaqueRelatorScopedComputation
-import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeExactness
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OpaqueRelatorScopedComputation
+public import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeExactness
 
 /-!
 # Scoped native computations at the Bool effect-tree boundary
@@ -16,6 +18,9 @@ no-invention, with native result admission checked separately. The backend
 does not normalize native payloads, perform deferred intents, or interpret
 the meaning of a represented HOL proposition.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 
 /-!
 # Proof-relevant paths for bounded first-reduct normalization
@@ -10,6 +12,9 @@ retains the corresponding GSLT path.  It does not introduce another execution
 relation: every edge is justified by membership in the actual `rewriteAt`
 result and the existing exact compiler theorem for `langReducesUsing`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

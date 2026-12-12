@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonicalDomains
-import Mettapedia.CategoryTheory.ClosedFunctorProductComponentCalibration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonicalDomains
+public import Mettapedia.CategoryTheory.ClosedFunctorProductComponentCalibration
 
 /-!
 # Reference and carrier through canonical native domains
@@ -9,6 +11,9 @@ Its complete raw product comparison agrees with the compiler's canonical
 inner product comparison. Together with the ordinary reference square these
 complete the five chosen native binding-constructor comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

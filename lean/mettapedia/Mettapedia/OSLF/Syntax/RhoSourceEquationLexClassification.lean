@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.RhoEquationContextRepresentability
-import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.RhoEquationContextRepresentability
+public import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
 
 /-!
 # The finite-limit classifier over rho's actual source equations
@@ -12,6 +14,9 @@ object with the existing equation-class state presheaf. This identifies the
 state carrier used by the operational graph without claiming that the
 finite-limit classifier alone contains the event graph or chosen closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ noncomputable abbrev SourceContexts : Type :=
   ContextObject
     ((BindingEquationQuotientModel.algebra rhoSourceE).substitution.toClone)
 
-private instance : HasFiniteProducts SourceContexts :=
+instance : HasFiniteProducts SourceContexts :=
   hasFiniteProducts_of_has_binary_and_terminal
 
 /-- The distinguished process/program context in the equation quotient. -/

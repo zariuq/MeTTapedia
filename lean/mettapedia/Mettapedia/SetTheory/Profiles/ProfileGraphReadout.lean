@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
-import Mathlib.Data.Quot
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+public import Mathlib.Data.Quot
 
 /-!
 # Constructive material readouts of contextual graph presentations
@@ -13,6 +15,8 @@ The quotient carrier is one universe above the small context category,
 node fibres and matching realizers. Quotient equality forgets the particular
 matching strategy; literal graph and occurrence data remain in the source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

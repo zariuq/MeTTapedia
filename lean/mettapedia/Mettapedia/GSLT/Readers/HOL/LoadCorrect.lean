@@ -1,10 +1,39 @@
-import Mettapedia.GSLT.Readers.HOL.Load
+module
+
+public import Mettapedia.GSLT.Readers.HOL.Load
+
+import all Mettapedia.GSLT.Readers.HOL.Load
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # What the HOL loader's claims say
 
-`Load.load` turns HOL Light's ProofTrace record into kernel-version-2 claims. This file proves, for
-every input:
+`Load.load` turns HOL Light's ProofTrace record into claims of the logical framework. This file
+proves, for every input:
 
 * `load_claims`: every claim the loader emits is well-formed (`WellFormed`: nodes named in order,
   every child an earlier node or a store entry, store ids distinct and in order, the root a node)
@@ -26,7 +55,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Readers.HOL.Load
 
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
@@ -276,7 +305,7 @@ theorem load_claims_encode (steps : Array (Option PTStep))
 /-! ## Controls -/
 
 /-- A record term: `T` at `bool`. -/
-private def tT : SourceTerm := .const (.mk (Name.global "T") .undefined) (.op (opOf "bool") [])
+def tT : SourceTerm := .const (.mk (Name.global "T") .undefined) (.op (opOf "bool") [])
 
 /-- `⊢ T` is stated as `(hol.thm (set) (hol:const "T" (hol:tyapp "bool")))`. -/
 theorem control_truth_statement :
@@ -309,3 +338,5 @@ theorem control_unescape :
   decide +kernel
 
 end Mettapedia.GSLT.Readers.HOL.Load
+
+end

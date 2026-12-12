@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationArgumentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationArgumentControls
 
 /-! # Concrete source normalization and retained provenance
 
@@ -8,6 +10,9 @@ They describe one genuinely resource-changing event after the declared
 configuration normalization. Their original source inputs remain different;
 a raw-source record therefore cannot factor through abstract-event erasure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

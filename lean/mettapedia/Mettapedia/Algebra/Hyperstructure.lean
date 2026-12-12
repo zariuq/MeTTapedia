@@ -1,7 +1,9 @@
-import Mathlib.Data.Set.Functor
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Tactic.Tauto
+module
+
+public import Mathlib.Data.Set.Functor
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Algebraic Hyperstructures via Mathlib's `Set` Monad
@@ -32,6 +34,8 @@ are Mathlib's — we only add the hyperstructure-specific content.
 - Fujita (2025): "Superhypermagma, Lie Superhypergroup"
 - Fujita & Smarandache (2026): "Advancing Uncertain Combinatorics"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 

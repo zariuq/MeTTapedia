@@ -1,11 +1,13 @@
-import Mettapedia.Languages.HOLLight.MeTTa.CacheUnion
-import Mettapedia.Languages.HOLLight.MeTTa.CacheDischarge
-import Mettapedia.Languages.HOLLight.MeTTa.CacheInstantiation
-import Mettapedia.Languages.HOLLight.MeTTa.Beta
-import Mettapedia.Languages.HOLLight.MeTTa.Abstraction
-import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
-import Mettapedia.Languages.OpenTheory.BindingFormation
-import Mettapedia.Languages.HOLLight.TheoryBooleanity
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheUnion
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheDischarge
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheInstantiation
+public import Mettapedia.Languages.HOLLight.MeTTa.Beta
+public import Mettapedia.Languages.HOLLight.MeTTa.Abstraction
+public import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
+public import Mettapedia.Languages.OpenTheory.BindingFormation
+public import Mettapedia.Languages.HOLLight.TheoryBooleanity
 
 /-!
 # Inference events earn authorized cache entries
@@ -15,6 +17,9 @@ calculus supplies the rule; the actual authored dispatcher and publisher
 supply the execution. Output formation follows from those recovered
 premises, rather than a separately assumed output-formation interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

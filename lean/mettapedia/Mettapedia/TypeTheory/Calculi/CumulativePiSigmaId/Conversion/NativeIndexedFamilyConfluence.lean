@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
+import all Init.Prelude
 
 /-!
 # Algebraic conversion coherence for native indexed families
@@ -11,6 +14,9 @@ hypothesis.  It then uses the generic algebraic parallel relation; the
 remaining confluence theorem is the schema-overlap/complete-development
 argument, not a hidden typing or checker premise.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

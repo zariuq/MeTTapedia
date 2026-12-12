@@ -1,10 +1,12 @@
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.List.Lex
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Fintype.Prod
-import Mettapedia.Data.Fin.OptionSequence
-import Mettapedia.Machines.PeTTaLeafEquality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
+module
+
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Fintype.Prod
+public import Mettapedia.Data.Fin.OptionSequence
+public import Mettapedia.Machines.PeTTaLeafEquality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
 
 /-!
 # Ordered term graphs and finite observations
@@ -54,6 +56,8 @@ different names give unequal ones.
 The file does not verify a runtime's conversion code, unification, or garbage
 collection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -688,10 +692,10 @@ theorem observeKeyed_missing {Key : Type u} {Label : Type v} [DecidableEq Key]
 
 namespace KeyedControls
 
-private def cyclicRows : List (KeyedRow Nat Nat) :=
+def cyclicRows : List (KeyedRow Nat Nat) :=
   [⟨10, 7, [20, 20, 10]⟩, ⟨20, 8, [10]⟩]
 
-private def cyclicReader : LayerReader Nat Nat
+def cyclicReader : LayerReader Nat Nat
   | 10 => some (7, [20, 20, 10])
   | 20 => some (8, [10])
   | _ => none
@@ -711,10 +715,10 @@ theorem layer_reader_unfolds_cycles_and_checks_depth_boundary :
     cyclicReader.observe 0 999 = none := by
   constructor <;> rfl
 
-private def cyclicTable : KeyedTable Nat Nat :=
+def cyclicTable : KeyedTable Nat Nat :=
   (decodeKeyedTable? cyclicRows).get (by decide)
 
-private def root : cyclicTable.Node := ⟨0, by decide⟩
+def root : cyclicTable.Node := ⟨0, by decide⟩
 
 /-- The inventory is finite while its presentation contains both a cycle and
 two occurrences of the same child at distinct ordered positions. -/
@@ -738,10 +742,10 @@ theorem duplicate_keys_and_unknown_children_are_refused :
     observeKeyed ([⟨10, 7, [20]⟩] : List (KeyedRow Nat Nat)) 1 10 = none ∧
     observeKeyed cyclicRows 0 999 = none := by decide
 
-private def worldRows : List (KeyedRow (Nat × Nat) Nat) :=
+def worldRows : List (KeyedRow (Nat × Nat) Nat) :=
   [⟨(7, 31), 1, []⟩, ⟨(9, 31), 2, []⟩]
 
-private def addressOnlyRows : List (KeyedRow Nat Nat) :=
+def addressOnlyRows : List (KeyedRow Nat Nat) :=
   worldRows.map fun row => ⟨row.key.2, row.label, row.children.map Prod.snd⟩
 
 /-- Equal addresses in different worlds are distinct keys. Erasing the world
@@ -750,9 +754,9 @@ theorem key_collapse_is_not_admission :
     (decodeKeyedTable? worldRows).isSome = true ∧
     decodeKeyedTable? addressOnlyRows = none := by decide
 
-private def equalLabelRows : List (KeyedRow Nat Nat) := [⟨10, 7, []⟩, ⟨20, 7, []⟩]
+def equalLabelRows : List (KeyedRow Nat Nat) := [⟨10, 7, []⟩, ⟨20, 7, []⟩]
 
-private def equalLabelTable : KeyedTable Nat Nat :=
+def equalLabelTable : KeyedTable Nat Nat :=
   (decodeKeyedTable? equalLabelRows).get (by decide)
 
 /-- Equal labels and unfoldings do not collapse the two actual keyed nodes. -/

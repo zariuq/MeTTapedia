@@ -1,5 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.MachineFormulaComparison
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.MachineFormulaComparison
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.MachineFormulaComparison
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public import Mettapedia.OSLF.SatisfactionUndecidable
+public meta import Mettapedia.OSLF.SatisfactionUndecidable
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

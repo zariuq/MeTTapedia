@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+import all Init.Prelude
 
 /-!
 # A formed DTT signature for higher-order set operations
@@ -14,6 +17,9 @@ or universe-existence axiom. The same native terms can therefore receive the
 well-founded, hyperset and coded-hyperset interpretations. This is a named
 profile within the explored DTT space, not a selection of that whole space.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -71,7 +77,7 @@ private theorem base_lookup (sort : Unit) :
     rules.constantType (baseName sort) = some (sortTm Tower.zero) := by
   cases sort; decide
 
-private theorem implication_lookup : rules.constantType `SetOperationHOL.implication =
+theorem implication_lookup : rules.constantType `SetOperationHOL.implication =
     some (typeAt types 0 (.arr .prop (.arr .prop .prop))) := by decide
 
 private theorem universal_lookup :

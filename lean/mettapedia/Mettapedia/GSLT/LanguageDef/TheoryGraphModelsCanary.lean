@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
-import Mettapedia.TypeTheory.CwfSimpleDependentInstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
+public import Mettapedia.TypeTheory.CwfSimpleDependentInstitution
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Formats.MMB.Statements
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.Statements
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-!
 # Soundness of the MMB machine: expressions
@@ -13,6 +15,8 @@ positions; a store violating this decodes to nothing.
 A bound variable's rank names it among the bound binders of the statement's
 context, which lists the arguments and then the dummies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

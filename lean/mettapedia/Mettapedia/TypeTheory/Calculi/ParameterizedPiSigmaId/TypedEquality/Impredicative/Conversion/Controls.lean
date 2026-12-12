@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Reading
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Reading
 
 /-!
 # Controls for equality candidates
@@ -34,6 +36,8 @@ Negative:
 
 So `ident True = top` is no law of the realizer algebra of equality candidates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

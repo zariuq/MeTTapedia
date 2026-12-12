@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
+module
+
+public import Mettapedia.GSLT.Compilation.PositionedEvaluationRunner
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
 
 /-! # Operand paths in a plain expression whose head occupies slot zero
 
@@ -9,6 +11,9 @@ underlying expression-element index is one plus the operand index. Reading a sym
 as a nullary constructor or writing the corresponding one-element
 expression are both supported. Foreign or opaque payloads are atomic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationOperandPaths

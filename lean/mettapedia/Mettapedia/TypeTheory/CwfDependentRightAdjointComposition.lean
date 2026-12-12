@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CwfDependentRightAdjoint
+module
+
+public import Mettapedia.TypeTheory.CwfDependentRightAdjoint
 
 /-!
 # Composition of dependent right adjoints
@@ -11,6 +13,8 @@ pasting of the two heterogeneous term-naturality squares.
 This construction is the algebra needed to speak about a composite modal
 route between CwFs rather than merely listing adjacent modalities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

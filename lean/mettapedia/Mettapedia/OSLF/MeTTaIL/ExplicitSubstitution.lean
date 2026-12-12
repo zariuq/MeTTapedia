@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Applications of abstractions as explicit substitutions
@@ -17,6 +19,9 @@ equations so.
 * `unwrap_explicitSubst`: it commutes with writing bare collections (`CoreReduction.unwrap`), so a language in the
   representation of its terms stays there (`unwrapLanguage_explicitSubstLanguage`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

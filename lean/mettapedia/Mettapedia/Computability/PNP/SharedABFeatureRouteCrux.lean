@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
 
 /-!
 # PNP crux: shared `(a,b)` feature routes cannot keep full reduced expressivity
@@ -15,6 +17,8 @@ family, then any of the above route assumptions force an exact-visible budget
 that is already below the reduced truth-table threshold.  So the named route
 assumptions themselves are inconsistent on that branch.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

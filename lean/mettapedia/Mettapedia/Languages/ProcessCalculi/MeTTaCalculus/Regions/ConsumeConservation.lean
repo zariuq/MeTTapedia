@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Consume
-import Mettapedia.Logic.HostingStyles.ContextReadings.Conservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Consume
+public import Mettapedia.Logic.HostingStyles.ContextReadings.Conservation
 
 /-!
 # `consume` keeps tokens; the read of the two-step form doubles them
@@ -34,6 +36,9 @@ two steps the datum exists twice, which is the state the interleaving of
 `TokenRace.token_kept` and `TokenRace.token_doubled` are the two counts on one
 token.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

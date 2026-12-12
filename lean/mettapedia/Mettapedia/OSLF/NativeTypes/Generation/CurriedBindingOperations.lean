@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
 
 /-!
 # Authored curried constructors on contextual binder arguments
@@ -9,6 +11,9 @@ The earned whole-context function comparison supplies its argument bodies.
 Source application and capture-avoiding reindexing are read from the original
 constructor family rather than supplied by language-specific interpreters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

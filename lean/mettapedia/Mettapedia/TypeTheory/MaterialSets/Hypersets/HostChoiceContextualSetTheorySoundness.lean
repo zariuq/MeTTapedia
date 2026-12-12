@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualMaterialLogic
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualMaterialLogic
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
 
 /-!
 # Logical set-axiom formulas in the actual contextual hyperset model
@@ -10,6 +12,9 @@ The explicit first-order sentences use the same membership, varying carrier
 and all-future logical quantifiers as the checked deduction system. Their
 witnesses are the independently constructed natural set operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFirings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloFirings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # One SLD resolution step is one firing of the one-frame step
@@ -48,6 +50,8 @@ labelled by its atom, and the knowledge as a store of equations.
   exactly when a presence or freshness condition fails or the unification fails, and then no run
   begins with it, so the configuration is left as it was.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

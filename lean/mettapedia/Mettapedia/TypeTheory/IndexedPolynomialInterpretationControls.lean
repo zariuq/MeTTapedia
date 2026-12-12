@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialInterpretation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialInterpretation
 
 /-!
 # An indexed method expanded into two work steps
@@ -8,6 +10,8 @@ target constructors, with the same outstanding child at its original index.
 Reconstruction into bounded naturals agrees for every plan. A type-correct
 target algebra that forgets the increments fails the semantic comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

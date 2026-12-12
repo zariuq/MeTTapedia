@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePathFunctor
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferencePathFunctor
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedApplication
 
 /-!
 # Persistent theorem outputs of actual inference traces
@@ -10,6 +12,9 @@ origins: a client changes only request data, while a server appends one
 protected conclusion. This is a projection of the existing physical run,
 not a replacement transition relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

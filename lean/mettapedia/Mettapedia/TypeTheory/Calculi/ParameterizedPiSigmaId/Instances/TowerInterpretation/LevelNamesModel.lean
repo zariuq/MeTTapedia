@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.LevelDecoders
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.LevelDecoders
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
+import all Init.Prelude
 
 /-!
 # The set models of the level names and their families
@@ -50,6 +53,9 @@ below `ω + 1` is consistent (`finiteLevels_consistent`).
 
 Scope: the annotated judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,35 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.CheckedCalls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.CheckedCalls
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.CheckedCalls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Prelude
+@[expose] public section
 
 /-!
 # The declaration actually selected by a development
@@ -72,7 +103,7 @@ open NativeTypesOnTheStep.Computing.DirectedAnswers
 open TowerVectorsModel (zeroC numC)
 open ProgrammingOnTheStep.IndexedFamilies.Eliminator (D)
 
-theorem addition_selected : addAppendDev.find? (·.1 == addName) = some (addName, addDef) := rfl
+theorem addition_selected : addAppendDev.find? (·.1 == addName) = some (addName, addDef) := by rfl
 
 theorem addition_named_call_typed :
     Typed addAppendExt .nil (applyClosed addDef.telescope (addArgs zeroC zeroC) (.const addName)) numC :=
@@ -98,3 +129,5 @@ end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Br
 
 #print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.CheckedDeclarations.named_native_answer
 #print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.CheckedDeclarations.membership_does_not_select_type
+
+end

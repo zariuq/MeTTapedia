@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakBranching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakBranching
 
 /-!
 # Weak and branching identity over the generic step
@@ -12,6 +14,8 @@ applies to the labelled step of every instance of the interface (`Generic.system
 * **On the one-frame instance the weak notions are those of `RaceWeak`** (`weakMoves_lift_iff`,
   `weakBisimilar_lift_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

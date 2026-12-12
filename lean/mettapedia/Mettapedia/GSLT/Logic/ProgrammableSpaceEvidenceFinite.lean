@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.AnnotatedHorn
+module
+
+public import Mettapedia.GSLT.Core.AnnotatedHorn
 
 /-!
 # Decidable finite support without selecting quotient representatives
@@ -7,6 +9,8 @@ The input list itself supplies an enumeration. Duplicate erasure is performed
 by its decidable equality, retaining the last occurrence. Membership and the
 absence of duplicates are proved directly for that computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

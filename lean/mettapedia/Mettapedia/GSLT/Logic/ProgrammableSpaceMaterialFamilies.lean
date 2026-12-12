@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterial
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMaterial
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
 
 /-!
 # Actual dependent continuation families for programmable spaces
@@ -11,6 +13,9 @@ Conversely every such fibre element has a matching source action up to the
 declared observed class. No source occurrence is selected from that existence
 claim. Empty unrequested spaces have an empty continuation fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

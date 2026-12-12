@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
 
 /-!
 # WM calculus: denotational readings and subject reduction
@@ -29,6 +31,9 @@ names (`namedQueryAgree_of_contextStep_of_root`): extraction at query atoms,
 and evidence.  `ReviseRespectsAgree` is what extends state agreement to
 queries of the carrier that no atom names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+import all Batteries.Data.Except
 
 /-!
 # Explicit computation evidence for rho communication
@@ -11,6 +14,9 @@ Every recursive call retains its literal result. Replay checks one constructor
 case and its submitted child calls; it does not execute the original recursive
 normalizer or substitution as a trusted inference step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1209,12 +1215,12 @@ theorem completed_comm_preserves
 
 namespace Controls
 
-private def drop (name : Pattern) : Pattern := .apply "PDrop" [name]
-private def quote (body : Pattern) : Pattern := .apply "NQuote" [body]
-private def replacement : Pattern := quote (.fvar "r")
-private def payload : Pattern := drop (quote (drop (.fvar "x")))
-private def body : Pattern := drop (.bvar 0)
-private def task : Task := .comm body payload
+def drop (name : Pattern) : Pattern := .apply "PDrop" [name]
+def quote (body : Pattern) : Pattern := .apply "NQuote" [body]
+def replacement : Pattern := quote (.fvar "r")
+def payload : Pattern := drop (quote (drop (.fvar "x")))
+def body : Pattern := drop (.bvar 0)
+def task : Task := .comm body payload
 
 /-- Genuine initial-open cut: only normalization has been requested. -/
 theorem comm_first_request :

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodFormation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodFormation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+
+@[expose] public section
 
 /-!
 # Source formation for the complete parsed Vector-tree family
@@ -284,3 +288,5 @@ theorem branch_hypothesis_cannot_be_omitted : hypothesisCount (code 1) ≠ 0 := 
 #print axioms branch_hypothesis_cannot_be_omitted
 
 end Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceFormation
+
+end

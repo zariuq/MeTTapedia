@@ -1,4 +1,6 @@
-import Mettapedia.Languages.KIF.Syntax
+module
+
+public import Mettapedia.Languages.KIF.Syntax
 
 /-!
 # Total lexer for SUO-KIF S-expressions
@@ -8,6 +10,8 @@ variables (`@xs`), string literals, and semicolon line comments. Every token
 has an exact source span. Strings may cross lines and preserve escape
 sequences verbatim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.OSLF.Syntax.ScopedPartTransfer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartPaths
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPartTransfer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartPaths
 
 /-! # Independent addresses in a signature with binding
 Read and replace use the existing typed locator. A write rebuilds the
 context in the current root; a context retained from an older root need
 not have the current siblings. No substitution into live unknowns is
 part of either operation. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedAddress
 open Mettapedia.OSLF.Binding

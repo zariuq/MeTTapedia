@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.Compiler
-import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
-import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.SetEvaluation
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Compiler
+public import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
+public import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.SetEvaluation
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # Rules that ask quiesce on the set store
@@ -37,6 +39,9 @@ instance, and a run of the composed rules (`PerRule.composedRules`) saturates be
 * `Controls.cycle_hosted`, `Controls.cycle_stuck`: that point is needed. The clause `a ⇝ a` is hosted there; at the
   point where no stuttering firing is a step the image of `a` has no step, so no weak correspondence relates `a` to it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

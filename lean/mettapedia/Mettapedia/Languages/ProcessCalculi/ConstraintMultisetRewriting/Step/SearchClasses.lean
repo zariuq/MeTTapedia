@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
 
 /-!
 # Bounded search over the step, up to alikeness
@@ -19,6 +21,8 @@ has finitely many classes of alike firings and admission is decided
   (`Representatives.classes_of_finished`).
 * Multiplicities are counted per representative, not per run: alike runs collapse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

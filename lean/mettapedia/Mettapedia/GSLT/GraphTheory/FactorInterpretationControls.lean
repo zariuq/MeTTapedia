@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.FactorInterpretation
-import Mettapedia.GSLT.Core.WebSemanticsControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.FactorInterpretation
+public import Mettapedia.GSLT.Core.WebSemanticsControls
 
 /-!
 # Actual-interpreter controls for factor comparison
@@ -10,38 +12,40 @@ that is absent from factor interpretation. Thus the environment-closure
 hypothesis cannot simply be omitted from the proved comparison theorem.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.FactorInterpretationControls
 
 open Mettapedia.GSLT.Core FactorFlattening FactorInterpretation
 
-private abbrev natPair : PartialPair :=
+abbrev natPair : PartialPair :=
   disjointUnion GraphModel.naturalModel GraphModel.naturalModel
 
-private abbrev leftFactor : FactorEmbedding natPair GraphModel.naturalModel :=
+abbrev leftFactor : FactorEmbedding natPair GraphModel.naturalModel :=
   FactorEmbedding.left GraphModel.naturalModel GraphModel.naturalModel
 
-private abbrev rightFactor : FactorEmbedding natPair GraphModel.naturalModel :=
+abbrev rightFactor : FactorEmbedding natPair GraphModel.naturalModel :=
   FactorEmbedding.right GraphModel.naturalModel GraphModel.naturalModel
 
-private noncomputable abbrev completed : GraphModel := Completion.graphModel natPair
+noncomputable abbrev completed : GraphModel := Completion.graphModel natPair
 
-private def mixedSupport : Finset (Nat ⊕ Nat) := {Sum.inr 0}
+def mixedSupport : Finset (Nat ⊕ Nat) := {Sum.inr 0}
 
-private def missingMixed : CompletionStep.Missing natPair :=
+def missingMixed : CompletionStep.Missing natPair :=
   ⟨(mixedSupport, Sum.inl (0 : Nat)),
     disjointUnionCode_inl_none_of_inr_mem GraphModel.naturalModel GraphModel.naturalModel
       _ (0 : Nat) (0 : Nat) (Finset.mem_singleton_self (Sum.inr (0 : Nat)))⟩
 
-private noncomputable def mixedCode : completed.Carrier :=
+noncomputable def mixedCode : completed.Carrier :=
   completed.code (mixedSupport.map (Completion.embed natPair 0))
     (Completion.embed natPair 0 (Sum.inl (0 : Nat)))
 
-private noncomputable def literalEnv : Env completed
+noncomputable def literalEnv : Env completed
   | 0 => {mixedCode}
   | 1 => {Completion.embed natPair 0 (Sum.inr (0 : Nat))}
   | _ + 2 => ∅
 
-private def application : LambdaTerm := .app (.var 0) (.var 1)
+def application : LambdaTerm := .app (.var 0) (.var 1)
 
 theorem mixed_code_is_fresh : mixedCode = Completion.embed natPair 1 (Sum.inr missingMixed) :=
   Completion.code_fills_stage_missing natPair 0 _ _ missingMixed.property

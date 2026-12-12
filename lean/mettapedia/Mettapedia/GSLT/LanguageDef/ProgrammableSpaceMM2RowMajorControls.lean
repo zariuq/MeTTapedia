@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorResumable
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2GrammarControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorResumable
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2GrammarControls
+
+@[expose] public section
 
 /-!
 # Mixed-effect agreement and an actual separating MM2 execution
@@ -200,3 +204,5 @@ theorem original_explicit_positive_agrees :
     (by unfold ProgrammableSpaceMM2RowMajorWrites.Independent; decide +kernel)
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedSubstitutionCategory
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedSubstitutionCategory
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayFormation
 
 /-!
 # Native checked judgments as a proof-retaining presheaf
@@ -16,6 +18,9 @@ observation, whose equality is exactly conversion of both subject and type.
 Observation is natural but not injective: distinct checked derivations can
 have the same subject and type. Neither presheaf is claimed to be initial.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.IndependentFiniteSampling
+module
+
+public import Mettapedia.ProbabilityTheory.IndependentFiniteSampling
 
 /-!
 # A synchronous stigmergic probe round
@@ -14,6 +16,8 @@ Poisson emission process, or a random shared trail field, requires a further
 mixture; the fixed-snapshot product law must not be applied after forgetting
 that conditioning.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.StigmergicProbeRound
 

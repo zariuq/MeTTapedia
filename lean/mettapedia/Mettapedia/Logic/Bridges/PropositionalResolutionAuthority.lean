@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InitialRuleClosureAuthority
-import Mettapedia.GSLT.Logic.PropositionalResolutionAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.InitialRuleClosureAuthority
+public import Mettapedia.GSLT.Logic.PropositionalResolutionAuthority
 
 /-!
 # Checker authority for propositional resolution
@@ -12,6 +14,9 @@ derivation trees are certificates. Foundation is not used.
 Formerly `Mettapedia.Logic.Bridges.PropositionalResolutionNIK`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Logic.Bridges.PropositionalResolutionNIK`; it is now `Mettapedia.Logic.Bridges.PropositionalResolutionAuthority`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

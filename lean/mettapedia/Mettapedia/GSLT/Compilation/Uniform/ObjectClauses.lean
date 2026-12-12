@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
 
 /-!
 # Object terms at a place, and replacements that keep a binder's form, as clauses
@@ -17,6 +19,9 @@ Two guards a clause program asks of terms it builds rather than reads.
   with none to one (`representationCompatible_iff`). The relation of compatibility (`compatibleRelation`) reads two
   terms and holds exactly then, for a canonical first term (`compatible_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -571,7 +576,7 @@ theorem placedObject_iff (typed : TypingClauses.TypedProgram language R program)
   constructor
   · rintro ⟨objectDerived, typedDerived⟩
     obtain ⟨object, ground, canonical⟩ := objectIff.mp objectDerived
-    obtain ⟨free, extra, typing⟩ := (TypingClauses.typed_iff typed bound p type).mp typedDerived
+    obtain ⟨free, extra, typing⟩ := (TypingClauses.typed_iff typed bound p type canonical).mp typedDerived
     have withinScope := Mettapedia.OSLF.MeTTaIL.Substitution.isWellScopedAt_of_isGroundAt ground
     have inner := hasType_of_append typing rfl withinScope
     have noNames := Mettapedia.OSLF.MeTTaIL.Substitution.ground_free_names p bound.length ground
@@ -580,27 +585,28 @@ theorem placedObject_iff (typed : TypingClauses.TypedProgram language R program)
     exact ⟨emptyTyped, canonical, object, withinScope⟩
   · rintro ⟨typing, canonical, object, withinScope⟩
     exact ⟨objectIff.mpr ⟨object, typing.empty_isGroundAt object withinScope, canonical⟩,
-      (TypingClauses.typed_iff typed bound p type).mpr ⟨FreeTypeContext.empty, [], by simpa using typing⟩⟩
+      (TypingClauses.typed_iff typed bound p type canonical).mpr ⟨FreeTypeContext.empty, [], by simpa using typing⟩⟩
 
 end Place
 
 /-! ## Replacements that keep a binder's form -/
 
 /-- **A replacement keeps every authored parameter's representation exactly when it keeps a binder's form**: a binder
-with no display name goes to one, and a binder of several names with none goes to one. Above the replaced term, the
-two fillings share their frame. -/
+goes to a binder, and a binder of several names to one of several names; labels are not read. Above the replaced
+term, the two fillings share their frame. -/
 theorem representationCompatible_iff (p q : Pattern) :
     RepresentationCompatible p q ↔
-      ((∃ body, p = .lambda none body) → ∃ body, q = .lambda none body) ∧
-        ((∃ arity body, p = .multiLambda arity [] body) → ∃ arity body, q = .multiLambda arity [] body) := by
+      ((∃ label body, p = .lambda label body) → ∃ label body, q = .lambda label body) ∧
+        ((∃ arity labels body, p = .multiLambda arity labels body) →
+          ∃ arity labels body, q = .multiLambda arity labels body) := by
   constructor
   · intro compatible
     refine ⟨?_, ?_⟩
-    · rintro ⟨body, rfl⟩
+    · rintro ⟨label, body, rfl⟩
       exact (matchesParameterRepresentation_abstractionNamed_iff none "" (.base "") _).mp
         (compatible .hole (.abstractionNamed none "" (.base "")) (by simp [MatchesParameterRepresentation,
           OneHoleContext.fill]))
-    · rintro ⟨arity, body, rfl⟩
+    · rintro ⟨arity, labels, body, rfl⟩
       exact (matchesParameterRepresentation_multiAbstractionNamed_iff [] "" (.base "") _).mp
         (compatible .hole (.multiAbstractionNamed [] "" (.base "")) (by simp [MatchesParameterRepresentation,
           OneHoleContext.fill]))
@@ -610,13 +616,13 @@ theorem representationCompatible_iff (p q : Pattern) :
         cases parameter with
         | simple => trivial
         | abstractionNamed binderName bodyName parameterType =>
-            obtain ⟨body, rfl⟩ := lambdaKept
+            obtain ⟨label, body, rfl⟩ := lambdaKept
               ((matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented)
-            exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨body, rfl⟩
+            exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨label, body, rfl⟩
         | multiAbstractionNamed binderNames bodyName parameterType =>
-            obtain ⟨arity, body, rfl⟩ := multiKept
+            obtain ⟨arity, labels, body, rfl⟩ := multiKept
               ((matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented)
-            exact (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mpr ⟨arity, body, rfl⟩
+            exact (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mpr ⟨arity, labels, body, rfl⟩
     | apply _ _ _ _ =>
         clear lambdaKept multiKept
         cases parameter <;> simp_all [MatchesParameterRepresentation, OneHoleContext.fill]
@@ -640,10 +646,11 @@ section Compatible
 
 variable {R : Relations} {program : List Clause}
 
-/-- **The clauses of compatibility derive exactly the replacements that keep a binder's form**, from a canonical
-term. -/
+/-- **The clauses of compatibility derive exactly the replacements that keep a binder's form**, between canonical
+terms: the clauses read binders without labels. -/
 theorem compatible_iff (objects : ObjectProgram program) {p : Pattern}
-    (canonical : p.hasCanonicalBinderMetadata = true) (q : Pattern) :
+    (canonical : p.hasCanonicalBinderMetadata = true) {q : Pattern}
+    (replacementCanonical : q.hasCanonicalBinderMetadata = true) :
     Derives R program compatibleRelation (.app (encode p) (encode q)) (.sym 0) ↔ RepresentationCompatible p q := by
   rw [representationCompatible_iff]
   constructor
@@ -663,19 +670,19 @@ theorem compatible_iff (objects : ObjectProgram program) {p : Pattern}
         obtain ⟨_, _, rfl, -, -⟩ := encode_lambda_inv pIs
         obtain ⟨binder, body, rfl, binderIs, -⟩ := encode_lambda_inv qIs
         obtain rfl := optionRow_none_inv binderIs
-        exact ⟨fun _ => ⟨body, rfl⟩, fun ⟨_, _, same⟩ => Pattern.noConfusion same⟩
+        exact ⟨fun _ => ⟨none, body, rfl⟩, fun ⟨_, _, _, same⟩ => Pattern.noConfusion same⟩
       · simp only [compatibleMultiLambda, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨pIs, qIs⟩ := input
         obtain ⟨_, _, _, rfl, -, -, -⟩ := encode_multiLambda_inv pIs
         obtain ⟨arity, binders, body, rfl, -, bindersIs, -⟩ := encode_multiLambda_inv qIs
         obtain rfl := namesRow_nil_inv bindersIs
-        exact ⟨fun ⟨_, same⟩ => Pattern.noConfusion same, fun _ => ⟨arity, body, rfl⟩⟩
+        exact ⟨fun ⟨_, _, same⟩ => Pattern.noConfusion same, fun _ => ⟨arity, [], body, rfl⟩⟩
       all_goals
         simp only [compatibleOther, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨pIs, -⟩ := input
-        refine ⟨fun ⟨body, same⟩ => ?_, fun ⟨arity, body, same⟩ => ?_⟩ <;> subst same <;>
+        refine ⟨fun ⟨label, body, same⟩ => ?_, fun ⟨arity, labels, body, same⟩ => ?_⟩ <;> subst same <;>
           simp [encode] at pIs
   · rintro ⟨lambdaKept, multiKept⟩
     cases p with
@@ -704,14 +711,20 @@ theorem compatible_iff (objects : ObjectProgram program) {p : Pattern}
     | lambda binder body =>
         simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
         obtain ⟨rfl, -⟩ := canonical
-        obtain ⟨body', rfl⟩ := lambdaKept ⟨body, rfl⟩
+        obtain ⟨label', body', rfl⟩ := lambdaKept ⟨none, body, rfl⟩
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, Option.isNone_iff_eq_none]
+          at replacementCanonical
+        obtain ⟨rfl, -⟩ := replacementCanonical
         have clause := derives_of_clause (R := R) (objects.included compatibleLambda (by simp [objectClauses]))
           (pick [encode body, encode body']) (fun _ inside => absurd inside List.not_mem_nil)
         simpa [compatibleLambda, pick, encode, optionRow, unit] using clause
     | multiLambda arity binders body =>
         simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, List.isEmpty_iff] at canonical
         obtain ⟨rfl, -⟩ := canonical
-        obtain ⟨arity', body', rfl⟩ := multiKept ⟨arity, body, rfl⟩
+        obtain ⟨arity', labels', body', rfl⟩ := multiKept ⟨arity, [], body, rfl⟩
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, List.isEmpty_iff]
+          at replacementCanonical
+        obtain ⟨rfl, -⟩ := replacementCanonical
         have clause := derives_of_clause (R := R)
           (objects.included compatibleMultiLambda (by simp [objectClauses]))
           (pick [numeral arity, encode body, numeral arity', encode body'])

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.PairedComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+module
+
+public import Mettapedia.GSLT.Control.PairedComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
 
 /-!
 # A comparison in a growing store
@@ -15,6 +17,8 @@ order finds another (`answer_unique`).
 
 Examples are in `PairedComparisonStoreControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

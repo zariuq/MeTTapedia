@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
-import Mettapedia.CategoryTheory.InternalCategoryFunctorCategory
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
+public import Mettapedia.CategoryTheory.InternalCategoryFunctorCategory
 
 /-!
 # Complete category comparisons from presented matching pairs
@@ -10,6 +12,8 @@ earns the comparison on the chosen pullback. Thus the resulting internal
 functor preserves the complete category operations and every supplied pair
 of matching generalized edges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

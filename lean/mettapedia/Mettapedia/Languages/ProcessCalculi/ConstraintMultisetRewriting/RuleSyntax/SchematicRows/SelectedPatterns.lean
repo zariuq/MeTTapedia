@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ReadModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ReadModels
 
 /-!
 # Actual read patterns have the selected schema readings
@@ -8,6 +10,8 @@ with its selected value. Together with local-opening soundness, this gives
 the reading of the original pattern, preserving shared captures. It does not
 infer admission or query truth from a successful local match.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

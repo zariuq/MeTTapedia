@@ -1,9 +1,12 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Basic.Logic.Basic
-import Mathlib.Probability.ConditionalProbability
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import KnuthSkilling.Core.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Basic.Logic.Basic
+public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import KnuthSkilling.Core.Basic
 
 /-!
 # TOGL: Theory of Generating Languages (Greg Meredith)
@@ -46,6 +49,8 @@ where Γ is a sequence of variable dependencies.
 - Application to K&S probability via modal types
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CategoryTheory.TOGL
 
@@ -240,7 +245,8 @@ Following Stay & Wells "Generating Hypercubes of Type Systems":
 inductive PrecisionSort where
   | star : PrecisionSort  -- ∗: Interval-valued (credal)
   | box : PrecisionSort   -- □: Point-valued (classical)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CategoryTheory.TOGL.PrecisionSort
 
 namespace PrecisionSort
 

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagSpelling
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagSpelling
+public import Mathlib.Data.List.Sort
 
 /-! # Exact open-bag keys, with branching only between tied private names
 Use any invariant rating of an incidence profile. Equal ratings merely
 allow additional labellings. They are never used as evidence of equality.
 A comparable lossless encoding can keep just the minimum complete spelling. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagKey
 open Mettapedia.Logic.LP UnificationRenaming NameAlignment OpenBagVariants OpenBagProfiles OpenBagSpelling
 variable {V : Type} [DecidableEq V]

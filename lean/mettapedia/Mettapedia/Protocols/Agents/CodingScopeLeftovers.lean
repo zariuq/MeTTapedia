@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # What a coding run leaves in its scope
 
@@ -31,6 +34,8 @@ These are protocol-level statements about an abstract state, not a refinement
 proof of the runtime.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Agents.CodingScopeLeftovers
@@ -42,7 +47,8 @@ inductive Phase where
   | reserved
   | started
   | ended
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.CodingScopeLeftovers.Phase
 
 structure Session where
   phase : Phase
@@ -56,7 +62,8 @@ structure Session where
   strays : Nat
   /-- The next launch's number. -/
   fresh : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.CodingScopeLeftovers.Session
 
 def scopeActive (s : Session) : Bool := s.worker.isSome || s.strays != 0
 
@@ -91,7 +98,8 @@ inductive Step where
   | exit
   /-- The sessions are observed: leftovers end, a dead run is settled. -/
   | observe
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.CodingScopeLeftovers.Step
 
 def step (s : Session) : Step → Session
   | .reserve =>

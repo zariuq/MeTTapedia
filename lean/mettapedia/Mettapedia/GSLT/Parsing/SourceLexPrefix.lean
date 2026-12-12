@@ -1,14 +1,18 @@
-import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
+public import Batteries.Tactic.OpenPrivate
 
 /-! Executable prefix checks for the quoted lexer, preserving arbitrary following
 characters and preceding tokens. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.SourceAccumulatorLex
 
-open private tokenizeAux flushToken from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (tokenizeAux flushToken)
 
 /-- The continuing cases of the original lexer, with only the newly emitted
 tokens in reverse order. A line comment closes the remaining input. -/
@@ -112,7 +116,7 @@ theorem run_cons_of_comment {before : Point} {character : Char}
         · contradiction
         · split at stops <;> contradiction
 
-private def prefixAux (point : Point) (tokens : List String) :
+def prefixAux (point : Point) (tokens : List String) :
     List Char → Option (Point × List String)
   | [] => some (point, tokens)
   | character :: rest => do

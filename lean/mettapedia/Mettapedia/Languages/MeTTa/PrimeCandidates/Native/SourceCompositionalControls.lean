@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceCompositionalAdequacy
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceWitnesses
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceCompositionControls
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceCompositionalAdequacy
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceWitnesses
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceCompositionControls
 
 /-!
 # Source-to-shared-return execution controls
@@ -9,6 +11,9 @@ These controls compile authored expressions through the existing argument
 profile, then execute the actual shared-return machine. The divergent control
 is semantic nonderivability, not exhaustion of a chosen fuel bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

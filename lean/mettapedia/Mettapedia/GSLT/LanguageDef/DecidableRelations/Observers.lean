@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
 
 /-!
 # Complemented relations from observers, and keyed indexes
@@ -24,6 +26,9 @@ indistinguishable from the element asked about.
   - Keys that lose a distinction must decline: an index keyed by head constructors reports a placement as a member
     that the language derives a non-member (`headIndex_not_hosting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

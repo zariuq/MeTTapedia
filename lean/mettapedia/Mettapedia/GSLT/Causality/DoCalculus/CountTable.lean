@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.ReviseRule
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.ReviseRule
 
 /-!
 # Four graphs: counts, a point or an interval, one experimental pool
@@ -10,6 +12,9 @@ fire, the interventional value is the credal interval, and an experimental
 `true` pooled with each model's own interventional counts leaves the two
 models apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,14 +136,14 @@ theorem child_bow_id_returns_hedge :
     split
     · rename_i hzero
       cases hzero
-    · rw [if_neg hparents, if_neg hdelete, if_pos (rfl : (∅ : Finset ChildBow) = ∅)]
+    · rw [ite_eq_right hparents, ite_eq_right hdelete, ite_eq_left (rfl : (∅ : Finset ChildBow) = ∅)]
       rw [child_bow_no_front_mediator, child_bow_no_napkin, child_bow_no_back_covariate]
       have hmiss :
           ¬ missesForward childBowGraph {ChildBow.x}
               ({ChildBow.y} ∪ (∅ : Finset ChildBow)) = true := by
         rw [child_bow_misses_forward]
         decide
-      rw [if_neg hmiss]
+      rw [ite_eq_right hmiss]
       cases hpair : bowPair childBowGraph childBowEnum {ChildBow.u} {ChildBow.y}
           {ChildBow.x} with
       | none =>

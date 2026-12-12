@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
-import Mettapedia.GSLT.LanguageDef.RestAwareChecker
-import Mettapedia.GSLT.Examples.AuthoredRuleSorting
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+public import Mettapedia.GSLT.LanguageDef.RestAwareChecker
+public import Mettapedia.GSLT.Examples.AuthoredRuleSorting
 
 /-!
 # The communication schema and its collection rest
@@ -11,6 +13,8 @@ context. The rest-aware judgment records that distinction. Adding the one
 collection declaration types the actual left-hand side.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Examples.RestAwareTyping
 
 open Mettapedia.GSLT.LanguageDef
@@ -20,10 +24,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 
 set_option autoImplicit false
 
-private abbrev RHasType :=
-  Mettapedia.GSLT.LanguageDef.RestAwareTyping.HasType
-private abbrev RElements :=
-  Mettapedia.GSLT.LanguageDef.RestAwareTyping.ElementsHaveType
+local notation "RHasType" => Mettapedia.GSLT.LanguageDef.RestAwareTyping.HasType
+local notation "RElements" => Mettapedia.GSLT.LanguageDef.RestAwareTyping.ElementsHaveType
 
 /-- The extra declaration gives the collection rest exactly the type of the
 parallel collection whose residual it denotes. -/

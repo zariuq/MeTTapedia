@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Subterm match observations and authored root execution
@@ -14,6 +16,9 @@ The complete reduct list is preserved, including premise branching, rule
 order and duplicate occurrences. This is the semantic composition layer;
 execution of its MeTTa lowering is a separate correspondence obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

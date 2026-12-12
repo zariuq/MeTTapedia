@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchSupport
-import Mettapedia.Languages.Metamath.MM2CompressedProofDirectAssertionOrder
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchSupport
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDirectAssertionOrder
 
 /-!
 # Scheduled compressed assertion launch
@@ -8,6 +10,9 @@ This module joins the independently decoded assertion matcher with the four
 earlier cursor handlers and proves that the ordinary reflective scheduler
 selects the generated direct-assertion transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

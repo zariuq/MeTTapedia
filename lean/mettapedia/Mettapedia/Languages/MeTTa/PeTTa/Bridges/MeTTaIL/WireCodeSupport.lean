@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-! Code-support checking through the shared wire carrier. Data payloads are
 ignored by this support check; application heads retain the evaluator's
 actual support and dynamic-evaluation restrictions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

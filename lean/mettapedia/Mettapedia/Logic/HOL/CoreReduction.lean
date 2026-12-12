@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
-import Mettapedia.Logic.HOL.BetaNormalization
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
+public import Mettapedia.Logic.HOL.BetaNormalization
 
 /-!
 # β-reduction of core terms
@@ -24,6 +26,8 @@ there.
 (`identityRedex_coreConversion`).  A conjunction is not core, so no conversion
 step of the checker starts there (`not_coreStep_and`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

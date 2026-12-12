@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSetSquareTerms
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSetSquareTerms
+public import Mettapedia.GSLT.Core.NonFactorization
+
+@[expose] public section
 
 /-!
 # The object package's proposition codes as data and as truth values

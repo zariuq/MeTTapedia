@@ -1,6 +1,13 @@
-import Mettapedia.OSLF.Framework.InterpretedGeneratedModality
-import Mettapedia.OSLF.Framework.GeneratedModalityRho
-import Mettapedia.OSLF.Framework.GeneratedEventCertificates
+module
+
+public import Mettapedia.OSLF.Framework.InterpretedGeneratedModality
+public import Mettapedia.OSLF.Framework.GeneratedModalityRho
+public import Mettapedia.OSLF.Framework.GeneratedEventCertificates
+
+import all Mettapedia.OSLF.Framework.InterpretedGeneratedModality
+import all Mettapedia.OSLF.Framework.GeneratedModalityRho
+import all Mettapedia.OSLF.Framework.GeneratedEventCertificates
+@[expose] public section
 
 /-!
 # Dependent generated-modality certificates for reflective rho COMM
@@ -43,7 +50,7 @@ structure ParallelCertificate (target : Pattern) where
 
 /-- Reflective instantiation preserves the outer collection constructor and
 reads its actual component and rest inventories. -/
-def reflectiveCollectionCertificate (declaration : ReflectivePresentationDecl)
+@[expose] def reflectiveCollectionCertificate (declaration : ReflectivePresentationDecl)
     (bindings : Bindings) (elements : List Pattern) (rest : Option String) :
     ParallelCertificate (applyBindingsReflective declaration bindings
       (.collection .hashBag elements rest)) := by
@@ -58,7 +65,7 @@ theorem bare_nil_fails_postcondition :
   rintro ⟨certificate⟩
   cases certificate.endpoint
 
-def commPostcondition (bindings : Bindings) :
+@[expose] def commPostcondition (bindings : Bindings) :
     ParallelCertificate (rhoRuleInterpretation.instantiateRule rhoCalc rhoCommRewrite bindings) := by
   change ParallelCertificate (applyBindingsForRuleUsing rhoReflectionProfile rhoCommRewrite bindings)
   rw [applyBindingsForRuleUsing, LanguageDefAdequacy.rhoComm_substitutionPresentation_selected]
@@ -66,7 +73,7 @@ def commPostcondition (bindings : Bindings) :
 
 /-- M-INTRO covers all admitted bindings with the declared operational
 interpretation and the independently defined dependent postcondition. -/
-def commCertificate : RelyEvidence rhoRuleInterpretation rhoBasePremises rhoCalc
+@[expose] def commCertificate : RelyEvidence rhoRuleInterpretation rhoBasePremises rhoCalc
     rhoCommRewrite rhoCommPos (fun _ _ => True) ParallelCertificate rhoCommFocus :=
   introduce rhoComm_stable rhoComm_focus_eq (fun bindings _ _ => commPostcondition bindings)
 
@@ -117,7 +124,7 @@ theorem structural_profile_cannot_supply_declared_step :
 
 /-- The dependent parallel-result specification is a genuine displayed
 family over the generated COMM event interface. -/
-def parallelFamily : DisplayedFamily.{0, 0, 0, 0}
+@[expose] def parallelFamily : DisplayedFamily.{0, 0, 0, 0}
     ((GeneratedEventCertificates.presentation rhoRuleInterpretation rhoBasePremises rhoCalc
       rhoCommRewrite rhoCommPos (fun _ _ => True) rhoCommFocus).states (C := C)) where
   obj point := ParallelCertificate point.2
@@ -138,7 +145,7 @@ def parallelFamily : DisplayedFamily.{0, 0, 0, 0}
 
 /-- The same independently specified COMM certificate is introduced into
 the native event sum, with its authored request and actual firing. -/
-def nativeCommCertificate (world : Cᵒᵖ) :=
+@[expose] def nativeCommCertificate (world : Cᵒᵖ) :=
   GeneratedEventCertificates.nativeCertificate parallelFamily world rhoComm_rely commFires
     (commCertificate commBindings rhoComm_rely commFires)
 
@@ -167,3 +174,5 @@ theorem nativeComm_result (world : Cᵒᵖ) :
         ⟨declaredContractum, commPostcondition commBindings⟩ := rfl
 
 end Mettapedia.OSLF.Framework.FindingMindGeneratedRhoCertificates
+
+end

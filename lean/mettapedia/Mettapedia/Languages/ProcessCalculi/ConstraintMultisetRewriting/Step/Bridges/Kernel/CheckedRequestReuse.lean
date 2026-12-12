@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ExportReplay
+module
+
+public import Mettapedia.Languages.HOLLight.ExportReplay
 
 /-!
 # Reusing an already checked source inference
@@ -12,6 +14,9 @@ and claimed outputs. Its result is equal to the unchanged registered replay.
 The certificate is indexed by the actual axiom policy and request. It grants
 no reusable declaration authority and carries no claim about running time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

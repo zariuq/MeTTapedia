@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.TaggedDecoding
-import Mettapedia.GSLT.LanguageDef.CostStaticTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.TaggedDecoding
+public import Mettapedia.GSLT.LanguageDef.CostStaticTyping
 
 /-!
 # Exact static type images over an authored interactive theory
@@ -7,6 +9,9 @@ import Mettapedia.GSLT.LanguageDef.CostStaticTyping
 Decoding depends only on the interacting sort and static colour. No continued
 object, selected normalizer, or retained-tree closure is required.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax StructuralMorphism

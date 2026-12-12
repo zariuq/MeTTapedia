@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
-import Mettapedia.ProbabilityTheory.BayesianInference.Controls
+module
+
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceChoice
+public import Mettapedia.ProbabilityTheory.BayesianInference.Controls
 
 /-! # The epistemic term can change the control decision
 
@@ -9,6 +11,9 @@ blind experiment emits an independent fair bit. With matched predictive
 and preferred conditionals their EFE difference is one bit (log 2 nats).
 An explicit observation cost can reverse their order.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.ActiveInferenceProbe
 open ActiveInferenceChoice Mettapedia.InformationTheory
@@ -16,7 +21,7 @@ open Mettapedia.ProbabilityTheory.BayesianInference
 open Mettapedia.ProbabilityTheory.BayesianInference.Controls
 noncomputable section
 
-private def matched (channel : Fin 2 → Prob (Fin 2)) : Forecast (Fin 2) (Fin 2) :=
+def matched (channel : Fin 2 → Prob (Fin 2)) : Forecast (Fin 2) (Fin 2) :=
   ⟨fair,channel,fair,channel,fun _ _ => id⟩
 
 def revealing := matched Prob.dirac

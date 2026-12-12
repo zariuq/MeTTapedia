@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ShapeStore
+module
+
+public import Mettapedia.Machines.ShapeStore
 
 /-!
 # Compact unique tuples with ordinary multiset rows
@@ -10,6 +12,8 @@ assumed. Settling materializes the compact component into rows. The laws concern
 bag observations, not physical row identities, storage order or concurrent C
 execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

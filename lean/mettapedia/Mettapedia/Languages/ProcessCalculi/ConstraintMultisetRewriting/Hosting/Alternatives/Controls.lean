@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.RuleClasses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleChoice
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Multiplicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.RuleClasses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleChoice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Multiplicity
 
 /-!
 # Classes of histories: what they identify, what they keep apart, and what names count
@@ -12,10 +14,14 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.M
   classes with the same answer; the source's bag has that answer twice. Classes are not identified by
   their answers.
 * `duplicate_two_classes_one_rule_word`: a program with two equations that differ only in their site
-  has two complete named classes with **one word of rules** and one rule set for both equations; the
-  source's bag has the answer twice. A count of words of rules gives one; the names give two.
+  has two complete named classes with **one word of rules**, and its translation has the rules of the
+  translation of one of the equations, the schema at two sites; the source's bag has the answer
+  twice. A count of words of rules gives one; the names give two, and so do the sites
+  (`SiteClasses`).
 * `example_bag`: the hypotheses of `bag_of_classes` hold of the run of `ExampleChoice`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -310,18 +316,24 @@ theorem q3_source :
     rfl
 
 /-- **Duplicate equations**: two complete named classes, distinct, whose names denote one word of
-rules; the program's translation is the translation of one of the two equations; the source's bag
-has the answer twice. -/
+rules; the rules that occur in the program's translation are those of the translation of one of the
+two equations, and the translation holds the equations' schema once more; the source's bag has the
+answer twice. -/
 theorem duplicate_two_classes_one_rule_word :
     CompleteClass (D := D) N dupP q3 [.eqn 0, .ret] ∧ CompleteClass (D := D) N dupP q3 [.eqn 1, .ret] ∧
       ([.eqn 0, .ret] : List RuleName) ≠ [.eqn 1, .ret] ∧
       ([.eqn 0, .ret] : List RuleName).filterMap (ruleNamed N dupP) =
         ([.eqn 1, .ret] : List RuleName).filterMap (ruleNamed N dupP) ∧
-      translate N dupP = translate N (⟨[eqAt [1]], fun t => .apply t⟩ : SourceLanguage.Program mkeys [] () MTy) ∧
+      (translate N dupP).support =
+        (translate N (⟨[eqAt [1]], fun t => .apply t⟩ : SourceLanguage.Program mkeys [] () MTy)).support ∧
+      (translate N dupP).multiplicity (schema N (eqAt [1])) =
+        (translate N (⟨[eqAt [1]], fun t => .apply t⟩ : SourceLanguage.Program mkeys [] () MTy)).multiplicity
+          (schema N (eqAt [1])) + 1 ∧
       ∃ C : Config mkeys [] () MTy, Runs D dupP supply (Config.initial (fun _ => 0) q3) C ∧
         C.Quiescent (D := D) dupP supply ∧ C.answers (D := D) = {{csym "one"}, {csym "one"}} :=
   ⟨dup_complete 0 [1] rfl, dup_complete 1 [2] rfl, by decide, rfl,
-    translate_duplicate N ⟨[eqAt [1]], fun t => .apply t⟩ (List.mem_singleton_self _) [2], q3_source⟩
+    translate_duplicate_support N ⟨[eqAt [1]], fun t => .apply t⟩ (List.mem_singleton_self _) [2],
+    translate_duplicate_multiplicity N ⟨[eqAt [1]], fun t => .apply t⟩ (eqAt [1]) [2], q3_source⟩
 
 /-! ## The main theorem's hypotheses hold -/
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierSpecialization
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierSpecialization
 
 /-!
 # Fuzzy Domain Quantifiers
@@ -14,6 +16,8 @@ This file now packages the Sugeno/proxy-cut and Choquet branches as explicit
 specializations of the shared graded quantifier layer from
 `GradedQuantifierSpecialization.lean`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

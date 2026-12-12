@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SelectedBodyPolicy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SelectedBodyPolicy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyEntry
 
 /-!
 # Selected body modes read the actual literal source declarations
@@ -13,6 +15,9 @@ selector agree on this source readout.
 These are literal body-mode laws. Intrinsic declaration precedence, native
 family caching and explicit execution escapes retain their own obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

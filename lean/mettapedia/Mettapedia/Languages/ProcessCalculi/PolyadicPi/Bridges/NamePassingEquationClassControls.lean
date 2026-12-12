@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredInternalCategory
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEquationClassOperationalFunctor
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalControls
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredInternalCategory
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEquationClassOperationalFunctor
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalControls
 
 /-!
 # Static quotient, real edge and retained-origin controls
@@ -12,6 +14,9 @@ rule opens only its body premise, and the classified extension contains a
 real beta there. Static equations preserve node counts and do not adopt beta
 as equality. Suspended abstraction is outside the active edge profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

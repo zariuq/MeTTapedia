@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalPresentation
-import Mettapedia.CategoryTheory.RelativeClosedPositionedModalInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedPositionedModalInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
 
 /-!
 # Exact local admission of the generated positioned-modal names
@@ -14,6 +16,9 @@ Conversely, declaration realization forces those complete local values.
 There is no whole-model interpretation or free-extension universal property
 field. Raw source objects, names and authored rewrite origins remain retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

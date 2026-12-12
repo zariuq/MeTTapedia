@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicates
-import Mettapedia.OSLF.NativeTypes.Certificates.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicates
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicates
+public import Mettapedia.OSLF.NativeTypes.Certificates.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.Controls
 
 /-!
 # Executing full quantified native monotonicity checks
@@ -12,6 +17,9 @@ Its complete typing and quantified monotonicity certificates are checked by
 the ordinary finite rule-tree checker. Replacing the quantified witness by a
 well-formed proof of truth refuses fixed-point generation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

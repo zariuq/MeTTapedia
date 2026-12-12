@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticReification
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticReification
 
 /-!
 # Primitive source readouts from checked arguments
@@ -9,6 +11,9 @@ family or term code, with its complete dependent type class. This calculation
 uses declared formation certificates but no realization of whole source
 derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,7 +6,12 @@ time.  The meta row pins the two kernel sources and the generated DTTBench
 statement module; `check` rejects any byte-level fixture drift.
 -/
 
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchDemand
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchDemand
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFDTTBenchDemandMain
 
@@ -27,7 +32,7 @@ def mettaKernelPrototypeSha256 : String :=
 def dttbenchModuleSha256 : String :=
   "51a8070f7b44bbc4ad6776a0db8c2905aeb3eab5cd2b9523b6f0366e62e66809"
 
-private def jsonEscapeChar : Char → String
+def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -35,27 +40,27 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | character => character.toString
 
-private def jsonString (value : String) : String :=
+def jsonString (value : String) : String :=
   "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String :=
+def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
-private def jsonArray (values : List String) : String :=
+def jsonArray (values : List String) : String :=
   "[" ++ String.intercalate "," values ++ "]"
 
-private def sortName : Srt → String
+def sortName : Srt → String
   | .type => "type"
   | .kind => "kind"
 
-private def renderOptionalSort : Option Srt → String
+def renderOptionalSort : Option Srt → String
   | none => "null"
   | some sort => jsonString (sortName sort)
 
-private def renderRule (rule : ProductRule) : String :=
+def renderRule (rule : ProductRule) : String :=
   jsonString s!"{sortName rule.domain}:{sortName rule.codomain}:{sortName rule.result}"
 
-private def renderStatement (statement : Statement) : String :=
+def renderStatement (statement : Statement) : String :=
   let demandedRules :=
     ((demand? mettaKernelKindResultPrototype statement.goal).getD []).eraseDups.map renderRule
   "{" ++
@@ -78,7 +83,7 @@ private def renderStatement (statement : Statement) : String :=
     "\"required_product_rules\":" ++ jsonArray demandedRules ++
   "}"
 
-private def renderMeta : String :=
+def renderMeta : String :=
   "{" ++
     "\"kind\":\"meta\"," ++
     "\"schema\":\"gslt.lf.dttbench_profile_demand.v2\"," ++

@@ -1,7 +1,9 @@
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # Fixed-width information at finite interfaces
@@ -15,6 +17,8 @@ Retained side information changes the question: a context-indexed decoder
 needs enough words for each fibre, whereas a decoder that must also recover
 the context needs enough words for their disjoint union.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

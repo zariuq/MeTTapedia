@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireHeapInterning
-import Mettapedia.GSLT.Compilation.EvaluationWireInstallation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireHeapInterning
+public import Mettapedia.GSLT.Compilation.EvaluationWireInstallation
+
+@[expose] public section
 
 /-! # Installing and staging actual wire trees in the persistent heap
 
@@ -75,3 +79,5 @@ theorem stageValue_changes {O : Type} [DecidableEq O] {w out : World O} {v u : T
 #print axioms loadProgram_holds
 #print axioms stageValue_changes
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

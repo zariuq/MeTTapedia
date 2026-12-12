@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
 
 /-!
 # Opening one or two sorted binders under simultaneous substitution
@@ -7,6 +9,8 @@ The comparisons keep each received argument in its declared position.
 Every other supplied term passes unchanged through opening the lifted
 substitution, including terms depending on arbitrarily many ambient names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

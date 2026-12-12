@@ -1,7 +1,9 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.PurePartner
 
 /-!
 # The spared relation for a covector
@@ -15,6 +17,8 @@ The one obstacle is bookkeeping.  The paired sum carries two vestigial colour pi
 each end of the spared edge; they select a value and contribute nothing, so the sum does not
 depend on them, and the rows can be added.
 -/
+
+@[expose] public section
 
 namespace GHZ.Covectors
 

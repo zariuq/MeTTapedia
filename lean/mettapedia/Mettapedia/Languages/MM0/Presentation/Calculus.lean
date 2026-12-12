@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
-import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
-import Mettapedia.Languages.MM0.Presentation.ProofInstantiation
-import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
-import Mettapedia.Languages.MM0.Presentation.TypingTheory
-import Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
-import Mettapedia.Languages.MM0.Presentation.AdmissionData
-import Mettapedia.GSLT.LanguageDef.FirstOrderRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+public import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
+public import Mettapedia.Languages.MM0.Presentation.ProofInstantiation
+public import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.TypingTheory
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
+public import Mettapedia.Languages.MM0.Presentation.AdmissionData
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRules
 
 /-!
 # MM0 kernel inference calculus
@@ -28,6 +30,9 @@ A derivation from these rules and the facts of a theory is exactly a kernel
 derivation in that theory, and the shared checker accepts a certificate for a
 derivability judgment exactly when the kernel derives it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

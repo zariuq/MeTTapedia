@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformPredicateQueries
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAbsent
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformPredicateQueries
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAbsent
 
 /-!
 # Conditions over joint matches are reads with one predicate query for each pattern
@@ -35,6 +37,9 @@ absence of neither part does).
 Not here: stores with atoms that hold variables (the model's matching is one-way).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.LibTransformStep
@@ -69,9 +74,9 @@ theorem rel_weaken {σ τ : Subst} {p c : Atom} (h : MatchAtomRel σ p c τ) :
       intro w b found
       rw [lookup_cons] at found ⊢
       by_cases same : v = w
-      · rw [if_pos same] at found ⊢
+      · rw [ite_eq_left same] at found ⊢
         exact found
-      · rw [if_neg same] at found ⊢
+      · rw [ite_eq_right same] at found ⊢
         exact ext w b found
   | @var_bound σ v a bound =>
       intro σ₀ ext
@@ -81,11 +86,11 @@ theorem rel_weaken {σ τ : Subst} {p c : Atom} (h : MatchAtomRel σ p c τ) :
           intro w b stored
           rw [lookup_cons] at stored
           by_cases same : v = w
-          · rw [if_pos same] at stored
+          · rw [ite_eq_left same] at stored
             cases stored
             rw [← same]
             exact bound
-          · rw [if_neg same] at stored
+          · rw [ite_eq_right same] at stored
             exact ext w b stored
       | some b =>
           have equal : b = a := by
@@ -521,18 +526,18 @@ theorem parts_present_joint_absent :
   rw [walk_absent_reads]
   decide
 
-private def edge (left right : Atom) : Atom := .expression [.symbol "edge", left, right]
-private def blocked (node : Atom) : Atom := .expression [.symbol "blocked", node]
+def edge (left right : Atom) : Atom := .expression [.symbol "edge", left, right]
+def blocked (node : Atom) : Atom := .expression [.symbol "blocked", node]
 
-private def guardedRows : Store :=
+def guardedRows : Store :=
   [edge a b, edge b (.symbol "c"), blocked b, edge a (.symbol "d"), edge (.symbol "d") (.symbol "c")]
 
-private def unguardedPair : List Conj :=
+def unguardedPair : List Conj :=
   [.pat .take (edge a (.var "mid")), .pat .take (edge (.var "mid") (.symbol "c"))]
 
-private def routeGuard : Conj := .absent (.one (blocked (.var "mid")))
-private def guardedPair : Sources := ⟨[], unguardedPair ++ [routeGuard], none⟩
-private def emitMid : Subst → Answers := instances (.var "mid")
+def routeGuard : Conj := .absent (.one (blocked (.var "mid")))
+def guardedPair : Sources := ⟨[], unguardedPair ++ [routeGuard], none⟩
+def emitMid : Subst → Answers := instances (.var "mid")
 
 /-- Testing the first joined candidate would refuse, although there is a
 valid guarded pair. The real search takes both edges of that pair together. -/
@@ -552,7 +557,7 @@ theorem blocked_pair_cannot_consume_an_edge :
     firing guardedPair emitMid [] rows = .done rows := by
   rfl
 
-private def numberedGuardedRow (n : Nat) : Atom :=
+def numberedGuardedRow (n : Nat) : Atom :=
   guardedRows[n]?.getD (.symbol "outside")
 
 /-- The concrete result has a single enabled occurrence commit with exactly

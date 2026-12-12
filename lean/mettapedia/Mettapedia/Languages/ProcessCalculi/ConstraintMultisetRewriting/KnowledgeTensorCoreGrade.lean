@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mathlib.CategoryTheory.Category.PartialFun
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mathlib.CategoryTheory.Category.PartialFun
 
 /-!
 # The grade is a functor, and it is the only one
@@ -16,6 +18,8 @@ exactly one way to a functor from runs to partial maps.
   grade of one event.
 * `gradeFunctor_unique`: every functor that agrees with it on single events is equal to it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

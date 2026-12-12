@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.ProofTheory
+module
+
+public import Mettapedia.Logic.HostingStyles.ProofTheory
 
 /-!
 # The root of a derivation
@@ -7,6 +9,8 @@ Every derivation of a rule signature is one rule applied to derivations
 (`RuleSignature.Proof.exists_node`), and two derivations with different rules
 at the root are different (`RuleSignature.node_ne_of_shape_ne`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

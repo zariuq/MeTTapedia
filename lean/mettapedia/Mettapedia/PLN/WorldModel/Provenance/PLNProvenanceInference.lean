@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Provenance-Tracked Inference
@@ -25,6 +27,8 @@ The key ideas, matching PLN v0.9's stamp mechanism but proved:
 All theorems are generic over any `LPSignature` and any number of
 observation sources `n` and scopes `m`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
 

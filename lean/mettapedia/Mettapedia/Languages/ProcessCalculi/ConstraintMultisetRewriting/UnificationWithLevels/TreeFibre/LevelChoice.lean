@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilyControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilyControls
 
 /-!
 # Rule choice without a level valuation
@@ -20,6 +22,9 @@ comparisons, this is the second. The tower's level language has `max` and no `mi
 codomains is then not always a universe of the language, and where it is one, deciding the store by it needs every
 solution's value to lie in that meet, which is a statement about the normal forms of the fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

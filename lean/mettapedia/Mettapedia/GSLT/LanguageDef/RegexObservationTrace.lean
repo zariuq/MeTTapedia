@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.RegexLookaroundObservation
-import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexLookaroundObservation
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+import all Mettapedia.GSLT.LanguageDef.RegexLookaroundObservation
+import all Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+
+@[expose] public section
 
 /-!
 # Retaining local observation priorities in the outer path
@@ -341,8 +347,8 @@ def rankedEvaluator {states groups length : Nat}
 
 namespace Controls
 
-private def emitZero (_ : Fin 1) : ObservedAction (Fin 1) := .next 0 [false]
-private def emitOne (_ : Fin 1) : ObservedAction (Fin 1) := .next 0 [true]
+def emitZero (_ : Fin 1) : ObservedAction (Fin 1) := .next 0 [false]
+def emitOne (_ : Fin 1) : ObservedAction (Fin 1) := .next 0 [true]
 
 theorem zero_local_priority_is_an_actual_left_branch :
     WordPath (graph emitZero) .dead (.spool 0 0) [false] (.main 0) :=
@@ -357,7 +363,7 @@ theorem local_priority_must_not_be_erased_to_a_jump :
   intro same
   cases same
 
-private def candidate (bits : List Bool) (start : Fin 5) : RegexDependentObservation.Winner 1 0 4 :=
+def candidate (bits : List Bool) (start : Fin 5) : RegexDependentObservation.Winner 1 0 4 :=
   ⟨⟨0, 4, Fin.elim0⟩, bits, start⟩
 
 theorem nested_observation_priority_can_change_the_preferred_start :
@@ -367,3 +373,5 @@ theorem nested_observation_priority_can_change_the_preferred_start :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexObservationTrace
+
+end

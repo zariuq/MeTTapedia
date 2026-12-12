@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingWrite
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRemapPair
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaLoop
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingWrite
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRemapPair
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaLoop
 
 /-!
 # Filling the staged agenda from the original cursor
@@ -10,6 +12,9 @@ down through the reserved suffix. The old length remains live
 while the new records are initialized. Each matching pair of
 source and destination cursors advances independently.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

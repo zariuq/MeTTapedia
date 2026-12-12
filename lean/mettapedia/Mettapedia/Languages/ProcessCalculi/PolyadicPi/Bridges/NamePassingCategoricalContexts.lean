@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalCompiler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalCompiler
 
 /-!
 # Mixed source environments in the actual pi function model
@@ -9,6 +11,9 @@ Every variable position and ambient substitution is compared with the
 independently authored raw environment; extending a source reference binder
 retains all old values through the genuine exponential restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.FreshNamedContext
+module
+
+public import Mettapedia.GSLT.LanguageDef.FreshNamedContext
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.NamedFreeContext.Controls
 

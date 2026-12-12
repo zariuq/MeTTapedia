@@ -29,7 +29,12 @@ builds on `costErase` and this fixture's facts rather than the legacy
 same-colour provider.
 -/
 
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax

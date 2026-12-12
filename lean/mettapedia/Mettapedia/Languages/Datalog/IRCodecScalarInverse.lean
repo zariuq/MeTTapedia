@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.IRCodec
+module
+
+public import Mettapedia.Languages.Datalog.IRCodec
 
 /-! Successful scalar and vector decoding recovers the original canonical
 IR payload. These are the reverse laws complementing encode/decode round trips. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

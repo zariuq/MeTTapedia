@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
 
 /-!
 # What a program text says, when its rules only read, check and make
@@ -15,6 +17,9 @@ fair order of the firings.
 
 A text with a rule of any other kind is refused (`program`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedCommunicationInversion
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveHeaderInvariant
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedCommunicationInversion
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveHeaderInvariant
 
 /-!
 # Retaining active origins through scoped structural equations
@@ -15,6 +17,9 @@ The marked static relation erases to the existing structural relation. Every
 existing static derivation lifts in both directions at its supplied endpoints.
 This is a syntax refinement for tracing origins, not another execution theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

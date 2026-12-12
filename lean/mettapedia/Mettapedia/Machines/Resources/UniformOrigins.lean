@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.Borrowing
+module
+
+public import Mettapedia.Machines.CMemory.Borrowing
 
 /-!
 # Executable uniform-origin summaries
@@ -10,6 +12,8 @@ element contract from acceptance of the scan; it does not assume that contract.
 Owning, exclusive and opaque-authority fields are excluded by the frontend
 before this shared-origin operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

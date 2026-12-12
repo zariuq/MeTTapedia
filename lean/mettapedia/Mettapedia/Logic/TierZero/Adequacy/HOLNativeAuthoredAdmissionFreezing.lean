@@ -1,7 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionTerms
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryCompleteness
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionTerms
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryCompleteness
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedCheck
 
 /-! # Reusing a completed native named construction on a larger frozen bank -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmission
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph
 open HOLNativeCompleteness HOLNativeInference HOLNativeDemandFormation
@@ -56,9 +63,7 @@ theorem saturated_app (ran : mkApp g f x = some (mid,i)) (e : Extends mid h) (go
   simp [mkApp,closed_later old lf,closed_later old rx,appCode,old.terms ff,old.terms xx,old.types arr,
     fnOp,old.ops,xTy,put]
 
-open private walk Work Work.graph Work.fromSource Work.memo Work.grow Work.record Memo Memo.read
-  Visit Visit.state Visit.id Visit.grows Visit.prepend done beginWork
-  from Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph (walk Work Memo Visit done beginWork)
 
 private structure WalkFootprint (g h : Graph) : Prop where
   types : h.types = g.types

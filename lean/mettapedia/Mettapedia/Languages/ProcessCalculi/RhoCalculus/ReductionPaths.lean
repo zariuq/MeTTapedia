@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
 
 /-!
 # Structural transport of positive rho reduction paths
@@ -7,6 +9,8 @@ Structural congruence transports both endpoints of a positive path without
 changing its communication count. Positivity matters: a zero-step path uses
 literal endpoint equality, whereas structural congruence need not be equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

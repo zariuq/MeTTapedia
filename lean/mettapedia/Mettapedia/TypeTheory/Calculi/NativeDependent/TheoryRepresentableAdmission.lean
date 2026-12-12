@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableEquations
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableEquations
 
 /-!
 # Earned native admission of original category declarations
@@ -7,6 +9,9 @@ All three declared equations compare independently evaluated substitutions.
 The fibre law uses the actual stored source inhabitant and its indexing
 proof, not an erased endpoint or an assumed comprehension law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

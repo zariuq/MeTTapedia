@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.LogicalProofCompilation
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.LogicalProofCompilation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
 
 /-!
 # The common material HOL signature in Megalodon proof compilation
@@ -10,6 +12,8 @@ powerset, separation and replacement. Their mathematical laws remain ordered
 proof hypotheses. The typed signature map uses the same retained source
 proofs as the HOL Light and maintained MM0 routes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

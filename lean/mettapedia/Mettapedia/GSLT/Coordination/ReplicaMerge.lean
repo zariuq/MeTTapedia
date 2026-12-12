@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
 
 /-!
 # Replicas of an occurrence store, and when their merge is serial
@@ -45,6 +47,8 @@ merge to write skew.
 `Controls.reader_taker_serial`, `Controls.takers_double_take`, `Controls.write_skew`,
 `Controls.senders_serial`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

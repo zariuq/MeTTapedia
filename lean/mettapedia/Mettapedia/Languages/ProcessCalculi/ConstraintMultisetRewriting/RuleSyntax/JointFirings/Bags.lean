@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # A firing that commits a bag of matches
@@ -9,11 +11,11 @@ state, so that the choices that a one-match firing fixes become statements that 
 
 ## The joint firing
 
-* **A member** (`Member`) is what a firing of the program is, without its extension: a rule of the
-  program, an opening into the extended frame, a selection, and the seen sets. `Member.firing` is the
-  firing of the program it stands for. `Member.key` is what identifies a match: the rule and the rows
-  selected for its take and read patterns. Two firings with one key differ only by their opening and by
-  the identities of their made rows.
+* **A member** (`Member`) is what a firing of the program is, without its extension: a rule with one
+  of its occurrences in the program, an opening into the extended frame, a selection, and the seen
+  sets. `Member.firing` is the firing of the program it stands for. `Member.key` is what identifies a
+  match: the occurrence and the rows selected for its take and read patterns. Two firings with one key
+  differ only by their opening and by the identities of their made rows.
 * **A bag** (`Bag`) is one extension of the frame and a list of members along it.
 
 From these alone:
@@ -56,6 +58,8 @@ knowledge along it is solvable (`Bag.admits_nil_iff`), and it selects no row; we
 nothing can fire would have one.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings
@@ -69,13 +73,13 @@ variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH}
 
 /-! ## Members and bags -/
 
-/-- **A member of a joint firing** along an extension `x` of the frame: a rule of the program, an opening
-of its unknowns into the extended frame, a selection of occurrences, and the set of rows each collect query
-pattern claims to see. -/
+/-- **A member of a joint firing** along an extension `x` of the frame: a rule with one of its
+occurrences in the program, an opening of its unknowns into the extended frame, a selection of
+occurrences, and the set of rows each collect query pattern claims to see. -/
 structure Member (O : Type uOcc) (E : Extensions.{uO, uH, uE} Hom) (P : Program Tm) {a : Obj}
     (x : E.Ext a) where
   rule : Rule Tm
-  member : rule ∈ P
+  occurrence : P.Occurrences rule
   opening : Hom rule.locals (E.target x)
   selection : Selection O
   seen : List (Finset O)
@@ -84,19 +88,27 @@ namespace Member
 
 variable {O : Type uOcc} {E : Extensions.{uO, uH, uE} Hom} {P : Program Tm} {a : Obj} {x : E.Ext a}
 
+/-- The site a member uses. -/
+abbrev site (m : Member O E P x) : P.Site :=
+  m.occurrence.1
+
+/-- The rule of a member occurs in the program. -/
+theorem member (m : Member O E P x) : m.rule ∈ P :=
+  ⟨m.occurrence.1, m.occurrence.2⟩
+
 /-- The firing of the program a member stands for. -/
 abbrev firing (m : Member O E P x) : Firing O E P a :=
-  ⟨m.rule, m.member, x, m.opening, m.selection, m.seen⟩
+  ⟨m.rule, m.occurrence, x, m.opening, m.selection, m.seen⟩
 
 /-- A firing of the program, as a member along its own extension. -/
 def ofFiring (g : Firing O E P a) : Member O E P g.ext :=
-  ⟨g.rule, g.member, g.opening, g.selection, g.seen⟩
+  ⟨g.rule, g.occurrence, g.opening, g.selection, g.seen⟩
 
 theorem firing_ofFiring (g : Firing O E P a) : (ofFiring g).firing = g := rfl
 
-/-- **What identifies a match**: the rule and the rows selected for its take and read patterns. -/
-def key (m : Member O E P x) : Rule Tm × List O × List O :=
-  (m.rule, m.selection.taken, m.selection.read)
+/-- **What identifies a match**: the occurrence and the rows selected for its take and read patterns. -/
+def key (m : Member O E P x) : P.Site × List O × List O :=
+  (m.site, m.selection.taken, m.selection.read)
 
 end Member
 

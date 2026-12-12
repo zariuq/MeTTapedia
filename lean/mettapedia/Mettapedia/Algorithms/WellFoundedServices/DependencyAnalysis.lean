@@ -1,14 +1,16 @@
-import Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
-import Mathlib.Data.List.Chain
-import Mathlib.Data.List.Dedup
-import Mathlib.Logic.Relation
-import Mathlib.Data.List.Forall2
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Data.List.Iterate
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
+public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Data.List.Iterate
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Dependency analysis over a finite catalogue
@@ -44,6 +46,8 @@ Each loop also runs through the accessibility route (`affectedAcc`,
 `scheduleAcc`, `Acyclic.recAcc`), and the two versions agree for every inert
 recursor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -3640,9 +3644,9 @@ theorem administrative_refusals_do_not_disprove_finiteness :
   have accepted := (bound_derived depthFanGraph 100 _ 10 valid (by decide)).1.accepted
   simpa only [run_root, show depthFanInitial.root = 0 from rfl] using accepted
 
-private def unknownReferenceGraph : Graph := ⟨[[⟨1, some 1⟩]]⟩
+def unknownReferenceGraph : Graph := ⟨[[⟨1, some 1⟩]]⟩
 
-private def unknownReferenceInitial : State := (init unknownReferenceGraph 0).get (by decide)
+def unknownReferenceInitial : State := (init unknownReferenceGraph 0).get (by decide)
 
 /-- An out-of-catalogue successor is refused as input, rather than silently
 treated as a leaf. This is distinct from the administrative refusal above. -/
@@ -4466,7 +4470,7 @@ theorem repeated_branch_budget_keeps_duplicate_successors :
 
 /-- Rows the numerical frontier charges: the root once and the successor
 twice. This list is a control reading, not frontier state. -/
-private def repeatedBranchChargedRows : List MatchedAdmission :=
+def repeatedBranchChargedRows : List MatchedAdmission :=
   repeatedBranchGraph.admittedRows repeatedBranchAnswers 0
     ++ repeatedBranchGraph.admittedRows repeatedBranchAnswers 1
     ++ repeatedBranchGraph.admittedRows repeatedBranchAnswers 1

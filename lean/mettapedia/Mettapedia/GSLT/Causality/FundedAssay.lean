@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ComplementaryAssay
-import Mathlib.Data.Multiset.Replicate
+module
+
+public import Mettapedia.GSLT.Causality.ComplementaryAssay
+public import Mathlib.Data.Multiset.Replicate
 
 /-!
 # Paid guard firings and completed assay observations
@@ -15,6 +17,8 @@ from the resulting resources. Missing messages and insufficient funds both
 leave no verdict; neither is a refutation. Prices are supplied schedules,
 without a claim that formula depth determines execution work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

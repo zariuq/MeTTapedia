@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
-import Mettapedia.TypeTheory.ContextualFutureSiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+public import Mettapedia.TypeTheory.ContextualFutureSiteLift
 
 /-!
 # Explicit successor universe transport of contextual graphs
@@ -10,6 +12,9 @@ reflected by constructed coiterations, so raising the bound neither
 identifies nor separates material behaviors. This is a comparison of the
 lower image, not a claim that arbitrary upper graphs are lower images.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

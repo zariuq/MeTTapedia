@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularFirstPassage
-import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularFirstPassage
+public import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
 
 /-! # Rational finite-horizon imprecise first passage on Transform
 
@@ -8,6 +10,9 @@ maximum across actions. Its value is the corresponding attainable endpoint
 over history-dependent randomized policies. The arithmetic expression
 expands the finite computation tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.RectangularStopping
@@ -19,7 +24,7 @@ open scoped BigOperators Matrix
 variable {n k : Nat}
 abbrev Table (n k : Nat) := Fin n → Fin (k+1) → Fin n → ℚ
 
-private def extreme {R : Type*} [LinearOrder R] (high : Bool) (v : Fin (k+1) → R) :=
+def extreme {R : Type*} [LinearOrder R] (high : Bool) (v : Fin (k+1) → R) :=
   if high then Finset.univ.sup' Finset.univ_nonempty v else Finset.univ.inf' Finset.univ_nonempty v
 
 private theorem below_fold {R : Type*} [LinearOrder R] (c z : R) (items : List R) :

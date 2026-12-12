@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
-import Mettapedia.Hyperseed.Regression
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibility
+public import Mettapedia.Hyperseed.Regression
 
 /-!
 # WM Regime Admissibility Regression
@@ -16,6 +18,8 @@ Negative examples:
 - `awareReady` is not WM-admissible under the grounded regime;
 - `awareReady` is not WM-admissible in the empty regime-sensitive state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNWorldModelRegimeAdmissibilityRegression
 

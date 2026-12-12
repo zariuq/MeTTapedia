@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
 
 /-!
 # Behavioral backend maps transport observable capability families
@@ -14,6 +16,9 @@ This does not assert a reverse map: widening support is an example where
 forward transport exists but an unsupported source request becomes supported
 in the target.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Context-dependent gating
@@ -23,6 +25,8 @@ protect a shared downstream bias, so mask separation alone is not a
 whole-network no-forgetting theorem. The source's reported task accuracies
 remain empirical.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderNumber
+module
+
+public import Mettapedia.Logic.Prolog.ReaderNumber
 
 /-!
 # Prolog operator declarations
@@ -9,6 +11,9 @@ specifier meanings follow SWI-Prolog V10.1.9 `src/pl-op.c` and the ISO
 zero removes a declaration. Prefix, postfix, and infix lookup remain separate
 because one atom may legally have several fixities.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderOperator
 
@@ -74,14 +79,14 @@ inductive Error where
   | priorityOutOfRange (priority : Nat)
 deriving DecidableEq, Repr
 
-private def checkedPriority (value : Nat) : Except Error Priority :=
+def checkedPriority (value : Nat) : Except Error Priority :=
   if positive : 0 < value then
     if bounded : value <= 1200 then
       .ok { value, positive, bounded }
     else .error (.priorityOutOfRange value)
   else .error (.priorityOutOfRange value)
 
-private def replaces (name : String) (specifier : Specifier)
+def replaces (name : String) (specifier : Specifier)
     (declaration : Declaration) : Bool :=
   declaration.name = name &&
     ((declaration.specifier.isPrefix && specifier.isPrefix) ||
@@ -125,7 +130,7 @@ theorem infixes_by_name (table : Table) (name : String) : infixes table name =
     table.filter (fun declaration => declaration.name = name && declaration.specifier.isInfix) := by
   simp only [infixes, Bool.and_comm]
 
-private def declaration (priority : Nat) (specifier : Specifier)
+def declaration (priority : Nat) (specifier : Specifier)
     (name : String) (positive : 0 < priority := by omega)
     (bounded : priority <= 1200 := by omega) : Declaration := {
   name

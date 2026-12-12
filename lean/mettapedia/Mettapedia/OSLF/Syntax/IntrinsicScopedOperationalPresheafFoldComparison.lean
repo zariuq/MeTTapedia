@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafInterpretation
 
 /-!
 # The actual extension evaluates retained operational trees
@@ -7,6 +9,9 @@ The generic occurrence is valued by an actual occurrence and each original
 ordered premise witness. Its extension evaluates to the implemented rule
 action. In clone presheaves that action is the pointwise original local firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

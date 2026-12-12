@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshots
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshots
+public import Mettapedia.Machines.ReadOnlyQuery
+
+@[expose] public section
 
 /-!
 # Equality of raw HE snapshot payloads
@@ -46,9 +50,9 @@ inductive Request where
 
 abbrev Query := Program Request (Option Bool) (Option Bool)
 
-private def ask (request : Request) : Query := .read request .pure
+def ask (request : Request) : Query := .read request .pure
 
-private def thenCheck (first rest : Request) : Query :=
+def thenCheck (first rest : Request) : Query :=
   .read first fun
     | none => .pure none
     | some false => .pure (some false)
@@ -303,15 +307,32 @@ theorem loaded_payloads_equal_iff (ordinary : GroundDecision) (store : Store) (l
 #print axioms completed_equality_checks_every_key
 #print axioms loaded_payloads_equal_iff
 
+/-- An issued handle reads its original index without rechecking the encoding
+against every entry in the store. -/
+theorem load_issued_handle (store : Store) (i : Nat) :
+    load? store (handle i) = store[i]? := by
+  cases hit : store[i]? with
+  | some frame => exact (load_iff store (handle i) frame).2 ⟨i, rfl, hit⟩
+  | none =>
+    cases read : load? store (handle i) with
+    | none => rfl
+    | some frame =>
+      obtain ⟨j, hj, address⟩ := (load_iff store (handle i) frame).1 read
+      rw [← handle_injective hj, hit] at address
+      contradiction
+
 namespace Controls
 
-private def ordinary : GroundDecision := fun l r => some ((Value.grounded l).erase == (Value.grounded r).erase)
+attribute [local cbv_opaque] handle
+attribute [local cbv_eval] load_issued_handle handle_has_snapshot_tag
 
-private def shared : Frame := [⟨["x","y"],"x",none⟩]
-private def separate : Frame := [⟨["y"],"y",none⟩,⟨["x"],"x",none⟩]
-private def heldRef : Value := .expression .held [.grounded (handle 0)]
-private def liveRef : Value := .expression .active [.grounded (handle 1)]
-private def store : Store :=
+def ordinary : GroundDecision := fun l r => some ((Value.grounded l).erase == (Value.grounded r).erase)
+
+def shared : Frame := [⟨["x","y"],"x",none⟩]
+def separate : Frame := [⟨["y"],"y",none⟩,⟨["x"],"x",none⟩]
+def heldRef : Value := .expression .held [.grounded (handle 0)]
+def liveRef : Value := .expression .active [.grounded (handle 1)]
+def store : Store :=
   [shared,separate,[⟨["ref"],"ref",some heldRef⟩],[⟨["ref"],"ref",some liveRef⟩]]
 
 theorem nested_payloads_compare_across_handles_marks_and_class_orders :

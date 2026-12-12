@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.RuleModuleBindings
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleBindings
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
 
 /-!
 # Soundness of `MM0Kernel.module` (Phase B Semantic Route)
@@ -34,6 +36,8 @@ them directly onto the independent MM0 kernel metatheory in
    `Kernel.Theory.WellFormed`, `Kernel.Admission.Authorized`, `Kernel.ProofWitness.Checks`,
    `Kernel.Derives`, and `Kernel.Preterm.IsStatement`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2747,16 +2751,16 @@ theorem semRun_from_empty_theorem_derives
 
 namespace Examples
 
-private def sortWff : SortInfo := ⟨false, true, true, false⟩
-private def sortSet : SortInfo := ⟨false, false, false, false⟩
-private def sortPure : SortInfo := ⟨true, false, false, false⟩
-private def sortFree : SortInfo := ⟨false, false, false, true⟩
+def sortWff : SortInfo := ⟨false, true, true, false⟩
+def sortSet : SortInfo := ⟨false, false, false, false⟩
+def sortPure : SortInfo := ⟨true, false, false, false⟩
+def sortFree : SortInfo := ⟨false, false, false, true⟩
 
 /-- Base theory: `strict provable sort wff` (0), `sort set` (1), `pure sort p` (2), `free sort f` (3);
 terms `im(a b: wff): wff` (0), `eq(x y: set): wff` (1), `all({x: set} (p: wff x)): wff` (2);
 def `idw(a: wff): wff = a` (3), def `ex_eq: wff` with dummy `d: set` and body `all d (eq d d)` (4);
 axioms `ax_id(p: wff): im p p` (0) and `ax_5({x: set} (p: wff)): im p (all x p)` (1). -/
-private def baseReqs : List SemAdmission := [
+def baseReqs : List SemAdmission := [
   .sort sortWff,
   .sort sortSet,
   .sort sortPure,
@@ -2771,7 +2775,7 @@ private def baseReqs : List SemAdmission := [
 ]
 
 /-- Positive example: proved theorem using `cv.unfold` + `cv.symm` + `pw.conv` + `pw.thm`. -/
-private def posThmReq : SemAdmission :=
+def posThmReq : SemAdmission :=
   .theoremDecl
     [.reg 0 0]
     []
@@ -2781,8 +2785,8 @@ private def posThmReq : SemAdmission :=
       (.cong 0 [.symm (.unfold 3 [.var 0] []), .refl (.var 0)])
       (.thm 0 [.var 0] []))
 
-private def baseThy : Option SemThy := semRun SemThy.empty baseReqs
-private def posThy : Option SemThy := semRun SemThy.empty (baseReqs ++ [posThmReq])
+def baseThy : Option SemThy := semRun SemThy.empty baseReqs
+def posThy : Option SemThy := semRun SemThy.empty (baseReqs ++ [posThmReq])
 
 theorem positive_base_accepts : baseThy.isSome = true := by decide
 theorem positive_theorem_accepts : posThy.isSome = true := by decide

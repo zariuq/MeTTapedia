@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PrefixVerdicts
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mathlib.Data.List.Forall2
 
 /-! # Ordered resolution with pending guards and effects
 
@@ -8,6 +10,9 @@ if any, and a resulting world. Isolation determines which effects of an
 answerless arm are visible to later arms. Pending guards suspend resolution
 at their position. Invalid plans are outside this typed interface.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.GuardedResolution
 open PrefixVerdicts (Verdict)
@@ -117,16 +122,16 @@ theorem resolve_through_view {V : Type*} (view : W → V) (i : Isolation)
         simpa [resolve, ← agree.guard, guardValue, hit, ← transfer, effects] using ih (i.afterFailure w v)
 
 namespace Controls
-private structure World where
+structure World where
   ticket : Bool
   log : List Nat
   deriving DecidableEq
 
-private def attempt : Arm Nat World Unit :=
+def attempt : Arm Nat World Unit :=
   ⟨0,fun _ => .yes,fun _ w => (none, ⟨false, 0 :: w.log⟩)⟩
-private def waitFor (g : Verdict) : Arm Nat World Unit :=
+def waitFor (g : Verdict) : Arm Nat World Unit :=
   ⟨1,fun _ => g,fun _ w => (some (), ⟨false,1 :: w.log⟩)⟩
-private def fallback : Arm Nat World Unit :=
+def fallback : Arm Nat World Unit :=
   ⟨2,fun _ => .yes,fun _ w => (some (), ⟨false,2 :: w.log⟩)⟩
 
 theorem pending_after_failed_transaction :

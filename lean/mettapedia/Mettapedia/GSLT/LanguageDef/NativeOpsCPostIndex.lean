@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCSyntax
-import Mettapedia.Machines.OrderedDependencyCapacity
-import Mettapedia.Algebra.OccurrenceIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCSyntax
+public import Mettapedia.Machines.OrderedDependencyCapacity
+public import Mettapedia.Algebra.OccurrenceIdentity
 
 /-!
 # Unsigned array stores and last-live exchanges in the admitted C syntax
@@ -18,6 +20,8 @@ backing cell, and refines the independent occurrence-removal specification.
 Physical pointer realization, field layout and exclusion of concurrent readers
 are not supplied by these array models or by syntactic recognition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

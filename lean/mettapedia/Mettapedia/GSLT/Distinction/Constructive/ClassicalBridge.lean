@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.Constructive.Transport
-import Mettapedia.GSLT.Distinction.Isometry
-import Mathlib.Topology.Order.MonotoneConvergence
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.Transport
+public import Mettapedia.GSLT.Distinction.Isometry
+public import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
 # The classical bridge from depth bounds to the real-valued profile
@@ -37,6 +39,8 @@ read as reals and that discount.
   section, rather than `Function.surjInv`, classical logical distances agree on
   mapped pairs (`logicalDistance_map_of_section`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgram
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgram
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
 
 /-!
 # Every run of the fixed descriptor program has a source computation
@@ -9,6 +11,9 @@ program consumes. Every restricted firing therefore reconstructs an
 instruction, and every restricted run reconstructs a source profile. The
 client supplies no profile. The exact unrestricted full-step run is retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

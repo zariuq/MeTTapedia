@@ -1,9 +1,13 @@
-import Mettapedia.Logic.LP.VariantMatchingEquivalence
+module
+
+public import Mettapedia.Logic.LP.VariantMatchingEquivalence
 
 /-! A focused guard may refine a term whose variables also occur in a wider
 caller context. Grouping on the focused term is exact for that context when
 the guard leaves unrelated variables fixed and does not capture their names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

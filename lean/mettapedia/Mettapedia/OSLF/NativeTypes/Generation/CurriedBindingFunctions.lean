@@ -1,2 +1,6 @@
-import Mettapedia.OSLF.Syntax.CurriedBinderPresheaf
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingLanguage
+module
+
+public import Mettapedia.OSLF.Syntax.CurriedBinderPresheaf
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingLanguage
+
+@[expose] public section

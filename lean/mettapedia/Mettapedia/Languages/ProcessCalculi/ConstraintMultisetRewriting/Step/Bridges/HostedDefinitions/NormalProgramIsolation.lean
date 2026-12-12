@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramFormation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalRootMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramFormation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalRootMatching
 
 /-!
 # Actual probe calls are isolated in the assembled source program
@@ -8,6 +10,9 @@ Solvability of a copied pattern against a wrapped call identifies an actual
 probe clause. Original, scanner and driver clauses have incompatible literal
 heads. The equation store is retained throughout this comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,6 +24,7 @@ open SourceLanguage SourceLanguage.Elaboration
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 variable {dev : Definitions.Development} (built : Compiled dev) (D : Discipline MSig [] ())
 

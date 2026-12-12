@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 
 /-! # Formation-sensitive judgments under morphisms of rule presentations -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation

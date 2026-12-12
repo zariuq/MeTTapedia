@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirection
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirection
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRenaming
 
 /-!
 # Template scope: the frame of a `let`
@@ -32,6 +34,8 @@ Which store names a `let` may write, under each matching direction.
   before only at names the matcher reaches in the pattern or names written in
   the value.  The pattern-only frame fails: `matchT2_writes_value_name`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

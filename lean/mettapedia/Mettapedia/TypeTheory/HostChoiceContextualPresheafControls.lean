@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.HostChoiceContextualPresheafAmbient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualPresheafAmbient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+public import Mathlib.CategoryTheory.SingleObj
 
 /-!
 # Infinite and nonclassical controls for the optional presheaf model
@@ -14,6 +16,9 @@ with a Collection square but has no natural splitting.
 Receipt quotienting erases duplicated authored tags. The finite iterator
 control computes the actual indexed natural-number recursion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

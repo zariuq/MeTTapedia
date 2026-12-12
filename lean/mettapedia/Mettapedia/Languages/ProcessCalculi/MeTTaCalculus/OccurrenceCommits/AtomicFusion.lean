@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SequentialComposition
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SequentialComposition
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
 
 /-!
 # Atomic fusion across a movable interleaving
@@ -14,6 +16,8 @@ optimizations. Full event traces still distinguish two commits from one. An
 observer that hides the two internal commits and their replacement keeps its
 ordered selected events under this particular transformation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

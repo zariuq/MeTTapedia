@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostFvarAlignedCanonicalization
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
 
 /-!
 # Rho source-frame key agreement
@@ -11,6 +13,9 @@ functions.  This module isolates the exact bridge: a positional name relation
 must prove both endpoint-local restoration equality (for ordering) and common-
 cospan restoration equality (for the eventual semantic cut).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

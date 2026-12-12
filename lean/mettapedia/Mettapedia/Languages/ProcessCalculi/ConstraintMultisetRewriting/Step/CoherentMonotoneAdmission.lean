@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoherentSolutionJoin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoherentSolutionJoin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceGuards
 
 /-!
 # Positive spatial guards in native residual composition
@@ -9,6 +11,8 @@ a monotone guard needs only fresh outputs and compatible joint solutions.
 This exact criterion uses actual result knowledge. It assumes neither exact
 knowledge nor conservative settlement, and imposes no guard-blindness law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

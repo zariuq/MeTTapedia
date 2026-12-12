@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PairSecondMap
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorIdentityComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.BetaApplication
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PairSecondMap
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorIdentityComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.BetaApplication
+
+@[expose] public section
 
 /-!
 # Expanded pair methods for the native All evidence maps
@@ -392,3 +396,5 @@ end Motive
 #print axioms backward_nil_method_typed
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllMapMethods
+
+end

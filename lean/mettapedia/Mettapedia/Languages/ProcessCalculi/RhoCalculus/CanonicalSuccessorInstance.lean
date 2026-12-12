@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalRepresentativeStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+module
+
+public import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalRepresentativeStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 
 /-!
 # Rho as an instance of the canonical-successor contract
@@ -35,6 +37,9 @@ The closed process fiber `RhoProcess`, with the established equations
 is a second instance (`rhoProcess_exact`, `rhoProcess_canonicalStep_iff`,
 `rhoProcess_successorClasses_iff_modulo`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

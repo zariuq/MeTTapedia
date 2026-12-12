@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPreparedViews
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPreparedViews
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
 
 /-! # Authored schema views at the native candidate-step boundary
 
@@ -9,6 +11,9 @@ rule, selected views and reservation ledger. Conditions are retained; this
 connection does not restrict the rule to the positive, check-free profile.
 Admission, solver results and publication recipes remain those of `native`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

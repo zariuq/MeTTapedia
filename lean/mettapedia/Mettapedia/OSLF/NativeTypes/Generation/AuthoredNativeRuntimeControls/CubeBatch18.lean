@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeExamples
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeExamples
 
 /-! Runtime controls for CubeBatch18. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

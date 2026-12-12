@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryRecovery
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalCheckingTower
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryRecovery
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalCheckingTower
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
 
 /-!
 # Typed constancy follows from equality at two fresh arguments
@@ -12,6 +14,9 @@ to a function's fresh application, this yields a value in the outer context
 and a typed eta equality between the function and its constant abstraction.
 No inhabitant of the argument type is chosen.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

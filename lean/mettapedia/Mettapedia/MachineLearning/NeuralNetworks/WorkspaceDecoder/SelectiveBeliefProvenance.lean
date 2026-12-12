@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SelectiveBeliefContract
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NaturalEvidenceCoordinates
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.SelectiveBeliefContract
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
 
 /-!
 # Content accounting for sequential and weighted-evidence belief decoding
@@ -9,6 +11,9 @@ This family-level ledger distinguishes direct theorem transport, new adapter or
 algebra families, and proved scope boundaries for the four extension rungs.
 The final theorem computes every published count in the kernel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideSkewThresholds
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideSkewThresholds
 
 /-!
 # PNP approximate decorrelation: postprocessed-side layer
 
 This module contains the output-predicate/output-decoder equivalences and final tolerance criteria.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,8 +1,44 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDirectoryHeap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSelfEditControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointConsistencyControl
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDirectoryHeap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSelfEditControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointConsistencyControl
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
+
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDirectoryHeap
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDirectoryHeap
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSelfEditControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSelfEditControls
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointConsistencyControl
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointConsistencyControl
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Two important limits of reusing a rule
 The same closed syntax can be interpreted by a non-identity solver. A
@@ -13,9 +49,9 @@ open RuleData (unit)
 open RuleDomains RulePositions Publication RuleDomains.Interchange FixedRuleReflection
 open RuleSelfEditControls (worker updated)
 
-private def left := ForestAllocation.load [(RuleData.clause unit).write worker]
-private def right := ForestAllocation.load [(RuleData.clause unit).write updated]
-private def cached (i : Nat) : Option (Clause Unit) := if i = left.roots.target 0 then some worker else none
+def left := ForestAllocation.load [(RuleData.clause unit).write worker]
+def right := ForestAllocation.load [(RuleData.clause unit).write updated]
+def cached (i : Nat) : Option (Clause Unit) := if i = left.roots.target 0 then some worker else none
 
 private theorem resident (c : Clause Unit) :
     let vs := [(RuleData.clause unit).write c]
@@ -43,8 +79,7 @@ theorem foreign_number_is_not_a_cache_key :
     change some worker = some updated at same
     cases same
 
-open JointControl (frames)
-open private clause rs source event from Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointConsistencyControl
+open JointControl (frames clause rs source event)
 
 private theorem inventory : program [clause true,clause false] none = rs := by
   have same : (program [clause true,clause false] none).clauses = rs.clauses := by
@@ -67,3 +102,5 @@ theorem stored_open_choice :
   rw [inventory]; exact JointControl.separately_fire b
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleModelControls
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationDomain
-import Mettapedia.GSLT.Dynamics.IndexedExecutionObservation
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationDomain
+public import Mettapedia.GSLT.Dynamics.IndexedExecutionObservation
 
 /-!
 # Capability-indexed observation architecture
@@ -25,6 +27,9 @@ retains precisely the paths whose histories the collector accepts.  Thus
 partial observation restricts the observed execution family; it does not turn
 collection failure into an operational rejection.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

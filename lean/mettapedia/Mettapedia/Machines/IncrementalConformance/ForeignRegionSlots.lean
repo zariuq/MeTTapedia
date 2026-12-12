@@ -1,6 +1,8 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Stable slots in a retained foreign region
@@ -19,6 +21,8 @@ time. Leaf values are abstract; attributed-variable graphs, their sharing and
 cycles are supplied by SWI and qualified by the native lifecycle gate. This is
 not a proof of foreign-frame allocation or of the C implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

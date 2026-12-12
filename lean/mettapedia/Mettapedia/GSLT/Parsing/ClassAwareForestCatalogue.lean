@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.PackedForestCatalogueExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PackedForestCatalogueExecution
 
 /-! Exhaustive selected catalogues of the existing class-aware forest.
 Physical production indices remain inside each family; identical shared
 family data is represented once by the packed store. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

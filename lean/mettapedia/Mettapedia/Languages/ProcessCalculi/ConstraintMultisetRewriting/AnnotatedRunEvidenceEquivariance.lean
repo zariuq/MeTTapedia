@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidence
 
 /-!
 # Cut-independent evidence and traces up to fresh-name renaming
@@ -15,6 +17,8 @@ trace relation with one global renaming of the rich evidence word.  A
 commutative account is invariant under that comparison when its site value is
 renaming-invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
 
 /-!
 # Exact-completion modal transport under ordered-linear interpretation
@@ -11,6 +13,9 @@ adequacy theorem then transports the closure diamond of an exact completed
 state forward. This is a one-way claim at completed proof states, not a
 general equivalence of operational GSLTs or their modal predicate theories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

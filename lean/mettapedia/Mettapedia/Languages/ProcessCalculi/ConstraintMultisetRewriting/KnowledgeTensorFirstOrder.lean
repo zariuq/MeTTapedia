@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
-import Mettapedia.Logic.LinearLogic.KnowledgeTensor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensor
 
 /-!
 # The first-order step as tensor proofs over its knowledge
@@ -35,6 +37,8 @@ Absence and counting checks are not guards on knowledge (`Asked`); they read the
 
 Consistency is required only of the final knowledge, since knowledge only refines.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

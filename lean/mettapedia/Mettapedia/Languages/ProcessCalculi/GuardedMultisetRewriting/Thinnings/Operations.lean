@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Build
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Build
 
 /-!
 # Operations on shared terms: weaken, view, open
@@ -27,6 +29,8 @@ the references stand for.
   or an edge stands for are the kept positions of its thinning; an edge's first `d` bits say which
   of its `d` bound variables the body uses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

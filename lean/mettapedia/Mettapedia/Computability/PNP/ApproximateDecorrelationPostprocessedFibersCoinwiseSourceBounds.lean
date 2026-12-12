@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseProduct
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseProduct
 
 /-!
 # Finite-coin postprocessed fiber product bounds
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

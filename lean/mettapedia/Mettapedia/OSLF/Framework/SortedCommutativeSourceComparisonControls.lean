@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceFiringComparison
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceFiringComparison
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceControls
 
 /-!
 # Complete source RPO, firing and hereditary-support controls
@@ -14,6 +16,8 @@ also detected below an ordinary root and in a context sibling. Such a full
 result cannot arise from a mapped source rule under a source label; actual
 administrative observer firings remain outside this restricted comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

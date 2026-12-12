@@ -1,7 +1,39 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSemantics
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHeytingPointModelBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSemantics
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHeytingPointModelBridge
+
+public meta import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+import all Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+public meta import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
+import all Mettapedia.AutoBooks.Codex.IntuitionisticHOL.CanonicalBridge
+public meta import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSemantics
+import all Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSemantics
+public meta import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHeytingPointModelBridge
+import all Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHeytingPointModelBridge
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Awodey-Butz counterexample consumers
@@ -1115,3 +1147,5 @@ theorem awodey_butz_not_derivable_of_exists_semantics_of_primeSeparatingExtensio
 end CertifiedCountermodelCandidate
 
 end Mettapedia.AutoBooks.Codex.IntuitionisticHOL
+
+end

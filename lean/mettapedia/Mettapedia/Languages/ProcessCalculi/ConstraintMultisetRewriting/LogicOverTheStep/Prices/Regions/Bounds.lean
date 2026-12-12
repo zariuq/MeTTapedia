@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.CheckerTower
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.CheckerTower
 
 /-!
 # Regions with a certificate bound: the region theorem
@@ -48,6 +50,9 @@ evaluation as certificate (`haltR`, `halting_region_decided`, `halting_region_un
 Positive: perfect squares, certificate the root, bound the instance itself (`Controls.square_bounds`).
 Negative: the certified region of halting (above).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

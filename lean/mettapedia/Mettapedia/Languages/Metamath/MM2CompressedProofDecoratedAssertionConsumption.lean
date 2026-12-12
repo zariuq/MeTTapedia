@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionBridgeOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionRejoinOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionBridgeOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionRejoinOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
 
 /-!
 # Exact consumption by the decorated assertion launcher
@@ -10,6 +12,9 @@ The compiler-derived launcher consumes the pending compact step, heap lookup,
 and old machine row.  Its two opaque add sinks are proved source-capability
 exact before they are excluded from recreating those controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualProducts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualProducts
 
 /-!
 # Dependent pairs on the typed contextual quotient
@@ -8,6 +10,8 @@ components are retyped at the selected domain and its instantiated codomain.
 The second projection retains its dependency on the first projection, and
 beta and eta are equations of complete annotated term classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnership
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnership
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
 
 /-!
 # Physical source lookup and declaration envelopes
@@ -10,6 +12,9 @@ Every context frame is retained, and the stored value is reindexed past the
 same scopes before the selected receiver opens. This construction separates
 one-shot consumption from persistent declaration reuse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,7 @@ structure LookupEnvelope {Γ Δ : Ctx sig} (name : Var Γ Srt.nm)
     (scope.close (par (compile value (fun sort name => scope.inclusion sort (ρ sort name)) returnName) frame))
   noOutput : visible .output1 frame = false
 
-private theorem frame_under_scope {Γ Δ : Ctx sig} (scope : Scope Γ Δ)
+theorem frame_under_scope {Γ Δ : Ctx sig} (scope : Scope Γ Δ)
     (body frame : Proc Δ) (extra : Proc Γ) :
     StructuralEq (par (scope.close (par body frame)) extra)
       (scope.close (par body (par frame (rename scope.inclusion extra)))) :=

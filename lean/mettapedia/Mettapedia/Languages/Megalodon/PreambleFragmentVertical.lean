@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
-import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
-import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
-import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
+public import Mettapedia.Languages.Megalodon.SetOperationSemanticAuthority
+public import Mettapedia.Languages.Megalodon.SelectedTheoryProfile
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

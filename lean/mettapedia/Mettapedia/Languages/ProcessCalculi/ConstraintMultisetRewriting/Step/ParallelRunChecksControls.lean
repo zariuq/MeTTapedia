@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ParallelRunChecks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchangeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ParallelRunChecks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchangeControls
 
 /-!
 # Source-level complete-run checks in growing contextual frames
@@ -8,6 +10,8 @@ The helper consumer supplies actual complete runs and local closing witnesses.
 An inconsistent-state control retains the empty interchange, as the raw run
 category requires, without introducing a global consistency requirement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

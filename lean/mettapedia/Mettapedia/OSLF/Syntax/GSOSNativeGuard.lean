@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeReadout
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
-import Mettapedia.GSLT.Topos.PresheafEventAbsence
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeReadout
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
+public import Mettapedia.GSLT.Topos.PresheafEventAbsence
 
 /-!
 # Native positive and negative availability guards of deterministic GSOS
@@ -12,6 +14,9 @@ equation reflects availability, so in this qualified model native negation
 agrees with the complete Boolean guard. Event existence explicitly requires
 an inhabited occurrence carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

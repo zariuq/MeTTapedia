@@ -1,3 +1,5 @@
+module
+
 /-!
 # PNP v13 crux ledger: SAT-search readout interfaces
 
@@ -6,6 +8,8 @@ valid SAT-search outputs is therefore the same obligation as fixed-message
 readout, and in the satisfiable case it is equivalent to single-message
 readout constancy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

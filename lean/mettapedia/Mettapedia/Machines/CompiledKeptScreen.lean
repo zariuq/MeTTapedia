@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Compiling conservative tests on kept-row coordinates
@@ -12,6 +14,8 @@ syntax must remain live and unchanged until that fetch returns.
 Native constructor recognition, coordinate projection and correspondence to
 unification remain obligations of the adapter using these tests.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

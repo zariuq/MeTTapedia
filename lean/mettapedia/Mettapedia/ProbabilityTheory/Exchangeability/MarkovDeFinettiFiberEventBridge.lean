@@ -1,14 +1,17 @@
-import Mathlib.Tactic
-import Mathlib.Probability.StrongLaw
-import Mathlib.Probability.Independence.InfinitePi
-import Exchangeability.ConditionallyIID
-import Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure
-import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardCopyPerm
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiKernelUniqueness
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Probability.StrongLaw
+public import Mathlib.Probability.Independence.InfinitePi
+public import Exchangeability.ConditionallyIID
+public import Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure
+public import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardCopyPerm
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiKernelUniqueness
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+import Mathlib.Data.List.GetD
 
 /-! LLM primer:
 - This file bridges the finite evidence-fiber layer (EvidenceBasis) with the
@@ -33,6 +36,9 @@ For word w = a :: ys of length m:
   = Σ_e |{xs ∈ fiberWordConstraintSubset}| * μ(any xs in fiber(e))
   by Markov exchangeability (sum_mu_eq_card_mul_of_subset_fiber).
 -/
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -9589,12 +9595,12 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
     have hρa_norm_prob : IsProbabilityMeasure ρa_norm := by
       constructor
       calc
-        ρa_norm Set.univ = c⁻¹ * ρa Set.univ := by simp [ρa_norm, Measure.smul_apply, smul_eq_mul]
+        ρa_norm Set.univ = c⁻¹ * ρa Set.univ := by simp [ρa_norm, smul_eq_mul]
         _ = c⁻¹ * c := by rw [hρa_mass]
         _ = 1 := ENNReal.inv_mul_cancel hc hc_ne_top
     have hρa_eq : ρa = c • ρa_norm := by
       ext T hT
-      simp only [ρa_norm, Measure.smul_apply, smul_eq_mul]
+      simp only [ρa_norm, smul_apply, smul_eq_mul]
       rw [← mul_assoc, ENNReal.mul_inv_cancel hc hc_ne_top, one_mul]
     have hExch_ρa : Exchangeability.Exchangeable ρa (fun n (r : ℕ → Fin k) => r n) := by
       intro n' σ'
@@ -9628,7 +9634,7 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
         hContr_ρa_norm hX_meas m sel hsel
     have hρa_norm_le : ρa_norm ≤ c⁻¹ • ρ := by
       intro T
-      simp only [ρa_norm, Measure.smul_apply, smul_eq_mul]
+      simp only [ρa_norm, smul_apply, smul_eq_mul]
       exact mul_le_mul_right (hρa_le T) _
     have hc_inv_ne_top : c⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hc
     have hρ_prob : IsProbabilityMeasure ρ := by

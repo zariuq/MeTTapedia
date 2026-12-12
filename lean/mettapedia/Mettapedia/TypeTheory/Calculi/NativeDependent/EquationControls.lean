@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.EquationInitiality
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Controls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.EquationInitiality
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Controls
 
 /-!
 # Exact quotient computation and retained declaration origins
@@ -9,6 +11,9 @@ Fin (n + 1) family. Generated beta identifies application with explicit
 instantiation while retaining primitive declarations with equal values
 as distinct origin-bearing certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

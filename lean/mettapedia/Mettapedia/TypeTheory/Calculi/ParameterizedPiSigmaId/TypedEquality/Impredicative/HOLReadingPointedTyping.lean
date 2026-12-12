@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingPointed
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingPointed
 
 /-!
 # Typing of the pointed compiler in the selected judgment
@@ -22,6 +24,8 @@ formation-sensitive judgment does not.
   is typed in the selected judgment at the decoding of the code of its
   conclusion, in every typed environment whose hypotheses are typed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

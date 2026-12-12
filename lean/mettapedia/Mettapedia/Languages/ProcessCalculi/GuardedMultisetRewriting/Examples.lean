@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
 
 /-!
 # Small programs for the step
@@ -18,6 +20,8 @@ declared law):
 * **A take and a read never share** (`takeRead`): take `tok` and read `tok` makes no step at one
   `tok` (`take_read_no_share`), as the compiled transform refuses it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

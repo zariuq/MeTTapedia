@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationFunction
-import Mettapedia.Machines.BranchLocalNeed.OrderedPaths
-import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationFunction
+public import Mettapedia.Machines.BranchLocalNeed.OrderedPaths
+public import Mettapedia.Machines.BranchLocalNeed.SharedContinuationInstance
 
 /-!
 # Scoped natural evaluation in recorded execution representations
@@ -17,6 +19,9 @@ has its own independent natural derivation. Receipt effects here are not an
 irreversible external world, and captured native-domain functions are not a
 first-class computation-lambda grammar.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

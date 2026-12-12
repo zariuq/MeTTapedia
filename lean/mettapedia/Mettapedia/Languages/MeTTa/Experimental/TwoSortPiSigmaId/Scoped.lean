@@ -1,50 +1,54 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationEnv
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Parallel
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.UnitDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.BoolDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.RecursorDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.InductiveDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Telescope
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.AlgorithmicTyping
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.SubjectReduction
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.TypedLangDef
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.HOLLogicalInductionBridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationBoundary
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationTypingBridge
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Structural
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.DefEq
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationBoundary
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationAlgorithm
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Reducibility
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.KripkeCandidates
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateSemantics
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateCoherence
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.HeadExpansion
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualCandidates
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualPi
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualSigma
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.AccessibleConversion
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualIdentity
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticUniverse
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticCoherence
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Fundamental
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Bidirectional
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.RegularPatternElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationEnv
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Parallel
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.UnitDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.BoolDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.RecursorDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.InductiveDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Telescope
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.AlgorithmicTyping
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.SubjectReduction
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.TypedLangDef
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.HOLLogicalInductionBridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationBoundary
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationTypingBridge
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Structural
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.DefEq
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationBoundary
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationAlgorithm
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Reducibility
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.KripkeCandidates
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateSemantics
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateCoherence
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.HeadExpansion
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualCandidates
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualPi
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualSigma
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.AccessibleConversion
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualIdentity
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticUniverse
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SemanticCoherence
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Fundamental
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Bidirectional
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.RegularPatternElaboration
+
+@[expose] public section

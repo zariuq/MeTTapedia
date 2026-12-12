@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Language
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Language
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 /-!
 # Rows with unknowns, as first-order terms and as patterns of the presented language
@@ -35,6 +37,9 @@ The framework's matcher returns bindings: lists of metavariable names and patter
   that are exactly the instantiation on the term's unknowns: the framework's matcher handles an unknown
   that occurs twice by its agreement check (`mergeBindings`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ValuedCostedPremiseService
-import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
+module
+
+public import Mettapedia.CognitiveArchitecture.ValuedCostedPremiseService
+public import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
 
 /-!
 # The real foreground continuation store as an activation policy
@@ -16,6 +18,9 @@ shows the stalled foreground cannot fire, the authorized admission enables one
 exact transition, and two policy steps are definitionally the run which proves
 the foreground goal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

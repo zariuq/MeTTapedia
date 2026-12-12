@@ -1,24 +1,29 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Driver
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.Driver
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Profile
-import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
-import Mettapedia.OSLF.NativeTypes.Runtime.Search
-import Mettapedia.OSLF.NativeTypes.Runtime.Query
-import Mettapedia.OSLF.NativeTypes.Runtime.Profiles
-import Mettapedia.OSLF.NativeTypes.Runtime.Local
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteMaterial
-import Mettapedia.OSLF.NativeTypes.Executable.Successor
-import Mettapedia.OSLF.NativeTypes.Executable.ExploredControls
-import Mettapedia.OSLF.NativeTypes.Executable.BackwardCounters
-import Mettapedia.OSLF.NativeTypes.Executable.BackwardBinderControls
-import Mettapedia.OSLF.NativeTypes.Executable.ContextualControls
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripkeControls
-import Mettapedia.OSLF.NativeTypes.Decision.ModalEmbedding
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCoverageClaims
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Driver
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.Driver
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Profile
+public import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public import Mettapedia.OSLF.NativeTypes.Runtime.Search
+public import Mettapedia.OSLF.NativeTypes.Runtime.Query
+public import Mettapedia.OSLF.NativeTypes.Runtime.Profiles
+public import Mettapedia.OSLF.NativeTypes.Runtime.Local
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteMaterial
+public import Mettapedia.OSLF.NativeTypes.Executable.Successor
+public import Mettapedia.OSLF.NativeTypes.Executable.ExploredControls
+public import Mettapedia.OSLF.NativeTypes.Executable.BackwardCounters
+public import Mettapedia.OSLF.NativeTypes.Executable.BackwardBinderControls
+public import Mettapedia.OSLF.NativeTypes.Executable.ContextualControls
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelBinderControls
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripkeControls
+public import Mettapedia.OSLF.NativeTypes.Decision.ModalEmbedding
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCoverageClaims
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -115,7 +120,7 @@ def Request.logic : Request → Mettapedia.OSLF.NativeTypes.Structural.Connectiv
 def Request.selectedSnapshot (request : Request) : Snapshot :=
   Mettapedia.OSLF.NativeTypes.Generation.selectedSnapshot request.snapshot request.fragment
 
-private def authorize (adapter : Adapter) (supplied expected : Snapshot)
+def authorize (adapter : Adapter) (supplied expected : Snapshot)
     (fragment expectedFragment : LanguageFragment) (driver : Installed) :
     Except GenerationIssue Installed :=
   if snapshotKey supplied = snapshotKey expected then

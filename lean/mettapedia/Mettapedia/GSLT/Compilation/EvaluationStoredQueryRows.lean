@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRead
-import Mettapedia.GSLT.Compilation.IndexedQueryWitnesses
-import Mettapedia.Data.List.OptionMapMReflection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRead
+public import Mettapedia.GSLT.Compilation.IndexedQueryWitnesses
+public import Mettapedia.Data.List.OptionMapMReflection
 
 /-! # Stored conditional equations and ordered fact occurrences
 
@@ -10,6 +12,9 @@ The fact table gives each ordinal a physical occurrence. Equal rows can
 have different occurrences, and an occurrence can appear repeatedly in the
 read list of one firing.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

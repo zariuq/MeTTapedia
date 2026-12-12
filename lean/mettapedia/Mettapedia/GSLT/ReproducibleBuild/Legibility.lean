@@ -1,8 +1,54 @@
-import Mathlib.Tactic
-import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
-import Mettapedia.GSLT.HierarchicalComplexity
-import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
-import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
+public import Mettapedia.GSLT.HierarchicalComplexity
+public import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
+public import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+
+public meta import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
+import all Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
+public meta import Mettapedia.GSLT.HierarchicalComplexity
+import all Mettapedia.GSLT.HierarchicalComplexity
+public meta import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
+import all Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
+public meta import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+import all Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Observer-indexed verification legibility
@@ -70,7 +116,7 @@ variable {State : Type uState}
 
 /-- Information order: `coarse <= fine` when the fine view contains an
 executable projection to the coarse view. -/
-def InformationLe (coarse fine : AuditView State) : Prop :=
+@[expose] def InformationLe (coarse fine : AuditView State) : Prop :=
   Refines fine.observe coarse.observe
 
 instance : LE (AuditView State) :=
@@ -106,7 +152,7 @@ def equivalenceSetoid : Setoid (AuditView State) where
   iseqv := ⟨equivalent_refl, equivalent_symm, equivalent_trans⟩
 
 /-- Product observations retain both component views. -/
-def product (left right : AuditView State) : AuditView State where
+@[expose] def product (left right : AuditView State) : AuditView State where
   View := left.View × right.View
   observe state := (left.observe state, right.observe state)
 
@@ -485,7 +531,7 @@ structure PresentedRealization
 namespace PresentedRealization
 
 /-- The evidence supplied by a presentation as an audit view. -/
-def evidenceView {Case : Type uState} {Result : Type uAnswer}
+@[expose] def evidenceView {Case : Type uState} {Result : Type uAnswer}
     (presentation : PresentedRealization Case Result) : AuditView Case where
   View := presentation.Evidence
   observe := presentation.evidence
@@ -512,7 +558,7 @@ namespace Canary
 
 open Mettapedia.Cybernetics.HierarchicalComplexity.Composition.InteractionCanary
 
-def clearPresentation : PresentedRealization Bool Bool where
+@[expose] def clearPresentation : PresentedRealization Bool Bool where
   Evidence := Bool
   behavior := id
   evidence := id
@@ -522,7 +568,7 @@ structure FullTrace where
   second : Bool
 deriving DecidableEq
 
-def opaquePresentation : PresentedRealization Bool Bool where
+@[expose] def opaquePresentation : PresentedRealization Bool Bool where
   Evidence := FullTrace
   behavior := id
   evidence input := ⟨!input, input⟩
@@ -661,3 +707,5 @@ end Mettapedia.GSLT.ReproducibleBuild.Legibility
 #print axioms Mettapedia.GSLT.ReproducibleBuild.Legibility.Canary.opaque_capability_rejects_constant_view
 #print axioms Mettapedia.GSLT.ReproducibleBuild.Legibility.Canary.rank_zero_does_not_imply_attestation
 #print axioms Mettapedia.GSLT.ReproducibleBuild.Legibility.Canary.rank_zero_and_matching_bytes_do_not_supply_ddc_premises
+
+end

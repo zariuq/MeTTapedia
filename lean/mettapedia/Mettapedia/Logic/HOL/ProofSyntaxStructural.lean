@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntax
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntax
 
 /-!
 # Structural transport of retained HOL derivations
@@ -8,6 +10,8 @@ of the target assumption list. Renaming traverses every rule of the retained
 calculus, including the lifted environments under object binders. Neither
 operation reconstructs a proof from proposition-valued derivability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierSemantics
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierSemantics
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
 
 /-!
 # An ordinary authored arrow need not be a native function carrier
@@ -11,6 +13,9 @@ contextual function. These points differ at a larger ambient context. Thus
 native header formation alone cannot identify ordinary authored arrows with
 native function objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

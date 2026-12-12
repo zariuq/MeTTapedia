@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
+module
+
+public import Mettapedia.Machines.ConstraintPropagation.ResidualChecks
 
 /-!
 # Conditional continuation execution under retained branch state
@@ -10,6 +12,8 @@ unready obligations leave with the value. Suspension retains the actual state.
 This finite linear-body law does not certify foreign solver correctness, C
 pointer transport, arbitrary branching, or authored source-fuel correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

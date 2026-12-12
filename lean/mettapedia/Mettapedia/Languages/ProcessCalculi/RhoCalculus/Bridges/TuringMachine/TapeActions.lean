@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Stack
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionPaths
-import Mettapedia.Languages.TuringMachine.Configurations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Stack
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionPaths
+public import Mettapedia.Languages.TuringMachine.Configurations
 
 /-!
 # A selected table row performs its tape action through canonical rho
@@ -14,6 +16,9 @@ The transition table's selection of a row is not performed by this module.
 `selected_row` makes that boundary explicit using the source row witness;
 it does not claim an encoding of a complete machine or its halting behavior.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

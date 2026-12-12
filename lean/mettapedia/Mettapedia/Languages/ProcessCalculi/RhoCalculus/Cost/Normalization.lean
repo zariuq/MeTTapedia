@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSyntax
-import Mathlib.Data.String.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSyntax
+public import Mathlib.Data.String.Basic
+public import Mathlib.Tactic
 
 /-!
 # Canonical raw cost-rho forms
@@ -10,6 +12,9 @@ normalization.  This module proves that the stable key sorter and the raw
 normalizer are idempotent, closing the gap between nominal equivalence and
 literal equality on runtime configurations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

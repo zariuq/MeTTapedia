@@ -1,7 +1,9 @@
-import Mettapedia.Logic.Supervaluation
-import Mettapedia.GSLT.Core.StoppingConservativity
-import Mettapedia.GSLT.Core.InevitableObservation
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.Logic.Supervaluation
+public import Mettapedia.GSLT.Core.StoppingConservativity
+public import Mettapedia.GSLT.Core.InevitableObservation
+public import Mathlib.Order.FixedPoints
 
 /-!
 # The determinacy cut: stop exactly where stopping does not change the answer
@@ -26,6 +28,9 @@ and the condition of `StoppingConservativity.identity_extension_iff` are the fou
 (`target_reachable_iff'`, `inevitable_cut_iff'`, `all_endpoints_iff'`, `moves_iff_terminal`). The cut is local: it keeps
 the queries settled at `C` and, in general, no others (`StopAtObservation`'s clock).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

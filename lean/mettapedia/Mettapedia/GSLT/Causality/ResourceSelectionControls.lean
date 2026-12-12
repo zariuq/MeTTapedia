@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceSelection
-import Mettapedia.GSLT.Causality.ResourceConfluence
+module
+
+public import Mettapedia.GSLT.Causality.ResourceSelection
+public import Mettapedia.GSLT.Causality.ResourceConfluence
 
 /-!
 # Controls for resource counts, bindings and observations
@@ -8,6 +10,8 @@ The examples distinguish occurrence identity from payload equality, shared
 bindings from independent matches, snapshot selection from current availability,
 and a bag of explored runs from one committed final state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

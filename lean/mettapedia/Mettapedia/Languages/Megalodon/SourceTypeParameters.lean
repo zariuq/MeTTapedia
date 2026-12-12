@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.MathdataTypeFormation
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataTypeFormation
 
 /-!
 # Declaration-order source parameters and nested type binders
@@ -15,6 +17,8 @@ identifies the latter with lookup in the supplied argument list. Closed plain
 arguments are explicit hypotheses; this does not assert correctness of a
 parser or of arbitrary open specialization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

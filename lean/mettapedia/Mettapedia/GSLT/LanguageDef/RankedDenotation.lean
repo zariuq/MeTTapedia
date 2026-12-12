@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledContinuationAnswerProducer
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledContinuationAnswerProducer
 
 /-!
 # Denotations of ranked continuation-body machines
@@ -20,6 +22,8 @@ Without a rank a machine may have no solution in finite answer lists (a call
 that unfolds to itself followed by an answer) or several; nothing here claims
 otherwise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

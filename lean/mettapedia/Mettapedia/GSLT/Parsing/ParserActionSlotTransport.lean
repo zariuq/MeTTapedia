@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GrammarConstructorActions
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActions
 
 /-!
 # Transport compiled construction actions across parser slot layouts
@@ -8,6 +10,9 @@ Transport is partial: an action that reads an omitted slot has no transported
 action. The generic law below relates successful transport to the original
 action without assuming a particular grammar or value representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
 
 /-!
 # The declaration-aware syntax inhabits the contextual ladder
@@ -15,6 +17,8 @@ does not quotient types by conversion.  A later semantic or judgmental model
 may choose a different equality boundary, but that choice is not needed to
 establish the structural CwF laws here.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

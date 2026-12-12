@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.BubbleJoinCongruence
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.LinearMatch
+module
+
+public import Mettapedia.TypeTheory.BubbleJoinCongruence
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.LinearMatch
 
 /-!
 # The contextual engine is the congruence closure of the bubble
@@ -27,6 +29,9 @@ Controls: a language with rows at both positions of a pair steps inside it;
 without the rows the congruence closure steps where the engine does not; a
 non-linear congruence row steps where no row context reaches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -442,8 +447,8 @@ theorem pairLanguage_presented : RowPresented pairLanguage := by
   · exact Or.inr ⟨_, _, _, leftRow_row⟩
   · exact Or.inr ⟨_, _, _, rightRow_row⟩
 
-private def aTerm : Pattern := .apply "a" []
-private def bTerm : Pattern := .apply "b" []
+def aTerm : Pattern := .apply "a" []
+def bTerm : Pattern := .apply "b" []
 
 /-- Constants carry no argument positions. -/
 private theorem constant_covered (language : LanguageDef) (label : String) :

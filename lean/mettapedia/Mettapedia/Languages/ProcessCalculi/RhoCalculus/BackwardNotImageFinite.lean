@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # The ρ-calculus is not backward image-finite
@@ -19,6 +21,8 @@ structurally congruent.
   processes covers them up to structural congruence (`not_predecessorFinite_modulo`), and the predecessor set of `{0}`
   is infinite (`not_predecessorFinite`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

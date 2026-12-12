@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeModels
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModelLaws
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeModels
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModelLaws
 
 /-!
 # Genuine identity and composition of native model restriction
@@ -10,6 +12,9 @@ complete identity and composition. Restriction first recovers the old
 expression meanings; independent uniqueness of the added native comparison
 inverses then recovers the entire augmented model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -34,12 +39,12 @@ variable {final : Signature (C := H) (symbols := lastSymbols)}
 variable {E : Type w} [Category.{k} E]
 variable [CartesianMonoidalCategory E] [MonoidalClosed E] [HasFiniteLimits E]
 
-private instance identity_lex (headers : HeaderFormation signature) :
+instance identity_lex (headers : HeaderFormation signature) :
     PreservesFiniteLimits (Translation.identity headers).data.base := by
   change PreservesFiniteLimits (𝟭 C)
   infer_instance
 
-private instance identity_closed (headers : HeaderFormation signature) :
+instance identity_closed (headers : HeaderFormation signature) :
     MonoidalClosedFunctor (Translation.identity headers).data.base where
   comparison_iso argument := by
     have (result : C) : IsIso ((expComparison (Translation.identity headers).data.base argument).natTrans.app result) := by
@@ -58,10 +63,10 @@ variable (first : Translation signature next) (last : Translation next final)
 variable [PreservesFiniteLimits first.data.base] [MonoidalClosedFunctor first.data.base]
 variable [PreservesFiniteLimits last.data.base] [MonoidalClosedFunctor last.data.base]
 
-private instance composite_lex : PreservesFiniteLimits (first.compose last).data.base :=
+instance composite_lex : PreservesFiniteLimits (first.compose last).data.base :=
   comp_preservesFiniteLimits first.data.base last.data.base
 
-private instance composite_closed : MonoidalClosedFunctor (first.compose last).data.base :=
+instance composite_closed : MonoidalClosedFunctor (first.compose last).data.base :=
   CartesianClosedFunctorCoherence.closed_composition first.data.base last.data.base
 
 theorem compose_model (model : Model (BaseExtension.extend final) E) :

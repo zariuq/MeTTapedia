@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PostSwitchRandomizedResidualObstruction
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchRandomizedResidualObstruction
 
 /-!
 # Regression checks for randomized residuals on the post-switch surface
@@ -7,6 +9,8 @@ These wrappers pin the manuscript-specialized randomized residual blocker:
 exact local-input-invariant support leaves no positive joint resolving mass for
 finite-coin randomized residuals on the post-switch surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PostSwitchRandomizedResidualObstructionRegression
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ClosedOriginAccountInterpretation
 
 /-!
 # Origin-refined signatures in the actual generated grammar
@@ -12,6 +14,9 @@ singleton authority containing the whole literal signature.
 This is an admitted origin image, not a choice of source meaning for every
 arbitrary Key tree. No monoid equation is added to the generated syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

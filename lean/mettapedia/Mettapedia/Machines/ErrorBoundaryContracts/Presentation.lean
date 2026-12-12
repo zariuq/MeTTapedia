@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RunContracts.Diagnostics
-import Mathlib.Data.Multiset.MapFold
+module
+
+public import Mettapedia.Machines.RunContracts.Diagnostics
+public import Mathlib.Data.Multiset.MapFold
 
 /-!
 # Diagnostic projection without changing exception semantics
@@ -19,6 +21,8 @@ left intact. Noninterference compares executions using the same public wording
 policy and heading; replacing the policy with a closure containing secrets is
 outside that comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

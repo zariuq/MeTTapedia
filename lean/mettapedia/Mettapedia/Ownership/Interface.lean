@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.Step
+module
+
+public import Mettapedia.Ownership.Step
 
 /-!
 # Typed resource contracts at native call boundaries
@@ -9,6 +11,8 @@ Parameter extents are minimum required footprints; the caller may lend a
 larger allocation. Returned views are relative to a named input footprint.
 Allocation policy and native implementation obligations remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

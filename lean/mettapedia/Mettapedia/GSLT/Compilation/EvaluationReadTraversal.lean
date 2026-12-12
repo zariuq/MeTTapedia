@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationReaderInventory
-import Mettapedia.GSLT.Compilation.EvaluationSourceContractions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationReaderInventory
+public import Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Transporting a source-derived evaluator directory through the ordinary reader
 
@@ -9,6 +11,9 @@ comparison before sort inference is between represented rows and the raw
 emitter. Once that representation comparison holds, the whole directory
 passes without retesting any selected target row.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax

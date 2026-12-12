@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContextSemantics
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContextSemantics
 
 /-!
 # A rule-algebra map that fails to preserve event substitution
@@ -10,6 +12,9 @@ constructor and still fail to commute with substituting ordinary variables.
 This control distinguishes a classifier of rule algebras from a classifier
 of substitution-operational models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,10 +26,10 @@ open Mettapedia.OSLF.Binding.AuthoredPositionedRulePolynomial (Judgment)
 open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalPolynomial
 open Mettapedia.OSLF.Binding.MonoidEquationRung
 
-private abbrev A : BindingCloneAlgebra.Algebra MonoidEquationRung.sig :=
+abbrev A : BindingCloneAlgebra.Algebra MonoidEquationRung.sig :=
   BindingCloneAlgebra.terms MonoidEquationRung.sig
 
-private abbrev R : List (Rule MonoidEquationRung.sig MonoidEquationRung.metas) := []
+abbrev R : List (Rule MonoidEquationRung.sig MonoidEquationRung.metas) := []
 
 /-- Extra Boolean firing witnesses carry the constant substitution action. -/
 noncomputable def boolModel : SubstitutionModel R A where
@@ -63,21 +68,21 @@ transformation, since its arrows inspect only rule trees and exact leaves. -/
 noncomputable def closeFlip_fiber_natural :=
   IndexedRuleFiniteContexts.algebraSemanticsHom (rules R A) closeFlip
 
-private def openJudgment : Judgment A :=
+def openJudgment : Judgment A :=
   ⟨[Srt.element], Srt.element,
     Term.var (Var.zero : Var [Srt.element] Srt.element),
     Term.var (Var.zero : Var [Srt.element] Srt.element)⟩
 
-private def closedJudgment : Judgment A :=
+def closedJudgment : Judgment A :=
   ⟨[], Srt.element, unitT, unitT⟩
 
-private def closeEnvironment :
+def closeEnvironment :
     BindingSubstitutionAlgebra.Environment MonoidEquationRung.sig
       A.substitution.Carrier [Srt.element] []
   | _, .zero => unitT
   | _, .succ old => nomatch old
 
-private theorem closes_judgment :
+theorem closes_judgment :
     substJudgment openJudgment closeEnvironment = closedJudgment := by
   rfl
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
-import Mettapedia.Languages.Metamath.SourceGSLTStatementAuthority
-import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTStatementAuthority
+public import Mettapedia.Languages.Metamath.SourceGSLTParserDefinition
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Derivation correspondence: segmented statements are grammar derivations
@@ -24,6 +26,9 @@ forward derivations are built per authored production; each statement's
 `tokenStrings` is the exact ordered token image of the segmented
 statement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -3431,12 +3436,12 @@ theorem emptyCompressedWords_not_derivable {source : ClassifiedSource}
       compressedWordListSort [] tree) : False :=
   (compressedList_reflects (sizeOf tree) tree le_rfl h).1 rfl
 
-private def wSpan (start stop : Nat) :
+def wSpan (start stop : Nat) :
     Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan :=
   ⟨"w", start, stop⟩
 
 /-- `$c wff $. th $p wff $= ( ) $.` as located tokens. -/
-private def emptyCompressedTokens : List LocatedToken :=
+def emptyCompressedTokens : List LocatedToken :=
   [⟨wSpan 0 2, [36, 99]⟩,
    ⟨wSpan 3 6, [119, 102, 102]⟩,
    ⟨wSpan 7 9, [36, 46]⟩,

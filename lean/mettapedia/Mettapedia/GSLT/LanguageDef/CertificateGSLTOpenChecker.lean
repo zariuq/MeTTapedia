@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTIndexed
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTIndexed
 
 /-!
 # Executable checking of open proof templates
@@ -13,6 +15,9 @@ reference outside that context fails closed.  Equal judgments at different
 positions remain distinguishable because their positions remain in the raw
 artifact.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

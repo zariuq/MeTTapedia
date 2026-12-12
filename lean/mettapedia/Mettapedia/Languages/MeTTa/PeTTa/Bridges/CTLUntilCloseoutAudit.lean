@@ -1,37 +1,39 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedLetSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicPrimitive
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturnFrame
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanupControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundSyntax
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundData
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedViews
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedSeed
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopBranch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedLoop
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverNegative
-import Mettapedia.Machines.CTLUntilFiniteSupport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopFrames
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopStore
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAuthoredProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopDrop
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceIteration
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRecursion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceDriver
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceResult
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedLetSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicPrimitive
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturnFrame
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanupControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundSyntax
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundData
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedViews
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedSeed
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopBranch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedLoop
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverNegative
+public import Mettapedia.Machines.CTLUntilFiniteSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopFrames
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopStore
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAuthoredProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopDrop
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceIteration
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRecursion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceDriver
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceResult
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Joined foundation inventory for the bounded EU source close-out.
 
@@ -39,6 +41,9 @@ This audit includes the composed authored source-to-result theorem and its
 initial-state and resource conditions. The full loop composition is proved
 from actual source phases, not supplied as a law or a successful-run premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

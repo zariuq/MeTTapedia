@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
 
 /-!
 # Folding up to isomorphism, and canonical keys for it
@@ -28,6 +30,8 @@ what a fold licenses and what it does not.
   later entries. A renaming that identifies states for one record may stop doing so after the next
   disclosure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

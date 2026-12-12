@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
 
 /-!
 # General observation-policy transport for represented GSLT-IL routes
@@ -8,6 +10,9 @@ Observation pullback along a represented operational route retains the target
 witness container and readout.  It therefore preserves and reflects support
 for every downstream policy on that container, not only scheduler maxima.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.RouteEquipment
 

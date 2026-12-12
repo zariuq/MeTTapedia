@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimRel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimRel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
 
 /-!
 # The pieces of the elimination reading: reducts, stratification, weight
@@ -14,6 +16,9 @@ For two elimination spines of one variable read along reducts (`ElimRel`):
   elimination spine of the normal forms of its arguments, so at a base type the two sides weigh at least two more
   than the pieces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

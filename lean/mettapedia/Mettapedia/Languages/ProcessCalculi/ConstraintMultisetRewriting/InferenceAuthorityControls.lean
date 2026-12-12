@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
 
 /-! # Controls for physical premise location and publication authority -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

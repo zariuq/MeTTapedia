@@ -1,0 +1,303 @@
+--- a/src/space_path_index.c
++++ b/src/space_path_index.c
+@@ -602,15 +602,14 @@
+     if (header->tag == ATOM_SYMBOL)
+         return true;
+     if (header->tag == ATOM_GROUNDED) {
+-        GroundedKind kind = tu_ground_kind(universe, id);
++        GroundedKind kind = (GroundedKind)header->subtag;
+         return kind == GV_INT || kind == GV_STRING || kind == GV_BOOL;
+     }
+     if (header->tag != ATOM_EXPR || depth == PATH_PREFIX_DEPTH ||
+-        tu_has_vars(universe, id))
+-        return false;
+-    CettaExprLen arity = tu_arity(universe, id);
+-    if (arity != 0u && tu_internal_tag(universe, tu_child(universe, id, 0u)) != 0)
++        (header->aux32 & CETTA_TERM_HDR_HAS_VARS))
+         return false;
++    CettaExprLen arity = header->aux32 & CETTA_TERM_HDR_DATA_MASK;
++    /* A carrier's internal tag is itself excluded by the child test. */
+     for (CettaExprIndex child = 0u; child < arity; child++) {
+         if (!path_prefix_exact_term(universe, tu_child(universe, id, child),
+                                     depth + 1u))
+@@ -619,11 +618,61 @@
+     return true;
+ }
+ 
++/* During one build, overlapping keys can share large immutable subterms.
++ * Remember positive classifications by id and height, so that a classification
++ * made near the root cannot bypass the depth bound at a deeper occurrence.
++ * Eviction costs another walk and never changes a posting. */
++enum { PATH_EXACT_BUILD_SLOTS = 512u, PATH_EXACT_FAILURE = PATH_PREFIX_DEPTH + 1u };
++typedef struct {
++    AtomId id;
++    unsigned height;
++} PathExactBuildEntry;
++
++static unsigned path_prefix_exact_height(const TermUniverse *universe, AtomId id,
++                                         unsigned room, PathExactBuildEntry *build) {
++    const CettaTermHdr *header = tu_hdr(universe, id);
++    if (!header)
++        return PATH_EXACT_FAILURE;
++    if (header->tag == ATOM_SYMBOL)
++        return 0u;
++    if (header->tag == ATOM_GROUNDED) {
++        GroundedKind kind = (GroundedKind)header->subtag;
++        return kind == GV_INT || kind == GV_STRING || kind == GV_BOOL
++            ? 0u : PATH_EXACT_FAILURE;
++    }
++    if (header->tag != ATOM_EXPR || room == 0u ||
++        (header->aux32 & CETTA_TERM_HDR_HAS_VARS))
++        return PATH_EXACT_FAILURE;
++    PathExactBuildEntry *entry = &build[path_key_hash(id) & (PATH_EXACT_BUILD_SLOTS - 1u)];
++    if (entry->height && entry->id == id)
++        return entry->height <= room ? entry->height : PATH_EXACT_FAILURE;
++    CettaExprLen arity = header->aux32 & CETTA_TERM_HDR_DATA_MASK;
++    unsigned height = 1u;
++    for (CettaExprIndex child = 0u; child < arity; child++) {
++        unsigned below = path_prefix_exact_height(universe,
++            tu_child(universe, id, child), room - 1u, build);
++        if (below == PATH_EXACT_FAILURE)
++            return below;
++        if (below + 1u > height)
++            height = below + 1u;
++    }
++    *entry = (PathExactBuildEntry){id, height};
++    return height;
++}
++
++static inline bool path_prefix_key_admits(const TermUniverse *universe, AtomId id,
++                                           PathExactBuildEntry *build) {
++    return build ? path_prefix_exact_height(universe, id, PATH_PREFIX_DEPTH, build) !=
++                       PATH_EXACT_FAILURE
++                 : path_prefix_exact_term(universe, id, 0u);
++}
++
+ /* An occurrence's column under a prefix key: its id when only a query's equal
+  * value meets it; NONE when the occurrence may meet a query there without holding
+  * the query's id: a variable, or a number another number may equal. */
+-static AtomId path_prefix_column(const TermUniverse *universe, AtomId column) {
+-    return path_prefix_exact_term(universe, column, 0u) ? column
++static AtomId path_prefix_column(const TermUniverse *universe, AtomId column,
++                                 PathExactBuildEntry *build) {
++    return path_prefix_key_admits(universe, column, build) ? column
+                                                         : CETTA_ATOM_ID_NONE;
+ }
+ 
+@@ -631,7 +680,8 @@
+ /* An occurrence under a bound prefix's key, kept out of line: the projection of
+  * every other index stays small.  OCCURRENCE is the occurrence's header (tu_hdr). */
+ static __attribute__((noinline)) PathProjection path_project_prefix(
+-    const CettaSpacePathIndex *index, const CettaTermHdr *occurrence, uint64_t *key) {
++    const CettaSpacePathIndex *index, const CettaTermHdr *occurrence,
++    uint64_t *key, PathExactBuildEntry *build) {
+     const TermUniverse *universe = index->universe;
+     if (!occurrence || occurrence->tag == ATOM_VAR)
+         return PATH_UNCERTAIN;
+@@ -645,7 +695,8 @@
+     uint64_t mixed = PATH_PREFIX_SEED;
+     for (CettaExprIndex column = 1u; column <= index->path_len; column++) {
+         AtomId value = path_prefix_column(universe,
+-                                          tu_child_from_header(universe, occurrence, column));
++                                          tu_child_from_header(universe, occurrence, column),
++                                          build);
+         if (value == CETTA_ATOM_ID_NONE)
+             return PATH_UNCERTAIN;
+         mixed = path_prefix_mix(mixed, value);
+@@ -658,10 +709,10 @@
+  * occurrence's (tu_hdr), each read once as the path descends. */
+ static PathProjection path_project_column(const CettaSpacePathIndex *index,
+                                           AtomId id, const CettaTermHdr *header,
+-                                          uint64_t *key) {
++                                          uint64_t *key, PathExactBuildEntry *build) {
+     const TermUniverse *universe = index->universe;
+     if (__builtin_expect(index->kind == CETTA_SPACE_PATH_PREFIX_KEY, 0))
+-        return path_project_prefix(index, header, key);
++        return path_project_prefix(index, header, key, build);
+     for (size_t depth = 0u; depth < index->path_len; depth++) {
+         if (!header)
+             return path_project_atom(index, term_universe_peek_atom(universe, id),
+@@ -687,7 +738,7 @@
+     if (header->tag == ATOM_VAR)
+         return PATH_UNCERTAIN;
+     if (index->kind == CETTA_SPACE_PATH_TERM_KEY) {
+-        if (!path_prefix_exact_term(universe, id, 0u))
++        if (!path_prefix_key_admits(universe, id, build))
+             return PATH_UNCERTAIN;
+         /* Decoded atoms adopt this exact structural hash. Keep encoded
+          * coordinates encoded rather than materializing their key trees. */
+@@ -784,18 +835,18 @@
+  * SYMBOL_ID_NONE for the open occurrences every query reads. */
+ static PathProjection path_project(const CettaSpacePathIndex *index,
+                                    AtomId id, uint64_t *key,
+-                                   SymbolId *open_head) {
++                                   SymbolId *open_head, PathExactBuildEntry *build) {
+     *open_head = SYMBOL_ID_NONE;
+     const CettaTermHdr *occurrence = tu_hdr(index->universe, id);
+     if (!index->headed)
+-        return path_project_column(index, id, occurrence, key);
++        return path_project_column(index, id, occurrence, key, build);
+     SymbolId head = SYMBOL_ID_NONE;
+     CettaExprLen length = 0u;
+     PathOccurrenceHead occurrence_head = path_occurrence_head(index->universe, id, occurrence, &head,
+                                          &length);
+     if (occurrence_head == PATH_HEAD_MISS)
+         return PATH_MISS;
+-    PathProjection column = path_project_column(index, id, occurrence, key);
++    PathProjection column = path_project_column(index, id, occurrence, key, build);
+     if (column == PATH_MISS)
+         return PATH_MISS;
+     if (occurrence_head == PATH_HEAD_OPEN)
+@@ -813,10 +864,11 @@
+  * or a posting that does not exist when `create` is false). */
+ static inline __attribute__((always_inline))
+ PathPosting *path_occurrence_posting(CettaSpacePathIndex *index, AtomId id,
+-                                     bool create, PathProjection *projection_out) {
++                                     bool create, PathProjection *projection_out,
++                                     PathExactBuildEntry *build) {
+     uint64_t key = 0u;
+     SymbolId head = SYMBOL_ID_NONE;
+-    PathProjection projection = path_project(index, id, &key, &head);
++    PathProjection projection = path_project(index, id, &key, &head, build);
+     *projection_out = projection;
+     if (projection == PATH_MISS)
+         return NULL;
+@@ -924,9 +976,9 @@
+ }
+ 
+ static void path_append_occurrence(CettaSpacePathIndex *index, AtomId id,
+-                            CettaIndex position) {
++                            CettaIndex position, PathExactBuildEntry *build) {
+     PathProjection projection;
+-    PathPosting *posting = path_occurrence_posting(index, id, true, &projection);
++    PathPosting *posting = path_occurrence_posting(index, id, true, &projection, build);
+     if (posting)
+         posting_append(index, posting, position);
+     if (projection == PATH_UNCERTAIN)
+@@ -1066,6 +1118,10 @@
+     size_t width = cetta_atom_id_storage_width_bytes_from_bits(
+         space->native.atom_id_width_bits);
+     const uint8_t *ids = !marked && width != 0u ? space->native.atom_ids : NULL;
++    bool memoizes = kind == CETTA_SPACE_PATH_TERM_KEY || kind == CETTA_SPACE_PATH_PREFIX_KEY;
++    PathExactBuildEntry certificates[memoizes ? PATH_EXACT_BUILD_SLOTS : 1u];
++    if (memoizes)
++        memset(certificates, 0, sizeof certificates);
+     for (CettaCount next = 0u; next < count; next++) {
+         CettaIndex position = (CettaIndex)next;
+         AtomId id = ids
+@@ -1074,7 +1130,8 @@
+                   space->native.atom_id_width_bits)
+             : space_get_atom_id_at64(space, position);
+         path_append_occurrence(index, id,
+-                        marked ? space_marks_select(space, position) : position);
++                        marked ? space_marks_select(space, position) : position,
++                        memoizes ? certificates : NULL);
+         cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_BUILD_OCCURRENCE);
+     }
+     if (index->next)
+@@ -1219,7 +1276,7 @@
+             uint64_t stored_key = 0u;
+             SymbolId open_head;
+             PathProjection projection = path_project(&probe, id, &stored_key,
+-                                                     &open_head);
++                                                     &open_head, NULL);
+             offered += projection == PATH_UNCERTAIN ||
+                 (projection == PATH_KEY && stored_key == query_key);
+         }
+@@ -2162,7 +2219,7 @@
+     }
+     for (CettaSpacePathIndex *index = space->match_backend.native.path_indexes;
+          index; index = index->next) {
+-        path_append_occurrence(index, id, position);
++        path_append_occurrence(index, id, position, NULL);
+         cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_APPEND_OCCURRENCE);
+     }
+     directory->source_len = position + 1u;
+@@ -2187,7 +2244,7 @@
+          index; index = index->next) {
+         PathProjection removed_class;
+         PathPosting *removed = path_occurrence_posting(index, removed_id, false,
+-                                                &removed_class);
++                                                &removed_class, NULL);
+         if (removed_class != PATH_MISS &&
+             (!removed || !posting_remove(index, removed, removed_occurrence))) {
+             space_path_indexes_retire(space);
+@@ -2200,13 +2257,14 @@
+         if (moved_from != removed_occurrence) {
+             PathProjection moved_class;
+             PathPosting *moved = path_occurrence_posting(index, moved_id, false,
+-                                                  &moved_class);
++                                                  &moved_class, NULL);
+             if (moved_class != PATH_MISS) {
+                 if (!moved || !posting_remove(index, moved, moved_from)) {
+                     space_path_indexes_retire(space);
+                     return;
+                 }
+-                moved = path_occurrence_posting(index, moved_id, true, &moved_class);
++                moved = path_occurrence_posting(index, moved_id, true,
++                                                &moved_class, NULL);
+                 posting_insert(index, moved, removed_occurrence);
+             }
+         }
+--- a/tests/test_space_path_index.c
++++ b/tests/test_space_path_index.c
+@@ -338,6 +338,51 @@
+     space_free(&space);
+ }
+ 
++static void test_index_key_depth(TermUniverse *universe, Arena *arena) {
++    Space space;
++    space_init_with_universe(&space, universe);
++    space.kind = SPACE_KIND_STACK;
++    SymbolId head = symbol_intern_cstr(g_symbols, "shared-key-head");
++    SymbolId wrapper = symbol_intern_cstr(g_symbols, "shared-key-wrapper");
++    AtomId prefix = tu_intern_symbol(universe, wrapper);
++    AtomId head_id = tu_intern_symbol(universe, head);
++    AtomId keys[2];
++    AtomId term = tu_intern_int(universe, -1);
++    for (unsigned depth = 1u; depth <= 4097u; depth++) {
++        AtomId pair[] = {prefix, term};
++        term = tu_expr_from_ids(universe, pair, 2u);
++        assert(term != CETTA_ATOM_ID_NONE);
++        if (depth >= 4096u)
++            keys[depth - 4096u] = term;
++    }
++    /* The second key contains the first, but that shared subterm now sits
++     * too deep. It stays in the uncertain posting, rather than disappearing
++     * from the offer of a query on another key. */
++    for (unsigned k = 0u; k < 2u; k++) {
++        AtomId items[] = {head_id, tu_intern_int(universe, k), keys[k]};
++        AtomId id = tu_expr_from_ids(universe, items, 3u);
++        assert(id != CETTA_ATOM_ID_NONE);
++        space_add_atom_id(&space, id);
++    }
++    for (unsigned k = 0u; k < 64u; k++)
++        add(&space, atom(arena, head, atom_int(arena, k),
++                         nested(arena, wrapper, atom_int(arena, k), 8u)));
++    Atom *query = atom(arena, head, atom_var(arena, "shared-key-result"),
++                       nested(arena, wrapper, atom_int(arena, 17), 8u));
++    CettaIndex *positions = NULL, count = 0u;
++    assert(space_path_index_candidates(&space, query, &positions, &count));
++    assert(count == 2u && positions[0] == 1u && positions[1] == 19u);
++    free(positions);
++    CettaSpacePathIndexInfo info;
++    assert(space_path_indexes_info(&space, &info));
++    assert(info.key_kind == CETTA_SPACE_PATH_TERM_KEY &&
++           info.keyed_occurrences == 65u && info.uncertain_occurrences == 1u);
++    assert(!direct_match(&space, arena, query, 1u));
++    assert(direct_match(&space, arena, query, 19u));
++    space_free(&space);
++    puts("PASS: whole-term key admission preserves the depth limit through a shared subterm");
++}
++
+ static void test_unrelated_atoms(TermUniverse *universe, Arena *arena, CettaCount atom_count) {
+     Space space;
+     space_init_with_universe(&space, universe);
+@@ -777,6 +822,7 @@
+     test_uncertain_atoms_keep_rigid_prefixes(&universe, &scratch);
+     test_nested_prefix_admission(&universe, &scratch);
+     test_nested_paths(&universe, &scratch);
++    test_index_key_depth(&universe, &scratch);
+     test_unrelated_atoms(&universe, &scratch, 1024u);
+     test_unrelated_atoms(&universe, &scratch, 2048u);
+     test_shortest_column(&universe, &scratch);

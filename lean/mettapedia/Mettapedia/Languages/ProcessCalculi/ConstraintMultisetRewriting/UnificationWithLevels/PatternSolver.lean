@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CumulativeCodes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CumulativeCodes
 
 /-!
 # A solver for cumulative codes: exact rules, termination, and decision on uniform patterns
@@ -41,6 +43,8 @@ Positive examples: `X par ≐ arr (V par) gnd` is solved; `arr A B ≐ arr A B` 
 examples: `X par ≐ arr (X par) gnd` is refuted with no well-founded solution; `gnd ≐ arr gnd gnd`
 is a clash (`PatternSolverControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

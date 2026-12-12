@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinToleranceQuantization
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinToleranceQuantization
 
 /-!
 # Finite-coin postprocessing: exact core
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinToleranceQuantization
 Basic finite-output fibers and forward preservation under deterministic
 postprocessing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

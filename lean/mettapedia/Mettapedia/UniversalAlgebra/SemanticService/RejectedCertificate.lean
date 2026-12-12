@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.SemanticService.Authority
+module
+
+public import Mettapedia.UniversalAlgebra.SemanticService.Authority
 
 /-!
 # Canonically rejected equational certificates
@@ -10,6 +12,9 @@ preserve both rejection and the physical conclusion.
 
 Formerly `Mettapedia.UniversalAlgebra.NIK.RejectedCertificate`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

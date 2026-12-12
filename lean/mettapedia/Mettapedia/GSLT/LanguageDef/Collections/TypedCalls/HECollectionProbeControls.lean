@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionMarkedControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionMarkedControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
 
 /-!
 # Closed executions of the whole authored collection probe
@@ -9,6 +11,8 @@ The controls include equal square occurrences, an empty collection, a
 nonzero initial accumulator, and a retained caller with prior publication.
 They use the common source relation and its actual contextual machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,7 +65,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsS
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (labels)
 open Mettapedia.Machines.ProgressObservation (observePath)
 
-private def authoredEntry (world : World) (upper : Int) : WorldConfiguration Space World :=
+protected def authoredEntry (world : World) (upper : Int) : WorldConfiguration Space World :=
   ⟨world, sourceSpace, .work (.atom [] [] (Entry.Value.ofAtom (CollectionStdlibSource.probe upper))
     Atom.undefinedType caller), [], []⟩
 
@@ -72,7 +76,7 @@ theorem authored_collection_on_the_step (world : World) (upper : Int) :
     let machine := heWorldMachine (current).view (current).services (current).dispatch (current).lookup
       policy sourceSpace (current).arguments
     ∃ (afterWorld : World) (after : Frame) (first last : Fired machine) (path : Quiver.Path first last),
-      Represents first (toWorldConfig (authoredEntry world upper)) ∧
+      Represents first (toWorldConfig (HECollectionProbeControls.authoredEntry world upper)) ∧
       Cell.control (.returning []) 0 ∈ labels Prod.fst last.present ∧
       observePath (publication machine) path =
         [(number ((squareValues 0 upper.toNat).foldl (· + ·) 0), after)] ∧
@@ -80,8 +84,8 @@ theorem authored_collection_on_the_step (world : World) (upper : Int) :
   intro machine
   obtain ⟨afterWorld, after, evaluated⟩ :=
     the_authored_probe_executes_for_every_bound minimal external active primitive subtypes world upper
-  obtain ⟨first, represented⟩ := exists_represents (toWorldConfig (authoredEntry world upper))
-  have derived : (authoredEntry world upper).SourceRel current policy
+  obtain ⟨first, represented⟩ := exists_represents (toWorldConfig (HECollectionProbeControls.authoredEntry world upper))
+  have derived : (HECollectionProbeControls.authoredEntry world upper).SourceRel current policy
       [(number ((squareValues 0 upper.toNat).foldl (· + ·) 0), after)] afterWorld :=
     ⟨_, _, _, .work evaluated, .nil _, rfl⟩
   obtain ⟨last, path, terminal, word, reached⟩ :=

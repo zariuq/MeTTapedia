@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Natural deduction modulo definitional conversion
@@ -23,6 +25,8 @@ The logical rules coincide with the corresponding rules of `ProofSyntax`, and
 a proof without retyping steps is exactly a proof of that fragment.  Every
 proof is sound in each Henkin model that satisfies the equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

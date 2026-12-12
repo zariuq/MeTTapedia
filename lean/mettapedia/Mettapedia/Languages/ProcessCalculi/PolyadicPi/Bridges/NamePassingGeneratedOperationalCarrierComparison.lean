@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalActiveComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalActiveComparison
 
 /-!
 # Whole carrier premise and endpoint comparison
@@ -8,6 +10,9 @@ is transformed. The inner pair and outer product squares are independently
 pasted through their canonical comparisons before applying the complete
 carrier constructor square.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

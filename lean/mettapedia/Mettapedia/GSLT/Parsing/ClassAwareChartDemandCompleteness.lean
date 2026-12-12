@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Parsing.ClassAwareChartDemand
-import Mettapedia.GSLT.Parsing.ClassAwareChartClosure
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareChartDemand
+public import Mettapedia.GSLT.Parsing.ClassAwareChartClosure
 
 /-! Root-directed demand saturation retains every ParserPack derivation.
 The proof follows source derivations and their left-to-right bodies; needed
 children are justified by recognized prefixes, independently of the backend. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

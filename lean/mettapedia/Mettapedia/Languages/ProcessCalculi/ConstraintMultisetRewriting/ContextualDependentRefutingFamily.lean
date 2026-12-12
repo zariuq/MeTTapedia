@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReadingFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReadingFamily
 
 /-!
 # A family above a family, by a refutation
@@ -17,6 +19,9 @@ round below, and when that round is stuck, the refutation (`refuteRound`). The c
   (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`). For every store, runs are exact; on
   `crossStore` they stop postponed (`UnificationWithLevels.DependentFibre.cross_postponed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

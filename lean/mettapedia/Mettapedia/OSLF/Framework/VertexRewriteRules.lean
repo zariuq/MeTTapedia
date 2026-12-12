@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PLNSelectorLanguageDef
-import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
+module
+
+public import Mettapedia.OSLF.Framework.PLNSelectorLanguageDef
+public import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
 
 /-!
 # Vertex-Parameterized PLN Selector Rules
@@ -16,6 +18,9 @@ The activation is monotone with respect to the hypercube strength order:
 if `v ≤ w` (so `v` is stronger / more specific), then every rule active at `w`
 is also active at `v`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.VertexRewriteRules
 

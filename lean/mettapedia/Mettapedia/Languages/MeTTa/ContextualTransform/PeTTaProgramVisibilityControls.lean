@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaReadingTargets
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiveTheoryReadings
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaReadingTargets
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiveTheoryReadings
 
 /-!
 # Program visibility specimens
@@ -19,6 +21,9 @@ translation behind call grain. The minimal call-or-data program is
 `late_installation_and_entry`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaProgramVisibility.Controls
@@ -34,13 +39,13 @@ open PeTTaWorldSemantics.DecisionStaging (Capture capture)
 open AdaptiveStorePrograms (Command source)
 open PeTTaReadingTargets (Decision decisionAt withDecisions)
 
-private def call (head : String) (args : List Atom := []) : Atom :=
+def call (head : String) (args : List Atom := []) : Atom :=
   .expression (.symbol head :: args)
 
-private def integer (n : Int) : Atom := .grounded (.int n)
+def integer (n : Int) : Atom := .grounded (.int n)
 
 /-- The argument positions that the type assignments of `head` mention. -/
-private def positions (program : SpaceSemantics.Program) (head : String) : Nat :=
+def positions (program : SpaceSemantics.Program) (head : String) : Nat :=
   program.declarations.foldr (fun declaration widest =>
     match declaration with
     | .expression [.symbol ":", .symbol name, .expression (.symbol "->" :: types)] =>
@@ -49,12 +54,12 @@ private def positions (program : SpaceSemantics.Program) (head : String) : Nat :
 
 /-- Argument modes from the stored type assignments: a position declared `Atom`
 is held. -/
-private def modes (atoms : List Atom) (head : String) : List PeTTaWorldSemantics.ArgumentMode :=
+def modes (atoms : List Atom) (head : String) : List PeTTaWorldSemantics.ArgumentMode :=
   let program := index atoms
   (List.range (positions program head)).map fun position =>
     if Eval.argumentIsRaw program head position then .hold else .evaluate
 
-private def runEquation (equation : Equation) (arguments : List Atom) :
+def runEquation (equation : Equation) (arguments : List Atom) :
     Search (List Atom) Atom :=
   fun atoms =>
     let program := index atoms
@@ -68,7 +73,7 @@ private def runEquation (equation : Equation) (arguments : List Atom) :
       | .exhausted _ => Search.superpose [.grounded (.custom "PeTTa.Outcome" "exhausted")] atoms
       | .fault _ _ => Search.superpose [.grounded (.custom "PeTTa.Outcome" "fault")] atoms
 
-private def model : Model (List Atom) String Atom Command Equation where
+def model : Model (List Atom) String Atom Command Equation where
   update command atoms := (source atoms command).2
   editValue _ := Effects.boolean true
   argumentModes := modes
@@ -77,19 +82,19 @@ private def model : Model (List Atom) String Atom Command Equation where
   candidates atoms head := (index atoms).equations.filter (·.head == head)
   runCandidate := runEquation
 
-private abbrev Body := Expr String Atom Command
+abbrev Body := Expr String Atom Command
 
-private def headCall (head : String) (arguments : List Atom := []) : Body :=
+def headCall (head : String) (arguments : List Atom := []) : Body :=
   .apply head (arguments.foldr (fun arg rest => .cons (.value arg) rest) .nil)
 
-private def emptySite : Site (List Atom) := ⟨[], [], [], []⟩
+def emptySite : Site (List Atom) := ⟨[], [], [], []⟩
 
-private def late : Equation := ⟨"late", [], .symbol "v"⟩
+def late : Equation := ⟨"late", [], .symbol "v"⟩
 
-private def installLate : Search (List Atom) Atom :=
+def installLate : Search (List Atom) Atom :=
   PeTTaWorldSemantics.eval model (.edit (.append [late.toAtom]))
 
-private def afterEdit (policy : Policy) (boundary : Option Grain) : List Atom :=
+def afterEdit (policy : Policy) (boundary : Option Grain) : List Atom :=
   ((installLate.bind fun _ =>
     match boundary with
     | none => evaluate model policy emptySite (headCall "late")
@@ -121,12 +126,12 @@ theorem early_unfolding_changes_live_answer :
       [.symbol "old"] := by
   decide +kernel
 
-private def fib : Equation :=
+def fib : Equation :=
   let n := Atom.var "N"
   let previous (i : Int) := call "fib" [call "-" [n, integer i]]
   ⟨"fib", [n], call "if" [call "<" [n, integer 2], n, call "+" [previous 1, previous 2]]⟩
 
-private def callQuoteBody (expr : Body) : Body :=
+def callQuoteBody (expr : Body) : Body :=
   .seq (.edit (.append [fib.toAtom])) expr
 
 /-- The recursive equation is the one in callquoteevalreduce. The real
@@ -176,9 +181,9 @@ section Histories
 
 open Mettapedia.GSLT.Contracts.ReadWindowCuts (Cut)
 
-private def brackets : Site (Cut 3) := ⟨0, 1, 2, 3⟩
+def brackets : Site (Cut 3) := ⟨0, 1, 2, 3⟩
 
-private def observeOne : ReadOnlyQuery.Program (ProgramVisibility.Request (Cut 3) Unit) Nat Nat :=
+def observeOne : ReadOnlyQuery.Program (ProgramVisibility.Request (Cut 3) Unit) Nat Nat :=
   .read (brackets, ()) .pure
 
 /-- With three intervening publications, the four nested boundaries can
@@ -197,7 +202,7 @@ theorem translation_can_follow_scope_entry :
   unfold Site.nested
   decide +kernel
 
-private def rewindHistory (time : Cut 3) (_ : Unit) : Nat :=
+def rewindHistory (time : Cut 3) (_ : Unit) : Nat :=
   if time = 1 then 1 else 0
 
 /-- Changing a definition and restoring it can preserve the entire
@@ -210,7 +215,7 @@ theorem restored_definition_preserves_observation :
   · rfl
   · decide +kernel
 
-private def ignoreRead : ReadOnlyQuery.Program (ProgramVisibility.Request (Cut 3) Unit) Nat Nat :=
+def ignoreRead : ReadOnlyQuery.Program (ProgramVisibility.Request (Cut 3) Unit) Nat Nat :=
   .read (brackets, ()) fun _ => .pure 4
 
 /-- Even endpoint disagreement need not be visible in the answer when
@@ -234,14 +239,14 @@ section Imports
 open Mettapedia.GSLT.Contracts.LiveTheoryProjections
 open Mettapedia.GSLT.Contracts.ReadWindowCuts (Cut)
 
-private def exported (n : Int) : Atom := Equation.toAtom ⟨"f", [], integer n⟩
+def exported (n : Int) : Atom := Equation.toAtom ⟨"f", [], integer n⟩
 
-private def importWorld (time : Cut 1) : World (Fin 3) Atom where
+def importWorld (time : Cut 1) : World (Fin 3) Atom where
   resolution _ := if time = 0 then [1] else [2]
   occurrences space :=
     if space = 1 then [exported 1] else if space = 2 then [exported 2] else []
 
-private def interface := Bridges.LiveTheoryReadings.classify (fun _ => none) (fun _ => none)
+def interface := Bridges.LiveTheoryReadings.classify (fun _ => none) (fun _ => none)
 
 /-- The import path can change an answer while both declaration catalogues
 stay identical. The query's first observation is part of its footprint. -/
@@ -261,24 +266,24 @@ end Imports
 
 /-! ## Argument modes: the minimal program in the gap -/
 
-private def unary : Equation := ⟨"f", [.var "x"], .symbol "done"⟩
+def unary : Equation := ⟨"f", [.var "x"], .symbol "done"⟩
 
-private def assignment (parameter : String) : Atom :=
+def assignment (parameter : String) : Atom :=
   .expression [.symbol ":", .symbol "f",
     .expression [.symbol "->", .symbol parameter, .symbol parameter]]
 
-private def marker : Atom := .expression [.symbol "marker"]
+def marker : Atom := .expression [.symbol "marker"]
 
-private def loaded : List Atom := [unary.toAtom]
+def loaded : List Atom := [unary.toAtom]
 
-private def atLoad : Site (List Atom) := ⟨loaded, loaded, loaded, loaded⟩
+def atLoad : Site (List Atom) := ⟨loaded, loaded, loaded, loaded⟩
 
 /-- `(f (add-atom &self (marker)))`: the argument's evaluation is visible in the space. -/
-private def callWithEdit : Body := .apply "f" (.cons (.edit (.append [marker])) .nil)
+def callWithEdit : Body := .apply "f" (.cons (.edit (.append [marker])) .nil)
 
 /-- Run `(add-atom &self (: f (-> T T)))`, then reach `callWithEdit`, either in the
 running code or after entering a fresh boundary. -/
-private def afterTypeAssignment (parameter : String) (policy : Policy) (boundary : Option Grain) :
+def afterTypeAssignment (parameter : String) (policy : Policy) (boundary : Option Grain) :
     List Atom × List Atom :=
   ((PeTTaWorldSemantics.eval model (.edit (.append [assignment parameter])) |>.bind fun _ =>
     match boundary with
@@ -318,18 +323,18 @@ theorem modes_unchanged_by_declaration :
 
 /-! ## Equation edits: outside the gap -/
 
-private def previous : Equation := ⟨"g", [], .symbol "old"⟩
+def previous : Equation := ⟨"g", [], .symbol "old"⟩
 
-private def replacement : Equation := ⟨"g", [], .symbol "new"⟩
+def replacement : Equation := ⟨"g", [], .symbol "new"⟩
 
-private def defined : List Atom := [previous.toAtom]
+def defined : List Atom := [previous.toAtom]
 
-private def atDefinition : Site (List Atom) := ⟨defined, defined, defined, defined⟩
+def atDefinition : Site (List Atom) := ⟨defined, defined, defined, defined⟩
 
-private def replaceThen (body : Body) : Body :=
+def replaceThen (body : Body) : Body :=
   .seq (.edit (.remove (· == previous.toAtom))) (.seq (.edit (.append [replacement.toAtom])) body)
 
-private def answers (policy : Policy) (body : Body) : List Atom :=
+def answers (policy : Policy) (body : Body) : List Atom :=
   (evaluate model policy atDefinition body defined).drain.1
 
 /-- With `(= (g) old)` defined at the entry, replacing the equation, adding a
@@ -366,13 +371,13 @@ theorem inlining_ahead_of_the_call :
 /-! ## Refreshing stored translations -/
 
 /-- One covered edit installs `(= (late) v)`; its footprint is `late`. -/
-private def lateInstallation : PeTTaCallGrain.Edits (List Atom) String :=
+def lateInstallation : PeTTaCallGrain.Edits (List Atom) String :=
   [([late.toAtom], fun head => head == "late")]
 
-private def loadTime (head : String) : Capture String Decision Decision :=
+def loadTime (head : String) : Capture String Decision Decision :=
   capture (decisionAt model []) (.read head .pure)
 
-private def refreshed (head : String) : Decision :=
+def refreshed (head : String) : Decision :=
   ((PeTTaCallGrain.refreshed (decisionAt model) lateInstallation
     [loadTime head]).headD (loadTime head)).plan
 

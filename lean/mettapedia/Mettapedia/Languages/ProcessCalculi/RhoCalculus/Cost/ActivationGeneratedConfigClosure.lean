@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedStackClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedStackClosure
 
 /-!
 # The configuration readout and the generated normalizer
@@ -7,6 +9,9 @@ The clauses of the configuration readout, success of the readout as the configur
 and closure of configuration images under the generated normalizer: the image of the
 normalized syntax has the same purses, while its code may change its quote and drop syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

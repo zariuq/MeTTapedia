@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
-import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
+public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
 
 /-!
 # Clause MLN probability readouts as native observations
@@ -12,6 +14,9 @@ on WM state terms, and rewriting transports that predicate in every context.
 For the singleton source state, predicate membership is the MLN query
 probability theorem rather than a new probabilistic semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,10 +47,10 @@ open Mettapedia.ProbabilityTheory.BayesianNetworks
 
 variable {Atom : Type} {ClauseId : Type*} [DecidableEq Atom] [Fintype Atom]
 
-private abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+protected abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
-private abbrev ClauseState (M : GroundMLN Atom ClauseId)
+abbrev ClauseState (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) :=
   ValuationWorldModel.WMState (compiledClauseFactorGraph M support)
 
@@ -80,7 +85,7 @@ to an MLN constraint query. -/
 noncomputable def mlnStrengthNativeType
     (M : GroundMLN Atom ClauseId) (support : Finset ClauseId)
     (q : ConstraintQuery Atom) (probability : ℝ≥0∞) :
-    FullPresheafGrothendieckObj wmLanguage :=
+    FullPresheafGrothendieckObj MarkovLogicClauseNativeObservation.wmLanguage :=
   observationNativeType (mlnReading M support q) .state
     (fun state => BinaryWorldModel.queryStrength state q = probability)
 
@@ -89,13 +94,13 @@ when the original MLN query probability has the specified value. -/
 theorem mlnStrengthNativeType_singleton_iff
     (M : GroundMLN Atom ClauseId) (support : Finset ClauseId)
     (q : ConstraintQuery Atom) (probability : ℝ≥0∞)
-    (X : Opposite (ConstructorObj wmLanguage)) :
+    (X : Opposite (ConstructorObj MarkovLogicClauseNativeObservation.wmLanguage)) :
     (ULift.up (encodeWM (.state "mln")) :
-      (languageProgramObj wmLanguage).obj X) ∈
+      (languageProgramObj MarkovLogicClauseNativeObservation.wmLanguage).obj X) ∈
         (mlnStrengthNativeType M support q probability).fiber.obj X ↔
       (clauseMassSemantics M support).queryProb q = probability := by
   change (ULift.up (encodeWM (.state "mln")) :
-    (languageProgramObj wmLanguage).obj X) ∈
+    (languageProgramObj MarkovLogicClauseNativeObservation.wmLanguage).obj X) ∈
       (observationPredicate (mlnReading M support q) .state
         (fun state => BinaryWorldModel.queryStrength state q = probability)).obj X ↔
     (clauseMassSemantics M support).queryProb q = probability
@@ -109,10 +114,10 @@ in the full presheaf predicate category. -/
 noncomputable def mlnStrengthRewriteTransport
     (M : GroundMLN Atom ClauseId) (support : Finset ClauseId)
     (q : ConstraintQuery Atom) (probability : ℝ≥0∞)
-    {Γ : languagePresheafObj wmLanguage}
-    {p r : Γ ⟶ languageProgramObj wmLanguage}
-    (step : (languageOperationalLambdaTheory wmLanguage).rewriteRel p r) :
-    FullPresheafGrothendieckHom wmLanguage
+    {Γ : languagePresheafObj MarkovLogicClauseNativeObservation.wmLanguage}
+    {p r : Γ ⟶ languageProgramObj MarkovLogicClauseNativeObservation.wmLanguage}
+    (step : (languageOperationalLambdaTheory MarkovLogicClauseNativeObservation.wmLanguage).rewriteRel p r) :
+    FullPresheafGrothendieckHom MarkovLogicClauseNativeObservation.wmLanguage
       (observationInContext (mlnReading M support q) .state
         (fun state => BinaryWorldModel.queryStrength state q = probability) Γ p)
       (observationInContext (mlnReading M support q) .state

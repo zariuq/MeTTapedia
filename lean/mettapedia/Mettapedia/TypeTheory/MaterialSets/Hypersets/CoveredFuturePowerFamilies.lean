@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
 
 /-!
 # Small-covered power families on larger argument objects
@@ -16,6 +18,9 @@ family the admitted predicates retain actual small covers. A cover is not
 claimed to supply an inverse, a chosen representative, quotient closure,
 collection, a universal small map or indexed finality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericSource
-import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionNumericSource
+public import Mettapedia.Languages.MeTTa.HE.ContextualUnificationFrame
 
 /-!
 # Source-order capture of the authored collection let
@@ -8,6 +10,8 @@ The pattern aliases the caller's still-unassigned variable. The collected
 tuple is captured as marked data, and the template remains open in the two
 fold binders. A source frame is earned from the complete local unifier trace.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

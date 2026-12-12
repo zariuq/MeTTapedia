@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
 
 /-!
 # Invariant Frontier for Saturated Shift Kernels
@@ -16,6 +18,8 @@ If the concrete windowed vorticity tendril is:
 then any finite shift kernel whose total coefficient sum is `a / (1 + r)`
 realizes the saturated candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.System
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.System
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Conditional risk accounts
@@ -20,6 +22,8 @@ among policies satisfying that conditional bound.
 When the bad-state flag records past failure, terminal bad mass is the
 probability of hitting the bad event by the end of the run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -264,7 +268,7 @@ def hazardWeight : Option Bool → ℝ
   | some false => 0
   | some true => 1 / 5
 
-private theorem hazard_total : (∑ s, hazardWeight s) = 1 := by
+theorem hazard_total : (∑ s, hazardWeight s) = 1 := by
   rw [Fintype.sum_option, Fintype.sum_bool]
   norm_num [hazardWeight]
 

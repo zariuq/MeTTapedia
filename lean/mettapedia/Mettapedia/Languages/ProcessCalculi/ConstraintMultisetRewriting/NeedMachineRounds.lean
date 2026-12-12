@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineSelection
 
 /-!
 # Settled rounds of the selected Need rules
@@ -7,6 +9,9 @@ A round starts with one source instruction. If it begins a heap edit, a
 strictly decreasing sequence of ordinary copy and commit rules settles
 it before the next round. Internal copy work has no source clock tick.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

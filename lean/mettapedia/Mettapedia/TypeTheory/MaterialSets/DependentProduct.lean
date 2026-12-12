@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.DependentSum
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.DependentSum
 
 /-!
 # Material dependent products from function graphs
@@ -15,6 +17,8 @@ are supplied explicitly. No form of choice, foundation, or universal set is
 assumed. This result concerns extensional material membership, not proof-relevant
 edge occurrences of a graph presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

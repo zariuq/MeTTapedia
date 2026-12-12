@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.DefinitionAdapters
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionAdapters
 
 /-!
 # Boolean conclusions in registered HOL Light histories
@@ -7,6 +9,9 @@ The theorem applies to the existing registered derivation judgment, including
 both definition operations. Source theorem records are raw typed data, so
 Booleanity is earned from derivability rather than from their record shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

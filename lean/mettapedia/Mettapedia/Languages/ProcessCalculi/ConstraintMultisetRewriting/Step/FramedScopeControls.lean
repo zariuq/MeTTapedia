@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FramedNative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FrameIndexing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FramedNative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FrameIndexing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceControls
 
 /-! # Context copies and shared declarations have different joint solutions -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

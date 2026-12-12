@@ -1,6 +1,8 @@
-import Mettapedia.Algorithms.Compression.RelationalPruning
-import Mettapedia.Algorithms.Compression.CostedArtifact
-import Mettapedia.Algorithms.Compression.PortableValueWire
+module
+
+public import Mettapedia.Algorithms.Compression.RelationalPruning
+public import Mettapedia.Algorithms.Compression.CostedArtifact
+public import Mettapedia.Algorithms.Compression.PortableValueWire
 
 /-!
 # Batched finite-example checking with complete encoded cost
@@ -14,6 +16,8 @@ This joins the executable batch checks to the existing relational criterion.
 The source-role/effect admission, native execution and payload validators are
 separate implementation boundaries, not premises asserting the desired result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

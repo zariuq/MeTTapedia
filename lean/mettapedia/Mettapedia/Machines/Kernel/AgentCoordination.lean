@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.Delegation
+module
+
+public import Mettapedia.Machines.Kernel.Delegation
 
 /-!
 # Agents coordinating through delegated authority
@@ -25,6 +27,8 @@ Results:
 The last is the safety guarantee a coordination substrate owes its participants: an agent outside the
 delegation graph cannot acquire a shared capability, however the others pass and revoke among themselves.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

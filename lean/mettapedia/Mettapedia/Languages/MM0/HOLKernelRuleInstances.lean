@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelJudgmentReadback
-import Mettapedia.Languages.MM0.HOLKernelInferenceRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelJudgmentReadback
+public import Mettapedia.Languages.MM0.HOLKernelInferenceRules
 
 /-!
 # Typed arguments and sequents of the maintained HOL rules
@@ -9,6 +11,8 @@ and an exact ordered premise list and conclusion. These data contain no
 source proofs. Decoding the raw arguments is separate from constructing a
 proof of the resulting rule instance and from native theorem licensing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelRuleInstances

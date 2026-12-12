@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 
 /-!
 # Rule-scoped scheduling after an inert probe
@@ -11,6 +13,9 @@ candidate inventory is ordinary occurrence erasure.  This is the algebraic
 seam for composing finite administrative MORK segments without normalizing
 their data spaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

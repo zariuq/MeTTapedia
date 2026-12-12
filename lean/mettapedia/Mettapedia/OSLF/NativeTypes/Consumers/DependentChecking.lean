@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCheckingOSLF
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCheckingOSLF
 
 /-!
 # Native types of supplied, formation-preserving dependent steps
@@ -12,6 +14,9 @@ This is a workload-level consumer of the existing dependent checker, not a
 generic algorithm for extracting a minimal rule package or qualifying every
 computation in a restricted theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

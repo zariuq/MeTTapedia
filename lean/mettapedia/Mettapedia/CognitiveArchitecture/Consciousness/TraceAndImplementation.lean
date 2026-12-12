@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Core.PredicateInvariance
-import Mettapedia.GSLT.Core.ImplementationRecoding
-import Mettapedia.GSLT.Causality.Hierarchy
-import Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators
-import Mettapedia.GSLT.Core.RelationPresentation
-import Mettapedia.GSLT.Causality.ScriptedExecution
-import Mettapedia.GSLT.Causality.ScriptedExecutionRecoding
-import Mettapedia.GSLT.Core.OperationalReadbackControls
-import Mettapedia.CognitiveArchitecture.Consciousness.Valence
-import Mettapedia.CategoryTheory.LocalSections
+module
+
+public import Mettapedia.GSLT.Core.PredicateInvariance
+public import Mettapedia.GSLT.Core.ImplementationRecoding
+public import Mettapedia.GSLT.Causality.Hierarchy
+public import Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators
+public import Mettapedia.GSLT.Core.RelationPresentation
+public import Mettapedia.GSLT.Causality.ScriptedExecution
+public import Mettapedia.GSLT.Causality.ScriptedExecutionRecoding
+public import Mettapedia.GSLT.Core.OperationalReadbackControls
+public import Mettapedia.CognitiveArchitecture.Consciousness.Valence
+public import Mettapedia.CategoryTheory.LocalSections
 
 /-!
 # Observation sufficiency versus implemented organization
@@ -57,6 +59,9 @@ evaluators and replacement commands together. The valence instance at the end
 uses independently stated finite potentials: it transports authored prefix
 constraints, without identifying those constraints with felt experience.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

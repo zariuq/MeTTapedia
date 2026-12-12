@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RelationIdReuse
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.Machines.CapturedRowReaders
+module
+
+public import Mettapedia.Machines.RelationIdReuse
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.Machines.CapturedRowReaders
 
 /-!
 # Fact, descriptor and captured-view root support
@@ -14,6 +16,8 @@ These sets describe reachability support, not callback multiplicity. They do
 not prove that retaining a descriptor is the optimal cache policy, or that a
 native tracer has discovered all roots.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

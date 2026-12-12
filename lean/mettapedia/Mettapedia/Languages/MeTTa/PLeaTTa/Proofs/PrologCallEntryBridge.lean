@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: CandidateClauseAgrees,
   DatabaseRelatesWorld.currentCandidates, PreparedBankRelates
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCallEntryBridge
 

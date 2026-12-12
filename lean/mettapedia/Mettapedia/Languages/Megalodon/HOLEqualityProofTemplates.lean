@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HOLProofInference
-import Mettapedia.Languages.Megalodon.RelationEqualityProofs
+module
+
+public import Mettapedia.Languages.Megalodon.HOLProofInference
+public import Mettapedia.Languages.Megalodon.RelationEqualityProofs
+
+@[expose] public section
 
 /-!
 # Typed HOL schemas for native binary-relation equality proofs
@@ -267,3 +271,5 @@ theorem propositionEliminationReverse_infers (depth : Nat)
 #print axioms propositionEliminationReverse_infers
 
 end Mettapedia.Languages.Megalodon.HOLEqualityProofTemplates
+
+end

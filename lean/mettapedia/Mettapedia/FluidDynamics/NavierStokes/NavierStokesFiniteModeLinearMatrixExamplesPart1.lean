@@ -1,8 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearIncompressibleExamples
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearIncompressibleExamples
 
 /-!
 # General trace-free linear-matrix finite-mode examples, pressure closure, smoothness, and energy obstruction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

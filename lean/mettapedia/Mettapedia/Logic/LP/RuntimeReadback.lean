@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeFiniteReadback
-import Mettapedia.Logic.LP.RuntimeQuery
+module
+
+public import Mettapedia.Logic.LP.RuntimeFiniteReadback
+public import Mettapedia.Logic.LP.RuntimeQuery
 
 /-!
 # Reading runtime heap terms back into finite LP terms
@@ -11,6 +13,9 @@ an inductive `Term` — the direction the runtime never otherwise needs.
 The heap-to-term mechanism lives in `RuntimeFiniteReadback`, below query
 execution.  This module adds only the answer-level projection.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeReadback

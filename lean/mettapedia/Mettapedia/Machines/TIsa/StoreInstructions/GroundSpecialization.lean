@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringPremiseTape
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringPremiseTape
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
 
 /-!
 # Recover the ground matcher from the symbolic resolver
@@ -10,6 +12,9 @@ For a given sequence of occurrence choices the two have
 the same success criterion; their produced ground terms
 agree whenever the ground path can instantiate them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -117,7 +122,7 @@ theorem symbolic_test_recovers_ground (ports : List (Offer σ)) (facts : Symboli
 
 namespace Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   vars := ℕ
   constants := Bool
   relationSymbols := Empty
@@ -125,7 +130,7 @@ private abbrev signature : LPSignature where
   functionSymbols := Empty
   functionArity := nofun
 
-private def two (other : Bool) : List (Offer signature) :=
+def two (other : Bool) : List (Offer signature) :=
   [(.var 1, .const false), (.var 1, .const other)]
 
 theorem a_repeated_ground_value_resolves :

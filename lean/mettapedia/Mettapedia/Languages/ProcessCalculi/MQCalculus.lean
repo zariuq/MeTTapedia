@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.MQCalculus
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.Interoperability
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.PaperMap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.MQCalculus
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.Interoperability
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.PaperMap
 
 /-!
 # Process Calculi: MQ-Calculus

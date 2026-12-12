@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.X86QwordLoad
-import Mettapedia.Machines.TIsa.X86LoadCapture
-import Mettapedia.Machines.TIsa.X86QwordBounds
-import Mettapedia.Machines.TIsa.X86BoundedLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86QwordLoad
+public import Mettapedia.Machines.TIsa.X86LoadCapture
+public import Mettapedia.Machines.TIsa.X86QwordBounds
+public import Mettapedia.Machines.TIsa.X86BoundedLoad
+
+@[expose] public section
 
 /-!
 # The matching-arm qword read in the actual consumer image
@@ -341,3 +345,5 @@ end Controls
 #print axioms load_observes
 
 end Mettapedia.Machines.TIsa.X86QwordLoadCapture
+
+end

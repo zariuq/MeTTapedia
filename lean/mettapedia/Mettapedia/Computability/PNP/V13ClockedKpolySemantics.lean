@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+
+@[expose] public section
 
 /-!
 # PNP v13: operational clocked `Kpoly` semantics
@@ -85,3 +89,5 @@ theorem not_nonempty_of_samePublic_distinctMessage_clockedKpoly_zero
 end V13ClockedKpolySemantics
 
 end Mettapedia.Computability.PNP
+
+end

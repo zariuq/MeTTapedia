@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedHeapTransfer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedHeapTransfer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringInterchange
 
 /-! # Publishing a checked scoped transfer as an addressed Transform firing
 Scope checking precedes the literal residual. Its read and take remain
@@ -8,6 +10,9 @@ different occurrence/path selections; the residual writes one port and
 its only make is paired to that take. A raw term ID is *not* a certificate
 that an arbitrary site has the checked scope. This is a lowering of a
 particular licensed contraction, not a converse for unrestricted placements. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
 open RuleDomains RulePositions Publication
 open RuleDomains.ClosedValues (ground)
@@ -18,11 +23,11 @@ def clause (read old value : Tree) : Clause Unit :=
 
 def code (read old value : Tree) : Rules Unit := {clauses := {clause read old value}}
 
-private abbrev E := Extensions.identity.{0,0,0,0} ground
+abbrev E := Extensions.identity.{0,0,0,0} ground
 
 def receipt {O : Type} (src dst : Address O) (read old value : Tree) :
     Firing (Slot O) E (rulesOf (code read old value)) () :=
-  ⟨(clause read old value).core,⟨clause read old value,rfl,[],rfl⟩,PUnit.unit,(),
+  ⟨(clause read old value).core,⟨⟨(clause read old value,[]),rfl⟩,rfl⟩,PUnit.unit,(),
     ⟨[.site dst],[.site src],[.output dst]⟩,[]⟩
 
 /-- The selected read, take and make together with their concrete write plan. -/

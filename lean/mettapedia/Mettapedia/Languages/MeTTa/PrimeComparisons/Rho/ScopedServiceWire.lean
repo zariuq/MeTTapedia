@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServices
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
-import Mettapedia.OSLF.Syntax.BindingEqualityWire
-import Mettapedia.OSLF.Syntax.FiniteRuleProofData
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServices
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mettapedia.OSLF.Syntax.BindingEqualityWire
+public import Mettapedia.OSLF.Syntax.FiniteRuleProofData
 
 /-!
 # Exact external packets for the declared scoped rho services
@@ -20,6 +22,9 @@ its actual computed result; checking a proposed result is a distinct packet.
 The packet boundary supplies no executed asymptotic resource bound.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedServiceWire
@@ -32,7 +37,7 @@ open Presentation
 open ScopedRepresentation ScopedRepresentation.DeclarationProfile
 open ScopedServices
 
-private abbrev pattern := Mettapedia.GSLT.LanguageDef.CertificateDataEncoding.patternCodec
+abbrev pattern := Mettapedia.GSLT.LanguageDef.CertificateDataEncoding.patternCodec
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
 
 open Mettapedia.GSLT.LanguageDef.KernelAuthority.Checker
@@ -45,7 +50,7 @@ def compactScalar {α : Type} (codec : Codec α) :
 
 def compactScalars : ScalarCodecs := Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec.binaryScalars
 
-private abbrev compactHead := WithScalars.towerHeadCodec compactScalars
+abbrev compactHead := WithScalars.towerHeadCodec compactScalars
 
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices (sorts operators)
 
@@ -66,7 +71,7 @@ def termRequest (arity : Nat) : Codec (TermRequest arity) :=
     (fun request => (request.context, (request.term, request.type)))
     (fun value => some ⟨value.1, value.2.1, value.2.2⟩) (fun _ => rfl)
 
-private def bit : Codec Bool := Codec.nat.mapped (fun value => if value then 1 else 0)
+def bit : Codec Bool := Codec.nat.mapped (fun value => if value then 1 else 0)
   (fun value => match value with | 0 => some false | 1 => some true | _ => none)
   (fun value => by cases value <;> rfl)
 
@@ -85,7 +90,7 @@ def equation (context : Mettapedia.OSLF.Binding.Ctx sig) (sort : Srt) :
 namespace NativeEquations
 open Mettapedia.OSLF.NativeTypes.Certificates
 
-private inductive RuleKind where
+inductive RuleKind where
   | refl
   | symm
   | trans
@@ -100,7 +105,7 @@ private inductive RuleKind where
   | dropCong
   deriving DecidableEq
 
-private def putRuleKind : RuleKind → Nat
+def putRuleKind : RuleKind → Nat
   | .refl => 0
   | .symm => 1
   | .trans => 2
@@ -113,7 +118,7 @@ private def putRuleKind : RuleKind → Nat
   | .inputCong => 9
   | .quoteCong => 10
   | .dropCong => 11
-private def getRuleKind : Nat → Option RuleKind
+def getRuleKind : Nat → Option RuleKind
   | 0 => some .refl
   | 1 => some .symm
   | 2 => some .trans
@@ -128,15 +133,15 @@ private def getRuleKind : Nat → Option RuleKind
   | 11 => some .dropCong
   | _ => none
 
-private def ruleKinds : Codec RuleKind :=
+def ruleKinds : Codec RuleKind :=
   Codec.nat.mapped putRuleKind getRuleKind (fun kind => by cases kind <;> rfl)
 
-private def unit : Codec Unit where
+def unit : Codec Unit where
   put _ := .atom 0
   get | .atom 0 => some () | _ => none
   get_put _ := rfl
 
-private def RuleFields (context : Mettapedia.OSLF.Binding.Ctx sig) : RuleKind → Type
+def RuleFields (context : Mettapedia.OSLF.Binding.Ctx sig) : RuleKind → Type
   | .refl => (Srt × (Operations.NativeTerm context.length × Unit))
   | .symm => (Srt × (Operations.NativeTerm context.length × (Operations.NativeTerm context.length × Unit)))
   | .trans => (Srt × (Operations.NativeTerm context.length × (Operations.NativeTerm context.length × (Operations.NativeTerm context.length × Unit))))
@@ -150,7 +155,7 @@ private def RuleFields (context : Mettapedia.OSLF.Binding.Ctx sig) : RuleKind �
   | .quoteCong => (Operations.NativeTerm context.length × (Operations.NativeTerm context.length × Unit))
   | .dropCong => (Operations.NativeTerm context.length × (Operations.NativeTerm context.length × Unit))
 
-private def ruleFields (context : Mettapedia.OSLF.Binding.Ctx sig) :
+def ruleFields (context : Mettapedia.OSLF.Binding.Ctx sig) :
     (kind : RuleKind) → Codec (RuleFields context kind)
   | .refl => (Codec.prod (sorts) (Codec.prod (nativeTerm context.length) unit))
   | .symm => (Codec.prod (sorts) (Codec.prod (nativeTerm context.length) (Codec.prod (nativeTerm context.length) unit)))
@@ -165,7 +170,7 @@ private def ruleFields (context : Mettapedia.OSLF.Binding.Ctx sig) :
   | .quoteCong => (Codec.prod (nativeTerm context.length) (Codec.prod (nativeTerm context.length) unit))
   | .dropCong => (Codec.prod (nativeTerm context.length) (Codec.prod (nativeTerm context.length) unit))
 
-private def packRule : Conversion.Explicit.Rule →
+def packRule : Conversion.Explicit.Rule →
     (Σ context : Mettapedia.OSLF.Binding.Ctx sig, Σ kind : RuleKind, RuleFields context kind)
   | .refl context sort term => ⟨context, .refl, (sort, (term, ()))⟩
   | .symm context sort first second => ⟨context, .symm, (sort, (first, (second, ())))⟩
@@ -180,7 +185,7 @@ private def packRule : Conversion.Explicit.Rule →
   | .quoteCong context first second => ⟨context, .quoteCong, (first, (second, ()))⟩
   | .dropCong context first second => ⟨context, .dropCong, (first, (second, ()))⟩
 
-private def unpackRule :
+def unpackRule :
     (Σ context : Mettapedia.OSLF.Binding.Ctx sig, Σ kind : RuleKind, RuleFields context kind) →
       Conversion.Explicit.Rule
   | ⟨context, .refl, (sort, (term, ()))⟩ => .refl context sort term
@@ -286,13 +291,13 @@ inductive Kind where
   | admission | equation | execution | proposedResult | nativeEquation
   deriving DecidableEq, Repr
 
-private def putKind : Kind → Nat
+def putKind : Kind → Nat
   | .admission => 0 | .equation => 1 | .execution => 2 | .proposedResult => 3
   | .nativeEquation => 4
-private def getKind : Nat → Option Kind
+def getKind : Nat → Option Kind
   | 0 => some .admission | 1 => some .equation | 2 => some .execution
   | 3 => some .proposedResult | 4 => some .nativeEquation | _ => none
-private def kinds : Codec Kind := Codec.nat.mapped putKind getKind (fun kind => by cases kind <;> rfl)
+def kinds : Codec Kind := Codec.nat.mapped putKind getKind (fun kind => by cases kind <;> rfl)
 
 /-- These are only the existing service inputs, arranged for transport. -/
 def Fields (context : Mettapedia.OSLF.Binding.Ctx sig) : Kind → Type
@@ -304,7 +309,7 @@ def Fields (context : Mettapedia.OSLF.Binding.Ctx sig) : Kind → Type
 
 abbrev Packet := Σ context : Mettapedia.OSLF.Binding.Ctx sig, Σ kind : Kind, Fields context kind
 
-private def fields (context : Mettapedia.OSLF.Binding.Ctx sig) : (kind : Kind) → Codec (Fields context kind)
+def fields (context : Mettapedia.OSLF.Binding.Ctx sig) : (kind : Kind) → Codec (Fields context kind)
   | .admission => Codec.sigma sorts (fun _ => termRequest context.length)
   | .equation => Codec.sigma sorts (equation context)
   | .nativeEquation => Codec.sigma sorts (fun _ =>
@@ -313,7 +318,7 @@ private def fields (context : Mettapedia.OSLF.Binding.Ctx sig) : (kind : Kind) �
   | .execution => operation context
   | .proposedResult => Codec.prod (operation context) (nativeTerm context.length)
 
-private def payload : Codec Packet :=
+def payload : Codec Packet :=
   Codec.sigma (Codec.list sorts) (fun context => Codec.sigma kinds (fields context))
 
 /-- The complete literal environment is checked, including the native type
@@ -324,7 +329,7 @@ of every sort and constructor. A supplied header cannot install new rules. -/
       [compactScalars.declaration.encode entry.1,
         WithScalars.encodeTm compactScalars compactHead entry.2.type]))
 
-private def withHeader (header : Data) : Codec Packet where
+def withHeader (header : Data) : Codec Packet where
   put value := .pair header (payload.put value)
   get
     | .pair environment body => if environment = header then payload.get body else none

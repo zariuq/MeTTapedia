@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Prolog.FixtureTransport
-import Mettapedia.Logic.Prolog.FixtureCorpus
+module
+
+public import Mettapedia.Languages.Prolog.FixtureTransport
+public meta import Mettapedia.Languages.Prolog.FixtureTransport
+public import Mettapedia.Logic.Prolog.FixtureCorpus
+
+@[expose] public section
 
 /-!
 # Prolog fixtures checked in the language interpreter
@@ -133,3 +138,5 @@ theorem ground_notUnify_case_50 {oracle : EvalOracle} : PrologEval oracle (.notU
 
 end FixtureCorpus
 end Mettapedia.Languages.Prolog
+
+end

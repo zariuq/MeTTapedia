@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCaseTrees
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCaseTrees
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+import all Init.Prelude
 
 /-!
 # The definitions over the numbers as typed case trees
@@ -37,6 +40,9 @@ distinct in the package extended by `bad`, which is again a fact about the
 weak-head forms of that package's types. An undeclared constant has no type by
 inversion alone, so the control needs no model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -79,42 +85,38 @@ def setting (valuation : Nat → Nat) : Setting Tower.Head ℕ where
 def numEntries : (i : Nat) → Tm Tower.Head i := fun _ => .const num
 
 /-- `num` is declared in the lowest universe. -/
-theorem declared_num : declaredRules.constantType num = some (.head u) := rfl
+theorem declared_num : declaredRules.constantType num = some (.head u) := by rfl
 
 /-- `bool` is declared in the lowest universe. -/
-theorem declared_bool : declaredRules.constantType bool = some (.head u) := rfl
+theorem declared_bool : declaredRules.constantType bool = some (.head u) := by rfl
 
 /-- `zero` is declared at its constructor type. -/
-theorem declared_zero : declaredRules.constantType zero = some (ctorType num []) := rfl
+theorem declared_zero : declaredRules.constantType zero = some (ctorType num []) := by rfl
 
 /-- `succ` is declared at its constructor type. -/
-theorem declared_succ : declaredRules.constantType succ = some (ctorType num [.recursive]) := rfl
+theorem declared_succ : declaredRules.constantType succ = some (ctorType num [.recursive]) := by rfl
 
 /-- `true` is declared a boolean. -/
-theorem declared_tt : declaredRules.constantType tt = some (.const bool) := rfl
+theorem declared_tt : declaredRules.constantType tt = some (.const bool) := by rfl
 
 /-- `false` is declared a boolean. -/
-theorem declared_ff : declaredRules.constantType ff = some (.const bool) := rfl
+theorem declared_ff : declaredRules.constantType ff = some (.const bool) := by rfl
 
 /-- `eqn` is declared at `num → num → bool`. -/
 theorem declared_eqn :
-    declaredRules.constantType eqn = some (closeType (ofEntries numEntries 2) (.const bool)) :=
-  rfl
+    declaredRules.constantType eqn = some (closeType (ofEntries numEntries 2) (.const bool)) := by rfl
 
 /-- `max` is declared at `num → num → num`. -/
 theorem declared_max :
-    declaredRules.constantType max = some (closeType (ofEntries numEntries 2) (.const num)) :=
-  rfl
+    declaredRules.constantType max = some (closeType (ofEntries numEntries 2) (.const num)) := by rfl
 
 /-- `half` is declared at `num → num`. -/
 theorem declared_half :
-    declaredRules.constantType half = some (closeType (ofEntries numEntries 1) (.const num)) :=
-  rfl
+    declaredRules.constantType half = some (closeType (ofEntries numEntries 1) (.const num)) := by rfl
 
 /-- `pick` is declared at `num → num → num`. -/
 theorem declared_pick :
-    declaredRules.constantType pick = some (closeType (ofEntries numEntries 2) (.const num)) :=
-  rfl
+    declaredRules.constantType pick = some (closeType (ofEntries numEntries 2) (.const num)) := by rfl
 
 /-! ## Typings at the declaring stage -/
 
@@ -289,7 +291,7 @@ theorem pick_leavesTyped :
 theorem eqn_declares (valuation : Nat → Nat) :
     DeclaresCaseTree (setting valuation) declaredRules eqn (ofEntries numEntries 2)
       (.const bool) eqnTree where
-  role := rfl
+  role := by rfl
   sub₁ := declaredRules_sub
   declared := declared_eqn
   typed := ⟨_, LevelTower.IsUniverse.sort _, binary_formed bool_typed⟩
@@ -300,7 +302,7 @@ theorem eqn_declares (valuation : Nat → Nat) :
 theorem max_declares (valuation : Nat → Nat) :
     DeclaresCaseTree (setting valuation) declaredRules max (ofEntries numEntries 2)
       (.const num) maxTree where
-  role := rfl
+  role := by rfl
   sub₁ := declaredRules_sub
   declared := declared_max
   typed := ⟨_, LevelTower.IsUniverse.sort _, binary_formed num_typed⟩
@@ -311,7 +313,7 @@ theorem max_declares (valuation : Nat → Nat) :
 theorem half_declares (valuation : Nat → Nat) :
     DeclaresCaseTree (setting valuation) declaredRules half (ofEntries numEntries 1)
       (.const num) halfTree where
-  role := rfl
+  role := by rfl
   sub₁ := declaredRules_sub
   declared := declared_half
   typed := ⟨_, LevelTower.IsUniverse.sort _, unary_formed⟩
@@ -324,7 +326,7 @@ theorem half_declares (valuation : Nat → Nat) :
 theorem pick_declares (valuation : Nat → Nat) :
     DeclaresCaseTree (setting valuation) declaredRules pick (ofEntries numEntries 2)
       (.const num) pickTree where
-  role := rfl
+  role := by rfl
   sub₁ := declaredRules_sub
   declared := declared_pick
   typed := ⟨_, LevelTower.IsUniverse.sort _, binary_formed num_typed⟩
@@ -472,12 +474,11 @@ theorem badTree_scoped : badTree.Scoped 1 :=
   .split Nat.zero_lt_one (.cons (.leaf _) (.cons (.leaf _) .nil))
 
 /-- The role of `bad` carries the skeleton of its tree. -/
-theorem bad_role : badRoles bad = .computes 1 badTree.inspect := rfl
+theorem bad_role : badRoles bad = .computes 1 badTree.inspect := by rfl
 
 /-- `bad` is declared at `num → num`. -/
 theorem bad_declared :
-    badRules.constantType bad = some (closeType (ofEntries numEntries 1) (.const num)) :=
-  rfl
+    badRules.constantType bad = some (closeType (ofEntries numEntries 1) (.const num)) := by rfl
 
 /-- The steps of the tree are root steps of the control's package. -/
 theorem bad_steps {n : Nat} {t w : Tm Tower.Head n} (step : badTree.Step bad 1 t w) :
@@ -540,7 +541,7 @@ theorem junk_untyped {n : Nat} {Γ : Ctx Tower.Head n} {A : Tm Tower.Head n} :
     ¬ Typed badRules Γ (.const junk) A := by
   intro typing
   obtain ⟨type, w, declared, _⟩ := Typed.generation typing
-  have undeclared : badRules.constantType junk = none := rfl
+  have undeclared : badRules.constantType junk = none := by rfl
   cases undeclared.symm.trans declared
 
 /-- **Without typed leaves subject reduction fails**: the root steps of the

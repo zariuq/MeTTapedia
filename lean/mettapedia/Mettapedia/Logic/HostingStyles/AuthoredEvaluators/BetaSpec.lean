@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
+
+@[expose] public section
 
 /-!
 # One step of beta at every position, as a function on atoms
@@ -727,3 +731,5 @@ theorem betaAnswers_unitAtom : betaAnswers unitAtom = [] := by
 #print axioms mem_betaAnswers_termAtom
 
 end Mettapedia.Logic.HostingStyles.AuthoredEvaluators
+
+end

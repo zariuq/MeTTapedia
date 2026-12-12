@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryPatternExtraction
-import Mettapedia.GSLT.Dynamics.PreparedFactorIndex
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryPatternExtraction
+public import Mettapedia.GSLT.Dynamics.PreparedFactorIndex
 
 /-!
 # Source-row compilation without answer enumeration
@@ -14,6 +16,8 @@ not merely the state observed during compilation. The source side is the
 actual PeTTa row matcher, and erasing ordinals recovers `queryBodies`.
 Ordinals are snapshot-local occurrences, not native global object identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
 
 /-!
 # Authored integer reading dictionaries
@@ -8,6 +10,9 @@ material tags. Named readings retain their declared field as well as the
 integer value. Injectivity is proved from material pairing and finite chains;
 no inverse enumeration or arithmetic pairing decoder is selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

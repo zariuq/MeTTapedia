@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.CHR.Operational
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.CHR.Operational
 
 /-!+# Propagation history for standing interactions
 
@@ -12,6 +14,8 @@ History and the interaction result are published by one transition. This
 does not establish termination when new matching occurrences keep arriving,
 nor does it prescribe a scheduler for several eligible selections.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

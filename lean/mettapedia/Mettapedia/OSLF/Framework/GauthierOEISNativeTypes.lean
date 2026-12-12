@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
-import Mettapedia.GSLT.LanguageDef.Gauthier.Properties
+module
+
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Properties
 
 /-!
 # Gauthier OEIS Native-Type Bridge
@@ -9,6 +11,9 @@ Gauthier OEIS DSL.  The native predicates are semantic: sign and parity classify
 observed evaluator results, while totality classifies programs whose certified
 totality analyzer succeeds.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GauthierOEISNativeTypes
 
@@ -20,13 +25,13 @@ open Mettapedia.GSLT.LanguageDef.GauthierProperties
 
 /-! ## Language Definition -/
 
-private def progTy : TypeExpr := .base "Prog"
-private def intTy : TypeExpr := .base "Int"
+def progTy : TypeExpr := .base "Prog"
+def intTy : TypeExpr := .base "Int"
 
-private def progParam (name : String) : TermParam :=
+def progParam (name : String) : TermParam :=
   .simple name progTy
 
-private def opRule (label : String) (args : List String) : GrammarRule :=
+def opRule (label : String) (args : List String) : GrammarRule :=
   { label := label,
     category := "Prog",
     params := args.map progParam,
@@ -111,12 +116,12 @@ def evalObsPattern (p : Prog) (v : Int) : Pattern :=
 
 /-! ## Constructor Native Types -/
 
-private def progSortObj : ConstructorObj gauthierOEIS where
+def progSortObj : ConstructorObj gauthierOEIS where
   sort := ⟨"Prog", by
     change "Prog" ∈ (gauthierOEIS.types.map (fun decl => decl.name))
     simp [gauthierOEIS]⟩
 
-private def evalObsSortObj : ConstructorObj gauthierOEIS where
+def evalObsSortObj : ConstructorObj gauthierOEIS where
   sort := ⟨"EvalObs", by
     change "EvalObs" ∈ (gauthierOEIS.types.map (fun decl => decl.name))
     simp [gauthierOEIS]⟩

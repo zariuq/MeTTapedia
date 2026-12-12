@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.NativeImage.BlockPlacement
-import Mettapedia.Machines.TIsa.X86PlacedMemory
-import Mettapedia.Machines.TIsa.X86PlacedWideImmediate
-import Mettapedia.Machines.TIsa.X86DataLoad
+module
+
+public import Mettapedia.Machines.TIsa.NativeImage.BlockPlacement
+public import Mettapedia.Machines.TIsa.X86PlacedMemory
+public import Mettapedia.Machines.TIsa.X86PlacedWideImmediate
+public import Mettapedia.Machines.TIsa.X86DataLoad
 
 /-!
 # Native copy and fill of a private word array
@@ -12,6 +14,9 @@ copy source does not change the bytes for that copy. A block of placements
 reads the old snapshot and fills disjoint destinations; no instruction in
 this block publishes the destinations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -307,23 +312,23 @@ theorem fetch_all (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers) 
 
 namespace Examples
 
-private def wiring : Wiring :=
+def wiring : Wiring :=
   ⟨6, by decide, by decide, .direct 7 (by decide) (by decide), 0, by decide, by decide⟩
 
-private def oldSlot : Cell 4096 8 :=
+def oldSlot : Cell 4096 8 :=
   ⟨4104, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-private def newSlot : Cell 8192 16 :=
+def newSlot : Cell 8192 16 :=
   ⟨8208, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-private def move (word : Word) : Move 4096 8192 := ⟨.copy 8 oldSlot, word, 16, newSlot⟩
+def move (word : Word) : Move 4096 8192 := ⟨.copy 8 oldSlot, word, 16, newSlot⟩
 
 theorem emits_a_load_then_a_store (word : Word) :
     emitted wiring [move word] = [0x48, 0x8b, 0x86, 8, 0, 0, 0, 0x48, 0x89, 0x87, 16, 0, 0, 0] := by
   change emitted wiring [move 0] = _
   decide +kernel
 
-private def view : NativeImage.View :=
+def view : NativeImage.View :=
   NativeImage.View.ofArray ((emitted wiring [move 42]).map (BitVec.ofNat 8)).toArray
 
 theorem emitted_copy_checks : Checked wiring view 0 [move 42] := by
@@ -331,7 +336,7 @@ theorem emitted_copy_checks : Checked wiring view 0 [move 42] := by
   · decide +kernel
   · rfl
 
-private def aliased : Move 4096 4096 := ⟨.copy 8 oldSlot, 42, 8, oldSlot⟩
+def aliased : Move 4096 4096 := ⟨.copy 8 oldSlot, 42, 8, oldSlot⟩
 
 theorem private_destination_cannot_alias_a_copy_source :
     ¬ Disjoint aliased.source.uses (written [aliased]) := by

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorSeparation
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorSeparation
 
 /-!
 # Constructor programs respect encoded payload equality
@@ -8,6 +10,9 @@ fields. Applying any occurrence-indexed typed program to those fields gives
 equal results. Distinct occurrences are refuted by the actual encoder's
 handler observations, and field recovery uses its retained beta proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

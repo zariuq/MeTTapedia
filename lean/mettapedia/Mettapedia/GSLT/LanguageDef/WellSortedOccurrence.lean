@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
 
 /-!
 # Typing retained along an existing occurrence zipper
@@ -15,6 +17,8 @@ The existing raw typing judgment permits explicit substitutions and open
 rests, and the theorem retains that boundary without strengthening admission.
 An occurrence's ambient context is not a metavariable permission context.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationSettle
-import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationSettle
+public import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
 
 /-!
 # The orientation normalizers and the distributive moves
@@ -17,6 +19,9 @@ This file holds the facts the carrying needs and the first carrying:
   decorations are words, when a flattening collection's elements have a homogeneous type that is not
   data (`LawsHomogeneous`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

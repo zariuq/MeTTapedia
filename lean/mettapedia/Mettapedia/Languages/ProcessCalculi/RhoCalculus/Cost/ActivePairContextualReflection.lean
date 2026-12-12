@@ -1,5 +1,27 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionScope
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionScope
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
+
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairReflectionScope
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleInstantiation
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.Data.List.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.ByteArray.Basic
+
+@[expose] public section
 
 /-!
 # Scoped reflective activation of the funded synchronous pair
@@ -29,7 +51,7 @@ def declaration : ReflectivePresentationDecl :=
 
 /-- The corrected operation uses the actual source-selected declaration. -/
 theorem declaration_selected : substitutionPresentationForRule?
-    ActivePair.presentation.reflection.1 ActivePair.rule = some declaration := rfl
+    ActivePair.presentation.reflection.1 ActivePair.rule = some declaration := by exact Eq.refl _
 
 abbrev operation := reflectiveOperation declaration
 

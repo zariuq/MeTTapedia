@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleMetadata
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleMetadata
 
 /-!
 # Compiling selected private clauses to explicit admission data
@@ -12,6 +14,8 @@ contextual information, guards and production values remain in separate
 fields. Atomic publication of the collected production origins is a further
 obligation, not part of the occurrence-set result below.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

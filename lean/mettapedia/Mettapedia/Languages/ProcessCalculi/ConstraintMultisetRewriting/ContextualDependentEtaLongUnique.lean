@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLong
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLong
 
 /-!
 # Equal η-long normal forms are the same term
@@ -17,6 +19,8 @@ both spines, so the arguments are normal at that domain.
 No hypothesis on the roles of constants is used: a normal neutral term has a rigid head by
 definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

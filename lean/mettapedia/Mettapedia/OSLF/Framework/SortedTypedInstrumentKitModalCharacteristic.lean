@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitObservationComparison
-import Mettapedia.GSLT.Logic.InterfaceModalLogic
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitObservationComparison
+public import Mettapedia.GSLT.Logic.InterfaceModalLogic
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Finite modal characteristic assays in an actual typed instrument kit
@@ -15,6 +17,8 @@ The constructor recursion needs hereditary source-head permission. The
 tested right value is arbitrary supported native syntax, and all original
 reaction declarations and administrative origins remain explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.NamedFreeContext
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.NamedFreeContext
 
 /-!
 # Proof-relevant occurrences above authored equation support
@@ -12,6 +14,9 @@ orientation, bindings, reflective-declaration identity, and redex position in
 `Type`, then proves that forgetting those data recovers exactly the ordinary
 authored support relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EquationSemantics
 

@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEffect
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEffect
 
 /-! # Emitting the operand loads and equation stores -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

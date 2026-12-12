@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceOpeningRenaming
-import Mettapedia.Languages.MeTTa.HE.RawTypeQueries
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawQueryConsumerRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceOpeningRenaming
+public import Mettapedia.Languages.MeTTa.HE.RawTypeQueries
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawQueryConsumerRenaming
 
 /-!
 # Extending the scope when an HE query chooses its output name
@@ -10,6 +12,8 @@ The two actual constructors can pick different spellings. Their next
 index openings start with one map extending the already exposed names;
 the argument and its annotation marks are not changed by the extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +29,7 @@ open Spec.Eval.Entry (Value)
 open OrderedSpaceReads (QueryTarget)
 open IndexedSpaceQuery (RelatedOpening beginQuery begin_related)
 open HERawEquationEntry (Call)
-open private substitute_congr_at_occurrences from Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+open Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit (substitute_congr_at_occurrences)
 
 def RelatedTargets (p : Equiv.Perm String) (live : List String) (first second : QueryTarget) : Prop :=
   ∃ next : Equiv.Perm String,
@@ -41,7 +45,7 @@ private theorem rename_agrees (p next : Equiv.Perm String) (live : List String) 
   intro name occurs
   exact congrArg Value.var (stable name (support (atomOccurs_iff_mem_atomVariables.mp occurs)))
 
-private theorem chosen_output_related (p : Equiv.Perm String) (live : List String) (first second : QueryTarget)
+protected theorem chosen_output_related (p : Equiv.Perm String) (live : List String) (first second : QueryTarget)
     (head : String) (subject : Value) (support : atomVariables subject.erase ⊆ live)
     (leftShape : first.term = .expression .active [.symbol head,subject,.var first.output])
     (rightShape : second.term = .expression .active [.symbol head,subject.rename p,.var second.output])
@@ -62,6 +66,7 @@ private theorem chosen_output_related (p : Equiv.Perm String) (live : List Strin
       exact keepRight List.mem_cons_self
     · rw [stable original earlier]
       exact keepRight (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨original,earlier,rfl⟩))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryOpeningRenaming (chosen_output_related)
 
 private theorem type_protected (kind : RawTypeQueries.Kind) (base : String) (subject : Atom)
     (supply : Supply) (live : List String) (keep : live ⊆ supply.used) :
@@ -90,11 +95,12 @@ theorem type_target_related (p : Equiv.Perm String) (live : List String) (first 
     exact RawTypeQueries.output_is_fresh kind base (renameTypeVars p subject) second
       (remember_old second [renameTypeVars p subject] (right used))
 
-private theorem equation_preserves_supply (call : Call) (before : Supply) :
+protected theorem equation_preserves_supply (call : Call) (before : Supply) :
     before.used ⊆ HERawSpaceQuery.protectedNames call before := by
   intro name member
   exact (Mettapedia.Machines.FirstAppearanceOrdinal.mem_scan _ _ name).mpr
     (.inl (List.mem_append_right _ member))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryOpeningRenaming (equation_preserves_supply)
 
 private theorem equation_protected (call : Call) (before : Supply) (live : List String) (keep : live ⊆ before.used) :
     (HERawSpaceQuery.queryTarget call before).output :: live ⊆ (HERawSpaceQuery.queryTarget call before).supply.used := by

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 
 /-!
 # Proof-relevant semantics for scannerless presentation expressions
@@ -9,6 +11,9 @@ before any parser backend is selected.  References resolve through actual
 presentation definitions, character classes through actual membership facts,
 and repetition carries an explicit progress witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,7 +140,7 @@ inductive CST where
   deriving Repr
 
 mutual
-  private def decEqCST : (left right : CST) → Decidable (left = right)
+  def decEqCST : (left right : CST) → Decidable (left = right)
     | .terminal leftCodepoints leftStart leftStop,
         .terminal rightCodepoints rightStart rightStop =>
       if codepointsEq : leftCodepoints = rightCodepoints then
@@ -166,7 +171,7 @@ mutual
     | .terminal _ _ _, .node _ _ _ _ => isFalse CST.noConfusion
     | .node _ _ _ _, .terminal _ _ _ => isFalse CST.noConfusion
 
-  private def decEqCSTList :
+  def decEqCSTList :
       (left right : List CST) → Decidable (left = right)
     | [], [] => isTrue rfl
     | head :: tail, [] => isFalse (by intro equality; cases equality)
@@ -292,7 +297,7 @@ def RecognizesAt.classEvidence
 
 /-! ## Positive and negative calibration -/
 
-private def digitPresentation : Presentation :=
+def digitPresentation : Presentation :=
   { name := "DigitFixture"
     definitions := [{ name := "digit", body := .class "digit" }]
     members := [{ className := "digit", codepoint := 48 }] }
@@ -302,7 +307,7 @@ def digitPositive : Accepts digitPresentation "digit" [48] :=
       { definition := { name := "digit", body := .class "digit" }
         member := by simp [digitPresentation]
         nameEq := rfl
-        derivation := .classMember (by rfl)
+        derivation := .classMember (codepoint := 48) (by rfl)
           (by simp [FiniteClassEvidence, digitPresentation]) } }
 
 theorem digitPositive_exact_cst :

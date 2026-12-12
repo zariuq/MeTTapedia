@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
 
 /-! # Exact chosen-unifier and type-scope renaming dependencies -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Logic.LP.UnificationPermutation.transport_apply
 #print axioms Mettapedia.Logic.LP.UnificationPermutation.transport_id

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
 # Exact transitions of equation stores over frames
@@ -30,6 +32,8 @@ reaches the empty store (`not_solved_of_no_principal`); where it is solvable, no
 The frames are the step's own (`Interface.Frames`): any category of frames acting on terms. The
 concrete term models are separate modules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

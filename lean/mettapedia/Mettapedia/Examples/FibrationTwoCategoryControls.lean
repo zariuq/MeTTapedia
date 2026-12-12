@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FibrationCodomainCoherence
-import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
+module
+
+public import Mettapedia.CategoryTheory.FibrationCodomainCoherence
+public import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
 
 /-!+# Cartesian preservation and compatible-cell controls
 
@@ -9,6 +11,8 @@ total and base components. A different square retains the same base
 functor but extends only the codomain of each display. It strictly commutes
 and sends a real Cartesian arrow to a non-Cartesian one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

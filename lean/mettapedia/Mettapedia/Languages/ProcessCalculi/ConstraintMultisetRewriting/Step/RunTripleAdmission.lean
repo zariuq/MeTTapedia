@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
 
 /-!
 # All six executions of an actual three-dimensional admission cell
@@ -8,6 +10,8 @@ The existing all-faces cell judgment is equivalent to these six schedules,
 including when the three original firing values repeat. It implies no
 endpoint comparison by itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

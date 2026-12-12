@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialSemantics
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialSemantics
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
 
 /-!
 # Compiled dependent proofs in the material graph interpretations
@@ -12,6 +14,9 @@ denoted proof sections into those codes, and interpretation commutes with
 source substitution. This observation forgets retained proof presentation;
 it does not identify the native terms or membership relations of the models.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafElementaryToposAction
-import Mettapedia.TypeTheory.ElementaryToposNativeLanguageAction
+module
+
+public import Mettapedia.GSLT.Topos.PresheafElementaryToposAction
+public import Mettapedia.TypeTheory.ElementaryToposNativeLanguageAction
 
 /-!
 # Native manufacture on authored closed theories
@@ -11,6 +13,8 @@ Object and morphism sizes remain independent; presheaf values use the common
 size bound. The readouts below decode original presheaf arrows and full
 dependent squares from the actual native endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSchemaPreparation
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSchemaPreparation
+public import Mathlib.Data.List.FinRange
 
 /-! # Complete physical preparation and scalar readback of schema views
 
@@ -8,6 +10,9 @@ Order, multiplicity and the reserved scope ledger survive readback. This
 bundle contains prepared views, not a replacement for the firing's admission,
 publication recipes or retained origin data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

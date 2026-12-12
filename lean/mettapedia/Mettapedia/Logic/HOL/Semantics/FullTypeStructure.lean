@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
 
 /-!
 # Full type structures over an arbitrary logical interpretation
@@ -15,6 +17,8 @@ None of these lemmas uses a property of the operations, so they hold for
 two-valued, Kripke, and Heyting-valued readings alike.  Which elements a
 quantifier ranges over is part of the operation `all`/`ex`, not of the carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

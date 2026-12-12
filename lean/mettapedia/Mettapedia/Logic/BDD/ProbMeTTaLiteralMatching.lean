@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
-import Mettapedia.Logic.LP.Matching
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
+public import Mettapedia.Logic.LP.Matching
 
 /-!
 # ProbMeTTa Literal Matching Semantics
@@ -24,6 +26,8 @@ Negative example:
   evaluation order. It isolates just the head-selection layer needed by the
   nonground `?prob` / `?prob-given` branch.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

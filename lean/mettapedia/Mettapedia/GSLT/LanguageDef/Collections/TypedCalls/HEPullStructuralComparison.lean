@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
+
+@[expose] public section
 
 /-!
 # Ordered structural comparisons for HE type reads
@@ -274,3 +278,5 @@ def readings (limits : Limits) (p : Policy) (operator operand : HEOrderedApplica
 #print axioms unfinished_without_a_source_verdict
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullStructuralComparison
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # The intermediate representation of constraint handling rules: the certified view of `CHRIR.module`
@@ -9,6 +11,9 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 value (`chrIR_loaded`), with the relation signatures elaboration infers for its queries (`chrIRSignatures`,
 `chrIR_signatures`); its binders carry no display names, so it is its own canonical presentation (`chrIR_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

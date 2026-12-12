@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
-import Batteries.Data.List.Pairwise
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public import Batteries.Data.List.Pairwise
 
 /-!
 # Matching modulo a declared theory, as a parameter
@@ -48,6 +50,8 @@ substitutions (`covers_iff_of_equiv`), and shrinks as the substitution grows
 (`Covers.of_extends`): binding more variables never lets a pattern see more. With a sound and
 complete matcher the computed region has the same three laws (`RegionMonotone`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

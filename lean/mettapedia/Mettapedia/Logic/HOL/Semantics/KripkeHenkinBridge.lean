@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical
 
 /-!
 # Kripke-Henkin Bridge Package
@@ -34,3 +36,5 @@ domains: `KripkeVarying.Canonical.provable_iff_consequence`.  With constant
 domains, forcing disjunction and the existential on covers gives a complete
 Beth semantics: `provable_iff_bethConsequence_param_free`.
 -/
+
+@[expose] public section

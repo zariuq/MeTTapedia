@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Maude.ACUFold
+module
+
+public import Mettapedia.Languages.Maude.ACUFold
 
 /-! Substitution through the physical ACU presentation. A variable can
 denote a whole bag. Flattening splices its components, while the declared
 ground identity remains the same term under substitution. These lemmas use
 the source signature and do not change the raw term codec or admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

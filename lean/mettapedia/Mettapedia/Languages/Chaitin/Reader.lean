@@ -1,5 +1,8 @@
-import Mettapedia.Languages.Chaitin.Syntax
-import Mathlib.Data.Nat.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.Chaitin.Syntax
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Chaitin's binary Lisp reader
@@ -10,6 +13,8 @@ deletes nonprintable characters, reads only the first S-expression, and supplies
 closing parentheses when the record ends. Apostrophes and brackets have no
 special meaning in this reader; they belong to the separate source frontend.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin.Reader
 
@@ -89,7 +94,7 @@ inductive Token where
   | leftParen
   | rightParen
   | atom (value : SExpr)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.Chaitin.Reader.Token
 
 def flushWord (reversedWord : List Char) (reversedTokens : List Token) : List Token :=
   match reversedWord with
@@ -147,7 +152,8 @@ structure RecordState where
   partialByte : Nat := 0
   partialBits : Nat := 0
   reversedChars : List Char := []
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Chaitin.Reader.RecordState
 
 def initialRecord : RecordState := {}
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionMatching
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatching
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
 
 /-!
 # Collection decomposition with authored scoped captures
@@ -13,6 +15,9 @@ This theorem covers the outer collection decomposition. Element matching has
 exactly the meaning of `GeneralScopedMatch.Arguments`; nested set decomposition
 is not silently granted a stronger meaning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

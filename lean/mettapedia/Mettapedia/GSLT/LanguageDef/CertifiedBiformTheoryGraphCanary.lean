@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertifiedBiformTheoryGraph
-import Mettapedia.GSLT.LanguageDef.BiformTheoryGraphCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertifiedBiformTheoryGraph
+public import Mettapedia.GSLT.LanguageDef.BiformTheoryGraphCanary
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 
@@ -34,13 +39,13 @@ abbrev sourceCalculus :=
 abbrev targetCalculus :=
   PiInstitution.ProofCalculus.thin targetTheory.institution
 
-private instance sourceSentenceDecidableEq :
+instance sourceSentenceDecidableEq :
     DecidableEq
       (sourceTheory.institution.sentence.obj sourceTheory.logical.signature) := by
   change DecidableEq (Sigma fun _ : Bool => Bool)
   infer_instance
 
-private instance targetSentenceDecidableEq :
+instance targetSentenceDecidableEq :
     DecidableEq
       (targetTheory.institution.sentence.obj targetTheory.logical.signature) := by
   change DecidableEq (Sigma fun _ : Bool => Bool)

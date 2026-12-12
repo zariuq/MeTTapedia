@@ -1,12 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPortWaiting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortConstructorSupport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortPossibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPortWaiting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortConstructorSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortPossibility
 
 /-! # Exact first-order waiting without listing the signature
 For an unreachable constructor port a provider may decline, provided
 that no legal head has that port. Otherwise it returns *one* legal head
 that supports it. The branch search needs neither a global maximum arity
 nor a catalogue of every name of any arity. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FinitePortWaiting
 open Mettapedia.Logic.LP ConjunctiveUnification PrincipalPart JointPartRequests SharedPortSkeleton
 variable {σ : LPSignature} {O : Type}

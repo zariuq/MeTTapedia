@@ -1,4 +1,10 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+import Init.Data.String.Lemmas.Pattern.TakeDrop.String
+import Init.Data.String.Lemmas.TakeDrop
+
+@[expose] public section
 
 set_option maxHeartbeats 400000
 
@@ -20,16 +26,16 @@ def intOfPattern? : Pattern → Option Int
   | .apply tok [] => tok.toInt?
   | _ => none
 
-private def patternOfBool (b : Bool) : Pattern :=
+def patternOfBool (b : Bool) : Pattern :=
   if b then .apply "True" [] else .apply "False" []
 
-private def patternOfInt (n : Int) : Pattern :=
+def patternOfInt (n : Int) : Pattern :=
   .apply s!"{n}" []
 
-private def trimFractionZeros (frac : String) : String :=
+def trimFractionZeros (frac : String) : String :=
   String.ofList ((frac.toList.reverse.dropWhile (· = '0')).reverse)
 
-private def normalizeFloatToken (tok : String) : String :=
+def normalizeFloatToken (tok : String) : String :=
   match tok.splitOn "." with
   | [whole, frac] =>
       let frac' := trimFractionZeros frac
@@ -39,12 +45,12 @@ private def normalizeFloatToken (tok : String) : String :=
         whole ++ "." ++ frac'
   | _ => tok
 
-private def patternOfFloat (x : Float) : Pattern :=
+def patternOfFloat (x : Float) : Pattern :=
   .apply (normalizeFloatToken (toString x)) []
 
-private def numericEqTol : Float := 0.000001
+def numericEqTol : Float := 0.000001
 
-private def splitSign (tok : String) : Bool × String :=
+def splitSign (tok : String) : Bool × String :=
   if tok.startsWith "-" then
     (true, (tok.drop 1).toString)
   else if tok.startsWith "+" then
@@ -52,7 +58,7 @@ private def splitSign (tok : String) : Bool × String :=
   else
     (false, tok)
 
-private def floatOfToken? (tok : String) : Option Float :=
+def floatOfToken? (tok : String) : Option Float :=
   match tok.toInt? with
   | some n => some (Float.ofInt n)
   | none =>
@@ -82,13 +88,13 @@ def numericOfPattern? (p : Pattern) : Option Float :=
   | some n => some (Float.ofInt n)
   | none => floatOfPattern? p
 
-private def intListOfPattern? : Pattern → Option (List Int)
+def intListOfPattern? : Pattern → Option (List Int)
   | .collection _ elems _ => elems.mapM intOfPattern?
   | .apply head tail =>
       ((.apply head []) :: tail).mapM intOfPattern?
   | _ => none
 
-private def tuplesFor (rows : List RelationTuple) (rel : String) (arity : Nat) :
+def tuplesFor (rows : List RelationTuple) (rel : String) (arity : Nat) :
     List (List Pattern) :=
   rows.filterMap fun row =>
     if row.relation == rel && row.tuple.length == arity then
@@ -110,7 +116,7 @@ def intrinsicRelationName (ctor : String) : String :=
 -- rowsOf? lifts an optional single result into the row-list format used by BuiltinTable.
 -- Every branch of intrinsicCompareRow? returns at most one result (Option), so the
 -- singleton theorem below is structural rather than brute-forced.
-private def rowsOf? (o : Option Pattern) : List (List Pattern) :=
+def rowsOf? (o : Option Pattern) : List (List Pattern) :=
   match o with
   | some p => [[p]]
   | none => []
@@ -124,7 +130,7 @@ private theorem rowsOf?_length_le_one (o : Option Pattern) :
 -- arg-level reductions on the same term) has NOT yet been ruled out.
 -- Do NOT prove raw hAgreeRaw; prove hAgreeSupported (SupportedDeterministic-gated) first.
 
-private def intrinsicCompareRow? (ctor : String) (args : List Pattern) : Option Pattern :=
+def intrinsicCompareRow? (ctor : String) (args : List Pattern) : Option Pattern :=
   match ctor, args with
   | "=", [lhs, rhs] =>
       some (patternOfBool (decide (lhs = rhs)))
@@ -383,7 +389,7 @@ private def intrinsicCompareRow? (ctor : String) (args : List Pattern) : Option 
 
 -- Every intrinsicCompareRow? branch returns at most one result (Option), so the row-list
 -- wrapper also has length ≤ 1.  This is structural, not a brute-force case split.
-private def intrinsicCompareRows (ctor : String) (args : List Pattern) :
+def intrinsicCompareRows (ctor : String) (args : List Pattern) :
     List (List Pattern) :=
   rowsOf? (intrinsicCompareRow? ctor args)
 
@@ -391,7 +397,7 @@ theorem intrinsicCompareRows_length_le_one (ctor : String) (args : List Pattern)
     (intrinsicCompareRows ctor args).length ≤ 1 := by
   simpa [intrinsicCompareRows] using rowsOf?_length_le_one (intrinsicCompareRow? ctor args)
 
-private def parseIntrinsicCtor? (rel : String) : Option String :=
+def parseIntrinsicCtor? (rel : String) : Option String :=
   if rel.startsWith "intrinsic:" then
     some ((rel.drop 10).toString)
   else
@@ -407,7 +413,7 @@ def coreIntrinsicBuiltins : BuiltinTable where
 def mergeBuiltinTables (left right : BuiltinTable) : BuiltinTable where
   relation := fun rel args => left.relation rel args ++ right.relation rel args
 
-private def conflictingEqBuiltin : BuiltinTable where
+def conflictingEqBuiltin : BuiltinTable where
   relation := fun rel args =>
     match rel, args with
     | "intrinsic:=", [.apply "True" [], .apply "True" []] =>
@@ -416,7 +422,22 @@ private def conflictingEqBuiltin : BuiltinTable where
 
 private theorem parseIntrinsicCtor_intrinsicEq :
     parseIntrinsicCtor? "intrinsic:=" = some "=" := by
-  native_decide
+  have prefixCheck : "intrinsic:=".startsWith "intrinsic:" = true :=
+    String.startsWith_string_iff.mpr ⟨['='], rfl⟩
+  calc
+    parseIntrinsicCtor? "intrinsic:=" = some (("intrinsic:=".drop 10).toString) := by
+      rw [parseIntrinsicCtor?, ite_eq_left prefixCheck]
+    _ = some "=" := congrArg some (by
+      rw [String.Slice.toString_eq, ← String.toList_inj, String.toList_copy_drop] <;> rfl)
+
+private theorem parseIntrinsicCtor_nonIntrinsic : parseIntrinsicCtor? "unhandled:=" = none := by
+  have rejected : "unhandled:=".startsWith "intrinsic:" = false := by
+    apply String.startsWith_string_eq_false_iff.mpr
+    rintro ⟨suffix, same⟩
+    have heads := congrArg List.head? same
+    change some 'i' = some 'u' at heads
+    exact (by decide : ('i' : Char) ≠ 'u') (Option.some.inj heads)
+  rw [parseIntrinsicCtor?, ite_eq_right (by simp [rejected])]
 
 theorem coreIntrinsicBuiltins_relation_length_le_one (rel : String) (args : List Pattern) :
     (coreIntrinsicBuiltins.relation rel args).length ≤ 1 := by

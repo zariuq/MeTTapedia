@@ -1,6 +1,9 @@
-import Mettapedia.Machines.TIsa.Scalar
-import Mathlib.Data.List.Nodup
-import Mathlib.Logic.Function.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.TIsa.Scalar
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Native register-placement interface
@@ -12,13 +15,16 @@ representation obligations; they do not by themselves prove emitted code
 contains no stack operations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.Registers
 
 inductive Architecture where
   | x86_64 | aarch64 | rv64
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.Registers.Architecture
 
 def Architecture.registerCount : Architecture → Nat
   | .x86_64 => 16
@@ -37,7 +43,8 @@ def Architecture.nonvolatile : Architecture → List Nat
 structure Placement where
   registers : List Nat
   wrapperSaved : List Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.Registers.Placement
 
 def Placement.admitted (architecture : Architecture) (placement : Placement) : Prop :=
   placement.registers.length = 14 ∧ placement.registers.Nodup ∧ placement.wrapperSaved.Nodup ∧

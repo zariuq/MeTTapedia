@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateOperandAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionClassPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateOperandAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionClassPublication
 
 /-!
 # Inferred applicability and operator completion at private-formal publication
@@ -13,6 +15,8 @@ The final projection remains the named closed-class boundary. Integrating
 it as a native scope-exit transition of the primary source/worker requires
 the separate operational stack invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,9 +144,9 @@ theorem private_class_boundary {Context World : Type} (environment : WorldEnviro
     (Ne.symm different) annotated Policy.ready
   refine ⟨left, right, selected, completed, chosen, run, ?_, ?_, ?_, ?_, Ne.symm different⟩
   · rw [bindings]
-    simpa only [if_neg leftGone, if_neg rightGone] using raw
+    simpa only [ite_eq_right leftGone, ite_eq_right rightGone] using raw
   · rw [annotated]
-    simpa only [if_neg leftGone, if_neg rightGone, List.nil_append] using marked
+    simpa only [ite_eq_right leftGone, ite_eq_right rightGone, List.nil_append] using marked
   · rw [expose_removed_left keep left right completed leftGone, leftRead]
   · rw [expose_removed_right keep left right completed rightGone, rightRead]
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagReadout
-import Mettapedia.Languages.Maude.ACUFlattenSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagReadout
+public import Mettapedia.Languages.Maude.ACUFlattenSubstitution
 
 /-! Compiled ACU query bindings denote source substitutions. The selected
 ground heads are separated from the one residual variable by permutation,
 so its position in the authored target has no semantic significance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

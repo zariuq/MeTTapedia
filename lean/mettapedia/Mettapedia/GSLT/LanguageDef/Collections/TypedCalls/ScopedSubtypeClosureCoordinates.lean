@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureCoordinates
 
 /-!
 # Fresh-name transport through occurrence-scoped closure rounds
@@ -8,6 +10,9 @@ the fixed pre-round prefix and unvisited frontier entries remain protected
 while later queries allocate. Parent indices and duplicate occurrences are
 retained by the actual closure algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

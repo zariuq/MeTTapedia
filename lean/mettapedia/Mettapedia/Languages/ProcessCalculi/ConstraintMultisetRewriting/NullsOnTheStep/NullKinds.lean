@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Emptinesses on the step, each with its scope
@@ -32,6 +34,8 @@ outcome.
   information.
 * `emptyAnswer_not_noSuccessor`: one answer whose store is empty is not the empty answer set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

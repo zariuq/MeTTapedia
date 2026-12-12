@@ -1,10 +1,15 @@
-import Mathlib.Data.Set.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Set.Basic
 
 /-! # Intrinsically typed lambda calculus over one base type
 
 Variables, capture-avoiding substitution and function interpretations are
 independent of any programming-language candidate.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.IntrinsicSTT
 
@@ -12,7 +17,8 @@ namespace Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.IntrinsicSTT
 inductive Ty where
   | atom : Ty
   | arr : Ty → Ty → Ty
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.IntrinsicSTT.Ty
 
 /-- Typed de Bruijn variables.  Context lists put the newest variable first. -/
 inductive Var : List Ty → Ty → Type where

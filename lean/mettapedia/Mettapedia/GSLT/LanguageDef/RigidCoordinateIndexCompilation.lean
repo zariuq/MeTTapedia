@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.RigidHeadPrefilter
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.RigidHeadPrefilter
 
 /-!
 # Rigid-coordinate discrimination for first-order rule heads
@@ -14,6 +16,8 @@ candidate list preserves every possible rule application, source order, and
 multiplicity.  A virtual scan still charges one unit of fuel per source rule,
 while invoking the expensive rule step only for selected candidates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RigidCoordinateIndexCompilation
 

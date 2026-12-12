@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Eliding discarded argument images
@@ -23,6 +25,8 @@ why a possibly failing preparation cannot be erased without admission.
 The cost results concern structural image visits and a head-observation decision
 model. They are not overall runtime, heap-optimality or instruction guarantees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.PublicEvidence
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.EvidenceLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.PublicEvidence
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.EvidenceLaws
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

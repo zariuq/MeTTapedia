@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Finite occurrence families in the candidate interaction fibration
@@ -17,6 +19,9 @@ schedule places the whole family in one wave.  Failure to construct this
 certificate merely withholds that one-wave license and says nothing about the
 existence of a chronological schedule.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionFamilyFibration
 

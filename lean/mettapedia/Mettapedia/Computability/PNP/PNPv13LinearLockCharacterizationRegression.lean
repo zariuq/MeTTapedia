@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13LinearLockCharacterization
+module
+
+public import Mettapedia.Computability.PNP.PNPv13LinearLockCharacterization
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

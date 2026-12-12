@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILMatchAutomataExecution
-import Mettapedia.GSLT.LanguageDef.CettaWireEquality
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILMatchAutomataExecution
+public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
 
 /-!
 # Subterm-automaton controls
@@ -8,6 +10,9 @@ The same authored patterns and subjects are exported to the MeTTa controls.
 These examples check occurrence multiplicity, positions, binding consistency,
 arity refusal, literal bound indices, and the empty family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

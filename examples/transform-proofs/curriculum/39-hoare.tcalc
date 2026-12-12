@@ -1,0 +1,15 @@
+; Assign X+1 to Y. Use the assignment theorem and show its precondition.
+(abbrev @X zero)
+(abbrev @Y (s zero))
+(abbrev @three (s (s (s zero))))
+(abbrev @rhs (plus (var @X) (num (s zero))))
+(abbrev @post (says (var @Y) @three))
+
+(theorem hoare-asgn-example () ()
+  (triple (says @rhs @three) (asgn @Y @rhs) @post)
+  (have (weak (entails (says @rhs @three) (pre @post @Y @rhs)))
+    (introduce (?st) (before)
+      (close-pre (close-says (nat-chain
+        (eval-slot (at (put ?st @Y (aval ?st @rhs)) @Y))
+        (nat-chain (update-eq (at ?st (aval ?st @rhs)) (WS (WZ))) (open-says before))))))
+    (hoare-consequence-pre weak (hoare-asgn (at @post @Y @rhs)))))

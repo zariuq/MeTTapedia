@@ -1,7 +1,11 @@
-import Mathlib.Data.List.Forall2
-import Mathlib.Logic.Relation
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
-import Mettapedia.Machines.OrderedOutput
+module
+
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Logic.Relation
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
+public import Mettapedia.Machines.OrderedOutput
+
+@[expose] public section
 
 /-!
 # Retained continuations in ordered first-success paths

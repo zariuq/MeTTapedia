@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.X86SibStore
-import Mettapedia.Machines.TIsa.X86LoadCapture
-import Mettapedia.Machines.TIsa.X86Bounds
-import Mettapedia.Machines.TIsa.X86IndexedAddress
+module
+
+public import Mettapedia.Machines.TIsa.X86SibStore
+public import Mettapedia.Machines.TIsa.X86LoadCapture
+public import Mettapedia.Machines.TIsa.X86Bounds
+public import Mettapedia.Machines.TIsa.X86IndexedAddress
+
+@[expose] public section
 
 /-!
 # The adapter's four R12-based output stores
@@ -405,3 +409,5 @@ theorem stale_reject_refused (copy : Copy) (slot : Fin 3) :
     exact absurd ((prefix_bytes _ _ ⟨19, by decide⟩).symm.trans stale) (by decide +kernel)
 
 end Mettapedia.Machines.TIsa.X86SibStoreCapture
+
+end

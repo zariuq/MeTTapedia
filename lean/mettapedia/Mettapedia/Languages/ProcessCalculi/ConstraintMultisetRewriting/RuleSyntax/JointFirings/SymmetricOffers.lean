@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchResults
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchResults
 
 /-!
 # Ambient rule presentations offer the same symmetric CMR matches
@@ -8,6 +10,8 @@ Profile: one first-order occurrence-bag store, ambient rule sets, guards after
 tells. Renamed copies do not add operational match classes. This does not
 erase named rule occurrences or establish an arbitrary raw-code observer law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,47 +28,47 @@ def offered (P : Program (Terms (Term signature))) (s : State (Terms (Term signa
   ∃ f : Firing O (ext (FirstOrder.action signature)) P s.frame,
     f.Admits (frames (FirstOrder.action signature)) s ∧ identity.key f = key
 
-def reprogram {a : PUnit} (f : Firing O (ext (FirstOrder.action signature)) P a)
-    (member : f.rule ∈ P') : Firing O (ext (FirstOrder.action signature)) P' a :=
-  ⟨f.rule, member, f.ext, f.opening, f.selection, f.seen⟩
-
-theorem reprogram_admission (s : State (Terms (Term signature)) O)
-    (f : Firing O (ext (FirstOrder.action signature)) P s.frame) (member : f.rule ∈ P') :
-    (reprogram f member).Admits (frames (FirstOrder.action signature)) s ↔
-      f.Admits (frames (FirstOrder.action signature)) s := Iff.rfl
-
 omit [DecidableEq O] in
-theorem reprogram_key {a : PUnit} (f : Firing O (ext (FirstOrder.action signature)) P a)
-    (member : f.rule ∈ P') : identity.key (reprogram f member) = identity.key f := rfl
+/-- Moving a firing to another site of its rule keeps its symmetric key. -/
+theorem relocate_key {a : PUnit} (f : Firing O (ext (FirstOrder.action signature)) P a)
+    (occurrence : P'.Occurrences f.rule) : identity.key (f.relocate occurrence) = identity.key f := rfl
 
-theorem offered_union (s : State (Terms (Term signature)) O) (key : Class signature O) :
-    offered (P ∪ Q) s key ↔ offered P s key ∨ offered Q s key := by
+theorem offered_add (s : State (Terms (Term signature)) O) (key : Class signature O) :
+    offered (P + Q) s key ↔ offered P s key ∨ offered Q s key := by
   constructor
-  · rintro ⟨f, admitted, same⟩
-    rcases f.member with left | right
-    · exact Or.inl ⟨reprogram f left, admitted, same⟩
-    · exact Or.inr ⟨reprogram f right, admitted, same⟩
+  · rintro ⟨⟨rule, ⟨i | i, atSite⟩, ext, opening, selection, seen⟩, admitted, same⟩
+    · exact Or.inl ⟨⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩, admitted, same⟩
+    · exact Or.inr ⟨⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩, admitted, same⟩
   · rintro (⟨f, admitted, same⟩ | ⟨f, admitted, same⟩)
-    · exact ⟨reprogram f (Or.inl f.member), admitted, same⟩
-    · exact ⟨reprogram f (Or.inr f.member), admitted, same⟩
+    · exact ⟨f.relocate ⟨Sum.inl f.site, f.rule_site⟩, admitted, same⟩
+    · exact ⟨f.relocate ⟨Sum.inr f.site, f.rule_site⟩, admitted, same⟩
 
+/-- **The renamed copy of a program**: each site holds the renaming of its rule. -/
 def renamedProgram (names : Names signature.vars) (P : Program (Terms (Term signature))) :
-    Program (Terms (Term signature)) := (renameRule names.forward) '' P
+    Program (Terms (Term signature)) :=
+  ⟨P.Site, fun i => renameRule names.forward (P.rule i)⟩
+
+/-- The site of the renamed copy of a rule, at the site of the rule. -/
+def renamedOccurrence (names : Names signature.vars) {rule : Rule (Terms (Term signature))}
+    (site : P.Occurrences rule) : (renamedProgram names P).Occurrences (renameRule names.forward rule) :=
+  ⟨site.1, congrArg (renameRule names.forward) site.2⟩
 
 theorem renamedProgram_member (names : Names signature.vars)
     {rule : Rule (Terms (Term signature))} (member : rule ∈ P) :
-    renameRule names.forward rule ∈ renamedProgram names P := ⟨rule, member, rfl⟩
+    renameRule names.forward rule ∈ renamedProgram names P :=
+  let ⟨i, atSite⟩ := member
+  ⟨i, congrArg (renameRule names.forward) atSite⟩
 
 def pullFiring (names : Names signature.vars) {a : PUnit}
     (f : Firing O (ext (FirstOrder.action signature)) P' a)
-    (rule : Rule (Terms (Term signature))) (member : rule ∈ P) :
+    (rule : Rule (Terms (Term signature))) (member : P.Occurrences rule) :
     Firing O (ext (FirstOrder.action signature)) P a :=
   ⟨rule, member, f.ext, fun v => f.opening (names.forward v), f.selection, f.seen⟩
 
 theorem pullFiring_admission (names : Names signature.vars)
     (s : State (Terms (Term signature)) O)
     (f : Firing O (ext (FirstOrder.action signature)) P' s.frame)
-    (rule : Rule (Terms (Term signature))) (member : rule ∈ P)
+    (rule : Rule (Terms (Term signature))) (member : P.Occurrences rule)
     (same : f.rule = renameRule names.forward rule) :
     f.Admits (frames (FirstOrder.action signature)) s ↔
       (pullFiring names f rule member).Admits (frames (FirstOrder.action signature)) s := by
@@ -80,10 +84,10 @@ theorem pullFiring_admission (names : Names signature.vars)
 omit [DecidableEq O] in
 theorem pullFiring_key (names : Names signature.vars) {a : PUnit}
     (f : Firing O (ext (FirstOrder.action signature)) P' a)
-    (rule : Rule (Terms (Term signature))) (member : rule ∈ P)
+    (rule : Rule (Terms (Term signature))) (member : P.Occurrences rule)
     (same : f.rule = renameRule names.forward rule) :
     identity.key f = identity.key (pullFiring names f rule member) := by
-  have inTarget : renameRule names.forward rule ∈ P' := by rw [← same]; exact f.member
+  let inTarget : P'.Occurrences (renameRule names.forward rule) := ⟨f.site, f.rule_site.trans same⟩
   have presentations : presentation f =
       presentation (renameFiring names (pullFiring names f rule member) inTarget) := by
     simp only [presentation, renameFiring, pullFiring]
@@ -96,23 +100,26 @@ theorem offered_renamed (names : Names signature.vars) (s : State (Terms (Term s
     (key : Class signature O) : offered (renamedProgram names P) s key ↔ offered P s key := by
   constructor
   · rintro ⟨f, admitted, keyEq⟩
-    obtain ⟨rule, member, ruleEq⟩ := f.member
-    refine ⟨pullFiring names f rule member, (pullFiring_admission names s f rule member ruleEq.symm).mp admitted, ?_⟩
-    exact (pullFiring_key names f rule member ruleEq.symm).symm.trans keyEq
+    have ruleEq : renameRule names.forward (P.rule f.site) = f.rule := f.rule_site
+    refine ⟨pullFiring names f (P.rule f.site) (P.occurrence f.site),
+      (pullFiring_admission names s f (P.rule f.site) (P.occurrence f.site) ruleEq.symm).mp admitted, ?_⟩
+    exact (pullFiring_key names f (P.rule f.site) (P.occurrence f.site) ruleEq.symm).symm.trans keyEq
   · rintro ⟨f, admitted, keyEq⟩
-    have inTarget : renameRule names.forward f.rule ∈ renamedProgram names P := ⟨f.rule, f.member, rfl⟩
+    let inTarget := renamedOccurrence names f.occurrence
     exact ⟨renameFiring names f inTarget, (renameFiring_admission_result names s f inTarget).1.mp admitted,
       (renameFiring_key names f inTarget).trans keyEq⟩
 
 theorem offered_with_renamed_copies (names : Names signature.vars)
     (s : State (Terms (Term signature)) O) (key : Class signature O) :
-    offered (P ∪ renamedProgram names P) s key ↔ offered P s key := by
-  rw [offered_union, offered_renamed]
+    offered (P + renamedProgram names P) s key ↔ offered P s key := by
+  rw [offered_add, offered_renamed]
   exact ⟨fun h => h.elim id id, Or.inl⟩
 
+/-- **Duplicated rules offer no new symmetric class**: the sum of a program with itself has every
+firing twice, at two sites, with the same symmetric key. -/
 theorem offered_duplicate (s : State (Terms (Term signature)) O) (key : Class signature O) :
-    offered (P ∪ P) s key ↔ offered P s key := by
-  rw [offered_union]
+    offered (P + P) s key ↔ offered P s key := by
+  rw [offered_add]
   exact ⟨fun h => h.elim id id, Or.inl⟩
 
 theorem complete_keys_perm_of_offers (s : State (Terms (Term signature)) O)

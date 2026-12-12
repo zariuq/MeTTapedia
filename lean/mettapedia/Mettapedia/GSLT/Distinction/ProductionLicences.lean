@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Distinction.DemandStrategies
-import Mettapedia.GSLT.Dynamics.OrderedDemand
-import Mettapedia.Algebra.SharedCoefficientLedger
-import Mettapedia.Algebra.OrderedProductCommutation
+module
+
+public import Mettapedia.GSLT.Distinction.DemandStrategies
+public import Mettapedia.GSLT.Dynamics.OrderedDemand
+public import Mettapedia.Algebra.SharedCoefficientLedger
+public import Mettapedia.Algebra.OrderedProductCommutation
 
 /-!
 # Ordered sharing licences with production coefficients
@@ -57,6 +59,8 @@ the tuple of used values with the ledger of the productions it charges.
 Nothing here assumes image-finiteness or a real-valued metric: traces are finite
 lists and coefficients live in an arbitrary monoid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

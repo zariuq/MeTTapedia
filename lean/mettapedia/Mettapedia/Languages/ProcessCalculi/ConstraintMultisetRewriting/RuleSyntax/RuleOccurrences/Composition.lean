@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
-import Mathlib.Logic.Equiv.List
-import Mathlib.Data.Countable.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.Countable.Basic
 
 /-!
 # Holding more rules adds occurrences: composition is not idempotent, and finite states are countable
@@ -26,6 +28,8 @@ identities that are not present are not part of it) ranges over a countable type
 identities, codes and zones are countable (`shown_countable`). An infinite family of rules is held by
 no state (`offers_finite`, for the rules of the present step): it is the ambient program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

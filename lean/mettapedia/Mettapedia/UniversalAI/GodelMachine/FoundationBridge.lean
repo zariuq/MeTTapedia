@@ -1,9 +1,11 @@
-import Foundation.FirstOrder.Bootstrapping.FixedPoint
-import Foundation.FirstOrder.Incompleteness.First
-import Foundation.FirstOrder.Incompleteness.Second
-import Foundation.ProvabilityLogic.Arithmetic
+module
 
-import Mettapedia.UniversalAI.GodelMachine.Basic
+public import Foundation.FirstOrder.Bootstrapping.FixedPoint
+public import Foundation.FirstOrder.Incompleteness.First
+public import Foundation.FirstOrder.Incompleteness.Second
+public import Foundation.ProvabilityLogic.Arithmetic
+
+public import Mettapedia.UniversalAI.GodelMachine.Basic
 
 /-!
 # Foundation ↔ Gödel Machine Bridge (minimal)
@@ -14,6 +16,8 @@ provability-logic modules import cleanly under Lean `v4.27.0` + Mathlib `v4.27.0
 
 No translation layer or proof integration is implemented here yet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.FoundationBridge
 

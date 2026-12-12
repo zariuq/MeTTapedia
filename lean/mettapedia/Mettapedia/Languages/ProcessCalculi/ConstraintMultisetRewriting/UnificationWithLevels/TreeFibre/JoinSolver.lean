@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinRule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralGroups
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinRule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralGroups
 
 /-!
 # The join solver: flex–flex equations of one codomain, domains in any order, decided
@@ -19,6 +21,9 @@ old `G` are sent to its η-expansion, the other equations re-read.
 **Decided** (`joinK_decided`): from some budget on, the tree's driver ends with a principal answer, for every store
 of the fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

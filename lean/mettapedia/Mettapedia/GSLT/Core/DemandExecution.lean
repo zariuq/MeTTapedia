@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Core.ObservationScopeCompletion
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Core.ObservationScopeCompletion
 
 /-!
 # Demand-directed execution of an existing controlled search
@@ -13,6 +15,8 @@ close the search.  `run_prefix` connects every bounded demanded execution to
 the independently defined uncontrolled-length execution of the same
 controller.  Conservation and soundness therefore extend to demanded runs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

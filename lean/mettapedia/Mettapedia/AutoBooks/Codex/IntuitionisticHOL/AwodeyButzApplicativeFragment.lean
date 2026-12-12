@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Models
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Models
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

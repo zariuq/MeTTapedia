@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AuthoredCertificates
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredCertificates
 
 /-!
 # Certificates and derivations in the smallest authored calculus
@@ -16,6 +18,9 @@ it, and no authored computation.
   certificates compared by identity the theory of certificates is not
   exhausted by the derivations (`unit_not_exhausting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

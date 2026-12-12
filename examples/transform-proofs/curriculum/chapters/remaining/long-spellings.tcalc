@@ -1,0 +1,12 @@
+(explicit hol_k
+ (impI A (imp B A) (intro (h) (impI B A (intro (g) h)))))
+(explicit plus_z_z (rfl z))
+(explicit sub1
+ (intro (x t u v l r z a b m p q s i j P h)
+   (reverse (r i j) (v (a i j) (b i j)) (q i j) (intro (y) (P (t (l i j) y)))
+     (reverse (l i j) (u (a i j) (b i j)) (p i j) (intro (y) (P (t y (v (a i j) (b i j)))))
+       (m (a i j) (b i j) P (s i j P h))))))
+(explicit sub2
+ (intro (x t u v l r z a b m p q s i j P h)
+   (reverse (x (a i j) (b i j)) (t (u (a i j) (b i j)) (v (a i j) (b i j))) (m (a i j) (b i j)) P
+    (q i j (intro (y) (P (t (u (a i j) (b i j)) y))) (p i j (intro (y) (P (t y (r i j)))) (s i j P h))))))

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ImplicationExpansion
-import Mettapedia.Languages.HOLLight.EqualityStorageBounds
+module
+
+public import Mettapedia.Languages.HOLLight.ImplicationExpansion
+public import Mettapedia.Languages.HOLLight.EqualityStorageBounds
+
+@[expose] public section
 
 /-!
 # Full payload bounds for implication elimination

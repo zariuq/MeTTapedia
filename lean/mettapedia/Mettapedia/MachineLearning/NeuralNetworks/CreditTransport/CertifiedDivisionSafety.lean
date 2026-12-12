@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedRoundingErrorComposition
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedRoundingErrorComposition
 
 /-!
 # Executable denominator-safety certificates
@@ -23,6 +25,9 @@ This is a local safety certificate, not a complete floating-point semantics.
 An authenticated replay must still bind the exact and computed values and
 justify the declared error radius.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -195,7 +200,7 @@ end DivisionSafetyCertificate
 
 /-! ## Positive and negative fixtures -/
 
-private def positiveCertificate : DivisionSafetyCertificate :=
+def positiveCertificate : DivisionSafetyCertificate :=
   ⟨1, 2, 1 / 4⟩
 
 /-- A denominator in `[1,2]` with error at most `1/4` is accepted. -/
@@ -213,7 +218,7 @@ theorem positive_certificate_concrete_sound :
       DivisionSafetyCertificate.idealInterval, ClosedInterval.Contains]
   · norm_num [positiveCertificate]
 
-private def negativeCertificate : DivisionSafetyCertificate :=
+def negativeCertificate : DivisionSafetyCertificate :=
   ⟨-2, -1, 1 / 4⟩
 
 /-- The checker handles negative denominator ranges symmetrically. -/
@@ -232,7 +237,7 @@ theorem ideal_range_only_does_not_protect_computed_denominator :
     ideal ≠ 0 ∧ |computed - ideal| ≤ error ∧ computed = 0 := by
   norm_num
 
-private def equalityAtMarginCertificate : DivisionSafetyCertificate :=
+def equalityAtMarginCertificate : DivisionSafetyCertificate :=
   ⟨1, 1, 1⟩
 
 /-- The executable checker rejects equality at the zero-separation margin,
@@ -249,7 +254,7 @@ theorem equality_at_margin_ideal_range_excludes_zero :
       0 < equalityAtMarginCertificate.idealLower := by
   norm_num [equalityAtMarginCertificate]
 
-private def improperCertificate : DivisionSafetyCertificate :=
+def improperCertificate : DivisionSafetyCertificate :=
   ⟨2, 1, 0⟩
 
 /-- An improper interval cannot obtain a vacuous safety certificate. -/

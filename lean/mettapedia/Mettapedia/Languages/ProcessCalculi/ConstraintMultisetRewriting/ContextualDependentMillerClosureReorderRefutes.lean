@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderOutside
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderOutside
 
 /-!
 # The cumulative round does not keep `MillerNormal`
@@ -11,6 +13,9 @@ opened sides are β-normal already (`reorder_openedNormal`). At budget 16 the cu
 reduction, on `MillerNormal`, cannot be discharged, and the corrected reduction is
 `ContextualDependentAcceptance3.anywhere_decided_of_cumulative`, on the permuted class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

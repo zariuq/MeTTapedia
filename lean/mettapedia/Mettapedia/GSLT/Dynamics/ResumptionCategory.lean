@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.WeightedResumption
-import Mathlib.Control.Monad.Writer
-import Mathlib.CategoryTheory.Category.KleisliCat
-import Mathlib.CategoryTheory.Functor.Basic
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightedResumption
+public import Mathlib.Control.Monad.Writer
+public import Mathlib.CategoryTheory.Category.KleisliCat
+public import Mathlib.CategoryTheory.Functor.Basic
 
 /-!
 # Resumption handlers and their Kleisli categories
@@ -17,6 +19,8 @@ handling. This is the multiplicative change-of-base boundary. Combining
 alternative coefficients needs additive laws as well; neither support nor a
 Born readout receives those laws automatically.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

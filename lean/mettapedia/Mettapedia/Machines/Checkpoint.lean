@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Stopping an existing machine at a retained checkpoint
@@ -7,6 +9,8 @@ The controller checks a boundary before taking the next original step.
 Original requests, verdicts, events and residual states remain distinct.
 A checkpoint is a new request, not successful program completion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

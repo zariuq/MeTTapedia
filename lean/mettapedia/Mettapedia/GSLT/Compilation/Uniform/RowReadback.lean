@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
 
 /-!
 # Reading compiled rows at a relation call
@@ -7,6 +9,9 @@ The root compiler has an injective row encoding for every pattern, including
 a closed value captured by a variable. Built-in relations use the inverse
 on the image of this encoding. Reading rejects a malformed tuple.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

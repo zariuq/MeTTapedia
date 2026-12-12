@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalFormationSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalFormationSoundness
 
 /-!
 # Structural rules and equations have actual model readouts
@@ -8,6 +10,9 @@ model arrows. Context and annotation conversion use equality of independently
 evaluated model data. Typed equation substitution follows the proved complete
 syntax/model substitution theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

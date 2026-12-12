@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceWrapper
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceWrapper
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceContractions
+import all Mettapedia.GSLT.Compilation.EvaluationScopedContraction
 
 /-! # Exact declared contraction under a continuation
 
@@ -8,6 +12,9 @@ occurrence in the generated rule. A continuation with loose indices can
 enlarge the ambient context. Admitted guest declarations give the same
 reduct throughout that enlargement.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 

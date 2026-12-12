@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PromotionAdmission.CriticalPairs
-import Mettapedia.TypeTheory.GradedCheck
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.CriticalPairs
+public import Mettapedia.TypeTheory.GradedCheck
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Joining a pair within a budget: four outcomes, and "unknown" is never "refuted"
@@ -28,6 +30,8 @@ well-formed rules, complete), the terms reached within `k` steps (`reach`), and 
 a supplied join (`checkJoin`, sound), which is how a proposer can hand the kernel the evidence
 for a critical pair instead of a budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

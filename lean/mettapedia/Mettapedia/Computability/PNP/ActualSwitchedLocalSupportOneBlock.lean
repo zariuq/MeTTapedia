@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
 
 /-!
 # One-block full-rule support obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportCardinality
 Singleton-support corollaries showing that one observed block can have a tiny
 observed-output cover while still carrying the full exact-visible rule family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

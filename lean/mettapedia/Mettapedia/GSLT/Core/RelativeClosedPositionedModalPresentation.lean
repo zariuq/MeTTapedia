@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.RelativeClosedPositionedModalExpressions
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicDiagrams
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
-import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
-import Mettapedia.GSLT.Core.PositionedRewriteModal
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPositionedModalExpressions
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicDiagrams
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
+public import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
+public import Mettapedia.GSLT.Core.PositionedRewriteModal
 
 /-!
 # Generated modalities retain actual rewrite and position declarations
@@ -17,6 +19,9 @@ The final native base inclusion preserves finite limits, canonical function
 objects, the designated program and the complete reduction relation. This
 presentation is not yet the full modal/structural free-forgetful adjunction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

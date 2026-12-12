@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
 
 /-!
 # Context-indexed premises for reductions below binders
@@ -10,6 +12,8 @@ ambient variables lifts under precisely those binders. This is the semantic
 carrier required by the lambda LamCong rule; compiling it from the canonical
 authored `Premise` and executing it remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

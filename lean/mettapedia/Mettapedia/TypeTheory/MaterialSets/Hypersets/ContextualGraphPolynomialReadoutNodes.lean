@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyNodes
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyNodes
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
 
 /-!
 # Constructed graph nodes for contextual polynomial observations
@@ -9,6 +11,9 @@ bodies and a natural successor. Finite pairing syntax and its two
 component embeddings retain receipt orientations. All body nodes and
 their contextual actions are included at the original small bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

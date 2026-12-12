@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCandidateCostInterface
-import Mettapedia.GSLT.Distinction.LevelAccounts
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCandidateCostInterface
+public import Mettapedia.GSLT.Distinction.LevelAccounts
 
 /-!
 # The candidate cost interface as level-indexed readings
@@ -21,6 +23,9 @@ receipts, and read `WorkSpan` from it.  In the vocabulary of
 
 The generic layer does not import this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

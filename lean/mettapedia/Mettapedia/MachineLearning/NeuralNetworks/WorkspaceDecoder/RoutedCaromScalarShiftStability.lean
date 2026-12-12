@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromJointNilpotentStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromJointNilpotentStability
 
 /-!
 # Routed CAROM: scalar contractions with jointly nilpotent residuals
@@ -13,6 +15,9 @@ makes the residual energy contribution arbitrarily small without changing
 finite extinction.  A parallelogram bound then supplies one explicit common
 quadratic metric for the shifted family.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

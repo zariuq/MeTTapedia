@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualObservationAction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualObservationAction
 
 /-!
 # Rigid decomposition retains every typed child equation
@@ -8,6 +10,8 @@ sort. Decomposing a common rigid operator preserves exactly the solution set,
 including in an existing equation store. Distinct rigid heads are inconsistent
 in this structural-equality profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
+module
+
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInventory
 
 /-!
 # Signature comparisons for indexed constructor inventories
@@ -8,6 +10,8 @@ from the established admitted-block embedding retain the same constructor
 ordinals, shapes, recursive positions and child indices.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -16,7 +20,7 @@ open IndexedPolynomial IndexedPolynomial.Description
 universe u t
 variable {I : Interface.{u}} {registry : Registry I} {parameters : Nat} {context : List I.SortCode}
 
-private theorem singletonOrdinal (code : Code I registry parameters context) (occurrence : Fin [code].length) :
+theorem singletonOrdinal (code : Code I registry parameters context) (occurrence : Fin [code].length) :
     occurrence = (0 : Fin 1) := by
   apply Fin.ext
   change occurrence.val = 0
@@ -113,7 +117,7 @@ theorem blockPresentation_eq
       RecursiveSpaceRepresentation.inventoryPresentation (Unindexed.liftOrdered sourceOrder) (blockCodes block registered) := by
   exact congrArg (enumeratedPresentation (Unindexed.liftOrdered sourceOrder)) (blockEnumeration_eq block registered).symm
 
-private def castPosition {first second : Code I registry parameters context} (same : first = second)
+def castPosition {first second : Code I registry parameters context} (same : first = second)
     {environment : Env I.Value context} {index : I.Index} (shape : Code.Shape first environment index) :
     Code.Position first shape ≃ Code.Position second (cast (congrArg (fun code => Code.Shape code environment index) same) shape) := by
   cases same

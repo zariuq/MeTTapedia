@@ -14,15 +14,21 @@ Design note: "Two representations for one concept is a liability."
 Design rationale: 
          de Paiva (Attr/Rel unification)
 -/
+module
 
-import GFCore.Term
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.Term
+
+@[expose] public section
 
 namespace GFCore
 
 /-- Comparison relation for comparative constructions. -/
 inductive CmpRel where
   | more | less | equal
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.CmpRel
 
 /-- A semantic proposition, PLN-compatible.
     Operates on structured `Term` arguments.
@@ -39,7 +45,9 @@ inductive Atom where
   | neg     (x : Atom)
   | forAll  (var : String) (body : Atom)
   | opaque  (description : String)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.Atom
 
 namespace Atom
 

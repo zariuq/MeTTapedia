@@ -1,5 +1,9 @@
-import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetection
-import Mettapedia.GSLT.Compilation.FiniteInference.Quantum
+module
+
+public import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetection
+public import Mettapedia.GSLT.Compilation.FiniteInference.Quantum
+
+@[expose] public section
 
 /-! # Dark, partial and bright repeated detectors
 
@@ -47,7 +51,7 @@ end Projection
 
 namespace Controls
 
-private theorem projector_idem (j : Fin 2) : basisProjector j * basisProjector j = basisProjector j := by simp [basisProjector]
+theorem projector_idem (j : Fin 2) : basisProjector j * basisProjector j = basisProjector j := by simp [basisProjector]
 
 noncomputable def railOne := FiniteInstrument.binary (basisProjector (1 : Fin 2)) (basisProjector_hermitian _) (projector_idem _)
 
@@ -137,3 +141,5 @@ theorem never_outcomes :
 
 end Controls
 end Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetection
+
+end

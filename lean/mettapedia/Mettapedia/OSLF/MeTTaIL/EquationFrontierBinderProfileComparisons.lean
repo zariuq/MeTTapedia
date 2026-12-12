@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage
 
 /-!
 # Runtime and independent binder-family semantics
@@ -8,6 +10,9 @@ Whole finite-provider snapshots are compared to the independently defined
 equation generators and primitive firings. Successful-result positions are
 kept distinct from original provider-row positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

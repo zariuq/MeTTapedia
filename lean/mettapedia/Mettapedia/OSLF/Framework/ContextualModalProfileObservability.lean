@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
+module
+
+public import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
 
 /-!
 # Signature projection and contextual modal profiles
@@ -18,6 +20,9 @@ must consume the complete profiled demand and distinguish these endpoints in
 the generated formation/introduction/elimination rules. These theorems pin the
 boundary so signature projection cannot be mistaken for full NTT generation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

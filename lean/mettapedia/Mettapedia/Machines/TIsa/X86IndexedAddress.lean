@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86PlacedFrameAddress
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedFrameAddress
 
 /-!
 # Indexed region addresses checked against the region length
@@ -12,6 +14,9 @@ Index and base are low registers. The scaled index plus extent must not wrap,
 which the emitter guarantees by the index's width. Success takes four fetches
 and rejection three. The t-ISA adapter's store guards instantiate this check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

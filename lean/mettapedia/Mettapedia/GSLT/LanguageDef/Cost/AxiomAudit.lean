@@ -1,48 +1,53 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingAlgebra
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingCongruence
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientModel
-import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientSubstitution
-import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureInterpretation
-import Mettapedia.GSLT.LanguageDef.Cost.BoundaryOccurrenceValues
-import Mettapedia.GSLT.LanguageDef.Cost.CodeAuthority
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.FibreReplayKey
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteActivePair
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionControls
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionInstantiation
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteLambdaActivation
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingAdjunction
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingControls
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingExtension
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingModel
-import Mettapedia.GSLT.LanguageDef.Cost.FundedWriter
-import Mettapedia.GSLT.LanguageDef.Cost.InteractionCoverage
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
-import Mettapedia.GSLT.LanguageDef.Cost.LiteralLambdaTranslationBoundary
-import Mettapedia.GSLT.LanguageDef.Cost.OperationalValuation
-import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingExtension
-import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingLaws
-import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
-import Mettapedia.GSLT.LanguageDef.Cost.RetainedSourceObservation
-import Mettapedia.GSLT.LanguageDef.Cost.SchedulePaidRuns
-import Mettapedia.GSLT.LanguageDef.HistoryKeyObstruction
-import Mettapedia.GSLT.LanguageDef.Cost.ScheduleWriter
-import Mettapedia.GSLT.LanguageDef.Cost.SourceAccountSubstitution
-import Mettapedia.GSLT.LanguageDef.Cost.SourceIndexedSemanticImage
-import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentBoundaryRefinement
-import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentPrefixRefinement
-import Mettapedia.GSLT.LanguageDef.Cost.StaticLeafBoundaryRefinement
-import Mettapedia.GSLT.LanguageDef.Cost.StaticSpineEnclosingRefinement
-import Mettapedia.GSLT.LanguageDef.Cost.StaticSpineHeadRefinement
-import Mettapedia.GSLT.LanguageDef.CostScheduleObservation
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingAlgebra
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingCongruence
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientModel
+public import Mettapedia.GSLT.LanguageDef.Cost.AccountBindingQuotientSubstitution
+public import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureInterpretation
+public import Mettapedia.GSLT.LanguageDef.Cost.BoundaryOccurrenceValues
+public import Mettapedia.GSLT.LanguageDef.Cost.CodeAuthority
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.FibreReplayKey
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteActivePair
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionControls
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionInstantiation
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteLambdaActivation
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingAdjunction
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingControls
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingExtension
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingModel
+public import Mettapedia.GSLT.LanguageDef.Cost.FundedWriter
+public import Mettapedia.GSLT.LanguageDef.Cost.InteractionCoverage
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
+public import Mettapedia.GSLT.LanguageDef.Cost.LiteralLambdaTranslationBoundary
+public import Mettapedia.GSLT.LanguageDef.Cost.OperationalValuation
+public import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingExtension
+public import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingLaws
+public import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
+public import Mettapedia.GSLT.LanguageDef.Cost.RetainedSourceObservation
+public import Mettapedia.GSLT.LanguageDef.Cost.SchedulePaidRuns
+public import Mettapedia.GSLT.LanguageDef.HistoryKeyObstruction
+public import Mettapedia.GSLT.LanguageDef.Cost.ScheduleWriter
+public import Mettapedia.GSLT.LanguageDef.Cost.SourceAccountSubstitution
+public import Mettapedia.GSLT.LanguageDef.Cost.SourceIndexedSemanticImage
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentBoundaryRefinement
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticArgumentPrefixRefinement
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticLeafBoundaryRefinement
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticSpineEnclosingRefinement
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticSpineHeadRefinement
+public import Mettapedia.GSLT.LanguageDef.CostScheduleObservation
 /-!
 # Axioms of the generic Cost construction
 
 Every statement listed here depends only on `propext`, `Classical.choice` and
 `Quot.sound`.  The sources carry the statements; this file checks the owned declarations.
 -/
+
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.GSLT.Causality.HistoryMonad,

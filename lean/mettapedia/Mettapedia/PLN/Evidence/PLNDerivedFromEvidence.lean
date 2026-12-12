@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence
 

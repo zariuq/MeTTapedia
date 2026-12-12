@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.HistoryCoverage
-import Mettapedia.GSLT.Distinction.HistoryContextualReadout
-import Mettapedia.GSLT.Distinction.HistoryCappedStage
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryCoverage
+public import Mettapedia.GSLT.Distinction.HistoryContextualReadout
+public import Mettapedia.GSLT.Distinction.HistoryCappedStage
 
 /-!
 # Controls for the history instance, and one authored instance
@@ -37,6 +39,9 @@ import Mettapedia.GSLT.Distinction.HistoryCappedStage
   enable an event, so contexts preserve steps without covering them; the
   clamped cost reading is not congruent for contexts, while the potential is.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

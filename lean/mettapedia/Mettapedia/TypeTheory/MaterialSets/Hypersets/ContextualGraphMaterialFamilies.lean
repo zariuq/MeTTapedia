@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphOrderedPairs
-import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphOrderedPairs
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
 
 /-!
 # Native contextual families with actual material element denotations
@@ -10,6 +12,9 @@ sums pair the actual two readings. Material equality may identify native
 receipts; the induced small quotient family has an exact natural-consumer
 factorization criterion. No inverse to an extensional readout is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.WiderContextualWPolynomialAction
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderPolynomialCone
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+module
+
+public import Mettapedia.TypeTheory.WiderContextualWPolynomialAction
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderPolynomialCone
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
 
 /-!
 # Cross-universe contextual polynomial target action
@@ -8,6 +10,9 @@ import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
 A natural consumer map acts on the complete future branch tables. Its
 actual prefix coherence retains the parameter equations and all positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Logic
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Logic
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Restriction-sensitive native negation controls
@@ -8,6 +10,8 @@ The atom is false at stage zero and true after restriction to stage one.
 Failed current membership therefore does not prove its native negation.
 An empty atom, in contrast, has a genuine negation at every stage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

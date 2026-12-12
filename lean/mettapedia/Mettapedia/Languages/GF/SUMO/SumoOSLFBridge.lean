@@ -22,10 +22,19 @@ LanguageDef, which then automatically gets:
 - Enache & Angelov, "Typeful Ontologies" (2012)
 -/
 
-import Mettapedia.Languages.GF.SUMO.SumoAbstract
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.GF.SUMO.SumoAbstract
+public meta import Mettapedia.Languages.GF.SUMO.SumoAbstract
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public meta import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public meta import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SUMO.SumoOSLFBridge
 

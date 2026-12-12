@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralOperandSteps
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValueQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralOperandSteps
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValueQueries
 
 /-! # Realization of finite recursive-data evaluations with guest contractions
 
@@ -8,6 +10,9 @@ term or use a different number of guest rewrites from its siblings. The
 physical rule for that stage fills exactly the declared port before the next
 child is evaluated.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

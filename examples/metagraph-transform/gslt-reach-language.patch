@@ -1,0 +1,59 @@
+--- a/lib/tcalc_gslt.metta
++++ b/lib/tcalc_gslt.metta
+@@ -768,30 +768,33 @@
+ (= (gslt:reach-program-write $given $mode $path $theory $supply $sort $start $depth $targets $relations $out)
+    (let $policies (gslt:append $given (gslt:allocation-policies $relations))
+    (case (gslt:read-module-theory $path $theory)
+-     (((gslt:language $lang)
+-       (let $resolved (gslt:resolve-policies $policies $lang)
+-       (case (gslt:compile-language $resolved $lang $supply)
+-         (((Ok $clauses)
+-           (let $program (gslt:program-text-in $resolved $mode $clauses reach)
+-             (case $program
+-               (((tcalc:gslt-refused $why $what) $program)
+-                ($text
+-                  (let* (($reader (gslt:pattern-reader))
+-                         ($place (gslt:place-term LNil (tbase $sort) (gslt:read-term $reader $lang $start)))
+-                         ($search (gslt:policy search $resolved))
+-                         ($places (gslt:target-places $reader $lang $sort $targets))
+-                         ($markers (gslt:target-rules $search 1 $places))
+-                         ($facts (gslt:relation-facts $reader $lang $relations))
+-                         ($ranks (gslt:rank-facts $search (gslt:append $clauses (LCons $place (gslt:append $places $facts)))))
+-                         ($tail (gslt:lines-text (gslt:append $markers
+-                                  (gslt:append (gslt:found-rule $mode $targets)
+-                                  (gslt:append (LCons (gslt:stepped-rule) LNil)
+-                                  (gslt:append (gslt:repr-lines $facts)
+-                                  (gslt:append $ranks (gslt:start-lines $search (gslt:numeral $depth) $place $places))))))))
+-                         ($w (fs:write $out (str:concat $text $tail))))
+-                    (tcalc:gslt-written $out)))))))
+-          ((Refusal $class $name) (gslt:refusal $class $name))))))
++     (((gslt:language $lang) (gslt:reach-language-write $policies $mode $lang $supply $sort $start $depth $targets $relations $out))
+       ((gslt:refused $why $what) (tcalc:gslt-refused $why $what))))))
++; Write the same reachability program from an elaborated language, including
++; any checked explicit binding declarations it carries.
++(= (gslt:reach-language-write $policies $mode $lang $supply $sort $start $depth $targets $relations $out)
++   (let $resolved (gslt:resolve-policies $policies $lang)
++     (case (gslt:compile-language $resolved $lang $supply)
++       (((Ok $clauses)
++         (let $program (gslt:program-text-in $resolved $mode $clauses reach)
++           (case $program
++             (((tcalc:gslt-refused $why $what) $program)
++              ($text
++                (let* (($reader (gslt:pattern-reader))
++                       ($place (gslt:place-term LNil (tbase $sort) (gslt:read-term $reader $lang $start)))
++                       ($search (gslt:policy search $resolved))
++                       ($places (gslt:target-places $reader $lang $sort $targets))
++                       ($markers (gslt:target-rules $search 1 $places))
++                       ($facts (gslt:relation-facts $reader $lang $relations))
++                       ($ranks (gslt:rank-facts $search (gslt:append $clauses (LCons $place (gslt:append $places $facts)))))
++                       ($tail (gslt:lines-text (gslt:append $markers
++                                (gslt:append (gslt:found-rule $mode $targets)
++                                (gslt:append (LCons (gslt:stepped-rule) LNil)
++                                (gslt:append (gslt:repr-lines $facts)
++                                (gslt:append $ranks (gslt:start-lines $search (gslt:numeral $depth) $place $places))))))))
++                       ($w (fs:write $out (str:concat $text $tail))))
++                  (tcalc:gslt-written $out)))))))
++        ((Refusal $class $name) (gslt:refusal $class $name))))))
+ ; A program whose run starts at (current START): the seed asks its moves, the commit takes it.
+ (= (tcalc:gslt-run-write $path $theory $supply $sort $start $relations $out)
+    (tcalc:gslt-run-write-with LNil $path $theory $supply $sort $start $relations $out))

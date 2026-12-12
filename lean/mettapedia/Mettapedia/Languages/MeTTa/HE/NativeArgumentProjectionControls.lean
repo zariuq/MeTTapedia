@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentProjection
-import Mettapedia.Languages.MeTTa.HE.NativeSelectedTypeScan
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentProjection
+public import Mettapedia.Languages.MeTTa.HE.NativeSelectedTypeScan
 
 /-!
 # Retained native-argument projection controls
@@ -10,6 +12,9 @@ failure from emitted failure, and first-success type selection from overload
 enumeration. The general correspondence laws live in the imported modules.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.NativeArgumentProjectionControls
@@ -18,21 +23,21 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open NativeArgumentProjection
 open NativeSelectedTypeScan
 
-private def a : Atom := .symbol "a"
-private def b : Atom := .symbol "b"
-private def choice : Atom := .symbol "Choice"
-private def pick : Atom := .expression [.symbol "pick"]
-private def rawError : Atom := .expression [.symbol "Error", .symbol "held"]
-private def nested : Atom := .expression [.symbol "let", .var "x", pick,
+def a : Atom := .symbol "a"
+def b : Atom := .symbol "b"
+def choice : Atom := .symbol "Choice"
+def pick : Atom := .expression [.symbol "pick"]
+def rawError : Atom := .expression [.symbol "Error", .symbol "held"]
+def nested : Atom := .expression [.symbol "let", .var "x", pick,
   .expression [.symbol "quote", .expression [.symbol "Pair", .var "x", .var "x"]]]
-private def empty : Bindings := ⟨[], []⟩
-private def selectedA : Bindings := ⟨[("x", a)], []⟩
-private def selectedB : Bindings := ⟨[("x", b)], []⟩
-private def state : TypedApplyState := ⟨.symbol "same", [pick], [choice], 0, [], empty⟩
-private def saved : Snapshot := ⟨state, pick, choice,
+def empty : Bindings := ⟨[], []⟩
+def selectedA : Bindings := ⟨[("x", a)], []⟩
+def selectedB : Bindings := ⟨[("x", b)], []⟩
+def state : TypedApplyState := ⟨.symbol "same", [pick], [choice], 0, [], empty⟩
+def saved : Snapshot := ⟨state, pick, choice,
   [(a, selectedA), (a, selectedA), (b, selectedB)], 0, .iterate, none, none⟩
-private def merge : Bindings → Bindings → Option Bindings := fun _ evaluated => some evaluated
-private def extend : Bindings → Atom → Atom → Option Bindings := fun environment _ _ => some environment
+def merge : Bindings → Bindings → Option Bindings := fun _ evaluated => some evaluated
+def extend : Bindings → Atom → Atom → Option Bindings := fun environment _ _ => some environment
 
 theorem arbitrary_nested_atom_demand_is_raw :
     rawDemand false false Atom.atomType nested = true := rfl
@@ -136,9 +141,9 @@ theorem malformed_optional_selection_is_rejected :
 theorem negative_outcome_cursor_is_rejected :
     TypedApplyEncoding.readIndex (.grounded (.int (-1))) = none := rfl
 
-private def policyA : Spec.Eval.SelectedTypePolicy :=
+def policyA : Spec.Eval.SelectedTypePolicy :=
   ⟨.expression [.symbol "->", choice, Atom.atomType], [choice], Atom.atomType, rfl⟩
-private def policyB : Spec.Eval.SelectedTypePolicy :=
+def policyB : Spec.Eval.SelectedTypePolicy :=
   ⟨.expression [.symbol "->", Atom.undefinedType, Atom.atomType],
     [Atom.undefinedType], Atom.atomType, rfl⟩
 

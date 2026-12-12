@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+@[expose] public section
 
 /-!
 # Native types for named semantic FOF
@@ -53,3 +57,5 @@ theorem exact_target_native_type_empty (source target : Pattern) :
 #print axioms exact_target_native_type_empty
 
 end Mettapedia.GSLT.LanguageDef.TptpNamedFofNTT
+
+end

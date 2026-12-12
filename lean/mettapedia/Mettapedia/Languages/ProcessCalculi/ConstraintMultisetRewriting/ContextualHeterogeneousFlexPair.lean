@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
-import Mettapedia.OSLF.Syntax.BindingScopePullbackFinite
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
+public import Mettapedia.OSLF.Syntax.BindingScopePullbackFinite
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
 
 /-!
 # Flexible pairs with independently presented result-sort indices
@@ -10,6 +12,8 @@ The result-sort equality is explicit before reusing the common pullback
 solver. Its elimination transports the complete source family and equation;
 it does not identify different sorts or erase their parameter interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

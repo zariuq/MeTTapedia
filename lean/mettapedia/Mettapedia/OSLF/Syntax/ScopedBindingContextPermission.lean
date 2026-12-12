@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContextComparison
-import Mettapedia.CategoryTheory.GroundPathFramePermissionRPO
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextComparison
+public import Mettapedia.CategoryTheory.GroundPathFramePermissionRPO
 
 /-!
 # Actual positional permission for binder contexts
@@ -9,6 +11,8 @@ contexts. It selects holes, rather than forbidding the stored sibling
 terms. Complete path permissions construct a category whose inclusion
 retains every binder prefix, variable position and sibling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

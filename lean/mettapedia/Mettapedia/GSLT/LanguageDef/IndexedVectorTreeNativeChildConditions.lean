@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchActivity
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyTransport
-import Mettapedia.Logic.HOL.VectorChildArraySingleSegment
-import Mettapedia.Logic.HOL.ConstructorEdgeIntroduction
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchActivity
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyTransport
+public import Mettapedia.Logic.HOL.VectorChildArraySingleSegment
+public import Mettapedia.Logic.HOL.ConstructorEdgeIntroduction
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllReading
 
 /-!
 # Original Vector-tree children from an open guarded native Vector
@@ -14,6 +16,9 @@ from that inventory supplies both least membership and the original root
 index for the same child. Arithmetic and recursor computation proofs remain
 explicit; no decoder or supplied complete array law is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

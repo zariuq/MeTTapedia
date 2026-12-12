@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaCollection
-import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaFrontier
-import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaQuery
-import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ElaborationHygiene
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaCollection
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaFrontier
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaQuery
+public import Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTaPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ElaborationHygiene
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
 
 /-!
 # Transform-MeTTa argument demand and explicit activation
@@ -13,6 +15,9 @@ Both presets lower into the same scoped computations. The primitive demand
 table is supplied by the language implementation. Held syntax keeps its
 original term, even when that term contains an explicit activation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.ContextualTransform.TMeTTa
@@ -30,7 +35,7 @@ mutual
 
 /-- The producer of a collector belongs under its delimiter. Even an
 explicit `run` in that producer is part of the suspended source. -/
-private def holdCollectorOperands : View → View
+def holdCollectorOperands : View → View
   | .call orig head [producer] =>
       .call orig head [if Collection.collectorHead head then
         .holdMark producer.orig producer.orig else holdCollectorOperands producer]
@@ -38,7 +43,7 @@ private def holdCollectorOperands : View → View
   | .runMark orig inside => .runMark orig (holdCollectorOperands inside)
   | other => other
 
-private def holdCollectorArgs : List View → List View
+def holdCollectorArgs : List View → List View
   | [] => []
   | arg :: rest => holdCollectorOperands arg :: holdCollectorArgs rest
 
@@ -52,9 +57,9 @@ private theorem holdCollectorOperands_within {A : Name mkeys → Prop} :
   | .call _ head [producer], within => by
       refine ⟨within.1, ?_, trivial⟩
       by_cases collect : Collection.collectorHead head
-      · rw [if_pos collect]
+      · rw [ite_eq_left collect]
         exact ⟨within.2.1.orig, within.2.1.orig⟩
-      · rw [if_neg collect]
+      · rw [ite_eq_right collect]
         exact holdCollectorOperands_within producer within.2.1
   | .call _ _ [], within => within
   | .call _ _ (first :: second :: rest), within =>
@@ -116,17 +121,17 @@ theorem handle_has_no_authored_readback (p : Preset) (ops : String → Bool) (s 
 def heldMatch (space pattern template : MData) : SComp :=
   .query space pattern (.text (hold template))
 
-theorem lower_heldMatch (p : Preset) (ops ds env path sp pat template) :
-    lower p ops ds env path (heldMatch sp pat template) = .query sp pat (.ret template) := rfl
+@[defeq] theorem lower_heldMatch (p : Preset) (ops ds env path sp pat template) :
+    lower p ops ds env path (heldMatch sp pat template) = .query sp pat (.ret template) := by rfl
 
-theorem hold_keeps_source (p : Preset) (ops ds env path t) :
-    lower p ops ds env path (.text (hold t)) = .ret t := rfl
+@[defeq] theorem hold_keeps_source (p : Preset) (ops ds env path t) :
+    lower p ops ds env path (.text (hold t)) = .ret t := by rfl
 
-theorem activate_held_call (p : Preset) (ops env path head) :
-    lower p ops [] env path (.text (run (hold (tuple [sym head])))) = .apply (tuple [sym head]) := rfl
+@[defeq] theorem activate_held_call (p : Preset) (ops env path head) :
+    lower p ops [] env path (.text (run (hold (tuple [sym head])))) = .apply (tuple [sym head]) := by rfl
 
-theorem activate_held_variable (p : Preset) (ops ds env path site index) :
-    lower p ops ds env path (.text (run (hold (mvar site index)))) = .run (mvar site index) := rfl
+@[defeq] theorem activate_held_variable (p : Preset) (ops ds env path site index) :
+    lower p ops ds env path (.text (run (hold (mvar site index)))) = .run (mvar site index) := by rfl
 
 theorem annotated_agreement (ops ds env path t) (marks : Laws.Annotated (textView t)) :
     lower .native ops ds env path (.text t) = lower .eager ops ds env path (.text t) :=

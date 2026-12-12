@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Inversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Measure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Inversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Measure
 
 /-!
 # Coherence of annotations
@@ -47,6 +49,8 @@ Neither η-rule is used: coherence holds because annotations are compared only
 where a type determines them, and the only places where no type determines them
 are head redexes, which are contracted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

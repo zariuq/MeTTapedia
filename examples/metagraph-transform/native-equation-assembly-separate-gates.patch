@@ -1,0 +1,237 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -431,6 +431,15 @@
+     uint32_t locals;
+ } TcalcSpaceCompiledRule;
+ 
++#if defined(CETTA_TCALC_NATIVE_ASSEMBLY_PROBE) && \
++    (!defined(CETTA_TCALC_RESIDENT_FACT_PROBE) || !defined(CETTA_TCALC_BINDING_LOAN_PROBE) || \
++     !defined(CETTA_TCALC_BINDING_MEMO_PROBE))
++#error native assembly requires the resident fact, binding loan and memo probes
++#endif
++#if defined(CETTA_TCALC_NATIVE_KEYS_PROBE) && !defined(CETTA_TCALC_NATIVE_ASSEMBLY_PROBE)
++#error native keys require the native assembly probe
++#endif
++
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
+ enum { TCALC_BINDING_MEMO_SIZE = 256 };
+ typedef struct {
+@@ -439,10 +448,12 @@
+     AtomId id[TCALC_BINDING_MEMO_SIZE];
+     TcTerm term[TCALC_BINDING_MEMO_SIZE];
+     AtomId nonplain_plus_one;
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+     AtomId shape_id[TCALC_BINDING_MEMO_SIZE];
+     /* Zero is unknown, one is nonplain, larger values encode height. */
+     uint32_t shape[TCALC_BINDING_MEMO_SIZE];
++#endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+     TcTerm assembled_tc[TCALC_BINDING_MEMO_SIZE];
+     AtomId assembled_id[TCALC_BINDING_MEMO_SIZE];
+     uint32_t assembled_depth[TCALC_BINDING_MEMO_SIZE];
+@@ -519,9 +530,11 @@
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+     TermUniverse *assembly_owner;
+     TcalcBindingMemo *assembly_book;
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+     bool native_calls;
+     bool wide_calls;
+ #endif
++#endif
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
+     TcalcBindingMemo *binding_memo;
+     bool memo_active;
+@@ -2768,8 +2781,10 @@
+     if (!tcalc_binding_memo_current(book, u)) {
+         memset(book->term, 0, sizeof(book->term));
+         book->nonplain_plus_one = 0u;
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+         memset(book->shape, 0, sizeof(book->shape));
++#endif
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+         memset(book->assembled_tc, 0, sizeof(book->assembled_tc));
+         book->spine_plus_one = 0u;
+ #endif
+@@ -2820,6 +2835,17 @@
+     if (!compiled.terms) ok = false;
+     if (ok) tcalc_binding_memo_enter(&compiled, &u);
+     ok = ok && compiled.memo_active;
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++    if (ok) {
++        compiled.binding_memo->assembled_tc[0] = 1u;
++        compiled.binding_memo->assembled_id[0] = ids[0];
++        compiled.binding_memo->spine_plus_one = ids[0] + 1u;
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
++        compiled.binding_memo->shape_id[0] = ids[0];
++        compiled.binding_memo->shape[0] = 2u;  /* plain leaf */
++#endif
++    }
++#endif
+     for (uint32_t i = 0u; ok && i < 32u; i++) {
+         TcTerm value = tcalc_resident_value(&compiled, &u, ids[i]);
+         ok = value && tc_value(compiled.terms, value) == 10000 + (int64_t)i;
+@@ -2830,6 +2856,13 @@
+         ok = term_universe_collect(&u, NULL);
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
+     if (ok) tcalc_binding_memo_enter(&compiled, &u);
++#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++    ok = ok && !compiled.binding_memo->assembled_tc[0] &&
++        !compiled.binding_memo->spine_plus_one;
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
++    ok = ok && !compiled.binding_memo->shape[0];
++#endif
++#endif
+ #endif
+     uint32_t reused = 0u;
+     for (uint32_t i = 0u; ok && i < 32u; i++) {
+@@ -4852,11 +4885,14 @@
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+             const char *assembly = entry->binding_owner
+                 ? getenv("CETTA_TCALC_NATIVE_ASSEMBLY") : NULL;
++            bool values_mode = assembly && strcmp(assembly, "values") == 0;
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             entry->wide_calls = assembly && strcmp(assembly, "wide") == 0;
+             entry->native_calls = entry->wide_calls ||
+                 (assembly && strcmp(assembly, "calls") == 0);
+-            entry->assembly_owner = entry->native_calls ||
+-                (assembly && strcmp(assembly, "values") == 0) ? resident.owner : NULL;
++            values_mode = values_mode || entry->native_calls;
++#endif
++            entry->assembly_owner = values_mode ? resident.owner : NULL;
+ #endif
+             TcTerm call_tc = 0u;
+             if (tcalc_ground_atom_to_tc(entry->terms, entry->bool_sym,
+@@ -4872,9 +4908,11 @@
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+             entry->assembly_owner = NULL;
+             entry->assembly_book = NULL;
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             entry->native_calls = false;
+             entry->wide_calls = false;
+ #endif
++#endif
+         }
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -333,6 +333,7 @@
+ }
+ 
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ /* The observation is the exact representation and its size in nesting,
+  * not a cached match or yield. A depth refusal is contextual: never
+  * store it as nonplain for a later shallower use. */
+@@ -383,6 +384,7 @@
+     }
+     return height;
+ }
++#endif
+ 
+ static TcalcBindingMemo *tcalc_slg_assembly_book(TcalcSpaceCacheEntry *entry) {
+     /* This borrowed pointer is reset before collection is released. */
+@@ -391,11 +393,13 @@
+     return entry->assembly_book;
+ }
+ 
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ static bool tcalc_slg_certified_plain(TcalcSpaceCacheEntry *entry, AtomId atom) {
+     bool limited = false;
+     return tcalc_slg_plain_height(entry->assembly_owner, atom, 0u, &limited,
+                                   tcalc_slg_assembly_book(entry)) != 0u;
+ }
++#endif
+ 
+ static bool tcalc_slg_recipe_borrows(TcTerms *terms, TcTerm pat,
+                                      const TcalcSlgLocal *locals, uint32_t depth) {
+@@ -537,6 +541,7 @@
+ /* Structural qualification, independent of which route supplied the
+  * argument. Excluded calls remain ordinary calls, including both routes
+  * to the same small value. The width is an experimental cost threshold. */
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ enum { TCALC_NATIVE_WIDE_ARITY = 8 };
+ 
+ static bool tcalc_slg_wide_recipe(TcalcSpaceCacheEntry *entry, TcTerm call,
+@@ -559,6 +564,7 @@
+     return false;
+ }
+ #endif
++#endif
+ 
+ static TcTerm tcalc_slg_eval_prim(TcalcSpaceCacheEntry *entry,
+                                   CettaLanguageId language_id,
+@@ -811,7 +817,7 @@
+     uint32_t callee_id;
+ } TcalcSlgEdge;
+ 
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ typedef TcalcSlgLocal TcalcSlgCallKey;
+ #else
+ typedef TcTerm TcalcSlgCallKey;
+@@ -938,7 +944,7 @@
+     size_t slot = (size_t)tcalc_mix64((uint64_t)key) & mask;
+     while (st->cm_keys[slot]) {
+         if (st->cm_keys[slot] == key) {
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             if (tcalc_slg_loan_id(key) != CETTA_ATOM_ID_NONE)
+                 TCALC_FACT_EVENT(TCALC_FACT_KEY_HIT, 1u);
+             else if (st->entry->native_calls)
+@@ -1001,7 +1007,7 @@
+ 
+ static uint32_t tcalc_slg_demand_call(TcalcSlgState *st, TcTerm call_tc) {
+     if (call_tc > st->max_term_seen) st->max_term_seen = call_tc;
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+     TcalcSpaceCacheEntry *entry = st->entry;
+     if (entry->native_calls &&
+         (!entry->wide_calls || tcalc_slg_wide_recipe(entry, call_tc, NULL))) {
+@@ -1024,7 +1030,7 @@
+     return tcalc_slg_demand_key(st, call_tc);
+ }
+ 
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+ static uint32_t tcalc_slg_demand_recipe(TcalcSlgState *st, TcTerm recipe,
+                                           const TcalcSlgLocal *locals) {
+     TcalcSpaceCacheEntry *entry = st->entry;
+@@ -1826,7 +1832,7 @@
+             return;
+         }
+         case TCEXEC_CALL: {
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             uint32_t sub_id = tcalc_slg_demand_recipe(st, op->primary, locals);
+ #else
+             TcTerm sub_tc = tcalc_slg_inst(entry, op->primary, locals, 0u, &st->fallback);
+@@ -2232,7 +2238,7 @@
+             TcTerm c_tc = (TcTerm)key;
+             TcTerm hd;
+             uint32_t call_arity;
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+             AtomId native_call = tcalc_slg_loan_id(key);
+             if (native_call != CETTA_ATOM_ID_NONE) {
+                 const TermUniverse *u = entry->assembly_owner;
+@@ -2249,7 +2255,7 @@
+                     continue;
+                 hd = tc_item(terms, c_tc, 0u);
+                 call_arity = tc_length(terms, c_tc);
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+                 if (entry->native_calls) TCALC_FACT_EVENT(TCALC_FACT_OWNED_DISPATCH, 1u);
+ #endif
+             }
+@@ -2272,7 +2278,7 @@
+                 if (!locals) { st.fallback = true; break; }
+                 memset(locals, 0, (size_t)cl->nlocals * sizeof(*locals));
+                 bool matched;
+-#ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
++#ifdef CETTA_TCALC_NATIVE_KEYS_PROBE
+                 if (native_call != CETTA_ATOM_ID_NONE)
+                     matched = tcalc_slg_match_resident(entry, entry->assembly_owner,
+                         cl->lhs_tc, native_call, locals, 0u, &st.fallback);

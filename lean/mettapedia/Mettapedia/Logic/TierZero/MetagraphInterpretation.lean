@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.MetagraphReplay
+module
+
+public import Mettapedia.Logic.TierZero.MetagraphReplay
 
 /-! # Interpretations of witnessed metagraphs
 
@@ -6,6 +8,8 @@ Translation can act on theory keys, judgments, witnesses, origins and evidence.
 Occurrence addresses have the same meaning on both routes. Reflection of
 rejected graphs requires that wrong worlds and evidence cannot collapse, and
 that the target rule checker reflects the submitted source witness. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.MetagraphReplay
 open Mettapedia.Logic
 

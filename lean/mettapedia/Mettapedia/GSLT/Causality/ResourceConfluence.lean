@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceReads
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Causality.ResourceReads
+public import Mathlib.Logic.Relation
 
 /-!
 # Without conflicts, one run decides the outcome
@@ -15,6 +17,8 @@ Where two firings conflict, runs part. A rho input with two messages takes
 either; the two runs end in different bags. A committed run reaches one of
 them, and an exhaustive search collects both.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

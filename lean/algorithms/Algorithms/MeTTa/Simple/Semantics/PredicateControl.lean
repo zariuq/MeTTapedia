@@ -1,4 +1,8 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.PredicateControl
 
@@ -17,7 +21,7 @@ structure Policy where
 def isSpecialHead (policy : Policy) (h : String) : Bool :=
   policy.specialHeads.contains h
 
-private def selfSpaceAtom : Pattern := .apply "&self" []
+def selfSpaceAtom : Pattern := .apply "&self" []
 
 partial def decodePredicateSpacePattern? (policy : Policy) : Pattern → Option (Pattern × Pattern)
   | .apply "Predicate" [inner] =>
@@ -64,7 +68,7 @@ def isTruthy : Pattern → Bool
   | .apply "true" [] => true
   | p => !isFailurePattern p
 
-private def bindPatternValue (env : Bindings) (pat value : Pattern) : Option Bindings :=
+def bindPatternValue (env : Bindings) (pat value : Pattern) : Option Bindings :=
   match pat with
   | .fvar x => mergeBindings env [(x, value)]
   | .apply ctor [] =>
@@ -82,7 +86,7 @@ private def bindPatternValue (env : Bindings) (pat value : Pattern) : Option Bin
       let subs := matchPatternMeTTa pat value
       subs.findSome? (fun bs => mergeBindings env bs)
 
-private def arithmeticPredicateOp : String → Bool
+def arithmeticPredicateOp : String → Bool
   | "+" | "-" | "*" | "/" | "%" | "==" | "!=" | "<" | ">" | "<=" | ">=" => true
   | _ => false
 

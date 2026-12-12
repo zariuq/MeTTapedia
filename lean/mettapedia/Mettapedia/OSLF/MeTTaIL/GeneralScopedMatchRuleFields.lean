@@ -1,9 +1,16 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
 /-! Scoped matches use the operational rule fields at their occurrence
 addresses. With the binding specification fixed, changing other owner
 metadata preserves the matching judgment. Static typing is a separate check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

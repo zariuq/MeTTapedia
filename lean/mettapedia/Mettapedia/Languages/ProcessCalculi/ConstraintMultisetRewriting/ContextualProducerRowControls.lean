@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualOutputVisibility
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathSnapshotControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualOutputVisibility
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathSnapshotControls
 
 /-!
 # A produced variable is shared on later reads; an old schema remains schematic
@@ -10,6 +12,8 @@ data. Two later reads cannot instantiate that one identity independently.
 The original schematic row still admits independent instances. Raw payload
 visibility and application of the computed answer are tested separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

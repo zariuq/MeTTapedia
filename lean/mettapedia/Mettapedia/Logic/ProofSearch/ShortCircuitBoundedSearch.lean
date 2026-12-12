@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ProofSearch.ShortCircuitCertificateExecution
+module
+
+public import Mettapedia.Logic.ProofSearch.ShortCircuitCertificateExecution
 
 /-!
 # Physical bounded enumeration followed by early-stop certificate checking
@@ -10,6 +12,9 @@ input cleanup. Generating every bounded candidate still costs exponential work
 in the depth parameter. No efficient proof-discovery or eager-generation
 avoidance claim is made.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Logic.ProofSearch.ShortCircuitBoundedSearch

@@ -1,10 +1,34 @@
-import Mettapedia.GSLT.Compilation.DerivedEvaluator
-import Mettapedia.GSLT.Compilation.EvaluationAdministration
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+module
+
+public import Mettapedia.GSLT.Compilation.DerivedEvaluator
+public import Mettapedia.GSLT.Compilation.EvaluationAdministration
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+public meta import Mettapedia.GSLT.Compilation.RecursiveGuestLowering
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+-- cbv/decide_cbv of the PLeaTTa S-expression reader and Except comparison reach these upstream bodies (same set as EvaluationCaptureAdmission)
+import all Init.Data.Iterators.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.WFExtrinsicFix
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Iterate
+import all Batteries.Data.Except
 
 /-! # The tables read by the public evaluator for RecursiveSteps -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -22,20 +46,22 @@ def written : LanguageDef := module_language_view% RecursiveSteps.language.toOpt
 theorem guest_read : RecursiveSteps.language.toOption = some written := by decide +kernel
 
 def guest := written.eraseBinderMetadata
-open private bind_output from Mettapedia.GSLT.Compilation.DerivedEvaluator
+open Mettapedia.GSLT.Compilation.DerivedEvaluator (bind_output)
 
 open Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime (parseSExpr)
 open Mettapedia.GSLT.Control.AuthoredEvaluation
 
-private def surface : Spec := ⟨["Leaf","Ok"],[]⟩
+protected def surface : Spec := ⟨["Leaf","Ok"],[]⟩
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (surface)
 
 private theorem prepare_source : DerivedEvaluator.prepared [] RecursiveSteps.module strategy {} .nominal =
     .ok (.term,RecursiveSteps.module,strategy) := by
   have ast : parseSExpr strategy = .ok (.expr [.sym "evaluation",(Field.values ["Leaf","Ok"]).atom]) := by cbv
   simp [DerivedEvaluator.prepared,ast,bind,Except.bind,Except.mapError,pure,Except.pure]
 
-private def search : RecursiveSearch.Search := ⟨written,surface,by decide +kernel,
+protected def search : RecursiveSearch.Search := ⟨written,surface,by decide +kernel,
   (issues_iff ..).mp (by decide +kernel),by decide +kernel⟩
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (search)
 
 private theorem search_source : RecursiveSearch.readModule [] RecursiveSteps.module strategy = .ok search := by
   apply (RecursiveSearch.read_iff ..).mpr
@@ -49,7 +75,8 @@ private theorem search_source : RecursiveSearch.readModule [] RecursiveSteps.mod
 
 open LanguageDef.ModuleSource (Module withEntry)
 
-private def generated : EvaluationMachineLowering.Code := (emit search).toOption.getD ⟨{stem := ""},"",RecursiveSteps.module⟩
+protected def generated : EvaluationMachineLowering.Code := (emit search).toOption.getD ⟨{stem := ""},"",RecursiveSteps.module⟩
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (generated)
 
 private theorem emitted : emit search = .ok generated := by
   have success : (emit search).isOk = true := by decide_cbv
@@ -58,20 +85,23 @@ private theorem emitted : emit search = .ok generated := by
   | error e => rw [h] at success; contradiction
   | ok c => rfl
 
-private def literal : Module := module_data_view% (generated.module_)
+protected def literal : Module := module_data_view% (generated.module_)
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (literal)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 900000 in
 private theorem fields : generated.layout = {stem := "Cek"} ∧ generated.module_ = literal := by
   constructor <;> decide_cbv
 
-private def represented : LanguageDef := module_language_view% ((withEntry [] literal LanguageDef.ModuleSource.CheckedViews.rows).toOption)
+protected def represented : LanguageDef := module_language_view% ((withEntry [] literal LanguageDef.ModuleSource.CheckedViews.rows).toOption)
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (represented)
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1500000 in
 private theorem represented_cert : (withEntry [] literal LanguageDef.ModuleSource.CheckedViews.rows).toOption = some represented := by decide_cbv
 
-private def inferred : LanguageDef := module_language_view% ((LanguageDef.ModuleSource.CheckedViews.inferOutput represented).map Prod.fst)
+protected def inferred : LanguageDef := module_language_view% ((LanguageDef.ModuleSource.CheckedViews.inferOutput represented).map Prod.fst)
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (inferred)
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1500000 in

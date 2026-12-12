@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
 
 /-!
 # P vs NP crux: residual side-information source and visible-pair consequences
 
 Basic positive and strict-half route-coverage consequences for source determination and visible-pair asymmetry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

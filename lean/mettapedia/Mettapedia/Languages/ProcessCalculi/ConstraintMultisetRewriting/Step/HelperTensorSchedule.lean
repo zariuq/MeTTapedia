@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleInterchange
 
 /-!
 # The schedule interpreter represents the existing selected tensor
@@ -7,6 +9,8 @@ The complete native executions are related through the actual profile's
 similarity. This correspondence includes both the left run and the full
 right run transported from its swapped source placement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

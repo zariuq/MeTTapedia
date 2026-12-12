@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.Sequencing
+module
+
+public import Mettapedia.Languages.C11.Sequencing
 
 /-!
 # Constructed sequencing around C operand value computations
@@ -21,6 +23,8 @@ source execution must still construct its object identities, computed
 values, evaluated branches and primitive memory transitions. The completed
 source/Cesta representation connection is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.EtaCompleteness
+module
+
+public import Mettapedia.Languages.OpenTheory.EtaCompleteness
 
 /-!
 # Heyting-valued completeness over the OpenTheory target signature
@@ -28,6 +30,9 @@ They hold because `Symbol` has infinitely many variable symbols at every type:
 an instance at a variable symbol named by no symbol of the theory, the
 hypothesis or the body generalizes (`provable_all_of_symbolInstances`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

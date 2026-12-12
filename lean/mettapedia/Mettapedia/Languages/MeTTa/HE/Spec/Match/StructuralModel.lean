@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!
@@ -1366,7 +1371,7 @@ theorem BindingPresentation.addEquality
 
 /-! ## Boundary canaries -/
 
-private def recursiveReconciliationProbe : Bindings :=
+def recursiveReconciliationProbe : Bindings :=
   (Bindings.empty.assign "y"
     (.expression [.symbol "g", .var "z"])).assign
       "z" (.symbol "a")
@@ -1404,7 +1409,7 @@ theorem symbol_mismatch_not_reconciled
   cases hreconciled with
   | symbol => exact hne rfl
 
-private def structuralSolvedProbe : Bindings :=
+def structuralSolvedProbe : Bindings :=
   Bindings.empty.assign "y" (.symbol "a")
 
 /-- Positive: a stored variable solution is visible under arbitrarily nested

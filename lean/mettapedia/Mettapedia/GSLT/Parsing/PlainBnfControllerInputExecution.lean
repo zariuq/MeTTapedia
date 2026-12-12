@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredReverseDependencies
-import Mettapedia.GSLT.Parsing.PlainBnfWakeOperationalFrontier
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredReverseDependencies
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeOperationalFrontier
 
 /-!
 # Actual enumeration and reverse-index inputs to the controller
@@ -16,6 +18,9 @@ These theorems do not assert whole-loop termination, publication order, or
 generated/native correspondence. Live coordinate/rank agreement remains an
 explicit observation boundary, not a default decoding of malformed ranks.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerInputExecution
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTermInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceTermInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
 
 /-!
 # Literal trace decoding of original HOL proof families
@@ -12,6 +14,8 @@ trace-decoder laws are instantiated, not duplicated. Original retained proof
 trees cross the existing same-model proof-family bridge and can be applied
 using actual trace application. This does not assert all-native DTT soundness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

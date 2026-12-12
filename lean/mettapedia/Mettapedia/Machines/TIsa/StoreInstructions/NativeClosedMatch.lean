@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ClosedMatch
-import Mettapedia.Machines.TIsa.StoreInstructions.MatchSlots
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ClosedMatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.MatchSlots
 
 /-!
 # Native selection of a closed matching occurrence
@@ -10,6 +12,9 @@ constructed next match. A failed comparison leaves all match levels
 unchanged. Both paths return a t-ISA boolean and rejoin. This is not the
 lowering of an open pattern that still has variables to bind.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

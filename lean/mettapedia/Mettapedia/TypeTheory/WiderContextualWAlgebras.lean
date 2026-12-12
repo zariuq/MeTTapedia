@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
-import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+public import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
 
 /-!
 # Wider algebras on the existing contextual W carrier
@@ -9,6 +11,9 @@ The compatible branch values and algebra results may inhabit an independent
 larger universe. Indexed recursion constructs all restricted fold values
 and proves their evaluation and naturality together.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
 
 /-!
 # Active observations are witnessed by their counted constructor origins
@@ -9,6 +11,9 @@ replicated bodies. It does not count suspended continuations. Thus a frame with
 zero selected origins cannot provide a selected active guard or message, even
 when its unselected guards use the same physical subject.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

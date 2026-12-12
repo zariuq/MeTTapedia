@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCalculus
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCalculus
+
+@[expose] public section
 
 /-!
 # Export the TPTP ground-resolution calculus
@@ -29,3 +33,5 @@ end Mettapedia.OSLF.Tools.ExportTptpGroundResolutionCalculus
 
 def main (arguments : List String) : IO UInt32 :=
   Mettapedia.OSLF.Tools.ExportTptpGroundResolutionCalculus.run arguments
+
+end

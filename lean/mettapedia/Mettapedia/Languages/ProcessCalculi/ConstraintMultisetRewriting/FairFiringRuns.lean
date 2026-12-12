@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadinessPersistence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadinessPersistence
 
 /-!
 # Existing fairness owners applied to actual selected CMR firings
@@ -13,6 +15,8 @@ instances or selections requires a separate cover/transport argument. Fairness
 is semantic readiness fairness; an actual parked queue must independently
 establish that a ready task is awake and available for selection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

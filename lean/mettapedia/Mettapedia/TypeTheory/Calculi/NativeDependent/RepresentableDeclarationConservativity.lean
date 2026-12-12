@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationInterpretation
 
 /-!
 # Conservativity of represented primitive arrows and predicates
@@ -13,6 +15,9 @@ These results include all generated logical and dependent rules; they do
 not assert that arbitrary semantic equality is derivable or that the
 primitive arrow names already form a functor from the original category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

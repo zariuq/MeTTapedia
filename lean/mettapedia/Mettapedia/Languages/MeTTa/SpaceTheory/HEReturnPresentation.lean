@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnOffers
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnOffers
 
 /-! A related answer batch resumes a related continuation. This includes
 success priority, old answers saved during `append`, and joining an inner
 context back to its caller. The transport does not rerun producer work. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

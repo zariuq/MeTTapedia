@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeStrengthening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeStrengthening
 
 /-!
 # Complete executions under consistent knowledge strengthening
@@ -8,6 +10,8 @@ store. It composes along execution. The constructed run preserves every
 selection and its actual refinement map; its final state contains exactly
 the original typed rows and the transported additional equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Revision-indexed operational refinement admission
@@ -30,6 +32,9 @@ entire raw relation is not itself the companion of a function.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKRouteAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKRouteAdmission`; it is now `Mettapedia.GSLT.LanguageDef.OperationalAdmission`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.OperationalAdmission
 
@@ -274,7 +279,7 @@ structure ProfitabilityReceipt
 
 namespace Canary
 
-@[reducible] private def discreteTheory (Carrier : Type) : GSLT :=
+@[reducible] def discreteTheory (Carrier : Type) : GSLT :=
   GSLT.stepFree (Carrier)
 
 @[reducible] def naturalObject : OperationalObject where

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
 
 /-! # Direct member selection and the compiled closed ρ calculus
 The physical member list may be presented in any order. Channel equality,
@@ -7,6 +9,9 @@ formation, reflective substitution and the quotient of final processes are
 those of the existing authored ρ calculus. A visible communication is
 compared with a finite prefix of silent administration followed by one
 actual compiled communication, not with a particular number of heat steps. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoDirectInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers

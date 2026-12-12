@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
 
 /-!
 # Uniform-Vorticity Constant-Field Candidates
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyO
 This module contains the constant-field candidate, gap, and exactness
 lemmas for the concrete uniform-vorticity continuation surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
-import Mettapedia.KR.ConceptGeometry.EmpiricalIntensionalInformation
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceApproximationBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+public import Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
+public import Mettapedia.KR.ConceptGeometry.EmpiricalIntensionalInformation
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceApproximationBridge
 
 /-!
 # Intensional Inheritance (Entry Point)

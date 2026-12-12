@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Metamath.InferenceSideConditions
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.Languages.Metamath.InferenceSideConditions.RuleKernel
+meta import Mettapedia.Languages.Metamath.InferenceSideConditions.RuleKernel
+meta import Metamath.Verify
+import all Init.Data.String.Compare
+import all Init.Data.ByteArray.Lex
+public import Mettapedia.Util.LinearHash
 
 /-!
 # Metamath prefix inference projection
@@ -21,6 +27,8 @@ particular target assertion was inserted.  `projectForFreshTarget?` adds the
 executable absence gate needed by target-facing callers, but parser-prefix
 provenance remains a separate theorem obligation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection
 
@@ -321,7 +329,7 @@ def projectAssertion? (db : RuntimeDB) (label : String)
   guard (formulaSymbolsRespectFrame (floatingVariableNames hypotheses) formula)
   some { label, formula, frame, hypotheses }
 
-private def projectAssertionsFromEntriesFastAux? (db : RuntimeDB) :
+def projectAssertionsFromEntriesFastAux? (db : RuntimeDB) :
     List (String × Metamath.Verify.Object) → List AssertionView →
       Option (List AssertionView)
   | [], reversed => some reversed.reverse
@@ -613,9 +621,8 @@ def languageWithSourceVocabulary (sourceHeads : List String) : LanguageDef :=
 
 /-! ## Generated source rules -/
 
-private def ruleId (value : String) : RuleId := { value }
-private def mv (name : String) : Pattern := .fvar name
-private def formal (name : String) : String × Nat := (name, 0)
+protected def mv (name : String) : Pattern := .fvar name
+protected def formal (name : String) : String × Nat := (name, 0)
 
 def hypothesisBodyFormalName (index : Nat) : String :=
   s!"H{index}Body"
@@ -623,7 +630,7 @@ def hypothesisBodyFormalName (index : Nat) : String :=
 def conclusionBodyFormalName : String := "ConclusionBody"
 
 def activeHypothesisRule (hypothesis : HypothesisView) : RuleSchema :=
-  { id := ruleId hypothesis.label
+  { id := ⟨hypothesis.label⟩
     metavariables := []
     premises := []
     conclusion := proves (encodeFormula hypothesis.formula) }
@@ -636,7 +643,7 @@ def assertionHypothesisFormalsFrom : Nat → List HypothesisView →
     List (String × Nat)
   | _, [] => []
   | index, _ :: hypotheses =>
-      formal (hypothesisBodyFormalName index) ::
+      InferenceProjection.formal (hypothesisBodyFormalName index) ::
         assertionHypothesisFormalsFrom (index + 1) hypotheses
 
 @[simp] theorem assertionHypothesisFormalsFrom_nil (index : Nat) :
@@ -656,7 +663,7 @@ def assertionHypothesisProvesFrom : Nat → List HypothesisView → List Pattern
   | index, hypothesis :: hypotheses =>
       proves
           (Builder.formula (encodeString hypothesis.typecode)
-            (mv (hypothesisBodyFormalName index))) ::
+            (InferenceProjection.mv (hypothesisBodyFormalName index))) ::
         assertionHypothesisProvesFrom (index + 1) hypotheses
 
 @[simp] theorem assertionHypothesisProvesFrom_nil (index : Nat) :
@@ -678,7 +685,7 @@ def assertionBindingsFrom : Nat → List HypothesisView → List Pattern
   | index, .floating _ typecode variableName :: hypotheses =>
       Builder.binding (encodeString variableName)
           (Builder.formula (encodeString typecode)
-            (mv (hypothesisBodyFormalName index))) ::
+            (InferenceProjection.mv (hypothesisBodyFormalName index))) ::
         assertionBindingsFrom (index + 1) hypotheses
   | index, .essential _ _ :: hypotheses =>
       assertionBindingsFrom (index + 1) hypotheses
@@ -717,7 +724,7 @@ def assertionEssentialChecksFrom (substitution : Pattern) :
   | index, .essential _ formula :: hypotheses =>
       applySubst substitution (encodeFormula formula)
           (Builder.formula (encodeString formula.typecode)
-            (mv (hypothesisBodyFormalName index))) ::
+            (InferenceProjection.mv (hypothesisBodyFormalName index))) ::
         assertionEssentialChecksFrom substitution (index + 1) hypotheses
 
 @[simp] theorem assertionEssentialChecksFrom_nil
@@ -751,11 +758,11 @@ def assertionRule (callerFrame : RuntimeFrame)
   let substitution := assertionSubstitution assertion
   let resultFormula :=
     Builder.formula (encodeString assertion.formula.typecode)
-      (mv conclusionBodyFormalName)
-  { id := ruleId assertion.label
+      (InferenceProjection.mv conclusionBodyFormalName)
+  { id := ⟨assertion.label⟩
     metavariables :=
       assertionHypothesisFormalsFrom 0 assertion.hypotheses ++
-        [formal conclusionBodyFormalName]
+        [InferenceProjection.formal conclusionBodyFormalName]
     premises :=
       assertionHypothesisProvesFrom 0 assertion.hypotheses ++
         assertionEssentialChecksFrom substitution 0 assertion.hypotheses ++
@@ -850,13 +857,13 @@ def projectForFreshTarget? (db : RuntimeDB) (targetLabel : String) :
 
 /-! ## Small executable boundaries -/
 
-private def exampleFloatFormula : RuntimeFormula :=
+def exampleFloatFormula : RuntimeFormula :=
   #[.const "wff", .var "ph"]
 
-private def exampleAssertionFormula : RuntimeFormula :=
+def exampleAssertionFormula : RuntimeFormula :=
   #[.const "|-", .var "ph"]
 
-private def exampleObjects :=
+def exampleObjects :=
   (default : RuntimeDB).objects
     |>.insert "wff" (.const "wff")
     |>.insert "|-" (.const "|-")

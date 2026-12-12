@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFrame
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFrame
 
 /-!
 # Scheduler extension for decorated assertion source frames
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertFrame
 Rows that decode to no supported executable leave the exact decorated
 assertion scheduler inventory unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

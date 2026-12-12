@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalModel
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalModel
 
 /-!
 # Complete operational readouts of the common native model
@@ -8,6 +10,9 @@ targets. The native evaluator returns the generated primitive's actual
 dependent section. Decoding that section gives the original natural event
 projection, and the input square preserves its conditioning data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

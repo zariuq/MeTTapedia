@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterfaceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterfaceControls
 
 /-!
 # A concrete answer cannot discharge a forgotten check
@@ -9,6 +11,8 @@ by the original empty equation store. The count example has a closed check
 argument and a variable occurrence value; retaining the argument alone still
 loses the obligation. These are negative controls for interface inference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

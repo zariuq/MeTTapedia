@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
 
 /-!
 # Confluence of definitions by constructor patterns
@@ -25,6 +27,8 @@ one scrutinee pattern per argument, constructor patterns with linear
 variables, and exact, non-overlapping coverage.  A non-left-linear rule, such
 as identity elimination compared at a repeated point, is outside this class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

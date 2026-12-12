@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # What a signature map cannot change
@@ -16,6 +18,8 @@ action of any signature map.  This is the precise sense in which an encoding
 that sends a constructor to a derived construction is not a map of
 signatures.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

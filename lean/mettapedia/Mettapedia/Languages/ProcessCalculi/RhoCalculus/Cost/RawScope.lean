@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawWrapping
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawWrapping
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedSyntax
 
 /-!
 # Binder-scope preservation for the executable cost syntax
@@ -9,6 +11,9 @@ The raw runtime checker mirrors the typed binder-safety judgment exactly.
 This module proves that component flattening, stable ordering, structural
 normalization, and residual assembly preserve that checked fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

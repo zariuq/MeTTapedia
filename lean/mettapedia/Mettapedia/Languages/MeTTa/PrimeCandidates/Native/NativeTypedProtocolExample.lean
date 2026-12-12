@@ -1,6 +1,41 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedQuotation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeAgentInteractionExample
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionCost
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedQuotation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeAgentInteractionExample
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionCost
+
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedQuotation
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedQuotation
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeAgentInteractionExample
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeAgentInteractionExample
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionCost
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionCost
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # A MeTTa-authored, Lean-certified candidate interaction protocol
@@ -140,3 +175,5 @@ theorem dependentReceipt_is_not_rho_endpoint :
 #print axioms dependentReceipt_is_not_rho_endpoint
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedProtocolExample
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ResolverResidual
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ResolverResidual
 
 /-!
 # Prospective residual settling as an implicit-solve certificate
@@ -16,6 +18,9 @@ A separate smooth counterexample shows that energy descent alone does not
 bound the gradient at the accepted endpoint; final-gradient telemetry cannot
 be reconstructed from a monotone energy trace without additional regularity.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+module
+
+public import Mettapedia.Languages.HOLLight.ArgumentVectorRendering
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+
+@[expose] public section
 
 /-!
 # Original argument lists admitted and rendered by one machine

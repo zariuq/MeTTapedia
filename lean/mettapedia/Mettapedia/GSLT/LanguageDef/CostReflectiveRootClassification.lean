@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticRootInversion
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootInversion
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
 
 /-!
 # Typed classification of collapsing reflective Cost roots
@@ -14,6 +16,9 @@ colour maps it to a constructor with that exact static role.  A bare
 collection at a base result fibre can only be represented by a static tree.
 Thus no planner-order convention enters the classification.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,0 +1,3 @@
+; The empty list () is a list, not a name: a hypothesis named () is none the proof can use, and the
+; proof () is no hypothesis.
+(theorem empty-hyp ((() (eq tru tru))) (eq tru tru) ())

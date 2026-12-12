@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAdequacy
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAdequacy
 
 /-!
 # Backward adequacy: every completed machine run is specified
@@ -31,6 +33,9 @@ answers then agree outcome by outcome, in order and with multiplicity.
 - S. Fischer, O. Kiselyov, and C.-c. Shan, *Purely Functional Lazy Non-Deterministic
   Programming*, Journal of Functional Programming 21(4–5):413–465, 2011.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

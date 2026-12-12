@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.Soundness
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

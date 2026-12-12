@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
 
 /-!
 # Structural shape inconsistency yields an actual tuple refusal
@@ -9,6 +11,8 @@ inside its checked structural fragment. This theorem connects an independent
 shape contradiction to the existing executable driver; it does not replace
 that driver or accept a user-supplied completeness callback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

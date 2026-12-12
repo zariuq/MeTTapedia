@@ -1,4 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov.BlockFactorization
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov.BlockFactorization
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped Classical ENNReal

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
 
 /-!
 # Dependent member consumers of the constructive graph readout
@@ -13,6 +15,9 @@ No inverse selects an occurrence from a material member. An arbitrary
 dependent consumer crosses the quotient only with its proved section
 compatibility; fibre equivalences without coherent transport do not suffice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

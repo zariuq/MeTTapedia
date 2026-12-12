@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public import Mathlib.Data.List.OfFn
 
 /-!+# Vocabulary selection for the complete native grammar
 
@@ -8,6 +10,8 @@ It also inspects every node of a supplied certificate, including intermediate
 judgments. Refusal is an explicit result distinct from a failed certificate.
 The underlying independent native rules and their derivations are unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

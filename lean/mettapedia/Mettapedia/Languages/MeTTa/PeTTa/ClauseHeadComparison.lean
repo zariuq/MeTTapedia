@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidence
-import Mettapedia.Logic.LP.ContextualGuardVariants
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidence
+public import Mettapedia.Logic.LP.ContextualGuardVariants
 
 /-! # Checking a proposed activation against a reached head boundary
 Read the proposed binding environment on the captured clause and caller
 coordinates. There is no primitive service, retry continuation or guest
 world update in this checker. It checks one original boundary in a common
 fresh namespace, not completion of a predicate or provenance of a foreign log. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadComparison
 open Mettapedia.Logic.LP

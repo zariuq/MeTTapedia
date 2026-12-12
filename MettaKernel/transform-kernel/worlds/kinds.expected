@@ -1,0 +1,1 @@
+(world kinds (accepted (nf-accepted nf-declared dep-term)) (rules (all ax5 nf-declared dep-term)))

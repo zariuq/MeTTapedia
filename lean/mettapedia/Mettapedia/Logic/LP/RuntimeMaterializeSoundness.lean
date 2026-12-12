@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeRestoration
+module
+
+public import Mettapedia.Logic.LP.RuntimeRestoration
 
 /-!
 # Materialization soundness
@@ -8,6 +10,9 @@ structure reads back verbatim), identity-injectivity establishment under
 the scope discipline, and generic transport of heap invariants along
 materialization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeUnificationSoundness

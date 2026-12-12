@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: AnswerValueProducerAgrees,
   AnswerValueProducerAgrees.runtimeTermAgrees
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallCopyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRecursiveCallPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallCopyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRecursiveCallPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologAnswerValueBridge
 

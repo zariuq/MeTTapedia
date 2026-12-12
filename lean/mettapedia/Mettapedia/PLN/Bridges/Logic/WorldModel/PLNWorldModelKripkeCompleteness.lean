@@ -1,10 +1,12 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripke
-import Foundation.Modal.Kripke.Logic.K
-import Foundation.Modal.Kripke.Logic.KT
-import Foundation.Modal.Kripke.Logic.KD
-import Foundation.Modal.Kripke.Logic.K4
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripke
+public import Foundation.Modal.Kripke.Logic.K
+public import Foundation.Modal.Kripke.Logic.KT
+public import Foundation.Modal.Kripke.Logic.KD
+public import Foundation.Modal.Kripke.Logic.K4
 
 /-!
 # Kripke WM Proof-Theoretic Closure (Implication Fragment)
@@ -12,6 +14,8 @@ import Foundation.Modal.Kripke.Logic.K4
 This module connects class-indexed Kripke proof theory (`Sound`/`Complete`)
 to WM singleton/multiset consequence inequalities for implication queries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
 

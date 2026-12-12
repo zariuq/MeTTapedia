@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
-import Mettapedia.OSLF.Syntax.PatternSubstEquation
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
+public import Mettapedia.OSLF.Syntax.PatternSubstEquation
 
 /-!
 # A binder-dependent authored equation in second-order contexts
@@ -9,6 +11,8 @@ variable bound by the substitution former. This instance checks that the
 general equation-context construction accepts the authored schema with that
 dependency, rather than merely accepting empty metavariable lists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

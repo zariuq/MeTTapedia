@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
 
 /-!
 # A private prefix copy retains its instances beside independent later constraints
@@ -8,6 +10,8 @@ problem must be solvable; its equations do not bind the copied prefix's
 private declarations. Arbitrary contextual arities and residual equations
 are retained. Additional model arities receive actual fresh generators.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

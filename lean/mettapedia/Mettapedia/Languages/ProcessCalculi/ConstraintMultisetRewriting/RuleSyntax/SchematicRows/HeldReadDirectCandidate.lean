@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateFresh
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateFresh
 
 /-!
 # An independent direct schematic-read firing
@@ -9,6 +11,9 @@ the rule and the selected datum. No held-rule execution occurs in its
 definition. Its information and joint freshness use the existing row opening
 and protected-source constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,7 +111,7 @@ theorem candidate_fresh (s : Store O) (selected made : O) :
     source.scope.knowledge source.scope.present source.scope.label family distinct opened below
   change Bag.Fresh X source.scope
     (⟨PUnit.unit, (candidate (sourceBound source) source selected made).scopeBag.members⟩ :
-      Bag Tm E (Set.univ : RuleSyntax.Program RowTerms) PUnit.unit)
+      Bag Tm E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program RowTerms) PUnit.unit)
   rw [← scopeEntries_members]
   exact fresh
 

@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.AdjacencyRows
+module
+
+public import Mettapedia.GraphTheory.Representation.AdjacencyRows
 
 /-!
 # Rotation systems are graph enrichments, not interchangeable layouts
@@ -8,6 +10,8 @@ Forgetting that order yields an ordinary graph representation, but the map is
 not injective.  This is why planar-map and face algorithms must not treat a
 rotation system as merely another encoding of the same data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.RotationSystem
 
@@ -24,7 +28,7 @@ structure Rep (n : Nat) where
 def forget {n : Nat} (system : Rep n) : AdjacencyRows.Rep n :=
   system.graph
 
-private def scanNext {α : Type} [DecidableEq α] (first current : α) :
+def scanNext {α : Type} [DecidableEq α] (first current : α) :
     List α → Measured (Option α)
   | [] => ⟨none, 0⟩
   | [last] =>

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DisplayedContextProfile
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedContextProfile
 
 /-!
 # Structural transport of displayed context profiles
@@ -8,6 +10,9 @@ order.  Sort renaming acts only on the types assigned to those names.  These
 laws make the contextual parameter profile of a generated modal constructor
 functorial, rather than an opaque recomputation in the target language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -145,11 +150,11 @@ theorem carrierTypes_map
 
 namespace TransportCanary
 
-private def context : OneHoleContext :=
+def context : OneHoleContext :=
   .apply "displayed-context-transport:pair"
     [.fvar "left"] .hole [.fvar "right"]
 
-private def renameConstructors : LanguageDefSymbolMap where
+def renameConstructors : LanguageDefSymbolMap where
   sort := _root_.id
   constructor := fun name => "renamed:" ++ name
   relation := _root_.id

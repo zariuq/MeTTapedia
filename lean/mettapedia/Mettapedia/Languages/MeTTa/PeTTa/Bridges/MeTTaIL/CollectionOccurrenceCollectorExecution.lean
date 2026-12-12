@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMatchingExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceRuntime
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMatchingExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceRuntime
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceReadout
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # Native preparation and installation of newly matched occurrence allocations
@@ -10,6 +17,8 @@ The collector applies the existing local checks and presentation replay,
 retains the original occurrence/allocation packet, and starts the existing
 conditional continuation. It grants no new source admission authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -453,10 +462,11 @@ open SpaceSemantics Eval BridgeKit WireKit
 private local instance collectorEquationEq : DecidableEq SpaceSemantics.Equation :=
   SpaceSemantics.Equation.decideEq
 
-private def loopMetadataBase : Program :=
+protected def loopMetadataBase : Program :=
   (RuleExecutionProgram.callFragment ["gslt:automata:append"] RuleExecutionProgram.scopedProgram).append
     (RuleExecutionProgram.callFragment ["gslt:occurrence-matcher:advance"]
       (RuleExecutionProgram.interpretedPremiseSupportSources[16]'(by decide +kernel)).program)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceCollectorExecution.Selected.Canonical (loopMetadataBase)
 
 def loopLibrary : Library := ⟨loopMetadataBase, CollectionOccurrenceSearchExecution.SelectedNativeSource.collectorSource.program,
   ["gslt:occurrence-collector:"]⟩

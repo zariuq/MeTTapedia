@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ExpressionTree
+module
+
+public import Mettapedia.Languages.OCaml.ExpressionTree
 
 /-! A tree's meaning as indexed instructions is stated independently of
 the assembler. Every child occurrence retains its own reference and order;
 equal subtrees need not share a physical code position. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

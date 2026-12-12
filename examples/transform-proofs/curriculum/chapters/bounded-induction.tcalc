@@ -1,0 +1,8 @@
+(symbol wf Prop N) (symbol less Prop N N) (symbol holds Prop Predicate N)
+(symbol prefix Prop Predicate N) (symbol advances Prop Predicate)
+(family wf less)
+(ctor WZ () (wf zero)) (ctor WS ((h (wf ?n))) (wf (s ?n)))
+(ctor next-index () (less ?n (s ?n)))
+(ctor earlier-index ((h (less ?n ?m))) (less ?n (s ?m)))
+(relation prefix (?p ?n) (?m) ((lower (less ?m ?n))) (holds ?p ?m))
+(relation advances (?p) (?n) ((smaller (prefix ?p ?n))) (holds ?p ?n))

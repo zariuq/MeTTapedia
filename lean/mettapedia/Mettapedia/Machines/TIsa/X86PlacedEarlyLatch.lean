@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.EarlyLoopContinuation
-import Mettapedia.Machines.TIsa.X86PlacedJcc
-import Mettapedia.Machines.TIsa.X86BranchGate
-import Mettapedia.Machines.TIsa.X86RegisterIncrement
+module
+
+public import Mettapedia.Machines.TIsa.EarlyLoopContinuation
+public import Mettapedia.Machines.TIsa.X86PlacedJcc
+public import Mettapedia.Machines.TIsa.X86BranchGate
+public import Mettapedia.Machines.TIsa.X86RegisterIncrement
 
 /-! # Early-loop latches in a placed image
 
@@ -10,6 +12,9 @@ index when enabled, and compares the incremented index to the bound.
 The certificate checks both branch destinations and all five instructions.
 Only the layout and assigned logical registers vary between images.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -119,7 +124,7 @@ private theorem test (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers
     | true =>
       change after.regs.get? .rip = some ((if (1#64) = (0#64) then address base.toInt layout.stop
         else address base.toInt (layout.start + 9)).signExtend 64) at rip
-      rwa [if_neg (by decide : (1#64) ≠ (0#64))] at rip
+      rwa [ite_eq_right (by decide : (1#64) ≠ (0#64))] at rip
   exact ⟨after, ran, frame, ⟨point.advance frame X86BranchGate.writes_data location flags flagRead⟩⟩
 
 private theorem advance_index (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
@@ -234,7 +239,7 @@ theorem executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
       (Finset.union_subset coversFlags (Finset.union_subset (Finset.Subset.refl _) coversFlags))
     have indexNow := (readOnly.lookup _ (outside_flags layout.registers.index)).trans advanced
     refine ⟨after, ran, footprint, indexNow, ?_⟩
-    simpa only [EarlyLoopContinuation.index_successor index bound inside, Layout.target, if_true] using reached
+    simpa only [EarlyLoopContinuation.index_successor index bound inside, Layout.target, ite_true] using reached
 
 theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) {image : NativeImage.View} {state : State} {base : BitVec 48}

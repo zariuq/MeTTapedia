@@ -1,0 +1,3 @@
+(exercise (prove sigmaPair_fst (= (fst sigmaPair) 3) refl))
+(exercise (prove witnessThree_val (= (val witnessThree) 3) refl))
+(exercise (prove head_v123 (= (head v123) 1) refl))

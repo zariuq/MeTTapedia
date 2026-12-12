@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeScalarInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeScalarInstances
 
 /-!
 # The current completed-return gate at the retained source frame
@@ -9,6 +11,8 @@ actual caller frame. Its closed returned types are independent of that private
 supply. This earns a requested new cast after the full source computation;
 it does not identify that cast with held reentry or assume the cast succeeded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPortPossibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPortPossibility
 
 /-! # A finite constructor vocabulary for a finite joint query
 Unmentioned constructor names in a model of *positive* equations are
@@ -6,6 +8,8 @@ not observations. Replace them by one legal constructor wide enough
 for the demanded ports, keeping its observed children at their old
 indices. Named heads stay fixed. This is a witness transformation, not
 an identification of stored atoms or of all models. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortConstructorSupport
 open Mettapedia.Logic.LP PrincipalPart JointPartRequests SharedPortSkeleton
 variable {σ : LPSignature} {O : Type}

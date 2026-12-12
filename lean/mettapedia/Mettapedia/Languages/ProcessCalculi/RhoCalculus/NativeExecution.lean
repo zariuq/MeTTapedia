@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTreeExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTreeExecution
 
 /-!
 # Retained native rho inference checking
@@ -10,6 +12,9 @@ Endpoint formation and ambient scope are checked separately at the request
 boundary. The bounds count rho inference occurrences, not the internal cost
 of semantic substitution, endpoint formation or structural equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

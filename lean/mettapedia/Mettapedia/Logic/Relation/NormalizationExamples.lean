@@ -1,5 +1,34 @@
-import Mettapedia.Logic.Relation.Normalization
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mettapedia.Logic.Relation.Normalization
+public import Mathlib.Data.Nat.Basic
+
+import all Mettapedia.Logic.Relation.Normalization
+import all Mathlib.Data.Nat.Basic
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+@[expose] public section
 
 /-!
 # Strategy and termination boundaries for certified normalization
@@ -13,7 +42,7 @@ namespace Mettapedia.Logic.Relation.NormalizationExamples
 
 open _root_.Relation
 
-def decreases (source target : Nat) : Prop := target < source
+@[expose] def decreases (source target : Nat) : Prop := target < source
 
 def predecessor : CompleteStepSelector decreases where
   step

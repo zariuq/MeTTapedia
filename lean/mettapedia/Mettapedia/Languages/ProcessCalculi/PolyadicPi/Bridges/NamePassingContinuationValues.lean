@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBinderSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBinderSemantics
 
 /-!
 # Whole categorical evaluations of continuation constructors
@@ -8,6 +10,9 @@ currying and evaluation compute the independently constructed continuation
 operations on those whole inputs. The private-name body retains the stored
 function and the distinct argument and return positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,27 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Corpus.OCamlIR
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Corpus.OCamlIR
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+import all Mettapedia.GSLT.Corpus.OCamlIR
 
 /-!
 # The OCaml machine with its primitive and pattern-failure queries: the certified view of `OCamlMachine.module`
@@ -11,6 +31,9 @@ elaborated value (`ocamlMachine_loaded`), with the relation signatures elaborati
 (`ocamlMachineSignatures`, `ocamlMachine_signatures`); its binders carry no display names, so it is its own canonical
 presentation (`ocamlMachine_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

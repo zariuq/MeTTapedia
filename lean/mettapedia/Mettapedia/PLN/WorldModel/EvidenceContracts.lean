@@ -1,9 +1,11 @@
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
-import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+module
+
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
+public import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
 
 /-!
 # Observation contracts for evidence
@@ -105,7 +107,7 @@ program built from them stays presence-only.  The intuitionistic negation
 `a ⇨ ⊥` of a nontrivial Heyting algebra is not monotone
 (`hnot_not_monotone`); on PLN's evidence frame it fails
 (`binaryEvidence_hnot_not_monotone`).  Absence-based negation therefore needs a
-frontier (`Mettapedia.GSLT.Contracts.FrontierNegation`), while evidence against
+frontier (`Mettapedia.GSLT.Logic.FrontierNegation`), while evidence against
 does not.
 
 ## PLN deduction is derived under screening off
@@ -151,6 +153,9 @@ The weight-product conjunction of the tree gives confidence `4/5` on premises
 `(1, 1)` and `(1, 1)` where the route derives `2/3`
 (`Controls.conjunction_through_intervals`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

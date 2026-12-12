@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.MettapediaReadmeCompositional
 
@@ -12,30 +20,30 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
 private def library_N := regN "library"
 private def dependency_N := regN "dependency"
-private def build_N := regN "build"
-private def completeness_N := regN "completeness"
-private def contribution_N := regN "contribution"
+def build_N := regN "build"
+def completeness_N := regN "completeness"
+def contribution_N := regN "contribution"
 private def command_N := regN "command"
 private def target_N := regN "target"
 private def proof_N := regN "proof"
-private def policy_N := regN "policy"
-private def structure_N := regN "structure"
-private def review_N := regN "review"
-private def subproject_N := regN "subproject"
+def policy_N := regN "policy"
+def structure_N := regN "structure"
+def review_N := regN "review"
+def subproject_N := regN "subproject"
 private def ontology_N := regN "ontology"
 private def theorem_N := regN "theorem"
 private def area_N := regN "area"
 private def row_N := regN "row"
-private def exporter_N := regN "exporter"
+def exporter_N := regN "exporter"
 private def benchmark_N := regN "benchmark"
 private def roundtrip_N := regN "roundtrip"
-private def check_N := regN "check"
+def check_N := regN "check"
 private def source_N := regN "source"
 private def gap_N := regN "gap"
 private def root_N := regN "root"
@@ -276,7 +284,7 @@ def allMettapediaHeadings : List MettapediaHeading :=
 def parseMettapediaHeadingLine? (line : String) : Option MettapediaHeading :=
   allMettapediaHeadings.find? (fun h => renderMettapediaHeading h = line)
 
-private def claimBullet (c : MettapediaClaim) : ClaimBullet :=
+def claimBullet (c : MettapediaClaim) : ClaimBullet :=
   { text := renderMettapediaClaim c }
 
 def mettapediaReadmeBlocks : List ReadmeBlock :=
@@ -400,7 +408,7 @@ theorem mettapedia_heading_image_witness
     parseMettapediaHeadingLine? renderMettapediaHeading mettapediaReadmeBlocks
     mettapedia_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List MettapediaClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List MettapediaClaim)) (rendered : String)
     (c : MettapediaClaim) : List (String × List MettapediaClaim) :=
   match acc with
   | [] => [(rendered, [c])]

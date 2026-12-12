@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveSwapCertificate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveSwapCertificate
 
 /-! # Replay a certified schedule using the target allocator's actual openings
 Each target item cites the original choice of rule, concrete occurrences
@@ -7,6 +9,9 @@ and collected witnesses. Only its schema opening can differ. Compare the
 opened terms at those corresponding choices, not in allocator order.
 One permutation must also fix the entry and caller and respect any earlier
 name correspondence. No generated name is compared by spelling alone. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalScheduleOpenings
 open Mettapedia.Logic.LP
@@ -46,8 +51,8 @@ private theorem fields_iff (p : Equiv.Perm σ.vars) (rs : List (Request σ I)) :
       have tail := ih.mpr (fun x mem => all x (List.mem_cons_of_mem _ mem))
       rw [all _ List.mem_cons_self,tail]
 
-private def leftNames (h : History σ) : List (Term σ) := h.map (fun x => .var x.1)
-private def rightNames (h : History σ) : List (Term σ) := h.map (fun x => .var x.2)
+def leftNames (h : History σ) : List (Term σ) := h.map (fun x => .var x.1)
+def rightNames (h : History σ) : List (Term σ) := h.map (fun x => .var x.2)
 private theorem earlier_iff (p : Equiv.Perm σ.vars) (h : History σ) :
     (leftNames h).map (rename p) = rightNames h ↔ Earlier p h := by
   simp [leftNames,rightNames,List.map_map,List.map_inj_left,Function.comp_def,Earlier]

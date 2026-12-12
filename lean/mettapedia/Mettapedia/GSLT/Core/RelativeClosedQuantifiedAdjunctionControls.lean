@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedMonad
-import Mettapedia.CategoryTheory.AsSmallPredicateDoctrine
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedMonad
+public import Mettapedia.CategoryTheory.AsSmallPredicateDoctrine
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
 
 /-!+# Complete quantified extension through an independently changed predicate presentation
 
@@ -13,6 +15,9 @@ Both weak-map hom roundtrips and the complete second-completion fold apply
 to these actual data. Independent native quantifier fibres distinguish
 existential and universal answers on the same proper Boolean/number input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
 
 /-!
 # Captured query erasure in the pinned bag profile
@@ -10,6 +12,9 @@ producer count therefore differs from both distinct payloads and successful
 removal flags. Both a changing and an unchanged removal return one Boolean;
 only the former returns true.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

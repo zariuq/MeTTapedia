@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLambdaInference
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferredRuleAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLambdaInference
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferredRuleAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
 
 /-! Every generated nonrecursive function row passes existing selected-rule
 admission. No source-program size, code reference or pattern index is fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

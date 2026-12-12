@@ -1,9 +1,11 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.NARS.TruthFunctions
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
-import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.NARS.TruthFunctions
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+public import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
 
 /-!
 # PLN↔NARS Rule Correspondence
@@ -18,6 +20,8 @@ NARS into one theorem-oriented package:
 
 The goal is a stable import interface for rule-by-rule comparison work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.PLN.RuleCorrespondence
 

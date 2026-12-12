@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.AsymmetryBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.AsymmetryBudgetObstruction
 
 /-!
 # P vs NP crux: side channels help only on orbit-resolving mass
@@ -10,6 +12,8 @@ if the retained invariant features are augmented by a side channel `v`, then any
 global advantage can come only from the mass where `v` actually separates an
 orbit point from its involution partner.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

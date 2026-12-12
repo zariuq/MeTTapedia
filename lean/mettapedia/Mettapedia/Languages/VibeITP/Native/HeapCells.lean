@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTypedViews
-import Mettapedia.Languages.VibeITP.Native.RadixCounters
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTypedViews
+public import Mettapedia.Languages.VibeITP.Native.RadixCounters
 
 /-!
 # Native Vibe symbol and term storage
@@ -10,6 +12,8 @@ symbol or term. Reference counts are machine words; their positivity is not
 assumed by the content view. Ownership, lifetime and complete guest-function
 execution remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

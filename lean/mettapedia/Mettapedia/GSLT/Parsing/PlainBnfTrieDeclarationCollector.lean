@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGraphNameTrie
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulator
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGraphNameTrie
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationAccumulator
 
 /-!
 # Sparse-trie declaration collection with exact ordered observations
@@ -15,6 +17,8 @@ components in structured edits. Natural-number names remain the default.
 This is an algorithm refinement, not a proof that authored rules or their
 generated PeTTa realization execute it. No new grammar carrier is introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfTrieDeclarationCollector
 

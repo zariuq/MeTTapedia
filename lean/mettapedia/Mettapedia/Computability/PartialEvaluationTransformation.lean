@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PartialEvaluation
-import Mettapedia.GSLT.LanguageDef.LanguageDefTransformation
+module
+
+public import Mettapedia.Computability.PartialEvaluation
+public import Mettapedia.GSLT.LanguageDef.LanguageDefTransformation
 
 /-!
 # Partial evaluation as a presentation-sensitive transformation
@@ -24,6 +26,9 @@ References:
 - N. D. Jones, C. K. Gomard, and P. Sestoft, *Partial Evaluation and Automatic
   Program Generation* (1993).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

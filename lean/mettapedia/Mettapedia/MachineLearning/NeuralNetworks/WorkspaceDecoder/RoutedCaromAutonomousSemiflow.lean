@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromContinuousChannel
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromContinuousChannel
+public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Routed CAROM: autonomous semiflow realization
@@ -16,6 +18,9 @@ into positive dwell intervals and end in an observation-absorbing region.
 
 This is not a generalized Lotka--Volterra or trained-router realization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -181,10 +186,10 @@ noncomputable def linearAutonomousChannelObserve
     LinearAutonomousChannelObservation :=
   if state.1 < 1 then .first else if state.1 < 2 then .second else .halt
 
-private def transverseError (state : LinearAutonomousChannelState) : ℝ :=
+def transverseError (state : LinearAutonomousChannelState) : ℝ :=
   ‖state.2‖
 
-private def channelActivation (state : LinearAutonomousChannelState) : ℝ :=
+def channelActivation (state : LinearAutonomousChannelState) : ℝ :=
   3 - state.1
 
 private theorem linearFlow_transverseError

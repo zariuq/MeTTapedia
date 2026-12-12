@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames
 
 /-!
 # Declaration order of complete premise histories
@@ -8,6 +10,9 @@ readout states that each retained directed child event visits an earlier
 declaration, including its own premise history. Equation origins remain
 separate from the primitive declaration positions used for child execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-! # Invocation inversion at the completed HE boundary -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

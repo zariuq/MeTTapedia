@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
 
 /-!
 # Shared formation evidence checked against the existing native rules
@@ -9,6 +11,9 @@ Other vocabulary policies retain the original certificate policy on the
 reconstructed tree. Acceptance in either route produces an ordinary native
 certificate accepted by the existing checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

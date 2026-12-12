@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.ComparisonQuestionSeed
+module
 
-/-! # Reading intermediate terms of a recorded conversion
+public import Mettapedia.Languages.Megalodon.AuthoredConversion
+
+@[expose] public section
+
+/-! # Decoding the authored term syntax
 
 The public term encoding uses one physical binder stack for term and type
 variables. Decoding follows the two source placements under each binder.
@@ -21,14 +25,14 @@ structure Vocabulary where
   indices : List UNat := []
   bound : Nat := 0
 
-private def scanType (v : Vocabulary) : Tp → Vocabulary
+def scanType (v : Vocabulary) : Tp → Vocabulary
   | .var i => {v with bound := max v.bound i.toNat}
   | .base i => {v with indices := i :: v.indices}
   | .arr a b => scanType (scanType v a) b
   | .all a => scanType v a
   | .prop => v
 
-private def scanTerm (v : Vocabulary) : Tm → Vocabulary
+def scanTerm (v : Vocabulary) : Tm → Vocabulary
   | .db i => {v with bound := max v.bound i.toNat}
   | .named n => {v with names := n :: v.names}
   | .prim i => {v with indices := i :: v.indices}
@@ -37,7 +41,7 @@ private def scanTerm (v : Vocabulary) : Tm → Vocabulary
   | .typeApp f a => scanType (scanTerm v f) a
   | .typeLam b | .typeAll b => scanTerm v b
 
-private def scanEntry (v : Vocabulary) (entry : Name × RuleModuleLazyConv.TermRanked) : Vocabulary :=
+def scanEntry (v : Vocabulary) (entry : Name × RuleModuleLazyConv.TermRanked) : Vocabulary :=
   match DerivedComparison.unfolding entry.2 with
   | none => v
   | some (_,body) => scanTerm {v with names := entry.1 :: v.names} body
@@ -46,7 +50,7 @@ def vocabulary (tt : TermTrie) (a b : Tm) : Vocabulary :=
   let v := (AuthoredConversion.entries tt).foldl scanEntry (scanTerm (scanTerm {} a) b)
   {v with names := v.names.eraseDups, indices := v.indices.eraseDups}
 
-private def indexAt (place : Nat → Nat) (bound i : Nat) :=
+def indexAt (place : Nat → Nat) (bound i : Nat) :=
   ((List.range (bound+1)).find? (fun n => place n == i)).map UNat.ofNat
 
 def readType (s : Spelling) (v : Vocabulary) (τ : Nat → Nat) (limit : Nat) : Pattern → Option Tp
@@ -61,7 +65,7 @@ decreasing_by
   all_goals simp_wf
   omega
 
-private def readTerm (s : Spelling) (v : Vocabulary) (ρ τ : Nat → Nat) (limit : Nat) : Pattern → Option Tm
+def readTerm (s : Spelling) (v : Vocabulary) (ρ τ : Nat → Nat) (limit : Nat) : Pattern → Option Tm
   | .bvar i => (indexAt ρ limit i).map .db
   | .apply "Named" [.fvar x] => (v.names.find? (fun n => s.name n == x)).map .named
   | .apply "Prim" [.fvar x] => (v.indices.find? (fun n => s.index n == x)).map .prim

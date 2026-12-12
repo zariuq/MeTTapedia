@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
 
 /-!
 # Proof-relevant normalization spans for Cost generators
@@ -15,6 +17,9 @@ normalization can therefore remain meaningful on an elaborated Cost carrier
 even when erasure to one compact representative is not coherent at a later
 Cost iteration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

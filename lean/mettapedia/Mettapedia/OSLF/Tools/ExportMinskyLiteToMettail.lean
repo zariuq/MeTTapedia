@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.Languages.MinskyLite.LanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.Languages.MinskyLite.LanguageDef
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.Export
 open Mettapedia.Languages.MinskyLite.LanguageDef

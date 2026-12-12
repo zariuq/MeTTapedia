@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaStagingDepth
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaStagingDepth
+public import Lean.Elab.Tactic.Cbv
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Streaming demand, caught scope and marker association controls
@@ -9,6 +14,9 @@ The expected observations are source-level effects and answers. Missing scope
 markers refuse; matching a different marker kind or updating another scope is
 not accepted as successful delivery. Generic prefix laws retain the paid state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13PhaseEScaled
+module
+
+public import Mettapedia.Computability.PNP.V13PhaseEScaled
 
 /-!
 # Regression checks for the scaled Phase E family
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

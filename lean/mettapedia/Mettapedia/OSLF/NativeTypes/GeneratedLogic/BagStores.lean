@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagJudgmentPremises
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Tables
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagJudgmentPremises
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Tables
 
 /-!
 # Stores that plug into bag languages
@@ -26,6 +28,9 @@ A bag language whose rules query a store that respects canonical forms, over met
 forms in that store's relation environment (`BagForms.formsQueries`), for instance with a closed fact store
 (`factStoreForms`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

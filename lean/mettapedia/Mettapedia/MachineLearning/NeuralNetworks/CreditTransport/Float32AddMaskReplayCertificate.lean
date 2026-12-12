@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionEvaluationError
+public import Mathlib.Tactic
 
 /-!
 # Exact binary32 addition and Boolean-mask replay certificates
@@ -14,6 +16,9 @@ The kernel certifies arithmetic among the supplied words.  Trace provenance,
 backend evaluation order, and coverage of actual invocations remain external
 obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperTyping
 
 /-!
 # The wrapper normal form
@@ -9,6 +11,9 @@ chain of wrapper steps (`to_wrapperNormal`), it is idempotent, it commutes with 
 lifting, and it keeps scope and free names. A forward chain keeps the type of an object term at a type
 without collections of a flattening kind (`WrapperForward.hasType`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationSemanticAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfGenerationSemanticAgreement
 
 /-!
 # Exact composition of authored definitional naming and CNF generation
@@ -8,6 +10,9 @@ their shared boundary with one typed named output.  The final theorem combines
 their exact singleton executions with the independent satisfiability theorem;
 it does not replace either stage with a direct semantic calculation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

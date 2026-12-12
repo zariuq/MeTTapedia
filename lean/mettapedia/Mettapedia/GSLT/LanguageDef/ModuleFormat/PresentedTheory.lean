@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OccurrencePresentation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OccurrencePresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # The theory presented by a named export at a snapshot
@@ -10,6 +12,9 @@ its schema are separate judgments. An admitted layer is elaborated over its
 own core. The operational reading uses that core's equations and rewrites;
 it does not choose a search order or an evaluator for the space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.OccurrencePresentation

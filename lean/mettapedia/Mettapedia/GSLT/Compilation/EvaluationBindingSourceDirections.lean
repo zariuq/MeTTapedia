@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DerivedEvaluator
-import Mettapedia.GSLT.Compilation.Uniform.Totality
+module
+
+public import Mettapedia.GSLT.Compilation.DerivedEvaluator
+public import Mettapedia.GSLT.Compilation.Uniform.Totality
 
 /-! # Source admission for directional binding rules
 
@@ -8,6 +10,9 @@ indices and the use arguments are indices of the local context. Such a use
 may drop the original order or repeat an index. Ordinary capture rules can
 coexist in the same equation-free table.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 
@@ -19,7 +24,7 @@ open LanguageDef.DeclaredSchemaTypingCheck (boundSpine?_map_bvar)
 open LanguageDef.SortedRewriting (restNames)
 open Uniform.OrderedMatching (names)
 open Uniform.MatchesAndInstances (bagRests vectorRests)
-open Uniform.StepPremises (captureCompatible kindedRests)
+open Uniform.StepPremises (captureCompatible captureReadable captureReadable_of_captureCompatible kindedRests)
 open ReferenceStep (readsByCapture captureSitesOf)
 open Match (captureDepth)
 open Substitution (noExplicitSubst)
@@ -123,13 +128,13 @@ theorem DirectionalRow.lowers {r : RewriteRule} (source : DirectionalRow r) :
     obtain ⟨c,lowered⟩ := Totality.tripleClause_some (relation := DemandRules.stepRelation)
       (right := r.right) (premises := []) apart (by simp) (by simp [bagNil])
     refine ⟨c,?_⟩
-    simp [lower?,reading,quiet,closedRests,DemandRules.ruleClause,DemandRules.tripleChecked,
-      canonical,DemandRules.flows?,lowered,Except.toOption]
+    simp [lower?,captureReadable_of_captureCompatible reading,reading,quiet,closedRests,DemandRules.ruleClause,
+      DemandRules.tripleChecked,canonical,DemandRules.flows?,lowered,Except.toOption]
   | declaredUse d declared direct different quiet lrest rrest left right canonical same spines =>
     have read : declaredReads r d = true := by
       simp [declaredReads,quiet,lrest,rrest,left,right,canonical,List.all_eq_true,renames spines,same]
     obtain ⟨c,lowered⟩ := Totality.declaredTriple_some (relation := DemandRules.stepRelation) read
-    exact ⟨c,by simp [lower?,captureCompatible,direct,different,declared,read,lowered]⟩
+    exact ⟨c,by simp [lower?,captureReadable,captureCompatible,direct,different,declared,read,lowered]⟩
 
 /-- The selected forward compiler emits a program at every declared base
 sort. Its public move query finds precisely the reference successors of any

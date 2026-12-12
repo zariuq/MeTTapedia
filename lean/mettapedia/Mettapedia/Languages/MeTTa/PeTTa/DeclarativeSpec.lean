@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StdLib
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLib
 
 /-!
 # PeTTa operational rules and whole-program derivations
@@ -20,6 +22,8 @@ calls, run-time function redefinition and the unsupported control forms remain
 separate coverage obligations. The selected Pattern presentation is in
 `PatternRewrite.DeclarativeSpec`; it is not this whole-program judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

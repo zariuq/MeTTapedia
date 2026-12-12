@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
-import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
+public import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-!
 # Indexed substitution entries in the retained MM0 source
@@ -9,6 +11,9 @@ The source pairs binders and expressions in their original order and numbers
 them with unbounded naturals. Pairing truncates on unequal lists; arity is
 checked separately before these entries are used for admissibility.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,12 +34,12 @@ def entryValue (entry : Kernel.Substitution.Entry) : Atom :=
 def entriesValue (entries : List Kernel.Substitution.Entry) : Atom :=
   listValue (entries.map entryValue)
 
-private def expressionsValue (expressions : List Preterm) : Atom := listValue (expressions.map Data.preterm)
-private def equation : SpaceSemantics.Equation :=
+def expressionsValue (expressions : List Preterm) : Atom := listValue (expressions.map Data.preterm)
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 46)[45]'(by decide)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 47)[46]'(by decide)
-private def environment (formal : Context) (expressions : List Preterm) (index : Nat) : Subst :=
+def environment (formal : Context) (expressions : List Preterm) (index : Nat) : Subst :=
   [("index", natural index), ("expressions", expressionsValue expressions), ("formal", Data.context formal)]
 private def viewEnvironment (formal : Context) (expressions : List Preterm) (index : Nat) : Subst :=
   [("index", natural index), ("expressionsInput", viewValue (expressions.map Data.preterm)),

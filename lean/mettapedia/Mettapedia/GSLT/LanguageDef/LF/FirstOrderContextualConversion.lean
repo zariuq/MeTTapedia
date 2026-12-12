@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConversionCertificate
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConversionCertificate
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # First-order contextual conversion language for empty-signature LF
@@ -27,6 +29,9 @@ fixture checks a beta contraction under a product body.  Negative fixtures
 reject captured eta and a fabricated contextual endpoint.  Universal
 correspondence with the LF semantic relations is established separately.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFFirstOrderContextualConversion
 

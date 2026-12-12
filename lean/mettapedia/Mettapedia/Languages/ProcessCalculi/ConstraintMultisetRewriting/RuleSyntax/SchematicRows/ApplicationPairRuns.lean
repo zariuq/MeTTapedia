@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationFamilyModels
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationFamilyModels
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Exact protected executions for one occurrence pair
@@ -9,6 +11,9 @@ incompatible pair leaves the store unchanged. One returned interpretation
 retains the old reading families and the entire new pair family together.
 The existence construction is semantic, not a new executable guard oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

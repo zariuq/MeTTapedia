@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFragments
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFragments
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Discriminating controls for source-derived cold StructuredC fragments
@@ -8,6 +11,9 @@ present in the generated syntax.  The negative controls change authenticated
 source structure, request an unsupported family, and supply invented target
 syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

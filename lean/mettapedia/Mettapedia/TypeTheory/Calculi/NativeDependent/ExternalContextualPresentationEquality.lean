@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentRegularity
 
 /-!
 # Equality of chosen presentations under generated context equations
@@ -11,6 +13,8 @@ dependent annotations. The extension case transports the actual type equation
 to the common preceding presentation before comparing selected representatives.
 The finite native telescopes then agree in the constructed source model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mettapedia.OSLF.Syntax.RhoEquationModelControls
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mettapedia.OSLF.Syntax.RhoEquationModelControls
 
 /-!
 # The authored reflective equations have a free binding-clone model
@@ -13,6 +15,8 @@ by the separately proved commutativity negative control. The book's Chapter 7
 bag-valued parallel operator and QuoteDrop equation are a further source
 comparison, not a result of this instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

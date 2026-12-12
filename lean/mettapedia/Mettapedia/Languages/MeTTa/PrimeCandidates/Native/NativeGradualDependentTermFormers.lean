@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualDependentCapability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.JudgmentalSigmaId
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualDependentCapability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.JudgmentalSigmaId
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Constructional gradual lifting of native dependent term formers
@@ -18,6 +20,9 @@ is indexed by the first raw term.  Thus graduality does not flatten dependent
 typing into flags, and native construction does not replay typing derivations
 inside an execution loop.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

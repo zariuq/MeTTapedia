@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingReduction
-import Mettapedia.OSLF.Syntax.BindingVariableSpineApplications
-import Mettapedia.OSLF.Syntax.BindingRenamingSlots
-import Mettapedia.OSLF.Syntax.BindingRenamingInverse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingReduction
+public import Mettapedia.OSLF.Syntax.BindingVariableSpineApplications
+public import Mettapedia.OSLF.Syntax.BindingRenamingSlots
+public import Mettapedia.OSLF.Syntax.BindingRenamingInverse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternReflection
 
 /-!
 # Recoverable bindings retain their selected declaration and actual body
@@ -13,6 +15,8 @@ scope-correct body, occurrence refusal and support coverage, together with
 the principal-answer proof over every future declaration family. This data
 connects the worklist's actual choice to finite active-roster progress.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

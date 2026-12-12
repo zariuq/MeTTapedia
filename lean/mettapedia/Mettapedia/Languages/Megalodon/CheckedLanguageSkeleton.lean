@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.CheckedLanguage
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.GSLT.CheckedLanguage
+public import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-!
 # Checked-language port for Megalodon
@@ -11,6 +13,8 @@ signature, not `CheckedLanguage` itself.
 The parser-facing root is required to be syntax-only.  Dynamic operator
 resolution and checking belong behind the explicit lowering boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

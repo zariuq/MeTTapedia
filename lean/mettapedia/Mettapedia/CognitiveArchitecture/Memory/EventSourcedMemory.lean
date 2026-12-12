@@ -1,6 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Logic.Function.Iterate
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Logic.Function.Iterate
 
 /-!
 # Event-sourced memory operations and consolidation
@@ -22,6 +25,8 @@ The laws concern fixed-log replay and queue transitions, not interpretation
 quality, external-effect delivery, or physical execution costs.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory
@@ -34,7 +39,8 @@ inductive Cmd (Id C : Type) where
   | update (id : Id) (content : C)
   | delete (id : Id)
   | noop
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory.Cmd
 
 /-- The record a command writes to, if any. -/
 def Cmd.target {Id C : Type} : Cmd Id C → Option Id
@@ -47,14 +53,16 @@ def Cmd.target {Id C : Type} : Cmd Id C → Option Id
 structure Op (Id C : Type) where
   opId : ℕ
   cmd : Cmd Id C
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory.Op
 
 /-- One revision of a record. Content `none` is a tombstone. The revision cites
 the operation that wrote it. -/
 structure Version (C : Type) where
   content : Option C
   opId : ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory.Version
 
 /-- The store derived from a log: the version history of every record, newest
 first, and the identities of the operations already decided. -/

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.NoTop
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.NoTop
 
 /-!
 # A cost measure: evaluation bounded by a step index
@@ -37,6 +39,9 @@ finite cost where the ambient check has none.** On the certified instances both 
 least certificate: a region does not find certificates sooner (`SearchBudgets.same_yes_condition`).
 Control: the perfect squares (`Controls.two_not_square`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

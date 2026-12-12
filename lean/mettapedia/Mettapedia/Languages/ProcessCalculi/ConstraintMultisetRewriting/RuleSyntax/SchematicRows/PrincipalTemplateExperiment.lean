@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.PrincipalTemplates
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.PrincipalTemplates
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # Repeated matching against immutable private equations
@@ -12,6 +14,9 @@ control rejects a preparation that erases the equations without normalizing
 the entire payload. Timings are measurements of this Lean prototype, not C
 refinement, general cost bounds or a language-default recommendation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

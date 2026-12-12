@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
 
 /-!
 # Infinitely many successor states, finitely many successor bags
@@ -19,6 +21,9 @@ So the step of a finite range-restricted positive program branches finitely only
 that reads as a bag, finitely many successor bags (`results_finite`); and wherever an admitted firing makes a
 row, infinitely many successor states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,7 +118,7 @@ theorem start_successors_infinite (c : Code) (v : List ℕ) :
   obtain ⟨g, admitted, -, -, -⟩ := firing_of_reduction (rowState_reads (eNormal c .halt v)) reduces
   have makesOne : g.selection.made.length = 1 := by
     obtain ⟨-, ⟨-, -, -, -, produceLength, -⟩, -⟩ := (admits_iff g).mp admitted
-    obtain ⟨n, -, isRule⟩ := List.mem_map.mp g.member
+    obtain ⟨n, -, isRule⟩ := List.mem_map.mp (Program.mem_ofList.mp g.member)
     rw [← produceLength, ← isRule]
     rfl
   exact successors_infinite X g admitted (List.ne_nil_of_length_pos (by omega))

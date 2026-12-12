@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.LogicalInduction.Market
+module
+
+public import Mettapedia.Logic.HOL.LogicalInduction.Market
 
 /-!
 # Theory-Extension Conditioning for HOL Logical Induction
@@ -17,6 +19,8 @@ The present file keeps that boundary explicit:
 - belief processes are adjusted by a toy axiom-forcing operator,
 - no claim is made that this is already a full logical-inductor update rule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.LogicalInduction
 

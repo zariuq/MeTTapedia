@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # One native frontier controller for finite named rule catalogues
@@ -9,6 +11,9 @@ No source-step or correspondence field occurs. Every expansion carries actual
 admitted firings and exact name coverage. Pending probes cannot certify an
 empty expansion. Different names may select the same concrete rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

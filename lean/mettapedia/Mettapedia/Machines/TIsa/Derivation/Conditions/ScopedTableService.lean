@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedCallTable
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableConsumption
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedCallTable
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableConsumption
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
 
 /-!
 # Serving covered condition calls from a scoped proof table
@@ -11,6 +13,9 @@ after specified pure goals. The latter needs no list of proof occurrences. Membe
 multiplicity have different validation obligations: a productive cycle can satisfy the former
 while its multiplicities never complete. An unsupported observer gets no answer from this path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

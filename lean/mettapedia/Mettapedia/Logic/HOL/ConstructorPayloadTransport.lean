@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.MixedConstructorPayloadMaps
-import Mettapedia.Logic.HOL.CurriedFieldPrograms
-import Mettapedia.Logic.HOL.ConstructorProjections
+module
+
+public import Mettapedia.Logic.HOL.MixedConstructorPayloadMaps
+public import Mettapedia.Logic.HOL.CurriedFieldPrograms
+public import Mettapedia.Logic.HOL.ConstructorProjections
 
 /-!
 # Constructor recovery through a represented payload map
@@ -11,6 +13,8 @@ the original encoded source payload and children when both source fields
 have recovery evidence. Target-constructor injectivity is a distinct provider
 premise; no uniqueness law for the lifted constructor is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

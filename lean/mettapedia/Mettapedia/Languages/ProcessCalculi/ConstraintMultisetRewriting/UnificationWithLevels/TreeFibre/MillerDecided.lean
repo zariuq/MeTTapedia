@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecision
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecision
 
 /-!
 # Progress, stability and decision for the Miller solver
@@ -9,6 +11,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Unificati
 * `miller_decided`: the tree's driver decides the fragment; every store of the fragment has a principal answer or
   no solution (`principal_or_unsolvable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

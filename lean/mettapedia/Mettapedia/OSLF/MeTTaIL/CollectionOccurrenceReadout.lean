@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
 
 /-! # Primitive readout of prepared collection occurrence allocations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

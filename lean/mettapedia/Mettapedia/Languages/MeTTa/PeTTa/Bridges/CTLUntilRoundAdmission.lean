@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCaptureAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCaptureAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryAdmission
 
 /-!
 # Uniform no-reference admission of canonical live EU rounds
@@ -10,6 +12,9 @@ empty collapse-child tail establish admission. Live decoded worlds are
 preserved after each completed child. The theorem permits explicit resource
 suspension and does not assert sufficient allocator capacity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

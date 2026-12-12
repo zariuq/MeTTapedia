@@ -1,7 +1,9 @@
-import InformationTheory.ShannonEntropy.ShannonKhinchin
-import Mettapedia.InformationTheory.Basic
-import Mettapedia.InformationTheory.ShannonEntropy.Properties
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import InformationTheory.ShannonEntropy.ShannonKhinchin
+public import Mettapedia.InformationTheory.Basic
+public import Mettapedia.InformationTheory.ShannonEntropy.Properties
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Shannon-Khinchin Axiomatic Characterization of Shannon Entropy
@@ -50,6 +52,8 @@ See `Interface.lean` for the comparison; clause counts alone do not prove minima
 * Shannon, C.E. "A Mathematical Theory of Communication" (1948)
 * Faddeev, D.K. "On the concept of entropy" (1956) - Binary-continuity characterization
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 

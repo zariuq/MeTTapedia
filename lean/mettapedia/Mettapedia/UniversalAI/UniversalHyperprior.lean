@@ -27,17 +27,20 @@ it is not a universality or optimality theorem over all statistical models.
 - `PLN/Bridges/ProbabilityTheory/EvidenceNormalGamma.lean` (sufficient statistics)
 - Murphy, "Conjugate Bayesian analysis of the Gaussian distribution" (2007)
 -/
+module
 
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Int.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalHyperprior
 

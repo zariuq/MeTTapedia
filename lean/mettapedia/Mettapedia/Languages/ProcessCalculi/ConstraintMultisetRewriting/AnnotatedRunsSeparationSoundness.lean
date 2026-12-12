@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPeak
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPeak
 
 /-!
 # Soundness and completeness of the candidate step against its separation-logic reading
@@ -53,6 +55,9 @@ occurrence in a region the other owns. This is again a separation algebra up to 
 (`ObservesUnder`) is local against every separable owned frame (`owned_valid_frame`), whatever its
 queries observe: the query's side condition becomes part of separability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

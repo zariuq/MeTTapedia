@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryAbsorb
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryAbsorb
 
 /-!
 # Replicated molecules of canonical blocks
@@ -7,6 +9,9 @@ The replicated molecules of a block are those of its canonical block (`mem_repli
 replicated molecules reads its block only through the canonical block (`normal_replicatedOf_normal`). Replicated
 molecules depend only on the replications they hold (`normal_replicated_of_mem_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

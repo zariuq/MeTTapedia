@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDiamond
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDiamond
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
 
 /-!
 # Native firings realized by the commit protocol
@@ -31,6 +33,8 @@ and commits when its takes are claimed, its keeps live and its fresh identities 
   (`NativeRun.FreshFrom`), and the protocol's store ends at the present occurrences of the run's last
   state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

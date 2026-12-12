@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
 
 /-! # Public replay of an independently linked source certificate
 
@@ -6,11 +8,14 @@ The flat schedule is generated from the actual instruction addresses. After
 startup the only external per-step evidence is the receiving declaration
 registry; all structural and binder facts are constructed from the source.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open Mettapedia.Logic.DerivationGraph HOLNativeTermGraph HOLNativeInference HOLNativeCompleteness
-open private fresh_session from Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
-open private indices from Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness (fresh_session)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Link (indices)
 
 theorem linked_triangle {v ms cert} {policy : AxiomPolicy} [DecidablePred policy] (x : Link.Checked v ms cert)
     (reg : HOLNativeSignature.Registry) (extent : ms.size ≤ x.image.grants.size)

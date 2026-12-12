@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.DependentComposition
-import Mettapedia.Machines.ExecutionHints
-import Mathlib.CategoryTheory.Functor.Basic
+module
+
+public import Mettapedia.GSLT.Distinction.DependentComposition
+public import Mettapedia.Machines.ExecutionHints
+public import Mathlib.CategoryTheory.Functor.Basic
 
 /-!
 # Composing cost simulations
@@ -96,6 +98,8 @@ a uniform cost bound, through their actual middle state and existing
 
 The controls are in `SimulationCompositionControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

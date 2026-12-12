@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutComponents
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphOrderedPairs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutComponents
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphOrderedPairs
 
 /-!
 # Ordered observations of actual polynomial graph states and branches
@@ -9,6 +11,9 @@ value agrees with the independently constructed contextual Kuratowski
 pair. State and branch equations consequently preserve their actual
 label or argument body and the corresponding successor collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

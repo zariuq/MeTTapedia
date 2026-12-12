@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
-import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
-import Mettapedia.OSLF.MeTTaIL.PatternCode
-import Mathlib.Data.Num.Lemmas
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+public import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
+public import Mathlib.Data.Num.Lemmas
 
 /-!
 # Exact canonical commitments in the generated signature grammar
@@ -11,6 +13,9 @@ serialization has a checked inverse; no digest or collision assumption is
 needed. Equality here is literal syntax, separate from any monoid valuation
 of that syntax. The serialization does not add funding or enable a firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

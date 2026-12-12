@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
 
 /-!
 # PNP bounded sample-majority support lemmas
 
 Exact-visible rule finiteness plus sample-vote, omitted-input, and support-cardinality facts for plug-in majority predictors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

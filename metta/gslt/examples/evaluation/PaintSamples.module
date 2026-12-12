@@ -1,0 +1,19 @@
+Module PaintSamples {
+  Theory Paint() {
+    Types { Goal; Color; }
+    Terms {
+      "Start" . |- "start" : Goal;
+      "Choose" . |- "choose" : Goal;
+      "Answer" . |- "answer" : Goal;
+      "Swatch" . c:Color |- "swatch" c : Goal;
+      "Blue" . |- "blue" : Color;
+      "Red" . |- "red" : Color;
+    }
+    Equations {}
+    Rewrites {
+      "Erase" . c:Color | "sample"(c) |- "Start" ~> "Answer";
+      "Show" . c:Color | "sample"(c) |- "Choose" ~> "Swatch"(c);
+    }
+  }
+  theory Paint()
+}

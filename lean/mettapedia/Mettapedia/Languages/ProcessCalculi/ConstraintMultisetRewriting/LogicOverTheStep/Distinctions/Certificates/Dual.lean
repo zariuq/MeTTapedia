@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Verdicts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Verdicts
 
 /-!
 # The dual post-fixpoint: a lower certificate for a discount below one
@@ -29,6 +31,9 @@ bound the Kantorovich lifting from below.
   (`bisimulationMetric_eq_of_dual_meet`, `measureByDual_exact`), otherwise an interval
   (`measureByDual_between`), with the verdicts of `Verdicts`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

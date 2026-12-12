@@ -1,9 +1,11 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsFin
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSoundnessInf
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierAlgorithmTheorems
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsFin
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSoundnessInf
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierAlgorithmTheorems
 
 /-!
 # Higher-Order HOL Quantifier Bridge
@@ -14,6 +16,8 @@ finite-domain `PLNFirstOrder.SatisfyingSet` over admissible predicate objects.
 The quantifier and QFM layers can then consume that satisfying set directly,
 instead of duplicating a higher-order quantifier semantics beside it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
 

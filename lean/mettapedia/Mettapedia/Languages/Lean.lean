@@ -1,12 +1,16 @@
-import Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
-import Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
-import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
-import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
-import Mettapedia.Languages.Lean.HintedHeadConversion
-import Mettapedia.Languages.Lean.Lean4LeanRungTwoTypedBoundary
-import Mettapedia.Languages.Lean.Lean4LessCheckerBoundary
-import Mettapedia.Languages.Lean.LeanCheckerAuthorityFlower
-import Mettapedia.Languages.Lean.LeanCheckerReleaseReceipt
+module
+
+public import Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
+public import Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
+public import Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+public import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+public import Mettapedia.Languages.Lean.HintedHeadConversion
+public import Mettapedia.Languages.Lean.Lean4LeanRungTwoTypedBoundary
+public import Mettapedia.Languages.Lean.Lean4LessCheckerBoundary
+public import Mettapedia.Languages.Lean.LeanCheckerAuthorityFlower
+public import Mettapedia.Languages.Lean.LeanCheckerReleaseReceipt
+
+@[expose] public section
 
 /-!
 # Lean as a hosted language family
@@ -19,3 +23,5 @@ checked reconstruction, and differential agreement.
 Release-bound intake additionally retains the complete export, toolchain,
 checker, mode, semantic-assumption, and executable coordinates.
 -/
+
+end

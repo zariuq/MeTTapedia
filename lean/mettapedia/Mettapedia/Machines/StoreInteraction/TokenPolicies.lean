@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
 
 /-!
 # A common token: exclusion, not a complete consistency or progress contract
@@ -8,6 +10,8 @@ theorem. It concerns one matched wave and one occurrence identity. Reissuing a
 payload with a fresh occurrence enables another round, not another use of the
 same occurrence. An unrelated writer need not respect this token.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

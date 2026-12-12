@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformMakes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformMakes
 
 /-!
 # The model fires whenever the step admits: halting in the step's terms
@@ -28,6 +30,8 @@ template closed in the kernel (needed for soundness only).
 
 Examples: `Controls.pToQ_idle` and the negative `Controls.pToQ_not_idle`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

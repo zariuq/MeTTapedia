@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeFiringSubstitution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeFiringSubstitution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
 
 /-!
 # Identity reindexing of complete valid histories
@@ -9,6 +11,9 @@ Nested child and quantified receipts retain their original ordered data.
 The law applies to valid histories without assuming a contextual admission
 profile merely to justify an identity operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityBasic
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFullFallback
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyZeroSample
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyRadiusCover
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityTerminalObstructions
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityBasic
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFullFallback
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyZeroSample
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyRadiusCover
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityTerminalObstructions
 
 /-!
 # PNP `Kpoly` bounded sample-majority anchors

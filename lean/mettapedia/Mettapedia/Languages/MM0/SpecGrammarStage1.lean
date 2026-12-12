@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.MM0.SpecCorrespondence
-import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
+module
+
+public import Mettapedia.GSLT.Readers.MM0.SpecCorrespondence
+public import Mettapedia.Languages.MM0.RuleModuleSpecSoundness
 
 /-!
 # Stage 0/1 Declarative `.mm0` Grammar, Lexer Determinism, and Unambiguity (Phase D.1)
@@ -42,6 +44,9 @@ modifying any existing reader or soundness file:
 
 5. **Positive and negative controls** (`by decide` / `by decide +kernel`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -3606,7 +3611,7 @@ theorem stage1Reads_unique {bs : List UInt8} {s1 s2 : List RawStmt}
 
 /-! ## Section 6: Positive and Negative Controls -/
 
-private def strBytes (s : String) : List UInt8 :=
+def strBytes (s : String) : List UInt8 :=
   s.toUTF8.toList
 
 /-- Positive control 1: `provable sort wff;` with valid UTF-8 comment `-- café ⊢` and

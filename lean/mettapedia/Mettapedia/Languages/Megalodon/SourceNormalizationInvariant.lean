@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.SourceScopeRemoval
+module
+
+public import Mettapedia.Languages.Megalodon.SourceScopeRemoval
 
 /-! # Scope preservation through the actual beta/eta normalization passes -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

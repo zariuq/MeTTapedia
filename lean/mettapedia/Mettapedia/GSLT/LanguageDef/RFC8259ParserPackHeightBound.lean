@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackHeightPotential
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackHeightPotential
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
 
 /-!
 # A complete derivation-height bound for the RFC 8259 ParserPack plan
@@ -11,6 +13,8 @@ budget pays for the recursive whitespace, string, digit, member, element,
 object, and array structure.  The resulting bound makes the independent
 ParserPack reference enumerator exhaustive for every RFC 8259 input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,7 +130,7 @@ def rfc8259RootCertificateCatalogue (input : List Nat) :
 
 /-! ## Mutation control -/
 
-private def zeroWidthCycleProduction : CompiledStructuralProduction := {
+protected def zeroWidthCycleProduction : CompiledStructuralProduction := {
   label := "json:invented-zero-width-cycle"
   resultSort := "JsonText"
   items := [.nonterminal "JsonText"]
@@ -138,11 +142,13 @@ private def zeroWidthCycleProduction : CompiledStructuralProduction := {
     syntaxPattern := []
   }
 }
+open Mettapedia.GSLT.LanguageDef.RFC8259ParserPackHeightBound (zeroWidthCycleProduction)
 
-private def zeroWidthCycleMutation : CompiledParserPackPlan :=
+protected def zeroWidthCycleMutation : CompiledParserPackPlan :=
   { rfc8259ParserPackPlan with
     structural := zeroWidthCycleProduction ::
       rfc8259ParserPackPlan.structural }
+open Mettapedia.GSLT.LanguageDef.RFC8259ParserPackHeightBound (zeroWidthCycleMutation)
 
 /-- Adding an unproductive recursive source row invalidates the certificate;
 the large numeric budget cannot hide the semantic mutation. -/

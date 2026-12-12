@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionNames
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
-import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionNames
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionPresentationProofs
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
+public import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
 
 /-!
 # Recursive matches enter the shared typed premise continuation
@@ -12,6 +14,9 @@ witness. It is a producer handoff, not a checker for arbitrary external
 receipts: its validity follows from the retained matcher's published-receipt
 theorem. Typing and premise evaluation belong to the existing continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,14 +32,15 @@ Inputs are compared in the declared bag/set theory. The repeated-capture
 comparison remains a separate explicit policy. This definition alone does
 not select a native execution profile or discharge its coverage obligation. -/
 def matchingInterpretation (compare : EquationalScopedMatching.Comparison) :
-    MatchingInterpretation EquationalScopedReceipts.Event where
-  Input := fun request => ∃ value,
-    instantiateAt? request.rule request.spec request.ambient request.site request.path
-      request.depth request.initial request.schema = some value ∧ Same value request.target
-  Matches := fun request trace final => EquationalScopedReceipts.Matches compare
-    request.rule request.spec request.ambient request.site request.path request.depth
-    request.initial request.schema request.target trace final
-  extension := fun matched => matched.extends
+    MatchingInterpretation EquationalScopedReceipts.Event :=
+  .ofUntyped
+    (fun request => ∃ value,
+      instantiateAt? request.rule request.spec request.ambient request.site request.path
+        request.depth request.initial request.schema = some value ∧ Same value request.target)
+    (fun request trace final => EquationalScopedReceipts.Matches compare
+      request.rule request.spec request.ambient request.site request.path request.depth
+      request.initial request.schema request.target trace final)
+    (fun matched => matched.extends)
 
 /-- The authored occurrence and incoming captures stay fixed. Collection
 normalization applies to the object passed to the matcher. -/
@@ -45,10 +51,10 @@ def canonicalRequest (request : RecursiveCollectionMachine.Request) :
 /-- Collection-aware inputs and canonical matcher targets share one premise
 interpretation. Incoming assignments are retained, not silently rewritten. -/
 def canonicalMatchingInterpretation : MatchingInterpretation EquationalScopedReceipts.Event where
-  Input := (matchingInterpretation literalBodyComparison).Input
-  Matches := fun request =>
-    (matchingInterpretation literalBodyComparison).Matches (canonicalRequest request)
-  extension := fun matched => matched.extends
+  InputAt := (matchingInterpretation literalBodyComparison).InputAt
+  MatchesAt := fun request trace final scope =>
+    (matchingInterpretation literalBodyComparison).MatchesAt (canonicalRequest request) trace final scope
+  extensionAt := fun matched => matched.extends
 
 /-- The existing allocation machine supplies the retained matching service
 used by all query, root and child-target frames. Its source interpretation
@@ -60,31 +66,31 @@ def canonicalMatchingExecution : MatchingExecution where
   Answer := RecursiveCollectionMachine.Answer
   assignment := RecursiveCollectionMachine.Answer.assignment
   trace := RecursiveCollectionMachine.Answer.trace
-  start := fun request =>
+  start := fun request _ =>
     let canonical := canonicalRequest request
     (canonical, RecursiveCollectionMachine.start canonical)
-  tick := fun _ state => (state.1, RecursiveCollectionMachine.tick state.1 state.2)
+  tick := fun _ state _ => (state.1, RecursiveCollectionMachine.tick state.1 state.2)
   answers := fun state => state.2.answers
   complete := fun state => RecursiveCollectionMachine.complete state.2
-  Reachable := fun request state => ∃ fuel,
+  Reachable := fun request state _ => ∃ fuel,
     state = (canonicalRequest request,
       RecursiveCollectionMachine.run (canonicalRequest request) fuel
         (RecursiveCollectionMachine.start (canonicalRequest request)))
-  start_reachable := fun _ => ⟨0, rfl⟩
+  start_reachable := fun _ _ => ⟨0, rfl⟩
   tick_reachable := by
-    intro request state reached
+    intro request state _scope reached
     obtain ⟨fuel, rfl⟩ := reached
     exact ⟨fuel + 1, by rw [RecursiveCollectionMachine.run_add]; rfl⟩
   answers_sound := by
-    intro request state reached answer member
+    intro request state _scope reached answer member
     obtain ⟨fuel, rfl⟩ := reached
     exact RecursiveCollectionMachine.published_trace_valid (canonicalRequest request) fuel member
-  acceptsInput := fun request actual => canon actual == canon request.target
+  acceptsInput := fun request actual _ => canon actual == canon request.target
   input_sound := fun read same => ⟨_, read, beq_iff_eq.mp same⟩
   input_complete := fun ⟨actual, read, same⟩ => ⟨actual, read, beq_iff_eq.mpr same⟩
 
 theorem canonical_preservesFreeNames : canonicalMatchingExecution.PreservesFreeNames := by
-  intro request trace final matched footprint before target
+  intro request trace final _scope matched footprint before target
   obtain ⟨presented, same, ordinary⟩ :=
     EquationalScopedMatching.meaning_has_ordinary_presentation matched.meaning
   apply GeneralScopedMatch.matched_free_within ordinary footprint before
@@ -97,11 +103,11 @@ theorem canonical_preservesFreeNames : canonicalMatchingExecution.PreservesFreeN
 
 #print axioms canonical_preservesFreeNames
 
-private def canonicalReference (request : RecursiveCollectionMachine.Request) : List RecursiveCollectionMachine.Answer :=
+def canonicalReference (request : RecursiveCollectionMachine.Request) : List RecursiveCollectionMachine.Answer :=
   let q := canonicalRequest request
   RecursiveCollectionMachine.referenceAt q.rule q.spec q.ambient q.site q.path q.depth q.initial q.schema q.target
 
-private def canonicalUnread (request : RecursiveCollectionMachine.Request)
+def canonicalUnread (request : RecursiveCollectionMachine.Request)
     (state : RecursiveCollectionMachine.Request × RecursiveCollectionMachine.State) (cursor : Nat) (answer : RecursiveCollectionMachine.Answer) : Prop :=
   answer ∈ state.2.answers.drop cursor ∨
     answer ∈ (canonicalReference request).drop state.2.answers.length
@@ -128,9 +134,9 @@ private theorem canonical_unread_at_cursor {request : RecursiveCollectionMachine
 
 /-- Recursive collection allocation retains the same complete cursor contract. -/
 def canonicalCursorLaws : MatchingExecution.CursorLaws canonicalMatchingExecution where
-  Unread := canonicalUnread
+  Unread := fun request state cursor answer _ => canonicalUnread request state cursor answer
   start := by
-    intro request answer
+    intro request answer _scope
     change RecursiveCollectionMachine.Answer at answer
     change (answer ∈ ([] : List RecursiveCollectionMachine.Answer) ∨ answer ∈ canonicalReference request) ↔
       EquationalScopedReceipts.Matches ScopedRuleMatching.literalBodyComparison
@@ -141,7 +147,7 @@ def canonicalCursorLaws : MatchingExecution.CursorLaws canonicalMatchingExecutio
     simp only [List.not_mem_nil, false_or]
     exact RecursiveCollectionMachine.referenceAt_exact
   split := by
-    intro request state cursor answer
+    intro request state cursor answer _scope
     change RecursiveCollectionMachine.Request × RecursiveCollectionMachine.State at state
     change RecursiveCollectionMachine.Answer at answer
     change (answer ∈ state.2.answers.drop cursor ∨ answer ∈ (canonicalReference request).drop state.2.answers.length) ↔
@@ -150,16 +156,19 @@ def canonicalCursorLaws : MatchingExecution.CursorLaws canonicalMatchingExecutio
     rw [GeneralScopedMatchMachine.mem_drop_cursor_iff]
     exact or_assoc
   tick := by
-    intro request state cursor answer reached bounded _missing
+    intro request state cursor answer _scope reached bounded _missing
     change RecursiveCollectionMachine.Request × RecursiveCollectionMachine.State at state
     change RecursiveCollectionMachine.Answer at answer
+    change canonicalMatchingExecution.Reachable request state at reached
+    change canonicalUnread request (canonicalMatchingExecution.tick request state) cursor answer ↔
+      canonicalUnread request state cursor answer
     have grows := RecursiveCollectionMachine.tick_answers_prefix state.1 state.2
     have nextBounded : cursor ≤ (canonicalMatchingExecution.answers
         (canonicalMatchingExecution.tick request state)).length := bounded.trans grows.length_le
     rw [canonical_unread_at_cursor (canonicalMatchingExecution.tick_reachable reached) nextBounded,
       canonical_unread_at_cursor reached bounded]
   complete := by
-    intro request state cursor answer reached finished
+    intro request state cursor answer _scope reached finished
     change RecursiveCollectionMachine.Request × RecursiveCollectionMachine.State at state
     change RecursiveCollectionMachine.Answer at answer
     obtain ⟨fuel, rfl⟩ := reached
@@ -177,17 +186,17 @@ def canonicalCursorLaws : MatchingExecution.CursorLaws canonicalMatchingExecutio
       exact List.drop_length
     rw [remaining]
     simp only [List.not_mem_nil, or_false]
-  answers_prefix := fun _ state => RecursiveCollectionMachine.tick_answers_prefix state.1 state.2
+  answers_prefix := fun _ state _ => RecursiveCollectionMachine.tick_answers_prefix state.1 state.2
 
 
 /-- The cached request measures the same agenda advanced by the canonical
 service, including at every resumed state. -/
 def canonicalCursorCost : MatchingExecution.CursorCost canonicalMatchingExecution where
-  debt := fun _ state cursor =>
+  debt := fun _ state cursor _ =>
     (state.2.answers.length - cursor) +
       2 * RecursiveCollectionMachine.agendaCost state.1 state.2.agenda
   consume := by
-    intro request state cursor answer _reached published
+    intro request state cursor answer _scope _reached published
     change state.2.answers[cursor]? = some answer at published
     have within := (List.getElem?_eq_some_iff.mp published).1
     change state.2.answers.length - (cursor + 1) +
@@ -196,7 +205,7 @@ def canonicalCursorCost : MatchingExecution.CursorCost canonicalMatchingExecutio
         2 * RecursiveCollectionMachine.agendaCost state.1 state.2.agenda
     omega
   tick := by
-    intro request state cursor _reached missing pending
+    intro request state cursor _scope _reached missing pending
     change state.2.answers[cursor]? = none at missing
     change RecursiveCollectionMachine.complete state.2 = false at pending
     have consumed := List.getElem?_eq_none_iff.mp missing
@@ -211,13 +220,8 @@ def canonicalCursorCost : MatchingExecution.CursorCost canonicalMatchingExecutio
 
 /-- Recursive allocation answers retain both the semantic assignment and
 the complete collection trace in the actual record representation. -/
-theorem canonical_answer_representation (request : GeneralScopedMatchMachine.Request)
-    (trace : List EquationalScopedReceipts.Event) (final : Assignment)
-    (_matched : canonicalMatchingExecution.meaning.Matches request trace final) :
-    ∃ answer : canonicalMatchingExecution.Answer,
-      canonicalMatchingExecution.trace answer = trace ∧
-      canonicalMatchingExecution.assignment answer = final :=
-  ⟨⟨final, trace⟩, rfl, rfl⟩
+theorem canonical_answer_representation : canonicalMatchingExecution.RepresentsMatches :=
+  fun _ trace final _ _ => ⟨⟨final, trace⟩, rfl, rfl⟩
 
 /-- Equivalent target presentations give exactly the same retained matcher
 request, including its authored site and unchanged incoming assignment. -/
@@ -395,13 +399,13 @@ open Syntax ScopedRuleMatching CanonicalCompare CanonicalCompare.AllNameSupport
 
 theorem MatchingExecution.canonical_preservesNames :
     RecursiveCollectionHandoff.canonicalMatchingExecution.PreservesNames := by
-  intro request trace final matched table before target
+  intro request trace final _scope matched table before target
   obtain ⟨presented, same, ordinary⟩ := EquationalScopedMatching.meaning_has_ordinary_presentation matched.meaning
   exact matched_covered before (same_covered same (canon_covered target)) ordinary
 
 theorem canonical_state_covered {table : List String} {request : GeneralScopedMatchMachine.Request}
-    {state : RecursiveCollectionHandoff.canonicalMatchingExecution.State}
-    (reachable : RecursiveCollectionHandoff.canonicalMatchingExecution.Reachable request state)
+    {state : RecursiveCollectionHandoff.canonicalMatchingExecution.State} {scope : Option MatchingScope}
+    (reachable : RecursiveCollectionHandoff.canonicalMatchingExecution.Reachable request state scope)
     (covered : Covered table request.target) : RecursiveCollectionMachine.StateCovered table state.2 := by
   obtain ⟨fuel, rfl⟩ := reachable
   exact RecursiveCollectionMachine.run_covered _ _ _

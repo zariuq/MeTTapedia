@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.TemplateInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.TemplateInstantiation
 
 /-!
 # Matching and instantiating on shared terms
@@ -16,6 +18,8 @@ import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Te
 Example (`MatchControls`): `(app $f $f)` matches `(app t t)` for a stored `t` by comparing two
 references, and fails on `(app t u)` for `t ≠ u`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -114,8 +118,8 @@ theorem matchR_spec : ∀ (p : TreePat Head V) (St : Store Head) (σ : Subst V R
           · split_ifs at h with e
             · cases h; exact hσ
           · by_cases e : u = r
-            · rw [if_pos e, if_pos (by rw [e])]; rfl
-            · rw [if_neg e, if_neg (fun e' => e ((unfold_eq_iff canon hu hr).mp e'))]; rfl
+            · rw [ite_eq_left e, ite_eq_left (by rw [e])]; rfl
+            · rw [ite_eq_right e, ite_eq_right (fun e' => e ((unfold_eq_iff canon hu hr).mp e'))]; rfl
       | none =>
           have tv : unfoldSubst St σ v = none := by simp [unfoldSubst, hv]
           simp only [matchT, tv]
@@ -161,9 +165,9 @@ theorem matchR_spec : ∀ (p : TreePat Head V) (St : Store Head) (σ : Subst V R
           rw [red]
           dsimp only
           by_cases e : head = head'
-          · rw [if_pos e, if_pos e]
+          · rw [ite_eq_left e, ite_eq_left e]
             exact matchFieldsR_spec ps St σ fs canon hσ kids
-          · rw [if_neg e, if_neg e]
+          · rw [ite_eq_right e, ite_eq_right e]
             exact ⟨fun τ h => (by cases h), rfl⟩
 
 theorem matchFieldsR_spec : ∀ (ps : TreePatFields Head V) (St : Store Head) (σ : Subst V Ref)
@@ -175,7 +179,7 @@ theorem matchFieldsR_spec : ∀ (ps : TreePatFields Head V) (St : Store Head) (�
   | .cons d p ps, St, σ, (d', r) :: rest, canon, hσ, kids => by
       simp only [matchFieldsR, fieldsOfRefs, matchFieldsT]
       by_cases e : d = d'
-      · rw [if_pos e, if_pos e]
+      · rw [ite_eq_left e, ite_eq_left e]
         have hr : CanonRef St r := kids (d', r) (by simp)
         obtain ⟨hres1, eq1⟩ := matchR_spec p St σ r canon hσ hr
         cases h1 : matchR p St σ r with
@@ -190,7 +194,7 @@ theorem matchFieldsR_spec : ∀ (ps : TreePatFields Head V) (St : Store Head) (�
             rw [← eq1, Option.bind_some, Option.bind_some]
             exact matchFieldsR_spec ps St σ' rest canon (hres1 σ' rfl)
               fun x m => kids x (by simp [m])
-      · rw [if_neg e, if_neg e]
+      · rw [ite_eq_right e, ite_eq_right e]
         exact ⟨fun τ h => (by cases h), rfl⟩
   | .nil, St, σ, _ :: _, canon, _, _ => by
       simp only [matchFieldsR, fieldsOfRefs, matchFieldsT]

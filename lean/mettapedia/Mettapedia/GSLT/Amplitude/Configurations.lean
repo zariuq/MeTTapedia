@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Amplitude.Completion
-import Mettapedia.GSLT.Amplitude.GradedDenotation
+module
+
+public import Mettapedia.GSLT.Amplitude.Completion
+public import Mettapedia.GSLT.Amplitude.GradedDenotation
+
+@[expose] public section
 
 /-!
 # Configurations, their candidates, and their columns
@@ -313,3 +317,5 @@ theorem column_eq_prod [DecidableEq Atom] {C : Type*} [Fintype C] [DecidableEq C
 end Site
 
 end Mettapedia.GSLT.Amplitude
+
+end

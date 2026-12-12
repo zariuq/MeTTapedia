@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
 
 /-!
 # Support-gated PLN feedback dynamics
@@ -9,6 +11,9 @@ This module states that distinction explicitly and proves the resulting
 bootstrap fixed point.  It also proves that an authored positive exploration
 grade breaks the fixed point.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceFeedbackDynamics
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.ProfileIndexedInterpretationFragments
-import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculusDependencies
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedInterpretationFragments
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculusDependencies
 
 /-!
 # Deductions, expansion and evidence controls on the constructed profiles
@@ -10,6 +12,9 @@ cut protects a universal binder. Duplicate assumptions have the same
 formula but different evidence origins, and a derived-rule extension
 cannot make Foundation or excluded middle derivable in the common profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

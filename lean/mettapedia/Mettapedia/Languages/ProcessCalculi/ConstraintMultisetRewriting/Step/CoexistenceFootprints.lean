@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
 
 /-!
 # Exact resource conditions for framing
@@ -8,6 +10,8 @@ requires freshness against the context and the actual query checks. To leave
 the context unchanged, consumption must also avoid its identities. Read/read
 overlap is unrestricted by these conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenseWorld
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenseWorld
 
 /-!
 # One canonical private read is the existing nonbinding positive-presence ask
@@ -8,6 +10,9 @@ unrelated public/theorem frame. Presence is the core's existing count-one
 guard. Its entailment does not extend the equation store or choose another
 administrative witness. Duplicated private rows remain outside this contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

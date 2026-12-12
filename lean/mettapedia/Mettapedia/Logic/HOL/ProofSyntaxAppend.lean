@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Occurrence transports for appended assumption contexts
@@ -23,6 +25,8 @@ latter compiles, but discharging its side conditions by `simp` drags
 These are what `ProofSyntax.mono` needs in order to replace the membership-based
 weakening of `ProvenanceSemiringReadout.DerivationTree`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

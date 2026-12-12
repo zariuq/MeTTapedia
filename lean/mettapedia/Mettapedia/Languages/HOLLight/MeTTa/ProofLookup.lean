@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Lookup
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Lookup
 
 /-!
 # Lookup in the authored HOL proof cache
@@ -8,6 +10,9 @@ Only its cache is consulted, through the already proved finite-table helper.
 First-match order is retained. Looking up a stored value does not establish
 that its insertion was authorized; admission is a separate execution law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

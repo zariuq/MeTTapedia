@@ -1,10 +1,15 @@
-import Mettapedia.Languages.HOLLight.EmittedCertificateInsertion
-import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
+module
+
+public import Mettapedia.Languages.HOLLight.EmittedCertificateInsertion
+public import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
 /-!
 # Original certificate parsing through physical instructions
 
 The physical table projects the original receipt list and selected root, then runs the original chronological insertion table. Exact completion includes the original halted configuration and clock.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

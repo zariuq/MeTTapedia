@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.CursorPathObservation
-import Mettapedia.Machines.Cursor.Transfer
+module
+
+public import Mettapedia.Languages.MeTTa.CursorPathObservation
+public import Mettapedia.Machines.Cursor.Transfer
+
+@[expose] public section
 
 /-!
 # Adaptive cursor clients over MeTTa term views
@@ -91,3 +95,5 @@ example : (paths outOpen).step (base := ()) (index := ())
     ⟨.found (.integer 42), .integer 42⟩ := rfl
 
 end Mettapedia.Languages.MeTTa.TermViewCursorProtocol
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.PropositionalConnectionSearch
+module
+
+public import Mettapedia.Logic.LP.PropositionalConnectionSearch
 
 /-!
 # Propositional connection tableau proof objects, search and collection
@@ -8,6 +10,8 @@ extension proof-step format is unchanged. Operational correspondence is
 separate from the independent Boolean semantic theorem
 `checkProof_unsatisfiable` imported from the checked replay core.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

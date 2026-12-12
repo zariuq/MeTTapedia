@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
 
 /-!
 # Agreement within an execution scope
@@ -23,6 +25,8 @@ term read in the extensional model is that normal form.
 * *Dependencies* (`Controls`): `double` written once over two scopes that define `add`
   differently has different meanings; a result about `double` is a result about its scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

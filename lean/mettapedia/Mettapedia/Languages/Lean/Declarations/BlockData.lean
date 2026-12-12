@@ -1,6 +1,14 @@
-import Mettapedia.Languages.Lean.Declarations.BlockProfile
-import Mettapedia.Languages.Lean.Declarations.GuardData
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+module
+
+public import Mettapedia.Languages.Lean.Declarations.BlockProfile
+public import Mettapedia.Languages.Lean.Declarations.GuardData
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+
+public meta import Mettapedia.Languages.Lean.Declarations.BlockProfile
+public meta import Mettapedia.Languages.Lean.Declarations.GuardData
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+
+public meta section
 
 /-!
 # Tagged constructor inventories as MeTTa data

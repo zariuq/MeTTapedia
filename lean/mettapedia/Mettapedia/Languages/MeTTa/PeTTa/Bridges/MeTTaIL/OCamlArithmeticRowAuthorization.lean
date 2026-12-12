@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticAdequacy
 
 /-! Every completed encoded arithmetic answer authorizes exactly the
 source row inserted into the shared primitive cache.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

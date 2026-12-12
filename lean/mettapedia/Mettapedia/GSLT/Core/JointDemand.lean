@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.DemandExecution
-import Mettapedia.Algorithms.CertifiedFiniteChoice
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.GSLT.Core.DemandExecution
+public import Mettapedia.Algorithms.CertifiedFiniteChoice
+public import Mathlib.Data.List.Sublists
 
 /-!
 # Complete joint selection from an observed occurrence stream
@@ -14,6 +16,8 @@ witness collection.  Fair enumeration then eventually exposes every finite
 reachable collection, including collections whose members have equal values
 but distinct occurrence identities.  No greedy commitment is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

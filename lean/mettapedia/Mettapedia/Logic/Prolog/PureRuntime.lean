@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Prolog.Syntax
-import Mettapedia.Logic.LP.RuntimeQuery
+module
+
+public import Mettapedia.Logic.Prolog.Syntax
+public import Mettapedia.Logic.LP.RuntimeQuery
 
 /-!
 # Pure Prolog sessions on the canonical LP runtime
@@ -12,6 +14,9 @@ Control-bearing syntax is rejected explicitly.  In particular, `cut` is not
 encoded as a distinguished predicate symbol, so an ordinary source predicate
 can never be mislabeled as control by this boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.PureRuntime
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.Identifiability
-import Mettapedia.GSLT.Causality.WeightedObservers
+module
+
+public import Mettapedia.GSLT.Causality.Identifiability
+public import Mettapedia.GSLT.Causality.WeightedObservers
 
 /-!
 # Weighted response types: probabilities of causation on the causal ladder
@@ -76,6 +78,8 @@ the response types, from the real-valued Fréchet bounds of the measure layer
 **Axioms.**  The probabilities are real numbers on the simplex `Prob`; the
 event masses use classical indicators.  Constructivity is not claimed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

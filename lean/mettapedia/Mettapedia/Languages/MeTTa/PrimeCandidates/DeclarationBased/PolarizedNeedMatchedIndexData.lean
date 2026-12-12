@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MatchedIndexJudgment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchedIndexJudgment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceService
 
 /-!
 # Raw selected-match requests and independently checked dependent receipts
@@ -14,6 +16,9 @@ The wire representation reuses the existing exact Pattern/list codecs.
 This boundary does not add native Fin syntax or a general dependent checker.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

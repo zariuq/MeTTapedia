@@ -1,5 +1,13 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupHitProbeCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupHitProbeCanary
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

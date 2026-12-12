@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.CurriedExistentialProofs
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.CurriedExistentialProofs
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Opening an actual retained existential field query
@@ -9,6 +11,8 @@ for a continuation. The continuation's goal is independent of that witness.
 This is an explicit proof program using existential elimination, not a
 witness-selection operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

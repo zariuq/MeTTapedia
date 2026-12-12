@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPublicObservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPrefixControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPublicObservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPrefixControls
 
 /-!
 # Controls for public observations and actual initialization
@@ -10,6 +12,9 @@ name. The administrative theorem supplies an authored four-step execution
 exposing the output. An invalid private-owner alias demonstrates why output
 reflection needs the concrete namespace invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

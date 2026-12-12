@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.StructuralEvaluationTransport
+module
+
+public import Mettapedia.GSLT.Control.StructuralEvaluationTransport
 
 /-! # Deciding term alignment for an executable field permutation -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues.Layout
 variable {V : TermView} [DecidableEq V.Con] [DecidableEq V.Term]

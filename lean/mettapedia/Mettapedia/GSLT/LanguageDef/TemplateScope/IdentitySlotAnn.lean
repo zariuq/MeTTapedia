@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRelation
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
-import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotePatternEmbed
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRelation
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotePatternEmbed
 
 /-!
 # Template scope: the slot model and the identity model, statically related
@@ -31,6 +33,8 @@ names of pending activations are distinct.
 * The resolution environment and the owners a scope writes are scope owners:
   not a binder of code, and not a free parameter of code.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

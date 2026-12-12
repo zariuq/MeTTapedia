@@ -1,5 +1,7 @@
-import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+module
+
+public import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
 
 /-!
 # No continued structure on the history theory has an effective section
@@ -23,6 +25,9 @@ Two facts connect the continued section to the equivalence already analysed.
 The statement is about continued theories whose underlying iGSLT is the
 history theory itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
 
 /-!
 # Ordinary readback of first-order scoped assignments
@@ -9,6 +11,9 @@ rule's root context, dependency-free captures read back as their original
 bodies. The reconstruction law concerns the independent scoped matching
 judgment and ordinary substitution, independently of either enumerator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

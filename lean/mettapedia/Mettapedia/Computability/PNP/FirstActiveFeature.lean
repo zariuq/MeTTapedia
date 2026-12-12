@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.BitVec
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.Fin
+module
+
+public import Mettapedia.Computability.PNP.BitVec
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Fin
 
 /-!
 # First-active feature lemmas
@@ -11,6 +13,8 @@ Generic facts about the first active Boolean feature in a fixed finite order.
 These lemmas are shared by exact-ZAB and shared-affine decision-list
 obstructions, so they live below those route-specific modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

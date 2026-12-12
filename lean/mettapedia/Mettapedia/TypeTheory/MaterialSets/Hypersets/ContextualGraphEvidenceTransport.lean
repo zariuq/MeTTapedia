@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMatchingFinality
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMatchingFinality
 
 /-!
 # Explicit context restriction of full matching evidence
@@ -8,6 +10,8 @@ complete continuation evidence. Its unfolding equation uses the constructed
 indexed matching finality equations.
 These operations concern proof-relevant graph strategies, not native Id.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

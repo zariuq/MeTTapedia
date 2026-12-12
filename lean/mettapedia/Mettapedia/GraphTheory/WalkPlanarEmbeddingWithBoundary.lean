@@ -1,6 +1,10 @@
-import Mettapedia.GraphTheory.OrderedPlanarEmbeddingWithBoundary
-import Mathlib.Combinatorics.SimpleGraph.Paths
-import Mathlib.Combinatorics.SimpleGraph.Walks.Traversal
+module
+
+public import Mettapedia.GraphTheory.OrderedPlanarEmbeddingWithBoundary
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Traversal
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory
 
@@ -21,8 +25,9 @@ namespace PlaneEmbeddingWithBoundary.FaceBoundaryClosedWalk
 
 variable {G : SimpleGraph V} {emb : PlaneEmbeddingWithBoundary G} {f : {f // f ∈ emb.faces}}
 
-private def boundaryDartEdge (d : G.Dart) : G.edgeSet :=
+protected def boundaryDartEdge (d : G.Dart) : G.edgeSet :=
   ⟨d.edge, d.edge_mem⟩
+open Mettapedia.GraphTheory.PlaneEmbeddingWithBoundary.FaceBoundaryClosedWalk (boundaryDartEdge)
 
 /-- The actual ordered boundary-edge list induced by the facial walk. -/
 def boundaryEdgeRun (data : PlaneEmbeddingWithBoundary.FaceBoundaryClosedWalk emb f) : List G.edgeSet :=
@@ -172,7 +177,8 @@ theorem boundaryVertexRun_incident_here
   | cons d ds ih =>
       refine .cons ?_ ih
       change d.snd ∈ d.edge
-      simpa [SimpleGraph.Dart.edge] using Sym2.mem_mk_right d.fst d.snd
+      rw [← SimpleGraph.Dart.sym2Mk_fst_snd]
+      exact Sym2.mem_mk_right d.fst d.snd
 
 private theorem boundaryDartRun_closed
     (data : PlaneEmbeddingWithBoundary.FaceBoundaryClosedWalk emb f) :
@@ -213,8 +219,8 @@ private theorem forall₂_snd_mem_boundaryDartEdge_of_forall₂_dartAdj
       change d₁.snd ∈ d₂.edge
       have hfst : d₁.snd = d₂.fst := by
         simpa [SimpleGraph.DartAdj] using hAdj
-      rw [hfst]
-      simpa [SimpleGraph.Dart.edge] using Sym2.mem_mk_left d₂.fst d₂.snd
+      rw [hfst, ← SimpleGraph.Dart.sym2Mk_fst_snd]
+      exact Sym2.mem_mk_left d₂.fst d₂.snd
 
 omit [DecidableEq V] in
 private theorem forall₂_dart_snd_mem_next_boundaryDartEdge_rotate
@@ -280,7 +286,7 @@ private theorem walk_supportTail_forall₂_edges
       by
         have hmem : v ∈ s(u, v) := by
           simp [Sym2.mem_iff]
-        rw [SimpleGraph.Walk.support_cons, List.tail_cons, SimpleGraph.Walk.edges_cons, p.support_eq_cons]
+        rw [SimpleGraph.Walk.support_cons, List.tail_cons, SimpleGraph.Walk.edges_cons, ← p.cons_tail_support]
         exact
           @List.Forall₂.cons V (Sym2 V) (fun (x : V) (e : Sym2 V) => x ∈ e)
             v (s(u, v)) p.support.tail p.edges hmem (walk_supportTail_forall₂_edges p)
@@ -309,10 +315,12 @@ private theorem boundaryAdj_of_darts
     have hAdj' := hAdj
     simp [hdd', SimpleGraph.DartAdj] at hAdj'
   · change d.snd ∈ d.edge
-    simpa [SimpleGraph.Dart.edge] using Sym2.mem_mk_right d.fst d.snd
+    rw [← SimpleGraph.Dart.sym2Mk_fst_snd]
+    exact Sym2.mem_mk_right d.fst d.snd
   · change d.snd ∈ d'.edge
     have hAdj' : d.snd = d'.fst := by simpa [SimpleGraph.DartAdj] using hAdj
-    exact hAdj' ▸ (by simpa [SimpleGraph.Dart.edge] using Sym2.mem_mk_left d'.fst d'.snd)
+    rw [hAdj', ← SimpleGraph.Dart.sym2Mk_fst_snd]
+    exact Sym2.mem_mk_left d'.fst d'.snd
 
 theorem boundaryEdgeRun_chain
     (data : PlaneEmbeddingWithBoundary.FaceBoundaryClosedWalk emb f) :

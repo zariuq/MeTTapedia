@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarListSyntax
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedUnicodeScalarExecution
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderExecution
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedDiagnosticsAppendExecution
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDepthMonotonicity
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarListSyntax
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedUnicodeScalarExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedDiagnosticsAppendExecution
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDepthMonotonicity
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
 
 /-!
 # Execution of the actual recursive scalar-list caller
@@ -18,6 +22,9 @@ opaque origin data. The equation inventory is fixed; imports are not executed.
 The result does not cover every structurally typed input spelling, machine
 integer representation, effectful context, or changing runtime inventory.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarListExecution
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSpectrum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSpectrum
 
 /-!
 # The race pair inside the step
@@ -28,6 +30,8 @@ occurrences alone (`Ground.valid_iff`).
 * **Rung one is blind** (`rung_one_blind`, `traces_and_bags_do_not_decide`): equal traces and equal
   answer bags at every budget do not determine the bisimulation class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

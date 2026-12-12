@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
-import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
-import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
-import Mettapedia.Computability.PNP.ConditioningObstructionAnyRecoding
-import Mettapedia.Computability.PNP.ConditioningObstructionBoolPair
+module
+
+public import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
+public import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
+public import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
+public import Mettapedia.Computability.PNP.ConditioningObstructionAnyRecoding
+public import Mettapedia.Computability.PNP.ConditioningObstructionBoolPair
 
 /-!
 # P vs NP crux: approximate decorrelation has a finite-count lower bound
@@ -21,6 +23,8 @@ backward defect.  Any approximate replacement must therefore bound this
 explicit product; it cannot repair the conditioning step by renaming exact
 independence as approximate independence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

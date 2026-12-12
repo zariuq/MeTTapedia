@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StoppingMonitorCategory
-import Mettapedia.GSLT.Core.InevitableObservation
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitorCategory
+public import Mettapedia.GSLT.Core.InevitableObservation
 
 /-! # Transport of stopping queries along exact operational translations
 
@@ -8,6 +10,9 @@ monitor homomorphism must agree on what is observed. These laws suffice
 for instrumentation, cutting and unrestricted must-reachability to travel
 through the translation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StoppingMonitor
 

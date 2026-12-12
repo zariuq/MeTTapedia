@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contexts.ContextTheory
+module
+
+public import Mettapedia.GSLT.Contexts.ContextTheory
 
 /-!
 # Hennessy–Milner for context-labelled transitions
@@ -14,6 +16,8 @@ formula at the observer's result interface.
   unmatched is told apart by the observer's possibility of the conjunction of formulas that separate its result from
   each representative result of the other side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

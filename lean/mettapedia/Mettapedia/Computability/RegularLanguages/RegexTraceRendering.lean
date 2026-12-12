@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexIteration
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexIteration
 
 /-!
 # Splitting and replacement from one ordered match trace
@@ -12,6 +14,9 @@ Replacement insertion is a callback on the original capture-bearing observation.
 No parsed replacement-template language is asserted here. The older
 `Replacement.lean` language-founded leftmost-longest observer is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -331,9 +336,9 @@ theorem replace_collect_exact (replacement : Observation → List α) (input : L
 
 namespace Controls
 
-private def observation (start stop : Nat) : Observation := ⟨⟨start, stop⟩, [], []⟩
+def observation (start stop : Nat) : Observation := ⟨⟨start, stop⟩, [], []⟩
 
-private def aStarOnBaaa : RegexIteration.Search 4 := fun position =>
+def aStarOnBaaa : RegexIteration.Search 4 := fun position =>
   if atStart : position = 0 then
     .found (observation 0 0) (by simp [observation, Span.Valid]) (by simp only [observation]; omega)
   else if beforeAs : position ≤ 1 then
@@ -342,7 +347,7 @@ private def aStarOnBaaa : RegexIteration.Search 4 := fun position =>
     .found (observation 4 4) (by simp [observation, Span.Valid]) (by simp only [observation]; omega)
   else .closed
 
-private def aStarTrace : List Observation := [observation 0 0, observation 1 4]
+def aStarTrace : List Observation := [observation 0 0, observation 1 4]
 
 theorem aStar_collection_uses_one_adjacency_rule :
     RegexIteration.collect 4 aStarOnBaaa 2 4 RegexIteration.initial =

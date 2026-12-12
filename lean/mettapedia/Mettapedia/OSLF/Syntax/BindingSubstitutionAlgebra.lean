@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingTerms
-import Mettapedia.OSLF.Syntax.TermClone
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingTerms
+public import Mettapedia.OSLF.Syntax.TermClone
 
 /-!
 # Typed semantic substitution and the established multisorted clone
@@ -15,6 +17,8 @@ semantic substitution to `termClone` pointwise rather than presenting a
 second unconnected clone calculus. Binding-operation compatibility and
 equation models are subsequent obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

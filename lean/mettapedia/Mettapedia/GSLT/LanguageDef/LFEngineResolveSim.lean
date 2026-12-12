@@ -15,7 +15,11 @@ fires prematurely — the analogue of `shv_lt_final`'s fixed-head guard.
 
 Integrity: 0 sorry / 0 native_decide; `#print axioms` clean.
 -/
-import Mettapedia.GSLT.LanguageDef.LFEngineShiftSim
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFEngineShiftSim
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFResolveSim
 

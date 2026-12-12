@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKernel
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKernel
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
 
 /-!
 # Three readings of a native type of the membership language
@@ -19,6 +21,9 @@ Positive example: the sets with at least three members include `3` (`three_runs`
 is not exact. Holding everywhere and being well founded are different native types with the same sets
 (`triangle_loses`), since every set is well founded (`wellFounded_everywhere`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

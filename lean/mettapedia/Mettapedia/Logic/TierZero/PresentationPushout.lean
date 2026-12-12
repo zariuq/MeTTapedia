@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.PresentationAmalgamation
+module
+
+public import Mettapedia.Logic.TierZero.PresentationAmalgamation
 
 /-!
 # Gluing tier-zero consequence presentations along an explicit interface
@@ -13,6 +15,8 @@ their common restriction, and does not require injectivity of the signature maps
 Consequences here are open judgments. Paths, rule witnesses, models of a
 particular object logic, and proof costs carry additional structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

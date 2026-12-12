@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpineRecursive
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputNativeAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeTraversalMemoized
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpineRecursive
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputNativeAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeTraversalMemoized
 
 /-!
 # Incremental-spine admission and independent-output publication
@@ -17,6 +19,8 @@ Semantic transparency transfers to the incremental relation. This does not
 identify the operation counts of eager rejection and an incremental row's
 possibly longer failing prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

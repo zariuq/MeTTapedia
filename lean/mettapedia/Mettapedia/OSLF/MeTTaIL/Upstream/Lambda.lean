@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public meta import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public meta import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public meta import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Upstream MeTTaIL's lambda calculus, as authored
@@ -20,6 +25,9 @@ Controls:
 - `LamCong`'s premise is a step under one `Term` binder;
 - every test is closed under its binders, and no free name is bound twice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,17 +107,17 @@ def Source.render : Source → String
   | .app function argument => s!"({function.render},{argument.render})"
 
 open Source in
-private def identity (x : String) : Source := lam x (var x)
+def identity (x : String) : Source := lam x (var x)
 
 open Source in
-private def church (n : Nat) : Source :=
+def church (n : Nat) : Source :=
   lam "f" (lam "x" ((List.replicate n ()).foldr (fun _ body => app (var "f") body) (var "x")))
 
 open Source in
-private def combK : Source := lam "x" (lam "y" (var "x"))
+def combK : Source := lam "x" (lam "y" (var "x"))
 
 open Source in
-private def combS : Source :=
+def combS : Source :=
   lam "x" (lam "y" (lam "z" (app (app (var "x") (var "z")) (app (var "y") (var "z")))))
 
 open Source in

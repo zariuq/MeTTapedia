@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
 
 /-! # Decidable recognition of ordinary evaluator guests -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -10,7 +15,7 @@ open GeneralFirstOrderProjection (FirstOrder checkFirstOrder checkFirstOrderArgu
 open Control.AuthoredEvaluation (Machine deriveModule)
 open LanguageDef.ModuleSource (ApplicationPolicy)
 
-private def declaredHead (l : LanguageDef) : Pattern → Bool
+def declaredHead (l : LanguageDef) : Pattern → Bool
   | .apply h _ => l.terms.any fun g => g.label == h
   | _ => false
 

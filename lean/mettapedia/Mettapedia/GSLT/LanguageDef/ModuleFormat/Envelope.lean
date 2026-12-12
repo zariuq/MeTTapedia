@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Value
 
 /-!
 # The public `module/1` envelope
@@ -9,6 +12,8 @@ whole. Language admission, execution, cryptographic trust and host resource
 admission are separate from this envelope's name/reference/schema checks.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat
@@ -16,24 +21,32 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat
 structure Dependency where
   reference : ModuleRef
   commitment : List UInt8
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+
+derive_exposed_repr Dependency
 
 structure Export where
   name : String
   spec : Value
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+
+derive_exposed_repr Export
 
 structure RawModule where
   name : String
   dependencies : List Dependency
   exports : List Export
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+
+derive_exposed_repr RawModule
 
 /-- Envelope collection limits are explicit policy, separate from the schema. -/
 structure Limits where
   dependencies : Nat
   exports : Nat
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+
+derive_exposed_repr Limits
 
 /-- Collection admission in the pinned upstream envelope decoder. -/
 def upstreamLimits : Limits := ⟨256, 1024⟩

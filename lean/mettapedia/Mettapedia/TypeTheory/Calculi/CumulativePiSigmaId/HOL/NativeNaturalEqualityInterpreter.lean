@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityCode
 
 /-!
 # Certificate-directed contextual HOL equality interpretation
@@ -9,6 +11,9 @@ congruence. Type-only equality/subtyping adjustments retain the interpreted
 endpoints. The complete source checker and context checker run separately
 before the result is admitted. Other source rules remain outside this reader.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

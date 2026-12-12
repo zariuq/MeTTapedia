@@ -1,5 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2NormalAssertionFloatingAddressed
-import Mettapedia.Languages.Metamath.MM2NormalBodyMatchAddressed
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalAssertionFloatingAddressed
+import all Mettapedia.Languages.Metamath.MM2NormalAssertionFloatingAddressed
+public import Mettapedia.Languages.Metamath.MM2NormalBodyMatchAddressed
+import all Mettapedia.Languages.Metamath.MM2NormalBodyMatchAddressed
+import all Mathlib.Data.Finset.Defs
+import all Mettapedia.Languages.Metamath.MM2Transformation
+@[expose] public section
 
 /-!
 # Address-parametric essential-hypothesis execution
@@ -775,3 +782,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2NormalAssertionEssentialAddressed
+
+end

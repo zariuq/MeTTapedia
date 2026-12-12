@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # Ordered pattern witnesses
@@ -7,6 +9,9 @@ A match trace records the support atom selected at every pattern position
 and threads the substitution. Compatibility matching reads the trace's
 finite support. Multiple selections of one atom remain visible in the trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

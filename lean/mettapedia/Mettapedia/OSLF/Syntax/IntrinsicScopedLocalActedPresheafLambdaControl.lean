@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtensionFold
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtensionFold
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
 
 /-!
 # An authored binder-local Lambda firing in the presheaf extension
@@ -9,6 +11,9 @@ valuation. Its recursive input is an event between two functions of the
 lambda-bound variable. The transported constructor returns the model's
 original rule action, whose two endpoints remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

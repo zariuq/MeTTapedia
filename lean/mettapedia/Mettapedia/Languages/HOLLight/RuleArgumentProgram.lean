@@ -1,7 +1,11 @@
-import Mettapedia.Languages.HOLLight.RuleArgumentRendering
-import Mettapedia.Languages.HOLLight.ArgumentListProgram
-import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
-import Lean
+module
+
+public import Mettapedia.Languages.HOLLight.RuleArgumentRendering
+public import Mettapedia.Languages.HOLLight.ArgumentListProgram
+public import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+public import Lean
+
+@[expose] public section
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4096
@@ -79,7 +83,7 @@ elab "normalize_rule_program " expression:term : tactic => do
     goal.assign reduced
   replaceMainGoal []
 
-private theorem dispatchLift_eq (program : FinTM2) (statement : program.Stmt) :
+theorem dispatchLift_eq (program : FinTM2) (statement : program.Stmt) :
     StackMachineComposition.Dispatch.lift program statement =
       StackMachineRegisters.extend StackMachineComposition.Dispatch.Phase.run statement := by
   induction statement <;> simp_all only [StackMachineComposition.Dispatch.lift, StackMachineRegisters.extend]

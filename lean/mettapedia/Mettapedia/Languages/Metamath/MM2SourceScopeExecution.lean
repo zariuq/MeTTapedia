@@ -1,7 +1,37 @@
-import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
-import Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
-import Mettapedia.Languages.Metamath.SourceStateNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+import all Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+public import Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+import all Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+public import Mettapedia.Languages.Metamath.SourceStateNativeTypes
+import all Mettapedia.Languages.Metamath.SourceStateNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Mathlib.Data.List.Dedup
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+
+@[expose] public section
 
 /-!
 # Source-derived Metamath scope execution in ordinary MM2
@@ -317,116 +347,131 @@ def emptyScopedActivityRows (owner : Atom) : List Atom :=
    sourceActivityFrontierAtom (activeDistinctLedgerOwner owner)
       objectRootKey]
 
+/-- The empty scoped-activity ledgers of a ground owner consist of ground rows. -/
+theorem emptyScopedActivityRows_all_ground {owner : Atom}
+    (ground : isGroundAtom owner = true) :
+    (emptyScopedActivityRows owner).all isGroundAtom = true := by
+  simp [emptyScopedActivityRows, sourceActivityFrontierAtom, activeHypothesisLedgerOwner,
+    activeDistinctLedgerOwner, objectRootKey, isGroundAtom, isGroundAtom.isGroundList, ground]
+
+/-- The empty scoped-activity ledgers of a schema-safe owner are schema-safe. -/
+theorem emptyScopedActivityRows_all_schemaSafe (schemas : List RawExecFact) {owner : Atom}
+    (safe : executableSchemaTemplateSafe schemas owner = true) :
+    (emptyScopedActivityRows owner).all (executableSchemaTemplateSafe schemas) = true := by
+  simp [emptyScopedActivityRows, sourceActivityFrontierAtom, activeHypothesisLedgerOwner,
+    activeDistinctLedgerOwner, objectRootKey, executableSchemaTemplateSafe,
+    executableSchemaTemplatesSafe, safe]
+
 @[simp] theorem emptyScopedActivityRows_length (owner : Atom) :
     (emptyScopedActivityRows owner).length = 2 := by
   rfl
 
 /-! ## Ordinary MM2 scope protocol -/
 
-private def location (priority name : String) : Atom :=
+def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
 
-private def scopeOpenLocation := location "02" "mm-source-scope-open"
-private def scopeCloseUnderflowLocation :=
+def scopeOpenLocation := location "02" "mm-source-scope-open"
+def scopeCloseUnderflowLocation :=
   location "01" "mm-source-scope-close-underflow"
-private def scopeCloseStartLocation :=
+def scopeCloseStartLocation :=
   location "01" "mm-source-scope-close-start"
-private def scopeCloseVariablePopLocation :=
+def scopeCloseVariablePopLocation :=
   location "01" "mm-source-scope-close-variable-pop"
-private def scopeCloseVariableDoneLocation :=
+def scopeCloseVariableDoneLocation :=
   location "00" "mm-source-scope-close-variable-done"
-private def scopeCloseHypothesisPopLocation :=
+def scopeCloseHypothesisPopLocation :=
   location "01" "mm-source-scope-close-hypothesis-pop"
-private def scopeCloseHypothesisDoneLocation :=
+def scopeCloseHypothesisDoneLocation :=
   location "00" "mm-source-scope-close-hypothesis-done"
-private def scopeCloseDistinctFirstLivePopLocation :=
+def scopeCloseDistinctFirstLivePopLocation :=
   location "01" "mm-source-scope-close-distinct-first-live-pop"
-private def scopeCloseDistinctDuplicatePopLocation :=
+def scopeCloseDistinctDuplicatePopLocation :=
   location "01" "mm-source-scope-close-distinct-duplicate-pop"
-private def scopeCloseDistinctFirstInertPopLocation :=
+def scopeCloseDistinctFirstInertPopLocation :=
   location "01" "mm-source-scope-close-distinct-first-inert-pop"
-private def scopeCloseDistinctDoneLocation :=
+def scopeCloseDistinctDoneLocation :=
   location "00" "mm-source-scope-close-distinct-done"
-private def scopeCloseRestoreLocation :=
+def scopeCloseRestoreLocation :=
   location "01" "mm-source-scope-close-restore"
 
-private def openStatementTemplate : Atom :=
+def openStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-open-scope", .var "scope-site"]
 
-private def closeStatementTemplate : Atom :=
+def closeStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-close-scope", .var "scope-site"]
 
-private def sourceCurrentTemplate (statement : Atom) : Atom :=
+def sourceCurrentTemplate (statement : Atom) : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source", .var "position",
       .var "next-position", statement, .var "dispatch-input",
       .var "dispatch-output"]
 
-private def openCurrentTemplate : Atom :=
+def openCurrentTemplate : Atom :=
   sourceCurrentTemplate openStatementTemplate
 
-private def closeCurrentTemplate : Atom :=
+def closeCurrentTemplate : Atom :=
   sourceCurrentTemplate closeStatementTemplate
 
-private def checkpointTemplate : Atom :=
+def checkpointTemplate : Atom :=
   .expression
     [.symbol "mm-source-scope-checkpoint", .var "saved-variable-frontier",
       .var "saved-hypothesis-frontier", .var "saved-distinct-frontier",
       .var "saved-occurrence-frontier"]
 
-private def environmentTemplate (scopeStack : Atom) : Atom :=
+def environmentTemplate (scopeStack : Atom) : Atom :=
   .expression
     [.symbol "mm-source-environment", .var "source", scopeStack,
       .var "next-hypothesis", .var "next-assertion"]
 
-private def emptyScopeStackTemplate : Atom :=
+def emptyScopeStackTemplate : Atom :=
   .expression [.symbol "mm-nil"]
 
-private def nonemptyScopeStackTemplate : Atom :=
+def nonemptyScopeStackTemplate : Atom :=
   .expression [.symbol "mm-cons", checkpointTemplate, .var "scope-rest"]
 
-private def variableOwnerTemplate : Atom :=
+def variableOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-variable-ledger", .var "source"]
 
-private def hypothesisOwnerTemplate : Atom :=
+def hypothesisOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-hypothesis-ledger", .var "source"]
 
-private def distinctOwnerTemplate : Atom :=
+def distinctOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-distinct-ledger", .var "source"]
 
-private def variableFrontierTemplate (frontier : Atom) : Atom :=
+def variableFrontierTemplate (frontier : Atom) : Atom :=
   .expression
     [.symbol "mm-source-object-frontier", variableOwnerTemplate, frontier]
 
-private def hypothesisFrontierTemplate (frontier : Atom) : Atom :=
+def hypothesisFrontierTemplate (frontier : Atom) : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", hypothesisOwnerTemplate, frontier]
 
-private def distinctFrontierTemplate (frontier : Atom) : Atom :=
+def distinctFrontierTemplate (frontier : Atom) : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", distinctOwnerTemplate, frontier]
 
-private def occurrenceFrontierTemplate (frontier : Atom) : Atom :=
+def occurrenceFrontierTemplate (frontier : Atom) : Atom :=
   dvOccurrenceFrontierAtAtom (.var "source") frontier
 
-private def currentVariableFrontierTemplate : Atom :=
+def currentVariableFrontierTemplate : Atom :=
   variableFrontierTemplate (.var "current-variable-frontier")
 
-private def currentHypothesisFrontierTemplate : Atom :=
+def currentHypothesisFrontierTemplate : Atom :=
   hypothesisFrontierTemplate (.var "current-hypothesis-frontier")
 
-private def currentDistinctFrontierTemplate : Atom :=
+def currentDistinctFrontierTemplate : Atom :=
   distinctFrontierTemplate (.var "current-distinct-frontier")
 
-private def currentOccurrenceFrontierTemplate : Atom :=
+def currentOccurrenceFrontierTemplate : Atom :=
   occurrenceFrontierTemplate (.var "current-occurrence-frontier")
 
-private def popOccurrenceFrontierTemplate : Atom :=
+def popOccurrenceFrontierTemplate : Atom :=
   occurrenceFrontierTemplate (.var "current-distinct-frontier")
 
-private def currentCheckpointTemplate : Atom :=
+def currentCheckpointTemplate : Atom :=
   .expression
     [.symbol "mm-source-scope-checkpoint",
       .var "current-variable-frontier",
@@ -434,33 +479,33 @@ private def currentCheckpointTemplate : Atom :=
       .var "current-distinct-frontier",
       .var "current-occurrence-frontier"]
 
-private def openEnvironmentTemplate : Atom :=
+def openEnvironmentTemplate : Atom :=
   environmentTemplate (.var "scope-stack")
 
-private def openedEnvironmentTemplate : Atom :=
+def openedEnvironmentTemplate : Atom :=
   environmentTemplate
     (.expression
       [.symbol "mm-cons", currentCheckpointTemplate, .var "scope-stack"])
 
-private def closeEnvironmentTemplate : Atom :=
+def closeEnvironmentTemplate : Atom :=
   environmentTemplate nonemptyScopeStackTemplate
 
-private def restoredEnvironmentTemplate : Atom :=
+def restoredEnvironmentTemplate : Atom :=
   environmentTemplate (.var "scope-rest")
 
-private def sourceNextControlTemplate : Atom :=
+protected def sourceNextControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-control", .var "source", .var "next-position"]
 
-private def statementAppliedTemplate (statement : Atom) : Atom :=
+def statementAppliedTemplate (statement : Atom) : Atom :=
   .expression
     [.symbol "mm-source-statement-applied", .var "source",
       .var "position", statement]
 
-private def sourceReloadTemplate : Atom :=
+def sourceReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-source-verifier", .var "source"]
 
-private def sourceReloadCaptureTemplate : Atom :=
+def sourceReloadCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-scope-reload",
       .var "source-verifier-reload-rule"]
@@ -469,76 +514,76 @@ def scopeSourceReloadCaptureRow : Atom :=
   .expression
     [.symbol "mm-internal-source-scope-reload", sourceVerifierReloadRule]
 
-private def scopeRuleCaptureTemplate (phase ruleVariable : String) : Atom :=
+def scopeRuleCaptureTemplate (phase ruleVariable : String) : Atom :=
   .expression
     [.symbol "mm-internal-source-scope-rule", .symbol phase,
       .var ruleVariable]
 
-private def scopeRuleCaptureRow (phase : String) (rule : Atom) : Atom :=
+def scopeRuleCaptureRow (phase : String) (rule : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-scope-rule", .symbol phase, rule]
 
-private def variablePopCaptureTemplate : Atom :=
+def variablePopCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "variable-pop" "variable-pop-rule"
 
-private def variableDoneCaptureTemplate : Atom :=
+def variableDoneCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "variable-done" "variable-done-rule"
 
-private def hypothesisPopCaptureTemplate : Atom :=
+def hypothesisPopCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "hypothesis-pop" "hypothesis-pop-rule"
 
-private def hypothesisDoneCaptureTemplate : Atom :=
+def hypothesisDoneCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "hypothesis-done" "hypothesis-done-rule"
 
-private def distinctFirstLivePopCaptureTemplate : Atom :=
+def distinctFirstLivePopCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "distinct-first-live-pop"
     "distinct-first-live-pop-rule"
 
-private def distinctDuplicatePopCaptureTemplate : Atom :=
+def distinctDuplicatePopCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "distinct-duplicate-pop"
     "distinct-duplicate-pop-rule"
 
-private def distinctFirstInertPopCaptureTemplate : Atom :=
+def distinctFirstInertPopCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "distinct-first-inert-pop"
     "distinct-first-inert-pop-rule"
 
-private def distinctDoneCaptureTemplate : Atom :=
+def distinctDoneCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "distinct-done" "distinct-done-rule"
 
-private def restoreCaptureTemplate : Atom :=
+def restoreCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "restore" "restore-rule"
 
-private def underflowCaptureTemplate : Atom :=
+def underflowCaptureTemplate : Atom :=
   scopeRuleCaptureTemplate "underflow" "underflow-rule"
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def sinkAtom : Sink -> Atom
+def sinkAtom : Sink -> Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
       .expression (.symbol "O" :: sinks.map sinkAtom)]
 
-private def openSelf : Atom := selfTemplate scopeOpenLocation "scope-open"
+def openSelf : Atom := selfTemplate scopeOpenLocation "scope-open"
 
-private def openPatterns : List Atom :=
+def openPatterns : List Atom :=
   [openSelf, openCurrentTemplate, openEnvironmentTemplate,
    currentVariableFrontierTemplate, currentHypothesisFrontierTemplate,
    currentDistinctFrontierTemplate, currentOccurrenceFrontierTemplate,
    sourceReloadCaptureTemplate]
 
-private def openSinks : List Sink :=
+def openSinks : List Sink :=
   [.add openSelf, .remove openCurrentTemplate, .remove openEnvironmentTemplate,
-   .add openedEnvironmentTemplate, .add sourceNextControlTemplate,
+   .add openedEnvironmentTemplate, .add MM2SourceScopeExecution.sourceNextControlTemplate,
    .add (statementAppliedTemplate openStatementTemplate),
    .add sourceReloadTemplate, .add (.var "source-verifier-reload-rule")]
 
@@ -560,20 +605,20 @@ theorem extract_scopeOpenRule_exact :
       some scopeOpenDirective := by
   rfl
 
-private def closeUnderflowSelf : Atom :=
+def closeUnderflowSelf : Atom :=
   selfTemplate scopeCloseUnderflowLocation "scope-close-underflow"
 
-private def closeUnderflowPatterns : List Atom :=
+def closeUnderflowPatterns : List Atom :=
   [closeUnderflowSelf, closeCurrentTemplate,
    environmentTemplate emptyScopeStackTemplate]
 
-private def closeRejectedTemplate : Atom :=
+def closeRejectedTemplate : Atom :=
   .expression
     [.symbol "mm-source-statement-rejected", .var "source",
       .var "position", closeStatementTemplate, .symbol "scope-underflow",
       .var "scope-site"]
 
-private def closeUnderflowSinks : List Sink :=
+def closeUnderflowSinks : List Sink :=
   [.add closeUnderflowSelf, .remove closeCurrentTemplate,
    .add closeRejectedTemplate]
 
@@ -596,7 +641,7 @@ theorem extract_scopeCloseUnderflowRule_exact :
       some scopeCloseUnderflowDirective := by
   rfl
 
-private def closeControlTemplate (phase : String) : Atom :=
+def closeControlTemplate (phase : String) : Atom :=
   .expression
     [.symbol "mm-source-scope-close-control", .var "source",
       .var "position", .var "next-position", closeStatementTemplate,
@@ -606,26 +651,26 @@ private def closeControlTemplate (phase : String) : Atom :=
       .var "saved-distinct-frontier", .var "saved-occurrence-frontier",
       .symbol phase]
 
-private def closeVariableControl :=
+def closeVariableControl :=
   closeControlTemplate "mm-source-scope-close-variable"
-private def closeHypothesisControl :=
+def closeHypothesisControl :=
   closeControlTemplate "mm-source-scope-close-hypothesis"
-private def closeDistinctControl :=
+def closeDistinctControl :=
   closeControlTemplate "mm-source-scope-close-distinct"
-private def closeRestoreControl :=
+def closeRestoreControl :=
   closeControlTemplate "mm-source-scope-close-restore"
 
-private def closeStartSelf : Atom :=
+def closeStartSelf : Atom :=
   selfTemplate scopeCloseStartLocation "scope-close-start"
 
-private def closeStartPatterns : List Atom :=
+def closeStartPatterns : List Atom :=
   [closeStartSelf, closeCurrentTemplate, closeEnvironmentTemplate,
    currentVariableFrontierTemplate, currentHypothesisFrontierTemplate,
    currentDistinctFrontierTemplate, currentOccurrenceFrontierTemplate,
    variablePopCaptureTemplate, variableDoneCaptureTemplate,
    underflowCaptureTemplate]
 
-private def closeStartSinks : List Sink :=
+def closeStartSinks : List Sink :=
   [.add closeStartSelf, .remove closeEnvironmentTemplate,
    .remove (.var "underflow-rule"),
    .add closeVariableControl, .add (.var "variable-pop-rule"),
@@ -649,20 +694,20 @@ theorem extract_scopeCloseStartRule_exact :
       some scopeCloseStartDirective := by
   rfl
 
-private def variableLinkToCurrentTemplate : Atom :=
+def variableLinkToCurrentTemplate : Atom :=
   .expression
     [.symbol "mm-source-object-link", variableOwnerTemplate,
       .var "previous-variable-frontier", .var "current-variable-frontier",
       .var "active-variable-entry"]
 
-private def variablePopSelf : Atom :=
+def variablePopSelf : Atom :=
   selfTemplate scopeCloseVariablePopLocation "scope-close-variable-pop"
 
-private def variablePopPatterns : List Atom :=
+def variablePopPatterns : List Atom :=
   [variablePopSelf, closeVariableControl, currentVariableFrontierTemplate,
    variableLinkToCurrentTemplate, variableDoneCaptureTemplate]
 
-private def variablePopSinks : List Sink :=
+def variablePopSinks : List Sink :=
   [.add variablePopSelf, .remove currentVariableFrontierTemplate,
    .remove variableLinkToCurrentTemplate,
    .add (variableFrontierTemplate (.var "previous-variable-frontier")),
@@ -686,17 +731,17 @@ theorem extract_scopeCloseVariablePopRule_exact :
       some scopeCloseVariablePopDirective := by
   rfl
 
-private def variableDoneSelf : Atom :=
+def variableDoneSelf : Atom :=
   selfTemplate scopeCloseVariableDoneLocation "scope-close-variable-done"
 
-private def savedVariableFrontierTemplate : Atom :=
+def savedVariableFrontierTemplate : Atom :=
   variableFrontierTemplate (.var "saved-variable-frontier")
 
-private def variableDonePatterns : List Atom :=
+def variableDonePatterns : List Atom :=
   [variableDoneSelf, closeVariableControl, savedVariableFrontierTemplate]
     ++ [hypothesisPopCaptureTemplate, hypothesisDoneCaptureTemplate]
 
-private def variableDoneSinks : List Sink :=
+def variableDoneSinks : List Sink :=
   [.add variableDoneSelf, .remove closeVariableControl,
    .add closeHypothesisControl, .add (.var "hypothesis-pop-rule"),
    .add (.var "hypothesis-done-rule")]
@@ -719,22 +764,22 @@ theorem extract_scopeCloseVariableDoneRule_exact :
       some scopeCloseVariableDoneDirective := by
   rfl
 
-private def hypothesisLinkToCurrentTemplate : Atom :=
+def hypothesisLinkToCurrentTemplate : Atom :=
   .expression
     [.symbol "mm-source-active-hypothesis-link", hypothesisOwnerTemplate,
       .var "previous-hypothesis-frontier",
       .var "current-hypothesis-frontier", .var "encoded-hypothesis",
       .var "hypothesis-runtime-row"]
 
-private def hypothesisPopSelf : Atom :=
+def hypothesisPopSelf : Atom :=
   selfTemplate scopeCloseHypothesisPopLocation "scope-close-hypothesis-pop"
 
-private def hypothesisPopPatterns : List Atom :=
+def hypothesisPopPatterns : List Atom :=
   [hypothesisPopSelf, closeHypothesisControl,
    currentHypothesisFrontierTemplate, hypothesisLinkToCurrentTemplate,
    .var "hypothesis-runtime-row", hypothesisDoneCaptureTemplate]
 
-private def hypothesisPopSinks : List Sink :=
+def hypothesisPopSinks : List Sink :=
   [.add hypothesisPopSelf, .remove currentHypothesisFrontierTemplate,
    .remove hypothesisLinkToCurrentTemplate,
    .remove (.var "hypothesis-runtime-row"),
@@ -761,20 +806,20 @@ theorem extract_scopeCloseHypothesisPopRule_exact :
       some scopeCloseHypothesisPopDirective := by
   rfl
 
-private def hypothesisDoneSelf : Atom :=
+def hypothesisDoneSelf : Atom :=
   selfTemplate scopeCloseHypothesisDoneLocation
     "scope-close-hypothesis-done"
 
-private def savedHypothesisFrontierTemplate : Atom :=
+def savedHypothesisFrontierTemplate : Atom :=
   hypothesisFrontierTemplate (.var "saved-hypothesis-frontier")
 
-private def hypothesisDonePatterns : List Atom :=
+def hypothesisDonePatterns : List Atom :=
   [hypothesisDoneSelf, closeHypothesisControl,
    savedHypothesisFrontierTemplate, distinctFirstLivePopCaptureTemplate,
    distinctDuplicatePopCaptureTemplate, distinctFirstInertPopCaptureTemplate,
    distinctDoneCaptureTemplate]
 
-private def hypothesisDoneSinks : List Sink :=
+def hypothesisDoneSinks : List Sink :=
   [.add hypothesisDoneSelf, .remove closeHypothesisControl,
    .add closeDistinctControl, .add (.var "distinct-first-live-pop-rule"),
    .add (.var "distinct-duplicate-pop-rule"),
@@ -800,7 +845,7 @@ theorem extract_scopeCloseHypothesisDoneRule_exact :
       some scopeCloseHypothesisDoneDirective := by
   rfl
 
-private def distinctLinkToCurrentTemplate
+def distinctLinkToCurrentTemplate
     (occurrenceKind : DVOccurrenceKind)
     (capabilityKind : ActiveDistinctCapabilityKind) : Atom :=
   .expression
@@ -815,7 +860,7 @@ private def distinctLinkToCurrentTemplate
         [.symbol "mm-caller-dv", .var "source", .var "distinct-right-name",
           .var "distinct-left-name"]]
 
-private def exactOccurrenceLinkToCurrentTemplate
+def exactOccurrenceLinkToCurrentTemplate
     (occurrenceKind : DVOccurrenceKind) : Atom :=
   .expression
     [.symbol "mm-source-dv-occurrence-link", .var "source",
@@ -827,21 +872,21 @@ private def exactOccurrenceLinkToCurrentTemplate
               .var "distinct-right-name"],
           dvOccurrenceKindAtom occurrenceKind]]
 
-private def distinctLeftRuntimeRowTemplate : Atom :=
+def distinctLeftRuntimeRowTemplate : Atom :=
   .expression
     [.symbol "mm-caller-dv", .var "source", .var "distinct-left-name",
       .var "distinct-right-name"]
 
-private def distinctRightRuntimeRowTemplate : Atom :=
+def distinctRightRuntimeRowTemplate : Atom :=
   .expression
     [.symbol "mm-caller-dv", .var "source", .var "distinct-right-name",
       .var "distinct-left-name"]
 
-private def distinctFirstLivePopSelf : Atom :=
+def distinctFirstLivePopSelf : Atom :=
   selfTemplate scopeCloseDistinctFirstLivePopLocation
     "scope-close-distinct-first-live-pop"
 
-private def distinctFirstLivePopPatterns : List Atom :=
+def distinctFirstLivePopPatterns : List Atom :=
   [distinctFirstLivePopSelf, closeDistinctControl,
    currentDistinctFrontierTemplate,
    popOccurrenceFrontierTemplate,
@@ -850,7 +895,7 @@ private def distinctFirstLivePopPatterns : List Atom :=
    distinctLeftRuntimeRowTemplate, distinctRightRuntimeRowTemplate,
    distinctDoneCaptureTemplate]
 
-private def distinctFirstLivePopSinks : List Sink :=
+def distinctFirstLivePopSinks : List Sink :=
   [.add distinctFirstLivePopSelf, .remove currentDistinctFrontierTemplate,
    .remove popOccurrenceFrontierTemplate,
    .remove (distinctLinkToCurrentTemplate .first .live),
@@ -880,11 +925,11 @@ theorem extract_scopeCloseDistinctFirstLivePopRule_exact :
       some scopeCloseDistinctFirstLivePopDirective := by
   rfl
 
-private def distinctDuplicatePopSelf : Atom :=
+def distinctDuplicatePopSelf : Atom :=
   selfTemplate scopeCloseDistinctDuplicatePopLocation
     "scope-close-distinct-duplicate-pop"
 
-private def distinctDuplicatePopPatterns : List Atom :=
+def distinctDuplicatePopPatterns : List Atom :=
   [distinctDuplicatePopSelf, closeDistinctControl,
    currentDistinctFrontierTemplate,
    popOccurrenceFrontierTemplate,
@@ -892,7 +937,7 @@ private def distinctDuplicatePopPatterns : List Atom :=
    exactOccurrenceLinkToCurrentTemplate .duplicate,
    distinctDoneCaptureTemplate]
 
-private def distinctDuplicatePopSinks : List Sink :=
+def distinctDuplicatePopSinks : List Sink :=
   [.add distinctDuplicatePopSelf, .remove currentDistinctFrontierTemplate,
    .remove popOccurrenceFrontierTemplate,
    .remove (distinctLinkToCurrentTemplate .duplicate .shared),
@@ -920,11 +965,11 @@ theorem extract_scopeCloseDistinctDuplicatePopRule_exact :
       some scopeCloseDistinctDuplicatePopDirective := by
   rfl
 
-private def distinctFirstInertPopSelf : Atom :=
+def distinctFirstInertPopSelf : Atom :=
   selfTemplate scopeCloseDistinctFirstInertPopLocation
     "scope-close-distinct-first-inert-pop"
 
-private def distinctFirstInertPopPatterns : List Atom :=
+def distinctFirstInertPopPatterns : List Atom :=
   [distinctFirstInertPopSelf, closeDistinctControl,
    currentDistinctFrontierTemplate,
    popOccurrenceFrontierTemplate,
@@ -932,7 +977,7 @@ private def distinctFirstInertPopPatterns : List Atom :=
    exactOccurrenceLinkToCurrentTemplate .first,
    distinctDoneCaptureTemplate]
 
-private def distinctFirstInertPopSinks : List Sink :=
+def distinctFirstInertPopSinks : List Sink :=
   [.add distinctFirstInertPopSelf, .remove currentDistinctFrontierTemplate,
    .remove popOccurrenceFrontierTemplate,
    .remove (distinctLinkToCurrentTemplate .first .inert),
@@ -960,21 +1005,21 @@ theorem extract_scopeCloseDistinctFirstInertPopRule_exact :
       some scopeCloseDistinctFirstInertPopDirective := by
   rfl
 
-private def distinctDoneSelf : Atom :=
+def distinctDoneSelf : Atom :=
   selfTemplate scopeCloseDistinctDoneLocation "scope-close-distinct-done"
 
-private def savedDistinctFrontierTemplate : Atom :=
+def savedDistinctFrontierTemplate : Atom :=
   distinctFrontierTemplate (.var "saved-distinct-frontier")
 
-private def savedOccurrenceFrontierTemplate : Atom :=
+def savedOccurrenceFrontierTemplate : Atom :=
   occurrenceFrontierTemplate (.var "saved-occurrence-frontier")
 
-private def distinctDonePatterns : List Atom :=
+def distinctDonePatterns : List Atom :=
   [distinctDoneSelf, closeDistinctControl, savedDistinctFrontierTemplate,
     savedOccurrenceFrontierTemplate]
     ++ [restoreCaptureTemplate]
 
-private def distinctDoneSinks : List Sink :=
+def distinctDoneSinks : List Sink :=
   [.add distinctDoneSelf, .remove closeDistinctControl,
    .add closeRestoreControl, .add (.var "restore-rule")]
 
@@ -996,17 +1041,17 @@ theorem extract_scopeCloseDistinctDoneRule_exact :
       some scopeCloseDistinctDoneDirective := by
   rfl
 
-private def restoreSelf : Atom :=
+def restoreSelf : Atom :=
   selfTemplate scopeCloseRestoreLocation "scope-close-restore"
 
-private def restorePatterns : List Atom :=
+def restorePatterns : List Atom :=
   [restoreSelf, closeRestoreControl, closeCurrentTemplate,
     sourceReloadCaptureTemplate]
 
-private def restoreSinks : List Sink :=
+def restoreSinks : List Sink :=
   [.add restoreSelf, .remove closeRestoreControl,
    .remove closeCurrentTemplate, .add restoredEnvironmentTemplate,
-   .add sourceNextControlTemplate,
+   .add MM2SourceScopeExecution.sourceNextControlTemplate,
    .add (statementAppliedTemplate closeStatementTemplate),
    .add sourceReloadTemplate, .add (.var "source-verifier-reload-rule")]
 
@@ -1037,6 +1082,11 @@ def scopeExecutionRules : List Atom :=
    scopeCloseDistinctFirstInertPopRule, scopeCloseDistinctDoneRule,
    scopeCloseRestoreRule]
 
+/-- No scope-execution rule contains a variable-headed expression. -/
+theorem scopeExecutionRules_fixedExpressionHeads :
+    scopeExecutionRules.all fixedExpressionHeads = true := by
+  decide +kernel
+
 def scopeExecutionDirectives : List SourceExecFact :=
   [scopeOpenDirective, scopeCloseUnderflowDirective,
    scopeCloseStartDirective, scopeCloseVariablePopDirective,
@@ -1063,6 +1113,11 @@ def scopeExecutionStaticRows : List Atom :=
    scopeRuleCaptureRow "restore" scopeCloseRestoreRule,
    scopeRuleCaptureRow "underflow" scopeCloseUnderflowRule]
 
+/-- No scope-execution static row contains a variable-headed expression. -/
+theorem scopeExecutionStaticRows_fixedExpressionHeads :
+    scopeExecutionStaticRows.all fixedExpressionHeads = true := by
+  decide +kernel
+
 theorem scopeExecutionRules_extract_exact :
     scopeExecutionRules.filterMap extractSupportedSourceExecFact =
       scopeExecutionDirectives := by
@@ -1076,25 +1131,25 @@ theorem scopeExecutionRules_extract_exact :
 
 /-! ## Complete bounded controls -/
 
-private def fixtureOwner : Atom := .symbol "scope-source"
+def fixtureOwner : Atom := .symbol "scope-source"
 
-private def openSite : LocatedByteSpan :=
+def openSite : LocatedByteSpan :=
   { fileId := "scope.mm", start := 0, stop := 2 }
 
-private def closeSite : LocatedByteSpan :=
+def closeSite : LocatedByteSpan :=
   { fileId := "scope.mm", start := 8, stop := 10 }
 
-private def openStatement : RawStatement := .openScope openSite
-private def closeStatement : RawStatement := .closeScope closeSite
+def openStatement : RawStatement := .openScope openSite
+def closeStatement : RawStatement := .closeScope closeSite
 
-private def activeName : LocatedName :=
+def activeName : LocatedName :=
   { span := { fileId := "scope.mm", start := 3, stop := 4 }
     name := "x" }
 
-private def activeEntry : ObjectOccurrence :=
+def activeEntry : ObjectOccurrence :=
   activeOccurrenceEntry activeName
 
-private def openProgram : List Atom :=
+def openProgram : List Atom :=
   [scopeOpenRule, sourceCurrentAtom fixtureOwner 0 1 openStatement,
    sourceInitialEnvironmentAtom fixtureOwner,
    objectFrontierAtom (activeVariableLedgerOwner fixtureOwner) objectRootKey,
@@ -1105,13 +1160,13 @@ private def openProgram : List Atom :=
    dvOccurrenceFrontierAtAtom fixtureOwner (natAtom 0),
    scopeSourceReloadCaptureRow]
 
-private def openedCheckpoint : ScopeCheckpoint :=
+def openedCheckpoint : ScopeCheckpoint :=
   { activeVariableFrontier := objectRootKey
     activeHypothesisFrontier := objectRootKey
     activeDistinctFrontier := objectRootKey
     dvOccurrenceFrontier := natAtom 0 }
 
-private def openedEnvironment : Atom :=
+def openedEnvironment : Atom :=
   sourceEnvironmentAtom fixtureOwner
     (listAtom id [scopeCheckpointAtom openedCheckpoint]) 0 0
 
@@ -1130,37 +1185,37 @@ def openProgram_has_oslf_native_trace :
       (cReflectiveSourceWorkQueueRunN .leaveInert 1 openProgram).1 :=
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 1 openProgram
 
-private def closeVariableFrontier : Atom := locatedNameAtom activeName
+def closeVariableFrontier : Atom := locatedNameAtom activeName
 
-private def closeHypothesisFrontier : Atom :=
+def closeHypothesisFrontier : Atom :=
   .expression [.symbol "scope-hypothesis-frontier"]
 
-private def closeDistinctFrontier : Atom :=
+def closeDistinctFrontier : Atom :=
   .expression [.symbol "scope-distinct-frontier"]
 
-private def closeHypothesis : HypothesisView :=
+def closeHypothesis : HypothesisView :=
   .essential "scope-hypothesis"
     { typecode := "wff", body := [.var "x"] }
 
-private def closeHypothesisRuntimeRow : Atom :=
+def closeHypothesisRuntimeRow : Atom :=
   hypothesisLookupRow fixtureOwner closeHypothesis
 
-private def closeDistinctLeftRuntimeRow : Atom :=
+def closeDistinctLeftRuntimeRow : Atom :=
   callerDVRow fixtureOwner "x" "y"
 
-private def closeDistinctRightRuntimeRow : Atom :=
+def closeDistinctRightRuntimeRow : Atom :=
   callerDVRow fixtureOwner "y" "x"
 
-private def closeDistinctFirstOccurrence : MarkedDVOccurrence :=
+def closeDistinctFirstOccurrence : MarkedDVOccurrence :=
   { pair := ("x", "y"), kind := .first }
 
-private def closeDistinctDuplicateOccurrence : MarkedDVOccurrence :=
+def closeDistinctDuplicateOccurrence : MarkedDVOccurrence :=
   { pair := ("x", "y"), kind := .duplicate }
 
-private def closeCheckpointStack : Atom :=
+def closeCheckpointStack : Atom :=
   listAtom id [scopeCheckpointAtom openedCheckpoint]
 
-private def closeProgram : List Atom :=
+def closeProgram : List Atom :=
   scopeExecutionRules ++
     scopeExecutionStaticRows ++
     [sourceCurrentAtom fixtureOwner 1 2 closeStatement,
@@ -1223,7 +1278,7 @@ def closeProgram_has_oslf_native_trace :
 could not represent: an inert first occurrence and a duplicate sharing a live
 outer capability. -/
 
-private def closeInertDistinctProgram : List Atom :=
+def closeInertDistinctProgram : List Atom :=
   scopeExecutionRules ++ scopeExecutionStaticRows ++
     [sourceCurrentAtom fixtureOwner 1 2 closeStatement,
      sourceEnvironmentAtom fixtureOwner closeCheckpointStack 0 0,
@@ -1264,19 +1319,19 @@ def closeInertDistinctProgram_has_oslf_native_trace :
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 30
     closeInertDistinctProgram
 
-private def duplicateSavedDistinctFrontier : Atom :=
+def duplicateSavedDistinctFrontier : Atom :=
   .expression [.symbol "scope-distinct-first-frontier"]
 
-private def duplicateCheckpoint : ScopeCheckpoint :=
+def duplicateCheckpoint : ScopeCheckpoint :=
   { activeVariableFrontier := objectRootKey
     activeHypothesisFrontier := objectRootKey
     activeDistinctFrontier := duplicateSavedDistinctFrontier
     dvOccurrenceFrontier := duplicateSavedDistinctFrontier }
 
-private def duplicateCheckpointStack : Atom :=
+def duplicateCheckpointStack : Atom :=
   listAtom id [scopeCheckpointAtom duplicateCheckpoint]
 
-private def closeDuplicateDistinctProgram : List Atom :=
+def closeDuplicateDistinctProgram : List Atom :=
   scopeExecutionRules ++ scopeExecutionStaticRows ++
     [sourceCurrentAtom fixtureOwner 1 2 closeStatement,
      sourceEnvironmentAtom fixtureOwner duplicateCheckpointStack 0 0,
@@ -1334,10 +1389,10 @@ def closeDuplicateDistinctProgram_has_oslf_native_trace :
 occurrence link.  Equal cursors and occurrence kinds are insufficient when the
 encoded pair differs. -/
 
-private def mismatchedOccurrence : MarkedDVOccurrence :=
+def mismatchedOccurrence : MarkedDVOccurrence :=
   { pair := ("x", "z"), kind := .first }
 
-private def distinctPopControl : Atom :=
+def distinctPopControl : Atom :=
   .expression
     [.symbol "mm-source-scope-close-control", fixtureOwner, natAtom 1,
       natAtom 2, rawStatementAtom closeStatement, .symbol "dispatch-input",
@@ -1345,7 +1400,7 @@ private def distinctPopControl : Atom :=
       objectRootKey, objectRootKey, objectRootKey, natAtom 0,
       .symbol "mm-source-scope-close-distinct"]
 
-private def mismatchedOccurrencePopAtoms : List Atom :=
+def mismatchedOccurrencePopAtoms : List Atom :=
   [scopeCloseDistinctFirstLivePopRule, distinctPopControl,
    sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
      closeDistinctFrontier,
@@ -1357,7 +1412,7 @@ private def mismatchedOccurrencePopAtoms : List Atom :=
    closeDistinctLeftRuntimeRow, closeDistinctRightRuntimeRow,
    scopeRuleCaptureRow "distinct-done" scopeCloseDistinctDoneRule]
 
-private def mismatchedOccurrencePopSpace : Space :=
+def mismatchedOccurrencePopSpace : Space :=
   mismatchedOccurrencePopAtoms.toFinset
 
 private theorem mismatchedOccurrencePopAtoms_nodup :
@@ -1390,12 +1445,12 @@ theorem distinctPop_rejects_mismatched_occurrence_pair :
   rw [← mismatchedOccurrencePop_fire_agreement]
   decide +kernel
 
-private def underflowProgram : List Atom :=
+def underflowProgram : List Atom :=
   [scopeCloseUnderflowRule,
    sourceCurrentAtom fixtureOwner 0 1 closeStatement,
    sourceInitialEnvironmentAtom fixtureOwner]
 
-private def underflowRejectedAtom : Atom :=
+def underflowRejectedAtom : Atom :=
   .expression
     [.symbol "mm-source-statement-rejected", fixtureOwner, natAtom 0,
       rawStatementAtom closeStatement, .symbol "scope-underflow",
@@ -1408,7 +1463,7 @@ theorem closeUnderflow_rejects_without_advancing :
       sourceControlAtom fixtureOwner 1 ∉ final := by
   decide +kernel
 
-private def semanticOpenState : SourceState :=
+def semanticOpenState : SourceState :=
   { initialState with
     scopes :=
       [{ activeVariableLength := 0
@@ -1424,17 +1479,17 @@ theorem fixture_source_open_inhabits_ntt :
       (sourceScopeNTT semanticOpenState).pred :=
   openScope_inhabits_source_native_type fixture_source_open_applies
 
-private def semanticCloseBefore : SourceState :=
+def semanticCloseBefore : SourceState :=
   { semanticOpenState with
     declaredVariables := ["x"]
     activeVariables := ["x"] }
 
-private def semanticCloseMiddle : SourceState :=
+def semanticCloseMiddle : SourceState :=
   { initialState with
     declaredVariables := ["x"]
     pendingBlockCompletions := 1 }
 
-private def semanticCloseAfter : SourceState :=
+def semanticCloseAfter : SourceState :=
   { initialState with declaredVariables := ["x"] }
 
 theorem fixture_source_close_applies :
@@ -1480,3 +1535,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+
+end

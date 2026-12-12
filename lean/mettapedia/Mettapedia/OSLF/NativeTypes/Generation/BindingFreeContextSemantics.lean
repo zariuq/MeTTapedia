@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierSemantics
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
-import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
-import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
-import Mettapedia.GSLT.LanguageDef.NamedFreeContext
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierSemantics
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+public import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
+public import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
+public import Mettapedia.GSLT.LanguageDef.NamedFreeContext
 
 /-!
 # Finite declared free names in the authored binder interpretation
@@ -10,9 +12,12 @@ import Mettapedia.GSLT.LanguageDef.NamedFreeContext
 An ordered finite base-sort assignment is closed outside the existing bound
 context, without moving its bound indices or changing binder metadata. The
 inverse opens those same positions in reverse order. Both operations act on
-the original pattern. Every independently typed source body is represented
-by an intrinsic term and reconstructs its exact source, including free names.
+the original pattern. The intrinsic encoding reconstructs canonical typed
+object patterns, including their free names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -138,24 +143,32 @@ theorem openFree_closeFree {language : LanguageDef} (declarations : FreeDeclarat
     (declarations.map Prod.fst) pattern
     (by rw [← isWellScopedAt_eq_lc_at]; exact typed.isWellScopedAt)
 
+/-- The free-context source of the intrinsic encoding uses canonical binder patterns. -/
 abbrev FreeTypedObject (language : LanguageDef) (declarations : FreeDeclarations)
     (context : List String) (sort : String) :=
   {pattern : Pattern // HasType language (freeContext declarations) (typeContext context)
-    pattern (.base sort) ∧ isObjectPattern pattern = true}
+    pattern (.base sort) ∧ isObjectPattern pattern = true ∧
+      pattern.hasCanonicalBinderMetadata = true}
 
-/-- Each original finite free-context source body is encoded by the actual
-intrinsic binding syntax after its free variables are closed at known slots. -/
+/-- Close the declared free variables of a typed object at fresh bound positions. -/
+def closeTypedObject {language : LanguageDef} (declarations : FreeDeclarations)
+    (context : List String) (sort : String) (source : FreeTypedObject language declarations context sort) :
+    TypedObject language (context ++ declarations.map Prod.snd) sort :=
+  ⟨closeFree context.length declarations source.val,
+    by simpa only [typeContext, List.map_append, List.map_map, List.length_map, Function.comp_def]
+      using closeFree_typed declarations source.2.1 source.2.2.1,
+    (closeFree_object _ _ _).trans source.2.2.1,
+    (Mettapedia.GSLT.LanguageDef.NamedFreeContext.closeNames_metadata _ _ _).trans source.2.2.2⟩
+
+/-- Encode a typed object with a finite free context by closing its free variables
+at the positions corresponding to that context. -/
 noncomputable def encodeFree {language : LanguageDef}
     (fragment : ∀ declaration ∈ language.terms, BinderRule declaration)
     (labels : (language.terms.map (·.label)).Nodup)
     (declarations : FreeDeclarations) (context : List String) (sort : String)
     (source : FreeTypedObject language declarations context sort) :
     Term (signature language) (context ++ declarations.map Prod.snd) sort :=
-  (sourceEquiv fragment labels _ _).symm
-    ⟨closeFree context.length declarations source.val,
-      by simpa only [typeContext, List.map_append, List.map_map, List.length_map, Function.comp_def]
-        using closeFree_typed declarations source.2.1 source.2.2,
-      by rw [closeFree_object]; exact source.2.2⟩
+  (sourceEquiv fragment labels _ _).symm (closeTypedObject declarations context sort source)
 
 theorem encodeFree_readback {language : LanguageDef}
     (fragment : ∀ declaration ∈ language.terms, BinderRule declaration)
@@ -166,15 +179,12 @@ theorem encodeFree_readback {language : LanguageDef}
       source.val := by
   have printed := congrArg Subtype.val ((sourceEquiv fragment labels
     (context ++ declarations.map Prod.snd) sort).apply_symm_apply
-      ⟨closeFree context.length declarations source.val,
-        by simpa only [typeContext, List.map_append, List.map_map, List.length_map, Function.comp_def]
-          using closeFree_typed declarations source.2.1 source.2.2,
-        by rw [closeFree_object]; exact source.2.2⟩)
+      (closeTypedObject declarations context sort source))
   change toPattern (encodeFree fragment labels declarations context sort source) =
     closeFree context.length declarations source.val at printed
   rw [printed]
   simpa only [typeContext, List.length_map] using
-    openFree_closeFree declarations source.2.1 source.2.2
+    openFree_closeFree declarations source.2.1 source.2.2.1
 
 theorem encodeFree_injective {language : LanguageDef}
     (fragment : ∀ declaration ∈ language.terms, BinderRule declaration)

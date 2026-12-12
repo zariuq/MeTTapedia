@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.OnTheStep.SortDeclarations
+module
+
+public import Mettapedia.Languages.MM0.OnTheStep.SortDeclarations
 
 /-!
 # Files of sort declarations and of term declarations without binders
@@ -26,6 +28,9 @@ The general case, with binder groups (`{x: set}`, `(ph: wff x)`) and dependencie
 theorem here is its special case for terms without binders, kept for the helpers `TermDeclarations` uses
 (`isTarget`, `multiStep_append`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

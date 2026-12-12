@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingActiveOrigins
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingActiveOrigins
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
 
 /-!
 # Computing the active actor inventory directly from the lambda source
@@ -10,6 +12,9 @@ and carriers supply one-shot unary listeners. The selected target channel and
 ordered payload observations are proved to occur in this independent source
 construction. The definition is not a target reduction or a decoded answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

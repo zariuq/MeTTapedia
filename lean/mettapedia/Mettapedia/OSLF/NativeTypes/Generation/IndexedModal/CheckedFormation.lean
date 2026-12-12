@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SharedChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SharedChecking
 
 /-! # Shared certificates at the joined indexed-modal checker -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

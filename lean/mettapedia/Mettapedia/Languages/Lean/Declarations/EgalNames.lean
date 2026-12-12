@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Lean.Declarations.Terms
-import Mettapedia.Machines.NameSupplies.ContentNames
+module
+
+public import Mettapedia.Languages.Lean.Declarations.Terms
+public import Mettapedia.Machines.NameSupplies.ContentNames
 
 /-!
 # Egal names: a readable spelling, exact where different contents share it
@@ -25,6 +27,8 @@ spelled alike and state different things: the first keeps `Lean_Nat_succ_inj`, t
 Egal name exactly when they have one spelling and one content.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Lean.Declarations.EgalNames
 
 open _root_.Lean
@@ -48,15 +52,16 @@ structure Content where
   value : Option Expr
   deriving BEq
 
-def kindOf : ConstantInfo → String
-  | .thmInfo _ => "theorem" | .defnInfo _ => "definition" | .axiomInfo _ => "axiom"
-  | .opaqueInfo _ => "opaque" | .quotInfo _ => "quot" | .inductInfo _ => "inductive"
-  | .ctorInfo _ => "constructor" | .recInfo _ => "recursor"
+def kindOf (env : Environment) (info : ConstantInfo) : String :=
+  match getOriginalConstKind? env info.name |>.getD (ConstantKind.ofConstantInfo info) with
+  | .thm => "theorem" | .defn => "definition" | .axiom => "axiom"
+  | .opaque => "opaque" | .quot => "quot" | .induct => "inductive"
+  | .ctor => "constructor" | .recursor => "recursor"
 
-def Content.of (info : ConstantInfo) : Content :=
+def Content.of (env : Environment) (info : ConstantInfo) : Content :=
   let levels := info.levelParams.mapIdx fun i _ => Level.param (Name.mkSimple s!"u{i}")
   let named (e : Expr) := e.instantiateLevelParams info.levelParams levels
-  { kind := kindOf info, levels := info.levelParams.length, type := named info.type,
+  { kind := kindOf env info, levels := info.levelParams.length, type := named info.type,
     value := match info with
       | .defnInfo d => some (named d.value)
       | _ => none }
@@ -94,11 +99,11 @@ def Index.name (index : Index) (env : Environment) (n : Name) : Except String St
   let s := egalIdent n.toString
   let some names := index.shared.get? s | return s
   let some info := env.find? n | return s
-  let c := Content.of info
-  let contents := names.filterMap fun m => (env.find? m).map Content.of
+  let c := Content.of env info
+  let contents := names.filterMap fun m => (env.find? m).map (Content.of env)
   if contents.all (· == c) then return s
   let owner := names.find? (exactSpelling ·.toString)
-  if (owner.bind env.find?).map Content.of == some c then return s
+  if (owner.bind env.find?).map (Content.of env) == some c then return s
   let mine := hex16 c.digest
   let others := (contents.filter (!· == c)).map (hex16 ·.digest)
   if others.contains mine then

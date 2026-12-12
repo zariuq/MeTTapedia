@@ -1,6 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
-import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationAdmission
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # One-pass ground-resolution verification from official TPTP data
@@ -36,7 +66,7 @@ open Mettapedia.GSLT.LanguageDef.TptpGroundResolutionProblemAuthority
 open Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
 open Mettapedia.Languages.TPTP.GroundCNFAuthority
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+@[expose] protected def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 /-! ## Ground-CNF semantic decoding -/
@@ -64,14 +94,14 @@ mutual
 end
 
 def falseAtomicFormula : Pattern :=
-  a "tptp92-ast:fof-atomic-formula:alt-2" [
-    a "tptp92-ast:fof-defined-atomic-formula:alt-1" [
-      a "tptp92-ast:fof-defined-plain-formula:alt-1" [
-        a "tptp92-ast:fof-defined-plain-term:alt-1" [
-          a "tptp92-ast:defined-constant:alt-1" [
-            a "tptp92-ast:defined-functor:alt-1" [
-              a "tptp92-ast:atomic-defined-word:alt-1" [
-                a "tptp92-ast:token:dollar-word" [a "$false"]]]]]]]]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-atomic-formula:alt-2" [
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-defined-atomic-formula:alt-1" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-defined-plain-formula:alt-1" [
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-defined-plain-term:alt-1" [
+          TptpOfficialGroundResolutionVerifier.a "tptp92-ast:defined-constant:alt-1" [
+            TptpOfficialGroundResolutionVerifier.a "tptp92-ast:defined-functor:alt-1" [
+              TptpOfficialGroundResolutionVerifier.a "tptp92-ast:atomic-defined-word:alt-1" [
+                TptpOfficialGroundResolutionVerifier.a "tptp92-ast:token:dollar-word" [TptpOfficialGroundResolutionVerifier.a "$false"]]]]]]]]
 
 /-- Recognize the official `$false` atom structurally.  Keeping this as a
 constructor match avoids making semantic decoding depend on whole-tree
@@ -428,108 +458,108 @@ theorem VerifiedRefutation.unsatisfiable (result : VerifiedRefutation) :
 
 namespace Canary
 
-def source : Pattern := a "tptp-semantic:source-digest" [a "fixture"]
+def source : Pattern := TptpOfficialGroundResolutionVerifier.a "tptp-semantic:source-digest" [TptpOfficialGroundResolutionVerifier.a "fixture"]
 
 def occurrence (index : Nat) : Pattern :=
-  a "tptp-semantic:occurrence-id" [source, a (toString index)]
+  TptpOfficialGroundResolutionVerifier.a "tptp-semantic:occurrence-id" [source, TptpOfficialGroundResolutionVerifier.a (toString index)]
 
 def span (index : Nat) : Pattern :=
-  a "tptp92-ast:source-span"
-    [a (toString (index * 10)), a (toString (index * 10 + 9))]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:source-span"
+    [TptpOfficialGroundResolutionVerifier.a (toString (index * 10)), TptpOfficialGroundResolutionVerifier.a (toString (index * 10 + 9))]
 
-def atomicWord (value : String) : Pattern :=
-  a "tptp92-ast:atomic-word:alt-1"
-    [a "tptp92-ast:token:lower-word" [a value]]
+@[expose] def atomicWord (value : String) : Pattern :=
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:atomic-word:alt-1"
+    [TptpOfficialGroundResolutionVerifier.a "tptp92-ast:token:lower-word" [TptpOfficialGroundResolutionVerifier.a value]]
 
 def name (value : String) : Pattern :=
-  a "tptp92-ast:name:alt-1" [atomicWord value]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:name:alt-1" [atomicWord value]
 
 def role (value : String) : Pattern :=
-  a "tptp92-ast:formula-role:alt-1"
-    [a "tptp92-ast:token:lower-word" [a value]]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:formula-role:alt-1"
+    [TptpOfficialGroundResolutionVerifier.a "tptp92-ast:token:lower-word" [TptpOfficialGroundResolutionVerifier.a value]]
 
-def atom (value : String) : Pattern :=
-  a "tptp92-ast:fof-atomic-formula:alt-1" [
-    a "tptp92-ast:fof-plain-atomic-formula:alt-1" [
-      a "tptp92-ast:fof-plain-term:alt-1" [
-        a "tptp92-ast:constant:alt-1" [
-          a "tptp92-ast:functor:alt-1" [atomicWord value]]]]]
+@[expose] def atom (value : String) : Pattern :=
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-atomic-formula:alt-1" [
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-plain-atomic-formula:alt-1" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-plain-term:alt-1" [
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:constant:alt-1" [
+          TptpOfficialGroundResolutionVerifier.a "tptp92-ast:functor:alt-1" [atomicWord value]]]]]
 
 theorem atom_injective : Function.Injective atom := by
   intro left right equal
-  simpa [atom, atomicWord, a] using equal
+  simpa [atom, atomicWord, TptpOfficialGroundResolutionVerifier.a] using equal
 
 def positive (value : String) : Pattern :=
-  a "tptp92-ast:cnf-literal:alt-1" [atom value]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-literal:alt-1" [atom value]
 
 def negative (value : String) : Pattern :=
-  a "tptp92-ast:cnf-literal:alt-2" [atom value]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-literal:alt-2" [atom value]
 
 def disjunction : List Pattern -> Pattern
-  | [] => a "tptp92-ast:cnf-disjunction:alt-1"
-      [a "tptp92-ast:cnf-literal:alt-1" [falseAtomicFormula]]
+  | [] => TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-disjunction:alt-1"
+      [TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-literal:alt-1" [falseAtomicFormula]]
   | literal :: literals =>
       literals.foldl
         (fun left right =>
-          a "tptp92-ast:cnf-disjunction:alt-2" [left, right])
-        (a "tptp92-ast:cnf-disjunction:alt-1" [literal])
+          TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-disjunction:alt-2" [left, right])
+        (TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-disjunction:alt-1" [literal])
 
 def formula (literals : List Pattern) : Pattern :=
-  a "tptp92-ast:cnf-formula:alt-1" [disjunction literals]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-formula:alt-1" [disjunction literals]
 
-def noAnnotations : Pattern := a "tptp92-ast:annotations:alt-2"
+def noAnnotations : Pattern := TptpOfficialGroundResolutionVerifier.a "tptp92-ast:annotations:alt-2"
 
 def parent (value : String) : Pattern :=
-  a "tptp92-ast:parent-info:alt-1" [
-    a "tptp92-ast:source:alt-1" [
-      a "tptp92-ast:dag-source:alt-1" [name value]],
-    a "tptp92-ast:parent-details:alt-2"]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:parent-info:alt-1" [
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:source:alt-1" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:dag-source:alt-1" [name value]],
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:parent-details:alt-2"]
 
 def commaParents : List String -> Pattern
-  | [] => a "tptp92-ast:list:tptp92ast-comma-parent-info:nil"
+  | [] => TptpOfficialGroundResolutionVerifier.a "tptp92-ast:list:tptp92ast-comma-parent-info:nil"
   | first :: rest =>
-      a "tptp92-ast:list:tptp92ast-comma-parent-info:cons" [
-        a "tptp92-ast:comma-parent-info:alt-1" [parent first],
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:list:tptp92ast-comma-parent-info:cons" [
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:comma-parent-info:alt-1" [parent first],
         commaParents rest]
 
 def parents : List String -> Pattern
-  | [] => a "tptp92-ast:parents:alt-1"
+  | [] => TptpOfficialGroundResolutionVerifier.a "tptp92-ast:parents:alt-1"
   | first :: rest =>
-      a "tptp92-ast:parents:alt-2" [
-        a "tptp92-ast:parent-list:alt-1" [parent first, commaParents rest]]
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:parents:alt-2" [
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:parent-list:alt-1" [parent first, commaParents rest]]
 
 def statusThm : Pattern :=
   let thmTerm :=
-    a "tptp92-ast:general-term:alt-1" [
-      a "tptp92-ast:general-data:alt-1" [atomicWord "thm"]]
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-term:alt-1" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-data:alt-1" [atomicWord "thm"]]
   let argumentTerms :=
-    a "tptp92-ast:general-terms:alt-1" [
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-terms:alt-1" [
       thmTerm,
-      a "tptp92-ast:list:tptp92ast-comma-general-term:nil"]
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:list:tptp92ast-comma-general-term:nil"]
   let statusTerm :=
-    a "tptp92-ast:general-term:alt-1" [
-      a "tptp92-ast:general-data:alt-2" [
-        a "tptp92-ast:general-function:alt-1"
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-term:alt-1" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-data:alt-2" [
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-function:alt-1"
           [atomicWord "status", argumentTerms]]]
-  a "tptp92-ast:useful-info:alt-1" [
-    a "tptp92-ast:general-list:alt-2" [
-      a "tptp92-ast:general-terms:alt-1" [
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:useful-info:alt-1" [
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-list:alt-2" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:general-terms:alt-1" [
         statusTerm,
-        a "tptp92-ast:list:tptp92ast-comma-general-term:nil"]]]
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:list:tptp92ast-comma-general-term:nil"]]]
 
 def inferenceAnnotations (rule : String) (parentNames : List String) : Pattern :=
-  a "tptp92-ast:annotations:alt-1" [
-    a "tptp92-ast:source:alt-1" [
-      a "tptp92-ast:dag-source:alt-2" [
-        a "tptp92-ast:inference-record:alt-1" [
-          a "tptp92-ast:inference-rule:alt-1" [atomicWord rule],
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:annotations:alt-1" [
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:source:alt-1" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:dag-source:alt-2" [
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:inference-record:alt-1" [
+          TptpOfficialGroundResolutionVerifier.a "tptp92-ast:inference-rule:alt-1" [atomicWord rule],
           statusThm,
           parents parentNames]]],
-    a "tptp92-ast:optional-info:alt-2"]
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:optional-info:alt-2"]
 
 def annotated (formulaName roleName : String) (body annotations : Pattern) :
     Pattern :=
-  a "tptp92-ast:cnf-annotated:alt-1"
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-annotated:alt-1"
     [name formulaName, role roleName, body, annotations]
 
 def input (index : Nat) (formulaName roleName : String)
@@ -541,14 +571,14 @@ def input (index : Nat) (formulaName roleName : String)
   }
 
 def derivationNodes : List Pattern -> Pattern
-  | [] => a "tptp-semantic:derivation-nodes-nil"
+  | [] => TptpOfficialGroundResolutionVerifier.a "tptp-semantic:derivation-nodes-nil"
   | first :: rest =>
-      a "tptp-semantic:derivation-nodes-cons" [first, derivationNodes rest]
+      TptpOfficialGroundResolutionVerifier.a "tptp-semantic:derivation-nodes-cons" [first, derivationNodes rest]
 
 def derivationWith (firstRule : String)
     (firstParents : List String := ["p_or_q", "not_p"])
     (firstBody : Pattern := formula [positive "q"]) : Pattern :=
-  a "tptp-semantic:derivation" [source, derivationNodes [
+  TptpOfficialGroundResolutionVerifier.a "tptp-semantic:derivation" [source, derivationNodes [
     input 0 "p_or_q" "axiom" (formula [positive "p", positive "q"])
       noAnnotations,
     input 1 "not_p" "axiom" (formula [negative "p"]) noAnnotations,
@@ -683,7 +713,7 @@ private theorem addedRule_mem_language (index : Fin addedTerms.length) :
 
 private theorem natAtomTyped (value : Nat) :
     HasType language WellSorted.FreeTypeContext.empty []
-      (a (toString value)) (.base "Integer") := by
+      (TptpOfficialGroundResolutionVerifier.a (toString value)) (.base "Integer") := by
   apply HasType.builtinAtom
   refine ⟨TptpOfficialAbstractSyntax.integerTypeDeclaration,
     List.IsPrefix.mem
@@ -695,7 +725,7 @@ private theorem natAtomTyped (value : Nat) :
 
 private theorem stringAtomTyped (value : String) :
     HasType language WellSorted.FreeTypeContext.empty []
-      (a value) (.base "String") := by
+      (TptpOfficialGroundResolutionVerifier.a value) (.base "String") := by
   apply HasType.builtinAtom
   refine ⟨stringTypeDeclaration, stringTypeDeclaration_mem_language, ?_, ?_⟩
   · rw [stringTypeDeclaration_shape]
@@ -704,46 +734,46 @@ private theorem stringAtomTyped (value : String) :
 
 private theorem sourceDigestTyped (value : String) :
     HasType language WellSorted.FreeTypeContext.empty []
-      (a "tptp-semantic:source-digest" [a value])
+      (TptpOfficialGroundResolutionVerifier.a "tptp-semantic:source-digest" [TptpOfficialGroundResolutionVerifier.a value])
       (.base "TptpSemantic:source-digest") := by
   have argumentsTyped : ArgumentsHaveTypes language
-      WellSorted.FreeTypeContext.empty [] [a value] sourceDigestRule.params := by
+      WellSorted.FreeTypeContext.empty [] [TptpOfficialGroundResolutionVerifier.a value] sourceDigestRule.params := by
     rw [sourceDigestRule_shape]
     exact .cons (by trivial) rfl (stringAtomTyped value) .nil
   have typed := @HasType.constructor language WellSorted.FreeTypeContext.empty
-    [] sourceDigestRule [a value]
+    [] sourceDigestRule [TptpOfficialGroundResolutionVerifier.a value]
     (addedRule_mem_language sourceDigestRuleIndex)
     (by
       rw [sourceDigestRule_shape]
       simp [WellSorted.UsesBareCollection])
     argumentsTyped
-  simpa [sourceDigestRule_shape, a] using typed
+  simpa [sourceDigestRule_shape, TptpOfficialGroundResolutionVerifier.a] using typed
 
 private theorem occurrenceTyped (index : Nat) :
     HasType language WellSorted.FreeTypeContext.empty [] (occurrence index)
       (.base "TptpSemantic:occurrence-id") := by
   have argumentsTyped : ArgumentsHaveTypes language
       WellSorted.FreeTypeContext.empty []
-      [source, a (toString index)] occurrenceRule.params := by
+      [source, TptpOfficialGroundResolutionVerifier.a (toString index)] occurrenceRule.params := by
     rw [occurrenceRule_shape]
     exact .cons (by trivial) rfl (sourceDigestTyped "fixture")
       (.cons (by trivial) rfl (natAtomTyped index) .nil)
   have typed := @HasType.constructor language WellSorted.FreeTypeContext.empty
-    [] occurrenceRule [source, a (toString index)]
+    [] occurrenceRule [source, TptpOfficialGroundResolutionVerifier.a (toString index)]
     (addedRule_mem_language occurrenceRuleIndex)
     (by
       rw [occurrenceRule_shape]
       simp [WellSorted.UsesBareCollection])
     argumentsTyped
-  simpa [occurrenceRule_shape, occurrence, source, a] using typed
+  simpa [occurrenceRule_shape, occurrence, source, TptpOfficialGroundResolutionVerifier.a] using typed
 
 private theorem sourceSpanTyped (start stop : Nat) :
     HasType language WellSorted.FreeTypeContext.empty []
-      (a "tptp92-ast:source-span" [a (toString start), a (toString stop)])
+      (TptpOfficialGroundResolutionVerifier.a "tptp92-ast:source-span" [TptpOfficialGroundResolutionVerifier.a (toString start), TptpOfficialGroundResolutionVerifier.a (toString stop)])
       (.base "Tptp92Ast:source-span") := by
   have argumentsTyped : ArgumentsHaveTypes language
       WellSorted.FreeTypeContext.empty []
-      [a (toString start), a (toString stop)]
+      [TptpOfficialGroundResolutionVerifier.a (toString start), TptpOfficialGroundResolutionVerifier.a (toString stop)]
       TptpOfficialAbstractSyntax.sourceSpanRule.params := by
     rw [TptpOfficialAbstractSyntax.sourceSpanRule_shape]
     exact .cons (by trivial) rfl (natAtomTyped start)
@@ -755,7 +785,7 @@ private theorem sourceSpanTyped (start stop : Nat) :
       rw [TptpOfficialAbstractSyntax.sourceSpanRule_shape]
       simp [WellSorted.UsesBareCollection])
     argumentsTyped
-  simpa [TptpOfficialAbstractSyntax.sourceSpanRule_shape, a] using typed
+  simpa [TptpOfficialAbstractSyntax.sourceSpanRule_shape, TptpOfficialGroundResolutionVerifier.a] using typed
 
 private theorem canarySpanTyped (index : Nat) :
     HasType language WellSorted.FreeTypeContext.empty [] (span index)
@@ -785,7 +815,7 @@ private theorem inputTyped (index : Nat) (formulaName roleName : String)
     cnfInputRule_mem_language
     (by rw [cnfInputRule_literal]; simp [WellSorted.UsesBareCollection])
     argumentsTyped
-  simpa [input, TptpOfficialSemanticCarrier.encodeAnnotatedInput, a,
+  simpa [input, TptpOfficialSemanticCarrier.encodeAnnotatedInput, TptpOfficialGroundResolutionVerifier.a,
     cnfInputRule_literal] using typed
 
 private theorem derivationNodesTyped (nodes : List Pattern)
@@ -808,7 +838,7 @@ private theorem derivationNodesTyped (nodes : List Pattern)
           rw [derivationNodesNilRule_shape]
           simp [WellSorted.UsesBareCollection])
         argumentsTyped
-      simpa [derivationNodes, derivationNodesNilRule_shape, a] using typed
+      simpa [derivationNodes, derivationNodesNilRule_shape, TptpOfficialGroundResolutionVerifier.a] using typed
   | cons node nodes inductionHypothesis =>
       have restTyped := inductionHypothesis
         (fun other membership => typedNodes other (by simp [membership]))
@@ -826,7 +856,7 @@ private theorem derivationNodesTyped (nodes : List Pattern)
           rw [derivationNodesConsRule_shape]
           simp [WellSorted.UsesBareCollection])
         argumentsTyped
-      simpa [derivationNodes, derivationNodesConsRule_shape, a] using typed
+      simpa [derivationNodes, derivationNodesConsRule_shape, TptpOfficialGroundResolutionVerifier.a] using typed
 
 theorem derivationWith_is_admitted
     (firstRule : String) (firstParents : List String) (firstBody : Pattern)
@@ -914,7 +944,7 @@ theorem derivationWith_is_admitted
     (by rw [derivationRule_literal]; simp [WellSorted.UsesBareCollection])
     argumentsTyped
   apply checkHasType_complete_of_object
-  · simpa [derivationWith, derivationRule_literal, a] using typed
+  · simpa [derivationWith, derivationRule_literal, TptpOfficialGroundResolutionVerifier.a] using typed
   · exact object
 
 theorem valid_is_admitted :
@@ -951,19 +981,19 @@ def missingParent : Pattern :=
 def unknownRule : Pattern := derivationWith "magic"
 
 def variableAtom (predicate variableName : String) : Pattern :=
-  a "tptp92-ast:fof-atomic-formula:alt-1" [
-    a "tptp92-ast:fof-plain-atomic-formula:alt-1" [
-      a "tptp92-ast:fof-plain-term:alt-2" [
-        a "tptp92-ast:functor:alt-1" [atomicWord predicate],
-        a "tptp92-ast:fof-arguments:alt-1" [
-          a "tptp92-ast:fof-term:alt-2" [
-            a "tptp92-ast:variable:alt-1" [
-              a "tptp92-ast:token:upper-word" [a variableName]]]]]]]
+  TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-atomic-formula:alt-1" [
+    TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-plain-atomic-formula:alt-1" [
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-plain-term:alt-2" [
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:functor:alt-1" [atomicWord predicate],
+        TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-arguments:alt-1" [
+          TptpOfficialGroundResolutionVerifier.a "tptp92-ast:fof-term:alt-2" [
+            TptpOfficialGroundResolutionVerifier.a "tptp92-ast:variable:alt-1" [
+              TptpOfficialGroundResolutionVerifier.a "tptp92-ast:token:upper-word" [TptpOfficialGroundResolutionVerifier.a variableName]]]]]]]
 
 def nonground : Pattern :=
   derivationWith "resolution" ["p_or_q", "not_p"]
     (formula [positive "q",
-      a "tptp92-ast:cnf-literal:alt-1" [variableAtom "r" "X"]])
+      TptpOfficialGroundResolutionVerifier.a "tptp92-ast:cnf-literal:alt-1" [variableAtom "r" "X"]])
 
 theorem variable_atom_not_ground :
     isGroundOfficial (variableAtom "r" "X") = false := by
@@ -982,3 +1012,5 @@ end Canary
 #print axioms Canary.variable_atom_not_ground
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionVerifier
+
+end

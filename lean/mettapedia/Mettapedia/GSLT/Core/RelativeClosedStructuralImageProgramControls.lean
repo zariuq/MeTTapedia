@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramReadout
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramUniversality
-import Mettapedia.GSLT.Core.QuantifiedStructuralActionControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramReadout
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramUniversality
+public import Mettapedia.GSLT.Core.QuantifiedStructuralActionControls
 
 /-!
 # Combined named layers with an independent numeric program relation
@@ -15,6 +17,9 @@ The whole original firing is retained, with source one and reduct zero at
 the zero/zero input. Omitting the program comparison is rejected. Complete
 coherent uniqueness is calibrated on the independently realized model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -34,10 +39,10 @@ abbrev constructors := RelativeClosedStructuralImageControls.constructors
 abbrev nativeLogic := RelativeClosedQuantifiedAdjunctionControls.nativeLogic
 abbrev original := PositionedRewriteProgramComparisonControls.programMap
 
-private instance native_base_finite : PreservesFiniteLimits original.closed.functor :=
+instance native_base_finite : PreservesFiniteLimits original.closed.functor :=
   original.closed.preservesFiniteLimits
 
-private instance native_base_closed : MonoidalClosedFunctor original.closed.functor :=
+instance native_base_closed : MonoidalClosedFunctor original.closed.functor :=
   original.closed.preservesExponentials
 
 def model : RelativeClosedStructuralImageLocalModels.LocalModel source selected constructors target.closed.Obj :=

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Trie Serialization: Wire Format Specification
@@ -20,6 +22,8 @@ but the specification captures the key invariants.
 - PathMap crate: `serialization.rs` binary format
 - CeTTa: `mork_space_bridge_runtime.c` trie persistence
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenExamples
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenExamples
 
 /-! Inhabited placement and memory contracts for the fetched cut and opening. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,16 +20,16 @@ open WordFrameTransfer renaming address → wordAddress
 local instance : MemoryPrimitives := X86Memory.ordinary
 
 private def base : BitVec 48 := 32768
-private def control : Vector (BitVec 64) 7 := Vector.ofFn (fun i => if i.val = 0 then 1024 else 0)
-private def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun i => if i.val = 1 then 512 else 0)
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
-private def ctrs : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def control : Vector (BitVec 64) 7 := Vector.ofFn (fun i => if i.val = 0 then 1024 else 0)
+def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun i => if i.val = 1 then 512 else 0)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def ctrs : Vector (BitVec 64) 17 := Vector.replicate 17 0
 
-private def pack (bytes : Array (BitVec 8)) (data : List (Nat × Word)) : List (Nat × BitVec 8) :=
+def pack (bytes : Array (BitVec 8)) (data : List (Nat × Word)) : List (Nat × BitVec 8) :=
   (List.ofFn fun i : Fin bytes.size => (32768 + i.val, bytes[i])) ++
     data.flatMap (fun (a, v) => (List.range 8).map fun i => (a + i, v.extractLsb' (8 * i) 8))
 
-private def mapped (bytes : Array (BitVec 8)) (data : List (Nat × Word))
+def mapped (bytes : Array (BitVec 8)) (data : List (Nat × Word))
     (registers : List (Fin 16 × Word)) : Native :=
   let regs := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let regs := ((regs.insert .fault_reg false).insert .msrs control).insert .seg_hidden_attrs attributes
@@ -33,17 +38,17 @@ private def mapped (bytes : Array (BitVec 8)) (data : List (Nat × Word))
   let regs := (regs.insert .rflags 0).insert .log_register_writes false
   registers.foldl (fun s (k, v) => put s k v) ⟨regs, (), Std.ExtHashMap.ofList (pack bytes data), (), 0, #[]⟩
 
-private def records : List (Nat × Word) :=
+def records : List (Nat × Word) :=
   [(12288, 0), (12296, 2), (12304, 5), (16384, 17), (16392, 18), (16400, 17),
    (16408, 20), (16416, 21), (16424, 22), (16432, 23), (16440, 24)]
 
-private def cutBytes := (((X86.emit layout (operands (sample true) 1) 0) ++ [0x90]).map
+def cutBytes := (((X86.emit layout (operands (sample true) 1) 0) ++ [0x90]).map
   (BitVec.ofNat 8)).toArray
-private def cutData : List (Nat × Word) := [(4096, 3), (4104, 8), (8192, 1), (8200, 1), (8208, 6)] ++ records
+def cutData : List (Nat × Word) := [(4096, 3), (4104, 8), (8192, 1), (8200, 1), (8208, 6)] ++ records
 def nativeCut : Native := mapped cutBytes cutData [(3, 8192), (6, 4096)]
 
-private def openBytes := (((X86.openEmit site) ++ [0x90]).map (BitVec.ofNat 8)).toArray
-private def openData : List (Nat × Word) := [(4096, 1), (4104, 6)] ++ records
+def openBytes := (((X86.openEmit site) ++ [0x90]).map (BitVec.ofNat 8)).toArray
+def openData : List (Nat × Word) := [(4096, 1), (4104, 6)] ++ records
 def nativeOpen : Native := mapped openBytes openData
   [(2, 12288), (3, 16384), (6, 4096), (7, 2), (8, 7), (9, 6), (10, 99)]
 

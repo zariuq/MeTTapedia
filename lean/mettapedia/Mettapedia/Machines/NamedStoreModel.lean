@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ShapeScopedUnification
-import Mettapedia.Machines.NamedStoreHolders
+module
+
+public import Mettapedia.Machines.ShapeScopedUnification
+public import Mettapedia.Machines.NamedStoreHolders
 
 /-!
 # A composed oracle for recursive named shape stores
@@ -14,6 +16,8 @@ The source resolver is an abstract read interface. This construction is a
 reference representation, not an allocation algorithm, global interning
 implementation, authority policy, or verification of native accessors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

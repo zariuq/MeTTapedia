@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryCardinalityObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryCardinalityObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP route obstruction: small recovery thresholds force small visible width
@@ -22,6 +24,8 @@ then Lean forces the visible width to satisfy
 So any manuscript endpoint with a concrete `q` bound below `1 - 2^-p` already
 faces a direct visible-width obstruction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

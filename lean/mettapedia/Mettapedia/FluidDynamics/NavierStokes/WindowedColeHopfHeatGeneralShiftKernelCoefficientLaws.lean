@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelBridgeEquation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelBridgeEquation
 
 /-!
 # General Shift-Kernel Coefficient Laws
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKer
 Witness-pattern consequences of the bridge equation: coefficient sums at
 selected anchors are forced to be zero or one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

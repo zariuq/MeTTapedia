@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Terms of specialized admission
@@ -15,6 +17,8 @@ symbol to arguments, a structural code, a generative name, a frame variable, a l
 
 The equality of terms is decided structurally (`beq_iff`), as hash-consing decides it in C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,18 +1,22 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceDefs
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice01
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice02
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice03
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice04
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice05
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice06
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice07
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice08
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice09
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice10
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice11
-import Mettapedia.Languages.MM0.RuleModuleSourceSlice12
-import Mettapedia.Languages.MM0.RuleModuleSourceSemRefine
-import Mettapedia.Languages.MM0.RuleModuleSourceMmbRefine
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceDefs
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice01
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice02
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice03
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice04
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice05
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice06
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice07
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice08
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice09
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice10
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice11
+public import Mettapedia.Languages.MM0.RuleModuleSourceSlice12
+public import Mettapedia.Languages.MM0.RuleModuleSourceSemRefine
+public import Mettapedia.Languages.MM0.RuleModuleSourceMmbRefine
+
+@[expose] public section
 
 /-!
 # Full Source-Bound Soundness Capstone for `MM0Kernel.module`

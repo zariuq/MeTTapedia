@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortChoiceSearch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortChoiceSearch
 
 /-! # Waiting for a conjunction without repeatedly solving the entry knowledge
 Only blocked queries require constructor search. A head already exposed by
 the principal solution fixes the constructor at its address. New guesses
 are private to the existential ask; the result contains no substitution. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPortWaiting
 open Mettapedia.Logic.LP ConjunctiveUnification PrincipalPart JointPartRequests SharedPortSkeleton
 open JointPortPossibility (possible)

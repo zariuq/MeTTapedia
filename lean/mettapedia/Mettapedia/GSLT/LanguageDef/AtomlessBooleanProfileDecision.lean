@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.AtomlessBooleanProfileExtension
-import Mathlib.Data.Bool.AllAny
+module
+
+public import Mettapedia.GSLT.LanguageDef.AtomlessBooleanProfileExtension
+public import Mathlib.Data.Bool.AllAny
+
+@[expose] public section
 
 /-!
 # Deciding the finite profile language of atomless Boolean algebras
@@ -239,3 +243,5 @@ theorem splitFormula_fails_in_bool :
 #print axioms splitFormula_fails_in_bool
 
 end Mettapedia.GSLT.LanguageDef.AtomlessBooleanProfileDecision
+
+end

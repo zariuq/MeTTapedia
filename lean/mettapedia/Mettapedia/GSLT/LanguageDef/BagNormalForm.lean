@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Normal forms for a bag contact
@@ -26,6 +28,9 @@ through sorted patterns only, also requires the explicit `BareBagTheory`
 representation license and typing along contexts; it is the subject
 of `BagNormalFormTyping` and `BagNormalFormSection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

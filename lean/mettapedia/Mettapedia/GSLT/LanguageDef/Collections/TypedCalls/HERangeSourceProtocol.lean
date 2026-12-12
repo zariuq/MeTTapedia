@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers
 
 /-!
 # Local source ports for the authored range induction
@@ -9,6 +11,8 @@ interface contains only literal reads, addition, conditional activation
 (head and arguments, before its equation body), and superpose composition
 from independently earned per-item source derivations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

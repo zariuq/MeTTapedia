@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionOffsetSemantics
-import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionOffsetSemantics
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
 
 /-!
 # Distinct local positions, empty segments and invalid ordinals
@@ -8,6 +10,9 @@ Two positions in one nested segment share a child index but have different
 absolute slots. The standard natural-number model rejects replacing one slot
 by the other. Empty segments still admit an offset, but not a bounded child.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

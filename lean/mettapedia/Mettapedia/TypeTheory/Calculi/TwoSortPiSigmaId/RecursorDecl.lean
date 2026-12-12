@@ -1,7 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationFrontierAtScope
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.UnitDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.BoolDecl
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationFrontierAtScope
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.UnitDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.BoolDecl
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.NatDecl
+import all Init.Prelude
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.RecursorDecl
 

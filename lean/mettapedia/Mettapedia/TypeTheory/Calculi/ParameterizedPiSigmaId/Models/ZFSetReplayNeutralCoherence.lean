@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
 
 /-!
 # Certificate independence for neutral-elimination replay
@@ -15,6 +17,8 @@ The comparison retains the set value and the interpreted product domain.
 It concerns the existing no-conversion checker, including cumulative universe
 wrappers; it is not a qualification of arbitrary conversion rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

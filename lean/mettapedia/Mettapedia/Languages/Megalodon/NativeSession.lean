@@ -1,6 +1,13 @@
-import Mettapedia.Languages.Megalodon.ObservedCursor
-import Mettapedia.Languages.Megalodon.NativeTheorem
-import Mettapedia.Languages.Megalodon.NativeCursorWire
+module
+
+public import Mettapedia.Languages.Megalodon.ObservedCursor
+public import Mettapedia.Languages.Megalodon.NativeTheorem
+public import Mettapedia.Languages.Megalodon.NativeCursorWire
+import all Mettapedia.Languages.Megalodon.ObservedCursor
+import all Mettapedia.Languages.Megalodon.NativeTheorem
+import all Mettapedia.Languages.Megalodon.NativeCursorWire
+
+@[expose] public section
 
 /-!
 # Retained native sessions and closed theorem publication
@@ -24,7 +31,7 @@ open Mettapedia.Logic Mettapedia.Logic.DerivationGraph
 open Mettapedia.Logic.DerivationGraph.BorrowedCursor
 
 structure Session (environment : Environment) (source : Store Judgment Witness Nat) where
-  private mk ::
+  protected mk ::
   state : State Judgment
   valid : ObservedCursor.Valid environment state
 
@@ -32,7 +39,7 @@ def begin (environment : Environment) (source : Store Judgment Witness Nat) : Se
   ⟨start source, ObservedCursor.start_valid environment source⟩
 
 structure Resumed (environment : Environment) (source : Store Judgment Witness Nat) where
-  private mk ::
+  protected mk ::
   session : Session environment source
   status : ObservedCursor.Status
   pending : List NodeId
@@ -75,11 +82,11 @@ def ValidTheorem (environment : Environment) (proposition : Tm) : Prop :=
   ∃ fuel, NativeTheorem.ClosedValid environment fuel proposition
 
 structure Theorem (environment : Environment) where
-  private mk ::
+  protected mk ::
   proposition : Tm
   valid : ValidTheorem environment proposition
 
-private theorem valid_of_root {environment : Environment} {state : State Judgment} {source : NodeId}
+protected theorem valid_of_root {environment : Environment} {state : State Judgment} {source : NodeId}
     {judgment : Judgment} {proposition : Tm} {goalFuel : Nat}
     (valid : ObservedCursor.Valid environment state) (found : rootAt state source = some judgment)
     (closed : judgment.context = ⟨0, [], []⟩)
@@ -97,6 +104,7 @@ private theorem valid_of_root {environment : Environment} {state : State Judgmen
   exact ⟨max proofFuel goalFuel, formed, liftedProof,
     (ProofJudgment.check_iff environment _ ⟨0, [], []⟩ liftedProof proposition).mpr
       ⟨judgment.proposition, liftedNormal, ProofJudgment.proves_of_infer liftedInference⟩⟩
+open Mettapedia.Languages.Megalodon.NativeSession (valid_of_root)
 
 inductive Publication (environment : Environment) where
   | accepted (theorem_ : Theorem environment)
@@ -217,3 +225,5 @@ theorem unfinished_batch_does_not_publish {environment : Environment} {source : 
     finish result root goalFuel proposition = .unfinished result.status := by simp [finish, pending]
 
 end Mettapedia.Languages.Megalodon.NativeSession
+
+end

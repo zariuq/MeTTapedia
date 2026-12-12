@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.LogicalInduction.Conditioning
+module
+
+public import Mettapedia.Logic.HOL.LogicalInduction.Conditioning
 
 /-!
 # Calibration and Timely-Learning Specifications for HOL Belief Processes
@@ -18,6 +20,8 @@ Instead it provides:
 - finite-sample calibration predicates,
 - positive and negative toy examples against the current rational market layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.LogicalInduction
 

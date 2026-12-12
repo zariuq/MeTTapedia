@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderTyping
-import Mettapedia.Languages.MM0.Kernel.Conversion
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversion
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderTyping
+public import Mettapedia.Languages.MM0.Kernel.Conversion
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversion
 
 /-!
 # Definitions of a language as MM0 definitions
@@ -18,6 +20,9 @@ definition is a congruence followed, at each application of the defined
 constructor, by one unfolding step. Full unfolding composes the passes. Two
 terms with the same full unfolding are joined through it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

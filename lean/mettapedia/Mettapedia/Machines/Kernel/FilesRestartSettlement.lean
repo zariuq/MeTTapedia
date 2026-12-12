@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.EpochWriterLease
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochWriterLease
+public import Mathlib.Tactic
 
 /-!
 # Files Service Restart Settlement During Accepted Drive I/O
@@ -21,6 +23,8 @@ batch during an in-flight I/O or epoch flush:
    session after `sexfiles` restart (`flushedThrough > 0`) preserves strict prefix
    monotonicity without resetting `nextEvent` to `1` or duplicating flushed records.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

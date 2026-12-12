@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
 
 /-!
 # Independence-Point Approximation Canaries
@@ -12,6 +14,8 @@ product-coupling, or independence-point, answer.  That point can be useful and
 fast, but it is only one member of the no-independence credal interval unless a
 coupling/independence assumption has actually been discharged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNIndependencePointApproximation
 

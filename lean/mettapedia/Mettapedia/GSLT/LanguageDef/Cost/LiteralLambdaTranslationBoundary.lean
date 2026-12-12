@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteLambdaActivation
-import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
-import Mettapedia.GSLT.LanguageDef.BinderTypingInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteLambdaActivation
+public import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
+public import Mettapedia.GSLT.LanguageDef.BinderTypingInversion
 
 /-!
 # Lambda controls for literal source insertion
@@ -20,6 +22,9 @@ Thus this module rejects specific literal insertion routes, not all possible
 compilers or context interpretations.  A semantic account projection requires
 its own authored-operation and resource comparison.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost.LiteralLambdaTranslationBoundary
 

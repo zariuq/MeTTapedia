@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CheckedByteModules
-import Mettapedia.Machines.CMemory.PermissionFlow
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedByteModules
+public import Mettapedia.Machines.CMemory.PermissionFlow
 
 /-!
 # Scalar span permissions and counted extents
@@ -12,6 +14,8 @@ includes explicit failed transitions and checks all finite loop executions.
 The extent laws justify element-to-byte arithmetic. Scalar expressions, actual
 allocation/initialization and the C/source projection remain separate boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

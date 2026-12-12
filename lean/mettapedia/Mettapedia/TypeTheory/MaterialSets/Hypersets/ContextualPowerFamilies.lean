@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollection
 
 /-!
 # Material power families of full contextual predicates
@@ -18,6 +20,9 @@ These are powerobjects of the interpreted displayed families, rather than
 an internal small-powerclass on all large objects or an indexed final
 coalgebra for such a powerclass.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

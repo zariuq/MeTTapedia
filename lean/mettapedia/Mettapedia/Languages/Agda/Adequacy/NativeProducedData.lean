@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Agda.Adequacy.NativeProductionSoundness
-import Mettapedia.Languages.Agda.Native.ProofCodec
-import Mettapedia.OSLF.Syntax.FiniteRuleProofData
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.NativeProductionSoundness
+public import Mettapedia.Languages.Agda.Native.ProofCodec
+public import Mettapedia.OSLF.Syntax.FiniteRuleProofData
 
 /-! Exact replay and independent source soundness of produced binary proof data.
 This mathematical interface starts at wire data and excludes JSON transport. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Agda.Native.Production.Wire

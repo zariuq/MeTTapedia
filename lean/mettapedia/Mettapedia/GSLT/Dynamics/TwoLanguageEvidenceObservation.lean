@@ -1,5 +1,7 @@
-import Mettapedia.Evidence.TwoLanguage
-import Mettapedia.GSLT.Dynamics.ObservationTransport
+module
+
+public import Mettapedia.Evidence.TwoLanguage
+public import Mettapedia.GSLT.Dynamics.ObservationTransport
 
 /-!
 # Two-language evidence along operational observation transport
@@ -15,6 +17,8 @@ remain the evidence language, collected histories remain proof-relevant
 witnesses, and any scalar degree remains a readout chosen by the evidential
 layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

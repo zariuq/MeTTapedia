@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
 
 /-!
 # Typed interpretation of declared constants by closed terms
@@ -18,6 +20,8 @@ declaration typing and actual variable assignments. Closing the formed parameter
 telescope produces one native lambda program; ordinary native substitution and
 the existing finite beta replay specialize it to arbitrary native function values.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

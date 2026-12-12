@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectedBaseCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralGeneratedVectorCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionBindingProperties
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectedBaseCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralGeneratedVectorCoverage
 
 /-! Selected generated function rows cover source calls with actual root
 receipts. Their binding origin, input typing, capture declarations and output
 binding coverage come from the compiler and authored grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

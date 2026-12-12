@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
 
 /-!
 # PNP v13 switching: core interfaces
 
 Unfielded and concrete recursive switching obligations over induced success histories.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

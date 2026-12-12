@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnReadout
 
 /-! Actual Boolean branch receipts preserve the chosen source arm, caller
 environment and full continuation. Both authored branch rows are covered by
 one theorem about the independent source-machine transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 6000000

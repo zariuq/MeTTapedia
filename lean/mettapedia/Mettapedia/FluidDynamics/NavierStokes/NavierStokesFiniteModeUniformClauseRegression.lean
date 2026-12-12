@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeUniformClause
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeUniformClause
 
 /-!
 # Regression Tests for Finite-Mode Uniform Continuation Clause Packaging
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
 
 /-!
 # Saturated Obstruction for the Finite Masked Shift-Kernel Family
@@ -11,6 +13,8 @@ The masked shift family already collapses to the anchored three-coefficient
 spatial route, so the nonlinear obstruction can be stated directly in terms of
 the total unshifted-live mass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

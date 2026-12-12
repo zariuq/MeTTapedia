@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Mail.Mailbox
-import Mettapedia.Machines.SpaceService
+module
+
+public import Mettapedia.Protocols.Mail.Mailbox
+public import Mettapedia.Machines.SpaceService
 
 /-!
 # claw-mail: native agent mailboxes
@@ -34,6 +36,8 @@ delivery, and takes pending mail in arrival order; and each inbox is a
 Not modelled: waits, listeners and cancellation (the selective-receive layer
 used for stored continuations), `watch`, retention, and the transport.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.ClawMail
 

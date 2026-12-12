@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModelControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModelControls
 
 /-!
 # Argument-dependent contextual member closure controls
@@ -11,6 +13,9 @@ at every present argument and no answer at the new cyclic argument.
 Its complete contextual product is therefore empty. The positive body's
 everywhere-inhabited positions also forbid a well-founded W tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

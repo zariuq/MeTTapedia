@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
 
 /-!
 # Removing copy groups around protected components
@@ -10,6 +12,8 @@ Such a removal survives replacing protected components by others that mention on
 mention, as what a redex leaves does: a copy group avoiding the replaced components is linked to none of them, so to
 none of their replacements (`IsCopy.replace`, `RemovesAvoiding.replace`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

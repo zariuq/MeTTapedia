@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
 
 /-!
 # Dependent classifier parameters in the common native grammar
@@ -8,6 +10,9 @@ Continuation parameters bind rely values and their membership evidence.
 Classifier codes carry their selected sort evidence; none of these parameters
 asserts that the resulting modal classifier has a program inhabitant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

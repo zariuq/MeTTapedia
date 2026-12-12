@@ -1,10 +1,27 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-! The refined ground CHR machine over plain values, as loaded source. The
 check concerns namespace ownership and conservative dispatch. Correspondence
 with `Mettapedia.Languages.CHR.Operational` is a separate obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

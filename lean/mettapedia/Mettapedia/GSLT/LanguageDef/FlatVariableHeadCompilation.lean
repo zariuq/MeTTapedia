@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Parsing.HornCertificate
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Parsing.HornCertificate
 
 /-!
 # Flat variable-head compilation
@@ -15,6 +17,8 @@ artifact, and an exact realization theorem.  Rules containing a rigid or
 nested argument are rejected by this transform and remain available to the
 general rule-machine path.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FlatVariableHeadCompilation
 

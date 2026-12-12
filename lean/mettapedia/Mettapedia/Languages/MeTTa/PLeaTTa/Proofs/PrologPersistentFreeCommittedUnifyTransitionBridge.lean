@@ -10,8 +10,13 @@ Main exports:
   RepresentativePersistentFreeCommittedUnifySuccessorFacts,
   RepresentativePersistentFreeCommittedPayloadState.exists_afterUnifySuccessLive
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPersistentFreeCommittedUnifyTransitionBridge
 

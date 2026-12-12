@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralClosedPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralClosedPrograms
 
 /-! # Guarding fixed Transform patterns with dependent argument checking
 
@@ -6,6 +8,9 @@ A row number and encoded source determine a yes/no condition. Success
 adds one ground token to the condition matches. The rule's schematic
 right side constructs the target from its own matched subterms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,10 +23,10 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open NamesOnTheStep (Expr)
 open RuleSyntax.Presentation.Schematic (inst toTerm inst_toTerm)
 open RuleSyntax.ComputedConditions
-private abbrev Row := RuleSyntax.Presentation.Schematic.Tm
+abbrev Row := RuleSyntax.Presentation.Schematic.Tm
 
-private def token : Expr := .sym 0
-private def condition (index : Nat) (left : Row) : Condition Nat Row :=
+def token : Expr := .sym 0
+def condition (index : Nat) (left : Row) : Condition Nat Row :=
   { name := index, arguments := [left], value := toTerm token }
 
 def guard (index : Nat) (l r : Row) : Executable.Schema := ⟨l,[condition index l],r⟩
@@ -73,7 +78,7 @@ variable {H : Type} {R : Rules H} (codec : KernelAuthority.Checker.PartialCodec 
 variable (scalars : PatternCodec.ScalarCodecs) (D : StructuralConversionCode.RootDecoder R.computation)
 variable (P : List (Schema H)) (Γ : Ctx H 0)
 
-private abbrev Receipt := Receipts.Instance D P Γ
+abbrev Receipt := Receipts.Instance D P Γ
 
 /-- The supplied search may inspect its queried source. Its output is
 checked again by the gate. -/
@@ -87,7 +92,7 @@ def output (c : Receipt D P Γ) :=
   let s := P[c.index]
   (subst c.assignment s.leftType,subst c.assignment s.right)
 
-private abbrev enc := InferredRootPrograms.typedEncoding (Hosting.termEncoding codec 0 scalars)
+abbrev enc := InferredRootPrograms.typedEncoding (Hosting.termEncoding codec 0 scalars)
 
 variable [DecidableEq H] [DecidableRel R.headTyping] [DecidablePred R.isUniverse]
 variable [∀ u v w, Decidable (R.join u v w)] [DecidableRel R.cumulative] [DecidableRel R.headEq]

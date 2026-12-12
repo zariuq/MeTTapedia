@@ -1,0 +1,15 @@
+; Taking one slot removes that entry occurrence, not every survivor which
+; will have the same image. Both selections can reach the same successor.
+(step one)
+(store set)
+(left $x)
+(right $y)
+(slot $x)
+(slot $y)
+(start)
+
+(rule take-one
+  (take (start) (slot $u))
+  (read (left $a) (right $b))
+  (tell (= $a red) (= $b red))
+  (make (removed-one)))

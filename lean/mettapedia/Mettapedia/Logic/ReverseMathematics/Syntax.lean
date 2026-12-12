@@ -1,5 +1,7 @@
-import Mathlib.Computability.Partrec
-import Mathlib.Data.Set.Basic
+module
+
+public import Mathlib.Computability.Partrec
+public import Mathlib.Data.Set.Basic
 
 /-!
 # The language of second-order arithmetic and its ω-models
@@ -33,6 +35,8 @@ and set quantifiers range over `S` (Simpson §I.2 and Chapter VIII).
 environment `V`; `Satisfies S φ` is satisfaction of the universal closure;
 `Models S T` requires a nonempty family satisfying every formula in `T`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

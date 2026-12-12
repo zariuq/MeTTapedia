@@ -1,4 +1,9 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.ConditionSolver
 
@@ -12,10 +17,10 @@ structure Interface (σ : Type) where
   dedupBindings : List Bindings → List Bindings
   leafBindings? : σ → Pattern → Option (List Bindings)
 
-private def trueAtom : Pattern := .apply "True" []
-private def falseAtom : Pattern := .apply "False" []
+def trueAtom : Pattern := .apply "True" []
+def falseAtom : Pattern := .apply "False" []
 
-private def boolVarName? : Pattern → Option String
+def boolVarName? : Pattern → Option String
   | .fvar n =>
       if n.isEmpty then none else some n
   | .apply ctor [] =>
@@ -26,21 +31,21 @@ private def boolVarName? : Pattern → Option String
         none
   | _ => none
 
-private def isBoolAtom : Pattern → Bool
+def isBoolAtom : Pattern → Bool
   | .apply "True" [] => true
   | .apply "False" [] => true
   | .apply "true" [] => true
   | .apply "false" [] => true
   | p => (boolVarName? p).isSome
 
-private def isBoolOp (op : String) : Bool :=
+def isBoolOp (op : String) : Bool :=
   op == "and" || op == "or" || op == "not" || op == "xor"
 
-private def isCmpOp (op : String) : Bool :=
+def isCmpOp (op : String) : Bool :=
   op == "<" || op == ">" || op == "<=" || op == ">=" ||
   op == "==" || op == "!="
 
-private partial def isBoolSolverCandidate : Pattern → Bool
+partial def isBoolSolverCandidate : Pattern → Bool
   | p =>
       if isBoolAtom p then
         true
@@ -57,10 +62,10 @@ private partial def isBoolSolverCandidate : Pattern → Bool
               false
         | _ => false
 
-private def dedupStrings (xs : List String) : List String :=
+def dedupStrings (xs : List String) : List String :=
   (xs.foldl (fun acc x => if acc.contains x then acc else x :: acc) []).reverse
 
-private partial def collectBoolVars : Pattern → List String
+partial def collectBoolVars : Pattern → List String
   | p =>
       if let some n := boolVarName? p then
         [n]
@@ -73,10 +78,10 @@ private partial def collectBoolVars : Pattern → List String
               []
         | _ => []
 
-private def dedupPatterns (xs : List Pattern) : List Pattern :=
+def dedupPatterns (xs : List Pattern) : List Pattern :=
   (xs.foldl (fun acc x => if acc.contains x then acc else x :: acc) []).reverse
 
-private partial def collectConstraintLeaves : Pattern → List Pattern
+partial def collectConstraintLeaves : Pattern → List Pattern
   | p =>
       if isBoolAtom p then
         []
@@ -91,7 +96,7 @@ private partial def collectConstraintLeaves : Pattern → List Pattern
               []
         | _ => []
 
-private partial def isConjOnlyFormula : Pattern → Bool
+partial def isConjOnlyFormula : Pattern → Bool
   | p =>
       if isBoolAtom p then
         true
@@ -106,7 +111,7 @@ private partial def isConjOnlyFormula : Pattern → Bool
               false
         | _ => false
 
-private def allBoolAssignments : List String → List Bindings
+def allBoolAssignments : List String → List Bindings
   | [] => [[]]
   | n :: rest =>
       let tail := allBoolAssignments rest

@@ -1,0 +1,2 @@
+(signature times (-> N N N) Nat.mul)
+(signature times-one (forall ((a N)) (Eq N (times a (s z)) a)) Nat.mul_one)

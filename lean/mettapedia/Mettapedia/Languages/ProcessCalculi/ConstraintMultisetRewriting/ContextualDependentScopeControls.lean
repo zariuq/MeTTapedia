@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
 
 /-!
 # Scoped patterns and the rigid-variable boundary
@@ -10,6 +12,9 @@ In contrast, x = Ground is solvable when x is a metavariable, but has no
 solution when x is a local binder: identity and a constant function differ.
 Nested dependent binders also close without a closed inhabitant requirement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

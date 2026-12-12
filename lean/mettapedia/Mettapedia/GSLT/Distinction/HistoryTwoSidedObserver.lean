@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.HistoryObserverControls
-import Mettapedia.GSLT.Logic.GradedTwoSidedObservation
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryObserverControls
+public import Mettapedia.GSLT.Logic.GradedTwoSidedObservation
 
 /-!
 # The history grammar through the two-sided graded observer
@@ -40,6 +42,8 @@ history grammar of `HistoryObserver`.
 As in `HistoryObserver`, every declaration over the history grammar inherits
 `Classical.choice` from Mathlib's multiset erase and subtraction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

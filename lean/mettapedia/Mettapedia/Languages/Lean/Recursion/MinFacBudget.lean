@@ -1,6 +1,10 @@
-import Mathlib.Data.Nat.Sqrt
+module
+
+public import Mathlib.Data.Nat.Sqrt
 
 /-! A coarse computational budget that does not evaluate the proof's square root. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Recursion.MinFacBudget
 

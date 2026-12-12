@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
 
 /-!
 # Exact continuation transport along equal native states
@@ -8,6 +10,8 @@ Equality casts preserve the entire firing word. Associativity of native run
 composition therefore holds with its explicit endpoint cast. This transport
 is separate from moving a run along a possibly nontrivial state isomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

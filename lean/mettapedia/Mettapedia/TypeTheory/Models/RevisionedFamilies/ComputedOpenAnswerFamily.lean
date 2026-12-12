@@ -1,7 +1,81 @@
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
-import Mettapedia.OSLF.Framework.WMCalculusCombinedGenericOpenCodec
-import Mettapedia.OSLF.Framework.WMCalculusSupportedContextCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedGenericOpenCodec
+public import Mettapedia.OSLF.Framework.WMCalculusSupportedContextCategory
+
+import all Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+import all Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
+import all Mettapedia.OSLF.Framework.WMCalculusCombinedGenericOpenCodec
+import all Mettapedia.OSLF.Framework.WMCalculusSupportedContextCategory
+import all Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.OSLF.Framework.WMCalculusCombinedNamedFirstOrder
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification
+import all Mettapedia.OSLF.Syntax.BindingSignature
+import all Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
+import all Mettapedia.GSLT.LanguageDef.Pure.BetaEtaAtomicRefinement
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureReification
+import all Mettapedia.GSLT.LanguageDef.WellSortedClosing
+import all Mettapedia.GSLT.LanguageDef.WellSortedOpening
+import all Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
+import all Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+import all Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
+import all Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
+import all Mettapedia.GSLT.LanguageDef.Pure.BetaEtaConversion
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
+import all Mettapedia.GSLT.LanguageDef.EquationPremiseStability
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
+import all Mettapedia.GSLT.LanguageDef.LFTyping
+import all Mettapedia.GSLT.LanguageDef.Pure.Refinement
+import all Mettapedia.GSLT.LanguageDef.Pure.Statics
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.GSLT.LanguageDef.MeTTaILPatternPlan
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.GSLT.LanguageDef.KernelAuthority
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+import all Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.OSLF.Formula
+import all Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureTransport
+import all Mettapedia.GSLT.LanguageDef.StructuralSimulation
+import all Mettapedia.OSLF.Syntax.EquationTransport
+import all Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.OSLF.Framework.RedexPosition
+import all Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+import all Mettapedia.OSLF.Syntax.SignatureMorphism
+import all Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
+import all Mettapedia.OSLF.Syntax.EquationalQuotient
+@[expose] public section
 
 /-!
 # Computed open WM answers in the staged semantic dependent families
@@ -43,8 +117,8 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeCapability
 open Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 open Mettapedia.OSLF.Framework.WMCalculusSupportedContextCategory
 
-private abbrev EvidenceSort : TypeExpr := .base "BinaryEvidence"
-private abbrev CombinedLang : LanguageDef :=
+protected abbrev EvidenceSort : TypeExpr := .base "BinaryEvidence"
+protected abbrev CombinedLang : LanguageDef :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- An evidence answer carries the actual equality with the interpretation
@@ -53,7 +127,7 @@ it records correctness, not execution provenance. -/
 structure EvidenceAnswerReceipt {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     {Γ : Ctx CombinedSignature}
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term) (answer : Ev)
     (environment : Environment (State := State) (Query := Query)
       (Ev := Ev) (Ov := Ov) (Scope := Scope) Γ) : Type where
@@ -62,7 +136,7 @@ structure EvidenceAnswerReceipt {State Query Ev Ov Scope : Type}
 instance {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     {Γ : Ctx CombinedSignature}
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term) (answer : Ev)
     (environment : Environment (State := State) (Query := Query)
       (Ev := Ev) (Ov := Ov) (Scope := Scope) Γ) :
@@ -71,10 +145,10 @@ instance {State Query Ev Ov Scope : Type}
 
 /-- The interpreted evidence-answer fibre is a dependent type over the model
 environments of its intrinsic variable context. -/
-def evidenceAnswerFamily {State Query Ev Ov Scope : Type}
+@[expose] def evidenceAnswerFamily {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     {Γ : Ctx CombinedSignature}
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term) (answer : Ev) :
     familiesCwF.Ty (mode := stageOfNat 0)
       (Environment (State := State) (Query := Query)
@@ -91,7 +165,7 @@ def evidenceAnswerFamily_reindex_equiv {State Query Ev Ov Scope : Type}
     (sigma : Sub CombinedSignature Γ Δ)
     (supported : ∀ sort (position : Var Γ sort),
       FirstOrder (sigma sort position))
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term)
     (targetCertificate : FirstOrder (bind sigma term))
     (answer : Ev)
@@ -136,16 +210,16 @@ theorem checkedOpenAnswers_computed_family
     (sourceFree targetFree : FreeTypeContext)
     (pattern concrete : Pattern) (bindings : Bindings)
     (returned : bindings ∈
-      checkedOpenAnswers sourceFree targetFree pattern EvidenceSort concrete) :
+      checkedOpenAnswers sourceFree targetFree pattern ComputedOpenAnswerFamily.EvidenceSort concrete) :
     let sourceEntries := fromUsed sourceFree pattern.freeFvarNames
     let targetEntries := fromUsed targetFree
       (capturedTargetNames sourceEntries bindings)
     ∃ sigma : Sub CombinedSignature
         (contextSorts sourceEntries) (contextSorts targetEntries),
-      reifyOpenImages? CombinedLang targetEntries bindings sourceEntries =
+      reifyOpenImages? ComputedOpenAnswerFamily.CombinedLang targetEntries bindings sourceEntries =
         some sigma ∧
-      ∃ term : Term CombinedSignature (contextSorts sourceEntries) EvidenceSort,
-        reifyOpen? CombinedLang sourceEntries pattern EvidenceSort = some term ∧
+      ∃ term : Term CombinedSignature (contextSorts sourceEntries) ComputedOpenAnswerFamily.EvidenceSort,
+        reifyOpen? ComputedOpenAnswerFamily.CombinedLang sourceEntries pattern ComputedOpenAnswerFamily.EvidenceSort = some term ∧
         ∃ fragment : FirstOrder term,
           namedErase (names sourceEntries) fragment = pattern ∧
           ∃ supported : ∀ imageSort
@@ -183,7 +257,7 @@ noncomputable def evidenceAnswerFamily_categorical_equiv
     {Γ Δ : Ctx CombinedSignature}
     (sigma : Sub CombinedSignature Γ Δ)
     (supported : ∀ sort position, FirstOrder (sigma sort position))
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term)
     (targetCertificate : FirstOrder (bind sigma term))
     (answer : Ev)
@@ -202,7 +276,7 @@ change the answer or its environment. -/
 def castAnswerReceipt {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     {Γ : Ctx CombinedSignature}
-    {first second : Term CombinedSignature Γ EvidenceSort}
+    {first second : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (same : first = second) (fragment : FirstOrder first)
     {answer : Ev}
     {environment : Environment (State := State) (Query := Query)
@@ -216,7 +290,7 @@ private theorem answerReceipt_heq_of_environment_eq
     {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     {Γ : Ctx CombinedSignature}
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term) (answer : Ev)
     {first second : Environment (State := State) (Query := Query)
       (Ev := Ev) (Ov := Ov) (Scope := Scope) Γ}
@@ -235,7 +309,7 @@ theorem evidenceAnswerFamily_reindex_id
     {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     {Γ : Ctx CombinedSignature}
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term) (answer : Ev)
     (environment : Environment (State := State) (Query := Query)
       (Ev := Ev) (Ov := Ov) (Scope := Scope) Γ)
@@ -260,7 +334,7 @@ theorem evidenceAnswerFamily_reindex_comp
     (sigma : Sub CombinedSignature Γ Δ) (tau : Sub CombinedSignature Δ Θ)
     (hs : ∀ sort position, FirstOrder (sigma sort position))
     (ht : ∀ sort position, FirstOrder (tau sort position))
-    {term : Term CombinedSignature Γ EvidenceSort}
+    {term : Term CombinedSignature Γ ComputedOpenAnswerFamily.EvidenceSort}
     (fragment : FirstOrder term)
     (middle : FirstOrder (bind sigma term))
     (last : FirstOrder (bind tau (bind sigma term)))
@@ -281,15 +355,15 @@ theorem evidenceAnswerFamily_reindex_comp
   exact answerReceipt_heq_of_environment_eq reading fragment answer
     (reindexEnvironment_comp reading sigma tau hs ht environment) _ _
 
-private abbrev RequestContext : Ctx CombinedSignature :=
+protected abbrev RequestContext : Ctx CombinedSignature :=
   [.base "State", .base "Query"]
 
 /-- Interpret the two free intrinsic handles of an authored `Extract` term
 at one semantic state-query request. -/
-def requestEnvironment {State Query Ev Ov Scope : Type}
+@[expose] def requestEnvironment {State Query Ev Ov Scope : Type}
     (state : State) (query : Query) :
     Environment (State := State) (Query := Query)
-      (Ev := Ev) (Ov := Ov) (Scope := Scope) RequestContext :=
+      (Ev := Ev) (Ov := Ov) (Scope := Scope) ComputedOpenAnswerFamily.RequestContext :=
   by
     intro sort position
     cases position with
@@ -299,14 +373,14 @@ def requestEnvironment {State Query Ev Ov Scope : Type}
         | zero => exact query
         | succ impossible => cases impossible
 
-private def requestState : Term CombinedSignature RequestContext (.base "State") :=
+@[expose] protected def requestState : Term CombinedSignature ComputedOpenAnswerFamily.RequestContext (.base "State") :=
   .var .zero
 
-private def requestQuery : Term CombinedSignature RequestContext (.base "Query") :=
+@[expose] protected def requestQuery : Term CombinedSignature ComputedOpenAnswerFamily.RequestContext (.base "Query") :=
   .var (.succ .zero)
 
-private def extractRequestCertificate : FirstOrder
-    (extract requestState requestQuery) :=
+@[expose] protected def extractRequestCertificate : FirstOrder
+    (extract ComputedOpenAnswerFamily.requestState ComputedOpenAnswerFamily.requestQuery) :=
   .extract (.variable .zero) (.variable (.succ .zero))
 
 /-- The GSLT-IL capability receipt corresponds to the intrinsic `Extract`
@@ -316,7 +390,7 @@ structure IntrinsicSupportedRequestReceipt {State Query Ev Ov Scope : Type}
     (capability : WMCapability reading.core)
     (state : State) (query : Query) (answer : Ev) : Type where
   supported : capability.supports state query
-  checked : evidenceAnswerFamily reading extractRequestCertificate answer
+  checked : evidenceAnswerFamily reading ComputedOpenAnswerFamily.extractRequestCertificate answer
     (requestEnvironment (Ev := Ev) (Ov := Ov) (Scope := Scope) state query)
 
 /-- At each request and answer, the existing observable GSLT-IL
@@ -372,45 +446,45 @@ theorem intrinsicReceipt_empty_of_unsupported
   rintro ⟨receipt⟩
   exact unsupported receipt.supported
 
-private def compoundEvidence : Pattern :=
+protected def compoundEvidence : Pattern :=
   pCombine pEvidenceZero pEvidenceZero
 
-private def evidenceHandleFree : FreeTypeContext :=
-  FreeTypeContext.ofList [("e", EvidenceSort)]
+protected def evidenceHandleFree : FreeTypeContext :=
+  FreeTypeContext.ofList [("e", ComputedOpenAnswerFamily.EvidenceSort)]
 
 /-- The executable checker really accepts a compound constructor-tree image
 for an open Evidence handle; the family theorem above therefore has a
 nonvariable-image instance. -/
 theorem compoundEvidence_checked :
-    [("e", compoundEvidence)] ∈
-      checkedOpenAnswers evidenceHandleFree FreeTypeContext.empty
-        (.fvar "e") EvidenceSort compoundEvidence := by
-  simpa [compoundEvidence, evidenceHandleFree]
+    [("e", ComputedOpenAnswerFamily.compoundEvidence)] ∈
+      checkedOpenAnswers ComputedOpenAnswerFamily.evidenceHandleFree FreeTypeContext.empty
+        (.fvar "e") ComputedOpenAnswerFamily.EvidenceSort ComputedOpenAnswerFamily.compoundEvidence := by
+  simpa [ComputedOpenAnswerFamily.compoundEvidence, ComputedOpenAnswerFamily.evidenceHandleFree]
     using checked_compound_evidence_explicit
 
-private abbrev EmptyContext : Ctx CombinedSignature := []
+protected abbrev EmptyContext : Ctx CombinedSignature := []
 
-private def emptyEnvironment :
+protected def emptyEnvironment :
     Environment (State := CountState) (Query := String)
-      (Ev := Nat) (Ov := Nat) (Scope := CountScope) EmptyContext :=
+      (Ev := Nat) (Ov := Nat) (Scope := CountScope) ComputedOpenAnswerFamily.EmptyContext :=
   fun _ position => nomatch position
 
-private def combinedZeroCertificate : FirstOrder
-    (combine (zero (Γ := EmptyContext)) (zero (Γ := EmptyContext))) :=
+protected def combinedZeroCertificate : FirstOrder
+    (combine (zero (Γ := ComputedOpenAnswerFamily.EmptyContext)) (zero (Γ := ComputedOpenAnswerFamily.EmptyContext))) :=
   .combine .zero .zero
 
 /-- The dependent evidence family has an actual inhabitant at the correct
 answer for a compound term in the counting reading. -/
 theorem compoundZero_answer_inhabited :
-    Nonempty (evidenceAnswerFamily countingCombined combinedZeroCertificate
-      0 emptyEnvironment) :=
+    Nonempty (evidenceAnswerFamily countingCombined ComputedOpenAnswerFamily.combinedZeroCertificate
+      0 ComputedOpenAnswerFamily.emptyEnvironment) :=
   ⟨⟨rfl⟩⟩
 
 /-- The same computed constructor meaning cannot inhabit the fibre at a
 wrong answer. The family is an answer-indexed type, not a constant witness. -/
 theorem compoundZero_wrong_answer_empty :
     ¬ Nonempty (evidenceAnswerFamily countingCombined
-      combinedZeroCertificate 1 emptyEnvironment) := by
+      ComputedOpenAnswerFamily.combinedZeroCertificate 1 ComputedOpenAnswerFamily.emptyEnvironment) := by
   rintro ⟨receipt⟩
   exact Nat.zero_ne_one receipt.checked
 
@@ -427,3 +501,5 @@ theorem compoundZero_wrong_answer_empty :
 #print axioms compoundZero_wrong_answer_empty
 
 end Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily
+
+end

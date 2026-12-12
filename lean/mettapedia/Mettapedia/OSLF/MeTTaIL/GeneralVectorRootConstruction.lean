@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstantiation
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstantiation
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
 
 /-! Construct actual scoped root-firing witnesses from typed ordinary
 constructor/vector instances. The authored admitted binding specification is
 retained, including occurrence metadata; no inferred replacement is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 5000000

@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.EngineOccurrenceExtensionGSLT
-import Mettapedia.OSLF.Framework.EngineOccurrenceStructuralTransport
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.OSLF.Framework.EngineOccurrenceExtensionGSLT
+public import Mettapedia.OSLF.Framework.EngineOccurrenceStructuralTransport
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Duplicate WM rules distinguish operational occurrences
@@ -12,6 +14,9 @@ produce the same reduct, but their numbered engine occurrences and hence
 their proof-relevant GSLT events are distinct. The duplicated language is a
 test fixture, not a replacement WM presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -33,26 +38,26 @@ open Mettapedia.OSLF.Framework.EngineOccurrenceGSLT
 open Mettapedia.GSLT.Core.InteractionEvent
 open Mettapedia.GSLT.Core.InteractionEvent.InteractionPresentation
 
-private def base : BasePremiseEvaluator :=
+def base : BasePremiseEvaluator :=
   engineBasePremises RelationEnv.empty
 
-private def duplicateRuleLanguage : LanguageDef :=
+def duplicateRuleLanguage : LanguageDef :=
   { wmCoreLanguageDef with rewrites := [ruleCombineZero, ruleCombineZero] }
 
-private def source : Pattern := pCombine pEvidenceZero pEvidenceZero
-private def target : Pattern := pEvidenceZero
+def source : Pattern := pCombine pEvidenceZero pEvidenceZero
+def target : Pattern := pEvidenceZero
 
-private def first : RewriteOccurrence :=
+def first : RewriteOccurrence :=
   ⟨0, ruleCombineZero.name, 0, target⟩
 
-private def second : RewriteOccurrence :=
+def second : RewriteOccurrence :=
   ⟨1, ruleCombineZero.name, 0, target⟩
 
-private theorem first_admitted :
+theorem first_admitted :
     first ∈ rewriteAtOccurrences base duplicateRuleLanguage 1 source := by
   decide +kernel
 
-private theorem second_admitted :
+theorem second_admitted :
     second ∈ rewriteAtOccurrences base duplicateRuleLanguage 1 source := by
   decide +kernel
 
@@ -93,7 +98,7 @@ private def second_site_event :
 
 /-- A canary valuation reads the occurrence's local rule position. It is
 not a resource-cost model; it tests whether site information survives. -/
-private def rulePositionValuation :
+def rulePositionValuation :
     (interactionPresentation base duplicateRuleLanguage 1).EventCost Nat where
   cost := fun {site} _ => site.1
 
@@ -114,10 +119,10 @@ theorem target_is_executable :
 
 /-! ## Theory extension does not preserve local occurrence indices -/
 
-private def singleRuleLanguage : LanguageDef :=
+def singleRuleLanguage : LanguageDef :=
   { wmCoreLanguageDef with rewrites := [ruleCombineZero] }
 
-private def prefixedLanguage : LanguageDef :=
+def prefixedLanguage : LanguageDef :=
   { wmCoreLanguageDef with rewrites := [ruleEvidenceAdd, ruleCombineZero] }
 
 /-- Both sides of the theory-change control are accepted authored
@@ -130,10 +135,10 @@ theorem prefix_presentations_validate :
     ruleEvidenceAdd, ruleCombineZero, LanguageDef.patternFvarNames]
   decide +kernel
 
-private def singleValidated : ValidatedLanguageDef :=
+def singleValidated : ValidatedLanguageDef :=
   ⟨singleRuleLanguage, prefix_presentations_validate.1⟩
 
-private def prefixedValidated : ValidatedLanguageDef :=
+def prefixedValidated : ValidatedLanguageDef :=
   ⟨prefixedLanguage, prefix_presentations_validate.2⟩
 
 /-- This is a genuine structural morphism of validated presentations. Its
@@ -252,7 +257,7 @@ noncomputable def prefixedEvidenceEquiv :
   evidenceEquivOfShift base base singleRuleLanguage prefixedLanguage 1
     source target prefixed_shift_from_engine_law
 
-private def singleSelected :
+def singleSelected :
     (judgment base singleRuleLanguage 1).Evidence source target :=
   ⟨first, by rw [prefixed_occurrence_shift.1]; simp, rfl⟩
 

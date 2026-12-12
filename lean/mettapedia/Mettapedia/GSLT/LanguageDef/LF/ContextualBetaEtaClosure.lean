@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
+public import Mathlib.Logic.Relation
 
 /-!
 # Contextual beta-delta-eta certificates for LF
@@ -18,6 +20,8 @@ certificate language that such a checker must represent.  In particular, it
 supports arbitrary nesting under products, abstractions, and applications,
 unlike a fixed family of binder-wrapped congruence schemas.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFContextualBetaEta
 
@@ -192,11 +196,11 @@ theorem reduces_iff_contextual_path
 
 /-! ## Executable boundaries -/
 
-private def runtimeType : Term := .srt .type
-private def runtimeIdentity : Term := .lam runtimeType (.var 0)
-private def runtimePiBetaSource : Term :=
+def runtimeType : Term := .srt .type
+def runtimeIdentity : Term := .lam runtimeType (.var 0)
+def runtimePiBetaSource : Term :=
   .pi runtimeType (.app runtimeIdentity runtimeType)
-private def runtimePiBetaTarget : Term :=
+def runtimePiBetaTarget : Term :=
   .pi runtimeType runtimeType
 
 /-- The non-reflexive product-body reduction missing from the original rooted
@@ -219,7 +223,7 @@ example :
       Term.pi runtimeType (Term.lam runtimeType (.var 0)) := by
   rfl
 
-private def capturedEta : Term :=
+def capturedEta : Term :=
   .lam runtimeType (.app (.var 0) (.var 0))
 
 /-- Negative fixture: eta cannot contract when the candidate function itself

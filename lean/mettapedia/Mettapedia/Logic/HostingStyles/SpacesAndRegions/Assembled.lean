@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Generated
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Generated
+import all Mettapedia.Logic.HostingStyles.SpacesAndRegions.Generated
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+@[expose] public section
 
 /-!
 # The candidate of spaces and regions, assembled
@@ -532,3 +540,5 @@ theorem generatedWithPair_keeps_written {ambientSpace source target : Pattern}
 #print axioms generatedWithPair_keeps_written
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

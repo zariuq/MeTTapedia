@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthAnyBase
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthAnyBase
 
 /-!
 # One reading of elimination spines, along reducts, exact at every type
@@ -28,6 +30,9 @@ It is one relation for the earlier readings:
   whatever the type, exactly when the pieces hold. R124's `argRel_exact_any` and `projRel_exact_any` are the cases
   of applications only and of one projection above them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

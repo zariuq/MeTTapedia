@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.CognitiveSynergyWave
-import Mettapedia.GSLT.Core.AgePrioritySchedule
-import Mettapedia.GSLT.Core.SearchControlProperties
+module
+
+public import Mettapedia.CognitiveArchitecture.CognitiveSynergyWave
+public import Mettapedia.GSLT.Core.AgePrioritySchedule
+public import Mettapedia.GSLT.Core.SearchControlProperties
 
 /-!
 # Occurrence-fair and recurrent scheduling for cognitive services
@@ -16,6 +18,9 @@ age-priority theorem, then states the additional occurrence-supply condition
 which is sufficient for bounded LTI scheduling.  Selection, payment, and
 proof-relevant service fulfillment remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

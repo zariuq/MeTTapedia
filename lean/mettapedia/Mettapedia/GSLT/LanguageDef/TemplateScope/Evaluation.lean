@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Induction
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Elaboration
+module
+
+public import Mathlib.Data.List.Induction
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Elaboration
 
 /-!
 # Template scope, part 3: activation and the relational answer semantics
@@ -46,6 +48,8 @@ relational semantics: `AnswerBag d prog t bag`.
 * `run_elabTopM_inline` — **Theorem 2 (inlining)** at the query, under the
   hygiene hypothesis of `elabTopM_inline`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

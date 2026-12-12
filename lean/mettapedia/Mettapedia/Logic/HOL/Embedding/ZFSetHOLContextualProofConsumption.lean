@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLContextualInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLContextualInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
 
 /-!
 # Retained proof-induced maps as actual contextual function graphs
@@ -9,6 +11,8 @@ an actual graph from the source refinement fibre to the target refinement
 fibre. Its application agrees with the independently constructed Henkin map,
 and arbitrary contextual reindexing commutes with graph construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

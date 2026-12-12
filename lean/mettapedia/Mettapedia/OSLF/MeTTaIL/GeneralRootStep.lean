@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralRootReceipt
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootReceipt
 
 /-! A licensed root firing is a step of the existing occurrence GSLT.
 The receipt retains the actual selected row, captures and premise history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

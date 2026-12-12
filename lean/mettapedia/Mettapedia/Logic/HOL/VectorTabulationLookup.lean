@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.VectorTabulationGuard
-import Mettapedia.Logic.HOL.IndexedVectorPositions
-import Mettapedia.Logic.HOL.NaturalConstructorCases
-import Mettapedia.Logic.HOL.IndexedVectorLookupCongruence
+module
+
+public import Mettapedia.Logic.HOL.VectorTabulationGuard
+public import Mettapedia.Logic.HOL.IndexedVectorPositions
+public import Mettapedia.Logic.HOL.NaturalConstructorCases
+public import Mettapedia.Logic.HOL.IndexedVectorLookupCongruence
 
 /-!
 # Ordered lookup in the actual tabulated vector
@@ -11,6 +13,9 @@ length. Its conclusion names the original array value at that same position.
 Arithmetic premises remain separate from the two computation premises of the
 selected tabulator. No supplied vector or total array-decoding law is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

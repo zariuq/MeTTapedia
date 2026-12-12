@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalReadout
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalContinuation
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateVariables
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionEvaluation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalReadout
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalContinuation
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateVariables
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionEvaluation
 
 /-!
 # Continuation meaning in the original binding native model
@@ -12,6 +14,9 @@ is the common constructor-and-event model. The decoder retains the whole
 event and its independent input, while substitution changes the supplied
 continuation and its argument in the ordinary native grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

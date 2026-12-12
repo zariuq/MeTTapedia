@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateRefinementDisplay
-import Mettapedia.TypeTheory.ContextualPredicateScopeMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateRefinementDisplay
+public import Mettapedia.TypeTheory.ContextualPredicateScopeMorphism
 
 /-!
 # Refined display arrows under actual contextual model maps
@@ -10,6 +12,9 @@ forgetting then earn the complete display comparison square. This transports
 target monicity to the actual mapped source arrow, and determines any context
 transformation component once its ambient display component is fixed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

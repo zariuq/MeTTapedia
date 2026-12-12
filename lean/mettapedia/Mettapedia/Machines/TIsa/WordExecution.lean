@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.MemoryInstructions
+module
+
+public import Mettapedia.Machines.TIsa.MemoryInstructions
 
 /-!
 # Structured t-ISA execution over admitted qword resources
@@ -7,6 +9,9 @@ This view composes scalar evaluation with capability checks over aligned
 words. An uninitialized or out-of-range access refuses before a write.
 The transition budget and its receipt are part of the machine state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

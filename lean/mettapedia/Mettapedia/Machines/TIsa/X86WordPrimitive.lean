@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86WordLibrary
-import Mettapedia.Machines.TIsa.X86BranchGraph
+module
+
+public import Mettapedia.Machines.TIsa.X86WordLibrary
+public import Mettapedia.Machines.TIsa.X86BranchGraph
 
 /-!
 # Captured word operations with partial input readbacks
@@ -9,6 +11,9 @@ traces. Only actual input registers need initial readbacks; an overwritten
 destination may be absent from the native initialized set. The precise frame
 retains every other logical register, the whole image and architectural mode.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

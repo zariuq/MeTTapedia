@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorReadout
-import Mettapedia.Logic.HOL.ConstructorProjections
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorReadout
+public import Mettapedia.Logic.HOL.ConstructorProjections
 
 /-!
 # Field projection from finite constructor payloads
@@ -9,6 +11,8 @@ from this predicate recovers that field on the actual encoded image. The
 selection principle is an explicit retained proof input; no unrestricted
 decoder law is assumed for the larger payload function space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

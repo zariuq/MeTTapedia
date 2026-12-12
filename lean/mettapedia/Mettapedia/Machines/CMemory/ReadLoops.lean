@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.ReadExpressions
+module
+
+public import Mettapedia.Machines.CMemory.ReadExpressions
 
 /-!
 # Source-retained counted loops with physical read expressions
@@ -12,6 +14,9 @@ Exhaustion is an explicit result, not a successful scan or an undefined load.
 Unsupported statements and types are undefined rather than replaced by a scan
 template. This module does not execute allocation or physical stores.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

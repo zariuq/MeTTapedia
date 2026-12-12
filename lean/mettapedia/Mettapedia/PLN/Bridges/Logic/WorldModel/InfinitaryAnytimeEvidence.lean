@@ -1,5 +1,7 @@
-import Mettapedia.Logic.AnytimeEvidence
-import Mettapedia.TypeTheory.InfinitaryProofAndObservationBoundary
+module
+
+public import Mettapedia.Logic.AnytimeEvidence
+public import Mettapedia.TypeTheory.InfinitaryProofAndObservationBoundary
 
 /-!
 # Finite evidence shapes for infinitary world-model formulas
@@ -18,6 +20,8 @@ This module packages both sides using the generic evidence interfaces.  It
 does not select a proof-search algorithm, probability calculus, or finite
 cutoff.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

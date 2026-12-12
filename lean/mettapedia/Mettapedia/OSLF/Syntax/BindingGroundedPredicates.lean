@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingPredicateFutureLogic
+module
+
+public import Mettapedia.OSLF.Syntax.BindingPredicateFutureLogic
 
 /-!
 # Closed origins and native predicate complements
@@ -10,6 +12,9 @@ Every native predicate reflects on these origins, and its Heyting negation
 agrees there with current exclusion. The whole open program presheaf is
 not replaced by this admitted closed-origin family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

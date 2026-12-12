@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.UniversalPrediction.Convergence
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.Convergence
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Convergence Criteria (Hutter 2005, Definition 3.8 & Lemma 3.9)
@@ -24,6 +26,8 @@ Chapter 3 of Hutter's "Universal Artificial Intelligence".
 
 - Hutter, M. (2005). "Universal Artificial Intelligence", Definition 3.8, Lemma 3.9
 -/
+
+@[expose] public section
 
 noncomputable section
 

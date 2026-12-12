@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
-import Mettapedia.Languages.MM0.Presentation.TypingTheory
+module
+
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.TypingTheory
 
 /-!
 # Unfolding in the actual admitted MM0 theory
@@ -9,6 +11,9 @@ theory. Checked admission supplies body typing, and genuine extensions
 preserve successful unfolding requests. Neither claim treats arbitrary stored
 bodies as admitted declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,12 +100,12 @@ theorem checked_extension_preserves_unfolding {before after : Theory} {admission
 
 namespace Controls
 
-private def sortAdmission : Admission := .sort 0 {}
-private def constantAdmission : Admission := .term 0 ⟨[], 0, ∅⟩
-private def identityAdmission : Admission := .definition 1 ⟨[.regular 0 ∅], 0, ∅⟩ ⟨[], .var 0⟩
-private def withSort : Theory := sortAdmission.insert {}
-private def withConstant : Theory := constantAdmission.insert withSort
-private def withIdentity : Theory := identityAdmission.insert withConstant
+def sortAdmission : Admission := .sort 0 {}
+def constantAdmission : Admission := .term 0 ⟨[], 0, ∅⟩
+def identityAdmission : Admission := .definition 1 ⟨[.regular 0 ∅], 0, ∅⟩ ⟨[], .var 0⟩
+def withSort : Theory := sortAdmission.insert {}
+def withConstant : Theory := constantAdmission.insert withSort
+def withIdentity : Theory := identityAdmission.insert withConstant
 
 theorem concrete_history_is_admitted :
     Theory.Runs {} [sortAdmission, constantAdmission, identityAdmission] withIdentity := by

@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ComputedNormalForm
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Blocks
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ComputedNormalForm
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Blocks
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
 
 /-!
 # Canonical forms for the π-calculus
@@ -28,6 +30,9 @@ forms.
 The rule may change: a communication inside a nested bag is a congruence step of the outer bag, and once the
 bags are flattened it is a communication at the top.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -514,29 +519,49 @@ theorem sort_unique {term : Pattern} {first second : String}
     have rightSort := (bag_typing bareBagTheory.toBareBagPresentation right rfl).2.1
     exact TypeExpr.base.inj (leftSort.trans rightSort.symm)
 
-/-- A typed object of the fragment carries no binder names, so it is in the domain. -/
+/-- A typed object of the fragment without binder display names is in the domain. -/
 theorem domain_of_typed {term : Pattern} (typed : HasType piParallelFragment names [] term (.base "Proc"))
-    (object : isObjectPattern term = true) : domain term = true :=
-  domain_iff.mpr ⟨typed, (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.metadata_of_typed (block := piBlock) _
-    (HasType.of_terms_subset (source := piParallelFragment) (target := piCalc) (fun _ member => member) typed)
-    object).1 ⟨_, rfl⟩, object⟩
+    (canonical : term.hasCanonicalBinderMetadata = true) (object : isObjectPattern term = true) :
+    domain term = true :=
+  domain_iff.mpr ⟨typed, canonical, object⟩
 
-private theorem typedDomain : TypedReadingDomain piParallelFragment (some "Name") "Proc"
-    (fun term => domain term = true) where
-  typed := fun {_} accepted => (domain_iff.mp accepted).typed
-  ofTyped := @domain_of_typed
-  sortUnique := @sort_unique
+/-- **A law of the bag moves no binder display name**: the two terms of a step of the fragment's laws are without
+display names together. -/
+theorem canonical_iff_of_step {base : BasePremiseEvaluator} {first second : Pattern}
+    (step : Mettapedia.GSLT.LanguageDef.EquationSemantics.EquationContextStep base piParallelFragment first second) :
+    first.hasCanonicalBinderMetadata = true ↔ second.hasCanonicalBinderMetadata = true := by
+  cases step with
+  | inContext context generator =>
+      rcases generator with authored | derived
+      · exact absurd authored (Mettapedia.GSLT.LanguageDef.EquationSemantics.no_equationInstance_of_equations_eq_nil
+          bareBagTheory.equationsEmpty _ _)
+      · exact ⟨fun canonical => hasCanonicalBinderMetadata_fill_replace context canonical
+            (derived_hasCanonicalBinderMetadata derived),
+          fun canonical => hasCanonicalBinderMetadata_fill_replace context canonical
+            (AlgebraForms.derived_hasCanonicalBinderMetadata_back derived)⟩
 
-/-- **A step of π's reading relates the domain only to the domain**, both ways. -/
+/-- **A step of π's reading relates the domain only to the domain**, both ways: a law of the bag keeps the sort and
+moves no binder display name. -/
 theorem domain_iff_of_step {relEnv : RelationEnv} {first second : Pattern}
     (step : ObjectStep relEnv piParallelFragment reading first second) :
     domain first = true ↔ domain second = true := by
-  exact typedDomain.step_iff step
+  obtain ⟨_, _, _, ⟨actual, rfl⟩, firstFormed, secondFormed, edge⟩ := step
+  have canonicalIff := canonical_iff_of_step (AlgebraForms.equationContextStep_of_step bareBagTheory.equationsEmpty
+    defaultBasePremises (Mettapedia.OSLF.MeTTaIL.ReferenceStep.disciplinedStep_raw_iff.mp edge))
+  constructor
+  · intro admitted
+    have admissible := domain_iff.mp admitted
+    obtain rfl := sort_unique firstFormed.typed admissible.typed firstFormed.object
+    exact domain_iff.mpr ⟨secondFormed.typed, canonicalIff.mp admissible.canonical, secondFormed.object⟩
+  · intro admitted
+    have admissible := domain_iff.mp admitted
+    obtain rfl := sort_unique secondFormed.typed admissible.typed secondFormed.object
+    exact domain_iff.mpr ⟨firstFormed.typed, canonicalIff.mpr admissible.canonical, firstFormed.object⟩
 
 theorem domain_iff_of_equivalent {relEnv : RelationEnv} {first second : Pattern}
     (equivalent : ObjectEquivalent relEnv piParallelFragment reading first second) :
-    domain first = true ↔ domain second = true := by
-  exact typedDomain.equivalent_iff equivalent
+    domain first = true ↔ domain second = true :=
+  eqvGen_predicate_iff (fun _ _ edge => domain_iff_of_step edge) equivalent
 
 /-- **A chain of the bag's laws from a typed object is an equivalence of π's reading.** -/
 theorem objectEquivalent_of_path {relEnv : RelationEnv} {base : BasePremiseEvaluator} {source target : Pattern}

@@ -1,12 +1,16 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
-import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.TruthValues.PLNClassicTruthFunctions
+public import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
 

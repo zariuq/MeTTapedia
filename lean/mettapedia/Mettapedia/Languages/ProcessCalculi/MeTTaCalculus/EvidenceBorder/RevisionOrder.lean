@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.BranchLocalCount
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Granularity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.EvidenceBorder.BranchLocalCount
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Granularity
 
 /-!
 # Commuting revisions and a read/write conflict
@@ -10,6 +12,9 @@ location have one result in every order. Independence by read and write sets
 `Policy.publishWave` returns none, and the independence premise of
 `wave_every_order` is false. The two readings disagree on that pair.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

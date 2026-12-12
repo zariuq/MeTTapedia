@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
 
 /-!
 # Set constructors in the varying realized graph universe
@@ -8,6 +10,8 @@ all future source contexts and their two membership occurrences; it does
 not freeze the members visible at construction time. Every constructor
 is an actual original-small diagram in the same untyped value carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

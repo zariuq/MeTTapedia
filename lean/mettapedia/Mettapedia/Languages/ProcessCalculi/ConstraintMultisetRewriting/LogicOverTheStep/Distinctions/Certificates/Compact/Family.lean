@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Work
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Work
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Controls
 
 /-!
 # Many states in four classes: the blown-up leak chain
@@ -38,6 +40,9 @@ certificate's (`close_of_le`) lists at least `(m + 1)(2m + 1)` couplings of `n²
 * at `m = 0` (no two states in a class) it loses: the same quotient check plus the lumping check, and
   a larger certificate (`loses_without_classes`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

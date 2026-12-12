@@ -1,3 +1,5 @@
+module
+
 /-
 QueryOp observational anchor.
 
@@ -26,9 +28,13 @@ spec specification:
   not identify literal residual spellings or their string observations;
   those require a separately declared readout and observer policy.
 -/
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.EquationQueryStep
-import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.EquationQueryStep
+public import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaSpecSoundness
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -799,3 +805,5 @@ theorem queryOp_hit_observational_sound_empty_incoming
     hmatch hmerge ⟨valuation, hmergedSatisfied⟩
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

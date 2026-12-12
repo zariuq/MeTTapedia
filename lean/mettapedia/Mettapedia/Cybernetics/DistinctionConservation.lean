@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ObservedVariety
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
 
 /-!
 # Distinction conservation
@@ -19,6 +21,8 @@ Reference:
 - F. Heylighen, *Causality as Distinction Conservation: a theory of
   predictability, reversibility and time order* (1989).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

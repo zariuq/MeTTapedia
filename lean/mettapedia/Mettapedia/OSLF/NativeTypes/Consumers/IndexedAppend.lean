@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagCardinality
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.Execution
-import Mettapedia.OSLF.NativeTypes.Instances.SpatialBag
-import Mettapedia.OSLF.NativeTypes.Executable
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagCardinality
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.Execution
+public import Mettapedia.OSLF.NativeTypes.Instances.SpatialBag
+public import Mettapedia.OSLF.NativeTypes.Executable
+
+@[expose] public section
 
 /-!
 # Native length observations of authored vector append
@@ -128,3 +132,5 @@ theorem array_append_positive {A : Type} (payload : A → Pattern) (left right :
 #print axioms append_source_length_iff
 
 end Mettapedia.OSLF.NativeTypes.Consumers.IndexedAppend
+
+end

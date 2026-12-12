@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationCompletion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationCompletion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
 
 /-!
 # Checked calls of completed dependent definitions
@@ -10,6 +12,8 @@ its decoder reads the current body. The beta portion retains the originally
 submitted body and exact arguments. Typing and computation therefore meet at
 the selected entry earned by the declaration-admission checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

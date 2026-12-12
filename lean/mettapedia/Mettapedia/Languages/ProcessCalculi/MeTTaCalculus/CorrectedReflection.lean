@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
 
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mathlib.Data.List.Sort
 /-!
 # REFL quotes the canonical representative of its reduct
 
@@ -36,6 +41,9 @@ laws needs unification modulo associativity and commutativity, which has
 complete sets of unifiers rather than one principal unifier. That admission
 is not part of this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

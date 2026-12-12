@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ABVisibleCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleCompressionObstruction
 
 /-!
 # Regression checks for the raw `(a, b)` compression obstruction
@@ -8,6 +10,8 @@ factors through `(a, b)`, low-bit exact or clocked realization is still
 impossible unless the reduced `(a, b)` family itself lands in a strict
 subclass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ABVisibleCompressionObstructionRegression
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.JudgmentalEquality
+module
+
+public import Mettapedia.TypeTheory.JudgmentalEquality
 
 /-!
 # Free raw whiskered cells
@@ -17,6 +19,8 @@ an interpretation of the five constructors extends uniquely to every raw
 cell.  Coherence equations or higher witnesses are additional structure on a
 target algebra; they are not silently imposed by this free syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

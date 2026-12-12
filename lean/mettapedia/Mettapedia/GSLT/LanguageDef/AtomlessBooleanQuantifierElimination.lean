@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderDecision
+module
+
+public import Mettapedia.GSLT.LanguageDef.AtomlessBooleanFirstOrderDecision
+
+@[expose] public section
 
 /-!
 # Quantifier elimination for atomless Boolean algebras
@@ -388,3 +392,5 @@ end Canary
 #print axioms Canary.atomlessness_is_necessary
 
 end Mettapedia.GSLT.LanguageDef.AtomlessBooleanQuantifierElimination
+
+end

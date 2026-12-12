@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerOperations
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerOperations
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerOperations
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamilies
+@[expose] public section
 
 /-!
 # Material singleton and union for contextual power families
@@ -91,7 +97,7 @@ theorem flattenMember_truth (point : context.base.Elements)
     (future : Arguments domain.family point) :
     (domain.futureCoding arrows point).reading future ∈ (flattenMember domain arrows point member).val ↔
       ∃ inner : Predicate domain.family future.1.1,
-        ((power domain arrows).futureCoding arrows point).reading ⟨future.1, inner⟩ ∈ member.val ∧
+        ((power domain arrows).futureCoding arrows point).reading { obj := future.1, val := inner } ∈ member.val ∧
           (domain.futureCoding arrows future.1.1).reading (current domain.family future.1.1 future.2) ∈
             ((power domain arrows).model future.1.1).value inner := by
   let decoded := ((power (power domain arrows) arrows).model point).decode member
@@ -99,11 +105,11 @@ theorem flattenMember_truth (point : context.base.Elements)
       ((power domain arrows).model point).value (flatten domain.family point decoded) ↔ _
   refine (power_truth domain arrows point (flatten domain.family point decoded) future).trans ?_
   change (∃ inner : Predicate domain.family future.1.1,
-    decoded.holds ⟨future.1, inner⟩ ∧ inner.holds (current domain.family future.1.1 future.2)) ↔ _
+    decoded.holds { obj := future.1, val := inner } ∧ inner.holds (current domain.family future.1.1 future.2)) ↔ _
   have outerTruth (inner : Predicate domain.family future.1.1) :
-      decoded.holds ⟨future.1, inner⟩ ↔
-        ((power domain arrows).futureCoding arrows point).reading ⟨future.1, inner⟩ ∈ member.val := by
-    have reflected := (power_truth (power domain arrows) arrows point decoded ⟨future.1, inner⟩).symm
+      decoded.holds { obj := future.1, val := inner } ↔
+        ((power domain arrows).futureCoding arrows point).reading { obj := future.1, val := inner } ∈ member.val := by
+    have reflected := (power_truth (power domain arrows) arrows point decoded { obj := future.1, val := inner }).symm
     have recovered := ((power (power domain arrows) arrows).model point).value_decode member
     rw [recovered] at reflected
     exact reflected
@@ -199,3 +205,5 @@ theorem flattenMember_associativity (point : context.base.Elements)
       (congrArg (flatten domain.family point) decodedImage).symm
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerOperations
+
+end

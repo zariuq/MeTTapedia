@@ -1,0 +1,3 @@
+(rule checked-double (read (equation (apply $f (var $x)) (add (var $x) (var $x)))) (make (sum-definition $f twice)))
+(rule adjacent-integers (read (less-claim $i $left $right $basis) (sum-equal $i (+ $left 1) $right $basis))
+ (make (strict-successor $i)))

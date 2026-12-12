@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationApexSymm
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationApexSymm
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrence
 
 /-!
 # Equation instances collapse at one endpoint, and the rho quote heads are
@@ -20,6 +22,9 @@ are exactly the two colour copies of `NQuote`.  Together with the aligned
 arms this makes the apply-head dispatch of the apex recursion exhaustive by
 name.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

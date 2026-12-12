@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
-import Mettapedia.GSLT.Distinction.StatusObservers
-import Mettapedia.GSLT.Distinction.BehaviouralMetric
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
+public import Mettapedia.GSLT.Distinction.StatusObservers
+public import Mettapedia.GSLT.Distinction.BehaviouralMetric
 
 /-!
 # Distinction observers of transform programs
@@ -16,6 +18,8 @@ The existing distinction-calculus behavioural tolerance applies to the same
 observed step. Raw tolerances and constraint-solver frame maps remain separate
 objects with their own laws.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionObserver

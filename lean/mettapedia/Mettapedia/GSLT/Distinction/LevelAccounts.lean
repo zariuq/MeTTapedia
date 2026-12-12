@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.TraceCostValuation
-import Mettapedia.GSLT.Distinction.HistoryGrammar
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.GSLT.Causality.TraceCostValuation
+public import Mettapedia.GSLT.Distinction.HistoryGrammar
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Level-indexed accounts and qualified replay
@@ -59,6 +61,8 @@ recording around it.  Each is its own account of the same runs
 None of this identifies the reference account with the host's instruction
 count, and none of it is a statement about compiled code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

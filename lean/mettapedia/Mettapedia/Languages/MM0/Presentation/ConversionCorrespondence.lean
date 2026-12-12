@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.ConversionChildren
-import Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ConversionChildren
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
 
 /-!
 # Complete authored MM0 conversion checking
@@ -9,6 +11,9 @@ result agrees with the independent witness semantics, including refusals.
 The completeness endpoint concerns the independent conversion judgment and
 allows finite witnesses without prescribing the internal computation trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -83,7 +88,7 @@ theorem conversion_computes (table : SignatureTable) (definitions : DefinitionTa
       · exact Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))
           (unfolding_reused _ (by
             simp only [unfoldingProgram, ComputationalFreshDummies.freshEquations, encodeBinder,
-              encodeDependencies, encodeNaturals, Finset.sort_empty]
+              encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
             decide) _ _ (declaration_reused table symbol))
       · cases found : signatureOf table symbol with
         | none =>

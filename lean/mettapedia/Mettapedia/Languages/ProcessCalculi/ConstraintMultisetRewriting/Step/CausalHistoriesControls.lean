@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
 
 /-!
 # Controls for the race identity
@@ -31,6 +33,8 @@ A deterministic side (one candidate, weight `w`) beside a fair race. The likelih
 (`schedule_sees_weight`). The causal history's likelihood is `1/2` for every positive `w`
 (`history_blind_to_weight`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

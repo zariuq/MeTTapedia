@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
-import Mathlib.Data.List.InsertIdx
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+public import Mathlib.Data.List.InsertIdx
 
 /-!
 # Matching a rule as the inverse of its instantiation
@@ -35,6 +37,8 @@ occurrences are compared by that value.
   match does the opposite (`plain_accepts_capture`, `reference_refuses_capture`, `plain_misses_instance`,
   `reference_reads_instance`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,6 +82,23 @@ def ruleReading (rule : RewriteRule) : OccurrenceReading :=
 at its binding occurrence, repeated occurrences compared by the value they read. -/
 def matchRule (rule : RewriteRule) (source : Pattern) : List Bindings :=
   matchPatternReading (· == ·) (ruleReading rule) [] 0 rule.left source
+
+/-- A rest with no selected elements reads the whole carrier at the rest's
+declared occurrence. The kind and the element order are those of the input. -/
+theorem match_whole_rest (compare : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List Nat) (depth : Nat) (kind : CollType) (elements : List Pattern) (name : String) :
+    matchPatternReading compare reading path depth (.collection kind [] (some name))
+        (.collection kind elements none) =
+      readBinding reading name (path ++ [0]) depth (.collection kind elements none) := by
+  cases kind <;> simp [matchPatternReading, matchBagReading, matchArgsReading, readBinding]
+  cases reading name (path ++ [0]) depth (.collection .vec elements none) <;> simp [mergeBindingsWith]
+
+theorem match_whole_rest_wrong_kind (compare : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List Nat) (depth : Nat) {kind actual : CollType} (different : kind ≠ actual)
+    (elements : List Pattern) (name : String) :
+    matchPatternReading compare reading path depth (.collection kind [] (some name))
+        (.collection actual elements none) = [] := by
+  simp [matchPatternReading, different]
 
 theorem ruleReading_of_undeclared {rule : RewriteRule} (undeclared : rule.bindings = none) :
     ruleReading rule = captureReading rule.left := by

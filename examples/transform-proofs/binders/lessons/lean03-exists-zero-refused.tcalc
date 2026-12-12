@@ -1,0 +1,2 @@
+; The witness does not make the body true: 1 = 0 has no proof by refl. This claim is refused.
+(claim exists-zero (exists n (= n 0)) (witness 1 refl))

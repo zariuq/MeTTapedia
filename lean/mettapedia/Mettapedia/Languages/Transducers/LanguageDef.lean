@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Moore and Mealy machines as language definitions
@@ -26,6 +28,9 @@ remaining rules say where evaluation may take place.
 States, input symbols and output symbols are unary numerals of their own
 sorts, so the signature depends only on the discipline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticConversionEnrichment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticConversionEnrichment
 
 /-!
 # Judgmental dependent sums and identity types in the parameterized syntactic natural model
@@ -17,6 +19,9 @@ Thus computation changes a dependent judgment by explicit conversion
 evidence rather than by pretending that the two raw type codes are Lean
 equal.  The Tower example at the end makes that distinction nondegenerate.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 
@@ -219,7 +224,7 @@ def firstBetaReceipt {rules : Rules Head}
 /-- The opening substitutions for `fst (pair a b)` and `a` are pointwise
 convertible.  The newest component carries the actual first-beta receipt;
 all older components carry explicit reflexivity receipts. -/
-private def firstBetaSubstitutionConversion
+def firstBetaSubstitutionConversion
     {rules : Rules Head} {context : FormedContext rules}
     (retained : RetainedRoot.{uEvidence} rules)
     {domain : TypeOver context}

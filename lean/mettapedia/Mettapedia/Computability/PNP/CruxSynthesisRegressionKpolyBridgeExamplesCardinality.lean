@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
+module
+
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
 
 /-!
 # Kpoly bridge example cardinality anchors
 
 Regression anchors for uniform-cardinality and injective-extractor recovery thresholds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

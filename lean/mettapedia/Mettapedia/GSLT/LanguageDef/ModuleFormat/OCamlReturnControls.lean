@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnCons
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallLoweringControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnCons
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallLoweringControls
 
 /-! The shared root search exercises structural returns with retained
 continuations, distinct Boolean outcomes and ordered gathered values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CommutativeCutEquations
-import Mettapedia.CategoryTheory.GroundMonoidActionCategory
+module
+
+public import Mettapedia.OSLF.Syntax.CommutativeCutEquations
+public import Mettapedia.CategoryTheory.GroundMonoidActionCategory
 
 /-!
 # Actual linear-context equations for the commutative Cut presentation
@@ -10,6 +12,8 @@ equations after marking that hole by a fresh variable. Complete context
 inventories classify this quotient, and actual composition and filling descend
 to give the context monoid and its action on the independent closed-term quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

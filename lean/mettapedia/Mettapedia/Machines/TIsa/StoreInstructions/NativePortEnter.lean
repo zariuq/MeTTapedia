@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingOpen
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingOpen
 
 /-!
 # Enter a new depth without reusing its old cursor
@@ -9,6 +11,9 @@ indexed directory, not from the previous sibling's
 position. It keeps the new local match and the existing
 arena prefix. Return uses the parent's separate header.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2200000

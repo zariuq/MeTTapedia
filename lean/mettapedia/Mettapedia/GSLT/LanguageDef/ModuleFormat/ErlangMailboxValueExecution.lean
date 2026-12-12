@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
 
 /-! Source-valued mailbox commands discharge their runner input conditions
 uniformly. Completed results reflect to the independent queue operation;
 finite tick budgets are never assumed sufficient for completion. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

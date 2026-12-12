@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.Languages.Erlang.Primitives
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.Languages.Erlang.Primitives
 
 /-! Finite primitive controls, independent of whole-machine emission. The
 expected outcomes come from the source IR model and use the actual IR codec. -/
+
+
+@[expose] public section
 
 set_option maxRecDepth 32768
 set_option maxHeartbeats 6000000

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationControls
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationControls
+public import Mathlib.Data.List.FinRange
 
 /-!
 # A finite, typed binder-extrusion profile
@@ -11,6 +13,9 @@ an independent closed guard outside that restriction; its guard is an actual
 finite relation query. The directed rule is available only in the exposed
 presentation. Equation conversion never counts as that directed event.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

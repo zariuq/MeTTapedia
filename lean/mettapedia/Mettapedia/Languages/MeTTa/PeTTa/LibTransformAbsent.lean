@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformAdmission
 
 /-!
 # `absent` is a check of the step
@@ -35,6 +37,8 @@ absent pattern the kernel row is dropped, so nothing fires).
 Scope: `absent` of one pattern. A joint absence `(absent (, p q))` is a
 query over joint matches and is not a `Check.absent`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

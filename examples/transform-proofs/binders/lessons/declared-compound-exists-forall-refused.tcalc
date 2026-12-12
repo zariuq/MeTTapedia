@@ -1,0 +1,4 @@
+; A proposition declared under a name that is a list, (P x): "if one x has P, every x has P". Refused.
+(prop (P x))
+(claim exists-gives-forall (implies (exists x (P x)) (forall x (P x)))
+  (intro h (open h z hz (intro x hz))))

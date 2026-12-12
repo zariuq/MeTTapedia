@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86LogicalFlags
-import Mettapedia.Machines.TIsa.X86Execution
-import Mettapedia.Machines.TIsa.X86FuelPrefix
+module
+
+public import Mettapedia.Machines.TIsa.X86LogicalFlags
+public import Mettapedia.Machines.TIsa.X86Execution
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
 
 /-!
 # Fetched U64 register logic with byte and frame contracts
@@ -15,6 +17,9 @@ Defined-bit observation uses X86LogicalFlags; no hardware value for AF is
 asserted. Logical-register admission, component composition and public ABI
 are separate contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -232,12 +237,12 @@ theorem executes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     rfl
 
 namespace Controls
-private def source (same : Bool) : Fin 16 := if same then 10 else 9
-private def modeControl : Vector (BitVec 64) 7 :=
+def source (same : Bool) : Fin 16 := if same then 10 else 9
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells (operation : Kind) (same : Bool) : List (Nat × BitVec 8) :=
+def cells (operation : Kind) (same : Bool) : List (Nat × BitVec 8) :=
   [(4096,rex true (source same) 10),(4097,opcode operation),
     (4098,modRM (source same) 10),(8192,42#8)]
 def before (operation : Kind) (same : Bool) (left right : Word) : State :=

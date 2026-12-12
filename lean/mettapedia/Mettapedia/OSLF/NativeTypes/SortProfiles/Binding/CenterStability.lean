@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.ValueRepresentation
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.EmptyAmbient
-import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.ValueRepresentation
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.EmptyAmbient
+public import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

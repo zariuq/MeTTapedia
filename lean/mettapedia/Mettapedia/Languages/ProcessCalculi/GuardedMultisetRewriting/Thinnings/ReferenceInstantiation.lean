@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedApplication
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedApplication
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
 
 /-!
 # Contextual instantiation with reference assignments
@@ -9,6 +11,8 @@ Occurrence argument syntax is encoded by the existing field encoder; assigned
 parameter bodies stay as references and are instantiated by the shared graft.
 Both success and refusal retain an explicit canonical store extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

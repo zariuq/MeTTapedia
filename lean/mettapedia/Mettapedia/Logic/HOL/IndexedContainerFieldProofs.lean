@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
-import Mettapedia.Logic.HOL.CurriedPredicateProofs
-import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
+public import Mettapedia.Logic.HOL.CurriedPredicateProofs
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
 
 /-!
 # Retained field proofs for registered constructor descriptions
@@ -9,6 +11,9 @@ Typed substitutions act on the generated predicates and result programs.
 The proof producer follows the original code, consumes primitive field
 evidence and uses explicit beta and propositional inferences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -241,7 +246,7 @@ def payloadTerm (reading : Reading I registry Const) {context : List I.SortCode}
     Term Const Γ (payloadType (codes.map reading.fields)) :=
   encode (codes.map reading.fields) occurrence (inventoryArguments reading codes occurrence arguments)
 
-private def reindexConditionProof {assumptions : List (Formula Const Γ)}
+def reindexConditionProof {assumptions : List (Formula Const Γ)}
     {first second : List (Ty Base)} (same : first = second)
     (condition : Term Const Γ (handlerType second)) (arguments : Arguments Const Γ second)
     (proof : ProofSyntax Const assumptions (applyArguments second condition arguments)) :
@@ -258,7 +263,7 @@ private theorem reindexConditionProof_free {assumptions : List (Formula Const Γ
   cases same
   exact free
 
-private theorem applyFields_reindex {first second : List (Ty Base)} (same : first = second)
+theorem applyFields_reindex {first second : List (Ty Base)} (same : first = second)
     {result : Ty Base} (function : Term Const Γ (FunctionType second result)) (arguments : Arguments Const Γ second) :
     applyFields first (same.symm ▸ function) (same.symm ▸ arguments) = applyFields second function arguments := by
   cases same

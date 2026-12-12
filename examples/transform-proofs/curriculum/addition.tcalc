@@ -1,0 +1,21 @@
+; Plan each earlier auxiliary lemma as an open structural proof. Its rule
+; becomes available only if that exact source schema was actually derived.
+(given a Nat) (given b Nat)
+(rule unary-lemma (read (lemma $id (forall ($x) $g) (induct $x))) (make (prove $id $g (induct $x))))
+(rule binary-lemma (read (lemma $id (forall ($x $y) $g) (induct $x))) (make (prove $id $g (induct $x))))
+(rule register-zero (read (lemma $id (forall ($x) (= (+ $x zero) $x)) (induct $x))
+    (proved $id (= (+ $x zero) $x) $proof)) (make (right-zero-law $id)))
+(rule register-succ (read (lemma $id (forall ($x $y) (= (+ $x (s $y)) (s (+ $x $y)))) (induct $x))
+    (proved $id (= (+ $x (s $y)) (s (+ $x $y))) $proof))
+  (check (/= $x $y)) (make (right-succ-law $id)))
+; In the base case the right-zero equation may be needed in REVERSE.
+(rule comm-base (read (right-zero-law $lemma) (judgment $id base $x (+ $x zero)))
+  (check (/= $id $lemma)) (make (comm-base $id (symm (cite $lemma)))))
+; Right-successor plus the IH turns s (a+b) = b+s a into equality.
+(rule prep-comm-step (read (right-succ-law $law) (judgment $id step (s $ab) (+ $b (s $a))))
+  (check (/= $id $law)) (make (compare $id $ab (+ $b $a))))
+(rule comm-step (read (right-succ-law $law) (judgment $id step (s $ab) (+ $b (s $a)))
+    (equality $id $ab (+ $b $a) $sub))
+  (check (/= $id $law)) (make (comm-step $id (trans (cong s $sub) (symm (cite $law))))))
+(rule comm-receipt (read (problem $id (= $l $r) (induct $x)) (comm-base $id $base) (comm-step $id $step))
+  (make (candidate $id (= $l $r) (induct $x $base $step))))

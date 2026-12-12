@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.BohmTree
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTree
 
 /-!
 # Syntactic approximants of finite tree observations
@@ -30,6 +32,8 @@ fixed-budget observations `bohmTree`, not the exact observations of
 
 - Barendregt, "The Lambda Calculus", Chapter 10.1
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

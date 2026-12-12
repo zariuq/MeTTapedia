@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenInterpretation
 
 /-!
 # Full source substitution in the open continuation interpretation
@@ -9,6 +11,8 @@ for every program value. The comparison commutes with both source binders and
 target substitution, including term variables beneath abstractions, persistent
 definitions and one-shot carriers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

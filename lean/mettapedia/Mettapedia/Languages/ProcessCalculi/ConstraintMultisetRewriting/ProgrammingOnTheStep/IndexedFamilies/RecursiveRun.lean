@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.ClosedCalls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.ClosedCalls
 
 /-!
 # The recursive lookup, run end to end with the eliminator package
@@ -19,6 +21,9 @@ the step (`lookupRun`), whose last state holds the answer, which the solution re
 Each firing also tells its equation, which holds in the knowledge because the eliminator
 computes in conversion; so the closed call is equal to `2` without any run (`call_value`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
-import Mathlib.Algebra.Order.BigOperators.Group.List
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # Search policies and the library verbs
@@ -42,6 +44,8 @@ exactly once, by a recorded answer, an expanded state, or a pending entry above 
   on a left-recursive alternative it never records an answer that both other policies find
   (`SearchControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

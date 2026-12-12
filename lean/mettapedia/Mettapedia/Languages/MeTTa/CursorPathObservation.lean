@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.TermView
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+module
+
+public import Mettapedia.Languages.MeTTa.TermView
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+
+@[expose] public section
 
 /-!
 # Demanded paths through borrowed term representations
@@ -95,7 +99,7 @@ theorem cursor_observe_paths {Owner Revision Occurrence Plan Result : Type}
 refutation is a conflict on a demanded path, never the identity of the
 borrowed source pointer or the printed name of an unresolved variable. -/
 
-private abbrev Shaped := Mettapedia.GSLT.LanguageDef.MatchDecisionContract.Shaped.Obs
+abbrev Shaped := Mettapedia.GSLT.LanguageDef.MatchDecisionContract.Shaped.Obs
 
 /-- A rigid layer key retains literal values, constructor identity and arity.
 Variable layers supply no key; descendants are observed on their own paths. -/
@@ -186,3 +190,5 @@ example : readPath outOpen [3] (.integer 42) = .absent := rfl
 example : readPath outOpen [] (.integer 42) = .found (.integer 42) := rfl
 
 end Mettapedia.Languages.MeTTa.CursorPathObservation
+
+end

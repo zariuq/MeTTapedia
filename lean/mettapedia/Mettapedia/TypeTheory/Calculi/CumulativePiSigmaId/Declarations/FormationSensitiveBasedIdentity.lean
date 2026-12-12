@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
+import all Init.Prelude
 
 /-!
 # The actual based-J context and reflexivity substitution
@@ -9,6 +12,9 @@ parameter predicate is a typed substitution from the original declaration
 telescope; it therefore retains the declared dependent motive and method.
 No semantic interpretation or additional conversion rule is assumed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

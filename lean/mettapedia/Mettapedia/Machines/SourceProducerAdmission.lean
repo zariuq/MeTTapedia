@@ -1,9 +1,11 @@
-import Mettapedia.Machines.RecursiveFiniteProducer
-import Mettapedia.Machines.EquationCut
-import Mettapedia.Machines.AnswerCardinality
-import Mathlib.Tactic.Linarith
-import Mettapedia.Algebra.SharedCoefficientLedger
-import Mettapedia.GSLT.Core.WeightedMuScheduler
+module
+
+public import Mettapedia.Machines.RecursiveFiniteProducer
+public import Mettapedia.Machines.EquationCut
+public import Mettapedia.Machines.AnswerCardinality
+public import Mathlib.Tactic.Linarith
+public import Mettapedia.Algebra.SharedCoefficientLedger
+public import Mettapedia.GSLT.Core.WeightedMuScheduler
 
 /-!
 # Ordered equation admission for recursive collection producers
@@ -38,6 +40,9 @@ and the source meaning of every retained continuation. A finished bounded run
 equals the complete source result. `optionalSupported` excludes handoff code
 for completion arguments; the batch clause for `.unsupported` remains `[]`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2174,34 +2179,34 @@ theorem drive_terminal_extension (construct : Item → Value → Value)
 
 #print axioms drive_terminal_extension
 
-private def rankBase (authored : List (Equation Value)) : Nat → Nat
+def rankBase (authored : List (Equation Value)) : Nat → Nat
   | 0 => 2
   | depth + 1 =>
       3 + (authored.map (fun equation =>
         rankBase authored depth ^ equation.body.weight + 1)).sum
 
-private def codeRank (authored : List (Equation Value)) (items : List Item)
+def codeRank (authored : List (Equation Value)) (items : List Item)
     (code : Code Value) : Nat :=
   rankBase authored items.length ^ code.weight
 
-private def invokeRank (authored : List (Equation Value)) (items : List Item)
+def invokeRank (authored : List (Equation Value)) (items : List Item)
     (ordinal : Nat) : Nat :=
   2 + ((authored.drop ordinal).map (fun equation => codeRank authored items equation.body + 1)).sum
 
-private def consumerRank (authored : List (Equation Value)) : Consumer Item Value → Nat
+def consumerRank (authored : List (Equation Value)) : Consumer Item Value → Nat
   | .emit => 1
   | .concat _ outer => consumerRank authored outer
   | .times right items _ _ outer =>
       1 + codeRank authored items right * consumerRank authored outer
 
-private def cursorRank : Cursor Item Value → Nat
+def cursorRank : Cursor Item Value → Nat
   | .invoke frontier _ consumer =>
       invokeRank frontier.authored frontier.items frontier.ordinal *
         consumerRank frontier.authored consumer
   | .body authored _ frame consumer =>
       codeRank authored frame.items frame.code * consumerRank authored consumer
 
-private def workRank : List (Cursor Item Value) → Nat
+def workRank : List (Cursor Item Value) → Nat
   | [] => 0
   | cursor :: rest => cursorRank cursor + workRank rest
 
@@ -3786,7 +3791,7 @@ namespace Preparation
 
 open AnswerCardinality
 
-private def tabulate {Branch : Type v} (f : Shape → Branch) : ShapeTree Branch :=
+def tabulate {Branch : Type v} (f : Shape → Branch) : ShapeTree Branch :=
   ⟨f ⟨false, false⟩, f ⟨true, false⟩, f ⟨false, true⟩, f ⟨true, true⟩⟩
 
 theorem branch_tabulate {Branch : Type v} (f : Shape → Branch) (input : Shape) :
@@ -3879,7 +3884,7 @@ structure Family (Value : Type v) where
   supported : Bool
   bounds : ShapeTree Grade
 
-private def admitHead (input : Shape) (equation : Equation Value)
+def admitHead (input : Shape) (equation : Equation Value)
     (body : Code Value × Checks) (suffix : Choice Value) : Choice Value :=
   if equation.head.accepts input then
     if equation.commit then some (some body)
@@ -3978,7 +3983,7 @@ theorem optionalBranch_eq (program : List (Equation Value)) (input : Shape) :
       cases selected : select input program <;>
         simp [compileOptionalBranch, absent, selected, analyze_optional]
 
-private def gather {Branch : Type v} (tree : ShapeTree (Option Branch)) :
+def gather {Branch : Type v} (tree : ShapeTree (Option Branch)) :
     Option (ShapeTree Branch) := do
   let ze ← tree.zeroEmpty
   let zc ← tree.zeroCons

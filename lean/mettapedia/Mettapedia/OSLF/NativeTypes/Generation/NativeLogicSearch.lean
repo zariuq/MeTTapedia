@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicFragment
-import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
-import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
-import Mettapedia.OSLF.NativeTypes.Certificates.DeferredSeededSearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicFragment
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
+public import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
+public import Mettapedia.OSLF.NativeTypes.Certificates.DeferredSeededSearch
 
 /-!
 # Fair certificate search within a selected native vocabulary
@@ -11,6 +13,9 @@ Every premise certificate is independently selected and checked. The search
 enumerates these complete rule payloads with the earned native encoding.
 Embedding retains all original ordered native rule occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

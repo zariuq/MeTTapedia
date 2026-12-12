@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerRank
 
 /-!
 # The Miller solver: the tree's driver decides Miller patterns with arbitrary distinct locals
@@ -23,6 +25,9 @@ fragment a nonempty store is never stuck (`millerRound_ne_stuck`) and the rules 
 (`millerRound_stable`). So **the tree's driver decides the fragment** (`miller_decided`): from some budget on, the
 run is fixed and ends with a principal answer or a certified refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

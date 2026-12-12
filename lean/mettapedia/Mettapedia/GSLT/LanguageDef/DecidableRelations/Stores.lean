@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
 
 /-!
 # Stores that decide their relations
@@ -19,6 +21,9 @@ relation holds of exactly the stored tuples, and its complement of every other f
 (`factStore_answers_iff`, `factStore_answers_complement_iff`). This is the closed-world reading of the store, proved
 rather than assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

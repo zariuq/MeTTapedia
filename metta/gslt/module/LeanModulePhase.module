@@ -1,0 +1,20 @@
+import "KernelPrim.module" as prim
+import "LeanModuleScope.module" as scope
+
+Module LeanModulePhase {
+  Theory Phases() {
+    scope.Imports(prim.Prim())
+    Terms {
+      "phase.request". inherited:Bool, s:ImportScope, m:Bool |- "phase.request" inherited s m : Bool;
+    }
+    Rewrites {
+      "META-IR-CONTINUES". s:ImportScope, m:Bool |-
+        "phase.request"("bool.t"(), s, m) ~> "bool.t"();
+      "HIDDEN-EDGE". m:Bool |-
+        "phase.request"("bool.f"(), "scope.absent"(), m) ~> "bool.f"();
+      "VISIBLE-EDGE". p:Bool, e:Bool, m:Bool |-
+        "phase.request"("bool.f"(), "scope.visible"(p, e), m) ~> m;
+    }
+  }
+  theory Phases()
+}

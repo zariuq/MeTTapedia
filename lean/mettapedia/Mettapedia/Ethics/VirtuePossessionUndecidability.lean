@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.MoralUndecidability
+module
+
+public import Mettapedia.Ethics.MoralUndecidability
 
 /-!
 # Rice's theorem for virtue possession
@@ -34,6 +36,8 @@ responds, and responds on target, at every situation of the field.
   Rice's theorem, and the computational content of certifying a disposition from
   finitely much observed behavior.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

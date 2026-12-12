@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
-import Mettapedia.Languages.VibeITP.Presentation.Soundness
-import Mettapedia.Languages.VibeITP.Presentation.TermShape
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
+public import Mettapedia.Languages.VibeITP.Presentation.Soundness
+public import Mettapedia.Languages.VibeITP.Presentation.TermShape
 
 /-!
 # Constructive witnesses for definition admission
@@ -10,6 +12,9 @@ gives occurrence witnesses in the same preorder as the specification. The eta
 terms and both levels of cached annotations give the exact defining equation,
 under the concrete signature, formation and admission conditions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

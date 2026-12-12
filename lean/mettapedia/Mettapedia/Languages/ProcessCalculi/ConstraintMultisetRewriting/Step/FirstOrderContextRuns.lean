@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextInterpretation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderTensorRecovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextInterpretation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderTensorRecovery
 
 /-!
 # Complete firing-word correspondence of shared first-order execution
@@ -9,6 +11,9 @@ firing, including through transported continuations. Existing separated runs
 supply its local checks. The resulting native run equals the independent
 construction obtained from the established tensor theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

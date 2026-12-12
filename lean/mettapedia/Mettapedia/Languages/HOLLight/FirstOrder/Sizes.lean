@@ -1,6 +1,11 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Completeness
-import Mettapedia.Languages.MM0.Translation.DerivationWeight
+module
 
+public import Mettapedia.Languages.HOLLight.FirstOrder.Completeness
+import all Mettapedia.Languages.HOLLight.FirstOrder.Completeness
+public import Mettapedia.Languages.MM0.Translation.DerivationWeight
+import all Mettapedia.Languages.MM0.Translation.DerivationWeight
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
 /-!
 # The sizes of the certificates the builders produce
 
@@ -9,6 +14,9 @@ Every rule of the calculus covers its formals, and none has more than seventeen
 summed weights of its judgments (`proofWeight_erase_le`), and the bounds below are bounds on
 judgments: how many each builder writes, and how heavy they are.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

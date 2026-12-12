@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
 
 /-!
 # Compatibility of the former declaration calculus
@@ -11,6 +13,8 @@ signature, and its delta reduction becomes the signature root computation.
 The results below are correspondence theorems, not aliases and not a second
 source of authority.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

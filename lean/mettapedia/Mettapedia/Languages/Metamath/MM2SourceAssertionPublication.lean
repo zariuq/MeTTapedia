@@ -1,4 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution
+
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionFrameSelectionExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # Source-derived assertion publication
@@ -119,53 +126,64 @@ theorem assertionPublicationPlanRows_all_proofNeutral
 
 /-! ## Ordinary-MM2 transaction -/
 
-private def publicationFamily : Atom :=
+protected def publicationFamily : Atom :=
   stringAtom "source-assertion-publication"
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (publicationFamily)
 
-private def startLocation : Atom :=
+protected def startLocation : Atom :=
   .expression [.symbol "09", .symbol "mm-source-assertion-publication-start"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (startLocation)
 
-private def addLocation : Atom :=
+protected def addLocation : Atom :=
   .expression [.symbol "09", .symbol "mm-source-assertion-publication-add"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (addLocation)
 
-private def doneLocation : Atom :=
+protected def doneLocation : Atom :=
   .expression [.symbol "10", .symbol "mm-source-assertion-publication-done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (doneLocation)
 
-private def reloadLocation : Atom :=
+protected def reloadLocation : Atom :=
   .expression [.symbol "38", .symbol "mm-source-assertion-publication-reload"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (reloadLocation)
 
-private def locatedNameTemplate (stem : String) : Atom :=
+protected def locatedNameTemplate (stem : String) : Atom :=
   .expression
     [.symbol "mm-source-name", .var (stem ++ "-span"),
       .var (stem ++ "-name")]
 
-private def labelTemplate : Atom := locatedNameTemplate "publication-label"
-private def typecodeTemplate : Atom :=
-  locatedNameTemplate "publication-typecode"
+protected def labelTemplate : Atom := MM2SourceAssertionPublication.locatedNameTemplate "publication-label"
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (labelTemplate)
+protected def typecodeTemplate : Atom :=
+  MM2SourceAssertionPublication.locatedNameTemplate "publication-typecode"
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (typecodeTemplate)
 
-private def statementTemplate : Atom :=
+protected def statementTemplate : Atom :=
   .expression
     [.symbol "mm-source-axiom", .var "publication-site", labelTemplate,
       typecodeTemplate, .var "publication-raw-body",
       .var "publication-terminator"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (statementTemplate)
 
-private def formulaTemplate : Atom :=
+protected def formulaTemplate : Atom :=
   .expression
     [.symbol "mm-formula", .var "publication-typecode-name",
       .var "publication-formula-body"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (formulaTemplate)
 
-private def frameTemplate : Atom :=
+protected def frameTemplate : Atom :=
   .expression
     [.symbol "mm-frame", .var "publication-candidate-distinct",
       .var "publication-candidate-labels"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (frameTemplate)
 
-private def assertionTemplate : Atom :=
+protected def assertionTemplate : Atom :=
   .expression
     [.symbol "mm-assertion", .var "publication-label-name",
       formulaTemplate, frameTemplate,
       .var "publication-candidate-hypotheses"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (assertionTemplate)
 
-private def contextTemplate : Atom :=
+protected def contextTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-context",
       .var "publication-position", .var "publication-next-position",
@@ -173,18 +191,21 @@ private def contextTemplate : Atom :=
       .var "publication-assertion-position",
       .var "publication-next-assertion-position",
       .var "publication-mandatory-variables", assertionTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (contextTemplate)
 
-private def selectionEvidenceTemplate : Atom :=
+protected def selectionEvidenceTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-valid",
       .var "publication-source", contextTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (selectionEvidenceTemplate)
 
-private def publicationOwnerTemplate : Atom :=
+protected def publicationOwnerTemplate : Atom :=
   .expression
     [.symbol "mm-source-assertion-publication-owner",
       .var "publication-source", .var "publication-position"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (publicationOwnerTemplate)
 
-private def headerTemplate : Atom :=
+protected def headerTemplate : Atom :=
   .expression
     [.symbol "mm-source-assertion-publication-plan",
       .var "publication-source", .var "publication-position",
@@ -193,57 +214,64 @@ private def headerTemplate : Atom :=
       .var "publication-next-assertion-position",
       .var "publication-mandatory-variables", assertionTemplate,
       .var "publication-count"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (headerTemplate)
 
-private def environmentTemplate (assertionPosition : Atom) : Atom :=
+protected def environmentTemplate (assertionPosition : Atom) : Atom :=
   .expression
     [.symbol "mm-source-environment", .var "publication-source",
       .var "publication-scope-stack", .var "publication-next-hypothesis",
       assertionPosition]
 
-private def runningTemplate (actionPosition : Atom) : Atom :=
+protected def runningTemplate (actionPosition : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-publication-running",
       .var "publication-source", contextTemplate,
       .var "publication-scope-stack", .var "publication-next-hypothesis",
       publicationOwnerTemplate, actionPosition,
       .var "publication-count"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (runningTemplate)
 
-private def linkedTemplate : Atom :=
+protected def linkedTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", publicationFamily,
       publicationOwnerTemplate, .var "publication-action-position",
       .var "publication-next-action-position",
       .var "publication-runtime-row"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (linkedTemplate)
 
-private def successorTemplate : Atom :=
+protected def successorTemplate : Atom :=
   .expression
     [.symbol "mm-index-successor", publicationOwnerTemplate,
       .var "publication-action-position",
       .var "publication-next-action-position"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (successorTemplate)
 
-private def nextSourceControlTemplate : Atom :=
+protected def nextSourceControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-control", .var "publication-source",
       .var "publication-next-position"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (nextSourceControlTemplate)
 
-private def statementAppliedTemplate : Atom :=
+protected def statementAppliedTemplate : Atom :=
   .expression
     [.symbol "mm-source-statement-applied", .var "publication-source",
       .var "publication-position", statementTemplate]
 
-private def sourceReloadTriggerTemplate : Atom :=
+protected def sourceReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-source-verifier", .var "publication-source"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (sourceReloadTriggerTemplate)
 
-private def publicationReloadTriggerTemplate : Atom :=
+protected def publicationReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-source-assertion-publication",
       .var "publication-source"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (publicationReloadTriggerTemplate)
 
 def assertionPublicationReloadTriggerAtom (owner : Atom) : Atom :=
   assertionPhaseReloadTriggerAtom "publication" owner
 
-private def sourceReloadCaptureTemplate : Atom :=
+protected def sourceReloadCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-publication-reload",
       .var "publication-source-reload-rule"]
@@ -253,12 +281,12 @@ def assertionPublicationSourceReloadCaptureRow : Atom :=
     [.symbol "mm-internal-source-assertion-publication-reload",
       sourceVerifierReloadRule]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom =>
@@ -266,13 +294,13 @@ private def sinkAtom : Sink → Atom
   | .tail count atom =>
       .expression [.symbol "tail", natAtom count, atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
-      .expression (.symbol "O" :: sinks.map sinkAtom)]
+      .expression (.symbol "O" :: sinks.map MM2SourceAssertionPublication.sinkAtom)]
 
-private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
+protected def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
     (patterns : List Atom) (sinks : List Sink) : SourceExecFact :=
   { atom
     loc
@@ -282,36 +310,40 @@ private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
         input := .compat (mkPattern patterns)
         guards := []
         tmpl := mkTemplate sinks } }
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (mkDirective)
 
-private def publicationReloadRuleCaptureTemplate : Atom :=
+protected def publicationReloadRuleCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-publication-reloader",
       .var "assertion-publication-reload-rule"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (publicationReloadRuleCaptureTemplate)
 
-private def persistentRule (loc : Atom) (priority : Nat) (name stem : String)
+protected def persistentRule (loc : Atom) (priority : Nat) (name stem : String)
     (patterns : List Atom) (sinks : List Sink) : Atom × SourceExecFact :=
-  let self := selfTemplate loc stem
+  let self := MM2SourceAssertionPublication.selfTemplate loc stem
   let allPatterns := self :: publicationReloadRuleCaptureTemplate :: patterns
   let allSinks :=
     .add self ::
       .add (.var "assertion-publication-reload-rule") ::
       .add publicationReloadTriggerTemplate :: sinks
-  let atom := mkRule loc allPatterns allSinks
+  let atom := MM2SourceAssertionPublication.mkRule loc allPatterns allSinks
   (atom, mkDirective atom loc priority name allPatterns allSinks)
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (persistentRule)
 
-private def startPair : Atom × SourceExecFact :=
+protected def startPair : Atom × SourceExecFact :=
   persistentRule startLocation 9 "mm-source-assertion-publication-start"
     "assertion-publication-start"
     [selectionEvidenceTemplate, headerTemplate,
-      environmentTemplate (.var "publication-assertion-position")]
+      MM2SourceAssertionPublication.environmentTemplate (.var "publication-assertion-position")]
     [.remove selectionEvidenceTemplate, .remove headerTemplate,
-      .remove (environmentTemplate (.var "publication-assertion-position")),
+      .remove (MM2SourceAssertionPublication.environmentTemplate (.var "publication-assertion-position")),
       .add (runningTemplate (natAtom 0))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (startPair)
 
 def assertionPublicationStartRule : Atom := startPair.1
 def assertionPublicationStartDirective : SourceExecFact := startPair.2
 
-private def addPair : Atom × SourceExecFact :=
+protected def addPair : Atom × SourceExecFact :=
   persistentRule addLocation 9 "mm-source-assertion-publication-add"
     "assertion-publication-add"
     [runningTemplate (.var "publication-action-position"),
@@ -320,21 +352,23 @@ private def addPair : Atom × SourceExecFact :=
       .remove linkedTemplate, .remove successorTemplate,
       .add (.var "publication-runtime-row"),
       .add (runningTemplate (.var "publication-next-action-position"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (addPair)
 
 def assertionPublicationAddRule : Atom := addPair.1
 def assertionPublicationAddDirective : SourceExecFact := addPair.2
 
-private def donePair : Atom × SourceExecFact :=
+protected def donePair : Atom × SourceExecFact :=
   persistentRule doneLocation 10 "mm-source-assertion-publication-done"
     "assertion-publication-done"
     [runningTemplate (.var "publication-count"),
-      sourceReloadCaptureTemplate]
+      MM2SourceAssertionPublication.sourceReloadCaptureTemplate]
     [.remove (runningTemplate (.var "publication-count")),
-      .add (environmentTemplate
+      .add (MM2SourceAssertionPublication.environmentTemplate
         (.var "publication-next-assertion-position")),
-      .add nextSourceControlTemplate, .add statementAppliedTemplate,
+      .add nextSourceControlTemplate, .add MM2SourceAssertionPublication.statementAppliedTemplate,
       .add sourceReloadTriggerTemplate,
       .add (.var "publication-source-reload-rule")]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (donePair)
 
 def assertionPublicationDoneRule : Atom := donePair.1
 def assertionPublicationDoneDirective : SourceExecFact := donePair.2
@@ -354,12 +388,14 @@ theorem assertionPublicationRules_extract_exact :
 
 /-! ## Finite inventory and opaque reload -/
 
-private def publicationRuleKinds : List String :=
+protected def publicationRuleKinds : List String :=
   ["start", "add", "done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (publicationRuleKinds)
 
-private def publicationRuleVariables : List String :=
+protected def publicationRuleVariables : List String :=
   ["publication-rule-start", "publication-rule-add",
    "publication-rule-done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (publicationRuleVariables)
 
 def assertionPublicationRuleCaptureRow (kind : String)
     (rule : Atom) : Atom :=
@@ -367,27 +403,30 @@ def assertionPublicationRuleCaptureRow (kind : String)
     [.symbol "mm-internal-source-assertion-publication-rule",
       .symbol kind, rule]
 
-private def assertionPublicationRuleCaptureTemplate
+protected def assertionPublicationRuleCaptureTemplate
     (kind variableName : String) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-publication-rule",
       .symbol kind, .var variableName]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (assertionPublicationRuleCaptureTemplate)
 
 def assertionPublicationRuleCaptureRows : List Atom :=
   List.zipWith assertionPublicationRuleCaptureRow publicationRuleKinds
     assertionPublicationRules
 
-private def reloadPatterns : List Atom :=
+protected def reloadPatterns : List Atom :=
   publicationReloadTriggerTemplate ::
     List.zipWith assertionPublicationRuleCaptureTemplate publicationRuleKinds
       publicationRuleVariables
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (reloadPatterns)
 
-private def reloadSinks : List Sink :=
+protected def reloadSinks : List Sink :=
   [.remove publicationReloadTriggerTemplate] ++
     publicationRuleVariables.map fun variableName => .add (.var variableName)
+open Mettapedia.Languages.Metamath.MM2SourceAssertionPublication (reloadSinks)
 
 def assertionPublicationReloadRule : Atom :=
-  mkRule reloadLocation reloadPatterns reloadSinks
+  MM2SourceAssertionPublication.mkRule reloadLocation reloadPatterns reloadSinks
 
 def assertionPublicationReloadDirective : SourceExecFact :=
   { atom := assertionPublicationReloadRule
@@ -409,52 +448,52 @@ def assertionPublicationReloadRuleCaptureRow : Atom :=
 
 /-! ## Focused generated-plan and scheduled controls -/
 
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "assertion-publication.mm", start, stop }
 
-private def fixtureName (name : String) (start stop : Nat) : LocatedName :=
-  { span := fixtureSpan start stop, name }
+protected def fixtureName (name : String) (start stop : Nat) : LocatedName :=
+  { span := MM2SourceAssertionPublication.fixtureSpan start stop, name }
 
-private def fixtureStatement : RawStatement :=
-  .axiomatic (fixtureSpan 0 2) (fixtureName "ax" 3 5)
-    (fixtureName "wff" 6 9) [] (fixtureSpan 10 12)
+protected def fixtureStatement : RawStatement :=
+  .axiomatic (MM2SourceAssertionPublication.fixtureSpan 0 2) (MM2SourceAssertionPublication.fixtureName "ax" 3 5)
+    (MM2SourceAssertionPublication.fixtureName "wff" 6 9) [] (MM2SourceAssertionPublication.fixtureSpan 10 12)
 
-private def fixtureAssertion : SourceAssertion :=
+protected def fixtureAssertion : SourceAssertion :=
   { label := "ax"
     formula := { typecode := "wff", body := [] }
     frame := { distinctVariables := [], hypothesisLabels := [] }
     hypotheses := [] }
 
-private def fixtureCandidate : SourceAssertionCandidate :=
+protected def fixtureCandidate : SourceAssertionCandidate :=
   { position := 2
     nextPosition := 3
-    statement := fixtureStatement
+    statement := MM2SourceAssertionPublication.fixtureStatement
     assertionPosition := 0
     nextAssertionPosition := 1
     gate := .immediate
     mandatoryVariables := []
-    assertion := fixtureAssertion }
+    assertion := MM2SourceAssertionPublication.fixtureAssertion }
 
-private def fixtureContext : AssertionFrameContext :=
+protected def fixtureContext : AssertionFrameContext :=
   { position := 2
     nextPosition := 3
-    statement := fixtureStatement
+    statement := MM2SourceAssertionPublication.fixtureStatement
     assertionPosition := 0
     nextAssertionPosition := 1
     certificate := []
-    assertion := fixtureAssertion }
+    assertion := MM2SourceAssertionPublication.fixtureAssertion }
 
-private def fixtureOwner : Atom := .symbol "assertion-publication-source"
+protected def fixtureOwner : Atom := .symbol "assertion-publication-source"
 
-private def tinyOwner : Atom := .symbol "source"
-private def tinyPosition : Atom := .symbol "position"
-private def tinyNextPosition : Atom := .symbol "next-position"
-private def tinyAssertionPosition : Atom := .symbol "assertion-position"
-private def tinyNextAssertionPosition : Atom :=
+protected def tinyOwner : Atom := .symbol "source"
+protected def tinyPosition : Atom := .symbol "position"
+protected def tinyNextPosition : Atom := .symbol "next-position"
+protected def tinyAssertionPosition : Atom := .symbol "assertion-position"
+protected def tinyNextAssertionPosition : Atom :=
   .symbol "next-assertion-position"
-private def tinyCount : Atom := .symbol "count"
+protected def tinyCount : Atom := .symbol "count"
 
-private def tinyStatement : Atom :=
+protected def tinyStatement : Atom :=
   .expression
     [.symbol "mm-source-axiom", .symbol "site",
       .expression
@@ -465,7 +504,7 @@ private def tinyStatement : Atom :=
           .symbol "typecode-name"],
       .symbol "raw-body", .symbol "terminator"]
 
-private def tinyAssertion : Atom :=
+protected def tinyAssertion : Atom :=
   .expression
     [.symbol "mm-assertion", .symbol "label-name",
       .expression
@@ -476,126 +515,126 @@ private def tinyAssertion : Atom :=
           .symbol "candidate-labels"],
       .symbol "candidate-hypotheses"]
 
-private def tinyContext : Atom :=
+protected def tinyContext : Atom :=
   .expression
-    [.symbol "mm-internal-source-assertion-frame-context", tinyPosition,
-      tinyNextPosition, tinyStatement, tinyAssertionPosition,
-      tinyNextAssertionPosition, .symbol "mandatory-variables",
-      tinyAssertion]
+    [.symbol "mm-internal-source-assertion-frame-context", MM2SourceAssertionPublication.tinyPosition,
+      MM2SourceAssertionPublication.tinyNextPosition, MM2SourceAssertionPublication.tinyStatement, MM2SourceAssertionPublication.tinyAssertionPosition,
+      MM2SourceAssertionPublication.tinyNextAssertionPosition, .symbol "mandatory-variables",
+      MM2SourceAssertionPublication.tinyAssertion]
 
-private def tinyPublicationOwner : Atom :=
+protected def tinyPublicationOwner : Atom :=
   .expression
-    [.symbol "mm-source-assertion-publication-owner", tinyOwner,
-      tinyPosition]
+    [.symbol "mm-source-assertion-publication-owner", MM2SourceAssertionPublication.tinyOwner,
+      MM2SourceAssertionPublication.tinyPosition]
 
-private def tinyRunning (actionPosition : Atom) : Atom :=
+protected def tinyRunning (actionPosition : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-publication-running",
-      tinyOwner, tinyContext, .symbol "scope-stack",
-      .symbol "next-hypothesis", tinyPublicationOwner, actionPosition,
-      tinyCount]
+      MM2SourceAssertionPublication.tinyOwner, MM2SourceAssertionPublication.tinyContext, .symbol "scope-stack",
+      .symbol "next-hypothesis", MM2SourceAssertionPublication.tinyPublicationOwner, actionPosition,
+      MM2SourceAssertionPublication.tinyCount]
 
-private def tinyHeader : Atom :=
+protected def tinyHeader : Atom :=
   .expression
-    [.symbol "mm-source-assertion-publication-plan", tinyOwner,
-      tinyPosition, tinyNextPosition, tinyStatement, tinyAssertionPosition,
-      tinyNextAssertionPosition, .symbol "mandatory-variables",
-      tinyAssertion, tinyCount]
+    [.symbol "mm-source-assertion-publication-plan", MM2SourceAssertionPublication.tinyOwner,
+      MM2SourceAssertionPublication.tinyPosition, MM2SourceAssertionPublication.tinyNextPosition, MM2SourceAssertionPublication.tinyStatement, MM2SourceAssertionPublication.tinyAssertionPosition,
+      MM2SourceAssertionPublication.tinyNextAssertionPosition, .symbol "mandatory-variables",
+      MM2SourceAssertionPublication.tinyAssertion, MM2SourceAssertionPublication.tinyCount]
 
-private def tinyEnvironment : Atom :=
+protected def tinyEnvironment : Atom :=
   .expression
-    [.symbol "mm-source-environment", tinyOwner, .symbol "scope-stack",
-      .symbol "next-hypothesis", tinyAssertionPosition]
+    [.symbol "mm-source-environment", MM2SourceAssertionPublication.tinyOwner, .symbol "scope-stack",
+      .symbol "next-hypothesis", MM2SourceAssertionPublication.tinyAssertionPosition]
 
-private def startCanaryProgram : List Atom :=
+protected def startCanaryProgram : List Atom :=
   [assertionPublicationStartRule, assertionPublicationReloadRuleCaptureRow,
    .expression
-     [.symbol "mm-internal-source-assertion-frame-valid", tinyOwner,
-       tinyContext],
-   tinyHeader, tinyEnvironment]
+     [.symbol "mm-internal-source-assertion-frame-valid", MM2SourceAssertionPublication.tinyOwner,
+       MM2SourceAssertionPublication.tinyContext],
+   MM2SourceAssertionPublication.tinyHeader, MM2SourceAssertionPublication.tinyEnvironment]
 
 def startCanaryTarget : List Atom :=
-  cFireReflectiveSourceExecFact startCanaryProgram
+  cFireReflectiveSourceExecFact MM2SourceAssertionPublication.startCanaryProgram
     assertionPublicationStartDirective
 
 theorem startCanary_begins_at_zero_and_consumes_environment :
-    tinyRunning (natAtom 0) ∈ startCanaryTarget ∧
-      tinyEnvironment ∉ startCanaryTarget := by
+    MM2SourceAssertionPublication.tinyRunning (natAtom 0) ∈ startCanaryTarget ∧
+      MM2SourceAssertionPublication.tinyEnvironment ∉ startCanaryTarget := by
   decide +kernel
 
 theorem startCanary_inhabits_exact_native_target :
     (gsltOSLF (reflectiveNativeListExecGSLT .leaveInert)).satisfies
-      startCanaryProgram
+      MM2SourceAssertionPublication.startCanaryProgram
       (reflectiveNativeListExactTargetNativeType .leaveInert
         startCanaryTarget).pred := by
   apply
     (satisfies_reflectiveNativeListExactTargetNativeType_iff_step
-      .leaveInert startCanaryProgram startCanaryTarget).2
+      .leaveInert MM2SourceAssertionPublication.startCanaryProgram startCanaryTarget).2
   rfl
 
-private def tinyPayload : Atom := .symbol "runtime-row"
+protected def tinyPayload : Atom := .symbol "runtime-row"
 
-private def tinyLinked (nextPosition : Nat) : Atom :=
-  linkedRow "source-assertion-publication" tinyPublicationOwner 0
-    nextPosition tinyPayload
+protected def tinyLinked (nextPosition : Nat) : Atom :=
+  linkedRow "source-assertion-publication" MM2SourceAssertionPublication.tinyPublicationOwner 0
+    nextPosition MM2SourceAssertionPublication.tinyPayload
 
-private def tinySuccessor : Atom :=
+protected def tinySuccessor : Atom :=
   .expression
-    [.symbol "mm-index-successor", tinyPublicationOwner, natAtom 0,
+    [.symbol "mm-index-successor", MM2SourceAssertionPublication.tinyPublicationOwner, natAtom 0,
       natAtom 1]
 
-private def addCanaryProgram : List Atom :=
+protected def addCanaryProgram : List Atom :=
   [assertionPublicationAddRule, assertionPublicationReloadRuleCaptureRow,
-   tinyRunning (natAtom 0), tinyLinked 1,
-   tinySuccessor]
+   MM2SourceAssertionPublication.tinyRunning (natAtom 0), MM2SourceAssertionPublication.tinyLinked 1,
+   MM2SourceAssertionPublication.tinySuccessor]
 
 theorem addCanary_publishes_exact_source_row_and_advances :
-    tinyPayload ∈
-        cFireReflectiveSourceExecFact addCanaryProgram
+    MM2SourceAssertionPublication.tinyPayload ∈
+        cFireReflectiveSourceExecFact MM2SourceAssertionPublication.addCanaryProgram
           assertionPublicationAddDirective ∧
-      tinyRunning (natAtom 1) ∈
-        cFireReflectiveSourceExecFact addCanaryProgram
+      MM2SourceAssertionPublication.tinyRunning (natAtom 1) ∈
+        cFireReflectiveSourceExecFact MM2SourceAssertionPublication.addCanaryProgram
           assertionPublicationAddDirective := by
   decide +kernel
 
-private def forgedSuccessorCanaryProgram : List Atom :=
+protected def forgedSuccessorCanaryProgram : List Atom :=
   [assertionPublicationAddRule, assertionPublicationReloadRuleCaptureRow,
-   tinyRunning (natAtom 0), tinyLinked 2,
-   tinySuccessor]
+   MM2SourceAssertionPublication.tinyRunning (natAtom 0), MM2SourceAssertionPublication.tinyLinked 2,
+   MM2SourceAssertionPublication.tinySuccessor]
 
 theorem forgedSuccessorCanary_cannot_publish :
-    tinyPayload ∉
-      cFireReflectiveSourceExecFact forgedSuccessorCanaryProgram
+    MM2SourceAssertionPublication.tinyPayload ∉
+      cFireReflectiveSourceExecFact MM2SourceAssertionPublication.forgedSuccessorCanaryProgram
         assertionPublicationAddDirective := by
   decide +kernel
 
-private def doneCanaryProgram : List Atom :=
+protected def doneCanaryProgram : List Atom :=
   [assertionPublicationDoneRule, assertionPublicationReloadRuleCaptureRow,
-   tinyRunning tinyCount,
+   MM2SourceAssertionPublication.tinyRunning MM2SourceAssertionPublication.tinyCount,
    .expression
      [.symbol "mm-internal-source-assertion-publication-reload",
        .symbol "source-reload-rule"]]
 
 def doneCanaryTarget : List Atom :=
-  cFireReflectiveSourceExecFact doneCanaryProgram
+  cFireReflectiveSourceExecFact MM2SourceAssertionPublication.doneCanaryProgram
     assertionPublicationDoneDirective
 
 theorem doneCanary_advances_environment_and_source :
     (.expression
-      [.symbol "mm-source-environment", tinyOwner,
+      [.symbol "mm-source-environment", MM2SourceAssertionPublication.tinyOwner,
         .symbol "scope-stack", .symbol "next-hypothesis",
-        tinyNextAssertionPosition] : Atom) ∈ doneCanaryTarget ∧
+        MM2SourceAssertionPublication.tinyNextAssertionPosition] : Atom) ∈ doneCanaryTarget ∧
     (.expression
-      [.symbol "mm-source-control", tinyOwner,
-        tinyNextPosition] : Atom) ∈ doneCanaryTarget ∧
+      [.symbol "mm-source-control", MM2SourceAssertionPublication.tinyOwner,
+        MM2SourceAssertionPublication.tinyNextPosition] : Atom) ∈ doneCanaryTarget ∧
     (.expression
-      [.symbol "mm-source-statement-applied", tinyOwner, tinyPosition,
-        tinyStatement] : Atom) ∈ doneCanaryTarget := by
+      [.symbol "mm-source-statement-applied", MM2SourceAssertionPublication.tinyOwner, MM2SourceAssertionPublication.tinyPosition,
+        MM2SourceAssertionPublication.tinyStatement] : Atom) ∈ doneCanaryTarget := by
   decide +kernel
 
 theorem fixture_plan_payloads_are_exact_assertion_rows :
-    assertionPublicationPayloadRows fixtureOwner fixtureCandidate =
-      assertionExecutionRowsFor fixtureOwner 0 fixtureAssertion := by
+    assertionPublicationPayloadRows MM2SourceAssertionPublication.fixtureOwner MM2SourceAssertionPublication.fixtureCandidate =
+      assertionExecutionRowsFor MM2SourceAssertionPublication.fixtureOwner 0 MM2SourceAssertionPublication.fixtureAssertion := by
   rfl
 
 #print axioms assertionPublicationPayloadRows_length

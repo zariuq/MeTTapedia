@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Spines
-import Mettapedia.Languages.MeTTa.ListValueNativeLayout
-import Mettapedia.Machines.Cursor.PrefixBuffer
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.Spines
+public import Mettapedia.Languages.MeTTa.ListValueNativeLayout
+public import Mettapedia.Machines.Cursor.PrefixBuffer
 
 /-!
 # CeTTa's list layout
@@ -48,6 +50,8 @@ fact, separates them (`Controls.cell_count_not_abstract`); a raw expression
 prepend onto the list root exposes the list tag
 (`Controls.raw_prepend_exposes_tag`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
-import Mathlib.Data.Nat.Digits.Defs
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
+public import Mathlib.Data.Nat.Digits.Defs
 
 /-! Unbounded natural-number words reuse the authored radix-nibble codec.
 The exact reader rejects noncanonical digit sequences while the raw reader
 supplies the round-trip and injectivity proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

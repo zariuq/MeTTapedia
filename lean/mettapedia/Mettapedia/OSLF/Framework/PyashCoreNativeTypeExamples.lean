@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.Framework.PyashCoreModel
+module
+
+public import Mettapedia.OSLF.Framework.PyashCoreModel
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashCoreInstance
 

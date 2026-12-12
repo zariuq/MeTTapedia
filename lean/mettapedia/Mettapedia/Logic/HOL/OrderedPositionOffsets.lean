@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.OrderedPositionSelection
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionSelection
 
 /-!
 # A local position retained through ordered child-segment prefixes
@@ -8,6 +10,9 @@ shift its absolute slot. Counts and child indices may be open. A local bound
 and the selected child index turn this relation into the existing selection
 predicate; no arithmetic premise is needed for that implication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.StagedReflectiveInstances
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.StagedReflectiveInstances
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
 
 /-!
 # A level-raised instance of the staged scoped-reflective calculus
@@ -13,6 +15,9 @@ Inspection is deliberately weaker than source-level authority.  Returning
 from the quoted observer stage to the source stage would require a reverse
 stage morphism, which the well-founded stage category forbids.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
 
 /-! The executable closure machine drains one immutable snapshot search before
 publishing a round. Its retained native receipts supply finite logical keys.
 The machine never interprets a work budget as search exhaustion. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

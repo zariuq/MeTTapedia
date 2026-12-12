@@ -1,5 +1,21 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSumTransformationCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherenceControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSumTransformationCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherenceControls
+
+import all Mettapedia.TypeTheory.DisplayedPresheafSumTransformationCoherence
+import all Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherenceControls
+import all Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
+import all Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Discrete.Basic
+import all Mathlib.CategoryTheory.Bicategory.Basic
+@[expose] public section
 
 /-!
 # Supplied-pair controls for dependent theory transformations
@@ -101,3 +117,5 @@ theorem cannot_omit_first_action :
 end Horizontal
 
 end Mettapedia.TypeTheory.DisplayedPresheafSumTransformationCoherenceControls
+
+end

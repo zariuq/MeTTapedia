@@ -1,9 +1,22 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
-import Mettapedia.GSLT.Parsing.GrammarArgumentLayoutLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
+public import Mettapedia.GSLT.Parsing.GrammarArgumentLayoutLaws
+public meta import Mettapedia.GSLT.Parsing.GrammarArgumentLayoutLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReader
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
+public meta import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
 
 /-! Two genuine source productions print the same text while retaining
 different constructor identities. Replay refuses missing rows, wrong spans
 and wrong input. Invalid Unicode words do not become lexical leaves. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -16,20 +29,20 @@ open Mettapedia.GSLT.Parsing ParserProfileSemantics GrammarArgumentLayout
 open ClassAwareParserPackCertificate
 open ScalarSyntaxCore SourcePacketCertificate
 
-private def firstRow : GrammarRule := {label := "first", category := "Start", params := [], syntaxPattern := [.terminal "a"]}
-private def secondRow : GrammarRule := {label := "second", category := "Start", params := [], syntaxPattern := [.terminal "a"]}
+def firstRow : GrammarRule := {label := "first", category := "Start", params := [], syntaxPattern := [.terminal "a"]}
+def secondRow : GrammarRule := {label := "second", category := "Start", params := [], syntaxPattern := [.terminal "a"]}
 
-private def ambiguous : Description := {
+def ambiguous : Description := {
   grammar := {name := "AmbiguityControl", types := ["Start"], terms := [firstRow, secondRow], equations := [], rewrites := []}
   profile := {name := "AmbiguityProfile", startSort := "Start", classes := [], states := []}
   leafPrefix := "control-scalar:" }
 
-private theorem shape : Shape ambiguous := by
+theorem shape : Shape ambiguous := by
   have ordered : ∀ row ∈ ambiguous.grammar.terms, parameters? row row.syntaxPattern = some row.params := by decide +kernel
   refine ⟨ordered, fun row member => not_bare_of_parameters row (ordered row member), ?_, ?_, ?_, ?_, ?_⟩
   all_goals decide +kernel
 
-private def parser : Parser ambiguous := (compileParser? ambiguous).get (by decide +kernel)
+def parser : Parser ambiguous := (compileParser? ambiguous).get (by decide +kernel)
 private def packet (label : String) : SourcePacket.Packet := .expression [.symbol "node", .symbol label, .symbol "nil"]
 private def core (label : String) := core? ambiguous parser shape [97] "Start" (packet label)
 

@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityApplication
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiIntroduction
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityApplication
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiIntroduction
 
 /-!
 Lambda validity, including comparison after two equal substitutions. The
 right beta path is transported by the actual dependent codomain equation;
 its result type is never identified by raw syntactic matching.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

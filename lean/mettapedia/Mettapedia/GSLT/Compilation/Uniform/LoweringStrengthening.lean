@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
-import Mettapedia.OSLF.Syntax.PatternMetasubstitution
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
+public import Mettapedia.OSLF.Syntax.PatternMetasubstitution
 
 /-!
 # The compiler's lowering is strengthening
@@ -10,6 +12,9 @@ lowering out of binders the term does not use is strengthening along the weakeni
 erasure of the strengthened term (`lowers_strengthenT`), and by `lower_lift` nothing they derive fails to lift
 back to the original.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

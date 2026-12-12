@@ -1,4 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCBeginDeclarationSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCBeginDeclarationSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCBeginDeclarationSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+@[expose] public section
 
 /-!
 # Generated StructuredC realization of arguments-finished
@@ -1016,3 +1024,5 @@ theorem wrong_target_rejected
 #print axioms wrong_target_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCArgumentsFinishedSimulation
+
+end

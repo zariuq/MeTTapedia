@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.ProofPlans.Transforms
+module
+
+public import Mettapedia.GSLT.ProofPlans.Transforms
 
 /-!
 # Least general generalization of two plans
@@ -31,6 +33,9 @@ environment, preserving its ordered premises.
   IJCAI 2023, pp. 6563–6573 (anti-unification over typed and structured derivations).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.ProofPlans
@@ -51,7 +56,7 @@ instance : DecidableEq RuleInstance := fun first second =>
 
 mutual
 
-private def decEqRawOpenProof : DecidableEq RawOpenProof
+def decEqRawOpenProof : DecidableEq RawOpenProof
   | .premise index, .premise index' =>
       if same : index = index' then isTrue (same ▸ rfl)
       else isFalse fun h => same (RawOpenProof.premise.inj h)
@@ -65,7 +70,7 @@ private def decEqRawOpenProof : DecidableEq RawOpenProof
           | isFalse different => isFalse fun h => different (RawOpenProof.node.inj h).2
           | isTrue sameChildren => isTrue (sameInstance ▸ sameChildren ▸ rfl)
 
-private def decEqRawOpenProofList : DecidableEq (List RawOpenProof)
+def decEqRawOpenProofList : DecidableEq (List RawOpenProof)
   | [], [] => isTrue rfl
   | [], _ :: _ => isFalse fun h => nomatch h
   | _ :: _, [] => isFalse fun h => nomatch h
@@ -149,7 +154,7 @@ structure Slot (definition : ValidatedCalculusLanguageDef)
   left : OpenDerivation definition leftContext goal
   right : OpenDerivation definition rightContext goal
 
-private def Slot.matchesErasure {leftContext rightContext : List Pattern}
+def Slot.matchesErasure {leftContext rightContext : List Pattern}
     (slot : Slot definition leftContext rightContext) (left right : RawOpenProof) : Bool :=
   decide (slot.left.eraseOpen = left ∧ slot.right.eraseOpen = right)
 
@@ -164,7 +169,7 @@ abbrev obligationsOf {leftContext rightContext : List Pattern}
     (slots : List (Slot definition leftContext rightContext)) : List Pattern :=
   slots.map Slot.goal
 
-private def slotProj {leftContext rightContext ctx : List Pattern}
+def slotProj {leftContext rightContext ctx : List Pattern}
     (proj : (slot : Slot definition leftContext rightContext) → OpenDerivation definition ctx slot.goal) :
     (slots : List (Slot definition leftContext rightContext)) →
       OpenDerivationList definition ctx (obligationsOf slots)
@@ -262,7 +267,7 @@ theorem appendedGoal (seen : List (Slot definition leftContext rightContext))
   simp only [Nat.sub_self]
   rfl
 
-private def citeMatchingSlot {goal : Pattern}
+def citeMatchingSlot {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext))
     (left : OpenDerivation definition leftContext goal)
     (right : OpenDerivation definition rightContext goal)
@@ -297,7 +302,7 @@ def share {goal : Pattern} (seen : List (Slot definition leftContext rightContex
       plan := cite (appendedIndex seen slot) (appendedGoal seen slot) }
 
 /-- Share the erased candidate pair and the position of its first matching slot. -/
-private def shareWithErasure {goal : Pattern} (seen : List (Slot definition leftContext rightContext))
+def shareWithErasure {goal : Pattern} (seen : List (Slot definition leftContext rightContext))
     (left : OpenDerivation definition leftContext goal)
     (right : OpenDerivation definition rightContext goal) : LeastStep seen goal :=
   let leftErasure := left.eraseOpen

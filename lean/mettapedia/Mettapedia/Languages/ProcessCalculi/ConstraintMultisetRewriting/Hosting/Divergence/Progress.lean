@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
 
 /-!
 # Progress: no alternative of the hosted fragments waits
@@ -15,6 +17,8 @@ None of these is in the fragments of the hosting theorem.
 A move may make no live alternative (`fail`, a `let` whose pattern does not unify with the value): the
 alternative then ends without an answer. Progress is of moves, not of answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

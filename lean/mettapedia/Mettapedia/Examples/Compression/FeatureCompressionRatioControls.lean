@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
-import Mettapedia.Examples.Compression.FeatureInformationControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
+public import Mettapedia.Examples.Compression.FeatureInformationControls
 
 /-!
 # Compression-ratio controls
@@ -8,6 +10,8 @@ The finite example separates shortest b-features from unrestricted shortest
 features. The canonical interpreter has arbitrarily large sources compressible
 by the nonintegral factor 3/2, witnessing the real-factor theorem's domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

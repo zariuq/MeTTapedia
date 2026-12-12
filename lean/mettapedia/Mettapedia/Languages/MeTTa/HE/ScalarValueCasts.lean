@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Scalar source casts from their reached type query
@@ -7,6 +9,9 @@ A literal's value cast consumes the actual query at that occurrence. It
 does not prescribe a storage-only or inferred reader, and is independent of
 the operand-admission service chosen by the surrounding environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

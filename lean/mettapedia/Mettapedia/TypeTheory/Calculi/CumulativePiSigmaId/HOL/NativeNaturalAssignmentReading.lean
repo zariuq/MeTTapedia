@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedElaboration
 
 /-!
 # Checked simultaneous assignments for the annotated HOL reading
@@ -8,6 +10,9 @@ the original parameter context. It constructs one capture-safe HOL
 substitution and its pointwise annotated reading. No source argument or
 carrier is guessed from a shared erased endpoint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

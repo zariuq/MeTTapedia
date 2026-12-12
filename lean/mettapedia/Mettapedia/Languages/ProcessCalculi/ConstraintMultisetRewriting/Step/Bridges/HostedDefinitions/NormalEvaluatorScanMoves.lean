@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
 
 /-!
 # Scanner reflection inside the actual evaluator and public bind
@@ -8,6 +10,8 @@ marker certifies the very native term whose payload the evaluator holds;
 the real marker bind then produces the held done reply. Constraint growth
 preserves that payload through every generated live branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

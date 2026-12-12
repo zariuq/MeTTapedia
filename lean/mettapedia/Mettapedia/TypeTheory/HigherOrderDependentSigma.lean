@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FibrationAdjunctionTwoCategory
-import Mettapedia.TypeTheory.HigherOrderDependentSigmaStructure
+module
+
+public import Mettapedia.CategoryTheory.FibrationAdjunctionTwoCategory
+public import Mettapedia.TypeTheory.HigherOrderDependentSigmaStructure
 
 /-!
 # Higher-order dependent sum profiles in the adjunction two-category
@@ -16,6 +18,8 @@ and compatible endpoint cell. Invertibility of the canonical left mate
 remains a separate strong-map property. Completeness of the total
 categories is not required of an arbitrary elementary-topos language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

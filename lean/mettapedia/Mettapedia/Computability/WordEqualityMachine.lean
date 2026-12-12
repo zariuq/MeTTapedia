@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Equality of complete finite-alphabet words
@@ -8,6 +10,8 @@ scans and restores the first word, compares every symbol of the second, and
 clears its internal stacks before returning a Boolean. Symbols and control
 registers are finite; dynamic words remain on stacks.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -214,14 +218,14 @@ def compareRun (left : List Γ) (right : List (Symbol Γ))
       simpa [Bool.and_assoc, eq_comm] using enlarged
 
 
-private theorem init_eq (input : List (Symbol Γ)) :
+theorem init_eq (input : List (Symbol Γ)) :
     initList (machine Γ) input = config (some .scan) (none, true) input [] [] [] := by
   simp only [initList, machine, config]
   congr 1
   funext key
   cases key <;> simp
 
-private theorem halt_eq (value : Bool) :
+theorem halt_eq (value : Bool) :
     haltList (machine Γ) [value] = config none (none, true) [] [] [] [value] := by
   simp only [haltList, machine, config]
   congr 1

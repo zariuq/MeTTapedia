@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWAlgebra
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWAlgebra
 
 /-!
 # Natural full future W constructor
@@ -7,6 +9,9 @@ The proof compares complete polynomial branch values with constructed
 cone-tree inverses. Saved parameter equations are retained even when
 prefixing histories is not globally injective.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyCheckpoint
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyCheckpoint
 
 /-!
 # A named typed call with one completed effect and a retained result guard
@@ -9,6 +11,9 @@ Declarations and guard replies come from the loaded source world. Missing
 result service is distinct from refusal. Resumption uses the saved state;
 the replay mutation deliberately starts the call again.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

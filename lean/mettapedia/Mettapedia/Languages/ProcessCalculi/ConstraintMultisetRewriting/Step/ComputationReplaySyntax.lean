@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSyntax
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSyntax
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
 
 /-!
 # Replayable structural instructions retain original equation positions
@@ -10,6 +12,8 @@ representation. Original codes, including duplicate table ordinals, remain
 available as execution provenance. Head replay uses an explicitly supplied
 decision procedure; the semantic computation bridge does not require it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

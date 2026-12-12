@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.PriorityRemedies
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.RematchingClaims
-import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
-import Mettapedia.GSLT.Coordination.Liveness.EscrowProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.PriorityRemedies
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.RematchingClaims
+public import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
+public import Mettapedia.GSLT.Coordination.Liveness.EscrowProgress
 
 /-!
 # Fairness is an observer policy: which result needs which assumption
@@ -51,6 +53,9 @@ policy and need none.
 Strong fairness is satisfiable in every system here: the aging scheduler realizes it
 (`FairRuns.agingRun_stronglyFair`, `ParkedWakeups.exists_stronglyFair_reactive_run`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

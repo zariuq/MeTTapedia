@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissInertAssertionPlanCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissInertAssertionPlanCanary
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

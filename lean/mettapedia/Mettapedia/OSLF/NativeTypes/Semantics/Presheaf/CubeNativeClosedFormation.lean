@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeCertificates
 
 /-!
 # Cube formation from closed declaration types
@@ -7,6 +9,9 @@ Closed parameter types are formed in the empty context and carried by the
 ordinary substitution rules into each telescope. Dependent result formation
 still checks the actual ordered code projections and primitive arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PartPaths
 
 /-! # Persistent editing of finite shared atoms
 Physical links are earlier node addresses of a chronological DAG. The copying
@@ -6,6 +8,8 @@ algorithm walks only the selected path, appending one constructor per ancestor
 and retargeting one child port. The independent specification edits unfolded
 values. Neither the child path nor an incoming link is space membership.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

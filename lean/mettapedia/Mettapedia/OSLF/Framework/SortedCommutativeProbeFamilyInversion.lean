@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeFactorization
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeFactorization
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
 
 /-!
 # Actual administrative probe inversion on arbitrary native values
@@ -11,6 +13,8 @@ an actual smaller commuting candidate; minimality rejects it. The remaining
 identity retains the exact probe, whole supplied input, complete output and
 authored occurrence. No source-purity hypothesis or root-view decoder is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

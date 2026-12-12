@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
 
 /-!
 # Inspectable declaration entries and typed computation rows
@@ -9,6 +11,9 @@ data. Every row retains its intrinsic arity, dependent context, endpoints and
 type. Reading data supplies no receipt: authority still comes from the
 original checked schema and its selected occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

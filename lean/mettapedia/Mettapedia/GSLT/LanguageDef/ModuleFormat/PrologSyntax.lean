@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Prolog.ReaderProfile
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+module
+
+public import Mettapedia.Logic.Prolog.ReaderProfile
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
 
 /-! Compositional Prolog sentence grammars. The shared structural grammar,
 the reader profile and the current operator table are separate inputs.
@@ -14,6 +16,9 @@ SWI dicts,
 rationals and quasiquotations remain outside this declared sentence surface.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntax
@@ -22,8 +27,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Logic.Prolog ReaderProfile ReaderOperator
 open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 
-private def n (sort : String) : Sum String String := .inr sort
-private def t (text : String) : Sum String String := .inl text
+def n (sort : String) : Sum String String := .inr sort
+def t (text : String) : Sum String String := .inl text
 
 def row (label category : String) (items : List (Sum String String)) : GrammarRule :=
   let indexed := items.zipIdx
@@ -156,7 +161,7 @@ def grammar (profile : Profile) : LanguageDef := {
   name := if profile.dialect == .iso then "ISOPrologSentence" else "SWIPrologSentence"
   types := sorts (rows profile), terms := rows profile, equations := [], rewrites := [] }
 
-private def points (sort : String) (chars : String) : String × LexicalClassKind :=
+def points (sort : String) (chars : String) : String × LexicalClassKind :=
   (sort, .points ((chars.toList.map Char.toNat).eraseDups.mergeSort (· ≤ ·)))
 
 def classes (profile : Profile) : List (String × LexicalClassKind) :=

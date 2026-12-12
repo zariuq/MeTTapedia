@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceProduct
+module
+
+public import Mettapedia.GSLT.Causality.ResourceProduct
 
 /-!
 # Alternative interactions and inert resource frames
@@ -11,6 +13,8 @@ synchronous product, an alternative step fires one of the two instances.
 An injectively embedded system may also run beside resources of another kind.
 Those resources neither enable an embedded instance nor change its firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

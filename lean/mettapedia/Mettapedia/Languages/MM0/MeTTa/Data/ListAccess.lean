@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Program
-import Mettapedia.Languages.MM0.MeTTa.Data.Store
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Program
+public import Mettapedia.Languages.MM0.MeTTa.Data.Store
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Direct list access in the retained MM0 source
@@ -9,6 +11,8 @@ The source function checks its bound and uses native container access. Its
 execution is related to ordinary list lookup, without expanding a hypothesis
 read into proof-certificate nodes. Captured list entries are returned as data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +37,7 @@ def optionValue : Option Atom → Atom
   | none => .symbol "None"
   | some value => .expression [.symbol "Some", value]
 
-private def environment (values : List Atom) (index : Nat) : Subst :=
+def environment (values : List Atom) (index : Nat) : Subst :=
   [("index", natural index), ("items", listValue values)]
 
 private def listEnvironment (values : List Atom) (index : Nat) : Subst :=
@@ -190,7 +194,7 @@ theorem list_variables_return (bindings : Subst) (state : State) (names : List S
     (tuple_variables_return program bindings state names)
   exact data_arguments_values_return program bindings state _ 2
 
-private def viewEnvironment (values : List Atom) : Subst := [("items", .expression values)]
+def viewEnvironment (values : List Atom) : Subst := [("items", .expression values)]
 
 private def viewCases : SpaceSemantics.Cases :=
   match listViewEquation.body with
@@ -257,9 +261,9 @@ theorem view_captured_returns (bindings : Subst) (state : State) (name : String)
     _ (view_body_returns state values) (by decide)
   simpa [captured] using view_clause values
 
-private def consEquation : SpaceSemantics.Equation := dataSource.program.equations[4]'(by decide)
+def consEquation : SpaceSemantics.Equation := dataSource.program.equations[4]'(by decide)
 
-private def consEnvironment (first : Atom) (rest : List Atom) : Subst :=
+def consEnvironment (first : Atom) (rest : List Atom) : Subst :=
   [("tail", listValue rest), ("first", first)]
 
 private def consCases : SpaceSemantics.Cases :=
@@ -332,13 +336,13 @@ theorem cons_captured_returns (bindings : Subst) (state : State) (first : Atom) 
     _ (cons_body_returns state first rest) (by decide)
   simpa [capturedFirst, capturedRest] using cons_clause first rest
 
-private def appendEquation : SpaceSemantics.Equation :=
+def appendEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 144)[143]'(by decide +kernel)
 
 private def appendViewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 145)[144]'(by decide +kernel)
 
-private def appendEnvironment (left right : List Atom) : Subst :=
+def appendEnvironment (left right : List Atom) : Subst :=
   [("right", listValue right), ("left", listValue left)]
 
 private def appendViewEnvironment (left right : List Atom) : Subst :=

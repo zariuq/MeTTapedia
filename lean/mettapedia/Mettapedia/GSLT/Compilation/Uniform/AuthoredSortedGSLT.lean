@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsAmbients
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsReplicatedCCS
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsRecursiveCCS
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsAmbients
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsReplicatedCCS
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsRecursiveCCS
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+
+@[expose] public section
 
 /-!
 # The sorted GSLT of the canonical presentation is the authored module's
@@ -84,8 +88,9 @@ theorem sortedStepAt_of_rules {base : BasePremiseEvaluator}
         | scopedStep _ =>
             intro _ _ evidence
             cases evidence with
-            | scopedRoot root inner matched merged =>
-                exact .scopedRoot root (inductionHypothesis inner) matched merged
+            | scopedRoot root formed inner matched merged =>
+                exact .scopedRoot root ((openPatternWellSorted_of_terms terms).mp formed)
+                  (inductionHypothesis inner) matched merged
         | forAll _ _ _ bodyHypothesis =>
             intro _ _ evidence
             cases evidence with

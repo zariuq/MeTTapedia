@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
 
 /-!
 # Reversible lexical names in ordinary host atoms
@@ -21,6 +23,9 @@ text printer preserves every symbol: names such as `True` are symbols here,
 whereas a host reader can interpret that printed token as a boolean. Nor does
 the spelling isolate data from arbitrary user equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQueryNative
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQueryNative
 
 /-! The compiled query code is independent of a round's fact rows. Reusing
 that code does not discharge row admission: each replacement snapshot must
 still pass the typed provider check. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,6 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofScannerRuntimeInventory
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofScannerRuntimeInventory
+import all Mettapedia.Languages.Metamath.MM2CompressedProofScannerRuntimeInventory
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
 /-!
 # Compiler-bound speculative scanner runtime
 
@@ -9,6 +15,9 @@ independent list of rule constants.  Every role-indexed capture is present in
 the maintained speculative compiler target and is authorized by the
 presentation derived from that same compiler result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

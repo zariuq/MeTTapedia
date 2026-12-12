@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLReadingCompileModulo
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingIdentity
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLReadingCompileModulo
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingIdentity
+import all Init.Prelude
 
 /-!
 # The pointed compiler and the legacy formation-sensitive compiler
@@ -30,6 +33,9 @@ signature's representation of the conclusion.
 the embedding of any legacy record, because its symmetry depends on the right
 endpoint, which the legacy record never receives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

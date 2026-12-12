@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgePairCheck
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgePairCheck
 
 /-! # Check label-only exchange certificates with a live equation solver
 The prefix oracle follows actual original applications; no synthetic
 assignment is accepted from the schedule. It refuses to certify through
 an incomplete prefix. Equality of endpoint roots alone is insufficient. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Firings
 open Mettapedia.OSLF.Binding

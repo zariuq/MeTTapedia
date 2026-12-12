@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.Worlds
-import Mathlib.Data.Finset.Lattice.Basic
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.Worlds
+public import Mathlib.Data.Finset.Lattice.Basic
 
 /-!
 # Cell-based application semantics over branch-local Need
@@ -15,6 +17,8 @@ may retain several alternative explanations.  Residual explanations are all
 inclusion-minimal members of a finite family, not merely the members of least
 cardinality.
 -/
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

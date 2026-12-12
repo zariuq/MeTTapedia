@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotientRegression
 

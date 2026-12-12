@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialPresheaf
 
 /-!
 # Evaluation of actual represented binder bodies
@@ -7,6 +9,9 @@ The exponential evaluation of an authored body composes the actual ordinary
 parameter assignment with that body's fresh-variable abstraction. All original
 metavariable assignments and local binder arguments remain in the computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

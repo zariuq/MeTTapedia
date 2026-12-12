@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportOneBlock
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSupportOneBlock
 
 /-!
 # PNP `Kpoly` support/full-rule anchors: one-block specializations
 
 One-block support/full-rule specializations of observed-smallness, payload, exact-decoder, and unobservable-eval obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

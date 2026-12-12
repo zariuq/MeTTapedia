@@ -1,5 +1,38 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativeOriginExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativeOriginControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativeOriginExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativeOriginControls
+-- Upstream Init/Batteries bodies needed for kernel reduction in decide proofs.
+import all Batteries.Data.List.Basic
+import all Init.Data.Array.Basic
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Char.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Compare
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Modify
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Subslice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.ToSlice
+import all Init.Data.UInt.Basic
+import all Init.Prelude
 
 /-!
 # A represented native publication protocol
@@ -13,6 +46,8 @@ publication and refuses its changed recipe and origin alias.
 This finite protocol is a nonvacuity control for the general representation
 interface, not a bound on native states, programs or candidate families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

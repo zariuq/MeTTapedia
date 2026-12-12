@@ -1,8 +1,14 @@
-import Mettapedia.Machines.SpaceService
+module
+
+public import Mettapedia.Machines.SpaceService
+public meta import Mettapedia.Machines.SpaceService
 
 /-! Finite service-profile replays and counterexamples. Native receipts are
 checked separately by independent CSP1 clients; these are model computations,
 not a C evaluator or a proof about a particular executable. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.SpaceService
 

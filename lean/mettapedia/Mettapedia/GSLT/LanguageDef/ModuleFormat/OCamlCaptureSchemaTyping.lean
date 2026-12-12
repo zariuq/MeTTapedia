@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodingTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableLookup
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedVectorRuleAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodingTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableLookup
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedVectorRuleAdmission
 
 /-! A source-schema typing witness for generated O0 capture names. This
 assignment is used only in proofs; emitted declarations and inference are
 unchanged. Fresh pattern and lookup captures inhabit the value sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

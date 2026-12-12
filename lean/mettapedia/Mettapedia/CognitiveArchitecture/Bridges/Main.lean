@@ -12,7 +12,11 @@ formalization and other Mettapedia modules.
 - `MissingValueSystems.lean`: Value systems neither model can express (Schwartz, Haidt, etc.)
 -/
 
-import Mettapedia.CognitiveArchitecture.Bridges.PLNMetaMoBridge
-import Mettapedia.CognitiveArchitecture.Bridges.OpenPsiMicroPsiBridge
-import Mettapedia.CognitiveArchitecture.Bridges.ModelExpressiveness
-import Mettapedia.CognitiveArchitecture.Bridges.MissingValueSystems
+module
+
+public import Mettapedia.CognitiveArchitecture.Bridges.PLNMetaMoBridge
+public import Mettapedia.CognitiveArchitecture.Bridges.OpenPsiMicroPsiBridge
+public import Mettapedia.CognitiveArchitecture.Bridges.ModelExpressiveness
+public import Mettapedia.CognitiveArchitecture.Bridges.MissingValueSystems
+
+@[expose] public section

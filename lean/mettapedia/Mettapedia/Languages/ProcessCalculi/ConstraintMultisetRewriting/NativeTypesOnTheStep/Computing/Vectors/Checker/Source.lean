@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.ValueTypeRow
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingBudget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.ValueTypeRow
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCheckingBudget
 
 /-!
 # A source form for definitions over the vectors package, elaborated into rows of the step
@@ -34,6 +36,9 @@ variable (`Controls`); the cons row binds its implicit length after `m`, the han
 `cons` with variable sub-patterns; vector parameters whose length is a parameter matched by a
 variable; no frame variable's type mentions the call index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

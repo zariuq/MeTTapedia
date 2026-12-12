@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Coherent uniqueness of the weak native base extension
@@ -15,6 +17,8 @@ The target meanings are independent. Neither an added-native-arrow square
 nor a whole-expression comparison is part of admission. Raw presentations
 and the supplied primitive isomorphisms are retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

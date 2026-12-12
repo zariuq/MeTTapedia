@@ -1,5 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeExactOrdinary
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeExactOrdinary
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeExactOrdinary
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstMeaning
 
 /-! # Exact typed binder formation for simultaneous HOL term substitution
 
@@ -7,6 +13,9 @@ Every allocation made by the chronological rewrite is under an output whose
 source row was selected. Reachability of source rows and the actual
 simultaneous substitution supply the scope at each such physical output.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph
 open HOLNativeInference HOLNativeCompleteness

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenSchemaSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenSchemaSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
 
 /-!
 # Erasure preserves successful source matching
@@ -9,6 +11,8 @@ successful erased match, including every shared slot. Its converse fails when
 repeated captures have different annotations. Right-side instantiation
 commutes with erasure through the complete scoped substitution algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

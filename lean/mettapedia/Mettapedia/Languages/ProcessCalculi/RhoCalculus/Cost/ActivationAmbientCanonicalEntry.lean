@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedCanonicalEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedCanonicalEntry
 
 /-!
 # Canonical runtime entry in arbitrary admitted parallel frames
@@ -9,6 +11,9 @@ located purses in the source and in the successor. The firing
 whole funding and the frame's bag; other candidates, including borrowing from a purse of the
 frame at the same location, remain available to the runtime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

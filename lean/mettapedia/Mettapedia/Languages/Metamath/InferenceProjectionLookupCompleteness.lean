@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
 
 /-!
 # Lookup completeness of the Metamath prefix projection
@@ -12,6 +14,9 @@ The assertion list is deterministically sorted by label before projection,
 but no chronological meaning is assigned to that order.  Chronology remains
 the responsibility of the parser's pre-insertion database boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjectionLookupCompleteness
 

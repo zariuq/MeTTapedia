@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGTransport
 
 /-!
 # Versioned wire semantics for chronological proof articles
@@ -28,6 +30,9 @@ Contents:
   (soundness via the chronological DAG checker's exact reconstruction,
   completeness via linearization of a derivation into an article).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

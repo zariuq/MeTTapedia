@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublication
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublication
 
 /-!
 # A checked range enters before its outer return
@@ -7,6 +9,8 @@ A configured depth check does not publish. If the decoded demand
 allows direct delivery, the selected value reaches the readback
 without entering the cast service or an interpreted child.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

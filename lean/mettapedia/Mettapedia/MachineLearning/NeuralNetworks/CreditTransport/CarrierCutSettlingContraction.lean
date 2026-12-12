@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierCutHybridDescent
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.EnergyDecrementStopping
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.JacobianRemainderContraction
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalLinearizationCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierCutHybridDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.EnergyDecrementStopping
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.JacobianRemainderContraction
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalLinearizationCertificate
 
 /-!
 # Local contraction and observable admission for carrier-cut settling
@@ -20,6 +22,9 @@ explicit.  A second layer rewrites the solver residual into the final
 energy-gradient norm logged by the trainer.  The energy trace is retained as a
 separate monotonicity check; it is not allowed to substitute for contraction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

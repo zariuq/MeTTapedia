@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ShapeTyping
 
 /-!
 # Static types that discharge checks
@@ -45,6 +47,9 @@ value has no typing or has a valid typing allowing `T` (`StaticAt`).
   as hyperon-experimental rejects it; a matcher reading the inner `%Undefined%`
   as a wildcard accepts it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

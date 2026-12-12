@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterialization
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterialization
 
 /-!
 # Query-relative stability across insertion phases
@@ -13,6 +15,8 @@ source theorem reuses captured choices in a changed world only when the
 current read still yields precisely those choices. Publication and concurrent
 stability remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

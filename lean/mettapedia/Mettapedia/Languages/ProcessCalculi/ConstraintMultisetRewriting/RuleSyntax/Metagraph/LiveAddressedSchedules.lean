@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedAddressedCommit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveSwapCertificate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedAddressedCommit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveSwapCertificate
 
 /-! # Prefix-dependent swap certificates for live addressed firings
 Candidate identities retain the selected rule and its physical addresses.
 Only successful pairs can certify an edge. The endpoint comparison keeps
 all labelled strategy/authority read words (with multiplicities), not
 their interleaving or guest effects outside the described step. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressed.Checked
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

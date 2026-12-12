@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeCofree
-import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeCofree
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
 
 /-!
 # The constructed cofree comonad for finite labelled GSOS
@@ -10,6 +12,8 @@ The comparison imposes no finite action carrier or total support bound.
 Root, whole successor sets and subtree duplication read the constructed
 adjunction, retaining the independently proved quotient scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

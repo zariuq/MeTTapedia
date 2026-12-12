@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOfferedCounts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoherenceModal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransportControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOfferedCounts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCoherenceModal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransportControls
 
 /-!
 # Origin counts and raw-code boundaries on the vector publication
@@ -10,6 +12,9 @@ but remain two events. Helper transport preserves those events. Collapsing
 their origins to a singleton loses the counting observation, and a raw
 variable-position observation distinguishes the exchanged source frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

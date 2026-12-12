@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearContinuation
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroFiniteEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearContinuation
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroFiniteEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
 
 /-!
 # Linear-shear finite-energy and finite-time witness exactness
@@ -8,6 +10,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWit
 This module isolates the whole-space finite-energy and finite-time witness
 inhabitedness facts for the affine linear-shear family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

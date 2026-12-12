@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
 
 /-!
 # Ordinary conditional schedules as realized resource runs
@@ -14,6 +16,8 @@ Read ports are normalized by physical support at each firing. The ordinary
 fixed-family action here does not instantiate stored schemas independently
 at each read; that requires the separate contextual view construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

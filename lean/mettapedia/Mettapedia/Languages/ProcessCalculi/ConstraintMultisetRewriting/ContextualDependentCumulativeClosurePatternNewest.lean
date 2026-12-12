@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePatternRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePatternRule
 
 /-!
 # Closure of the cumulative round: R75's pattern rule
@@ -9,6 +11,9 @@ recognition of the annotation instead of recognition up to conversion. Its solve
 answer that reduces to a pattern answer, by the same argument (`patternRule_drops`), so it keeps the permuted class
 (`patternRule_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
 
 /-! # Executable controls for admission, budgets and handler observations
 
@@ -11,6 +13,9 @@ after the first successful tell. An unresolved strategy is kept distinct
 from that refutation and from a zero budget. The existing contextual handler
 controls supply the independent shared-state versus isolated-state examples.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

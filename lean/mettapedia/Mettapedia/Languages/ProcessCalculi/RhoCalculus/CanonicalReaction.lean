@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalBag
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
 
 /-!
 # The full closed COMM family on canonical bags
@@ -10,6 +12,9 @@ capture-avoiding substitution result. An arbitrary bag is retained as the
 parallel residue. Its contextual reaction relation is exactly the public
 equation-saturated closed rho step. Free drop remains inert in this profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

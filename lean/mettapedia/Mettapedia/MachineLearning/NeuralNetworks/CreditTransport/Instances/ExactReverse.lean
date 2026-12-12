@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Equivalence
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BackpropExactness
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Equivalence
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BackpropExactness
 
 /-!
 # Exact reverse-credit instances
@@ -9,6 +11,8 @@ reverse credit through `CreditTransportSystem`.  The transition order is
 explicit, exact reverse access is declared global, and the recurrent readout
 sums both occurrences of the tied parameter.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

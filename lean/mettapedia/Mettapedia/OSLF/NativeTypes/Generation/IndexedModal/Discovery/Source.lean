@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.SourceFilling
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.SourceFilling
 
 /-!
 # Reconstructing authored source programs from contextual native requests
@@ -8,6 +10,9 @@ values. Reconstruction instantiates the enclosing authored syntax at its
 original scoped addresses. It never enumerates a universe of terms and
 does not need the metavariables hidden inside the supplied focus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

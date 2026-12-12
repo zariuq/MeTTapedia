@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.ListsCorpus
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.ListsCorpus
 
 /-!
 # Template scope: an adjoint reading of the scope constructs (remark)
@@ -34,6 +36,8 @@ Rule M builds the diagonal into spelling: two occurrences of one spelling in
 one scope are contracted with no written constraint, which is what
 `ownRule_tension` measures against modularity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

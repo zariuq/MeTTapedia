@@ -1,10 +1,15 @@
-import Mettapedia.Machines.TIsa.X86PlacedArithmetic
-import Mettapedia.Machines.TIsa.X86PlacedLogical
-import Mettapedia.Machines.TIsa.X86PlacedRegisterMove
-import Mettapedia.Machines.TIsa.X86PlacedLiteral
-import Mettapedia.Machines.TIsa.PreparedWordGuards
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedArithmetic
+public import Mettapedia.Machines.TIsa.X86PlacedLogical
+public import Mettapedia.Machines.TIsa.X86PlacedRegisterMove
+public import Mettapedia.Machines.TIsa.X86PlacedLiteral
+public import Mettapedia.Machines.TIsa.PreparedWordGuards
 
 /-! # Fetched signed addition and subtraction with an overflow edge -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -44,13 +49,13 @@ theorem result_exact (op : DefinedOperation) (left right : Word) (ok : overflows
     change PreparedWordGuards.Fits (2^63) (left.toInt + right.toInt) at inside
     have exact := PreparedWordGuards.checked_add_exact left right
     simp only [PreparedWordGuards.checkedAdd, show PreparedWordGuards.addOverflows left right = false from ok,
-      Bool.false_eq_true, if_false, Option.map_some, if_pos inside, Option.some.injEq] at exact
+      Bool.false_eq_true, ite_false, Option.map_some, ite_eq_left inside, Option.some.injEq] at exact
     exact exact
   | sub =>
     change PreparedWordGuards.Fits (2^63) (left.toInt - right.toInt) at inside
     have exact := PreparedWordGuards.checked_sub_exact left right
     simp only [PreparedWordGuards.checkedSub, show PreparedWordGuards.subOverflows left right = false from ok,
-      Bool.false_eq_true, if_false, Option.map_some, if_pos inside, Option.some.injEq] at exact
+      Bool.false_eq_true, ite_false, Option.map_some, ite_eq_left inside, Option.some.injEq] at exact
     exact exact
 
 private def leftMask (op : DefinedOperation) (left right : Word) : Word :=
@@ -60,7 +65,7 @@ private def rightInput : DefinedOperation → Word → Word → Word
   | .add, _, right => right
   | .sub, left, _ => left
 
-private def maskSteps : DefinedOperation → Nat
+def maskSteps : DefinedOperation → Nat
   | .add => 1
   | .sub => 2
 
@@ -74,7 +79,7 @@ def Site.compareAt (site : Site) : Nat := site.rightXor + 6
 def Site.declineAt (site : Site) : Nat := site.compareAt + 13
 def Site.steps (site : Site) : Nat := 7 + maskSteps site.operation
 
-private def MaskChecked (image : NativeImage.View) (start : Nat) : DefinedOperation → Prop
+def MaskChecked (image : NativeImage.View) (start : Nat) : DefinedOperation → Prop
   | .add => Code image start (X86LogicalWord.code .xor 1 9)
   | .sub => Code image start (X86LogicalWord.code .xor 2 9) ∧ Code image (start + 3) (registerCode 0x89 6 2)
 

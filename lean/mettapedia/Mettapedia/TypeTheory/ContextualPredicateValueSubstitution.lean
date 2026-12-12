@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateCapabilities
-import Mettapedia.TypeTheory.ContextualModelTelescopes
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateCapabilities
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
 
 /-!
 # Complete proposition and refinement values under substitution
@@ -9,6 +11,8 @@ section. Refinement guards are transported through the actual self-extension
 square. Introduction and forgetting use only their local chosen-operation
 laws; no syntax evaluator or complete-judgment compatibility is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

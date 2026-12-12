@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RigidUnification
-import Mettapedia.Logic.LP.IndependentOutputUnification
+module
+
+public import Mettapedia.Logic.LP.RigidUnification
+public import Mettapedia.Logic.LP.IndependentOutputUnification
 
 /-!
 # Sequential constraints under retained variable permissions
@@ -8,6 +10,8 @@ The second stage receives both the first stage's substitution and the original
 protection environment. This is the sequential form of one joint solve. Fresh
 independent matching attempts do not satisfy this contract.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RigidUnification
 

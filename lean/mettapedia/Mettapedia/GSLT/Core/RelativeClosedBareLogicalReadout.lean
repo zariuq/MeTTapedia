@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedBareLogicalMonad
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedBareLogicalMonad
 
 /-!
 # Complete named-operation and firing readouts from the bare extension
@@ -9,6 +11,9 @@ every arrow of the named presentation, and each complete constructor
 function. The source catalog contains every admitted positioned rule and
 constructor; no primitive interpretation is supplied by the caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

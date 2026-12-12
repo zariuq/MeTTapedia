@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 
 /-! # The finite backward slice used by addressed HOL rewriting
 
@@ -6,11 +8,14 @@ Descending source order visits each row once. The result marks every root
 and all ordered children of each marked row. Self and forward edges on the
 submitted dependency cone refuse.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeReachable
 
 abbrev Seen (a : Array Bool) (i : Nat) : Prop := a[i]?.getD false = true
 
-private def mark (bound : Nat) (a : Array Bool) : List Nat → Option (Array Bool)
+def mark (bound : Nat) (a : Array Bool) : List Nat → Option (Array Bool)
   | [] => some a
   | i :: is => do
     guard (i < bound)
@@ -36,7 +41,7 @@ private theorem mark_spec {bound : Nat} {a out : Array Bool} {ids : List Nat}
     rw [contains,seen_set _ (lt_of_lt_of_le earlier valid)]
     simp [or_assoc]
 
-private def scan (children : Nat → List Nat) : Nat → Array Bool → Option (Array Bool)
+def scan (children : Nat → List Nat) : Nat → Array Bool → Option (Array Bool)
   | 0,a => some a
   | i+1,a => if a[i]?.getD false then do
       scan children i (← mark i a (children i))

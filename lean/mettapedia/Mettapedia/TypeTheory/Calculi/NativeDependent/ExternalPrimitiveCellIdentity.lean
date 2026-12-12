@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMap
-import Mettapedia.TypeTheory.ContextualCartesianCellIdentity
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMap
+public import Mettapedia.TypeTheory.ContextualCartesianCellIdentity
 
 /-!
 # Declaration-local identity forces every primitive-family instance
@@ -9,6 +11,9 @@ independent argument checking supplies an actual contextual substitution.
 Cartesian naturality then fixes the primitive family at any already fixed
 caller context; no identity condition on all generated families is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

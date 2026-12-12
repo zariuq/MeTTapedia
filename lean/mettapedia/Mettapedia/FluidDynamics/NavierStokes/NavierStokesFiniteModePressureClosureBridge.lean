@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeAffineQuadraticPressureModes
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeAffineQuadraticPressureModes
 
 /-!
 # Finite-mode pressure residual closure bridge.
@@ -7,6 +9,9 @@ This module contains reusable abstract bridges from finite pressure-gradient
 range obligations to reconstructed Navier-Stokes momentum equations.
 Concrete counterexamples and examples live in downstream modules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

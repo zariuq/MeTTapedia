@@ -1,8 +1,26 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationCallPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionRootMap
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationCallPrograms
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationCallPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionRootMap
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionRootMap
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeJoins
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+import all Init.Prelude
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Completing and calling the recursive dependent append program
@@ -13,6 +31,9 @@ body before publishing its name. A call unfolds that selected body and checks
 the five beta steps; the established nil/cons equations then apply in the
 extended theory. No new recursive computation rule is postulated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

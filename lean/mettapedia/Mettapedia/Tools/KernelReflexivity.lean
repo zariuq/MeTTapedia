@@ -12,7 +12,7 @@ Unlike equation-driven simplification, this does not materialize imported
 definitions' lazy equation helpers in independent consumer modules.
 -/
 
-public section
+@[expose] public section
 
 namespace Mettapedia.Tools.KernelReflexivity
 

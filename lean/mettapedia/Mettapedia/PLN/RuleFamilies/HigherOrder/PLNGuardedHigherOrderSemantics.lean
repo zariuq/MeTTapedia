@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibility
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibility
 
 /-!
 # Guarded Higher-Order Semantics
@@ -13,6 +15,9 @@ This module adds a thin semantic bridge over `PLNProbGuardedAdmissibility`.
 This keeps the exact BN truthmaker primary while allowing some guarded outputs to
 be semantic in an expanded model, rather than merely operational scores.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
 

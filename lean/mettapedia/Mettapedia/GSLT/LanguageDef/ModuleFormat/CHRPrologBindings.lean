@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
-import Mettapedia.Data.List.IndexAllocation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
+public import Mettapedia.Data.List.IndexAllocation
 
 /-! The actual CHR frontend's variable allocation is total on its source
 scope and never aliases distinct source identities. These laws hold for
 mixed spellings and anonymous occurrences, independently of parser examples.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

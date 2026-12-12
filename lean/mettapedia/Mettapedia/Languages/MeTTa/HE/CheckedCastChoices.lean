@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
-import Mettapedia.Algorithms.ExhaustiveSearch
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+public import Mettapedia.Algorithms.ExhaustiveSearch
 
 /-!
 # Complete cast results over an exhaustive type query
@@ -11,6 +13,9 @@ the renewal's own first successful comparison, while unchanged bindings
 retain the source frame. Thus it is enough to check every complete family
 once. This does not identify source derivations or their read provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -153,17 +158,17 @@ def checkSingleFamily (p : Policy) (space : Space) (lookup : TypeLookupRel) (bef
         exact CheckedCastBatch.emitted_unique (fun _ _ first second => first.2.trans second.2.symm)
           delivered checked.delivered))
 
-private abbrev Denied (p : Policy) (before : Frame) (expected : Atom) (types : List Atom) : Prop :=
+abbrev Denied (p : Policy) (before : Frame) (expected : Atom) (types : List Atom) : Prop :=
   ∀ actual ∈ types, ∀ record, ¬p.matching.Rel expected actual before.bindings record
 
-private inductive Scan (p : Policy) (before : Frame) (expected : Atom) : List Atom → Type where
+inductive Scan (p : Policy) (before : Frame) (expected : Atom) : List Atom → Type where
   | failed {types : List Atom} (denied : Denied p before expected types) : Scan p before expected types
   | selected (earlier : List Atom) (actual : Atom) (later : List Atom)
       (skipped : Denied p before expected earlier)
       (compared : CheckedTypeChoices.Comparison p.matching before.bindings expected actual)
       (nonempty : compared.permitted.values ≠ []) : Scan p before expected (earlier ++ actual :: later)
 
-private theorem skip_cons {p : Policy} {before : Frame} {expected actual : Atom} {tail : List Atom}
+theorem skip_cons {p : Policy} {before : Frame} {expected actual : Atom} {tail : List Atom}
     (here : ∀ out, ¬p.matching.Rel expected actual before.bindings out) (later : Denied p before expected tail) :
     Denied p before expected (actual :: tail) := by
   intro tested follows
@@ -171,14 +176,14 @@ private theorem skip_cons {p : Policy} {before : Frame} {expected actual : Atom}
   · exact here
   · exact later _ remaining
 
-private def Scan.prepend {p : Policy} {before : Frame} {expected actual : Atom} {tail : List Atom}
+def Scan.prepend {p : Policy} {before : Frame} {expected actual : Atom} {tail : List Atom}
     (here : ∀ out, ¬p.matching.Rel expected actual before.bindings out) :
     Scan p before expected tail → Scan p before expected (actual :: tail)
   | .failed denied => .failed (skip_cons here denied)
   | .selected earlier now later denied compared nonempty =>
       .selected (actual :: earlier) now later (skip_cons here denied) compared nonempty
 
-private def scan (p : Policy) (before : Frame) (expected : Atom) (allowance : Nat) :
+def scan (p : Policy) (before : Frame) (expected : Atom) (allowance : Nat) :
     (types : List Atom) → Option (Scan p before expected types)
   | [] => some (.failed (by intro _ present; cases present))
   | actual :: later => do
@@ -191,15 +196,15 @@ private def scan (p : Policy) (before : Frame) (expected : Atom) (allowance : Na
       return (← scan p before expected allowance later).prepend denied
     else return .selected [] actual later (by intro _ present; cases present) compared empty
 
-private theorem first_has_type {first : Atom} {earlier later family : List Atom}
+theorem first_has_type {first : Atom} {earlier later family : List Atom}
     (order : family = earlier ++ first :: later) : first ∈ family := by
   rw [order]
   exact List.mem_append_right _ List.mem_cons_self
 
-private def failureValues (before : Frame) (original : Entry.Value) (expected : Atom) (family : List Atom) : List Result :=
+def failureValues (before : Frame) (original : Entry.Value) (expected : Atom) (family : List Atom) : List Result :=
   family.map (fun actual => castResult original (mkError original.erase (.badType expected actual)) before)
 
-private def failedFamily (p : Policy) (space : Space) (lookup : TypeLookupRel) (before : Frame)
+def failedFamily (p : Policy) (space : Space) (lookup : TypeLookupRel) (before : Frame)
     (original : Entry.Value) (expected : Atom) (family : List Atom)
     (queried : lookup before.bindings original.erase expected family) (denied : Denied p before expected family) :
     Cover (Batch space p (onlyFamily lookup family) before original expected) := by
@@ -225,7 +230,7 @@ private def failedFamily (p : Policy) (space : Space) (lookup : TypeLookupRel) (
     rw [query.2] at delivered
     exact CheckedCastBatch.emitted_unique (fun _ _ first second => first.2.trans second.2.symm) delivered emitted
 
-private theorem selectedDelivery {p : Policy} {lookup : TypeLookupRel} {before after : Frame}
+theorem selectedDelivery {p : Policy} {lookup : TypeLookupRel} {before after : Frame}
     {original : Entry.Value} {expected actual : Atom} {earlier later : List Atom}
     (queried : lookup before.bindings original.erase expected (earlier ++ actual :: later))
     (denied : Denied p before expected earlier)
@@ -238,7 +243,7 @@ private theorem selectedDelivery {p : Policy} {lookup : TypeLookupRel} {before a
     | unified allowed retained => exact .matched queried rfl denied allowed retained
   exact .cons ⟨(raw_castResult ..).symm, transported, rfl⟩ .nil
 
-private def successfulFamily (p : Policy) (space : Space) (lookup : TypeLookupRel) (before : Frame)
+def successfulFamily (p : Policy) (space : Space) (lookup : TypeLookupRel) (before : Frame)
     (original : Entry.Value) (expected : Atom) (allowance : Nat) (earlier : List Atom) (actual : Atom) (later : List Atom)
     (queried : lookup before.bindings original.erase expected (earlier ++ actual :: later))
     (denied : Denied p before expected earlier)

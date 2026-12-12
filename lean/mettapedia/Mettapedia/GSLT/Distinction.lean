@@ -1,60 +1,64 @@
-import Mettapedia.GSLT.Distinction.BehaviouralMetric
-import Mettapedia.GSLT.Distinction.BehaviouralMetricControls
-import Mettapedia.GSLT.Distinction.ReflectiveSafety
-import Mettapedia.GSLT.Distinction.GradedCongruence
-import Mettapedia.GSLT.Distinction.PathInference
-import Mettapedia.GSLT.Distinction.HistoryGrammar
-import Mettapedia.GSLT.Distinction.RouteGrades
-import Mettapedia.GSLT.Distinction.DemandStrategies
-import Mettapedia.GSLT.Distinction.Dictionary
-import Mettapedia.GSLT.Distinction.Isometry
-import Mettapedia.GSLT.Distinction.RelationalIsometry
-import Mettapedia.GSLT.Logic.HennessyMilnerEnumerationMetric
-import Mettapedia.GSLT.Logic.EnumerationMetricControls
-import Mettapedia.GSLT.Distinction.IsometryControls
-import Mettapedia.GSLT.Distinction.BlockTransport
-import Mettapedia.GSLT.Distinction.BlockTransportControls
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
-import Mettapedia.GSLT.Distinction.OrderedSimulation
-import Mettapedia.GSLT.Distinction.RelocationRelation
-import Mettapedia.GSLT.Distinction.RelocationRelationControls
-import Mettapedia.GSLT.Distinction.CausalGluing
-import Mettapedia.GSLT.Distinction.CausalGluingControls
-import Mettapedia.GSLT.Distinction.HistoryIndependence
-import Mettapedia.GSLT.Distinction.SpanTransport
-import Mettapedia.GSLT.Distinction.SpanTransportControls
-import Mettapedia.GSLT.Distinction.MaterializationObserver
-import Mettapedia.GSLT.Distinction.Consolidation
-import Mettapedia.GSLT.Distinction.DependentComposition
-import Mettapedia.GSLT.Distinction.DependentCompositionIdentity
-import Mettapedia.GSLT.Distinction.DependentCompositionControls
-import Mettapedia.GSLT.Distinction.SimulationComposition
-import Mettapedia.GSLT.Distinction.SimulationCompositionControls
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpansControls
-import Mettapedia.GSLT.Distinction.OrderedAdministration
-import Mettapedia.GSLT.Distinction.OrderedAdministrationControls
-import Mettapedia.GSLT.Distinction.FrontierObservation
-import Mettapedia.GSLT.Distinction.ActionCommutation
-import Mettapedia.GSLT.Distinction.RunOutcomes
-import Mettapedia.GSLT.Distinction.StatusObservers
-import Mettapedia.GSLT.Distinction.HistoryObserver
-import Mettapedia.GSLT.Distinction.HistoryObserverControls
-import Mettapedia.GSLT.Distinction.HistoryTwoSidedObserver
-import Mettapedia.GSLT.Distinction.Probabilistic
-import Mettapedia.GSLT.Distinction.HistoryCoverage
-import Mettapedia.GSLT.Distinction.HistoryContextualReadout
-import Mettapedia.GSLT.Distinction.HistoryCappedStage
-import Mettapedia.GSLT.Distinction.HistoryCoverageControls
-import Mettapedia.GSLT.Distinction.HistoryContextCategory
-import Mettapedia.GSLT.Distinction.HistoryContextTwoSided
-import Mettapedia.GSLT.Distinction.HistoryContextCost
-import Mettapedia.GSLT.Distinction.HistoryCoverageProfiles
-import Mettapedia.GSLT.Distinction.HistoryContextControls
-import Mettapedia.GSLT.Distinction.HistoryContextHostProfile
-import Mettapedia.GSLT.Distinction.DemandStrategiesControls
-import Mettapedia.GSLT.Distinction.OptionGraph
+module
+
+public import Mettapedia.GSLT.Distinction.BehaviouralMetric
+public import Mettapedia.GSLT.Distinction.BehaviouralMetricControls
+public import Mettapedia.GSLT.Distinction.ReflectiveSafety
+public import Mettapedia.GSLT.Distinction.GradedCongruence
+public import Mettapedia.GSLT.Distinction.PathInference
+public import Mettapedia.GSLT.Distinction.HistoryGrammar
+public import Mettapedia.GSLT.Distinction.RouteGrades
+public import Mettapedia.GSLT.Distinction.DemandStrategies
+public import Mettapedia.GSLT.Distinction.Dictionary
+public import Mettapedia.GSLT.Distinction.Isometry
+public import Mettapedia.GSLT.Distinction.RelationalIsometry
+public import Mettapedia.GSLT.Logic.HennessyMilnerEnumerationMetric
+public import Mettapedia.GSLT.Logic.EnumerationMetricControls
+public import Mettapedia.GSLT.Distinction.IsometryControls
+public import Mettapedia.GSLT.Distinction.BlockTransport
+public import Mettapedia.GSLT.Distinction.BlockTransportControls
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
+public import Mettapedia.GSLT.Distinction.RelocationRelation
+public import Mettapedia.GSLT.Distinction.RelocationRelationControls
+public import Mettapedia.GSLT.Distinction.CausalGluing
+public import Mettapedia.GSLT.Distinction.CausalGluingControls
+public import Mettapedia.GSLT.Distinction.HistoryIndependence
+public import Mettapedia.GSLT.Distinction.SpanTransport
+public import Mettapedia.GSLT.Distinction.SpanTransportControls
+public import Mettapedia.GSLT.Distinction.MaterializationObserver
+public import Mettapedia.GSLT.Distinction.Consolidation
+public import Mettapedia.GSLT.Distinction.DependentComposition
+public import Mettapedia.GSLT.Distinction.DependentCompositionIdentity
+public import Mettapedia.GSLT.Distinction.DependentCompositionControls
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+public import Mettapedia.GSLT.Distinction.SimulationCompositionControls
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpansControls
+public import Mettapedia.GSLT.Distinction.OrderedAdministration
+public import Mettapedia.GSLT.Distinction.OrderedAdministrationControls
+public import Mettapedia.GSLT.Distinction.FrontierObservation
+public import Mettapedia.GSLT.Distinction.ActionCommutation
+public import Mettapedia.GSLT.Distinction.RunOutcomes
+public import Mettapedia.GSLT.Distinction.StatusObservers
+public import Mettapedia.GSLT.Distinction.HistoryObserver
+public import Mettapedia.GSLT.Distinction.HistoryObserverControls
+public import Mettapedia.GSLT.Distinction.HistoryTwoSidedObserver
+public import Mettapedia.GSLT.Distinction.Probabilistic
+public import Mettapedia.GSLT.Distinction.HistoryCoverage
+public import Mettapedia.GSLT.Distinction.HistoryContextualReadout
+public import Mettapedia.GSLT.Distinction.HistoryCappedStage
+public import Mettapedia.GSLT.Distinction.HistoryCoverageControls
+public import Mettapedia.GSLT.Distinction.HistoryContextCategory
+public import Mettapedia.GSLT.Distinction.HistoryContextTwoSided
+public import Mettapedia.GSLT.Distinction.HistoryContextCost
+public import Mettapedia.GSLT.Distinction.HistoryCoverageProfiles
+public import Mettapedia.GSLT.Distinction.HistoryContextControls
+public import Mettapedia.GSLT.Distinction.HistoryContextHostProfile
+public import Mettapedia.GSLT.Distinction.DemandStrategiesControls
+public import Mettapedia.GSLT.Distinction.OptionGraph
+
+@[expose] public section
 
 /-!
 # The distinction calculus over GSLTs, and as GSLTs
@@ -257,3 +261,5 @@ directions.
   direction for every weights and compose; sharing in place of resampling
   needs purity.
 -/
+
+end

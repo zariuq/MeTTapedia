@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.SourceElaboration
+module
+
+public import Mettapedia.Languages.SUMO.Native.SourceElaboration
 
 /-!
 # Native elaboration of SUMO domain guards
@@ -22,6 +24,9 @@ point judgments against that operator's denoted domain sequence.  No finite
 arity is guessed during elaboration.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
@@ -38,16 +43,16 @@ structure Result where
   issues : List GuardIssueKind
   deriving DecidableEq, Repr
 
-private abbrev NativeTerm (ordinary rows : Nat) :=
+abbrev NativeTerm (ordinary rows : Nat) :=
   Term String String ordinary rows
 
-private abbrev NativeSpine (ordinary rows : Nat) :=
+abbrev NativeSpine (ordinary rows : Nat) :=
   Spine String String ordinary rows
 
-private abbrev NativeFormula (ordinary rows : Nat) :=
+abbrev NativeFormula (ordinary rows : Nat) :=
   Formula String String ordinary rows
 
-private def directRequirement
+def directRequirement
     {ordinary rows : Nat}
     (signature : SourceSignature) (operator : Option String)
     (position : Option Nat) (target : Fin ordinary)
@@ -60,7 +65,7 @@ private def directRequirement
   | _, _, _ => []
 
 mutual
-  private def requirementsTerm
+  def requirementsTerm
       {ordinary rows : Nat}
       (signature : SourceSignature) (target : Fin ordinary) :
       NativeTerm ordinary rows -> List DomainRestriction
@@ -73,7 +78,7 @@ mutual
     | .quote body => requirementsFormula signature target body
     | .kappa body => requirementsFormula signature target.succ body
 
-  private def requirementsSpine
+  def requirementsSpine
       {ordinary rows : Nat}
       (signature : SourceSignature) (operator : Option String)
       (position : Option Nat) (target : Fin ordinary) :
@@ -92,7 +97,7 @@ mutual
           | _, _ => none
         requirementsSpine signature operator nextPosition target rest
 
-  private def requirementsFormula
+  def requirementsFormula
       {ordinary rows : Nat}
       (signature : SourceSignature) (target : Fin ordinary) :
       NativeFormula ordinary rows -> List DomainRestriction
@@ -124,7 +129,7 @@ mutual
     | .allRow body | .someRow body => requirementsFormula signature target body
 end
 
-private def directRowRequirement
+def directRowRequirement
     {rows : Nat}
     (signature : SourceSignature) (operator : Option String)
     (position : Option Nat) (target : Fin rows) (index : Fin rows) :
@@ -137,7 +142,7 @@ private def directRowRequirement
   | _, _ => []
 
 mutual
-  private def requirementsRowTerm
+  def requirementsRowTerm
       {ordinary rows : Nat}
       (signature : SourceSignature) (target : Fin rows) :
       NativeTerm ordinary rows -> List DomainRestriction
@@ -150,7 +155,7 @@ mutual
     | .quote body => requirementsRowFormula signature target body
     | .kappa body => requirementsRowFormula signature target body
 
-  private def requirementsRowSpine
+  def requirementsRowSpine
       {ordinary rows : Nat}
       (signature : SourceSignature) (operator : Option String)
       (position : Option Nat) (target : Fin rows) :
@@ -169,7 +174,7 @@ mutual
           | _, _ => none
         own ++ requirementsRowSpine signature operator nextPosition target rest
 
-  private def requirementsRowFormula
+  def requirementsRowFormula
       {ordinary rows : Nat}
       (signature : SourceSignature) (target : Fin rows) :
       NativeFormula ordinary rows -> List DomainRestriction
@@ -200,7 +205,7 @@ mutual
     | .allRow body | .someRow body => requirementsRowFormula signature target.succ body
 end
 
-private def statedRestriction?
+def statedRestriction?
     {ordinary rows : Nat} (target : Fin ordinary) :
     NativeFormula ordinary rows -> Option DomainRestriction
   | .atom (.constant predicate)
@@ -214,7 +219,7 @@ private def statedRestriction?
       else none
   | _ => none
 
-private def statedConjunctiveRestrictions
+def statedConjunctiveRestrictions
     {ordinary rows : Nat} (target : Fin ordinary) :
     NativeFormula ordinary rows -> List DomainRestriction
   | .and left right =>
@@ -222,11 +227,11 @@ private def statedConjunctiveRestrictions
         statedConjunctiveRestrictions target right
   | formula => (statedRestriction? target formula).toList
 
-private inductive GuardPolarity
+inductive GuardPolarity
   | universal
   | conjunctive
 
-private def statedRestrictions
+def statedRestrictions
     {ordinary rows : Nat} (polarity : GuardPolarity)
     (body : NativeFormula (ordinary + 1) rows) : List DomainRestriction :=
   match polarity, body with
@@ -235,7 +240,7 @@ private def statedRestrictions
   | .universal, _ => []
   | .conjunctive, formula => statedConjunctiveRestrictions 0 formula
 
-private def missingRestrictions
+def missingRestrictions
     {ordinary rows : Nat}
     (signature : SourceSignature) (polarity : GuardPolarity)
     (body : NativeFormula (ordinary + 1) rows) : List DomainRestriction :=
@@ -245,14 +250,14 @@ private def missingRestrictions
   required.filter fun restriction =>
     !(stated.any fun existing => signature.restrictionCovers existing restriction)
 
-private def statedRowRestriction?
+def statedRowRestriction?
     {ordinary rows : Nat} (target : Fin rows) :
     NativeFormula ordinary rows -> Option DomainRestriction
   | .allInSpine (.row index .nil) body =>
       if index = target then statedRestriction? 0 body else none
   | _ => none
 
-private def statedRowConjunctiveRestrictions
+def statedRowConjunctiveRestrictions
     {ordinary rows : Nat} (target : Fin rows) :
     NativeFormula ordinary rows -> List DomainRestriction
   | .and left right =>
@@ -260,7 +265,7 @@ private def statedRowConjunctiveRestrictions
         statedRowConjunctiveRestrictions target right
   | formula => (statedRowRestriction? target formula).toList
 
-private def statedRowRestrictions
+def statedRowRestrictions
     {ordinary rows : Nat} (polarity : GuardPolarity)
     (body : NativeFormula ordinary (rows + 1)) : List DomainRestriction :=
   match polarity, body with
@@ -269,7 +274,7 @@ private def statedRowRestrictions
   | .universal, _ => []
   | .conjunctive, formula => statedRowConjunctiveRestrictions 0 formula
 
-private def missingRowRestrictions
+def missingRowRestrictions
     {ordinary rows : Nat}
     (signature : SourceSignature) (polarity : GuardPolarity)
     (body : NativeFormula ordinary (rows + 1)) : List DomainRestriction :=
@@ -279,7 +284,7 @@ private def missingRowRestrictions
   required.filter fun restriction =>
     !(stated.any fun existing => signature.restrictionCovers existing restriction)
 
-private def restrictionFormula
+def restrictionFormula
     {ordinary rows : Nat} (target : Fin ordinary)
     (restriction : DomainRestriction) : NativeFormula ordinary rows :=
   let predicate := match restriction.kind with
@@ -288,12 +293,12 @@ private def restrictionFormula
   .atom (.constant predicate)
     (.term (.var target) (.term (.constant restriction.className) .nil))
 
-private def rowRestrictionFormula
+def rowRestrictionFormula
     {ordinary rows : Nat} (target : Fin rows)
     (restriction : DomainRestriction) : NativeFormula ordinary rows :=
   .allInSpine (.row target .nil) (restrictionFormula 0 restriction)
 
-private def restrictionConjunction
+def restrictionConjunction
     {ordinary rows : Nat} (target : Fin ordinary) :
     List DomainRestriction -> Option (NativeFormula ordinary rows)
   | [] => none
@@ -303,7 +308,7 @@ private def restrictionConjunction
       | none => some head
       | some tail => some (.and head tail)
 
-private def rowRestrictionConjunction
+def rowRestrictionConjunction
     {ordinary rows : Nat} (target : Fin rows) :
     List DomainRestriction -> Option (NativeFormula ordinary rows)
   | [] => none
@@ -313,7 +318,7 @@ private def rowRestrictionConjunction
       | none => some head
       | some tail => some (.and head tail)
 
-private def implyMissing
+def implyMissing
     {ordinary rows : Nat} (restrictions : List DomainRestriction)
     (body : NativeFormula (ordinary + 1) rows) :
     NativeFormula (ordinary + 1) rows :=
@@ -321,14 +326,14 @@ private def implyMissing
   | none => body
   | some guard => .implies guard body
 
-private def conjoinMissing
+def conjoinMissing
     {ordinary rows : Nat} (restrictions : List DomainRestriction)
     (body : NativeFormula (ordinary + 1) rows) :
     NativeFormula (ordinary + 1) rows :=
   restrictions.foldr (fun restriction rest =>
     .and (restrictionFormula 0 restriction) rest) body
 
-private def implyMissingRow
+def implyMissingRow
     {ordinary rows : Nat} (restrictions : List DomainRestriction)
     (body : NativeFormula ordinary (rows + 1)) :
     NativeFormula ordinary (rows + 1) :=
@@ -336,7 +341,7 @@ private def implyMissingRow
   | none => body
   | some guard => .implies guard body
 
-private def conjoinMissingRow
+def conjoinMissingRow
     {ordinary rows : Nat} (restrictions : List DomainRestriction)
     (body : NativeFormula ordinary (rows + 1)) :
     NativeFormula ordinary (rows + 1) :=
@@ -344,7 +349,7 @@ private def conjoinMissingRow
     .and (rowRestrictionFormula 0 restriction) rest) body
 
 mutual
-  private def guardTerm
+  def guardTerm
       {ordinary rows : Nat} (signature : SourceSignature) :
       NativeTerm ordinary rows -> NativeTerm ordinary rows
     | .var index => .var index
@@ -357,7 +362,7 @@ mutual
         let restrictions := missingRestrictions signature .conjunctive body
         .kappa (conjoinMissing restrictions (guardFormula signature body))
 
-  private def guardSpine
+  def guardSpine
       {ordinary rows : Nat} (signature : SourceSignature) :
       NativeSpine ordinary rows -> NativeSpine ordinary rows
     | .nil => .nil
@@ -365,7 +370,7 @@ mutual
         .term (guardTerm signature value) (guardSpine signature rest)
     | .row index rest => .row index (guardSpine signature rest)
 
-  private def guardFormula
+  def guardFormula
       {ordinary rows : Nat} (signature : SourceSignature) :
       NativeFormula ordinary rows -> NativeFormula ordinary rows
     | .top => .top
@@ -414,7 +419,7 @@ moves each one outward only across binders it does not mention.  The closest
 referenced binder consumes the judgment using the polarity appropriate to its
 quantifier. -/
 
-private def guardFormulaConjunction
+def guardFormulaConjunction
     {ordinary rows : Nat} :
     List (NativeFormula ordinary rows) -> Option (NativeFormula ordinary rows)
   | [] => none
@@ -423,19 +428,19 @@ private def guardFormulaConjunction
       | none => some head
       | some tail => some (.and head tail)
 
-private def implyFormulaGuards
+def implyFormulaGuards
     {ordinary rows : Nat} (guards : List (NativeFormula ordinary rows))
     (body : NativeFormula ordinary rows) : NativeFormula ordinary rows :=
   match guardFormulaConjunction guards.eraseDups with
   | none => body
   | some guard => .implies guard body
 
-private def conjoinFormulaGuards
+def conjoinFormulaGuards
     {ordinary rows : Nat} (guards : List (NativeFormula ordinary rows))
     (body : NativeFormula ordinary rows) : NativeFormula ordinary rows :=
   guards.eraseDups.foldr Formula.and body
 
-private def dropNewestObjectFormula?
+def dropNewestObjectFormula?
     {ordinary rows : Nat}
     (body : NativeFormula (ordinary + 1) rows) :
     Option (NativeFormula ordinary rows) :=
@@ -443,7 +448,7 @@ private def dropNewestObjectFormula?
     (Fin.cases (none : Option (Fin ordinary)) (fun index => some index))
     (fun index => some index) body
 
-private def dropNewestRowFormula?
+def dropNewestRowFormula?
     {ordinary rows : Nat}
     (body : NativeFormula ordinary (rows + 1)) :
     Option (NativeFormula ordinary rows) :=
@@ -451,11 +456,11 @@ private def dropNewestRowFormula?
     (fun index => some index)
     (Fin.cases (none : Option (Fin rows)) (fun index => some index)) body
 
-private structure ObjectGuardSplit (ordinary rows : Nat) where
+structure ObjectGuardSplit (ordinary rows : Nat) where
   retained : List (NativeFormula (ordinary + 1) rows)
   escaped : List (NativeFormula ordinary rows)
 
-private def splitObjectGuards
+def splitObjectGuards
     {ordinary rows : Nat} :
     List (NativeFormula (ordinary + 1) rows) -> ObjectGuardSplit ordinary rows
   | [] => ⟨[], []⟩
@@ -465,11 +470,11 @@ private def splitObjectGuards
       | some escaped => ⟨tail.retained, escaped :: tail.escaped⟩
       | none => ⟨guard :: tail.retained, tail.escaped⟩
 
-private structure RowGuardSplit (ordinary rows : Nat) where
+structure RowGuardSplit (ordinary rows : Nat) where
   retained : List (NativeFormula ordinary (rows + 1))
   escaped : List (NativeFormula ordinary rows)
 
-private def splitRowGuards
+def splitRowGuards
     {ordinary rows : Nat} :
     List (NativeFormula ordinary (rows + 1)) -> RowGuardSplit ordinary rows
   | [] => ⟨[], []⟩
@@ -479,22 +484,22 @@ private def splitRowGuards
       | some escaped => ⟨tail.retained, escaped :: tail.escaped⟩
       | none => ⟨guard :: tail.retained, tail.escaped⟩
 
-private structure DenotedDomainTermResult (ordinary rows : Nat) where
+structure DenotedDomainTermResult (ordinary rows : Nat) where
   value : NativeTerm ordinary rows
   pendingGuards : List (NativeFormula ordinary rows)
 
-private structure DenotedDomainSpineResult (ordinary rows : Nat) where
+structure DenotedDomainSpineResult (ordinary rows : Nat) where
   value : NativeSpine ordinary rows
   pendingGuards : List (NativeFormula ordinary rows)
 
-private structure DenotedDomainFormulaResult (ordinary rows : Nat) where
+structure DenotedDomainFormulaResult (ordinary rows : Nat) where
   value : NativeFormula ordinary rows
   pendingGuards : List (NativeFormula ordinary rows)
 
 /-- Generate point guards for direct variables under a denoted operator.  The
 first row occurrence instead receives one exact-tail guard, which also covers
 every trailing argument and the operator's arity condition. -/
-private def operatorSpineGuards
+def operatorSpineGuards
     {ordinary rows : Nat} (operator : NativeTerm ordinary rows) :
     Nat -> NativeSpine ordinary rows -> List (NativeFormula ordinary rows)
   | _, .nil => []
@@ -508,7 +513,7 @@ private def operatorSpineGuards
       [.tailInOperatorDomain operator position (.row index rest)]
 
 mutual
-  private def insertDenotedTermGuards
+  def insertDenotedTermGuards
       {ordinary rows : Nat} :
       NativeTerm ordinary rows -> DenotedDomainTermResult ordinary rows
     | .var index => ⟨.var index, []⟩
@@ -531,7 +536,7 @@ mutual
         ⟨.kappa (conjoinFormulaGuards split.retained guardedBody.value),
           split.escaped⟩
 
-  private def insertDenotedSpineGuards
+  def insertDenotedSpineGuards
       {ordinary rows : Nat} :
       NativeSpine ordinary rows -> DenotedDomainSpineResult ordinary rows
     | .nil => ⟨.nil, []⟩
@@ -544,7 +549,7 @@ mutual
         let guardedRest := insertDenotedSpineGuards rest
         ⟨.row index guardedRest.value, guardedRest.pendingGuards⟩
 
-  private def insertDenotedFormulaGuards
+  def insertDenotedFormulaGuards
       {ordinary rows : Nat} :
       NativeFormula ordinary rows -> DenotedDomainFormulaResult ordinary rows
     | .top => ⟨.top, []⟩

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.CausalGluing
-import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
-import Mettapedia.Machines.Cursor.PermutationInvariantFold
+module
+
+public import Mettapedia.GSLT.Distinction.CausalGluing
+public import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
+public import Mettapedia.Machines.Cursor.PermutationInvariantFold
 
 /-!
 # Commutation of actions is commutation in a monoid
@@ -38,6 +40,8 @@ sufficient, not necessary, for a block move (`block_move_without_cross_commutati
 a transposition moves across the block `[s, s]` of another transposition
 without commuting with `s`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

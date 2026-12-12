@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SelectionPlans
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SelectionPlans
 
 /-! # Exact prefix probes for open conjunctions
 A partial assignment can be thrown away if none of its extensions can
 succeed. Solvability of the simultaneous pattern/row equations has this
 property. No final substitution is supplied to the enumerator. This does
 not license moving a positional absence, effect or committed choice. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SelectionPlans
 open Mettapedia.Machines

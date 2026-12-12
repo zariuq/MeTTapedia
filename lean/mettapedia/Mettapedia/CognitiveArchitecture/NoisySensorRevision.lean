@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.SensorModelRepair
-import Mettapedia.CognitiveArchitecture.ActiveInferenceVisit
+module
+
+public import Mettapedia.CognitiveArchitecture.SensorModelRepair
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceVisit
 
 /-! # Replaying trusted observations after a sensor surprise
 
@@ -9,6 +11,9 @@ conditionally independent given the calibration stimulus and the wire.
 Equal initial odds are explicit. A repair revises those odds without
 rewinding the physical firing or issuing a replacement grant.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.NoisySensorRevision
 open Mettapedia.InformationTheory Mettapedia.ProbabilityTheory.BayesianInference

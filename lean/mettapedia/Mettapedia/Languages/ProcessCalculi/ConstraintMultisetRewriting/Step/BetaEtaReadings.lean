@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.HereditaryBetaEtaFramework
-import Mettapedia.OSLF.Syntax.HereditaryBetaEtaObject
-import Mettapedia.OSLF.Syntax.HereditaryBetaEtaModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
+module
+
+public import Mettapedia.OSLF.Syntax.HereditaryBetaEtaFramework
+public import Mettapedia.OSLF.Syntax.HereditaryBetaEtaObject
+public import Mettapedia.OSLF.Syntax.HereditaryBetaEtaModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
 
 /-!
 # Three readings of beta and eta on the candidate step
@@ -57,6 +59,8 @@ The examples separate the readings.
   has a solution into the frame with one parameterless metavariable per sort
   (`admitted_solvable_iff_firstOrder`), as for the canonical instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

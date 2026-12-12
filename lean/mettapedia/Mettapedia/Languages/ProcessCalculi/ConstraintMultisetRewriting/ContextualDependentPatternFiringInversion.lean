@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRecognition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRecognition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentInstantiation
 
 /-!
 # Firing on the inversion row
@@ -19,6 +21,9 @@ The agreement of declared types is a condition: in the cumulative tower a fragme
 `F` declares `U1`, and recognition does not read it
 (`ContextualDependentPatternFiring.Controls.cumulative_unread`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

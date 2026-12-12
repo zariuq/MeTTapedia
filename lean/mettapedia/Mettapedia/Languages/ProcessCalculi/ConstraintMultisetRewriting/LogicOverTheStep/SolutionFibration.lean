@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
-import Mettapedia.OSLF.Framework.DerivedModalities
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+public import Mettapedia.OSLF.Framework.DerivedModalities
 
 /-!
 # The fibration of solution predicates: reindexing across frame and knowledge changes
@@ -53,6 +55,8 @@ The frame interface supplies action laws only, not unit and associativity of raw
   two certificates through the composition law; `run_le`: the same along a run, composite of its
   firings' inequalities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

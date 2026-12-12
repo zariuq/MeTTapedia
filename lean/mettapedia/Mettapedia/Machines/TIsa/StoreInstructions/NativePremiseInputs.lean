@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseStep
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseStep
 
 /-!
 # A register allocation for successive premise instructions
@@ -9,6 +11,9 @@ the selected equations and use records. The equation
 destination, new handle, and local level survive the
 lookup, role test, and operand loads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

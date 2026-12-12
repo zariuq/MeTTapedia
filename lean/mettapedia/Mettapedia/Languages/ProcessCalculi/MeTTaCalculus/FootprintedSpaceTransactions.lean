@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
-import Mettapedia.GSLT.Logic.SeparationAlgebra
-import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
-import Mettapedia.GSLT.Dynamics.EventValuation
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
+public import Mettapedia.GSLT.Logic.SeparationAlgebra
+public import Mettapedia.GSLT.Dynamics.IndexedQueryRevision
+public import Mettapedia.GSLT.Dynamics.EventValuation
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Footprint certificates for located transitions
@@ -84,6 +86,9 @@ a sequence is not determined by multiplicities at all
 - A. Mazurkiewicz, *Trace theory*, Advances in Petri Nets 1986, LNCS 255:279–324
   (independence relations and trace equivalence).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
 

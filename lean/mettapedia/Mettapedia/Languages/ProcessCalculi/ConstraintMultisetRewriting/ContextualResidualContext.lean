@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
 
 /-!
 # Retaining unselected equations around a residual reduction
@@ -7,6 +9,8 @@ A worklist may select a later equation without losing the earlier ones.
 Their actual terms are instantiated by the selected answer and retained.
 The same construction applies across a change of declaration family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

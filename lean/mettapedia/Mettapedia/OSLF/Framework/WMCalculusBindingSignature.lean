@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
-import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
-import Mettapedia.OSLF.Syntax.TermClone
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+public import Mettapedia.OSLF.Syntax.TermClone
 
 /-!
 # The authored WM constructors in the intrinsic binding term algebra
@@ -11,6 +13,9 @@ generic binding-term substitution and clone laws therefore apply without a
 second WM-specific substitution operation. Erasure compares these terms with
 the patterns used by the existing WM operational semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,9 +32,9 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open _root_.CategoryTheory
 
 abbrev WMSignature := signatureOf wmStructuralLanguageDef
-private abbrev State := TypeExpr.base "State"
-private abbrev Query := TypeExpr.base "Query"
-private abbrev Evidence := TypeExpr.base "BinaryEvidence"
+abbrev State := TypeExpr.base "State"
+abbrev Query := TypeExpr.base "Query"
+abbrev Evidence := TypeExpr.base "BinaryEvidence"
 
 def reviseOperator : WMSignature.Op State :=
   .constructor reviseDecl (by simp [wmStructuralLanguageDef, LanguageDef.ofCore, coreTerms])

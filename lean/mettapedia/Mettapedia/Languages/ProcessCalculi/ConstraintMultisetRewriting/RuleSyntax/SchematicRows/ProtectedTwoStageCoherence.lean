@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ProtectedTwoStage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ProtectedTwoStage
 
 /-!
 # Protected micro-executions and logical executions are in bijection
@@ -8,6 +10,8 @@ The phase controller cannot admit a public action between a protocol's two
 primitive firings. The bijection is over the stated plan family; a language's
 allocator and match-identity choices remain explicit parameters of that family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

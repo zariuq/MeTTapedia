@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationRetryCursor
-import Mettapedia.Machines.RetainedGeneration
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationRetryCursor
+public import Mettapedia.Machines.RetainedGeneration
 
 /-! # Retaining the source of a pending HE alternative
 A registry entry owns a historical reader, not merely its coordinates.
@@ -7,6 +9,9 @@ Closing leaves a retired cell. Opening again (even at the same store
 timestamp) changes generation. An exact clone owns its own reference
 to the same original lookup. This is a bounded reference implementation
 of the lifetime contract, not a prescribed allocation scheme. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationCursorLoan
 open Mettapedia.Machines
@@ -36,7 +41,7 @@ def lookup (h : Host) (ref : Handle) : Payload := do
     let cell ← h.registry.slots ref.slot
     if cell.generation = ref.generation then cell.payload else none
 
-private def issue (limit : Nat) (h : Host) (slot : Nat) (p : Lookup × StampedSnapshots.Reader) :
+def issue (limit : Nat) (h : Host) (slot : Nat) (p : Lookup × StampedSnapshots.Reader) :
     Option (Host × Handle) := do
   let next ← RetainedGeneration.replace limit h.registry slot (some p)
   return ({h with registry:=next},⟨h.owner,slot,next.generation⟩)

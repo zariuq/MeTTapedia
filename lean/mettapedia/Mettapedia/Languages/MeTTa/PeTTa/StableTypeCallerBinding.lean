@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
-import Mettapedia.Logic.LP.IndependentOutputUnification
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
+public import Mettapedia.Logic.LP.IndependentOutputUnification
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-!
 # Ordered intrinsic-query replies joined to the reached caller record
@@ -11,6 +13,8 @@ that record. Alternatives start from the same incoming record; a failed
 trial cannot constrain its sibling. Query incompleteness is distinct from a
 completed empty result and from an inconsistent caller record.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

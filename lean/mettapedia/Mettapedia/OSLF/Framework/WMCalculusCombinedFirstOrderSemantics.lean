@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedConcreteReading
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedConcreteReading
 
 /-!
 # Semantic interpretation of the authored combined WM constructor fragment
@@ -15,6 +17,9 @@ context-indexed semantic equations without pretending that a reading already
 models every generic representation form of `signatureOf`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
 
 open Mettapedia.OSLF.Binding
@@ -26,11 +31,11 @@ open Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 
 set_option autoImplicit false
 
-private abbrev StateSort := TypeExpr.base "State"
-private abbrev QuerySort := TypeExpr.base "Query"
-private abbrev EvidenceSort := TypeExpr.base "BinaryEvidence"
-private abbrev OverlapSort := TypeExpr.base "Overlap"
-private abbrev ScopeSort := TypeExpr.base "Scope"
+abbrev StateSort := TypeExpr.base "State"
+abbrev QuerySort := TypeExpr.base "Query"
+abbrev EvidenceSort := TypeExpr.base "BinaryEvidence"
+abbrev OverlapSort := TypeExpr.base "Overlap"
+abbrev ScopeSort := TypeExpr.base "Scope"
 
 /-- The five semantic carriers, indexed by the *authored* sorts. An
 undeclared sort has no values in this model; in particular a generic lambda
@@ -512,29 +517,29 @@ theorem evidenceFibre_reindex {State Query Ev Ov Scope : Type}
   unfold EvidenceFibre
   rw [denote_substitute reading sigma supported environment fragment]
 
-private abbrev TestContext : Ctx CombinedSignature := [StateSort, QuerySort]
+abbrev TestContext : Ctx CombinedSignature := [StateSort, QuerySort]
 
-private def testState : Term CombinedSignature TestContext StateSort := .var .zero
-private def testQuery : Term CombinedSignature TestContext QuerySort :=
+def testState : Term CombinedSignature TestContext StateSort := .var .zero
+def testQuery : Term CombinedSignature TestContext QuerySort :=
   .var (.succ .zero)
 
-private def testOverlap :
+def testOverlap :
     Term CombinedSignature TestContext EvidenceSort :=
   WMCalculusCombinedIntrinsicTransport.extract
     (WMCalculusCombinedIntrinsicTransport.overlapMerge testState testState)
     testQuery
 
-private def testRevision :
+def testRevision :
     Term CombinedSignature TestContext EvidenceSort :=
   WMCalculusCombinedIntrinsicTransport.extract
     (WMCalculusCombinedIntrinsicTransport.revise testState testState)
     testQuery
 
-private def testOverlapFragment : FirstOrder testOverlap :=
+def testOverlapFragment : FirstOrder testOverlap :=
   .extract (.overlapMerge (.variable .zero) (.variable .zero))
     (.variable (.succ .zero))
 
-private def testRevisionFragment : FirstOrder testRevision :=
+def testRevisionFragment : FirstOrder testRevision :=
   .extract (.revise (.variable .zero) (.variable .zero))
     (.variable (.succ .zero))
 

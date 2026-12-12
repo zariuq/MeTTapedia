@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Definition
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Definition
 
 /-!
 # Reducibility at simple inductive types
@@ -14,6 +16,8 @@ hypotheses, so this module does not depend on how those packs arise.
 Weak-head normal forms are unique and a constructor names its fields, so the
 normal forms of a middle term agree in transitivity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

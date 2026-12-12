@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceLookup
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceLookup
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+import Mathlib.Data.List.Nodup
 
 /-! # Computing the new address of an explicit binding declaration
 
@@ -8,6 +11,9 @@ of the same name. The forward and inverse tables cover all occurrence
 addresses on either endpoint. At a moved occurrence de Bruijn arguments
 are weakened across the new innermost binders.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL
@@ -99,7 +105,7 @@ theorem backward_total {l : LanguageDef} {r : RewriteRule} {side : End} {path : 
   have data := pair_reads inside
   exact ⟨a,b,addr ▸ both.2,addr,name,both.1,(data.1.1.trans name) ▸ data.2.1⟩
 
-private def moveFrom? (pairs : List (SpineOccurrence × SpineOccurrence)) (row : MetavariableOccurrence) :
+def moveFrom? (pairs : List (SpineOccurrence × SpineOccurrence)) (row : MetavariableOccurrence) :
     Option MetavariableOccurrence := do
   let (a,b) ← pairs.find? (fun p => p.1.occurrence.path == row.path)
   if row.name == a.occurrence.name then
@@ -116,7 +122,7 @@ theorem relocateAt?_eq (l : LanguageDef) (r : RewriteRule) (side : End) (row : M
         some {row with path := b.occurrence.path, arguments := row.arguments.map (Substitution.liftBVars 0 (b.depth - a.depth))}
       else none) := rfl
 
-private def moveEndpoint? (left right : List (SpineOccurrence × SpineOccurrence)) (row : MetavariableOccurrence) :=
+def moveEndpoint? (left right : List (SpineOccurrence × SpineOccurrence)) (row : MetavariableOccurrence) :=
   match row.site with
   | .left => moveFrom? left row
   | .right => moveFrom? right row

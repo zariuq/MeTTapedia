@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadOnlyContextExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadOnlyContextExtension
 
 /-!
 # Protected judgment propagation of an actual request-consuming inference
@@ -9,6 +11,9 @@ Only its protected-space projection is read-only. Its classifying arrow
 keeps the ordered board and appends the exact activated source inference.
 Client data posts induce the identity on that projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

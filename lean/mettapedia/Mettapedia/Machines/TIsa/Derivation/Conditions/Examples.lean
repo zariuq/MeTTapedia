@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
 
 /-!
 # A computed condition on the machine: a positive example and a control
@@ -27,6 +29,9 @@ sound for the parity relation (`parity_sound`).
   condition) makes the machine fire at the store holding `1 3` and publish `3 3`, a step the Transform
   program does not take. The condition changes the report.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

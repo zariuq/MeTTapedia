@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.Omega.Basic
-import Mettapedia.UniversalAI.Omega.GodelMachineBridge
+module
+
+public import Mettapedia.UniversalAI.Omega.Basic
+public import Mettapedia.UniversalAI.Omega.GodelMachineBridge
 
 /-!
 # Omega architecture

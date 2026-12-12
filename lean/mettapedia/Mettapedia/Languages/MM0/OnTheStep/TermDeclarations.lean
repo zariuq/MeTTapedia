@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.OnTheStep.ArrowTermDeclarations
+module
+
+public import Mettapedia.Languages.MM0.OnTheStep.ArrowTermDeclarations
 
 /-!
 # Files of sort and term declarations: the step accepts exactly what MM0's rules accept
@@ -32,6 +34,9 @@ binder groups and dependencies: `term all {x: set} (ph: wff x): wff;`, `term imp
   positive files are accepted on the step; the files with a pure target, a redeclared term, a strict sort for a
   bound variable, an unknown dependency, an unknown sort are refused: no run reaches `accepted`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

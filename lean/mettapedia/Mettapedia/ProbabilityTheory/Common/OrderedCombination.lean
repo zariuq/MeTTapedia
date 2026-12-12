@@ -1,5 +1,7 @@
-import KnuthSkilling.Additive.Axioms.OpIsAddition
-import Mathlib.Algebra.Group.End
+module
+
+public import KnuthSkilling.Additive.Axioms.OpIsAddition
+public import Mathlib.Algebra.Group.End
 
 /-!
 # Ordered combination: iterates, calibration and sequential actions
@@ -13,6 +15,8 @@ Sequential execution uses a homomorphism from the opposite monoid into state
 endomorphisms: combination executes the left operand first. Observation by an
 additive representation forgets order; the faithful regular action need not.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.OrderedCombination
 

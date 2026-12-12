@@ -1,9 +1,15 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticTypedConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.JudgmentalSigmaId
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticTypedConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalSigmaId
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.JudgmentalSigmaId
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
+import all Init.Prelude
 
 /-! # Concrete examples of SyntacticTypedConversion -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -23,9 +29,9 @@ namespace TowerExamples
 
 open SyntacticContextual.TowerExamples
 
-private abbrev levelOne : LevelExpr Nat := .succ Tower.zero
-private abbrev levelTwo : LevelExpr Nat := .succ levelOne
-private abbrev retainedTower :=
+abbrev levelOne : LevelExpr Nat := .succ Tower.zero
+abbrev levelTwo : LevelExpr Nat := .succ levelOne
+abbrev retainedTower :=
   SyntacticJudgmentalPi.TowerExamples.retainedTower
 
 /-- The Tower universe U1 displayed as a type in U2. -/

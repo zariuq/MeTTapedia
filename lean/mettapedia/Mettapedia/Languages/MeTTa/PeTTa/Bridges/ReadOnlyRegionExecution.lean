@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQuerySource
 
 /-!
 # Common execution boundary for prepared read-only source regions
@@ -9,6 +11,8 @@ exact-page observation always keeps the reference evaluator. A committed
 shortcut has an actual source run, and every completed source observation is
 preserved. This entrance adapter is not an effectful-operand replay adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

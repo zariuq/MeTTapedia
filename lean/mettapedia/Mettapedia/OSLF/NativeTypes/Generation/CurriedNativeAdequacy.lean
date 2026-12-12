@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingFunctions
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceCoverage
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingFunctions
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceCoverage
 
 /-!
 # Native function meanings for semantically admitted authored parameters
@@ -9,6 +11,9 @@ binding spines, their genuine presheaf function objects, and the original
 source typing judgment. Ordinary higher-order arrow data does not receive
 this comparison merely because its native syntax has a formation derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.GSets
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.GSets
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # A choice-free witness that forgetting the action loses the isomorphism
@@ -13,6 +15,8 @@ The same separation, stated with the identity isomorphism of the category of act
 `Classical.choice`. That isomorphism is the identity arrow together with the left and right
 unit laws of the category, and those laws are not written out for the category of actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

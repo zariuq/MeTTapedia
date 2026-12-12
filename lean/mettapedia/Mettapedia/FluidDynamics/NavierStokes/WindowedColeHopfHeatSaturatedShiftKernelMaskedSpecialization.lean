@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionAnchored
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionComponentwise
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionAnchored
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionComponentwise
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKernelObstruction
 
 /-!
 # Masked Common-Shift Specialization of the Saturated Shift-Kernel Obstruction
@@ -9,6 +11,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatMaskedShiftKern
 This file proves that the newer finite shift-kernel saturated obstruction
 subsumes the earlier masked common-shift family as a special case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

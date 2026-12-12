@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
-import Mathlib.CategoryTheory.Functor.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
+public import Mathlib.CategoryTheory.Functor.Basic
 
 /-!
 # Functorial free firing trees
@@ -9,6 +11,8 @@ indexed by contexts and judgments. A cartesian map of rule presentations
 acts on every constructor and recursive premise. The resulting free-tree
 assignment preserves identity and composition as a functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

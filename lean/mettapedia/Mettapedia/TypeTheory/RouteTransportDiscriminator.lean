@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CategoryIndexedFamilyTwoCellAction
-import Mettapedia.TypeTheory.DecidableIdentityRouteStructure
+module
+
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyTwoCellAction
+public import Mettapedia.TypeTheory.DecidableIdentityRouteStructure
 
 /-!
 # Route transport as an exact proof-relevance discriminator
@@ -28,6 +30,8 @@ The Boolean canary realizes identity and negation as two automorphism routes.
 Their actions on `false` differ.  It is only a transport/groupoid specimen:
 no univalence principle or object-language identity eliminator is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

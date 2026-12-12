@@ -1,0 +1,3 @@
+; Open the pair, and build the requested pair in the opposite order.
+(prop P) (prop Q)
+(claim swap (implies (and P Q) (and Q P)) (intro h (pair (snd h) (fst h))))

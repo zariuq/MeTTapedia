@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionTrace
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionTrace
 
 /-!
 # First-order sibling restoration and substitution controls
@@ -8,6 +10,8 @@ and unification fuel. This checks the replay path discipline without
 assuming a particular unifier result. Substitution propagates through both
 pending frames while retaining their separate ancestor lists.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.FirstOrderConnectionControls
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaLineageSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaLineageSafety
 
 /-!
 # Syntax-to-schema executable authority
@@ -24,6 +26,9 @@ hereditary inversion principle.
 - L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*,
   ENTCS 141(5) (2005), 49–67 (reflective executable process shells).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

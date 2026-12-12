@@ -7,8 +7,12 @@ Purpose: Adequacy of pinned type-declaration collection and strict
 Trusted boundary: none
 Main exports: collectTypeChains_sound, collectTypeChains_complete
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerTypeCollectionAdequacy
 

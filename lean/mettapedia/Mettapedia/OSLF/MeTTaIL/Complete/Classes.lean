@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Step
-import Mettapedia.OSLF.MeTTaIL.Complete.EquationJob
-import Mettapedia.OSLF.MeTTaIL.Complete.Predecessors
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Step
+public import Mettapedia.OSLF.MeTTaIL.Complete.EquationJob
+public import Mettapedia.OSLF.MeTTaIL.Complete.Predecessors
 
 /-!
 # Steps modulo equations, complete in the limit
@@ -26,6 +28,9 @@ with fresh lanes. No term universe is enumerated.
   targets, after finitely many rounds;
 - `exact_of_complete`: once every lane is certified, every step is published.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

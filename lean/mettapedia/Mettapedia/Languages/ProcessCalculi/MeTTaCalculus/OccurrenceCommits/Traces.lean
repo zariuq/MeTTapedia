@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 
 /-!
 # Worlds up to trace equivalence
@@ -37,6 +39,8 @@ the maker, though the maker and the taker together leave its region as it was. E
 traces stays sound (it never merges different outcomes) but keeps a redundant world. Absence over
 regions that a run writes needs a frontier or an epoch, as elsewhere.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

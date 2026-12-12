@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # P vs NP grassroots: shared exact ZAB affine-feature target interface
@@ -10,6 +12,8 @@ import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 This module packages the affine-feature target data and finite-image
 consequences for the shared-basis `(zfeat(z), a, b)` route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section

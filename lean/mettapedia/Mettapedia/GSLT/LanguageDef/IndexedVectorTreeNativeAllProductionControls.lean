@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeFunctionPairs
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllInductionControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeFunctionPairs
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllInductionControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
 
 /-!
 # Actual All witnesses from the original nonempty Vector and induction contract
@@ -12,6 +14,9 @@ All result type; head and tail retain their existing computation premises.
 All twelve assumptions hold in the original function-vector model. No global
 bundle witness is selected from the existential conclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

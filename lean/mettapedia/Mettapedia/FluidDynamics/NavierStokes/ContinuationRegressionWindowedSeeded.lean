@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledSeededFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledPressureSeededFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveProfileFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledSeededFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledPressureSeededFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveProfileFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorFrontier
 
 /-!
 # Windowed seeded, pressure-seeded, seed-live profile, and seed-live operator regression checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

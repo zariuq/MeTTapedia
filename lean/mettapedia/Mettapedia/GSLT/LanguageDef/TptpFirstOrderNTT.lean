@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.FirstOrderResolutionInput
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfSyntaxTree
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.FirstOrderResolutionInput
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfSyntaxTree
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Native types for the TPTP first-order data pipeline
@@ -16,6 +18,9 @@ This module keeps those two facts together.  It records positive inhabitants,
 cross-language negative controls, and the exact collapse of every behavioral
 one-step native type for the inert carriers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFirstOrderNTT
 
@@ -41,7 +46,7 @@ def syntaxTreeNativeType :=
 def resolutionProblemNativeType :=
   carrierNativeType FirstOrderResolutionInput.language rfl "Problem"
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def syntaxNil : Pattern := a "tptp-cst:nil"

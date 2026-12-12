@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.RhoPast
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Hiding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.RhoPast
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Hiding
 
 /-!
 # The history control after hiding: the knowledge of a heated store says nothing about its rows
@@ -29,6 +31,9 @@ empty store, for every heated store.
   communication adds equations); after hiding the knowledge of every heated store is the empty store
   (`hidden_store_constant`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

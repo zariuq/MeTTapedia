@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
 
 /-!
 # Why the step with disequations needs a reflecting settlement
@@ -14,6 +16,8 @@ guards at every separating solution), yet the disequation carried along the sett
 which no frame contains: the firing has no result state. So the settlement does not reflect
 (`guess_not_reflects`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

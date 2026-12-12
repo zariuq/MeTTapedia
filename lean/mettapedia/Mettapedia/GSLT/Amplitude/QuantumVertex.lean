@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Amplitude.DualRail
-import Mettapedia.ProbabilityTheory.QuantumProbability.BornRule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumContextuality
+module
+
+public import Mettapedia.GSLT.Amplitude.DualRail
+public import Mettapedia.ProbabilityTheory.QuantumProbability.BornRule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumContextuality
+
+@[expose] public section
 
 /-!
 # The run semantics at the hypercube's quantum vertex
@@ -230,3 +234,5 @@ theorem mermin_quantum_not_classical :
 end Mermin
 
 end Mettapedia.GSLT.Amplitude.QuantumVertex
+
+end

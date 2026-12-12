@@ -1,6 +1,8 @@
-import Mettapedia.Languages.PartrecMachine.Adequacy
-import Mettapedia.Computability.ToPartrecCodeEncoding
-import Mettapedia.Computability.HaltingGate
+module
+
+public import Mettapedia.Languages.PartrecMachine.Adequacy
+public import Mettapedia.Computability.ToPartrecCodeEncoding
+public import Mettapedia.Computability.HaltingGate
 
 /-!
 # Rice's theorem for the authored machine
@@ -31,6 +33,9 @@ Any observation no finer than what programs compute inherits the theorem
 syntactic identity is finer, and under it a decidable nontrivial invariant set
 exists (`syntax_observer_escapes`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

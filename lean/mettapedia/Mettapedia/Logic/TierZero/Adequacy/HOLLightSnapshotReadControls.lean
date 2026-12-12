@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotReadExecution
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotReadExecution
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
 
 /-!
 # Install, then actually fire the installed catalog entry through a persistent read
@@ -9,6 +11,9 @@ interaction installs the source; the next reads its actual successor private
 snapshot and protected premise. The snapshot and all existing license rows
 survive the proof-only firing. Only theorem judgments are newly produced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

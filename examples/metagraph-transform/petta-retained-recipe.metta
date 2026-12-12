@@ -1,0 +1,12 @@
+!(add-atom &self (= (port-origin outer) (quote editor)))
+!(add-atom &self (= (port-origin outer) (quote retained)))
+!(add-atom &self (= (port-origin inner) (quote nested)))
+!(edited-run (collapse (let $v (port-origin outer)
+    (if (== $v editor)
+        (let* (($_ (remove-atom &self (= (port-origin outer) (quote retained))))
+               ($_ (add-atom &self (= (port-origin outer) (quote replacement))))
+               ($proof (port-origin inner)))
+          (after $proof))
+        $v))))
+!(fresh-run (collapse (port-origin outer)))
+

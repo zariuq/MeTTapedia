@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagQuery
 
 /-! A normalization stage for unconditional source equations with one flat
 ACU carrier. Other sorts retain their ordinary constructors. Bag variables
@@ -7,6 +9,9 @@ denote whole residual payloads, including in nested right-hand-side terms.
 Typed context traversal is supplied by the existing execution plan.
 Normalization, confluence and source adequacy remain separate certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

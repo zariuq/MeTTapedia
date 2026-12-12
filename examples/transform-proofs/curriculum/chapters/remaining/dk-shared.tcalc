@@ -1,0 +1,7 @@
+(prove hol_self_imp (prf (imp A A)) (assume (h) h))
+(prove hol_k (prf (imp A (imp B A))) (assume (h g) h))
+(define two nat (s (s z)))
+(prove rfl_z (eqn z z) refl)
+(define id_o (-> o o) (intro (x) x))
+(prove hotg_mem (prf (In a b)) axMem)
+(prove hotg_sym_from_axioms (prf (In b a)) (impE (In a b) (In b a) axSym axMem))

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.LocatedPermittedHistory
-import Mathlib.CategoryTheory.EqToHom
+module
+
+public import Mettapedia.GSLT.Causality.LocatedPermittedHistory
+public import Mathlib.CategoryTheory.EqToHom
 
 /-!
 # Actual path projection of located, permitted funding
@@ -12,6 +14,8 @@ instance valuations. It is a functor on the actual occurrence categories.
 Projection forgets the purses. Its existence does not supply funding for an
 arbitrary original path or identify paid receipts having the same readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

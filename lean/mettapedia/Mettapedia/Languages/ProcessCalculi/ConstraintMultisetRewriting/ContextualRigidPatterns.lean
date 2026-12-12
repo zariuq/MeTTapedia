@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
 
 /-!
 # Rigid decomposition preserves structural contextual patterns
@@ -8,6 +10,8 @@ The actual retained field equations inherit their pattern proofs, including
 each field's binder prefix. Flexible equations remain explicit. Successful
 normalization therefore preserves the solver fragment throughout a queue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.MIEvalHosting
+module
+
+public import Mettapedia.GSLT.LanguageDef.MIEvalHosting
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.MIEvalHosting
 

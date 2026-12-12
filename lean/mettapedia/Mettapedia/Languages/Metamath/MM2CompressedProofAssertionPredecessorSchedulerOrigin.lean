@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
 
 /-!
 # Assertion predecessor scheduler origin
@@ -7,6 +9,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionL
 Every inherited scheduler row is a strictly decoded executable shell, hence
 cannot inhabit either predecessor data-row family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

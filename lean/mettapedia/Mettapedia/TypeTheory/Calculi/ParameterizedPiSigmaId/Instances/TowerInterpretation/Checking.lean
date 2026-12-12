@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCheckingOSLF
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotientSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCheckingOSLF
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotientSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
 
 /-!
 # Checked cumulative evidence and the existing set-tower interpretation
@@ -19,6 +21,9 @@ semantic substitution theorem.
 The model is a semantic interpretation. It is not a native Mathdata checker,
 a completeness theorem for all set truth, or authority to add reductions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

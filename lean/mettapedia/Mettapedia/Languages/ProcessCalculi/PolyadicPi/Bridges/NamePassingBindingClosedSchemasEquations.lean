@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasPrimitives
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasPrimitives
 
 /-!
 # Scope equations for independently supplied continuation sections
@@ -8,6 +10,9 @@ comparison retains its return and reference coordinates through the actual
 fresh-name exchange. Stored values keep their own return binder and are
 formed outside the reference binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

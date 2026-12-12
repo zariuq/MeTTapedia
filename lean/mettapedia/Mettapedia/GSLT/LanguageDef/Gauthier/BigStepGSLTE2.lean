@@ -6,9 +6,12 @@ keeps the whole list in the rewrite result and makes the runtime's observable
 head projection explicit in `MemoEmitsAt`; no scalar E1 semantics is imported
 as a surrogate for memo execution.
 -/
+module
 
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.LanguageDef.Gauthier.E2
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E2
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierE2BigStepGSLT
 

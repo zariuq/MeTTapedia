@@ -1,6 +1,12 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentIdentityRegions
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedContext
-import Mettapedia.TypeTheory.RetainedPresentationViews
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentIdentityRegions
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentIdentityRegions
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedContext
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNamedContext
+public import Mettapedia.TypeTheory.RetainedPresentationViews
+public meta import Mettapedia.TypeTheory.RetainedPresentationViews
+import all Init.Prelude
 
 /-!
 # Named contexts for conditional native identity proofs
@@ -22,6 +28,9 @@ application. No native proof checker or execution history is introduced.
 This qualifies one named-context interface; it does not assert a model of all
 candidate features or turn failure to resolve a binding into non-derivability.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

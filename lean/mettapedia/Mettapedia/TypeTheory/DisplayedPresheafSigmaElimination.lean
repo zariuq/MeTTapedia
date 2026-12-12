@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
 
 /-!
 # Dependent pair elimination in the native presheaf model
@@ -9,6 +11,9 @@ The existing comprehension reassociation supplies elimination with beta,
 eta, and naturality in the motive. Both components of the dependent pair
 are retained throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Filter
-import Mettapedia.Logic.ConstraintTypes.Execution
+module
+
+public import Mathlib.Data.Multiset.Filter
+public import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-!
 # Dispatch error scope: branch-local recovery
@@ -26,6 +28,8 @@ Argument evaluation lies outside the handler, so an error there propagates
 answer, not a raise, and recovery keeps it with its multiplicity
 (`recover_answer_cons`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope
 

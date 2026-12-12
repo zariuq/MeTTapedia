@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafReadout
 
 /-!
 # Actual native restriction of generated presheaf-world fibres
@@ -8,6 +10,9 @@ world presheaves. The generated argument and dependent fibre restrict along
 that exact arrow. Their decoded values follow the original presheaf action;
 encoding a whole source value commutes with this native restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

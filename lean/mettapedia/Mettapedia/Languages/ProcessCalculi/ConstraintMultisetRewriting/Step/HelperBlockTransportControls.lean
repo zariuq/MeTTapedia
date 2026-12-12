@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementBlocks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRunsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementBlocks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRunsControls
 
 /-!
 # Native continuations after swapping complete declaration blocks
@@ -9,6 +11,8 @@ thirteen beside an existing forty-two. New rules refer to the earlier seven
 and forty-two through their original source scopes. Both complete future
 plans transport across the block permutation and retain two native events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

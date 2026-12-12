@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Radix-16 digit-vector arithmetic
@@ -20,6 +22,8 @@ nibble encoding of strings, whose lexicographic order is the order of strings.
 Canonical inputs matter: the controls at the end show non-canonical or out-of-range inputs for
 which the laws fail.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

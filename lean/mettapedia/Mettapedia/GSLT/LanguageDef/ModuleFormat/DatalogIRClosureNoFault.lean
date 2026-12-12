@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCanonicalProvider
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptKeys
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCanonicalProvider
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptKeys
 
 /-! Prepared positive runs cannot encounter an internal receipt/provider
 fault. Every published key decodes, successful commits retain canonical facts,
 and those facts pass the same provider checker used by the runtime. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

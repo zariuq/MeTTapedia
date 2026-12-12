@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedOpenReification
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedOpenReification
 
 /-!
 # Comparing generic open erasure with supported WM terms
@@ -8,6 +10,9 @@ combined-WM first-order fragment in the same way as the WM-specific named
 erasure. This is a compatibility theorem between two independently defined
 presentations, not a second constructor declaration list.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedGenericOpenCodec
 
@@ -29,7 +34,7 @@ open Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 set_option autoImplicit false
 
-private abbrev CombinedLang : LanguageDef :=
+protected abbrev CombinedLang : LanguageDef :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- The semantic-support data for an ordinary authored argument row. It is
@@ -59,7 +64,7 @@ mutual
   def firstOrder_of_openFirstOrder
       {Γ : Ctx CombinedSignature} {sort : TypeExpr}
       {term : Term CombinedSignature Γ sort}
-      (supported : OpenFirstOrder CombinedLang term) : FirstOrder term := by
+      (supported : OpenFirstOrder WMCalculusCombinedGenericOpenCodec.CombinedLang term) : FirstOrder term := by
     cases supported with
     | «variable» position => exact .variable position
     | constructor rule member ordinary scopes arguments argsSupported =>
@@ -169,7 +174,7 @@ mutual
       {arity : List (List TypeExpr × TypeExpr)}
       {scopes : ParameterScopes parameters arity}
       {arguments : Args CombinedSignature arity Γ}
-      (supported : OpenFirstOrderArguments CombinedLang scopes arguments) :
+      (supported : OpenFirstOrderArguments WMCalculusCombinedGenericOpenCodec.CombinedLang scopes arguments) :
       CombinedFirstOrderArguments scopes arguments := by
     cases supported with
     | @nil context => exact CombinedFirstOrderArguments.nil (Γ := Γ)
@@ -241,13 +246,13 @@ def reifyOpenImages?_supported_WM
     (sourceEntries : List (String × TypeExpr))
     {sigma : Sub CombinedSignature (contextSorts sourceEntries)
       (contextSorts targetEntries)}
-    (accepted : reifyOpenImages? CombinedLang targetEntries bindings
+    (accepted : reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries bindings
       sourceEntries = some sigma) :
     ∀ sort (position : Var (contextSorts sourceEntries) sort),
       FirstOrder (sigma sort position) := by
   intro sort position
   exact firstOrder_of_openFirstOrder
-    (reifyOpenImages?_supported CombinedLang targetEntries bindings
+    (reifyOpenImages?_supported WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries bindings
       sourceEntries accepted sort position)
 
 /-- A checked source is not only intrinsically constructed: its computed term
@@ -261,7 +266,7 @@ theorem checkedOpenAnswers_source_supported_computes
       checkedOpenAnswers sourceFree targetFree pattern sort concrete) :
     let entries := fromUsed sourceFree pattern.freeFvarNames
     ∃ term : Term CombinedSignature (contextSorts entries) sort,
-      reifyOpen? CombinedLang entries pattern sort = some term ∧
+      reifyOpen? WMCalculusCombinedGenericOpenCodec.CombinedLang entries pattern sort = some term ∧
       ∃ fragment : FirstOrder term,
         namedErase (names entries) fragment = pattern := by
   let entries := fromUsed sourceFree pattern.freeFvarNames
@@ -289,7 +294,7 @@ theorem checkedOpenAnswers_all_images_supported_receipt
       (capturedTargetNames sourceEntries bindings)
     ∃ sigma : Sub CombinedSignature
         (contextSorts sourceEntries) (contextSorts targetEntries),
-      reifyOpenImages? CombinedLang targetEntries bindings sourceEntries =
+      reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries bindings sourceEntries =
         some sigma ∧
       ∃ supported : ∀ imageSort
           (position : Var (contextSorts sourceEntries) imageSort),
@@ -333,10 +338,10 @@ theorem checkedOpenAnswers_computed_substitution
       (capturedTargetNames sourceEntries bindings)
     ∃ sigma : Sub CombinedSignature
         (contextSorts sourceEntries) (contextSorts targetEntries),
-      reifyOpenImages? CombinedLang targetEntries bindings sourceEntries =
+      reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries bindings sourceEntries =
         some sigma ∧
       ∃ term : Term CombinedSignature (contextSorts sourceEntries) sort,
-        reifyOpen? CombinedLang sourceEntries pattern sort = some term ∧
+        reifyOpen? WMCalculusCombinedGenericOpenCodec.CombinedLang sourceEntries pattern sort = some term ∧
         ∃ fragment : FirstOrder term,
           namedErase (names sourceEntries) fragment = pattern ∧
           ∃ supported : ∀ imageSort
@@ -395,10 +400,10 @@ theorem checkedOpenAnswers_computed_denotes
       (capturedTargetNames sourceEntries bindings)
     ∃ sigma : Sub CombinedSignature
         (contextSorts sourceEntries) (contextSorts targetEntries),
-      reifyOpenImages? CombinedLang targetEntries bindings sourceEntries =
+      reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries bindings sourceEntries =
         some sigma ∧
       ∃ term : Term CombinedSignature (contextSorts sourceEntries) sort,
-        reifyOpen? CombinedLang sourceEntries pattern sort = some term ∧
+        reifyOpen? WMCalculusCombinedGenericOpenCodec.CombinedLang sourceEntries pattern sort = some term ∧
         ∃ fragment : FirstOrder term,
           namedErase (names sourceEntries) fragment = pattern ∧
           ∃ supported : ∀ imageSort
@@ -426,7 +431,7 @@ declaration-derived open reifier compute the same intrinsic term. -/
 theorem reifyOpenVariable?_agrees_with_generic
     (entries : List (String × TypeExpr)) (variableName : String) (sort : TypeExpr) :
     (reifyOpenVariable? entries variableName sort).map (fun receipt => receipt.1) =
-      reifyOpen? CombinedLang entries (.fvar variableName) sort := by
+      reifyOpen? WMCalculusCombinedGenericOpenCodec.CombinedLang entries (.fvar variableName) sort := by
   cases found : lookupPosition? entries variableName sort <;>
     simp [reifyOpenVariable?, reifyOpen?, found]
 
@@ -441,7 +446,7 @@ theorem reifyVariableImages?_agrees_with_generic
       ∃ targetName, applyBindings bindings (.fvar variableName) = .fvar targetName) :
     (reifyVariableImages? targetEntries bindings sourceEntries).map
         (fun receipt => receipt.1) =
-      reifyOpenImages? CombinedLang targetEntries bindings sourceEntries := by
+      reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries bindings sourceEntries := by
   induction sourceEntries with
   | nil =>
       simp only [reifyVariableImages?, reifyOpenImages?, Option.map_some,
@@ -462,12 +467,12 @@ theorem reifyVariableImages?_agrees_with_generic
       | some targetPosition =>
           cases tail : reifyVariableImages? targetEntries bindings rest with
           | none =>
-              have genericTail : reifyOpenImages? CombinedLang targetEntries
+              have genericTail : reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries
                   bindings rest = none := by simpa [tail] using tailAgreement.symm
               simp [reifyVariableImages?, reifyOpenImages?, reifyOpen?, image,
                 lookup, tail, genericTail]
           | some tailReceipt =>
-              have genericTail : reifyOpenImages? CombinedLang targetEntries
+              have genericTail : reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries
                   bindings rest = some tailReceipt.1 := by
                 simpa [tail] using tailAgreement.symm
               simp [reifyVariableImages?, reifyOpenImages?, reifyOpen?,
@@ -496,7 +501,7 @@ theorem checkedOpenAnswers_variable_substitution_agrees
       (capturedTargetNames sourceEntries bindings)
     ∃ receipt : SupportedSubstitution sourceEntries targetEntries,
       reifyVariableImages? targetEntries bindings sourceEntries = some receipt ∧
-        reifyOpenImages? CombinedLang targetEntries bindings sourceEntries =
+        reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang targetEntries bindings sourceEntries =
           some receipt.1 := by
   let sourceEntries := fromUsed sourceFree pattern.freeFvarNames
   let targetEntries := fromUsed targetFree
@@ -531,7 +536,7 @@ theorem constructor_tree_extension_is_strict :
     (reifyVariableImages? []
       [("e", pCombine pEvidenceZero pEvidenceZero)]
       [("e", .base "BinaryEvidence")]).isSome = false ∧
-    (reifyOpenImages? CombinedLang []
+    (reifyOpenImages? WMCalculusCombinedGenericOpenCodec.CombinedLang []
       [("e", pCombine pEvidenceZero pEvidenceZero)]
       [("e", .base "BinaryEvidence")]).isSome = true := by
   decide +kernel

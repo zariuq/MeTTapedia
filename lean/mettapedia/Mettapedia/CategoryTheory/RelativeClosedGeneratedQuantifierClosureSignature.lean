@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureSymbols
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxDeclarationBounds
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureSymbols
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxDeclarationBounds
 
 /-!
 # The rank-ordered signature of quantifier closure
@@ -10,6 +12,9 @@ from those independently formed finite stages. Complete expression mapping
 preserves these ranks, so the merged signature's earlier-name obligations
 are proved from the original local obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

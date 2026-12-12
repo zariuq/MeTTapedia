@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeWitnessControls
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseGuardReadback
-import Mettapedia.Logic.HOL.PredicateProductsInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeWitnessControls
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseGuardReadback
+public import Mettapedia.Logic.HOL.PredicateProductsInterpretation
 
 /-!
 # A nonempty source environment with the actual stored family
@@ -11,6 +13,8 @@ The supplied handlers realize the particular motive `e ↦ F_C(e)`; they are
 not methods synthesized for arbitrary motives. The original branch guard
 retains its complete Vector and All-evidence arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.KSUnificationSketch
-import Mettapedia.OSLF.Framework.EvidenceSemantics
+module
+
+public import Mettapedia.OSLF.Framework.KSUnificationSketch
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
 
 /-!
 # Observer-Induced Distinction Graph
@@ -23,6 +25,9 @@ Key bridge theorems:
 - Goertzel, "Graphtropy" (2026)
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.DistinctionGraph
 

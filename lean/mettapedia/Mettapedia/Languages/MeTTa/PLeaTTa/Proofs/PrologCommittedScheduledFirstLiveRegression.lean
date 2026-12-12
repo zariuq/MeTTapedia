@@ -6,10 +6,15 @@ Purpose: Force the first-live committed-answer classifier arm on one
   source/fine-reachable nested cut execution.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCommittedScheduledFirstLiveRegression
 

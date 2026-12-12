@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
+module
+
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
 
 /-!
 # Exact ZAB width-collision obstruction: non-shared exact routes
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
 This module lifts width-compressing extractor noninjectivity to the non-shared
 exact ZAB route surfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section ExactRoutes

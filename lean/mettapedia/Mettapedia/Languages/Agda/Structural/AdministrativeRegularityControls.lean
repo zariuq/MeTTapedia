@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeAdmission
-import Mettapedia.Languages.Agda.Structural.AdministrativeStaticControls
-import Mettapedia.Languages.Agda.Structural.StaticRegularityControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeAdmission
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStaticControls
+public import Mettapedia.Languages.Agda.Structural.StaticRegularityControls
 
 /-!
 # Dependent and administrative endpoint controls
@@ -10,6 +12,9 @@ action therefore requires an actual type conversion. Other controls exercise
 append factorization through conversion wrappers, formation from nested
 elimination equality, and context conversion using a newly added equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

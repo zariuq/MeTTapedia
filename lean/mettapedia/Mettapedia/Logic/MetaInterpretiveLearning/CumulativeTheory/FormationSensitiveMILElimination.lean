@@ -1,4 +1,7 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMIL
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMIL
+import all Init.Prelude
 
 /-!
 # Formation-sensitive admission of the native MIL dependent eliminator
@@ -13,6 +16,9 @@ These formation/application proofs use no object-language conversion.
 They do not establish confluence or arbitrary subject reduction for the
 declaration's combined beta/iota computation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductive
-import Mettapedia.TypeTheory.IndexedPolynomialInduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductive
+public import Mettapedia.TypeTheory.IndexedPolynomialInduction
 
 /-!
 # Elimination for admitted constructor inventories
@@ -11,6 +13,8 @@ Dependent elimination uses the existing displayed-algebra interface, with a
 computation and uniqueness theorem quantified over all source constructors.
 These semantic equations do not grant guest judgmental conversion authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

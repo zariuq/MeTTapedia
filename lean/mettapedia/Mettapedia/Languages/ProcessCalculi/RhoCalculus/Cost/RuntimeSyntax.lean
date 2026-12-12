@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Wrapping
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Multiset.Sort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Wrapping
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Multiset.Sort
+public import Lean.Data.Json.Basic
+public import Lean.Data.Json.FromToJson.Basic
 
 /-!
 # Independent executable cost-rho syntax
@@ -10,6 +14,9 @@ uses canonical lists for signature products and n-ary lists for structural
 parallel composition, matching the data traversed by an executable reducer.
 Ground authority atoms are strings at this machine-readable boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

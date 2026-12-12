@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.PaidProbeTranslation
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeTranslation
 
 /-!
 # Coherence and inverse comparisons for paid probe translation
@@ -7,6 +9,8 @@ The same resource and instance calculations compose before taking public
 readouts. Inverse laws are additional data on a translation; arbitrary
 forward maps do not provide them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

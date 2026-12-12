@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.FundedProbeAssay
+module
+
+public import Mettapedia.GSLT.Causality.FundedProbeAssay
 
 /-!
 # Complete probe/assay prefixes and their two-entry ledger
@@ -9,6 +11,8 @@ by its complementary verdict. With both prices affordable, a maximal prefix
 must complete both. The generic funded occurrence ledger holds for every
 prefix, while the complete run records the exact ordered delivery/test pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

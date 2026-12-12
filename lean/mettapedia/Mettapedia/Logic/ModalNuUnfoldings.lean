@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HMLInspection
-import Mettapedia.Logic.ModalQuantaleSemantics
+module
+
+public import Mettapedia.Logic.HMLInspection
+public import Mettapedia.Logic.ModalQuantaleSemantics
 
 /-!
 # Authored finite unfoldings of positive greatest fixed points
@@ -14,6 +16,8 @@ confirmation is a certificate for that approximation; it becomes a certificate
 for the limit under a separately earned stabilization bound. Finite state
 carriers supply the existing cardinality bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

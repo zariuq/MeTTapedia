@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
 /-!
 # Controls: CCS's parallel partners through the front door
 
@@ -18,6 +21,9 @@ The step modalities of `ccsCalc` under partners' labels, decided at the listed s
   a reaction with `~a.0` the first can always react with `~b.0`, while the second may have resolved its choice to
   `c.0`. So they are not saturated reduction bisimilar (`branching_separated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousWrapping
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousWrapping
 
 /-!
 # Synchronous rho communication on a decorated continuation bundle
@@ -12,6 +14,9 @@ bundle to the two primary slots retains the established negative result.
 These are generated sorting statements. No transport to the stronger Cost
 iteration or activation contract is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

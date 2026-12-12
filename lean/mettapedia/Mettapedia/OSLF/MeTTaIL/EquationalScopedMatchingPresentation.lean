@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Ordinary source witnesses for recursive collection matches
@@ -10,6 +12,9 @@ of the source. The captured assignment and the authored occurrence paths are
 unchanged. This reuses the original scoped matching judgment; no additional
 meaning of a rule firing is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

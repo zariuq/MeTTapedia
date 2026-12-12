@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpine
 
 /-!
 # Reindexing complete dependent Pi spines
@@ -8,6 +10,8 @@ lift. The resulting context map commutes with the projection to the outer
 context. Opening and abstraction commute with every outer substitution,
 including the dependent annotation of the final result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

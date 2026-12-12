@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartRequests
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartRequests
 
 /-! # Recognizing a source firing's equality requests
 An address is checked against the selected opened input, not a string that
 looks like a variable in the caller's store. This check is for one lowering;
 a declined profile says nothing against the original rule. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartProfile
 open Mettapedia.Logic.LP PrincipalPart JointPartRequests FiringPartRequests
 open OneFrame (frames Terms)

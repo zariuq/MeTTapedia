@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # BayesPCN diffusion forgetting
@@ -24,6 +26,8 @@ shows why extending the covariance formula beyond that domain is not a
 convex diffusion.  Nothing here asserts correctness of BayesPCN's approximate
 particle posterior, nonlinear recall, or trained-network implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
 
 /-!
 # Elaborating HOL Light proof graphs into retained natural-deduction proofs
@@ -34,6 +36,9 @@ hypotheses.
 Controls: the reflexivity graph elaborates to a proof without hypotheses, and a
 graph citing a missing premise does not elaborate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

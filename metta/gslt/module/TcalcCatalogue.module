@@ -26,6 +26,7 @@ Module TcalcCatalogue {
       "TcGuardNone". place:TcPlacement |- "none" place : TcGuard;
       "TcGuardCount". place:TcPlacement, n:TcNumber |- "count" place n : TcGuard;
       "TcGuardCollect". place:TcPlacement, ids:TcNumbers |- "collect" place ids : TcGuard;
+      "TcGuardKind". pair:TcPair |- "kind" pair : TcGuard;
       "TcGuardsEnd". |- "guards-end" : TcGuards;
       "TcGuardEntry". guard:TcGuard, rest:TcGuards |- "guard-entry" guard rest : TcGuards;
       "TcNumbersEnd". |- "numbers-end" : TcNumbers;

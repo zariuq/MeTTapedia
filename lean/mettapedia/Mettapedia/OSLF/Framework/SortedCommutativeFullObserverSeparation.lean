@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
 
 /-!
 # Actual full-instrument IPO separation of source equation classes
@@ -15,6 +17,8 @@ requires inhabited receipt origins. Adding independently supplied source
 reactions needs a separate IPO competition argument; it is not inferred
 from these protocol inversions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

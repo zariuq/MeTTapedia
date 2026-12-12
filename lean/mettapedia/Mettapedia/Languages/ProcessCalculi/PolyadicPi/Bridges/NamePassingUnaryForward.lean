@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeDrain
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeDrain
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
 
 /-!
 # Implementing a lambda step from every retained tuple-protocol phase
@@ -11,6 +13,9 @@ protocol then implement the supplied source step, with its literal compiled
 endpoint. The resulting state has a freshly initialized, zero-debt witness.
 This forward result does not restrict which target prefix preceded it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

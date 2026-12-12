@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Poly.RhoCalcControl
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+module
+
+public import Mettapedia.GSLT.Poly.RhoCalcControl
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
 
 /-!
 # Parallel algebra of closed ρ processes
@@ -11,6 +13,9 @@ of a free name are not among these equations. The algebra is sound for the
 multiset reading. The converse fails on a quotation that `QuoteDrop` would
 contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

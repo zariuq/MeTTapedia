@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeduction
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeduction
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Varying contextual deduction controls
@@ -9,6 +11,8 @@ at the next stage, so the complete future reading of implication differs
 from a current-fibre function. Logical proof trees retain their authored
 hypothesis positions and existential witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

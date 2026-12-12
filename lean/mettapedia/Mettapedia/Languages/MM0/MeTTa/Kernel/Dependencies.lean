@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Support
-import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Support
+public import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-!
 # Dependency tests in the retained MM0 source
@@ -9,6 +11,9 @@ Formal dependencies select the independence obligation. Occurrence support in
 the target context checks that obligation. The source traverses ordinary
 lists, retaining their order and multiplicity; membership observes presence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,20 +29,20 @@ open Store (natural)
 open ListAccess (listValue optionValue viewValue)
 open Support (indicesValue resultValue)
 
-private def memberEquation : SpaceSemantics.Equation :=
+def memberEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 150)[149]'(by decide +kernel)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 151)[150]'(by decide +kernel)
 private def equalEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 152)[151]'(by decide +kernel)
-private def dependsEquation : SpaceSemantics.Equation :=
+def dependsEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 153)[152]'(by decide +kernel)
 private def disjointEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 154)[153]'(by decide +kernel)
 private def notEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 155)[154]'(by decide +kernel)
 
-private def memberEnvironment (index : Nat) (values : List Nat) : Subst :=
+def memberEnvironment (index : Nat) (values : List Nat) : Subst :=
   [("values", indicesValue values), ("index", natural index)]
 private def viewEnvironment (index : Nat) (values : List Nat) : Subst :=
   [("valueInput", viewValue (values.map natural)), ("index", natural index)]
@@ -204,7 +209,7 @@ theorem member_captured_returns (bindings : Subst) (state : State) (index : Nat)
     (by decide) (by decide) (by decide) _ (member_body_returns state index values) (by decide)
   simpa [capturedIndex, capturedValues] using member_clause index values
 
-private def dependsEnvironment (binder : Kernel.Binder) (position index : Nat) : Subst :=
+def dependsEnvironment (binder : Kernel.Binder) (position index : Nat) : Subst :=
   [("index", natural index), ("position", natural position), ("valueInput", Data.binder binder)]
 private def dependsCases := sourceCases dependsEquation.body
 
@@ -380,11 +385,11 @@ private theorem disjoint_body_returns (state : State) (result : Option (List Nat
         · simp [SpaceSemantics.matchValue, matchAtom, queried, bound, bindings, disjointEnvironment, Subst.lookup]
         · simpa using not_captured_returns queried state "natMemberResult" (decide (index ∈ values)) (by rfl)
 
-private def pairEquation : SpaceSemantics.Equation :=
+def pairEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 37)[36]'(by decide)
 private def pairDependsEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 38)[37]'(by decide)
-private def pairEnvironment (target : Context) (formalBound targetBound : Nat)
+def pairEnvironment (target : Context) (formalBound targetBound : Nat)
     (binder : Kernel.Binder) (position : Nat) (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("position", natural position), ("binder", Data.binder binder),
     ("target-bound", natural targetBound), ("formal-bound", natural formalBound), ("target", Data.context target)]

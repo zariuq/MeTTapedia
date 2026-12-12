@@ -1,12 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Universality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.DependentEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleInstanceSets
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ContextualCoupling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Universality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.AnswerCounts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.DependentEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleInstanceSets
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ContextualCoupling
 
 /-!
 # The step as rule syntax
@@ -20,9 +23,11 @@ is an instance with no knowledge (`ofLTS`).
 
 **A one-match step** (`Core`). Over a frame action with its extensions, a rule has its own frame of
 schematic unknowns and, there, take and read patterns, tells, checks (equation guards, absence and
-count queries) and made rows (the tree's `RuleInstance`), and collect patterns. A program is a set of
-rules. A firing of a program is a rule of the program, an extension, an opening of the rule's unknowns
-into the extended frame, a selection of occurrences and the collect query's claimed rows. Information,
+count queries) and made rows (the tree's `RuleInstance`), and collect patterns. A program is a bag of
+rule occurrences: sites, each holding a rule. A firing of a program is a rule with one of its
+occurrences, an extension, an opening of the rule's unknowns into the extended frame, a selection of
+occurrences and the collect query's claimed rows; how its answers count per occurrence is
+`AnswerCounts`. Information,
 freshness of the opening, shapes, the guard predicate and admission are computed from these, and
 `step X O E P` is an `Interface.Step.Standard` whose admission is that computation (`admits_iff`).
 
@@ -59,3 +64,5 @@ extension, opening and made identities are finitely many (`selections_finite`), 
 make, a read, a tell that binds a caller's unknown, a guard that holds and one that fails, an absence
 that holds and one that fails, and a refused opening that captures the caller's unknown.
 -/
+
+@[expose] public section

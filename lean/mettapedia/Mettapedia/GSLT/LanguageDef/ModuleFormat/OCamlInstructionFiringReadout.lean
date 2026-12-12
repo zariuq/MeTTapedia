@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDirectInstructions
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
-import Mettapedia.OSLF.MeTTaIL.GeneralSelectedRuleBounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDirectInstructions
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
+public import Mettapedia.OSLF.MeTTaIL.GeneralSelectedRuleBounds
 
 /-! Actual instruction receipts retain their source code reference and agree
 with every ordinary instance having the same input. Output-name coverage is
 derived from the selected compiled row rather than assumed by the caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

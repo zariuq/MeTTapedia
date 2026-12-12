@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScopes
 
 /-!
 # Fixed points of chosen mixed-context presentations
@@ -10,6 +12,9 @@ admitted substitutions. Every complete mixed scope of the constructed source
 model belongs to this fixed-point image. Other raw contexts keep their
 comparison isomorphisms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

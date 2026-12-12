@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
-import MeTTailCore.MeTTaSyntax.Atom
-import Mathlib.Tactic.Tauto
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+public import MeTTailCore.MeTTaSyntax.Atom
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Binding models and solution theory of independent HE matching
@@ -12,6 +14,9 @@ the shared structure from implementation dependencies. A match
 presents its input equation and a merge presents the conjunction of its input
 binding theories. Runtime comparisons consume these laws downstream.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 

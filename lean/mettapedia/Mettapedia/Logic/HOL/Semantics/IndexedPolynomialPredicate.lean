@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.Semantics.Henkin
-import Mettapedia.TypeTheory.IndexedPolynomialGuardedRepresentation
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.Semantics.Henkin
+public import Mettapedia.TypeTheory.IndexedPolynomialGuardedRepresentation
 
 /-!
 # HOL least predicates on unindexed polynomial trees
@@ -12,6 +14,8 @@ recognizes exactly the recursive index guard, at arbitrary polynomial
 universes. Missing points, absent raw nodes and malformed children are refused.
 Native recursive-space operations and their certificates remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.PolynomialPredicate.OperatorSignature

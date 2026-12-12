@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAskTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAskTransport
 
 /-!
 # Joined absence is an information obligation with its query interface intact
@@ -9,6 +11,8 @@ freshens each stored-schema use independently and returns no caller binding.
 This profile joins those obligations to the ordinary information admission;
 it introduces no new source syntax or transition rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

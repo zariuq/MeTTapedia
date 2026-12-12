@@ -1,7 +1,17 @@
-import Mettapedia.OSLF.NativeTypes.Executable
-import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
-import Mettapedia.OSLF.NativeTypes.Runtime.Evidence
-import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecutionControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable
+public meta import Mettapedia.OSLF.NativeTypes.Executable
+public import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
+public import Mettapedia.OSLF.NativeTypes.Runtime.Evidence
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Evidence
+public import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecutionControls
+public meta import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecutionControls
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.Runtime.Session
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Session
 
 /-!
 # Supplied non-root native modal instances through public generation
@@ -13,6 +23,9 @@ the generated constructor leaves and the original operational cursor.
 The public search consumes the same retained total-work machine as other
 generated judgments; the native comparison concerns the supplied instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

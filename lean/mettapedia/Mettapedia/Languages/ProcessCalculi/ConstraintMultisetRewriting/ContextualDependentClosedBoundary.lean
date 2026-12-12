@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
 
 /-!
 # The symbolic/closed boundary of the dependent unifier
@@ -17,6 +19,8 @@ What the unifier's answers say:
 * **Pending asserts nothing**: a suspended run can be the run of a refutable store, and a solvable
   store can have no closed solution (the controls).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

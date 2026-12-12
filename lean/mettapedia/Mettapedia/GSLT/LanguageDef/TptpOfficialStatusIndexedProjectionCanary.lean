@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
-import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjection
+import all Batteries.Data.Except
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjection
+
+@[expose] public section
 
 /-!
 # Executable controls for the status-indexed official projection
@@ -129,3 +136,5 @@ end GroundCanary
 #print axioms GroundCanary.unknown_calculus_rule_remains_unsupported
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedProjectionCanary
+
+end

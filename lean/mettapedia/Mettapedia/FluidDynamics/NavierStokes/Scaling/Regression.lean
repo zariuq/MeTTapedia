@@ -1,20 +1,24 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalNormCanariesRegression
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedEquationCanariesRegression
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedMomentumCanariesRegression
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressClosureCanariesRegression
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityTransportCanariesRegression
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingTransportCanariesRegression
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.RegularityPromotionCanariesRegression
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressObstruction
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityObstruction
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingObstruction
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedEquationObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalNormCanariesRegression
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedEquationCanariesRegression
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedMomentumCanariesRegression
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressClosureCanariesRegression
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityTransportCanariesRegression
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingTransportCanariesRegression
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.RegularityPromotionCanariesRegression
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedEquationObstruction
 
 /-!
 # Navier-Stokes scaling regression checks
 
 Regression surface for the Navier-Stokes cheap-falsification scaling layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

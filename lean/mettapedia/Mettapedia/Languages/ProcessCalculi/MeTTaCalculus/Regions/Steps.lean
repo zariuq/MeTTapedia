@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
 
 /-!
 # Steps: local rule instances that fire as partial functions
@@ -28,6 +30,9 @@ an algebra in which a resource can be put beside itself and still be itself, the
 rule that takes the resource away has two results from one state, so it is the rule
 of no step (`Controls.lower_is_no_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

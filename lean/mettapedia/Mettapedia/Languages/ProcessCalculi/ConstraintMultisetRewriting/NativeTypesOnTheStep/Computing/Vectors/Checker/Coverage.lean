@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.AppendGround
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.NotUnitary
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.AppendGround
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.AppendGround
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.NotUnitary
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.NotUnitary
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Coverage, stated and not solved
 
@@ -23,6 +27,9 @@ there has no answer by the rows (`head_zero_unanswered`). **What the guarantee s
 answer by the rows has the declared type, and at length zero there is none; the guarantee is vacuous
 there. It promises types, not answers: progress needs coverage, and termination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

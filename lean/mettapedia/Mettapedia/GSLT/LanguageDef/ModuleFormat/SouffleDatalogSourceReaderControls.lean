@@ -1,9 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReadingPrinting
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReadingPrinting
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceReadingPrinting
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterControls
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterControls
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! Raw scalar input and finite certificates reach closed Core terms, whose
 independent printer preserves spelling. These controls do not constitute the
 semantic ProgramData or complete native forest qualification. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -37,9 +47,9 @@ def decimalCertificate : Certificate := .structural 64 0 3
         (.structural 66 2 3 (.nonterminal "DlDigitScalar" 2 3
           (.lexical 3 (.class "Digit") 2 3) (.nil 3))) (.nil 3))))
 
-private def trivia (cursor : Nat) : Certificate := .structural 86 cursor cursor (.nil cursor)
+def trivia (cursor : Nat) : Certificate := .structural 86 cursor cursor (.nil cursor)
 
-private def children (row start stop : Nat)
+def children (row start stop : Nat)
     (items : List (String × Nat × Nat × Certificate)) : Certificate :=
   .structural row start stop (items.foldr (fun (sort, before, after, child) tail =>
     .nonterminal sort before after child tail) (.nil stop))
@@ -69,7 +79,7 @@ def programCertificate : Certificate :=
   let items := children 2 0 5 [("DlItem", 0, 5, item), ("DlTrivia", 5, 5, trivia 5), ("DlItems", 5, 5, tail)]
   children 0 0 5 [("DlTrivia", 0, 0, trivia 0), ("DlItems", 0, 5, items)]
 
-private def readAndPrint (input : List Nat) (sort : String) (certificate : Certificate) : Option String :=
+def readAndPrint (input : List Nat) (sort : String) (certificate : Certificate) : Option String :=
   (readPrintScalars? input sort certificate).map fun points => String.ofList (points.map Char.ofNat)
 
 theorem scalar_input_to_core_and_back :

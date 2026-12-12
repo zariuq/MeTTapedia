@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DispatchStageWiring
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchStageWiring
 
 /-! # Dispatch control, guest evaluation and their composition
 
@@ -6,6 +8,9 @@ Each semantic edge either consumes a recognized reply with one of the
 generated instructions or advances the outstanding service by one guest
 rewrite. A rejected or unfinished reply is never turned into a decline.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStageMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildMarkLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeChildMarkLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
 
 /-!
 # Native occurrence of one application
@@ -9,6 +11,9 @@ pointer comes from the agenda metadata. The code then reads only
 the needed child marks with the generic loop; the instruction
 stream contains no embedded span positions or arity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

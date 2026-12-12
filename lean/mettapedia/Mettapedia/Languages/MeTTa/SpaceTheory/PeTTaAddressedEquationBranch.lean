@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplication
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplication
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
 
 /-! # The PeTTa entered application as one addressed firing
 
@@ -10,6 +12,9 @@ replace one ready call slot by its classified control. This scope ends
 before evaluating the bodies and excludes I/O and standard-library heads.
 It preserves the source's frames, store, input and output on this step.
 It does not route arbitrary raw term positions as ready calls. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

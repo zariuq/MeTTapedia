@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsSyntax
-import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsSyntax
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
 
 /-!
 # Proof assumption contexts in the native presheaf model
@@ -9,6 +11,9 @@ map remembers all object binders, while proof assumptions retain their
 displayed evidence. Structural maps are constructed recursively and their
 object-tuple equations are proved from the individual rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

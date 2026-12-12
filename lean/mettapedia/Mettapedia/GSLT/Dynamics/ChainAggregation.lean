@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Dynamics.JoinAggregation
+module
+
+public import Mettapedia.GSLT.Dynamics.JoinAggregation
+
+@[expose] public section
 
 /-!
 # Weighted path aggregation of arbitrary finite length
@@ -326,3 +330,5 @@ theorem missing_bridge_kills_path :
 end Controls
 
 end Mettapedia.GSLT.Dynamics.ChainAggregation
+
+end

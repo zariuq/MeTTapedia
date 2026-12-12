@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
 
 /-!
 # Success read on every maximal run: positive systems are switched off by positive neighbours
@@ -16,6 +18,9 @@ every maximal run:
   move of the neighbour's rule leads to a state with no move, and neither state shows the barb
   (`must_reading_switched`). That run is finite and maximal, so no fairness assumption removes it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,12 +64,12 @@ def eatSystem : System := ⟨{eatRule}, emptyState⟩
 
 theorem mustSystem_positive (ω : G [] .nm) : ∀ r ∈ (mustSystem ω).program, RuleSyntax.Scope.Positive r := by
   intro r member
-  rw [Set.mem_singleton_iff.mp member]
+  rw [RuleSyntax.Program.mem_singleton.mp member]
   exact ⟨fun _ inside => absurd inside List.not_mem_nil, rfl⟩
 
 theorem eatSystem_positive : ∀ r ∈ eatSystem.program, RuleSyntax.Scope.Positive r := by
   intro r member
-  rw [Set.mem_singleton_iff.mp member]
+  rw [RuleSyntax.Program.mem_singleton.mp member]
   exact ⟨fun _ inside => absurd inside List.not_mem_nil, rfl⟩
 
 theorem must_composable (ω : G [] .nm) : (stepParallelSolvable ω).composable (mustSystem ω) eatSystem := by
@@ -119,8 +124,8 @@ theorem composite_no_barb (ω : G [] .nm) : ¬ OutBarb ω (tensor (single blocke
 
 abbrev fireFiring (ω : G [] .nm) :
     RuleSyntax.Firing ℕ decl ({fireRule ω} : Prog) (single blockerRow).frame :=
-  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) (fireRule ω) (Set.mem_singleton _)
-    ⟨[0], [], [1]⟩ []
+  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) (fireRule ω)
+    (RuleSyntax.Program.singletonOccurrence _) ⟨[0], [], [1]⟩ []
 
 theorem fireFiring_admitted (ω : G [] .nm) : (fireFiring ω).Admits knowledge (single blockerRow) := by
   refine ⟨⟨canonical_fresh_knowledge _ (fireRule ω) _ _ _, List.nodup_singleton 0, List.nodup_singleton 1,
@@ -144,7 +149,7 @@ theorem alone_moves_show (ω : G [] .nm) (T : System) (move : SystemReduces (mus
   obtain ⟨P, s⟩ := T
   obtain ⟨_, f, admitted, rfl⟩ := move
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
-  have isFire : rule = fireRule ω := member
+  have isFire : rule = fireRule ω := member.2.symm
   subst isFire
   obtain ⟨⟨_, _, _, takeLength, _, produceLength, _⟩, enabled, _, _⟩ := admitted
   obtain ⟨o, rfl⟩ : ∃ o, taken = [o] := by
@@ -186,10 +191,10 @@ theorem must_alone (ω : G [] .nm) :
 /-! ## Beside the eater: a maximal run with no success -/
 
 abbrev eatFiring (ω : G [] .nm) :
-    RuleSyntax.Firing ℕ decl (({fireRule ω} ∪ {eatRule} : Prog))
+    RuleSyntax.Firing ℕ decl (({fireRule ω} + {eatRule} : Prog))
       (tensor (single blockerRow) emptyState).frame :=
   RuleSyntax.Contextual.canonical (F := (tensor (single blockerRow) emptyState).frame) eatRule
-    (Set.mem_union_right _ (Set.mem_singleton _)) ⟨[0], [], []⟩ []
+    ⟨Sum.inr PUnit.unit, rfl⟩ ⟨[0], [], []⟩ []
 
 theorem eatFiring_admitted (ω : G [] .nm) :
     (eatFiring (ω := ω)).Admits knowledge (tensor (single blockerRow) emptyState) := by
@@ -229,12 +234,12 @@ theorem eat_result_empty (ω : G [] .nm) :
   decide
 
 theorem composite_takes (ω : G [] .nm) :
-    ∀ r ∈ ({fireRule ω} ∪ {eatRule} : Prog), r.body.take ≠ [] := by
+    ∀ r ∈ ({fireRule ω} + {eatRule} : Prog), r.body.take ≠ [] := by
   intro r member
-  rcases (Set.mem_union r _ _).mp member with isFire | isEat
-  · rw [Set.mem_singleton_iff.mp isFire]
+  rcases RuleSyntax.Program.mem_add.mp member with isFire | isEat
+  · rw [RuleSyntax.Program.mem_singleton.mp isFire]
     simp
-  · rw [Set.mem_singleton_iff.mp isEat]
+  · rw [RuleSyntax.Program.mem_singleton.mp isEat]
     simp
 
 /-- **Under the must reading a positive system is switched off by a positive composable neighbour.**
@@ -254,7 +259,7 @@ theorem must_reading_switched (ω : G [] .nm) :
   refine ⟨mustSystem_positive ω, eatSystem_positive, must_composable ω,
     succeeds_beside (fun r member => positive_monotone (mustSystem_positive ω r member)) (must_composable ω)
       ⟨T, .single move, shows T move⟩,
-    ⟨{fireRule ω} ∪ {eatRule}, (eatFiring (ω := ω)).result knowledge (tensor (single blockerRow) emptyState)⟩,
+    ⟨{fireRule ω} + {eatRule}, (eatFiring (ω := ω)).result knowledge (tensor (single blockerRow) emptyState)⟩,
     ⟨rfl, eatFiring ω, eatFiring_admitted ω, rfl⟩, composite_no_barb ω,
     no_barb_of_empty (eat_result_empty ω), ?_⟩
   rintro U' ⟨_, f, admitted, _⟩

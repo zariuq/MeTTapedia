@@ -1,11 +1,13 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleObserved
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleExactDecoder
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePropertyDecoder
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePointQuery
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleAdaptiveQuery
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleCardinality
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleOneBlock
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleObserved
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleExactDecoder
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePropertyDecoder
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRulePointQuery
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleAdaptiveQuery
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleCardinality
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleOneBlock
 
 /-!
 # PNP `Kpoly` support/full-rule anchors

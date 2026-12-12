@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Unordered occurrence connections and the existing checked Kahn service
@@ -15,6 +17,8 @@ an enumeration exactly when this independent graph has no cycle. Catalogue
 dependencies run opposite to producer/use edges; that correspondence is
 proved explicitly. Equal raw rules remain different indexed occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

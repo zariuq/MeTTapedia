@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Models.UnitypedDisplayedTyping
+module
+
+public import Mettapedia.TypeTheory.Models.UnitypedDisplayedTyping
 
 /-!
 # Coherence and symmetric translation for displayed typing
@@ -21,6 +23,8 @@ interface; it must not be silently accepted by this one.  Conversely, strict
 coherence does not imply proof irrelevance, faithful erasure, equivalence of
 two profiles, or a preferred type discipline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Tactic.Push
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Tactic.Push
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # The weakest safe policy, and when a refusal is necessary
@@ -47,6 +49,9 @@ Scope: one decision per item, from one observation. Sequences of decisions in
 which a policy can block only some events (the controllability of supervisory
 control, Ramadge and Wonham 1987) are not modelled here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -228,7 +233,7 @@ end Standing
 section Examples
 
 /-- Two keys, `0` allowed and `1` not; two names, `0` plain and `1` not. -/
-private abbrev allowed₀ (k : Fin 2) : Prop := k = 0
+abbrev allowed₀ (k : Fin 2) : Prop := k = 0
 private abbrev plain₀ (n : Fin 2) : Prop := n = 0
 
 example : Safe id (authorAllowed allowed₀)

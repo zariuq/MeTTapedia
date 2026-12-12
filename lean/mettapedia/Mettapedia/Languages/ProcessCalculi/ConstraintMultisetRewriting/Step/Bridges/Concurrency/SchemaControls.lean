@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ForgetfulControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommonEventControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ForgetfulControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommonEventControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
 
 /-!
 # A physical schema row has a value at each activation port
@@ -12,6 +14,9 @@ equation at both ports retains the same captured value. A single label for
 occurrence 7 cannot record both readings under that assignment. Shared rows
 provide the positive fixed-label profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

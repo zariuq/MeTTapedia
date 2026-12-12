@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.TriggeredMindAgentSpace
-import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
+module
+
+public import Mettapedia.CognitiveArchitecture.TriggeredMindAgentSpace
+public import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
 
 /-!
 # Triggered mind-agents as space-activation policies
@@ -13,6 +15,9 @@ The clock is the visible store of this bridge.  Trigger firing does not advance
 it: advancing an external trace, admitting generated work into a frontier, and
 selecting that work are deliberately separate transitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

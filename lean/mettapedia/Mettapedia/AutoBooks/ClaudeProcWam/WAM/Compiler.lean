@@ -14,8 +14,11 @@ Compiles Prolog source (terms, atoms, clauses) to WAM instructions.
 - Aït-Kaci (1991) §2.2-2.4: Query and program compilation
 - Warren (1983): Original compilation scheme
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Instructions
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Instructions
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 

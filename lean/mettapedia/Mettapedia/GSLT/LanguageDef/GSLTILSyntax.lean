@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTIL
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTIL
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # A MeTTa-facing syntax for finite GSLT-ML programs
@@ -21,6 +23,9 @@ unchecked authoring labels.
 One syntax step elaborates to one step of the typed `at`/`via` IR.  Repeated
 stepping is the separate reflexive-transitive closure of this relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.Syntax
 

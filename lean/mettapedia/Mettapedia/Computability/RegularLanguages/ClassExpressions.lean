@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.IntervalClasses
+module
+
+public import Mettapedia.Computability.RegularLanguages.IntervalClasses
 
 /-!
 # Composed interval-class compilation
@@ -9,6 +11,8 @@ native-data compiler does. Its membership specification is compositional logic,
 not the compiled interval result. These laws do not assert UCD-table correctness
 or correspondence with unchecked native memory operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

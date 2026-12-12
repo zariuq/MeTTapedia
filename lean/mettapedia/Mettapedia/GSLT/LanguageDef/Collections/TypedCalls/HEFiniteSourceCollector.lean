@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSuperposeSquare
-import Mettapedia.Languages.MeTTa.HE.CollapseCollector
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSuperposeSquare
+public import Mettapedia.Languages.MeTTa.HE.CollapseCollector
 
 /-!
 # A source-earned typed producer in the retained collapse collector
@@ -19,6 +21,8 @@ macro's context-space/chain/fold lowering and native frame/array realization
 are separate obligations. The source uses an empty root record and pure
 mathematical integer multiplication; it is not a native overflow theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

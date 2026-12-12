@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
-import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
+public import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
 
 /-!
 # A scoped backpropagation-realization audit for predictive coding
@@ -21,6 +23,9 @@ outside it.  Finally, local backpropagation obeys the same finite-speed
 communication lower bound as any other bounded-bandwidth rule, so parallel
 local work is not by itself a predictive-coding separation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

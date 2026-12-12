@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreHelperZoned
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreHelperZoned
 
 /-!
 # The binding-aware helper step: the context of a placement is a lent zone
@@ -17,6 +19,9 @@ the run owns the other identities, and its freshness check sees the lent ones.
 * `helper_tensor_is_zoned_proof`: **the native parallel composition of two helper runs is a
   graded proof of the tensor sequent, over the frames.**
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

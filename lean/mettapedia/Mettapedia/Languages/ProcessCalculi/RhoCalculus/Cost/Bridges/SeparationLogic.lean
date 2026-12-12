@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.ResourceFrame
-import Mettapedia.OSLF.Bridges.GSLT.ResourceSeparation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudget
+module
+
+public import Mettapedia.GSLT.Logic.ResourceFrame
+public import Mettapedia.OSLF.Bridges.GSLT.ResourceSeparation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudget
 
 /-!
 # Separation specifications for actual funded rho transitions
@@ -16,6 +18,8 @@ transition. For a demonic specification, every event enabled after extension
 must already be enabled locally. Adding a purse or a communication endpoint
 can violate that condition; mere separation of the bags does not establish it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
 
 /-!
 # Composing per-call read views is not one whole-query snapshot
@@ -18,6 +20,8 @@ This is a finite relational fragment with explicit Boolean matching. It is
 not a source binder/unification theorem or a native cost correspondence. The
 lists specify read views; they do not require eager native list construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

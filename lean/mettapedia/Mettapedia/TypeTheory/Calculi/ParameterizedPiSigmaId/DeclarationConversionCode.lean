@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Conversion evidence for declaration extensions
@@ -12,6 +14,8 @@ then handles arbitrary open conversion, including unfolding below binders.
 Decoder exactness is independent of typing, dependency ordering and termination.
 Those are separate obligations for admitting and executing a library.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

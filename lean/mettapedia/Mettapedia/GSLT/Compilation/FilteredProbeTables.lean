@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
-import Mettapedia.GSLT.Core.ComputabilityExamples
-import Mettapedia.Computability.CodedRelations
-import Mettapedia.Computability.ComputableLists
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.GSLT.Core.OperationalColimitStageFactorization
+public import Mettapedia.GSLT.Core.ComputabilityExamples
+public import Mettapedia.Computability.CodedRelations
+public import Mettapedia.Computability.ComputableLists
 
 /-!
 # Exact effective boundary for a family of filtered transition tables
@@ -20,6 +22,9 @@ nonhalting gives a filtered system of individually compilable stages whose
 colimit queries have no such sequence. The obstruction already occurs with
 typed ground terms, no equations, and at most one successor per state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -181,7 +186,7 @@ private theorem first_move_or_eq {S : GSLT} {s t : S.Term} (path : S.MultiStep s
   | refl => exact .inl rfl
   | step step _ => exact .inr ⟨_, step⟩
 
-private def namedProbe (index : ℕ) (tag : Bool) : Fin (index + 1) × Bool :=
+def namedProbe (index : ℕ) (tag : Bool) : Fin (index + 1) × Bool :=
   (⟨index, Nat.lt_succ_self _⟩, tag)
 
 /-- Every ambient probe query is already a query between declared constants

@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.FiniteCoupling
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
+module
+
+public import Mettapedia.Algorithms.FiniteCoupling
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
 
 /-!
 # Checking finite predictive certificates for adaptive policies
@@ -9,6 +11,8 @@ validated. Both successor marginals and positive-mass observation agreement
 are checked at each action/state pair. Successful validation constructs the
 real predictive couplings consumed by the finite policy theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteControlledCoupling
 

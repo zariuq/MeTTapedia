@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # Exact-integer arithmetic OSLF and native-type diagnostics
@@ -12,6 +14,9 @@ target.  It exposes the seven exact-integer operations, value and decline
 outcomes, and an explicit typed relation boundary for mathematical arithmetic.  The existing
 `ExactInteger.coreSem` remains the mathematical authority for that boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExactArithmeticNTT
 
@@ -24,7 +29,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.GSLT.LanguageDef.ArithmeticExtension.ExactInteger
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label := label
@@ -137,13 +142,13 @@ theorem no_operation_outcome_crossing :
       unaryCrossings exactArithmetic := by
   decide
 
-private def integerZero : Pattern := a "integer:0"
-private def integerTwo : Pattern := a "integer:2"
-private def integerThree : Pattern := a "integer:3"
-private def integerFive : Pattern := a "integer:5"
-private def value (integer : Pattern) : Pattern :=
+def integerZero : Pattern := a "integer:0"
+def integerTwo : Pattern := a "integer:2"
+def integerThree : Pattern := a "integer:3"
+def integerFive : Pattern := a "integer:5"
+def value (integer : Pattern) : Pattern :=
   a "arith:outcome-value" [integer]
-private def declined : Pattern := a "arith:outcome-declined"
+def declined : Pattern := a "arith:outcome-declined"
 
 /-- Finite executable facts used only for positive and negative OSLF
 diagnostics.  Universal arithmetic authority remains `coreSem`. -/

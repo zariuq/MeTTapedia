@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPredicates
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicEvidence
-import Mettapedia.PLN.WorldModel.ObservationSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPredicates
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicEvidence
+public import Mettapedia.PLN.WorldModel.ObservationSemantics
 
 /-!
 # Evidence gathered by runs: the world-model state is a ledger read at the cut
@@ -55,6 +57,9 @@ observations.
   evidence form of the double count of graded support over the interleavings of one square
   (`AnnotatedRuns.GradeControls.denote_counts_interleavings` against `orBool_square`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

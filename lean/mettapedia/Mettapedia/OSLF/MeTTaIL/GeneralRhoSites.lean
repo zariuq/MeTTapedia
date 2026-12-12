@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoExecution
 
 /-!
 # Original input and parallel occurrences of typed rho execution
@@ -8,6 +10,9 @@ parameter and the authored bare parallel collection. The wrappers preserve
 its complete binder context and typing alternatives. The checked receipt
 family executes COMM inside input bodies in arbitrary outer contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

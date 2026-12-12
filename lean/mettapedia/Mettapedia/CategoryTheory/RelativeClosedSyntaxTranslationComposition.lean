@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationFunctor
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationFunctor
 
 /-!
 # Composition of independently admitted expression translations
@@ -9,6 +11,8 @@ Identity and composition are proved on every raw constructor. The complete
 generated-rule translation then earns the local admission of a composite.
 Identity admission uses the actual authored primitive header derivations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextRuns
 
 /-!
 # Composition of licensed occurrence contexts
@@ -8,6 +10,8 @@ placed complete run is exactly the sequentially placed run after aligning
 the initial states. Query predicates may be nonmonotone, so a license for
 the combined context alone is not asserted to license each intermediate one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

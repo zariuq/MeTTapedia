@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86ShiftLibrary
-import Mettapedia.Machines.TIsa.X86ScalarLibrary
+module
+
+public import Mettapedia.Machines.TIsa.X86ShiftLibrary
+public import Mettapedia.Machines.TIsa.X86ScalarLibrary
 
 /-!
 # Mixed captured word operations and typed shifts
@@ -8,6 +10,9 @@ The existing arithmetic/logical library and the U64/U32Z/I32S shift library
 share a representation and readiness contract. Their concrete certificates
 combine through the established block compiler and source/WP semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86TypedScalarLibrary

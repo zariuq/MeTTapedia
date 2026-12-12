@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TargetPerturbation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TargetPerturbation
 
 /-!
 # Difference target propagation
@@ -19,6 +21,8 @@ finite replay certificate.  Fixtures show a strict nontrivial improvement,
 the fixed-point failure of the uncorrected target, and the loss of strictness at
 contraction factor one.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

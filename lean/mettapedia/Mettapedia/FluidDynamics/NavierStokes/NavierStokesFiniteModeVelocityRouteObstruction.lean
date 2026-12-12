@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeOneOneResidualCurlObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionVelocityRouteObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeOneOneResidualCurlObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionVelocityRouteObstruction
 
 /-!
 # One-One Finite-Mode Velocity-Route Obstruction
@@ -13,6 +15,8 @@ nonzero vorticity at one slab point, then the bundled positive-viscosity route
 collapses along with the exact, uniform-vorticity, BKM, and global-output
 branches.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

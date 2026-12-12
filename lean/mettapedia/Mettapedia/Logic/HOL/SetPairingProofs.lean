@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SetMembershipProofs
-import Mettapedia.Logic.HOL.PairingReconstruction
-import Mettapedia.Logic.HOL.SelectionProofs
+module
+
+public import Mettapedia.Logic.HOL.SetMembershipProofs
+public import Mettapedia.Logic.HOL.PairingReconstruction
+public import Mettapedia.Logic.HOL.SelectionProofs
 
 /-!
 # Pairing from set operations and an explicit selection law
@@ -12,6 +14,9 @@ take a functional image. The image function uses the supplied set selector.
 No pairing law or excluded-middle law is an input. Relational replacement
 has a separate construction without a selection operator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -58,7 +63,7 @@ def Laws.prepend {core : Core Const} {epsilon : ClosedTerm Const (SelectionProof
   replacement := laws.replacement.prepend formula
   selection := laws.selection.prepend formula
 
-private theorem substitutePrinciple (substitution : Subst Const Γ Ξ)
+theorem substitutePrinciple (substitution : Subst Const Γ Ξ)
     (selection : Term Const Γ (SelectionProofs.Selection object)) :
     HOL.subst substitution (SelectionProofs.principle selection) =
       SelectionProofs.principle (HOL.subst substitution selection) := by

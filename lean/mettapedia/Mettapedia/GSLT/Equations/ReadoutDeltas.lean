@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Ring.Int.Defs
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Data.List.Basic
 
 /-! # What an incremental readout must know
 
@@ -16,6 +18,8 @@ when the masks can distinguish every class separately. A consumer that
 can remove the first result repeatedly is different: it can recover the
 entire ordered stream, so its current first and count are not sufficient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -144,9 +148,9 @@ theorem simultaneous_edit_sees_new_rows :
       rowDelta ({()} : Finset Unit) (fun _ => true) (fun _ => 1) (fun _ => 2) = 1 := by
   simp [mass, contribution, maskDelta, rowDelta]
 
-private def coldOnly (k : Bool) : Nat := if k then 0 else 1
-private def warmOnly (k : Bool) : Nat := if k then 1 else 0
-private def bothKeys : Finset Bool := {false, true}
+def coldOnly (k : Bool) : Nat := if k then 0 else 1
+def warmOnly (k : Bool) : Nat := if k then 1 else 0
+def bothKeys : Finset Bool := {false, true}
 
 /-- An aggregate cached while Cold and Warm are one class cannot answer
 a later split that distinguishes their original buckets. -/

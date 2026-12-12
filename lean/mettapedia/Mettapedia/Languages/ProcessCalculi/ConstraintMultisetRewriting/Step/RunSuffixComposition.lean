@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementRawSuffix
-import Mathlib.CategoryTheory.EqToHom
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementRawSuffix
+public import Mathlib.CategoryTheory.EqToHom
 
 /-!
 # Composition of the displayed continuation action
@@ -10,6 +12,8 @@ the extended comparison cells compose after that endpoint equality. These
 are laws of the displayed path action; no descent through cancellation of
 the source comparison certificate is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

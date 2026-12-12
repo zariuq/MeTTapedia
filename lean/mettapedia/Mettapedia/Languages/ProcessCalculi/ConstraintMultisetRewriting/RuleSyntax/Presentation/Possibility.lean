@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Firings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Firings
 
 /-!
 # The generated possibility of the presented program is the firing possibility of its step
@@ -33,6 +35,9 @@ leads to a configuration whose store has the property.
 * **Reading reads without repetition is needed** (`naive_control`): a rule reading the row `7` twice fires on
   one copy of `7`; the naive reading, one row per read, presents no step there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -92,7 +97,7 @@ theorem generated_possibility_iff (supply : Supply label) (positive : ∀ r ∈ 
     {C : Configuration Expr O} (knowledge : Trivial C.equations)
     (φ : EquationPredicate (langGSLTUsing relEnv (present rules))) :
     (langDiamondUsing relEnv (present rules) φ).1 (storeOf label C) ↔
-      ∃ C', Succ (program ground label (bodies {r | r ∈ rules})) C C' ∧ φ.1 (storeOf label C') := by
+      ∃ C', Succ (program ground label (bodies (Program.ofList rules))) C C' ∧ φ.1 (storeOf label C') := by
   refine (diamond_storeCode_iff φ _).trans ?_
   constructor
   · rintro ⟨r, member, holds, rest, split, satisfied⟩
@@ -121,7 +126,7 @@ theorem pulled_back_diamond_iff (supply : Supply label) (positive : ∀ r ∈ ru
     {C : Configuration Expr O} (knowledge : Trivial C.equations)
     (φ : EquationPredicate (langGSLTUsing relEnv (present rules))) :
     pb (storeOf label) (langDiamondUsing relEnv (present rules) φ).1 C ↔
-      derivedDiamond (firingSpan (program ground label (bodies {r | r ∈ rules}))) (pb (storeOf label) φ.1) C := by
+      derivedDiamond (firingSpan (program ground label (bodies (Program.ofList rules)))) (pb (storeOf label) φ.1) C := by
   refine (generated_possibility_iff label supply positive knowledge φ).trans ?_
   constructor
   · rintro ⟨C', ⟨f, admitted, rfl⟩, holds⟩
@@ -136,12 +141,12 @@ theorem generated_possibility_keeping (supply : Supply label) (positive : ∀ r 
     {C : Configuration Expr O} (knowledge : Trivial C.equations)
     (φ : EquationPredicate (langGSLTUsing relEnv (present rules))) :
     (langDiamondUsing relEnv (present rules) φ).1 (stateStore (embed label C)) ↔
-      ∃ s', Succ (keeping ground {r | r ∈ rules}) (embed label C) s' ∧ φ.1 (stateStore s') := by
+      ∃ s', Succ (keeping ground (Program.ofList rules)) (embed label C) s' ∧ φ.1 (stateStore s') := by
   refine (generated_possibility_iff label supply positive knowledge φ).trans ?_
-  have groundRules : ∀ r ∈ ({r | r ∈ rules} : Set (Rule Rows)), OneFrame.Ground ground r :=
+  have groundRules : ∀ r ∈ Program.ofList rules, OneFrame.Ground ground r :=
     fun _ _ _ _ _ => rfl
-  have noCollect : ∀ r ∈ ({r | r ∈ rules} : Set (Rule Rows)), r.collect = [] :=
-    fun r member => (positive r member).1
+  have noCollect : ∀ r ∈ Program.ofList rules, r.collect = [] :=
+    fun r member => (positive r (Program.mem_ofList.mp member)).1
   constructor
   · rintro ⟨C', step, holds⟩
     exact ⟨embed label C',
@@ -153,7 +158,7 @@ theorem generated_possibility_keeping (supply : Supply label) (positive : ∀ r 
 
 /-- A configuration from which the step fires has trivial knowledge. -/
 theorem trivial_of_succ {C C' : Configuration Expr O}
-    (step : Succ (program ground label (bodies {r | r ∈ rules})) C C') : Trivial C.equations := by
+    (step : Succ (program ground label (bodies (Program.ofList rules))) C C') : Trivial C.equations := by
   obtain ⟨rule, sel, -, valid, -⟩ := (program_succ_iff ground label _ C C').mp step
   obtain ⟨σ, solved⟩ := valid.consistent
   exact (Selection.models_problem ground valid solved).1
@@ -252,7 +257,7 @@ theorem consume_member : consume ∈ demo := List.mem_cons_self
 the step of the program fires there. -/
 theorem possibility_holds :
     (langDiamondUsing relEnv (present demo) (isTwo relEnv demo)).1 (storeOf Prod.fst oneToken) ∧
-      ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ demo})) oneToken C' := by
+      ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList demo))) oneToken C' := by
   have holds : (langDiamondUsing relEnv (present demo) (isTwo relEnv demo)).1 (storeOf Prod.fst oneToken) := by
     rw [storeOf_oneToken]
     exact (diamond_storeCode_iff _ _).mpr ⟨consume, consume_member, by decide, [], by decide,
@@ -264,7 +269,7 @@ theorem possibility_holds :
 /-- **Existence, negative**: at the empty store no generated possibility holds, and the step does not fire. -/
 theorem possibility_fails :
     ¬ (langDiamondUsing relEnv (present demo) (everything relEnv (present demo))).1 (storeOf Prod.fst emptyConf) ∧
-      ¬ ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ demo})) emptyConf C' := by
+      ¬ ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList demo))) emptyConf C' := by
   have none : ¬ (langDiamondUsing relEnv (present demo) (everything relEnv (present demo))).1
       (storeOf Prod.fst emptyConf) := by
     rw [storeOf_emptyConf]
@@ -282,7 +287,7 @@ theorem possibility_fails :
 language still steps from the store of the token `1`, and the step of the program fires nothing. -/
 theorem inconsistent_control :
     (langDiamondUsing relEnv (present demo) (everything relEnv (present demo))).1 (storeOf Prod.fst inconsistent) ∧
-      ¬ ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ demo})) inconsistent C' := by
+      ¬ ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList demo))) inconsistent C' := by
   refine ⟨?_, ?_⟩
   · rw [storeOf_inconsistent]
     exact (diamond_storeCode_iff _ _).mpr ⟨consume, consume_member, by decide, [], by decide, trivial⟩
@@ -295,7 +300,7 @@ theorem consumes_readTwice : consumes readTwice = [.sym 7] := by decide
 /-- **Control: reads are read without repetition.** The rule reading `7` twice fires on one copy of `7`, and so
 the presented language steps there; under the naive reading, one row per read, it does not. -/
 theorem naive_control :
-    (∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [readTwice]})) oneSeven C') ∧
+    (∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [readTwice]))) oneSeven C') ∧
       (langDiamondUsing relEnv (present [readTwice]) (everything relEnv (present [readTwice]))).1
         (storeOf Prod.fst oneSeven) ∧
       ¬ (langDiamondUsing relEnv (presentWith naive [readTwice])

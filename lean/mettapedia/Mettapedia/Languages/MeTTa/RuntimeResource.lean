@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.RuntimeKernel
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeKernel
 
 /-!
 # Runtime-Resource Layer
@@ -23,6 +25,9 @@ Negative example:
 - Does not claim Z3 has a proved exec seam (it has an oracle seam).
 - Does not claim ACT has any proved seam (not yet formalized).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.RuntimeResource
 

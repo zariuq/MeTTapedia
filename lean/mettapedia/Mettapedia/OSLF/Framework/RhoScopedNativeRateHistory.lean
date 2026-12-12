@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopedDependentEventFutures
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationResources
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedDependentEventFutures
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationResources
 
 /-!
 # Configured original reaction prices with retained native certificates
@@ -11,6 +13,9 @@ Every native event certificate has such a realization at its exact source
 and target. Configured rule prices preserve financial admission across the
 earned native future action; arbitrary state-sensitive prices are not inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
 
 /-!
 # Programs given as sets of rule instances
@@ -18,6 +20,8 @@ instance used twice uses the same unknowns twice.
   of the result sends it to `7`). The instance-set form shares a rule's unknowns with the caller, which
   the fresh opening of rule variables at each use excludes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +91,8 @@ theorem instanceSet_eq (ground : ∀ r ∈ P, Ground A r) (noCollect : ∀ r ∈
   constructor
   · intro reached
     obtain ⟨rule, sel, ⟨r, member, rfl⟩, valid, result⟩ := (program_succ_iff A label _ C C').mp reached
-    let g : Firing O (ext A) P PUnit.unit := ⟨r, member, PUnit.unit, A.identity, sel, []⟩
+    obtain ⟨occurrence⟩ := Program.mem_iff_nonempty.mp member
+    let g : Firing O (ext A) P PUnit.unit := ⟨r, occurrence, PUnit.unit, A.identity, sel, []⟩
     have opened : g.opened (frames A) = r.body := opened_ground g (ground r member)
     have image : toFirstOrder A P g = ⟨r.body, [], sel⟩ := by
       unfold toFirstOrder
@@ -140,7 +145,7 @@ theorem instanceSet_captures :
     ∃ C', Succ (program action callerLabel (bodies tellProgram)) request C' ∧
       ∀ σ : Subst atoms, action.Models σ C'.equations → σ 0 = c 5 := by
   refine ⟨⟨[(x, c 5)], {0}⟩, (program_succ_iff action callerLabel _ request _).mpr
-    ⟨tellFive.body, ⟨[], [], []⟩, ⟨tellFive, rfl, rfl⟩, ?_, ?_⟩, ?_⟩
+    ⟨tellFive.body, ⟨[], [], []⟩, ⟨tellFive, Program.mem_singleton.mpr rfl, rfl⟩, ?_, ?_⟩, ?_⟩
   · refine ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, ?_, ?_, ?_⟩
     · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [request, Selection.commit]
     · refine ⟨everywhere 5, fun e member => ?_⟩
@@ -161,8 +166,8 @@ the program has a solution that sends the caller's `x` to `7`. -/
 theorem opened_keeps_caller_free (C' : Configuration (Term atoms) ℕ)
     (reached : Succ (firstOrderOn action callerLabel tellProgram) request C') :
     ∃ σ : Subst atoms, action.Models σ C'.equations ∧ σ 0 = c 7 := by
-  obtain ⟨f, ⟨-, ⟨r, member, ext, ι, sel, seen⟩, fresh, -, rfl⟩, rfl⟩ := reached
-  obtain rfl : r = tellFive := member
+  obtain ⟨f, ⟨-, ⟨r, ⟨_, member⟩, ext, ι, sel, seen⟩, fresh, -, rfl⟩, rfl⟩ := reached
+  obtain rfl : tellFive = r := member
   obtain ⟨u, state, rule⟩ := fresh PUnit.unit (everywhere 7) (everywhere 5)
   have seven : u 0 = c 7 := state x (Or.inr (Or.inr ⟨0, Finset.mem_singleton_self 0, rfl⟩))
   have five : Subst.applyTerm u (ι 0) = c 5 := rule x (by simp [tellFive, Rule.terms])

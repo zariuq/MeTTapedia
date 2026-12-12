@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
 
 /-!
 # Nonconstant cube coordinates follow authored rely names
@@ -7,6 +9,9 @@ The original machine contains modal occurrences whose address and zipper
 traversals order surrounding parameters differently. A nonconstant input
 profile distinguishes correct name transport from positional zipping.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

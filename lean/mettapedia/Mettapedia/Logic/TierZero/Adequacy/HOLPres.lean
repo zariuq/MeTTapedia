@@ -1,10 +1,12 @@
-import Mettapedia.Logic.TierZero.Kernel2.Examples
+module
+
+public import Mettapedia.Logic.TierZero.LogicalFramework.Examples
 
 /-!
 # HOL Light's kernel as a tier-0 presentation
 
-`holRules` is HOL Light's logical kernel (`fusion.ml`, revision 924faf0c) as kernel-v2 rules: the
-two primitive type operators and the constant `=` of its initial signature, the formation of types
+`holRules` is HOL Light's logical kernel (`fusion.ml`, revision 924faf0c) as rules of the logical
+framework: the two primitive type operators and the constant `=` of its initial signature, the formation of types
 and terms, and its ten primitive inferences REFL, TRANS, MK_COMB, ABS, BETA, ASSUME, EQ_MP,
 DEDUCT_ANTISYM_RULE, INST, INST_TYPE. Its three extension operations, `new_axiom`,
 `new_basic_definition` and `new_basic_type_definition`, and the signature operations `new_type` and
@@ -41,13 +43,16 @@ one pair of an instantiation, asked once per pair by the list premise of INST an
 Example (`Controls.cTruth` in `HOLWorlds`): HOL Light's TRUTH, `⊢ T`, from `T_DEF` by `SYM` and `EQ_MP`, 13 nodes.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 
 /-! ## Patterns -/
 

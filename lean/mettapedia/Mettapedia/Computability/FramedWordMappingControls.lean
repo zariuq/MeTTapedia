@@ -1,5 +1,7 @@
-import Mettapedia.Computability.FramedWordMapping
-import Mettapedia.Computability.WordHomomorphismMachine
+module
+
+public import Mettapedia.Computability.FramedWordMapping
+public import Mettapedia.Computability.WordHomomorphismMachine
 
 /-!
 # Controls for executed framed mapping
@@ -7,6 +9,8 @@ import Mettapedia.Computability.WordHomomorphismMachine
 A nonidentity subroutine erases false symbols and expands true symbols.
 The caller retains empty fields, repeated words, order and delimiters.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 

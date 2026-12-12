@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+
+@[expose] public section
 
 /-!
 # The scoped presentation with headed root steps
@@ -1051,3 +1055,5 @@ theorem headedScoped_weak_scoped_static :
 #print axioms headedScoped_weak_scoped_static
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

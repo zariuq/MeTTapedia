@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86PlacedJcc
-import Mettapedia.Machines.TIsa.X86GroupByte
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedJcc
+public import Mettapedia.Machines.TIsa.X86GroupByte
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-! # The checked short-immediate FUND prefix
 
@@ -8,6 +10,9 @@ The taken edge leaves the hardware allowance at its reached value.
 Fallthrough pays once. The source balance relates that live allowance
 to t-ISA's explicit budget and spent receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -128,11 +133,11 @@ theorem executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     simpa only [carry, X86GroupByte.Kind.carry, decide_eq_true_eq, BitVec.lt_def] using reached
   dsimp only
   by_cases short : allowance < word layout.units
-  · simp only [if_pos short]
-    exact ⟨branched, total, kept, available, by simpa only [if_pos short] using edge⟩
-  · simp only [if_neg short]
+  · simp only [ite_eq_left short]
+    exact ⟨branched, total, kept, available, by simpa only [ite_eq_left short] using edge⟩
+  · simp only [ite_eq_right short]
     obtain ⟨atDebit⟩ : Nonempty (At image branched base (layout.start + 10)) := by
-      simpa only [if_neg short] using edge
+      simpa only [ite_eq_right short] using edge
     obtain ⟨after, debit, written, balance, following, _⟩ :=
       group other extra vector atDebit (by exact extent) .sub layout.units allowance available sub
     have ran := @X86FuelPrefix.fetches_then (handlers other extra) vector 2 1 state branched after total debit
@@ -169,9 +174,9 @@ theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
   unfold WordExecution.fund
   rw [source_units]
   by_cases short : model.budget - model.spent < word layout.units
-  · simp only [if_pos short] at ran available next ⊢
+  · simp only [ite_eq_left short] at ran available next ⊢
     exact ⟨rfl, rfl, rfl, ran, available, next⟩
-  · simp only [if_neg short] at ran available next ⊢
+  · simp only [ite_eq_right short] at ran available next ⊢
     refine ⟨ran, ?_, next⟩
     simpa only [BitVec.sub_eq_add_neg, BitVec.neg_add, BitVec.add_assoc] using available
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierInterpretation
 
 /-!
 # Independent full readings of the six generated quantifier diagrams
@@ -8,6 +10,8 @@ retain the entire route, its complete function inputs and the ordered-pair
 equalizer. Equations between these independent readings descend to the
 actual quotient functor, and conversely quotient equations recover them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

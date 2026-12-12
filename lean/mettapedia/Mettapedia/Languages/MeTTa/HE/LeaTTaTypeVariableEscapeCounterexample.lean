@@ -1,10 +1,16 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.BindingLaws
-import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
-import MettaHyperonFull.Proofs.TypeInferenceFreshening
-import MettaHyperonFull.Proofs.Substitution
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.BindingLaws
+public import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
+public import MettaHyperonFull.Proofs.TypeInferenceFreshening
+public import MettaHyperonFull.Proofs.Substitution
+public import Std.Data.HashMap.Lemmas
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+
+@[expose] public section
 
 /-!
 # Capture-avoiding application-type variables
@@ -26,7 +32,7 @@ namespace Mettapedia.Languages.MeTTa.HE.LeaTTaTypeVariableEscapeCounterexample
 
 /-- The application-type lookup used before type candidates received private
 fresh variable identities.  It is retained only for negative canaries. -/
-private def legacyGetTypes (env : Metta.Minimal.MinEnv) :
+def legacyGetTypes (env : Metta.Minimal.MinEnv) :
     Metta.Atom → List Metta.Atom
   | .gnd (.int _) => [.sym "Number"]
   | .gnd (.float _) => [.sym "Number"]
@@ -64,15 +70,15 @@ private def legacyGetTypes (env : Metta.Minimal.MinEnv) :
           | results => results
   | .expr [] => [.sym "%Undefined%"]
 
-private def escapeEnv : Metta.Minimal.MinEnv :=
+def escapeEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "k", .expr [.sym "->", .var "t"]],
     .expr [.sym ":", .sym "a", .sym "A"]] []
 
-private def nullaryK : Metta.Atom :=
+def nullaryK : Metta.Atom :=
   .expr [.sym "k"]
 
-private def applyNullaryK : Metta.Atom :=
+def applyNullaryK : Metta.Atom :=
   .expr [nullaryK, .sym "a"]
 
 /-- A nullary arrow whose return variable is not constrained by an argument
@@ -108,21 +114,21 @@ theorem empty_theory_variable_has_arrow_valuation :
     else .var name, trivial, ?_⟩
   simp [Spec.Type.RuntimeRefinement.applyTypeValuation]
 
-private def collisionEnv : Metta.Minimal.MinEnv :=
+def collisionEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "g",
       .expr [.sym "->", .var "t", .sym "A", .sym "R"]],
     .expr [.sym ":", .sym "b", .sym "B"],
     .expr [.sym ":", .sym "k", .expr [.sym "->", .var "t"]]] []
 
-private def hygienicEnv : Metta.Minimal.MinEnv :=
+def hygienicEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "g",
       .expr [.sym "->", .var "t", .sym "A", .sym "R"]],
     .expr [.sym ":", .sym "b", .sym "B"],
     .expr [.sym ":", .sym "k", .expr [.sym "->", .var "u"]]] []
 
-private def capturedApplication : Metta.Atom :=
+def capturedApplication : Metta.Atom :=
   .expr [.sym "g", .sym "b", .expr [.sym "k"]]
 
 private def collisionInnerAvoid : List Metta.VarName :=
@@ -335,11 +341,11 @@ theorem alpha_renamed_annotation_variable_accepts :
     Metta.Minimal.matchApplicationTypeArguments, Metta.instantiate_nil,
     hfold, hclosed]
 
-private def escapeAvoid : List Metta.VarName :=
+def escapeAvoid : List Metta.VarName :=
   Metta.Minimal.typeInferenceAvoid escapeEnv nullaryK
     [.expr [.sym "->", .var "t"]]
 
-private def escapeFreshT : Metta.VarName :=
+def escapeFreshT : Metta.VarName :=
   Metta.Minimal.captureAvoidingName escapeAvoid 0 "t"
 
 /-- The repaired lookup preserves unresolved polymorphism as a variable but
@@ -434,3 +440,5 @@ theorem repaired_annotation_variable_spelling_collision_accepts :
     hfunction, hfold, Metta.instantiate_of_closed, Metta.Atom.vars]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypeVariableEscapeCounterexample
+
+end

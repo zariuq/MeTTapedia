@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
 
 /-!
 # Uniform-vorticity clause transfers
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinu
 Reusable transfers between the unrepaired and finite-energy uniform-vorticity
 continuation clause surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

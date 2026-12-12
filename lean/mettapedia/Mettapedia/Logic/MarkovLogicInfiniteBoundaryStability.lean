@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
 
 /-!
 # Infinite-MLN Boundary Stability
@@ -24,6 +26,9 @@ Negative example: if the total incoming interaction is not uniformly bounded
 below `1`, the present boundary-stability theorems do not apply and phase
 transitions may occur.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
 

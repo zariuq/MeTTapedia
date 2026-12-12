@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCandidateCostInterface
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SelectedCostLayerIterationBoundary
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerPaidRuns
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCandidateCostInterface
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SelectedCostLayerIterationBoundary
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerPaidRuns
 
 /-!
 # Reflective rho interpretations of retained cost evidence
@@ -16,6 +18,9 @@ payment and event work. The wave structure supplies span; the firing list alone
 does not determine it. This comparison does not identify payment or event work
 with the native evaluator's instruction metric.
 -/
+
+
+@[expose] public section
 
 #check Mettapedia.Languages.ProcessCalculi.RhoCalculus.rhoHereditaryCostLayer
 #print axioms Mettapedia.Languages.ProcessCalculi.RhoCalculus.rhoHereditaryCostLayer

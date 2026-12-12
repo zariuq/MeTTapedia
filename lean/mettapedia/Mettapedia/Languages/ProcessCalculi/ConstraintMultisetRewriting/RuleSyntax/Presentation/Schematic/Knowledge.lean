@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Boundary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Boundary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
 
 /-!
 # The knowledge in the term, and why its rewrites cannot keep the parallel context rule
@@ -29,6 +31,9 @@ That premise asks a relation environment about the whole rest: it is an oracle i
   the step from every presentation with a parallel context rule under uniform translations
   (`ParallelClosed.PositiveTell`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -352,7 +357,7 @@ theorem knowledge_presents_switch :
     (knowledgeStep (bag [rowItem x]) (bag [rowItem x, rowItem (sym 9), eqItem (x, sym 5)]) ∧
       (schematicStep ℕ tellProgram).Admits (s := openCaller) tellFiring) ∧
     ((¬ ∃ target, knowledgeStep (bag [rowItem x, eqItem (x, sym 6)]) target) ∧
-      ¬ ∃ g : Firing ℕ E {r | r ∈ tellProgram} toldSix.frame,
+      ¬ ∃ g : Firing ℕ E (Program.ofList tellProgram) toldSix.frame,
         (schematicStep ℕ tellProgram).Admits (s := toldSix) g) :=
   ⟨⟨rfl, rfl⟩, ⟨knowledge_steps_alone, tellFiring_admitted⟩,
     ⟨fun ⟨target, step⟩ => knowledge_refuses_beside target step, toldSix_refused⟩⟩

@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.AffineMonoid
+module
+
+public import Mettapedia.Algebra.AffineMonoid
 
 /-!
 # Change of coefficients for affine summaries
@@ -24,6 +26,8 @@ The motivating instance is reduction modulo `m`, the ring homomorphism
 `Int.castRingHom (ZMod m)`. An integer affine stream, reduced modulo `m`, is
 the stream of reduced summaries acting on the reduced initial state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

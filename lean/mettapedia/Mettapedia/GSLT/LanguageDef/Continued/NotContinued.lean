@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Continued.CutShape
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.DeepContact
-import Mettapedia.Languages.Calculator.Cut
-import Mettapedia.Languages.InteractionCategory.Interaction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.CutShape
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.DeepContact
+public import Mettapedia.Languages.Calculator.Cut
+public import Mettapedia.Languages.InteractionCategory.Interaction
 
 /-!
 # Obstructions to cuts and restrictive continuation plans
@@ -19,6 +21,9 @@ Two shapes of selected rule have different consequences.
   variable.  The contact rule that unwraps the body of its output prefix has
   this shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

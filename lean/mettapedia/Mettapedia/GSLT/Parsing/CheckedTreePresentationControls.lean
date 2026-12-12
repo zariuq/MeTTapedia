@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.CheckedTreePresentation
+module
+
+public import Mettapedia.GSLT.Parsing.CheckedTreePresentation
 
 /-!
 # Constructed controls for checked presentations
@@ -10,6 +12,8 @@ changed-tree refusal, exact literal spellings, normalization and versioned
 document admission. These tables are structural controls, not complete
 implementations of any foreign source language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

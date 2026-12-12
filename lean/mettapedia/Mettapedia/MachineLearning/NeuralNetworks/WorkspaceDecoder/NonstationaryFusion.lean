@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
 
 /-!
 # Nonstationary boundary of monotone evidence accumulation
@@ -18,6 +20,8 @@ exponential fading under repeated fixed-regime updates.
 The scope is the declared scalar jump model.  No claim is made that a single
 constant decay is optimal for arbitrary nonlinear or unknown drift.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

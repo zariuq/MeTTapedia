@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProjectionAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseValidationFlow
-import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProjectionAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseValidationFlow
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-! Compiled Datalog clauses satisfy the actual rewrite validator. Typed
 schemas provide constructor and scope evidence, generated name domains
 exclude constructor collisions, and ordered premise flow supplies outputs. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,5 +1,9 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mathlib.Data.ENNReal.Operations
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Data.ENNReal.Operations
+
+@[expose] public section
 
 open scoped ENNReal
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceProofMaterialization
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceProofMaterialization
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
 
 /-!
 # Executable native materialization of checked learned relation proofs
@@ -15,6 +17,9 @@ The supported semantic vocabulary is the existing mother/father/chain
 calculus. The generic reconstruction below does not assign meanings to new
 learned rules. No runtime, native rule package or source syntax is changed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

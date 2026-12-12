@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatIdentitySampleKernelObstruction
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatIdentitySampleKernelObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
 
 /-!
 # Saturated Obstruction for Identity-Anchor Sample Kernels
@@ -14,6 +16,8 @@ So finite repetition at the same point does not rescue the saturated route
 either: once the anchors collapse to the identity, the only same-route bridges
 are those compatible with a constant nonzero initial magnitude.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

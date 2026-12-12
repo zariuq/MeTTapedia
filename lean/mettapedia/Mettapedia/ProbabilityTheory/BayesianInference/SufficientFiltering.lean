@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.FiniteLumpability
-import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteLumpability
+public import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
 
 /-!
 # Filtering with sufficient state observations
@@ -10,6 +12,8 @@ constant inside each state class. Together these independent conditions make
 the aggregated distribution sufficient for the next prediction-and-observation
 update. This supplies a finite update square for sufficient concepts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

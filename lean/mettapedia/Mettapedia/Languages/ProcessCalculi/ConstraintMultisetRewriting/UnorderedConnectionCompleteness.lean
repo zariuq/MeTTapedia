@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedSequentialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnorderedSequentialization
 
 /-!
 # Independent graph acyclicity characterizes pure selected executions
@@ -9,6 +11,8 @@ acyclicity make the existing Kahn service construct an actual selected
 execution. The graph vertices remain occurrence indices throughout, even
 when different indices contain equal rules or equal whole event values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

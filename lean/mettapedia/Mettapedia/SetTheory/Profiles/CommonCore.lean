@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedDeduction
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBoundedFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetTheory
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedDeduction
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBoundedFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetTheory
 
 /-!
 # A shared first-order material-set law calculus
@@ -16,6 +18,8 @@ The dependency trace records free hypothesis occurrences in a proof tree,
 including repeated uses and both branches of a case analysis. It is a
 syntactic dependency ledger, rather than a trace of one evaluation branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

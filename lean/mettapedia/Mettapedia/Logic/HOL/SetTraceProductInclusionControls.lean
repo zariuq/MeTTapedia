@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetTraceProductInclusionProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.SetTraceProductInclusionProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
 
 /-!
 # Strict trace-product enlargement and a missing-bound countermodel
@@ -9,6 +11,9 @@ nonempty trace excluded by the original fibre. A separate trace containing
 an entry outside the domain satisfies the original application guard but
 fails membership in the bounded product.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetTraceProductInclusionControls

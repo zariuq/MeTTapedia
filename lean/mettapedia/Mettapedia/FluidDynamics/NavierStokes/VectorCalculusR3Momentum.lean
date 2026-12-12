@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Laplacian
 
 /-!
 # Vector Calculus R3: Momentum
 
 Coordinate derivative, convection, and momentum-equation identities for non-transported shear fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
 
 /-!
 # A concrete Stone-gunk semantic authority
@@ -27,6 +29,9 @@ semantic implication are not presented as a decision procedure for the full
 theory.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneGunkSemanticAuthority
@@ -50,19 +55,19 @@ def freeUltrafilterClaim : Pattern := .apply "stone-free-ultrafilters" []
 def perfectStoneClaim : Pattern := .apply "stone-perfect-space" []
 def atomicClaim : Pattern := .apply "stone-has-atom" []
 
-private def witnessGunkRule : RuleSchema :=
+def witnessGunkRule : RuleSchema :=
   { id := ⟨"stone-gunk-witness"⟩
     metavariables := []
     premises := []
     conclusion := gunkClaim }
 
-private def gunkToFreeRule : RuleSchema :=
+def gunkToFreeRule : RuleSchema :=
   { id := ⟨"stone-gunk-to-free-ultrafilters"⟩
     metavariables := []
     premises := [gunkClaim]
     conclusion := freeUltrafilterClaim }
 
-private def freeToPerfectRule : RuleSchema :=
+def freeToPerfectRule : RuleSchema :=
   { id := ⟨"stone-free-ultrafilters-to-perfect"⟩
     metavariables := []
     premises := [freeUltrafilterClaim]
@@ -112,16 +117,16 @@ def validated : ValidatedCalculusLanguageDef :=
 
 def object : CertificateGSLT.Object := ⟨validated⟩
 
-private def witnessGunkInstance : RuleInstance :=
+def witnessGunkInstance : RuleInstance :=
   ⟨⟨"stone-gunk-witness"⟩, []⟩
 
-private def gunkToFreeInstance : RuleInstance :=
+def gunkToFreeInstance : RuleInstance :=
   ⟨⟨"stone-gunk-to-free-ultrafilters"⟩, []⟩
 
-private def freeToPerfectInstance : RuleInstance :=
+def freeToPerfectInstance : RuleInstance :=
   ⟨⟨"stone-free-ultrafilters-to-perfect"⟩, []⟩
 
-private theorem witness_gunk_instantiates :
+theorem witness_gunk_instantiates :
     instantiateRule? validated witnessGunkInstance =
       some ([], gunkClaim) := by
   simp [instantiateRule?, validated, definition, witnessGunkRule,
@@ -130,7 +135,7 @@ private theorem witness_gunk_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem gunk_to_free_instantiates :
+theorem gunk_to_free_instantiates :
     instantiateRule? validated gunkToFreeInstance =
       some ([gunkClaim], freeUltrafilterClaim) := by
   simp [instantiateRule?, validated, definition, witnessGunkRule,
@@ -139,7 +144,7 @@ private theorem gunk_to_free_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem free_to_perfect_instantiates :
+theorem free_to_perfect_instantiates :
     instantiateRule? validated freeToPerfectInstance =
       some ([freeUltrafilterClaim], perfectStoneClaim) := by
   simp [instantiateRule?, validated, definition, witnessGunkRule,

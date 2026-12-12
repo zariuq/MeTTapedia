@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelEquivalence
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportActionLaws
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorModelEquivalence
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAssignmentTransportActionLaws
 
 /-!
 # Naturality of the coherent functor–model comparison
@@ -9,6 +11,9 @@ postcomposition through the actual parser and transport comparisons. These
 are natural isomorphisms on the full model and closed-diagram categories.
 The interpretation square also respects each supplied ordinary target cell.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

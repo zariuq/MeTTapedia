@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Bounded diagnostic retention with complete stream consumption
@@ -7,6 +9,8 @@ The reader retains a bounded prefix but consumes every finite input chunk. Reten
 and consumption are independent observations. Native read errors, scheduling,
 descriptor lifetimes and compiler correspondence are outside this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

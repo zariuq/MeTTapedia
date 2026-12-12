@@ -1,16 +1,22 @@
-import Mettapedia.Logic.StableIteration
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
-import Mathlib.Data.List.Forall2
-import Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
-import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
-import Mathlib.Logic.Relation
-import Mathlib.Data.List.Permutation
-import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
-import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+module
+
+public import Mettapedia.Logic.StableIteration
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+public import Mathlib.Data.List.Forall2
+public import Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+public import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.List.Permutation
+public import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
+public import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+import all Init.Data.List.Sort.Basic
+import all Mathlib.Data.List.Sort
+
+public section
 
 /-!
 # Deciding the declared equations of a bag presentation
@@ -420,10 +426,10 @@ private theorem representation_eraseTails {parameter : TermParam} {argument : Pa
   cases parameter with
   | simple bodyName type => trivial
   | abstractionNamed binderName bodyName type =>
-      obtain ⟨body,rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨_, _, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
       simp only [eraseTails,MatchesParameterRepresentation]
   | multiAbstractionNamed binderNames bodyName type =>
-      obtain ⟨arity,body,rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨_, _, _, rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
       simp only [eraseTails,MatchesParameterRepresentation]
 
 mutual
@@ -921,10 +927,10 @@ structure SourceOccurrence where
 
 namespace SourceOccurrence
 
-def leaf (unitLabel : String) (source : Pattern) : SourceOccurrence :=
+@[expose] def leaf (unitLabel : String) (source : Pattern) : SourceOccurrence :=
   ⟨source, [], .hole, normalForm (some unitLabel) source⟩
 
-def wrap (elements : List Pattern) (index : Nat) (inner : SourceOccurrence) : SourceOccurrence :=
+@[expose] def wrap (elements : List Pattern) (index : Nat) (inner : SourceOccurrence) : SourceOccurrence :=
   { inner with
     address := index :: inner.address
     context := .collection .hashBag (elements.take index) inner.context (elements.drop (index + 1)) none }
@@ -934,7 +940,7 @@ end SourceOccurrence
 /-- Enumerate physical algebra components in source order. Only closed bag
 carriers are traversed; constructors, binders and data boundaries stay intact.
 Actual unit leaves remain here and are accounted for separately below. -/
-def sourceOccurrences (unitLabel : String) : Pattern → List SourceOccurrence
+@[expose] def sourceOccurrences (unitLabel : String) : Pattern → List SourceOccurrence
   | .collection .hashBag elements none =>
       elements.attach.zipIdx.flatMap fun pair =>
         (sourceOccurrences unitLabel pair.1.val).map (SourceOccurrence.wrap elements pair.2)
@@ -1089,14 +1095,14 @@ theorem sourceOccurrences_sound {language : LanguageDef} {bag : GrammarRule} {un
 
 /-- Physical components omit actual unit leaves, while preserving their
 source records in the separate administrative account. -/
-def componentOccurrences (unitLabel : String) (source : Pattern) : List SourceOccurrence :=
+@[expose] def componentOccurrences (unitLabel : String) (source : Pattern) : List SourceOccurrence :=
   (sourceOccurrences unitLabel source).filter fun occurrence => decide (occurrence.value ≠ .apply unitLabel [])
 
 def unitOccurrences (unitLabel : String) (source : Pattern) : List SourceOccurrence :=
   (sourceOccurrences unitLabel source).filter fun occurrence => decide (occurrence.value = .apply unitLabel [])
 
 /-- Sorting transports complete source records, not their values alone. -/
-def sortOccurrences (occurrences : List SourceOccurrence) : List SourceOccurrence :=
+@[expose] def sortOccurrences (occurrences : List SourceOccurrence) : List SourceOccurrence :=
   occurrences.mergeSort fun first second => decide (patternCode first.value ≤ patternCode second.value)
 
 def normalizedOccurrences (unitLabel : String) (source : Pattern) : List SourceOccurrence :=
@@ -2747,15 +2753,15 @@ namespace Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.Algebr
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def proc : TypeExpr := .base "Proc"
-private def carrier : GrammarRule where
+def proc : TypeExpr := .base "Proc"
+def carrier : GrammarRule where
   label := "Parallel"
   category := "Proc"
   params := [.simple "processes" (.collection .hashBag proc)]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "PZero"}
 
-private def sourceLanguage : LanguageDef where
+def sourceLanguage : LanguageDef where
   name := "ScopedCaptureBoundary"
   types := [TypeDecl.plain "Proc"]
   terms := [
@@ -2767,28 +2773,28 @@ private def sourceLanguage : LanguageDef where
   equations := []
   rewrites := []
 
-private def free : FreeTypeContext := fun identifier =>
+def free : FreeTypeContext := fun identifier =>
   if identifier == "" then some proc else none
-private def schemaFree : FreeTypeContext := fun identifier =>
+def schemaFree : FreeTypeContext := fun identifier =>
   if identifier == "F" then some proc else none
-private def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
-private def shallow : Pattern := bag [.bvar 0, .fvar ""]
-private def deep : Pattern := bag [.bvar 2, .fvar ""]
-private def value : ContextualValue := {dependencies := [proc], ambient := 0, body := shallow}
-private def reversedValue : ContextualValue :=
+def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
+def shallow : Pattern := bag [.bvar 0, .fvar ""]
+def deep : Pattern := bag [.bvar 2, .fvar ""]
+def value : ContextualValue := {dependencies := [proc], ambient := 0, body := shallow}
+def reversedValue : ContextualValue :=
   {dependencies := [proc], ambient := 0, body := bag [.fvar "", .bvar 0]}
 
-private def specification : RuleBindingSpec where
+def specification : RuleBindingSpec where
   dependencies := [("F", [proc])]
   occurrences := [
     {name := "F", site := .left, path := [0, 0], arguments := [.bvar 0]},
     {name := "F", site := .left, path := [1, 0, 0, 0], arguments := [.bvar 2]}]
-private def schema : Pattern :=
+def schema : Pattern :=
   .apply "Pair" [.lambda none (.fvar "F"),
     .lambda none (.lambda none (.lambda none (.fvar "F")))]
-private def source : Pattern :=
+def source : Pattern :=
   .apply "Pair" [.lambda none shallow, .lambda none (.lambda none (.lambda none deep))]
-private def rule : RewriteRule where
+def rule : RewriteRule where
   name := "ScopedPair"
   typeContext := [("F", proc)]
   premises := []
@@ -3108,10 +3114,10 @@ theorem two_dependency_partial_recovery_admissible :
     ⟨checkHasType_sound (by decide +kernel), by decide +kernel, by decide +kernel⟩
   exact ⟨captured, recovered, recoverValue?_admissible_from_success spineCheck spine targetGood recovered⟩
 
-private def other : TypeExpr := .base "Other"
-private def mismatchLanguage : LanguageDef :=
+def other : TypeExpr := .base "Other"
+def mismatchLanguage : LanguageDef :=
   {sourceLanguage with types := [TypeDecl.plain "Proc", TypeDecl.plain "Other"]}
-private def mismatchedValue : ContextualValue :=
+def mismatchedValue : ContextualValue :=
   {dependencies := [other], ambient := 0, body := .bvar 0}
 
 /-- Raw inverse recovery ignores the dependency sorts. Actual target typing
@@ -3353,7 +3359,7 @@ theorem occurrence_substitution_admissible
     GeneralPremise.contextSubstitute_canonical bodyGood.canonical (fun index => (images index).1),
     GeneralPremise.contextSubstitute_objects bodyGood.object (fun index => (images index).2)⟩
 
-private theorem instantiateValue?_recorded_typed
+theorem instantiateValue?_recorded_typed
     {language : LanguageDef} {free : FreeTypeContext}
     {dependencies ambient locals : List TypeExpr} {expected : TypeExpr}
     {value : RuleBinding.ContextualValue} {arguments : List Pattern}
@@ -3423,15 +3429,15 @@ namespace Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.Forwar
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def proc : TypeExpr := .base "P"
-private def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
-private def carrier : GrammarRule where
+def proc : TypeExpr := .base "P"
+def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
+def carrier : GrammarRule where
   label := "Par"
   category := "P"
   params := [.simple "items" (.collection .hashBag proc)]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "Z"}
-private def language : LanguageDef where
+def language : LanguageDef where
   name := "ForwardScope"
   types := [TypeDecl.plain "P"]
   terms := [{label := "Z", category := "P", params := [], syntaxPattern := []}, carrier]
@@ -3440,12 +3446,12 @@ private def language : LanguageDef where
 private def firstBody : Pattern := .lambda none
   (bag [.bvar 0, bag [.bvar 2], .apply "Z" [], .bvar 1, .bvar 3])
 private def secondBody : Pattern := .lambda none (bag [.bvar 3, .bvar 2, .bvar 1, .bvar 0])
-private def firstValue : ContextualValue := {dependencies := [proc, proc], ambient := 1, body := firstBody}
-private def secondValue : ContextualValue := {dependencies := [proc, proc], ambient := 1, body := secondBody}
-private def arguments : List Pattern := [bag [.bvar 0, .apply "Z" []], .bvar 2]
-private def firstResult : Pattern := .lambda none
+def firstValue : ContextualValue := {dependencies := [proc, proc], ambient := 1, body := firstBody}
+def secondValue : ContextualValue := {dependencies := [proc, proc], ambient := 1, body := secondBody}
+def arguments : List Pattern := [bag [.bvar 0, .apply "Z" []], .bvar 2]
+def firstResult : Pattern := .lambda none
   (bag [.bvar 0, bag [.bvar 3], .apply "Z" [], bag [.bvar 1, .apply "Z" []], .bvar 4])
-private def secondResult : Pattern := .lambda none
+def secondResult : Pattern := .lambda none
   (bag [.bvar 4, .bvar 3, bag [.bvar 1, .apply "Z" []], .bvar 0])
 
 private theorem body_normals_equal : normalForm (some "Z") firstBody = normalForm (some "Z") secondBody := by
@@ -3510,8 +3516,8 @@ theorem escaped_argument_rejected :
     instantiateValue? {dependencies := [proc], ambient := 0, body := .bvar 0}
       0 1 [.bvar 1] = none := by decide +kernel
 
-private def other : TypeExpr := .base "Q"
-private def twoSorts : LanguageDef := {language with types := [TypeDecl.plain "P", TypeDecl.plain "Q"]}
+def other : TypeExpr := .base "Q"
+def twoSorts : LanguageDef := {language with types := [TypeDecl.plain "P", TypeDecl.plain "Q"]}
 
 /-- Scope and arity checks alone accept this wrong-sort argument. The typed
 argument premise rules it out, and the raw result has the wrong endpoint type. -/
@@ -3689,30 +3695,30 @@ namespace Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.DataRe
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def proc : TypeExpr := .base "P"
-private def dataType : TypeExpr := .collection .hashBag proc
-private def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
-private def schema : Pattern := .apply "Pair"
+def proc : TypeExpr := .base "P"
+def dataType : TypeExpr := .collection .hashBag proc
+def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
+def schema : Pattern := .apply "Pair"
   [.collection .hashBag [] (some "R"), .collection .hashBag [] (some "R")]
-private def specification : RuleBindingSpec where
+def specification : RuleBindingSpec where
   dependencies := [("R", [])]
   occurrences := [
     {name := "R", site := .left, path := [0, 0], arguments := []},
     {name := "R", site := .left, path := [1, 0], arguments := []}]
-private def rule : RewriteRule where
+def rule : RewriteRule where
   name := "UseRest"
   typeContext := [("R", dataType)]
   left := schema
   right := .apply "Z" []
   premises := []
   bindings := some specification
-private def carrier : GrammarRule where
+def carrier : GrammarRule where
   label := "Par"
   category := "P"
   params := [.simple "items" dataType]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "Z"}
-private def language : LanguageDef where
+def language : LanguageDef where
   name := "DataRest"
   types := [TypeDecl.plain "P"]
   terms := [
@@ -3721,15 +3727,15 @@ private def language : LanguageDef where
     {label := "Pair", category := "P", params := [.simple "first" proc, .simple "second" proc], syntaxPattern := []}]
   equations := []
   rewrites := [rule]
-private def subject : Pattern := .apply "Pair" [bag [], bag [.apply "Z" []]]
-private def presentation : Pattern := .apply "Pair" [bag [], bag []]
-private def emptyValue : ContextualValue := {dependencies := [], ambient := 0, body := bag []}
-private def unitValue : ContextualValue := {dependencies := [], ambient := 0, body := bag [.apply "Z" []]}
-private def captured : ScopedRuleMatching.Assignment := [("R", emptyValue)]
-private def compare := AlgebraFocus.RecursiveView.normalBodyComparison "Z"
-private def schemaFree : FreeTypeContext := fun identifier => if identifier == "R" then some dataType else none
+def subject : Pattern := .apply "Pair" [bag [], bag [.apply "Z" []]]
+def presentation : Pattern := .apply "Pair" [bag [], bag []]
+def emptyValue : ContextualValue := {dependencies := [], ambient := 0, body := bag []}
+def unitValue : ContextualValue := {dependencies := [], ambient := 0, body := bag [.apply "Z" []]}
+def captured : ScopedRuleMatching.Assignment := [("R", emptyValue)]
+def compare := AlgebraFocus.RecursiveView.normalBodyComparison "Z"
+def schemaFree : FreeTypeContext := fun identifier => if identifier == "R" then some dataType else none
 
-private theorem laws : BareBagTheory {language with equations := []} carrier (some "Z") :=
+theorem laws : BareBagTheory {language with equations := []} carrier (some "Z") :=
   (bagTheory_of_check (by decide +kernel)).asBare rfl
 
 private theorem emptyGood : Admissible language FreeTypeContext.empty [] dataType emptyValue.body :=
@@ -3805,7 +3811,7 @@ theorem normal_form_is_not_data_readback :
   obtain ⟨declaration, _, _, impossible⟩ := declared_constructor_of_hasType_apply typed
   cases impossible
 
-private def dataFree : FreeTypeContext := fun identifier => if identifier == "D" then some dataType else none
+def dataFree : FreeTypeContext := fun identifier => if identifier == "D" then some dataType else none
 
 /-- An opaque data variable keeps its declared collection type. The source
 decision proof handles it by lookup inversion, not a scalar retyping. -/
@@ -3956,15 +3962,15 @@ namespace Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.Algebr
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def proc : TypeExpr := .base "P"
-private def dataType : TypeExpr := .collection .hashBag proc
-private def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
+def proc : TypeExpr := .base "P"
+def dataType : TypeExpr := .collection .hashBag proc
+def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
 private def zero : GrammarRule where
   label := "Zero"
   category := "P"
   params := []
   syntaxPattern := []
-private def carrier : GrammarRule where
+def carrier : GrammarRule where
   label := "Par"
   category := "P"
   params := [.simple "items" dataType]
@@ -3976,27 +3982,27 @@ private def wrapper : GrammarRule where
   params := [.simple "data" dataType]
   syntaxPattern := []
   collectionRepresentation := .wrapped
-private def specification : RuleBindingSpec where
+def specification : RuleBindingSpec where
   dependencies := [("R", [])]
   occurrences := []
-private def rule : RewriteRule where
+def rule : RewriteRule where
   name := "ConsumeData"
   typeContext := [("R", dataType)]
   premises := []
   left := .apply "F" [.collection .hashBag [] (some "R")]
   right := .apply "Zero" []
   bindings := some specification
-private def baseLanguage : LanguageDef where
+def baseLanguage : LanguageDef where
   name := "OpaqueDataBase"
   types := [TypeDecl.plain "P"]
   terms := [zero, carrier]
   equations := []
   rewrites := []
-private def language : LanguageDef :=
+def language : LanguageDef :=
   {baseLanguage with terms := [zero, carrier, wrapper], rewrites := [rule]}
-private def source : Pattern := .apply "F" [.bvar 0]
-private def redex : Pattern := .apply "F" [bag [.bvar 0]]
-private def result : Pattern := .apply "Zero" []
+def source : Pattern := .apply "F" [.bvar 0]
+def redex : Pattern := .apply "F" [bag [.bvar 0]]
+def result : Pattern := .apply "Zero" []
 
 /-- The larger language and its rest schema pass the actual static checks.
 The caller's collection-valued binder is a typed object, not a malformed term. -/
@@ -4022,7 +4028,7 @@ theorem bare_profile_excludes_extension :
   change false = true at impossible
   cases impossible
 
-private theorem algebra : Mettapedia.GSLT.LanguageDef.EquationSemantics.AlgebraRule
+theorem algebra : Mettapedia.GSLT.LanguageDef.EquationSemantics.AlgebraRule
     language carrier .hashBag {flatten := true, unit := some "Zero"} := by
   refine ⟨by decide +kernel, rfl, ⟨"items", rfl⟩, ?_⟩
   intro identifier declared
@@ -4493,7 +4499,7 @@ theorem recoverValue?_source_transport
 
 /-- The ordered source observation retains declaration names, binder
 dependencies, ambient contexts, and reference-equivalent bodies. -/
-private abbrev AssignmentSourceRel (relEnv : Engine.RelationEnv) (language : LanguageDef)
+abbrev AssignmentSourceRel (relEnv : Engine.RelationEnv) (language : LanguageDef)
     (first second : ScopedRuleMatching.Assignment) : Prop :=
   List.Forall₂ (fun (old current : String × ContextualValue) =>
     old.1 = current.1 ∧ old.2.dependencies = current.2.dependencies ∧
@@ -5376,11 +5382,11 @@ theorem publication_origins {language : LanguageDef} {bag : GrammarRule} {unitLa
 
 namespace Controls
 
-private def source : Pattern := .collection .hashBag
+def source : Pattern := .collection .hashBag
   [.collection .hashBag [.fvar "a",.fvar "a"] none,.apply "unit" []] none
-private def occurrences := normalizedOccurrences "unit" source
-private def initial := start 1 occurrences
-private def finished := run 128 initial
+def occurrences := normalizedOccurrences "unit" source
+def initial := start 1 occurrences
+def finished := run 128 initial
 
 theorem nested_equal_values_keep_physical_origins :
     occurrences.map SourceOccurrence.value = [.fvar "a",.fvar "a"] ∧
@@ -6224,11 +6230,11 @@ inductive Focus where
 
 namespace Focus
 
-def bound : Focus → List TypeExpr
+@[expose] def bound : Focus → List TypeExpr
   | .original bound _ _ _ => bound
   | .grouped bound _ => bound
 
-def expected (category : String) : Focus → TypeExpr
+@[expose] def expected (category : String) : Focus → TypeExpr
   | .original _ expected _ _ => expected
   | .grouped _ _ => .base category
 
@@ -6444,7 +6450,7 @@ def Focus.Valid (language : LanguageDef) (free : FreeTypeContext) (category unit
   | .grouped bound components =>
       ∀ occurrence ∈ components,ComponentValid language free bound category unitLabel occurrence
 
-private theorem normalForm_stable {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
+theorem normalForm_stable {language : LanguageDef} {bag : GrammarRule} {unitLabel : String}
     (laws : BareBagTheory {language with equations := []} bag (some unitLabel))
     (base : BasePremiseEvaluator) {free : FreeTypeContext} {bound : List TypeExpr} {expected : TypeExpr}
     {source : Pattern} (good : Admissible language free bound expected source)
@@ -6484,10 +6490,10 @@ def rebaseHead (outer : OneHoleContext) : SourceHead → SourceHead
   | .unit => .unit
   | .physical occurrence => .physical (occurrence.underContext outer)
 
-private theorem rebaseHead_original (outer : OneHoleContext) (head : SourceHead) (unitLabel : String) :
+theorem rebaseHead_original (outer : OneHoleContext) (head : SourceHead) (unitLabel : String) :
     (rebaseHead outer head).original unitLabel = head.original unitLabel := by cases head <;> rfl
 
-private theorem sourceHead?_underContext (outer : OneHoleContext) (occurrences : List SourceOccurrence) :
+theorem sourceHead?_underContext (outer : OneHoleContext) (occurrences : List SourceOccurrence) :
     sourceHead? (occurrences.map (SourceOccurrence.underContext outer)) =
       (sourceHead? occurrences).map (rebaseHead outer) := by
   cases occurrences with
@@ -6584,7 +6590,8 @@ theorem typed_normalForm_represents {language : LanguageDef} {bag : GrammarRule}
   cases parameter with
   | simple name type => trivial
   | abstractionNamed binder bodyName type =>
-    obtain ⟨body,rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff binder bodyName type source).mp represented
+    obtain ⟨display, body, rfl⟩ :=
+      (matchesParameterRepresentation_abstractionNamed_iff binder bodyName type source).mp represented
     have nonbag : ¬ IsBagNode target := by
       rintro ⟨elements,rfl⟩
       have equation := (bag_typing laws.toBareBagPresentation
@@ -6593,12 +6600,14 @@ theorem typed_normalForm_represents {language : LanguageDef} {bag : GrammarRule}
       have typed := sourceGood.typed
       cases typed
       cases equation
-    have image : normalForm (some unitLabel) target = .lambda none (normalForm (some unitLabel) body) := by
+    have image : normalForm (some unitLabel) target = .lambda display (normalForm (some unitLabel) body) := by
       simpa only [normalForm] using same.symm
     obtain ⟨targetBody,shape,_⟩ := normalForm_lambda_inverse nonbag image
-    exact (matchesParameterRepresentation_abstractionNamed_iff binder bodyName type target).mpr ⟨targetBody,shape⟩
+    exact (matchesParameterRepresentation_abstractionNamed_iff binder bodyName type target).mpr
+      ⟨display, targetBody, shape⟩
   | multiAbstractionNamed binders bodyName type =>
-    obtain ⟨arity,body,rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff binders bodyName type source).mp represented
+    obtain ⟨arity, display, body, rfl⟩ :=
+      (matchesParameterRepresentation_multiAbstractionNamed_iff binders bodyName type source).mp represented
     have nonbag : ¬ IsBagNode target := by
       rintro ⟨elements,rfl⟩
       have equation := (bag_typing laws.toBareBagPresentation
@@ -6607,10 +6616,11 @@ theorem typed_normalForm_represents {language : LanguageDef} {bag : GrammarRule}
       have typed := sourceGood.typed
       cases typed
       cases equation
-    have image : normalForm (some unitLabel) target = .multiLambda arity [] (normalForm (some unitLabel) body) := by
+    have image : normalForm (some unitLabel) target = .multiLambda arity display (normalForm (some unitLabel) body) := by
       simpa only [normalForm] using same.symm
     obtain ⟨targetBody,shape,_⟩ := normalForm_multiLambda_inverse nonbag image
-    exact (matchesParameterRepresentation_multiAbstractionNamed_iff binders bodyName type target).mpr ⟨arity,targetBody,shape⟩
+    exact (matchesParameterRepresentation_multiAbstractionNamed_iff binders bodyName type target).mpr
+      ⟨arity, display, targetBody, shape⟩
 
 /-- Erasing the retained physical records recovers exactly the focused
 normal value, without changing their stored zippers. -/
@@ -8566,16 +8576,17 @@ structure State where
   agenda : List Task
   answers : List Spelling
 
-private def frame (path : List Nat) (schemaBound : List TypeExpr) (focus : Focus) : Frame :=
+def frame (path : List Nat) (schemaBound : List TypeExpr) (focus : Focus) : Frame :=
   ⟨path,schemaBound,focus,none,none⟩
 
+@[expose]
 def constructorReady (parameters : Parameters) (schemaBound : List TypeExpr) (focus : Focus)
     (label : String) (schemas sources : List Pattern) (row : GrammarRule) : Bool :=
   row.label == label && focus.expected parameters.category == .base row.category && !usesBareCollection? row &&
     checkArgumentsHaveTypes parameters.language parameters.free focus.bound sources row.params &&
       RestAwareTyping.checkSchemaArguments parameters.language parameters.schemaFree schemaBound schemas row.params
 
-def allocationTasks (schemaBound : List TypeExpr) (path : List Nat) (focus : Focus)
+@[expose] def allocationTasks (schemaBound : List TypeExpr) (path : List Nat) (focus : Focus)
     (schemas : List Pattern) (rest : Option String) (next : Continuation .spelling)
     (allocation : List (List SourceOccurrence) × List SourceOccurrence) : List Task :=
   let residual := sortOccurrences allocation.2
@@ -8586,7 +8597,7 @@ def allocationTasks (schemaBound : List TypeExpr) (path : List Nat) (focus : Foc
 
 /-- Each transition retains unresolved child work. Collection allocation is
 advanced through the actual incremental cursor, never its completed list. -/
-def expand (parameters : Parameters) : Task → List Task × List Spelling
+@[expose] def expand (parameters : Parameters) : Task → List Task × List Spelling
   | .request (.at schemaBound path schema focus) next =>
       let parent := frame path schemaBound focus
       match schema with
@@ -8697,7 +8708,7 @@ def expand (parameters : Parameters) : Task → List Task × List Spelling
 def startAt (schemaBound : List TypeExpr) (path : List Nat) (schema : Pattern) (focus : Focus) : State :=
   ⟨[.request (.at schemaBound path schema focus) .done],[]⟩
 
-def tick (parameters : Parameters) (state : State) : State :=
+@[expose] def tick (parameters : Parameters) (state : State) : State :=
   match state.agenda with
   | [] => state
   | task :: pending =>
@@ -8708,7 +8719,7 @@ def run (parameters : Parameters) : Nat → State → State
   | 0,state => state
   | steps + 1,state => run parameters steps (tick parameters state)
 
-def complete (state : State) : Bool := state.agenda.isEmpty
+@[expose] def complete (state : State) : Bool := state.agenda.isEmpty
 
 def results (parameters : Parameters) : {kind : Kind} → Query kind → List (Value kind)
   | _,.at schemaBound path schema focus =>
@@ -10204,7 +10215,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open AlgebraFocus.RecursiveView
 
-private def collapsedSubject : Pattern := normalForm (some "Z") subject
+def collapsedSubject : Pattern := normalForm (some "Z") subject
 
 /-- The existing declared repeated-rest rule is covered even after both
 child collection presentations collapse to units. Every interrupted retained
@@ -10677,7 +10688,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 def sortTagged (occurrences : List SourceOccurrence) : List SourceOccurrence :=
   occurrences.mergeSort fun first second => lexLe (ser first.value) (ser second.value)
 
-private def sortTaggedCached (occurrences : List SourceOccurrence) : List SourceOccurrence :=
+def sortTaggedCached (occurrences : List SourceOccurrence) : List SourceOccurrence :=
   List.mergeSortWithOrderedCheck (fun occurrence => ser occurrence.value) lexLe occurrences
 
 @[csimp] theorem sortTagged_eq_cached : sortTagged = sortTaggedCached := by
@@ -10803,16 +10814,16 @@ namespace Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.Lexica
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding
 open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
-private def proc : TypeExpr := .base "P"
-private def dataType : TypeExpr := .collection .hashBag proc
-private def bag (items : List Pattern) : Pattern := .collection .hashBag items none
-private def carrier : GrammarRule where
+def proc : TypeExpr := .base "P"
+def dataType : TypeExpr := .collection .hashBag proc
+def bag (items : List Pattern) : Pattern := .collection .hashBag items none
+def carrier : GrammarRule where
   label := "Par"
   category := "P"
   params := [.simple "items" dataType]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "Z"}
-private def language : LanguageDef where
+def language : LanguageDef where
   name := "LexicalReadout"
   types := [TypeDecl.plain "P"]
   terms := [
@@ -10820,11 +10831,11 @@ private def language : LanguageDef where
     {label := "W", category := "P", params := [], syntaxPattern := []}, carrier]
   equations := []
   rewrites := []
-private def free : FreeTypeContext := fun identifier => if identifier == "" then some proc else none
-private def source : Pattern := bag [.bvar 2, bag [.apply "Z" [], .fvar ""]]
-private def lexical : Pattern := bag [.bvar 2, .fvar ""]
-private def numeric : Pattern := bag [.fvar "", .bvar 2]
-private theorem laws : BareBagTheory language carrier (some "Z") :=
+def free : FreeTypeContext := fun identifier => if identifier == "" then some proc else none
+def source : Pattern := bag [.bvar 2, bag [.apply "Z" [], .fvar ""]]
+def lexical : Pattern := bag [.bvar 2, .fvar ""]
+def numeric : Pattern := bag [.fvar "", .bvar 2]
+theorem laws : BareBagTheory language carrier (some "Z") :=
   (bagTheory_of_check (by decide +kernel)).asBare rfl
 
 /-- The real native declaration removes the unit and flattens nesting, but
@@ -11748,102 +11759,6 @@ private theorem algebraTrace_observation (laws : List Laws) (bound : List TypeEx
     (each child member).1), algebraTrace_rooted laws bound expected declaration source kind rest children
     (sourceChildren_rooted each)⟩
 
-private theorem reduceAtTagged_source_observation (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) : ∀ bound expected,
-    SourceObservation source (reduceAtTagged laws domains language free bound source expected) := by
-  induction source using Pattern.inductionOn with
-  | hbvar index =>
-      intro bound expected
-      simpa only [reduceAtTagged] using opaqueTrace_observation bound (some expected) (.bvar index) true
-  | hfvar identifier =>
-      intro bound expected
-      simpa only [reduceAtTagged] using opaqueTrace_observation bound (some expected) (.fvar identifier) true
-  | happly label arguments recurse =>
-      intro bound expected
-      simp only [reduceAtTagged]
-      cases selected : applicationRule? domains language free bound expected label arguments with
-      | none => exact opaqueTrace_observation _ _ _ _
-      | some rule =>
-          apply assembleTrace_observation
-          apply liftedChildren_observations
-            (reduceArgumentsTagged_rel laws domains language free bound arguments rule.params SourceObservation
-              (fun argument member expected => recurse argument member bound expected)
-              (fun argument => opaqueTrace_observation bound none argument false))
-          intro index source member
-          simpa only [Nat.zero_add, OneHoleContext.fill] using
-            congrArg (Pattern.apply label) (raw_source_reconstruct member)
-  | hlambda display body recurse =>
-      intro bound expected
-      cases expected with
-      | arrow domain codomain =>
-          simp only [reduceAtTagged]
-          apply assembleTrace_observation
-          intro child member
-          cases List.mem_singleton.mp member
-          exact sourceObservation_underContext (.lambda display .hole) (recurse (domain :: bound) codomain)
-      | _ => simp only [reduceAtTagged]; exact opaqueTrace_observation _ _ _ _
-  | hmultiLambda arity displays body recurse =>
-      intro bound expected
-      cases expected with
-      | arrow domain codomain =>
-          cases domain with
-          | multiBinder inner =>
-              simp only [reduceAtTagged]
-              apply assembleTrace_observation
-              intro child member
-              cases List.mem_singleton.mp member
-              exact sourceObservation_underContext (.multiLambda arity displays .hole)
-                (recurse (List.replicate arity inner ++ bound) codomain)
-          | _ => simp only [reduceAtTagged]; exact opaqueTrace_observation _ _ _ _
-      | _ => simp only [reduceAtTagged]; exact opaqueTrace_observation _ _ _ _
-  | hsubst body replacement bodyIH replacementIH =>
-      intro bound expected
-      simp only [reduceAtTagged]
-      cases selected : substitutionDomain? domains language free bound expected body replacement with
-      | none => exact opaqueTrace_observation _ _ _ _
-      | some domain =>
-          apply assembleTrace_observation
-          intro child member
-          rcases List.mem_cons.mp member with rfl | member
-          · exact sourceObservation_underContext (.substBody .hole replacement) (bodyIH (domain :: bound) expected)
-          · cases List.mem_singleton.mp member
-            exact sourceObservation_underContext (.substReplacement body .hole) (replacementIH bound domain)
-  | hcollection kind elements rest recurse =>
-      intro bound expected
-      have children (element : TypeExpr) :
-          ∀ child ∈ collectionTaggedChildren laws domains language free bound kind elements rest element,
-            SourceObservation (.collection kind elements rest) child := by
-        apply liftedChildren_observations
-          (reduceElementsTagged_rel laws domains language free bound elements element SourceObservation
-            (fun value member => recurse value member bound element))
-        intro index value selected
-        simpa only [Nat.zero_add, OneHoleContext.fill] using
-          congrArg (fun values => Pattern.collection kind values rest) (raw_source_reconstruct selected)
-      refine reduceAtTagged_collectionCases laws domains language free bound kind elements rest
-        (fun _ trace => SourceObservation (.collection kind elements rest) trace) ?_ ?_ ?_ expected
-      · intro type
-        exact opaqueTrace_observation _ _ _ _
-      · intro element
-        exact assembleTrace_observation _ _ _ _ _ _ (children element)
-      · intro type rule element _ _
-        exact algebraTrace_observation _ _ _ _ _ _ _ _ (children element)
-
-/-- Every actual source visit is retained once in its original record: as a
-surviving output node, an explicit unit removal or a flattened carrier node.
-This conserves equal-token multiplicity and does not assign new identities. -/
-theorem reduceAtTagged_source_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
-    (free : FreeTypeContext) (source : Pattern) :
-    ∀ bound expected, (reduceAtTagged laws domains language free bound source expected).SourceAccount := fun bound expected =>
-  (reduceAtTagged_source_observation laws domains language free source bound expected).1
-
-/-- Every record in the full visit account has its actual original zipper
-and address, including the records later classified as administration. -/
-theorem reduceAtTagged_original_points (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
-    (free : FreeTypeContext) (source : Pattern) :
-    ∀ bound expected, ∀ origin ∈ (reduceAtTagged laws domains language free bound source expected).visited,
-      TypedOrigin.Rooted source origin := fun bound expected =>
-  (reduceAtTagged_source_observation laws domains language free source bound expected).2
-
 private theorem trace_underContext_distinct (context : OneHoleContext) {trace : TaggedReduction}
     (distinct : (trace.visited.map (fun origin => origin.source.address)).Nodup) :
     ((trace.underContext context).visited.map (fun origin => origin.source.address)).Nodup := by
@@ -11935,43 +11850,6 @@ private theorem algebraRootedTrace_distinct (laws : List Laws) (bound : List Typ
   obtain ⟨origin,member,empty⟩ := List.mem_map.mp present
   exact nonempty origin member empty
 
-private theorem reduceArgumentsTagged_length (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
-    (arguments : List Pattern) (parameters : List TermParam) :
-    (reduceArgumentsTagged laws domains language free bound arguments parameters).length = arguments.length :=
-  (reduceArgumentsTagged_rel laws domains language free bound arguments parameters (fun _ _ => True)
-    (fun _ _ _ => trivial) (fun _ => trivial)).length_eq.symm
-
-private theorem reduceElementsTagged_length (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
-    (elements : List Pattern) (expected : TypeExpr) :
-    (reduceElementsTagged laws domains language free bound elements expected).length = elements.length :=
-  (reduceElementsTagged_rel laws domains language free bound elements expected (fun _ _ => True)
-    (fun _ _ => trivial)).length_eq.symm
-
-private theorem reduceArgumentsTagged_distinct_of
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
-    (bound : List TypeExpr) (arguments : List Pattern) (parameters : List TermParam)
-    (each : ∀ argument ∈ arguments, ∀ expected,
-      ((reduceAtTagged laws domains language free bound argument expected).visited.map (fun origin => origin.source.address)).Nodup) :
-    ∀ child ∈ reduceArgumentsTagged laws domains language free bound arguments parameters,
-      (child.visited.map (fun origin => origin.source.address)).Nodup :=
-  observeAlignedChildren
-    (reduceArgumentsTagged_rel laws domains language free bound arguments parameters
-      (fun _ child => (child.visited.map (fun origin => origin.source.address)).Nodup)
-      each (fun _ => List.nodup_singleton _))
-
-private theorem reduceElementsTagged_distinct_of
-    (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef) (free : FreeTypeContext)
-    (bound : List TypeExpr) (elements : List Pattern) (expected : TypeExpr)
-    (each : ∀ element ∈ elements,
-      ((reduceAtTagged laws domains language free bound element expected).visited.map (fun origin => origin.source.address)).Nodup) :
-    ∀ child ∈ reduceElementsTagged laws domains language free bound elements expected,
-      (child.visited.map (fun origin => origin.source.address)).Nodup :=
-  observeAlignedChildren
-    (reduceElementsTagged_rel laws domains language free bound elements expected
-      (fun _ child => (child.visited.map (fun origin => origin.source.address)).Nodup) each)
-
 private theorem childVisits_nonempty (frame : Nat → OneHoleContext) (start : Nat) (children : List TaggedReduction)
     (frames : ∀ index, index < children.length →
       GeneralTypedSites.contextAddress (frame (start + index)) = [start + index]) :
@@ -11981,47 +11859,102 @@ private theorem childVisits_nonempty (frame : Nat → OneHoleContext) (start : N
   rw [address] at empty
   cases empty
 
-/-- Equal normalized values never reuse one source visit: original child
-addresses remain pairwise distinct throughout the complete account. -/
-theorem reduceAtTagged_original_addresses_distinct (laws : List Laws) (domains : List TypeExpr)
-    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) :
-    ∀ bound expected,
-      ((reduceAtTagged laws domains language free bound source expected).visited.map
-        (fun origin => origin.source.address)).Nodup := by
+private abbrev UniqueAddresses (trace : TaggedReduction) : Prop :=
+  (trace.visited.map (fun origin => origin.source.address)).Nodup
+
+private abbrev SourceInvariant (source : Pattern) (trace : TaggedReduction) : Prop :=
+  SourceObservation source trace ∧ UniqueAddresses trace
+
+/-- The child zippers read their common source and cannot claim one another's
+    addresses. An output equality does not imply equality of visits. -/
+private abbrev SourceForest (source : Pattern) (children : List TaggedReduction) : Prop :=
+  (∀ child ∈ children, SourceObservation source child) ∧
+  ((children.flatMap TaggedReduction.visited).map (fun origin => origin.source.address)).Nodup ∧
+  ∀ origin ∈ children.flatMap TaggedReduction.visited, origin.source.address ≠ []
+
+private theorem opaqueInvariant (bound : List TypeExpr) (expected : Option TypeExpr)
+    (source : Pattern) (complete : Bool) : SourceInvariant source (opaqueTrace bound expected source complete) :=
+  ⟨opaqueTrace_observation bound expected source complete, List.nodup_singleton _⟩
+
+private theorem liftedSourceForest {sources : List Pattern} {traces : List TaggedReduction}
+    (aligned : List.Forall₂ SourceInvariant sources traces)
+    (frame : Nat → OneHoleContext) (whole : Pattern)
+    (fills : ∀ index child, sources[index]? = some child → (frame index).fill child = whole)
+    (address : ∀ index, index < traces.length → GeneralTypedSites.contextAddress (frame index) = [index]) :
+    SourceForest whole (liftedChildren frame 0 traces) := by
+  have fillsAt : ∀ index child, sources[index]? = some child → (frame (0 + index)).fill child = whole := by
+    simpa only [Nat.zero_add] using fills
+  have frames : ∀ index, index < traces.length →
+      GeneralTypedSites.contextAddress (frame (0 + index)) = [0 + index] := by
+    simpa only [Nat.zero_add] using address
+  exact ⟨liftedChildren_observations (aligned.imp (fun _ _ h => h.1)) frame 0 whole fillsAt,
+    liftedChildren_distinct frame 0 traces frames
+      (observeAlignedChildren (aligned.imp (fun _ _ h => h.2))),
+    childVisits_nonempty frame 0 traces frames⟩
+
+private theorem singletonSourceForest (frame : OneHoleContext) {source : Pattern}
+    {trace : TaggedReduction} (localProof : SourceInvariant source trace)
+    (nonempty : GeneralTypedSites.contextAddress frame ≠ []) :
+    SourceForest (frame.fill source) [trace.underContext frame] := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro child mem
+    cases List.mem_singleton.mp mem
+    exact sourceObservation_underContext frame localProof.1
+  · simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil] using
+      trace_underContext_distinct frame localProof.2
+  · intro origin mem missing
+    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, TaggedReduction.underContext] at mem
+    obtain ⟨old, _, rfl⟩ := List.mem_map.mp mem
+    exact nonempty (List.append_eq_nil_iff.mp missing).1
+
+private theorem assembledInvariant (bound : List TypeExpr) (expected : TypeExpr)
+    (declaration : Option (Nat × GrammarRule)) (source target : Pattern) (children : List TaggedReduction)
+    (forest : SourceForest source children) : SourceInvariant source
+      (assembleTrace bound expected declaration source target children) :=
+  ⟨assembleTrace_observation bound expected declaration source target children forest.1,
+    rootedTrace_distinct bound expected declaration source target children forest.2.1 forest.2.2⟩
+
+private theorem algebraInvariant (laws : List Laws) (bound : List TypeExpr) (expected : TypeExpr)
+    (declaration : Nat × GrammarRule) (source : Pattern) (kind : CollType) (rest : Option String)
+    (children : List TaggedReduction) (forest : SourceForest source children) : SourceInvariant source
+      (algebraTrace laws bound expected declaration source kind rest children) :=
+  ⟨algebraTrace_observation laws bound expected declaration source kind rest children forest.1,
+    algebraRootedTrace_distinct laws bound expected declaration source kind rest children forest.2.1 forest.2.2⟩
+
+private theorem reduceAtTagged_source_invariant (laws : List Laws) (domains : List TypeExpr)
+    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) : ∀ bound expected,
+    SourceInvariant source (reduceAtTagged laws domains language free bound source expected) := by
   induction source using Pattern.inductionOn with
-  | hbvar index => intro bound expected; simp only [reduceAtTagged, opaqueTrace, List.map_cons, List.map_nil]; exact List.nodup_singleton _
-  | hfvar identifier => intro bound expected; simp only [reduceAtTagged, opaqueTrace, List.map_cons, List.map_nil]; exact List.nodup_singleton _
+  | hbvar index =>
+      intro bound expected
+      simpa only [reduceAtTagged] using opaqueInvariant bound (some expected) (.bvar index) true
+  | hfvar identifier =>
+      intro bound expected
+      simpa only [reduceAtTagged] using opaqueInvariant bound (some expected) (.fvar identifier) true
   | happly label arguments recurse =>
       intro bound expected
       simp only [reduceAtTagged]
-      cases selected : applicationRule? domains language free bound expected label arguments with
-      | none => exact List.nodup_singleton _
+      cases applicationRule? domains language free bound expected label arguments with
+      | none => exact opaqueInvariant _ _ _ _
       | some rule =>
-          have frames : ∀ index, index < (reduceArgumentsTagged laws domains language free bound arguments rule.params).length →
-              GeneralTypedSites.contextAddress
-                (.apply label (arguments.take (0 + index)) .hole (arguments.drop (0 + index + 1))) = [0 + index] := by
-            intro index within
-            rw [reduceArgumentsTagged_length] at within
-            simp only [GeneralTypedSites.contextAddress, List.length_take, Nat.zero_add,
-              Nat.min_eq_left (Nat.le_of_lt within)]
-          apply rootedTrace_distinct
-          · exact liftedChildren_distinct _ _ _ frames
-              (reduceArgumentsTagged_distinct_of laws domains language free bound arguments rule.params
-                (fun value member expected => recurse value member bound expected))
-          · exact childVisits_nonempty _ _ _ frames
+          apply assembledInvariant
+          have aligned := reduceArgumentsTagged_rel laws domains language free bound arguments rule.params
+            SourceInvariant (fun value mem ty => recurse value mem bound ty)
+            (fun argument => opaqueInvariant bound none argument false)
+          refine liftedSourceForest aligned _ _ ?_ ?_
+          · intro index child selected
+            simpa only [OneHoleContext.fill] using congrArg (Pattern.apply label) (raw_source_reconstruct selected)
+          · intro index within
+            rw [← aligned.length_eq] at within
+            simp only [GeneralTypedSites.contextAddress, List.length_take, Nat.min_eq_left (Nat.le_of_lt within)]
   | hlambda display body recurse =>
       intro bound expected
       cases expected with
       | arrow domain codomain =>
           simp only [reduceAtTagged]
-          apply rootedTrace_distinct
-          · simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil] using
-              trace_underContext_distinct (.lambda display .hole) (recurse (domain :: bound) codomain)
-          · intro origin member empty
-            simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil] at member
-            obtain ⟨old,_,rfl⟩ := List.mem_map.mp member
-            cases empty
-      | _ => simp only [reduceAtTagged]; exact List.nodup_singleton _
+          exact assembledInvariant _ _ _ _ _ _
+            (singletonSourceForest (.lambda display .hole) (recurse (domain :: bound) codomain) (by intro impossible; cases impossible))
+      | _ => simp only [reduceAtTagged]; exact opaqueInvariant _ _ _ _
   | hmultiLambda arity displays body recurse =>
       intro bound expected
       cases expected with
@@ -12029,76 +11962,89 @@ theorem reduceAtTagged_original_addresses_distinct (laws : List Laws) (domains :
           cases domain with
           | multiBinder inner =>
               simp only [reduceAtTagged]
-              apply rootedTrace_distinct
-              · simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil] using
-                  trace_underContext_distinct (.multiLambda arity displays .hole) (recurse (List.replicate arity inner ++ bound) codomain)
-              · intro origin member empty
-                simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil] at member
-                obtain ⟨old,_,rfl⟩ := List.mem_map.mp member
-                cases empty
-          | _ => simp only [reduceAtTagged]; exact List.nodup_singleton _
-      | _ => simp only [reduceAtTagged]; exact List.nodup_singleton _
+              exact assembledInvariant _ _ _ _ _ _
+                (singletonSourceForest (.multiLambda arity displays .hole)
+                  (recurse (List.replicate arity inner ++ bound) codomain) (by intro impossible; cases impossible))
+          | _ => simp only [reduceAtTagged]; exact opaqueInvariant _ _ _ _
+      | _ => simp only [reduceAtTagged]; exact opaqueInvariant _ _ _ _
   | hsubst body replacement bodyIH replacementIH =>
       intro bound expected
       simp only [reduceAtTagged]
-      cases selected : substitutionDomain? domains language free bound expected body replacement with
-      | none => exact List.nodup_singleton _
+      cases substitutionDomain? domains language free bound expected body replacement with
+      | none => exact opaqueInvariant _ _ _ _
       | some domain =>
-          have frames : ∀ index, index < ([reduceAtTagged laws domains language free (domain :: bound) body expected,
-              reduceAtTagged laws domains language free bound replacement domain] : List TaggedReduction).length →
-              GeneralTypedSites.contextAddress
-                ((fun index => if index = 0 then .substBody .hole replacement else .substReplacement body .hole) (0 + index)) = [0 + index] := by
+          let frame : Nat → OneHoleContext := fun i =>
+            if i = 0 then .substBody .hole replacement else .substReplacement body .hole
+          have aligned : List.Forall₂ SourceInvariant [body, replacement]
+              [reduceAtTagged laws domains language free (domain :: bound) body expected,
+               reduceAtTagged laws domains language free bound replacement domain] :=
+            .cons (bodyIH (domain :: bound) expected) (.cons (replacementIH bound domain) .nil)
+          have fills : ∀ index child, [body,replacement][index]? = some child →
+              (frame index).fill child = .subst body replacement := by
+            intro index child selected
+            match index with
+            | 0 => have same := Option.some.inj selected; subst child; rfl
+            | 1 => have same := Option.some.inj selected; subst child; rfl
+            | n + 2 => simp at selected
+          have forest := liftedSourceForest aligned frame (.subst body replacement) fills (by
             intro index within
-            have indexCases : index = 0 ∨ index = 1 := by simp only [List.length_cons, List.length_nil] at within; omega
-            rcases indexCases with rfl | rfl <;> rfl
-          have each : ∀ trace ∈ [reduceAtTagged laws domains language free (domain :: bound) body expected,
-              reduceAtTagged laws domains language free bound replacement domain],
-              (trace.visited.map (fun origin => origin.source.address)).Nodup := by
-            intro trace member
-            rcases List.mem_cons.mp member with rfl | member
-            · exact bodyIH (domain :: bound) expected
-            · cases List.mem_singleton.mp member
-              exact replacementIH bound domain
-          apply rootedTrace_distinct
-          · simpa [liftedChildren] using
-              liftedChildren_distinct
-                (fun index => if index = 0 then .substBody .hole replacement else .substReplacement body .hole) 0 _ frames each
-          · simpa [liftedChildren] using
-              childVisits_nonempty
-                (fun index => if index = 0 then .substBody .hole replacement else .substReplacement body .hole) 0
-                [reduceAtTagged laws domains language free (domain :: bound) body expected,
-                  reduceAtTagged laws domains language free bound replacement domain] frames
+            have casesIndex : index = 0 ∨ index = 1 := by
+              simp only [List.length_cons, List.length_nil] at within
+              omega
+            rcases casesIndex with rfl | rfl <;> rfl)
+          exact assembledInvariant _ _ _ _ _ _ (by simpa only [liftedChildren, frame, Nat.reduceAdd,
+            ite_eq_left, ite_eq_right, ite_false, Nat.zero_ne_one, Nat.one_ne_zero] using forest)
   | hcollection kind elements rest recurse =>
       intro bound expected
-      have childrenDistinct : ∀ element,
-          (((liftedChildren (fun index => .collection kind (elements.take index) .hole
-            (elements.drop (index + 1)) rest) 0
-            (reduceElementsTagged laws domains language free bound elements element)).flatMap TaggedReduction.visited).map
-              (fun origin => origin.source.address)).Nodup ∧
-          (∀ origin ∈ (liftedChildren (fun index => .collection kind (elements.take index) .hole
-            (elements.drop (index + 1)) rest) 0
-            (reduceElementsTagged laws domains language free bound elements element)).flatMap TaggedReduction.visited,
-              origin.source.address ≠ []) := by
-        intro element
-        have frames : ∀ index, index < (reduceElementsTagged laws domains language free bound elements element).length →
-            GeneralTypedSites.contextAddress
-              (.collection kind (elements.take (0 + index)) .hole (elements.drop (0 + index + 1)) rest) = [0 + index] := by
-          intro index within
-          rw [reduceElementsTagged_length] at within
-          simp only [GeneralTypedSites.contextAddress, List.length_take, Nat.zero_add,
-            Nat.min_eq_left (Nat.le_of_lt within)]
-        exact ⟨liftedChildren_distinct _ _ _ frames
-          (reduceElementsTagged_distinct_of laws domains language free bound elements element
-            (fun value member => recurse value member bound element)), childVisits_nonempty _ _ _ frames⟩
+      have children (element : TypeExpr) : SourceForest (.collection kind elements rest)
+          (collectionTaggedChildren laws domains language free bound kind elements rest element) := by
+        have aligned := reduceElementsTagged_rel laws domains language free bound elements element
+          SourceInvariant (fun value mem => recurse value mem bound element)
+        refine liftedSourceForest aligned _ _ ?_ ?_
+        · intro index child selected
+          simpa only [OneHoleContext.fill] using
+            congrArg (fun values => Pattern.collection kind values rest) (raw_source_reconstruct selected)
+        · intro index within
+          rw [← aligned.length_eq] at within
+          simp only [GeneralTypedSites.contextAddress, List.length_take, Nat.min_eq_left (Nat.le_of_lt within)]
       refine reduceAtTagged_collectionCases laws domains language free bound kind elements rest
-        (fun _ trace => (trace.visited.map (fun origin => origin.source.address)).Nodup) ?_ ?_ ?_ expected
+        (fun _ trace => SourceInvariant (.collection kind elements rest) trace) ?_ ?_ ?_ expected
       · intro type
-        exact List.nodup_singleton _
+        exact opaqueInvariant _ _ _ _
       · intro element
-        exact rootedTrace_distinct _ _ _ _ _ _ (childrenDistinct element).1 (childrenDistinct element).2
+        exact assembledInvariant _ _ _ _ _ _ (children element)
       · intro type rule element _ _
-        exact algebraRootedTrace_distinct _ _ _ _ _ _ _ _ (childrenDistinct element).1 (childrenDistinct element).2
+        exact algebraInvariant _ _ _ _ _ _ _ _ (children element)
 
+private theorem reduceAtTagged_source_observation (laws : List Laws) (domains : List TypeExpr)
+    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) : ∀ bound expected,
+    SourceObservation source (reduceAtTagged laws domains language free bound source expected) :=
+  fun bound expected => (reduceAtTagged_source_invariant laws domains language free source bound expected).1
+
+/-- Every actual source visit is retained once in its original record: as a
+surviving output node, an explicit unit removal or a flattened carrier node.
+This conserves equal-token multiplicity and does not assign new identities. -/
+theorem reduceAtTagged_source_account (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+    (free : FreeTypeContext) (source : Pattern) :
+    ∀ bound expected, (reduceAtTagged laws domains language free bound source expected).SourceAccount := fun bound expected =>
+  (reduceAtTagged_source_observation laws domains language free source bound expected).1
+
+/-- Every record in the full visit account has its actual original zipper
+and address, including the records later classified as administration. -/
+theorem reduceAtTagged_original_points (laws : List Laws) (domains : List TypeExpr) (language : LanguageDef)
+    (free : FreeTypeContext) (source : Pattern) :
+    ∀ bound expected, ∀ origin ∈ (reduceAtTagged laws domains language free bound source expected).visited,
+      TypedOrigin.Rooted source origin := fun bound expected =>
+  (reduceAtTagged_source_observation laws domains language free source bound expected).2
+
+/-- Equal normalized values never reuse one source visit: original child
+addresses remain pairwise distinct throughout the complete account. -/
+theorem reduceAtTagged_original_addresses_distinct (laws : List Laws) (domains : List TypeExpr)
+    (language : LanguageDef) (free : FreeTypeContext) (source : Pattern) :
+    ∀ bound expected,
+      ((reduceAtTagged laws domains language free bound source expected).visited.map
+        (fun origin => origin.source.address)).Nodup :=
+  fun bound expected => (reduceAtTagged_source_invariant laws domains language free source bound expected).2
 
 def TaggedReduction.partition (trace : TaggedReduction) : List TypedOrigin :=
   trace.survivors ++ trace.unitRemovals.map AlgebraAdministration.origin ++
@@ -13436,3 +13382,5 @@ def readOutput (language : LanguageDef) (bound : List TypeExpr) (expected : Type
   if remaining.isEmpty then some entries else none
 
 end Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites
+
+end

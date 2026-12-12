@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Literal dispatch receives its actual grammar-inferred binding plan.
 The capture sorts and occurrence addresses come from the authored grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

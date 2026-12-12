@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptComputad
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptComputad
 
 /-!
 # Observation-relative coherence for dependent candidate receipts
@@ -22,6 +24,9 @@ The raw computad therefore remains the common semantic carrier.  Strict,
 weak, or higher coherence may be exposed as a capability-specific readout; it
 is not imposed as one global quotient.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

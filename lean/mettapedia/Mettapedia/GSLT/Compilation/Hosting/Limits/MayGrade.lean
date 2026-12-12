@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Judgments
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Undecidable
-import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Judgments
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Undecidable
+public import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
 
 /-!
 # The may grade is needed, on a presentation the compiler accepts
@@ -20,6 +22,9 @@ halts on no input (`nowhere`), that rule never applies (`RewritingUniversality.r
 are those of `universal nowhere`, where the true judgments are exactly those that step to `true`
 (`RewritingUniversality.sound`, `RewritingUniversality.judgments_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

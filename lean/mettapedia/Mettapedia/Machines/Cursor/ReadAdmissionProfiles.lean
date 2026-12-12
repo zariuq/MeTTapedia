@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
 
 /-!
 # Historical query reads and current firing dependencies
@@ -18,6 +20,8 @@ readiness; its checked wrapper does not mandate a second matching pass.
 This sequential logical model does not select a surface-language profile or
 prove a native synchronization, memory-lifetime or compiler correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -228,7 +232,7 @@ def blockNext (value : Atom) : Search (List Atom) Atom := fun store =>
 theorem library_absence_is_rechecked_after_caller_effect :
     (negativeQuery.bind blockNext original).drain.1 = [.symbol "a"] := by decide
 
-private def anchor : Atom := .symbol "anchor"
+def anchor : Atom := .symbol "anchor"
 
 /-- A retained kernel may be reused while the later extension sees a
 new match. Losing the kernel's selected value still refuses that branch. -/
@@ -241,12 +245,12 @@ theorem retained_kernel_does_not_freeze_extension :
         some ([anchor, fact "a", fact "b"], [.symbol "a", .symbol "b"]) ∧
       fire [fact "a", fact "b"] guide src emit = none := by decide +kernel
 
-private def token : Atom := .symbol "token"
-private def numbered : StampedSnapshots.Store Atom :=
+def token : Atom := .symbol "token"
+def numbered : StampedSnapshots.Store Atom :=
   StampedSnapshots.add StampedSnapshots.empty token
-private def replacement : StampedSnapshots.Store Atom :=
+def replacement : StampedSnapshots.Store Atom :=
   StampedSnapshots.add (StampedSnapshots.remove numbered 0) token
-private def payloads (store : StampedSnapshots.Store Atom) : List Atom :=
+def payloads (store : StampedSnapshots.Store Atom) : List Atom :=
   (offers store (StampedSnapshots.start store)).map Prod.snd
 
 /-- The actual value-level library guide can consume an equal

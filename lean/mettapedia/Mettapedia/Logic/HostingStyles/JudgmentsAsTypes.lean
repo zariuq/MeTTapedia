@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.ProofTheory
-import Mettapedia.Logic.HostingStyles.FrameworkSemantics
+module
+
+public import Mettapedia.Logic.HostingStyles.ProofTheory
+public import Mettapedia.Logic.HostingStyles.FrameworkSemantics
 
 /-!
 # Judgments as types
@@ -48,6 +50,8 @@ hosting (`encodingMap_hosting`) and exhausting (`encodingMap_exhausting`):
 the framework can state everything the proof system can, and nothing more up
 to its conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.KnowledgeFramesCore
-import Mettapedia.TypeTheory.BubbleTypingInside
+module
+
+public import Mettapedia.TypeTheory.KnowledgeFramesCore
+public import Mettapedia.TypeTheory.BubbleTypingInside
 
 /-!
 # Knowledge under binders: the raw reading captures, the scoped reading does not
@@ -47,6 +49,8 @@ reading of this module is the frame's knowledge.
 Scope: the comparison core. The substitution property of `TypedKnowing`, with the store
 instantiated along the substitution, is not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

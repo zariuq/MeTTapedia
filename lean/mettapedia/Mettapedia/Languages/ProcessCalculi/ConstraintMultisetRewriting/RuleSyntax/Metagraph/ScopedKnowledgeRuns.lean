@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeFirings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeFirings
 
 /-! # Finite successful schedules while live contextual knowledge changes
 An adjacent exchange is checked at its actual prefix. A witnessed joint
 model is necessary: two individually consistent constraints can clash.
 After exchange the remaining run sees equivalent theories, not an
 assumption that a prior finite-budget solver must take the same route. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Firings
 open Mettapedia.OSLF.Binding

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRenaming
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCorpus
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRenaming
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCorpus
 
 /-!
 # Template scope: the renaming theorem on examples
@@ -50,6 +52,8 @@ Kernel-checked computations on the scope corpus and on four small programs.
   identity model where the slot model makes two names; the bag printed with one
   naming for the whole bag differs, the bag printed result by result agrees.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotExamples
 

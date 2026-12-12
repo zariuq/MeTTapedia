@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportCertificate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportCertificate
 
 /-! # Entry inventory and physical witnesses for mixed runs
 The list of occupied root identities may be sparse. Omitting a live
 occurrence is not a certificate. No index of nested atoms is required:
 scope support is computed from its actual term, including nested fields. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export.Single
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

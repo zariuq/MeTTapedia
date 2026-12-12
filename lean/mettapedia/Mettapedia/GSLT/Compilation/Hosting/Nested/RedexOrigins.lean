@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.PlacedPositions
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.PlacedPositions
 
 /-!
 # Where the redexes of a named block come from
@@ -19,6 +21,9 @@ each of them comes from a world of the state.
 
 Both hold whatever names are closed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

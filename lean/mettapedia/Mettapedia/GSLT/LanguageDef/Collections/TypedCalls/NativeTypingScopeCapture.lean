@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeClosure
 
 /-!
 # Known-row projection and typing-scope publication
@@ -21,6 +23,9 @@ custom grounded matching and opaque-row classification remain representation
 obligations. This module does not claim that the currently implemented known
 row classifier already has the corrected law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

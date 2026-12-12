@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualSplitting
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualSplitting
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Contexts compose: the category of one-hole contexts
@@ -23,6 +25,8 @@ The laws are not new work.  Identity is `bind_id` and associativity is
 phenomenon a second time: substitution is a monoid and one-hole contexts are the
 part of it that keeps exactly one variable free to be replaced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

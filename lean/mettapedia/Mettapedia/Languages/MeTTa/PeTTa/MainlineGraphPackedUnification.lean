@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCheckpointPacking
-import Mettapedia.Logic.LP.RuntimeUnifierPackedStep
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphCheckpointPacking
+public import Mettapedia.Logic.LP.RuntimeUnifierPackedStep
+
+@[expose] public section
 
 /-!
 # The running-unifier move in PeTTa after packing
@@ -53,3 +57,5 @@ theorem packed_running_unifier_move (retained : Finset Nat) (encoding : Encoding
 #print axioms packed_running_unifier_move
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphPackedUnification
+
+end

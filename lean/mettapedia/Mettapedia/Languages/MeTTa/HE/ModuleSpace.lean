@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Machines.OrderedDependencyIds
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Machines.OrderedDependencyIds
 
 /-!
 # HE module spaces
@@ -43,6 +45,9 @@ Within one space, answers follow the list order of `Space`, as everywhere in thi
 development.  The laws here are about the order between spaces, which upstream
 fixes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -556,10 +561,10 @@ theorem annotation_write_other (store : ModuleStore) (context other : ModId) (at
 
 namespace IdentityControls
 
-private def initial : ModuleStore := fun _ => Space.empty
-private def probe : Atom := .symbol "context-probe"
-private def marked : Space := Space.empty.add (.expression [.symbol ":", probe, .symbol "Seen"])
-private def written : ModuleStore := Function.update initial 0 marked
+def initial : ModuleStore := fun _ => Space.empty
+def probe : Atom := .symbol "context-probe"
+def marked : Space := Space.empty.add (.expression [.symbol ":", probe, .symbol "Seen"])
+def written : ModuleStore := Function.update initial 0 marked
 
 theorem initially_equal : initial 0 = initial 1 := rfl
 

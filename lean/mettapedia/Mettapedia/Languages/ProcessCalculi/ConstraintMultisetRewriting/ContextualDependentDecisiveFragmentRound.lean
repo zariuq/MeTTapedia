@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPrune
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPrune
 
 /-!
 # The rigid round settles wherever the pattern, prune or exchange rule fires
@@ -11,6 +13,8 @@ class of stores on which, at each nonempty store and from some budget on, either
 rule fires, or it does not and one of the pattern, prune and exchange rules fires with every solved
 answer staying in the class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Instantiation
-import Mettapedia.OSLF.Framework.ModalHypercube
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Instantiation
+public import Mettapedia.OSLF.Framework.ModalHypercube
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -9,7 +9,12 @@ Main exports: NormalizedCallAgrees,
   SupportedPreparedCandidateAgrees,
   supportedPreparedCandidate_normalizedHeadAgrees
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterScanBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterScanBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCallPayloadBridge
 

@@ -1,11 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The classification under the last family: projections, clashes, and the gap witnesses
 
 The third part of the classification of `ContextualDependentAcceptance3Controls`, with R110's gap witnesses (`cumulativeStore`,
 `twiceStore`, `witnessStore`) and R116's twin witness (`twinStore`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

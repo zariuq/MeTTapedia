@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfSourceScalarCodec
-import Mettapedia.GSLT.Parsing.PlainBnfLexicalInhabitation
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfSourceScalarCodec
+public import Mettapedia.GSLT.Parsing.PlainBnfLexicalInhabitation
 
 /-!
 # A partial observation for the authored exclusion scan
@@ -18,6 +20,9 @@ That is not grammar admission or evidence of successful execution. The
 actual source program must separately preserve this predicate for all its
 applicable rule/provider steps before it licenses no-invention.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

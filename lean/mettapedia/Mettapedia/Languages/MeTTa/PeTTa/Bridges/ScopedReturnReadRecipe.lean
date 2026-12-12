@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
 
 /-!
 # Return aliases retain the original operand recipe
@@ -8,6 +10,9 @@ The actual resolver and extension of its equations justify replacing that
 materialized operand by the original recipe in a return-alias contract.
 No groundness or stability of a typing query is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,8 +61,8 @@ theorem equation_work_extends {Context : Type} (program : SpaceSemantics.Program
 
 namespace Controls
 
-private def slot : Atom := .var "later"
-private def number : Atom := .grounded (.int 4)
+def slot : Atom := .var "later"
+def number : Atom := .grounded (.int 4)
 
 theorem open_entry_recipe_has_no_fixed_value :
     (resolve []).map (fun environment => read environment slot) = some slot := by cbv

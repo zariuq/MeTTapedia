@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.CheckedAdmission
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Machines.TIsa.CheckedAdmission
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Checked machine-cell admission as an operational correspondence
@@ -15,6 +17,9 @@ result is an instance of the existing operational correspondence and therefore
 composes with subsequent checked realizations. No native emitter, HOL record
 handler or occurrence-sensitive correspondence is asserted by this adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

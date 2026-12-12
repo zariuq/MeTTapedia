@@ -1,4 +1,8 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel
 

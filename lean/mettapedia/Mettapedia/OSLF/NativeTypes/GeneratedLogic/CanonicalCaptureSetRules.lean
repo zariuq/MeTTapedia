@@ -1,5 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
 /-!
 # Set rules with canonical captures, and their premises
 
@@ -18,6 +27,9 @@ This variant lists presentations at which every capture is canonical:
 - **Coherence** (`capture_coherent`, `captureForms`): a step from any presentation of a canonical hereditary set is
   matched, with the same labels and up to canonical form, by a step listed at one of these presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

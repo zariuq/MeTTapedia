@@ -175,15 +175,24 @@ def HeadEq [LevelOrder L] : Head L → Head L → Prop
       ∀ v, LevelExpr.eval v left = LevelExpr.eval v right
   | _, _ => False
 
+-- Term-mode matches keep these exposed instance bodies free of private match auxiliaries,
+-- so importing modules can evaluate them in the kernel.
 instance instDecidableCumulative [LevelOrder L] (left right : Head L) :
-    Decidable (Cumulative left right) := by
-  unfold Cumulative
-  split <;> infer_instance
+    Decidable (Cumulative left right) :=
+  match left, right with
+  | .sort left, .sort right =>
+      inferInstanceAs (Decidable (∀ v, LevelExpr.eval v left ≤ LevelExpr.eval v right))
+  | .legacyGround, _ => isFalse fun impossible => impossible
+  | .sort _, .legacyGround => isFalse fun impossible => impossible
 
 instance instDecidableHeadEq [LevelOrder L] (left right : Head L) :
-    Decidable (HeadEq left right) := by
-  unfold HeadEq
-  split <;> infer_instance
+    Decidable (HeadEq left right) :=
+  match left, right with
+  | .legacyGround, .legacyGround => isTrue trivial
+  | .sort left, .sort right =>
+      inferInstanceAs (Decidable (∀ v, LevelExpr.eval v left = LevelExpr.eval v right))
+  | .legacyGround, .sort _ => isFalse fun impossible => impossible
+  | .sort _, .legacyGround => isFalse fun impossible => impossible
 
 /-- The rules of the tower over the level order `L`. -/
 def rules (L : Type) [LevelOrder L] : Rules (Head L) where

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Specialization.Driving
+module
+
+public import Mettapedia.Machines.Specialization.Driving
 
 /-!
 # Charged driving with a single handback
@@ -9,6 +11,9 @@ including a refusal of source credit. The driver stops trying at the
 first refusal. The ordinary suffix is metered by the existing attempt
 observer, including its possible final unsuccessful probe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,9 +90,9 @@ theorem continuation_bound (rounds allowance : Nat) (state : core.State) :
 
 namespace Controls
 
-private abbrev counter : MachineCore Nat := ⟨Nat, id, fun value => some (value + 1)⟩
+abbrev counter : MachineCore Nat := ⟨Nat, id, fun value => some (value + 1)⟩
 
-private def offerCounter (allowance : Nat) (state : Nat) : Trial counter (fun _ => 1) 2 2 allowance state :=
+def offerCounter (allowance : Nat) (state : Nat) : Trial counter (fun _ => 1) 2 2 allowance state :=
   if within : 2 ≤ allowance ∧ state < 2 then
     ⟨some ⟨state + 2, 2, by decide, rfl⟩, 4, ⟨within.1, by rfl⟩⟩
   else ⟨none, 2, Nat.le_refl _⟩

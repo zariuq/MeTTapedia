@@ -1,6 +1,8 @@
-import Mathlib.SetTheory.ZFC.VonNeumann
-import Mathlib.SetTheory.Cardinal.Regular
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+module
+
+public import Mathlib.SetTheory.ZFC.VonNeumann
+public import Mathlib.SetTheory.Cardinal.Regular
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
 
 /-!
 # Internal closed universes for the actual higher-order set interpretation
@@ -14,6 +16,8 @@ The total enclosing-universe operation constructed below at a fixed `ZFSet`
 level is relative to a large-cardinal assumption. External Lean levels do not
 silently provide cofinally many internal inaccessible cardinals at that level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

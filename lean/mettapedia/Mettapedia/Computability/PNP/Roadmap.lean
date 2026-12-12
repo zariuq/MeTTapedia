@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ProofState
+module
+
+public import Mettapedia.Computability.PNP.ProofState
+
+@[expose] public section
 
 /-!
 # PNP roadmap
@@ -578,3 +582,5 @@ theorem currentPNPRoadmap_records_v13_observer_ladder :
   simp [currentPNPRoadmap]
 
 end Mettapedia.Computability.PNP
+
+end

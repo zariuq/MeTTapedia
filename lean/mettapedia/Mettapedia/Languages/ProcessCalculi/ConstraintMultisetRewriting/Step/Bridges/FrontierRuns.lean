@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierConfig
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.StepAlone
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierConfig
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.StepAlone
+public import Mettapedia.GSLT.Meredith.GSLT
 
 /-!
 # Whole-configuration runs, partial answer bags and frontier progress
@@ -15,6 +17,9 @@ The prefix readout also agrees with the independent `StepAlone.partial_bag`
 theorem. The two constructions are not claimed to choose literally the same
 history words. Their common observation is the actual partial answer bag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

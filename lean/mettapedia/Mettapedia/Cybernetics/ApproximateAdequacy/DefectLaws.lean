@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.MindWorldApproximation
-import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
-import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
+module
+
+public import Mettapedia.Cybernetics.MindWorldApproximation
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Weighting
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ApproxBisimulationLaws
 
 /-!
 # Laws of correspondence defects
@@ -44,6 +46,9 @@ yet has composition defect `1` (`Fold.compositionDefect_eq`): the defect sees
 an inconsistency among the mind's own process arrows that the step dynamics
 never exercises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

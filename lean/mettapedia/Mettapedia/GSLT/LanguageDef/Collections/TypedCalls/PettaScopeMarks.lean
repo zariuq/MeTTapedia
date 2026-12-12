@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
 
 /-!
 # One physical scope-mark layout with parameterized work obligations
@@ -8,6 +10,9 @@ The work obligation is independent of this bookkeeping. Collection children
 are unmarked; local capture and restore laws carry the caller's obligation
 through the actual saved caller and copied-answer continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

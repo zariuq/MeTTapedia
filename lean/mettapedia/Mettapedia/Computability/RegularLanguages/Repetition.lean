@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.Regex
-import Mathlib.Data.List.Range
+module
+
+public import Mettapedia.Computability.RegularLanguages.Regex
+public import Mathlib.Data.List.Range
 
 /-!
 # Grouping, optionality and repetition
@@ -19,6 +21,8 @@ in F1R3FLY-io/mettail-rust, revision
 expansion of a range. The semantics below are independently proved in
 Mathlib's algebra of languages. These constructors are not a parser.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

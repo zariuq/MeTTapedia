@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordAuxiliaryOrigins
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordAlphabet
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeWork
-import Mettapedia.GSLT.Compilation.DemandSaturation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordAuxiliaryOrigins
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordAlphabet
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeWork
+public import Mettapedia.GSLT.Compilation.DemandSaturation
 
 /-! # Eventual exposure by the budgeted lambda outcomes runner
 
@@ -11,6 +13,9 @@ a finite union of substitution tables. The physical size bound and the
 finite alphabet then give finitely many physical rows over the entire
 run. The first fixed point determines the exact work threshold.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.NativeWork
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -99,7 +104,7 @@ theorem delivery_threshold :
   obtain ⟨obs,exists_,unique⟩ := Readback.exactly_one verified well budget
   exact ⟨obs,(terminal _).mpr exists_,fun other h => unique other ((terminal _).mp h)⟩
 
-private theorem tail_stops {code halts s} (notYet : FiniteRounds.stopped halts s (FiniteRounds.advance code s) ≠ true)
+theorem tail_stops {code halts s} (notYet : FiniteRounds.stopped halts s (FiniteRounds.advance code s) ≠ true)
     (eventual : ∃ n, stoppedAt code halts s n = true) :
     ∃ k, stoppedAt code halts (FiniteRounds.advance code s) k = true := by
   obtain ⟨n,ok⟩ := eventual

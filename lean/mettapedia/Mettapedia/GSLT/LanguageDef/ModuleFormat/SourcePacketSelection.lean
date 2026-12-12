@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxPacketInverse
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxPacketInverse
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
 
 /-! Declared source policies are checked independently on every family of
 the replayed certificate. Selection does not alter the retained forest or
 identify distinct derivations with equal output. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

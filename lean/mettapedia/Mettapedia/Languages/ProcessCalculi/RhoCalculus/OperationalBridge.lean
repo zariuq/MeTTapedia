@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
 
 /-!
 # Operational Bridge for ρ-Calculus
@@ -22,6 +24,8 @@ The point of this bridge is to keep derived tooling honest: if any layer is
 misread as the semantics itself, the exact-vs-bounded distinction disappears
 and "current state" gets conflated with "one-step successor".
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.OperationalBridge
 

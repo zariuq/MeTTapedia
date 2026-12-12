@@ -1316,7 +1316,7 @@ theorem posteriorMixingMeasure_apply_univ_of_pos
     (M : BernoulliMixture) (k l : ℕ)
     (hpos : 0 < M.countEvidenceMass k l) :
     M.posteriorMixingMeasure k l Set.univ = 1 := by
-  rw [posteriorMixingMeasure, Measure.smul_apply,
+  rw [posteriorMixingMeasure, smul_apply,
     unnormalizedPosteriorMixingMeasure_apply_univ]
   rw [ENNReal.ofReal_inv_of_pos hpos]
   have h0 : ENNReal.ofReal (M.countEvidenceMass k l) ≠ 0 := by
@@ -1697,7 +1697,7 @@ theorem conditionedOnPrefixMeasure_isProbability
     IsProbabilityMeasure (conditionedOnPrefixMeasure μ X obs) := by
   rw [isProbabilityMeasure_iff]
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply, Measure.restrict_apply_univ]
+  rw [smul_apply, Measure.restrict_apply_univ]
   have hμobs :=
     represented_cyl_measure_eq_ofReal_countEvidenceMass M X μ hrep obs
   rw [hμobs]
@@ -1720,7 +1720,7 @@ theorem conditionedOnPrefixMeasure_append_cyl_toReal_eq_ratio
     ((conditionedOnPrefixMeasure μ X obs) (cyl X (Fin.append obs xs))).toReal =
       (μ (cyl X (Fin.append obs xs))).toReal / (μ (cyl X obs)).toReal := by
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply]
+  rw [smul_apply]
   rw [Measure.restrict_apply' (measurableSet_cyl X hX obs)]
   have hsubset := append_cyl_subset_obs X obs xs
   rw [Set.inter_eq_left.mpr hsubset]
@@ -1763,7 +1763,7 @@ theorem conditionedOnPrefixMeasure_tail_cyl_toReal_eq_ratio
     ((conditionedOnPrefixMeasure μ X obs) (cyl (tailProcess X m) xs)).toReal =
       (μ (cyl X (Fin.append obs xs))).toReal / (μ (cyl X obs)).toReal := by
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply]
+  rw [smul_apply]
   rw [Measure.restrict_apply' (measurableSet_cyl X hX obs)]
   have hset : cyl (tailProcess X m) xs ∩ cyl X obs =
       cyl X (Fin.append obs xs) := by
@@ -1800,7 +1800,7 @@ theorem conditionedOnPrefixMeasure_tail_cyl_eq_ofReal_posterior_prob
       ENNReal.ofReal
         ((M.posteriorBernoulliMixture (countTrue obs) (countFalse obs) hZ).prob xs) := by
   unfold conditionedOnPrefixMeasure
-  rw [Measure.smul_apply]
+  rw [smul_apply]
   rw [Measure.restrict_apply' (measurableSet_cyl X hX obs)]
   have hset : cyl (tailProcess X m) xs ∩ cyl X obs =
       cyl X (Fin.append obs xs) := by

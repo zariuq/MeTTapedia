@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.NativeProofEnvironment
+module
+
+public import Mettapedia.Languages.Megalodon.NativeProofEnvironment
 
 /-!
 # Fresh extensions and transitive native environment dependencies
@@ -21,6 +23,8 @@ The final controls use an existing prefix-polymorphic native proof, including
 type and term application. Filling an absent known-proposition lookup changes
 rejection to acceptance, explaining why exact agreement retains absences too.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

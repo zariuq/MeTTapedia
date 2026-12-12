@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxFiniteCoinSubrepairLedger
-import Mettapedia.Computability.PNP.CruxResidualSideInformationSubrepairLedger
-import Mettapedia.Computability.PNP.CruxRandomizedResidualSubrepairLedger
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
+module
+
+public import Mettapedia.Computability.PNP.CruxFiniteCoinSubrepairLedger
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationSubrepairLedger
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualSubrepairLedger
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
 
 /-!
 # PNP crux subrepair ledger umbrella

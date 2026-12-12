@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Syntax derived from a reflective presentation
@@ -13,6 +15,8 @@ Sorting is structural: a quotation is a name whenever its code is a process in
 the same context. Whether a substitution policy admits a quotation is a separate
 judgment (`ReflectiveQuoteAdmission`) and no premise of sorting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 

@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
 
 /-!
 # Indexed provider prefixes and retained obligations
@@ -14,6 +17,8 @@ refutation or a global search-exhaustion result. No such result carrier is
 introduced by the prefix operation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.IndexedPolynomial.CoalgebraicPlans.Controls
@@ -23,7 +28,8 @@ open CategoryTheory
 inductive Expression where
   | literal (value : Nat)
   | add (left right : Expression)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.IndexedPolynomial.CoalgebraicPlans.Controls.Expression
 
 def value : Expression → Nat
   | .literal number => number

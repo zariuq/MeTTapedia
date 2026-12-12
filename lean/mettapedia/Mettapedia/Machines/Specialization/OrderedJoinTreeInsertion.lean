@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Specialization.OrderedJoinTreeCost
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.Machines.Specialization.OrderedJoinTreeCost
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Insertions at join-tree occurrences
@@ -10,6 +12,8 @@ all other occurrences. Its output is the multiset difference, expressed
 as addition to the old witnesses. The tree bound applies directly to
 the delta on these input relations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

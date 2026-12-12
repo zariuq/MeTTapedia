@@ -1,5 +1,7 @@
-import Mettapedia.Machines.DeterministicRegion
-import Mettapedia.Machines.HEProducerCompletion
+module
+
+public import Mettapedia.Machines.DeterministicRegion
+public import Mettapedia.Machines.HEProducerCompletion
 
 /-!
 # Native allocation inside a qualified HE eager region
@@ -19,6 +21,8 @@ Native SpaceHold ownership, physical collection, allocation failure and C
 source correspondence remain separate obligations. No StateCell constructor
 or broader typed/NotReducible/worker region is admitted by this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

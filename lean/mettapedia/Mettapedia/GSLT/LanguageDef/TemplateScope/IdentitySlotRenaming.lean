@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotConverse
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotProfiles
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshConnections
-import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotedCodeEq
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotConverse
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotProfiles
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshConnections
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotedCodeEq
 
 /-!
 # Template scope: the identity model is the slot model, up to renaming
@@ -40,6 +42,8 @@ of one bag in different ways (the identity model allocates in the frame, the
 slot model at each activation), so the printed bag, which numbers names across
 the whole bag, can differ.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

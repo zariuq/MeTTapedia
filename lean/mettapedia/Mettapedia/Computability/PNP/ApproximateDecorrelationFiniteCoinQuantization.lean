@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinImbalance
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationFiniteCoinImbalance
 
 /-!
 # Finite-coin source-product quantization boundaries
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

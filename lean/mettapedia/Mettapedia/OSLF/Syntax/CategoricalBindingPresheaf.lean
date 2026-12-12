@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingModel
-import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
-import Mathlib.CategoryTheory.Monoidal.Types.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingModel
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 
 /-!
 # Pointwise comparison of categorical binding models in presheaves
@@ -10,6 +12,8 @@ The chosen binding-model evaluator also computes uncurrying pointwise.
 These comparisons apply to any presheaf target, independently of an
 operational presentation or a particular chosen representable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

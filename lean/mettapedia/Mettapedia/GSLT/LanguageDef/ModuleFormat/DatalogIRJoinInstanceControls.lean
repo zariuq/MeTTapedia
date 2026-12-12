@@ -1,7 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinInstances
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinInstances
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinInstances
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
 /-! Anonymous arguments choose independent values, while repeated named
 variables remain equality constraints across body atoms. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,10 +21,10 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIR.JoinInstanceControl
 open Mettapedia.Languages.Datalog
 open Mettapedia.OSLF.MeTTaIL Syntax
 
-private def pools : Join.Pools := ⟨[["Edge"],["Path"]],[.symbol "a",.symbol "b",.symbol "c"]⟩
-private def facts : List GroundFact := [⟨["Edge"],[.symbol "a",.symbol "b"]⟩,⟨["Edge"],[.symbol "c",.symbol "a"]⟩]
-private def environment : Mettapedia.Languages.Datalog.Join.Environment := [("X",.symbol "a"),("Y",.symbol "a")]
-private def physical := Bindings.ofInstance pools environment facts
+def pools : Join.Pools := ⟨[["Edge"],["Path"]],[.symbol "a",.symbol "b",.symbol "c"]⟩
+def facts : List GroundFact := [⟨["Edge"],[.symbol "a",.symbol "b"]⟩,⟨["Edge"],[.symbol "c",.symbol "a"]⟩]
+def environment : Mettapedia.Languages.Datalog.Join.Environment := [("X",.symbol "a"),("Y",.symbol "a")]
+def physical := Bindings.ofInstance pools environment facts
 private def anonymousAtoms : List Mettapedia.Languages.Datalog.Atom :=
   [⟨["Edge"],[.var "X",.anonymous]⟩,⟨["Edge"],[.anonymous,.var "Y"]⟩]
 private def sharedAtoms : List Mettapedia.Languages.Datalog.Atom :=

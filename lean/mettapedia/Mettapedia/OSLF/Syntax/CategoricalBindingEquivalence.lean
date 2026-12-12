@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
 
 /-!
 # Categorical equivalence for binding interpretations
@@ -12,6 +14,8 @@ ensures that these transformations preserve the whole term interpretation.
 This is the binding component of the operational classifier. Equation
 presentations and firing evidence require their own relative extensions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

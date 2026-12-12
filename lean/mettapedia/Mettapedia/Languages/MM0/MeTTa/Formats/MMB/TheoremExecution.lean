@@ -1,6 +1,22 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+module
 
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Binary theorem resolution and instantiated premise checking
 
@@ -14,6 +30,9 @@ construction, stack consumption, structural matching and chronological proof
 recording. A stored `MMBProved` constructor does not by itself supply the
 witness-validation premises of these laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

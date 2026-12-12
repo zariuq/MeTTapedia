@@ -1,7 +1,37 @@
-import MeTTailCore
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
-import Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import MeTTailCore
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public import Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+import all Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public meta import Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
+public meta import Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.RewriteIRV2
 
@@ -162,3 +192,5 @@ def sampleDerivationIsOk : Bool :=
 #guard sampleDerivationIsOk = true
 
 end Mettapedia.Languages.MeTTa.PeTTa.RewriteIRV2
+
+end

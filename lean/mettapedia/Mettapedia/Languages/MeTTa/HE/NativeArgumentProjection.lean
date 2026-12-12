@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
-import Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyEncoding
+public import Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
 
 /-!
 # Projection of native HE argument-consumer phases
@@ -20,6 +22,9 @@ export hook, ABI/allocator verification, or whole evaluator refinement is
 asserted. Native binding projection, substitution, domain refinement, merge,
 extension and callback suspension remain explicit implementation obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SelectionProofs
-import Mettapedia.Logic.HOL.NaturalFacts
+module
+
+public import Mettapedia.Logic.HOL.SelectionProofs
+public import Mettapedia.Logic.HOL.NaturalFacts
 
 /-!
 # Selecting a natural recursor and retaining its computation proofs
@@ -13,6 +15,8 @@ The proof constructors are generic in the number and result types and in
 the ambient context. The final syntax comparison identifies the independent
 natural-carrier statement already used at the source replay boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

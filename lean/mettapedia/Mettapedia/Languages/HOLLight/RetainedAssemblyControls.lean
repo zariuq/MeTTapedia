@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RetainedCompilation
+module
+
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
 
 /-!
 # Certified assembly preserves the replaying builder's exact graph
@@ -7,6 +9,9 @@ The control shares one reflexivity node between two transitivity premises.
 Structural assembly retains both parent occurrences, origins and node order.
 Its result is checked independently; a changed conclusion is refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RetainedAssemblyControls

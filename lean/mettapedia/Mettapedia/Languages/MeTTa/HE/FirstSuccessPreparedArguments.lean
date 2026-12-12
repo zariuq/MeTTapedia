@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
+
+@[expose] public section
 
 /-!
 # Constructed substitution boundary for retained argument requests

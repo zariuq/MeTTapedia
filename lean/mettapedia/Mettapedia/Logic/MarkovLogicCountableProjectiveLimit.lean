@@ -1,6 +1,8 @@
-import Mathlib.Probability.Kernel.CondDistrib
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mettapedia.Logic.MarkovLogicCountableProjectiveExtension
+module
+
+public import Mathlib.Probability.Kernel.CondDistrib
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mettapedia.Logic.MarkovLogicCountableProjectiveExtension
 
 /-!
 # Countable Boolean Projective Limits
@@ -17,6 +19,9 @@ This is the agreed high-confidence route to the first honest global
 measure theorem: prove the generic countable Boolean extension layer first, then
 instantiate it for the MLN limit-family.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicCountableProjectiveLimit
 

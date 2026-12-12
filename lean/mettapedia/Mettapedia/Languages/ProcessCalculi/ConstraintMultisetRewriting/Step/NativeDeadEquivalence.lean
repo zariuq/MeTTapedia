@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
 
 /-!
 # Equivalence up to dead names, and the native step respects it
@@ -39,6 +41,8 @@ The core is carried along every dead-name extension (`coreCarried`).
   results agree up to dead names. This is the bisimulation on the live fragment; the labelled form
   is in `Step/NativeStepBisim`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

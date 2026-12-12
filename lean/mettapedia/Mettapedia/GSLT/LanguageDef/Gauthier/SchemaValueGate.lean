@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.SchemaActionEvidence
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.InformationTheory.FiniteBrierInformation
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ConditionalCreditAdvantage
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SchemaActionEvidence
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.InformationTheory.FiniteBrierInformation
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ConditionalCreditAdvantage
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PairedDesignEstimands
 
 /-!
 # Work-normalized value gates for schema information
@@ -13,6 +15,9 @@ progress advantage and subtracts priced work; positive work normalization
 preserves its sign. The two-by-two schema/rule contrast removes shared static
 benefits and identifies any additional PC-specific surplus.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSchemaValueGate
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Prologue
+module
+
+public import Mettapedia.Machines.TIsa.X86Prologue
 
 /-!
 # Reusable composition from a fetched body contract to the public ABI
@@ -13,6 +15,9 @@ The concrete empty-body control exercises the wrapper and rejects losing a saved
 register. Bodies with effects, compiled-image placement, source correspondence
 and whole-emitter correctness retain their own obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

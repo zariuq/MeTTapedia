@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldStepRenaming
-import Mettapedia.Languages.MeTTa.HE.WorldObservations
-import Mettapedia.GSLT.Contracts.OccurrenceExecution
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldStepRenaming
+public import Mettapedia.Languages.MeTTa.HE.WorldObservations
+public import Mettapedia.GSLT.Contracts.OccurrenceExecution
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Renaming an entire live HE execution
@@ -11,6 +13,9 @@ continuations. The trace uses the same renaming for every publication. This is a
 for the existing source evaluator, independent of a policy for enumerating or choosing fresh
 names when compiling it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

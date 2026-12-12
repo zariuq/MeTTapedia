@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitCategoryObservations
-import Mettapedia.OSLF.Framework.InstrumentCutContextControls
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitCategoryObservations
+public import Mettapedia.OSLF.Framework.InstrumentCutContextControls
 
 /-!
 # Kit grammar, complete firing, origin and proper-future controls
@@ -10,6 +12,8 @@ does not characterize the complete reactive bisimulation. Unavailable argument
 frames still form ambient IPOs, but are rejected by the actual kit grammar.
 Repeated receipt origins and empty-origin failure remain explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

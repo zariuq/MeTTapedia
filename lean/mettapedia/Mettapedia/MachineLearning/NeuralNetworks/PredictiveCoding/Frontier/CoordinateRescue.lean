@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.Regime
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.Regime
 
 /-!
 # Error-coordinate rescue and its exact boundary
@@ -20,6 +22,8 @@ trajectories are explicitly allowed to differ.
 All numerical underflow and finite-precision behavior remains a reproduction
 target rather than a proposition about real arithmetic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

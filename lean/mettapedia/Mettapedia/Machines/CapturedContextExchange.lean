@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Exchanging retained dynamic contexts with their caller
@@ -18,6 +21,8 @@ An absent native snapshot means its storage is not authoritative; stale bits
 in a disabled snapshot slot are unobservable in this model.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Machines.CapturedContextExchange
 
@@ -27,7 +32,8 @@ variable {Options : Type u}
 inductive Stop where
   | complete
   | cancel
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CapturedContextExchange.Stop
 
 inductive Action (Options : Type u) where
   | enter (value : Options)
@@ -38,7 +44,8 @@ inductive Action (Options : Type u) where
   | resume
   | stop (reason : Stop)
   | observe
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CapturedContextExchange.Action
 
 inductive Event (Options : Type u) where
   | entered (value : Options)
@@ -50,7 +57,8 @@ inductive Event (Options : Type u) where
   | stopped (reason : Stop)
   | observed (value : Options)
   | protocolFault
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CapturedContextExchange.Event
 
 structure Transition (State : Type v) (Options : Type u) where
   next : State
@@ -61,13 +69,15 @@ namespace Reference
 structure Capture (Options : Type u) where
   current : Options
   parents : List Options
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CapturedContextExchange.Reference.Capture
 
 inductive State (Options : Type u) where
   | running (outside : Options) (capture : Option (Capture Options))
   | paused (outside : Options) (capture : Option (Capture Options))
   | finished (outside : Options)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CapturedContextExchange.Reference.State
 
 def localValue (outside : Options) : Option (Capture Options) → Options
   | none => outside
@@ -126,7 +136,8 @@ inductive State (Options : Type u) where
   | running (active : Options) (saved : List Options)
   | paused (active : Options) (saved : List Options) (snapshot : Option Options)
   | finished (active : Options)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CapturedContextExchange.Native.State
 
 /-- The last active capture encountered in a top-first frame scan owns the
 outer restoration slot. No value equality is used to identify that slot. -/

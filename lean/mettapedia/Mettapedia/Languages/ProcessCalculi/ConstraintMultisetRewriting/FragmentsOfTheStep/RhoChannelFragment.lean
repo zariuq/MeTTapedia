@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RhoStoreBisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RhoStoreBisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
 
 /-!
 # The channel-communication fragment of the step, against rho's communication
@@ -46,6 +48,9 @@ itself never applies the congruence. Without heating the joint firing is impossi
   occurrence and is not a communication. Adding it, the step fires on a store representing `*@0`,
   where rho's communication-only reduction and the fragment's step have no step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

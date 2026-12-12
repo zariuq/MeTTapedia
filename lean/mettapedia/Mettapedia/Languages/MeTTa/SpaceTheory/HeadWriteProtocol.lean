@@ -1,5 +1,35 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HeadSealing
-import Mathlib.Data.Set.Insert
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HeadSealing
+public import Mathlib.Data.Set.Insert
+
+import all Mettapedia.Languages.MeTTa.SpaceTheory.HeadSealing
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Owner-checked writes to sealed MeTTa heads
@@ -289,19 +319,19 @@ section Controls
 
 open Mettapedia.Languages.MeTTa.Seal (Rights)
 
-private def root : HeadSealing.Address Nat := ⟨0, "weather"⟩
-private def host : Owner Nat := ⟨11, Registry.one root 9, fun principal _ _ => principal = 7⟩
-private def authored : Atom := .expression [.symbol "=", .expression [.symbol "weather"], .symbol "warm"]
-private def edit : Edit Nat := ⟨0, [], [], [authored], []⟩
-private def grant : Grant Nat := ⟨7, [0], edit⟩
-private def packet : Packet Nat := ⟨11, 5, edit⟩
+def root : HeadSealing.Address Nat := ⟨0, "weather"⟩
+def host : Owner Nat := ⟨11, Registry.one root 9, fun principal _ _ => principal = 7⟩
+def authored : Atom := .expression [.symbol "=", .expression [.symbol "weather"], .symbol "warm"]
+def edit : Edit Nat := ⟨0, [], [], [authored], []⟩
+def grant : Grant Nat := ⟨7, [0], edit⟩
+def packet : Packet Nat := ⟨11, 5, edit⟩
 
-private def starting : State Nat where
+def starting : State Nat where
   spaces := fun _ => []
   holdings := ⟨fun peer => if peer = 7 then [.cap 9 Rights.sealOnly] else [], 10, 0⟩
 
-private def booked : State Nat := {starting with grants := Function.update starting.grants 5 (some grant)}
-private def landed : State Nat where
+def booked : State Nat := {starting with grants := Function.update starting.grants 5 (some grant)}
+def landed : State Nat where
   spaces := Function.update booked.spaces 0 [authored]
   holdings := booked.holdings
   grants := booked.grants
@@ -363,9 +393,9 @@ theorem stopping_a_facet_blocks_an_issued_write :
   · exact ⟨authored, List.mem_cons_self, rfl⟩
   · exact Set.mem_insert _ _
 
-private def parallel : State Nat := {booked with grants := Function.update booked.grants 6 (some grant)}
-private def wroteFirst : State Nat := {landed with grants := parallel.grants}
-private def delayed : Packet Nat := {packet with key := 6}
+def parallel : State Nat := {booked with grants := Function.update booked.grants 6 (some grant)}
+def wroteFirst : State Nat := {landed with grants := parallel.grants}
+def delayed : Packet Nat := {packet with key := 6}
 
 /-- A separate valid key cannot publish a patch for a space that has
 since changed. This check is independent of replay by the same key. -/
@@ -388,3 +418,5 @@ theorem competing_grant_is_stale_after_delivery :
 end Controls
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HeadWriteProtocol
+
+end

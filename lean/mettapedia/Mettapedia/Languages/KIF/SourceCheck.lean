@@ -1,8 +1,10 @@
-import Mettapedia.Languages.KIF.DeclarationDecode
-import Mettapedia.Languages.KIF.NestingAudit
-import Mettapedia.Languages.KIF.LogicalSyntaxAudit
-import Mettapedia.Languages.KIF.BindingAudit
-import Mettapedia.Languages.KIF.SignatureAudit
+module
+
+public import Mettapedia.Languages.KIF.DeclarationDecode
+public import Mettapedia.Languages.KIF.NestingAudit
+public import Mettapedia.Languages.KIF.LogicalSyntaxAudit
+public import Mettapedia.Languages.KIF.BindingAudit
+public import Mettapedia.Languages.KIF.SignatureAudit
 
 /-!
 # Command-line structural checker for SUO-KIF sources
@@ -11,6 +13,9 @@ This executable reports lexical and parenthesis diagnostics with exact source
 locations. It is intentionally only the source-structure layer; logical
 elaboration and inference are separate checked stages.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +92,7 @@ def signatureIssueText (issue : SignatureIssue) : String :=
 def operatorSummaryText (summary : OperatorSummary) : String :=
   s!"{spanText summary.firstSpan}: {summary.name} used at arities {summary.observedArities}"
 
-private structure SourceUnit where
+structure SourceUnit where
   path : String
   lexed : Lexed
   parsed : Parsed
@@ -112,7 +117,7 @@ unsafe def readSourceUnits : List String → IO (Except String (List SourceUnit)
           | .error message => pure (.error message)
           | .ok sources => pure (.ok (source :: sources))
 
-private def sourceUnitValidForDeclarations (source : SourceUnit) : Bool :=
+def sourceUnitValidForDeclarations (source : SourceUnit) : Bool :=
   source.parsed.errors.isEmpty && source.inventory.errors.isEmpty
 
 unsafe def reportImportedSource (source : SourceUnit) : IO Unit := do

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.GSLT.LanguageDef.UnificationEliminationTraceCompilation
-import Mathlib.Data.List.Range
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.GSLT.LanguageDef.UnificationEliminationTraceCompilation
+public import Mathlib.Data.List.Range
+
+@[expose] public section
 
 /-!
 # Structural input heads with ordered relational occurrences
@@ -556,12 +560,12 @@ theorem successful_gate_reconstructs [DecidableEq Var]
 
 /-! ## Executable positive and negative boundaries -/
 
-private abbrev Payload := Mettapedia.Languages.MeTTa.OSLFCore.Atom
+abbrev Payload := Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
-private def touchX : Payload :=
+def touchX : Payload :=
   .expression [.symbol "touch", .var "x"]
 
-private def sharedHead : Head String Payload :=
+def sharedHead : Head String Payload :=
   .node "before" (.cons (.relational touchX)
     (.cons (.variable "x") (.cons (.variable "x") .nil)))
 
@@ -571,7 +575,7 @@ theorem shared_names_and_call_payload_survive :
         (.cons (.variable (.inl "x")) (.cons (.variable (.inl "x")) .nil))) ∧
     (lower 4 sharedHead).plan = [(4, touchX)] := by decide
 
-private def duplicatedCalls : Head String Payload :=
+def duplicatedCalls : Head String Payload :=
   .node "pair" (.cons (.relational touchX)
     (.cons (.relational touchX) .nil))
 
@@ -582,11 +586,11 @@ theorem equal_calls_have_distinct_occurrence_holes :
 theorem deduplicating_the_plan_changes_the_observation :
     (lower 7 duplicatedCalls).plan.map Prod.snd ≠ [touchX] := by decide
 
-private def headsOfList : List (Head Var Call) → Heads Var Call
+def headsOfList : List (Head Var Call) → Heads Var Call
   | [] => .nil
   | first :: rest => .cons first (headsOfList rest)
 
-private def syntaxAlgebra : Algebra (Head String Empty) where
+def syntaxAlgebra : Algebra (Head String Empty) where
   atom := .atom
   node name fields := .node name (headsOfList fields)
   logicalCons := .logicalCons
@@ -598,11 +602,11 @@ theorem duplicate_calls_can_fill_distinct_results :
       .node "pair" (.cons (.atom "left-result") (.cons (.atom "right-result") .nil)) := by
   decide
 
-private def countDispatch {Signature : LPSignature} :
+def countDispatch {Signature : LPSignature} :
     Subst Signature → Payload → Nat → Reply Nat :=
   fun _ _ count => .continueWith (count + 1)
 
-private def nestedCall : Head String Payload :=
+def nestedCall : Head String Payload :=
   .node "box" (.cons (.relational touchX) .nil)
 
 /-- An open enclosing query is unified with the skeleton first. It does not
@@ -611,7 +615,7 @@ theorem open_enclosing_query_enters_the_nested_prefix :
     runInputHead 8 0 nestedCall (callerVariable 0) countDispatch 0 =
       ⟨[touchX], 1, .complete⟩ := by decide
 
-private def conflictingQuery : LogicalTerm String :=
+def conflictingQuery : LogicalTerm String :=
   nodeTerm "before" [.const "value",
     nodeTerm "rigid-f" [callerVariable 0],
     nodeTerm "rigid-g" [callerVariable 1]]
@@ -620,7 +624,7 @@ theorem partial_structural_conflict_precedes_the_effect :
     runInputHead 32 0 sharedHead conflictingQuery countDispatch 0 =
       ⟨[], 0, .headStopped .constructorConflict⟩ := by decide
 
-private def compatibleQuery : LogicalTerm String :=
+def compatibleQuery : LogicalTerm String :=
   nodeTerm "before" [.const "value",
     nodeTerm "rigid-f" [callerVariable 0],
     nodeTerm "rigid-f" [callerVariable 1]]
@@ -629,7 +633,7 @@ theorem compatible_open_aliases_enter_the_prefix_once :
     runInputHead 32 0 sharedHead compatibleQuery countDispatch 0 =
       ⟨[touchX], 1, .complete⟩ := by decide
 
-private def reportSourceBinding :
+def reportSourceBinding :
     Subst (headSignature String) → Payload → List String → Reply (List String) :=
   fun substitution _ state =>
     match substitution.applyTerm (sourceVariable "x") with
@@ -642,7 +646,7 @@ theorem structural_binding_is_visible_to_the_first_prefix_call :
         reportSourceBinding [] =
       ⟨[touchX], ["payload"], .complete⟩ := by decide
 
-private def cyclicHead : Head String Payload :=
+def cyclicHead : Head String Payload :=
   .node "cycle" (.cons (.variable "x")
     (.cons (.node "wrap" (.cons (.variable "x") .nil))
       (.cons (.relational touchX) .nil)))
@@ -657,7 +661,7 @@ theorem exhausted_head_fuel_is_a_distinct_stop :
     runInputHead 0 0 sharedHead compatibleQuery countDispatch 0 =
       ⟨[], 0, .headStopped .fuelExhausted⟩ := by decide
 
-private def generatedStructural : Head String Payload :=
+def generatedStructural : Head String Payload :=
   .node "touch" (.cons (.variable "x") .nil)
 
 theorem structural_role_does_not_create_a_call :
@@ -665,23 +669,23 @@ theorem structural_role_does_not_create_a_call :
       (lower 0 (.relational touchX : Head String Payload)).plan = [(0, touchX)] := by
   decide
 
-private def logicalConsHead : Head String Payload :=
+def logicalConsHead : Head String Payload :=
   .logicalCons (.relational touchX) (.atom "nil")
 
-private def consSpellingQuery : LogicalTerm String :=
+def consSpellingQuery : LogicalTerm String :=
   nodeTerm "cons" [.const "value", .const "nil"]
 
 theorem logical_cons_is_not_an_application_spelling :
     runInputHead 8 0 logicalConsHead consSpellingQuery countDispatch 0 =
       ⟨[], 0, .headStopped .constructorConflict⟩ := by decide
 
-private def interruptSecond (reason : Interruption) :
+def interruptSecond (reason : Interruption) :
     Subst (headSignature String) → Payload → Nat → Reply Nat :=
   fun _ _ count =>
     if count = 1 then .interrupt reason (count + 1)
     else .continueWith (count + 1)
 
-private def threeCalls : Head String Payload :=
+def threeCalls : Head String Payload :=
   .node "triple" (.cons (.relational touchX)
     (.cons (.relational touchX) (.cons (.relational touchX) .nil)))
 
@@ -703,3 +707,5 @@ theorem interrupted_prefix_does_not_run_its_suffix (reason : Interruption) :
 #print axioms interrupted_prefix_does_not_run_its_suffix
 
 end Mettapedia.GSLT.LanguageDef.RelationalHeadSkeletonCompilation
+
+end

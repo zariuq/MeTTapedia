@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
 
 /-!
 # Retained origins of name-passing environment events
@@ -10,6 +12,8 @@ transition rule. An origin distinguishes the declaration or beta redex that
 fires from the reference occurrence it services. This distinction matters
 when two declarations can service the same reference at equal endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

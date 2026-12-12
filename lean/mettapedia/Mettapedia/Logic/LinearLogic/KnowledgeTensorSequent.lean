@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorLending
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorLending
 
 /-!
 # A sequent calculus with tensor and unit over the three zones
@@ -20,6 +22,8 @@ is no weakening and no contraction of owned formulas.
 * `sequent_iff_runUnder`: at atomic boundaries, sequent proofs are exactly the runs under the
   lent context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

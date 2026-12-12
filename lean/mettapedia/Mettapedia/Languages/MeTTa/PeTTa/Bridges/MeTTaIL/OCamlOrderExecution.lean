@@ -1,7 +1,39 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
-import Mettapedia.Languages.OCaml.Primitives
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
+public import Mettapedia.Languages.OCaml.Primitives
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
+public meta import Mettapedia.Languages.OCaml.Primitives
+import all Mettapedia.Languages.OCaml.Primitives
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Source comparison results have an explicit runtime view. Native signed
 ordering follows the actual loaded helper, independently of structural
@@ -19,7 +51,7 @@ open Mettapedia.Languages
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit OCamlControllerSource
 
-def ordering : Ordering → Term
+@[expose] def ordering : Ordering → Term
   | .lt => .symbol "MlLessOrder" | .eq => .symbol "MlEqualOrder" | .gt => .symbol "MlGreaterOrder"
 
 def view : OCaml.Compared → Term
@@ -30,7 +62,7 @@ def view : OCaml.Compared → Term
 def integerOrder (left right : Int) : Ordering := if left < right then .lt else if left = right then .eq else .gt
 
 theorem source_integer (left right : Int) : OCaml.compareValue (.literal (.integer left)) (.literal (.integer right)) =
-    .ok (.ok (integerOrder left right)) := rfl
+    .ok (.ok (integerOrder left right)) := by rfl
 
 theorem order_body_returns (state : State) (left right : Int) :
     PureReturns runtime (Library.bind ["left", "right"] [integer left, integer right]) state
@@ -64,3 +96,5 @@ theorem order_returns (state : State) (left right : Int) :
 #print axioms order_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlOrderExecution
+
+end

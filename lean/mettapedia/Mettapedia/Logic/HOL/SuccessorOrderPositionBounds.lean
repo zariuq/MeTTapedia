@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
 
 /-!
 # Successor bounds used by positional lookup
@@ -7,6 +9,9 @@ The successor-closure order transports both endpoints through successor
 without injectivity. Zero lies below every successor under the explicit
 natural-induction principle. Separation and infinitude are not inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

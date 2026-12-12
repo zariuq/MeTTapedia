@@ -1,4 +1,6 @@
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Granularity of version classes
@@ -34,6 +36,8 @@ class map into a fixed number of shards, applied to every name, keeps soundness
 another form of the same defect: it breaks the covering law at the install
 (`Controls.installed_only_counter_not_versioning`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

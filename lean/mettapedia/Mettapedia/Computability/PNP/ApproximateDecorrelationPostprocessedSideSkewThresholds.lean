@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCoinEquiv
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCoinEquiv
 
 /-!
 # PNP approximate decorrelation: postprocessed-side layer
 
 This module contains the finite skew-threshold calculations and counterexamples.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

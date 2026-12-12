@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
 
 /-! Authored size/collapse returns, exact-capacity boundaries, aliases and
 constrained-result handoff after the query's effects and copy return. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
-import Mettapedia.SetTheory.OpenTower.Strength.AdmittedTheories
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
+public import Mettapedia.SetTheory.OpenTower.Strength.AdmittedTheories
 
 /-!
 # What each candidate for the outermost set theory can host
@@ -33,6 +35,9 @@ with a cycle is hosted, the one-node loop among them (`not_exists_zfset_embeddin
 anti-founded theory, and their well-founded part, with the same membership restricted,
 satisfies the well-founded theory (`plural_family_in_one_carrier`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # A complete finite internal frontier for authored pi
@@ -11,6 +13,9 @@ successor and invents none. The membership theorem does not count derivations;
 the executor's list is retained without deduplication. This is an internal
 frontier; equation saturation is not enumerated by this list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

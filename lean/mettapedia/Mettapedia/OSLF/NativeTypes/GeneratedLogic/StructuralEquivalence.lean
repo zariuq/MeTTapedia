@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
 
 /-!
 # Structural bisimilarity
@@ -21,6 +23,9 @@ The second item is the Hennessy–Milner argument once more, with one witness fo
 decomposition is separated position by position: for each of the second element's decompositions,
 some position differs, and that position's separator goes into the formula for that position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

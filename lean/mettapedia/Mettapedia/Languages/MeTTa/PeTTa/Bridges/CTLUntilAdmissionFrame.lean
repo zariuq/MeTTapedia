@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
 
 /-!
 # Entry conditions for uniformly admitted EU source frames
@@ -7,6 +9,9 @@ Completed refinement uses the weaker `Frame`. Uniform admission additionally
 needs fresh result/temporary slots and the actual empty collapse-child tail.
 The outer caller is retained by the enclosing collector, not erased here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureBInformation
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureBInformation
 
 /-!
 # Effective b-residual selection and information decomposition
@@ -8,6 +10,8 @@ description of the feature. It tests the cap before selecting a residual.
 Every header bit is charged. No comparison with a noncomputable real factor
 occurs inside the search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

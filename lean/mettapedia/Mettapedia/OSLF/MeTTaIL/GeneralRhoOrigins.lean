@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoSites
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoSites
 
 /-!
 # Equal rho endpoints with distinct primitive bag origins
@@ -8,6 +10,9 @@ Each COMM derivation stores its selected position in the structural trace,
 while retaining the same original body, contextual assignment and reduct.
 The equality of endpoints does not identify these physical occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

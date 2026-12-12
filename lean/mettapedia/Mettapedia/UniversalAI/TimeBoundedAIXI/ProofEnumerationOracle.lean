@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
-import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
+module
+
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
 
 /-!
 # Chapter 7: A concrete (oracle-style) complete proof checker
@@ -14,6 +16,8 @@ This is *not* intended as a faithful computability model of a real proof system 
 the checker), but it is a useful baseline instantiation for exercising the Chapter 7 convergence
 pipeline without leaving `CompleteProofChecker` abstract.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI
 

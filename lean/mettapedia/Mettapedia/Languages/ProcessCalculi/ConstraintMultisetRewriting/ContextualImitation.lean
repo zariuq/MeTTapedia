@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mettapedia.OSLF.Syntax.BindingArgumentSlots
-import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlots
+public import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
 
 /-!
 # Rigid imitation with fresh contextual fields
@@ -15,6 +17,8 @@ declaration families. Variable spines may repeat or reorder parameters. No
 claim of uniquely recovering a repeated spine, or of deciding every residual,
 is needed. A compound occurrence argument is outside this imitation case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

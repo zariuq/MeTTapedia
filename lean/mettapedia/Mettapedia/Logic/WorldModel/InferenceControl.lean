@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.Logic.WorldModel.CompressionTransfer
+module
 
+public import Mettapedia.GSLT.Core.InferenceControl
+import all Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.Logic.WorldModel.CompressionTransfer
+import all Mettapedia.Logic.WorldModel.CompressionTransfer
+import all Mathlib.Data.List.Sort
 /-!
 # Algorithmic-memory guidance as inference control
 
@@ -15,6 +19,9 @@ Hard top-k truncation is deliberately outside this adapter: deleting a live
 occurrence is not a permutation and therefore needs a separate certified
 pruning argument.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.InferenceControl
 

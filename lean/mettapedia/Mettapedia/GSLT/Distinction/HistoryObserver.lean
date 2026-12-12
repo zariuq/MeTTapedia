@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.HistoryIndependence
-import Mettapedia.GSLT.Distinction.SpanTransport
-import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryIndependence
+public import Mettapedia.GSLT.Distinction.SpanTransport
+public import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
 
 /-!
 # The history grammar as an exact-value graded observer
@@ -67,6 +69,8 @@ The generic statements of this module (`value_eq_of_readout_eq`,
 `value_eq_of_stateOf_eq`, `atom_stage_iff_at_depth`, `best` and its laws) do
 not.  The finiteness profiles use `Set.Finite` and are classical.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

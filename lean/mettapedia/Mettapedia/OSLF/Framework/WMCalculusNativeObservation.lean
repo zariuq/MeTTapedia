@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.LanguagePresheafSharing
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+module
+
+public import Mettapedia.OSLF.Framework.LanguagePresheafSharing
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
 
 /-!
 # World-model observations in the native predicate fibration
@@ -16,6 +18,9 @@ The predicate includes only patterns encoding a term of the selected WM sort.
 No interpretation of an arbitrary pattern or dependent identity type is
 postulated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,7 +47,7 @@ open Mettapedia.GSLT.Topos
 
 /-- The authored contextual WM presentation shared by the operational and
 presheaf constructions. -/
-private abbrev wmLanguage : LanguageDef :=
+abbrev wmLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- An observation is insensitive to the behavioral agreement appropriate to

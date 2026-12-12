@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.ElaboratedCore
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
-import Mettapedia.Languages.MeTTa.RuntimeExec
-import Mettapedia.Languages.MeTTa.SpaceEngineBoundary
-import Mettapedia.Languages.MeTTa.SuiteBase.RuntimeKernelPackage
+module
+
+public import Mettapedia.Languages.MeTTa.ElaboratedCore
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+public import Mettapedia.Languages.MeTTa.RuntimeExec
+public import Mettapedia.Languages.MeTTa.SpaceEngineBoundary
+public import Mettapedia.Languages.MeTTa.SuiteBase.RuntimeKernelPackage
 
 /-!
 # MeTTa Abstract Machine Boundary
@@ -24,6 +26,9 @@ Positive example:
 Negative example:
 - ordinary HE runtime rules are not secretly reclassified as two-sort kernel terms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.AbstractMachineBoundary
 

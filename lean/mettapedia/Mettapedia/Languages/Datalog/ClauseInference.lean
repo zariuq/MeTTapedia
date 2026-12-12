@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.ClosureSemantics
+module
+
+public import Mettapedia.Languages.Datalog.ClosureSemantics
 
 /-! Clause matching directly introduces the independent source judgment.
 The witness records a finite grounding and its actual positive premises. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

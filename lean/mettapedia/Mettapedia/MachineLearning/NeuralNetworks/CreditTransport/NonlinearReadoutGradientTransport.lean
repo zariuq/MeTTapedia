@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalErrorCoordinateContraction
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegionalErrorCoordinateContraction
 
 /-!
 # Nonlinear readout transport for error-coordinate credit
@@ -21,6 +23,9 @@ The second summand is essential for nonlinear readouts.  A negative fixture
 uses a constant output gradient, for which `L = 0`, while a varying Jacobian
 still produces a nonconstant pulled-back gradient.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

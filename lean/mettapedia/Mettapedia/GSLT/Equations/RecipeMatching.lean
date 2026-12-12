@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.FreeModel
-import Mathlib.Data.Finset.Image
+module
+
+public import Mettapedia.UniversalAlgebra.FreeModel
+public import Mathlib.Data.Finset.Image
 
 /-! # Compound matching in a finite catalogue of constructor recipes
 
@@ -13,6 +15,8 @@ mathematical term quotient additionally needs coverage of the instantiated
 constructors. In particular, a finite catalogue need not contain every
 constructor application possible in the freely generated quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

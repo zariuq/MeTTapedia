@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Lean.Recursion.Derive
+module
+
+public import Mettapedia.Languages.Lean.Recursion.Derive
+public meta import Mettapedia.Languages.Lean.Recursion.Derive
+
+public meta section
 
 /-!
 # Source wrappers around represented recursion implementations
@@ -74,3 +79,5 @@ syntax (name := deriveWrapper) "derive_recursion_wrapper " ident " using " "[" i
   | _ => throwUnsupportedSyntax
 
 end Mettapedia.Languages.Lean.Recursion.Wrappers
+
+end

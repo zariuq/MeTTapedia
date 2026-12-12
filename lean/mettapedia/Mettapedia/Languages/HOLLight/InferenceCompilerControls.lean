@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.InferenceCompiler
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
 
 /-!
 # Concrete controls for the HOL Light inference compiler
@@ -8,6 +10,9 @@ Shared source proofs compile through the actual rule emitter and chronological
 driver, then replay with the original HOL Light checker. Malformed supplied
 proofs are rejected even when their requested claim has another valid proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

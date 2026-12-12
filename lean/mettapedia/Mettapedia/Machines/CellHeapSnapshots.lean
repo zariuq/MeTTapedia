@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CellHeapTrail
+module
+
+public import Mettapedia.Machines.CellHeapTrail
 
 /-!
 # All the saved prefixes of a cell heap
@@ -8,6 +10,8 @@ the live heap obtained by executing that undo. The lemmas concern every
 older choice, including after new allocations, payload writes, and nested
 backtracking. Unallocated suffix payloads are not snapshot observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

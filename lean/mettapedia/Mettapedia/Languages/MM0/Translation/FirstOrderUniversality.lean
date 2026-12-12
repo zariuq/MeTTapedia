@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
-import Mettapedia.Languages.MM0.Translation.FirstOrderFragment
-import Mettapedia.Languages.MM0.Kernel.FirstOrderEnumeration
+module
+
+public import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
+public import Mettapedia.Languages.MM0.Translation.FirstOrderFragment
+public import Mettapedia.Languages.MM0.Kernel.FirstOrderEnumeration
 
 /-!
 # A universal MM0 theory
@@ -32,6 +34,9 @@ family of closed expressions (`re_iff_firstOrder_mm0`). So no such theory
 derives exactly the inputs on which a code does not halt
 (`nonhalting_not_representable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

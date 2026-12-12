@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEquationWeight
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInterfacePotential
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEquationWeight
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInterfacePotential
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternProblems
 
 /-!
 # Constraint truth and finite solver measures under queue permutation
@@ -10,6 +12,8 @@ active declaration, structural weight and pattern property. Mapping an
 assignment preserves that permutation. These laws concern constraint truth
 and the stated finite measures; the driver retains its actual queue order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTelescopePresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTelescopePresheaf
 
 /-!
 # Binding constructors over telescope contexts
@@ -11,6 +13,9 @@ preimages describe the arguments of a requested term predicate.
 These are constructor-derived predicates on the raw telescope presheaves.
 They do not identify the telescope base with a classifying lambda theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,8 +82,9 @@ theorem constructor_image_preimage
     preimage (operation S b k operator) (constructed operator predicate) = predicate := by
   apply Subfunctor.ext
   funext X
-  funext args
-  exact propext (constructed_operation_iff operator predicate X args)
+  apply Set.ext
+  intro args
+  exact constructed_operation_iff operator predicate X args
 
 theorem constructor_adjunction
     (predicate : Subfunctor (arguments S b k (S.arity operator)))

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Monotone
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Boundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Monotone
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Boundary
 
 /-!
 # A translation of the absence-guarded step into a presentation that tests rows
@@ -33,6 +35,9 @@ the row `12` is a component, modulo the equations; its static equivalence is the
 The presentation is not persistent either: its step is not closed under parallel composition
 (`RuleSyntax.Presentation.whole_not_parClosed`, read on composition terms).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

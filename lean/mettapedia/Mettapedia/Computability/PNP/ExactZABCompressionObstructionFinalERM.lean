@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
+module
+
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
 
 /-!
 # Exact ZAB compression obstruction: final ERM recovery layer
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
 This module lifts the exact decision-list target obstruction through the final
 non-shared exact ZAB ERM recovery interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

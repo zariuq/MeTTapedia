@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # When a digest can preserve exact proof replay
@@ -12,6 +14,8 @@ selection does not produce an efficient digest checker. Cryptographic
 certificates and authenticated caches need their own explicit trust and
 correctness contracts; none is inferred from a hash equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! Source-certified closed views of the authored Datalog grammar and lexical
 profile. Quotation proposes data; kernel equalities link the source packet,
 its existing decoder and the original reply interface. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

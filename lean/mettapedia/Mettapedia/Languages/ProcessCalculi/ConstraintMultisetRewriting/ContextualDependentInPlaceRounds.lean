@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistPi
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistPi
 
 /-!
 # The in-place round is eventually constant
@@ -12,6 +14,9 @@ enough budget, on every store, with no normality, typing or fragment condition. 
 family therefore settles on every class where, from some budget on, its round is not stuck and
 keeps its residual stores in the class (`inPlaceSettledOfConst`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

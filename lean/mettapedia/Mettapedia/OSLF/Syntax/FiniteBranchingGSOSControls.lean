@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSOperational
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSOperational
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Actual stopped and binary-choice GSOS lifting
@@ -11,6 +13,8 @@ admitted. The actual lifted unit, map and multiplication retain complete
 free terms. A many-to-one coalgebra map collapses distinct successors; the
 resulting finite set cannot reconstruct their supplied origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

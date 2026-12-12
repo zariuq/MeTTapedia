@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionRankingArtifact
+module
 
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionRankingArtifact
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionRankingArtifact
+import all Init.Data.UInt.Basic
 /-!
 # Bounded exact ranking for incremental-compression artifacts
 
@@ -15,6 +18,9 @@ sorter; the result is definitionally the unbounded reference result.  Failed
 preflight produces no ranking artifact, and the composed candidate preparation
 returns the source plan.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 namespace IncrementalCompressionBoundedRanking

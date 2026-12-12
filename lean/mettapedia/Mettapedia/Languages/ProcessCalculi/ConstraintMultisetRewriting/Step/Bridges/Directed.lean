@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Computation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.DirectedSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Computation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.DirectedSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
+public import Mettapedia.GSLT.Meredith.GSLT
 
 /-!
 # Directed evaluation by actual restricted native firings
@@ -15,6 +17,9 @@ The source arity is arbitrary and fixed along an execution; descriptors still
 carry their changing inner arities under binders. The target retains the real
 dependent state, its knowledge and its unique live computational occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

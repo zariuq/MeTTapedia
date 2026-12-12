@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Native.BuiltinArityArtifactCorrespondence
-import Mettapedia.GSLT.LanguageDef.NativeOpsFiniteStorage
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BuiltinArityArtifactCorrespondence
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFiniteStorage
 
 /-!
 # Total builtin-arity execution on finite abstract storage
@@ -9,6 +11,9 @@ word bound is added. Both clear and faulted entries preserve the complete
 state. This theorem concerns the operational body admitted from the generated
 artifact. Concrete C/ABI execution remains a separate realization boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

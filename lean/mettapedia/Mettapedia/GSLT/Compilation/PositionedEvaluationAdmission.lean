@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.PositionedEvaluation
+module
+
+public import Mettapedia.GSLT.Compilation.PositionedEvaluation
 
 /-! # Admission of the evaluator's proper-port edits by the located step -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticVectors
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticVectors
 
 /-! # Pointwise coherence for actual displayed-section casts -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

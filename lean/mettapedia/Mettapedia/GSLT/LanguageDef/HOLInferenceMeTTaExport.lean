@@ -1,16 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.HOLInferenceExtraction
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLInferenceExtraction
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.HOLInferenceMeTTaExport
 
 open Mettapedia.GSLT.LanguageDef.HOLInferenceExtraction
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
-private def requireSome (message : String) : Option α → Except String α
+def requireSome (message : String) : Option α → Except String α
   | some value => pure value
   | none => throw message
 
-private def render : Except String String := do
+def render : Except String String := do
   let h4Definition ← requireSome "HOL4 generated definition rejected"
     hol4InferenceDefinition?
   let h4Positive ← requireSome "HOL4 positive proof unavailable" hol4ImpIdProof?

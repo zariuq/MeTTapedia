@@ -1,4 +1,6 @@
-import Mettapedia.Logic.InstitutionBorrowing
+module
+
+public import Mettapedia.Logic.InstitutionBorrowing
 
 /-!
 # Theoroidal comorphisms: translations that state what the target assumes
@@ -59,6 +61,8 @@ compared extensionally, into a logic of two *codes* whose values ignore a tag.
   only with the commitment among the premises (`transport_uses_commitment`,
   `transport_fails_without_commitment`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

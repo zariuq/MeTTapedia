@@ -5,10 +5,13 @@ Gauthier has one continuation hole.  Refining it with an operator token is the
 sealed mask step itself.  EOS is not an atomic action: completion is observed
 by the existing depth-one terminal predicate.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.AtomicRefinement
-import Mettapedia.GSLT.LanguageDef.Gauthier.RefinementInstance
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.AtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Gauthier.RefinementInstance
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierAtomicRefinement
 

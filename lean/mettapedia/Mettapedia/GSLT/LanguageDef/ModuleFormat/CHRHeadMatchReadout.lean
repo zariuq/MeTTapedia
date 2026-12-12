@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCompiledHeadShape
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRCompiledHeadShape
 
 /-! Actual scoped CHR request matches conserve the physical store's resource
 occurrences. The selected terms are reconstructed from the compiled rule and
 one retained assignment; the remainder is its captured bag, not a fresh
 enumeration of equal values. Source value interpretation is a further law. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

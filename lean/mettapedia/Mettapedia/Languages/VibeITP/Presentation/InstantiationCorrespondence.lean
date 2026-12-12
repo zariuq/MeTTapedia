@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.InstantiationProgram
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InstantiationProgram
+
+@[expose] public section
 
 /-!
 # Authored free-variable occurrence and instantiation correspondence
@@ -654,3 +658,5 @@ theorem instList_result_exact (table : SignatureTable) (F : Spec.SymId) (arity :
     exact instList_computes table F arity value offset binders terms
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInstantiation
+
+end

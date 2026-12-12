@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.Tree
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.Tree
 
 /-!
 # Bounded no-bottom receipts for finite replay trees
@@ -9,6 +11,8 @@ the list.  Exhaustive Boolean replay over that exact enumeration decides the
 corresponding bounded no-bottom claim.  No unbounded consistency claim is
 inferred.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

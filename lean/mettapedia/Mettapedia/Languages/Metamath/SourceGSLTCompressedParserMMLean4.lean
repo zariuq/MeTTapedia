@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedExecutionMMLean4
-import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
-import Metamath.PrefixTraceCompressed
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedExecutionMMLean4
+public import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
+public import Metamath.PrefixTraceCompressed
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -51,7 +56,7 @@ theorem default_initial_namespaceAgrees :
   · intro label
     simp [Metamath.Verify.DB.find?, initialState, SourceState.objectNames]
 
-private def retiredLabelRuntimeDB : RuntimeDB :=
+def retiredLabelRuntimeDB : RuntimeDB :=
   { (default : RuntimeDB) with
     objects :=
       (default : RuntimeDB).objects.insert "retired"

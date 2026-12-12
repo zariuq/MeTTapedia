@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
 
 /-!
 # PLN Inference Rules as MORK Source Programs
@@ -26,6 +28,9 @@ this gives concrete GSLT routing witnesses: PLN inference steps that MORK
 can execute as work-queue firings.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK.PLNRules
 
 open Mettapedia.Languages.ProcessCalculi.MORK
@@ -33,9 +38,9 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
 /-! ## MeTTaIL type aliases (same as MeTTaILBridge.lean) -/
 
-private abbrev ILP     := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILRRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-private abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+protected abbrev ILP     := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+protected abbrev ILRRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
+protected abbrev ILDL    := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
 private abbrev ILPremise := Mettapedia.OSLF.MeTTaIL.Syntax.Premise
 
 /-! ## Concrete PLN inference rules -/
@@ -45,7 +50,7 @@ private abbrev ILPremise := Mettapedia.OSLF.MeTTaIL.Syntax.Premise
     This is the categorical syllogism: if A inherits from B and B inherits
     from C, then A inherits from C. The shared variable B provides the
     deductive link. -/
-def plnTransitivityRule : ILRRule where
+def plnTransitivityRule : PLNRules.ILRRule where
   name := "pln_inh_transitivity"
   typeContext := []
   premises := [
@@ -59,7 +64,7 @@ def plnTransitivityRule : ILRRule where
 
     If P implies Q and P holds, then Q holds. Uses `Impl` for implication
     and `Eval` for evaluation/truth assertions. -/
-def plnModusPonensRule : ILRRule where
+def plnModusPonensRule : PLNRules.ILRRule where
   name := "pln_modus_ponens"
   typeContext := []
   premises := [
@@ -73,7 +78,7 @@ def plnModusPonensRule : ILRRule where
 
     Single-premise rule: inheritance implies similarity (with
     appropriate truth-value adjustment, omitted in the structural rule). -/
-def plnSimRule : ILRRule where
+def plnSimRule : PLNRules.ILRRule where
   name := "pln_inh_to_sim"
   typeContext := []
   premises := [
@@ -87,7 +92,7 @@ def plnSimRule : ILRRule where
     Like `plnTransitivityRule` but with a freshness guard: variable A must not
     occur free in C. This prevents trivial self-inheritance derivations where
     A = C. Demonstrates the `SourceGuard` freshness mechanism. -/
-def plnGuardedTransitivityRule : ILRRule where
+def plnGuardedTransitivityRule : PLNRules.ILRRule where
   name := "pln_guarded_inh_transitivity"
   typeContext := []
   premises := [
@@ -144,7 +149,7 @@ theorem plnGuardedTransitivityRule_not_strict_translatable :
 /-- PLN inference rules as a MeTTaIL language definition.
     All rules use `relationQuery` premises and `fvar` LHS patterns,
     falling within MORK's translatable fragment. -/
-def plnPremiseLanguageDef : ILDL where
+def plnPremiseLanguageDef : PLNRules.ILDL where
   name := "PLN_Premise_LanguageDef"
   types := ["Concept"]
   terms := []
@@ -200,7 +205,7 @@ theorem plnSourceExecRules_length : plnSourceExecRules.length = 3 := by
 
     Shared variable B appears in different positions across premises.
     A and C are independent; similarity is derived from shared superclass. -/
-def plnAbductionRule : ILRRule where
+def plnAbductionRule : PLNRules.ILRRule where
   name := "pln_abduction"
   typeContext := []
   premises := [
@@ -222,7 +227,7 @@ theorem plnAbductionRule_premises_translatable :
 
     Two freshness guards ensure the intermediate concept B is distinct from
     both endpoints. This exercises the multi-guard path. -/
-def plnDoubleGuardedDeductionRule : ILRRule where
+def plnDoubleGuardedDeductionRule : PLNRules.ILRRule where
   name := "pln_double_guarded_deduction"
   typeContext := []
   premises := [
@@ -250,7 +255,7 @@ theorem plnDoubleGuardedDeductionRule_ext_translatable :
 
 /-- PLN rules with freshness guards as a MeTTaIL language definition.
     Includes both guarded and unguarded rules — uses the ext bridge. -/
-def plnGuardedPremiseLanguageDef : ILDL where
+def plnGuardedPremiseLanguageDef : PLNRules.ILDL where
   name := "PLN_Guarded_Premise_LanguageDef"
   types := ["Concept"]
   terms := []
@@ -302,7 +307,7 @@ source programs come directly from their authored rules. -/
     from `plnPremiseLanguageDef`, and a `PremiseChain` witness exists, then MORK's
     `fireSourceRule` produces the result using the directly compiled rule. -/
 theorem pln_step_implies_mork_fireSourceRule
-    (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (p q : ILP)
+    (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (p q : PLNRules.ILP)
     (step : Mettapedia.OSLF.MeTTaIL.ContextualStep.Step
       (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv)
       plnPremiseLanguageDef p q)
@@ -338,7 +343,7 @@ theorem pln_step_implies_mork_fireSourceRule
     from `plnGuardedPremiseLanguageDef`, and a `PremiseChain` witness exists with
     guard satisfaction, then MORK's `fireSourceRule` produces the result. -/
 theorem pln_guarded_step_implies_mork_fireSourceRule
-    (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (p q : ILP)
+    (relEnv : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) (p q : PLNRules.ILP)
     (step : Mettapedia.OSLF.MeTTaIL.ContextualStep.Step
       (Mettapedia.OSLF.MeTTaIL.ContextualStep.engineBasePremises relEnv)
       plnGuardedPremiseLanguageDef p q)

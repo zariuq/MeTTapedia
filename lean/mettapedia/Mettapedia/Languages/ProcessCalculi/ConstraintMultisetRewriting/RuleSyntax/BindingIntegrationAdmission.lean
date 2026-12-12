@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
 
 /-!
 # Certified contextual solver steps retain the residual admission problem
@@ -18,6 +20,8 @@ existing executable solver's actual success result. The flexible-pair
 application consumes its existing scope pullback and fresh-helper answer.
 No general higher-order solver or failure-as-inconsistency principle is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

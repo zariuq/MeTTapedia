@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+@[expose] public section
 
 /-!
 # Scheduled normal-result to compressed-rejoin square
@@ -233,3 +238,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoinSquare
+
+end

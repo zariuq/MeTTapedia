@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Rows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Rows
 
 /-!
 # An arithmetic instruction step whose new value is the table's
@@ -33,6 +35,9 @@ at `next` and the destination cell holding `r`. Its table read (`addTable`) read
   rejected by range restriction, the static check that refuses a made value nothing determines. What such
   a rule does when it fires: its result reads as no rows (`KernelEvaluation.kernel_result_not_reads`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -191,7 +196,7 @@ def rowsAfter : Multiset Expr := (([cellE (e 0) (e 41), cellE (e 10) (e 5)] : Li
 /-- **The firing with the right value is admitted**, and its result reads as the control at `41` and
 register `10` holding `5`. -/
 theorem right_value_admitted :
-    ∃ (g : Firing ℕ E {r | r ∈ addProgram} before.frame)
+    ∃ (g : Firing ℕ E (Program.ofList addProgram) before.frame)
       (admitted : (schematicStep ℕ addProgram).Admits (s := before) g),
       g.rule = addTable ∧ ReadsAs ((schematicStep ℕ addProgram).result g admitted) rowsAfter := by
   have split : ((addTable.body.take.map (inst θ) : List Expr) : Multiset Expr) + (kept : Multiset Expr) =
@@ -223,14 +228,14 @@ theorem table_row_unique {o : ℕ} (present : o ∈ before.present) {a b w : Exp
 
 /-- **Every admitted firing at `before` makes the destination value `5`**: the row of `add`'s table it
 reads fixes the value. -/
-theorem made_value_is_five (g : Firing ℕ E {r | r ∈ addProgram} before.frame)
+theorem made_value_is_five (g : Firing ℕ E (Program.ofList addProgram) before.frame)
     (admitted : (schematicStep ℕ addProgram).Admits (s := before) g) :
     ∃ θ' : ℕ → Expr, θ' 8 = e 5 ∧
       ReadsAs ((schematicStep ℕ addProgram).result g admitted)
         ((before.present \ g.selection.taken.toFinset).val.map rowsBefore +
           (([cellE (e 0) (θ' 5), cellE (θ' 1) (e 5)] : List Expr) : Multiset Expr)) := by
   obtain ⟨θ', fires, readsAs⟩ := match_of_admitted before_ground addProgram_fragment g admitted
-  have isTable : g.rule = addTable := List.mem_singleton.mp g.member
+  have isTable : g.rule = addTable := List.mem_singleton.mp g.mem_ofList
   have call : rows.row addName [v 6, v 7] (v 8) ∈ g.rule.body.read := by
     rw [isTable]
     simp [addTable, addStep, RuleWithCondition.calls, callRow]
@@ -285,11 +290,11 @@ theorem wrongProgram_fragment : ∀ r ∈ wrongProgram, RangeRestrictedPositive 
 /-- **The rule with a wrong value written in is refused**: no firing of the rule at the value `6` is
 admitted at `before`; its row `add a b 6` is not in the table. A statement about that rule at this state,
 not about the firings of the instruction's own rule. -/
-theorem wrong_value_refused (g : Firing ℕ E {r | r ∈ wrongProgram} before.frame) :
+theorem wrong_value_refused (g : Firing ℕ E (Program.ofList wrongProgram) before.frame) :
     ¬ (schematicStep ℕ wrongProgram).Admits (s := before) g := by
   intro admitted
   obtain ⟨θ', fires, -⟩ := match_of_admitted before_ground wrongProgram_fragment g admitted
-  have isTable : g.rule = (addStepAt (k 6)).tableRule rows := List.mem_singleton.mp g.member
+  have isTable : g.rule = (addStepAt (k 6)).tableRule rows := List.mem_singleton.mp g.mem_ofList
   have call : rows.row addName [v 6, v 7] (k 6) ∈ g.rule.body.read := by
     rw [isTable]
     simp [addStepAt, RuleWithCondition.calls, callRow]

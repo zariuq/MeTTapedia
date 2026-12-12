@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofCarryingPairs
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformListSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceMixedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofCarryingPairs
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformListSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceMixedSubstitution
 
 /-!
 # Set interpretation of compiled HOL proof-carrying pairs
@@ -16,6 +18,9 @@ law. This instantiates the existing uniform-List trace model, including its
 qualified extensional proof rules; it is not a model of arbitrary signatures
 or an adequacy theorem for an imported HOTG document.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

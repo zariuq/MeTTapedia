@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClausePublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClausePublication
 
 /-!
 # Resolved source clauses publish conditional answers at any solver budget
@@ -11,6 +13,8 @@ completion hypothesis is needed. The source admission still supplies joint
 solvability and original-cut guards; arbitrary unfinished solver results
 are neither empty answers nor admission certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

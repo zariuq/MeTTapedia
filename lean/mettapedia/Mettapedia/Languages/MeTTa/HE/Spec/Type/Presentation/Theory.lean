@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Normal
 
 /-!
 # Solution theory of finite type presentations
@@ -10,6 +12,9 @@ equation, and every other satisfying valuation factors through it by ordinary
 homomorphic atom substitution.  These facts separate principality from any
 particular matcher or equality-class representation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory
 
@@ -143,7 +148,7 @@ theorem applyTypeValuation_presented_eq_apply
     (fun name => .var name) substitution atom
   simpa only [applyTypeValuation_var_identity] using composition.symm
 
-private theorem lookup_eq_some_of_mem_of_nodup :
+protected theorem lookup_eq_some_of_mem_of_nodup :
     ∀ {substitution : TypeSubst} {name : String} {value : Atom},
       substitution.keys.Nodup →
       (name, value) ∈ substitution →
@@ -168,6 +173,7 @@ private theorem lookup_eq_some_of_mem_of_nodup :
             exact List.mem_map.mpr ⟨(key, value), htail, rfl⟩
           simpa [TypeSubst.keys] using this
         simp [TypeSubst.lookup, hne, ih hnodup.2 htail]
+open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory (lookup_eq_some_of_mem_of_nodup)
 
 /-- The presented valuation of a normal substitution satisfies every stored
 equation. -/
@@ -229,7 +235,7 @@ theorem map_apply_absorbs_of_solution_implication {earlier later : TypeSubst}
 
 /-! ## Boundary examples -/
 
-private def tToA : TypeSubst := [("t", .symbol "A")]
+def tToA : TypeSubst := [("t", .symbol "A")]
 
 /-- Positive: the canonical presentation of `$t := A` is a genuine model of
 its stored equation. -/
@@ -239,7 +245,7 @@ theorem tToA_presented_model :
     simp [tToA, TypeSubst.Normal, TypeSubst.keys, TypeSubst.typeVars]
   exact normal_presentedValuation_satisfied normal
 
-private def chainedNonNormal : TypeSubst :=
+def chainedNonNormal : TypeSubst :=
   [("x", .var "y"), ("y", .symbol "A")]
 
 /-- Negative: a non-normal chained presentation is not generally its own

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Relational MeTTa projection of LanguageDef inference rules
@@ -19,6 +21,8 @@ lambdas, substitutions, collections) do not render — the projection
 refuses rather than approximates.  Quoting is plain interpolation; no
 `Repr`-derived output enters the artifact.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceRelationalMeTTaRender
 

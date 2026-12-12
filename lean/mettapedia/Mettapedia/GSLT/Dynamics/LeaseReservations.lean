@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.LeaseSpendWords
+module
+
+public import Mettapedia.GSLT.Dynamics.LeaseSpendWords
 
 /-!
 # Reserve an upper bound and refund only unused fuel
@@ -11,6 +13,8 @@ by exactly the actual sum and retains that sum in the spent account.
 This is a conservative reservation policy. It needs the declared upper bound
 to cover the supplied charges and to be present before execution starts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

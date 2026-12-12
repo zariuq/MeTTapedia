@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexRankedObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRankedObservation
+
+@[expose] public section
 
 /-!
 # Decidable ordinary control reachability
@@ -135,7 +139,7 @@ def decidableReach {states groups : Nat} (code : Fin states → Instruction stat
 
 namespace Controls
 
-private def observation : Fin 3 → Instruction 3 0 := fun pc =>
+def observation : Fin 3 → Instruction 3 0 := fun pc =>
   if pc.val = 0 then .look .ahead 2 1 else .dead
 
 theorem ordinary_continuation_is_reachable : test observation 0 1 = true := by decide
@@ -147,3 +151,5 @@ theorem observation_body_is_not_an_ordinary_successor : test observation 0 2 = f
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexOrdinaryReachability
+
+end

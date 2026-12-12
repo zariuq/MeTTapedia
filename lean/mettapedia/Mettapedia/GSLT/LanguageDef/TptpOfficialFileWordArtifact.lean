@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationRefinement
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationWordArtifact
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationRefinement
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationWordArtifact
+
+@[expose] public section
 
 /-!
 # Authenticated word artifacts from official TPTP files
@@ -184,3 +188,5 @@ theorem accepted_sound
 #print axioms accepted_sound
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialFileWordArtifact
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Steps
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Steps
 
 /-!
 # A constructor that the space and the subject do not mention is in no answer
@@ -31,6 +33,9 @@ without a counted constructor is a term of the language without the counted
 constructors (`wellSorted_of_tokens_eq_zero`); a term of a language none of
 whose constructors is counted has none (`tokens_eq_zero_of_hasType`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

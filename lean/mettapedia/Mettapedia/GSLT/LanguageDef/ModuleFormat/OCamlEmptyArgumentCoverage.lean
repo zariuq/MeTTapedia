@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeArgumentCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildRequestTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeArgumentCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildRequestTyping
 
 /-! Empty argument lists emit an administrative build request. Its receipt
 is constructed through the same inferred-capture matcher as other rows;
 source formation checks are retained for the subsequent construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

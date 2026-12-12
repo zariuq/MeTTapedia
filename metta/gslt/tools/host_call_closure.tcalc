@@ -1,0 +1,9 @@
+(prefix "closed_host_")
+(store set)
+(host-rel seen (in $key) (out $value))
+(mode answer (in $key) (out $value))
+(mode transit (in $key) (out $value))
+
+(infer forward (transit $key $value) --- (answer $key $value))
+(infer cycle (answer $key $value) --- (transit $key $value))
+(infer read-source (seen $key $value) --- (transit $key $value))

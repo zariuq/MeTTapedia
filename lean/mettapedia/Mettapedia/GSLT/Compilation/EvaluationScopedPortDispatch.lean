@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDispatch
 
 /-! # Dispatch of one checked read, take and in-place make
 
 The take may be at any port. Its source, retained read, proof of the local
 edit and exact write grant determine the entire resulting state.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedPortDispatch
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -13,7 +18,7 @@ open RuleSyntax RuleSyntax.Metagraph Publication RuleDomains
 open ClosedValues (ground)
 open RulePositions (anywhere probe)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
-private abbrev E := Extensions.identity.{0,0,0,0} ground
+abbrev E := Extensions.identity.{0,0,0,0} ground
 variable {O : Type}
 
 def proposal (src dst : Address O) : RuleDispatch.Proposal E O () () :=
@@ -45,7 +50,8 @@ theorem dispatch_exact [DecidableEq O] (s : Store O) (src dst : Address O) (read
     | true =>
       apply (batch_exact ..).mpr
       exact .cons right (.put toLive edit) .nil
-  let f := RuleDispatch.event clause (proposal src dst) Set.univ (Set.mem_univ _)
+  let f := RuleDispatch.event clause (proposal src dst) (Program.ofSet Set.univ)
+    (Program.ofSetOccurrence (Set.mem_univ _))
   have placement : placed (proposal src dst).selection.taken clause.outputs (proposal src dst).selection.made = true := e.placement
   have writes : writes? (proposal src dst).selection (f.opened ground).produce = some [w] := e.plan
   have told : f.information ground (expose anywhere before) = k ++ [(old,old),(read,read)] := info

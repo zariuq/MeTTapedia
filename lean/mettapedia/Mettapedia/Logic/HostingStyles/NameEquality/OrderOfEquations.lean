@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.Family
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.Family
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
 
 /-!
 # The order of equations is no test
@@ -33,6 +35,9 @@ of one term, and reduction by the two rules is not confluent
 (`orderedPair_not_confluent`).  The order in which the rules are written
 decides nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
-import Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionEntries
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionEntries
 
 /-!
 # Dependency matrix traversal in the retained MM0 source
@@ -9,6 +11,9 @@ including earlier ones. Source traversals retain order and short-circuit on
 refusal. They leave the store unchanged and compute the independent kernel's
 pair and row checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,15 +29,15 @@ open Store (natural)
 open ListAccess (viewValue)
 open SubstitutionEntries (entryValue entriesValue)
 
-private def pairsEquation : SpaceSemantics.Equation :=
+def pairsEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 48)[47]'(by decide)
 private def pairsViewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 49)[48]'(by decide)
 private def pairsNextEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 50)[49]'(by decide)
-private def rowEquation : SpaceSemantics.Equation :=
+def rowEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 51)[50]'(by decide)
-private def rowsEquation : SpaceSemantics.Equation :=
+def rowsEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 52)[51]'(by decide)
 private def rowsViewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 53)[52]'(by decide)
@@ -51,7 +56,7 @@ private def rowsCases := sourceCases rowsViewEquation.body
 private def rowsNextCases := sourceCases rowsNextEquation.body
 private def rowsConsBody : Atom := (rowsCases[1]'(by decide)).2
 
-private def pairsEnvironment (target : Context) (formalBound targetBound : Nat) (entries : List Kernel.Substitution.Entry) : Subst :=
+def pairsEnvironment (target : Context) (formalBound targetBound : Nat) (entries : List Kernel.Substitution.Entry) : Subst :=
   [("entries", entriesValue entries), ("target-bound", natural targetBound),
     ("formal-bound", natural formalBound), ("target", Data.context target)]
 private def pairsViewEnvironment (target : Context) (formalBound targetBound : Nat) (entries : List Kernel.Substitution.Entry) : Subst :=
@@ -61,9 +66,9 @@ private def pairsNextEnvironment (answer : Bool) (target : Context) (formalBound
     (entries : List Kernel.Substitution.Entry) : Subst :=
   [("rest", entriesValue entries), ("target-bound", natural targetBound),
     ("formal-bound", natural formalBound), ("target", Data.context target), ("conditionInput", boolean answer)]
-private def rowEnvironment (target : Context) (allEntries : List Kernel.Substitution.Entry) (entry : Kernel.Substitution.Entry) : Subst :=
+def rowEnvironment (target : Context) (allEntries : List Kernel.Substitution.Entry) (entry : Kernel.Substitution.Entry) : Subst :=
   [("valueInput", entryValue entry), ("all", entriesValue allEntries), ("target", Data.context target)]
-private def rowsEnvironment (target : Context) (allEntries entries : List Kernel.Substitution.Entry) : Subst :=
+def rowsEnvironment (target : Context) (allEntries entries : List Kernel.Substitution.Entry) : Subst :=
   [("entries", entriesValue entries), ("all", entriesValue allEntries), ("target", Data.context target)]
 private def rowsViewEnvironment (target : Context) (allEntries entries : List Kernel.Substitution.Entry) : Subst :=
   [("all", entriesValue allEntries), ("target", Data.context target), ("valueInput", viewValue (entries.map entryValue))]

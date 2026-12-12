@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
 
 /-!
 # Open rule programs retain the existing checked source package
@@ -9,6 +11,9 @@ result. Validation and proof refusal remain different outcomes. Recorded
 identity is not an authenticity oracle; source-specific adequacy and digest
 verification remain the existing adapter obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

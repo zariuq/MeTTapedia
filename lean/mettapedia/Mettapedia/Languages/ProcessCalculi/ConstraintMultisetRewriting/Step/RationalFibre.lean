@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalUnification
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalUnification
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # The finite-tree fibre inside the rational-tree fibre
@@ -24,6 +26,8 @@ The finite-tree fibre's check calculus (`CertainChecks.Derives`) is sound for th
 algebra only: its refutations use the occurs check. The rational-tree fibre has its own calculus
 (`RationalModels`), whose refutations are clashes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

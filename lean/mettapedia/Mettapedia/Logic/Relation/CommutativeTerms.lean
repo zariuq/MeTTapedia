@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.NormalFormDecision
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Logic.Relation.NormalFormDecision
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Commutativity: what decides it, and what cannot
@@ -37,6 +39,8 @@ commutative symbols built into matching and comparison is the third; a
 translation that encodes variables as closed codes, so that sorting them is
 an ordinary computation, is the second.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

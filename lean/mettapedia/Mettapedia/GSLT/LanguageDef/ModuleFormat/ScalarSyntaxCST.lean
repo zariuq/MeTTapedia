@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
-import Mettapedia.GSLT.Parsing.DeclaredConstructorReifier
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorReifier
 
 /-! Executable CST construction into the retained source core. The source
 derivation proves sorting and exact readback, while the published term is
 computed from CST data rather than from a proof object. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

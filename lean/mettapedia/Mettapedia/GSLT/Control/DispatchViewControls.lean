@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.DispatchView
+module
+
+public import Mettapedia.GSLT.Control.DispatchView
 
 /-! # Phase, rollback and hidden audit events
 
@@ -7,18 +9,21 @@ published writes. The flag-only resolver executes the corresponding arms
 without retaining this history. A second pair of arms illustrates the
 weaker condition for a discarded write.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.GuardedResolution.DispatchMachine.StoreView.Controls
 open Mettapedia.GSLT.Core.NonFactorization (Factors NonTrivialFiber)
 
-private abbrev World := Bool × List Nat
+abbrev World := Bool × List Nat
 
-private def arm (id : Bool) : Arm Bool World Bool where
+def arm (id : Bool) : Arm Bool World Bool where
   name := id
   guard _ := .yes
   attempt _ w := if id then (some w.1,(true,1 :: w.2)) else (none,(true,0 :: w.2))
 
-private def visibleArm (id : Bool) : Arm Bool Bool Bool where
+def visibleArm (id : Bool) : Arm Bool Bool Bool where
   name := id
   guard _ := .yes
   attempt _ b := if id then (some b,true) else (none,true)
@@ -31,7 +36,7 @@ private theorem certificate (mode : Mode) (id : Bool) : Agrees mode Prod.fst tra
   rintro ⟨b,h⟩
   cases id <;> rfl
 
-private def initial (b : Bool) (history : List Nat) : State Bool World Bool :=
+def initial (b : Bool) (history : List Nat) : State Bool World Bool :=
   .scan [arm false,arm true] (b,history)
 
 private theorem checked (mode : Mode) (b : Bool) (log : List Nat) :
@@ -60,8 +65,8 @@ theorem recorded_histories :
     result (run .speculative 4 (initial false [9])) = some (.commit true false,(true,[1,9])) ∧
     result (run .preview 4 (initial false [9])) = some (.commit true false,(false,[9])) := by decide
 
-private def failed : Arm Unit Bool Unit := ⟨(),fun _ => .yes,fun _ w => (none,!w)⟩
-private def silent : Arm Unit Bool Unit := ⟨(),fun _ => .yes,fun _ w => (none,w)⟩
+def failed : Arm Unit Bool Unit := ⟨(),fun _ => .yes,fun _ w => (none,!w)⟩
+def silent : Arm Unit Bool Unit := ⟨(),fun _ => .yes,fun _ w => (none,w)⟩
 
 /-- The store of a failed private trial may differ even at its visible bit.
 The stronger individual-store contract would reject this rollback. -/
@@ -77,13 +82,13 @@ theorem discarded_write :
     have := h.trial false
     contradiction
 
-private def onlyArmAndWorld : State Bool Bool Bool → List Bool × Bool
+def onlyArmAndWorld : State Bool Bool Bool → List Bool × Bool
   | .scan arms w => (arms.map (·.name),w)
   | .trial a arms w => (a.name :: arms.map (·.name),w)
   | .done_ _ w => ([],w)
 
-private def seed : State Bool Bool Bool := .scan [visibleArm true] false
-private abbrev Reachable := {q : State Bool Bool Bool // ∃ n, run .preview n seed = q}
+def seed : State Bool Bool Bool := .scan [visibleArm true] false
+abbrev Reachable := {q : State Bool Bool Bool // ∃ n, run .preview n seed = q}
 
 /-- Even on one execution, omitting the phase makes a deadline query
 ambiguous: the guard and trial see the same arm, cursor and store. -/

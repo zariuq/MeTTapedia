@@ -1,6 +1,8 @@
-import Mettapedia.Data.Option.Constructor
-import Mettapedia.Data.List.FiniteLookup
-import Mettapedia.GSLT.LanguageDef.NativeOpsSyntax
+module
+
+public import Mettapedia.Data.Option.Constructor
+public import Mettapedia.Data.List.FiniteLookup
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSyntax
 
 /-!
 # Admission of typed native expressions and lexical blocks
@@ -11,6 +13,8 @@ record; a reference record permits an evaluated base.  Blocks extend local
 scope only within the block, and declarations cannot shadow an active name.
 Switches do not create a loop scope for `break` and `continue`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

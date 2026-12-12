@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Syntax
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Syntax
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
 
 /-!
 # Object substitution in the quantified presheaf interpretation
@@ -9,6 +11,9 @@ by iterated extensions with that object presheaf. De Bruijn substitution,
 weakening, lifting under a binder and opening a binder are interpreted by
 actual natural context maps; their equations are proved on those maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

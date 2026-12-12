@@ -1,6 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Rows
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Rows
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Rows
+public import Mettapedia.GSLT.Core.OperationalReadback
+import all Mettapedia.GSLT.Core.OperationalReadback
+public import Mettapedia.GSLT.Meredith.GSLT
+import all Mettapedia.GSLT.Meredith.GSLT
+import all Mathlib.Data.Multiset.Defs
+@[expose] public section
 
 /-!
 # The rows and their compiled reading, as a correspondence between two systems
@@ -142,3 +149,5 @@ open NativeTypesOnTheStep.Computing.DirectedAnswers
 end Audit
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
+
+end

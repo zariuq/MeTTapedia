@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
 
 /-!
 # Finite-Energy Navier-Stokes Target Lemmas
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationProblemData
 This module records the logical relationships between unrepaired concrete
 regularity clauses and repaired finite-energy problem data/targets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

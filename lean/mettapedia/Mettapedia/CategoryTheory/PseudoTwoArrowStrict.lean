@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.AdjunctionTwoCategory
-import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+module
+
+public import Mettapedia.CategoryTheory.AdjunctionTwoCategory
+public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 
 /-!
 # Strictness of invertibly commuting arrow squares
@@ -10,6 +12,8 @@ unitors and associator provide those cubes when the ambient bicategory
 is strict. Their comparison isomorphisms are therefore retained in the
 proof of strictness, rather than discarded from the square data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

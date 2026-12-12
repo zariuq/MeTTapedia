@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
-import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+public import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
 
 /-! # Presenting implicit capture to the typed scoped reader
 
@@ -8,6 +10,9 @@ convention. When the source scope supplies a complete annotation with the
 same left matches and right reconstruction, it may be materialized before
 typed compilation. Attached specifications retain their original meaning.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationImplicitCapture
 open Mettapedia.OSLF.MeTTaIL
@@ -53,7 +58,83 @@ theorem row_exact (l : LanguageDef) (r : RewriteRule) :
   · rw [eq]; exact ⟨rfl,rfl,rfl,rfl,fun _ => rfl,fun _ => rfl⟩
   · rw [eq]
     exact ⟨rfl,rfl,rfl,rfl,fun s => (matchRule_eq_matchPattern new_ s).trans (matchRule_eq_matchPattern old s).symm,
-      fun b => (ruleReduct?_of_readsByCapture rebuild b).trans (ruleReduct?_of_undeclared none_ b).symm⟩
+      fun b => (ruleReduct?_of_readsByCapture rebuild b).trans
+        (ruleReduct?_of_undeclared none_ (keepsCaptures_of_readsByCapture (rule := written l r ty) rebuild) b).symm⟩
+
+section Witnesses
+
+variable (l : LanguageDef) (env : Engine.RelationEnv)
+
+mutual
+
+/-- Inferred capture declarations leave witness checking unchanged,
+including the recursive proof at each premise. -/
+theorem checkStep_eq (subject : Pattern) : ∀ proof : Witness,
+    checkStep env (language l) subject proof = checkStep env l subject proof
+  | .rule index initial children => by
+    have lookup : (language l).rewrites[index]? = l.rewrites[index]?.map (select l) := by
+      simp [language]
+    cases found : l.rewrites[index]? with
+    | none => simp [checkStep, lookup, found]
+    | some rule =>
+      obtain ⟨_, prems, left, _, matched, reduct⟩ := row_exact l rule
+      have sites : captureSites (select l rule) = captureSites rule := by
+        simp only [captureSites, left, prems]
+      have reduced : ruleReduct? (select l rule) = ruleReduct? rule := funext reduct
+      simp only [checkStep, lookup, found, Option.map_some, matched, sites, prems, reduced,
+        checkPremises_eq (captureSites rule) initial rule.premises children]
+  | .base _ => rfl
+  | .premiseStep .. => rfl
+  | .forAll _ => rfl
+termination_by proof => sizeOf proof
+
+theorem checkPremises_eq (sites : Pattern) (initial : Match.Bindings) :
+    ∀ (premises : List Premise) (proofs : List Witness),
+      checkPremises env (language l) sites initial premises proofs =
+        checkPremises env l sites initial premises proofs
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | premise :: rest, proof :: later => by
+    simp only [checkPremises, checkPremise_eq sites initial premise proof]
+    split
+    · rfl
+    · exact checkPremises_eq sites _ rest later
+termination_by _ proofs => sizeOf proofs
+
+theorem checkPremise_eq (sites : Pattern) (initial : Match.Bindings) (premise : Premise) :
+    ∀ proof : Witness, checkPremise env (language l) sites initial premise proof =
+      checkPremise env l sites initial premise proof
+  | .base _ => by
+    cases premise <;> simp [checkPremise, isBase, Engine.premiseStepWithEnv, Engine.relationQueryStep,
+      Engine.builtinRelationTuples]
+  | .premiseStep child _ _ _ => by
+    simp only [checkPremise, checkStep_eq _ child]
+  | .rule .. => by cases premise <;> rfl
+  | .forAll children => by
+    cases premise <;> simp only [checkPremise, checkForAll_eq _ initial _ _ _ children]
+termination_by proof => sizeOf proof
+
+theorem checkForAll_eq (sites : Pattern) (initial : Match.Bindings) (parameter : String) (body : Premise) :
+    ∀ (elements : List Pattern) (proofs : List Witness),
+      checkForAll env (language l) sites initial parameter body elements proofs =
+        checkForAll env l sites initial parameter body elements proofs
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | _ :: rest, proof :: later => by
+    simp only [checkForAll, checkPremise_eq sites _ body proof, checkForAll_eq sites initial parameter body rest later]
+termination_by _ proofs => sizeOf proofs
+
+end
+
+theorem witness_exact (s t : Pattern) (w : Witness) :
+    StepValid env (language l) s w t ↔ StepValid env l s w t := by
+  exact (checkStep_eq_some_iff env (language l) w).symm.trans
+    ((congrArg (· = some t) (checkStep_eq l env s w)).to_iff.trans
+      (checkStep_eq_some_iff env l w))
+
+end Witnesses
 
 /-- On premise-free modules every actual reference witness is retained,
 including its ordinal and bindings. The observer may use any relation environment. -/
@@ -84,4 +165,5 @@ theorem witness_iff (l : LanguageDef) (quiet : ∀ r ∈ l.rewrites, r.premises 
       exact .rule placed ((m _).symm ▸ matched) ((ps.trans empty) ▸ .nil _) ((v _).symm ▸ red)
 
 #print axioms witness_iff
+#print axioms witness_exact
 end Mettapedia.GSLT.Compilation.EvaluationImplicitCapture

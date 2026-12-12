@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEntry
-import Mettapedia.GSLT.Compilation.Uniform.EquationalEntryRules
-import Mettapedia.GSLT.Equations.EntryReadouts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEntry
+public import Mettapedia.GSLT.Compilation.Uniform.EquationalEntryRules
+public import Mettapedia.GSLT.Equations.EntryReadouts
 
 /-!
 # Explicit equational HE entry on the live Transform program
@@ -10,6 +12,9 @@ The entry firing asks for an equation witness and a complete ordinary
 frontier at that representative in the same space. It enters exactly
 that frontier. Subsequent steps are the existing live HE program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,7 +144,7 @@ def entryRule : RuleWithCondition Nat Tm := EquationalEntryRules.rule 11 7 27 28
 
 def rules : List (RuleWithCondition Nat Tm) := entryRule :: HEControlOnTransform.rules
 
-private abbrev program (code : Presentation Context World) (env : WorldEnvironment Context World) (policy : Policy) :=
+abbrev program (code : Presentation Context World) (env : WorldEnvironment Context World) (policy : Policy) :=
   specialized rows (relationGraph (operations code env policy)) {r | r ∈ rules}
 
 def theory (O : Type) [DecidableEq O] (code : Presentation Context World)

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LayerNormalizationBoundary
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LayerNormalizationBoundary
 
 /-!
 # Batch-normalization dependence and restoration boundary
@@ -23,6 +25,9 @@ consequences specific to that interpretation:
 These are the boundaries needed before batch-dependent statistics can be used
 inside a recurrent inference or predictive-coding settling loop.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -110,9 +115,9 @@ theorem singleton_batch_output_eq_bias
   simp [batchNormalize, stabilizedLayerNormalize, layerCentered,
     singleton_batch_mean, singleton_batch_variance]
 
-private def constantPair (_ : Fin 2) : ℝ := 0
+def constantPair (_ : Fin 2) : ℝ := 0
 
-private def changedCompanionPair (sample : Fin 2) : ℝ :=
+def changedCompanionPair (sample : Fin 2) : ℝ :=
   if sample = 0 then 0 else 2
 
 theorem changedCompanionPair_mean :
@@ -170,7 +175,7 @@ theorem batchNormalize_restore_input {batchRemainder : ℕ}
   field_simp
   ring
 
-private def balancedPair (sample : Fin 2) : ℝ :=
+def balancedPair (sample : Fin 2) : ℝ :=
   if sample = 0 then -1 else 1
 
 theorem balancedPair_mean :

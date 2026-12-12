@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.SingleAddressSpace
+module
+
+public import Mettapedia.Machines.Kernel.SingleAddressSpace
 
 /-!
 # The single-address-space kernel as SexOS writes it
@@ -18,6 +20,8 @@ Results:
   the same rings, tables, owners, memory and reply slots. A program that never makes those three requests
   cannot tell the kernels apart.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

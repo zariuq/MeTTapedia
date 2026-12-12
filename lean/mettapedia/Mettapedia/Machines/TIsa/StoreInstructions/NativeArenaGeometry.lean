@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
 
 /-!
 # Slices of contiguous native word arenas
@@ -7,6 +9,9 @@ Only a selected record needs to fit a signed displacement. The
 whole arena uses a canonical unsigned span and need not fit disp32.
 Slices do not allocate or introduce a directory of pointers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

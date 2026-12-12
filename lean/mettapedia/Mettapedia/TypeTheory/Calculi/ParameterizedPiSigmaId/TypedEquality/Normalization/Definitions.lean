@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.IotaComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.IotaComputation
 
 /-!
 # Definitions by one equation
@@ -10,6 +12,8 @@ does not mention `f`. Such a constant is semantic: its full application
 reduces in one step to the right-hand side, which is valid by the fundamental
 lemma for the earlier package.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

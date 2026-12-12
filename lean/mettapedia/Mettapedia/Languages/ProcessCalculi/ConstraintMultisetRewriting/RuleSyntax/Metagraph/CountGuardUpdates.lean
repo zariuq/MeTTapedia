@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardBoundaries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardBoundaries
 
 /-! # Incremental validation of an observed-count preparation
 Only changed values can cross a threshold. The test is exact for the
@@ -6,6 +8,9 @@ primitive observation key, sufficient for reusing the specialized rules,
 and emphatically not a validity test for yesterday's answers, selections
 or write authority. The edit is on endpoint multiplicities; it does not
 choose physical occurrences on behalf of a client. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardUpdates
 open StableCountGuards (watched residual)
 open StableCountRuns (Law Bag)

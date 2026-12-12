@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftFunctional
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftFunctional
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalControls
 
 /-!
 # Growing observed sum and product controls across the universe shift
@@ -10,6 +12,9 @@ Identity and occurrence-flipping functions remain materially equal but
 have distinct native receipts. The result-sensitive incompatible function
 is still excluded after raising.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

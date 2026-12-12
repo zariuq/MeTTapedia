@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordDeltaRounds
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordDeltaRounds
 
 /-! # Terminal outcomes and work on a propagating set store
 
@@ -7,6 +9,9 @@ A growing sweep advances the store. A work cutoff exposes no outcomes,
 even if the last allowed growth step installed a publication. State
 counts here are for the outcomes observer.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.FiniteRounds
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -69,7 +74,7 @@ structure Meter where
   outcome : Option (List Atom)
   deriving Repr
 
-private def Meter.charge (r : Meter) : Meter := ⟨r.states+1,r.work+1,r.outcome⟩
+def Meter.charge (r : Meter) : Meter := ⟨r.states+1,r.work+1,r.outcome⟩
 
 /-! The same paid inspection is used for any deterministic positive-store round. -/
 namespace Observer
@@ -145,6 +150,66 @@ theorem outcome_iff {step halts fuel s rows} :
     rw [show n+1+(fuel-(n+1)) = fuel by omega] at result
     exact congrArg Meter.outcome result
 
+/-- The run observer lists each snapshot whose inspection was paid for.
+The next snapshot may be reached by the last paid step and still not listed. -/
+def paidTrace (step : Scan → Scan) (halts : List Atom) : Nat → Scan → List Scan
+  | 0,_ => []
+  | fuel+1,s =>
+    let next := step s
+    s :: if stopped halts s next then [] else paidTrace step halts fuel next
+
+theorem paidTrace_length (step : Scan → Scan) (halts : List Atom) (fuel : Nat) (s : Scan) :
+    (paidTrace step halts fuel s).length = (run step halts fuel s).work := by
+  induction fuel generalizing s with
+  | zero => rfl
+  | succ fuel ih =>
+    by_cases stop : stopped halts s (step s) = true
+    · simp [paidTrace,run,stop]
+    · simp [paidTrace,run,stop,Meter.charge,ih]
+
+theorem paidTrace_at (step : Scan → Scan) (halts : List Atom) (fuel : Nat) (s : Scan)
+    {i : Nat} (paid : i < (paidTrace step halts fuel s).length) :
+    (paidTrace step halts fuel s)[i]? = some ((step^[i]) s) := by
+  induction fuel generalizing s i with
+  | zero => simp [paidTrace] at paid
+  | succ fuel ih =>
+    cases i with
+    | zero => simp [paidTrace]
+    | succ i =>
+      by_cases stop : stopped halts s (step s) = true
+      · simp [paidTrace,stop] at paid
+      · have tail : i < (paidTrace step halts fuel (step s)).length := by
+          simpa [paidTrace,stop] using paid
+        simpa [paidTrace,stop,Function.iterate_succ_apply] using ih (step s) tail
+
+/-- The outcomes observer counts the unpaid successor at a cut. It does
+not count any additional state when the last inspection was terminal. -/
+theorem reached_eq_paid (step : Scan → Scan) (halts : List Atom) (fuel : Nat) (s : Scan) :
+    (run step halts fuel s).states =
+      (paidTrace step halts fuel s).length + if (run step halts fuel s).outcome.isSome then 0 else 1 := by
+  induction fuel generalizing s with
+  | zero => rfl
+  | succ fuel ih =>
+    by_cases stop : stopped halts s (step s) = true
+    · simp [paidTrace,run,stop]
+    · simp only [paidTrace,run,stop,Bool.false_eq_true,ite_false,List.length_cons,Meter.charge]
+      rw [ih (step s)]
+      omega
+
+private def oneGrowth (s : Scan) : Scan :=
+  if s.rows.contains (.symbol "new") then s else ⟨some s.rows,s.rows ++ [.symbol "new"]⟩
+
+example : (run oneGrowth [] 1 (begin_ [])).states = 2 ∧
+    (run oneGrowth [] 1 (begin_ [])).outcome = none ∧
+    (paidTrace oneGrowth [] 1 (begin_ [])).map Scan.rows = [[]] := by decide_cbv
+
+example : (run oneGrowth [] 2 (begin_ [])).states = 2 ∧
+    (run oneGrowth [] 2 (begin_ [])).outcome = some [.symbol "new"] ∧
+    (paidTrace oneGrowth [] 2 (begin_ [])).map Scan.rows = [[],[.symbol "new"]] := by decide_cbv
+
+#print axioms paidTrace_length
+#print axioms paidTrace_at
+#print axioms reached_eq_paid
 
 end Observer
 

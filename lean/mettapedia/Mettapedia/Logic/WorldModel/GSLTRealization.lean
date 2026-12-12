@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Exact GSLT realizations of world-model interfaces
@@ -15,6 +17,8 @@ This is coalgebraic operational structure.  It is deliberately distinct from
 interface; a realization may later inhabit such a layer without identifying
 the two notions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.GSLTRealization
 

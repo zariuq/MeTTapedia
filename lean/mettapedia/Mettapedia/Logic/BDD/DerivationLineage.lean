@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.TseitinCounting
-import Mettapedia.Evidence.SourceScopeProbabilityBoundary
-import Mathlib.MeasureTheory.Constructions.Pi
+module
+
+public import Mettapedia.Logic.BDD.TseitinCounting
+public import Mettapedia.Evidence.SourceScopeProbabilityBoundary
+public import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
 # Derivation alternatives denote events, not independent observations
@@ -16,6 +18,9 @@ events; normalized product-coordinate weights are a separate model assumption.
 The counting backend is the existing certified BDD counter via emitted Tseitin
 clauses. No claim is made about completeness of a bounded runtime search.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -380,7 +385,7 @@ theorem product_support_factorization_iff {n : Nat} (p : Fin n → ℝ≥0)
         _ = (∏ i ∈ first, (p i : ℝ)) * (∏ i ∈ second, (p i : ℝ)) := Finset.prod_union_inter
         _ = _ := by rw [← equal, mul_one]
     have overlapOneNN : (∏ i ∈ first ∩ second, p i) = 1 := by exact_mod_cast overlapOne
-    have eachOne := (Finset.prod_eq_one_iff_of_le_one'
+    have eachOne := (Finset.prod_eq_one_iff_of_le_one
       (fun i (_ : i ∈ first ∩ second) => (belowOne i).le)).mp overlapOneNN
     apply Finset.disjoint_left.mpr
     intro i hi hj
@@ -467,7 +472,7 @@ theorem separate_labels_common_event :
 
 /-! Two actual rule derivations share the same probabilistic fact. -/
 
-private def signature : LPSignature where
+def signature : LPSignature where
   constants := Unit
   vars := Empty
   relationSymbols := Fin 3
@@ -475,9 +480,9 @@ private def signature : LPSignature where
   functionSymbols := Empty
   functionArity := Empty.elim
 
-private def atom (i : Fin 3) : GroundAtom signature := ⟨i, Fin.elim0⟩
+def atom (i : Fin 3) : GroundAtom signature := ⟨i, Fin.elim0⟩
 
-private noncomputable def program : ProbLogProgram signature 1 where
+noncomputable def program : ProbLogProgram signature 1 where
   probFacts _ := atom 0
   probs _ := 1/2
   rules := [⟨(atom 2).toAtom, [(atom 0).toAtom]⟩,

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolution
+import all Init.Control.Except
+
+@[expose] public section
 
 /-!
 # Source entries for a committed PeTTa graph call
@@ -73,7 +78,7 @@ theorem partial_selects_original_output_unification (memory : Memory Sigma.scope
     (built : preparePartial memory entered = .ok (closure, ready)) :
     partialMaterializer.materialize memory scope entered =
       .ok ⟨ready, [.unify entered.destination closure], []⟩ := by
-  simp [partialMaterializer, built, bind, Except.bind]
+  simp [partialMaterializer, built, bind, Except.bind, pure, Except.pure]
 
 theorem partial_reaches_the_canonical_unifier (program : SourceSignature.Program)
     (state : RuntimeControl.State Sigma) (entered : Invocation Sigma) (closure : Addr)
@@ -156,3 +161,5 @@ theorem opened_partial_keeps_the_spine_and_unifies_the_original_output
             by simpa only [owns] using keeps, congrArg (·.checkpoint) owns, rfl⟩
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
+
+end

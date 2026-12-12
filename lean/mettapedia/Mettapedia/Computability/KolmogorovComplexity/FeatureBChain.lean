@@ -1,7 +1,9 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureBDecomposition
-import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionChain
-import Mettapedia.Computability.KolmogorovComplexity.FeatureRationalScheme
-import Mathlib.Data.Nat.Dist
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureBDecomposition
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionChain
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureRationalScheme
+public import Mathlib.Data.Nat.Dist
 
 /-!
 # Incremental information and orthogonality for shortest b-features
@@ -10,6 +12,8 @@ Each step retains minimum b-programs and its actual bounded residual. The
 uniform information budget is proved from these programs, not assumed as a
 chain field. Geometric successful-step bounds reuse the ordinary BChain owner.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

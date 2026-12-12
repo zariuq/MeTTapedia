@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionBufferCopy
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionBufferCopy
 
 /-!
 Observable allocation/copy controls for the native execution interface:
@@ -7,6 +9,9 @@ storage. They inspect the actual call and memory relations, not a second test
 implementation. No control supplies a physical execution observation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.NativeExecutionCopyControls
@@ -14,14 +19,14 @@ namespace Mettapedia.GSLT.LanguageDef.NativeExecutionCopyControls
 open NativeOps (Address SourceMemory sourceRead)
 open NativeExecutionBufferCopy (SourceCall)
 
-private def out : Address := ⟨100, 0, []⟩
-private def input : Address := ⟨100, 1, []⟩
-private def output : Address := ⟨200, 0, []⟩
-private def previous : Address := ⟨99, 0, []⟩
-private def garbage (_ : Nat) : UInt8 := 173
-private def bytes : NativeExecutionEntryGuards.SourceBytes := ⟨some input, 2⟩
+def out : Address := ⟨100, 0, []⟩
+def input : Address := ⟨100, 1, []⟩
+def output : Address := ⟨200, 0, []⟩
+def previous : Address := ⟨99, 0, []⟩
+def garbage (_ : Nat) : UInt8 := 173
+def bytes : NativeExecutionEntryGuards.SourceBytes := ⟨some input, 2⟩
 
-private def memory : SourceMemory :=
+def memory : SourceMemory :=
   ⟨fun storage element => if storage = 100 then match element with
     | 0 => some (.reference (some previous))
     | 1 => some (NativeExecutionByteCopy.sourceByte 7)
@@ -29,15 +34,15 @@ private def memory : SourceMemory :=
     | _ => none
   else none, fun _ => none⟩
 
-private def cleared : SourceMemory := NativeOps.sourceStoreCell memory 100 0 (.reference none)
-private def allocated : SourceMemory :=
+def cleared : SourceMemory := NativeOps.sourceStoreCell memory 100 0 (.reference none)
+def allocated : SourceMemory :=
   NativeSystemAllocation.sourceInstall cleared 200 2 (NativeExecutionBufferCopy.sourceInitial garbage)
-private def published : SourceMemory :=
+def published : SourceMemory :=
   NativeOps.sourceStoreCell allocated 100 0 (.reference (some output))
-private def copied : SourceMemory :=
+def copied : SourceMemory :=
   NativeOps.sourceStoreCell (NativeOps.sourceStoreCell published 200 0
     (NativeExecutionByteCopy.sourceByte 7)) 200 1 (NativeExecutionByteCopy.sourceByte 9)
-private def refused : SourceMemory := NativeOps.sourceStoreCell cleared 100 0 (.reference none)
+def refused : SourceMemory := NativeOps.sourceStoreCell cleared 100 0 (.reference none)
 
 theorem nonempty_copy_executes : SourceCall garbage memory bytes out true [7, 9] copied := by
   apply SourceCall.copied (cleared := cleared) (allocated := allocated) (published := published)

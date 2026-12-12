@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxForest
-import Mettapedia.GSLT.Parsing.ClassAwareCatalogueValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxForest
+public import Mettapedia.GSLT.Parsing.ClassAwareCatalogueValidation
 
 /-! Native output catalogues are checked against the resolved packed forest.
 The file-level caller separately requires whole-input forest completeness.
 This check preserves certificate multiplicity and applies declared selection
 before constructing combinations of child alternatives. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

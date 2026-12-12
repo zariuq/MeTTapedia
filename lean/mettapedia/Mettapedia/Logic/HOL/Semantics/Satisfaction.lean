@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.Extensionality
+module
+
+public import Mettapedia.Logic.HOL.Semantics.Extensionality
 
 /-!
 # Closed HOL Formula Satisfaction
@@ -7,6 +9,8 @@ Pure semantic vocabulary for closed Church-style HOL formulas at Henkin models.
 PLN world-model bridges can count this relation, but the relation itself belongs
 to the HOL semantic layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

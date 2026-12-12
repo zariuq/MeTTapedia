@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Types
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
 
 /-!
 # Native assignment/equality trail projection
@@ -30,6 +32,9 @@ establish correctness of the current cache realizations.
 
 Rollback restores both `len` and `eq_len`, logically hiding later entries.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.NativeTrailRollbackEquivalence
 

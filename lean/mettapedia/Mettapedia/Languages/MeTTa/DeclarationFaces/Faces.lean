@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Confluence
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Confluence
 
 /-!
 # The operational and extensional faces of an admitted declaration, and their agreement
@@ -26,6 +28,8 @@ For an admitted declaration and a closed sorted term:
 The extensional face is thus fixed by the equations alone: it is their unique solution on the data
 of the declared sorts, independent of any evaluation order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

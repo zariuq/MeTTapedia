@@ -1,0 +1,2 @@
+; Lean/neg_binder_capture_claim.lean: the free variable below the binder must move. This claim is refused.
+(prove bad-capture-claim (= (shift 1 (lam (var 1))) (lam (var 1))) compute)

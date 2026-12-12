@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinderControls
 
 /-!
 # A firing gap: a pattern equation behind a dead binder
@@ -23,6 +25,9 @@ family (`deadPattern_anywhere`). Suspension at every budget is not proved here.
 The binder `p` is dead: neither side nor the codomain mentions it. Dropping it in front of the pattern rules, as the
 dead-binder rule already does in front of intersection, would solve the store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

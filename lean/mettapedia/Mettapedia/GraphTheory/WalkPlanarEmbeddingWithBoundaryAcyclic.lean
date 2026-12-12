@@ -1,5 +1,9 @@
-import Mettapedia.GraphTheory.WalkPlanarEmbeddingWithBoundary
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import Mettapedia.GraphTheory.WalkPlanarEmbeddingWithBoundary
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory
 

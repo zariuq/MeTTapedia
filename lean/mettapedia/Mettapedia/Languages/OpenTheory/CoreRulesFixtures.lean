@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.CoreRules
+module
+
+public import Mettapedia.Languages.OpenTheory.CoreRules
 
 /-!
 # Calibration fixtures for the first six OpenTheory rules
@@ -6,6 +8,8 @@ import Mettapedia.Languages.OpenTheory.CoreRules
 These fixtures exercise successful and rejected raw rules, exact symbol
 provenance, alpha-set deletion, axiom-tag identity, and the verified wrapper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

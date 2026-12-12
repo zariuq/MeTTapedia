@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Erlang.Actors
+module
+
+public import Mettapedia.Languages.Erlang.Actors
 
 /-! Process identities in reachable local actor configurations. Processes
 are retained after termination, and spawning appends the next identity.
 Consequently source list indices and controller pid keys agree. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedTelescopeCoverageControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationTreeComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedTelescopeCoverageControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationTreeComparison
 
 /-!
 # The unused-global obstruction in the genuine classified interpretation
@@ -10,6 +12,9 @@ Its actual rule-local token firing appears in the interpreted generic
 reduction. The complete shared telescope still prevents that firing when
 it requires an unrelated uninhabited assignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

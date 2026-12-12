@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
 
 /-!
 # Equation extensions preserving protected first-order possibilities
@@ -14,6 +16,8 @@ give actual extension witnesses. This criterion concerns information; a policy
 requiring raw generators to remain identical is a separate, stronger boundary.
 No native authorization mechanism is introduced here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

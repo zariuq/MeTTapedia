@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Sealed
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Sealed
+
+@[expose] public section
 
 /-!
 # What a step of the candidate keeps
@@ -759,3 +763,5 @@ theorem spacesAndRegions_step_no_variableAtom {admits : Pattern → Bool} {ambie
 #print axioms spacesAndRegions_step_no_variableAtom
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

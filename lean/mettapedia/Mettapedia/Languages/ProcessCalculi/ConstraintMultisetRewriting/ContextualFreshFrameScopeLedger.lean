@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
 
 /-!
 # Scope ownership for actual solver-returned declaration frames
@@ -14,6 +16,8 @@ The actual endomorphic answer is covered by that extended ledger, including
 images of earlier captures. This is scope ownership, independently of the
 solver's consistency and factorization proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

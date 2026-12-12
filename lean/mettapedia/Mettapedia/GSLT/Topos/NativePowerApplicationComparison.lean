@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.NativePowerPiComparison
-import Mettapedia.TypeTheory.NativeLocalTypeOperations
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerPiComparison
+public import Mettapedia.TypeTheory.NativeLocalTypeOperations
 
 /-!
 # The native dependent-product readback preserves its evaluation body
@@ -8,6 +10,9 @@ The native presentation comparison retains application, not merely carrier
 isomorphism. Complete natural sections are decoded through the same earned
 Π base-change comparison as the native function operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

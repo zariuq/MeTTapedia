@@ -1,9 +1,11 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
 
 /-!
 # Credal Higher-Order HOL Predicate Bridge
@@ -17,6 +19,8 @@ This is the interval-valued layer needed before full higher-order PLN truth
 values: a crisp HOL rule sentence first receives a precise ProbHOL readout in
 each completion, then a credal interval across completions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolStaticPreservation
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolStaticPreservation
 
 /-! Protocol transitions with an explicit, fallible physical-execution capability. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.FragmentwiseComputationalTrinityExactness
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareOSLFSemantics
+module
+
+public import Mettapedia.Computability.FragmentwiseComputationalTrinityExactness
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareOSLFSemantics
 
 /-!
 # Declaration-aware cumulative-tower candidate computational-trinity calibration
@@ -22,6 +24,9 @@ The context is constant only to isolate this proof-identity boundary.  A final
 cumulative-tower candidate crown must replace it with the actual formed-context category and prove
 naturality under typed substitution; this file does not claim that result.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

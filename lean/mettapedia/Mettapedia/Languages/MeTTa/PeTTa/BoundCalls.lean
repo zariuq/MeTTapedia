@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Captured authored function names in the explicit PeTTa machine
@@ -15,6 +17,8 @@ old data-entry step. It is not an additional nondeterministic alternative.
 The frozen program is an execution context, not permission to reuse a result
 under a different program. Existing closed-fragment laws remain unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

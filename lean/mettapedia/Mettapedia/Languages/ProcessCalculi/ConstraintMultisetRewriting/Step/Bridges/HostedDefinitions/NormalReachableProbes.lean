@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeFreshness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramIsolation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeFreshness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramIsolation
 
 /-!
 # Root-probe admission at any reached scoped scanner call
@@ -9,6 +11,9 @@ existing hosting invariant supplies freshness along its actual run. Together
 with literal-head isolation and determined native payloads, source apply
 admission is exactly the presence of an allowed native root action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

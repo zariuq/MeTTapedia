@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalization
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryObservationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalization
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryObservationControls
 
 /-!
 # Terminating initialization and an actual nonterminating source server
@@ -9,6 +11,9 @@ no source successor. A retained echo server, in contrast, has a genuine
 source self-loop modulo the authored structural equations. Thus the source
 accessibility hypothesis discriminates actual admitted programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

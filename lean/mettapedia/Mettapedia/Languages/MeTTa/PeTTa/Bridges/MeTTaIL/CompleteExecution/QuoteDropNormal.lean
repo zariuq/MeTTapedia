@@ -1,9 +1,26 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ScopedSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Sizes
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedRuleInstantiationExecution
-import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
-import Mettapedia.OSLF.MeTTaIL.CanonicalCompare
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ScopedSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ScopedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Sizes
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Sizes
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedRuleInstantiationExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedRuleInstantiationExecution
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
+import all Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
+public import Mettapedia.OSLF.MeTTaIL.CanonicalCompare
+import all Mettapedia.OSLF.MeTTaIL.CanonicalCompare
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # The quote-drop normal form in the complete machine's runtime
 
@@ -16,6 +33,9 @@ library and, raised, in the complete machine (`complete_normalize_returns`).
 The normal form removes a quote with the drop below it and nothing else, so it keeps every name in a
 name table (`covered_normal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

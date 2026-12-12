@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Static rule selection depends on provider signatures. Replacing rows
 preserves that selection; checking the replacement rows remains a separate
 admission obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

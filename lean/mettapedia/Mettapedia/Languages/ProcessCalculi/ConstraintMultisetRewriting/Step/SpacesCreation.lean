@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
 
 /-!
 # Creating a space: a firing that makes a fresh handle
@@ -30,6 +32,8 @@ its first row (`create_with_row_admitted`); making a row at space `2` before it 
 second time is refused (`second_birth_refused`); taking a marker is refused
 (`taking_marker_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

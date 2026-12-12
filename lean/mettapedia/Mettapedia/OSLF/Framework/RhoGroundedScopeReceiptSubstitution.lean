@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoGroundedScopeGuard
+module
+
+public import Mettapedia.OSLF.Framework.RhoGroundedScopeGuard
 
 /-!
 # Complete future substitution of grounded assay receipts
@@ -10,6 +12,9 @@ names. Refutation transports its full native negative certificate. Both
 branches retain the supplied closed origin and the confirmation's ordered
 atomic premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

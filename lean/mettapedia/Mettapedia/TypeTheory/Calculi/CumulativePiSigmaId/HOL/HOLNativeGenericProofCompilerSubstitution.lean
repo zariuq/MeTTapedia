@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
 
 /-!
 # Substitution naturality of the one generic HOL proof compiler
@@ -9,6 +11,9 @@ extra requirement on the computational algebra. They do not extend the
 language core or introduce another compiler. The recursive theorem covers
 every retained source constructor, including rejection and nested binders.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

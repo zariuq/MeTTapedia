@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
 
 /-!
 # What is read off a program: its primitives, its special forms, its overlaps
@@ -25,6 +27,9 @@ matches the arguments is the one that the engine selects
 Positive: unary addition is separated.  Negative: the two equations of
 `firstOrSecond` overlap (`firstOrSecond_overlaps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

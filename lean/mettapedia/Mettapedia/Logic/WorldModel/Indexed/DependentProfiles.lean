@@ -1,5 +1,18 @@
-import Mathlib.CategoryTheory.Elements
-import Mettapedia.Logic.WorldModel.Indexed.FixedQueryBridge
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mettapedia.Logic.WorldModel.Indexed.FixedQueryBridge
+
+import all Mettapedia.Logic.WorldModel.Indexed.FixedQueryBridge
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Dependent answer types
@@ -37,21 +50,21 @@ variable (E : (Q.Elements)ᵒᵖ ⥤ AddCommMonCat.{u})
 /-- The element arrow of a world arrow at a question. -/
 def elementArrow {b c : B} (f : b ⟶ c) (q : Q.obj b) :
     Q.elementsMk b q ⟶ Q.elementsMk c (Q.map f q) :=
-  ⟨f, rfl⟩
+  { hom := f, map_val := rfl }
 
 /-- Reading back along two element arrows with the same world arrow and equal
 targets gives the same answer. -/
 theorem map_congr_target {b d : B} {q : Q.obj b} {y₁ y₂ : Q.obj d} (h : y₁ = y₂)
     (g₁ : Q.elementsMk b q ⟶ Q.elementsMk d y₁) (g₂ : Q.elementsMk b q ⟶ Q.elementsMk d y₂)
-    (hv : g₁.val = g₂.val) (p : ∀ y : Q.obj d, E.obj (op (Q.elementsMk d y))) :
+    (hv : g₁.hom = g₂.hom) (p : ∀ y : Q.obj d, E.obj (op (Q.elementsMk d y))) :
     (E.map g₁.op).hom (p y₁) = (E.map g₂.op).hom (p y₂) := by
   subst h
-  obtain rfl : g₁ = g₂ := Subtype.ext hv
+  obtain rfl : g₁ = g₂ := Functor.Elements.Hom.ext hv
   rfl
 
 /-- Restriction of dependent profiles along a world arrow. -/
 def restrictDependent {b c : B} (f : b ⟶ c) :
-    (∀ q' : Q.obj c, E.obj (op ⟨c, q'⟩)) →+ (∀ q : Q.obj b, E.obj (op ⟨b, q⟩)) where
+    (∀ q' : Q.obj c, E.obj (op { obj := c, val := q' })) →+ (∀ q : Q.obj b, E.obj (op { obj := b, val := q })) where
   toFun p q := (E.map (elementArrow Q f q).op).hom (p (Q.map f q))
   map_zero' := by
     funext q
@@ -62,7 +75,7 @@ def restrictDependent {b c : B} (f : b ⟶ c) :
 
 /-- The dependent answer-profile functor. -/
 def dependentProfileFunctor : Bᵒᵖ ⥤ AddCommMonCat.{u} where
-  obj b := AddCommMonCat.of (∀ q : Q.obj b.unop, E.obj (op ⟨b.unop, q⟩))
+  obj b := AddCommMonCat.of (∀ q : Q.obj b.unop, E.obj (op { obj := b.unop, val := q }))
   map {b c} f := AddCommMonCat.ofHom (restrictDependent Q E f.unop)
   map_id b := by
     ext p q
@@ -174,3 +187,5 @@ theorem demo_swap_not_hom :
 end DemoDependent
 
 end Mettapedia.Logic.WorldModel.Indexed
+
+end

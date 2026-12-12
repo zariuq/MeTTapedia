@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mettapedia.GSLT.Logic.SeparationTransport
-import Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mettapedia.GSLT.Logic.SeparationTransport
+public import Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
+
+@[expose] public section
 
 /-!
 # Spatial observations of the compiler's actual runtime phases
@@ -154,3 +158,5 @@ theorem wand_boundary {Γ : Ctx sig} (world : World Γ 0) :
   exact target_dropped_wand_fails
 
 end Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySpatial
+
+end

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
 
 /-!
 # Exact PLN.Derive articles as a GSLT/OSLF/checker authority
@@ -25,6 +27,9 @@ Formerly `Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority`, part of the native
 The namespace was `Mettapedia.PLN.Bridges.GSLT.PLNDeriveNIKAuthority`; it is now `Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority`.
 Renamed declarations: `defaultNIK_accepts` → `submissionProfile_accepts`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.PLNDeriveCheckerAuthority
 

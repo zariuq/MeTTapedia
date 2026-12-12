@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRawNormalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSubstitutionClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationRawEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRawNormalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSubstitutionClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationRawEncoding
 
 /-!
 # Exact raw normal comparison for arbitrary admitted receiver substitution
@@ -9,6 +11,9 @@ The actual wrapped reflective operation is decoded structurally. Its readout
 has the same raw normal form as the existing binder-eliminating communication
 operation. Closed payloads and the anonymous receiver domain remain explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

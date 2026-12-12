@@ -1,6 +1,10 @@
-import Mettapedia.Util.IncrementalNameAlignment
+module
+
+public import Mettapedia.Util.IncrementalNameAlignment
 
 /-! # Name obligations for ordered lists with boundaries -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Util.IncrementalNameAlignment
 variable {K : Type}

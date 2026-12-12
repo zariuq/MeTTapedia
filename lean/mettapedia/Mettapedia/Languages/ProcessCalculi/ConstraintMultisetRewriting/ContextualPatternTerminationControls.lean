@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRefutationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameRefutationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternTermination
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRefutationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameRefutationControls
 
 /-!
 # Actual structural-pattern completion and guarded refusal controls
@@ -11,6 +13,8 @@ fields, retained queue portions and an infinite declaration family remain
 within the total structural fragment. General projecting applications keep
 their modelled residuals outside that fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

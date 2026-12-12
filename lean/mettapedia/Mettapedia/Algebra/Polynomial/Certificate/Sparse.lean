@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Polynomial.Certificate.UnitCombination
+module
+
+public import Mettapedia.Algebra.Polynomial.Certificate.UnitCombination
 
 /-!
 A small reflection layer for concrete sparse polynomial certificates.
@@ -8,6 +10,8 @@ an equality of `MvPolynomial`s reconstructed from integer coefficients and
 finite power lists.  Mapping that equality into any nontrivial commutative
 ring turns a unit certificate into a no-common-zero theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.Certificate.Sparse
 

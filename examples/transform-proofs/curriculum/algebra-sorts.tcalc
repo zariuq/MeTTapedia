@@ -1,0 +1,16 @@
+; The same substitution checker instantiates polymorphic sort schemes.
+; A proposed instance must type all children at the declared argument sorts.
+(rule check-sort-scheme (read (sort-instance $s $h $term $sort $args $env) (sort-scheme $h $schema))
+  (make (instantiate $env $schema)))
+(rule sort-nullary (read (sort-instance $s $h $h $sort end $env) (algebra-atom $h))
+  (make (checked-inputs $s $h $h $sort end $env)))
+(rule sort-unary (read (sort-instance $s $h ($h $x) $sort (more $a end) $env) (algebra-arity $h one) (sorted-in $s $x $a))
+  (make (checked-inputs $s $h ($h $x) $sort (more $a end) $env)))
+(rule sort-binary (read (sort-instance $s $h ($h $x $y) $sort (more $a (more $b end)) $env)
+    (algebra-arity $h two) (sorted-in $s $x $a) (sorted-in $s $y $b))
+  (make (checked-inputs $s $h ($h $x $y) $sort (more $a (more $b end)) $env)))
+(rule sort-ternary (read (sort-instance $s $h ($h $x $y $z) $sort (more $a (more $b (more $d end))) $env)
+    (algebra-arity $h three) (sorted-in $s $x $a) (sorted-in $s $y $b) (sorted-in $s $z $d))
+  (make (checked-inputs $s $h ($h $x $y $z) $sort (more $a (more $b (more $d end))) $env)))
+(rule sorted-application (read (checked-inputs $s $h $term $sort $args $env) (sort-scheme $h $schema)
+    (instance-of $env $schema (signature $sort $args))) (make (sorted-in $s $term $sort)))

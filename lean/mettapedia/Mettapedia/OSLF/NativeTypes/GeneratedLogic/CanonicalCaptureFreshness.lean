@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSetRules
-import Mettapedia.OSLF.MeTTaIL.BindingAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSetRules
+public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 
 /-!
 # Freshness premises at canonical captures
@@ -11,6 +13,9 @@ substitutions (`freeVars_applyBindings_canon`) and resolve every name alike. A f
 canonical captures (`premiseCanon_freshness`), beside the queries and universally quantified premises of
 `CanonicalCaptureSetRules`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

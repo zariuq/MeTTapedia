@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.StatePredicates
-import Mettapedia.Logic.LP.BackwardViaForward
+module
+
+public import Mettapedia.Logic.BDD.StatePredicates
+public import Mettapedia.Logic.LP.BackwardViaForward
 
 /-!
 # Symbolic closure of a finite Horn program
@@ -9,6 +11,8 @@ round computes all Horn-rule bodies in the previous round and adds their
 heads. Evaluating the resulting diagrams in a world agrees with ordinary
 Horn saturation and with a completed demand chainer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
-import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
+module
+
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedFreeModel
 
 /-!
 # Free model of canonically result-sorted scoped rules
@@ -11,6 +13,9 @@ is the operational rule-algebra component; combining it with authored
 binding syntax, equations, and function structure remains a separate
 classifying theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

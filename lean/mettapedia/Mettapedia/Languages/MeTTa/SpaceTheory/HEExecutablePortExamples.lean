@@ -1,14 +1,24 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEListNativeReports
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEListNativeReports
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEListNativeReports
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
 
 /-!
 The modeled port edits a child space silently, reads repeated occurrences, and enters either
 of two identities carrying the same context handle. The tests run its finite offers on the
 shared machine; the report theorem below uses the independent live source witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,14 +44,14 @@ open HEWorldStepRenaming.Examples (World environment fetch repeatedWorld exchang
   native_two_publications renamed_native_keeps_sharing)
 open HESnapshotExamples (code)
 
-private def request (name op arg : String) : NativeRequest :=
+def request (name op arg : String) : NativeRequest :=
   ⟨[], [], none, .active, .symbol name, .symbol op, .symbol arg, Frame.empty⟩
 
-private def readRequest := request "model-store" "read" "ignored"
+def readRequest := request "model-store" "read" "ignored"
 private def silentPut := request "model-store" "silent-put" "token"
 private def unknown := request "unregistered" "silent-put" "token"
-private def history := [row "already-seen"]
-private def beforeEdit : World := (fun child => if child then [] else [.symbol "outside"],
+def history := [row "already-seen"]
+def beforeEdit : World := (fun child => if child then [] else [.symbol "outside"],
   [Mettapedia.Languages.MeTTa.HE.Spec.Eval.Completed.Controls.argumentAliasFrame])
 private def afterEdit : World := (Function.update beforeEdit.1 true [.symbol "token"], beforeEdit.2)
 private def savedParent : List (Parent Bool) := [⟨false, []⟩]
@@ -74,12 +84,12 @@ private def twiceChecked (world : World) (name : String) : Bool :=
 #guard twiceChecked repeatedWorld "u"
 #guard twiceChecked (renameWorld exchange repeatedWorld) "v"
 
-private def sharedEnvironment := { environment with services := { environment.services with contextPayload := fun _ => .int 1 } }
-private def sharedRequest : HEContextEntry.Request := ⟨[], [], none, .active, .evalc (.symbol "f") (.int 1), Frame.empty⟩
-private def caller : List Continuation := [.tupleTail (.var "kept")]
-private def openContext : Focus Bool World := ⟨beforeEdit, false, .work sharedRequest.task, caller, [], history⟩
-private def contextTask : Task := .invocation [] [] none (Frame.empty.read .unmarked (.symbol "f")) Frame.empty
-private def reachedContext (child : Bool) : Focus Bool World :=
+def sharedEnvironment := { environment with services := { environment.services with contextPayload := fun _ => .int 1 } }
+def sharedRequest : HEContextEntry.Request := ⟨[], [], none, .active, .evalc (.symbol "f") (.int 1), Frame.empty⟩
+def caller : List Continuation := [.tupleTail (.var "kept")]
+def openContext : Focus Bool World := ⟨beforeEdit, false, .work sharedRequest.task, caller, [], history⟩
+def contextTask : Task := .invocation [] [] none (Frame.empty.read .unmarked (.symbol "f")) Frame.empty
+def reachedContext (child : Bool) : Focus Bool World :=
   ⟨beforeEdit, child, .work contextTask, [], [⟨false, caller⟩], history⟩
 
 private def driveContext (children : List Bool) (commands : List Select) :=
@@ -108,7 +118,7 @@ theorem either_identity_with_the_handle_is_a_real_firing (child : Bool) :
     beforeEdit false caller [] history (single_wellFormed _) rfl (reachedContext child)).mpr
   exact (HEContextEntry.step_iff sharedRequest beforeEdit false caller [] history _).mpr ⟨child, rfl, rfl⟩
 
-private def reported (world : World) (demand : Demand)
+def reported (world : World) (demand : Demand)
     (result : Mettapedia.GSLT.Contracts.OccurrenceObservers.Result Result demand) : Prop :=
   let start := HEListNativeReports.entry readRequest world true [] []
   let service := portPoints (nativeOffers code environment fetch .unmarked readRequest world true)

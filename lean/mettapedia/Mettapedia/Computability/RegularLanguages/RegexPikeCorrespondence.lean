@@ -1,7 +1,9 @@
-import Mettapedia.Computability.RegularLanguages.RegexPhaseComparison
-import Mettapedia.Computability.RegularLanguages.RegexPriorityCycleCut
-import Mettapedia.Computability.RegularLanguages.RegexPikeOrder
-import Mettapedia.Computability.RegularLanguages.RegexPikeCandidate
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPhaseComparison
+public import Mettapedia.Computability.RegularLanguages.RegexPriorityCycleCut
+public import Mettapedia.Computability.RegularLanguages.RegexPikeOrder
+public import Mettapedia.Computability.RegularLanguages.RegexPikeCandidate
 
 /-!
 # Survival of independently least regex executions
@@ -10,6 +12,9 @@ The proof compares actual first-arrival snapshots with a fixed independently
 least simple reference execution. A preferred merge would give a better simple
 completion; reference minimality therefore forces literal snapshot agreement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -465,13 +470,13 @@ theorem pike_dfs_selected_iff [DecidableEq State] [Fintype State]
 
 namespace Controls
 
-private def probe (length : Nat) : Probe Unit Unit length :=
+def probe (length : Nat) : Probe Unit Unit length :=
   ⟨fun _ position => position.val < length, fun _ _ => false⟩
 
-private def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
+def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
   ⟨(state, 0), fun _ => none, []⟩
 
-private def greedy : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def greedy : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .save 0 1
   | 1 => .choice 2 3
@@ -479,7 +484,7 @@ private def greedy : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   | 3 => .save 1 4
   | _ => .accept ()
 
-private def greedyWinner : Thread (Fin 5) 3 :=
+def greedyWinner : Thread (Fin 5) 3 :=
   ⟨(4, 3), write (write (fun _ => none) 0 0) 1 3, [false, false, false, true]⟩
 
 private theorem greedy_matched : RegexPikeVM.run greedy (probe 3) (fun _ => true)
@@ -491,7 +496,7 @@ theorem actual_greedy_captures_are_independently_least :
   exact ⟨((run_leastSimple greedy (probe 3) (fun _ => true) (initial 0 3) greedyWinner ()
     24 4 (by decide) (by decide)).mp greedy_matched).1, rfl, rfl⟩
 
-private def alternatives : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def alternatives : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 3
   | 1 => .consume () 2
@@ -499,8 +504,8 @@ private def alternatives : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   | 3 => .consume () 4
   | _ => .consume () 2
 
-private def completeWinner : Thread (Fin 5) 2 := ⟨(2, 2), fun _ => none, [true]⟩
-private def atEnd (point : Point (Fin 5) 2) : Bool := point.2.val == 2
+def completeWinner : Thread (Fin 5) 2 := ⟨(2, 2), fun _ => none, [true]⟩
+def atEnd (point : Point (Fin 5) 2) : Bool := point.2.val == 2
 
 theorem fullmatch_restricts_paths_before_selected_capture_adequacy :
     LeastSimple alternatives (probe 2) (fun thread => atEnd thread.point)

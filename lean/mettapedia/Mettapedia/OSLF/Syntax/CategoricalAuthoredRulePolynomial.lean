@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleInterpretation
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import Mathlib.CategoryTheory.Endofunctor.Algebra
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleInterpretation
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
 
 /-!
 # An authored scoped rule as an endofunctor on event graphs
@@ -12,6 +14,8 @@ interpreting the rule is exactly an algebra arrow for this endofunctor.
 This retains ordered, binder-local firing witnesses. No image or quotient
 of the event graph enters the construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

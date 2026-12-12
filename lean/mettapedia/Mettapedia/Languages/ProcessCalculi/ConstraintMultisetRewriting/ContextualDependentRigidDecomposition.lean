@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverPrune
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverPrune
 
 /-!
 # Rigid equations between local variables
@@ -16,6 +18,8 @@ local variables. A **rigid round** tries this rule before the full solver's roun
 Every refutation of the rigid round is certified, and every progress is a round of the
 full solver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

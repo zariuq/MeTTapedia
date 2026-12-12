@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
 
 /-!
 # Scope and formation of the structural scanner's actual source clauses
@@ -8,6 +10,9 @@ The proofs retain the compiled binder-key family and the existing prefix
 sites. Constructor equations use a root probe and at most three child scans;
 all successful returns are held marker data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,6 +23,7 @@ open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation TypedEquality TypedEquality.Normalization
+open SourceLanguage.HeadSeparation
 
 theorem support_tupleAt {X : Type} {declaration : X → MetaArity MSig}
     (children : List (Term (signature MSig declaration) [] ())) :
@@ -283,7 +289,7 @@ theorem open_datum (bindSite : Fin 5) (different : bindSite ≠ 0) (scope : Nat)
   rw [instantiate_generator]
   change generator (fam (BinderCore.keys built.rules))
     ⟨if site built 0 = site built bindSite then scope :: scopes else scopes, key built index⟩ = _
-  rw [if_neg separate]
+  rw [ite_eq_right separate]
   rfl
 
 theorem constructors_count : Constructor.all.length = 12 := rfl

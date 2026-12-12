@@ -12,8 +12,12 @@ Rules:
   4. Modus ponens: (F1→F2) + F1 → F2
   5. Conjunction introduction: F1 + F2 → F1∧F2
 -/
+module
 
-import GFCore.Frame
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.Frame
+
+@[expose] public section
 
 namespace GFCore
 
@@ -26,7 +30,9 @@ def sameConcept (a b : GroundedLexeme) : Bool :=
 inductive EntailmentResult where
   | verified (rule : String) (derived : Frame)
   | notVerified (reason : String)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.EntailmentResult
 
 /-- Try inheritance transitivity: A⊆B + B⊆C → A⊆C -/
 def tryTransitivity (premises : Array Frame) : List Frame := Id.run do

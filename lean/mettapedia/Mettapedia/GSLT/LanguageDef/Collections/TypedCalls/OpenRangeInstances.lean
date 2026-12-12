@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFormals
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFormals
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFormals
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # When an open range's instance may be skipped
 
@@ -47,6 +52,9 @@ instance typing them, HE's own included, every value the body returns passes the
 cast at the range's instance (`shown_passes`); the body makes no tail call, so no
 meet is lost. Skipping the instance then changes no answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.Renaming
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.Renaming
 
 /-!
 # "Same" by a repeated variable, "different" by a family
@@ -41,6 +43,9 @@ for each pair of two names (`differRule`).  The theory of a table with both is
 The reason is that a repeated variable compares terms that still reduce.  The
 family compares names, which do not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

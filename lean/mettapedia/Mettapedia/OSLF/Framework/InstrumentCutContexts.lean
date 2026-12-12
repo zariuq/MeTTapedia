@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
-import Mettapedia.OSLF.Framework.InstrumentObservations
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+public import Mettapedia.OSLF.Framework.InstrumentObservations
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Typed original-cut observer contexts
@@ -11,6 +13,8 @@ and its ask/get/build profiles. Each administrative left side is an actual
 binary cut with a nullary probe in its first argument; the least-context
 comparison uses the sorted constructor/context category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

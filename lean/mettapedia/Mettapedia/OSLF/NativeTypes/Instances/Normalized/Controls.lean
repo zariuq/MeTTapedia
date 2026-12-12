@@ -1,5 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Decision.NormalizedBackend
-import Mettapedia.OSLF.NativeTypes.Decision.Machine
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.NormalizedBackend
+public meta import Mettapedia.OSLF.NativeTypes.Decision.NormalizedBackend
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Machine
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Stream
 
 /-!
 # Finite quotient-native backend controls
@@ -11,6 +19,9 @@ firing source: it has the same equality normalizer, but normalization hides
 its only step. These finite semantic controls do not claim admission through
 the authored pattern-language compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

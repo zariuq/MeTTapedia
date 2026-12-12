@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
 
 /-!
 # Determinism as a capability fact
@@ -80,6 +82,9 @@ a certified property of the region; no execution mode is involved.
   condition.
 * `Controls.calm_closure`, `Controls.kahn_pipeline`: determinate systems, by the two theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

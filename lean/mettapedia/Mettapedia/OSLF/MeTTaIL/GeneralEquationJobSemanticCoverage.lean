@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
 
 /-!
 # Independent receipt coverage of the actual authored equation job
@@ -10,6 +12,9 @@ The matcher cursor preserves each scoped alternative. Each accepted capture
 starts the real ordered premise scheduler, whose independently justified
 answers are read without collapsing their traces or authored origins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

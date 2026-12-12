@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyZero
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyZero
 
 /-!
 # Navier-Stokes Energy: ConstantCounterexamples
 
 Constant-field counterexamples showing why finite-energy guards are mathematically necessary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

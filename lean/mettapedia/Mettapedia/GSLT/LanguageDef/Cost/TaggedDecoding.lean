@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CostFunctor
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostFunctor
 
 /-! Exact reserved-prefix decoding shared by static Cost fibres. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

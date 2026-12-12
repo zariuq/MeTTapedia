@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Native proof flow for revisioned occurrence sources
@@ -13,6 +15,9 @@ The positive flow and exact publication laws retain the complete answer bag
 and accepted proof fibre. Terminal answers reject invented continuations,
 and unequal keys remain distinct. These laws do not select a keying policy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.RevisionedOccurrenceProofFlow
 

@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.RelationStoreVariantKeys
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatching
+module
+
+public import Mettapedia.InformationTheory.RelationStoreVariantKeys
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatching
 
 /-!
 # Scoped keys: one key layer for variant keys and contextual matching
@@ -26,6 +28,8 @@ other with its free variables renamed (`frename`).  Example: `(f 0 1)` and `(f 5
 * **Composition** (`canon_pair`): the first-occurrence key of a pair is computed from the keys of
   its two parts and their variable lists.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.SymmetryKeys.Scoped
 

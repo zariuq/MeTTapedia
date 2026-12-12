@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86ArithmeticWord
-import Mettapedia.Machines.TIsa.X86PrefixComposition
+module
+
+public import Mettapedia.Machines.TIsa.X86ArithmeticWord
+public import Mettapedia.Machines.TIsa.X86PrefixComposition
 
 /-!
 # Aliasing-directed t-ISA ADD/SUB templates
@@ -8,6 +10,9 @@ In-place operations use one instruction. A distinct destination is initialized
 before the arithmetic instruction. Right-aliased subtraction retains the
 captured three-instruction scratch path. Source operands alone need readbacks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86ArithmeticCore

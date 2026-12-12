@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContractsControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExactQueryAlphabet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContractsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExactQueryAlphabet
 
 /-!
 # The exit check against staged effects
@@ -23,6 +25,8 @@ Control (`ExitControl`): a body that makes one occurrence and binds the result t
 result declared `Number`. Sequentially, the occurrence stays (`sequential_leaves_occurrence`); staged,
 the configuration is unchanged (`staged_leaves_nothing`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

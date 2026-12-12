@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorEdge
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConstructorEdge
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-!
 # Reached typing reads of the demanded constructor program
@@ -9,6 +11,8 @@ constructor-arrow read earns a fresh private name at its actual occurrence.
 This interface contains no source-evaluation or whole-call-success premise.
 Its instances must obtain these replies from the chosen typing service.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

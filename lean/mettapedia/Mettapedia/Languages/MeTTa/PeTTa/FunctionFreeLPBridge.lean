@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # Ground PeTTa ↔ Datalog (Function-Free LP) Bridge
@@ -60,6 +62,8 @@ establishing the stronger `q = r.left` uniqueness and showing LHM = EDB.
 - van Emden & Kowalski, "Semantics of predicate logic as a programming language", 1976
 - Lloyd, *Foundations of Logic Programming*, Ch. 2 (Datalog special case)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.FunctionFreeLPBridge
 

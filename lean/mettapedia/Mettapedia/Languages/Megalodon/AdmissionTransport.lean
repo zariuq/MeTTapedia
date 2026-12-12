@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.NativeAdmission
+module
+
+public import Mettapedia.Languages.Megalodon.NativeAdmission
+
+@[expose] public section
 
 /-!
 # Changing the import authority of an accepted Megalodon document
@@ -79,3 +83,5 @@ theorem recheck_refused_iff {a : Authority} (b : Authority) {fuel : Nat} {s t : 
     | some after => exact (missing (((checkAll_iff _ _ _ _ _).mp checked).grants i member)).elim
 
 end Mettapedia.Languages.Megalodon.NativeAdmission
+
+end

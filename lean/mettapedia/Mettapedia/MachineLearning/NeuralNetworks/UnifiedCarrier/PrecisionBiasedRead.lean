@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LogitPriorAdjustment
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LogitPriorAdjustment
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
 
 /-!
 # Precision-biased softmax reads
@@ -14,6 +16,9 @@ nonzero, and zero or spatially uniform bias recovers the ordinary read.
 The identities are deterministic softmax algebra.  They do not by themselves
 give the precision coordinates a posterior-predictive interpretation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

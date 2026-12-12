@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.CruxLedger
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
 /-!
 # PNP `Kpoly` actual-local support subrepair classes
 
 Actual-local support, observed-support, plug-in, bounded-sample, and structured fallback subrepair classes before the bit-coded fallback layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

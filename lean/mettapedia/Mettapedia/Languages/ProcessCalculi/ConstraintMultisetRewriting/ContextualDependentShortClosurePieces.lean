@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosureAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosureAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormers
 
 /-!
 # The stratified Miller class under decomposition
@@ -20,6 +22,9 @@ corrected class).
 abstractions) of normal closed Miller sides are normal closed Miller codes (`underParts_closed`), so they meet the side
 condition of the splice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepFootprint
-import Mettapedia.OSLF.Framework.DisplayedContextProfile
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepFootprint
+public import Mettapedia.OSLF.Framework.DisplayedContextProfile
 
 /-!
 # The search modulo equations stays within the declared names
@@ -12,6 +14,9 @@ passes the sort check, a backward candidate has lanes only when it is sorted). S
 every reached state stays within the footprint, and the table restricted to the footprint is the
 plan's free-type context itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

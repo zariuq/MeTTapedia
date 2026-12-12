@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.CommittedStopping
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.Compilation.CommittedStopping
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-! # Compiling the moves of an authored module at a sort
 
@@ -10,6 +12,9 @@ which moves are observed. Operation rows are returned as declarations for the
 dependent-signature reader. The executable result contains the actual
 Transform rules and checks the same source conditions as their semantics.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ModuleProgram
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

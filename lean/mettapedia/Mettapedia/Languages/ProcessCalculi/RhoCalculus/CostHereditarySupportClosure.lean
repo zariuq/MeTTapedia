@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
 
 /-!
 # Reflective-support closure for rho
@@ -20,6 +22,9 @@ With this theorem, the rho cost layer assembles from generator-tree
 alignability alone — equivalently, from the per-colour semantic-cut provider
 alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

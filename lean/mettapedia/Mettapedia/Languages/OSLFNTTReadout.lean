@@ -1,6 +1,10 @@
-import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
-import Mettapedia.Languages.Metamath.NTTDiagnostics
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
+public import Mettapedia.Languages.Metamath.NTTDiagnostics
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+
+@[expose] public section
 
 /-!
 # OSLF → NTT Readout
@@ -33,11 +37,11 @@ open Mettapedia.Languages.GF.GFCoreOSLFBridge
 open Mettapedia.Languages.Metamath.NTTDiagnostics
 open Mettapedia.Languages.Metamath.LanguageDefDSL
 
-private def gfEquationPredicate (predicate : Pattern → Prop) :
+def gfEquationPredicate (predicate : Pattern → Prop) :
     EquationPredicate (langGSLT paperLangKR) :=
   equationPredicateOfEquationFree (by rfl) predicate
 
-private def metamathEquationPredicate (predicate : Pattern → Prop) :
+protected def metamathEquationPredicate (predicate : Pattern → Prop) :
     EquationPredicate (langGSLT metamathCore) :=
   equationPredicateOfEquationFree (by rfl) predicate
 
@@ -62,7 +66,7 @@ abbrev MetamathNTTReadout : Prop :=
       (("CompileAfterLower", "LowerState", "CompileState") ∈
         unaryCrossings metamathCore) ∧
       langDiamond metamathCore
-        (metamathEquationPredicate fun q => q = minimalCompileAfterLower)
+        (OSLFNTTReadout.metamathEquationPredicate fun q => q = minimalCompileAfterLower)
         minimalCompileStart ∧
       dbOneArrow.toPath ∈
         stmtDatabaseOrbitFiber.obj
@@ -78,3 +82,5 @@ theorem gf_vs_metamath_ntt_readout :
   exact ⟨gf_real_ntt_readout, metamath_ntt_readout⟩
 
 end Mettapedia.Languages.OSLFNTTReadout
+
+end

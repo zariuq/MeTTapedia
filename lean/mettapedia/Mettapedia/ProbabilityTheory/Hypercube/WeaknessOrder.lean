@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Category.Preorder
-import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
+module
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
 
 /-!
 # Weakness Order on Probability Hypercube Vertices
@@ -28,6 +30,9 @@ is weaker than the target vertex, matching Goertzel’s `⪯`.
 
 To use the infix notation `V ≼ W` in downstream files, `open scoped HypercubeWeakness`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

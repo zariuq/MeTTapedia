@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Maude.EquationReduction
-import Mettapedia.Languages.Maude.Examples
+module
+
+public import Mettapedia.Languages.Maude.EquationReduction
+public import Mettapedia.Languages.Maude.Examples
 
 /-! Typed constructors, contexts and forward instances of the four authored
 Peano equations. These witnesses use the source theory's actual rows. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -61,14 +66,14 @@ theorem successor_argument_typed {context : VariableContext} {term : Term}
 def successorFrame (context : VariableContext) : ArgumentContext Examples.peano.signature context "Nat" "Nat" :=
   ⟨successorOperator, successor_member, [], [], [], [], rfl, rfl, .nil, .nil⟩
 
-private def binaryLeftFrame {context : VariableContext} (declaration : Operator)
+def binaryLeftFrame {context : VariableContext} (declaration : Operator)
     (declared : declaration ∈ Examples.peano.signature.operators)
     (arguments : declaration.arguments = ["Nat", "Nat"]) (result : declaration.result = "Nat")
     {right : Term} (typed : HasSort Examples.peano.signature context right "Nat") :
     ArgumentContext Examples.peano.signature context "Nat" "Nat" :=
   ⟨declaration, declared, [], ["Nat"], [], [right], arguments, result, .nil, .cons typed .nil⟩
 
-private def binaryRightFrame {context : VariableContext} (declaration : Operator)
+def binaryRightFrame {context : VariableContext} (declaration : Operator)
     (declared : declaration ∈ Examples.peano.signature.operators)
     (arguments : declaration.arguments = ["Nat", "Nat"]) (result : declaration.result = "Nat")
     {left : Term} (typed : HasSort Examples.peano.signature context left "Nat") :

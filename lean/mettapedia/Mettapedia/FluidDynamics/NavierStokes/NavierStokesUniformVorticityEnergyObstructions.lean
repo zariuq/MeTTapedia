@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
 
 /-!
 # Uniform-Vorticity Finite-Energy Obstructions
@@ -7,6 +9,8 @@ This module contains the generic finite-energy consequences of bounded
 kinetic energy and the constant-field obstruction family for the concrete
 uniform-vorticity continuation surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

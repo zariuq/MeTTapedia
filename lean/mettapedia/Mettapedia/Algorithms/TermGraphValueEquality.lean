@@ -1,7 +1,9 @@
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic.FinCases
+module
+
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Value equality of finite term graphs
@@ -32,6 +34,8 @@ relation closed under one comparison step, not an equivalence in general.
 
 This models the algorithm; it does not verify a particular implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.TermGraphValueEquality
 
@@ -172,7 +176,7 @@ theorem run_sound_aux :
     cases hga : g a <;> cases hgb : g b <;> simp only [hga, hgb] at h
     · rename_i x y
       by_cases hxy : leafEq x y = true
-      · simp only [hxy, if_true] at h
+      · simp only [hxy, ite_true] at h
         obtain ⟨S, hsub, hpend, hstep⟩ := run_sound_aux fuel rest seen h
         refine ⟨S, hsub, ?_, hstep⟩
         intro p hp
@@ -185,7 +189,7 @@ theorem run_sound_aux :
     · simp at h
     · rename_i f cs h' ds
       by_cases hseen : (a, b) ∈ seen
-      · simp only [hseen, if_true] at h
+      · simp only [hseen, ite_true] at h
         obtain ⟨S, hsub, hpend, hstep⟩ := run_sound_aux fuel rest seen h
         refine ⟨S, hsub, ?_, hstep⟩
         intro p hp
@@ -193,9 +197,9 @@ theorem run_sound_aux :
         rcases hp with rfl | hp
         · exact Or.inl (hsub hseen)
         · exact hpend p hp
-      · simp only [hseen, if_false] at h
+      · simp only [hseen, ite_false] at h
         by_cases hmatch : f = h' ∧ cs.length = ds.length
-        · simp only [hmatch, and_self, if_true] at h
+        · simp only [hmatch, and_self, ite_true] at h
           obtain ⟨S, hsub, hpend, hstep⟩ :=
             run_sound_aux fuel (cs.zip ds ++ rest) (insert (a, b) seen) h
           have hab : (a, b) ∈ S := hsub (Finset.mem_insert_self _ _)
@@ -248,14 +252,14 @@ theorem run_ne_false :
     simp only [run]
     unfold Step at hstep
     cases hga : g a <;> cases hgb : g b <;> simp only [hga, hgb] at hstep ⊢
-    · simp only [hstep, if_true]
+    · simp only [hstep, ite_true]
       exact run_ne_false fuel rest seen hrest
     · by_cases hseen : (a, b) ∈ seen
-      · simp only [hseen, if_true]
+      · simp only [hseen, ite_true]
         exact run_ne_false fuel rest seen hrest
       · rename_i f cs h' ds
         have hlen : cs.length = ds.length := hstep.2.length_eq
-        simp only [hseen, if_false, hstep.1, hlen, and_self, if_true]
+        simp only [hseen, ite_false, hstep.1, hlen, and_self, ite_true]
         refine run_ne_false fuel _ _ ?_
         intro p hp
         rcases List.mem_append.mp hp with hp | hp

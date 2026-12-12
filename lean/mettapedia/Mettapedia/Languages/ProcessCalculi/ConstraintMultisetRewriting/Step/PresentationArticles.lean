@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCalculus
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCalculus
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCalculus
 
 /-!
 # Checked transition articles interpret actual effects
@@ -10,6 +13,9 @@ its premises. Their composite agrees with the effect's admitted events.
 Closedness here concerns schema arguments: an object language may encode its
 own variables as data, but undeclared schema holes cannot become proof inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

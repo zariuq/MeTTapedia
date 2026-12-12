@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExtension
 
 /-!
 # Arithmetic correspondence on shared integer domains
@@ -17,6 +19,9 @@ This numeric reduction is neither an enclosing C expression step nor a native
 compiler/ABI correspondence. The source-provider bridge concerns its selected
 exact-integer addition fragment, not full MeTTa evaluation or an MM0 kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # PLN Deduction Credal Intervals as ITVs
@@ -21,6 +23,8 @@ The bridge is intentionally narrow:
 The normalized strength ITV remains a generic interval.  Bayesian, IDM, or
 Kyburg readings are later consumers of the same endpoint witnesses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 

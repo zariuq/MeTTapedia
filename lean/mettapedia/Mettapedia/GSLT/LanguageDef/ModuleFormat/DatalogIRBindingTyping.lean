@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindings
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingContext
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindings
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingContext
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceTyping
 
 /-! Restrict the finite source substitution once to the actual declaration
 context. Every retained reference then has its declared role sort in the
 provider free context; no capture-typing hypothesis is introduced. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

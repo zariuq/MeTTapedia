@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.VariableSchemaSubstitution
+module
+
+public import Mettapedia.Languages.OpenTheory.VariableSchemaSubstitution
 
 /-!
 # Constructing native simultaneous maps from typed schema parameters
@@ -7,6 +9,9 @@ A typed HOL substitution supplies every parameter image. The native table
 retains each image once, with its post-type-substitution key. Distinctness is
 checked at those keys; source type injectivity is not required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

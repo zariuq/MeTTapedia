@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Readers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Readers
 
 /-!
 # The reading neighbours along the runs from the ordinary starts
@@ -30,6 +32,9 @@ fires and meets the condition (`ReadersClosed.counter_fires_closed`,
 `ReadersClosed.counter_along_closed`). Beside its own row `value($x)` holding the query's own name it
 fails at the start itself (`Readers.Counter.counter_not_along`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -65,10 +70,10 @@ theorem MakesIn.mono {T T' : Tag → Prop} {Prog : RuleSyntax.Program (RuleSynta
   obtain ⟨k, args, tk, same⟩ := makes r member p inside
   exact ⟨k, args, sub k tk, same⟩
 
-theorem MakesIn.union {T : Tag → Prop} {Prog₁ Prog₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
-    (makes₁ : MakesIn N T Prog₁) (makes₂ : MakesIn N T Prog₂) : MakesIn N T (Prog₁ ∪ Prog₂) := by
+theorem MakesIn.add {T : Tag → Prop} {Prog₁ Prog₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
+    (makes₁ : MakesIn N T Prog₁) (makes₂ : MakesIn N T Prog₂) : MakesIn N T (Prog₁ + Prog₂) := by
   intro r member
-  rcases member with left | right
+  rcases RuleSyntax.Program.mem_add.mp member with left | right
   · exact makes₁ r left
   · exact makes₂ r right
 
@@ -179,7 +184,8 @@ def bareRule : RuleSyntax.Rule (RuleSyntax.Contextual.Terms MSig) where
 theorem bare_not_makes (T : Tag → Prop) :
     ¬ MakesIn N T ({bareRule} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig)) := by
   intro makes
-  obtain ⟨k, args, _, same⟩ := makes bareRule (Set.mem_singleton _) _ (List.mem_singleton_self _)
+  obtain ⟨k, args, _, same⟩ :=
+    makes bareRule (RuleSyntax.Program.mem_singleton.mpr rfl) _ (List.mem_singleton_self _)
   have tops := congrArg Flex.top (observe_injective same)
   have clash : (none : Option (MOp ())) = some (.tup (k.arity + 1)) := tops
   simp at clash
@@ -194,19 +200,19 @@ abbrev readTags : Tag → Prop := fun k => k = .alt ∨ k = .eqn ∨ k = .outsid
 theorem readEqn_makes : MakesIn N (fun k => k = .outside)
     ({readEqn} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig)) := by
   intro r member p inside
-  obtain rfl := Set.mem_singleton_iff.mp member
+  obtain rfl := RuleSyntax.Program.mem_singleton.mp member
   exact ⟨.outside, ![], rfl, List.mem_singleton.mp inside⟩
 
 theorem union_makes (P : SourceLanguage.Program mkeys [] () MTy) :
-    MakesIn N readTags (translate N P ∪ ({readEqn} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig))) :=
-  MakesIn.union N ((translate_makes N P).mono N fun _ isAlt => .inl isAlt)
+    MakesIn N readTags (translate N P + ({readEqn} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig))) :=
+  MakesIn.add N ((translate_makes N P).mono N fun _ isAlt => .inl isAlt)
     ((readEqn_makes).mono N fun _ isOutside => .inr (.inr isOutside))
 
 /-- **Every state the union with `readEqn` reaches from the start has nodes for rows.** -/
 theorem reached_headed (P : SourceLanguage.Program mkeys [] () MTy) (q : Comp mkeys [] () MTy)
     {w : HostState MSig}
     (run : Relation.ReflTransGen
-      (FiresIn (translate N P ∪ ({readEqn} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig))))
+      (FiresIn (translate N P + ({readEqn} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig))))
       (Hosting.start N P q) w) : HeadedIn N readTags w :=
   headedIn_run N (union_makes P)
     (fun o present => by
@@ -216,7 +222,7 @@ theorem reached_headed (P : SourceLanguage.Program mkeys [] () MTy) (q : Comp mk
 /-- **Reading an equation row written as one tells nothing**: a solution of the knowledge extends to a
 solution of the reading firing's information that reads every row of the state as before. -/
 theorem readEqn_amalgamate {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig)} {w : HostState MSig}
-    {member : readEqn ∈ Prog} {ext : (RuleSyntax.Contextual.declarations MSig).Ext w.frame}
+    {member : Prog.Occurrences readEqn} {ext : (RuleSyntax.Contextual.declarations MSig).Ext w.frame}
     {opening : Assignment readEqn.locals.arity ((RuleSyntax.Contextual.declarations MSig).target ext).arity}
     {o o' : ℕ} {seen : List (Finset ℕ)}
     (fresh : RuleSyntax.Firing.Fresh (Interface.Frames.contextual MSig) w
@@ -283,7 +289,7 @@ theorem readEqn_at {T : Tag → Prop} {w : HostState MSig} (headed : HeadedIn N 
     Apart P a w f ∧
       NeverReads (IsAlternative N) (f.result (Interface.Frames.contextual MSig) w) f.selection.made.toFinset ∧
       NeverReads (IsEquationRow N) (f.result (Interface.Frames.contextual MSig) w) f.selection.made.toFinset := by
-  have rule : f.rule = readEqn := f.member
+  have rule : f.rule = readEqn := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
   simp only at rule
   subst rule
@@ -372,7 +378,7 @@ theorem dec_not_admitted {w : HostState MSig} (headed : HeadedIn N (fun k => k =
     (f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) Counter.neighbour w.frame) :
     ¬ f.Admits (Interface.Frames.contextual MSig) w := by
   intro admitted
-  have rule : f.rule = Counter.decRule := f.member
+  have rule : f.rule = Counter.decRule := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
   simp only at rule
   subst rule
@@ -408,12 +414,12 @@ theorem dec_not_admitted {w : HostState MSig} (headed : HeadedIn N (fun k => k =
 equation rows. -/
 theorem counter_reached_headed (P : SourceLanguage.Program mkeys [] () MTy) (q : Comp mkeys [] () MTy)
     {w : HostState MSig}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ Counter.neighbour)) (Hosting.start N P q) w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + Counter.neighbour)) (Hosting.start N P q) w) :
     HeadedIn N (fun k => k = .alt ∨ k = .eqn) w := by
   induction run with
   | refl => exact headedIn_start N P q
   | tail _ fires ih =>
-      rcases (firesIn_union _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
+      rcases (firesIn_add _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
       · obtain ⟨f, admitted, rfl⟩ := hosted
         exact headedIn_fire N ((translate_makes N P).mono N fun _ isAlt => .inl isAlt) admitted.1 ih
       · exact absurd admitted (dec_not_admitted ih f)
@@ -421,7 +427,7 @@ theorem counter_reached_headed (P : SourceLanguage.Program mkeys [] () MTy) (q :
 /-- **From the start of every query, `decRule` never fires along a run of the union.** -/
 theorem counter_never_fires (P : SourceLanguage.Program mkeys [] () MTy) (q : Comp mkeys [] () MTy)
     {w : HostState MSig}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ Counter.neighbour)) (Hosting.start N P q) w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + Counter.neighbour)) (Hosting.start N P q) w) :
     ¬ ∃ w', FiresIn Counter.neighbour w w' := by
   rintro ⟨w', f, admitted, _⟩
   exact dec_not_admitted (counter_reached_headed P q run) f admitted

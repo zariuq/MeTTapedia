@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelMaskedBridgeConsequences
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelMaskedBridgeConsequences
 
 /-!
 # Masked Common-Shift Bridge Obstructions
@@ -7,6 +9,8 @@ This module was split out of
 `WindowedColeHopfHeatGeneralShiftKernelMaskedSpecialization.lean` to keep the
 masked common-shift specialization organized by mathematical role.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

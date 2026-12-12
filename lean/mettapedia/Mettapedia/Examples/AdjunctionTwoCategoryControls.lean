@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.AdjunctionTwoCategory
-import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
+module
+
+public import Mettapedia.CategoryTheory.AdjunctionTwoCategory
+public import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
 
 /-!
 # Invertible right squares with noninvertible canonical mates
@@ -11,6 +13,8 @@ be inverted. Both the square and the mate are actual categorical maps.
 Thus the ambient adjunction two-category has strictly more maps than its
 strong profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

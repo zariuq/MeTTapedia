@@ -1,5 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalStream
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalStream
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalStream
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalControls
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Stream
 
 /-!
 # Suspended conditional occurrence controls
@@ -9,6 +15,9 @@ including beneath a binder. A paused empty output remains unfinished;
 resumption discovers the same ordered authored and provider origins as
 full execution. Receipt transfer has its own work charge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

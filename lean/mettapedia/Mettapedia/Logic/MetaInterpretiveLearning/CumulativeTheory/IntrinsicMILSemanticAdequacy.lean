@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILHypothesis
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILHypothesis
 
 /-!
 # Semantic adequacy of intrinsic hypothesis programs
@@ -16,6 +18,9 @@ The exact-image theorem characterizes precisely the terms produced by
 quotation.  Reflection stops at existence: relational denotation need not
 identify a proof program uniquely, as the collision counterexample shows.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

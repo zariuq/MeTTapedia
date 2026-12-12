@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.ScopedTemplates
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Algorithms.Compression.ScopedTemplates
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Corpus-guided scoped refinement
@@ -10,6 +12,8 @@ their declared binders. Matching is interleaved with generation, retaining one
 partial capture accumulator across the whole argument forest. This is a
 bounded declared region, not general higher-order anti-unification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

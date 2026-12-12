@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorChildArrayBoundary
-import Mettapedia.Logic.HOL.VectorChildArrayControls
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrayBoundary
+public import Mettapedia.Logic.HOL.VectorChildArrayControls
 
 /-!
 # Uniform boundary proofs in the independent Nat/list model
@@ -9,6 +11,9 @@ open-vector theorems then produce the trailing and padding equations for every
 concrete list and suffix offset. Wrong values and treating zero suffix offset
 as padding are ruled out by the independently realized model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

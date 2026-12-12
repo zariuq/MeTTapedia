@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptChecking
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeDisplay
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptChecking
+public meta import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeDisplay
+public meta import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeDisplay
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+public meta import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
 
 /-!
 # Actual original executions checked in their generated native families
@@ -11,6 +17,9 @@ source decoder and generated frame checker. Schema indices and parameter
 readouts come from the generated catalogue, including nonroot positions and
 nonempty rely lists. Complete execution origins accompany each checked frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

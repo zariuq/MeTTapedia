@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.OrderedArgumentDispatch
-import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineLanguage
-import Mettapedia.GSLT.LanguageDef.BindingDecisionExactness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrderedArgumentDispatch
+public import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineLanguage
+public import Mettapedia.GSLT.LanguageDef.BindingDecisionExactness
 
 /-!
 # Exactness of the ordered-match machine language against its reference machine
@@ -16,6 +18,9 @@ The retained receipt machine uses these same successors.  Erasing its
 annotations gives exactly the declared language executor's ordered list,
 which connects receipt-bearing frontier execution to the language steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

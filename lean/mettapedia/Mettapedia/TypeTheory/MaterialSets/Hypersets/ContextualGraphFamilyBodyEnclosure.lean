@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyEnclosure
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyEnclosure
 
 /-!
 # Actual material family bodies at the successor bound
@@ -12,6 +14,9 @@ raised declared element denotations. The universal literal member family
 is a concrete instance: its attached carrier matches the original graph
 value after raising, with both directions constructed at every future.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

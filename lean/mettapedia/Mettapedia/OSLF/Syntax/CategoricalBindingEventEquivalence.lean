@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
-import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
+public import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
 
 /-!
 # Retained events over the binding-equation classifier
@@ -13,6 +15,8 @@ the existence of a reduction image.
 Authored rule actions and the event-path semantics remain separate
 extensions of this contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

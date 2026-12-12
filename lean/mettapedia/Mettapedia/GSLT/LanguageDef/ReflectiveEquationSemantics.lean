@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
-import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+public import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Equational semantics of a reflection extension
@@ -11,6 +13,9 @@ This module adds canonical equality selected by an explicit
 `ReflectionProfile`.  The separate relation makes the semantic dependency on
 the extension visible and provides an exact embedding of the core relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 

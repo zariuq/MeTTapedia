@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticQualification
-import Mettapedia.Languages.Agda.Structural.AdministrativeCompatibleControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearizationControls
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonizationComponentControls
-import Mettapedia.Languages.Agda.Adequacy.AdministrativePresentationControls
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticQualification
+public import Mettapedia.Languages.Agda.Structural.AdministrativeCompatibleControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearizationControls
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonizationComponentControls
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativePresentationControls
 
 /-!
 # Compatible preservation for the finite native static fragment
@@ -20,3 +22,5 @@ positions; no inverse from the produced static evidence to those histories is
 asserted. This covers the finite Set/Pi fragment, not full Agda declarations,
 normalization, a complete conversion checker, or efficient proof reconstruction.
 -/
+
+@[expose] public section

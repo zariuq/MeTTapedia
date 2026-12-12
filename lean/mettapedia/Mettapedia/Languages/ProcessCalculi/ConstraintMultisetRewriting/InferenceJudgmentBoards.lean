@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedFirings
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedFirings
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
 
 /-!
 # Ordered protected-judgment projections of physical stores
@@ -9,6 +11,9 @@ retaining both its physical identity and its source judgment. Equal judgments
 at different occurrences remain distinct premise positions. Request data is
 outside this projection, including the request consumed by a server step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -11,16 +11,19 @@ not just metadata strings. Each example is proven to satisfy (or not satisfy) th
 §3. Non-Archimedean example: ℕ ×ₗ ℕ (imported from ProductFailsSeparation.lean)
 §4. Kolmogorov probability space: Fair 6-sided die
 -/
+module
 
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Tactic
-import KnuthSkilling.Additive.Axioms.SandwichSeparation
-import KnuthSkilling.Additive.Counterexamples.ProductFailsSeparation
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Tactic
+public import KnuthSkilling.Additive.Axioms.SandwichSeparation
+public import KnuthSkilling.Additive.Counterexamples.ProductFailsSeparation
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.Examples
 

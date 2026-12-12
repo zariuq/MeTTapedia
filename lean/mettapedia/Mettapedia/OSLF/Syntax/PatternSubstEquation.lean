@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # The explicit substitution former, with its evaluation
@@ -25,6 +27,8 @@ every signature -- the closed axiom generates the open instances: an instance at
 the empty context transports to any context by the same descent that makes the
 quotient a presheaf.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

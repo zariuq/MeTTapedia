@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeProtocol
 
 /-!
 # The protocol wave realizes the native concurrent step
@@ -27,6 +29,8 @@ that holds the state's present occurrences and has not born their fresh identiti
 order, and every order ends with the store the native concurrent step publishes. Its present
 occurrences are those of every sequentialization (`DeadEquiv.present_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Structural.Semantics
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.Semantics
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

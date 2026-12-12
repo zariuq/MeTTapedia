@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.RegularFirstPassage
-import Mettapedia.ProbabilityTheory.Hypercube.MarkovObserverProduct
-import Mettapedia.GSLT.Core.StoppingMonitor
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.RegularFirstPassage
+public import Mettapedia.ProbabilityTheory.Hypercube.MarkovObserverProduct
+public import Mettapedia.GSLT.Core.StoppingMonitor
 
 /-! # Probability of a regular stopping query on the original trajectory
 
@@ -9,6 +11,9 @@ stochastic trajectory. The emitted arithmetic computes the probability
 that some observed nonempty prefix is accepted. The law is evaluated
 on the original state stream, with the initial state as the first letter.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
 
 open MeasureTheory Mettapedia.InformationTheory

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedLicences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedLicences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
 
 /-! # Rechecking a guarded rule after parts have changed
 Re-exposure after an inner edit may change an ancestor label, eligibility
@@ -7,6 +9,9 @@ of sibling ports, or the presence of a new match. The touched set covers
 these changes; it is not the previous list of successful probes. Freshness
 and resource availability are still checked. This result is for unchanged
 entry knowledge and does not transfer across arbitrary tells. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Interface RulePositions Publication

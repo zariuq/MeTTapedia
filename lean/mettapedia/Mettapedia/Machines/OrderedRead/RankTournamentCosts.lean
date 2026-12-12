@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedRead.RankTournament
+module
+
+public import Mettapedia.Machines.OrderedRead.RankTournament
 
 /-!
 # Rank acquisition, residual resumption and logarithmic delivery charges
@@ -8,6 +10,8 @@ With a power-of-two capacity below twice the posted population, preparation
 has linear node work; a pop pays at most two comparison charges per level.
 The account excludes native allocation, payload decoding and maintenance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

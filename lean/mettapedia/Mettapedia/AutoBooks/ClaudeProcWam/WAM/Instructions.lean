@@ -22,8 +22,11 @@ The WAM instruction set is organized by function:
 - Aït-Kaci (1991) Appendix B: WAM instructions summary
 - Warren (1983): Original specification
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Heap
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Heap
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 

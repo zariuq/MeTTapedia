@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Members
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Members
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+public import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # Guard dependencies from matching alone
@@ -17,6 +19,8 @@ Conversely every successor-closed set can be realized by a bag.
 All rules have two read ports and one guard. The result uses the actual
 bag admission relation, including freshness and its universal ask.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,7 +59,7 @@ def rule (dependency : I → I) (i : I) : Rule (Terms (Value I)) :=
   ⟨PUnit.unit, ⟨[], [trueAt i, readAt dependency i], [],
     [.equal (readAt dependency i) (trueAt (dependency i))], []⟩, []⟩
 
-def program (dependency : I → I) : Program (Terms (Value I)) := Set.range (rule dependency)
+def program (dependency : I → I) : Program (Terms (Value I)) := ⟨I, rule dependency⟩
 
 def world [Fintype I] : State (Terms (Value I)) I := ⟨PUnit.unit, [], Finset.univ, cell⟩
 
@@ -148,13 +152,14 @@ section ArbitraryBags
 
 variable {dependency : I → I} (f : Batch dependency)
 
-noncomputable def index (m : Member I (E I) (program dependency) f.ext) : I :=
-  Classical.choose m.member
+/-- The cell a member asserts: its site. -/
+def index (m : Member I (E I) (program dependency) f.ext) : I :=
+  m.site
 
 omit [Fintype I] [DecidableEq I] in
 theorem rule_index (m : Member I (E I) (program dependency) f.ext) :
     m.rule = rule dependency (index f m) :=
-  (Classical.choose_spec m.member).symm
+  m.occurrence.2.symm
 
 /-- Which cell assertions the selected members contribute. -/
 noncomputable def support : Finset I := (f.members.map (index f)).toFinset
@@ -483,15 +488,15 @@ end Cycles
 
 section Maximality
 
-private def cellKey (dependency : I → I) (i : I) : Rule (Terms (Value I)) × List I × List I :=
-  (rule dependency i, [], [i, dependency i])
+private def cellKey (dependency : I → I) (i : I) : (program dependency).Site × List I × List I :=
+  (i, [], [i, dependency i])
 
 omit [Fintype I] [DecidableEq I] in
 private theorem cellKey_injective (dependency : I → I) : Function.Injective (cellKey dependency) :=
-  fun _ _ same => rule_injective dependency (congrArg Prod.fst same)
+  fun _ _ same => congrArg Prod.fst same
 
 private theorem keys_iff {dependency : I → I} (f : Batch dependency)
-    (admitted : f.Admits (X I) world) (key : Rule (Terms (Value I)) × List I × List I) :
+    (admitted : f.Admits (X I) world) (key : (program dependency).Site × List I × List I) :
     key ∈ f.members.map Member.key ↔ ∃ i ∈ support f, cellKey dependency i = key := by
   obtain ⟨b, σ, solved⟩ := admitted.2.2.1
   cases b
@@ -501,7 +506,8 @@ private theorem keys_iff {dependency : I → I} (f : Batch dependency)
     rw [rule_index f m] at length
     have empty : m.selection.taken = [] := List.length_eq_zero_iff.mp length.symm
     unfold Member.key cellKey
-    rw [empty, reads_of_model f admitted.1 solved hm, rule_index f m]
+    rw [empty, reads_of_model f admitted.1 solved hm]
+    rfl
   constructor
   · rintro listed
     obtain ⟨m, hm, rfl⟩ := List.mem_map.mp listed

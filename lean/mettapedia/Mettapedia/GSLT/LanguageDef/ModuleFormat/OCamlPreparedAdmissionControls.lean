@@ -1,10 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
-import Mettapedia.Languages.OCaml.Examples
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
+public import Mettapedia.Languages.OCaml.Examples
+public meta import Mettapedia.Languages.OCaml.Examples
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
 
 /-! Executable preparation checks for the six standard O0 programs and
 four semantic controls. Universal prepared-program admission is proved
 separately; native whole-program results and costs need their own gates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

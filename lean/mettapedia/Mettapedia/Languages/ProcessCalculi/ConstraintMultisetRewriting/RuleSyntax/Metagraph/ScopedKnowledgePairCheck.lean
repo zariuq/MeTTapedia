@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgePlayback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixSwapCertificate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgePlayback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixSwapCertificate
 
 /-! # Check the adjacent pair on the actual prefix, not its final labels
 The incumbent successful A;B word supplies a joint model. Testing B at
 entry rules out enabling by A. The original captured assignment and the
 request extracted at the two cuts are identified by determinism and stable
 reads; the checker does not compare functions or rerun a guest effect. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Firings
 open Mettapedia.OSLF.Binding

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.GSLT.LanguageDef.InferenceSupportIndexedABTLowering
-import Mettapedia.GSLT.LanguageDef.InferenceCettaExecutionRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.InferenceSupportIndexedABTLowering
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaExecutionRefinement
 
 /-!
 # Exact inference-wire refinement to generic ABT operations
@@ -12,6 +14,9 @@ fields.  These commuting theorems connect those two boundaries: decoding a
 canonical condition packet and executing its ABT operation has precisely the
 logical meaning used by inference replay.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceABTWireRefinement
 

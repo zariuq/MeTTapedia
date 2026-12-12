@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallOrderOperations
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopeMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallOrderOperations
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopeMachine
 
 /-!
 # Finite actual runs earn scope-depth order and active-prefix depth
@@ -9,6 +11,9 @@ It starts before any typed frame is installed and survives every retained
 outcome, including missing services and exhaustion. A selected mark at its
 owning scope then determines the active top frame's depth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

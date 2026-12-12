@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
 
 /-!
 # Epistemic resolve and non-bypass mediation
@@ -23,6 +25,8 @@ back through a governed corrective episode.
 The relation-valued presentation is substrate-neutral.  It does not assume
 that commitments, verdicts, or coupling are symbolic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicResolve
 

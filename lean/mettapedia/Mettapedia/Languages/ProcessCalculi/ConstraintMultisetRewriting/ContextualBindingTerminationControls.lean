@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingTermination
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupportControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingTermination
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupportControls
 
 /-!
 # Binding termination does not collapse residual syntax into a proof
@@ -10,6 +12,8 @@ four passes and produce a solution of the original equations. A repeated
 spine stops with its equation retained; so does an unavailable capture in
 this phase. A conflicting shared hole still returns a certified refutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

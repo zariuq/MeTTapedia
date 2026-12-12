@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDenotationValueCodec
-import Algorithms.MeTTa.Simple.Parser
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDenotationValueCodec
+public import Algorithms.MeTTa.Simple.Parser
+public meta import Algorithms.MeTTa.Simple.Parser
 
 /-!
 # Independent whole-result denotation fixtures
@@ -13,6 +16,9 @@ The existing `decodeCandidate_physicalDenote` theorem connects every expected
 value to typed denotation. Finite native agreement is regression evidence,
 not an all-input source-execution correspondence theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,16 +34,16 @@ structure Specimen where
   document : Document
   authority : GrammarAuthority
 
-private def span (start stop : Nat) : SourceSpan := ⟨start, stop⟩
+def span (start stop : Nat) : SourceSpan := ⟨start, stop⟩
 
-private def alternative (elements : List Element) (start stop : Nat) : Alternative :=
+def alternative (elements : List Element) (start stop : Nat) : Alternative :=
   ⟨elements, span start stop⟩
 
-private def rule (name : String) (alternatives : List Alternative)
+def rule (name : String) (alternatives : List Alternative)
     (start stop : Nat) : Entry :=
   .rule name ⟨alternatives, span start stop⟩ (span start stop)
 
-private def authority : GrammarAuthority := ⟨"start", []⟩
+def authority : GrammarAuthority := ⟨"start", []⟩
 
 def literalSpecimen : Specimen :=
   { name := "literal"
@@ -107,7 +113,7 @@ theorem expected_has_typed_meaning (specimen : Specimen) :
       some (denote specimen.document specimen.authority) :=
   decodeCandidate_physicalDenote specimen.document specimen.authority
 
-private def prelude : String :=
+def prelude : String :=
   "(= (lean-bnf-test:denote (bnf-v1:grammar-input $document $authority))\n" ++
   "  (case (bnf:admit-grammar-input (bnf-v1:grammar-input $document $authority))\n" ++
   "    (((BNF:GrammarInputAdmitted $input)\n" ++
@@ -137,7 +143,7 @@ mutual
     | term :: terms => eraseEmptyConstructors term :: eraseEmptyConstructorArguments terms
 end
 
-private def caseVariable (index : Nat) : String := s!"$case{index}"
+def caseVariable (index : Nat) : String := s!"$case{index}"
 
 /-- Expected strings are deliberately not embedded in executable PeTTa
 source. They are compared as output data, independently of PeTTa's document

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

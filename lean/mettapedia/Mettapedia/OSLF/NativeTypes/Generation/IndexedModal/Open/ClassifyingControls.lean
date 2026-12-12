@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Classifying
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.LambdaEvents
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SharedChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Classifying
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.LambdaEvents
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SharedChecking
 
 /-!
 # Curried declaration formation and complete-classification controls
@@ -10,6 +12,9 @@ Its ambient focus header is formed by the full rank-sensitive classifying
 installation and checked using the existing certificate checker. The same
 well-formed declaration rejects a certificate for an unrelated context rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

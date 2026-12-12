@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementInterpretation
 
 /-!
 # Actual readouts for native predicates and refinements
@@ -8,6 +10,9 @@ refinement checks retain the supplied inhabitant and the actual predicate;
 a failing predicate is rejected. No local generated-rule soundness is
 assumed by these constructor calculations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Datalog.TypeInference
+module
+
+public import Mettapedia.Languages.Datalog.TypeInference
 
 /-! Static checking for structured source programs. This checks relation
 declarations, finite primitive values, clause typing and declared interfaces.
 Lexical recognition and packed-forest selection remain separate boundaries. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

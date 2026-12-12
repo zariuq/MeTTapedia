@@ -1,10 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Init.Data.Repr
 
 /-!
 # MM2 concrete syntax, generated ParserPack, and native types
@@ -19,6 +22,9 @@ expressions, empty expressions, and top-level occurrence order.  Compact MORK
 representation limits are checked later by the syntax-to-atom lowering rather
 than being duplicated as sixty-four grammar categories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,7 +42,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String))
     (syntaxPattern : List SyntaxItem := []) : GrammarRule := {
   label := label
@@ -46,8 +52,8 @@ private def ctor (label category : String)
   syntaxPattern := syntaxPattern
 }
 
-private def terminal (token : String) : SyntaxItem := .terminal token
-private def nonterminal (parameter : String) : SyntaxItem :=
+def terminal (token : String) : SyntaxItem := .terminal token
+def nonterminal (parameter : String) : SyntaxItem :=
   .nonTerminal parameter
 
 /-! ## Authored syntax GSLT -/
@@ -255,7 +261,7 @@ theorem compiled_derivation_iff_source_derivation
         mm2Syntax sort tokens tree :=
   compileRules_derivation_iff compile_mm2Syntax_exact sort tokens tree
 
-private def literalDefinitions : List Definition := [
+def literalDefinitions : List Definition := [
   { name := "mm2:literal-left-paren", body := .char 40 },
   { name := "mm2:literal-right-paren", body := .char 41 },
   { name := "mm2:literal-dollar", body := .char 36 },
@@ -264,7 +270,7 @@ private def literalDefinitions : List Definition := [
   { name := "mm2:literal-quotation", body := .char 34 },
   { name := "mm2:literal-reverse-solidus", body := .char 92 }]
 
-private def lexicalDefinitions : List Definition := [
+def lexicalDefinitions : List Definition := [
   { name := "mm2:lex-whitespace",
     body := .node "mm2:lex-whitespace" (.class "MM2WhitespaceClass") },
   { name := "mm2:lex-bare-head",
@@ -454,12 +460,12 @@ def programNativeType : langNativeType mm2Syntax "MM2Program" where
     checkHasType mm2Syntax WellSorted.FreeTypeContext.empty [] term
       (.base "MM2Program") = true
 
-private def emptyGap : Pattern := .apply "mm2:gap-empty" []
-private def emptyFinalGap : Pattern :=
+def emptyGap : Pattern := .apply "mm2:gap-empty" []
+def emptyFinalGap : Pattern :=
   .apply "mm2:final-gap-regular" [emptyGap]
-private def emptyProgram : Pattern :=
+def emptyProgram : Pattern :=
   .apply "mm2:program-empty" [emptyFinalGap]
-private def emptyAtomList : Pattern := .apply "mm2:atoms-empty" []
+def emptyAtomList : Pattern := .apply "mm2:atoms-empty" []
 
 theorem empty_program_inhabits_native_type :
     programNativeType.pred.1 emptyProgram := by
@@ -511,7 +517,7 @@ theorem dollar_mutation_changes_parser_pack :
       mm2ParserPackPlanOption := by
   decide +kernel
 
-private def duplicateLeftParenMutation : Presentation :=
+def duplicateLeftParenMutation : Presentation :=
   { mm2ScannerlessPresentation with
     definitions :=
       { name := "mm2:literal-left-paren", body := .char 91 } ::

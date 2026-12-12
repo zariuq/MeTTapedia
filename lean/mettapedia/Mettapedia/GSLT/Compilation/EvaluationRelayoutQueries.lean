@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrategyRelayout
-import Mettapedia.GSLT.Control.AuthoredFocusTransport
-import Mettapedia.GSLT.Control.StructuralEvaluationTransport
-import Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrategyRelayout
+public import Mettapedia.GSLT.Control.AuthoredFocusTransport
+public import Mettapedia.GSLT.Control.StructuralEvaluationTransport
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries
 
 /-! # Checking the transported strategy against both executable programs
 
@@ -10,6 +12,9 @@ demanded fields at every constructor. Transport of primitive guest
 contractions is a separate condition. Together these preserve and reflect
 every finite returning event word at the guest query's supplied budget.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout
 open Control.AuthoredEvaluation (Order Spec)
@@ -34,7 +39,7 @@ def slots (src dst : LanguageDef) : Layout.Slots Control.TermView.ofPattern := f
     let qs ← (parameters dst head).toOption
     return permutation (← inferFields ps qs))).getD (Equiv.refl Nat)
 
-private def heads (a : Code) := a.dataRows.map Order.head ++ a.orders.map Order.head
+def heads (a : Code) := a.dataRows.map Order.head ++ a.orders.map Order.head
 
 def FieldsAgree (e : Nat ≃ Nat) : Option (List Nat) → Option (List Nat) → Prop
   | none,none => True

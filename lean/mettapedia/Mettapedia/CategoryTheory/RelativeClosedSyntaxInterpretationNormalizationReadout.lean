@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Native calibration of independently interpreted object comparisons
@@ -8,6 +10,8 @@ object and inclusion values are independently read before the canonical
 limit comparison is identified. Generic equality transports also retain
 the complete comparison arrow, including the contravariant function input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

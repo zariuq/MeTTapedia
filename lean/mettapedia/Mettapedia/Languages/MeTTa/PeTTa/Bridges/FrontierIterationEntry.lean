@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationRegion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationRegion
 
 /-!
 # Checked authored entry for recursive frontier drivers
@@ -10,6 +12,8 @@ match the call, but mixed arities can affect source loading, so the conservative
 admission profile refuses them too. The phase has its own
 operational certificate, so the driver name alone admits no execution route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionFiring
-import Mettapedia.Logic.LP.Semantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionFiring
+public import Mettapedia.Logic.LP.Semantics
 
 /-!
 # Lifting superposition: ground instances, the order link, and the lifting lemma
@@ -47,6 +49,8 @@ Take a ground inference whose premises are the instances `Dθ`, `Cθ` of variabl
   terms that the knowledge already binds; it is admitted when some solution of the knowledge solves
   the told equation and the side condition holds at a most general unifier of the told terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

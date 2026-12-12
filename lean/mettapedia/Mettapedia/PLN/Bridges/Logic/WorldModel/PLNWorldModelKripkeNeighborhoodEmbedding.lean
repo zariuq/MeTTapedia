@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripke
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
-import Mettapedia.Logic.GovernanceReasoning.Core
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripke
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
+public import Mettapedia.Logic.GovernanceReasoning.Core
 
 /-!
 # Kripke-to-Neighborhood WM Embedding
@@ -14,6 +16,8 @@ It also exposes a governance-facing consequence theorem obtained from the
 Kripke proof-theoretic bridge (`provable implication -> multiset WM inequality`)
 and transported through the embedding.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodEmbedding
 

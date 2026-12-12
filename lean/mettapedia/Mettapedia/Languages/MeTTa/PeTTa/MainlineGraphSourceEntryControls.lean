@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolutionControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolutionControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolutionControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
 
 /-! Source partial construction, expansion, and scoped rollback. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

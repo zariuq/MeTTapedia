@@ -1,10 +1,15 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ClosedSelection
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ClosedSelection
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
 
 /-!
 Closing the singleton ask is exact. Discarding the untried values of
 the other ask changes the publication requested by a later selection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,14 +23,14 @@ open FiringSchedule (Publication)
 local notation "RTm" =>
   Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Tm
 
-private def pruned : Answers Nat RTm Expr Bindings :=
+def pruned : Answers Nat RTm Expr Bindings :=
   { service with list := fun query bindings => (service.list query bindings).take 1 }
 
-private def closed (answers : Answers Nat RTm Expr Bindings) :
+def closed (answers : Answers Nat RTm Expr Bindings) :
     Option (ClosedSelection matcher answers [rule] initial) :=
   prepare (P := [rule]) (EnteredAsks.compile matcher answers (fun _ => true) [rule] initial) 32 initial
 
-private def selected (grant : Publication Expr → Bool) : Option (List Expr) := do
+def selected (grant : Publication Expr → Bool) : Option (List Expr) := do
   let one ← closed pruned
   let written ← one.select 32 grant 0
   return written.made

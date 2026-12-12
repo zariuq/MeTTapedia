@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMatchPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
 
 /-!
 # From the occurrence ordinal to the published MATCH result
@@ -10,6 +12,9 @@ code does not depend on which bank is selected. Accepted bindings
 are published at the next level; rejected work keeps the original
 levels. A missing ordinal exits before starting the matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

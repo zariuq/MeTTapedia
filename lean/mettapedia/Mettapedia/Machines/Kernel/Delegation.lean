@@ -1,3 +1,5 @@
+module
+
 /-!
 # Delegated authority: confinement, its exact reach, and revocation
 
@@ -17,6 +19,8 @@ Results:
 - `revoke_removes_derived`, `revoke_keeps_unrelated`: revocation removes exactly the copies derived from
   the revoked capability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Chaitin's 1997 Lisp values and environments
 
@@ -8,13 +11,15 @@ In particular, atomic `car` and `cdr` return their argument, and `cons` onto
 a word or number returns its first argument. Only the word `false` is false.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Chaitin
 
 inductive SExpr where
   | symbol (name : String)
   | number (value : Nat)
   | list (values : List SExpr)
-deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.Chaitin.SExpr
 
 mutual
   def SExpr.decEq : (left right : SExpr) → Decidable (left = right)

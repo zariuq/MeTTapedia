@@ -1,7 +1,11 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
-import Mettapedia.InformationTheory.FiniteProbability
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
+public import Mettapedia.InformationTheory.FiniteProbability
 
 /-! # The canonical coupling of a state law and its observed law -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy
 

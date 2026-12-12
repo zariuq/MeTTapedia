@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Equations
-import Mettapedia.OSLF.NativeTypes.Modal.Comparison
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Equations
+public import Mettapedia.OSLF.NativeTypes.Modal.Comparison
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

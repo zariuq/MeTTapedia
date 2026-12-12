@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfClassification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfClassification
 
 /-!
 # The readers' half of coverage: the rows of the upper chain
@@ -13,6 +15,9 @@ flexible round and the dead-binder round (`deadRound_not_stuck_of_chainReads`).
 `FullReads` is `AllReads` or one of these rows, and **firing follows from eventual full reading**
 (`firing_of_fullReads`, `tower_dead_decided_of_fullReads`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

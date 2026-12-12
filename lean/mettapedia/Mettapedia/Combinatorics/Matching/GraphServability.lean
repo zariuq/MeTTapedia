@@ -1,4 +1,9 @@
-import Mettapedia.Combinatorics.Matching.GraphFactorization
+module
+
+import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mettapedia.Combinatorics.Matching.GraphFactorization
+
+@[expose] public section
 
 open SimpleGraph
 

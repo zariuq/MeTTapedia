@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Exact typing fibres of structural presentation coproducts
@@ -10,6 +12,8 @@ exactly the original typing fibre on either component image.  Combined with
 the checker's soundness and completeness theorem, this gives reflection as
 well as preservation for object-term typing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuralCoproductTyping
 
@@ -64,11 +68,9 @@ private theorem matchesParameterRepresentation?_map
   | abstractionNamed binderName bodyName type =>
       cases argument <;>
         simp [matchesParameterRepresentation?, mapTermParam, mapPattern]
-      case lambda binder body => cases binder <;> rfl
   | multiAbstractionNamed binderNames bodyName type =>
       cases argument <;>
         simp [matchesParameterRepresentation?, mapTermParam, mapPattern]
-      case multiLambda arity binders body => cases binders <;> rfl
 
 private theorem usesBareCollection?_map
     (symbols : LanguageDefSymbolMap) (rule : GrammarRule) :

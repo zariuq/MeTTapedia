@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceX86
-import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceX86
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
 
 /-! A test, a singleton ask, and a non-collapsible choice. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,10 +20,10 @@ open PackedOccurrences (Codes)
 open RegisterInstruction (Fields)
 open RegisterDispatch (Bank)
 
-private def matched (made points : List Word) : PointedMatch Word Unit :=
+def matched (made points : List Word) : PointedMatch Word Unit :=
   ⟨⟨(), [], [], [], made⟩, points⟩
 
-private def encode : PointedMatch Word Unit → Option Word
+def encode : PointedMatch Word Unit → Option Word
   | ⟨⟨(), [], [], [], made⟩, points⟩ =>
     if made = [] ∧ points = [] then some 20
     else if made = [11] ∧ points = [] then some 21
@@ -26,7 +31,7 @@ private def encode : PointedMatch Word Unit → Option Word
     else none
   | _ => none
 
-private def codec : Codes (PointedMatch Word Unit) where
+def codec : Codes (PointedMatch Word Unit) where
   encode := encode
   decode := fun word =>
     if word = 20 then some (matched [] [])
@@ -49,40 +54,40 @@ private def codec : Codes (PointedMatch Word Unit) where
         rfl
     · cases encoded
 
-private def single : Condition Nat Word := ⟨7, 1, []⟩
-private def double : Condition Nat Word := ⟨9, 2, []⟩
-private def service : Answers Nat Word Word Unit :=
+def single : Condition Nat Word := ⟨7, 1, []⟩
+def double : Condition Nat Word := ⟨9, 2, []⟩
+def service : Answers Nat Word Word Unit :=
   ⟨⟨fun _ _ value => value⟩, fun request _ => if request.name = 1 then [7] else [9, 9]⟩
 
-private def seed := matched [] []
-private def store : Derivation.Store Word := ⟨[], 0⟩
-private def code : RegisterCode Nat Word :=
+def seed := matched [] []
+def store : Derivation.Store Word := ⟨[], 0⟩
+def code : RegisterCode Nat Word :=
   [.test (.produce 11), .ask single, .ask double, .test (.produce 99)]
 
 theorem exact_choice :
     RegisterCode.execute (matcher Word) service store code seed =
-      .choice double [.test (.produce 99)] [9, 9] (matched [11] [7]) := rfl
+      .choice double [.test (.produce 99)] [9, 9] (matched [11] [7]) := by rfl
 
-private def fields : List Fields :=
+def fields : List Fields :=
   [⟨0, 1, 21, 20⟩, ⟨0, 1, 22, 21⟩, ⟨0, 2, 0, 22⟩]
 
 theorem compiler_keeps_all_three_operations :
     (compile (matcher Word) service store codec code seed).map (fun pack => pack.2.records) =
       some fields := by decide +kernel
 
-private def bank₀ : Bank := ⟨4096, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
-private def bank₁ : Bank := ⟨4128, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
-private def bank₂ : Bank := ⟨4160, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
+def bank₀ : Bank := ⟨4096, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
+def bank₁ : Bank := ⟨4128, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
+def bank₂ : Bank := ⟨4160, by decide, X86CanonicalSpan.area_low _ _ (by decide), by decide⟩
 
-private def banks := [bank₀, bank₁, bank₂]
-private def parts := banks.zip fields
+def banks := [bank₀, bank₁, bank₂]
+def parts := banks.zip fields
 
-private def memory (location : Nat) : Option Word :=
+def memory (location : Nat) : Option Word :=
   parts.findSome? fun (bank, row) =>
     (List.finRange 4).findSome? fun slot =>
       if location = WordFrameTransfer.address bank slot then some (RegisterDispatch.words row slot) else none
 
-private def machine (seedCode : Word) : WordExecution.State :=
+def machine (seedCode : Word) : WordExecution.State :=
   ⟨fun r => if r = 9 then seedCode else if r = 1 then 1 else 0,
     fun r => if r = RegisterDispatch.TIsa.operandRegion then ⟨4096, 96, .readOnly⟩ else ⟨0,0,.absent⟩,
     fun _ => 0, memory, 100, 0⟩
@@ -96,7 +101,7 @@ theorem resident_example : TIsa.Resident (machine 20) banks fields := by
     · intro slot
       fin_cases slot <;> rfl
 
-private def ran (seedCode : Word) : Option (Word × Word × Word) :=
+def ran (seedCode : Word) : Option (Word × Word × Word) :=
   match WordExecution.execute (machine seedCode) (TIsa.emit banks) with
   | .continuing after => some (after.registers 11, after.registers 9, after.registers 10)
   | .returned .. => none
@@ -107,7 +112,7 @@ theorem equal_answers_cannot_count_as_a_singleton : ran 20 ≠ some (1, 22, 0) :
 
 theorem refuses_a_stale_match_before_advancing : ran 19 = some (4, 19, 21) := by decide +kernel
 
-private def frameTransfer : WordFrameTransfer.Layout 4 :=
+def frameTransfer : WordFrameTransfer.Layout 4 :=
   ⟨bank₁, bank₂, Or.inl (by decide)⟩
 
 theorem a_non_choice_does_not_install_a_frame :
@@ -115,9 +120,9 @@ theorem a_non_choice_does_not_install_a_frame :
       .continuing ((machine 20).write 5 0) :=
   RegisterChoiceFrame.TIsa.non_choice_preserves_memory frameTransfer (machine 20) (by decide)
 
-private def exit : Nat := parts.length * X86.stageWidth
+def exit : Nat := parts.length * X86.stageWidth
 
-private def image : NativeImage.View :=
+def image : NativeImage.View :=
   NativeImage.View.ofArray (((X86.emit exit 0 parts) ++ [0x90]).map (BitVec.ofNat 8)).toArray
 
 theorem native_three_stage_image : X86.Placed image exit 0 parts :=

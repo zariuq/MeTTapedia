@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
 
 /-!
 # Conversion-checked worklists at dependent frames
@@ -14,6 +16,8 @@ pass preserves exactly the solutions in every future frame, including after
 typed substitution. This is the conversion and postponement part of a solver;
 it does not claim general pattern completeness or decide inhabitation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationEventPresheaf
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationEventPresheaf
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
 
 /-!+# Native dependent possibilities of permitted binding events
 
@@ -13,6 +15,9 @@ This construction is for small authored rule indices in the common small
 presheaf category. It does not erase the firing to transition support or
 construct a target certificate from a behavioral approximation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

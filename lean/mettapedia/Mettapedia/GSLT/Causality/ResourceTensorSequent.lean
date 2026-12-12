@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceLinearHorn
-import Mettapedia.Logic.LinearLogic.TensorHornEquivalence
+module
+
+public import Mettapedia.GSLT.Causality.ResourceLinearHorn
+public import Mettapedia.Logic.LinearLogic.TensorHornEquivalence
 
 /-!
 # Exact resource schedules and tensor-sequent proofs
@@ -10,6 +12,8 @@ rules. Arbitrary tensor/unit cut formulas preserve the same atomic boundary
 and transition-use list. A planning query which asks for only part of the
 final bag corresponds to a proof with an explicit residual tensor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

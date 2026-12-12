@@ -48,9 +48,13 @@ direction, and it fails: cost *is* invariant under structural congruence, since
 congruence is component equality. So the obstruction is exactly bisimilarity,
 not equivalence in general — which is the useful part.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
-import Mettapedia.GSLT.Core.ObservedBisimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Inertness
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
+public import Mettapedia.GSLT.Core.ObservedBisimulation
+
+@[expose] public section
 
 set_option autoImplicit false
 

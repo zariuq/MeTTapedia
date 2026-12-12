@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalParameterControls
-import Mettapedia.TypeTheory.NativeLocalPiEta
+module
+
+public import Mettapedia.TypeTheory.NativeLocalParameterControls
+public import Mettapedia.TypeTheory.NativeLocalPiEta
 
 /-!
 # Supplied witnesses in native local products and sums
@@ -9,6 +11,9 @@ selects zero or one, and the dependent body returns that supplied value
 in `Fin (n + 1)`. Application, pairing and substitution retain these
 witnesses in the native local model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

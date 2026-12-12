@@ -1,9 +1,21 @@
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Witnesses
-import Mettapedia.Languages.GF.HandCrafted.English.Syntax
-import Mettapedia.Languages.GF.HandCrafted.English.Nouns
-import Mettapedia.Languages.GF.HandCrafted.English.Verbs
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Witnesses
+public import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+public import Mettapedia.Languages.GF.HandCrafted.English.Nouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Verbs
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.GF.HandCrafted.English.Morphology
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Morphology
+public meta import Mettapedia.Languages.GF.WorldModelSemantics
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Witnesses
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Nouns
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Verbs
+public meta import Mettapedia.OSLF.Framework.TypeSynthesis
+
+@[expose] public section
 
 /-!
 # GF English Interface Contrast
@@ -161,3 +173,5 @@ theorem lf_consequence_distinct_witness :
   ⟨active_reduces_to_passive, active_clause_ne_passive_clause⟩
 
 end Mettapedia.Languages.GF.HandCrafted.English.InterfaceContrast
+
+end

@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixSwapCertificate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveTraceAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixSwapCertificate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveTraceAdmission
 
 /-! # Check the selected adjacent pair during a single prefix traversal
 Do not build the chronological prefix with repeated list appends and then
 interpret it again. Thread its entry state; stop immediately on refusal.
 The unvisited suffix is shared. Each new swap starts from the original
 entry state because it checks a different proposed order. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchange
 open JointRound

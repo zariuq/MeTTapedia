@@ -1,21 +1,61 @@
-import Mettapedia.Computability.StackMachineComposition
-import Mettapedia.Computability.StackMachinePortTime
-import Mettapedia.Computability.StackMachineCompositionReflection
-import Mettapedia.Computability.StackMachineOutputRelay
-import Mettapedia.Computability.StackMachineContextCall
-import Mettapedia.Computability.NaturalWordMachine
-import Mettapedia.Computability.FramedHeadCall
-import Mettapedia.Computability.FramedFieldAssembly
-import Mettapedia.Machines.FiniteStackWorker
-import Mettapedia.Machines.FiniteCompiledMachine
-import Mettapedia.Machines.ConditionalSourceMachine
-import Mettapedia.Machines.ICSourceCalls
-import Mettapedia.Machines.ICConditionalCalls
-import Mettapedia.Examples.Compression.PhysicalCheckControls
-import Mettapedia.Examples.Compression.PreparedSourceControls
-import Mettapedia.Examples.Compression.E2EntryControls
-import Mettapedia.Machines.HierarchicalSourceTime
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Computability.StackMachineComposition
+public import Mettapedia.Computability.StackMachinePortTime
+public import Mettapedia.Computability.StackMachineCompositionReflection
+public import Mettapedia.Computability.StackMachineOutputRelay
+public import Mettapedia.Computability.StackMachineContextCall
+public import Mettapedia.Computability.NaturalWordMachine
+public import Mettapedia.Computability.FramedHeadCall
+public import Mettapedia.Computability.FramedFieldAssembly
+public import Mettapedia.Machines.FiniteStackWorker
+public import Mettapedia.Machines.FiniteCompiledMachine
+public import Mettapedia.Machines.ConditionalSourceMachine
+public import Mettapedia.Machines.ICSourceCalls
+public import Mettapedia.Machines.ICConditionalCalls
+public import Mettapedia.Examples.Compression.PhysicalCheckControls
+public import Mettapedia.Examples.Compression.PreparedSourceControls
+public import Mettapedia.Examples.Compression.E2EntryControls
+public import Mettapedia.Machines.HierarchicalSourceTime
+public import Mettapedia.Logic.KernelFoundationManifest
+
+public meta import Mettapedia.Logic.KernelFoundationManifest
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json.Printer
+public meta import Lean.Elab.Command
+import all Mettapedia.Computability.StackMachineComposition
+import all Mettapedia.Computability.StackMachinePortTime
+import all Mettapedia.Computability.StackMachineCompositionReflection
+import all Mettapedia.Computability.StackMachineOutputRelay
+import all Mettapedia.Computability.StackMachineContextCall
+import all Mettapedia.Computability.FiniteSupportMachine
+import all Mettapedia.Machines.FiniteCompiledMachine
+import all Mettapedia.Machines.ConditionalSourceMachine
+import all Mettapedia.Computability.KolmogorovComplexity.NaturalWordEncoding
+import all Mettapedia.Computability.NaturalWordMachine
+import all Mettapedia.Computability.FramedHeadCall
+import all Mettapedia.Computability.FramedFieldAssembly
+import all Mettapedia.Machines.ICSourceCalls
+import all Mettapedia.Machines.ICConditionalCalls
+import all Mettapedia.Computability.StackMachineCompositionTail
+import all Mettapedia.Computability.WordDropLastMachine
+import all Mettapedia.Computability.NaturalWordDecodingMachine
+import all Mettapedia.Computability.FramedCompressionCheck
+import all Mettapedia.Machines.ICPhysicalCheck
+import all Mettapedia.Examples.Compression.PhysicalCheckControls
+import all Mettapedia.Computability.BinaryCountdownMachine
+import all Mettapedia.Machines.ICPreparedCheck
+import all Mettapedia.Machines.ICSourceClock
+import all Mettapedia.Machines.PreparedICSearch
+import all Mettapedia.Examples.Compression.PreparedSourceControls
+import all Mettapedia.Computability.E2PairMachine
+import all Mettapedia.Machines.ICEntryCheck
+import all Mettapedia.Examples.Compression.E2EntryControls
+import all Mettapedia.Machines.FiniteStackWorker
+import all Mettapedia.Machines.HierarchicalSourceTime
+import all Mettapedia.Logic.KernelFoundationManifest
+
+public section
 
 /-!
 # Original-time, physical-port and retained-worker controls

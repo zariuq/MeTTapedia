@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Evaluator
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Evaluator
 
 /-!
 # What the evaluator's matches are
@@ -8,6 +10,8 @@ occurrences for the take premises, one for the read premises, each premise accep
 (`attemptAll`), followed by the determinate goals (`applyAll`). The shapes of a match follow:
 lengths, distinct takes, reads apart from takes, and occurrences drawn from the store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

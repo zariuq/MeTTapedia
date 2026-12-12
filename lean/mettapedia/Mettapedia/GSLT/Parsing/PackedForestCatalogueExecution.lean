@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.PackedForestCatalogue
+module
+
+public import Mettapedia.GSLT.Parsing.PackedForestCatalogue
 
 /-! Snapshot rounds of the existing selected-family extraction operation.
 Only a checked fixed point is published as complete. A round budget alone
 has no authority to discard later or cyclic unfoldings. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

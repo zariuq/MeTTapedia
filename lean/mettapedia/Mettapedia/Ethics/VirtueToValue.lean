@@ -1,5 +1,10 @@
-import Mettapedia.Ethics.Core
-import Mettapedia.Ethics.Theory
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Ethics.Core
+public import Mettapedia.Ethics.Theory
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,7 +17,8 @@ inductive VirtueAspect : Type
   | Virtuous
   | Vicious
   | Neutral
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Ethics.VirtueAspect
 
 def virtueAspectToMoralValue : VirtueAspect → MoralValueAttribute
   | .Virtuous => .MorallyGood

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Cwf
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ErasureBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Cwf
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ErasureBoundary
 
 /-!
 # Beta conversion of the intrinsic simple fragment
@@ -12,6 +14,8 @@ and every extensional function interpretation respects it.
 This constructs a conversion quotient without changing either raw calculus.
 No eta equation or reflection theorem is assumed.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

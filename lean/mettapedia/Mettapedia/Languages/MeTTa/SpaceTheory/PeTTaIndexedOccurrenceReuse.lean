@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaMemoReadRevision
+module
+
+public import Mettapedia.GSLT.Memo.IndexedOccurrenceReuse
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaMemoReadRevision
 
 /-!
 # A bound-column receipt for a ground edge relation
@@ -9,6 +11,9 @@ body may read other spaces: their existing validity requirements, and those
 of the expression naming the space, are not discharged by the edge receipt.
 The query uses the ground-valued `Eval` matcher, not open unification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaIndexedOccurrenceReuse
@@ -41,7 +46,7 @@ private theorem rejected (caller : Subst) (key name : String) (row : List String
     rw [edgePattern, encodeRow, matchValue_expression_of_not_cons _ _ _ (by simp)]
     simp [matchValue.matchValues, matchValue_literal (Literal.symbol _), ne]
 
-private def control (caller : Subst) (key name : String) (body : Atom)
+def control (caller : Subst) (key name : String) (body : Atom)
     (v : Nat × Tuple String) : Option Control :=
   (matchValue caller (edgePattern key name) (encodeRow v.2)).map (.evaluate · body)
 
@@ -100,9 +105,9 @@ theorem retained_returns_after_edits {p : Program} {caller : Subst} {space body 
 #print axioms selected_bodies
 #print axioms retained_returns_after_edits
 
-private def edges : State String := run initial [.put ["a","b"],.put ["a","b"]]
-private def lookupA : Atom := .expression [.symbol "match", .symbol "&self", edgePattern "a" "v", .var "v"]
-private def published (s : State String) : Option (List Atom) :=
+def edges : State String := run initial [.put ["a","b"],.put ["a","b"]]
+def lookupA : Atom := .expression [.symbol "match", .symbol "&self", edgePattern "a" "v", .var "v"]
+def published (s : State String) : Option (List Atom) :=
   let state := NamedSpaces.Store.new (allRows s) []
   PeTTaMemoReadRevision.retain? 8
     (Bridges.ReadOnlyQueryExtraction.prepare 12 {equations := [], declarations := []} [] state lookupA)

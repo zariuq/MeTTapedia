@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformComplete
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformComplete
 
 /-!
 # Driving a program of rules: one run of the step, to a quiescent configuration
@@ -26,6 +28,8 @@ Examples: `Controls.drive_pToQ` (the driver turns every `(p x)` into `(q x)` and
 idle store) and `Controls.no_fuel_not_idle` (with no fuel the store is returned as it is,
 and it is not idle: stopping is not halting).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

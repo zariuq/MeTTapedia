@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Algorithm
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Algorithm
 
 /-!
 # Executable reduction with reconstructed paths
@@ -9,6 +11,8 @@ the contextual traversal itself. `normalize` consumes finite fuel and returns
 the reconstructed reduction path. No typing or normalization evidence is an
 execution input, and fuel exhaustion does not refute normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

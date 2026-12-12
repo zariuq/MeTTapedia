@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCategoryComparison
-import Mettapedia.CategoryTheory.IndexedArrowReceiptPresheaf
-import Mettapedia.TypeTheory.PresheafNativeManufacture
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalCategoryComparison
+public import Mettapedia.CategoryTheory.IndexedArrowReceiptPresheaf
+public import Mettapedia.TypeTheory.PresheafNativeManufacture
 
 /-!
 # Native receipts for the complete generated operational compiler
@@ -11,6 +13,9 @@ finite-limit and closed compiler. Its native edge and dependent display
 readouts recover the independently constructed communication and active
 firings, including their authored source and target arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

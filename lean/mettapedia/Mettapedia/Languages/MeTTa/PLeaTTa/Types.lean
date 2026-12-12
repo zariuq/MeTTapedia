@@ -12,8 +12,12 @@ are the shared syntactic types: compiled goals, clauses, programs.
 See PETTA-LP.md for the informal statement of the compile equations and the
 machine; this tree is the formal one.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

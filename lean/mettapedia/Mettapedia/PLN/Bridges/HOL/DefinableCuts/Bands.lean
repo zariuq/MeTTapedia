@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Counting
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Counting
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 

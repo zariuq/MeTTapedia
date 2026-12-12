@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaGroundedDispatchConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalInstructionConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeServiceConformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaGroundedDispatchConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalInstructionConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeServiceConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -1422,3 +1426,5 @@ theorem symbol_not_runtime_expression
   · cases diagnostic
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+
+end

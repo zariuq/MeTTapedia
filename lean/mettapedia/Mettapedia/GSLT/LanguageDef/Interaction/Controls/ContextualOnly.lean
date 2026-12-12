@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
 
 /-!
 # A contact with no base rule
@@ -14,6 +16,9 @@ reduction at all.
 This is what the words "base rewrite" add to the definition of an interactive
 theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

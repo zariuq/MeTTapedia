@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedInputs
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLRetainedInputs
 
 /-!
 # Binder-changing plans retain their actual child environments
@@ -8,6 +10,9 @@ goal and scope size. The retained compiler inputs, leaf terms, and assembled
 outputs differ. The plans reuse the original introduction refinements and the
 native abstraction actions, with no recursive compilation of retained leaves.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Semantics
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Semantics
 
 /-!
 # The evaluator against the step theory
@@ -22,6 +24,8 @@ present, each labelled by its value. A firing of the evaluator is a firing of
   `GroundStep`, ending in a store with no step when it is quiescent.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.Derivation
@@ -36,7 +40,7 @@ universe u s v w
 variable {T : Type u} {S : Type s} {V : Type v} {B : Type w}
 
 /-- The program of a list of rules. -/
-def programOf (P : List (Rule T)) : RuleSyntax.Program (Terms T) := {r | r ∈ P}
+def programOf (P : List (Rule T)) : RuleSyntax.Program (Terms T) := RuleSyntax.Program.ofList P
 
 namespace Store
 
@@ -135,7 +139,7 @@ omit [DecidableEq V] [Inhabited T] in
 /-- **An evaluator firing as a firing of the step theory**: the rule, the identity opening, the
 taken and read occurrences, the made identities and the seen sets. -/
 def stepFiring (A : SubstitutionAction T S) (P : List (Rule T)) (r : Rule T)
-    (member : r ∈ programOf P) (m : Match V B) (ids : List ℕ) : StepFiring A P :=
+    (member : (programOf P).Occurrences r) (m : Match V B) (ids : List ℕ) : StepFiring A P :=
   ⟨r, member, PUnit.unit, A.identity, ⟨m.taken, m.read, ids⟩, m.seen⟩
 
 /-- **The store a state reads as**: distinct identities, the state's present ones, and every
@@ -590,11 +594,12 @@ made identities, and its result reads as the published store. -/
 theorem Semantics.admits_stepFiring (P : List (Rule T)) (s : Store V) (wf : s.Distinct)
     (r : Rule T) (m : Match V B) (found : (r, m) ∈ firings M P s) (ids : List ℕ)
     (idsNodup : ids.Nodup) (idsFresh : ∀ o ∈ ids, o ∉ s.ids) (idsLength : ids.length = m.made.length) :
-    ∃ member : r ∈ programOf P,
+    ∃ member : (programOf P).Occurrences r,
       (stepFiring A P r member m ids).Admits (frames A) (Sem.state s) ∧
       Sem.ReadsAs ((stepFiring A P r member m ids).result (frames A) (Sem.state s))
         (publishWith s m ids) := by
-  obtain ⟨inP, solved⟩ := (mem_firings P s r m).mp found
+  obtain ⟨listed, solved⟩ := (mem_firings P s r m).mp found
+  obtain ⟨inP⟩ := RuleSyntax.Program.exists_occurrence_ofList listed
   obtain ⟨xs, ys, m₁, m₂, xsIn, ysIn, takes, reads, dets⟩ := (mem_solve_goals s r m).mp solved
   obtain ⟨takenEq, readEq₁, _, _, nodup₁, _⟩ := attemptAll_take r.body.take _ m₁ xs takes
   obtain ⟨readEq₂, takenEq₂, seenEq₂, madeEq₂, apart₂⟩ := attemptAll_read r.body.read m₁ m₂ ys reads
@@ -812,7 +817,7 @@ theorem Semantics.firing_of_admits (P : List (Rule T)) (s : Store V) (wf : s.Dis
   have dets : applyAll M s (determinates f.rule) m₂ = some m :=
     (applyAll_determinates_iff s f.rule m₂ m).mpr ⟨tellsAgree, checksPass, cs, ws, csRel, wsRel, rfl⟩
   have found : (f.rule, m) ∈ firings M P s :=
-    (mem_firings P s f.rule m).mpr ⟨f.member, (mem_solve_goals s f.rule m).mpr
+    (mem_firings P s f.rule m).mpr ⟨RuleSyntax.Program.mem_ofList.mp f.member, (mem_solve_goals s f.rule m).mpr
       ⟨xs, ys, m₁, m₂, xsIn, ysIn, takes, reads, dets⟩⟩
   have mTaken : m.taken = f.selection.taken := by
     change m₂.taken = _
@@ -895,7 +900,7 @@ theorem Semantics.groundStep_iff (P : List (Rule T)) (s s' : Store V) (wf : s.Di
   constructor
   · rintro ⟨f, admitted, reads⟩
     obtain ⟨m, found, _, _, _, madeLength, reads'⟩ :=
-      Sem.firing_of_admits P s wf f admitted (ranged f.rule f.member)
+      Sem.firing_of_admits P s wf f admitted (ranged f.rule (RuleSyntax.Program.mem_ofList.mp f.member))
     refine ⟨(f.rule, m), found, f.selection.made, admitted.1.2.2.1, ?_, madeLength.symm, ?_⟩
     · intro o member present
       exact Finset.disjoint_left.mp admitted.2.1.fresh (by simpa [Selection.commit] using member)

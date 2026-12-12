@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.SharedPortEvaluation
-import Mettapedia.GSLT.Compilation.EvaluationLookupTrace
+module
+
+public import Mettapedia.GSLT.Compilation.SharedPortEvaluation
+public import Mettapedia.GSLT.Compilation.EvaluationLookupTrace
 
 /-! # Restoring a shared evaluator entry after a provider change
 
 A receipt owns the ordered answers that its queries read. Reuse compares
 those answers with the live provider and checks the value currently at the
 requested handle. The former provider is needed only in the proof. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

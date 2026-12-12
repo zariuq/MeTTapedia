@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
+
+@[expose] public section
 
 /-!
 # A raw HE type cycle reached from an empty call frame
@@ -37,11 +41,11 @@ def call : Atom := .expression [.symbol "weave", .symbol "a", .symbol "b"]
 def decl (subject : String) (type : Atom) : Atom := .expression [.symbol ":", .symbol subject, type]
 def space : Space := Space.ofList [decl "weave" arrow, decl "a" firstType, decl "b" secondType]
 
-private def record (x y privateName : String) (value : Atom) : Bindings :=
+def record (x y privateName : String) (value : Atom) : Bindings :=
   (Bindings.empty.assign x value).addEquality y privateName
 
 def firstRecord : Bindings := record "x" "y" "u" (unary "F" (.var "u"))
-private def secondMatch : Bindings := record "y" "x" "v" (unary "G" (.var "v"))
+def secondMatch : Bindings := record "y" "x" "v" (unary "G" (.var "v"))
 def cyclic : Bindings := (firstRecord.assign "y" (unary "G" (.var "v"))).addEquality "x" "v"
 
 private theorem pair_source (x y privateName tag : String)
@@ -240,11 +244,11 @@ theorem first_success_schedules_the_raw_frame (dispatch : GroundedDispatch) (suf
       13 (arrow :: suffix) live policy [cyclic] selected, functionType, range]; rfl)
   · rfl
 
-private def readSite : Value := .expression .held
+def readSite : Value := .expression .held
   [.symbol "P", .var "x", .var "live", .expression .held [.symbol "Untouched"]]
-private def readResult : Value := .expression .active
+def readResult : Value := .expression .active
   [.symbol "P", .var "x", .symbol "Known", .expression .held [.symbol "Untouched"]]
-private def readGraph (record : Bindings) : RawBindingReadout.Graph :=
+def readGraph (record : Bindings) : RawBindingReadout.Graph :=
   RawBindingReadout.ofRecord (record.assign "live" (.symbol "Known"))
 
 /-- The word that the raw checker actually returned can drive a marked
@@ -263,9 +267,9 @@ theorem checked_witness_drives_the_local_marked_read :
     RawBindingReadout.materialize (readGraph record) readSite))) (checked depth enough)
   simpa only [Option.map_map, Function.comp_def, Option.map_some, List.map_cons, List.map_nil, computed] using observed
 
-private def xPayload : Value := .ofAtom (unary "F" (.var "u"))
-private def yPayload : Value := .ofAtom (unary "G" (.var "v"))
-private def escapingFrame : RawBindingScopeExit.Frame :=
+def xPayload : Value := .ofAtom (unary "F" (.var "u"))
+def yPayload : Value := .ofAtom (unary "G" (.var "v"))
+def escapingFrame : RawBindingScopeExit.Frame :=
   [⟨["x", "v"], "x", some xPayload⟩, ⟨["y", "u"], "y", some yPayload⟩]
 
 private theorem scope_has_the_same_reads (name : String) :
@@ -293,13 +297,13 @@ private theorem scope_has_the_same_reads (name : String) :
   have bv : (name == "v") = false := beq_eq_false_iff_ne.mpr hv
   simp only [List.lookup, bx, by', bu, bv]
 
-private def parentVisibility (name : String) : Bool := name == "x"
-private def scopeOrder : RawBindingScopeExit.Schedule :=
+def parentVisibility (name : String) : Bool := name == "x"
+def scopeOrder : RawBindingScopeExit.Schedule :=
   let names := ["x", "v", "y", "u"]
   ⟨names, [⟨"v", names⟩, ⟨"y", names⟩, ⟨"u", names⟩]⟩
-private def submitted : Value := .expression .held [.symbol "Return", .var "x", .var "y"]
-private def scopedValue : Value := .ofAtom (unary "F" (unary "G" (.var "v")))
-private def parentFrame : RawBindingScopeExit.Frame := [⟨["x"], "x", some scopedValue⟩]
+def submitted : Value := .expression .held [.symbol "Return", .var "x", .var "y"]
+def scopedValue : Value := .ofAtom (unary "F" (unary "G" (.var "v")))
+def parentFrame : RawBindingScopeExit.Frame := [⟨["x"], "x", some scopedValue⟩]
 
 /-- A scope exit on the reached constraint graph can break the cycle
 without materializing every local occurrence in the returned value. The
@@ -331,3 +335,5 @@ theorem the_reached_cycle_can_break_at_a_parent_boundary :
 #print axioms the_reached_cycle_can_break_at_a_parent_boundary
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeCycle
+
+end

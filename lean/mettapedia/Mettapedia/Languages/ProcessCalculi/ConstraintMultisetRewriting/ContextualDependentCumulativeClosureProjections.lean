@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureSpine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureSpine
 
 /-!
 # Closure of the cumulative round: projection spines, and committed searches in general
@@ -13,6 +15,9 @@ spine is a projection of a normal Miller spine (`MarkedReduct.of_project`), so t
 (`projUnder_reducts`); they are stratified as the arguments of `x` are (`projUnder_internal`). So the decomposition
 keeps the permuted class (`decomposeProjections_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

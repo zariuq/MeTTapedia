@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSupport
 
 /-!
 # The rank of the Miller solver, and what re-reading keeps
@@ -17,6 +19,9 @@ Miller side or a rigid local, given that the answer's own re-reading of a side o
 three answers of the solver have this shape: a projection gives a rigid local (`project_shape`); `F x_σ` gives a
 Miller side of `F` (`solve_shape`); `X' x_K` gives a Miller side of the re-declared `X` (`prune_shape`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

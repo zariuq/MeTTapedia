@@ -1,8 +1,10 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Nat.Pairing
-import Mathlib.Order.Basic
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Nat.Pairing
+public import Mathlib.Order.Basic
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Computable canonical representatives for pure rho terms
@@ -20,6 +22,8 @@ is not used to justify equality here.
 Hash-set behavior is intentionally absent: set accumulation belongs to the
 Lean-only extended-rho layer, not the pure calculus.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
 

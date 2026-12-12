@@ -1,9 +1,20 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBaseComponents
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentCheckpoints
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBaseComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBaseComponents
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeAlignmentComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Retained Vector-tree cons method
 
@@ -12,6 +23,9 @@ abstractions and dependent pair retain formation, component replay and each
 alignment gate. The retained method code is the original producer result,
 with an independent replay proof. The complete branch bundle remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

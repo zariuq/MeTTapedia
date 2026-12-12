@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredScopedInterpretationMaps
-import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredScopedInterpretationMaps
+public import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
 
 /-!
 # Operational models of authored binding, equations, and conditional rules
@@ -13,6 +15,8 @@ required of an ordinary model morphism.
 This is the semantic model category. Its free classifier and comparison with
 structured functors require separate construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

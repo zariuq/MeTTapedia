@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeSourceValues
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSourceValues
 
 /-!
 # Unchanged source context equations in the observer extension
@@ -9,6 +11,8 @@ auxiliary observer frame and erases its siblings. This erasure reflects
 source-image equations; it is not claimed to preserve arbitrary extended
 closed-value filling. Actual source filling and composition are preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

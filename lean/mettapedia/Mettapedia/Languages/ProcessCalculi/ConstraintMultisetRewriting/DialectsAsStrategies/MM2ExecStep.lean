@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LanguageOnTheStep
-import Mettapedia.Machines.ProgressObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LanguageOnTheStep
+public import Mettapedia.Machines.ProgressObservation
 
 /-!
 # The effect of MM2's exec is a firing of the step; byte-least is a scheduler; MM2.1 staging is productive
@@ -67,6 +69,9 @@ staged programs as rank. Productivity is not fairness: nothing here says which e
 * `Controls.restaging_not_productive`: if compiling a program could stage it again, staging alone
   runs forever: productivity needs the rank.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

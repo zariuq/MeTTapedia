@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Maude.ConditionalMaxTermination
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxTermination
 
 /-! The result contract for closed Nat observations. A settled source
 normalization returns exactly the independent value observation; a pending
 prefix is not required to have returned it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

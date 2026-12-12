@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSpatialAffinePressureGaugeRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSpatialAffinePressureGaugeRigidity
 
 /-!
 # Spatial-Affine Pressure Gauge Rigidity Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSpatialAffinePressureGa
 Focused regression checks for the spatial-affine specialization of exact-surface
 pressure-gauge rigidity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

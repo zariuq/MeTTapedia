@@ -1,13 +1,17 @@
-import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice01
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice02
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice03
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice04
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice05
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice06
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice07
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice08
-import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice09
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice01
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice02
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice03
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice04
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice05
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice06
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice07
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice08
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceSlice09
+
+@[expose] public section
 
 /-!
 # Full Source-Bound Soundness Capstone for `MegalodonKernel.module`

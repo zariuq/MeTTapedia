@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
 
 /-!
 # Static data terms for the source plain-list-head case
@@ -8,6 +10,8 @@ uninterpreted. A variable in head position needs runtime dispatch instead.
 These rules justify the compiler's static region; they do not define the
 source language or complete the general data-term evaluation relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

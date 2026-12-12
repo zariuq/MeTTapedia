@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBraidKnowledge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBraidKnowledge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeDiamond
 
 /-!
 # Actual strengthened triple cells and their execution braids
@@ -10,6 +12,8 @@ the actual strengthened pair-result equality, so the new schedules use the
 same native residual construction as the original cell. The complete braid
 theorem then applies to this newly constructed cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

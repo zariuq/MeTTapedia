@@ -1,9 +1,23 @@
-import Mettapedia.Languages.Datalog.IRCodec
-import Mettapedia.Languages.Datalog.ProgramStaticControls
+module
+
+public import Mettapedia.Languages.Datalog.IRCodec
+public import Mettapedia.Languages.Datalog.ProgramStaticControls
+-- Evaluating the codec controls needs the upstream integer parsing and printing bodies.
+import all Init.Data.String.Search
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
+import all Init.Data.String.Slice
+import all Init.Data.Iterators.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Iterate
+import all Init.WFExtrinsicFix
 
 /-! Direct IR controls exercise the real static acceptance programs without
 importing their source grammar. Payload-node counts exclude string byte length
 and runtime allocator costs. The MeTTa execution correspondence is separate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

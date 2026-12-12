@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
-import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
+public import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
 
 /-!
 # Licensed conditional execution below an authored binder
@@ -9,6 +11,9 @@ its `Name` binder before the original ambient context. The conditional query
 projects only its independent guard; the captured cell retains its own binder
 dependency. The returned target is plugged into the original outer binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

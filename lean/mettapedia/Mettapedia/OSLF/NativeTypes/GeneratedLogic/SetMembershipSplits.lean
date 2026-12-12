@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
 
 /-!
 # Deciding splits of hereditarily finite sets
@@ -17,6 +19,9 @@ each presented by a sublist of a term's members, so a native type with splits lo
   language.
 - **The front door uses it as a certified decider** (`setDecider`, through `askWith`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeClassifying
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredBindingNativeModel
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalQualification
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralMeaning
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceQualification
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeClassifying
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredBindingNativeModel
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalQualification
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralMeaning
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceQualification
 
 /-!
 # Independent native meanings for authored cube enrichment
@@ -12,6 +14,9 @@ families and free cube codes inhabit one concrete presheaf model. The generated
 contextual grammar maps to that model through its earned interpretation.
 Operational schema instances must construct the event diagram independently.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

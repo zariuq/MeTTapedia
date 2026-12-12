@@ -1,6 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RunsTells
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.RunsTells
+import all Mettapedia.Languages.MeTTa.PeTTa.RunsTells
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.MeTTa.PeTTa.LibTransformAdmission
+import all Mettapedia.Languages.MeTTa.PeTTa.RunsChained
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingDecides
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
 /-!
 # Every read and take is decided
 
@@ -26,6 +41,9 @@ twice, read by a pattern that binds it to a deep term).
 Negative example: `Controls.cyclic_reader_scan_fails` (a reader whose bindings are not
 idempotent: the scan of one row does not complete, so the hypothesis is used).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -90,13 +108,13 @@ theorem scanCall_completes {O : Type} (label : O → Atom) (bindings : Subst) (h
               scanCall_completes label bindings head values idempotent (use + 1) rest
             have decides := Unifying.unifyArguments_decides bindings
               (equation.arguments.map (Unifying.rename use)) values idempotent
-            simp only [selected, if_true, scanned, Option.bind_eq_bind, Option.bind_some]
+            simp only [selected, ite_true, scanned, Option.bind_eq_bind, Option.bind_some]
             cases outcome : Unifying.unifyArguments bindings
                 (equation.arguments.map (Unifying.rename use)) values with
             | ok bound => exact ⟨_, rfl⟩
             | clash => exact ⟨_, rfl⟩
             | exhausted => exact absurd outcome decides
-          · simp only [selected, Bool.false_eq_true, if_false]
+          · simp only [selected, Bool.false_eq_true, ite_false]
             exact scanCall_completes label bindings head values idempotent use rest
 
 /-- **A `match` reads exactly the admissible occurrences.** Its scan completes, and the

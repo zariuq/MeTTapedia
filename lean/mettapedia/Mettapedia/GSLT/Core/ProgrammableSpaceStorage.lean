@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ProgrammableSpace
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpace
 
 /-!
 # Storage representations for declared programmable spaces
@@ -11,6 +13,8 @@ cannot implement this occurrence contract, since it identifies duplicates.
 The lifting below concerns this mathematical representation boundary. It is
 not a correctness theorem about a runtime allocator or its publication code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

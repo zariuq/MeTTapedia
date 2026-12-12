@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
-import Mettapedia.GSLT.LanguageDef.RegexSelectionAccumulator
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionAccumulator
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Executing the authored tail-threaded regex emitter
@@ -269,3 +274,5 @@ theorem authored_accumulator_cannot_reverse_choice :
 
 end Controls
 end Mettapedia.GSLT.LanguageDef.RegexSelection.AccumulatorExecution
+
+end

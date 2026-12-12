@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Calls
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Calls
 
 /-!
 # The call that asks once: a permit made with the rule's rows
@@ -47,6 +49,9 @@ Hypotheses and their reasons: the trigger's unknowns include the arguments' (`bo
 row, so the question must be a function of that row); the rule's rows are never rows of the call's own
 (`unseen`); the three head symbols are apart (`Apart`). Instances and controls are in `PermitCallInstances`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

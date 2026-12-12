@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBetaEnvelope
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBetaEnvelope
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
 
 /-!
 # Every supplied binary compiler firing reads back to a source beta event
@@ -11,6 +13,9 @@ independently authored beta site. Opening the existing scope preserves the
 actual selected communication arity and the supplied endpoint. The physical
 call boundary then identifies that endpoint with the compiled source successor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

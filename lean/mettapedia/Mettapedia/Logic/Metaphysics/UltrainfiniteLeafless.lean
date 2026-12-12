@@ -1,6 +1,8 @@
-import Mathlib.Data.Countable.Basic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalTrees
-import Mettapedia.Logic.Metaphysics.UltrainfiniteLawvere
+module
+
+public import Mathlib.Basic.Countable.Basic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalTrees
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteLawvere
 
 /-!
 # Plurality needs labels: the leafless trees
@@ -29,6 +31,8 @@ among leafless wholes comes from labels, never from leaves.
 The trees are functions from paths to labels; paths are finite lists, which is the presentation.
 The statement "no finite part" is about the tree: no leaf, no finite support, no finite subtree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,9 +115,9 @@ theorem Graph.exists_label_of_unfold {N : Type*} (G : Graph σ N) (p : List ℕ)
     intro k h found
     have step : G.unfoldAt (i :: q) k = some h := found
     by_cases inside : i < (G.label k).arity
-    · rw [Graph.unfoldAt, if_pos inside] at step
+    · rw [Graph.unfoldAt, ite_eq_left inside] at step
       exact ih _ step
-    · rw [Graph.unfoldAt, if_neg inside] at step
+    · rw [Graph.unfoldAt, ite_eq_right inside] at step
       cases step
 
 /-- The graph on depths: node `n` is labelled `c n` and all its children are `n + 1`. -/
@@ -138,7 +142,7 @@ theorem streamGraph_unfold_replicate {c : ℕ → σ.functionSymbols}
   | succ n ih =>
     intro k
     have step : (streamGraph c).unfoldAt (0 :: List.replicate n 0) k =
-        (streamGraph c).unfoldAt (List.replicate n 0) (k + 1) := if_pos (pos k)
+        (streamGraph c).unfoldAt (List.replicate n 0) (k + 1) := ite_eq_left (pos k)
     show (streamGraph c).unfoldAt (0 :: List.replicate n 0) k = _
     rw [step, show k + (n + 1) = k + 1 + n by omega]
     exact ih (k + 1)
@@ -163,14 +167,14 @@ theorem streamGraph_unfold_congr {c c' : ℕ → σ.functionSymbols} (p : List �
     by_cases inside : i < σ.functionArity (c k)
     · have inside' : i < σ.functionArity (c' k') := root ▸ inside
       have left : (streamGraph c).unfoldAt (i :: q) k = (streamGraph c).unfoldAt q (k + 1) :=
-        if_pos inside
+        ite_eq_left inside
       have right : (streamGraph c').unfoldAt (i :: q) k' = (streamGraph c').unfoldAt q (k' + 1) :=
-        if_pos inside'
+        ite_eq_left inside'
       rw [left, right]
       exact ih _ _ rest
     · have inside' : ¬ i < σ.functionArity (c' k') := root ▸ inside
-      have left : (streamGraph c).unfoldAt (i :: q) k = none := if_neg inside
-      have right : (streamGraph c').unfoldAt (i :: q) k' = none := if_neg inside'
+      have left : (streamGraph c).unfoldAt (i :: q) k = none := ite_eq_right inside
+      have right : (streamGraph c').unfoldAt (i :: q) k' = none := ite_eq_right inside'
       rw [left, right]
 
 /-! ## Two symbols: uncountably many leafless trees -/
@@ -270,7 +274,7 @@ theorem exists_decode_eq {t : Raw σ} (l : Leafless t) (r : IsRational t) : ∃ 
       node (.fn (sym (e.symm k))) fun i => (e.symm ((codeGraph d).edge k i)).1
     rw [hsym]
     refine node_congr fun i inside => ?_
-    have edge : (codeGraph d).edge k i = e ((subtreeGraph l.1).edge (e.symm k) i) := dif_pos inside
+    have edge : (codeGraph d).edge k i = e ((subtreeGraph l.1).edge (e.symm k) i) := dite_eq_left inside
     rw [edge, Equiv.symm_apply_apply, subtreeGraph_unfold]
   refine ⟨⟨_, d, e ⟨t, [], l.1.root, rfl⟩⟩, ?_⟩
   have at_root := (codeGraph d).solves_unique solves (e ⟨t, [], l.1.root, rfl⟩)

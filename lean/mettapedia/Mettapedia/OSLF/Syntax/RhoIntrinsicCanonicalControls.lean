@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicSealedCanonical
-import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicSealedCanonical
+public import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
 
 /-!
 # Controls for the complete canonical comparison and sealing admission
@@ -11,6 +13,9 @@ a surviving quoted output using the surrounding binder has no sealed
 representative. A malformed name bag also exposes why sorted admission is
 required for the raw canonical-readback comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

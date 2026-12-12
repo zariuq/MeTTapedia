@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.ContextualBetaEtaClosure
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualConversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.ContextualBetaEtaClosure
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualConversion
 
 /-!
 # Runtime LF correspondence for the first-order contextual source
@@ -17,6 +19,9 @@ source-neutral inference checker.  This binds the semantic context operation
 to the actual validated calculus definition without defining either side in terms of
 the other.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFFirstOrderContextualCorrespondence
 
@@ -595,9 +600,9 @@ theorem plugRawProof_accepts
 
 /-! ## Positive and negative boundaries -/
 
-private def runtimeType : Term := .srt .type
-private def runtimeIdentity : Term := .lam runtimeType (.var 0)
-private def nestedContext : LFContextualBetaEta.Context :=
+def runtimeType : Term := .srt .type
+protected def runtimeIdentity : Term := .lam runtimeType (.var 0)
+def nestedContext : LFContextualBetaEta.Context :=
   .piBody runtimeType (.lamBody runtimeType .hole)
 
 theorem nested_context_proof_accepts :
@@ -612,11 +617,11 @@ theorem changed_inner_rejects :
     checked.checkRaw
       (plugs (encodeContext nestedContext) (encodeTerm runtimeType)
         (encodeTerm (nestedContext.plug runtimeType)))
-      (plugRawProof nestedContext runtimeIdentity) = false := by
+      (plugRawProof nestedContext LFFirstOrderContextualCorrespondence.runtimeIdentity) = false := by
   simp (config := { maxSteps := 1000000, decide := true })
     [CheckedGSLT.checkRaw, InferenceChecker.checkRaw,
      CheckedGSLT.definition, checked, source,
-     nestedContext, runtimeType, runtimeIdentity, plugRawProof, rawProof,
+     nestedContext, runtimeType, LFFirstOrderContextualCorrespondence.runtimeIdentity, plugRawProof, rawProof,
      allRules, plugPiBodyRule, plugLamBodyRule, plugHoleRule, rule,
      Mettapedia.GSLT.LanguageDef.LFFirstOrderContextualConversion.formal,
      Mettapedia.GSLT.LanguageDef.LFFirstOrderContextualConversion.m,

@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.X86BlockCompiler
+module
+
+public import Mettapedia.Machines.TIsa.X86BlockCompiler
 
 /-! Prefix frames compose across the original counted fetch function. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86PrefixComposition

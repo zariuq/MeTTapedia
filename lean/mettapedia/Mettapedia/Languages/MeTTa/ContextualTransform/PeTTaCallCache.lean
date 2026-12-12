@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaActivation
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaActivation
 
 /-!
 # Cold/warm neutrality of written-call classification
@@ -12,6 +14,8 @@ This is not a cache for bodies, typing, argument-demand policies or answers.
 Changing one of those may change execution while leaving this classification
 unchanged. The controls make that boundary explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

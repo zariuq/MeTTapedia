@@ -1,10 +1,13 @@
-import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
-import Mettapedia.GSLT.Compilation.Uniform.DirectLeftMatching
-import Mettapedia.GSLT.Compilation.Uniform.ReferenceRestMatching
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.Compilation.Uniform.Instantiation
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
+public import Mettapedia.GSLT.Compilation.Uniform.DirectLeftMatching
+public import Mettapedia.GSLT.Compilation.Uniform.ReferenceRestMatching
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.Compilation.Uniform.Instantiation
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+import all Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Rules whose premises ask the step, at the reference meaning
@@ -45,6 +48,9 @@ where the sorted step gives each name a value of its declared type. Steps of dat
 (`step_data`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Uniform.StepPremises
@@ -57,7 +63,8 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.Framework.PredFiniteSufficient
 open Mettapedia.OSLF.MeTTaIL.Substitution (checkFreshness)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepValid PremiseValid PremisesValid ForAllValid Witness Step stepDepth
-  ruleReduct?_of_readsByCapture readsByCapture
+  ruleReduct?_of_readsByCapture readsByCapture ruleReduct?_of_undeclared_moved keepsCaptures_of_readsByCapture
+  applyBindingsMoved? applyBindingsMoved?_of_keepsCaptures captureSites ruleReduct?
   stepEndpoints captureSitesOf isBase bindParameter bodySites)
 open OrderedMatching
 open QueryPremises (DataRows queryRows mem_query)
@@ -280,8 +287,8 @@ variable (relEnv : RelationEnv) (language : LanguageDef) in
 instance, with the names `visible` bound before it. Its inputs are read at the visible names, a name not bound yet
 standing for itself: a query's arguments match a row its relation offers for the arguments read so, every name
 the match binds read as the bindings read it; its step source,
-instantiated scope-correctly at its depth, is related by `S` to a term its target matches, reading every name as the
-bindings do; its freshness condition holds; and for each
+instantiated by the capture convention at its depth, is related by `S` to a term its target matches, reading every
+name as the bindings do; its freshness condition holds; and for each
 element of its collection the body holds, at the body's binding sites (`bodySites`), under bindings of the kind `good`
 that agree, on the parameter and the visible names, with the bindings and the parameter bound to the element. -/
 def PremiseHolds (S : Pattern → Pattern → Prop) (sites : Pattern) (good : Bindings → Prop) :
@@ -291,13 +298,15 @@ def PremiseHolds (S : Pattern → Pattern → Prop) (sites : Pattern) (good : Bi
         ∃ found, MatchArgsRel arguments row found ∧ BindingsValued found (lookupOrFvar bindings)
   | visible, bindings, .freshness condition => FreshHolds (restrict bindings visible) condition
   | visible, bindings, .congruence source target =>
-      ∃ candidate, S (applyBindingsScoped sites (restrict bindings visible)
-          (stepDepth sites (.congruence source target)) source) candidate ∧
-        ∃ found, MatchRel target candidate found ∧ BindingsValued found (lookupOrFvar bindings)
+      ∃ instantiated, applyBindingsMoved? sites (restrict bindings visible)
+          (stepDepth sites (.congruence source target)) source = some instantiated ∧
+        ∃ candidate, S instantiated candidate ∧
+          ∃ found, MatchRel target candidate found ∧ BindingsValued found (lookupOrFvar bindings)
   | visible, bindings, .scopedStep step =>
-      ∃ candidate, S (applyBindingsScoped sites (restrict bindings visible) (stepDepth sites (.scopedStep step))
-          step.source) candidate ∧ ∃ found, MatchRel step.target candidate found ∧
-        BindingsValued found (lookupOrFvar bindings)
+      ∃ instantiated, applyBindingsMoved? sites (restrict bindings visible) (stepDepth sites (.scopedStep step))
+          step.source = some instantiated ∧
+        ∃ candidate, S instantiated candidate ∧ ∃ found, MatchRel step.target candidate found ∧
+          BindingsValued found (lookupOrFvar bindings)
   | visible, bindings, .forAll collection parameter body =>
       ∃ kind elements, lookupOrFvar (restrict bindings visible) collection = .collection kind elements none ∧
         ∀ element ∈ elements, ∃ result : Bindings, good result ∧
@@ -410,7 +419,7 @@ theorem openRows_eq {relEnv : RelationEnv} {language : LanguageDef}
         simp [isDataList, right]
     · exact own _ row answered
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine in
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName) in
 theorem resolve_iff (bindings : Bindings) (varName name : String) :
     resolveFreshVarName bindings varName = some name ↔ lookupOrFvar bindings varName = .fvar name := by
   simp only [resolveFreshVarName, Bindings.lookup, lookupOrFvar, applyBindings]
@@ -420,7 +429,7 @@ theorem resolve_iff (bindings : Bindings) (varName name : String) :
       obtain ⟨key, value⟩ := entry
       cases value <;> simp
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine in
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName) in
 /-- **The evaluator passes a freshness condition** exactly when it holds, and keeps the bindings. -/
 theorem fresh_mem {relEnv : RelationEnv} {language : LanguageDef} {bindings result : Bindings}
     {condition : FreshnessCondition} :
@@ -481,8 +490,9 @@ theorem premiseHolds_step {S : Pattern → Pattern → Prop} {sites : Pattern} {
     {visible : List String} {bindings : Bindings} {premise : Premise} {source target : Pattern}
     (endpoints : stepEndpoints premise = some (source, target)) :
     PremiseHolds relEnv language S sites good visible bindings premise ↔
-      ∃ candidate, S (applyBindingsScoped sites (restrict bindings visible) (stepDepth sites premise) source)
-          candidate ∧ ∃ found, MatchRel target candidate found ∧ BindingsValued found (lookupOrFvar bindings) := by
+      ∃ instantiated, applyBindingsMoved? sites (restrict bindings visible) (stepDepth sites premise) source =
+          some instantiated ∧ ∃ candidate, S instantiated candidate ∧
+            ∃ found, MatchRel target candidate found ∧ BindingsValued found (lookupOrFvar bindings) := by
   cases premise <;> simp_all [stepEndpoints, PremiseHolds]
 
 theorem PremiseHolds.mono {S S' : Pattern → Pattern → Prop} (wider : ∀ u v, S u v → S' u v) {sites : Pattern}
@@ -492,8 +502,10 @@ theorem PremiseHolds.mono {S S' : Pattern → Pattern → Prop} (wider : ∀ u v
       PremiseHolds relEnv language S' sites good' visible bindings premise
   | _, _, .relationQuery _ _, holds => holds
   | _, _, .freshness _, holds => holds
-  | _, _, .congruence _ _, holds => holds.imp fun _ found => ⟨wider _ _ found.1, found.2⟩
-  | _, _, .scopedStep _, holds => holds.imp fun _ found => ⟨wider _ _ found.1, found.2⟩
+  | _, _, .congruence _ _, holds => holds.imp fun _ found =>
+      ⟨found.1, found.2.imp fun _ step => ⟨wider _ _ step.1, step.2⟩⟩
+  | _, _, .scopedStep _, holds => holds.imp fun _ found =>
+      ⟨found.1, found.2.imp fun _ step => ⟨wider _ _ step.1, step.2⟩⟩
   | _, _, .forAll _ _ body, ⟨kind, elements, looked, each⟩ => ⟨kind, elements, looked, fun element inside =>
       (each element inside).imp fun result found =>
         ⟨better result found.1, found.2.1, PremiseHolds.mono wider better body found.2.2⟩⟩
@@ -639,24 +651,25 @@ theorem premiseValid_base {sites : Pattern} {bindings result : Bindings} {premis
     witness = .base result ∧ result ∈ premiseStepWithEnv relEnv language bindings premise := by
   cases valid with
   | base _ found => exact ⟨rfl, found⟩
-  | step endpoints _ _ _ => cases premise <;> simp_all [isBase, stepEndpoints]
+  | step endpoints _ _ _ _ => cases premise <;> simp_all [isBase, stepEndpoints]
   | forAll _ _ => simp [isBase] at base
 
-/-- **A witness of a step premise** steps the source, instantiated scope-correctly at the premise's depth, to a
-candidate that the target matches. -/
+/-- **A witness of a step premise** steps the source, instantiated by the capture convention at the premise's depth,
+to a candidate that the target matches. -/
 theorem premiseValid_step {sites : Pattern} {bindings result : Bindings} {premise : Premise} {source target : Pattern}
     {witness : Witness} (endpoints : stepEndpoints premise = some (source, target))
     (valid : PremiseValid relEnv language sites bindings premise witness result) :
-    ∃ step candidate matched, witness = .premiseStep step candidate matched result ∧
-      StepValid relEnv language (applyBindingsScoped sites bindings (stepDepth sites premise) source) step candidate ∧
+    ∃ step candidate matched instantiated, witness = .premiseStep step candidate matched result ∧
+      applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated ∧
+      StepValid relEnv language instantiated step candidate ∧
       matched ∈ matchPattern target candidate ∧ mergeBindings bindings matched = some result := by
   cases valid with
   | base base _ => cases premise <;> simp_all [isBase, stepEndpoints]
-  | step endpoints' stepped matched merged =>
+  | step endpoints' moved stepped matched merged =>
       rw [endpoints] at endpoints'
       simp only [Option.some.injEq, Prod.mk.injEq] at endpoints'
       obtain ⟨rfl, rfl⟩ := endpoints'
-      exact ⟨_, _, _, rfl, stepped, matched, merged⟩
+      exact ⟨_, _, _, _, rfl, moved, stepped, matched, merged⟩
   | forAll _ _ => simp [stepEndpoints] at endpoints
 
 /-- **A witness of a quantified premise** keeps the bindings and holds the body at each element. -/
@@ -668,7 +681,7 @@ theorem premiseValid_forAll {sites : Pattern} {bindings result : Bindings} {coll
       ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements bodies := by
   cases valid with
   | base base _ => simp [isBase] at base
-  | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
+  | step endpoints _ _ _ _ => simp [stepEndpoints] at endpoints
   | forAll looked each => exact ⟨rfl, _, _, _, rfl, looked, each⟩
 
 theorem forAllValid_mem {sites : Pattern} {bindings : Bindings} {parameter : String} {body : Premise} :
@@ -725,7 +738,7 @@ theorem premiseValid_within {step : Witness} :
       ∃ u v, StepValid relEnv language u step v
   | _, .here, _, _, _, _, valid => by
       cases valid with
-      | step _ stepped _ _ => exact ⟨_, _, stepped⟩
+      | step _ _ stepped _ _ => exact ⟨_, _, stepped⟩
   | _, .forAll inside within, _, _, _, _, valid => by
       cases valid with
       | forAll _ each =>
@@ -757,7 +770,7 @@ theorem premiseValid_extends {sites : Pattern} {bindings result : Bindings} {pre
       | congruence _ _ => simp [isBase] at base
       | scopedStep _ => simp [isBase] at base
       | forAll _ _ _ => simp [isBase] at base
-  | step _ _ _ merged => exact fun _ _ held => mergeBindings_subsumed_left merged held
+  | step _ _ _ _ merged => exact fun _ _ held => mergeBindings_subsumed_left merged held
   | forAll _ _ => exact extends_refl _
 
 /-- **Premises only add bindings.** -/
@@ -1219,13 +1232,14 @@ theorem premises_sound (dataRows : DataRows relEnv language)
     intro rows seed final witnesses nested covered keys values settled bagsSettled found
     cases found with
     | @cons _ _ next _ _ _ witness rest head tail =>
-      obtain ⟨step, candidate, matched, rfl, stepped, matchedIn, merged⟩ := premiseValid_step endpoints head
+      obtain ⟨step, candidate, matched, instantiated, rfl, moved, stepped, matchedIn, merged⟩ :=
+        premiseValid_step endpoints head
       have seedNext := fun name value held => mergeBindings_subsumed_left merged (x := name) (v := value) held
       have matchedNext : BindingsExtends matched next := fun _ _ held => mergeBindings_subsumed_right merged held
-      have sourceData : isData (applyBindingsScoped sites seed (stepDepth sites premise) source) = true :=
-        Instantiation.scoped_data values sites _ source sourceCanonical
+      have sourceData : isData instantiated = true :=
+        Instantiation.moved_instance_data values sites _ source sourceCanonical
           (fun rest inside => (restsSettled rest inside).elim (settled rest) (bagsSettled (rest, .vec)))
-          (fun pair inside => bagsSettled pair (bagsWithin pair inside))
+          (fun pair inside => bagsSettled pair (bagsWithin pair inside)) moved
       have related' := nested step ⟨_, List.mem_cons_self, .here⟩ _ _ stepped
       have candidateData := keeps _ _ sourceData related'
       have related := matchPattern_sound matchedIn
@@ -1250,12 +1264,12 @@ theorem premises_sound (dataRows : DataRows relEnv language)
             ⟨(MatchesAndInstances.match_binds target related).2.1,
               (MatchesAndInstances.match_binds target related).2.2⟩).extends_ matchedNext pair)) tail
       have seedFinal := extends_trans seedNext nextFinal
-      have sourceIs : applyBindingsScoped sites (restrict final bound) (stepDepth sites premise) source =
-          applyBindingsScoped sites seed (stepDepth sites premise) source :=
-        Instantiation.applyBindingsScoped_agree sites _ source fun name _ =>
+      have sourceIs : applyBindingsMoved? sites (restrict final bound) (stepDepth sites premise) source =
+          applyBindingsMoved? sites seed (stepDepth sites premise) source :=
+        Instantiation.applyBindingsMoved?_agree sites _ source fun name _ =>
           (lookupOrFvar_point keys (fun _ member => lookup_of_extends covered seedFinal member) name).symm
       refine ⟨seedFinal, finalCovered, finalKeys, finalData, (premiseHolds_step endpoints).mpr
-        ⟨candidate, by rw [sourceIs]; exact related', matched, related,
+        ⟨instantiated, sourceIs.trans moved, candidate, related', matched, related,
           valued_of_extends (MatchesAndInstances.match_functional target related).1
             (extends_trans matchedNext nextFinal)⟩, ?_⟩
       rw [nextBound_step endpoints]
@@ -1352,11 +1366,12 @@ theorem premises_complete {good : Bindings → Prop} (witness : Bindings)
       passed, finalCovered, finalKeys, finalValued⟩
   | @step _ _ bound last premise source target premises endpoints _ _ _ _ ih =>
     intro seed covered keys valued hold
-    have sourceIs : applyBindingsScoped sites seed (stepDepth sites premise) source =
-        applyBindingsScoped sites (restrict witness bound) (stepDepth sites premise) source :=
-      Instantiation.applyBindingsScoped_agree sites _ source fun name _ =>
+    have sourceIs : applyBindingsMoved? sites seed (stepDepth sites premise) source =
+        applyBindingsMoved? sites (restrict witness bound) (stepDepth sites premise) source :=
+      Instantiation.applyBindingsMoved?_agree sites _ source fun name _ =>
         lookupOrFvar_point keys (fun _ member => lookup_of_valued valued covered member) name
-    obtain ⟨candidate, ⟨step, stepped⟩, found, related, foundValued⟩ := (premiseHolds_step endpoints).mp hold.1
+    obtain ⟨instantiated, moved, candidate, ⟨step, stepped⟩, found, related, foundValued⟩ :=
+      (premiseHolds_step endpoints).mp hold.1
     obtain ⟨next, merged, nextValued⟩ := mergeBindings_some_of_valued seed found _ valued foundValued
     have seedNext : BindingsExtends seed next := fun _ _ held => mergeBindings_subsumed_left merged held
     have nextCovered : Covers next (bound ++ names target) := by
@@ -1375,7 +1390,7 @@ theorem premises_complete {good : Bindings → Prop} (witness : Bindings)
       (fun rest inside => List.mem_append_left _ (restsBound rest inside)) nextCovered nextKeys nextValued
       (by rw [← nextBound_step endpoints]; exact hold.2)
     refine ⟨final, .premiseStep step candidate found next :: witnesses,
-      .cons (.step endpoints (sourceIs ▸ stepped) (matchPattern_iff_matchRel.mpr related) merged) rest,
+      .cons (.step endpoints (sourceIs.trans moved) stepped (matchPattern_iff_matchRel.mpr related) merged) rest,
       finalCovered, finalKeys, finalValued⟩
   | @fresh _ _ bound last condition premises _ _ _ ih =>
     intro seed covered keys valued hold
@@ -1428,25 +1443,35 @@ theorem premises_complete {good : Bindings → Prop} (witness : Bindings)
 
 variable (relEnv language) in
 /-- **An instance of a triple**: the left side matches the source, the premises have witnesses at the triple's
-binding sites, and the right side instantiated scope-correctly by what they bound is the target. -/
+binding sites, and the right side instantiated by the capture convention at what they bound is the target. -/
 def TripleAt (left right : Pattern) (premises : List Premise) (s t : Pattern) : Prop :=
   ∃ initial final witnesses, MatchRel left s initial ∧
     PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final ∧
-      applyBindingsScoped (captureSitesOf left premises) final 0 right = t
+      applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t
 
 /-- The plain triple compiler reads equal subterms for a repeated metavariable
-on the left, and constructs the right side at its capture sites. These are
-independent conditions on a binding declaration. -/
+on the left, and constructs the right side at its capture sites by the capture convention, moving each value from
+its capture to its use. A rule with a declaration must also read by that convention (`readsByCapture`); a rule
+without one does, whatever the depths of its uses. These are independent conditions on a binding declaration. -/
 def captureCompatible (rule : RewriteRule) : Bool :=
-  DirectLeftMatching.admits rule && readsByCapture rule
+  DirectLeftMatching.admits rule && (rule.bindings.isNone || readsByCapture rule)
 
 theorem captureCompatible_match {rule : RewriteRule} (ok : captureCompatible rule = true)
     (source : Pattern) :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule rule source = matchPattern rule.left source :=
   DirectLeftMatching.matchRule_eq_matchPattern (Bool.and_eq_true_iff.mp ok).1 source
 
-theorem captureCompatible_reduct {rule : RewriteRule} (ok : captureCompatible rule = true) :
-    readsByCapture rule = true := (Bool.and_eq_true_iff.mp ok).2
+/-- **A rule the plain triple compiler reads has the capture convention's reduct.** -/
+theorem ruleReduct?_of_captureCompatible {rule : RewriteRule} (ok : captureCompatible rule = true)
+    (bindings : Bindings) :
+    ruleReduct? rule bindings = applyBindingsMoved? (captureSites rule) bindings 0 rule.right := by
+  cases declared : rule.bindings with
+  | none => exact ruleReduct?_of_undeclared_moved declared bindings
+  | some spec =>
+      have reads : readsByCapture rule = true :=
+        (by simpa [captureCompatible, declared] using ok : DirectLeftMatching.admits rule = true ∧ _).2
+      rw [ruleReduct?_of_readsByCapture reads bindings,
+        applyBindingsMoved?_of_keepsCaptures (keepsCaptures_of_readsByCapture reads) bindings]
 
 /-- **A reference step of a language whose rules are read by the capture convention is an instance of one rule's
 triple.** -/
@@ -1459,14 +1484,13 @@ theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, captureCompatible 
     | rule found matched passed reduced =>
       rename_i index rule initial final witnesses
       have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
-      rw [ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule member))] at reduced
-      cases reduced
+      rw [ruleReduct?_of_captureCompatible (byCapture rule member)] at reduced
       rw [captureCompatible_match (byCapture rule member)] at matched
-      exact ⟨rule, member, initial, final, witnesses, matchPattern_sound matched, passed, rfl⟩
-  · rintro ⟨rule, member, initial, final, witnesses, matched, passed, rfl⟩
+      exact ⟨rule, member, initial, final, witnesses, matchPattern_sound matched, passed, reduced⟩
+  · rintro ⟨rule, member, initial, final, witnesses, matched, passed, instance_⟩
     obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
     exact ⟨_, .rule found (by rw [captureCompatible_match (byCapture rule member)]; exact matchPattern_iff_matchRel.mpr matched)
-      passed (ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule member)) final)⟩
+      passed ((ruleReduct?_of_captureCompatible (byCapture rule member) final).trans instance_)⟩
 
 /-- **A triple instance from data passes its premises at data bindings, and its target is data when it closes its
 splices**, when the steps its witnesses take keep data. -/
@@ -1482,14 +1506,14 @@ theorem triple_data (dataRows : DataRows relEnv language)
     (closes : BagSettled final (kindedRests right)) :
     BindingsExtends initial final ∧ DataOn final ∧
       Hold relEnv language S (captureSitesOf left premises) DataOn final (names left) premises ∧
-      isData (applyBindingsScoped (captureSitesOf left premises) final 0 right) = true := by
+      ∀ {t : Pattern}, applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t → isData t = true := by
   obtain ⟨last, flows⟩ := shape.flows
   obtain ⟨covered, settled, bags⟩ := MatchesAndInstances.match_binds left matched
   obtain ⟨above, -, -, finalData, hold⟩ := premises_sound dataRows keeps flows rows nested covered
     (MatchesAndInstances.match_functional left matched).2 (MatchesAndInstances.match_data left data matched) settled
     bags passed
-  exact ⟨above, finalData, hold, Instantiation.scoped_data finalData _ 0 right shape.rightCanonical
-    (bagSettled_kindedRests.mp closes).1 (bagSettled_kindedRests.mp closes).2⟩
+  exact ⟨above, finalData, hold, fun instance_ => Instantiation.moved_instance_data finalData _ 0 right
+    shape.rightCanonical (bagSettled_kindedRests.mp closes).1 (bagSettled_kindedRests.mp closes).2 instance_⟩
 
 /-- **What a triple instance binds is what its left side and premises bind.** -/
 theorem triple_keys (dataRows : DataRows relEnv language)
@@ -1510,9 +1534,1203 @@ theorem triple_keys (dataRows : DataRows relEnv language)
   rw [← Flows.last_eq flows]
   exact finalKeys
 
+/-! ## Left occurrences off their capture depth
+
+A metavariable's binding occurrence is its first left occurrence (`Match.captureDepth`). Under the capture convention
+(`ReferenceStep.captureReading`) an occurrence under more binders than its binding occurrence reads the value whose
+lift across the extra binders it meets, and an occurrence under fewer reads nothing; the plain matcher compares the
+subterms raw. A left side whose free-variable occurrences off their capture depth carry fresh names, one per
+metavariable and depth (`readLeft`), is read by the plain matcher, and each fresh name lowers to its metavariable's
+value (`offPairs`, `offValues`): the plain matches of the read left side whose fresh names lower so are the reference
+matches (`read_sound`, `read_complete`). Both directions are one transfer between readings of a pattern whose
+occurrences are renamed by their depth (`transfer_pattern`). A rule without a declaration whose rests sit at their
+capture depths is read so (`captureReadable`), and so is every rule the plain triple compiler reads
+(`captureReadable_of_captureCompatible`); their reference steps are instances of their left sides read by the capture
+convention (`step_iff_read`). -/
+
+section OffCapture
+
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (captureReading captureReading_eq_some_iff captureReading_above
+  captureReading_at_capture captureDepth_isSome_of_mem_spineOccurrences matchPatternReading_congr matchRule
+  ruleReading_of_undeclared)
+open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (SpineOccurrence spineOccurrences spineOccurrencesList captureSpine)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars lowerBVars?_eq_some_iff)
+
+/-- **The capture depth of a metavariable of a left side**: the depth of its first occurrence, its binding
+occurrence. -/
+def captureAt (left : Pattern) (name : String) : ℕ := (captureDepth name 0 left).getD 0
+
+/-- **The fresh name of a metavariable at a depth off its capture**: longer than every avoided name, and marked apart
+from the names of fresh lists, which are runs of one mark. -/
+def readName (avoid : List String) (name : String) (depth : ℕ) : String :=
+  String.ofList (List.replicate (CollectionMatching.widest avoid + 1 + depth) '#' ++ '@' :: name.toList)
+
+private theorem replicate_append_cons_inj {α : Type} {a b : α} (differ : a ≠ b) :
+    ∀ {m n : ℕ} {xs ys : List α}, List.replicate m a ++ b :: xs = List.replicate n a ++ b :: ys → m = n ∧ xs = ys
+  | 0, 0, _, _, same => ⟨rfl, by simpa using same⟩
+  | 0, _ + 1, _, _, same => by
+      simp only [List.replicate_zero, List.nil_append, List.replicate_succ, List.cons_append, List.cons.injEq] at same
+      exact absurd same.1.symm differ
+  | _ + 1, 0, _, _, same => by
+      simp only [List.replicate_zero, List.nil_append, List.replicate_succ, List.cons_append, List.cons.injEq] at same
+      exact absurd same.1 differ
+  | _ + 1, _ + 1, _, _, same => by
+      simp only [List.replicate_succ, List.cons_append, List.cons.injEq, true_and] at same
+      obtain ⟨equal, rest⟩ := replicate_append_cons_inj differ same
+      exact ⟨by rw [equal], rest⟩
+
+theorem readName_inj {avoid : List String} {first second : String} {firstDepth secondDepth : ℕ}
+    (same : readName avoid first firstDepth = readName avoid second secondDepth) :
+    first = second ∧ firstDepth = secondDepth := by
+  obtain ⟨lengths, listed⟩ := replicate_append_cons_inj (by decide) (String.ofList_injective same)
+  exact ⟨String.toList_injective listed, by omega⟩
+
+theorem readName_not_mem (avoid : List String) (name : String) (depth : ℕ) : readName avoid name depth ∉ avoid := by
+  intro inside
+  have bound := CollectionMatching.length_le_widest inside
+  simp only [readName, String.length_ofList, List.length_append, List.length_replicate, List.length_cons] at bound
+  omega
+
+mutual
+  /-- **A pattern with each free-variable occurrence renamed by its binder depth**; rests keep their names. -/
+  def relabel (rename : String → ℕ → String) : ℕ → Pattern → Pattern
+    | _, .bvar index => .bvar index
+    | depth, .fvar name => .fvar (rename name depth)
+    | depth, .apply label arguments => .apply label (relabelList rename depth arguments)
+    | depth, .lambda binder body => .lambda binder (relabel rename (depth + 1) body)
+    | depth, .multiLambda arity binders body => .multiLambda arity binders (relabel rename (depth + arity) body)
+    | depth, .subst body value => .subst (relabel rename (depth + 1) body) (relabel rename depth value)
+    | depth, .collection kind elements rest => .collection kind (relabelList rename depth elements) rest
+
+  def relabelList (rename : String → ℕ → String) : ℕ → List Pattern → List Pattern
+    | _, [] => []
+    | depth, pattern :: patterns => relabel rename depth pattern :: relabelList rename depth patterns
+end
+
+theorem relabelList_length (rename : String → ℕ → String) (depth : ℕ) :
+    ∀ patterns : List Pattern, (relabelList rename depth patterns).length = patterns.length
+  | [] => rfl
+  | _ :: patterns => by simp only [relabelList, List.length_cons, relabelList_length rename depth patterns]
+
+mutual
+  theorem relabel_self : ∀ (depth : ℕ) (pattern : Pattern), relabel (fun name _ => name) depth pattern = pattern
+    | _, .bvar _ => rfl
+    | _, .fvar _ => rfl
+    | depth, .apply _ arguments => by simp only [relabel, relabelList_self depth arguments]
+    | depth, .lambda _ body => by simp only [relabel, relabel_self (depth + 1) body]
+    | depth, .multiLambda arity _ body => by simp only [relabel, relabel_self (depth + arity) body]
+    | depth, .subst body value => by simp only [relabel, relabel_self (depth + 1) body, relabel_self depth value]
+    | depth, .collection _ elements _ => by simp only [relabel, relabelList_self depth elements]
+
+  theorem relabelList_self : ∀ (depth : ℕ) (patterns : List Pattern),
+      relabelList (fun name _ => name) depth patterns = patterns
+    | _, [] => rfl
+    | depth, pattern :: patterns => by
+        simp only [relabelList, relabel_self depth pattern, relabelList_self depth patterns]
+end
+
+/-- The name an occurrence of a left side is read at: its metavariable's at the capture depth, a fresh name off it. -/
+def readRename (left : Pattern) (avoid : List String) (name : String) (depth : ℕ) : String :=
+  if captureAt left name = depth then name else readName avoid name depth
+
+/-- **A left side read at its capture depths**: each free-variable occurrence off its metavariable's capture depth
+carries the fresh name of the metavariable at its depth. -/
+def readLeft (left : Pattern) (avoid : List String) : Pattern := relabel (readRename left avoid) 0 left
+
+/-- The name an occurrence carries in a renamed pattern: a free variable's renamed by its depth, a rest's kept. -/
+def entryName (rename : String → ℕ → String) (entry : SpineOccurrence) : String :=
+  match entry.restKind with
+  | none => rename entry.occurrence.name entry.depth
+  | some _ => entry.occurrence.name
+
+theorem entryName_self (entry : SpineOccurrence) : entryName (fun name _ => name) entry = entry.occurrence.name := by
+  unfold entryName
+  split <;> rfl
+
+/-- **The free-variable occurrences of a left side off their capture depth**: each metavariable with a depth. -/
+def offPairs (left : Pattern) : List (String × ℕ) :=
+  ((spineOccurrences (captureAt left) .left [] 0 left).filterMap fun entry =>
+    match entry.restKind with
+    | none =>
+        if captureAt left entry.occurrence.name = entry.depth then none
+        else some (entry.occurrence.name, entry.depth)
+    | some _ => none).eraseDups
+
+theorem mem_offPairs {left : Pattern} {pair : String × ℕ} :
+    pair ∈ offPairs left ↔ ∃ entry ∈ spineOccurrences (captureAt left) .left [] 0 left, entry.restKind = none ∧
+      captureAt left entry.occurrence.name ≠ entry.depth ∧ pair = (entry.occurrence.name, entry.depth) := by
+  simp only [offPairs, List.mem_eraseDups, List.mem_filterMap]
+  constructor
+  · rintro ⟨entry, inside, picked⟩
+    cases kind : entry.restKind with
+    | none =>
+        simp only [kind] at picked
+        split at picked
+        · cases picked
+        · rename_i off
+          cases picked
+          exact ⟨entry, inside, kind, off, rfl⟩
+    | some _ => simp [kind] at picked
+  · rintro ⟨entry, inside, kind, off, rfl⟩
+    exact ⟨entry, inside, by simp [kind, off]⟩
+
+/-- **The rests of a left side sit at their capture depths.** -/
+def restsAtCapture (left : Pattern) : Bool :=
+  (spineOccurrences (captureAt left) .left [] 0 left).all fun entry =>
+    entry.restKind.isNone || decide (captureAt left entry.occurrence.name = entry.depth)
+
+/-- **A rule the demand route reads**: one the plain triple compiler reads, or one without a declaration whose rests
+sit at their capture depths, its free-variable occurrences off theirs read through fresh names. -/
+def captureReadable (rule : RewriteRule) : Bool :=
+  captureCompatible rule || (rule.bindings.isNone && restsAtCapture rule.left)
+
+theorem captureReadable_of_captureCompatible {rule : RewriteRule} (ok : captureCompatible rule = true) :
+    captureReadable rule = true := by
+  simp [captureReadable, ok]
+
+theorem captureReadable_split {rule : RewriteRule} (readable : captureReadable rule = true) :
+    captureCompatible rule = true ∨ (rule.bindings = none ∧ restsAtCapture rule.left = true) := by
+  simpa [captureReadable, Option.isNone_iff_eq_none] using readable
+
+/-- An occurrence of a left side is captured at its metavariable's capture depth. -/
+theorem captureDepth_eq_captureAt {left : Pattern} {entry : SpineOccurrence}
+    (inside : entry ∈ spineOccurrences (captureAt left) .left [] 0 left) :
+    captureDepth entry.occurrence.name 0 left = some (captureAt left entry.occurrence.name) := by
+  obtain ⟨depth, found⟩ := Option.isSome_iff_exists.mp
+    (captureDepth_isSome_of_mem_spineOccurrences (captureAt left) .left [] 0 left entry inside)
+  simp [captureAt, found]
+
+/-- **Under a direct left matching every left occurrence sits at its capture depth.** -/
+theorem captureDepth_of_admits {rule : RewriteRule} (admitted : DirectLeftMatching.admits rule = true) :
+    ∀ entry ∈ spineOccurrences (captureAt rule.left) .left [] 0 rule.left,
+      captureDepth entry.occurrence.name 0 rule.left = some entry.depth := by
+  intro entry inside
+  unfold DirectLeftMatching.admits at admitted
+  cases declared : rule.bindings with
+  | none =>
+      simp only [declared] at admitted
+      have here := List.all_eq_true.mp admitted entry inside
+      simp only [Bool.and_eq_true, beq_iff_eq] at here
+      exact here.1
+  | some spec =>
+      simp only [declared] at admitted
+      have here := List.all_eq_true.mp admitted entry inside
+      cases supplied : Mettapedia.OSLF.MeTTaIL.RuleBinding.arguments? rule spec entry.occurrence.name .left
+          entry.occurrence.path with
+      | none => simp [DirectLeftMatching.directAt, supplied] at here
+      | some args =>
+          cases spine : Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck.boundSpine? args with
+          | none => simp [DirectLeftMatching.directAt, supplied, spine] at here
+          | some indices =>
+              simp only [DirectLeftMatching.directAt, supplied, spine] at here
+              exact (of_decide_eq_true here).1
+
+/-- A left side whose occurrences sit at their capture depths has no occurrence off them. -/
+theorem offPairs_eq_nil {left : Pattern}
+    (atCapture : ∀ entry ∈ spineOccurrences (captureAt left) .left [] 0 left,
+      captureDepth entry.occurrence.name 0 left = some entry.depth) : offPairs left = [] := by
+  refine List.eq_nil_iff_forall_not_mem.mpr fun pair inside => ?_
+  obtain ⟨entry, member, -, off, -⟩ := mem_offPairs.mp inside
+  exact off (by simp [captureAt, atCapture entry member])
+
+theorem offPairs_eq_nil_of_captureCompatible {rule : RewriteRule} (ok : captureCompatible rule = true) :
+    offPairs rule.left = [] :=
+  offPairs_eq_nil (captureDepth_of_admits (Bool.and_eq_true_iff.mp ok).1)
+
+/-- A binder-free left side has no occurrence off its capture depth. -/
+theorem offPairs_eq_nil_of_binderFree {left : Pattern} (free : binderFree left = true) : offPairs left = [] :=
+  offPairs_eq_nil fun entry inside => by
+    obtain ⟨depth, found⟩ := Option.isSome_iff_exists.mp
+      (captureDepth_isSome_of_mem_spineOccurrences (captureAt left) .left [] 0 left entry inside)
+    rw [found, captureDepth_of_binderFree _ _ _ free depth found,
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.depth_of_mem_spineOccurrences_of_binderFree _ _ [] 0 left free entry
+        inside]
+
+/-- A left side with no free-variable occurrence off its capture depth, whose rests sit at theirs, has every
+occurrence at its capture depth. -/
+theorem atCapture_of_offPairs {left : Pattern} (rests : restsAtCapture left = true) (off : offPairs left = []) :
+    ∀ entry ∈ spineOccurrences (captureAt left) .left [] 0 left,
+      captureDepth entry.occurrence.name 0 left = some entry.depth := by
+  intro entry inside
+  rw [captureDepth_eq_captureAt inside]
+  congr 1
+  cases kind : entry.restKind with
+  | none =>
+      by_contra differ
+      have member : (entry.occurrence.name, entry.depth) ∈ offPairs left :=
+        mem_offPairs.mpr ⟨entry, inside, kind, differ, rfl⟩
+      rw [off] at member
+      exact List.not_mem_nil member
+  | some _ =>
+      have here := List.all_eq_true.mp rests entry inside
+      simpa [kind] using here
+
+/-- **At its capture depths a left side is read by the plain matcher.** -/
+theorem captureReading_match_of_atCapture {left : Pattern}
+    (atCapture : ∀ entry ∈ spineOccurrences (captureAt left) .left [] 0 left,
+      captureDepth entry.occurrence.name 0 left = some entry.depth) (s : Pattern) :
+    matchPatternReading (· == ·) (captureReading left) [] 0 left s = matchPattern left s := by
+  rw [← matchPatternReading_identity [] 0]
+  exact matchPatternReading_congr _ (captureAt left) .left [] 0 left s fun entry inside value =>
+    captureReading_at_capture (atCapture entry inside) value
+
+/-- **The reference match of a rule the demand route reads is its left side read by the capture convention.** -/
+theorem matchRule_of_captureReadable {rule : RewriteRule} (readable : captureReadable rule = true) (s : Pattern) :
+    matchRule rule s = matchPatternReading (· == ·) (captureReading rule.left) [] 0 rule.left s := by
+  rcases captureReadable_split readable with compatible | ⟨undeclared, -⟩
+  · rw [captureCompatible_match compatible, captureReading_match_of_atCapture
+      (captureDepth_of_admits (Bool.and_eq_true_iff.mp compatible).1)]
+  · simp only [matchRule, ruleReading_of_undeclared undeclared]
+
+theorem restsAtCapture_of_captureReadable {rule : RewriteRule} (readable : captureReadable rule = true) :
+    restsAtCapture rule.left = true := by
+  rcases captureReadable_split readable with compatible | ⟨-, rests⟩
+  · refine List.all_eq_true.mpr fun entry inside => ?_
+    have atCapture := captureDepth_of_admits (Bool.and_eq_true_iff.mp compatible).1 entry inside
+    simp [captureAt, atCapture]
+  · exact rests
+
+/-- **A rule the demand route reads has the capture convention's reduct.** -/
+theorem ruleReduct?_of_captureReadable {rule : RewriteRule} (readable : captureReadable rule = true)
+    (bindings : Bindings) :
+    ruleReduct? rule bindings = applyBindingsMoved? (captureSites rule) bindings 0 rule.right := by
+  rcases captureReadable_split readable with compatible | ⟨undeclared, -⟩
+  · exact ruleReduct?_of_captureCompatible compatible bindings
+  · exact ruleReduct?_of_undeclared_moved undeclared bindings
+
+/-- **A reference step of a language whose rules the demand route reads is an instance of one rule's left side read
+by the capture convention, its premises and its right side.** -/
+theorem step_iff_read (readable : ∀ rule ∈ language.rewrites, captureReadable rule = true) {s t : Pattern} :
+    Step relEnv language s t ↔ ∃ rule ∈ language.rewrites, ∃ initial final witnesses,
+      initial ∈ matchPatternReading (· == ·) (captureReading rule.left) [] 0 rule.left s ∧
+      PremisesValid relEnv language (captureSitesOf rule.left rule.premises) initial rule.premises witnesses final ∧
+      applyBindingsMoved? (captureSitesOf rule.left rule.premises) final 0 rule.right = some t := by
+  constructor
+  · rintro ⟨witness, valid⟩
+    cases valid with
+    | rule found matched passed reduced =>
+      rename_i index rule initial final witnesses
+      have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
+      rw [ruleReduct?_of_captureReadable (readable rule member)] at reduced
+      rw [matchRule_of_captureReadable (readable rule member)] at matched
+      exact ⟨rule, member, initial, final, witnesses, matched, passed, reduced⟩
+  · rintro ⟨rule, member, initial, final, witnesses, matched, passed, instance_⟩
+    obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
+    exact ⟨_, .rule found (by rw [matchRule_of_captureReadable (readable rule member)]; exact matched)
+      passed ((ruleReduct?_of_captureReadable (readable rule member) final).trans instance_)⟩
+
+/-! ### Transferring a match between readings -/
+
+theorem foldlM_merge_keeps (b2 : Bindings) : ∀ (acc bs : Bindings),
+    List.foldlM (fun acc' pair =>
+      match acc'.find? (·.1 == pair.1) with
+      | none => some (pair :: acc')
+      | some (_, existing) => if existing == pair.2 then some acc' else none) acc b2 = some bs →
+    (∀ entry ∈ acc, entry ∈ bs) ∧ ∀ entry ∈ b2, entry ∈ bs := by
+  induction b2 with
+  | nil =>
+    intro acc bs hfold
+    simp only [List.foldlM_nil, Option.pure_def, Option.some.injEq] at hfold
+    subst hfold
+    exact ⟨fun _ inside => inside, fun _ inside => absurd inside List.not_mem_nil⟩
+  | cons pair tl ih =>
+    intro acc bs hfold
+    obtain ⟨name, val⟩ := pair
+    simp only [List.foldlM_cons] at hfold
+    dsimp only [Bind.bind, Option.bind] at hfold
+    cases hn : acc.find? (fun p => p.1 == (name, val).1) with
+    | none =>
+      simp only [hn] at hfold
+      obtain ⟨accKept, tlKept⟩ := ih _ _ hfold
+      refine ⟨fun entry inside => accKept entry (List.mem_cons_of_mem _ inside), fun entry inside => ?_⟩
+      rcases List.mem_cons.mp inside with same | inTail
+      · rw [same]
+        exact accKept _ List.mem_cons_self
+      · exact tlKept entry inTail
+    | some p =>
+      obtain ⟨s, e⟩ := p
+      simp only [hn] at hfold
+      cases heq : (e == (name, val).2)
+      · simp only [heq] at hfold
+        simp at hfold
+      · simp only [heq] at hfold
+        obtain ⟨accKept, tlKept⟩ := ih _ _ hfold
+        refine ⟨accKept, fun entry inside => ?_⟩
+        rcases List.mem_cons.mp inside with same | inTail
+        · have named : s = name := by simpa using List.find?_some hn
+          have valued : e = val := of_decide_eq_true heq
+          rw [same, ← named, ← valued]
+          exact accKept _ (List.mem_of_find?_eq_some hn)
+        · exact tlKept entry inTail
+
+/-- **A merge keeps the entries of its two sides.** -/
+theorem mergeBindings_keeps {left right merged : Bindings} (ok : mergeBindings left right = some merged) :
+    (∀ entry ∈ left, entry ∈ merged) ∧ ∀ entry ∈ right, entry ∈ merged :=
+  foldlM_merge_keeps right left merged ok
+
+theorem valued_of_mergeBindings {left right merged : Bindings} {valuation : String → Pattern}
+    (ok : mergeBindings left right = some merged) (valued : BindingsValued merged valuation) :
+    BindingsValued left valuation ∧ BindingsValued right valuation :=
+  ⟨fun x v inside => valued x v ((mergeBindings_keeps ok).1 _ inside),
+    fun x v inside => valued x v ((mergeBindings_keeps ok).2 _ inside)⟩
+
+/-- An occurrence of a renamed pattern reads a subterm as a valuation's value of the name it carries. -/
+def ReadsAs (reading : OccurrenceReading) (rename : String → ℕ → String) (valuation : String → Pattern)
+    (entry : SpineOccurrence) (met : Pattern) : Prop :=
+  reading (entryName rename entry) entry.occurrence.path entry.depth met = some (valuation (entryName rename entry))
+
+theorem matchPatternReading_vector (equivalent : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List ℕ) (depth : ℕ) (elements targets : List Pattern) (actualRest : Option String) :
+    matchPatternReading equivalent reading path depth (.collection .vec elements none)
+        (.collection .vec targets actualRest) =
+      matchArgsReading equivalent reading path depth 0 elements targets := by
+  simp [matchPatternReading]
+
+theorem matchPatternReading_vectorRest (equivalent : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List ℕ) (depth : ℕ) (elements targets : List Pattern) (name : String) (actualRest : Option String) :
+    matchPatternReading equivalent reading path depth (.collection .vec elements (some name))
+        (.collection .vec targets actualRest) =
+      (matchArgsReading equivalent reading path depth 0 elements (targets.take elements.length)).filterMap
+        fun bindings => (reading name (path ++ [elements.length]) depth
+          (.collection .vec (targets.drop elements.length) none)).bind fun read =>
+            mergeBindingsWith equivalent bindings [(name, read)] := by
+  simp [matchPatternReading]
+
+theorem matchPatternReading_bag (equivalent : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List ℕ) (depth : ℕ) {kind : CollType} (notVector : kind ≠ .vec) (elements targets : List Pattern)
+    (rest actualRest : Option String) :
+    matchPatternReading equivalent reading path depth (.collection kind elements rest)
+        (.collection kind targets actualRest) =
+      matchBagReading equivalent reading path depth 0 elements rest kind targets := by
+  cases rest <;> simp [matchPatternReading, notVector]
+
+theorem matchPatternReading_kinds (equivalent : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List ℕ) (depth : ℕ) {kind actualKind : CollType} (differ : kind ≠ actualKind)
+    (elements targets : List Pattern) (rest actualRest : Option String) :
+    matchPatternReading equivalent reading path depth (.collection kind elements rest)
+        (.collection actualKind targets actualRest) = [] := by
+  simp [matchPatternReading, differ]
+
+mutual
+/-- **A match of a renamed pattern transfers to another reading and renaming**, when each occurrence reading a subterm
+as the first valuation does reads it, in the second, as the second valuation does; every occurrence of the first
+match reads. -/
+theorem transfer_pattern {first second : OccurrenceReading} {firstRename secondRename : String → ℕ → String}
+    {firstValues secondValues : String → Pattern} (capture : String → ℕ) :
+    ∀ (pattern term : Pattern) (path : List ℕ) (depth : ℕ) (found : Bindings),
+      found ∈ matchPatternReading (· == ·) first path depth (relabel firstRename depth pattern) term →
+      BindingsValued found firstValues →
+      (∀ entry ∈ spineOccurrences capture .left path depth pattern, ∀ met,
+        ReadsAs first firstRename firstValues entry met → ReadsAs second secondRename secondValues entry met) →
+      (∃ found' ∈ matchPatternReading (· == ·) second path depth (relabel secondRename depth pattern) term,
+        BindingsValued found' secondValues) ∧
+      ∀ entry ∈ spineOccurrences capture .left path depth pattern, ∃ met,
+        ReadsAs first firstRename firstValues entry met
+  | .fvar name, term, path, depth, found, matched, valued, reads => by
+      simp only [relabel, matchPatternReading, readBinding] at matched ⊢
+      cases firstReads : first (firstRename name depth) path depth term with
+      | none => simp [firstReads] at matched
+      | some read =>
+          simp only [firstReads, Option.map_some, Option.toList_some, List.mem_singleton] at matched
+          subst matched
+          have value : read = firstValues (firstRename name depth) := valued _ _ List.mem_cons_self
+          subst value
+          have here : second (secondRename name depth) path depth term =
+              some (secondValues (secondRename name depth)) := reads _ List.mem_cons_self term firstReads
+          refine ⟨⟨[(secondRename name depth, secondValues (secondRename name depth))], by simp [here], ?_⟩, ?_⟩
+          · intro x v inside
+            simp only [List.mem_singleton, Prod.mk.injEq] at inside
+            obtain ⟨rfl, rfl⟩ := inside
+            rfl
+          · intro entry inside
+            simp only [spineOccurrences, List.mem_singleton] at inside
+            subst inside
+            exact ⟨term, firstReads⟩
+  | .bvar index, term, path, depth, found, matched, valued, reads => by
+      cases term
+      case bvar other =>
+        simp only [relabel, matchPatternReading] at matched ⊢
+        refine ⟨⟨found, matched, ?_⟩, fun entry inside => by simp [spineOccurrences] at inside⟩
+        split at matched
+        · simp only [List.mem_singleton] at matched
+          subst matched
+          exact fun _ _ inside => absurd inside List.not_mem_nil
+        · cases matched
+      all_goals simp [relabel, matchPatternReading] at matched
+  | .apply label arguments, term, path, depth, found, matched, valued, reads => by
+      cases term
+      case apply actualLabel targets =>
+        simp only [relabel, matchPatternReading, relabelList_length] at matched ⊢
+        split at matched
+        · rename_i fits
+          obtain ⟨transferred, readAll⟩ := transfer_args capture arguments targets path depth 0 found matched valued
+            (fun entry inside => reads entry (by simpa only [spineOccurrences] using inside))
+          refine ⟨?_, fun entry inside => readAll entry (by simpa only [spineOccurrences] using inside)⟩
+          rw [ite_eq_left fits]
+          exact transferred
+        · cases matched
+      all_goals simp [relabel, matchPatternReading] at matched
+  | .lambda binder body, term, path, depth, found, matched, valued, reads => by
+      cases term
+      case lambda actualBinder targetBody =>
+        simp only [relabel, matchPatternReading] at matched ⊢
+        obtain ⟨transferred, readAll⟩ := transfer_pattern capture body targetBody (path ++ [0]) (depth + 1) found
+          matched valued (fun entry inside => reads entry (by simpa only [spineOccurrences] using inside))
+        exact ⟨transferred, fun entry inside => readAll entry (by simpa only [spineOccurrences] using inside)⟩
+      all_goals simp [relabel, matchPatternReading] at matched
+  | .multiLambda arity binders body, term, path, depth, found, matched, valued, reads => by
+      cases term
+      case multiLambda actualArity actualBinders targetBody =>
+        simp only [relabel, matchPatternReading] at matched ⊢
+        split at matched
+        · rename_i same
+          obtain ⟨transferred, readAll⟩ := transfer_pattern capture body targetBody (path ++ [0]) (depth + arity)
+            found matched valued (fun entry inside => reads entry (by simpa only [spineOccurrences] using inside))
+          refine ⟨?_, fun entry inside => readAll entry (by simpa only [spineOccurrences] using inside)⟩
+          rw [ite_eq_left same]
+          exact transferred
+        · cases matched
+      all_goals simp [relabel, matchPatternReading] at matched
+  | .subst body value, term, path, depth, found, matched, valued, reads => by
+      cases term
+      case subst targetBody targetValue =>
+        simp only [relabel, matchPatternReading, List.mem_flatMap, List.mem_filterMap] at matched ⊢
+        obtain ⟨bodyFound, bodyMatched, valueFound, valueMatched, merged⟩ := matched
+        rw [mergeBindingsWith_beq] at merged
+        obtain ⟨bodyValued, valueValued⟩ := valued_of_mergeBindings merged valued
+        obtain ⟨⟨bodyFound', bodyIn, bodyValued'⟩, bodyRead⟩ := transfer_pattern capture body targetBody
+          (path ++ [0]) (depth + 1) bodyFound bodyMatched bodyValued
+          (fun entry inside => reads entry (by simp only [spineOccurrences, List.mem_append]; exact .inl inside))
+        obtain ⟨⟨valueFound', valueIn, valueValued'⟩, valueRead⟩ := transfer_pattern capture value targetValue
+          (path ++ [1]) depth valueFound valueMatched valueValued
+          (fun entry inside => reads entry (by simp only [spineOccurrences, List.mem_append]; exact .inr inside))
+        obtain ⟨found', merged', valued'⟩ := mergeBindings_some_of_valued bodyFound' valueFound' secondValues
+          bodyValued' valueValued'
+        refine ⟨⟨found', ⟨bodyFound', bodyIn, valueFound', valueIn, by rw [mergeBindingsWith_beq]; exact merged'⟩,
+          valued'⟩, fun entry inside => ?_⟩
+        simp only [spineOccurrences, List.mem_append] at inside
+        rcases inside with inBody | inValue
+        · exact bodyRead entry inBody
+        · exact valueRead entry inValue
+      all_goals simp [relabel, matchPatternReading] at matched
+  | .collection kind elements rest, term, path, depth, found, matched, valued, reads => by
+      cases term
+      case collection actualKind targets actualRest =>
+        simp only [relabel] at matched ⊢
+        by_cases sameKind : kind = actualKind
+        · subst sameKind
+          by_cases vector : kind = .vec
+          · subst vector
+            cases rest with
+            | none =>
+                rw [matchPatternReading_vector] at matched ⊢
+                obtain ⟨transferred, readAll⟩ := transfer_args capture elements targets path depth 0 found matched
+                  valued (fun entry inside => reads entry
+                    (by simp only [spineOccurrences, List.mem_append]; exact .inl inside))
+                refine ⟨transferred, fun entry inside => readAll entry ?_⟩
+                simpa [spineOccurrences] using inside
+            | some name =>
+                rw [matchPatternReading_vectorRest] at matched ⊢
+                simp only [relabelList_length, List.mem_filterMap] at matched ⊢
+                obtain ⟨front, frontMatched, restMerged⟩ := matched
+                obtain ⟨read, restReads, merged⟩ := Option.bind_eq_some_iff.mp restMerged
+                rw [mergeBindingsWith_beq] at merged
+                obtain ⟨frontValued, restValued⟩ := valued_of_mergeBindings merged valued
+                have readValue : read = firstValues name := restValued name read List.mem_cons_self
+                subst readValue
+                have restEntry : (⟨⟨name, .left, path ++ [elements.length], captureSpine (capture name) depth⟩,
+                    depth, some .vec⟩ : SpineOccurrence) ∈
+                    spineOccurrences capture .left path depth (.collection .vec elements (some name)) := by
+                  simp [spineOccurrences]
+                have secondRest : second name (path ++ [elements.length]) depth
+                    (.collection .vec (targets.drop elements.length) none) = some (secondValues name) :=
+                  reads _ restEntry _ restReads
+                obtain ⟨⟨front', frontIn, frontValued'⟩, frontRead⟩ := transfer_args capture elements
+                  (targets.take elements.length) path depth 0 front frontMatched frontValued
+                  (fun entry inside => reads entry
+                    (by simp only [spineOccurrences, List.mem_append]; exact .inl inside))
+                obtain ⟨found', merged', valued'⟩ := mergeBindings_some_of_valued front' [(name, secondValues name)]
+                  secondValues frontValued' (by
+                    intro x v inside
+                    simp only [List.mem_singleton, Prod.mk.injEq] at inside
+                    obtain ⟨rfl, rfl⟩ := inside
+                    rfl)
+                refine ⟨⟨found', ⟨front', frontIn, ?_⟩, valued'⟩, fun entry inside => ?_⟩
+                · rw [secondRest, Option.bind_some, mergeBindingsWith_beq]
+                  exact merged'
+                · simp only [spineOccurrences, List.mem_append, Option.toList_some, List.map_cons, List.map_nil,
+                    List.mem_singleton] at inside
+                  rcases inside with inFront | rfl
+                  · exact frontRead entry inFront
+                  · exact ⟨_, restReads⟩
+          · rw [matchPatternReading_bag _ _ _ _ vector] at matched ⊢
+            obtain ⟨transferred, readAll⟩ := transfer_bag capture elements rest kind targets path depth 0 found
+              matched valued (fun entry inside => reads entry (by simpa [spineOccurrences] using inside))
+            exact ⟨transferred, fun entry inside => readAll entry (by simpa [spineOccurrences] using inside)⟩
+        · rw [matchPatternReading_kinds _ _ _ _ sameKind] at matched
+          cases matched
+      all_goals simp [relabel, matchPatternReading] at matched
+termination_by pattern => sizeOf pattern
+decreasing_by all_goals sizeOf_pattern_dec
+
+/-- **A match of renamed patterns transfers**, the `index`-th at child address `index`. -/
+theorem transfer_args {first second : OccurrenceReading} {firstRename secondRename : String → ℕ → String}
+    {firstValues secondValues : String → Pattern} (capture : String → ℕ) :
+    ∀ (patterns terms : List Pattern) (path : List ℕ) (depth index : ℕ) (found : Bindings),
+      found ∈ matchArgsReading (· == ·) first path depth index (relabelList firstRename depth patterns) terms →
+      BindingsValued found firstValues →
+      (∀ entry ∈ spineOccurrencesList capture .left path depth index patterns, ∀ met,
+        ReadsAs first firstRename firstValues entry met → ReadsAs second secondRename secondValues entry met) →
+      (∃ found' ∈ matchArgsReading (· == ·) second path depth index (relabelList secondRename depth patterns) terms,
+        BindingsValued found' secondValues) ∧
+      ∀ entry ∈ spineOccurrencesList capture .left path depth index patterns, ∃ met,
+        ReadsAs first firstRename firstValues entry met
+  | [], [], _, _, _, found, matched, _, _ => by
+      simp only [relabelList, matchArgsReading, List.mem_singleton] at matched ⊢
+      subst matched
+      exact ⟨⟨[], rfl, fun _ _ inside => absurd inside List.not_mem_nil⟩,
+        fun _ inside => by simp [spineOccurrencesList] at inside⟩
+  | [], _ :: _, _, _, _, _, matched, _, _ => by simp [relabelList, matchArgsReading] at matched
+  | _ :: _, [], _, _, _, _, matched, _, _ => by simp [relabelList, matchArgsReading] at matched
+  | pattern :: patterns, term :: terms, path, depth, index, found, matched, valued, reads => by
+      simp only [relabelList, matchArgsReading, List.mem_flatMap, List.mem_filterMap] at matched ⊢
+      obtain ⟨head, headMatched, tail, tailMatched, merged⟩ := matched
+      rw [mergeBindingsWith_beq] at merged
+      obtain ⟨headValued, tailValued⟩ := valued_of_mergeBindings merged valued
+      obtain ⟨⟨head', headIn, headValued'⟩, headRead⟩ := transfer_pattern capture pattern term (path ++ [index])
+        depth head headMatched headValued
+        (fun entry inside => reads entry (by simp only [spineOccurrencesList, List.mem_append]; exact .inl inside))
+      obtain ⟨⟨tail', tailIn, tailValued'⟩, tailRead⟩ := transfer_args capture patterns terms path depth (index + 1)
+        tail tailMatched tailValued
+        (fun entry inside => reads entry (by simp only [spineOccurrencesList, List.mem_append]; exact .inr inside))
+      obtain ⟨found', merged', valued'⟩ := mergeBindings_some_of_valued head' tail' secondValues headValued'
+        tailValued'
+      refine ⟨⟨found', ⟨head', headIn, tail', tailIn, by rw [mergeBindingsWith_beq]; exact merged'⟩, valued'⟩,
+        fun entry inside => ?_⟩
+      simp only [spineOccurrencesList, List.mem_append] at inside
+      rcases inside with inHead | inTail
+      · exact headRead entry inHead
+      · exact tailRead entry inTail
+termination_by patterns => sizeOf patterns
+decreasing_by all_goals sizeOf_pattern_dec
+
+/-- **A match of a renamed bag transfers**: both matches choose the elements in one order, and read the remaining
+elements at the rest. -/
+theorem transfer_bag {first second : OccurrenceReading} {firstRename secondRename : String → ℕ → String}
+    {firstValues secondValues : String → Pattern} (capture : String → ℕ) :
+    ∀ (patterns : List Pattern) (rest : Option String) (kind : CollType) (terms : List Pattern) (path : List ℕ)
+      (depth index : ℕ) (found : Bindings),
+      found ∈ matchBagReading (· == ·) first path depth index (relabelList firstRename depth patterns) rest kind
+        terms →
+      BindingsValued found firstValues →
+      (∀ entry ∈ spineOccurrencesList capture .left path depth index patterns ++ rest.toList.map (fun name =>
+          (⟨⟨name, .left, path ++ [index + patterns.length], captureSpine (capture name) depth⟩, depth, some kind⟩ :
+            SpineOccurrence)), ∀ met,
+        ReadsAs first firstRename firstValues entry met → ReadsAs second secondRename secondValues entry met) →
+      (∃ found' ∈ matchBagReading (· == ·) second path depth index (relabelList secondRename depth patterns) rest
+          kind terms, BindingsValued found' secondValues) ∧
+      ∀ entry ∈ spineOccurrencesList capture .left path depth index patterns ++ rest.toList.map (fun name =>
+          (⟨⟨name, .left, path ++ [index + patterns.length], captureSpine (capture name) depth⟩, depth, some kind⟩ :
+            SpineOccurrence)), ∃ met, ReadsAs first firstRename firstValues entry met
+  | [], none, kind, terms, path, depth, index, found, matched, _, _ => by
+      simp only [relabelList, matchBagReading] at matched ⊢
+      refine ⟨⟨found, matched, ?_⟩, fun entry inside => by simp [spineOccurrencesList] at inside⟩
+      split at matched
+      · simp only [List.mem_singleton] at matched
+        subst matched
+        exact fun _ _ inside => absurd inside List.not_mem_nil
+      · cases matched
+  | [], some name, kind, terms, path, depth, index, found, matched, valued, reads => by
+      simp only [relabelList, matchBagReading, readBinding] at matched ⊢
+      cases firstReads : first name (path ++ [index]) depth (.collection kind terms none) with
+      | none => simp [firstReads] at matched
+      | some read =>
+          simp only [firstReads, Option.map_some, Option.toList_some, List.mem_singleton] at matched
+          subst matched
+          have value : read = firstValues name := valued _ _ List.mem_cons_self
+          subst value
+          have restEntry : (⟨⟨name, .left, path ++ [index + ([] : List Pattern).length],
+              captureSpine (capture name) depth⟩, depth, some kind⟩ : SpineOccurrence) ∈
+              spineOccurrencesList capture .left path depth index [] ++ (some name).toList.map (fun name =>
+                (⟨⟨name, .left, path ++ [index + ([] : List Pattern).length], captureSpine (capture name) depth⟩,
+                  depth, some kind⟩ : SpineOccurrence)) := by
+            simp
+          have here : second name (path ++ [index]) depth (.collection kind terms none) = some (secondValues name) :=
+            reads _ restEntry _ firstReads
+          refine ⟨⟨[(name, secondValues name)], by simp [here], ?_⟩, fun entry inside => ?_⟩
+          · intro x v inside
+            simp only [List.mem_singleton, Prod.mk.injEq] at inside
+            obtain ⟨rfl, rfl⟩ := inside
+            rfl
+          · simp only [spineOccurrencesList, List.nil_append, Option.toList_some, List.map_cons, List.map_nil,
+              List.mem_singleton] at inside
+            subst inside
+            exact ⟨_, firstReads⟩
+  | pattern :: patterns, rest, kind, terms, path, depth, index, found, matched, valued, reads => by
+      simp only [relabelList, matchBagReading, List.mem_flatMap, List.mem_filterMap] at matched ⊢
+      obtain ⟨⟨term, selected⟩, chosen, head, headMatched, tail, tailMatched, merged⟩ := matched
+      rw [mergeBindingsWith_beq] at merged
+      obtain ⟨headValued, tailValued⟩ := valued_of_mergeBindings merged valued
+      have lengths : index + (patterns.length + 1) = index + 1 + patterns.length := by omega
+      obtain ⟨⟨head', headIn, headValued'⟩, headRead⟩ := transfer_pattern capture pattern term (path ++ [index])
+        depth head headMatched headValued
+        (fun entry inside => reads entry (by
+          simp only [spineOccurrencesList, List.mem_append]
+          exact .inl (.inl inside)))
+      obtain ⟨⟨tail', tailIn, tailValued'⟩, tailRead⟩ := transfer_bag capture patterns rest kind
+        (terms.eraseIdx selected) path depth (index + 1) tail tailMatched tailValued
+        (fun entry inside => reads entry (by
+          simp only [spineOccurrencesList, List.mem_append, List.length_cons] at inside ⊢
+          rw [lengths]
+          rcases inside with inElements | inRest
+          · exact .inl (.inr inElements)
+          · exact .inr inRest))
+      obtain ⟨found', merged', valued'⟩ := mergeBindings_some_of_valued head' tail' secondValues headValued'
+        tailValued'
+      refine ⟨⟨found', ⟨(term, selected), chosen, head', headIn, tail', tailIn,
+        by rw [mergeBindingsWith_beq]; exact merged'⟩, valued'⟩, fun entry inside => ?_⟩
+      simp only [spineOccurrencesList, List.mem_append, List.length_cons] at inside
+      rw [lengths] at inside
+      rcases inside with (inHead | inElements) | inRest
+      · exact headRead entry inHead
+      · exact tailRead entry (List.mem_append_left _ inElements)
+      · exact tailRead entry (List.mem_append_right _ inRest)
+termination_by patterns => sizeOf patterns
+decreasing_by all_goals sizeOf_pattern_dec
+end
+
+/-! ### What a match through a reading binds -/
+
+mutual
+/-- **A match through a reading that keeps data binds each name once, only names of the pattern, and data at
+data.** -/
+theorem reading_facts {reading : OccurrenceReading}
+    (keeps : ∀ name path depth value read, isData value = true → reading name path depth value = some read →
+      isData read = true) :
+    ∀ (pattern term : Pattern) (path : List ℕ) (depth : ℕ) (found : Bindings),
+      found ∈ matchPatternReading (· == ·) reading path depth pattern term →
+      MatchesAndInstances.Functional found ∧
+        ∀ x v, (x, v) ∈ found → x ∈ names pattern ∧ (isData term = true → isData v = true)
+  | .fvar name, term, path, depth, found, matched => by
+      simp only [matchPatternReading, readBinding] at matched
+      cases reads : reading name path depth term with
+      | none => simp [reads] at matched
+      | some read =>
+          simp only [reads, Option.map_some, Option.toList_some, List.mem_singleton] at matched
+          subst matched
+          refine ⟨MatchesAndInstances.functional_single _ _, fun x v inside => ?_⟩
+          simp only [List.mem_singleton, Prod.mk.injEq] at inside
+          obtain ⟨rfl, rfl⟩ := inside
+          exact ⟨by simp [names], fun data => keeps _ _ _ _ _ data reads⟩
+  | .bvar _, term, _, _, found, matched => by
+      cases term
+      case bvar =>
+        simp only [matchPatternReading] at matched
+        split at matched
+        · simp only [List.mem_singleton] at matched
+          subst matched
+          exact ⟨MatchesAndInstances.functional_nil, fun _ _ inside => absurd inside List.not_mem_nil⟩
+        · cases matched
+      all_goals simp [matchPatternReading] at matched
+  | .apply _ arguments, term, path, depth, found, matched => by
+      cases term
+      case apply actualLabel targets =>
+        simp only [matchPatternReading] at matched
+        split at matched
+        · obtain ⟨functional, keys⟩ := readingArgs_facts keeps arguments targets path depth 0 found matched
+          refine ⟨functional, fun x v inside => ⟨by simpa only [names] using (keys x v inside).1, fun data => ?_⟩⟩
+          simp only [isData] at data
+          exact (keys x v inside).2 data
+        · cases matched
+      all_goals simp [matchPatternReading] at matched
+  | .lambda _ body, term, path, depth, found, matched => by
+      cases term
+      case lambda actualBinder targetBody =>
+        simp only [matchPatternReading] at matched
+        obtain ⟨functional, keys⟩ := reading_facts keeps body targetBody (path ++ [0]) (depth + 1) found matched
+        refine ⟨functional, fun x v inside => ⟨by simpa only [names] using (keys x v inside).1, fun data => ?_⟩⟩
+        simp only [isData, Bool.and_eq_true] at data
+        exact (keys x v inside).2 data.2
+      all_goals simp [matchPatternReading] at matched
+  | .multiLambda arity _ body, term, path, depth, found, matched => by
+      cases term
+      case multiLambda actualArity actualBinders targetBody =>
+        simp only [matchPatternReading] at matched
+        split at matched
+        · obtain ⟨functional, keys⟩ := reading_facts keeps body targetBody (path ++ [0]) (depth + arity) found
+            matched
+          refine ⟨functional, fun x v inside => ⟨by simpa only [names] using (keys x v inside).1, fun data => ?_⟩⟩
+          simp only [isData, Bool.and_eq_true] at data
+          exact (keys x v inside).2 data.2
+        · cases matched
+      all_goals simp [matchPatternReading] at matched
+  | .subst body value, term, path, depth, found, matched => by
+      cases term
+      case subst targetBody targetValue =>
+        simp only [matchPatternReading, List.mem_flatMap, List.mem_filterMap] at matched
+        obtain ⟨bodyFound, bodyMatched, valueFound, valueMatched, merged⟩ := matched
+        rw [mergeBindingsWith_beq] at merged
+        obtain ⟨bodyFunctional, bodyKeys⟩ := reading_facts keeps body targetBody (path ++ [0]) (depth + 1)
+          bodyFound bodyMatched
+        obtain ⟨valueFunctional, valueKeys⟩ := reading_facts keeps value targetValue (path ++ [1]) depth valueFound
+          valueMatched
+        refine ⟨bodyFunctional.merge merged valueFunctional, fun x v inside => ?_⟩
+        simp only [names, List.mem_append, isData, Bool.and_eq_true]
+        rcases MatchesAndInstances.mem_of_mergeBindings merged inside with inBody | inValue
+        · exact ⟨.inl (bodyKeys x v inBody).1, fun data => (bodyKeys x v inBody).2 data.1⟩
+        · exact ⟨.inr (valueKeys x v inValue).1, fun data => (valueKeys x v inValue).2 data.2⟩
+      all_goals simp [matchPatternReading] at matched
+  | .collection kind elements rest, term, path, depth, found, matched => by
+      cases term
+      case collection actualKind targets actualRest =>
+        by_cases sameKind : kind = actualKind
+        · subst sameKind
+          by_cases vector : kind = .vec
+          · subst vector
+            cases rest with
+            | none =>
+                rw [matchPatternReading_vector] at matched
+                obtain ⟨functional, keys⟩ := readingArgs_facts keeps elements targets path depth 0 found matched
+                refine ⟨functional, fun x v inside => ⟨by simpa [names] using (keys x v inside).1,
+                  fun data => ?_⟩⟩
+                simp only [isData, Bool.and_eq_true] at data
+                exact (keys x v inside).2 data.2
+            | some name =>
+                rw [matchPatternReading_vectorRest] at matched
+                simp only [List.mem_filterMap] at matched
+                obtain ⟨front, frontMatched, restMerged⟩ := matched
+                obtain ⟨read, reads, merged⟩ := Option.bind_eq_some_iff.mp restMerged
+                rw [mergeBindingsWith_beq] at merged
+                obtain ⟨frontFunctional, frontKeys⟩ := readingArgs_facts keeps elements _ path depth 0 front
+                  frontMatched
+                refine ⟨frontFunctional.merge merged (MatchesAndInstances.functional_single _ _),
+                  fun x v inside => ?_⟩
+                simp only [names, List.mem_append, Option.toList_some, List.mem_singleton, isData, Bool.and_eq_true]
+                rcases MatchesAndInstances.mem_of_mergeBindings merged inside with inFront | inRest
+                · exact ⟨.inl (frontKeys x v inFront).1, fun data => (frontKeys x v inFront).2
+                    (isDataList_iff.mpr fun t member => isDataList_iff.mp data.2 t (List.mem_of_mem_take member))⟩
+                · simp only [List.mem_singleton, Prod.mk.injEq] at inRest
+                  obtain ⟨rfl, rfl⟩ := inRest
+                  refine ⟨.inr rfl, fun data => keeps _ _ _ _ _ ?_ reads⟩
+                  simp only [isData, Option.isNone_none, Bool.true_and]
+                  exact isDataList_iff.mpr fun t member => isDataList_iff.mp data.2 t (List.mem_of_mem_drop member)
+          · rw [matchPatternReading_bag _ _ _ _ vector] at matched
+            obtain ⟨functional, keys⟩ := readingBag_facts keeps elements rest kind targets path depth 0 found matched
+            refine ⟨functional, fun x v inside => ⟨by simpa [names] using (keys x v inside).1, fun data => ?_⟩⟩
+            simp only [isData, Bool.and_eq_true] at data
+            exact (keys x v inside).2 data.2
+        · rw [matchPatternReading_kinds _ _ _ _ sameKind] at matched
+          cases matched
+      all_goals simp [matchPatternReading] at matched
+termination_by pattern => sizeOf pattern
+decreasing_by all_goals sizeOf_pattern_dec
+
+theorem readingArgs_facts {reading : OccurrenceReading}
+    (keeps : ∀ name path depth value read, isData value = true → reading name path depth value = some read →
+      isData read = true) :
+    ∀ (patterns terms : List Pattern) (path : List ℕ) (depth index : ℕ) (found : Bindings),
+      found ∈ matchArgsReading (· == ·) reading path depth index patterns terms →
+      MatchesAndInstances.Functional found ∧
+        ∀ x v, (x, v) ∈ found → x ∈ namesList patterns ∧ (isDataList terms = true → isData v = true)
+  | [], [], _, _, _, found, matched => by
+      simp only [matchArgsReading, List.mem_singleton] at matched
+      subst matched
+      exact ⟨MatchesAndInstances.functional_nil, fun _ _ inside => absurd inside List.not_mem_nil⟩
+  | [], _ :: _, _, _, _, _, matched => by simp [matchArgsReading] at matched
+  | _ :: _, [], _, _, _, _, matched => by simp [matchArgsReading] at matched
+  | pattern :: patterns, term :: terms, path, depth, index, found, matched => by
+      simp only [matchArgsReading, List.mem_flatMap, List.mem_filterMap] at matched
+      obtain ⟨head, headMatched, tail, tailMatched, merged⟩ := matched
+      rw [mergeBindingsWith_beq] at merged
+      obtain ⟨headFunctional, headKeys⟩ := reading_facts keeps pattern term (path ++ [index]) depth head headMatched
+      obtain ⟨tailFunctional, tailKeys⟩ := readingArgs_facts keeps patterns terms path depth (index + 1) tail
+        tailMatched
+      refine ⟨headFunctional.merge merged tailFunctional, fun x v inside => ?_⟩
+      simp only [namesList, List.mem_append, isDataList, Bool.and_eq_true]
+      rcases MatchesAndInstances.mem_of_mergeBindings merged inside with inHead | inTail
+      · exact ⟨.inl (headKeys x v inHead).1, fun data => (headKeys x v inHead).2 data.1⟩
+      · exact ⟨.inr (tailKeys x v inTail).1, fun data => (tailKeys x v inTail).2 data.2⟩
+termination_by patterns => sizeOf patterns
+decreasing_by all_goals sizeOf_pattern_dec
+
+theorem readingBag_facts {reading : OccurrenceReading}
+    (keeps : ∀ name path depth value read, isData value = true → reading name path depth value = some read →
+      isData read = true) :
+    ∀ (patterns : List Pattern) (rest : Option String) (kind : CollType) (terms : List Pattern) (path : List ℕ)
+      (depth index : ℕ) (found : Bindings),
+      found ∈ matchBagReading (· == ·) reading path depth index patterns rest kind terms →
+      MatchesAndInstances.Functional found ∧
+        ∀ x v, (x, v) ∈ found → x ∈ namesList patterns ++ rest.toList ∧ (isDataList terms = true → isData v = true)
+  | [], none, _, terms, _, _, _, found, matched => by
+      simp only [matchBagReading] at matched
+      split at matched
+      · simp only [List.mem_singleton] at matched
+        subst matched
+        exact ⟨MatchesAndInstances.functional_nil, fun _ _ inside => absurd inside List.not_mem_nil⟩
+      · cases matched
+  | [], some name, kind, terms, path, depth, index, found, matched => by
+      simp only [matchBagReading, readBinding] at matched
+      cases reads : reading name (path ++ [index]) depth (.collection kind terms none) with
+      | none => simp [reads] at matched
+      | some read =>
+          simp only [reads, Option.map_some, Option.toList_some, List.mem_singleton] at matched
+          subst matched
+          refine ⟨MatchesAndInstances.functional_single _ _, fun x v inside => ?_⟩
+          simp only [List.mem_singleton, Prod.mk.injEq] at inside
+          obtain ⟨rfl, rfl⟩ := inside
+          refine ⟨by simp [namesList], fun data => keeps _ _ _ _ _ ?_ reads⟩
+          simp only [isData, Option.isNone_none, Bool.true_and]
+          exact data
+  | pattern :: patterns, rest, kind, terms, path, depth, index, found, matched => by
+      simp only [matchBagReading, List.mem_flatMap, List.mem_filterMap] at matched
+      obtain ⟨⟨term, selected⟩, chosen, head, headMatched, tail, tailMatched, merged⟩ := matched
+      rw [mergeBindingsWith_beq] at merged
+      obtain ⟨headFunctional, headKeys⟩ := reading_facts keeps pattern term (path ++ [index]) depth head headMatched
+      obtain ⟨tailFunctional, tailKeys⟩ := readingBag_facts keeps patterns rest kind (terms.eraseIdx selected) path
+        depth (index + 1) tail tailMatched
+      refine ⟨headFunctional.merge merged tailFunctional, fun x v inside => ?_⟩
+      simp only [namesList, List.mem_append]
+      rcases MatchesAndInstances.mem_of_mergeBindings merged inside with inHead | inTail
+      · exact ⟨.inl (.inl (headKeys x v inHead).1), fun data =>
+          (headKeys x v inHead).2 (isDataList_iff.mp data term (List.fst_mem_of_mem_zipIdx chosen))⟩
+      · obtain ⟨named, dataTail⟩ := tailKeys x v inTail
+        refine ⟨?_, fun data => dataTail (isDataList_iff.mpr fun t member =>
+          isDataList_iff.mp data t (List.mem_of_mem_eraseIdx member))⟩
+        rcases List.mem_append.mp named with inPatterns | inRest
+        · exact .inl (.inr inPatterns)
+        · exact .inr inRest
+termination_by patterns => sizeOf patterns
+decreasing_by all_goals sizeOf_pattern_dec
+end
+
+/-- **The capture convention reads data from data**: it lowers indices. -/
+theorem captureReading_keeps (left : Pattern) :
+    ∀ name path depth value read, isData value = true → captureReading left name path depth value = some read →
+      isData read = true := by
+  intro name path depth value read data reads
+  simp only [captureReading] at reads
+  split at reads
+  · rw [← lowerBVars?_eq_some_iff.mp reads, MatchesAndInstances.isData_liftBVars] at data
+    exact data
+  · cases reads
+
+/-! ### The names of a read left side -/
+
+mutual
+  /-- The names of a renamed pattern are the names its occurrences carry. -/
+  theorem names_relabel (rename : String → ℕ → String) (capture : String → ℕ) (site : RulePatternSite) :
+      ∀ (path : List ℕ) (depth : ℕ) (pattern : Pattern),
+        names (relabel rename depth pattern) = (spineOccurrences capture site path depth pattern).map (entryName rename)
+    | _, _, .bvar _ => rfl
+    | _, _, .fvar _ => rfl
+    | path, depth, .apply _ arguments => by
+        simp only [relabel, names, spineOccurrences]
+        exact namesList_relabelList rename capture site path depth 0 arguments
+    | path, depth, .lambda _ body => by
+        simp only [relabel, names, spineOccurrences]
+        exact names_relabel rename capture site (path ++ [0]) (depth + 1) body
+    | path, depth, .multiLambda arity _ body => by
+        simp only [relabel, names, spineOccurrences]
+        exact names_relabel rename capture site (path ++ [0]) (depth + arity) body
+    | path, depth, .subst body value => by
+        simp only [relabel, names, spineOccurrences, List.map_append]
+        rw [names_relabel rename capture site (path ++ [0]) (depth + 1) body,
+          names_relabel rename capture site (path ++ [1]) depth value]
+    | path, depth, .collection kind elements rest => by
+        simp only [relabel, names, spineOccurrences, List.map_append]
+        rw [namesList_relabelList rename capture site path depth 0 elements]
+        cases rest <;> rfl
+
+  theorem namesList_relabelList (rename : String → ℕ → String) (capture : String → ℕ) (site : RulePatternSite) :
+      ∀ (path : List ℕ) (depth index : ℕ) (patterns : List Pattern),
+        namesList (relabelList rename depth patterns) =
+          (spineOccurrencesList capture site path depth index patterns).map (entryName rename)
+    | _, _, _, [] => rfl
+    | path, depth, index, pattern :: patterns => by
+        simp only [relabelList, namesList, spineOccurrencesList, List.map_append]
+        rw [names_relabel rename capture site (path ++ [index]) depth pattern,
+          namesList_relabelList rename capture site path depth (index + 1) patterns]
+end
+
+theorem names_eq_occurrences (capture : String → ℕ) (site : RulePatternSite) (path : List ℕ) (depth : ℕ)
+    (pattern : Pattern) :
+    names pattern = (spineOccurrences capture site path depth pattern).map (entryName fun name _ => name) := by
+  conv_lhs => rw [← relabel_self depth pattern]
+  exact names_relabel _ capture site path depth pattern
+
+mutual
+  /-- A renaming that keeps a metavariable at its capture depth keeps its name. -/
+  theorem mem_names_relabel {rename : String → ℕ → String} {name : String} {capture : ℕ}
+      (fixed : rename name capture = name) :
+      ∀ (depth : ℕ) (pattern : Pattern), captureDepth name depth pattern = some capture →
+        name ∈ names (relabel rename depth pattern)
+    | depth, .fvar other, found => by
+        simp only [captureDepth] at found
+        split at found
+        · rename_i same
+          have named : other = name := by simpa using same
+          subst named
+          simp only [Option.some.injEq] at found
+          subst found
+          simp [relabel, names, fixed]
+        · cases found
+    | _, .bvar _, found => by simp [captureDepth] at found
+    | depth, .apply _ arguments, found => by
+        simp only [captureDepth] at found
+        simp only [relabel, names]
+        exact mem_namesList_relabelList fixed depth arguments found
+    | depth, .lambda _ body, found => by
+        simp only [captureDepth] at found
+        simp only [relabel, names]
+        exact mem_names_relabel fixed (depth + 1) body found
+    | depth, .multiLambda arity _ body, found => by
+        simp only [captureDepth] at found
+        simp only [relabel, names]
+        exact mem_names_relabel fixed (depth + arity) body found
+    | depth, .subst body value, found => by
+        simp only [captureDepth] at found
+        simp only [relabel, names, List.mem_append]
+        cases bodyFound : captureDepth name (depth + 1) body with
+        | some k =>
+            simp only [bodyFound, Option.some.injEq] at found
+            subst found
+            exact .inl (mem_names_relabel fixed (depth + 1) body bodyFound)
+        | none =>
+            simp only [bodyFound] at found
+            exact .inr (mem_names_relabel fixed depth value found)
+    | depth, .collection _ elements rest, found => by
+        simp only [captureDepth] at found
+        simp only [relabel, names, List.mem_append]
+        cases elementsFound : captureDepthList name depth elements with
+        | some k =>
+            simp only [elementsFound, Option.some.injEq] at found
+            subst found
+            exact .inl (mem_namesList_relabelList fixed depth elements elementsFound)
+        | none =>
+            simp only [elementsFound] at found
+            cases rest with
+            | none => cases found
+            | some restName =>
+                simp only at found
+                split at found
+                · rename_i same
+                  have named : restName = name := by simpa using same
+                  subst named
+                  exact .inr (by simp)
+                · cases found
+
+  theorem mem_namesList_relabelList {rename : String → ℕ → String} {name : String} {capture : ℕ}
+      (fixed : rename name capture = name) :
+      ∀ (depth : ℕ) (patterns : List Pattern), captureDepthList name depth patterns = some capture →
+        name ∈ namesList (relabelList rename depth patterns)
+    | _, [], found => by simp [captureDepthList] at found
+    | depth, pattern :: patterns, found => by
+        simp only [captureDepthList] at found
+        simp only [relabelList, namesList, List.mem_append]
+        cases patternFound : captureDepth name depth pattern with
+        | some k =>
+            simp only [patternFound, Option.some.injEq] at found
+            subst found
+            exact .inl (mem_names_relabel fixed depth pattern patternFound)
+        | none =>
+            simp only [patternFound] at found
+            exact .inr (mem_namesList_relabelList fixed depth patterns found)
+end
+
+/-- **A read left side keeps every metavariable**, at its binding occurrence. -/
+theorem mem_names_readLeft_of_mem {left : Pattern} {avoid : List String} {name : String}
+    (inside : name ∈ names left) : name ∈ names (readLeft left avoid) := by
+  rw [names_eq_occurrences (captureAt left) .left [] 0 left] at inside
+  obtain ⟨entry, member, named⟩ := List.mem_map.mp inside
+  rw [entryName_self] at named
+  subst named
+  exact mem_names_relabel (rename := readRename left avoid) (by simp [readRename]) 0 left
+    (captureDepth_eq_captureAt member)
+
+/-- **The names of a read left side** are its metavariables and the fresh names of its occurrences off their capture
+depths. -/
+theorem mem_names_readLeft {left : Pattern} {avoid : List String} {name : String}
+    (inside : name ∈ names (readLeft left avoid)) :
+    name ∈ names left ∨ ∃ pair ∈ offPairs left, name = readName avoid pair.1 pair.2 := by
+  rw [readLeft, names_relabel _ (captureAt left) .left [] 0 left] at inside
+  obtain ⟨entry, member, rfl⟩ := List.mem_map.mp inside
+  have original : entry.occurrence.name ∈ names left := by
+    rw [names_eq_occurrences (captureAt left) .left [] 0 left]
+    exact List.mem_map.mpr ⟨entry, member, entryName_self entry⟩
+  cases kind : entry.restKind with
+  | some _ => exact .inl (by simpa [entryName, kind] using original)
+  | none =>
+      simp only [entryName, kind, readRename]
+      split
+      · exact .inl original
+      · rename_i off
+        exact .inr ⟨_, mem_offPairs.mpr ⟨entry, member, kind, off, rfl⟩, rfl⟩
+
+theorem readName_mem_names {left : Pattern} {avoid : List String} {pair : String × ℕ} (inside : pair ∈ offPairs left) :
+    readName avoid pair.1 pair.2 ∈ names (readLeft left avoid) := by
+  obtain ⟨entry, member, kind, off, rfl⟩ := mem_offPairs.mp inside
+  rw [readLeft, names_relabel _ (captureAt left) .left [] 0 left]
+  exact List.mem_map.mpr ⟨entry, member, by simp [entryName, kind, readRename, off]⟩
+
+/-! ### Reference matches as plain matches of a read left side -/
+
+/-- **A plain match of a read left side whose fresh names lower to their metavariables is a reference match**, at one
+valuation. -/
+theorem read_sound {left : Pattern} {avoid : List String} (rests : restsAtCapture left = true)
+    {valuation : String → Pattern}
+    (reads : ∀ pair ∈ offPairs left, captureAt left pair.1 ≤ pair.2 ∧
+      valuation (readName avoid pair.1 pair.2) = liftBVars 0 (pair.2 - captureAt left pair.1) (valuation pair.1))
+    {s : Pattern} {found : Bindings} (matched : MatchRel (readLeft left avoid) s found)
+    (valued : BindingsValued found valuation) :
+    ∃ initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0 left s, BindingsValued initial valuation := by
+  have plain : found ∈ matchPatternReading (· == ·) identityReading [] 0 (relabel (readRename left avoid) 0 left) s := by
+    rw [matchPatternReading_identity]
+    exact matchPattern_iff_matchRel.mpr matched
+  have hyp : ∀ entry ∈ spineOccurrences (captureAt left) .left [] 0 left, ∀ met,
+      ReadsAs identityReading (readRename left avoid) valuation entry met →
+      ReadsAs (captureReading left) (fun name _ => name) valuation entry met := by
+    intro entry inside met readsFirst
+    have captured := captureDepth_eq_captureAt inside
+    simp only [ReadsAs, identityReading, Option.some.injEq] at readsFirst
+    simp only [ReadsAs]
+    cases kind : entry.restKind with
+    | some _ =>
+        have atCapture : captureAt left entry.occurrence.name = entry.depth := by
+          have here := List.all_eq_true.mp rests entry inside
+          simpa [kind] using here
+        simp only [entryName, kind] at readsFirst ⊢
+        rw [readsFirst]
+        exact captureReading_at_capture (by rw [captured, atCapture]) _
+    | none =>
+        simp only [entryName, kind, readRename] at readsFirst ⊢
+        by_cases atCapture : captureAt left entry.occurrence.name = entry.depth
+        · rw [ite_eq_left atCapture] at readsFirst
+          rw [readsFirst]
+          exact captureReading_at_capture (by rw [captured, atCapture]) _
+        · rw [ite_eq_right atCapture] at readsFirst
+          obtain ⟨below, lifted⟩ := reads _ (mem_offPairs.mpr ⟨entry, inside, kind, atCapture, rfl⟩)
+          rw [readsFirst, lifted]
+          exact (captureReading_eq_some_iff below).mpr rfl
+  obtain ⟨transferred, -⟩ := transfer_pattern (captureAt left) left s [] 0 found plain valued hyp
+  rw [relabel_self] at transferred
+  exact transferred
+
+/-- **A reference match is a plain match of a read left side**, at a valuation whose fresh names lift their
+metavariables; and no occurrence of the matched left side sits above its capture depth. -/
+theorem read_complete {left : Pattern} {avoid : List String} (rests : restsAtCapture left = true)
+    {valuation : String → Pattern}
+    (reads : ∀ pair ∈ offPairs left,
+      valuation (readName avoid pair.1 pair.2) = liftBVars 0 (pair.2 - captureAt left pair.1) (valuation pair.1))
+    {s : Pattern} {initial : Bindings}
+    (matched : initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0 left s)
+    (valued : BindingsValued initial valuation) :
+    (∃ found, MatchRel (readLeft left avoid) s found ∧ BindingsValued found valuation) ∧
+      ∀ pair ∈ offPairs left, captureAt left pair.1 ≤ pair.2 := by
+  have reference : initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0
+      (relabel (fun name _ => name) 0 left) s := by
+    rw [relabel_self]
+    exact matched
+  have hyp : ∀ entry ∈ spineOccurrences (captureAt left) .left [] 0 left, ∀ met,
+      ReadsAs (captureReading left) (fun name _ => name) valuation entry met →
+      ReadsAs identityReading (readRename left avoid) valuation entry met := by
+    intro entry inside met readsFirst
+    have captured := captureDepth_eq_captureAt inside
+    simp only [ReadsAs, identityReading, Option.some.injEq] at readsFirst ⊢
+    cases kind : entry.restKind with
+    | some _ =>
+        have atCapture : captureAt left entry.occurrence.name = entry.depth := by
+          have here := List.all_eq_true.mp rests entry inside
+          simpa [kind] using here
+        simp only [entryName, kind] at readsFirst ⊢
+        rw [captureReading_at_capture (by rw [captured, atCapture]) met] at readsFirst
+        exact Option.some.inj readsFirst
+    | none =>
+        simp only [entryName, kind, readRename] at readsFirst ⊢
+        by_cases atCapture : captureAt left entry.occurrence.name = entry.depth
+        · rw [ite_eq_left atCapture]
+          rw [captureReading_at_capture (by rw [captured, atCapture]) met] at readsFirst
+          exact Option.some.inj readsFirst
+        · rw [ite_eq_right atCapture, reads _ (mem_offPairs.mpr ⟨entry, inside, kind, atCapture, rfl⟩)]
+          by_cases below : captureAt left entry.occurrence.name ≤ entry.depth
+          · exact ((captureReading_eq_some_iff below).mp readsFirst).symm
+          · rw [captureReading_above (Nat.lt_of_not_le below)] at readsFirst
+            cases readsFirst
+  obtain ⟨⟨found, foundIn, foundValued⟩, readAll⟩ := transfer_pattern (captureAt left) left s [] 0 initial
+    reference valued hyp
+  rw [matchPatternReading_identity] at foundIn
+  refine ⟨⟨found, matchPattern_sound foundIn, foundValued⟩, fun pair inside => ?_⟩
+  obtain ⟨entry, member, kind, -, rfl⟩ := mem_offPairs.mp inside
+  obtain ⟨met, readsMet⟩ := readAll entry member
+  simp only [ReadsAs, entryName, kind] at readsMet
+  by_contra above
+  rw [captureReading_above (Nat.lt_of_not_le above)] at readsMet
+  cases readsMet
+
+/-- **The values of the fresh names of a left side**: each its metavariable's value lifted across the binders it sits
+under beyond its capture. -/
+def offValues (left : Pattern) (avoid : List String) (values : String → Pattern) : Bindings :=
+  (offPairs left).map fun pair =>
+    (readName avoid pair.1 pair.2, liftBVars 0 (pair.2 - captureAt left pair.1) (values pair.1))
+
+theorem find?_offValues {left : Pattern} {avoid : List String} {values : String → Pattern} {pair : String × ℕ}
+    (inside : pair ∈ offPairs left) :
+    (offValues left avoid values).find? (·.1 == readName avoid pair.1 pair.2) =
+      some (readName avoid pair.1 pair.2, liftBVars 0 (pair.2 - captureAt left pair.1) (values pair.1)) := by
+  have present : ((offValues left avoid values).find? (·.1 == readName avoid pair.1 pair.2)).isSome := by
+    rw [List.find?_isSome]
+    exact ⟨_, List.mem_map.mpr ⟨pair, inside, rfl⟩, by simp⟩
+  obtain ⟨entry, found⟩ := Option.isSome_iff_exists.mp present
+  have hit := List.find?_some found
+  obtain ⟨other, -, rfl⟩ := List.mem_map.mp (List.mem_of_find?_eq_some found)
+  obtain ⟨sameName, sameDepth⟩ := readName_inj (beq_iff_eq.mp hit)
+  obtain ⟨x, e⟩ := pair
+  obtain ⟨x', e'⟩ := other
+  simp only at sameName sameDepth
+  subst sameName
+  subst sameDepth
+  exact found
+
+theorem mem_offValues {left : Pattern} {avoid : List String} {values : String → Pattern} {key : String}
+    {value : Pattern} (inside : (key, value) ∈ offValues left avoid values) :
+    ∃ pair ∈ offPairs left, key = readName avoid pair.1 pair.2 := by
+  obtain ⟨pair, member, same⟩ := List.mem_map.mp inside
+  exact ⟨pair, member, (Prod.mk.inj same).1.symm⟩
+
+/-! ### Reference triples -/
+
+/-- **A reference triple instance from data passes its premises at data bindings, binds what its left side and
+premises bind, and its target is data when it closes its splices**, its left side read by the capture convention. -/
+theorem readTriple_data (dataRows : DataRows relEnv language)
+    {left right : Pattern} {premises : List Premise} (shape : TripleShape left right premises)
+    (rows : OpenRows relEnv language (names left) premises)
+    {S : Pattern → Pattern → Prop} (keeps : ∀ u v, isData u = true → S u v → isData v = true)
+    {s : Pattern} (data : isData s = true) {initial final : Bindings} {witnesses : List Witness}
+    (nested : ∀ step, (∃ witness ∈ witnesses, StepWithin step witness) →
+      ∀ u v, StepValid relEnv language u step v → S u v)
+    (matched : initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0 left s)
+    (passed : PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final)
+    (closes : BagSettled final (kindedRests right)) :
+    BindingsExtends initial final ∧ DataOn final ∧
+      Hold relEnv language S (captureSitesOf left premises) DataOn final (names left) premises ∧
+      (∀ x v, (x, v) ∈ final → x ∈ boundAfter (names left) premises) ∧
+      ∀ {t : Pattern}, applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t → isData t = true := by
+  obtain ⟨last, flows⟩ := shape.flows
+  obtain ⟨covered, settled, bags⟩ := ReferenceRestMatching.matchPatternReading_binds
+    (ReferenceRestMatching.captureReading_preservesClosedCollections left) left matched
+  obtain ⟨-, facts⟩ := reading_facts (captureReading_keeps left) left s [] 0 initial matched
+  obtain ⟨above, -, finalKeys, finalData, hold⟩ := premises_sound dataRows keeps flows rows nested covered
+    (fun x v inside => (facts x v inside).1)
+    (fun x v found => (facts x v (List.mem_of_find?_eq_some found)).2 data) settled bags passed
+  refine ⟨above, finalData, hold, ?_, fun instance_ => Instantiation.moved_instance_data finalData _ 0 right
+    shape.rightCanonical (bagSettled_kindedRests.mp closes).1 (bagSettled_kindedRests.mp closes).2 instance_⟩
+  rw [← Flows.last_eq flows]
+  exact finalKeys
+
+end OffCapture
+
 /-- **Steps of data that close their splices are data**, by the size of their witnesses. -/
 theorem stepValid_data (dataRows : DataRows relEnv language)
-    (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true)
+    (readable : ∀ rule ∈ language.rewrites, captureReadable rule = true)
     (shapes : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises)
     (rows : ∀ rule ∈ language.rewrites, OpenRows relEnv language (names rule.left) rule.premises) :
     ∀ (n : ℕ) {witness : Witness} {s t : Pattern}, sizeOf witness < n → isData s = true →
@@ -1522,29 +2740,28 @@ theorem stepValid_data (dataRows : DataRows relEnv language)
       cases valid with
       | rule found matched passed reduced =>
         rename_i index rule initial final witnesses
-        rw [ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩)))] at reduced
-        cases reduced
+        have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
+        rw [ruleReduct?_of_captureReadable (readable rule member)] at reduced
         obtain ⟨top, nested⟩ := (closes_rule_iff found passed).mp closed
-        rw [captureCompatible_match (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))] at matched
-        exact (triple_data dataRows (shapes rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))
-          (rows rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))
+        rw [matchRule_of_captureReadable (readable rule member)] at matched
+        exact (readTriple_data dataRows (shapes rule member) (rows rule member)
           (S := fun u v => ∃ w, sizeOf w < n ∧ StepValid relEnv language u w v ∧ closes language w = true)
-          (fun _ _ uData ⟨_, wSmall, wValid, wClosed⟩ => stepValid_data dataRows byCapture shapes rows n wSmall
+          (fun _ _ uData ⟨_, wSmall, wValid, wClosed⟩ => stepValid_data dataRows readable shapes rows n wSmall
             uData wValid wClosed) data
           (fun step inside u v stepped =>
             ⟨step, by have := nested_lt (index := index) (initial := initial) inside; omega, stepped,
               nested step inside⟩)
-          (matchPattern_sound matched) passed top).2.2.2
+          matched passed top).2.2.2.2 reduced
 
 /-- **Steps of data from a source whose splices close are data.** -/
 theorem step_data (dataRows : DataRows relEnv language)
-    (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true)
+    (readable : ∀ rule ∈ language.rewrites, captureReadable rule = true)
     (shapes : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises)
     (rows : ∀ rule ∈ language.rewrites, OpenRows relEnv language (names rule.left) rule.premises) {s t : Pattern}
     (closing : SplicesClose relEnv language s) (data : isData s = true) (stepped : Step relEnv language s t) :
     isData t = true := by
   obtain ⟨witness, valid⟩ := stepped
-  exact stepValid_data dataRows byCapture shapes rows (sizeOf witness + 1) (Nat.lt_succ_self _) data valid
+  exact stepValid_data dataRows readable shapes rows (sizeOf witness + 1) (Nat.lt_succ_self _) data valid
     (closing witness t valid)
 
 end Mettapedia.GSLT.Compilation.Uniform.StepPremises
@@ -1554,3 +2771,7 @@ end Mettapedia.GSLT.Compilation.Uniform.StepPremises
 #print axioms Mettapedia.GSLT.Compilation.Uniform.StepPremises.premises_complete
 #print axioms Mettapedia.GSLT.Compilation.Uniform.StepPremises.step_data
 #print axioms Mettapedia.GSLT.Compilation.Uniform.StepPremises.splicesClose_of_within
+#print axioms Mettapedia.GSLT.Compilation.Uniform.StepPremises.step_iff_read
+#print axioms Mettapedia.GSLT.Compilation.Uniform.StepPremises.read_sound
+#print axioms Mettapedia.GSLT.Compilation.Uniform.StepPremises.read_complete
+#print axioms Mettapedia.GSLT.Compilation.Uniform.StepPremises.readTriple_data

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
-import Mathlib.CategoryTheory.EpiMono
+module
+
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+public import Mathlib.CategoryTheory.EpiMono
 
 /-!
 # Syntactic contexts with retractable future substitutions
@@ -9,6 +11,8 @@ Opposite arrows are the permitted future changes. Fresh-variable extension
 is admitted by an explicit assignment to the fresh variable; substitution
 under every binder still uses the original term action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

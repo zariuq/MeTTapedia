@@ -1,4 +1,9 @@
-import MettaHyperonFull.Minimal.Stdlib
+module
+
+public import MettaHyperonFull.Minimal.Stdlib
+public meta import MettaHyperonFull.Minimal.Stdlib
+
+@[expose] public section
 open Metta.Minimal
 
 /-! # E2b engine-reduction feasibility record (Route B)  — 2026-07-03, empirical

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+module
+
+public import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+
+@[expose] public section
 
 /-!
 # Distinguishing local inference refusal from conversion exhaustion
@@ -123,10 +127,10 @@ theorem accepted_sound {environment : Environment} {fuel : Nat} {witness : Witne
   requirements_sound ((requirements_iff environment fuel witness conclusion parents).mp accepted)
 
 namespace Controls
-private def environment : Environment :=
+def environment : Environment :=
   { terms := [⟨"p", .prop, none⟩, ⟨"alias", .prop, some (.named "p")⟩]
     known := [⟨"proof", .named "alias"⟩] }
-private def claim : Judgment := ⟨⟨0, [], []⟩, .named "p"⟩
+def claim : Judgment := ⟨⟨0, [], []⟩, .named "p"⟩
 
 theorem insufficient_conversion_fuel_is_exhaustion :
     observe environment 0 (.known "proof") claim = .exhausted := by
@@ -147,3 +151,5 @@ theorem changing_claim_is_refusal :
 end Controls
 
 end Mettapedia.Languages.Megalodon.RuleObservation
+
+end

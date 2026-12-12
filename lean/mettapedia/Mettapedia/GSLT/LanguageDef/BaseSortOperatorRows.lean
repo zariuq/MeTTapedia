@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Lean.Elab.Command
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Lean.Elab.Command
 
 /-!
 # Ordered base-sort operators
@@ -9,6 +12,8 @@ its arguments. The caller's two builders give the pattern constructor and
 grammar entry. Both receive the same symbol and argument order, and the
 grammar builder retains the caller's lexical and evaluation policy.
 -/
+
+public meta section
 
 set_option autoImplicit false
 

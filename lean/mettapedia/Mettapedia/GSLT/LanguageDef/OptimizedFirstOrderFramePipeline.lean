@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LiteralHeadSeparationCompilation
-import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.LiteralHeadSeparationCompilation
+public import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameCompilation
 
 /-!
 # Composed optimized first-order frame pipeline
@@ -16,6 +18,8 @@ leading-hole templates retain the preceding representation, repeated holes
 and empty images keep their occurrence semantics, and interleaved bind/check
 instructions preserve their original stack coordinates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.OptimizedFirstOrderFramePipeline
 

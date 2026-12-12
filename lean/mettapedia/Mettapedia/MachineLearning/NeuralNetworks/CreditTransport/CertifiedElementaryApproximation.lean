@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedCorrectRounding
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedCorrectRounding
 
 /-!
 # Certified elementary-function approximation
@@ -23,6 +25,9 @@ endpoint values alone cannot bound an interior extremum.  This module does not
 certify a Taylor-series generator, Sturm sequence, root oracle, or runtime
 elementary-function implementation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -107,7 +112,7 @@ theorem uniform_error_of_check
 
 end ApproximationBudgetCertificate
 
-private def exactBudget : ApproximationBudgetCertificate :=
+def exactBudget : ApproximationBudgetCertificate :=
   ⟨1 / 100, 2 / 100, 3 / 100⟩
 
 /-- A budget whose two phase errors exactly attain the requested total is
@@ -135,7 +140,7 @@ theorem exact_budget_concrete_sound :
         norm_num [exactBudget])
   simpa [exactBudget] using composed
 
-private def undersizedBudget : ApproximationBudgetCertificate :=
+def undersizedBudget : ApproximationBudgetCertificate :=
   ⟨1, 1, 1⟩
 
 /-- A requested total smaller than the sum of the two certified phases is

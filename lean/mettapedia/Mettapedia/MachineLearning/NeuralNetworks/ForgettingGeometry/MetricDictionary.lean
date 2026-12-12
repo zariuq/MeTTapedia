@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.OverlapCalibration
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.OverlapCalibration
 
 /-!
 # Multiplicity and metric-mismatch dictionary for forgetting
@@ -12,6 +14,9 @@ an additive metric mismatch and the exact second-order reuse remainder.
 The statements are scalar Gaussian and finite-dimensional linear-quadratic.
 They do not identify an unknown dependence structure from data.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry
 

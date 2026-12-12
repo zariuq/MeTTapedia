@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedCommunication
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedCommunicationValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedCommunication
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedCommunicationValues
 
 /-!
 # Generated communication evidence on arbitrary whole function inputs
@@ -9,6 +11,9 @@ complete receiver functions and ordered channel arguments. Both endpoints
 are read in the final guest's actual process object. These arrows remain
 defined at arbitrary categorical stages, including variable identifications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

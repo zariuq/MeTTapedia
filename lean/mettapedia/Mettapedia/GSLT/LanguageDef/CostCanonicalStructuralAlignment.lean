@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
-import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
-import Mettapedia.GSLT.LanguageDef.CostStaticRootInversion
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootInversion
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
 
 /-!
 # One structural layer of hereditary Cost alignment
@@ -16,6 +18,9 @@ The recursive child relation is supplied by the caller.  Static roots are
 therefore never opened here, and no planner choice or normalization theorem is
 assumed by this structural layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

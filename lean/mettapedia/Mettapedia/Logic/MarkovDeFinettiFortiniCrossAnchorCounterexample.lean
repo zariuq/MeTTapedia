@@ -1,6 +1,10 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
-import Mettapedia.Algorithms.CheckerReflection
-import Mettapedia.Logic.MarkovDeFinettiFortiniFiniteCheckers
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+public import Mettapedia.Algorithms.CheckerReflection
+public import Mettapedia.Logic.MarkovDeFinettiFortiniFiniteCheckers
+
+@[expose] public section
 
 noncomputable section
 
@@ -42,7 +46,7 @@ lemma measurable_badRowKernel_eval (i b : S) :
         (fun r : ℕ → S => (badRowKernel s0 r : Measure S) ({b} : Set S))
           = A.indicator (fun _ => (1 : ENNReal)) := by
       funext r
-      simp [badRowKernel, A, Set.indicator, Set.mem_setOf_eq, Measure.dirac_apply']
+      simp [badRowKernel, A, Set.indicator, Measure.dirac_apply']
     rw [hEq]
     exact measurable_const.indicator hA
   · have hEq :
@@ -50,7 +54,7 @@ lemma measurable_badRowKernel_eval (i b : S) :
           =
         ({r : ℕ → S | (if r 0 = s0 then s1 else s0) = b}).indicator (fun _ => (1 : ENNReal)) := by
       funext r
-      simp [badRowKernel, hi, Set.indicator, Set.mem_setOf_eq, Measure.dirac_apply']
+      simp [badRowKernel, hi, Set.indicator, Measure.dirac_apply']
     have hset :
         MeasurableSet {r : ℕ → S | (if r 0 = s0 then s1 else s0) = b} := by
       have hpred : MeasurableSet {r : ℕ → S | r 0 = s0} := by
@@ -205,10 +209,10 @@ lemma Pmix_cyl_010 :
     Pmix C
         = ((1 / 2 : ENNReal) • Measure.dirac pathA) C +
           ((1 / 2 : ENNReal) • Measure.dirac pathB) C := by
-            simp [Pmix, Measure.add_apply, hC]
+            simp [Pmix, hC]
     _ = (1 / 2 : ENNReal) * (Measure.dirac pathA C) +
           (1 / 2 : ENNReal) * (Measure.dirac pathB C) := by
-            simp [Measure.smul_apply, hC]
+            simp [hC]
     _ = (1 / 2 : ENNReal) := by simp [hA, hB]
 
 lemma Pmix_rhs_010 :
@@ -875,7 +879,7 @@ theorem not_exists_rowKernel_hrow_for_Ppath :
       exact measurableSet_eq_fun (measurable_pi_apply 0) measurable_const
     have h1 : MeasurableSet ({x : Fin 2 → S | x 1 = s0} : Set (Fin 2 → S)) := by
       exact measurableSet_eq_fun (measurable_pi_apply 1) measurable_const
-    simpa [A, Set.setOf_and] using h0.inter h1
+    simpa [A, Set.ofPred_and] using h0.inter h1
   have hf01 : Measurable f01 := by
     exact Measurable.of_eval (fun j => measurable_pi_apply (sel01 j))
   have hf12 : Measurable f12 := by

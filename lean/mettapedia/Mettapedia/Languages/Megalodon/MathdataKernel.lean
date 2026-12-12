@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Megalodon Mathdata proof kernel
 
@@ -12,6 +15,8 @@ it does not establish nonderivability. Native adapters must distinguish a
 resource stop from a completed logical refusal.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Megalodon.MathdataKernel
@@ -25,7 +30,8 @@ inductive Tp where
   | base : Nat → Tp
   | arr : Tp → Tp → Tp
   | all : Tp → Tp
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Tp
 
 /-- Megalodon's typed terms and propositions. -/
 inductive Tm where
@@ -39,7 +45,8 @@ inductive Tm where
   | typeApp : Tm → Tp → Tm
   | typeLam : Tm → Tm
   | typeAll : Tm → Tm
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Tm
 
 /-- Megalodon's proof terms.  `gpa` is retained in the exact syntax but is not
 accepted by the ordinary `extr_propofpf` kernel. -/
@@ -53,27 +60,31 @@ inductive Pf where
   | termLam : Tp → Pf → Pf
   | typeApp : Pf → Tp → Pf
   | typeLam : Pf → Pf
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Pf
 
 /-- One named term in a checked Megalodon signature. -/
 structure TermDecl where
   name : Name
   type : Tp
   definition : Option Tm := none
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.TermDecl
 
 /-- One named proposition in a checked Megalodon signature. -/
 structure KnownDecl where
   name : Name
   proposition : Tm
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.KnownDecl
 
 /-- The finite authority needed by the Mathdata proof kernel. -/
 structure Environment where
   primitives : List Tp := []
   terms : List TermDecl := []
   known : List KnownDecl := []
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.MathdataKernel.Environment
 
 def lookupTermList? : List TermDecl → Name → Option TermDecl
   | [], _ => none

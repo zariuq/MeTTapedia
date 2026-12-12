@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosedBoundaryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosedBoundaryControls
 
 /-!
 # The dependent full step in the cumulative tower: typing and query controls
@@ -31,6 +33,9 @@ The frames below are `X : U0` (`base`) and `X : U0, x : X, g : Ground` (`triple`
   read through solutions, so it is no predicate query of the step; under the heterogeneous knowledge
   `(x : X) ≐ (g : Ground)` the raw region sees no row, while the absence query is refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

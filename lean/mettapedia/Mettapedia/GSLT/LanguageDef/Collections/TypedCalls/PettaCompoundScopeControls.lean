@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
 
 /-!
 # Actual collapse entry and retained compound-caller controls
@@ -10,6 +12,9 @@ call. Its collapse entry is executed by the existing host. The actual mark
 update saves the selected obligation on the caller, not the arbitrary child
 answers. Erasing it is not an allowed alternative annotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

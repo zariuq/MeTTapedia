@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Control.AuthoredFocusSemantics
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.Control.AuthoredFocusSemantics
+public import Mathlib.Data.List.Perm.Basic
 
 /-! # Transport of visual demand along field and clause permutations -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Focus
 open Declaration (FieldContext fieldContexts)

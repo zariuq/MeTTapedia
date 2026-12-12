@@ -1,0 +1,7 @@
+; A premise named by a theorem's use, (id-step s). Refused.
+(theorem id-step ((s (step $t $u))) (step $t $u) s)
+(theorem on-hyp-thm-name ((s (step $t $u))) (eq base (arrow base base))
+  (induct s
+    (ST_AppAbs ((id-step s)) (invert (ih (id-step s)) () nope))
+    (ST_App1 (s1) (invert (ih s1) () nope))
+    (ST_App2 (v s2) (invert (ih s2) () nope))))

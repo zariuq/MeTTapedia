@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureProofFiniteOrigin
-import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierIterationControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureProofFiniteOrigin
+public import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierIterationControls
 
 /-!
 # Complete closure recovery retains proof occurrences and new routes
@@ -11,6 +13,9 @@ second-stage quantifier retains its whole typed route and cannot be renamed
 from any first-stage-free raw expression. The independent finite-stage
 native consumer remains parameter-sensitive and rejects empty inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Surreal.Cut
-import Mathlib.SetTheory.Ordinal.Family
+module
+
+public import Mettapedia.SetTheory.Surreal.Cut
+public import Mathlib.SetTheory.Ordinal.Family
 
 /-!
 # Existence of surreal cuts
@@ -13,6 +15,8 @@ a compatible left option still requires it. A length strictly above the option
 birthdays gives a separator; ordinal well-foundedness then selects a least
 birthday. This uses the existing padded sign order, not an assumed cut operator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

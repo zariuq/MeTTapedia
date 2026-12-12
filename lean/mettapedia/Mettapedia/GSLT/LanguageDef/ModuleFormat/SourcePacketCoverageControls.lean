@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxPacketInverse
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxTextInverseControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxPacketInverse
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxTextInverseControls
 
 /-! Packet reconstruction distinguishes a source derivation from an
 ambiguous row identity, a corrupt scalar, missing fuel and a changed child.
 The positive roundtrip uses the general inverse theorem. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

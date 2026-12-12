@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.OEISSequenceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.OEISSequenceSemantics
 
 /-!
 # Compositional list-state semantics for the Gauthier E2 evaluator
@@ -8,6 +10,8 @@ successful executions as relations and gives compositional rules for the
 arithmetic, stack, and iteration primitives.  The relational formulation is
 intentional: partial operations such as `pop` have no invented default value.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierE2ListSemantics
 

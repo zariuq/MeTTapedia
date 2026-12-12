@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermAppend
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermAppend
 
 /-!
 # Selecting an original term during the native remap pass
@@ -6,6 +8,9 @@ import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermAppend
 The loop's word cursor addresses the original initialized prefix,
 even when additional records are ready farther into the arena.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

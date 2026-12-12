@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+
+@[expose] public section
 
 set_option autoImplicit false
 

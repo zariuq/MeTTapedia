@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.FiniteEventMass
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 # Independence of two binary coordinates after conditioning
@@ -9,6 +11,8 @@ Independent prior coordinates admit a product shortcut for their posterior
 conjunction precisely when the likelihood has zero determinant on their
 common binary support. The signed defect also quantifies the error.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

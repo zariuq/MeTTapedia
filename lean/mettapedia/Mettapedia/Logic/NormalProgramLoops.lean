@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ClarkCompletion
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.Logic.ClarkCompletion
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.List.Sublists
 
 /-!
 # Loop formulas for finite ground normal programs
@@ -17,6 +19,8 @@ all edges preserves the loop condition. Reference: the corrected Lin–Zhao
 account, https://cse.hkust.edu.hk/faculty/flin/papers/assat-aij-revised.pdf.
 Enumerating vertex subsets can be exponential; no scalability bound is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

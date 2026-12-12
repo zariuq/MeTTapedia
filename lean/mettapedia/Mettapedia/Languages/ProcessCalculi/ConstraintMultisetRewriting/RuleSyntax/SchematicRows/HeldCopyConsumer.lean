@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldFreshNamespaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Materialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldFreshNamespaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Materialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSyntax
 
 /-!
 # Consuming a privately materialized row through an actual held-rule step
@@ -11,6 +13,9 @@ opening is derived from all terms retained by the current held-rule state.
 These definition and resource laws do not assume that an arbitrary candidate
 is admitted or that an observer can ignore intermediate protocol states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

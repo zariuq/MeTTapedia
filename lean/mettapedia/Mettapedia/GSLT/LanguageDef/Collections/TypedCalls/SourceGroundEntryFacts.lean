@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallAliasTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallAliasTransport
 
 /-!
 # Ground entry facts from actual source head unification
@@ -8,6 +10,9 @@ pattern ground and uninterpreted. These statements derive those claims from
 the existing source unifier, including the source list-pattern view. They do
 not identify the native fact table with the source substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

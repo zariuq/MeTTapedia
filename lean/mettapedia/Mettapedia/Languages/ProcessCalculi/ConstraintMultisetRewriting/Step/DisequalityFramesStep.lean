@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFrames
 
 /-!
 # Telling disequations on any instance of the step
@@ -48,6 +50,8 @@ admission correspond (`ofOldState`, `ofOldFiring`, `oneFrame_admits_iff`), and s
 (`oneFrame_result_state`, `oneFrame_result_disequations`). `Disequality.conservative` is a corollary
 (`old_conservative`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

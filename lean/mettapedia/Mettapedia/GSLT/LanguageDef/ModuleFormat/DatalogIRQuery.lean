@@ -1,10 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
 
 /-! The snapshot realization compiles positive atoms to finite provider
 queries. Fact rows are data of the immutable round environment, not repeated
 arguments of every inference request. No recursive lookup rules are installed.
 Scalar guards retain their separate declared relations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,9 +1,11 @@
-import Mettapedia.GraphTheory.Representation.EdgeList
-import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
-import Mettapedia.GraphTheory.Representation.AdjacencyRows
-import Mettapedia.GraphTheory.Representation.NeighborFinsets
-import Mettapedia.GraphTheory.Representation.IncidenceMatrix
-import Mettapedia.GraphTheory.Representation.CSR
+module
+
+public import Mettapedia.GraphTheory.Representation.EdgeList
+public import Mettapedia.GraphTheory.Representation.AdjacencyMatrix
+public import Mettapedia.GraphTheory.Representation.AdjacencyRows
+public import Mettapedia.GraphTheory.Representation.NeighborFinsets
+public import Mettapedia.GraphTheory.Representation.IncidenceMatrix
+public import Mettapedia.GraphTheory.Representation.CSR
 
 /-!
 # Sound transformations between finite graph representations
@@ -15,6 +17,8 @@ supplies a proved Boolean edge observer.  Edge lists and adjacency rows also
 have direct matrix refinements, so transformations compose without consulting
 an external graph oracle.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.Transformations
 

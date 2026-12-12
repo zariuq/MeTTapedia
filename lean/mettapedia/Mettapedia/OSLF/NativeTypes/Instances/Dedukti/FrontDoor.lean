@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dedukti.StepScope
-import Mettapedia.GSLT.Dedukti.Evaluator
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.GSLT.Dedukti.StepScope
+public import Mettapedia.GSLT.Dedukti.Evaluator
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # Theories of the λΠ-calculus modulo at the front door
@@ -20,6 +22,9 @@ terms, through the front door.
   `stepOnce` finds nothing exactly where the front door's native type "no step" holds, and the front door's verdicts
   agree with it (`ask_normal_proved`, `ask_normal_refuted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -80,7 +85,10 @@ theorem ruleAligned_of_premises_nil {rule : Mettapedia.OSLF.MeTTaIL.Syntax.Rewri
     (undeclared : rule.bindings = Option.none) (free : Mettapedia.OSLF.MeTTaIL.Match.binderFree rule.left = true) :
     ruleAligned rule = true := by
   have sites : extraSites rule = [] := by simp [extraSites, none]
-  have reads : readsByCapture rule = true := by simp [readsByCapture, undeclared]
+  have reads : readsByCapture rule = true :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture_of_binderFree undeclared (by
+      simp [Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites, Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf,
+        none, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, free])
   have plain := Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree undeclared free
   simp only [ruleAligned, reads, none, List.all_nil, sites, extraNotDeeper_nil, plain, Bool.and_true]
 

@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationSignature
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLModelTransport
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
-import Mettapedia.Logic.HOL.Embedding.HypersetHOLTermInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationSignature
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLModelTransport
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
+public import Mettapedia.Logic.HOL.Embedding.HypersetHOLTermInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
 
 /-!
 # The set-operation DTT profile in actual material interpretations
@@ -20,6 +22,9 @@ assert soundness of arbitrary native conversion or reflection of whole-host
 inhabitation. Material graph identity is extensional; no global identity
 policy for the explored candidate space follows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

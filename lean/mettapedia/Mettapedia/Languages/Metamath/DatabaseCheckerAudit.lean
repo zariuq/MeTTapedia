@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.DatabaseCheckerAuthority
+module
+
+public import Mettapedia.Languages.Metamath.DatabaseCheckerAuthority
 
 /-!
 # Executable whole-database checker audit
@@ -11,6 +13,9 @@ and incomplete-proof rejection.
 Formerly `Mettapedia.Languages.Metamath.DatabaseNIKAudit`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.Metamath.DatabaseNIKAudit`; it is now `Mettapedia.Languages.Metamath.DatabaseCheckerAudit`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.DatabaseCheckerAudit
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
-import Mettapedia.Logic.HOL.ConstructorNonbottom
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
+public import Mettapedia.Logic.HOL.ConstructorNonbottom
 
 /-!
 # Retained non-bottom induction over finite constructor programs
@@ -9,6 +11,9 @@ ordered fields and computed result indices. The complete child-condition
 premise is retained. This construction needs only finite syntax programs,
 not their source registry or a semantic interpretation of the carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -75,7 +80,7 @@ variable {Base : Type u} {Const : Ty Base → Type v} {Γ : Ctx Base}
     (bottom : Term Const Γ space)
     (constructor : Term Const Γ (inventory.number ⇒ payloadType inventory.fields ⇒ (inventory.number ⇒ space) ⇒ space))
 
-private theorem scope_subst (signature : RecursiveSpacePredicate.Contextual Const Γ)
+theorem scope_subst (signature : RecursiveSpacePredicate.Contextual Const Γ)
     {type : Ty Base} (term : Term Const Γ type) {Ξ : Ctx Base}
     (images : Subst Const signature.constructorContext Ξ) :
     HOL.subst images (weaken (weaken (weaken term))) =

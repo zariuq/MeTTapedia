@@ -6,8 +6,13 @@ Purpose: Realize classified answer-origin pull landings as exact source steps
 Trusted boundary: none
 Main exports: SilentStepsN, CompletesN
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallFrontierBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologAnswerSourceCatchupBridge
 

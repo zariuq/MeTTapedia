@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
 
 /-! # Admission for pruning a prefix
 The observer must predict its next successful observation or refusal, and
@@ -6,6 +8,8 @@ licensed adjacent actions must commute for this observer throughout the
 admitted region. The whole concrete state need not have decidable equality
 or be used as a key. An equality test on two final states supplies neither
 of these conditions. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
 open TraceProjections JointRound
 variable {I S V : Type} {d : Independence I} {fire : S → I → Option S} {obs : S → V} {region : S → Prop}

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Search
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Evidence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Search
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Evidence
 
 /-!
 # Public computed receipt certificates
@@ -11,6 +13,9 @@ universal truth retain the whole physical receipt sequence, including order
 and multiplicity. No law treats an arbitrary constructed running session as
 an execution certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

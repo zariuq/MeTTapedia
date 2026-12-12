@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PrefixPortfolio
-import Mathlib.Computability.TuringMachine.ToPartrec
+module
+
+public import Mettapedia.Machines.PrefixPortfolio
+public import Mathlib.Computability.TuringMachine.ToPartrec
 
 /-!
 # Retained dyadic execution of compiled four-stack machines
@@ -13,6 +15,8 @@ The allocation theorem counts these machine transitions and reserved idle
 slots. It does not charge the portfolio implementation's administration or
 claim a wall-clock bound for Lean or the native learner.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

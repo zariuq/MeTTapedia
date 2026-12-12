@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceRestoration
-import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceRestoration
+public import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
 
 /-!
 # Scope and metadata of positional region skeletons
@@ -9,6 +11,9 @@ existing retained skeleton. Forgetting finite tokens to their immutable keys
 is an actual free-variable renaming. This map need not be injective; it is used
 only to transport shape properties, not to reconstruct independent values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

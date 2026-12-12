@@ -1,8 +1,41 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.IndexedAppendSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.IndexedAppendSource
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.IndexedAppendSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.IndexedAppendSource
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.IndexedAppend
+@[expose] public section
 
 /-! # Execution of the composed append and observation library -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.IndexedAppendExecution
 
@@ -165,7 +198,7 @@ theorem result_rounds (formula : Execution.Expression) (accepted : Execution.adm
   simp only [result, List.sum_append, Execution.Session.resume_add]
 
 theorem no_work_unknown (formula : Execution.Expression) (accepted : Execution.admitted formula = true)
-    (left right : List Atom) : Execution.answer (result formula accepted left right []).cursor = none := rfl
+    (left right : List Atom) : Execution.answer (result formula accepted left right []).cursor = none := by rfl
 
 /-- A proposed verdict is compared with the whole executed packet, including
 its array, bag and cursor. Merely submitting this wire data proves nothing. -/
@@ -279,3 +312,5 @@ theorem no_work_not_decided (before : Effects.State) (formula : Execution.Expres
   simp
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.IndexedAppendExecution
+
+end

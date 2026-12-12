@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.CheckedLanguage
-import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
+module
+
+public import Mettapedia.GSLT.CheckedLanguage
+public import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
 
 /-!
 # Metamath as a checked language
@@ -8,6 +10,9 @@ This module is the only composition layer in the source-GSLT pipeline that
 imports Metamath operational and declarative semantics.  The syntax root and
 generic parser compiler remain independent of both.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupCanary
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

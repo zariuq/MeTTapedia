@@ -1,11 +1,13 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
-import Mettapedia.Logic.HOL.WitnessedWorld
-import Mettapedia.Logic.HOL.WitnessedSaturation
-import Mettapedia.Logic.HOL.Embedding.FirstOrder
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
+public import Mettapedia.Logic.HOL.WitnessedWorld
+public import Mettapedia.Logic.HOL.WitnessedSaturation
+public import Mettapedia.Logic.HOL.Embedding.FirstOrder
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBeliefBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
 
 /-!
 # HOL Example Ladder
@@ -49,6 +51,9 @@ a closed term at each base type, excluded middle as one axiom). The
 probabilistic and planner-facing examples below use the HOL semantic layers; they
 are not consequences of that theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.HOLExampleLadder
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ContextualGradedFamilyDescent
-import Mettapedia.GSLT.Logic.ObservedGradedFamilyControls
+module
+
+public import Mettapedia.GSLT.Logic.ContextualGradedFamilyDescent
+public import Mettapedia.GSLT.Logic.ObservedGradedFamilyControls
 
 /-!
 # Contexts reveal an otherwise hidden selected result
@@ -11,6 +13,8 @@ the contextual observer permits the same result and its exact material
 decoder. The context operation itself acts on the constructed classes and
 commutes with its substitution action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

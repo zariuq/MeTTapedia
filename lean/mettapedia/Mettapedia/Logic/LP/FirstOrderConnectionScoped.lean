@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionSoundness
-import Mettapedia.Logic.LP.FirstOrderConnectionSearch
-import Mettapedia.Logic.LP.StandardizeApart
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionSoundness
+public import Mettapedia.Logic.LP.FirstOrderConnectionSearch
+public import Mettapedia.Logic.LP.StandardizeApart
 
 /-!
 # Per-use scoped clauses in the existing first-order connection checker
@@ -16,6 +18,8 @@ explicit next-copy coordinate. The constant-source profile agrees with the
 fixed-variable checker; the scoped source computes each copy using the
 existing `Atom.atScope` operation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

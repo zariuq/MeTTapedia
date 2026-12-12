@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchPolicy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchPolicy
 
 /-!
 # When every policy finishes
@@ -16,6 +18,8 @@ Consequences for the verbs:
 * `within` is monotone in its budget, in the information order (`within_mono`); a cut-off `within`
   never reads refuted (`within_verdict_ne_refuted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LayoutLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutLowering
 
 /-!
 # Migrating words between layout versions
@@ -21,6 +23,8 @@ The C migration is one expression: the old validity test guarding the new
 encoder with the old field readings substituted for its parameters
 (`migrateExpr`); `eval_migrate` proves it computes `migrate`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

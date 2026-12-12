@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
 
 /-!
 # Dispatch: answering in a fibre gives the top frame's admission
@@ -55,6 +57,9 @@ guards at the answer (`dispatch_admits_iff_of_principal`); with a refutation the
 (`dispatch_admits_iff_decider`); along covering the source need not decide
 (`dispatch_admits_iff_of_coversAt`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

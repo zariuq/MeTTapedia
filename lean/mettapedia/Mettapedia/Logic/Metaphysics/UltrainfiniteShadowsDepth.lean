@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Metaphysics.UltrainfiniteShadows
-import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsCantor
+module
+
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteShadows
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsCantor
 
 /-!
 # The depth shadows of the Cantor clopen algebra
@@ -15,6 +17,8 @@ space side, `depth n` is the quotient map onto `n`-bit answer patterns.
   clopen lies in one of them (`exists_mem_depthShadow`, from `continuous_iff_exists_depth_factor`),
   and every shadow lies inside one of them (`exists_le_depthShadow`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

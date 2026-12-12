@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterialization
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterialization
 
 /-!
 # Fresh-result counts over captured materialization phases
@@ -13,6 +15,8 @@ Missing access remains refusal, not zero progress. These finite-phase laws do
 not by themselves prove that a frontier enumerates every required inference
 or that a complete temporal-logic driver has reached its fixed point.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

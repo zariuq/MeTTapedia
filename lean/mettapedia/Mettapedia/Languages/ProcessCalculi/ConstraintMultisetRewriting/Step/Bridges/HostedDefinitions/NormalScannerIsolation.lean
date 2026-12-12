@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramFormation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProgramFormation
 
 /-!
 # Every live scanner-call clause belongs to the actual scanner table
@@ -8,6 +10,9 @@ driver. This is coverage of every live copied clause, not an existence claim
 for one selected alternative. Native-constructor identification is proved
 separately from the incoming term's encoded shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,6 +24,7 @@ open SourceLanguage SourceLanguage.Elaboration
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 theorem constructor_tag_injective : Function.Injective NormalScanner.Constructor.tag := by
   intro first second same

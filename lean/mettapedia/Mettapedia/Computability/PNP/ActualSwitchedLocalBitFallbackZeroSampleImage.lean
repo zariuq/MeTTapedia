@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # PNP crux: the zero-sample bit fallback wrapper has exactly the fallback image
@@ -20,6 +22,8 @@ small-image interfaces used elsewhere in the route:
 So any zero-sample repair must prove genuine smallness of the fallback decoder
 family.  The wrapper contributes no hidden compression content at all.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.LanguageDefGrammarNativeType
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.RouteComposition
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefGrammarNativeType
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.RouteComposition
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-!
 # Grammar-indexed constructor actions
@@ -17,6 +19,9 @@ decoding, and list splicing require further supported operations; they are
 not approximated by this constructor-only fragment. Native C execution and
 the concrete whole-TPTP interpretation are separate remaining connections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

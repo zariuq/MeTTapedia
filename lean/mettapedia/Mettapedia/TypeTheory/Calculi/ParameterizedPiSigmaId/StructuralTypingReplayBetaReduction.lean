@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplaySubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
 
 /-!
 # Root beta contraction of retained typing evidence
@@ -14,6 +16,8 @@ It covers one root beta step, not arbitrary contextual normalization or
 conversion certificates. Malformed input may fail or produce rejected output;
 only the accepted-input contract grants typing authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

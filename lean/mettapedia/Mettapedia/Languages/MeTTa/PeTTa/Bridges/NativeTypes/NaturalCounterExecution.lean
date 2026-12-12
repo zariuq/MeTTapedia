@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.FiniteMuCalculusSource
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.FiniteMuCalculusSource
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
 
 /-!
 # Execution of the authored counter's finite recurrence query
@@ -15,6 +17,9 @@ on arbitrary fixed-point formulas. Query allowance and evaluator fuel are
 distinct. The source Büchi property concerns existence of an infinite run;
 it grants neither incoming coverage nor availability of a native provider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

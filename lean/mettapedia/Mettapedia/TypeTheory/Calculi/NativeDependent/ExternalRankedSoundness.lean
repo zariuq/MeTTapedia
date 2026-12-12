@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
 
 /-!
 # Soundness under earlier-declaration realization
@@ -10,6 +12,9 @@ of the supplied derivation respects that bound. The theorem supplies the local
 induction step used to realize ordered declarations successively; it does not
 assume a global interpreter or global source roundtrip.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.GSLT.LanguageDef.InferenceSupportIndexedABTLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.InferenceSupportIndexedABTLowering
 
 /-!
 # Direct CeTTa schema-instantiation refinement
@@ -15,6 +17,9 @@ physical schema execution, logical inference instantiation, and the
 support-indexed ABT lowering compute the same result; relating the C function
 to this executable model remains a source-refinement obligation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceCettaExecutionRefinement
 
@@ -887,23 +892,23 @@ theorem physicalBottomUpReplay_acceptance_refines_abt
 
 /-! ## Physical execution canaries -/
 
-private def bottomUpCanaryGoal : Pattern :=
+def bottomUpCanaryGoal : Pattern :=
   .apply "J" [.apply "Unit" []]
 
-private def bottomUpCanaryRule : RuleSchema :=
+def bottomUpCanaryRule : RuleSchema :=
   { id := ⟨"unit-introduction"⟩
     metavariables := []
     premises := []
     conclusion := bottomUpCanaryGoal
     sideConditions := [] }
 
-private def bottomUpCanaryPresentation : RuntimeInferenceLanguage :=
+def bottomUpCanaryPresentation : RuntimeInferenceLanguage :=
   { constructors := [⟨"Unit", 0⟩]
     judgments := [⟨"J", 1⟩]
     rules := [bottomUpCanaryRule]
     conversion := none }
 
-private def bottomUpCanaryProof : RawProof :=
+def bottomUpCanaryProof : RawProof :=
   .node ⟨⟨"unit-introduction"⟩, []⟩ []
 
 /-- Positive whole-machine canary: a premise-free physical rule application
@@ -957,13 +962,13 @@ theorem physical_wire_wrong_list_sort_rejects :
             .symbol "LNil"]) = none := by
   simp [physicalBottomUpReplayTerm?, physicalBottomUpReplayTerms?]
 
-private def canaryFormals : List (String × Nat) :=
+def canaryFormals : List (String × Nat) :=
   [("body", 1), ("value", 0)]
 
-private def canaryArguments : List Pattern :=
+def canaryArguments : List Pattern :=
   [.bvar 0, .apply "Unit" []]
 
-private def canarySchema : Pattern :=
+def canarySchema : Pattern :=
   .apply "HasType" [.lambda none (.fvar "body"), .fvar "value"]
 
 /-- The direct physical walk retains a depth-one argument under its binder. -/

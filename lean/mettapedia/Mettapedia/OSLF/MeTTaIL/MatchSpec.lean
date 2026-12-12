@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mathlib.Data.List.Enum
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mathlib.Data.List.Enum
 
 /-!
 # Relational Matching Specification for MeTTaIL
@@ -31,6 +33,8 @@ matching.
 - Completeness uses same strong Nat induction as soundness (on sizeOf of pattern),
   since `induction` tactic does not support mutual inductives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.MatchSpec
 

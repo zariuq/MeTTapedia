@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.ModedLogic
+module
+
+public import Mettapedia.GSLT.Control.ModedLogic
 
 /-!
 # Positive and negative controls for moded logic variables, Miller scope, and suspension
@@ -46,6 +48,9 @@ standard Lean axioms only:
    - Floundered guarded arm returns `.pendingFloundered .primary ...` (never fires `.fallback`).
    - Fuel-exhausted guarded arm returns `.pendingUnknown .primary` (never fires `.fallback`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -247,9 +252,9 @@ private theorem scopeValid_nil (lvls : Nat → Nat) : ScopeValid lvls ([] : Subs
 
 /-! ## Control 1 & 2: Recursive clause freshening (`Path(A, E)` proved; `Path(D, E)` refuted) -/
 
-private def qPathAE : List SG := [⟨0, .atom ⟨.path, [constA, constE]⟩⟩]
+def qPathAE : List SG := [⟨0, .atom ⟨.path, [constA, constE]⟩⟩]
 
-private theorem qPathAE_lt : AgendaAllIdsLt 0 qPathAE := fun sg hsg => by
+theorem qPathAE_lt : AgendaAllIdsLt 0 qPathAE := fun sg hsg => by
   simp only [qPathAE, List.mem_singleton] at hsg; subst hsg
   intro t ht; rcases List.mem_cons.mp ht with rfl | h
   · exact closedConst_allIdsLt _ _
@@ -280,9 +285,9 @@ theorem control_existential_3hop_path_proved :
       exact ⟨s', next', solveQueryExec_eq_solveQuery hv⟩
   | refuted | floundered _ _ | unknown => cases hchk
 
-private def qPathDE : List SG := [⟨0, .atom ⟨.path, [constD, constE]⟩⟩]
+def qPathDE : List SG := [⟨0, .atom ⟨.path, [constD, constE]⟩⟩]
 
-private theorem qPathDE_lt : AgendaAllIdsLt 0 qPathDE := fun sg hsg => by
+theorem qPathDE_lt : AgendaAllIdsLt 0 qPathDE := fun sg hsg => by
   simp only [qPathDE, List.mem_singleton] at hsg; subst hsg
   intro t ht; rcases List.mem_cons.mp ht with rfl | h
   · exact closedConst_allIdsLt _ _
@@ -316,11 +321,11 @@ theorem control_existential_unreachable_refuted :
 
 /-! ## Control 3: `in` mode suspension and out-of-order sibling resumption -/
 
-private def qGoodPath : List SG :=
+def qGoodPath : List SG :=
   [⟨0, .atom ⟨.good, [.lvar 0 0]⟩⟩,
    ⟨0, .atom ⟨.path, [constA, .lvar 0 0]⟩⟩]
 
-private theorem qGoodPath_lt : AgendaAllIdsLt 1 qGoodPath := fun sg hsg => by
+theorem qGoodPath_lt : AgendaAllIdsLt 1 qGoodPath := fun sg hsg => by
   rcases List.mem_cons.mp hsg with rfl | h2
   · intro t ht; simp at ht; subst ht; exact lvar_allIdsLt (by decide)
   · simp at h2; subst h2
@@ -348,12 +353,12 @@ theorem control_suspend_in_mode_resumes_on_sibling :
 
 /-! ## Control 4: `ground` mode vs `in` mode separation & inner-var resumption -/
 
-private def qDeepWrapFill : List SG :=
+def qDeepWrapFill : List SG :=
   [⟨0, .atom ⟨.deepCheck, [.lvar 0 0]⟩⟩,
    ⟨0, .atom ⟨.makeWrap, [.lvar 1 0, .lvar 0 0]⟩⟩,
    ⟨0, .atom ⟨.fill, [.lvar 1 0]⟩⟩]
 
-private theorem qDeepWrapFill_lt : AgendaAllIdsLt 2 qDeepWrapFill := fun sg hsg => by
+theorem qDeepWrapFill_lt : AgendaAllIdsLt 2 qDeepWrapFill := fun sg hsg => by
   rcases List.mem_cons.mp hsg with rfl | h2
   · intro t ht; simp at ht; subst ht; exact lvar_allIdsLt (by decide)
   · rcases List.mem_cons.mp h2 with rfl | h3
@@ -389,9 +394,9 @@ theorem control_suspend_ground_mode_waits_for_inner :
 
 /-! ## Control 5 & 6: Honest floundering (`in` mode & partial-term `ground` mode) -/
 
-private def qGoodAlone : List SG := [⟨0, .atom ⟨.good, [.lvar 0 0]⟩⟩]
+def qGoodAlone : List SG := [⟨0, .atom ⟨.good, [.lvar 0 0]⟩⟩]
 
-private theorem qGoodAlone_lt : AgendaAllIdsLt 1 qGoodAlone := fun sg hsg => by
+theorem qGoodAlone_lt : AgendaAllIdsLt 1 qGoodAlone := fun sg hsg => by
   simp only [qGoodAlone, List.mem_singleton] at hsg; subst hsg
   intro t ht; simp at ht; subst ht; exact lvar_allIdsLt (by decide)
 
@@ -402,11 +407,11 @@ theorem control_flounder_in_mode_no_producer :
   solveQueryExec_eq_solveQuery
     (by decide : solveQueryExec relProg 20 10 1 qGoodAlone = some (.floundered [] qGoodAlone))
 
-private def qDeepPartial : List SG :=
+def qDeepPartial : List SG :=
   [⟨0, .atom ⟨.deepCheck, [.lvar 0 0]⟩⟩,
    ⟨0, .atom ⟨.makeWrap, [.lvar 1 0, .lvar 0 0]⟩⟩]
 
-private theorem qDeepPartial_lt : AgendaAllIdsLt 2 qDeepPartial := fun sg hsg => by
+theorem qDeepPartial_lt : AgendaAllIdsLt 2 qDeepPartial := fun sg hsg => by
   rcases List.mem_cons.mp hsg with rfl | h2
   · intro t ht; simp at ht; subst ht; exact lvar_allIdsLt (by decide)
   · simp at h2; subst h2
@@ -458,10 +463,10 @@ theorem control_flounder_ground_mode_partial_term :
 
 /-! ## Control 7: Occurs check refuses cyclic unification `∃X. X = Wrap(X)` -/
 
-private def qOccurs : List SG :=
+def qOccurs : List SG :=
   [⟨0, .existsGoal (.eq (.bvar 0) (wrapT (.bvar 0)))⟩]
 
-private theorem qOccurs_lt : AgendaAllIdsLt 0 qOccurs := fun sg hsg => by
+theorem qOccurs_lt : AgendaAllIdsLt 0 qOccurs := fun sg hsg => by
   simp only [qOccurs, List.mem_singleton] at hsg; subst hsg
   exact ⟨bvar_allIdsLt 0 0, wrap_allIdsLt (bvar_allIdsLt 0 0)⟩
 
@@ -490,10 +495,10 @@ theorem control_occurs_check_rejects_cycle :
 /-! ## Control 8–12: Miller eigenvariable scope (direct, indirect compound lowering, nested `0 < 1 < 2`) -/
 
 /-- `∀a ∃y. y = a`: positive control (`lvls y = 1 ≥ eigen level 1`). -/
-private def qForallExists : List SG :=
+def qForallExists : List SG :=
   [⟨0, .forallGoal (.existsGoal (.eq (.bvar 0) (.bvar 1)))⟩]
 
-private theorem qForallExists_lt : AgendaAllIdsLt 0 qForallExists := fun sg hsg => by
+theorem qForallExists_lt : AgendaAllIdsLt 0 qForallExists := fun sg hsg => by
   simp only [qForallExists, List.mem_singleton] at hsg; subst hsg
   exact ⟨bvar_allIdsLt 0 0, bvar_allIdsLt 1 0⟩
 
@@ -518,10 +523,10 @@ theorem control_miller_forall_exists_ok :
   | refuted | floundered _ _ | unknown => cases hchk
 
 /-- `∃X ∀a. X = a`: negative control (direct eigenvariable escape blocked). -/
-private def qExistsForallDirect : List SG :=
+def qExistsForallDirect : List SG :=
   [⟨0, .existsGoal (.forallGoal (.eq (.bvar 1) (.bvar 0)))⟩]
 
-private theorem qExistsForallDirect_lt : AgendaAllIdsLt 0 qExistsForallDirect := fun sg hsg => by
+theorem qExistsForallDirect_lt : AgendaAllIdsLt 0 qExistsForallDirect := fun sg hsg => by
   simp only [qExistsForallDirect, List.mem_singleton] at hsg; subst hsg
   exact ⟨bvar_allIdsLt 1 0, bvar_allIdsLt 0 0⟩
 
@@ -550,11 +555,11 @@ theorem control_miller_exists_forall_direct_blocked :
 
 /-- `∃X ∀a ∃Y. X = Wrap(Y) ∧ Y = a`: negative control exercising **compound level lowering**
 (`lowerHighVars` lowers `Y@1` to fresh `Y'@0`, which then blocks `Y'@0 = eigen 0 1`). -/
-private def qExistsForallIndirect : List SG :=
+def qExistsForallIndirect : List SG :=
   [⟨0, .existsGoal (.forallGoal (.existsGoal
     (.conj (.eq (.bvar 2) (wrapT (.bvar 0))) (.eq (.bvar 0) (.bvar 1)))))⟩]
 
-private theorem qExistsForallIndirect_lt : AgendaAllIdsLt 0 qExistsForallIndirect :=
+theorem qExistsForallIndirect_lt : AgendaAllIdsLt 0 qExistsForallIndirect :=
   fun sg hsg => by
     simp only [qExistsForallIndirect, List.mem_singleton] at hsg; subst hsg
     exact ⟨⟨bvar_allIdsLt 2 0, wrap_allIdsLt (bvar_allIdsLt 0 0)⟩,
@@ -587,10 +592,10 @@ theorem control_miller_exists_forall_indirect_compound_blocked :
     exact hd
 
 /-- `∃X ∀a. X = C`: positive control (ground constant `C` has level `0 ≤ 0`). -/
-private def qConstUnderForall : List SG :=
+def qConstUnderForall : List SG :=
   [⟨0, .existsGoal (.forallGoal (.eq (.bvar 1) constC))⟩]
 
-private theorem qConstUnderForall_lt : AgendaAllIdsLt 0 qConstUnderForall := fun sg hsg => by
+theorem qConstUnderForall_lt : AgendaAllIdsLt 0 qConstUnderForall := fun sg hsg => by
   simp only [qConstUnderForall, List.mem_singleton] at hsg; subst hsg
   exact ⟨bvar_allIdsLt 1 0, closedConst_allIdsLt _ 0⟩
 
@@ -608,10 +613,10 @@ theorem control_miller_const_under_forall_allowed :
   | refuted | floundered _ _ | unknown => cases hchk
 
 /-- Nested 3-level positive control `∀a ∃X ∀b. X = a` (`lvls X = 1`, `a` at level `1`). -/
-private def qNestedGood : List SG :=
+def qNestedGood : List SG :=
   [⟨0, .forallGoal (.existsGoal (.forallGoal (.eq (.bvar 1) (.bvar 2))))⟩]
 
-private theorem qNestedGood_lt : AgendaAllIdsLt 0 qNestedGood := fun sg hsg => by
+theorem qNestedGood_lt : AgendaAllIdsLt 0 qNestedGood := fun sg hsg => by
   simp only [qNestedGood, List.mem_singleton] at hsg; subst hsg
   exact ⟨bvar_allIdsLt 1 0, bvar_allIdsLt 2 0⟩
 
@@ -627,10 +632,10 @@ theorem control_miller_nested_outer_ok :
   | refuted | floundered _ _ | unknown => cases hchk
 
 /-- Nested 3-level negative control `∀a ∃X ∀b. X = b` (`lvls X = 1 < 2 = level b`). -/
-private def qNestedBad : List SG :=
+def qNestedBad : List SG :=
   [⟨0, .forallGoal (.existsGoal (.forallGoal (.eq (.bvar 1) (.bvar 0))))⟩]
 
-private theorem qNestedBad_lt : AgendaAllIdsLt 0 qNestedBad := fun sg hsg => by
+theorem qNestedBad_lt : AgendaAllIdsLt 0 qNestedBad := fun sg hsg => by
   simp only [qNestedBad, List.mem_singleton] at hsg; subst hsg
   exact ⟨bvar_allIdsLt 1 0, bvar_allIdsLt 0 0⟩
 
@@ -657,9 +662,9 @@ theorem control_miller_nested_inner_blocked :
 
 /-! ## Control 13: Honest fuel exhaustion on cyclic graph `X <-> Y` -/
 
-private def qCycleXC : List SG := [⟨0, .atom ⟨.path, [constX, constC]⟩⟩]
+def qCycleXC : List SG := [⟨0, .atom ⟨.path, [constX, constC]⟩⟩]
 
-private theorem qCycleXC_lt : AgendaAllIdsLt 0 qCycleXC := fun sg hsg => by
+theorem qCycleXC_lt : AgendaAllIdsLt 0 qCycleXC := fun sg hsg => by
   simp only [qCycleXC, List.mem_singleton] at hsg; subst hsg
   intro t ht; rcases List.mem_cons.mp ht with rfl | h
   · exact closedConst_allIdsLt _ _

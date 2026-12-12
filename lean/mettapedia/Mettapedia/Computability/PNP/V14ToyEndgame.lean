@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V14PublicReadToy
+module
+
+public import Mettapedia.Computability.PNP.V14PublicReadToy
 
 /-!
 # PNP v14 toy conditional endgame
@@ -8,6 +10,8 @@ result conditional: the remaining mathematical inputs are StarSW hardness and
 the three analytic frontier fields.  The self-reduction upper side is supplied
 by the explicit P=NP-side SAT-decider object from `V14PublicReadToy`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

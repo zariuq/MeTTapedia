@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadLabels
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadLabels
 
 /-!
 # Fresh typed administrative labels have empty payload families
@@ -9,6 +11,8 @@ nullary probe. Consequently a matching skeleton recovers the exact
 categorical label, while ordinary labels in the same vocabulary retain
 all heterogeneous original and bundle payloads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

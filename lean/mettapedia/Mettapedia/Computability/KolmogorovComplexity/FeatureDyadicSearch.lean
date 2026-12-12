@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
-import Mettapedia.Algorithms.Compression.Framing
-import Mettapedia.Machines.PrefixMachine
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
+public import Mettapedia.Algorithms.Compression.Framing
+public import Mettapedia.Machines.PrefixMachine
 
 /-!
 # Prefix-coded checked autoencoder search in machine-transition units
@@ -16,6 +18,8 @@ and the shortening check; the retained dyadic portfolio allocates its actual
 TM2 transitions. This is a one-step search, not the paper's full hierarchical
 ALICE machine or a native-learner running-time correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

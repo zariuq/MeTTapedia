@@ -1,5 +1,7 @@
-import Mettapedia.Computability.CourseOfValues
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.Computability.CourseOfValues
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Rewriting patterns from the leaves up, on codes
@@ -16,6 +18,8 @@ operation.  If the operation is tracked by a primitive recursive function on
 codes, so is the whole rewriting (`bottomUpCode_primrec`,
 `bottomUpCode_patternCode`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

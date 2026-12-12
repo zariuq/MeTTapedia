@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayBatch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeArrayUpdate
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPublication
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayBatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeArrayUpdate
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPublication
 
 /-!
 # One native store publication for an admitted firing
@@ -11,6 +13,9 @@ The old snapshot stays selected until the last fetched store.
 For a symbolic firing the value words represent opened terms,
 not values chosen from one resolution of the residual equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

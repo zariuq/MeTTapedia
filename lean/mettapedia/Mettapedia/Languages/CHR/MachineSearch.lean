@@ -1,4 +1,6 @@
-import Mettapedia.Languages.CHR.MachineMatching
+module
+
+public import Mettapedia.Languages.CHR.MachineMatching
 
 /-! The machine's partner search as an enumeration. `selections` lists the
 complete selections a search reaches from one head position, in search order;
@@ -6,6 +8,8 @@ complete selections a search reaches from one head position, in search order;
 leaves `pending` unchanged while a finite measure decreases, or hands the
 first pending selection to `complete`, or finds nothing pending. A resumable
 search therefore decides exactly as a single pass over `pending` would. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

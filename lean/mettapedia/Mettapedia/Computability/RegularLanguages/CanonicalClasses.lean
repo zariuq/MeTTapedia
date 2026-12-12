@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.ClassExpressions
+module
+
+public import Mettapedia.Computability.RegularLanguages.ClassExpressions
 
 /-!
 # Exact equality of finite interval classes
@@ -10,6 +12,8 @@ exact decision procedure, including for composed class expressions with explicit
 complement domains. These laws concern interval algorithms, not unchecked C
 allocations, pointer bounds, or a general GSLT equation solver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

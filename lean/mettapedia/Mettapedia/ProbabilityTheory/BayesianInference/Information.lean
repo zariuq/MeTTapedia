@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
-import Mettapedia.InformationTheory.ConditionalMutualInformation
-import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+public import Mettapedia.InformationTheory.ConditionalMutualInformation
+public import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
 
 /-!
 # Bayesian information gain
@@ -9,6 +11,8 @@ The expected change from prior to posterior is mutual information and the
 expected decrease in Shannon entropy. Null observations contribute zero mass;
 the conditional mass on such an observation is not a posterior distribution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

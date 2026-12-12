@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
-import Mettapedia.Logic.HOL.ConstructorInjectivity
-import Mettapedia.Logic.HOL.FiniteConstructorProgramReadout
+module
+
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
+public import Mettapedia.Logic.HOL.ConstructorInjectivity
+public import Mettapedia.Logic.HOL.FiniteConstructorProgramReadout
 
 /-!
 # Retained inversion of generated constructor indices
@@ -11,6 +13,9 @@ Payload equality is read through the actual finite constructor encoding, so
 both constructor occurrences and all original data fields remain available.
 No datatype injectivity or result-index equality is admitted as a new rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

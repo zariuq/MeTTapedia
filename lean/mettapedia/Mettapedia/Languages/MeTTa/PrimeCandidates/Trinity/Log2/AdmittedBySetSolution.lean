@@ -1,8 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectDatatypes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsByBound
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsBySolution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectDatatypes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsByBound
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitionsBySolution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+import all Init.Prelude
 
 /-!
 # The base-two logarithm by its written equations, admitted on its solution in sets
@@ -94,6 +97,9 @@ equation's telescope, and a variable of that telescope may stay open. For the th
 that unfolding is one step (`logStep`). Reaching a normal form at an open term needs
 termination, which is not stated. The bound `n` gives the solution in sets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
 
 /-!
 # Template scope, part 4: the corpus
@@ -30,6 +32,8 @@ Notation: `L = (lam z (let $y z (g $y)))`, `K = (lam z (Pair z $y))`.
 * **Theorem 6 (occurrence locality).**  `seal_kept`, with the negative
   `spelling_pass_unseals` / `spelling_pass_nonlocal`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Corpus
 

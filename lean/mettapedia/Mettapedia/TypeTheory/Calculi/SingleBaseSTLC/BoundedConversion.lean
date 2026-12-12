@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Bounded comparison without a fallback decision
@@ -16,6 +18,9 @@ This is an executable Lean reference for the simple beta fragment, not a
 verification of a C normalizer or of declaration-specific computation rules.
 The bound counts calls of the reduction stepper, not machine instructions.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

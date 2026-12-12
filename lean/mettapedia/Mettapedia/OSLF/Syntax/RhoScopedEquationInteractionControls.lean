@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoSourceInputInventory
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSourceInputInventory
 
 /-!+# Reduction agreement and actual interaction separate in rho
 
@@ -9,6 +11,9 @@ not closed under contexts, and the independently generated saturated relation
 separates the two processes. All statements use the complete source equations
 and the explicitly parallel-only reaction profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

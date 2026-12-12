@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsNames
 
 /-! Logical components of complete operational source admission. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

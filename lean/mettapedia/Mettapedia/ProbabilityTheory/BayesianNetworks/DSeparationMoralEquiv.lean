@@ -10,8 +10,11 @@ LLM primer:
   a "direction guarantee" on the first edge of the IH result.
 - Non-activated spouse edges terminate immediately via directed detour.
 -/
+module
 
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
 

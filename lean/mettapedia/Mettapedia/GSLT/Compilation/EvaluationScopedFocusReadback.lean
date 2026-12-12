@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadbackFrame
-import Mettapedia.GSLT.Compilation.PositionedEvaluation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadbackFrame
+public import Mettapedia.GSLT.Compilation.PositionedEvaluation
+import all Mettapedia.GSLT.Compilation.PositionedEvaluation
 
 /-! # Evaluation contexts select the same typed guest port in the metagraph
 
@@ -8,6 +11,9 @@ of demanded positions can change the focus sort but crosses no local
 binder. Replacing the focused term therefore restores the original
 source context, even when some suspended siblings are open binder fields.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadback
 open Mettapedia.OSLF.Binding
@@ -20,14 +26,14 @@ open EvaluationScopedSchemaInstantiation (address atAs_fill)
 open Control.AuthoredEvaluation (Spec)
 open Mettapedia.Machines.Refocusing (Context)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph (Shell)
-open private surround from Mettapedia.GSLT.Compilation.PositionedEvaluation
+open Mettapedia.GSLT.Compilation.PositionedEvaluation (surround)
 local instance {S : Signature} : Quiver (Scope S) := ScopedEncoding.bindingFrameQuiver S
 
-private def ports {s : Spec} : {k : s.declaration.signature.Kind} → Context s.declaration.signature () k → List Nat
+def ports {s : Spec} : {k : s.declaration.signature.Kind} → Context s.declaration.signature () k → List Nat
   | _,.nil => []
   | _,.cons tail f => ports tail ++ [f.1.before.length]
 
-private theorem surround_path {s : Spec} {k} (c : Context s.declaration.signature () k) :
+theorem surround_path {s : Spec} {k} (c : Context s.declaration.signature () k) :
     ∀ inner, (surround s.declaration c inner).path = ports c ++ inner.path := by
   induction c with
   | nil => intro arm; rfl

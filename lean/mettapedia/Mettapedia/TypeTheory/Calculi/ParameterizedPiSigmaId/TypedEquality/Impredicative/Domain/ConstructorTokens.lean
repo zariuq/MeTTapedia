@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
 
 /-!
 # Constructor tokens: a kind for each declared constructor
@@ -104,6 +106,8 @@ zero; `cons a l` is a list of numbers when `a` is a number and `l` such a list
 (`domain_cons_typed`), while `cons 0 0` is not, its second field being read at the lists
 (`domain_cons_zero_zero_untyped`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,9 @@
+(theory binary-operations)
+(binary f)
+(define (opposite x y) (f y x))
+(define (twice a b) (opposite b a))
+
+(prove involution (x y) (= (twice x y) (f x y)) refl)
+(prove backwards (a b) (= (f a b) (twice a b)) (symm involution))
+(prove roundtrip (u v) (= (twice u v) (twice u v)) (trans involution backwards))
+(prove reuse (u v) (= (twice u v) (f u v)) (trans involution involution))

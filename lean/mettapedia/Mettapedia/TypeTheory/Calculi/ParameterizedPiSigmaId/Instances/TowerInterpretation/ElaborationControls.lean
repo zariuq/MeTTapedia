@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Examples
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Examples
 
 /-!
 # Controls: elaboration of the tower, carried into the set tower
@@ -36,6 +38,9 @@ import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInter
 * Consistency: the type `Π (X : U₀). X` has no closed candidate inhabitant
   (`candidate_consistent`), while `Π (X : U₀). X → X` has one (`polyId_raw`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

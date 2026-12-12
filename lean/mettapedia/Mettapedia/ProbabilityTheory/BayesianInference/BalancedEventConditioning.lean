@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.EventConditioning
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.EventConditioning
 
 /-!
 # Conditional error with both marginals retained
@@ -9,6 +11,8 @@ Accounting for both conditional divergences strengthens Pinsker's bound to
 `2 m error² ≤ (1 - m) KL`. The statement includes a full-mass conditioning
 event and uses no conditioning operation on a zero-mass branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

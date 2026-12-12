@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives
-import Mettapedia.Machines.OrderedProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives
+public import Mettapedia.Machines.OrderedProtocol
 
 /-!
 # A completed expression collects before issuing its results
@@ -12,6 +14,9 @@ subsequent execution order is not necessarily its collection order.
 Nested returns resume the enclosing work instead of publishing. A batch
 consumer receives the entire word once, without selection or marking.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -369,21 +374,21 @@ inductive FixtureWork where
   | late
   | resume (answer : FixtureAnswer)
 
-private def policy : Policy Unit FixtureAnswer where
+def policy : Policy Unit FixtureAnswer where
   keep := fun _ => true
   isError := fun | .failed => true | _ => false
   mark := fun _ answer => answer
 
-private inductive Core : ScheduledAlternatives.Instruction Nat FixtureWork FixtureAnswer where
+inductive Core : ScheduledAlternatives.Instruction Nat FixtureWork FixtureAnswer where
   | success {world} : Core .early world [.finished (.success 5)] world
   | lateError {world} : Core .late world [.finished .failed] (world + 1)
   | receives {world value} : Core (.resume (.success value)) world [.finished (.received value world)] world
 
-private inductive Opens : Opening Nat FixtureWork Unit FixtureAnswer where
+inductive Opens : Opening Nat FixtureWork Unit FixtureAnswer where
   | nested {world} : Opens world .enter ⟨(), [.late, .early, .early], .selected (some FixtureWork.resume)⟩ world
 
 private abbrev Jobs := Job FixtureWork Unit FixtureAnswer
-private abbrev Step := SourceStep (Instruction Core policy Opens)
+abbrev Step := SourceStep (Instruction Core policy Opens)
 
 private theorem early (agenda : List Jobs) (past : List FixtureAnswer) :
     Step ⟨0, agenda ++ [.ordinary .early], past⟩ ⟨0, agenda, past ++ [.success 5]⟩ :=
@@ -425,7 +430,7 @@ theorem the_parent_gets_each_success_after_the_later_effect :
       (Instruction.ordinary (policy := policy) (opening := Opens) (Core.receives (value := 5)))
   exact (((Relation.ReflTransGen.single entering).trans closed).tail parentFirst).tail parentLast
 
-private abbrev compiled := ScheduledAlternatives.machine Unit (Instruction Core policy Opens)
+abbrev compiled := ScheduledAlternatives.machine Unit (Instruction Core policy Opens)
 
 theorem only_parent_answers_publish_on_transform :
     ∃ (start last : Fired compiled) (path : Quiver.Path start last),

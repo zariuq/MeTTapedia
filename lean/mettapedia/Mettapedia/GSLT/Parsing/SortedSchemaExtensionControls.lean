@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.SortedSchemaExtension
+module
+
+public import Mettapedia.GSLT.Parsing.SortedSchemaExtension
 
 /-! A genuine schema extension adds an integer sort and expression constructor.
 Old nested trees keep their ordered fields and exact wire representation.
 Mutants change argument order, arity, list/token shape, or unique dispatch. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

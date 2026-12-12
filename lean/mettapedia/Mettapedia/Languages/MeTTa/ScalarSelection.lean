@@ -1,4 +1,6 @@
-import Mathlib.Order.Defs.LinearOrder
+module
+
+public import Mathlib.Order.Defs.LinearOrder
 
 /-!
 # Ready-scalar selection
@@ -12,6 +14,8 @@ The final section gives a comparison-query lower bound.  It is deliberately
 limited to this ready, binary, total-order region; evaluation, faults, partial
 application and dialect dispatch are separate admission obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ScalarSelection
 

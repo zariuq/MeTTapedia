@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
+module
+
+public import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
 
 /-!
 # The interpretability preorder of equation systems
@@ -11,6 +13,8 @@ This order is specific to finitary equational theories.  It is not silently
 identified with proof-theoretic interpretability for arithmetic or with the
 more permissive semantic-simulation order on SemanticService theory objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

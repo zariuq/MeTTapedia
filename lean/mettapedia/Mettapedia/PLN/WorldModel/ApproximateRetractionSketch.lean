@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.ApproximateRetraction
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.PLN.WorldModel.ApproximateRetraction
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # A linear sketch with deletions: bounded manufacture
@@ -20,6 +22,9 @@ the sketch errs upward: it manufactures evidence, boundedly.
   that touched only the other claim of a bucket moves this claim's reading from `2` to `1`, although
   its own evidence stays `1` (`Controls.relevance_fails`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

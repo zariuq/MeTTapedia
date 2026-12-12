@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.Delegation
+module
+
+public import Mettapedia.Machines.Kernel.Delegation
 
 /-!
 # Bounded, correlated reply obligations
@@ -9,6 +11,8 @@ value until consumption. Cancellation removes the obligation, not effects
 already performed by a peer. A transport separately queues requests and proves
 that its authenticated receiver is the actor passed to `claim` and `complete`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
 
 /-!
 # Pointwise equality of typed structural substitutions
@@ -8,6 +10,9 @@ are compared at the left substituted lookup type. Lifting consequently keeps
 the left extended target context and converts the right newest image. These
 are evidence transformations, not equations identifying derivation histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

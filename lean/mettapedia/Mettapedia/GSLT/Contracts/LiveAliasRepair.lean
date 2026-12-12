@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
+module
+
+public import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
 
 /-! Maintaining materialized keys when a scoped equation is added. Occurrences,
 not input terms, are the positions: two identical rules can both need repair.
 The work measure counts installed key values, not time to discover support,
 hash-cons a term, or publish an index. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Contracts.LiveAliasRepair
 

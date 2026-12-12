@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.Languages.Megalodon.AuthoredConversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.Languages.Megalodon.AuthoredConversion
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
+public import Mettapedia.GSLT.Compilation.EvaluationComparison
+public meta import Mettapedia.GSLT.Compilation.EvaluationComparison
 
 /-!
 # The theory of `MegalodonConversion.module`
@@ -9,6 +15,9 @@ import Mettapedia.Languages.Megalodon.AuthoredConversion
 any definitions: the language that computes, its strategies, the language that extends it, and the order of unfolding, as
 the reader gives them. The kernel checks that this theory is read as required (`authored_reads`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -59,7 +68,8 @@ def authored (atoms : List (ℕ × List Pattern)) : Theory where
     { presentation := Authored.computation
       catalogue := Authored.strategies.map fun d => (d.1, ⟨d.2.1, d.2.2⟩)
       source := ⟨by decide +kernel, by decide +kernel,
-        show ∀ r ∈ Authored.computation.rewrites, (EvaluationPremiseMachine.requests? r).isSome = true by decide +kernel⟩ }
+        .ordinary (show ∀ r ∈ Authored.computation.rewrites,
+          (EvaluationPremiseMachine.requests? r).isSome = true by decide +kernel)⟩ }
   mode := "WeakHead"
   extension := Authored.extension
   atoms relation := if relation = "defined" then atoms else []

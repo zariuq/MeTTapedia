@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Candidate
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalDifferenceProgram
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Candidate
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalDifferenceProgram
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
 
 /-!
 # The small programs of the engine, run by the candidate
@@ -28,6 +30,9 @@ result that the engine's theorem states, and every run without transition
 that it reaches is that one (`listAppend_run`, `membership_run`,
 `lookup_run`, `difference_run`).  Names are written as constants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

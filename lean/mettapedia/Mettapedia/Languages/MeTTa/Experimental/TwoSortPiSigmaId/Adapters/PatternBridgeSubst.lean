@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
 
 /-!
 # PatternBridgeSubst (Workbench)
@@ -7,6 +9,9 @@ This module is intentionally lightweight and non-imported.
 It hosts bridge-oriented aliases and local scaffolding while the main
 substitution transport theorem is developed directly in `PatternBridge.lean`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
 

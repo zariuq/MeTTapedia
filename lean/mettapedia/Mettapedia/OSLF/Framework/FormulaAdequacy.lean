@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ConcreteHennessyMilnerBridge
-import Mettapedia.GSLT.Logic.HennessyMilnerDirections
+module
+
+public import Mettapedia.OSLF.Framework.ConcreteHennessyMilnerBridge
+public import Mettapedia.GSLT.Logic.HennessyMilnerDirections
 
 /-!
 # Adequacy of the OSLF formula language
@@ -22,6 +24,9 @@ that bridge in three ways.
   image of forward formulas) is ordinary bisimilarity under forward
   image-finiteness alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

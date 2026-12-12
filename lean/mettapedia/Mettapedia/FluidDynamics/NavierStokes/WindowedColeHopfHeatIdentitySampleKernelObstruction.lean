@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
 
 /-!
 # Same-Route Obstruction for Identity-Anchor Sample Kernels
@@ -12,6 +14,8 @@ with coefficients given by the total live and seed masses.
 So finite repetition at the same point does not create a new same-route escape
 space: it inherits the affine bridge obstructions verbatim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

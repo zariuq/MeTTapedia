@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsDepth
-import Mettapedia.GSLT.Core.InfiniteResolverSafety
+module
+
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsDepth
+public import Mettapedia.GSLT.Core.InfiniteResolverSafety
 
 /-! # The finite shadows of a trace property
 
@@ -8,6 +10,8 @@ The intersection of these overapproximations is exactly its closure.
 Thus the safety properties are exactly those recovered from all their
 upper shadows. Eventually seeing a true bit fills every upper shadow.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Logic.Metaphysics.Ultrainfinite
 open Set TopologicalSpace

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreConservativity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreConservativity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreControls
 
 /-!
 # Second-order fibre conservativity in the concrete package
@@ -15,6 +17,9 @@ fullness and the full correspondence hold in it with every hypothesis discharged
 * `point_answer_in_fibre`: every principal answer of the unifier's frame landing in a translated
   frame is a translated second-order principal answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

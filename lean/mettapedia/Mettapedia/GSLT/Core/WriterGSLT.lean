@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.UltrainfiniteTransport
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Ring.Nat
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.UltrainfiniteTransport
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Ring.Nat
 
 /-!
 # The writer object is a GSLT; erasure is a morphism
@@ -29,6 +31,8 @@ preserve steps, so it cannot be applied to grades.
 Prime zoom is this object plus a lattice of coarser erasures (Mazurkiewicz,
 term-key).  The evaluator still keys on `π`.  No LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

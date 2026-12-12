@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.SemanticConversion
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.SemanticConversion
 
 /-!
 Semantic type equality produces a reducible target. For Pi targets the new
@@ -6,6 +8,8 @@ family is built from canonical predicates, and its extension law follows
 from recursively derived comparisons. No target reducibility, Pi inversion,
 or fundamental theorem is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchGraph
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchGraph
 
 /-!
 # Emitted entries over the shared search algebra
@@ -8,6 +10,8 @@ All four emitted entry bodies use the same selected search descriptor.
 Their execution theorem takes the existing five-operation realization;
 search state and receipt encodings remain opaque to the emitter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -22,9 +26,6 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst applySubst matchAtom)
 open Eval WireKit
 open CompleteExecution (patternValue)
 open CompleteExecution.SearchRunner (Realization)
-
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
 
 @[simp] private theorem backend_closed (spec : Spec) (profile : SearchProfile spec) (caller : Subst) :
     applySubst caller (backendAtom spec profile) = backendAtom spec profile := by
@@ -165,8 +166,9 @@ private theorem realized_begin_explorer_ready (start : Pattern) (ready : realiza
   exact realization.run_ready start ready 0
 
 omit backendEq planEq standardEq in
-private abbrev realizedFinal (start : Pattern) (work : Nat) :=
+protected abbrev realizedFinal (start : Pattern) (work : Nat) :=
   Complete.Settled.roundsUntilSettled search work (Complete.Explore.begin search start)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission (realizedFinal)
 
 private theorem realized_exploration_body (state : Effects.State) (source start : Pattern)
     (ready : realization.SourceReady start)

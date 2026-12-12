@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedHistory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedHistory
 
 /-! # A repeating visible contraction can accumulate an unbounded actual log
 
@@ -7,6 +9,9 @@ Every repetition still commits its two observations. It consequently
 precludes exhaustive completion at any finite budget, even in a system
 that also produces answers immediately.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

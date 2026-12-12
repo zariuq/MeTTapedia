@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
 
 /-!
 # Cole-Hopf Positive Lower Bounds
@@ -10,6 +12,8 @@ bound `0 < m <= Phi x` is available.  This file records the complementary
 obligation: a heat field with a zero or nonpositive value cannot instantiate
 the log side of the Cole-Hopf identity interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

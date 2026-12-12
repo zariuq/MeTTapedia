@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflection
-import Mettapedia.Languages.Agda.Structural.AdministrativeStaticControls
-import Mettapedia.Languages.Agda.StaticSpecification.Examples
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflection
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStaticControls
+public import Mettapedia.Languages.Agda.StaticSpecification.Examples
 
 /-!
 # Controls for reflection of native administrative derivations
@@ -10,6 +12,9 @@ changing dependent type codes. Reflection returns source proofs for those
 actual trees. Unsupported projections are ruled out even in arbitrary native
 contexts. Distinct conversion histories can yield the same source proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelBodies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelBodies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
 
 /-!
 # Loaded HOL coexistence agrees with the indexed shared calculus
@@ -10,6 +12,9 @@ predicate. Occurrence identities map to the inhabited raw domain, whose
 invalid sentinel remains absent. Both loaded parallel operations agree
 with actual native configuration coexistence over arbitrary frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

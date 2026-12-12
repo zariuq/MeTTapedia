@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantSubstitutionCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalPi
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantSubstitutionCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalPi
 
 /-!
 # Substitution coherence for retained structural computation
@@ -13,6 +15,8 @@ authored receipt types are not silently covered by this theorem: they must
 supply their own `SubstitutionCoherent` capability when their proof data has
 observable structure.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

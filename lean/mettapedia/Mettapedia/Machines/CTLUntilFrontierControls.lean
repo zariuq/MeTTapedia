@@ -1,6 +1,10 @@
-import Mettapedia.Machines.CTLUntilFrontier
+module
+
+public import Mettapedia.Machines.CTLUntilFrontier
 
 /-! EU support, quiet-round counting and the missing-frontier negative. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.AdaptiveContexts
+module
+
+public import Mettapedia.GSLT.Causality.AdaptiveContexts
 
 /-!
 # When a meta-level observer can state the adaptive query
@@ -31,6 +33,8 @@ read the treatment atom. The single-intervention fragment `underIntervention`
 is a different restriction: it cannot branch inside one unit, whether or not
 the treatment atom is a passive observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

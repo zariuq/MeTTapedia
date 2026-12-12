@@ -1,0 +1,6 @@
+; Preservation whose first congruence case cites the theorem for the whole step, which is not inside it. Refused.
+(theorem preservation ((s (step $t $u)) (h (typed $t $T))) (typed $u $T)
+  (induct s
+    (ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (body arg))))
+    (ST_App1 (left) (ih s h))
+    (ST_App2 (val right) (invert h (fn arg) (T_App fn (ih right arg))))))

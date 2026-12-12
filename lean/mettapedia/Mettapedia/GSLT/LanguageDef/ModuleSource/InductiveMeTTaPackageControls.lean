@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackage
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaDataControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackage
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaDataControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Nat/Vec package observations against an independent declaration library
@@ -125,3 +130,5 @@ theorem missing_constructor_row_distinct :
 #print axioms missing_constructor_row_distinct
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaPackageControls
+
+end

@@ -1,10 +1,12 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Knowledge as standardized compression: the information budget
@@ -55,6 +57,8 @@ absolute costs; `mdl_choice_ne_knowledge_choice` is the witness.
 The paper also reads `K` physically, as the efficiency with which a Maxwell demon turns
 stored information into work; that reading is interpretation, not a theorem here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

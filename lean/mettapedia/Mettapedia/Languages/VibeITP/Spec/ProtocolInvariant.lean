@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolExecution
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolExecution
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
 
 /-! Initial and observation-bearing logical invariants of the kernel protocol. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

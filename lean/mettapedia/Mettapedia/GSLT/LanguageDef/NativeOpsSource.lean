@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
-import Algorithms.MeTTa.Simple.Parser
-import Mettapedia.GSLT.LanguageDef.NativeOpsQuotedString
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
+public import Algorithms.MeTTa.Simple.Parser
+public import Mettapedia.GSLT.LanguageDef.NativeOpsQuotedString
+
+@[expose] public section
 
 /-!
 # Native operational source admission
@@ -19,7 +23,7 @@ namespace Mettapedia.GSLT.LanguageDef.NativeOps
 open Algorithms.MeTTa.Simple.Parser (SExpr)
 open NativeWord64 (Word Byte admitWord)
 
-private def letter (c : Char) : Bool :=
+def letter (c : Char) : Bool :=
   ('a' ≤ c && c ≤ 'z') || ('A' ≤ c && c ≤ 'Z')
 
 def identifier (name : String) : Bool :=
@@ -323,7 +327,7 @@ def declaration? (catalogue : Catalogue) : SExpr → Option Declaration
       some (.function ⟨⟨← name? name, ← parameters? parameters, ← type? result⟩, ← block? body⟩)
   | _ => none
 
-private def inlineDependency : NativeType → Option String
+def inlineDependency : NativeType → Option String
   | .named name => some name
   | _ => none
 

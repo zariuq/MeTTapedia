@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSubstitution
-import Mettapedia.OSLF.Syntax.BindingClosedUniversal
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSubstitution
+public import Mettapedia.OSLF.Syntax.BindingClosedUniversal
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Complete generic binding readouts and positional controls
@@ -11,6 +13,9 @@ operator binding two names. Its independent target algebra retains the whole
 future function. The actual generated functor is exercised on open terms,
 repeated same-sort variables and substitution beneath both binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiveCountRegion
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiveCountRegion
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
 
 /-! Source controls for changes to the theory of an ordinary PeTTa space. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,27 +18,27 @@ open Mettapedia.Languages.MeTTa.MeTTaAuthoredProgramExecution
 open Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel.AuthoredActivation.AtomCommands
 open ProgramQuotation Eval ProgramReplay
 
-private def selfSource : QuotedProgram :=
+def selfSource : QuotedProgram :=
   petta_source% "!(let* (($before (probe 2)) ($added (add-atom &self (= (probe 2) Fresh))) ($during (probe 2)) ($row (collapse (match &self (= (probe 2) $rhs) $rhs))) ($removed (remove-atom &self (= (probe 2) Fresh)))) (Observed $before $during $row (probe 2)))"
     sha256 "ce483fc85442633cb3aabb910f3c53e150d595fe395356136b96c4437a26a057"
 
-private def namedSource : QuotedProgram :=
+def namedSource : QuotedProgram :=
   petta_source% "(= (which) SelfValue)\n!(let $installed (add-atom alpha (= (which) Alpha)) (which))"
     sha256 "59de54a0756e49867fd65916ed7a70c9c88ad88b2a959f677c1eaefe5f8ce1aa"
 
-private def countSource : QuotedProgram :=
+def countSource : QuotedProgram :=
   petta_source% "(Item a)\n(Item a)\n(Item b)\n(Other a)\n!(let $installed (add-atom &self (= (count-items) (size-atom (collapse (match &self (Item $x) seen))))) (+ 10 (count-items)))"
     sha256 "0129b682ec197feab0da490cc834500a37b41bcb0e35aad47babc6bc55a8f2ff"
 
-private def expression (head : String) (arguments : List Atom := []) : Atom :=
+def expression (head : String) (arguments : List Atom := []) : Atom :=
   .expression (.symbol head :: arguments)
 
-private def equation (head : String) (body : Atom) : Atom :=
+def equation (head : String) (body : Atom) : Atom :=
   expression "=" [expression head, body]
 
-private def probe : Atom := expression "probe" [.grounded (.int 2)]
+def probe : Atom := expression "probe" [.grounded (.int 2)]
 
-private def reread : Configuration :=
+def reread : Configuration :=
   LiveRegistry.advance 180 (Eval.start (Effects.loaded selfSource.program) selfSource.program.initializers[0])
 
 /-- A definition acquired during a request changes the next call, and withdrawal
@@ -44,18 +49,18 @@ theorem install_read_and_withdraw :
     reread.frames = [] ∧ reread.state.core = [] := by
   decide +kernel
 
-private def alpha : NamedSpaces.Handle := .namedSpace ⟨"alpha", by decide⟩
-private def beta : NamedSpaces.Handle := .namedSpace ⟨"beta", by decide⟩
-private def namedStore : Effects.State :=
+def alpha : NamedSpaces.Handle := .namedSpace ⟨"alpha", by decide⟩
+def beta : NamedSpaces.Handle := .namedSpace ⟨"beta", by decide⟩
+def namedStore : Effects.State :=
   { Effects.loaded namedSource.program with
     namedSpaces := [("beta", [equation "which" (.symbol "Beta")])] }
 
-private def evaluateIn (handle : NamedSpaces.Handle) (state : Effects.State) (term : Atom) :
+def evaluateIn (handle : NamedSpaces.Handle) (state : Effects.State) (term : Atom) :
     Controller.Session :=
   Controller.advance {} 100
     { world := { packet := ProgramReplay.snapshot [] (Eval.start state term), current := handle, fuel := 100 } }
 
-private def installed : Controller.Session :=
+def installed : Controller.Session :=
   evaluateIn alpha namedStore namedSource.program.initializers[0]
 
 theorem named_space_edit_and_dispatch :
@@ -67,11 +72,11 @@ theorem named_space_edit_and_dispatch :
       .returned [.symbol "SelfValue"] := by
   decide +kernel
 
-private def startingCount : Configuration :=
+def startingCount : Configuration :=
   { Eval.start (Effects.loaded countSource.program) countSource.program.initializers[0] with
     input := [.symbol "retained-input"], output := [.symbol "retained-output"] }
 
-private def findsRegion : Nat → Configuration → Bool
+def findsRegion : Nat → Configuration → Bool
   | 0, _ => false
   | fuel + 1, configuration =>
     if (LiveCountRegion.prepare configuration).isSome then true
@@ -82,7 +87,7 @@ private def findsRegion : Nat → Configuration → Bool
 
 theorem installed_count_is_admitted : findsRegion 90 startingCount = true := by decide +kernel
 
-private def afterCount := LiveCountRegion.advance 100 startingCount
+def afterCount := LiveCountRegion.advance 100 startingCount
 
 /-- The just-installed count sees both occurrences of Item a, returns to
 the already pending addition and retains the caller's I/O. -/
@@ -92,18 +97,18 @@ theorem counted_result_and_caller :
     afterCount.state.core.length = startingCount.state.core.length + 1 := by
   decide +kernel
 
-private def countBody : Atom :=
+def countBody : Atom :=
   expression "size-atom" [expression "collapse"
     [expression "match" [.symbol "&self", expression "Item" [.var "x"], .symbol "seen"]]]
 
-private def ready (bodies : List Atom) : Configuration :=
+def ready (bodies : List Atom) : Configuration :=
   { state := NamedSpaces.Store.new (bodies.map (equation "count-items")) []
     control := .arguments [] (.function "count-items") [] [] 0 }
 
 theorem duplicate_definition_declines :
     (LiveCountRegion.prepare (ready [countBody, countBody])).isNone = true := by decide +kernel
 
-private def printingBody : Atom :=
+def printingBody : Atom :=
   expression "size-atom" [expression "collapse"
     [expression "match" [.symbol "&self", expression "Item" [.var "x"], expression "println!" [.var "x"]]]]
 

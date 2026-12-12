@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeaderExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeaderExecution
 
 /-!
 # Small semantic controls for compressed-proof header loading
@@ -9,6 +11,9 @@ entries allocate only a heap identity, duplicate mandatory labels fault before
 an explicit entry can load, and body scanning begins only at the exact header
 end.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

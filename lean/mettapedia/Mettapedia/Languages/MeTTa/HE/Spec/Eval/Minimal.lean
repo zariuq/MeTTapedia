@@ -1,6 +1,28 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Machines.OrderedProtocol
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Alpha
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+import all Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Machines.OrderedProtocol
+import all Mettapedia.Machines.OrderedProtocol
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Alpha
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Alpha
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
@@ -26,12 +48,6 @@ open Spec.Match.Merge
 open Spec.Eval
 open Spec.Eval.Steps
 open Spec.Type.Presentation Spec.Type.Presentation.BindingTheory
-
-private theorem logical_merge_empty :
-    Spec.Bindings.ScopeObservation.LogicalMergeRel Bindings.empty Bindings.empty Bindings.empty := by
-  refine ⟨?_, fun name => .var name, ?_⟩
-  · simpa [Bindings.empty] using BindingSourceAgreement.refl Bindings.empty
-  · simp [Spec.Type.RuntimeRefinement.TypeBindingSatisfied, Bindings.empty]
 
 /-- Ordinary embedded calls use exactly the raw minimal invocation followed
 by the selected typed return gate, at the actual reached binding frame. -/
@@ -973,15 +989,15 @@ or emits an empty alternative list. Its outcomes are specified independently
 of both evaluator relations. Full interpretation uses the published type
 service and one real arrow declaration, not a tailor-made type oracle. -/
 
-private def probeMember : Atom := .expression [.symbol "leaf"]
-private def probeValue : Atom := .grounded (.int 3)
-private def probeFunction : Atom :=
+def probeMember : Atom := .expression [.symbol "leaf"]
+def probeValue : Atom := .grounded (.int 3)
+def probeFunction : Atom :=
   .expression [.symbol "function", .expression [.symbol "return", probeMember]]
-private def probeArrow : Atom := .expression [.symbol "->", Atom.undefinedType]
-private def probeSpace : Space :=
+def probeArrow : Atom := .expression [.symbol "->", Atom.undefinedType]
+def probeSpace : Space :=
   ⟨[.expression [.symbol ":", .symbol "leaf", probeArrow]]⟩
 
-private def probeDispatch : GroundedDispatch where
+def probeDispatch : GroundedDispatch where
   executable := fun operator => operator = .symbol "emit" ∨
     operator = .symbol "leaf" ∨ operator = .symbol "none" ∨
     operator = .symbol "emit-function"
@@ -1381,7 +1397,7 @@ theorem completed_native_error_exact
       result = (value, bindings) :=
   completed_native_keep_exact (Or.inl (Or.inr error))
 
-private def completedProbeDispatch : GroundedDispatch :=
+def completedProbeDispatch : GroundedDispatch :=
   { probeDispatch with valueProvenance := fun _ _ => .completed }
 
 /-- The identical function-shaped native payload is held under both Atom
@@ -1541,17 +1557,17 @@ theorem embedded_metta_atom_holds_function
 
 /-! ## Independent equation and context controls -/
 
-private def noHostDispatch : GroundedDispatch where
+def noHostDispatch : GroundedDispatch where
   executable := fun _ => False
   outcome := fun _ _ _ => False
-private def equationProbeSpace : Space :=
+def equationProbeSpace : Space :=
   ⟨[.expression [.symbol "=", .symbol "source", probeMember]]⟩
 
 private theorem equation_probe_candidate :
     EquationQueryCandidateRel equationProbeSpace [] (.symbol "source")
       Bindings.empty probeMember Bindings.empty := by
   refine ⟨.symbol "source", probeMember, Bindings.empty, ?_,
-    logical_merge_empty, ?_⟩
+    HEMergeRel.empty, ?_⟩
   · refine ⟨.symbol "source", probeMember, ?_, ?_,
       .symSym "source" semanticLoopFree_empty⟩
     · simp [equationProbeSpace]
@@ -1586,14 +1602,14 @@ theorem equation_result_is_raw
   · exact BindingMaterializationRel.empty _
   · exact .raw _ _ _ (by rintro ⟨body, equal⟩; simp [probeMember] at equal)
 
-private def functionEquationSpace : Space :=
+def functionEquationSpace : Space :=
   ⟨[.expression [.symbol "=", .symbol "source-function", probeFunction]]⟩
 
 private theorem function_equation_candidate {live : List Atom} :
     EquationQueryCandidateRel functionEquationSpace live (.symbol "source-function")
       Bindings.empty probeFunction Bindings.empty := by
   refine ⟨.symbol "source-function", probeFunction, Bindings.empty, ?_,
-    logical_merge_empty, ?_⟩
+    HEMergeRel.empty, ?_⟩
   · refine ⟨.symbol "source-function", probeFunction, ?_, ?_,
       .symSym "source-function" semanticLoopFree_empty⟩
     · simp [functionEquationSpace]
@@ -1641,10 +1657,10 @@ theorem equation_function_completion_precedes_atom_demand :
 
 namespace InvocationCallerControls
 
-private def sourceCall : Atom := .expression [.symbol "foo"]
-private def heldBody : Atom := .expression [.symbol "SomeValue"]
-private def emittedFunction : Atom := .expression [.symbol "function", heldBody]
-private def sourceSpace : Space :=
+def sourceCall : Atom := .expression [.symbol "foo"]
+def heldBody : Atom := .expression [.symbol "SomeValue"]
+def emittedFunction : Atom := .expression [.symbol "function", heldBody]
+def sourceSpace : Space :=
   ⟨[.expression [.symbol "=", sourceCall, emittedFunction]]⟩
 
 private theorem sourceClosed (name : String) : ¬AtomOccurs sourceCall name := by
@@ -1671,7 +1687,7 @@ private theorem functionClosed (name : String) : ¬AtomOccurs emittedFunction na
 private theorem sourceCandidate (live : List Atom) :
     EquationQueryCandidateRel sourceSpace live sourceCall Bindings.empty
       emittedFunction Bindings.empty := by
-  refine ⟨sourceCall, emittedFunction, Bindings.empty, ?_, logical_merge_empty, ?_⟩
+  refine ⟨sourceCall, emittedFunction, Bindings.empty, ?_, HEMergeRel.empty, ?_⟩
   · refine ⟨sourceCall, emittedFunction, ?_, ?_, ?_⟩
     · simp [sourceSpace]
     · refine ⟨id, Function.injective_id,
@@ -1731,7 +1747,7 @@ theorem typed_equation_keeps_invocation (live : List Atom) (expected : Atom) :
   · apply CallReturnRel.stopped
     simp [IsEmptyOrErrorRel, IsErrorRel, Atom.error]
 
-private def hostDispatch : GroundedDispatch where
+def hostDispatch : GroundedDispatch where
   executable operator := operator = .symbol "foo"
   outcome operator arguments result :=
     operator = .symbol "foo" ∧ arguments = [] ∧
@@ -1805,8 +1821,8 @@ namespace CallReturnControls
 
 open Spec.Type
 
-private def sourceCall : Atom := .expression [.symbol "freeze", .grounded (.int 7)]
-private def sourceSpace : Space := ⟨[.expression [.symbol "=", sourceCall, Atom.notReducible]]⟩
+def sourceCall : Atom := .expression [.symbol "freeze", .grounded (.int 7)]
+def sourceSpace : Space := ⟨[.expression [.symbol "=", sourceCall, Atom.notReducible]]⟩
 
 private theorem sourceClosed (name : String) : ¬AtomOccurs sourceCall name := by
   intro occurs
@@ -1818,7 +1834,7 @@ private theorem sourceClosed (name : String) : ¬AtomOccurs sourceCall name := b
 private theorem sourceCandidate (live : List Atom) :
     EquationQueryCandidateRel sourceSpace live sourceCall Bindings.empty
       Atom.notReducible Bindings.empty := by
-  refine ⟨sourceCall, Atom.notReducible, Bindings.empty, ?_, logical_merge_empty, ?_⟩
+  refine ⟨sourceCall, Atom.notReducible, Bindings.empty, ?_, HEMergeRel.empty, ?_⟩
   · refine ⟨sourceCall, Atom.notReducible, ?_, ?_, ?_⟩
     · simp [sourceSpace]
     · refine ⟨id, Function.injective_id, ?_, .symbol "NotReducible", ?_⟩
@@ -1945,7 +1961,7 @@ theorem atom_demand_holds_call :
       (sourceCall, Bindings.empty) := full_atom_expected_exact.mpr rfl
 
 
-private def sentinelHost : GroundedDispatch where
+def sentinelHost : GroundedDispatch where
   executable operator := operator = .symbol "sentinel"
   outcome operator arguments result :=
     operator = .symbol "sentinel" ∧ arguments = [] ∧
@@ -1972,7 +1988,7 @@ theorem ordinary_native_refusal_restores_call :
   · exact .raw _ _ _ (by simp [IsFunction, Atom.notReducible])
   · exact .notReducible _ _ _
 
-private def completedHost : GroundedDispatch :=
+def completedHost : GroundedDispatch :=
   { sentinelHost with valueProvenance := fun _ _ => .completed }
 
 /-- The separately admitted completed-value profile treats this payload as
@@ -2278,7 +2294,7 @@ open Mettapedia.Machines.OrderedProtocol.Completion
 /-- A deliberately effectful body consumer records one activation and emits
 its selected atom. This is an independent state service, not an evaluator
 definition; the ordered traversal specifies its chronology. -/
-private def countActivation (selected : ResultPair) (initial : Nat)
+def countActivation (selected : ResultPair) (initial : Nat)
     (results : List Atom) (final : Nat) : Prop :=
   results = [selected.1] ∧ final = initial + 1
 
@@ -2329,7 +2345,7 @@ theorem duplicate_occurrences_cannot_be_deduplicated (selected : ResultPair)
 
 /-! ## Handler and producer materialization controls -/
 
-private def aliasFrame (value : Atom) : Bindings := ⟨[("pending", value)], []⟩
+def aliasFrame (value : Atom) : Bindings := ⟨[("pending", value)], []⟩
 
 private theorem alias_materialization (value : Atom)
     (fresh : "pending" ∉ TypeSubst.typeVars value) :
@@ -2337,7 +2353,7 @@ private theorem alias_materialization (value : Atom)
   simpa [aliasFrame, TypeSubst.apply, TypeSubst.lookup] using
     BindingMaterializationRel.single_assignment "pending" value (.var "pending") fresh
 
-private def aliasFallback : Atom :=
+def aliasFallback : Atom :=
   .expression [.symbol "unify", .symbol "A", .symbol "B", .symbol "unused", .var "pending"]
 
 /-- The primitive fallback itself stays raw; the function handler is the
@@ -2439,7 +2455,7 @@ theorem native_materialized_alias_exposes_return (dispatch : GroundedDispatch)
 
 /-! ## Dispatch controls -/
 
-private def residualBody (name : String) : Atom :=
+def residualBody (name : String) : Atom :=
   .expression [.symbol "chain",
     .expression [.symbol "cons-atom", .var name, .expression []], .var "selected",
     .expression [.symbol "return",
@@ -2529,7 +2545,7 @@ namespace Mettapedia.Languages.MeTTa.HE.Spec.Eval.Renaming.DiagnosticControls
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type Spec.Type.Presentation Spec.Type.RuntimeRefinement
 
-private def noForeign : GroundedDispatch where
+def noForeign : GroundedDispatch where
   executable := fun _=>False
   outcome := fun _ _ _=>False
 
@@ -2596,12 +2612,12 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type.Presentation Spec.Type.RuntimeRefinement Spec.Type.Presentation.BindingTheory
 open Spec.Bindings.ScopeObservation Spec.Eval.Minimal
 
-private def sourceBody (residual slot : String) : Atom :=
+def sourceBody (residual slot : String) : Atom :=
   .expression [.symbol "chain",
     .expression [.symbol "cons-atom",.var residual,.expression []],.var slot,
     .expression [.symbol "return",.expression [.symbol "pair",.var slot,.var residual]]]
 
-private def outputPair (residual : String) : Atom :=
+def outputPair (residual : String) : Atom :=
   .expression [.symbol "pair",.expression [.var residual],.var residual]
 
 /-- The actual source chain retains a shared residual while substituting its
@@ -2920,7 +2936,7 @@ theorem unify_selects_raw_template :
     UnifyStep (.symbol "X") (.symbol "X") fCall (.symbol "Fail")
       Bindings.empty fCall Bindings.empty := by
   apply UnifyStep.success
-  refine ⟨⟨Bindings.empty, .symSym "X" semanticLoopFree_empty, logical_merge_empty⟩, ?_⟩
+  refine ⟨⟨Bindings.empty, .symSym "X" semanticLoopFree_empty, HEMergeRel.empty⟩, ?_⟩
   · intro valuation _
     rfl
 
@@ -2967,7 +2983,7 @@ theorem symbol_evaluates (live : List Atom) (name : String) :
 
 theorem f_query (live : List Atom) :
     EquationQueryCandidateRel fContext live fCall Bindings.empty value Bindings.empty := by
-  refine ⟨fCall, value, Bindings.empty, ?_, logical_merge_empty, ?_⟩
+  refine ⟨fCall, value, Bindings.empty, ?_, HEMergeRel.empty, ?_⟩
   · refine ⟨fCall, value, ?_, ?_, ?_⟩
     · simp [fContext]
     · refine ⟨id, Function.injective_id,
@@ -3114,12 +3130,14 @@ def invocation : Atom := .expression [.symbol "unify", .var "x", .symbol "B", te
 theorem actual_candidate : UnifyCandidateRel (.var "x") (.symbol "B") Bindings.empty outputBindings := by
   have loop : SemanticLoopFree outputBindings :=
     semanticLoopFree_single_assignment (by intro occurs; cases occurs)
-  refine ⟨outputBindings, .varNonVar rfl loop, ?_⟩
-  apply MergeRel.logicalMerge (.mk (by simp [constraints, Bindings.empty]) .nil)
-  exact ⟨fun _ => .symbol "B", by
-    simp [outputBindings, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
-      Spec.Type.RuntimeRefinement.applyTypeValuation, Bindings.assign,
-      Bindings.empty, Bindings.isBound, Bindings.lookup]⟩
+  refine ⟨outputBindings, .varNonVar rfl loop, ⟨?_, ?_⟩⟩
+  · apply MergeRel.logicalMerge (.mk (by simp [constraints, Bindings.empty]) .nil)
+    exact ⟨fun _ => .symbol "B", by
+      simp [outputBindings, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
+        Spec.Type.RuntimeRefinement.applyTypeValuation, Bindings.assign,
+        Bindings.empty, Bindings.isBound, Bindings.lookup]⟩
+  · intro key target stored
+    simp [outputBindings, Bindings.assign, Bindings.empty, Bindings.isBound, Bindings.lookup] at stored
 
 /-- One successful source primitive rewrites both pending references through
 the same reached table. A string containing the variable's spelling is data. -/
@@ -3379,7 +3397,7 @@ theorem all_filtered (live : List Atom) :
   rintro emitted output ⟨freshLhs, freshRhs, candidate,
     ⟨rawLhs, rawRhs, stored, alpha, matched⟩,
     merged, _⟩
-  obtain ⟨valuation, satisfies⟩ := merged.he_model
+  obtain ⟨valuation, satisfies⟩ := merged.logical.he_model
   have raw : rawLhs = pattern ∧ rawRhs = .symbol "Hit" := by
     simpa [context] using stored
   rcases raw with ⟨rfl, rfl⟩
@@ -3425,11 +3443,13 @@ theorem unify_materializes_selected_bindings (live : List Atom) (origin : Option
         (caller := origin) := by
   apply CoreStepRel.unifySuccess
   · refine ⟨caller, .varNonVar rfl (singleton_loop_free "x" "B"),
-      (merge_empty caller).logicalMerge ?_⟩
-    exact ⟨fun _ => .symbol "B", by
-      simp [caller, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
-        Spec.Type.RuntimeRefinement.applyTypeValuation, Bindings.assign,
-        Bindings.empty, Bindings.isBound, Bindings.lookup]⟩
+      ⟨(merge_empty caller).logicalMerge ?_, ?_⟩⟩
+    · exact ⟨fun _ => .symbol "B", by
+        simp [caller, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
+          Spec.Type.RuntimeRefinement.applyTypeValuation, Bindings.assign,
+          Bindings.empty, Bindings.isBound, Bindings.lookup]⟩
+    · intro key target stored
+      simp [caller, Bindings.assign, Bindings.empty, Bindings.isBound, Bindings.lookup] at stored
   · exact .historical _ _
   · simpa [BindingFrame.materialization_historical, caller, Bindings.assign,
       Bindings.empty, Bindings.isBound, Bindings.lookup, query,

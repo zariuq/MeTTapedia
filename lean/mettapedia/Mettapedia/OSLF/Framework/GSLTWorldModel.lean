@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GSLTEvidence
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.OSLF.Framework.GSLTEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Binary world models of sampled computational entities
@@ -45,6 +47,9 @@ additivity alone.
 - `GSLTEvidence.lean` — the value-monoid-parameterized bridge
 - L. Gregory Meredith, "Computation, Causality, and Consciousness" (2026)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GSLTWorldModel
 

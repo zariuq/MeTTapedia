@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceGrowthBridge
 
 /-!
 # Quantitative revision laws for growing algorithmic-feature evidence
@@ -16,6 +18,8 @@ nonvacuous controls show that inheritance strength, evidence weight, and PLN
 confidence can each increase or decrease after new checked sources arrive.
 Finite confidence remains strictly below one at every stage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 

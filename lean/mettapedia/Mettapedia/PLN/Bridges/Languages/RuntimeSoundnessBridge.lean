@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.EvidenceProofSystem
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceProofSystem
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # Runtime Soundness Bridge
@@ -35,6 +37,8 @@ compositionality) transfers to the runtime.
 - `EvalIRRefinement.lean` — local soundness lemmas
 - WM-PLN book, Ch 7 (Natively Typed World Models)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.RuntimeSoundnessBridge
 

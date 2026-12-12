@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
-import Mettapedia.Logic.ModalMuCalculusSimulation
-import Mettapedia.OSLF.Framework.BackwardSearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
+public import Mettapedia.Logic.ModalMuCalculusSimulation
+public import Mettapedia.OSLF.Framework.BackwardSearch
 
 /-!
 # Native formulas along maps of spans
@@ -20,6 +22,9 @@ fragments pass the positivity gate of the fixed-point checkers (`fixedPointsPosi
 
 `reachFormula`, `μ X. goal ∨ ◇ X`, is reachability of its free predicate (`satisfies_reach_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

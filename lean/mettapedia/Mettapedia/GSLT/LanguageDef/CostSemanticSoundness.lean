@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticSection
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticSection
 
 /-!
 # Intrinsic typing and static-frame soundness for semantic Cost regions
@@ -7,6 +9,9 @@ The intrinsic tree indices reconstruct typed compact terms without declaration
 search.  Static-frame normalization then composes authored source
 canonicalization with pointwise finite-boundary substitution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

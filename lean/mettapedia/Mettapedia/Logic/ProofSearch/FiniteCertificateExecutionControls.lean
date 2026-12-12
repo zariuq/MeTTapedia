@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ProofSearch.FiniteCertificateExecution
+module
+
+public import Mettapedia.Logic.ProofSearch.FiniteCertificateExecution
 
 /-!
 # Executed finite certificate search controls
@@ -9,6 +11,9 @@ that letter and drains every remaining input symbol before halting. Empty and
 zero-headed candidates are genuinely refused, while the bounded enumeration
 still checks later candidates in its original order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

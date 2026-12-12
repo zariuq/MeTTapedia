@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemBackwardState
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemBackwardState
 
 /-!
 # Whole-system arbitrary-interleaving backward reflection (`P5` backward)
@@ -16,6 +18,9 @@ interleavings, repeated child epochs, and dead locations (`¬ Live`):
   `Relation.ReflTransGen (BagStep conventional)` and
   `Relation.ReflTransGen (CanonicalBagStep conventional)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

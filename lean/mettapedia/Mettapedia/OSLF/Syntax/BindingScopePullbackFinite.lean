@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingScopePullback
-import Mettapedia.OSLF.Syntax.BindingContextRows
-import Mathlib.Data.Finset.Sort
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.BindingScopePullback
+public import Mettapedia.OSLF.Syntax.BindingContextRows
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Computing variable pullbacks from finite context maps
@@ -15,6 +17,8 @@ The constructed table supplies the complete variable pullback, including
 recovery and its inverse laws. The binding-term pullback laws therefore apply
 to arbitrary finite parameter maps, rather than only a supplied example.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

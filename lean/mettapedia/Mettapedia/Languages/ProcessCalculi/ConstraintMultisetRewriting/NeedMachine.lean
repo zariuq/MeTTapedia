@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControl
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedControl
 
 /-!
 # Physical instruction and snapshot rules in one occurrence world
@@ -9,6 +11,9 @@ the final requested edit. A copy reads its waiting control; an edit consumes
 that control together with the actual store resources. No rule calls an
 instruction interpreter or carries a whole source store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

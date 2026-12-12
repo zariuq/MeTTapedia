@@ -1,8 +1,12 @@
-import Mettapedia.Algorithms.Compression.GuidedTemplateGrammar
+module
+
+public import Mettapedia.Algorithms.Compression.GuidedTemplateGrammar
 
 /-! Bounded simultaneous-guide generation and exact-score transport. Native
 correspondence uses separate late-filter references and source execution;
 these declarations do not verify physical decoding or the C evaluator. -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.Compression.GuidedGrammarControls
 

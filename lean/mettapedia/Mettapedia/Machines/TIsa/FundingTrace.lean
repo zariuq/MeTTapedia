@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Funding
+module
+
+public import Mettapedia.Machines.TIsa.Funding
 
 /-!
 # Prefix observations of source-grade payments
@@ -14,6 +16,9 @@ distinction of Mevel, Jourdan and Pottier. It adds no runtime representation.
 The cutpoint laws describe finite stopped prefixes, following the partial
 big-step and big-stop approach of Hoffmann/Hofmann and Kahn/Hoffmann/Li.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -292,9 +297,9 @@ theorem exhausted_suffix_irrelevant (allowance entry final : Word)
 
 namespace CutpointControls
 
-private def two : Grade := ⟨2, by decide⟩
-private def three : Grade := ⟨3, by decide⟩
-private def four : Grade := ⟨4, by decide⟩
+def two : Grade := ⟨2, by decide⟩
+def three : Grade := ⟨3, by decide⟩
+def four : Grade := ⟨4, by decide⟩
 
 theorem stop_after_two : run 5 0 [two, three, four] = .exhausted 2 5 := by decide
 theorem entry_receipt_retained : run 12 7 [two, three, four] = .exhausted 2 12 := by decide
@@ -306,7 +311,7 @@ end CutpointControls
 
 namespace BoundControls
 
-private def three : Grade := ⟨3, by decide⟩
+def three : Grade := ⟨3, by decide⟩
 
 theorem all_checks_covered :
     charge (6#64) (3#64) three = .paid (6#64) := by
@@ -323,9 +328,9 @@ end BoundControls
 
 namespace Controls
 
-private def two : Grade := ⟨2, by decide⟩
-private def three : Grade := ⟨3, by decide⟩
-private def six : Grade := ⟨6, by decide⟩
+def two : Grade := ⟨2, by decide⟩
+def three : Grade := ⟨3, by decide⟩
+def six : Grade := ⟨6, by decide⟩
 
 theorem sufficient_allowance : run 6 0 [three, three] = .complete 6 := by decide
 theorem zero_allowance : run 0 0 [three, three] = .exhausted 0 0 := by decide

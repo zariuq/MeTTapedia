@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.LogicalMetric
-import Mettapedia.OSLF.Framework.StructuralInspectionAssays
+module
+
+public import Mettapedia.OSLF.Framework.LogicalMetric
+public import Mettapedia.OSLF.Framework.StructuralInspectionAssays
 
 /-!
 # Confinement of finite revision walks and retained assay certificates
@@ -13,6 +15,9 @@ stages. Testing prices remain the separately computed inspection accounts.
 The stages here are declared structural tests. Identifying them with a
 particular greatest-fixed-point unfolding sequence needs its own comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
 
 /-!
 # Consumable budgets on actual admitted transform runs
@@ -13,6 +15,8 @@ Update credits do not bound matching, failed candidates, reads or CPU work.
 Replenishment can permit further work; reaching zero credits is not a fixed
 point of every operation. These laws do not insert a runtime counting pass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

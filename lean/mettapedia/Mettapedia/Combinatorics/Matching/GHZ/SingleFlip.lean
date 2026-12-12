@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
 
 /-!
 # Single flips
@@ -14,6 +16,8 @@ The consequence is an orthogonality: the vector of single-colour matching sums o
 complements of a site's edges is killed by that site's off-colour rows, and is not killed
 by its own colour's row.
 -/
+
+@[expose] public section
 
 namespace GHZ.SingleFlip
 

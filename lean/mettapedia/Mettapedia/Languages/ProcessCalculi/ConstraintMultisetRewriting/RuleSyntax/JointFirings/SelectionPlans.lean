@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ConjunctionPlanning
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+module
+
+public import Mettapedia.Machines.ConjunctionPlanning
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
 
 /-! # Join orders for occurrence selections
 
@@ -9,6 +11,9 @@ fibre of its opened pattern. We enumerate these candidates, not solver
 models. Resource checks, guards and the exact firing test are not removed.
 The observation is the complete bag, not a first witness or a budget prefix.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SelectionPlans
 open Mettapedia.Machines

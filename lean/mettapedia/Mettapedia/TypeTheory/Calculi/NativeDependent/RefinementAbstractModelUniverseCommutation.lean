@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseLift
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessLogic
-import Mettapedia.TypeTheory.ContextualPredicateModelValueUniverseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseLift
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessLogic
+public import Mettapedia.TypeTheory.ContextualPredicateModelValueUniverseLift
 
 /-!
 # Authored refinement readouts through carrier changes
@@ -10,6 +12,9 @@ predicate constructor. Each successful read retains its family, complete
 section and predicate. Primitive arguments retain all mixed-scope guards.
 The carrier change introduces no object-language universe or data choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

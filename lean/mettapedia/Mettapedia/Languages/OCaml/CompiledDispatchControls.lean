@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.CompiledDispatch
+module
+
+public import Mettapedia.Languages.OCaml.CompiledDispatch
 
 /-! Ordered constructor, environment, call/return, branch, fault and paging
 controls for the prepared handler worker. These execute the worker itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SemanticAccountSignature
-import Mettapedia.GSLT.LanguageDef.Cost.BindingValuationAction
+module
+
+public import Mettapedia.OSLF.Syntax.SemanticAccountSignature
+public import Mettapedia.GSLT.LanguageDef.Cost.BindingValuationAction
 
 /-!
 # Full valuation semantics for an additional account operator
@@ -12,6 +14,9 @@ mixed substitution environment are interpreted by the existing native model.
 This extension does not assert that arbitrary supplied source operators
 satisfy their equations or commute with the account action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.Metamath.MM2TransformationCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2TransformationCanary
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Tools.ExportMetamathMM2Canary
 
 open Mettapedia.Languages.Metamath.MM2TransformationCanary
 
-private def emit (rendered : Option String)
+def emit (rendered : Option String)
     (outputPath : Option String) : IO UInt32 := do
   match rendered with
   | some output =>

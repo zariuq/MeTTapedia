@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableEvaluation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableEvaluation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
 
 /-!
 # Actual set values of checked evaluation results
@@ -14,6 +16,8 @@ set model. It asserts neither an ambient foundation for Prime nor native-C
 refinement. Universe assumptions belong to the construction of the supplied
 model, rather than being inferred as necessary from this comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

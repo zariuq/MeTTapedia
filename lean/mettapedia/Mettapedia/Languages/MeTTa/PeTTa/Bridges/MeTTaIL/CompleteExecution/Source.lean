@@ -1,9 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Batteries.Data.List.Lemmas
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+import all Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Batteries.Data.List.Lemmas
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # The complete machine's MeTTa sources
 
@@ -12,6 +27,9 @@ Their operations use the single checked interpreted runtime. Scoped, typed,
 descent and complete views retain that program; proof transport of lower
 operations uses their explicit closed fragments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -242,14 +260,14 @@ mutual
     | first :: rest => sourceLiteralHeads first ++ sourceLiteralListHeads rest
 end
 
-private def completeProofSource : Program :=
+def completeProofSource : Program :=
   (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program
 
-private def completeMetadataDescentSource : Program :=
+def completeMetadataDescentSource : Program :=
   (RuleExecutionProgram.interpretedPremiseSupportSources[1]'(by decide +kernel)).program
 
 /-- Direct outward calls, derived from the actual complete artifact's body syntax. -/
-private def completeObservedInheritedHeads : List String :=
+def completeObservedInheritedHeads : List String :=
   ((completeProofSource.equations.flatMap (fun row => sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(completeProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -285,10 +303,10 @@ theorem completeProofInheritedHeads_count : completeObservedInheritedHeads.lengt
   rw [completeProofInheritedHeads_derived]
   decide +kernel
 
-private def completeMetadataTypedSource : Program :=
+def completeMetadataTypedSource : Program :=
   (RuleExecutionProgram.interpretedPremiseSupportSources[0]'(by decide +kernel)).program
 
-private def completeScopedMetadataEquations : List Equation := [
+def completeScopedMetadataEquations : List Equation := [
     RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[2]'(by decide +kernel),
@@ -304,19 +322,19 @@ private def completeScopedMetadataEquations : List Equation := [
     RuleExecutionProgram.scopedProgram.equations[228]'(by decide +kernel)
   ]
 
-private def completeTypedMetadataEquations : List Equation := [
+def completeTypedMetadataEquations : List Equation := [
     completeMetadataTypedSource.equations[7]'(by decide +kernel),
     completeMetadataTypedSource.equations[18]'(by decide +kernel)
   ]
 
-private def completeDescentMetadataEquations : List Equation := [
+def completeDescentMetadataEquations : List Equation := [
     completeMetadataDescentSource.equations[9]'(by decide +kernel),
     completeMetadataDescentSource.equations[10]'(by decide +kernel),
     completeMetadataDescentSource.equations[12]'(by decide +kernel),
     completeMetadataDescentSource.equations[13]'(by decide +kernel)
   ]
 
-private def completeScopedMetadataDeclarations : List Atom := [
+def completeScopedMetadataDeclarations : List Atom := [
     RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[2]'(by decide +kernel),
@@ -332,12 +350,12 @@ private def completeScopedMetadataDeclarations : List Atom := [
     RuleExecutionProgram.scopedProgram.declarations[228]'(by decide +kernel)
   ]
 
-private def completeTypedMetadataDeclarations : List Atom := [
+def completeTypedMetadataDeclarations : List Atom := [
     completeMetadataTypedSource.declarations[7]'(by decide +kernel),
     completeMetadataTypedSource.declarations[18]'(by decide +kernel)
   ]
 
-private def completeDescentMetadataDeclarations : List Atom := [
+def completeDescentMetadataDeclarations : List Atom := [
     completeMetadataDescentSource.declarations[9]'(by decide +kernel),
     completeMetadataDescentSource.declarations[10]'(by decide +kernel),
     completeMetadataDescentSource.declarations[12]'(by decide +kernel),
@@ -345,7 +363,7 @@ private def completeDescentMetadataDeclarations : List Atom := [
   ]
 
 /-- Actual source rows for the direct outward calls, in their original artifact order. -/
-private def completeMetadataBase : Program where
+def completeMetadataBase : Program where
   equations := completeScopedMetadataEquations ++ completeTypedMetadataEquations ++ completeDescentMetadataEquations
   declarations := completeScopedMetadataDeclarations ++ completeTypedMetadataDeclarations ++ completeDescentMetadataDeclarations
   layout := List.replicate 19 .equation ++ List.replicate 19 .declaration
@@ -390,7 +408,7 @@ theorem completeProof_source_supported :
 
 theorem completeProof_checked : completeProofLibrary.check = true := by decide +kernel
 
-private def completePhysicalProgram : Program :=
+def completePhysicalProgram : Program :=
   RuleExecutionProgram.interpretedPremiseSupportSources.foldl
     (fun loaded source => loaded.append source.program) RuleExecutionProgram.scopedProgram
 
@@ -601,10 +619,10 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program Equation)
 open Eval BridgeKit
 
-private def descentProofSource : Program :=
+def descentProofSource : Program :=
   (RuleExecutionProgram.interpretedPremiseSupportSources[1]'(by decide +kernel)).program
 
-private def descentObservedInheritedHeads : List String :=
+def descentObservedInheritedHeads : List String :=
   ((descentProofSource.equations.flatMap (fun row => sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(descentProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -648,7 +666,7 @@ theorem descentProofInheritedHeads_count : descentObservedInheritedHeads.length 
   rw [descentProofInheritedHeads_derived]
   decide +kernel
 
-private def descentScopedMetadataEquations : List Equation := [
+def descentScopedMetadataEquations : List Equation := [
     RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[32]'(by decide +kernel),
@@ -678,7 +696,7 @@ private def descentScopedMetadataEquations : List Equation := [
     RuleExecutionProgram.scopedProgram.equations[233]'(by decide +kernel)
   ]
 
-private def descentScopedMetadataDeclarations : List Atom := [
+def descentScopedMetadataDeclarations : List Atom := [
     RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[32]'(by decide +kernel),
@@ -708,7 +726,7 @@ private def descentScopedMetadataDeclarations : List Atom := [
     RuleExecutionProgram.scopedProgram.declarations[233]'(by decide +kernel)
   ]
 
-private def descentMetadataBase : Program where
+def descentMetadataBase : Program where
   equations := descentScopedMetadataEquations
   declarations := descentScopedMetadataDeclarations
   layout := List.replicate 27 .equation ++ List.replicate 27 .declaration
@@ -750,7 +768,7 @@ theorem descentProof_source_supported :
 
 theorem descentProof_checked : descentProofLibrary.check = true := by decide +kernel
 
-private def descentPhysicalProgram : Program :=
+def descentPhysicalProgram : Program :=
   RuleExecutionProgram.interpretedPremiseSupportSources.foldl
     (fun loaded source => loaded.append source.program) RuleExecutionProgram.scopedProgram
 
@@ -1105,12 +1123,180 @@ open SpaceSemantics Eval BridgeKit
 private local instance equationEq : DecidableEq SpaceSemantics.Equation :=
   SpaceSemantics.Equation.decideEq
 
+/-! Check the ordered projections against the physical base, occurrence and matching blocks.
+The index witness checks both membership and completeness of the retained base rows.
+The support prefix and suffix contribute no selected rows. -/
+
+universe u
+
+private theorem orderedFilter_of_indices {α : Type u} {rows : List α} {indices : List (Fin rows.length)}
+    {keep : α → Bool} (ordered : indices.Pairwise (· < ·))
+    (selected : ∀ index ∈ indices, keep rows[index] = true)
+    (complete : indices.length = rows.countP keep) :
+    indices.map (fun index => rows[index]) = rows.filter keep := by
+  let extracted := indices.map (fun index => rows[index])
+  have sublist : List.Sublist extracted rows := List.map_getElem_sublist ordered
+  have kept : extracted.filter keep = extracted := by
+    apply List.filter_eq_self.mpr
+    intro row member
+    rcases List.mem_map.mp member with ⟨index, inIndices, rfl⟩
+    exact selected index inIndices
+  have filtered := sublist.filter keep
+  rw [kept] at filtered
+  apply filtered.eq_of_length
+  simpa only [extracted, List.length_map, ← List.countP_eq_length_filter] using complete
+
+private theorem metadataHeads_list :
+    Interpreted.metadataHeads =
+      fun head => Interpreted.metadataLibrary.prefixes.any
+        (fun start => start.toList.isPrefixOf head.toList) := by
+  funext head
+  simp only [Interpreted.metadataHeads, Library.owns, MeTTailCore.MeTTaIL.Match.startsWithChars]
+
+private theorem metadata_base_count :
+    RuleExecutionProgram.interpretedPremiseBase.equations.countP
+      (fun equation => Interpreted.metadataHeads equation.head) = 3 := by
+  simp only [metadataHeads_list]
+  kernel_reflexivity
+
+private theorem metadata_base_declaration_count :
+    RuleExecutionProgram.interpretedPremiseBase.declarations.countP
+      (retainedCallDeclaration Interpreted.metadataHeads) = 3 := by
+  simp only [metadataHeads_list]
+  kernel_reflexivity
+
+private def baseEquationIndices : List (Fin RuleExecutionProgram.interpretedPremiseBase.equations.length) :=
+  [⟨118, by decide +kernel⟩, ⟨227, by decide +kernel⟩, ⟨228, by decide +kernel⟩]
+
+private def baseDeclarationIndices : List (Fin RuleExecutionProgram.interpretedPremiseBase.declarations.length) :=
+  [⟨118, by decide +kernel⟩, ⟨227, by decide +kernel⟩, ⟨228, by decide +kernel⟩]
+
+private theorem base_equations_selected :
+    baseEquationIndices.map (fun i => RuleExecutionProgram.interpretedPremiseBase.equations[i]) =
+      RuleExecutionProgram.interpretedPremiseBase.equations.filter
+        (fun equation => Interpreted.metadataHeads equation.head) := by
+  apply orderedFilter_of_indices
+  · decide +kernel
+  · intro index member
+    simp only [baseEquationIndices, List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with h | h | h <;> subst index <;> simp only [metadataHeads_list] <;> decide +kernel
+  · rw [metadata_base_count]
+    rfl
+
+private theorem base_declarations_selected :
+    baseDeclarationIndices.map (fun i => RuleExecutionProgram.interpretedPremiseBase.declarations[i]) =
+      RuleExecutionProgram.interpretedPremiseBase.declarations.filter
+        (retainedCallDeclaration Interpreted.metadataHeads) := by
+  apply orderedFilter_of_indices
+  · decide +kernel
+  · intro index member
+    simp only [baseDeclarationIndices, List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with h | h | h <;> subst index <;> simp only [metadataHeads_list] <;> decide +kernel
+  · rw [metadata_base_declaration_count]
+    rfl
+
+private theorem metadata_base_segment_by_indices :
+    retainedRows Interpreted.metadataHeads
+      ((RuleExecutionProgram.callFragment ["gslt:rule:scope-fill"] RuleExecutionProgram.program).append
+        RuleExecutionProgram.ruleJobReadoutProgram) =
+      retainedRows Interpreted.metadataHeads RuleExecutionProgram.interpretedPremiseBase := by
+  apply Prod.ext
+  · simp only [retainedRows, ← base_equations_selected, metadataHeads_list]
+    kernel_reflexivity
+  · simp only [retainedRows, ← base_declarations_selected, metadataHeads_list]
+    kernel_reflexivity
+
+private theorem metadata_occurrence_segment :
+    retainedRows Interpreted.metadataHeads
+      (RuleExecutionProgram.callFragment ["gslt:occurrence-search:finish",
+        "gslt:occurrence-search:read-log", "gslt:occurrence-search:read-committed"]
+        occurrenceSource.program) =
+      retainedRows Interpreted.metadataHeads occurrenceSource.program := by
+  simp only [metadataHeads_list]
+  kernel_reflexivity
+
+private theorem metadata_matching_segment :
+    retainedRows Interpreted.metadataHeads
+      (RuleExecutionProgram.callFragment ["gslt:premise:matching-environment"] RuleExecutionProgram.scopedProgram) =
+      retainedRows Interpreted.metadataHeads RuleExecutionProgram.interpretedPremiseMatching := by
+  simp only [metadataHeads_list]
+  kernel_reflexivity
+
+private theorem metadata_support_split :
+    sources = sources.take 20 ++ [occurrenceSource] ++ sources.drop 21 := by
+  kernel_reflexivity
+
+private theorem metadata_support_prefix_equations :
+    (sources.take 20).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).1) = [] := by
+  simp only [retainedRows, metadataHeads_list]
+  kernel_reflexivity
+
+private theorem metadata_support_prefix_declarations :
+    (sources.take 20).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).2) = [] := by
+  simp only [retainedRows, metadataHeads_list]
+  kernel_reflexivity
+
+private theorem metadata_support_suffix_equations :
+    (sources.drop 21).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).1) = [] := by
+  simp only [retainedRows, metadataHeads_list]
+  kernel_reflexivity
+
+private theorem metadata_support_suffix_declarations :
+    (sources.drop 21).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).2) = [] := by
+  simp only [retainedRows, metadataHeads_list]
+  kernel_reflexivity
+
+private theorem metadata_agreement_assembly
+    (base : retainedRows Interpreted.metadataHeads
+      ((RuleExecutionProgram.callFragment ["gslt:rule:scope-fill"] RuleExecutionProgram.program).append
+        RuleExecutionProgram.ruleJobReadoutProgram) =
+      retainedRows Interpreted.metadataHeads RuleExecutionProgram.interpretedPremiseBase)
+    (occurrence : retainedRows Interpreted.metadataHeads
+      (RuleExecutionProgram.callFragment ["gslt:occurrence-search:finish",
+        "gslt:occurrence-search:read-log", "gslt:occurrence-search:read-committed"]
+        occurrenceSource.program) = retainedRows Interpreted.metadataHeads occurrenceSource.program)
+    (matching : retainedRows Interpreted.metadataHeads
+      (RuleExecutionProgram.callFragment ["gslt:premise:matching-environment"] RuleExecutionProgram.scopedProgram) =
+      retainedRows Interpreted.metadataHeads RuleExecutionProgram.interpretedPremiseMatching)
+    (segments : sources = sources.take 20 ++ [occurrenceSource] ++ sources.drop 21)
+    (prefixEq : (sources.take 20).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).1) = [])
+    (prefixDecl : (sources.take 20).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).2) = [])
+    (suffixEq : (sources.drop 21).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).1) = [])
+    (suffixDecl : (sources.drop 21).flatMap (fun chunk => (retainedRows Interpreted.metadataHeads chunk.program).2) = []) :
+    ProgramAgreementOn Interpreted.metadataHeads Interpreted.metadataLibrary.runtime runtime := by
+  apply programAgreementOn_of_retained_rows
+  · have baseRows := congrArg Prod.fst base
+    have occurrenceRows := congrArg Prod.fst occurrence
+    have matchingRows := congrArg Prod.fst matching
+    simp only [retainedRows, append_equations, List.filter_append] at baseRows occurrenceRows matchingRows
+    simp only [retainedRows] at prefixEq suffixEq
+    simp only [Interpreted.metadataLibrary, Library.runtime, runtime, append_equations,
+      CompleteExecution.PhysicalSourceAgreement.fold_equations, List.filter_append,
+      List.filter_flatMap, List.nil_append]
+    rw [segments]
+    simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+    rw [baseRows, occurrenceRows, matchingRows, prefixEq, suffixEq]
+    simp only [List.nil_append, List.append_nil, List.append_assoc]
+  · have baseRows := congrArg Prod.snd base
+    have occurrenceRows := congrArg Prod.snd occurrence
+    have matchingRows := congrArg Prod.snd matching
+    simp only [retainedRows, append_declarations, List.filter_append] at baseRows occurrenceRows matchingRows
+    simp only [retainedRows] at prefixDecl suffixDecl
+    simp only [Interpreted.metadataLibrary, Library.runtime, runtime, append_declarations,
+      CompleteExecution.PhysicalSourceAgreement.fold_declarations, List.filter_append,
+      List.filter_flatMap, List.nil_append]
+    rw [segments]
+    simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+    rw [baseRows, occurrenceRows, matchingRows, prefixDecl, suffixDecl]
+    simp only [List.nil_append, List.append_nil, List.append_assoc]
+
 theorem metadata_agreement :
     ProgramAgreementOn CollectionOccurrenceSearchExecution.Interpreted.metadataHeads
       CollectionOccurrenceSearchExecution.Interpreted.metadataLibrary.runtime runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+  exact metadata_agreement_assembly metadata_base_segment_by_indices metadata_occurrence_segment
+    metadata_matching_segment metadata_support_split metadata_support_prefix_equations
+    metadata_support_prefix_declarations metadata_support_suffix_equations
+    metadata_support_suffix_declarations
 
 #print axioms metadata_agreement
 
@@ -1144,7 +1330,7 @@ def keyLibrary : Library :=
     ["gslt:occurrence-search:key-", "gslt:automata:binding", "gslt:automata:member",
       "gslt:automata:unique", "gslt:automata:unique-acc", "gslt:canon:canon"]⟩
 
-private def keyNamedHeads : List String := ["gslt:occurrence-search:key-event", "gslt:occurrence-search:key-history", "gslt:occurrence-search:key-elements", "gslt:occurrence-search:key-binding", "gslt:occurrence-search:key-values", "gslt:occurrence-search:key-extract", "gslt:occurrence-search:key-project", "gslt:occurrence-search:key-unique", "gslt:occurrence-search:key-binary", "gslt:occurrence-search:key-conclusions", "gslt:occurrence-search:key-bag", "gslt:occurrence-search:key-facts", "gslt:automata:member", "gslt:automata:unique", "gslt:automata:unique-acc", "gslt:automata:binding", "gslt:canon:canon"]
+def keyNamedHeads : List String := ["gslt:occurrence-search:key-event", "gslt:occurrence-search:key-history", "gslt:occurrence-search:key-elements", "gslt:occurrence-search:key-binding", "gslt:occurrence-search:key-values", "gslt:occurrence-search:key-extract", "gslt:occurrence-search:key-project", "gslt:occurrence-search:key-unique", "gslt:occurrence-search:key-binary", "gslt:occurrence-search:key-conclusions", "gslt:occurrence-search:key-bag", "gslt:occurrence-search:key-facts", "gslt:automata:member", "gslt:automata:unique", "gslt:automata:unique-acc", "gslt:automata:binding", "gslt:canon:canon"]
 
 def keyHeads (head : String) : Bool := !head.startsWith "gslt:" || keyNamedHeads.contains head
 

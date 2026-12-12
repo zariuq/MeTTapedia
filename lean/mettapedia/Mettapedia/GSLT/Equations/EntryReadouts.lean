@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.EndpointSaturation
-import Mathlib.Data.List.Dedup
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Core.EndpointSaturation
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Logic.Relation
 
 /-!
 # What representatives suffice for an equational entry?
@@ -10,6 +12,8 @@ A section used to print a class is an exact execution selector only
 when its representative covers every readout of that class. Equal
 readouts can be shared; the occurrences inside a readout are unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,9 +78,9 @@ theorem collect_exact [DecidableEq B] (equations : Setoid A) (entry : A → B �
 
 section Controls
 
-private def successor : Nat → Nat → Prop := fun first second => second = first + 1
+def successor : Nat → Nat → Prop := fun first second => second = first + 1
 
-private def equations : Setoid Nat :=
+def equations : Setoid Nat :=
   ⟨Relation.EqvGen successor, Relation.EqvGen.is_equivalence _⟩
 
 private theorem fromOrigin (member : Nat) : equations.r 0 member := by
@@ -87,7 +91,7 @@ private theorem fromOrigin (member : Nat) : equations.r 0 member := by
 private theorem everywhere (first second : Nat) : equations.r first second :=
   equations.iseqv.trans (equations.iseqv.symm (fromOrigin first)) (fromOrigin second)
 
-private def reads (n : Nat) (output : List Nat) : Prop := output = [n % 2, n % 2]
+def reads (n : Nat) (output : List Nat) : Prop := output = [n % 2, n % 2]
 
 /-- There are unboundedly many representative numbers in this class.
 Two tests suffice for the ordered two-occurrence readouts. -/

@@ -1,5 +1,38 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Realizations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Realizations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Realizations
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Basic
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Execution
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLIdentityEquality
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Package
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLGenericProofPreservation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+
+@[expose] public section
 
 /-!
 # The retained source proof as identity evidence
@@ -49,8 +82,7 @@ def linkedZeroAdd : Tower.Tm 0 := ConstantExpansion.expand linking SetProfile.ze
 linked runtime term. -/
 theorem linkedZeroAdd_compiles :
     HOLNativeGenericProofCompiler.Modulo.compileModulo SetProfile.signature SetProfile.zeroAddProof
-      Fin.elim0 realizations = some linkedZeroAdd :=
-  rfl
+      Fin.elim0 realizations = some linkedZeroAdd := by rfl
 
 /-- The logical proof operations, checked in the identity profile. -/
 noncomputable def identityOperations :
@@ -85,8 +117,7 @@ theorem linkedZeroAdd_typed :
 def zeroAddDecoded : Tower.Tm 0 := .pi numT (.id numT (addNative zeroNative (.var 0)) (.var 0))
 
 theorem zeroAddStatement_decoded :
-    decode SetProfile.signature holdsName SetProfile.zeroAddStatement = some zeroAddDecoded :=
-  rfl
+    decode SetProfile.signature holdsName SetProfile.zeroAddStatement = some zeroAddDecoded := by rfl
 
 /-- The linked proof has the dependent reading of `zero-add` as its type. -/
 theorem linkedZeroAdd_decoded : Typing identityRules .nil linkedZeroAdd zeroAddDecoded :=
@@ -126,3 +157,5 @@ theorem linkedZeroAdd_feeds_sucStep :
 #print axioms linkedZeroAdd_feeds_sucStep
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Translation
+
+end

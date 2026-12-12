@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # Disequality tells: knowledge with equations and disequations, as frames of the step
@@ -49,6 +51,8 @@ an instance of `Interface.Step` over `frames`.
   disequation can make an absence guard hold that equations alone leave open
   (`DisequalityControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

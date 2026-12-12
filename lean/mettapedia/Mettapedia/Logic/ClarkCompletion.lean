@@ -1,6 +1,8 @@
-import Mettapedia.Logic.NormalProgramSemantics
-import Mettapedia.Logic.PropositionalTseitin
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.Logic.NormalProgramSemantics
+public import Mettapedia.Logic.PropositionalTseitin
+public import Mathlib.Data.List.NodupEquivFin
 
 /-!
 # Structural Clark completion of finite ground normal programs
@@ -11,6 +13,8 @@ of support, and rules may derive the same atom when that choice is false.
 Completion closes every atom in the table, including undefined query atoms.
 No interpretation enumeration or least-model computation enters the emitter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDeclarations
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDeclarations
 
 /-!
 # Native derivations retaining original rules and theory equations
@@ -9,6 +11,8 @@ formation or typing trees. The extension inclusion acts on whole old trees,
 and authored equation origins remain distinguishable even when their
 conclusions and semantic readouts agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

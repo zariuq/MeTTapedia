@@ -1,6 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+@[expose] public section
 
 /-!
 # Generated typed schema checks for vectors and a tagged mutual family
@@ -65,7 +74,7 @@ theorem mutual_signature_formed :
     List.take_zero, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl <;> rfl
 
-private theorem vector_indices_free :
+theorem vector_indices_free :
     Types.IndexFree (TypedControls.indexSyntax Bool) vectorNames.family := by
   intro context n expression environment free
   induction expression with
@@ -87,13 +96,13 @@ private theorem vector_library_admitted :
   exact accepted_sound _ _ ((List.all_eq_true.mp DeclarationControls.all_verdicts) _
     (List.get_mem DeclarationControls.verdicts ⟨0, by decide⟩))
 
-private theorem vector_prior_opaque : ∀ item ∈ vectorPrior, item.2.value? = none := by
+theorem vector_prior_opaque : ∀ item ∈ vectorPrior, item.2.value? = none := by
   intro item member
   simp only [vectorPrior, NativeNaturalVectorFamilies.declarations, List.take_succ_cons,
     List.take_zero, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl <;> rfl
 
-private theorem vector_data_free :
+theorem vector_data_free :
     ∀ sort, FreeOf vectorNames.family ((vectorParameters Bool).dataType sort) := by
   intro sort
   cases sort
@@ -118,7 +127,7 @@ noncomputable def vectorCandidate : Candidate Tower.rules :=
 theorem publishAdmittedVector_eq : publishAdmittedVector = some vectorCandidate :=
   (Option.some_get (by simpa using admitted_vector_publication)).symm
 
-private theorem mutual_indices_free : Types.IndexFree Mutual.indices Mutual.names.family := by
+theorem mutual_indices_free : Types.IndexFree Mutual.indices Mutual.names.family := by
   intro context n expression environment free
   cases expression
   · exact .const (by decide)
@@ -176,7 +185,7 @@ theorem candidate_mutual_inventory :
     mutualCandidate.iotaRules.map IotaRule.constructorName =
       [`Generated.Mutual.zero, `Generated.Mutual.odd, `Generated.Mutual.even] := rfl
 
-private theorem mutual_prior_opaque : ∀ item ∈ Mutual.prior, item.2.value? = none := by
+theorem mutual_prior_opaque : ∀ item ∈ Mutual.prior, item.2.value? = none := by
   intro item member
   simp only [Mutual.prior, NativeNaturalVectorFamilies.declarations, List.take_succ_cons,
     List.take_zero, List.mem_cons, List.not_mem_nil, or_false] at member
@@ -323,3 +332,5 @@ theorem all_verdicts : verdicts.all Prod.snd = true := by decide +kernel
 #print axioms published_mutual_preserves_source
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.PackageControls
+
+end

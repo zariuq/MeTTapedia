@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogReferenceExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogReferenceExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendSource
 
 /-! Accepted ordinary source reaches the independent source semantics and
 the retained MeTTa closure. The source judgment is derived from the actual
 frontend check, rather than supplied as a second assumption. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

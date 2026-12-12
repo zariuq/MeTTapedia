@@ -1,10 +1,15 @@
-import Mathlib.Data.List.Permutation
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
-import Mettapedia.Machines.ReadOnlyAlternativeClosure
+module
+
+public import Mathlib.Data.List.Permutation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+public import Mettapedia.Machines.ReadOnlyAlternativeClosure
 
 /-! Equality-grounded HE matching with exact binding records. Each legal
 permutation is a search alternative. Recursive reads are lowered to the
 ordinary read machine; a covered empty poll is a proof of no alternative. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

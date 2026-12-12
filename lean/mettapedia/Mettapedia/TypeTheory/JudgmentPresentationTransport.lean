@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.JudgmentEquationInitiality
+module
+
+public import Mettapedia.TypeTheory.JudgmentEquationInitiality
 
 /-!
 # Composing translations of presented dependent judgments
@@ -9,6 +11,8 @@ interpretation. Respecting the generating equations gives a well-defined
 map on presented proofs, with an exact model readout. Premise preservation
 is an additional condition: an unrestricted map may omit source premises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

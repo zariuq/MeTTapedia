@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
-import Mettapedia.Languages.Metamath.SourceGSLTNormalTheorem
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTNormalTheorem
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

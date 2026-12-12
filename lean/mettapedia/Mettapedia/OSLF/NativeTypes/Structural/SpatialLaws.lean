@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

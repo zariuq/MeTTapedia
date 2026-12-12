@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Transfer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Transfer
 
 /-!
 # The correspondence of steps, both ways, for `ret`, `apply`, `choice` and `fail`
@@ -18,6 +20,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.T
 The unmatched call is the one place where admission has a check: the absence of a matching equation
 row is exactly "no equation matches" (`unmatched_guard`, `unmatched_none`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -104,6 +108,16 @@ theorem fires_iff_step (s s' : HostState S) :
       (admitted : (hostStep N P).Admits f), (hostStep N P).result f admitted = s' :=
   ⟨fun ⟨f, admitted, result⟩ => ⟨f, admitted, result⟩, fun ⟨f, admitted, result⟩ => ⟨f, admitted, result⟩⟩
 
+/-- **The relation does not see multiplicities**: two programs whose translations have one set of
+rules relate the same states by one firing. How many firings relate them is counted per site
+(`RuleSyntax.AnswerCounts`). -/
+theorem fires_iff_of_support {Q : SourceLanguage.Program κ Γ star Ty}
+    (same : (translate N P).support = (translate N Q).support) (s s' : HostState S) :
+    Fires N P s s' ↔ Fires N Q s s' :=
+  (fires_iff_step N P s s').trans
+    ((RuleSyntax.transition_iff_of_support (X := Interface.Frames.contextual S) (O := ℕ)
+      (E := RuleSyntax.Contextual.declarations S) same s s').trans (fires_iff_step N Q s s').symm)
+
 end Firing
 
 /-! ## Canonical firings -/
@@ -129,23 +143,23 @@ theorem enabled_single {present : Finset ℕ} {a a' : ℕ} (ha : a ∈ present) 
   · simp [Selection.commit]
 
 variable {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} (s : HostState S)
-  (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)) (member : r ∈ Prog) (a : ℕ)
+  (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)) (site : Prog.Occurrences r) (a : ℕ)
 
-/-- The canonical firing of a rule taking row `a` and making a fresh row. -/
+/-- The canonical firing of a rule at one of its sites, taking row `a` and making a fresh row. -/
 abbrev canonicalAt : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S) Prog s.frame :=
-  RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [freshId s]⟩ []
+  RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [freshId s]⟩ []
 
-variable {s r member a} {pat out : Observation S r.locals.arity}
+variable {s r site a} {pat out : Observation S r.locals.arity}
 
 theorem canonical_simple (htake : r.body.take = [pat]) (hread : r.body.read = [])
     (hprod : r.body.produce = [out]) :
-    Simple (canonicalAt s r member a) a (freshId s) pat out :=
+    Simple (canonicalAt s r site a) a (freshId s) pat out :=
   ⟨rfl, rfl, rfl, htake, hread, hprod⟩
 
 theorem canonical_shapes (htake : r.body.take = [pat]) (hread : r.body.read = [])
     (hprod : r.body.produce = [out]) (hcollect : r.collect = []) :
-    (canonicalAt s r member a).Shapes (Interface.Frames.contextual S) s := by
-  refine ⟨RuleSyntax.Contextual.canonical_fresh s r member _ _, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    (canonicalAt s r site a).Shapes (Interface.Frames.contextual S) s := by
+  refine ⟨RuleSyntax.Contextual.canonical_fresh s r site _ _, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact List.nodup_singleton a
   · exact List.nodup_singleton (freshId s)
   · change r.body.take.length = 1; rw [htake]; rfl
@@ -176,7 +190,7 @@ variable {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty}
 /-- **Firing a simple rule**: if the rule transforms the alternative's readings into a live
 alternative's readings, its canonical firing is admitted (given its guard) and the result represents
 that alternative. -/
-theorem fire_simple {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (member : r ∈ translate N P)
+theorem fire_simple {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (site : (translate N P).Occurrences r)
     {pat out : Observation S r.locals.arity} (htake : r.body.take = [pat]) (hread : r.body.read = [])
     (hprod : r.body.produce = [out]) (hcollect : r.collect = [])
     {n n' : ℕ} {b b' : Branch κ Γ star Ty} {s : HostState S} {a : ℕ} (rep : Represents N P n b s a)
@@ -186,22 +200,22 @@ theorem fire_simple {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (membe
       branchReads N b' B q)
     (live : Solvable b'.store)
     (guard : (Interface.Frames.contextual S).Entails
-      ((canonicalAt s r member a).information (Interface.Frames.contextual S) s)
-      (fun _ σ => (canonicalAt s r member a).Holds (Interface.Frames.contextual S) s σ))
+      ((canonicalAt s r site a).information (Interface.Frames.contextual S) s)
+      (fun _ σ => (canonicalAt s r site a).Holds (Interface.Frames.contextual S) s σ))
     (fresh : BranchBelow n' b') (noPending : b'.pending = []) :
     ∃ s' a', Fires N P s s' ∧ Represents N P n' b' s' a' := by
-  have simple := canonical_simple (s := s) (member := member) (a := a) htake hread hprod
-  have shapes := canonical_shapes (s := s) (member := member) (a := a) htake hread hprod hcollect
+  have simple := canonical_simple (s := s) (site := site) (a := a) htake hread hprod
+  have shapes := canonical_shapes (s := s) (site := site) (a := a) htake hread hprod hcollect
   have aPresent : a ∈ s.present := by rw [rep.present]; exact Finset.mem_insert_self _ _
   have solvable : (Interface.Frames.contextual S).Solvable
-      ((canonicalAt s r member a).information (Interface.Frames.contextual S) s) := by
+      ((canonicalAt s r site a).information (Interface.Frames.contextual S) s) := by
     obtain ⟨W, target, σ, solved⟩ := live
     have reads : branchReads N b' ⟨W, target⟩ (observe (encBranch N (instantiate σ) b')) := ⟨σ, solved, rfl⟩
     obtain ⟨h, readsB, told, _⟩ := (transfer _ _).mpr reads
     obtain ⟨g, known, matched⟩ := (rep.reads _ _).mpr readsB
     obtain ⟨u, solvedU, _⟩ := simple_amalgamate simple shapes.1 aPresent g h known told matched.symm
     exact ⟨_, u, solvedU⟩
-  refine ⟨_, freshId s, ⟨canonicalAt s r member a, ⟨shapes, enabled_single aPresent (freshId_not_mem s),
+  refine ⟨_, freshId s, ⟨canonicalAt s r site a, ⟨shapes, enabled_single aPresent (freshId_not_mem s),
     solvable, guard⟩, rfl⟩, ?_⟩
   exact represents_after N rep simple shapes (freshId_not_mem s) transfer fresh noPending
 
@@ -258,6 +272,7 @@ theorem admitted_takes_alternative {s : HostState S} {n : ℕ} {b : Branch κ Γ
 
 end Decompose
 
+#print axioms fires_iff_of_support
 #print axioms fire_simple
 #print axioms admitted_takes_alternative
 

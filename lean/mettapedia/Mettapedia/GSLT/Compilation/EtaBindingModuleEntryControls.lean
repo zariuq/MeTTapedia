@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.EtaBindingModuleEntry
-import Mettapedia.GSLT.Compilation.EvaluationBindingEtaCompatibilityControls
+module
+
+public import Mettapedia.GSLT.Compilation.EtaBindingModuleEntry
+public meta import Mettapedia.GSLT.Compilation.EtaBindingModuleEntry
+public import Mettapedia.GSLT.Compilation.EvaluationBindingEtaCompatibilityControls
+import all Mettapedia.GSLT.Compilation.EvaluationBindingEtaCompatibilityControls
+import all Mettapedia.GSLT.Compilation.EvaluationBindingEtaControls
 
 /-! # Conservative recovery on an authored entry and its emitted machine
 
@@ -8,6 +13,9 @@ entry admits the actual module selected by the caller and the actual emitted
 machine module independently. Both installed programs exercise the moved
 outer reference. A rival restricted dependency declaration stays rejected.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EtaBindingModuleEntry.Controls
 open Mettapedia.OSLF.MeTTaIL

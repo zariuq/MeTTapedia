@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86CanonicalSpan
-import Mettapedia.Machines.TIsa.X86BinaryCallbackBody
+module
+
+public import Mettapedia.Machines.TIsa.X86CanonicalSpan
+public import Mettapedia.Machines.TIsa.X86BinaryCallbackBody
 
 /-!
 # Shared word-address contracts for native binary producer bodies
@@ -16,6 +18,9 @@ witnesses cover every operation and arbitrary input values.
 Execution starts at the 30-byte body. This theorem does not execute ENDBR64
 or prove a C call site, permission model or complete cross-model simulation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

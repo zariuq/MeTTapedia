@@ -1,7 +1,12 @@
-import Mettapedia.Languages.HOLLight.CertifiedBlockAppend
-import Mettapedia.Languages.HOLLight.EqualityExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.CertifiedBlockAppend
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
 
 /-! Exact cache, sharing and refusal controls for certified block append. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

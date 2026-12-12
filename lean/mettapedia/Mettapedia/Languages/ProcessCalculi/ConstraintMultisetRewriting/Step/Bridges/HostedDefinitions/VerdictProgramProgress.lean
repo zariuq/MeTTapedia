@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.VerdictTypedCalls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.VerdictTypedCalls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorProgress
 
 /-!
 # Checked compiled calls inherit actual hosted accessibility
@@ -9,6 +11,8 @@ mixed development. The actual normal-profile source query and controller
 then inherit it. Verdict typing supplies the old-term licence; no global
 qualification or normalization of the new raw rows is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
-import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
-import Mettapedia.Languages.MM0.MeTTa.Session.SessionDriver
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
+public import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
+public import Mettapedia.Languages.MM0.MeTTa.Session.SessionDriver
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+
+@[expose] public section
 
 /-!
 # Typed object-logic certificates through the actual MeTTa MM0 session
@@ -269,3 +273,5 @@ theorem source_certificate_iff_languageDef {source : Presentation} {goal : Rule}
   simp only [FirstOrderCertificates.compileModulo?_ofRaw]
 
 end Mettapedia.Languages.MM0.Translation.FirstOrderSession
+
+end

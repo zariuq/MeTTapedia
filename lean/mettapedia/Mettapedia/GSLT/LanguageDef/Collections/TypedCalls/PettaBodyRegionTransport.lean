@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodySourceEmbedding
-import Mettapedia.Machines.Checkpoint
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodySourceEmbedding
+public import Mettapedia.Machines.Checkpoint
 
 /-!
 # Exact retained execution of the saved-frame body region
@@ -10,6 +12,9 @@ checkpoint is not a successful answer: resolution and the enclosing result
 guard still belong to the next boundary operation. All earlier requests,
 packets, effects and exhaustion states are preserved exactly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Candidates
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Candidates
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
 
 /-!
 # Inversion of typings from the facts about weak-head forms
@@ -20,6 +22,8 @@ type is typed only as the declaration says, by the facts alone
 (`Normalization.Typed.telescope_inv`). The codomain of a type written over a
 telescope is a type in that telescope (`closeType_isType`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

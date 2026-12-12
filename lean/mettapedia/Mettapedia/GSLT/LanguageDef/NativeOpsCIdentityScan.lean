@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
 
 /-!
 # Source-body identity scans and independent list membership
@@ -8,6 +10,9 @@ read. Its actual assignment evaluates the supplied array and identity operand.
 The specification is membership in the remaining initialized list. Operand
 contracts supply only immutable typed reads, not the scan's conclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

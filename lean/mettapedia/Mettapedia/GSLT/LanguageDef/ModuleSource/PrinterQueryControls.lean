@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-! Query relation names have their own quoted source syntax. Punctuation in
 an authored relation must survive module printing and reading unchanged. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

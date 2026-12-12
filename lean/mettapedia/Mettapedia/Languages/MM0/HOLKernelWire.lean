@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelSyntax
-import Mettapedia.Languages.MM0.HOLSyntaxWire
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSyntax
+public import Mettapedia.Languages.MM0.HOLSyntaxWire
 
 /-!
 # The existing HOL wire syntax and actual MM0 kernel preterms
@@ -9,6 +11,8 @@ application spine. The comparison covers all source type and term
 constructors, retaining the chosen variable positions and binding names.
 Names, constants and type parameters are resolved by explicit tables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

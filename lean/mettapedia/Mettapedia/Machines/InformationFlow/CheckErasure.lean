@@ -1,4 +1,6 @@
-import Mettapedia.Machines.InformationFlow.FloatingLabel
+module
+
+public import Mettapedia.Machines.InformationFlow.FloatingLabel
 
 /-!
 # Static flow checking and erasure of monitor checks
@@ -12,6 +14,8 @@ fragment, not a static analysis of arbitrary reflective MeTTa code.
 The theorem removes checks, not physical timing channels. Output destinations
 remain in the mathematical trace so the same observers can be compared.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.InformationFlow.FloatingLabel
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.StrictTwoArrow
-import Mathlib.CategoryTheory.Category.Cat
+module
+
+public import Mettapedia.CategoryTheory.StrictTwoArrow
+public import Mathlib.CategoryTheory.Category.Cat
 
 /-!
 # Fixed-source and square compatibility controls
@@ -11,6 +13,8 @@ structure. A pair of endpoint transformations can likewise fail the
 two-dimensional square condition. No finite-limit or closed-functor claim
 is made about this separate generic consumer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

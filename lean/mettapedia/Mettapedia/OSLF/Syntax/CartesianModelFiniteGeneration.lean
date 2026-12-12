@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
-import Mathlib.CategoryTheory.Presentable.StrongGenerator
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFinitePresentations
+public import Mathlib.CategoryTheory.Presentable.StrongGenerator
 
 /-!
 # Finite generation of cartesian models by authored contexts
@@ -10,6 +12,8 @@ every finitely presentable model lies in their finite-colimit closure. This
 identifies the objects of the relative finite-limit construction by actual
 authored context presentations rather than by an unrelated smallness test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +27,7 @@ variable (C : Type) [SmallCategory C]
 attribute [local instance] Cardinal.fact_isRegular_aleph0
 
 /-- The small family of ambient context representations. -/
-private def ambientContexts : ObjectProperty (CovariantPresheaf C) :=
+def ambientContexts : ObjectProperty (CovariantPresheaf C) :=
   ObjectProperty.ofObj (coyoneda (C := C)).obj
 
 theorem ambientContexts_strongGenerator :

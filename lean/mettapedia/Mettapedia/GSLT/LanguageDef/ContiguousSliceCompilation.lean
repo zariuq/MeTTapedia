@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Contiguous-slice compilation
@@ -8,6 +10,8 @@ not escape their owner, a generated realization may concatenate their payloads
 into one arena and retain `(offset, length)` handles.  This module proves the
 representation substitution independently of any proof or parser vocabulary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ContiguousSliceCompilation
 

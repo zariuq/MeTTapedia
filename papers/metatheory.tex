@@ -4839,6 +4839,56 @@ proof that any one strategy minimizes total cost. A proposed optimization
 must separately establish semantic preservation and its cost advantage on
 the advertised workload.
 
+\paragraph{Typing, demand, and the observation of a call.}
+A typing derivation says what a value may be used for. A demand decision
+says whether to run its producer. A quotation retains syntax, a thunk
+suspends a computation, and a need cell may reuse an already reached
+result. On a nonempty family of standing arrows, the existential and
+universal decisions to hold an operand agree at a port exactly when the
+arrows agree there (\nolinkurl{ReachedTypedCalls.holding_decisions_agree_iff}).
+This compares decisions at the current cut, not enclosing evaluations.
+Erasing evidence is exact for an observation only if runs with the same
+retained evidence agree on that observation
+(\nolinkurl{NonFactorization.Factors.constantOnFibers}). This is the
+same obstruction as the collision in \nolinkurl{ComputationalTrinity}:
+a comparison that forgets a distinction cannot be inverted to recover it.
+Even identical input domains and ordered answers need not determine the
+effect: a second body can execute before its result check refuses it.
+The joint and separate checks in
+\nolinkurl{same_input_demands_and_answers_do_not_determine_effects}
+return the same ordered word but leave different worlds.
+
+The domain of a comparison matters too. In HE, a self-assignment and a
+reflexive equality can present the same binding theory but give different raw
+cast results (\nolinkurl{TypeFramePresentation.Examples.raw_type_comparison_is_not_a_frame_quotient}).
+Reflexive unification permits repeated equality edges, but cannot produce the
+self-assignment (\nolinkurl{reflexive_unify_presentations}). Thus the cast is
+not invariant on all certified frames, without implying that unification itself
+offers both presentations.
+
+\paragraph{Three qualified comparisons, not one candidate.}
+In the declaration-based Pi/Sigma/Id assembly, a formed target context
+and a typed substitution send the source result type to its substituted
+type. The answer of the actual qualified handler inhabits that type
+(\nolinkurl{SharedJudgmentFragment.qualified_execution}); erasing the
+intent-prefix annotation is a separate equality of runs for that
+assembly (\nolinkurl{resume_erases_to_execution}). In the staged
+reflective profile, a contextual language morphism acts on open Data:
+its constructor translation commutes with binder instantiation, and
+every retained free name has a type in the target context
+(\nolinkurl{InternalContextualTransport.contextual_route_commutes_with_instantiation},
+\nolinkurl{transported_free_name_has_target_type}). These judgments
+authorize transport of the quotation, not execution of its content.
+In the fixed-program occurrence/Need realization, source instructions
+are matched by settled Transform rounds; their declared completed
+observations agree (\nolinkurl{PrimeOnTransform.prime_reports_iff}).
+The Need controls distinguish repeated use of one choice from resampling
+it, and an effectful run from a literal with the same answer
+(\nolinkurl{NeedInstance.effectThen_sameValue_differentTrace}).
+These maps establish the stated comparisons on their admitted domains.
+Quotation transport has no execution face here; occurrence replay has no
+dependent typing face. Neither comparison selects a global demand policy.
+
 \nolinkurl{ContextualStrategyQualification} supplies a first general law for
 the existing contextual-effect syntax, without introducing another evaluator.
 A structurally read-only program---no choice, write or intent---can be

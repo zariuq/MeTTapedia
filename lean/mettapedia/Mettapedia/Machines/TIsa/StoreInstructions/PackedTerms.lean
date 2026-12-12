@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.UnifierHeaders
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.UnifierHeaders
 
 /-!
 # A flat arena for finite open terms
@@ -9,6 +11,9 @@ allocation order, so an application can read only earlier terms.
 Symbol words must be canonical in their own kind: equal decoded
 heads must compare equal in the native head gate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

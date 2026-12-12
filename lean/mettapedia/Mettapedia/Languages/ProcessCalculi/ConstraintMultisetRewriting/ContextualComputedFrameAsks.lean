@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
 
 /-!
 # Actual computed helper frames reflect the original all-future asks
@@ -9,6 +11,8 @@ The inclusion uses the returned update's complete declaration family and
 keeps old source names. It is distinct from applying the returned answer.
 Only the pure inclusion reflects earlier asks and prefix-model existence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

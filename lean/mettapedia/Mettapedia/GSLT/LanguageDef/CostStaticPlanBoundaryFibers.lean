@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionBoundaryFiberSuffix
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionBoundaryFiberSuffix
 
 /-!
 # Boundary fibres projected from the authoritative static plan
@@ -9,6 +11,9 @@ and proves that certifying the projection recovers the plan's finite table
 exactly.  Thus syntax-level fibre conservation can be connected to the
 proof-relevant table without introducing a second boundary authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

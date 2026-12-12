@@ -9,7 +9,12 @@ Main exports:
   committedScheduledSourceProductAt,
   PersistentFreeCommittedProductPayloadResourceRelatesAt.afterBodyAnswer
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPersistentFreeCommittedScheduledPayloadBridge
 

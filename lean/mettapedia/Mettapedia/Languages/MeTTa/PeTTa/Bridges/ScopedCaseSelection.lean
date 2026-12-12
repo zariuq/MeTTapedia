@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationProtectedSlots
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationProtectedSlots
 
 /-!
 # First matching case arm over reached Destination equations
@@ -9,6 +11,9 @@ record reset. The independent judgment records every preceding refusal.
 It neither evaluates the key nor runs any body; those remain source tasks.
 Native pattern views require their own admission/representation connection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -149,8 +154,8 @@ theorem no_selection_iff (bindings : Equations) (key : Atom) (occurrence : Nat)
 
 namespace Controls
 
-private def num (n : Int) : Atom := .grounded (.int n)
-private def empty : Atom := .expression [.symbol "empty"]
+def num (n : Int) : Atom := .grounded (.int n)
+def empty : Atom := .expression [.symbol "empty"]
 
 theorem selected_empty_does_not_try_next_body :
     (select [] (num 1) 0 [(.var "x", empty), (.var "y", num 9)]).map Choice.body = some empty := by cbv

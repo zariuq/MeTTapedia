@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRestTransfer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRestTransfer
 
 /-! # When an unresolved residual may be transported in advance
 The declaration supplies an embedding of the variables a future member
@@ -7,6 +9,8 @@ permission for every completion. The necessity theorem quantifies over
 member sorts: in a many-sorted signature an excluded variable need not be
 expressible in each particular result sort. A failed gate does not rule
 out a particular closed completion; it rules out the blanket licence. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestDependencyAdmission
 open Mettapedia.OSLF.Binding
 open PartTransfer (Spine)

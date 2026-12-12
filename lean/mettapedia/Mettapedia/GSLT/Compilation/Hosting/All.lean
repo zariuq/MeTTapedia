@@ -1,37 +1,39 @@
-import Mettapedia.GSLT.Compilation.Hosting.Measures
-import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
-import Mettapedia.GSLT.Compilation.Hosting.Bag
-import Mettapedia.GSLT.Compilation.Hosting.BagInterchange
-import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
-import Mettapedia.GSLT.Compilation.Hosting.Queries
-import Mettapedia.GSLT.Compilation.Hosting.Binders
-import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapse
-import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapseRho
-import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
-import Mettapedia.GSLT.Compilation.Hosting.NativePlacementControl
-import Mettapedia.GSLT.Compilation.Hosting.Index
-import Mettapedia.GSLT.Compilation.Hosting.SortedControls
-import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
-import Mettapedia.GSLT.Compilation.Hosting.ReadOnly
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Placement
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Blocks
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Correspondence
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Correspondence
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Measures
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Readiness
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Boundaries
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Replacing
-import Mettapedia.GSLT.Compilation.Hosting.Premises.NestedPerRule
-import Mettapedia.GSLT.Compilation.Hosting.Premises.ComputedTables
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
-import Mettapedia.GSLT.Compilation.Hosting.Soup.NonPrincipal
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Renaming
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
-import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedRho
-import Mettapedia.GSLT.Compilation.Hosting.Soup.CriteriaDecidable
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
+public import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
+public import Mettapedia.GSLT.Compilation.Hosting.Bag
+public import Mettapedia.GSLT.Compilation.Hosting.BagInterchange
+public import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
+public import Mettapedia.GSLT.Compilation.Hosting.Queries
+public import Mettapedia.GSLT.Compilation.Hosting.Binders
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapse
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapseRho
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
+public import Mettapedia.GSLT.Compilation.Hosting.NativePlacementControl
+public import Mettapedia.GSLT.Compilation.Hosting.Index
+public import Mettapedia.GSLT.Compilation.Hosting.SortedControls
+public import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
+public import Mettapedia.GSLT.Compilation.Hosting.ReadOnly
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Placement
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Blocks
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Correspondence
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Correspondence
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Measures
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Readiness
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Boundaries
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Replacing
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.NestedPerRule
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.ComputedTables
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.NonPrincipal
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Renaming
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedRho
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.CriteriaDecidable
 
 /-!
 # The hostings of source classes on steps
@@ -54,3 +56,5 @@ whose reactions do not match principally, with a witness for each refusal, and p
 presentation in its class (`Soup.soupHosting`), with prefix CCS and the reflective calculus as instances. The limits of
 structural hosting are in `Limits/`, cited by the index.
 -/
+
+@[expose] public section

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.KeyFrontTerms
+module
+
+public import Mettapedia.Machines.Cursor.KeyFrontTerms
 
 /-!
 # Bounded front metadata without bounded source terms
@@ -9,6 +11,8 @@ First-variable counters can therefore omit empty early bands while a late
 counter causes front truncation. Both are index decisions, not restrictions
 on term depth, variable names, or the language's unification relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

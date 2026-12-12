@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCertificate
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCertificate
 
 /-! # Source-only completeness of the fixed-world HOL certificate compiler
 
@@ -6,6 +8,9 @@ An independently accepted finite source certificate whose syntax is formed in
 the selected vocabulary constructs its own checked native image. In
 particular, the theorem does not require the executable static linker or any
 native proof instruction to have succeeded in advance. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight Mettapedia.Logic.DerivationGraph
 open HOLNativeTermGraph HOLNativeInference Compiler

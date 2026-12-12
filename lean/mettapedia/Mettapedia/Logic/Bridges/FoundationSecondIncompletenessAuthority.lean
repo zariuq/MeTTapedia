@@ -1,5 +1,7 @@
-import Foundation.FirstOrder.Incompleteness.Second
-import Mettapedia.Logic.Bridges.FoundationProofAuthority
+module
+
+public import Foundation.FirstOrder.Incompleteness.Second
+public import Mettapedia.Logic.Bridges.FoundationProofAuthority
 
 /-!
 # Second incompleteness at an exact certificate authority
@@ -18,6 +20,8 @@ locates the bootstrap boundary at the executable authority interface:
 No claim is made about an untrusted byte representation.  This is the typed
 proof-authority layer to which a concrete wire checker must separately refine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualIndependentProblems
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCutRepresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualIndependentProblems
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceAllocationRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCutRepresentation
 
 /-!
 # Compiled source bodies: the interface of the native lowering
@@ -20,6 +22,8 @@ The guard problem is built once here: one block for the current caller,
 one per publication block of the clause kind, and one per original guard
 cut. Consistency needs terminal information only, never a guard verdict.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

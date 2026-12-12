@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.Syntax
+module
+
+public import Mettapedia.Languages.OpenTheory.Syntax
 
 /-!
 # Exact function-carrier recognition
@@ -7,6 +9,8 @@ The existing recognizer checks the operator's complete provenance and its
 two arguments. Successful recognition therefore determines the actual type,
 rather than merely a printed operator name.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory.Ty
 

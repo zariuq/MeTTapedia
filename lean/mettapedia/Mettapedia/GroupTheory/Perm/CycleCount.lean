@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Iterate
-import Mathlib.GroupTheory.Perm.Cycle.Type
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mathlib.Data.List.Iterate
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Counting the cycles of a permutation by their least points
@@ -24,6 +26,8 @@ can be decided by `decide +kernel` through it.
 * `card_quotient_sameCycle`: `Nat.card (Quotient (SameCycle.setoid σ)) = σ.partition.parts.card`.
 * `cycleCount_eq_card_parts`, `cycleCount_eq_card_cycleType_add`.
 -/
+
+@[expose] public section
 
 namespace Equiv.Perm
 
@@ -49,13 +53,13 @@ section Partition
 
 omit [DecidableEq α] in
 /-- A cycle class of `σ` is either a nontrivial cycle factor or a fixed point. -/
-private noncomputable def cycleClassify (σ : Perm α) (x : α) :
+noncomputable def cycleClassify (σ : Perm α) (x : α) :
     σ.cycleFactorsFinset ⊕ Function.fixedPoints σ := by
   classical
   exact if hx : σ x = x then Sum.inr ⟨x, hx⟩
     else Sum.inl ⟨σ.cycleOf x, cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)⟩
 
-private theorem cycleClassify_eq_of_sameCycle (σ : Perm α) {x y : α} (h : σ.SameCycle x y) :
+theorem cycleClassify_eq_of_sameCycle (σ : Perm α) {x y : α} (h : σ.SameCycle x y) :
     cycleClassify σ x = cycleClassify σ y := by
   unfold cycleClassify
   by_cases hx : σ x = x

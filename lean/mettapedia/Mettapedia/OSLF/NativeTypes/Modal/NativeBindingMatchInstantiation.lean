@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingAlphaReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingAlphaReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
 
 /-!
 # Authored matching reconstructs the alpha source tree
@@ -9,6 +11,9 @@ ambient context and every scoped occurrence. Original display labels are
 retained in instantiation; their erasure agrees with the matched source.
 Extensions of the completed assignment preserve that comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

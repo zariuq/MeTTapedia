@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportStateful
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportStateful
 
 /-!
 # Counter tables: the dense profile, checked on the actual rows
@@ -15,6 +17,8 @@ number under an injective encoding and its character checks, over a chunk of
 rows at a time; distinctness is then decided on the numbers alone, through a
 search tree.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExportCounterTables
 

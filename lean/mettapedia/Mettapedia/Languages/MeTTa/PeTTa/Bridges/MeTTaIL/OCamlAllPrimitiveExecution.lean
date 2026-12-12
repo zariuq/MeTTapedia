@@ -1,13 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveReflection
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionPrimitive
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlUnaryPrimitives
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlComparisonPrimitive
-import Mettapedia.Languages.OCaml.PrimitiveArguments
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveReflection
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionPrimitive
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlUnaryPrimitives
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlComparisonPrimitive
+public import Mettapedia.Languages.OCaml.PrimitiveArguments
 
 /-! Every successful independent source primitive evaluation is realized by
 the actual loaded public primitive dispatcher. The argument shape and the
 result codec are derived; no loaded-computation witness is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

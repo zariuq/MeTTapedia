@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.EthicalCommunicationBisimulation
-import Mettapedia.GSLT.Core.ObservedConceptFormation
+module
+
+public import Mettapedia.Ethics.EthicalCommunicationBisimulation
+public import Mettapedia.GSLT.Core.ObservedConceptFormation
 
 /-!
 # Formal concepts for honest and true communication
@@ -14,6 +16,9 @@ This is both a positive specimen of behaviorally grounded concept formation
 and a negative check on observer choice.  Coarsening the observer may destroy
 an ethically relevant concept even when the visible outcome is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

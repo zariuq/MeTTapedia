@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasInterpretation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.PublicOutputObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasInterpretation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.PublicOutputObservation
 
 /-!
 # Complete schema sections, scope and model-admission controls
@@ -12,6 +14,9 @@ observations separate the exchanged bound positions. A free process-tree
 algebra rejects the scope schema, so the equation extension adds a genuine
 model obligation to the constructor-only closed presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

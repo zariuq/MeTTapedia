@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Algorithm
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Algorithm
 
 /-!
 # The new constants are inert: the kernel's conversion is unchanged
@@ -14,6 +16,8 @@ because reduction of a term that avoids them stays clear of them
 (`Avoids.reduces`), and the neutral types the algorithm computes come from the
 context and from declared types that avoid them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

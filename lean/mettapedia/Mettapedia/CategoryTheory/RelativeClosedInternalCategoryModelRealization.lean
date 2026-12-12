@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryInterpretation
-import Mettapedia.CategoryTheory.InternalCategoryEqualizerPresentation
-import Mettapedia.CategoryTheory.InternalCategoryVertexIso
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryInterpretation
+public import Mettapedia.CategoryTheory.InternalCategoryEqualizerPresentation
+public import Mettapedia.CategoryTheory.InternalCategoryVertexIso
 
 /-!
 # Complete generated interpretation of an actual target category
@@ -10,6 +12,8 @@ an independently supplied program-object isomorphism determine the evidence
 operations. Transport and product-equalizer universal properties derive all
 seven parser diagrams. No realization or global interpreter is model data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

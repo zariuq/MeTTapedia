@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientInterpretation
 
 /-! # Declared constants in the formed quotient
 
@@ -6,6 +8,8 @@ The construction is parameterized by the declared rules and uses the existing
 formation, substitution and conversion judgments. Concrete language controls
 are separate consumers, not premises of these laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeReturnOnTransform
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeReturnOnTransform
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # Raw cast returns in the imported type view
@@ -35,16 +42,16 @@ open Spec.Bindings.ScopeObservation (renameBindings)
 open RecursiveTasks.Contextual (Continuation Control)
 open HERawTypedPreparation
 
-private def request (expected : Atom) : ReturnTo :=
+def request (expected : Atom) : ReturnTo :=
   let site : Site := ⟨[], ["outside"], .active, .ofAtom f, [.ofAtom x], Atom.undefinedType⟩
   .operand ⟨site, signature expected⟩ (.ofAtom f) [] ⟨.ofAtom x, .ofAtom expected⟩ []
 
-private def bounds : HEPullRawCast.Limits := ⟨16, 20⟩
-private def limited := snapshot c 1 [upper a b, upper b c]
-private def stable := snapshot c 1 [upper a b]
-private def doubled := addLocal (snapshot c 1 []) (decl "x" a)
+def bounds : HEPullRawCast.Limits := ⟨16, 20⟩
+def limited := snapshot c 1 [upper a b, upper b c]
+def stable := snapshot c 1 [upper a b]
+def doubled := addLocal (snapshot c 1 []) (decl "x" a)
 
-private def observation (visible : HEImportedSymbolTypes.Snapshot) (expected : Atom) (fuel : Nat)
+def observation (visible : HEImportedSymbolTypes.Snapshot) (expected : Atom) (fuel : Nat)
     (budget : HEPullRawCast.Limits := bounds) :=
   run visible.read (HEPullRawCast.plan source budget ((request expected).request Bindings.empty) fuel thread)
 
@@ -63,10 +70,10 @@ theorem a_cutoff_is_not_a_raw_mismatch :
     (observation stable c 40 ⟨0,20⟩).answer.1 = .unavailable ∧
       (observation stable c 1).answer.1 = .paused := by cbv
 
-private def cyclicSeed : Bindings :=
+def cyclicSeed : Bindings :=
   (Bindings.empty.assign "x" (unary "F" (.var "u"))).addEquality "y" "u"
-private def cyclicWorld := addLocal (snapshot c 1 []) (decl "datum" secondType)
-private def cyclicRequest : HEPullRawCast.Request := ⟨["outside"], [], .symbol "datum", secondDomain, cyclicSeed⟩
+def cyclicWorld := addLocal (snapshot c 1 []) (decl "datum" secondType)
+def cyclicRequest : HEPullRawCast.Request := ⟨["outside"], [], .symbol "datum", secondDomain, cyclicSeed⟩
 private def freshType := pair (unary "G" (.var "v#4")) (.var "v#4")
 private def freshCycle := (cyclicSeed.assign "y" (unary "G" (.var "v#4"))).addEquality "x" "v#4"
 
@@ -90,7 +97,7 @@ private theorem raw_renewal_with_the_fresh_name : TypeMatchRel secondDomain fres
   have same := TypeMatchRel.rename names (show TypeMatchRel secondDomain secondType cyclicSeed cyclic from legal)
   rwa [left, right, old, new] at same
 
-private def acceptsCycle : HEPullCast.PlanResult Bindings → Bool
+def acceptsCycle : HEPullCast.PlanResult Bindings → Bool
   | .decided (.selected (.matched _ record [])) => record.hasLoop
   | _ => false
 
@@ -134,7 +141,7 @@ theorem the_imported_cast_can_return_a_raw_cycle :
   change freshCycle.hasLoop = true
   decide +kernel
 
-private def repeatedMatches : Ports (List HEOrderedApplicability.Inferred) (List Bindings) Unit Unit Bindings where
+def repeatedMatches : Ports (List HEOrderedApplicability.Inferred) (List Bindings) Unit Unit Bindings where
   operators := fun names _ _ => .pure (none, names)
   beginTypes := fun names _ _ _ => .pure (some [.type a, .type b], names)
   pullType := pullList
@@ -147,11 +154,11 @@ theorem the_scheduler_keeps_the_whole_chosen_match_word :
     (run (fun _ => ()) (HEPullCast.plan repeatedMatches Bindings.empty x b 40 thread)).answer.1 =
       .decided (.selected (.matched a Bindings.empty [Bindings.empty])) := by cbv
 
-private def service : CastReads Unit := ⟨TypeSubst, source, bounds, fun _ => doubled.read,none⟩
-private def target := request c
-private def diagnostic : Value := .ofAtom (mkError x (.badType c a))
-private def returned : Returned := target.deliver diagnostic []
-private def reached := (observation doubled c 40).answer.2
+def service : CastReads Unit := ⟨TypeSubst, source, bounds, fun _ => doubled.read,none⟩
+def target := request c
+def diagnostic : Value := .ofAtom (mkError x (.badType c a))
+def returned : Returned := target.deliver diagnostic []
+def reached := (observation doubled c 40).answer.2
 
 private theorem duplicate_read : service.Read () target Bindings.empty thread reached
     [(diagnostic, Bindings.empty), (diagnostic, Bindings.empty)] := by
@@ -173,15 +180,15 @@ private theorem live_exit : target.Exits (diagnostic, Bindings.empty) returned :
   · apply (RawBindingScopeExit.exit_exact ..).mpr
     cbv
 
-private def localSpace := doubled.visible.node.toSpace doubled.visible.source
-private def env := HEReachedRawTypeReturnOnTransform.environment
-private def ordinary := heWorldMachine env.view env.services env.dispatch env.lookup Policy.ready localSpace env.arguments
-private def machine := FramedPreparation.machine ordinary (Move (fun _ => localSpace) scopedLookup .ready (some service))
-private def stack : List Continuation := [.publish (Atom.expression [f,x])]
-private def history : List Result := [(.symbol "earlier", Frame.empty)]
-private def atWork (work : Work) : Config Unit (Work ⊕ Control Space) Continuation Result := configuration () stack history work
-private def initial := atWork (.readCast target Bindings.empty thread)
-private def finish := atWork (.afterReturns target reached [returned,returned])
+def localSpace := doubled.visible.node.toSpace doubled.visible.source
+def env := HEReachedRawTypeReturnOnTransform.environment
+def ordinary := heWorldMachine env.view env.services env.dispatch env.lookup Policy.ready localSpace env.arguments
+def machine := FramedPreparation.machine ordinary (Move (fun _ => localSpace) scopedLookup .ready (some service))
+def stack : List Continuation := [.publish (Atom.expression [f,x])]
+def history : List Result := [(.symbol "earlier", Frame.empty)]
+def atWork (work : Work) : Config Unit (Work ⊕ Control Space) Continuation Result := configuration () stack history work
+def initial := atWork (.readCast target Bindings.empty thread)
+def finish := atWork (.afterReturns target reached [returned,returned])
 
 theorem the_framed_return_preserves_both_occurrences :
     Relation.ReflTransGen machine.Step initial finish ∧ returned.stopped = true :=
@@ -219,3 +226,5 @@ theorem the_framed_return_fires_without_an_answer_tick :
 #print axioms the_framed_return_fires_without_an_answer_tick
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawCastReturnControls
+
+end

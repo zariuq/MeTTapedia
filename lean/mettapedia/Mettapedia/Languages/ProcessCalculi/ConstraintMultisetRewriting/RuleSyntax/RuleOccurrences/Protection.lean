@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
 
 /-!
 # Adding never removes, and a protected zone is a restriction of the step
@@ -22,6 +24,8 @@ its runs, the rule occurrences of the guarded zones are exactly those of the sta
 (`guarded_rules_iff`, `sealed_run`). The ambient program is fixed by every firing by construction; a
 guarded zone is a part of the state with the same property, by a stated restriction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
 
 /-!
 # A type of a universe is never equal to a type that holds, at a rigid position, what the universe does not hold
@@ -30,6 +32,9 @@ instantiations and not under others; that is not a refutation. A local declared 
 unknown declares for its argument is not marked; the statement for that case is `applied_local_apart` in
 `ContextualDependentSweepWitnessesCumulative`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

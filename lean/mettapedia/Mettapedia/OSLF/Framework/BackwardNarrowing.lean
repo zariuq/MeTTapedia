@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.BackwardSearchPlans
-import Mettapedia.Logic.LP.NarrowingLift
-import Mettapedia.Logic.LP.TotalUnification
-import Mettapedia.Logic.LP.LinearUnification
+module
+
+public import Mettapedia.OSLF.Framework.BackwardSearchPlans
+public import Mettapedia.Logic.LP.NarrowingLift
+public import Mettapedia.Logic.LP.TotalUnification
+public import Mettapedia.Logic.LP.LinearUnification
 
 /-!
 # Symbolic predecessors of first-order rewriting, by backward narrowing
@@ -27,6 +29,8 @@ at a non-variable position of `P`, or inside the value of one of its variables. 
 the most general unifier of the total Martelli–Montanari algorithm (`unifyTotal_mgu`); renaming
 apart uses fresh variables above every variable of `P` (`offset`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

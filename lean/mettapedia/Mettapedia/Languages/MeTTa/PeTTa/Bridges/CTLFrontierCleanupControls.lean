@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryBagErasure
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryBagErasure
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! The source cleanup used between CTL frontier rounds, with captured
 duplicates, other rounds and other formula labels kept distinct. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

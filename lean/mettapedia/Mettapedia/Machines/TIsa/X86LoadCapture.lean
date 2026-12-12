@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.X86DwordLoad
-import Mettapedia.Machines.TIsa.X86BoundedLoad
-import Mettapedia.Machines.TIsa.ImportedBundle
-import Mettapedia.Machines.TIsa.MemoryInstructions
+module
+
+public import Mettapedia.Machines.TIsa.X86DwordLoad
+public import Mettapedia.Machines.TIsa.X86BoundedLoad
+public import Mettapedia.Machines.TIsa.ImportedBundle
+public import Mettapedia.Machines.TIsa.MemoryInstructions
+
+@[expose] public section
 
 /-!
 # Actual t-ISA LOAD bytes joined to original Sail execution
@@ -485,3 +489,5 @@ theorem previous_reject_not_loaded : propImage.view.read 47 = some (0x1b#8) ∧
 end Controls
 
 end Mettapedia.Machines.TIsa.X86LoadCapture
+
+end

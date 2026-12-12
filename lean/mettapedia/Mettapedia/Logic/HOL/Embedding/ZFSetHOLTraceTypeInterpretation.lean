@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
 
 /-!
 # Uniform trace codes for the existing HOL simple types
@@ -15,6 +17,8 @@ there (`lam_val`, beside `app_val`). A truth value, as a set, is the set of proo
 statement that it holds (`prop_val`, `truth_val`, `holds_iff_empty_mem`). This extensional model does not erase native proof
 identity or constitute an interpretation of every native dependent rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

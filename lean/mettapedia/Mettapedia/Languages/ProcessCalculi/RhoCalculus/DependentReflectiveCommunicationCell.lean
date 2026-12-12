@@ -1,7 +1,9 @@
-import Mathlib.Data.Fintype.Card
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RevisionedTypedCommunicationDemand
-import Mettapedia.TypeTheory.FibrewiseFullyFaithfulCwfMorphism
-import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RevisionedTypedCommunicationDemand
+public import Mettapedia.TypeTheory.FibrewiseFullyFaithfulCwfMorphism
+public import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
 
 /-!
 # A dependent reflective communication cell for rho
@@ -27,6 +29,9 @@ The finite token family is a canary for revision-sensitive dependency, not a
 claim that semantic history is finite.  No evaluation strategy, product
 calculus, or runtime realization is selected here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

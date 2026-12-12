@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.Roadmap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Roadmap
 
 /-!
 # `Z₂` strong-coupling gap regression checks
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.Roadmap
 Regression checks for the finite-lattice strong-coupling landmark and the
 roadmap entries that keep it separate from the continuum endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

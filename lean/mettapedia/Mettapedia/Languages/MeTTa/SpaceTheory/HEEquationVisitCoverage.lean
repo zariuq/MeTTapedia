@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.Perm.Basic
 
 /-! # What an original candidate traversal certifies
 A checked candidate block is either unresolved, a proved miss, or an ordered
@@ -7,6 +9,8 @@ list of successes. Every success retains its occurrence rank. Skipped
 candidates need a valid exclusion, not just absence from the index's answer.
 Revisiting empty blocks is harmless for a result-word observer; the visits
 themselves, costs, and head effects are not quotiented. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.EquationVisits
 variable {A : Type}

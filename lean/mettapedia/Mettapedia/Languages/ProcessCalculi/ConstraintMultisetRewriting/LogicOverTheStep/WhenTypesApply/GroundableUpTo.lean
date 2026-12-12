@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.Groundable
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.Groundable
 
 /-!
 # Groundable up to bisimilarity: every finite program
@@ -22,6 +24,8 @@ the bisimulation quotient.
   identities for every label, a finite rule set, observations invariant under label-keeping
   renaming).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.EquationSortInference
-import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
-import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSortInference
+public import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
+public import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
 
 /-!
 # Where an equation is typed
@@ -40,6 +42,9 @@ premises bind (`BindsPremiseNames`), as the engine's does (`engineBasePremises_b
 All definitions recurse structurally, so they evaluate by `decide` and `rfl` on concrete presentations.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Uniform.EquationSorts
@@ -57,7 +62,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope SortedBindings r
 open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping (DeclaredTyping BindingTyped)
 open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck (checkDeclaredTyping declaredTyping_of_check
   checkDeclaredHasType_complete bindingCheck_of_typed sortContext sortContext_sound scoped_of_declared
-  bindingTyped_congr)
+  bindingTyped_congr checkLeftOccurrences_congr checkLeftOccurrences_iff)
 open Mettapedia.GSLT.LanguageDef.EquationSortInference (rootSorts candidates orientationScope equationScope scopeOf
   occurrences rootSorts_complete occurrences_recorded occurrences_names scopeOf_eq scopeOf_eq_of scopeOf_append_left
   scopeOf_append_right scopedHasType_congr checkScopedHasType_complete)
@@ -340,8 +345,9 @@ theorem orientationSorts_declared_complete {language : LanguageDef} (valid : lan
   refine List.mem_filter.mpr ⟨candidate, ?_⟩
   simp only [orientationTyped, notRaw, Bool.false_eq_true, ite_false, declared, checkDeclaredTyping,
     Bool.and_eq_true, List.all_eq_true]
-  refine ⟨⟨⟨⟨checkScopedHasType_complete (scopedHasType_congr typed.left leftAgree) matchedPlain,
-    checkDeclaredHasType_complete typed.right⟩, typed.canonical⟩, fun entry member => ?_⟩, fun name member => ?_⟩
+  refine ⟨⟨⟨⟨⟨checkScopedHasType_complete (scopedHasType_congr typed.left leftAgree) matchedPlain,
+    checkDeclaredHasType_complete typed.right⟩, typed.canonical⟩, fun entry member => ?_⟩, fun name member => ?_⟩,
+    ?_⟩
   · obtain ⟨path, found⟩ := typed.bound entry member
     simp [found]
   · cases found : Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.firstOccurrence? name
@@ -349,6 +355,8 @@ theorem orientationSorts_declared_complete {language : LanguageDef} (valid : lan
     | none => rfl
     | some path =>
         exact bindingCheck_of_typed (bindingTyped_congr (typed.binding name path found) (agree name member))
+  · rw [checkLeftOccurrences_congr agree]
+    exact checkLeftOccurrences_iff.mpr typed.occurrences
 
 /-! ## Orientations that bind their declared variables -/
 

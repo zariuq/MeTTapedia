@@ -24,7 +24,12 @@ probabilistic reasoning and paraconsistent logic (per user specification).
 - Foot, "The Problem of Abortion and the Doctrine of Double Effect" (1967)
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.Deontological
 

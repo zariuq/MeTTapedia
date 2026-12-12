@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFreeNames
 
 /-! Indexed instruction compilation produces premise-free ordinary
 constructor/vector rules. This covers every instruction form, including
 environment lookup prefixes and ordered argument-gathering requests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

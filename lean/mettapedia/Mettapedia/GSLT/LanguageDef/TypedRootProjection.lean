@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedOrderedRootPremiseActions
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOrderedRootPremiseActions
 
 /-!
 # Typed projection of contextual captures to root premises
@@ -9,6 +11,9 @@ dependencies. A successful projection retains the exact body and its
 declaration-derived sort in the caller's ambient context. This supplies the
 freshness premise's output-typing action without an external oracle contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

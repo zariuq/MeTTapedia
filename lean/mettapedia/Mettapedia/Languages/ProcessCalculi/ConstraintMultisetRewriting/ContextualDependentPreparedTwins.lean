@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfUnder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableDiscovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverageReadersHalfUnder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableDiscovery
 
 /-!
 # The classified head on the prepared store with homogeneous twins
@@ -22,6 +24,9 @@ In the tower:
 
 This is the bridge from the classification to every reader that reads `preparedTwins` with homogeneous annotations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

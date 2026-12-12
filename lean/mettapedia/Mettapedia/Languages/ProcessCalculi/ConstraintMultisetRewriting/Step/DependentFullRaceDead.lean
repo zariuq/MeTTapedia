@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
 
 /-!
 # Dead helpers at dependent frames: live firings carried forward
@@ -20,6 +22,8 @@ smaller state (`Natural.move` along the weakening), so it never mentions `d` eit
   row typed at `Γ.D` must be typed at `Γ`, and two solutions differing by a weakening must agree on the
   guards and query regions. No strengthening lemma for typed judgments is in the tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

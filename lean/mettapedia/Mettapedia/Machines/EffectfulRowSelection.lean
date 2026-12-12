@@ -1,5 +1,8 @@
-import Mettapedia.Machines.QueryState
-import Mettapedia.Machines.Cursor.StatefulQueryRun
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Machines.QueryState
+public import Mettapedia.Machines.Cursor.StatefulQueryRun
 
 /-!
 # Ordered partial row selection with retained effects
@@ -15,6 +18,8 @@ This is a generic selection protocol. A test is one total protocol transition;
 its internal suspension, error and fuel observations must be explicit replies.
 It does not assign a unit runtime cost to arbitrary unification or callbacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

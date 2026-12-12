@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationRefinement
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationRefinement
+
+@[expose] public section
 
 /-!
 # Official TPTP include-DAG resolution
@@ -37,7 +43,7 @@ open Mettapedia.GSLT.LanguageDef.TptpOfficialSemanticCarrier
 open Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationSyntax
 open Mettapedia.GSLT.LanguageDef.TptpOfficialDerivationRefinement
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 /-! ## Exact views of official include syntax -/
@@ -1203,3 +1209,5 @@ end Canary
 #print axioms Canary.nested_resolution_refines
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+
+end

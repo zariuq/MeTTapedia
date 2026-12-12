@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRBagMatchReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchRuleFields
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRBagMatchReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchRuleFields
 
 /-! The compiled query retains its authored head order. Reading an actual
 request match through the bag certificate supplies a source occurrence
 selection; kept and removed heads use one source variable environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
 
 /-!
 # Every live evaluator call follows its actual source clause
@@ -8,6 +10,8 @@ preserve the fixed-before episode; its successful normal-next return earns
 one native reduction before restarting evaluation. Unmatched machine calls
 remain held residuals under the public done bind.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

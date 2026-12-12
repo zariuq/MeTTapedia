@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOperationalControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricPrincipalResults
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricOperationalControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricPrincipalResults
 
 /-!
 # Open local variables, joint freshness and renamed-rule CMR controls
@@ -9,6 +11,8 @@ tells. Independently admissible members may fail joint freshness. A genuine
 renamed copy of an open rule preserves symmetric uniqueness; fresh result
 variables need not have literally identical names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +37,7 @@ theorem source_term {term : Term signature} (mentioned : source.Mentions term) :
 def readRule : Rule (Terms (Term signature)) := ⟨PUnit.unit, ⟨[], [x], [], [], [x]⟩, []⟩
 def readProgram : Program (Terms (Term signature)) := {readRule}
 def readMember (out : Nat) : Member Nat E readProgram (a := source.frame) PUnit.unit :=
-  ⟨readRule, rfl, Subst.id signature, ⟨[], [0], [out]⟩, []⟩
+  ⟨readRule, ⟨PUnit.unit, rfl⟩, Subst.id signature, ⟨[], [0], [out]⟩, []⟩
 
 theorem read_fresh (out : Nat) : (readMember out).firing.Fresh X source := by
   intro b incoming locals
@@ -83,7 +87,7 @@ theorem singleton_freshness_is_not_joint_freshness :
   cases contradiction
 
 def privateRead (slot out : Nat) : Member Nat E readProgram (a := source.frame) PUnit.unit :=
-  ⟨readRule, rfl, (fun _ => .var slot : Subst signature), ⟨[], [0], [out]⟩, []⟩
+  ⟨readRule, ⟨PUnit.unit, rfl⟩, (fun _ => .var slot : Subst signature), ⟨[], [0], [out]⟩, []⟩
 def independentBag : Bag Nat E readProgram source.frame :=
   ⟨PUnit.unit, [privateRead 5 10, privateRead 6 11]⟩
 
@@ -134,7 +138,7 @@ theorem independent_bag_admitted : independentBag.AdmitsOwn X source := by
 def spawnRule : Rule (Terms (Term signature)) := ⟨PUnit.unit, ⟨[], [], [], [], [x]⟩, []⟩
 def spawnProgram : Program (Terms (Term signature)) := {spawnRule}
 def spawn (slot out : Nat) : Firing Nat E spawnProgram source.frame :=
-  ⟨spawnRule, rfl, PUnit.unit, (fun _ => .var slot : Subst signature), ⟨[], [], [out]⟩, []⟩
+  ⟨spawnRule, ⟨PUnit.unit, rfl⟩, PUnit.unit, (fun _ => .var slot : Subst signature), ⟨[], [], [out]⟩, []⟩
 
 theorem spawn_fresh (slot out : Nat) : (spawn slot out).Fresh X source := by
   intro b incoming locals
@@ -166,7 +170,7 @@ theorem spawn_admitted (slot out : Nat) (positive : 0 < out) : (spawn slot out).
 theorem spawn_key (f : Firing Nat E spawnProgram source.frame) :
     identity.key f = identity.key (spawn 5 10) := by
   obtain ⟨r, member, extension, opening, selection, seen⟩ := f
-  have rule : r = spawnRule := member
+  have rule : r = spawnRule := member.2.symm
   subst r
   change (Presentation.key (signature := signature) (O := Nat) ⟨spawnRule, 0, 0⟩) = _
   rfl
@@ -180,7 +184,7 @@ theorem spawn_unique : (Bag.single (spawn 5 10)).AdmitsUniqueBy X source identit
 
 theorem renamed_copy_preserves_actual_unique :
     (renameRule Controls.shift.forward spawnRule ≠ spawnRule) ∧
-      ∃ bag : Bag Nat E (spawnProgram ∪ renamedProgram Controls.shift spawnProgram) source.frame,
+      ∃ bag : Bag Nat E (spawnProgram + renamedProgram Controls.shift spawnProgram) source.frame,
         bag.AdmitsUniqueBy X source identity (· ∈ (Set.univ : Set _)) := by
   constructor
   · intro same

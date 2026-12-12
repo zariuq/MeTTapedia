@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Parsing.SourceScanSegments
-import Mettapedia.GSLT.Parsing.SourceLexSegments
-import Lean.Elab.Command
+module
+
+public import Mettapedia.GSLT.Parsing.SourceScanSegments
+public meta import Mettapedia.GSLT.Parsing.SourceScanSegments
+public import Mettapedia.GSLT.Parsing.SourceLexSegments
+public meta import Mettapedia.GSLT.Parsing.SourceLexSegments
+public meta import Lean.Elab.Command
 
 /-!
 Tables of candidate transitions for the source reader. Row numbers determine the
@@ -8,6 +12,8 @@ names of the individual states and transitions. Each transition is checked
 against the original reader, and adjacent transitions compose using the
 scanner and lexer replay theorems.
 -/
+
+public meta section
 
 set_option autoImplicit false
 

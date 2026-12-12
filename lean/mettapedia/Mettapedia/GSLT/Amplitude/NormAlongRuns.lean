@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Amplitude.DualRail
+module
+
+public import Mettapedia.GSLT.Amplitude.DualRail
+
+@[expose] public section
 
 /-!
 # Norm along concurrent runs
@@ -203,3 +207,5 @@ theorem run_preserves_of_contractive (layers : List (Matrix ι ι ℂ))
 end Corrected
 
 end Mettapedia.GSLT.Amplitude.NormAlongRuns
+
+end

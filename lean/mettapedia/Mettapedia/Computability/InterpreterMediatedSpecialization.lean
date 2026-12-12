@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PartialEvaluation
-import Mettapedia.Enactive.MetasystemTransition
+module
+
+public import Mettapedia.Computability.PartialEvaluation
+public import Mettapedia.Enactive.MetasystemTransition
 
 /-!
 # Interpreter-mediated specialization
@@ -32,6 +34,8 @@ References:
 - Y. Futamura, *Partial Evaluation of Computation Process—An Approach to a
   Compiler-Compiler* (1971; English retrospective edition 1999).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

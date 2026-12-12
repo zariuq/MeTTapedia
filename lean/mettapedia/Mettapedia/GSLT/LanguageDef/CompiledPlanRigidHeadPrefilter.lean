@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
 
 /-!
 # Rigid-head prefiltering at the compiled-plan boundary
@@ -13,6 +15,8 @@ terms that instantiate to the same ground term always pass the prefilter.
 Consequently, a negative result is an exact certificate that no common ground
 instance exists.  The recognizer mentions no guest vocabulary or proof rule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanRigidHeadPrefilter
 

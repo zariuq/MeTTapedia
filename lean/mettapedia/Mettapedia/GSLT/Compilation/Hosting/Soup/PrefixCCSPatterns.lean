@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.BagRuleSteps
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.BagRuleSteps
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
 
 /-!
 # Prefix CCS: the terms of the presentation as patterns of the language definition
@@ -21,6 +23,9 @@ equations (the laws its bag declares) and its step. This module reads the first 
 * Negative examples: a name is no process (`Ccs.name_not_proc`); the two arrangements of a bag under a prefix are
   different terms with one normal form (`Ccs.arranged_distinct`, `Ccs.arranged_normal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

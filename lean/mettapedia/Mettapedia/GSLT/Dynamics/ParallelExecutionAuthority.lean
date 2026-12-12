@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.EventValuation
-import Mettapedia.GSLT.Dynamics.OperatorRealization
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+module
+
+public import Mettapedia.GSLT.Dynamics.EventValuation
+public import Mettapedia.GSLT.Dynamics.OperatorRealization
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
 
 /-!
 # Parallel execution articles as a SemanticService authority
@@ -22,6 +24,9 @@ parallelizability.  A conservative backend may serialize a semantically
 commuting pair.  Consequently the combined checker is an exact authority for
 `Certified`, and only an authority projection into `Meaning`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
 
@@ -360,10 +365,10 @@ namespace Canary
 
 open Mettapedia.GSLT.Dynamics.EventValuation.Canary
 
-private instance : DecidableEq noOpTheory.Revision :=
+instance : DecidableEq noOpTheory.Revision :=
   inferInstanceAs (DecidableEq Bool)
 
-private instance : DecidableEq noOpTheory.Query :=
+instance : DecidableEq noOpTheory.Query :=
   inferInstanceAs (DecidableEq Unit)
 
 /-- Exact executable admission for the conservative same-class backend. -/

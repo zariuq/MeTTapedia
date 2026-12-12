@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversionCertificates
-import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversionCertificates
+public import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
 
 /-!
 # Controls: propositional calculus with defined connectives
@@ -27,6 +29,9 @@ has parameters are not admitted; commutativity is not a definition,
 although it is an equation of its language and generates the expected
 equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

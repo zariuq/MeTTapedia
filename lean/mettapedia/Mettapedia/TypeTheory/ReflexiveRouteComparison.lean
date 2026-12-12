@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IdentityObservationComparison
+module
+
+public import Mettapedia.TypeTheory.IdentityObservationComparison
 
 /-!
 # Morphisms and exactness for reflexive route families
@@ -18,6 +20,8 @@ This is not a definition of two-level type theory.  A complete calculus still
 owes contextual structure, identity elimination, universes, conversion,
 coherence, and a conservativity or model theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

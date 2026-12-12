@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosureControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosureControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamilies
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosureControls
+@[expose] public section
 
 /-!
 # Generated full-family member code controls
@@ -28,7 +34,7 @@ open HostChoiceContextualGeneratedHypersetFamilies
 open PowerClassPresheafDescent.Controls
 
 abbrev raised := raisedParameters parameters
-abbrev raisedPoint (world : Stagesᵒᵖ) : raised.Elements := ⟨world, ULift.up PUnit.unit⟩
+abbrev raisedPoint (world : Stagesᵒᵖ) : raised.Elements := { obj := world, val := ULift.up PUnit.unit }
 
 noncomputable def parent : NaturalHom raised values := (lowerParameters parameters).comp growingParent
 noncomputable def generatedInput : Code.{0,0} raised := memberCode parent
@@ -140,3 +146,5 @@ noncomputable def generated_full_section_comparison :
   classificationSections _
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamiliesControls
+
+end

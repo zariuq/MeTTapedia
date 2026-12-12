@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.ContextEquations
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.ContextEquations
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

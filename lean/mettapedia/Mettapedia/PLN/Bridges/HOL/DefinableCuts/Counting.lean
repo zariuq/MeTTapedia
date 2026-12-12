@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Counting.QFM
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Counting.Capacity
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Counting.QFM
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Counting.Capacity
 
 /-!
 # Counting Definable Cuts

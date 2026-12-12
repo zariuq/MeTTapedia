@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.RationalGaussianElimination
-import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
+module
+
+public import Mettapedia.Algebra.RationalGaussianElimination
+public import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
 
 /-!
 # Solving rational hitting queries by pivoted elimination
@@ -9,6 +11,8 @@ A backward saturation seeded at the goals determines all states that can
 possibly hit. Both this selection and the linear system agree with the
 arithmetic Transform reference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage

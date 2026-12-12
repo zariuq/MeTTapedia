@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSourceEntry
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSourceEntry
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointControls
 
 /-! Actual prepared closure entry, nullary construction and wrong-code /
 wrong-branch controls distinguish source-step preservation from rule order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

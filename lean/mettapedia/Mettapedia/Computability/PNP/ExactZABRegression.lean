@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionFinalERM
+module
+
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionDecisionList
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionFinalERM
 
 /-!
 # Exact `(zfeat(z), a, b)` Route Regression
@@ -12,6 +14,8 @@ These fixtures consume the concrete `BitVec` obstruction endpoints directly on
 small parameter choices, so the manuscript-facing recovery wrappers remain
 connected to the intended truth-table contradictions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

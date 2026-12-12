@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutionBraid
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentPublicationConsumer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOriginLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutionBraid
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentPublicationConsumer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationOriginLedger
 
 /-!
 # Typed source consumers of the complete native execution braid
@@ -11,6 +13,9 @@ publication continuation therefore agree. The retained origin ledger agrees
 too. This compares the two justified routes; it does not erase raw syntax
 between arbitrary isomorphic frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

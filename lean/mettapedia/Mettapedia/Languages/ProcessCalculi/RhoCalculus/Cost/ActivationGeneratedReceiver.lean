@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSubstitution
 
 /-!
 # Authored whole activation with arbitrary admitted receiver code
@@ -10,6 +12,9 @@ whole funding rule. Receiver bodies range over the images of generated code at d
 receiver that returns what it receives is the instance of `ActivationGeneratedRHS`. Target
 observations use pure structural congruence; literal configurations and keys remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

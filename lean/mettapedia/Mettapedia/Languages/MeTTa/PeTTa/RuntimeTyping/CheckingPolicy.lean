@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
-import Mettapedia.Logic.ConstraintTypes.PatternControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
+public import Mettapedia.Logic.ConstraintTypes.PatternControls
 
 /-!
 # Explicit wildcard policy
@@ -10,6 +12,8 @@ omit a requirement. A result contains no evaluation mode: templates are ordinary
 quoted body computations. This specifies a proposed policy, not a change to an
 existing evaluator or an assertion about its current quotation behavior.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalColimitEquationSupport
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitEquationSupport
 
 /-!
 # Common-stage witnesses for ambient reductions
@@ -11,6 +13,8 @@ stage step with exactly the represented endpoints.
 The witness may lie later than either endpoint's original stage. No step
 reflection to an earlier stage or persistence of terminality is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

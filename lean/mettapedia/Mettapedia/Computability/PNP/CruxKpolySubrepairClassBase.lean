@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassCore
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassActualLocal
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassBitFallback
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassRecovery
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassFiniteImage
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassObservedSupport
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassCore
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassActualLocal
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassBitFallback
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassRecovery
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassFiniteImage
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassObservedSupport
 /-!
 # PNP `Kpoly` subrepair class sum type
 
@@ -11,6 +13,8 @@ The flat historical taxonomy is represented as a sum of semantic subrepair
 class families.  The legacy constructor-like names are provided by
 `CruxKpolySubrepairClass`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualPrefixModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualModelsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualPrefixModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualModelsControls
 
 /-!
 # Actual prefix readback and a newly produced input obstruction
@@ -10,6 +12,9 @@ The two original visible unknowns remain distinct. A remaining read of the
 prefix's newly made port instead violates Unmade: a prefix witness alone is
 not a licence for the simultaneous source-information interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

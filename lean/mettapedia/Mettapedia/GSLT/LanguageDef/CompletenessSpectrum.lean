@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCheckerCapabilities
 
 /-!
 # Completeness properties at the proof-kernel boundary
@@ -22,6 +24,9 @@ Search and decision remain separate.  They are already represented by
 `Checker.CompleteProducer` and `Checker.DecisionKernel` in
 `KernelAuthority`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
 
@@ -284,7 +289,7 @@ def Provable : Sentence -> Prop
   | .theorem => True
   | .atom | .negAtom => False
 
-private instance provableDecidable (sentence : Sentence) :
+instance provableDecidable (sentence : Sentence) :
     Decidable (Provable sentence) := by
   cases sentence <;> unfold Provable <;> infer_instance
 

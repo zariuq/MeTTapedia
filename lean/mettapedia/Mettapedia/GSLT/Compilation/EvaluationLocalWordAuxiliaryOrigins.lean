@@ -1,5 +1,26 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordControlFiniteness
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPooledTables
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordControlFiniteness
+import all Mettapedia.GSLT.Compilation.EvaluationLocalWordControlFiniteness
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPooledTables
+import all Mettapedia.GSLT.Compilation.EvaluationLocalWordPooledTables
+import all Init.Data.Repr
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 
 /-! # Origins of all auxiliary rows in a public lambda run
 
@@ -8,6 +29,9 @@ Every other writer either stays within the decoded table, restores a
 saved control, or introduces a declaration. Thus a single finite pool
 of reachable subjects suffices for all rounds together.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.AuxiliaryOrigins
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -20,7 +44,7 @@ open SetExecution (rounds consequence)
 open Readback (startRow)
 open RawHelper (project row)
 
-private def subject : Atom → Option Atom
+def subject : Atom → Option Atom
   | .expression [.symbol "w-contract",_,t,_,_,_] => some t
   | _ => none
 
@@ -91,7 +115,7 @@ private theorem ordinary_none (p : List Uniform.DemandTransformation.Clause) {a}
     obtain rfl | rfl := (by simpa using decl : _ = _ ∨ _ = _) <;> apply skipped <;> decide_cbv
 
 variable {mode : Control.Sestoft.Reading} {text : String}
-private def controls (image : Frames.CheckedReading mode text) (t : Pattern) (b : Nat) : Set Atom :=
+def controls (image : Frames.CheckedReading mode text) (t : Pattern) (b : Nat) : Set Atom :=
   {a | isControl a = true ∧ ∃ j, a ∈ rounds (consequence (code := image.installed.rows)) {startRow mode.key t b} j}
 
 def inputs (image : Frames.CheckedReading mode text) (t : Pattern) (b : Nat) : Set Expr :=

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.DefinitionModelFamily
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionModelFamily
 
 /-!
 # Interpreting a source type parameter by an inhabited carrier
@@ -8,6 +10,9 @@ variable. Updating its assignment supplies an explicit equivalence with the
 chosen carrier, lifted to the model universe. Other parameter assignments are
 retained. No constant or type-operator meaning is inferred from its display name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

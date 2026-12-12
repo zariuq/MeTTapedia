@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.FreshDummiesProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreshDummiesProgram
 
 /-! # The authored freshness traversal checks complete occurrence support -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

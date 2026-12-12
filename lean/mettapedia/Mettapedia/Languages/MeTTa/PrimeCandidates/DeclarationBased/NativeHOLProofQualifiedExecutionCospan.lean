@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofFamilyOperationalQualification
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.IntrinsicNativeListMapExecutionPath
-import Mettapedia.GSLT.Dynamics.ObservationTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofFamilyOperationalQualification
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.IntrinsicNativeListMapExecutionPath
+public import Mettapedia.GSLT.Dynamics.ObservationTransport
 
 /-!
 # Proof-qualified, proof-relevant operational cospans
@@ -15,6 +17,9 @@ The map-fusion instance joins the recursively compiled HOL proof to the actual
 native beta/iota executions.  The two programs have one common extensional
 result while retaining different operational histories and costs.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

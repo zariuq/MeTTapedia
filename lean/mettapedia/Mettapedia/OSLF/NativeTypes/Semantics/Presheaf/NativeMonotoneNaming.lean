@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneReadout
 
 /-!
 # Complete predicate-pair names in the native monotonicity context
@@ -7,6 +9,9 @@ The two generic function variables specialize to any two supplied native
 predicate sections. Their complete values and the carrier are retained by
 the actual context maps, including the authored operator application.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

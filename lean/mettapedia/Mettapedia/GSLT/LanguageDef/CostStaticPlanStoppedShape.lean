@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
 
 /-!
 # Shape of the skeleton context retained by a static-region context view
@@ -23,6 +25,9 @@ the form `state.skeletonContext = .apply quoteConstructor [] ... []` -- can
 discharge its side condition by induction on a finite frame grammar instead of
 by a case analysis over all one-hole contexts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

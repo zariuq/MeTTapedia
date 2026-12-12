@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+module
+
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
 
 /-!
 # A definitional extension of a Henkin model
@@ -13,6 +15,8 @@ by construction, using the established closed-term substitution reduct.
 This is a semantic model of a definition, not an assumption that an arbitrary
 interpretation of a fresh symbol happens to respect it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

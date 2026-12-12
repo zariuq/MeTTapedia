@@ -1,5 +1,7 @@
-import Mettapedia.Data.List.KeyedUnion
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
+module
+
+public import Mettapedia.Data.List.KeyedUnion
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorization
 
 /-!
 # Exact source union of authorized theorem records
@@ -9,6 +11,9 @@ representative and order are preserved. Registered identity reflection
 proves that erasing those lists gives the shared calculus's hypothesis and
 axiom unions, including dependencies with different retained labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

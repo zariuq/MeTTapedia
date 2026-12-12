@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderRoundTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderRoundTrace
 
 /-!
 # Count-preserving replacement separates native swaps from rounds
@@ -8,6 +10,9 @@ A count-only guard sees one match before and after. Both orders are admitted
 and their native square closes, while the round's write-ignorance condition
 fails. Thus the legacy round quotient is strictly finer on this example.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

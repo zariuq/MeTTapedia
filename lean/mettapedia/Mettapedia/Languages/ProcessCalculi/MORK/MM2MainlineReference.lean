@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
+import all Init.Data.Repr
 
 /-!
 # Mainline MM2 in the kernel's text format, with reference primitives
@@ -29,6 +32,9 @@ printed one.
 The named fixtures at the end are kernel probes: each states the kernel's printed result for a
 program, checked here against the model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

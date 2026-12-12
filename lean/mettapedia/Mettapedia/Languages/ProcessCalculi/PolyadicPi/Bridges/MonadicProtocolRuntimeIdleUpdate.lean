@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActors
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnaryPersistentBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActors
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnaryPersistentBoundary
 
 /-!
 # Literal idle lookup occurrences beside the actual tuple registry
@@ -10,6 +12,9 @@ positions, so equal terms remain different occurrences. A supplied exposure
 and its given trace retain their endpoint and selected origins through this
 reordering; the unchanged tuple registry remains in the actual residual.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedSubtypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedSubtypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
 
 /-!
 # Material dependent products with externally retained arguments
@@ -14,6 +16,9 @@ Concrete natural argument codings and bare material output families discharge
 these data at one raised graph bound. They do not select natural numbers from
 an existential membership proposition or assume a host Boolean decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

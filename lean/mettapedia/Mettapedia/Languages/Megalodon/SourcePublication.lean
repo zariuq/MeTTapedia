@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.SourceCursor
-import Mettapedia.Languages.Megalodon.PublicationProofRefinement
+module
+
+public import Mettapedia.Languages.Megalodon.SourceCursor
+public import Mettapedia.Languages.Megalodon.PublicationProofRefinement
 
 /-!
 # Stored source proofs and publication checking
@@ -9,6 +11,8 @@ the independent publication-style proof algorithm. The proof's source-payload
 invariant comes from the actual decoded rows and survives every resumption.
 The common finite bound is existential: no default resource cutoff is added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

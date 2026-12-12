@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Scoped loans during graph transport
@@ -12,6 +14,8 @@ A later transport without loans materializes the graph before source storage is
 released. C pointer sharing, closure-bit construction, identity-bearing payloads,
 update-cell resolution and native lifetime guards remain correspondence duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

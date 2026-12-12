@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateDichotomy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateDichotomy
 
 /-!
 # Saturated shift-kernel invariant candidate regression checks
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftK
 Candidate/saturated-coefficient regressions for the windowed saturated
 shift-kernel invariant route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedProgress
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedProgress
 
 /-! A finite independent source evaluation admits no infinite sequence of
 committed normalized O0 transitions. Search scheduling and service epochs
 are handled separately; this theorem does not identify a pause with a step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

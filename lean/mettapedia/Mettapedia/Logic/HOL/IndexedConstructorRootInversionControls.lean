@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedConstructorRootInversion
-import Mettapedia.TypeTheory.RecursiveSpace
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorRootInversion
+public import Mettapedia.TypeTheory.RecursiveSpace
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Positive and separating controls for retained root-index inversion
@@ -9,6 +11,9 @@ Two nullary constructors have different proposition-valued result indices.
 The original root producer supplies the first root. Retained inversion
 refuses the other index under the explicit constructor-injectivity theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

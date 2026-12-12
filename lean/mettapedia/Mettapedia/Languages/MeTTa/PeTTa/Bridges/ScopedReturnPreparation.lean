@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnObligation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnObligation
 
 /-!
 # Return obligations earned by actual source preparation
@@ -8,6 +10,9 @@ Sequential-let entry and scoped failure are consumed by their existing outer
 source owners; the local exclusions below state that dispatch fact, not a
 restriction imposed on admitted programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

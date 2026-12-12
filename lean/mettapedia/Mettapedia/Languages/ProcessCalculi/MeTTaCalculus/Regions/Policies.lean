@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Consume
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Consume
 
 /-!
 # Policies at an observation
@@ -47,6 +49,9 @@ one cell (`TwoWriters`), an observation that returns one of two alternatives tha
 each add an atom (`OnceOverAdditions`), and two siblings that want one token
 (`OneToken`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

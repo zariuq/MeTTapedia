@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverStep
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverStep
 
 /-!
 # Complete native runs of the finite unifier
@@ -8,6 +10,9 @@ allocated records rather than the number of distinct equations.
 Its resource analysis is independent of the fetched x86 run.
 A packed terminal state has no further native solver step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,7 +136,8 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       have oldest := NativeRemapSnapshot.ready_restrict (extendsGraph laterWork.arena rfl) (retained laterWork.arena rfl)
       exact ⟨after, first + second, changed ∪ more, finalAgenda, finalTrail, result, reference, terminal,
         X86FuelPrefix.fetches_then first second before middle after taken ran,
-        (framed.trans lastFrame).mono (by simp) (Finset.Subset.refl _), .union localWrites tailWrites,
+        (framed.trans lastFrame).mono (Finset.union_subset (Finset.Subset.refl _) (Finset.Subset.refl _))
+          (Finset.Subset.refl _), .union localWrites tailWrites,
         kept.union (tailKept.weaken (Nat.le_add_right _ _)),
         fun _ stored => Option.some.inj stored ▸ oldest, lastOne.trans (one.trans resident.live.dispatch.one.symm), final⟩
 

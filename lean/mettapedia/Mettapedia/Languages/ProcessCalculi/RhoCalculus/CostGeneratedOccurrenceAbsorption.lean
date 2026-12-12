@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratedOccurrence
 
 /-!
 # Reflective absorption of generated rho Cost occurrences
@@ -14,6 +16,9 @@ No region colour is guessed here.  The certificate retains the exact
 generated reflective declaration and its authored rho origin; a later
 alignment compares that declaration colour with the selected static frame.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.Premises
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.Premises
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.DeclaredInstantiation
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-!
 # Premises of the reference relation computed on codes
@@ -14,6 +17,9 @@ For a fixed premise, evaluating it against a table of answers read as a stepper 
 computable on codes in the table and the bindings (`premiseAtTable_computable`), when the relation
 environment is computable on codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,7 +88,8 @@ theorem forAll_computable : CodeComputable Witness.forAll :=
 
 /-! ## The questions of a premise -/
 
-/-- **What a premise asks the step**: the instantiated source of a step premise, and what a quantified
+/-- **What a premise asks the step**: the source of a step premise, instantiated by the capture convention when it
+has an instance, and what a quantified
 premise's body asks, at the body's binding sites, at each element of the collection. -/
 def questionsOf (sites : Pattern) : Bindings → Premise → List Pattern
   | bindings, .forAll collection parameter body =>
@@ -91,18 +98,19 @@ def questionsOf (sites : Pattern) : Bindings → Premise → List Pattern
       | some elements => elements.flatMap fun element =>
           questionsOf (bodySites sites collection parameter) (bindParameter bindings parameter element) body
   | bindings, .congruence source target =>
-      [applyBindingsScoped sites bindings (stepDepth sites (.congruence source target)) source]
+      (applyBindingsMoved? sites bindings (stepDepth sites (.congruence source target)) source).toList
   | bindings, .scopedStep step =>
-      [applyBindingsScoped sites bindings (stepDepth sites (.scopedStep step)) step.source]
+      (applyBindingsMoved? sites bindings (stepDepth sites (.scopedStep step)) step.source).toList
   | _, .freshness _ => []
   | _, .relationQuery _ _ => []
 
 /-- A step premise, against a stepper. -/
 def stepPremiseAt (recursive : Pattern → List (Witness × Pattern)) (sites : Pattern) (depth : ℕ)
     (source target : Pattern) (bindings : Bindings) : List (Witness × Bindings) :=
-  (recursive (applyBindingsScoped sites bindings depth source)).flatMap fun entry =>
-    (matchPattern target entry.2).filterMap fun matched =>
-      (mergeBindings bindings matched).map fun result => (.premiseStep entry.1 entry.2 matched result, result)
+  (applyBindingsMoved? sites bindings depth source).toList.flatMap fun instantiated =>
+    (recursive instantiated).flatMap fun entry =>
+      (matchPattern target entry.2).filterMap fun matched =>
+        (mergeBindings bindings matched).map fun result => (.premiseStep entry.1 entry.2 matched result, result)
 
 variable (relEnv : RelationEnv) (language : LanguageDef)
 
@@ -160,11 +168,21 @@ theorem premiseAtUsing_congr (sites : Pattern) {recursive other : Pattern → Li
   | .congruence source target, bindings, agree => by
       rw [premiseAtUsing_congruence, premiseAtUsing_congruence]
       unfold stepPremiseAt
-      rw [agree _ (List.mem_singleton_self _)]
+      cases moved : applyBindingsMoved? sites bindings (stepDepth sites (.congruence source target)) source with
+      | none => rfl
+      | some instantiated =>
+          simp only [questionsOf, moved, Option.toList_some, List.mem_singleton, forall_eq] at agree
+          simp only [Option.toList_some, List.flatMap_singleton]
+          rw [agree]
   | .scopedStep step, bindings, agree => by
       rw [premiseAtUsing_scopedStep, premiseAtUsing_scopedStep]
       unfold stepPremiseAt
-      rw [agree _ (List.mem_singleton_self _)]
+      cases moved : applyBindingsMoved? sites bindings (stepDepth sites (.scopedStep step)) step.source with
+      | none => rfl
+      | some instantiated =>
+          simp only [questionsOf, moved, Option.toList_some, List.mem_singleton, forall_eq] at agree
+          simp only [Option.toList_some, List.flatMap_singleton]
+          rw [agree]
   | .forAll collection parameter body, bindings, agree => by
       rw [premiseAtUsing_forAll, premiseAtUsing_forAll]
       cases found : collectionElements (bindings.lookup collection) with
@@ -184,12 +202,12 @@ theorem premiseAtUsing_congr (sites : Pattern) {recursive other : Pattern → Li
 theorem stepPremiseAt_computable (sites : Pattern) (depth : ℕ) (source target : Pattern) :
     CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
       stepPremiseAt (lookupTable input.1) sites depth source target input.2 := by
-  have question : CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
-      applyBindingsScoped sites input.2 depth source :=
-    applyBindingsScoped_computable.comp (pair (pair (const sites) (pair snd (const depth))) (const source))
-  have answers : CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
-      lookupTable input.1 (applyBindingsScoped sites input.2 depth source) :=
-    lookupTable_computable.comp (pair fst question)
+  have moved : CodeComputable fun input : Table (Witness × Pattern) × Bindings =>
+      applyBindingsMoved? sites input.2 depth source :=
+    (applyBindingsMoved?_computable sites depth source).comp snd
+  have answers : CodeComputable₂ fun (input : Table (Witness × Pattern) × Bindings) (instantiated : Pattern) =>
+      lookupTable input.1 instantiated :=
+    lookupTable_computable.comp (pair (fst.comp fst) snd)
   have witnessed : CodeComputable fun w : (((Table (Witness × Pattern) × Bindings) × (Witness × Pattern)) × Bindings) ×
       Bindings =>
       ((Witness.premiseStep w.1.1.2.1 w.1.1.2.2 w.1.2 w.2 : Witness), w.2) :=
@@ -203,7 +221,17 @@ theorem stepPremiseAt_computable (sites : Pattern) (depth : ℕ) (source target 
       (matchPattern target entry.2).filterMap fun matched =>
         (mergeBindings input.2 matched).map fun result => ((Witness.premiseStep entry.1 entry.2 matched result : Witness), result) :=
     list_filterMap (matchPattern_computable.comp (pair (const target) (snd.comp snd))) merged
-  exact (list_flatMap answers each).of_eq fun _ => rfl
+  have onSome : CodeComputable₂ fun (input : Table (Witness × Pattern) × Bindings) (instantiated : Pattern) =>
+      (lookupTable input.1 instantiated).flatMap fun entry =>
+        (matchPattern target entry.2).filterMap fun matched =>
+          (mergeBindings input.2 matched).map fun result =>
+            ((Witness.premiseStep entry.1 entry.2 matched result : Witness), result) :=
+    list_flatMap answers (each.comp (pair (fst.comp fst) snd))
+  refine (option_casesOn moved (const []) onSome).of_eq fun input => ?_
+  simp only [stepPremiseAt]
+  cases applyBindingsMoved? sites input.2 depth source with
+  | none => rfl
+  | some instantiated => simp only [Option.toList_some, List.flatMap_singleton]
 
 theorem tagBase_computable : CodeComputable₂ fun (_ : Table (Witness × Pattern) × Bindings) (result : Bindings) =>
     ((Witness.base result : Witness), result) :=

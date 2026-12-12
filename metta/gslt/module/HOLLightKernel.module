@@ -1032,7 +1032,7 @@ Module HOLLightKernel {
       "term-remove-k-lt". t:Term, s:Term, ss:Tms |- "hl:term-remove-k"("hl:lt"(), t, s, ss) ~> "hl:tmcons"(s, ss);
       -- term_image f (h::t): if h' == h && t' == t then l else term_union [h'] t'
       "term-image-inst-nil". tyin:TyPairs |- "hl:term-image-inst"(tyin, "hl:tmnil"()) ~> "hl:tmnil"();
-      "term-image-inst-cons". tyin:TyPairs, h:Term, t:Tms, h1:Term, t1:Tms, e1:Flag, e2:Flag, e:Flag, r:Tms |
+      "term-image-inst-cons". tyin:TyPairs, h:Term, t:Tms, h1:Term, t1:Tms, e:Flag, r:Tms |
           "hl:inst"(tyin, h) ~> h1, "hl:term-image-inst"(tyin, t) ~> t1, "hl:tms-eq"("hl:tmcons"(h1, t1), "hl:tmcons"(h, t)) ~> e,
           "hl:term-image-k"(e, "hl:tmcons"(h, t), h1, t1) ~> r
         |- "hl:term-image-inst"(tyin, "hl:tmcons"(h, t)) ~> r;
@@ -1057,7 +1057,7 @@ Module HOLLightKernel {
       "forall-exists-aconv-k-yes". xs:Tms, b:Tms, r:Flag | "hl:forall-exists-aconv"(xs, b) ~> r |- "hl:forall-exists-aconv-k"("hl:yes"(), xs, b) ~> r;
 
       -- constructors with checks: mk_type, mk_const (by matching the generic type), mk_comb, mk_abs
-      "mk-type". thy:Thy, tcs:TyCons, ccs:Cons, ax:Thms, df:Thms, n:Str, args:Tys, o:OptNat, r:YR |
+      "mk-type". tcs:TyCons, ccs:Cons, ax:Thms, df:Thms, n:Str, args:Tys, o:OptNat, r:YR |
           "hl:get-type-arity"(tcs, n) ~> o, "hl:mk-type-k"(o, n, args) ~> r
         |- "hl:mk-type"("hl:Theory"(tcs, ccs, ax, df), n, args) ~> r;
       "mk-type-k-none". n:Str, args:Tys |- "hl:mk-type-k"("hl:none-nat"(), n, args) ~> "hl:ty-fail"("hl:r-mk-type-undeclared"());
@@ -1374,7 +1374,7 @@ Module HOLLightKernel {
              "hl:Abs"("hl:Var"(ng, fab), "hl:Comb"("hl:Const"(nl, alla), "hl:Abs"("hl:Var"(n1, a),
                "hl:Comb"("hl:Const"(nl, alla), "hl:Abs"("hl:Var"(n2, a), "hl:Comb"("hl:Comb"("hl:Const"(ni, bbb), e1), e2)))))));
       -- ONTO = \f:A->B. !y. ?x. y = f x
-      "std-def-onto". nt:Str, nl:Str, ne:Str, ng:Str, ny:Str, nx:Str, nb:Str, a:Type, b:Type, bty:Type, ab:Type, bb2:Type, allb:Type, exa:Type, fab:Type, ty:Type, e:Term |
+      "std-def-onto". nt:Str, nl:Str, ne:Str, ng:Str, ny:Str, nx:Str, nb:Str, a:Type, b:Type, ab:Type, bb2:Type, allb:Type, exa:Type, fab:Type, ty:Type, e:Term |
           "hl:nm-onto"() ~> nt, "hl:nm-all"() ~> nl, "hl:nm-ex"() ~> ne, "hl:nm-g2069"() ~> ng, "hl:nm-y"() ~> ny, "hl:nm-x"() ~> nx, "hl:nm-B"() ~> nb,
           "hl:aty"() ~> a, "hl:bool-ty"() ~> b, "hl:mk-fun-ty"(a, b) ~> ab, "hl:mk-fun-ty"("hl:Tyvar"(nb), b) ~> bb2,
           "hl:mk-fun-ty"(bb2, b) ~> allb, "hl:mk-fun-ty"(ab, b) ~> exa, "hl:mk-fun-ty"(a, "hl:Tyvar"(nb)) ~> fab, "hl:mk-fun-ty"(fab, b) ~> ty,
@@ -1391,7 +1391,7 @@ Module HOLLightKernel {
           "hl:safe-mk-eq"("hl:Abs"("hl:Var"(nx, a), "hl:Comb"("hl:Var"(nt, fab), "hl:Var"(nx, a))), "hl:Var"(nt, fab)) ~> e
         |- "hl:std-eta"() ~> "hl:Comb"("hl:Const"(nl, ty), "hl:Abs"("hl:Var"(nt, fab), e));
       -- SELECT_AX: !P:A->bool. !x. P x ==> P (@ P)
-      "std-select". nl:Str, ni:Str, nc:Str, nP:Str, nx:Str, a:Type, b:Type, bb:Type, bbb:Type, ab:Type, alla:Type, p:Type, ty:Type, ct:Type |
+      "std-select". nl:Str, ni:Str, nc:Str, nP:Str, nx:Str, a:Type, b:Type, bb:Type, bbb:Type, ab:Type, alla:Type, ty:Type, ct:Type |
           "hl:nm-all"() ~> nl, "hl:nm-imp"() ~> ni, "hl:nm-at"() ~> nc, "hl:nm-P"() ~> nP, "hl:nm-x"() ~> nx, "hl:aty"() ~> a, "hl:bool-ty"() ~> b,
           "hl:mk-fun-ty"(b, b) ~> bb, "hl:mk-fun-ty"(b, bb) ~> bbb, "hl:mk-fun-ty"(a, b) ~> ab, "hl:mk-fun-ty"(ab, b) ~> alla,
           "hl:mk-fun-ty"(alla, b) ~> ty, "hl:mk-fun-ty"(ab, a) ~> ct
@@ -1399,7 +1399,7 @@ Module HOLLightKernel {
              "hl:Comb"("hl:Comb"("hl:Const"(ni, bbb), "hl:Comb"("hl:Var"(nP, ab), "hl:Var"(nx, a))),
                         "hl:Comb"("hl:Var"(nP, ab), "hl:Comb"("hl:Const"(nc, ct), "hl:Var"(nP, ab))))))));
       -- INFINITY_AX: ?f:ind->ind. ONE_ONE f /\ ~(ONTO f)
-      "std-infinity". ne:Str, na:Str, no:Str, nn:Str, nt:Str, nf:Str, ni:Str, it:Type, b:Type, bb:Type, bbb:Type, ii:Type, iib:Type, ty:Type |
+      "std-infinity". ne:Str, na:Str, no:Str, nn:Str, nt:Str, nf:Str, ni:Str, b:Type, bb:Type, bbb:Type, ii:Type, iib:Type, ty:Type |
           "hl:nm-ex"() ~> ne, "hl:nm-and"() ~> na, "hl:nm-one-one"() ~> no, "hl:nm-neg"() ~> nn, "hl:nm-onto"() ~> nt, "hl:nm-f"() ~> nf, "hl:nm-ind"() ~> ni,
           "hl:bool-ty"() ~> b, "hl:mk-fun-ty"(b, b) ~> bb, "hl:mk-fun-ty"(b, bb) ~> bbb,
           "hl:mk-fun-ty"("hl:Tyapp"(ni, "hl:tynil"()), "hl:Tyapp"(ni, "hl:tynil"())) ~> ii, "hl:mk-fun-ty"(ii, b) ~> iib, "hl:mk-fun-ty"(iib, b) ~> ty

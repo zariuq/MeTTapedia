@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
 
 /-!
 # Recoverable contextual bindings retain all future-frame solutions
@@ -9,6 +11,8 @@ in every later declaration family. The selected equation can therefore leave
 the worklist while its substitution acts on all retained equations. No
 failure of this particular binding case is classified as inconsistency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

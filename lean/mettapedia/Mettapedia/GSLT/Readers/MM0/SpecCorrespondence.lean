@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.MM0.SpecTables
-import Mettapedia.GSLT.Readers.GrammarCorrespondence
+module
+
+public import Mettapedia.GSLT.Readers.MM0.SpecTables
+public import Mettapedia.GSLT.Readers.GrammarCorrespondence
 
 /-!
 # The `.mm0` reader's check reads exactly the `.module` grammar
@@ -18,6 +20,9 @@ proved here: that the SLR engine finds a tree whenever one exists (the tables ar
 the agreement of the generated engines' tokenizers with `TokenProfileV2.tokenize` (they are
 checked against each other on files).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

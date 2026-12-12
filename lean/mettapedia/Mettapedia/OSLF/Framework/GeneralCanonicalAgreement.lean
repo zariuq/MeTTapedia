@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
 
 /-!
 # The general typed semantics agrees with the canonical one at the root
@@ -17,6 +19,9 @@ equations, on every well-sorted source. The hypotheses form one decidable
 check, `checkRootProfile`, so a concrete language discharges them by
 computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

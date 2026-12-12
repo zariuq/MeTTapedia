@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.AnytimeConditional
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.AnytimeConditional
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
 
 /-!
 # Executable local Fréchet bounds for a conditional
@@ -8,6 +10,8 @@ The three inputs per branch are its carrier mass and the two marginal
 masses inside it. A branch intersection is bounded without a product
 assumption. The same query readout can then be tightened by the solver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

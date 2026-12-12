@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
 
 /-! Construct admitted scoped matches from the fixed, typed clause
 substitution. Capture typing and dependency declarations follow from the
 actual rule context and its admitted zero-dependency specification. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

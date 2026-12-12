@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelUniverseLift
 
 /-!
 # Authored expression readouts through carrier lifts
@@ -8,6 +10,9 @@ including the complete sum motive and both branch variables. Successful
 readouts retain their actual types and supplied sections on lifted carriers.
 No interpretation of a generated judgment is an assumption of this proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

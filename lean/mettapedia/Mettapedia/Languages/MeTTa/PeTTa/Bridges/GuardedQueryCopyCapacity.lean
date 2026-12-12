@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarCopyCapacity
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCollection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarCopyCapacity
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCollection
 
 /-!
 # Sufficient usable identities for the actual collector copy
@@ -10,6 +12,9 @@ ready ones, are scalar. The theorem constructs success of the existing copying
 operation rather than assuming a receipt. It does not cover arbitrary
 variable-bearing packets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -24,10 +24,15 @@ a raw rooted reduction rule, while profile typing remains a separate checked
 obligation rather than a hidden Boolean side condition.
 -/
 
-import Mettapedia.GSLT.LanguageDef.ConversionCertificate
-import Mettapedia.GSLT.LanguageDef.DependentTypingCanary
-import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
-import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaConversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConversionCertificate
+public import Mettapedia.GSLT.LanguageDef.DependentTypingCanary
+public import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaConversion
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFConversionInterfaceBoundary
 
@@ -51,11 +56,11 @@ theorem sideCondition_cases (condition : RuleSideCondition) :
   | unusedBinderElimination ambientDepth bodyArgument resultArgument =>
       exact .inr ⟨ambientDepth, bodyArgument, resultArgument, rfl⟩
 
-private def etaBody : Expr := .app (.bvar 1) (.bvar 0)
+def etaBody : Expr := .app (.bvar 1) (.bvar 0)
 
-private def etaSource (domain : Expr) : Expr := .lam domain etaBody
+def etaSource (domain : Expr) : Expr := .lam domain etaBody
 
-private def etaTarget : Expr := .bvar 0
+def etaTarget : Expr := .bvar 0
 
 /-- The existing executable eta diagnostic contracts the same body regardless
 of its lambda domain.  Both displayed domains are closed and syntactically
@@ -68,7 +73,7 @@ theorem betaEtaDiagnostic_is_domain_blind :
         (etaSource (.pi .sort .sort)) etaTarget = true := by
   decide
 
-private def capturedEtaSource : Expr :=
+def capturedEtaSource : Expr :=
   .lam .sort (.app (.bvar 0) (.bvar 0))
 
 /-- Positive guard on the diagnostic itself: a genuinely captured binder is

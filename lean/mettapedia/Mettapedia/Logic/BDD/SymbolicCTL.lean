@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.FixedPointSolver
-import Mettapedia.Logic.CTLFixedPoints
+module
+
+public import Mettapedia.Logic.BDD.FixedPointSolver
+public import Mettapedia.Logic.CTLFixedPoints
 
 /-!
 # Symbolic existential CTL over admitted state transducers
@@ -10,6 +12,8 @@ The state domain is explicit, and a typed source program proves that enabled
 transitions stay within it. Fixed-point pages preserve the solver's own pass
 count and residual, not arbitrary source evaluation schedules or counts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactClassification
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactClassification
 
 /-!
 # Finite-Mode Fixed-Pressure Exact Classification Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressure
 Focused regression checks for the constructive fixed-pressure exact
 classification on the constant-one two-mode branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.CHR.MachinePublication
+module
+
+public import Mettapedia.Languages.CHR.MachinePublication
 
 /-! Posted seed identifiers are distinct. A tick either keeps the posted
 identifiers or posts the current counter in front of them, and every posted
 identifier is below the counter. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

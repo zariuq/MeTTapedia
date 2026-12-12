@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Native.JudgmentCodec
+module
+
+public import Mettapedia.Languages.Agda.Native.JudgmentCodec
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

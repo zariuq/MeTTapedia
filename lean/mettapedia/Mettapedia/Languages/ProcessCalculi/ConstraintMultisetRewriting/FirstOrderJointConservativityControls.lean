@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtensionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtensionControls
 
 /-!
 # Preserving each marginal does not preserve their joint possibilities
@@ -9,6 +11,8 @@ the protected value. It removes the old joint possibility x = A, y = B.
 Caller interfaces containing both names therefore require one joint extension
 witness; independent singleton permissions do not suffice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

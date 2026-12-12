@@ -1,6 +1,26 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelDefinitionData
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelDefinitionData
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelDefinitionData
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Lean.Data.Json.Basic
+import all Lean.Data.Json.FromToJson.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The independently exported parallel definitions in the registered receiver
 
@@ -8,6 +28,9 @@ The original definition history is retained as a checked cache prefix. The
 two new definitions are admitted conservatively, and the existing history
 model construction interprets all twenty-one defining equations together.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

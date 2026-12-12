@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.NQueensSummary
+module
+
+public import Mettapedia.Algorithms.NQueensSummary
 
 /-!
 # Positive and negative controls for N-queens summary correspondence
@@ -6,6 +8,8 @@ import Mettapedia.Algorithms.NQueensSummary
 These controls concern the mathematical scans and summaries. They do not
 claim that a MeTTa parser, runtime, or optimizer implements the transformation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.NQueensSummary.Controls
 

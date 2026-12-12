@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticCarrier
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanBoundaryFibers
 
 /-!
 # Introducing a retained boundary at a static variable leaf
@@ -13,6 +15,9 @@ grafts its supplied semantic tree, and proves exact compact restoration.
 This is the leaf case of origin-preserving structural substitution.  It
 does not reconstruct enclosing frames or compile source principals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # The existing binary tensor operations form a commutative semiring
@@ -8,6 +10,8 @@ product, zero, and tensor unit. It supplies their distributive laws for
 standard semiring homomorphisms. It does not identify tensor fusion with
 paired-sample conjunction or license revisions of shared observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

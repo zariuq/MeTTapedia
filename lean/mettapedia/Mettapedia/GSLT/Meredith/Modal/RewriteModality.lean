@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Meredith.LambdaTheory
-import Mettapedia.OSLF.Framework.ModalHypercube
+module
+
+public import Mettapedia.GSLT.Meredith.LambdaTheory
+public import Mettapedia.OSLF.Framework.ModalHypercube
 
 /-!
 # Rewrite Modalities: §5.4 of "Generating Hypercubes of Type Systems"
@@ -30,6 +32,8 @@ generates a modality `⟨K_j⟩_{x̄ :: Ā} B` at carrier `Y_j`, where:
 
 - Stay, Meredith & Wells, "Generating Hypercubes of Type Systems" (2026), §5.4
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.Modal
 

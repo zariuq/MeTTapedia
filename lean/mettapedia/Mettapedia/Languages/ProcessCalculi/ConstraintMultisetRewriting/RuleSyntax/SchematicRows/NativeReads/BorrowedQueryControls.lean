@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedQuery
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NativeMatchControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.BorrowedQuery
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NativeMatchControls
 
 /-! # An actual borrowed binder row reaches an actual matching run -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,10 +29,10 @@ def heap : Heap (BorrowedQuery.Address Nat Nat) BorrowedQuery.SourceRow where
   allocated_iff address := by simp
   closed address cell found next member := by
     by_cases same : address = handle
-    · simp only [if_pos same] at found
+    · simp only [ite_eq_left same] at found
       obtain rfl := Option.some.inj found
       simp at member
-    · simp only [if_neg same] at found
+    · simp only [ite_eq_right same] at found
       cases found
 
 def store : StampedSnapshots.Store BorrowedQuery.SourceRow := StampedSnapshots.add StampedSnapshots.empty MatchControls.row

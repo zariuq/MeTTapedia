@@ -1,4 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+public import Mettapedia.Languages.Datalog.Syntax
+public meta import Mettapedia.Languages.Datalog.Syntax
+
+@[expose] public section
 
 /-! Executable reference controls distinguish valid empty input and a real
 fact from malformed source. General soundness and completeness are proved
@@ -19,3 +26,5 @@ theorem terminal_is_not_a_program : program? (.terminal [] 0 0) = none := by
   simp [program?, CSTToCore.lower?, Mettapedia.GSLT.Parsing.DeclaredConstructorReifier.lower?]
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.ReferenceReader
+
+end

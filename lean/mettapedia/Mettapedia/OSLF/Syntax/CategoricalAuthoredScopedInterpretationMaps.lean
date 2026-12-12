@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCarrierMaps
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredProgramCarrierMaps
 
 /-!
 # Varying-base maps of authored conditional premises
@@ -8,6 +10,8 @@ parameter and endpoint arrows. At a binder-local operational premise it
 still needs a coherent map of contextual firing functions. This module
 connects those explicit maps to the actual ordered authored-rule input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

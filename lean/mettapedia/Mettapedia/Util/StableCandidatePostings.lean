@@ -1,15 +1,21 @@
-import Mettapedia.Util.ListBuckets
+module
+
+import all Init.Data.List.Sort.Basic
+public import Mettapedia.Util.ListBuckets
 
 /-! # Ordered postings with a wildcard bucket
 Store unkeyed occurrences just once. A keyed probe merges exactly two
 subsequences by their original ordinal; collisions only add candidates.
 An unkeyed probe returns the original stream. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Util.StableCandidatePostings
 open ListBuckets
 variable {α : Type}
 
-private theorem merge_filters (rank : α → Nat) (left right : α → Bool)
+/-- Merge two disjoint projections of one strictly ordered stream. -/
+theorem merge_filters (rank : α → Nat) (left right : α → Bool)
     (exclusive : ∀ a, left a = true → right a = false) (xs : List α)
     (ordered : xs.Pairwise (fun a b => rank a < rank b)) :
     (xs.filter left).merge (xs.filter right) (fun a b => rank a ≤ rank b) =

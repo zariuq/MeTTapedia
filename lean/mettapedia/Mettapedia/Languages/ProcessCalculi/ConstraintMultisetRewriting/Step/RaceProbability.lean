@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceCommit
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceCommit
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Weighted firings: the die pair
@@ -31,6 +33,8 @@ fixed by the exchange. The distribution of outcomes is invariant under the excha
 outcome breaks the symmetry (`Twins.record_breaks_symmetry`): a randomized commit is equivariant in
 distribution, which `no_deterministic_equivariant_commit` does not exclude.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

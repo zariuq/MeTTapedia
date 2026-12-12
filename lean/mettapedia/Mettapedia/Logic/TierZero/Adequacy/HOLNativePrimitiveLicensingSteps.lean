@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveLicensing
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveLicensing
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
 
 /-! # Primitive publication preserves the declared HOL vocabulary -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveLicensing
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeSignature HOLNativeInference
 open HOLNativeCompleteness HOLNativeInstTypeOrigins HOLNativeInstTypeLicensing HOLNativeTypeTotal

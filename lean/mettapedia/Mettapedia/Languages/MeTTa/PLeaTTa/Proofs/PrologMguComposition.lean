@@ -13,9 +13,14 @@ Main exports:
   AlphaResidualVariantAgrees.carryTrimForContinuation,
   AlphaCumulativeResidualVariantAgreesOn.trimFor
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalMguVariant
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSequentialMgu
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalMguVariant
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSequentialMgu
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguComposition
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CertifiedSpines
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypingTransfer
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampKeys
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StaticEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CertifiedSpines
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypingTransfer
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampKeys
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StaticEvidence
 
 /-!
 # The type stamp store's invariant, its leaves-up typing, the noted build, and PeTTa's let-form guards
@@ -48,6 +50,9 @@ variables is not kept under the bindings the callee makes, where a ground value'
 which has a version with a proven range, `(f (Cons $e Nil))` passes the argument guard,
 binds `$e` to `"s"`, and its result guard rejects `(Cons "s" Nil)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

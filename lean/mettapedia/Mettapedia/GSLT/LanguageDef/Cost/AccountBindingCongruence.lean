@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RawAccountBindingLaws
 
 /-!
 # The generated equations of an occurrence-local binding account extension
@@ -12,6 +14,9 @@ Each generator is proved sound under every genuine over-source clone map
 into an independently specified accounted binding clone.  No semantic
 quotient or free extension is used to justify its own equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

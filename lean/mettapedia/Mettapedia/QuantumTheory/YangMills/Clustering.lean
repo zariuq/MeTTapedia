@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.MassGap
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import Mettapedia.QuantumTheory.YangMills.MassGap
+public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Yang-Mills Exponential Clustering Audit
@@ -11,6 +13,8 @@ Hamiltonian gap is routed through a spectral-gap-to-clustering bridge, then a
 single persistent clustering violation at a rate `0 < C < Δ` rules out that
 proposed gap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

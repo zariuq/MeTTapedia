@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagSplits
-import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
-import Mettapedia.GSLT.Core.StepFree
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagSplits
+public import Mettapedia.OSLF.StructuralModal.SeparatingConjunction
+public import Mettapedia.GSLT.Core.StepFree
 
 /-!
 # Finite bag observations in the shared native formula language
@@ -11,6 +13,9 @@ permutations. This is the static observation of a completed answer collection;
 it adds no operational transitions to the language that produced the answers.
 Structural splitting is the ordinary multiset partition relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

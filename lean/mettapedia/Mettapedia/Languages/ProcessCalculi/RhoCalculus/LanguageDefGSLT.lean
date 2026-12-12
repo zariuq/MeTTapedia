@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 
 /-!
 # The rho GSLT derived from `rhoCalc`
@@ -18,6 +20,9 @@ The unrestricted raw-pattern `StructuralCongruence` remains useful as a
 representation-level soundness target, but it is not used as the semantic
 setoid because it does not preserve the authored rho sorts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 

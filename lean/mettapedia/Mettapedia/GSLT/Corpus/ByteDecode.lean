@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Corpus.ByteScalars
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Corpus.ByteScalars
+public meta import Mettapedia.GSLT.Corpus.ByteScalars
 
 /-!
 # Byte decoding: the certified view of `ByteDecode.module`
@@ -11,6 +14,9 @@ elaborated value (`byteDecode_loaded`), with the relation signatures elaboration
 (`byteDecodeSignatures`, `byteDecode_signatures`); its binders carry no display names, so it is its own canonical
 presentation (`byteDecode_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Category
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Category
 
 /-!
 # Reindexing proof-relevant Cost elaborations
@@ -8,6 +10,9 @@ also map the retained declaration, colour, occurrence, and decomposition data
 without erasing and recompiling it.  This file constructs that action from
 the declaration map carried by an admissible cost layer arrow.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

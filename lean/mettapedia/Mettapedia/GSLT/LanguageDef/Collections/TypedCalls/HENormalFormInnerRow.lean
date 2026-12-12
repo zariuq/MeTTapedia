@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
+-- cbv of the scoped structural reader reaches these upstream bodies (string order, Nat.repr, Nat.land, min/max factories)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-!
 # Per-node structural acceptance is not source normality
@@ -10,6 +18,8 @@ CompletionFoo annotation; evaluating that expression at the retained instance
 rejects its constructor's CompletionW result. The source interpreter and the
 current occurrence-scoped structural reader are used directly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

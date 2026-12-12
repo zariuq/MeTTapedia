@@ -1,4 +1,6 @@
-import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1
+module
+
+public import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1
 
 /-!
 # Jacobs in Codex

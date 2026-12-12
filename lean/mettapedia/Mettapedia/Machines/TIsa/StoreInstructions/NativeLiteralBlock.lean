@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
-import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
-import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterLiterals
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
+public import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
 
 /-!
 # Initialize a finite selection of distinct native words
@@ -9,6 +11,9 @@ Only the selected words are written. In particular,
 restoring a length field has no effect on records that
 will become inactive when the length changes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

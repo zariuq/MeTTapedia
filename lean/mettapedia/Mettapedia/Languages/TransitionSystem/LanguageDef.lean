@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.RuleInstances
-import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.RuleInstances
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
 
 /-!
 # A finite transition system as a language definition
@@ -17,6 +19,9 @@ listed states.  Its reductions are exactly the moves of the table.
 Controls that need a small transition system with prescribed branching are
 tables; none of them repeats these proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

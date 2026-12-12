@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreClassical
-import Mettapedia.SetTheory.Profiles.CommonCoreSyntax
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassical
+public import Mettapedia.SetTheory.Profiles.CommonCoreSyntax
 
 /-!
 # Logical compilation of the common material profile
@@ -11,6 +13,9 @@ preserves truth in every membership structure, before either concrete model
 is instantiated. This is a semantic result for compiled logical terms; native
 execution and the C reader require their own qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

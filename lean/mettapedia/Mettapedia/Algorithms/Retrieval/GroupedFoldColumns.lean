@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Algorithms.Retrieval.OrderedGroupedFold
+public import Mathlib.Data.List.OfFn
 
 /-!
 Typed dense columns for the result of an ordered grouped fold. Labels retain
@@ -10,6 +12,8 @@ The exact native leaf gate preserves integer and floating payload bits. Its
 unsupported cases use the authored constructors instead. The laws below are
 representation/operation correspondence, not native implementation proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

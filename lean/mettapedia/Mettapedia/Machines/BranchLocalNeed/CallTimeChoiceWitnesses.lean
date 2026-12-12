@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
 
 /-!
 # Separating witnesses for call-time choice
@@ -30,6 +32,8 @@ computed by the kernel. Every list keeps order and multiplicity.
   run; `twice @pick` with `twice c = Pair (*c) (*c)` makes two independent
   choices under every profile, against the shared choice of `same pick`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

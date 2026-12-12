@@ -1,4 +1,8 @@
-import Mettapedia.Logic.ASP.WeightCertificate
+module
+
+public import Mettapedia.Logic.ASP.WeightCertificate
+
+@[expose] public section
 
 /-!
 # Controls for the falsum-reduced completion
@@ -160,3 +164,5 @@ theorem unnegated_stable : unnegated.Stable ↑({a, f} : Finset Atom) :=
   (unnegated.isStable_iff _).mp (by decide +kernel)
 
 end Mettapedia.Logic.ASP.FalsumControls
+
+end

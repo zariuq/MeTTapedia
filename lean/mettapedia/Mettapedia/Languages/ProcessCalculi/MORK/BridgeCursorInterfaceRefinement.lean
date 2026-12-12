@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.PathMap.OverlayZipperRefinement
-import Mettapedia.OSLF.PathMap.ProductZipperRefinement
-import Mettapedia.OSLF.PathMap.Trie.SubtrieSnapshotSemantics
-import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
+module
+
+public import Mettapedia.OSLF.PathMap.OverlayZipperRefinement
+public import Mettapedia.OSLF.PathMap.ProductZipperRefinement
+public import Mettapedia.OSLF.PathMap.Trie.SubtrieSnapshotSemantics
+public import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
 
 /-!
 # Bridge Cursor Interface Refinement
@@ -26,6 +28,9 @@ exactly what those bridge operations mean mathematically.
 - write-side mutation semantics
 - exact parser/rendering details for `path-of-atom`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

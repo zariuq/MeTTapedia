@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualWPolynomialReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualWPolynomialReindexing
 
 /-!
 # Original-bound full future polynomial families
@@ -7,6 +9,9 @@ The branch carrier retains every actual future arrow and dependent
 position. Shapes and whole compatible branch tables are reindexed
 constructively over wider parameters, within the original small bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

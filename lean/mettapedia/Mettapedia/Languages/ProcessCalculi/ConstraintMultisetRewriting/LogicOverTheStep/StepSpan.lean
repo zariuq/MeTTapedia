@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ModalComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ModalComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # The step's own reduction span
@@ -22,6 +24,8 @@ successor relation (`Succ`).
   (`logicallyEquivalent_iff_bisimilar`). The cover is the hypothesis to discharge per step: a step
   that chooses fresh occurrence identities has infinitely many successors on the nose.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

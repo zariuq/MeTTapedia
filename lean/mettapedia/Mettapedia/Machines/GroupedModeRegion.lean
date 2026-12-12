@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SortedRunMode
-import Mettapedia.Machines.AdditiveFoldInference
+module
+
+public import Mettapedia.Machines.SortedRunMode
+public import Mettapedia.Machines.AdditiveFoldInference
 
 /-!
 # From the sorted source fold to an inferred grouped counter region
@@ -13,6 +15,9 @@ This boundary concerns pure vote collection and readout. Publishing the next
 label generation, source answer counts and concurrent readers are separate
 parts of the enclosing label-propagation program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

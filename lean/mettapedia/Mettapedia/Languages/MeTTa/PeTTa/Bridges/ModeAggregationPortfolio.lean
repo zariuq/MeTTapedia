@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AdditiveFoldSource
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AdditiveFoldSource
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Source-derived histogram regions for final mode observations
@@ -18,6 +20,9 @@ failure returns no candidate rather than a source answer.
 Histogram storage and arithmetic here are mathematical. Native counters,
 layout and preparation costs need additional refinement evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

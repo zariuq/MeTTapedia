@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
-import Mettapedia.OSLF.Syntax.BindingWireBinary
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaFiniteRevisionedKernel
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
 
 /-!
 # Explicit guarded atom-rule evidence
@@ -26,6 +28,9 @@ and materialization. It charges literal comparison, lookup and copying,
 including unused rows and repeated premise occurrences. Source expansion,
 text reading, rule and address encoding, and host execution time are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -307,14 +312,14 @@ theorem derivation_sound {judgment : Judgment} (proof : presentation.Derivation 
 
 abbrev Derivation := presentation.Derivation
 
-private def node0 (rule : Rule) (shape : premises rule = []) : Derivation (conclusion rule) :=
+def node0 (rule : Rule) (shape : premises rule = []) : Derivation (conclusion rule) :=
   .node ⟨rule, rfl⟩ fun position => by
     have impossible := position.down.isLt
     change position.down.val < (premises rule).length at impossible
     rw [shape] at impossible
     exact (Nat.not_lt_zero _ impossible).elim
 
-private def node1 (rule : Rule) {first : Judgment} (shape : premises rule = [first])
+def node1 (rule : Rule) {first : Judgment} (shape : premises rule = [first])
     (child : Derivation first) : Derivation (conclusion rule) :=
   .node ⟨rule, rfl⟩ fun position => by
     have bound := position.down.isLt
@@ -327,7 +332,7 @@ private def node1 (rule : Rule) {first : Judgment} (shape : premises rule = [fir
       simp only [shape, zero, List.getElem_cons_zero]
     exact selected.symm ▸ child
 
-private def node2 (rule : Rule) {first second : Judgment} (shape : premises rule = [first, second])
+def node2 (rule : Rule) {first second : Judgment} (shape : premises rule = [first, second])
     (left : Derivation first) (right : Derivation second) : Derivation (conclusion rule) :=
   .node ⟨rule, rfl⟩ fun position => by
     have bound := position.down.isLt
@@ -345,7 +350,7 @@ private def node2 (rule : Rule) {first second : Judgment} (shape : premises rule
         simp only [shape, one, List.getElem_cons_succ, List.getElem_cons_zero]
       exact selected.symm ▸ right
 
-private def node3 (rule : Rule) {first second third : Judgment}
+def node3 (rule : Rule) {first second third : Judgment}
     (shape : premises rule = [first, second, third])
     (a : Derivation first) (b : Derivation second) (c : Derivation third) : Derivation (conclusion rule) :=
   .node ⟨rule, rfl⟩ fun position => by
@@ -542,11 +547,11 @@ def deriveUnquoted : (pattern : Atom) → Meaning (.unquoted pattern) → Deriva
   | .expression [.symbol name, a], unquoted => node1 (.unquotedHeadSymbol name a) rfl
       (deriveNameNe name "quote" (fun same => unquoted a (by rw [same])))
 
-private def consView? : Atom → Option (Atom × Atom)
+def consView? : Atom → Option (Atom × Atom)
   | .expression [.symbol "cons", first, rest] => some (first, rest)
   | _ => none
 
-private theorem consView?_exact (pattern first rest : Atom) :
+theorem consView?_exact (pattern first rest : Atom) :
     consView? pattern = some (first, rest) ↔ pattern = .expression [.symbol "cons", first, rest] := by
   unfold consView?
   split
@@ -555,11 +560,11 @@ private theorem consView?_exact (pattern first rest : Atom) :
     · intro impossible; cases impossible
     · intro same; subst pattern; simp_all
 
-private def quoteView? : Atom → Option Atom
+def quoteView? : Atom → Option Atom
   | .expression [.symbol "quote", literal] => some literal
   | _ => none
 
-private theorem quoteView?_exact (pattern literal : Atom) :
+theorem quoteView?_exact (pattern literal : Atom) :
     quoteView? pattern = some literal ↔ pattern = .expression [.symbol "quote", literal] := by
   unfold quoteView?
   split
@@ -791,10 +796,10 @@ namespace Wire
 open Mettapedia.OSLF.Binding.WireCodec
 open Mettapedia.Languages.MeTTa.OSLFCore.Bridge
 
-private def boolCodec : Codec Bool := Codec.nat.mapped (fun bit => if bit then 1 else 0)
+def boolCodec : Codec Bool := Codec.nat.mapped (fun bit => if bit then 1 else 0)
   (fun value => match value with | 0 => some false | 1 => some true | _ => none)
   (by intro value; cases value <;> rfl)
-private def wordCodec := Codec.list boolCodec
+def wordCodec := Codec.list boolCodec
 
 def atomCodec : Codec Atom :=
   Mettapedia.GSLT.LanguageDef.CertificateDataEncoding.patternCodec.mapped
@@ -802,17 +807,17 @@ def atomCodec : Codec Atom :=
 
 def atomsCodec := Codec.list atomCodec
 def bindingsCodec := Codec.list (Codec.prod Codec.string atomCodec)
-private def optionAtomCodec : Codec (Option Atom) := atomsCodec.mapped Option.toList
+def optionAtomCodec : Codec (Option Atom) := atomsCodec.mapped Option.toList
   (fun values => match values with | [] => some none | [value] => some (some value) | _ => none)
   (by intro value; cases value <;> rfl)
-private def lookupCodec := Codec.prod bindingsCodec (Codec.prod Codec.string optionAtomCodec)
-private def substitutionCodec := Codec.prod bindingsCodec (Codec.prod atomCodec atomCodec)
-private def substitutionsCodec := Codec.prod bindingsCodec (Codec.prod atomsCodec atomsCodec)
-private def matchingCodec := Codec.prod bindingsCodec
+def lookupCodec := Codec.prod bindingsCodec (Codec.prod Codec.string optionAtomCodec)
+def substitutionCodec := Codec.prod bindingsCodec (Codec.prod atomCodec atomCodec)
+def substitutionsCodec := Codec.prod bindingsCodec (Codec.prod atomsCodec atomsCodec)
+def matchingCodec := Codec.prod bindingsCodec
   (Codec.prod atomCodec (Codec.prod atomCodec bindingsCodec))
-private def matchingsCodec := Codec.prod bindingsCodec
+def matchingsCodec := Codec.prod bindingsCodec
   (Codec.prod atomsCodec (Codec.prod atomsCodec bindingsCodec))
-private def guardCodec := Codec.prod bindingsCodec (Codec.prod Codec.string atomCodec)
+def guardCodec := Codec.prod bindingsCodec (Codec.prod Codec.string atomCodec)
 
 def putJudgment : Judgment → Data
   | .wordNe a b => .pair (.atom 0) ((Codec.prod wordCodec wordCodec).put (a, b))
@@ -1513,23 +1518,23 @@ theorem shared_complete (rows : List Atom) (judgment : Judgment) : Meaning rows 
 namespace Wire
 open Mettapedia.OSLF.Binding.WireCodec
 
-private def atomCodec := Evidence.Primitive.Wire.atomCodec
-private def atomsCodec := Evidence.Primitive.Wire.atomsCodec
-private def bindingsCodec := Evidence.Primitive.Wire.bindingsCodec
-private def evidenceCodec := atomCodec.mapped Conditional.Wire.evidenceData Conditional.Wire.readEvidence
+def atomCodec := Evidence.Primitive.Wire.atomCodec
+def atomsCodec := Evidence.Primitive.Wire.atomsCodec
+def bindingsCodec := Evidence.Primitive.Wire.bindingsCodec
+def evidenceCodec := atomCodec.mapped Conditional.Wire.evidenceData Conditional.Wire.readEvidence
   Conditional.Wire.readEvidence_evidenceData
-private def originCodec := atomCodec.mapped Conditional.Wire.originData Conditional.Wire.readOrigin
+def originCodec := atomCodec.mapped Conditional.Wire.originData Conditional.Wire.readOrigin
   Conditional.Wire.readOrigin_originData
-private def atCodec := Codec.prod atomsCodec (Codec.prod Codec.nat atomCodec)
-private def clauseCodec := Codec.prod Codec.nat (Codec.prod atomCodec (Codec.prod atomCodec atomsCodec))
-private def callableCodec := Codec.prod Codec.nat (Codec.prod Codec.string
+def atCodec := Codec.prod atomsCodec (Codec.prod Codec.nat atomCodec)
+def clauseCodec := Codec.prod Codec.nat (Codec.prod atomCodec (Codec.prod atomCodec atomsCodec))
+def callableCodec := Codec.prod Codec.nat (Codec.prod Codec.string
   (Codec.prod atomsCodec (Codec.prod atomCodec atomsCodec)))
-private def rootCodec := Codec.prod evidenceCodec (Codec.prod atomCodec atomCodec)
-private def premiseCodec := Codec.prod evidenceCodec (Codec.prod atomCodec (Codec.prod bindingsCodec bindingsCodec))
-private def premisesCodec := Codec.prod evidenceCodec (Codec.prod atomsCodec (Codec.prod bindingsCodec bindingsCodec))
-private def queryCodec := Codec.prod Codec.string (Codec.prod atomsCodec
+def rootCodec := Codec.prod evidenceCodec (Codec.prod atomCodec atomCodec)
+def premiseCodec := Codec.prod evidenceCodec (Codec.prod atomCodec (Codec.prod bindingsCodec bindingsCodec))
+def premisesCodec := Codec.prod evidenceCodec (Codec.prod atomsCodec (Codec.prod bindingsCodec bindingsCodec))
+def queryCodec := Codec.prod Codec.string (Codec.prod atomsCodec
   (Codec.prod bindingsCodec (Codec.prod originCodec bindingsCodec)))
-private def callCodec := Codec.prod Codec.string (Codec.prod atomsCodec (Codec.prod evidenceCodec
+def callCodec := Codec.prod Codec.string (Codec.prod atomsCodec (Codec.prod evidenceCodec
   (Codec.prod Codec.nat (Codec.prod bindingsCodec atomCodec))))
 
 def putJudgment : Judgment → Data
@@ -1617,11 +1622,11 @@ open ConfigurationEncoding (bindingsData readBindings)
 
 abbrev Derivation (rows : List Atom) := (presentation rows).Derivation
 
-private def node (rows : List Atom) (rule : Rule)
+def node (rows : List Atom) (rule : Rule)
     (children : Mettapedia.OSLF.Binding.FiniteRulePremiseLists.Evidence (Derivation rows) (premises rows rule)) :
     Derivation rows (conclusion rule) := .node ⟨rule, rfl⟩ (fun position => children position.down)
 
-private def primitive (rows : List Atom) {judgment : Evidence.Primitive.Judgment}
+def primitive (rows : List Atom) {judgment : Evidence.Primitive.Judgment}
     (proof : Evidence.Primitive.Derivation judgment) : Derivation rows (.primitive judgment) :=
   (primitiveEmbedding rows).mapDerivation proof
 

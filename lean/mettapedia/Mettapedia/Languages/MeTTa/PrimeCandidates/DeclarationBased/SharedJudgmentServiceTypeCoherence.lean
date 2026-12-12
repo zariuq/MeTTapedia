@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentUniverseTypeCoherence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentUniverseTypeCoherence
 
 /-!
 # Accepted service payloads and their native type codes
@@ -22,6 +24,9 @@ asserted. The concrete registry controls retain the actual mixed-context
 wire workload; its current constructor-only interpretation has no type-code
 totality, which is proved as a boundary rather than assumed away.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

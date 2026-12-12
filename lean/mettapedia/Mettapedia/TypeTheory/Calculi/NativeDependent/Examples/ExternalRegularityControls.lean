@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentRegularity
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalSigmaEliminationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentRegularity
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalSigmaEliminationControls
 
 /-!
 # Regularity with changing dependent annotations
@@ -10,6 +12,9 @@ typed second side. The full-pair eliminator recovers a supplied witness at the
 result type mentioning an actual first projection, beyond its original raw
 declaration annotation. Raw syntax equality does not follow from regularity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

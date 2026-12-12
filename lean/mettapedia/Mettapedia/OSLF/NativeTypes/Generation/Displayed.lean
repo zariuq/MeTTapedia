@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
-import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
+public import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

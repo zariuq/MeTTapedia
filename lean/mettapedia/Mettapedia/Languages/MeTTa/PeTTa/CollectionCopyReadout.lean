@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
-import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenamingApart
-import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenamingApart
+public import Mettapedia.Languages.ProcessCalculi.MORK.VariantReadout
 
 /-!
 # Canonical readout of the independent source collection-copy contract
@@ -9,6 +11,9 @@ Every accepted copy retains its value/associated-syntax sharing. Separately
 copied answer occurrences have a joint observation determined by their source
 variants, rather than by the concrete fresh-name allocator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

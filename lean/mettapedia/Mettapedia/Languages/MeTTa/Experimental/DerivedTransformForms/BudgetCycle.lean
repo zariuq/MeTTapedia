@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ConsumableBudget
-import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ConsumableBudget
+public import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
 
 /-!
 # A canonical update-credit cycle in the source library and real transform step
@@ -14,6 +16,9 @@ This is a concrete operational calibration, not whole-family source lowering
 adequacy, named-space completeness or C correspondence. It does not fuse an
 entire firing and destination evaluation into one purported atomic write.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

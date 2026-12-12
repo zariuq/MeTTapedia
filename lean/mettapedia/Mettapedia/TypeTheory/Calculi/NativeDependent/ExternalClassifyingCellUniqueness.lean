@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelCellIdentity
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenCellReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelCellIdentity
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenCellReadout
 
 /-!
 # Declaration-admitted coherent cells of the generated model
@@ -13,6 +15,9 @@ presentation isomorphisms cover every retained raw context.
 Uniqueness concerns corrected cells retaining those local primitive readings.
 It does not assert that unrestricted contextual transformations are unique.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

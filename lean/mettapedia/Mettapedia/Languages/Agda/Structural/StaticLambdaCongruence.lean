@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticEvidenceOperations
 
 /-!
 # Lambda congruence derived from typed beta and eta
@@ -8,6 +10,9 @@ formed extended context. Pointwise beta uses the generic lift and single
 substitution; eta then closes the equality. Both body typing trees are retained
 as premises. No lambda-congruence axiom or extra typing rule is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

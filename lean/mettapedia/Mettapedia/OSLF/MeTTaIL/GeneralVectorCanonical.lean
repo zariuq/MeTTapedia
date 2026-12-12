@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
 
 /-! Canonical bag/set arrangement fixes constructor and ordered-vector
 terms. This is a shape property independent of any language instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

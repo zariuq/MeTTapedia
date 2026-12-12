@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryFrame
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryFrame
 
 /-!
 # Collected first-witness queries with their actual source caller
@@ -9,6 +11,9 @@ answer is collected rather than published outside the child. Returning to the
 caller uses the existing generative allocator, including allocation refusal.
 No intermediate copy identity, shared world or pending caller is discarded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

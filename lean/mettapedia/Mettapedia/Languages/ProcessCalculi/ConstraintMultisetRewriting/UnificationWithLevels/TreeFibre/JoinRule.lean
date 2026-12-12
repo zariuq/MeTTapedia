@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinForcing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinForcing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerSolver
 
 /-!
 # The join rule: two unknowns of incomparable domains
@@ -14,6 +16,9 @@ declaration (`JoinForces`), every solution factors through the answer (`joinMK_f
 With one codomain the forcing is `joinK_forced`; this is the join (`joinKHom`, `joinK_exact`). With two codomains
 it is the join with a meet (`JoinMeet`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

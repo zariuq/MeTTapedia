@@ -1,10 +1,14 @@
-import Mettapedia.Languages.CHR.MachineSearchSteps
+module
+
+public import Mettapedia.Languages.CHR.MachineSearchSteps
 
 /-! The machine refines the refined operational semantics. Every tick is a
 finite, possibly empty, run of `Step` that keeps the simulation relation;
 the start state simulates the initial state; so every bounded machine run is
 an operational run, and the machine shows the operational outcome, with the
 final store up to permutation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

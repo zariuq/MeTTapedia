@@ -1,6 +1,23 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousExecution
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation
-import Mettapedia.Languages.VibeITP.Spec.DerivationV2
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousExecution
+import all Mettapedia.Languages.VibeITP.Presentation.SimultaneousExecution
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation
+import all Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation
+public import Mettapedia.Languages.VibeITP.Spec.DerivationV2
+import all Mettapedia.Languages.VibeITP.Spec.DerivationV2
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # Authored traversal with a retained replacement environment
@@ -484,3 +501,5 @@ theorem theorem_derives {theory : Spec.Theory} (table : SignatureTable)
 #print axioms theorem_derives
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSimultaneous
+
+end

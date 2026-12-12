@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralAdmission
 
 /-! Argument builders infer captures from their authored empty/nonempty
 continuations. The code list remains an opaque closed payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

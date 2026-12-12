@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.HornCertificate
-import Mettapedia.Logic.LP.Unification
-import Mettapedia.Logic.LP.UnificationComplete
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.GSLT.Parsing.HornCertificate
+public import Mettapedia.Logic.LP.Unification
+public import Mettapedia.Logic.LP.UnificationComplete
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Occurs-checked unification for serialized Horn syntax
@@ -16,6 +18,8 @@ The current result proves soundness and semantic completeness of unification
 on encoded Horn atoms.  Recovering canonical `SpecializationCertificate`
 values from the resulting substitution is the next compiler-enumeration seam.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornUnification
 

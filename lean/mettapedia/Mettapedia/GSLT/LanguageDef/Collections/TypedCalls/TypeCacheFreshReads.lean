@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRowFreshening
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRowFreshening
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Allocated declaration reads preserve retained row answers
@@ -8,6 +13,9 @@ used by the ordered row theorem. Different supplies may allocate different
 names and advance differently; only the completed row answers are identified.
 This does not erase allocation state in later recursive requests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

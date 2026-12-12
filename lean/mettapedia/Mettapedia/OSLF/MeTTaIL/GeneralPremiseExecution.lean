@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
 
 /-!
 # Small-step execution of typed authored premises
@@ -11,6 +13,9 @@ frame or one embedded matcher/query transition. Child declarations are
 visited below the actual caller's declaration position. The result carries
 its independently constructed semantic certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

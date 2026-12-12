@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.EbnfRepetitionSource
+module
+
+public import Mettapedia.GSLT.Parsing.EbnfRepetitionSource
+import all Init.Data.Repr
 
 /-!
 # EBNF helper-name allocation laws and selected source steps
@@ -13,6 +16,9 @@ bound, and checks its counter/allocation source rules. It does not yet prove
 that the complete grammar/lexical width scan supplies that bound, nor that the
 whole lowering or C evaluator realizes these laws on every input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

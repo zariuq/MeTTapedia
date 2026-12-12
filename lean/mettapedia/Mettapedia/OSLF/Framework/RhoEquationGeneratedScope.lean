@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
+public import Mathlib.Order.FixedPoints
 
 /-!+# Generated scopes on the actual sorted rho equation quotient
 
@@ -14,6 +16,9 @@ size to decrease along every possible equation-class decomposition. Neither
 this equivalence nor the fixed point law asserts a decision procedure for
 arbitrary atomic predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

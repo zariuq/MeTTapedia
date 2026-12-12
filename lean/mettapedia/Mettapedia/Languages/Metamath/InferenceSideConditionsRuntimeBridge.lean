@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+module
+
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
 
 /-!
 # Runtime bridge for Metamath finite substitutions
@@ -14,6 +16,9 @@ relational lookup and substitution equivalences therefore carry the source
 invariant `SubstitutionKeysUnique`; separate boundary theorems state what
 happens for absent and duplicate keys.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceSideConditionsRuntimeBridge
 

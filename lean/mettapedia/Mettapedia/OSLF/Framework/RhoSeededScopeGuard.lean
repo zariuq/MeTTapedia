@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoSeededScopeControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoSeededScopeControls
 
 /-!
 # Equation-invariant Boolean guards for an actual generated scope
@@ -10,6 +12,9 @@ the guard while an equivalent spelling satisfies its complement. This is the
 static coherence obligation for later guarded assays; execution scheduling,
 permissions and exact assay funding are additional contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

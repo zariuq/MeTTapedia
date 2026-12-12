@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeHeads
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeHeads
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
 
 /-!
 # Retyping a universe binder of a scoped equation
@@ -13,6 +15,8 @@ At a solution `σ`, the two scoped equations are the same codes in `Δ, x : U0` 
 is narrowed by the first, so an equality under `y : U1` holds under `x : U0` (`equal_narrow`), and an equality under
 `x : U0` of terms typed under `y : U1` holds under `y : U1` (`equal_of_narrows`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

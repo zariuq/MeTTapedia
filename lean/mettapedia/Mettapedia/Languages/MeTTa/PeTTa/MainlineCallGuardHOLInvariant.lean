@@ -1,5 +1,8 @@
-import Mettapedia.Logic.HOL.TransitionInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+module
+
+public import Mettapedia.Logic.HOL.TransitionInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Applying an intrinsic HOL proof to the specified call-guard compiler
@@ -15,6 +18,9 @@ the complete CeTTa implementation and not an external proof-format importer.
 The negative control keeps the same formulas and derivation but interprets
 the predicate as a control-state test that the actual compiler violates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -133,7 +139,7 @@ def emptySource : CompileLanguageControl := .running ⟨0⟩ 0 "f" 0 [] []
 def emptyTarget : CompileLanguageControl :=
   .halted (.compiled ⟨⟨0⟩, 0, "f", 0, []⟩)
 
-theorem empty_transition : compileLanguageGSLT.Step emptySource emptyTarget := rfl
+theorem empty_transition : compileLanguageGSLT.Step emptySource emptyTarget := by rfl
 
 theorem empty_transition_changes_control : emptySource ≠ emptyTarget := by decide
 

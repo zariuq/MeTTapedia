@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.SetTheory.CarveOuts.SheafPowers
-import Mettapedia.GSLT.Distinction.FrontierWitnesses.SheafIdentifications
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.SetTheory.CarveOuts.SheafPowers
+import all Mettapedia.SetTheory.CarveOuts.SheafPowers
+public import Mettapedia.GSLT.Distinction.FrontierWitnesses.SheafIdentifications
+import all Mettapedia.GSLT.Distinction.FrontierWitnesses.SheafIdentifications
+@[expose] public section
 
 /-!
 # Power classes, natural numbers and representability on sheaves, placed in the option graph
@@ -419,3 +425,5 @@ theorem claims_no_fibre :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheafPowers
+
+end

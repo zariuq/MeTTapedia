@@ -1,7 +1,9 @@
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Monad
-import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov
+module
+
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
+public import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov
 
 /-!
 # Do-calculus on a finite causal model
@@ -21,6 +23,8 @@ graph is an active trail in the outgoing-deleted graph. The global Markov
 property of the intervened network (`discrete_dSeparationSoundness`) turns the
 incoming-deleted separation into conditional independence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

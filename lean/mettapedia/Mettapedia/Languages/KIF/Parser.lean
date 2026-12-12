@@ -1,4 +1,6 @@
-import Mettapedia.Languages.KIF.Lexer
+module
+
+public import Mettapedia.Languages.KIF.Lexer
 
 /-!
 # Recovering structural parser for SUO-KIF
@@ -9,23 +11,25 @@ logical connective. Unmatched closing and opening parentheses are accumulated
 in source order so one run can expose every structural defect in a KIF file.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.KIF
 
-private structure Frame where
+structure Frame where
   opening : SourceSpan
   reversedChildren : List Term
 
-private structure ParseState where
+structure ParseState where
   frames : List Frame
   reversedForms : List Term
   reversedErrors : List ParseError
 
-private def ParseState.empty : ParseState :=
+def ParseState.empty : ParseState :=
   ⟨[], [], []⟩
 
-private def ParseState.addTerm (state : ParseState) (term : Term) : ParseState :=
+def ParseState.addTerm (state : ParseState) (term : Term) : ParseState :=
   match state.frames with
   | [] => { state with reversedForms := term :: state.reversedForms }
   | frame :: rest =>
@@ -33,11 +37,11 @@ private def ParseState.addTerm (state : ParseState) (term : Term) : ParseState :
         frames :=
           { frame with reversedChildren := term :: frame.reversedChildren } :: rest }
 
-private def ParseState.openList (state : ParseState) (span : SourceSpan) :
+def ParseState.openList (state : ParseState) (span : SourceSpan) :
     ParseState :=
   { state with frames := ⟨span, []⟩ :: state.frames }
 
-private def ParseState.closeList (state : ParseState) (closing : SourceSpan) :
+def ParseState.closeList (state : ParseState) (closing : SourceSpan) :
     ParseState :=
   match state.frames with
   | [] =>
@@ -49,7 +53,7 @@ private def ParseState.closeList (state : ParseState) (closing : SourceSpan) :
           frame.reversedChildren.reverse
       ({ state with frames := rest }).addTerm completed
 
-private def parseTokens : List Token → ParseState → ParseState
+def parseTokens : List Token → ParseState → ParseState
   | [], state => state
   | token :: rest, state =>
       let next :=
@@ -60,7 +64,7 @@ private def parseTokens : List Token → ParseState → ParseState
         | .atom kind text => state.addTerm (.atom ⟨kind, text, token.span⟩)
       parseTokens rest next
 
-private def finish (state : ParseState) : Parsed :=
+def finish (state : ParseState) : Parsed :=
   let unclosed :=
     state.frames.reverse.map fun frame =>
       { kind := ParseErrorKind.unclosedList, span := frame.opening }

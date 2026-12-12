@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRuleReadback
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRootFiringControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternRuleReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRootFiringControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternReadback
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternCoverage
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternCoverage
 
 /-! Nested source patterns exercise the actual compiled matcher, including
 binding order, wildcard slots, exact arity and constructor identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

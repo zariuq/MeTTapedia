@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelAdmission
 
 /-!
 # Composition of candidate parallel Operational admissions
@@ -17,6 +19,9 @@ tested independently below.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelNIKComposition`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelNIKComposition`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelComposition`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelComposition
 

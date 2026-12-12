@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibilityDemo
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbGuardedAdmissibilityDemo
 
 /-!
 # Mixed-Mode Chain Composition
@@ -11,6 +13,9 @@ This module adds a small mixed-mode plan layer over guarded carried queries.
 - Operational bounded / soft steps remain explicitly non-semantic.
 - Blocked steps do not silently chain; the plan must reveal context, fallback, or abstain.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ModelAssignmentSupport
-import Mettapedia.Languages.HOLLight.SourceTypeDefinitionTransport
+module
+
+public import Mettapedia.Languages.HOLLight.ModelAssignmentSupport
+public import Mettapedia.Languages.HOLLight.SourceTypeDefinitionTransport
+
+@[expose] public section
 
 /-!
 # Coherent source instances and operator-family extensions
@@ -1029,12 +1033,59 @@ theorem used_malformed_entry_refused :
 
 open DefinitionAdapters.ContextControls
 
+/-- An annotation that passed with fixed witnesses still passes after a
+signature extension. A retained declaration has the same schema. -/
+private theorem checked_annotations_extend {before after : Signature}
+    (included : before.Includes after) (witnesses : InstanceWitnesses)
+    (term : DBTerm) (checked : annotationsFormedB before witnesses term = true) :
+    annotationsFormedB after witnesses term = true := by
+  have typeChecked (type : Ty) (ok : typeFormedB before type = true) :
+      typeFormedB after type = true :=
+    (typeFormedB_eq_true_iff _ _).mpr (((typeFormedB_eq_true_iff _ _).mp ok).mono included)
+  induction term with
+  | const constant annotation =>
+    simp only [annotationsFormedB, Bool.and_eq_true] at checked ⊢
+    refine ⟨typeChecked _ checked.1, ?_⟩
+    have valid := checked.2
+    cases found : before.constants constant with
+    | none => simp [constantInstanceB, found] at valid
+    | some schema =>
+      have kept := included.2 constant schema found
+      simpa only [constantInstanceB, found, kept] using valid
+  | free source =>
+    simp only [annotationsFormedB] at checked ⊢
+    exact typeChecked _ checked
+  | bound index => simp only [annotationsFormedB]
+  | app fn arg ihFn ihArg =>
+    simp only [annotationsFormedB, Bool.and_eq_true] at checked ⊢
+    exact ⟨ihFn checked.1, ihArg checked.2⟩
+  | abs domain body ih =>
+    simp only [annotationsFormedB, Bool.and_eq_true] at checked ⊢
+    exact ⟨typeChecked _ checked.1, ih checked.2⟩
+
 /-- The later type definition is accepted after the actual two-row,
 dependency-bearing polymorphic constant history. -/
 theorem type_after_polymorphic_history_admitted :
     (DefinitionAdapters.admitSourceTypeInTheory
       DefinitionHistoryModels.Controls.polymorphicAliasResult.context equalityCertificates identityTypeRequest).isSome = true := by
-  decide +kernel
+  have included := DefinitionHistoryModels.Controls.polymorphicDefinitions.includes
+  have coreAccepted := (DefinitionAdapters.admitTypeInTheoryFromApplication_isSome_iff
+     _ _ _ _ _ identityType_application).mp identityType_admitted
+  rw [DefinitionAdapters.admitSourceTypeInTheory_isSome_eq,
+    DefinitionAdapters.admitTypeInTheory_eq_fromApplication _ _ _ _ _ identityType_application,
+    DefinitionAdapters.admitTypeInTheoryFromApplication_isSome_iff]
+  refine ⟨checked_annotations_extend included _ _ coreAccepted.1,
+    checked_annotations_extend included _ _ coreAccepted.2.1,
+    coreAccepted.2.2.1.mono included, included.1 _ _ coreAccepted.2.2.2.1,
+    ?_, coreAccepted.2.2.2.2.2⟩
+  have first := (DefinitionAdapters.admitConstantInTheory_result
+    (result := ModelInterpretation.Controls.polymorphicIdentityResult)
+    (Option.some_get ModelInterpretation.Controls.polymorphicIdentity_definition_admitted).symm).2.2.2.1
+  have later := (DefinitionAdapters.admitConstantInTheory_result
+    (result := DefinitionHistoryModels.Controls.polymorphicAliasResult)
+    (Option.some_get DefinitionHistoryModels.Controls.polymorphic_alias_admission).symm).2.2.2.1
+  rw [later, first]
+  simpa [DefinitionAdapters.TypeNamesFresh, identityTypeRequest, Name.global] using identityType_admissible.1
 
 def typeAfterPolymorphicHistory : DefinitionAdapters.SourceTypeDefinitionResult :=
   (DefinitionAdapters.admitSourceTypeInTheory

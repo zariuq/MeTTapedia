@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceRevisionCharts
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceRevisionCharts
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

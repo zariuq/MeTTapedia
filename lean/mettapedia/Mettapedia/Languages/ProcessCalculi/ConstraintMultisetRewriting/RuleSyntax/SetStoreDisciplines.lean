@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOrderedBags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOrderedBags
 
 /-!
 # Outcome licences for the positive set-store disciplines
@@ -8,6 +10,8 @@ actual serial executions. The comparison is for ground, range-restricted,
 non-consuming propagation. It selects no language default and makes no trace,
 work-budget, or general shared-unknown equivalence claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -156,10 +160,12 @@ theorem step_with_witness (discipline : Discipline) (timing : SetStore.AskTiming
 
 theorem discipline_progress (slots : signature.vars ≃ ℕ) (discipline : Discipline) (timing : SetStore.AskTiming)
     (rows : Finset (Term signature)) (ground : GroundRows rows) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (uniquePolicy : discipline = .unique → Determinate (P := P) rows)
     (notClosed : ¬ SetStoreClosure.Closed (consequence (P := P)) rows) :
     ∃ after, DisciplinedStep discipline timing P rows after := by
+  have ruleCovers : ∀ rule ∈ P, rule ∈ sites.map P.rule :=
+    fun _ ⟨i, atSite⟩ => atSite ▸ List.mem_map_of_mem (covers i)
   have small : ∃ match_ : GroundMatch P, (consequence match_).read ⊆ rows ∧ ¬ (consequence match_).made ⊆ rows := by
     obtain ⟨match_, failure⟩ := Classical.not_forall.mp notClosed
     exact ⟨match_, Classical.not_imp.mp failure⟩
@@ -174,15 +180,15 @@ theorem discipline_progress (slots : signature.vars ≃ ℕ) (discipline : Disci
   | synchronous => exact step_with_witness .synchronous timing rows _ (Bag.admitsSnapshot_of_admits X singleYes) singleWitness
   | joint => exact step_with_witness .joint timing rows _ singleYes singleWitness
   | every =>
-    obtain ⟨bag, every⟩ := exists_every_bag slots rows ground pure rules covers
+    obtain ⟨bag, every⟩ := exists_every_bag slots rows ground pure (sites.map P.rule) ruleCovers
     exact step_with_witness .every timing rows bag every
       (complete_progress_witness timing rows ground pure bag every.1 every.2.2.2 notClosed)
   | maximal =>
-    obtain ⟨bag, own, maximal, complete⟩ := exists_maximal_complete_bag slots rows ground pure rules covers
+    obtain ⟨bag, own, maximal, complete⟩ := exists_maximal_complete_bag slots rows ground pure sites covers
     exact step_with_witness .maximal timing rows bag maximal
       (complete_progress_witness timing rows ground pure bag own complete notClosed)
   | unique =>
-    obtain ⟨bag, every⟩ := exists_every_bag slots rows ground pure rules covers
+    obtain ⟨bag, every⟩ := exists_every_bag slots rows ground pure (sites.map P.rule) ruleCovers
     have witness := complete_progress_witness timing rows ground pure bag every.1 every.2.2.2 notClosed
     obtain ⟨answer, accepted, nonempty, admitted, changed⟩ := witness
     exact step_with_witness .unique timing rows bag (unique_of_determinate rows bag every nonempty (uniquePolicy rfl))

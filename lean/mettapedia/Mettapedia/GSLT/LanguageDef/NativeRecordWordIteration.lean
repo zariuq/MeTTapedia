@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordWordCodec
-import Mettapedia.GSLT.LanguageDef.NativeRecordWordPublication
-import Mettapedia.GSLT.LanguageDef.NativeRecordOperand
-import Mettapedia.GSLT.Parsing.NativeBinaryMemoryBounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordWordCodec
+public import Mettapedia.GSLT.LanguageDef.NativeRecordWordPublication
+public import Mettapedia.GSLT.LanguageDef.NativeRecordOperand
+public import Mettapedia.GSLT.Parsing.NativeBinaryMemoryBounds
 
 /-!
 The record word iterator after its ordered operand selection. Null output
@@ -12,6 +14,8 @@ the Words record, and no word-count guard or ownership guard is introduced.
 This profile requires that codec's fields to have their declared realization;
 the physical union, pointer and size_t layouts remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

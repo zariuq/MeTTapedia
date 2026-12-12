@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualBindingConflict
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+module
+
+public import Mettapedia.TypeTheory.ContextualBindingConflict
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 
 /-!
 # Ground refinement as a categorical common extension
@@ -25,6 +27,8 @@ exception. A rejection handler can retain the input context while the proposed
 conjunction remains unsatisfied. Non-ground term unification and most-general
 substitution factorization are separate structures, not claimed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

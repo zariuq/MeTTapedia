@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 
 /-!
 # Typed-frontier signatures compiled from `LanguageDef`
@@ -16,6 +18,9 @@ compiler rather than silently flattened.  Languages needing those forms must
 compile them through a richer signature projection with its own adequacy
 proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,14 +111,14 @@ theorem mm2_all_parameters_compile :
       (fun rule => (parameterBaseSorts? rule.params).isSome) = true := by
   decide +kernel
 
-private def rejectedArrowRule : GrammarRule := {
+def rejectedArrowRule : GrammarRule := {
   label := "fixture-arrow"
   category := "Term"
   params := [.simple "function" (.arrow (.base "Term") (.base "Term"))]
   syntaxPattern := []
 }
 
-private def rejectedArrowLanguage : LanguageDef := {
+def rejectedArrowLanguage : LanguageDef := {
   name := "RejectedArrowFixture"
   types := ["Term"]
   terms := [rejectedArrowRule]

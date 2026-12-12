@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2NormalLabelInventory
-import Mettapedia.Languages.Metamath.MM2SourceActionPlan
-import Mettapedia.Languages.Metamath.MM2Transformation
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalLabelInventory
+public import Mettapedia.Languages.Metamath.MM2SourceActionPlan
+public import Mettapedia.Languages.Metamath.MM2Transformation
 
 /-!
 # Agreement between finite label catalogs and positive normal dispatch data
@@ -13,6 +15,9 @@ The theorem is independent of a particular proof token.  It starts from one
 actual emitted catalog occurrence and recovers an active source hypothesis or
 an ordered source assertion together with its exact positive MM2 runtime row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

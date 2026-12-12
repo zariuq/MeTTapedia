@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.SharpnessPortfolio
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.SharpnessPortfolio
 
 /-!
 # Budgeted distinct-coverage yield certificate
@@ -9,6 +11,8 @@ scope is deliberately finite fixed-prior sampling.  Sequential/adaptive
 sampling requires a filtration or history-indexed kernel and is not licensed
 by this certificate.
 -/
+
+@[expose] public section
 
 noncomputable section
 

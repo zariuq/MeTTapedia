@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationReverseBounds
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationReverseBounds
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
 
 /-!
 # The search modulo equations finishes
@@ -24,6 +26,9 @@ The argument has three parts.
   sources (`GeneralEquationReverseBounds.compiled_equivalence_universe_iff`);
 - `equationFree_eventually_complete`: without equations, a class is its source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

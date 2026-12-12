@@ -1,10 +1,16 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Mathlib.Data.List.Basic
 
 /-! Source-independent indexed code for the pure OCaml core. Code bodies live
 in the program arena; closures carry references and captured environments.
 Indices in an environment count from its head. Pattern bindings and recursive
 groups are pushed in reverse source order, so the last binder has index zero.
 Formation, source lowering and runtime execution are separate interfaces. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,7 +24,8 @@ inductive Literal where
   | unit
   | nil
   | string (bytes : List UInt8)
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.Literal
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.OCaml.Literal
 
 inductive MatchPattern where
   | bind
@@ -27,7 +34,8 @@ inductive MatchPattern where
   | tuple (fields : List MatchPattern)
   | cons (head tail : MatchPattern)
   | variant (typeId constructor : Nat) (fields : List MatchPattern)
-  deriving Repr, BEq
+derive_repr_matchers _root_.Mettapedia.Languages.OCaml.MatchPattern
+deriving instance BEq for _root_.Mettapedia.Languages.OCaml.MatchPattern
 
 def MatchPattern.binders : MatchPattern → Nat
   | .bind => 1
@@ -39,12 +47,15 @@ inductive Primitive where
   | add | subtract | multiply | divide | modulo | negate
   | equal | different | less | lessEqual | greater | greaterEqual
   | notBool
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.Primitive
+derive_enum_index _root_.Mettapedia.Languages.OCaml.Primitive
+deriving instance BEq for _root_.Mettapedia.Languages.OCaml.Primitive
 
 structure Clause where
   pattern : MatchPattern
   body : Code
-  deriving Repr, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.Clause
+deriving instance BEq for _root_.Mettapedia.Languages.OCaml.Clause
 
 inductive Instruction where
   | literal (value : Literal)
@@ -61,19 +72,21 @@ inductive Instruction where
   | variant (typeId constructor : Nat) (fields : List Code)
   | matchValue (scrutinee : Code) (clauses : List Clause)
   | primitive (operator : Primitive) (arguments : List Code)
-  deriving Repr, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.Instruction
+deriving instance BEq for _root_.Mettapedia.Languages.OCaml.Instruction
 
 structure Constructor where
   typeId : Nat
   ordinal : Nat
   arity : Nat
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.Constructor
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.OCaml.Constructor
 
 structure Program where
   constructors : List Constructor := []
   code : Array Instruction
   entry : Code
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.Program
 
 def Program.instruction? (program : Program) (reference : Code) : Option Instruction :=
   program.code[reference]?
@@ -81,7 +94,8 @@ def Program.instruction? (program : Program) (reference : Code) : Option Instruc
 inductive FunctionRef where
   | lambda (code : Code)
   | recursive (group : Code) (slot : Nat)
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.FunctionRef
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.OCaml.FunctionRef
 
 inductive Value where
   | literal (value : Literal)
@@ -89,7 +103,8 @@ inductive Value where
   | cons (head tail : Value)
   | variant (typeId constructor : Nat) (fields : List Value)
   | closure (function : FunctionRef) (captured : List Value)
-  deriving Repr, BEq
+derive_repr_matchers _root_.Mettapedia.Languages.OCaml.Value
+deriving instance BEq for _root_.Mettapedia.Languages.OCaml.Value
 
 abbrev Environment := List Value
 
@@ -107,7 +122,9 @@ inductive Fault where
   | divisionByZero
   | matchFailure
   | functionalComparison
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.Fault
+derive_enum_index _root_.Mettapedia.Languages.OCaml.Fault
+deriving instance BEq for _root_.Mettapedia.Languages.OCaml.Fault
 
 inductive InternalError where
   | missingCode (code : Code)
@@ -120,7 +137,8 @@ inductive InternalError where
   | invalidConstructor (typeId constructor arity : Nat)
   | invalidTupleArity (arity : Nat)
   | unexpectedStop
-  deriving Repr, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.OCaml.InternalError
+deriving instance BEq for _root_.Mettapedia.Languages.OCaml.InternalError
 
 abbrev Result := Except Fault Value
 

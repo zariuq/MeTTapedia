@@ -1,0 +1,11 @@
+workload	trial	order	atom_petta_instructions_u	source_petta_instructions_u
+clock-default	1	atom-first	17399489954	17063118431
+clock-default	2	source-first	17396586789	17067680257
+clock-default	3	atom-first	17401848104	17064563234
+clock-default	4	source-first	17400511082	17067628323
+clock-default	5	atom-first	17404289820	17071147114
+4096-data-outcome	1	atom-first	591251716	544914336
+4096-data-outcome	2	source-first	591184955	545134242
+4096-data-outcome	3	atom-first	591220162	544983200
+4096-data-outcome	4	source-first	591248191	544816246
+4096-data-outcome	5	atom-first	591115829	544725669

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
 
 /-!
 # Native-indexed polarized source syntax
@@ -14,6 +16,8 @@ an index-dependent closure; native types do not thereby acquire dependency on
 arbitrary closures. Native payloads are represented syntax, not a claim of
 normalization or logical admission.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

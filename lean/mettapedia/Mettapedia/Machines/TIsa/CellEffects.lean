@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Cells
+module
+
+public import Mettapedia.Machines.TIsa.Cells
 
 /-!
 # Finite machine-cell effects in the resource calculus
@@ -8,6 +10,8 @@ are taken and replaced; the other input cells are kept. This finite interface
 also covers multi-byte stores and simultaneous control/data updates without
 introducing another machine state or transaction semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

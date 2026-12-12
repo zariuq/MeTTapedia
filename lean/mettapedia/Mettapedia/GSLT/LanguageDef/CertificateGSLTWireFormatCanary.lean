@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
 
 /-!
 # Canaries for the versioned article wire semantics
@@ -13,6 +15,9 @@ references in a closed article, bad root, target mismatch, and undecodable
 wire terms.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.WireFormatCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -21,56 +26,56 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-! ## The authored definition -/
 
-private def wireType : TypeDecl := TypeDecl.plain "WT"
+def wireType : TypeDecl := TypeDecl.plain "WT"
 
-private def wireA : GrammarRule :=
+def wireA : GrammarRule :=
   { label := "wire-a", category := "WT", params := []
     syntaxPattern := [] }
 
-private def termA : Pattern := .apply "wire-a" []
+def termA : Pattern := .apply "wire-a" []
 
-private def judgJ (subject : Pattern) : Pattern := .apply "WJ" [subject]
-private def judgK (subject : Pattern) : Pattern := .apply "WK" [subject]
-private def judgL (first second : Pattern) : Pattern :=
+def judgJ (subject : Pattern) : Pattern := .apply "WJ" [subject]
+def judgK (subject : Pattern) : Pattern := .apply "WK" [subject]
+def judgL (first second : Pattern) : Pattern :=
   .apply "WL" [first, second]
 
-private def axJ : RuleSchema :=
+def axJ : RuleSchema :=
   { id := ⟨"wire-ax-j"⟩
     metavariables := []
     premises := []
     conclusion := judgJ termA }
 
-private def upK : RuleSchema :=
+def upK : RuleSchema :=
   { id := ⟨"wire-up-k"⟩
     metavariables := []
     premises := [judgJ termA]
     conclusion := judgK termA }
 
-private def pairL : RuleSchema :=
+def pairL : RuleSchema :=
   { id := ⟨"wire-pair-l"⟩
     metavariables := []
     premises := [judgJ termA, judgK termA]
     conclusion := judgL termA termA }
 
-private def needK : RuleSchema :=
+def needK : RuleSchema :=
   { id := ⟨"wire-need-k"⟩
     metavariables := [("x", 0)]
     premises := []
     conclusion := judgK (.fvar "x") }
 
-private def wireLanguage : LanguageDef :=
+def wireLanguage : LanguageDef :=
   { name := "certificate-gslt-wire-format-canary"
     types := [wireType]
     terms := [wireA]
     equations := []
     rewrites := [] }
 
-private def wireCalculus :
+def wireCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := [⟨"WJ", 1⟩, ⟨"WK", 1⟩, ⟨"WL", 2⟩]
     rules := [axJ, upK, pairL, needK] }
 
-private def wireDefinition : CalculusLanguageDef :=
+def wireDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend wireLanguage wireCalculus
 
 private theorem wire_validate : wireDefinition.toLanguageDef.validate = [] := by
@@ -78,7 +83,7 @@ private theorem wire_validate : wireDefinition.toLanguageDef.validate = [] := by
     simp [wireDefinition, wireLanguage, wireType, wireA,
       LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
-private theorem wire_valid : wireDefinition.isValid = true := by
+theorem wire_valid : wireDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [wire_validate]
   simp [wireDefinition, wireCalculus, wireLanguage, wireType, wireA, axJ, upK, pairL,
@@ -98,7 +103,7 @@ private theorem wire_valid : wireDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def validated : ValidatedCalculusLanguageDef :=
+def validated : ValidatedCalculusLanguageDef :=
   ⟨wireDefinition, wire_valid⟩
 
 /-! ## Rule instantiation computations -/
@@ -129,12 +134,12 @@ private theorem pairL_instantiates :
 
 /-! ## The accepted article -/
 
-private def nodeJ : OpenDAGNode := ⟨0, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
-private def nodeK : OpenDAGNode := ⟨1, ⟨⟨"wire-up-k"⟩, []⟩, [.node 0]⟩
-private def nodeL : OpenDAGNode :=
+def nodeJ : OpenDAGNode := ⟨0, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
+def nodeK : OpenDAGNode := ⟨1, ⟨⟨"wire-up-k"⟩, []⟩, [.node 0]⟩
+def nodeL : OpenDAGNode :=
   ⟨2, ⟨⟨"wire-pair-l"⟩, []⟩, [.node 0, .node 1]⟩
 
-private def goodArticle : WireArticle :=
+def goodArticle : WireArticle :=
   ⟨wireArticleVersion, [nodeJ, nodeK, nodeL], 2, judgL termA termA⟩
 
 /-- The simp set that evaluates the article checker on closed data. -/
@@ -309,20 +314,20 @@ theorem tampered_rendering_rejected :
 
 /-! ## Conservative definition evolution -/
 
-private def extraJ : RuleSchema :=
+def extraJ : RuleSchema :=
   { id := ⟨"wire-extra-j"⟩
     metavariables := []
     premises := []
     conclusion := judgJ termA }
 
-private def extendedLanguage : LanguageDef :=
+def extendedLanguage : LanguageDef :=
   wireLanguage
 
-private def extendedCalculus :
+def extendedCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { wireCalculus with rules := wireCalculus.rules ++ [extraJ] }
 
-private def extendedDefinition : CalculusLanguageDef :=
+def extendedDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend extendedLanguage extendedCalculus
 
 private theorem extended_validate :
@@ -331,7 +336,7 @@ private theorem extended_validate :
     simp [extendedDefinition, extendedLanguage, wireLanguage, wireType,
       wireA, LanguageDef.typeNames, TermParam.typeExpr, TypeDecl.plain]
 
-private theorem extended_valid : extendedDefinition.isValid = true := by
+theorem extended_valid : extendedDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [extended_validate]
   simp [extendedDefinition, extendedCalculus, extendedLanguage,
@@ -352,7 +357,7 @@ private theorem extended_valid : extendedDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def extendedValidated : ValidatedCalculusLanguageDef :=
+def extendedValidated : ValidatedCalculusLanguageDef :=
   ⟨extendedDefinition, extended_valid⟩
 
 private theorem base_refines_extension :
@@ -367,7 +372,7 @@ theorem old_article_survives_rule_extension :
   checkWireArticle_true_of_ruleLookupRefines base_refines_extension
     article_accepted
 
-private def extraArticle : WireArticle :=
+def extraArticle : WireArticle :=
   ⟨wireArticleVersion,
     [⟨0, ⟨⟨"wire-extra-j"⟩, []⟩, []⟩], 0, judgJ termA⟩
 
@@ -415,9 +420,9 @@ cost is not a function of the proof.  The policy question it forces (rooted
 articles versus an explicitly projected article library) is recorded here
 rather than silently resolved. -/
 
-private def deadNode : OpenDAGNode := ⟨3, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
+def deadNode : OpenDAGNode := ⟨3, ⟨⟨"wire-ax-j"⟩, []⟩, []⟩
 
-private def deadNodeArticle : WireArticle :=
+def deadNodeArticle : WireArticle :=
   ⟨wireArticleVersion, [nodeJ, nodeK, nodeL, deadNode], 2, judgL termA termA⟩
 
 /-- Confirmed: an unreachable but individually valid node does not affect

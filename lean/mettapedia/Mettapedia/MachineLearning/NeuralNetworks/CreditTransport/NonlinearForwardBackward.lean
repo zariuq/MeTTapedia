@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearResolvent
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearResolvent
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
 
 /-!
 # Nonlinear forward--backward splitting
@@ -18,6 +20,9 @@ The negative fixture retains the same monotone implicit operator but uses an
 anti-monotone forward term; it has many fixed points and admits no global
 contraction certificate.  Thus implicit monotonicity alone is not enough.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

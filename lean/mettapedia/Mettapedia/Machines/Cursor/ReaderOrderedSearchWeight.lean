@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReaderOrderedSearch
+module
+
+public import Mettapedia.Machines.Cursor.ReaderOrderedSearch
 
 /-!
 # Weight-balanced height and actual ordered-search probes
@@ -14,6 +16,8 @@ realization must preserve sizes, ordering, this balance predicate, and valid
 storage. Those are construction invariants, not a required full-tree validation
 pass at each lookup. Comparison costs for large keys remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

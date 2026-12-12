@@ -1,13 +1,21 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitionData
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
-import Mettapedia.Languages.HOLLight.DefinitionReplayExtension
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitionData
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitionData
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
+public import Mettapedia.Languages.HOLLight.DefinitionReplayExtension
+import all Mettapedia.Languages.HOLLight.DefinitionReplayExtension
+import all Mathlib.Data.Multiset.Defs
 /-! # A received extension for general preparation and admission
 
 The semantic-effect history is retained as a prefix. New exported records
 are admitted by the same registered definition gate, and its chronological
 model construction interprets the complete history on unchanged carriers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

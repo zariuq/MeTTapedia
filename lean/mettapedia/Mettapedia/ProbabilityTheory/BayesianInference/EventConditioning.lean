@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
-import Mettapedia.ProbabilityTheory.FiniteConditionalStability
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+public import Mettapedia.ProbabilityTheory.FiniteConditionalStability
 
 /-!
 # Event conditioning and conditional divergence
@@ -10,6 +12,8 @@ mass, the conditional divergence consumes at most that event's share of the
 full divergence. Pinsker then gives a conditional-query error bound with a
 square-root dependence on the inverse carrier mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference.EventConditioning
 

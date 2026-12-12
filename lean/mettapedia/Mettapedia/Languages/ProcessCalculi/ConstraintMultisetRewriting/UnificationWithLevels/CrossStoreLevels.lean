@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CumulativeCodes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CumulativeCodes
 
 /-!
 # The cross store with level variables: its principality is a level constraint
@@ -29,6 +31,8 @@ Positive control: at `a = b` the answer is principal. Negative control: at `a = 
 the universes of the refuted promise, the store is solvable and no answer is principal
 (`plain_principality_fails`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

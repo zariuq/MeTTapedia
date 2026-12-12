@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactABDecisionListFamily
-import Mettapedia.Computability.PNP.ExactAffineRecovery
+module
+
+public import Mettapedia.Computability.PNP.ExactABDecisionListFamily
+public import Mettapedia.Computability.PNP.ExactAffineRecovery
 
 /-!
 # P vs NP grassroots: affine candidate families on the raw `(a, b)` data domain
@@ -17,6 +19,8 @@ candidate ladder on the same visible bit data domain:
 
 All three inherit explicit code budgets and weighted exact-recovery bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

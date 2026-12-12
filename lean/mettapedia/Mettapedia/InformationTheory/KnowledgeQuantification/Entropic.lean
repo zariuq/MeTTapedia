@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
-import Mettapedia.InformationTheory.ShannonEntropy.Properties
-import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
+public import Mettapedia.InformationTheory.ShannonEntropy.Properties
+public import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
 
 /-!
 # Knowledge of a finite explanatory system
@@ -46,6 +48,8 @@ Null and negative results (§3.5):
 `Hypotheses` reads this gain as Bayesian conditioning and corrects two supporting claims of
 the paper (appendices G and H).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

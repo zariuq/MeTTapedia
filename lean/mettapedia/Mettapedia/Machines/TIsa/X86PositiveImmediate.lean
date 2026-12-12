@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86AddImmediate
+module
+
+public import Mettapedia.Machines.TIsa.X86AddImmediate
 
 /-!
 # Fetched ADD for every nonnegative signed-32-bit immediate
@@ -12,6 +14,9 @@ The high-bit boundary is included as a negative control: 2^31 sign-extends
 to -2^31 and lies outside this positive-immediate contract. Negative offsets
 use the separate register-subtraction lowering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.GSLT.Dynamics.ExecutionPathObservation
 
 /-!
 # Proof-relevant execution paths for the intrinsic List map
@@ -16,6 +18,9 @@ path recovers the existing multi-step relation.  The two sides of map fusion
 therefore have independently observable histories even though they converge
 to the same constructor spine.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -195,34 +200,34 @@ end Measured
 
 end PathReduces
 
-@[simp] private theorem subst_vars (term : Tower.Tm n) :
+@[simp] theorem subst_vars (term : Tower.Tm n) :
     subst (fun i => .var i) term = term := subst_ids term
 
-private theorem fin_two (n : Nat) : (2 : Fin (n + 3)) =
+theorem fin_two (n : Nat) : (2 : Fin (n + 3)) =
     (0 : Fin (n + 1)).succ.succ := by
   apply Fin.ext
   change 2 % (n + 3) = 0 + 1 + 1
   exact Nat.mod_eq_of_lt (by omega)
 
-private theorem fin_three (n : Nat) : (3 : Fin (n + 4)) =
+theorem fin_three (n : Nat) : (3 : Fin (n + 4)) =
     (0 : Fin (n + 1)).succ.succ.succ := by
   apply Fin.ext
   change 3 % (n + 4) = 0 + 1 + 1 + 1
   exact Nat.mod_eq_of_lt (by omega)
 
-private theorem fin_four (n : Nat) : (4 : Fin (n + 5)) =
+theorem fin_four (n : Nat) : (4 : Fin (n + 5)) =
     (0 : Fin (n + 1)).succ.succ.succ.succ := by
   apply Fin.ext
   change 4 % (n + 5) = 0 + 1 + 1 + 1 + 1
   exact Nat.mod_eq_of_lt (by omega)
 
-private theorem fin_five (n : Nat) : (5 : Fin (n + 6)) =
+theorem fin_five (n : Nat) : (5 : Fin (n + 6)) =
     (0 : Fin (n + 1)).succ.succ.succ.succ.succ := by
   apply Fin.ext
   change 5 % (n + 6) = 0 + 1 + 1 + 1 + 1 + 1
   exact Nat.mod_eq_of_lt (by omega)
 
-private def branch_beta_measured (level : LevelExpr Nat)
+def branch_beta_measured (level : LevelExpr Nat)
     (target function head tail result : Tower.Tm n) :
     PathReduces.Measured level
       (.app (.app (.app (branch target function) head) tail) result)
@@ -261,7 +266,7 @@ def branch_beta_path (level : LevelExpr Nat)
     (branch_beta_path level target function head tail result).length = 3 := by
   exact (branch_beta_measured level target function head tail result).length_eq
 
-private def applyMap_beta_measured (level : LevelExpr Nat)
+def applyMap_beta_measured (level : LevelExpr Nat)
     (source target function xs : Tower.Tm n) :
     PathReduces.Measured level (applyMap source target function xs)
       (mapped source target function xs) 4 := by
@@ -316,7 +321,7 @@ def applyMap_beta_path (level : LevelExpr Nat)
     (applyMap_beta_path level source target function xs).length = 4 := by
   exact (applyMap_beta_measured level source target function xs).length_eq
 
-private def mapped_nil_measured (level : LevelExpr Nat)
+def mapped_nil_measured (level : LevelExpr Nat)
     (source target function : Tower.Tm n) :
     PathReduces.Measured level
       (mapped source target function (Intrinsic.nilApp source))
@@ -324,7 +329,7 @@ private def mapped_nil_measured (level : LevelExpr Nat)
   path := .cons ⟨.root (.declared ⟨.nil _ _ _ _⟩)⟩ (.refl _)
   length_eq := rfl
 
-private def mapped_cons_measured (level : LevelExpr Nat)
+def mapped_cons_measured (level : LevelExpr Nat)
     (source target function head tail : Tower.Tm n) :
     PathReduces.Measured level
       (mapped source target function (Intrinsic.consApp source head tail))
@@ -365,7 +370,7 @@ def mapped_cons_path (level : LevelExpr Nat)
   exact (mapped_cons_measured level source target function head tail).length_eq
 
 /-- The recursive native map path retains every declared iota and beta step. -/
-private def mapped_encode_measured (level : LevelExpr Nat)
+def mapped_encode_measured (level : LevelExpr Nat)
     (source target function : Tower.Tm n) :
     (xs : List (Tower.Tm n)) →
       PathReduces.Measured level
@@ -393,7 +398,7 @@ def mapped_encode_path (level : LevelExpr Nat)
       4 * xs.length + 1 := by
   exact (mapped_encode_measured level source target function xs).length_eq
 
-private def applyMap_encode_measured (level : LevelExpr Nat)
+def applyMap_encode_measured (level : LevelExpr Nat)
     (source target function : Tower.Tm n) (xs : List (Tower.Tm n)) :
     PathReduces.Measured level
       (applyMap source target function (encode source xs))
@@ -428,7 +433,7 @@ def encode_pointwise_path (level : LevelExpr Nat) (element : Tower.Tm n)
         ((encode_pointwise_path level element f g tail
           (fun x member => pointwise x (List.mem_cons_of_mem _ member))).appArg _)
 
-private def compose_beta_measured (level : LevelExpr Nat) (f g x : Tower.Tm n) :
+def compose_beta_measured (level : LevelExpr Nat) (f g x : Tower.Tm n) :
     PathReduces.Measured level (.app (compose f g) x)
       (.app f (.app g x)) 1 :=
   PathReduces.Measured.castEndpoints
@@ -447,7 +452,7 @@ def compose_beta_path (level : LevelExpr Nat) (f g x : Tower.Tm n) :
     (compose_beta_path level f g x).length = 1 := by
   exact (compose_beta_measured level f g x).length_eq
 
-private def encode_pointwise_measured (level : LevelExpr Nat)
+def encode_pointwise_measured (level : LevelExpr Nat)
     (element : Tower.Tm n) (f g : Tower.Tm n → Tower.Tm n) :
     (xs : List (Tower.Tm n)) →
     (∀ x ∈ xs, PathReduces.Measured level (f x) (g x) 1) →
@@ -467,7 +472,7 @@ private def encode_pointwise_measured (level : LevelExpr Nat)
 
 /-- The two map programs, their common constructor spine, and the exact cost
 of both retained executions. -/
-private def fusion_common_output_measured (level : LevelExpr Nat)
+def fusion_common_output_measured (level : LevelExpr Nat)
     (a b c f g : Tower.Tm n) (xs : List (Tower.Tm n)) :
     PathReduces.Measured level
         (applyMap b c f (applyMap a b g (encode a xs)))

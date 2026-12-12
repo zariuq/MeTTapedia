@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
 
 /-!
 # Origin-indexed candidates and explicit authority
@@ -10,6 +12,8 @@ the candidate's actual description and the caller to have permission for that
 key and complete firing. The base step's admission is always retained. Neither a successful lookup
 nor equality of descriptions grants permission by itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

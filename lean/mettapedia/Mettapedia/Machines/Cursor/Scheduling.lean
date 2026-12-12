@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.SnapshotBatch
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.SnapshotBatch
 
 /-!
 # Scheduling retained work without choosing an inference algorithm
@@ -19,6 +21,8 @@ request. The comparison keeps the entire indexed store and its cumulative
 charges. Physical ownership transfer, ambient thread state and source
 revalidation remain implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

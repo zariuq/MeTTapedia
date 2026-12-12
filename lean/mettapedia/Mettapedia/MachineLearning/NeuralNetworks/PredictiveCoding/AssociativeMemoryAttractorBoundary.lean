@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Topology.Sequences
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Sequences
+public import Mathlib.Tactic
 
 /-!
 # Predictive-coding associative memory: the attractor boundary
@@ -30,6 +32,8 @@ Local basins require a separately certified invariant region and local
 contraction.  No empirical storage capacity or image-retrieval result is
 inferred here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

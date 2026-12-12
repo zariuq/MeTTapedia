@@ -1,9 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEmptyArgumentCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEmptyArgumentCoverage
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEmptyArgumentCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+public import Mettapedia.Languages.OCaml.Machine
+public meta import Mettapedia.Languages.OCaml.Machine
+public import Mettapedia.Languages.OCaml.Syntax
+public meta import Mettapedia.Languages.OCaml.Syntax
 
 /-! Argument entry controls use the actual compiler and shared search.
 Source order, nullary constructors and invalid formation remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

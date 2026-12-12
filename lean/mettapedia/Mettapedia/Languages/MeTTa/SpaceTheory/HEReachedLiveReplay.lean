@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedTicketBook
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedTicketBook
 
 /-! A live-world name convention relates the actual reached cursor to
 the source focus and the exact publication trace. An extension fixes the
 current world, including parts not used by the active local read. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

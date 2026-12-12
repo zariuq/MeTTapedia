@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnAliasEntry
 
 /-!
 # Alias return is not entry-value stability
@@ -7,6 +9,9 @@ The actual source unifier can bind an open input and its returned alias
 together. This validates the current-read property while refuting the
 stronger unchanged-entry-read claim in the absence of groundness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

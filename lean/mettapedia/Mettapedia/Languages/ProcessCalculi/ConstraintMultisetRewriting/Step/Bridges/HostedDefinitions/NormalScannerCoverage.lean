@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerIsolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerGrounding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerIsolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerGrounding
 
 /-!
 # All live scanner alternatives have the actual native constructor's fields
@@ -11,6 +13,9 @@ constraint store, control shape and field dependencies are those of the
 actual call branch.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions.NormalScannerCoverage
@@ -21,6 +26,7 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation
 open SourceLanguage SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 variable {dev : Definitions.Development} (built : Compiled dev)
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Finite
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Finite
 
 /-!
 # Exact invariances of an identified factor readout
@@ -7,6 +9,8 @@ Permuting fixed likelihood factors preserves their evidence semantics.
 Admitting an event as a hard indicator is redundant whenever the current
 support entails it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

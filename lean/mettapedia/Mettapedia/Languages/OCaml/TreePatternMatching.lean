@@ -1,7 +1,11 @@
-import Mettapedia.Languages.OCaml.TreeValue
+module
+
+public import Mettapedia.Languages.OCaml.TreeValue
 
 /-! Pattern matching on tree values, before code allocation. Bindings retain
 source field order and clause selection stops at the first successful row. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,5 @@
+; HOL/HOL04_higher_orderScript.sml: Theorem pred_mono: !P Q. (!x. P x ==> Q x) ==> (!x. P x) ==> (!x. Q x)
+(given P predicate)
+(given Q predicate)
+(claim pred-mono (implies (forall x (implies (P x) (Q x))) (implies (forall x (P x)) (forall x (Q x))))
+  (intro hpq (intro hp (intro x (apply (apply hpq x) (apply hp x))))))

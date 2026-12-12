@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostCallRefinement
-import Mettapedia.GSLT.LanguageDef.DestinationPassingControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostCallRefinement
+public import Mettapedia.GSLT.LanguageDef.DestinationPassingControls
 
 /-!
 # Controls for host calls
@@ -28,6 +30,8 @@ with the destination in the host's store; the reference evaluator is
   `[Z, (S Z)]`; against the destination `(S $5)` the host collects `[(S Z)]`
   (`pairs_collect`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

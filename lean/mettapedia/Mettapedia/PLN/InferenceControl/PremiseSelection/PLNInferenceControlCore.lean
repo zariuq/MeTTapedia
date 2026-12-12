@@ -1,6 +1,8 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
-import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
 
 /-!
 # Chapter 13 Inference-Control Core (Composed Theorems)
@@ -15,6 +17,8 @@ the "inference control" spine:
 
 The goal is to expose these as reusable core guarantees, not only as tests/canaries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationReverse
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationReverse
 
 /-!
 # Reserving the work agenda for a resolution TEST
@@ -7,6 +9,9 @@ The base and the local equation chains are both counted at
 their original heads. Reservation charges occurrences, not
 distinct pairs. Both sources still exist on the capacity exit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

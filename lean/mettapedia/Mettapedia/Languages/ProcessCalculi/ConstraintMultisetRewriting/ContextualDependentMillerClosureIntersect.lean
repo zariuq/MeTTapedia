@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosure
 
 /-!
 # The stratified Miller class under the general intersection rule
@@ -9,6 +11,9 @@ equations, with the first equation dropped because the answer makes it valid (re
 keeps the stratified Miller class, by R116's intersection closure in the general setting
 (`stratifiedMiller_generalIntersect`, `stratifiedMiller_generalIntersectRule`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,13 @@
-import Mettapedia.Languages.Lean.Recursion.Derive
-import Mettapedia.Languages.Lean.Recursion.RecipeFuel
-import Mettapedia.Languages.Lean.Recursion.RelationFuel
+module
+
+public import Mettapedia.Languages.Lean.Recursion.Derive
+public import Mettapedia.Languages.Lean.Recursion.RecipeFuel
+public import Mettapedia.Languages.Lean.Recursion.RelationFuel
+public meta import Mettapedia.Languages.Lean.Recursion.Derive
+public meta import Mettapedia.Languages.Lean.Recursion.RecipeFuel
+public meta import Mettapedia.Languages.Lean.Recursion.RelationFuel
+
+public meta section
 
 /-!
 # Structural fuel derived from the source recursion implementation
@@ -51,16 +58,16 @@ partial def stateArguments (template value : Expr) : MetaM (Array Expr × Array 
     throwError "source state packing has alternative constructors: {constructor.induct}"
   let fields := template.getAppArgs.extract constructor.numParams template.getAppNumArgs
   unless fields.size == constructor.numFields do throwError "partial state constructor: {name}"
-  let mut variables := #[]
+  let mut stateVars := #[]
   let mut values := #[]
   for index in [:fields.size] do
     let (newVariables, newValues) ← stateArguments fields[index]!
       (.proj constructor.induct index value)
     for parameter in newVariables do
-      if variables.contains parameter then throwError "source state repeats an argument"
-    variables := variables ++ newVariables
+      if stateVars.contains parameter then throwError "source state repeats an argument"
+    stateVars := stateVars ++ newVariables
     values := values ++ newValues
-  return (variables, values)
+  return (stateVars, values)
 
 initialize
   registerGetEqnsFn fun name => do
@@ -235,8 +242,8 @@ def generate (source baseName : Name)
       (← mkLambdaFVars reading.parameters (← mkEqRefl zeroLeft))
     withLocalDeclD `fuel (mkConst ``Nat) fun k => do
       let previous ← withLocalDeclD `smaller reading.domain fun y => do
-        let (variables, values) ← stateArguments state y
-        let parameters := reading.parameters.map (·.replaceFVars variables values)
+        let (stateVars, values) ← stateArguments state y
+        let parameters := reading.parameters.map (·.replaceFVars stateVars values)
         let result := mkAppN curried (#[k] ++ parameters)
         let decrease := mkApp2 reading.relation y state
         withLocalDeclD `decrease decrease fun h => mkLambdaFVars #[y, h] result
@@ -347,3 +354,5 @@ syntax (name := deriveFuel) "derive_fuel_interface " ident " as " ident : comman
   | _ => throwUnsupportedSyntax
 
 end Mettapedia.Languages.Lean.Recursion.FuelDerive
+
+end

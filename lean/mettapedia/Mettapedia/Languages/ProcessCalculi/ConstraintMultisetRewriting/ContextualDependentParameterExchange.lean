@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentScope
 
 /-!
 # Exchanging independent rigid parameters
@@ -8,6 +10,8 @@ The result type and both terms are transported along the actual typed swap.
 Outer metavariables are fixed. The scoped equation has the same solutions
 before and after exchange, at every future outer substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

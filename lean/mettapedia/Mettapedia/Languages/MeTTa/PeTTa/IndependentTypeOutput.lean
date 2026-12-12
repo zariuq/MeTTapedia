@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.IndependentOutputUnification
-import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeFacts
-import Mathlib.Logic.Equiv.List
+module
+
+public import Mettapedia.Logic.LP.IndependentOutputUnification
+public import Mettapedia.Languages.MeTTa.PeTTa.IntrinsicTypeFacts
+public import Mathlib.Logic.Equiv.List
 
 /-!
 # Ordered intrinsic type queries and independent output variables
@@ -17,6 +19,8 @@ Depth is an operational approximation: `none` means unfinished computation,
 whereas `some []` means normal answerless completion. It is never treated as
 language failure or as permission to enter fallback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

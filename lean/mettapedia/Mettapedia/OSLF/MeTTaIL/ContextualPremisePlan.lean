@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

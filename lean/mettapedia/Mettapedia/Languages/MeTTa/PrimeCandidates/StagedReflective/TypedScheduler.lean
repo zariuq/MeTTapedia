@@ -15,10 +15,15 @@ closed host enumeration of strategies, and it does not claim that every Lean
 function is already expressible by candidate syntax.
 -/
 
-import Mettapedia.GSLT.Core.WeightedMuScheduler
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Machines.BranchLocalNeed.InferenceControl
-import Mettapedia.Logic.ModalMuCalculusEvaluationGame
+module
+
+public import Mettapedia.GSLT.Core.WeightedMuScheduler
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Machines.BranchLocalNeed.InferenceControl
+public import Mettapedia.Logic.ModalMuCalculusEvaluationGame
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 open Mettapedia.Machines.BranchLocalNeed

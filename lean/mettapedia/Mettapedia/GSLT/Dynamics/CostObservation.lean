@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.WorkSpanInformationLoss
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
+module
+
+public import Mettapedia.Algebra.WorkSpanInformationLoss
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
 
 /-!
 # Cost observations of lawful operational schedules
@@ -9,6 +11,9 @@ candidate's receipt-retaining schedules. Exact histories determine WorkSpan;
 its two certified chronological orders show that WorkSpan does not determine
 history. The model makes no native implementation or measurement claim.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.CostObservation
 

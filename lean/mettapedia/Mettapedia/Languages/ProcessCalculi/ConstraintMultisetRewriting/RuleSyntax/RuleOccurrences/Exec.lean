@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
 
 /-!
 # Rules that are taken when they fire, make rules, and are scheduled by a key
@@ -27,6 +29,8 @@ What is proved.
   the least key among the held ones (`Spaces.restrict`) admits the firing of `stage` and refuses the
   firing of `once` at a state where the unrestricted step admits both.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

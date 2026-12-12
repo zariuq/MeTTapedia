@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13RealRungOneStaticRows
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneStaticRows
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

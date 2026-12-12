@@ -1,11 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayContextSupport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayContextSupport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-! # Reusing accepted submissions in another telescope
 
 The variable occurrences of a checked term specify which ambient lookups
 must agree. The candidate telescope still undergoes its own formation check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

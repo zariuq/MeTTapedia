@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Fresh first-order openings in a state holding rule occurrences
@@ -10,6 +12,8 @@ captured arguments. Its finite bound licenses independently opened materializers
 and consumers even when caller unknowns remain unresolved. Private code terms
 are not mistaken for ambient unknowns merely because a rule is stored.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

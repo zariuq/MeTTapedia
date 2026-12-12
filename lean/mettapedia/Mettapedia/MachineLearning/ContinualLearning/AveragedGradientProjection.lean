@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
 
 /-!
 # Averaged episodic-gradient projection
@@ -17,6 +19,8 @@ condition needed to turn that first-order constraint into a genuine
 non-increase of replay loss.  An explicit stationary-point counterexample
 shows that the latter condition cannot be omitted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

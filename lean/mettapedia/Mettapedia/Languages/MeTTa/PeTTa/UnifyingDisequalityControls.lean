@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDisequality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDisequality
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,9 +16,9 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaCo
 open Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintPresentation (presentation)
 open GSLTBindingPatterns ListView Unifying
 
-private def x : Atom := .var "x"
-private def seven : Atom := .grounded (.int 7)
-private def eight : Atom := .grounded (.int 8)
+def x : Atom := .var "x"
+def seven : Atom := .grounded (.int 7)
+def eight : Atom := .grounded (.int 8)
 
 def apartSeven : Disequality.Frame atomAction :=
   ⟨[(x, seven)], by

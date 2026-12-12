@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBDefinitionUnificationSoundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBDefinitionUnificationSoundness
 
 /-!
 # Ordered evidence through actual binary proof runs
@@ -7,6 +9,9 @@ All command cases use the retained machine and the existing kernel evidence.
 Recorded hypotheses are authorized by the final source statement match;
 available declarations and definition bodies remain independently supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

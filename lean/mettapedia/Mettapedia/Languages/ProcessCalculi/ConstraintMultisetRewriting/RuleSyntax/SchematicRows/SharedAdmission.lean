@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Shared
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RelabelTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Shared
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RelabelTransport
 
 /-!
 # Exact admission and results on the shared-row image
@@ -8,6 +10,8 @@ No guard, occurrence, equation or opening is discarded by the embedding. The
 scope probe agrees with the original source scope; shared selections add no
 schema information. Region queries reduce to the original pattern observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

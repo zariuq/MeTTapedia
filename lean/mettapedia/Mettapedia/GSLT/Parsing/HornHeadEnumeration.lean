@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornUnification
+module
+
+public import Mettapedia.GSLT.Parsing.HornUnification
 
 /-!
 # Exhaustive Horn-rule head enumeration
@@ -14,6 +16,8 @@ This is head-enumeration correspondence.  Turning each match into a complete
 `SpecializationCertificate`, including side-premise certificates and category
 discovery, remains the subsequent compiler-reflection step.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornHeadEnumeration
 

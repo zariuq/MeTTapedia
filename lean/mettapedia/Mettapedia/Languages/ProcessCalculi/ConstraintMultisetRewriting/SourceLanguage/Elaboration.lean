@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.WellFormed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.WellFormed
 
 /-!
 # The surface: MeTTa text, declarations, and the elaborations that insert holding and running
@@ -30,6 +32,8 @@ past every code site of a name of the text it reads (`freshIndex`). So the arrow
 time never rename a name of the text they read (`ElaborationHygiene.reading_hygienic`); a reading that
 put them at the same sites at every run would (`ExampleCapture`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

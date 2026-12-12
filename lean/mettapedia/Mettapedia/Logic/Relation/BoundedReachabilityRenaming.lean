@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.BoundedReachability
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Logic.Relation.BoundedReachability
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Ordered list saturation under injective changes of names
@@ -8,6 +10,8 @@ The visits and the early length stop both commute with the same
 injective map. This preserves the order of the actual list
 realization, not just the reachable set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

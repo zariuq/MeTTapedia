@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitCanonicalSource
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPurseImage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitCanonicalSource
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPurseImage
 
 /-!
 # Readouts for the canonical split firing
@@ -10,6 +12,9 @@ split funding and an empty frame: one step spends both keys, and the successor, 
 kept, is observed as a readout of generated syntax. No generated rewrite is asserted for split
 funding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

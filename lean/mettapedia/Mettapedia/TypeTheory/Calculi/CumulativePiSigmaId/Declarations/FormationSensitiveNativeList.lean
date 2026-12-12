@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListCanonicalSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListCanonicalSemantics
 
 /-!
 # Formation-sensitive admission of existing canonical native List spines
@@ -11,6 +13,9 @@ it neither reconstructs different spine data nor casts raw typing into the
 refined relation. The conclusion concerns finite constructor images, not
 arbitrary inhabitants or the operational behavior of eliminators.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

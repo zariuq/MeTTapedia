@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyReceiptEquipment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyConversionPath
+module
+
+public import Mettapedia.GSLT.LanguageDef.MaximalCapabilityAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyReceiptEquipment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyConversionPath
 
 /-!
 # SemanticService admitted flow for authored native indexed-family computation
@@ -24,6 +26,9 @@ ill-typed occurrence cannot inhabit the admitted source fibre at all.
 
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeIndexedFamilyNIKAdmittedFlow`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

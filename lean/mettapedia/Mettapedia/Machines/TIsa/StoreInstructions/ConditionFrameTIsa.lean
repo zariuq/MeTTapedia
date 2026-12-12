@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrame
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrame
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
 
 /-! Installing or restoring a condition frame in SourceSyntax. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

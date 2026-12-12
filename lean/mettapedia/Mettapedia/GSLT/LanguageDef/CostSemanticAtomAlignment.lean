@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryCanonical
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalFreeRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryCanonical
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalFreeRenaming
 
 /-!
 # Finite semantic-atom alignment
@@ -14,6 +16,9 @@ This layer does not replace either occurrence inventory.  It only supplies the
 finite semantic joint through which root-changing normalization spans can
 compare evaluated meanings.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

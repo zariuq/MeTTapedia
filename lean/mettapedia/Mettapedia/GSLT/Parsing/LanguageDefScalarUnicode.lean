@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
 
 /-! Source derivations contain Unicode scalar values. In particular, turning
 their printed scalar sequence into a String cannot replace an invalid point
 by a different character. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

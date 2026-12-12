@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedMailboxOccurrence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OrderedMailboxOccurrence
 
 /-!
 # Controls for ordered-state mailbox firings
@@ -8,6 +10,8 @@ receives. The negative cases retain the source order obstruction, reject an
 incorrect residual, and distinguish a missing occurrence from a newly made
 occurrence containing the same queue value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Coherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Coherence
 
 /-!
 # Root computations in the consistency model
@@ -14,6 +16,8 @@ A root step of the object package is read in the model in one of two ways:
   equivalence of `holds c`; elsewhere every partial equivalence that relates
   each of them to itself relates them to each other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

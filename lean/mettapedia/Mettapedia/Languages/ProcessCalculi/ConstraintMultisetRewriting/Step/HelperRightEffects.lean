@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementBlocks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementBlocks
 
 /-! # Right-hand prepared effects and their native result correspondence -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

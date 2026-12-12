@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.Definitions
+module
+
+public import Mettapedia.Languages.OpenTheory.Definitions
 
 /-!
 # Positive and adversarial controls for OpenTheory definitions
@@ -7,6 +9,8 @@ These controls exercise the exact source-side definition gates.  They do not
 postulate a HOL axiom bundle and do not treat definitional output as a semantic
 conservativity proof.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory.DefinitionCanary
 

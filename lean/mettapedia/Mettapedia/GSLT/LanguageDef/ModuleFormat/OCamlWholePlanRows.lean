@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRows
 
 /-! A complete prepared O0 plan contains every authored generated row.
 Source declaration indexes and selected execution ordinals remain separate;
 the theorem uses the actual common admission completeness contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

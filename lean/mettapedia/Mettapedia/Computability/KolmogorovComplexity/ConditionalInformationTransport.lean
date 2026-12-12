@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveContainmentRepair
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveContainmentRepair
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
 
 /-!
 # Uniform conditional information transport
@@ -16,6 +18,8 @@ compression" (2020), doi:10.1016/j.ins.2020.08.035.
 The pair-swap and index-removal utilities retain their existing qualified
 names while acquiring one general, feature-independent source owner here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

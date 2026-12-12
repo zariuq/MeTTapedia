@@ -1,10 +1,12 @@
-import Mettapedia.Logic.Metaphysics.SiderNihilism
-import Mettapedia.Logic.Metaphysics.MonadicSecondOrder
-import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
-import Mettapedia.Logic.Metaphysics.DedekindCategoricity
-import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
-import Mettapedia.Logic.Metaphysics.UltrainfinitismLosTransfer
-import Mettapedia.Logic.Metaphysics.DialWeld
+module
+
+public import Mettapedia.Logic.Metaphysics.SiderNihilism
+public import Mettapedia.Logic.Metaphysics.MonadicSecondOrder
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
+public import Mettapedia.Logic.Metaphysics.DedekindCategoricity
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismLosTransfer
+public import Mettapedia.Logic.Metaphysics.DialWeld
 
 /-!
 # Metaphysics: formal philosophy in Mettapedia

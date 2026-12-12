@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPrimitiveCellIdentity
-import Mettapedia.TypeTheory.ContextualProductCellUniqueness
-import Mettapedia.TypeTheory.ContextualPredicateRefinementDisplayPreservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPrimitiveCellIdentity
+public import Mettapedia.TypeTheory.ContextualProductCellUniqueness
+public import Mettapedia.TypeTheory.ContextualPredicateRefinementDisplayPreservation
 
 /-!
 # Constructor propagation from local declaration readings
@@ -13,6 +15,9 @@ mapped monicity of refinement forgetting and assumption inclusion forces
 their complete context components. No equality at all generated contexts,
 families or predicates is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

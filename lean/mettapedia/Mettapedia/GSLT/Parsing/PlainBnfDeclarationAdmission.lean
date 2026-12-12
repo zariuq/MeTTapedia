@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfDefinitionIndexSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfDefinitionIndexSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredEnumeration
 
 /-!
 # Declaration admission from the executed indexed collector
@@ -16,6 +18,9 @@ codecs; it does not assert that arbitrary edited wire data has such an image.
 Only the declaration-uniqueness conjunct of semantic admission is established
 here, not whole validation, generated PeTTa, or native execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationAdmission
 

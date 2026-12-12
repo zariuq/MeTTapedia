@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86IfCapture
-import Mettapedia.Machines.TIsa.X86FailureHandler
-import Mettapedia.Machines.TIsa.X86AllowanceCall
+module
+
+public import Mettapedia.Machines.TIsa.X86IfCapture
+public import Mettapedia.Machines.TIsa.X86FailureHandler
+public import Mettapedia.Machines.TIsa.X86AllowanceCall
+
+@[expose] public section
 
 /-!
 # The actual t-ISA refusal branch through its public ABI
@@ -451,3 +455,5 @@ theorem wrong_completion_refused (other : OtherOpcodeHandlers) (extra : OtherTwo
 end Controls
 
 end Mettapedia.Machines.TIsa.X86RefusedCapture
+
+end

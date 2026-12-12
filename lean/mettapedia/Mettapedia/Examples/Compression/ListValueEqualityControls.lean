@@ -1,6 +1,10 @@
-import Mettapedia.Machines.Cursor.ListValueEquality
+module
+
+public import Mettapedia.Machines.Cursor.ListValueEquality
 
 /-! Representation and identity controls for equality inside data records. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -9,8 +13,8 @@ namespace Mettapedia.Examples.Compression.ListValueEqualityControls
 open Machines.Cursor.ListCells Machines.Cursor.ListCells.Tm
 open Machines.Cursor.ListValueEquality
 
-private def cellRecord : Tm := .expr [.sym 7, .cell (.sym 1) (.expr [.sym 2])]
-private def flatRecord : Tm := .expr [.sym 7, .expr [.sym 1, .sym 2]]
+def cellRecord : Tm := .expr [.sym 7, .cell (.sym 1) (.expr [.sym 2])]
+def flatRecord : Tm := .expr [.sym 7, .expr [.sym 1, .sym 2]]
 
 theorem nested_carrier_counterexample : rawEq cellRecord flatRecord = false ∧
     referenceEq cellRecord flatRecord = some true ∧ normalizedEq cellRecord flatRecord = true := by decide

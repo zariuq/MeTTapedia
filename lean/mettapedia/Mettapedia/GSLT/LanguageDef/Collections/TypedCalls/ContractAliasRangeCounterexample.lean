@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ContractBindingFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ContractBindingFacts
 
 /-!
 # A constructor-head alias invalidates a discharged polymorphic range
@@ -16,6 +18,8 @@ observable, even though retaining that protocol produces no answer.
 This is the theory control for the native discharged-range reproducer.
 It does not assert textual parsing or C compiler correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,6 +58,7 @@ theorem input_uninterpreted : Uninterp declarations input := by
 
 theorem eff_input : eff (info declarations input) =
     {⟨.app [.var ([0], none), .sym "Number"], []⟩} := by
+  unfold input
   rw [eff_tuple (Γ := declarations) (h := .var "shared") (es := [one]) trivial
     (ds := [⟨.var ([], none), []⟩, classDeriv "Number"])
     (.cons (by unfold eff; rw [info_var]; simp)
@@ -76,10 +81,10 @@ theorem eff_result : ∃ equations, eff (info declarations result) = {⟨.sym "T
       {⟨(Ty.sym "Tag").map DVar.own, ctorEqs 1 [.sym "Number"] [classDeriv "Number"]⟩} := by
     rw [show known = .symbol "Known" from rfl, info_symbol, declared,
       funTrees_arrow _ _ _ _ rfl, argument, Multiset.map_singleton,
-      Multiset.filter_singleton, if_pos satisfiable]
+      Multiset.filter_singleton, ite_eq_left satisfiable]
   refine ⟨ctorEqs 1 [.sym "Number"] [classDeriv "Number"], eff_single_cands ?_⟩
   rw [show result = .expression [known, one] from rfl, info_expression]
-  simp only [List.map_cons, List.map_nil, nodeInfo, tree, Multiset.card_singleton, one_ne_zero, if_false]
+  simp only [List.map_cons, List.map_nil, nodeInfo, tree, Multiset.card_singleton, one_ne_zero, ite_false]
   rfl
 
 open Classical in
@@ -100,16 +105,16 @@ theorem retained_result_guard_rejects (kind : Atom → String) :
   have firstGuard : guard (atGuard 0) [] ((Ty.var "a" : Ty String).map Sum.inl)
       (info declarations input) (kind input) = {store} := by
     rw [guard_of_getType _ _ _ _ _ (by
-        rw [Ty.map_var, getType_of_eff _ _ _ eff_input, if_pos initialSat]
+        rw [Ty.map_var, getType_of_eff _ _ _ eff_input, ite_eq_left initialSat]
         exact Multiset.singleton_ne_zero _),
-      Ty.map_var, getType_of_eff _ _ _ eff_input, if_pos initialSat]
+      Ty.map_var, getType_of_eff _ _ _ eff_input, ite_eq_left initialSat]
     rfl
   obtain ⟨equations, resultInfo⟩ := eff_result
   have lastGuard : guard (atGuard 2) store ((Ty.var "a" : Ty String).map Sum.inl)
       (info declarations result) (kind result) = 0 := by
     have noType : getType (atGuard 2) store (.var (.inl "a")) (info declarations result) = 0 := by
       unfold getType
-      rw [resultInfo, Multiset.map_singleton, Multiset.filter_singleton, if_neg]
+      rw [resultInfo, Multiset.map_singleton, Multiset.filter_singleton, ite_eq_right]
       · rfl
       · rintro ⟨solution, solves⟩
         rw [solves_append, solves_append] at solves
@@ -120,7 +125,7 @@ theorem retained_result_guard_rejects (kind : Atom → String) :
         have impossible := first.trans last.symm
         cases impossible
     unfold guard
-    rw [Ty.map_var, if_pos (by rw [noType]; rfl), Multiset.filter_singleton, if_neg]
+    rw [Ty.map_var, ite_eq_left (by rw [noType]; rfl), Multiset.filter_singleton, ite_eq_right]
     · rfl
     · rintro ⟨solution, solves⟩
       rw [solves_append] at solves
@@ -134,12 +139,12 @@ theorem retained_result_guard_rejects (kind : Atom → String) :
   dsimp only
   have active : demand (Ty.var "a" : Ty String) = .guarded := by decide
   have ignored : demand (Ty.sym "%Undefined%" : Ty String) ≠ .guarded := by decide
-  simp only [args, guards, active, if_true, firstGuard, Multiset.singleton_bind,
-    ignored, if_false, List.length_cons, List.length_nil, Nat.reduceAdd, actual_body_result]
+  simp only [args, guards, active, ite_true, firstGuard, Multiset.singleton_bind,
+    ignored, ite_false, List.length_cons, List.length_nil, Nat.reduceAdd]
   change ((body args).bind (resultGuard declarations kind 2 (.var "a") store)) = 0
   rw [actual_body_result, Multiset.singleton_bind]
   unfold resultGuard
-  rw [if_pos (by decide), lastGuard, Multiset.map_zero]
+  rw [ite_eq_left (by decide), lastGuard, Multiset.map_zero]
 
 def consumer : Expr := .letE (.var "result")
   (.call "alias-bind-u" [.const input, .const (.var "shared")]) (.const one)
@@ -153,7 +158,7 @@ def noCalls : Oracle := ⟨fun _ => 0, fun _ _ => 0⟩
 
 theorem consumed_after_discharge : Expr.eval (environment body) noCalls [] consumer = {one} := by
   simp only [consumer, Expr.eval, Expr.evalAll, Multiset.singleton_bind, Multiset.map_singleton,
-    environment, List.cons_append, List.nil_append]
+    environment]
   change (body args).bind (fun value => match Pat.matchUnder [] (.var "result") value with
     | some bindings => {one}
     | none => 0) = _
@@ -163,7 +168,7 @@ theorem consumed_after_discharge : Expr.eval (environment body) noCalls [] consu
 theorem consumed_with_protocol (kind : Atom → String) :
     Expr.eval (environment (chainCall declarations kind body row)) noCalls [] consumer = 0 := by
   simp only [consumer, Expr.eval, Expr.evalAll, Multiset.singleton_bind, Multiset.map_singleton,
-    environment, List.cons_append, List.nil_append]
+    environment]
   change (chainCall declarations kind body row args).bind (fun value =>
     match Pat.matchUnder [] (.var "result") value with
     | some bindings => {one}

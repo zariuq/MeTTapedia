@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceLambdaSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceLambdaSemantics
 
 /-!
 # Context morphisms for native trace semantics
@@ -13,6 +15,8 @@ actual Aczel-trace substitution laws.  This categorical spine is kept separate
 from the subsequent syntax attachment: equating whole dependent context
 records would hide transports through their projection fibres.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

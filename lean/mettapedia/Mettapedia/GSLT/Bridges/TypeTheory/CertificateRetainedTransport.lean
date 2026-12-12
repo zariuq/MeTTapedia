@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
 
 /-!
 # Native dependent transport of actual authored certificates
@@ -10,6 +12,9 @@ goal-and-ledger point and its open derivation. Equal-labeled assumptions
 remain distinct; direct observation of their goals cannot recover them.
 The original operational route is still computed from the retained proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

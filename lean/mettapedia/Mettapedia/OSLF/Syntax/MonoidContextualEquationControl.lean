@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ContextualEquationInstances
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
-import Mettapedia.OSLF.Syntax.EquationTransport
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualEquationInstances
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
+public import Mettapedia.OSLF.Syntax.EquationTransport
 
 /-!
 # The unit law as an ordinary equation and as a metavariable schema
@@ -10,6 +12,9 @@ ordinary-variable presentation proves the unit law for every open term.
 The metavariable schema generates it on both template parameters and
 ordinary free variables through the shared contextual instantiator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

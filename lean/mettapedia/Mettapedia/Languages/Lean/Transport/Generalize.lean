@@ -1,4 +1,6 @@
-import Lean
+module
+
+public import Lean
 
 /-!
 # The least general generalization of Lean terms
@@ -21,6 +23,8 @@ The variables are made in an order in which each one's type mentions only earlie
 lemma is the abstraction over them in that order.  The kernel judges the lemma; nothing here is
 trusted.
 -/
+
+@[expose] public section
 
 open Lean Meta
 

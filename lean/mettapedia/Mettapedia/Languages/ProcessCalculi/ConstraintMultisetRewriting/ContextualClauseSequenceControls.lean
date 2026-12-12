@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequenceComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequenceComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerControls
 
 /-!
 # A finite authored program computes, reuses and returns an answer
@@ -9,6 +11,9 @@ first computes a key through a stored function; the second reads its
 published schema twice and returns the retained answer. The source and
 actual native histories preserve the exact physical selection trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

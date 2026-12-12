@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
 
 /-!
 # Alignment certificate for canonical rho occurrences
@@ -9,6 +11,9 @@ that position.  This module packages the existing rho availability dichotomy
 with the ancestry token so downstream frame proofs do not reconstruct it from
 an erased occurrence zipper.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -137,7 +142,7 @@ theorem RhoCanonicalInventoryOccurrenceAlignmentCertificate.sourceAvailabilities
     · exact Or.inr (Or.inr rightSealed.1)
   · exact Or.inr (Or.inl leftSealed.1)
 
-private def alignmentAvailabilityCanary (source : CIGSLT)
+def alignmentAvailabilityCanary (source : CIGSLT)
     (available : List TypeExpr) : CostStaticPlanDecoration source :=
   .mk [] [] available .hole (.fvar "target") (.base "Canary") []
     (.fvar "source")

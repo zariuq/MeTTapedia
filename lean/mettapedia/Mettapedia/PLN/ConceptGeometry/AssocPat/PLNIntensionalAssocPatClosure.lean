@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Core.PLNCanonicalAPI
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+module
+
+public import Mettapedia.PLN.Core.PLNCanonicalAPI
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
 
 /-!
 # Chapter-12 ASSOC+PAT Closure
@@ -22,6 +24,9 @@ This module adds theorem-level closure for mixed ASSOC+PAT inheritance channels:
   Journal of Symbolic Logic 15(2):81–91, 1950.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Core.PLNCanonicalAPI
 
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -38,7 +43,7 @@ open Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
 
 universe u v w
 
-private abbrev MixedThresholdSem
+abbrev MixedThresholdSem
     {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
     (i : WMIntervalSemantics) (R : Pattern → Pattern → Prop)
     (ctx : WorldModelITVHypercube.CtxOfInterval i)
@@ -52,7 +57,7 @@ private abbrev MixedThresholdSem
       (patternInheritanceQueryOfAtom_mixed enc))
     (.atom a0) p
 
-private abbrev ModelCombinedEvidence
+abbrev ModelCombinedEvidence
     {State Query : Type} [EvidenceType State] [BinaryWorldModel State Query]
     (enc : InheritanceQueryBuilder Pattern Query)
     (model : InheritanceQueryBuilder.AssocPatSemanticModel

@@ -1,0 +1,4 @@
+(logic pred_mono ((P Predicate) (Q Predicate))
+  (implies (forall x (implies (P x) (Q x))) (implies (forall x (P x)) (forall x (Q x))))
+  (intro hpq (intro hp (intro x (apply (apply hpq x) (apply hp x))))))
+(choice select_intro P x)

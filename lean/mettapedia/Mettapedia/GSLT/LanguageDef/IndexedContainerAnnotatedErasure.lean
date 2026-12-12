@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedSyntax
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedSyntax
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
 
 /-!
 # Exact erasure of annotated indexed-container generation
@@ -9,6 +11,8 @@ whole generated constructor and dependent method. Every source field and
 queued IH retains its original order, including complete registered bundles.
 The annotated mathematical owner remains independent of this integration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

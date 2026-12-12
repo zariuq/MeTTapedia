@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentInterpretation
 
 /-!
 # Binding represented values in the original guarded source context
@@ -8,6 +10,9 @@ be a native expression in a context of another size. The actual membership
 proof extends the guard assignment, so a retained source continuation can
 use that value without inventing target DTT syntax or a source substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,25 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNTT
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNTT
+import all Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNTT
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+@[expose] public section
 
 /-!
 # Load-bearing mutations for the FOF Skolemization NTT
@@ -201,8 +222,8 @@ private theorem every_mutated_rewrite_valid (rewrite : RewriteRule)
 set_option maxHeartbeats 1600000 in
 theorem mutatedLanguage_validate : mutatedLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  exact every_mutated_rewrite_valid
+  case hrewriteValid => exact every_mutated_rewrite_valid
+  all_goals decide +kernel
 
 def mutatedSource : ValidatedLanguageDef :=
   ⟨mutatedLanguage, mutatedLanguage_validate⟩
@@ -241,8 +262,8 @@ private theorem every_deleted_rewrite_valid (rewrite : RewriteRule)
 set_option maxHeartbeats 1600000 in
 theorem deletedLanguage_validate : deletedLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  exact every_deleted_rewrite_valid
+  case hrewriteValid => exact every_deleted_rewrite_valid
+  all_goals decide +kernel
 
 /-- Presentation-only control: changing the source language label leaves all
 declarations and operational rows untouched. -/
@@ -258,12 +279,13 @@ private theorem presentationRenamed_validateRewrite_eq_original
 theorem presentationRenamedLanguage_validate :
     presentationRenamedLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  intro rewrite membership
-  rw [presentationRenamed_validateRewrite_eq_original]
-  apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
-    language language_validate
-  exact membership
+  case hrewriteValid =>
+    intro rewrite membership
+    rw [presentationRenamed_validateRewrite_eq_original]
+    apply LanguageDef.validateRewrite_eq_nil_of_validate_eq_nil
+      language language_validate
+    exact membership
+  all_goals decide +kernel
 
 def presentationRenamedSource : ValidatedLanguageDef :=
   ⟨presentationRenamedLanguage, presentationRenamedLanguage_validate⟩
@@ -304,20 +326,20 @@ theorem presentation_rename_preserves_step :
       [originalVerumResult] := by
   decide +kernel
 
-private abbrev originalIndex : Fin Original.source.language.rewrites.length :=
+abbrev originalIndex : Fin Original.source.language.rewrites.length :=
   ⟨15, by decide⟩
 
-private abbrev mutatedIndex : Fin mutatedSource.language.rewrites.length :=
+abbrev mutatedIndex : Fin mutatedSource.language.rewrites.length :=
   ⟨15, by decide⟩
 
-private abbrev presentationRenamedIndex :
+abbrev presentationRenamedIndex :
     Fin presentationRenamedSource.language.rewrites.length :=
   ⟨15, by decide⟩
 
-private def mutatedRootType : TypeExpr :=
+def mutatedRootType : TypeExpr :=
   .base "TptpFofSkolemize:MatrixResult"
 
-private theorem mutatedRootLeftTyped :
+theorem mutatedRootLeftTyped :
     HasType mutatedSource.language
       (FreeTypeContext.ofList
         (mutatedSource.language.rewrites.get mutatedIndex).typeContext) []
@@ -326,7 +348,7 @@ private theorem mutatedRootLeftTyped :
   apply checkHasType_sound
   decide +kernel
 
-private theorem mutatedRootRightTyped :
+theorem mutatedRootRightTyped :
     HasType mutatedSource.language
       (FreeTypeContext.ofList
         (mutatedSource.language.rewrites.get mutatedIndex).typeContext) []
@@ -335,12 +357,12 @@ private theorem mutatedRootRightTyped :
   apply checkHasType_sound
   decide +kernel
 
-private theorem mutatedRootSourceIsObject :
+theorem mutatedRootSourceIsObject :
     isObjectPattern
       (mutatedSource.language.rewrites.get mutatedIndex).left = true := by
   decide +kernel
 
-private def mutatedRootTyping : DisplayedRewriteTyping mutatedSource where
+def mutatedRootTyping : DisplayedRewriteTyping mutatedSource where
   site := DisplayedRewriteSite.root mutatedSource.language mutatedIndex
   rewriteType := mutatedRootType
   focusBoundPrefix := []
@@ -350,7 +372,7 @@ private def mutatedRootTyping : DisplayedRewriteTyping mutatedSource where
   sourceIsObject := mutatedRootSourceIsObject
   focusTyped := mutatedRootLeftTyped
 
-private theorem presentationRenamedRootLeftTyped :
+theorem presentationRenamedRootLeftTyped :
     HasType presentationRenamedSource.language
       (FreeTypeContext.ofList
         (presentationRenamedSource.language.rewrites.get
@@ -361,7 +383,7 @@ private theorem presentationRenamedRootLeftTyped :
   apply checkHasType_sound
   decide +kernel
 
-private theorem presentationRenamedRootRightTyped :
+theorem presentationRenamedRootRightTyped :
     HasType presentationRenamedSource.language
       (FreeTypeContext.ofList
         (presentationRenamedSource.language.rewrites.get
@@ -372,13 +394,13 @@ private theorem presentationRenamedRootRightTyped :
   apply checkHasType_sound
   decide +kernel
 
-private theorem presentationRenamedRootSourceIsObject :
+theorem presentationRenamedRootSourceIsObject :
     isObjectPattern
       (presentationRenamedSource.language.rewrites.get
         presentationRenamedIndex).left = true := by
   decide +kernel
 
-private def presentationRenamedRootTyping :
+def presentationRenamedRootTyping :
     DisplayedRewriteTyping presentationRenamedSource where
   site := DisplayedRewriteSite.root presentationRenamedSource.language
     presentationRenamedIndex
@@ -390,7 +412,7 @@ private def presentationRenamedRootTyping :
   sourceIsObject := presentationRenamedRootSourceIsObject
   focusTyped := presentationRenamedRootLeftTyped
 
-private theorem mutatedRootTyping_grounded :
+theorem mutatedRootTyping_grounded :
     SelectedNativeTypeFoundation.CarrierGrounded mutatedRootTyping := by
   intro object objectMembership name nameMembership
   simp [SelectedNativeTypeFoundation.requiredCarrierRoots,
@@ -400,13 +422,12 @@ private theorem mutatedRootTyping_grounded :
     DisplayedContextProfile.externalFreeFvarNames,
     mutatedRootTyping, mutatedRootType,
     DisplayedRewriteSite.root] at objectMembership
-  rcases objectMembership with rfl | rfl
-  all_goals
-    simp [TypeExpr.baseNames] at nameMembership
-    subst name
-    decide
+  obtain rfl := objectMembership
+  simp [TypeExpr.baseNames] at nameMembership
+  subst name
+  decide
 
-private theorem presentationRenamedRootTyping_grounded :
+theorem presentationRenamedRootTyping_grounded :
     SelectedNativeTypeFoundation.CarrierGrounded
       presentationRenamedRootTyping := by
   intro object objectMembership name nameMembership
@@ -417,35 +438,34 @@ private theorem presentationRenamedRootTyping_grounded :
     DisplayedContextProfile.externalFreeFvarNames,
     presentationRenamedRootTyping, mutatedRootType,
     DisplayedRewriteSite.root] at objectMembership
-  rcases objectMembership with rfl | rfl
-  all_goals
-    simp [TypeExpr.baseNames] at nameMembership
-    subst name
-    decide
+  obtain rfl := objectMembership
+  simp [TypeExpr.baseNames] at nameMembership
+  subst name
+  decide
 
-private def originalDemand : SelectedNativeTypeDemand Original.source :=
+def originalDemand : SelectedNativeTypeDemand Original.source :=
   ⟨[ProfiledRewriteOccurrence.constant
     (Original.rootTyping originalIndex)
     (Original.rootTyping_grounded originalIndex) .star]⟩
 
-private def mutatedDemand : SelectedNativeTypeDemand mutatedSource :=
+def mutatedDemand : SelectedNativeTypeDemand mutatedSource :=
   ⟨[ProfiledRewriteOccurrence.constant mutatedRootTyping
     mutatedRootTyping_grounded .star]⟩
 
-private def presentationRenamedDemand :
+def presentationRenamedDemand :
     SelectedNativeTypeDemand presentationRenamedSource :=
   ⟨[ProfiledRewriteOccurrence.constant presentationRenamedRootTyping
     presentationRenamedRootTyping_grounded .star]⟩
 
-private abbrev originalSlot :
+abbrev originalSlot :
     SelectedNativeTypeContextualCalculus.Occurrence originalDemand :=
   ⟨0, by simp [originalDemand]⟩
 
-private abbrev mutatedSlot :
+abbrev mutatedSlot :
     SelectedNativeTypeContextualCalculus.Occurrence mutatedDemand :=
   ⟨0, by simp [mutatedDemand]⟩
 
-private abbrev presentationRenamedSlot :
+abbrev presentationRenamedSlot :
     SelectedNativeTypeContextualCalculus.Occurrence
       presentationRenamedDemand :=
   ⟨0, by simp [presentationRenamedDemand]⟩
@@ -582,3 +602,5 @@ theorem presentation_rename_preserves_generated_introduction :
 #print axioms presentation_rename_preserves_generated_introduction
 
 end Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNTTMutations
+
+end

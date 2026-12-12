@@ -1,0 +1,10 @@
+; Nonzero coordinates denote offsets of the two independently quantified levels.
+(rule order3 (read (rank3 $u $a $b $c) (rank3 $w $d $e $f))
+ (check (<= $a $d) (<= $b $e) (<= $c $f)) (make (level3-le $u $w)))
+(rule maximum3 (read (number3 $a) (number3 $b)) (check (<= $a $b))
+ (make (maximum3 $a $b $b) (maximum3 $b $a $b)))
+(rule product3 (read (rank3 $u $a $b $c) (rank3 $v $d $e $f) (rank3 $w $g $h $i)
+ (maximum3 $a $d $g) (maximum3 $b $e $h) (maximum3 $c $f $i))
+ (make (lf-product $u $v $w)))
+(rule cumulative3 (read (raise-sort $s $k $q $u $v) (lf-has $s $q $t $u) (level3-le $u $v))
+ (make (lf-has $s $k $t $v)))

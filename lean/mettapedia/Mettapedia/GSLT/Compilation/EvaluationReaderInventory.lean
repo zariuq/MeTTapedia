@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
-import Mettapedia.Data.List.ExceptMapM
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public import Mettapedia.Data.List.ExceptMapM
 
 /-! # What sort inference and binding installation preserve
 
@@ -9,6 +11,9 @@ In that case a successful ordinary inference and installation changes only
 rule type contexts. The order and all operational fields survive, including
 the declaration itself. This result is independent of the installed evaluator.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax

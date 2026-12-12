@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # Laws that do not depend on the parameters
@@ -29,6 +31,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLan
   (`runs_union_comm`, for programs that read text the same way) and is associative (`union_assoc`).
   The alternatives an `apply` makes form a multiset, so this too holds by the representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

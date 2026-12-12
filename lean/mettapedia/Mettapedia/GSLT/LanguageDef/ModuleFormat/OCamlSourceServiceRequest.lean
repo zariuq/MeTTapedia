@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
 
 /-! Source-meaningful requests handled by the three existing controller
 services. Failure requests carry the actual failed source pattern; ordinary
 primitive faults remain results, distinct from malformed IR arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

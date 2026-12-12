@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
-import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
 
 /-!
 # Binding clones of generalized elements
@@ -7,6 +9,8 @@ import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
 Natural families over a stage are represented by the selected function
 objects. Their operators, substitution and restaging precede equation soundness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

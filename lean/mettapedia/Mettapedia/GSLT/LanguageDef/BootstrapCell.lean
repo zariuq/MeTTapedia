@@ -1,14 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCalculus
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.CheckingWeakness
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReflexiveLayer
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCoreHOL
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.BootHost
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayPresentation
-import Mettapedia.Logic.HOL.ReplayCore
-import Mettapedia.Logic.HOL.ReplayCoreDefined
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCoreDefinedHOL
-import Mettapedia.Logic.Diagonal.Provability
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCalculus
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.CheckingWeakness
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReflexiveLayer
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCoreHOL
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.BootHost
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayPresentation
+public import Mettapedia.Logic.HOL.ReplayCore
+public import Mettapedia.Logic.HOL.ReplayCoreDefined
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCoreDefinedHOL
+public import Mettapedia.Logic.Diagonal.Provability
 
 /-!
 # The bootstrap cell: SemanticService's replay presented, checked, and levelled
@@ -69,3 +71,5 @@ import Mettapedia.Logic.Diagonal.Provability
   diagonal step, the stratified escape through a model one level up, and
   controls.
 -/
+
+@[expose] public section

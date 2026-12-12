@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRAtomMatching
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRFiringReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRAtomMatching
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRFiringReading
 
 /-! Retained positive query evidence names the exact immutable provider row
 and reconstructs its fact in the final shared assignment. This is the body
 counterpart of the compiled-head readback. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedMatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedMatcher
 
 /-!
 # Nested calls on the step: the frame-stack machine compiled into schemas
@@ -20,6 +22,8 @@ So, through `kruns_unload`, every translated run is a run of the reference seman
 contexts. The administrative firings bind only their own fresh variables (`matcher_fixes`), so they
 never touch the caller's rows; only answering a call binds the caller's variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

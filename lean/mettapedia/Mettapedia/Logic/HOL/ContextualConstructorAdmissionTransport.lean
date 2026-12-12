@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ContextualConstructorAdmission
+module
+
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmission
 
 /-!
 # Typed transport and shape extraction for constructor admission
@@ -7,6 +9,9 @@ Substitution acts on the actual admission program. Its retained beta proof
 recovers the original shape at arbitrary target-context arguments, keeping
 the supplied admission proof and all of its hypothesis occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

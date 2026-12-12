@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Quotient coherence for generated OSLF
@@ -10,6 +12,8 @@ modalities compute exactly like the corresponding modalities on semantic
 equation classes. The quotient objects below are comparison instruments, not
 a second synthesis path.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 

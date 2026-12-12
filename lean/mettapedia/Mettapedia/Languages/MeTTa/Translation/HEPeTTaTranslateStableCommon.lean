@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommonHelpers
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaValidatedFragment
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommonHelpers
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaValidatedFragment
 
 /-!
 # Stable-Common Fixed-Point Theorems
@@ -9,6 +11,9 @@ Fixed-point, shared-fragment, and first-order `foldall` theorems extracted from
 `HEPeTTaTranslate.lean` so they can be checked separately under tighter
 resource limits.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

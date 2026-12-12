@@ -1,7 +1,11 @@
-import Mettapedia.Coalgebra.InitialFinal.Recursive
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Logic.Views
-import Mathlib.Data.QPF.Univariate.Basic
+module
+
+public import Mettapedia.Coalgebra.InitialFinal.Recursive
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Logic.Views
+public import Mathlib.Data.QPF.Univariate.Basic
+
+@[expose] public section
 
 /-
 Compare type arguments of metavariables, and implicit arguments of rewrites, at

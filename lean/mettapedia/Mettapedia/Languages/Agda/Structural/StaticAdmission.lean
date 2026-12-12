@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.StaticTypedSubstitution
-import Mettapedia.GSLT.Core.ContextualAdmissionMorphism
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticTypedSubstitution
+public import Mettapedia.GSLT.Core.ContextualAdmissionMorphism
 
 /-!
 # Formed contexts and typed substitutions from actual static derivations
@@ -10,6 +12,9 @@ derivations. The category laws concern supported raw substitutions. Derivation
 trees remain available in their original fibres and are not equated by those
 laws. No conversion quotient, initiality, normalization, or checker is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

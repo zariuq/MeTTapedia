@@ -1,7 +1,55 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Narrow
+module
 
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Narrow
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Narrow
+import all Mathlib.Data.List.Dedup
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ParallelBag
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Split
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.LanguageDef.EquationInvariant
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.Data.List.CachedMergeSort
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
 /-!
 # The canonical form with replication
 
@@ -21,6 +69,9 @@ Normalizing a block reads only smaller blocks, so three times the size settles i
 
 The controls at the end separate `!(νx)P` from `(νx)!P` and finitely many copies from a replication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

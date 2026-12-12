@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public meta import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Compiled moves of the Lean, MeTTa and Megalodon translation modules
 
@@ -7,6 +13,9 @@ Supply the module's own constructor labels, compile the declaration-list
 or term sort, and query the emitted clauses. Each successful case uses a rewrite
 with a recursive step premise.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.StaticBridgeExecution
 
@@ -16,13 +25,13 @@ open LanguageDef.ModuleSource
 open StaticInterface.Controls
 open PrefixVerdicts (Verdict)
 
-private def fired (lib : ModuleProgram.Library) (m : ModuleData) (sort : String)
+def fired (lib : ModuleProgram.Library) (m : ModuleData) (sort : String)
     (source target : Pattern) (policy : ApplicationPolicy := .staticInclusion) : Option (Nat × Verdict) := do
   let e ← (ModuleProgram.read lib m policy).toOption
   let out ← (e.compileAt (.base sort) (e.language.terms.map (·.label))).toOption
   return (out.clauses.length,out.askMove RelationEnv.empty [] source target 64)
 
-private def c (label : String) : Pattern := .apply label []
+def c (label : String) : Pattern := .apply label []
 
 /-- A one-element Lean declaration list containing an empty datatype.
 The translation looks up its name, translates its empty constructor list,

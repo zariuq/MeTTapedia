@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedMemory
 
 /-!
 # Native enumeration through an arbitrary chain of premises
@@ -8,6 +10,9 @@ postings depth first. At each witnessed leaf the native
 state holds that branch's own use cells and equation
 prefix. Failed branches return without emitting a leaf.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4500000

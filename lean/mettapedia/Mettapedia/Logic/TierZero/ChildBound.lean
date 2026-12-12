@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Kernel
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
 
 /-!
 # Kernel version 2: a proof node is a rule and its children
@@ -25,6 +27,8 @@ Results:
 * `checkCB_iff_derivable`: version-2 accepted proofs exist exactly for derivable judgments, so
   `check_sound` and `check_complete` of `TierZero.Kernel` carry over.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

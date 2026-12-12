@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationKeeps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationKeeps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
 
 /-!
 # The laws of a calculus with replication, by shape
@@ -10,6 +12,9 @@ extrusion both ways, an empty named multiset, the five laws of replication (a ra
 and the laws of the bag. Each shape keeps the object reading's canonical block (`LawShape.keeps`), and a substitution
 of terms that are no abstractions keeps each shape (`LawShape.substituted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

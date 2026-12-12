@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadouts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Canonical
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadouts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Canonical
 
 /-!
 # Multiplicities, trace classes and partial-order reduction
@@ -40,6 +42,8 @@ residuals. The one-frame transport restricts to every program (`Race.programTran
 moves and residuates firings as themselves. The control with differing raw multiplicities is in
 `RaceReadoutsTracesControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.Basic
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.GraphTheory.Basic
+public import Mathlib.Logic.Relation
 
 /-!
 # Parallel Reduction for Lambda Calculus
@@ -31,6 +33,8 @@ The diamond property proof uses "complete development":
 - Metatheory Framework: https://github.com/arthuraa/metatheory
 - Barendregt, "The Lambda Calculus", Chapter 3
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

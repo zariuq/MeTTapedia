@@ -1,4 +1,12 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+public meta import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+public meta import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-! # The free category of admitted events
 
@@ -7,6 +9,8 @@ The quiver retains complete candidates, rather than just their endpoints or
 observable labels. Its path category has the universal property for arbitrary
 target categories. No scheduler or trace quotient is part of this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

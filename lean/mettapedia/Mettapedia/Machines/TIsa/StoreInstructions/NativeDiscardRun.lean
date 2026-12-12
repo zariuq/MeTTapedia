@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaDispatch
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
 
 /-!
 # The native solver loop through its discard prefix
@@ -9,6 +11,9 @@ many discard transitions run without copying the agenda or changing
 its memory. A non-discard action is entered with its operands and
 remaining root, rather than skipped or mistaken for an empty agenda.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,7 +140,7 @@ theorem exhausts_if_all_discard (terms : PackedTerms.Arena) (pending : PackedWor
 
 namespace Examples
 
-private def terms : PackedTerms.Arena :=
+def terms : PackedTerms.Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 1⟩, 0, 0⟩, ⟨⟨1, 2⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩], #[0]⟩
 
 theorem every_equal_occurrence_is_popped :

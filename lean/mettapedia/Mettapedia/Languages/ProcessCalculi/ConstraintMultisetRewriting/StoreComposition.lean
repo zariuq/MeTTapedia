@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Parallel composition as the union of a store
@@ -20,6 +22,8 @@ which only lift a step of one component and never use the congruence
 (`LocalStep`), are sound for the store (`localStep_heat`) but miss a reaction
 whose reactants sit in different components (`local_misses_joint`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

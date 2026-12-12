@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalFunctionParameters
-import Mettapedia.TypeTheory.DisplayedPresheafSigma
+module
+
+public import Mettapedia.TypeTheory.NativeLocalFunctionParameters
+public import Mettapedia.TypeTheory.DisplayedPresheafSigma
 
 /-!
 # Dependent formers over native local family presentations
@@ -10,6 +12,9 @@ codomain name determines the context's map into that space. Native products
 and sums are then formed once over the parameter space and pulled back along
 the supplied name. Substitution retains the parameter families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

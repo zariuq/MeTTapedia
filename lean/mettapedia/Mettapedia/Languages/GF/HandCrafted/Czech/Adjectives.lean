@@ -15,9 +15,12 @@ Ported from: gf-rgl/src/czech/ResCze.gf (lines 426-547)
 4. **matcinAdjForms** (matčin) - Feminine possessive (-in)
 5. **invarAdjForms** - Invariable (all forms identical)
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
-import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
 

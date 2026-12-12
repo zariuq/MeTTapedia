@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees
 
 /-!
 # Complete resolution of statically admitted authored work
@@ -9,6 +11,9 @@ actual continuation branches. Child searches use every earlier authored
 declaration and retain the full typed local context. Tree uniqueness then
 establishes resolution of the ordinary executor for arbitrary admitted inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -150,7 +155,7 @@ def resolvedEvaluate (environment : Environment) (language : checkLanguage envir
               simp only [checkGoalReady, typeFound, unavailable, Option.isSome_some,
                 Option.isSome_none, Bool.true_and, Bool.false_eq_true] at ready
             · rename_i type typeFound actualSource interpreted
-              have sorted := step_source_typed facts zero supported typeFound interpreted
+              have sorted := step_source_typed facts supported typeFound interpreted
               refine .cons (resolvedEvaluate environment language services outer
                 (.steps context.bound type actualSource context.ruleIndex)
                 (.steps sorted stratum) _ ?_) (.nil _ _)
@@ -165,7 +170,7 @@ def resolvedEvaluate (environment : Environment) (language : checkLanguage envir
             have ready := premise_ready facts.typed zero facts.represented supported
             simp only [checkGoalReady, unavailable, Option.isSome_none, Bool.false_eq_true] at ready
           · rename_i actualSource interpreted
-            have sorted := scoped_source_typed facts zero supported interpreted
+            have sorted := scoped_source_typed facts supported interpreted
             refine .cons (resolvedEvaluate environment language services outer
               (.steps (step.binders ++ context.bound) step.resultType actualSource context.ruleIndex)
               (.steps sorted stratum) _ ?_) (.nil _ _)
@@ -262,7 +267,7 @@ decreasing_by
   all_goals dsimp only [Goal.rank, premiseWorkWeight, Context.next, Context.quantified]
   all_goals simp only [Prod.lex_def]
   all_goals simp
-  all_goals omega
+  omega
 
 theorem finish_resolved {environment : Environment} {goal : Goal}
     (language : checkLanguage environment = true)

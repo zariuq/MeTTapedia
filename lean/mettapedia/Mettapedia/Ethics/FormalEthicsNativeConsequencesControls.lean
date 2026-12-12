@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.FormalEthicsNativeConsequences
-import Mettapedia.Languages.SUMO.Native.SourceTheory
+module
+
+public import Mettapedia.Ethics.FormalEthicsNativeConsequences
+public import Mettapedia.Languages.SUMO.Native.SourceTheory
 
 /-!
 # Executable source-to-checker canaries for Formal Ethics
@@ -14,25 +16,29 @@ Formerly `Mettapedia.Ethics.FormalEthicsNativeNIKCanary`, part of the native inf
 The namespace was `Mettapedia.Ethics.FormalEthicsNativeNIKCanary`; it is now `Mettapedia.Ethics.FormalEthicsNativeConsequencesControls`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Ethics.FormalEthicsNativeConsequencesControls
 
 open Mettapedia.Ethics.FormalEthicsNativeConsequences
 open Mettapedia.Languages.SUMO.Native
 
-private def sourceTheory : SourceTheory.Theory :=
+protected def sourceTheory : SourceTheory.Theory :=
   SourceTheory.assemble
     [ { sourceId := "SUMO class inheritance"
         text := inheritanceSource }
     , { sourceId := "Formal Ethics KDT hierarchy"
         text := formalEthicsSource } ]
+open Mettapedia.Ethics.FormalEthicsNativeConsequencesControls (sourceTheory)
 
-private def domainSource : String :=
+protected def domainSource : String :=
   "(domain instance 1 Entity)\n" ++
   "(domain instance 2 Class)\n" ++
   "(domain subclass 1 Class)\n" ++
   "(domain subclass 2 Class)\n"
+open Mettapedia.Ethics.FormalEthicsNativeConsequencesControls (domainSource)
 
-private def guardedSourceTheory : SourceTheory.Theory :=
+protected def guardedSourceTheory : SourceTheory.Theory :=
   SourceTheory.assemble
     [ { sourceId := "SUMO core domain declarations"
         text := domainSource }
@@ -40,8 +46,9 @@ private def guardedSourceTheory : SourceTheory.Theory :=
         text := inheritanceSource }
     , { sourceId := "Formal Ethics KDT hierarchy"
         text := formalEthicsSource } ]
+open Mettapedia.Ethics.FormalEthicsNativeConsequencesControls (guardedSourceTheory)
 
-private def checks : List (String × Bool) :=
+protected def checks : List (String × Bool) :=
   [ ("source slice has no assembly issue", sourceTheory.clean)
   , ("source slice contains five formulas", sourceTheory.assumptions.length == 5)
   , ("source elaboration exactly matches native assumptions",
@@ -68,6 +75,7 @@ private def checks : List (String × Bool) :=
   , ("signature-aware SemanticService rejects an unrelated guarded conclusion",
       !SignatureInference.checker.check guardedUnrelatedVirtueClaim
         guardedKdtEthicalCertificate) ]
+open Mettapedia.Ethics.FormalEthicsNativeConsequencesControls (checks)
 
 def run : IO UInt32 := do
   let mut failed := 0

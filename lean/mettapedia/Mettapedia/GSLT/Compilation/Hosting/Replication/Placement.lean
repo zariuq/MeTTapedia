@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Correspondence
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Correspondence
 
 /-!
 # Replication as read occurrences: π with replication on the ledger store
@@ -17,6 +19,9 @@ as π with restriction is (`Restriction.store`), with one more rule.
   reductions of the process read back. A replicated atom is never taken: it has no unheated structure, and no rule
   unfolds it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

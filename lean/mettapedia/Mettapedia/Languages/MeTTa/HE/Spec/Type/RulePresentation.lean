@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
-import Mettapedia.TypeTheory.JudgmentDerivation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
+public import Mettapedia.TypeTheory.JudgmentDerivation
 
 /-!
 # Rule data for the published HE typing reference
@@ -12,6 +14,9 @@ remain explicitly selected external relations; they are not pooled across
 policies. Native whole-expression inference and its private alpha-renaming
 packages remain with `Type.Presentation.Exact`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.RulePresentation
 

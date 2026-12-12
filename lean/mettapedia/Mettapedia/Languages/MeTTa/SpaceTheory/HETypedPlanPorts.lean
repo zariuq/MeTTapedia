@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFinitePorts
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOnTransform
-import Mettapedia.Languages.MeTTa.HE.KindArgumentCode
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFinitePorts
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOnTransform
+public import Mettapedia.Languages.MeTTa.HE.KindArgumentCode
 
 /-!
 # Finite typed entry and retained invocation ports
@@ -11,6 +13,9 @@ probe declines other cases: it must not report a cast or a type search as empty.
 invocation with an empty frontier supplies one plan. Nonempty plans use a finite reply cover,
 filtered by the continuation that the existing invocation rule actually builds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

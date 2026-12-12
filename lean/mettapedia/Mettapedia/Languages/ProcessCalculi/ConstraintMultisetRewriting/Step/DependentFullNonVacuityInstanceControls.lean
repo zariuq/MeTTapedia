@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullNonVacuityInstance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullNonVacuityInstance
 
 /-!
 # The multi-frame instance in the point package: controls
@@ -11,6 +13,9 @@ The firings of `DependentFull.NonVacuity`, translated into the dependent full st
 * **Negative** (`outside_translated_refused`): the take `F(x)` on the row `y` is refused by the
   dependent full step; the refutation comes from the actual run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

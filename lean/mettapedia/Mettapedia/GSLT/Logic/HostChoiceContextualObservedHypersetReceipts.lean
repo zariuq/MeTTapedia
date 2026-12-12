@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetSpans
-import Mettapedia.OSLF.Bridges.TypeTheory.HostChoiceObservedHypersetNativePredicates
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetSpans
+public import Mettapedia.OSLF.Bridges.TypeTheory.HostChoiceObservedHypersetNativePredicates
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
 
 /-!
 # Contextual authored receipt families over both observed endpoints
@@ -16,6 +18,9 @@ lifting, with unchanged event coordinates. Their predecessor box quantifies
 over all future restrictions. Endpoint matching is stated against the actual
 observed kernel; it is distinct from receipt recovery and term descent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

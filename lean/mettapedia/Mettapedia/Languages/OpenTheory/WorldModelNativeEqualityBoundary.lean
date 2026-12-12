@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
-import Mettapedia.Languages.OpenTheory.WorldModelObservationalQuotient
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
+public import Mettapedia.Languages.OpenTheory.WorldModelObservationalQuotient
 
 /-!
 # Theorem-list states separate raw and native observational equality
@@ -10,6 +12,9 @@ classes are literally equal, while the raw-list diagonal rejects them. This
 is a concrete control against treating observation as raw identity or as an
 unqualified dependent identity former.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,17 +31,17 @@ open Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 open Mettapedia.OSLF.Framework.WMCalculusNativeObservationalEquality
 open Mettapedia.OSLF.Framework.WMCalculusBehavioralFamilyTransport
 
-private abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
-private def stateStage : Opposite (ConstructorObj wmLanguage) :=
+def stateStage : Opposite (ConstructorObj wmLanguage) :=
   Opposite.op (ConstructorObj.mk ⟨"State", by decide⟩)
 
-private def forwardList (atoms : TheoremAtoms) : List Theorem :=
+def forwardList (atoms : TheoremAtoms) : List Theorem :=
   (theoremListReading atoms).denote
     (WMTerm.revise (.state (atoms.name axiomP)) (.state (atoms.name axiomQ)))
 
-private def reverseList (atoms : TheoremAtoms) : List Theorem :=
+def reverseList (atoms : TheoremAtoms) : List Theorem :=
   (theoremListReading atoms).denote
     (WMTerm.revise (.state (atoms.name axiomQ)) (.state (atoms.name axiomP)))
 

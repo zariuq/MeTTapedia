@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationReadout
 
 /-!
 # Native structural comparisons of a normalized closed functor
@@ -8,6 +10,8 @@ canonical product and exponential comparisons. The proof uses naturality of
 these comparisons, including the contravariant exponential argument; it
 does not supply structural preservation as additional assignment data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

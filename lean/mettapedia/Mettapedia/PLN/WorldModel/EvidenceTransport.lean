@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
+module
+
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
 
 /-!
 # Transporting evidence along a change of representation
@@ -23,6 +25,9 @@ are carried across.
 So an answer set read through a non-injective representation change keeps its
 truths and loses its counts; answers read as multisets keep both.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

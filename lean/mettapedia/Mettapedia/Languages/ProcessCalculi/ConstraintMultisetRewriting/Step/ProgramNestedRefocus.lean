@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedRenaming
 
 /-!
 # Refocusing: the machine reaches the redex the evaluation context names
@@ -9,6 +11,8 @@ or the return `ret w (right v :: K)` with `ctxOf K = E` for a cell of data. The 
 steps do not change the unloading. The measure is the size of the focus and of the right sides
 still pending in the frames (Danvy and Nielsen's refocusing, for this frame-stack machine).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

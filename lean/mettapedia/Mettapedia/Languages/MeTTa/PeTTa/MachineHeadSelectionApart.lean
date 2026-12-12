@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelection
-import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeFreshNamespaces
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelection
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeFreshNamespaces
 
 /-!
 # Snapshot probes retain negative information
@@ -10,6 +12,9 @@ principal answer is checked against the whole negative frame before selection.
 Exhaustion remains unfinished work. This module joins the computed probe to
 the existing disequation-frame solvability law and captured-row reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

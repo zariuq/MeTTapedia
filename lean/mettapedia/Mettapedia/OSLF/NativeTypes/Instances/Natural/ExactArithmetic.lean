@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Backend
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationArithmetic
-import Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall
-import Mettapedia.GSLT.LanguageDef.PeanoExactArithmeticAddBridge
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Backend
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationArithmetic
+public import Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall
+public import Mettapedia.GSLT.LanguageDef.PeanoExactArithmeticAddBridge
 
 /-!
 # Natural requests through the existing exact-integer boundary
@@ -17,6 +19,9 @@ invent a second ABI, or change any MeTTa dialect's arithmetic policy. The actual
 authored counter is connected through addition by one; the independently
 specified Peano addition relation supplies the broader addition comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

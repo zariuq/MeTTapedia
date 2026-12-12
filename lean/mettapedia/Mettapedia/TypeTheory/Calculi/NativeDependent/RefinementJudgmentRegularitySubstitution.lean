@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSubstitution
 
 /-!
 # Admitted binder substitutions for judgment regularity
@@ -8,6 +10,8 @@ substitution rules. Their component equations preserve the supplied typed
 terms. These lemmas require local formation and typing judgments, with no
 semantic interpretation or global declaration-realization assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

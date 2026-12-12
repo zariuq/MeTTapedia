@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ContextualProfileInclusions
-import Mettapedia.GSLT.Core.LooseRelationPredicateTransformers
-import Mettapedia.GSLT.LanguageDef.DialectGluingMorphisms
+module
+
+public import Mettapedia.GSLT.Core.ContextualProfileInclusions
+public import Mettapedia.GSLT.Core.LooseRelationPredicateTransformers
+public import Mettapedia.GSLT.LanguageDef.DialectGluingMorphisms
 
 /-!
 # Contextual profiles over the operational equipment
@@ -22,6 +24,8 @@ operational substitution floor and a possible erasure target.  It is not a
 claim that richer simple or dependent type fibres, proof occurrences, or
 dialect-gluing data can be reconstructed from that floor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

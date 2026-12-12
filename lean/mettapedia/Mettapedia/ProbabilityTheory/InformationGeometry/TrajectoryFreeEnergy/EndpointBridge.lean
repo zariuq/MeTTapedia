@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Basic
-import Mettapedia.InformationTheory.FiniteRecovery
-import Mathlib.Data.ENNReal.Operations
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Basic
+public import Mettapedia.InformationTheory.FiniteRecovery
+public import Mathlib.Data.ENNReal.Operations
 
 /-!
 # Finite endpoint bridges and their dynamical remainder
@@ -16,6 +18,8 @@ residual decomposition, including infeasible bridges. This is the finite
 setting of Proposition 3.1 in Goertzel, *Schrödinger Bridges for Predictive
 Coding and Active Inference* (2026).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

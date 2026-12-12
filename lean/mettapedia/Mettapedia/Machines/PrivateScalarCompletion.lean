@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PrivateScalarFold
+module
+
+public import Mettapedia.Machines.PrivateScalarFold
 
 /-!
 # Interruption witnesses and exact uncancelled private-fold completion
@@ -7,6 +9,8 @@ An interrupted attempt has a concrete cancellation site within its input.
 When no such site can be reached, dispatch completes with the ordinary fold's
 full world and reply, including a late refusal and source fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

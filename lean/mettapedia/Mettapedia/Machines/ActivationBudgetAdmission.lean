@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SourceWordAdmission
-import Mettapedia.Machines.ActivationBranchEntry
+module
+
+public import Mettapedia.Machines.SourceWordAdmission
+public import Mettapedia.Machines.ActivationBranchEntry
 
 /-!
 # Source-budget admission of equation activation
@@ -17,6 +19,9 @@ source-word refinement. No charging law for compound activation is assumed.
 Native plan classification, environment resolution and C storage remain native
 correspondence obligations. Unbounded activation has its independent admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochClauseAuthorization
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochClauseAuthorization
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
 
 /-! The emitted runner commits canonical forms. Its settled state still
 has no authored step, so failure authorization applies directly to that
 actual normalized runner, for every declared commit mode.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

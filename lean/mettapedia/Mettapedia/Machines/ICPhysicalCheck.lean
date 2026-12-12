@@ -1,9 +1,45 @@
-import Mettapedia.Machines.ICConditionalCalls
-import Mettapedia.Computability.NaturalWordDecodingMachine
-import Mettapedia.Computability.FramedCompressionCheck
-import Mettapedia.Computability.FramedWordDecoding
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
-import Mettapedia.Machines.FiniteStackWorker
+module
+
+public import Mettapedia.Machines.ICConditionalCalls
+public import Mettapedia.Computability.NaturalWordDecodingMachine
+public import Mettapedia.Computability.FramedCompressionCheck
+public import Mettapedia.Computability.FramedWordDecoding
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
+public import Mettapedia.Machines.FiniteStackWorker
+
+public meta import Mettapedia.Machines.ICConditionalCalls
+import all Mettapedia.Machines.ICConditionalCalls
+public meta import Mettapedia.Computability.NaturalWordDecodingMachine
+import all Mettapedia.Computability.NaturalWordDecodingMachine
+public meta import Mettapedia.Computability.FramedCompressionCheck
+import all Mettapedia.Computability.FramedCompressionCheck
+public meta import Mettapedia.Computability.FramedWordDecoding
+import all Mettapedia.Computability.FramedWordDecoding
+public meta import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
+public meta import Mettapedia.Machines.FiniteStackWorker
+import all Mettapedia.Machines.FiniteStackWorker
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # A physically checked two-call IC body
@@ -38,7 +74,7 @@ local instance : Fintype (NaturalWordDecodingMachine.vectorMachine.Γ NaturalWor
 local instance : Inhabited (NaturalWordDecodingMachine.vectorMachine.Γ NaturalWordDecodingMachine.vectorMachine.k₁) :=
   inferInstanceAs (Inhabited (Option Bool))
 
-def decoded (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
+@[expose] def decoded (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
   StackMachineComposition.machine (ICConditionalCalls.machine source)
     NaturalWordDecodingMachine.vectorMachine (Equiv.refl (Option Γ'))
 
@@ -47,7 +83,7 @@ local instance (source : ConditionalSourceMachine.Presentation NaturalWordEncodi
 local instance (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) :
     Inhabited ((decoded source).Γ (decoded source).k₁) := inferInstanceAs (Inhabited (Option Bool))
 
-def machine (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
+@[expose] def machine (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
   StackMachineComposition.machine (decoded source) FramedCompressionCheck.machine (Equiv.refl (Option Bool))
 
 attribute [local implicit_reducible] decoded machine ICConditionalCalls.machine
@@ -271,3 +307,5 @@ theorem no_publication_if_reconstruction_diverges
       simp [diverges] at rest
 
 end Mettapedia.Machines.ICPhysicalCheck
+
+end

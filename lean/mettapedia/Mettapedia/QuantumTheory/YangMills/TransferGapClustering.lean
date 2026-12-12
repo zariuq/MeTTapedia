@@ -1,6 +1,8 @@
-import Mettapedia.QuantumTheory.YangMills.FiniteOSReconstruction
-import Mettapedia.QuantumTheory.YangMills.Clustering
-import Mathlib.Tactic
+module
+
+public import Mettapedia.QuantumTheory.YangMills.FiniteOSReconstruction
+public import Mettapedia.QuantumTheory.YangMills.Clustering
+public import Mathlib.Tactic
 
 /-!
 # Transfer Spectral Gap implies Clustering (finite OS setting)
@@ -29,6 +31,8 @@ The abstract finite-dimensional half of the OS gap/clustering equivalence:
 Everything is finite linear algebra over a `Fintype` of configurations; no
 continuum statement is made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

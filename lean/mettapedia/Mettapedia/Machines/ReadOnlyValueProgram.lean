@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Value selection without binding effects
@@ -17,6 +19,8 @@ validating the input snapshot.
 The native compiler's node classification and ownership remain implementation
 conformance obligations. This module proves the value-algebra translation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.ReadOnlyValueProgram
 

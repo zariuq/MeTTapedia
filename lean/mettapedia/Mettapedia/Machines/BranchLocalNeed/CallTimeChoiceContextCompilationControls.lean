@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceContextCompilation
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceCompositionControls
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceContextCompilation
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceCompositionControls
 
 /-!
 # Controls for source-context compilation
@@ -9,6 +11,8 @@ binders from compiling the hole in its outer environment. Quotation compiles
 homomorphically even though semantic replacement under quotation is not
 licensed by equality of completed evaluations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

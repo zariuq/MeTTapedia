@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
 
 /-!
 # Regression Tests for Finite-Mode Vorticity Bounds
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceCanonicalContext
-import Mettapedia.OSLF.Framework.CarrierTypingLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceCanonicalContext
+public import Mettapedia.OSLF.Framework.CarrierTypingLanguageDef
 
 /-!
 # Contextual claims over carrier-indexed typing judgments
@@ -23,6 +25,9 @@ and bridge rule.  Applying the layer produces one ordinary flat
 `CalculusLanguageDef`; the factorization exists for generation and proofs,
 not as a nested runtime representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,8 +163,8 @@ def reductionClaim (carrier : String) (source target : Pattern) : Pattern :=
 
 /-! ## Mixed-judgment bridge -/
 
-private def gamma : ContextSchema := .hole "Gamma"
-private def delta : ContextSchema := .hole "Delta"
+def gamma : ContextSchema := .hole "Gamma"
+def delta : ContextSchema := .hole "Delta"
 
 /-- Lift a foundation typing fact into the contextual judgment under two
 certified ambient contexts.  The first two premises prevent arbitrary ground
@@ -363,22 +368,22 @@ def apply (base : CalculusLanguageDef) (carrierNames : List String) :
 
 namespace Canary
 
-private def carrierA : TypeDecl := TypeDecl.plain "$oslf:claim-canary:A"
-private def carrierB : TypeDecl := TypeDecl.plain "$oslf:claim-canary:B"
+def carrierA : TypeDecl := TypeDecl.plain "$oslf:claim-canary:A"
+def carrierB : TypeDecl := TypeDecl.plain "$oslf:claim-canary:B"
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "$oslf:contextual-claim-canary"
     types := [carrierA, carrierB]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, carrierA, carrierB,
       LanguageDef.typeNames, TypeDecl.plain]
 
-private def source : ValidatedLanguageDef :=
+def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
 /-- One ordinary flat definition containing carrier universes, their binary

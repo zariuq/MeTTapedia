@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
 
 /-!
 # Exact replay factorization for an alignment continuation
@@ -10,6 +12,9 @@ actual conversion-code check. The guard is independent of the input evidence;
 it can therefore be checked once while retaining the original source code.
 This equation assumes no validity of the search choices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

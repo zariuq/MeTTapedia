@@ -13,8 +13,13 @@ Main exports:
   spinedActiveProduct_underNearestCollection,
   SpinedRepresentativeProductActivation.underNearestCollection
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductActiveControlEmbeddingBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductActiveControlEmbeddingBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCollectionBoundedProductBridge
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbients
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
-import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbients
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
+public import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
 
 /-!
 # Mobile ambients with restriction and replication
@@ -29,6 +31,9 @@ Reaction happens inside a parallel composition, under a restriction and inside a
 - Cardelli and Gordon (2000), "Mobile Ambients", Theoretical Computer Science 240(1), sections 2.1–2.3
 - Dal Zilio (2000), "Spatial Congruence for Ambients is Decidable", the extended structural congruence
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

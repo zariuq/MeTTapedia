@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.TypeInTypeParadox
+module
+
+public import Mettapedia.GSLT.Dedukti.TypeInTypeParadox
 
 /-!
 # Pure type systems over an arbitrary collection of sorts
@@ -13,6 +15,8 @@ The final section connects this layer to the existing two-sort presentation.
 It is therefore a generalization of that formation and typing discipline, not
 an unrelated calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

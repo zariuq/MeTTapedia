@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Names shown escaped: distinct names never look alike
@@ -39,6 +41,8 @@ locale, where `\uHHHH` is a code point and `\xHH`, used only below 0x80, is that
 character. Not modelled: look-alike letters (Unicode's confusables, UTS #39),
 and history expansion of `!` in an interactive shell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

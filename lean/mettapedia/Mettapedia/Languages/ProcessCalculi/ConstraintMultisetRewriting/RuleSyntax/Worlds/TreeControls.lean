@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Tree
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Tree
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # What is inherited in a tree of worlds, and what is not: controls on first-order atoms
@@ -22,6 +24,8 @@ Trees with a root and one child (`Worlds.Tree`), at the one frame of first-order
 * `gathering_not_stable`: the rows at the root and below it are none before the child makes its row,
   and one after: a count over what the children have answered holds only while no child makes a row.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

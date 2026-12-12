@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.WeightedOccurrenceControl
+module
+
+public import Mettapedia.GSLT.Core.WeightedOccurrenceControl
 
 /-!
 # Algebraic admission for branch capture
@@ -22,6 +24,8 @@ Scheduling priority remains orthogonal.  KBO, an authored valuation, or a
 learned ranker may order work inside any admitted storage realization without
 changing the capture capacity itself.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.BranchCaptureAlgebra
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalReadout
 
 /-!
 # Complete received-binder and fresh-name constructor readouts
@@ -8,6 +10,9 @@ actual pi product and exponential objects. Received argument and return
 positions, private allocation and the stored definition value are read
 through their whole contextual bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

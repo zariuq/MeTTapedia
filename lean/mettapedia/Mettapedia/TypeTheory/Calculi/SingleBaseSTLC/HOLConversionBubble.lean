@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLComparison
-import Mettapedia.TypeTheory.BubbleConversion
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLComparison
+public import Mettapedia.TypeTheory.BubbleConversion
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Local beta and beta-eta bubbles with HOL proof elaboration
@@ -17,6 +19,9 @@ already has a HOL proof. This is a conversion-policy comparison, not a new
 raw-certificate checker, a normalization proof for extensions by arbitrary
 equations, or conservativity of all dependent proofs with simple conclusions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

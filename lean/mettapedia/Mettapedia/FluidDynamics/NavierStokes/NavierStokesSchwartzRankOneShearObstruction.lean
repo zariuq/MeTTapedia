@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Momentum
 
 /-!
 # Rank-One Schwartz Shear Obstruction
@@ -15,6 +17,8 @@ The proof uses the identity
 directional derivative of `phi^2` along `v` is zero.  Schwartz directional
 rigidity then forces `phi^2`, and hence `phi`, to vanish.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

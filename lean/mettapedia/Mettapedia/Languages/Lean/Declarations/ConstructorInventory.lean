@@ -1,4 +1,12 @@
-import Mettapedia.Languages.Lean.Declarations.BlockProfile
+module
+
+public import Mettapedia.Languages.Lean.Declarations.BlockProfile
+public import Mettapedia.Languages.Lean.Declarations.BlockReader
+
+public meta import Mettapedia.Languages.Lean.Declarations.BlockProfile
+public meta import Mettapedia.Languages.Lean.Declarations.BlockReader
+
+public meta section
 
 /-!
 # Constructor erasure through single-family and tagged-block inventories

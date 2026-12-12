@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchStageRefinement
-import Mettapedia.GSLT.Control.EvaluationMust
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchStageRefinement
+public import Mettapedia.GSLT.Control.EvaluationMust
 
 /-! # Arbitrary guest runs through the generated dispatch program
 
@@ -7,6 +9,9 @@ One static qualification establishes the result for every original store
 in the guest alphabet. Divergence within a service is retained. The final
 store is part of every publication observation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStageMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

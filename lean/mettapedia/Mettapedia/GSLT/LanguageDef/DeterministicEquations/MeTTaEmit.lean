@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.OrderedDispatch
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaData
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.OrderedDispatch
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaData
 
 /-!
 # Emission of computational equations into ordered MeTTa dispatchers
@@ -11,6 +13,9 @@ variables separate failure, exhaustion, data and lexical binding. This emitter
 is executable; complete target-evaluation and textual correspondence remain
 separate obligations. OrderedDispatch establishes only its selection component.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

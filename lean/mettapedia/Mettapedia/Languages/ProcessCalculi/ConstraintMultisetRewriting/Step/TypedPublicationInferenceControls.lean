@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationInference
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationTemplateControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateInferenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationInference
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationTemplateControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateInferenceControls
 
 /-!
 # A computed template becomes an admitted source application
@@ -10,6 +12,9 @@ generated code, rather than the manually supplied reference template, is
 used by a schema and realized as a transform step. A different requested
 result type is refused while the matching information remains solvable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

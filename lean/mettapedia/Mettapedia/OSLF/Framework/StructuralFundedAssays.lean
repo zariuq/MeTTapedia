@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentTreeDecision
-import Mettapedia.GSLT.Causality.FundedAssayCompletion
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentTreeDecision
+public import Mettapedia.GSLT.Causality.FundedAssayCompletion
 
 /-!
 # Funded structural tests with complete received trees
@@ -14,6 +16,8 @@ the firing rather than a predicted outcome.
 This is an operational resource-calculus consumer. A lowering of these
 structural tests to an instrumented process runtime is a separate comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

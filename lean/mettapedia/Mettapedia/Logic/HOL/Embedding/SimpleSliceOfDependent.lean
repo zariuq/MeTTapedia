@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Term
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Term
 
 /-!
 # Church-style HOL is the non-dependent slice of a minimal dependent core
@@ -19,6 +21,8 @@ DHOL-shaped calculus — and their typing is preserved *and reflected*.
 * `dependentType_formed`, `dependentType_not_image`: a genuinely dependent
   type is formed in the core and lies outside HOL's image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseProgram
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseProgram
 
 /-!
 # Executing an emitted premise against the shared arena
@@ -8,6 +10,9 @@ correct new local state. It does not run the solver or
 change the occurrence snapshot. A successful MATCH
 additionally records which occurrence it used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2500000

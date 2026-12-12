@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Immediate-consequence stages and minimum proof depth
@@ -13,6 +15,8 @@ A stage applies every consequence enabled at its entry. Stages retain old rows,
 including at a fixed point; an actual set-store step additionally requires change.
 Proof depth below is a minimum: redundant cyclic proofs do not delay closure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

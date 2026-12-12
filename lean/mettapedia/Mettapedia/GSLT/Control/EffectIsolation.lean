@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.GuardedResolution
+module
+
+public import Mettapedia.GSLT.Dynamics.GuardedResolution
 
 /-! # Which arms allow effect isolation to be changed?
 
@@ -9,6 +11,9 @@ failed attempts affect the next arm. We characterize exactly the libraries
 on which these three readings agree on both result and full final store for
 all finite ordered programs, including singleton programs.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.GuardedResolution
 namespace EffectIsolation
@@ -144,14 +149,14 @@ theorem observed_programs_iff {V : Type*} (view : W → V) (library : Set (Arm N
       | commit _ _ => exact Prod.ext rfl after
 
 namespace Controls
-private def failed : Arm Bool Bool Bool := ⟨false,fun _ => .yes,fun _ _ => (none,true)⟩
-private def readFlag : Arm Bool Bool Bool := ⟨true,fun _ => .yes,fun _ w => (some w,w)⟩
+def failed : Arm Bool Bool Bool := ⟨false,fun _ => .yes,fun _ _ => (none,true)⟩
+def readFlag : Arm Bool Bool Bool := ⟨true,fun _ => .yes,fun _ w => (some w,w)⟩
 
 theorem later_answer_changes :
     resolve .immediate [failed,readFlag] false = (.commit true true,true) ∧
     resolve .speculative [failed,readFlag] false = (.commit true false,false) := ⟨rfl,rfl⟩
 
-private def privateScratch : Arm Bool Bool Bool :=
+def privateScratch : Arm Bool Bool Bool :=
   ⟨false,fun _ => .yes,fun i w => (none, i.afterFailure (!w) w)⟩
 
 theorem failed_private_write_is_transparent : Transparent privateScratch := by

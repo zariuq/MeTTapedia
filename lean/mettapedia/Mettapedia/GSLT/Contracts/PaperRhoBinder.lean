@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.PaperRho
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRho
 
 /-!
 # Executable whole-name binder comparison in the literal-slot profile
@@ -15,6 +17,8 @@ The executable semantic substitution checks the whole name with this
 test. Nonmatching names keep their literal spelling. A matching drop
 runs the received code, whereas a matching subject holds its quote.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

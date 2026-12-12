@@ -1,5 +1,40 @@
-import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityDecision
-import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+module
+
+public import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityDecision
+public import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+
+public meta import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityDecision
+import all Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentityDecision
+public meta import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+import all Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.GSLT.LanguageDef.KernelAuthority
+import all Mettapedia.GSLT.LanguageDef.TheoryProfileView
+import all Mettapedia.Logic.StoneGunkDuality
+@[expose] public section
 
 /-!
 # Semantic-basis irrelevance for Boolean identities
@@ -35,7 +70,7 @@ universe uBasis vBasis
 
 /-- A semantic basis supplies the meaning of Boolean identities through
 ordinary interpretation in its selected carrier. -/
-def theory (B : Type uBasis) [BooleanAlgebra B] : TheoryFamily Nat where
+@[expose] def theory (B : Type uBasis) [BooleanAlgebra B] : TheoryFamily Nat where
   Signature := Unit
   signatureOf := fun _arity => ()
   Claim := fun arity => Equation (Fin arity)
@@ -47,7 +82,7 @@ def theory (B : Type uBasis) [BooleanAlgebra B] : TheoryFamily Nat where
 
 /-- The same finite truth-table replay discipline qualifies every selected
 Boolean semantic basis. -/
-def contract (B : Type uBasis) [BooleanAlgebra B] :
+@[expose] def contract (B : Type uBasis) [BooleanAlgebra B] :
     AuthorityContract (theory B) where
   Certificate := fun arity => TruthTableCertificate (Fin arity)
   checker := fun _arity => truthTableChecker
@@ -216,3 +251,5 @@ theorem infinite_equational_meaning_equal_but_gunk_differs :
 #print axioms infinite_equational_meaning_equal_but_gunk_differs
 
 end Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentitySemanticBasis
+
+end

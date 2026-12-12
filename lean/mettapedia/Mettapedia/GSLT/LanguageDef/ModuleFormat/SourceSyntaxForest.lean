@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
-import Mettapedia.GSLT.Parsing.ClassAwareChartCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
+public import Mettapedia.GSLT.Parsing.ClassAwareChartCoverage
 
 /-! Resolve a live native forest against the authored source grammar. Exact
 representation and independent whole-input completeness are separate checks;
 the latter can remain pending while its reference chart is constructed. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

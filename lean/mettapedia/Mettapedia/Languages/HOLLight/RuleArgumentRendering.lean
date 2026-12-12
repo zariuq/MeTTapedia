@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
-import Mettapedia.Languages.HOLLight.ArgumentListRendering
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateRuleAdmission
+public import Mettapedia.Languages.HOLLight.ArgumentListRendering
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Original rule admission and HOL argument rendering on one clock
@@ -19,6 +24,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 4096
 
 namespace Mettapedia.Languages.HOLLight.RuleArgumentRendering
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Turing Polynomial StateTransition
 open Mettapedia.Computability
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -123,10 +130,7 @@ noncomputable def projectionOutputs (definition : CalculusLanguageDef) (ruleInst
     (scopeOutput definition ruleInstance) (projected definition ruleInstance)
     (20100 * ((input ruleInstance).length + 1)^2)
     (2 * (scopeOutput definition ruleInstance).length + 2 * (projected definition ruleInstance).length + 2)
-    (scopeOutputs definition ruleInstance) (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine project)
-        ((scopeOutput definition ruleInstance).map id) _ _
-      simpa only [List.map_id] using projectedRun)
+    (scopeOutputs definition ruleInstance) (identity_handoff% (projectedRun))
   apply WordEqualityMachine.within joined
   rw [projected_length]
   unfold projectionClock
@@ -159,10 +163,7 @@ noncomputable def outputs (definition : CalculusLanguageDef) (ruleInstance : Rul
   StackMachineComposition.outputs (projectedMachine definition) ArgumentListRendering.dispatched
     (Equiv.refl _) (input ruleInstance) (projected definition ruleInstance) (output definition ruleInstance)
     (projectionClock definition ruleInstance) (laterClock definition ruleInstance)
-    (projectionOutputs definition ruleInstance) (by
-      change TM2OutputsInTime ArgumentListRendering.dispatched
-        ((projected definition ruleInstance).map id) _ _
-      simpa only [List.map_id] using laterOutputs definition ruleInstance)
+    (projectionOutputs definition ruleInstance) (identity_handoff% (laterOutputs definition ruleInstance))
 
 theorem clock_polynomial (definition : CalculusLanguageDef) (ruleInstance : RuleInstance) :
     clock definition ruleInstance ≤ 3000300000 * ((input ruleInstance).length + 1)^3 := by

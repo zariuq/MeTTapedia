@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # OSLF native types for reflective MM2 execution
@@ -8,6 +10,9 @@ Compilers that stage executable MM2 rules as captured data use the reflective
 execution presentation.  This module applies OSLF to that exact GSLT rather
 than silently reusing the narrower ground-output execution family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

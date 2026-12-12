@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
 
 /-!
 # The hot call-guard ABI: state-carrying StructuredC semantics of the executor
@@ -18,6 +20,9 @@ Every primitive has one exactness lemma against the executor's own
 definitions.  Nothing here reads a transition table: the deltas are the
 right-hand sides of the hot rules, one per shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

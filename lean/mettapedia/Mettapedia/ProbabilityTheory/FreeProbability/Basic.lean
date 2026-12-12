@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.FreeProbability.Cumulants
-import Mettapedia.GSLT.Dynamics.OrderedListFold
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mettapedia.ProbabilityTheory.FreeProbability.Cumulants
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Free probability: algebraic models, separating examples, and diagram execution
@@ -15,6 +17,8 @@ The word-algebra model has two free generators with semicircular cumulant profil
 This is an algebraic statement: no measure identification, positivity, free central
 limit theorem, or random-matrix convergence is asserted by the density functions below.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FreeProbability
 open Finset

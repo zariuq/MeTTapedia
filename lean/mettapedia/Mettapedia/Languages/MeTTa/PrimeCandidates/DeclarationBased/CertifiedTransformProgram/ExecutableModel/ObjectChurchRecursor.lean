@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchAdequacy
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Adequacy of the numeral recursor, and of every constant of the object package

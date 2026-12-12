@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthFamily
 
 /-!
 # The η-long prepared family
@@ -22,6 +24,9 @@ the hypothesis fails, since the conclusion would decide `crossStore`, solvable a
 (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`). For every store, runs are exact; on
 `crossStore` they stop postponed (`UnificationWithLevels.DependentFibre.cross_postponed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

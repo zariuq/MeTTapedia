@@ -1,5 +1,11 @@
-import MeTTailCore.Crypto.SHA256
-import Mettapedia.Languages.Megalodon.PublicationHashRoot
+module
+
+public import MeTTailCore.Crypto.SHA256
+public meta import MeTTailCore.Crypto.SHA256
+public import Mettapedia.Languages.Megalodon.PublicationHashRoot
+public meta import Mettapedia.Languages.Megalodon.PublicationHashRoot
+public import Mettapedia.Languages.Megalodon.MathdataKernel
+public meta import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Executable SHA-256 leg of Megalodon publication identity
@@ -14,6 +20,9 @@ FIPS SHA-256 specification.  The structural hash-root theorems remain valid
 for every `HashOps`, while a future cryptographic refinement theorem can
 replace this implementation leg without changing those theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,12 +59,12 @@ def hashTag (root : Digest) (tag : UInt32) : Digest :=
 /-! ## Exact bit-level type serialization -/
 
 /-- State of Megalodon's least-significant-bit-first bit packer. -/
-private structure BitWriter where
+structure BitWriter where
   bytes : ByteArray := ByteArray.empty
   pending : UInt8 := 0
   used : Nat := 0
 
-private def BitWriter.writeBit (writer : BitWriter) (bit : Nat) : BitWriter :=
+def BitWriter.writeBit (writer : BitWriter) (bit : Nat) : BitWriter :=
   let mask : UInt8 := (1 : UInt8) <<< UInt8.ofNat writer.used
   let pending := if bit % 2 = 0 then writer.pending else writer.pending ||| mask
   if writer.used + 1 = 8 then
@@ -64,16 +73,16 @@ private def BitWriter.writeBit (writer : BitWriter) (bit : Nat) : BitWriter :=
     { writer with pending := pending, used := writer.used + 1 }
 
 /-- Write the low `count` bits of `value`, low bit first. -/
-private def BitWriter.writeBits : Nat → Nat → BitWriter → BitWriter
+def BitWriter.writeBits : Nat → Nat → BitWriter → BitWriter
   | 0, _, writer => writer
   | count + 1, value, writer =>
       writeBits count (value / 2) (writer.writeBit (value % 2))
 
-private def BitWriter.finish (writer : BitWriter) : ByteArray :=
+def BitWriter.finish (writer : BitWriter) : ByteArray :=
   if writer.used = 0 then writer.bytes else writer.bytes.push writer.pending
 
 /-- Megalodon's compact nonnegative integer encoding for values below 65536. -/
-private def writeVarIntB? (index : Nat) (writer : BitWriter) :
+def writeVarIntB? (index : Nat) (writer : BitWriter) :
     Option BitWriter :=
   if index < 4 then
     some ((writer.writeBits 2 0).writeBits 2 index)
@@ -87,7 +96,7 @@ private def writeVarIntB? (index : Nat) (writer : BitWriter) :
     none
 
 /-- Megalodon's exact `seo_tp` equations over the bit writer. -/
-private def writeType? : Tp → BitWriter → Option BitWriter
+def writeType? : Tp → BitWriter → Option BitWriter
   | .arr domain codomain, writer => do
       let writer ← writeType? domain (writer.writeBits 2 0)
       writeType? codomain writer
@@ -111,7 +120,7 @@ def typeRoot? (type : Tp) : Option Digest := do
 
 /-! ## Exact 256-bit name decoding -/
 
-private def hexNibble? (character : Char) : Option UInt8 :=
+def hexNibble? (character : Char) : Option UInt8 :=
   let value := character.toNat
   if 48 ≤ value ∧ value ≤ 57 then
     some (UInt8.ofNat (value - 48))
@@ -122,7 +131,7 @@ private def hexNibble? (character : Char) : Option UInt8 :=
   else
     none
 
-private def decodeHexCharacters? (characters : List Char)
+def decodeHexCharacters? (characters : List Char)
     (bytes : ByteArray) : Option ByteArray :=
   match characters with
   | [] => some bytes

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
 
 /-!
 # The actual dependent state comparisons form a groupoid
@@ -8,6 +10,8 @@ isomorphism. Its other fields are preservation proofs. The category laws
 therefore follow from those of contextual isomorphisms. This supplies a
 concrete target for interpreting the boundary maps of run comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

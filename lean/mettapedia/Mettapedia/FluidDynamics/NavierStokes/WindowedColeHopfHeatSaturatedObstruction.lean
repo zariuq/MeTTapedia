@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedCoefficients
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedMagnitudeRigidity
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedBridgeObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedCoefficients
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedMagnitudeRigidity
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedBridgeObstructions
 
 /-!
 # Same-Route Obstruction for the Windowed Saturated Frontier

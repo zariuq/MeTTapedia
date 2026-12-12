@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.MultiAgent.Value
-import Mettapedia.Computability.ArithmeticalHierarchy.PolicyEncoding
+module
+
+public import Mettapedia.UniversalAI.MultiAgent.Value
+public import Mettapedia.Computability.ArithmeticalHierarchy.PolicyEncoding
 
 /-!
 # Multi-Agent Best Response
@@ -17,6 +19,8 @@ This file defines best response policies and their properties in multi-agent set
 - Leike, Taylor & Fallenstein (2016). "A Formal Solution to the Grain of Truth Problem"
 - Shoham & Leyton-Brown (2008). "Multiagent Systems", Chapter 3
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.MultiAgent
 

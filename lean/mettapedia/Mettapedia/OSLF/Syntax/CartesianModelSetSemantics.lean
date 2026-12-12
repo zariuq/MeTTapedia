@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
-import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
-import Mathlib.CategoryTheory.Limits.Yoneda
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
+public import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
+public import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!
 # Set-valued semantics of relative finite-limit presentations
@@ -11,6 +13,8 @@ is a finite-limit-preserving extension of the original set-valued model. The
 converse classification of all such extensions is a separate universal-property
 obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

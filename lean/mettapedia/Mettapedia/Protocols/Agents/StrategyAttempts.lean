@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The effect broker's command attempts
@@ -26,6 +28,8 @@ attempt that was never recorded.
 This is an abstract contract, not a refinement proof of
 `src/strategy_attempts_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

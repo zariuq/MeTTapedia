@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderTransforms
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderTransforms
 
 /-!
 # Retained induction for successor-closure arithmetic
@@ -16,6 +18,9 @@ elimination. Separation, injectivity and induction remain explicit inputs.
   Truth Through Proof* (2nd ed.), Kluwer, 2002.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -27,7 +32,7 @@ variable {Base : Type u} {Const : Ty Base → Type v} {Γ Ξ : Ctx Base} {number
 
 /-- Cast a weakened-and-prepended proof to a target formula while preserving
 function-extensionality freedom. -/
-private def weakenPrepend1 {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
+def weakenPrepend1 {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
     {φ : Formula Const (number :: Γ)} (head : Formula Const (number :: Γ))
     (hφ : HOL.rename Rename.weaken φ₀ = φ) (proof : ProofSyntax Const assumptions φ₀) :
     ProofSyntax Const (head :: weakenHyps assumptions) φ :=
@@ -42,7 +47,7 @@ private theorem weakenPrepend1_free {assumptions : List (Formula Const Γ)} {φ�
     (ProofSyntax.functionExtensionalityFree_mono _ _).mpr <|
       (ProofSyntax.functionExtensionalityFree_rename _ _).mpr free
 
-private def weakenPrepend2 {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
+def weakenPrepend2 {assumptions : List (Formula Const Γ)} {φ₀ : Formula Const Γ}
     {φ : Formula Const (number :: Γ)} (h₁ h₂ : Formula Const (number :: Γ))
     (hφ : HOL.rename Rename.weaken φ₀ = φ) (proof : ProofSyntax Const assumptions φ₀) :
     ProofSyntax Const (h₂ :: h₁ :: weakenHyps assumptions) φ :=
@@ -58,17 +63,17 @@ private theorem weakenPrepend2_free {assumptions : List (Formula Const Γ)} {φ�
       (ProofSyntax.functionExtensionalityFree_mono _ _).mpr <|
         (ProofSyntax.functionExtensionalityFree_rename _ _).mpr free
 
-private theorem separation_rename (images : Rename Base Γ Ξ) :
+theorem separation_rename (images : Rename Base Γ Ξ) :
     HOL.rename images (NaturalNumeralProofs.separation (weakenCtx Γ zero) (weakenCtx Γ successor)) =
       NaturalNumeralProofs.separation (weakenCtx Ξ zero) (weakenCtx Ξ successor) := by
   simp only [NaturalNumeralProofs.separation, HOL.rename, Rename.lift, ExtDerivation.rename_weaken, rename_weakenCtx]
 
-private theorem injectivity_rename (images : Rename Base Γ Ξ) :
+theorem injectivity_rename (images : Rename Base Γ Ξ) :
     HOL.rename images (NaturalNumeralProofs.injectivity (weakenCtx Γ successor)) =
       NaturalNumeralProofs.injectivity (weakenCtx Ξ successor) := by
   simp only [NaturalNumeralProofs.injectivity, HOL.rename, Rename.lift, ExtDerivation.rename_weaken, rename_weakenCtx]
 
-private theorem induction_rename (images : Rename Base Γ Ξ) :
+theorem induction_rename (images : Rename Base Γ Ξ) :
     HOL.rename images (NaturalRecursionProofs.inductionPrinciple (weakenCtx Γ zero) (weakenCtx Γ successor)) =
       NaturalRecursionProofs.inductionPrinciple (weakenCtx Ξ zero) (weakenCtx Ξ successor) := by
   simp only [NaturalRecursionProofs.inductionPrinciple, HOL.rename, Rename.lift,
@@ -103,7 +108,7 @@ theorem inductionAt_free {assumptions : List (Formula Const Γ)}
 /-- Generic induction wrapper over a lambda-abstracted motive `predicate` whose
 beta-reductions at `Γ` and `number :: Γ` are supplied, factoring the common
 base/step beta-conversion scaffold of `sumBound` and `sumUnique`. -/
-private def inductionOverProgram {assumptions : List (Formula Const Γ)}
+def inductionOverProgram {assumptions : List (Formula Const Γ)}
     (predicate : Term Const Γ (number ⇒ .prop))
     (predicate' : Term Const (number :: Γ) (number ⇒ .prop))
     (hpred : weaken predicate = predicate')

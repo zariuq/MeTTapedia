@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCodeImage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredBorrowingBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCodeImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredBorrowingBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeControls
 
 /-!
 # Controls for the image of generated syntax and for the firing of a funded redex
@@ -23,6 +25,8 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWh
   (`selected_R1_does_not_authorize_frame`), and none from a contact nested in a funded contact,
   which the runtime fires.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

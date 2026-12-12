@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
 
 /-!
 # Requests select ordinary guarded rewriting inference steps
@@ -8,6 +10,8 @@ retains its selected premises and publishes its instantiated conclusion.
 Repeated premise selections may share a single occurrence. These lemmas
 construct the existing `Step` witnesses; they add no execution relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

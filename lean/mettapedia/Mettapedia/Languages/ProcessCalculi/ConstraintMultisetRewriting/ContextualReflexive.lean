@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUpdate
 
 /-!
 # Discharge structurally identical contextual equations
@@ -8,6 +10,8 @@ fresh declaration family. The executable check compares existing binding
 terms after verifying context and result-sort metadata. Repeated and
 compound applications are included; no uniquely recoverable spine is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

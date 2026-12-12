@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideSkewMaps
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideSkewMaps
 
 /-!
 # PNP approximate decorrelation: postprocessed-side layer
 
 This module contains the coin-map and coin-equivalence preservation criteria.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

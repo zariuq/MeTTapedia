@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
-import Mettapedia.MachineLearning.ContinualLearning.RealTimeContinualSchedule
-import Mettapedia.GSLT.Core.InferenceControl
-import Mathlib.Tactic
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
+public import Mettapedia.MachineLearning.ContinualLearning.RealTimeContinualSchedule
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mathlib.Tactic
 
 /-!
 # Bayesian learning, observation cadence, and retained computation
@@ -17,6 +19,8 @@ Observation arrival, assimilation, retraining and search resumption have
 different effects. Strictly positive likelihoods make the batching interface
 total; zero-support observations require the partial update interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

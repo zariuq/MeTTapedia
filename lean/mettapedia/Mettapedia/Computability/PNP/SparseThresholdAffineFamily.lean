@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.AffineFeatureFamily
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Computability.PNP.AffineFeatureFamily
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # P vs NP grassroots: sparse-threshold affine-feature predictors on the VV view
@@ -20,6 +22,8 @@ So if the switched predictors collapse to a sparse-threshold algebra on the VV
 column view, the optimistic route gets a genuinely smaller encoded class than
 the full `2^r` truth-table combiner from `AffineFeatureFamily.lean`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

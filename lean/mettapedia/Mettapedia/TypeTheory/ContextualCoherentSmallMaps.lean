@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
 
 /-!
 # Coherent small maps with retained fibre decoders
@@ -12,6 +14,9 @@ The cover class used here is pointwise surjectivity. Pullbacks and composition
 preserve that class. Coherent decoding descends through an authored natural
 splitting; unrestricted descent of coherent presentations is not asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

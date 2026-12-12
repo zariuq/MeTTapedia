@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
 
 /-!
 # Conditional slices and effective reference-machine bounds
@@ -7,6 +9,8 @@ Fixing a condition preserves programs, outputs and shortest lengths. Represented
 outputs have pointwise mass bounds; effective reference machines give the global
 Kraft bounds uniformly in the condition, without simulating arbitrary machines.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

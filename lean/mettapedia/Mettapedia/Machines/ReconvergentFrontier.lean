@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OccurrenceMachine
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Machines.OccurrenceMachine
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Reconvergent frontiers: merging equal configurations keeps the answer bag
@@ -28,6 +30,8 @@ accumulator kept modulo `m`. After `t ≤ k` rounds the unmerged frontier holds
 `w ^ t` configurations (`card_round`), while their keys take at most `m`
 values (`card_keys_round_le`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

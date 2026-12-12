@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceCoverage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionCost
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceCoverage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionCost
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.List.Nodup
 
 /-! # Exact frontier sizes for independent, single-use occurrences
 For n individually consumable occurrences the reference has (n)_k
@@ -9,6 +11,9 @@ selections at depth k. The representative explorer has one history for
 each k-element subset, even when the occurrence payloads are equal. We
 count retained prefixes, not machine instructions, membership probes, or
 the memory needed by a particular index. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontierCost
 open TraceProjections TraceFrontiers JointRound
 variable {I : Type} [DecidableEq I]

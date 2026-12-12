@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.ContextualInductionSchema
-import Mettapedia.Logic.HOL.IndexedConstructorRowClauses
+module
+
+public import Mettapedia.Logic.HOL.ContextualInductionSchema
+public import Mettapedia.Logic.HOL.IndexedConstructorRowClauses
+
+@[expose] public section
 
 /-!
 # Closing original-row clauses into the guarded constructor method
@@ -142,3 +146,5 @@ theorem inductionFromRows_free
 #print axioms inductionFromRows_free
 
 end Mettapedia.Logic.HOL.IndexedConstructorGuards.PositionPrograms
+
+end

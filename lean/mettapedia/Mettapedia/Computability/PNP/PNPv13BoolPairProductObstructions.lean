@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13BoolPairRepeatedFielded
+module
+
+public import Mettapedia.Computability.PNP.PNPv13BoolPairRepeatedFielded
 
 /-!
 # PNP v13 Bool-pair: product obstruction corollaries
 
 Concrete, fielded, and same-cell matching blockers obtained from the repeated Bool-pair product violation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

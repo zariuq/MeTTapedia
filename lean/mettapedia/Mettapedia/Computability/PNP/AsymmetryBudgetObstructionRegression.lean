@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.AsymmetryBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.AsymmetryBudgetObstruction
 
 /-!
 # Regression checks for asymmetry-budget obstruction
@@ -7,6 +9,8 @@ These wrappers pin the support-level form of the asymmetry budget: strict
 advantage over half accuracy must expose positive-weight mass outside the
 unresolved symmetric slice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.AsymmetryBudgetObstructionRegression
 

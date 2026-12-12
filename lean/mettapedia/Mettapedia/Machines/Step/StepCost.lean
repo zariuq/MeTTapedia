@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Step.ResidualReader
-import Mettapedia.Machines.Step.Firing
+module
+
+public import Mettapedia.Machines.Step.ResidualReader
+public import Mettapedia.Machines.Step.Firing
 
 /-!
 # What the step costs beside `match`
@@ -55,6 +57,8 @@ calling the operation at all, patterns that are not properties of one key
 attempts), and a removal that finds its rows by scanning, which costs the
 stored rows instead of one search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

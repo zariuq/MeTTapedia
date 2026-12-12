@@ -1,0 +1,6 @@
+; Preservation whose beta case uses the body at the proof that the argument is a value. Refused.
+(theorem preservation ((s (step $t $u)) (h (typed $t $T))) (typed $u $T)
+  (induct s
+    (ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (body val))))
+    (ST_App1 (left) (invert h (fn arg) (T_App (ih left fn) arg)))
+    (ST_App2 (val right) (invert h (fn arg) (T_App fn (ih right arg))))))

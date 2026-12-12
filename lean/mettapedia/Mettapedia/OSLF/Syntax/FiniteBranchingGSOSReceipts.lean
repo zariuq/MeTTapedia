@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
-import Mathlib.Data.Finite.Sigma
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPresentation
+public import Mathlib.Data.Finite.Sigma
 
 /-!
 # Complete finite firing receipts and target normalization
@@ -11,6 +13,8 @@ normalization maps each receipt to its whole target tree. The finite image
 equals the independently computed rule denotation, while duplicate origins
 or identified witnesses may be erased only in that extensional image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

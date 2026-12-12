@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
 
 /-!
 # Generated native least and greatest predicate terms
@@ -9,6 +11,9 @@ Finite typing certificates are constructed from the original native rules.
 Generation checks the context, carrier, full operator and its quantified
 monotonicity premise before returning both predicate terms and evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

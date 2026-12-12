@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
+import Batteries.Data.UInt
 
 /-!
 # Historical Location-Key Refinement
@@ -42,6 +45,9 @@ Tag::NewVar        → 0xC0 | 0     (byte 0xC0)
 | byte-order comparison | `to_next_val()` in `space.rs:2582` |
 | `atomKey_order_eq_locLt_on_fragment` | historical location projection only |
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.ByteOrderRefinement
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContextLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContextLaws
 
 /-!
 # Opening the generated dependent target continuation
@@ -8,6 +10,9 @@ The target function is applied to those newly bound variables using the
 original dependent application rules. The resulting syntax retains a typed
 projection to the complete modal parameter context and every ordered value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

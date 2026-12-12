@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPairInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPairInversion
 
 /-!
 # Original occurrence indices for concrete unary compiler phases
@@ -9,6 +11,9 @@ residual list is unchanged, including equal duplicate activities, and its
 rendering is the matcher residue. Source parallel permutation gives the
 corresponding exact exposed source redex.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

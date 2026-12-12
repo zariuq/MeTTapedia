@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSyntax
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSum
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumRules
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumSyntax
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSum
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumRules
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
 
 /-!
 # Combining primitive alphabets without changing their meanings
@@ -10,6 +12,9 @@ The semantic scopes and values of each original declaration are retained.
 The comparison traverses all expressions, including dependent binders,
 logical assumptions and mixed substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

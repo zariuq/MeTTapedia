@@ -1,5 +1,16 @@
-import Mettapedia.Languages.HOLLight.DynamicModusPonensProgram
-import Mettapedia.Computability.TreeStackSnapshot
+module
+
+public import Mettapedia.Languages.HOLLight.DynamicModusPonensProgram
+import all Mettapedia.Languages.HOLLight.DynamicModusPonensProgram
+public import Mettapedia.Computability.TreeStackSnapshot
+import all Mettapedia.Computability.TreeStackSnapshot
+import all Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+import all Mettapedia.Computability.StackMachineComposition
+import all Mettapedia.Languages.HOLLight.ArgumentRenderingMachine
+import all Mettapedia.Computability.ElementaryFormalSystems
+public meta import Mettapedia.Languages.HOLLight.DynamicModusPonensProgram
+public meta import Mettapedia.Computability.TreeStackSnapshot
+@[expose] public section
 
 /-!
 # Exact changing-MP execution with materialized snapshots
@@ -52,7 +63,7 @@ theorem cachedStacks_exact (basis : AuthoredAxiomUnion.Basis) (values : ∀ key,
     | apply option_identity; intro branchValues
     | apply sum_identity <;> intro branchValues
 
-private partial def makeRegisters (type value : Expr) : MetaM Expr := do
+private meta partial def makeRegisters (type value : Expr) : MetaM Expr := do
   let type ← withTransparency .all (whnf type)
   match type with
   | .forallE _ indexType _ _ =>
@@ -143,3 +154,5 @@ theorem run_actual (basis : AuthoredAxiomUnion.Basis) (period fuel used : Nat) (
   exact DynamicModusPonensProgram.run_actual basis period fuel used before completed
 
 end Mettapedia.Languages.HOLLight.DynamicModusPonensTreeProgram
+
+end

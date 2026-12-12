@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
 
 /-!
 # Source adequacy for the M0GC rule-template language
@@ -20,6 +22,9 @@ commuting theorems are intended to survive replacement, but the binder-free
 carrier and finite rule-profile specialization are explicitly non-final.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCTemplateAdequacy
@@ -37,7 +42,7 @@ inductive SchemaTemplate where
 
 mutual
 
-private def decEqSchemaTemplate :
+def decEqSchemaTemplate :
     (first second : SchemaTemplate) → Decidable (first = second)
   | .variable first, .variable second =>
       if equal : first = second then
@@ -60,7 +65,7 @@ private def decEqSchemaTemplate :
             cases equality
             exact argumentsDifferent rfl)
 
-private def decEqSchemaTemplateList :
+def decEqSchemaTemplateList :
     (first second : List SchemaTemplate) → Decidable (first = second)
   | [], [] => isTrue rfl
   | [], _ :: _ => isFalse (fun equality => by cases equality)

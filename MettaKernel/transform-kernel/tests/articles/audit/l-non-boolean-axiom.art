@@ -1,0 +1,35 @@
+# An axiom whose conclusion is \x. x : bool -> bool.
+# Stock: Thm.axiom refuses (Sequent.checkBool, Thm.sml:82-89).
+6
+version
+"bool"
+typeOp
+nil
+opType
+0
+def
+pop
+"x"
+0
+ref
+var
+1
+def
+pop
+1
+ref
+1
+ref
+varTerm
+absTerm
+2
+def
+pop
+nil
+2
+ref
+axiom
+nil
+2
+ref
+thm

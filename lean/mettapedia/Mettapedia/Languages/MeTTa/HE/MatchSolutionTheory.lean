@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
@@ -111,3 +117,5 @@ theorem specMatch_leaMatch_solutionTheoryEquiv
   exact eq_comm
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+
+end

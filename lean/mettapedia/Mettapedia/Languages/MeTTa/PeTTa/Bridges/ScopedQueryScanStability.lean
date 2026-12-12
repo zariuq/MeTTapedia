@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
 
 /-!
 # Append-stable source query occurrences
@@ -8,6 +10,9 @@ The capture worker also preserves refusal. These are scan/capture laws, not
 whole-world equalities: the updated world must still be threaded to bodies,
 and complete-domain admission must be re-established independently.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

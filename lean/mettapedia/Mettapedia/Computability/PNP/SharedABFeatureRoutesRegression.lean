@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
 
 /-!
 # Regression checks for reduced raw `(a, b)` shared-feature obstructions
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
 These wrappers pin the reduced-surface counting barrier directly on the shared
 raw `(a, b)` route classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.SharedABFeatureRoutesRegression
 

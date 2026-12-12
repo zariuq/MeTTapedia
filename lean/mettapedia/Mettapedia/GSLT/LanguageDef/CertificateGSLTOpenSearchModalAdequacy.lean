@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Modal adequacy of open certificate search
@@ -15,6 +17,9 @@ when an open derivation with that ledger exists. The OSLF diamond of the
 reflexive-transitive closure expresses the same existence statement. The
 primitive diamond is deliberately not substituted for closure reachability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

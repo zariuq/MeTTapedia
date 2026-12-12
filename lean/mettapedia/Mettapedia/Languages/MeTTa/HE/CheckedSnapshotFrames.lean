@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
-import Mettapedia.Languages.MeTTa.HE.CheckedRawRecord
-import Mettapedia.Algorithms.ExhaustiveSearch
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
+public import Mettapedia.Languages.MeTTa.HE.CheckedRawRecord
+public import Mettapedia.Algorithms.ExhaustiveSearch
 
 /-!
 # Checked capture and restore of annotated HE frames
@@ -11,6 +13,9 @@ captured environment. A proved conflict rejects that occurrence;
 insufficient allowance declines. The reached program world is never
 taken from the captured frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +32,7 @@ inductive Merge (p : Policy) (captured caller : Frame) where
   | restored (frame : Frame) (valid : Frame.SnapshotMergeRel p captured caller frame)
   | rejected (conflict : ¬∃ out, LogicalMergeRel captured.bindings caller.bindings out)
 
-private def restored (p : Policy) (captured caller : Frame) (output : Entry.Value.Environment)
+def restored (p : Policy) (captured caller : Frame) (output : Entry.Value.Environment)
     (read : Entry.Value.UnifyRel p.rebuilding captured.environment caller.leftPacket caller.rightPacket output) :
     {after : Frame // Frame.SnapshotMergeRel p captured caller after} :=
   let binds := conjoined captured.bindings caller.bindings

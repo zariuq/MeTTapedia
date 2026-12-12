@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CertificateFragment
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CertificateFragment
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
 
 /-!
 # two-sort Checking Service
@@ -16,6 +18,9 @@ packages the existing TwoSortPiSigmaId conversion facts into a small service API
 - checked certificate conversion along definitional equality
 - explicit judgment preservation after conversion
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services
 

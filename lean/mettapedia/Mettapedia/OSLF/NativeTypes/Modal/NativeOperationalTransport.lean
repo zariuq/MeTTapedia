@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventControls
-import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedEventControls
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventControls
-import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterOrderControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventControls
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedEventControls
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventControls
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterOrderControls
 
 /-!
 # Actual native operational evidence and contextual transport
@@ -12,3 +14,5 @@ earns complete contextual receipt transport and actual event presheaves over
 the same binding clone as native constructor interpretation. Mixed-sort
 controls distinguish dependency-context order from function-domain order.
 -/
+
+@[expose] public section

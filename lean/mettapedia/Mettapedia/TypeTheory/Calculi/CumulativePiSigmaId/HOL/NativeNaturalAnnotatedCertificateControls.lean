@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedCertificates
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedReindexingControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedCertificates
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedReindexingControls
+import all Init.Prelude
 
 /-!
 # Original-checker controls for annotated conversion certificates
@@ -13,6 +16,9 @@ Specialization preserves accepted codes, but it can repair a raw code whose
 two middle terms originally disagreed. Such an accepted specialization is
 not evidence that the original code was accepted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

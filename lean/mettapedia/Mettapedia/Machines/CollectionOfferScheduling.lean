@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Collection opportunities for interleaved execution owners
@@ -15,6 +17,8 @@ owner. Per-visit offers preserve source order and offer to both owners.
 These are scheduling laws, not a proof of the collector's root traversal or
 of the C implementation. Heap safety retains its own ownership obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

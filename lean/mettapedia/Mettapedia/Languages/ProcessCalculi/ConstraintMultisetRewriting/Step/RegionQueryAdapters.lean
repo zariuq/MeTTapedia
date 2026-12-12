@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
 
 /-!
 # Conservative exact-query admission adapters
@@ -8,6 +10,8 @@ Exact query lists enter the region-query admission through their actual
 These laws make no claim that an at-model footprint establishes a query's
 observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.FiniteUnifier
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.FiniteUnifier
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
 
 /-!
 # The head dispatch of finite unification
@@ -9,6 +11,9 @@ discharges an equation, selects its variable side, requests
 child equations, or detects incompatible heads. Neither equal
 function heads nor selection of a variable is itself a solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

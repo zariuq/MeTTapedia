@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.LooseRelationCompanions
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mettapedia.GSLT.LanguageDef.GSLTILStructuralComparison
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationCompanions
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mettapedia.GSLT.LanguageDef.GSLTILStructuralComparison
 
 /-!
 # The layered route semantics of GSLT-IL
@@ -24,6 +26,9 @@ The typed fibre is essential.  A finite authored route is normally partial
 on the type of all raw patterns.  Native types select the domain on which
 coverage and proof-relevant determinism can actually be established.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.RouteEquipment
 
@@ -218,36 +223,36 @@ end RepresentedOperationalRoute
 
 namespace DuplicateOccurrenceCanary
 
-private def atom (name : String) : Pattern := .apply name []
-private def sourceSpace := atom "source-space"
-private def targetSpace := atom "target-space"
-private def input := atom "input"
-private def output := atom "output"
+def atom (name : String) : Pattern := .apply name []
+def sourceSpace := atom "source-space"
+def targetSpace := atom "target-space"
+def input := atom "input"
+def output := atom "output"
 
-private def route : RouteDecl :=
+def route : RouteDecl :=
   { occurrence := atom "route-occurrence"
     name := "duplicate"
     sourceSpace := sourceSpace
     targetSpace := targetSpace }
 
-private def firstRule : RouteRule :=
+def firstRule : RouteRule :=
   { occurrence := atom "first-occurrence"
     name := "duplicate"
     source := input
     target := output }
 
-private def secondRule : RouteRule :=
+def secondRule : RouteRule :=
   { occurrence := atom "second-occurrence"
     name := "duplicate"
     source := input
     target := output }
 
-private def program : Program :=
+def program : Program :=
   { spaceRules := []
     routes := [route]
     routeRules := [firstRule, secondRule] }
 
-private def profile : TypedRouteProfile program route where
+def profile : TypedRouteProfile program route where
   Source := Unit
   Target := Unit
   sourcePattern _ := input

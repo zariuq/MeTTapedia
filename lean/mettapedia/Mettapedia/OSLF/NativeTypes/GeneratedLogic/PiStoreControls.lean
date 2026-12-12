@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiStore
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiStore
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiStore
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
 /-!
 # Controls: π's store and its communication index
 
@@ -21,6 +24,9 @@ replicated component copies one component, and from the front door's presentatio
   (`busy_never_inaction`); the index pairs only the inputs and outputs on one channel, so every successor of every
   state is listed once.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

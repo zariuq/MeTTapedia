@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
-import Mettapedia.Languages.MeTTa.HE.BindingProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
+public import Mettapedia.Languages.MeTTa.HE.BindingProjection
 
 /-!
 # Concrete constructor delivery under a selected open type record
@@ -19,6 +21,8 @@ Schematic constructor declarations, recursive inferred type lookup and the
 source-to-native codec still need their broader adapters. No claim that all
 native row-free constructor values satisfy this certificate is made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

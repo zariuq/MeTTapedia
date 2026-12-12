@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedLabelledBisimulation
 
 /-!
 # Actual graph labels for indexed contextual W branches
@@ -11,6 +13,9 @@ authored world/arrow graph labels and the material shape/position models.
 Their injectivity is proved; no inverse for a host world or arrow is needed.
 All label graphs stay at the input graph bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

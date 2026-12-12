@@ -1,8 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionCarrier
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionCarrier
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionCarrier
+import all Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Init.Data.String.Basic
+import all Batteries.Data.List.Basic
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+@[expose] public section
 
 /-!
 # Typed results for official TPTP include resolution
@@ -23,13 +36,13 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionResultCarrier
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution hiding a
 open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category
@@ -159,14 +172,14 @@ def addedTerms : List GrammarRule := [
     "TptpIncludeResult:ResolutionResult"
     [("document", "TptpIncludeResult:ResolvedDocument")]]
 
-private def signatureBase : CalculusLanguageDef :=
+def signatureBase : CalculusLanguageDef :=
   CalculusLanguageDef.extend TptpOfficialIncludeResolutionCarrier.language {}
 
-private def signatureExtension : CalculusLanguageExtension :=
+def signatureExtension : CalculusLanguageExtension :=
   ConstructorSignatureExtension.ofLists addedTypes addedTerms
     (some "TptpOfficialIncludeResolutionResultCarrierV1")
 
-private def signatureCalculusLanguage : CalculusLanguageDef :=
+def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
 def language : LanguageDef := signatureCalculusLanguage.toLanguageDef
@@ -188,11 +201,11 @@ def language : LanguageDef := signatureCalculusLanguage.toLanguageDef
     signatureCalculusLanguage, signatureExtension, signatureBase,
     ConstructorSignatureExtension.ofLists]
 
-private theorem added_type_names_nodup :
+theorem added_type_names_nodup :
     (addedTypes.map (·.name)).Nodup := by
   decide +kernel
 
-private theorem added_type_names_disjoint :
+theorem added_type_names_disjoint :
     List.Disjoint signatureBase.toLanguageDef.typeNames
       (addedTypes.map (·.name)) := by
   have baseSeparate :
@@ -211,11 +224,11 @@ private theorem added_type_names_disjoint :
     (List.all_eq_true.mp addedNamespaced) name addedMembership
   simp [addedYes] at baseNot
 
-private theorem added_term_labels_nodup :
+theorem added_term_labels_nodup :
     (addedTerms.map (·.label)).Nodup := by
   decide +kernel
 
-private theorem added_term_labels_disjoint :
+theorem added_term_labels_disjoint :
     List.Disjoint (signatureBase.terms.map (·.label))
       (addedTerms.map (·.label)) := by
   have baseSeparate :
@@ -234,11 +247,11 @@ private theorem added_term_labels_disjoint :
     (List.all_eq_true.mp addedNamespaced) label addedMembership
   simp [addedYes] at baseNot
 
-private theorem added_terms_validate_all :
+theorem added_terms_validate_all :
     addedTerms.all (fun term => language.validateTerm term == []) = true := by
   decide +kernel
 
-private theorem added_terms_valid (term : GrammarRule)
+theorem added_terms_valid (term : GrammarRule)
     (membership : term ∈ addedTerms) :
     language.validateTerm term = [] := by
   have checked :=
@@ -261,18 +274,18 @@ theorem language_validate : language.validate = [] := by
 
 def validated : ValidatedLanguageDef := ⟨language, language_validate⟩
 
-private theorem language_terms :
+theorem language_terms :
     language.terms =
       TptpOfficialIncludeResolutionCarrier.language.terms ++ addedTerms := by
   simp [language, signatureCalculusLanguage, signatureExtension,
     signatureBase, ConstructorSignatureExtension.ofLists]
 
-private theorem source_supported :
+theorem source_supported :
     CanonicalWire.languageSupported
       TptpOfficialIncludeResolutionCarrier.language := by
   exact TptpOfficialIncludeResolutionCarrier.language_supported
 
-private theorem terms_supported :
+theorem terms_supported :
     language.terms.all CanonicalWire.grammarRuleSupported = true := by
   have source := source_supported
   simp only [CanonicalWire.languageSupported, Bool.and_eq_true] at source
@@ -780,3 +793,5 @@ end Canary
 #print axioms Canary.wrong_outer_constructor_is_rejected
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionResultCarrier
+
+end

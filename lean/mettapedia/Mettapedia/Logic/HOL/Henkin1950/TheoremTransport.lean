@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Henkin1950.AxiomSchemes
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruth
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.AxiomSchemes
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruth
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEquivariance
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEquivariance
 
 /-!
 # Contexts read fillings through their canonical blocks
@@ -8,6 +10,9 @@ abstraction under the restriction, through the canonical block of its body: fill
 abstractions with one binder and bodies of one canonical block or neither an abstraction, give one canonical block
 in every context (`fills_context`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

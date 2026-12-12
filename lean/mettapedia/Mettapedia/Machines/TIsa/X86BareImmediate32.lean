@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86OutcomeLoad
-import Mettapedia.Machines.TIsa.X86PlainFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86OutcomeLoad
+public import Mettapedia.Machines.TIsa.X86PlainFetch
 
 /-!
 # Five-byte immediate moves into the low x86 registers
@@ -8,6 +10,9 @@ The prepared emitter uses a bare B8+r opcode when the value fits unsigned
 32 bits and the physical destination is below eight. This is the
 no-prefix counterpart of the checked extended-register template.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

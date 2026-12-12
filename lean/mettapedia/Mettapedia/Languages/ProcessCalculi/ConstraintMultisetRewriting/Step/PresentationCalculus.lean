@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
-import Mettapedia.GSLT.LanguageDef.InferenceExtraction
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
+public import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Inference judgments extracted from the authored transition
@@ -10,6 +12,9 @@ endpoints of an inference schema. Relation queries become premise judgments;
 they are not axioms or host-issued certificates. A semantic interpretation
 must establish each of them. Extraction refuses unsupported premise forms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -92,7 +97,7 @@ theorem execute_meaning (queries : Queries) (s f t : Pattern)
   rw [execution, preparation, permission]
   exact List.mem_singleton_self _
 
-private def schema : RuleSchema := rules[0]
+def schema : RuleSchema := rules[0]
 
 private theorem schema_formals : schema.metavariables = [("s", 0), ("f", 0), ("t", 0)] := by
   change occurrenceEraseDups (patternsMetavariableOccurrencesAt 0

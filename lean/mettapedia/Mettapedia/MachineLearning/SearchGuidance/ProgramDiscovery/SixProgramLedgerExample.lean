@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
 
 /-!
 # Exact adaptive-portfolio oracle
@@ -7,6 +9,8 @@ Four arms, three generations, and a two-arm budget reproduce the frozen
 adaptive-portfolio conformance fixture.  The examples separate verified union
 coverage from lineage-dependent evidence licensing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.AdaptivePortfolio
 namespace SixProgramLedgerExample

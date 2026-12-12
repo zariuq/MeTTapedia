@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledRowOrigin
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledRowOrigin
 
 /-! Encoded source values and faults admit no further prepared firing,
 including through equation-saturated or canonically committed execution.
 This conclusion uses the actual compiled declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteRecovery
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteRecovery
 
 /-!
 # Shared exact `(a,b)` ERM interface data
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteRecovery
 This module contains the manuscript-facing recovery-data structures for ERM
 over shared raw exact `(a,b)` affine-feature and sparse-threshold classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

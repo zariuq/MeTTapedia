@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.GSLT.Compilation.Uniform.OrderedRows
-import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedRows
+public import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
 
 /-!
 # Rules with query premises compiled to the transform step
@@ -25,6 +27,9 @@ and so does a rule that takes a vector apart (`Controls.dropping_compiles`). The
 rule asking at an unbound input is refused (`Controls.unbound_refused`), and so is a rule
 over a bag (`Controls.bag_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RunContracts.ScopedOutcome
+module
+
+public import Mettapedia.Machines.RunContracts.ScopedOutcome
 
 /-!
 # Durable task permits, receipts, and supervision boundaries
@@ -30,6 +32,8 @@ of the durable ledger is atomic and survives restart. It proves neither physical
 storage durability nor exactly-once external effects. The crash-window examples
 show why the ledger alone cannot establish the latter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

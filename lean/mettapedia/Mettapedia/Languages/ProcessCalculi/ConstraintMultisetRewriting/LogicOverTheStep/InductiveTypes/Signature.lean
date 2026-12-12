@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Facts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Facts
 
 /-!
 # The signature of the examples: numbers, lists of numbers, vectors, and work rows
@@ -17,6 +19,9 @@ the three types, a schema that makes the row `natRow junkE` from nothing, one th
 the numeral two from nothing, and the three rules of addition. Each constructor activates the step
 instance `ctor` of its declared rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveOperatorFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveProfileFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveOperatorFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveProfileFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatShiftKernelFrontierCore
 
 /-!
 # Seed/Live Operator Frontier on the Windowed Cole-Hopf Heat Route
@@ -14,6 +16,8 @@ It also records that the pointwise seed/live-profile shell, the finite
 sampled-kernel shell, and the finite shift-kernel shell are all exact
 specializations of this one concrete operator frontier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

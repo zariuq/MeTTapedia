@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-! # Reading the common labelled LBNF tree representation -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -16,10 +20,11 @@ partial def text : Atom → Decode String
   | other => throw s!"not scalar text: {repr other}"
 
 /-- A finite list `(LCons item rest)` ending in `LNil`. -/
-partial def items : Atom → Decode (List Atom)
+def items : (tree : Atom) → Decode (List Atom)
   | .expression [.symbol "LCons", item, rest] => do pure (item :: (← items rest))
   | .symbol "LNil" => pure []
   | other => throw s!"not a list: {repr other}"
+termination_by structural tree => tree
 
 /-- A node: its production label and children. -/
 def node : Atom → Decode (String × List Atom)

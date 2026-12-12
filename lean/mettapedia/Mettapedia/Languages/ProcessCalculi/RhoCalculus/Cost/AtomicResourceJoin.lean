@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
 
 /-!
 # Atomic located-resource joins
@@ -9,6 +11,8 @@ together, while its contractum and the corresponding purse tails appear
 together.  This decomposition is independent of any runtime reservation or
 locking protocol.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

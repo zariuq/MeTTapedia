@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Families
-import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
-import Mathlib.CategoryTheory.Sites.Subsheaf
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Families
+public import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
+public import Mathlib.CategoryTheory.Sites.Subsheaf
 
 /-!
 # Sheaf forcing, and its agreement with forcing on the product site
@@ -41,6 +43,8 @@ sections on the whole space that agree on each half forces their equality on the
 and in sheaves, while forcing without covers refutes it (`cover_free_disagrees` in
 `Sheaves.Cantor`). The sheafification identifies the two sections (`sheafUnit_identifies`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralSelectedRuleBounds
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralSelectedRuleBounds
 
 /-! Successful source pattern matches construct actual shared matcher
 receipts in selected generated pattern rows. Capture typing and binding
 coverage are obtained from actual inference and admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

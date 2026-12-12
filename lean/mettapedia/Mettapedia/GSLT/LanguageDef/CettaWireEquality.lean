@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-! Exact constructive equality of the shared physical S-expression carrier. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

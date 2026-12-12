@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalCanonicalModelMap
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedCorrectedComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelMapControls
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalCanonicalModelMap
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedCorrectedComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelMapControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualInterpretationControls
 
 /-!
 # Canonical logical maps retaining declared native evidence
@@ -12,6 +14,9 @@ a function-indexed finite family, both supplied witness positions and a
 nonidentity assumption exchange. Comparison is available on all retained raw
 contexts through the complete common-carrier corrected isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

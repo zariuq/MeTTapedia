@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceCoveredFuturePowerSmallMaps
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebraControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceCoveredFuturePowerSmallMaps
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebraControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceCoveredFuturePowerSmallMaps
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebraControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite material controls for covered-power smallness
@@ -72,7 +87,7 @@ def thresholdEnumeration (number : Nat) (point : Stagesᵒᵖ) :
       exact ⟨⟨argument.2, available.2⟩, Prod.ext available.1.symm rfl⟩
     · rintro ⟨receipt, same⟩
       exact same ▸ (⟨rfl, receipt.property⟩ :
-        (thresholdPredicate number point).holds ⟨_, (HSet.quineAtom, receipt.val)⟩)
+        (thresholdPredicate number point).holds { obj := _, val := (HSet.quineAtom, receipt.val) })
 
 def thresholdPower (number : Nat) (point : Stagesᵒᵖ) : Power tagged point :=
   ⟨thresholdPredicate number point, ⟨thresholdEnumeration number point⟩⟩
@@ -114,7 +129,7 @@ def advanceTo (number : Nat) : world 0 ⟶ world number := (homOfLE (Nat.zero_le
 
 theorem threshold_future (number : Nat) :
     (thresholdPower number (world 0)).val.holds
-      ⟨⟨world (number+1), advanceTo (number+1)⟩, (HSet.quineAtom, true)⟩ :=
+      { obj := ⟨world (number+1), advanceTo (number+1)⟩, val := (HSet.quineAtom, true) } :=
   ⟨rfl, Or.inr (Nat.le_refl _)⟩
 
 theorem threshold_le_of_equal (first second : Nat)
@@ -196,3 +211,5 @@ theorem duplicate_receipts_not_independent (code : ReceiptCode duplicatedEnumera
   fun ⟨left, right⟩ => right ((duplicate_receipts_saturated code future).mp left)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceCoveredFuturePowerSmallMapsControls
+
+end

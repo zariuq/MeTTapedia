@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBody
-import Mettapedia.Machines.TypedScalarEquality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBody
+public import Mettapedia.Machines.TypedScalarEquality
 
 /-!
 # Semantics-preserving normalization of extracted scalar bodies
@@ -9,6 +11,8 @@ as swapped less-than tests. It preserves partial evaluation, result sorts and
 the live tuple-head check. Source extraction happens first: a discarded branch
 cannot conceal an unsupported effect from the extractor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

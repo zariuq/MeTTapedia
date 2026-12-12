@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Relation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.InterpControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Relation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.InterpControls
 
 /-!
 # Controls for the witness-indexed relation
@@ -35,6 +37,8 @@ import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impred
   the token saying that the parameter is the numbers (`listNat_param_related`), and
   not to the lists of lists of numbers (`listNat_listList_unrelated`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

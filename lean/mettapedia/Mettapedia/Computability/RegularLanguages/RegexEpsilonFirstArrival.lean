@@ -1,6 +1,8 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeCoverage
-import Mettapedia.Computability.RegularLanguages.RegexPikePrefix
-import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeCoverage
+public import Mettapedia.Computability.RegularLanguages.RegexPikePrefix
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
 
 /-!
 # Epsilon first arrivals and memoized depth-first search
@@ -9,6 +11,9 @@ The complete closure may explore beyond its first eligible terminal. Its
 first eligible emitted snapshot nevertheless agrees with the short-circuiting
 recursive search, including capture registers and branch history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -428,10 +433,10 @@ end Graph
 
 namespace Controls
 
-private def probe : OrderedGraphSearch.Probe Unit Unit 1 :=
+def probe : OrderedGraphSearch.Probe Unit Unit 1 :=
   ⟨fun _ position => position.val < 1, fun _ _ => false⟩
 
-private def graph : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def graph : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 3
   | 1 => .save 0 2
@@ -439,9 +444,9 @@ private def graph : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   | 3 => .save 1 2
   | _ => .accept ()
 
-private def initial : Thread (Fin 5) 1 := ⟨(0, 0), fun _ => none, []⟩
-private def preferred : Thread (Fin 5) 1 := (initial.branch 1 false).saved 2 0
-private def discarded : Thread (Fin 5) 1 := (initial.branch 3 true).saved 2 1
+def initial : Thread (Fin 5) 1 := ⟨(0, 0), fun _ => none, []⟩
+def preferred : Thread (Fin 5) 1 := (initial.branch 1 false).saved 2 0
+def discarded : Thread (Fin 5) 1 := (initial.branch 3 true).saved 2 1
 
 private theorem preferred_least :
     LeastSimple (phaseGraph graph) probe (fun _ => true) initial preferred := by
@@ -455,7 +460,7 @@ theorem ordered_first_arrival_retains_the_exact_preferred_capture :
       preferred.registers 0 = some 0 ∧ preferred.registers 1 = none := by
   exact ⟨preferred_least, rfl, rfl⟩
 
-private def guarded : Fin 3 → Node (Fin 3) Unit Unit Unit := fun state =>
+def guarded : Fin 3 → Node (Fin 3) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .assertion () 1
   | 1 => .consume () 2

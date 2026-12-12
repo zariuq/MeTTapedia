@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadEquivalence
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadEquivalence
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
 
 /-!
 # Closed row readings descend through native dead-name agreement
@@ -9,6 +11,8 @@ conditional-row matching relation. Its tested syntax has no metavariables; targe
 instances remain arbitrary. A dead-name extension preserves and reflects these readings, including
 schemas and their latent equations. Models in the larger frame are supplied by fresh generators.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

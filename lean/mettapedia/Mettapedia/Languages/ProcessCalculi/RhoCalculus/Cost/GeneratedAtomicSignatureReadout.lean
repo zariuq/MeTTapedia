@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionEquationModel
-import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureValuation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionEquationModel
+public import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureValuation
 
 /-!
 # Atomic signature readout of the generated static binding quotient
@@ -14,6 +16,9 @@ at arbitrary semantic environments. Its descended map uses the already
 constructed full binding quotient. No signature monoid equations are added
 to that quotient, and equality of words need not reflect literal authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

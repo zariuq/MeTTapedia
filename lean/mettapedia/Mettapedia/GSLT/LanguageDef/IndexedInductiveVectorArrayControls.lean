@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTypingControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTypingControls
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTypingControls
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Ordered array realization controls
@@ -80,3 +87,5 @@ theorem nonempty_result_judgment :
 #print axioms nonempty_result_judgment
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.VectorArrayControls
+
+end

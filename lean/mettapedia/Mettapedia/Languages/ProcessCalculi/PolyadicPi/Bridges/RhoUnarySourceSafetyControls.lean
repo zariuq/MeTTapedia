@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRhoControls
 
 /-!
 # Controls for admitted scopes and actual whole-program initialization
@@ -12,6 +14,9 @@ admitted. A retained lambda definition and call enter the authored rho
 runtime with a fresh result channel and initialize in exactly sixteen
 communications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

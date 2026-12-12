@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ListCells
+module
+
+public import Mettapedia.Machines.Cursor.ListCells
 
 /-!
 # Relational append as two resumable alternatives
@@ -13,6 +15,8 @@ This proves the structural step law. Native substitution and list-carrier
 matching remain governed by `Cursor.ListCells`, rather than being assumed to
 be ordinary expression equality.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Machines.RelationalAppend
 open Cursor.ListCells

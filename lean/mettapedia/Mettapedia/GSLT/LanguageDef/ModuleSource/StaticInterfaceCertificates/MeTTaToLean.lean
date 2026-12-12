@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.MeTTaToLeanData
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.MeTTaToLeanData
+@[expose] public section
+
 /-! # Static signature certificate for MeTTaToLean -/
 set_option autoImplicit false
 set_option maxHeartbeats 14000000
@@ -61,3 +65,5 @@ theorem checked : included = some true :=
   compare_two Source.library Source.module ["CoreLeanSig"] ["mt","Core"] [] [input] required supplied
     supplied_known required_known accepted
 end Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.MeTTaToLeanView
+
+end

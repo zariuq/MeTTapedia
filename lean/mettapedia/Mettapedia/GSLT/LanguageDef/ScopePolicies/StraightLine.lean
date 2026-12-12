@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.UnaryNumeralMatching
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumeralMatching
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.CoreLanguageDef
 
 /-!
 # The language definition and the evaluator agree on straight-line programs
@@ -38,6 +40,9 @@ the terms of a presented theory are closed, and a slot is a free variable
 when the store already binds the slot the evaluator refines and the definition
 does not step (`refinement_not_covered`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

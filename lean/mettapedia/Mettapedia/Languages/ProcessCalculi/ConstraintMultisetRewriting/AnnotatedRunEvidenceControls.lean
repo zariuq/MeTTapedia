@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidenceBridges
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidenceEquivariance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidenceBridges
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidenceEquivariance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAttemptOutcomesControls
 
 /-!
 # Controls for evidence-rich histories
@@ -14,6 +16,9 @@ The controls distinguish three claims that are easy to conflate:
 * an environment input is not a failed attempt and cannot in general be
   erased from an execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

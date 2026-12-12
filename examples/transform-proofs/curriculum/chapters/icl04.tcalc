@@ -1,0 +1,16 @@
+(prove add_0_r ((n Nat)) (= (plus n 0) n) (induct n))
+(prove add_succ_r ((n Nat) (m Nat)) (= (plus n (s m)) (s (plus n m))) (induct n))
+(prove add_comm ((n Nat) (m Nat)) (= (plus n m) (plus m n)) (induct n add_0_r add_succ_r))
+(prove add_assoc ((n Nat) (m Nat) (p Nat)) (= (plus (plus n m) p) (plus n (plus m p))) (induct n))
+(prove double_compute () (= (double 3) 6) refl)
+(prove double_spec ((n Nat)) (= (double n) (plus n n)) (induct n add_succ_r))
+; Ordinary induction constructs the whole smaller prefix before using the step.
+(theorem complete-prefix () ((d (wf ?n)) (step (advances ?p))) (prefix ?p ?n)
+  (induct d
+    (WZ () (introduce (?m) (lower) (cases lower)))
+    (WS (tail) (have (earlier (prefix ?p ?d.n)) (ih tail step)
+      (introduce (?m) (lower) (cases lower
+        (next-index () (use-advances step earlier))
+        (earlier-index (small) (use-prefix earlier small))))))))
+(theorem strong_induction () ((d (wf ?n)) (step (advances ?p))) (holds ?p ?n)
+  (use-advances step (complete-prefix d step)))

@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLDefinitionReductDenotation
-import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationInsertionCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLDefinitionReductDenotation
+public import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationInsertionCoherence
+import all Init.Prelude
 
 /-!
 # A definition-respecting HOL/native declaration model
@@ -11,6 +14,9 @@ and the native declaration signature gains its checked body. The Henkin
 model for the source extension is constructed by closed-term substitution,
 so the new symbol denotes its defining body without an extra assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,7 +44,7 @@ theorem prior_name_absent (signature : LogicalSignature Base Const)
       | none => rfl
       | some entry => simp [base, Signature.typeOf?, prior] at fresh
 
-private theorem tower_name_absent (signature : LogicalSignature Base Const)
+theorem tower_name_absent (signature : LogicalSignature Base Const)
     (name : DeclName) (fresh : signature.rules.constantType name = none) :
     Tower.rules.constantType name = none := by
   unfold LogicalSignature.rules extendRules combinedType at fresh
@@ -46,7 +52,7 @@ private theorem tower_name_absent (signature : LogicalSignature Base Const)
   | none => exact base
   | some type => simp [base] at fresh
 
-private def extendedConstant (signature : LogicalSignature Base Const)
+def extendedConstant (signature : LogicalSignature Base Const)
     (name : DeclName) {target : HOL.Ty Base} :
     ∀ {type : HOL.Ty Base}, HOL.DefinedConst Const target type → Tower.Tm 0
   | _, .old symbol => signature.constant symbol

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofProducingSearch
-import Mettapedia.TypeTheory.TH0SimultaneousSubstitutionService
+module
+
+public import Mettapedia.Logic.ProofProducingSearch
+public import Mettapedia.TypeTheory.TH0SimultaneousSubstitutionService
 
 /-!
 # A proof-producing syntactic unifier service for TH0 packets
@@ -22,6 +24,9 @@ Search origins and rejected guesses remain visible, while semantic acceptance
 depends only on this independent checker.  A canonical wire lowering provides
 the same boundary for a future native implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

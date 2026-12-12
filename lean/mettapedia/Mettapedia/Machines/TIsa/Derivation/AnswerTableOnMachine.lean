@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.AnswerTable
-import Mettapedia.Machines.TIsa.Derivation.Evaluator
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.AnswerTable
+public import Mettapedia.Machines.TIsa.Derivation.Evaluator
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Positive answer rounds on the Transform evaluator
@@ -15,6 +17,9 @@ The two layers are not a change of the general store discipline.
 Consumption, destructive effects, and asks whose truth is not
 preserved by extending the answer relation are not table rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,7 +152,7 @@ theorem materialized_presence_eq_table (program : List (Clause n)) (limit : ℕ)
   rw [materialized_count_eq_derivations, List.length_pos_iff_exists_mem, presence_exact]
   exact exists_congr (mem_enumerate_iff program limit key)
 
-private def four : List (Clause 2) := [⟨0, []⟩, ⟨0, []⟩, ⟨1, [0, 0]⟩]
+def four : List (Clause 2) := [⟨0, []⟩, ⟨0, []⟩, ⟨1, [0, 0]⟩]
 
 theorem two_selectors_give_four_publications : occurrenceCount (materialized four 2) 1 = 4 := by
   rw [materialized_count_eq_table]

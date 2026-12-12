@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
 
 /-!
 # A Bayesian likelihood-revision world model
@@ -11,6 +13,8 @@ the posterior, or no answer if the accumulated evidence is impossible.
 This is a genuine nonadditive revision regime. A change of the reference prior
 uses the separate Bayesian prior-reduction theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.Bayesian
 

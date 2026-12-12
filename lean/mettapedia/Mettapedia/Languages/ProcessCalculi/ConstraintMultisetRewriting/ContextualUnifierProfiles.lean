@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPair
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPair
 
 /-!
 # Proved contextual solver cases share one frame contract
@@ -11,6 +13,8 @@ pairs supply actual principal frame answers. Their proofs have independent
 scope, occurrence and factorization laws. The common contract supports
 composition and fresh-frame execution without supplying an assumed solver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

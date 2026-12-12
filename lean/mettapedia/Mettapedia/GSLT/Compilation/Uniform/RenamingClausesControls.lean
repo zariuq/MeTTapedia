@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.RenamingClauses
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.RenamingClauses
 
 /-!
 # Controls: renaming bound indices, as clauses
@@ -8,6 +10,9 @@ renames `PiOut(#0, #1)` to `PiOut(#1, #0)`, leaves the index bound under one mor
 it, and has exactly one preimage of a term. The shift by one binder has no preimage at `#0`, and the exchange moves
 `PiOut(#0, #1)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

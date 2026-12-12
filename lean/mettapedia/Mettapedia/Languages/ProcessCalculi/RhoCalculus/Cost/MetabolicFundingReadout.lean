@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # Ordered located-stack readouts of actual funding covers
@@ -10,6 +12,9 @@ retains every signing atom, every cell in tail order, and the nominal location.
 No scalar purse is substituted for this information. Numerical burn is a
 derived observation of the same consumed signatures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

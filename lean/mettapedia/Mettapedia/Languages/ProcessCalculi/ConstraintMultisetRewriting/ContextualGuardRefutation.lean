@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
 
 /-!
 # Certified absence from the existing contextual equation worklist
@@ -9,6 +11,8 @@ Only a certified refutation of every such problem establishes the absence
 ask. A residual, including a solved compatible instance or fuel exhaustion,
 does not certify absence. The checker exports no local binding or answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

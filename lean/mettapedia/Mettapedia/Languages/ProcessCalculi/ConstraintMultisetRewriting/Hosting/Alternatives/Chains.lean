@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
 
 /-!
 # Histories of the step up to fresh names and row identities
@@ -27,6 +29,8 @@ kind.
   So a class of histories up to fresh names, openings, extensions and row identities is a word of
   rules, and its answer is well defined on the class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

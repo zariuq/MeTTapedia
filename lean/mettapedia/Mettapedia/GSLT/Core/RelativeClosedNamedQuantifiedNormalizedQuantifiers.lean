@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalizedFunctions
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNativeDeclarations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowValueComparison
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalizedFunctions
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNativeDeclarations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowValueComparison
 
 /-!
 # Complete normalized quantifier values are independently determined
@@ -11,6 +13,9 @@ independently formed argument and result objects. Equality of the complete
 base functors identifies these values with the original program map's
 chosen target quantifiers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

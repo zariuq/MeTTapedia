@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Causality.SemiringFactLayers
-import Mettapedia.GSLT.Causality.SemiringFactPostings
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactLayers
+public import Mettapedia.GSLT.Causality.SemiringFactPostings
+public import Std.Data.HashMap.Lemmas
 
 /-! # Publish one weighted round from the indexed rule batch
 The old and fresh maps are distinct; a rule is priced while both still
 denote its entry values. Only after the batch is formed may its outputs
 be combined. No input-order, proof-order, or wall-time claim follows
 from equality of these finite scalar maps. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Resident
 

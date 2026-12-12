@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireDemand
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Licence
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireDemand
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Licence
 
 /-! # The contextual evaluation law on packed storage
 
@@ -7,6 +9,9 @@ An addressed contraction checks both permission to descend and readiness
 of the redex. The policy traversal consumes raw storage ports; the local
 rule consumes the guest term it finds. The read and the published value are
 on the same encoded occurrence. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

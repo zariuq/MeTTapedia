@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
 
 /-!
 # Native many-sorted pure-label bisimulation and exact source behavioral comparison
@@ -13,6 +15,8 @@ The reaction family consists of mapped source rules. Auxiliary labels and
 administrative observer rules are not part of this equivalence; no equality
 with full observer bisimulation or current structural views is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

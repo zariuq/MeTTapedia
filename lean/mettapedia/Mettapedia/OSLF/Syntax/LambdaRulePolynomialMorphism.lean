@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
-import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
-import Mettapedia.OSLF.Syntax.LambdaSemanticRulePolynomial
-import Mathlib.CategoryTheory.Functor.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+public import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
+public import Mettapedia.OSLF.Syntax.LambdaSemanticRulePolynomial
+public import Mathlib.CategoryTheory.Functor.Basic
 
 /-!
 # Lambda binding-clone maps as rule-presentation maps
@@ -11,6 +13,9 @@ The authored beta and congruence schemes are interpreted over semantic
 binding clones.  A clone map sends their endpoints and recursive premises to
 the corresponding judgments in the target clone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ universe u v
 variable {A : BindingCloneAlgebra.Algebra.{u} sig}
 variable {B : BindingCloneAlgebra.Algebra.{v} sig}
 
-private abbrev ShapeImageAt (h : FreeBindingClone.Hom A B)
+abbrev ShapeImageAt (h : FreeBindingClone.Hom A B)
     {j : Judgment A} (shape : RuleShape A j)
     (targetJudgment : Judgment B) :=
   Σ target : RuleShape B targetJudgment,
@@ -38,7 +43,7 @@ private abbrev ShapeImageAt (h : FreeBindingClone.Hom A B)
         premiseJudgment target p =
           mapJudgment h (premiseJudgment shape (position p)))
 
-private noncomputable def image (h : FreeBindingClone.Hom A B) :
+noncomputable def image (h : FreeBindingClone.Hom A B) :
     {j : Judgment A} → (shape : RuleShape A j) →
       ShapeImageAt h shape (mapJudgment h j)
   | _, .beta body arg => by
@@ -104,7 +109,7 @@ private noncomputable def image (h : FreeBindingClone.Hom A B) :
         rfl
       exact e.symm ▸ normal
 
-private noncomputable def rollImage (h : FreeBindingClone.Hom A B)
+noncomputable def rollImage (h : FreeBindingClone.Hom A B)
     {j : Judgment A} (shape : RuleShape A j)
     (children : (p : premisePosition shape) →
       (rules B).Fix () (mapJudgment h (premiseJudgment shape p)))
@@ -115,7 +120,7 @@ private noncomputable def rollImage (h : FreeBindingClone.Hom A B)
     change (rules B).Fix () (premiseJudgment pictured.1 p)
     exact (pictured.2.2.down p).symm ▸ children (pictured.2.1 p))
 
-private theorem rollImage_cast_heq (h : FreeBindingClone.Hom A B)
+theorem rollImage_cast_heq (h : FreeBindingClone.Hom A B)
     {j : Judgment A} (shape : RuleShape A j)
     (children : (p : premisePosition shape) →
       (rules B).Fix () (mapJudgment h (premiseJudgment shape p)))

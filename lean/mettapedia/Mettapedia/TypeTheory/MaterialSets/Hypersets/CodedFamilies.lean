@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mettapedia.TypeTheory.DependentFamilySectionDescent
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetUniverses
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mettapedia.TypeTheory.DependentFamilySectionDescent
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Bounded codes of actual hyperset families
@@ -24,6 +26,8 @@ explicit graph `Presentation`. The bounds are specifically for `HSet.{u}`
 families with propositional material membership, not evidence-sensitive graph
 occurrence families or arbitrary families of higher host-universe levels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

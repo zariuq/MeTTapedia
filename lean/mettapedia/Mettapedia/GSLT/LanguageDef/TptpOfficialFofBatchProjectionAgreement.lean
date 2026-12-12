@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofBatchProjectionLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationBatchAgreement
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofBatchProjectionLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationBatchAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedFormulaExecution
 
 /-!
 # Exact official-FOF metadata projection into clausification batches
@@ -15,6 +17,8 @@ The target contains the source occurrence key, polarity and generated
 Skolem/CNF payloads.  Formula names, formula bodies, annotations, refinements
 and source spans occur in the source pattern but cannot occur in the target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,7 +36,8 @@ abbrev FormulaRole := TptpOfficialRoleSemantics.FormulaRole
 abbrev SourceOccurrence :=
   TptpFofClausificationBatchLanguageDef.SourceOccurrence
 
-private def atom (label : String) : Pattern := .apply label []
+protected def atom (label : String) : Pattern := .apply label []
+open Mettapedia.GSLT.LanguageDef.TptpOfficialFofBatchProjectionAgreement (atom)
 
 /-- The supported role/polarity relation is independent of the authored
 rewrite table.  It is the semantic policy that the table must realize. -/

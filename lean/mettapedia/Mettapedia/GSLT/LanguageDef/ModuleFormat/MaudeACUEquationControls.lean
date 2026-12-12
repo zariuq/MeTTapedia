@@ -1,10 +1,24 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUEquationCompilation
-import Mettapedia.Languages.Maude.BagCardinality
-import Mettapedia.Languages.Maude.BagIdempotence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUEquationCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUEquationCompilation
+public import Mettapedia.Languages.Maude.BagCardinality
+public meta import Mettapedia.Languages.Maude.BagCardinality
+public import Mettapedia.Languages.Maude.BagIdempotence
+public meta import Mettapedia.Languages.Maude.BagIdempotence
+public import Mettapedia.Languages.Maude.Examples
+public meta import Mettapedia.Languages.Maude.Examples
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagPresentation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
 
 /-! Equation-stage controls distinguish scalar equations, ground ACU
 extension and the explicitly justified pointwise idempotence strategy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

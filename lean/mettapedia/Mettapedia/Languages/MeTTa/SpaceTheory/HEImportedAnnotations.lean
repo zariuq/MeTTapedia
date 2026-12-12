@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.ModuleSpace
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Ordered imported annotations and their read certificates
@@ -10,6 +12,9 @@ own assignments, in dependency order. The certificate includes that order
 and records empty lists too. This projection does not by itself certify a
 type inference that also reads equations or subtypes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

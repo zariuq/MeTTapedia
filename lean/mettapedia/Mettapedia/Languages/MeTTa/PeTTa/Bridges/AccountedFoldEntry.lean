@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldSourceBoundary
-import Mettapedia.Languages.MeTTa.PeTTa.PagedFoldLedger
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldSourceBoundary
+public import Mettapedia.Languages.MeTTa.PeTTa.PagedFoldLedger
 
 /-!
 # Operand source debits joined to retained callback execution
@@ -14,6 +16,8 @@ The source-evaluator ledger and fold-host administration remain separate.
 Preparation/recognition work and native physical costs are not counted as
 source steps by this profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

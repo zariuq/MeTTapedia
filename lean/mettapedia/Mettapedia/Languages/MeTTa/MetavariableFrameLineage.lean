@@ -1,7 +1,17 @@
-import Mathlib.Logic.Function.Basic
-import Batteries.Tactic.OpenPrivate
-import Mathlib.Data.List.FinRange
-import Mettapedia.Languages.MeTTa.MetavariableFrameStoreEscape
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Batteries.Tactic.OpenPrivate
+public import Mathlib.Data.List.FinRange
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStoreEscape
+
+import all Mathlib.Logic.Function.Basic
+import all Batteries.Tactic.OpenPrivate
+import all Mathlib.Data.List.FinRange
+import all Mettapedia.Languages.MeTTa.MetavariableFrameStoreEscape
+import all Mettapedia.Languages.MeTTa.MetavariableFrameStore
+
+@[expose] public section
 
 /-!
 # Write clocks and activation boundaries of a frame lineage
@@ -310,9 +320,9 @@ theorem ofEntry_mapPayload {Payload : Type u} {Target : Type v}
 
 theorem ofEntry_activate {Payload : Type u} (clock : Nat) (entry : EntryOf Payload) :
     ofEntry clock { entry with activationBoundary := some clock } =
-      (ofEntry clock entry).activate := rfl
+      (ofEntry clock entry).activate := by rfl
 
-theorem ofEntry_write {Payload : Type u} (clock : Nat) (entry : EntryOf Payload)
+private theorem ofEntry_write {Payload : Type u} (clock : Nat) (entry : EntryOf Payload)
     (slot : MetavariableFrame.Slot entry.frame) (value : Option Payload) :
     ofEntry (clock + 1) (updateEntry entry slot.val value (clock + 1)) =
       (ofEntry clock entry).write slot value := by
@@ -370,24 +380,24 @@ theorem project_entry_output {Payload : Type u} (clock : Nat) (entry : EntryOf P
   rw [ofEntry_output, EntryOf.readSlot?_projectSlots, ofEntry_output, EntryOf.readSlot?_valid]
   cases keep slot.val <;> simp [SlotReadbackOf.activationOutput]
 
-private def actualFrame : MetavariableFrame.Frame := ["x", "y"]
+def actualFrame : MetavariableFrame.Frame := ["x", "y"]
 
-private def actualStart : StoreOf Nat :=
+def actualStart : StoreOf Nat :=
   install (StoreOf.empty 1) ⟨0, by decide⟩ actualFrame (fun _ => none)
 
-private def actualFirst : StoreOf Nat :=
+def actualFirst : StoreOf Nat :=
   (write? actualStart ⟨0, 0, 0⟩ (some 11)).get (by decide)
 
-private def actualActive : StoreOf Nat :=
+def actualActive : StoreOf Nat :=
   (activate? actualFirst 0 0).get (by decide)
 
-private def actualLater : StoreOf Nat :=
+def actualLater : StoreOf Nat :=
   (write? actualActive ⟨0, 0, 1⟩ (some 22)).get (by decide)
 
-private def actualCleared : StoreOf Nat :=
+def actualCleared : StoreOf Nat :=
   (write? actualLater ⟨0, 0, 1⟩ none).get (by decide)
 
-private def actualEntry : EntryOf Nat :=
+def actualEntry : EntryOf Nat :=
   (frameAt actualCleared 0).get (by decide)
 
 /-- An entry built by actual store operations retains an unbound slot at a
@@ -419,11 +429,11 @@ theorem actual_store_write_is_lineage_write :
   store_write_to_lineage (store := actualActive) (next := actualLater)
     (ref := ⟨0, 0, 1⟩) (value := some 22) (Option.some_get (by decide)).symm
 
-private def actualTwoFrames : StoreOf Nat :=
+def actualTwoFrames : StoreOf Nat :=
   let first := install (StoreOf.empty 2) ⟨0, by decide⟩ actualFrame (fun _ => none)
   install first ⟨1, by decide⟩ actualFrame (fun _ => none)
 
-private def actualTwoWrites : StoreOf Nat :=
+def actualTwoWrites : StoreOf Nat :=
   let first := (write? actualTwoFrames ⟨0, 0, 0⟩ (some 11)).get (by decide)
   (write? first ⟨1, 1, 0⟩ (some 22)).get (by decide)
 

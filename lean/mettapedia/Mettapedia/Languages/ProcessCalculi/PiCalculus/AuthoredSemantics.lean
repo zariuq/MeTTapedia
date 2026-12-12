@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Named pi terms in the authored GSLT
@@ -18,6 +20,8 @@ closed process-valued channel with a textbook atomic pi name. The laws of
 restriction and of replication are authored equations: a replicated server
 receives through the copy its unfolding puts beside it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

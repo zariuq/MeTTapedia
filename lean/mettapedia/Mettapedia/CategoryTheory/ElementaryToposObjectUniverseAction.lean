@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseLift
-import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseLift
+public import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 
 /-!
 # Object-universe lifting of geometric maps and ordinary cells
@@ -11,6 +13,8 @@ map. Identity, composition and horizontal substitution are actual laws,
 so the size adapter is a strict pseudofunctor of the genuine topos
 two-categories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

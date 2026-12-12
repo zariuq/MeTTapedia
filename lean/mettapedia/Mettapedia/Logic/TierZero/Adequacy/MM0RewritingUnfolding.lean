@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingSpines
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionJudgments
-import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualDummies
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingSpines
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionJudgments
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualDummies
 
 /-!
 # MM0 definition unfolding through a guarded rewriting template
@@ -10,6 +12,8 @@ support masks validate freshness; ordinary data checks validate argument sorts
 and the result sort. The conclusion itself is instantiated by the common
 contextual graft. No conversion proof object is interpreted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

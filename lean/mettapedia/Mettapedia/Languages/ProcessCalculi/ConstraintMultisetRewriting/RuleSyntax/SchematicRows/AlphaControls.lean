@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.AlphaKey
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.QuantifierControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.AlphaKey
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.QuantifierControls
 
 /-!
 # Controls for local keys, rigid captures and variable sharing
@@ -9,6 +11,8 @@ changing only the value's variable while leaving its parameter unchanged, or
 renaming an ambient capture does not. These controls concern label identity;
 they do not deduplicate physical occurrence or derivation origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

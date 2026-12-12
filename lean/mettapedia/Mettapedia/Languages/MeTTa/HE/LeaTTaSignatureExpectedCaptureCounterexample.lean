@@ -1,9 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.BindingLaws
-import MettaHyperonFull.Proofs.Substitution
-import MettaHyperonFull.Proofs.TypeSoundness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.BindingLaws
+public import MettaHyperonFull.Proofs.Substitution
+public import MettaHyperonFull.Proofs.TypeSoundness
+import all Init.Data.Repr
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Raw function-signature capture at an expected-type boundary
@@ -30,18 +36,18 @@ open Spec.Type.Presentation.Exact
 open Spec.Type.Presentation.Selection
 open Spec.Type.RuntimeRefinement
 
-private def rawArrow : Metta.Atom :=
+def rawArrow : Metta.Atom :=
   .expr [.sym "->", .var "t", .sym "B"]
 
-private def freshSignatureVariable : String := "####t#1"
+def freshSignatureVariable : String := "####t#1"
 
-private def freshArrow : Metta.Atom :=
+def freshArrow : Metta.Atom :=
   .expr [.sym "->", .var freshSignatureVariable, .sym "B"]
 
-private def repairedTypeBindings : Metta.Bindings :=
+def repairedTypeBindings : Metta.Bindings :=
   [.val "t" (.sym "B"), .val freshSignatureVariable (.sym "A")]
 
-private def env : Metta.Minimal.MinEnv :=
+def env : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "sigcap-f", rawArrow],
     .expr [.sym ":", .sym "sigcap-a", .sym "A"],
@@ -258,10 +264,10 @@ theorem repaired_selector_accepts_independent_expected_variable :
       preparedFunctionTypes signatureFreshening (by simp) argumentBranches
       returnBranches)
 
-private def localizedArrow : Atom :=
+def localizedArrow : Atom :=
   .expression [.symbol "->", .var "u", .symbol "B"]
 
-private def localizedPresentation : TypeSubst :=
+def localizedPresentation : TypeSubst :=
   [("t", .symbol "B"), ("u", .symbol "A")]
 
 private theorem localizedFormalMatchesArgument :

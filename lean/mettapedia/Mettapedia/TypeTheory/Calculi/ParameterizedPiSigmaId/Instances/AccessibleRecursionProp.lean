@@ -1,9 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Model
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Curry
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Inert
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Eliminators
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Model
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Curry
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Inert
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Eliminators
+import all Init.Prelude
 
 /-!
 # The accessibility package over the tower, with a model
@@ -25,6 +28,9 @@ model computes the recursor (`computes`), and the package's laws hold
 propositional unfolding, proves no closed term of `holds Falsum`
 (`consistent_falsum`), where `Falsum := ∀p : prop. p`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -164,9 +170,9 @@ def model : Model Tower.Head ℕ where
   holds := holdsN
   levels := modelLevels
 
-theorem role_j : modelRoles jN = .computes 6 .leaf := rfl
+theorem role_j : modelRoles jN = .computes 6 .leaf := by rfl
 
-theorem role_rec : modelRoles recN = .computes 5 .leaf := rfl
+theorem role_rec : modelRoles recN = .computes 5 .leaf := by rfl
 
 theorem modelShape : RootShape modelRules modelRoles where
   spine := by

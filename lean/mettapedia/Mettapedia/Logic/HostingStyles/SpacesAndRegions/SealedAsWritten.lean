@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
+
+@[expose] public section
 
 /-!
 # Sealed as written: where a name is no variable, sealing does not depend on the spelling
@@ -668,3 +672,5 @@ theorem sealedTerm_iff_reflective {stage : List TypeExpr} {type : TypeExpr}
 #print axioms sealedTerm_iff_reflective
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

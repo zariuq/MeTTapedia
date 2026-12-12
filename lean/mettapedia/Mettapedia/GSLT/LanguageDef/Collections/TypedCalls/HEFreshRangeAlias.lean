@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
-import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeFrame
+public import Mettapedia.Languages.MeTTa.HE.EqualityClosure
 
 /-!
 # A second fresh arrow range joins the retained private class
@@ -10,6 +12,9 @@ equality between the two private names. This module constructs that match,
 merge, model and selected frame while retaining every incoming constraint.
 The whole standard-if arrow is covered, not only an isolated variable match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

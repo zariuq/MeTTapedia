@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
 
 /-!
 # PNP bounded sample-majority interfaces
 
 Actual switched-local interfaces for bounded samples, explicit defaults, and unrestricted input-dependent fallbacks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

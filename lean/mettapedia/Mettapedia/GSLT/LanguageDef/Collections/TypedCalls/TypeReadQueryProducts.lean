@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRows
 
 /-! # Ordered Cartesian type families under one growing coordinate world -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBInitializationSoundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBInitializationSoundness
 
 /-!
 # MMB variable histories and hypothesis scope
@@ -8,6 +10,9 @@ execution determines the variable and bound-rank counters. Dummy allocations
 are interpreted in one fixed context, distinct from store-pointer numbering.
 Hypothesis evidence uses the independently given original statement premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -931,29 +936,29 @@ theorem step_hyp_preserves_checked_original_scope (signature : TermSignature) (d
 
 namespace Controls.Dummy
 
-private def sorts : List SortInfo := [⟨false, false, true, false⟩, ⟨false, false, false, false⟩,
+def sorts : List SortInfo := [⟨false, false, true, false⟩, ⟨false, false, false, false⟩,
   ⟨false, true, false, false⟩, ⟨false, false, false, true⟩]
-private def args : List ExprType := [⟨0, false, ∅⟩, ⟨0, true, {0}⟩]
-private def constant : TermEntry := ⟨0, [], ⟨0, false, ∅⟩, none⟩
-private def binderTerm : TermEntry := ⟨0, [⟨1, true, {0}⟩], ⟨0, false, ∅⟩, none⟩
-private def signature : TermSignature := fun term =>
+def args : List ExprType := [⟨0, false, ∅⟩, ⟨0, true, {0}⟩]
+def constant : TermEntry := ⟨0, [], ⟨0, false, ∅⟩, none⟩
+def binderTerm : TermEntry := ⟨0, [⟨1, true, {0}⟩], ⟨0, false, ∅⟩, none⟩
+def signature : TermSignature := fun term =>
   if term = 0 then some ⟨[], 0, ∅⟩ else if term = 1 then some ⟨[.bound 1], 0, ∅⟩ else none
-private def tables : Tables := ⟨sorts, [constant, binderTerm], []⟩
-private def commands : List ProofCmd := [.term 0, .dummy 1, .termSave 1, .dummy 0]
-private def context : Context := Statements.context args ++ (dummySorts commands).map Binder.bound
-private def initial : Formats.MMB.State :=
+def tables : Tables := ⟨sorts, [constant, binderTerm], []⟩
+def commands : List ProofCmd := [.term 0, .dummy 1, .termSave 1, .dummy 0]
+def context : Context := Statements.context args ++ (dummySorts commands).map Binder.bound
+def initial : Formats.MMB.State :=
   ⟨[⟨.var 0, args[0]⟩, ⟨.var 1, args[1]⟩], [], [.expr 0, .expr 1], [], 1, 2⟩
-private def afterConstant : Formats.MMB.State :=
+def afterConstant : Formats.MMB.State :=
   { initial with store := initial.store ++ [⟨.app 0 [], ⟨0, false, ∅⟩⟩], stack := [.expr 2] }
-private def firstDummy : Formats.MMB.State :=
+def firstDummy : Formats.MMB.State :=
   { afterConstant with
     store := afterConstant.store ++ [⟨.var 2, ⟨1, true, {1}⟩⟩]
     stack := [.expr 3, .expr 2], heap := initial.heap ++ [.expr 3], nextBound := 2, varCount := 3 }
-private def afterApplication : Formats.MMB.State :=
+def afterApplication : Formats.MMB.State :=
   { firstDummy with
     store := firstDummy.store ++ [⟨.app 1 [3], ⟨0, false, {1}⟩⟩]
     stack := [.expr 4, .expr 2], heap := firstDummy.heap ++ [.expr 4] }
-private def finalState : Formats.MMB.State :=
+def finalState : Formats.MMB.State :=
   { afterApplication with
     store := afterApplication.store ++ [⟨.var 3, ⟨0, true, {2}⟩⟩]
     stack := [.expr 5, .expr 4, .expr 2], heap := afterApplication.heap ++ [.expr 5], nextBound := 3, varCount := 4 }
@@ -1059,19 +1064,19 @@ end Controls.Dummy
 
 namespace Controls.Hypothesis
 
-private def type : ExprType := ⟨0, false, ∅⟩
-private def termDeclaration : TermDecl := ⟨[], 0, ∅⟩
-private def signature : TermSignature := fun term => if term = 0 ∨ term = 1 then some termDeclaration else none
-private def tables : Tables := ⟨[⟨false, false, true, false⟩], List.replicate 2 ⟨0, [], type, none⟩, []⟩
-private def entry : ThmEntry := ⟨[], [.term 0, .hyp, .term 1, .hyp, .term 0]⟩
-private def declaration : TheoremDecl := ⟨[], [.term 0, .term 1], .term 0⟩
-private def commands : List ProofCmd := [.term 0, .hyp, .term 1, .hyp, .ref 0]
+def type : ExprType := ⟨0, false, ∅⟩
+def termDeclaration : TermDecl := ⟨[], 0, ∅⟩
+def signature : TermSignature := fun term => if term = 0 ∨ term = 1 then some termDeclaration else none
+def tables : Tables := ⟨[⟨false, false, true, false⟩], List.replicate 2 ⟨0, [], type, none⟩, []⟩
+def entry : ThmEntry := ⟨[], [.term 0, .hyp, .term 1, .hyp, .term 0]⟩
+def declaration : TheoremDecl := ⟨[], [.term 0, .term 1], .term 0⟩
+def commands : List ProofCmd := [.term 0, .hyp, .term 1, .hyp, .ref 0]
 private def initial : Formats.MMB.State := ⟨[], [], [], [], 0, 0⟩
-private def before : Formats.MMB.State := ⟨[⟨.app 0 [], type⟩], [.expr 0], [], [], 0, 0⟩
-private def after : Formats.MMB.State := { before with stack := [], heap := [.proof 0], hyps := [0] }
-private def finalState : Formats.MMB.State :=
+def before : Formats.MMB.State := ⟨[⟨.app 0 [], type⟩], [.expr 0], [], [], 0, 0⟩
+def after : Formats.MMB.State := { before with stack := [], heap := [.proof 0], hyps := [0] }
+def finalState : Formats.MMB.State :=
   ⟨[⟨.app 0 [], type⟩, ⟨.app 1 [], type⟩], [.proof 0], [.proof 0, .proof 1], [1, 0], 0, 0⟩
-private def unified : Unifier := ⟨[], [], [], []⟩
+def unified : Unifier := ⟨[], [], [], []⟩
 
 private theorem arities (term : Nat) (termDecl : TermDecl) (found : signature term = some termDecl) :
     Statements.arityOf tables.terms term = some termDecl.arguments.length := by

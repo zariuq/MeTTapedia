@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedFormation
 
 /-!
 # The original dependent-pair cons program at its complete interface
@@ -8,6 +10,9 @@ the Sigma of a head predicate witness and that recursive type. Typed beta
 equalities compare its explicit universe annotation with the native recursor's
 universe-valued motive applications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

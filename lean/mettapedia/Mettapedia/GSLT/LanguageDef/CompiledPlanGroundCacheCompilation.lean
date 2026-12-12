@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
 
 /-!
 # Immutable ground-subterm caching for compiled plans
@@ -10,6 +12,8 @@ materialized once in the persistent program region.  This module proves that
 the exact typed-plan semantics is unchanged and counts the constructors
 removed from repeated dynamic materialization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanGroundCacheCompilation
 

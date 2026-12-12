@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Rule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Rule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
 
 /-!
 # Independently opened rows at each selected position
@@ -13,6 +15,8 @@ members expose the user rule and all selected schema terms consistently. The
 scope bag is not an executed batch, and its universal indexing program is not
 the user's program or an admission predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,10 +63,10 @@ def scopeRule {a : Obj} (row : Closure Tm a) : RuleSyntax.Rule Tm :=
 
 def scopeMember (E : Extensions.{uO, uH, uE} Hom) (ext : E.Ext a) {row : Row Tm a} :
     RowUse Tm Hom (E.target ext) row →
-      Option (JointFirings.Member (Tm a) E (Set.univ : RuleSyntax.Program Tm) ext)
+      Option (JointFirings.Member (Tm a) E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program Tm) ext)
   | .shared _ => none
   | .schematic closure opening =>
-      some ⟨scopeRule closure, Set.mem_univ _, opening, ⟨[], [], []⟩, []⟩
+      some ⟨scopeRule closure, RuleSyntax.Program.ofSetOccurrence (Set.mem_univ _),opening, ⟨[], [], []⟩, []⟩
 
 theorem value_shared (X : Frames Tm Hom) (weaken : Hom a target) (term : Tm a)
     (use : RowUse Tm Hom target (.shared term)) : value X weaken use = X.act weaken term := by
@@ -107,10 +111,10 @@ def readUses : List (PackedUse Tm Hom s.frame (E.target f.ext)) :=
 
 def uses : List (PackedUse Tm Hom s.frame (E.target f.ext)) := f.takenUses ++ f.readUses
 
-def scopeMember : JointFirings.Member (Tm s.frame) E (Set.univ : RuleSyntax.Program Tm) f.ext :=
-  ⟨f.rule.scope, Set.mem_univ _, f.opening, ⟨[], [], []⟩, []⟩
+def scopeMember : JointFirings.Member (Tm s.frame) E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program Tm) f.ext :=
+  ⟨f.rule.scope, RuleSyntax.Program.ofSetOccurrence (Set.mem_univ _),f.opening, ⟨[], [], []⟩, []⟩
 
-def scopeBag : JointFirings.Bag (Tm s.frame) E (Set.univ : RuleSyntax.Program Tm) s.frame :=
+def scopeBag : JointFirings.Bag (Tm s.frame) E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program Tm) s.frame :=
   ⟨f.ext, f.scopeMember :: f.uses.filterMap (fun selected => RowUse.scopeMember E f.ext selected.2)⟩
 
 def Fresh (X : Frames Tm Hom) : Prop := f.scopeBag.Fresh X s.scope

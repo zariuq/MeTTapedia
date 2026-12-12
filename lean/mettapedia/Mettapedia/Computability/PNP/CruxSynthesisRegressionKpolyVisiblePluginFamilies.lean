@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalPluginFamilies
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalPluginFamilies
 
 /-!
 # CruxSynthesisRegressionKpolyVisiblePluginFamilies
 
 Plugin lookup, plugin majority, and plugin sample-majority regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

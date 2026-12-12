@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.IndexedQueryCompiler
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedQueryCompiler
+public import Mathlib.Data.List.Sort
 
 /-! # Exact ordered query witnesses for first-order root firings
 
@@ -8,6 +10,9 @@ several witnesses have the same visible endpoint. A complete table sorted
 by the ordinal sequence therefore reconstructs the source's occurrence
 word. The final result uses the actual Transform read-rule firing relation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.IndexedQueryWitnesses
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -57,6 +62,18 @@ def alternatives (facts : List Fact) (r : RewriteRule) (qs : List Call) (ordinal
 def outputs (facts : List Fact) (r : RewriteRule) (qs : List Call) (s : Pattern) : List (List Nat × Pattern) :=
   (matchPattern r.left s).flatMap fun b => (derive facts qs b).map fun e => (e.indices,applyBindings e.final r.right)
 
+/-- A supported rule binds its metavariables outside every binder: its left side and its query arguments are
+first order. -/
+private theorem sites_binderFree {r : RewriteRule} {qs : List Call} (support : Supported r qs) :
+    binderFree (captureSites r) = true := by
+  rw [captureSites, support.premises, captureSitesOf_queries]
+  apply binderFreeList_of_mem
+  intro pattern member
+  simp only [List.mem_cons, List.mem_flatMap] at member
+  rcases member with rfl | ⟨query, inQueries, inArguments⟩
+  · exact (shape support.left).2.2.2
+  · exact (shape (support.inputs query inQueries pattern inArguments)).2.2.2
+
 theorem erase_rule (lang : LanguageDef) (facts : List Fact) (r : RewriteRule) (qs : List Call)
     (support : Supported r qs) (ordinal : Nat) (s : Pattern) (fuel : Nat) :
     (alternatives facts r qs ordinal s).map Prod.snd =
@@ -69,7 +86,7 @@ theorem erase_rule (lang : LanguageDef) (facts : List Fact) (r : RewriteRule) (q
   intro b mem
   rw [← derive_exact lang facts qs b support.external_]
   simp [List.filterMap_map,List.map_map,Function.comp_def,Evidence.erase,
-    ruleReduct?_of_undeclared support.undeclared,
+    ruleReduct?_of_undeclared support.undeclared (keepsCaptures_of_binderFree (sites_binderFree support) _),
     applyBindingsScoped_zero_of_binderFree _ _ _ (shape support.right).2.2.2]
 
 theorem outputs_iff {facts : List Fact} (data : ∀ f ∈ facts, isDataList f.2 = true)

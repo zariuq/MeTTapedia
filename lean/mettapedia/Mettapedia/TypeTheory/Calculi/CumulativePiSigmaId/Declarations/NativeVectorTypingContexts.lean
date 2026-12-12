@@ -1,8 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
 
 /-! Shared exact typing and context replay plans. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,9 +15,9 @@ namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeV
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation
 
-private abbrev C (RootCode : Nat → Type) := StructuralConversionCode.Code Tower.Head RootCode
-private abbrev T (RootCode : Nat → Type) := StructuralTypingReplay.Code Tower.Head (C RootCode)
-private abbrev X (RootCode : Nat → Type) := StructuralTypingReplay.ContextCode Tower.Head (C RootCode)
+abbrev C (RootCode : Nat → Type) := StructuralConversionCode.Code Tower.Head RootCode
+abbrev T (RootCode : Nat → Type) := StructuralTypingReplay.Code Tower.Head (C RootCode)
+abbrev X (RootCode : Nat → Type) := StructuralTypingReplay.ContextCode Tower.Head (C RootCode)
 
 variable {RootCode : Nat → Type}
 

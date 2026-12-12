@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticReflection
-import Mettapedia.Languages.Agda.Structural.StaticRegularityControls
-import Mettapedia.Languages.Agda.StaticSpecification.Examples
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticReflection
+public import Mettapedia.Languages.Agda.Structural.StaticRegularityControls
+public import Mettapedia.Languages.Agda.StaticSpecification.Examples
 
 /-!
 # Controls for reflection of actual native derivations
@@ -10,6 +12,9 @@ the source-to-presentation translator. They include dependent substitution,
 context conversion and the derived comparison of binding and nonbinding
 lambdas. Source refusals transfer in the opposite direction through reflection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

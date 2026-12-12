@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Flags
-import Mettapedia.Machines.TIsa.X86LegacyFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86Flags
+public import Mettapedia.Machines.TIsa.X86LegacyFetch
 
 /-!
 # Fetched arithmetic instructions in the pinned Sail model
@@ -15,6 +17,9 @@ X86BinBlock composes the captured U64 ADD/SUB templates. Other arithmetic
 cases remain in the original handler dependency closure; their instruction
 contracts and complete program refinement remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -184,12 +189,12 @@ theorem fetched_register64 (other : OtherOpcodeHandlers) (vector : VectorOpcodeH
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
-private def mapped (operation : DefinedOperation) (destination : Fin 16) : State :=
+def mapped (operation : DefinedOperation) (destination : Fin 16) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

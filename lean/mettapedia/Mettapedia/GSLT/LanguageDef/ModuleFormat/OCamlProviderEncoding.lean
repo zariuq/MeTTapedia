@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
 
 /-! Every reachable service-cache row retains a source encoding. This
 representation invariant complements typing and semantic soundness: a
 typed row alone need not use a canonical source literal representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

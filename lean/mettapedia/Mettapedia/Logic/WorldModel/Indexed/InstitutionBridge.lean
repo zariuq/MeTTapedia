@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Indexed.Doctrine
-import Mettapedia.PLN.WorldModel.WorldModelInstitution
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.Doctrine
+public import Mettapedia.PLN.WorldModel.WorldModelInstitution
 
 /-!
 # The world-model institution as a doctrine over signatures
@@ -31,6 +33,8 @@ state map between them (`inconsistentInstitution_not_doctrineHom`).
 The bundle's `Hom` carries no category laws; only its image in `WMSignature`
 under `mapHom` is a category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

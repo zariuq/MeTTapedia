@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceSchedule
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceSchedule
 
 /-!
 # A mixed source history starts empty and reuses earned evidence
@@ -7,6 +9,9 @@ Polymorphic reflexivity earns the first record. Transitivity retrieves it
 twice, retaining both premise occurrences. Type instantiation then consumes
 that returned record. The actual source replay loop executes the history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,16 +23,16 @@ open Mettapedia.Languages.OpenTheory
 open SignatureFormation DefinitionAdapters CacheAuthorization Eval InferenceSchedule
 open Effects (State)
 
-private theorem primitive_function : SourceProfile.primitiveContext.signature.typeOperators TypeOp.function = some 2 :=
+theorem primitive_function : SourceProfile.primitiveContext.signature.typeOperators TypeOp.function = some 2 :=
   (ContextControls.core_includes.trans
     (SourceProfile.core_includes_individual.trans SourceProfile.individual_includes)).1
     _ _ ContextControls.function_registered
 
-private theorem primitive_boolean : TypeFormed SourceProfile.primitiveContext.signature Ty.bool :=
+theorem primitive_boolean : TypeFormed SourceProfile.primitiveContext.signature Ty.bool :=
   ContextControls.boolean_formed.mono (ContextControls.core_includes.trans
     (SourceProfile.core_includes_individual.trans SourceProfile.individual_includes))
 
-private theorem primitive_equality : SourceProfile.primitiveContext.signature.constants Const.equality =
+theorem primitive_equality : SourceProfile.primitiveContext.signature.constants Const.equality =
     some (Ty.equality (.var ContextControls.equalityParameter)) :=
   (SourceProfile.core_includes_individual.trans SourceProfile.individual_includes).2 _ _
     (ContextControls.baseContext.addConstant_registered _ _ ContextControls.equality_schema_formed _)
@@ -50,16 +55,16 @@ def parameter : Name := Name.global "A"
 def source : CheckedSourceTerm :=
   ⟨.var (Name.global "value") (.var parameter), .var parameter, by simp [SourceTerm.inferType]⟩
 
-private theorem source_formed : AnnotationsFormed frame.world.signature source.canonical.term := by
+theorem source_formed : AnnotationsFormed frame.world.signature source.canonical.term := by
   have formed : TypeFormed frame.world.signature (.var parameter) := by simp [TypeFormed]
   have free : AnnotationsFormed frame.world.signature (.free ⟨Name.global "value", .var parameter⟩) := .free formed
   simpa only [source, CheckedSourceTerm.canonical, SourceTerm.toDB, boundIndex] using free
 
-private theorem equality_formed : TypeFormed frame.world.signature (Ty.equality source.ty) :=
+theorem equality_formed : TypeFormed frame.world.signature (Ty.equality source.ty) :=
   TypeFormed.function _ frame.functionArity (by simp [source, TypeFormed])
     (TypeFormed.function _ frame.functionArity (by simp [source, TypeFormed]) frame.booleanFormed)
 
-private theorem equality_registered : ConstantInstance frame.world.signature Const.equality (Ty.equality source.ty) := by
+theorem equality_registered : ConstantInstance frame.world.signature Const.equality (Ty.equality source.ty) := by
   refine ⟨Ty.equality (.var ContextControls.equalityParameter),
     ⟨[(ContextControls.equalityParameter, .var parameter)]⟩, frame.equalityRegistered, ?_⟩
   simp [source, TypeSubst.lookup, Ty.equality, Ty.function]
@@ -72,7 +77,7 @@ def reflexivity (cache : Cache) : Invocation frame cache :=
   .refl source (by simp [source, parameter, Name.global, TermReading.SourceResolved, TypeFormation.Resolved])
     source_formed equality_formed equality_registered
 
-private theorem refl_view (record : Record)
+theorem refl_view (record : Record)
     (logical : (reflexivity []).LogicalResult record) :
     CanonicalTerm.EqualityViewSemantics record.conclusion source.canonical source.canonical := by
   obtain ⟨equality, constructed, parts⟩ := logical

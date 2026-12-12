@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
-import Mettapedia.TypeTheory.ContextualComprehensionMorphism
-import Mettapedia.TypeTheory.ContextualStrictMorphismComposition
+module
+
+public import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
+public import Mettapedia.TypeTheory.ContextualComprehensionMorphism
+public import Mettapedia.TypeTheory.ContextualStrictMorphismComposition
 
 /-!
 # Actual contextual maps of local family presentations
@@ -15,6 +17,9 @@ map. Its selected terminal and comprehension structure are likewise
 derived from the actual source morphism. No logical-constructor preservation
 is assumed or inferred from this contextual construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

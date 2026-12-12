@@ -61,9 +61,13 @@ linear per rule rather than an estimate:
 edge that delivers it — plus the arity sum of the constructed nodes, plus the
 forwarder. Summed over all 58 rules that is 572; no rule exceeds 17.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SkeletonExtraction
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.SkeletonExtraction
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8000

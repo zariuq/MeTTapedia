@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.SourceInferenceProjection
-import Mettapedia.Languages.Metamath.InferenceNormalProvabilitySoundness
+module
+
+public import Mettapedia.Languages.Metamath.SourceInferenceProjection
+public import Mettapedia.Languages.Metamath.InferenceNormalProvabilitySoundness
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

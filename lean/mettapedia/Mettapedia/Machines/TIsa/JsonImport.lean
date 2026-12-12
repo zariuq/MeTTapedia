@@ -1,8 +1,14 @@
-import Lean
-import Lean.Data.RArray
-import Mettapedia.Machines.TIsa.TheoryData
-import Mettapedia.Machines.TIsa.Layout
-import Mettapedia.Machines.TIsa.NativeImage
+module
+
+public meta import Lean
+public import Lean.Data.RArray
+public meta import Lean.Data.RArray
+public import Mettapedia.Machines.TIsa.TheoryData
+public meta import Mettapedia.Machines.TIsa.TheoryData
+public import Mettapedia.Machines.TIsa.Layout
+public meta import Mettapedia.Machines.TIsa.Layout
+public import Mettapedia.Machines.TIsa.NativeImage
+public meta import Mettapedia.Machines.TIsa.NativeImage
 
 /-!
 # External JSON adapter for actual native rule tables
@@ -13,6 +19,8 @@ or execute JSON. Redundant FL and rendered-plan fields are cross-checked.
 -/
 
 set_option autoImplicit false
+
+public meta section
 
 namespace Mettapedia.Machines.TIsa.JsonImport
 
@@ -37,7 +45,7 @@ deriving instance ToExpr for NativeImage.Patch
 deriving instance ToExpr for NativeImage.Span
 deriving instance ToExpr for NativeImage.TemplateSample
 
-private def naturalTreeExpr : Lean.RArray Nat → Expr
+def naturalTreeExpr : Lean.RArray Nat → Expr
   | .leaf value => mkApp2 (mkConst ``Lean.RArray.leaf [0]) (mkConst ``Nat) (mkRawNatLit value)
   | .branch pivot left right => mkApp4 (mkConst ``Lean.RArray.branch [0]) (mkConst ``Nat)
       (mkRawNatLit pivot) (naturalTreeExpr left) (naturalTreeExpr right)
@@ -427,3 +435,5 @@ elab "tisa_images% " file:str : term => do
       return values.foldl (fun later value => mkApp2 cons value later) empty
 
 end Mettapedia.Machines.TIsa.JsonImport
+
+end

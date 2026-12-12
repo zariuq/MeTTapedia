@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsStatementPrimitives
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStatementPrimitives
 
 /-!
 # Local types through declarations, writes and lexical cleanup
@@ -8,6 +10,8 @@ cell existence nor pointee typing. The profile is derived through the actual
 parameter/declaration operations; successful local stores and scope cleanup
 retain the corresponding tags.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

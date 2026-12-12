@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.TermPathPosting
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Cursor.TermPathPosting
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Posting chains keyed by a projection
@@ -18,6 +20,8 @@ instances of the same store.
 The model fixes the row order and the links; hash placement of the key map
 and native memory ownership are the adapter's obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

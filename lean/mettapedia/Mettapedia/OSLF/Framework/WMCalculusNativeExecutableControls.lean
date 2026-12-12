@@ -1,6 +1,20 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeExecutable
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeExecutable
+public meta import Mettapedia.OSLF.Framework.WMCalculusNativeExecutable
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public meta import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public meta import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
 
 /-! # Executable WM exploration: revision cycles, contextual guards, and refusal controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

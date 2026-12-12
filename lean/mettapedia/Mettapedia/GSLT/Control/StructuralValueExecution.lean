@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.StructuralValueMachine
+module
+
+public import Mettapedia.GSLT.Control.StructuralValueMachine
 
 /-! # Executing the recursive-value machine over an ordered guest rule scan -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues
 variable {V : TermView} {E : Type}

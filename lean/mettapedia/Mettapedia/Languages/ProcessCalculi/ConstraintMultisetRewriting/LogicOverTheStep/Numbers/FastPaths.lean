@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints.GroundedTables
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
+public import Mettapedia.Languages.MeTTa.HE.GroundedIntegerTables
+
+@[expose] public section
 
 /-!
 # Fast paths that read storage, and their licence
@@ -23,7 +27,7 @@ answers. Where it cannot answer it hands over, to the exact operation computed f
   `mul64_licensed`).
 * **HE's measured integer table is the fast path with an error outside the region**
   (`measured_add`): on two integers whose sum fits, HE's outcome is the sum, and the tree's model of
-  HE's table agrees (`GroundedTables.measured_agrees`, used unchanged); outside, HE's outcome is the
+  HE's table agrees (`HE.GroundedIntegerTables.measured_agrees`, used unchanged); outside, HE's outcome is the
   runtime error `IntegerOverflow`, while the model's table, which has no width, answers the sum: it
   is the licensed composite.
 
@@ -50,7 +54,7 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.FastPaths
 
 open Distinctions.ObserverConcepts Distinctions.NumberLens Tower
-open DialectsAsStrategies.TriangleFootprints.GroundedTables
+open Mettapedia.Languages.MeTTa.HE.GroundedIntegerTables
   (Fits measuredOutcome heOutcome measured_agrees he_int_op IntOp intValue checkedResult)
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 open Mettapedia.Languages.MeTTa.HE (Bindings GroundedResult)
@@ -399,3 +403,5 @@ theorem fastTable_answers {O : Type} [DecidableEq O] {ρ : Stored → Stored} (r
 #print axioms fastTable_answers
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.FastPaths
+
+end

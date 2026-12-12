@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreAskTiming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreAskTiming
 
 /-!
 # Least completed outcomes with matches selected at the ask timing
@@ -8,6 +10,8 @@ range-restricted positive propagation and, for existence and termination, a
 finite closed universe. Unique additionally requires match determinacy.
 The theorem does not identify executions, budgets or implementation costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,33 +58,33 @@ theorem quantified_terminal_iff_of_no_tells (silent : ∀ r ∈ P, r.body.tell =
 
 theorem quantified_progress (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (rows : Finset (Term signature)) (ground : GroundRows rows)
-    (pure : ∀ r ∈ P, Propagates r) (rules : List (Rule (Terms (Term signature))))
-    (covers : ∀ rule ∈ P, rule ∈ rules)
+    (pure : ∀ r ∈ P, Propagates r) (sites : List P.Site)
+    (covers : ∀ i, i ∈ sites)
     (uniquePolicy : discipline = .unique → Determinate (P := P) rows)
     (notClosed : ¬ SetStoreClosure.Closed (consequence (P := P)) rows) :
     ∃ after, QuantifiedStep discipline timing P rows after := by
-  obtain ⟨after, step⟩ := discipline_progress slots discipline timing rows ground pure rules covers uniquePolicy notClosed
+  obtain ⟨after, step⟩ := discipline_progress slots discipline timing rows ground pure sites covers uniquePolicy notClosed
   exact ⟨after, (quantified_iff_of_no_tells (fun r inside => (pure r inside).noTell)).mpr step⟩
 
 theorem quantified_terminal_iff_closed (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (rows : Finset (Term signature)) (ground : GroundRows rows)
-    (pure : ∀ r ∈ P, Propagates r) (rules : List (Rule (Terms (Term signature))))
-    (covers : ∀ rule ∈ P, rule ∈ rules)
+    (pure : ∀ r ∈ P, Propagates r) (sites : List P.Site)
+    (covers : ∀ i, i ∈ sites)
     (uniquePolicy : discipline = .unique → Determinate (P := P) rows) :
     QuantifiedTerminal discipline timing P rows ↔ SetStoreClosure.Closed (consequence (P := P)) rows :=
   (quantified_terminal_iff_of_no_tells (fun r inside => (pure r inside).noTell)).trans
-    (discipline_terminal_iff_closed slots discipline timing rows ground pure rules covers uniquePolicy)
+    (discipline_terminal_iff_closed slots discipline timing rows ground pure sites covers uniquePolicy)
 
 theorem quantified_terminal_eq_closure (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (pure : ∀ r ∈ P, Propagates r)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     {seed after : Finset (Term signature)} (ground : GroundRows seed)
     (run : Relation.ReflTransGen (QuantifiedStep discipline timing P) seed after)
     (terminal : QuantifiedTerminal discipline timing P after)
     (uniquePolicy : discipline = .unique → Determinate (P := P) after) :
     (after : Set (Term signature)) = SetStoreClosure.closure (consequence (P := P)) seed := by
   have silent := fun r inside => (pure r inside).noTell
-  exact discipline_terminal_eq_closure slots discipline timing pure rules covers ground
+  exact discipline_terminal_eq_closure slots discipline timing pure sites covers ground
     ((quantified_run_iff_of_no_tells silent).mp run)
     ((quantified_terminal_iff_of_no_tells silent).mp terminal) uniquePolicy
 
@@ -106,7 +110,7 @@ theorem quantified_exists_terminal (discipline : Discipline) (timing : SetStore.
 
 theorem quantified_has_least_outcome (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (carrier seed : Finset (Term signature)) (closed : SetStoreClosure.Closed (consequence (P := P)) carrier)
     (inside : seed ⊆ carrier) (ground : GroundRows seed)
     (uniquePolicy : discipline = .unique → ∀ rows,
@@ -117,7 +121,7 @@ theorem quantified_has_least_outcome (slots : signature.vars ≃ ℕ) (disciplin
       ∀ other, Relation.ReflTransGen (QuantifiedStep discipline timing P) seed other →
         QuantifiedTerminal discipline timing P other → other = after := by
   have silent := fun r inside => (pure r inside).noTell
-  obtain ⟨after, run, terminal, least, only⟩ := discipline_has_least_outcome slots discipline timing pure rules covers
+  obtain ⟨after, run, terminal, least, only⟩ := discipline_has_least_outcome slots discipline timing pure sites covers
     carrier seed closed inside ground (fun unique rows run => uniquePolicy unique rows
       ((quantified_run_iff_of_no_tells silent).mpr run))
   refine ⟨after, (quantified_run_iff_of_no_tells silent).mpr run,
@@ -128,7 +132,7 @@ theorem quantified_has_least_outcome (slots : signature.vars ≃ ℕ) (disciplin
 
 theorem quantified_completed_outcomes_agree (slots : signature.vars ≃ ℕ) (first second : Discipline)
     (firstTiming secondTiming : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     {seed left right : Finset (Term signature)} (ground : GroundRows seed)
     (leftRun : Relation.ReflTransGen (QuantifiedStep first firstTiming P) seed left)
     (rightRun : Relation.ReflTransGen (QuantifiedStep second secondTiming P) seed right)
@@ -137,7 +141,7 @@ theorem quantified_completed_outcomes_agree (slots : signature.vars ≃ ℕ) (fi
     (leftUnique : first = .unique → Determinate (P := P) left)
     (rightUnique : second = .unique → Determinate (P := P) right) : left = right := by
   apply Finset.coe_injective
-  exact (quantified_terminal_eq_closure slots first firstTiming pure rules covers ground leftRun leftEnd leftUnique).trans
-    (quantified_terminal_eq_closure slots second secondTiming pure rules covers ground rightRun rightEnd rightUnique).symm
+  exact (quantified_terminal_eq_closure slots first firstTiming pure sites covers ground leftRun leftEnd leftUnique).trans
+    (quantified_terminal_eq_closure slots second secondTiming pure sites covers ground rightRun rightEnd rightUnique).symm
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax

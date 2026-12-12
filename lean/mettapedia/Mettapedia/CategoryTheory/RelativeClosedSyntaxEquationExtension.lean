@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxDeclarationBounds
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
-import Mettapedia.GSLT.Core.LambdaTheory
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxDeclarationBounds
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
+public import Mettapedia.GSLT.Core.LambdaTheory
 
 /-!
 # Adjoining actual typed equation declarations
@@ -15,6 +17,8 @@ The new equation is derived from its authored declaration in the generated
 calculus. It is not assumed to hold in a target interpretation; that requires
 a separate local satisfaction proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,7 +63,7 @@ def addedRank (origin : Index) : Nat :=
       (max (DeclarationBounds.arrowRequirement signature.objectRank signature.arrowRank (declarations origin).left.code)
         (DeclarationBounds.arrowRequirement signature.objectRank signature.arrowRank (declarations origin).right.code)))
 
-private theorem original_object_before (bound : Nat) (code : ObjectCode C symbols) :
+theorem original_object_before (bound : Nat) (code : ObjectCode C symbols) :
     ObjectCode.before (symbols := extendedSymbols symbols Index)
       signature.objectRank signature.arrowRank bound (originalObject code) ↔
       code.before signature.objectRank signature.arrowRank bound :=

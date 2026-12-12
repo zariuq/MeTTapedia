@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Checker
+module
+
+public import Mettapedia.Logic.ASP.Checker
 
 /-!
 # Controls for the stable-model checker and enumerator
@@ -20,6 +22,8 @@ definitions of `Checker`, and read as a statement about stable models through
   support through `p :- not r`; `{p, q}` and `{r}` are its stable models.
 * The enumerator's data output, over natural-number atom identifiers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

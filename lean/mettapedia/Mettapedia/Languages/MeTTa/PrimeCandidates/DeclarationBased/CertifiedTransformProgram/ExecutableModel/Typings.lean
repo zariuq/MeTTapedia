@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Rules
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Rules
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
+import all Init.Prelude
 /-!
 # Typings in the stages of the executable package
 
@@ -11,6 +14,9 @@ identity types at a universe level, declared constants, and the conversions
 by β, by the equation of `eqAt` and by the equations of addition that the
 right-hand side of `sucMove` needs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
+
+@[expose] public section
 
 /-!
 # Transport of proof-relevant GSLT-IL elaboration worlds

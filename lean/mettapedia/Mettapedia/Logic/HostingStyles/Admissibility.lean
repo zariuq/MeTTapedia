@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.IntuitionisticShallow
-import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
+module
+
+public import Mettapedia.Logic.HostingStyles.IntuitionisticShallow
+public import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
 
 /-!
 # Derivable and admissible rules, as the three hostings see them
@@ -49,6 +51,8 @@ false).  The calculus with that rule added, `intPlus`, has the same theorems
   `p` (`atomRule_no_term`); the framework over the second has one
   (`atomRule_term_intPlus`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

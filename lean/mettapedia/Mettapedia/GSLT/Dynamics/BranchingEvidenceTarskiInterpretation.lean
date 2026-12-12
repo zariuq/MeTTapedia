@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
-import Mettapedia.TypeTheory.CwfTarskiUniverse
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.EvidenceIndexedBranchingRealization
+public import Mettapedia.TypeTheory.CwfTarskiUniverse
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 
 /-!
 # Branching operational evidence inside a dependent Tarski universe
@@ -15,6 +17,9 @@ evidence fibres are respectively unit and Boolean.  The decoded family
 therefore cannot descend through that observer.  This keeps exact evidence,
 visible completion, execution history, and cost as distinct semantic axes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

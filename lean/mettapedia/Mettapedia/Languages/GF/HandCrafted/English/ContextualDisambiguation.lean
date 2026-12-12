@@ -1,11 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.Typing
-import Mettapedia.Languages.GF.LinguisticInvariance
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.Typing
+public import Mettapedia.Languages.GF.LinguisticInvariance
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.ContextualDisambiguation
 
@@ -104,8 +109,8 @@ abbrev TelescopeState := BinaryEvidence × BinaryEvidence
 noncomputable instance : EvidenceType TelescopeState :=
   { toAddCommMonoid := inferInstance }
 
-private def telescopeNPQuery : GFPattern := gfAbstractToPattern telescopeNPAttachmentTree
-private def telescopeVPQuery : GFPattern := gfAbstractToPattern telescopeVPAttachmentTree
+def telescopeNPQuery : GFPattern := gfAbstractToPattern telescopeNPAttachmentTree
+def telescopeVPQuery : GFPattern := gfAbstractToPattern telescopeVPAttachmentTree
 
 private theorem telescopeNPQuery_ne_telescopeVPQuery :
     telescopeNPQuery ≠ telescopeVPQuery := telescope_patterns_differ
@@ -248,8 +253,8 @@ theorem anna_shared_lexical_profile :
 
 /-! ## BinaryEvidence-Sensitive Anna Worlds -/
 
-private def annaNPQuery : GFPattern := gfAbstractToPattern annaNPAttachmentTree
-private def annaVPQuery : GFPattern := gfAbstractToPattern annaVPAttachmentTree
+def annaNPQuery : GFPattern := gfAbstractToPattern annaNPAttachmentTree
+def annaVPQuery : GFPattern := gfAbstractToPattern annaVPAttachmentTree
 
 private theorem annaNPQuery_ne_annaVPQuery :
     annaNPQuery ≠ annaVPQuery := anna_patterns_differ

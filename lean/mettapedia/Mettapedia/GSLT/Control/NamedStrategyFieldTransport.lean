@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.StrategyBlockMeaning
+module
+
+public import Mettapedia.GSLT.Control.StrategyBlockMeaning
 
 /-! # Rebinding every demanded field in a named strategy -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax

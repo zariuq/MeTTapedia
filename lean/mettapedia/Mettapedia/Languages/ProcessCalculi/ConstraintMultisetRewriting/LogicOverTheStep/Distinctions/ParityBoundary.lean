@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
 
 /-!
 # The boundary of the finitary formulas: a type they cannot denote
@@ -36,6 +38,8 @@ So the boundary is exact: a type of the finitary formulas is denoted by one of t
 finitely many formulas decide it (`StepConcepts.denoted_iff_finitelyDetermined`), and the even
 counts are a type that no finite list decides, even when every single count is decided.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

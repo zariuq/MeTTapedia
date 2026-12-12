@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIdentityLevelInstantiation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIdentityLevelInstantiation
 
 /-!
 # Native J in a declaration extension with genuine computation
@@ -9,6 +11,9 @@ instantiate the already proved native J schema in that larger environment.
 No preservation, normalization or consistency theorem for arbitrary added roots
 is asserted here. Those properties require separate qualification of the roots.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

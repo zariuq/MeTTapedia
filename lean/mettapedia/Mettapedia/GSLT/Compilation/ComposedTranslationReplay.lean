@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 
 /-! # A MeTTa literal through the three authored translation theories
 
@@ -8,6 +10,9 @@ LeanExport-to-Megalodon relations inside one rewrite. The reading supplies
 distinct named Megalodon constants for the numeral and zero symbols. One completed table checks the requested composite source move
 and excludes the target with those symbols reversed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ComposedTranslationReplay
 
@@ -16,11 +21,11 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 
 #module_tree "../../../../../metta/gslt/examples/MeTTaMegalodonComposition.module" as Translation
 
-private abbrev app := Pattern.apply
-private def zero : Pattern := app "nat.z" []
-private def emptyName : Pattern := app "Tm.named" [app "nm.o" [app "nm.nil" []]]
-private def numName : Pattern := app "Tm.named" [app "nm.i" [app "nm.nil" []]]
-private def reading : Pattern :=
+abbrev app := Pattern.apply
+def zero : Pattern := app "nat.z" []
+def emptyName : Pattern := app "Tm.named" [app "nm.o" [app "nm.nil" []]]
+def numName : Pattern := app "Tm.named" [app "nm.i" [app "nm.nil" []]]
+def reading : Pattern :=
   app "lm.ctx" [app "lm.names" [
     app "lm.names-a" [emptyName,emptyName,emptyName,emptyName],
     app "lm.names-b" [emptyName,emptyName,emptyName,emptyName],

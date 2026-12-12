@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
-import Mettapedia.GSLT.Compilation.EvaluationScopedSourceControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSourceControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
+public meta import Mettapedia.GSLT.Compilation.EvaluationScopedSourceControls
 
 /-! # Public module selection, scope discovery and actual scoped evaluation -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.Controls
 open Mettapedia.OSLF.MeTTaIL

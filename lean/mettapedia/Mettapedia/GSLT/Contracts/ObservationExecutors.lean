@@ -1,5 +1,7 @@
-import Mathlib.Data.Seq.Basic
-import Mettapedia.GSLT.Contracts.OccurrenceExecution
+module
+
+public import Mathlib.Data.Seq.Basic
+public import Mettapedia.GSLT.Contracts.OccurrenceExecution
 
 /-!
 # Executors for occurrence observations
@@ -23,6 +25,8 @@ this is exact exactly when the skipped evaluations leave the reached store
 unchanged. Templates that are data have no effect, so for them every executor
 is exact, store included.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

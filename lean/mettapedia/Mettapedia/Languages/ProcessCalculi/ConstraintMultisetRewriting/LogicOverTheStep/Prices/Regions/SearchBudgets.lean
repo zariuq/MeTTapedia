@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Buckets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Buckets
 
 /-!
 # Budgets, hints and regions answer yes under one condition
@@ -13,6 +15,9 @@ a region adds is the no: with its computed bound, "not found" is a refutation
 (`not_certified_of_hinted_false`), where the ambient check is never decided on an uncertified instance
 (`certDecider_never_different`, `certDecider_undecided_of_uncertified`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,7 +54,7 @@ theorem certDecider_equal_iff (q : Q) (k : ℕ) :
     have decided : (certDecider R).procedure.verdict k q ≠ .undecided := by
       intro undecided
       have absent := ((certDecider R).verdict_undecided_iff.mp undecided) n (Nat.le_of_lt_succ lt)
-      have present : (certDecider R).attempt n q = some ⟨n, found⟩ := dif_pos found
+      have present : (certDecider R).attempt n q = some ⟨n, found⟩ := dite_eq_left found
       rw [present] at absent
       exact Option.some_ne_none _ absent
     have notDifferent : (certDecider R).procedure.verdict k q ≠ .different :=

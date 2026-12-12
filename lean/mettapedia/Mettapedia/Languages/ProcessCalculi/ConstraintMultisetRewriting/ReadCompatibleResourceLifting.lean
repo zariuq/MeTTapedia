@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadResourceLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadResourceLifting
 
 /-!
 # Read-compatible resource firings lift to ordinary CMR selections
@@ -8,6 +10,8 @@ world, so no consumed row is also read. The existing no-read lift allocates
 fresh raw outputs against the whole original world. One shared model solves
 all source equations, and the resulting observation is the complete bag.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteRules
-import Mettapedia.GSLT.Compilation.RecursiveGuestLowering
+module
+
+public import Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteRules
+public import Mettapedia.GSLT.Compilation.RecursiveGuestLowering
 
 /-! # From an authored evaluation declaration to an executable Transform program
 
@@ -9,6 +11,9 @@ and starts at the first declared arm. Both enter the same typed frame
 lowering and public Transform compiler. The printed module can also be
 loaded as a guest presentation in a runtime that supports its declarations.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DerivedEvaluator
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -120,9 +125,10 @@ theorem Output.moded (out : Output) : ∀ c ∈ out.target.clauses, Uniform.Dema
       simpa only [b,DerivedEvaluator.Certifies] using original
     exact Uniform.DeclaredRewriteRules.moded (Uniform.DeclaredRewriteRules.compileAt_spec direct).2
 
-private theorem bind_output {A B E : Type} {v : Except E A} {k : A → Except E B} {y : B} :
+protected theorem bind_output {A B E : Type} {v : Except E A} {k : A → Except E B} {y : B} :
     (v >>= k) = .ok y ↔ ∃ x, v = .ok x ∧ k x = .ok y := by
   cases v <;> simp [bind,Except.bind]
+open Mettapedia.GSLT.Compilation.DerivedEvaluator (bind_output)
 
 /-- At the public dispatch port, the retained guest is the selected original
 presentation and the arm order and effect mode are exactly the written ones. -/

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitude
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitude
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollectionControls
 
 /-!
 # Controls for amplitudes over causal histories
@@ -24,6 +26,9 @@ All controls run on the candidate step, over R27's unfolding.
   budget `1` the collection is incomplete and the two paths it found, `1` and `-1`, cancel; at
   budget `2` the frontier is closed and the regional amplitude is `1`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

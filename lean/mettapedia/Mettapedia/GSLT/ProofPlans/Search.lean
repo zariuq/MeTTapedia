@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.ProofPlans.Derivations
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.GSLT.ProofPlans.Derivations
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Budgeted plan search
@@ -42,6 +44,9 @@ incomplete verdict may resolve (`verdict_budgetRefines`).
 * Reversing the library finds `axB` instead of `ab(axA₁)` for `B`, with the
   same status at every budget (`ranking_changes_provenance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

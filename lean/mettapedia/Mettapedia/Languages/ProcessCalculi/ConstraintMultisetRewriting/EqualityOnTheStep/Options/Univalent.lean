@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # The univalent option, in a model: equivalent types are identified
@@ -40,6 +42,9 @@ type structure, glue types to turn equivalences into paths, and unification modu
 would still separate `S` and `T` judgmentally, so by `Observability.conservative_iff` absence and
 counting of rows of `S` and of `T` would keep their separate answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

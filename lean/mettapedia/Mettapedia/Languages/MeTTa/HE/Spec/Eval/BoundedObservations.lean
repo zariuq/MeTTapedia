@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Machines.ErrorBoundaryContracts.SearchDiagnostics
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Machines.ErrorBoundaryContracts.SearchDiagnostics
 
 /-!
 # HE's completed publication and its bounded observation
@@ -10,6 +12,9 @@ binding frame and ordinary publication action. Failure contributes no
 occurrence where the producer's rules say so; this adapter does not
 replace those rules with a second test for failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,11 +80,11 @@ theorem the_diagnostic_names_an_actual_he_occurrence {State : Type}
 
 namespace Examples
 
-private def error : Result :=
+def error : Result :=
   (.expression .active [.symbol "Error", .symbol "div", .symbol "DivisionByZero"], Frame.empty)
-private def seven : Result := (.grounded (.int 7), Frame.empty)
-private def eight : Result := (.grounded (.int 8), Frame.empty)
-private def mixed := [error, seven, error, eight, error]
+def seven : Result := (.grounded (.int 7), Frame.empty)
+def eight : Result := (.grounded (.int 8), Frame.empty)
+def mixed := [error, seven, error, eight, error]
 
 private theorem tagged_once : mixed.map tag =
     [.raised error, .value seven, .raised error, .value eight, .raised error] := by

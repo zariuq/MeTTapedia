@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedFamilyControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaFamily
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedTypingControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedFamilyControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaFamily
 
 /-!
 # Two real contractions before a dependent consumer
@@ -10,6 +12,9 @@ certificate contraction leaves another redex; the second reaches the neutral
 identity. Each transition uses its actual checked certificate and exact
 contraction receipt. A zero-fuel search is deliberately inconclusive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

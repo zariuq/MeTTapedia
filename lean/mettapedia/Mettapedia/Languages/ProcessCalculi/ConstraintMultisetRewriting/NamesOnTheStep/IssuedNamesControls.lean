@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.FirstOrderNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.StructuralCodes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.FirstOrderNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.StructuralCodes
 
 /-!
 # Issuing on the first-order step: the theory with consumption
@@ -22,6 +24,8 @@ makes `W`. From the store holding one `T`, **no run of the theory with issuing e
 issued, so every `A x` has a closed argument, and every `B x` has a generative name as argument.
 `IssuedNamesRuns.freshOnly_derives_W` is the run that makes `W` without the use check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

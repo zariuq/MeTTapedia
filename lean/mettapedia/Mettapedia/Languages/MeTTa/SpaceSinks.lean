@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceKinds
-import Mettapedia.Algebra.Collections.SupportObservation
-import Mettapedia.Algebra.Collections.Free
-import Mathlib.Data.Finset.Dedup
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKinds
+public import Mettapedia.Algebra.Collections.SupportObservation
+public import Mettapedia.Algebra.Collections.Free
+public import Mathlib.Data.Finset.Dedup
 
 /-!
 # Sinks: insertion disciplines fed by a batch of matches
@@ -69,6 +71,9 @@ Aggregating sinks that stage their instances in a set and write a function of it
 (`Mettapedia.Algebra.Collections.SupportObservation.factorsThroughSupport_iff`); a count of
 occurrences is not (`Mettapedia.Algebra.Collections.SupportObservation.Controls.use_count_not_support`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

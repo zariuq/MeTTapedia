@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinus
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinus
 
 /-!
 # What the Dedukti theory of Lean⁻ identifies, and what it cannot
@@ -61,6 +63,8 @@ cannot state.
 A positive example, a Lean⁻ term typed at the translation of its type, is in
 `LeanMinusExamples`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -5,7 +5,11 @@ public import Mathlib.Order.CompleteLattice.Basic
 public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.CategoryTheory.Category.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
-public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 
 /-!
 # Lambda Theories and Fibered Categories

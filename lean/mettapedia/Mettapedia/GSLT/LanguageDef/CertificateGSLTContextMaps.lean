@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
 
 /-!
 # Judgment-preserving maps of premise positions
@@ -8,6 +10,9 @@ carrying the same judgment. Its interpretation consists of the actual
 assumption nodes, so contraction, weakening and premise permutations retain
 their position information. Composition is actual proof substitution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

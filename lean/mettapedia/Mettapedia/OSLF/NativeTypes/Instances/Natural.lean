@@ -1,14 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.RepresentationControls
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.CoherentControls
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.AuthoredBoundaryControls
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Backend
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.ExactArithmeticControls
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.ProviderControls
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.RetainedCounterControls
-import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalCounter
-import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalAdmissionControls
-import Mettapedia.TypeTheory.NaturalDependentRepresentations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.RepresentationControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.CoherentControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.AuthoredBoundaryControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Backend
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.ExactArithmeticControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.ProviderControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.RetainedCounterControls
+public import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalCounter
+public import Mettapedia.OSLF.Bridges.TypeTheory.AuthoredNaturalAdmissionControls
+public import Mettapedia.TypeTheory.NaturalDependentRepresentations
 
 /-!
 # Authored naturals, dependent families and native behaviour
@@ -44,3 +46,5 @@ same parity/Büchi checker. Exact infinite-path transport additionally requires
 availability on retained values; a partial-provider counterexample separates
 that obligation from arithmetic correctness.
 -/
+
+@[expose] public section

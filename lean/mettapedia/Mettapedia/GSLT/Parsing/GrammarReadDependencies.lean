@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.BoundedScheduler
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.GSLT.Parsing.BoundedScheduler
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Complete grammar dependencies of bounded parsing
@@ -14,6 +16,9 @@ theorem for the guarded compiled grammar, not a lexer, a Lean front end, or a
 native compiler correctness claim. An empty bounded result is not an
 unbounded rejection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

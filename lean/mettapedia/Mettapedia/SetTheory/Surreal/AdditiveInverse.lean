@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.AdditionOrder
+module
+
+public import Mettapedia.SetTheory.Surreal.AdditionOrder
 
 /-!
 # Additive inverses
@@ -25,6 +27,8 @@ Note what is **not** used: no cancellation, no associativity, and no appeal to
 `x + (-x)` being anything in particular. The inverse law comes before the
 monoid laws here, not after.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

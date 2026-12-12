@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Micromath.ModelExtension
+module
+
+public import Mettapedia.Languages.Micromath.ModelExtension
 
 /-!
 # Micromath proof instructions over reusable theorem slots
@@ -10,6 +12,8 @@ models the logical instructions with natural-number indices and successful stora
 Raw axiom injection, checkpoint I/O, allocation failure and word overflow are at the
 implementation boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

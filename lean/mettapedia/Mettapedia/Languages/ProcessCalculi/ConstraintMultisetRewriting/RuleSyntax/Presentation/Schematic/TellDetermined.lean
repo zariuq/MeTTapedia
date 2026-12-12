@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.EqualityControl
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.EqualityControl
 
 /-!
 # A made unknown determined by a tell: range restriction is sufficient, not necessary
@@ -14,6 +16,9 @@ tell: `RuleSyntax.step` fires at the empty store and its result reads as the sto
 So a made row is ground modulo the knowledge when every unknown it holds is bound by a match **or determined by a
 tell** from bound terms; "exactly when every unknown of a made row occurs in a take or read pattern" is false.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,8 +50,8 @@ theorem tellMade_not_restricted : ¬ RangeRestricted tellMade := by
   simp [tellMade] at member
 
 /-- Make identity `0`, opening `x` beyond the knowledge. -/
-def tellMadeFiring : Firing ℕ E {r | r ∈ tellMadeProgram} emptyState.frame :=
-  ⟨tellMade, List.mem_singleton_self _, PUnit.unit, shift (knowledgeBound emptyState.knowledge), ⟨[], [], [0]⟩, []⟩
+def tellMadeFiring : Firing ℕ E (Program.ofList tellMadeProgram) emptyState.frame :=
+  ⟨tellMade, ⟨none, rfl⟩, PUnit.unit, shift (knowledgeBound emptyState.knowledge), ⟨[], [], [0]⟩, []⟩
 
 theorem tellMade_information :
     tellMadeFiring.information X emptyState = [(.var 1, sym 5)] := rfl

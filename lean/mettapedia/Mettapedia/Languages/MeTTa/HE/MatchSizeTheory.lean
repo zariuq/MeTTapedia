@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
@@ -2107,7 +2112,7 @@ theorem exists_expressionMatchRel_solutionSizeBound
         (fun {key target} => houtNonvar key target)),
       houtSat, houtNonvar, houtBound⟩
 
-private theorem addVarBindingRel_satisfied
+theorem addVarBindingRel_satisfied
     {valuation : String → Metta.Atom} {seed out : Bindings}
     {key : String} {value : Atom}
     (hadd : AddVarBindingRel seed key value out)
@@ -2118,7 +2123,7 @@ private theorem addVarBindingRel_satisfied
   obtain ⟨fuel, hmem⟩ := addVarBinding_complete hadd
   exact (addVarBinding_solution_iff hmem valuation).mpr ⟨hseed, hvalue⟩
 
-private theorem addVarEqualityRel_satisfied
+theorem addVarEqualityRel_satisfied
     {valuation : String → Metta.Atom} {seed out : Bindings}
     {left right : String}
     (hadd : AddVarEqualityRel seed left right out)

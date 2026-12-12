@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionObjects
-import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionObjects
+public import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionControls
 
 /-!
 # Native dependent sections retain their actual argument and local annotations
@@ -9,6 +11,9 @@ The dependent function is a variable in a formed context, not a claimed closed
 inhabitant of `(X : Set 1) → X`. Its two applications inhabit the two actual
 argument-indexed fibres. A second control uses an ambient free type variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,7 +24,8 @@ open Mettapedia.OSLF.Binding
 open Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent
 
 noncomputable def dependentFrame : FunctionBase :=
-  ⟨DependentControls.functionWorld, Statics.universeType 1 1, .bind ⟨1,.var .zero⟩⟩
+  functionParameters.elementsMk DependentControls.functionWorld
+    (Statics.universeType 1 1, .bind ⟨1, .var .zero⟩)
 
 noncomputable def dependentFunction : localFunctions.obj dependentFrame :=
   ⟨.var .zero, ⟨DependentControls.functionVariableTyping⟩⟩
@@ -51,8 +57,8 @@ theorem results_retain_raw_arguments : firstValue.val ≠ secondValue.val := by
   cases same
 
 theorem result_fibre_annotations_differ :
-    (dependentFrame.2.2.instantiate firstArgument.val).code ≠
-      (dependentFrame.2.2.instantiate secondArgument.val).code :=
+    (dependentFrame.val.2.instantiate firstArgument.val).code ≠
+      (dependentFrame.val.2.instantiate secondArgument.val).code :=
   DependentControls.dependent_result_annotations_differ
 
 noncomputable def localIdentity : localFunctions.obj LocalControls.inhabitedFrame :=

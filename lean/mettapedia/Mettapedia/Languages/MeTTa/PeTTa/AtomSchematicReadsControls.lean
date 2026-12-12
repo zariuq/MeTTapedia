@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomSchematicReads
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomSchematicReads
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,14 +15,14 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open RuleSyntax OneFrame SchematicRows
 open AtomFreshNamespaces (X E)
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
+def integer (value : Int) : Atom := .grounded (.int value)
+def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
 
-private def closure : Closure (Terms Atom) PUnit.unit :=
+def closure : Closure (Terms Atom) PUnit.unit :=
   ⟨⟨PUnit.unit, [(.var "local", .var "local")], [.var "capture"],
       pair (.var "local") (.var "capture")⟩, [.var "caller"]⟩
 
-private def caller : Subst := fun name => if name = "caller" then some (integer 9) else none
+def caller : Subst := fun name => if name = "caller" then some (integer 9) else none
 
 /-- Local variables vary freely; the captured caller variable remains nine. -/
 theorem local_can_vary (value : Atom) :
@@ -49,10 +54,10 @@ theorem capture_cannot_be_reinterpreted_as_an_independent_local :
   rw [captured] at output
   simp [pair, integer] at output
 
-private def ordinary : RuleSyntax.State (Terms Atom) Nat :=
+def ordinary : RuleSyntax.State (Terms Atom) Nat :=
   ⟨PUnit.unit, [(.var "caller", integer 9)], {0}, fun _ => .var "retained"⟩
-private def rows : Finset Nat := {0}
-private def closures (_ : Nat) := closure
+def rows : Finset Nat := {0}
+def closures (_ : Nat) := closure
 
 theorem captured_read_has_constructed_freshness :
     (direct ordinary rows closures 0 1).Fresh X := direct_fresh ordinary rows closures 0 1

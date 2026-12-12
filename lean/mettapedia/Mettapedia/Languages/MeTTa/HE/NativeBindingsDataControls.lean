@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.NativeBindingsData
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
-import Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeBindingsData
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -139,3 +144,5 @@ theorem every_query_hit_has_lossless_binding_data
     (ScopedEquationQuery.ruleResults_bindingsImage incomingImage member)
 
 end Mettapedia.Languages.MeTTa.HE.NativeBindingsDataControls
+
+end

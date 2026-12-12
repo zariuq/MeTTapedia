@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Counting
+module
+
+public import Mettapedia.Logic.ASP.Counting
 
 /-!
 # Projected model counting, with its side conditions
@@ -27,6 +29,8 @@ controls show each law failing without it.
   encodings do, keeps the count over `S` and the count projected onto `S`. Without
   uniqueness the count changes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

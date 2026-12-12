@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
 
 /-!
 # Typed host-boundary provenance
@@ -12,6 +14,9 @@ untrusted worker does not get to classify its own execution.  Classification
 describes the implementation boundary crossed, not the semantic purity of an
 arbitrary Python or SWI-Prolog operation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -142,14 +147,14 @@ def render (summary : HostProvenanceSummary) : String :=
   "  trusted-python:  " ++ toString summary.trustedPython ++ "\n" ++
   "  trusted-prolog:  " ++ toString summary.trustedProlog
 
-private def classLabel : HostBoundaryClass → String
+def classLabel : HostBoundaryClass → String
   | .nativeShadowed => "native-shadowed"
   | .trustedEffect => "trusted-effect"
   | .trustedInput => "trusted-input"
   | .trustedPython => "trusted-python"
   | .trustedProlog => "trusted-prolog"
 
-private def effectLabel : HostEffect → String
+def effectLabel : HostEffect → String
   | .printLine _ => "printLine"
   | .clock => "clock"
   | .sleep _ => "sleep"
@@ -173,7 +178,7 @@ def requestLabel : HostRequest → String
   | request@(.effect operation) =>
       classLabel request.boundaryClass ++ " " ++ effectLabel operation
 
-private def bumpLabel : List (String × Nat) → String → List (String × Nat)
+def bumpLabel : List (String × Nat) → String → List (String × Nat)
   | [], label => [(label, 1)]
   | (prior, count) :: rest, label =>
       if prior == label then (prior, count + 1) :: rest

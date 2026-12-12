@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidenceControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadEvidenceControls
 
 /-! # Independent opening supplies in a nested original clause search
 A callable outer head enters the existing clause runner again. The inner
 clause receives a private variable from the outer activation. It yields
 twice across a body write; the outer result exposes that still-open part.
 The two runs differ in their first name and their two reporter tickets. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameControls
 open Mettapedia.Logic.LP

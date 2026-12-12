@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGround
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGround
 
 /-!
 # The literal ordering is the Bachmair–Ganzinger multiset ordering
@@ -9,6 +11,8 @@ oriented literals this is exactly the lexicographic ordering of `Lit` (larger si
 smaller side): `lt_iff_multiset`. The clause ordering `ClauseLT`, the multiset extension of the
 literal ordering, is therefore their clause ordering.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,10 +27,10 @@ def multiset (L : Lit T) : Multiset T :=
   if L.negative = true then L.lhs ::ₘ L.lhs ::ₘ L.rhs ::ₘ L.rhs ::ₘ 0 else L.lhs ::ₘ L.rhs ::ₘ 0
 
 theorem multiset_of_negative {L : Lit T} (negative : L.negative = true) :
-    L.multiset = L.lhs ::ₘ L.lhs ::ₘ L.rhs ::ₘ L.rhs ::ₘ 0 := if_pos negative
+    L.multiset = L.lhs ::ₘ L.lhs ::ₘ L.rhs ::ₘ L.rhs ::ₘ 0 := ite_eq_left negative
 
 theorem multiset_of_positive {L : Lit T} (positive : L.negative = false) :
-    L.multiset = L.lhs ::ₘ L.rhs ::ₘ 0 := if_neg (by rw [positive]; decide)
+    L.multiset = L.lhs ::ₘ L.rhs ::ₘ 0 := ite_eq_right (by rw [positive]; decide)
 
 theorem mem_multiset {L : Lit T} {y : T} (member : y ∈ L.multiset) : y = L.lhs ∨ y = L.rhs := by
   unfold multiset at member

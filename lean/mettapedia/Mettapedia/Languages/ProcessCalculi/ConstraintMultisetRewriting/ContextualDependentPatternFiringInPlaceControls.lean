@@ -1,6 +1,24 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringNullary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringClassificationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringNullary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringClassificationControls
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlace
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringNullary
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringClassificationControls
 
 /-!
 # Controls for firing in place
@@ -12,6 +30,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
   the placed solver commits at budget 16 (`placed_committed`), as it does on the classification control with an older
   metavariable (`olderInversion_placed_committed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,11 +161,11 @@ theorem placed_fires :
     (by rw [placedStore_eq]; exact List.mem_singleton_self _) placed_row
 
 /-- **The placed solver commits on `F ≐ A` below `G`** at budget 16. -/
-theorem placed_committed : (run placedOnly placedStore 8).readout = .commit := by decide +kernel
+theorem placed_committed : (run placedOnly placedStore 8).readout = .commit := by kernel_reflexivity
 
 /-- **The placed solver commits on the classification control with an older metavariable.** -/
 theorem olderInversion_placed_committed : (run placedOnly olderInversionStore 8).readout = .commit := by
-  decide +kernel
+  kernel_reflexivity
 
 end ContextualDependentPatternFiring.Controls
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

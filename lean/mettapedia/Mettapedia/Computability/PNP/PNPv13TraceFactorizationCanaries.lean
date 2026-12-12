@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13RandomCoinTraceCapture
+module
+
+public import Mettapedia.Computability.PNP.PNPv13RandomCoinTraceCapture
 
 /-!
 # PNP v13 trace-factorization canaries
@@ -8,6 +10,8 @@ A trace assignment is not enough: a named observer must be constant on
 target-relevant trace fibers, and randomized observers require that condition
 for every coin slice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

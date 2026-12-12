@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.PowerClasses
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.PowerClasses
 
 /-!
 # Representability (R) for small maps of sheaves on a space, and where it fails
@@ -30,6 +32,8 @@ than any fibre of `π`. When the sheaves take values in a universe whose types a
 (`UnivLE.{u, w}`), every map is small and (R) fails (`sheafSmall_not_representable_of_univLE`).
 This is the case of Cantor space `ℕ → Bool : Type`, whose sheaves of sets take values in `Type`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

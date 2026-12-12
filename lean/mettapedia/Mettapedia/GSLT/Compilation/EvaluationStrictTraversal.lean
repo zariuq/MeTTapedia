@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictStates
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictStates
 
 /-! # Exact inspection and resumption at arbitrary stack depth -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax

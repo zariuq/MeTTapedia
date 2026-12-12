@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
 
 /-!
 # Laws of the rules that read the mark
@@ -45,6 +47,8 @@ call-time choice for the parameter and then re-chooses whenever a value passes
 through a return. Sharing a value instead of re-running it is the
 lazy-nondeterminism discipline of Fischer, Kiselyov and Shan (ICFP 2009).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

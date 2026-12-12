@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachSyntax
 
 /-!+# Knowledge transfer through equations on prepared schema views
 
@@ -7,6 +9,8 @@ opened view; knowledge transfer therefore concerns the actual sides of the
 added equations, rather than a single label attached to a physical row.
 Reach closes over accessible views while physical selection remains separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

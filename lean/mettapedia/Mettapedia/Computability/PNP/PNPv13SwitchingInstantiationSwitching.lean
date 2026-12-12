@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
 
 /-!
 # PNP v13 switching instantiation

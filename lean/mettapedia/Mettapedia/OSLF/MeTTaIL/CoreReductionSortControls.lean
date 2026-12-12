@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.Upstream.Lambda
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.Upstream.Lambda
+public meta import Mettapedia.OSLF.MeTTaIL.Upstream.Lambda
+import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Batteries.Data.Except
 
 /-!
 # Controls: the core reads the principal sort inference
@@ -32,6 +37,9 @@ inference's descent reads around its binding site (`CoreReduction.bindingAt`).
 The statements about the core are checked by evaluation (`#guard`), the core reduction recursing on the size of
 patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -215,6 +223,74 @@ def scoping : LanguageDef :=
 
 -- A query reads `x` outside `y`: refused as out of scope.
 #guard coreOf scoping witnessedUnder matches .error (.outOfScope "WitnessedUnder" "x" "y")
+
+/-! ## Written telescope and capture strengthening -/
+
+private def scopeBoth (body : Pattern) : Pattern :=
+  .apply "Outer" [.lambda (some "keep") (.apply "Inner" [.lambda (some "drop") body])]
+
+private def ignoreInner : Premise := .freshness ⟨"drop",.fvar "before"⟩
+
+private def scopedAlias : Premise :=
+  .scopedStep ⟨[nameSort],proc,.fvar "before",.fvar "after"⟩
+
+private def strengthened (premise : Premise) : RewriteRule :=
+  { name := "Strengthened", typeContext := [], premises := [ignoreInner,premise]
+    left := scopeBoth (.fvar "before"), right := scopeBoth (.fvar "after") }
+
+private def scopedCompound (argument : Nat) : RewriteRule :=
+  { name := "Compound", typeContext := []
+    premises := [.scopedStep ⟨[nameSort],proc,.apply "Touch" [.bvar argument],.fvar "after"⟩]
+    left := .apply "Outer" [.lambda (some "keep") (.apply "Touch" [.fvar "keep"])]
+    right := .apply "Outer" [.lambda (some "keep") (.fvar "after")] }
+
+private def telescopes : LanguageDef :=
+  language "Telescopes" ["Proc","Name","Term"]
+    [constructor "Outer" "Proc" [.abstractionNamed none "body" (.arrow nameSort proc)],
+      constructor "Inner" "Proc" [.abstractionNamed none "body" (.arrow term proc)],
+      constructor "Touch" "Proc" [.simple "name" nameSort],
+      constructor "Render" "Proc" [.simple "name" term]] []
+
+private def written (rule : RewriteRule) := reduceRewrite (canonicalGrammar telescopes) rule
+
+private def inferred := strengthened (.congruence (.fvar "before") (.fvar "after"))
+private def explicit := strengthened scopedAlias
+
+#guard (written explicit).toOption.map (·.premises) == some [scopedAlias]
+#guard (written explicit).toOption.map (·.bindings) == (written inferred).toOption.map (·.bindings)
+
+-- Removing freshness keeps both dependencies. A written telescope cannot erase the inner one.
+#guard written { explicit with premises := [scopedAlias] } matches
+  .error (.premiseContext "Strengthened" 0 [.base "Term",.base "Name"] [.base "Name"] (.base "Proc") (.base "Proc"))
+
+private def fullCapture : Premise := .scopedStep ⟨[term,nameSort],proc,.fvar "before",.fvar "after"⟩
+
+#guard (written { explicit with premises := [fullCapture] }).toOption.map (·.premises) == some [fullCapture]
+
+#guard written { explicit with
+    premises := [.scopedStep ⟨[nameSort,term],proc,.fvar "before",.fvar "after"⟩] } matches
+  .error (.premiseContext "Strengthened" 0 [.base "Term",.base "Name"] [.base "Name",.base "Term"]
+    (.base "Proc") (.base "Proc"))
+
+private def matchesStrengthened (subject : Pattern) : Bool :=
+  (written explicit).toOption.any fun rule => !(ReferenceStep.matchRule rule subject.eraseBinderMetadata).isEmpty
+
+-- The admitted capture keeps the outer use and rejects a use of the omitted inner binder.
+#guard matchesStrengthened (scopeBoth (.apply "Touch" [.bvar 1]))
+#guard !matchesStrengthened (scopeBoth (.apply "Render" [.bvar 0]))
+
+-- A compound endpoint uses the declared binder sort and gives the output its lexical dependency.
+#guard coreOf telescopes (scopedCompound 0) matches
+  .ok ([("after",.base "Proc")],some [("after",[.base "Name"])])
+#guard coreOf telescopes (scopedCompound 1) matches .error (.illTypedPremise "Compound" 0)
+
+-- A common enclosing name survives. Two distinct names for the inner slot do not pick a binder.
+private def disagreeingScopes : Pattern :=
+  .lambda (some "keep") (.apply "Pair"
+    [.lambda (some "left") (.apply "Touch" [.fvar "left"]),
+      .lambda (some "right") (.apply "Touch" [.fvar "right"])])
+
+#guard premiseSourceNames (.apply "Touch" [.bvar 0]) 2 disagreeingScopes == [none,some "keep"]
 
 /-! ## A site the descent does not read -/
 

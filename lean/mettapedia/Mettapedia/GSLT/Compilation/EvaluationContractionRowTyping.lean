@@ -1,7 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
-import Mettapedia.GSLT.Compilation.EvaluationGuestRuleTyping
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
+import all Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
+public import Mettapedia.GSLT.Compilation.EvaluationGuestRuleTyping
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinarySchemaTyping
 
 /-! # The source typings of the halt and contraction rows -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -13,7 +21,7 @@ open LanguageDef.SortedRewriting
 open LanguageDef.EquationSemantics (BinderScope)
 open private ordinary_scoped from Mettapedia.GSLT.Compilation.EvaluationOrdinarySchemaTyping
 open private fixed_binary from Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 private theorem append_context {l : LanguageDef} {p : Pattern} (fo : FirstOrder p) {ty : TypeExpr} {ctx : List (String × TypeExpr)}
     (typed : HasType l (FreeTypeContext.ofList ctx) [] p ty) (rest : List (String × TypeExpr)) :

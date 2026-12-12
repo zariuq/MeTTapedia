@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Protocols.Agents.NativeCallOwner
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Protocols.Agents.NativeCallOwner
 
 /-!
 # The gate and the binding at a provider call's boundary
@@ -33,6 +35,8 @@ Counterexamples, each a design this guards against:
 This is an abstract contract. It is not a refinement proof of the host gate,
 of the operator latch or of the MeTTa owner.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

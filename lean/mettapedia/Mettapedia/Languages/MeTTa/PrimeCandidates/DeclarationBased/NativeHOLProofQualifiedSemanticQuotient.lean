@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedHOTGOperationalIntegration
-import Mettapedia.GSLT.Core.SemanticImplementation
-import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedHOTGOperationalIntegration
+public import Mettapedia.GSLT.Core.SemanticImplementation
+public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 
 /-!
 # Proof-qualified execution at the equation-class boundary
@@ -17,6 +19,9 @@ only their states are mapped to equation classes.  The generated OSLF diamond
 then observes the common result on the quotient, while exact-history
 observation may still distinguish the two paths.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

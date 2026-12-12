@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
-import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 
 /-!
 # Hennessy–Milner adequacy through the indexed operational language
@@ -24,6 +26,8 @@ OSLF.
   and laxly along forward routes, matching the exact and lax modal transport
   of the indexed modal functor at the level of formulas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveMonad
-import Mettapedia.CategoryTheory.PullbackCast
-import Mettapedia.GSLT.Core.RelativeClosedConjunctiveCellExtensionBoundary
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveMonad
+public import Mettapedia.CategoryTheory.PullbackCast
+public import Mettapedia.GSLT.Core.RelativeClosedConjunctiveCellExtensionBoundary
 
 /-!
 # A genuinely enlarging conjunctive adjunction and its complete fold
@@ -15,6 +17,9 @@ conjunction into the first declarations. Its composite semantic readout
 retains both supplied Boolean inputs, rather than projecting an argument or
 replacing the operation with a constant. Raw theory objects remain intact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

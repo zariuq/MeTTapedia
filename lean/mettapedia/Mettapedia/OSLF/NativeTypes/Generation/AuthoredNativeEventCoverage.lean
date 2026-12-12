@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSemantics
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingGeneratedFrameCoverage
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingReceiptSource
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSemantics
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingGeneratedFrameCoverage
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingReceiptSource
 
 /-!
 # Installed native operational families cover every actual typed receipt
@@ -10,6 +12,9 @@ profile. Those earned checks construct a complete native event for every
 corresponding scoped firing in every ambient context. Source, target and the
 whole ordered operational receipt remain unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseGrammarTransport
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseGrammarTransport
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarTransport
 
 /-! Selected-rule admission transports through grammar-preserving language
 extensions and provider-row replacement. Declaration ordinals stay actual.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,9 @@ theorem ruleObligations_grammar {before after : Snapshot}
   | none => rfl
   | some binding =>
     simp only [GeneralPremise.rulePremisesAdmitted_grammar terms types,
-      GeneralPremise.rulePremisesAdmitted_signatures_congr signatures]
+      GeneralPremise.rulePremisesAdmitted_signatures_congr signatures, scopedPremisesChecked,
+      GeneralPremise.SchemaTyping.scopedTelescopesChecked_grammar terms types]
+    rfl
 
 theorem ruleObligations_isEmpty_index (snapshot : Snapshot) (first second : Nat) (rule : RewriteRule) :
     (ruleObligations snapshot first rule).isEmpty = (ruleObligations snapshot second rule).isEmpty := by
@@ -33,7 +40,9 @@ theorem ruleObligations_isEmpty_index (snapshot : Snapshot) (first second : Nat)
   | some binding =>
     dsimp only
     split
-    · split <;> rfl
+    · split
+      · split <;> rfl
+      · rfl
     · rfl
 
 #print axioms ruleObligations_grammar

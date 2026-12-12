@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCSyntax
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCSyntax
 
 /-!
 # Complete expression recognition for emitted C
@@ -8,6 +11,8 @@ selectors. Its structural budget is derived from the supplied finite token
 list; it is not an execution or guest recursion limit. A complete expression
 must consume every token. Calls remain syntax pending typed catalogue checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -228,7 +233,7 @@ def expressionText? (names : TypeNames) (characters : List Char) : Option CExpr 
   let tokens ← (lex characters).toOption
   completeExpression? names tokens
 
-private def exampleTypes : TypeNames := ["void".toList, "uint64_t".toList,
+def exampleTypes : TypeNames := ["void".toList, "uint64_t".toList,
   "uint8_t".toList, "bool".toList, "Pair".toList]
 
 theorem c_precedence_preserved : expressionText? exampleTypes "a + b * c".toList =

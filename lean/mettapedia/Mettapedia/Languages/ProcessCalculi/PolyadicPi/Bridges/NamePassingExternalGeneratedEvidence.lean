@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificates
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificates
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
 
 /-!
 # Checked generated native values through the name-passing compiler
@@ -18,6 +20,9 @@ certificates to the compiled program; it does not introduce dependent data
 operations into the guest lambda fragment or update initial certificates
 to describe the current execution state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

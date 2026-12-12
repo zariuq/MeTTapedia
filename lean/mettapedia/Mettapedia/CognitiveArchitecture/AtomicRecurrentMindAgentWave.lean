@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.RecurrentParallelMindAgentWave
-import Mettapedia.CognitiveArchitecture.RecurrentMindAgentBackpressure
-import Mettapedia.GSLT.Core.AtomicDeferredDisposition
+module
+
+public import Mettapedia.CognitiveArchitecture.RecurrentParallelMindAgentWave
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentBackpressure
+public import Mettapedia.GSLT.Core.AtomicDeferredDisposition
 
 /-!
 # Atomic recurrent mind-agent cycles
@@ -17,6 +19,9 @@ conflict publishes none of it, spends nothing, and retains the complete cycle
 as pending.  Checked recurrence, generation, selection, and funding still
 cannot accept a last-writer-wins batch that lacks observer serializability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

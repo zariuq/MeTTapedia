@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ByteStorageData
+module
+
+public import Mettapedia.Languages.C11.ByteStorageData
 
 /-!
 # Constructed byte-order representation of finite words
@@ -11,6 +13,8 @@ An independent digit judgment characterizes the encoded bytes in both
 directions. This layer does not interpret signed values or classify padding,
 effective types or trap representations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

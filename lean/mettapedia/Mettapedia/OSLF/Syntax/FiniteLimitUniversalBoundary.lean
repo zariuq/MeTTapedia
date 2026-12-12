@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
 /-!
 # Why finite-limit extension restricts the source morphisms
@@ -12,6 +14,8 @@ finite-limit-preserving functor from the generated category. A genuine free
 extension property must restrict to interpretations preserving all source
 finite limits that actually exist, not just arbitrary context functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

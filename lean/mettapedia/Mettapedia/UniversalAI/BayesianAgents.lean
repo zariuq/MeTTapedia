@@ -1,11 +1,13 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mettapedia.UniversalAI.BayesianAgents.Core
-import Mettapedia.UniversalAI.UniversalPrediction
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mettapedia.UniversalAI.BayesianAgents.Core
+public import Mettapedia.UniversalAI.UniversalPrediction
 /-!
 # Universal Bayesian Agents (Hutter 2005, Chapter 4)
 
@@ -43,6 +45,8 @@ Following Hutter's notation:
 - `μ` for environments, `π` for policies
 - `V` for value functions, `Q` for action-values
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BayesianAgents
 

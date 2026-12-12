@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FunctionalExtension
-import Mettapedia.ProbabilityTheory.FunctionalExtensionComposition
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FunctionalExtension
+public import Mettapedia.ProbabilityTheory.FunctionalExtensionComposition
 
 /-!
 # Staged and fused factor interpretations
@@ -8,6 +10,8 @@ The second factor graph consumes the first deterministic extension table.
 Its actual product-and-sum semantics agrees with a graph for the fused
 function, for every final Boolean query and before normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

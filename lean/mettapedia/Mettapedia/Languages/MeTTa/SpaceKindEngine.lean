@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceKindViews
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindViews
+import all Mathlib.Data.List.Sort
 
 /-!
 # The engine interface every space kind and view is defined over
@@ -57,6 +60,9 @@ identifies two atoms (`rows_needed`), although it defines the set
 (`obliviousSet_instance`): a delta's effect on an atom's count depends only on
 that count (`count_foldl_onBag`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationAdmission
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationAdmission
 
 /-!
 # Exact semantic admission of operational evidence declarations
@@ -12,6 +14,8 @@ independently interpreted source and target. The actual generated firing
 arrow reads back that complete function, and the entire original theory
 is recovered on restriction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

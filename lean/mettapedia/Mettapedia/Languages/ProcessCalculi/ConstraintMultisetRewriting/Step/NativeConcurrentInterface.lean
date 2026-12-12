@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrent
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrent
 
 /-!
 # The native concurrent step is a multi-firing step of the interface up to dead names
@@ -14,6 +16,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Nati
   multi-firing step of the interface with the same labels, and the two targets agree up to dead
   names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

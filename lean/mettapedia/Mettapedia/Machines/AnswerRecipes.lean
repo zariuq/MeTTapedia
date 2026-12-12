@@ -1,5 +1,7 @@
-import Mettapedia.Machines.AnswerRecipes.Recipes
-import Mettapedia.Machines.AnswerRecipes.TierBoundary
+module
+
+public import Mettapedia.Machines.AnswerRecipes.Recipes
+public import Mettapedia.Machines.AnswerRecipes.TierBoundary
 
 /-!
 # Answer recipes and the compiled tier's boundary

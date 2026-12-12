@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Redex positions, one-hole contexts, and rely variables
@@ -23,6 +25,8 @@ rather than by a separate inductive with a hole constructor.  The two readings
 agree through `plug`: `plug L pos t` rebuilds `L` with the subterm at `pos`
 replaced by `t`, and `plug_subtermAt` states `K_j[t_j] = L`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.RedexPosition
 

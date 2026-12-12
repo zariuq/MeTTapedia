@@ -1,8 +1,13 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolMaintenance
-import Mettapedia.Languages.VibeITP.Spec.ProtocolDefinitions
-import Mettapedia.Languages.VibeITP.Spec.ProtocolInference
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolMaintenance
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolDefinitions
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolInference
 
 /-! Every successful bounded static instruction preserves the independent kernel invariant. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,33 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
 
 /-! Closed lexical leaves in the actual compositional Datalog Core.
 The source grammar and lexical profile stay unchanged. The semantic module
 adds the fixed radix data constructors and one wrapper per lexical sort.
 Typing and scalar-class formation are proved separately. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.UnificationWorklist
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Machines.UnificationWorklist
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Ordered structural head plans
@@ -16,6 +18,8 @@ speculative refutation or evaluate code-shaped data. Alias dereferencing,
 occurs checks, native schema coordinates, allocation and pointer lifetime
 remain separate correspondence obligations of the service and implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

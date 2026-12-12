@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 
 /-! # Raw source answers for literal and first-order addressed rows -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Mettapedia.OSLF.MeTTaIL

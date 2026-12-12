@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelIsomorphisms
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransportProjections
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelIsomorphisms
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransportProjections
 
 /-!
 # Replacing represented program and event objects
@@ -10,6 +12,9 @@ equivalence of generalized event fibers. Operational actions transport
 through these equivalences after reading the source model along the program
 isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,7 +156,7 @@ def replacementStageInvHom (Z : D) : SubstitutionModel.Hom R _
   ((N.stageModel Z).pullback (stageMap p.hom Z)).transportCarrierHom
     (fun j => (i.stageEquiv Z j).symm)
 
-private def changeStageTarget {A : BindingCloneAlgebra.Algebra S}
+def changeStageTarget {A : BindingCloneAlgebra.Algebra S}
     {X Y Y' : SubstitutionModel R A} (same : Y = Y')
     (f : SubstitutionModel.Hom R A X Y) : SubstitutionModel.Hom R A X Y' := same ▸ f
 

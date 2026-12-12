@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfCoherence
 
 /-!
 # Unit and composition of generated source family comparisons
@@ -8,6 +10,9 @@ parser satisfies the source CwF's unit and composition diagrams. Original
 base maps are identified by their earned whole-map laws; type-presentation
 comparisons remain explicit display maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

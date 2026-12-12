@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackState
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackState
 
 /-! # Source readback of running native instructions
 
@@ -6,6 +8,9 @@ A constructor visit, a root attempt and a sibling guard each advance the
 source cursor at the named occurrence. A guard may take two further
 physical firings before exposing the next cursor state.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Readback
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

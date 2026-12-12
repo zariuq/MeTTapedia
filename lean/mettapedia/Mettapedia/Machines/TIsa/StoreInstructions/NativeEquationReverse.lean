@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingFill
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRegisterCopies
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingFill
 
 /-!
 # Transferring a newest-first equation chain into solver order
@@ -9,6 +11,9 @@ each pair onto the staged destination. The newest occurrence
 is visited first, hence it comes last in the result. Only the
 new suffix is written; the snapshot's count stays unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

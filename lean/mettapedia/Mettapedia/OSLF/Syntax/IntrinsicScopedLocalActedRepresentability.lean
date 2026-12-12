@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCategoricalSemantics
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
-import Mettapedia.CategoryTheory.RepresentableLift
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCategoricalSemantics
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+public import Mettapedia.CategoryTheory.RepresentableLift
 
 /-!
 # Valuations are represented by iterated pullbacks
@@ -11,6 +13,9 @@ judgment names. Maps into the resulting object are exactly valuations: a
 generalized element of the program object and a generalized event at each
 variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

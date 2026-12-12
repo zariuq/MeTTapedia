@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.Hierarchy
-import Mettapedia.GSLT.Distinction.SpanTransport
+module
+
+public import Mettapedia.GSLT.Causality.Hierarchy
+public import Mettapedia.GSLT.Distinction.SpanTransport
 
 /-!
 # Causal abstraction: observation-preserving maps congruent with interventions
@@ -64,6 +66,8 @@ distribution of the population; a uniform transformation in the sense of
 Beckers and Halpern commutes at every unit.  Over a GSLT the units are the
 retained states of a run, and the square is required at every one of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

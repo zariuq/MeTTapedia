@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveDriver
-import Mettapedia.Machines.ReadOnlySpecialization
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveDriver
+public import Mettapedia.Machines.ReadOnlySpecialization
 
 /-!
 # Specializing the existing recursive type-read plan
@@ -10,6 +12,9 @@ call. A pending closure and a completed empty type list keep their distinct
 outcomes. This specializes the existing semantic reader, with
 both the answer and the primitive trace retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

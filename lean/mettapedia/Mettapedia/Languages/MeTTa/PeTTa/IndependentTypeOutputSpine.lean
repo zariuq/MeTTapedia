@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputRoot
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputRoot
 
 /-!
 # Incremental output spines for independent structural typing
@@ -9,6 +11,8 @@ output spine. This module represents that spine explicitly. Its private
 cell bindings are invisible only under a proved support condition; the
 shared-output case is not silently identified with the eager tuple model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

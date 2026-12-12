@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Located
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
+public import Mathlib.Tactic
 
 /-!
 # Parallel waves for concrete cost-accounted rho
@@ -15,6 +17,8 @@ Every wave is serializable by ordinary `CostStep`s.  The observable wave
 receipt is the occurrence-preserving bag of its event receipts, so permuting a
 serialization cannot change the account or deduplicate repeated work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 
@@ -117,7 +121,7 @@ namespace CostedEvent
 
 variable {Ground : Type u}
 
-private theorem runtimeValid_add_left {left right : CostSig Ground}
+theorem runtimeValid_add_left {left right : CostSig Ground}
     (left_valid : left.RuntimeValid) : (left + right).RuntimeValid := by
   intro sum_zero
   apply left_valid

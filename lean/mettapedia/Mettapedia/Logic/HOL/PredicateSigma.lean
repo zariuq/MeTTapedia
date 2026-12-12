@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PredicateProducts
+module
+
+public import Mettapedia.Logic.HOL.PredicateProducts
 
 /-!
 # Dependent-pair predicates in a fixed evidence carrier
@@ -8,6 +10,8 @@ The family is curried in the ambient context; an open source family is supplied
 by abstraction over its first component. Packing/projection operations are
 syntax, and their laws remain explicit proof inputs when used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

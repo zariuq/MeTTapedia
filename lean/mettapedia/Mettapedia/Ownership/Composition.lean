@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.InterfaceRefinement
+module
+
+public import Mettapedia.Ownership.InterfaceRefinement
 
 /-!
 # Composition of separately admitted ownership interfaces
@@ -9,6 +11,8 @@ body and a compatible contract. Prototype, callback and layout keys are ordinary
 canonical declaration data, not a model of C execution. Source projection,
 actual linker selection and compiler fidelity remain separate boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

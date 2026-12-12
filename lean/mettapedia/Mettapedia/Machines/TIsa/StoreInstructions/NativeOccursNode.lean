@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursApplication
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermSelection
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisionTargets
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursApplication
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermSelection
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisionTargets
 
 /-!
 # The native mark for whichever term is currently selected
@@ -9,6 +11,9 @@ The loop index selects the record. Its actual tag dispatches to
 variable equality, constant zero, or a child-mark scan. All
 successful paths join with the computed Boolean in RAX.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
 
 /-!
 # Controls: closed regions modulo an equation
@@ -31,6 +33,9 @@ step (`a_stuck_as_written`). Modulo the equation, `A` and `B` are one element, a
   (`wrong_not_coherent`): `B` stands for `A`, and no step is listed at `B`. The canonical region then says
   that `A` cannot step (`wrong_region_says_stuck`), yet it does (`a_steps_wrong`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

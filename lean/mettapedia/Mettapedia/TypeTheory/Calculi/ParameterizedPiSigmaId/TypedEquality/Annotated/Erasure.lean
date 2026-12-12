@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Syntax
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Syntax
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
 
 /-!
 # Erasure of annotations
@@ -18,6 +20,8 @@ the erasures of its parts, off its erasure; a spine of a constant, the shape at
 which root computations fire, is read off its erasure too
 (`erase_eq_constSpine`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

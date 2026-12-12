@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornSemanticPlan
+module
+
+public import Mettapedia.GSLT.Parsing.HornSemanticPlan
 
 /-!
 # End-to-end semantic adequacy for admitted Horn parser plans
@@ -13,6 +15,9 @@ with the packed chart and backend theorems.
 Certificates and linearization fuel therefore remain existential evidence for
 an admitted rule.  They do not become a second parsing semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSemanticAdequacy
 

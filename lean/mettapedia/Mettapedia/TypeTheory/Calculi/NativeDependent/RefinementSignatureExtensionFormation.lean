@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtension
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtension
 
 /-!
 # Header formation in left-preserving native extensions
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensio
 Rank preservation and the actual contextual header equations transport the
 full formation derivations, including every premise's earlier-symbol proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

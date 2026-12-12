@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Value occurrences: environments, substitution and plans
@@ -30,6 +32,8 @@ every choice of one answer per child is formed, and each is then called or
 kept as data.  The program is abstract: it says which evaluated expressions
 are calls and what their answers are.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
 

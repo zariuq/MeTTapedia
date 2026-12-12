@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverageControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverageControls
 
 /-! Declared policy controls separate grammar acceptance from retained
 selection, including suffix lookahead and composition of policy modules. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

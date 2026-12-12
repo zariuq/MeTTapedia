@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaComparison
 
 /-!
 # Controls for pattern equations under binders
@@ -16,6 +18,8 @@ The constants are `f` and `g`, the ambient context `[f, g]`.
   then unifies that unknown with its binder pattern and binds it (`unknown_after_first`,
   `two_way_on_step`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

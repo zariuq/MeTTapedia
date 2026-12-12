@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # Weighted binary evidence and fractional fading
@@ -15,6 +17,8 @@ is different: it fades the old packet and then fuses fresh evidence at full
 weight.  A theorem below states that distinction exactly, with a concrete
 noncommuting fixture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The command responder's cycle: its wake-up and its outbox
@@ -26,6 +28,8 @@ Counterexamples:
 This is an abstract contract, not a refinement proof of
 `channels/telegram_control_io.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

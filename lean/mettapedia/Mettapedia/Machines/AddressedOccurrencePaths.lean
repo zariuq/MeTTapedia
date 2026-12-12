@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OccurrenceMachine
+module
+
+public import Mettapedia.Machines.OccurrenceMachine
 
 /-!
 # Terminal occurrence paths distinguished by persistent branch addresses
@@ -7,6 +9,8 @@ The hypotheses are local: addresses grow through one transition, and distinct
 successor positions have no common future address. Completed traces reaching
 one address are therefore identical, without an assumed whole-run law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

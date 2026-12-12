@@ -1,0 +1,1 @@
+(theorem p5 ((x tm)) () (eq (lam x (app (app (ch) x) x)) (app (ch) x)) () (eta (x (app (ch) x))))

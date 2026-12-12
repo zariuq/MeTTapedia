@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorClassifying
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorClassifying
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Coherent uniqueness of the continuation-constructor interpretation
@@ -15,6 +17,9 @@ This is the relative classifying property of the constructor completion.
 Operational-edge/internal-category generators and extra process equations
 are not part of this presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -40,7 +45,7 @@ structure ObjectImages where
   names : candidate.obj nameObject ≅ operations.names
   terms : candidate.obj termObject ≅ operations.termObject
 
-private def emptyBaseComparison :
+def emptyBaseComparison :
     GeneratedCategory.baseFunctor signature.{v} ⋙ candidate ≅
       (NamePassingConstructorClassifying.assignment operations).base :=
   NatIso.ofComponents (fun object => isEmptyElim object) (by

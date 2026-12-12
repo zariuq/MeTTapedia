@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
-import Mettapedia.TypeTheory.ProofRelevantTranslationDependentAction
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
+public import Mettapedia.TypeTheory.ProofRelevantTranslationDependentAction
 
 /-!
 # Proof-relevant GSLTs act on path contexts
@@ -12,6 +14,9 @@ readout of the operational theory.
 The construction retains occurrence evidence.  Proposition-valued reachability
 is available only after applying a separate erasure or thin-descent operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

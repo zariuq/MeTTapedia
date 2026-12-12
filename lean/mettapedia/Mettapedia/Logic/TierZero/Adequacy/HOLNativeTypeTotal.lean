@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
 
 /-! Totality of the actual graph type-instantiation sweep on reachable
 chronological rows. A repeated child always maps to the same allocated ID. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTotal
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeCompleteness
 open HOLNativeInference HOLNativeInference.TypeInstantiation

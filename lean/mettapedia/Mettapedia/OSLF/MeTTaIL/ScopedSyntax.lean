@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 
 /-!
@@ -23,6 +25,8 @@ representation. This module does not replace declared metavariable contexts or
 establish general conditional-premise transport, observer descent, or matching
 modulo a language's equations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedSyntax
 open Mettapedia.OSLF.MeTTaIL.Syntax (CollType Pattern)

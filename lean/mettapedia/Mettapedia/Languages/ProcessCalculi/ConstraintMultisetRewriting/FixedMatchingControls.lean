@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FixedMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FixedMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Fixed receipts retain shared reads, exact counts and explicit tells
@@ -12,6 +14,9 @@ Two negative controls delimit the bridge: a currently successful literal
 absence test over a shared variable is not a certain ask, and a matching
 receipt cannot make an inconsistent tell store admissible.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

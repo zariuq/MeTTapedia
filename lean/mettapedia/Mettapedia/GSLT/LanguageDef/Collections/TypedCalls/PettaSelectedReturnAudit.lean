@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopeBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopeBoundary
 
 /-!
 # Dependency audit for selected-frame and scope return obligations
@@ -10,6 +12,8 @@ mark installation, collection push/pop, terminal guard dispatch and controls.
 It does not infer the still-separate all-step annotation-evolution theorem or
 a native optimized-body realization from these checked constituents.
 -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -26,7 +30,9 @@ private def roots : List Name :=
   for (name, info) in env.constants.toList do
     if roots.any (·.isPrefixOf name) then
       match info with
-      | .thmInfo _ =>
+      -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+      -- still reports their recorded axioms, so both kinds are audited the same way.
+      | .thmInfo _ | .axiomInfo _ =>
           checked := checked + 1
           let axioms ← liftCoreM (collectAxioms name)
           let bad := axioms.filter (· ∉ allowed)

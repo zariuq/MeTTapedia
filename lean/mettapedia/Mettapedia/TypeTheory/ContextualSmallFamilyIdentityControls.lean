@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
+
+import all Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+import all Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Discrete J retaining complete future functions
@@ -30,7 +44,7 @@ abbrev functionDomain := pi cyclicSmall positionResults
 def functionReceipt : (identityContext functionDomain).obj 0 :=
   (diagonal functionDomain).app 0 ⟨HSet.quineAtom, greatestSection.val (parameter 0 HSet.quineAtom)⟩
 
-def functionPoint : (identityContext functionDomain).Elements := ⟨0, functionReceipt⟩
+def functionPoint : (identityContext functionDomain).Elements := { obj := 0, val := functionReceipt }
 
 theorem J_preserves_whole_function :
     (J functionDomain (endpointMotive functionDomain) (endpointMethod functionDomain)).val functionPoint =
@@ -97,7 +111,7 @@ def changedReceipt (saved : HSet.{0}) : (identityContext (reindex functionDomain
     ⟨(HSet.quineAtom, saved), greatestSection.val (parameter 0 HSet.quineAtom)⟩
 
 def changedPoint (saved : HSet.{0}) : (identityContext (reindex functionDomain selectFirst)).Elements :=
-  ⟨0, changedReceipt saved⟩
+  { obj := 0, val := changedReceipt saved }
 
 theorem changed_receipts_retain_saved_parameter : changedReceipt ∅ ≠ changedReceipt HSet.quineAtom := by
   intro same
@@ -126,3 +140,5 @@ theorem independently_formed_identity_code_decodes :
   identity_decoder functionDomain greatestSection greatestSection
 
 end Mettapedia.TypeTheory.ContextualSmallFamilyIdentityControls
+
+end

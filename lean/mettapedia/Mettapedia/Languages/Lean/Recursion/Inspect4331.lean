@@ -1,5 +1,7 @@
-import Lean
-import Mettapedia.Languages.Lean.Recursion.AccessibleNatBrec
+module
+
+public import Lean
+public import Mettapedia.Languages.Lean.Recursion.AccessibleNatBrec
 
 /-!
 # Reading the recursion implementation of Lean 4.33.1 declarations
@@ -9,6 +11,8 @@ packed unary wrapper. It stops at the recursion operator rather than unfolding
 the operator's implementation. All expressions in a returned reading remain
 in the continuation's local context.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Recursion.Inspect4331
 

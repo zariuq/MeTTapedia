@@ -1,5 +1,8 @@
-import Mathlib.Data.List.FinRange
-import Mettapedia.Languages.MeTTa.MetavariableFrame
+module
+
+import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.FinRange
+public import Mettapedia.Languages.MeTTa.MetavariableFrame
 
 /-!
 # Generational indexed stores for metavariable frames
@@ -19,6 +22,8 @@ universe-polymorphic values; the original `Atom` API specializes the same carrie
 Payload retention does not interpret or materialize a contextual value. Relating either protocol to
 runtime pointer ownership, C code, or physical complexity remains separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,10 +89,16 @@ def WellFormed (store : StoreOf Payload) : Prop :=
   ∀ handle entry, frameAt store handle = some entry →
     entry.generation < store.nextGeneration
 
+local notation "patchStoreSlot" =>
+  (fun (store : StoreOf _) (handle : Nat) (entry : EntryOf _) =>
+    StoreOf.mk (Array.setIfInBounds (StoreOf.entries store) handle (some entry))
+      (StoreOf.nextGeneration store) (StoreOf.writeClock store + 1))
+
 private def replace (store : StoreOf Payload) (handle : Nat) (entry : EntryOf Payload) : StoreOf Payload :=
-  { store with
-    entries := store.entries.setIfInBounds handle (some entry)
-    writeClock := store.writeClock + 1 }
+  patchStoreSlot store handle entry
+
+private theorem patchStoreSlot_fold (store : StoreOf Payload) (handle : Nat) (entry : EntryOf Payload) :
+    patchStoreSlot store handle entry = replace store handle entry := rfl
 
 private theorem frameAt_replace_self (store : StoreOf Payload) (handle : Nat)
     (bound : handle < store.entries.size) (entry : EntryOf Payload) :
@@ -254,19 +265,25 @@ theorem reuse_rejects_old {store : StoreOf Payload} (wellFormed : WellFormed sto
   lookup_install_stale store handle frame env old.generation slot
     (wellFormed handle.val old present)
 
+local notation "patchFrameSlot" =>
+  (fun (entry : EntryOf _) (slot : Nat) (value : Option _) (version : Nat) =>
+    EntryOf.mk (EntryOf.generation entry) (EntryOf.frame entry)
+      (Array.setIfInBounds (EntryOf.values entry) slot value) (Eq.trans Array.size_setIfInBounds (EntryOf.size_eq entry))
+      (Array.setIfInBounds (EntryOf.writeVersions entry) slot version)
+      (Eq.trans Array.size_setIfInBounds (EntryOf.versions_size_eq entry)) (EntryOf.activationBoundary entry))
+
 private def updateEntry (entry : EntryOf Payload) (slot : Nat) (value : Option Payload)
     (version : Nat) : EntryOf Payload :=
-  { entry with
-    values := entry.values.setIfInBounds slot value
-    size_eq := by simpa using entry.size_eq
-    writeVersions := entry.writeVersions.setIfInBounds slot version
-    versions_size_eq := by simpa using entry.versions_size_eq }
+  patchFrameSlot entry slot value version
+
+private theorem patchFrameSlot_fold (entry : EntryOf Payload) (slot : Nat) (value : Option Payload)
+    (version : Nat) : patchFrameSlot entry slot value version = updateEntry entry slot value version := rfl
 
 /-- Writes reject missing frames, stale generations, and invalid slots. -/
 def write? (store : StoreOf Payload) (ref : Ref) (value : Option Payload) : Option (StoreOf Payload) := do
   let entry ← frameAt store ref.handle
   if entry.generation = ref.generation ∧ ref.slot < entry.values.size then
-    some (replace store ref.handle (updateEntry entry ref.slot value (store.writeClock + 1)))
+    some (patchStoreSlot store ref.handle (patchFrameSlot entry ref.slot value (store.writeClock + 1)))
   else none
 
 theorem write?_valid {store : StoreOf Payload} {ref : Ref} {entry : EntryOf Payload}
@@ -274,7 +291,7 @@ theorem write?_valid {store : StoreOf Payload} {ref : Ref} {entry : EntryOf Payl
     (generation : entry.generation = ref.generation)
     (bound : ref.slot < entry.values.size) (value : Option Payload) :
     write? store ref value =
-      some (replace store ref.handle (updateEntry entry ref.slot value (store.writeClock + 1))) := by
+      some (patchStoreSlot store ref.handle (patchFrameSlot entry ref.slot value (store.writeClock + 1))) := by
   simp [write?, present, generation, bound]
 
 theorem write?_stale {store : StoreOf Payload} {ref : Ref} {entry : EntryOf Payload}
@@ -587,7 +604,7 @@ theorem write?_mapPayload {Target : Type v} (f : Payload → Target)
     change (if entry.generation = ref.generation ∧ ref.slot < entry.values.size then
       some (replace (store.mapPayload f) ref.handle
         (updateEntry (entry.mapPayload f) ref.slot (value.map f) (store.writeClock + 1))) else none) = _
-    split <;> simp [mapPayload_replace, mapPayload_updateEntry]
+    split <;> simp [patchStoreSlot_fold, patchFrameSlot_fold, mapPayload_replace, mapPayload_updateEntry]
 
 @[simp] theorem rollback_mapPayload {Target : Type v} (f : Payload → Target)
     (current saved : StoreOf Payload) :
@@ -670,20 +687,20 @@ These exercise two slots and two handles, failed writes, handle reuse, and a
 discarded speculative generation. All computation is checked by the kernel.
 -/
 
-private def sampleFrame : Frame := ["x", "y"]
+def sampleFrame : Frame := ["x", "y"]
 
-private def sampleEnv : FrameEnv sampleFrame :=
+def sampleEnv : FrameEnv sampleFrame :=
   fun slot => if slot.val = 0 then some (.symbol "before") else none
 
-private def sampleInitial : Store :=
+def sampleInitial : Store :=
   install (empty 2) ⟨0, by decide⟩ sampleFrame sampleEnv
 
-private def sampleSpeculative : Store :=
+def sampleSpeculative : Store :=
   install sampleInitial ⟨0, by decide⟩ sampleFrame (fun _ => some (.symbol "speculative"))
 
-private def sampleRestored : Store := rollback sampleSpeculative sampleInitial
+def sampleRestored : Store := rollback sampleSpeculative sampleInitial
 
-private def sampleReallocated : Store :=
+def sampleReallocated : Store :=
   install sampleRestored ⟨0, by decide⟩ sampleFrame (fun _ => some (.symbol "new"))
 
 theorem canary_bound_value :
@@ -812,8 +829,13 @@ def Allocator.WellFormed (allocator : Allocator) : Prop :=
     cell.generation ≤ allocator.generationBound ∧
       (0 < cell.owners → cell.generation < allocator.generationBound)
 
+local notation "patchAllocationCell" =>
+  (fun (allocator : Allocator) (handle : Nat) (cell : Cell) =>
+    Allocator.mk (Array.setIfInBounds (Allocator.cells allocator) handle cell)
+      (Allocator.generationBound allocator))
+
 private def put (allocator : Allocator) (handle : Nat) (cell : Cell) : Allocator :=
-  { allocator with cells := allocator.cells.setIfInBounds handle cell }
+  patchAllocationCell allocator handle cell
 
 private theorem present_bound {allocator : Allocator} {handle : Nat} {cell : Cell}
     (present : allocator.cells[handle]? = some cell) : handle < allocator.cells.size := by
@@ -834,26 +856,34 @@ private theorem put_other (allocator : Allocator) (handle other : Nat)
 def allocate? (allocator : Allocator) (handle : Nat) : Option (Allocator × Token) := do
   let cell ← allocator.cells[handle]?
   if cell.owners = 0 ∧ cell.generation < allocator.generationBound then
-    some (put allocator handle { cell with owners := 1 }, ⟨handle, cell.generation⟩)
+    some (patchAllocationCell allocator handle { cell with owners := 1 }, ⟨handle, cell.generation⟩)
   else none
 
+local notation "patchLiveOwners" =>
+  (fun (allocator : Allocator) (token : Token) (change : Cell → Cell) =>
+    Option.bind (Allocator.cells allocator)[Token.handle token]? (fun cell =>
+      ite (Cell.generation cell = Token.generation token ∧ 0 < Cell.owners cell)
+        (some (patchAllocationCell allocator (Token.handle token) (change cell))) none))
+
 private def changeOwners? (allocator : Allocator) (token : Token)
-    (change : Cell → Cell) : Option Allocator := do
-  let cell ← allocator.cells[token.handle]?
-  if cell.generation = token.generation ∧ 0 < cell.owners then
-    some (put allocator token.handle (change cell))
-  else none
+    (change : Cell → Cell) : Option Allocator :=
+  patchLiveOwners allocator token change
+
+private theorem patchLiveOwners_fold (allocator : Allocator) (token : Token) (change : Cell → Cell) :
+    patchLiveOwners allocator token change = changeOwners? allocator token change := rfl
 
 /-- A retained branch or escaped owner shares the existing token. -/
 def retain? (allocator : Allocator) (token : Token) : Option Allocator :=
-  changeOwners? allocator token (fun cell => { cell with owners := cell.owners + 1 })
+  patchLiveOwners allocator token (fun cell => { cell with owners := cell.owners + 1 })
 
-private def releasedCell (cell : Cell) : Cell :=
-  if cell.owners = 1 then ⟨cell.generation + 1, 0⟩
-  else { cell with owners := cell.owners - 1 }
+local notation "debitLiveOwner" =>
+  (fun (cell : Cell) => ite (Cell.owners cell = 1)
+    (Cell.mk (Cell.generation cell + 1) 0) (Cell.mk (Cell.generation cell) (Cell.owners cell - 1)))
+
+private def releasedCell (cell : Cell) : Cell := debitLiveOwner cell
 
 def release? (allocator : Allocator) (token : Token) : Option Allocator :=
-  changeOwners? allocator token releasedCell
+  patchLiveOwners allocator token debitLiveOwner
 
 private theorem live_witness {allocator : Allocator} {token : Token}
     (live : Live allocator token) :
@@ -991,7 +1021,7 @@ theorem retain?_exists_iff_live (allocator : Allocator) (token : Token) :
   · intro live
     obtain ⟨cell, present, generation, owned⟩ := live_witness live
     exact ⟨put allocator token.handle { cell with owners := cell.owners + 1 }, by
-      simp [retain?, changeOwners?, present, generation, owned]⟩
+      simp [retain?, present, generation, owned, put]⟩
 
 /-- A checked finite retain batch uses the existing monadic list fold. -/
 def retainAll? (allocator : Allocator) (tokens : List Token) : Option Allocator :=
@@ -1114,6 +1144,7 @@ theorem release_generationsLE {allocator next : Allocator} {token : Token}
     (released : release? allocator token = some next) : GenerationsLE allocator next := by
   obtain ⟨cell, present, _, _, rfl⟩ := changeOwners_success released
   apply put_generationsLE present
+  change cell.generation ≤ (releasedCell cell).generation
   simp only [releasedCell]
   split <;> simp
 
@@ -1201,7 +1232,7 @@ theorem release_shared_stays_live {allocator next : Allocator} {token : Token} {
   cases Option.some.inj foundPresent
   have notLast : cell.owners ≠ 1 := Nat.ne_of_gt shared
   have remaining : 0 < cell.owners - 1 := Nat.sub_pos_of_lt shared
-  simp [Live, put_self present, releasedCell, notLast, generation, remaining]
+  simp [Live, put_self present, notLast, generation, remaining]
 
 private theorem put_wellFormed {allocator : Allocator} (valid : allocator.WellFormed)
     (handle : Nat) (cell : Cell) (bounded : cell.generation ≤ allocator.generationBound)
@@ -1250,9 +1281,9 @@ theorem release_wellFormed {allocator next : Allocator} {token : Token}
   obtain ⟨cell, present, _, owned, rfl⟩ := changeOwners_success released
   have bounds := valid token.handle cell present
   by_cases lastOwner : cell.owners = 1
-  · simp only [releasedCell, ite_eq_left lastOwner]
+  · simp only [ite_eq_left lastOwner]
     exact put_wellFormed valid _ _ (Nat.succ_le_of_lt (bounds.2 owned)) (by simp)
-  · simp only [releasedCell, ite_eq_right lastOwner]
+  · simp only [ite_eq_right lastOwner]
     exact put_wellFormed valid _ _ bounds.1 (fun _ => bounds.2 owned)
 
 theorem Step.wellFormed {before after : Allocator} (step : Step before after)
@@ -1336,17 +1367,23 @@ abbrev Image := ImageOf Atom
 
 def ImageOf.empty (capacity : Nat) : ImageOf Payload := ⟨Array.replicate capacity none, 0⟩
 
+local notation "readImageDirectory" =>
+  (fun (image : ImageOf _) => StoreOf.mk (ImageOf.entries image) 0 (ImageOf.writeClock image))
+
 private def ImageOf.toStore (image : ImageOf Payload) : StoreOf Payload :=
-  ⟨image.entries, 0, image.writeClock⟩
+  readImageDirectory image
+
+private theorem readImageDirectory_fold (image : ImageOf Payload) :
+    readImageDirectory image = image.toStore := rfl
 
 def ImageOf.frameAt (image : ImageOf Payload) (handle : Nat) : Option (EntryOf Payload) :=
-  MetavariableFrameStore.frameAt image.toStore handle
+  MetavariableFrameStore.frameAt (readImageDirectory image) handle
 
 def ImageOf.lookup (image : ImageOf Payload) (ref : Ref) : Option (Option Payload) :=
-  MetavariableFrameStore.lookup image.toStore ref
+  MetavariableFrameStore.lookup (readImageDirectory image) ref
 
 def ImageOf.readSlot? (image : ImageOf Payload) (ref : Ref) : Option (SlotReadbackOf Payload) :=
-  MetavariableFrameStore.readSlot? image.toStore ref
+  MetavariableFrameStore.readSlot? (readImageDirectory image) ref
 
 /-- Raw slot inspection uses the same shared-identity licence as value lookup. -/
 def ImageOf.readSlotOwned? (allocator : Allocator) (image : ImageOf Payload) (ref : Ref) :
@@ -1363,7 +1400,7 @@ def ImageOf.projectSlots (image : ImageOf Payload) (keep : Nat → Nat → Bool)
 theorem ImageOf.frameAt_projectSlots (image : ImageOf Payload) (keep : Nat → Nat → Bool) (handle : Nat) :
     (image.projectSlots keep).frameAt handle =
       (image.frameAt handle).map (fun entry => entry.projectSlots (keep handle)) := by
-  simp only [ImageOf.frameAt, ImageOf.toStore, MetavariableFrameStore.frameAt, ImageOf.projectSlots]
+  simp only [ImageOf.frameAt, MetavariableFrameStore.frameAt, ImageOf.projectSlots]
   by_cases bound : handle < image.entries.size
   · simp [bound]
   · simp [bound]
@@ -1373,10 +1410,10 @@ def ImageOf.lookupOwned (allocator : Allocator) (image : ImageOf Payload) (ref :
   if Live allocator ⟨ref.handle, ref.generation⟩ then image.lookup ref else none
 
 def ImageOf.write? (image : ImageOf Payload) (ref : Ref) (value : Option Payload) : Option (ImageOf Payload) :=
-  (MetavariableFrameStore.write? image.toStore ref value).map (fun store => ⟨store.entries, store.writeClock⟩)
+  (MetavariableFrameStore.write? (readImageDirectory image) ref value).map (fun store => ⟨store.entries, store.writeClock⟩)
 
 def ImageOf.activate? (image : ImageOf Payload) (token : Token) : Option (ImageOf Payload) :=
-  (MetavariableFrameStore.activate? image.toStore token.handle token.generation).map
+  (MetavariableFrameStore.activate? (readImageDirectory image) token.handle token.generation).map
     (fun store => ⟨store.entries, store.writeClock⟩)
 
 /-- Publish a previously owned token without changing its handle or generation. -/
@@ -1387,8 +1424,16 @@ def ImageOf.publish? (allocator : Allocator) (image : ImageOf Payload) (token : 
       (some (EntryOf.initial token.generation frame env)), image.writeClock⟩
   else none
 
+local notation "singleFrameDirectory" =>
+  (fun (image : ImageOf _) (handle : Nat) (entry : EntryOf _) =>
+    ImageOf.mk (Array.setIfInBounds (Array.replicate (Array.size (ImageOf.entries image)) none)
+      handle (some entry)) (ImageOf.writeClock image))
+
 private def ImageOf.projectFrame (image : ImageOf Payload) (handle : Nat) (entry : EntryOf Payload) : ImageOf Payload :=
-  ⟨(Array.replicate image.entries.size none).setIfInBounds handle (some entry), image.writeClock⟩
+  singleFrameDirectory image handle entry
+
+private theorem singleFrameDirectory_fold (image : ImageOf Payload) (handle : Nat) (entry : EntryOf Payload) :
+    singleFrameDirectory image handle entry = image.projectFrame handle entry := rfl
 
 /-- Retain one selected frame and project it into a new branch at the same handle. -/
 def ImageOf.capture? (allocator : Allocator) (image : ImageOf Payload) (token : Token) :
@@ -1396,7 +1441,7 @@ def ImageOf.capture? (allocator : Allocator) (image : ImageOf Payload) (token : 
   let entry ← image.frameAt token.handle
   if entry.generation = token.generation then
     match retain? allocator token with
-    | some next => some (next, image.projectFrame token.handle entry)
+    | some next => some (next, singleFrameDirectory image token.handle entry)
     | none => none
   else none
 
@@ -1666,6 +1711,7 @@ theorem ImageOf.activate?_mapPayload {Target : Type v} (f : Payload → Target)
     (image.mapPayload f).activate? token =
       (image.activate? token).map (ImageOf.mapPayload f) := by
   unfold ImageOf.activate?
+  simp only [readImageDirectory_fold]
   rw [ImageOf.toStore_mapPayload, MetavariableFrameStore.activate?_mapPayload]
   cases MetavariableFrameStore.activate? image.toStore token.handle token.generation <;> rfl
 
@@ -1681,6 +1727,7 @@ theorem ImageOf.write?_mapPayload {Target : Type v} (f : Payload → Target)
     (image.mapPayload f).write? ref (value.map f) =
       (image.write? ref value).map (ImageOf.mapPayload f) := by
   unfold ImageOf.write?
+  simp only [readImageDirectory_fold]
   rw [ImageOf.toStore_mapPayload, MetavariableFrameStore.write?_mapPayload]
   cases MetavariableFrameStore.write? image.toStore ref value <;> rfl
 
@@ -1715,7 +1762,7 @@ theorem ImageOf.capture?_mapPayload {Target : Type v} (f : Payload → Target)
       | some next => some (next, (image.mapPayload f).projectFrame token.handle (entry.mapPayload f))
       | none => none else none) = _
     split
-    · cases retain? allocator token <;> simp_all [ImageOf.projectFrame_mapPayload]
+    · cases retain? allocator token <;> simp_all [singleFrameDirectory_fold, ImageOf.projectFrame_mapPayload]
     · simp_all
 
 theorem Image.lookup_publish {allocator : Allocator} {image result : ImageOf Payload}
@@ -1726,7 +1773,7 @@ theorem Image.lookup_publish {allocator : Allocator} {image result : ImageOf Pay
   split at published
   · next valid =>
     cases Option.some.inj published
-    simp [ImageOf.lookup, ImageOf.toStore, Token.ref, EntryOf.initial,
+    simp [ImageOf.lookup, Token.ref, EntryOf.initial,
       MetavariableFrameStore.lookup, MetavariableFrameStore.frameAt,
       Array.getElem?_setIfInBounds_self_of_lt valid.2, slot.isLt]
   · simp at published
@@ -1734,9 +1781,9 @@ theorem Image.lookup_publish {allocator : Allocator} {image result : ImageOf Pay
 theorem Image.lookup_write {image next : ImageOf Payload} {ref : Ref} {value : Option Payload}
     (written : image.write? ref value = some next) : next.lookup ref = some value := by
   cases result : MetavariableFrameStore.write? image.toStore ref value with
-  | none => simp [ImageOf.write?, result] at written
+  | none => simp [ImageOf.write?, readImageDirectory_fold, result] at written
   | some store =>
-    simp only [ImageOf.write?, result, Option.map_some, Option.some.injEq] at written
+    simp only [ImageOf.write?, readImageDirectory_fold, result, Option.map_some, Option.some.injEq] at written
     cases written
     simpa [ImageOf.lookup, ImageOf.toStore, MetavariableFrameStore.lookup, MetavariableFrameStore.frameAt] using
       MetavariableFrameStore.lookup_write result
@@ -1746,9 +1793,9 @@ theorem ImageOf.lookup_write_other {image next : ImageOf Payload} {ref other : R
     {value : Option Payload} (written : image.write? ref value = some next)
     (distinct : other ≠ ref) : next.lookup other = image.lookup other := by
   cases result : MetavariableFrameStore.write? image.toStore ref value with
-  | none => simp [ImageOf.write?, result] at written
+  | none => simp [ImageOf.write?, readImageDirectory_fold, result] at written
   | some store =>
-    simp only [ImageOf.write?, result, Option.map_some, Option.some.injEq] at written
+    simp only [ImageOf.write?, readImageDirectory_fold, result, Option.map_some, Option.some.injEq] at written
     cases written
     simpa [ImageOf.lookup, ImageOf.toStore, MetavariableFrameStore.lookup,
       MetavariableFrameStore.frameAt] using
@@ -1760,9 +1807,9 @@ theorem Image.write_preserves_identity {image next : ImageOf Payload} {ref : Ref
       next.frameAt ref.handle = some after ∧
       before.generation = ref.generation ∧ after.generation = ref.generation := by
   cases result : MetavariableFrameStore.write? image.toStore ref value with
-  | none => simp [ImageOf.write?, result] at written
+  | none => simp [ImageOf.write?, readImageDirectory_fold, result] at written
   | some store =>
-    simp only [ImageOf.write?, result, Option.map_some, Option.some.injEq] at written
+    simp only [ImageOf.write?, readImageDirectory_fold, result, Option.map_some, Option.some.injEq] at written
     cases written
     obtain ⟨entry, present, generation, _, rfl⟩ := write?_success result
     refine ⟨entry, updateEntry entry ref.slot value (image.writeClock + 1), present, ?_, generation, generation⟩
@@ -1773,9 +1820,9 @@ theorem Image.write_preserves_identity {image next : ImageOf Payload} {ref : Ref
 theorem ImageOf.write_advances_clock {image next : ImageOf Payload} {ref : Ref} {value : Option Payload}
     (written : image.write? ref value = some next) : next.writeClock = image.writeClock + 1 := by
   cases result : MetavariableFrameStore.write? image.toStore ref value with
-  | none => simp [ImageOf.write?, result] at written
+  | none => simp [ImageOf.write?, readImageDirectory_fold, result] at written
   | some store =>
-    simp only [ImageOf.write?, result, Option.map_some, Option.some.injEq] at written
+    simp only [ImageOf.write?, readImageDirectory_fold, result, Option.map_some, Option.some.injEq] at written
     cases written
     exact MetavariableFrameStore.write_advances_clock result
 
@@ -1792,7 +1839,7 @@ private theorem Image.capture_success {allocator next : Allocator} {image captur
       | none => simp [ImageOf.capture?, present, retained] at success
       | some after =>
         have equal : after = next ∧ image.projectFrame token.handle entry = captured := by
-          simpa [ImageOf.capture?, present, generation, retained] using success
+          simpa [ImageOf.capture?, present, generation, retained, singleFrameDirectory_fold] using success
         exact ⟨entry, rfl, generation, congrArg some equal.1, equal.2.symm⟩
     · simp [ImageOf.capture?, present, generation] at success
 
@@ -1817,7 +1864,7 @@ theorem Image.capture_preserves_identity {allocator next : Allocator} {image cap
   obtain ⟨entry, present, generation, _, rfl⟩ := Image.capture_success success
   refine ⟨entry, present, ?_, generation⟩
   have bound : token.handle < image.entries.size := frameAt_bound present
-  simp [ImageOf.frameAt, ImageOf.projectFrame, ImageOf.toStore, MetavariableFrameStore.frameAt, bound]
+  simp [ImageOf.frameAt, ImageOf.projectFrame, MetavariableFrameStore.frameAt, bound]
 
 theorem Image.capture_preserves_lookup {allocator next : Allocator} {image captured : ImageOf Payload}
     {token : Token} (success : image.capture? allocator token = some (next, captured))
@@ -1884,32 +1931,32 @@ The allocator has two handles and only two permitted generations per handle.
 The selected frame occupies handle one, making a rebase to zero observable.
 -/
 
-private def firstAllocation : Allocator × Token :=
+def firstAllocation : Allocator × Token :=
   (allocate? (Allocator.empty 2 2) 1).get (by decide)
 
-private def retainedAllocation : Allocator :=
+def retainedAllocation : Allocator :=
   (retain? firstAllocation.1 firstAllocation.2).get (by decide)
 
-private def oneReleased : Allocator :=
+def oneReleased : Allocator :=
   (release? retainedAllocation firstAllocation.2).get (by decide)
 
-private def allReleased : Allocator :=
+def allReleased : Allocator :=
   (release? oneReleased firstAllocation.2).get (by decide)
 
-private def secondAllocation : Allocator × Token :=
+def secondAllocation : Allocator × Token :=
   (allocate? allReleased 1).get (by decide)
 
-private def exhaustedAllocator : Allocator :=
+def exhaustedAllocator : Allocator :=
   (release? secondAllocation.1 secondAllocation.2).get (by decide)
 
-private def originalImage : Image :=
+def originalImage : Image :=
   (Image.publish? firstAllocation.1 (Image.empty 2) firstAllocation.2 sampleFrame sampleEnv).get
     (by decide)
 
-private def capturedImage : Allocator × Image :=
+def capturedImage : Allocator × Image :=
   (originalImage.capture? firstAllocation.1 firstAllocation.2).get (by decide)
 
-private def writtenImage : Image :=
+def writtenImage : Image :=
   (capturedImage.2.write? (firstAllocation.2.ref 0) (some (.symbol "branch"))).get (by decide)
 
 theorem canary_first_allocation_live : Live firstAllocation.1 firstAllocation.2 := by decide
@@ -1998,31 +2045,31 @@ lose later branch refinements. It is a semantic example, not a correspondence
 claim for a native representation or ownership of referenced frames.
 -/
 
-private inductive PayloadKind where
+inductive PayloadKind where
   | materialized | contextual | persistent
   deriving DecidableEq
 
-private structure ContextualPayload where
+structure ContextualPayload where
   skeleton : Atom
   context : Token
   kind : PayloadKind
   deriving DecidableEq
 
-private def contextualPayload : ContextualPayload :=
+def contextualPayload : ContextualPayload :=
   ⟨.var "x", firstAllocation.2, .contextual⟩
 
-private def contextualStore : StoreOf ContextualPayload :=
+def contextualStore : StoreOf ContextualPayload :=
   install (StoreOf.empty 2) ⟨0, by decide⟩ sampleFrame
     (fun slot => if slot.val = 0 then some contextualPayload else none)
 
-private def contextualImage : ImageOf ContextualPayload :=
+def contextualImage : ImageOf ContextualPayload :=
   (ImageOf.publish? firstAllocation.1 (ImageOf.empty 2) firstAllocation.2 sampleFrame
     (fun slot => if slot.val = 0 then some contextualPayload else none)).get (by decide)
 
-private def contextualCapture : Allocator × ImageOf ContextualPayload :=
+def contextualCapture : Allocator × ImageOf ContextualPayload :=
   (contextualImage.capture? firstAllocation.1 firstAllocation.2).get (by decide)
 
-private def observeContextual (image : Image) (payload : ContextualPayload) : Option Atom :=
+def observeContextual (image : Image) (payload : ContextualPayload) : Option Atom :=
   if payload.kind = .materialized then some payload.skeleton
   else do
     let entry ← image.frameAt payload.context.handle
@@ -2030,11 +2077,11 @@ private def observeContextual (image : Image) (payload : ContextualPayload) : Op
       some (SubstitutionAlgebra.subst (MetavariableFrame.denote (entryEnv entry)) payload.skeleton)
     else none
 
-private def contextualEmptyImage : Image :=
+def contextualEmptyImage : Image :=
   (Image.publish? firstAllocation.1 (Image.empty 2) firstAllocation.2 []
     (fun slot => slot.elim0)).get (by decide)
 
-private def frozenPayload : ContextualPayload :=
+def frozenPayload : ContextualPayload :=
   { contextualPayload with
     skeleton := (observeContextual originalImage contextualPayload).get (by decide)
     kind := .materialized }
@@ -2121,46 +2168,46 @@ theorem canary_contextual_rollback_preserves_payload :
 
 /-! ## Whole-directory contextual ownership controls -/
 
-private def twoFirstAllocation : Allocator × Token :=
+def twoFirstAllocation : Allocator × Token :=
   (allocate? (Allocator.empty 3 3) 0).get (by decide)
 
-private def twoSecondAllocation : Allocator × Token :=
+def twoSecondAllocation : Allocator × Token :=
   (allocate? twoFirstAllocation.1 1).get (by decide)
 
-private def twoContextualPayload : ContextualPayload :=
+def twoContextualPayload : ContextualPayload :=
   ⟨.var "x", twoSecondAllocation.2, .contextual⟩
 
-private def twoLexicalPayload : ContextualPayload :=
+def twoLexicalPayload : ContextualPayload :=
   ⟨.symbol "lexical", twoSecondAllocation.2, .materialized⟩
 
-private def twoFrameImage : ImageOf ContextualPayload :=
+def twoFrameImage : ImageOf ContextualPayload :=
   let first := (ImageOf.publish? twoSecondAllocation.1 (ImageOf.empty 3) twoFirstAllocation.2
     sampleFrame (fun slot => if slot.val = 0 then some twoContextualPayload else none)).get (by decide)
   (first.publish? twoSecondAllocation.1 twoSecondAllocation.2 sampleFrame
     (fun slot => if slot.val = 0 then some twoLexicalPayload else none)).get (by decide)
 
-private def twoWholeCapture : Allocator × ImageOf ContextualPayload :=
+def twoWholeCapture : Allocator × ImageOf ContextualPayload :=
   (twoFrameImage.captureAll? twoSecondAllocation.1).get (by decide)
 
-private def twoSelectedCapture : Allocator × ImageOf ContextualPayload :=
+def twoSelectedCapture : Allocator × ImageOf ContextualPayload :=
   (twoFrameImage.capture? twoSecondAllocation.1 twoFirstAllocation.2).get (by decide)
 
-private def twoWholeReleasedFirst : Allocator :=
+def twoWholeReleasedFirst : Allocator :=
   (release? twoWholeCapture.1 twoFirstAllocation.2).get (by decide)
 
-private def twoWholeReleasedSecond : Allocator :=
+def twoWholeReleasedSecond : Allocator :=
   (release? twoWholeReleasedFirst twoSecondAllocation.2).get (by decide)
 
-private def twoSelectedReleasedFirst : Allocator :=
+def twoSelectedReleasedFirst : Allocator :=
   (release? twoSelectedCapture.1 twoFirstAllocation.2).get (by decide)
 
-private def twoSelectedReleasedSecond : Allocator :=
+def twoSelectedReleasedSecond : Allocator :=
   (release? twoSelectedReleasedFirst twoSecondAllocation.2).get (by decide)
 
-private def twoStaleAuthority : Allocator :=
+def twoStaleAuthority : Allocator :=
   (release? twoSecondAllocation.1 twoSecondAllocation.2).get (by decide)
 
-private def observeOwnedContextual (allocator : Allocator)
+def observeOwnedContextual (allocator : Allocator)
     (image : ImageOf ContextualPayload) (payload : ContextualPayload) : Option Atom :=
   if payload.kind = .materialized then some payload.skeleton
   else do
@@ -2215,27 +2262,27 @@ theorem canary_whole_capture_retains_empty_inventory :
 
 /-! ## Directory-clock and unbound-slot capture controls -/
 
-private def lineageWritten : Image :=
+def lineageWritten : Image :=
   (originalImage.write? (firstAllocation.2.ref 0) (some (.symbol "earlier"))).get (by decide)
 
-private def lineageActivated : Image :=
+def lineageActivated : Image :=
   (lineageWritten.activate? firstAllocation.2).get (by decide)
 
-private def lineageProjected : Image :=
+def lineageProjected : Image :=
   lineageActivated.projectSlots (fun _ slot => decide (slot = 1))
 
-private def lineageCapture : Allocator × Image :=
+def lineageCapture : Allocator × Image :=
   (lineageProjected.capture? firstAllocation.1 firstAllocation.2).get (by decide)
 
-private def lineageLater : Image :=
+def lineageLater : Image :=
   (lineageCapture.2.write? (firstAllocation.2.ref 1) (some (.symbol "later"))).get (by decide)
 
-private def lineageClockReset : Image := { lineageCapture.2 with writeClock := 0 }
+def lineageClockReset : Image := { lineageCapture.2 with writeClock := 0 }
 
-private def lineageBadLater : Image :=
+def lineageBadLater : Image :=
   (lineageClockReset.write? (firstAllocation.2.ref 1) (some (.symbol "later"))).get (by decide)
 
-private def lineageCleared : Image :=
+def lineageCleared : Image :=
   (lineageLater.write? (firstAllocation.2.ref 1) none).get (by decide)
 
 /-- A projection with no assignments still retains the frame and its chronology. -/
@@ -2516,9 +2563,9 @@ theorem rows_write {image next : ImageOf Payload} {target : Ref} {value : Option
     (written : image.write? target value = some next) :
     rows next = (rows image).map (RowOf.afterWrite next.writeClock target value) := by
   cases result : MetavariableFrameStore.write? (Shared.ImageOf.toStore image) target value with
-  | none => simp [ImageOf.write?, result] at written
+  | none => simp [ImageOf.write?, Shared.readImageDirectory_fold, result] at written
   | some store =>
-    simp only [ImageOf.write?, result, Option.map_some, Option.some.injEq] at written
+    simp only [ImageOf.write?, Shared.readImageDirectory_fold, result, Option.map_some, Option.some.injEq] at written
     cases written
     obtain ⟨entry, present, generation, _bound, rfl⟩ := write?_success result
     simp only [rows, replace, Array.size_setIfInBounds, List.map_flatMap, Shared.ImageOf.toStore]
@@ -2563,9 +2610,9 @@ theorem frameInfo_write {image next : ImageOf Payload} {target : Ref} {value : O
     (next.frameAt handle).map (fun entry => (entry.generation, entry.frame, entry.activationBoundary)) =
       (image.frameAt handle).map (fun entry => (entry.generation, entry.frame, entry.activationBoundary)) := by
   cases result : MetavariableFrameStore.write? (Shared.ImageOf.toStore image) target value with
-  | none => simp [ImageOf.write?, result] at written
+  | none => simp [ImageOf.write?, Shared.readImageDirectory_fold, result] at written
   | some store =>
-    simp only [ImageOf.write?, result, Option.map_some, Option.some.injEq] at written
+    simp only [ImageOf.write?, Shared.readImageDirectory_fold, result, Option.map_some, Option.some.injEq] at written
     cases written
     obtain ⟨entry, present, generation, _bound, rfl⟩ := write?_success result
     by_cases same : handle = target.handle
@@ -2588,9 +2635,9 @@ theorem frameInfo_write {image next : ImageOf Payload} {target : Ref} {value : O
 theorem directorySize_write {image next : ImageOf Payload} {target : Ref} {value : Option Payload}
     (written : image.write? target value = some next) : next.entries.size = image.entries.size := by
   cases result : MetavariableFrameStore.write? (Shared.ImageOf.toStore image) target value with
-  | none => simp [ImageOf.write?, result] at written
+  | none => simp [ImageOf.write?, Shared.readImageDirectory_fold, result] at written
   | some store =>
-    simp only [ImageOf.write?, result, Option.map_some, Option.some.injEq] at written
+    simp only [ImageOf.write?, Shared.readImageDirectory_fold, result, Option.map_some, Option.some.injEq] at written
     cases written
     obtain ⟨entry, _present, _generation, _bound, rfl⟩ := write?_success result
     simp [replace, Shared.ImageOf.toStore]

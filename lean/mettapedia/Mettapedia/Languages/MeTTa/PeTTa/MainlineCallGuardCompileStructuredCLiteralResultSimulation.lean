@@ -1,4 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCResultPrefixSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCResultPrefixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCResultPrefixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+@[expose] public section
 
 /-!
 # Generated StructuredC realization of the three literal-result families
@@ -907,3 +917,5 @@ theorem wrong_target_rejected
 #print axioms wrong_target_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralResultSimulation
+
+end

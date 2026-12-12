@@ -1,8 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Encodings.PatternShape
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Encodings.PatternShape
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
 
 /-!
 # The pi-to-rho encoding is not a map of signatures
@@ -22,6 +25,9 @@ make precise that it is not the action of a signature map.
   constructor that the authored rho calculus does not declare, and free names
   as channels, so encoded terms are not closed terms of the rho calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

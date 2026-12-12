@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
 
 /-!
 # Substitution from an existing checked theorem-cache root
@@ -8,6 +10,9 @@ primitive inferences instantiate its types and terms without copying the
 source proof. Optional exact-claim matching prevents an unrelated root from
 being used as the requested source. Earlier roots and receipts are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

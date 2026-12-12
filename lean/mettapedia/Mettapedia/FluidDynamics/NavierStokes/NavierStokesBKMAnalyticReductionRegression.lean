@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMAnalyticReduction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMAnalyticReduction
 
 /-!
 # Regression checks for the BKM one-lemma analytic reduction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

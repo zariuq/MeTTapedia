@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchReadback
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchReadback
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
 
 /-! Typed subjects force the sorts of ordinary row captures. This derives
 the sorted-substitution obligation from the actual match and source typing,
 rather than asking its producer to supply it. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

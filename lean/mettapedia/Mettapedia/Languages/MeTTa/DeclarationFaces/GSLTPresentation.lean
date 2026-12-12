@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
-import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
+public import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
 
 /-!
 # The same declarations as a GSLT presentation
@@ -29,6 +31,9 @@ Positive example: the encodings of `(add (S Z) Z)` and `(S (add Z Z))` are relat
 step of the presentation of addition (`Examples.add_canonical_step`). Negative example: the encoding
 of a constructor term has no root reduct (`Examples.value_no_root_reduct`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

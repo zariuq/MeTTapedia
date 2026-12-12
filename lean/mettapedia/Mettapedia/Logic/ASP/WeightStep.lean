@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.WeightDefs
-import Mettapedia.GSLT.Logic.PropositionalFormula
+module
+
+public import Mettapedia.Logic.ASP.WeightDefs
+public import Mettapedia.GSLT.Logic.PropositionalFormula
 
 /-!
 # Weight steps: clauses a weight definition implies
@@ -26,6 +28,8 @@ literals and a numbering `idx` of the atoms, with `n` variables:
 that satisfies the definition, `σ (idx W) ↔ L ≤ numWeight idx σ`. No property of the numbering is
 needed: the check reads the definition's literals through `idx` as the assignment does.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

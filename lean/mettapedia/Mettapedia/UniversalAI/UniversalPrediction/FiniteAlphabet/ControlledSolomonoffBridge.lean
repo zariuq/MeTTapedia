@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ControlledFiniteHorizon
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ControlledFiniteHorizon
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
 
 /-!
 # Controlled Solomonoff Bridge (Finite Alphabet)
@@ -18,6 +20,8 @@ Positive example:
 Negative example:
 * this file does not yet define a genuinely action-aware universal mixture.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogue
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogue
 
 /-! The selected catalogue covers the original ParserPack certificates
 present in a complete forest. All family premises and child seams come from
 the original replay relation, independently of catalogue execution. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

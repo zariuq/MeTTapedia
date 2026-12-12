@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCoalgebraFinality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCoalgebraFinality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
 
 /-!
 # Actual material final coalgebra under external host Choice
@@ -15,6 +17,9 @@ the class coalgebra in the ambient fibre level `max (u+1) v`. The finality
 proof neither selects a raw quotient representative nor identifies these
 three universe levels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

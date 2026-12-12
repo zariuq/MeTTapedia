@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAuthority
 
 /-!
 # Selection relative to the actor's reach
@@ -70,6 +72,8 @@ The step is the candidate step on such a selection (`ReachStep.step`): no second
   observes `thm` (`candidate_absence_observes_thm`); the reach step refuses it
   (`reach_refuses_unbound_absence`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1139,7 +1143,7 @@ theorem search_only_there (selection : Selection Nat)
   rcases mem1 with rfl | rfl | rfl | rfl | rfl | rfl <;>
     rcases mem2 with rfl | rfl | rfl | rfl | rfl | rfl
   all_goals simp [findSpace, findPayload, notP, Tm.subst] at sameSpace negated atK ⊢
-  all_goals omega
+  omega
 
 /-! ### A guest confined to its reach -/
 
@@ -1173,7 +1177,7 @@ theorem guest_names : ∀ t ∈ guest, ∀ j ∈ t.namesIn, j < 3 := by
   simp only [guest, Set.mem_insert_iff, Set.mem_singleton_iff] at member
   rcases member with rfl | rfl | rfl
   all_goals simp [Tm.namesIn] at named
-  all_goals omega
+  omega
 
 theorem guest_reach_below {C : Configuration Tm Nat} (store : C.equations = [])
     (present : C.present ⊆ {0, 1}) {k : Nat}
@@ -1278,7 +1282,7 @@ theorem holderOfOne_names : ∀ t ∈ holderOfOne, ∀ j ∈ t.namesIn, j < 2 :=
   simp only [holderOfOne, Set.mem_insert_iff, Set.mem_singleton_iff] at member
   rcases member with rfl | rfl | rfl
   all_goals simp [Tm.namesIn] at named
-  all_goals omega
+  omega
 
 /-- **The ambient take of the old controls, under reach.** Both selections are valid for the
 candidate step, and each selection's own problem resolves the space; the actor that holds space 1

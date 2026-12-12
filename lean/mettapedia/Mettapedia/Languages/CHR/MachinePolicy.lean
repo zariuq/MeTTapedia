@@ -1,8 +1,10 @@
-import Mettapedia.Languages.CHR.MachineSearchPhase
-import Mettapedia.Languages.CHR.MachineStore
-import Mettapedia.Languages.CHR.MachineTick
-import Mettapedia.Languages.CHR.MachineSkip
-import Mettapedia.Languages.CHR.PartnerSelection
+module
+
+public import Mettapedia.Languages.CHR.MachineSearchPhase
+public import Mettapedia.Languages.CHR.MachineStore
+public import Mettapedia.Languages.CHR.MachineTick
+public import Mettapedia.Languages.CHR.MachineSkip
+public import Mettapedia.Languages.CHR.PartnerSelection
 
 /-! The machine tries partners newest first. When every slot of the store
 lists its occurrences newest first, the complete selections a search
@@ -11,6 +13,9 @@ identifiers. The machine decides on the first of them that is fresh and whose
 guards hold, so every selection it passes over without deciding is either
 stale or rejected by its guards, and none it passes over is preferred to its
 decision. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

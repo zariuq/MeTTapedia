@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.Languages.MeTTa.RuntimeSpec
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.Languages.MeTTa.RuntimeSpec
 
 /-!
 # RuntimeSpec -> WM Obligation Bridge Interface
@@ -21,6 +23,9 @@ metadata rather than semantic necessities. They matter for scheduling and native
 execution planning, but not yet for the logical statement that an accepted
 runtime step transports to a WM strength inequality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 

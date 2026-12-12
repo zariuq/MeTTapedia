@@ -1,5 +1,26 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
+public import Std.Data.String.ToNat
+
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
+public meta import Std.Data.String.ToNat
+public meta import Lean.Elab.Term
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan
+import all Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.Repr
+import all Init.Data.ToString.Basic
+import all Init.Data.Nat.Basic
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+@[expose] public section
 
 /-!
 # Proof-producing typed quotations for MeTTa Native
@@ -374,7 +395,7 @@ def render (failure : Failure) : String :=
 
 end Failure
 
-private def expectType {context : CodeContext binders}
+def expectType {context : CodeContext binders}
     {term : NativeCode binders} (inferred : Inferred context term)
     (expected : NativeCode binders) :
     Except Failure (ExpectedTyping context term expected) :=
@@ -526,7 +547,7 @@ def infer (context : CodeContext binders) :
 
 /-! ## Pattern grammar -/
 
-private def parseIndexToken : RuntimePattern → Option Nat
+def parseIndexToken : RuntimePattern → Option Nat
   | .apply "0" [] => some 0
   | .apply "1" [] => some 1
   | .apply "2" [] => some 2
@@ -551,7 +572,7 @@ private def parseIndexToken : RuntimePattern → Option Nat
   | .fvar token => token.toNat?
   | _ => none
 
-private theorem parseIndexToken_nat_repr (index : Nat) :
+theorem parseIndexToken_nat_repr (index : Nat) :
     parseIndexToken (.apply (Nat.repr index) []) = some index := by
   by_cases h0 : index = 0
   · subst index; rfl
@@ -595,7 +616,7 @@ private theorem parseIndexToken_nat_repr (index : Nat) :
     fun equality => h9 (Nat.repr_injective equality)
   simp [parseIndexToken]
 
-private def arityFailure (head : String) (expected : Nat)
+def arityFailure (head : String) (expected : Nat)
     (arguments : List RuntimePattern) : Except Failure α :=
   .error (Failure.here (.wrongArity head expected arguments.length))
 
@@ -767,7 +788,61 @@ def requireSuccess (result : Except Failure α) (success : result.isOk = true) :
 
 /-! ## Compile-time checked quotation -/
 
+public meta section
+
 open Lean Elab Term
+
+partial def decodeReducedNat (e : Expr) : MetaM Nat := do
+  let e ← Meta.withTransparency .all (Meta.whnf e)
+  match e.consumeMData with
+  | .lit (.natVal n) => pure n
+  | e =>
+      match e.getAppFn.constName?, e.getAppArgs with
+      | some ``Nat.zero, #[] => pure 0
+      | some ``Nat.succ, #[n] => pure ((← decodeReducedNat n) + 1)
+      | _, _ => pure 0
+
+partial def decodeReducedNatList (e : Expr) : MetaM (List Nat) := do
+  let e ← Meta.withTransparency .all (Meta.whnf e)
+  match e.consumeMData.getAppFn.constName?, e.consumeMData.getAppArgs with
+  | some ``List.nil, _ => pure []
+  | some ``List.cons, #[_, hd, tl] => do
+      let n ← decodeReducedNat hd
+      let rest ← decodeReducedNatList tl
+      pure (n :: rest)
+  | _, _ => pure []
+
+def decodeReducedStr (e : Expr) : MetaM String := do
+  let e ← Meta.withTransparency .all (Meta.whnf e)
+  match e.consumeMData with
+  | .lit (.strVal s) => pure s
+  | other => pure (toString other)
+
+def decodeReducedFailureReason (e : Expr) : MetaM String := do
+  let e ← Meta.withTransparency .all (Meta.whnf e)
+  match e.consumeMData.getAppFn.constName?, e.consumeMData.getAppArgs with
+  | some ``FailureReason.unsupportedForm, #[h] =>
+      pure s!"unsupportedForm({← decodeReducedStr h})"
+  | some ``FailureReason.wrongArity, #[h, exp, act] =>
+      pure s!"wrongArity({← decodeReducedStr h}, expected {← decodeReducedNat exp}, got {← decodeReducedNat act})"
+  | some ``FailureReason.invalidIndex, #[tok] =>
+      pure s!"invalidIndex({← decodeReducedStr tok})"
+  | some ``FailureReason.variableOutOfScope, #[idx, b] =>
+      pure s!"variableOutOfScope({← decodeReducedNat idx}, binders {← decodeReducedNat b})"
+  | some ``FailureReason.expectedUniverse, _ => pure "expectedUniverse"
+  | some ``FailureReason.expectedFunction, _ => pure "expectedFunction"
+  | some ``FailureReason.typeMismatch, _ => pure "typeMismatch"
+  | some ``FailureReason.topUniverseHasNoType, _ => pure "topUniverseHasNoType"
+  | _, _ => pure (toString e)
+
+def decodeReducedFailure (e : Expr) : MetaM String := do
+  let e ← Meta.withTransparency .all (Meta.whnf e)
+  match e.consumeMData.getAppFn.constName?, e.consumeMData.getAppArgs with
+  | some ``Failure.mk, #[p, r] =>
+      let path ← decodeReducedNatList p
+      let rstr ← decodeReducedFailureReason r
+      pure s!"child path {path}: {rstr}"
+  | _, _ => pure (toString e)
 
 /-- `native%` first runs the explicit-dialect MeTTa parser and then the
 proof-producing native elaborator.  A successful expansion contains only the
@@ -775,7 +850,7 @@ quoted constructor tree and native typing constructors; the elaborator and
 parser are normalized out of the returned term.  A failure stops Lean
 elaboration at the authored string with its child path and named reason. -/
 elab "native% " dialect:ident source:str : term => do
-  let parsed ←
+  let _parsed ←
     match dialect.getId.toString with
     | "petta" =>
         match parsePeTTaPattern source.getString with
@@ -790,10 +865,18 @@ elab "native% " dialect:ident source:str : term => do
     | other =>
         throwErrorAt dialect
           "unknown MeTTa dialect '{other}'; expected explicit 'petta' or 'he'"
-  match elaborate parsed with
-  | .error failure =>
-      throwErrorAt source "MeTTa Native typing failed: {failure.render}"
-  | .ok _ =>
+  let elabStx ←
+    match dialect.getId.toString with
+    | "petta" => `(elaborate (metta% petta $source))
+    | "he" => `(elaborate (metta% he $source))
+    | _ => unreachable!
+  let resExpr ← Term.elabTerm elabStx none
+  let resWhnf ← Meta.withTransparency .all (Meta.whnf resExpr)
+  match resWhnf.consumeMData.getAppFn.constName?, resWhnf.consumeMData.getAppArgs with
+  | some ``Except.error, #[_, _, failExpr] =>
+      let msg ← decodeReducedFailure failExpr
+      throwErrorAt source "MeTTa Native typing failed: {msg}"
+  | _, _ =>
       let expansion ←
         match dialect.getId.toString with
         | "petta" =>
@@ -803,6 +886,8 @@ elab "native% " dialect:ident source:str : term => do
         | _ => unreachable!
       let elaborated ← Term.elabTerm expansion none
       Meta.reduceAll elaborated
+
+end
 
 /-! ## Positive and negative controls -/
 
@@ -868,3 +953,5 @@ def rawRequestStillRuns : RawPlan (StagedReflectiveTm 0 0) :=
   ⟨.pattern (metta% petta "(request ticket-7 (payload datum))")⟩
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedQuotation
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceLifting
 
 /-!
 # Finite compatible resource runs lift under one final shared model
@@ -8,6 +10,8 @@ The implementation may choose different equal-valued physical rows; it does
 not identify causal histories or preserve prototype identities across steps.
 Every final observation is the complete residual bag.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

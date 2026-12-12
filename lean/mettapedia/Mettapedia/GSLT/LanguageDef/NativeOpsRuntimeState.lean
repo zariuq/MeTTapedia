@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsPrimitives
-import Mettapedia.GSLT.LanguageDef.NativeOpsAllocatorState
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsPrimitives
+public import Mettapedia.GSLT.LanguageDef.NativeOpsAllocatorState
 
 /-!
 # Stateful native observations and sticky context faults
@@ -10,6 +12,8 @@ and return their exact post-state; a later fault never rolls back earlier
 storage or external effects.  Default C return values after a context fault
 are observed as faults, rather than admitted source values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

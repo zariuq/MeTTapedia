@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
 
 /-! # Constructed arguments of a scoped rule occurrence
 
@@ -6,13 +8,16 @@ A declared source occurrence may apply a captured body to a constructed
 name. The directional backend currently transports indices. This witnesses
 a semantic gap at a use site with a perfectly ordinary capture site.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundUse
 open Mettapedia.OSLF.MeTTaIL
 open Syntax
 open Uniform.DeclaredTriples (RenamedOccurrence producedOccurrences)
 open DeclaredRewriteRuleControls (start)
-open private guest from Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest)
 
 /-- A constructed argument at any produced occurrence excludes the
 index-only table whenever the rule genuinely uses the declaration. -/
@@ -26,7 +31,8 @@ theorem excludes_directional {r : RewriteRule} {d : RuleBindingSpec} (given : r.
   | true =>
     cases (directionalRowCheck_iff r).mp h with
     | capture compat _ _ _ _ =>
-      have same := Uniform.StepPremises.captureCompatible_reduct compat
+      have same : ReferenceStep.readsByCapture r = true := by
+        simpa [given] using (Bool.and_eq_true_iff.mp compat).2
       rw [direction] at same
       cases same
     | declaredUse spec assigned _ _ _ _ _ _ _ _ _ law =>
@@ -44,25 +50,33 @@ theorem no_directional_clause {r : RewriteRule} {d : RuleBindingSpec} (given : r
     (actual : RuleBinding.arguments? r d u.name .right u.path = some xs) (made : Pattern.apply ctor fields ∈ xs) :
     Uniform.DeclaredRewriteRules.lower? r = none := by
   have failed := excludes_directional given direction used actual made
-  have cap : Uniform.StepPremises.captureCompatible r = false := by simp [Uniform.StepPremises.captureCompatible,direction]
+  have cap : Uniform.StepPremises.captureCompatible r = false := by
+    simp [Uniform.StepPremises.captureCompatible,direction,given]
   simp only [directionalRowCheck,cap,Bool.false_eq_true,↓reduceIte,given,Option.any_some] at failed
-  simp [Uniform.DeclaredRewriteRules.lower?,cap,given,failed]
+  simp [Uniform.DeclaredRewriteRules.lower?,Uniform.StepPremises.captureReadable,cap,given,failed]
 
-private def namePair (x y : Pattern) := Pattern.apply "Join" [x,y]
-private def joinCtor := constructorRow "Join" "Name" [baseParam "a" "Name",baseParam "b" "Name"]
+protected def namePair (x y : Pattern) := Pattern.apply "Join" [x,y]
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundUse (namePair)
+protected def joinCtor := constructorRow "Join" "Name" [baseParam "a" "Name",baseParam "b" "Name"]
 
-private def applyToPair (r : RewriteRule) : RewriteRule :=
+protected def applyToPair (r : RewriteRule) : RewriteRule :=
   {r with bindings := r.bindings.map fun d => {d with occurrences := d.occurrences.map fun use =>
     if use.site == .right then {use with arguments := [namePair (.bvar 0) (.bvar 1),.bvar 0]} else use}}
 
-private def language := {guest with terms := guest.terms ++ [joinCtor], «rewrites» := guest.rewrites.map applyToPair}
+open CompoundUse (joinCtor applyToPair)
 
-private def result (x y : Pattern) : Pattern := .apply "Result" [.apply "Nu" [.lambda none
+protected def language := {guest with terms := guest.terms ++ [joinCtor], «rewrites» := guest.rewrites.map applyToPair}
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundUse (language)
+
+protected def result (x y : Pattern) : Pattern := .apply "Result" [.apply "Nu" [.lambda none
   (.apply "Nu" [.lambda none (.apply "Out" [x,y])])]]
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundUse (result)
 
-private def cases_ : Bool × List Bool × List Pattern :=
+protected def cases_ : Bool × List Bool × List Pattern :=
   let step := (ReferenceStep.stepsAt Engine.RelationEnv.empty language 1 start).map Prod.snd
   (language.validate.isEmpty,language.rewrites.map directionalRowCheck,step)
+
+open CompoundUse (cases_)
 
 set_option maxHeartbeats 1500000 in
 /-- Actual reference evaluation produces exactly the constructed name.

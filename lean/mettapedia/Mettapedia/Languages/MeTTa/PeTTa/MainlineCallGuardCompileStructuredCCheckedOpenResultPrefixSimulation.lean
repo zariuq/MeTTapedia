@@ -1,4 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralResultSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralResultSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralResultSimulation
+
+@[expose] public section
 
 /-!
 # Shared generated StructuredC prefix for checked and open results
@@ -236,3 +246,5 @@ theorem normalize_prefix_exact
 #print axioms normalize_prefix_exact
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedOpenResultPrefixSimulation
+
+end

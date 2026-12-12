@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorPredicates
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorPredicates
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
 
 /-!
 # Binding and correlated-argument predicate controls
@@ -9,6 +11,9 @@ A predicate on append arguments keeps a relation between its two inputs.
 Both are stable under actual typed substitution. Structural membership is
 tested separately from the existence of a static typing derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

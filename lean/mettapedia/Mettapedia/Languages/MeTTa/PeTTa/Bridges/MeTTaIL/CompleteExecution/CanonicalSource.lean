@@ -1,5 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.LawsSource
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.LawsSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.LawsSource
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
 /-!
 # Canonical forms, as a MeTTa source
 
@@ -7,6 +23,9 @@ import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.LawsSo
 the standard form followed by the canonical form. Its pinned operations use
 the same interpreted runtime as collection matching and declared laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,11 +55,11 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program Equation)
 open Eval BridgeKit
 
-private def canonicalProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program
+def canonicalProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program
 
 theorem canonicalProof_source_quote : canonicalProofSource = canonicalSource.program := by rfl
 
-private def canonicalObservedInheritedHeads : List String :=
+def canonicalObservedInheritedHeads : List String :=
   ((canonicalProofSource.equations.flatMap (fun row => sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(canonicalProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -56,23 +75,23 @@ theorem canonicalProof_inherited_count : canonicalObservedInheritedHeads.length 
   rw [canonicalProofInheritedHeads_derived]
   decide +kernel
 
-private def canonicalScopedMetadataEquations : List Equation :=
+def canonicalScopedMetadataEquations : List Equation :=
   [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[183]'(by decide +kernel)]
 
-private def canonicalPriorMetadataEquations : List Equation :=
+def canonicalPriorMetadataEquations : List Equation :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[3]'(by decide +kernel)).program.equations[0]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[3]'(by decide +kernel)).program.equations[10]'(by decide +kernel)]
 
-private def canonicalScopedMetadataDeclarations : List Atom :=
+def canonicalScopedMetadataDeclarations : List Atom :=
   [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[183]'(by decide +kernel)]
 
-private def canonicalPriorMetadataDeclarations : List Atom :=
+def canonicalPriorMetadataDeclarations : List Atom :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[3]'(by decide +kernel)).program.declarations[0]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[3]'(by decide +kernel)).program.declarations[10]'(by decide +kernel)]
 
-private def canonicalMetadataBase : Program where
+def canonicalMetadataBase : Program where
   equations := canonicalScopedMetadataEquations ++ canonicalPriorMetadataEquations
   declarations := canonicalScopedMetadataDeclarations ++ canonicalPriorMetadataDeclarations
 

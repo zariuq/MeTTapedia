@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketJointFreshness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketJointFreshness
 
 /-!
 # Own-guard bags, annotated rounds and native packet families
@@ -13,6 +15,9 @@ For nonempty families of well-shaped unguarded native firings, this joins
 the native family/concurrent execution comparison. It does not include the
 guarded query profile or solver-result frame interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,12 +34,8 @@ variable {S : Signature} {O : Type} [DecidableEq O] {Γ : Ctx S} {sort : S.Srt}
 
 omit [DecidableEq O] in
 theorem program_finite {s : NativeState S O Γ sort} (members : List (LiveFiring s)) :
-    (program members).Finite := by
-  have finite := Set.finite_range (fun index : Fin members.length =>
-    NativePacketStep.rule members[index] (useTag index))
-  exact finite.subset (by
-    rintro rule ⟨index, rfl⟩
-    exact ⟨index, rfl⟩)
+    (program members).support.Finite :=
+  Set.finite_range fun index : Fin members.length => NativePacketStep.rule members[index] (useTag index)
 
 omit [DecidableEq O] in
 theorem member_positive {s : NativeState S O Γ sort} (members : List (LiveFiring s))
@@ -110,7 +111,7 @@ theorem keeps_of_own {s : NativeState S O Γ sort} (members : List (LiveFiring s
     intro old
     exact Finset.disjoint_left.mp own.2.1.fresh (List.mem_toFinset.mpr made)
       (by simpa [source, OneFrame.embed, NativePacketStep.configuration, NativePacketStep.present] using old)
-  simp only [Function.comp_apply, label, if_neg notOld, owner_of_own members own index occurrence inside]
+  simp only [Function.comp_apply, label, ite_eq_right notOld, owner_of_own members own index occurrence inside]
 
 theorem own_iff_round {s : NativeState S O Γ sort} (members : List (LiveFiring s)) :
     (bagOf (packetAction (S := S) (O := O) (Γ := Γ) (sort := sort)) (memberList members)).AdmitsOwn

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
-import Mathlib.Tactic
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
+public import Mathlib.Tactic
 
 /-!
 # Compositional finite probabilistic witnesses
@@ -11,6 +13,8 @@ space retains all variables. Messages eliminate only a child's private
 variables and retain its separator value. Equality of current marginals is
 weaker than agreement after future evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

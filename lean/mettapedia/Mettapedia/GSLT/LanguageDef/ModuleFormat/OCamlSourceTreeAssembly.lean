@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceLowering
-import Mettapedia.Languages.OCaml.ExpressionDecoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceLowering
+public import Mettapedia.Languages.OCaml.ExpressionDecoding
 
 /-! The actual source frontend exposes its tree before assembly. Successful
 program lowering preserves that tree's declaration list and instruction
 graph, and the independent decoder recovers exactly that tree. Source-to-tree
 binding and operational adequacy remain separate proof obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesFootprint
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesFootprint
 
 /-!
 # Every reached state of the search modulo equations is ready
@@ -9,6 +11,9 @@ within the footprint. A state is ready when its representatives stay within the 
 every lane is ready. Rounds keep states ready: lanes stay ready under a unit of work, every
 discovered member is within the footprint, and a new member's lanes start ready.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -321,51 +326,13 @@ theorem compiled_distinct
     cases obligation_stratification pending bad
   simpa [compile, checkFreeContext] using (Bool.and_eq_true_iff.mp free).1
 
-/-- Every equation of such a plan is admitted. -/
-theorem compiled_admitted
-    (pending : (compile snapshot permissions).obligations.filter (· != .childStratification) = []) :
+/-- Every equation emitted by admission satisfies its rule binding declaration. -/
+theorem compiled_admitted :
     ∀ equation ∈ (compile snapshot permissions).equations,
       admittedFor equation.rule equation.binding.spec = true := by
   intro equation member
-  obtain ⟨authored, index, direction, pair, enabled, allowed, planned⟩ := compiled_equation_origin member
-  have selectedMember : (authored, index, direction) ∈ selectedEquations snapshot permissions :=
-    List.mem_flatMap.mpr ⟨(authored, index), List.mem_filter.mpr ⟨pair, enabled⟩,
-      List.mem_map.mpr ⟨direction, List.mem_eraseDups.mpr allowed, rfl⟩⟩
-  have empty : equationObligations snapshot index authored direction = [] := by
-    apply List.eq_nil_iff_forall_not_mem.mpr
-    intro obligation inside
-    have total : obligation ∈ (compile snapshot permissions).obligations := by
-      have flat : obligation ∈ (selectedEquations snapshot permissions).flatMap
-          (fun (equation, index, direction) => equationObligations snapshot index equation direction) :=
-        List.mem_flatMap.mpr ⟨(authored, index, direction), selectedMember, inside⟩
-      exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_right _ flat)))
-    have strata := obligation_stratification pending total
-    subst strata
-    unfold equationObligations at inside
-    dsimp only at inside
-    cases found : GeneralRuleBindingInference.compile? snapshot.language
-        (ScopedEquationExecution.orientedRule authored direction) with
-    | none => simp [found] at inside
-    | some binding =>
-      simp only [found] at inside
-      split at inside
-      · split at inside
-        · split at inside <;> simp at inside
-        · simp at inside
-      · simp at inside
-  obtain ⟨other, again, ready⟩ := (equationObligations_empty_iff snapshot index authored direction).mp empty
-  rw [planned] at again
-  cases again
-  unfold EquationPlan.rule
-  have checked := ready
-  unfold equationPlan? at planned
-  simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at planned
-  obtain ⟨binding, _, accepted⟩ := planned
-  split at accepted
-  · cases accepted
-    exact (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp checked).1).1).1
-  · cases accepted
+  obtain ⟨_, _, _, _, _, _, planned⟩ := compiled_equation_origin member
+  exact (equationPlan_readout planned).2.2.2.1
 
 /-- A compiled plan the complete machine accepts, with a finite provider, is in scope on its
 declared footprint, and its free table there is its own list of free types. -/
@@ -375,7 +342,7 @@ theorem compiled_scope
     Scope (compile snapshot permissions) (declaredFootprint (compile snapshot permissions)) ∧
       (compile snapshot permissions).snapshot.free.entriesOn (declaredFootprint (compile snapshot permissions)) =
         (compile snapshot permissions).snapshot.freeTypes :=
-  ⟨declared_scope finite (compiled_admitted pending), entriesOn_declared (compiled_distinct pending)⟩
+  ⟨declared_scope finite compiled_admitted, entriesOn_declared (compiled_distinct pending)⟩
 
 end Compiled
 

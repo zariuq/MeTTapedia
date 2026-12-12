@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionVelocityRouteObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionVelocityRouteObstruction
 
 /-!
 # Navier-Stokes Witness-Construction Velocity-Route Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionVelo
 Small theorem-level checks for the bundled pressure-agnostic witness-
 construction route obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

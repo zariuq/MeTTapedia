@@ -1,8 +1,29 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PureData
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Hypothesis
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.PureData
+import all Mettapedia.Languages.MeTTa.PeTTa.PureData
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Hypothesis
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Hypothesis
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Executing binary reference, save and hypothesis proof commands
 
@@ -12,6 +33,9 @@ its finite-run theorem includes refused commands and the untouched suffix.
 Theorem application, term construction, dummy allocation, conversion
 continuations and assertion resolution require further execution proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -47,7 +71,7 @@ inductive ReusableEntry : Atom → Prop where
       ReusableEntry (expressionValue allocation expression node)
   | proved (witness target : Atom) : ReusableEntry (provedValue witness target)
 
-private def checkerHead (head : String) : Bool :=
+def checkerHead (head : String) : Bool :=
   MMUResolution.checkerHead head && !(head.startsWith "mm0:mmb:")
 
 private theorem checker_closed : ProgramClosed checkerHead MeTTa.program := by

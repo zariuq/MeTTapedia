@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -80,3 +84,5 @@ theorem repairedLeaTTa_match_merge_equationQueryStep_seal
     hinvariant hfreshPattern hitem
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+
+end

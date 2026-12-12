@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
-import Mettapedia.Algorithms.CountedKeySort
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
+public import Mettapedia.Algorithms.CountedKeySort
 
 /-!
 # Integer sorting through the actual PeTTa evaluator
@@ -14,6 +16,9 @@ The mode composition uses this actual sorting path before the previously
 certified captured fold/readout. General nested fold dispatch, mixed-value
 term ordering and native machine-word costs remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

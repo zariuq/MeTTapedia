@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleRowAssembly
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleRowAssembly
 
 /-!
 # Actual bounded solving for the assembled private-body result
@@ -12,6 +14,8 @@ This is a solver-backed result construction. It does not identify that
 construction with an ordinary single-clause native firing; that lowering
 obligation remains explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

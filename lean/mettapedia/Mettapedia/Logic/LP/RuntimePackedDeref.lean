@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeCheckpointPacking
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Logic.LP.RuntimeCheckpointPacking
+public import Mathlib.Logic.Relation
 
 /-!
 # Dereferencing a packed source heap
@@ -10,6 +12,9 @@ equality of the public dereference. A retained variable path without
 repetition fits in the retained heap, even if the data graph has a
 cycle through a compound term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

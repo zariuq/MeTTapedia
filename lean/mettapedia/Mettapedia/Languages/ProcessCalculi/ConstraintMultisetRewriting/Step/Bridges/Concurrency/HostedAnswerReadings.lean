@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeClosedReadings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNativeRounds
-import Mettapedia.OSLF.Syntax.ContextualRigidReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativeClosedReadings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNativeRounds
+public import Mettapedia.OSLF.Syntax.ContextualRigidReflection
 
 /-!
 # The existing hosted answer observer descends through native dead-name agreement
@@ -14,6 +16,9 @@ execution theorem supplies actual endpoints to which this law applies.
 The observer reads each physical occurrence separately. It does not quotient rigid equation origins,
 count alternative histories or discard an ordered-history observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

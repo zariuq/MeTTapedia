@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
 
 /-!
 # Typed terminals consume a checked readout, not a chosen solver presentation
@@ -7,6 +9,9 @@ The local read certificate refers to the actual reached equations and
 destination. Resolution failure cannot supply such a certificate. Neither
 the world, pending alternatives nor guard replies are replaced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionGapControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedInstance
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionGapControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedInstance
 
 /-!
 # The substitution-forgetting map remains outside operational classification
@@ -9,6 +11,9 @@ action give an actual rule-local operational model and its genuine
 cocontinuous classification. Its close-only flip is still a valid map of
 the underlying rule algebra, but is not an operational model map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

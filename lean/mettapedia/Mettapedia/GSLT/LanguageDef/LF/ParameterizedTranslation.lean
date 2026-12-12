@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
-import Mettapedia.GSLT.Dedukti.Metatheory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
+public import Mettapedia.GSLT.Dedukti.Metatheory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # LF in every parameterized Π/Σ/identity package that realizes its sorts
@@ -44,6 +46,8 @@ more inhabitants of translated types than the signature does is the separate
 question of conservativity on the image (`Logic.InstitutionBorrowing`
 `TheoryRoute.conservative_comp_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

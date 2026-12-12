@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingIPOShape
-import Mettapedia.OSLF.Syntax.ScopedBindingIdentityReactionSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingIPOShape
+public import Mettapedia.OSLF.Syntax.ScopedBindingIdentityReactionSubstitution
 
 /-!
 # Substitution of complete binding firings
@@ -13,6 +15,8 @@ The retained receipt keeps the entire old firing and supplied substitution.
 The target rule family contains actual instances of admitted declarations;
 closure of an independently fixed rule family is not asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionBranchComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionBranchComposition
 
 /-!
 # One selected activation with an arbitrary ordered call frontier
@@ -9,6 +11,8 @@ empty activation tail drains back to the caller. This composes two earned
 child blocks; neither the whole invocation nor a final successful answer is
 assumed. Publication and result priority are later boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

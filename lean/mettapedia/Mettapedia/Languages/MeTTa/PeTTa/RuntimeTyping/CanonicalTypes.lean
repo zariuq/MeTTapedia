@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
-import Mettapedia.Logic.ConstraintTypes.UnsharedParameters
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
+public import Mettapedia.Logic.ConstraintTypes.UnsharedParameters
 
 /-!
 # Every ground PeTTa value has a canonical type
@@ -18,6 +20,8 @@ hypothesis of the unshared-parameter law, and an unshared parameter imposes no
 check on a ground argument. A variable belongs to no closed type; an open value
 is covered by its ground completions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

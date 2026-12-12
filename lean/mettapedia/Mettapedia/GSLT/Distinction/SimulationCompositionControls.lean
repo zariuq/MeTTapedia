@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.SimulationComposition
-import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
+module
+
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+public import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
 
 /-!
 # Controls for composing machine implementations
@@ -52,6 +54,8 @@ of a Realistic Compiler*, CACM/JAR).
   checker/interpreter round trip preserves final observations but retains its
   cost and is not the identity stage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # First witness in an adaptive depth-first traversal
@@ -11,6 +13,8 @@ inspection allowance does not refute a pending path.
 The source relation is over the actual expansions. It requires evidence only
 through the winning leaf, or through the whole frontier for exhaustion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

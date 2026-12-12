@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+module
+
+public import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
 
 /-!
 # Actual Henkin models for finite histories of definitions
@@ -15,6 +17,8 @@ terms keep their denotation; all admitted domains and their extensionality
 properties are retained. This is fixed-simple-type HOL. Carrier-changing
 definitions in the dependent calculus have a separate checking contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

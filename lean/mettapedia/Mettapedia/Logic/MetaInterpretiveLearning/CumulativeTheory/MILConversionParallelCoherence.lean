@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ParallelConversionViews
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ParallelConversionViews
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSubstitution
 
 /-!
 # Authored conversion qualification from completed parallel coherence
@@ -13,6 +15,9 @@ The diamond is an explicit hypothesis here, to be discharged by a separate
 development theorem. No Church--Rosser property of raw authored execution is
 assumed or concluded.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -85,7 +90,7 @@ theorem ParStar.sound {left right : Tower.Tm n} (steps : ParStar left right) :
     AuthoredConv left right :=
   ParallelConversionViews.path_sound (R := IntrinsicMILHypothesis.rules) Par.sound steps
 
-private theorem par_pi_decomp : ParallelConversionViews.BinaryViews Par Tm.pi := by
+theorem par_pi_decomp : ParallelConversionViews.BinaryViews Par Tm.pi := by
   intro n first second target parallel
   cases parallel with
   | pi firstStep secondStep => exact ⟨_, _, rfl, firstStep, secondStep⟩
@@ -97,7 +102,7 @@ theorem parStar_pi_decomp {A : Tower.Tm n} {B : Tower.Tm (n + 1)}
     ∃ A' B', target = .pi A' B' ∧ ParStar A A' ∧ ParStar B B' :=
   Mettapedia.Logic.Relation.BinaryDecomposition.path (par_pi_decomp (n := n)) steps
 
-private theorem par_sigma_decomp : ParallelConversionViews.BinaryViews Par Tm.sigma := by
+theorem par_sigma_decomp : ParallelConversionViews.BinaryViews Par Tm.sigma := by
   intro n first second target parallel
   cases parallel with
   | sigma firstStep secondStep => exact ⟨_, _, rfl, firstStep, secondStep⟩
@@ -108,7 +113,7 @@ theorem parStar_sigma_decomp {A : Tower.Tm n} {B : Tower.Tm (n + 1)}
     ∃ A' B', target = .sigma A' B' ∧ ParStar A A' ∧ ParStar B B' :=
   Mettapedia.Logic.Relation.BinaryDecomposition.path (par_sigma_decomp (n := n)) steps
 
-private theorem par_head_shape : ParallelConversionViews.HeadViews Par := by
+theorem par_head_shape : ParallelConversionViews.HeadViews Par := by
   intro n value target parallel
   cases parallel with
   | head _ => exact ⟨_, rfl⟩

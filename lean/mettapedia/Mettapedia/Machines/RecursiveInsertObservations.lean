@@ -1,6 +1,8 @@
-import Mettapedia.Machines.SemiNaiveInsertSaturation
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.Machines.SemiNaiveInsertSaturation
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Max
 
 /-!
 # What recursive insertion permits an observer to forget
@@ -15,6 +17,8 @@ counts, answer order, provenance and effects are not covered by that quotient.
 Controls separate equal final sets from equal counts, local duplicate guards
 from negative premises, and finite syntax from a finite ground universe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

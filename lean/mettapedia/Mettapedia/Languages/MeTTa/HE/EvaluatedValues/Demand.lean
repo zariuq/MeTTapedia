@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Term
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Term
 
 /-!
 # Evaluation demands
@@ -21,6 +23,8 @@ uses it with erasure as the relation.
 
 `combos` is the list of all argument combinations, first argument outermost.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

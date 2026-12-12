@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
-import Mettapedia.OSLF.Syntax.BindingWireCodec
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
+public import Mettapedia.OSLF.Syntax.BindingWireCodec
 
 /-!
 # Raw finite evidence for binding-signature equality
@@ -9,6 +11,8 @@ complete binder spines. This layer uses it for the finite substitution and
 metavariable tables in equality evidence. The equation environment is retained
 by the checker; a packet supplies an index into that environment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

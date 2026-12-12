@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TemporalEquilibrium
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TemporalEquilibrium
+public import Mathlib.Tactic
 
 /-!
 # Auxiliary splitting, detached objectives, and optimizer transport
@@ -11,6 +13,8 @@ Optimizer transport transforms a credit vector after that vector already
 exists.  Keeping the layers separate prevents local improvement or positive
 definiteness from being promoted into an unsupported task-descent claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances
 

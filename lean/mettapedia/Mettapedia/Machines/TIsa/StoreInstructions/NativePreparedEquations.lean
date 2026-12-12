@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiteralBlock
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSnapshotAppend
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiteralBlock
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSnapshotAppend
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
 
 /-!
 # Prepare only the new equation records
@@ -10,6 +12,9 @@ Preparing the tape writes the newly allocated records,
 not the previous graph or even its physical count word.
 Two snapshots can share the old equation arena.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4200000

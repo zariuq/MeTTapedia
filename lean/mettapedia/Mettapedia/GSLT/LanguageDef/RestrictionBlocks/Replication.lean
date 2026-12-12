@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
 
 /-!
 # The laws of replication, over any calculus with restriction
@@ -19,6 +21,9 @@ commute with replication: `!(νx) P` gives every copy its own name, while `(νx)
 `ReplicationLanguage` says what the theory needs of a language: the restriction-block signature with these laws
 besides those of restriction, and a replication constructor taking one process to a process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

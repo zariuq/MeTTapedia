@@ -1,12 +1,18 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ProofPlanning
-import Mettapedia.Logic.ProofSearch.Planning
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformListSemantics
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartProofSyntax
-import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ProofPlanning
+public import Mettapedia.Logic.ProofSearch.Planning
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformListSemantics
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartProofSyntax
+public import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+import all Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalProofSyntax
 
 /-! # HOL compilation and concrete proof-planning developments -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic

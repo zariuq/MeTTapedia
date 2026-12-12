@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.RecursiveGuestLowering
+module
+
+public import Mettapedia.GSLT.Compilation.RecursiveGuestLowering
 
 /-! # Restricting a combined rule table to its guest occurrences
 
@@ -8,6 +10,9 @@ of a quantified premise. A whole witness belongs to the guest exactly when
 it is a valid combined witness and passes this filter. Distinct rule proofs
 of the same endpoint remain distinct.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -81,13 +86,13 @@ theorem guest_premise_iff (table : combined.rewrites = guest.rewrites ++ extra) 
     constructor
     · intro h
       cases h with
-      | step ends nested matched merged =>
+      | step ends moved nested matched merged =>
         obtain ⟨large,keep⟩ := (guest_witness_iff table w).mp nested
-        exact ⟨.step ends large matched merged,keep⟩
+        exact ⟨.step ends moved large matched merged,keep⟩
     · rintro ⟨h,keep⟩
       cases h with
-      | step ends nested matched merged =>
-        exact .step ends ((guest_witness_iff table w).mpr ⟨nested,keep⟩) matched merged
+      | step ends moved nested matched merged =>
+        exact .step ends moved ((guest_witness_iff table w).mpr ⟨nested,keep⟩) matched merged
   | .forAll ws, _, _, _, _ => by
     constructor
     · intro h

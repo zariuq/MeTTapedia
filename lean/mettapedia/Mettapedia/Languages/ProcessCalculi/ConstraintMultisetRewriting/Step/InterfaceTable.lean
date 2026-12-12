@@ -1,14 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterfaceFamily
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterfaceNative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SpacesInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PermissionsInterfaceControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesRestriction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedNative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramHosts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullCount
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterfaceFamily
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterfaceNative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SpacesInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PermissionsInterfaceControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesRestriction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedNative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramHosts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullCount
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericFirstOrder
 
 /-!
 # The feature × instance table of the one step
@@ -51,6 +53,9 @@ Restriction, separating control and bridge, for the features that do not hold on
   bridge `firstOrder_retracts`, `dependent_retracts`, `helper_retracts`, `withDisequations_retracts`,
   and for the native step, whose settlement has no retraction, `Native.native_conservative`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

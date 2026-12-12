@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationReaderInventory
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationReaderInventory
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
 
 /-! # The ordinary representation pass on first-order source rows
 
@@ -8,6 +10,9 @@ has no abstraction slot to expand, binder to capture, substitution redex,
 or collection literal to rekind. These are properties of the input syntax;
 they do not require running the target control-table checker.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -16,7 +21,7 @@ open GeneralFirstOrderProjection (FirstOrder)
 open CoreReduction
 open LanguageDef.ModuleSource
 
-private abbrev BaseParams (ps : List TermParam) :=
+abbrev BaseParams (ps : List TermParam) :=
   ∀ p ∈ ps, ∃ name sort, p = TermParam.simple name (.base sort)
 
 def BaseGrammar (l : LanguageDef) := ∀ g ∈ l.terms, BaseParams g.params

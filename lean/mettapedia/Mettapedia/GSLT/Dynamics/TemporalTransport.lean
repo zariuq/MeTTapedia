@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.TemporalQuantale
-import Mettapedia.Algebra.HyperstructureQuantale
-import Mettapedia.GSLT.Dynamics.OrderedListFold
+module
+
+public import Mettapedia.Algebra.TemporalQuantale
+public import Mettapedia.Algebra.HyperstructureQuantale
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
 
 /-!
 # Temporal transport as ordered execution
@@ -9,6 +11,8 @@ Each shift occurrence is consumed separately. Additive totals determine the
 endpoint, while different prefixes and different occurrence counts can remain
 observable. The complete-path theorem applies to every supplied execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Dynamics.TemporalTransport

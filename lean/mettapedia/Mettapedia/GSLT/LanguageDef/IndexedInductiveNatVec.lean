@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
-import Mettapedia.TypeTheory.NaturalVectorCoherence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+public import Mettapedia.TypeTheory.NaturalVectorCoherence
 
 /-!
 # Sequentially admitted naturals and indexed vectors
@@ -14,6 +16,8 @@ uses the existing semantic polynomial recursor; it is not a compiled numeric
 provider. These are semantic declarations and representation comparisons. Textual
 lowering, guest typing authority and executable storage adapters are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

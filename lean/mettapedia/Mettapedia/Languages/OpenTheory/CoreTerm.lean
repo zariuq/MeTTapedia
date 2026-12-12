@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.Sequent
+module
+
+public import Mettapedia.Languages.OpenTheory.Sequent
 
 /-!
 # Executable typed term views for OpenTheory core rules
@@ -12,6 +14,9 @@ Equality recognition checks the full undefined primitive constant, its exact
 `A -> A -> bool` annotation, and both operand types.  A constant that merely
 prints as `=` cannot pass this boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 
@@ -339,7 +344,7 @@ example :
   · rfl
   · simp [primitiveEquality, CanonicalTerm.equalityDB, boolVariable]
 
-private def printedEqualityImpostor : Const :=
+def printedEqualityImpostor : Const :=
   .mk (Name.global "=") (.defined (.var (Name.global "definition") Ty.bool))
 
 /-- A same-named defined constant is not primitive equality. -/

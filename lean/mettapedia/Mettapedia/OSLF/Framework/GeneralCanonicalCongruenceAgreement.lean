@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionOrder
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionOrder
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Agreement for first-order rules with premises
@@ -16,6 +19,9 @@ are first-order, constructor-headed and typed, and whose premises are
 first-order congruences, freshness conditions and relation queries, when the
 relation environment reads the provider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -203,7 +209,7 @@ theorem sourceType_of_typed_firstOrder {language : LanguageDef} {provider : Gene
       rw [GeneralPremise.sourceType?, constructor_filter_unique _ _
         (LanguageDef.constructorLabels_nodup_of_validate_eq_nil _ valid) declared]
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
 theorem lookup_eq_none_of_absent {bindings : Bindings} {name : String}
     (absent : name ∉ bindings.map Prod.fst) : bindings.lookup name = none := by

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
 
 /-!
 # Regression Tests for Componentwise Saturated Windowed Cole-Hopf Heat Frontier
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

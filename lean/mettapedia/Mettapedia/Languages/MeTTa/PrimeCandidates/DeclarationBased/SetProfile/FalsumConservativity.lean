@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
-import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
 
 /-!
 # The definition of `Falsum` is conservative
@@ -40,6 +42,9 @@ from its version modulo `sourceEquations` through the theorem:
 `Models.no_wrong_conclusion_defined`, `Models.induction_needed_defined` and
 `Models.no_altered_article_defined`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

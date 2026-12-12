@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateSource
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateSource
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
 
 /-!
 # Conditional template descriptors in an actual solver-backed publication
@@ -12,6 +14,8 @@ value is connected to the actual prepared production. Other outputs use
 the existing ordinary/shared constructors. The physical update and global
 information remain those of the same actual conditional firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

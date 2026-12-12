@@ -1,8 +1,12 @@
-import Mettapedia.Logic.LP.ClauseSubsumption
+module
+
+public import Mettapedia.Logic.LP.ClauseSubsumption
 
 /-! All clause-alignment witnesses, including distinct selections with equal
 substitutions. The occurrence policy checks selected indices before solving;
 no answer-set quotient removes duplicate evidence selections. -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.ClauseSubsumption
 

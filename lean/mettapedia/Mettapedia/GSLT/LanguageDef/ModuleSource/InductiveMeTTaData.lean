@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Two MeTTa authoring forms for the existing inductive declaration syntax
@@ -10,6 +12,8 @@ the existing `InductiveSyntax.Family`, retaining parameters, indices, field
 order, result indices and the sort. They neither execute their input nor
 authorize induction. The existing indexed admission supplies that meaning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

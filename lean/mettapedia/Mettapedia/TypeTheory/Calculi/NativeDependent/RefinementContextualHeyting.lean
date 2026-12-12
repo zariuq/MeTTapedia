@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualLogic
-import Mathlib.Order.Heyting.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualLogic
+public import Mathlib.Order.Heyting.Basic
 
 /-!
 # Heyting operations in the generated predicate doctrine
@@ -9,6 +11,8 @@ elimination and extensionality rules. Entailment is exactly equality with the
 top predicate. Substitution preserves these operations through the actual
 simultaneous syntax substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

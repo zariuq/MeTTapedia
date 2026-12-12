@@ -1,5 +1,9 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteFoundation
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutPresentations
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteFoundation
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutPresentations
+
+@[expose] public section
 
 /-!
 # Foundation eligibility and partial decoding of validated presentations
@@ -80,3 +84,5 @@ theorem unreachable_cycle_same_material : equality unreachableCycle empty = true
 end Controls
 
 end Mettapedia.SetTheory.Profiles.ProfileGraphReadout.Presentations.Foundation
+
+end

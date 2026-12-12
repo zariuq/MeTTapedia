@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Nogoods
+module
+
+public import Mettapedia.Logic.ASP.Nogoods
 
 /-!
 # Hall steps: a counting step for answer-set certificates
@@ -20,6 +22,8 @@ set `E` or in one of fewer cliques than there are groups, every stable model hol
 clause `E` is a sound certificate step that resolution needs exponentially many steps to
 derive for pigeonhole-shaped programs; the check is counting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.ASP
 

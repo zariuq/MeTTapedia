@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesMeTTa
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesMeTTa
 
 /-!
 # Binding by role: the boundary checks and the open decisions
@@ -46,6 +48,8 @@ principle's signature answers them exactly as clause units do
   history key remembers, is a scheduling contract the binding roles do not
   decide (`firing_ports_join`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles.Boundary
 

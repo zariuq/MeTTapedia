@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFoldBound
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFoldBound
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
 
 /-!
 # Sealed sorts: the type relation of PeTTa's `ai` profile, and the cell tests it drops
@@ -71,6 +73,9 @@ whose end is no `Nil` is likewise read wrong (`Controls.improper_end_trusted`).
 constructor without equations, `(: pair (-> Number (List Number) (List Number)))`,
 is part of the sort, which is then not sealed-closed (`Controls.pair_opens`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

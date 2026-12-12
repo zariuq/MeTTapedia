@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRows
 
 /-! Failure rows satisfy the actual provider signature. This typing theorem
 is separate from the source failure invariant required to authorize a row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

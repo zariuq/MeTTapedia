@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservationalEquality
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservationalEquality
 
 /-!
 # What behavioral equality can transport dependently
@@ -10,6 +12,9 @@ arbitrary families indexed by raw states when distinct states have the same
 observations. This is a precise dependent-family boundary for the native WM
 equality predicate, not an authored identity eliminator for Prime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

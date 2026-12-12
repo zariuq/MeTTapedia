@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContextsFlatRoot
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.ValuePatterns
-import Mettapedia.GSLT.Compilation.Hosting.Bag
-import Mettapedia.GSLT.Control.EvaluationObservationControls
-import Mettapedia.GSLT.Control.EvaluationMachineQueries
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContextsFlatRoot
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.ValuePatterns
+public import Mettapedia.GSLT.Compilation.Hosting.Bag
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
+public import Mettapedia.GSLT.Control.EvaluationMachineQueries
+public import Batteries.Tactic.OpenPrivate
 
 /-!
 # Controls for evaluation contexts on the addressed step
@@ -40,6 +42,8 @@ with eager conjunction.
   `beta_excluded`: what the class leaves out, each by a one-rule language, and the call-by-value λ-calculus.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Controls
@@ -63,7 +67,7 @@ open RuleSyntax.Machines (rootRules stepSystem)
 open RuleSyntax.Metagraph (Path Edit)
 open RuleSyntax.Metagraph.RulePositions (Policy probe top replacementMap)
 open RuleSyntax.Metagraph.RuleDomains
-open private lazyAnd eagerAnd model lambdaLanguage from Mettapedia.GSLT.Control.EvaluationObservationControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation (lazyAnd eagerAnd model lambdaLanguage)
 
 set_option maxRecDepth 8192
 

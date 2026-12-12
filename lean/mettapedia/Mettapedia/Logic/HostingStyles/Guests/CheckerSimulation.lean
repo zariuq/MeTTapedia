@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.Guests.CertificateChecker
+module
+
+public import Mettapedia.Logic.HostingStyles.Guests.CertificateChecker
 
 /-!
 # A host that checks with smaller steps
@@ -32,6 +34,9 @@ whose rank is bounded runs no check that has a longer run
 (`isEmpty_runsCheck_of_bounded`), since its rank also bounds its nonempty
 reductions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

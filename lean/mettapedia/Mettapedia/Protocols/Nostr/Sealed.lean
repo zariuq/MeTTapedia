@@ -1,6 +1,8 @@
-import Mettapedia.Protocols.Nostr.Mailbox
-import Mettapedia.Protocols.Symbolic.Message
-import Mettapedia.Protocols.Symbolic.Reading
+module
+
+public import Mettapedia.Protocols.Nostr.Mailbox
+public import Mettapedia.Protocols.Symbolic.Message
+public import Mettapedia.Protocols.Symbolic.Reading
 
 /-!
 # Sealed agent mail over Nostr, symbolically
@@ -59,6 +61,8 @@ identifier), timing, and anything computational. There is no forward secrecy, as
 The symbolic method is the one distilled from LeanDY (Jeanteur, Veronese, Solitro, Maffei,
 arXiv:2607.03406) and DyLean (Wallez, Cremers, IACR ePrint 2026/1493); see `Protocols.Symbolic`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Nostr.Sealed
 

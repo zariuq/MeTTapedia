@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedUniverseAdequacy
+module
+
+public import Mettapedia.TypeTheory.IndexedUniverseAdequacy
 
 /-!
 # The intensional--extensional code commutator
@@ -16,6 +18,8 @@ host may contain objects with no native code at all.  The quotient
 repairs the first issue but cannot repair the second.  Paired finite controls
 exhibit both boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

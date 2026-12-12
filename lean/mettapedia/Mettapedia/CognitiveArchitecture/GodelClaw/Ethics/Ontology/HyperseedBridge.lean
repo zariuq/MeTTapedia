@@ -1,6 +1,11 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
-import Mettapedia.Hyperseed.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.UpperShard
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
+public import Mettapedia.Hyperseed.Basic
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

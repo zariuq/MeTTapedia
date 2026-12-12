@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionRecipes
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionRecipes
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
 
 /-!
 # A counted table in the recipe catalogue
@@ -10,6 +12,9 @@ control, store, and publication authority are not replaced by a count.
 An entry may reuse the counted table only after an actual repeated scoped
 variant, the price check, and validation of the captured read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -114,7 +119,7 @@ theorem project_exact {Answer : Type} (demand : Demand) (licensed : covers .coun
     | change false = true at licensed; cases licensed
     | cases answers <;> simp [project, observe] <;> rfl
 
-private def attempt (saved : Counted query history classOf version table before row scope)
+def attempt (saved : Counted query history classOf version table before row scope)
     (now : Cut steps) (demand : Demand) (licensed : covers .count demand = true)
     (site : Site search) :
     Attempt (Site search) (Report (PointedMatch V (Bindings σ)) (State σ F V) demand) :=
@@ -124,7 +129,7 @@ private def attempt (saved : Counted query history classOf version table before 
     | none => .declined site
   else .declined site
 
-private def candidate (saved : Counted query history classOf version table before row scope)
+def candidate (saved : Counted query history classOf version table before row scope)
     (law : IsVersioning history classOf version) (budget : Budget)
     (now : Cut steps) (demand : Demand) (licensed : covers .count demand = true) :
     Candidate (boundary (ordinary (search := search) (snapshotAnswers table query (history now))) demand) Method where

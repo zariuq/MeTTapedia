@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRebaseDomain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRebaseDomain
 
 /-! # Exact resource accounts of complete helper runs -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

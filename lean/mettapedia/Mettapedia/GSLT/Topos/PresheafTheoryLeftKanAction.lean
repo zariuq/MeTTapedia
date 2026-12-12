@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafTheoryKanAdjunctions
-import Mathlib.CategoryTheory.Functor.Flat
+module
+
+public import Mettapedia.GSLT.Topos.PresheafTheoryKanAdjunctions
+public import Mathlib.CategoryTheory.Functor.Flat
 
 /-!
 # The separate covariant left Kan construction
@@ -9,6 +11,8 @@ left Kan extension action on presheaves. This covariant construction is
 distinct from the contravariant inverse image used for theory restriction.
 Its colimits are preserved by its earned adjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

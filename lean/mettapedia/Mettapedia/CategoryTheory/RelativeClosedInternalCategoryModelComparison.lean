@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelRealization
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeCategory
-import Mettapedia.CategoryTheory.InternalCategoryPresentedComparison
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
-import Mettapedia.CategoryTheory.InternalCategoryIso
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryModelRealization
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeCategory
+public import Mettapedia.CategoryTheory.InternalCategoryPresentedComparison
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransport
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
+public import Mettapedia.CategoryTheory.InternalCategoryIso
 
 /-!
 # Complete readings of an extended generated category model
@@ -13,6 +15,8 @@ computed generator readings. The matching-pair projections retain their
 whole product-equalizer domain. These comparisons concern the actual extended
 source category and an independently supplied target internal category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

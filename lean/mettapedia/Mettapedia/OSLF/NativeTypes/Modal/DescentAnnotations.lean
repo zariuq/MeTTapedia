@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Annotations
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Annotations
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

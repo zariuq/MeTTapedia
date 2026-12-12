@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLUniformListTraceRepresentation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceDisplayedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLUniformListTraceRepresentation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceDisplayedSubstitution
 
 /-!
 # Constant-bearing native HOL terms in mixed trace contexts
@@ -15,6 +17,9 @@ interpreted by the existing trace-coded uniform-list model, while application
 and abstraction remain the literal Aczel trace operations.  Displayed native
 renaming commutes with this interpretation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

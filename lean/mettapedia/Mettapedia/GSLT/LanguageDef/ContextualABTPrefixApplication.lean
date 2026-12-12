@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
 
 /-!
 # Partial application while retaining the captured context
@@ -12,6 +14,8 @@ This supplies an ordinary-programming operation in addition to complete
 context substitution. It imposes no requirement that programmers explicitly
 declare proof-rule dependency bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

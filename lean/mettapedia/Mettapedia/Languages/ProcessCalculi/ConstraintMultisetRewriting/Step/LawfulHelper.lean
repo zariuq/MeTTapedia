@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
 
 /-!
 # The helper transport is lawful
@@ -18,6 +20,8 @@ agree exactly when they are equal (`Frames.contextual_agree_iff`).
 * **Lawful** (`Helpers.helperLawful`): settlement is the identity, and isomorphic firings have
   results related by the isomorphism of their targets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

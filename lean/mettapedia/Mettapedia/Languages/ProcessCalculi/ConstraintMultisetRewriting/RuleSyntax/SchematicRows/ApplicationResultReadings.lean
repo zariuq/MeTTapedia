@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationReadings
 
 /-!
 # Every reading of the actual application result is derivable
@@ -8,6 +10,9 @@ Retained occurrences are transported hypotheses. Made occurrences carry the
 principal schemes whose readings have uniform derivations. Equal payloads at
 different occurrence identities are not collapsed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

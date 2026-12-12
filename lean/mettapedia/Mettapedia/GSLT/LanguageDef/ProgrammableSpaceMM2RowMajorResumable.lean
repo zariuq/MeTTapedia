@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajor
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Resumable
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajor
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Resumable
+
+@[expose] public section
 
 /-!
 # The retained MM2 cursor with row-major publication
@@ -172,3 +176,5 @@ theorem run_refines_atomic_run {scope : Scope} {before after : List Atom × Resi
   | tail _ step previous => exact previous.trans (transition_refines_atomic_run step)
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorResumable
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Account words induced by genuine source substitution
@@ -14,6 +16,8 @@ This constructs the source account family, not an accounted binding carrier
 or the authored Cost transformer.  The comparison from a LanguageDef's
 authored equations to the binding equation presentation is a separate step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

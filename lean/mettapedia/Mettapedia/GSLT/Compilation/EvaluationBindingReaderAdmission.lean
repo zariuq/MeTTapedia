@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalBindings
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueQualification
-import Mettapedia.GSLT.Compilation.EvaluationBindingReturnSorts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalBindings
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueQualification
+public import Mettapedia.GSLT.Compilation.EvaluationBindingReturnSorts
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
 
 /-! # Admission of the emitted binder-aware module, by original source component
 
@@ -9,6 +13,9 @@ conditions. The remaining reads can be tested at each generated constructor
 instruction and each guest rule's result sort. The top-level return for
 each declared sort has a derivation independent of these tests.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -16,7 +23,7 @@ open Syntax CoreReduction
 open Control.AuthoredEvaluation (Spec)
 open SourceInventory
 open LanguageDef.ModuleSource
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private read_static_fields from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
 
 def readInstruction? (l : LanguageDef) (s : Spec) (r : RewriteRule) :=

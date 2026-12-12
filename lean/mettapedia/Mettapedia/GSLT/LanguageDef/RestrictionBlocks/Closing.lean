@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
-import Mettapedia.OSLF.MeTTaIL.ContextClosing
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+public import Mettapedia.OSLF.MeTTaIL.ContextClosing
 
 /-!
 # The static theory of restriction blocks is closed under binding a free name
@@ -11,6 +13,9 @@ name of a base sort into a new innermost bound variable of that sort to a chain 
 shape: closing passes a law's binders one level deeper, commutes with extrusion's lifting and is untouched by
 exchange; the bag laws follow because closing acts on a bag member by member.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,7 +223,7 @@ theorem close_source_sort (name : String) (level : Nat) {source target : Pattern
   cases generator with
   | nil binder =>
       rw [close_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | nilReverse =>
       rw [close_inaction] at typed
       obtain ⟨rule, member, labelIs, -, typeIs, -⟩ := hasType_apply_inversion typed
@@ -229,10 +234,10 @@ theorem close_source_sort (name : String) (level : Nat) {source target : Pattern
       exact (laws.bag_members typed).2.1
   | extrusionReverse =>
       rw [close_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | exchange =>
       rw [close_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | emptyUnit label listed =>
       rw [close_emptyMultiset] at typed
       obtain ⟨rule, member, labelIs, -, typeIs, -⟩ := hasType_apply_inversion typed
@@ -240,7 +245,7 @@ theorem close_source_sort (name : String) (level : Nat) {source target : Pattern
       exact typeIs.trans ((laws.emptyUnitShape label listed).2 rule member labelIs.symm)
   | emptyUnitReverse label listed binder =>
       rw [close_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | derived derivedInstance =>
       cases derivedInstance <;> rw [close_bag] at typed <;> exact (laws.bag_members typed).2.1
 
@@ -292,9 +297,7 @@ theorem sortedEquiv_close {free : FreeTypeContext} {bound : List TypeExpr} (base
           rcases holeKind with ⟨holeSort, rfl⟩ | multiset
           · obtain rfl := close_source_sort _ _ shape redexTyped
             have closed := generator_close _ _ shape redexTyped
-            have redexObject := isObject_of_fill _ firstObject
-            have canonical := (metadata_of_typed (block := block) _ redexTyped redexObject).1 ⟨block.proc, rfl⟩
-            exact SortedEquiv.fill _ rebuild (generator_equiv closed canonical redexTyped)
+            exact SortedEquiv.fill _ rebuild (generator_equiv closed redexTyped)
           · have derived := generator_at_multiset (close_structural name _) (close_applies name _) holeContext shape
               multiset redexTyped contractumTyped (isObject_of_fill _ secondObject)
             exact SortedEquiv.fill _ rebuild (SortedEquiv.ofDerived derived redexTyped contractumTyped)

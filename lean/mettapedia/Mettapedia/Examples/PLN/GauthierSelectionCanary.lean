@@ -1,12 +1,17 @@
-import Mathlib.Tactic
-import Mettapedia.Examples.PLN.DependenceAwareChainComposition
-import Mettapedia.PLN.InferenceControl.EvolutionGuidance
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Examples.PLN.DependenceAwareChainComposition
+public import Mettapedia.PLN.InferenceControl.EvolutionGuidance
 
 /-!
 # Evolution-selection canaries
 
 Small executable fixtures for the PLN interval-dominance selection rule.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.GauthierSelectionCanary
 

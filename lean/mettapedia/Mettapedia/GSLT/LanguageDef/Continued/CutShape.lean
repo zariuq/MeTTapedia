@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
 
 /-!
 # What an interaction cut forces on the selected rule
@@ -19,6 +21,9 @@ the shape of that rule.  This module extracts three such constraints.
 Each is a necessary condition, used to show that a given iGSLT is not the
 underlying theory of any continued one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

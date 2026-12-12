@@ -1,12 +1,20 @@
-import Mettapedia.GSLT.Contracts.OccurrenceReadWindows
-import Mettapedia.GSLT.Contracts.MarkedReadCutsControls
+module
 
+public import Mettapedia.GSLT.Contracts.OccurrenceReadWindows
+import all Mettapedia.GSLT.Contracts.OccurrenceReadWindows
+public import Mettapedia.GSLT.Contracts.MarkedReadCutsControls
+import all Mettapedia.GSLT.Contracts.MarkedReadCutsControls
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.Finset.Defs
 /-!
 # Separating controls for local read windows
 
 The occurrence examples read actual prefixes of executable commits. The
 reused-stamp control deliberately violates the epoch discipline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,7 +26,7 @@ open Mettapedia.GSLT.Contracts.ReadWindowCuts
 open Mettapedia.Machines.ReadOnlyQuery (Agrees Observation Program run)
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (regionOf)
 
-private def footprint (q : Place → Bool) : Set Place := {place | q place = true}
+def footprint (q : Place → Bool) : Set Place := {place | q place = true}
 
 private theorem covers_places : Covers inPlace footprint := by
   intro q atom emits
@@ -32,10 +40,10 @@ private theorem checks_place (h : History Place) (place : Place)
   subst other
   exact same
 
-private def aWindow : Window additions.Cut := ⟨0, 0, 1, by decide, by decide⟩
-private def bWindow : Window additions.Cut := ⟨1, 2, 2, by decide, by decide⟩
+def aWindow : Window additions.Cut := ⟨0, 0, 1, by decide, by decide⟩
+def bWindow : Window additions.Cut := ⟨1, 2, 2, by decide, by decide⟩
 
-private def mixedReads : List ((Place → Bool) × Window additions.Cut) :=
+def mixedReads : List ((Place → Bool) × Window additions.Cut) :=
   [(inPlace .a, aWindow), (inPlace .b, bWindow)]
 
 private theorem mixed_checks : ∀ entry ∈ mixedReads, Set.EqOn
@@ -81,7 +89,7 @@ private theorem bAt2 : observe additions 2 (inPlace .b) = [(1, .b)] :=
 private theorem aAt2 : observe additions 2 (inPlace .a) = [(0, .a), (3, .a)] :=
   observe_of_sorted additions 2 (inPlace .a) [0, 3] (by decide +kernel) (by decide) (by decide)
 
-private def adaptive : Program (Place → Bool) (Store Place) (Nat × Nat) :=
+def adaptive : Program (Place → Bool) (Store Place) (Nat × Nat) :=
   .read (inPlace .a) fun first =>
     .read (if first.isEmpty then inPlace .c else inPlace .b)
       fun second => .pure (first.length, second.length)
@@ -93,7 +101,7 @@ private theorem actual_capture : Captured (observe additions) adaptive mixedRead
     decide +kernel
   have aCount : (observe additions aWindow.sample (inPlace .a)).length = 1 := by
     decide +kernel
-  simp only [notEmpty, Bool.false_eq_true, if_false, aCount]
+  simp only [notEmpty, Bool.false_eq_true, ite_false, aCount]
   refine .read (inPlace .b) _ bWindow ?_
   have bCount : (observe additions bWindow.sample (inPlace .b)).length = 1 := by
     change (observe additions 2 (inPlace .b)).length = 1
@@ -113,7 +121,7 @@ theorem staggered_adaptive_reads_replay :
   rw [mixed_joint] at replay
   exact replay
 
-private def fixedMarks : List (Mark Place additions.Cut) :=
+def fixedMarks : List (Mark Place additions.Cut) :=
   [⟨0, Nat, .read (inPlace .a) fun rows => .pure rows.length⟩,
    ⟨2, Nat, .read (inPlace .b) fun rows => .pure rows.length⟩]
 
@@ -142,16 +150,16 @@ theorem checking_wrong_region_misses_insertion :
       observe additions 0 (inPlace .b) ≠ observe additions 1 (inPlace .b) := by
   exact ⟨by decide +kernel, by simp [bAt0, bAt1]⟩
 
-private def transfer : History Place where
+def transfer : History Place where
   label := label
   initial := {0}
   word := [move 0 1]
   executed := .cons (by decide) (.nil _)
 
-private def point {C : Type} [Preorder C] (cut : C) : Window C :=
+def point {C : Type} [Preorder C] (cut : C) : Window C :=
   ⟨cut, cut, cut, le_rfl, le_rfl⟩
 
-private def separateReads : List ((Place → Bool) × Window transfer.Cut) :=
+def separateReads : List ((Place → Bool) × Window transfer.Cut) :=
   [(inPlace .a, point 0), (inPlace .b, point 1)]
 
 /-- Each local check passes, but the two positive observations cannot
@@ -180,10 +188,10 @@ theorem separate_local_checks_are_not_joint :
     · exact (by decide +kernel :
         observe transfer 1 (inPlace .a) ≠ observe transfer 0 (inPlace .a)) a
 
-private def reusedStamp (cut : Cut 2) : Nat := cut.val % 2
-private def reusedView (cut : Cut 2) (_ : Unit) : Bool := cut.val == 1
+def reusedStamp (cut : Cut 2) : Nat := cut.val % 2
+def reusedView (cut : Cut 2) (_ : Unit) : Bool := cut.val == 1
 
-private def reusedReads : List (Unit × Window (Cut 2)) :=
+def reusedReads : List (Unit × Window (Cut 2)) :=
   [((), ⟨0, 0, 2, by decide, by decide⟩), ((), ⟨0, 1, 2, by decide, by decide⟩)]
 
 /-- Even overlapping brackets and equal endpoint stamps are insufficient

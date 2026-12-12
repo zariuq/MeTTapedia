@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Hosting
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Hosting
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
 
 /-! # Materializing a verified finite supply as ground Transform rules
 
@@ -8,6 +10,9 @@ An invalid receipt contributes no rule. The executable interpreter returns
 the same outputs in the same order, including repeated outputs, as checking
 the supply at query time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

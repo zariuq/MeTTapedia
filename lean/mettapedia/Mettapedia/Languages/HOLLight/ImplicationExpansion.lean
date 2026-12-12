@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.EqualityExpansion
-import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+module
+
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
+public import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+
+@[expose] public section
 
 /-!
 # Explicit implication elimination in HOL Light

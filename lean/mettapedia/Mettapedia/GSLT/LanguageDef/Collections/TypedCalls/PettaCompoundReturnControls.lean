@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundProducedEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundProducedEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanCompiler
 
 /-!
 # Compound returns with live source guards and typed prefix calls
@@ -15,6 +17,9 @@ The local frame countermodel separately shows why a non-callable constructor
 cannot be captured as a typed prefix call. It is not a source-reachability
 claim for an invented call row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryBagMaterialization
-import Mettapedia.Logic.CTLFormula
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryBagMaterialization
+public import Mettapedia.Logic.CTLFormula
 
 /-!
 # CTL predecessor production at the bag-source boundary
@@ -10,6 +12,9 @@ their support is a separate Boolean observation. A set-space constructor is
 not inferred from this ordinary PeTTa bag semantics.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageSource
@@ -18,7 +23,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.ProcessCalculi.MORK (Subst applySubst)
 open Eval SpaceSemantics NamedSpaces EffectfulQuerySource
 
-private abbrev number (value : Nat) : Atom := .grounded (.int value)
+abbrev number (value : Nat) : Atom := .grounded (.int value)
 def row (head : String) (left right : Atom) : Atom := .expression [.symbol head, left, right]
 def satisfaction (head label : String) (state : Nat) : Atom := row head (.symbol label) (number state)
 def reverseEdge (head : String) (edge : Nat × Nat) : Atom := row head (number edge.2) (number edge.1)

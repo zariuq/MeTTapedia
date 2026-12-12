@@ -1,8 +1,47 @@
-import Mettapedia.Languages.MeTTa.Seal.NativeContract
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
+module
+
+public import Mettapedia.Languages.MeTTa.Seal.NativeContract
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
+
+public meta import Mettapedia.Languages.MeTTa.Seal.NativeContract
+import all Mettapedia.Languages.MeTTa.Seal.NativeContract
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
+import all Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
+import all Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+import all Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
+import all Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Authority to change the declarations of a MeTTa head
@@ -339,14 +378,14 @@ end Queries
 
 section Controls
 
-private def focus : Address Unit := ⟨(), "predict"⟩
-private def seals := Registry.one focus 9
-private def holder (rights : Rights) : Config Atom :=
+def focus : Address Unit := ⟨(), "predict"⟩
+def seals := Registry.one focus 9
+def holder (rights : Rights) : Config Atom :=
   ⟨fun _ => [.cap 9 rights], 10, 0⟩
-private def definition (head : String) : Atom :=
+def definition (head : String) : Atom :=
   .expression [.symbol "=", .expression [.symbol head], .symbol "warm"]
-private def put (atom : Atom) : Edit Unit := ⟨(), [], [], [atom], []⟩
-private def empty : Spaces Unit := fun _ => []
+def put (atom : Atom) : Edit Unit := ⟨(), [], [], [atom], []⟩
+def empty : Spaces Unit := fun _ => []
 
 theorem writer_can_extend_sealed_head :
     LocalWrite seals (holder Rights.sealOnly) 3 [0] (put (definition "predict")) empty
@@ -389,3 +428,5 @@ theorem open_definition_and_equation_touch_the_sealed_head :
 end Controls
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HeadSealing
+
+end

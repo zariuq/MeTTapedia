@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeNamedGeneralization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeReceivedFrame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeNamedGeneralization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeReceivedFrame
 
 /-! Positive named GEN uses the actual admitted Boolean definition objects.
 These compact controls do not supply the nine concrete product readings. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,8 +116,10 @@ theorem actual_future_parent_refused :
   rfl
 
 #check_failure fun (state : ProofExecution.Registered.State)
-    (first second : SourceProfileModels.ProfileFrame.{0} state) (ops : NativeClauseData.Operations)
-    (table : Fin 29 → NativeFieldSchema.Syntax ops) (index : Fin 29)
+    (first second : SourceProfileModels.ProfileFrame.{0} state)
+    (Field : Type) [DecidableEq Field] [NativeFieldSchema.FieldIndex Field]
+    (R : NativeFieldSchema.RecordSignature Field) (n : Nat)
+    (table : Fin n → NativeFieldSchema.Syntax R) (index : Fin n)
     (other : TypeFamilySemantics.OperatorFamilies.{0}) (assignment : TypeFamilySemantics.Assignment.{0})
     (view : NativeReceivedFrame.actualCallView first table index other assignment) =>
   (show NativeReceivedFrame.actualCallView second table index other assignment from view)

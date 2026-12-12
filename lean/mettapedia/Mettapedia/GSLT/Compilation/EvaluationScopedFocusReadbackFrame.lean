@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadbackArgs
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadbackArgs
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # The single intrinsic frame at a licensed simple constructor operand -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadback
 open Mettapedia.OSLF.Binding

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoSemanticRulePolynomial
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
-import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSemanticRulePolynomial
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+public import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
 
 /-!
 # Semantic rho rule constructors under binding-clone maps
@@ -11,6 +13,9 @@ ParCong's one recursive premise with its complete sorted endpoint judgment.
 This is the rule-presentation map needed before folding free firing histories
 into varying binding/equation models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ universe u v
 variable {A : BindingCloneAlgebra.Algebra.{u} sig}
 variable {B : BindingCloneAlgebra.Algebra.{v} sig}
 
-private abbrev ShapeImageAt (h : FreeBindingClone.Hom A B)
+abbrev ShapeImageAt (h : FreeBindingClone.Hom A B)
     {j : Judgment A} (shape : RuleShape A j)
     (targetJudgment : Judgment B) :=
   Σ target : RuleShape B targetJudgment,
@@ -39,7 +44,7 @@ private abbrev ShapeImageAt (h : FreeBindingClone.Hom A B)
 
 /-- Package the exact image of one constructor together with its premise
 position equivalence and the indexed premise-judgment equation. -/
-private noncomputable def image (h : FreeBindingClone.Hom A B) :
+noncomputable def image (h : FreeBindingClone.Hom A B) :
     {j : Judgment A} → (shape : RuleShape A j) →
       ShapeImageAt h shape (mapJudgment h j)
   | _, .comm channel payload continuation => by

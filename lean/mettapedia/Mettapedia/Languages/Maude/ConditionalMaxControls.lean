@@ -1,9 +1,17 @@
-import Mettapedia.Languages.Maude.ConditionalMaxExpression
-import Mettapedia.Languages.Maude.ConditionalMaxBounds
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxExpression
+public import Mettapedia.Languages.Maude.ConditionalMaxBounds
+public meta import Mettapedia.Languages.Maude.ConditionalMaxBounds
+public import Mettapedia.Languages.Maude.ConditionalMaxValue
+public meta import Mettapedia.Languages.Maude.ConditionalMaxValue
 
 /-! Positive and negative observations for recursive comparison and
 conditional max, including equal operands and nested expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

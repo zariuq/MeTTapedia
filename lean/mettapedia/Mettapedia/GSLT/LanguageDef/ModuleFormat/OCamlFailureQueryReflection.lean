@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQueryReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQueryReadout
 
 /-! Both actual failed-pattern query rows reflect to a failed source
 pattern. Their target is exactly the next clause cursor or Match_failure;
 the provider row cannot authorize a different argument or continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

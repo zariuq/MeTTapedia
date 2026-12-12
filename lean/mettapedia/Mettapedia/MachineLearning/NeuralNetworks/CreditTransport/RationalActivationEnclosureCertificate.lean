@@ -1,4 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalExpEnclosureCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalExpEnclosureCertificate
+
+@[expose] public section
 
 /-!
 # Rational sigmoid and SiLU enclosure certificates
@@ -309,3 +313,5 @@ end
 end RationalActivationEnclosureCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

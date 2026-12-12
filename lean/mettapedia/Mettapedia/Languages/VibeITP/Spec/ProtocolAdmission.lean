@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolInvariant
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolInvariant
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
 
 /-! Preservation of admitted theories through actual protocol allocation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

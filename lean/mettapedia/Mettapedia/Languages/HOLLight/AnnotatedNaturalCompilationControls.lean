@@ -1,7 +1,11 @@
-import Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilation
-import Mettapedia.Languages.HOLLight.NaturalRecursorCompilation
-import Mettapedia.Languages.HOLLight.RetainedElaboration
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreterControls
+module
+
+public import Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilation
+public import Mettapedia.Languages.HOLLight.NaturalRecursorCompilation
+public import Mettapedia.Languages.HOLLight.RetainedElaboration
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreterControls
+
+@[expose] public section
 
 /-!
 # Native compilation controls for interpreted source certificates
@@ -89,3 +93,5 @@ theorem zero_assumptions_exact : zeroCompiled.proof.result.sequent.hyp =
 #print axioms zero_assumptions_exact
 
 end Mettapedia.Languages.HOLLight.AnnotatedNaturalCompilation.Controls
+
+end

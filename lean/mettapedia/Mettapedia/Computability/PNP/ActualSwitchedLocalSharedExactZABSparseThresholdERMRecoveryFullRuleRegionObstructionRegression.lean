@@ -1,7 +1,11 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryFullRuleRegionObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryRegionObstructionRegression
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryFullRuleRegionObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryRegionObstructionRegression
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

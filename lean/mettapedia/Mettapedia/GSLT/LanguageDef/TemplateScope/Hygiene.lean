@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.DefunTransform
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.DefunTransform
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
 
 /-!
 # Template scope: hygiene of rule-M elaboration
@@ -70,6 +72,8 @@ identities `(owner position, spelling)`, which is why it does not capture
 across forms (`cross_form_slots`); its parameters are still named by spelling
 (`parName`), the case `param_rank_cycle` is about.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualLogicalMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualLogicalMorphism
 
 /-!
 # Contextual type presentations carrying an external mark
@@ -8,6 +10,9 @@ forgets only that data, preserving the actual family and every supplied
 term. Products and sums retain the domain mark. This produces a noninjective
 logical family map with genuinely varying domains and codomains.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

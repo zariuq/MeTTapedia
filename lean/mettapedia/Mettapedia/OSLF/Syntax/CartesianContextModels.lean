@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
-import Mathlib.CategoryTheory.Limits.Yoneda
+module
+
+public import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!
 # Product-preserving models of an authored context category
@@ -16,6 +18,8 @@ This constructs the semantic category needed by a relative finite-limit
 completion. It does not assert that colimits of models are pointwise or that a
 free finite-limit extension has already been constructed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

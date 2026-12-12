@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MonotoneFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MonotoneFragment
 
 /-!
 # What a wave validates: its writes only, or its reads as well
@@ -66,6 +68,9 @@ Results.
   (`PatternFootprints.Claims`: `HasClaims.publishAll_perm`,
   `removals_hasClaims_iff`, and the policy `Policy.publishWaveOnClaims`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

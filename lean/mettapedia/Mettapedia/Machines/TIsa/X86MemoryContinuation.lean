@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.ContinuationProjection
-import Mettapedia.Machines.TIsa.X86BoundedLoadSites
-import Mettapedia.Machines.TIsa.X86BoundedStoreSites
+module
+
+public import Mettapedia.Machines.TIsa.ContinuationProjection
+public import Mettapedia.Machines.TIsa.X86BoundedLoadSites
+public import Mettapedia.Machines.TIsa.X86BoundedStoreSites
+
+@[expose] public section
 
 /-!
 # Controlled load and store firings at actual native sites
@@ -109,11 +113,11 @@ theorem wrong_control_refused (edge : Edge Key) (keys : Finset Key) (before : Lo
   exact different point
 
 namespace Controls
-private noncomputable abbrev fixture := X86MemoryFieldLoad.entryFixture
-private noncomputable def fieldSite : ProgramCapture.Program × ProgramCapture.Span :=
+noncomputable abbrev fixture := X86MemoryFieldLoad.entryFixture
+noncomputable def fieldSite : ProgramCapture.Program × ProgramCapture.Span :=
   X86BoundedLoadCapture.sites[8]'(by rw [X86BoundedLoadCapture.site_count];decide)
-private def instruction : X86BoundedLoad.Instruction := ⟨true,6,1,0,⟨8,by decide⟩,330,by decide,by decide,by decide⟩
-private noncomputable def beforeValues : Location → Word
+def instruction : X86BoundedLoad.Instruction := ⟨true,6,1,0,⟨8,by decide⟩,330,by decide,by decide,by decide⟩
+noncomputable def beforeValues : Location → Word
   | .inl _ => 260
   | .inr key => fixture.values key
 private noncomputable def fieldEntry : X86BoundedLoadSites.Entry fieldSite.1 fieldSite.2 instruction
@@ -184,3 +188,5 @@ end Controls
 #print axioms Controls.controlled_field_load
 #print axioms Controls.wrong_field_token_refused
 end Mettapedia.Machines.TIsa.X86MemoryContinuation
+
+end

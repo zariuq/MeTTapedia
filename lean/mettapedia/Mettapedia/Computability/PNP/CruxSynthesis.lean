@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
 
 /-!
 # PNP crux synthesis umbrella

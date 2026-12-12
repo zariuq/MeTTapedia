@@ -1,0 +1,2 @@
+; The same claim with the bound variable renamed: the checker is given the same nameless claim.
+(claim exists-zero (exists m (= m 0)) (witness 0 refl))

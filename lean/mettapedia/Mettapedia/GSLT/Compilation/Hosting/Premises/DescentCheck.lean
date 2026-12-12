@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.Descent
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Descent
 
 /-!
 # Checking that calls descend
@@ -41,6 +43,9 @@ Controls (`Controls`):
   (`loop_fails`, `grow_fails`). The first has finite tables (`Descent.Controls.loop_finiteTables`): the check is
   sufficient, not necessary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

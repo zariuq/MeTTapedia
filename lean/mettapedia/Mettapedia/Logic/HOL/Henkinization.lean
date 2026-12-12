@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Syntax.ConstMap
-import Mettapedia.Logic.HOL.CanonicalTheory
+module
+
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
+public import Mettapedia.Logic.HOL.CanonicalTheory
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 
@@ -123,7 +127,7 @@ This is the exact local theory that the future generic conservativity theorem
 should eliminate before reflecting back to the source signature.
 -/
 def ExactHenkinAxioms : ClosedTheorySet (OneStepHenkinConst Base Const) :=
-  fun ψ =>
+  { ψ |
     (∃ (σ : Ty Base) (φ : Formula Const [σ]),
       ψ = .imp (.ex (liftFormula (Base := Base) (Const := Const) φ))
         (exWitnessInstance (Base := Base) (Const := Const) φ)) ∨
@@ -131,7 +135,7 @@ def ExactHenkinAxioms : ClosedTheorySet (OneStepHenkinConst Base Const) :=
       ψ =
         .imp
           (allCounterexampleInstance (Base := Base) (Const := Const) φ)
-          (.all (liftFormula (Base := Base) (Const := Const) φ)))
+          (.all (liftFormula (Base := Base) (Const := Const) φ))) }
 
 /--
 Generic one-step conservativity target.
@@ -145,9 +149,8 @@ def ConservativityGoal : Prop :=
   ∀ {Δ : List (ClosedFormula Const)} {φ : ClosedFormula Const},
     ClosedTheorySet.Provable
       (Const := OneStepHenkinConst Base Const)
-      (fun ψ =>
-        ψ ∈ Δ.map (liftClosedFormula (Base := Base) (Const := Const) ) ∨
-          ψ ∈ ExactHenkinAxioms (Base := Base) (Const := Const))
+      { ψ | ψ ∈ Δ.map (liftClosedFormula (Base := Base) (Const := Const)) ∨
+          ψ ∈ ExactHenkinAxioms (Base := Base) (Const := Const) }
       (liftClosedFormula (Base := Base) (Const := Const) φ) →
         ExtDerivation Const Δ φ
 

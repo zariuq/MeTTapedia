@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordFrameReaders
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativePending
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordFrameReaders
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativePending
 
 /-! # Reading a charged source cursor from native controller states
 
@@ -8,6 +10,9 @@ the remaining instructions at its parent. Head tests and Boolean choices
 carry the interpretation of their selected continuation. The charged source
 prefix starts at the public load and records each original redex.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Readback
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

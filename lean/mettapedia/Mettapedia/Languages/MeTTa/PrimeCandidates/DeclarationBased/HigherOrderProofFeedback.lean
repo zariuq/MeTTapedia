@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HigherOrderSearchedProof
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofConsumption
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofConsumptionSubstitution
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HigherOrderSearchedProof
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofConsumption
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofConsumptionSubstitution
 
 /-!
 # Actual searched evidence producing another native proof
@@ -16,6 +18,9 @@ is not replaced or searched again. The source trees, their compiled terms,
 and their typed application are all retained. This is a proof-transforming
 native loop, not a verification of the C chainer or unrestricted reflection.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic
@@ -33,8 +38,8 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 open FormationSensitiveHOLGenericProofInstances.CallGuard
 
-private abbrev signature := FormationSensitiveHOLInvariant.signature
-private abbrev operations := Operations.logicalOnly signature proofName proofName_fresh
+abbrev signature := FormationSensitiveHOLInvariant.signature
+abbrev operations := Operations.logicalOnly signature proofName proofName_fresh
 
 def conclusion : ClosedFormula Constant := .imp HigherOrderSearchedProof.query HigherOrderSearchedProof.query
 

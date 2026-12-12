@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadRuntimeObservations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadRuntimeObservations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Actual compiled executions in the payload rho presentation
@@ -11,6 +13,9 @@ interpretation. Complete supplied paths retain their lengths and endpoints.
 The target's public observer reads payload code, and contextual adequacy uses
 the established source-origin admission of protocol clients.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

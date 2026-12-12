@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeFreshness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeFreshness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
 
 /-!
 # Control: fresh under absent-only freshness, not fresh from the born identities
@@ -21,6 +23,8 @@ two on a concrete native run.
 Both protocol states hold the same store, the present occurrences of the native state; only their
 born ledgers differ. Absent-only freshness cannot tell them apart; the runtime can.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

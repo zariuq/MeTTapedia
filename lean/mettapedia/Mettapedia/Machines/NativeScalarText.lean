@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Integer foundations of retained binary64 text conversion
@@ -13,6 +15,8 @@ Binary64 decomposition, decimal parsing/round-trip equality, native arithmetic
 and execution of the complete formatter remain separate refinement obligations.
 These theorems are not a verification of SQLite or the C implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeScalarText
 

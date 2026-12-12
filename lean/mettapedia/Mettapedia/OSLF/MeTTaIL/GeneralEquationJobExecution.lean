@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
 
 /-!
 # Resumable execution of an authored equation job
@@ -11,6 +13,9 @@ local-completion proof and the complete matching/premise origins; failures of
 typing or target checks are rejected branches. Unresolved premise work is
 retained and prevents an exhaustive result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution

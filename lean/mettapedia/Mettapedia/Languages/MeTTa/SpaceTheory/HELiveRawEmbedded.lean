@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawMixedReturns
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawMixedReturns
+
+@[expose] public section
 
 /-!
 # Entering a wrapper reached by minimal evaluation
@@ -233,3 +237,5 @@ theorem completed_invoked_wrapper_iff {env : Environment Context World} {policy 
 #print axioms completed_invoked_wrapper_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

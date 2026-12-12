@@ -1,16 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
 
 /-! # Structural equality of parsed modules
 
 Grammar qualification compares every constructor, binder, directive and
 argument in the two parsed module values.
 -/
+
+@[expose] public section
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource
 
 deriving instance DecidableEq for PresentationRows.Row
 deriving instance DecidableEq for Block
 mutual
-  private def exprEq (a b : Expr) : Decidable (a = b) := by
+  def exprEq (a b : Expr) : Decidable (a = b) := by
     cases a <;> cases b
     case ref.ref => simp only [Expr.ref.injEq]; infer_instance
     case apply.apply p xs q ys =>
@@ -30,7 +34,7 @@ mutual
     all_goals exact isFalse (by intro h; cases h)
   termination_by structural a
 
-  private def listEq (a b : List Expr) : Decidable (a = b) := by
+  def listEq (a b : List Expr) : Decidable (a = b) := by
     cases a <;> cases b
     case nil.nil => exact isTrue rfl
     case cons.cons x xs y ys =>
@@ -40,7 +44,7 @@ mutual
     all_goals exact isFalse (by intro h; cases h)
   termination_by structural a
 
-  private def optionEq (a b : Option Expr) : Decidable (a = b) := by
+  def optionEq (a b : Option Expr) : Decidable (a = b) := by
     cases a <;> cases b
     case none.none => exact isTrue rfl
     case some.some x y =>

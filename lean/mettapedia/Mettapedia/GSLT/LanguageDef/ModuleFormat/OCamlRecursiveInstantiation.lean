@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionInstantiation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPool
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionInstantiation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPool
 
 /-! Recursive dispatch retains the source group and slot. Generated rows
 refer to the actual lambda in that slot and rebuild the same recursive
 environment as the independent source machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

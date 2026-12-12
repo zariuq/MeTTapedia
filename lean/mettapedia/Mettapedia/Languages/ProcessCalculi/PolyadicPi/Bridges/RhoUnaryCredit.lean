@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryActive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryActive
 
 /-!
 # Finite administrative credit of the concrete unary compiler
@@ -9,6 +11,9 @@ its finite body's latent initialization work, so opening that scope does not
 create unaccounted work. The remaining request, allocator and rearming phases
 carry exactly their outstanding primitive communication work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

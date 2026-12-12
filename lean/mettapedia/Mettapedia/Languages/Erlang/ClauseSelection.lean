@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Erlang.ClauseDispatch
-import Mettapedia.Languages.Erlang.MachineMatching
+module
+
+public import Mettapedia.Languages.Erlang.ClauseDispatch
+public import Mettapedia.Languages.Erlang.MachineMatching
 
 /-!
 # Clause selection, compiled and interpreted
@@ -11,6 +13,9 @@ Erlang does (`ClauseDispatch.select`): the interpreted match is `matchFields` (`
 the
 compiled arms is clause selection with it (`compiled_eq_interpreted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

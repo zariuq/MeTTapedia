@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
 
 /-!
 # Canonicality of compact Appendix-B indices
@@ -11,6 +13,9 @@ digits lie in `1..5` and the terminal digit lies in `0..19`.
 These results connect scanner-built codes to `CompressedIndexCode.ofNat`.
 They are structural arithmetic theorems, independent of any MM2 fixture.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

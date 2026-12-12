@@ -25,7 +25,12 @@ Per user specification:
 - Noddings, "Caring: A Relational Approach to Ethics" (1984)
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.Relational
 

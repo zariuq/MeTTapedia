@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerReflection
 
 /-!
 # Finite work annotations for the actual scanner certificates
@@ -7,6 +9,9 @@ Annotations index the existing typed parent stack and phase certificates.
 They retain native child scopes and actual remaining job lists. These natural
 numbers provide well-founded proof evidence; they are not execution costs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

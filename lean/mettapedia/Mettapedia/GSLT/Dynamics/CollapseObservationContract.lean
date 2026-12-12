@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservationControlContract
-import Mettapedia.GSLT.Dynamics.CollapseAlgebra
+module
+
+public import Mettapedia.GSLT.Core.ObservationControlContract
+public import Mettapedia.GSLT.Dynamics.CollapseAlgebra
 
 /-!
 # Collapse algebras as observation-control contracts
@@ -19,6 +21,8 @@ fold through `pullback`.  A direct backend fold earns admission only by
 proving equality with the materialized algebra; the interface itself does not
 manufacture that proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

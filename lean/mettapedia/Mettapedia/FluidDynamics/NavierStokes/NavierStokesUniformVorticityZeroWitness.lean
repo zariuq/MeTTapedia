@@ -1,9 +1,11 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessStreamwise
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessVertical
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessFull
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessTransport
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityPressureGauge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessStreamwise
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessVertical
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessFull
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessTransport
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityPressureGauge
 
 /-!
 # Zero Witnesses for Uniform-Vorticity Continuation
@@ -12,6 +14,8 @@ This module contains the zero initial-data witness, zero-data global output,
 and the heat-shear finite-time witness inhabitedness lemmas that reduce to
 the zero witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

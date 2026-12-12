@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEArgumentMetatypeRole
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEArgumentMetatypeRole
 
 /-!
 # Explicit eval in the collection macro does not admit a typed call
@@ -10,6 +12,8 @@ existing world worker enters InvocationRel with the caller-read operand;
 this step needs neither an operator type query nor argument inference.
 It does not assert that an arbitrary invoked host operation succeeds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

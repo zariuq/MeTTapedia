@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13CDENF
+module
+
+public import Mettapedia.Computability.PNP.V13CDENF
 
 /-!
 # Regression checks for CD-ENF normalization
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

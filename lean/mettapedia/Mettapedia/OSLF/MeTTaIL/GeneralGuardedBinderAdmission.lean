@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
 
 /-!
 # Whole-language admission of guarded binding and extrusion
@@ -10,6 +12,9 @@ without a consumer-specific state decoder. The admission theorem holds for
 every finite provider list; occurrence generation covers all typed object
 terms and all caller binder contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

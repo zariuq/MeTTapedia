@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingGeneratedSchemaTyping
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTreeAdmission
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaSource
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFrameChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingGeneratedSchemaTyping
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTreeAdmission
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaSource
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFrameChecking
 
 /-!
 # Every original typed firing is covered by its generated native schemas
@@ -12,6 +14,9 @@ The construction derives typing and positions from the language generator,
 retains every original receipt, and compares named declarations through their
 canonical alpha reading. Actual source inhabitants are canonical representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

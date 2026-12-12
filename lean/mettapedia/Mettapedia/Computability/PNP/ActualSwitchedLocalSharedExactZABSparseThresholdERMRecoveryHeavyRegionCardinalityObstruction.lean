@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPairwiseAgreementObstruction
-import Mettapedia.Computability.PNP.FiniteIIDAgreement
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPairwiseAgreementObstruction
+public import Mettapedia.Computability.PNP.FiniteIIDAgreement
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # P vs NP route obstruction: any heavy finite region bounds the realized family
@@ -25,6 +27,8 @@ or quotient-budget wrappers, and it is stronger than the single-heavy-point
 collapse whenever no individual atom is heavier than `q` but some finite region
 is.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

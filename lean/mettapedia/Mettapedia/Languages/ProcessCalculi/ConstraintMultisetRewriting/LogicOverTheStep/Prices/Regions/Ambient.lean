@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Bounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Bounds
 
 /-!
 # The ambient check: no computable bound on all instances
@@ -31,6 +33,9 @@ certificate at most `k` (`budgetRegion`): a decidable region with the constant b
 (`budgetRegion_bounded`). The budget regions grow with `k` (`budgetRegion_mono`) and together cover the
 property (`budgetRegion_covers`); no single computable bound covers it when it is undecidable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2SourceEventTransformation
-import Mettapedia.Languages.Metamath.MM2Target
-import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+public import Mettapedia.Languages.Metamath.MM2Target
+public import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
 
 /-!
 # Ordered Metamath event ingestion in ordinary MM2
@@ -16,6 +18,9 @@ No source database row is trusted or pre-expanded here.  Statement-specific
 rules extend this scheduled boundary and must re-establish the generic
 dispatcher only after their checks finish.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,48 +37,48 @@ open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 open Mettapedia.Languages.ProcessCalculi.MORK.WQComputable
 
-private def sourceBootstrapLocation : Atom :=
+def sourceBootstrapLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-source-bootstrap"]
 
-private def sourceDispatchLocation : Atom :=
+def sourceDispatchLocation : Atom :=
   .expression [.symbol "01", .symbol "mm-source-event-dispatch"]
 
-private def sourceTheoremStartLocation : Atom :=
+def sourceTheoremStartLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-source-theorem-start"]
 
-private def sourceTheoremSuccessLocation : Atom :=
+def sourceTheoremSuccessLocation : Atom :=
   .expression [.symbol "33", .symbol "mm-source-theorem-proof-success"]
 
-private def sourceTheoremCommitLocation : Atom :=
+def sourceTheoremCommitLocation : Atom :=
   .expression [.symbol "34", .symbol "mm-source-theorem-commit"]
 
-private def sourceBootstrapPatternAtoms : List Atom :=
+def sourceBootstrapPatternAtoms : List Atom :=
   [.expression
       [.symbol "exec", sourceBootstrapLocation,
         .var "bootstrap-input", .var "bootstrap-output"],
    .expression [.symbol "mm-source-start", .var "source"]]
 
-private def sourceBootstrapInput : Atom :=
+def sourceBootstrapInput : Atom :=
   .expression (.symbol "," :: sourceBootstrapPatternAtoms)
 
-private def sourceBootstrapStartTemplate : Atom :=
+def sourceBootstrapStartTemplate : Atom :=
   .expression [.symbol "mm-source-start", .var "source"]
 
-private def sourceBootstrapControlTemplate : Atom :=
+def sourceBootstrapControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-control", .var "source", natAtom 0]
 
-private def sourceBootstrapEnvironmentTemplate : Atom :=
+def sourceBootstrapEnvironmentTemplate : Atom :=
   .expression
     [.symbol "mm-source-environment", .var "source",
       listAtom id [], natAtom 0, natAtom 0]
 
-private def sourceBootstrapSinks : List Sink :=
+def sourceBootstrapSinks : List Sink :=
   [.remove sourceBootstrapStartTemplate,
    .add sourceBootstrapControlTemplate,
    .add sourceBootstrapEnvironmentTemplate]
 
-private def sourceBootstrapOutput : Atom :=
+def sourceBootstrapOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", sourceBootstrapStartTemplate],
@@ -101,7 +106,7 @@ theorem extract_sourceEventBootstrapRule_exact :
       some sourceEventBootstrapDirective := by
   rfl
 
-private def sourceDispatchPatternAtoms : List Atom :=
+def sourceDispatchPatternAtoms : List Atom :=
   [.expression
       [.symbol "exec", sourceDispatchLocation,
         .var "dispatch-input", .var "dispatch-output"],
@@ -112,23 +117,23 @@ private def sourceDispatchPatternAtoms : List Atom :=
         .var "source", .var "position", .var "next-position",
         .var "statement"]]
 
-private def sourceDispatchInput : Atom :=
+def sourceDispatchInput : Atom :=
   .expression (.symbol "," :: sourceDispatchPatternAtoms)
 
-private def sourceDispatchControlTemplate : Atom :=
+def sourceDispatchControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-control", .var "source", .var "position"]
 
-private def sourceCurrentTemplate : Atom :=
+def sourceCurrentTemplate : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source", .var "position",
       .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output"]
 
-private def sourceDispatchSinks : List Sink :=
+def sourceDispatchSinks : List Sink :=
   [.remove sourceDispatchControlTemplate, .add sourceCurrentTemplate]
 
-private def sourceDispatchOutput : Atom :=
+def sourceDispatchOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", sourceDispatchControlTemplate],
@@ -157,58 +162,58 @@ theorem extract_sourceEventDispatchRule_exact :
 
 /-! ## Conditional theorem admission -/
 
-private def sourceTheoremStatementTemplate : Atom :=
+def sourceTheoremStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem", .var "theorem-site",
       .var "theorem-label", .var "theorem-typecode",
       .var "theorem-body", .var "theorem-proof",
       .var "theorem-separator", .var "theorem-terminator"]
 
-private def sourceTheoremCurrentTemplate : Atom :=
+def sourceTheoremCurrentTemplate : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source", .var "position",
       .var "next-position", sourceTheoremStatementTemplate,
       .var "theorem-dispatch-input", .var "theorem-dispatch-output"]
 
-private def sourceTheoremPendingTemplate : Atom :=
+def sourceTheoremPendingTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-pending", .var "source",
       .var "position", .var "next-position",
       sourceTheoremStatementTemplate,
       .var "theorem-dispatch-input", .var "theorem-dispatch-output"]
 
-private def sourceTheoremProofRequestTemplate : Atom :=
+def sourceTheoremProofRequestTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-proof-request", .var "source",
       .var "position", .var "next-position",
       sourceTheoremStatementTemplate]
 
-private def sourceTheoremPreparedTemplate : Atom :=
+def sourceTheoremPreparedTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-prepared", .var "source",
       .var "position", .var "next-position",
       sourceTheoremStatementTemplate, .var "proof-owner",
       .var "proof-theorem-label", .var "proof-expected"]
 
-private def sourceTheoremProofContextTemplate : Atom :=
+def sourceTheoremProofContextTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-proof-context", .var "source",
       .var "position", .var "proof-owner", .var "proof-theorem-label",
       .var "proof-expected"]
 
-private def sourceTheoremStartSelfTemplate : Atom :=
+def sourceTheoremStartSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceTheoremStartLocation,
       .var "theorem-start-input", .var "theorem-start-output"]
 
-private def sourceTheoremStartPatternAtoms : List Atom :=
+def sourceTheoremStartPatternAtoms : List Atom :=
   [sourceTheoremStartSelfTemplate, sourceTheoremCurrentTemplate,
    sourceTheoremPreparedTemplate]
 
-private def sourceTheoremStartInput : Atom :=
+def sourceTheoremStartInput : Atom :=
   .expression (.symbol "," :: sourceTheoremStartPatternAtoms)
 
-private def sourceTheoremStartSinks : List Sink :=
+def sourceTheoremStartSinks : List Sink :=
   [.add sourceTheoremStartSelfTemplate,
    .remove sourceTheoremCurrentTemplate,
    .remove sourceTheoremPreparedTemplate,
@@ -216,7 +221,7 @@ private def sourceTheoremStartSinks : List Sink :=
    .add sourceTheoremProofRequestTemplate,
    .add sourceTheoremProofContextTemplate]
 
-private def sourceTheoremStartOutput : Atom :=
+def sourceTheoremStartOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceTheoremStartSelfTemplate],
@@ -251,36 +256,36 @@ theorem extract_sourceTheoremStartRule_exact :
 
 /-! ### Normal-proof success continuation -/
 
-private def sourceTheoremSuccessSelfTemplate : Atom :=
+def sourceTheoremSuccessSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceTheoremSuccessLocation,
       .var "theorem-success-input", .var "theorem-success-output"]
 
-private def sourceTheoremAcceptedTemplate : Atom :=
+def sourceTheoremAcceptedTemplate : Atom :=
   .expression
     [.symbol "mm-accepted", .var "source", .var "proof-owner",
       .var "proof-theorem-label", .var "proof-expected",
       .var "proof-occurrence"]
 
-private def sourceTheoremSuccessTemplate : Atom :=
+def sourceTheoremSuccessTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-proof-succeeded", .var "source",
       .var "position", .var "proof-occurrence"]
 
-private def sourceTheoremSuccessPatternAtoms : List Atom :=
+def sourceTheoremSuccessPatternAtoms : List Atom :=
   [sourceTheoremSuccessSelfTemplate, sourceTheoremProofContextTemplate,
    sourceTheoremAcceptedTemplate]
 
-private def sourceTheoremSuccessInput : Atom :=
+def sourceTheoremSuccessInput : Atom :=
   .expression (.symbol "," :: sourceTheoremSuccessPatternAtoms)
 
-private def sourceTheoremSuccessSinks : List Sink :=
+def sourceTheoremSuccessSinks : List Sink :=
   [.add sourceTheoremSuccessSelfTemplate,
    .remove sourceTheoremProofContextTemplate,
    .remove sourceTheoremAcceptedTemplate,
    .add sourceTheoremSuccessTemplate]
 
-private def sourceTheoremSuccessOutput : Atom :=
+def sourceTheoremSuccessOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceTheoremSuccessSelfTemplate],
@@ -311,17 +316,17 @@ theorem extract_sourceTheoremSuccessRule_exact :
       some sourceTheoremSuccessDirective := by
   rfl
 
-private def sourceTheoremCommitSelfTemplate : Atom :=
+def sourceTheoremCommitSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceTheoremCommitLocation,
       .var "theorem-commit-input", .var "theorem-commit-output"]
 
-private def sourceTheoremSucceededTemplate : Atom :=
+def sourceTheoremSucceededTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-proof-succeeded", .var "source",
       .var "position", .var "proof-occurrence"]
 
-private def sourceTheoremPreparedAssertionHeaderTemplate : Atom :=
+def sourceTheoremPreparedAssertionHeaderTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-assertion-header", .var "source",
       .var "position",
@@ -329,25 +334,25 @@ private def sourceTheoremPreparedAssertionHeaderTemplate : Atom :=
         [.symbol "mm-source-proof-owner", .var "source", .var "position"],
       .var "assertion-header"]
 
-private def sourceTheoremActionReleaseTemplate : Atom :=
+def sourceTheoremActionReleaseTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-action-release", .var "source",
       .var "position", .var "next-position", sourceTheoremStatementTemplate,
       .var "theorem-dispatch-input", .var "theorem-dispatch-output",
       .var "proof-occurrence"]
 
-private def sourceTheoremReloadTriggerTemplate : Atom :=
+def sourceTheoremReloadTriggerTemplate : Atom :=
   .expression [.symbol "mm-reload-source-verifier", .var "source"]
 
-private def sourceTheoremCommitPatternAtoms : List Atom :=
+def sourceTheoremCommitPatternAtoms : List Atom :=
   [sourceTheoremCommitSelfTemplate, sourceTheoremPendingTemplate,
    sourceTheoremSucceededTemplate,
    sourceTheoremPreparedAssertionHeaderTemplate]
 
-private def sourceTheoremCommitInput : Atom :=
+def sourceTheoremCommitInput : Atom :=
   .expression (.symbol "," :: sourceTheoremCommitPatternAtoms)
 
-private def sourceTheoremCommitSinks : List Sink :=
+def sourceTheoremCommitSinks : List Sink :=
   [.add sourceTheoremCommitSelfTemplate,
    .remove sourceTheoremPendingTemplate,
    .remove sourceTheoremSucceededTemplate,
@@ -355,7 +360,7 @@ private def sourceTheoremCommitSinks : List Sink :=
    .add sourceTheoremActionReleaseTemplate,
    .add sourceTheoremReloadTriggerTemplate]
 
-private def sourceTheoremCommitOutput : Atom :=
+def sourceTheoremCommitOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceTheoremCommitSelfTemplate],
@@ -460,7 +465,7 @@ def sourceTheoremActionReleaseAtom (owner : Atom)
 def sourceVerifierReloadTriggerAtom (owner : Atom) : Atom :=
   .expression [.symbol "mm-reload-source-verifier", owner]
 
-private def sourceProvableStatement (site separator terminator : LocatedByteSpan)
+def sourceProvableStatement (site separator terminator : LocatedByteSpan)
     (label typecode : LocatedName) (body : List LocatedName)
     (proof : ProofPayload) : RawStatement :=
   .provable site label typecode body proof separator terminator

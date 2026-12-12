@@ -1,12 +1,14 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
-import Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
-import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
+public import Mettapedia.PLN.Evidence.ConfidenceCompoundingTheorem
+public import Mettapedia.PLN.Evidence.EvidenceIntervalBounds
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
 
 /-!
 # The Four Pillars of Unified Probability
@@ -40,6 +42,8 @@ and inference:
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988)
 - Walley, "Statistical Reasoning with Imprecise Probabilities" (1991)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.UnifiedProbabilityBridge
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Frequency-aware replay quotas and their rounding boundary
@@ -29,6 +31,8 @@ These theorems concern quota arithmetic only. They do not establish replay
 accuracy, forgetting reduction, class-frequency estimation, buffer-update
 semantics, or the source's empirical comparisons.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceRuns
 
 /-!
 # The REFL correspondence at the name frame: heating at the child and the child's one step
@@ -13,6 +15,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   patterns unify, the made rows read as the continuations at `l` (under the step-1′ hypotheses: as the
   represented dotted continuations), and the made token as `Done(l, m, 0)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,7 +75,7 @@ theorem coolRun_located [DecidableEq O] {l m : Pattern} {label label' : O → Pa
 
 /-- Heating at a child at the syntactic frame. -/
 def heatChildX (ρ : PSubst) (o p m₁ m₂ : O) : Firing O E located PUnit.unit :=
-  ⟨heatChild, heatChild_mem, PUnit.unit, ρ, ⟨[o], [p], [m₁, m₂]⟩, []⟩
+  ⟨heatChild, ReflLocated.heatChildOccurrence, PUnit.unit, ρ, ⟨[o], [p], [m₁, m₂]⟩, []⟩
 
 theorem heatChildN_eq (ρ : PSubst) (o p m₁ m₂ : O) : heatChildN ρ o p m₁ m₂ = nameFiring (heatChildX ρ o p m₁ m₂) :=
   rfl
@@ -362,11 +367,11 @@ theorem child_comm_reads [DecidableEq O] (label : O → Pattern) (C : Configurat
   have label₁ : (res label C (commChildAt ρ first second token made₁ made₂ madeTok)).label made₁ =
       psubst ρ (atLoc firstBody locL) := by
     show (if made₁ = made₁ then psubst ρ (atLoc firstBody locL) else _) = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   have label₂ : (res label C (commChildAt ρ first second token made₁ made₂ madeTok)).label made₂ =
       psubst ρ (atLoc secondBody locL) := by
     show (if made₂ = made₁ then _ else if made₂ = made₂ then psubst ρ (atLoc secondBody locL) else _) = _
-    rw [if_neg (Ne.symm made₁₂), if_pos rfl]
+    rw [ite_eq_right (Ne.symm made₁₂), ite_eq_left rfl]
   refine ⟨known, pattern₁.symm.trans (patterns.trans pattern₂), ?_, ?_⟩
   · rw [label₁]
     simp only [psubst_atLoc_any]
@@ -466,7 +471,7 @@ theorem child_commit [DecidableEq O] (label : O → Pattern) (C : Configuration 
       psubst ρ (doneTok locL locM pZero) := by
     show (if madeTok = made₁ then _ else if madeTok = made₂ then _ else
       if madeTok = madeTok then psubst ρ (doneTok locL locM pZero) else _) = _
-    rw [if_neg neT₁, if_neg neT₂, if_pos rfl]
+    rw [ite_eq_right neT₁, ite_eq_right neT₂, ite_eq_left rfl]
   refine ⟨known', body₁.trans ?_, body₂.trans ?_, ?_⟩
   · simp only [psubst_atLoc_any]
     exact (locatedFrame_name.atLoc_iff _ _ _ _).mpr ⟨dotA, ReflNames.NameLaws.refl _⟩

@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mettapedia.ProbabilityTheory.FiniteEventMass
-import Mathlib.Combinatorics.SetFamily.Shatter
+module
+
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
+public import Mathlib.Combinatorics.SetFamily.Shatter
 
 /-!
 # Finite-class learning and candidate refinement
@@ -21,6 +23,8 @@ to the class. Candidate filtering computes `versionSpace` independently of
 observation order or repetition; the ordered learner's mistake count need not
 share those invariances. Empty classes expose the realizability premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

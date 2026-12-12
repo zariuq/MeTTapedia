@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedReacts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedReacts
 
 /-!
 # Reading a located reaction back as a step
@@ -14,6 +16,9 @@ restrictions moved down that path.
 - A. D. Gordon & L. Cardelli (2003), *Equational Properties of Mobile Ambients*, Mathematical Structures in
   Computer Science 13(3), 371–408 (equational reasoning over ambient contexts and parallel composition).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

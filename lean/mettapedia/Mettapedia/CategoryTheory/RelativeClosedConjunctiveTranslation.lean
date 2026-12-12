@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveNativePredicates
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectGuardComparison
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveNativePredicates
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectGuardComparison
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeExtension
 
 /-!
 # Actual weak base translations of generated conjunctive theories
@@ -15,6 +17,9 @@ exponentials. Its local truth/meet squares earn the complete predicate and
 guarded-scope action on the final native categories. No universal extension
 or whole-expression interpretation law is supplied as a field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

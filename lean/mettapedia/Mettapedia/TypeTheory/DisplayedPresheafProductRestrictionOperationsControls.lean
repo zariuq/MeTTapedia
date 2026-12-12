@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafProductRestrictionOperations
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherenceControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafProductRestrictionOperations
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherenceControls
 
 /-!
 # Operation preservation without product invertibility
@@ -9,6 +11,9 @@ theory. An initial-world restriction collapses them while preserving
 abstraction and all available applications. A route exchanging the two
 future arrows retains the distinguishing future argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

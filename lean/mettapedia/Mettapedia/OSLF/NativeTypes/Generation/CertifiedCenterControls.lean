@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedModalCenter
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedModalCenter
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.StableControls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

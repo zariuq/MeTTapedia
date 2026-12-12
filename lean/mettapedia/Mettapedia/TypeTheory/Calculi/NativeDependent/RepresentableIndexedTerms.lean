@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedFibreReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedFibreReadout
 
 /-!
 # Generated forgetful terms and complete judgment soundness
@@ -8,6 +10,9 @@ authored dependent context. Its generated typing and raw evaluation are
 proved separately. Every generated judgment is sound in the constructed
 native model after local declaration realization has been earned.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CandidateReindexing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CandidateReindexing
 
 /-!
 # Finite programs with typed publication
@@ -9,6 +11,9 @@ word. Source transitions use the independently quantified schema judgment;
 target transitions use the concrete publication step's local checks. The
 correspondence retains complete intermediate states and endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

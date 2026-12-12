@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OccurrenceMachine
+module
+
+public import Mettapedia.Machines.OccurrenceMachine
 
 /-!
 # Explicit depth-first work stacks
@@ -15,6 +17,8 @@ equality, so duplicate equal results remain distinct occurrences.
 The final section unfolds a depth-bounded `OccurrenceMachineCore` into such a
 tree and connects the explicit stack back to its certified answer traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 

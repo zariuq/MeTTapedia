@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleBodySyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleRows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleBodySyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleRows
 
 /-!
 # Whole rule bodies as ordinary contextual syntax values
@@ -16,6 +18,8 @@ Substitution commutes with quotation, and the structural decoder is a left
 inverse. Thus one ordinary schema-row read can open an entire rule body
 with shared private variables across all its ports.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

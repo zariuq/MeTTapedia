@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+
+@[expose] public section
 
 /-!
 # Refusal and funding before physical publication
@@ -140,3 +144,5 @@ theorem accepted_but_unfunded_never_enters_the_write_block : decideFiring true 0
 end Examples
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringGate
+
+end

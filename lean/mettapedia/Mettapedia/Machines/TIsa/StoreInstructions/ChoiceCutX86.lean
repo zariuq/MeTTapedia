@@ -1,9 +1,14 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutTIsa
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutTIsa
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
 
 /-! Fetched x86 lowering of a scoped cut, with its exact byte footprint. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

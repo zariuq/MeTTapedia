@@ -1,8 +1,10 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Yang-Mills RG Bootstrap Audit
@@ -16,6 +18,8 @@ This file isolates that numerical and recurrence-level obligation.  It does not
 prove the polymer RG estimates; it supplies a small audit surface that future
 formalizations can instantiate once those estimates are available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

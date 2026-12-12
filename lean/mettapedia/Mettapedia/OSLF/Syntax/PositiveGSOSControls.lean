@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.PositiveGSOSFiniteRules
-import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
-import Mettapedia.OSLF.Syntax.DeterministicGSOSRuleQuotient
-import Mettapedia.OSLF.Syntax.DeterministicGSOSImageFiniteBoundary
+module
+
+public import Mettapedia.OSLF.Syntax.PositiveGSOSFiniteRules
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSRuleQuotient
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSImageFiniteBoundary
 
 /-!
 # Positive-format and corrected-correspondence controls
@@ -12,6 +14,8 @@ that same input. A real variable collision preserves the complete target.
 The independent infinite-action separators distinguish the two finite
 observation bounds in the rule-class correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

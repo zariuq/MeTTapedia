@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Datalog.LPBridge
-import Mettapedia.Languages.Datalog.GroundInstancesComplete
+module
+
+public import Mettapedia.Languages.Datalog.LPBridge
+public import Mettapedia.Languages.Datalog.GroundInstancesComplete
 
 /-! Whole-program grounding uses the existing ordered LP clause extraction.
 Its source judgment instead names original statement positions directly.
 Declarations and I/O directives neither become rules nor renumber later rules. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
-import Mathlib.Data.Rat.BigOperators
-import Mathlib.Data.Rat.Cast.Order
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+public import Mathlib.Data.Rat.BigOperators
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Rational chains read in the reals
@@ -25,6 +27,9 @@ expression at two states bounds the iterate of its depth at `0 ≤ c`
 (`abs_eval_sub_le_approxMetric_real`, from `abs_eval_sub_le_approxMetric`) and the metric at
 `0 ≤ c ≤ 1` (`abs_eval_sub_le_bisimulationMetric_real`, from `abs_eval_sub_le_bisimulationMetric`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

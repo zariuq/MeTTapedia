@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
-import Mathlib.Data.Multiset.UnionInter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
+public import Mathlib.Data.Multiset.UnionInter
 
 /-!
 # Linear deployment acceptance
@@ -14,6 +16,8 @@ retains duplicate token cells, reserves enough for every branch, and never adds
 unneeded demands from mutually exclusive branches.  The decision is made
 before execution.  Its rejected branch returns the validator state unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

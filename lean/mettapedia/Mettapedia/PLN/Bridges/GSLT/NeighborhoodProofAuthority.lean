@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
-import Mettapedia.GSLT.LanguageDef.SemanticCertificateGSLTCategory
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+public import Mettapedia.GSLT.LanguageDef.SemanticCertificateGSLTCategory
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodCanonical
 
 /-!
 # Neighborhood semantics as a CertificateGSLT authority
@@ -23,6 +25,9 @@ points are neighborhood-representable, while a one-world neighborhood model
 with no supported sets refutes `box top`; no Kripke point can agree with it on
 all modal formulas.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.NeighborhoodProofAuthority
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlike
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlike
 
 /-!
 # The laws of a block's absorption system
@@ -10,6 +12,9 @@ Unbinding a block's outermost restrictions (`opening`) keeps every group whose r
 bound a group (`IsGroup.opened`), with the same copy and argument (`copyOf_opened`, `groupIndex_opened`), so a copy
 group stays one (`IsCopy.opened`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

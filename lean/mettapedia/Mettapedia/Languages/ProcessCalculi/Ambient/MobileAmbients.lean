@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.FlowAdmission
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.FlowAdmission
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Mobile ambients without restriction, as a language definition
@@ -20,6 +22,9 @@ There are three base rules and two contextual ones.
 * A component of a parallel composition may reduce, and so may the content
   of an ambient: a process inside a boundary is running.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

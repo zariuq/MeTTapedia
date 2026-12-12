@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleImage
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleImage
 
 /-!
 # PNP crux: zero-sample bit fallback wrappers inherit every fallback probe lower bound
@@ -20,6 +22,8 @@ Therefore any such probe lower bound blocks:
 At sample radius zero the wrapper cannot compress away even a partially large
 fallback image.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Profiles.Diaconescu
-import Mettapedia.SetTheory.Profiles.Foundation
-import Mettapedia.SetTheory.Profiles.Pairing
+module
+
+public import Mettapedia.SetTheory.Profiles.Diaconescu
+public import Mettapedia.SetTheory.Profiles.Foundation
+public import Mettapedia.SetTheory.Profiles.Pairing
 
 /-!
 # Three principle ledgers
@@ -13,6 +15,8 @@ is the same set-forming principles together with a Quine atom, and without
 membership induction. The bare profile assumes no set principle; its logical
 content is the empty higher-order theory in `BareTheory`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.StatePredicates
-import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
-import Mathlib.Algebra.BigOperators.Group.Finset.Pi
+module
+
+public import Mettapedia.Logic.BDD.StatePredicates
+public import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
+public import Mathlib.Algebra.BigOperators.Group.Finset.Pi
 
 /-!
 # Weighted finite source computations with shared random names
@@ -16,6 +18,8 @@ as Boolean probabilities. Numerator and normalizer are compiled separately.
 source `Comp` and constrained answer collector. This finite compiler may
 specialize exponentially many source branches; no efficiency claim is made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForestKBest
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForestKBest
 
 /-!
 # Physical ambiguity and topology controls for shared packed k-best
@@ -8,6 +10,9 @@ rows reads that cache twice, with an EOF terminal between the reads. The
 eight tied derivations remain distinct. The examples also separate acyclic
 storage validation from semantic parser replay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

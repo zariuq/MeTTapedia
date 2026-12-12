@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.BoundPrefixProjectionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.BoundPrefixProjectionControls
 
 /-!
 # Integrated contextual slot matching controls
@@ -6,6 +8,8 @@ import Mettapedia.GSLT.LanguageDef.BoundPrefixProjectionControls
 These exercise the actual matcher, not only its recovered-body helper. The
 signature is derived from the authored occurrence-control LanguageDef.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ScopedMatchingControls
 

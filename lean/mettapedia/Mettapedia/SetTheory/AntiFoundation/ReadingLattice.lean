@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.AntiFoundation.ReadingStep
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.ReadingStep
 
 /-!
 # Readings are the canonical quotients
@@ -10,6 +12,8 @@ is such a fixed point. Those fixed points form a complete lattice: the least one
 the nodes that every reading identifies, and the greatest one relates the nodes that some
 reading identifies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

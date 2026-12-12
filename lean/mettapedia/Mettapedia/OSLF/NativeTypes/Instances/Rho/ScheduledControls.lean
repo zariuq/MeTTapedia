@@ -1,5 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.Scheduled
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.Scheduled
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.Scheduled
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

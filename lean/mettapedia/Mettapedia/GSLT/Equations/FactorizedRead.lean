@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Equations.RecipeMatching
-import Mathlib.Algebra.BigOperators.Ring.List
-import Mathlib.Algebra.Ring.Nat
+module
+
+public import Mettapedia.GSLT.Equations.RecipeMatching
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Algebra.Ring.Nat
 
 /-! # Factorized reads of a constructor catalogue
 
@@ -10,6 +12,8 @@ of assignments. The meaning of an alternative here is a represented recipe
 derivation. Existential projection, and identifying repeated variables,
 require additional reasoning before replacing the sum by a count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

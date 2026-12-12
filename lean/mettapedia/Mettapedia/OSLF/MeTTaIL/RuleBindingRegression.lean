@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Rule binding regression checks
@@ -13,6 +15,9 @@ closed instance is a positive control. A repair must change the former
 behavior while retaining the latter, rather than merely accepting a rule
 because its variable names pass a finite scan.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.RuleBindingRegression
 

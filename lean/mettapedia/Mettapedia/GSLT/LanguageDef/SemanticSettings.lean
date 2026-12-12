@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # Combining independently interpreted semantic settings
@@ -10,6 +12,9 @@ interpretations. Instantiated rule applications additionally require their
 interpretation to commute with substitution; schema soundness alone does not
 assert that further result.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.SemanticSettings
 

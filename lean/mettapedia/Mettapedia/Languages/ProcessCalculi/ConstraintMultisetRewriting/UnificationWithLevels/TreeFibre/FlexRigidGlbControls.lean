@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidGlb
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TowerGlb
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidGlb
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TowerGlb
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Controls for flex-rigid equations without the chain, in the tree's tower
@@ -21,6 +24,9 @@ The solver narrowing to greatest lower bounds at the tower's facts, computed hea
 * **Still just outside** (`frOver_glb_outside`, `frOver_glb_stuck`, `frTwice_glb_outside`, `frTwice_glb_stuck`): an
   unknown at a codomain (`X ≐ Π (y : Y). Y`), and one unknown on the left twice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

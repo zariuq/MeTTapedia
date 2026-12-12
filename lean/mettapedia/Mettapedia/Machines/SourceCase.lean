@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ExecutionControl
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Machines.ExecutionControl
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Planned case entry and indexed selection
@@ -10,6 +12,9 @@ including the selected bindings and body. The scan receives prepared patterns;
 pattern evaluation, the native Empty-default extension, source charging and C
 pointer ownership retain their separate correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

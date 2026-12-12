@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReactiveContexts
-import Mettapedia.GSLT.LanguageDef.Interaction.Strength
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReactiveContexts
+public import Mettapedia.GSLT.LanguageDef.Interaction.Strength
 
 /-!
 # The events available now
@@ -25,6 +27,9 @@ congruences.
 * The same context plugged with different subterms gives different terms: a
   context alone does not locate anything.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

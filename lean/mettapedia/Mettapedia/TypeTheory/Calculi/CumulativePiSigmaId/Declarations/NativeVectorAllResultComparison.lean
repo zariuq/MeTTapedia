@@ -1,8 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllCommonRecursorChecking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllTypedMaps
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeFormationReadback
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllCommonRecursorChecking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllTypedMaps
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeFormationReadback
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Vector-result comparison in a common identity-bearing profile
@@ -480,3 +485,5 @@ end Controls
 #print axioms previous_inclusion
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllResultComparison
+
+end

@@ -1,5 +1,9 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLLinkBridge
 

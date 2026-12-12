@@ -11,8 +11,13 @@ Main exports:
   RepresentativeRetainedCallFrontier,
   RepresentativeSupportedCallEntryRelates.callPull_retained_frontier
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallPrefilterBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCallFrontierBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeCallPrefilterBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSupportedCallFrontierBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRepresentativeCallFrontierBridge
 

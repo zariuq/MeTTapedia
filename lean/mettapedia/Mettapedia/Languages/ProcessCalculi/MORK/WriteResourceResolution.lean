@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.FocusedAccess
-import Mathlib.Data.List.Lex
+module
+
+public import Mettapedia.Algebra.FocusedAccess
+public import Mathlib.Data.List.Lex
 
 /-!
 # The MORK kernel's write resources and their resolution
@@ -45,6 +47,8 @@ firing, not parallel firings: every source requests the whole trie.  The
 commuting of whole firings is
 `Mettapedia.Algebra.LocatedUpdates.Transaction.serial_eq_wave`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

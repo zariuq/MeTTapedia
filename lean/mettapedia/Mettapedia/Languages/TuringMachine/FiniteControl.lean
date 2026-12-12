@@ -1,4 +1,6 @@
-import Mathlib.Computability.TuringMachine.PostTuringMachine
+module
+
+public import Mathlib.Computability.TuringMachine.PostTuringMachine
 
 /-!
 # Restriction to finite Turing-machine control support
@@ -8,6 +10,8 @@ inclusion commute with each native transition and preserve and reflect
 termination. The initial inhabitant is the source's start label. No tape,
 symbol, or command is changed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,7 +34,10 @@ def restrict [Inhabited {label : Λ // label ∈ support}] :
     match found : source label.val symbol with
     | none => none
     | some (next, command) =>
-        some (⟨next, supported.2 (by rw [found]; rfl) label.property⟩, command)
+        have knownStep : (next, command) ∈ source label.val symbol := by
+          rw [found]
+          rfl
+        some (⟨next, supported.2 knownStep label.property⟩, command)
 
 def forget (configuration : TM0.Cfg Γ {label : Λ // label ∈ support}) : TM0.Cfg Γ Λ :=
   ⟨configuration.q.val, configuration.Tape⟩

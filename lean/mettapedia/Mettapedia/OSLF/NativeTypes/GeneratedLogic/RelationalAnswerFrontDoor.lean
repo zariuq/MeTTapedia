@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservedSystems
-import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
-import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservedSystems
+public import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+public import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
 
 /-!
 # Relational answer evaluation at the front door
@@ -20,6 +22,9 @@ the answer and run observations declared as relations (`unfolded`). That system 
 - **the request completes and every run is observed** is the front door's `◇⊤ ∧ □(inRelation "run")` at the request
   (`completes_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

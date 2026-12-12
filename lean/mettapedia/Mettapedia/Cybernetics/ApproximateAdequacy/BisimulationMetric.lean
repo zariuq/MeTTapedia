@@ -1,9 +1,11 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
-import Mathlib.Topology.MetricSpace.Bounded
-import Mathlib.Topology.MetricSpace.ProperSpace
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Order.Filter.AtTopBot.Finite
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.CouplingBound
+public import Mathlib.Topology.MetricSpace.Bounded
+public import Mathlib.Topology.MetricSpace.ProperSpace
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Order.Filter.AtTopBot.Finite
 
 /-!
 # The bisimulation metric of finite labelled Markov chains
@@ -46,6 +48,9 @@ V. Gupta, R. Jagadeesan and P. Panangaden), on finite chains over `ℝ`.
 `Classical.choice` enters through `ℝ`, the compactness argument, and Mathlib's
 finite-sum lemmas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

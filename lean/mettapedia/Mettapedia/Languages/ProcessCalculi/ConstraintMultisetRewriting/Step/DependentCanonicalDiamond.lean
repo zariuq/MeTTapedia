@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
 
 /-!
 # The canonical helper diamond from both admitted orders
@@ -8,6 +10,8 @@ block exchange. Retaining that conclusion exposes the provenance map needed
 by execution coherence. No additional no-query or query-blindness condition
 is imposed: both actual orders are the premises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

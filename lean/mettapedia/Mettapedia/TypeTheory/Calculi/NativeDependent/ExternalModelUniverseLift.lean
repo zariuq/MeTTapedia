@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
-import Mettapedia.TypeTheory.ContextualTelescopeUniverseLift
-import Mettapedia.TypeTheory.ContextualSumUniverseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
+public import Mettapedia.TypeTheory.ContextualTelescopeUniverseLift
+public import Mettapedia.TypeTheory.ContextualSumUniverseLift
 
 /-!
 # Primitive model data on lifted contextual carriers
@@ -10,6 +12,9 @@ supplied sections are lifted along with the actual local product and sum
 operations. The change of carrier sizes assumes no internal universe type.
 Declaration realization and generated interpretation are proved separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

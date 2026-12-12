@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyFrontier
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyFrontier
 
 /-!
 # Selected held bodies restore the predicate delimiter before the result guard
@@ -12,6 +14,9 @@ typed guard. No body success or body-result service is assumed.
 This realizes the selected scheduling component, not the native C driver or
 its explicit execution escape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

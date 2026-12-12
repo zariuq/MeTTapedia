@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
+module
+
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
 
 /-!
 # CertificateGSLT authority for rich OSLF native judgments
@@ -15,6 +17,9 @@ an encoding into a validated CertificateGSLT calculus and proves that derivation
 of the encoding imply the generated OSLF meaning.  Closed, open, and
 native-lowered checking then reuse the single CertificateGSLT authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
 

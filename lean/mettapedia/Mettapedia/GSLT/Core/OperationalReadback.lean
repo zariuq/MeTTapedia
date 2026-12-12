@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.GSLT.Core.IndexedCommandBlocks
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.GSLT.Core.IndexedCommandBlocks
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Reading arbitrary implementation prefixes back to source executions
@@ -18,6 +20,9 @@ observations in both directions. They do not, by themselves, observe infinite
 administration, contextual equivalence, or occurrence identities erased from
 proposition-valued steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

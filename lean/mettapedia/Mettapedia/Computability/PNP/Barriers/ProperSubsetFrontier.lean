@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.TwoBarrierFrontier
+module
+
+public import Mettapedia.Computability.PNP.Barriers.TwoBarrierFrontier
 
 /-!
 # PNP proper-subset barrier frontier
@@ -8,6 +10,8 @@ frontiers.  The current strict-subset candidates all fail the global PNP
 promotion gate, so a future replacement route must represent all three
 barrier layers before it is tested as a global route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

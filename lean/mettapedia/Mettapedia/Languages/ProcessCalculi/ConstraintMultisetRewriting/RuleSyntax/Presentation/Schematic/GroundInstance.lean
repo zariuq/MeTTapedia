@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Matching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Matching
 
 /-!
 # The ground presentation is the instance of the presentation with unknowns at ground rules
@@ -18,6 +20,9 @@ A ground rule over rows (`Rule Rows`, the rules of `Presentation.present`) is a 
 So the theorems of the ground presentation (`Presentation.generated_possibility_iff` and the rest) are unchanged,
 and on ground programs they are statements about the same step as the theorems here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

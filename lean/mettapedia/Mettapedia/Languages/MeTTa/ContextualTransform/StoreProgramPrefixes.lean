@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.ConcreteStorePrograms
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
 
 /-!
 # Resumable store interpretations and explicit accounts
@@ -13,6 +15,9 @@ The cursor's fuel counts protocol inspections; its tariff counts declared
 operation charges. Neither is silently identified with native instruction
 counts, memory usage, wall time, or CeTTa's current fuel instrumentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

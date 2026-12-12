@@ -49,9 +49,13 @@ declares, so the compiled size is a function of the declared arities rather than
 of anything discovered at compile time. `leafCount_node` is that dependence made
 explicit.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RuleSkeleton
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Admissibility
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.JSONValueLanguageDefWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.JSONValueLanguageDefWire
+
+
+@[expose] public section
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with

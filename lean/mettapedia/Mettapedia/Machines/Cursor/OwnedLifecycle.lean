@@ -1,11 +1,16 @@
-import Mettapedia.Machines.CMemory.ExecutableStorage
-import Mettapedia.Machines.ReadyQueue
-import Mettapedia.Machines.Cursor.Fold
-import Mettapedia.Machines.Cursor.SequenceCost
-import Mettapedia.GSLT.Contracts.RunAccounts
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.Algebra.OccurrenceIdentity
-import Mettapedia.Machines.Cursor.TailSummary
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Machines.CMemory.ExecutableStorage
+import all Batteries.Data.Except
+public import Mettapedia.Machines.CMemory.ExecutableStorage
+public import Mettapedia.Machines.ReadyQueue
+public import Mettapedia.Machines.Cursor.Fold
+public import Mettapedia.Machines.Cursor.SequenceCost
+public import Mettapedia.CategoryTheory.PathAccounts
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.Algebra.OccurrenceIdentity
+public import Mettapedia.Machines.Cursor.TailSummary
 
 /-!
 # Publication and cancellation of owned answer cursors
@@ -30,6 +35,8 @@ once. An untaken address is collected only when no surviving root reaches it.
 Releasing one selected owner retains a sibling graph. Operational roots stay
 distinct from observer roots, and a semantic reference may still retain storage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1395,7 +1402,7 @@ theorem release_preserves_payload_parent_and_provider :
       (releaseIssued source { Controls.first with parent := 999 }).1.map (fun pair => pair.2.parent) =
         some 999 := by decide
 
-private def twoReleases (registry : Registry Nat Nat) (first second : Handle Nat Nat) :
+def twoReleases (registry : Registry Nat Nat) (first second : Handle Nat Nat) :
     Option (Registry Nat Nat × Nat) :=
   let before := releaseIssued registry first
   before.1.bind fun intermediate =>
@@ -2477,7 +2484,9 @@ variable {Token Context : Type}
 
 inductive Status where
   | pending | complete | atomic
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.OwnedLifecycle.RetainedRetirement.Status
 
 /-- The optional key cursor has four owned allocation fields. Its source Atom fields
 are borrowed; they are not part of this inventory. -/
@@ -2702,7 +2711,9 @@ inductive Event (Token : Type) where
   | slot (frame ordinal : Nat) (key : Option Token)
   | frame (identity : Nat) (fields : List Token)
   | header (fields : List Token)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.OwnedLifecycle.RetainedRetirement.Event
 
 def Drain.event (state : Drain Token Context) : Option (Event Token) :=
   match state.frames with
@@ -2990,7 +3001,9 @@ def Execution.step (callback : Callback Work) (allowAtomic : Bool)
 After storage release the boundary is inert; no producer is resumed. -/
 inductive AnswerAdmission where
   | available | interrupted | handoff
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.OwnedLifecycle.RetainedRetirement.AnswerAdmission
 
 def Execution.answerAdmission (state : Execution Owner Work Loan Context) : AnswerAdmission :=
   if state.owner.isNone then .handoff else if state.retiring then .interrupted else .available
@@ -3568,7 +3581,7 @@ def Execution.serviceAccount (callback : Callback Work) :
     letI := Execution.stepGraph (Owner := Owner) (Loan := Loan) (Context := Context) callback
     RunAccount (Paths (Execution Owner Work Loan Context)) (Multiplicative Nat) := by
   letI := Execution.stepGraph (Owner := Owner) (Loan := Loan) (Context := Context) callback
-  exact Mettapedia.GSLT.Contracts.Accounts.pathAccount
+  exact Mettapedia.CategoryTheory.PathAccounts.pathAccount
     (fun {before} {_after} edge => Multiplicative.ofAdd (before.step callback edge.1).used)
 
 /-- Every actual cursor prefix yields a typed path of this same transition
@@ -3599,12 +3612,12 @@ theorem Execution.actual_path_account (callback : Callback Work) (permission : B
           let edge : state ⟶ (state.step callback permission).next := ⟨permission, ⟨rfl⟩⟩
           have head : (Execution.serviceAccount callback).of edge.toPath =
               Multiplicative.ofAdd (state.step callback permission).used := by
-            change (Mettapedia.GSLT.Contracts.Accounts.pathAccount
+            change (Mettapedia.CategoryTheory.PathAccounts.pathAccount
               (fun {before : Execution Owner Work Loan Context} {_after} (edge : before ⟶ _after) =>
                 Multiplicative.ofAdd (before.step callback edge.1).used)).of
                 ((Quiver.Path.nil : Quiver.Path state state).cons edge) = _
-            rw [Mettapedia.GSLT.Contracts.Accounts.pathAccount_cons,
-              Mettapedia.GSLT.Contracts.Accounts.pathAccount_nil]
+            rw [Mettapedia.CategoryTheory.PathAccounts.pathAccount_cons,
+              Mettapedia.CategoryTheory.PathAccounts.pathAccount_nil]
             simp only [one_mul]
             rfl
           refine ⟨edge.toPath.comp path, ?_⟩
@@ -4152,7 +4165,9 @@ inductive Event (Token : Type) where
   | cleanupPoll
   | returnCopy (ticket : Token)
   | decision (ticket : Token)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.OwnedLifecycle.RetainedRetirement.TaskHost.Event
 
 /-- The callback-completion order is service settlement before its request
 account. This word is a semantic observation, not a required runtime log. -/
@@ -4293,7 +4308,7 @@ theorem Task.split (callback : Callback Work) (permission : Bool)
       resume (Task.provider callback) (Execution.client permission) (Task.charge callback) later
         (state.run callback permission first) := advance_add _ _ _ first later (state.packet callback permission)
 
-private def stateOf (machine : Provider protocol) (permission : Bool) :
+def stateOf (machine : Provider protocol) (permission : Bool) :
     Outcome machine (Execution.client permission) () → machine.State () ()
   | .paused ⟨(), _, state⟩ => state
   | .done ⟨(), _, state⟩ => state
@@ -4316,7 +4331,7 @@ private theorem client_stopped (permission : Bool) (status : Status) :
   funext impossible
   cases impossible
 
-private def followingControl (status : Status) : Option Status :=
+def followingControl (status : Status) : Option Status :=
   if status = .pending then none else some status
 
 private theorem advance_poll (machine : Provider protocol) (charge : Charge machine)
@@ -5193,7 +5208,7 @@ def Task.actionAccount (callback : Callback Work) :
     letI := Task.stepGraph (Token := Token) (Loan := Loan) (Context := Context) (Capture := Capture) callback
     RunAccount (Paths (Task Token Work Loan Context Capture)) (FreeMonoid (Event Token)) := by
   letI := Task.stepGraph (Token := Token) (Loan := Loan) (Context := Context) (Capture := Capture) callback
-  exact Mettapedia.GSLT.Contracts.Accounts.pathAccount
+  exact Mettapedia.CategoryTheory.PathAccounts.pathAccount
     (fun {before} {_after} edge => FreeMonoid.ofList (before.events callback edge.1))
 
 def Task.pricedAccount (callback : Callback Work) (price : Event Token → Nat) :
@@ -5243,12 +5258,12 @@ theorem Task.actual_path_account (callback : Callback Work) (permission : Bool)
           let edge : state ⟶ (state.step callback permission).next := ⟨permission, ⟨rfl⟩⟩
           have head : (Task.pricedAccount callback Event.units).of edge.toPath =
               Multiplicative.ofAdd (state.step callback permission).used := by
-            change Event.priceHom Event.units ((Mettapedia.GSLT.Contracts.Accounts.pathAccount
+            change Event.priceHom Event.units ((Mettapedia.CategoryTheory.PathAccounts.pathAccount
               (fun {before : Task Token Work Loan Context Capture} {_after} (edge : before ⟶ _after) =>
                 FreeMonoid.ofList (before.events callback edge.1))).of
                   ((Quiver.Path.nil : Quiver.Path state state).cons edge)) = _
-            rw [Mettapedia.GSLT.Contracts.Accounts.pathAccount_cons,
-              Mettapedia.GSLT.Contracts.Accounts.pathAccount_nil]
+            rw [Mettapedia.CategoryTheory.PathAccounts.pathAccount_cons,
+              Mettapedia.CategoryTheory.PathAccounts.pathAccount_nil]
             simp only [one_mul]
             exact congrArg Multiplicative.ofAdd
               ((Event.price_word Event.units (state.events callback permission)).trans
@@ -5271,7 +5286,7 @@ def Host.actionAccount (callback : Callback Work) (observe : Execution Token Wor
     letI := Host.stepGraph (Output := Output) callback observe copyTail decisionTail releaseDecision
     RunAccount (Paths (Host Token Work Loan Context Capture Residual Snapshot Output HostService)) (FreeMonoid (Event Token)) := by
   letI := Host.stepGraph (Output := Output) callback observe copyTail decisionTail releaseDecision
-  exact Mettapedia.GSLT.Contracts.Accounts.pathAccount
+  exact Mettapedia.CategoryTheory.PathAccounts.pathAccount
     (fun {before} {_after} edge => FreeMonoid.ofList (before.events callback releaseDecision edge.1))
 
 def Host.pricedAccount (callback : Callback Work) (observe : Execution Token Work Loan Context → Snapshot)
@@ -5309,12 +5324,12 @@ theorem Host.actual_path_account (callback : Callback Work) (observe : Execution
             ⟨permission, ⟨rfl⟩⟩
           have head : (Host.pricedAccount callback observe copyTail decisionTail releaseDecision Event.units).of edge.toPath =
               Multiplicative.ofAdd (state.step callback observe copyTail decisionTail releaseDecision permission).used := by
-            change Event.priceHom Event.units ((Mettapedia.GSLT.Contracts.Accounts.pathAccount
+            change Event.priceHom Event.units ((Mettapedia.CategoryTheory.PathAccounts.pathAccount
               (fun {before : Host Token Work Loan Context Capture Residual Snapshot Output HostService} {_after}
                 (edge : before ⟶ _after) => FreeMonoid.ofList (before.events callback releaseDecision edge.1))).of
                   ((Quiver.Path.nil : Quiver.Path state state).cons edge)) = _
-            rw [Mettapedia.GSLT.Contracts.Accounts.pathAccount_cons,
-              Mettapedia.GSLT.Contracts.Accounts.pathAccount_nil]
+            rw [Mettapedia.CategoryTheory.PathAccounts.pathAccount_cons,
+              Mettapedia.CategoryTheory.PathAccounts.pathAccount_nil]
             simp only [one_mul]
             exact congrArg Multiplicative.ofAdd
               ((Event.price_word Event.units (state.events callback releaseDecision permission)).trans

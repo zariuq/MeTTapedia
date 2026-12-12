@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.GSLT.Data
-import Mettapedia.Languages.Chaitin.EvaluationLaws
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.Data
+public import Mettapedia.Languages.Chaitin.EvaluationLaws
 
 /-!
 # Explicit continuations of the effect-free historical evaluator
@@ -9,6 +11,8 @@ Dynamic environments and pending argument values are retained literally.
 Quotation does not evaluate its operand; `eval` reinstalls the clean environment.
 The effectful reader, output and sandbox operations are outside this carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

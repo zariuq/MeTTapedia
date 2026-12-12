@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
-import Mettapedia.Languages.Megalodon.CheckedTermReconstruction
-import Mettapedia.Languages.Megalodon.MathdataTypeFormation
-import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
+public import Mettapedia.Languages.Megalodon.CheckedTermReconstruction
+public import Mettapedia.Languages.Megalodon.MathdataTypeFormation
+public import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
+
+@[expose] public section
 
 /-!
 # Checked definitions and native delta interpretation
@@ -366,3 +370,5 @@ theorem deltaInterpretation_mono (checked : CheckedPlainDefinitions environment)
 #print axioms deltaInterpretation_mono
 
 end Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+
+end

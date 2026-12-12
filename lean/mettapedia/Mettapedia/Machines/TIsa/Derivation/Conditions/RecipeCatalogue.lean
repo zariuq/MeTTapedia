@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.RegionObservationRecipes
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableRecipeExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRecipeExamples
-import Mettapedia.Machines.TIsa.Derivation.Conditions.IndexedRecipeExamples
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionObservationRecipes
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableRecipeExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRecipeExamples
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.IndexedRecipeExamples
 
 /-!
 # The condition-segment catalogue
@@ -11,6 +13,8 @@ the current read view can join the register, indexed and specialized
 routes there. The data observers are offered at their own boundary;
 their first-answer licence never becomes a whole-machine drain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

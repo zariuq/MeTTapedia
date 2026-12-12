@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightOccurrenceReplay
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightOccurrenceReplay
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
 
 /-! # The registered semantics of occurrence-gated HOL instructions
 
@@ -10,6 +12,9 @@ kernel accepts the proposed step. This relates the Lean control interface to
 registered semantics; byte decoding and the implementation of a foreign HOL
 primitive remain at the implementation boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightOccurrenceHistory

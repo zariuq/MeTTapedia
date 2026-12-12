@@ -1,11 +1,13 @@
-import Mettapedia.Logic.Arithmetic.PresburgerBubble
-import Mettapedia.Logic.Arithmetic.PresburgerHenkin
-import Mettapedia.Logic.Arithmetic.BuchiAutomaton
-import Mettapedia.Logic.Arithmetic.ExS1S
-import Mettapedia.Logic.Arithmetic.BuchiRecurrence
-import Mettapedia.Logic.Arithmetic.FourierMotzkin
-import Mettapedia.Logic.Arithmetic.RabinTree
-import Mettapedia.Logic.Arithmetic.ReachCertificate
+module
+
+public import Mettapedia.Logic.Arithmetic.PresburgerBubble
+public import Mettapedia.Logic.Arithmetic.PresburgerHenkin
+public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+public import Mettapedia.Logic.Arithmetic.ExS1S
+public import Mettapedia.Logic.Arithmetic.BuchiRecurrence
+public import Mettapedia.Logic.Arithmetic.FourierMotzkin
+public import Mettapedia.Logic.Arithmetic.RabinTree
+public import Mettapedia.Logic.Arithmetic.ReachCertificate
 
 /-!
 # Arithmetic
@@ -55,3 +57,5 @@ there as open goals.
 natural-number ranking for inevitability. Liveness of an ω-word is a checked
 lasso of a Büchi automaton, named there and proved in `BuchiAutomaton`.
 -/
+
+@[expose] public section

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceControls
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceControls
+public import Mathlib.Tactic.NormNum
 
 /-!+# Genuine sorted source bounds, complete RPO recovery and nonfullness
 
@@ -11,6 +13,8 @@ ask/get context reaches a source-empty sort and has no source preimage.
 Its positive hereditary count separates it from source bounds. Thus the
 universal comparison does not rely on an ambient fullness claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

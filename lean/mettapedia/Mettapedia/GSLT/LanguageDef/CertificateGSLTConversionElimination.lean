@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
 
 /-!
 # Conversion elimination as a definition morphism
@@ -39,6 +41,9 @@ work — the first such demand that does not come from a fixture built to
 motivate it.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.ConversionElimination
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -50,35 +55,35 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 Two proofs of one proposition, a family over them, a value, and the cast
 constructor the intensional side needs. -/
 
-private def tmType : TypeDecl := TypeDecl.plain "Tm"
+def tmType : TypeDecl := TypeDecl.plain "Tm"
 
-private def constructor0 (label : String) : GrammarRule :=
+def constructor0 (label : String) : GrammarRule :=
   { label := label, category := "Tm", params := [], syntaxPattern := [] }
 
-private def constructor1 (label : String) : GrammarRule :=
+def constructor1 (label : String) : GrammarRule :=
   { label := label, category := "Tm"
     params := [.simple "arg" (.base "Tm")], syntaxPattern := [] }
 
-private def proofOne : Pattern := .apply "ce-pf-one" []
-private def proofTwo : Pattern := .apply "ce-pf-two" []
-private def theValue : Pattern := .apply "ce-val" []
-private def family (argument : Pattern) : Pattern := .apply "ce-fam" [argument]
-private def castTerm (argument : Pattern) : Pattern := .apply "ce-cast" [argument]
+def proofOne : Pattern := .apply "ce-pf-one" []
+def proofTwo : Pattern := .apply "ce-pf-two" []
+def theValue : Pattern := .apply "ce-val" []
+def family (argument : Pattern) : Pattern := .apply "ce-fam" [argument]
+def castTerm (argument : Pattern) : Pattern := .apply "ce-cast" [argument]
 
-private def typed (term type : Pattern) : Pattern := .apply "Typed" [term, type]
-private def eqT (left right : Pattern) : Pattern := .apply "EqT" [left, right]
+def typed (term type : Pattern) : Pattern := .apply "Typed" [term, type]
+def eqT (left right : Pattern) : Pattern := .apply "EqT" [left, right]
 
-private def sharedTerms : List GrammarRule :=
+def sharedTerms : List GrammarRule :=
   [constructor0 "ce-pf-one", constructor0 "ce-pf-two", constructor0 "ce-val",
     constructor1 "ce-fam", constructor1 "ce-cast"]
 
-private def sharedJudgments : List JudgmentDecl :=
+def sharedJudgments : List JudgmentDecl :=
   [{ head := "Typed", arity := 2 }, { head := "EqT", arity := 2 }]
 
 /-! ## The two definitions -/
 
 /-- The value inhabits the family at the first proof.  Shared. -/
-private def axValue : RuleSchema :=
+def axValue : RuleSchema :=
   { id := ⟨"ce-ax-value"⟩
     metavariables := []
     premises := []
@@ -86,14 +91,14 @@ private def axValue : RuleSchema :=
 
 /-- **Extensional side.**  Proof irrelevance is silent: the same term
 changes type with no evidence recorded. -/
-private def irrelevanceSilent : RuleSchema :=
+def irrelevanceSilent : RuleSchema :=
   { id := ⟨"ce-irrel-silent"⟩
     metavariables := []
     premises := [typed theValue (family proofOne)]
     conclusion := typed theValue (family proofTwo) }
 
 /-- **Intensional side.**  The same fact, but as an equality judgment. -/
-private def irrelevanceEvidence : RuleSchema :=
+def irrelevanceEvidence : RuleSchema :=
   { id := ⟨"ce-irrel-evidence"⟩
     metavariables := []
     premises := []
@@ -101,40 +106,40 @@ private def irrelevanceEvidence : RuleSchema :=
 
 /-- **Intensional side.**  Transport along recorded equality, which changes
 the term. -/
-private def castRule : RuleSchema :=
+def castRule : RuleSchema :=
   { id := ⟨"ce-cast"⟩
     metavariables := [("ceTerm", 0), ("ceFrom", 0), ("ceTo", 0)]
     premises := [typed (.fvar "ceTerm") (.fvar "ceFrom"),
       eqT (.fvar "ceFrom") (.fvar "ceTo")]
     conclusion := typed (castTerm (.fvar "ceTerm")) (.fvar "ceTo") }
 
-private def extensionalLanguage : LanguageDef :=
+def extensionalLanguage : LanguageDef :=
   { name := "conversion-elimination-extensional"
     types := [tmType]
     terms := sharedTerms
     equations := []
     rewrites := [] }
 
-private def extensionalCalculus :
+def extensionalCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := sharedJudgments
     rules := [axValue, irrelevanceSilent] }
 
-private def intensionalLanguage : LanguageDef :=
+def intensionalLanguage : LanguageDef :=
   { name := "conversion-elimination-intensional"
     types := [tmType]
     terms := sharedTerms
     equations := []
     rewrites := [] }
 
-private def intensionalCalculus :
+def intensionalCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := sharedJudgments
     rules := [axValue, irrelevanceEvidence, castRule] }
 
-private def extensional : CalculusLanguageDef :=
+def extensional : CalculusLanguageDef :=
   CalculusLanguageDef.extend extensionalLanguage extensionalCalculus
-private def intensional : CalculusLanguageDef :=
+def intensional : CalculusLanguageDef :=
   CalculusLanguageDef.extend intensionalLanguage intensionalCalculus
 
 private theorem extensional_validate :

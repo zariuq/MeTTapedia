@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexLiteralTable
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexLiteralTable
+
+@[expose] public section
 
 /-!
 # Source-ordinal literal selection preserves the admitted Pike observation
@@ -218,3 +222,5 @@ theorem pike_observation_eq {State Value : Type} [DecidableEq State] [Fintype St
   cases trieSelect full input initial (extract plan) <;> rfl
 
 end Mettapedia.GSLT.LanguageDef.RegexLiteralOrdinal
+
+end

@@ -1,7 +1,9 @@
-import Mathlib.Order.Lattice
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Bool.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Order.Lattice
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Bool.Basic
+public import Mathlib.Tactic
 
 /-!
 # A floating-label machine with labeled stores
@@ -24,6 +26,8 @@ retain that dependency when lowering into this core. The raw register is not
 an unconditional public return value: publication uses a checked output or
 `visibleRegister`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.InformationFlow.FloatingLabel
 

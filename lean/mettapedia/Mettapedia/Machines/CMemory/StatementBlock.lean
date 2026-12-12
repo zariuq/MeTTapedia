@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
-import Mettapedia.Machines.CMemory.ReadBlock
-import Mettapedia.Machines.CMemory.Array
-import Mettapedia.Machines.CMemory.ScalarBytes
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalBlock
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+public import Mettapedia.Machines.CMemory.ReadBlock
+public import Mettapedia.Machines.CMemory.Array
+public import Mettapedia.Machines.CMemory.ScalarBytes
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalBlock
 
 /-!
 # Scoped physical blocks with an assignment service
@@ -17,6 +19,9 @@ Named expression/effect and automatic-storage providers reuse this flow.
 Their contracts must justify calls and the lifetime of temporary arrays.
 The default outer counted operation retains the existing read-only profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

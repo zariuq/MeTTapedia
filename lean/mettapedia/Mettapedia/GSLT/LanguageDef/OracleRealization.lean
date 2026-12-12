@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OracleExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.OracleExtension
 
 /-!
 # Specified oracle realizations
@@ -21,6 +23,8 @@ outside the meaning does not meet it.
 agrees with its model is a separate dependency; a theorem about the running
 code must carry it as an explicit hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

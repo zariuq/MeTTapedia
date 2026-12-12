@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseFromChildren
-import Mettapedia.Logic.HOL.CurriedFieldPrograms
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseFromChildren
+public import Mettapedia.Logic.HOL.CurriedFieldPrograms
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseFromChildren
+import all Mettapedia.Logic.HOL.CurriedFieldPrograms
+import all Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # A computed constructor at the original five source fields
@@ -133,3 +165,5 @@ theorem rootIndex_free (length : Term Const Γ N) (before tag : Term Const Γ E)
 #print axioms resultIndex_free
 #print axioms rootIndex_free
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorProgram
+
+end

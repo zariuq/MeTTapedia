@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSupport
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionBoolZ
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSurjectivity
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionRouteWrappers
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionCore
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSupport
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionBoolZ
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSurjectivity
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionRouteWrappers
 
 /-!
 # P vs NP crux: raw `(a, b)` invariance blocks exact-surface surjectivity

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseApart
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseApart
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastFamily
 
 /-!
 # The refutation of a type that holds a universe against a type of a universe that does not hold it
@@ -23,6 +25,9 @@ refutation when the other side holds an unknown of a larger universe: the store 
 `Y : U1` is solvable. The rule reads the side that is checked, and asks the other side for a universe at a rigid
 position, which no instantiation changes. The control is in `ContextualDependentSweepWitnessesSort`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

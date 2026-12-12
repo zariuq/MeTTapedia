@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
 
 /-!
 # Physical normal-handoff capture frame
@@ -7,6 +9,9 @@ Expression-head separation transports opaque compiler-owned rows through the
 complete physical compressed-assertion launch without inspecting their
 payloads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingUniqueness
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCompilationFlow
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingUniqueness
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCompilationFlow
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
 
 /-! The existing binding inference accepts every successfully compiled
 positive clause. Declaration coverage follows from pool bounds and source
 range restriction, rather than from an assumed admission result. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

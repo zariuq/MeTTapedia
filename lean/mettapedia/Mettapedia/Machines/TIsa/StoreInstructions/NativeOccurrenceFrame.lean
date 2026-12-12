@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
 
 /-!
 # The occurrence snapshot survives premise writes
@@ -9,6 +11,9 @@ private write. A subsequent MATCH therefore uses the
 same occurrence snapshot, without requiring an independent
 copy or another initialization of the occurrence banks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

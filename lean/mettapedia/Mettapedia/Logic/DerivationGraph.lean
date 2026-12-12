@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Derivation
-import Init.Data.Array.Lemmas
+module
+
+public import Mettapedia.Logic.Derivation
+public import Init.Data.Array.Lemmas
 
 /-!
 # Shared finite derivation graphs
@@ -14,6 +16,8 @@ It applies to any finite graph and does not depend on exported theorem names.
 Checked judgments can also be constructed by local inference, without any
 source cursor, backend or retained navigation state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -696,9 +700,15 @@ namespace CheckedJudgment
 /-- Logical introduction from a derivation already checked by Lean's kernel.
 This consumes proof evidence, not an unchecked judgment-shaped datum. Native
 capability construction remains a separate implementation obligation. -/
-def ofDerivation (judgment : J) (derivation : Derives rules judgment) :
+@[no_expose] def ofDerivation (judgment : J) (derivation : Derives rules judgment) :
     CheckedJudgment rules :=
   ⟨judgment, derivation⟩
+
+/-- Observe the judgment without opening the checked-token constructor. -/
+@[simp] theorem judgment_ofDerivation (judgment : J) (derivation : Derives rules judgment) :
+    (ofDerivation judgment derivation).judgment = judgment := by
+  unfold ofDerivation
+  rfl
 
 /-- LCF construction checks the actual premises before publishing a conclusion.
 The rule system is fixed by the premise and result types. -/
@@ -706,10 +716,10 @@ def infer (interface : RuleWitness.{u, v} rules) (witness : interface.W)
     (premises : List (CheckedJudgment rules)) (conclusion : J) :
     Option (CheckedJudgment rules) :=
   if accepted : interface.isInstance witness (premises.map judgment) conclusion = true then
-    some ⟨conclusion, .node _ _ (interface.sound _ _ _ accepted) (by
+    some (ofDerivation conclusion (.node _ _ (interface.sound _ _ _ accepted) (by
       intro premise member
       obtain ⟨checked, _present, same⟩ := List.mem_map.mp member
-      exact same ▸ checked.valid)⟩
+      exact same ▸ checked.valid)))
   else none
 
 theorem infer_isSome_iff (interface : RuleWitness.{u, v} rules) (witness : interface.W)
@@ -729,7 +739,7 @@ def mint (interface : RuleWitness.{u, v} rules)
   | some cache =>
       match found : cache[root]? with
       | none => none
-      | some claim => some ⟨claim, root_sound interface replayed found⟩
+      | some claim => some (ofDerivation claim (root_sound interface replayed found))
 
 theorem mint_iff (interface : RuleWitness.{u, v} rules)
     (nodes : List (Node J interface.W Origin)) (root : Nat) (claim : J) :

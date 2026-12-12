@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.GSLT.LanguageDef.MappedPresentationMorphism
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.GSLT.LanguageDef.MappedPresentationMorphism
 
 /-!
 # Complete collection metadata and equation transport
@@ -17,6 +19,9 @@ The negative incomplete image distinguishes a bag from a constant under all
 contextual equations and admits no structural map with that symbol action.
 Constructor injectivity alone cannot repair incomplete metadata.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

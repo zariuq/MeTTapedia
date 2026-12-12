@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationRefinement
 
 /-!
 # Typed phases transport positional obligations on the existing host
@@ -11,6 +13,9 @@ these laws separately; no source or native execution equality is assumed.
 
 Row capture is separate: compound data requires a real callable-head test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

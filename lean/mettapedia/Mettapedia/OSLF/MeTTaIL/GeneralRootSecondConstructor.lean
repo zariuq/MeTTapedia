@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstConstructor
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstConstructor
 
 /-! The second argument's declared constructor is preserved by an actual
 root firing. This distinguishes continuation forms independently of rule order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

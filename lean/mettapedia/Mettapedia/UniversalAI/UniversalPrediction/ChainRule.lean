@@ -1,5 +1,7 @@
-import Mathlib.Tactic.Ring
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
+module
+
+public import Mathlib.Tactic.Ring
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
 
 /-!
 # Finite-horizon chain rule for prefix relative entropy (Hutter 2005, Chapter 3)
@@ -15,6 +17,8 @@ We work with `μ : PrefixMeasure` (a genuine probability measure on cylinders) a
 `ξ : Semimeasure`. The chain rule is stated under a dominance hypothesis `Dominates ξ μ c`
 with `c > 0`, which ensures the relevant log terms are well-behaved on the `μ`-support.
 -/
+
+@[expose] public section
 
 noncomputable section
 

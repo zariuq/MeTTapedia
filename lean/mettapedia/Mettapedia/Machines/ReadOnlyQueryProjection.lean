@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Projection of adaptive query observations
@@ -8,6 +10,8 @@ preserves their order and multiplicity, including the visits whose
 answers are empty. Dependent sequencing, traversal, and left folds
 preserve this observation law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

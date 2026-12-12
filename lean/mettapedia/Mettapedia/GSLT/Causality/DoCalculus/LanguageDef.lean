@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
 
 /-!
 # The do-calculus as a contextual calculus
@@ -31,6 +33,9 @@ This definition authors inference rules and no rewrite rules. The generic
 step-future modality reads the rewrite relation, so it does not see these
 rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -162,53 +167,53 @@ def signature : CalculusLanguageDef where
 
 /-! ## Patterns -/
 
-private def gamma : ContextSchema := .hole "Gamma"
+def gamma : ContextSchema := .hole "Gamma"
 
-private def delta : ContextSchema := .hole "Delta"
+def delta : ContextSchema := .hole "Delta"
 
-private def ruleIdOf (name : String) : RuleId := ⟨name⟩
+def ruleIdOf (name : String) : RuleId := ⟨name⟩
 
-private def svar (name : String) : Pattern := .fvar name
+def svar (name : String) : Pattern := .fvar name
 
-private def unionPat (left right : Pattern) : Pattern :=
+def unionPat (left right : Pattern) : Pattern :=
   .apply unionSetTerm.label [left, right]
 
-private def queryPat (outcome intervention conditioning : Pattern) : Pattern :=
+def queryPat (outcome intervention conditioning : Pattern) : Pattern :=
   .apply queryTerm.label [outcome, intervention, conditioning]
 
-private def obsPat (outcome conditioning : Pattern) : Pattern :=
+def obsPat (outcome conditioning : Pattern) : Pattern :=
   .apply obsTerm.label [outcome, conditioning]
 
-private def sumPat (bound body : Pattern) : Pattern :=
+def sumPat (bound body : Pattern) : Pattern :=
   .apply sumTerm.label [bound, body]
 
-private def prodPat (left right : Pattern) : Pattern :=
+def prodPat (left right : Pattern) : Pattern :=
   .apply prodTerm.label [left, right]
 
-private def ratioPat (numerator denominator : Pattern) : Pattern :=
+def ratioPat (numerator denominator : Pattern) : Pattern :=
   .apply ratioTerm.label [numerator, denominator]
 
-private def deleteIncomingPat (target : Pattern) : Pattern :=
+def deleteIncomingPat (target : Pattern) : Pattern :=
   .apply deleteIncomingTerm.label [target]
 
-private def deleteBothPat (incoming outgoing : Pattern) : Pattern :=
+def deleteBothPat (incoming outgoing : Pattern) : Pattern :=
   .apply deleteBothTerm.label [incoming, outgoing]
 
-private def deleteRule3Pat (incoming target witness : Pattern) : Pattern :=
+def deleteRule3Pat (incoming target witness : Pattern) : Pattern :=
   .apply deleteRule3Term.label [incoming, target, witness]
 
-private def dsepPat (left right conditioning graph : Pattern) : Pattern :=
+def dsepPat (left right conditioning graph : Pattern) : Pattern :=
   .apply dsepTerm.label [left, right, conditioning, graph]
 
-private def eqPat (left right : Pattern) : Pattern :=
+def eqPat (left right : Pattern) : Pattern :=
   .apply eqTerm.label [left, right]
 
-private def ambient (claim : Pattern) : Sequent where
+def ambient (claim : Pattern) : Sequent where
   variableContext := gamma
   relationContext := delta
   conclusion := claim
 
-private def ambientVars : List (String × Nat) := [("Gamma", 0), ("Delta", 0)]
+def ambientVars : List (String × Nat) := [("Gamma", 0), ("Delta", 0)]
 
 def rule1Id : String := "$do:rule1"
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.TreeMessageObstruction
+module
+
+public import Mettapedia.Computability.PNP.TreeMessageObstruction
 
 /-!
 # Regression checks for tree-message interpreter obstructions
@@ -8,6 +10,8 @@ message/state space may be decoded from a code and then interpreted as a depth
 tree, but exact coverage of all tree semantics still forces the state space to
 be as large as the full local-rule class.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.TreeMessageObstructionRegression
 

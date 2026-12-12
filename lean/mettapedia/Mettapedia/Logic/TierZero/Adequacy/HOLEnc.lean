@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLPres
-import Mettapedia.Languages.HOLLight.DefinitionAdapters
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLPres
+public import Mettapedia.Languages.HOLLight.DefinitionAdapters
 
 /-!
 # Mettapedia's HOL Light terms as kernel terms
@@ -25,12 +27,15 @@ Example: `T = ((\p. p) = (\p. p))` at `bool` encodes to
 with `B = (hol:tyapp "bool")`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources

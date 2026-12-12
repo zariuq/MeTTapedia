@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingJudgments
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingJudgments
 
 /-!
 # Decoding and admitting the argument columns of a native MM0 step
@@ -7,6 +9,8 @@ Only a finite argument tuple is decoded. The check validates the object
 representation, sorting and support constraints; it never evaluates proof
 objects or asks whether a statement is derivable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

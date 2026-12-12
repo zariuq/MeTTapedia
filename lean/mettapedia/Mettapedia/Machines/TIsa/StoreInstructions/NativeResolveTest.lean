@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverResources
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedResolution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverResources
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedResolution
 
 /-!
 # Returning a native resolution TEST from a prepared problem
@@ -10,6 +12,9 @@ blocks. A solved result retains the physical trail that
 decodes to the principal substitution. Neither a malformed
 image nor exhausted workspace is a normal TEST result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

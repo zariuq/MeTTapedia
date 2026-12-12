@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.OpenEnded.ClosureSystems
-import Mathlib.Order.OrderIsoNat
-import Mathlib.Data.Set.Card
+module
+
+public import Mettapedia.GSLT.OpenEnded.ClosureSystems
+public import Mathlib.Order.OrderIsoNat
+public import Mathlib.Data.Set.Card
 
 /-!
 # Schedules for the least closure: chaotic iteration and depth-first search
@@ -49,6 +51,8 @@ depth-first search, with and without a depth bound, on propositional programs.
   (`bounded_dfs_selfLoop`), so iterative deepening never stops there; the empty
   Horn closure is the certificate of failure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

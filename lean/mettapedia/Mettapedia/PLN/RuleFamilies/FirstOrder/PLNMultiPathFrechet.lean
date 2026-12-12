@@ -1,14 +1,16 @@
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Probability.Independence.Basic
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.Independence.Basic
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
 /-!
 # Multi-path Frechet envelopes
@@ -22,6 +24,8 @@ uses the finite union Frechet envelope
 The confidence coordinate is kept orthogonal and routed through the existing
 ENNReal confidence-weight functions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
 

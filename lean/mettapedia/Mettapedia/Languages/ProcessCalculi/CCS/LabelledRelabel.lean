@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.LabelledBisimilarity
-import Mettapedia.OSLF.MeTTaIL.FreeNameMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.LabelledBisimilarity
+public import Mettapedia.OSLF.MeTTaIL.FreeNameMaps
 
 /-!
 # Relabelling CCS with recursion
@@ -17,6 +19,9 @@ process match each other's transitions, to the relabelled and the renamed target
 (`relabel_not_renaming`): `(a.0 | ~b.0)[c/a, c/b]` has no silent transition, since `a.0 | ~b.0` has none, while its
 renaming `c.0 | ~c.0` synchronizes. Relabelling does not distribute over parallel composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

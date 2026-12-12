@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleArgumentProgram
+module
+
+public import Mettapedia.Languages.HOLLight.RuleArgumentProgram
 
 /-!
 # Executable caller retaining the complete original rule instance
@@ -8,6 +10,9 @@ physical stacks. Its instruction table, initialization and transition agree
 with the retained machine whose copying and refusal costs are proved in
 `RuleArgumentRendering`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

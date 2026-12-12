@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangControllerSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeDemandEval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeMixedCapture
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangControllerSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeDemandEval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeMixedCapture
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangControllerSource
 
 /-! Actual actor network calls collect their declared numeric arguments
 and retain their raw message lists. Body proofs are composed at those values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

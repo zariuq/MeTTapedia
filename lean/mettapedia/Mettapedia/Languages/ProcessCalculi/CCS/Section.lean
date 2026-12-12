@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Surface
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
+module
 
+public import Mettapedia.Languages.ProcessCalculi.CCS.Surface
+import all Mettapedia.Languages.ProcessCalculi.CCS.Surface
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
+import all Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # The canonical section of CCS
 
@@ -13,6 +17,9 @@ The section is computed on the private handshake. Its two orders, and the handsh
 inaction added, all have the action-first handshake as representative. The empty sum is represented by inaction, and a
 restriction no component uses is dropped. Two inequivalent processes have different representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.UnfoldingProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingProgram
 
 /-! # Definition parameters and fresh images feed the authored substitution -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

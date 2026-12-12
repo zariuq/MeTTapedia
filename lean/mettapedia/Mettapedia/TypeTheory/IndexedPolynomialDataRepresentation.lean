@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialConstructorData
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialConstructorData
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
 
 /-!
 # Uniform constructor-data payloads for recursive-space interpretations
@@ -13,6 +15,8 @@ Result and child indices remain computed by the original description.
 These are semantic interpretations. Typed native expression reading, declaration
 formation certificates and executable adapters retain their own obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPolynomial.Description.DataRepresentation

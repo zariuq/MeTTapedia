@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat
 
 /-!
 # Module-format controls
@@ -8,6 +10,9 @@ reference normalization, dependency linking, qualification and mixed coGSLT
 composition. Opaque specifications intentionally include non-language values:
 module admission alone must not certify an export's language schema.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

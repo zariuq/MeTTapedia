@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
-import Mettapedia.Languages.MeTTa.StoreAndDemand.PeTTaSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.PeTTaSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
 
 /-!
 # Scoped PeTTa removal selects a transform publication
@@ -13,6 +15,8 @@ target's occurrence contraction agree in both directions on completion.
 Exhaustion remains a failed preparation, never a negative match. Return-value
 conventions of complete remove-atom adapters are above this store operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

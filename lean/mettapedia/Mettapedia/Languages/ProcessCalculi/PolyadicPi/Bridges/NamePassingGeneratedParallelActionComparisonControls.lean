@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionConstructorComparison
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionControls
-import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
-import Mettapedia.CategoryTheory.InternalCategoryPathDiagram
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionConstructorComparison
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionControls
+public import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
+public import Mettapedia.CategoryTheory.InternalCategoryPathDiagram
 
 /-!
 # Complete return functions and matching paths through a nonidentity map
@@ -15,6 +17,9 @@ The concrete free path model tests the generic comparison. Separate controls
 exercise the actual generated compiler's constructor restriction and edge
 classes, whose receipt origins remain independently retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

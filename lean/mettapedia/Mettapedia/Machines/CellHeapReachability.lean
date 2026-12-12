@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CellHeapTrail
-import Mettapedia.Machines.RememberedSetTrace
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Machines.CellHeapTrail
+public import Mettapedia.Machines.RememberedSetTrace
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Current and saved references in a logical cell heap
@@ -10,6 +12,8 @@ current graph is not sufficient for undo: an interval's saved payload may
 name a cell absent from that graph's reachable part. Conversely, changing
 the current graph can require a generational barrier even with no choices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

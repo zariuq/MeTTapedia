@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.FairOccurrenceEnumeration
+module
+
+public import Mettapedia.GSLT.Control.FairOccurrenceEnumeration
 
 /-! # Finite paths with successively deeper step providers
 
@@ -7,6 +9,8 @@ each witnessed edge above some bound. Increasing the path length and the
 provider bound together then discovers every answer permanently. The same
 budget can be shared by dependent searches.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.FairOccurrenceEnumeration
 variable {X A B : Type*}

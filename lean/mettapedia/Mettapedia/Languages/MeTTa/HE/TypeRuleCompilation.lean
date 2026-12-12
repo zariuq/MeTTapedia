@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.TypeRulePrograms
-import Mettapedia.GSLT.LanguageDef.GroundFactExtension
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeRulePrograms
+public import Mettapedia.GSLT.LanguageDef.GroundFactExtension
 
 /-! # Structural admission of every finite HE rule inventory -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,3 @@
+; The variable of a quantifier, used after leaving it: n is known only while h is open. This claim is refused.
+(given p predicate)
+(claim exists-escapes (implies (exists n (p n)) (p n)) (intro h (open h n hn hn)))

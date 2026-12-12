@@ -1,6 +1,11 @@
-import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
-import Mettapedia.Languages.GF.PaperAmbiguityPGFBridge
-import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.ContextualDisambiguation
+module
+
+public import Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
+public import Mettapedia.Languages.GF.PaperAmbiguityPGFBridge
+public import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.ContextualDisambiguation
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PaperAmbiguitySemanticBridge
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Spec.Kernel
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Kernel
 
 /-!
 # Vibe-ITP specification: derivability
@@ -12,6 +14,8 @@ The execution primitive `THM_JIT` is deliberately absent.  It runs supplied
 machine code and is outside this specification; a checker run that reaches it
 is classified by the protocol, not by this relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

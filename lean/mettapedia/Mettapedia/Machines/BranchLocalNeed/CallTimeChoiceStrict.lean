@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
 
 /-!
 # Strict positions
@@ -37,6 +39,8 @@ admission/representation map; the core normalizer alone does not implement
 every native operand policy. Readiness also differs from retention: every
 reference in a returned value must resolve in that result's refined world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

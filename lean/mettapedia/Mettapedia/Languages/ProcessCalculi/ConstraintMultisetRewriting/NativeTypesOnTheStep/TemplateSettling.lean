@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateConversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ComputableSettler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateConversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ComputableSettler
 
 /-!
 # The templating step does not depend on the representative
@@ -15,6 +17,9 @@ The template rule is closed under agreement and decided at every principal answe
 * on the union of the decided fragments the computable settler's templating step admits exactly what
   the semantic one's admits (`ofFamilies_templating_iff_ideal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

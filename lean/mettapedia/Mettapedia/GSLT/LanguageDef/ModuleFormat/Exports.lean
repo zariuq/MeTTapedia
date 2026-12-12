@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Linking
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Linking
 
 /-!
 # Qualified exports and composition with proof declarations
@@ -7,6 +9,8 @@ Qualification in this catalog is the pair of declared module name and export
 name. It preserves opaque specifications and source order. Dependency
 references and native binding authority use their own interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
 
 /-!
 # The congruence is closed under contexts with the same identities
@@ -20,6 +22,8 @@ Law 2 that choice is immaterial:
 These hold for every barb family invariant under renaming of identities and under equivalence modulo
 the knowledge; the may-barbs are (`congruent_contextual_mayBarb`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughPhasesControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroupControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughPhasesControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughPhasesControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroupControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroupControls
+import all Std.Data.DTreeMap.Internal.Operations
+import all Std.Data.TreeMap.Basic
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+import all Mathlib.Data.Multiset.Defs
+@[expose] public section
 
 /-!
 # Controls: a glb group mixed with arrow codes, in the tree's tower
@@ -61,3 +71,5 @@ end Controls
 end TreeFibre
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels
+
+end

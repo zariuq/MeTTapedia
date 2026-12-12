@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.Scope.Arrows
-import Mettapedia.GSLT.Scope.UpdateSquares
-import Mettapedia.GSLT.Scope.ConsumerDescent
-import Mettapedia.GSLT.Scope.PredicateDescent
-import Mettapedia.GSLT.Scope.Interaction
-import Mettapedia.GSLT.Scope.Holonomy
-import Mettapedia.GSLT.Scope.HolonomyCover
-import Mettapedia.GSLT.Scope.DisparitySearch
-import Mettapedia.GSLT.Scope.Authority
+module
+
+public import Mettapedia.GSLT.Scope.Arrows
+public import Mettapedia.GSLT.Scope.UpdateSquares
+public import Mettapedia.GSLT.Scope.ConsumerDescent
+public import Mettapedia.GSLT.Scope.PredicateDescent
+public import Mettapedia.GSLT.Scope.Interaction
+public import Mettapedia.GSLT.Scope.Holonomy
+public import Mettapedia.GSLT.Scope.HolonomyCover
+public import Mettapedia.GSLT.Scope.DisparitySearch
+public import Mettapedia.GSLT.Scope.Authority
 
 /-!
 # The algebra of scope changes

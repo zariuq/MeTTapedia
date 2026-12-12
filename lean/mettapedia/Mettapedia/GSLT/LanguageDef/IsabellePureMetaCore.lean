@@ -1,4 +1,7 @@
-import Mathlib.Data.List.GetD
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.GetD
 
 /-!
 # A selected proof-term core of Isabelle/Pure
@@ -28,6 +31,8 @@ hypotheses, and proof-bound propositions, so a convenient de Bruijn index
 cannot capture an older assumption.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.IsabellePureMetaCore
@@ -39,7 +44,8 @@ inductive Term where
   | bvar : Nat -> Term
   | constant : Nat -> Term
   | app : Term -> Term -> Term
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.IsabellePureMetaCore.Term
 
 namespace Term
 
@@ -79,7 +85,8 @@ inductive Proposition where
   | atom : Nat -> List Term -> Proposition
   | imp : Proposition -> Proposition -> Proposition
   | all : Proposition -> Proposition
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.IsabellePureMetaCore.Proposition
 
 namespace Proposition
 
@@ -118,7 +125,8 @@ end Proposition
 /-- The authored axiom context consulted by `PAxm`-shaped proof terms. -/
 structure TheoryContext where
   axioms : List Proposition
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.IsabellePureMetaCore.TheoryContext
 
 namespace TheoryContext
 
@@ -137,7 +145,8 @@ inductive Proof where
   | applyTerm : Proof -> Term -> Proof
   | applyProof : Proof -> Proof -> Proof
   | hypothesis : Proposition -> Proof
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.IsabellePureMetaCore.Proof
 
 /-! ## Independent declarative proof judgment -/
 

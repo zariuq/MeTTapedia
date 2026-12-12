@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
-import Mettapedia.Languages.HOLLight.FirstOrder.Validation
+module
+
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Validation
 
 /-!
 # Retained HOL proofs in the generated MM0 HOL-rule theory
@@ -16,6 +18,9 @@ distinct from the maintained `hol.mm0` syntax and theorem inventory. No
 identification with that presentation, proof-identity bijection, or native
 binary qualification is asserted by this composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

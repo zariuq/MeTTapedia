@@ -1,14 +1,18 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairFactorEmbedding
-import Mettapedia.GSLT.Core.WebSemanticsControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairFactorEmbedding
+public import Mettapedia.GSLT.Core.WebSemanticsControls
 
 /-! Concrete primitive factor selection and full-support isolation controls. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.FactorEmbeddingControls
 
 open Mettapedia.GSLT.Core
 
-private abbrev leftFactor := FactorEmbedding.left GraphModel.naturalModel GraphModel.naturalModel
-private abbrev rightFactor := FactorEmbedding.right GraphModel.naturalModel GraphModel.naturalModel
+abbrev leftFactor := FactorEmbedding.left GraphModel.naturalModel GraphModel.naturalModel
+abbrev rightFactor := FactorEmbedding.right GraphModel.naturalModel GraphModel.naturalModel
 
 theorem left_selects_actual_left_token :
     leftFactor.selector (Sum.inl (0 : Nat)) = some (0 : Nat) :=

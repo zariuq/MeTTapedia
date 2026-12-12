@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRead
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRead
 
 /-! # Issuing ground residuals at the selected evaluation port
 
@@ -7,6 +9,9 @@ declaration. Its decoded pattern supplies the matcher and its decoded
 right side supplies substitution. A receipt records both address roles,
 the bindings, the local result and the new enclosing expression.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

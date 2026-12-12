@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryFailureMatching
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryFailureMatching
 
 /-!
 # PNP v13 switching: success-determination obstructions
 
 Obstructions showing that success-determining supplied fields cannot satisfy the fixed-field matching certificate at positive next-success mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

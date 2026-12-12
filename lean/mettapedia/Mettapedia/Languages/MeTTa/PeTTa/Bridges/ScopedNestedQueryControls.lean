@@ -1,9 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
 
 /-! Complete nested source prefixes, changing query worlds, duplicate rows,
 late reference handoff and resource suspension. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

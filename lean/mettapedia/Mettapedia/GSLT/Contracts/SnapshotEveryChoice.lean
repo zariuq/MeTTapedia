@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.GreedyMaximalSelection
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+module
+
+public import Mettapedia.GSLT.Contracts.GreedyMaximalSelection
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 
 /-!
 # Direct maximal selection in the same-cut every profile
@@ -14,6 +16,8 @@ Candidate identities are separate from the commits they describe.
 The input word declares the order on decisions. It says nothing
 about how a different explorer orders the resulting states.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,7 +63,7 @@ theorem legal_hereditary (label : Occurrence → Row) (store : Finset Occurrence
     Hereditary (legal label store describe word) :=
   fun {_ _} inc allowed => every_of_sublist ((sublist_of_subset word inc).map describe) allowed
 
-private instance decideClash (c d : Commit Occurrence Row) : Decidable (Clash c d) :=
+protected instance decideClash (c d : Commit Occurrence Row) : Decidable (Clash c d) :=
   inferInstanceAs (Decidable (¬ Disjoint c.taken d.taken ∨ ¬ Disjoint c.made d.made))
 
 instance decideLegal (label : Occurrence → Row) (store : Finset Occurrence)
@@ -100,8 +104,9 @@ theorem select_preferred (label : Occurrence → Row) (store : Finset Occurrence
 
 namespace Controls
 
-private def competingClaims (id : Bool) : Commit Nat Unit :=
+protected def competingClaims (id : Bool) : Commit Nat Unit :=
   ⟨{0}, ∅, if id then {1} else {9}, []⟩
+open Mettapedia.GSLT.Contracts.SnapshotEveryChoice.Controls (competingClaims)
 
 /-- The direct choice can select the larger output if its producer
 has declared priority. The reverse priority preserves admissibility

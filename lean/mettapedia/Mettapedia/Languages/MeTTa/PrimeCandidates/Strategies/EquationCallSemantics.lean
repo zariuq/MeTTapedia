@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CallSharingTournament
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CallSharingTournament
 
 /-!
 # Equation-call small-step semantics
@@ -15,6 +17,8 @@ The native trace correspondence is intentionally separate: this module states
 what an accepted decoded trace means, not that arbitrary C executions satisfy
 it.
 -/
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

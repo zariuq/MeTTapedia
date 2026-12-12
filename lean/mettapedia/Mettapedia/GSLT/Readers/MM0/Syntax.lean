@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.Readers.TokenProfileV2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Readers.TokenProfileV2
+import all Batteries.Data.Except
 
 /-!
 # MM0's proof file format, read from its `.module` presentation
@@ -17,6 +20,9 @@ Results:
 * `tokenize_controls`: the lexical faults the MM0 test suite expects (a tab, a carriage return,
   a non-ASCII byte) are faults here, and a comment inside a statement is trivia.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

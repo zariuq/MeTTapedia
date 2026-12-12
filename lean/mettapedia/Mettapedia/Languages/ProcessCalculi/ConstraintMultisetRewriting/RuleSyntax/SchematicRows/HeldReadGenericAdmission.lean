@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericShapes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericShapes
 
 /-!
 # Actual generic admission agrees across the read expansion
@@ -8,6 +10,8 @@ freshness and retained-image laws derive direct freshness, and the final model
 supplies direct solvability. Temporary allocation and access to the consumer
 code are explicit licences; they are not made into language defaults.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

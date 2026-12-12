@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
 
 /-!
 # Canonical interchanges and the existing trace equations
@@ -8,6 +10,8 @@ its unchanged continuation along the closing isomorphism. General similarity
 is a separate generator. Together these generate exactly the existing trace
 relation; canonical interchange alone need not identify alike event labels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

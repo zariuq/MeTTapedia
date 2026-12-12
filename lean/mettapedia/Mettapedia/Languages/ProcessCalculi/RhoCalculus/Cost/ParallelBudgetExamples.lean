@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudget
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudget
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
 
 /-!
 # Closed examples for concurrent event budgets
@@ -7,6 +9,8 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
 The examples use a genuinely contended branch: one event is admitted by one
 unit of fuel and by every larger allowance, while zero fuel cannot admit it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelBudgetExamples
 

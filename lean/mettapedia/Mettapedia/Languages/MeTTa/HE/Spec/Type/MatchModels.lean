@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
 
 /-!
 # Models of an HE type comparison
@@ -10,6 +12,9 @@ The binding presentation can vary; its valuations and freshening support
 cannot. The existence theorem below concerns finite models, not the mere
 existence of a raw derivation for a constraint with no model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

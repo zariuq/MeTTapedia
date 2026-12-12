@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
 
 /-!
 # Semantic substitution on equation classes
@@ -9,6 +11,8 @@ chosen for each value in a semantic environment; the existing pointwise
 equation closure proves that the resulting action satisfies the clone laws.
 No choice of representative is observable in the quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

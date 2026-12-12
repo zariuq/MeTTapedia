@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedSymbolTypes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedSymbolTypes
 
 /-!
 # Symbolic applicability over live imports
@@ -8,6 +10,9 @@ operand iterator. Both have witnessed reads of the same ordered imports.
 The example below makes the distinction operational: eagerly completing
 the operand would lose a compatible type reached before a later limit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,8 +6,12 @@ Utilities shared across compositional README modules:
 - claim-bullet parsing helper
 - hard-audit block predicate for prose-bearing bypass detection
 -/
+module
 
-import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeTree
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 namespace Mettapedia.DocText.ReadmeStructuredParse
 
@@ -24,9 +28,10 @@ inductive ParsedTechnicalLine where
   | apiMember (member : String)
   | fileRefPath (path : String)
   | fileRefDesc (desc : String)
-  deriving Repr
 
-private def ensurePeriod (s : String) : String :=
+derive_exposed_repr ParsedTechnicalLine
+
+protected def ensurePeriod (s : String) : String :=
   if s.endsWith "." then s else s ++ "."
 
 def stripBulletPrefix (line : String) : String :=
@@ -94,7 +99,7 @@ def claimBulletLines (blocks : List ReadmeBlock) : List String :=
     (fun b acc =>
       match b with
       | .claimBullets items =>
-          (items.map (fun i => "- " ++ ensurePeriod i.text)) ++ acc
+          (items.map (fun i => "- " ++ ReadmeStructuredParse.ensurePeriod i.text)) ++ acc
       | _ => acc)
     []
 
@@ -198,13 +203,13 @@ theorem headingRenderImageWitness {β : Type}
       refine ⟨h, rfl, ?_⟩
       simpa [hParsed] using hPred
 
-private def trimmedChars (s : String) : List Char :=
+def trimmedChars (s : String) : List Char :=
   ((s.toList.dropWhile Char.isWhitespace).reverse.dropWhile Char.isWhitespace).reverse
 
-private def isIdentChar (c : Char) : Bool :=
+def isIdentChar (c : Char) : Bool :=
   c.isAlphanum || c = '_' || c = '.' || c = '-' || c = '/'
 
-private def isIdentifierAtom (chars : List Char) : Bool :=
+def isIdentifierAtom (chars : List Char) : Bool :=
   let tag := chars.takeWhile (fun c => c != ' ')
   let rest := chars.dropWhile (fun c => c != ' ')
   if tag.isEmpty then false
@@ -214,7 +219,7 @@ private def isIdentifierAtom (chars : List Char) : Bool :=
     | ' ' :: digits => tag.all isIdentChar && !digits.isEmpty && digits.all Char.isDigit
     | _ => false
 
-private def isIdentifierLikeMember (s : String) : Bool :=
+def isIdentifierLikeMember (s : String) : Bool :=
   let chars := trimmedChars s
   !chars.contains ',' && isIdentifierAtom chars
 

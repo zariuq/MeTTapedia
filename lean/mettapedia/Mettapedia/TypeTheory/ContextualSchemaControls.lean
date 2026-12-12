@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSchemaTelescopes
+module
+
+public import Mettapedia.TypeTheory.ContextualSchemaTelescopes
 
 /-!
 # Dependent argument controls in the set-family model
@@ -7,6 +9,8 @@ The second argument is a finite index whose range is the first argument.
 This tests a nonconstant family, the absence of a closed value in its empty
 fibre, preservation of the old environment, and distinct supplied evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

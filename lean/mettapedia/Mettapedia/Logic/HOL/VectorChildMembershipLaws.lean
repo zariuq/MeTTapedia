@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.VectorChildArrayMembership
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrayMembership
 
 /-!
 # Separately proved laws for membership in a mixed child array
@@ -8,6 +10,9 @@ and bounded lookup coverage. These are retained source formulas rather than
 an expanded copy of every proof that establishes them. The array function
 is arbitrary until the implementation laws are supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

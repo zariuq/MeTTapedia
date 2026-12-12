@@ -36,10 +36,13 @@ Extraction script: scripts/extract_steel_faults_fixture.py
 
 0 sorry.
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.Examples.PLN.BrokenSensorDemo
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Examples.PLN.BrokenSensorDemo
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.WMSteelFaultDemo
 

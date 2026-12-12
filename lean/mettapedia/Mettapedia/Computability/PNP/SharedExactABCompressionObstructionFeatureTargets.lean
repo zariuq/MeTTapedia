@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
 
 /-!
 # BitVec surface bounds for shared `(a,b)` feature targets
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
 This module specializes exact visible compression obstruction bounds to the
 shared affine-feature and sparse-threshold target interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

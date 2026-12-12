@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-!
 # Modes and early returns in stateful HE calls
@@ -9,6 +11,9 @@ only interpretation enters an expression's recursive call alternatives.
 An empty completed equation frontier is not an expression return to evaluate
 again. An argument's newly produced error stops only its own continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

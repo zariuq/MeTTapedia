@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.SplittingOptimizer
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.SplittingOptimizer
+public import Mathlib.Tactic
 
 /-!
 # Verifier-facing flow and fair guided search
@@ -10,6 +12,8 @@ construction DAG.  This module proves a finite conserved-flow fixture, records
 the exact boundary between reward support and checker acceptance, and gives a
 general fair-mixture lower bound preserving every baseline-reachable terminal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances
 

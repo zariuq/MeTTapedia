@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.Pinsker
-import Mettapedia.ProbabilityTheory.FiniteEventMass
+module
+
+public import Mettapedia.InformationTheory.Pinsker
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
 
 /-!
 # Stability of finite conditional queries
@@ -12,6 +14,8 @@ is sharp even when the distributions differ by an arbitrarily small amount.
 These are changes between models. They do not assume that either model has
 any conditional-independence structure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FiniteConditionalStability
 

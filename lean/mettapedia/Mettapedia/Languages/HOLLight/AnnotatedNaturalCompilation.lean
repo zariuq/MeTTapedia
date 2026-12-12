@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreter
+module
+
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreter
 
 /-!
 # Native certificates for received annotated natural equalities
@@ -10,6 +12,9 @@ certificate under the empty axiom policy, with the exact translated
 conclusion and hypothesis set. Selection and natural-recursion assumptions
 remain hypotheses until discharged by separately qualified source facts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

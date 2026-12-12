@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
 
 /-!
 # Comparing checked dependent second projections
@@ -10,6 +12,8 @@ established between the actually assembled second components; the result
 types remain tied to the checked first projections, not erased by the
 comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

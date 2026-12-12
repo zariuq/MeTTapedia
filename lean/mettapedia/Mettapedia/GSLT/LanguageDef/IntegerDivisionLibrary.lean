@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
 
 /-!
 # Exact integer division in the math library
@@ -10,6 +12,8 @@ the convention, and the nonzero divisor. The reference uses Lean's three
 division laws; the realization starts with one Euclidean quotient, recovers
 its remainder by multiplication and subtraction, and adjusts the pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,13 +33,14 @@ def Convention.reference (convention : Convention) (a b : Int) : Int × Int :=
   | .euclidean => (a / b, a % b)
   | .floor => (CoreOp.fquot.fn a b, CoreOp.frem.fn a b)
 
-private def adjust (convention : Convention) (a b q r : Int) : Int × Int :=
+protected def adjust (convention : Convention) (a b q r : Int) : Int × Int :=
   match convention with
   | .truncation =>
     if 0 ≤ a ∨ r = 0 then (q, r) else (q + b.sign, r - b.natAbs)
   | .euclidean => (q, r)
   | .floor =>
     if 0 ≤ b ∨ r = 0 then (q, r) else (q - 1, r + b)
+open Mettapedia.GSLT.LanguageDef.IntegerDivisionLibrary (adjust)
 
 /-- The zero-divisor case stays at the dialect's ordinary fault boundary. -/
 def run (convention : Convention) (a b : Int) : Option (Int × Int) :=
@@ -126,8 +131,8 @@ def modBody (a b : Int) : Int :=
 theorem modBody_exact (a b : Int) : modBody a b = a % b := by
   unfold modBody
   by_cases negative : b < 0
-  · rw [if_pos negative, ← Int.fmod_def, Int.fmod_eq_emod_of_nonneg _ (by omega), Int.emod_neg]
-  · rw [if_neg negative, ← Int.fmod_def, Int.fmod_eq_emod_of_nonneg _ (by omega)]
+  · rw [ite_eq_left negative, ← Int.fmod_def, Int.fmod_eq_emod_of_nonneg _ (by omega), Int.emod_neg]
+  · rw [ite_eq_right negative, ← Int.fmod_def, Int.fmod_eq_emod_of_nonneg _ (by omega)]
 
 def remBody (a b : Int) : Int :=
   let r := modBody a b
@@ -145,7 +150,7 @@ def floorModBody (a b : Int) : Int :=
 
 theorem floorModBody_exact (a b : Int) : floorModBody a b = a.fmod b := by
   simp only [floorModBody, modBody_exact, Int.fmod_eq_emod, Int.dvd_iff_emod_eq_zero]
-  by_cases negative : b < 0 <;> by_cases exactDiv : a % b = 0 <;> simp_all
+  by_cases negative : b < 0 <;> by_cases exactDiv : a % b = 0 <;> simp_all <;> omega
 
 example :
     run .truncation (-7) (-2) = some (3, -1) ∧

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
 
 /-! # Constructive allocation in the native HOL term graph
 
@@ -8,6 +10,9 @@ interning a correctly typed constructor succeeds both on a miss and on a hit.
 The result is a concrete native graph and address. No proof input is issued
 by merely allocating syntax.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory

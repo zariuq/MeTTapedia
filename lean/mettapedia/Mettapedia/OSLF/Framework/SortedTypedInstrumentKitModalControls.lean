@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitModalComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitObservationControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitModalComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitObservationControls
 
 /-!
 # Finite modal assays retain full typed data and proper original firings
@@ -11,6 +13,8 @@ firing also separates values beyond the empty current structural fragment.
 Missing administrative origins reject the actual ask diamond, while supplied
 receipt origins remain distinct even when their modal value reading agrees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

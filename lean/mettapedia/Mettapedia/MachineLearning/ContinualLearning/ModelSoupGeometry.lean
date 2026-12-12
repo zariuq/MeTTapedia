@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.RandomFourierOnlineClassifier
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.RandomFourierOnlineClassifier
 
 /-!
 # Model-soup geometry and greedy admission
@@ -25,6 +27,8 @@ The results do not prove that independently trained neural networks share a
 low-loss basin, that validation improvement transfers to test accuracy, or
 that a soup outperforms either an ensemble or every endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

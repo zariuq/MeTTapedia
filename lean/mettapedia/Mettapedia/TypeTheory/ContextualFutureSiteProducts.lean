@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteLift
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteLift
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
 
 /-!
 # Independent dependent products and sums across the actual site equivalence
@@ -14,6 +16,9 @@ Dependent sums retain both their first member and dependent second member.
 These constructions concern transported authored signatures; a separate
 member-signature comparison connects them to actual material model bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

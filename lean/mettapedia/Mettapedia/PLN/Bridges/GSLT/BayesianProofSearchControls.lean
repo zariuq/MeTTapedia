@@ -1,4 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.BayesianInferenceController
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.BayesianInferenceController
+import all Mathlib.Data.List.Sort
 
 /-!
 # Bayesian guidance of a concrete checked proof search
@@ -10,6 +13,9 @@ the Bayesian action model and reverses the order of the two surviving actions.
 The learned two-step run finds a proof; the frozen-policy run does not. Actual
 attempt costs are charged separately from the model's predictions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

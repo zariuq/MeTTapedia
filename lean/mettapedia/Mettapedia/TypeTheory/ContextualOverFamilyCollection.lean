@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualCollectionStrength
-import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+module
+
+public import Mettapedia.TypeTheory.ContextualCollectionStrength
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
 
 /-!
 # Constructive Collection for authored families over wider parameters
@@ -16,6 +18,9 @@ parameter representative or witness is selected. Arbitrary wider covers
 outside this interpreted family class retain the separate Collection
 strength obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

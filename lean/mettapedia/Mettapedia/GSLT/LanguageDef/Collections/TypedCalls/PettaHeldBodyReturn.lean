@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyEntryPolicy
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyEntryPolicy
 
 /-!
 # Held compiler bodies execute through the existing source return boundary
@@ -15,6 +17,9 @@ the complete mixed-host driver and the native explicit-function escape are
 separate obligations; no second evaluator or source body-result service is
 introduced here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

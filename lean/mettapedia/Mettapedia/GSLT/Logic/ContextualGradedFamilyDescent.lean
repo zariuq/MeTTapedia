@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ObservedGradedFamilyDescent
-import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
-import Mettapedia.GSLT.Logic.ObservationSpans
+module
+
+public import Mettapedia.GSLT.Logic.ObservedGradedFamilyDescent
+public import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
+public import Mettapedia.GSLT.Logic.ObservationSpans
 
 /-!
 # Exact finite-depth readings through all admissible contexts
@@ -17,6 +19,8 @@ contextual finite-depth agreement is infinite behavioural bisimilarity,
 that context labels admit a finite vocabulary, or that finite-depth agreement
 preserves same-depth transitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -145,8 +149,7 @@ def substitutionAction (substitution : S.Term → S.Term)
       readout system contexts depth target = readout system contexts depth (substitution source)}, by
     obtain ⟨source, same⟩ := observed.property
     refine ⟨substitution source, ?_⟩
-    funext target
-    apply propext
+    ext target
     constructor
     · rintro ⟨witness, member, reading⟩
       rw [same] at member
@@ -163,8 +166,7 @@ theorem substitutionAction_beta (substitution : S.Term → S.Term)
         (classOf (readout system contexts depth) source) =
       classOf (readout system contexts depth) (substitution source) := by
   apply Subtype.ext
-  funext target
-  apply propext
+  ext target
   constructor
   · rintro ⟨witness, related, reading⟩
     exact reading.trans (respects related)

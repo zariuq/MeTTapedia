@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
 
 /-!
 # Template scope, naming part 2b: the defunctionalization transformation
@@ -31,6 +33,8 @@ Here is the transformation itself:
   `Defunctionalization`'s examples are exactly `defun` of their sources, their
   rules are `defunRule`, and the hypotheses hold.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

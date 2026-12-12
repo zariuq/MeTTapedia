@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationControls
 
 /-!
 # Repeated spines preserve alternative contextual images
@@ -8,6 +10,8 @@ transformation. Both formal projections remain possible. Their instantiated
 occurrences coincide, but their original contextual images differ; this is
 not the uniquely recoverable distinct-variable fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

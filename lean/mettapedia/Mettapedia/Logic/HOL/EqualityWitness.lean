@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateProducts
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+module
+
+public import Mettapedia.Logic.HOL.PredicateProducts
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
 
 /-!
 # A designated witness for an explicit HOL equality guard
@@ -9,6 +11,8 @@ admits the designated witness precisely when the endpoints are HOL-equal.
 It supplies guard syntax and retained HOL proofs, not an interpretation of
 all intensional identity proofs, J, or an equality-reflection principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

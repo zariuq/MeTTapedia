@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Surreal.Associativity
-import Mettapedia.SetTheory.Surreal.IntegerEmbedding
-import Mathlib.Tactic.FastInstance
+module
+
+public import Mettapedia.SetTheory.Surreal.Associativity
+public import Mettapedia.SetTheory.Surreal.IntegerEmbedding
+public import Mathlib.Tactic.FastInstance
 
 /-!
 # The ordered additive group
@@ -37,6 +39,8 @@ Multiplication is a separate construction, so only an ordered additive group
 is supplied here. No ordered-ring or field instance is supplied by this file;
 that is a boundary of this development, not an obstruction to surreal fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

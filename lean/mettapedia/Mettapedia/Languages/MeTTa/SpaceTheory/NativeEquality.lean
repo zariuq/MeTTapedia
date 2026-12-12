@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
 
 /-!
 # Why native equation contexts stop at carrier boundaries
@@ -9,6 +11,9 @@ or the text in a GroundText field. It has these interpretations *at
 different sorts*. Unrestricted contextual closure on the representation
 does not know which one it is looking at. The Atom equation view does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,13 +31,13 @@ open Atoms (Content Preference)
 
 section Controls
 
-private def off : Atom := .grounded (.bool false)
-private def on : Atom := .grounded (.bool true)
-private def offSpelling : Atom := .symbol "ground-atom-boolean-false-v1"
-private def onSpelling : Atom := .symbol "ground-atom-boolean-true-v1"
-private def declaration : Atom := (Content.equation .indifferent off on []).syntax
+def off : Atom := .grounded (.bool false)
+def on : Atom := .grounded (.bool true)
+def offSpelling : Atom := .symbol "ground-atom-boolean-false-v1"
+def onSpelling : Atom := .symbol "ground-atom-boolean-true-v1"
+def declaration : Atom := (Content.equation .indifferent off on []).syntax
 
-private def palette : Presentation.PresentedSpace :=
+def palette : Presentation.PresentedSpace :=
   ⟨[declaration], { GroundData.dataLanguage with
     equations := Presentation.aliasEquations (GroundData.encode off) [GroundData.encode on] }⟩
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.GSOSNativeGuard
-import Mettapedia.TypeTheory.PresheafEventNativeLogic
+module
+
+public import Mettapedia.OSLF.Syntax.GSOSNativeGuard
+public import Mettapedia.TypeTheory.PresheafEventNativeLogic
 
 /-!
 # Native finite-premise firings with retained occurrences
@@ -12,6 +14,9 @@ the authored clause. Context maps retain all supplied premise occurrences,
 and the conclusion is the actual operational event, with its complete
 dependent target certificate available through the existing event span.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

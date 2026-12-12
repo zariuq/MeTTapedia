@@ -6,9 +6,12 @@ owns lambdas and ordered dependent spines.  Unlike the syntactic Pure root,
 independent terminal inference compares types by the proved beta-eta
 conversion test.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
-import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaConversion
+public import Mettapedia.GSLT.LanguageDef.Pure.AtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaConversion
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaEtaRefinement
 

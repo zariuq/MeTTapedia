@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.PublicationSelector
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.PublicationSelector
 
 /-! Drive the shared Transform cursor with the catalogue of each reached
 HE request. Read back only the exact store that was published; a possible
 reply alone is not a transition. Refusal to build or select a reply does
 not complete a source computation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,11 +72,11 @@ private theorem readBack_member (code : Presentation Context World) (next : Stor
   | cons first rest ih =>
     by_cases matchesFirst : Presented code next first
     · have same : (⟨first, matchesFirst⟩ : {dest : Destination Context World // Presented code next dest}) = readout :=
-        Option.some.inj (by simpa only [readBack, List.findSome?_cons, dif_pos matchesFirst] using computed)
+        Option.some.inj (by simpa only [readBack, List.findSome?_cons, dite_eq_left matchesFirst] using computed)
       rw [← same]
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (ih (by
-        simpa only [readBack, List.findSome?_cons, dif_neg matchesFirst] using computed))
+        simpa only [readBack, List.findSome?_cons, dite_eq_right matchesFirst] using computed))
 
 private theorem readBack_complete (code : Presentation Context World) (next : Store Expr)
     (alphabet : List (Destination Context World)) {dest : Destination Context World}
@@ -82,14 +86,14 @@ private theorem readBack_complete (code : Presentation Context World) (next : St
   | nil => cases available
   | cons first rest ih =>
     by_cases matching : Presented code next first
-    · refine ⟨⟨first, matching⟩, by simp only [readBack, List.findSome?_cons, dif_pos matching], ?_⟩
+    · refine ⟨⟨first, matching⟩, by simp only [readBack, List.findSome?_cons, dite_eq_left matching], ?_⟩
       exact HEControlOnTransform.encodeFocus_injective code (Multiset.singleton_inj.mp (matching.symm.trans shown))
     · have suffix : dest ∈ rest := by
         rcases List.mem_cons.mp available with same | member
         · exact (matching (same ▸ shown)).elim
         · exact member
       obtain ⟨actual, checked, same⟩ := ih suffix
-      exact ⟨actual, by simpa only [readBack, List.findSome?_cons, dif_neg matching] using checked, same⟩
+      exact ⟨actual, by simpa only [readBack, List.findSome?_cons, dite_eq_right matching] using checked, same⟩
 
 structure Command where
   catalogueFuel : Nat
@@ -126,7 +130,8 @@ private theorem preserveStore {code : Presentation Context World} {source : Prov
 
 /-- No catalogue, no funded selected publication, or no exact readback
 all leave the original cursor available to its caller. -/
-def advanceUsing (selector : Selector) (code : Presentation Context World) (source : Provider Context World) (p : Policy)
+@[no_expose] def advanceUsing (selector : Selector) (code : Presentation Context World)
+    (source : Provider Context World) (p : Policy)
     (visible : List String) (grant : Publication Expr → Bool) (command : Command) (before : Cursor code) :
     Option (Advance code source p visible grant command before) := do
   let catalogue ← (prepare code source p visible before.past command.catalogueFuel before.book before.focus command.selection).attach

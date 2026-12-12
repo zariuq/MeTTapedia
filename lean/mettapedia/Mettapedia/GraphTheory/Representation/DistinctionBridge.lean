@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.MatrixBridge
-import Mettapedia.OSLF.Framework.DistinctionGraph
+module
+
+public import Mettapedia.GraphTheory.Representation.MatrixBridge
+public import Mettapedia.OSLF.Framework.DistinctionGraph
 
 /-!
 # OSLF distinction graphs and finite matrix realizations
@@ -10,6 +12,9 @@ adjacency-matrix GSLT when a decision procedure for the sampled pairs is
 supplied.  The Boolean matrix retains the distinction relation but erases the
 formula occurrence that witnessed it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.DistinctionBridge
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Megalodon.DefinitionConversionKernel
-import Mettapedia.Languages.Megalodon.SortedABTRefinement
+module
+
+public import Mettapedia.Languages.Megalodon.DefinitionConversionKernel
+public import Mettapedia.Languages.Megalodon.SortedABTRefinement
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Megalodon eta-conversion kernel
@@ -14,6 +19,9 @@ Reusing shift keeps eta conversion independently replayable without adding a
 second recursive term relation or granting normalization/search primitive
 authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,12 +52,12 @@ attribute [local simp]
   Pattern.hasCanonicalBinderMetadata
   Pattern.hasCanonicalBinderMetadataList
 
-private def a (head : String) (arguments : List Pattern := []) : Pattern :=
+def a (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def ruleId (value : String) : RuleId := ⟨value⟩
+def ruleId (value : String) : RuleId := ⟨value⟩
 
-private def reduces (declarations source target : Pattern) : Pattern :=
+def reduces (declarations source target : Pattern) : Pattern :=
   a "MDefinitionReduces" [declarations, source, target]
 
 private def projectSignature
@@ -73,7 +81,7 @@ private def baseProves
   a "MMathdataProves"
     [environment, typeDepth, termContext, proofContext, proposition]
 
-private def fullProves
+def fullProves
     (environment typeDepth termContext proofContext proposition : Pattern) :
     Pattern :=
   a "MDefinitionProves"
@@ -176,13 +184,13 @@ theorem definition_ruleLookupRefines :
       some DefinitionConversionKernel.fullProofRule := by
   rfl
 
-private def node (id : String) (arguments : List Pattern)
+def node (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := ruleId id, arguments } children
 
-private abbrev ENat := TermQuantifiedKernel.encodeNat
-private abbrev ETp := TermQuantifiedKernel.encodeTp
-private abbrev ETm := TermQuantifiedKernel.encodeTm
+abbrev ENat := TermQuantifiedKernel.encodeNat
+abbrev ETp := TermQuantifiedKernel.encodeTp
+abbrev ETm := TermQuantifiedKernel.encodeTm
 
 /-- Compile a successful Mathdata unused-binder removal into the inherited
 shift witness and the single eta-reduction node. -/
@@ -242,12 +250,12 @@ theorem compileEtaReduction_checked
 def etaParameterName : String :=
   "0000000000000000000000000000000000000000000000000000000000000041"
 
-private def etaDeclarations : Pattern :=
+def etaDeclarations : Pattern :=
   DefinitionConversionKernel.encodeTermDeclarations
     [{ name := etaParameterName, type := .arr (.base 0) .prop,
        definition := none }]
 
-private def etaFunction : MathdataKernel.Tm := .named etaParameterName
+def etaFunction : MathdataKernel.Tm := .named etaParameterName
 
 theorem eta_named_drop :
     MathdataKernel.Tm.dropAt? 0 etaFunction = some etaFunction := by
@@ -338,11 +346,11 @@ theorem mathdata_accepts_eta_document :
     MathdataKernel.Environment.lookupTerm?, MathdataKernel.lookupTermList?,
     MathdataKernel.Tm.dropAt?]
 
-private abbrev ESig := TermQuantifiedKernel.encodeSignature
-private abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
-private abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
+abbrev ESig := TermQuantifiedKernel.encodeSignature
+abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
+abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
 
-private def etaEncodedDeclarations : Pattern :=
+def etaEncodedDeclarations : Pattern :=
   DefinitionConversionKernel.encodeTermDeclarations etaTermDeclarations
 
 @[simp] private theorem etaEncodedDeclarations_ground :
@@ -353,36 +361,36 @@ private def etaEncodedDeclarations : Pattern :=
     etaEncodedDeclarations.hasCanonicalBinderMetadata = true := by
   exact DefinitionConversionKernel.encodeTermDeclarations_canonical _
 
-private def etaFunctionTailTypeArticle : RawProof :=
+def etaFunctionTailTypeArticle : RawProof :=
   node "megalodon-poly-term-named-zero"
     [ a etaParameterName, ETp etaFunctionType, ESig [], ENat 0, ETyCtx [] ]
 
-private def etaFunctionTypeArticle : RawProof :=
+def etaFunctionTypeArticle : RawProof :=
   node "megalodon-poly-term-named-succ"
     [ a etaPredicateName, ETp etaPredicateType,
       ESig [etaFunctionDeclaration], ENat 0, ETyCtx [],
       a etaParameterName, ETp etaFunctionType ]
     [etaFunctionTailTypeArticle]
 
-private def etaPredicateTypeArticle : RawProof :=
+def etaPredicateTypeArticle : RawProof :=
   node "megalodon-poly-term-named-zero"
     [ a etaPredicateName, ETp etaPredicateType,
       ESig [etaFunctionDeclaration], ENat 0, ETyCtx [] ]
 
-private def etaDomainTypeArticle : RawProof :=
+def etaDomainTypeArticle : RawProof :=
   node "megalodon-poly-term-app"
     [ ESig etaTermDeclarations, ENat 0, ETyCtx [],
       ETm etaPredicateTerm, ETm etaFunctionTerm,
       ETp etaFunctionType, ETp .prop ]
     [etaPredicateTypeArticle, etaFunctionTypeArticle]
 
-private def etaHypothesisArticle : RawProof :=
+def etaHypothesisArticle : RawProof :=
   node "megalodon-poly-proof-hyp-zero"
     [ ESig etaTermDeclarations, ENat 0, ETyCtx [], EPfCtx [],
       ETm etaDomain ]
     [etaDomainTypeArticle]
 
-private def etaBaseProofArticle : RawProof :=
+def etaBaseProofArticle : RawProof :=
   node "megalodon-poly-proof-imp-intro"
     [ ESig etaTermDeclarations, ENat 0, ETyCtx [], EPfCtx [],
       ETm etaDomain, ETm etaDomain ]
@@ -415,7 +423,7 @@ private def etaBaseProofArticle : RawProof :=
       etaFunctionDeclaration, etaPredicateType, etaFunctionType,
       etaPredicateName, etaParameterName, a ]
 
-private def etaEnvironmentArticle : RawProof :=
+def etaEnvironmentArticle : RawProof :=
   node "megalodon-env-proof-base"
     [ EnvironmentKernel.encodePrimitiveTypes [], ESig etaTermDeclarations,
       EnvironmentKernel.encodeKnown [], ENat 0, ETyCtx [], EPfCtx [],
@@ -452,7 +460,7 @@ private def etaEnvironmentArticle : RawProof :=
     TermQuantifiedKernel.encodeProofContext, TermQuantifiedKernel.a] using
     eta_base_proof_article_accepted
 
-private def etaReductionArticle : RawProof :=
+def etaReductionArticle : RawProof :=
   compileEtaReduction etaEncodedDeclarations (.base 0)
     etaFunctionTerm etaFunctionTerm eta_named_drop
 
@@ -468,7 +476,7 @@ private def etaReductionArticle : RawProof :=
       (DefinitionConversionKernel.encodeTermDeclarations_ground _)
       (DefinitionConversionKernel.encodeTermDeclarations_canonical _)
 
-private def etaApplicationReductionArticle : RawProof :=
+def etaApplicationReductionArticle : RawProof :=
   node "megalodon-def-reduce-app-argument"
     [ etaEncodedDeclarations, ETm etaPredicateTerm, ETm etaExpansion,
       ETm etaFunctionTerm ]
@@ -496,7 +504,7 @@ private def etaApplicationReductionArticle : RawProof :=
     TermQuantifiedKernel.encodeNat, TermQuantifiedKernel.a, a] using
     eta_reduction_article_accepted
 
-private def etaPropositionReductionArticle : RawProof :=
+def etaPropositionReductionArticle : RawProof :=
   node "megalodon-def-reduce-imp-codomain"
     [ etaEncodedDeclarations, ETm etaDomain, ETm etaCodomain,
       ETm etaDomain ]
@@ -519,7 +527,7 @@ private def etaPropositionReductionArticle : RawProof :=
     TermQuantifiedKernel.encodeTm, TermQuantifiedKernel.a, a] using
     eta_application_reduction_article_accepted
 
-private def etaPathReflArticle : RawProof :=
+def etaPathReflArticle : RawProof :=
   node "megalodon-def-path-refl"
     [etaEncodedDeclarations, ETm etaSynthesizedProposition]
 
@@ -536,7 +544,7 @@ private def etaPathReflArticle : RawProof :=
     lookupArgumentAt?, DefinitionConversionKernel.pathReflRule,
     reductionPath, checkRawChildren, a]
 
-private def etaDeclaredPathArticle : RawProof :=
+def etaDeclaredPathArticle : RawProof :=
   node "megalodon-def-path-step"
     [ etaEncodedDeclarations, ETm etaDeclaredProposition,
       ETm etaSynthesizedProposition, ETm etaSynthesizedProposition ]
@@ -560,7 +568,7 @@ private def etaDeclaredPathArticle : RawProof :=
   · simpa [validated, reductionPath, a] using
       eta_path_refl_article_accepted
 
-private def etaSynthesizedPathArticle : RawProof :=
+def etaSynthesizedPathArticle : RawProof :=
   etaPathReflArticle
 
 @[simp] private theorem eta_synthesized_path_article_accepted :
@@ -570,7 +578,7 @@ private def etaSynthesizedPathArticle : RawProof :=
       etaSynthesizedPathArticle = true := by
   exact eta_path_refl_article_accepted
 
-private def etaConversionArticle : RawProof :=
+def etaConversionArticle : RawProof :=
   node "megalodon-def-conversion-common"
     [ etaEncodedDeclarations, ETm etaSynthesizedProposition,
       ETm etaDeclaredProposition, ETm etaSynthesizedProposition ]
@@ -595,7 +603,7 @@ private def etaConversionArticle : RawProof :=
   · simpa [validated, reductionPath, a] using
       eta_declared_path_article_accepted
 
-private def etaFullEnvironment : Pattern :=
+def etaFullEnvironment : Pattern :=
   a "MFullEnvironment"
     [ EnvironmentKernel.encodePrimitiveTypes [], etaEncodedDeclarations,
       EnvironmentKernel.encodeKnown [] ]

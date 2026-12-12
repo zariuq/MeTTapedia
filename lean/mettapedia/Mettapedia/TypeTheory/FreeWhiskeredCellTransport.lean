@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
+module
+
+public import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
 
 /-!
 # Strict transport of free whiskered cells
@@ -13,6 +15,8 @@ scoped: when generator naturality is unavailable, this module does not replace
 the missing comparison by equality.  A pseudo or higher transport may instead
 retain an explicit comparison cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

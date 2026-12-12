@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
 
 /-!
 # The front door is complete modulo equations on finite canonical regions
@@ -14,6 +16,9 @@ states, where the fuel lists every state's steps completely. Then:
 - **So every behavioural formula is decided** (`decideCanonical_complete`), and `ask`, given the canonical
   forms, answers proved or refuted, never open (`ask_decides_modulo`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

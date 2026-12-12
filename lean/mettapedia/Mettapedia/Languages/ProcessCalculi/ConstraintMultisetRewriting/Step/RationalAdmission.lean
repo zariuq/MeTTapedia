@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalModels
 
 /-!
 # Admission over rational trees as derivation
@@ -14,6 +16,8 @@ This mirrors the admission part of `ModelDerivation` for the rational-tree fibre
   of the firing that tells `c = d` is not derivable at any configuration. The rational-tree step
   admits `X = f(X)` (`RationalStep`), but never `c = d`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

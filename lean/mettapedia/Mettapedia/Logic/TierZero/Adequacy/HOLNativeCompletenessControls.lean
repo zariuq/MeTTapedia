@@ -1,25 +1,39 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHosted
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessDomain
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightBinderPublication
-import Mettapedia.Languages.HOLLight.ExportReplay
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHosted
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessDomain
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightBinderPublication
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHosted
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessDomain
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLLightBinderPublication
+public meta import Mettapedia.Languages.HOLLight.ExportReplay
 
 /-! Source-first agreement and refusal controls on native certificate compilation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeInference Compiler
 open HOLNativeTermGraph (Id)
-private def p := CanonicalTerm.free ⟨.global "p",Ty.bool⟩
-private def q := CanonicalTerm.free ⟨.global "q",Ty.bool⟩
-private def eqPQ := CanonicalTerm.equalityOfSameType p q rfl
-private def permission : Sequent := ⟨∅,eqPQ⟩
-private def policy (s : Sequent) := s = permission
-private instance : DecidablePred policy := fun s => inferInstanceAs (Decidable (s = permission))
+protected def p := CanonicalTerm.free ⟨.global "p",Ty.bool⟩
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (p)
+protected def q := CanonicalTerm.free ⟨.global "q",Ty.bool⟩
+protected def eqPQ := CanonicalTerm.equalityOfSameType p Controls.q rfl
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (eqPQ)
+protected def permission : Sequent := ⟨∅,eqPQ⟩
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (permission)
+protected def policy (s : Sequent) := s = permission
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (policy)
+protected instance : DecidablePred policy := fun s => inferInstanceAs (Decidable (s = permission))
 
-private def append (prior : List ProofExecution.Receipt) (parents : List Id) (r : RuleRequest) :
+protected def append (prior : List ProofExecution.Receipt) (parents : List Id) (r : RuleRequest) :
     Option (List ProofExecution.Receipt) := do
   let out ← r.check policy
   return prior ++ [⟨out,r,parents,("independent-source",prior.length)⟩]
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (append)
 
-private def sample : Option (Theorem × ProofSystem.Certificate) := do
+protected def sample : Option (Theorem × ProofSystem.Certificate) := do
   let a := Ty.var (.global "A")
   let x := CanonicalTerm.free ⟨.global "x",a⟩
   let f := CanonicalTerm.free ⟨.global "f",Ty.function Ty.bool Ty.bool⟩
@@ -41,8 +55,9 @@ private def sample : Option (Theorem × ProofSystem.Certificate) := do
   let es ← append es [] (.inference (.refl x))
   let es ← append es [11] (.inference (.instType [(Ty.bool,a)] (← es[11]?).conclusion))
   return ((← es[8]?).conclusion,es,8)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (sample)
 
-private def routes (img : Image) : Bool := (do
+protected def routes (img : Image) : Bool := (do
   let codes := img.events.map Event.code
   let s ← replay img
   let keys := (codes.map Instruction.rule).toArray
@@ -51,6 +66,7 @@ private def routes (img : Image) : Bool := (do
   let fr ← runFrames img.grants ⟨img.graph,#[],#[]⟩ (codes.flatMap frameBlock)
   return s.proofs == fs.proofs && s.proofs == fr.proofs && s.sequents == fs.sequents &&
     s.sequents == fr.sequents && s.graph.terms == fs.graph.terms && s.graph.terms == fr.graph.terms).getD false
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (routes)
 
 def allPrimitives := (do
   let (claim,cert) ← sample
@@ -84,8 +100,9 @@ def controls := (do
   return revoked && duplicateGrant && wrongParents && wrongResult && beyond && (replay wrongGoal).isNone &&
     (compile {} #[] (HOLLightBinderPublication.claim Ty.bool) HOLLightBinderPublication.certificate).isNone).getD false
 
-private def hasSameStore (a b : State) := a.graph.types == b.graph.types && a.graph.terms == b.graph.terms &&
+protected def hasSameStore (a b : State) := a.graph.types == b.graph.types && a.graph.terms == b.graph.terms &&
   a.graph.named == b.graph.named && a.sequents == b.sequents && a.proofs == b.proofs
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Controls (hasSameStore)
 
 def registeredControls := (do
   let (claim,cert) ← sample

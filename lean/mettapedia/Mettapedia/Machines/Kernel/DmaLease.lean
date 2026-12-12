@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Bounded DMA lease and controller-generation lifecycle
@@ -9,6 +11,8 @@ observed controller-quiescence boundary.  Retirement binds the buffer to the
 next controller generation; it still cannot be prepared until rebuilt queues
 publish that generation as active.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,15 +1,66 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ArtifactComparison
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.DraftComparison
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.EtaConversion
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Carriers
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Controls
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.KernelSpelling
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Linking
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Translation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.HOTGConsumer
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ArtifactComparison
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.DraftComparison
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.EtaConversion
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Carriers
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Controls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.KernelSpelling
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Linking
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Translation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.HOTGConsumer
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ArtifactComparison
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.DraftComparison
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.EtaConversion
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Carriers
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Controls
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.KernelSpelling
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Linking
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Translation
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.HOTGConsumer
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 Independent qualification of the Prime candidate's equality bridge.
@@ -224,15 +275,15 @@ theorem linked_exists_keeps_compiles
 
 /-! ## Covered induction, and axioms that stay assumptions -/
 
-private theorem zeroAddLength : SetProfile.zeroAddAssumptions.length = 3 := rfl
+theorem zeroAddLength : SetProfile.zeroAddAssumptions.length = 3 := rfl
 
-private def publishedIndex0 : Fin SetProfile.zeroAddAssumptions.length :=
+def publishedIndex0 : Fin SetProfile.zeroAddAssumptions.length :=
   ⟨0, zeroAddLength.symm ▸ Nat.zero_lt_succ 2⟩
 
-private def publishedIndex1 : Fin SetProfile.zeroAddAssumptions.length :=
+def publishedIndex1 : Fin SetProfile.zeroAddAssumptions.length :=
   ⟨1, zeroAddLength.symm ▸ Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
 
-private def publishedIndex2 : Fin SetProfile.zeroAddAssumptions.length :=
+def publishedIndex2 : Fin SetProfile.zeroAddAssumptions.length :=
   ⟨2, zeroAddLength.symm ▸ Nat.lt_succ_self 2⟩
 
 /-- The zero-add support is induction, reflexivity at `num`, and substitution
@@ -554,3 +605,5 @@ compiler's own check, recorded here with its hypotheses. -/
 #print axioms DraftComparison.stopped_unique
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Qualification
+
+end

@@ -1,14 +1,96 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.Framework.ModalEquivalence
-import Mettapedia.OSLF.Framework.DerivedTyping
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.Framework.ModalEquivalence
+public import Mettapedia.OSLF.Framework.DerivedTyping
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Formula
+
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.Framework.ConstructorFibration
+import all Mettapedia.OSLF.Framework.ModalEquivalence
+import all Mettapedia.OSLF.Framework.DerivedTyping
+import all Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+import all Mettapedia.OSLF.Formula
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.GSLT.Core.LambdaTheoryCategory
+import all Mettapedia.GSLT.Core.ChangeOfBase
+import all Mettapedia.OSLF.Framework.ToposReduction
+import all Mettapedia.OSLF.Framework.GeneratedTyping
+import all Mettapedia.OSLF.Framework.CategoryBridge
+import all Mettapedia.GSLT.Topos.PredicateFibration
+import all Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.OSLF.Syntax.ObservationClosure
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
+import all Mettapedia.Logic.LP.Core
+import all Mettapedia.Logic.LP.Semantics
+import all Mettapedia.Logic.LP.FunctionFree
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+import all Mettapedia.CategoryTheory.LambdaTheory
+import all Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+import all Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+import all Mettapedia.CategoryTheory.DeFinettiPermutationCone
+import all Mettapedia.CategoryTheory.DeFinettiKernelInterface
+import all Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+import all Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
+import all Mettapedia.CategoryTheory.DeFinettiExports
+import all Mettapedia.CategoryTheory.FuzzyFrame
+import all Mettapedia.CategoryTheory.Hypercube
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # TinyML OSLF Instance
@@ -241,21 +323,21 @@ def thunkMor : tinyExprObj ⟶ tinyValObj :=
 
 /-- Inject's semantic function: wraps a pattern in `Inject(-)`. -/
 theorem inject_sem (p : Pattern) :
-    arrowSem tinyML injectArrow p = .apply "Inject" [p] := rfl
+    arrowSem tinyML injectArrow p = .apply "Inject" [p] := by rfl
 
 /-- Thunk's semantic function: wraps a pattern in `Thunk(-)`. -/
 theorem thunk_sem (p : Pattern) :
-    arrowSem tinyML thunkArrow p = .apply "Thunk" [p] := rfl
+    arrowSem tinyML thunkArrow p = .apply "Thunk" [p] := by rfl
 
 /-- Thunk∘Inject semantic: `Thunk(Inject(-))`. -/
 theorem thunkInject_sem (p : Pattern) :
     pathSem tinyML (SortPath.cons injectMor thunkArrow) p =
-    .apply "Thunk" [.apply "Inject" [p]] := rfl
+    .apply "Thunk" [.apply "Inject" [p]] := by rfl
 
 /-- Inject∘Thunk semantic: `Inject(Thunk(-))`. -/
 theorem injectThunk_sem (p : Pattern) :
     pathSem tinyML (SortPath.cons thunkMor injectArrow) p =
-    .apply "Inject" [.apply "Thunk" [p]] := rfl
+    .apply "Inject" [.apply "Thunk" [p]] := by rfl
 
 /-! ## Change-of-Base -/
 
@@ -263,25 +345,25 @@ theorem injectThunk_sem (p : Pattern) :
     `Inject*(φ)(v) = φ(Inject(v))` -/
 example (φ : Pattern → Prop) (v : Pattern) :
     constructorPullback tinyML injectMor φ v =
-    φ (.apply "Inject" [v]) := rfl
+    φ (.apply "Inject" [v]) := by rfl
 
 /-- Thunk pullback: pull Val predicates back to Expr.
     `Thunk*(α)(e) = α(Thunk(e))` -/
 example (α : Pattern → Prop) (e : Pattern) :
     constructorPullback tinyML thunkMor α e =
-    α (.apply "Thunk" [e]) := rfl
+    α (.apply "Thunk" [e]) := by rfl
 
 /-- Inject direct image: push Val predicates forward to Expr.
     `∃_Inject(α)(q) = ∃ v, Inject(v) = q ∧ α(v)` -/
 example (α : Pattern → Prop) (q : Pattern) :
     constructorDirectImage tinyML injectMor α q =
-    (∃ v, Pattern.apply "Inject" [v] = q ∧ α v) := rfl
+    (∃ v, Pattern.apply "Inject" [v] = q ∧ α v) := by rfl
 
 /-- Thunk direct image: push Expr predicates forward to Val.
     `∃_Thunk(φ)(q) = ∃ e, Thunk(e) = q ∧ φ(e)` -/
 example (φ : Pattern → Prop) (q : Pattern) :
     constructorDirectImage tinyML thunkMor φ q =
-    (∃ e, Pattern.apply "Thunk" [e] = q ∧ φ e) := rfl
+    (∃ e, Pattern.apply "Thunk" [e] = q ∧ φ e) := by rfl
 
 /-- Adjunction: `∃_Inject ⊣ Inject*`. -/
 theorem inject_di_pb_adj :
@@ -333,19 +415,19 @@ theorem tinyML_typing_action_galois :
 
 /-! ## Helper Constructors -/
 
-private def app (f a : Pattern) : Pattern := .apply "App" [f, a]
-private def ite (c t e : Pattern) : Pattern := .apply "If" [c, t, e]
-private def fst (e : Pattern) : Pattern := .apply "Fst" [e]
-private def snd (e : Pattern) : Pattern := .apply "Snd" [e]
-private def inject (v : Pattern) : Pattern := .apply "Inject" [v]
-private def boolT : Pattern := .apply "BoolT" []
-private def boolF : Pattern := .apply "BoolF" []
-private def lam (body : Pattern) : Pattern := .apply "Lam" [.lambda none body]
-private def pairV (a b : Pattern) : Pattern := .apply "PairV" [a, b]
-private def thunk (e : Pattern) : Pattern := .apply "Thunk" [e]
+def app (f a : Pattern) : Pattern := .apply "App" [f, a]
+def ite (c t e : Pattern) : Pattern := .apply "If" [c, t, e]
+def fst (e : Pattern) : Pattern := .apply "Fst" [e]
+def snd (e : Pattern) : Pattern := .apply "Snd" [e]
+def inject (v : Pattern) : Pattern := .apply "Inject" [v]
+def boolT : Pattern := .apply "BoolT" []
+def boolF : Pattern := .apply "BoolF" []
+def lam (body : Pattern) : Pattern := .apply "Lam" [.lambda none body]
+def pairV (a b : Pattern) : Pattern := .apply "PairV" [a, b]
+def thunk (e : Pattern) : Pattern := .apply "Thunk" [e]
 
 /-- Display for TinyML terms -/
-private partial def exprToString : Pattern → String
+partial def exprToString : Pattern → String
   | .fvar x => x
   | .bvar n => s!"#{n}"
   | .apply "App" [f, a] => "(" ++ exprToString f ++ " " ++ exprToString a ++ ")"
@@ -361,7 +443,7 @@ private partial def exprToString : Pattern → String
   | .apply "Thunk" [e] => "(thunk " ++ exprToString e ++ ")"
   | p => repr p |>.pretty
 
-private instance : ToString Pattern := ⟨exprToString⟩
+instance : ToString Pattern := ⟨exprToString⟩
 
 /-! ## Executable Demos -/
 
@@ -666,3 +748,5 @@ The key structural parallel is:
 -/
 
 end Mettapedia.OSLF.Framework.TinyMLInstance
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.SupportTensorScreening
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mettapedia.Algebra.SupportTensorScreening
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Certified 8-bit screening for exact top-k inner-product retrieval
@@ -49,6 +51,9 @@ error enters the radius (`int8_bounds_contain`), so "exact" means equal to the r
   Layout for Vector Similarity Search*, Proc. ACM Manag. Data 3(3), Article 196, SIGMOD
   2025). PDX-BOND is exact. A dimension-blocked layout and this certificate compose.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

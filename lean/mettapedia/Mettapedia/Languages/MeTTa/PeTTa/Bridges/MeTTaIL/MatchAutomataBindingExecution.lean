@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataDerivativeExecution
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataDerivativeExecution
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
 
 /-!
 # Canonical bindings through the retained PeTTa matching program
@@ -12,6 +14,9 @@ and repeated-variable checks are retained, including for captured values whose
 payloads resemble executable calls. Every computation preserves its supplied
 store and produces no input or output observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ open MatchAutomataDerivativeExecution (positionTerm locationTerm)
 open SubtermMatching (Location Position)
 open MeTTaILSubtermMatchAutomata (BoundMatch subterms subtermsList)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
 
@@ -65,10 +70,10 @@ def bindingsOptionTerm : Option Bindings → Term
   | none => .symbol "None"
   | some bindings => .application "Some" [bindingsTerm bindings]
 
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev patternValue (pattern : Pattern) : Atom :=
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev patternValue (pattern : Pattern) : Atom :=
   encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
+abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
 
 /-- The labels of the retained two-argument helpers. They select source
 equations, not an additional evaluator. -/
@@ -534,10 +539,10 @@ private theorem result_pair_returns (bindings : Subst) (state : State)
   exact PureData.arguments_return program bindings state _ _
     (.cons headComputed (.cons tailComputed .nil)) [] 0
 
-private abbrev patternsTerm (patterns : List PatternPlan) : Term :=
+abbrev patternsTerm (patterns : List PatternPlan) : Term :=
   InferenceCettaWire.encodePatterns (erasePatterns patterns)
 
-private abbrev patternsValue (patterns : List PatternPlan) : Atom := encoded (patternsTerm patterns)
+abbrev patternsValue (patterns : List PatternPlan) : Atom := encoded (patternsTerm patterns)
 
 mutual
   private theorem bind_body_exact (state : State) (pattern subject : PatternPlan) :
@@ -975,10 +980,10 @@ def boundMatchTerm (matched : BoundMatch) : Term :=
 
 def matchesTerm (results : List BoundMatch) : Term := encodeList boundMatchTerm results
 
-private abbrev matchesValue (results : List BoundMatch) : Atom := encoded (matchesTerm results)
-private abbrev locationsValue (locations : List Location) : Atom := encoded (encodeList locationTerm locations)
-private abbrev positionValue (position : Position) : Atom := encoded (positionTerm position)
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev matchesValue (results : List BoundMatch) : Atom := encoded (matchesTerm results)
+abbrev locationsValue (locations : List Location) : Atom := encoded (encodeList locationTerm locations)
+abbrev positionValue (position : Position) : Atom := encoded (positionTerm position)
+abbrev number (value : Nat) : Atom := encoded (.natural value)
 
 private inductive FoldHelper where
   | rows | children
@@ -1585,13 +1590,13 @@ theorem complete_derivation_iff (state : State) (candidates : List Location)
 
 section Controls
 
-private def repeatedPattern : PatternPlan :=
+def repeatedPattern : PatternPlan :=
   .application "Pair" [.metavariable "x", .metavariable "x"]
 
-private def repeatedSubject : PatternPlan :=
+def repeatedSubject : PatternPlan :=
   .application "Pair" [.application "Value" [], .application "Value" []]
 
-private def conflictingSubject : PatternPlan :=
+def conflictingSubject : PatternPlan :=
   .application "Pair" [.application "Value" [], .application "Other" []]
 
 /-- Repeating a consistent payload retains one canonical binding. -/

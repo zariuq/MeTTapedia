@@ -1,6 +1,8 @@
-import Mettapedia.Languages.C11.CestaIntegerDeclarations
-import Mettapedia.Languages.C11.CestaLocatedExpressions
-import Mettapedia.Languages.C11.FixedCoreStatements
+module
+
+public import Mettapedia.Languages.C11.CestaIntegerDeclarations
+public import Mettapedia.Languages.C11.CestaLocatedExpressions
+public import Mettapedia.Languages.C11.FixedCoreStatements
 
 /-!
 # Cesta translation units into the fixed C core
@@ -48,6 +50,9 @@ structures; file-scope objects and prototypes. The byte count of an
 allocation is read as an element count, so a count whose byte size wraps
 around in `size_t` is outside the fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

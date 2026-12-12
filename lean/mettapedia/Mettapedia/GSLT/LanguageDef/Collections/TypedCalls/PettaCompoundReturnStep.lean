@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnTyped
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnTyped
 
 /-!
 # The complete typed/source host preserves compound return lineage
@@ -9,6 +11,9 @@ selected frame is already in its body phase, so it cannot be confused with
 an inner argument phase. Every retained annotation is the existing computed
 update, including selected-guard retirement and missing-service suspension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Logic
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Monotone
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPredicateInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Logic
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Monotone
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPredicateInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitution
 
 /-!
 # The intuitionistic fragment inside the shared native dependent syntax
@@ -13,6 +15,9 @@ native dependent syntax and evaluator, including restriction-sensitive
 implication. Renaming and capture-avoiding simultaneous substitution act on
 the original embedded codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

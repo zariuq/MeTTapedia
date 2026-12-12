@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
 
 /-! # HOL Light inference using addresses in shared syntax and proof tables
 
@@ -10,6 +12,9 @@ occurrence. Named syntax is retained separately for the source-sensitive
 BETA test and the ordered, unnormalized INST maplets. The registered gate
 selects its signature from the current receiving state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

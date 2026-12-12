@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeldRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleByValue
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeldRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleByValue
 
 /-!
 # The strategy alone changes the bag: the undeclared `dup` passed by name has four answers
@@ -20,6 +22,8 @@ as the same call (`byName_reads_two`), so the four-answer run carries over (`byN
 strategy is thus a parameter that changes the bag by itself, and by name at a position and "held text
 runs" at a held position insert the same explicit form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

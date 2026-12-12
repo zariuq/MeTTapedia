@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.TightCut
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.TightCut
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
 
 /-!
 # Collapsing a shore of a GHZ system
@@ -21,6 +23,8 @@ Two consequences for a smallest counterexample:
   Both collapses are four-site systems, hence rigid, and that rigidity leaves a colouring with a
   single contributing matching.
 -/
+
+@[expose] public section
 
 namespace GHZ.TightCut
 

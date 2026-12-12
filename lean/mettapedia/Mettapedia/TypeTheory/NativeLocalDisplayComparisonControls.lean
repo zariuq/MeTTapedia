@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalDisplayComparisons
-import Mettapedia.TypeTheory.NativeLocalTheoryRestrictionControls
+module
+
+public import Mettapedia.TypeTheory.NativeLocalDisplayComparisons
+public import Mettapedia.TypeTheory.NativeLocalTheoryRestrictionControls
 
 /-!
 # Actual dependent receipts through logical display comparisons
@@ -10,6 +12,9 @@ independent decoder recovers both supplied finite witnesses. The product
 display inverse is for the canonical comparison on the same presentation.
 Every supplied function has the exact exchanged-argument readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

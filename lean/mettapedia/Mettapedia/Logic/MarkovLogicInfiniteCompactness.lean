@@ -1,9 +1,11 @@
-import Mathlib.Topology.Sequences
-import Mathlib.Topology.Constructions
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mettapedia.Logic.MarkovLogicInfiniteSpecification
-import Mettapedia.Logic.MarkovLogicInfiniteProjective
+module
+
+public import Mathlib.Topology.Sequences
+public import Mathlib.Topology.Constructions
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mettapedia.Logic.MarkovLogicInfiniteSpecification
+public import Mettapedia.Logic.MarkovLogicInfiniteProjective
 
 /-!
 # Infinite MLN Compactness Frontend
@@ -30,6 +32,9 @@ This does **not** yet produce the final global infinite-MLN Gibbs measure.
 Instead it identifies the compactness/extraction theorem object that the next
 existence step must feed into the fixed-region DLR layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCompactness
 

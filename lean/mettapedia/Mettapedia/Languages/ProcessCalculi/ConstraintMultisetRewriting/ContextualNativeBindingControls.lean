@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBindingProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBindingProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
 
 /-!
 # Native binding preserves a computed answer and rejects incompatible reuse
@@ -14,6 +16,9 @@ The last control separates binding consistency from guard admission: a
 body with a false earlier guard still has a binding model. Its guard must
 therefore be checked at its own cut before publication is admitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

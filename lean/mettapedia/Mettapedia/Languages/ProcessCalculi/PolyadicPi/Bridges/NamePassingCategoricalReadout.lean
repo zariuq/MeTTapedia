@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalContexts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalContexts
 
 /-!
 # The full continuation-arrow and authored compiler comparison
@@ -9,6 +11,9 @@ read against the authored open compiler. Context restriction, both received
 binder positions and the stored value outside its reference binder are
 retained by the comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

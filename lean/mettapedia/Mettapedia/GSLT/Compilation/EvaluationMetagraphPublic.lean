@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphScheduling
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphScheduling
 
 /-! # Public evaluator queries against a root in a live metagraph
 
@@ -7,6 +9,9 @@ declaration. The metagraph executes directly on the selected occurrence;
 the public Transform program executes the generated frames. Finite value
 queries agree even with intervening evaluations at other roots. The
 must comparison uses the scheduler of the queried root. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionScoped
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionScoped
 
 /-!
 # Scoped connection replay refutes independent first-order models
@@ -9,6 +11,8 @@ in a structure therefore remains true in each computed fresh scope. The
 actual clause-source replay preserves the uniform true-agenda invariant,
 so its accepted scoped proofs exclude every nonempty source structure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

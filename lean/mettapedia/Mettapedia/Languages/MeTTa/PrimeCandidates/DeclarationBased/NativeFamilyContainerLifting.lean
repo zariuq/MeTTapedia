@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeFamilyCapabilitySeparation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedContainerLiftingSearch
+module
+
+public import Mettapedia.TypeTheory.NativeFamilyCapabilitySeparation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedContainerLiftingSearch
 
 /-!
 # Transporting native family capabilities across exact representations
@@ -19,6 +21,9 @@ not privilege List, and it does not infer a capability from strict positivity
 alone.  Construction and elimination of recursive families remain a distinct
 native judgment supplied by their indexed-polynomial declarations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

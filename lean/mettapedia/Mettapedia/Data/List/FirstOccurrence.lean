@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Induction
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Induction
 
 /-!
 # First-occurrence positions under a supported relabeling
@@ -8,6 +10,8 @@ An index names a value, not every occurrence of it: repeated occurrences share
 their first position. Injective relabeling on the actual list support preserves
 those indices. A total relabeling need not be injective outside that support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

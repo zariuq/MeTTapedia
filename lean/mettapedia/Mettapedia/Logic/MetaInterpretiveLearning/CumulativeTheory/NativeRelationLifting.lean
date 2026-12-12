@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CompositionalRelationLifting
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILSchemaElaboration
+module
+
+public import Mettapedia.TypeTheory.CompositionalRelationLifting
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILSchemaElaboration
 
 /-!
 # Proof-relevant relation lifting for higher-order cumulative-tower candidate programs
@@ -18,6 +20,8 @@ composition theorem is stronger than support preservation: both sides are
 equivalent as types of derivations.  A generic higher-order hypothesis
 language can therefore use any such lifting; List is only one instance.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

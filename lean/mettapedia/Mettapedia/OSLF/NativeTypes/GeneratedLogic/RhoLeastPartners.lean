@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerAdequacy
-import Mettapedia.GSLT.Logic.BagSaturated
-import Mettapedia.GSLT.Logic.BagHennessyMilner
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerAdequacy
+public import Mettapedia.GSLT.Logic.BagSaturated
+public import Mettapedia.GSLT.Logic.BagHennessyMilner
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
+
+@[expose] public section
 
 /-!
 # ρ's least partners, presented by finitely many schemas
@@ -261,3 +265,5 @@ theorem bodySchema {agent : Multiset Prime} {channel body payload : Pattern}
     Or.inr (Or.inr (Or.inl ⟨lacks, holds, rfl⟩))⟩
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.Rho.LeastPartners
+
+end

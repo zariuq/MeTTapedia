@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalDispatchBridge
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionSupportFrame
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSourceInventory
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgePredecessorOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalDispatchBridge
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionSupportFrame
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSourceInventory
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgePredecessorOrigin
 
 /-!
 # Physical assertion-to-bridge scheduling
@@ -11,6 +13,9 @@ directives resident.  This module characterizes the supported authority in the
 actual MORK successor before proving that those inert shells are drained ahead
 of the compact-to-normal bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

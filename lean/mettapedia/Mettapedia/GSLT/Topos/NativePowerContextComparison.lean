@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.NativePowerPiComparison
-import Mettapedia.GSLT.Topos.NativePowerQuantifiers
-import Mettapedia.TypeTheory.DisplayedPresheafSlice
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerPiComparison
+public import Mettapedia.GSLT.Topos.NativePowerQuantifiers
+public import Mettapedia.TypeTheory.DisplayedPresheafSlice
 
 /-!
 # The actual context of native predicate variables
@@ -10,6 +12,9 @@ the predicate binder. Its comprehension context is compared with the product
 by the local power presheaf, preserving the original parameter projection.
 Thus native quantifiers retain all locally generalized predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
 
 /-!
 # One-sided context views of static-region plans
@@ -15,6 +17,8 @@ Substitution contexts need no view constructor: no plan constructor carries
 a substitution pattern, so a substitution frame in the context contradicts
 the plan's own pattern index.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

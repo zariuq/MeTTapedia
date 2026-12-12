@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedFieldProjection
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorSource
-import Mettapedia.Machines.RegisterCode
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedFieldProjection
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorSource
+public import Mettapedia.Machines.RegisterCode
 
 /-!
 # Compact equation bindings and a shown slot's retained return
@@ -18,6 +20,8 @@ ownership and the native key tests are not certified by this module. The
 completed-return theorem names the requested reader evidence separately;
 typing or a mark alone does not manufacture that evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

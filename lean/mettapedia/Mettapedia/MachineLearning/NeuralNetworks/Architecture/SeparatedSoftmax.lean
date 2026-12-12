@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
 
 /-!
 # Separated-softmax normalization boundary
@@ -15,6 +17,9 @@ cross-entropy, whereas the separated loss is invariant to that mass.  The
 final fixture records the essential negative boundary: two singleton groups
 both have separated probability one while their joint probabilities differ.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLUniformList
-import Mettapedia.Logic.HOL.UniformListInductionChart
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLUniformList
+public import Mettapedia.Logic.HOL.UniformListInductionChart
 
 /-!
 # Uniform-list chart production and intrinsic HOL proof admission
@@ -19,6 +21,9 @@ Chart rejection is non-admission, never a refutation of the source formula.
 
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartNIKService`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

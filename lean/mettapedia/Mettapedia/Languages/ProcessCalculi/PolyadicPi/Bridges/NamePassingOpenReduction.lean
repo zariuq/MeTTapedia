@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenSubstitution
 
 /-!
 # Root rewrites of the open name-passing presentation
@@ -8,6 +10,8 @@ Their interpreted endpoints are the actual unary or binary communication
 endpoints, with the fresh private channel removed by structural congruence.
 The argument and return binders are opened in their distinct positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

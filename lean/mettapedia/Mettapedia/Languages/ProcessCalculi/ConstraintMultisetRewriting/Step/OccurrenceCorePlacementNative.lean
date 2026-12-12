@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
 
 /-!
 # Joined qualification: compiled clauses are admitted exactly as native firings of the step
@@ -26,6 +28,8 @@ publication contract and is not claimed here.
   causal and schematic-storage executions in the native instance; their results are not compared
   with the native published state here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

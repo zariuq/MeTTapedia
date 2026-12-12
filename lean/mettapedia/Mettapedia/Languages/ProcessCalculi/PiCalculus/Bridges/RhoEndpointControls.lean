@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
 
 /-!
 # Positive and negative endpoint controls
@@ -7,6 +9,9 @@ These networks exercise two independent communications, duplicate messages,
 an input continuation with a retained binder, and the distinction between a
 one-step variable convention and invariant prefix safety.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointControls

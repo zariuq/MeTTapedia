@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # Exact wire semantics for inference languages
@@ -15,6 +17,9 @@ definition cannot serialize as its unguarded counterpart.  There is no
 reduced executable schema beside it: every checker-facing language uses the
 same lossless carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceLanguageWire
 
@@ -547,7 +552,7 @@ theorem checkEncodedLanguage_encodeDefinition
 
 /-! ## Positive and negative canaries -/
 
-private def guardedRule : RuleSchema :=
+def guardedRule : RuleSchema :=
   { id := ⟨"guarded"⟩
     metavariables := [("body", 1), ("replacement", 0), ("result", 0)]
     premises := []
@@ -556,7 +561,7 @@ private def guardedRule : RuleSchema :=
         [.subst (.fvar "body") (.fvar "replacement"), .fvar "result"]
     sideConditions := [.explicitSubstitution 0 0 1 2] }
 
-private def unguardedRule : RuleSchema :=
+def unguardedRule : RuleSchema :=
   { guardedRule with sideConditions := [] }
 
 /-- A guarded rule and its unsound unguarded erasure have distinct wire

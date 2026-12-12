@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Maude.ConditionalMaxBoolHooks
-import Mettapedia.Languages.Maude.TheoryEmbedding
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxBoolHooks
+public import Mettapedia.Languages.Maude.TheoryEmbedding
 
 /-! BOOL is conservative on all closed, well-sorted terms of the executable
 conditional-max signature. The forward implication permits derivations that
 leave that signature and use the whole imported conditional relation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

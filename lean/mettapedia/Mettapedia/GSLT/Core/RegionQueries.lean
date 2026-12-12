@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Predicate queries, aggregate queries, and the promotion of speculative results
@@ -72,6 +74,8 @@ differ on two rows with one binding (`occurrences_ne_answers`).
 The promotion of speculative results that rests on these queries is in
 `Mettapedia.GSLT.Core.SpeculativePromotion`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

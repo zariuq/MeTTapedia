@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+import all Init.Prelude
 
 /-!
 # Formation-sensitive admission of the native List eliminator
@@ -14,6 +17,9 @@ These are declaration and schema obligations. They do not establish
 confluence, normalization, or subject reduction for arbitrary combined-profile
 programs.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

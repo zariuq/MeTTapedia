@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreSpecialization
 
 /-! # Membership relations preserved by equation-predicate encoding
 
@@ -6,6 +8,9 @@ Equality of encoded stores means equality of equation membership, rather
 than equality of list order or duplicate counts. Transported inclusion has
 an exact indexed-list characterization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

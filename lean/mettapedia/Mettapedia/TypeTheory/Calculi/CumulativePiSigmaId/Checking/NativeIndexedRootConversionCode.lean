@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+import all Init.Prelude
 
 /-!
 # Executable codes for the authored native List and identity roots
@@ -16,6 +19,9 @@ its declarations have no delta values, so the three authored iota constructors
 exhaust its roots. This is conversion-evidence checking, not a total conversion
 decision procedure or formation-sensitive List/J subject reduction.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

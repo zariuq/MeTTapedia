@@ -1,0 +1,162 @@
+; Written by tcalc_emit_proof_rules from TCalcSpec.ProofRules.ContextRules. The rules are stated there.
+; What the rules of derivations.tcalc do not know: a context. These rules are trusted, and general in the
+; theory: they read which judgment a variable is assumed in from a row of the theory,
+;   (assumption FAMILY $x FORM)        e.g. (assumption typed $x (typed $x $A))
+; "a variable x may be assumed in typed, as (typed x A) for one A".
+;
+; Three things follow from that row, and nothing else is said about a context here.
+;  1. A derivation of the judgment may be the assumption of a variable. Cases on the judgment have that to
+;     answer: for a variable of their own, (variable () PROOF), and for each variable the case already has
+;     (known by the hypothesis that turned out to be its assumption).
+;     A variable is a name, different from every term a rule builds, and it has one assumption in a judgment.
+;     As in derivations.tcalc, each case and each answer that a case cannot be rests on a most general solution
+;     (general): a less general one would cover part of the case and call the case answered.
+;  2. A hypothesis "for every x, if A of x then C of x" whose A is such an assumption can be opened:
+;     (suppose F (D B) PROOF) checks PROOF with a new variable, D its assumption and B the C of it. The new
+;     variable is not in the goal. B is inside the derivation inducted on if F is.
+;  3. The goal of 2 is a judgment no assumption can reach: its rules have no premise, and no variable is assumed
+;     in it. (What is proved with the variable then holds without it.)
+;  4. A theory may say that a variable assumed in one judgment is assumed in another as well:
+;       (together $x FORM1 FORM2)      e.g. (together $x (checks $x $A) (typed $x $A))
+;     "a variable that checks at A is typed at A, and the other way round". Then the case of a variable has both
+;     assumptions (the second is what the case brings: (variable (D2) PROOF)); both are the variable's, and a
+;     case on either answers for both; the second is not inside the derivation inducted on. A premise "for every
+;     x, if A of x then C of x" is proved by (assume (D D2) PROOF): PROOF proves C of a new variable that has both.
+;     A hypothesis "for every x, ..." used on the assumption of a variable (one bound by suppose or assume) is
+;     inside the derivation inducted on if the hypothesis is; used on anything else it may be larger, and is not.
+;     The theorem being proved used on it, (ih (F D) ...), takes what that use proves and nothing else the words
+;     (F D) may stand for: the proof language binds any term as the name of a hypothesis.
+;     (Forced by type_checking_sound, languages/typecheck-sound.tcalc: the checker's premise is about every x
+;     that checks at a, the typing rule's about every x typed at a.)
+(step every)
+(store set)
+(observe outcomes)
+(native-binder lam)
+(binding-list suppose 2)
+(binding-list assume 1)
+
+; ---- 1. the hypotheses of a case that are assumptions of variables, and the cases they add
+(rule assumed-start (read (theorem-of (root $name) $name)) (make (assumed (root $name) none)))
+(rule assumed-same (read (child-of $p (child $p $n $k)) (assumed $p $list)) (check (/= $k variable))
+  (make (assumed (child $p $n $k) $list)))
+(rule assumed-more (read (child-of $p (child $p $n variable)) (variable-alone (child $p $n variable))
+                    (assumed $p $list)) (make (assumed (child $p $n variable) (seen $n $list))))
+(rule assumed-paired (read (child-of $p (child $p $n variable)) (variable-paired (child $p $n variable) $d2)
+                    (assumed $p $list)) (make (assumed (child $p $n variable) (seen $d2 (seen $n $list)))))
+
+; a variable of its own: the judgment is the assumption of a new name
+(rule case-variable (read (split $id $n named) (on $id $n $j $env $goal) (arm $id variable $names $proof)
+                    (assumption $fam $x $j) (mode-of $id $mode)) (new $x) (absent (node (child $id $n variable) $any))
+  (absent (together $y $j $o)) (absent (together $y $o $j)) (open) (general)
+  (make (node (child $id $n variable) $proof) (child-of $id (child $id $n variable))
+        (variable-alone (child $id $n variable)) (case-of $id variable (child $id $n variable))
+        (child-names (child $id $n variable) $names) (bringing (child $id $n variable) $names end $env $goal $mode)))
+(rule case-variable-any (read (split $id $n any) (on $id $n $j $env $goal) (arm $id any $names $proof)
+                    (assumption $fam $x $j)) (new $x) (absent (node (child $id $n variable) $any))
+  (absent (together $y $j $o)) (absent (together $y $o $j)) (open) (general)
+  (make (node (child $id $n variable) $proof) (child-of $id (child $id $n variable))
+        (variable-alone (child $id $n variable)) (case-of $id variable (child $id $n variable))
+        (child-names (child $id $n variable) $names) (bringing (child $id $n variable) $names end $env $goal plain)))
+(rule variable-cannot-be (read (split $id $n $kind) (on $id $n $j $env $goal) (judged $id $fam)
+                    (assumption $fam $x $form)) (new $x) (apart $j $form) (general) (make (variable-answered $id)))
+(rule variable-proved (read (case-of $id variable $c) (closed $c)) (make (variable-answered $id)))
+
+; a variable the case already has: the judgment is that variable's assumption
+(rule among (read (split $id $n $kind) (on $id $n $j $env $goal) (judged $id $fam) (assumption $fam $x $form)
+                    (assumed $id $list)) (open) (make (among $id $n $list $j $env $goal)))
+(rule among-next (read (among $id $n (seen $m $list) $j $env $goal)) (open) (make (among $id $n $list $j $env $goal)
+        (beside $id $n $m $j $env $env $goal)))
+(rule beside-past (read (beside $id $n $m $j (bind $o $jo $rest) $env $goal)) (check (/= $o $m)) (open)
+  (make (beside $id $n $m $j $rest $env $goal)))
+(rule beside-found (read (beside $id $n $m $j (bind $m $jm $rest) $env $goal)) (open)
+  (make (on-both $id $n $m $j $jm $env $goal)))
+(rule case-assumption (read (split $id $n any) (on-both $id $n $m $j $j $env $goal) (arm $id any $names $proof))
+  (open) (general) (make (node (child $id $n (assumption-of $m)) $proof)
+        (child-of $id (child $id $n (assumption-of $m)))
+        (case-of $id (assumption-of $m) (child $id $n (assumption-of $m)))
+        (child-names (child $id $n (assumption-of $m)) $names)
+        (bringing (child $id $n (assumption-of $m)) $names end $env $goal plain)))
+(rule assumption-cannot-be (read (on-both $id $n $m $j $jm $env $goal)) (apart $j $jm) (general)
+  (make (assumption-answered $id $m)))
+(rule assumption-proved (read (case-of $id (assumption-of $m) $c) (closed $c)) (make (assumption-answered $id $m)))
+(rule walk-start (read (split $id $n $kind) (assumed $id $list)) (make (walk $id $list)))
+(rule walk-next (read (walk $id (seen $m $list))) (make (walk $id $list)))
+(rule walk-end (read (walk $id none)) (make (walked $id none)))
+(rule walk-one (read (walk $id (seen $m $list)) (assumption-answered $id $m) (walked $id $list))
+  (make (walked $id (seen $m $list))))
+(rule assumptions-answered (read (split $id $n $kind) (assumed $id $list) (walked $id $list) (variable-answered $id))
+  (make (assumptions-answered $id)))
+
+; ---- 3. judgments no assumption can reach
+(rule reach-start (read (family $f $ks)) (make (premise-free $f $ks)))
+(rule reach-next (read (premise-free $f (more $k $ks)) (constructor $k $f end $c)) (make (premise-free $f $ks)))
+(rule reach-none (read (premise-free $f end)) (absent (assumption $f $x $form)) (make (out-of-reach $f)))
+
+; ---- 2. opening a hypothesis with a new variable
+(rule suppose-ask (read (check-proof $e $g (suppose $f ($d $b) $p))) (make (lookup $e $f) (ask-unused $e $d)
+        (ask-unused $e $b)))
+
+; (unused E NAME): no hypothesis of E has the name, and it is a name a proof may bind
+(rule unused-end (read (ask-unused empty $n)) (name $n) (make (unused empty $n)))
+(rule unused-ask (read (ask-unused (bind $m $j $rest) $n)) (check (/= $m $n)) (make (ask-unused $rest $n)))
+(rule unused-more (read (ask-unused (bind $m $j $rest) $n) (unused $rest $n)) (check (/= $m $n))
+  (make (unused (bind $m $j $rest) $n)))
+(rule suppose (read (check-proof $e ($gf $g1 $g2) (suppose $f ($d $b) $p)) (out-of-reach $gf)
+                    (found $e $f (forall (lam (implies (@apply $A ^0) (@apply $C ^0))))) (assumption $fam $c $form)
+                    (unused $e $d) (unused $e $b)) (new $c) (check (/= $d $b)) (tell (= (@apply $A $c) $form))
+  (absent (supposed $e ($gf $g1 $g2) $f $d $b $p $any $env2))
+  (make (supposed $e ($gf $g1 $g2) $f $d $b $p $c (bind $b (@apply $C $c) (bind $d (@apply $A $c) $e)))
+        (check-proof (bind $b (@apply $C $c) (bind $d (@apply $A $c) $e)) ($gf $g1 $g2) $p)
+        (assumption-bound (bind $d (@apply $A $c) $e) $d)))
+(rule suppose-case (read (supposed $e $g $f $d $b $p $c $env2) (case-env $e $id)) (make (case-env $env2 $id)))
+(rule suppose-inside-ask (read (supposed $e $g $f $d $b $p $c $env2)) (make (ask-inside $e $f)))
+(rule suppose-inside (read (supposed $e $g $f $d $b $p $c $env2) (inside $e $f)) (make (marked $env2 $b)))
+(rule supposed (read (supposed $e $g $f $d $b $p $c $env2) (checked-proof $env2 $g $p))
+  (make (checked-proof $e $g (suppose $f ($d $b) $p))))
+
+; ---- 4. a variable assumed in two judgments at once
+(rule case-variable-both (read (split $id $n named) (on $id $n $j $env $goal) (arm $id variable (more $d2 end) $proof)
+                    (assumption $fam $x $j) (together $x $j $other)) (new $x)
+  (absent (node (child $id $n variable) $any)) (open) (general) (make (node (child $id $n variable) $proof)
+        (child-of $id (child $id $n variable)) (variable-paired (child $id $n variable) $d2)
+        (case-of $id variable (child $id $n variable)) (child-names (child $id $n variable) (more $d2 end))
+        (bringing (child $id $n variable) (more $d2 end) (more $other end) $env $goal plain)))
+(rule case-variable-both-ways (read (split $id $n named) (on $id $n $j $env $goal)
+                    (arm $id variable (more $d2 end) $proof) (assumption $fam $x $j) (together $x $other $j)) (new $x)
+  (absent (node (child $id $n variable) $any)) (open) (general) (make (node (child $id $n variable) $proof)
+        (child-of $id (child $id $n variable)) (variable-paired (child $id $n variable) $d2)
+        (case-of $id variable (child $id $n variable)) (child-names (child $id $n variable) (more $d2 end))
+        (bringing (child $id $n variable) (more $d2 end) (more $other end) $env $goal plain)))
+(rule assume-ask (read (check-proof $e $g (assume ($d $d2) $p))) (make (ask-unused $e $d) (ask-unused $e $d2)))
+(rule assume (read (check-proof $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) (assume ($d $d2) $p))
+                    (together $c $form $other) (unused $e $d) (unused $e $d2)) (new $c) (check (/= $d $d2))
+  (tell (= (@apply $A $c) $form))
+  (absent (assuming $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) $d $d2 $p $any $env2))
+  (make (assuming $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) $d $d2 $p $c (bind $d2 $other (bind $d (@apply $A $c) $e)))
+        (check-proof (bind $d2 $other (bind $d (@apply $A $c) $e)) (@apply $C $c) $p)
+        (assumption-bound (bind $d (@apply $A $c) $e) $d)
+        (assumption-bound (bind $d2 $other (bind $d (@apply $A $c) $e)) $d2)))
+(rule assume-other-way (read (check-proof $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) (assume ($d $d2) $p))
+                    (together $c $other $form) (unused $e $d) (unused $e $d2)) (new $c) (check (/= $d $d2))
+  (tell (= (@apply $A $c) $form))
+  (absent (assuming $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) $d $d2 $p $any $env2))
+  (make (assuming $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) $d $d2 $p $c (bind $d2 $other (bind $d (@apply $A $c) $e)))
+        (check-proof (bind $d2 $other (bind $d (@apply $A $c) $e)) (@apply $C $c) $p)
+        (assumption-bound (bind $d (@apply $A $c) $e) $d)
+        (assumption-bound (bind $d2 $other (bind $d (@apply $A $c) $e)) $d2)))
+(rule assuming-case (read (assuming $e $g $d $d2 $p $c $env2) (case-env $e $id)) (make (case-env $env2 $id)))
+(rule assumed (read (assuming $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) $d $d2 $p $c $env2)
+                    (checked-proof $env2 (@apply $C $c) $p))
+  (make (checked-proof $e (forall (lam (implies (@apply $A ^0) (@apply $C ^0)))) (assume ($d $d2) $p))))
+(rule at-variable-ask (read (infer-proof $e (ih ($f $d) . $ps))) (make (ask-inside $e $f) (lookup $e $f)
+        (ask-assumption $e $d) (lookup $e $d)))
+(rule by-hypothesis-at-variable (read (infer-proof $e (ih ($f $d) . $ps)) (case-env $e $id) (theorem-of $id $name)
+                    (statement $name (more ($n $j) $hyps) $c) (inside $e $f)
+                    (found $e $f (forall (lam (implies (@apply $A ^0) (@apply $C ^0))))) (assumption-in $e $d)
+                    (found $e $d $jd)) (tell (= (@apply $A $x) $jd) (= (@apply $C $x) $j)) (open)
+  (make (using $e (ih ($f $d) . $ps) $c $ps $hyps named)))
+(rule assumption-here (read (ask-assumption $e $d) (assumption-bound $e $d)) (make (assumption-in $e $d)))
+(rule assumption-ask-below (read (ask-assumption (bind $m $j $rest) $d)) (check (/= $m $d))
+  (make (ask-assumption $rest $d)))
+(rule assumption-above (read (ask-assumption (bind $m $j $rest) $d) (assumption-in $rest $d)) (check (/= $m $d))
+  (make (assumption-in (bind $m $j $rest) $d)))

@@ -1,6 +1,11 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalEthicsKernel
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsKernel
-import Mathlib.Computability.Partrec
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalEthicsKernel
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsKernel
+public import Mathlib.Computability.Partrec
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

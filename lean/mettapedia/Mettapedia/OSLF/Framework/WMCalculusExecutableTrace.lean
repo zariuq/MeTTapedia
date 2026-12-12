@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusExecutableOccurrence
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusExecutableOccurrence
 
 /-!
 # Finite executable occurrence traces for the WM calculus
@@ -9,6 +11,9 @@ retains intermediate typed terms. Erasure is exact on support against both
 the typed WM contextual relation and the authored LanguageDef relation, but
 is not an isomorphism of proof-relevant execution records.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

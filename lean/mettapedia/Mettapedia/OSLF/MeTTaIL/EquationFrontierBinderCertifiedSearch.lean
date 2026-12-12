@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch
-import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch
+public import Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated
 
 /-!
 # Semantic coverage of the actual resumable binder search
@@ -12,6 +14,9 @@ use independent equation generators and actual scoped rule-instance judgments.
 Complete endpoint and modal readouts are earned from quiescence and the proved
 local interpreter contracts. Primitive origins retain the original receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
-import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceTokens
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceTokens
 
 /-!
 # Occurrence-parametric abstraction of the retained region plan
@@ -9,6 +11,8 @@ ordered occurrence. Only the local name assigned to an existing occurrence is
 parameterized. Argument and element spines retain their exact append positions;
 no key lookup reconstructs an origin.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

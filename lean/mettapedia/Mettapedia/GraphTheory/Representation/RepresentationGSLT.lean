@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.Transformations
+module
+
+public import Mettapedia.GraphTheory.Representation.Transformations
 
 /-!
 # The finite graph-representation refinement-path GSLT
@@ -13,6 +15,8 @@ internal loop, worklist, accumulator, or algorithmic cost of that conversion.
 Detailed machines live in separate modules and prove exact agreement with
 these refinements.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.RepresentationGSLT
 

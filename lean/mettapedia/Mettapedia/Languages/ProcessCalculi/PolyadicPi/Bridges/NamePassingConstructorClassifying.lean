@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationOperations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
-import Mettapedia.GSLT.Core.LambdaTheory
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationOperations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
+public import Mettapedia.GSLT.Core.LambdaTheory
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # The closed and finite-limit constructor interpretation
@@ -20,6 +22,8 @@ universe. This constructor completion has no authored operational-edge sort
 or extra static equations; their classifying comparison remains a separate
 obligation of the full process-theory interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,10 +85,10 @@ def signature : Signature (C := Base.{v}) (symbols := symbols.{v}) where
   right origin := nomatch origin.down
   equation_before origin := nomatch origin.down
 
-private def namesFormed : Derivation signature.{v} (.object names) :=
+def namesFormed : Derivation signature.{v} (.object names) :=
   .objectName (signature := signature) (ULift.up ObjectName.names)
 
-private def termsFormed : Derivation signature.{v} (.object terms) :=
+def termsFormed : Derivation signature.{v} (.object terms) :=
   .objectName (signature := signature) (ULift.up ObjectName.terms)
 
 def headers : HeaderFormation signature.{v} where
@@ -119,7 +123,7 @@ def sourceTheory : Mettapedia.GSLT.Core.LambdaTheory.{v, v} :=
 variable {C : Type u} [Category.{v} C]
 variable [CartesianMonoidalCategory C] [MonoidalClosed C] [HasFiniteLimits C]
 
-private def emptyBaseFunctor : Base.{v} ⥤ C where
+def emptyBaseFunctor : Base.{v} ⥤ C where
   obj object := isEmptyElim object
   map {source} _ := isEmptyElim source
   map_id object := isEmptyElim object

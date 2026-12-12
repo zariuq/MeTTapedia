@@ -1,6 +1,11 @@
-import Mettapedia.Computability.NaturalWordMachine
-import Mettapedia.Computability.WordDropLastMachine
-import Mettapedia.Computability.FramedWordMapping
+module
+
+public import Mettapedia.Computability.NaturalWordMachine
+public import Mettapedia.Computability.WordDropLastMachine
+public import Mettapedia.Computability.FramedWordMapping
+import all Mathlib.Logic.Equiv.Defs
+
+public section
 
 /-!
 # Physical inverse of the dense word/natural field codec
@@ -35,7 +40,7 @@ theorem digits_field (word : BinString) :
   rw [← NaturalWordMachine.encoded_field, List.flatMap_append, digits_symbol]
   simp [digits]
 
-def digitMachine : FinTM2 := WordHomomorphismMachine.machine digits
+@[expose] def digitMachine : FinTM2 := WordHomomorphismMachine.machine digits
 
 local instance : Fintype (digitMachine.Γ digitMachine.k₁) := inferInstanceAs (Fintype Bool)
 local instance : Inhabited (digitMachine.Γ digitMachine.k₁) := inferInstanceAs (Inhabited Bool)
@@ -44,12 +49,12 @@ local instance : Fintype (BinaryStackArithmetic.machine.Γ BinaryStackArithmetic
 local instance : Inhabited (BinaryStackArithmetic.machine.Γ BinaryStackArithmetic.machine.k₁) :=
   inferInstanceAs (Inhabited Bool)
 
-def incremented : FinTM2 := StackMachineComposition.machine digitMachine BinaryStackArithmetic.machine (Equiv.refl Bool)
+@[expose] def incremented : FinTM2 := StackMachineComposition.machine digitMachine BinaryStackArithmetic.machine (Equiv.refl Bool)
 
 local instance : Fintype (incremented.Γ incremented.k₁) := inferInstanceAs (Fintype Bool)
 local instance : Inhabited (incremented.Γ incremented.k₁) := inferInstanceAs (Inhabited Bool)
 
-def machine : FinTM2 :=
+@[expose] def machine : FinTM2 :=
   StackMachineComposition.machine incremented (WordDropLastMachine.machine Bool) (Equiv.refl Bool)
 
 attribute [local implicit_reducible] digitMachine incremented machine WordDropLastMachine.machine
@@ -84,7 +89,7 @@ local instance : Fintype (machine.Γ machine.k₁) := inferInstanceAs (Fintype B
 local instance : Inhabited (machine.Γ machine.k₁) := inferInstanceAs (Inhabited Bool)
 local instance : Inhabited (machine.Γ machine.k₀) := inferInstanceAs (Inhabited Γ')
 
-def vectorMachine : FinTM2 := FramedWordMapping.machine machine
+@[expose] def vectorMachine : FinTM2 := FramedWordMapping.machine machine
 
 /-- Every field occurrence is decoded in place in the ordered frame, including
 empty words and repeated words. All subroutine transfers are in the clock. -/
@@ -112,3 +117,5 @@ noncomputable def vector_outputs (words : List BinString) :
   exact ⟨run.toEvalsTo, run.steps_le_m.trans bound⟩
 
 end Mettapedia.Computability.NaturalWordDecodingMachine
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedCutStore
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Machines.OrderedCutStore
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Finite canonical storage planning in the region portfolio
@@ -9,6 +11,8 @@ cell-cost layout and returns the actual ordered occurrence store. Decoding,
 matching, occurrence identity and duplicates are preserved. The plan is not
 globally optimal over all storage policies or physical native representations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

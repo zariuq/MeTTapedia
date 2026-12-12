@@ -1,0 +1,4 @@
+; A case ruled out because the engine finds no solution, where the solution is a body the engine cannot guess:
+; "nothing steps to an abstraction". Refused.
+(theorem beta-to-abs ((s (step $t (abs $a $body)))) (eq base (arrow base base))
+  (invert s () nope))

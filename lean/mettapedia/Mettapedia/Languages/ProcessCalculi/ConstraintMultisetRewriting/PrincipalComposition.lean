@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
 
 /-!
 # Principal-answer transport of conditional occurrence composition
@@ -12,6 +14,8 @@ Original output shape and occurrence resource tests remain explicit. This is
 conditional sequential composition; atomic replacement under interference
 requires its additional observation and mover conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

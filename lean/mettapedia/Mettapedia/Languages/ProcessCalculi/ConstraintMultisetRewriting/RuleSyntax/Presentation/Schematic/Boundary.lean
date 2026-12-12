@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Boundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Boundary
 
 /-!
 # Where the presentation with unknowns stops
@@ -36,6 +38,9 @@ The rule `tellRule` reads a row `y`, tells `y = 5`, and makes `9`; it is in the 
 * So **no presentation whose terms record only the present rows and their labels**, whatever its rewrites and
   premises (oracles included), has the step's firing possibility at both states (`knowledge_needed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -190,8 +195,8 @@ theorem emptyState_ground : GroundLabels emptyState (fun _ => .sym 0) := fun _ i
   absurd inside (Finset.notMem_empty _)
 
 /-- Make identity `0`, opening `x` beyond the knowledge. -/
-def freshFiring : Firing ℕ E {r | r ∈ freshProgram} emptyState.frame :=
-  ⟨makeFresh, List.mem_singleton_self _, PUnit.unit, shift (knowledgeBound emptyState.knowledge), ⟨[], [], [0]⟩,
+def freshFiring : Firing ℕ E (Program.ofList freshProgram) emptyState.frame :=
+  ⟨makeFresh, ⟨none, rfl⟩, PUnit.unit, shift (knowledgeBound emptyState.knowledge), ⟨[], [], [0]⟩,
     []⟩
 
 /-- **The rule fires at the empty store** on `RuleSyntax.step`. -/
@@ -209,12 +214,12 @@ theorem makeFresh_fires : (schematicStep ℕ freshProgram).Admits (s := emptySta
 
 /-- **The result of every firing of `makeFresh` at the empty store reads as no bag of rows**: two solutions of its
 knowledge send the fresh unknown to `0` and to `1`. -/
-theorem survivor_unread (g : Firing ℕ E {r | r ∈ freshProgram} emptyState.frame)
+theorem survivor_unread (g : Firing ℕ E (Program.ofList freshProgram) emptyState.frame)
     (admitted : (schematicStep ℕ freshProgram).Admits (s := emptyState) g) :
     ¬ ∃ bag, ReadsAs ((schematicStep ℕ freshProgram).result g admitted) bag := by
   rintro ⟨bag, reads⟩
   obtain ⟨fresh, ⟨_, _, takeLength, readLength, produceLength, _⟩, -, -⟩ := (admits_iff g).mp admitted
-  have isRule : g.rule = makeFresh := List.mem_singleton.mp g.member
+  have isRule : g.rule = makeFresh := List.mem_singleton.mp (Program.mem_ofList.mp g.member)
   have reading : ∀ k : ℕ, ∃ u : Subst rowSig,
       A.Models u ((schematicStep ℕ freshProgram).result g admitted).knowledge ∧
       ((schematicStep ℕ freshProgram).result g admitted).present.val.map
@@ -330,8 +335,8 @@ def toldSix : SState ℕ := ⟨PUnit.unit, [(x, sym 6)], {0}, fun _ => x⟩
 def shiftOne : Subst rowSig := fun v => .var (v + 1)
 
 /-- Read the row `0`, make identity `1`. -/
-def tellFiring : Firing ℕ E {r | r ∈ tellProgram} openCaller.frame :=
-  ⟨tellRule, List.mem_singleton_self _, PUnit.unit, shiftOne, ⟨[], [0], [1]⟩, []⟩
+def tellFiring : Firing ℕ E (Program.ofList tellProgram) openCaller.frame :=
+  ⟨tellRule, ⟨none, rfl⟩, PUnit.unit, shiftOne, ⟨[], [0], [1]⟩, []⟩
 
 theorem tellFiring_information : tellFiring.information X openCaller = [(.var 1, x), (.var 1, sym 5)] := rfl
 
@@ -365,11 +370,11 @@ theorem tellFiring_admitted : (schematicStep ℕ tellProgram).Admits (s := openC
 /-- **Beside the knowledge `x = 6`, with the same rows and labels, no firing of the tell is admitted**: its
 information would equate `5` and `6`. -/
 theorem toldSix_refused :
-    ¬ ∃ g : Firing ℕ E {r | r ∈ tellProgram} toldSix.frame, (schematicStep ℕ tellProgram).Admits (s := toldSix) g := by
+    ¬ ∃ g : Firing ℕ E (Program.ofList tellProgram) toldSix.frame, (schematicStep ℕ tellProgram).Admits (s := toldSix) g := by
   rintro ⟨g, admitted⟩
   obtain ⟨-, ⟨_, _, _, readLength, _, _⟩, enabled, solvable, -, -⟩ := (admits_iff g).mp admitted
   obtain ⟨σ, solved⟩ := (Frames.ofSubstitution_solvable_iff A _).mp solvable
-  have isRule : g.rule = tellRule := List.mem_singleton.mp g.member
+  have isRule : g.rule = tellRule := List.mem_singleton.mp (Program.mem_ofList.mp g.member)
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := g
   obtain rfl : rule = tellRule := isRule
   obtain ⟨o, rfl⟩ : ∃ o, read = [o] := List.length_eq_one_iff.mp readLength.symm
@@ -377,7 +382,7 @@ theorem toldSix_refused :
   have isZero : o = 0 := by simpa [toldSix] using present
   subst isZero
   have known := Firing.knowledge_solved (b := PUnit.unit)
-    (⟨tellRule, member, ext, opening, ⟨taken, [0], made⟩, seen⟩ : Firing ℕ E {r | r ∈ tellProgram} toldSix.frame)
+    (⟨tellRule, member, ext, opening, ⟨taken, [0], made⟩, seen⟩ : Firing ℕ E (Program.ofList tellProgram) toldSix.frame)
     solved (x, sym 6) (List.mem_singleton_self _)
   have six : σ.applyTerm x = sym 6 := by
     have composed : Subst.applyTerm (σ.comp (Subst.id rowSig)) x = Subst.applyTerm (σ.comp (Subst.id rowSig)) (sym 6) :=
@@ -385,10 +390,10 @@ theorem toldSix_refused :
     rw [Subst.comp_id_right] at composed
     exact composed
   have read := Firing.read_solved (b := PUnit.unit)
-    (⟨tellRule, member, ext, opening, ⟨taken, [0], made⟩, seen⟩ : Firing ℕ E {r | r ∈ tellProgram} toldSix.frame)
+    (⟨tellRule, member, ext, opening, ⟨taken, [0], made⟩, seen⟩ : Firing ℕ E (Program.ofList tellProgram) toldSix.frame)
     solved (p := opening.applyTerm x) (o := 0) (List.mem_singleton_self _)
   have told := Firing.tell_solved (b := PUnit.unit)
-    (⟨tellRule, member, ext, opening, ⟨taken, [0], made⟩, seen⟩ : Firing ℕ E {r | r ∈ tellProgram} toldSix.frame)
+    (⟨tellRule, member, ext, opening, ⟨taken, [0], made⟩, seen⟩ : Firing ℕ E (Program.ofList tellProgram) toldSix.frame)
     solved (e := (opening.applyTerm x, opening.applyTerm (sym 5))) (List.mem_singleton_self _)
   have readEq : σ.applyTerm (opening.applyTerm x) = σ.applyTerm (Subst.applyTerm (Subst.id rowSig) x) := read
   have toldEq : σ.applyTerm (opening.applyTerm x) = σ.applyTerm (opening.applyTerm (sym 5)) := told
@@ -402,10 +407,10 @@ possibility at the two states cannot be the step's firing possibility at both. -
 theorem knowledge_needed (storeOf : Finset ℕ → (ℕ → Tm) → Pattern) (L : LanguageDef)
     (φ : EquationPredicate (langGSLTUsing relEnv L)) :
     ¬ (((langDiamondUsing relEnv L φ).1 (storeOf openCaller.present openCaller.label) ↔
-          ∃ g : Firing ℕ E {r | r ∈ tellProgram} openCaller.frame,
+          ∃ g : Firing ℕ E (Program.ofList tellProgram) openCaller.frame,
             (schematicStep ℕ tellProgram).Admits (s := openCaller) g) ∧
         ((langDiamondUsing relEnv L φ).1 (storeOf toldSix.present toldSix.label) ↔
-          ∃ g : Firing ℕ E {r | r ∈ tellProgram} toldSix.frame,
+          ∃ g : Firing ℕ E (Program.ofList tellProgram) toldSix.frame,
             (schematicStep ℕ tellProgram).Admits (s := toldSix) g)) := by
   rintro ⟨atOpen, atTold⟩
   exact toldSix_refused (atTold.mp (atOpen.mpr ⟨tellFiring, tellFiring_admitted⟩))

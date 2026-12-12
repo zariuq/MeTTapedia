@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.WrittenDomains
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.WrittenDomains
 
 /-!
 # Scope recovery for the native dependent term grammar
@@ -14,6 +16,8 @@ their agreement with the independently defined scoped operations is proved.
 These are symbolic syntax contracts. Allocation, integer bounds and the C
 implementation are separate refinement obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

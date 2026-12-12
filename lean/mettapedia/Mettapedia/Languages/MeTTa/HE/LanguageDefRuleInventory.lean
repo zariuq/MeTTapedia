@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
 
 /-!
 # HE LanguageDef rule inventory
@@ -16,6 +18,9 @@ HE presentation and the declarative evaluator remains an open obligation; a
 proved bidirectional relation, when it exists, belongs in a separate module
 named for the simulation it establishes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.LanguageDefRuleInventory
 

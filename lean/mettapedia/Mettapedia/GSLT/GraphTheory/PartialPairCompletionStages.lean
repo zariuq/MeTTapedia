@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStep
-import Mathlib.Data.Nat.Basic
-import Mathlib.Order.DirectedInverseSystem
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStep
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Order.DirectedInverseSystem
 
 /-!
 # Canonical-completion stages and coherent inclusions
@@ -12,6 +14,8 @@ defined, so reflection concerns outputs in the embedded old carrier, not
 unconditional reflection of definedness. The stage tower is a directed
 system; the total limit coding and graph model are not constructed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.CompletionStages
 

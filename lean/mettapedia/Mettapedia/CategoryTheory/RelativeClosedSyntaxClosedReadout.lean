@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
 
 /-!
 # Complete readouts of the generated category's chosen closed structure
@@ -9,6 +11,8 @@ Mathlib uncurry with the authored evaluation application. These equations
 bridge the tensor-left convention of the categorical adjunction and the
 context-then-argument convention of the raw grammar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

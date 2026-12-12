@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RadixDigitMachine
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.RadixDigitMachine
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # Reified radix-digit-machine LanguageDef
@@ -10,6 +12,8 @@ is named `RadixDigitExecuteInstruction`. Its independent mathematical realizatio
 `RadixDigitMachine.executeInstruction`, and correspondence remains a separate
 qualification theorem rather than a wire-format assumption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RadixDigitLanguageDef
 

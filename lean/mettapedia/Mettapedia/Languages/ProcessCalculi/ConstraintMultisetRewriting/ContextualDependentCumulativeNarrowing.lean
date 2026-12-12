@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongWeakening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongWeakening
 
 /-!
 # Narrowing universe declarations
@@ -20,6 +22,8 @@ universe below `Γ`'s. Then:
 * **narrowing reflects equality up to heads** (`same_of_narrows`): the normal forms in `Γ` of two terms equal in `Δ`
   agree up to heads. Equality itself is reflected in `ContextualDependentCumulativeHeads` (`equal_of_narrows`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

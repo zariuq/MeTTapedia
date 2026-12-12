@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Fields of a word
 
@@ -14,6 +17,8 @@ and when the slots also cover the word, packing an unpacking returns the
 word. These are the laws a layout's fields obey; `LayoutCodes` builds the
 layouts on them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,7 +152,8 @@ theorem get_eq_shift_mask (w s n : Nat) : get w s n = (w >>> s) &&& (2 ^ n - 1) 
 structure Slot where
   shift : Nat
   width : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LayoutAlgebra.Slot
 
 namespace Slot
 

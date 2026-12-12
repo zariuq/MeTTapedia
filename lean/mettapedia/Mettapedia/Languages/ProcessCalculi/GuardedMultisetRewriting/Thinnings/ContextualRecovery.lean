@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualPatterns
 
 /-!
 # Recovering a contextual body along a variable spine
@@ -9,6 +11,8 @@ Recovery renames selected indices back to parameter positions and verifies
 scope and reconstruction. Completeness and uniqueness follow from the proved
 left inverse on scoped bodies, including bodies with internal binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

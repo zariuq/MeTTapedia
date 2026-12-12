@@ -1,5 +1,36 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalControls
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalControls
+
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedLocalControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Overlapping beta firings in the generic event presheaf
@@ -170,3 +201,5 @@ theorem two_firings_same_reduction :
   ⟨event_sections_distinct, endpoint_pairs_equal, general_reduction_member, identity_reduction_member⟩
 
 end Mettapedia.OSLF.Binding.IntrinsicScopedLocalActedPresheafMultiplicityControl
+
+end

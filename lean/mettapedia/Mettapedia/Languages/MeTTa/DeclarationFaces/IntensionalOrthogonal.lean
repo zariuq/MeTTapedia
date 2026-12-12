@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Intensional
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Intensional
 
 /-!
 # Admission implies the orthogonality test of the λΠ-modulo theory
@@ -23,6 +25,8 @@ The test asks five things of each translated rule, and each comes from admission
 Two applications of constants clash when their heads or their numbers of arguments differ: a common
 instance would have one head and one depth of application (`clashes_false_heads`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

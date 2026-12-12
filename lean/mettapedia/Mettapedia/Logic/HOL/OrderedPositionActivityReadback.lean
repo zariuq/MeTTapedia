@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ConstructorActivityReadback
-import Mettapedia.Logic.HOL.OrderedPositionConversion
-import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
+module
+
+public import Mettapedia.Logic.HOL.ConstructorActivityReadback
+public import Mettapedia.Logic.HOL.OrderedPositionConversion
+public import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
 
 /-!
 # Scoped activity witnesses for ordered position plans
@@ -10,6 +12,9 @@ Its beta equation exposes the ordered plan under that same binder. Supplied
 count/label equations transport this witness to another plan; no index is
 selected globally and no source field guard is discarded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

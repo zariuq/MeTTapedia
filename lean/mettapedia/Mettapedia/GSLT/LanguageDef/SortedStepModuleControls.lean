@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRGroundKernel
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRGroundKernel
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRGroundKernel
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-!
 # Authored rules that splice a variable bound as a whole value
@@ -34,6 +37,9 @@ premise fact that is not known takes no step under either
 parameter is declared in the rule's type context and is not a variable of its
 instances (`applyInstance_quantified`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -97,7 +103,7 @@ theorem chrRestoreLanguage_typesRedexes :
   · exact ruleTypesRedexes_of_headed chrRestoreLanguage_valid (scope := BinderScope.empty)
       (ruleType := restoreDataSort) ⟨ruleTyping_of_check (by decide +kernel),
         premisesTyped_of_check (binders := []) (type := restoreDataSort) (by decide +kernel)
-          fun _ inside => inside,
+          (fun _ inside => inside) (by decide +kernel),
         by decide +kernel, by decide_cbv, by decide_cbv,
         fun name _ => .inr (emptyScope_splices name)⟩
       (exists_apply_of_constructorHeaded (by decide +kernel))
@@ -253,7 +259,7 @@ theorem applyLanguage_typesRedexes :
   · exact ruleTypesRedexes_of_headed applyLanguage_valid (scope := BinderScope.empty)
       (ruleType := inferenceSort) ⟨ruleTyping_of_check (by decide +kernel),
         premisesTyped_of_check (binders := []) (type := inferenceSort) (by decide +kernel)
-          fun _ inside => inside,
+          (fun _ inside => inside) (by decide +kernel),
         by decide +kernel, by decide_cbv, by decide_cbv,
         fun name _ => .inr (emptyScope_splices name)⟩
       (exists_apply_of_constructorHeaded (by decide +kernel))

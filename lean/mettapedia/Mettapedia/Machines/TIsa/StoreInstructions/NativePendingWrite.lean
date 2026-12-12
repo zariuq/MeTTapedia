@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaInsert
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedAgendaCoordinates
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePendingReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaInsert
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedAgendaCoordinates
 
 /-!
 # Writing one remapped equation at its descending destination
@@ -10,6 +12,9 @@ is the previous ordinal, except at the bottom of the new
 suffix. The write moves only the private destination cursor;
 the reserved extent and the source cursor retain their roles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -92,7 +97,7 @@ private abbrev beforeWrite : Finset Register := {.rax, .rsi, .r10, .rflags, .rip
 
 theorem clobbers_data : clobbers ⊆ dataRegisters := by decide
 
-private def relocate {pointer : Word} (w : NativeStores.Write pointer) : NativeStores.Write pointer :=
+def relocate {pointer : Word} (w : NativeStores.Write pointer) : NativeStores.Write pointer :=
   { w with source := if w.source = 11 then 10 else if w.source = 9 then 1 else 2 }
 
 def writeAt (bank : WordRegion.Region 3) (node : Node) (i : Fin 3) : NativeStores.Write bank.pointer :=
@@ -113,7 +118,7 @@ private theorem apart (bank : WordRegion.Region 3) (node : Node) : NativeStores.
   exact NativeAgendaInsert.write_apart bank node
 
 private theorem fixed_bytes (bank : WordRegion.Region 3) (node : Node) :
-    NativeStores.emitted encoding (writes bank node) = stores := rfl
+    NativeStores.emitted encoding (writes bank node) = stores := by rfl
 
 theorem written_at (bank : WordRegion.Region 3) (node : Node) {byte : ℕ}
     (modified : byte ∈ NativeStores.written (writes bank node)) :

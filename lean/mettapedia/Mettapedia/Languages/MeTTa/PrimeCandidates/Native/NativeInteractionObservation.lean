@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
-import Mettapedia.GSLT.Dynamics.InteractionEventValuation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
+module
+
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+public import Mettapedia.GSLT.Dynamics.InteractionEventValuation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
 
 /-!
 # Capability-indexed observation of intrinsic candidate interaction
@@ -17,6 +19,9 @@ composition and event-path append.  Scalar scheduling is downstream of the
 retained occurrence history and therefore cannot authorize a provenance-
 sensitive policy when its fibres identify distinct histories.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionObservation

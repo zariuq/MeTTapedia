@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorFlat
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorFlat
 
 /-!
 # The cross-colour leaf hinge
@@ -22,6 +24,9 @@ the argument canonicalizes to a drop of the partner's canonical form
 (`rhoCrossColor_orientedPack_left/right`).  Later sections descend the
 actual static plan from these packed premises.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

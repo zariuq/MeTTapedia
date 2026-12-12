@@ -1,7 +1,9 @@
-import Mettapedia.Languages.PartrecMachine.HistoryEquations
-import Mettapedia.Languages.PartrecMachine.Adequacy
-import Mettapedia.GSLT.LanguageDef.TypingInversion
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
+module
+
+public import Mettapedia.Languages.PartrecMachine.HistoryEquations
+public import Mettapedia.Languages.PartrecMachine.Adequacy
+public import Mettapedia.GSLT.LanguageDef.TypingInversion
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
 
 /-!
 # The closed histories of the history machine
@@ -23,6 +25,9 @@ exactly.
 The converse is what lets a statement about arbitrary members of the fibre be
 proved by induction on history terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

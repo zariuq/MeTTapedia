@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ObservationDisciplineCrown
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationDisciplineCrown
 
 /-!
 # Indexed executions observed through an observation discipline
@@ -21,6 +23,9 @@ derived rather than postulated.  Parallel authorization remains in the
 execution family that supplies the observed article; equality of containers
 or values cannot manufacture it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveReplaySemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorEliminationPreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveReplaySemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorEliminationPreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+import all Init.Prelude
 
 /-!
 # Finite judgment replay for the native List/identity/relator candidate
@@ -15,6 +18,9 @@ Conversion may occur at any recursive premise. Its target formation and
 source admission are checked independently. This is proof replay, not total
 type inference, search completeness at a resource bound, or C refinement.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -87,8 +93,8 @@ namespace Controls
 
 open NativeRelatorConversionChecking.Examples (ground betaArgument identityExpansionCode)
 
-private def zero : Tower.Head := .sort Tower.zero
-private def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
+def zero : Tower.Head := .sort Tower.zero
+def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
 
 def context : Tower.Ctx 1 := .snoc .nil ground
 def contextCode : ContextCode 1 := .snoc .nil zero .headType

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.OrderedAdministrationControls
-import Mettapedia.GSLT.Distinction.FrontierObservation
-import Mettapedia.GSLT.Contracts.AuthorityControls
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedAdministrationControls
+public import Mettapedia.GSLT.Distinction.FrontierObservation
+public import Mettapedia.GSLT.Contracts.AuthorityControls
 
 /-!
 # Joins of the contract layer with ordered administration
@@ -43,6 +45,9 @@ can therefore be dropped by settling without breaking any frame
 (`erased_owner_not_licensed`).  Obligations that must be discharged, such as
 owned continuations or durable intents, need that additional law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

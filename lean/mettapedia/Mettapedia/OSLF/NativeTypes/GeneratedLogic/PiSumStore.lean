@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsStore
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsStore
 
 /-!
 # A store for the π-calculus with sums at the front door
@@ -17,6 +19,9 @@ So the front door's step modalities are decided on the store (`decider`), with t
 for named processes. Where a replicated component's copies carry restrictions the store gives no list, and the decider
 gives no answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

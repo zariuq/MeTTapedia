@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
 
 /-!
 # Executable controls for defunctionalized equation bodies
@@ -55,6 +57,8 @@ not runs of native code.  `native_decide` is not used.
   proves `p -> p` exactly by `mp (mp ax2 ax1) ax1`; with budget 3 it proves
   `p -> ?Y` by `ax1`, `mp ax1 ax1`, `mp ax1 ax2`, `mp ax1 ax3`, in authored order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
-import Mettapedia.GSLT.Core.BranchCaptureAlgebra
-import Mettapedia.GSLT.Core.OpenTotalityObservation
+module
+
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
+public import Mettapedia.GSLT.Core.BranchCaptureAlgebra
+public import Mettapedia.GSLT.Core.OpenTotalityObservation
 
 /-!
 # Controller switching at an observation perspective
@@ -22,6 +24,8 @@ still needs capture authority for the branch state and may have to build a
 deque or scoring index.  `BranchCaptureAlgebra` keeps that storage obligation
 separate from the observation theorem proved here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.ControllerObservationPerspective
 

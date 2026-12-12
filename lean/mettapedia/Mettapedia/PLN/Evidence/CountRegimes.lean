@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidenceSemiring
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidenceSemiring
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # Identical count coordinates with distinct multiplication regimes
@@ -11,6 +13,9 @@ is therefore an additive equivalence, not a semiring equivalence. Embedding
 sample counts into extended nonnegative binary counts preserves revision;
 embedding tensor counts also preserves their coordinatewise product.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

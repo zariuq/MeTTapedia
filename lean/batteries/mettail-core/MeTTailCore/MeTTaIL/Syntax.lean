@@ -1,4 +1,11 @@
-import MeTTailCore.ArtifactText
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.ArtifactText
+
+public section
+
 namespace MeTTailCore.MeTTaIL.Syntax
 
 open MeTTailCore.ArtifactText (jsonStr jsonNat)
@@ -7,32 +14,35 @@ inductive CollType where
   | vec
   | hashBag
   | hashSet
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.CollType
+derive_enum_index _root_.MeTTailCore.MeTTaIL.Syntax.CollType
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.CollType
 
 inductive TypeExpr where
   | base : String → TypeExpr
   | arrow : TypeExpr → TypeExpr → TypeExpr
   | multiBinder : TypeExpr → TypeExpr
   | collection : CollType → TypeExpr → TypeExpr
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.TypeExpr
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.TypeExpr
 
 namespace TypeExpr
 
-def baseType (name : String) : TypeExpr := .base name
+@[expose] def baseType (name : String) : TypeExpr := .base name
 
-def proc : TypeExpr := baseType "Proc"
+@[expose] def proc : TypeExpr := baseType "Proc"
 
-def name : TypeExpr := baseType "Name"
+@[expose] def name : TypeExpr := baseType "Name"
 
-def term : TypeExpr := baseType "Term"
+@[expose] def term : TypeExpr := baseType "Term"
 
-def funType (dom cod : TypeExpr) : TypeExpr := .arrow dom cod
+@[expose] def funType (dom cod : TypeExpr) : TypeExpr := .arrow dom cod
 
-def bag (elem : TypeExpr) : TypeExpr := .collection .hashBag elem
+@[expose] def bag (elem : TypeExpr) : TypeExpr := .collection .hashBag elem
 
-def vec (elem : TypeExpr) : TypeExpr := .collection .vec elem
+@[expose] def vec (elem : TypeExpr) : TypeExpr := .collection .vec elem
 
-def set (elem : TypeExpr) : TypeExpr := .collection .hashSet elem
+@[expose] def set (elem : TypeExpr) : TypeExpr := .collection .hashSet elem
 
 end TypeExpr
 
@@ -40,21 +50,24 @@ inductive TermParam where
   | simple : String → TypeExpr → TermParam
   | abstraction : String → TypeExpr → TermParam
   | multiAbstraction : String → TypeExpr → TermParam
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.TermParam
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.TermParam
 
 inductive SyntaxItem where
   | terminal : String → SyntaxItem
   | nonTerminal : String → SyntaxItem
   | separator : String → SyntaxItem
   | delimiter : String → String → SyntaxItem
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.SyntaxItem
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.SyntaxItem
 
 structure GrammarRule where
   label : String
   category : String
   params : List TermParam
   syntaxPattern : List SyntaxItem
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.GrammarRule
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.GrammarRule
 
 inductive Pattern where
   | bvar : Nat → Pattern
@@ -64,10 +77,10 @@ inductive Pattern where
   | multiLambda : Nat → Pattern → Pattern
   | subst : Pattern → Pattern → Pattern
   | collection : CollType → List Pattern → Option String → Pattern
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.Pattern
 
 mutual
-  private def decEqPattern : (a b : Pattern) → Decidable (a = b)
+  @[expose] def decEqPattern : (a b : Pattern) → Decidable (a = b)
     | .bvar n₁, .bvar n₂ =>
       if h : n₁ = n₂ then isTrue (by subst h; rfl)
       else isFalse (by intro h'; cases h'; exact h rfl)
@@ -146,7 +159,7 @@ mutual
     | .collection _ _ _, .multiLambda _ _ => isFalse Pattern.noConfusion
     | .collection _ _ _, .subst _ _ => isFalse Pattern.noConfusion
 
-  private def decEqPatternList : (a b : List Pattern) → Decidable (a = b)
+  @[expose] def decEqPatternList : (a b : List Pattern) → Decidable (a = b)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (fun h => by cases h)
     | _ :: _, [] => isFalse (fun h => by cases h)
@@ -164,14 +177,14 @@ namespace Pattern
 
 @[match_pattern] abbrev var (name : String) : Pattern := .fvar name
 
-def mkFVar (name : String) : Pattern := .fvar name
+@[expose] def mkFVar (name : String) : Pattern := .fvar name
 
-def mkBVar (n : Nat) : Pattern := .bvar n
+@[expose] def mkBVar (n : Nat) : Pattern := .bvar n
 
-def mkApp (constructor : String) (args : List Pattern) : Pattern :=
+@[expose] def mkApp (constructor : String) (args : List Pattern) : Pattern :=
   .apply constructor args
 
-def mkBag (elements : List Pattern) (rest : Option String := none) : Pattern :=
+@[expose] def mkBag (elements : List Pattern) (rest : Option String := none) : Pattern :=
   .collection .hashBag elements rest
 
 end Pattern
@@ -183,7 +196,7 @@ which use `#[serde(tag = "kind", rename_all = "snake_case")]`.
 The format is language-agnostic — any `LanguageDef` can use it. -/
 
 mutual
-  def Pattern.renderJson : Pattern → String
+  @[expose] def Pattern.renderJson : Pattern → String
     | .bvar n => "{\"kind\":\"bvar\",\"index\":" ++ jsonNat n ++ "}"
     | .fvar name => "{\"kind\":\"fvar\",\"name\":" ++ jsonStr name ++ "}"
     | .apply ctor args =>
@@ -209,7 +222,7 @@ mutual
           ++ jsonStr ctStr
           ++ ",\"elements\":[" ++ String.intercalate "," (renderJsonPatternList elements)
           ++ "],\"rest\":" ++ restJson ++ "}"
-  def renderJsonPatternList : List Pattern → List String
+  @[expose] def renderJsonPatternList : List Pattern → List String
     | [] => []
     | p :: ps => p.renderJson :: renderJsonPatternList ps
 end
@@ -217,15 +230,17 @@ end
 structure FreshnessCondition where
   varName : String
   term : Pattern
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.FreshnessCondition
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.FreshnessCondition
 
 inductive Premise where
   | freshness : FreshnessCondition → Premise
   | congruence : Pattern → Pattern → Premise
   | relationQuery : String → List Pattern → Premise
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.Premise
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.Premise
 
-def Premise.renderJson : Premise → String
+@[expose] def Premise.renderJson : Premise → String
   | .freshness fc =>
       "{\"kind\":\"freshness\",\"var_name\":" ++ jsonStr fc.varName
         ++ ",\"term\":" ++ fc.term.renderJson ++ "}"
@@ -242,7 +257,8 @@ structure Equation where
   premises : List Premise
   left : Pattern
   right : Pattern
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.Equation
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.Equation
 
 structure RewriteRule where
   name : String
@@ -250,7 +266,8 @@ structure RewriteRule where
   premises : List Premise
   left : Pattern
   right : Pattern
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.RewriteRule
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.Syntax.RewriteRule
 
 structure LanguageDef where
   name : String
@@ -258,6 +275,6 @@ structure LanguageDef where
   terms : List GrammarRule
   equations : List Equation
   rewrites : List RewriteRule
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.Syntax.LanguageDef
 
 end MeTTailCore.MeTTaIL.Syntax

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackReuse
-import Mettapedia.OSLF.Syntax.VariableIdentity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackReuse
+public import Mettapedia.OSLF.Syntax.VariableIdentity
 
 /-!
 # Full support excludes another occurrence's callback
@@ -9,6 +11,9 @@ guard bodies. A placed slot uses only its own two private positions and ambient
 source names. An offered slot does not yet use even its own callback position.
 These facts justify bound-callback reuse in the complete framed public reduct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

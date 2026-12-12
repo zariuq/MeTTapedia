@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.TermShape
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.TermShape
 
 /-!
 # Extension of signatures on known terms
@@ -9,6 +11,9 @@ heads, so invariance is stated on the structural `TermShape` profile.  This
 profile permits unrestricted natural arities, bound indices and byte lengths;
 the kernel's arithmetic refusal guards remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

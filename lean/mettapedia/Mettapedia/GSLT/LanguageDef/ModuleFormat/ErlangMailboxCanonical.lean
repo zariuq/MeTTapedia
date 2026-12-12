@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxSteps
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxSteps
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
 
 /-! The mailbox kernel only rearranges constructor fields. Canonicalizing
 unordered collections in a payload cannot change an already canonical
 mailbox step. No queue order or duplicate occurrence is identified. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

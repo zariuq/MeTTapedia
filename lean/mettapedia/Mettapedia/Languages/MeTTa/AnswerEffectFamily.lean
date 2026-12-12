@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
 
 /-!
 # Reflective query indexed by an answer effect
@@ -18,6 +20,8 @@ This is the answer-production axis of a MeTTa-family model, not a definition
 of the whole family.  Reflection, inertness, internal control, capabilities,
 and observation remain independent structure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.AnswerEffectFamily
 

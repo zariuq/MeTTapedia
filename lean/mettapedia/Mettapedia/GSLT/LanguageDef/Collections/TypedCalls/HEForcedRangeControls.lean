@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEForcedRangeAlias
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEForcedRangeAlias
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeControls
 
 /-! # Retained ranges beyond direct assignments and isolated alias classes -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

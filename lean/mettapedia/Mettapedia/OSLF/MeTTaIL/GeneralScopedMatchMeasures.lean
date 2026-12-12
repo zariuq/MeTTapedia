@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
 
 /-!
 # Structural measures of independently specified scoped matches
@@ -8,6 +10,9 @@ Balanced equation admission needs the weight of the actual matched source,
 including every occurrence of a captured value. The proof follows the match
 judgment and remains valid after premise evaluation extends its assignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapInverse
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapInverse
+
+@[expose] public section
 
 /-!
 # Formation of the value-level All inverse motive
@@ -183,3 +187,5 @@ theorem native_motive_typed (direction : Direction) : Typed rules NativeVectorAl
 #print axioms motive_beta_at
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllInverseMotive
+
+end

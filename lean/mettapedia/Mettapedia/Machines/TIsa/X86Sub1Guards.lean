@@ -1,6 +1,21 @@
-import Mettapedia.Machines.TIsa.X86Sub1Fuel
-import Mettapedia.Machines.TIsa.X86BoundedLoad
-import Mettapedia.Machines.TIsa.X86FrameLoadCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86Sub1Fuel
+public import Mettapedia.Machines.TIsa.X86BoundedLoad
+public import Mettapedia.Machines.TIsa.X86FrameLoadCapture
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Fused comparison and branch in the committed `sub1` image
@@ -34,7 +49,7 @@ structure Site where
   noPath : List Nat
   deriving DecidableEq
 
-private def firstAt (program : ProgramCapture.Program) (path : List Nat) : Option Nat :=
+def firstAt (program : ProgramCapture.Program) (path : List Nat) : Option Nat :=
   (program.spans.find? (fun span => span.path.any (fun p => p.take path.length == path))).map Span.offset
 
 def Site.decode? (program : ProgramCapture.Program) (branch : Span) : Option Site := do
@@ -348,7 +363,7 @@ noncomputable def spanAt (index : Fin 18) : Span :=
 
 theorem span_member (index : Fin 18) : spanAt index ∈ spans := List.getElem_mem _
 
-private theorem hasInstruction (index : Fin 18) : (decode? (spanAt index)).isSome := by
+theorem hasInstruction (index : Fin 18) : (decode? (spanAt index)).isSome := by
   obtain ⟨code, accepted, _⟩ := captured _ (span_member index)
   rw [accepted]
   rfl
@@ -648,11 +663,11 @@ namespace Capacity
 
 open X86FrameLoadCapture (expected physical displacement)
 
-private def offset (limit : Bool) : Nat := if limit then 865 else 858
-private def destination (limit : Bool) : Fin 14 := if limit then 8 else 6
-private def field (limit : Bool) : Fin 24 := if limit then 23 else 22
+def offset (limit : Bool) : Nat := if limit then 865 else 858
+def destination (limit : Bool) : Fin 14 := if limit then 8 else 6
+def field (limit : Bool) : Fin 24 := if limit then 23 else 22
 
-private noncomputable def sourceAt (start : Nat) : Option Stmt := do
+noncomputable def sourceAt (start : Nat) : Option Stmt := do
   let span ← sub1.spans.find? (fun span => span.offset == start && span.kind == "LOAD-FRAME")
   sub1.source.body.atPath (← span.path)
 
@@ -661,7 +676,7 @@ theorem source_fields :
     sourceAt 865 = some (.instruction (.loadFrame .u64 8 23)) := by
   constructor <;> kernel_reflexivity
 
-private def loadBytes (limit : Bool) : List Nat :=
+def loadBytes (limit : Bool) : List Nat :=
   expected (destination limit) (8 * (field limit).val)
 
 theorem bytes_checked (limit : Bool) :
@@ -713,7 +728,7 @@ def Inputs.transport {before after : State} {written : Finset Register} (input :
     quiet := (preserves .log_register_writes (by decide)).trans input.quiet
     present := by intro limit index within; rw [framed.memory]; exact input.present limit index within }
 
-private def afterLoad (limit : Bool) (state : State) (base : BitVec 48) (value : Word) : State :=
+def afterLoad (limit : Bool) (state : State) (base : BitVec 48) (value : Word) : State :=
   X86Move.putPointer (put state (physical (destination limit)) value) (address base.toInt (offset limit + 7))
 
 private theorem load_frame (limit : Bool) (state : State) (base : BitVec 48) (value : Word) :
@@ -914,3 +929,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Guards
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Guards.FirstGuard.layout
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Guards.FirstGuard.register_separation
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Guards.FirstGuard.executes
+
+end

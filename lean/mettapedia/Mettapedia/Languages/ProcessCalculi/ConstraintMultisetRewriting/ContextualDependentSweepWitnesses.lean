@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
 
 /-!
 # Witnesses of the stuck families found by the sweep
@@ -25,6 +27,9 @@ of the sweep is recorded beside it (`*Problem`). The compiled run of the base fa
 **Controls.** With a universe as base type the first sides are read (`belowUniverse_*`), and with the projection
 above the application at the applied base they are read (R124's `proj_base_committed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

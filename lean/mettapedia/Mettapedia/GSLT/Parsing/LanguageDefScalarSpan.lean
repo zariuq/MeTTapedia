@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
 
 /-! The source renderer equals the exact scalar interval of every subtree,
 not only a complete root. This supports local lexical selection policies. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

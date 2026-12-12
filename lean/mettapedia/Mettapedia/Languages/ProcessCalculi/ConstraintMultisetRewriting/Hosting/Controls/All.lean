@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.Unopened
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.HygieneNotNecessary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.ShadowRun
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.UnusedClauses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.Unopened
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.HygieneNotNecessary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.ShadowRun
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.UnusedClauses
 
 /-!
 # Controls of the run theorems' hypotheses

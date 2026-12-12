@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Relation.FiniteReachability
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.Logic.Relation.FiniteReachability
+public import Mathlib.Data.List.Permutation
+public import Mathlib.Data.Finset.Max
 
 /-! # Exact reference classes for prefix-dependent swap certificates
 An edge swaps adjacent labels only if its certificate succeeds at their
@@ -8,6 +10,8 @@ actual prefix. The search uses the existing finite saturation and visits
 neighbors, not all permutations in advance. Factorial bounds its fuel,
 not its performance. This is a differential reference for dynamic checks,
 not a replacement for the fixed-independence prefix explorer. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchange
 open _root_.Relation
 open Mettapedia.Logic.Relation (saturate saturateStep mem_saturateStep subset_saturateStep subset_saturate saturateStep_eq_of_card_le)

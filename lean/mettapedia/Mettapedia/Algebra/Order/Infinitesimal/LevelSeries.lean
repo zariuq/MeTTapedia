@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Order.Infinitesimal.LevelField
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.Algebra.Order.Infinitesimal.LevelField
+public import Mathlib.Data.List.Sort
 
 /-!
 # Canonical finite presentations in the level field
@@ -24,6 +26,8 @@ Multiplication is the pairwise product of terms, and `toHahn_mul` proves it is
 the field's multiplication.  Nothing here uses the order, so nothing here has
 to be re-proved when the order is brought in.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
 
 /-!
 # Full contextual W recursion through actual graph receipt families
@@ -9,6 +11,9 @@ nodes are represented in the same contextual graph universe. Constructor,
 fold and the polynomial action are natural receipt maps. Their initiality
 and parameter substitution laws retain all future branches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

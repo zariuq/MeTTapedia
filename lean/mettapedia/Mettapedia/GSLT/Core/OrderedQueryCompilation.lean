@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Space/query compilation as an indexed realization
@@ -18,6 +20,8 @@ without an explicit transport.
 This is proof-erased compilation infrastructure.  Runtime artifacts contain
 templates, not proofs of the theorem below.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.OrderedQueryCompilation
 

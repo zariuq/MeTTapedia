@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
 
 /-!
 # Pure zero-or-one source bodies and inert empty alternatives
@@ -10,6 +12,8 @@ are refused even when their Atom values are identical. Pure empty equations
 can therefore be ignored by a singleton/empty observer only after their
 actual source execution has been justified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # Typed beta subject reduction
@@ -12,6 +14,8 @@ The result is deliberately independent of any wire encoding or inference
 checker.  It is the intrinsic typed boundary that an authored beta rule must
 preserve when transported into a checked presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

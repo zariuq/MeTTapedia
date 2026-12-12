@@ -1,5 +1,7 @@
-import Mathlib.Data.Bool.Count
-import Mettapedia.Machines.RelationIdReuse
+module
+
+public import Mathlib.Data.Bool.Count
+public import Mettapedia.Machines.RelationIdReuse
 
 /-!
 # Stable compaction of numbered entries
@@ -13,6 +15,8 @@ strict order on live coordinates and never moves a coordinate to the right.
 Masks must cover the dictionary and callers must not relocate dead entries.
 This is a finite-list correspondence, not a proof of an in-place C bit loop.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

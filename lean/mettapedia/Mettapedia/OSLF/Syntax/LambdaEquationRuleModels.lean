@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
-import Mettapedia.OSLF.Syntax.LambdaBindingEquationOperationalInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mettapedia.OSLF.Syntax.LambdaRulePolynomialMorphism
+public import Mettapedia.OSLF.Syntax.LambdaBindingEquationOperationalInterpretation
 
 /-!
 # The authored lambda equation-and-rule theory as a combined initial model
@@ -11,6 +13,8 @@ binding clone satisfying the authored lambda equations to its beta and
 congruence rule presentation. The resulting initial object carries the
 presented equation quotient and a proof-relevant tree of every firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

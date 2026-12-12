@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessCharacterization
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessCharacterization
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.NormNum
 
 /-!
 # PNP v13 atomic evidence budget cancellation obstruction
@@ -12,6 +14,8 @@ escape: aggregate budget equality does not certify either side condition.  A
 single double-counted positive-cost atom can be canceled by a different omitted
 positive-cost atom, leaving exact equality while both structural failures remain.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

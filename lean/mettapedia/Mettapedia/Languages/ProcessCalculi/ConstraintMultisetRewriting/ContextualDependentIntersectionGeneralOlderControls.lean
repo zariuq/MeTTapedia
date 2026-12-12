@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralOlder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralOlder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralControls
 
 /-!
 # Controls for the older round
@@ -18,6 +20,9 @@ fails, and the store stays suspended. By hand it is in the fragment and solvable
 two facts are not checked here. It marks, at this budget, the intersection row that remains: pruning a metavariable
 that a later declaration mentions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

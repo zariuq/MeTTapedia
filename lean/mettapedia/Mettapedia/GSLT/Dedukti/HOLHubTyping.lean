@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.HOLHubTransport
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubTransport
 
 /-!
 # Typing the translation of higher-order logic in the hubs
@@ -39,6 +41,9 @@ typed λ-terms over a single base type,
 typed in `TwoRoutes.holTheory` itself.  The present source has constants and
 connectives, so the typing theory also declares them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
 
 /-!
 # Bayesian-Network-Style World Models for PLN (Boolean CPT BinaryEvidence)
@@ -20,6 +22,8 @@ This is still *evidence-first*: revision is additive (monoid `+`), and queries e
 This projection is a genuine monoid homomorphism at the evidence level, but it is not
 information-preserving: it forgets correlations not captured by the BN factorization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
 

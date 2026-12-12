@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceInteraction
+module
+
+public import Mettapedia.GSLT.Causality.ResourceInteraction
 
 /-!
 # Exploring a resource system: runs, outcomes and what all-answer search counts
@@ -19,6 +21,8 @@ answers from conflicting firings are two runs, not one. A choice shared by two
 uses gives only the diagonal outcomes, while two independent choices give every
 combination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

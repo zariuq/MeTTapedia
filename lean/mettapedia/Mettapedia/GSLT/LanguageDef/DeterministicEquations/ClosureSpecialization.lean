@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Closures
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Closures
 
 /-!
 # Specializing a relation for the shape of a closure
@@ -36,6 +38,8 @@ levels than reading the variable, so the lifted side may need two more units;
 the source side reads the closure variable where the lifted call reads
 nothing, so it may need one more.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

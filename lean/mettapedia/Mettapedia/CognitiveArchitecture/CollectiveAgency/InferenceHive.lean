@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
-import Mettapedia.PLN.Evidence.RevisionMemory
+module
+
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
+public import Mettapedia.PLN.Evidence.RevisionMemory
 
 /-!
 # An inference team across successive episodes
@@ -13,6 +15,9 @@ as a truth oracle.
 All examples run the admission interpreter. None supplies an arbitrary final
 state as a substitute for an execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

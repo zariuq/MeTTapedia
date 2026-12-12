@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorkView
-import Mettapedia.GSLT.Compilation.Uniform.PureContinuationRules
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorkView
+public import Mettapedia.GSLT.Compilation.Uniform.PureContinuationRules
 
 /-! The two read-only HE boundaries share the same continuation splice.
 Body scheduling consults its actual scope; returning supplies only the
 top continuation and the batch. Neither port can replace the world. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

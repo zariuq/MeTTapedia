@@ -1,7 +1,11 @@
-import Mettapedia.Logic.TierZero.ScopedFlat
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.TierZero.Adequacy.CertificateGSLT
-import Mettapedia.Logic.TierZero.Adequacy.NativeRulePresentations
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFlat
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.TierZero.Adequacy.CertificateGSLT
+public import Mettapedia.Logic.TierZero.Adequacy.NativeRulePresentations
+
+@[expose] public section
 
 /-! # Existing presentations as guests of the scoped kernels
 
@@ -112,3 +116,5 @@ theorem frames_iff_protected_transform (d : ValidatedCalculusLanguageDef) (j : P
       (Adequacy.GSLT.accepts_iff_protected_run d j)))
 
 end Mettapedia.Logic.TierZero.Scoped
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationEvidence
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationEvidence
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
 
 /-!
 # Source-match binding support for selected native premises
@@ -13,6 +15,9 @@ matched term is needed merely to know that a source variable was bound.
 The construction preserves argument order and repeated occurrences.  It
 does not execute a relation query or contribute a query answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -286,7 +291,7 @@ namespace Canary
 /-- A typed name may not enter a premise merely because the rewrite source
 itself matches.  The name must occur in that source and therefore be supplied
 by the matcher. -/
-private def foreignPremiseRewrite : RewriteRule where
+def foreignPremiseRewrite : RewriteRule where
   name := "foreign-premise"
   typeContext := [("ghost", .base "Ghost")]
   premises := []

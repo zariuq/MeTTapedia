@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
 
 /-!
 # Settling on the unifier's decided fragments
@@ -17,6 +19,9 @@ glb groups, where the store is always solvable). Call such a store `Decided`.
 Deciding admission at the answer is then one check of each made row at the answer and of the guards
 (`settled_admits_iff`); a solver that reaches the answer on the fragment computes the settler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceRoutePolicyComposition
-import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceRoutePolicyComposition
+public import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
 
 /-!
 # Provenance-retaining reached histories for typed evidence routes
@@ -22,6 +24,9 @@ coherent under reassociation.  Thus SemanticService may use the smaller proposit
 image for a policy-relative native realization while requiring the stronger
 carrier for replay or provenance-sensitive caching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

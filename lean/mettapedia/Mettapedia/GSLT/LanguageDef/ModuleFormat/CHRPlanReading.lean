@@ -1,14 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramOrigins
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRMatchedEncoding
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramOrigins
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRMatchedEncoding
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
 
 /-! Actual selected plan declarations retain the source head selection and
 its compact result. Binding inference may keep explicit occurrence metadata;
 the nullary-capture law applies to either inference route. Root permissions
 preserve the actual request, and no premise changes its captured assignment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

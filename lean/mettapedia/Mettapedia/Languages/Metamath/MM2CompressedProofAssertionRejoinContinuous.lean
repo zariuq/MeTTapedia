@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Symbolic compressed-assertion rejoin
@@ -10,6 +15,9 @@ normal stack cell.  This module matches that boundary symbolically and proves
 that the authored rejoin directive publishes the corresponding compact node
 without evaluating a closed verifier program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

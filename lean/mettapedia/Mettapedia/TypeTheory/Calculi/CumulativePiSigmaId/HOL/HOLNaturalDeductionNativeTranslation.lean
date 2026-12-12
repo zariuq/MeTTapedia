@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLProofFamily
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLProofConversion
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLProofFamily
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLProofConversion
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Native terms from retained HOL natural deduction
@@ -16,6 +18,9 @@ The translation constructs ordinary native lambdas and applications. It does
 not replace an unsupported inference by an opaque proof constant, recover a
 proof from semantic truth, or select a language profile.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

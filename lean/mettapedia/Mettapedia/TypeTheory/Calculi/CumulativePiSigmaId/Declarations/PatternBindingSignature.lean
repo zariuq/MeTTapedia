@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.BindingSignaturePackage
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.BindingSignaturePackage
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Finite declaration packages for the authored pattern binding signature
@@ -13,6 +15,9 @@ variables and binders remain native variables and lambda spines. A package is
 an actual finite declaration list for its used operators, with literal lookup
 and formation proofs. No operational equations are installed by this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,11 +33,11 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 /-- The single source data sort has a dedicated opaque native declaration. -/
 def dataName : DeclName := `GSLT.Pattern
 
-private def stringsName : List String → Lean.Name
+def stringsName : List String → Lean.Name
   | [] => .anonymous
   | name :: rest => .str (stringsName rest) name
 
-private def stringsFromName : Lean.Name → Option (List String)
+def stringsFromName : Lean.Name → Option (List String)
   | .anonymous => some []
   | .str rest name => (stringsFromName rest).map (name :: ·)
   | .num _ _ => none
@@ -44,11 +49,11 @@ private theorem stringsName_roundtrip (names : List String) :
   | cons name rest inductionHypothesis =>
       simp only [stringsName, stringsFromName, inductionHypothesis, Option.map_some]
 
-private def optionalName : Option String → Lean.Name
+def optionalName : Option String → Lean.Name
   | none => .anonymous
   | some name => .str .anonymous name
 
-private def optionalFromName : Lean.Name → Option (Option String)
+def optionalFromName : Lean.Name → Option (Option String)
   | .anonymous => some none
   | .str .anonymous name => some (some name)
   | _ => none
@@ -253,7 +258,7 @@ theorem wellFormed (operators : List (PatOp .pat)) :
 
 /-! ## Installation computed from finite source terms -/
 
-private def originalOperator : Sigma PatOp → PatOp .pat
+def originalOperator : Sigma PatOp → PatOp .pat
   | ⟨.pat, operator⟩ => operator
 
 /-- The pattern presentation uses the common binding-signature inventory. -/

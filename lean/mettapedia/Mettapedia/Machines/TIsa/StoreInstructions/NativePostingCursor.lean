@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingWindow
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
-import Mettapedia.Machines.TIsa.X86PlacedArithmetic
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingWindow
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+public import Mettapedia.Machines.TIsa.X86PlacedArithmetic
 
 /-!
 # Fetched streaming access to an index window
@@ -12,6 +14,9 @@ registers. Each step bounds-checks the position before
 fetching an ordinal and advances the private cursor
 before making that ordinal available in R10.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2300000

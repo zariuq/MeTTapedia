@@ -1,16 +1,18 @@
-import Mettapedia.Algebra.Collections.Sequences
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Group.Idempotent
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.Dedup
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Order.Hom.BoundedLattice
+module
+
+public import Mettapedia.Algebra.Collections.Sequences
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Group.Idempotent
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Multiset.Sort
+public import Mathlib.Order.Hom.BoundedLattice
 
 /-!
 # Tuples, lists, bags and sets: the free collection theories and their maps
@@ -62,6 +64,9 @@ import Mathlib.Order.Hom.BoundedLattice
   exists once two values differ (`Controls.no_hom_section`): commutativity is
   lost in lists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

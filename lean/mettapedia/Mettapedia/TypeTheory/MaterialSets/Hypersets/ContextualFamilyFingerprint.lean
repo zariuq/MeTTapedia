@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
 
 /-!
 # Complete future material carrier and transport observations
@@ -12,6 +14,9 @@ transport actions. Actual arrow labels distinguish parallel arrows.
 This is a material observation of semantic families. It does not identify
 formation codes or restore authored term and reduction provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

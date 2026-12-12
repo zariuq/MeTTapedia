@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mathlib.Tactic
 
 /-!
 # Completed-empty reuse for complete search observations
@@ -24,6 +26,8 @@ There is no claim about variable renaming, a C call delimiter, physical key
 ownership, or profitability.  Fuel bounds interpreter recursion; reuse may
 change sufficient fuel, so arbitrary equal-fuel observations need not agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -638,7 +642,7 @@ theorem empty_answers_have_no_caller_occurrences (next : Nat → List Nat) :
 
 /-! ## Executable boundary examples -/
 
-private def occurrenceProgram : Program := fun _ key =>
+def occurrenceProgram : Program := fun _ key =>
   if key = 0 then .zero
   else if key = 1 then .choice (.answer 7) (.answer 7)
   else .bind (.call 1) (fun _ => .zero)
@@ -675,7 +679,7 @@ theorem fabricated_failure_receipt_loses_duplicate_answers :
       .terminal (.complete [7, 7]) := by
   decide
 
-private def interruptedProgram (reason : Interruption) : Program := fun _ key =>
+def interruptedProgram (reason : Interruption) : Program := fun _ key =>
   if key = 0 then .zero else .choice (.call 0) (.interrupt reason)
 
 /-- A completed inner failure remains justified, but its interrupted parent
@@ -712,7 +716,7 @@ theorem successful_callee_before_caller_effect_is_not_retained :
         ⟨.terminal (.interrupted (.effect 3)), []⟩ := by
   decide
 
-private def revisionProgram : Program := fun revision _ =>
+def revisionProgram : Program := fun revision _ =>
   if revision = 0 then .zero else .answer 9
 
 theorem changed_authority_recomputes_the_call :
@@ -729,7 +733,7 @@ theorem stale_receipt_relabeling_loses_answer :
     reference revisionProgram 3 1 (.call 0) = .terminal (.complete [9]) := by
   decide
 
-private def recursiveProgram : Program := fun _ _ => .call 0
+def recursiveProgram : Program := fun _ _ => .call 0
 
 theorem recursive_reentry_reference_exhausts (fuel : Nat) :
     reference recursiveProgram fuel 0 (.call 0) = .exhausted := by
@@ -757,7 +761,7 @@ theorem in_progress_is_not_a_completed_failure :
     cases completed
   · decide
 
-private def emptyProgram : Program := fun _ _ => .zero
+def emptyProgram : Program := fun _ _ => .zero
 
 theorem bounded_eviction_forgets_old_key :
     cached emptyProgram 1 3 0 (.call 1) [(0, 0)] =
@@ -783,7 +787,7 @@ theorem eviction_can_require_more_fuel :
     (cached emptyProgram 1 1 0 (.call 0) []).verdict = .exhausted := by
   decide
 
-private def depthProgram : Program := fun _ key =>
+def depthProgram : Program := fun _ key =>
   if key = 0 then .choice .zero .zero else .call 0
 
 /-- This difference arises from an initially empty cache: the first call
@@ -798,7 +802,7 @@ theorem initial_empty_reuse_changes_sufficient_fuel :
 
 /-- Distinct exact call keys may encode distinct authored search budgets.
 Failure of one such call provides no receipt for another one. -/
-private def boundedQueryProgram : Program := fun _ bound =>
+def boundedQueryProgram : Program := fun _ bound =>
   if bound = 0 then .zero else .answer 11
 
 theorem authored_budget_failure_is_not_global_falsity :

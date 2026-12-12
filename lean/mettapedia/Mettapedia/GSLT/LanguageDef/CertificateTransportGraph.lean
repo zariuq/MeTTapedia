@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
-import Mettapedia.GSLT.LanguageDef.TheoryProfileView
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
+public import Mettapedia.GSLT.LanguageDef.TheoryProfileView
 
 /-!
 # Proof-relevant certificate-bearing theory-profile graphs
@@ -19,6 +21,9 @@ The construction is deliberately relative to one `TheoryFamily` and one
 `AuthorityContract`.  A heterogeneous graph of different logical frameworks
 can package them into a larger family, but is not postulated here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

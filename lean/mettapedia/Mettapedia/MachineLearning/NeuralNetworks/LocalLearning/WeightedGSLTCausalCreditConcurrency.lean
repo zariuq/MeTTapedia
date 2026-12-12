@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCredit
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCredit
 
 /-!
 # Commuting independent causal-credit redemptions
@@ -11,6 +13,8 @@ have the same joint successor in either order.
 The theorem is intentionally about state, not merely derived weights.  Receipt
 consumption, signal consumption, and credit reassignment all commute together.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTCausalCreditConcurrency

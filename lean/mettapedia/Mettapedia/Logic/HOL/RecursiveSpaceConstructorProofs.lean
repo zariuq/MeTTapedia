@@ -1,5 +1,8 @@
-import Mettapedia.Logic.HOL.RecursiveSpacePredicate
-import Mettapedia.Logic.HOL.PredicateFixedPointInduction
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.RecursiveSpacePredicate
+public import Mettapedia.Logic.HOL.PredicateFixedPointInduction
 
 /-!
 # Retained constructor proofs for guarded recursive spaces
@@ -9,6 +12,9 @@ separate inputs. The positive operator supplies monotonicity; constructor
 introduction into its least predicate uses retained HOL inferences only.
 The signature is fixed while constructor terms may have an arbitrary context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -22,13 +28,8 @@ private theorem rename_from_empty {type : Ty Base} (term : ClosedTerm Const type
     rename mapping term = weakenCtx context term := by
   simpa only [weakenCtx_nil] using rename_weakenCtx mapping term
 
-private theorem subst_variables {type : Ty Base} (term : Term Const Γ type) :
+theorem subst_variables {type : Ty Base} (term : Term Const Γ type) :
     subst (fun index => .var index) term = term :=
-  ProofSyntax.term_subst_of_identity (fun _ => rfl) term
-
-private theorem subst_drop_shift {domain type : Ty Base}
-    (value : Term Const Γ domain) (term : Term Const Γ type) :
-    subst (Subst.comp (Subst.single value) (fun index => .var (.vs index))) term = term :=
   ProofSyntax.term_subst_of_identity (fun _ => rfl) term
 
 def codeIn : PositivePredicate.Code Const signature.space (signature.space :: Γ) :=

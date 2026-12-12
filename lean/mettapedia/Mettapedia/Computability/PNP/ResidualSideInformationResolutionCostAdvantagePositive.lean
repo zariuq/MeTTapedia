@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageSourceDetermination
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageSourceDetermination
 
 /-!
 # Residual side-information resolution cost: positive advantage witnesses
 
 Positive doubled advantage exposes same-base residual changes, collision data, and non-source-only residual equality tests.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -6,9 +6,13 @@ Reads concept_grounding.json and provides lookup:
 
 Ground structured types (Term, Modifier, Atom) via groundTerm/groundAtom.
 -/
+module
 
-import Lean.Data.Json
-import GFCore.Atom
+meta import GFCore.Tools.ReprMatchers
+public import Lean.Data.Json
+public import GFCore.Atom
+
+@[expose] public section
 
 namespace GFCore
 
@@ -20,7 +24,9 @@ structure GroundingEntry where
   synset  : String
   domain  : String
   gloss   : String
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.GroundingEntry
 
 instance : FromJson GroundingEntry where
   fromJson? j := do

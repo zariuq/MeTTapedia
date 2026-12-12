@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRawSubstitution
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRawSubstitution
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
 
 /-!
 # Sharing-preserving substitution of chronological proof DAGs
@@ -24,6 +26,9 @@ The identifier-collision refuter and the sharing arithmetic live in
 theorems below make the composite a checked artifact whose ghost expansion
 is raw substitution of the constituent expansions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

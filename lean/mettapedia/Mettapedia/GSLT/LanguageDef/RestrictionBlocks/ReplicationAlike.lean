@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRenamed
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRenamed
 
 /-!
 # Blocks of alike components
@@ -10,6 +12,9 @@ it (`AlikeR.rename_on`).
 Replacing a block's components by alike ones keeps its copy tests (`copyTest_alike`), so its absorption system
 (`alike_iso`) and its canonical form (`normal_alike`), given the canonical form below the blocks' size.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

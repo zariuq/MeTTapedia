@@ -1,6 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ExecutableBudgetAcceptance
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPathControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedLocatedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ExecutableBudgetAcceptance
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPathControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedLocatedControls
+-- Kernel evaluation in this file needs these core bodies (string order, string operations, number rendering), which their modules keep private.
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Repr
+import all Init.Data.String.Defs
 
 /-!
 # Prices observe execution and do not grant authority
@@ -11,6 +17,8 @@ look cheaper than the first firing, even though exact physical conservation
 still holds. Finally, a zero-priced wrong key remains unable to fund a real
 source-associated communication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

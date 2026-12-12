@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeTypingGeneration
-import Mettapedia.Languages.Agda.Structural.Reduction
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeTypingGeneration
+public import Mettapedia.Languages.Agda.Structural.Reduction
 
 /-!
 # Native preservation of administrative root occurrences
@@ -9,6 +11,9 @@ term equality or conditional spine equality from arbitrary source histories.
 Typing preservation follows from the proved native endpoint operation.
 No observation into another calculus is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

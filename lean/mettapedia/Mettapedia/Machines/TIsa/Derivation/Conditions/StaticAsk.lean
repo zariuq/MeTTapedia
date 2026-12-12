@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Enumeration
-import Mettapedia.Machines.Specialization.Driving
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Enumeration
+public import Mettapedia.Machines.Specialization.Driving
 
 /-!
 # Driving a known computed condition
@@ -10,6 +12,9 @@ number of failed candidates when there is no extension. Entering the residual re
 ordinary continuation, not just its first answer. The debit counts source transitions; the
 specializer performs no take or make.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.Prices
-import Mettapedia.Algebra.AsymptoticSpectrum.Inference
-import OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw
-import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.Prices
+public import Mettapedia.Algebra.AsymptoticSpectrum.Inference
+public import OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw
+public import OAI.LinearAlgebra.SpectralBooks.RawLogPrice
+public import OAI.LinearAlgebra.SpectralBooks.BinaryJointConvexity
 
 /-!
 # Euclidean prices bound the number of latent contexts
@@ -15,10 +18,12 @@ price at one spectral point (`exists_price_eq_rawLogPrice`). Hence:
   particular Bayesian updating by local evidence cannot (`price_update_le`);
 * `price_le_logb_mul_diagonal`: a table explained by `r` latent contexts is priced at most `log₂ r` times the price of
   a bit shared by its sites;
-* `price_le_logb_mul_meanWidth`: on a convex Euclidean chart of a spectral space whose binary diagonal is jointly
-  convex along geodesics, that price is the mean width of the sites (OpenAI's flat law). A world model whose variables
-  sit at the points `y` and that is explained by `r` latent contexts satisfies `price ≤ log₂ r · W(y)`: it needs at
-  least `2^(price / W(y))` hidden contexts;
+* `price_le_logb_mul_meanWidth`: on a convex Euclidean chart of a CAT(0) spectral space, that price is the mean width
+  of the sites. This is OpenAI's flat law, whose convexity hypothesis holds over every field: the price of a shared
+  bit is jointly convex along geodesics (`SiteTensor.rawDiagonalJointConvexity`,
+  `SpectralPlacementPrices.jointlyConvexDiagonal_of_raw`). A world model whose variables sit at the points `y` and
+  that is explained by `r` latent contexts satisfies `price ≤ log₂ r · W(y)`: it needs at least `2^(price / W(y))`
+  hidden contexts;
 * `price_le_logb_mul_meanWidth_of_nonneg`: the same for nonnegative tables, that is unnormalized joint
   distributions, read as real tensors;
 * `price_update_le_logb_mul_meanWidth`: **conditional data certify hidden contexts.** The bound holds for every
@@ -29,6 +34,9 @@ The bound grows with the price of what the variables share and falls with the sp
 two-point placement recovers a flattening across a cut, where the shared bit costs the distance and the price is
 that distance times `log₂` of the flattening rank.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.AsymptoticSpectrum
 
@@ -94,11 +102,10 @@ variable {K : Type*} [Field K] {X : Type} [MetricSpace X] (P : SpectralPlacement
   {J : Type} [Fintype J] [DecidableEq J] [Nontrivial J] {V : J → Type} [∀ j, Fintype (V j)]
 
 include hX in
-/-- **Euclidean prices bound latent contexts.** On a convex chart of a spectral space whose binary diagonal is jointly
-convex along geodesics, a world model whose variables sit at the distinct points `y` of the chart and that is
-explained by `r` latent contexts is priced at most `log₂ r` times the mean width `W(y)` of the sites: it needs at least
-`2^(price / W(y))` contexts. -/
-theorem price_le_logb_mul_meanWidth (hjoint : P.JointlyConvexDiagonal hX) {C : Set E} (hc : Convex ℝ C)
+/-- **Euclidean prices bound latent contexts.** On a convex Euclidean chart of a CAT(0) spectral space, a world model
+whose variables sit at the distinct points `y` of the chart and that is explained by `r` latent contexts is priced at
+most `log₂ r` times the mean width `W(y)` of the sites: it needs at least `2^(price / W(y))` contexts. -/
+theorem price_le_logb_mul_meanWidth {C : Set E} (hc : Convex ℝ C)
     {e : E → X} (he : ∀ a ∈ C, ∀ b ∈ C, dist (e a) (e b) = dist a b) (y : J ↪ E) (hyC : ∀ j, y j ∈ C)
     {T : Table K V} {r : ℕ} [NeZero r] (h : HasLatentContexts T r) :
     P.price (tableRaw T) (e ∘ y) ≤ Real.logb 2 r * meanWidth (univ.image y) (univ_nonempty.image _) := by
@@ -110,7 +117,7 @@ theorem price_le_logb_mul_meanWidth (hjoint : P.JointlyConvexDiagonal hX) {C : S
   have hflat : P.price (Raw.diagonal J K (Fin 2)) (e ∘ y) = meanWidth (univ.image y) (univ_nonempty.image _) := by
     classical
     rw [P.price_binaryDiagonal_eq, ← Finset.image_image]
-    exact P.flatDiagonalLaw_chart hX hjoint hc he _ _ (by
+    exact P.flatDiagonalLaw_chart hX (P.jointlyConvexDiagonal_of_raw hX (rawDiagonalJointConvexity K)) hc he _ _ (by
       intro z hz
       obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hz
       exact hyC j)
@@ -120,22 +127,22 @@ include hX in
 /-- **Euclidean prices bound the latent classes of a probability model.** A nonnegative table, an unnormalized joint
 distribution, explained by `r` latent classes: read as a real tensor and placed on a flat chart, it is priced at most
 `log₂ r` times the mean width of its sites. -/
-theorem price_le_logb_mul_meanWidth_of_nonneg (P : SpectralPlacementPrices ℝ X)
-    (hjoint : P.JointlyConvexDiagonal hX) {C : Set E} (hc : Convex ℝ C) {e : E → X}
+theorem price_le_logb_mul_meanWidth_of_nonneg (P : SpectralPlacementPrices ℝ X) {C : Set E} (hc : Convex ℝ C)
+    {e : E → X}
     (he : ∀ a ∈ C, ∀ b ∈ C, dist (e a) (e b) = dist a b) (y : J ↪ E) (hyC : ∀ j, y j ∈ C)
     {T : Table NNReal V} {r : ℕ} [NeZero r] (h : HasLatentContexts T r) :
     P.price (tableRaw (fun v => (T v : ℝ))) (e ∘ y) ≤
       Real.logb 2 r * meanWidth (univ.image y) (univ_nonempty.image _) :=
-  price_le_logb_mul_meanWidth P hX hjoint hc he y hyC (h.map NNReal.toRealHom)
+  price_le_logb_mul_meanWidth P hX hc he y hyC (h.map NNReal.toRealHom)
 
 include hX in
 /-- **Conditional data certify hidden contexts.** Every update of a model explained by `r` latent contexts by local
 evidence is priced at most `log₂ r` times the mean width of the sites. -/
-theorem price_update_le_logb_mul_meanWidth (hjoint : P.JointlyConvexDiagonal hX) {C : Set E} (hc : Convex ℝ C)
+theorem price_update_le_logb_mul_meanWidth {C : Set E} (hc : Convex ℝ C)
     {e : E → X} (he : ∀ a ∈ C, ∀ b ∈ C, dist (e a) (e b) = dist a b) (y : J ↪ E) (hyC : ∀ j, y j ∈ C)
     {T : Table K V} {r : ℕ} [NeZero r] (h : HasLatentContexts T r) (ℓ : ∀ j, V j → K) :
     P.price (tableRaw (update ℓ T)) (e ∘ y) ≤ Real.logb 2 r * meanWidth (univ.image y) (univ_nonempty.image _) :=
-  price_le_logb_mul_meanWidth P hX hjoint hc he y hyC (h.update ℓ)
+  price_le_logb_mul_meanWidth P hX hc he y hyC (h.update ℓ)
 
 end Flat
 

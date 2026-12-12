@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.UniversalAI.ReflectiveOracleTruth
+module
+
+public import Mettapedia.PLN.Bridges.UniversalAI.ReflectiveOracleTruth
 
 /-!
 # PLN ↔ Universal AI bridges

@@ -1,9 +1,22 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusReification
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaningLaws
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusQuery
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.JoinedRuntime
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusReification
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusReification
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaningLaws
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaningLaws
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusQuery
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusQuery
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.JoinedRuntime
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.JoinedRuntime
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
 
 /-! # Generated focus membership on authored binding languages -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

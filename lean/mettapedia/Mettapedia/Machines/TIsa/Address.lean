@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Footprint
+module
+
+public import Mettapedia.Machines.TIsa.Footprint
 
 /-!
 # Checked native address formation
@@ -8,6 +10,8 @@ index, displacement and capability inputs. No modular wrap can manufacture
 an admitted pointer. The one-past address is allowed for formation; a later
 positive-width access still checks its complete byte range.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

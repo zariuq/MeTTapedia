@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrder
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleMatchingHeads
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrder
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleMatchingHeads
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
 
 /-!
 # Checked declaration order covers independent child firings
@@ -11,6 +13,9 @@ than its caller, including calls beneath finite quantification and binders.
 This is derived from the authored declarations rather than assumed by the
 runtime or added to the semantic firing judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

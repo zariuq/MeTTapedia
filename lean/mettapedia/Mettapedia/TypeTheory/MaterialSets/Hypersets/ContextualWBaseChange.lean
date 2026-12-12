@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
 
 /-!
 # Contextual indexed W base change along natural transformations
@@ -20,6 +22,9 @@ decoder or compare arbitrarily chosen material graph labels by equality.
 - S. Awodey, N. Gambino, and K. Sojakova, *Inductive Types in Homotopy Type
   Theory*, LICS 2012 / JACM 2015.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

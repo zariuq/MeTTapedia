@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
 
 /-!
 # Principal unifiers between contextual declaration frames
@@ -12,6 +14,8 @@ equations explicitly; it does not discard their contexts or sides.
 Equations still use the existing binding terms. This file introduces no proof
 syntax, evaluator, or assumption that every problem has a principal answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

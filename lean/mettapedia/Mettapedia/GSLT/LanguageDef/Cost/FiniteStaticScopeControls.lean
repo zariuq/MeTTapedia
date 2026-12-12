@@ -1,5 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticThinningControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticThinningControls
+
+public meta import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticScope
+public meta import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticThinningControls
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticThinningControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Actual finite reflective carrier controls
@@ -21,7 +54,7 @@ open WellSorted StructuralMorphism ContinuationDecorationProfile
 open LambdaContinuedInteraction Mettapedia.OSLF.Framework.LambdaInstance
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
-private def lambdaSort : LangSort lambdaCalc := ⟨"Term", by decide⟩
+def lambdaSort : LangSort lambdaCalc := ⟨"Term", by decide⟩
 
 def lambdaVariable (color : CostStaticColor) :
     (ofRetypingPlan lambdaContinuationRetyping).StaticSourceTerm
@@ -154,3 +187,5 @@ theorem unsealed_quote_still_rejected (color : CostStaticColor) :
       decide +kernel
 
 end Mettapedia.GSLT.LanguageDef.FiniteStaticScopeControls
+
+end

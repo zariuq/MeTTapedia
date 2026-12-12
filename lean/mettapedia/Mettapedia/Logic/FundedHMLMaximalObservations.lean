@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FundedHMLPrepayment
+module
+
+public import Mettapedia.Logic.FundedHMLPrepayment
 
 /-!
 # Complete observations of independently supplied maximal modal runs
@@ -12,6 +14,8 @@ small to admit a whole-program prepayment derivation.
 Maximality concerns this declared instruction machine. Arbitrary early
 interruption, worker time and external resource authority remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationRepresentability
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationRepresentability
 
 /-!
 # Finite products after the authored equation quotient
@@ -7,6 +9,9 @@ The congruence on contextual assignments splits componentwise over a joined
 metavariable context. Consequently the product universal property survives
 the quotient by authored equations, with no additional product axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,10 +22,10 @@ open _root_.CategoryTheory.Limits
 
 variable {S : Signature} {M : List (MetaArity S)}
 
-private abbrev classContext (P : EquationPresentation S M)
+abbrev classContext (P : EquationPresentation S M)
     (X : Object S) : EquationContexts P := ⟨X⟩
 
-private def classMap (P : EquationPresentation S M)
+def classMap (P : EquationPresentation S M)
     {X Y : Object S} (arrow : X ⟶ Y) :
     classContext P X ⟶ classContext P Y :=
   Quot.mk _ arrow

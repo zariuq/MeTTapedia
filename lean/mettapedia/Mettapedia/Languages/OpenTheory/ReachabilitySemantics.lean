@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.OperationalGSLTAdequacy
-import Mettapedia.Languages.OpenTheory.EtaNotDerivable
+module
+
+public import Mettapedia.Languages.OpenTheory.OperationalGSLTAdequacy
+public import Mettapedia.Languages.OpenTheory.EtaNotDerivable
 
 /-!
 # From GSLT reachability to extensional higher-order semantics
@@ -52,6 +54,9 @@ This relates different calculi by interpretation.  It does not identify the
 GSLT carrier with higher-order formulas, and it concerns the OpenTheory kernel,
 not HOL Light or HOL4.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

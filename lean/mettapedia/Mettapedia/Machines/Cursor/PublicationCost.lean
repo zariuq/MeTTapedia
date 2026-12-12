@@ -1,5 +1,8 @@
-import Mettapedia.Machines.Cursor.Fold
-import Mettapedia.Machines.Cursor.FairObservation
+module
+
+public import Mettapedia.Machines.Cursor.Fold
+public import Mettapedia.Machines.Cursor.FairObservation
+import all Batteries.Data.Except
 
 /-!
 # Publication bytes, private working space, and retained execution
@@ -20,6 +23,9 @@ Retained execution preserves the exact prefix receipt without replay. A
 separate trace control shows why irreversible early publication cannot simply
 replace an observer which discards all provisional answers on a later error.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,10 +115,10 @@ theorem reserve_eq_some_iff (bytes : Item → Nat)
   | cons item rest ih =>
       simp only [reserve]
       by_cases fits : bytes item ≤ available
-      · rw [if_pos fits, ih]
+      · rw [ite_eq_left fits, ih]
         simp only [publicationBytes, List.map_cons, List.sum_cons]
         omega
-      · rw [if_neg fits]
+      · rw [ite_eq_right fits]
         simp only [reduceCtorEq, false_iff, publicationBytes, List.map_cons, List.sum_cons]
         omega
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RelationalCardinality
-import Mathlib.Tactic.Tauto
+module
+
+public import Mettapedia.GSLT.Dynamics.RelationalCardinality
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Prefix bounds supplied by a covering relation
@@ -11,6 +13,8 @@ rows, including repeated rows. This does not charge native range seeks:
 their comparison bounds and the iterator's prefix invariant are separate
 implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

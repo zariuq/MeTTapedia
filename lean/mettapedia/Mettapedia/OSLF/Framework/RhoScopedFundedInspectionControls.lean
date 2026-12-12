@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopedReactionAssayReceipts
-import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessorControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedReactionAssayReceipts
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessorControls
 
 /-!
 # Actual scoped rho inspection prices and budget controls
@@ -10,6 +12,9 @@ delivery-plus-inspection price. A smaller purse emits no answer. The negative
 control confirms null's zeroth unfolding while refuting its continuing-reaction
 hypothesis, separating paid approximation evidence from limit identification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

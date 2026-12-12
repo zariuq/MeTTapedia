@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.ProofProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ProofProgram
 
 /-! # Exact theorem instantiation in the authored proof checker -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

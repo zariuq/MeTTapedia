@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofFamilySemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationProofFamilySemantics
 
 /-!
 # Predicate-equality proof families and their actual native terms
@@ -9,6 +11,9 @@ In the chosen full-domain family interpretation, every ambient predicate is
 admitted. The codec is constructed from the semantic equality tests and
 argument congruence; it is not a native conversion rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

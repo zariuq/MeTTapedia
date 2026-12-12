@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastVerdicts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastVerdicts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+
+@[expose] public section
 
 /-!
 # Proof terms for past modalities and quantifiers over a type
@@ -847,3 +851,5 @@ theorem sat_iff_pastProofTerm {formula : Formula 0} (past : formula.pastPlain = 
 end Package
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

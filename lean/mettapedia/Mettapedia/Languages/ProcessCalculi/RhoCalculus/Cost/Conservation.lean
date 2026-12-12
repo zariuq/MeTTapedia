@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
+public import Mathlib.Tactic
 
 /-!
 # Receipt, account, and budget conservation
@@ -9,6 +11,9 @@ All downstream accounts in this module are folds of the one occurrence-level
 causal receipt.  Ordered budget acceptance inspects every emitted prefix; it
 does not infer safety from a final balance alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

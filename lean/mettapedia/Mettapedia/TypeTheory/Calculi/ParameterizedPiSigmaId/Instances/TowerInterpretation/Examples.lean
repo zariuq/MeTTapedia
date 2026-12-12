@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
 
 /-!
 # Closed derivations of the universe package and their values in the tower
@@ -19,6 +21,9 @@ Negative control: the neighbouring type `Π (X : U₀). X` has no closed
 inhabitant (`Consistency.annotated_consistent`), while `Π (X : U₀). X → X`
 does (`polyId_typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemanticFunctionObject
-import Mettapedia.GSLT.Topos.PresheafPredicateReification
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemanticFunctionObject
+public import Mettapedia.GSLT.Topos.PresheafPredicateReification
 
 /-!
 # Function predicates on contextual certificate programs
@@ -16,6 +18,9 @@ This uses the existing certificate syntax and its ordered context product.
 It does not add a function-type constructor to that syntax or assert that
 the semantic internal hom is represented by an authored context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

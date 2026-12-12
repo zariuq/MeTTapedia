@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
 
 /-! Administrative call and pattern requests retain the source values,
 body references, captured environments and complete continuation, all
 sorted by the actual authored IR vocabulary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

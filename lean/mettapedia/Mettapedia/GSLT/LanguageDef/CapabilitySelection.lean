@@ -1,5 +1,7 @@
-import Mathlib.Order.Preorder.Finite
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mathlib.Order.Preorder.Finite
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Maximal capability selection in finite qualified families
@@ -17,6 +19,9 @@ Formerly `Mettapedia.GSLT.LanguageDef.MaximalNativeCalculus`, part of the native
 The namespace was `Mettapedia.GSLT.LanguageDef.MaximalNativeCalculus`; it is now `Mettapedia.GSLT.LanguageDef.CapabilitySelection`.
 Renamed declarations: `MaximalNativeCalculusPrinciple` → `MaximalLicensedSelection`, `principle_inhabited` → `maximalLicensedSelection_inhabited`, `StrongestNativeCalculusPrinciple` → `GreatestLicensedSelection`, `strongestPrinciple_inhabited_of_restrictedDirected` → `greatestLicensedSelection_inhabited_of_restrictedDirected`, `strongestPrinciple_inhabited` → `greatestLicensedSelection_inhabited`, `direct_kernel_remains_certificate_free` → `decision_checker_authority`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CapabilitySelection
 

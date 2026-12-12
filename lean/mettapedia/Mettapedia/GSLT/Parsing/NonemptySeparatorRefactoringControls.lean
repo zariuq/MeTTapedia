@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.NonemptySeparatorRefactoring
+module
+
+public import Mettapedia.GSLT.Parsing.NonemptySeparatorRefactoring
 
 /-!
 # Controls for separated-list recursion refactoring
@@ -8,6 +10,8 @@ trees. Their canonical lists retain the order and the repeated item `x`.
 An epsilon alternative is a separate macro: redirecting that recursion can
 remove trailing separators and introduce leading separators.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

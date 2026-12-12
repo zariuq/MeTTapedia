@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationLanguageDef
 
 /-!
 # Exact execution of authored FOF Skolemization
@@ -8,6 +10,9 @@ syntax-directed derivation.  The derivation does not call the rewrite engine;
 the execution theorem proves that every derivation has exactly one reduct in
 the combined LanguageDef, preserving result order and multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

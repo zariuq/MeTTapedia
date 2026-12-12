@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeCodec
+module
+
+public import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeCodec
 
 /-!
 # Executable native export from ordered authored source files
@@ -9,6 +11,9 @@ ordinary structured MeTTa. Rendering is checked by parsing the emitted text
 back to the exact wire before it can be returned. This runtime check is not a
 universal byte-parser or renderer theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
 

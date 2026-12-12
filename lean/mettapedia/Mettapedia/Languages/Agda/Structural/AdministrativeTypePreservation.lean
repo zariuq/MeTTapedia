@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeRootPreservation
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRootPreservation
 
 /-!
 # Preservation inside formed type codes
@@ -8,6 +10,9 @@ El inherits typed term equality, while its finite Set annotation is inert.
 Every step from a finite type parameter retains its level and exposes the
 actual step of its term component.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

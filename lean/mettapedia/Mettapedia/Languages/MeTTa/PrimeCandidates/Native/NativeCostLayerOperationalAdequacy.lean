@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredCost
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFamilyFibration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredCost
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFamilyFibration
 
 /-!
 # candidate fibred schedules at the cost layer operational boundary
@@ -16,6 +18,9 @@ The executable analyzer remains partial.  Failure to establish separation
 returns `none`; it does not manufacture a serial schedule and does not reject
 ordinary execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeCostLayerOperationalAdequacy
 

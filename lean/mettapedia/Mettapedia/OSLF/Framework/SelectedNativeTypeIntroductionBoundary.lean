@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
 
 /-!
 # Authored-syntax boundary for selected native-type introduction
@@ -15,6 +17,9 @@ These theorems are a structural discriminator for a later source-indexed
 introduction rule.  They do not treat the current generated calculus as its own
 semantic authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,7 +127,7 @@ def rootDemand : SelectedNativeTypeDemand source where
   occurrences :=
     [ProfiledRewriteOccurrence.constant rootTyping rootGrounded .star]
 
-private abbrev rootSlot : Occurrence rootDemand :=
+abbrev rootSlot : Occurrence rootDemand :=
   ⟨0, by simp [rootDemand]⟩
 
 /-- A compound authored focus is observably different from the private focus
@@ -138,19 +143,19 @@ theorem root_introduction_conclusion_not_authored_focus :
     ProfiledRewriteOccurrence.constant, DisplayedRewriteSite.root, source,
     sourceLanguage, contextualRewrite]
 
-private abbrev middleSlot : Occurrence (middleDemand .star) :=
+protected abbrev middleSlot : Occurrence (middleDemand .star) :=
   ⟨0, by simp [middleDemand]⟩
 
 /-- The authored middle-occurrence rewrite returns `focus`, so the current
 private `reduct` premise is not its specified right-hand side. -/
 theorem middle_introduction_body_not_authored_rhs :
-    (introductionRule (middleDemand .star) middleSlot).premises.getLast?.map
+    (introductionRule (middleDemand .star) Canary.middleSlot).premises.getLast?.map
         Sequent.conclusion ≠
       some (ContextualCarrierClaims.typingClaim
         (carrierAt (middleDemand .star)
-          (typingAt (middleDemand .star) middleSlot).rewriteType)
-        (typingAt (middleDemand .star) middleSlot).site.rewrite.right
-        (familyApplication (middleDemand .star) middleSlot
+          (typingAt (middleDemand .star) Canary.middleSlot).rewriteType)
+        (typingAt (middleDemand .star) Canary.middleSlot).site.rewrite.right
+        (familyApplication (middleDemand .star) Canary.middleSlot
           (.fvar "result-family"))) := by
   rw [Ne, introduction_body_matches_authored_rhs_iff]
   simp [DisplayedRewriteSite.rewrite, source, sourceLanguage,

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
-import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
+public import Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
 
 /-!
 # Finite OSLF traces from locally checked CertificateGSLT judgments
@@ -18,6 +20,9 @@ transition graph require no special treatment for finite traces.  Claims about
 an infinite execution remain separate and require a guarded cyclic or
 automata-theoretic authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

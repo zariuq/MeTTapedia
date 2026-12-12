@@ -1,5 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
-import Mettapedia.OSLF.Framework.EnumeratedAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
+public import Mettapedia.OSLF.Framework.EnumeratedAdequacy
+
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.List.Sort.Basic
+
+@[expose] public section
 
 /-!
 # Parallel partners as labels: context adequacy for rho
@@ -306,3 +317,5 @@ theorem presentedForwardEquivalent_iff_bisimilar
 #print axioms presentedForwardEquivalent_iff_bisimilar
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+
+end

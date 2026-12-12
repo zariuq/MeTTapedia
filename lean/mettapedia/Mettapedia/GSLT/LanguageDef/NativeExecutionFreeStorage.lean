@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
 
 /-!
 Defined storage effects of the system allocator's free operation. Null is a
@@ -7,6 +9,8 @@ interior and missing allocations have no defined transition. These conditions
 describe the C definedness domain, not additional runtime checks. System free
 does not change the compact operational allocator's statistics or callbacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
 
 /-!
 # Exact revision of identified count evidence
@@ -8,6 +10,9 @@ observations distinguish a fresh registration, a replay, a conflict, an
 activity change and a missing source. Distinct identities are the invariant
 that makes stopping the activity scan at the first match sound.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteInference.Revision
 
@@ -52,7 +57,7 @@ def setActiveList (id : Id) (on : Bool) : Entries Id → Option (Entries Id)
     if id = entry.id then some ({ entry with active := on } :: rest)
     else (setActiveList id on rest).map (entry :: ·)
 
-private def mark (id : Id) (on : Bool) (entry : EvidenceEntry Id Counts) : EvidenceEntry Id Counts :=
+def mark (id : Id) (on : Bool) (entry : EvidenceEntry Id Counts) : EvidenceEntry Id Counts :=
   if entry.id = id then { entry with active := on } else entry
 
 private theorem mark_other (id : Id) (on : Bool) (entries : Entries Id)

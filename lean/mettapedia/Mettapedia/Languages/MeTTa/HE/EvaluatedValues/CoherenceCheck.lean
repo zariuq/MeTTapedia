@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Conservativity
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Conservativity
 
 /-!
 # A sound check for coherence
@@ -12,6 +14,8 @@ proves the check sound, so coherence of concrete inputs (and hence, by
 established by
 kernel computation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

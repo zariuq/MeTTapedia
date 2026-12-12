@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Equations.RecipeMatching
-import Mettapedia.GSLT.Equations.OccurrenceRuns
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
+module
+
+public import Mettapedia.GSLT.Equations.RecipeMatching
+public import Mettapedia.GSLT.Equations.OccurrenceRuns
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
 
 /-! # Selective occurrence cursors
 
@@ -10,6 +12,8 @@ representatives or inspecting every outer row. The cursor here exposes
 the mathematical access pattern, so a hash lookup, trie projection, or
 rank/select implementation can supply the postings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

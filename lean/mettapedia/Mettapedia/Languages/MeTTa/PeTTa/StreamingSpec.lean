@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingReturns
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingReturns
 
 /-!
 # Source rules for streaming control composition
@@ -8,6 +10,8 @@ packet delivery, collection, committed first demand and caught faults.
 Ordinary phases cite the existing independent Unifying.Transition judgment;
 the remaining rules describe the controller's own scheduling obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,16 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCollisions
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCollisions
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
 
 /-!
 # PNP approximate decorrelation: postprocessed-side layer
 
 This module contains the skew-map counterexamples separating pointwise collisions from equivalence-preserving maps.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

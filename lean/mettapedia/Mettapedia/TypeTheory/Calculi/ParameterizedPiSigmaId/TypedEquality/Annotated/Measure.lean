@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Reduction
 
 /-!
 # Normalization of annotated terms, through their erasures
@@ -20,6 +22,8 @@ So normalization of the annotated calculus, in the form coherence uses, is
 normalization of the rule package. Annotations are never reduced and never
 recursed into.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

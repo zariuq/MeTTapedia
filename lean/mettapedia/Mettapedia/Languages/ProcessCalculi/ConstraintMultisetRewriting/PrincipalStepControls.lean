@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecksControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecksControls
 
 /-!
 # Principal firing controls retain counts, shared reads and output identity
@@ -10,6 +12,8 @@ guard and the absence check. The wrong count is rejected before and after
 instantiation. A separate producer shows why the original output-shape test
 must survive even when instantiated output values become equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

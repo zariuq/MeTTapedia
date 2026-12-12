@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.ComparisonTextSound
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonTextSound
 
 /-!
 # What the comparison decides, the emitted program finds
@@ -11,6 +13,9 @@ A run needs its terms to have the shapes the program knows, and every name in th
 (`Runnable`). The store then evaluates a term as the comparison does (`moves`, `halts`), with the substitutions done by the
 library, and each abstract rule is one or a few firings (`carries_same` to `carries_again`). The answer to the question of the run is its verdict (`verdict_given`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

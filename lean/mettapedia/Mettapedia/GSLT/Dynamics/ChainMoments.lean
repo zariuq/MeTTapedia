@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Dynamics.ChainAggregation
-import Mathlib.Algebra.DualNumber
+module
+
+public import Mettapedia.GSLT.Dynamics.ChainAggregation
+public import Mathlib.Algebra.DualNumber
+
+@[expose] public section
 
 /-!
 # Counts and selected integer sums in path messages
@@ -150,3 +154,5 @@ theorem weight_is_not_a_proof_count :
 end Controls
 
 end Mettapedia.GSLT.Dynamics.ChainMoments
+
+end

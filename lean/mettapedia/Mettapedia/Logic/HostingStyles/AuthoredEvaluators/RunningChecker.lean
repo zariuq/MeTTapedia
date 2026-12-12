@@ -1,5 +1,33 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EngineSteps
-import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EngineSteps
+public import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+
+public meta import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EngineSteps
+import all Mettapedia.Logic.HostingStyles.AuthoredEvaluators.EngineSteps
+public meta import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+import all Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The check of a certificate, with running leaves
@@ -127,7 +155,7 @@ inductive RunStep : Running K → Running K → Prop where
 /-- **The check of the certificates of an authored calculus, with running
 leaves.**  Two states are the same when they are equal; a state is accepting
 when no obligation remains and no leaf is being run. -/
-def runningChecker : GSLT.{0} where
+@[expose] def runningChecker : GSLT.{0} where
   Term := Running K
   equations := ⟨Eq, eq_equivalence⟩
   rewrites := RunStep K
@@ -649,3 +677,5 @@ theorem mm0Running_reaches_image_iff_derives {candidate : ContextTheory.{0}}
 #print axioms mm0Running_reaches_image_iff_derives
 
 end Mettapedia.Logic.HostingStyles.AuthoredEvaluators
+
+end

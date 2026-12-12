@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.Catamorphisms
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCorpus
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explication
+module
+
+public import Mettapedia.Logic.HostingStyles.Catamorphisms
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshCorpus
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explication
 
 /-!
 # Which translators are folds
@@ -40,6 +42,8 @@ position), and they read the untranslated part as well as its translation.
 That is primitive recursion on free syntax into context-indexed translations,
 which is not a fold into text.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

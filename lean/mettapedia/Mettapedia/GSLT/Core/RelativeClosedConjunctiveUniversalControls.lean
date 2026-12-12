@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveModelReadout
-import Mettapedia.GSLT.Core.RelativeClosedConjunctiveMapControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveModelReadout
+public import Mettapedia.GSLT.Core.RelativeClosedConjunctiveMapControls
 
 /-!
 # A nonidentity complete coherent conjunctive comparison
@@ -11,6 +13,9 @@ operation squares. The universal comparison retains both complete Boolean
 values and commutes with the whole conjunction arrow. Its admitted complete
 cell is unique, while negation with the original truth meaning is rejected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

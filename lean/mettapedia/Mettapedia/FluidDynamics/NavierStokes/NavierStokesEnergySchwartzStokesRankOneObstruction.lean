@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzStokesKernel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzStokesKernel
 
 /-!
 # Slice-Schwartz Stokes Rank-One Obstruction
@@ -10,6 +12,8 @@ Schwartz rigidity theorem then forces every fixed-direction rank-one slice with
 zero convection to vanish, contradicting the nonzero witness if all slices stay
 in one nonzero direction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

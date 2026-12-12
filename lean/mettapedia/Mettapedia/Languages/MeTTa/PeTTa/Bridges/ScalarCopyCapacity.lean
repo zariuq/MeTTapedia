@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.MetavariableFrameStoreCapacity
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ConstantQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
+module
+
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStoreCapacity
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ConstantQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
 
 /-!
 # Exact usable capacity for scalar answer copies
@@ -10,6 +12,9 @@ exists. A scalar with no associated syntax has no names to avoid, so its
 copy uses the same search. This does not assert availability for arbitrary
 variable-bearing packets or replace generation validity with array capacity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

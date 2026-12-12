@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeReadout
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeReadout
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceControls
 
 /-!
 # Complete typed probe inversion, AC1 alternatives and empty-sort controls
@@ -11,6 +13,8 @@ that coordinate from a pure process. Proper Cut has distinct ordered ask
 bundles at the same AC1 source class. Nullary probes and duplicate supplied
 origins remain real firings rather than uniqueness assumptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

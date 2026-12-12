@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressClosureCanaries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressClosureCanaries
 
 /-!
 # Navier-Stokes Reynolds-stress closure canary regressions
 
 Regression aliases for the finite Reynolds-stress residual-closure canaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

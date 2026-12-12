@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNativeRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedExample
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.UnmatchedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNativeRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedExample
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.UnmatchedControls
 
 /-!
 # Controls for hosted firings as native live firings
@@ -43,6 +45,9 @@ knowledge store, published along the solver's returned frame).
   (`shift_pos`): the residual of a second firing opens beyond the first firing's scope.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -64,7 +69,8 @@ section Ledger
 variable {S : Signature} {Γ : Ctx S} {star : S.Srt} {κ : Keys S}
   [DecidableEq S.Srt] [∀ result, DecidableEq (S.Op result)]
   (M : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s) (occupied : Finset ℕ)
-  {P : CProgram S} {r : CRule S} (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
+  {P : CProgram S} {r : CRule S} (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ)
+  (fuel : ℕ)
 
 /-- **The native result reserves the step's scopes**: the first scope beyond the old ledger is in the
 native result's ledger and not in the old one. -/
@@ -81,8 +87,8 @@ theorem ledger_grows (realized : (live M s p occupied pl selection fuel).toNativ
 has no dead-name extension onto the native result. -/
 theorem no_extension_at_old_ledger (realized : (live M s p occupied pl selection fuel).toNative.Realized) :
     IsEmpty (Interface.NativeDead.DeadExtension
-      (state κ ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
-        (Interface.Frames.contextual S) s) (resultPresented s p member pl selection) occupied)
+      (state κ ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
+        (Interface.Frames.contextual S) s) (resultPresented s p site pl selection) occupied)
       (native.result (live M s p occupied pl selection fuel).toNative realized)) := by
   refine ⟨fun e => ?_⟩
   obtain ⟨inside, outside⟩ := ledger_grows M s p occupied pl selection fuel realized
@@ -124,24 +130,24 @@ def callPlaced : Placed ([] : Ctx MSig) () mkeys Counted.Example.callRule :=
 /-- The canonical call firing is admitted by the hosted step. -/
 theorem call_admitted :
     (RuleSyntax.Contextual.canonical (F := Counted.Example.startTwice.frame) Counted.Example.callRule
-      Counted.Example.callRule_mem ⟨[2], [], [3]⟩ []).Admits (Interface.Frames.contextual MSig)
+      Counted.Example.callRuleSite ⟨[2], [], [3]⟩ []).Admits (Interface.Frames.contextual MSig)
       Counted.Example.startTwice :=
   Counted.Example.callFiring_admits (RuleSyntax.Contextual.canonical_fresh _ _ _ _ _)
 
 /-- **Positive**: the call's live firing is admitted by the native step, at every ledger and budget. -/
 theorem call_realized (occupied : Finset ℕ) (fuel : ℕ) :
     (live N Counted.Example.startTwice startTwicePresented occupied callPlaced ⟨[2], [], [3]⟩ fuel).toNative.Realized :=
-  (admits_iff N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRule_mem callPlaced
+  (admits_iff N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRuleSite callPlaced
     ⟨[2], [], [3]⟩ fuel).mp call_admitted
 
 /-- **Positive**: the call's native result is a dead-name extension of the hosted result. -/
 theorem call_result (occupied : Finset ℕ) (fuel : ℕ) :
     Nonempty (Interface.NativeDead.DeadExtension
-      (resultState N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRule_mem callPlaced
+      (resultState N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRuleSite callPlaced
         ⟨[2], [], [3]⟩ fuel (call_realized occupied fuel))
       ((native (S := MSig) (O := ℕ) (Γ := []) (sort := ())).result (live N Counted.Example.startTwice
         startTwicePresented occupied callPlaced ⟨[2], [], [3]⟩ fuel).toNative (call_realized occupied fuel))) :=
-  ⟨resultExtension N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRule_mem callPlaced
+  ⟨resultExtension N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRuleSite callPlaced
     ⟨[2], [], [3]⟩ fuel (call_realized occupied fuel)⟩
 
 /-- **Positive**: the residual law at the actual run `[call, return]`: after the call, the native
@@ -151,22 +157,22 @@ theorem call_return_residual (occupied : Finset ℕ) (fuel : ℕ) :
     Interface.NativeIterated.residualAfter (call_realized occupied fuel)
         (live N Counted.Example.startTwice startTwicePresented occupied (placedRet (κ := mkeys) N) ⟨[3], [], [4]⟩
           fuel) =
-      (resultInclusion N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRule_mem callPlaced
+      (resultInclusion N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRuleSite callPlaced
           ⟨[2], [], [3]⟩ fuel (call_realized occupied fuel)).firing
         (live N ((RuleSyntax.Contextual.canonical (F := Counted.Example.startTwice.frame) Counted.Example.callRule
-            Counted.Example.callRule_mem ⟨[2], [], [3]⟩ []).result (Interface.Frames.contextual MSig)
+            Counted.Example.callRuleSite ⟨[2], [], [3]⟩ []).result (Interface.Frames.contextual MSig)
             Counted.Example.startTwice)
-          (resultPresented Counted.Example.startTwice startTwicePresented Counted.Example.callRule_mem callPlaced
+          (resultPresented Counted.Example.startTwice startTwicePresented Counted.Example.callRuleSite callPlaced
             ⟨[2], [], [3]⟩)
           ((native (S := MSig) (O := ℕ) (Γ := []) (sort := ())).result (live N Counted.Example.startTwice
             startTwicePresented occupied callPlaced ⟨[2], [], [3]⟩ fuel).toNative (call_realized occupied fuel)).state.occupied
           (placedRet N) ⟨[3], [], [4]⟩ fuel) :=
-  residual_eq N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRule_mem callPlaced
+  residual_eq N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRuleSite callPlaced
     ⟨[2], [], [3]⟩ fuel (call_realized occupied fuel) (placedRet N) ⟨[3], [], [4]⟩ fuel
 
 /-- The call, as a member of a hosted family. -/
 def callMember : Rounds.Member ([] : Ctx MSig) () mkeys (translate N dupP) :=
-  ⟨Counted.Example.callRule, Counted.Example.callRule_mem, callPlaced, ⟨[2], [], [3]⟩, 0⟩
+  ⟨Counted.Example.callRule, Counted.Example.callRuleSite, callPlaced, ⟨[2], [], [3]⟩, 0⟩
 
 /-- **Positive**: the one-member family of the call is jointly solvable in the hosted reading, through
 `Rounds.jointly_iff` from the native solution of the call's information. -/
@@ -190,14 +196,14 @@ theorem call_run (occupied : Finset ℕ) :
       Interface.NativeDead.DeadEquiv
         (state mkeys ((callMember.hosted Counted.Example.startTwice).result (Interface.Frames.contextual MSig)
           Counted.Example.startTwice)
-          (resultPresented Counted.Example.startTwice startTwicePresented callMember.member callMember.placed
+          (resultPresented Counted.Example.startTwice startTwicePresented callMember.occurrence callMember.placed
             callMember.selection) (Rounds.nextLedger occupied callMember.selection)) u :=
   (Rounds.sequential_iff N [callMember] Counted.Example.startTwice startTwicePresented occupied).2
     (.cons callMember [] call_admitted (.nil _ _ _))
 
 /-- The call taking the call's row `2` and making the row `made`. -/
 def callMemberAt (made : ℕ) : Rounds.Member ([] : Ctx MSig) () mkeys (translate N dupP) :=
-  ⟨Counted.Example.callRule, Counted.Example.callRule_mem, callPlaced, ⟨[2], [], [made]⟩, 0⟩
+  ⟨Counted.Example.callRule, Counted.Example.callRuleSite, callPlaced, ⟨[2], [], [made]⟩, 0⟩
 
 /-- Two calls competing for the call's row. -/
 noncomputable def competing (occupied : Finset ℕ) : List (LiveFiring (state mkeys Counted.Example.startTwice
@@ -235,12 +241,12 @@ native result. -/
 theorem call_no_extension_at_old_ledger (occupied : Finset ℕ) (fuel : ℕ) :
     IsEmpty (Interface.NativeDead.DeadExtension
       (state mkeys ((RuleSyntax.Contextual.canonical (F := Counted.Example.startTwice.frame) Counted.Example.callRule
-        Counted.Example.callRule_mem ⟨[2], [], [3]⟩ []).result (Interface.Frames.contextual MSig) Counted.Example.startTwice)
-        (resultPresented Counted.Example.startTwice startTwicePresented Counted.Example.callRule_mem callPlaced
+        Counted.Example.callRuleSite ⟨[2], [], [3]⟩ []).result (Interface.Frames.contextual MSig) Counted.Example.startTwice)
+        (resultPresented Counted.Example.startTwice startTwicePresented Counted.Example.callRuleSite callPlaced
           ⟨[2], [], [3]⟩) occupied)
       ((native (S := MSig) (O := ℕ) (Γ := []) (sort := ())).result (live N Counted.Example.startTwice
         startTwicePresented occupied callPlaced ⟨[2], [], [3]⟩ fuel).toNative (call_realized occupied fuel))) :=
-  no_extension_at_old_ledger N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRule_mem
+  no_extension_at_old_ledger N Counted.Example.startTwice startTwicePresented occupied Counted.Example.callRuleSite
     callPlaced ⟨[2], [], [3]⟩ fuel (call_realized occupied fuel)
 
 /-! ## A refused firing -/
@@ -273,11 +279,11 @@ refused by the native step. -/
 theorem ret_on_call_refused (occupied : Finset ℕ) (fuel : ℕ) :
     ¬ (live N Counted.Example.startTwice startTwicePresented occupied (placedRet (κ := mkeys) N) ⟨[2], [], [3]⟩
       fuel).toNative.Realized := by
-  rw [← admits_iff N Counted.Example.startTwice startTwicePresented occupied (retRule_mem N dupP) (placedRet N)
+  rw [← admits_iff N Counted.Example.startTwice startTwicePresented occupied (retSite N dupP) (placedRet N)
     ⟨[2], [], [3]⟩ fuel]
   rintro ⟨-, -, ⟨B, σ, solved⟩, -⟩
   have taken := RuleSyntax.Firing.take_solved
-    (RuleSyntax.Contextual.canonical (F := Counted.Example.startTwice.frame) (retRule N) (retRule_mem N dupP)
+    (RuleSyntax.Contextual.canonical (F := Counted.Example.startTwice.frame) (retRule N) (retSite N dupP)
       ⟨[2], [], [3]⟩ []) solved (List.mem_singleton_self _)
   have terms : instantiate σ (instantiate (RuleSyntax.Contextual.canonicalOpening MSig Counted.Example.startTwice.frame
         (retRule N).locals) (altN N (evalN N (retN N (unk (Γ := ([] : Ctx MSig)) (star := ()) .datum)))
@@ -292,7 +298,7 @@ theorem ret_on_call_refused (occupied : Finset ℕ) (fuel : ℕ) :
 
 /-- The return rule taking the call's row, as a member. -/
 def retOnCallMember : Rounds.Member ([] : Ctx MSig) () mkeys (translate N dupP) :=
-  ⟨retRule N, retRule_mem N dupP, placedRet N, ⟨[2], [], [3]⟩, 0⟩
+  ⟨retRule N, retSite N dupP, placedRet N, ⟨[2], [], [3]⟩, 0⟩
 
 /-- **Negative**: the family of the return taking the call's row has no hosted run, and no native
 sequential run. -/
@@ -306,7 +312,7 @@ theorem ret_on_call_no_run (occupied : Finset ℕ) :
   refine ⟨fun {t q final} run => ?_, fun u run => ?_⟩
   · cases run with
     | cons _ _ admitted _ =>
-        exact refused ((admits_iff N Counted.Example.startTwice startTwicePresented occupied (retRule_mem N dupP)
+        exact refused ((admits_iff N Counted.Example.startTwice startTwicePresented occupied (retSite N dupP)
           (placedRet N) ⟨[2], [], [3]⟩ 0).mp admitted)
   · cases run with
     | cons _ _ realized _ => exact refused realized
@@ -329,7 +335,7 @@ def besidePresented : Presented ([] : Ctx MSig) () besideState where
     by_cases one : o = 1
     · subst one
       rfl
-    · rw [if_neg one]
+    · rw [ite_eq_right one]
       show Function.update (startLabel N Hosting.Composition.Controls.P0 Hosting.Composition.UnmatchedControls.qgx)
         (Hosting.Composition.Controls.P0.equations.length + 1) besideRow o = _
       rw [Function.update_of_ne (a' := Hosting.Composition.Controls.P0.equations.length + 1) one]
@@ -342,7 +348,7 @@ absence check over shared rows reads the row at every solution, as the hosted ch
 theorem guard_refuses (occupied : Finset ℕ) (fuel : ℕ) :
     ¬ (live N besideState besidePresented occupied (placedUnmatched (κ := mkeys) N) ⟨[0], [], [2]⟩
       fuel).toNative.Realized := by
-  rw [← admits_iff N besideState besidePresented occupied (unmatchedRule_mem N Hosting.Composition.Controls.P0)
+  rw [← admits_iff N besideState besidePresented occupied (unmatchedSite N Hosting.Composition.Controls.P0)
     (placedUnmatched N) ⟨[0], [], [2]⟩ fuel]
   intro admitted
   exact Hosting.Composition.UnmatchedControls.partial_match_stuck _ ⟨_, admitted, rfl⟩

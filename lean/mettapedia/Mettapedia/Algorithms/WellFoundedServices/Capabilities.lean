@@ -1,7 +1,9 @@
-import Mettapedia.Algorithms.WellFoundedServices.DependencyExamples
-import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
-import Mettapedia.TypeTheory.Authority
-import Mathlib.Data.Stream.Init
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyExamples
+public import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
+public import Mettapedia.TypeTheory.Authority
+public import Mathlib.Data.Stream.Init
 
 /-!
 # Three capabilities: total, productive, budgeted
@@ -32,6 +34,8 @@ the unfolding equation is inconsistent (`no_unguarded_recursor`), while the
 guarded one has a model on the same relation and never applies there
 (`guarded_recursor_exists`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

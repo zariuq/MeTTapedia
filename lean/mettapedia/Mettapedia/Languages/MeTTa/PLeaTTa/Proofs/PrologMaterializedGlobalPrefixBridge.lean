@@ -13,7 +13,12 @@ Main exports:
   MaterializedGlobalCertifiedPrefix.committedBodyAnswer,
   MaterializedGlobalCertifiedPrefix.exists_committedUnify
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMaterializedGlobalPrefixBridge
 

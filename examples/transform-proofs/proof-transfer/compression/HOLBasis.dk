@@ -1,0 +1,29 @@
+(; Typed instances of the HOL4 constants used by the recorded OpenTheory signatures. ;)
+def truth : a : hol.type -> hol.term a.
+[] truth hol.bool --> hol.true.
+def falsity : a : hol.type -> hol.term a.
+[] falsity hol.bool --> hol.false.
+def conjunction : a : hol.type -> hol.term a.
+[] conjunction (hol.arr hol.bool (hol.arr hol.bool hol.bool)) --> hol.and.
+def disjunction : a : hol.type -> hol.term a.
+[] disjunction (hol.arr hol.bool (hol.arr hol.bool hol.bool)) --> hol.or.
+def implication : a : hol.type -> hol.term a.
+[] implication (hol.arr hol.bool (hol.arr hol.bool hol.bool)) --> hol.imp.
+def negation : a : hol.type -> hol.term a.
+[] negation (hol.arr hol.bool hol.bool) --> hol.not.
+def universal : a : hol.type -> hol.term a.
+[a] universal (hol.arr (hol.arr a hol.bool) hol.bool) --> hol.forall a.
+def choice : a : hol.type -> hol.term a.
+[a] choice (hol.arr (hol.arr a hol.bool) a) --> hol.select a.
+def existential : a : hol.type -> hol.term a.
+[a] existential (hol.arr (hol.arr a hol.bool) hol.bool) --> p : hol.term (hol.arr a hol.bool) => hol.forall hol.bool
+  (q : hol.term hol.bool => hol.imp (hol.forall a (x : hol.term a => hol.imp (p x) q)) q).
+def conditional : a : hol.type -> hol.term a.
+[a] conditional (hol.arr hol.bool (hol.arr a (hol.arr a a))) --> hol.cond a.
+def typeDefinition : a : hol.type -> hol.term a.
+[a,b] typeDefinition (hol.arr (hol.arr a hol.bool) (hol.arr (hol.arr b a) hol.bool)) -->
+ p : hol.term (hol.arr a hol.bool) => rep : hol.term (hol.arr b a) =>
+ hol.and (hol.forall b (x : hol.term b => hol.forall b (y : hol.term b =>
+  hol.imp (hol.eq a (rep x) (rep y)) (hol.eq b x y))))
+ (hol.forall a (x : hol.term a => hol.eq hol.bool (p x)
+  (existential (hol.arr (hol.arr b hol.bool) hol.bool) (y : hol.term b => hol.eq a x (rep y))))).

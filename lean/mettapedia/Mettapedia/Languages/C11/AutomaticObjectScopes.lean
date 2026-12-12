@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerObjectConstruction
+module
+
+public import Mettapedia.Languages.C11.IntegerObjectConstruction
 
 /-!
 # Automatic integer object lifetimes and lexical scope frames
@@ -17,6 +19,8 @@ evaluation, abrupt exits and native stack/allocator refinement are separate
 parts of the source-machine connection. The entry and exit operations here
 make those lifetime endpoints available for a constructed source adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

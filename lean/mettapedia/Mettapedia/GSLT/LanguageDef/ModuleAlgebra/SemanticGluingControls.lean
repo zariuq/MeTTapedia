@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluing
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Controls
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Composition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluing
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Controls
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Composition
 
 /-!
 # Semantic module gluing controls
@@ -11,6 +13,9 @@ valuations. Two private constants can vary independently over the same
 var carrier. The fixed Boolean interpretation of zero and one is an
 explicit admitted scope; unrestricted equation models can collapse them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

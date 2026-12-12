@@ -1,5 +1,15 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationRunExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationRunExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+import all Mettapedia.Coalgebra.StreamFinality
+import all Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+import all Mettapedia.Machines.Cursor.SuffixSummary
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationRunExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+
+@[expose] public section
 
 /-!
 # Original MMB constructor admission and exhaustive refusals
@@ -125,7 +135,7 @@ private theorem computed_pop_returns (bindings : Subst) (state : State) (formalA
     simpa [prior, applySubst, Subst.lookup] using finished
 
 
-private def declarationPattern : Atom :=
+def declarationPattern : Atom :=
   .expression [.symbol "MM0:MMBTerm", .var "sort",
     .expression [.symbol "MM0:L", .var "args"], .var "ret", .var "value"]
 
@@ -877,3 +887,5 @@ theorem refused_run_completed_iff {terms : List MMUResolution.Binding} {history 
     observedState answers input output
 
 end Mettapedia.Languages.MM0.MeTTa.MMBConstructorExecution
+
+end

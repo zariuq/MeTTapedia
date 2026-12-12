@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureProjections
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureProjections
+
+@[expose] public section
 
 /-!
 # Closure of the cumulative round: elimination spines

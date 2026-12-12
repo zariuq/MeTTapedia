@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredProgramReduction
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredNativeFreeExtensionSyntax
-import Mettapedia.CategoryTheory.AsSmallPredicateDoctrine
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.InternalPredicateModalSpanComparison
-import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrder
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralMeaning
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalResponse
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredProgramReduction
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredNativeFreeExtensionSyntax
+public import Mettapedia.CategoryTheory.AsSmallPredicateDoctrine
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.InternalPredicateModalSpanComparison
+public import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrder
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralMeaning
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalResponse
 
 /-!
 # Presheaf reading of the authored relative free extension
@@ -17,6 +19,9 @@ event-span diagrams retain every contextual argument and receipt. Their
 free-extension interpretation is compared with the independently built
 presheaf predicate operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

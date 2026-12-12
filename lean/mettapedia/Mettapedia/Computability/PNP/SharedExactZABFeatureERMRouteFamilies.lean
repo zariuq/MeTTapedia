@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.BitFamilyERM
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyERM
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceSparseThreshold
 
 /-!
 # P vs NP grassroots: shared exact ZAB feature ERM families
@@ -10,6 +12,8 @@ This module defines the empirical-risk-minimizing switched families for the
 shared-basis exact `(zfeat(z), a, b)` affine-feature and sparse-threshold
 classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section

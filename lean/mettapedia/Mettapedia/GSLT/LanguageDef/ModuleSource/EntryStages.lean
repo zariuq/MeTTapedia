@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews
 
 /-! # Evaluating unary extension chains in separate stages
 
@@ -6,6 +8,9 @@ Each stage uses a resolved ordinary theory closure and threads its fresh
 instance counter. A let-binding passes the resulting nominal value to
 the rest of the original expression.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EntryStages

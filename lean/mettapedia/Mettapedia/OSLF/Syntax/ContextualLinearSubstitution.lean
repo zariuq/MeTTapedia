@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LinearContexts
-import Mettapedia.OSLF.Syntax.ContextualRootEvents
+module
+
+public import Mettapedia.OSLF.Syntax.LinearContexts
+public import Mettapedia.OSLF.Syntax.ContextualRootEvents
 
 /-!
 # Ambient substitution of structurally linear contexts
@@ -10,6 +12,8 @@ context therefore leaves its unique location in place, including under
 binding arguments. The comparison with the variable representation is proved
 below; it is the law needed to reindex located operational events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

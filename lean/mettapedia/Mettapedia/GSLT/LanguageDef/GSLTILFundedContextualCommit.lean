@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILContextualDeltaRouteBridge
-import Mettapedia.GSLT.LanguageDef.GSLTILDisplayedRouteValuation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILContextualDeltaRouteBridge
+public import Mettapedia.GSLT.LanguageDef.GSLTILDisplayedRouteValuation
 
 /-!
 # Exact purse receipts for contextual route commits
@@ -19,6 +21,9 @@ The account carrier is any additive monoid.  Scalar steps, vector budgets,
 linear occurrence inventories, and products of independently typed accounts
 all inhabit the same interface; no subtraction or total order is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

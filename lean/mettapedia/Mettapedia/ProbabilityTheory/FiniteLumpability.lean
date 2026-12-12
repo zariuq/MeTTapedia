@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.FiniteProbability
+module
+
+public import Mettapedia.InformationTheory.FiniteProbability
 
 /-!
 # Strong lumpability of finite controlled stochastic kernels
@@ -13,6 +15,8 @@ of representatives or a surjectivity hypothesis. Those squares compose over
 kernels, observations and finite action sequences. This is a law about future
 updates, stronger than agreement of the current readout.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FiniteLumpability
 

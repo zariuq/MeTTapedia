@@ -1,17 +1,34 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
-import Mettapedia.GSLT.LanguageDef.CollectionConsumers
-import Mettapedia.GSLT.LanguageDef.CollectionConsumerControls
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.Complete.Exhaustion
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
+public import Mettapedia.GSLT.LanguageDef.CollectionConsumers
+public meta import Mettapedia.GSLT.LanguageDef.CollectionConsumers
+public import Mettapedia.GSLT.LanguageDef.CollectionConsumerControls
+public meta import Mettapedia.GSLT.LanguageDef.CollectionConsumerControls
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public meta import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public meta import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public meta import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public meta import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.Complete.Exhaustion
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Exhaustion
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public meta import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public meta import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+import all Mathlib.Data.List.Sort
 
 /-!
 # Compiled shared provider outputs and lexical quantification
@@ -22,6 +39,9 @@ quantified parameter shadows an outer capture only while its body runs;
 preexisting outer outputs remain fixed and body outputs stay local. Empty quantification leaves an absent
 output absent, and the compiler rejects relying on that output afterwards.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -924,7 +944,7 @@ theorem reference_has_no_step {presented result : Pattern} :
       | base _ offered =>
           rw [literal_query_refused] at offered
           exact List.not_mem_nil offered
-      | step endpoints _ _ _ => simp [premise, ReferenceStep.stepEndpoints] at endpoints
+      | step endpoints _ _ _ _ => simp [premise, ReferenceStep.stepEndpoints] at endpoints
 
 /-- The full reference relation modulo equations cannot change a fixed
 internal provider row or output schema by changing the outer redex. -/
@@ -981,7 +1001,7 @@ theorem lowered_reference_has_no_step {presented result : Pattern} :
       | base _ offered =>
           rw [literal_query_refused] at offered
           exact List.not_mem_nil offered
-      | step endpoints _ _ _ => simp [premise, ReferenceStep.stepEndpoints] at endpoints
+      | step endpoints _ _ _ _ => simp [premise, ReferenceStep.stepEndpoints] at endpoints
 
 theorem lowered_reference_stepModulo_has_no_step {presented result : Pattern} :
     ¬ ReferenceStep.StepModulo relations loweredLanguage presented result := by
@@ -1312,7 +1332,7 @@ theorem declared_missing_provider_refused {presented result : Pattern} :
           | equationalQuery query =>
               obtain ⟨tuple,provided,_⟩ := query
               simp [Engine.builtinRelationTuples,Engine.RelationEnv.empty] at provided
-          | equationalStep endpoints _ _ _ _ _ =>
+          | equationalStep endpoints _ _ _ _ _ _ =>
               simp [premise,ReferenceStep.stepEndpoints] at endpoints
 
 #print axioms declared_missing_provider_refused
@@ -1569,7 +1589,7 @@ theorem compiled_core : compiledRule.rule.left = serviceRule.left ∧
 rule's reduct. -/
 theorem compiled_reduct : ReferenceStep.ruleReduct? compiledRule.rule = ReferenceStep.ruleReduct? serviceRule := by
   funext final
-  rw [ReferenceStep.ruleReduct?_of_readsByCapture (by cbv), ReferenceStep.ruleReduct?_of_undeclared rfl]
+  rw [ReferenceStep.ruleReduct?_of_readsByCapture (by cbv), ReferenceStep.ruleReduct?_of_undeclared rfl (by cbv)]
   simp only [ReferenceStep.captureSites, compiled_core.1, compiled_core.2.1, compiled_core.2.2]
 
 /-- The real binding-plan elaboration changes annotations while preserving
@@ -3798,7 +3818,7 @@ theorem missing_quantified_refused (evidence : ReferenceStep.Witness) :
   intro held
   cases held with
   | base isBase _ => simp [quantified,ReferenceStep.isBase] at isBase
-  | step endpoints _ _ _ => simp [quantified,ReferenceStep.stepEndpoints] at endpoints
+  | step endpoints _ _ _ _ => simp [quantified,ReferenceStep.stepEndpoints] at endpoints
   | forAll selected bodies =>
     have known : rawInitial.lookup "whole" = some (.collection .hashBag [atom "A",atom "B"] none) := rfl
     have same := Option.some.inj (selected.symm.trans known)
@@ -3811,7 +3831,7 @@ theorem missing_quantified_refused (evidence : ReferenceStep.Witness) :
         | base _ member =>
           rw [missing_B_query_refused] at member
           cases member
-        | step endpoints _ _ _ => simp [body,ReferenceStep.stepEndpoints] at endpoints
+        | step endpoints _ _ _ _ => simp [body,ReferenceStep.stepEndpoints] at endpoints
 
 #print axioms missing_quantified_refused
 

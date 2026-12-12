@@ -1,0 +1,109 @@
+; Nameless terms and the operations on them. These rules are the trusted part of the lessons: what they
+; derive decides what is proved. No name occurs here.
+;
+; A term is (var N), (const C) for a declared constant C, an integer, (OP BODY) for a binder OP, or (OP A B) for
+; a binary OP. A constant is marked: a lesson may declare any term a constant, also (var 0), and (const (var 0))
+; is no variable. No operation is named var: a lesson that declares (binder var) gets no rule for it.
+; A variable is a number from 0 (every rule that reads one checks it): how many binders lie between it and its own binder, or, when there are not that
+; many binders around it, a variable of the context. Successors are rows (next N N+1).
+(step every)
+(store set)
+(observe outcomes)
+(binder lam) (binder forall) (binder exists)
+(binary app) (binary =) (binary implies) (binary and) (binary or)
+(next 0 1) (next 1 2) (next 2 3) (next 3 4) (next 4 5) (next 5 6) (next 6 7) (next 7 8) (next 8 9) (next 42 43)
+; The table of successors is the theory's, and every rule that reads a row of it checks the row.
+; A lesson may add claims about the operations here, under new names, and nothing else.
+(lesson-row prove 4) (declares prove 1)
+
+; shift 1 T: every variable of T that points outside T moves one binder further out.
+(rule shift (read (want (shift 1 $t))) (make (want (shift-above 0 $t))))
+(rule shift-is (read (want (shift 1 $t)) (is (shift-above 0 $t) $r)) (make (is (shift 1 $t) $r)))
+(rule shift-bound (read (want (shift-above $cut (var $k)))) (check (<= 0 $k) (< $k $cut))
+  (make (is (shift-above $cut (var $k)) (var $k))))
+(rule shift-free (read (want (shift-above $cut (var $k))) (next $k $m)) (check (<= 0 $k) (<= $cut $k))
+  (check (< $k $m) (<= $m (+ $k 1))) (make (is (shift-above $cut (var $k)) (var $m))))
+(rule shift-constant (read (want (shift-above $cut (const $c)))) (make (is (shift-above $cut (const $c)) (const $c))))
+(rule shift-number (read (want (shift-above $cut $c))) (check (<= $c $c)) (make (is (shift-above $cut $c) $c)))
+(rule shift-binder (read (want (shift-above $cut ($op $b))) (binder $op) (next $cut $deeper))
+  (check (/= $op var) (/= $op const)) (check (< $cut $deeper) (<= $deeper (+ $cut 1))) (make (want (shift-above $deeper $b))))
+(rule shift-binder-is (read (want (shift-above $cut ($op $b))) (binder $op) (next $cut $deeper)
+                            (is (shift-above $deeper $b) $r))
+  (check (/= $op var) (/= $op const)) (check (< $cut $deeper) (<= $deeper (+ $cut 1))) (make (is (shift-above $cut ($op $b)) ($op $r))))
+(rule shift-binary (read (want (shift-above $cut ($op $a $b))) (binary $op))
+  (make (want (shift-above $cut $a)) (want (shift-above $cut $b))))
+(rule shift-binary-is (read (want (shift-above $cut ($op $a $b))) (binary $op)
+                            (is (shift-above $cut $a) $ra) (is (shift-above $cut $b) $rb))
+  (make (is (shift-above $cut ($op $a $b)) ($op $ra $rb))))
+
+; subst J S T: the variable J of T becomes S. Below a binder it is variable J + 1, and S is shifted.
+(rule subst-hit (read (want (subst $j $s (var $j)))) (check (<= 0 $j)) (make (is (subst $j $s (var $j)) $s)))
+(rule subst-miss (read (want (subst $j $s (var $k)))) (check (<= 0 $j) (<= 0 $k) (/= $j $k))
+  (make (is (subst $j $s (var $k)) (var $k))))
+(rule subst-constant (read (want (subst $j $s (const $c)))) (make (is (subst $j $s (const $c)) (const $c))))
+(rule subst-number (read (want (subst $j $s $c))) (check (<= $c $c)) (make (is (subst $j $s $c) $c)))
+(rule subst-binder (read (want (subst $j $s ($op $b))) (binder $op)) (check (/= $op var) (/= $op const)) (make (want (shift 1 $s))))
+(rule subst-binder-body (read (want (subst $j $s ($op $b))) (binder $op) (next $j $deeper) (is (shift 1 $s) $moved))
+  (check (/= $op var) (/= $op const)) (check (< $j $deeper) (<= $deeper (+ $j 1))) (make (want (subst $deeper $moved $b))))
+(rule subst-binder-is (read (want (subst $j $s ($op $b))) (binder $op) (next $j $deeper) (is (shift 1 $s) $moved)
+                            (is (subst $deeper $moved $b) $r))
+  (check (/= $op var) (/= $op const)) (check (< $j $deeper) (<= $deeper (+ $j 1))) (make (is (subst $j $s ($op $b)) ($op $r))))
+(rule subst-binary (read (want (subst $j $s ($op $a $b))) (binary $op))
+  (make (want (subst $j $s $a)) (want (subst $j $s $b))))
+(rule subst-binary-is (read (want (subst $j $s ($op $a $b))) (binary $op)
+                            (is (subst $j $s $a) $ra) (is (subst $j $s $b) $rb))
+  (make (is (subst $j $s ($op $a $b)) ($op $ra $rb))))
+
+; lower-above CUT T: a variable of T beyond CUT moves one binder back in (the binder at CUT is gone).
+(rule back-bound (read (want (lower-above $cut (var $k)))) (check (<= 0 $k) (< $k $cut))
+  (make (is (lower-above $cut (var $k)) (var $k))))
+(rule back-free (read (want (lower-above $cut (var $k))) (next $m $k)) (check (<= 0 $m) (< $cut $k))
+  (check (< $m $k) (<= $k (+ $m 1))) (make (is (lower-above $cut (var $k)) (var $m))))
+(rule back-constant (read (want (lower-above $cut (const $c)))) (make (is (lower-above $cut (const $c)) (const $c))))
+(rule back-number (read (want (lower-above $cut $c))) (check (<= $c $c)) (make (is (lower-above $cut $c) $c)))
+(rule back-binder (read (want (lower-above $cut ($op $b))) (binder $op) (next $cut $deeper))
+  (check (/= $op var) (/= $op const)) (check (< $cut $deeper) (<= $deeper (+ $cut 1))) (make (want (lower-above $deeper $b))))
+(rule back-binder-is (read (want (lower-above $cut ($op $b))) (binder $op) (next $cut $deeper)
+                            (is (lower-above $deeper $b) $r))
+  (check (/= $op var) (/= $op const)) (check (< $cut $deeper) (<= $deeper (+ $cut 1))) (make (is (lower-above $cut ($op $b)) ($op $r))))
+(rule back-binary (read (want (lower-above $cut ($op $a $b))) (binary $op))
+  (make (want (lower-above $cut $a)) (want (lower-above $cut $b))))
+(rule back-binary-is (read (want (lower-above $cut ($op $a $b))) (binary $op)
+                            (is (lower-above $cut $a) $ra) (is (lower-above $cut $b) $rb))
+  (make (is (lower-above $cut ($op $a $b)) ($op $ra $rb))))
+
+; instance BODY T: the body of a binder with T for the binder's variable. T shifted goes in for variable 0,
+; and every variable that pointed past the binder moves back in.
+(rule instance (read (want (instance $b $t))) (make (want (shift 1 $t))))
+(rule instance-subst (read (want (instance $b $t)) (is (shift 1 $t) $moved)) (make (want (subst 0 $moved $b))))
+(rule instance-lower (read (want (instance $b $t)) (is (shift 1 $t) $moved) (is (subst 0 $moved $b) $r))
+  (make (want (lower-above 0 $r))))
+(rule instance-is (read (want (instance $b $t)) (is (shift 1 $t) $moved) (is (subst 0 $moved $b) $r)
+                        (is (lower-above 0 $r) $out))
+  (make (is (instance $b $t) $out)))
+
+; within N T: every variable of T that points outside T is one of the N variables of the context.
+(rule within-var (read (want (within $n (var $k)))) (check (<= 0 $k) (< $k $n)) (make (is-within $n (var $k))))
+(rule within-constant (read (want (within $n (const $c))) (constant $c)) (make (is-within $n (const $c))))
+(rule within-number (read (want (within $n $c))) (check (<= $c $c)) (make (is-within $n $c)))
+(rule within-binder (read (want (within $n ($op $b))) (binder $op) (next $n $m)) (check (/= $op var) (/= $op const)) (check (< $n $m) (<= $m (+ $n 1))) (make (want (within $m $b))))
+(rule within-binder-is (read (want (within $n ($op $b))) (binder $op) (next $n $m) (is-within $m $b))
+  (check (/= $op var) (/= $op const)) (check (< $n $m) (<= $m (+ $n 1))) (make (is-within $n ($op $b))))
+(rule within-binary (read (want (within $n ($op $a $b))) (binary $op))
+  (make (want (within $n $a)) (want (within $n $b))))
+(rule within-binary-is (read (want (within $n ($op $a $b))) (binary $op) (is-within $n $a) (is-within $n $b))
+  (make (is-within $n ($op $a $b))))
+
+; A claim about the numbers themselves, cited as compute: the value of its left side is its right side.
+(rule ask (read (prove $name (= $left $right) compute)) (make (want $left)))
+(rule answer (read (prove $name (= $left $right) compute) (is $left $right))
+  (make (proved $name (= $left $right) compute)))
+
+; eta: F is (lam (app F' (var 0))) when F' is F shifted, so that F' does not mention the new binder.
+(rule eta (read (nameless-prove $name (= $f (lam (app $inside (var 0)))) eta)) (make (want (shift 1 $f))))
+(rule eta-is (read (nameless-prove $name (= $f (lam (app $inside (var 0)))) eta) (is (shift 1 $f) $inside))
+  (make (proved-nameless $name (= $f (lam (app $inside (var 0)))) eta)))
+; beta: (app (lam B) U) is the instance of B at U.
+(rule beta (read (nameless-prove $name (= (app (lam $b) $u) $r) beta)) (make (want (instance $b $u))))
+(rule beta-is (read (nameless-prove $name (= (app (lam $b) $u) $r) beta) (is (instance $b $u) $r))
+  (make (proved-nameless $name (= (app (lam $b) $u) $r) beta)))

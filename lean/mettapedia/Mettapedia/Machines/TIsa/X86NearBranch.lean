@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86BranchCondition
-import Mettapedia.Machines.TIsa.X86FrameLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchCondition
+public import Mettapedia.Machines.TIsa.X86FrameLoad
 
 /-!
 # Original conditional near-branch handler
@@ -10,6 +12,9 @@ taken and writes the canonical destination RIP. Both taken and fallthrough
 paths preserve all memory and every register outside RIP. Full escape-byte
 decode and native branch-template linkage are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -131,9 +136,9 @@ theorem handler (condition : X86BranchCondition.Condition) (state : State)
 
 namespace Controls
 
-private def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
 
-private def mapped (flags : BitVec 32) (displacement : BitVec 32) : State :=
+def mapped (flags : BitVec 32) (displacement : BitVec 32) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .app_view true
   let registers := registers.insert .rip (0x4000#64)
   let registers := registers.insert .seg_hidden_attrs attributes

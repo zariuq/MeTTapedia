@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ElementaryToposImageActionCoherence
-import Mettapedia.CategoryTheory.FibrationTwoCellFaithfulness
-import Mettapedia.CategoryTheory.PseudoTwoArrowStrict
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImageActionCoherence
+public import Mettapedia.CategoryTheory.FibrationTwoCellFaithfulness
+public import Mettapedia.CategoryTheory.PseudoTwoArrowStrict
 
 /-!
 # Horizontal coherence of the image-comprehension action
@@ -9,6 +11,8 @@ Horizontal substitution respects the actual identity and composition
 isomorphisms at both endpoints. The chosen comparisons retain the same
 predicate displays, arrow displays and complete base transformations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

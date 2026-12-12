@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ListViewMeaning
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDecides
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ListViewMeaning
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDecides
 
 /-!
 # The model's unifier is a lawful reading of equations
@@ -38,6 +40,9 @@ Controls: a binding and a use of it are accepted (`accepts_a_binding_and_its_use
 different values for one unknown are refused (`refuses_two_values_for_one_unknown`), and so
 is a term that would contain itself (`refuses_a_term_inside_itself`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

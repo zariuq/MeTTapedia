@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentQuestionAdmission
-import Mettapedia.OSLF.Framework.StructuralFundedAssayControls
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentQuestionAdmission
+public import Mettapedia.OSLF.Framework.StructuralFundedAssayControls
 
 /-!
 # Instrument admission before an actual funded assay
@@ -14,6 +16,8 @@ with no response. Its controls hold the formula and offered tree fixed:
 the complete kit answers when funded, stays quiet when underfunded, and
 the empty kit rejects the request regardless of funding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

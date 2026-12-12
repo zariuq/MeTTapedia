@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.TemplateMatching
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Algorithms.Compression.TemplateMatching
+public import Mathlib.Data.List.Basic
 
 /-!
 # Explicit parameter ports for first-order helper bodies
@@ -9,6 +11,8 @@ The helper body and transported argument environment reconstruct the same
 source as the original schema. Uniform port storage does not grant permission
 to evaluate code arguments: that is a separate argument-demand obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

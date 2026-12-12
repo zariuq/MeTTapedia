@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnDelivery
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnDelivery
 
 /-!
 # Carrying a saved body frame through region-local typed operations
@@ -15,6 +17,9 @@ This module establishes the representation and typed-operation connection.
 checkpoint. Enclosing call entry and execution after that checkpoint remain
 separate connections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
 
 /-!
 # Evaluation steps agree up to marks
@@ -19,6 +21,8 @@ satisfies.
 With `Stab` trivial this is mark-blindness of `reevaluate`; with `Stab` the
 stable atoms of a program it drives the conservativity theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

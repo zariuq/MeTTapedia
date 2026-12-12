@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Control.FocusCounterexamples
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+module
+
+public import Mettapedia.GSLT.Control.FocusCounterexamples
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 
 /-! # Named fields in a sequential evaluation strategy -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def positions (ps : List TermParam) (name : String) : List (Fin ps.length) :=
+def positions (ps : List TermParam) (name : String) : List (Fin ps.length) :=
   (List.finRange ps.length).filter (fun i => (ps.get i).bodyName == name)
 
 def field (head : String) (ps : List TermParam) (name : String) : Except String (Fin ps.length) :=

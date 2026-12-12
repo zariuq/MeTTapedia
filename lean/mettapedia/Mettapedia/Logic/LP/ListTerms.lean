@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Substitution
+module
+
+public import Mettapedia.Logic.LP.Substitution
 
 /-!
 # Lists in first-order terms
@@ -6,6 +8,8 @@ import Mettapedia.Logic.LP.Substitution
 The function symbol `n` represents a list of exactly `n` elements. Variable
 sharing and substitution remain those of the existing first-order term type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

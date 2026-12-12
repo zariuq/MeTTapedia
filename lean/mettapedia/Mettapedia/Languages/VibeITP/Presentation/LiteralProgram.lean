@@ -1,5 +1,33 @@
-import Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+
+public meta import Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Authored computations for all seven static literal inferences
@@ -270,3 +298,5 @@ theorem literal_apply (head : String) (used : head ∈ literalEquations.map Equa
     ← literal_dispatch.defines head used, ← literal_dispatch.select head used arguments]
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalLiterals
+
+end

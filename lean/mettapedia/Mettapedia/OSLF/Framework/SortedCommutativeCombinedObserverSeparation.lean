@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
 
 /-!
 # Complete observers reconstruct source classes with admitted original rules
@@ -15,6 +17,8 @@ supplied and need only their local nonunit-redex admission. This does not
 identify literal labels with the paper's payload-sensitive label classes,
 admit arbitrary equations or binding, or price semantic matching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

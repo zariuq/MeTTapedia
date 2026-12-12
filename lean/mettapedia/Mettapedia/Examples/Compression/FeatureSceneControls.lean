@@ -1,27 +1,31 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Algorithms.Compression.RepeatedBlock
-import Mettapedia.Algorithms.Compression.SyntaxFactor
-import Mettapedia.Algorithms.Compression.Framing
-import Mettapedia.Algorithms.Compression.TemplateMatching
-import Mettapedia.Algorithms.Compression.FramedTree
-import Mettapedia.Algorithms.Compression.UnsignedBytes
-import Mettapedia.Algorithms.Compression.WholeArtifact
-import Mettapedia.Algorithms.Compression.Search
-import Mettapedia.Algorithms.Compression.FairSearch
-import Mettapedia.Algorithms.Compression.ScopedGuidance
-import Mettapedia.Algorithms.Compression.TemplateGrammar
-import Mettapedia.Algorithms.Compression.CompactDag
-import Mettapedia.Algorithms.Compression.SourceFrame
-import Mettapedia.Algorithms.Compression.TreeArchive
-import Mettapedia.Algorithms.Compression.ScopedFactor
-import Mettapedia.Examples.Compression.ScopedTemplateControls
-import Mettapedia.Examples.Compression.ScopedGuidanceControls
-import Mettapedia.Computability.KolmogorovComplexity.FeatureTheory
-import Mettapedia.Computability.KolmogorovComplexity.FeatureIncompressibility
-import Mettapedia.Computability.KolmogorovComplexity.BoundedFeature
-import Mettapedia.Languages.FeatureScene.Basic
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Algorithms.Compression.RepeatedBlock
+public import Mettapedia.Algorithms.Compression.SyntaxFactor
+public import Mettapedia.Algorithms.Compression.Framing
+public import Mettapedia.Algorithms.Compression.TemplateMatching
+public import Mettapedia.Algorithms.Compression.FramedTree
+public import Mettapedia.Algorithms.Compression.UnsignedBytes
+public import Mettapedia.Algorithms.Compression.WholeArtifact
+public import Mettapedia.Algorithms.Compression.Search
+public import Mettapedia.Algorithms.Compression.FairSearch
+public import Mettapedia.Algorithms.Compression.ScopedGuidance
+public import Mettapedia.Algorithms.Compression.TemplateGrammar
+public import Mettapedia.Algorithms.Compression.CompactDag
+public import Mettapedia.Algorithms.Compression.SourceFrame
+public import Mettapedia.Algorithms.Compression.TreeArchive
+public import Mettapedia.Algorithms.Compression.ScopedFactor
+public import Mettapedia.Examples.Compression.ScopedTemplateControls
+public import Mettapedia.Examples.Compression.ScopedGuidanceControls
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureTheory
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureIncompressibility
+public import Mettapedia.Computability.KolmogorovComplexity.BoundedFeature
+public import Mettapedia.Languages.FeatureScene.Basic
 
 /-! Integration audit. Generic algorithms do not import this example client. -/
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.Algorithms.Compression.Checked,

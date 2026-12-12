@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingReaderAdmission
-import Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
-import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingReaderAdmission
+public import Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
+public import Mettapedia.GSLT.LanguageDef.SortedStepInclusion
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+import all Mettapedia.GSLT.Compilation.EvaluationFormationSignature
+import all Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Sort inference for ordinary control instructions in a mixed grammar
 
@@ -8,6 +14,9 @@ A constructor's frame rows use its own ordinary operand parameters. Other
 source constructors may bind variables. Checking the static signature with
 its rule table empty avoids assuming success of the very rows being inferred.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -20,14 +29,15 @@ open LanguageDef.SortedRewriting (ruleTyping_of_terms_subset)
 open LanguageDef.SchemaSortInference
 open private complete_names from Mettapedia.GSLT.Compilation.EvaluationFormationSignature
 open private extended from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private control_head from Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
-private theorem static_valid {l : LanguageDef} (s : Spec) (valid : l.validate = []) :
+protected theorem static_valid {l : LanguageDef} (s : Spec) (valid : l.validate = []) :
     (withRows (rowPresentation l s) [] []).validate = [] :=
   LanguageDef.validate_eq_nil_of_rows _ (complete_names (writtenPresentation l s) (DeclarationKeys.distinct_type_headers l valid))
     (DeclarationKeys.distinct_term_headers l s valid) List.nodup_nil List.nodup_nil
     (fun _ mem => valid_constructor valid mem) (fun _ mem => nomatch mem) (fun _ mem => nomatch mem)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (static_valid)
 
 private theorem choice {l : LanguageDef} (s : Spec) (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) :
     CollectionChoiceDeterministic (withRows (rowPresentation l s) [] []) := by

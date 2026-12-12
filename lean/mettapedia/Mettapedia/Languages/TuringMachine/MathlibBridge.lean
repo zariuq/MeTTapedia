@@ -1,5 +1,7 @@
-import Mettapedia.Languages.TuringMachine.Configurations
-import Mathlib.Computability.TuringMachine.PostTuringMachine
+module
+
+public import Mettapedia.Languages.TuringMachine.Configurations
+public import Mathlib.Computability.TuringMachine.PostTuringMachine
 
 /-!
 # Authored transition tables and Mathlib's single-tape machines
@@ -12,6 +14,9 @@ compiler. Raw configuration terms retain trailing blanks that the quotient
 tape forgets. A nondeterministic control exhibits the necessity of the
 unique-row hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

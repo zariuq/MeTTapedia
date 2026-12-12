@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Monotone
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Symmetry
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Rights
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Saturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Monotone
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Symmetry
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Rights
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Weaknesses.Saturation
 
 /-!
 # Where rho is weak, proved
@@ -24,3 +26,5 @@ make, and predicate queries) does instead.
   (`persistent_never_rests`); a guard checked after taking steps forever where a pattern with a
   shared variable rests at once (`checkAfterTake_never_rests`, `pattern_rests`).
 -/
+
+@[expose] public section

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairs
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairs
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The top family is stuck on `pairSortStore`: a kernel statement
 
@@ -8,6 +11,9 @@ fragment and has no solution; the top family (`sortTower`) is stuck on it in its
 is evaluated by the kernel. It is alone in this module: together with another run of the same size it exceeds the
 memory of the check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

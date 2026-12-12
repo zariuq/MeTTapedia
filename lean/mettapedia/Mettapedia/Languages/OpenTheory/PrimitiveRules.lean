@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.TheoremSubstitutionRule
+module
+
+public import Mettapedia.Languages.OpenTheory.TheoremSubstitutionRule
 
 /-!
 # Complete OpenTheory primitive theorem-rule surface
@@ -16,6 +18,9 @@ The three independently developed rule families remain visible in the sum:
 The combined checker accepts exactly the corresponding proof-relevant
 one-step evidence and is deterministic.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.Interpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.Interpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
 
 /-!
 # Computational native certificates and actual classifying sections
@@ -10,6 +12,9 @@ its native section. The independent native evaluator fixes the same section,
 and program-interface substitution preserves the value-section readout.
 Distinct certificate origins remain distinct even when sections coincide.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

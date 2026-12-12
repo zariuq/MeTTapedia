@@ -1,9 +1,18 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECompletedNativeBatch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECompletedNativeBatch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEInvocationOffers
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECompletedNativeBatch
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Effectful grounded reply with a checked binding conflict
@@ -12,6 +21,8 @@ One producer edits its context and returns two compatible occurrences
 around an incompatible one. Its caller already holds a compound value.
 The machine keeps both valid occurrences and the producer's single edit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +38,8 @@ open HEFocused (Parent)
 open Mettapedia.Machines.TIsa.Derivation.Conditions
 open FinitePortQueries (portPoints)
 
-private def name : Atom := .symbol "host-step"
+protected def name : Atom := .symbol "host-step"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedInvocationPort.Examples (name)
 private def binding := Bindings.empty.assign "q" (.symbol "learned")
 private def conflict := Bindings.empty.assign "x" (.symbol "incompatible")
 private def payload : Entry.Value := .expression .held [.symbol "Pair", .var "x", .var "q"]
@@ -48,13 +60,15 @@ private def fetch : GroundedList Bool World :=
       [(.ok [compatible, incompatible, compatible], touched world scope), (.noReduce, world)]
     else []
 
-private def dispatch : Spec.Eval.GroundedDispatch where
+protected def dispatch : Spec.Eval.GroundedDispatch where
   executable := fun op => op = name
   outcome := fun _ _ _ => False
   valueProvenance := fun _ _ => .completed
   bindingMode := fun _ _ => .materialized
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedInvocationPort.Examples (dispatch)
 
-private def base : WorldEnvironment Bool World := { HESnapshotExamples.env with dispatch := dispatch }
+protected def base : WorldEnvironment Bool World := { HESnapshotExamples.env with dispatch := dispatch }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedInvocationPort.Examples (base)
 private def env := listEnvironment base fetch
 private def reader := Reader.ofList base.services fetch
 
@@ -184,8 +198,9 @@ private def errorHost : Spec.Eval.GroundedDispatch := { dispatch with executable
 /- A same-service renaming law in a producer with a real effect. Its
 outputs retain the caller's supplied annotations and both occurrences;
 the context controls the increment, independently of variable spelling. -/
-private def echoFetch : GroundedList Bool Nat := fun label world _ _ _ value =>
+protected def echoFetch : GroundedList Bool Nat := fun label world _ _ _ value =>
   [(.ok [(value, Bindings.empty), (value, Bindings.empty)], if label then world + 1 else world), (.noReduce, world)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEGroundedInvocationPort.Examples (echoFetch)
 
 private theorem echo_invariant (names : Equiv.Perm String) :
     renameList names (Equiv.refl Nat) echoFetch = echoFetch := by

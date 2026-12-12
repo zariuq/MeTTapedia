@@ -1,6 +1,8 @@
-import Mathlib.Logic.Relation
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
 
 /-!
 # PLN Selector Rules as a GSLT/OSLF Rewrite System
@@ -24,6 +26,8 @@ We then prove:
 - reflexive-transitive closure also preserves `toStrength`,
 - and the relation is directly consumable by OSLF via `RewriteSystem`/`OSLFTypeSystem`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PLNSelectorGSLT
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
 
 /-!
 # The first-order step restricted to a program is the step of the program at one frame
@@ -38,6 +40,8 @@ or two openings, may open to the same rule instance; the step of a program remem
 which opening fired. At one frame the first-order step moves along the identity
 (`firstOrder_along_identity`), so its knowledge genuinely only refines.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

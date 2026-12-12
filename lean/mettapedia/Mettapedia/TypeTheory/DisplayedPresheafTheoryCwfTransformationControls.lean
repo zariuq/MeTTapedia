@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformation
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformation
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfControls
 
 /-!
 # Witness-sensitive corrected CwF transformation controls
@@ -9,6 +11,9 @@ context but increment or reset its supplied displayed witness. Their
 corrected CwF transformations therefore differ. The reset component is
 not injective, marking the boundary of claims about invertible transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

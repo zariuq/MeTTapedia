@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.Dispatch
+module
+
+public import Mettapedia.GSLT.Control.Dispatch
 
 /-!
 # Judgment systems: dispatch groups whose premises ask one another
@@ -14,6 +16,8 @@ lowered rules of every group (`Group.Closed`) contains the answers of a specific
   answered question is answered by some group from questions below it.
 * `agrees`: a deterministic such step relation answers nothing else on those questions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 
 /-!
 # Effectful dependent families over observations
@@ -18,6 +20,8 @@ negative controls retain both facts explicitly.
 No evaluation order, multiplicity policy, state semantics, or concrete
 language calculus is selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

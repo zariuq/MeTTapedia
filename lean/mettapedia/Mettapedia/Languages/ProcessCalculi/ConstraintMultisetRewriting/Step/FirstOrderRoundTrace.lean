@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderWordTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderWordTrace
 
 /-! # The established round equations map into native trace equations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

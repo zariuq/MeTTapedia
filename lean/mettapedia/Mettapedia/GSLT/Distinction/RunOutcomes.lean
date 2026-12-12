@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Dynamics.CacheCoherenceContract
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Dynamics.CacheCoherenceContract
 
 /-!
 # Final outcomes are never revised, and exhaustion is not refusal
@@ -40,6 +42,9 @@ core alone, a refusal at one fuel and an answer at another would only make the
 two encoded results equal, and the contract does not ask encodings to be
 injective.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

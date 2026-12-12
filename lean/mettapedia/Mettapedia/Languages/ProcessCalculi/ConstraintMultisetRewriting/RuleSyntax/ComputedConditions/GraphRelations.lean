@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRuns
 
 /-!
 # Conditions over relations, at their graph
@@ -17,6 +19,9 @@ to any number of values, as an authored relation premise does. The program is th
 Controls: one call with two values gives two successors and no third
 (`Controls.chooser_iff`), and no function gives the same steps (`Controls.not_a_function`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,16 +108,16 @@ variable {R : Relations} {P : Set (RuleWithCondition ℕ Tm)}
 theorem rewritesBy_relations_iff {A A' : Multiset Expr} :
     RewritesBy (specialized rows (relationGraph R) P) A A' ↔ ∃ ρ ∈ P, RelationStep R ρ A A' := by
   constructor
-  · rintro ⟨r, ⟨ρ, inP, points, lengths, onGraph, rfl⟩, single⟩
+  · rintro ⟨r, ⟨⟨⟨ρ, points⟩, inP, lengths, onGraph⟩, rfl⟩, single⟩
     exact ⟨ρ, inP, (relationStep_iff R ρ A A').mpr ⟨points, lengths, onGraph, single⟩⟩
   · rintro ⟨ρ, inP, steps⟩
     obtain ⟨points, lengths, onGraph, single⟩ := (relationStep_iff R ρ A A').mp steps
-    exact ⟨ρ.at rows points, ⟨ρ, inP, points, lengths, onGraph, rfl⟩, single⟩
+    exact ⟨ρ.at rows points, at_mem_specialized inP lengths onGraph, single⟩
 
 theorem relations_fragment (noCollect : ∀ ρ ∈ P, ρ.rule.collect = [])
     (guards : ∀ ρ ∈ P, ρ.rule.body.checks.all isGuard = true) (restricted : ∀ ρ ∈ P, ρ.RangeRestrictedWith) :
     ∀ r ∈ specialized rows (relationGraph R) P, DeterminedPositive r := by
-  rintro r ⟨ρ, inP, points, lengths, onGraph, rfl⟩
+  rintro r ⟨⟨⟨ρ, points⟩, inP, lengths, onGraph⟩, rfl⟩
   exact at_fragment ρ lengths (fun g inside y => ground_of_relationGraph (onGraph g inside) y)
     (noCollect ρ inP) (guards ρ inP) (restricted ρ inP)
 

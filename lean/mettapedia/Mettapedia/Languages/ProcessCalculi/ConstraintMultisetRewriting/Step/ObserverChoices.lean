@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverAbstraction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverAbstraction
 
 /-!
 # The whole observer: choices, aliases, later export, and which probes it may make
@@ -40,6 +42,8 @@ At `{5, 6}`, both labelled `0`:
   `6`; the later export extends the correspondence. When `5` was held from the start, the same two
   runs are told apart.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.RootRewritesUnderGrowth
-import Mettapedia.GSLT.Compilation.Uniform.ExecutableQueryRules
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesUnderGrowth
+public import Mettapedia.GSLT.Compilation.Uniform.ExecutableQueryRules
 
 /-!
 # Executable firings in a growing presentation
@@ -9,6 +11,9 @@ be executed at one stage. At that stage the executable compilation of the
 whole presentation gives exactly the source endpoints. The stage and bound
 can depend on the run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

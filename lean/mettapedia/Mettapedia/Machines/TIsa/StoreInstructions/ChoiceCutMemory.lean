@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceSegment
-import Mettapedia.Machines.TIsa.StoreInstructions.WordFrameTransfer
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceSegment
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordFrameTransfer
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
 
 /-!
 # Word layout of a scoped cut
@@ -10,6 +12,9 @@ The operand record contains the retained depth and two independently
 computed physical bounds. The instruction takes their maximum; it
 does not reclaim memory merely because its logical choice was pruned.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

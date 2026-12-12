@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceFamily
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceFamily
 
 /-!
 # Authored Wake contextual execution
@@ -10,6 +12,9 @@ payloads, since any found payload suppresses scheduling in the authored rules.
 Inputs use the existing String/Nat source-spanned carrier. Physical execution
 and the discovery controller's initialization/progress laws are separate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfWakeContextualExecution
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
 
 /-!
 # Conversion-conservative extensions of a reduction presentation
@@ -13,6 +15,8 @@ argument transfers to the authored conversion without claiming Church--Rosser
 for its original oriented reduction. Typing rules and runtime evaluation are
 not changed by this construction.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

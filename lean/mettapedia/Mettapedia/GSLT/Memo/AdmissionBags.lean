@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.Recursion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
+module
+
+public import Mettapedia.GSLT.Memo.Recursion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
 
 /-!
 # Admission with multiplicities: serving whole bags over a region of a search space
@@ -47,6 +49,8 @@ Monotone lattice walks from `(2, 2)`, as the grid walks of the repro: six walks 
   has one; the frame law fails (`interleaving_breaks`). The set observation admits the same region
   (`Memo.Interleave.served_results_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

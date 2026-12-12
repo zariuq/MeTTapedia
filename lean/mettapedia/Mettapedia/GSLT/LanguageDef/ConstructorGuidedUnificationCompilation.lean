@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Parsing.HornUnification
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Parsing.HornUnification
 
 /-!
 # Constructor-guided unification compilation
@@ -16,6 +18,8 @@ list is explicit, and the realization theorem preserves the complete returned
 substitution.  Variables and constructor disagreements fail recognition and
 remain the responsibility of the general unifier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ConstructorGuidedUnificationCompilation
 

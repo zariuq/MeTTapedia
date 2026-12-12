@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedCast
-import Mettapedia.Languages.MeTTa.HE.CheckedCastPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentationSupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedCast
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedCastPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentationSupport
 
 /-! A checked scoped cast uses the same finite name alphabet after a
 change of frame presentation. The least available suffix depends on the
 excluded names, not the number or order of their stored occurrences. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

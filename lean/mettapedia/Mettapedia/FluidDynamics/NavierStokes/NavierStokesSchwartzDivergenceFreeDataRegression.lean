@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPressureGaugeWitnesses
 
 /-!
 # Navier-Stokes Schwartz Divergence-Free Data Regression
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroPre
 Small theorem-level checks for the manuscript-style `Sσ(ℝ^3)` restriction of
 the local whole-space Navier-Stokes target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

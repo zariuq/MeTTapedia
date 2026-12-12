@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringPi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistIdentity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringPi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistIdentity
 
 /-!
 # The Π round is eventually constant
@@ -12,6 +14,9 @@ constant, the binder decomposition of every store equation, its search and the *
 eventually constant on every store, and the Π family settles on every class where, from some budget
 on, its round is not stuck and keeps its residual stores in the class (`piSettledOfConst`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
-import Mettapedia.GSLT.LanguageDef.MultiRewriteJoin
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
+public import Mettapedia.GSLT.LanguageDef.MultiRewriteJoin
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+
+public meta import Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
+import all Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
+public meta import Mettapedia.GSLT.LanguageDef.MultiRewriteJoin
+import all Mettapedia.GSLT.LanguageDef.MultiRewriteJoin
+public meta import Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Schematic denotation of multi-rewrite declarations
@@ -71,7 +101,7 @@ theorem fires_to_modulo (relEnv : RelationEnv) (language : LanguageDef)
     Pointwise.refl (langGSLTUsing relEnv language).equations.refl _, matched,
     Pointwise.refl (langGSLTUsing relEnv language).equations.refl _⟩⟩
 
-def schematicTheoryUsing (relEnv : RelationEnv)
+@[expose] def schematicTheoryUsing (relEnv : RelationEnv)
     (language : LanguageDef) (library : AdmittedLibrary) :
     MultiRewriteTheory where
   Term := Pattern
@@ -103,14 +133,14 @@ def schematicTheoryUsing (relEnv : RelationEnv)
         (fun first second => (langGSLTUsing relEnv language).equations.trans first second)
         join.target_eq equiv
 
-def schematicTheory (language : LanguageDef) (library : AdmittedLibrary) :
+@[expose] def schematicTheory (language : LanguageDef) (library : AdmittedLibrary) :
     MultiRewriteTheory := schematicTheoryUsing RelationEnv.empty language library
 
-def schematicGSLTUsing (relEnv : RelationEnv)
+@[expose] def schematicGSLTUsing (relEnv : RelationEnv)
     (language : LanguageDef) (library : AdmittedLibrary) : GSLT :=
   (schematicTheoryUsing relEnv language library).toGSLT
 
-def schematicGSLT (language : LanguageDef) (library : AdmittedLibrary) : GSLT :=
+@[expose] def schematicGSLT (language : LanguageDef) (library : AdmittedLibrary) : GSLT :=
   schematicGSLTUsing RelationEnv.empty language library
 
 /-- The support relation forgets which join declaration and binding fired.
@@ -350,19 +380,19 @@ theorem matchArgs_two_same_disagree
 
 /-! ## Join declaration: two sources, one name -/
 
-private def exampleLanguage : LanguageDef :=
+@[expose] def exampleLanguage : LanguageDef :=
   LanguageDef.empty "schematic-join-example"
 
-private def joinDecl : MultiRewriteDecl :=
+@[expose] def joinDecl : MultiRewriteDecl :=
   { name := "joinN"
     sources := [.fvar "n", .fvar "n"]
     targets := [.fvar "n"] }
 
-private def joinLibrary : AdmittedLibrary :=
+@[expose] def joinLibrary : AdmittedLibrary :=
   ⟨[joinDecl], by decide⟩
 
-private def chA : Pattern := .apply "A" []
-private def chB : Pattern := .apply "B" []
+@[expose] def chA : Pattern := .apply "A" []
+@[expose] def chB : Pattern := .apply "B" []
 
 private theorem chA_ne_chB : chA ≠ chB := by
   decide
@@ -433,7 +463,7 @@ def schematicBag (declaration : MultiRewriteDecl)
 
 /-! ## Canonical unary and atomicity controls -/
 
-private def noLibrary : AdmittedLibrary := ⟨[], by decide⟩
+def noLibrary : AdmittedLibrary := ⟨[], by decide⟩
 
 private theorem noLibrary_nonUnary : NoUnaryDeclarations noLibrary := by
   intro declaration member
@@ -463,7 +493,7 @@ theorem join_cannot_partially_consume (targets : List Pattern) :
     simp only [List.length_append] at length
     omega
 
-private def guardedRule : RewriteRule := {
+def guardedRule : RewriteRule := {
   name := "unboxWhenPermitted"
   typeContext := [("x", .base "Term")]
   premises := [.relationQuery "permit" []]
@@ -471,7 +501,7 @@ private def guardedRule : RewriteRule := {
   right := .fvar "x"
 }
 
-private def guardedLanguage : LanguageDef := {
+def guardedLanguage : LanguageDef := {
   name := "canonical-unary-controls"
   types := [{ name := "Term" }]
   terms := [
@@ -483,7 +513,7 @@ private def guardedLanguage : LanguageDef := {
   rewrites := [guardedRule]
 }
 
-private def permitted : RelationEnv where
+def permitted : RelationEnv where
   tuples := fun relation _ => if relation = "permit" then [[]] else []
 
 private theorem guardedMatch :
@@ -529,11 +559,11 @@ theorem false_premise_blocks_unary :
               simp [engineBasePremises, premiseStepWithEnv, relationQueryStep,
                 builtinRelationTuples, RelationEnv.empty] at impossible
 
-private def equationAB : Equation := {
+def equationAB : Equation := {
   name := "AB", typeContext := [], premises := [], left := chA, right := chB
 }
 
-private def equationLanguage : LanguageDef :=
+def equationLanguage : LanguageDef :=
   { guardedLanguage with equations := [equationAB] }
 
 private theorem a_equiv_b :
@@ -599,3 +629,5 @@ theorem equation_equivalent_source :
 #print axioms join_witnesses_distinct
 
 end Mettapedia.GSLT.LanguageDef.MultiRewriteSchematic
+
+end

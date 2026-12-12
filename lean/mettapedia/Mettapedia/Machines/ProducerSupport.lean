@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ConstraintPropagation
-import Mathlib.Logic.Relation
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mettapedia.Machines.ConstraintPropagation
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Prod.Lex
 
 /-!
 # Finite positive producer support
@@ -18,6 +20,8 @@ occurrences into support, establish the native SCC scheduler's correspondence,
 or assert a native instruction bound. Term formation, arbitrary clause bodies,
 negative tests and effects require separate admission and interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

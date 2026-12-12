@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.OpenEnded.ClosureSystems
-import Mettapedia.Logic.DerivationClosure
-import Mettapedia.InformationTheory.FiniteProbability
-import Mathlib.Combinatorics.Enumerative.InclusionExclusion
+module
+
+public import Mettapedia.GSLT.OpenEnded.ClosureSystems
+public import Mettapedia.Logic.DerivationClosure
+public import Mettapedia.InformationTheory.FiniteProbability
+public import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 
 /-!
 # Random closure responses
@@ -17,6 +19,8 @@ classical Horn/Moore correspondence and finite inclusion-exclusion. These
 ingredients are established mathematics; the interface interpretation and
 its probability laws specify their use for recursive program components.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

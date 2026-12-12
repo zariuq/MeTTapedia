@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
-import Mettapedia.GSLT.Core.RelativeClosedFunctorNormalizationControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationRealization
+public import Mettapedia.GSLT.Core.RelativeClosedFunctorNormalizationControls
 
 /-!
 # Complete reconstructed functions and independent arrow classes
@@ -10,6 +12,8 @@ coordinate and the declared negation. Its complete curried function retains
 both distinct argument values. Independent identity and negation origins also
 give different generated quotient classes, not merely different raw codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

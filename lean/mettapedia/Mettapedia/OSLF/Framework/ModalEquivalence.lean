@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.ConstructorFibration
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ToposReduction
+module
+
+public import Mettapedia.OSLF.Framework.ConstructorFibration
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ToposReduction
 
 /-!
 # Modal Equivalence: Constructor Change-of-Base ↔ OSLF Modalities
@@ -40,6 +42,9 @@ the behavioral annotation.
 - Meredith & Stay, "Operational Semantics in Logical Form" §4-§6
 - Williams & Stay, "Native Type Theory" (ACT 2021) §3
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ModalEquivalence
 

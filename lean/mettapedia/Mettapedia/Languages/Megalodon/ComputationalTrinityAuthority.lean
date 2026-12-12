@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.Computability.ComputationalTrinityCrown
-import Mettapedia.Languages.Megalodon.IntrinsicProofChecker
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.Computability.ComputationalTrinityCrown
+public import Mettapedia.Languages.Megalodon.IntrinsicProofChecker
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Megalodon as an independent computational-trinity authority
@@ -22,6 +24,9 @@ This is a Megalodon authority instance, not a HOTG adequacy claim.  A HOTG
 instance requires its own independently verified source-faithfulness bridge.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Megalodon.ComputationalTrinityAuthority
@@ -39,7 +44,7 @@ open Mettapedia.Languages.Megalodon.MathdataKernel
 
 abbrev Context := CategoryTheory.Discrete Unit
 
-private def here : Contextᵒᵖ :=
+def here : Contextᵒᵖ :=
   Opposite.op (CategoryTheory.Discrete.mk Unit.unit)
 
 /-- One submitted native proof occurrence.  The occurrence identifier is not
@@ -132,7 +137,7 @@ def fragments : ComputationalTrinity.FragmentwiseComparison comparison where
     exact admitted
 
 /-- The exact native Megalodon proof object for the selected ambient claim. -/
-private def definitionWitness :
+def definitionWitness :
     proofSystem.ProofFibre definitionConversionClaim := by
   refine ⟨definitionConversionProof, ?_⟩
   exact (nativeKernel.correct _ _).1 definition_conversion_native_accepted
@@ -173,7 +178,7 @@ def polymorphicFragment : Constraint claimFace where
     intro source target substitution claim admitted
     exact admitted
 
-private def polymorphicWitness :
+def polymorphicWitness :
     proofSystem.ProofFibre polymorphicReuseClaim := by
   refine ⟨polymorphicReuseProof, ?_⟩
   exact (nativeKernel.correct _ _).1 polymorphic_reuse_native_accepted

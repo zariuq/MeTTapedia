@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # A finite occurs obstruction for the declared contextual pattern fragment
@@ -14,6 +16,8 @@ The pattern hypothesis is essential. A general application can erase an
 argument containing the selected hole. This obstruction is a solver case,
 not a global restriction on application or on other declared term theories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

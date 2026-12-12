@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
 
 /-!
 # Restoration-component canaries for Cost semantic atoms
@@ -9,18 +11,21 @@ typing.  These canaries pin the distinction needed when a normalized foreign
 boundary becomes a direct source variable.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def sourceVariableKey : CostStaticAtomKey where
+def sourceVariableKey : CostStaticAtomKey where
   sourceType := .base "Name"
   sourceSupport := []
   targetType := .base "Name"
   targetSupport := []
   normal := .fvar "x"
 
-private def boundaryVariableKey : CostStaticAtomKey where
+def boundaryVariableKey : CostStaticAtomKey where
   sourceType := .base "Name"
   sourceSupport := [.base "Proc"]
   targetType := .base "Name"

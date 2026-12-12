@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+
+@[expose] public section
 
 /-!
 # Delayed values in an authoritative rollback store
@@ -431,3 +435,5 @@ end Canaries
 #print axioms observePhysicalLayer_exact
 
 end Mettapedia.GSLT.LanguageDef.DelayedBindingStoreRefinement
+
+end

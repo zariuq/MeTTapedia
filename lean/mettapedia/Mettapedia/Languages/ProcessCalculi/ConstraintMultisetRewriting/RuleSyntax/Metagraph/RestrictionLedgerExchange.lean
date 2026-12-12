@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerAction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerAction
 
 /-! # Transport and fresh-name interchange on the restriction ledger host
 Capture-free π-calculus store firings (`split`, `clear`, `issue` with fresh
@@ -10,6 +12,9 @@ a deterministic allocator that reuses the first fresh name in each order),
 the starting state, relating the two resulting worlds up to `storeTransport.Iso`,
 preserving `Related` and `HoldsResidue`, and transporting arbitrary capture-free
 continuations. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestrictionLedgerExchange

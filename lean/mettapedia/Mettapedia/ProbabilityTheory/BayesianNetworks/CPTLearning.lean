@@ -23,10 +23,13 @@ via Beta posterior means.
 - Goertzel, Ikle, Potapov, "Probabilistic Logic Networks" (2009)
 - Koller & Friedman, "Probabilistic Graphical Models" (2009), Chapter 17
 -/
+module
 
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.Evidence.SourcePacketStore
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.Evidence.SourcePacketStore
+
+@[expose] public section
 
 open Mettapedia.ProbabilityTheory.BayesianNetworks
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta

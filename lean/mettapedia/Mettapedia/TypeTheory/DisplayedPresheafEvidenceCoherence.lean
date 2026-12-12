@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceTransport
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceTransport
 
 /-!
 # Coherence of proof-retaining native dependent sums
@@ -7,6 +9,9 @@ The unit comparison removes an identity receipt. The composition comparison
 flattens two receipts while retaining the original evidence. These operations
 are natural in evidence maps and agree under reassociation of three routes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

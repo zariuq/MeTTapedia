@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.EquationSite
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.EquationSite
 
 /-!
 # Free code formation and target-premised modal formation differ
@@ -11,6 +13,9 @@ when a site has no index or rely variables. These are distinct judgments:
 the following controls refute their unconditional identification, not the
 soundness of either judgment against its own specification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

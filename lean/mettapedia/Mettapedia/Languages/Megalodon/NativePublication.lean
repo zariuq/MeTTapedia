@@ -1,6 +1,38 @@
-import Mettapedia.Languages.Megalodon.NativeSession
-import Mettapedia.Languages.Megalodon.NativeAdmission
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+module
+
+public import Mettapedia.Languages.Megalodon.NativeSession
+public import Mettapedia.Languages.Megalodon.NativeAdmission
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+
+import all Mettapedia.Languages.Megalodon.NativeSession
+import all Mettapedia.Languages.Megalodon.NativeAdmission
+import all Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Atomic publication of a checked native theorem
@@ -27,7 +59,7 @@ structure State where
 abbrev World := Snapshot Nat State
 
 structure Proposal where
-  private mk ::
+  protected mk ::
   captured : World
   name : Name
   theorem_ : NativeSession.Theorem captured.state.environment
@@ -75,10 +107,10 @@ def commit (proposal : Proposal) (live : World) (storageReady permitted : Bool) 
       | .deferred _ => ⟨.conflict, live⟩
 
 theorem no_storage_no_mutation (proposal : Proposal) (live : World) (permitted : Bool) :
-    commit proposal live false permitted = ⟨.resourceFailure, live⟩ := rfl
+    commit proposal live false permitted = ⟨.resourceFailure, live⟩ := by rfl
 
 theorem current_permission_required (proposal : Proposal) (live : World) :
-    commit proposal live true false = ⟨.denied, live⟩ := rfl
+    commit proposal live true false = ⟨.denied, live⟩ := by rfl
 
 theorem commit_exact (proposal : Proposal) (live : World) :
     commit proposal live true true =
@@ -127,3 +159,5 @@ theorem double_commit_refused (proposal : Proposal) :
   simp [different]
 
 end Mettapedia.Languages.Megalodon.NativePublication
+
+end

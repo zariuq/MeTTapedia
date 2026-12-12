@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualIdentityTypes
-import Mettapedia.TypeTheory.ContextualProductComparison
-import Mettapedia.TypeTheory.ContextualSumComparison
+module
+
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
+public import Mettapedia.TypeTheory.ContextualProductComparison
+public import Mettapedia.TypeTheory.ContextualSumComparison
 
 /-!
 # Tarski universes over universe-polymorphic CwFs
@@ -24,6 +26,8 @@ This is a relative semantic model inside Lean's universe hierarchy.  It does
 not choose an object-language universe syntax, cumulativity policy, resizing,
 conversion algorithm, or consistency-strength claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

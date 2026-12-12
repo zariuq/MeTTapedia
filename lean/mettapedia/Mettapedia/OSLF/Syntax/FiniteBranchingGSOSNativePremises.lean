@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeEdges
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSReceipts
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeEdges
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSReceipts
 
 /-!
 # Native dependent domains of independently authored nondeterministic rules
@@ -11,6 +13,9 @@ addresses use future-sensitive native absence. The complete domain compares
 with the independently defined matching judgment and retains its supplied
 occurrence identifiers in addition to the authored clause identifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

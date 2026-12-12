@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Logic.Relation
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Group.Action.Defs
+module
+
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Group.Action.Defs
 
 /-!
 # Memoized well-founded recursion
@@ -49,6 +51,8 @@ and its oracle table are defined the same way, and a coherent table changes no r
 say which calls are made; call trees can, and every call-tree recursion is a fix-style one with the same value
 and the same oracle table (`Recursion.toFix`, `Recursion.toFix_eval`, `Recursion.toFix_evalWith`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CompositeObservationDiscipline
-import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
+module
+
+public import Mettapedia.GSLT.Dynamics.CompositeObservationDiscipline
+public import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
 
 /-!
 # A counting × coalition composite observer
@@ -18,6 +20,8 @@ that the two collection monads support no distributive law.  The components are
 composed as separate disciplines; they are not identified with a single
 merged logic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.CompositeObservationMind
 

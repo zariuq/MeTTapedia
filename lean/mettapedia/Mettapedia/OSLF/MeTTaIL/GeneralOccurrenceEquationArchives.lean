@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
 
 /-!+# Retained equation work and complete cursor readouts
 
@@ -6,6 +8,9 @@ Each source-universe equation job remains represented by a pending scan,
 an active cursor or a drained archive. Consumed cursor prefixes have their
 complete receipts in the edge ledger; a paused cursor preserves the rest.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

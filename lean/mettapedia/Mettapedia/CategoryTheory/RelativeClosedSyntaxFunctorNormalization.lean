@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationObjects
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationObjects
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Native choices and independent primitive meanings of a closed functor
@@ -14,6 +16,8 @@ objects. Each fresh arrow is the actual mapped source arrow, transported
 through its independently formed header comparisons. No realization or
 compatibility with the structural evaluator is supplied here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

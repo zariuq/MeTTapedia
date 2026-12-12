@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.MultiRewrite
+module
+
+public import Mettapedia.GSLT.Core.MultiRewrite
 
 /-!
 # Commutative collapse of multi-rewrite theories
@@ -17,6 +19,8 @@ order-sensitive readouts do not survive it.
 
 Kernel `GSLT` remains 1→1, now with permutation as the equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

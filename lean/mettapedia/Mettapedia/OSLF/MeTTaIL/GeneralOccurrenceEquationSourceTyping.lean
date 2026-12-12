@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
 
 /-!
 # Whole-source typing of equation work
@@ -9,6 +11,9 @@ source-derived typed universe scan. The scheduler preserves the whole-source
 typing judgment when it pauses, publishes an answer, or advances a local
 equation cursor. Site licensing alone does not establish this judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

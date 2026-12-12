@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.FiniteCalls
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.FiniteCalls
 
 /-!
 # Finite tables at a term, by computation
@@ -19,6 +21,9 @@ is not trusted.
 Controls (`Controls`): for `hd x ⇝ t if wr x ⇝ y, hd y ⇝ t` with `wr x ⇝ s(x)`, the table of the one call at `wr a` is closed
 (`feed_table`), and no table is closed at `hd a`, from which the calls never end (`feed_no_table`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

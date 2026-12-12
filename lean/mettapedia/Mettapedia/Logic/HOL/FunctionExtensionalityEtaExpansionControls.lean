@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FunctionExtensionalityEtaExpansion
+module
+
+public import Mettapedia.Logic.HOL.FunctionExtensionalityEtaExpansion
 
 /-!
 # Controls for eta-licensed function-extensionality expansion
@@ -10,6 +12,8 @@ the function a genuinely nonconstant interpretation; a different successor
 function also refutes omitting the pointwise premise. No intensional model or
 eta-free admissibility theorem is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

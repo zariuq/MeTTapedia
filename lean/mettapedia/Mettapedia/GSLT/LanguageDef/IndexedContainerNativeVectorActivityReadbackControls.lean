@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActivityReadback
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionModel
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActivityReadback
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionModel
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActivityReadback
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionModel
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Source activity readback in the independent natural/list model
@@ -82,3 +113,5 @@ theorem source_guard_independent_of_plan (length : Nat) :
 #print axioms dropped_guard_equation_refused
 #print axioms bare_witness_does_not_activate_source
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActivityReadbackControls
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
 
 /-!
 # A quantum reading of PLN: truth values as readouts, revision for records, deduction against
@@ -36,6 +38,9 @@ interference
   (`deduction_fails_under_interference`): the coherent readout is not a mixture over the arms, and
   the difference is the cross term of the two routes to `C` over the total weight.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -231,7 +236,7 @@ theorem readouts_consistent :
 theorem deduction_on_born_readouts :
     simpleDeductionStrengthFormula 1 (1 / 2) (1 / 2) (1 / 2) (1 / 2) = 1 / 2 := by
   unfold simpleDeductionStrengthFormula
-  rw [if_neg (not_not.mpr readouts_consistent), if_neg (by norm_num)]
+  rw [ite_eq_right (not_not.mpr readouts_consistent), ite_eq_right (by norm_num)]
   norm_num
 
 /-- **Deduction disagrees with the coherent computation under interference.** On the Born readouts

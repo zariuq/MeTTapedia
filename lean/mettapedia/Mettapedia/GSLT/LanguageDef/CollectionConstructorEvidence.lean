@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Evidence for a collection constructor's authored row
@@ -10,6 +12,8 @@ name, and element sort. It makes the information loss from bare-pattern
 typing explicit. Bare collection evidence retains the constructor's bare
 representation premise; wrapped constructors use their named application.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

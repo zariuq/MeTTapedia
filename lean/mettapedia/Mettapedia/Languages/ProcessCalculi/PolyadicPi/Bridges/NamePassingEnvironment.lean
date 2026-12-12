@@ -1,5 +1,7 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
 
 /-!
 # Persistent name-passing environment compilation
@@ -11,6 +13,8 @@ scope extrusion are structural administration. In particular, a lookup below
 an application's private call channel can communicate with an enclosing
 definition without counting extrusion as another communication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

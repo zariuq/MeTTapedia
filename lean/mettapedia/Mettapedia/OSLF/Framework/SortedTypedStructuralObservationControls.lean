@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedPartialStructuralObservations
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedPartialStructuralObservations
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadControls
 
 /-!
 # Typed structural tests, unit transport and unopened-root boundaries
@@ -16,6 +18,8 @@ That fragment relates distinct processes which complete administrative
 observation separates. This is an actual typed partial-fragment boundary,
 not a partial-kit IPO adequacy claim or an arbitrary equation admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

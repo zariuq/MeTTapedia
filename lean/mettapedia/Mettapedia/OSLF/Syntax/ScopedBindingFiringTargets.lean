@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearchReceipts
-import Mettapedia.OSLF.Syntax.ScopedBindingPermittedFiringSearch
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearchReceipts
+public import Mettapedia.OSLF.Syntax.ScopedBindingPermittedFiringSearch
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Actual target fibres of the complete scoped firing search
@@ -14,6 +16,8 @@ The finiteness theorem concerns one complete label and a finite list of
 actual instantiated rules. It does not enumerate rule-schema instances or
 charge complete structural comparisons as unit-cost observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

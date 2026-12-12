@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlContinuationCoverage
-import Mettapedia.Languages.OCaml.MachineCompleteness
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlContinuationCoverage
+public import Mettapedia.Languages.OCaml.MachineCompleteness
 
 /-! Program-declared patterns remain available throughout source machine
 execution. The invariant records only continuation references and is
 preserved by the actual machine operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

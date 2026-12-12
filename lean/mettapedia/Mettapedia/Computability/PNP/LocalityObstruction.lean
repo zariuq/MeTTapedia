@@ -1,9 +1,11 @@
-import Mathlib.Data.Nat.Log
-import Mathlib.Analysis.Asymptotics.Defs
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: logarithmic-radius locality is not polylog-size by itself
@@ -22,6 +24,8 @@ We record the obstruction in two forms:
 * an asymptotic statement showing every fixed polylogarithm is little-o of the
   resulting log-radius neighborhood growth.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.Logic.LP.UnificationRenaming
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.Logic.LP.UnificationRenaming
 
 /-!
 # Mutual finite-term instances differ only by variable renaming
@@ -8,6 +10,8 @@ The maps are extracted from the actual substitutions. A retraction forces
 variable images on the observed support; no global permutation or restriction
 on unused coordinates is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

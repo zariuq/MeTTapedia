@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.Core
+module
+
+public import Mettapedia.Ethics.Core
 
 /-!
 # Typed Core of the Formal Ethics Ontology
@@ -20,6 +22,8 @@ The construction is intentionally prior to any claim that deontological,
 utilitarian, or virtue theories are equivalent.  Those claims must be proved
 by translations between the concrete theory structures built on this core.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

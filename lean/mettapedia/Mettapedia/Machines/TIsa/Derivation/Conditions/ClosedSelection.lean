@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.PublicationSelector
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.PublicationSelector
 
 /-!
 # A closed singleton publication selection
@@ -9,6 +11,9 @@ then contains one match and the source debit, with no ask program or
 choice stack. Funding and publication permission are checked at use.
 Other selections and smaller budgets take the ordinary route.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

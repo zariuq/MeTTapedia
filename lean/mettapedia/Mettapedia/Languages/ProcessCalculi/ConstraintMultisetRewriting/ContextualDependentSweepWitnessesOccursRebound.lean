@@ -1,5 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursEdge
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursEdge
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccursEdge
+import all Std.Data.DTreeMap.Internal.Operations
+import all Std.Data.TreeMap.Basic
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Two arguments of different types, both held at bound variables
 
@@ -17,6 +24,9 @@ the rule: the renaming that sends `z` to `x` and `w` to `y` carries `Q z w` back
 compiled run reads `stuck` (`rebound_stuck_below_of_ending`) and the family with the rule refutes it wherever its
 compiled run reads `refuted` (`rebound_refuted_of_ending`). Those readings are evaluations, not theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

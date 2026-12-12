@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.GSLT.Dynamics.LeaseReservations
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.GSLT.Dynamics.LeaseReservations
 
 /-!
 # Amortized cursor costs over live residuals
@@ -10,6 +12,8 @@ cannot hide transfer charges when they are included in the actual meter.
 The result can be instantiated independently for any natural-valued resource
 coordinate. It is not a statement that a receipt equals measured wall time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

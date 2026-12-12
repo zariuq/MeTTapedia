@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeSymbolKeys
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeSymbolKeys
 
 /-!
 # Immutable payloads for retained type-state interning
@@ -25,6 +27,9 @@ They do not occur in admitted payloads. The copy is a structural rebuilding
 operation and leaves external handles intact, matching reference-copy rather
 than freezing semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

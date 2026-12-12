@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
 
 /-!
 # Localized Schwartz Stream-Function Data
@@ -15,6 +17,8 @@ the manuscript-style divergence-free Schwartz input class.
 This is initial-data infrastructure.  It does not claim an exact nonzero
 Navier-Stokes evolution or a continuum/global regularity result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

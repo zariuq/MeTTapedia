@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
 
 /-!
 # Representing mixed rows by ordinary data and persistent held schemas
@@ -10,6 +12,8 @@ is explicit and is used only outside the ordinary component's present set.
 The code system supplies schema activation and ordinary rule unfolding; it
 does not supply quoted-code installation or publication capabilities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

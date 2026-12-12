@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProgrammableSpaceInference
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpaceInference
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
 
 /-!
 # Authored rule positions and finite executable saturation
@@ -19,6 +21,8 @@ dependencies, including classical choice in finite-set extensionality and
 deduplication proof metadata. These are comparison dependencies; no additional
 principle is added to the generic inference theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

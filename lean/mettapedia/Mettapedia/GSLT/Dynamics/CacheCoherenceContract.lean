@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CacheCoherence
-import Mettapedia.GSLT.LanguageDef.ComputationContract
+module
+
+public import Mettapedia.GSLT.Dynamics.CacheCoherence
+public import Mettapedia.GSLT.LanguageDef.ComputationContract
 
 /-!
 # Scoped cache coherence for reused computed evidence
@@ -28,6 +30,9 @@ bookkeeping never replaces it.
 This is a statement about the engine's semantics and about cache models. It
 does not cover any C implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

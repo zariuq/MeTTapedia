@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCoverExamples
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCoverExamples
 
 /-!
 # Template scope: the hole of quoted code belongs to the form that writes it
@@ -57,6 +59,8 @@ model, under rule M and lexical fresh, under pattern-only and both sides
   agreement of the two models' sealed code fails at a root that is a code
   owner, which is why those statements assume `scopeOwner R`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.QuotedHoleRows
 

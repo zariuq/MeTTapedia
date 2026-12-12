@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Hypersets
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Hypersets
 
 /-!
 # A running stream keeps its hyperset value
@@ -36,6 +38,8 @@ The unguarded equation `spin = spin` emits no label. Its running stays at `spin`
 (`spin_reaches_spin`), and no deterministic labelled step exists when the label sort is
 empty (`spin_no_deterministic_reading`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -553,7 +557,7 @@ theorem from_solveLabelledCode (n : ℕ) :
     solveLabelledCode numberNodes numberNodes fromTrace (lift (numeral n)) =
       code (runValue (.numbersFrom n)) := by
   rw [solveLabelledCode_eq numberNodes_carrier numberNodes_carrier (numeral_lift_mem n)]
-  exact congrArg code (from_decorate n)
+  exact congrArg MaterialSets.Hypersets.code (from_decorate n)
 
 theorem from_solveLabelledValue (n : ℕ) :
     traceApp (traceApp (traceApp (traceApp solveLabelledValue numberNodes) numberNodes) fromTrace)

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LanguageDefEncoding
+module
+
+public import Mettapedia.GSLT.Dedukti.LanguageDefEncoding
 
 /-!
 # The language definition of a theory of the λΠ-calculus modulo, and its steps
@@ -15,6 +17,9 @@ encoding of a step of the theory, and every step of the theory is one.  This
 holds for every term, open or closed, and for every evaluator of the
 premises other than congruence: the rules carry no other premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

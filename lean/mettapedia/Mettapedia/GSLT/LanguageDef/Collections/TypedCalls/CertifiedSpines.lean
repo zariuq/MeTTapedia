@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ClosedSortEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ClosedSortEvidence
 
 /-!
 # When a certified argument is a spine of the fold's own cells
@@ -57,6 +59,9 @@ PeTTa's leaves (an untyped symbol meets no named formal). Two rows meeting the
 formal type a value twice (`Controls.two_rows_twice`), and an untyped element is
 rejected (`Controls.untyped_element_rejected`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Logic.ASP.CPOG
-import Mathlib.Algebra.Field.Rat
-import Mathlib.Data.Rat.Cast.CharZero
+module
+
+public import Mettapedia.Logic.ASP.CPOG
+public meta import Mettapedia.Logic.ASP.CPOG
+public import Mathlib.Algebra.Field.Rat
+public import Mathlib.Data.Rat.Cast.CharZero
+public import Mettapedia.Logic.ASP.Circuits
+public meta import Mettapedia.Logic.ASP.Circuits
 
 /-!
 # Controls for the CPOG checker
@@ -47,6 +52,9 @@ computed from the input.
   negated sum has no decomposable reading, so it is refused by design.
 * An input clause over a variable outside the data variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

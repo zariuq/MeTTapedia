@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
 
 /-!
 # Certified reuse of finite scratch-slot buffers
@@ -14,6 +16,8 @@ fresh logical buffer per transaction.  Compiled execution threads one physical
 buffer, resets every slot before the next transaction, and publishes the same
 ordered snapshots.  Omitting the reset is exhibited as a negative canary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
 

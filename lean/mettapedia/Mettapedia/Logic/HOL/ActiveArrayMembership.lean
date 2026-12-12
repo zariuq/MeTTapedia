@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedChildHypotheses
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+module
+
+public import Mettapedia.Logic.HOL.IndexedChildHypotheses
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
 
 /-!
 # Membership observations of active array positions
@@ -8,6 +10,9 @@ The original child condition entails membership at every active slot.
 This projection retains the original activity predicate and array; it does
 not recover edge or padding evidence in the reverse direction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

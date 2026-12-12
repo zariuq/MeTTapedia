@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.Unfolding
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Unfolding
 
 /-!
 # Definitions up to vacuous dummies
@@ -19,6 +21,8 @@ have the same canonical form.
   variables (`Preterm.renumber_var_injective`). One dummy used twice is never identified with
   two dummies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

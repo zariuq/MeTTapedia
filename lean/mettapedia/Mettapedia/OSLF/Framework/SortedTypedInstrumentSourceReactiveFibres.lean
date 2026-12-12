@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
-import Mettapedia.OSLF.Framework.SortedCommutativeReactiveFibreFinite
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
+public import Mettapedia.OSLF.Framework.SortedCommutativeReactiveFibreFinite
 
 /-!
 # Local original reactum finiteness survives the genuine source inclusion
@@ -10,6 +12,8 @@ class inclusion then fixes the original redex. Its finite primitive fibre
 bounds the complete native reacta; no finite origin set or finite rule set
 is required. Fresh bundle and probe sorts have no original rule preimage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

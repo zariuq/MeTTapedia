@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
 
 /-!
 # Scope and sort preservation for semantic COMM substitution
@@ -11,6 +13,8 @@ the declaration-derived rho sorts and the quote-aware scope checker.  They
 state preservation on genuine closed rho terms, excluding dangling raw de
 Bruijn indices rather than weakening the calculus to accommodate them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualPrefixModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualPrefixModels
 
 /-!
 # Cuts of the supplied native execution witness
@@ -7,6 +9,9 @@ Splitting follows the existing witness's constructors and retains its actual
 intermediate state. The suffix uses the existing residual operation along
 the actual prefix; no firing, model or result state is selected afresh.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.Computability.RegularLanguages.Search
+module
+
+public import Mettapedia.Computability.RegularLanguages.Search
+public import Batteries.Data.Char.Basic
+
+@[expose] public section
 
 /-!
 # Total replacement with retained match spans
@@ -359,11 +364,11 @@ theorem replaceAll_whole (input : List α) :
 
 section Examples
 
-private def epsilonWords : Language Char := {word | word = []}
-private instance : DecidablePred (· ∈ epsilonWords) := fun _ => inferInstanceAs (Decidable (_ = []))
+def epsilonWords : Language Char := {word | word = []}
+instance : DecidablePred (· ∈ epsilonWords) := fun _ => inferInstanceAs (Decidable (_ = []))
 
-private def allA : Language Char := {word | ∀ c ∈ word, c = 'a'}
-private instance : DecidablePred (· ∈ allA) := fun word => inferInstanceAs
+def allA : Language Char := {word | ∀ c ∈ word, c = 'a'}
+instance : DecidablePred (· ∈ allA) := fun word => inferInstanceAs
   (Decidable (∀ c ∈ word, c = 'a'))
 
 /-- The character predicate used below is exactly the language `a*`. -/
@@ -391,10 +396,6 @@ theorem allA_eq_literalStar : allA = ({['a']} : Language Char)∗ := by
     obtain ⟨part, hp, hc⟩ := List.mem_flatten.mp member
     have same : part = ['a'] := members part hp
     simpa [same] using hc
-
-private def oneOrTwoA : Language Char := {word | word = ['a'] ∨ word = ['a', 'a']}
-private instance : DecidablePred (· ∈ oneOrTwoA) := fun _ => inferInstanceAs
-  (Decidable (_ = ['a'] ∨ _ = ['a', 'a']))
 
 /-- Empty matching inserts at every boundary, including the final one. -/
 theorem replaceAll_epsilon :
@@ -456,3 +457,5 @@ theorem replaceFirst_append_template :
 end Examples
 
 end Mettapedia.Computability.RegularLanguages
+
+end

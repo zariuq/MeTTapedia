@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourcePublication
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourcePublication
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
 
 /-!
 # Failable region publication retains the exact completed prefix
@@ -15,6 +17,9 @@ proof that a C transfer satisfies it. A transfer that can fail after changing
 part of its own region needs a finer failure receipt. No rollback is modeled,
 and a terminal transfer failure does not imply source-level refusal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.BicategoryTwoOpposite
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfComposition
+module
+
+public import Mettapedia.CategoryTheory.BicategoryTwoOpposite
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfComposition
 
 /-!
 # The complete contextual presheaf action as a pseudofunctor
@@ -11,6 +13,9 @@ one-cells are actual restriction morphisms; two-cells retain their corrected
 comprehension squares. Canonical identity and composition comparisons are
 those already proved for the native action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Certified truncated Neumann corrections
@@ -25,6 +27,8 @@ satisfies the paper's full-rank or conditioning hypotheses.  Those hypotheses
 must be discharged by a concrete model before the final descent theorem can
 be applied.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -262,7 +266,8 @@ theorem identity_residual
     residual (ContinuousLinearMap.id ℝ ℝ) terms rightHandSide =
       rightHandSide := by
   rw [residual_eq_power_apply]
-  simp
+  change ((1 : ℝ →L[ℝ] ℝ) ^ terms) rightHandSide = rightHandSide
+  rw [one_pow, ContinuousLinearMap.one_def, ContinuousLinearMap.id_apply]
 
 /-- The identity map cannot satisfy a strict contraction certificate. -/
 theorem identity_not_contractsBy_lt_one

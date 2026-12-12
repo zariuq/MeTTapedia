@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackParallel
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackParallel
 
 /-!
 # Constructor readouts on actual sorted rho classes
@@ -8,6 +10,9 @@ equation quotient. Optional constructor readouts retain their complete children.
 The quote/drop normalization is justified by the actual name eta equation;
 no process beta equation is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Support
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Support
 
 /-!
 # Canonical Kripke-Henkin packaging
@@ -89,6 +91,9 @@ theorems), all in `KripkeHenkin.SupportedCanonicalFrame`.
   `supportedMembershipConsequence_of_consequence_level_of_upgrade`,
   `supportedMembershipConsequence_of_consequence_of_upgrade`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

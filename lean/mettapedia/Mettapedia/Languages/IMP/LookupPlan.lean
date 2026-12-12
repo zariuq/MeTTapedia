@@ -1,5 +1,12 @@
-import MeTTailCore
-import Mettapedia.Languages.IMP.LanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.IMP.LanguageDef
+public meta import Mettapedia.Languages.IMP.LanguageDef
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.IMP.LookupPlan
 
@@ -7,13 +14,13 @@ open MeTTailCore.MeTTaIL.LookupPlan
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.IMP.LanguageDef
 
-private def argB (pos : Nat) : SignatureArg :=
+def argB (pos : Nat) : SignatureArg :=
   { position := pos, mode := .bound }
 
-private def argF (pos : Nat) : SignatureArg :=
+def argF (pos : Nat) : SignatureArg :=
   { position := pos, mode := .free }
 
-private def hasStoreGetRule : Bool :=
+def hasStoreGetRule : Bool :=
   imp.rewrites.any fun rw =>
     rw.name == "R_AVar" &&
       rw.premises.any (fun
@@ -21,7 +28,7 @@ private def hasStoreGetRule : Bool :=
             rel == "storeGet" && args.length == 3
         | _ => false)
 
-private def mkStoreGetFamily : LookupFamilyPlan :=
+def mkStoreGetFamily : LookupFamilyPlan :=
   { family := "storeGet"
     logicalRelationId := "imp.store_get"
     factRelation := "storeCell"

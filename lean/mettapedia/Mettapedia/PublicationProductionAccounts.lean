@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.Distinction.PublicationBlocks
-import Mettapedia.GSLT.Distinction.PublicationBlocksControls
-import Mettapedia.Languages.MeTTa.HE.ModulePublication
-import Mettapedia.GSLT.Distinction.ProductionLicences
-import Mettapedia.GSLT.Distinction.ProductionLicencesControls
-import Mettapedia.GSLT.Distinction.LevelAccounts
-import Mettapedia.GSLT.Distinction.LevelAccountsControls
-import Mettapedia.Machines.BranchLocalNeed.QualifiedReplay
+module
+
+public import Mettapedia.GSLT.Distinction.PublicationBlocks
+public import Mettapedia.GSLT.Distinction.PublicationBlocksControls
+public import Mettapedia.Languages.MeTTa.HE.ModulePublication
+public import Mettapedia.GSLT.Distinction.ProductionLicences
+public import Mettapedia.GSLT.Distinction.ProductionLicencesControls
+public import Mettapedia.GSLT.Distinction.LevelAccounts
+public import Mettapedia.GSLT.Distinction.LevelAccountsControls
+public import Mettapedia.Machines.BranchLocalNeed.QualifiedReplay
+
+@[expose] public section
 
 /-!
 # Index: publication blocks, production licences and level-indexed accounts
@@ -28,3 +32,5 @@ import Mettapedia.Machines.BranchLocalNeed.QualifiedReplay
 The Prime-candidate instance `Languages/MeTTa/PrimeCandidates/NativeCandidateLevelAccounts`
 is kept out of this index, beside the candidate cost interface.
 -/
+
+end

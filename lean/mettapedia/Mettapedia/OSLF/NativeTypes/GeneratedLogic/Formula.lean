@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # The native type formulas a language generates
@@ -29,6 +31,8 @@ type is written positively too: `mapsAll χ ψ` says that every argument fails `
 satisfying `ψ`, so `φ ⇒ ψ` is `mapsAll (dual φ) ψ`. For closed formulas the dual is negation, and
 implication is `imp`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

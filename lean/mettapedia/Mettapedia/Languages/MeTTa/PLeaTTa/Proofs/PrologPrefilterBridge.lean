@@ -8,7 +8,12 @@ Trusted boundary: none
 Main exports:
   AlphaTermAgrees.prologMatchCompat_of_denotationalUnifier
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPrefilterBridge
 

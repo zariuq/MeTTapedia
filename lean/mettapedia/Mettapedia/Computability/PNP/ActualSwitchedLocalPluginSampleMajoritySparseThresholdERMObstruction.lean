@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
 
 /-!
 # PNP crux: unrestricted sample-level plug-in majority still cannot be treated
@@ -20,6 +22,8 @@ So "finite sample plus empirical majority" does not by itself land inside the
 already-analyzed sparse-threshold ERM route.  That identification still owes a
 separate theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

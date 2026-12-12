@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReadyConstructorBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReadyConstructorBoundary
 
 /-!
 # Selected constructor execution and its completed-value boundary
@@ -15,6 +17,8 @@ The result is read and published once at that source boundary. A later
 producer-completed type gate is separate and does not reinterpret fields.
 It uses the requested type reader, not the public diagnostic type vector.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

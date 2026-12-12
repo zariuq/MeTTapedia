@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFreshEquationLookup
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFreshEquationLookup
 
 /-! # A second HE call must respect the first call's live names
 
@@ -6,6 +8,9 @@ The two callers may now use different private names. The new permutation
 agrees with the old one wherever it was observed and pairs the actual
 fresh outputs from the two independent supplies. No requirement is made
 on the earlier permutation outside the finite live interface. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEFreshEquationHistory
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

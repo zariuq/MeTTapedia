@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.HostSentence
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.RunExtension
-import Mathlib.Data.Set.Countable
-import Mathlib.Tactic.DeriveCountable
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.HostSentence
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.RunExtension
+public import Mathlib.Data.Set.Countable
+public import Mathlib.Tactic.DeriveCountable
 
 /-!
 # An evaluator that reads the spelling of its subject
@@ -43,6 +45,9 @@ is written.  A hosting statement on terms about a presented candidate
 therefore has to fix its evaluator, and to say whether the evaluator may
 tell apart what the static equivalence identifies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

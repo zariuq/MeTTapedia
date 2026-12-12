@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Prevalidated two-stage protocols with a protected internal phase
@@ -12,6 +14,8 @@ execution retains both primitive events.
 The public permission and label maps are parameters. This selects no engine
 default and does not equate unrestricted intermediate-state observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

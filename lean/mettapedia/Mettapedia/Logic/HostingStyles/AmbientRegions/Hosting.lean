@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Inclusions
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Contexts
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Inclusions
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Contexts
 
 /-!
 # Nothing is lost: each presentation hosts the theories of a table at the space of the table
@@ -25,6 +27,9 @@ hosted by both, at the same ambient space, on terms and with all contexts.
 **Negative**: under the guard that admits nothing no rule of the space fires
 (`refuseAll_choice_normal`): the hypothesis on the guard is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,23 +1,25 @@
-import Mettapedia.Languages.TuringMachine.LanguageDef
-import Mettapedia.Languages.TuringMachine.Steps
-import Mettapedia.Languages.TuringMachine.NotInteractive
-import Mettapedia.Languages.TuringMachine.OneSort
-import Mettapedia.Languages.TuringMachine.Hosted
-import Mettapedia.Languages.TuringMachine.Configurations
-import Mettapedia.Languages.TuringMachine.ClassicMachines
-import Mettapedia.Languages.TuringMachine.NativeTypes
-import Mettapedia.Languages.TuringMachine.Universal
+module
 
-import Mettapedia.Languages.TuringMachine.MathlibBridge
-import Mettapedia.Languages.TuringMachine.FinitePostCompiler
-import Mettapedia.Languages.TuringMachine.FiniteControl
-import Mettapedia.Languages.TuringMachine.PartrecBridge
-import Mettapedia.Languages.TuringMachine.InputEncoding
-import Mettapedia.Languages.TuringMachine.UniversalTable
-import Mettapedia.Languages.TuringMachine.Bridges.Computability.ConditionalPrefix
-import Mettapedia.Languages.TuringMachine.Bridges.Computability.Controls
-import Mettapedia.Languages.TuringMachine.Bridges.GSLTIL
-import Mettapedia.Languages.TuringMachine.Bridges.GSLTILControls
+public import Mettapedia.Languages.TuringMachine.LanguageDef
+public import Mettapedia.Languages.TuringMachine.Steps
+public import Mettapedia.Languages.TuringMachine.NotInteractive
+public import Mettapedia.Languages.TuringMachine.OneSort
+public import Mettapedia.Languages.TuringMachine.Hosted
+public import Mettapedia.Languages.TuringMachine.Configurations
+public import Mettapedia.Languages.TuringMachine.ClassicMachines
+public import Mettapedia.Languages.TuringMachine.NativeTypes
+public import Mettapedia.Languages.TuringMachine.Universal
+
+public import Mettapedia.Languages.TuringMachine.MathlibBridge
+public import Mettapedia.Languages.TuringMachine.FinitePostCompiler
+public import Mettapedia.Languages.TuringMachine.FiniteControl
+public import Mettapedia.Languages.TuringMachine.PartrecBridge
+public import Mettapedia.Languages.TuringMachine.InputEncoding
+public import Mettapedia.Languages.TuringMachine.UniversalTable
+public import Mettapedia.Languages.TuringMachine.Bridges.Computability.ConditionalPrefix
+public import Mettapedia.Languages.TuringMachine.Bridges.Computability.Controls
+public import Mettapedia.Languages.TuringMachine.Bridges.GSLTIL
+public import Mettapedia.Languages.TuringMachine.Bridges.GSLTILControls
 
 /-!
 # Turing machines as authored languages
@@ -35,3 +37,5 @@ weights through the same compiler.
 The fixed universal table also executes through the shared GSLT-IL command
 rules, with exact successor coverage and effective structurally coded inputs.
 -/
+
+@[expose] public section

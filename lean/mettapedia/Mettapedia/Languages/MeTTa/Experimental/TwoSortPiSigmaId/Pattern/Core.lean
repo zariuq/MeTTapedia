@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
 
 /-!
 # A fixed two-sort dependent-calculus presentation in MeTTa-IL
@@ -24,6 +26,9 @@ The two heads have the fixed interpretation `U0 : U1`, with `U1`
 untyped. They are not a cumulative universe hierarchy. Identity elimination
 is absent. MeTTa translation and candidate adoption are separate bridges.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
 

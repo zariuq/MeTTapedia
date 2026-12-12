@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-!
 # Typed positions in existing binding argument lists
@@ -7,6 +9,8 @@ A field position records its binder prefix and result sort. Lookup and
 tabulation operate on the existing `Args`; no untyped list or second term
 representation is introduced. Instantiation and renaming commute with lookup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

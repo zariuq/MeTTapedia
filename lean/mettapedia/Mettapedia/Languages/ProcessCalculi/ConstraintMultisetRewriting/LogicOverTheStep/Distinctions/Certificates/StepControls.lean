@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.OnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.OnTheStep
 
 /-!
 # Controls on the transform step: a region, a policy over actual firings, a checked distance
@@ -22,6 +24,9 @@ states and the stop state):
 * the chain's step of positive mass from `(0, false)` to `(1, false)` is a firing of the step
   (`chain_step_is_firing`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

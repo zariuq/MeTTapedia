@@ -1,9 +1,13 @@
-import Mettapedia.Logic.TierZero.CheckedProofSlice
-import Mettapedia.Logic.TierZero.ChronologicalClosure
+module
+
+public import Mettapedia.Logic.TierZero.CheckedProofSlice
+public import Mettapedia.Logic.TierZero.ChronologicalClosure
 
 /-! # The least dependency-closed slice of a chronological proof
 Minimality refers to the submitted proof and its explicit edges. A different
 derivation of the same theorem can have a different set of dependencies. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.CheckedProofSlice
 open Mettapedia.Logic.DerivationGraph
 universe u v w
@@ -59,7 +63,7 @@ private theorem total (s : Finset Nat) (ids : Map) (next : Nat) (ns : List (Node
         (by simpa using earlier.2) (by simpa using closed.2)
       exact ⟨rs,m,by simp [emit,selected,compiled],h,by simp at size ⊢; omega⟩
 
-private def payload (n : Node J W O) := (n.conclusion,n.witness,n.origin)
+def payload (n : Node J W O) := (n.conclusion,n.witness,n.origin)
 
 def retained (keep : Nat → Bool) (pc : Nat) : List (Node J W O) → List (J × W × O)
   | [] => []

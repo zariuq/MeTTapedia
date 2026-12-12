@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.AgePrioritySchedule
+module
+
+public import Mettapedia.GSLT.Core.AgePrioritySchedule
 
 /-!
 # Given-clause control over an occurrence-preserving frontier
@@ -19,6 +21,8 @@ ordinary history-independent branching system is a special case, while a
 negative canary proves that processed-sensitive generation cannot in general
 be flattened back to node-local successors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.GivenClauseLoop
 
@@ -61,10 +65,6 @@ def initial [NeZero count]
     passive := PortfolioFrontier.initial disciplines roots
     cursor := start }
 
-private def eventFor (node : Node) : Option Answer -> List (Emission Node Answer)
-  | none => []
-  | some answer => [⟨node, answer⟩]
-
 /-- One genuine given-clause step: select from `U`, observe and generate
 against `P`, move the given occurrence to `P`, and integrate all generated
 occurrences back into the single passive store. -/
@@ -76,7 +76,7 @@ def tick [NeZero count] [DecidableEq Node]
   | none => snapshot
   | some given =>
       { events := snapshot.events ++
-          eventFor given (system.observe given snapshot.processed)
+          BranchingTemporal.eventFor given (system.observe given snapshot.processed)
         selections := snapshot.selections ++ [given]
         processed := snapshot.processed ++ [given]
         passive := snapshot.passive.advance disciplines given
@@ -268,7 +268,7 @@ theorem eraseProcessed_tick [NeZero count] [DecidableEq Node]
   | some given =>
       cases emitted : system.emit given <;>
         simp [Snapshot.tick, PortfolioSnapshot.tick, eraseProcessed,
-          selection, System.ofBranchingSystem, Snapshot.eventFor, emitted] <;>
+          selection, System.ofBranchingSystem, BranchingTemporal.eventFor, emitted] <;>
         rfl
 
 /-- Every finite history-independent run commutes exactly with erasing the

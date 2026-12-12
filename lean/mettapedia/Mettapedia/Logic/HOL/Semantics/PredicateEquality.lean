@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Predicate equality and extensional argument congruence
@@ -10,6 +12,8 @@ condition that admitted functions respect equality of admitted arguments.
 Full function spaces are a sufficient specialization, not a premise of the
 characterization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.HenkinModel

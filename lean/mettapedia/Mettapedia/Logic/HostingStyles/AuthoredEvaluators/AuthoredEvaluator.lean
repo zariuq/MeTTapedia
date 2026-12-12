@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.PatternData
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.CandidateSentence
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.PatternData
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.CandidateSentence
 
 /-!
 # Authored evaluators
@@ -48,6 +50,9 @@ stable**: inputs with one contraction get answers with one contraction
 (`AuthoredEvaluator.StableAt`, `respectsStatics_iff_stable`).  Being authored
 does not give it: a program is handed its inputs as they are written.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

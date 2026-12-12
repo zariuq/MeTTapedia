@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationHandoff
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedWorld
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationHandoff
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedWorld
+
+@[expose] public section
 
 /-!
 # Observe and publish in one native image
@@ -198,3 +202,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       exact ⟨retained, available, oldView, route⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObservedWorld
+
+end

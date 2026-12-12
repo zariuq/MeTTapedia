@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionCapabilityOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionCapabilityOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
 
 /-!
 # Exact consumption at the compressed assertion launch
@@ -9,6 +11,9 @@ machine row.  The only opaque add sink republishes the assertion-rejoin rule;
 its exact value follows from executable capability origin, so it cannot
 recreate any consumed control.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

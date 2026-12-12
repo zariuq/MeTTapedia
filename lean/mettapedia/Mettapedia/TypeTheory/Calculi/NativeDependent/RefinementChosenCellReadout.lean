@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapCorrectedComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementChosenContextFixedPoint
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapCorrectedComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementChosenContextFixedPoint
 
 /-!
 # Independent complete readings of chosen comparison cells
@@ -10,6 +12,9 @@ the equality of two independent complete mixed-scope interpretations. This
 earns the local declaration square without defining admission by reference
 to the canonical cell itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

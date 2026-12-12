@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # Recurrent independent mechanisms
@@ -25,6 +27,8 @@ inactive state.
 No theorem here claims that a learned selector discovers causal mechanisms, or
 that sparse execution improves generalization or computational cost.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

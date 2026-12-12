@@ -1,11 +1,18 @@
-import Mettapedia.Languages.Erlang.Assembly
-import Mettapedia.Languages.Erlang.Machine
+module
+
+public import Mettapedia.Languages.Erlang.Assembly
+public meta import Mettapedia.Languages.Erlang.Assembly
+public import Mettapedia.Languages.Erlang.Machine
+public meta import Mettapedia.Languages.Erlang.Machine
 
 /-! Independently assembled sequential acceptance controls. The comparison
 driver runs the corresponding separately authored Erlang source. These
 programs do not establish the source-grammar lowering or emitted backend.
 In particular, multi-values, guard fall-through, lexical capture and fault
 escape have separating controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -15,13 +22,13 @@ namespace Mettapedia.Languages.Erlang.SequentialExamples
 
 open Assembly
 
-private def v := variableRef
-private def n := integer
-private def a := atom
-private def yes := atom "true"
-private def no := atom "false"
-private def op := primitive
-private def call := apply
+def v := variableRef
+def n := integer
+def a := atom
+def yes := atom "true"
+def no := atom "false"
+def op := primitive
+def call := apply
 
 def number (value : Int) : Value := .literal (.integer value)
 def symbol (name : String) : Value := .literal (.atom name)
@@ -30,25 +37,25 @@ def list : List Value → Value
   | head :: tail => .cons head (list tail)
 def numbers (values : List Int) : Value := list (values.map number)
 
-private def factorialBody (selfSlot : Nat) : Expression :=
+def factorialBody (selfSlot : Nat) : Expression :=
   caseValues (v 0) [
     ([.literal (.integer 0)], yes, n 1),
     ([.bind], op .andBool [op .isInteger [v 0], op .greater [v 0, n 0]],
       op .multiply [v 0, call (v (selfSlot + 2)) [op .subtract [v 0, n 1]]])]
 
-private def reverseBody (selfSlot : Nat) : Expression :=
+def reverseBody (selfSlot : Nat) : Expression :=
   caseValues (values [v 1, v 0]) [
     ([.literal .nil, .bind], yes, v 0),
     ([.cons .bind .bind, .bind], yes,
       call (v (selfSlot + 5)) [v 1, cons (v 2) (v 0)])]
 
-private def appendBody (selfSlot : Nat) : Expression :=
+def appendBody (selfSlot : Nat) : Expression :=
   caseValues (values [v 1, v 0]) [
     ([.literal .nil, .bind], yes, v 0),
     ([.cons .bind .bind, .bind], yes,
       cons (v 2) (call (v (selfSlot + 5)) [v 1, v 0]))]
 
-private def mapBody (selfSlot : Nat) : Expression :=
+def mapBody (selfSlot : Nat) : Expression :=
   caseValues (v 0) [
     ([.literal .nil], yes, nil),
     ([.cons .bind .bind], yes,
@@ -65,7 +72,7 @@ def lexicalCapture : Program := assemble <|
     letValues 1 (lambda 1 (op .add [v 1, v 0])) <|
       letValues 1 (n 99) (call (v 1) [n 5])
 
-private def guardedFallback (guard : Expression) : Program := assemble <|
+def guardedFallback (guard : Expression) : Program := assemble <|
   letValues 1 (n 7) <|
     caseValues (n 9) [([.bind], guard, v 0), ([.wildcard], yes, v 0)]
 

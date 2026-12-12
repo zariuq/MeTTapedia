@@ -1,4 +1,6 @@
-import Lean
+module
+
+public import Lean
 
 /-!
 # Declaration roots and reconstruction dependencies
@@ -14,6 +16,8 @@ checks the imported environment and refuses ambiguous printed names. The
 manifest also records structural names, so numeric name components are not
 confused with strings. Hashes identify observations; they grant no authority.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Declarations.Manifest
 

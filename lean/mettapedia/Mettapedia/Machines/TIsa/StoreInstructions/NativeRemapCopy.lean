@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapChildren
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapChildren
 
 /-!
 # Copying a changed application's translated edges
@@ -8,6 +10,9 @@ This loop stores the remapped word at the same ordinal in the
 reserved destination span. It neither changes the old term
 graph nor publishes a new term record.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

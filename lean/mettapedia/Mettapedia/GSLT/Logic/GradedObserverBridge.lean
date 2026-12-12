@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelBubbles
-import Mettapedia.GSLT.GraphTheory.BudgetedBetaEtaObserver
-import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelBubbles
+public import Mettapedia.GSLT.GraphTheory.BudgetedBetaEtaObserver
+public import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
 
 /-!
 # Graded observers over bubbles: two senses of "weakest", and grades as readouts
@@ -28,6 +30,8 @@ two processes at positive distance below `ε` that the bubble does not identify,
 and substituting one for the other in an admissible context changes an
 observed barb (`grade_never_licenses_substitution`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

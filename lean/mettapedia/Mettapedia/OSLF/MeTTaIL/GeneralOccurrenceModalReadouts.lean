@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificateSound
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificateSound
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Exact outgoing modal readouts of checked occurrence frontiers
@@ -9,6 +11,9 @@ an equation-invariant test therefore gives outgoing existential and universal
 answers. Exhaustive absence requires the retained certificate; it is distinct
 from the incoming adjoint OSLF box.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

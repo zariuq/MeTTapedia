@@ -1,5 +1,7 @@
-import Mettapedia.Logic.NormalProgramCertificates
-import Mettapedia.Logic.BDD.RecursiveNormalCompilation
+module
+
+public import Mettapedia.Logic.NormalProgramCertificates
+public import Mettapedia.Logic.BDD.RecursiveNormalCompilation
 
 /-!+# Automatic certified probability for finite ground programs
 
@@ -13,6 +15,8 @@ Analysis, certificate checking and BDD construction are executable. The exact
 it is not an executable real-number evaluator. Both full Tseitin and
 polarity-directed clausification project auxiliaries before counting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

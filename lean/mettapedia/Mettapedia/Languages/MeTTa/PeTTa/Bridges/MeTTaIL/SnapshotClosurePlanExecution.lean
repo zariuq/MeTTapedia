@@ -1,4 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderTyping
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderTyping
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderTyping
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-! Installing an immutable fact snapshot validates its rows and retains
 the compiled code, typed free context, equation data and descent check. -/
@@ -15,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit
 
-private def planTerm (prepared : Executable.Prepared) (known : List Pattern) : Term :=
+def planTerm (prepared : Executable.Prepared) (known : List Pattern) : Term :=
   CompletePlanWire.planTerm (Executable.plan prepared known) (Executable.freeTypes prepared.vocabulary)
     [] (.base "DlStatement")
 
@@ -93,3 +108,5 @@ theorem plan_returns (state : State) (prepared : Executable.Prepared) (before af
 #print axioms plan_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+
+end

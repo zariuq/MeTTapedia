@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldSourceInvocation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionWorld
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldSourceInvocation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionWorld
 
 /-! The real collection world's local services discharge the authored fold
 invocation. Closed saved values make binding readback policy-independent;
 this does not assert equivalence of whole evaluation/publication policies. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

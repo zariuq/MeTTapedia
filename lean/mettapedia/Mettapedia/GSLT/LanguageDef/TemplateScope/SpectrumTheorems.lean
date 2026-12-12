@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
 
 /-!
 # Template scope, part 6: general theorems of the spectrum
@@ -24,6 +26,8 @@ import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
   crossing set).  A closure without a crossing set elaborates identically in
   every context.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

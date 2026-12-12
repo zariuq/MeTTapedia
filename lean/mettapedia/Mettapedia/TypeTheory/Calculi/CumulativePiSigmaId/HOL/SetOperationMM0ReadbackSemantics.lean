@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLKernelInitialProofReadback
-import Mettapedia.Languages.MM0.HOLKernelProofCompilationReadback
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialProofSemantics
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelInitialProofReadback
+public import Mettapedia.Languages.MM0.HOLKernelProofCompilationReadback
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationMaterialProofSemantics
 
 /-!
 # Reconstructed MM0 proofs in the cumulative dependent and material readings
@@ -18,6 +20,8 @@ from that same native witness.
 This composition does not assert that every native certificate is admitted
 by readback or that a material proof reading recovers proof identity.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.SourceIndexedSemanticImage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.KeyObservationControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.SourceIndexedSemanticImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.KeyObservationControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
 
 /-!
 # Actual rho inhabitants of the static source-indexed compiler image
@@ -16,6 +18,9 @@ These controls concern the generated retained semantic carrier.  They do not
 construct funded executions, compile every source program, or authorize
 current-layer purses inside quoted code at a later Cost layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceIndexedImageControls
 

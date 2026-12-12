@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanCompatibilityFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanCompatibilityFrontier
 
 /-!
 # Foundation Frontier for the Windowed Cole-Hopf Heat Route
@@ -16,6 +18,8 @@ Concretely:
 * regularity, dynamics, and target-side energy certificates are packaged on
   that fixed candidate, yielding an `AlmostFeffermanBridge`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

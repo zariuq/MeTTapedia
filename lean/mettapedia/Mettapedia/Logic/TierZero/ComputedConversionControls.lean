@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.ComputedConversion
+module
+
+public import Mettapedia.Logic.TierZero.ComputedConversion
 
 /-!
 # Computed conversion: a separation in proof size, and controls
@@ -22,6 +24,8 @@ fork `a → b`, `a → c`, the normal letters `b` and `c` are convertible (`fork
 (`fork_not_confluent`), and no strategy at any fuel answers `yes` for `b` and `c` (`fork_never_yes`): completeness
 needs confluence (`completeness_needs_confluence`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

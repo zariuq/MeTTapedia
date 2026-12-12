@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafCategoricalModel
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBaseAdapter
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReduction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsExtension
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtensionFold
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafCategoricalModel
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBaseAdapter
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReduction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsExtension
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafExtensionFold
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
 
 /-!
 # Interpretation in the actual operational presheaf model
@@ -13,6 +15,9 @@ Its paired endpoint image is the concrete witness predicate, and the genuine
 left Kan extension maps the generic reduction epimorphically onto that image.
 No preservation of image inclusions is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

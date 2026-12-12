@@ -1,5 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.ProbLogic
-import Lean.Data.Json.FromToJson
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.ProbLogic
+public import Lean.Data.Json.FromToJson
+public import Lean.Data.Json.Parser
 
 /-!
 # Batch evaluator for grounded ProofWriter theories
@@ -8,6 +11,9 @@ One JSON object per line supplies a finite signed Horn program and normalized
 product components. Signed literals have distinct atom indices. The compiler
 is run once per theory, and each component reads the same query events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,7 +65,7 @@ theorem label_agree {n : Nat} (pos neg : Diagram n) (x y : Fin n → Bool)
   rw [eval_agree pos.val x y (fun i member => same i (by simp [scope, member])),
     eval_agree neg.val x y (fun i member => same i (by simp [scope, member]))]
 
-private def scopeTable {n : Nat} (pos neg : Diagram n) : Json :=
+def scopeTable {n : Nat} (pos neg : Diagram n) : Json :=
   let localCoordinates := scope pos neg
   let labels := (List.range (2 ^ localCoordinates.length)).map fun world =>
     let assign (i : Fin n) := world.testBit (localCoordinates.idxOf i)

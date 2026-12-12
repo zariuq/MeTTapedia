@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorSource
-import Mettapedia.Machines.KeyedImprovement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorSource
+public import Mettapedia.Machines.KeyedImprovement
 
 /-!
 # Natural-valued keyed improvement at the PeTTa source boundary
@@ -9,6 +11,9 @@ or removes and replaces a single strictly larger value. Multiple rows refuse;
 they are not silently deduplicated or reduced to their minimum. The worker is
 private and its completed-state law does not make removal and insertion atomic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

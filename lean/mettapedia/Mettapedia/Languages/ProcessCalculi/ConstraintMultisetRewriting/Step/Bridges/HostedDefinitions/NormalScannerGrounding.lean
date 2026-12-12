@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeFreshness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalStructure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeFreshness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbeExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalStructure
 
 /-!
 # Native fields in actual copied scanner clauses
@@ -10,6 +12,9 @@ match determines every used copied field in arbitrary target families. The
 proof uses rigid literal paths, rather than equality of closed readings.
 Copied scanner bodies retain their real binder sites and site-0 field names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,9 +83,7 @@ theorem childJobs_sites (ctor : NormalScanner.Constructor) (job : Fin 5 × Fin 3
   cases ctor <;>
     simp only [childJobs, NormalScanner.Constructor.fields, List.mem_cons,
       List.not_mem_nil, or_false] at inside ⊢
-  all_goals first
-    | contradiction
-    | rcases inside with rfl | rfl | rfl <;> decide +kernel
+  all_goals rcases inside with rfl | rfl | rfl <;> decide +kernel
 
 def field_assignment {X : Type} (target : X → MetaArity MSig) (environment : Fin 3 → MClosed) :
     Assignment (fam (BinderCore.keys built.rules)) target :=

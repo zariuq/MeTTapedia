@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Heads
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Heads
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsLookup
 
 /-!
 # Answers at inductive types, from the logical relation
@@ -37,6 +39,9 @@ of the package's recursive constants is the content of its semantic constants.
 A field of a closed type, which this statement excludes, would need besides the reducibility of the
 argument at that type that the type be a data type itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

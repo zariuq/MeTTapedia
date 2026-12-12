@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RetainedNativeDispatch
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RetainedNativeDispatch
 
 /-!
 # Native dispatch beneath arbitrary retained context callers
@@ -8,6 +10,9 @@ evaluator. Every stored context identity and inner continuation stays in its
 original position. The primitive operation runs in the active leaf context;
 its reached world is shared by all enclosing callers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

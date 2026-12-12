@@ -1,5 +1,7 @@
-import Mettapedia.Languages.TuringMachine.Bridges.GSLTIL
-import Mettapedia.Languages.TuringMachine.ClassicMachines
+module
+
+public import Mettapedia.Languages.TuringMachine.Bridges.GSLTIL
+public import Mettapedia.Languages.TuringMachine.ClassicMachines
 
 /-!
 # Controls for Turing execution in GSLT-IL
@@ -7,6 +9,9 @@ import Mettapedia.Languages.TuringMachine.ClassicMachines
 The controls retain returned tape contents and divergence, reject unsupported
 stages, and separate finite control from a finite catalog of concrete edges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

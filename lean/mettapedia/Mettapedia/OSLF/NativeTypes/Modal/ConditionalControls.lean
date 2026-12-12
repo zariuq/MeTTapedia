@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

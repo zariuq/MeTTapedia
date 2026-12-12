@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeupControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeupControls
 
 /-!
 # An unrelated binding preserves a shared-row absence verdict
@@ -9,6 +11,8 @@ about another variable preserves the verdict; a tell about the row's variable
 changes it. These controls use the original first-order action and occurrence
 checks, rather than a separate term syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

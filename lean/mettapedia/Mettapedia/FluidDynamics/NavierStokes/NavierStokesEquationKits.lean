@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
 
 /-!
 # Concrete Navier-Stokes Differential Kits
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationCore
 This module contains the progressively concrete differential-kit constructors,
 ending in the fully concrete Navier-Stokes theorem surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
-import Mettapedia.OSLF.Syntax.VaryingEventObservations
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
+public import Mettapedia.OSLF.Syntax.VaryingEventObservations
 
 /-!
 # Chosen reduction predicates over relative context interpretations
@@ -12,6 +14,9 @@ needs no images: an image requirement is a separate doctrine on suitable
 targets. A map of observed interpretations preserves the base context map,
 the event map and the chosen reduction predicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

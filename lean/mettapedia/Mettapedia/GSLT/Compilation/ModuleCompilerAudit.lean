@@ -1,30 +1,32 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.Tools.TransformQuery
-import Mettapedia.OSLF.MeTTaIL.DeclaredReductControls
-import Mettapedia.GSLT.Compilation.AuthoredProcPrograms
-import Mettapedia.GSLT.Compilation.CCSRecBodyControls
-import Mettapedia.GSLT.Compilation.CoinsObservation
-import Mettapedia.GSLT.Compilation.ImportRootControls
-import Mettapedia.GSLT.Compilation.IndexedDataFormationControls
-import Mettapedia.GSLT.Compilation.LibraryEntryControls
-import Mettapedia.GSLT.Compilation.ModuleAdmissionControls
-import Mettapedia.GSLT.Compilation.ModuleTypingControls
-import Mettapedia.GSLT.Compilation.BindingAdmissionControls
-import Mettapedia.GSLT.Compilation.BinderArityControls
-import Mettapedia.GSLT.Compilation.ModuleCompilerBoundaryControls
-import Mettapedia.GSLT.Compilation.FilteredProbeTables
-import Mettapedia.GSLT.Compilation.SpellingsControls
-import Mettapedia.GSLT.Compilation.StaticInterfaceQueries
-import Mettapedia.GSLT.Compilation.StaticBridgeExecution
-import Mettapedia.GSLT.Compilation.PositiveInterfaceControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.HOLRReaderControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.KernelPrimitive
-import Mettapedia.GSLT.LanguageDef.ModuleSource.OperationJoinControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationModuleControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplicationControls
-import Mettapedia.GSLT.LanguageDef.IndexedTabulation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplicationBridges
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.Tools.TransformQuery
+public import Mettapedia.OSLF.MeTTaIL.DeclaredReductControls
+public import Mettapedia.GSLT.Compilation.AuthoredProcPrograms
+public import Mettapedia.GSLT.Compilation.CCSRecBodyControls
+public import Mettapedia.GSLT.Compilation.CoinsObservation
+public import Mettapedia.GSLT.Compilation.ImportRootControls
+public import Mettapedia.GSLT.Compilation.IndexedDataFormationControls
+public import Mettapedia.GSLT.Compilation.LibraryEntryControls
+public import Mettapedia.GSLT.Compilation.ModuleAdmissionControls
+public import Mettapedia.GSLT.Compilation.ModuleTypingControls
+public import Mettapedia.GSLT.Compilation.BindingAdmissionControls
+public import Mettapedia.GSLT.Compilation.BinderArityControls
+public import Mettapedia.GSLT.Compilation.ModuleCompilerBoundaryControls
+public import Mettapedia.GSLT.Compilation.FilteredProbeTables
+public import Mettapedia.GSLT.Compilation.SpellingsControls
+public import Mettapedia.GSLT.Compilation.StaticInterfaceQueries
+public import Mettapedia.GSLT.Compilation.StaticBridgeExecution
+public import Mettapedia.GSLT.Compilation.PositiveInterfaceControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.HOLRReaderControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.KernelPrimitive
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.OperationJoinControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationModuleControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplicationControls
+public import Mettapedia.GSLT.LanguageDef.IndexedTabulation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplicationBridges
 
 /-! # Qualification of the authored module compiler
 
@@ -32,6 +34,9 @@ This target builds the reader, source admission, seven process-calculus
 instances, indexed programs and executable observation controls together.
 Its theorem audit checks the transitive axioms of their central results.
 -/
+
+@[expose] public section
+
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.ModuleProgram]
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.ModuleCompilerBoundary]
 #audit_standard_axioms [Mettapedia.GSLT.Compilation.ModuleCompilerBoundaryControls]

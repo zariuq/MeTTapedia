@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Dynamics.InteractionEventValuation
-import Mettapedia.Machines.BranchLocalNeed.InteractionAuthority
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.GSLT.Core.CostedOperational
-import Mettapedia.GSLT.Dynamics.StepSpendObservation
-import Mettapedia.Algebra.SharedCoefficientLedger
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.GSLT.Dynamics.InteractionEventValuation
+public import Mettapedia.Machines.BranchLocalNeed.InteractionAuthority
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.GSLT.Core.CostedOperational
+public import Mettapedia.GSLT.Dynamics.StepSpendObservation
+public import Mettapedia.Algebra.SharedCoefficientLedger
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Cost and sharing of occurrence-authenticated reference Need paths
@@ -20,6 +22,9 @@ order without charging cached deliveries again. These projections alone are not
 a full endpoint or source-version replay key. Richer physical costs, evidence,
 provenance, and attention may be product valuations over the same events.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedInteractionValuation
 
@@ -479,11 +484,11 @@ namespace ProductionLedgerControls
 
 open CompletedReceiptControls (spec start)
 
-private def stage : Nat → Machine Unit Nat Nat Unit Nat Unit Unit Unit
+def stage : Nat → Machine Unit Nat Nat Unit Nat Unit Unit Unit
   | 0 => start
   | depth + 1 => (step spec (stage depth)).headD start
 
-private def sharedPath : EventPath (machinePresentation spec) start (stage 7) :=
+def sharedPath : EventPath (machinePresentation spec) start (stage 7) :=
   .cons (middle := stage 1) (site := (0 : Nat)) ⟨rfl⟩
     (.cons (middle := stage 2) (site := (0 : Nat)) ⟨rfl⟩
       (.cons (middle := stage 3) (site := (0 : Nat)) ⟨rfl⟩
@@ -522,9 +527,9 @@ theorem zero_factor_retains_production :
       denote (productionLedger spec (fun _ => (0 : Nat)) sharedPath) = 0 ∧
       EventPath.pathLength (machinePresentation spec) sharedPath = 7 := by decide
 
-private def secondCell : CellId := ⟨1, [], 1, 0⟩
+def secondCell : CellId := ⟨1, [], 1, 0⟩
 
-private def twoStart : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
+def twoStart : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with
     world := { start.world with
       heap := {
@@ -534,15 +539,15 @@ private def twoStart : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
           start.world.heap.spine } }
     control := .returned (.value 21) [.commit ⟨1, [], 0, 0⟩ 3, .commit secondCell 4] }
 
-private def twoStage : Nat → Machine Unit Nat Nat Unit Nat Unit Unit Unit
+def twoStage : Nat → Machine Unit Nat Nat Unit Nat Unit Unit Unit
   | 0 => twoStart
   | depth + 1 => (step spec (twoStage depth)).headD twoStart
 
-private def twoPath : EventPath (machinePresentation spec) twoStart (twoStage 2) :=
+def twoPath : EventPath (machinePresentation spec) twoStart (twoStage 2) :=
   .cons (middle := twoStage 1) (site := (0 : Nat)) ⟨rfl⟩
     (.cons (middle := twoStage 2) (site := (0 : Nat)) ⟨rfl⟩ (.nil _))
 
-private def orderedCoefficient (receipt : CompletedReceipt Nat Unit Unit) : FreeMonoid Nat :=
+def orderedCoefficient (receipt : CompletedReceipt Nat Unit Unit) : FreeMonoid Nat :=
   FreeMonoid.of receipt.cell.slot
 
 theorem equal_outcomes_retain_two_productions :

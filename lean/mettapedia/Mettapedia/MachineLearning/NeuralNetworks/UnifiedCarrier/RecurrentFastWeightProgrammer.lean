@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
 
 /-!
 # Recurrent fast-weight programmers
@@ -26,6 +28,9 @@ the fast recurrent query and tanh for the slow recurrent projection are
 instances of this algebra.  No normalization, stability, capacity, or
 empirical performance claim follows without separate hypotheses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

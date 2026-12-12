@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.Lindenbaum
-import Mettapedia.Logic.HOL.Syntax.Closed
+module
+
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.Lindenbaum
+public import Mettapedia.Logic.HOL.Syntax.Closed
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

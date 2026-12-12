@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordClauseInstances
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordClauseInstances
 
 /-! # Constructing native arithmetic and de Bruijn lifting replies
 
@@ -7,6 +9,9 @@ Each recursive call supplies a physical answer to the corresponding demand
 before the requesting clause advances. Traversal covers every object and
 argument-list constructor of the public object codec.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.DemandReplay
 open Mettapedia.OSLF.MeTTaIL Syntax Substitution

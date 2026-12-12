@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.Typing
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Typing
+public import Mathlib.Data.List.Forall2
 
 /-!
 # MM0 admissible theorem substitution
@@ -13,6 +15,8 @@ The computation first validates exact arity and argument typing. Its pairwise
 dependency check then uses complete target occurrence support. This is not
 the weaker free-variable test used when admitting definition bodies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

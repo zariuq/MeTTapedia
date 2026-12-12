@@ -1,9 +1,13 @@
-import Mettapedia.Machines.VisiblePrefixAdapter
+module
+
+public import Mettapedia.Machines.VisiblePrefixAdapter
 
 /-! # What every pair of answer and inspection budgets observes
 For equally long candidate schedules, every raw-slot projection
 (including misses) must agree to preserve all bounded answer words.
 This is stricter than agreement after the complete traversal. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Machines.VisiblePrefixAdapter
 variable {A B C : Type*}

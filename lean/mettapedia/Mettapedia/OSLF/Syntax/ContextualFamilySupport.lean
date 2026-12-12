@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-!
 # Finite metavariable support in contextual binding terms
@@ -8,6 +10,8 @@ The executable membership check characterizes support inclusion. Instantiation
 depends only on assignment components in that support, including metavariables
 used inside argument spines and beneath object binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

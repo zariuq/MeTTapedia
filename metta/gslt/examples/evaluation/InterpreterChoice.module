@@ -1,0 +1,32 @@
+Module InterpreterChoice {
+  Theory Ordinary() {
+    Types { Term; }
+    Terms {
+      Red . |- "red" : Term;
+      Blue . |- "blue" : Term;
+      Signal . |- "signal" : Term;
+      Flag . |- "flag" : Term;
+      Done . |- "done" : Term;
+      Other . |- "other" : Term;
+      Choice . |- "choice" : Term;
+      Loose . child:Term |- "loose" child : Term;
+      Demand . first:Term, second:Term |- "demand" first second : Term;
+      Hold . ^x.body:[Term -> Term] |- "hold" body : Term;
+    }
+    Rewrites {
+      Reduces . |- "Red" ~> "Signal";
+      Raises . |- "Blue" ~> "Flag";
+      Discard . |- "Loose"(x) ~> "Done";
+      TestAlso . |- "Loose"("Signal") ~> "Other";
+      First . |- "Demand"("Signal",x) ~> "Done";
+      Second . |- "Demand"(x,"Flag") ~> "Other";
+      ChooseOne . |- "Choice" ~> "Done";
+      ChooseTwo . |- "Choice" ~> "Other";
+    }
+  }
+  Theory Explicit() { Ordinary() }
+  Strategy RightFirst for Explicit {
+    Demand: second, root;
+  }
+  theory Ordinary()
+}

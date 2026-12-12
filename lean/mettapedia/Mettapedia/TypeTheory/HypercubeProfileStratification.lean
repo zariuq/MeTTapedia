@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.HypercubeHOLHub
+module
+
+public import Mettapedia.TypeTheory.HypercubeHOLHub
 
 /-!
 # A mode-stratified upper interface for incompatible formation profiles
@@ -19,6 +21,9 @@ This construction is a dispatch interface, not a merged calculus.  A future
 single upper calculus would still need a larger sort syntax, a resolution of
 the conflicting result sort, or a different uniqueness metatheory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

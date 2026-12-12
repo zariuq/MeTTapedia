@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateIntroduction
-import Mettapedia.TypeTheory.PresheafNativePropositionReadout
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateIntroduction
+public import Mettapedia.TypeTheory.PresheafNativePropositionReadout
 
 /-!
 # Stable native predicate comprehension
@@ -11,6 +13,9 @@ Predicate substitution is derived from characteristic-map substitution and
 the native sum parameter construction. Original inhabitants are retained;
 only proposition-valued truth proofs are uniquely determined.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

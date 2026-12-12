@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Core
-import Mathlib.Data.List.Infix
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.OSLF.PathMap.Core
+public import Mathlib.Data.List.Infix
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Path-Prefix Restrict Refinement
@@ -26,6 +28,8 @@ paths and proves the corrected composition law:
 This is the theorem slice intended to guide the Rust contract in
 `PathMap/src/trie_map.rs` and `PathMap/src/ring.rs`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PathMap
 

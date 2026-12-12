@@ -1,7 +1,35 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestFormation
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestFormation
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestFormation
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestFormation
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionCode
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
+import all Mettapedia.TypeTheory.NaturalVectorCoherence
 
 /-!
 # Independent typed comparison for generated indexed declarations
@@ -14,6 +42,9 @@ formation-sensitive checker checks the generated contexts and endpoints.
 These controls qualify this vector instance. They do not confer formation or
 computation authority on every raw indexed signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

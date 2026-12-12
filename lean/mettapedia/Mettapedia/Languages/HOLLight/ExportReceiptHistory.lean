@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ExportCodec
-import Mettapedia.Languages.HOLLight.ExportReplayComposition
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodec
+public import Mettapedia.Languages.HOLLight.ExportReplayComposition
 
 /-!
 # Incrementally retained source-history equations
@@ -10,6 +12,9 @@ the exact replay premise used by source-model construction. Carrying that
 proof adds no new acceptance path and requires no second traversal of the
 completed command history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

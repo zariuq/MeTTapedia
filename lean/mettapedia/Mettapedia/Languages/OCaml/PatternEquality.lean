@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.Syntax
+module
+
+public import Mettapedia.Languages.OCaml.Syntax
 
 /-! Structural pattern equality with a kernel-checked reflection theorem.
 Constructor identities, literal values, nesting and binder positions remain
 part of equality; no pattern-equivalence quotient is imposed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

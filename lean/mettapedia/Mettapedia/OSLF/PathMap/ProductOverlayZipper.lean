@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.HuetZipper
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.HuetZipper
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Product Overlay Zipper: Multi-View Trie Navigation
@@ -22,6 +24,9 @@ where local bindings shadow global atoms.
 - Local `add-atom` goes to the local trie; base is frozen
 - Query descends both tries; local results shadow base results
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap
 

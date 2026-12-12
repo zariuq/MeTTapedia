@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
 
 /-!
 # Linking retained schema citations between ordered tables
@@ -9,6 +11,8 @@ changing the address. Replay then preserves every result, including refusal,
 under the pulled-back target permissions. No typing or package admission is
 inferred from this raw certificate comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

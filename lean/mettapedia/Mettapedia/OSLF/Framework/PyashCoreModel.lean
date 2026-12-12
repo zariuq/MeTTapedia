@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Pyash Core OSLF/GSLT Instance
@@ -21,6 +23,9 @@ References in the cloned upstream repository:
 - `program/bridge/signature/derive.mjs`
 - `program/bridge/index.mjs`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashCoreInstance
 

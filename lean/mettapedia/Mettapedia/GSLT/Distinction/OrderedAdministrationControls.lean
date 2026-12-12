@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.OrderedAdministration
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedAdministration
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Controls for ordered simulations up to ranked administration
@@ -25,6 +27,9 @@ import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
   Outcome observations and permission to discard empty-block branches are
   additional obligations; stable unhalted dead ends are allowed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

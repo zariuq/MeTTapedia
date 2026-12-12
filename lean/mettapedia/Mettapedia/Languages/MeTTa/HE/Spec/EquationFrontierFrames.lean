@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-! # Certified frames for an HE equation frontier -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

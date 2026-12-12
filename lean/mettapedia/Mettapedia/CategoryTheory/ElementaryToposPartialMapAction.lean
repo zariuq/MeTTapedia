@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposPartialMapClassifier
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPartialMapClassifier
 
 /-!
 # Substitution and value maps for partial-map classification
@@ -7,6 +9,8 @@ Substitution changes the actual domain by pullback. Mapping the returned
 value leaves that domain intact. Both laws follow from the complete
 classifier universal property and give the genuine partial-map functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingPure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoQuotedCompilerObserverControls
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoQuotedCompilerObserverControls
 
 /-!
 # Callers distinguish returned functions; quotes remain a separate observer
@@ -11,6 +13,9 @@ returns another function. The same admitted client distinguishes their actual
 rho executions. Structural source equations remain valid in every admitted
 client. The quoted implementation test is retained alongside this boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
+import all Batteries.Data.Except
 
 /-!
 # Executed source controls for runtime heads and private partials
@@ -8,6 +25,9 @@ oracle. The paired source fixtures calibrate the successful calls and runtime
 exception boundary independently. Lambda authoring/installation, native partial
 arity profiles and streaming operand scheduling remain distinct obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,18 +66,18 @@ theorem basic_source_results : execute [pair] basicRequests = .ok
      .printed [] [call "pair-value" [forbidden, num 8]],
      .printed [] [call "pair-value" [num 7, num 8]],
      .printed [] [call "missing" [num 7]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem public_partial_spelling_is_data :
     execute [pair] [bind (var "f") (held (call "partial" [sym "pair", .expression [num 10]]))
       (invoke (var "f") [num 20])] =
       .ok [.printed [] [invoke (call "partial" [sym "pair", .expression [num 10]]) [num 20]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem direct_private_partial_is_held :
     execute [pair] [Eval.partialValue "pair" [forbidden]] =
       .ok [.printed [] [Eval.partialValue "pair" [forbidden]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem runtime_lookup_sees_new_function :
     execute [] [bind (var "f") (held (sym "new-function"))
@@ -75,7 +95,7 @@ theorem removed_runtime_function_becomes_data :
       (bind (var "ignored") (call "remove-atom" [sym "&self", pair])
         (invoke (var "f") [num 7, num 8]))] =
       .ok [.printed [] [call "pair" [num 7, num 8]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 def holdForm : Atom := equation "hold" [var "x"] (var "x")
 def holdType : Atom := call ":" [sym "hold", call "->" [sym "Atom", sym "Atom"]]
@@ -85,7 +105,7 @@ theorem runtime_arguments_are_already_evaluated :
       [call "hold" [call "println!" [num 9]],
        bind (var "f") (held (sym "hold")) (invoke (var "f") [call "println!" [num 9]])] =
       .ok [.printed [] [call "println!" [num 9]], .printed [num 9] [Effects.boolean true]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- Resolving the callee's name does not license switching to the written
 head's raw-argument policy. The two requests have different effects/results. -/
@@ -102,7 +122,7 @@ theorem runtime_callee_errors_are_caught :
       [bind (var "f") (held (sym "+")) (call "collapse" [invoke (var "f") [sym "bad-value", num 3]]),
        bind (var "f") (held (sym "bad")) (call "collapse" [invoke (var "f") [num 3]])] =
       .ok [.printed [] [.expression []], .printed [] [.expression []]] := by
-  decide +kernel
+  kernel_reflexivity
 
 def alternatives : List Atom :=
   [equation "alternatives" [] (sym "first"),
@@ -114,12 +134,12 @@ theorem caught_error_keeps_completed_answers_and_effects :
       [bind (var "f") (held (sym "alternatives")) (call "collapse" [invoke (var "f") []]),
        call "collapse" [call "match" [sym "&self", call "mark" [], sym "present"]]] =
       .ok [.printed [] [.expression [sym "first"]], .printed [] [.expression [sym "present"]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem dynamic_over_application_is_outside_its_callee :
     execute [pair] [bind (var "f") (held (sym "pair")) (invoke (var "f") [num 1, num 2, num 3])] =
       .ok [.fault (.overApplication "pair" [2] 3)] := by
-  decide +kernel
+  kernel_reflexivity
 
 def recoveryProgram : SpaceSemantics.Program :=
   { equations :=
@@ -142,7 +162,7 @@ def recoveryPause? : Option Configuration :=
   | .exhausted saved => some saved
   | _ => none
 
-theorem recovery_pause_exists : recoveryPause?.isSome = true := by decide +kernel
+theorem recovery_pause_exists : recoveryPause?.isSome = true := by kernel_reflexivity
 
 /-- Extraction requires the proved suspended constructor; no default restart
 configuration is substituted when a requested pause is unavailable. -/
@@ -181,7 +201,7 @@ theorem recovery_pause_is_after_effect :
 theorem recovery_retains_first_answer :
     (recoverDynamic [] recoverySaved.frames).map (fun result => result.1.map Answer.value) =
       some [sym "first"] := by
-  decide +kernel
+  kernel_reflexivity
 
 def completedMarks : Outcome → Option Nat
   | .complete state _ _ _ => some (state.core.count (call "mark" []))

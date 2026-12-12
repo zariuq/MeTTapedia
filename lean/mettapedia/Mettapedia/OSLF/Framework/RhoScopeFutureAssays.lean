@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeOperationalFutures
-import Mettapedia.OSLF.Framework.RhoScopeProbeLearner
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeOperationalFutures
+public import Mettapedia.OSLF.Framework.RhoScopeProbeLearner
 
 /-!
 # Scope verdicts, declared grade prices and revision through permitted futures
@@ -15,6 +17,9 @@ claim about the work required to compute a scope guard or an implementation.
 Each actual occurrence history remains in its supplied paid round; agreement
 of public verdicts does not identify those histories or native witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.FiniteMustQuery
-import Mettapedia.Logic.CTLFixedPoints
-import Mettapedia.OSLF.Framework.SuccessorFrontier
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteMustQuery
+public import Mettapedia.Logic.CTLFixedPoints
+public import Mettapedia.OSLF.Framework.SuccessorFrontier
 
 /-! # May and must observations in the modal logic of a GSLT
 
@@ -9,6 +11,9 @@ reachability uses the forward universal modality and requires an enabled
 successor before a non-target can count as successful. Both are least
 fixed points; a finite complete frontier computes the latter by iteration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.StoppingLogic
 

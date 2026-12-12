@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+
+@[expose] public section
 
 /-!
 # Executing the authored selection compiler equations
@@ -449,3 +453,5 @@ theorem authored_nested_plus_cannot_omit_instructions :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexSelection.EquationExecution
+
+end

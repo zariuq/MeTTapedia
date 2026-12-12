@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineSpaceGrowth
+module
+
+public import Mettapedia.Computability.StackMachineSpaceGrowth
 
 /-!
 # Peak stack cells inside executed TM2 commands
@@ -12,6 +14,9 @@ between commands. The same syntactic push bound controls the refined peak.
 This counts cells of the abstract stack machine, not native allocator bytes,
 register encodings, or temporary objects created by an implementation of lists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -189,10 +194,10 @@ theorem output_le_runPeak (machine : FinTM2)
 
 namespace Controls
 
-private def temporary : TM2.Stmt (fun _ : Unit => Bool) Unit Unit :=
+def temporary : TM2.Stmt (fun _ : Unit => Bool) Unit Unit :=
   .push () (fun _ => true) (.pop () (fun _ _ => ()) .halt)
 
-private def machine : FinTM2 where
+def machine : FinTM2 where
   K := Unit
   k₀ := ()
   k₁ := ()

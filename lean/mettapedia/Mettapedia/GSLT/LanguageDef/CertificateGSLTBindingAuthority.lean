@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
-import Mettapedia.GSLT.LanguageDef.StructuralPatternBindingNaturality
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
+public import Mettapedia.GSLT.LanguageDef.StructuralPatternBindingNaturality
 
 /-!
 # Binding-aware semantic authority maps for CertificateGSLTs
@@ -23,6 +25,9 @@ inherited from `JudgmentEmbedding.mapOpen_bind`.  Independent semantic
 preservation remains a separate field and induces the existing exact SemanticService
 authority translation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

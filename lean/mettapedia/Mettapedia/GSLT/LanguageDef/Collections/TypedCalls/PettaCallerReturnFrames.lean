@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRun
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRun
 
 /-!
 # Pending body returns in nested typed caller frames
@@ -10,6 +12,9 @@ calls may change the active goals and destination, but not that saved
 continuation or its reached logical record. Frame occurrences are tracked by
 their stack position, not by treating equal frame labels as one occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

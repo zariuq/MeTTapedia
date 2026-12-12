@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
-import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
 
 /-!
 # Structured grammar initialization through the existing Wake fold
@@ -12,6 +14,9 @@ Only the pending-position observation is identified here: source occurrences,
 their order, and heap payloads remain unchanged. This is not a source execution,
 generated-runtime, rank-enumeration, or full discovery-loop theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfWakeGraphInitialization
 

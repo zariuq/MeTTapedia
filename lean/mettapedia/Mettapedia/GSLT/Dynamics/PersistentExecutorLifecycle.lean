@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.OperatorRealization
-import Mathlib.Data.Finset.Card
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Dynamics.OperatorRealization
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Logic.Relation
 
 /-!
 # Persistent executor episode lifecycle
@@ -17,6 +19,9 @@ total nested-execution fallback.  Scratch storage is intentionally absent
 from the persistent authority: storage may be reused only under a separate
 lease whose release follows observation of all episode results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

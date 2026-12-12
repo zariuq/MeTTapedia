@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationReflection
-import Mettapedia.OSLF.Syntax.RhoScopedChannelSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunicationReflection
+public import Mettapedia.OSLF.Syntax.RhoScopedChannelSeparation
 
 /-!
 # Communication through the original open continuation and name classes
@@ -13,6 +15,9 @@ Channel agreement is equality in the declared source name quotient. It is
 recovered from an actual CMR firing through no-invention, not assumed from a
 particular matching procedure or from raw syntactic equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

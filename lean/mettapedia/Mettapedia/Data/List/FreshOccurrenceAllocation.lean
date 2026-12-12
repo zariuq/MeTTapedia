@@ -1,7 +1,9 @@
-import Mettapedia.Data.List.OrderedOccurrenceCursor
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Finset.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Data.List.OrderedOccurrenceCursor
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Executable allocation fresh against a finite live occurrence list
@@ -12,6 +14,8 @@ This is a current-live allocation contract. It does not promise never to
 reuse an identity after deletion; retained historical observers need a wider
 avoid set or a monotone supply. The final control exhibits that boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

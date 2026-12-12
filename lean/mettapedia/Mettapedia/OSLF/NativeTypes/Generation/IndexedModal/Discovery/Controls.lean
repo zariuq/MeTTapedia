@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsPreparation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsPreparation
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsPreparation
 
 /-!
 # Automatic finite native-membership discovery controls
@@ -9,6 +13,9 @@ first execution session is started. Discovery computes source programs from
 the generated one-hole context. All produced certificates are replayed through
 the existing membership checker and expose executable response families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

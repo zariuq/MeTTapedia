@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilyTypeOperations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilyTypeOperations
 
 /-!
 # Contextual comparison of coded and material dependent type operations
@@ -8,6 +10,8 @@ isomorphism. Product and sum formation then agree with the independently
 constructed material hyperset operations. Abstraction compares actual
 function graphs, including the values of the dependent body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Coherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Coherence
 
 /-!
 # Controls for annotated terms and their erasure, at every rule package
@@ -22,6 +24,8 @@ Negative:
 Controls of coherence, which need a concrete universe presentation, are in the
 cumulative tower (`Instances.TowerAnnotated`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

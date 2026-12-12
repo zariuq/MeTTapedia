@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
 
 /-! Successful preparation retains the source program, exact pattern pool
 and the generated row batches. Origin evidence reads the actual compiler
 result rather than a parallel generated-language definition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

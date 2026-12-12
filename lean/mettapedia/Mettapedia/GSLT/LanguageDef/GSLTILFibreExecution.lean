@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.GSLTIL
-import Mettapedia.OSLF.MeTTaIL.PatternCode
-import Mathlib.Computability.Primrec.List
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTIL
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
+public import Mathlib.Computability.Primrec.List
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Qualified fibre execution for GSLT-ML
@@ -16,6 +18,9 @@ agreement of normal forms. Target steps cannot leave the encoded fibre.
 The command syntax, rewrite rules and relation interface are unchanged.
 This is an execution specialization, not another command calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Core.InferenceRecordingPrefix
-import Mettapedia.GSLT.Core.RouteTrace
-import Mettapedia.OSLF.Syntax.RewriteEventHistoryForward
-import Mettapedia.CategoryTheory.RunAccount
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Core.InferenceRecordingPrefix
+public import Mettapedia.GSLT.Core.RouteTrace
+public import Mettapedia.OSLF.Syntax.RewriteEventHistoryForward
+public import Mettapedia.CategoryTheory.RunAccount
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
 # Executable occurrence traces as event histories
@@ -44,6 +46,8 @@ These are source observations. They are not `IndexedAuthority.transport`,
 not `ResourceOwnership.framedHistoryRelease`, and not compiled-C
 verification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1256,13 +1260,13 @@ theorem missing_occurrence_rejected :
 
 namespace Controls
 
-private def alternating : OccurrenceMachineCore Unit Bool Empty where
+def alternating : OccurrenceMachineCore Unit Bool Empty where
   load _ := false
   next state := [!state]
   answer _ := none
   answer_final _ _ returned := by cases returned
 
-private def twoEvents : History alternating false false := ofTrace _ [0, 0] rfl
+def twoEvents : History alternating false false := ofTrace _ [0, 0] rfl
 
 /-- The two executed events retain their original order. -/
 theorem history_account_is_ordered :

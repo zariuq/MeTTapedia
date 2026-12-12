@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogue
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogue
 
 /-! Execution admission checks whole-input forest coverage before the
 selected catalogue. Unfinished independent construction remains pending;
 only two successful checks admit execution. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

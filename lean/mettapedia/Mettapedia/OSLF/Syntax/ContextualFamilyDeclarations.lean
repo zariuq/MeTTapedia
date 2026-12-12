@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-!
 # Shared declaration interfaces for disjoint contextual families
@@ -7,6 +9,8 @@ The same constructor is used when a solver selects old holes, introduces
 fresh helpers, or retains the surrounding declarations. Sharing this typed
 interface keeps frame answers and their execution embeddings aligned.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

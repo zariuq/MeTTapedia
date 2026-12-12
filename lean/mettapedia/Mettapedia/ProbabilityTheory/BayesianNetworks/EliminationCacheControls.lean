@@ -1,4 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCache
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCache
+public meta import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCache
 
 /-!
 # Incremental evidence and factor-table cost controls
@@ -9,39 +12,42 @@ query. A separate workload compares placements of a changing input within
 the same compiled elimination order.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCacheControls
 
 open ExecutableFactorTable EliminationPlan
 
-private def domains (_ : Fin 3) : Nat := 2
+def domains (_ : Fin 3) : Nat := 2
 
-private theorem positive (v : Fin 3) : 0 < domains v := by simp [domains]
+theorem positive (v : Fin 3) : 0 < domains v := by simp [domains]
 
-private def reportFactor (sensor : Fin 3) (value : Option Bool) : Table domains :=
+def reportFactor (sensor : Fin 3) (value : Option Bool) : Table domains :=
   tabulate domains positive [sensor] (by simp) fun config =>
     match value with
     | none => 1
     | some result => if (config sensor).val = (if result then 1 else 0) then 1 else 0
 
-private def sensorLikelihood (sensor : Fin 3) : Table domains :=
+def sensorLikelihood (sensor : Fin 3) : Table domains :=
   tabulate domains positive ([0, sensor] : List (Fin 3)).dedup (List.nodup_dedup _) fun config =>
     if (config 0).val = (config sensor).val then 3 / 4 else 1 / 4
 
-private def prior : Table domains :=
+def prior : Table domains :=
   tabulate domains positive [0] (by simp) fun _ => 1 / 2
 
-private def factors : Vector (Table domains) 5 :=
+def factors : Vector (Table domains) 5 :=
   ⟨#[reportFactor 1 none, reportFactor 2 none, sensorLikelihood 1, sensorLikelihood 2, prior], rfl⟩
 
-private def doorMass (table : Table domains) (value : Bool) : ℚ :=
+def doorMass (table : Table domains) (value : Bool) : ℚ :=
   table.value domains positive fun v =>
     ⟨if v = 0 ∧ value then 1 else 0, by
       simp only [domains]
       split <;> decide⟩
 
-private def doorPosterior (table : Table domains) : Option ℚ :=
+def doorPosterior (table : Table domains) : Option ℚ :=
   let yes := doorMass table true
   let total := yes + doorMass table false
   if total = 0 then none else some (yes / total)

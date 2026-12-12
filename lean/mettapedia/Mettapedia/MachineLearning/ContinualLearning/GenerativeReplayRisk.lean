@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Generative-replay risk decomposition
@@ -22,6 +24,8 @@ applies to any expectations for which the declared scalar risks exist.  It
 does not prove distributional convergence of a GAN, teacher calibration,
 optimization convergence, privacy, or benchmark retention.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

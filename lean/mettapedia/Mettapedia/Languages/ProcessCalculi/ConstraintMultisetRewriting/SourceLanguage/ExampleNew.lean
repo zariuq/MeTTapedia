@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # `new` makes a fresh space only when the supply is injective
@@ -25,6 +27,8 @@ So with an injective supply a `new` gives a space no other `new` of the run has 
 that repeats a value it need not. The space is an empty one only if, further, nothing else addresses
 the supply's values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

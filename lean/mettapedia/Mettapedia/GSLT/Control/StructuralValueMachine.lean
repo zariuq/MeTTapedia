@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.StructuralValues
+module
+
+public import Mettapedia.GSLT.Control.StructuralValues
 
 /-! # A frame machine for evaluating recursive data constructors
 
@@ -7,6 +9,9 @@ child, data constructors return and other constructors attempt a guest rewrite.
 The machine stores the outstanding siblings on a stack. Finite observations
 record the label of each guest rewrite in execution order.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues
 variable {V : TermView} {E : Type}

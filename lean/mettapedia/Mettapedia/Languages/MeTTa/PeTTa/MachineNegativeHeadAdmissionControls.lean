@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineNegativeHeadAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineNegativeHeadAdmission
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,25 +18,25 @@ open AtomNegativeFreshNamespaces (Frame X)
 open AtomNegativeSchematicReads (E closures)
 open MachineNegativeHeadExecution (data arguments state)
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def frame : Frame := ⟨[(.var "v", integer 7)], by
+def integer (value : Int) : Atom := .grounded (.int value)
+def frame : Frame := ⟨[(.var "v", integer 7)], by
   intro equation member
   obtain rfl := List.mem_singleton.mp member
   change Atom.var "v" ≠ integer 7
   decide +kernel⟩
-private def inputs : Subst := [("v", integer 9)]
+def inputs : Subst := [("v", integer 9)]
 private theorem valid : Idempotent inputs := by
   change Idempotent (bindVar [] "v" (integer 9))
   apply idempotent_bindVar idempotent_nil rfl
   · intro _ absent; cases absent
   · intro absent; cases absent
-private def present : Finset Nat := {0}
-private def label (_ : Nat) : Atom := .expression [.symbol "Saved", .var "v"]
-private def rows : Finset Nat := {0}
-private def source : Atom := MachineHeadSelection.row (.symbol "f") (integer 0)
+def present : Finset Nat := {0}
+def label (_ : Nat) : Atom := .expression [.symbol "Saved", .var "v"]
+def rows : Finset Nat := {0}
+def source : Atom := MachineHeadSelection.row (.symbol "f") (integer 0)
   (MachineClauseReads.head (.expression [.var "v", .var "v"]))
-private def sources (_ : Nat) : Atom := source
-private def query (second : Int) : Atom := MachineHeadSelection.row (.symbol "f") (integer 0)
+def sources (_ : Nat) : Atom := source
+def query (second : Int) : Atom := MachineHeadSelection.row (.symbol "f") (integer 0)
   (MachineClauseReads.head (.expression [integer 8, integer second]))
 
 theorem actual_correlated_query_firing_is_admitted :

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeFormation
 
 /-! # Earlier-declaration evidence for generated cube headers -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

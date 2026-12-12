@@ -10,7 +10,12 @@ Main exports:
   AlphaResidualVariantAgreesOn,
   OrderedTreeMgu.unifyTopExact_exists_residual_variant
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguVariant
 

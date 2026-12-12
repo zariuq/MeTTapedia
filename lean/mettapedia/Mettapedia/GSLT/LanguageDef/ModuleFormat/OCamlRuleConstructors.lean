@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInput
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInput
 
 /-! Constructor shapes of the actual instruction, function and pattern
 compilers, plus kernel candidate positions computed from the authored rows.
 These are inverse compiler facts; the declarations are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

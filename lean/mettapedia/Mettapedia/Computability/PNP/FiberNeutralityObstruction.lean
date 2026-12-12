@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.OrbitNeutralityObstruction
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.Computability.PNP.OrbitNeutralityObstruction
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # P vs NP crux: invariant feature fibers have exact zero margin
@@ -14,6 +16,8 @@ half `false` labels.  So the conditional mean of the target on any retained
 feature value is exactly `1/2`, and no margin can be extracted from those
 features alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

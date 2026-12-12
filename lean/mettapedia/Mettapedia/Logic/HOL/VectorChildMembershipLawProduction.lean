@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.VectorChildMembershipLaws
+module
+
+public import Mettapedia.Logic.HOL.VectorChildMembershipLaws
 
 /-!
 # Producing the lookup interface of the actual mixed array
@@ -8,6 +10,9 @@ typed position and element. Combining the four implementation laws through
 the membership assembly retains the original arithmetic, array and field
 premises. No interface law becomes a new axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

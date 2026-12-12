@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDerivations
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDerivations
 
 /-!
 # Complete substitutions in an equation-extended native theory
@@ -10,6 +12,8 @@ are insufficient for an arrow into an assumed context: every selected guard
 has its generated entailment. Complete substitutions and their equations are
 reconstructed from these components and guards by context induction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

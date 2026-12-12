@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTerms
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMeaning
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTerms
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMeaning
 
 /-! # Constructive source-to-native primitive inferences
 
@@ -7,6 +9,9 @@ The roles are read from the receiving vocabulary. A resident operand exposes
 the independently typed source term under the empty context as well as its
 actual type and node. Rule existence below allocates the result directly.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler

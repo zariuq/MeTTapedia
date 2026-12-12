@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadoutControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadoutControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientBaseChange
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadoutControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite material parameters and noninjective slice substitution
@@ -241,10 +255,10 @@ theorem pulled_future_retains_tag (tag : Bool) (source target : actualContext.ba
     (child : (ContextualMaterialSliceRecipientBaseChange.pulledFamily labels arrows parameters taggedParameters forgetTag).obj target)
     (admitted : ((ContextualMaterialSliceRecipientBaseChange.pulledCoalgebra
       labels arrows parameters taggedParameters forgetTag).app source ((pulledSection tag).val source)).val.holds
-        ⟨⟨target, step⟩, child⟩) : child.val.2.2 = tag := by
+        { obj := ⟨target, step⟩, val := child }) : child.val.2.2 = tag := by
   have supported := ((ContextualMaterialSliceRecipientBaseChange.pulledIndexedCoalgebra
     labels arrows parameters taggedParameters forgetTag).app source ((pulledSection tag).val source)).property
-      ⟨⟨target, step⟩, child⟩ admitted
+      { obj := ⟨target, step⟩, val := child } admitted
   exact congrArg Prod.snd supported
 
 theorem transported_old_parameter_value :
@@ -254,8 +268,7 @@ theorem transported_old_parameter_value :
 
 theorem reading_future_admitted :
     ((coalgebra labels arrows parameters).app initialPoint (readingSection.val initialPoint)).val.holds
-      ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩,
-        readingSection.val (observedPoint model worldCoding futureRaw)⟩ :=
+      { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := readingSection.val (observedPoint model worldCoding futureRaw) } :=
   (ContextualCoalgebraBisimulation.coalgebra_map_truth
     (IndexedCoalgebraBisimulation.original sourceParameter transition) reading (coalgebra labels arrows parameters)
       whole_source_square initialPoint (originalSection.val initialPoint)
@@ -264,15 +277,13 @@ theorem reading_future_admitted :
 
 theorem tagged_future_admitted (tag : Bool) :
     ((coalgebra labels arrows taggedParameters).app initialPoint ((taggedSection tag).val initialPoint)).val.holds
-      ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩,
-        (taggedSection tag).val (observedPoint model worldCoding futureRaw)⟩ :=
+      { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := (taggedSection tag).val (observedPoint model worldCoding futureRaw) } :=
   ⟨reading_future_admitted.1, Prod.ext (originalSection.property futureArrow).symm rfl⟩
 
 theorem pulled_old_future_admitted (tag : Bool) :
     ((ContextualMaterialSliceRecipientBaseChange.pulledCoalgebra
       labels arrows parameters taggedParameters forgetTag).app initialPoint ((pulledSection tag).val initialPoint)).val.holds
-      ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩,
-        (pulledSection tag).val (observedPoint model worldCoding futureRaw)⟩ :=
+      { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := (pulledSection tag).val (observedPoint model worldCoding futureRaw) } :=
   (ContextualCoalgebraBisimulation.coalgebra_map_truth (coalgebra labels arrows taggedParameters)
     (ContextualMaterialSliceRecipientBaseChange.forward labels arrows parameters taggedParameters forgetTag)
     (ContextualMaterialSliceRecipientBaseChange.pulledCoalgebra labels arrows parameters taggedParameters forgetTag)
@@ -292,18 +303,18 @@ theorem old_future_cyclic_parameter_forbidden (tag : Bool)
     (cyclic : child.val.2.1.val = HSet.quineAtom) :
     ¬ ((ContextualMaterialSliceRecipientBaseChange.pulledCoalgebra
       labels arrows parameters taggedParameters forgetTag).app initialPoint ((pulledSection tag).val initialPoint)).val.holds
-        ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩, child⟩ := by
+        { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := child } := by
   intro admitted
   have supported := ((ContextualMaterialSliceRecipientBaseChange.pulledIndexedCoalgebra
     labels arrows parameters taggedParameters forgetTag).app initialPoint ((pulledSection tag).val initialPoint)).property
-      ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩, child⟩ admitted
+      { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := child } admitted
   have same := (congrArg Prod.fst supported).trans (originalSection.property futureArrow)
   have empty := (congrArg Subtype.val same).trans transported_old_parameter_value
   exact HSet.empty_ne_quineAtom (empty.symm.trans cyclic)
 
 theorem reading_current_admitted (point : actualContext.base.Elements) :
     ((coalgebra labels arrows parameters).app point (readingSection.val point)).val.holds
-      ⟨⟨point, 𝟙 point⟩, readingSection.val point⟩ :=
+      { obj := ⟨point, 𝟙 point⟩, val := readingSection.val point } :=
   (ContextualCoalgebraBisimulation.coalgebra_map_truth
     (IndexedCoalgebraBisimulation.original sourceParameter transition) reading (coalgebra labels arrows parameters)
       whole_source_square point (originalSection.val point) ⟨point, 𝟙 point⟩ _).mpr
@@ -311,15 +322,14 @@ theorem reading_current_admitted (point : actualContext.base.Elements) :
 
 theorem tagged_current_admitted (tag : Bool) (point : actualContext.base.Elements) :
     ((coalgebra labels arrows taggedParameters).app point ((taggedSection tag).val point)).val.holds
-      ⟨⟨point, 𝟙 point⟩, (taggedSection tag).val point⟩ :=
+      { obj := ⟨point, 𝟙 point⟩, val := (taggedSection tag).val point } :=
   ⟨(reading_current_admitted point).1,
     (congrArg Prod.fst ((taggedSection tag).property (𝟙 point))).symm⟩
 
 theorem pulled_cyclic_current_admitted (tag : Bool) :
     ((ContextualMaterialSliceRecipientBaseChange.pulledCoalgebra labels arrows parameters taggedParameters forgetTag).app
       (observedPoint model worldCoding newRaw) ((pulledSection tag).val (observedPoint model worldCoding newRaw))).val.holds
-        ⟨⟨observedPoint model worldCoding newRaw, 𝟙 (observedPoint model worldCoding newRaw)⟩,
-          (pulledSection tag).val (observedPoint model worldCoding newRaw)⟩ :=
+        { obj := ⟨observedPoint model worldCoding newRaw, 𝟙 (observedPoint model worldCoding newRaw)⟩, val := (pulledSection tag).val (observedPoint model worldCoding newRaw) } :=
   (ContextualCoalgebraBisimulation.coalgebra_map_truth (coalgebra labels arrows taggedParameters)
     (ContextualMaterialSliceRecipientBaseChange.forward labels arrows parameters taggedParameters forgetTag)
     (ContextualMaterialSliceRecipientBaseChange.pulledCoalgebra labels arrows parameters taggedParameters forgetTag)
@@ -392,3 +402,5 @@ theorem actual_original_bound_cover (point : actualContext.base.Elements) (value
 end InfinitePowers
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientControls
+
+end

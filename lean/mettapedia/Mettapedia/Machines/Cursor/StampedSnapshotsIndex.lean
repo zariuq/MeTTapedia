@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
 
 /-!
 # Historical column indexes for stamped snapshot readers
@@ -12,6 +14,8 @@ These are exact-key index algorithms with list representations. Native chain
 links, packed words, machine bounds, and their time/space costs need their own
 representation refinements. A pending index is not an exhausted query.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

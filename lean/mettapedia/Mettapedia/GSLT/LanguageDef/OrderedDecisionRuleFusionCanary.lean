@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
 
 /-!
 # Transfer canary for ordered decision/rule fusion
@@ -13,6 +15,9 @@ The negative controls show that a missing plan makes compilation fail closed
 and that the semantic theorem cannot be applied to a plan interpreter with an
 extra result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +44,7 @@ export Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixWildcardColumnCompilation
 
 end WPM
 
-private def sourceTree : OPM.DecisionTree String Nat :=
+def sourceTree : OPM.DecisionTree String Nat :=
   .switch
     (.cons
       { head := "Pair", arity := 2 }
@@ -48,12 +53,12 @@ private def sourceTree : OPM.DecisionTree String Nat :=
       .nil)
     .failure
 
-private def compileRule? : Nat → Option String
+def compileRule? : Nat → Option String
   | 0 => some "take-left"
   | 1 => some "take-right"
   | _ => none
 
-private def fusedProgram : Fusion.Program String Nat String :=
+def fusedProgram : Fusion.Program String Nat String :=
   .switch
     (.cons
       { head := "Pair", arity := 2 }
@@ -62,18 +67,18 @@ private def fusedProgram : Fusion.Program String Nat String :=
       .nil)
     .failure
 
-private def runSource : Nat → List String
+def runSource : Nat → List String
   | 0 => ["left"]
   | 1 => ["right"]
   | _ => []
 
-private def runPlan (compiled : Fusion.CompiledRule Nat String) : List String :=
+def runPlan (compiled : Fusion.CompiledRule Nat String) : List String :=
   match compiled.plan with
   | "take-left" => ["left"]
   | "take-right" => ["right"]
   | _ => []
 
-private def subject : List (OPM.Subject String) :=
+def subject : List (OPM.Subject String) :=
   [.node "Pair" [.node "Leaf" [], .node "Leaf" []]]
 
 /-- The residual program is produced from the source tree and partial rule
@@ -110,7 +115,7 @@ theorem ordered_results :
     fusedProgram.evalAll runPlan subject = ["left", "right"] := by
   decide +kernel
 
-private def incompleteCompiler : Nat → Option String
+def incompleteCompiler : Nat → Option String
   | 0 => some "take-left"
   | _ => none
 
@@ -120,7 +125,7 @@ theorem missing_plan_rejected :
     Fusion.compile? incompleteCompiler sourceTree = none := by
   decide +kernel
 
-private def inventingRunPlan
+def inventingRunPlan
     (compiled : Fusion.CompiledRule Nat String) : List String :=
   runPlan compiled ++ ["invented"]
 
@@ -131,7 +136,7 @@ theorem invented_result_detected :
       sourceTree.evalAll runSource subject := by
   decide +kernel
 
-private def wildcardTree : WPM.DecisionProgram String Nat :=
+def wildcardTree : WPM.DecisionProgram String Nat :=
   .drop (.switch
     (.cons
       { head := "Pair", arity := 2 }
@@ -140,10 +145,10 @@ private def wildcardTree : WPM.DecisionProgram String Nat :=
       .nil)
     .failure)
 
-private def wildcardFusedProgram : Fusion.Program String Nat String :=
+def wildcardFusedProgram : Fusion.Program String Nat String :=
   .drop fusedProgram
 
-private def wildcardSubject : List (OPM.Subject String) :=
+def wildcardSubject : List (OPM.Subject String) :=
   [.node "Ignored" [], .node "Pair" [.node "Leaf" [], .node "Leaf" []]]
 
 /-- Projection nodes survive fusion as explicit residual structure. -/

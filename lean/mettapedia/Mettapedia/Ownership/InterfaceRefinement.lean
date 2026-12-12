@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.Admission
+module
+
+public import Mettapedia.Ownership.Admission
 
 /-!
 # Nullable result refinement at ownership interfaces
@@ -8,6 +10,8 @@ reference origins and record postconditions. A nonnull result may implement a
 nullable result contract. The existing call transition and return predicate
 give its operational meaning; general C execution is outside this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

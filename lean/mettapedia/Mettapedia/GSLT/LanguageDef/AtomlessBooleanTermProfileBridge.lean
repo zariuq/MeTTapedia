@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AtomlessBooleanProfileDecision
+module
+
+public import Mettapedia.GSLT.LanguageDef.AtomlessBooleanProfileDecision
+
+@[expose] public section
 
 /-!
 # Boolean terms as exact atomless-profile observations
@@ -331,3 +335,5 @@ end Canary
 #print axioms Canary.falseIdentity_compilation_rejected_at_separatingAssignment
 
 end Mettapedia.GSLT.LanguageDef.AtomlessBooleanTermProfileBridge
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 
 /-!
 # WM Fixpoint Cascade and Discovery Theorems
@@ -14,6 +16,8 @@ Conceptual note:
 - This packages the existing Hyperseed-style closure machinery into a concrete
   bounded-cascade/detection theorem family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointCascade
 

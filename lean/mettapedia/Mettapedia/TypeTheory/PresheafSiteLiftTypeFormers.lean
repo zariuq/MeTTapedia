@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
+module
+
+public import Mettapedia.TypeTheory.PresheafSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
 
 /-!
 # Independently formed contextual products and sums on raised sites
@@ -9,6 +11,9 @@ argument. It is not a comparison of pointwise functions. The sum comparison
 retains its first coordinate and dependent second coordinate. Both directions
 are authored operations with inverse and natural restriction laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

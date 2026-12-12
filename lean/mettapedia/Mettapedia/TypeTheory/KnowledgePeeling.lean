@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.KnowledgeSolvedForm
+module
+
+public import Mettapedia.TypeTheory.KnowledgeSolvedForm
 
 /-!
 # Peeling a definition off a frame, whatever else the frame knows
@@ -30,6 +32,8 @@ everything the other frame converts and types everything it types
 * `Controls.vec_m_converts_with_vec_n`, `Controls.vec_other_does_not_convert`: `Vec m` converts
   with `Vec n` there, and `Vec p` for a third variable `p` does not convert with `Vec 0`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

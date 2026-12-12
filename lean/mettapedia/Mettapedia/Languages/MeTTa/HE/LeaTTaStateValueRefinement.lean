@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import MettaHyperonFull.Minimal.Interpreter
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import MettaHyperonFull.Minimal.Interpreter
+public import Std.Data.HashMap.Lemmas
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # R3 state-wrapper representation refinement
@@ -25,16 +30,16 @@ open Spec.Type
 open Spec.Type.Conformance
 open Spec.Type.RuntimeRefinement
 
-private def forgedStateValue : Atom :=
+def forgedStateValue : Atom :=
   .expression [.symbol "StateValue", .grounded (.int 1)]
 
-private def stateMonadNumber : Atom :=
+def stateMonadNumber : Atom :=
   .expression [.symbol "StateMonad", .symbol "Number"]
 
-private def forgedLeaStateValue : Metta.Atom :=
+def forgedLeaStateValue : Metta.Atom :=
   .expr [.sym "StateValue", .gnd (.int 1)]
 
-private def emptyEnv : Metta.Minimal.MinEnv :=
+def emptyEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [] []
 
 /-- Published-core lookup sees no direct annotation for the forged expression. -/
@@ -97,15 +102,15 @@ theorem forged_stateValue_representation_leak_canary :
 
 /-! ## Exact-lookup priority canary -/
 
-private def stateApplicabilityEnv : Metta.Minimal.MinEnv :=
+def stateApplicabilityEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "accepts-number",
       .expr [.sym "->", .sym "Number", .sym "R"]]] []
 
-private def forgedStateCall : Atom :=
+def forgedStateCall : Atom :=
   .expression [.symbol "accepts-number", forgedStateValue]
 
-private def forgedStateFunctionType : Atom :=
+def forgedStateFunctionType : Atom :=
   .expression [.symbol "->", .symbol "Number", .symbol "R"]
 
 private theorem published_forged_stateValue_undefined_type :

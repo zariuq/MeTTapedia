@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopFrames
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopStore
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopFrames
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopStore
 
 /-!
 # Increment and named-round phases of the authored EU loop
@@ -8,6 +10,9 @@ Fresh producer aliases and evaluated operand slots are the actual source
 allocations. Reached readings and pending caller locals are transported
 through their equations; source expressions are not replaced by their values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

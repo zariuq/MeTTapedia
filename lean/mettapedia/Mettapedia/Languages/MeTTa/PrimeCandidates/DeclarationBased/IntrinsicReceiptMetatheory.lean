@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRunMetatheory
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRunMetatheory
+import all Init.Prelude
 
 /-!
 # Intrinsic authority receipts
@@ -17,6 +20,9 @@ and provenance.  Formation, strict positivity, and exact typed iota evidence
 produce a declaration candidate.  Raw conversion authority remains a
 separate obligation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

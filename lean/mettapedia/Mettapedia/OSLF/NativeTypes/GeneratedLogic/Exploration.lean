@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Explorations as evidence
@@ -19,6 +21,9 @@ shapes they have as written (`exploration`). The region sits inside the language
 A region is any list of terms; a strategy chooses it, for instance by listing what a term reaches
 (`reachable`), and the check alone carries the proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

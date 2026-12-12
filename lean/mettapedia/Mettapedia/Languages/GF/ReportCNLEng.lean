@@ -7,8 +7,12 @@ milestone updates, coverage summaries, blockers, and next-step planning.
 
 Phase C of the GF-aligned English plan.
 -/
+module
 
-import Mettapedia.Languages.GF.ReportCNL
+public import Mettapedia.Languages.GF.ReportCNL
+public meta import Mettapedia.Languages.GF.ReportCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.ReportCNLEng
 
@@ -16,7 +20,7 @@ open Mettapedia.Languages.GF.ReportCNL
 
 /-! ## Atom Linearization -/
 
-private def linStatus : Status → String
+def linStatus : Status → String
   | .fixed => "fixed"
   | .logged => "logged"
   | .autoFixable => "auto-fixable"
@@ -27,7 +31,7 @@ private def linStatus : Status → String
   | .green => "green"
   | .red => "red"
 
-private def linItem : Item → String
+def linItem : Item → String
   | .decision id => id
   | .module name => name
   | .file path => path
@@ -36,7 +40,7 @@ private def linItem : Item → String
   | .stratum n => "stratum " ++ toString n
   | .generic name => name
 
-private def linBlocker : Blocker → String
+def linBlocker : Blocker → String
   | .needsReviewQuorum => "pending review quorum"
   | .missingEvidence what => "missing evidence for " ++ what
   | .buildFailure target => "build failure in " ++ target

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedUnification
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedUnification
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Capture-avoiding COMM for the MeTTa-calculus
@@ -42,6 +44,9 @@ their own continuation.
 * J. A. Robinson, "A Machine-Oriented Logic Based on the Resolution Principle",
   *J. ACM* 12(1):23–41, 1965 (most general / principal unifiers).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

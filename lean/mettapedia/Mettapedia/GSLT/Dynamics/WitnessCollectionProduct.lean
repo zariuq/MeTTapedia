@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ObservationIndexedPruning
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
-import Mettapedia.GSLT.Dynamics.PartialObservationProduct
+module
+
+public import Mettapedia.GSLT.Core.ObservationIndexedPruning
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+public import Mettapedia.GSLT.Dynamics.PartialObservationProduct
 
 /-!
 # Products of partial witness collections
@@ -17,6 +19,8 @@ where both components are defined together.  The same criterion controls
 whether an observer-indexed optimization guard can be transported between
 the two readings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

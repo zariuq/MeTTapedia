@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyCompressionBridgeCoverageCore
-import Mettapedia.Computability.PNP.CruxKpolyCanonicalZABERMRouteCoverage
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCompressionBridgeCoverageCore
+public import Mettapedia.Computability.PNP.CruxKpolyCanonicalZABERMRouteCoverage
 
 /-!
 # PNP `Kpoly` compression-bridge coverage

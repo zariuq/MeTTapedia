@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.BiformCertificateBoundary
-import Mettapedia.GSLT.LanguageDef.BiformTheoryGraph
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformCertificateBoundary
+public import Mettapedia.GSLT.LanguageDef.BiformTheoryGraph
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

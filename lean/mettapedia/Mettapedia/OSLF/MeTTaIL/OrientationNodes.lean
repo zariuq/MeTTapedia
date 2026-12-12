@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationCongruence
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationCongruence
 
 /-!
 # Position predicates with a condition at constructor nodes
@@ -14,6 +16,8 @@ The facts about it are proved once:
 - `frameAllNodes_mono`, `frameAllNodes_and`: weakening and conjunction;
 - `frameAllNodes_forget`: dropping the node predicate gives `FrameAll`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

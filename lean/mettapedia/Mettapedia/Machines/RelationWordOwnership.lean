@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RelationHoldReceipts
-import Init.Data.UInt.Lemmas
+module
+
+public import Mettapedia.Machines.RelationHoldReceipts
+public import Init.Data.UInt.Lemmas
 
 /-!
 # Finite-word realization of relation ownership counters
@@ -13,6 +15,8 @@ An executable preflight checks the entire row before any update. This is a
 permission law for admission, not a claim that the current C code performs
 this check. The controls expose wrapping and the repeated-column boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

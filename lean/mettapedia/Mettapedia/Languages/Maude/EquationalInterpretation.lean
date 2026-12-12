@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Maude.HookedEquivalence
+module
+
+public import Mettapedia.Languages.Maude.HookedEquivalence
 
 /-! Many-sorted interpretations for ordinary and imported Maude equations.
 Soundness is proved by mutual induction over equality and its conditional
 premises; it does not assume that the premise producer is already sound. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

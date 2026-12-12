@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureRules
 
 /-!
 # Closure of the cumulative round: preparation
@@ -17,6 +19,9 @@ side of the store. It keeps the permuted Miller class on a strongly normalizing 
 The Miller transfer along reducts (`fragmentSidesMiller_of_star`) is the tool for every rule whose answers or pieces
 are reducts of normal Miller codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

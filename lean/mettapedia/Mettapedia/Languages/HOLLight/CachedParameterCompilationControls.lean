@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.CachedParameterCompilation
-import Mettapedia.Languages.HOLLight.ParameterSchemaCompilationControls
+module
+
+public import Mettapedia.Languages.HOLLight.CachedParameterCompilation
+public import Mettapedia.Languages.HOLLight.ParameterSchemaCompilationControls
 
 /-!
 # Cached specialization across collapsed source carriers
@@ -8,6 +10,9 @@ The existing two-carrier schema is installed once. Identity and crossing
 assignments use the same original root and add four receipts in total.
 Changed source hypotheses refuse reuse, and absent roots remain absent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

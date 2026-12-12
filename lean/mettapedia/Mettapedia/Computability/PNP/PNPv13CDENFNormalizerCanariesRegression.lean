@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13CDENFNormalizerCanaries
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CDENFNormalizerCanaries
 
 /-!
 # Regression checks for PNP v13 CD-ENF normalizer canaries
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13CDENFNormalizerCanariesRegression
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.LocatedPermittedProjection
-import Mettapedia.GSLT.Causality.ResourceHistoryWord
+module
+
+public import Mettapedia.GSLT.Causality.LocatedPermittedProjection
+public import Mettapedia.GSLT.Causality.ResourceHistoryWord
 
 /-!
 # Funding a specified history with permitted, located, ordered keys
@@ -12,6 +14,9 @@ actual paid history. Conversely every paid history supplies both runs.
 The complete original history, not only its endpoint or aggregate price,
 is recovered. A cell count alone does not furnish the purse plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

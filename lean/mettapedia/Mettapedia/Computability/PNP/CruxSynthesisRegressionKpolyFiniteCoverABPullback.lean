@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverABPullback
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverABPullback
 
 /-!
 # Regression checks for PNP Kpoly finite-cover AB pullbacks
 
 Regression anchors for reduced `(a,b)` view obstructions and finite-probe lower bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

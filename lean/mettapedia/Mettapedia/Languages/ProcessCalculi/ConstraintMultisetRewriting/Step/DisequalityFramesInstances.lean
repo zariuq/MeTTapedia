@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
 
 /-!
 # Disequations at dependent frames and at declaration frames
@@ -23,6 +25,8 @@ of `Frames.contextual S`.
 disequations at every state (`Interface.Step.DFiring.silent`). A dependent firing without helpers moves
 along the identity, which does (`Dependent.toFiring_reflects`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofs
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofs
 
 /-!
 # What the sentences about coded graphs mean
@@ -16,6 +18,8 @@ they are the codes of a node and of one of its children, and two codes are the s
   proof of the sentence for Ω's graph and the native type `νX. ◇X` is a proof, inside the well-founded sets, that Ω
   descends forever.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

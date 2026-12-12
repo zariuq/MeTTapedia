@@ -1,0 +1,28 @@
+def selfTrue (a : hol.type) (x : hol.term a) :=
+ hol.eq_true_intro (hol.eq a x x) (hol.REFL a x).
+def symmetry (a : hol.type) (x : hol.term a) (y : hol.term a) :=
+ hol.PROP_EXT (hol.eq a x y) (hol.eq a y x) (hol.SYM a y x) (hol.SYM a x y).
+def eta (a : hol.type) (b : hol.type) (f : hol.term (hol.arr a b)) :=
+ hol.ABS_THM a b (x : hol.term a => f x) f (x : hol.term a => hol.REFL b (f x)).
+def forallConstant (a : hol.type) (p : hol.term hol.bool) :=
+ hol.PROP_EXT (hol.forall a (x : hol.term a => p)) p
+ (h : hol.proof p => hol.forall_intro a (x : hol.term a => p) (x : hol.term a => h))
+ (h : hol.proof (hol.forall a (x : hol.term a => p)) => hol.forall_elim a (x : hol.term a => p) h (hol.witness a)).
+def existsC (a : hol.type) (p : hol.term (hol.arr a hol.bool)) :=
+ hol.forall hol.bool (q : hol.term hol.bool => hol.imp (hol.forall a (x : hol.term a => hol.imp (p x) q)) q).
+def pack (a : hol.type) (p : hol.term (hol.arr a hol.bool)) (x : hol.term a) (px : hol.proof (p x)) :=
+ hol.forall_intro hol.bool (q : hol.term hol.bool => hol.imp (hol.forall a (y : hol.term a => hol.imp (p y) q)) q)
+ (q : hol.term hol.bool => hol.imp_intro (hol.forall a (y : hol.term a => hol.imp (p y) q)) q
+ (k : hol.proof (hol.forall a (y : hol.term a => hol.imp (p y) q)) =>
+  hol.imp_elim (p x) q (hol.forall_elim a (y : hol.term a => hol.imp (p y) q) k x) px)).
+def unpack (a : hol.type) (p : hol.term (hol.arr a hol.bool)) (q : hol.term hol.bool)
+ (h : hol.proof (existsC a p)) (f : x : hol.term a -> hol.proof (p x) -> hol.proof q) :=
+ hol.imp_elim (hol.forall a (x : hol.term a => hol.imp (p x) q)) q
+ (hol.forall_elim hol.bool (r : hol.term hol.bool => hol.imp (hol.forall a (x : hol.term a => hol.imp (p x) r)) r) h q)
+ (hol.forall_intro a (x : hol.term a => hol.imp (p x) q) (x : hol.term a => hol.imp_intro (p x) q (f x))).
+def someMono (a : hol.type) (p : hol.term (hol.arr a hol.bool)) (q : hol.term (hol.arr a hol.bool)) :=
+ hol.imp_intro (hol.forall a (x : hol.term a => hol.imp (p x) (q x))) (hol.imp (existsC a p) (existsC a q))
+ (pq : hol.proof (hol.forall a (x : hol.term a => hol.imp (p x) (q x))) =>
+  hol.imp_intro (existsC a p) (existsC a q) (h : hol.proof (existsC a p) =>
+   unpack a p (existsC a q) h (x : hol.term a => px : hol.proof (p x) =>
+    pack a q x (hol.imp_elim (p x) (q x) (hol.forall_elim a (y : hol.term a => hol.imp (p y) (q y)) pq x) px)))).

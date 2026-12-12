@@ -1,5 +1,7 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
 
 /-!
 # Infinite MLN Finite-Volume World Measures
@@ -18,6 +20,9 @@ For a finite region `Λ` and boundary condition `ξ`, we:
 This is the measure-theoretic doorway needed before defining global Gibbs/DLR
 consistency.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
-import Mettapedia.OSLF.Syntax.SecondOrderEquationLexCompletion
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationLexCompletion
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
 
 /-!
 # Binding equation models over contextual equation classes
@@ -11,6 +13,9 @@ same equation-class term family represented by arrows of the quotient
 context category. This identifies the categorical term object with the
 existing free binding-equation semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

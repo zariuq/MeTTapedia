@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListElimination
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelatorLevels
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralWeakHeadSearch
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListElimination
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelatorLevels
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralWeakHeadSearch
 
 /-!
 # Result projection from the native List relational bundle
@@ -16,6 +18,9 @@ source bundle. Element and result types remain parameters of the program.
 This profile instantiates the existing List/identity/relator declarations at
 one common universe level. It introduces no additional computation roots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeListResultView

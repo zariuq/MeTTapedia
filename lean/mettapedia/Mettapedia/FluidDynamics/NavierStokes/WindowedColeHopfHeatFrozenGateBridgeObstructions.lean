@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateRigidity
 
 /-!
 # Frozen-Gate Bridge Obstructions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateRigid
 This module was split out of `WindowedColeHopfHeatFrozenGateObstruction.lean`
 to keep the frozen-gate obstruction organized by mathematical role.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

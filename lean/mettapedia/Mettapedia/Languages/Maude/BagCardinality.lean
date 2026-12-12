@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Maude.ACUFlattenSubstitution
-import Mettapedia.Languages.Maude.Examples
+module
+
+public import Mettapedia.Languages.Maude.ACUFlattenSubstitution
+public import Mettapedia.Languages.Maude.Examples
 
 /-! Cardinality in the authored GOLD-BAG source theory. The executable
 reference observes the source atom count; the proofs below construct actual
 equation instances and typed contexts. They are independent of the emitted
 matcher and do not assert generic ACU confluence or frontend correctness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

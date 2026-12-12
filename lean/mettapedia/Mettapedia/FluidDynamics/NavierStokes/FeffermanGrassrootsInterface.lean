@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanTargetBack
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanTargetBack
 
 /-!
 # Grassroots Lift Interface Toward the Fefferman Target
@@ -13,6 +15,8 @@ The point is simple:
 * to reach the local Fefferman-style output clause, one only has to provide the
   remaining lift data on top of that package.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

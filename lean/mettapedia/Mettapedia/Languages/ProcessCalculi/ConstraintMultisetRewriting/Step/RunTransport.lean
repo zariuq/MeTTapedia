@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
 
 /-! # The actual endpoint isomorphism of a transported native run -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

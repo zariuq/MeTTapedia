@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostConstruction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostConstruction
 
 /-!
 # Closed key and signature syntax of the generated Cost apparatus
@@ -7,6 +9,9 @@ Exact finite keys and their monoid-valued commitments belong to the generic
 Cost grammar. Decoder admission and the semantics of a specific reflective
 language are separate consumers of these constructor shapes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

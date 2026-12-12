@@ -1,0 +1,12 @@
+; The body at the argument, below an inner binder: (\x. \y. x) v steps to \y. v. These three are written with
+; the engine's binder, which a lesson cannot write, so this file is read as a theory file.
+;   beta-kept-apart   the argument stays the argument below the inner binder          proved
+;   beta-captured     the argument has become the inner binder's own variable         refused
+;   beta-dropped      the argument has become a variable from outside the term        refused
+(native-binder lam)
+(theorem beta-kept-apart ((d (value $v))) (step (app (abs base (lam (abs base (lam ^1)))) $v) (abs base (lam $v)))
+  (ST_AppAbs d))
+(theorem beta-captured ((d (value $v))) (step (app (abs base (lam (abs base (lam ^1)))) $v) (abs base (lam ^0)))
+  (ST_AppAbs d))
+(theorem beta-dropped ((d (value $v))) (step (app (abs base (lam (abs base (lam ^1)))) $v) (abs base (lam ^1)))
+  (ST_AppAbs d))

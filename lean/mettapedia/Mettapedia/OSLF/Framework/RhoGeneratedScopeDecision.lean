@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoScopeCanonicalSizeBound
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeCanonicalSizeBound
 
 /-!
 # Terminating generated-scope decisions on actual intrinsic rho names
@@ -10,6 +12,9 @@ negative answers. Equivalent raw spellings share the verdict because the
 algorithm reads the actual source equation class. This is a static scope
 guard; execution scheduling and assay funding are separate constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

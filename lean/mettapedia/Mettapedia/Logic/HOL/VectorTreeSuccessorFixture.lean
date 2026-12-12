@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbeddingControls
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbeddingControls
 
 /-!
 # Recursive-space fixture with genuine successor arithmetic
@@ -9,6 +11,9 @@ the same scalar and recursive-space carriers. Arithmetic values and provider
 laws are verified in this standard model; no general source-context or native
 consumer adequacy is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

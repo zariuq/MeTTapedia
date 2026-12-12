@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
 
 /-!
 # Protecting one equation-aware request
@@ -10,6 +12,9 @@ its boundary. Different classes of the same space may have different
 answers to this test. Preference declarations do not choose the
 representatives searched by an equation-aware entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,11 +87,11 @@ section Controls
 
 open Atoms (Content Preference)
 
-private def cold : Atom := .symbol "Cold"
-private def warm : Atom := .symbol "Warm"
-private def measure := Atom.symbol "measure"
-private def call (a : Atom) := Atom.expression [measure, a]
-private def link := (Content.equation .indifferent cold warm []).syntax
+def cold : Atom := .symbol "Cold"
+def warm : Atom := .symbol "Warm"
+def measure := Atom.symbol "measure"
+def call (a : Atom) := Atom.expression [measure, a]
+def link := (Content.equation .indifferent cold warm []).syntax
 
 theorem unchanged_head_does_not_protect_its_equation_class :
     Equivalent [link] (call cold) (call warm) ∧

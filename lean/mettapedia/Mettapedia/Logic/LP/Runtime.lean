@@ -1,15 +1,17 @@
-import Mettapedia.Logic.LP.RuntimeTerm
-import Mettapedia.Logic.LP.StandardizeApart
-import Mettapedia.Logic.LP.RuntimeMaterialize
-import Mettapedia.Logic.LP.RuntimeUnification
-import Mettapedia.Logic.LP.RuntimeReadback
-import Mettapedia.Logic.LP.RuntimeRestoration
-import Mettapedia.Logic.LP.RuntimeUnifierSoundness
-import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
-import Mettapedia.Logic.LP.RuntimeUnificationSoundness
-import Mettapedia.Logic.LP.RuntimeQueryConservation
-import Mettapedia.Logic.LP.RuntimeBranchInvariant
-import Mettapedia.Logic.LP.RuntimeScopedCommit
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
+public import Mettapedia.Logic.LP.StandardizeApart
+public import Mettapedia.Logic.LP.RuntimeMaterialize
+public import Mettapedia.Logic.LP.RuntimeUnification
+public import Mettapedia.Logic.LP.RuntimeReadback
+public import Mettapedia.Logic.LP.RuntimeRestoration
+public import Mettapedia.Logic.LP.RuntimeUnifierSoundness
+public import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
+public import Mettapedia.Logic.LP.RuntimeUnificationSoundness
+public import Mettapedia.Logic.LP.RuntimeQueryConservation
+public import Mettapedia.Logic.LP.RuntimeBranchInvariant
+public import Mettapedia.Logic.LP.RuntimeScopedCommit
 
 /-!
 # Executable logic-programming runtime
@@ -21,3 +23,5 @@ The unifier's finite-readback theorem covers compound terms. Query answers are
 connected to scoped SLD and the least Herbrand model in the function-free
 fragment. Rational-tree successes retain a separate finite-readback boundary.
 -/
+
+@[expose] public section

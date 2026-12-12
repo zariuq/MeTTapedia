@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
 
 /-!
 # The package of proposition codes
@@ -21,6 +23,8 @@ Codes decode by `decoderComputation`. The package extends a base package (the
 tower with its declared data, recursors and definitions) whose declarations
 do not use the code constants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

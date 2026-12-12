@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Meet / Subtract Refinement (First Slice)
@@ -12,6 +14,8 @@ What it does settle is the root-path agreement between finite tries and the
 coinductive semantic carrier.  That gives a small but honest first bridge for
 the algebra-parity gap after `join` and `restrict`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

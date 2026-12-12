@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.OSLF.Framework.IndexedModalFunctor
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.OSLF.Framework.IndexedModalFunctor
 
 /-!
 # OSLF for path-valued GSLT realizations
@@ -25,6 +27,9 @@ The construction is functorial.  Staging two path-valued realizations and
 then applying closure OSLF agrees with applying the construction to each stage
 and composing in the contravariant native-theory direction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

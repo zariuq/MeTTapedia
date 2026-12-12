@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticSigmaReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalSigmaEliminationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticSigmaReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalSigmaEliminationControls
 
 /-!
 # Mixed packing and complete sum-elimination controls
@@ -8,6 +10,9 @@ Generated-equal higher-order annotations give different raw generic pairs.
 Their actual packing maps agree after typed comparison. A stored dependent
 pair supplies the complete eliminator readout and retains its second witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

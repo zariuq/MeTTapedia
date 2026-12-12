@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
-import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+public import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
 
 /-!
 # WM calculus on the compiled native explorer
@@ -14,6 +16,9 @@ mu-calculus queries; exhausted work yields unknown.
 Provider rows are operational inputs. Their truth in a particular world-model
 interpretation is a separate obligation of that interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.MetabolicPaidControls
-import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceNativeEvidence
+module
+
+public import Mettapedia.OSLF.Framework.MetabolicPaidControls
+public import Mettapedia.CognitiveArchitecture.Consciousness.PaidWorkspaceNativeEvidence
 
 /-!
 # Native families retain acquired resources and learning receipts
@@ -14,6 +16,9 @@ The family allowance catalogs already witnessed resources. Increasing that
 allowance preserves the same acquisition and execution; it does not create
 a new stack or mint additional operational funding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

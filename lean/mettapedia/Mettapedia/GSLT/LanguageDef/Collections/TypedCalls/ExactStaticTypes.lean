@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
 
 /-!
 # Exact static types and lower bounds
@@ -27,6 +29,9 @@ alone (`recorded_answers`). A lower bound is not exact: with
 types it `(P (List $a) (List $b))` (`Controls.pair_lower_not_exact`), so
 `get-type` would answer differently if the bound were recorded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

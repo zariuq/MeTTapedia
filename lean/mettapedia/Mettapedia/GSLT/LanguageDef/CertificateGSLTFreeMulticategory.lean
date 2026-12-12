@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
-import Mettapedia.Logic.RuleMulticategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+public import Mettapedia.Logic.RuleMulticategory
 
 /-!
 # Authored calculi present free cartesian multicategories
@@ -26,6 +28,9 @@ projected Metamath snapshots and HOL Light's first-order calculus among them —
 the category of contexts of a free cartesian multicategory. Its binary products
 are context concatenation (`ClassifyingContext.concatIsLimit`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

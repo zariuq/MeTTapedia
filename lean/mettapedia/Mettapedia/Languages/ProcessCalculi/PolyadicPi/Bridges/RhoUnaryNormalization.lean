@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mathlib.Order.WellFounded
 
 /-!
 # No infinite implementation work for a strongly normalizing source
@@ -10,6 +12,9 @@ and induction on that credit therefore prove accessibility of every related
 runtime state. The proof covers all schedules and intermediate states; it
 does not identify source communications with implementation instructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

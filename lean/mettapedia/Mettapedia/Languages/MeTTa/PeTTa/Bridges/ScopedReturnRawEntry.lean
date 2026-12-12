@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDispatch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDispatch
 
 /-!
 # Raw invocation is reached only after the owned surface ports decline
@@ -7,6 +9,9 @@ A return-bearing query template is not a scalar-data fusion. Case selection
 likewise owns its ready arm table. These concrete dispatch facts prevent raw
 primitive calls from being mistaken for execution of an unevaluated body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

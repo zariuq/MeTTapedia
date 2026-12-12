@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencySound
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportRules
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencySound
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportRules
+import all Init.Prelude
 
 /-!
 # The transport value model of the executable package
@@ -29,6 +32,9 @@ inductive types, read by other roles, has the same construction, its transport
 rows reading its own type constants. The transport value model is the instance at
 model C's roles (`tmodelC`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

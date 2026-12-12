@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEqualityObserver
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverBlock
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ObserverTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEqualityObserver
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverBlock
+
+@[expose] public section
 
 /-!
 # Instructions of a native observation tape
@@ -138,3 +142,5 @@ theorem placed_of_emitted (image : NativeImage.View) (banks : Banks b oc) (mode 
       NativeObserverBlock.placed_of_emitted image _ _ _ _ .collect _ _ _ _ extent target lack bad short gather⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+
+end

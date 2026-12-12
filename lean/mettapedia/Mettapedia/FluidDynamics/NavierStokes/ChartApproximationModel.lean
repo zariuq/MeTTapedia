@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ApproximationInterface
 
 /-!
 # Concrete Chart/Truncation Model for the NS Grassroots Lane
@@ -9,6 +11,8 @@ second is a hidden chart statistic. The truncation drops the hidden component
 at stage `0` and is exact thereafter, so the approximation theorems can be used
 without any analytic overhead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
 
 /-!
 # Normalizing a dependent telescope without changing its obligations
@@ -10,6 +12,9 @@ the already normalized prefix. The result retains every declaration, with
 typed identity-variable substitutions in both directions. These inverse
 maps give a solution-preserving solver update for the entire equation store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,10 +62,10 @@ def Normalized.update {Γ : Context S.R} (result : Normalized (S := S) Γ.raw)
     · rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
       exact ((frames S.levels).equivalence Δ).refl _
 
-private theorem prefixFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
+theorem prefixFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
     (formed : CtxFormed S.R (.snoc Γ type)) : CtxFormed S.R Γ := by cases formed; assumption
 
-private theorem lastFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
+theorem lastFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
     (formed : CtxFormed S.R (.snoc Γ type)) : IsType S.R Γ type := by cases formed; assumption
 
 variable (root : ExecutableReduction.RootEvaluator S.R)

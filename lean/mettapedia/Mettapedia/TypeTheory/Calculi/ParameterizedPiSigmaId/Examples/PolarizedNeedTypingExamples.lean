@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedComputationExamples
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedComputationExamples
 
 /-!
 # Native-dependent higher-order source admission
@@ -17,6 +19,9 @@ another index's reflexivity cannot fill the selected fibre. Value/computation
 polarity and a native mathematical function versus a computation function
 remain separate even when they have closely related informal descriptions.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

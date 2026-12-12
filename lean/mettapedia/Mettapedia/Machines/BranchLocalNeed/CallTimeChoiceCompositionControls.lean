@@ -1,10 +1,14 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceComposition
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceComposition
 
 /-! # Executable controls for compositional call-time choice
 
 The countercontrols keep the observer explicit: result order, event order and
 stored code are visible. None of these may be erased by a bag-level equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
 
 /-!
 # Estimator-envelope curriculum example
@@ -8,6 +10,8 @@ This wrapper centralizes the certified selector story: selected deduction
 strength stays inside the credal envelope, and calibrated fixed-feature weights
 minimize finite squared loss.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.EstimatorEnvelopeCurriculum
 

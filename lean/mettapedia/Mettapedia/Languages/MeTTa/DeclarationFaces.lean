@@ -1,21 +1,23 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Syntax
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Termination
-import Mettapedia.Languages.MeTTa.DeclarationFaces.LexicographicDescent
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Sorting
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Admission
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Confluence
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Agreement
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Intensional
-import Mettapedia.Languages.MeTTa.DeclarationFaces.IntensionalOrthogonal
-import Mettapedia.Languages.MeTTa.DeclarationFaces.DataInVOmega
-import Mettapedia.Languages.MeTTa.DeclarationFaces.CollectionTypes
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Comprehension
-import Mettapedia.Languages.MeTTa.DeclarationFaces.TypedTransforms
-import Mettapedia.Languages.MeTTa.DeclarationFaces.GSLTPresentation
-import Mettapedia.Languages.MeTTa.DeclarationFaces.WeakOrthogonality
-import Mettapedia.Languages.MeTTa.DeclarationFaces.DeterministicLane
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Syntax
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Termination
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.LexicographicDescent
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Sorting
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Admission
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Confluence
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Agreement
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Intensional
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.IntensionalOrthogonal
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.DataInVOmega
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.CollectionTypes
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Comprehension
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.TypedTransforms
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.GSLTPresentation
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.WeakOrthogonality
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.DeterministicLane
 
 /-!
 # One declaration, three faces
@@ -32,3 +34,5 @@ declaration, under every evaluation strategy, relative to the declaration's scop
 comprehensions, typed transforms and the reading as a GSLT presentation extend the same
 declarations.
 -/
+
+@[expose] public section

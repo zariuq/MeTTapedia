@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
 
 /-!
 # Actual lexical key lookups and duplicate diagnostics
@@ -13,6 +15,9 @@ These are selected source-execution laws, not the recursive lexical validator,
 generated PeTTa, or a native admission theorem. The field selector below is
 proof metadata only and introduces no source or runtime representation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfLexicalKeyValidationSourceExecution
 
@@ -581,7 +586,7 @@ theorem diagnostic_premises_empty (field : Key) : (diagnosticLanguage field).rew
     (fun rule => rule.premises.isEmpty) = true := by
   cases field <;> simp [diagnostic_rules_exact, diagnosticObserved, observed]
 
-private def specimen (occurrence : Nat) : LexicalDeclaration :=
+def specimen (occurrence : Nat) : LexicalDeclaration :=
   { referenceName := "digit", className := "Digit", matcher := .points [48], ruleLabel := "digit-token",
     origin := { authority := "lexical-specimen", occurrence } }
 

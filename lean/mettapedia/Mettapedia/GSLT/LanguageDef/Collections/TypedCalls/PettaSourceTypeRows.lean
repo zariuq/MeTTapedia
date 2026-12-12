@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
-import Mettapedia.Languages.MeTTa.HE.Space
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+public import Mettapedia.Languages.MeTTa.HE.Space
 
 /-!
 # Typed-call rows read from the live PeTTa source world
@@ -10,6 +12,9 @@ precedence when present. The mathematical source profile is symbol-subject,
 plain finite type syntax, and saturated arrow calls. Unsupported annotations
 and codecs produce an unserved boundary, never apparent absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

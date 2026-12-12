@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
-import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
+module
+
+public import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
+public import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
 
 /-!
 # The chosen product comparison for a presheaf substitution
@@ -8,6 +10,8 @@ The canonical colax comparison along the actual map of element categories
 is the inverse of the selected presheaf product base-change isomorphism.
 Equality is earned by the full evaluation counit and its adjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

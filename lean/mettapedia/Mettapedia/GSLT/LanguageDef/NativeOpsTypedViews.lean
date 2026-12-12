@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
 
 /-!
 # Typed contents of borrowed native arrays
@@ -8,6 +10,9 @@ Word and nonnull-reference views instantiate the source/target correspondence
 with independent scalar decoders. A view establishes readable contents, not
 allocator ownership, object identity, or a guest judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -260,8 +265,8 @@ theorem wrong_element_has_no_contents {α : Type} (expected actual : NativeType)
       address.bind (fun base => sourceBlock decode memory base length.val)) = none
   rw [if_pos different]
 
-private def testBase : Address := ⟨7, 0, []⟩
-private def testMemory : SourceMemory :=
+def testBase : Address := ⟨7, 0, []⟩
+def testMemory : SourceMemory :=
   ⟨fun storage index =>
       if storage ≠ 7 then none else
       if index = 0 then some (.word 4) else

@@ -1,16 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInterface
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticSignature
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.MeTTaIL.CollectionLaws
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.LanguageSortInference
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionCarrierPolicy
+public import Mettapedia.GSLT.LanguageDef.PositiveInterface
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticSignature
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.MeTTaIL.CollectionLaws
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.LanguageSortInference
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
 
 /-!
 # Elaborating `.module` into `LanguageDef`
@@ -67,9 +70,9 @@ The rows denote what the core reading of a language reads them as (`represent`).
 `(Lam fn)` at a parameter `^body:[Term -> Term]` is `(Lam ^.fn)`, `fn` a metavariable of sort `Term` under the
 slot's binder, and an application `(subst fn arg)` of it applies `^.fn` (`CoreReduction.etaLongLanguage`). A
 binder's name used in its body is the binder, its de Bruijn index: in `(PiNu ^x0.(PiOut x0 z))` the first argument
-of `PiOut` is `#0`, and `z` is the only metavariable (`CoreReduction.bindNamesLanguage`). Scoping is lexical, as the
-module grammar's reader reads it (`LbnfDecode.pattern`): the innermost binder of a name binds it, and a metavariable
-declared with the name of an enclosing binder is shadowed in the binder's body, its declaration kept. An application
+of `PiOut` is `#0`, and `z` is the only metavariable (`CoreReduction.bindNamesLanguage`). Both module readers
+retain the names until this lexical read. The innermost binder of a name binds it. A metavariable declared with
+the name of an enclosing binder is shadowed in the binder's body and keeps its declaration. An application
 of an abstraction, `(subst ^x.p (NQuote q))`, is the substitution it denotes, `[(NQuote q)/#0]p`, and a chain
 `(subst (subst ^X.^d.P Q) D)` is nested substitutions (`CoreReduction.explicitSubstLanguage`). A collection
 literal is read at the kind of the position it fills: `{(A), (B)}` at a parameter `nodes:HashSet(Node)` is the
@@ -101,6 +104,9 @@ Facts:
   are the binders, its applications are explicit substitutions, its literals are at the kinds of their positions, and
   its rows carry their cores' declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -546,13 +552,6 @@ def binaryFoldReady (value : Value) (op : String) : Bool :=
     units.any fun other => candidate.1 == other.1 && candidate.2 != other.2 ||
       holdsOf value statesCommutative op
 
-/-- The parameter carrier, independently of whether its constructor label
-is retained in the target representation. -/
-def collectionParameterKind (rule : GrammarRule) : Option CollType :=
-  match rule.params with
-  | [.simple _ (.collection kind _)] => some kind
-  | _ => none
-
 /-- **A replacement re-spells an operation; it never adds laws.** A binary operation becomes a bag
 constructor only when it commutes, and a set constructor only when it is also idempotent, because
 those collections quotient out exactly that. -/
@@ -880,16 +879,6 @@ def statedAlgebra (equations : List Equation) (rule : GrammarRule) : Option (Col
         (unordered && eitherWay (statesCommuting rule.label) row))
   return (⟨true, unit?⟩, replaced)
 
-/-- The normalizer selects collection laws by kind only when the language
-has one constructor of that kind. Extraction must use the same boundary:
-otherwise deleting a source equation would leave no law implementing it. -/
-def uniqueCollectionKind (language : LanguageDef) (rule : GrammarRule) : Bool :=
-  match Mettapedia.OSLF.MeTTaIL.CollectionLaws.bareKind rule with
-  | none => false
-  | some kind =>
-      (language.terms.filter fun other =>
-        Mettapedia.OSLF.MeTTaIL.CollectionLaws.bareKind other == some kind).length == 1
-
 /-- An inferred collection algebra requires a binary replacement origin,
 a unit for the empty fold, and one constructor of its kind. Other source
 equations remain explicit. Existing algebra declarations are retained. -/
@@ -921,39 +910,6 @@ def flattenRaw (name : String) (value : Value) : LanguageDef where
     | .equation row => some row | _ => none
   rewrites := value.entries.filterMap fun item => match item.body with
     | .rewrite row => some row | _ => none
-
-/-- New representation protection applies to pending extraction from an
-actual binary source origin. Existing algebra metadata retains its current
-representation until a representation-aware law certificate is supplied. -/
-def collectionAlgebraCandidate (rule : GrammarRule) (binaryLabels : List String) : Bool :=
-  binaryLabels.contains rule.label && rule.algebra?.isNone
-
-/-- A collection kind used in another constructor parameter also has a data
-role. The recursive type traversal includes nested collections and binder
-and arrow slots, independently of the other constructor's arity. -/
-def otherCollectionParameter (language : LanguageDef) (rule : GrammarRule)
-    (kind : CollType) : Bool :=
-  language.terms.any fun other =>
-    other.label != rule.label &&
-      other.params.any (fun parameter => parameter.typeExpr.mentionsCollection kind)
-
-/-- Sharing a carrier does not identify declared operations or turn data
-collections into algebra occurrences. Retain a pending binary algebra's label when another constructor exposes that
-carrier as data. Existing declared profiles retain the prior shared-operation
-protection. The equations of pending extraction remain
-available to the ordinary equation machinery. This finite guard does not
-certify reflection for arbitrary root values or free-variable types. -/
-def retainSharedCollectionLabels (language : LanguageDef) (binaryLabels : List String := []) : LanguageDef :=
-  { language with terms := language.terms.map fun rule =>
-      match collectionParameterKind rule with
-      | none => rule
-      | some kind =>
-          if language.terms.any (fun other =>
-              other.label != rule.label && collectionParameterKind other == some kind) ||
-              (collectionAlgebraCandidate rule binaryLabels &&
-                otherCollectionParameter language rule kind) then
-            { rule with collectionRepresentation := .wrapped }
-          else rule }
 
 /-- The replaced binary origins represented by collection declarations. -/
 def binaryCollectionLabels (value : Value) : List String :=

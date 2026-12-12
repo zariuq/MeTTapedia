@@ -1,4 +1,6 @@
-import Mettapedia.Logic.DerivationGraph.BorrowedCursor
+module
+
+public import Mettapedia.Logic.DerivationGraph.BorrowedCursor
 
 /-!
 # Source-indexed retained cursors
@@ -14,6 +16,8 @@ capability security or lifetime safety. Those are implementation obligations.
 -/
 
 set_option autoImplicit false
+
+public section
 
 namespace Mettapedia.Logic.DerivationGraph
 
@@ -71,7 +75,7 @@ theorem root_judgment {interface : RuleWitness.{u, v} rules}
     (source : NodeId) :
     (cursor.root source).map CheckedJudgment.judgment = rootAt cursor.state source := by
   unfold root
-  split <;> simp_all [CheckedJudgment.ofDerivation]
+  split <;> simp_all [CheckedJudgment.judgment_ofDerivation]
 
 /-- A stored prefix is genuine graph evidence in the same rule system. -/
 theorem root_has_certificate {interface : RuleWitness.{u, v} rules}
@@ -111,7 +115,8 @@ theorem transport_state {interface : RuleWitness.{u, v} rules}
     {left right : Store J interface.W Origin} (cursor : CheckedCursor interface left)
     (reads : ∀ source index, (source, index) ∈ cursor.state.checked →
       left.read source = right.read source) :
-    (cursor.transport reads).state = atRevision right.revision cursor.state := rfl
+    (cursor.transport reads).state = atRevision right.revision cursor.state := by
+  rfl
 
 /-- Executable validation reads only the retained prefix's actual source
 addresses. It does not call the generic rule-instance checker or scan unrelated
@@ -155,3 +160,5 @@ theorem revalidate_isSome_iff {interface : RuleWitness.{u, v} rules}
 end CheckedCursor
 end BorrowedCursor
 end Mettapedia.Logic.DerivationGraph
+
+end

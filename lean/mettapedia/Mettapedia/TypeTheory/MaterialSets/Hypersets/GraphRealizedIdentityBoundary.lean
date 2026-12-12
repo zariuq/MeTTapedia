@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
 
 /-!
 # Matching evidence and material equality
@@ -18,6 +20,8 @@ that receipt action from material equality exists.
 These are properties of matching realizers. They do not identify that
 relation with a native identity type or assert unrestricted dependent J.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

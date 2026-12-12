@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.HenkinDependentFamilyInterpretation
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+module
+
+public import Mettapedia.Logic.HOL.Embedding.HenkinDependentFamilyInterpretation
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
 
 /-!
 # HOL predicates and proofs as dependent families and sections
@@ -22,6 +24,8 @@ HOL proof was supplied; the original `ProofSyntax` remains a separate object.
 No full-domain, choice, HOTG universe, or native equality-reflection claim is
 implicit in this interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

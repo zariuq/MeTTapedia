@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Scope.ConversionPotentials
+module
+
+public import Mettapedia.GSLT.Scope.ConversionPotentials
 
 /-!
 # Monoidal common measures need admitted multiplication of exchanges
@@ -9,6 +11,8 @@ monoid unit then proves that the normalized common measure is a monoid
 homomorphism. The edge action is explicit; compatibility of numeric rates
 without the required edges cannot supply this conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDrain
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoffCaptureFrame
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDrain
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoffCaptureFrame
 
 /-!
 # Physical key separation at the compressed assertion bridge
@@ -9,6 +11,9 @@ distinct from every predecessor scheduler shell, every dynamic runtime row,
 and the dormant assertion rejoin.  All comparisons use opaque row shapes;
 the executable bodies are never normalized by downstream proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

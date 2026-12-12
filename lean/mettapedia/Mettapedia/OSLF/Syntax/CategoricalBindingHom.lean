@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingKripke
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingKripke
 
 /-!
 # Maps of models, and interpretation transported along isomorphisms
@@ -12,6 +14,8 @@ transport commutes with variables, operators and metavariable application.
 Hence the interpretation of every term in one model is the transport of its
 interpretation in the other, by the uniqueness of the interpretation fold.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.CousineauDowekMorphism
+module
+
+public import Mettapedia.GSLT.Dedukti.CousineauDowekMorphism
 
 /-!
 # Conservativity of the embedding, and where exhausting stops
@@ -34,6 +36,8 @@ Not proved here: `ExhaustsCanonical` for any system, and `Conservative` for
 any system.  They are named statements, used as hypotheses and conclusions of
 the three implications above.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

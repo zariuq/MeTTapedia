@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSteps
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Spines
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSteps
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Spines
+import all Init.Prelude
 
 /-!
 # The numbers, the sets and arithmetic in the transport value model
@@ -22,6 +25,9 @@ normalizing term.
 * The iterated power set returns sets; its applications to realizers are
   strongly normalizing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

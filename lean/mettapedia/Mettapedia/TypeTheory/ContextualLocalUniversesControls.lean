@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
-import Mathlib.Data.Fintype.Card
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Data.Fin.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.TypeTheory.ContextualLocalUniversesDecoding
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Local presentation and substitution controls
@@ -12,6 +14,8 @@ Decoding retains its supplied section and actual contextual pairing. A
 nonidentity substitution changes the name and the section readout. Erasing
 that name changes the fibre and loses the original contextual type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

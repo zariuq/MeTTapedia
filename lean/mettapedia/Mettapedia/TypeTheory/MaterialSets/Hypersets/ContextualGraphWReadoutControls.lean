@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphWReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphWReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyControls
 
 /-!
 # Varying labelled W trees and discriminating material controls
@@ -11,6 +13,9 @@ retains its actual children and is separated from a terminal tree even
 when their label bodies agree. Native folds can still inspect the labels
 that this material observer identifies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

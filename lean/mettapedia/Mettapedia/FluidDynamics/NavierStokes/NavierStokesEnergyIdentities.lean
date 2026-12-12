@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyInterfaces
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyInterfaces
 
 /-!
 # Navier-Stokes Energy: Identities
 
 Abstract energy-dissipation identity reductions and finite-energy guarded consequences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

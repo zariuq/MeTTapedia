@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.PositionedRewritePredicateTransport
-import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedPositionedModal
+module
+
+public import Mettapedia.GSLT.Core.PositionedRewritePredicateTransport
+public import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedPositionedModal
 
 /-!
 # Actual authored frames in the quantified extension
@@ -12,6 +14,9 @@ canonically with the mapped source product. Every independently supplied
 weak map out of the completion preserves the actual frame operator with
 this comparison and recovers every supplied event and future input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

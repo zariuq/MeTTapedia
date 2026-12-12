@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreConservativityControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibre
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreConservativityControls
 
 /-!
 # The fibre join in a concrete package: controls
@@ -20,6 +22,9 @@ Its result frame has a variable of dependent pair type (`pair_result_has_sigma`)
 telescope has (`translated_no_sigma`), so its result lies outside the fibre
 (`pair_result_not_translated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

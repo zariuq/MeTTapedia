@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
-import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSFinalBialgebra
+public import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
 
 /-!
 # CCS by structural operational rules, and its bialgebraic semantics
@@ -41,6 +43,9 @@ equality is outside the format. Bisimilarity is not preserved by it, so no
 GSOS law has its transitions (`FinalBialgebra.EqualityTestControl`, beside the
 other final-bialgebra controls).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

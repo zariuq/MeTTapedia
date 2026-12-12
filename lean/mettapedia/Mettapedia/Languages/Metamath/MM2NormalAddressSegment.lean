@@ -1,6 +1,14 @@
-import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
-import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+import all Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+public import Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+@[expose] public section
 
 /-!
 # Address-parametric normal assertion segments
@@ -265,3 +273,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+
+end

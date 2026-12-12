@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Hypercube.MarkovAfterPrefix
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.MarkovAfterPrefix
 
 /-! # Recurrence classes of canonical finite Markov trajectories
 
@@ -7,6 +9,8 @@ components. Almost every trajectory enters one of these components, stays
 there and visits each member infinitely often. Generalized Büchi acceptance
 on the observed Markov states is first passage to an accepting component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses

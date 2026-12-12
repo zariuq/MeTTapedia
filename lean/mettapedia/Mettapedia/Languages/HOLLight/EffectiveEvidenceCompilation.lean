@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.EffectiveEvidenceHosting
+module
+
+public import Mettapedia.Languages.HOLLight.EffectiveEvidenceHosting
 
 /-!
 # Executable finite evaluation evidence compiled to source proofs
@@ -13,6 +15,9 @@ The supplied bound limits this evaluation scheme's encountered values. The
 unary arithmetic proofs and explicit evaluation trees have their own sizes;
 no polynomial claim in the bit size of that bound is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.EffectiveEvidenceCompilation
@@ -32,11 +37,11 @@ open Nat.Partrec (Code)
 abbrev Proof (judgment : Judgment) :=
   OpenDerivation validatedCalculus [] judgment.pattern
 
-private theorem presentsUniversal : Presents validatedCalculus universalRules where
+theorem presentsUniversal : Presents validatedCalculus universalRules where
   package := inferenceRules_universal ▸ inferenceRules_package calculus_firstOrder
   rules_eq := rfl
 
-private theorem value_valid (value : Value) : argumentValidAt 0 value.pattern = true := by
+theorem value_valid (value : Value) : argumentValidAt 0 value.pattern = true := by
   cases value with
   | nat n => exact numeral_valid n
   | code c => exact code_valid c
@@ -145,7 +150,7 @@ inductive EvalWitness : Code → Nat → Nat → Type where
       EvalWitness (.rfind' f) (Nat.pair a (s + 1)) m →
       EvalWitness (.rfind' f) (Nat.pair a s) m
 
-private def reindexInput {code : Code} {input other output : Nat} (same : input = other)
+def reindexInput {code : Code} {input other output : Nat} (same : input = other)
     (witness : EvalWitness code input output) : EvalWitness code other output := same ▸ witness
 
 /-- Compute exactly the bounded evaluator while recording its successful evaluation tree. -/

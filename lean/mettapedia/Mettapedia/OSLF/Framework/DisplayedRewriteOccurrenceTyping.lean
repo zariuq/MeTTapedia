@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.DisplayedRewriteTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedRewriteTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
 
 /-!
 # Coherent fvar typing at displayed rewrite occurrences
@@ -10,6 +12,9 @@ record is accompanied by a `TypedAt` certificate tying its binder prefix to
 the actual selected path, rather than merely typing the focus in an arbitrary
 ambient context. The existing object-source restriction remains explicit.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.DisplayedRewriteTyping
 

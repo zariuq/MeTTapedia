@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativePayloadIPOSystem
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativePayloadIPOSystem
 
 /-!
 # Complete context substitution for encoded process-bearing labels
@@ -10,6 +12,8 @@ both the entire context readout and its action on arbitrary native values.
 No preservation of arbitrary payload bisimulation by context substitution
 is assumed or inferred from these categorical equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

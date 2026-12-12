@@ -15,8 +15,12 @@ English is morphologically simpler than Czech:
 - GF English Categories: gf-rgl/src/english/CatEng.gf
 - GF English Paradigms: gf-rgl/src/english/ParadigmsEng.gf
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Core
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.GF.HandCrafted.Core
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English
 
@@ -31,34 +35,44 @@ Morphological features as inductive types, directly ported from ResEng.gf.
 inductive Case where
   | Nom  -- Nominative (subject, default)
   | Gen  -- Genitive (possessive: cat's, men's)
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Case
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Case
 
 /-- NP case forms (4 distinct forms for pronouns: he/him/his/mine) -/
 inductive NPCase where
   | NCase (c : Case)  -- Nominative or genitive
   | NPAcc             -- Accusative (him, her, them)
   | NPNomPoss         -- Possessive pronoun standalone (mine, yours, theirs)
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.NPCase
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.NPCase
 
 /-- Grammatical gender (for pronouns and agreement) -/
 inductive Gender where
   | Neutr  -- Neuter (it)
   | Masc   -- Masculine (he)
   | Fem    -- Feminine (she)
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Gender
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Gender
 
 /-- Grammatical number -/
 inductive Number where
   | Sg  -- Singular
   | Pl  -- Plural
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Number
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Number
 
 /-- Grammatical person -/
 inductive Person where
   | P1  -- First person (I, we)
   | P2  -- Second person (you)
   | P3  -- Third person (he, she, it, they)
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Person
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Person
 
 /-- Agreement: 8 values (3 persons × 2 numbers, with gender for 3rd person).
     ResEng.gf: `Agr = AgP1 Number | AgP2 Number | AgP3Sg Gender | AgP3Pl` -/
@@ -67,7 +81,9 @@ inductive Agr where
   | AgP2 (n : Number)   -- you (sg) / you (pl)
   | AgP3Sg (g : Gender)  -- he / she / it
   | AgP3Pl               -- they
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Agr
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Agr
 
 /-- Extract number from agreement -/
 def Agr.number : Agr → Number
@@ -91,21 +107,27 @@ inductive VForm where
   | VPPart     -- Past participle: "walked", "gone"
   | VPresPart  -- Present participle: "walking", "going"
   | VPast      -- Past tense: "walked", "went"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.VForm
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.VForm
 
 /-- VV (control verb) forms: base + negation variants -/
 inductive VVForm where
   | VVF (v : VForm)  -- Standard verb form
   | VVPresNeg         -- Present negation
   | VVPastNeg         -- Past negation
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.VVForm
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.VVForm
 
 /-- Control verb type (what complement form it takes) -/
 inductive VVType where
   | VVAux       -- Bare infinitive: "can walk"
   | VVInf       -- To-infinitive: "want to walk"
   | VVPresPart  -- Gerund: "enjoy walking"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.VVType
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.VVType
 
 /-! ## Adjective Forms -/
 
@@ -114,13 +136,17 @@ inductive Degree where
   | Pos    -- Positive: "big"
   | Comp   -- Comparative: "bigger"
   | Super  -- Superlative: "biggest"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Degree
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Degree
 
 /-- Adjective form: degree × case (for nominalization) or adverb -/
 inductive AForm where
   | AAdj (d : Degree) (c : Case)  -- Adjectival: "big" (Nom), "big" (Gen)
   | AAdv                           -- Adverbial: "bigly" / "beautifully"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.AForm
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.AForm
 
 /-! ## Tense and Aspect -/
 
@@ -130,42 +156,56 @@ inductive Tense where
   | Past  -- Past
   | Fut   -- Future
   | Cond  -- Conditional
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Tense
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Tense
 
 /-- Anteriority (simple vs perfect) -/
 inductive Anteriority where
   | Simul  -- Simple: "walks", "walked"
   | Anter  -- Perfect: "has walked", "had walked"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Anteriority
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Anteriority
 
 /-- Polarity with contraction support -/
 inductive CPolarity where
   | CPos                      -- Positive: "walks"
   | CNeg (contracted : Bool)  -- Negative: "doesn't walk" vs "does not walk"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.CPolarity
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.CPolarity
 
 /-- Simple polarity (no contraction distinction) -/
 inductive Polarity where
   | Pos  -- Positive
   | Neg  -- Negative
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Polarity
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Polarity
 
 /-- Word order -/
 inductive Order where
   | ODir (hasSubj : Bool)  -- Declarative: "he walks" (true=has subject)
   | OQuest                 -- Question: "does he walk?"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.Order
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.Order
 
 /-- Question form -/
 inductive QForm where
   | QDir    -- Direct question: "Does he walk?"
   | QIndir  -- Indirect question: "whether he walks"
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.QForm
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.QForm
 
 /-- Imperative form -/
 inductive ImpForm where
   | ImpF (n : Number) (pol : Polarity)
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.ImpForm
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.ImpForm
 
 /-! ## Core Structures -/
 
@@ -193,7 +233,9 @@ structure EnglishAdj where
 structure EnglishParams where
   case : Case
   number : Number
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.English.EnglishParams
+deriving instance Inhabited for _root_.Mettapedia.Languages.GF.HandCrafted.English.EnglishParams
 
 namespace EnglishParams
 

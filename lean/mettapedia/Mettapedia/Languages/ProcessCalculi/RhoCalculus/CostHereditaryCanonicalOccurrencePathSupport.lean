@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportPathSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceSafe
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryTreeReflectiveSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportPathSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceSafe
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryTreeReflectiveSupport
 
 /-!
 # Path-indexed support preservation for hereditary rho frames
@@ -8,6 +10,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryTreeReflect
 This module applies binder-free path-indexed reflective substitution to the
 canonical target frame constructed by a rho Cost static node.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

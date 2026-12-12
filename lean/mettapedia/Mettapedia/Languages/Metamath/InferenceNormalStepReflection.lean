@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesForestAlgebra
-import Mettapedia.Languages.Metamath.InferenceProjectionLookupCompleteness
+module
+
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesForestAlgebra
+public import Mettapedia.Languages.Metamath.InferenceProjectionLookupCompleteness
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramModelReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramModelReadout
 
 /-!
 # Complete extension and restriction over program reduction theories
@@ -11,6 +13,9 @@ admission. Joint endpoint monicity then retains the complete reduction arrow.
 Both hom-set roundtrips identify maps only by compatible natural isomorphisms.
 The source and target keep all their actual categorical objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -38,7 +43,7 @@ variable (base : ProgramReductionTheory.Map source target.programTheory)
 variable (mapping : ConjunctiveProgramTheory.Map (freeObject source) target)
 variable (baseComparison : ProgramReductionTheoryIsoClasses.MapIso (restriction source target mapping) base)
 
-private def conjunctiveComparison : ConjunctiveClosedTheory.MapIso mapping.conjunctive
+def conjunctiveComparison : ConjunctiveClosedTheory.MapIso mapping.conjunctive
     (extension source target base).conjunctive :=
   RelativeClosedConjunctive.HomEquivalence.completeComparison source.closed target.conjunctive
     base.closed mapping.conjunctive baseComparison.comparison

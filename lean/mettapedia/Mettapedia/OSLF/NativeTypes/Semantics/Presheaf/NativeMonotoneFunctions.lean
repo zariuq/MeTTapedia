@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateNaming
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntax
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateNaming
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntax
 
 /-!
 # Actual native endomorphism values and predicate readout
@@ -9,6 +11,9 @@ application is the existing native application operation. Casts identify the
 constant codomain after supplying its argument. Complete predicate sections
 are equivalent to subobjects through the native proposition classifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

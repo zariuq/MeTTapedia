@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapMethods
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapMethods
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Typed applications of the native All universe maps
@@ -570,3 +575,5 @@ theorem motive_type_syntax_distinct : NativeVectorAllMapMethods.Motive.type ≠ 
 #print axioms native_bound_not_head_equal
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllTypedMaps
+
+end

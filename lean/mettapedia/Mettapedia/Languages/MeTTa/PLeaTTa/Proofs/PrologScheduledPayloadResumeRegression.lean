@@ -6,8 +6,13 @@ Purpose: Inhabit exact multi-frame scheduled-answer absorption with one live
   source-ordered p -> q -> r local-resolution carrier.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadResumeRegression
 

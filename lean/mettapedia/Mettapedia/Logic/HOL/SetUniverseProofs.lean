@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetFamilyUnionProofs
+module
+
+public import Mettapedia.Logic.HOL.SetFamilyUnionProofs
 
 /-!
 # Retained proofs from primitive universe closure
@@ -7,6 +9,9 @@ Transitivity, union, powerset and bounded replacement are explicit formulas.
 Subset and separation closure are derived from them and the ordinary set
 laws. No closure rule for a derived type former is an input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

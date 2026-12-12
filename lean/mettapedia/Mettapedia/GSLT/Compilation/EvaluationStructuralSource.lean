@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
-import Mettapedia.GSLT.Control.StrategyBlockMeaning
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
+public import Mettapedia.GSLT.Control.StrategyBlockMeaning
 
 /-! # Source coverage for module-local recursive values and both demand notations -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -26,17 +31,24 @@ theorem readValue_iff (l : LanguageDef) (v : String × List Bool) (row : Order) 
   rw [← value_iff]
   cases h : resolveValue l (v.1,v.2.length) <;> simp [bind,Except.bind,pure,Except.pure,eq_comm]
 
-def OrdersMean (l : LanguageDef) (key : String) (vs : ValuePatterns) : Directives → List Order → Prop
-  | .seq rs, os => List.Forall₂ (SeqRow l) rs os
-  | .focus rs, os => List.Forall₂ (fun head (o : Order) => o.head = head ∧ OrderedContexts l head (atHead head rs) o.positions)
-      (rs.map Prod.fst).eraseDups os
-
-  | .words finish rows, os => ∃ seqs,
-      Control.LocalStrategy.Projects l ⟨key,rows,if finish == .declaredValue then some vs else none⟩ seqs ∧
+/-- The orders a block's directives mean. A sequence or a focus layout reads its rows, and the
+orders of the declared values (`values`) are inherited by them; a word table is first expanded by
+its fallback word, then projected. -/
+def OrdersMean (l : LanguageDef) (key : String) (vs : ValuePatterns) (values : List Order) :
+    Directives → List Order → Prop
+  | .seq rs, os => ∃ written, List.Forall₂ (SeqRow l) rs written ∧ inheritValueOrders values written = os
+  | .focus rs, os => ∃ written,
+      List.Forall₂ (fun head (o : Order) => o.head = head ∧ OrderedContexts l head (atHead head rs) o.positions)
+        (rs.map Prod.fst).eraseDups written ∧ inheritValueOrders values written = os
+  | .words finish rows fallback, os => ∃ seqs,
+      Control.LocalStrategy.Projects l
+        ⟨key, Control.LocalStrategy.expandFallback l rows fallback, if finish == .declaredValue then some vs else none⟩
+        seqs ∧
       List.Forall₂ (SeqRow l) (seqs.filter fun row => !row.2.isEmpty) os
 
 def Reads (l : LanguageDef) (target : String) (b : StrategyBlock) (c : Code) :=
-  b.target = target ∧ List.Forall₂ (ValueRow l) b.patterns c.dataRows ∧ OrdersMean l b.label b.patterns b.directives c.orders
+  b.target = target ∧ List.Forall₂ (ValueRow l) b.patterns c.dataRows ∧
+    OrdersMean l b.label b.patterns c.dataRows b.directives c.orders
 
 theorem readCode_iff (l : LanguageDef) (target : String) (b : StrategyBlock) (code : Code) :
     readCode target l b = .ok code ↔ Reads l target b code := by
@@ -46,20 +58,21 @@ theorem readCode_iff (l : LanguageDef) (target : String) (b : StrategyBlock) (co
   · simp only [readCode,Reads,hit,← values,true_and]
     cases layout : b.directives with
     | seq rows =>
-      have orders := traversal_iff (namedOrder l) _ (namedOrder_iff l) rows os
+      have orders (written : List Order) := traversal_iff (namedOrder l) _ (namedOrder_iff l) rows written
       simp only [OrdersMean,←orders,resolveOrders]
       cases a : b.patterns.mapM (readValue l) <;> cases b : rows.mapM (namedOrder l) <;>
-        simp [bind,Except.bind,pure,Except.pure]
+        simp (config := {contextual := true}) [bind,Except.bind,pure,Except.pure,eq_comm]
     | focus rs =>
-      have orders := traversal_iff (fun head => focusOrder l head (atHead head rs)) _ (fun h => focusOrder_iff l h _)
-        (rs.map Prod.fst).eraseDups os
+      have orders (written : List Order) := traversal_iff (fun head => focusOrder l head (atHead head rs)) _
+        (fun h => focusOrder_iff l h _) (rs.map Prod.fst).eraseDups written
       simp only [OrdersMean,←orders,focusOrders]
       cases a : b.patterns.mapM (readValue l) <;>
         cases b : (rs.map Prod.fst).eraseDups.mapM (fun head => focusOrder l head (atHead head rs)) <;>
-        simp [bind,Except.bind,pure,Except.pure]
-    | words finish rows =>
+        simp (config := {contextual := true}) [bind,Except.bind,pure,Except.pure,eq_comm]
+    | words finish rows fallback =>
       simp only [OrdersMean,ite_true,← Control.LocalStrategy.projectRows_iff]
-      generalize Control.LocalStrategy.projectRows l ⟨b.label,rows,if finish == .declaredValue then some b.patterns else none⟩ = projection
+      generalize Control.LocalStrategy.projectRows l ⟨b.label, Control.LocalStrategy.expandFallback l rows fallback,
+        if finish == .declaredValue then some b.patterns else none⟩ = projection
       cases projection with
       | error err =>
         cases b.patterns.mapM (readValue l) <;> simp [bind,Except.bind]

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.IndexedQueryWitnesses
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedQueryWitnesses
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.GSLT.Compilation.IndexedFactFirings
 
 /-! # A reachable complete table of indexed outputs
 
@@ -8,6 +11,9 @@ There, every subsequent firing leaves its support fixed: made edge rows
 cannot become provider rows or machine seeds. This provides a concrete
 completed finite table from which the source order can be replayed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.IndexedQuerySaturation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern RewriteRule)
@@ -19,7 +25,11 @@ open RuleSyntax.Presentation.Schematic
 open Uniform.DemandTransformation (readRule readRule_fires readRule_fired bagSystem fire multiStep_trans)
 open RootRewritesOnTheStep (encode numeral)
 open IndexedFactFirings (edge bag emit)
-open private edge_absent seedTerm factTerm outTerm tupleTerm from Mettapedia.GSLT.Compilation.IndexedFactFirings
+open private edge_absent from Mettapedia.GSLT.Compilation.IndexedFactFirings
+open Mettapedia.GSLT.Compilation.IndexedFactFirings (tupleTerm)
+open Mettapedia.GSLT.Compilation.IndexedFactFirings (outTerm)
+open Mettapedia.GSLT.Compilation.IndexedFactFirings (factTerm)
+open Mettapedia.GSLT.Compilation.IndexedFactFirings (seedTerm)
 
 def wire (ordinal : Nat) (o : Expr) (x : List Nat × Pattern) : Expr :=
   edge ordinal (IndexedFactFirings.rowList (x.1.map numeral)) o (encode x.2)

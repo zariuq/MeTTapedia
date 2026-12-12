@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.FixedPointAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.FixedPointAnswers
 
 /-!
 # Narrowing a codomain: several codomains, one domain per equation
@@ -37,6 +39,8 @@ fragment, the rules here stop on it, and it has a principal answer through a new
 `cod X < cod W`, instantiation where every unknown fits. With level variables that comparison is a level constraint,
 which a store of level constraints may leave undecided (`CodomainNarrowingControls.level_question`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

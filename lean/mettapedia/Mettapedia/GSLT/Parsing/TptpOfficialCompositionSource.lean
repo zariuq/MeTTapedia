@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+public import Mathlib.Tactic
 
 /-!
 # Source-connected TPTP grammar composition
@@ -19,6 +21,9 @@ which perform the row partition and preserve the original document.  Regex
 and grammar-expression lowering remain payload transformations here; their
 individual constructors are not reimplemented as a second parser.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

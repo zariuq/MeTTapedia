@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
 
 /-!
 # P vs NP crux: positive advantage exposes residual side-information obstruction data

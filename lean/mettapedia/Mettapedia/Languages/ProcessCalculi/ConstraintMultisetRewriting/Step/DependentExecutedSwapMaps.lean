@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentIteratedBlockBraid
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentThreeEventCell
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentIteratedBlockBraid
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentThreeEventCell
 
 /-!
 # Adjacent exchange maps of complete native triple executions
@@ -9,6 +11,8 @@ its retained pullback legs determine the iterated-block exchange. The last
 exchange is a pair diamond beneath an actual first firing. Both statements
 refer to the endpoint interpreter of the witnessed execution cells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

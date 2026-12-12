@@ -1,7 +1,13 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.BinaryLikelihoodEnvelope
-import Lean.Data.Json.FromToJson
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.BinaryLikelihoodEnvelope
+public import Lean.Data.Json.FromToJson
+public import Lean.Data.Json.Parser
 
 /-! # Replay metered binary likelihood paths -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,20 +34,20 @@ structure Packet where
   budget : Nat
   deriving FromJson
 
-private def probability (raw : Ratio) : Except String UnitProbability := do
+def probability (raw : Ratio) : Except String UnitProbability := do
   if raw.2 = 0 then throw "Expected a positive denominator"
   let some p := UnitProbability.checked (raw.1 / (raw.2 : ℚ)) | throw "Expected a probability in [0, 1]"
   pure p
 
-private def link (raw : Ratio × Ratio) : Except String Kernel := do
+def link (raw : Ratio × Ratio) : Except String Kernel := do
   let no ← probability raw.1
   let yes ← probability raw.2
   pure (fun b => if b then yes else no)
 
-private def indicator (reading state : Bool) : UnitProbability :=
+def indicator (reading state : Bool) : UnitProbability :=
   if reading = state then ⟨1, zero_le_one, le_rfl⟩ else ⟨0, le_rfl, zero_le_one⟩
 
-private def query (input : Query) : Except String (Option (ℚ × ℚ)) := do
+def query (input : Query) : Except String (Option (ℚ × ℚ)) := do
   let prior ← probability input.prior
   let paths ← input.reports.mapM fun report => do
     let links ← report.links.mapM link
@@ -49,7 +55,7 @@ private def query (input : Query) : Except String (Option (ℚ × ℚ)) := do
     pure ((⟨indicator report.value, links⟩ : Path), report.processed)
   pure (pathReadout prior paths)
 
-private def evaluate (packet : Packet) : Except String Json := do
+def evaluate (packet : Packet) : Except String Json := do
   let work := (packet.queries.map (fun item => (item.reports.map Reading.processed).sum)).sum
   if packet.budget < work then throw "The plan exceeds the work budget"
   let answers ← packet.queries.mapM query

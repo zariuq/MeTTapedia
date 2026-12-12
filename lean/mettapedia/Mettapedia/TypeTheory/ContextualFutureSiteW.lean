@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
 
 /-!
 # Constructed contextual W transport on covariant successor sites
@@ -15,6 +17,9 @@ this module to complete future cones keeps an arbitrary wider external
 parameter outside the local tree carrier. It does not replace contextual
 W by pointwise well-founded trees or infer a model universe enclosure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import MeTTailCore.MeTTaSyntax.Spec
+module
+
+public import MeTTailCore.MeTTaSyntax.Spec
 
 /-!
 # HE Syntax Authority
@@ -35,6 +37,8 @@ This module also makes the tokenizer boundary explicit:
 - that tokenizer step is part of HE syntax/semantics authority, but it is
   intentionally modeled as host-parameterized rather than hard-coded
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -226,7 +230,7 @@ def heSyntaxAuthorityProfile : HESyntaxAuthorityProfile :=
       , "Parser implementations should conform to this Lean syntax authority, not define it."
       ] }
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl
     (fun acc c =>
       acc ++
@@ -239,24 +243,24 @@ private def jsonEscape (s : String) : String :=
       | _ => String.singleton c)
     ""
 
-private def jsonStr (s : String) : String :=
+def jsonStr (s : String) : String :=
   "\"" ++ jsonEscape s ++ "\""
 
-private def jsonNat (n : Nat) : String :=
+def jsonNat (n : Nat) : String :=
   toString n
 
-private def jsonBool (b : Bool) : String :=
+def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
 
-private def jsonArr (xs : List String) : String :=
+def jsonArr (xs : List String) : String :=
   "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
 
-private def renderAuthorityLayer : HESyntaxAuthorityLayer → String
+def renderAuthorityLayer : HESyntaxAuthorityLayer → String
   | .compatibilitySyntax => "compatibility_syntax"
   | .canonicalSyntax => "canonical_syntax"
   | .hostParameterizedTokenizer => "host_parameterized_tokenizer"
 
-private def renderTokenizerAuthority (t : HETokenizerAuthority) : String :=
+def renderTokenizerAuthority (t : HETokenizerAuthority) : String :=
   "{"
     ++ "\"schema_version\":" ++ jsonNat t.schemaVersion ++ ","
     ++ "\"dialect\":" ++ jsonStr t.dialect ++ ","
@@ -292,8 +296,8 @@ def HESyntaxAuthorityProfile.renderJson (p : HESyntaxAuthorityProfile) : String 
     ++ "\"notes\":" ++ jsonArr p.notes
   ++ "}"
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
+def fnv64Offset : UInt64 := 14695981039346656037
+def fnv64Prime : UInt64 := 1099511628211
 
 def checksumText (text : String) : UInt64 :=
   text.toList.foldl
@@ -306,14 +310,14 @@ def HESyntaxAuthorityProfile.checksum (p : HESyntaxAuthorityProfile) : UInt64 :=
 def HESyntaxAuthorityProfile.checksumString (p : HESyntaxAuthorityProfile) : String :=
   toString p.checksum
 
-private def writeSyntaxArtifact
+def writeSyntaxArtifact
     (outDir : System.FilePath) (stem : String) (spec : SyntaxSpec) : IO Unit := do
   let jsonPath := outDir / s!"{stem}.syntax_spec.json"
   let checksumPath := outDir / s!"{stem}.syntax_spec.checksum"
   IO.FS.writeFile jsonPath (spec.renderJson ++ "\n")
   IO.FS.writeFile checksumPath (spec.checksumString ++ "\n")
 
-private def writeGrammarArtifact
+def writeGrammarArtifact
     (outDir : System.FilePath) (stem : String) (spec : GrammarSpec) : IO Unit := do
   let jsonPath := outDir / s!"{stem}.grammar_spec.json"
   let checksumPath := outDir / s!"{stem}.grammar_spec.checksum"
@@ -334,7 +338,7 @@ def exportHeSyntaxAuthority (outDir : System.FilePath) : IO UInt32 := do
   IO.println s!"exported he syntax authority artifacts to {outDir}"
   pure 0
 
-private def checkArtifactText (path : System.FilePath) (expected : String) :
+def checkArtifactText (path : System.FilePath) (expected : String) :
     IO Bool := do
   let text ← IO.FS.readFile path
   pure (text.trimAscii.toString = expected.trimAscii.toString)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaObjectAccess
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.C11.CestaObjectAccess
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Retained execution of sorted identifier access requests
@@ -17,6 +19,9 @@ source lifetime changes still require the C source machine. Receipts are
 observations of semantic memory operations; they confer no host publication
 authority or permission to copy externally owned resources.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

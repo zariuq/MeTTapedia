@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
 
 /-!
 # Resumable scoped matcher tasks
@@ -7,6 +9,8 @@ A tick inspects one structural task or one residual collection choice. It
 never invokes the recursive matcher. Assignment flow, exact schema paths and
 residual bag positions are retained through every suspension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

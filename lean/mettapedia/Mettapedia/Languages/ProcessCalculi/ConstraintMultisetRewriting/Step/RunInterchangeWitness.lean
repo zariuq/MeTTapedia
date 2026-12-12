@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSimilarityWitness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Rearrangements
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunSimilarityWitness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Rearrangements
 
 /-!
 # Witnessed canonical interchanges of actual runs
@@ -11,6 +13,8 @@ The event map exchanges exactly the two positions at which the generator
 acts. Its domain is the complete source run, so repeated labels remain
 distinct occurrences of events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

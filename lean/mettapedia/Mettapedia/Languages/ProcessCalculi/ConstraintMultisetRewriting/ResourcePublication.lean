@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
 
 /-!
 # Preparing and publishing complete physical-region resource replacements
@@ -15,6 +17,8 @@ The sequential installation model assumes other writes are excluded while
 the prepared replacements are published; it proves no native synchronization
 or ownership implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

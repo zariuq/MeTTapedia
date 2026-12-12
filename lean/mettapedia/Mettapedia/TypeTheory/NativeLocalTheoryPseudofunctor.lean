@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.NativeLocalTheoryTransformation
-import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryPseudofunctor
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTheoryTransformation
+public import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryPseudofunctor
 
 /-!
 # The contextual theory action on native family presentations
@@ -13,6 +15,9 @@ The resulting action is a pseudofunctor on the one-cell and two-cell opposite
 of small categories. Logical constructor comparisons remain the separately
 proved native sum isomorphisms and qualified colax product maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

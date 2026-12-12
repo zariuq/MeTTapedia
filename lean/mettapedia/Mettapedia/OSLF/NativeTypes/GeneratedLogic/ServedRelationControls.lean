@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelations
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelations
 
 /-!
 # Controls: a rule that queries a served relation
@@ -11,6 +13,9 @@ answering a request `double(n, y)` with `double(n, 2n)`.
 - With the relation not registered as dynamic, the service is not consulted and the rule does not fire
   (`unregistered_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

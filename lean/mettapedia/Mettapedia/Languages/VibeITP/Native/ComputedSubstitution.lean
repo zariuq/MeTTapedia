@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
-import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
-import Mettapedia.Languages.VibeITP.Native.TermShapeCheck
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
+public import Mettapedia.Languages.VibeITP.Native.TermShapeCheck
 
 /-!
 # Direct shifting and substitution in Vibe certificates
@@ -11,6 +13,9 @@ existing presented rules. Both finite replay and direct computation therefore
 authorize the same results on structurally admitted inputs. This module does
 not assert that a MeTTa or C implementation has already been generated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

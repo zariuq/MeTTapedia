@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
 
 /-!
 # All literal nodes of contextual graph values
@@ -8,6 +10,9 @@ actual root. Reindexing transports a node through its graph and the stated
 value equation. Rerooting is natural, and graph edges are preserved under
 the same action. These data support families with attached material bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

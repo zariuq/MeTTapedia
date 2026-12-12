@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationRuntime
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Conservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationRuntime
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Conservation
 
 /-!
 # Physical resource conservation through executable Cost paths
@@ -9,6 +11,9 @@ Physical cells and stored signing atoms therefore account for concrete paths,
 including every intermediate normalization. The receipt remains a readout of
 the same exact spend; its numerical interpretation never supplies authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Shifts
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Shifts
 
 /-!
 # Shared terms: a store of nodes with shifts on edges
@@ -29,6 +32,8 @@ Then **two canonical references stand for the same tree exactly when they are eq
 with one shift".
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms
@@ -40,14 +45,16 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 structure Ref where
   shift : ℕ
   id : ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Ref
 
 /-- A stored node: the variable with index `0`, or a head with its fields, each a binder count
 and a child reference. -/
 inductive Node (Head : Type) where
   | var
   | node (head : Head) (fields : List (ℕ × Ref))
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Node
 
 /-- A store: the nodes made so far, in order; a node's id is its position. -/
 abbrev Store (Head : Type) := List (Node Head)

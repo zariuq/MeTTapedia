@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Construction
-import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
-import Mettapedia.OSLF.Framework.LambdaInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Construction
+public import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+public import Mettapedia.OSLF.Framework.LambdaInstance
 
 /-!
 # Lambda calculus as a continued-interactive GSLT
@@ -11,6 +13,9 @@ beta reduction the abstraction is a constructor-headed program operand, while
 the argument is the direct environment operand selected from application.
 No synthetic environment constructor is introduced.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
 

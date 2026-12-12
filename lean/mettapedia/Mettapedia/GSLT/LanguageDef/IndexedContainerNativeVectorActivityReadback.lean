@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
-import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
+public import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
+
+@[expose] public section
 
 /-!
 # Exact guarded activity reading of the original mixed source
@@ -74,3 +78,5 @@ theorem toActivity_free (payload : Term Const Γ (E ⇒ .prop))
 #print axioms fromActivity
 #print axioms toActivity
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActivityReadback
+
+end

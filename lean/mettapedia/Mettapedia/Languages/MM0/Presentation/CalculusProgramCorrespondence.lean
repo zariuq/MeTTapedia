@@ -1,4 +1,27 @@
-import Mettapedia.Languages.MM0.Presentation.CalculusProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.CalculusProgram
+
+import all Init.Prelude
+import all Init.Data.UInt.Basic
+import all Init.Data.List.Basic
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.ByteArray.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MM0.Presentation.CalculusProgram
+public meta import Mettapedia.Languages.MM0.Presentation.CalculusProgram
+@[expose] public section
 
 /-!
 # What the checker of the MM0 calculus computes
@@ -14,6 +37,7 @@ the leaf names.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 800000
 set_option maxRecDepth 4096
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalCalculus
@@ -1025,3 +1049,5 @@ theorem certificates_compute : ∀ children : List (CompactProof (family T).Leaf
 end
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalCalculus
+
+end

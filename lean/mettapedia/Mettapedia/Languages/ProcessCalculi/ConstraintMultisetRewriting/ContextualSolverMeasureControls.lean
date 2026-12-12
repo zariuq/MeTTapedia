@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidWeightControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfActiveControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidWeightControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfActiveControls
 
 /-!
 # The three-coordinate order applies to actual normalization and pruning
@@ -10,6 +12,8 @@ The explicit binder model of same-hole pruning leaves image size fixed and
 lowers parameter cost. A larger primary coordinate cannot be compensated by
 smaller later coordinates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

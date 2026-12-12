@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRootPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRootPreservation
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # The shapes of the object package's rewrite schemas

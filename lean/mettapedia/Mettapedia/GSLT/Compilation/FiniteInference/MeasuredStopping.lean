@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Quantum
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteStopping
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Quantum
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteStopping
+
+@[expose] public section
 
 /-! # First detection with repeated basis measurements
 
@@ -111,3 +115,5 @@ theorem two_rotations :
     Complex.mul_im, Complex.div_re, Complex.div_im]
 
 end Mettapedia.GSLT.Compilation.FiniteInference.MeasuredStopping
+
+end

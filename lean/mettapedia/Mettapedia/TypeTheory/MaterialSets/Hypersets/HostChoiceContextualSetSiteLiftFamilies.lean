@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteLift
-import Mettapedia.TypeTheory.WiderPresheafSignatureEquivalence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftCoherence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteLift
+public import Mettapedia.TypeTheory.WiderPresheafSignatureEquivalence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
 
 /-!
 # Actual argument-dependent member families across a model lift
@@ -16,6 +18,9 @@ Both actual member signatures retain material values through their decoders.
 The inverse member recovery and the actual set models explicitly inherit
 external host Choice. No assertion that all upper bodies descend is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DisplayedLanguage
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedLanguage
 
 /-!
 # Occurrence-preserving displayed languages
@@ -14,6 +16,9 @@ authored site lists and proves that every selected target occurrence is the
 transported source occurrence.  Forgetting the chosen positions yields the
 coverage category from `DisplayedLanguage`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

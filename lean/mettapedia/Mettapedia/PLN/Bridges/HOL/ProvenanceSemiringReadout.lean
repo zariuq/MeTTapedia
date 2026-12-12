@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.PLN.WorldModel.WMReadout
-import Provenance.Semirings.Bool
-import Provenance.Semirings.Nat
+module
+
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.PLN.WorldModel.WMReadout
+public import Provenance.Semirings.Bool
+public import Provenance.Semirings.Nat
 
 /-!
 # Provenance-semiring readout for HOL derivation trees
@@ -23,6 +25,8 @@ WM-2.5 adds three aggregation views over all trees of a formula:
 
 These are kept as separate views because they need different order structure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

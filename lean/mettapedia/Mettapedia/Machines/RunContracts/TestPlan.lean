@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Test plans checked by occurrence identity
@@ -23,6 +25,8 @@ Finite sets here specify identity lookup, not a native data structure or cost
 claim. The module does not assert that arbitrary effectful tests commute, only
 that checking already resolved verdicts is independent of arrival order.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.RunContracts.TestPlan
 

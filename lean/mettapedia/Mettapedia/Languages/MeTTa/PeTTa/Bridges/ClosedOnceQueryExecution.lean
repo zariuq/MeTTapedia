@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQuerySource
 
 /-!
 # Closed tagged queries from actual once syntax
@@ -8,6 +10,9 @@ prepared primitive invocation. Its pattern is a closed formula/state pair.
 The shared world and identity allocator are explicit parameters. Native
 open-fact admission and the full temporal-logic driver remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

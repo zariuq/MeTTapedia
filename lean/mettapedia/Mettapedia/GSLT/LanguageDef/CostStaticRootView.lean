@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
 
 /-!
 # Cast-stable views of static Cost roots
@@ -10,6 +12,9 @@ below packages the original node and children together with explicit index
 equalities and one reconstruction equation.  Clients can reason about the
 static data without unfolding casts in a compiled tree.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

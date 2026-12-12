@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Maude.BagCardinality
+module
+
+public import Mettapedia.Languages.Maude.BagCardinality
 
 /-! Cardinality is unchanged by the source bag's ACU presentation. The
 proof first uses the actual carrier's flattening law and then its authored
 cardinality equations; it does not invoke the native normalizer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

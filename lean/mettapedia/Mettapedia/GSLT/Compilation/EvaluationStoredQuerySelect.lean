@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryRows
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryRows
 
 /-! # Ordered selection of live positive-relation witnesses -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

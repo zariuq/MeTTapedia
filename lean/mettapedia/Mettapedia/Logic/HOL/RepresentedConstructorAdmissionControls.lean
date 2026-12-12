@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.RepresentedConstructorAdmission
-import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
+module
+
+public import Mettapedia.Logic.HOL.RepresentedConstructorAdmission
+public import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
 
 /-!
 # Recovery-domain controls for represented constructor uniqueness
@@ -9,6 +11,9 @@ raising. Finite packed payloads enter it through actual field recovery.
 This tests the general theorem without claiming that an arbitrary source
 predicate supplies the required recovery evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

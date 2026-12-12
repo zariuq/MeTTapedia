@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Checked composition through virtual views of finite traces
@@ -17,6 +20,8 @@ stated pure predicates. It does not license fusion of arbitrary effectful
 validators or claim a performance improvement.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.TraceViews
@@ -26,7 +31,8 @@ abbrev Edge := Nat × Nat
 structure Stage where
   shift : Nat
   forbidden : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.TraceViews.Stage
 
 abbrev Verdict := Except (Nat × Nat) (List Edge)
 

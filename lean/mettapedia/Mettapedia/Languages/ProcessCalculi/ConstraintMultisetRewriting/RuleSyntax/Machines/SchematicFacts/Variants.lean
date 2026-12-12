@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Shared
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Shared
+import Mathlib.Data.List.GetD
 
 /-!
 # Schematic facts and the rule variants that read them
@@ -40,6 +43,9 @@ instantiation of the rule and one of each fact read (`combine`, `combine_comp_ow
 * `rankAt R i`: the number of facts read before position `i`; `walk` computes lists indexed by it, and
   `ofFn_eq_walk` turns the step's position-indexed lists into it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

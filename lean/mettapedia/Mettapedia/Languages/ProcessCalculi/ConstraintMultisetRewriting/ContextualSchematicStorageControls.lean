@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
 
 /-!
 # Two readers of one ordinary stored rule
@@ -12,6 +14,8 @@ the caller's shared variables extends to both reads.
 The operators below are the literal constructors of this example; the
 storage and per-use interpretation come from the generic owners.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

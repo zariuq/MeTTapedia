@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.WeightedResponseTypes
+module
+
+public import Mettapedia.GSLT.Causality.WeightedResponseTypes
 
 /-!
 # Probabilities of necessity and sufficiency: abduction and the Tian–Pearl combined bounds
@@ -45,6 +47,8 @@ when nobody intervenes and the outcome under each treatment.
 * **Controls**: `selfSelection_control`, `confounding_control`, and
   `rungTwo_does_not_identify`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

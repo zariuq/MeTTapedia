@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Reflection
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Reflection
 
 /-!
 # The facts of the interpretation at every level
@@ -22,6 +24,8 @@ the facts hold at every level, by induction over the level order
 (`InterpAt.facts`). The universe relation at a level is a partial equivalence
 and grows with the level (`universePack_per`, `universePack_mono`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

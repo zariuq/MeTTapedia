@@ -64,7 +64,7 @@ def sail_mask_signed (len : Nat) (v : (BitVec k_v)) : (BitVec len) :=
 
 /-- Type quantifiers: n : Int, m : Int, i : Int, n ≤ m -/
 def check_range (n : Int) (m : Int) (i : Int) : SailM Int := do
-  assert ((n ≤b i) && (i ≤b m)) "prelude.sail:171.23-171.24"
+  X86Registers.assert ((n ≤b i) && (i ≤b m)) "prelude.sail:171.23-171.24"
   (pure i)
 
 /-- Type quantifiers: x : Int, n : Nat, n ≥ 0 -/
@@ -79,12 +79,12 @@ def isEven (x : Int) : Bool :=
 
 /-- Type quantifiers: x : Int, bits : Int -/
 def unsigned_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
-  assert (bits ≥b 0) "prelude.sail:212.17-212.18"
+  X86Registers.assert (bits ≥b 0) "prelude.sail:212.17-212.18"
   (pure ((0 ≤b x) && (x <b (2 ^i bits))))
 
 /-- Type quantifiers: x : Int, bits : Int -/
 def signed_byte_p_int (bits : Int) (x : Int) : SailM Bool := do
-  assert (bits ≥b 0) "prelude.sail:226.17-226.18"
+  X86Registers.assert (bits ≥b 0) "prelude.sail:226.17-226.18"
   (pure (((Neg.neg (2 ^i (bits -i 1))) ≤b x) && (x <b (2 ^i (bits -i 1)))))
 
 /-- Type quantifiers: i : Int, size : Int -/
@@ -99,7 +99,7 @@ def loghead_bits (size : Nat) (x : (BitVec k_m)) : (BitVec size) :=
 
 /-- Type quantifiers: j : Int, i : Int -/
 def logbitp_int (i : Int) (j : Int) : SailM Bool := do
-  assert (i ≥b 0) "prelude.sail:289.14-289.15"
+  X86Registers.assert (i ≥b 0) "prelude.sail:289.14-289.15"
   (pure (bits_to_bool (get_slice_int 1 j i)))
 
 /-- Type quantifiers: k_n : Nat, pos : Int, k_n ≥ 0 -/
@@ -162,7 +162,7 @@ def binary_logapp (size : Int) (i : Int) (j : Int) : Int :=
 
 /-- Type quantifiers: i : Int, size : Int -/
 def binary_logext (size : Int) (i : Int) : SailM Int := do
-  assert (0 <b size) "prelude.sail:440.16-440.17"
+  X86Registers.assert (0 <b size) "prelude.sail:440.16-440.17"
   (pure (binary_logapp (size -i 1) i
       (← do
         if ((← (logbitp_int (size -i 1) i)) : Bool)
@@ -315,7 +315,7 @@ def _get_ia32e_pte_4k_pagebits_page (v : (BitVec 64)) : (BitVec 40) :=
   (Sail.BitVec.extractLsb v 51 12)
 
 def page_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:76.85-76.86"
+  X86Registers.assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:76.85-76.86"
   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 20 12)))
 
 def _get_ia32e_page_tablesbits_xd (v : (BitVec 64)) : (BitVec 1) :=
@@ -446,7 +446,7 @@ def paging_entry_no_page_fault_p (structure_type : (BitVec 2)) (lin_addr : (BitV
 
 /-- Type quantifiers: addr : Int -/
 def rm_low_32 (addr : Int) : SailM (BitVec 32) := do
-  assert (! (← readReg app_view)) "./././physical_memory.sail:12.29-12.30"
+  X86Registers.assert (! (← readReg app_view)) "./././physical_memory.sail:12.29-12.30"
   let byte0 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int addr 64))))) ) : SailM
     (BitVec 8) )
   let byte1 ← (( do (pure (loghead_bits 8 (← (memi (bits_of_int (1 +i addr) 64))))) ) : SailM
@@ -464,7 +464,7 @@ def rm_low_32 (addr : Int) : SailM (BitVec 32) := do
 
 /-- Type quantifiers: addr : Int -/
 def rm_low_64 (addr : Int) : SailM (BitVec 64) := do
-  assert (! (← readReg app_view)) "./././physical_memory.sail:41.29-41.30"
+  X86Registers.assert (! (← readReg app_view)) "./././physical_memory.sail:41.29-41.30"
   let dword0 ← (( do (rm_low_32 addr) ) : SailM (BitVec 32) )
   let dword1 ← (( do (rm_low_32 (4 +i addr)) ) : SailM (BitVec 32) )
   (pure ((bits_of_int (ash_left_int (BitVec.toNatInt dword1) 32) 64) ||| (Sail.BitVec.zeroExtend
@@ -483,7 +483,7 @@ def set_dirty_bit (entry : (BitVec 64)) : (BitVec 64) :=
   (_update_ia32e_page_tablesbits_d (Mk_ia32e_page_tablesbits entry) 1#1)
 
 def wm_low_32 (addr : (BitVec 52)) (sailval : (BitVec 32)) : SailM Unit := do
-  assert (! (← readReg app_view)) "./././physical_memory.sail:26.29-26.30"
+  X86Registers.assert (! (← readReg app_view)) "./././physical_memory.sail:26.29-26.30"
   let addr : Int := (BitVec.toNatInt addr)
   let byte0 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 7 0)
   let byte1 : (BitVec 8) := (Sail.BitVec.extractLsb sailval 15 8)
@@ -495,7 +495,7 @@ def wm_low_32 (addr : (BitVec 52)) (sailval : (BitVec 32)) : SailM Unit := do
   (bang_memi (bits_of_int (3 +i addr) 64) byte3)
 
 def wm_low_64 (addr : (BitVec 52)) (sailval : (BitVec 64)) : SailM Unit := do
-  assert (! (← readReg app_view)) "./././physical_memory.sail:51.29-51.30"
+  X86Registers.assert (! (← readReg app_view)) "./././physical_memory.sail:51.29-51.30"
   let addr : Int := (BitVec.toNatInt addr)
   let dword0 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 31 0)
   let dword1 : (BitVec 32) := (Sail.BitVec.extractLsb sailval 63 32)
@@ -503,7 +503,7 @@ def wm_low_64 (addr : (BitVec 52)) (sailval : (BitVec 64)) : SailM Unit := do
   (wm_low_32 (bits_of_int (4 +i addr) 52) dword1)
 
 def ia32e_la_to_pa_page_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
-  assert (! (← readReg app_view)) "././paging.sail:217.29-217.30"
+  X86Registers.assert (! (← readReg app_view)) "././paging.sail:217.29-217.30"
   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
     Int )
   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
@@ -539,11 +539,11 @@ def ia32e_la_to_pa_page_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52))
       12 (BitVec.toNatInt (get_slice_int 12 lin_addr 0))))
 
 def page_directory_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:83.85-83.86"
+  X86Registers.assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:83.85-83.86"
   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 29 21)))
 
 def ia32e_la_to_pa_page_directory (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
-  assert (! (← readReg app_view)) "././paging.sail:252.29-252.30"
+  X86Registers.assert (! (← readReg app_view)) "././paging.sail:252.29-252.30"
   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
     Int )
   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
@@ -609,11 +609,11 @@ def ia32e_la_to_pa_page_directory (lin_addr : (BitVec 48)) (base_addr : (BitVec 
       (pure (BitVec.toNatInt p_addr)))
 
 def page_dir_ptr_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:90.85-90.86"
+  X86Registers.assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:90.85-90.86"
   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 38 30)))
 
 def ia32e_la_to_pa_page_dir_ptr_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (u_s_acc : (BitVec 1)) (r_w_acc : (BitVec 1)) (x_d_acc : (BitVec 1)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM Int := do
-  assert (! (← readReg app_view)) "././paging.sail:311.29-311.30"
+  X86Registers.assert (! (← readReg app_view)) "././paging.sail:311.29-311.30"
   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
     Int )
   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
@@ -680,11 +680,11 @@ def ia32e_la_to_pa_page_dir_ptr_table (lin_addr : (BitVec 48)) (base_addr : (Bit
       (pure (BitVec.toNatInt p_addr)))
 
 def pml4_table_entry_addr (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) : SailM (BitVec 52) := do
-  assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:97.85-97.86"
+  X86Registers.assert ((← (unsigned_byte_p_int 52 (BitVec.toNatInt base_addr))) && ((loghead_bits 12 base_addr) == 0x000#12)) "././paging.sail:97.85-97.86"
   (pure (changeSlice_bits base_addr 3 9 (Sail.BitVec.extractLsb lin_addr 47 39)))
 
 def ia32e_la_to_pa_pml4_table (lin_addr : (BitVec 48)) (base_addr : (BitVec 52)) (wp : (BitVec 1)) (smep : (BitVec 1)) (smap : (BitVec 1)) (ac : (BitVec 1)) (nxe : (BitVec 1)) (r_w_x : String) (cpl : (BitVec 2)) : SailM (BitVec 52) := do
-  assert (! (← readReg app_view)) "././paging.sail:370.29-370.30"
+  X86Registers.assert (! (← readReg app_view)) "././paging.sail:370.29-370.30"
   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
     Int )
   let base_addr : (BitVec 52) := (changeSlice_bits (loghead_bits 52 base_addr) 0 12 0x000#12)
@@ -727,7 +727,7 @@ def read_msr (idx : Nat) : SailM (BitVec 64) := do
   (pure (GetElem?.getElem! (← readReg msrs) idx))
 
 def ia32e_la_to_pa (lin_addr : (BitVec 48)) (r_w_x : String) : SailM (BitVec 52) := do
-  assert (! (← readReg app_view)) "././paging.sail:401.29-401.30"
+  X86Registers.assert (! (← readReg app_view)) "././paging.sail:401.29-401.30"
   let lin_addr ← (( do (binary_logext 48 (BitVec.toNatInt (loghead_bits 48 lin_addr))) ) : SailM
     Int )
   let cr0 ← (( do (pure (Sail.BitVec.truncate (GetElem?.getElem! (← readReg ctrs) 0) 32)) ) :
@@ -852,7 +852,7 @@ def read_gpr (idx : Nat) : SailM (BitVec 64) := do
 
 /-- Type quantifiers: regNum : Int -/
 def rgfi (regNum : Int) : SailM (BitVec 64) := do
-  assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:6.36-6.37"
+  X86Registers.assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:6.36-6.37"
   (pure (regval_from_reg (← (read_gpr regNum))))
 
 /-- Type quantifiers: idx : Nat, 0 ≤ idx ∧ idx ≤ 15 -/
@@ -900,7 +900,7 @@ def write_gpr (idx : Nat) (value : (BitVec 64)) : SailM Unit := do
 
 /-- Type quantifiers: regNum : Int -/
 def write_rgfi (regNum : Int) (regval_to_write : (BitVec 64)) : SailM Unit := do
-  assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:12.36-12.37"
+  X86Registers.assert ((0 ≤b regNum) && (regNum <b 16)) "register_accessors.sail:12.36-12.37"
   (write_gpr regNum (regval_into_reg regval_to_write))
 
 def log_rip_write (_ : Unit) : SailM Unit := do

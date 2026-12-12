@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Inst0 Bridge Proof Core
@@ -13,6 +15,9 @@ It is not the user-facing API interface. The durable public theorems live in
 proof family and its support lemmas in one place so downstream modules can rely
 on a stable theoremic interface without threading bridge assumptions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge.Inst0BridgeProof
 

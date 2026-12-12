@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreNeutral
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreNeutral
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
 
 /-!
 # Framing a first-order run by a pair of contexts is framing it twice
@@ -16,6 +18,9 @@ the pair is the grade, beside the second context, of the run placed beside the f
   pairing with the first context, are in their grade beside the second.**
 * `checks_pair_of_plan`: the same law at the placed run of a plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ClockedKpolyBridge
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyBridge
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
 
 /-!
 # P vs NP crux: clocked `Kpoly` realization still needs a real strict-subclass theorem
@@ -14,6 +16,8 @@ there, then no clocked `s`-bit realization family can exist below the full
 surface-cardinality threshold.  So any successful `Kpoly` bridge must prove a
 genuine strict-subclass theorem for the actual switched predictors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

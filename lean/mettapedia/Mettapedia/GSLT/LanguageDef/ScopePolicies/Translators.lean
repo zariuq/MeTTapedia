@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explication
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Explication
 
 /-!
 # Translators between scope policies, as maps of theories
@@ -46,6 +48,8 @@ theory of explicit programs, and that map is exhausting, so the two are one
 degree.  The query-wide policy, lexical fresh and rule M are hosted by it on
 the domains of the table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -32,8 +32,12 @@ Everything is generic in the predicate, so the same API serves any future
 property of matcher output.  `StateOpFree` is instantiated at the end, where
 each obligation is discharged by an existing lemma rather than re-proved.
 -/
-import Mettapedia.Languages.MeTTa.HE.StateFreePreservation
-import MettaHyperonFull.Proofs.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StateFreePreservation
+public import MettaHyperonFull.Proofs.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.MatcherProvenance
 

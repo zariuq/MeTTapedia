@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.HOLHubRoundTrip
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubRoundTrip
 
 /-!
 # Every normal form of a compiled proof is coded
@@ -20,6 +22,9 @@ compile–normalize–decode round trip (`sttfa_round_trip_normalForms`).
 - F. Thiré, *Sharing a Library between Proof Assistants: Reaching out to the HOL Family*,
   LFMTP 2018.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

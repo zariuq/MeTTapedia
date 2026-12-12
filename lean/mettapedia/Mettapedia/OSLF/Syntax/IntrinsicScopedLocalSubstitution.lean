@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
 
 /-!
 # Substitution of rule-local occurrences
@@ -7,6 +9,9 @@ Substitution acts only on the selected rule's valuation. The semantic,
 identity, composition, and base-change laws are transported from the existing
 singleton-rule action. No global telescope is introduced by this transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingSameSignObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingSameSignObstruction
 
 /-!
 # Regression checks for same-sign finite-coin postprocessing obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingSameSignObstruction
 These wrappers pin the mixed-sign cancellation obstruction for deterministic
 finite-coin postprocessing improvements.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinPostprocessingSameSignObstructionRegression
 

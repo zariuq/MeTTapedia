@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoScopeExpression
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeExpression
 
 /-!
 # Scope binder laws for the sorted quotient interpretation
@@ -9,6 +11,9 @@ variables obey their binder depth: changing an environment beyond that depth
 preserves a closed expression's entire predicate. In particular, closed
 scope expressions do not depend on an arbitrary external scope environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

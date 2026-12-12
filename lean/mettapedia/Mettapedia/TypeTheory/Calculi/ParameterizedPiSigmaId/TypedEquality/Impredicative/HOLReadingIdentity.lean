@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingPointedTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingPointedTyping
 
 /-!
 # The equality algebra of the identity reading
@@ -35,6 +37,8 @@ the read proofs whose extensionality steps are tracked
 realization by reflexivity or transport is declined
 (`identityRaw_declines_of_not_identity`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

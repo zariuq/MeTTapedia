@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorProcess
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorMartingale
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Probability.Martingale.Convergence
-import Mathlib.Topology.Instances.ENNReal.Lemmas
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorProcess
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorMartingale
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.Probability.Martingale.Convergence
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Phase 3b: Posterior Concentration (Convergence Layer)
@@ -14,6 +16,8 @@ This module re-exports those definitions under the historical namespace
 `...PosteriorConcentration` so downstream files don’t need to be updated, and is the intended home
 for the *convergence* lemmas (martingale convergence / Blackwell–Dubins-style merging).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorConcentration
 

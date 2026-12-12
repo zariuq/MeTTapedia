@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionPredicates
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionPredicates
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
 
 /-!
 # Native typed application and function-predicate controls
@@ -10,6 +12,9 @@ substitution. An unsupported type annotation has no inhabitants. A function
 predicate with that empty input can hold vacuously and cannot supply a
 missing typing derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

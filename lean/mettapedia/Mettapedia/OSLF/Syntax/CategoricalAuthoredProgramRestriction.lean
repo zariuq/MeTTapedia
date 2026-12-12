@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
-import Mettapedia.OSLF.Syntax.CategoricalEquationProgramCocones
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredOperationalModels
+public import Mettapedia.OSLF.Syntax.CategoricalEquationProgramCocones
 
 /-!
 # Restriction of operational interpretations to program cocones
@@ -10,6 +12,8 @@ restriction is functorial on the actual scoped-rule interpretation maps.
 It does not erase events inside the operational model; it selects the base
 to which the free event extension must be compared.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

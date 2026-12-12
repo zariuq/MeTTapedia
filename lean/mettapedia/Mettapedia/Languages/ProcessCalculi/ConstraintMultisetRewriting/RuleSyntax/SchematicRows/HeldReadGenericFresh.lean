@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericFirings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericFirings
 
 /-!
 # The direct scope is exactly the scope needed for both held microsteps
@@ -8,6 +10,8 @@ source mentions are transported explicitly. The existing span/reassociation
 laws then derive datum and consumer freshness; neither conclusion is assumed,
 and no global inhabitance of assignments is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

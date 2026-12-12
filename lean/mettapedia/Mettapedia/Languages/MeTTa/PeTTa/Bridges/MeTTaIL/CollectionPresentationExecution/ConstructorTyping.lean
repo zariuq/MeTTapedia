@@ -1,9 +1,31 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchemaRuntime
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchemaRuntime
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+-- String.startsWith memcmpStr.go needs ByteArray/UInt/Termination bodies for decide
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Termination
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchemaRuntime
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution
 
 /-! Native readiness of a retained presentation's constructor row. Each side
 uses its actual scope and free context. Declaration membership and frame
 construction remain the responsibility of the retained declaration scan. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -74,9 +96,10 @@ theorem ground_agreement :
   · decide +kernel
 
 
-private def groundFragment : SpaceSemantics.Program where
+protected def groundFragment : SpaceSemantics.Program where
   equations := PremiseOperationsExecution.program.equations.filter (fun row => groundHeads row.head)
   declarations := PremiseOperationsExecution.program.declarations.filter (retainedCallDeclaration groundHeads)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorTyping (groundFragment)
 
 def proofLibrary : Library :=
   ⟨{equations := [], declarations := []},

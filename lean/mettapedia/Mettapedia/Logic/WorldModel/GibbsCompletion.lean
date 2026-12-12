@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
-import Mettapedia.Logic.WorldModel.Generative
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
+public import Mettapedia.Logic.WorldModel.Generative
 
 /-!
 # Gibbs completions as residual world-model realizations
@@ -17,6 +19,9 @@ This is a probabilistic residual-stability result.  It is not identified with
 algorithmic independence of a residual parameter; connecting those notions
 requires a separate algorithmic-information theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.GibbsCompletion
 

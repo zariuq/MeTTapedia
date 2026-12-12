@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualComparison
 
 /-!
 # Normalizing the newest declaration through typed context comparison
@@ -10,6 +12,8 @@ universe metadata and earns typed equality with the normal annotation.
 The existing extension comparison gives inverse context maps; transporting
 the complete equation store preserves all future solutions and obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

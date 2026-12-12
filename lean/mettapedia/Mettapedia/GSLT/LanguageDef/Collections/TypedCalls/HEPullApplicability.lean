@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.MatchModels
-import Mettapedia.Machines.DepthFirstQuery
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.MatchModels
+public import Mettapedia.Machines.DepthFirstQuery
 
 /-!
 # Pull-based HE applicability
@@ -12,6 +14,9 @@ only as needed. Its continuation always precedes the saved siblings.
 The bindings belong to that branch; the private-name supply advances
 through the actual search and is not rolled back with a rejected branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

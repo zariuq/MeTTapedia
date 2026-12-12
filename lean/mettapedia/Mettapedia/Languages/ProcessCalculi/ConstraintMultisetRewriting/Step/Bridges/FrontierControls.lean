@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.HostedEventsAudit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.HostedEventsAudit
 
 /-!
 # Whole-query duplicate, failure and shared-scope controls
@@ -10,6 +12,9 @@ global scope while a previously finished branch remains in the partial answer
 bag. These are instances of the complete configuration correspondence, not
 selected-branch comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

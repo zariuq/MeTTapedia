@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.ReductionActivationOrthogonality
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.SpaceActivationPolicyCanary
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.ReductionActivationOrthogonality
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.SpaceActivationPolicyCanary
 
 /-!
 # Reduction/activation independence in the quotation/choice workload
@@ -13,6 +15,9 @@ These controls instantiate the generic product interface.  They do not
 select one reduction carrier or activation discipline for the language.
 -/
 
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.OSLF.Framework

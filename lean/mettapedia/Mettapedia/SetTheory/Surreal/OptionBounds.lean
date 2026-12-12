@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.FiniteDay
+module
+
+public import Mettapedia.SetTheory.Surreal.FiniteDay
 
 /-!
 # Bracket facts
@@ -21,6 +23,8 @@ The integer edge cases need their own bounds, because `ofNat k` has no right
 options at all: `ofNat_succ_le_of_lt` says `ofNat (k+1)` is the least number
 above `ofNat k` born by day `k+1`, which is what replaces the missing option.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

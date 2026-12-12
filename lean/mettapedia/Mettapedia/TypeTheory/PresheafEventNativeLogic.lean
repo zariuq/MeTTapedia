@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.PresheafEventCertificates
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceSupportTransport
-import Mettapedia.TypeTheory.PresheafDependentAdjunction
-import Mettapedia.GSLT.Topos.PresheafEventModalities
+module
+
+public import Mettapedia.TypeTheory.PresheafEventCertificates
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceSupportTransport
+public import Mettapedia.TypeTheory.PresheafDependentAdjunction
+public import Mettapedia.GSLT.Topos.PresheafEventModalities
 
 /-!
 # Native dependent logic of contextual events
@@ -12,6 +14,9 @@ product along the target after source substitution. Predicate support of
 the sum agrees with the existing event diamond. The native construction
 retains the full occurrence and certificate which that predicate forgets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
+module
+
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
 
 /-!
 # Regression checks for exact-ZAB visible-summary collision obstructions
@@ -10,6 +12,8 @@ These wrappers keep the noninjective-extractor blocker attached to the broader
 exact/shared exact `(zfeat(z), a, b)` route surfaces, not only the raw
 decision-list route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRegression
 

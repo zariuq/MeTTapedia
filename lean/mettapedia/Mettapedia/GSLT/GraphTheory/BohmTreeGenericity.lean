@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.BohmTreeSemantics
-import Mettapedia.GSLT.GraphTheory.SensibleTheories
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTreeSemantics
+public import Mettapedia.GSLT.GraphTheory.SensibleTheories
 
 /-!
 # Unsolvable subterms and exact Böhm observations
@@ -31,6 +33,8 @@ original term (`UnsolvableFilling.headStep`), so the two terms reach head
 normal forms with the same binders and head variable and with related
 arguments. The statement for depth `d + 1` then follows from depth `d`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

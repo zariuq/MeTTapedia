@@ -1,4 +1,18 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ProviderExtension
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ProviderExtension
+import all Mettapedia.Languages.ProcessCalculi.MORK.ProviderExtension
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Canonical execution-profile wire for MM2
@@ -8,6 +22,9 @@ Its core source and sink declarations are projected from the same provider
 catalog used by the Lean execution semantics.  Runtime extensions that do not
 yet have contracts in that catalog remain separately identified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -262,15 +279,15 @@ theorem extensions_not_in_support_core :
       (fun declaration => !declaration.catalogued supportCoreCatalog) = true := by
   decide +kernel
 
-private def renderScheduler : SchedulerPolicy -> String
+def renderScheduler : SchedulerPolicy -> String
   | .leastMorkCompactExpressionKey =>
       "least-mork-compact-expression-key-v1"
 
-private def renderUnsupported : UnsupportedExecPolicy -> String
+def renderUnsupported : UnsupportedExecPolicy -> String
   | .leaveInert => "leave-inert"
   | .consume => "consume"
 
-private def renderTransition : TransitionLaw -> String
+def renderTransition : TransitionLaw -> String
   | .consumeSelected => "consume-selected"
   | .snapshotIncludesSelected => "snapshot-includes-selected"
   | .relationalProductMayReuseSupport =>
@@ -278,28 +295,28 @@ private def renderTransition : TransitionLaw -> String
   | .stageAllMatchesPerSink => "stage-all-matches-per-sink"
   | .finalizeSinksLeftToRight => "finalize-sinks-left-to-right"
 
-private def renderFuel : FuelPolicy -> String
+def renderFuel : FuelPolicy -> String
   | .exactUpperBound => "exact-upper-bound"
 
-private def renderCompletion : CompletionPolicy -> String
+def renderCompletion : CompletionPolicy -> String
   | .noSupportedWork => "no-supported-work"
 
-private def renderObservation : ObservationPolicy -> String
+def renderObservation : ObservationPolicy -> String
   | .support => "support"
 
-private def renderExplicitOperator (kind : String)
+def renderExplicitOperator (kind : String)
     (declaration : OperatorDecl) : String :=
   "    (" ++ kind ++ " " ++ declaration.interface ++ " " ++
     toString declaration.arity ++ " " ++ declaration.semanticId ++ ")"
 
-private def renderTransitions (laws : List TransitionLaw) : String :=
+def renderTransitions (laws : List TransitionLaw) : String :=
   String.intercalate "\n" (laws.map fun law => "    " ++ renderTransition law)
 
-private def renderExplicitOperators (kind : String)
+def renderExplicitOperators (kind : String)
     (declarations : List OperatorDecl) : String :=
   String.intercalate "\n" (declarations.map (renderExplicitOperator kind))
 
-private def wireHeader : String :=
+def wireHeader : String :=
   "; Strict, open-world MM2 support-transform profile.\n" ++
   ";\n" ++
   "; This presentation defines one finite-set work-queue GSLT.  Its C\n" ++
@@ -341,7 +358,7 @@ def wire : String := render presentation
 theorem wire_nonempty : wire ≠ "" := by
   decide +kernel
 
-private def presentationWithoutNotEqual : ExecutionPresentation :=
+def presentationWithoutNotEqual : ExecutionPresentation :=
   { presentation with
     input :=
       { presentation.input with

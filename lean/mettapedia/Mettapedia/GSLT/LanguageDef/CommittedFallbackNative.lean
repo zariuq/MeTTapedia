@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CommittedFallback
-import Mettapedia.GSLT.Core.SemanticImplementation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CommittedFallback
+public import Mettapedia.GSLT.Core.SemanticImplementation
 
 /-!
 # Lowering committed fallback to a native choice marker
@@ -15,6 +17,8 @@ trail restoration, ownership, effectful answer consumers, the source parser,
 or all of PeTTa's typing rules. In particular, the answer log records query
 answers, before an enclosing continuation filters or executes them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

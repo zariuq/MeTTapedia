@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalAdmission
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalAdmission
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
 
 /-!
 # Exact finite rechecking of complete authored occurrence receipts
@@ -12,6 +14,9 @@ accepting endpoint equality as complete evidence. Any accepted payload
 reconstructs the independent firing judgment. Exhaustive rejection is earned
 only under the original declaration-derived descent admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

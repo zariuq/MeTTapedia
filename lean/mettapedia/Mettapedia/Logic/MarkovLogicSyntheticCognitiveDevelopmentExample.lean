@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopment
-import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
+module
+
+public import Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopment
+public import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
 
 /-!
 # Synthetic Cognitive Development Example
@@ -18,6 +20,9 @@ two-step rewrite path, then end-to-end coordination improves while the
 original joint community identity still drifts by at most the cumulative shell
 budget.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopmentExample
 

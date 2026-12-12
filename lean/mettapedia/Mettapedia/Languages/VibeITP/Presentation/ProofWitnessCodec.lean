@@ -1,4 +1,12 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofProgram
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofProgram
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralProgram
+import all Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofProgram
+import all Mettapedia.Languages.VibeITP.Presentation.ProofProgram
+import all Mettapedia.Languages.MM0.Presentation.ConversionData
+
+@[expose] public section
 
 /-! Total decoding of supplied proof data. Original proof constructors and v2
 wrappers retain their ordered children, literal operands, replacements and
@@ -94,3 +102,5 @@ theorem variable_child_refused : simultaneous (.list [.sym "Proof2:Base", .var "
 #print axioms simultaneous_encoded
 
 end Mettapedia.Languages.VibeITP.Presentation.ProofWitnessCodec
+
+end

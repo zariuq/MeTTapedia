@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionChain
-import Mettapedia.Examples.Compression.FeatureCompressionRatioControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionChain
+public import Mettapedia.Examples.Compression.FeatureCompressionRatioControls
 
 /-!
 # Genuine compression-chain controls
@@ -9,6 +11,8 @@ ends with an empty residual. A separate unit-ratio machine removes one bit per
 step for arbitrarily long chains, showing why the logarithmic bound requires
 a factor strictly greater than one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

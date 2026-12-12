@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardBoundaries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardBoundaries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
 
 /-! # One critical-pair search per distinct rule-admission vector
 Two disjoint count intervals can give the same Boolean answer. Retain the
 first symbolic witness for each full admission vector in source rule
 order. A hash collision is not key equality; the existing verified
 table compares the entire vector. This is not a cache of firing answers. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardAdmissions
 open StableCountGuards (eligible residual watched balanced)
 open CountGuardBoundaries (Mode value)

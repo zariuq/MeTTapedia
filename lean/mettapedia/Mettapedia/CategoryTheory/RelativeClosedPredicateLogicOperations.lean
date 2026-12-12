@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicDiagrams
-import Mettapedia.CategoryTheory.InternalPredicateImplication
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicDiagrams
+public import Mettapedia.CategoryTheory.InternalPredicateImplication
 
 /-!
 # The generated predicate object earns its local implication laws
@@ -10,6 +12,9 @@ The ordered-consequent object remains its authored raw presentation; its
 comparison to the chosen equalizer transports the complete local diagram.
 Neither literal equality of raw objects nor a source classifier is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -73,7 +78,7 @@ def orderedComparison : inclusion.object orderedPredicates ≅
     InternalPredicateImplication.orderedPairs (operations (C := C)) :=
   (PresentedEqualizer.isLimit (inclusion.rawArrow conjunctionRaw)
     (inclusion.rawArrow (RawHom.first omega omega))).conePointUniqueUpToIso
-      (limit.isLimit (parallelPair operations.conjunction
+      (limit.isLimit (_root_.CategoryTheory.Limits.parallelPair operations.conjunction
         (fst operations.proposition operations.proposition)))
 
 theorem orderedComparison_inclusion :

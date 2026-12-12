@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Dynamics.EpochLoanFrames
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochLoanFrames
 
 /-! A borrower owns a private reference to a suspended sibling's value. It may keep the loan
 after that sibling exits. The first sweep after the borrower rolls back drops the old epoch. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

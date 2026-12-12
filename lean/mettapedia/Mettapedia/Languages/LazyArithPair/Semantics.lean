@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Demand semantics (T1-alpha): the WHNF discipline, stated small
 
@@ -23,6 +26,8 @@ deterministic, and termination-sensitive statements are left to the
 termination-instrumented sequel (T1-beta).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.LazyArithPair.Semantics
 
 /-- A tiny term language isolating the interleave: numbers and pairs are
@@ -34,7 +39,8 @@ inductive Term where
   | add : Term → Term → Term
   | rcar : Term → Term
   | rcdr : Term → Term
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.LazyArithPair.Semantics.Term
+deriving instance DecidableEq for _root_.Mettapedia.Languages.LazyArithPair.Semantics.Term
 
 /-- Big-step demand evaluation: `Eval t v` reads "demanding `t` yields the
 value `v`".  The `pair` rule is the laziness axiom: data halts demand, and
@@ -177,7 +183,8 @@ inductive Outcome where
   | done : Term → Outcome
   | stuck : Outcome
   | outOfFuel : Outcome
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.LazyArithPair.Semantics.Outcome
+deriving instance DecidableEq for _root_.Mettapedia.Languages.LazyArithPair.Semantics.Outcome
 
 /-- The fuel-indexed demand evaluator.  Every subcall pays one unit; data
 costs nothing beyond reading the constructor.  Structurally recursive on

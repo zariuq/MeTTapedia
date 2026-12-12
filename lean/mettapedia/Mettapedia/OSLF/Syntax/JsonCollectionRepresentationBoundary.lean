@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.GSLT.LanguageDef.CollectionConstructorEvidence
+module
+
+public import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.GSLT.LanguageDef.CollectionConstructorEvidence
 
 /-!
 # The two JSON collection constructors need distinct representations
@@ -13,6 +15,9 @@ values by one raw pattern. A constructor-tagged collection keeps them apart,
 but is not admitted by the current bare-collection typing rule.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.JsonCollectionRepresentationBoundary
@@ -23,8 +28,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.CollectionConstructorEvidence
 
-private def arrayRow : GrammarRule := authored.terms.get ⟨4, by decide⟩
-private def objectRow : GrammarRule := authored.terms.get ⟨5, by decide⟩
+def arrayRow : GrammarRule := authored.terms.get ⟨4, by decide⟩
+def objectRow : GrammarRule := authored.terms.get ⟨5, by decide⟩
 
 theorem source_rows_distinct : arrayRow.label ≠ objectRow.label := by decide
 

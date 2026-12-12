@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NamesOverStores
+module
+
+public import Mettapedia.Machines.NamesOverStores
 
 /-!
 # Recursive shape holes referring across stores
@@ -13,6 +15,8 @@ The skeleton/list projection connects directly to ShapeStore reassembly.
 Depth bounds concern reference dereferences, not bytes, evaluator time, or
 the size of the unfolded tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

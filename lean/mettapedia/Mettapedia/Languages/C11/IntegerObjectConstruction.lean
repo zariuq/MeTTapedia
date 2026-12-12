@@ -1,6 +1,8 @@
-import Mettapedia.Languages.C11.ObjectLayout
-import Mettapedia.Languages.C11.IntegerMemoryModel
-import Mettapedia.Languages.C11.ScopedLvalues
+module
+
+public import Mettapedia.Languages.C11.ObjectLayout
+public import Mettapedia.Languages.C11.IntegerMemoryModel
+public import Mettapedia.Languages.C11.ScopedLvalues
 
 /-!
 # Declared integer objects constructed in owned byte memory
@@ -24,6 +26,8 @@ the reached declaration, source initializers and native ABI/allocator
 correspondence remain distinct obligations. The admitted declaration types
 are unqualified integers and arrays of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

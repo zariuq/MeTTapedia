@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientUniverseProducts
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientUniverseProducts
 
 /-!
 # Native representatives of quotient products and their universe codes
@@ -12,6 +14,9 @@ raw contexts or guesses an input universe from a chosen representative.
 These are constructor comparisons in the same formed conversion CwF. They
 do not require a total based-J operation or assert a full native model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

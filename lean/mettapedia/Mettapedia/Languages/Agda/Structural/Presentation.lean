@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.Rules
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCongruence
+module
+
+public import Mettapedia.Languages.Agda.Structural.Rules
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCongruence
 
 /-!
 # The structural computation presentation
@@ -12,6 +14,9 @@ need no congruence declarations.
 This is the computation presentation of the raw fragment. Dependent typing,
 conversion, and signature admission are subsequent judgment interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

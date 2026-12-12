@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyZero
-import Mathlib.Tactic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyZero
+public import Mathlib.Tactic
 
 /-!
 # DE-grounded Navier-Stokes canary
@@ -11,6 +13,8 @@ zero velocity/pressure solution, its corrected energy identity, and the standard
 three-dimensional scaling arithmetic used to keep finite-energy promotion
 honest.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

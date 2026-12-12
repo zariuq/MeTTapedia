@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
-import Mettapedia.Logic.TierZero.Adequacy.HOLOps
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOps
 
 /-! Extensional hypothesis sets for the article rules. Set order and repetition
 are unobservable. Erasure additionally needs identity reflection at the removed
 term, since an article atom contains only the printed component of each name. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 private theorem fieldsAtZero_flds (xs : List Tm) : fieldsAtZero (flds xs) = some xs := by
@@ -124,7 +129,7 @@ name fragment. These conditions suffice for reflecting encoded equality on
 open bodies, checked terms, and extensional hypothesis sets. -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 structure ArticleSignature where

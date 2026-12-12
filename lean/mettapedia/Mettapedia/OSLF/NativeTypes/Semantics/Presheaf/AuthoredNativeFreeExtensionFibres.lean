@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredNativeFreeExtensionReadout
-import Mettapedia.CategoryTheory.InternalPredicateConstructorImage
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.AuthoredNativeFreeExtensionReadout
+public import Mettapedia.CategoryTheory.InternalPredicateConstructorImage
 
 /-!
 # Native constructor and continuation witnesses in the relative fragment
@@ -11,6 +13,9 @@ native graph and response families, including their complete contextual
 arguments and continuation evidence. Substitution uses actual displayed
 pullbacks, and preserves the supplied native continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -75,7 +80,7 @@ theorem refinementImage_nonempty_iff {C : Type u} [Category.{u} C] {P : Cᵒᵖ 
     let witness := refinementImageWitnessEquiv A guard X input value
     exact ⟨witness.val, witness.property.1, witness.property.2⟩
 
-private def genericResponseWitnessEquiv {plan : Plan}
+def genericResponseWitnessEquiv {plan : Plan}
     {modal : List (NativeModalHeaders.Header plan)}
     (declarations : NativeSignature.Installation plan.snapshot.language)
     (admission : BindingSemanticAdmission.Admitted plan.snapshot.language)

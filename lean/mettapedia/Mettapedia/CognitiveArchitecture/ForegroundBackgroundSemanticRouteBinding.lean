@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ProtectedForegroundBackgroundCheckedArticle
-import Mettapedia.GSLT.Dynamics.SemanticPhysicalRouteBinding
+module
+
+public import Mettapedia.CognitiveArchitecture.ProtectedForegroundBackgroundCheckedArticle
+public import Mettapedia.GSLT.Dynamics.SemanticPhysicalRouteBinding
 
 /-!
 # Semantic route binding for the foreground/background SemanticService article
@@ -18,6 +20,9 @@ negative discriminator: two valid articles can emit the same observation
 while retaining different physical routes, so a terminal value cannot recover
 execution identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

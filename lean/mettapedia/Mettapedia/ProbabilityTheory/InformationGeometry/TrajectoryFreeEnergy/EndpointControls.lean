@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.EndpointBridge
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Controls
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.EndpointBridge
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Controls
 
 /-!
 # An unreachable endpoint has infinite bridge cost
@@ -10,6 +12,8 @@ finite static divergence but cannot preserve the prescribed initial law.
 The extended bridge and residual costs are infinite. Leaving the law
 unchanged gives a zero-cost feasible bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

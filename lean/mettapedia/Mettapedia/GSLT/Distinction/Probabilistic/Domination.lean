@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
-import Mettapedia.GSLT.Distinction.BehaviouralMetric
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
+public import Mettapedia.GSLT.Distinction.BehaviouralMetric
 
 /-!
 # The probabilistic distance dominates the possibilistic distance of the support
@@ -28,6 +30,9 @@ distances compare as follows.
 Observables in `[0, 1]` keep the Kantorovich distance at most one
 (`bisimulationMetric_le_one`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,17 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RewriteSchemas
-import Mettapedia.GSLT.Compilation.Hosting.Premises.BoundedCalls
-import Mettapedia.GSLT.Compilation.Hosting.Premises.FirstOrder
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Std.Data.HashMap
-import Std.Data.HashSet
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RewriteSchemas
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.BoundedCalls
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.FirstOrder
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Std.Data.HashMap
+public import Std.Data.HashSet
+public meta import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RewriteSchemas
+public meta import Mettapedia.GSLT.Compilation.Hosting.Premises.BoundedCalls
+public meta import Mettapedia.GSLT.Compilation.Hosting.Premises.FirstOrder
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Std.Data.HashMap
+public meta import Std.Data.HashSet
 
 /-!
 # How the modules of a library are hosted
@@ -13,6 +21,8 @@ which questions. It searches for what the checks of `Hosting.Premises` take (sta
 the checks on what it finds. A check that passes is the computation its soundness theorem asks for; nothing is concluded from
 the search.
 -/
+
+@[expose] public meta section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.LiveRegionAdmission
-import Mettapedia.GSLT.Dynamics.NaturalBackendAdmission
+module
+
+public import Mettapedia.Machines.LiveRegionAdmission
+public import Mettapedia.GSLT.Dynamics.NaturalBackendAdmission
 
 /-!
 # Actual word workers selected from live register values
@@ -14,6 +16,8 @@ This is a concrete instance of live protocol admission, not a parser, O0
 compiler, C backend verification or speed measurement. Subtraction is the
 reference's truncated natural subtraction, not signed integer subtraction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

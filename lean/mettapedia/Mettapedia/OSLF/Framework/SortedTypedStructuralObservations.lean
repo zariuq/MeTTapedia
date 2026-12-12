@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadReconstruction
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadReconstruction
 
 /-!
 # Independently defined typed structural observations
@@ -14,6 +16,8 @@ the logical comparison to payload-sensitive observer bisimilarity in the
 closed first-order designated-AC1 grammar. No additional authored equation,
 binder or reflective RUN congruence is admitted by this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86PositiveImmediate
+module
+
+public import Mettapedia.Machines.TIsa.X86PositiveImmediate
 
 /-!
 # Fetched qword comparison with a signed immediate
@@ -7,6 +9,9 @@ The emitted counter and dispatch tests use nonnegative signed32
 literals and the all-ones sentinel. The comparison writes the
 subtraction flags and preserves the operand register.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Selection by structure: one search, two policies
@@ -36,6 +38,8 @@ signatures and `superpose` alternatives (every match) and to case arms (the
 first match).  Relating its unifier, its cells and its list representations to
 `subst` remains a realization obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

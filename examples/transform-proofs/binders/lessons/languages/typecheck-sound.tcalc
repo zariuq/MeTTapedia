@@ -1,0 +1,11 @@
+; Typechecking.v, type_checking_sound: what the checker accepts is well typed. The abstraction case proves the
+; typing rule's premise for a new variable that both checks and is typed at the argument type, and cites the
+; theorem for the body at it; the case of a variable is the variable's other assumption.
+(theorem type_checking_sound ((d (checks $t $T))) (typed $t $T)
+  (induct d
+    (arm C_App (f a) (T_App (ih f) (ih a))
+    (arm C_Abs (body) (T_Abs (assume (dt dc) (ih (body dc))))
+    (arm C_Tru () (T_Tru)
+    (arm C_Fls () (T_Fls)
+    (arm C_Test (c t e) (T_Test (ih c) (ih t) (ih e))
+    (arm variable (dt) dt end))))))))

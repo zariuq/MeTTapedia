@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Legacy-to-tower preservation and conservativity boundary
@@ -10,6 +12,8 @@ judgment.  It then transports legacy derivations into the cumulative tower.
 No old occurrence of `u0` is interpreted as a universe: it remains the opaque
 `legacyGround`, whose type is `U 0`.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

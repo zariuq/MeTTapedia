@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.OrderedPositionOffsets
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionOffsets
 
 /-!
 # Exact natural-number meaning of retained segment offsets
@@ -8,6 +10,9 @@ counts plus the retained local position. An invalid ordinal has no witness.
 The model contract keeps full domains and the zero/successor representation
 explicit; no executable decoder is inferred from the semantic equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

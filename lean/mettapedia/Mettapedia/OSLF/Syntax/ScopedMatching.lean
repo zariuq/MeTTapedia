@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BoundPrefixProjection
+module
+
+public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
 
 /-!
 # Scoped schema matching
@@ -12,6 +14,8 @@ and contextual metavariables use their supplied injective bound-variable spines.
 This is a supported matching profile, not general higher-order unification:
 repeated or nonvariable arguments can be declined even when instantiation exists.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

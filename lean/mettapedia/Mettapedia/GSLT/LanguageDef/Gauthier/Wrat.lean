@@ -14,8 +14,15 @@ Grounding:
   * `exec_prim.sml` lines 58-142 and 263-280: rational primitives and OEIS integer return.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
-import Mettapedia.GSLT.LanguageDef.Gauthier.Number
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public meta import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Number
+public meta import Mettapedia.GSLT.LanguageDef.Gauthier.Number
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierWrat
 

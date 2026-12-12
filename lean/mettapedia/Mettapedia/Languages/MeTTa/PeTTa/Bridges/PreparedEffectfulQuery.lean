@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryReadStability
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryReadStability
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
 
 /-!
 # Prepared nested reads with source-ordered effects
@@ -12,6 +14,8 @@ The source uses captured, quoted handles. This is a completed-execution law
 for the existing evaluator, not a claim of arbitrary open-fact unification,
 concurrent publication, a set-space constructor, or `once` semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

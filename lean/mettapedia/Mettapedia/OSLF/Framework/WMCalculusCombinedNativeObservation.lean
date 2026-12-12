@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 
 /-!
 # Native observation over the overlap-and-scope WM vertex
@@ -14,6 +16,9 @@ relation provider; naturality of the `Forget` constructor does not discharge
 that guard.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedNativeObservation
 
 open _root_.CategoryTheory
@@ -23,19 +28,19 @@ open Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
 
 set_option autoImplicit false
 
-private abbrev State := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "State"
-private abbrev Query := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Query"
-private abbrev Evidence := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "BinaryEvidence"
-private abbrev Overlap := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Overlap"
-private abbrev Scope := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Scope"
+protected abbrev State := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "State"
+protected abbrev Query := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Query"
+protected abbrev Evidence := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "BinaryEvidence"
+protected abbrev Overlap := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Overlap"
+protected abbrev Scope := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Scope"
 
 abbrev CombinedCtxt := Syntactic.Ctxt CombinedSignature
 
-def stateTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature State
-def queryTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature Query
-def evidenceTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature Evidence
-def overlapTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature Overlap
-def scopeTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature Scope
+def stateTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature WMCalculusCombinedNativeObservation.State
+def queryTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature WMCalculusCombinedNativeObservation.Query
+def evidenceTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature WMCalculusCombinedNativeObservation.Evidence
+def overlapTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature WMCalculusCombinedNativeObservation.Overlap
+def scopeTerms : (CombinedCtxt)ᵒᵖ ⥤ Type := termPresheaf CombinedSignature WMCalculusCombinedNativeObservation.Scope
 
 def statePairs : (CombinedCtxt)ᵒᵖ ⥤ Type :=
   FunctorToTypes.prod stateTerms stateTerms

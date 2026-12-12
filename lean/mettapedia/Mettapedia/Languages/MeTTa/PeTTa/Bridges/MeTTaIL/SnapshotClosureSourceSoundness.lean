@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureAdvanceExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureSoundness
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureAdvanceExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureSoundness
 
 /-! The retained MeTTa loop returns the model frame whose facts satisfy the
 independent Datalog derivability judgment. This is the preservation direction;
 source-firing coverage and settled equality are separate obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

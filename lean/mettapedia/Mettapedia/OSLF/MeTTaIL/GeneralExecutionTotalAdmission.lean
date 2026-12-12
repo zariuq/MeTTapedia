@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralFamilyRecognition
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralFamilyRecognition
 
 /-!
 # Executable totality admission of compiled authored work
@@ -11,6 +13,9 @@ obligations distinguish finite foundation admission from total interpretation
 of the ordered premise and reduct work. Reduct projection uses the actual
 validated operation; target representation and typing remain checked gates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

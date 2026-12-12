@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Attachment downloads: the ledger's open dispatches are exactly the unfinished
@@ -21,6 +23,8 @@ download again.
 This is an abstract contract, not a refinement proof of
 `channels/telegram_files.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

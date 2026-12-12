@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
 
 /-!
 # Core Regression Tests for Finite-Mode Spatial Reconstruction
@@ -6,6 +8,9 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosu
 This module checks the basic finite-mode reconstruction, pressure-gradient,
 Helmholtz-range, and pressure-primitive-basis interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

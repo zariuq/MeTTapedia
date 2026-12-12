@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Bisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Bisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Source
 
 /-!
 # Placing communication on the step: what the knowledge does, and the controls
@@ -28,6 +30,9 @@ from them. This module states what that unification does, and the controls aroun
   different (`ground_placement_is_not_finite`): no finite list of ground rules has them all,
   while the one schema `comm` fires every reduction (`communication_complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

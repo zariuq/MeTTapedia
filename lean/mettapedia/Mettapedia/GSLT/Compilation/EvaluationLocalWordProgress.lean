@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
-import Mettapedia.GSLT.Control.LocalStrategyProgress
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
+public import Mettapedia.GSLT.Control.LocalStrategyProgress
 
 /-! # Finite return or an infinite computation for every qualified lambda input
 
@@ -7,6 +9,9 @@ Valid fields persist when a sibling is replaced or a subsidiary returns.
 A beta candidate is unique and capture-avoiding substitution preserves the
 input domain. Thus no reachable frame can become stuck in these seven modes.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.SestoftAgreement
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -145,9 +150,11 @@ theorem Verified.malformed_app_blocked {s} (checked : Verified .byName s) :
   let bad := Pattern.apply "App" []
   obtain ⟨decl,found⟩ := Option.isSome_iff_exists.mp checked.availableKey
   have ops : checked.program.interface.word (Reading.key .byName) bad = [.field "function",.root] := by
-    simp [bad,Program.interface,found,(checked.laws.mode _ _ found).2.2.1,applicationWord]
+    simp [bad, Program.interface, Strategies.interface, Strategies.word, Program.strategies, found,
+      (checked.laws.mode _ _ found).2.2.1, applicationWord]
   have noField : checked.program.interface.locate bad "function" = none := by
-    cases s <;> simp only [bad,Program.interface,place,checked.laws.functionFields,bind,Except.toOption,Option.bind] <;> rfl
+    cases s <;> simp only [bad, Program.interface, Strategies.interface, Program.strategies, place,
+      checked.laws.functionFields, bind, Except.toOption, Option.bind] <;> rfl
   have blocked := (inspect_iff checked.program.interface (Reading.key .byName) bad _ _).mpr (Offers.missing (m := (none : Option String)) (rest := [.root]) noField)
   change [Mettapedia.Machines.Refocusing.Configuration.dispatch _ (Offer.decision _ bad
     (inspect checked.program.interface _ bad (checked.program.interface.word _ bad)))] = _ ∧ [] = _

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeGraphFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeGraphFormation
 
 /-!
 # Parameterized structural types in the common native grammar
@@ -7,6 +9,8 @@ The inhabitants are constrained by native logical equality to the authored
 constructor applied to its ordered parameters. Binding parameters retain their
 actual function carriers. Formation emits a complete ordinary certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

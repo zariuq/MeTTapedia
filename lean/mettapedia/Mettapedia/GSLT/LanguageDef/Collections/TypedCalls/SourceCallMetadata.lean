@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.BoundaryProtocol
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRetainedFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.BoundaryProtocol
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRetainedFrames
 
 /-!
 # Source call receipts and the separate typed boundary
@@ -12,6 +14,9 @@ with that boundary and distinguishes conservative unknown-call flags from
 known ground-polymorphic results. It does not identify raw source dispatch
 with a complete typed native call.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # Scoped step premises in the authored pattern carrier
@@ -8,6 +10,8 @@ metavariable dependency context and from any binders within its endpoint
 patterns. Ambient substitution acts below that prefix. The root constructor
 records the previous binder-free case with an explicit endpoint sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

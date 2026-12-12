@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineArgumentExecution
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCaptureEvidence
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenOutput
-import Mettapedia.Logic.LP.FiniteUnificationBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineArgumentExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCaptureEvidence
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenOutput
+public import Mettapedia.Logic.LP.FiniteUnificationBoundary
 
 /-!
 # Recursive PeTTa applications with captured type evidence
@@ -13,6 +15,8 @@ type query on the captured prefix. New operands and a selected body may
 enter the same evaluator recursively. The source still owns head
 resolution, ordinary evaluation, and the bodies it offers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

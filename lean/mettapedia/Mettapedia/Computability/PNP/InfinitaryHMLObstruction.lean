@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.LogicalMetric
-import Mettapedia.GSLT.Meredith.RhoMinimalContext
+module
+
+public import Mettapedia.GSLT.Logic.LogicalMetric
+public import Mettapedia.GSLT.Meredith.RhoMinimalContext
 
 /-!
 # Conditional infinitary HML obstruction and the rho candidate-context boundary
@@ -18,6 +20,8 @@ removed.  A concrete rho HML obstruction requires an RPO construction first.
 The separation matters: grammar cardinality cannot mint the universal property
 required by the Meredith--Stay--Wells logic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

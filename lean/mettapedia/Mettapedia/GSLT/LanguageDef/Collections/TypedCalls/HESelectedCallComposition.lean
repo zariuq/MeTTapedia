@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReadyConstructorBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReadyConstructorBoundary
 
 /-!
 # Selected-function composition through an earned ordinary call
@@ -21,6 +23,8 @@ corresponding outer branch-spine composition. The derivation-level wrapper
 uses the existing error/absence/equation call grammar; additional host calls
 can use the component theorem after earning their own source and task laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

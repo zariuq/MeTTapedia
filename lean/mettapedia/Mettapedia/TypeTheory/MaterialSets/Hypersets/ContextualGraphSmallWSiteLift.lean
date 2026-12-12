@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedLift
-import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedSubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLift
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedLift
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservedSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLift
 
 /-!
 # Native future W transport on the actual raised material parameter base
@@ -11,6 +13,9 @@ parameter base. The complete future-cone W equivalence is composed with
 the constructed parameter substitution, preserving whole trees and their
 root and branch observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

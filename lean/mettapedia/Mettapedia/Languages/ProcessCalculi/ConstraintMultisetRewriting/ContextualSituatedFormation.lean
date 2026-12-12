@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
 
 /-!
 # Contextual formation with scopes, declared locations and handle rights
@@ -15,6 +17,9 @@ Authority is separate from availability. Having a receive facet cannot make
 a missing row present, and a present row cannot supply a missing facet.
 These are formation conditions on the existing step, not a second evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

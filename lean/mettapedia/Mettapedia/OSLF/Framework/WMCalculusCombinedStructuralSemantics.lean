@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
-import Mettapedia.GSLT.LanguageDef.EquationPremiseStability
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
+public import Mettapedia.GSLT.LanguageDef.EquationPremiseStability
 
 /-!
 # Equation-modulo transport into the combined structural WM presentation
@@ -10,6 +12,9 @@ an instance, a contextual equation path, and an equation-saturated directed
 step of the structural core each remain valid in the combined extension.
 The map is forward only; no target-to-source completeness is asserted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralSemantics
 

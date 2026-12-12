@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.HeadExpansion
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.HeadExpansion
 
 /-!
 # Reducibility over realized contexts
@@ -14,6 +16,9 @@ realized fibre recovers an ordinary reduction candidate with the exact
 constructor head expansions.  Context extension, weakening, and reindexing are
 then proved at this honest boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

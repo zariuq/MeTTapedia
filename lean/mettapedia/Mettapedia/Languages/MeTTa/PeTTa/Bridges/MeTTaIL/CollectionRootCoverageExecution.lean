@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RootCollection
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
-import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RootCollection
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
 
 /-!
 # Native root frontiers and their source meaning
@@ -10,6 +12,8 @@ For a recognized root profile, a complete frontier is exactly the successor
 relation of the independently defined presented GSLT. The actual output is
 the full ordered receipt list, including equal targets from distinct origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

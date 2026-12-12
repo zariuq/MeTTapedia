@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.DeclarationExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.DeclarationExecution
 
 /-!
 # Complete constant declaration events and retained derivation histories
@@ -9,6 +11,9 @@ the exact registered context extension together. A successful event preserves
 the logical evidence of every old cache entry and their source representation.
 The source store is unchanged: the returned theory state is an immutable value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

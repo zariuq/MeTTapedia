@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
-import Mettapedia.Machines.Cursor.QueryCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
+public import Mettapedia.Machines.Cursor.QueryCore
 
 /-!
 # Retained typed code as a provider for adaptive runtime clients
@@ -13,6 +15,9 @@ This is an optional typed-service adapter. It imposes no dependent-type service
 or per-operation certificate on ordinary untyped execution. Native syntax,
 frame-generation and owner-lifetime representations remain separate adapters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

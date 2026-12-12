@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedAdequacy
 
 /-!
 # The manuscript's COMM as one firing of the one-match step
@@ -79,6 +81,9 @@ variable is never the unopened one (`opened_row_moves`, `opened_row_moves₂`), 
 Only a root COMM between two present rows is a firing; PAR, EQUIV and REFL are not. Runs of COMM steps
 are in `CommRuns`, a computed example and the controls of each side condition in `CommControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,9 +166,9 @@ theorem psubst_dotted_congr {σ τ : PSubst} (vs : List String) (P : Pattern)
   apply psubst_getD_congr_on
   intro x member
   by_cases inside : x ∈ vs
-  · simp only [pcomp, quoteOn, if_pos inside, Option.getD_some, psubst_nQuote]
+  · simp only [pcomp, quoteOn, ite_eq_left inside, Option.getD_some, psubst_nQuote]
     exact congrArg nQuote (agree x member)
-  · simp only [pcomp, quoteOn, if_neg inside]
+  · simp only [pcomp, quoteOn, ite_eq_right inside]
     exact agree x member
 
 /-! ## The one frame of patterns, and the comm rule as a program -/
@@ -188,7 +193,8 @@ def commProgram (t u channel P Q : Pattern) : Program Tm := {commSchema t u chan
 `made₂`. -/
 def commFiring {O : Type*} (t u channel P Q : Pattern) (ρ : PSubst) (first second made₁ made₂ : O) :
     Firing O E (commProgram t u channel P Q) PUnit.unit :=
-  ⟨commSchema t u channel P Q, Set.mem_singleton _, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
+  ⟨commSchema t u channel P Q, Program.singletonOccurrence _, PUnit.unit, ρ,
+    commSelection first second made₁ made₂, []⟩
 
 /-- The variables of a rule's terms. -/
 def ruleVars (r : Rule Tm) : List String := r.terms.flatMap pvars
@@ -454,14 +460,14 @@ theorem glued_solution {t u : Pattern} {bs : Bindings} (solves : psubst bs.looku
     intro x occurs
     have notPattern : x ∉ pvars t ++ pvars u := fun inPattern => apart x inPattern (inside x occurs)
     show (if x ∈ pvars t ++ pvars u then bs.lookup x else σ x) = σ x
-    rw [if_neg notPattern]
+    rw [ite_eq_right notPattern]
   have onPatterns : ∀ term, (∀ x ∈ pvars term, x ∈ pvars t ++ pvars u) →
       psubst glued term = psubst bs.lookup term := by
     intro term inside
     apply psubst_congr
     intro x occurs
     show (if x ∈ pvars t ++ pvars u then bs.lookup x else σ x) = bs.lookup x
-    rw [if_pos (inside x occurs)]
+    rw [ite_eq_left (inside x occurs)]
   refine ⟨glued, fun e member => ?_, ?_⟩
   · show psubst glued e.1 = psubst glued e.2
     rw [outside e.1 (fun x occurs => List.mem_flatMap.mpr ⟨e, member, List.mem_append_left _ occurs⟩),
@@ -492,24 +498,24 @@ theorem unopenedLabels_made₁ (label : O → Pattern) (t u P Q : Pattern) {made
     (madeDistinct : made₁ ≠ made₂) :
     unopenedLabels label t u P Q made₁ made₂ made₁ = dotted (pvars t ++ pvars u) P := by
   show (if made₁ = made₂ then _ else if made₁ = made₁ then _ else _) = _
-  rw [if_neg madeDistinct, if_pos rfl]
+  rw [ite_eq_right madeDistinct, ite_eq_left rfl]
 
 theorem unopenedLabels_made₂ (label : O → Pattern) (t u P Q : Pattern) (made₁ made₂ : O) :
     unopenedLabels label t u P Q made₁ made₂ made₂ = dotted (pvars t ++ pvars u) Q := by
   show (if made₂ = made₂ then _ else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem unopenedLabels_other (label : O → Pattern) (t u P Q : Pattern) {made₁ made₂ o : O}
     (other₁ : o ≠ made₁) (other₂ : o ≠ made₂) : unopenedLabels label t u P Q made₁ made₂ o = label o := by
   show (if o = made₂ then _ else if o = made₁ then _ else _) = _
-  rw [if_neg other₂, if_neg other₁]
+  rw [ite_eq_right other₂, ite_eq_right other₁]
 
 theorem commFiring_label₁ (label : O → Pattern) (C : Configuration Pattern O) (t u channel P Q : Pattern)
     (ρ : PSubst) (first second made₁ made₂ : O) :
     ((commFiring t u channel P Q ρ first second made₁ made₂).result X (embed label C)).label made₁ =
       psubst ρ (dotted (pvars t ++ pvars u) P) := by
   show (if made₁ = made₁ then psubst ρ (dotted (pvars t ++ pvars u) P) else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem commFiring_label₂ (label : O → Pattern) (C : Configuration Pattern O) (t u channel P Q : Pattern)
     (ρ : PSubst) (first second : O) {made₁ made₂ : O} (madeDistinct : made₁ ≠ made₂) :
@@ -517,7 +523,7 @@ theorem commFiring_label₂ (label : O → Pattern) (C : Configuration Pattern O
       psubst ρ (dotted (pvars t ++ pvars u) Q) := by
   show (if made₂ = made₁ then _ else if made₂ = made₂ then psubst ρ (dotted (pvars t ++ pvars u) Q)
     else _) = _
-  rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+  rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 /-- **A valid base-layer COMM firing has a solution of the knowledge that unifies the two patterns.** -/
 theorem solution_of_valid {label' : O → Pattern} {t u channel P Q : Pattern} {C : Configuration Pattern O}
@@ -776,8 +782,8 @@ theorem unopened_not_opensProgram [DecidableEq O] (label : O → Pattern) (C : C
     (present₁ : first ∈ C.present) {x : String} (occurs : x ∈ pvars t) :
     ¬ OneFrame.OpensProgram patternAction label (commProgram t u channel P Q) C
       ⟨commRule t u channel P Q, [], commSelection first second made₁ made₂⟩ := by
-  rintro ⟨⟨rule, member, ext, opening, selection, seen⟩, fresh, -, image⟩
-  have same : rule = commSchema t u channel P Q := member
+  rintro ⟨⟨rule, occurrence, ext, opening, selection, seen⟩, fresh, -, image⟩
+  have same : rule = commSchema t u channel P Q := occurrence.2.symm
   subst same
   have takes := congrArg RuleInstance.take (congrArg AnnotatedRuns.Firing.rule image)
   change [psubst opening (pFor t channel P), psubst opening (pFor u channel Q)] =
@@ -812,11 +818,11 @@ theorem fresh_moves_dotted {Prog : Program Tm} (s : State Tm O) (f : Firing O E 
   rw [psubst_comp] at made
   have agree := agree_of_psubst_eq made x occurs
   by_cases quoted : x ∈ vs
-  · have quote : quoteOn vs x = some (nQuote (.fvar x)) := if_pos quoted
+  · have quote : quoteOn vs x = some (nQuote (.fvar x)) := ite_eq_left quoted
     simp only [pcomp, quote, Option.getD_some] at agree
     have zero : nQuote (.fvar x) = nQuote pZero := agree
     simp [nQuote, pZero] at zero
-  · have plain : quoteOn vs x = none := if_neg quoted
+  · have plain : quoteOn vs x = none := ite_eq_right quoted
     simp only [pcomp, plain, Option.getD_none, Option.getD_some] at agree
     simp [pZero] at agree
 
@@ -903,10 +909,10 @@ theorem dotted_reads_structural {t u : Pattern} {bs : Bindings} (gp : GroundPrin
   intro x _
   by_cases inside : x ∈ pvars t ++ pvars u
   · obtain ⟨v, found, closed⟩ := gp.covers x inside
-    simp only [pcomp, quoteOn, if_pos inside, found, Option.map_some, Option.getD_some, psubst_nQuote,
+    simp only [pcomp, quoteOn, ite_eq_left inside, found, Option.map_some, Option.getD_some, psubst_nQuote,
       psubst_of_pvars_nil σ v closed]
     rw [gp.principal σ solved x inside v found]
-  · simp only [pcomp, quoteOn, if_neg inside, lookup_eq_none_of_keys gp.keys inside, Option.map_none]
+  · simp only [pcomp, quoteOn, ite_eq_right inside, lookup_eq_none_of_keys gp.keys inside, Option.map_none]
 
 /-- **Every unifier reads a dotted continuation as the manuscript's dot, read through it.** No
 closedness of the continuation is needed. -/

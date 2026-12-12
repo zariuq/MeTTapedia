@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpoint
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.Core.FunctionalBisimulation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpoint
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.Core.FunctionalBisimulation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
 
 /-!
 # Supplied rho firings and their named pi endpoints
@@ -11,6 +14,9 @@ The converse identifies the actual selected input, output and retained
 occurrences. The returned source step is therefore tied to the supplied
 target, up to rho's existing equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpoint

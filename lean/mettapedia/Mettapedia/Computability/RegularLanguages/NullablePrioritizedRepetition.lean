@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.PrioritizedSpanFactorization
+module
+
+public import Mettapedia.Computability.RegularLanguages.PrioritizedSpanFactorization
 
 /-!
 # Empty iterations in prioritized repetition
@@ -18,6 +20,9 @@ alternative remains available. An ordered-graph reference retains that history.
 These theorems establish the path-local bounds and controls, not Rust regex
 selection, a source compiler, the native regex parser or the C matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

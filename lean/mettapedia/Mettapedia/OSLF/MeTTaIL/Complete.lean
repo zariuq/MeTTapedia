@@ -1,33 +1,35 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Deep
-import Mettapedia.OSLF.MeTTaIL.Complete.Exhaustion
-import Mettapedia.OSLF.MeTTaIL.Complete.Rounds
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
-import Mettapedia.OSLF.MeTTaIL.Complete.Step
-import Mettapedia.OSLF.MeTTaIL.Complete.Run
-import Mettapedia.OSLF.MeTTaIL.Complete.EquationJob
-import Mettapedia.OSLF.MeTTaIL.Complete.Inversion
-import Mettapedia.OSLF.MeTTaIL.Complete.Predecessors
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesChecked
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
-import Mettapedia.OSLF.MeTTaIL.Complete.Settled
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
-import Mettapedia.OSLF.MeTTaIL.Complete.Presented
-import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
-import Mettapedia.OSLF.MeTTaIL.Complete.CanonicalCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.LawCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.DescentCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
-import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoReference
-import Mettapedia.OSLF.MeTTaIL.Complete.WrapperCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoWrappers
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoCompleteness
-import Mettapedia.OSLF.MeTTaIL.Complete.ChainCoherence
-import Mettapedia.OSLF.MeTTaIL.Complete.Termination
-import Mettapedia.OSLF.MeTTaIL.Complete.Controls
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Deep
+public import Mettapedia.OSLF.MeTTaIL.Complete.Exhaustion
+public import Mettapedia.OSLF.MeTTaIL.Complete.Rounds
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+public import Mettapedia.OSLF.MeTTaIL.Complete.Step
+public import Mettapedia.OSLF.MeTTaIL.Complete.Run
+public import Mettapedia.OSLF.MeTTaIL.Complete.EquationJob
+public import Mettapedia.OSLF.MeTTaIL.Complete.Inversion
+public import Mettapedia.OSLF.MeTTaIL.Complete.Predecessors
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesChecked
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+public import Mettapedia.OSLF.MeTTaIL.Complete.Settled
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+public import Mettapedia.OSLF.MeTTaIL.Complete.Presented
+public import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.CanonicalCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.LawCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.DescentCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
+public import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoReference
+public import Mettapedia.OSLF.MeTTaIL.Complete.WrapperCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoWrappers
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoCompleteness
+public import Mettapedia.OSLF.MeTTaIL.Complete.ChainCoherence
+public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+public import Mettapedia.OSLF.MeTTaIL.Complete.Controls
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesControls
 
 /-!
 # The complete GSLT machine
@@ -65,3 +67,5 @@ explorer stays complete (`Complete.ChainCoherence.explores_of_chain`).
 Runs commit targets in standard, canonical, reflective or model form (`Complete.Normalized.Commit`);
 every published target passes the well-sortedness check (`Complete.ClassesChecked`).
 -/
+
+@[expose] public section

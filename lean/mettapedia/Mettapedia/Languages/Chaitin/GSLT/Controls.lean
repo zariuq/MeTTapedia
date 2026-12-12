@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
-import Mettapedia.Languages.TuringMachine.ClassicMachines
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
+public import Mettapedia.Languages.TuringMachine.ClassicMachines
 
 /-!
 # Separating executions of the authored Lisp evaluator
@@ -9,6 +11,9 @@ theorem, rather than unfolding a large evaluator budget. Divergence and
 incorrect outputs are ruled out by reflection. Dynamic bindings remain
 observable, and a blocked effect request is not a successful return.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

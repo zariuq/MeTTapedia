@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.InterfaceObservationKitRounds
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceObservationKitRounds
 
 /-!
 # Admission into the existing interface modal language
@@ -8,6 +10,8 @@ interface grammar using its actual arrow. The satisfaction comparison is
 earned by structural induction. Unrestricted interface bisimilarity thus
 implies agreement on all admitted bounded tests, without a finiteness premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

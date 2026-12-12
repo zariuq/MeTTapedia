@@ -1,0 +1,22 @@
+source	name	alternative	original_ms	prior_alternative_ms	run_1_ms	run_2_ms	run_3_ms	median_ms	max_ms	all_under_ceiling
+HOL/HOL01_logicScript.sml	imp_id	lesson 16 with constructive justification	43.82	273.78	15.13	16.32	16.22	16.22	16.32	yes
+HOL/HOL01_logicScript.sml	and_comm_thm	lesson 16 with constructive justification	82.13	129.97	14.69	15.75	13.22	14.69	15.75	yes
+HOL/HOL01_logicScript.sml	or_comm_thm	lesson 16 decision	346.26	141.36	18.29	22.13	23.78	22.13	23.78	yes
+HOL/HOL01_logicScript.sml	demorgan	lesson 16 decision	292.94	179.67	54.5	54.24	50.63	54.24	54.5	yes
+HOL/HOL01_logicScript.sml	arith_decide	coefficient normalization	90.84	2558.72	22.06	33.16	79.91	33.16	79.91	yes
+HOL/HOL01_logicScript.sml	simp_zero	induction or rewriting	57.08	2494.63	17.65	22.27	14.84	17.65	22.27	yes
+HOL/HOL02_inductionScript.sml	add_comm_ind	induction or rewriting	91.26	2662.04	69.54	70.86	64.92	69.54	70.86	yes
+HOL/HOL02_inductionScript.sml	length_append	induction or rewriting	131.1	2766.92	104.36	97.22	98.41	98.41	104.36	yes
+HOL/HOL02_inductionScript.sml	rev_rev	induction or rewriting	115.36	2689.01	65.66	69.29	91.12	69.29	91.12	yes
+HOL/HOL03_definitionsScript.sml	dbl_def	structural admission	534.11	6034.04	135.89	152.0	153.2	152.0	153.2	yes
+HOL/HOL03_definitionsScript.sml	dbl_two	source equations	528.72	3743.3	34.82	34.04	36.1	34.82	36.1	yes
+HOL/HOL03_definitionsScript.sml	tsize_def	structural admission	434.42	8340.24	242.04	361.53	253.95	253.95	361.53	yes
+HOL/HOL03_definitionsScript.sml	tsize_node	source equations	508.0	4044.28	33.67	52.67	38.35	38.35	52.67	yes
+HOL/HOL03_definitionsScript.sml	ev_ss0	scoped rule application	672.57	4175.73	208.81	264.39	263.85	263.85	264.39	yes
+HOL/HOL04_higher_orderScript.sml	pred_mono	scoped rule application	244.1	2748.08	40.56	67.64	50.84	50.84	67.64	yes
+HOL/HOL04_higher_orderScript.sml	select_intro	scoped rule application	330.66	2907.76	41.83	47.14	43.67	43.67	47.14	yes
+HOL/HOL05_classicalScript.sml	excluded_middle	lesson 16 decision	80.72	303.49	12.58	14.5	13.65	13.65	14.5	yes
+HOL/HOL05_classicalScript.sml	double_neg	lesson 16 decision	104.6	158.37	12.31	13.81	15.51	13.81	15.51	yes
+HOL/HOL05_classicalScript.sml	peirce	lesson 16 decision	451.98	196.55	16.1	49.53	18.97	18.97	49.53	yes
+ProgramVerification/HOL4CakeML/smokeScript.sml	dbl_two	coefficient normalization	68.25	2692.48	25.4	25.16	20.0	25.16	25.4	yes
+ProgramVerification/HOL4CakeML/smokeScript.sml	dbl_add	coefficient normalization	100.24	2527.75	25.75	38.04	30.61	30.61	38.04	yes

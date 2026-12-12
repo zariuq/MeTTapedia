@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ImpredicativeProofCore
+module
+
+public import Mettapedia.Logic.HOL.ImpredicativeProofCore
 
 /-!
 # Retained proofs for the impredicative connective encodings
@@ -8,6 +10,9 @@ calculus. Beta equalities connect the exact operator applications used by
 `ImpredicativeConnectives.expand` to their quantified bodies. These are
 constructed proof trees, not proofs recovered from semantic validity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -19,7 +24,7 @@ universe u v w
 variable {Base : Type u} {Const : Ty Base → Type v}
 variable {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
 
-private theorem substVariables {Ξ : Ctx Base} (ρ : Rename Base Γ Ξ)
+theorem substVariables {Ξ : Ctx Base} (ρ : Rename Base Γ Ξ)
     {τ : Ty Base} (term : Term Const Γ τ) :
     subst (fun i => Term.var (ρ i)) term = rename ρ term :=
   subst_ofRename ρ term
@@ -27,12 +32,12 @@ private theorem substVariables {Ξ : Ctx Base} (ρ : Rename Base Γ Ξ)
 private theorem substIdentity {τ : Ty Base} (term : Term Const Γ τ) :
     subst (fun i => Term.var i) term = term := subst_id term
 
-private def convert {p q : Formula Const Γ}
+def convert {p q : Formula Const Γ}
     (equality : ProofSyntax Const Δ (.eq p q))
     (proof : ProofSyntax Const Δ p) : ProofSyntax Const Δ q :=
   .impE (.eqPropEL equality) proof
 
-private def weakenProof {p : Formula Const Γ} {σ : Ty Base}
+def weakenProof {p : Formula Const Γ} {σ : Ty Base}
     (proof : ProofSyntax Const Δ p) :
     ProofSyntax Const (weakenHyps (σ := σ) Δ) (weaken (σ := σ) p) :=
   proof.rename Rename.weaken
@@ -188,7 +193,7 @@ theorem expand_instantiate {σ τ : Ty Base}
   rw [← expand_instantiate]
   exact expand_isCore _
 
-private theorem instantiateLiftWeaken {σ τ : Ty Base}
+theorem instantiateLiftWeaken {σ τ : Ty Base}
     (body : Term Const (σ :: Γ) τ) :
     instantiate (Term.var (Var.vz : Var (σ :: Γ) σ))
       (rename (Rename.lift Rename.weaken) body) = body := by
@@ -201,7 +206,7 @@ private theorem instantiateLiftWeaken {σ τ : Ty Base}
       cases index <;> rfl
     _ = body := subst_id body
 
-private def lambdaVariableBeta {σ τ : Ty Base}
+def lambdaVariableBeta {σ τ : Ty Base}
     (body : Term Const (σ :: Γ) τ)
     {assumptions : List (Formula Const (σ :: Γ))} :
     ProofSyntax Const assumptions

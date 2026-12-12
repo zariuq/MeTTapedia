@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceControl
-import Mettapedia.GSLT.LanguageDef.NativeOpsInvocationState
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceControl
+public import Mettapedia.GSLT.LanguageDef.NativeOpsInvocationState
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
 
 /-!
 # Actual source bodies and finite invocation trees
@@ -12,6 +14,8 @@ node's final cursor must equal the end of all child intervals. External leaves
 require the individually supplied call contract and an admitted declaration.
 The tree is a finite proof witness, not execution fuel or a production ledger.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

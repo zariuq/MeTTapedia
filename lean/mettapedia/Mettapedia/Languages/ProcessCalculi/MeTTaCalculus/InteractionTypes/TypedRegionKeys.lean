@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
 
 /-!
 # Region keys from types: sound modulo the theory by construction
@@ -37,6 +39,8 @@ of renaming `g` to `f`), with `f`, `g` of sort `A` and `c` of sort `B`.
 * A theory that relates values of different sorts makes sort keys unsound
   (`Controls.sortKeys_unsound_for_sort_changing`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

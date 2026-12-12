@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.CompleteCocompleteTopos
-import Mettapedia.CategoryTheory.SliceClassifierPullback
-import Mettapedia.CategoryTheory.CanonicalSlicePullback
-import Mettapedia.TypeTheory.PresheafClosedComprehension
-import Mettapedia.GSLT.Topos.SubobjectClassifier
+module
+
+public import Mettapedia.CategoryTheory.CompleteCocompleteTopos
+public import Mettapedia.CategoryTheory.SliceClassifierPullback
+public import Mettapedia.CategoryTheory.CanonicalSlicePullback
+public import Mettapedia.TypeTheory.PresheafClosedComprehension
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
 
 /-!
 # Logical substitution between complete and cocomplete presheaf slices
@@ -14,6 +16,9 @@ characteristic comparison, as well as the chosen cartesian closed structure.
 The resulting arrows live in the bicategory of complete and cocomplete
 elementary topoi with logical morphisms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

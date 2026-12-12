@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAtomicIdentityControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAtomicIdentityControls
 
 /-!
 # Native count queries retain actual row dependencies
@@ -12,6 +14,8 @@ separating insertion then shows why the point query alone is insufficient
 for dynamic guard revalidation. A query over actual conditional row labels
 detects the missing dependency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

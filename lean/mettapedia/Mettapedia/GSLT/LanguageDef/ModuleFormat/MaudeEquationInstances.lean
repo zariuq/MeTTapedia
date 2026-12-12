@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePreparation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePreparation
 
 /-! A source valuation produces an actual shared sorted equation instance.
 The equation must be output by the row compiler and belong to the prepared
 language. This constructs matching, substitution and sorting evidence; it
 does not supply equation normalization or conditional-premise decisions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

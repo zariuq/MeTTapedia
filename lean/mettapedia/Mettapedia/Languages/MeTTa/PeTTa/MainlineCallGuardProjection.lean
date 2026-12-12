@@ -1,5 +1,9 @@
-import Mathlib.Data.List.Sigma
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+module
+
+public import Mathlib.Data.List.Sigma
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+
+@[expose] public section
 
 /-!
 # Occurrence-preserving source projection for mainline PeTTa call guards

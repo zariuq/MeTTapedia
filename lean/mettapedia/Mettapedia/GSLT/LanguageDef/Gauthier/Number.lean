@@ -6,6 +6,9 @@ This file isolates the numeric substrate shared by the `wrat` and `ctree` execut
 pairs of rationals, integer division/modulo stay partial at zero divisors, and rational integer
 division/modulo are available only when both operands are integer rationals.
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierNumber
 

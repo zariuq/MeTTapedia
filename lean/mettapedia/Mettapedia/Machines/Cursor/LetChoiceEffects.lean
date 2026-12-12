@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.LetChoicePackets
-import Mettapedia.Machines.Cursor.LetEffectProfiles
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mettapedia.Machines.Cursor.LetChoicePackets
+public import Mettapedia.Machines.Cursor.LetEffectProfiles
+public import Mettapedia.Machines.ScopedCommit
 
 /-!
 # Choice does not distribute a shared effect prefix for free
@@ -16,6 +18,8 @@ whereas one grouped firing may consume once and emit all its values. Neither
 atomicity nor retained choice alone selects one of these source disciplines.
 These are finite shared-world search laws, not a C or language-default theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

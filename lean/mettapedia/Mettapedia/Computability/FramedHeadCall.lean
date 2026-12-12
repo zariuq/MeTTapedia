@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineContextCall
+module
+
+public import Mettapedia.Computability.StackMachineContextCall
 
 /-!
 # One physical source call retaining the remaining framed fields
@@ -8,6 +10,9 @@ output replaces that field; the remaining framed suffix is preserved in order.
 Every input, output and suffix transfer is charged. A missing first delimiter
 does not silently become an empty argument. Admitted input framing is explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

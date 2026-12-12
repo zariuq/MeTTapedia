@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.LinearEffectTransport
-import Mettapedia.Algebra.WorkSpan
+module
+
+public import Mettapedia.GSLT.Causality.LinearEffectTransport
+public import Mettapedia.Algebra.WorkSpan
 
 /-!
 # Target-native realization of transported parallelism
@@ -14,6 +16,8 @@ both chronological orders with one common target.  Only their conjunction
 licenses the one-wave WorkSpan observation; resource agreement alone cannot
 manufacture execution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Causality.ParallelEffectRealization
 

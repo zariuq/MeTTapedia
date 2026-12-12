@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Denotation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.KCandAlgebra
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Denotation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.KCandAlgebra
 
 /-!
 # Model SN and the membership of its realizers
@@ -29,6 +31,8 @@ The value side states only equalities of realizers. Membership is model SN's own
   along. Every other clause realizes all of its values alike, or reads a
   proposition that the renaming keeps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

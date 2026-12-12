@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsReflection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsReflection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
 
 /-!
 # The π-calculus with sums: restriction blocks and steps
@@ -20,6 +22,9 @@ silent summand leaves its continuation. A step reaches a block with a redex at i
 unfolding of its canonical form steps to an equivalent contractum (`simulation`), and so does a presentation of the
 canonical form (`presented`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -148,8 +153,9 @@ instance piSumBlockSignature : BlockSignature piSumCalc piSumBlock := piSumRepli
 /-- A sum of guards. -/
 def sum (guards : List Pattern) : Pattern := .apply "PiSum" [.collection .hashBag guards none]
 
-/-- An input guard. -/
-def recv (channel body : Pattern) : Pattern := .apply "PiRecv" [channel, .lambda none body]
+/-- An input guard, its bound name under any display name. -/
+def recv (channel : Pattern) (binder : Option String) (body : Pattern) : Pattern :=
+  .apply "PiRecv" [channel, .lambda binder body]
 
 /-- An output guard, followed by a process. -/
 def send (channel datum continuation : Pattern) : Pattern := .apply "PiSend" [channel, datum, continuation]
@@ -270,26 +276,27 @@ theorem binds_of_sum {guards : List Pattern} (binds : restrictionsBind piSumBloc
 /-- **A redex of the π-calculus with sums**: an input and an output on one channel, each a summand of a sum, with the
 summands before and after each; or a silent summand of a sum, with the summands before and after it. -/
 inductive Redex where
-  | comm (channel body datum continuation : Pattern) (before after before' after' : List Pattern)
+  | comm (channel : Pattern) (binder : Option String) (body datum continuation : Pattern)
+      (before after before' after' : List Pattern)
   | silent (continuation : Pattern) (before after : List Pattern)
 
 namespace Redex
 
 /-- The sums that react. -/
 def parts : Redex → List Pattern
-  | comm channel body datum continuation before after before' after' =>
-      [sum (before ++ recv channel body :: after), sum (before' ++ send channel datum continuation :: after')]
+  | comm channel binder body datum continuation before after before' after' =>
+      [sum (before ++ recv channel binder body :: after), sum (before' ++ send channel datum continuation :: after')]
   | silent continuation before after => [sum (before ++ tau continuation :: after)]
 
 /-- What they leave: the reception beside the output's continuation, or the silent summand's continuation. -/
 def result : Redex → List Pattern
-  | comm _ body datum continuation _ _ _ _ => [instantiateBVar datum body, continuation]
+  | comm _ _ body datum continuation _ _ _ _ => [instantiateBVar datum body, continuation]
   | silent continuation _ _ => [continuation]
 
 /-- Rename a redex's variables. -/
 def rename (relabel : Nat → Nat) : Redex → Redex
-  | comm channel body datum continuation before after before' after' =>
-      comm (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename relabel channel)
+  | comm channel binder body datum continuation before after before' after' =>
+      comm (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename relabel channel) binder
         (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename (liftIndex 1 relabel) body)
         (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename relabel datum)
         (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename relabel continuation)
@@ -315,8 +322,9 @@ theorem result_members {free : FreeTypeContext} {bound : List TypeExpr} (redex :
     (members : Members piSumCalc piSumBlock free bound redex.parts) :
     Members piSumCalc piSumBlock free bound redex.result := by
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
-      obtain ⟨-, bodyTyped⟩ := recv_parts (sum_guards (members _ List.mem_cons_self) (recv channel body) (by simp))
+  | comm channel binder body datum continuation before after before' after' =>
+      obtain ⟨-, bodyTyped⟩ := recv_parts
+        (sum_guards (members _ List.mem_cons_self) (recv channel binder body) (by simp))
       obtain ⟨-, datumTyped, continuationTyped⟩ := send_parts
         (sum_guards (members _ (List.mem_cons_of_mem _ List.mem_cons_self)) (send channel datum continuation) (by simp))
       intro element member
@@ -333,8 +341,8 @@ theorem result_members {free : FreeTypeContext} {bound : List TypeExpr} (redex :
 theorem result_objects (redex : Redex) (objects : ∀ part ∈ redex.parts, isObjectPattern part = true) :
     ∀ element ∈ redex.result, isObjectPattern element = true := by
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
-      have receiving := object_of_sum (objects _ List.mem_cons_self) (recv channel body) (by simp)
+  | comm channel binder body datum continuation before after before' after' =>
+      have receiving := object_of_sum (objects _ List.mem_cons_self) (recv channel binder body) (by simp)
       have sending := object_of_sum (objects _ (List.mem_cons_of_mem _ List.mem_cons_self))
         (send channel datum continuation) (by simp)
       simp only [recv, send, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at receiving sending
@@ -358,12 +366,12 @@ theorem freeIn_sum {index : Nat} {guard : Pattern} {guards : List Pattern} (memb
 theorem freeIn_result (redex : Redex) {index : Nat} {element : Pattern} (member : element ∈ redex.result)
     (free : FreeIn index element) : ∃ part ∈ redex.parts, FreeIn index part := by
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
+  | comm channel binder body datum continuation before after before' after' =>
       simp only [result, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl
       · rcases freeIn_instantiate free with inBody | inDatum
-        · exact ⟨_, List.mem_cons_self, freeIn_sum (guard := recv channel body) (by simp)
-            (freeIn_apply.mpr ⟨.lambda none body, by simp, freeIn_lambda.mpr inBody⟩)⟩
+        · exact ⟨_, List.mem_cons_self, freeIn_sum (guard := recv channel binder body) (by simp)
+            (freeIn_apply.mpr ⟨.lambda binder body, by simp, freeIn_lambda.mpr inBody⟩)⟩
         · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self,
             freeIn_sum (guard := send channel datum continuation) (by simp)
               (freeIn_apply.mpr ⟨datum, by simp, inDatum⟩)⟩
@@ -484,9 +492,10 @@ theorem canonArgument_var {name : Pattern} (isName : (∃ index, name = .bvar in
     canonArgument (canonicalOf piSumRepBlock) name = name :=
   GuardedSums.canonArgument_var piSumRepBlock isName
 
-theorem canonR_recv {channel body : Pattern}
+theorem canonR_recv {channel body : Pattern} {binder : Option String}
     (channelName : (∃ index, channel = .bvar index) ∨ ∃ name', channel = .fvar name') :
-    canonR piSumRepBlock (recv channel body) = .apply "PiRecv" [channel, .lambda none (canonR piSumRepBlock body)] := by
+    canonR piSumRepBlock (recv channel binder body) =
+      .apply "PiRecv" [channel, .lambda binder (canonR piSumRepBlock body)] := by
   unfold canonR
   rw [recv, canonP_pair]
   simp [canonsP, canonP_name channelName, canonP, argumentOf]
@@ -509,10 +518,10 @@ theorem canonR_tau {continuation : Pattern} :
   simp [argumentOf]
   rfl
 
-theorem recanon_recv {channel reading : Pattern}
+theorem recanon_recv {channel reading : Pattern} {binder : Option String}
     (channelName : (∃ index, channel = .bvar index) ∨ ∃ name', channel = .fvar name') :
-    recanon piSumRepBlock (.apply "PiRecv" [channel, .lambda none reading]) =
-      .apply "PiRecv" [channel, .lambda none (canonicalOf piSumRepBlock reading)] := by
+    recanon piSumRepBlock (.apply "PiRecv" [channel, .lambda binder reading]) =
+      .apply "PiRecv" [channel, .lambda binder (canonicalOf piSumRepBlock reading)] := by
   rw [recanon_apply_other (by simp) (by simp)]
   simp only [List.map_cons, List.map_nil, canonArgument_var channelName]
   rfl
@@ -541,9 +550,10 @@ theorem recanon_guard {free : FreeTypeContext} {bound : List TypeExpr} {label : 
 /-- **A guard read again as an input reads is an input on that channel**, its body read canonically as that input's
 body. -/
 theorem shown_recv {free : FreeTypeContext} {bound : List TypeExpr} {shown channel reading : Pattern}
-    (typed : HasType piSumCalc free bound shown (.base "Guard")) (object : isObjectPattern shown = true)
-    (read : recanon piSumRepBlock shown = .apply "PiRecv" [channel, .lambda none reading]) :
-    ∃ body, shown = .apply "PiRecv" [channel, .lambda none body] ∧ canonicalOf piSumRepBlock body = reading := by
+    {binder : Option String} (typed : HasType piSumCalc free bound shown (.base "Guard"))
+    (object : isObjectPattern shown = true)
+    (read : recanon piSumRepBlock shown = .apply "PiRecv" [channel, .lambda binder reading]) :
+    ∃ body, shown = .apply "PiRecv" [channel, .lambda binder body] ∧ canonicalOf piSumRepBlock body = reading := by
   obtain ⟨first, second, rfl, channelIs, bodyIs⟩ :=
     GuardedSums.recanon_apply_inversion₂ typed (by decide) (by decide) read
   obtain ⟨rule, member, labelIs, -, -, argumentsTyped⟩ := hasType_apply_inversion typed
@@ -554,12 +564,13 @@ theorem shown_recv {free : FreeTypeContext} {bound : List TypeExpr} {shown chann
       | cons representation bodyType bodyTyped _ =>
           simp only [parameterType?, Option.some.injEq] at channelType bodyType
           subst channelType bodyType
-          obtain ⟨inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+          obtain ⟨label, inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
           simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at object
           rw [canonArgument_var (name_cases channelTyped object.1)] at channelIs
           subst channelIs
           simp only [canonArgument, Pattern.lambda.injEq] at bodyIs
-          exact ⟨inner, rfl, bodyIs.2⟩
+          obtain ⟨rfl, bodyIs⟩ := bodyIs
+          exact ⟨inner, rfl, bodyIs⟩
 
 /-- **A guard read again as an output reads is an output of that datum on that channel**, its continuation read
 canonically as that output's continuation. -/
@@ -624,7 +635,7 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
     ∃ redex' : Redex, redex'.parts = shown ∧
       List.Forall₂ (EquationEquiv (engineBasePremises RelationEnv.empty) piSumCalc) redex'.result redex.result := by
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
+  | comm channel binder body datum continuation before after before' after' =>
       cases related with
       | cons firstAlike rest =>
           cases rest with
@@ -635,9 +646,10 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
               have secondTyped := partsMembers _ (List.mem_cons_of_mem _ List.mem_cons_self)
               have firstObject := partsObjects _ List.mem_cons_self
               have secondObject := partsObjects _ (List.mem_cons_of_mem _ List.mem_cons_self)
-              have receivingObject := object_of_sum firstObject (recv channel body) (by simp)
+              have receivingObject := object_of_sum firstObject (recv channel binder body) (by simp)
               have sendingObject := object_of_sum secondObject (send channel datum continuation) (by simp)
-              obtain ⟨channelTyped, bodyTyped⟩ := recv_parts (sum_guards firstTyped (recv channel body) (by simp))
+              obtain ⟨channelTyped, bodyTyped⟩ :=
+                recv_parts (sum_guards firstTyped (recv channel binder body) (by simp))
               obtain ⟨-, datumTyped, continuationTyped⟩ := send_parts
                 (sum_guards secondTyped (send channel datum continuation) (by simp))
               simp only [recv, send, isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at receivingObject sendingObject
@@ -649,7 +661,7 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
               have secondShownObject := shownObjects _ (List.mem_cons_of_mem _ List.mem_cons_self)
               obtain ⟨firstGuards, rfl, receiver, receiverIn, receiverRead⟩ :=
                 matched_summand context firstShownTyped firstShownObject firstTyped firstObject
-                  (guard := recv channel body) (by simp) firstAlike
+                  (guard := recv channel binder body) (by simp) firstAlike
               obtain ⟨secondGuards, rfl, sender, senderIn, senderRead⟩ :=
                 matched_summand context secondShownTyped secondShownObject secondTyped secondObject
                   (guard := send channel datum continuation) (by simp) secondAlike
@@ -663,7 +675,7 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
                 (object_of_sum secondShownObject _ senderIn) senderRead
               obtain ⟨before1, after1, firstSplit⟩ := List.append_of_mem receiverIn
               obtain ⟨before2, after2, secondSplit⟩ := List.append_of_mem senderIn
-              refine ⟨.comm channel body' datum continuation' before1 after1 before2 after2,
+              refine ⟨.comm channel binder body' datum continuation' before1 after1 before2 after2,
                 by rw [firstSplit, secondSplit]; rfl, ?_⟩
               obtain ⟨-, body'Typed⟩ := recv_parts receiverTyped
               obtain ⟨-, -, continuation'Typed⟩ := send_parts senderTyped
@@ -696,8 +708,9 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
 
 /-! ## The reactions of the π-calculus with sums -/
 
-theorem canonP_recv_ne_nil (channel body : Pattern) : canonP piSumRepBlock (recv channel body) ≠ Prenex.nil :=
-  GuardedSums.canonP_pair_ne_nil piSumRepBlock "PiRecv" channel (.lambda none body)
+theorem canonP_recv_ne_nil (channel : Pattern) (binder : Option String) (body : Pattern) :
+    canonP piSumRepBlock (recv channel binder body) ≠ Prenex.nil :=
+  GuardedSums.canonP_pair_ne_nil piSumRepBlock "PiRecv" channel (.lambda binder body)
 
 theorem canonP_send_ne_nil (channel datum continuation : Pattern) :
     canonP piSumRepBlock (send channel datum continuation) ≠ Prenex.nil :=
@@ -720,10 +733,10 @@ theorem Redex.atoms (redex : Redex) : ∀ part ∈ redex.parts, isObjectPattern 
         isReplicated piSumRepBlock (canonR piSumRepBlock part) = false := by
   intro part member object binds
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
+  | comm channel binder body datum continuation before after before' after' =>
       simp only [Redex.parts, List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl
-      · exact canonP_sum_atom (guard := recv channel body) (by simp) (canonP_recv_ne_nil _ _) object binds
+      · exact canonP_sum_atom (guard := recv channel binder body) (by simp) (canonP_recv_ne_nil _ _ _) object binds
       · exact canonP_sum_atom (guard := send channel datum continuation) (by simp) (canonP_send_ne_nil _ _ _) object
           binds
   | silent continuation before after =>
@@ -741,7 +754,7 @@ theorem Redex.fires {free : FreeTypeContext} {bound : List TypeExpr} (redex : Re
   have released := redex.result_members fun part member => members part (permutation.mem_iff.mpr
     (List.mem_append_left _ member))
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
+  | comm channel binder body datum continuation before after before' after' =>
       simp only [Redex.parts, List.cons_append, List.nil_append] at permutation
       have long : 2 ≤ components.length := by rw [permutation.length_eq]; simp
       obtain ⟨i, hi, j, hj, firstAt, secondAt, restPerm⟩ := indices_of_perm_two permutation
@@ -750,7 +763,7 @@ theorem Redex.fires {free : FreeTypeContext} {bound : List TypeExpr} (redex : Re
         GuardedSums.bagPerm_cons2_equiv members (released _ (by simp [Redex.result]))
           (released _ (by simp [Redex.result])) restPerm⟩
       rw [body_of_long long]
-      exact .comm i hi j hj before.length (by simp) before'.length (by simp) channel none body datum continuation
+      exact .comm i hi j hj before.length (by simp) before'.length (by simp) channel binder body datum continuation
         firstAt secondAt (getElem_split _ _ _) (getElem_split _ _ _)
   | silent continuation before after =>
       simp only [Redex.parts, List.cons_append, List.nil_append] at permutation
@@ -803,20 +816,15 @@ theorem step_block {source target : Pattern} (step : PiSumRawStep source target)
       have objects := bag_objects object
       have firstObject := objects _ (List.getElem_mem hi)
       have secondObject := objects _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
-      have firstTyped := members _ (List.getElem_mem hi)
-      rw [first] at firstObject firstTyped
+      rw [first] at firstObject
       rw [second] at secondObject
       cases bag_tail_none (kind := .hashBag) (elements := guards) (tail := sumTail)
         (by simpa [isObjectPattern, isObjectPatternList] using firstObject)
       cases bag_tail_none (kind := .hashBag) (elements := guards') (tail := sumTail')
         (by simpa [isObjectPattern, isObjectPatternList] using secondObject)
-      have receiverTyped := sum_guards firstTyped _ (List.getElem_mem hk)
-      have receiverObject := object_of_sum firstObject _ (List.getElem_mem hk)
-      rw [receiving] at receiverTyped receiverObject
-      cases GuardedSums.binder_of_typed_pair (block := piSumBlock) receiverTyped receiverObject
-      let redex : Redex := .comm channel body datum continuation (guards.take k) (guards.drop (k + 1))
+      let redex : Redex := .comm channel binder body datum continuation (guards.take k) (guards.drop (k + 1))
         (guards'.take l) (guards'.drop (l + 1))
-      have firstIs : elements[i] = sum (guards.take k ++ recv channel body :: guards.drop (k + 1)) := by
+      have firstIs : elements[i] = sum (guards.take k ++ recv channel binder body :: guards.drop (k + 1)) := by
         rw [first, sum, recv, ← receiving, ← split_at guards k hk]
       have secondIs : (elements.eraseIdx i)[j] =
           sum (guards'.take l ++ send channel datum continuation :: guards'.drop (l + 1)) := by

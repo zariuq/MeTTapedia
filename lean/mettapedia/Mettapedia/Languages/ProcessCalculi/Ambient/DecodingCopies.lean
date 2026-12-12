@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingAbsorb
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingAbsorb
 
 /-!
 # Where a copy group sits and what it places
@@ -11,6 +13,9 @@ restrictions it uses that the replicated component does not, and sharing none of
   another location would place it at the replicated component's own location, whose ambient would then sit, through
   markers of the group only, inside itself, which nested locations rule out.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

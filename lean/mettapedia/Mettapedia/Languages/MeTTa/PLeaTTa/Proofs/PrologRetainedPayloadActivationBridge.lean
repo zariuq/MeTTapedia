@@ -12,8 +12,13 @@ Main exports:
   SelectedHeadActivationChronology.restoreSnapshot,
   RetainedCallPayloadSnapshot.activateSelectedHead
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceActivationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceActivationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetainedPayloadActivationBridge
 

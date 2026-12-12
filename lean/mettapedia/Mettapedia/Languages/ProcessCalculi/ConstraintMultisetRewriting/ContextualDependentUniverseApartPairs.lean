@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseApart
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseApart
 
 /-!
 # A universe in a component of a pair
@@ -14,6 +16,9 @@ type of `u`, and a universe that `u` does not hold is not equal to a type of `u`
 These are the statements behind a refutation through the components of a pair. The refutation itself, which reads
 the equations of a store, is not built here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

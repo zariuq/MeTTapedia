@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Publishing bindings from changed-key notifications
@@ -15,6 +17,8 @@ native alias graph realizes the store, or that the C/FFI implementation is safe.
 Those are separate integration obligations. In particular, a branch must restore
 both its retained state and its notification queue on rollback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

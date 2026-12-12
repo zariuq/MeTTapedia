@@ -1,12 +1,17 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference
 
 /-! Addressed proof fixtures over the real scope-indexed HOL syntax arena. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference.Controls
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 
-private structure Builder where
+structure Builder where
   atoms : Array HOLSyntaxArena.Row := #[]
   tables : Array TableRow := #[]
   nodes : Array Node := #[]
@@ -14,31 +19,31 @@ private structure Builder where
   seqs : Nat := 0
   assertions : Nat := 0
 
-private abbrev Build := StateM Builder
+abbrev Build := StateM Builder
 
-private def atom (head : HOLSyntaxArena.Head) (refs : List Nat := []) : Build Nat :=
+def atom (head : HOLSyntaxArena.Head) (refs : List Nat := []) : Build Nat :=
   modifyGet fun b => (b.atoms.size, {b with atoms := b.atoms.push ⟨head,refs⟩})
 
-private def named (r : NamedRow) : Build Nat :=
+def named (r : NamedRow) : Build Nat :=
   modifyGet fun b => (b.named, {b with named := b.named+1, tables := b.tables.push (.named r)})
 
-private def seq (hyps : List Nat) (c : Nat) : Build Nat :=
+def seq (hyps : List Nat) (c : Nat) : Build Nat :=
   modifyGet fun b => (b.seqs, {b with seqs := b.seqs+1, tables := b.tables.push (.sequent ⟨hyps,c⟩)})
 
-private def assertion (s : Nat) (deps : List Nat := []) : Build Nat :=
+def assertion (s : Nat) (deps : List Nat := []) : Build Nat :=
   modifyGet fun b => (b.assertions,
     {b with assertions := b.assertions+1, tables := b.tables.push (.theoremRow ⟨s,deps⟩)})
 
-private def infer (op : Op) (result : Nat) : Build Nat :=
+def infer (op : Op) (result : Nat) : Build Nat :=
   modifyGet fun b => (b.nodes.size, {b with nodes := b.nodes.push ⟨op,result,("hol.graph",b.nodes.size)⟩})
 
-private structure Vocabulary where
+structure Vocabulary where
   scope : Nat
   bool : Nat
   arrow : Nat
   equality : Nat
 
-private def eqn (v : Vocabulary) (ty lhs rhs : Nat) : Build Nat := do
+def eqn (v : Vocabulary) (ty lhs rhs : Nat) : Build Nat := do
   let tail ← atom .tyApp [v.arrow,ty,v.bool]
   let schema ← atom .tyApp [v.arrow,ty,tail]
   let eq ← atom .constant [v.scope,v.equality,schema]
@@ -50,7 +55,7 @@ inductive Change where
   | alphaBeta | badShadow | reverseTypeMap | forwardProof | openAssumption | extraAxiom | nonBoolSupport
   deriving DecidableEq, Repr
 
-private def fixture (change : Change) : Build (Nat × Nat) := do
+def fixture (change : Change) : Build (Nat × Nat) := do
   let root ← atom .rootScope
   let boolTy ← atom .tyApp [← atom (.opSymbol (.mk (.global "bool") .undefined))]
   let v : Vocabulary := ⟨root,boolTy, ← atom (.opSymbol TypeOp.function), ← atom (.constSymbol Const.equality)⟩
@@ -115,7 +120,7 @@ def verify (policy : AxiomPolicy) [DecidablePred policy] (c : Change) : Bool :=
   let (rows,g) := exampleGraph c
   (HOLSyntaxArena.replay rows).any (fun cache => check policy cache g)
 
-private abbrev allow : AxiomPolicy := fun _ => True
+abbrev allow : AxiomPolicy := fun _ => True
 
 set_option maxHeartbeats 1500000 in
 theorem all_primitives : verify emptyAxiomPolicy .none = true := by decide +kernel

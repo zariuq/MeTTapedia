@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.OSLF.MeTTaIL.ScopedSyntax
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.OSLF.MeTTaIL.ScopedSyntax
 
 /-!
 # The pattern language, presented as a binding signature
@@ -29,6 +31,8 @@ distinguishes.
 they are families indexed by their length; this keeps a translated argument list
 an argument list of the same shape, which is what makes erasure agree.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
 
 /-!
 # Occurrence-preserving class-aware packed forests
@@ -14,6 +16,9 @@ data; `Replays` checks each selected certificate against the supplied parser
 profile, compiled plan, and input.  `Complete` is an exact proof-fibre
 criterion rather than equality of result sets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

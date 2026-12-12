@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeSource
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
-import Mettapedia.Logic.ConstraintTypes.OrderedSearchTrace
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeSource
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
+public import Mettapedia.Logic.ConstraintTypes.OrderedSearchTrace
 
 /-! The inductive ordered source and the recursive trace evaluator agree
 at every visited finite-depth query, including its emitted binding frames
 and any terminal stop. The proof separately checks the unification leaves. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

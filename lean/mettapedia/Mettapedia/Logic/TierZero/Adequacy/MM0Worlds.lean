@@ -1,12 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0
-import Mettapedia.Logic.TierZero.Kernel2.Render
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0
+public import Mettapedia.Logic.TierZero.LogicalFramework.Render
 
 /-!
-# MM0 claims as kernel-v2 worlds
+# MM0 claims as worlds of the logical framework
 
 The MM0 presentation of a finite environment and MM0 claims, as a world of admissions and claims
-with string names (`Name.str`), so that the Lean kernel and the MeTTa kernel-v2 run on identical
-inputs with bound variables: the claims' formals carry their kinds, `(scope X)` for a bound variable
+with string names (`Name.str`), so that the Lean kernel and the MeTTa logical framework run on
+identical inputs with bound variables: the claims' formals carry their kinds, `(scope X)` for a bound variable
 and `(dep X (I …))` for a regular one (`Claim.render`).
 
 `Controls.nfWorld`: the rules of the control environment `MM0.Controls.E` and the claims of
@@ -17,22 +19,38 @@ names, so `thm1` and `thm3` are accepted and become rules: `thm3`'s proof decide
 structure. `thm2` is refused.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.MM0
 
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.MM0.Kernel
+
+/-- A decimal digit as a string. -/
+def digitStr : ℕ → String
+  | 0 => "0" | 1 => "1" | 2 => "2" | 3 => "3" | 4 => "4"
+  | 5 => "5" | 6 => "6" | 7 => "7" | 8 => "8" | _ => "9"
+
+/-- The decimal numeral of `n`, with `f` bounding its number of digits. -/
+def natStrAux : ℕ → ℕ → String
+  | 0, _ => ""
+  | f + 1, n => (if n < 10 then "" else natStrAux f (n / 10)) ++ digitStr (n % 10)
+
+/-- The decimal numeral of a number, by structural recursion, so the kernel computes it: the
+controls below are decided by running worlds whose rule names are these strings. -/
+def natStr (n : ℕ) : String := natStrAux (n + 1) n
 
 /-- A rule name as a string. -/
 def Name.str : Name → String
-  | .con c => s!"con{c}"
-  | .thm t => s!"thm{t}"
-  | .cvRefl s => s!"cv-refl{s}"
+  | .con c => "con" ++ natStr c
+  | .thm t => "thm" ++ natStr t
+  | .cvRefl s => "cv-refl" ++ natStr s
   | .cvSymm => "cv-symm"
   | .cvTrans => "cv-trans"
-  | .cvCong c => s!"cv-cong{c}"
-  | .unfold c => s!"unfold{c}"
+  | .cvCong c => "cv-cong" ++ natStr c
+  | .unfold c => "unfold" ++ natStr c
   | .conv => "conv"
 
 /-- The judgments of the MM0 presentation: `(bv s X)`, `(ty s E)`, `(cv s E F)`, `(pf E)`. -/
@@ -78,6 +96,9 @@ directly or by structure. -/
 theorem nfWorld_rules :
     ((runWorld 100 nfWorld).L.rules.map Prod.fst) = nfNames.map Name.str ++ ["thm1", "thm3"] := by
   decide +kernel
+
+/-- The numerals are the decimal ones. -/
+example : natStr 0 = "0" ∧ natStr 7 = "7" ∧ natStr 1207 = "1207" := by decide +kernel
 
 end Controls
 

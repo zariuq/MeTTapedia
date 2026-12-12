@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Judgment
 
 /-!
 # Weak-head steps of annotated terms, with root steps and scrutinee steps
@@ -23,6 +25,8 @@ different rules never apply to one term: an abstraction, a pair, a spine of a
 computing constant below its arity and an accepted scrutinee are weak-head normal
 forms of the rule package, and that is read off the erasures.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

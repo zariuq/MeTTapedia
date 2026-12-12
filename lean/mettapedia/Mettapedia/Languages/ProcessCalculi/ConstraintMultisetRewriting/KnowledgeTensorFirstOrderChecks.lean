@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrder
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrder
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
 
 /-!
 # The first-order step with all its checks, as graded tensor proofs
@@ -18,6 +20,8 @@ on the frame in the sense of `CheckedSystem`.
   of check, are exactly the graded tensor proofs whose grade admits the empty frame and whose
   final knowledge is consistent, with the same uses in the same order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

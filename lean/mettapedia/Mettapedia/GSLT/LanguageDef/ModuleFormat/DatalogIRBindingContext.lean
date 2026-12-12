@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRNames
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBodyCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRNames
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBodyCompilation
 
 /-! Actual clause contexts assign relation slots their relation sort and all
 literal, logical and anonymous slots their value sort. Duplicate consistent
 entries do not require an extra uniqueness assumption for lookup typing. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

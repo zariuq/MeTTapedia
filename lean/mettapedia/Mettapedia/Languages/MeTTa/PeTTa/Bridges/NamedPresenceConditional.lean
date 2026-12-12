@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCallOperands
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCallOperands
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceSource
 
 /-!
 # Authored named presence conditionals
@@ -9,6 +11,9 @@ freshness after pure variable-operand preparation. It retains all selected
 alternatives. No guard result or successful source run is an input to the
 certificate. The source snapshot and witness-copy outcome remain explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,45 +1,47 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MORKCommBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.PathMapBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
-import Mettapedia.Languages.ProcessCalculi.MORK.ArithmeticExtension
-import Mettapedia.Languages.ProcessCalculi.MORK.BridgeWorkspaceInterfaceRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.BridgeCursorInterfaceRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.BridgeAlgebraInterfaceRefinement
-import Mettapedia.Languages.ProcessCalculi.MORK.PathOfAtomEncodingContract
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
-import Mettapedia.Languages.ProcessCalculi.MORK.CapabilityProfile
-import Mettapedia.Languages.ProcessCalculi.MORK.WriteResourceResolution
-import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.GSLTNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxUTF8
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ParserProfileWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenUTF8
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlanWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedReloadCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ProviderExtension
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaZeroBoundary
-import Mettapedia.Languages.ProcessCalculi.MORK.OccurrenceSeam
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Expressiveness
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineReference
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2FunctionCalls
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2CallLocality
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SupportKernelBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MORKCommBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.PathMapBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+public import Mettapedia.Languages.ProcessCalculi.MORK.ArithmeticExtension
+public import Mettapedia.Languages.ProcessCalculi.MORK.BridgeWorkspaceInterfaceRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.BridgeCursorInterfaceRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.BridgeAlgebraInterfaceRefinement
+public import Mettapedia.Languages.ProcessCalculi.MORK.PathOfAtomEncodingContract
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+public import Mettapedia.Languages.ProcessCalculi.MORK.CapabilityProfile
+public import Mettapedia.Languages.ProcessCalculi.MORK.WriteResourceResolution
+public import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.GSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxUTF8
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ParserProfileWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenUTF8
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlanWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedReloadCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ProviderExtension
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaZeroBoundary
+public import Mettapedia.Languages.ProcessCalculi.MORK.OccurrenceSeam
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Expressiveness
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineReference
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2FunctionCalls
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2CallLocality
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SupportKernelBridge
 
 /-!
 # MORK: Minimal Model 2 (MM2) Formalization
@@ -266,3 +268,5 @@ Details likely to change in future MORK versions (not formalized here):
 Canaries in `ThreePhaseExec.lean` pin the authored hosted protocol. They are not
 claims that upstream MORK itself gives semantic meaning to those phase bands.
 -/
+
+@[expose] public section

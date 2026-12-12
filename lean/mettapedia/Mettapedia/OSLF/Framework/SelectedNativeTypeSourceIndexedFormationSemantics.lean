@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDisplayedSemantics
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedSemanticDecoding
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDisplayedSemantics
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedSemanticDecoding
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
 
 /-!
 # Independent universe and formation semantics for selected native types
@@ -24,6 +26,9 @@ encoding of that semantic view.  This leaves introduction and checker-wide
 derivation soundness to later modules without allowing either to define the
 meaning established here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

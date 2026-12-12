@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Limits
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Limits
 
 /-!
 # Located atoms: a right side with a variable that the left side does not bind
@@ -18,6 +20,9 @@ has at most one result, as in the two other candidates.
   `c` steps to the sort of types and to the sort of kinds, and its image does
   not step to the images of both.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

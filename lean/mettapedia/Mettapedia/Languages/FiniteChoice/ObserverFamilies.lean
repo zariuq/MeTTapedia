@@ -1,4 +1,6 @@
-import Mettapedia.Languages.FiniteChoice.ObserverLattice
+module
+
+public import Mettapedia.Languages.FiniteChoice.ObserverLattice
 
 /-!
 # A family of plain observers versus one aggregate observer
@@ -38,6 +40,8 @@ single run ever produced (`separate_runs_admit_impossible_combinations`).
 That is a genuine constraint, and it is about sharing a run rather than about
 how the answer is packaged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.ObserverFamilies
 

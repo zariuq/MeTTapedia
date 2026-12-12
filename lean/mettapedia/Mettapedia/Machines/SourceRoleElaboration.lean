@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ExecutionControl
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Machines.ExecutionControl
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # PeTTa source shapes and basic occurrence words
@@ -15,6 +17,9 @@ precedence. Certification of lists, closures and held values, recursive child
 planning, control decoding and concrete C storage retain their own obligations.
 The value-origin input is that certification, not an inspection of its payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Syntax.Type
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Type
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

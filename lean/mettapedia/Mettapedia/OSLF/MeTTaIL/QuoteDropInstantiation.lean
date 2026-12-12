@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.QuoteDropReflective
+module
+
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropReflective
 
 /-!
 # Instantiating right sides with quote-drop normal captures
@@ -12,6 +14,9 @@ one and the reflective one (`binderRespects_ordinary`, `binderRespects_reflectiv
 Captures recovered from a term whose drops are applied to names keep that property
 (`matches_dropsNamed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

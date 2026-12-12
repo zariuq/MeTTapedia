@@ -3,12 +3,21 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.Probability.Independence.Basic
-import Mathlib.Probability.ConditionalProbability
-import Mathlib.Probability.BorelCantelli
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.Probability.BorelCantelli
 
 /-!
 # Billingsley Chapter 1, Section 4: Denumerable Probabilities
@@ -39,6 +48,8 @@ We present the results following Billingsley's exposition for pedagogical clarit
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 4][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -154,14 +165,14 @@ theorem indep_compl_right {A B : Set Ω} (hA : MeasurableSet A) (hB : Measurable
   -- Key: A ∩ Bᶜ = A \ (A ∩ B)
   have h_set : A ∩ Bᶜ = A \ (A ∩ B) := by
     ext x
-    simp only [mem_inter_iff, mem_compl_iff, mem_diff]
+    simp only [mem_inter_iff, mem_compl_iff, Set.mem_sdiff]
     tauto
   rw [h_set]
   -- Use measure_diff: μ(A \ (A ∩ B)) = μ(A) - μ(A ∩ B)
   have h_subset : A ∩ B ⊆ A := inter_subset_left
   have h_meas : MeasurableSet (A ∩ B) := hA.inter hB
   have h_fin : μ (A ∩ B) ≠ ⊤ := measure_ne_top μ (A ∩ B)
-  rw [measure_diff h_subset h_meas.nullMeasurableSet h_fin]
+  rw [measure_sdiff h_subset h_meas.nullMeasurableSet h_fin]
   -- Use independence: μ(A ∩ B) = μ(A) * μ(B)
   rw [h]
   -- ENNReal: μ(A) - μ(A) * μ(B) = μ(A) * (1 - μ(B)) = μ(A) * μ(Bᶜ)

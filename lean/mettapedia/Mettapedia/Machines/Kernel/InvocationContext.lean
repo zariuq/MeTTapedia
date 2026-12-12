@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.AuthorityCustody
+module
+
+public import Mettapedia.Machines.Kernel.AuthorityCustody
 
 /-!
 # Invocation authority and continuation strategy
@@ -11,6 +13,8 @@ polls.
 The theorems concern the abstract transition system. The native interfaces
 carry separate obligations for authentication, scheduling and settlement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

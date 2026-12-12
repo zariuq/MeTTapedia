@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkObservation
 
 /-! Extensional equality and commutation for ordered reflective sink batches. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

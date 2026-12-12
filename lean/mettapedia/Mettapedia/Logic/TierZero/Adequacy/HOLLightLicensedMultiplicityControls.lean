@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedRootControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedRootControls
 
 /-!
 # Duplicate private license rows add distinct administrative selections
@@ -8,6 +10,9 @@ the same resulting configuration. Logical reachability identifies that result;
 enumeration of selection witnesses still distinguishes the two. Canonical
 metadata uniqueness is therefore an additional count-preservation obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

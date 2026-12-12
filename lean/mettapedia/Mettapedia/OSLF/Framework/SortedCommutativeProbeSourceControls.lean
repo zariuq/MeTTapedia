@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceReadout
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceReadout
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceControls
 
 /-!
 # Actual source matching, complete payload and nondeterministic Cut controls
@@ -11,6 +13,8 @@ matches at the same equation class; both complete targets really fire and
 cannot be served by a deterministic decoder. Nullary ask retains its fresh
 bundle sort, and separately supplied equal-target origins remain distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

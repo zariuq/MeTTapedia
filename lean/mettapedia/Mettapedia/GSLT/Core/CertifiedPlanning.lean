@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Core.Composition
-import Mathlib.Data.Finset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Observation cells and finitely supported realization plans
@@ -29,6 +32,8 @@ infinite or dynamically discovered dependencies would require a broader
 dependency contract; nothing here rules one out or identifies this interface
 with a final architecture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 
@@ -469,20 +474,23 @@ inductive State where
   | admitted (payload : Nat)
   | planned (payload : Nat)
   | serialized (payload : Nat)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.CompilationTraceCanary.State
 
 inductive Stage where
   | sourceSelection
   | sourceAdmission
   | planCompilation
   | artifactSerialization
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.CompilationTraceCanary.Stage
 
 /-- Raw evidence may lie about either the stage or the payload. -/
 structure Evidence where
   stage : Stage
   claimedPayload : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.CompilationTraceCanary.Evidence
 
 def observe : State → Nat
   | .authored payload

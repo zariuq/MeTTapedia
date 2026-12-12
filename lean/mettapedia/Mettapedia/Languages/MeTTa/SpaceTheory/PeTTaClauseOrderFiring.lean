@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRelativeClauseOrder
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRelativeClauseOrder
 
 /-! # A verified clause traversal may prepare an addressed PeTTa application
 The plan covers the current head block and current head-use observations.
 At an entered user call the existing publication rule still checks the
 actual call position, the entry catalogue, and the proposed write.
 This is selection, not execution of an RHS. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRelativeClauseOrder
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

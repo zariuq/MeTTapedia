@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAnswerFamilies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchemaBatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAnswerFamilies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchemaBatch
 
 /-!
 # Contextual collect answers become separately scoped publication templates
@@ -17,6 +19,9 @@ constructed-template production mode. Candidate order is not specified by
 the finite answer set; ordered collection retains its separate scanner
 contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

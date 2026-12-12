@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
-import Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.MemoryBinding
+public import Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise
 
 /-!
 # Testing occurrence use before matching
@@ -9,6 +11,9 @@ only the taken identities; TAKE also scans the read identities.
 The native gate loads the candidate identity once, and stops at
 the first equal held identity. No test compares atom values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -262,7 +267,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
 
 namespace Examples
 
-private def prefixUse : Match Word Unit := ⟨(), [7], [3], [], []⟩
+def prefixUse : Match Word Unit := ⟨(), [7], [3], [], []⟩
 
 theorem a_prior_read_blocks_take_but_not_read :
     Role.take.allows prefixUse 3 = false ∧ Role.read.allows prefixUse 3 = true := by decide +kernel

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafHigherOrderDependentSigma
-import Mettapedia.TypeTheory.PresheafCodomainFoundationControls
+module
+
+public import Mettapedia.GSLT.Topos.PresheafHigherOrderDependentSigma
+public import Mettapedia.TypeTheory.PresheafCodomainFoundationControls
 
 /-!
 # Complete witness and future controls for the admitted language
@@ -11,6 +13,9 @@ finite positions that the strong sum retains. The independent mono
 display equivalence covers a future-only inclusion over its unchanged
 base, including the absent present inhabitant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

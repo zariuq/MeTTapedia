@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationHostedJudgments
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationHostedJudgments
 
 /-!
 # Source-faithful ingress for authored cumulative-tower candidate constants
@@ -18,6 +20,9 @@ declaration-hosted cumulative-tower candidate typing judgment directly.  No chec
 typing calculus is introduced here; a generated raw-ingress presentation can
 consume this exact interface later.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -207,15 +212,15 @@ theorem hosted_lookup_reflects_source
 
 /-! ## Positive and negative controls -/
 
-private def exampleName : DeclName := `CumulativeTower.AuthoredIngress.A
+def exampleName : DeclName := `CumulativeTower.AuthoredIngress.A
 
-private def firstEntry : Entry Tower.Head where
+def firstEntry : Entry Tower.Head where
   type := .head (.sort Tower.zero)
 
-private def shadowedEntry : Entry Tower.Head where
+def shadowedEntry : Entry Tower.Head where
   type := .head (.sort (.succ Tower.zero))
 
-private def equation : EquationSchema where
+def equation : EquationSchema where
   label := `CumulativeTower.AuthoredIngress.eq
   arity := 0
   context := .nil
@@ -223,7 +228,7 @@ private def equation : EquationSchema where
   right := .head .legacyGround
   type := .head (.sort Tower.zero)
 
-private def sourceDeclarations : List SourceDeclaration :=
+def sourceDeclarations : List SourceDeclaration :=
   [.equation equation,
    .constant exampleName firstEntry,
    .constant exampleName shadowedEntry]

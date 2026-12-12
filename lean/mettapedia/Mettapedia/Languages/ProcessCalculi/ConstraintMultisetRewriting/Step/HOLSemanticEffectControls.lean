@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticEffectSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProfileControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticEffectSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProfileControls
 
 /-! # General semantic effects beyond literal transport and admission
 
@@ -7,6 +9,9 @@ One constructed interpretation accepts normalization and a consistent strict
 extension, rejects forgetting a necessary equation, and interprets the
 prepared effect of a refused candidate without manufacturing permission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

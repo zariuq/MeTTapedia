@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
 
 /-!
 # Scoped absence and census from ordinary matching
@@ -10,6 +12,9 @@ entry occurrence store. This gives scoped absence and counting in the
 existing rule syntax. Authority to keep that slice stable is a separate
 operational property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,25 +64,25 @@ open Mettapedia.Logic.LP
 open Examples (c)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Controls (atoms action)
 
-private abbrev Value := Bool × Term atoms
-private abbrev A : SubstitutionAction Value (Subst atoms) := LocatedSubstitution.action action
-private abbrev X := frames A
-private abbrev E := ext A
+abbrev Value := Bool × Term atoms
+abbrev A : SubstitutionAction Value (Subst atoms) := LocatedSubstitution.action action
+abbrev X := frames A
+abbrev E := ext A
 
-private def location (o : ℕ) : Bool := o != 0
+def location (o : ℕ) : Bool := o != 0
 
-private def world (present : Finset ℕ) : State (Terms Value) ℕ :=
+def world (present : Finset ℕ) : State (Terms Value) ℕ :=
   ⟨PUnit.unit, [], present, fun o => (location o, c 1)⟩
 
-private def announce (checks : List (Check Value)) : Rule (Terms Value) :=
+def announce (checks : List (Check Value)) : Rule (Terms Value) :=
   ⟨PUnit.unit, ⟨[], [], [], checks, [(true, c 2)]⟩, []⟩
 
-private def announcement (checks : List (Check Value)) :
+def announcement (checks : List (Check Value)) :
     Firing ℕ E ({announce checks} : Program (Terms Value)) PUnit.unit :=
-  ⟨announce checks, rfl, PUnit.unit, Subst.id atoms, ⟨[], [], [2]⟩, []⟩
+  ⟨announce checks, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[], [], [2]⟩, []⟩
 
-private def absent : Check Value := .predicate .none (true, c 1)
-private def census : Check Value := .count (true, c 1) 0
+def absent : Check Value := .predicate .none (true, c 1)
+def census : Check Value := .count (true, c 1) 0
 
 private theorem matches_one (σ : Subst atoms) (present : Finset ℕ) :
     matchesAt X (a := PUnit.unit) (b := PUnit.unit) σ ((world present).label) present (true, c 1) =
@@ -100,7 +105,7 @@ private theorem rows_identity (checks : List (Check Value)) (present : Finset �
   funext o
   exact A.apply_identity _
 
-private theorem permitted (check : Check Value) (ground : ∀ t ∈ checkTerms check, ∀ σ, A.apply σ t = t)
+theorem permitted (check : Check Value) (ground : ∀ t ∈ checkTerms check, ∀ σ, A.apply σ t = t)
     (holds : ∀ σ : Subst atoms,
       checkHolds X (a := PUnit.unit) (b := PUnit.unit) σ ((world {0}).label) {0} check) :
     (announcement [check]).Admits X (world {0}) := by

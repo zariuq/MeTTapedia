@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Chaitin.Syntax
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Languages.Chaitin.Syntax
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Historical Lisp data in the shared MeTTa wire carrier
@@ -14,6 +16,8 @@ evaluation or substitution operation.
 The wire operations below inspect the representation directly. Their
 commuting laws include Chaitin's atomic `car`/`cdr` and permissive `cons`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordOperand
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordOperand
 
 /-!
 Whole native record-word, record-count and record-bytes interfaces. The shared
@@ -8,6 +10,9 @@ and length, without copying, allocation or a nullness test. The logical union
 profile uses the active payload: a word, a Bytes record, or a Words record.
 Concrete union and structure layout is a separate ABI obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -212,11 +217,11 @@ theorem null_selector_has_no_other_value_or_effect {World : Type} (selector : Se
   | missing selected => cases selected; exact ⟨rfl, rfl⟩
   | present selected _ => cases selected
 
-private def view : Address := ⟨4, 0, []⟩
-private def record : Address := ⟨9, 0, []⟩
-private def operands : Address := ⟨12, 0, []⟩
-private def bytes : Address := ⟨30, 0, []⟩
-private def memory (tag : Word) (payload : SourceValue) (poisoned : Bool := false) : SourceMemory :=
+def view : Address := ⟨4, 0, []⟩
+def record : Address := ⟨9, 0, []⟩
+def operands : Address := ⟨12, 0, []⟩
+def bytes : Address := ⟨30, 0, []⟩
+def memory (tag : Word) (payload : SourceValue) (poisoned : Bool := false) : SourceMemory :=
   ⟨fun storage element => if element = 0 then
       if storage = 4 then some (.record "RecordView" [.reference (some record), .bool poisoned])
       else if storage = 9 then some (.record "BinaryRecord"
@@ -275,7 +280,7 @@ theorem poisoned_selector_returns_default_without_payload_access {World : Type}
       (sourceDefault selector) { state with memory := memory 7 .unit true } :=
   .missing (.poisoned 0 (kind selector) rfl)
 
-private def poisonedMemory (tag : Word) (payload : SourceValue) : SourceMemory :=
+def poisonedMemory (tag : Word) (payload : SourceValue) : SourceMemory :=
   NativeOps.sourceStoreCell (memory tag payload) 4 0
     (.record "RecordView" [.reference (some record), .bool true])
 

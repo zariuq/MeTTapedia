@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramAdjunction
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramAdjunction
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # The quantified program construction monad and its actual fold
@@ -10,6 +12,9 @@ theory, retaining all old context arrows and the complete supplied program
 and event readings. Both quantifiers fold through their canonical closed
 comparisons. Only the quantified program stratum is asserted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

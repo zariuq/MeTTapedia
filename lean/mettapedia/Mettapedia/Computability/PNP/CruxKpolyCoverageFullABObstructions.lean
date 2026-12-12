@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.ABDecisionListObstruction
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
+module
+
+public import Mettapedia.Computability.PNP.ABDecisionListObstruction
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
 
 /-!
 # PNP `Kpoly` coverage anchors: full AB obstructions
 
 Raw and exact-visible full `(a,b)` rule-family obstructions for decision-list, affine-feature, and sparse-threshold classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

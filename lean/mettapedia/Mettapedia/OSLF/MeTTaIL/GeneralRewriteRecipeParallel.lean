@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipe
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts
-import Mettapedia.GSLT.Causality.Mazurkiewicz
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipe
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts
+public import Mettapedia.GSLT.Causality.Mazurkiewicz
 
 /-!
 # Checked primitive rewrite squares and existing causal traces
@@ -17,6 +19,9 @@ independence policy even if all four submitted edges are individually valid.
 Equation-aware administrative paths and changed effect/provider worlds are
 not identified by a primitive square. No execution-time bound is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeParallel

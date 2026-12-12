@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
-import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
+public import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Sorting the existing WM encoding by its authored signature
@@ -10,6 +12,9 @@ well sorted exactly when its state and query atoms have their respective
 types in the supplied free-variable context. This makes the naming condition
 explicit without changing the operational encoding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

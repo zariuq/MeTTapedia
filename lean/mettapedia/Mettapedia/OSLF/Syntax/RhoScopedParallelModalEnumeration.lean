@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelModalAdequacy
-import Mettapedia.OSLF.MeTTaIL.PatternCountability
-import Mettapedia.GSLT.Logic.HennessyMilnerCountability
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelModalAdequacy
+public import Mettapedia.OSLF.MeTTaIL.PatternCountability
+public import Mettapedia.GSLT.Logic.HennessyMilnerCountability
 
 /-!
 # Complete finite-question enumerations for original scoped rho labels
@@ -12,6 +14,9 @@ This earns countability and a complete enumeration of those actual questions.
 The enumeration is a mathematical construction, not a runtime decider or a
 branching hypothesis; no enumeration independence of numerical ranks is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

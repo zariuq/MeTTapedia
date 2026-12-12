@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Agents.ChannelAccess
+module
+
+public import Mettapedia.Protocols.Agents.ChannelAccess
 
 /-!
 # An operator's bare command in a group
@@ -40,6 +42,8 @@ takes every addressed command lets one bot act on another's
 These are protocol-level statements about an abstract state, not a refinement
 proof of the service.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

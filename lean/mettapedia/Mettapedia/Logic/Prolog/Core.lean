@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Prolog Goal Language
@@ -33,6 +35,8 @@ the following **built-in goal constructors**:
 - Sterling & Shapiro, *The Art of Prolog*, 2nd ed. (1994)
 - PeTTa `translator.pl`: the `translate_expr/3` predicate
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog
 

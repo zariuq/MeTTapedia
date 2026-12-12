@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ParallelRunExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ParallelRunExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunChecks
 
 /-!
 # Exact source-level checks for complete native-run interchange
@@ -9,6 +11,8 @@ both orders, then supplies only the local closing and continuation witnesses
 that stage uses. The predicate is equivalent to the actual interchange-plan
 domain; it assumes neither global closing nor a completed composite run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

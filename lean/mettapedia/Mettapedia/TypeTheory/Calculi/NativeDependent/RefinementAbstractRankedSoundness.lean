@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
 
 /-!
 # Generated soundness below a declaration rank
@@ -11,6 +13,9 @@ actual local premises, including the full pair-context sum motive. This is
 used to realize independently formed declarations successively; it assumes
 neither a complete source interpreter nor a global source roundtrip.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

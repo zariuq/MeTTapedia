@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternShapes
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
 
 /-! Actual scoped matcher receipts for generated pattern rules reflect to
 successful source matches and the exact source environment extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSubstitution
-import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafSubstitution
+public import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
 
 /-!
 # Ordered binder-local contexts of generalized operational premises
@@ -8,6 +10,9 @@ An ordered binder list extends the ordinary environment in front of the
 ambient context and leaves the generalized stage parameter at the end. The
 actual tuple of this environment supplies the arrow evaluating a bound premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

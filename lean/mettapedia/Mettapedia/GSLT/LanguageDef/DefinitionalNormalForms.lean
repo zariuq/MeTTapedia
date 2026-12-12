@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
 
 /-!
 # Unfolding decides the equality that definitions generate
@@ -18,6 +20,9 @@ The proof removes one definition at a time. Unfolding the last definition
 maps the theory of the whole list into the theory of the earlier ones, and
 the empty list generates syntactic equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

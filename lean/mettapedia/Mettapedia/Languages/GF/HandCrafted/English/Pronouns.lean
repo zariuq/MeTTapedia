@@ -8,8 +8,11 @@ words ported from GF StructuralEng.gf and MorphoEng.gf.
 - GF StructuralEng.gf: i_Pron, he_Pron, this_Det, who_IP, etc.
 - GF MorphoEng.gf: mkPron, mkDeterminer
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+public import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Pronouns
 

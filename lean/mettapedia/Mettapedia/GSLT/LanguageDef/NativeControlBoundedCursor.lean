@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlEffectCursor
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlEffectCursor
 
 /-!
 # Bounded answer observation through the common cursor protocol
@@ -27,6 +29,9 @@ In particular, CeTTa's current extended `select 1` emits a bare value whereas
 larger bounds package a collection, and PeTTa's unary `once` has its own
 scoped control semantics. No new language operation is specified here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

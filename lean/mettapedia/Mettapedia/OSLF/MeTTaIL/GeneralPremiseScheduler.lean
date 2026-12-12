@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-!
 # Exact resumption of explicit premise work
@@ -8,6 +10,9 @@ unresolved admission obligations are append-only. Fuel exhaustion leaves the
 remaining frames in the state; only an empty agenda without obligations is
 complete. The scheduler is shared by query, quantifier and child frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

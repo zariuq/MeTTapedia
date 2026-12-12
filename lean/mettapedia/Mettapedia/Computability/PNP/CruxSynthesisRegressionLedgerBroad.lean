@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.CruxLocalPacketStatus
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageAtomicBudget
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageDecoder
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageEvidenceTrace
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFielded
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFiniteEnvelope
+module
+
+public import Mettapedia.Computability.PNP.CruxLocalPacketStatus
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageAtomicBudget
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageDecoder
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageEvidenceTrace
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFielded
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFiniteEnvelope
 
 /-!
 # Regression checks for broad PNP crux ledger surfaces
@@ -11,6 +13,8 @@ import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFiniteEnvelope
 Broad current-packet list and short-global-decoder ledger regressions extracted
 from the historical `CruxSynthesisRegressionLedger` module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

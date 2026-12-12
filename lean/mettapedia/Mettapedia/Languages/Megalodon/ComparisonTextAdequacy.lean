@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore
-import Mettapedia.Languages.Megalodon.AuthoredTheory
-import Mettapedia.Languages.Megalodon.ComparisonTextComplete
-import Mettapedia.Languages.Megalodon.ComparisonTextLaws
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore
+public import Mettapedia.Languages.Megalodon.AuthoredTheory
+public import Mettapedia.Languages.Megalodon.ComparisonTextComplete
+public import Mettapedia.Languages.Megalodon.ComparisonTextLaws
+
+@[expose] public section
 
 /-!
 # The emitted text decides Megalodon's conversion

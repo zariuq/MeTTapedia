@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternAvailability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternAvailability
 
 /-!
 # Every unrefuted nonempty normal pattern queue has an actual solver choice
@@ -9,6 +11,8 @@ that refuter declines, the actual partial inverse supplies the formal
 variable needed by binding recovery. No higher-order model is supplied to
 these availability theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

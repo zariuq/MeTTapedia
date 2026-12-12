@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.SourceRuleProof
-import Mettapedia.Languages.Megalodon.NormalizationNormalForm
+module
+
+public import Mettapedia.Languages.Megalodon.SourceRuleProof
+public import Mettapedia.Languages.Megalodon.NormalizationNormalForm
+
+@[expose] public section
 
 /-!
 # Sufficient native budgets for typed proof applications
@@ -65,3 +69,5 @@ theorem term_application {environment : Environment} {gamma : Ctx Base} {domain 
 #print axioms term_application
 
 end Mettapedia.Languages.Megalodon.TypedProofApplication
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalReachablePairAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalReachablePairAlignment
 
 /-!
 # Proof-relevant type routes for Cost descent
@@ -8,6 +10,9 @@ constructor parameters, binder bodies, and collection elements.  This file
 records those changes as data.  It deliberately separates route construction
 from interpretation by a recursive type domain.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,6 +1,36 @@
-import Mettapedia.Languages.HOLLight.OriginalChildJobs
-import Mettapedia.Languages.HOLLight.RuleArgumentProgram
-import Mettapedia.Computability.FramedWordMappingProgram
+module
+
+public import Mettapedia.Languages.HOLLight.OriginalChildJobs
+public import Mettapedia.Languages.HOLLight.RuleArgumentProgram
+public import Mettapedia.Computability.FramedWordMappingProgram
+
+public meta import Mettapedia.Languages.HOLLight.OriginalChildJobs
+import all Mettapedia.Languages.HOLLight.OriginalChildJobs
+public meta import Mettapedia.Languages.HOLLight.RuleArgumentProgram
+import all Mettapedia.Languages.HOLLight.RuleArgumentProgram
+public meta import Mettapedia.Computability.FramedWordMappingProgram
+import all Mettapedia.Computability.FramedWordMappingProgram
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Instructions for original child-job preparation
@@ -191,3 +221,5 @@ def registerEquality (arity : Nat) : DecidableEq (target arity).σ :=
     (productEquality cell cell)
 
 end Mettapedia.Languages.HOLLight.OriginalChildJobs.Program
+
+end

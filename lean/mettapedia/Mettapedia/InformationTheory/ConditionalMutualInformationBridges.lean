@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.ConditionalMutualInformation
-import Mettapedia.InformationTheory.MutualInformation
-import Mettapedia.InformationTheory.ShannonEntropy.Interface
+module
+
+public import Mettapedia.InformationTheory.ConditionalMutualInformation
+public import Mettapedia.InformationTheory.MutualInformation
+public import Mettapedia.InformationTheory.ShannonEntropy.Interface
 
 /-!
 # Finite divergence in existing information-theory carriers
@@ -10,6 +12,8 @@ on probability vectors and with Mathlib's weighted `klFun` on equal masses.
 Joint-law mutual information agrees with Shannon information in nats.
 These are explicit interpretation agreements; support assumptions are retained.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.FiniteRV
 

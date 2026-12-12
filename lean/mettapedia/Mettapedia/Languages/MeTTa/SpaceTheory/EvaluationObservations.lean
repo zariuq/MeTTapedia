@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Contracts.OccurrenceExecution
-import Mettapedia.Languages.MeTTa.HE.WorldObservations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
+module
+
+public import Mettapedia.GSLT.Contracts.OccurrenceExecution
+public import Mettapedia.Languages.MeTTa.HE.WorldObservations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
 
 /-!
 # What a run in a space returns
@@ -12,6 +14,9 @@ different observations of the two source theories, not a common
 evaluation order. Each observation is exact on the Transform execution,
 including duplicates and the tick at which an answer becomes available.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -165,7 +170,7 @@ theorem petta_equational_reports_iff {O : Type} [DecidableEq O] [Infinite O]
 
 section Publications
 
-private def heRoot (world : World) (scope : Context) (waiting seen : List Result) :
+def heRoot (world : World) (scope : Context) (waiting seen : List Result) :
     WorldConfiguration Context World :=
   HEFocused.restore ⟨world, scope, .returning waiting, [], [], seen⟩
 

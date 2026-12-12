@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardCursor
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardCursor
+
+@[expose] public section
 
 /-!
 # The stable part of a native guard scan
@@ -122,3 +126,5 @@ theorem Stable.afterCounters (state : Stable term map frame agenda trail table t
       state.directory.occurrences.kept run space.cursorApart⟩⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardState
+
+end

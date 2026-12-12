@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardFusedDecisionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceMatchPlan
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardFusedDecisionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceMatchPlan
+
+@[expose] public section
 
 /-!
 # Source-derived decision IR for the PeTTa call guard
@@ -588,3 +592,5 @@ example :
 #print axioms sourceDecision_first_eq_compileLanguageStep
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDecisionIR
+
+end

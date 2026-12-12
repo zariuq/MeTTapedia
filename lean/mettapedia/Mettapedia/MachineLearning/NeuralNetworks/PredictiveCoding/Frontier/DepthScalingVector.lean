@@ -1,8 +1,10 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingImplementation
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.MatrixGaussianChain
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalPreconditionedRate
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingImplementation
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.MatrixGaussianChain
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalPreconditionedRate
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Tactic
 
 /-!
 # Vector and nonlinear depth-scaling repairs
@@ -19,6 +21,8 @@ The residual timing theorem remains independent of numerical contents and is
 therefore instantiated for vector states and arbitrary nonlinear update maps.
 No nonlinear optimization-accuracy claim is inferred from these identities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

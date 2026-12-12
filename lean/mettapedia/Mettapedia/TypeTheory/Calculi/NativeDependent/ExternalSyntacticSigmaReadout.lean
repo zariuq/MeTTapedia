@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticSumReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSigmaAnnotationComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticSumReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSigmaAnnotationComparison
 
 /-!
 # Complete authored sum-elimination readouts
@@ -9,6 +11,9 @@ and tuple presentations. The earned packing square justifies their typed
 conversion across changed annotations. Reconstruction preserves the authored
 eliminator code and its complete supplied result class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

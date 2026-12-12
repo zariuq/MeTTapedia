@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
-import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
+module
 
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+public import Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
+import all Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
 /-!
 # Substitutability parity on the platform, and the logical metric
 
@@ -27,6 +30,9 @@ pair a different rank.  So the *equivalence* Theorem 1 is about is an invariant
 of the logic, while any metric refining it is an artefact of how the formulas
 were listed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

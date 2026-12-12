@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
+import all Init.Prelude
 
 /-!
 # Second-order fibre conservativity: controls in a concrete package
@@ -23,6 +26,9 @@ conversion, and injective names.
   (`offImage_solution`, `offImage_long`, `encode_ne_fst`). Conservativity is a statement about the
   fibre, not about every later frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,7 +147,7 @@ def realization : BindingSignatureEmbedding.Realization names pointRules where
     change LevelTower.Cumulative (.sort (.max Tower.zero Tower.zero)) (.sort Tower.zero)
     intro valuation
     simp [LevelExpr.eval]
-  sortLookup := fun _ => rfl
+  sortLookup := fun _ => by rfl
   operatorLookup := fun o => o.elim
 
 /-- The one sort. -/

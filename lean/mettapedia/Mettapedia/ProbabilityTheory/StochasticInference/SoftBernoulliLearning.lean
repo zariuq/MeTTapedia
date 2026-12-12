@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
-import Mettapedia.ProbabilityTheory.StochasticInference.CachedLearning
-import Mettapedia.PLN.WorldModel.PredictiveBootstrap
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
+public import Mettapedia.ProbabilityTheory.StochasticInference.CachedLearning
+public import Mettapedia.PLN.WorldModel.PredictiveBootstrap
 
 /-!
 # Collapsed learning from noisy Bernoulli observations
@@ -10,6 +12,9 @@ Integrating a shared Beta-distributed rate reduces the latent histories
 to their success counts. A triangular table evaluates the recursion with
 quadratic work in the number of reports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +32,7 @@ def worldMass (counts : BooleanCPTEntry) : List Likelihood → ℚ
     report.absent * predictive counts false * worldMass (addOutcome counts false) rest +
     report.present * predictive counts true * worldMass (addOutcome counts true) rest
 
-private def countsAt (base : BooleanCPTEntry) (age successes : Nat) : BooleanCPTEntry :=
+def countsAt (base : BooleanCPTEntry) (age successes : Nat) : BooleanCPTEntry :=
   ⟨base.n_pos + successes, base.n_neg + (age - successes)⟩
 
 private theorem counts_false (base : BooleanCPTEntry) (age successes : Nat) (fit : successes ≤ age) :
@@ -91,10 +96,10 @@ def partitionMasses {Input : Type*} (candidate : Candidate Input)
 
 namespace Controls
 
-private def signal : Likelihood :=
+def signal : Likelihood :=
   ⟨1 / 4, 3 / 4, by decide +kernel, by decide +kernel⟩
 
-private def quiet : Likelihood :=
+def quiet : Likelihood :=
   ⟨1 / 2, 1 / 2, by decide +kernel, by decide +kernel⟩
 
 theorem soft_report_moves_shared_prediction :
@@ -102,7 +107,7 @@ theorem soft_report_moves_shared_prediction :
       (queryMasses empty [signal]).posterior? = some (7 / 12) ∧
       (queryMasses empty [signal, signal]).posterior? = some (17 / 26) := by decide +kernel
 
-private def splitModel : Candidate Bool := ⟨2, bitValue, 1, zero_lt_one⟩
+def splitModel : Candidate Bool := ⟨2, bitValue, 1, zero_lt_one⟩
 
 theorem soft_report_updates_its_partition :
     (partitionMasses splitModel [(false, signal)] false).posterior? = some (7 / 12) ∧

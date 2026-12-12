@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingCollectionCopies
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingReachability
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopeReachability
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingCollectionCopies
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintReadout
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingReachability
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingScopeReachability
 
 /-!
 # Source solver observations through actual streaming collection return
@@ -11,6 +13,9 @@ MGU bridge and both actual copying algorithms give one joint observation.
 At collection closure, maintained invariants earn binding validity and caller
 freshness. Relating whole producer runs to these bank rows remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

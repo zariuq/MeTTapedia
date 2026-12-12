@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
-import Mettapedia.GSLT.LanguageDef.ExtensionGluing
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
+public import Mettapedia.GSLT.LanguageDef.ExtensionGluing
 
 /-!
 # Derivation conservativity for new-judgment extensions
@@ -13,6 +15,9 @@ to a base derivation with the same raw proof tree.
 The result does not apply to `extendsBaseJudgments`; that policy deliberately
 permits new derivations of old judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -256,10 +261,10 @@ theorem ValidatedCalculusLanguageExtension.checkRaw_iff_base_of_newJudgmentsOnly
 
 namespace ExtendsBaseCounterexample
 
-private def oldJudgment (payload : Pattern) : Pattern :=
+def oldJudgment (payload : Pattern) : Pattern :=
   .apply "Old" [payload]
 
-private def baseDefinition : CalculusLanguageDef :=
+def baseDefinition : CalculusLanguageDef :=
   { name := "old-judgment-base"
     types := []
     terms := []
@@ -273,7 +278,7 @@ private theorem emptyLanguage_validate (name : String) :
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [LanguageDef.empty, LanguageDef.typeNames]
 
-private theorem baseDefinition_valid :
+theorem baseDefinition_valid :
     baseDefinition.isValid = true := by
   have validate : baseDefinition.toLanguageDef.validate = [] := by
     change (LanguageDef.empty "old-judgment-base").validate = []
@@ -286,28 +291,28 @@ private theorem baseDefinition_valid :
     Pattern.zipHead, Pattern.mapHead, Pattern.evalHead]
   decide
 
-private def base : ValidatedCalculusLanguageDef :=
+def base : ValidatedCalculusLanguageDef :=
   ⟨baseDefinition, baseDefinition_valid⟩
 
-private def addedOldRule : RuleSchema :=
+def addedOldRule : RuleSchema :=
   { id := ⟨"added-old-fact"⟩
     metavariables := [("payload", 0)]
     premises := []
     conclusion := oldJudgment (.fvar "payload") }
 
-private def delta : CalculusLanguageExtension :=
+def delta : CalculusLanguageExtension :=
   { newTerms := []
     newJudgments := []
     newRules := [addedOldRule] }
 
-private theorem delta_disjoint : delta.disjointFrom base.1 = true := by
+theorem delta_disjoint : delta.disjointFrom base.1 = true := by
   decide
 
-private theorem delta_policy :
+theorem delta_policy :
     delta.policyHolds base.1 (.extendsBaseJudgments ["Old"]) = true := by
   decide
 
-private theorem target_valid : (delta.apply base.1).isValid = true := by
+theorem target_valid : (delta.apply base.1).isValid = true := by
   have validate : (delta.apply base.1).toLanguageDef.validate = [] := by
     change (LanguageDef.empty "old-judgment-base").validate = []
     exact emptyLanguage_validate "old-judgment-base"
@@ -329,16 +334,16 @@ private theorem target_valid : (delta.apply base.1).isValid = true := by
     Pattern.hasCanonicalBinderMetadataList]
   decide
 
-private def extension : ValidatedCalculusLanguageExtension base where
+def extension : ValidatedCalculusLanguageExtension base where
   extension := delta
   policy := .extendsBaseJudgments ["Old"]
   disjoint := delta_disjoint
   policyHolds := delta_policy
   valid := target_valid
 
-private def payload : Pattern := .apply "payload" []
+def payload : Pattern := .apply "payload" []
 
-private def addedProof : RawProof :=
+def addedProof : RawProof :=
   .node { ruleId := addedOldRule.id, arguments := [payload] } []
 
 /-- `extendsBaseJudgments` deliberately permits a strict proof extension:

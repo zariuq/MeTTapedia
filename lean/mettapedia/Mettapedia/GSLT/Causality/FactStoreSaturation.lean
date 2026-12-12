@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.FactLinearResources
-import Mettapedia.GSLT.OpenEnded.ChaoticIteration
+module
+
+public import Mettapedia.GSLT.Causality.FactLinearResources
+public import Mettapedia.GSLT.OpenEnded.ChaoticIteration
 
 /-!
 # Facts in a set store: keep-only rules saturate, and once-per-match firing is needed only for bags
@@ -37,6 +39,8 @@ which is a new match. For the rule that reads `p` and produces `p`, every reacha
 number of copies grows without bound (`occurrenceHistory_never_quiescent`). Keyed by the value matched, the same
 rule fires once (`valueHistory_quiescent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

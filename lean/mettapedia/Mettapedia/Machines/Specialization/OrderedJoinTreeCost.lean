@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Specialization.OrderedJoinTree
+module
+
+public import Mettapedia.Machines.Specialization.OrderedJoinTree
 
 /-!
 # Input and witness costs for semijoin reduction
@@ -10,6 +12,8 @@ charges the forward work to complete output instead of dead products.
 The coefficients depend on query shape. Table calls, key comparison
 and row payload costs have separate representations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
-import Mettapedia.GSLT.LanguageDef.EquationOccurrence
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDecoration
+public import Mettapedia.GSLT.LanguageDef.EquationOccurrence
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
 
 /-!
 # Fiber transport for proof-relevant Cost decorations
@@ -10,6 +12,9 @@ decoration transport therefore needs a finite occurrence map, not an equality
 of boundary lists and not a first-match lookup. This module isolates that
 nonlinear bookkeeping before the semantic lifted-generator relation is built.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

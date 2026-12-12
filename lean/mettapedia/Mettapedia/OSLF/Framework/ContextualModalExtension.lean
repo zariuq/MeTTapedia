@@ -1,9 +1,11 @@
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.Indexes
-import Mettapedia.GSLT.LanguageDef.ConstructorTermExtension
-import Mettapedia.OSLF.Framework.CarrierObjectNameLookup
-import Mettapedia.OSLF.Framework.ContextualModalSignature
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.Indexes
+public import Mettapedia.GSLT.LanguageDef.ConstructorTermExtension
+public import Mettapedia.OSLF.Framework.CarrierObjectNameLookup
+public import Mettapedia.OSLF.Framework.ContextualModalSignature
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
 
 /-!
 # Contextual-modal extension of the sparse carrier foundation
@@ -19,6 +21,9 @@ applies that delta to the carrier foundation.  Thus callers receive one flat
 `CalculusLanguageDef`; the factorization remains available only for proofs,
 incremental compilation, and specialization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

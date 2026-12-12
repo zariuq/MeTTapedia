@@ -1,8 +1,19 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Capability origin for the speculative compressed-verifier presentation
 
@@ -12,6 +23,9 @@ same family-and-kind-indexed executable authority used by the base verifier.
 Unchanged continuation kinds delegate to the base presentation; the three
 transformed kinds are read from the compiler artifact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

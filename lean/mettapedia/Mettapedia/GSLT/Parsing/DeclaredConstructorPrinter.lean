@@ -1,9 +1,13 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-! Printing constructor data through the actual authored syntax rows.
 Lexical sorts supply their declared decoder. Structural lookup requires one
 exact row, and every child slot is consumed in source order. This is a printer,
 not a source parser or a policy that selects among packed parses. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

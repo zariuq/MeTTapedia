@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionExistence
-import Mettapedia.Logic.HOL.ContextualTrinity
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionExistence
+public import Mettapedia.Logic.HOL.ContextualTrinity
 
 /-!
 # Retained selection of one ordered constructor segment
@@ -9,6 +11,9 @@ index. Prefix offsets remain existential sum witnesses. Erasing the selected
 branch yields the existing complete lookup relation; it does not identify
 different segments that happen to carry the same index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

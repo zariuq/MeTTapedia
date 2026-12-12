@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BehavioralEquationDescent
+module
+
+public import Mettapedia.OSLF.Syntax.BehavioralEquationDescent
 
 /-!
 # Complete constructor-law projection to binding equation classes
@@ -9,6 +11,9 @@ compatibility proves that projection commutes with the complete clause.
 The actual equation-quotient clone and its descended coalgebra satisfy this
 constructor law for arbitrary quotient-valued argument vectors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

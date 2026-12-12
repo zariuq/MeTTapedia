@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13EvidenceNormalization
+module
+
+public import Mettapedia.Computability.PNP.PNPv13EvidenceNormalization
 
 /-!
 # Regression checks for the PNP v13 evidence-normalization boundary
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13EvidenceNormalizationRegression
 

@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckedReplay
+
+@[expose] public section
 
 /-!
 # A typed-terminal certificate checks the guard service's logical meaning
@@ -91,3 +96,5 @@ theorem a_missing_body_guard_is_suspension_not_failure :
   rfl
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTerminalReplayControls
+
+end

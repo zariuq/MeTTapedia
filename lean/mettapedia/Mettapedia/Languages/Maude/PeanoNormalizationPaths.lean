@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Maude.PeanoEquationRules
-import Mettapedia.Languages.Maude.PeanoNormalization
+module
+
+public import Mettapedia.Languages.Maude.PeanoEquationRules
+public import Mettapedia.Languages.Maude.PeanoNormalization
 
 /-! Every well-sorted Peano term reaches its computed representative by
 forward authored equation steps in typed contexts. This includes open terms;
 symbolic stuck forms remain representatives rather than becoming numerals. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

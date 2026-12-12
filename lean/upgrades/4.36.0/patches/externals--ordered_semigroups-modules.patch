@@ -1,0 +1,369 @@
+--- a/OrderedSemigroups/PNat.lean
++++ b/OrderedSemigroups/PNat.lean
+@@ -1,5 +1,6 @@
++module
+ 
+-import Mathlib.Data.PNat.Basic
++public import Mathlib.Data.PNat.Basic
+ 
+ /-!
+ # Positive Naturals
+--- a/OrderedSemigroups/Defs.lean
++++ b/OrderedSemigroups/Defs.lean
+@@ -1,6 +1,7 @@
++module
+ 
+-import Mathlib.Algebra.Order.Group.Basic
+-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
++public import Mathlib.Algebra.Order.Group.Basic
++public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
+ 
+ /-!
+ # Ordered Semigroups
+--- a/OrderedSemigroups/OrderedGroup/Convergence.lean
++++ b/OrderedSemigroups/OrderedGroup/Convergence.lean
+@@ -1,6 +1,7 @@
++module
+ 
+-import Mathlib.Analysis.Normed.Order.Lattice
+-import Mathlib.Algebra.Order.Interval.Set.Group
++public import Mathlib.Analysis.Normed.Order.Lattice
++public import Mathlib.Algebra.Order.Interval.Set.Group
+ 
+ /-!
+ # Convergence of a particular sequence
+--- a/OrderedSemigroups/Basic.lean
++++ b/OrderedSemigroups/Basic.lean
+@@ -1,6 +1,7 @@
++module
+ 
+-import Mathlib.Algebra.Group.PNatPowAssoc
+-import OrderedSemigroups.Defs
++public import Mathlib.Algebra.Group.PNatPowAssoc
++public import OrderedSemigroups.Defs
+ 
+ /-!
+ # Exponentiation Theorems
+--- a/OrderedSemigroups/Sign.lean
++++ b/OrderedSemigroups/Sign.lean
+@@ -1,7 +1,8 @@
+-
+-import OrderedSemigroups.Basic
+-import Mathlib.Tactic.Order
+-import OrderedSemigroups.PNat
++module
++
++public import OrderedSemigroups.Basic
++public import Mathlib.Tactic.Order
++public import OrderedSemigroups.PNat
+ 
+ /-!
+ # Sign of element in Ordered Semigroup
+--- a/OrderedSemigroups/Archimedean.lean
++++ b/OrderedSemigroups/Archimedean.lean
+@@ -1,6 +1,7 @@
+-
+-import OrderedSemigroups.Sign
+-import Mathlib.Tactic
++module
++
++public import OrderedSemigroups.Sign
++public import Mathlib.Tactic
+ 
+ /-!
+ # Archimedean Ordered Semigroups and Anomalous Pairs
+--- a/OrderedSemigroups/SemigroupToGroup/SemigroupToMonoid.lean
++++ b/OrderedSemigroups/SemigroupToGroup/SemigroupToMonoid.lean
+@@ -1,6 +1,7 @@
+-
+-import Mathlib.Algebra.Order.Group.Basic
+-import OrderedSemigroups.Archimedean
++module
++
++public import Mathlib.Algebra.Order.Group.Basic
++public import OrderedSemigroups.Archimedean
+ 
+ /-!
+ # Semigroup to Monoid
+--- a/OrderedSemigroups/OrderedGroup/Basic.lean
++++ b/OrderedSemigroups/OrderedGroup/Basic.lean
+@@ -1,8 +1,9 @@
+-
+-import OrderedSemigroups.Defs
+-import Mathlib.Data.Set.Basic
+-import Mathlib.Algebra.Group.Subsemigroup.Basic
+-import OrderedSemigroups.Archimedean
++module
++
++public import OrderedSemigroups.Defs
++public import Mathlib.Data.Set.Basic
++public import Mathlib.Algebra.Group.Subsemigroup.Basic
++public import OrderedSemigroups.Archimedean
+ 
+ /-!
+ # Basic ordered group facts
+@@ -132,14 +133,14 @@
+       order
+   exact lt_neg_add_iff_lt.mp this
+ 
+-def PositiveCone (α : Type u) [Group α] [PartialOrder α]
++@[expose] def PositiveCone (α : Type u) [Group α] [PartialOrder α]
+     [IsLeftOrderedSemigroup α] : Subsemigroup α where
+   carrier := {x : α | 1 < x}
+   mul_mem' := by
+     simp
+     exact fun {a b} a_1 a_2 ↦ one_lt_mul' a_1 a_2
+ 
+-def NegativeCone (α : Type u) [Group α] [PartialOrder α]
++@[expose] def NegativeCone (α : Type u) [Group α] [PartialOrder α]
+     [IsLeftOrderedSemigroup α] : Subsemigroup α where
+   carrier := {x : α | x < 1}
+   mul_mem' := by
+@@ -158,13 +159,13 @@
+   · intro x_in_empty
+     contradiction
+ 
+-def normal_semigroup {α : Type u} [Group α] (x : Subsemigroup α) :=
++@[expose] def normal_semigroup {α : Type u} [Group α] (x : Subsemigroup α) :=
+     ∀s : x, ∀g : α, g * s * g⁻¹ ∈ x
+ 
+ /--
+   A left ordered group whose positive cone is a normal semigroup is an ordered group.
+ -/
+-def pos_normal_ordered (pos_normal : normal_semigroup (PositiveCone α)) :
++@[expose] def pos_normal_ordered (pos_normal : normal_semigroup (PositiveCone α)) :
+     ∀ a b : α, a ≤ b → ∀ c : α, a * c ≤ b * c := by
+   intro a b a_le_b c
+   simp [normal_semigroup, PositiveCone] at pos_normal
+--- a/OrderedSemigroups/OrderedGroup/ArchimedeanGroup.lean
++++ b/OrderedSemigroups/OrderedGroup/ArchimedeanGroup.lean
+@@ -1,9 +1,10 @@
+-
+-import OrderedSemigroups.OrderedGroup.Basic
+-import OrderedSemigroups.Defs
+-import Mathlib.Data.Set.Basic
+-import Mathlib.Algebra.Group.Subsemigroup.Basic
+-import Mathlib.Tactic
++module
++
++public import OrderedSemigroups.OrderedGroup.Basic
++public import OrderedSemigroups.Defs
++public import Mathlib.Data.Set.Basic
++public import Mathlib.Algebra.Group.Subsemigroup.Basic
++public import Mathlib.Tactic
+ 
+ /-!
+ # Archimedean Groups
+@@ -22,7 +23,7 @@
+ 
+ variable [Group α] [PartialOrder α] [IsLeftOrderedSemigroup α]
+ 
+-def archimedean_group (α : Type u) [Group α] [PartialOrder α]
++@[expose] def archimedean_group (α : Type u) [Group α] [PartialOrder α]
+   [IsLeftOrderedSemigroup α] := ∀(g h : α), g ≠ 1 → ∃z : ℤ, g^z > h
+ 
+ theorem gt_exp (arch : archimedean_group α) (f g : α) (f_ne_one : f ≠ 1) :
+@@ -136,7 +137,7 @@
+     simp at this
+     order
+ 
+-@[reducible]
++@[reducible, expose]
+ def left_arch_ordered_group (arch : archimedean_group α) :
+     IsRightOrderedSemigroup α where
+   mul_le_mul_right' := by exact fun a b a_1 c ↦ left_arch_ordered arch a b a_1 c
+--- a/OrderedSemigroups/SemigroupToGroup/MonoidToGroup.lean
++++ b/OrderedSemigroups/SemigroupToGroup/MonoidToGroup.lean
+@@ -1,11 +1,12 @@
+-
+-import Mathlib.Algebra.Group.Prod
+-import Mathlib.Data.Setoid.Basic
+-import Mathlib.Algebra.Group.Subgroup.Basic
+-import Mathlib.Algebra.Order.Monoid.Basic
+-import Mathlib.Algebra.Order.Group.Basic
+-import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
+-import Mathlib.GroupTheory.MonoidLocalization.Order
++module
++
++public import Mathlib.Algebra.Group.Prod
++public import Mathlib.Data.Setoid.Basic
++public import Mathlib.Algebra.Group.Subgroup.Basic
++public import Mathlib.Algebra.Order.Monoid.Basic
++public import Mathlib.Algebra.Order.Group.Basic
++public import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
++public import Mathlib.GroupTheory.MonoidLocalization.Order
+ 
+ /-!
+ # Monoid to Group
+@@ -26,7 +27,7 @@
+ 
+ abbrev with_division (α : Type*) [CommMonoid α] := Localization (⊤ : Submonoid α)
+ 
+-def with_division.mk (m s : α) : with_division α := Localization.mk m ⟨s, by simp⟩
++@[expose] def with_division.mk (m s : α) : with_division α := Localization.mk m ⟨s, by simp⟩
+ 
+ abbrev over_one (α : Type*) [CommMonoid α] :=
+   MonoidHom.mrange ((Localization.monoidOf (⊤ : Submonoid α)).toMonoidHom)
+@@ -40,7 +41,7 @@
+   apply Localization.mk_left_injective (1 : (⊤ : Submonoid α))
+   exact congrArg Subtype.val hab
+ 
+-noncomputable def iso_over_one : α ≃*o (over_one α) where
++@[expose] noncomputable def iso_over_one : α ≃*o (over_one α) where
+   toFun := (Localization.monoidOf (⊤ : Submonoid α)).toMonoidHom.mrangeRestrict
+   invFun x := x.prop.choose
+   left_inv := by
+--- a/OrderedSemigroups/OrderedGroup/Approximate.lean
++++ b/OrderedSemigroups/OrderedGroup/Approximate.lean
+@@ -1,9 +1,10 @@
+-
+-import Mathlib.Algebra.Order.Ring.Star
+-import Mathlib.Analysis.Normed.Field.Instances
+-import Mathlib.Topology.Metrizable.CompletelyMetrizable
+-import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
+-import OrderedSemigroups.OrderedGroup.Convergence
++module
++
++public import Mathlib.Algebra.Order.Ring.Star
++public import Mathlib.Analysis.Normed.Field.Instances
++public import Mathlib.Topology.Metrizable.CompletelyMetrizable
++public import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
++public import OrderedSemigroups.OrderedGroup.Convergence
+ 
+ /-!
+ # Approximate
+@@ -64,7 +65,7 @@
+     simp at z_max
+     trivial
+ 
+-noncomputable def q (g : α) (p : ℕ) : ℤ := (approximate f g p).choose
++@[expose] noncomputable def q (g : α) (p : ℕ) : ℤ := (approximate f g p).choose
+ 
+ theorem q_spec (g : α) (p : ℕ) :
+   f^(q f g p) ≤ g^p ∧ g^p < f^((q f g p)+1) := by
+@@ -133,7 +134,7 @@
+   rw [this]
+   exact diff_le_1
+ 
+-noncomputable def φ' : α → ℝ :=
++@[expose] noncomputable def φ' : α → ℝ :=
+   fun g ↦ (q_convergence f g).choose
+ 
+ theorem φ'_spec (g : α) : Filter.Tendsto (fun p ↦ ((q f g p) : ℝ)/(p : ℝ)) Filter.atTop (nhds (φ' f g)) := by
+@@ -253,7 +254,7 @@
+   have := PartialOrder.le_antisymm (a := φ' f a + φ' f b) (b := φ' f (a*b)) h1 h2
+   exact this.symm
+ 
+-noncomputable def φ : α →* (Multiplicative ℝ) := MonoidHom.mk' (φ' f) (φ'_hom f)
++@[expose] noncomputable def φ : α →* (Multiplicative ℝ) := MonoidHom.mk' (φ' f) (φ'_hom f)
+ 
+ theorem order_preserving_φ {a b : α} (a_le_b : a ≤ b) : (φ f a) ≤ (φ f b) := by
+   have (p : ℕ) : (q f a p : ℝ) ≤ q f b p := by
+--- a/OrderedSemigroups/OrderedGroup/Holder.lean
++++ b/OrderedSemigroups/OrderedGroup/Holder.lean
+@@ -1,9 +1,10 @@
++module
+ 
+ import OrderedSemigroups.OrderedGroup.Approximate
+-import Mathlib.Algebra.Group.Defs
+-import Mathlib.Order.Defs.LinearOrder
+-import OrderedSemigroups.Defs
+-import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
++public import Mathlib.Algebra.Group.Defs
++public import Mathlib.Order.Defs.LinearOrder
++public import OrderedSemigroups.Defs
++public import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
+ 
+ /-!
+ # Holder's Theorem for Groups
+--- a/OrderedSemigroups/SemigroupToGroup/Basic.lean
++++ b/OrderedSemigroups/SemigroupToGroup/Basic.lean
+@@ -1,9 +1,10 @@
+-
+-import OrderedSemigroups.SemigroupToGroup.SemigroupToMonoid
+-import OrderedSemigroups.SemigroupToGroup.MonoidToGroup
+-import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
+-import OrderedSemigroups.OrderedGroup.Holder
+-import OrderedSemigroups.Sign
++module
++
++public import OrderedSemigroups.SemigroupToGroup.SemigroupToMonoid
++public import OrderedSemigroups.SemigroupToGroup.MonoidToGroup
++public import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
++public import OrderedSemigroups.OrderedGroup.Holder
++public import OrderedSemigroups.Sign
+ 
+ /-!
+ # Archimedean semigroups and groups
+--- a/OrderedSemigroups/SemigroupToGroup/SemigroupToGroup.lean
++++ b/OrderedSemigroups/SemigroupToGroup/SemigroupToGroup.lean
+@@ -1,9 +1,10 @@
++module
+ 
+-import OrderedSemigroups.SemigroupToGroup.SemigroupToMonoid
+-import OrderedSemigroups.SemigroupToGroup.MonoidToGroup
+-import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
+-import OrderedSemigroups.OrderedGroup.Holder
+-import OrderedSemigroups.SemigroupToGroup.Basic
++public import OrderedSemigroups.SemigroupToGroup.SemigroupToMonoid
++public import OrderedSemigroups.SemigroupToGroup.MonoidToGroup
++public import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
++public import OrderedSemigroups.OrderedGroup.Holder
++public import OrderedSemigroups.SemigroupToGroup.Basic
+ 
+ /-!
+ # Semigroup to Group
+@@ -21,7 +22,7 @@
+ variable [Semigroup α] [LinearOrder α] [IsOrderedCancelSemigroup α]
+   [Pow α ℕ+] [PNatPowAssoc α]
+ 
+-@[reducible]
++@[reducible, expose]
+ def not_anom_to_comm (not_anomalous : ¬has_anomalous_pair (α := α)) :
+     CommSemigroup α where
+   mul_comm a b := not_anomalous_pair_commutative not_anomalous a b
+--- a/OrderedSemigroups/Holder.lean
++++ b/OrderedSemigroups/Holder.lean
+@@ -1,5 +1,6 @@
++module
+ 
+-import OrderedSemigroups.SemigroupToGroup.SemigroupToGroup
++public import OrderedSemigroups.SemigroupToGroup.SemigroupToGroup
+ 
+ /-!
+ # Holder's Theorem for Semigroups
+--- a/OrderedSemigroups.lean
++++ b/OrderedSemigroups.lean
+@@ -1,15 +1,17 @@
+-import OrderedSemigroups.Archimedean
+-import OrderedSemigroups.Basic
+-import OrderedSemigroups.Defs
+-import OrderedSemigroups.Holder
+-import OrderedSemigroups.OrderedGroup.Approximate
+-import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
+-import OrderedSemigroups.OrderedGroup.Basic
+-import OrderedSemigroups.OrderedGroup.Convergence
+-import OrderedSemigroups.OrderedGroup.Holder
+-import OrderedSemigroups.PNat
+-import OrderedSemigroups.SemigroupToGroup.Basic
+-import OrderedSemigroups.SemigroupToGroup.MonoidToGroup
+-import OrderedSemigroups.SemigroupToGroup.SemigroupToGroup
+-import OrderedSemigroups.SemigroupToGroup.SemigroupToMonoid
+-import OrderedSemigroups.Sign
++module
++
++public import OrderedSemigroups.Archimedean
++public import OrderedSemigroups.Basic
++public import OrderedSemigroups.Defs
++public import OrderedSemigroups.Holder
++public import OrderedSemigroups.OrderedGroup.Approximate
++public import OrderedSemigroups.OrderedGroup.ArchimedeanGroup
++public import OrderedSemigroups.OrderedGroup.Basic
++public import OrderedSemigroups.OrderedGroup.Convergence
++public import OrderedSemigroups.OrderedGroup.Holder
++public import OrderedSemigroups.PNat
++public import OrderedSemigroups.SemigroupToGroup.Basic
++public import OrderedSemigroups.SemigroupToGroup.MonoidToGroup
++public import OrderedSemigroups.SemigroupToGroup.SemigroupToGroup
++public import OrderedSemigroups.SemigroupToGroup.SemigroupToMonoid
++public import OrderedSemigroups.Sign

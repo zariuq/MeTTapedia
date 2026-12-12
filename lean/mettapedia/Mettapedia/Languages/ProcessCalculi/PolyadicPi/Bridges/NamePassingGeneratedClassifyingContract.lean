@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedLogicalContract
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedLogicalContract
 
 /-!
 # Classifying interpretation at the actual name-passing compiler
@@ -14,6 +16,9 @@ These are generated specifications in the common native presheaf model. They
 do not supply dependent instructions to the guest language or an action that
 updates a certificate to describe the current runtime state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

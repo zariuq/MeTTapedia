@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentSourceReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentSourceReadout
 
 /-! # Original partial-recursive-machine declarations and scoped receipts -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

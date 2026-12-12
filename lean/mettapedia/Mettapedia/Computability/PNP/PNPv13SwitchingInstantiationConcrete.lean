@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationCore
 
 /-!
 # PNP v13 switching concrete cell instantiation
 
 Concrete finite cell partitions and semantic prefix-instantiation certificates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

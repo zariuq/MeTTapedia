@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-import Mettapedia.UniversalAI.UniversalPrediction
+module
+
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+public import Mettapedia.UniversalAI.UniversalPrediction
 
 /-!
 # Intensional Inheritance ↔ Solomonoff / Universal Mixture Bridge
@@ -18,6 +20,8 @@ Core interpretation:
 
 encoded via `logRatioInformationGainFromEvidence`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.IntensionalInheritance
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 

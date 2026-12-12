@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromStability
 
 /-!
 # Routed CAROM: uniform nonlinear switched stability
@@ -13,6 +15,9 @@ The resulting bounds hold for every finite command schedule.  They do not
 infer the invariant region or the Lyapunov function from a sampled trajectory,
 and they do not assert that a trained router satisfies the certificate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

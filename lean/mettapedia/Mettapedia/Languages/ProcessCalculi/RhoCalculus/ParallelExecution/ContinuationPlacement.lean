@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.DuplicatorPrograms
-import Mettapedia.Machines.NameSupplies.Pedigree
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.DuplicatorPrograms
+public import Mettapedia.Machines.NameSupplies.Pedigree
+public import Mathlib.Logic.Relation
 
 /-!
 # Placing a COMM's continuation: by the finder, or by the COMM
@@ -60,6 +62,9 @@ are independent when they consume disjoint tasks and each reads tasks the other 
   its supply, so its continuations share a position and draw the same name
   (`persistent_receiver_placement_repeats`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

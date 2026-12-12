@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OCaml.ConstructorDispatch
-import Mettapedia.Languages.OCaml.Machine
+module
+
+public import Mettapedia.Languages.OCaml.ConstructorDispatch
+public import Mettapedia.Languages.OCaml.Machine
 
 /-!
 # Prepared instruction and ordered-clause dispatch for the OCaml CEK machine
@@ -13,6 +15,8 @@ The proof retains exact source machine steps, pending states and errors. It is
 a Lean realization and not a C speed claim: closure capture, preparation, lookup
 and continuation costs need separate implementation accounts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

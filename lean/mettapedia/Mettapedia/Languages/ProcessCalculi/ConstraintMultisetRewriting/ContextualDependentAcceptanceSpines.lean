@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptanceFinalSigma
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsSpines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptanceFinalSigma
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsSpines
 
 /-!
 # The row of spines of one local, by shape; a conditional decision from the rows outside the shapes
@@ -19,6 +21,9 @@ conclusion would decide `crossStore`, solvable and without principal answer
 (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`). For every store, runs are exact; on
 `crossStore` they stop postponed (`UnificationWithLevels.DependentFibre.cross_postponed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

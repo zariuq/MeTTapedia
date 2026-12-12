@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.Names
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Names
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-!
 # Intrinsic HOL syntax in the native HOL Light term format
@@ -9,6 +11,8 @@ The producer chooses names and interpretations for base types and constants;
 the native service remains responsible for checking declarations and proofs.
 Printing supplies neither theorem authority nor freshness automatically.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,28 +1,30 @@
-import Mettapedia.SetTheory.Surreal.SignExpansion
-import Mettapedia.SetTheory.Surreal.Simplicity
-import Mettapedia.SetTheory.Surreal.Birthday
-import Mettapedia.SetTheory.Surreal.Cut
-import Mettapedia.SetTheory.Surreal.BoundedBirthday
-import Mettapedia.SetTheory.Surreal.CutConstruction
-import Mettapedia.SetTheory.Surreal.OptionWitness
-import Mettapedia.SetTheory.Surreal.Negation
-import Mettapedia.SetTheory.Surreal.IntegerEmbedding
-import Mettapedia.SetTheory.Surreal.Addition
-import Mettapedia.SetTheory.Surreal.AdditionMeasure
-import Mettapedia.SetTheory.Surreal.AdditionOrder
-import Mettapedia.SetTheory.Surreal.AdditiveInverse
-import Mettapedia.SetTheory.Surreal.Associativity
-import Mettapedia.SetTheory.Surreal.AddGroup
-import Mettapedia.SetTheory.Surreal.AdditionBirthday
-import Mettapedia.SetTheory.Surreal.PositiveFloor
-import Mettapedia.SetTheory.Surreal.HalvingLadder
-import Mettapedia.SetTheory.Surreal.DyadicEmbedding
-import Mettapedia.SetTheory.Surreal.IntegerArithmetic
-import Mettapedia.SetTheory.Surreal.DyadicExamples
-import Mettapedia.SetTheory.Surreal.FiniteDay
-import Mettapedia.SetTheory.Surreal.OptionBounds
-import Mettapedia.SetTheory.Surreal.Doubling
-import Mettapedia.SetTheory.Surreal.FiniteBirthday
+module
+
+public import Mettapedia.SetTheory.Surreal.SignExpansion
+public import Mettapedia.SetTheory.Surreal.Simplicity
+public import Mettapedia.SetTheory.Surreal.Birthday
+public import Mettapedia.SetTheory.Surreal.Cut
+public import Mettapedia.SetTheory.Surreal.BoundedBirthday
+public import Mettapedia.SetTheory.Surreal.CutConstruction
+public import Mettapedia.SetTheory.Surreal.OptionWitness
+public import Mettapedia.SetTheory.Surreal.Negation
+public import Mettapedia.SetTheory.Surreal.IntegerEmbedding
+public import Mettapedia.SetTheory.Surreal.Addition
+public import Mettapedia.SetTheory.Surreal.AdditionMeasure
+public import Mettapedia.SetTheory.Surreal.AdditionOrder
+public import Mettapedia.SetTheory.Surreal.AdditiveInverse
+public import Mettapedia.SetTheory.Surreal.Associativity
+public import Mettapedia.SetTheory.Surreal.AddGroup
+public import Mettapedia.SetTheory.Surreal.AdditionBirthday
+public import Mettapedia.SetTheory.Surreal.PositiveFloor
+public import Mettapedia.SetTheory.Surreal.HalvingLadder
+public import Mettapedia.SetTheory.Surreal.DyadicEmbedding
+public import Mettapedia.SetTheory.Surreal.IntegerArithmetic
+public import Mettapedia.SetTheory.Surreal.DyadicExamples
+public import Mettapedia.SetTheory.Surreal.FiniteDay
+public import Mettapedia.SetTheory.Surreal.OptionBounds
+public import Mettapedia.SetTheory.Surreal.Doubling
+public import Mettapedia.SetTheory.Surreal.FiniteBirthday
 
 /-!
 # Surreal numbers as sign expansions

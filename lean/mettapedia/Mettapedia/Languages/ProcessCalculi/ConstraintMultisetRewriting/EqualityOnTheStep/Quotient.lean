@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalSupport
 
 /-!
 # The quotient of sets by extensional equality: class names, and soundness as a firing
@@ -28,6 +30,9 @@ that tells `q₁ ≐ q₂` without reading any evidence, since the names are unk
 equations come only from soundness firings is a property of the program's rule set, which the step
 does not enforce.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

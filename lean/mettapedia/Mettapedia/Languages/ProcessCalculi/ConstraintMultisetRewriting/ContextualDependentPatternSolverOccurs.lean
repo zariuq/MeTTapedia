@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSubterm
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRecognition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSubterm
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRecognition
 
 /-!
 # The occurs check at a rigid base type
@@ -14,6 +16,8 @@ and with `c : T → T` a local, has no solution in any future context: every out
 make the normal form of `F`'s opening such a fixed point. This is a certified refutation, not a
 failed inversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

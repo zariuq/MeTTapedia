@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineInvariant
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineInvariant
 
 /-!
 # Ordinary program entry for the per-cell machine
@@ -8,6 +10,9 @@ running control. No copy request is preinstalled. Every source derivation
 then corresponds to an actual finite path of generated ordinary rules,
 including all intermediate states and retained equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

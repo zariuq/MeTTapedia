@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
+module
+
+public import Mettapedia.GSLT.LanguageDef.CArray0SequenceHosting
 
 /-!
 # Direct backing-array operations implement the sequence reference view
@@ -12,6 +14,9 @@ its preceding elements.
 The equivalence is at the existing GSLT observation. Counting one declared
 array operation is still distinct from counting native instructions or time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

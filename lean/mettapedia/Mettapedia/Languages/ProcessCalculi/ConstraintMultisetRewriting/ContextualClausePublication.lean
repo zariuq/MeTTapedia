@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseAdmission
 
 /-!
 # Source query bindings construct actual body publication
@@ -13,6 +15,8 @@ This is a uniform compiler for resolved clauses. Reducing arbitrary active
 expressions, textual scope resolution and compound-source collection retain
 their separate source contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

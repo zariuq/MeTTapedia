@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQueryInstances
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinInstances
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotReading
-import Mettapedia.Languages.Datalog.JoinNameDomain
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQueryInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotReading
+public import Mettapedia.Languages.Datalog.JoinNameDomain
 
 /-! Source joins and satisfied guards supply actual typed provider queries.
 Selected rows, the shared substitution, anonymous occurrence positions and
 retained matcher traces are constructed together. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

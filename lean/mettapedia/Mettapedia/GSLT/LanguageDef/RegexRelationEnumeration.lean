@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexObservationKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexObservationKernel
+import all Mettapedia.GSLT.LanguageDef.RegexObservationKernel
+
+@[expose] public section
 
 /-!
 # Occurrence-preserving simple-path regex enumeration
@@ -206,14 +211,14 @@ def dependentKey {states groups length : Nat}
 
 namespace Controls
 
-private def branching (state : Fin 2) : ObservedAction (Fin 2) :=
+def branching (state : Fin 2) : ObservedAction (Fin 2) :=
   if state = 0 then .branch 1 1 else .accept
 
 theorem equal_answers_retain_both_outer_occurrences :
     (all branching id (fun _ => true) 0).map Occurrence.value = [1,1] ∧
       (all branching id (fun _ => true) 0).map Occurrence.choices = [[false],[true]] := by decide
 
-private def withAtomicBody (state : Fin 2) : ObservedAction (Fin 2) :=
+def withAtomicBody (state : Fin 2) : ObservedAction (Fin 2) :=
   if state = 0 then .next 1 [true,false] else .accept
 
 theorem selected_atomic_body_word_is_retained_once :
@@ -225,3 +230,5 @@ theorem repeating_ancestor_is_not_an_accepting_occurrence :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexRelationEnumeration
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Structural nonvanishing criteria for weighted matching sums
@@ -7,6 +9,8 @@ A weighted perfect-matching sum cannot cancel when exactly one live matching
 contributes. This module provides a local forced-partner criterion and the more
 general criterion stated directly as uniqueness of the live matching.
 -/
+
+@[expose] public section
 
 namespace MatchingNonvanishing
 

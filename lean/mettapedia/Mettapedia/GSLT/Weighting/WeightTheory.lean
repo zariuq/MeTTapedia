@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Weighting.Keys
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.GSLT.Dynamics.WeightedResumption
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.Ring.Rat
+module
+
+public import Mettapedia.GSLT.Weighting.Keys
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.GSLT.Dynamics.WeightedResumption
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # The weight construction
@@ -32,6 +34,8 @@ configuration to the weights of its successors, summed over the redexes that
 reach them. Unfunded redexes contribute nothing. Among the funded ones the
 weights are those of the cost-free construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

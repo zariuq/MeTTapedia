@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverChoices
-import Mettapedia.Logic.Metaphysics.UltrainfiniteSymmetry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverChoices
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteSymmetry
 
 /-!
 # One form for two symmetry obstructions
@@ -20,6 +22,8 @@ ultrafilter makes, so its conclusion is that no ultrafilter is fixed at all. In 
 the same step reads: since every selection must land in the pair, an equivariant selection forces
 the record to have no automorphism exchanging it (`not_mem_automorphisms_of_selects`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

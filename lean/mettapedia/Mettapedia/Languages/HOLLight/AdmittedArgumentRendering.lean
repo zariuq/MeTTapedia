@@ -1,7 +1,12 @@
-import Mettapedia.Languages.HOLLight.ArgumentRenderingMachine
-import Mettapedia.GSLT.LanguageDef.PatternScopeExecution
-import Mettapedia.Computability.RetainedWordExecution
-import Mettapedia.Computability.WordEqualityMachine
+module
+
+public import Mettapedia.Languages.HOLLight.ArgumentRenderingMachine
+public import Mettapedia.GSLT.LanguageDef.PatternScopeExecution
+public import Mettapedia.Computability.RetainedWordExecution
+public import Mettapedia.Computability.WordEqualityMachine
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Source admission followed by complete HOL argument rendering
@@ -18,6 +23,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.HOLLight.AdmittedArgumentRendering
+
+open scoped Mettapedia.Tools.IdentityHandoff
 
 open Mettapedia.Computability Turing Polynomial
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -98,9 +105,7 @@ noncomputable def admittedOutputs (pattern : Pattern) :
   have joined := StackMachineComposition.outputs savedMachine
     (WordHomomorphismMachine.machine project) (Equiv.refl _)
     (patternWire pattern) (tagged pattern) (status (argumentValidAt 0 pattern) :: patternWire pattern)
-    _ _ (savedOutputs pattern) (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine project) ((tagged pattern).map id) _ _
-      simpa only [List.map_id_fun, id_eq] using mapped)
+    _ _ (savedOutputs pattern) (identity_handoff% (mapped))
   apply WordEqualityMachine.within joined
   simp only [tagged, savedClock, List.length_cons, List.length_map]
   omega
@@ -135,10 +140,7 @@ noncomputable def outputs (pattern : Pattern) :
   have joined := StackMachineComposition.outputs admittedMachine renderingMachine (Equiv.refl _)
     (patternWire pattern) (status (argumentValidAt 0 pattern) :: patternWire pattern)
     (output pattern) _ _ (admittedOutputs pattern)
-    (by
-      change TM2OutputsInTime renderingMachine
-        ((status (argumentValidAt 0 pattern) :: patternWire pattern).map id) _ _
-      simpa only [List.map_id_fun, id_eq] using renderingOutputs pattern)
+    (identity_handoff% (renderingOutputs pattern))
   apply WordEqualityMachine.within joined
   simp only [clock, List.length_cons]
   omega

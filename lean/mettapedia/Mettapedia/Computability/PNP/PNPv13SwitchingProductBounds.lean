@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingRepeatedObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingRepeatedObstructions
 
 /-!
 # PNP v13 switching: product bounds
 
 Tower product bounds and product-bound blockers for abstract and concrete v13 switching.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

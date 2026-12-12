@@ -1,6 +1,17 @@
-import Mettapedia.Languages.HOLLight.ExportCodec
-import Mathlib.Logic.Function.Iterate
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodec
+public import Mathlib.Logic.Function.Iterate
+public import Mettapedia.Coalgebra.CoherentPrefixTower
+-- Kernel evaluation of the receiver controls needs these upstream bodies (JSON access, Nat repr, string append, sorting).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Prelude
+import all Lean.Data.Json.Basic
 
 /-!
 # Incremental replay of the registered HOL source calculus
@@ -14,6 +25,8 @@ These laws concern the existing registered source receiver. They do not assert
 the missing whole-program correspondence of the authored MeTTa checker, or
 verification of a native state-cell implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -446,12 +459,17 @@ def initial : State :=
   { received := ExportReplay.empty coreContext
     symbols := ⟨[("fun", TypeOp.function), ("bool", TypeOp.bool)], [("=", Const.equality)]⟩ }
 
-private def boolSyntax : Json := .arr #[.str "op", .str "bool", .arr #[]]
-private def functionSyntax (a b : Json) : Json := .arr #[.str "op", .str "fun", .arr #[a, b]]
-private def propositionSyntax : Json := .arr #[.str "var", .str "p", boolSyntax]
-private def equalitySyntax : Json := .arr #[.str "const", .str "=",
+protected def boolSyntax : Json := .arr #[.str "op", .str "bool", .arr #[]]
+open Mettapedia.Languages.HOLLight.ExportCodec.Controls (boolSyntax)
+protected def functionSyntax (a b : Json) : Json := .arr #[.str "op", .str "fun", .arr #[a, b]]
+open Mettapedia.Languages.HOLLight.ExportCodec.Controls (functionSyntax)
+protected def propositionSyntax : Json := .arr #[.str "var", .str "p", boolSyntax]
+open Mettapedia.Languages.HOLLight.ExportCodec.Controls (propositionSyntax)
+protected def equalitySyntax : Json := .arr #[.str "const", .str "=",
   functionSyntax boolSyntax (functionSyntax boolSyntax boolSyntax)]
-private def applicationSyntax (a b : Json) : Json := .arr #[.str "app", a, b]
+open Mettapedia.Languages.HOLLight.ExportCodec.Controls (equalitySyntax)
+protected def applicationSyntax (a b : Json) : Json := .arr #[.str "app", a, b]
+open Mettapedia.Languages.HOLLight.ExportCodec.Controls (applicationSyntax)
 
 /-- Two different identifiers may publish the same reflexive equality. -/
 def reflexivityInput (id : Nat) : Json := Json.mkObj [

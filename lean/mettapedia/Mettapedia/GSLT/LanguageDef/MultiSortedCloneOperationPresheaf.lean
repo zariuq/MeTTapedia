@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneTranslation
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneTranslation
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Operations as representable presheaves on clone contexts
@@ -9,6 +11,8 @@ context to the singleton output context. This identification is natural in
 substitution. A clone translation gives a natural map between operation
 presheaves over its induced context functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondence
 
 /-!
 # The REFL correspondence at the name frame: from the commit to the close, and the two interfaces
@@ -20,6 +22,9 @@ accumulator and the reflection is closed. Here, at the name frame `QN`:
     corrected listener `for(@(canonicalBag R) <- x) 0 @ Root`. For a closed reduct with a variable it does not
     (`ReflCorrespondenceControls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+
+@[expose] public section
 
 /-!
 # Empty and inhabited input fibres for logical witness closure
@@ -92,3 +96,5 @@ theorem dropping_existential_premise_refused : ¬ Nonempty (ProofSyntax Constant
 #print axioms dropping_existential_premise_refused
 
 end Mettapedia.GSLT.LanguageDef.GuardedLogicalClosureControls
+
+end

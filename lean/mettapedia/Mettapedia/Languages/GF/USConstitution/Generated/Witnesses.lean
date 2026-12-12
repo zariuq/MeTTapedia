@@ -1,6 +1,11 @@
 -- AUTO-GENERATED from ParseEng PGF witnesses. Do not edit.
 
-import Mettapedia.Languages.GF.PGFWitnessIR
+module
+
+public import Mettapedia.Languages.GF.PGFWitnessIR
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.USConstitution.Generated.Witnesses
 

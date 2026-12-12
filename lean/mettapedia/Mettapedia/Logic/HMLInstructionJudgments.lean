@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HMLStackProgram
+module
+
+public import Mettapedia.Logic.HMLStackProgram
 
 /-!
 # Independent stack judgments for modal instructions
@@ -8,6 +10,8 @@ for each opcode. They are independently generated judgments, with soundness
 and reconstruction against the actual instruction evaluator. Gather rules
 retain every supplied prefix occurrence, including repeated Boolean values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

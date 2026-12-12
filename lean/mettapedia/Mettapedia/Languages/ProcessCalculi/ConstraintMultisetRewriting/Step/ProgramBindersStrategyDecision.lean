@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStrategyControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStrategyControls
 
 /-!
 # The innermost strategy is decided by certified refutation
@@ -13,6 +15,8 @@ existing guard refuter, as the absence of a matching equation is (`ProgramBinder
 - **controls:** at `(f (λy. (g y)))` the inner firing is certified, and the waiting root firing is never
   certified, at any budget and any depth bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
 
 /-!
 # Distinct occurrence scopes for the same schema variable
@@ -8,6 +10,8 @@ binder, and under a B binder. Typing descent retains all three scopes. The
 negative controls reject a fabricated scope and distinguish an ambient
 context from a permission to move an open value outside its binder.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted.OccurrenceControls
 

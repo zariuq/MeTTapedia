@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceActivationPolicyBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceActivationPolicyBoundary
 
 /-!
 # LanguageDef-derived rewrite activation
@@ -14,6 +16,9 @@ binary communication, scheduling, resource, or external-effect authority.
 Other capabilities require their own checked boundaries.
 -/
 
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 set_option autoImplicit false

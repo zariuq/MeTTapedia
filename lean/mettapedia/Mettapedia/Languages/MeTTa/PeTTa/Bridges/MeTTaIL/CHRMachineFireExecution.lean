@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineStepExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineStepExecution
 
 /-! The CHR machine source executes as `Mettapedia.Languages.CHR.Machine`:
 firing a complete selection, and deciding a complete selection by its
 propagation history and guards. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

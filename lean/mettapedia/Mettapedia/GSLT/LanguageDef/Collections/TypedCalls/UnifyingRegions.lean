@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
 
 /-!
 # Substitution-threaded uninterpreted regions
@@ -16,6 +18,9 @@ Other existing expression forms are delegated to an explicit fallback; no
 theorem here asserts that this is the entire canonical PeTTa interpreter.
 Closed parameter frames and native/source lowering remain separate links.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

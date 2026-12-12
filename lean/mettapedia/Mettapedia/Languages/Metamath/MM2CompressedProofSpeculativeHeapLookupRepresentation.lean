@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.SpeculativeFiniteHeapLookup
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
+module
+
+public import Mettapedia.GSLT.Core.SpeculativeFiniteHeapLookup
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
 
 /-!
 # Representation relation for speculative compressed-proof heap lookup
@@ -9,6 +11,9 @@ vocabulary used by compressed Metamath proof lookup.  The relation is
 parameterized by the opaque heap-cell carrier and does not select a fixture,
 scheduler, or execution engine state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

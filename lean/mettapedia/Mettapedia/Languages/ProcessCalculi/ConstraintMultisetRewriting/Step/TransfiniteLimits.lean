@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
 
 /-!
 # ω-limits of transforms of infinite trees
@@ -31,6 +33,8 @@ Each iterate of the unfolding run is a finite tree; the limit is not assembled f
 unique fixed point of a transform of whole trees, and the iterates are its observations below
 growing depths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

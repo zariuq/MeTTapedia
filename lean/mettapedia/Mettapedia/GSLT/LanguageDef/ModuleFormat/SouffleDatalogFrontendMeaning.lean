@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNormalizationReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAgreement
-import Mettapedia.Languages.Datalog.IRCodecProgramInverse
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNormalizationReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAgreement
+public import Mettapedia.Languages.Datalog.IRCodecProgramInverse
 
 /-! The ordinary frontend agrees with the authored structural elaboration
 and independent literal/name meaning. Full text readback, selected source
 constructor data and the canonical semantic program payload remain distinct. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Quotient
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+module
+
+public import Mathlib.CategoryTheory.Quotient
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
 
 /-!
 # The forgetful functor from continued theories, and what it forgets of a map
@@ -17,6 +19,9 @@ category of continued theories on which the forgetful functor is faithful,
 and that is the functor whose fullness and essential image the rest of this
 directory studies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

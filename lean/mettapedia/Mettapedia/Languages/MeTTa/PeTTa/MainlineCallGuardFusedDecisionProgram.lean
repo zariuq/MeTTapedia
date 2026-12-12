@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardRulePlanCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardRulePlanCompilation
 
 /-!
 # Fused source-derived decision program for the PeTTa call guard
@@ -14,6 +16,9 @@ Evaluation is proved equal to the independently defined call-guard source
 semantics.  The generic compiler remains partial and its independent transfer
 canary checks fail-closed behavior when a reachable plan is omitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

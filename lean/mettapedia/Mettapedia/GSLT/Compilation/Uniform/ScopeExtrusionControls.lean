@@ -1,9 +1,19 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
-import Mettapedia.GSLT.Corpus.AmbientNu
-import Mettapedia.GSLT.Corpus.Rholang
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsControls
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
+public import Mettapedia.GSLT.Corpus.AmbientNu
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.GSLT.Corpus.Rholang
+-- The kernel computes the fresh names and string tables of the authored fixture.
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.ToString.Basic
+
+@[expose] public section
 
 /-!
 # Controls: scope extrusion, lifted inward and lowered outward
@@ -47,9 +57,7 @@ lift: when it does not use the bound name, π's side condition `x ∉ fn(Q)`.
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
-open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-
-#module_file "../../../../artifacts/oslf-languages/Pi.module"
+open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 open Mettapedia.OSLF.MeTTaIL.LanguageDefDSL in
 Module Extrusion {
@@ -77,7 +85,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile DeclaredEquationsRead OrientationsAligned
-  AuthoredEquation authoredEquation_of_sortedEquationInstance)
+  orientationsAligned_of_check AuthoredEquation authoredEquation_of_sortedEquationInstance)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule)
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList_eq_map)
@@ -434,16 +442,16 @@ theorem extrusion_keeps_bound_name {program : List Clause}
 /-! ## π -/
 
 /-- The authored π-calculus. -/
-def piLanguage : LanguageDef := module_language_view% PiCalc.language.toOption
+def piLanguage : LanguageDef := Mettapedia.GSLT.Corpus.pi
 
-theorem piLanguage_loaded : PiCalc.language.toOption = some piLanguage := by decide +kernel
+theorem piLanguage_loaded : Corpus.PiCalc.language.toOption = some piLanguage := Corpus.pi_loaded
 
 theorem piLanguage_elaborated :
-    Mettapedia.GSLT.LanguageDef.ModuleSource.elaborate PiCalc.library PiCalc.module = .ok piLanguage := by
-  have loaded : (Mettapedia.GSLT.LanguageDef.ModuleSource.elaborate PiCalc.library PiCalc.module).toOption =
+    Mettapedia.GSLT.LanguageDef.ModuleSource.elaborate Corpus.PiCalc.library Corpus.PiCalc.module = .ok piLanguage := by
+  have loaded : (Mettapedia.GSLT.LanguageDef.ModuleSource.elaborate Corpus.PiCalc.library Corpus.PiCalc.module).toOption =
       some piLanguage := piLanguage_loaded
   revert loaded
-  cases Mettapedia.GSLT.LanguageDef.ModuleSource.elaborate PiCalc.library PiCalc.module with
+  cases Mettapedia.GSLT.LanguageDef.ModuleSource.elaborate Corpus.PiCalc.library Corpus.PiCalc.module with
   | error _ => intro loaded; cases loaded
   | ok language => intro loaded; cases loaded; rfl
 
@@ -486,10 +494,11 @@ theorem piExchange_erased_sides : piExchange.left.eraseBinderMetadata = piExchan
   decide +kernel
 
 /-- π's core. -/
-def piCore : LanguageDef := module_language_view% (piLanguage.toCore.toOption.map (·.language))
+def piCore : LanguageDef := TypedEquationsPiCalculus.piCore
 
 /-- **The kernel evaluates π's core**: every definition the core reduction unfolds recurses structurally. -/
-theorem piCore_reduced : piLanguage.toCore.toOption.map (·.language) = some piCore := by decide +kernel
+theorem piCore_reduced : piLanguage.toCore.toOption.map (·.language) = some piCore :=
+  TypedEquationsPiCalculus.piCore_reduced
 
 /-- π has a core, `piCore`. -/
 theorem piCore_core : ∃ core : Mettapedia.OSLF.MeTTaIL.CoreLanguageDef,
@@ -688,7 +697,8 @@ matcher are aligned rules, and its declared exchange is read alike. -/
 theorem pi_inward_reference :
     AuthoredEquation RelationEnv.empty piCanonical (soupTerm [piNu piNil, piOut 0 0])
       (piNu (soupTerm [piNil, piOut 1 1])) :=
-  authoredEquation_of_sortedEquationInstance (by unfold ReferenceProfile; decide +kernel) (by decide +kernel)
+  authoredEquation_of_sortedEquationInstance (by unfold ReferenceProfile; decide +kernel)
+    (orientationsAligned_of_check (by decide +kernel))
     piCanonical_declaredEquationsRead.1 pi_inward_lifts
 
 /-! ## Mobile ambients -/

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependence
 
 /-!
 # Predicate queries natural in the frame, and firings carried along morphisms of frames
@@ -26,6 +28,8 @@ and guards are read along `σ`, its queries are moved, and its selection is unch
   (`admits_move_iff`).
 * Its result is the old result carried along `σ` (`after_move`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

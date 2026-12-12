@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+module
+
+public import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
 
 /-!
 # Closed stages of the hypersets
@@ -36,6 +38,8 @@ satisfy it (`stable_wfOver`).
 its power set `{∅, Ω}` is not a member of it (`not_hclosed_quineAtom`). `{∅}` is transitive but
 not a closed stage (`not_hclosed_singleton_empty`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

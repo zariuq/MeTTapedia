@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.FeedbackDynamics
-import Mettapedia.Cybernetics.ReflexiveValence
+module
+
+public import Mettapedia.Cybernetics.FeedbackDynamics
+public import Mettapedia.Cybernetics.ReflexiveValence
 
 /-!
 # Actual propagation trajectories and qualitative valence
@@ -20,6 +22,8 @@ qualitative cascade structure and the dynamics of its continuation or
 attenuation.  It does not identify pain with suffering or impose a single
 signed value on their independently named coordinates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

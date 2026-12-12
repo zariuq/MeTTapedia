@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelMassObstruction
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelSeedObstruction
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelLiveObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelMassObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelSeedObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelLiveObstruction
 
 /-!
 # Same-Route Obstruction for the Diagonal Sample-Kernel Windowed Route

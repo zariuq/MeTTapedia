@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedQueryTrie
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationReplay
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
-import Mettapedia.Machines.FirstAppearanceOrdinal
-import Mettapedia.Machines.ReadOnlyQueryAccumulator
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedQueryTrie
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationReplay
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
+public import Mettapedia.Machines.FirstAppearanceOrdinal
+public import Mettapedia.Machines.ReadOnlyQueryAccumulator
 
 /-!
 # The ordered grounding-space match word
@@ -22,6 +24,9 @@ the reached index. The directory gives all registered equal spellings
 in its own order. Without a directory hit, equality scans the local
 literal keys. An unresolved comparison is not an empty result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,7 +62,7 @@ def classify (alphabet : Alphabet) : Value → ScalarMode
   | .expression .. => .localEquality
   | .grounded value => alphabet.mode value
 
-private def select {A B : Type} (items : List A) (test : A → Option Bool) (emit : A → B) : Option (List B) :=
+def select {A B : Type} (items : List A) (test : A → Option Bool) (emit : A → B) : Option (List B) :=
   collectWords items fun item => (test item).map fun keep => if keep then [emit item] else []
 
 def registered (alphabet : Alphabet) (atom : Value) : Option (List Nat) :=

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRefutation
 
 /-!
 # A capture-only singleton query is exactly the existing absence ask
@@ -9,6 +11,8 @@ extend its supplied model; the original ask applies to that same extended
 model. No false reflection from a larger pointwise model into a smaller
 declaration family, or globally inhabited declaration carrier, is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

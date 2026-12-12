@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.CategoryTheory.RunAccount
-import Mathlib.Algebra.Group.TypeTags.Basic
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.CategoryTheory.RunAccount
+public import Mathlib.Algebra.Group.TypeTags.Basic
 
 /-!
 # Accounts of operational realization blocks
@@ -15,6 +17,8 @@ These paths retain states and proposition-valued step evidence. Distinct
 authored occurrences require the separate occurrence-path interface; elapsed
 time and physical resource consumption require their own valuations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

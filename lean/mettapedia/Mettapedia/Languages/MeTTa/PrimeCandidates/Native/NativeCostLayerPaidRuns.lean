@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.SchedulePaidRuns
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerOperationalAdequacy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.SchedulePaidRuns
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerOperationalAdequacy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptObservation
 
 /-!
 # candidate schedules as paid runs
@@ -41,6 +43,9 @@ readings of one execution, the schedule of waves and the run of funded
 firings. The bags and their ledgers are the extensional reading of the same
 runs. No typing judgment is involved, so the intensional face is absent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

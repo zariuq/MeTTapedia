@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
-import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Creates.Finite
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
+public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Creates.Finite
 
 /-!
 # Finite limits computed by the generated presheaf inclusion
@@ -12,6 +14,8 @@ therefore creates and preserves every finite limit, rather than only the three
 generating shapes. This identifies the exact ambient limits used by the
 generated category without claiming a free-extension universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

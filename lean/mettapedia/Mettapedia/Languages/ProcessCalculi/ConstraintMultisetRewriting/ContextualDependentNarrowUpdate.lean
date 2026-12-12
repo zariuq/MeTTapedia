@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseNarrowing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseNarrowing
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Narrowing the newest declaration, as an update of the store
@@ -25,6 +28,9 @@ update.
 The update keeps the weight rank and the permuted Miller class (`ContextualDependentNarrowUpdateRank`). Not done:
 the executable reading that finds the update on an arbitrary store, and the family that applies it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

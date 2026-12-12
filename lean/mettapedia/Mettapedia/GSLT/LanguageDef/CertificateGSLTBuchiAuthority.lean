@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Find
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+module
+
+public import Mathlib.Data.Nat.Find
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 
 /-!
 # Exact scope of the finite Buechi progress authority
@@ -14,6 +16,9 @@ in which the root execution is recurrent but an unreachable active component
 is not.  Consequently root-only recurrence is not, in general, complete for
 the existing progress-certificate language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
@@ -44,7 +49,7 @@ theorem ProgressMeasure.uniformBuchi_sound
     apply ProgressMeasure.buchi_sound
     exact ⟨⟨active, valid.1.2⟩, valid.2⟩
 
-private theorem eventuallyAccepting_of_buchi
+theorem eventuallyAccepting_of_buchi
     {State : Type uState} {Action : Type uAction}
     {system : LabeledSystem State Action}
     {controller : MemorylessController State Action} {root : State}
@@ -163,11 +168,11 @@ theorem ProgressMeasure.exists_valid_iff_uniformBuchi
 
 /-! ## Root-only recurrence is strictly weaker -/
 
-private def splitSystem : LabeledSystem Bool Unit where
+def splitSystem : LabeledSystem Bool Unit where
   step := fun source _ target => decide (target = source)
   accepting := fun state => state
 
-private def splitController : MemorylessController Bool Unit where
+def splitController : MemorylessController Bool Unit where
   active := fun _ => true
   action := fun _ => ()
   next := id

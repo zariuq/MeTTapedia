@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTraceCharge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublicationsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTraceCharge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublicationsControls
 
 /-!
 # Actual store-changing runs under a chosen trace quotient
@@ -8,6 +10,9 @@ The existing transport identifies two candidate labels with the same store
 effect. The free paths remain different. Event count and conserved net charge
 descend, while the complete label word cannot descend through that quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

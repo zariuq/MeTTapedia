@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramHomEquivalence
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramHomEquivalence
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # Actual free-forgetful adjunction for conjunctive program theories
@@ -15,6 +17,9 @@ This is the conjunctive stratum over actual program theories. Modal,
 structural and stronger propositional layers require additional generators
 and their independently admitted relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

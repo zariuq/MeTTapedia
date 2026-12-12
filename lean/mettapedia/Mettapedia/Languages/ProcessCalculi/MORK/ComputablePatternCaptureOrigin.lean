@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
 
 /-!
 # Proof-relevant origin at an arbitrary positive-pattern premise
@@ -9,6 +11,9 @@ because the remaining matcher only extends existing bindings.  This is the
 generic provenance seam for rules that republish an opaque payload captured
 after ordinary data premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

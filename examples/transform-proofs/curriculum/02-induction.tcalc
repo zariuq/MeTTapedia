@@ -1,0 +1,13 @@
+; Prove this for every n. A check at a few numerals cannot supply the step.
+(given n Nat)
+(prove right-zero (= (+ n zero) n) (induct n))
+
+; In HOTG, n is a set known to be a natural. The two branches use the
+; receiving Egal theory's theorem about ordinal successor.
+(prove successor-natural (all-natural n (natural (s n))) (induct n))
+
+; The shared theorem in the Lean, Rocq and HOL induction chapters. Prove the
+; two directions of recursion you need; the successor branch then cites its IH.
+(lemma add-zero (forall (a) (= (+ a zero) a)) (induct a))
+(lemma add-succ (forall (a b) (= (+ a (s b)) (s (+ a b)))) (induct a))
+(lemma add-comm (forall (a b) (= (+ a b) (+ b a))) (induct a))

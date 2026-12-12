@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.RowTableView
+module
+
+public import Mettapedia.Machines.TIsa.RowTableView
 
 /-!
 # Initializing unpublished word tables
@@ -11,6 +13,8 @@ This is an entry-phase operation. Native range validation, exclusive custody
 and the connection to a particular machine-code initializer remain obligations
 of the caller and its refinement theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.RowTableInitialization

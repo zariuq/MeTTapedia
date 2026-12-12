@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataRoots
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataRoots
 
 /-!
 # Native computation paths executed by the mixed rule-data language
@@ -8,6 +10,9 @@ steps under native binders, is realized by a finite generic interpreter
 derivation. Each binding call uses the authored substitution calculus.
 The reverse adequacy direction is a separate obligation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

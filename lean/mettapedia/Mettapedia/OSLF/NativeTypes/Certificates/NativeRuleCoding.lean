@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.HypothesisCoding
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.HypothesisCoding
 
 /-!
 # Exact native rule-payload coding
@@ -8,6 +10,8 @@ Scopes, declaration symbols, dependent annotations, argument order and complete
 assumption-position paths are serialized and recovered. The codec does not
 identify different proof origins merely because their conclusions agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

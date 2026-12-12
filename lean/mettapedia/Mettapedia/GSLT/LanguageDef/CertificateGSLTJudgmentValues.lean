@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplicationWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplicationWire
 
 /-!
 # Requests, rule programs and derivation data
@@ -9,6 +11,9 @@ ordered context and exact conclusion agree, and its submitted proof checks.
 The catalog is the existing checker-facing projection; source interpretation
 and admission remain with the chosen calculus and its semantic interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordThreads
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordThreads
 
 /-! # Nested call/return through a live public program
 
@@ -8,6 +10,9 @@ The same evaluator also admits an explicit instruction cursor whose finite
 publications preserve and reflect the independent source judgment, remaining
 guest budget and complete physical redex log.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

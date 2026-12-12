@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeAnnotationPolicy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicyAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeAnnotationPolicy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicyAgreement
 
 /-!
 # Current application typing through the actual scoped read driver
@@ -10,6 +12,9 @@ controls execute actual declaration reads, signature matching and subtype
 closure. They distinguish internal prefix-overlap removal from deduplicating
 derived occurrences and from the structural constructor question.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

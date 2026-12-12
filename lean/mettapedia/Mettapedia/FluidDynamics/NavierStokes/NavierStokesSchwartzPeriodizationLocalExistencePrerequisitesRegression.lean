@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalExistencePrerequisites
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalExistencePrerequisites
 
 /-!
 # Boxed Periodization Local-Existence Prerequisites Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLo
 Small theorem-level checks for the boxed steady seed fields that do not require
 solving the Navier-Stokes evolution equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

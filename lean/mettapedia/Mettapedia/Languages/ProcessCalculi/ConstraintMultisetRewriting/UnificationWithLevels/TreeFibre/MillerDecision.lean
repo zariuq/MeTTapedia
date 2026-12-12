@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerSolver
 
 /-!
 # The tree's driver decides Miller patterns with arbitrary distinct locals
@@ -14,6 +16,9 @@ or refute), two Miller sides (delete, intersect, prune either side, solve either
 * **decision** (`miller_decided`): the tree's driver `run`, from some budget on, is fixed and ends with a principal
   answer or a certified refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

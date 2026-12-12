@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModel
 
 /-!
 # Partial interpretation of authored external expressions
@@ -13,6 +15,9 @@ The evaluator is mathematical and may fail on unadmitted syntax. Its
 constructor equations do not by themselves establish soundness of all
 generated judgment rules or classifying initiality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

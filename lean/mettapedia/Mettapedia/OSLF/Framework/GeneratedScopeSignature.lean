@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.StructuralModal.Recursive
-import Mettapedia.OSLF.Framework.GeneratedScope
+module
+
+public import Mettapedia.OSLF.StructuralModal.Recursive
+public import Mettapedia.OSLF.Framework.GeneratedScope
 
 /-!
 # The generated scope as a recursive signature
@@ -26,6 +28,9 @@ So the atoms here are declared nullary processes, and that restriction is the
 content of being language-generated rather than a loss of generality that was
 quietly taken.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

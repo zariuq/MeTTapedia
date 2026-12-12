@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverse
 
 /-!
 # The interpreter-join converse: forcing, renamed copies, building code, and the store's firing
@@ -23,6 +25,9 @@ most general unifier at every firing. This file proves the pieces each stage use
   and the other rows are the compiled ones under a renaming, and the compiled ones are theirs under
   another.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

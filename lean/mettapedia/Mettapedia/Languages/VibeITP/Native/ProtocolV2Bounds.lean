@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolV2
-import Mettapedia.Languages.VibeITP.Native.DecodedBounds
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolV2
+public import Mettapedia.Languages.VibeITP.Native.DecodedBounds
 
 /-!
 # Word-domain evidence for versioned byte inputs
@@ -8,6 +10,9 @@ Opcode 26 uses the unchanged word codec, so the existing word and vector bounds
 apply to both operand groups. This proves the input-domain premise needed by
 the reference logical invariant; it does not update the native guest decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Native.ProtocolV2Bounds

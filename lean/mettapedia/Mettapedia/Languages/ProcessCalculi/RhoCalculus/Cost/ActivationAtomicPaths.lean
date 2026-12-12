@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPurseImage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationExecutablePath
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAtomicPurseImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationExecutablePath
 
 /-!
 # Atomic generated funding throughout actual finite execution
@@ -12,6 +14,9 @@ firing in an actual finite path from an admitted generated source consumes one
 physical cell per exact authority atom. This does not identify firing count
 with atom count, or split signature syntax into authority atoms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

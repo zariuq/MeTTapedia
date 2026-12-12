@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactSwitchedFamily
+module
+
+public import Mettapedia.Computability.PNP.ExactSwitchedFamily
 
 /-!
 # P vs NP crux: tree structure alone does not force a small message class
@@ -13,6 +15,8 @@ perfect binary tree architecture* of depth `n` realizes every Boolean rule on
 `n` visible bits, just by choosing the leaf labels appropriately.  So no exact
 compression theorem can follow from tree-likeness alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

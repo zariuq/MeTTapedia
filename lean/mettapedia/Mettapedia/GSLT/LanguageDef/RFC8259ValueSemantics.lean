@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
 
 /-!
 # Occurrence-preserving RFC 8259 value elaboration
@@ -15,6 +17,8 @@ correspondence through this elaborator.  They compare complete occurrence
 fibres at a named semantic outcome; equal values do not collapse distinct
 parse or production occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,17 +72,19 @@ inductive ElaborationOutcome where
   | invalidUnicodeEscape
   | malformedCST
 
-private inductive ElaborationError where
+protected inductive ElaborationError where
   | invalidUnicodeEscape
   | malformedCST
   deriving DecidableEq, Repr
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (ElaborationError)
 
-private inductive StringPiece where
+protected inductive StringPiece where
   | scalar (value : Nat)
   | codeUnit (value : Nat)
   deriving DecidableEq, Repr
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (StringPiece)
 
-private inductive Attribute where
+protected inductive Attribute where
   | terminal (codepoints : List Nat)
   | unit
   | scalar (value : Nat)
@@ -92,20 +98,25 @@ private inductive Attribute where
   | object (members : List (JSONMember JSONValue))
   | array (values : List JSONValue)
   | root (value : JSONValue)
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (Attribute)
 
-private def isUnicodeScalar (codepoint : Nat) : Bool :=
+protected def isUnicodeScalar (codepoint : Nat) : Bool :=
   codepoint ≤ 0x10ffff && !(0xd800 ≤ codepoint && codepoint ≤ 0xdfff)
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (isUnicodeScalar)
 
-private def isHighSurrogate (unit : Nat) : Bool :=
+protected def isHighSurrogate (unit : Nat) : Bool :=
   0xd800 ≤ unit && unit ≤ 0xdbff
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (isHighSurrogate)
 
-private def isLowSurrogate (unit : Nat) : Bool :=
+protected def isLowSurrogate (unit : Nat) : Bool :=
   0xdc00 ≤ unit && unit ≤ 0xdfff
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (isLowSurrogate)
 
-private def combineSurrogates (high low : Nat) : Nat :=
+protected def combineSurrogates (high low : Nat) : Nat :=
   0x10000 + (high - 0xd800) * 0x400 + (low - 0xdc00)
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (combineSurrogates)
 
-private def hexValue? (codepoint : Nat) : Option Nat :=
+protected def hexValue? (codepoint : Nat) : Option Nat :=
   if 48 ≤ codepoint && codepoint ≤ 57 then
     some (codepoint - 48)
   else if 65 ≤ codepoint && codepoint ≤ 70 then
@@ -114,8 +125,9 @@ private def hexValue? (codepoint : Nat) : Option Nat :=
     some (codepoint - 97 + 10)
   else
     none
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (hexValue?)
 
-private def simpleEscape? (codepoint : Nat) : Option Nat :=
+protected def simpleEscape? (codepoint : Nat) : Option Nat :=
   match codepoint with
   | 34 => some 34
   | 47 => some 47
@@ -126,8 +138,9 @@ private def simpleEscape? (codepoint : Nat) : Option Nat :=
   | 114 => some 13
   | 116 => some 9
   | _ => none
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (simpleEscape?)
 
-private def unicodeUnit? (digits : List Attribute) : Option Nat :=
+protected def unicodeUnit? (digits : List Attribute) : Option Nat :=
   match digits with
   | [.scalar first, .scalar second, .scalar third, .scalar fourth] => do
       let a ← hexValue? first
@@ -136,32 +149,34 @@ private def unicodeUnit? (digits : List Attribute) : Option Nat :=
       let d ← hexValue? fourth
       pure (((a * 16 + b) * 16 + c) * 16 + d)
   | _ => none
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (unicodeUnit?)
 
-private def resolveStringPieces :
+protected def resolveStringPieces :
     List StringPiece → Except ElaborationError (List Nat)
   | [] => .ok []
   | .scalar codepoint :: rest => do
-      if !isUnicodeScalar codepoint then
+      if !RFC8259ValueSemantics.isUnicodeScalar codepoint then
         throw .malformedCST
-      pure (codepoint :: (← resolveStringPieces rest))
+      pure (codepoint :: (← Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics.resolveStringPieces rest))
   | .codeUnit first :: rest =>
       if isHighSurrogate first then
         match rest with
         | .codeUnit second :: tail =>
             if isLowSurrogate second then do
               pure (combineSurrogates first second ::
-                (← resolveStringPieces tail))
+                (← Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics.resolveStringPieces tail))
             else
               throw .invalidUnicodeEscape
         | _ => throw .invalidUnicodeEscape
       else if isLowSurrogate first then
         throw .invalidUnicodeEscape
       else if first ≤ 0xffff then do
-        pure (first :: (← resolveStringPieces rest))
+        pure (first :: (← Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics.resolveStringPieces rest))
       else
         throw .malformedCST
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (resolveStringPieces)
 
-private def assignMemberOccurrences
+protected def assignMemberOccurrences
     (members : List (PendingMember JSONValue)) :
     List (JSONMember JSONValue) :=
   members.zipIdx.map fun entry => {
@@ -170,18 +185,21 @@ private def assignMemberOccurrences
     value := entry.1.value
     span := entry.1.span
   }
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (assignMemberOccurrences)
 
-private def isWhitespace (codepoint : Nat) : Bool :=
+protected def isWhitespace (codepoint : Nat) : Bool :=
   codepoint == 0x20 || codepoint == 0x09 ||
     codepoint == 0x0a || codepoint == 0x0d
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (isWhitespace)
 
-private def lexicalScalar? (children : List Attribute) : Option Nat :=
+protected def lexicalScalar? (children : List Attribute) : Option Nat :=
   match children with
   | [.terminal [codepoint]] =>
-      if isUnicodeScalar codepoint then some codepoint else none
+      if RFC8259ValueSemantics.isUnicodeScalar codepoint then some codepoint else none
   | _ => none
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (lexicalScalar?)
 
-private def elaborateNode (label : String) (start stop : Nat)
+protected def elaborateNode (label : String) (start stop : Nat)
     (children : List Attribute) : Except ElaborationError Attribute := do
   match label, children with
   | "json:lex-ws", children
@@ -286,19 +304,21 @@ private def elaborateNode (label : String) (start stop : Nat)
       else
         throw .malformedCST
   | _, _ => throw .malformedCST
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (elaborateNode)
 
 mutual
-  private def elaborateTrees :
+  protected def elaborateTrees :
       List CST → Except ElaborationError (List Attribute)
     | [] => .ok []
     | tree :: trees => do
-        pure ((← elaborateTree tree) :: (← elaborateTrees trees))
+        pure ((← Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics.elaborateTree tree) :: (← Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics.elaborateTrees trees))
 
-  private def elaborateTree : CST → Except ElaborationError Attribute
+  protected def elaborateTree : CST → Except ElaborationError Attribute
     | .terminal codepoints _start _stop => pure (.terminal codepoints)
     | .node label start stop children => do
-        elaborateNode label start stop (← elaborateTrees children)
+        elaborateNode label start stop (← Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics.elaborateTrees children)
 end
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (elaborateTree)
 
 /-- Total, pure elaboration of one RFC 8259 document CST. -/
 def elaborateRootCST (tree : CST) : ElaborationOutcome :=
@@ -440,20 +460,24 @@ noncomputable def ParserCompleteRepresentation.sourceValueOutcomeEquiv
 
 /-! ## Executable positive and negative controls -/
 
-private def lexical (label : String) (codepoint start : Nat) : CST :=
+protected def lexical (label : String) (codepoint start : Nat) : CST :=
   .node label start (start + 1)
     [.terminal [codepoint] start (start + 1)]
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (lexical)
 
-private def wsEmpty (cursor : Nat) : CST :=
+protected def wsEmpty (cursor : Nat) : CST :=
   .node "json:ws-empty" cursor cursor []
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (wsEmpty)
 
-private def nullValue (start stop : Nat) : CST :=
+protected def nullValue (start stop : Nat) : CST :=
   .node "json:value-null" start stop []
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (nullValue)
 
-private def textTree (value : CST) (stop : Nat) : CST :=
+protected def textTree (value : CST) (stop : Nat) : CST :=
   .node "json:text" 0 stop [wsEmpty 0, value, wsEmpty stop]
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (textTree)
 
-private def duplicateObjectTree : CST :=
+protected def duplicateObjectTree : CST :=
   let key := .node "json:string" 1 4
     [.node "json:string-chars-cons" 2 3
       [.node "json:string-char-plain" 2 3
@@ -477,6 +501,7 @@ private def duplicateObjectTree : CST :=
     (.node "json:value-object" 0 19
       [.node "json:object" 0 19 [wsEmpty 1, members, wsEmpty 18]])
     19
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (duplicateObjectTree)
 
 theorem duplicate_members_retain_order_occurrence_and_span :
     elaborateRootCST duplicateObjectTree =
@@ -487,7 +512,7 @@ theorem duplicate_members_retain_order_occurrence_and_span :
           span := { start := 10, stop := 18 } }]) := by
   rfl
 
-private def exactNumberTree : CST :=
+protected def exactNumberTree : CST :=
   let tailTwo := .node "json:digits-cons" 2 3
     [lexical "json:lex-digit" 50 2,
       .node "json:digits-empty" 3 3 []]
@@ -508,18 +533,20 @@ private def exactNumberTree : CST :=
   let number := .node "json:number" 0 9
     [.node "json:minus-some" 0 1 [], integer, fraction, exponent]
   textTree (.node "json:value-number" 0 9 [number]) 9
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (exactNumberTree)
 
 theorem exact_number_lexeme_is_not_rounded_or_canonicalized :
     elaborateRootCST exactNumberTree =
       .value (.number [45, 49, 50, 46, 51, 48, 69, 43, 52]) := by
   rfl
 
-private def unicodeEscape (digits : List Nat) (start : Nat) : CST :=
+protected def unicodeEscape (digits : List Nat) (start : Nat) : CST :=
   .node "json:escape-unicode" start (start + 6)
     (digits.zipIdx.map fun entry =>
       lexical "json:lex-hexdigit" entry.1 (start + 2 + entry.2))
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (unicodeEscape)
 
-private def escapedStringTree (first second : List Nat) : CST :=
+protected def escapedStringTree (first second : List Nat) : CST :=
   let firstEscape := .node "json:string-char-escape" 1 7
     [unicodeEscape first 1]
   let secondEscape := .node "json:string-char-escape" 7 13
@@ -530,6 +557,7 @@ private def escapedStringTree (first second : List Nat) : CST :=
         [secondEscape, .node "json:string-chars-empty" 13 13 []]]
   textTree (.node "json:value-string" 0 14
     [.node "json:string" 0 14 [chars]]) 14
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (escapedStringTree)
 
 theorem surrogate_pair_decodes_to_one_scalar :
     elaborateRootCST
@@ -537,13 +565,14 @@ theorem surrogate_pair_decodes_to_one_scalar :
       .value (.string [0x1d11e]) := by
   rfl
 
-private def loneSurrogateTree : CST :=
+protected def loneSurrogateTree : CST :=
   let escape := .node "json:string-char-escape" 1 7
     [unicodeEscape [68, 56, 48, 48] 1]
   let chars := .node "json:string-chars-cons" 1 7
     [escape, .node "json:string-chars-empty" 7 7 []]
   textTree (.node "json:value-string" 0 8
     [.node "json:string" 0 8 [chars]]) 8
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics (loneSurrogateTree)
 
 theorem lone_surrogate_is_semantic_rejection :
     elaborateRootCST loneSurrogateTree = .invalidUnicodeEscape := by

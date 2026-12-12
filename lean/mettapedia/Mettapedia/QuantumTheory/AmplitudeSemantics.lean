@@ -1,6 +1,10 @@
-import Mettapedia.Algebra.RationalComplexAmplitude
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Order.ModularLattice
+module
+
+public import Mettapedia.Algebra.RationalComplexAmplitude
+import all Mettapedia.Algebra.RationalComplexAmplitude
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Order.ModularLattice
+import all Init.Data.List.Scan.Basic
 
 /-!
 # Coherent amplitudes, ordered actions, and intensity observations
@@ -11,6 +15,9 @@ observation, but coherent addition can distinguish equal-intensity states.
 The ordered action language also applies to exact rational complex amplitudes;
 its interpretation commutes with execution through the existing algebra map.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.QuantumTheory
 

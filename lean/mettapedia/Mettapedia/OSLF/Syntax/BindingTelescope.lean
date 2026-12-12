@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Raw telescopes over a binding signature
@@ -8,6 +10,8 @@ context stores one type code over each preceding scope; lookup weakens that
 code past its own variable and all later declarations. These are scoped
 syntactic data. Formation and typing are separate judgment families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

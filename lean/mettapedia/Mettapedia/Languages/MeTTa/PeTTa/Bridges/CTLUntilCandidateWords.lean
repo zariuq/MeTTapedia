@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundViews
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundViews
 
 /-!
 # Ordered candidate words carried by live EU query frames
@@ -8,6 +10,9 @@ actual selected children. Stability transports the current capture view at
 the same prepared caller; it never replaces execution by a frozen-world run.
 Physical occurrence coordinates and repeated candidates remain in order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

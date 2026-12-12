@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.SemanticSubstitution
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.SemanticSubstitution
 
 /-!
 Substitution validity for the frozen source calculus. Validity contains source
@@ -6,6 +8,8 @@ well-formedness/typing and the stronger semantic statement under every
 semantic substitution, including its action on equal substitutions. These
 are definitions of the induction motives, not postulated fundamental laws.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralInPlaceRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureIntersect
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralInPlaceRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureIntersect
 
 /-!
 # The stratified Miller class under in-place intersection
@@ -18,6 +20,9 @@ a metavariable).
 So the class is closed under every in-place intersection progress (`stratifiedMiller_inPlaceIntersectAt`), by R116's
 answer-then-drop closure in the general setting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

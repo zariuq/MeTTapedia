@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformList
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceQualifiedExtensionalSemantics
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceProofBridge
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerUniformList
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceQualifiedExtensionalSemantics
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceProofBridge
 
 /-!
 # The uniform-List trace model as a displayed compiler algebra
@@ -17,6 +19,9 @@ elimination, equality, and extensionality laws are supplied by the trace model;
 the generic fusion theorem then establishes denotation for the term emitted by
 the one compiler.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

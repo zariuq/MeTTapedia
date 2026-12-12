@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
 
 /-!
 # Regression checks for PNP residual-side-information anchors: global weakness, invariant-score, and asymmetry-budget checks
@@ -10,6 +12,8 @@ This module is part of the decomposed residual-side-information regression
 ledger.  It keeps the historical `CruxSynthesisRegression` theorem namespace
 while separating residual-anchor checks by mathematical role.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

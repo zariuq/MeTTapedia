@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
+import Mathlib.Data.List.Nodup
 
 /-! # Dispatch certification over a whole enumerated store sort
 
@@ -7,6 +10,9 @@ of initial worlds. Typing inversion derives the inventory directly from the
 original guest grammar. A check over that inventory qualifies every closed
 store of the declared sort, including stores absent from the sample inputs.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStoreDomain
 
@@ -18,7 +24,7 @@ open DerivedEvaluator (Output)
 open DispatchRunRefinement (Budget guest)
 open DispatchSourceResolution (Result Resolves MustResolve)
 
-private def constructors (language : LanguageDef) (sort : String) : List GrammarRule :=
+def constructors (language : LanguageDef) (sort : String) : List GrammarRule :=
   language.terms.filter (fun row => row.category == sort)
 
 def worlds (language : LanguageDef) (sort : String) : Option (List Pattern) :=

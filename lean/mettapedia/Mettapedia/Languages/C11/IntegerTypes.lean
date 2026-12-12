@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerConversion
+module
+
+public import Mettapedia.Languages.C11.IntegerConversion
 
 /-!
 # C11 integer ranks and promotions
@@ -20,6 +22,8 @@ Promotion has separate rule clauses and an executable selector. Both
 directions, range preservation and agreement with the value converter are
 proved for all types and values in a profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

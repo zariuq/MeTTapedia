@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.BubbleWeakness
-import Mettapedia.Logic.Relation.NormalFormDecision
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+module
+
+public import Mettapedia.TypeTheory.BubbleWeakness
+public import Mettapedia.Logic.Relation.NormalFormDecision
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
 
 /-!
 # Schematic bubbles: the weakest one, and when normal forms decide it
@@ -41,6 +43,8 @@ types it (`BubbleWeakness.obligationBubble_weakest`), but it is not schematic
   weakest schematic bubble lies outside the normal-form fiber, and a checker
   that compares normal forms cannot be its conversion test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

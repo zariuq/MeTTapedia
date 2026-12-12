@@ -8,7 +8,12 @@ action distribution.  `write` creates the byte-pinned JSONL artifact and
 `check` rejects any drift.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.GradeBActionEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.GradeBActionEvidence
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierGradeBActionEvidenceFixtures
 
@@ -25,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.GauthierProbeRigidity
 open Mettapedia.PLN.Bridges.PredictiveCoding
 open Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 
-private def jsonEscapeChar : Char → String
+def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -33,34 +38,34 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | character => character.toString
 
-private def jsonString (value : String) : String :=
+def jsonString (value : String) : String :=
   "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String :=
+def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
-private def jsonArray (values : List String) : String :=
+def jsonArray (values : List String) : String :=
   "[" ++ String.intercalate "," values ++ "]"
 
-private def renderNatArray (values : List Nat) : String :=
+def renderNatArray (values : List Nat) : String :=
   jsonArray (values.map toString)
 
-private def renderIntArray (values : List Int) : String :=
+def renderIntArray (values : List Int) : String :=
   jsonArray (values.map toString)
 
-private def roleName : HoleRole → String
+def roleName : HoleRole → String
   | .root => "root"
   | .code => "code"
   | .value => "value"
 
-private def verdictName : TotalityVerdict → String
+def verdictName : TotalityVerdict → String
   | .provablyTotal => "positive"
   | .provablyPartial => "negative"
   | .undeterminedAtBudget => "undetermined"
 
 mutual
 
-  private def renderPattern : Pattern → String
+  def renderPattern : Pattern → String
     | .hole key =>
         "{" ++
           "\"kind\":\"hole\"," ++
@@ -75,7 +80,7 @@ mutual
           "\"children\":" ++ renderPatterns children ++
         "}"
 
-  private def renderPatterns : List Pattern → String
+  def renderPatterns : List Pattern → String
     | [] => "[]"
     | patterns => jsonArray (patterns.map renderPattern)
 
@@ -83,17 +88,17 @@ end
 
 mutual
 
-  private def patternHoleKeys : Pattern → List HoleKey
+  def patternHoleKeys : Pattern → List HoleKey
     | .hole key => [key]
     | .node _ children => patternListHoleKeys children
 
-  private def patternListHoleKeys : List Pattern → List HoleKey
+  def patternListHoleKeys : List Pattern → List HoleKey
     | [] => []
     | pattern :: rest => patternHoleKeys pattern ++ patternListHoleKeys rest
 
 end
 
-private def renderSubstitutionRow (key : HoleKey) : String :=
+def renderSubstitutionRow (key : HoleKey) : String :=
   "{" ++
     "\"role\":" ++ jsonString (roleName key.role) ++ "," ++
     "\"key_left\":" ++ renderNatArray (rpnTokens key.left) ++ "," ++
@@ -102,17 +107,17 @@ private def renderSubstitutionRow (key : HoleKey) : String :=
     "\"right_image\":" ++ renderNatArray (rpnTokens (rightSubstitution key)) ++
   "}"
 
-private def renderSubstitutions (pattern : Pattern) : String :=
+def renderSubstitutions (pattern : Pattern) : String :=
   jsonArray ((patternHoleKeys pattern).eraseDups.map renderSubstitutionRow)
 
-private def renderSharedNode (node : SharedNode) : String :=
+def renderSharedNode (node : SharedNode) : String :=
   "{" ++
     "\"structural_id\":" ++ renderNatArray node.structuralId ++ "," ++
     "\"op_id\":" ++ toString node.opId ++ "," ++
     "\"child_ids\":" ++ jsonArray (node.childIds.map renderNatArray) ++
   "}"
 
-private def renderSharedDAG (program : Prog) : String :=
+def renderSharedDAG (program : Prog) : String :=
   let dag := compress program
   "{" ++
     "\"root_id\":" ++ renderNatArray dag.rootId ++ "," ++
@@ -120,7 +125,7 @@ private def renderSharedDAG (program : Prog) : String :=
       jsonArray ((occurrenceNodes program).eraseDups.map renderSharedNode) ++
   "}"
 
-private def renderCoordinate (coordinate : AlignmentCoordinate) : String :=
+def renderCoordinate (coordinate : AlignmentCoordinate) : String :=
   "{" ++
     "\"forest_index\":" ++ toString coordinate.forestIndex ++ "," ++
     "\"path\":" ++ renderNatArray coordinate.path ++ "," ++
@@ -128,7 +133,7 @@ private def renderCoordinate (coordinate : AlignmentCoordinate) : String :=
     "\"exact\":" ++ jsonBool coordinate.exact ++
   "}"
 
-private def renderAlignment (left right : Prog) : String :=
+def renderAlignment (left right : Prog) : String :=
   match alignForests orgMemoSignature [left] [right] with
   | none => "null"
   | some alignment =>
@@ -139,7 +144,7 @@ private def renderAlignment (left right : Prog) : String :=
           jsonArray (alignment.coordinates.map renderCoordinate) ++
       "}"
 
-private def renderMask (maxLen : Nat) (decoderPrefix : List Nat) : String :=
+def renderMask (maxLen : Nat) (decoderPrefix : List Nat) : String :=
   match run orgMemoSignature (decoderPrefix.map Int.ofNat) (initial maxLen) with
   | none =>
       "{" ++
@@ -167,11 +172,11 @@ structure FixtureCase where
   illegalTransferCanary : Bool := false
   boundedClassCanary : Bool := false
 
-private def observationCoordinate (left right : Prog) : Option AlignmentCoordinate := do
+def observationCoordinate (left right : Prog) : Option AlignmentCoordinate := do
   let alignment ← alignForests orgMemoSignature [left] [right]
   alignment.coordinates.head?
 
-private def observationFromSpec (fixture : FixtureCase) (query : ActionQuery) :
+def observationFromSpec (fixture : FixtureCase) (query : ActionQuery) :
     ObservationSpec → Option ActionObservation
   | (action, verdict, sourceLineage, sourceRoot) => do
       let coordinate ← observationCoordinate fixture.left fixture.right
@@ -186,11 +191,11 @@ private def observationFromSpec (fixture : FixtureCase) (query : ActionQuery) :
             sourceRoot }
       else none
 
-private def fixtureObservations (fixture : FixtureCase) : List ActionObservation :=
+def fixtureObservations (fixture : FixtureCase) : List ActionObservation :=
   let query : ActionQuery := ⟨0, fixture.decoderPrefix⟩
   fixture.observations.filterMap (observationFromSpec fixture query)
 
-private def evidenceCounts (evidence : GradedActionEvidence operatorCount)
+def evidenceCounts (evidence : GradedActionEvidence operatorCount)
     (select : GradedActionEvidence operatorCount → MultiEvidence operatorCount) :
     List Nat :=
   (List.finRange operatorCount).map fun action => (select evidence).counts action
@@ -199,17 +204,17 @@ private def evidenceCounts (evidence : GradedActionEvidence operatorCount)
 register.  Dividing these counts by `oppositionScale` recovers the data-only
 evidence mass: positive observations contribute one unit to their action,
 while one refutation contributes one unit in total across all alternatives. -/
-private def scaledEvidenceCounts
+def scaledEvidenceCounts
     (evidence : GradedActionEvidence operatorCount) : List Nat :=
   (List.finRange operatorCount).map fun action =>
     oppositionScale * evidence.positive.counts action +
       (evidence.negative.total - evidence.negative.counts action)
 
-private def scaledConcentrations
+def scaledConcentrations
     (evidence : GradedActionEvidence operatorCount) : List Nat :=
   (List.finRange operatorCount).map (scaledActionConcentration evidence)
 
-private def renderObservation (observation : ActionObservation) : String :=
+def renderObservation (observation : ActionObservation) : String :=
   "{" ++
     "\"action\":" ++ toString observation.action.val ++ "," ++
     "\"verdict\":" ++ jsonString (verdictName observation.verdict) ++ "," ++
@@ -218,7 +223,7 @@ private def renderObservation (observation : ActionObservation) : String :=
     "\"coordinate\":" ++ renderCoordinate observation.alignmentCoordinate ++
   "}"
 
-private def renderExactProbability (probability : ExactActionProbability) : String :=
+def renderExactProbability (probability : ExactActionProbability) : String :=
   "{" ++
     "\"action\":" ++ toString probability.action ++ "," ++
     "\"legal\":" ++ jsonBool probability.legal ++ "," ++
@@ -226,13 +231,13 @@ private def renderExactProbability (probability : ExactActionProbability) : Stri
     "\"denominator\":" ++ toString probability.denominator ++
   "}"
 
-private def illegalTransferRejected : Bool :=
+def illegalTransferRejected : Bool :=
   (candidateForEvent orgMemoSignature [] (initial 8) illegalEvent).isNone
 
-private def boundedContinuationsDiffer : Bool :=
+def boundedContinuationsDiffer : Bool :=
   (rpnTokens probeId).drop 1 != (rpnTokens probeZeroAfterZero).drop 1
 
-private def renderFixture (fixture : FixtureCase) : String :=
+def renderFixture (fixture : FixtureCase) : String :=
   let pattern := lgg orgMemoSignature .root fixture.left fixture.right
   let observations := fixtureObservations fixture
   let query : ActionQuery := ⟨0, fixture.decoderPrefix⟩
@@ -281,10 +286,10 @@ private def renderFixture (fixture : FixtureCase) : String :=
         jsonBool (fixture.boundedClassCanary && boundedContinuationsDiffer) ++ "}" ++
   "}"
 
-private def addZeroZero : Prog := .node 3 [zero, zero]
-private def addZeroOneProgram : Prog := .node 3 [zero, one]
-private def roleLeft : Prog := .node 9 [zero, zero, zero]
-private def roleRight : Prog := .node 9 [one, one, one]
+def addZeroZero : Prog := .node 3 [zero, zero]
+def addZeroOneProgram : Prog := .node 3 [zero, one]
+def roleLeft : Prog := .node 9 [zero, zero, zero]
+def roleRight : Prog := .node 9 [one, one, one]
 
 def fixtureCases : List FixtureCase :=
   [ { name := "exact_identity"
@@ -322,7 +327,7 @@ def fixtureCases : List FixtureCase :=
       boundedClassCanary := true }
   ]
 
-private def renderPipelineCanary : String :=
+def renderPipelineCanary : String :=
   match sharedPositiveStep with
   | none =>
       "{\"kind\":\"pipeline_canary\",\"accepted\":false}"
@@ -342,7 +347,7 @@ private def renderPipelineCanary : String :=
           jsonArray (result.actionDistribution.map renderExactProbability) ++
       "}"
 
-private def metaFixture : String :=
+def metaFixture : String :=
   "{" ++
     "\"kind\":\"meta\"," ++
     "\"schema\":\"gslt.grade_b_action_evidence.v1\"," ++

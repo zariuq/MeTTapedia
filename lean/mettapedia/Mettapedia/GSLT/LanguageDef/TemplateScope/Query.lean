@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
 
 /-!
 # Template scope: queries, `case`, and where a pattern's names live
@@ -50,6 +52,8 @@ implicitly are not among them.
   contract (`boundNamesFromPattern bound pattern` in
   `Languages/MeTTa/PeTTa/ScopeContract.lean`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

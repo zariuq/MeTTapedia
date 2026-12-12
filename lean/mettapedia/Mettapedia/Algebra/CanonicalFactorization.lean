@@ -1,8 +1,11 @@
-import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
-import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
-import Mathlib.Algebra.EuclideanDomain.Int
-import Mathlib.RingTheory.PrincipalIdealDomain
-import Mettapedia.Algebra.ActionFold
+module
+
+public import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
+public import Mathlib.Algebra.EuclideanDomain.Int
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mettapedia.Algebra.ActionFold
+import all Init.Data.List.Scan.Basic
 
 /-!
 # Canonical factors and ordered observations
@@ -11,6 +14,9 @@ Factor sets retain irreducible multiplicities and distinguish zero from one.
 They classify associates, so they forget multiplication order and unit
 representatives. Prefix products retain the execution positions separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

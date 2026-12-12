@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RunContracts.FilesystemObservation
+module
+
+public import Mettapedia.Machines.RunContracts.FilesystemObservation
 
 /-!
 # Selected finite walking and an explicit traversal stack
@@ -14,6 +16,8 @@ Its invariant accounts for both the delivered prefix and untouched work.
 The observation protocol supplies faults and interruption separately: this
 pure ordering theorem does not turn either into completed enumeration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

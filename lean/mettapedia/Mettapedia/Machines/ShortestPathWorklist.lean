@@ -1,5 +1,7 @@
-import Mettapedia.Machines.WeightedPathRelaxation
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Machines.WeightedPathRelaxation
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # A terminating improvement-driven shortest-path worklist
@@ -15,6 +17,8 @@ DFS, FIFO and any duty-support-preserving enqueue discipline have the same final
 path distances. Event traces, counts and source round counters are not thereby
 identified. This is not a C scheduler, physical cost or atomicity theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

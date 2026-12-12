@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.WellFoundedHypersetInterpretation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
-import Mettapedia.SetTheory.Profiles.Diaconescu
+module
+
+public import Mettapedia.Logic.HOL.Embedding.WellFoundedHypersetInterpretation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
+public import Mettapedia.SetTheory.Profiles.Diaconescu
 
 /-!
 # Higher-order set operations with non-well-founded membership
@@ -16,6 +18,9 @@ over that explicit common HOL theory. These are statements about all 29 rules
 of retained extensional HOL, without adopting a foundation or anti-foundation
 axiom in the source. Replacement takes an explicit graph presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

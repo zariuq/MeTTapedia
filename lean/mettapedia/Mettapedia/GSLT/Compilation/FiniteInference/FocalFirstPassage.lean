@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.FocalPayoffs
-import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
-import Mettapedia.ProbabilityTheory.Hypercube.CredalFirstPassage
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.FocalPayoffs
+public import Mettapedia.GSLT.Compilation.FiniteInference.ExactFirstPassage
+public import Mettapedia.ProbabilityTheory.Hypercube.CredalFirstPassage
 
 /-! # Executing an exact imprecise first-passage interval on Transform
 
@@ -8,6 +10,8 @@ Initial uncertainty is supplied as sparse rational focal masses. The
 transition table remains fixed. Each completed arithmetic run gives one
 sharp endpoint for the probability of ever reaching the designated goal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.FocalFirstPassage

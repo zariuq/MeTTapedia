@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingStability
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingStability
 
 /-! # Conservative recovery of stale raw eta addresses
 
@@ -8,6 +10,9 @@ validated raw declaration, survive the actual endpoint spelling, and
 reconstruct exactly the independent lexical reading. Conflicting explicit
 and inferred dependency readings keep the original diagnostic.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL

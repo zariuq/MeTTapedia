@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceBaseChange
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceBaseChange
 
 /-!
 # Joint program-and-evidence terms in the native total category
@@ -9,6 +11,9 @@ projections. Its total map sends the supplied program and certificate
 together. Identity and composition agree with the existing arrow category,
 so no separate total category of native types is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

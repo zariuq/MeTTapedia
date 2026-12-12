@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
+module
+
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
 
 /-!
 # Regression checks for the live injective exact-ZAB branch
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDeci
 These checks keep the non-collision lower bounds attached to the named exact
 and shared exact ERM route surfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionRegression
 

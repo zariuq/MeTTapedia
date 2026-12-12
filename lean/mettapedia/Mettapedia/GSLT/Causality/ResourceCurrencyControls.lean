@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceCurrencyConversion
+module
+
+public import Mettapedia.GSLT.Causality.ResourceCurrencyConversion
 
 /-!
 # Equal currency values do not grant an enzyme or its input tokens
@@ -8,6 +10,8 @@ enzyme actually exchanges them. Its reverse mathematical rate does not grant
 the withheld reverse permission. Equal-valued right tokens also cannot serve
 as the input occurrences of the forward firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

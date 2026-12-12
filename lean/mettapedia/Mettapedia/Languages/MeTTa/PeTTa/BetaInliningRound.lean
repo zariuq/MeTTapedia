@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BetaInliningControls
-import Mettapedia.Machines.NestedQueryEffects
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BetaInliningControls
+public import Mettapedia.Machines.NestedQueryEffects
 
 /-!
 # The inlined call of a search round is a branch on an absence test
@@ -21,6 +23,8 @@ Read on the rows of the two spaces, tagged with their space, the run of the call
 in the `else` branch (`fresh_call_is_condBody`). That is the body whose live and
 snapshot schedules `source_cond_eq_fused` and `native_eq_source_cond` compare.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -59,18 +63,32 @@ theorem apply_match (state : Effects.State) (handle : Handle) (pattern template 
     | none => Except.error Effects.Fault.invalidSpace) = _
   rw [located]
 
+/-- `add-atom` of a row that is not a variable inserts it and answers `True`. -/
 theorem apply_add_atom (state after : Effects.State) (handle : Handle) (atom : Atom)
+    (notVariable : atom.isVariable = false)
     (inserted : Effects.insert state handle atom = some after) :
     StdLib.apply state "add-atom" [Effects.handleValue handle, atom] =
       .ok (after, [Effects.boolean true]) := by
   have located : (Effects.readHandle (Effects.handleValue handle) >>= fun handle =>
       Effects.insert state handle atom) = some after := by
     rw [Effects.readHandle_handleValue]; exact inserted
-  show (match Effects.readHandle (Effects.handleValue handle) >>= fun handle =>
-      Effects.insert state handle atom with
-    | some after => Except.ok (after, [Effects.boolean true])
-    | none => Except.error Effects.Fault.invalidSpace) = _
-  rw [located]
+  show (if atom.isVariable then Except.error Effects.Fault.instantiation else
+      match Effects.readHandle (Effects.handleValue handle) >>= fun handle =>
+        Effects.insert state handle atom with
+      | some after => Except.ok (after, [Effects.boolean true])
+      | none => Except.error Effects.Fault.invalidSpace) = _
+  rw [notVariable, ite_eq_right Bool.false_ne_true, located]
+
+/-- A variable is not a row: `add-atom` of a variable raises an instantiation fault, whatever
+the location, and changes no space. -/
+theorem apply_add_atom_variable (state : Effects.State) (location atom : Atom)
+    (isVar : atom.isVariable = true) :
+    StdLib.apply state "add-atom" [location, atom] = .error .instantiation := by
+  show (if atom.isVariable then Except.error Effects.Fault.instantiation else
+      match Effects.readHandle location >>= fun handle => Effects.insert state handle atom with
+      | some after => Except.ok (after, [Effects.boolean true])
+      | none => Except.error Effects.Fault.invalidSpace) = _
+  rw [ite_eq_left isVar]
 
 /-- The answers of the absence test's query: `t` once for every row of the layer space
 that is `(layer km t)`. With `km` and `t` bound, the pattern `(layer $km $t)` tests
@@ -105,9 +123,9 @@ theorem layer_match (caller : Subst) (km t row : Atom)
         simp only [SpaceSemantics.matchValue.matchValues, layerHead, layerPattern,
           Atom.expression.injEq, List.cons.injEq, and_true]
         by_cases one : first = .symbol "layer"
-        · simp only [one, if_true, Option.bind_eq_bind, Option.bind_some, kmVar, true_and]
+        · simp only [one, ite_true, Option.bind_eq_bind, Option.bind_some, kmVar, true_and]
           by_cases two : second = km
-          · simp only [two, if_true, Option.bind_some, tVar, true_and]
+          · simp only [two, ite_true, Option.bind_some, tVar, true_and]
             by_cases three : third = t <;> simp [three]
           · simp [two]
         · simp [one]
@@ -124,12 +142,14 @@ theorem layerAnswers_eq_nil_iff (rows : List Atom) (km t : Atom) :
     have := none row member
     split <;> simp_all
 
-/-- The body branches on the absence test. -/
+/-- The body branches on the absence test. The target must not be a variable: `add-atom` of a
+variable raises an instantiation fault (`apply_add_atom_variable`). -/
 theorem fresh_body_returns (caller : Subst) (layer output : Handle) (km t : Atom)
     (before : Effects.State) (layerRows : List Atom)
     (boundL : Subst.lookup caller "L" = some (Effects.handleValue layer))
     (boundKm : Subst.lookup caller "km" = some km)
     (boundT : Subst.lookup caller "t" = some t)
+    (targetValue : t.isVariable = false)
     (boundN : Subst.lookup caller "N" = some (Effects.handleValue output))
     (layerRead : before.read layer = some layerRows) :
     (layerAnswers layerRows km t = [] →
@@ -176,7 +196,7 @@ theorem fresh_body_returns (caller : Subst) (layer output : Handle) (km t : Atom
         (Effects.boolean true) rfl (by decide)
         (by
           simp only [List.map_cons, List.map_nil, applySubst, boundN, boundT, Option.getD_some]
-          exact apply_add_atom before after output t inserted) (by decide)
+          exact apply_add_atom before after output t targetValue inserted) (by decide)
     simpa using added
   · intro present
     refine if_returns freshProgram caller before before before _ _ _ _ _ tested ?_
@@ -278,13 +298,15 @@ round.** Under an environment binding the layer space, the two values and the ou
 space, the call `(fresh $L $km $t $N)` completes. Read on the rows of the spaces, its
 final rows and answers are those of `condBody` for the absence test, with the addition of
 `t` to the output space in the `then` branch, no change in the `else` branch, and the
-answers `True` and `done`. Every space other than the output space is left as it was. -/
+answers `True` and `done`. Every space other than the output space is left as it was.
+The target must not be a variable, since `add-atom` of a variable is an instantiation fault. -/
 theorem fresh_call_is_condBody (caller : Subst) (spaces : List Handle) (layer output : Handle)
     (member : layer ∈ spaces) (outside : output ∉ spaces) (km t : Atom) (before : Effects.State)
     (layerRows outputRows : List Atom)
     (boundL : Subst.lookup caller "L" = some (Effects.handleValue layer))
     (boundKm : Subst.lookup caller "km" = some km)
     (boundT : Subst.lookup caller "t" = some t)
+    (targetValue : t.isVariable = false)
     (boundN : Subst.lookup caller "N" = some (Effects.handleValue output))
     (layerRead : before.read layer = some layerRows)
     (outputRead : before.read output = some outputRows)
@@ -308,7 +330,7 @@ theorem fresh_call_is_condBody (caller : Subst) (spaces : List Handle) (layer ou
     · exact ⟨_, boundT⟩
     · exact ⟨_, boundN⟩
   obtain ⟨whenAbsent, whenPresent⟩ := fresh_body_returns caller layer output km t before
-    layerRows boundL boundKm boundT boundN layerRead
+    layerRows boundL boundKm boundT targetValue boundN layerRead
   have verdict := view_test_empty spaces layer output member separate km t before layerRows
     layerRead chosen
   by_cases absent : layerAnswers layerRows km t = []
@@ -370,12 +392,14 @@ def BindsRound (environment : List (Handle × Atom) → Subst) (layer output : H
 
 /-- **The calls, run one per solution, run the round's body.** Running the call under
 each solution's environment, in order, from a store whose spaces are allocated, gives the
-rows and answers of the round's body sequenced over the same solutions. -/
+rows and answers of the round's body sequenced over the same solutions. No target may be a
+variable, since `add-atom` of a variable is an instantiation fault. -/
 theorem calls_run_round (deletes : Handle × Atom → Handle × Atom → Bool)
     (spaces : List Handle) (layer output : Handle) (member : layer ∈ spaces)
     (outside : output ∉ spaces) (km : Atom) (target : List (Handle × Atom) → Atom)
     (environment : List (Handle × Atom) → Subst)
-    (binds : BindsRound environment layer output km target) :
+    (binds : BindsRound environment layer output km target)
+    (targetValues : ∀ chosen, (target chosen).isVariable = false) :
     ∀ (solutions : List (List (Handle × Atom))) (before : Effects.State) (acc : List Atom),
       (∃ rows, before.read layer = some rows) → (∃ rows, before.read output = some rows) →
       ∃ after answers,
@@ -387,13 +411,13 @@ theorem calls_run_round (deletes : Handle × Atom → Handle × Atom → Bool)
       obtain ⟨boundL, boundKm, boundT, boundN⟩ := binds chosen
       obtain ⟨middle, answers, running, step, reads, outputMiddle⟩ :=
         fresh_call_is_condBody (environment chosen) spaces layer output member outside km
-          (target chosen) before layerRows outputRows boundL boundKm boundT boundN layerRead
-          outputRead deletes chosen
+          (target chosen) before layerRows outputRows boundL boundKm boundT (targetValues chosen)
+          boundN layerRead outputRead deletes chosen
       have layerMiddle : ∃ rows, middle.read layer = some rows :=
         ⟨layerRows, by rw [reads layer member, layerRead]⟩
       obtain ⟨after, more, others, sequenced⟩ :=
         calls_run_round deletes spaces layer output member outside km target environment binds
-          rest middle (acc ++ answers) layerMiddle outputMiddle
+          targetValues rest middle (acc ++ answers) layerMiddle outputMiddle
       refine ⟨after, answers ++ more, .cons running others, ?_⟩
       have stepEq : roundBody deletes layer output km target chosen (view spaces output before) =
           (view spaces output middle, answers) := step.symm
@@ -403,12 +427,14 @@ theorem calls_run_round (deletes : Handle × Atom → Handle × Atom → Bool)
 snapshot join, the calls run one per solution leave, read on the rows of the spaces, the
 bag of rows the native run leaves when it decides each absence test on the snapshot and
 makes the additions in any order, and give the answers the snapshot verdicts give, when
-no addition is read by the test or by a level after the first. -/
+no addition is read by the test or by a level after the first. No target may be a variable,
+since `add-atom` of a variable is an instantiation fault. -/
 theorem calls_eq_native (deletes : Handle × Atom → Handle × Atom → Bool)
     (spaces : List Handle) (layer output : Handle) (member : layer ∈ spaces)
     (outside : output ∉ spaces) (km : Atom) (target : List (Handle × Atom) → Atom)
     (environment : List (Handle × Atom) → Subst)
     (binds : BindsRound environment layer output km target)
+    (targetValues : ∀ chosen, (target chosen).isVariable = false)
     (first : Level (Handle × Atom)) (rest : List (Level (Handle × Atom)))
     (before : Effects.State) (layerAllocated : ∃ rows, before.read layer = some rows)
     (outputAllocated : ∃ rows, before.read output = some rows)
@@ -444,7 +470,7 @@ theorem calls_eq_native (deletes : Handle × Atom → Handle × Atom → Bool)
   set initial := view spaces output before
   set test : Level (Handle × Atom) := fun chosen => layerTest layer km (target chosen) chosen
   obtain ⟨after, answers, running, sequenced⟩ := calls_run_round deletes spaces layer output
-    member outside km target environment binds
+    member outside km target environment binds targetValues
     (Mettapedia.Machines.NestedQuerySchedule.join initial (first :: rest) []) before [] layerAllocated outputAllocated
   have keep' : ∀ c ∈ Mettapedia.Machines.NestedQuerySchedule.join initial (first :: rest) [],
       ∀ e ∈ (fun chosen => [Effect.add (output, target chosen)]) c ++ (fun _ => []) c,

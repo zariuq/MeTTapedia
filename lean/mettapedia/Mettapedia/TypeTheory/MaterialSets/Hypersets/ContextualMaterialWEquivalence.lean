@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialEquivalence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialEquivalence
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialEquivalence
+@[expose] public section
 
 /-!
 # Actual contextual material W signature equivalences
@@ -34,7 +40,7 @@ private theorem arrow_heq {P : Cᵒᵖ ⥤ Type u}
     (earlier : first ⟶ next) (later : first' ⟶ next') (arrows : HEq earlier.1 later.1) : HEq earlier later := by
   cases sources
   cases targets
-  exact heq_of_eq (Subtype.ext (eq_of_heq arrows))
+  exact heq_of_eq (Functor.Elements.Hom.ext (eq_of_heq arrows))
 
 private theorem map_heq {D : Type u} [Category.{u} D] (family : D ⥤ Type u)
     {first first' next next' : D} (sources : first = first') (targets : next = next')
@@ -54,17 +60,17 @@ def signature : ContextualWSignature.Signature
     (position := leftPosition (left := left)) (nextPosition := rightPosition (right := right)) where
   shapes := domain.fibre
   shape_natural := domain.naturality
-  positions point label := body.fibre ⟨point.1, ⟨point.2, label⟩⟩
+  positions point label := body.fibre { obj := point.1, val := ⟨point.2, label⟩ }
   position_natural {point next} step label branch := by
-    let start : first.extension.base.Elements := ⟨point.1, ⟨point.2, label⟩⟩
-    let finish : first.extension.base.Elements := ⟨next.1, ⟨next.2, first.family.map step label⟩⟩
+    let start : first.extension.base.Elements := { obj := point.1, val := ⟨point.2, label⟩ }
+    let finish : first.extension.base.Elements := { obj := next.1, val := ⟨next.2, first.family.map step label⟩ }
     let bodyStep : start ⟶ finish :=
       (Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge.displayedToTotalElements first.family).map
         (argumentMap first.family step label)
     have preserved := body.naturality bodyStep branch
     have targets : (PowerClassPresheafProducts.elementMap domain.comprehension).obj finish =
-        (⟨next.1, ⟨next.2, second.family.map step (domain.fibre point label)⟩⟩ : second.extension.base.Elements) :=
-      congrArg (fun argument => (⟨next.1, ⟨next.2, argument⟩⟩ : second.extension.base.Elements))
+        ({ obj := next.1, val := ⟨next.2, second.family.map step (domain.fibre point label)⟩ } : second.extension.base.Elements) :=
+      congrArg (fun argument => ({ obj := next.1, val := ⟨next.2, argument⟩ } : second.extension.base.Elements))
         (domain.naturality step label)
     let targetStep :=
       (Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge.displayedToTotalElements second.family).map
@@ -87,8 +93,8 @@ def bodyBackward : Equivalence right (left.reindex (other := second.extension) d
   ((body.reindex (other := second.extension) domain.comprehensionInverse).trans
     (ofEquality (domain.symm.transportBody_roundtrip right))).symm
 
-abbrev leftPositions (point : first.family.Elements) := left.model ⟨point.1.1, ⟨point.1.2, point.2⟩⟩
-abbrev rightPositions (point : second.family.Elements) := right.model ⟨point.1.1, ⟨point.1.2, point.2⟩⟩
+abbrev leftPositions (point : first.family.Elements) := left.model { obj := point.1.1, val := ⟨point.1.2, point.2⟩ }
+abbrev rightPositions (point : second.family.Elements) := right.model { obj := point.1.1, val := ⟨point.1.2, point.2⟩ }
 
 private theorem modelValue_eq {I : Type u} (family : I → Type u) (models : (index : I) → PresentedType (family index))
     {first second : I} (same : first = second) (left : family first) (right : family second) (members : HEq left right) :
@@ -100,15 +106,15 @@ private theorem modelValue_eq {I : Type u} (family : I → Type u) (models : (in
 set_option backward.isDefEq.respectTransparency false in
 theorem position_value {point next : context.base.Elements} (label : first.family.obj point) (step : point ⟶ next)
     (branch : Position first.family (leftPosition (left := left)) label step) :
-    ((rightPositions (right := right)) ⟨next, second.family.map step (domain.fibre point label)⟩).value
+    ((rightPositions (right := right)) { obj := next, val := second.family.map step (domain.fibre point label) }).value
       (ContextualWSignature.forwardPosition (signature domain body) label step branch) =
-      ((leftPositions (left := left)) ⟨next, first.family.map step label⟩).value branch := by
-  have same : (⟨next.1, ⟨next.2, domain.fibre next (first.family.map step label)⟩⟩ : second.extension.base.Elements) =
-      ⟨next.1, ⟨next.2, second.family.map step (domain.fibre point label)⟩⟩ :=
-    congrArg (fun argument => (⟨next.1, ⟨next.2, argument⟩⟩ : second.extension.base.Elements)) (domain.naturality step label)
+      ((leftPositions (left := left)) { obj := next, val := first.family.map step label }).value branch := by
+  have same : ({ obj := next.1, val := ⟨next.2, domain.fibre next (first.family.map step label)⟩ } : second.extension.base.Elements) =
+      { obj := next.1, val := ⟨next.2, second.family.map step (domain.fibre point label)⟩ } :=
+    congrArg (fun argument => ({ obj := next.1, val := ⟨next.2, argument⟩ } : second.extension.base.Elements)) (domain.naturality step label)
   exact (modelValue_eq right.family.obj right.model same _ _
     (ContextualWSignature.forwardPosition_heq (signature domain body) label step branch).symm).symm.trans
-      (body.value ⟨next.1, ⟨next.2, first.family.map step label⟩⟩ branch)
+      (body.value { obj := next.1, val := ⟨next.2, first.family.map step label⟩ } branch)
 
 variable (arrows : (first second : Cᵒᵖ) → ArgumentCoding (first ⟶ second))
 
@@ -154,9 +160,9 @@ theorem position_tag (point : context.base.Elements) (label : first.family.obj p
     (branch : ContextualWLabels.Branch first.family (leftPosition (left := left)) label) :
     ContextualWLabels.positionTag second.family (rightPosition (right := right)) context.labels
       (MaterialFamily.elementArrowCoding (context := context) arrows) second.model (rightPositions (right := right))
-      ⟨point, domain.fibre point label⟩ (branchMap domain body label branch) =
+      { obj := point, val := domain.fibre point label } (branchMap domain body label branch) =
     ContextualWLabels.positionTag first.family (leftPosition (left := left)) context.labels
-      (MaterialFamily.elementArrowCoding (context := context) arrows) first.model (leftPositions (left := left)) ⟨point, label⟩ branch := by
+      (MaterialFamily.elementArrowCoding (context := context) arrows) first.model (leftPositions (left := left)) { obj := point, val := label } branch := by
   dsimp only [ContextualWLabels.positionTag]
   rw [ContextualWLabels.shapeCoding_reading, ContextualWLabels.shapeCoding_reading,
     ContextualWLabels.branchCoding_reading, ContextualWLabels.branchCoding_reading]
@@ -189,7 +195,7 @@ theorem encode_map {point : context.base.Elements} (tree : RawTree first.family 
         have tags := (congrArg (fun entry => ContextualWLabels.positionTag second.family
           (rightPosition (right := right)) context.labels
           (MaterialFamily.elementArrowCoding (context := context) arrows) second.model (rightPositions (right := right))
-          ⟨point, domain.fibre point label⟩ entry) (branch_map_inverse domain body label branch)).symm.trans
+          { obj := point, val := domain.fibre point label } entry) (branch_map_inverse domain body label branch)).symm.trans
             (position_tag domain body arrows point label oldBranch)
         exact same.trans (congrArg₂ HSet.kpair tags (earlier oldBranch.1 oldBranch.2.1 oldBranch.2.2))
     · rintro (same | ⟨branch, same⟩)
@@ -327,3 +333,5 @@ theorem constructor_comparison (point : context.base.Elements) (label : first.fa
   Subtype.ext rfl
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialWEquivalence
+
+end

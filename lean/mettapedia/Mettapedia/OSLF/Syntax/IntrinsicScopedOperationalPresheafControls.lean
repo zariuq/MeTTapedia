@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafActions
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheafControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransport
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafActions
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalModelPresheafControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransport
 
 /-!
 # Retained LamCong evidence in the operational presheaf interpretation
@@ -10,6 +12,9 @@ retained by the new contextual event powers. Its source and target remain
 distinct; representing and substituting generalized evidence does not identify
 them or discard its witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

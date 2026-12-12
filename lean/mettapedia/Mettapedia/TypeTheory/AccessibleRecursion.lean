@@ -1,25 +1,76 @@
-import Mettapedia.Order.AccessibilityCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Codes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Proofs
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Formation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Model
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Unguarded
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Curry
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Inert
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Divergence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionProp
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionControls
-import Mettapedia.Algorithms.WellFoundedServices.InertRecursor
-import Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
-import Mettapedia.Algorithms.WellFoundedServices.DependencyExamples
-import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
-import Mettapedia.Algorithms.WellFoundedServices.ConstraintExamples
-import Mettapedia.Algorithms.WellFoundedServices.Capabilities
+module
+
+public import Mettapedia.Order.AccessibilityCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Codes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Proofs
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Formation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Model
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Unguarded
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Curry
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Inert
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Divergence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionProp
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionControls
+public import Mettapedia.Algorithms.WellFoundedServices.InertRecursor
+public import Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyExamples
+public import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
+public import Mettapedia.Algorithms.WellFoundedServices.ConstraintExamples
+public import Mettapedia.Algorithms.WellFoundedServices.Capabilities
+
+import all Mettapedia.Order.AccessibilityCode
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Codes
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Proofs
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Formation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Model
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Unguarded
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Curry
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Inert
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Divergence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionProp
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.AccessibleRecursionControls
+import all Mettapedia.Algorithms.WellFoundedServices.InertRecursor
+import all Mettapedia.Algorithms.WellFoundedServices.MeasuredLoop
+import all Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+import all Mettapedia.Algorithms.WellFoundedServices.DependencyExamples
+import all Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
+import all Mettapedia.Algorithms.WellFoundedServices.ConstraintExamples
+import all Mettapedia.Algorithms.WellFoundedServices.Capabilities
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Accessible recursion
@@ -54,3 +105,5 @@ calculus, and programs written through it.
   recursor, with agreement theorems; and the three capabilities kept apart:
   total computation, productive watchers, budgeted search.
 -/
+
+end

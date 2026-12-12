@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.InterfaceObservationKit
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceObservationKit
 
 /-!
 # Typed reading of the complete admitted modal grammar
@@ -11,6 +13,8 @@ the original arrow and recurse at their actual result interface.
 This earns both satisfaction and depth comparisons; it does not identify a
 selected kit with the unrestricted context language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

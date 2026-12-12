@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyRadiusCover
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyRadiusCover
 
 /-!
 # PNP `Kpoly` sample-majority anchors: terminal payload obstructions
 
 Terminal clocked-payload and ZAB-decision-list barriers for bounded sample-majority endpoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

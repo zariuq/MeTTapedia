@@ -6,8 +6,28 @@ Purpose: Exercise the representative-preserving nested-call bridge on a
   reachable non-ground p(Z) :- q(Z) prefix.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootScheduledSelectionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootScheduledSelectionBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootScheduledSelectionBridge
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologUnboundNestedCallRegression
 
@@ -349,14 +369,14 @@ def initialOpenConf : OpenConf :=
         alts := []
         qterm := queryAtom } }
 
-private def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
+def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
   resolveAlts
     (initialOpenConf.persistent.world.resolutionCandidates "p" 0)
     [] [] queryAtom [] [] initialOpenConf.control.qterm
     (barrierDepth initialOpenConf.toConf + 1)
     initialOpenConf.toConf.counter
 
-private def pPending : DemandDrivenCallStep.PendingCall :=
+def pPending : DemandDrivenCallStep.PendingCall :=
   DemandDrivenCallStep.pendingCallOf initialOpenConf pScan.1 pScan.2
 
 private theorem pEntry :
@@ -409,7 +429,7 @@ private theorem initialBelow :
     terminalResolutionSeedRev, initialOpenConf, OpenConf.toConf,
     Control.toConf]
 
-private def pCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def pCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause [] [] queryAtom [] []
     initialOpenConf.control.qterm initialOpenConf.toConf.counter
     (barrierDepth initialOpenConf.toConf + 1) pExecutableClause
@@ -439,7 +459,7 @@ private theorem pScanNonempty : pPending.branches ≠ [] := by
 
 /-- The source clause variable is standardized apart to generated identity
 zero before head unification. -/
-private def pPreparedBranch : ClauseBranch :=
+def pPreparedBranch : ClauseBranch :=
   { sourceId := (Database.empty.allocate pReferenceClause).id
     callGeneration := referenceDatabase.generation
     freshSubstitution :=
@@ -461,7 +481,7 @@ def pSourceExtension : Substitution :=
 
 /-- Opening the reached `q(generated 0)` call reserves a second, disjoint
 copy of the stored clause variable. -/
-private def qPreparedBranch : ClauseBranch :=
+def qPreparedBranch : ClauseBranch :=
   { sourceId :=
       ((Database.empty.assertz pReferenceClause).allocate qReferenceClause).id
     callGeneration := referenceDatabase.generation
@@ -526,7 +546,7 @@ private theorem qPreparedBranch_resolves :
 
 /-! ## Reachable materialized recursive head -/
 
-private def rootScope : CutScopeId := 0
+def rootScope : CutScopeId := 0
 
 private theorem pCopied_body :
     pCopied.body = [.call "q" [] pCopied.result] := by
@@ -1657,26 +1677,26 @@ source/runtime alpha pair rather than reusing the old graph reflexively. -/
 
 namespace StrictScheduled
 
-private def referenceClause : LocalClause :=
+def referenceClause : LocalClause :=
   { predicate := "p"
     arguments := [.variable clauseIdentity]
     body := [] }
 
-private def executableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def executableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := []
     result := .var "x"
     body := [] }
 
-private def firstVersion : VersionedClause :=
+def firstVersion : VersionedClause :=
   Database.empty.allocate referenceClause
 
-private def secondVersion : VersionedClause :=
+def secondVersion : VersionedClause :=
   (Database.empty.assertz referenceClause).allocate referenceClause
 
-private def database : Database :=
+def database : Database :=
   (Database.empty.assertz referenceClause).assertz referenceClause
 
-private def world : PWorld :=
+def world : PWorld :=
   (((default : PWorld).reindexClauses.appendProgClause
     ("p", executableClause)).appendProgClause ("p", executableClause))
 
@@ -1702,12 +1722,12 @@ private theorem database_relates_world :
   have second := first.assertz clauseAgrees
   simpa [database, world] using second
 
-private def session : Session :=
+def session : Session :=
   { resolver :=
       { database := database
         nextFresh := 0 } }
 
-private def openConf : OpenConf :=
+def openConf : OpenConf :=
   { persistent :=
       { world := world
         counter := 0 }
@@ -1782,10 +1802,10 @@ private theorem candidateBank :
       .cons (head := firstHead) firstEncoding firstBody
         (.cons (head := secondHead) secondEncoding secondBody .nil)⟩
 
-private def firstPrepared : ClauseBranch :=
+def firstPrepared : ClauseBranch :=
   preparedBranchOf database.generation [queryTerm] [] 0 firstVersion
 
-private def secondPrepared : ClauseBranch :=
+def secondPrepared : ClauseBranch :=
   preparedBranchOf database.generation [queryTerm] [] 1 secondVersion
 
 private def firstCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
@@ -1887,7 +1907,7 @@ private def firstSourceExtension : Substitution :=
   TreeSubstitution.reify
     [(queryIdentity, .variable (.generated 0))]
 
-private def secondSourceExtension : Substitution :=
+def secondSourceExtension : Substitution :=
   TreeSubstitution.reify
     [(queryIdentity, .variable (.generated 1))]
 
@@ -2113,7 +2133,7 @@ private theorem root_activation
       nextAlpha, sourceCanonical, flattened, installed, after, facts, rfl,
       openedRemaining, facts.bodyReferences, facts.bodyExecutables⟩
 
-private def retainedCursor : PreparedCursor :=
+def retainedCursor : PreparedCursor :=
   (openedFor session "p" [queryTerm] []).cursor.advance firstPrepared
     [secondPrepared]
 

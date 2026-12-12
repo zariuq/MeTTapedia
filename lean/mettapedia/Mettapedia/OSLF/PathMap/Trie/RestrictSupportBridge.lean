@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
-import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
-import Mettapedia.OSLF.PathMap.Trie.LookupEntries
-import Mettapedia.OSLF.PathMap.Trie.RestrictRefinement
-import Mettapedia.OSLF.PathMap.Trie.UnitBridge
+module
+
+public import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
+public import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
+public import Mettapedia.OSLF.PathMap.Trie.LookupEntries
+public import Mettapedia.OSLF.PathMap.Trie.RestrictRefinement
+public import Mettapedia.OSLF.PathMap.Trie.UnitBridge
 
 /-!
 # Restrict Support Bridge
@@ -20,6 +22,8 @@ It proves:
 Together with `RestrictRefinement.lean`, this connects the concrete trie
 implementation all the way up to the extensional path-level oracle.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

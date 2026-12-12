@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplits
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFiniteParallelSplits
 
 /-!
 # Complete finite quoted-parallel decomposition catalogues
@@ -9,6 +11,9 @@ of all source equation-class decompositions used by the scope generator.
 This is an extensional value catalogue, not a recovery of execution origins
 or a proof that all recursive decompositions strictly decrease.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

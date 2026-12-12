@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProtectedProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProtectedProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
 
 /-!
 # Real request-system traces propagate proof-relevant open derivations
@@ -11,6 +13,9 @@ source rule applications. Concatenating real traces substitutes the first
 proof environment into the second; no quotient or equivalence of raw runs
 is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

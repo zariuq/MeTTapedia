@@ -1,8 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotated
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotated
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
+import all Init.Prelude
 
 /-! Generated annotated proof source; each theorem is checked by Lean. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeNaturalVectorFamilies.Programs.Annotated.Evidence
 
@@ -16,7 +22,7 @@ local instance : DecidablePred (ComputationProfiles.rules enabled).isUniverse :=
 local instance : ∀ u v w, Decidable ((ComputationProfiles.rules enabled).join u v w) := fun u v w => inferInstanceAs (Decidable (Tower.rules.join u v w))
 local instance : DecidableRel (ComputationProfiles.rules enabled).cumulative := fun u v => inferInstanceAs (Decidable (Tower.rules.cumulative u v))
 
-private def e0 : Tower.Ctx 0 :=
+def e0 : Tower.Ctx 0 :=
 .nil
 
 private theorem e3 : CTyped (church enabled) (liftCtx e0) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_e8abf992014c6a64d384) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_6bbe1c48b2bd1700632c) :=
@@ -40,7 +46,7 @@ private theorem e15 : CTyped (church enabled) (liftCtx e6) (liftTm Mettapedia.Ty
 private theorem e18 : CTyped (church enabled) (liftCtx e0) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9448d2a97ae51aeb04c8) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_94325ab39bb665304311) :=
 .piForm (e5 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (e15 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel)
 
-private def e19 : Tower.Ctx 1 :=
+def e19 : Tower.Ctx 1 :=
 .snoc e0 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9448d2a97ae51aeb04c8
 
 private theorem e22 : CTyped (church enabled) (liftCtx e19) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_6779083e6f4ae6a4b575) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_dbb718a2ed46d9d43e83) :=
@@ -58,7 +64,7 @@ by
   rw [liftTm_inst0]
   exact .appElim (e22 enabled) (e24 enabled)
 
-private def e28 : Tower.Ctx 2 :=
+def e28 : Tower.Ctx 2 :=
 .snoc e19 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_4797eda3ab17e14f5071
 
 private theorem e31 : CTyped (church enabled) (liftCtx e28) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_e7afc61b162c474cee28) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_83e953797e881bc716be) :=
@@ -121,13 +127,13 @@ private theorem e61 : CTyped (church enabled) (liftCtx e32) (liftTm Mettapedia.T
 private theorem e64 : CTyped (church enabled) (liftCtx e28) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ab99f6fe674f4f292d16) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5da75a8e88a2f5549b00) :=
 .piForm (e31 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (e61 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel)
 
-private def e65 : Tower.Ctx 3 :=
+def e65 : Tower.Ctx 3 :=
 .snoc e28 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ab99f6fe674f4f292d16
 
 private theorem e67 : CTyped (church enabled) (liftCtx e65) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_91ed245f3db3b637097a) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ddda40490d45a084fc70) :=
 .const (by rw [constantType_eq enabled]; clear! enabled; decide +kernel) (e3 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel)
 
-private def e68 : Tower.Ctx 4 :=
+def e68 : Tower.Ctx 4 :=
 .snoc e65 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_91ed245f3db3b637097a
 
 private theorem e69 : CTyped (church enabled) (liftCtx e68) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_79e72e1cc2f009b67130) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_52958d2f7f9cac1b69b6) :=
@@ -163,7 +169,7 @@ private theorem e85 : CTyped (church enabled) (liftCtx e0) (liftTm Mettapedia.Ty
 private theorem e88 : CTyped (church enabled) (liftCtx e0) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_003f1c1bfee893c3d4f3) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_f0bc4adfaad6685e03eb) :=
 .headType (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel)
 
-private def e89 : Tower.Ctx 1 :=
+def e89 : Tower.Ctx 1 :=
 .snoc e0 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_003f1c1bfee893c3d4f3
 
 private theorem e90 : CTyped (church enabled) (liftCtx e89) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_335242b771a931d18c5a) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_83ee15629b1bf92f199d) :=
@@ -328,7 +334,7 @@ private theorem e174 : CTyped (church enabled) (liftCtx e91) (liftTm Mettapedia.
 private theorem e177 : CTyped (church enabled) (liftCtx e89) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_1846a14eb6f6b7530ad5) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_a24a37211dc860869f7d) :=
 .piForm (e90 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (e174 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel)
 
-private def e178 : Tower.Ctx 2 :=
+def e178 : Tower.Ctx 2 :=
 .snoc e89 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_1846a14eb6f6b7530ad5
 
 private theorem e180 : CTyped (church enabled) (liftCtx e178) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_a9cc3400692fcc694d7b) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_92849bda1e175dcc9898) :=
@@ -367,7 +373,7 @@ by
   rw [liftTm_inst0]
   exact .appElim (e186 enabled) (e194 enabled)
 
-private def e197 : Tower.Ctx 3 :=
+def e197 : Tower.Ctx 3 :=
 .snoc e178 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d8847226a92f6a315e45
 
 private theorem e198 : CTyped (church enabled) (liftCtx e197) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_91ed245f3db3b637097a) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ddda40490d45a084fc70) :=
@@ -538,13 +544,13 @@ private theorem e288 : CTyped (church enabled) (liftCtx e199) (liftTm Mettapedia
 private theorem e291 : CTyped (church enabled) (liftCtx e197) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ab74def4828ff76361d5) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_537dce148b0d61baf659) :=
 .piForm (e198 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (e288 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel)
 
-private def e292 : Tower.Ctx 4 :=
+def e292 : Tower.Ctx 4 :=
 .snoc e197 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ab74def4828ff76361d5
 
 private theorem e294 : CTyped (church enabled) (liftCtx e292) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7090374f1485408a1741) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_2e394dc7764de11694e2) :=
 .const (by rw [constantType_eq enabled]; clear! enabled; decide +kernel) (e3 enabled) (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel)
 
-private def e295 : Tower.Ctx 5 :=
+def e295 : Tower.Ctx 5 :=
 .snoc e292 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7090374f1485408a1741
 
 private theorem e296 : CTyped (church enabled) (liftCtx e295) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_65d9d95480dbc2f1ded2) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_bb72eb520d44887deca2) :=
@@ -885,10 +891,10 @@ private theorem e436 : CCtxFormed (church enabled) (liftCtx e292) :=
             (Mettapedia.TypeTheory.UniverseLevel.LevelExpr.param 0)
             (Mettapedia.TypeTheory.UniverseLevel.LevelExpr.param 1)))))), (by dsimp only [church, ChurchRules.ofSchemas, ComputationProfiles.rules, ComputationProfiles.signature, Declaration.extendRules, Declaration.combinedType, Declaration.Signature.typeOf?]; clear! enabled; decide +kernel), (e291 enabled)⟩
 
-private def e437 : Tower.Ctx 6 :=
+def e437 : Tower.Ctx 6 :=
 .snoc e295 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_f76f44da44e23bb59ec9
 
-private def e438 : Tower.Ctx 7 :=
+def e438 : Tower.Ctx 7 :=
 .snoc e437 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ea1e125d0ec89812d6af
 
 private theorem e441 : CTyped (church enabled) (liftCtx e438) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8588e0785a1ffecc1a5c) (liftTm Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_248700eebbaf433dfe6d) :=

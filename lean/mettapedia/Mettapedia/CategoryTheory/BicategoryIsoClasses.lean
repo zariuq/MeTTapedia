@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
 
 /-!
 # The category of isomorphism classes of bicategorical maps
@@ -8,6 +10,8 @@ invertible two-cell. Whiskering makes this relation compatible with
 composition, and the supplied associators and unitors earn the ordinary
 category laws. Every pseudofunctor descends to an actual ordinary functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,18 +38,13 @@ def mapSetoid (source target : B) : Setoid (source ⟶ target) where
 abbrev Hom (source target : BicategoryIsoClasses B) :=
   Quotient (mapSetoid source.original target.original)
 
-private theorem compose_compatible {source middle target : B}
-    {before before' : source ⟶ middle} {after after' : middle ⟶ target}
-    (first : Nonempty (before ≅ before')) (second : Nonempty (after ≅ after')) :
-    Nonempty (before ≫ after ≅ before' ≫ after') := by
-  obtain ⟨first⟩ := first
-  obtain ⟨second⟩ := second
-  exact ⟨Bicategory.whiskerRightIso first after ≪≫ Bicategory.whiskerLeftIso before' second⟩
-
 def compose {source middle target : BicategoryIsoClasses B}
     (before : Hom source middle) (after : Hom middle target) : Hom source target :=
   Quotient.map₂ (fun first second => first ≫ second)
-    (fun _ _ before _ _ after => compose_compatible before after)
+    (fun _ first' before second _ after => by
+      obtain ⟨before⟩ := before
+      obtain ⟨after⟩ := after
+      exact ⟨Bicategory.whiskerRightIso before second ≪≫ Bicategory.whiskerLeftIso first' after⟩)
     before after
 
 instance category : Category.{v} (BicategoryIsoClasses B) where

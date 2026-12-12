@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Raw substitution of open proof trees
@@ -14,6 +16,9 @@ unchanged, so the operation is total and the rule-count accounting below is
 exact without side conditions: an out-of-range citation contributes zero
 because the untouched citation has zero rule nodes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

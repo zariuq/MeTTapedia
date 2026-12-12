@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
-import Mettapedia.Languages.Datalog.ProgramGrounding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
+public import Mettapedia.Languages.Datalog.ProgramGrounding
 
 /-! Successful receipt readback retains actual source clause positions,
 variable names and ground contextual captures. Premise rows are resolved
 against the immutable snapshot used by the firing. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 08 (Rows 629–710: `wh.class`, `tm.def-info`, `conv.lazy`, `conv.cls`, `conv.unfold`, `conv.neu.same`)

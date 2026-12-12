@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.MultiscaleGoalCostControl
-import Mettapedia.GSLT.Dynamics.TypedValueGeometry
+module
+
+public import Mettapedia.Cybernetics.MultiscaleGoalCostControl
+public import Mettapedia.GSLT.Dynamics.TypedValueGeometry
 
 /-!
 # Geometric goal, cost, and value control
@@ -14,6 +16,9 @@ The resulting interface can compute a distance to an authored target through
 the coarse observation.  It still grants no transition, funding, batch
 serializability, or choice authority.  Those remain separate certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

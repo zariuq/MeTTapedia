@@ -8,8 +8,15 @@ proved beta-eta refinement decoder; malformed syntax and failed traces are
 rejected.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaAtomicRefinement
-import Mettapedia.GSLT.LanguageDef.Pure.Encoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaEtaAtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.Encoding
+public import Lean.Data.Json.Basic
+public import Lean.Data.Json.Parser
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureCorpusAuthentication
 
@@ -71,20 +78,20 @@ theorem accepted_eq_true_iff (claim : Claim) :
       ∃ goal term, reconstruct claim = some (goal, term) := by
   simp [accepted, Option.isSome_iff_exists]
 
-private def parseStringField (json : Lean.Json) (field : String) :
+def parseStringField (json : Lean.Json) (field : String) :
     Except String String :=
   json.getObjVal? field >>= Json.getStr?
 
-private def parseNatField (json : Lean.Json) (field : String) :
+def parseNatField (json : Lean.Json) (field : String) :
     Except String Nat :=
   json.getObjVal? field >>= Json.getNat?
 
-private def parseNatArray (json : Lean.Json) (field : String) :
+def parseNatArray (json : Lean.Json) (field : String) :
     Except String (List Nat) := do
   let values ← json.getObjVal? field >>= Json.getArr?
   values.toList.mapM Json.getNat?
 
-private def parseAction (json : Lean.Json) : Except String AtomicAction := do
+def parseAction (json : Lean.Json) : Except String AtomicAction := do
   let kind ← parseStringField json "kind"
   if kind != "refine" then
     throw s!"unsupported action kind: {kind}"

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEquationLookup
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection.Completed
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEquationLookup
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection.Completed
 
 /-!
 # Ordinary equation dispatch below the generated typed range
@@ -10,6 +12,8 @@ space. Below the generated receiver all replies stay pending. A
 completed empty query queues the source's `NotReducible` return;
 an unfinished query has no reply to queue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,8 +64,7 @@ open Spec.Eval.Completed (Policy)
 open Spec.Type.RuntimeRefinement (renameTypeVars)
 open ScheduledAlternatives (Offer SourceStep EvalWork EvalAgenda)
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply (Supply)
-open private embedded_results embedded_tasks
-  from Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection.Completed
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection (embedded_results embedded_tasks)
 
 private theorem host_call_unchanged (p : Equiv.Perm String) (dispatch : Spec.Eval.GroundedDispatch)
     (enabled : ∀ atom, dispatch.executable (renameTypeVars p atom) ↔ dispatch.executable atom) (atom : Atom) :
@@ -80,7 +83,7 @@ private theorem equation_offers_have_no_ready_answers {Context Parent : Type} (s
   | unchanged pair => cases pair; simp [opened,nested,Offer.answer?]
   | bodies range hit tail => simp [opened,nested,Offer.answer?]
 
-private theorem opened_function_flag {Context Parent : Type} (site : Site Context Parent) (call : Call)
+protected theorem opened_function_flag {Context Parent : Type} (site : Site Context Parent) (call : Call)
     (recv : Receiver) (decision : Dispatch) (nested : recv.atRoot = false) :
     hasOfferedFunction (opened site call recv decision) =
       (match decision with
@@ -94,6 +97,7 @@ private theorem opened_function_flag {Context Parent : Type} (site : Site Contex
           startsFunction hit.result := by
       cases good : startsFunction hit.result <;> simp [offeredFunction,good]
     simp [opened,nested,hasOfferedFunction,List.any_map,Function.comp_def,seen]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (opened_function_flag)
 
 theorem equation_plain_under_renaming {Context Parent : Type} (p : Equiv.Perm String) (decision : Dispatch)
     (site otherSite : Site Context Parent) (call otherCall : Call) (recv otherRecv : Receiver)

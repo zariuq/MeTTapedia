@@ -1,9 +1,12 @@
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
-import Mettapedia.Machines.RunObservation
-import Mettapedia.Algebra.WorkSpan
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Logic.Relation
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+public import Mettapedia.Machines.RunObservation
+public import Mettapedia.Algebra.WorkSpan
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Logic.Relation
 
 /-!
 # Trace observation boundaries
@@ -22,6 +25,8 @@ The counterexamples below are constructive non-injectivity results.  They
 prevent a checker from reconstructing any of these witnesses solely from the
 corresponding erased observation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 
@@ -562,13 +567,13 @@ theorem crossed_alias_quotient_cycle :
 
 end AncestryControls
 
-private def independentReceipt : CausalReceipt Nat where
+def independentReceipt : CausalReceipt Nat where
   roots := [2]
   events :=
     [ { event := 1, directCauses := [] }
     , { event := 2, directCauses := [] } ]
 
-private def dependentReceipt : CausalReceipt Nat where
+def dependentReceipt : CausalReceipt Nat where
   roots := [2]
   events :=
     [ { event := 1, directCauses := [] }
@@ -1430,18 +1435,18 @@ theorem receipt_view_swap [DecidableEq Resource] [DecidableEq Identity]
 
 namespace Controls
 
-private def consumes : Nat → List Nat
+def consumes : Nat → List Nat
   | 1 => [4]
   | 10 => [1]
   | 20 => [2]
   | 30 => [3, 0]
   | _ => []
 
-private def reads : Nat → List Nat
+def reads : Nat → List Nat
   | 10 | 20 => [0]
   | _ => []
 
-private def produces : Nat → List Nat
+def produces : Nat → List Nat
   | 1 => [0, 1, 2, 3]
   | _ => []
 
@@ -1480,7 +1485,9 @@ or while evaluating the selected right-hand side. -/
 inductive DemandRole where
   | lhs
   | rhs
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.DemandRole
 
 /-- Candidate-local information required to replay why an event was demanded. -/
 structure DemandAnnotation (Event ExpectedType : Type) where
@@ -1554,12 +1561,12 @@ def erase (witness : InterruptedRunWitness State Answer) :
   answers := witness.answers
   stop := .interrupted witness.reason
 
-private def waitingAtOne : InterruptedRunWitness Nat Nat where
+def waitingAtOne : InterruptedRunWitness Nat Nat where
   answers := [(7, [0])]
   reason := .fuelExhausted
   pending := [1]
 
-private def waitingAtTwo : InterruptedRunWitness Nat Nat where
+def waitingAtTwo : InterruptedRunWitness Nat Nat where
   answers := [(7, [0])]
   reason := .fuelExhausted
   pending := [2]

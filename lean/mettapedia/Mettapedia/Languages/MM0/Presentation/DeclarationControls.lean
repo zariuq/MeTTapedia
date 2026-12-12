@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.DeclarationCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DeclarationCorrespondence
 
 /-! # Positive and negative MM0 declaration formation controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -14,15 +19,15 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => declarationProgram
 local notation "H" => dataEqualityHost
 
-private def sorts : SortTable :=
+def sorts : SortTable :=
   [(0, {}), (1, { strict := true }), (2, { pure := true }),
     (3, { provable := true }), (4, { free := true })]
 
-private def table : SignatureTable :=
+def table : SignatureTable :=
   [(0, ⟨[], 0, ∅⟩), (1, ⟨[], 3, ∅⟩), (2, ⟨[.regular 3 ∅], 3, ∅⟩),
     (3, ⟨[], 99, ∅⟩)]
 
-private def contextRun (context : Context) (result : Bool) : Prop :=
+def contextRun (context : Context) (result : Bool) : Prop :=
   Applies P H "mm0:form-context" [encodeSorts sorts, encodeContext context] (boolean result)
 
 private theorem context_checked (context : Context) (result : Bool)

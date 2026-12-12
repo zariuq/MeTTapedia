@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
 
 /-!
 # Reading a cut where the contact is heterogeneous
@@ -20,6 +22,9 @@ constructor has two operands that are not both of its result sort, and the
 rule read is the interaction rule of no interactive presentation of the
 language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

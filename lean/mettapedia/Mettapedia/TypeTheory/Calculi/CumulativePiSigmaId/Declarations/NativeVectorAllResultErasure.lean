@@ -1,7 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansionRenaming
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConstantExpansion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultPrimitiveFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansionRenaming
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConstantExpansion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultPrimitiveFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Primitive support and definition expansion in the Vector result profile
@@ -187,13 +192,13 @@ theorem output_step_expansion {n : Nat} {left right : Tower.Tm n}
   simpa only [naturalBodies, ite_true, ConstantExpansion.expand_mapConst] using expanded
 
 private theorem list_nil_fixed : bodies NativeIndexedFamilies.Intrinsic.nilName =
-    .const NativeIndexedFamilies.Intrinsic.nilName := rfl
+    .const NativeIndexedFamilies.Intrinsic.nilName := by rfl
 private theorem list_cons_fixed : bodies NativeIndexedFamilies.Intrinsic.consName =
-    .const NativeIndexedFamilies.Intrinsic.consName := rfl
+    .const NativeIndexedFamilies.Intrinsic.consName := by rfl
 private theorem list_eliminate_fixed : bodies NativeIndexedFamilies.Intrinsic.eliminateName =
-    .const NativeIndexedFamilies.Intrinsic.eliminateName := rfl
+    .const NativeIndexedFamilies.Intrinsic.eliminateName := by rfl
 private theorem identity_eliminate_fixed : bodies NativeIndexedFamilies.Intrinsic.identityEliminateName =
-    .const NativeIndexedFamilies.Intrinsic.identityEliminateName := rfl
+    .const NativeIndexedFamilies.Intrinsic.identityEliminateName := by rfl
 
 theorem identity_step_expansion {n : Nat} {left right : Tower.Tm n}
     (step : NativeVectorIdentityComparison.identitySignature.computation.step left right) :
@@ -359,3 +364,5 @@ theorem conservative_on_fixed {n : Nat} {context : Tower.Ctx n} {term type : Tow
 #print axioms erase_judgment
 #print axioms conservative_on_fixed
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllResultComparison.Named.Erasure
+
+end

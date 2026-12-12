@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILUniversalStructure
-import Mettapedia.GSLT.Core.GeneratedTwoCellReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILUniversalStructure
+public import Mettapedia.GSLT.Core.GeneratedTwoCellReflection
 
 /-!
 # The strongest true generated-cell reflection boundary for GSLT-IL
@@ -18,6 +20,9 @@ extension remains contractible.  This is the capability boundary used by the
 layered GSLT-IL waist: initiality supplies interpretation; split or invertible
 generator evidence separately supplies reflection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

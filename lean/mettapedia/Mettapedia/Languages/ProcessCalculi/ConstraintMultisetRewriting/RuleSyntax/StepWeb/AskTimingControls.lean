@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingInstances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTimingControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingInstances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTimingControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Controls for the ask-timing law across the step web
@@ -57,6 +59,8 @@ The tree includes the bag-joint commit in the synchronous one (`Bag.admitsSnapsh
 inclusion is strict (`snapshot_not_joint`): a bag that takes a token and reads the same token is
 admitted with each member enabled on its own, and refused as one commit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -311,16 +315,16 @@ theorem worlds_strict :
     (∃ W', Worlds.Fires (Worlds.events X ℕ E) start W') ∧
       ∀ W', ¬ FiresBeforeTells X E start W' := by
   refine ⟨⟨_, Worlds.Fires.fire (family := Worlds.events X ℕ E) 0 ∅ selfWorld
-    ⟨Worlds.widen Set.subset_union_left selfFiring, self_after⟩⟩, ?_⟩
+    ⟨selfFiring.inl, self_after⟩⟩, ?_⟩
   rintro W' ⟨rest, space, S, t, ⟨g, before, -⟩, same, -⟩
   have worlds : ({selfWorld} : Multiset (System Tm ℕ)) = S ::ₘ rest := congrArg Worlds.Bag.worlds same
-  have spaces : (∅ : Program Tm) = space := congrArg Worlds.Bag.space same
+  have spaces : (∅ : Set (Rule Tm)) = space := congrArg Worlds.Bag.space same
   obtain ⟨rfl, -⟩ := (Multiset.singleton_eq_cons_iff rest).mp worlds
   subst spaces
   have isSelf : g.rule = selfRule := by
-    rcases g.member with inside | inside
-    · exact inside
-    · exact absurd inside (Set.notMem_empty _)
+    rcases Program.mem_add.mp g.member with inside | inside
+    · exact Program.mem_singleton.mp inside
+    · exact absurd (Program.mem_ofSet.mp inside) (Set.notMem_empty _)
   exact self_refused g isSelf ((oneMatch_admits_iff g).mp before)
 
 /-- One world running the example program at a token. -/
@@ -333,19 +337,19 @@ theorem quiet_world_fires :
       ⟨{(⟨Examples.demo, Examples.consumeFiring.result X Examples.tokenState⟩ : System Tm ℕ)}, ∅⟩ := by
   refine (firesBeforeTells_iff X E ?_).mpr
     (Worlds.Fires.fire (family := Worlds.events X ℕ E) 0 ∅ tokenWorld
-      ⟨Worlds.widen Set.subset_union_left Examples.consumeFiring, Examples.consume_admitted⟩)
+      ⟨Examples.consumeFiring.inl, Examples.consume_admitted⟩)
   intro S inside r member
   obtain rfl := Multiset.mem_singleton.mp inside
-  rcases member with member | member
+  rcases Program.mem_add.mp member with member | member
   · change r ∈ Examples.demo at member
-    simp only [Examples.demo, Set.mem_insert_iff, Set.mem_singleton_iff] at member
+    simp only [Examples.demo, Program.mem_insert, Program.mem_singleton] at member
     rcases member with rfl | rfl | rfl | rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr ⟨rfl, rfl⟩
     · exact Or.inl rfl
     · exact Or.inl rfl
     · exact Or.inl rfl
-  · exact absurd member (Set.notMem_empty _)
+  · exact absurd (Program.mem_ofSet.mp member) (Set.notMem_empty _)
 
 /-- **Located knowledge: with one location, admitted after the tells, refused before them.** -/
 theorem located_strict :
@@ -368,7 +372,7 @@ def maker : Rule Tm := ⟨PUnit.unit, ⟨[], [], [(v 0, c 5)], [.equal (v 0) (c 
 def program : Program Tm := {maker}
 
 def makerFiring : Firing (Term atoms × ℕ) E program PUnit.unit :=
-  ⟨maker, Set.mem_singleton _, PUnit.unit, Subst.id atoms, ⟨[], [], [(c 0, 1)]⟩, []⟩
+  ⟨maker, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], [(c 0, 1)]⟩, []⟩
 
 theorem maker_admitted : makerFiring.Admits X (SetStore.represent (∅ : Finset (Term atoms))) := by
   refine ⟨⟨?_, List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
@@ -410,11 +414,11 @@ theorem setStore_strict :
       exact Finset.notMem_empty _ made
   · rintro after ⟨bag, nonempty, before, -⟩
     obtain ⟨m, inside⟩ := List.exists_mem_of_ne_nil _ nonempty
-    have isMaker : m.rule = maker := m.member
+    have isMaker : m.rule = maker := Program.mem_singleton.mp m.member
     refine bag_refused bag inside (n := 5) (by decide) (by rw [isMaker]; exact List.mem_cons_self)
       (fun σ => ?_) before
     rw [bag_askInformation_nil bag rfl fun m' _ => by
-      have isMaker' : m'.rule = maker := m'.member
+      have isMaker' : m'.rule = maker := Program.mem_singleton.mp m'.member
       rw [isMaker']
       exact ⟨rfl, rfl⟩]
     exact Interface.Frames.models_nil (X := X) σ
@@ -428,14 +432,14 @@ namespace Quantifiers
 /-- A rule that does nothing. -/
 def idleRule : Rule Tm := ⟨PUnit.unit, ⟨[], [], [], [], []⟩, []⟩
 
-/-- The self-telling rule and the idle rule. -/
+/-- The self-telling rule and the idle rule: the first at the site `none`, the second at `some ()`. -/
 def pair : Program Tm := {selfRule, idleRule}
 
 def selfIn : Firing ℕ E pair PUnit.unit :=
-  ⟨selfRule, Or.inl rfl, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
+  ⟨selfRule, ⟨none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
 
 def idleIn : Firing ℕ E pair PUnit.unit :=
-  ⟨idleRule, Or.inr rfl, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
+  ⟨idleRule, ⟨some PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
 
 /-- The bag of the idle rule alone. -/
 def idleBag : Bag ℕ E pair PUnit.unit := ⟨PUnit.unit, [Member.ofFiring idleIn]⟩
@@ -452,30 +456,40 @@ theorem self_ne_idle : selfRule ≠ idleRule := fun same => by
   exact absurd lengths (by decide)
 
 theorem pair_cases {r : Rule Tm} (inside : r ∈ pair) : r = selfRule ∨ r = idleRule := by
-  simpa only [pair, Set.mem_insert_iff, Set.mem_singleton_iff] using inside
+  simpa only [pair, Program.mem_insert, Program.mem_singleton] using inside
 
 theorem pair_patterns {r : Rule Tm} (inside : r ∈ pair) : r.body.take = [] ∧ r.body.read = [] := by
   rcases pair_cases inside with rfl | rfl
   · exact ⟨rfl, rfl⟩
   · exact ⟨rfl, rfl⟩
 
-/-- **The key of a firing of `pair` with its shapes** is the self-telling rule's or the idle rule's, with
-no rows. -/
+/-- **The key of a firing of `pair` with its shapes** is at the self-telling rule's site or at the idle
+rule's, with no rows. -/
 theorem pair_key {a : PUnit.{1}} (g : Firing ℕ E pair a)
     (takes : g.rule.body.take.length = g.selection.taken.length)
     (reads : g.rule.body.read.length = g.selection.read.length) :
-    firingKey g = (selfRule, [], []) ∨ firingKey g = (idleRule, [], []) := by
+    firingKey g = ((none : pair.Site), [], []) ∨ firingKey g = ((some PUnit.unit : pair.Site), [], []) := by
   have patterns := pair_patterns g.member
   have taken : g.selection.taken = [] :=
     List.length_eq_zero_iff.mp (by rw [← takes, patterns.1, List.length_nil])
   have read : g.selection.read = [] :=
     List.length_eq_zero_iff.mp (by rw [← reads, patterns.2, List.length_nil])
-  show (g.rule, g.selection.taken, g.selection.read) = (selfRule, [], []) ∨
-    (g.rule, g.selection.taken, g.selection.read) = (idleRule, [], [])
+  show (g.site, g.selection.taken, g.selection.read) = ((none : pair.Site), [], []) ∨
+    (g.site, g.selection.taken, g.selection.read) = ((some PUnit.unit : pair.Site), [], [])
   rw [taken, read]
-  rcases pair_cases g.member with same | same
-  · exact Or.inl (by rw [same])
-  · exact Or.inr (by rw [same])
+  cases g.site with
+  | none => exact Or.inl rfl
+  | some _ => exact Or.inr rfl
+
+/-- A firing of `pair` keyed at the first site fires the self-telling rule. -/
+theorem rule_of_selfKey {a : PUnit.{1}} {g : Firing ℕ E pair a} {taken read : List ℕ}
+    (key : firingKey g = ((none : pair.Site), taken, read)) : g.rule = selfRule :=
+  g.rule_site.symm.trans (congrArg pair.rule (congrArg Prod.fst key))
+
+/-- A firing of `pair` keyed at the second site fires the idle rule. -/
+theorem rule_of_idleKey {a : PUnit.{1}} {g : Firing ℕ E pair a} {taken read : List ℕ}
+    (key : firingKey g = ((some PUnit.unit : pair.Site), taken, read)) : g.rule = idleRule :=
+  g.rule_site.symm.trans (congrArg pair.rule (congrArg Prod.fst key))
 
 theorem firing_askFree (g : Firing ℕ E pair PUnit.unit) (σ : Subst atoms) :
     X.Models (b := PUnit.unit) σ (g.askInformation X emptyState) := by
@@ -532,9 +546,9 @@ theorem both_own : bothBag.AdmitsOwn X emptyState := by
 
 theorem both_distinct : bothBag.Distinct := by
   refine List.nodup_cons.mpr ⟨fun inside => ?_, List.nodup_singleton _⟩
-  exact self_ne_idle (congrArg Prod.fst (List.mem_singleton.mp inside)).symm
+  exact absurd (congrArg Prod.fst (List.mem_singleton.mp inside)) (Option.some_ne_none _)
 
-theorem both_complete : bothBag.Complete X emptyState pair := by
+theorem both_complete : bothBag.Complete X emptyState pair.support := by
   intro g _ admitted
   rcases pair_key g admitted.1.2.2.2.1 admitted.1.2.2.2.2.1 with key | key
   · rw [key]
@@ -542,8 +556,8 @@ theorem both_complete : bothBag.Complete X emptyState pair := by
   · rw [key]
     exact List.mem_cons_self
 
-theorem both_every : bothBag.AdmitsEvery X emptyState pair :=
-  ⟨both_own, fun m _ => m.member, both_distinct, both_complete⟩
+theorem both_every : bothBag.AdmitsEvery X emptyState pair.support :=
+  ⟨both_own, fun m _ => Program.mem_support.mpr m.member, both_distinct, both_complete⟩
 
 theorem both_not_before : ¬ bothBag.AdmitsBeforeTells X emptyState :=
   self_member_refused bothBag (m := Member.ofFiring selfIn) (List.mem_cons_of_mem _ List.mem_cons_self) rfl
@@ -557,37 +571,40 @@ theorem idle_ownBefore : AdmitsOwnBeforeTells X emptyState idleBag :=
     exact fun _ _ _ => ⟨fun _ member => absurd member List.not_mem_nil,
       fun _ member => absurd member List.not_mem_nil⟩⟩
 
-theorem self_key_not_idle : (selfRule, ([] : List ℕ), ([] : List ℕ)) ∉ idleBag.members.map Member.key :=
-  fun inside => self_ne_idle (congrArg Prod.fst (List.mem_singleton.mp inside))
+theorem self_key_not_idle :
+    ((none : pair.Site), ([] : List ℕ), ([] : List ℕ)) ∉ idleBag.members.map Member.key :=
+  fun inside => absurd (congrArg Prod.fst (List.mem_singleton.mp inside)) (Option.some_ne_none _).symm
 
-theorem idle_completeBefore : CompleteBeforeTells X emptyState pair idleBag := by
+theorem idle_completeBefore : CompleteBeforeTells X emptyState pair.support idleBag := by
   intro g _ before
   rcases pair_key g before.1.2.2.2.1 before.1.2.2.2.2.1 with key | key
-  · exact absurd before (self_refused g (congrArg Prod.fst key))
+  · exact absurd before (self_refused g (rule_of_selfKey key))
   · rw [key]
     exact List.mem_cons_self
 
-theorem idle_everyBefore : AdmitsEveryBeforeTells X emptyState pair idleBag :=
-  ⟨idle_ownBefore, fun m _ => m.member, List.nodup_singleton _, idle_completeBefore⟩
+theorem idle_everyBefore : AdmitsEveryBeforeTells X emptyState pair.support idleBag :=
+  ⟨idle_ownBefore, fun m _ => Program.mem_support.mpr m.member, List.nodup_singleton _, idle_completeBefore⟩
 
-theorem idle_not_complete : ¬ idleBag.Complete X emptyState pair :=
-  fun complete => self_key_not_idle (complete selfIn (Or.inl rfl) selfIn_admitted)
+theorem idle_not_complete : ¬ idleBag.Complete X emptyState pair.support :=
+  fun complete => self_key_not_idle (complete selfIn (Program.mem_support.mpr selfIn.member) selfIn_admitted)
 
 /-- **`every` and `every` read before the tells are incomparable**, on bags with members. -/
 theorem every_incomparable :
-    (bothBag.AdmitsEvery X emptyState pair ∧ ¬ AdmitsEveryBeforeTells X emptyState pair bothBag) ∧
-      (AdmitsEveryBeforeTells X emptyState pair idleBag ∧ ¬ idleBag.AdmitsEvery X emptyState pair) :=
+    (bothBag.AdmitsEvery X emptyState pair.support ∧
+        ¬ AdmitsEveryBeforeTells X emptyState pair.support bothBag) ∧
+      (AdmitsEveryBeforeTells X emptyState pair.support idleBag ∧
+        ¬ idleBag.AdmitsEvery X emptyState pair.support) :=
   ⟨⟨both_every, fun every => both_not_before (beforeTells_of_ownBeforeTells every.1)⟩,
     ⟨idle_everyBefore, fun every => idle_not_complete every.2.2.2⟩⟩
 
 /-- **The law's restriction form of `every` is strict**: the bag of both rules is a step of the
 `every` step and not of its before-tells form. -/
 theorem every_law_strict :
-    (everyStep X ℕ E pair pair).Admits (s := emptyState) bothBag ∧
-      ¬ (beforeTells (everyStep X ℕ E pair pair) ((bags X ℕ E pair).restrict _)).Admits
+    (everyStep X ℕ E pair pair.support).Admits (s := emptyState) bothBag ∧
+      ¬ (beforeTells (everyStep X ℕ E pair pair.support) ((bags X ℕ E pair).restrict _)).Admits
         (s := emptyState) bothBag :=
   ⟨⟨⟨List.cons_ne_nil _ _, Bag.admits_of_admitsOwn X both_own⟩, both_every⟩,
-    fun before => both_not_before ((every_beforeTells_admits_iff pair bothBag).mp before).2.1⟩
+    fun before => both_not_before ((every_beforeTells_admits_iff pair.support bothBag).mp before).2.1⟩
 
 theorem both_maximal : bothBag.AdmitsMaximal X emptyState := by
   refine ⟨Bag.admits_of_admitsOwn X both_own, both_distinct, fun f' admitted' _ _ k inside => ?_⟩
@@ -607,7 +624,7 @@ theorem idle_maximalBefore : AdmitsMaximalBeforeTells X emptyState idleBag := by
   obtain ⟨m, inM, rfl⟩ := List.mem_map.mp inside
   obtain ⟨takes, reads, -, -⟩ := before'.1.2.2.2 m inM
   rcases pair_key m.firing takes reads with key | key
-  · exact absurd before' (self_member_refused f' inM (congrArg Prod.fst key))
+  · exact absurd before' (self_member_refused f' inM (rule_of_selfKey key))
   · rw [← firingKey_firing, key]
     exact List.mem_cons_self
 
@@ -631,13 +648,14 @@ theorem self_unique : selfBag.AdmitsUnique X emptyState {selfRule} := by
   · rcases pair_key g admitted.1.2.2.2.1 admitted.1.2.2.2.2.1 with key | key
     · rw [key]
       exact List.mem_cons_self
-    · exact absurd ((congrArg Prod.fst key).symm.trans inQ) self_ne_idle.symm
+    · exact absurd ((rule_of_idleKey key).symm.trans inQ) self_ne_idle.symm
 
 /-- **`unique` and `unique` read before the tells are incomparable.** -/
 theorem unique_incomparable :
     (selfBag.AdmitsUnique X emptyState {selfRule} ∧
         ¬ AdmitsUniqueBeforeTells X emptyState {selfRule} selfBag) ∧
-      (AdmitsUniqueBeforeTells X emptyState pair idleBag ∧ ¬ idleBag.AdmitsUnique X emptyState pair) :=
+      (AdmitsUniqueBeforeTells X emptyState pair.support idleBag ∧
+        ¬ idleBag.AdmitsUnique X emptyState pair.support) :=
   ⟨⟨self_unique, fun unique => self_member_refused selfBag (m := Member.ofFiring selfIn)
       List.mem_cons_self rfl (beforeTells_of_ownBeforeTells unique.1.1)⟩,
     ⟨⟨idle_everyBefore, rfl⟩, fun unique => idle_not_complete unique.1.2.2.2⟩⟩
@@ -655,11 +673,11 @@ def program : Program Tm := {Examples.consume, readOne}
 
 /-- Take the token `0` and make `1`. -/
 def takeIt : OneMember action ℕ program :=
-  ⟨Examples.consume, Or.inl rfl, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+  ⟨Examples.consume, ⟨none, rfl⟩, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
 
 /-- Read the same token. -/
 def readIt : OneMember action ℕ program :=
-  ⟨readOne, Or.inr rfl, Subst.id atoms, ⟨[], [0], []⟩, []⟩
+  ⟨readOne, ⟨some PUnit.unit, rfl⟩, Subst.id atoms, ⟨[], [0], []⟩, []⟩
 
 /-- Both, at once. -/
 def takeAndRead : Bag ℕ E program PUnit.unit := bagOf action [takeIt, readIt]

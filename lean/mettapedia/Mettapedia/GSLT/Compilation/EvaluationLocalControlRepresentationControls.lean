@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalControlRepresentation
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalControlRepresentation
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalControlRepresentation
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
 
 /-! # Right-to-left evaluation of an application beside its binding constructor -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.LocalControlExamples
 open Mettapedia.OSLF.MeTTaIL

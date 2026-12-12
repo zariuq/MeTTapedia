@@ -1,10 +1,14 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Filter
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Filter
 
 /-! Exact information requirements for observing finite witness collections.
 Emptiness, cardinality and witness identity have different converses. A
 witness can be an occurrence tuple for a conjunctive query; its identity is
 retained even when several tuples have the same projected answer. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

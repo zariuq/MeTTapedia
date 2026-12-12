@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
-import Mettapedia.GSLT.Examples.ScopedLamCongStepShape
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+public import Mettapedia.GSLT.Examples.ScopedLamCongStepShape
 
 /-!
 # The authored LamCong rule enters the fixed operational presentation
@@ -10,6 +12,9 @@ derivation at the judgment whose premise runs under the lambda binder. Its
 positional decoder recovers the exact beta-child history. At fuel zero the
 same bounded presentation has no constructor or derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

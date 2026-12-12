@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOneStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationProtectedRuns
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOneStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationProtectedRuns
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Finitary DTL derivations are realized by actual application runs
@@ -11,6 +13,9 @@ hypotheses. The final application is a genuinely admitted solver-produced
 attempt. An infinite occurrence supply provides its fresh physical identity;
 no fair scheduler or termination of exhaustive saturation is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

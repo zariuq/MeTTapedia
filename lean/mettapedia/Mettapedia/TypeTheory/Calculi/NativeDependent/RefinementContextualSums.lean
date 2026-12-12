@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualProducts
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualProducts
 
 /-!
 # Generated dependent sums on the mixed contextual quotient
@@ -7,6 +9,8 @@ Pairing and projections retain typed component admissions and their Church
 annotations. The second projection is indexed by the actual first projection.
 Mixed annotation congruence earns substitution across selected type codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

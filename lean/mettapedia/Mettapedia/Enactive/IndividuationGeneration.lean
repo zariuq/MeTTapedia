@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.Individuation
-import Mettapedia.Enactive.ScopedGeneration
+module
+
+public import Mettapedia.Cybernetics.Individuation
+public import Mettapedia.Enactive.ScopedGeneration
 
 /-!
 # When an individuation process warrants a task generation
@@ -10,6 +12,8 @@ each system state and proves that every selected individuation step is a
 strict child-to-parent step.  Only then does a proof-relevant process induce a
 task generation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

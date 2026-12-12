@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapComputation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapComputation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
 
 /-!
 # Mixed predicate interpretation commutes with local model maps
@@ -10,6 +12,9 @@ Successful source readouts commute using only the local contextual,
 logical-constructor and primitive-meaning capabilities. Failed source
 checks are not reflected by an arbitrary noninjective model map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
 
 /-!
 # Context labels: the steps of a term placed in a context
@@ -26,6 +28,9 @@ labelled transitions of reactive systems, whose labels are what the environment 
   (`equationFreeSuccessors`), and with sorted bags (`BagForms.congruentOn`, `bagSuccessors`), so context-labelled
   modalities are decided at the front door (`modalDecider`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

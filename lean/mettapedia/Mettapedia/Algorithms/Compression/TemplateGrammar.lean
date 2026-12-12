@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.TemplateMatching
+module
+
+public import Mettapedia.Algorithms.Compression.TemplateMatching
 
 /-!
 # Finite typed template search beyond pairwise anti-unification
@@ -13,6 +15,8 @@ The relational grammar below is independent of the executable list generator.
 Soundness and completeness concern this finite first-order region, not every
 possible abstraction or an optimality claim about an interrupted search.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.TemplateGrammar
 

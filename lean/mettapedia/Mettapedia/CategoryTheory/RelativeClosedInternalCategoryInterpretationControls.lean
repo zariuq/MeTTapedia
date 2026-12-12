@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryUniversal
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeUniversal
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryCategoryControls
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryUniversal
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryNativeUniversal
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryCategoryControls
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
 
 /-!
 # Complete generated evidence readings and rejected category models
@@ -12,6 +14,8 @@ weight. Its local primitive admission earns the whole unique comparison.
 Endpoint-correct extra-weight operations and an incorrect unit are rejected
 by the complete generated category presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

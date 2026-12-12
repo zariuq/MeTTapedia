@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypeProofs
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypeProofs
+
+@[expose] public section
 
 /-!
 # Past modalities and quantifiers over a type as core sentences of set theory
@@ -337,3 +341,5 @@ theorem denote_pastSentence_regional {formula : Formula 0} (past : formula.pastR
     exact ⟨zfOf term, rfl, (denote_pastFormula_regional past _ (.var .vz) ⟨term, holds, rfl⟩).mpr inside⟩
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

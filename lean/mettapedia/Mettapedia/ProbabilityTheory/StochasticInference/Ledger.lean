@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Nodup
+module
+
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Identified evidence with exact withdrawal
@@ -8,6 +10,8 @@ and keeps its identity, so replay cannot undo a withdrawal. Restoring a source
 is an explicit change of activity. The same carrier can store observations
 for either a likelihood model or a count model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,7 +55,7 @@ inductive Arrival where
   | replay
   deriving DecidableEq, Repr
 
-private def insertFresh [DecidableEq Id] (ledger : EvidenceLedger Id Payload) (id : Id)
+def insertFresh [DecidableEq Id] (ledger : EvidenceLedger Id Payload) (id : Id)
     (payload : Payload) (fresh : ledger.lookup id = none) : EvidenceLedger Id Payload :=
   ⟨⟨id, payload, true⟩ :: ledger.entries,
     List.nodup_cons.mpr ⟨(lookup_none ledger id).mp fresh, ledger.distinct⟩⟩
@@ -86,7 +90,7 @@ theorem observe_fresh [DecidableEq Id] [DecidableEq Payload] (ledger : EvidenceL
   unfold observe
   split <;> simp_all [insertFresh]
 
-private def setEntry [DecidableEq Id] (id : Id) (on : Bool) (entry : EvidenceEntry Id Payload) :
+def setEntry [DecidableEq Id] (id : Id) (on : Bool) (entry : EvidenceEntry Id Payload) :
     EvidenceEntry Id Payload :=
   if entry.id = id then { entry with active := on } else entry
 

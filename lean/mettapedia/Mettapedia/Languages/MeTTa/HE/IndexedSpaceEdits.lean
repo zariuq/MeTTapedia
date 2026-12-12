@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.IndexedQueryEdits
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IndexedQueryEdits
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
 
 /-!
 # Installing atoms in a reached grounding space
@@ -12,6 +14,9 @@ and matching-native atoms do not join another atom's unifying edge.
 Installing an atom uses the existing ordered token trie. It does not
 reconstruct that trie from an unordered inventory of surviving atoms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

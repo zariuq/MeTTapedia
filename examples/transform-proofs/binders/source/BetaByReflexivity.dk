@@ -1,0 +1,8 @@
+(; Beta is in the conversion of every Dedukti theory. ;)
+D : Type.
+f : D -> D -> D.
+g : D -> D.
+a : D.
+P : D -> Type.
+p : P (f (g a) (g a)).
+def q : P ((x : D => f x x) (g a)) := p.

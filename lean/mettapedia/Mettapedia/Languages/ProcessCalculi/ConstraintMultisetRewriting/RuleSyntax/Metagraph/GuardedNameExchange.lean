@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalFiringRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalFiringRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 
 /-! # Guarded interchange under independently chosen fresh openings
 First prove that the *same* two selected firings can trade places using
@@ -7,6 +9,9 @@ their actual read regions, joint solutions and residual freshness. Then a
 single computed permutation transports the opposite order to the allocator's
 actual openings. Equating results only up to the observer is a conclusion;
 neither admission of the alternative nor a commuting square is assumed. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedNameExchange
 open Mettapedia.Logic.LP
 open JointFirings

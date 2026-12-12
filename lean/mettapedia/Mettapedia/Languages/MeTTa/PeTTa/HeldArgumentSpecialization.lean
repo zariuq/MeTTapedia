@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ExplicitEvaluation
 
 /-!
 # Captured argument readout and guarded code specialization
@@ -14,6 +16,8 @@ answer-list equality retains order and multiplicity. These laws concern the
 finite first-order occurrence fragment; they do not verify a C compiler or
 license erasing effects, escaping unification, or callable head patterns.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionExtraction
 
 /-!
 # Read-dependent certificates for complete PeTTa query answers
@@ -15,6 +17,8 @@ remain real costs. These laws use the existing `Eval` profile; correspondence
 with the separate two-way-unifying profile and concurrent mutation is not
 inferred from them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

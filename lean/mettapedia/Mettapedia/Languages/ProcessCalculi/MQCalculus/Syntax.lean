@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # MQ-Calculus: Syntax (De Bruijn)
@@ -29,6 +32,8 @@ and target forms such as `"X@2"`.
 - Stay & Meredith (2026), Section 2
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 
 /-- Primitive one-qubit gate operators used by MQ examples. -/
@@ -37,13 +42,15 @@ inductive GateOp : Type where
   | X
   | Z
   | custom (name : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.MQCalculus.GateOp
 
 /-- A typed gate specification: operation + target wire index. -/
 structure GateSpec where
   op : GateOp
   target : ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.MQCalculus.GateSpec
 
 namespace GateSpec
 
@@ -95,7 +102,8 @@ inductive Process : Type where
   | MQGate : GateSpec → Process → Process
   | MQOut  : ℕ → Process
   | MQIn   : ℕ → Process → Process → Process
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.MQCalculus.Process
 
 namespace Process
 

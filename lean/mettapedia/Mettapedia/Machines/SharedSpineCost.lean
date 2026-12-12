@@ -1,4 +1,6 @@
-import Mettapedia.Machines.DemandSummary
+module
+
+public import Mettapedia.Machines.DemandSummary
 
 /-!
 # Sharing changes the size of the computation being measured
@@ -13,6 +15,9 @@ number of summary combinations is at most the number of graph nodes. Natural
 number arithmetic, cache lookup and edge enumeration have separate costs;
 this theorem does not treat an arbitrarily large summary as a machine word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

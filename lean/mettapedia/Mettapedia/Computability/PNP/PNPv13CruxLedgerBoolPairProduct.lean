@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
 
 /-!
 # PNP v13 crux ledger: Boolean-square sequential product model
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
 The four-point Boolean square separates a valid sequential half-success
 interface from correlated reuse of the same half-mass event.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

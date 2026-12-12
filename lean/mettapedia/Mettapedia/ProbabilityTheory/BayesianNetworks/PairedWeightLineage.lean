@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Ring.Prod
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
-import Provenance.Semirings.Which
+module
+
+public import Mathlib.Algebra.Ring.Prod
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
+public import Provenance.Semirings.Which
 
 /-!
 # Paired Weight + Lineage for Exact Factor-Graph Queries
@@ -15,6 +17,8 @@ The key point is simple: exact VE is already generic in the carrier `K`, so we c
 run it over a product semiring `K × L`. The first projection recovers ordinary
 weights; the second recovers ordinary lineage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

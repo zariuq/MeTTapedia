@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceExecution
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Complete canonical admission of the authored collector and trie sources
@@ -13,6 +18,9 @@ schema. It does not assert closed-composition reference validity, complete
 collector execution, or native compiler adequacy.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceAdmission
 
 open Algorithms.MeTTa.Simple.Parser (SExpr)
@@ -25,11 +33,11 @@ def discoverySyntax : SExpr :=
 def indexSyntax : SExpr :=
   metta_sexpr_file% petta "../../../../../metta/cetta/langdef/bnf/plain_bnf_graph_index_v1.metta"
 
-private def operatorRows : SExpr → List SExpr
+def operatorRows : SExpr → List SExpr
   | .list [.atom "gslt-presentation-v1", _, .list (.atom "signature" :: rows), _, _] => rows
   | _ => []
 
-private def rewriteRows : SExpr → List SExpr
+def rewriteRows : SExpr → List SExpr
   | .list [.atom "gslt-presentation-v1", _, _, _, .list (.atom "rewrites" :: rows)] => rows
   | _ => []
 
@@ -76,7 +84,7 @@ private theorem decodeList_append {α : Type} (decoder : SExpr → Option α)
 @[local simp] private theorem natToken9 : "9".toNat? = some 9 :=
   Nat.toNat?_repr 9
 
-private def discoveryOperators0 : List Operator :=
+def discoveryOperators0 : List Operator :=
   (((operatorRows discoverySyntax).drop 0).take 10).filterMap decodeOperator
 
 private theorem discoveryOperators0_decoded :
@@ -90,7 +98,7 @@ private theorem discoveryOperators0_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def discoveryOperators1 : List Operator :=
+def discoveryOperators1 : List Operator :=
   (((operatorRows discoverySyntax).drop 10).take 10).filterMap decodeOperator
 
 private theorem discoveryOperators1_decoded :
@@ -104,7 +112,7 @@ private theorem discoveryOperators1_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def discoveryOperators2 : List Operator :=
+def discoveryOperators2 : List Operator :=
   (((operatorRows discoverySyntax).drop 20).take 10).filterMap decodeOperator
 
 private theorem discoveryOperators2_decoded :
@@ -118,7 +126,7 @@ private theorem discoveryOperators2_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def discoveryOperators3 : List Operator :=
+def discoveryOperators3 : List Operator :=
   (((operatorRows discoverySyntax).drop 30).take 10).filterMap decodeOperator
 
 private theorem discoveryOperators3_decoded :
@@ -132,7 +140,7 @@ private theorem discoveryOperators3_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def discoveryOperators4 : List Operator :=
+def discoveryOperators4 : List Operator :=
   (((operatorRows discoverySyntax).drop 40).take 10).filterMap decodeOperator
 
 private theorem discoveryOperators4_decoded :
@@ -146,7 +154,7 @@ private theorem discoveryOperators4_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def discoveryOperators5 : List Operator :=
+def discoveryOperators5 : List Operator :=
   (((operatorRows discoverySyntax).drop 50).take 10).filterMap decodeOperator
 
 private theorem discoveryOperators5_decoded :
@@ -160,7 +168,7 @@ private theorem discoveryOperators5_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def discoveryOperators6 : List Operator :=
+def discoveryOperators6 : List Operator :=
   (((operatorRows discoverySyntax).drop 60).take 10).filterMap decodeOperator
 
 private theorem discoveryOperators6_decoded :
@@ -174,7 +182,7 @@ private theorem discoveryOperators6_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def discoveryOperators7 : List Operator :=
+def discoveryOperators7 : List Operator :=
   ((operatorRows discoverySyntax).drop 70).filterMap decodeOperator
 
 private theorem discoveryOperators7_decoded :
@@ -207,7 +215,7 @@ theorem discoveryOperators_encoded :
   simp only [discoveryOperators, List.map_append,
     discoveryOperators0_encoded, discoveryOperators1_encoded, discoveryOperators2_encoded, discoveryOperators3_encoded, discoveryOperators4_encoded, discoveryOperators5_encoded, discoveryOperators6_encoded, discoveryOperators7_encoded]
 
-private def discoveryRewrites0 : List Rewrite :=
+def discoveryRewrites0 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 0).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites0_decoded :
@@ -216,7 +224,7 @@ private theorem discoveryRewrites0_decoded :
 private theorem discoveryRewrites0_encoded :
     discoveryRewrites0.map encodeRewrite = ((rewriteRows discoverySyntax).drop 0).take 10 := by rfl
 
-private def discoveryRewrites1 : List Rewrite :=
+def discoveryRewrites1 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 10).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites1_decoded :
@@ -225,7 +233,7 @@ private theorem discoveryRewrites1_decoded :
 private theorem discoveryRewrites1_encoded :
     discoveryRewrites1.map encodeRewrite = ((rewriteRows discoverySyntax).drop 10).take 10 := by rfl
 
-private def discoveryRewrites2 : List Rewrite :=
+def discoveryRewrites2 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 20).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites2_decoded :
@@ -234,7 +242,7 @@ private theorem discoveryRewrites2_decoded :
 private theorem discoveryRewrites2_encoded :
     discoveryRewrites2.map encodeRewrite = ((rewriteRows discoverySyntax).drop 20).take 10 := by rfl
 
-private def discoveryRewrites3 : List Rewrite :=
+def discoveryRewrites3 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 30).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites3_decoded :
@@ -243,7 +251,7 @@ private theorem discoveryRewrites3_decoded :
 private theorem discoveryRewrites3_encoded :
     discoveryRewrites3.map encodeRewrite = ((rewriteRows discoverySyntax).drop 30).take 10 := by rfl
 
-private def discoveryRewrites4 : List Rewrite :=
+def discoveryRewrites4 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 40).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites4_decoded :
@@ -252,7 +260,7 @@ private theorem discoveryRewrites4_decoded :
 private theorem discoveryRewrites4_encoded :
     discoveryRewrites4.map encodeRewrite = ((rewriteRows discoverySyntax).drop 40).take 10 := by rfl
 
-private def discoveryRewrites5 : List Rewrite :=
+def discoveryRewrites5 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 50).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites5_decoded :
@@ -261,7 +269,7 @@ private theorem discoveryRewrites5_decoded :
 private theorem discoveryRewrites5_encoded :
     discoveryRewrites5.map encodeRewrite = ((rewriteRows discoverySyntax).drop 50).take 10 := by rfl
 
-private def discoveryRewrites6 : List Rewrite :=
+def discoveryRewrites6 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 60).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites6_decoded :
@@ -270,7 +278,7 @@ private theorem discoveryRewrites6_decoded :
 private theorem discoveryRewrites6_encoded :
     discoveryRewrites6.map encodeRewrite = ((rewriteRows discoverySyntax).drop 60).take 10 := by rfl
 
-private def discoveryRewrites7 : List Rewrite :=
+def discoveryRewrites7 : List Rewrite :=
   (((rewriteRows discoverySyntax).drop 70).take 10).filterMap decodeRewrite
 
 private theorem discoveryRewrites7_decoded :
@@ -298,7 +306,7 @@ theorem discoveryRewrites_encoded :
   simp only [discoveryRewrites, List.map_append,
     discoveryRewrites0_encoded, discoveryRewrites1_encoded, discoveryRewrites2_encoded, discoveryRewrites3_encoded, discoveryRewrites4_encoded, discoveryRewrites5_encoded, discoveryRewrites6_encoded, discoveryRewrites7_encoded]
 
-private def indexOperators0 : List Operator :=
+def indexOperators0 : List Operator :=
   (((operatorRows indexSyntax).drop 0).take 10).filterMap decodeOperator
 
 private theorem indexOperators0_decoded :
@@ -312,7 +320,7 @@ private theorem indexOperators0_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def indexOperators1 : List Operator :=
+def indexOperators1 : List Operator :=
   (((operatorRows indexSyntax).drop 10).take 10).filterMap decodeOperator
 
 private theorem indexOperators1_decoded :
@@ -326,7 +334,7 @@ private theorem indexOperators1_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def indexOperators2 : List Operator :=
+def indexOperators2 : List Operator :=
   ((operatorRows indexSyntax).drop 20).filterMap decodeOperator
 
 private theorem indexOperators2_decoded :
@@ -359,7 +367,7 @@ theorem indexOperators_encoded :
   simp only [indexOperators, List.map_append,
     indexOperators0_encoded, indexOperators1_encoded, indexOperators2_encoded]
 
-private def indexRewrites0 : List Rewrite :=
+def indexRewrites0 : List Rewrite :=
   (((rewriteRows indexSyntax).drop 0).take 10).filterMap decodeRewrite
 
 private theorem indexRewrites0_decoded :
@@ -368,7 +376,7 @@ private theorem indexRewrites0_decoded :
 private theorem indexRewrites0_encoded :
     indexRewrites0.map encodeRewrite = ((rewriteRows indexSyntax).drop 0).take 10 := by rfl
 
-private def indexRewrites1 : List Rewrite :=
+def indexRewrites1 : List Rewrite :=
   (((rewriteRows indexSyntax).drop 10).take 10).filterMap decodeRewrite
 
 private theorem indexRewrites1_decoded :

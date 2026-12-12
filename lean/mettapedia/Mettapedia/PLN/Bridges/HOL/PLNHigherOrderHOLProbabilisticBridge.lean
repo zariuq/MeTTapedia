@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
 
 /-!
 # Probabilistic Higher-Order HOL Predicate Bridge
@@ -10,6 +12,8 @@ validates predicate inheritance or equivalence. This layer asks for the
 flattened higher-order probability of those HOL predicate sentences over a
 hierarchical model-space state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
 

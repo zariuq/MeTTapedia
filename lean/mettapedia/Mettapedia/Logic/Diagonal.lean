@@ -1,23 +1,25 @@
-import Mettapedia.Logic.Diagonal.Lawvere
-import Mettapedia.Logic.Diagonal.Kleene
-import Mettapedia.Logic.Diagonal.Combinatory
-import Mettapedia.CategoryTheory.LawvereFixedPoint
-import Mettapedia.GSLT.Logic.ReflectiveBubble
-import Mettapedia.GSLT.Logic.KripkeFixedPoint
-import Mettapedia.GSLT.Logic.CircularPropositions
-import Mettapedia.GSLT.Logic.CircularHypersets
-import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
-import Mettapedia.GSLT.Logic.RankedDecision
-import Mettapedia.Logic.Diagonal.Provability
-import Mettapedia.Logic.Diagonal.Arithmetic
-import Mettapedia.Logic.Diagonal.InductionSchemeDelta1
-import Mettapedia.GSLT.GraphTheory.ReflectiveBetaBubble
-import Mettapedia.GSLT.GraphTheory.OracleStratification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DropFreeTermination
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuoteMeetingPoint
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelInternalDecision
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ProofByReflection
+module
+
+public import Mettapedia.Logic.Diagonal.Lawvere
+public import Mettapedia.Logic.Diagonal.Kleene
+public import Mettapedia.Logic.Diagonal.Combinatory
+public import Mettapedia.CategoryTheory.LawvereFixedPoint
+public import Mettapedia.GSLT.Logic.ReflectiveBubble
+public import Mettapedia.GSLT.Logic.KripkeFixedPoint
+public import Mettapedia.GSLT.Logic.CircularPropositions
+public import Mettapedia.GSLT.Logic.CircularHypersets
+public import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
+public import Mettapedia.GSLT.Logic.RankedDecision
+public import Mettapedia.Logic.Diagonal.Provability
+public import Mettapedia.Logic.Diagonal.Arithmetic
+public import Mettapedia.Logic.Diagonal.InductionSchemeDelta1
+public import Mettapedia.GSLT.GraphTheory.ReflectiveBetaBubble
+public import Mettapedia.GSLT.GraphTheory.OracleStratification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReflectiveReplication
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DropFreeTermination
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuoteMeetingPoint
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.QuotedChannelInternalDecision
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ProofByReflection
 
 /-!
 # Reflection and the diagonal: one structure behind rho and carved fragments
@@ -87,3 +89,5 @@ reading).  The escapes are partiality and stratification.
   sound, complete internal decision procedure on codes, used to prove
   equations by computation.
 -/
+
+@[expose] public section

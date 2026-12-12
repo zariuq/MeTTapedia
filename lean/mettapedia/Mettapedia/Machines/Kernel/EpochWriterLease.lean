@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.EpochLedger
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochLedger
+public import Mathlib.Tactic
 
 /-!
 # Epoch-bound exclusive writer leases
@@ -8,6 +10,8 @@ A finite region keeps the same pages while its unique writer moves between two
 authorized holders. Leaving the home holder creates a persistent logical-job
 obligation; returning requires the same job and discharges it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

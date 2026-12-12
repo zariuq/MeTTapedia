@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Maude.PeanoTermination
+module
+
+public import Mettapedia.Languages.Maude.PeanoTermination
 
 /-! The authored Peano equations compute natural-number addition and
 multiplication. The readout identifies arbitrary numerals, independently of
 the compiler and the native comparison programs. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafLogicalTransport
-import Mettapedia.GSLT.Topos.SubobjectClassifier
+module
+
+public import Mettapedia.GSLT.Topos.PresheafLogicalTransport
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
 
 /-!
 # The classifier comparison for theory restriction
@@ -9,6 +11,8 @@ object takes inverse images of sieves. It classifies the restricted
 predicate, coherently with substitution, identities and composition.
 Invertibility requires more than preservation of finite limits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

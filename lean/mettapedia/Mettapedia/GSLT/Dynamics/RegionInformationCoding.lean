@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.RegionObservations
-import Mettapedia.GSLT.Dynamics.RegionModeInformation
-import Mettapedia.InformationTheory.FiniteInterfaceCoding
-import Mettapedia.Logic.CTLContextualInformation
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionObservations
+public import Mettapedia.GSLT.Dynamics.RegionModeInformation
+public import Mettapedia.InformationTheory.FiniteInterfaceCoding
+public import Mettapedia.Logic.CTLContextualInformation
 
 /-!
 # Observer-relative finite information budgets
@@ -15,6 +17,9 @@ or compute a shortest program. A finite-label mode counterexample shows that
 even a fixed two-label universe needs unbounded information when arbitrary
 future additions must remain answerable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

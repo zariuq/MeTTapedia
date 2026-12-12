@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.ExpectationMaximization
-import Mettapedia.Logic.MarkovLogicAbstract
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.ExpectationMaximization
+public import Mettapedia.Logic.MarkovLogicAbstract
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Expected evidence: the EM step of a finite latent model as world-model revision
@@ -45,6 +47,9 @@ That latent value has prior zero, so the fallback enters neither the likelihood
 The positivity hypothesis of the Q bound is needed because `Real.log 0 = 0`
 scores an impossible term as zero (`Controls.qBound_fails_unsupported`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -314,11 +319,11 @@ theorem mStep_prior (s : S) :
 
 theorem mStep_channel {s : S} (credited : latentCount q s ≠ 0) (o : O) :
     ((mStep q data fallback).channel s).1 o = jointCount q data s o / latentCount q s := by
-  simp only [mStep, dif_neg credited]
+  simp only [mStep, dite_eq_right credited]
 
 theorem mStep_channel_of_eq_zero {s : S} (uncredited : latentCount q s = 0) :
     (mStep q data fallback).channel s = fallback s := by
-  simp only [mStep, dif_pos uncredited]
+  simp only [mStep, dite_eq_left uncredited]
 
 /-- **The channel is the strength of the expected evidence**, at every latent value credited
 with some observation. -/
@@ -328,7 +333,7 @@ theorem mStep_channel_eq_strength {s : S} (credited : latentCount q s ≠ 0) (o 
   have total : (expectedEvidence q data s o).total ≠ 0 := by
     rw [expectedEvidence_total, Ne, ENNReal.ofReal_eq_zero, not_le]
     exact lt_of_le_of_ne (latentCount_nonneg q s) (Ne.symm credited)
-  rw [mStep_channel q data fallback credited, BinaryEvidence.toStrength, if_neg total,
+  rw [mStep_channel q data fallback credited, BinaryEvidence.toStrength, ite_eq_right total,
     expectedEvidence_pos, expectedEvidence_total, ENNReal.toReal_div,
     ENNReal.toReal_ofReal (jointCount_nonneg q data s o),
     ENNReal.toReal_ofReal (latentCount_nonneg q s)]
@@ -354,7 +359,7 @@ theorem mStep_prior_eq_queryStrength (s : S) :
     rfl
   have nonzero : (Fintype.card I : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   rw [mStep_prior, BinaryWorldModel.queryStrength, BinaryEvidence.toStrength, total,
-    if_neg nonzero, pos, ENNReal.toReal_div, ENNReal.toReal_ofReal (latentCount_nonneg q s),
+    ite_eq_right nonzero, pos, ENNReal.toReal_div, ENNReal.toReal_ofReal (latentCount_nonneg q s),
     ENNReal.toReal_natCast]
 
 /-- The joint law of the counts model is the expected joint frequency; the fallback does not
@@ -618,7 +623,7 @@ theorem emStep_logLikelihood :
     (emStep old data possible).logLikelihood data = Real.log (4 / 27) := by
   simp only [Model.logLikelihood, emStep_observationMass, Fin.sum_univ_three]
   simp only [data, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons, if_true, Bool.false_eq_true, if_false]
+    Matrix.head_cons, Matrix.tail_cons, ite_true, Bool.false_eq_true, ite_false]
   rw [← Real.log_mul (by norm_num) (by norm_num), ← Real.log_mul (by norm_num) (by norm_num)]
   norm_num
 

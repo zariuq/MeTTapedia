@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidates
 
 /-!
 # The world-model calculus as firings: revision and deduction over the evidence space
@@ -50,6 +52,9 @@ holds only when it saw the whole ledger, so the rule reads the world-model state
   `none` (`countOutcome_ne_none`), like a whole-table attempt of `ContextualAttemptOutcomes`.
 * A complete scan fires the revision rule on what it found (`complete_scan_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

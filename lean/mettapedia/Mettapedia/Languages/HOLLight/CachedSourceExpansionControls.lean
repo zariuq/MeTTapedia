@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.CachedSourceExpansion
-import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
-import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceExpansion
+public import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
+public import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
 
 /-!
 # Original Boolean definitions through checked cache expansion
@@ -10,6 +12,9 @@ Its admitted defining equation and the truth defining equation supply the
 actual cache premises. Expanding truth produces the independently authored
 definition-erased conjunction body, preserving the conjunction identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedPromotion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedPromotion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorControls
 
 /-!
 # Reused contextual interfaces keep their guards at every instance
@@ -9,6 +11,8 @@ both keep the same resource selection and consistent equation problem. The
 uninstantiated source guard is unresolved. An additional shared row can also
 invalidate an absence guard without changing the original binding problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

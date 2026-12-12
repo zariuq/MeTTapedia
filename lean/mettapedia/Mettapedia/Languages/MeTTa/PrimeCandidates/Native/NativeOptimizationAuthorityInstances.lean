@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GivenClauseLoop
-import Mettapedia.GSLT.LanguageDef.RepresentationOptimizationAuthority
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationInstances
+module
+
+public import Mettapedia.GSLT.Core.GivenClauseLoop
+public import Mettapedia.GSLT.LanguageDef.RepresentationOptimizationAuthority
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationInstances
 
 /-!
 # candidate instances of downstream optimization authority
@@ -21,6 +23,9 @@ representation does not thereby authorize scheduling or pruning, and a
 coarse GCL observer does not change the source logic or construct an exact
 native judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

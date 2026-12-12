@@ -3,11 +3,13 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Function.SimpleFunc
-import Mathlib.MeasureTheory.Function.SimpleFuncDense
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
+module
+
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Function.SimpleFunc
+public import Mathlib.MeasureTheory.Function.SimpleFuncDense
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 
 /-!
 # Billingsley Chapter 3, Section 15: The Integral
@@ -38,6 +40,8 @@ Billingsley distinguishes:
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 15][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 

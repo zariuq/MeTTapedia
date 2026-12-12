@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-! # Late refusal leaves the staged token intact; eager execution leaks it -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

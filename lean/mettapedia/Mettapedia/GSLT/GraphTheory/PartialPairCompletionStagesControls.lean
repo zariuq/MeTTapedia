@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStages
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairCompletionStages
 
 /-!
 # Stage-iteration controls
@@ -8,15 +10,17 @@ retaining old codes and full supports. It neither collapses different fresh
 tokens nor reflects unconditional definedness back to an earlier stage.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.CompletionStagesControls
 
 open CompletionStages
 
-private def freshOutputInput (pair : PartialPair) (fresh : CompletionStep.Missing pair) :
+def freshOutputInput (pair : PartialPair) (fresh : CompletionStep.Missing pair) :
     CompletionStep.Missing (stage pair 1) :=
   ⟨((∅ : Finset (CompletionStep.Carrier pair)), Sum.inr fresh), rfl⟩
 
-private def freshSupportInput (pair : PartialPair) (fresh : CompletionStep.Missing pair) :
+def freshSupportInput (pair : PartialPair) (fresh : CompletionStep.Missing pair) :
     CompletionStep.Missing (stage pair 1) :=
   ⟨(({Sum.inr fresh} : Finset (CompletionStep.Carrier pair)), Sum.inr fresh), rfl⟩
 

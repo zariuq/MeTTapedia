@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Iterative parameter packing
@@ -22,6 +24,8 @@ Furthermore, task-specific masked activations cannot in general be recovered
 by summing post-nonlinearity contributions: a concrete rectifier fixture
 records the source's simultaneous-inference warning.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

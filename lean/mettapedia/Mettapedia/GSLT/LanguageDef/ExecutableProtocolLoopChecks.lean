@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolLoops
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolInstrumentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolLoops
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolInstrumentation
 
 /-!
 # Validation at bounded protocol boundaries
@@ -8,6 +10,8 @@ The recorded checked target contains its real validation nodes. Continuation
 checks the loop-entry facts and the complete owner vector before the next
 iteration. Erasure preserves the ordinary target, including the countdown.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -264,7 +268,7 @@ theorem Run.erases {World : Type} {host : Host World} {verify : Check → World 
   | next _ _ _ _ _ first rest _ continues _ ihBody ihRest =>
       simp only [targetLoop]
       rw [← ihBody]
-      simp only [continues, if_true]
+      simp only [continues, ite_true]
       rw [← ihRest]
       rfl
 

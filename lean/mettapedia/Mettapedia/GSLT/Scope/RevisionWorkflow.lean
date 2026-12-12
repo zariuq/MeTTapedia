@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Scope.WorldModel
-import Mettapedia.GSLT.Scope.Authority
-import Mettapedia.GSLT.Scope.Simulation
-import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
+module
+
+public import Mettapedia.GSLT.Scope.WorldModel
+public import Mettapedia.GSLT.Scope.Authority
+public import Mettapedia.GSLT.Scope.Simulation
+public import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
 
 /-!
 # A revision workflow: which results survive which change
@@ -74,6 +76,9 @@ does not descend to the tally (`firstReport_not_descends`).
 * Abstraction and implementation: hiding minor roads commutes with the tally
   (`majorView_tally`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

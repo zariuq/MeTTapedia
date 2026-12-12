@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRefusals
-import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRefusals
+public import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRefusals
+public meta import Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse
 
 /-! # Several source coverage gaps in one ordered inventory -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.RefusalControls
 open Mettapedia.OSLF.MeTTaIL

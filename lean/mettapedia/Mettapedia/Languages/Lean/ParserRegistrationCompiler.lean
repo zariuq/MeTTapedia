@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Lean.ParserDescriptorLowering
-import Mettapedia.GSLT.Parsing.ScopedGrammarTranslation
+module
+
+public import Mettapedia.Languages.Lean.ParserDescriptorLowering
+public import Mettapedia.GSLT.Parsing.ScopedGrammarTranslation
 
 /-!
 # Compiling scoped declarations to precedence-indexed presentation tables
@@ -13,6 +15,9 @@ Only demanded table keys need materializing for a finite ParserPack. The
 mathematical table is total, so installing a previously unseen precedence
 does not require inventing a bound on the set of possible precedences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

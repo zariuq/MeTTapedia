@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.Compilation.CompiledDemandRunner
-import Mettapedia.GSLT.Compilation.SortCheckingPolicies
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.Compilation.CompiledDemandRunner
+public import Mettapedia.GSLT.Compilation.SortCheckingPolicies
 
 /-! # Static type queries for an authored module
 
@@ -9,6 +11,9 @@ The static program selects the compiler's existing typing and collection
 clauses independently of the object move relations. Its answers include
 the existential context extension used by the source typing judgment.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ModuleTyping
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -51,8 +56,9 @@ private theorem typed (language : LanguageDef) :
 def rules (entry : ModuleProgram.Entry) : ModuleProgram.Target :=
   DemandRunner.readRules (clauses entry.language) [typedRelation]
 
-private def input (bound : List TypeExpr) (term : Pattern) (type : TypeExpr) : Expr :=
-  .app (contextRow bound) (.app (encode term) (typeRow type))
+/-- A typing query reads the label-free representative of its input. -/
+def input (bound : List TypeExpr) (term : Pattern) (type : TypeExpr) : Expr :=
+  .app (contextRow bound) (.app (encode term.eraseBinderMetadata) (typeRow type))
 
 /-- Execute the selected type query for a bounded number of saturation rounds. -/
 def answers (entry : ModuleProgram.Entry) (bound : List TypeExpr) (term : Pattern) (type : TypeExpr)
@@ -65,14 +71,14 @@ theorem answers_iff (entry : ModuleProgram.Entry) (bound : List TypeExpr) (term 
       ∃ (free : FreeTypeContext) (extra : List TypeExpr), HasType entry.language free (bound ++ extra) term type := by
   unfold answers
   rw [DemandRunner.moves_iff _ (moded _)]
-  simpa [Moves,input] using TypingClauses.typed_iff (typed entry.language) bound term type
+  simpa [Moves,input] using TypingClauses.typed_eraseBinderMetadata_iff (typed entry.language) bound term type
 
 /-- Every fast-path decision about the expected type agrees with the eventual
 answer of the emitted rules, at the exact context admitted by that policy. -/
 theorem direct_iff {entry : ModuleProgram.Entry} {strategy free bound term type decision}
     (settled : SortCheckingPolicies.directAnswer? strategy entry.language free bound term type = some decision) :
     decision = true ↔ ∃ fuel, Expr.sym 0 ∈ answers entry bound term type fuel := by
-  rw [answers_iff, ← TypingClauses.typed_iff (typed entry.language)]
+  rw [answers_iff, ← TypingClauses.typed_eraseBinderMetadata_iff (typed entry.language)]
   exact SortCheckingPolicies.directAnswer?_correct (typed entry.language) settled
 
 end Mettapedia.GSLT.Compilation.ModuleTyping

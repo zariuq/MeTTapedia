@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
-import Mathlib.Data.Multiset.Powerset
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
+public import Mathlib.Data.Multiset.Powerset
 
 /-!
 # Complete finite parallel-split catalogues in every intrinsic rho context
@@ -11,6 +13,9 @@ occurs in this catalogue, including units and repeated equal components.
 The catalogue lists value pairs; it does not reconstruct runtime occurrences
 or an omitted execution provenance ledger.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedPresentation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedPresentation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperations
 
 /-!
 # Ordinary pi primitives from complete binding operator domains
@@ -13,6 +15,9 @@ The construction applies to any closed binding algebra of the all-arity
 signature, in particular the independently generated equation guest's own
 algebra. It does not require a runtime model or a compiler comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-!
 # Typing survives premise execution and lexical restoration
@@ -8,6 +10,9 @@ complete bound context. A finite quantifier checks each local element binding,
 runs its body, and returns to the complete enclosing assignment. Outputs
 introduced by a body remain local to that iteration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

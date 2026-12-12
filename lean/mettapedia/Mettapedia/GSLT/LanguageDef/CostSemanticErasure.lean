@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticSoundness
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticSoundness
 
 /-!
 # Authored erasure and the exact semantic Cost object
@@ -9,6 +11,9 @@ exact normalization, this packages semantic Cost as a
 `ReflectiveElaboratedOpenTheory` without imposing compact faithfulness or a
 second equation authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -702,7 +707,7 @@ theorem CostSemanticTree.normalizationSound
     | abstractionNamed binderName bodyName declared =>
         cases binder with
         | some display =>
-            simp [WellSorted.MatchesParameterRepresentation] at representation
+            simp [Pattern.hasCanonicalBinderMetadata] at canonical
         | none =>
             have bodyCanonical : body.hasCanonicalBinderMetadata = true := by
               simpa [current, Pattern.hasCanonicalBinderMetadata] using canonical
@@ -814,7 +819,7 @@ theorem CostSemanticTree.normalizationSound
     | multiAbstractionNamed binderNames bodyName declared =>
         cases binders with
         | cons display displays =>
-            simp [WellSorted.MatchesParameterRepresentation] at representation
+            simp [Pattern.hasCanonicalBinderMetadata] at canonical
         | nil =>
             have bodyCanonical : body.hasCanonicalBinderMetadata = true := by
               simpa [current, Pattern.hasCanonicalBinderMetadata] using canonical

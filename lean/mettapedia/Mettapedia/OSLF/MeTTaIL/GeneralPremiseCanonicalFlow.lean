@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalCaptures
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalCaptures
 
 /-!
 # Canonical object captures through actual premise histories
@@ -8,6 +10,9 @@ carriers. Quantifiers bind canonical elements from the actual collection
 read and return to their enclosing assignment. These laws preserve the complete
 captured bodies independently of equality between answer readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

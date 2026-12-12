@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
 
 /-!
 # Complete primitive and function-section readouts
@@ -10,6 +12,9 @@ original value, and the binary binder comparison retains both ordered name
 coordinates. Evaluation and abstraction read the entire future function
 section, rather than extracting only its current value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

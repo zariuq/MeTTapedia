@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeLaunchReflection
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeLaunchReflection
 
 /-!
 # Exact physical membership of the compressed normal-dispatch bridge
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeLa
 Support-key presence from the authored sink reflects to nominal membership
 because the complete launch result has no bridge-key masquerader.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

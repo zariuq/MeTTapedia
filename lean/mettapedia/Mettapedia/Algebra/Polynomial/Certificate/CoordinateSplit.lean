@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Polynomial.Certificate.Sparse
+module
+
+public import Mettapedia.Algebra.Polynomial.Certificate.Sparse
 
 /-!
 Logical exhaustivity of the zero/invertible carrier splits used by the finite
@@ -10,6 +12,8 @@ coordinate family gives exactly the Boolean branch cube used by the external
 tree generator.  If every branch contradicts the parent equations, the parent
 has no common zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.Certificate.CoordinateSplit
 

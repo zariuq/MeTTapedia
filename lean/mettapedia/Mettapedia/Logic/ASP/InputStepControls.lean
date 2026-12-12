@@ -1,4 +1,8 @@
-import Mettapedia.Logic.ASP.WeightCertificate
+module
+
+public import Mettapedia.Logic.ASP.WeightCertificate
+
+@[expose] public section
 
 /-!
 # Controls for input steps over added constraints
@@ -156,3 +160,5 @@ theorem unknownAtom_others_match : choiceAB.inputStepOk [([c], []), ([a], [])] [
   decide +kernel
 
 end Mettapedia.Logic.ASP.InputStepControls
+
+end

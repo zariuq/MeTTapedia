@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleDomain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleDomain
 
 /-! # Source-compatible transport of complete two-sided schedule plans -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

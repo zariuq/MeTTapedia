@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedPresentation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
 
 /-!
 # Independently admitted open binding terms in the free closed presentation
@@ -12,6 +14,8 @@ explicit; equal sorts do not allow newly bound variables to be exchanged.
 Nullary operators and unbound arguments use their actual terminal and
 function headers. They are not assigned dummy values or erased premises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.CachedImplicationIntroduction
+module
+
+public import Mettapedia.Languages.HOLLight.CachedImplicationIntroduction
 
 /-!
 # Retained implication introduction and refusal controls
@@ -7,6 +9,9 @@ An assumption proves its own conditional discharge. Discharging a different
 premise keeps the original assumption. Non-Boolean premises and auxiliary
 binders captured by either hypotheses or the conclusion are refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.ZipperExecution
-import Mettapedia.OSLF.PathMap.Trie.TrieZipper
-import Mettapedia.OSLF.Framework.OptimizationTheorems
+module
+
+public import Mettapedia.OSLF.PathMap.ZipperExecution
+public import Mettapedia.OSLF.PathMap.Trie.TrieZipper
+public import Mettapedia.OSLF.Framework.OptimizationTheorems
 
 /-!
 # ZAM Optimization Contracts for Trie Backend
@@ -27,6 +29,9 @@ Each theorem has the form `zam_<contract>`: the `<contract>` from
   `zam_diamond_sound`, `zam_box_sound`)
 - Trie/TrieZipper.lean: concrete `SimpleTrieZipper` instance
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie.ZamContracts
 

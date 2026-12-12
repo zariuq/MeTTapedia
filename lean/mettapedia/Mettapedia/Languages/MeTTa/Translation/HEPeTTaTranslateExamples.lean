@@ -1,4 +1,19 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+public meta import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+import all Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaNativeLoweringContracts
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateOperationalBridge
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateValidatedRoundtrip
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaValidatedFragment
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

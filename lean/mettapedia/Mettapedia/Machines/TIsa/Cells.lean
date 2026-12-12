@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Scalar
-import Mettapedia.GSLT.Logic.ResourceFrame
-import Mathlib.Data.Finset.Image
+module
+
+public import Mettapedia.Machines.TIsa.Scalar
+public import Mettapedia.GSLT.Logic.ResourceFrame
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Scalar operations as existing resource transforms
@@ -12,6 +14,8 @@ so reading a cell twice or also writing it requires only one occurrence.
 The operational object is `ResourceInteraction.System`. Finite assignments are
 an independent readback representation, not another machine state authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

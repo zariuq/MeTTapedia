@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshNestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshNestedQuerySource
 
 /-!
 # Complete authored phases of positive fresh-insertion query schemas
@@ -11,6 +13,8 @@ saturation of every schema in this phase in one unchanged state.
 This does not yet identify an arbitrary recursive driver with the phase or
 prove that its possible new heads lie in a finite catalogue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

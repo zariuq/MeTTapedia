@@ -1,5 +1,7 @@
-import Mathlib.Data.Set.Operations
-import Mettapedia.Logic.Diagonal.Lawvere
+module
+
+public import Mathlib.Data.Set.Operations
+public import Mettapedia.Logic.Diagonal.Lawvere
 
 /-!
 # Reflexive structures: codes that run on codes, up to an equivalence
@@ -37,6 +39,8 @@ combinator, without a primitive for recursion.
 trivial (`unitReflexive`, `unitReflexive_decides`): the negative theorems need
 a property that holds somewhere and fails somewhere.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

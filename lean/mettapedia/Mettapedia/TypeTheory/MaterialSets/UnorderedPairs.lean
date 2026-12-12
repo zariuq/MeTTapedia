@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
 
 /-!
 # Unordered pairs from the other set operations
@@ -20,6 +22,8 @@ and replacement gives `{a, b}` (`exists_pair_of_description`). No excluded middl
 So pairing is definable from description, and the classical definition needs excluded middle; a
 theory with neither states pairing as a law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

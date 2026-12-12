@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MatchReadings
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MatchReadings
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
 
 /-!
 # The rows of the computable matcher are positive reads
@@ -36,6 +38,9 @@ positive read, and adds the complete reading of the whole list of rows.
   `MatcherControls.seenAny_triedAny_disjoint`; a negative pair:
   `MatcherControls.seenAny_seenA_not_disjoint`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

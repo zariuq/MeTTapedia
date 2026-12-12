@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.FlatTermViewCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FlatTermViewCompilation
 
 /-!
 # Counting flat rows after existentially erasing dead bindings
@@ -16,6 +18,8 @@ representation.  A BN evaluator, a CBPV evaluator, or another frontend need
 only present immediate coordinates through the existing flat-term-view
 interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

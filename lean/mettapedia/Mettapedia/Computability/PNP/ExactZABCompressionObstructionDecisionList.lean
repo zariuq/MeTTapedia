@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshold
 
 /-!
 # Exact ZAB compression obstruction: decision-list layers
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ExactZABCompressionObstructionSparseThreshol
 This module contains the exact affine-decision-list and exact decision-list
 target/recovery/ERM-family surface bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

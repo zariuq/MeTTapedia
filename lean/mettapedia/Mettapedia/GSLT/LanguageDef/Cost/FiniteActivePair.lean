@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
 
 /-!
 # Rest-free active-pair schemas
@@ -12,6 +14,9 @@ Sorting is preserved generically. Correspondence with an authored reduction
 and contextual coverage must additionally be proved for the selected source
 rule. This module does not replace the earlier whole-redex construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

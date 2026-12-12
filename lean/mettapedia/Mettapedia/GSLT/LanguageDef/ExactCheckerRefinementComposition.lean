@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExactCheckerWireRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactCheckerWireRefinement
 
 /-!
 # Composing exact checker refinements down to C
@@ -17,6 +19,8 @@ qualification must still establish that emitted C implements the modeled
 final checker; a Lean record cannot infer the implementation language of an
 arbitrary executable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

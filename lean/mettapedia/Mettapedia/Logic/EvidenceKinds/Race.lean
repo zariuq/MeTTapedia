@@ -1,5 +1,7 @@
-import Mettapedia.Logic.EvidenceKinds.Dependencies
-import Mettapedia.Logic.EvidenceKinds.Verdicts
+module
+
+public import Mettapedia.Logic.EvidenceKinds.Dependencies
+public import Mettapedia.Logic.EvidenceKinds.Verdicts
 
 /-!
 # Racing proofs: what a race publishes
@@ -31,6 +33,8 @@ on the goal itself is established when the proof checks and unknown otherwise (`
   (`Controls.identity_steps_need_fuel`); its verdict refines with the budget (`checkProof_refines`);
 * a cancelled or crashed racer contributes unknown, which merges away (`Verdict.merge_unknown_left`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

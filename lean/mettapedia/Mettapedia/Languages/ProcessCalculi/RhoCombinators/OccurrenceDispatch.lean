@@ -46,7 +46,11 @@ Neither is a new mechanism. The remaining work is a classification pass and a
 plumbing change, and the cost is already priced: one router per occurrence plus
 one duplicator per extra occurrence.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.TranslationScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.TranslationScope
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.DefinitionalNormalForms
-import Mettapedia.Machines.DemandSummary
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefinitionalNormalForms
+public import Mettapedia.Machines.DemandSummary
 
 /-! The *size* of an equational key is distinct from the number of keys
 invalidated by an edit. A name alias cannot grow the constructor tree. A
 single duplicating definition can, despite being acyclic and well sorted.
 The same normal form has a linear shared construction. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DefinitionalKeySize
 

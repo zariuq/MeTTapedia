@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
 
 /-!
 # Signature-generic denotation of represented HOL terms
@@ -15,6 +17,9 @@ independently defined source denotation and native denotation agree on every
 successfully represented term.  Renaming and substitution act through the
 native operations already supplied by the presentation layer.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

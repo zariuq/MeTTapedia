@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
+public import Mathlib.Data.List.OfFn
 
 /-!
 # The already-active-row profile of contextual occurrence activation
@@ -13,6 +15,8 @@ This comparison forgets the private scope ledger, whose updated value is
 still required by the activation step. It does not assert that arbitrary
 endomorphic solutions descend into a smaller declaration family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

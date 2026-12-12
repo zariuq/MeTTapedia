@@ -1,8 +1,47 @@
-import Mettapedia.Languages.Megalodon.NativeAdmission
-import Mettapedia.Languages.Megalodon.AdmissionTransport
-import Mettapedia.Languages.Megalodon.BudgetIndependent
-import Mettapedia.Languages.Megalodon.NativeProofEnvironment
-import Mettapedia.Logic.TierZero.LiveGuestViews
+module
+
+public import Mettapedia.Languages.Megalodon.NativeAdmission
+public import Mettapedia.Languages.Megalodon.AdmissionTransport
+public import Mettapedia.Languages.Megalodon.BudgetIndependent
+public import Mettapedia.Languages.Megalodon.NativeProofEnvironment
+public import Mettapedia.Logic.TierZero.LiveGuestViews
+
+public meta import Mettapedia.Languages.Megalodon.NativeAdmission
+import all Mettapedia.Languages.Megalodon.NativeAdmission
+public meta import Mettapedia.Languages.Megalodon.AdmissionTransport
+import all Mettapedia.Languages.Megalodon.AdmissionTransport
+public meta import Mettapedia.Languages.Megalodon.BudgetIndependent
+import all Mettapedia.Languages.Megalodon.BudgetIndependent
+public meta import Mettapedia.Languages.Megalodon.NativeProofEnvironment
+import all Mettapedia.Languages.Megalodon.NativeProofEnvironment
+public meta import Mettapedia.Logic.TierZero.LiveGuestViews
+import all Mettapedia.Logic.TierZero.LiveGuestViews
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Canonical Egal HOTG primitives, manifest authority, and witnessed conversion
@@ -557,3 +596,5 @@ theorem EnvExtends.checkConv_eq {s t : Environment}
     hext.normalize_eq hwd hl, hext.normalize_eq hwd hr]
 
 end Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeHOTG
+
+end

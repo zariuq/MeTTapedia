@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.DecisionSurface
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDefAdequacy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Specification
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.DevelopmentPlan
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.ReductionViewCanary
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativePriorityControl
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.DecisionSurface
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDefAdequacy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Specification
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.DevelopmentPlan
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.ReductionViewCanary
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativePriorityControl
 
 /-!
 # Candidate integrations for Prime research
@@ -23,3 +25,5 @@ preference are independent axes. An assembly theorem establishes compatibility
 of its components; it does not establish that its choices are necessary or
 optimal. See `PrimeCandidates/README.md` for the decision surface.
 -/
+
+@[expose] public section

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
 
 /-!
 # Gaussian belief-propagation cavities and scalar Schur elimination
@@ -23,6 +25,8 @@ with Gaussian Belief Propagation* (ICML 2024).  They do not assert convergence
 of loopy Gaussian belief propagation or correctness of nonlinear
 relinearization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

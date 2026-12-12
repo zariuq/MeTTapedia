@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
 
 /-! # Definition admission computes typing and binding-sensitive dependencies -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -13,12 +18,12 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => bodyProgram
 local notation "H" => dataEqualityHost
 
-private def sorts : SortTable := [(0, {}), (1, { strict := true }), (2, {}), (4, { free := true })]
-private def table : SignatureTable :=
+def sorts : SortTable := [(0, {}), (1, { strict := true }), (2, {}), (4, { free := true })]
+def table : SignatureTable :=
   [(0, ⟨[], 0, ∅⟩), (1, ⟨[], 2, ∅⟩), (2, ⟨[.regular 0 ∅], 0, ∅⟩),
     (5, ⟨[.bound 0, .regular 0 {0}], 0, ∅⟩), (6, ⟨[.bound 0, .regular 0 {0}], 0, {0}⟩)]
 
-private def run (declaration : TermDecl) (body : Definition.Body) (result : Bool) : Prop :=
+def run (declaration : TermDecl) (body : Definition.Body) (result : Bool) : Prop :=
   Applies P H "mm0:form-body" [encodeSorts sorts, encodeTable table, encodeDeclaration declaration, encodeBody body]
     (boolean result)
 

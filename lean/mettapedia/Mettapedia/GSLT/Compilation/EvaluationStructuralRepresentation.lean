@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralRealization
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralRealization
 
 /-! # Representing a physical frame configuration by a source machine state
 
@@ -6,6 +8,9 @@ Pushing a pending child after the physical focus row takes no second wire
 step. Returning an unconditional value also accounts for a fused source step.
 Normalization makes these two cases explicit.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

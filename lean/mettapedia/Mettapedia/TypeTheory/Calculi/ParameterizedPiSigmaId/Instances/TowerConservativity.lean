@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
 
 /-!
 # Conservativity in the cumulative tower
@@ -8,6 +10,8 @@ The cumulative tower has no root computations, so its untyped conversion is
 Church–Rosser, and the map from formation-sensitive typing to the typed equality
 holds without hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

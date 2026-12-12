@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContractRowIsolation
-import Mettapedia.Languages.MeTTa.PeTTa.StableGroundGuardDischarge
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContractRowIsolation
+public import Mettapedia.Languages.MeTTa.PeTTa.StableGroundGuardDischarge
 
 /-!
 # Row-variable isolation in the intrinsic query carrier
@@ -10,6 +12,9 @@ This codec preserves those variables exactly. It therefore transports the
 computed row-isolation fact to the reached caller observations, rather than
 equating two type-variable carriers by convention.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

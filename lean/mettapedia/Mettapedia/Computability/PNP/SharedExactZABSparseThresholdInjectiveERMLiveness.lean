@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveLiveness
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
-import Mettapedia.Computability.PNP.BitFamilyUniformRecovery
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveLiveness
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
+public import Mettapedia.Computability.PNP.BitFamilyUniformRecovery
 
 /-!
 # P vs NP route liveness: injective exact `z+a+b` sparse-threshold ERM routes
@@ -19,6 +21,8 @@ point-block sparse-threshold family recovers that target exactly.  Choosing one
 such sample for each target rule yields a single sample-indexed ERM family equal
 to `fullExactVisibleRuleFamily`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

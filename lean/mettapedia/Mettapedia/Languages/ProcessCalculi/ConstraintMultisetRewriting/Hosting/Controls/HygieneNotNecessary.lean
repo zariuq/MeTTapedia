@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
 
 /-!
 # Hygiene is sufficient for a bind, and not necessary; a `let` program on the hygienic run theorem
@@ -15,6 +17,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.A
   bag `{(pair d d)}` has a frontier of states reached by the step of the translated program, with the
   same bag (`let_query_hosted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

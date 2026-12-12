@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.IncrementalCompressionBridge
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationCapabilitySelection
+module
+
+public import Mettapedia.UniversalAI.IncrementalCompressionBridge
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationCapabilitySelection
 
 /-!
 # Incremental-compression guidance for candidate optimization selection
@@ -29,6 +31,9 @@ No runtime trace collector or online learner is constructed here.  This is the
 proof-level contract such a collector must satisfy before its guidance may
 affect candidate execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 namespace IncrementalCompressionOptimizationSelection

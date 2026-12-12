@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CanonicalCompiledRuleShapeAdmission
-import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalCompiledRuleShapeAdmission
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredTypingComparison
 
 /-!
 # Actual four-rule lambda firings enter the result-sorted rule presentation
@@ -9,6 +11,9 @@ source and target terms have the declaration-derived authored type. Together
 these facts lift every raw listed shape between encoded terms to the sorted
 operational rule polynomial without changing its constructor label.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Hypercube.ObserverPathMeasure
-import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.ObserverPathMeasure
+public import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! # A finite Markov chain paired with an observer
 
@@ -9,6 +11,8 @@ resulting path law is the ordinary Markov law on the product. Thus the
 chance that a history monitor ever accepts is a first-passage probability
 even when the original state's present value cannot answer the question.
 -/
+
+@[expose] public section
 namespace Mettapedia.ProbabilityTheory.Hypercube.MarkovObserverProduct
 
 open MeasureTheory Mettapedia.InformationTheory

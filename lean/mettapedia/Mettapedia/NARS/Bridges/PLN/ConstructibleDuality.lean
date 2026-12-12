@@ -1,6 +1,8 @@
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
-import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
+module
+
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+public import Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
 
 /-!
 # NARS path relevance and PLN constructible-duality evidence
@@ -22,6 +24,8 @@ The constructible-duality operations are formalized from Ben Goertzel et al.,
 Concept Learning* (2020).  The path/scope account is from Pei Wang,
 *Formalization of Evidence: A Comparative Study* (2009), pp. 46--47.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.PLN.ConstructibleDuality
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveProgress
 
 /-!
 # Structural weight of an actual contextual equation queue
@@ -8,6 +10,8 @@ accounts for constructor decomposition, where equation count may increase.
 Dropping a reflexive equation strictly decreases it while preserving the
 whole original tail.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

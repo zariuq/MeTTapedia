@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramProducts
-import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramProducts
+public import Mettapedia.OSLF.Syntax.CategoricalBindingUniversal
 
 /-!
 # Contextual recovery in the selected program presheaves
@@ -11,6 +13,9 @@ therefore agree on this collapse. This control checks the actual classifier
 and its Yoneda program objects; it does not establish the binder comparison
 for arbitrary presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

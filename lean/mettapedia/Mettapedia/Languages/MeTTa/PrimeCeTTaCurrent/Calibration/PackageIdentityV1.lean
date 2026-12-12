@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # CeTTa package identity V1 calibration
@@ -13,6 +15,9 @@ The versioned wire spelling is an as-built identifier, not an adopted Prime
 foundation or evidence about the complete runtime.
 The command-line emitter is `scripts/prime_package_identity_v1.lean`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,37 +49,37 @@ structure PrimeRulePackageV1 where
   conversions : List RuleSchema
 deriving Repr
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def pvar (name : String) : Pattern := .fvar name
+def pvar (name : String) : Pattern := .fvar name
 
-private def schema (id : String) (metavariables : List (String × Nat))
+def schema (id : String) (metavariables : List (String × Nat))
     (premises : List Pattern) (conclusion : Pattern) : RuleSchema :=
   { id := ⟨id⟩, metavariables, premises, conclusion }
 
-private def ppiA : Pattern := app "ppi.A"
-private def ppiB : Pattern := app "ppi.B"
-private def ppiImp (left right : Pattern) : Pattern :=
+def ppiA : Pattern := app "ppi.A"
+def ppiB : Pattern := app "ppi.B"
+def ppiImp (left right : Pattern) : Pattern :=
   app "ppi.Imp" [left, right]
-private def ppiProves (formula : Pattern) : Pattern :=
+def ppiProves (formula : Pattern) : Pattern :=
   app "ppi.Proves" [formula]
-private def ppiConvertible (left right : Pattern) : Pattern :=
+def ppiConvertible (left right : Pattern) : Pattern :=
   app "ppi.Convertible" [left, right]
 
-private def ruleA : RuleSchema :=
+def ruleA : RuleSchema :=
   schema "ppi.ax-a" [] [] (ppiProves ppiA)
 
-private def ruleImp : RuleSchema :=
+def ruleImp : RuleSchema :=
   schema "ppi.ax-imp" [] [] (ppiProves (ppiImp ppiA ppiB))
 
-private def ruleMp : RuleSchema :=
+def ruleMp : RuleSchema :=
   schema "ppi.mp" [("antecedent", 0), ("consequent", 0)]
     [ppiProves (pvar "antecedent"),
      ppiProves (ppiImp (pvar "antecedent") (pvar "consequent"))]
     (ppiProves (pvar "consequent"))
 
-private def conversionRefl : RuleSchema :=
+def conversionRefl : RuleSchema :=
   schema "ppi.conv-refl" [("term", 0)] []
     (ppiConvertible (pvar "term") (pvar "term"))
 
@@ -97,14 +102,14 @@ def PrimeRulePackageV1.identity (package : PrimeRulePackageV1) :
     semanticVersion := package.semanticVersion
     digest := MeTTailCore.Crypto.SHA256.sha256Hex package.canonicalBytes }
 
-private def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
+def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
   { label
     category := calibrationCacheProfile.dataSort
     params := (List.range arity).map fun index =>
       .simple ("argument" ++ toString index) (.base calibrationCacheProfile.dataSort)
     syntaxPattern := [] }
 
-private def cacheLanguage : LanguageDef :=
+def cacheLanguage : LanguageDef :=
   { name := calibrationCacheProfile.cacheName
     types := [TypeDecl.plain calibrationCacheProfile.dataSort]
     terms := [dataConstructor "ppi.A" 0,
@@ -112,7 +117,7 @@ private def cacheLanguage : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def cacheCalculus :
+def cacheCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := [
       { head := "ppi.Proves", arity := 1 },
@@ -134,7 +139,7 @@ def validatePackage (candidate : PrimeRulePackageV1)
         renderDefinition projected == renderDefinition cached &&
           cached.isValid
 
-private def premiseMutated : PrimeRulePackageV1 :=
+def premiseMutated : PrimeRulePackageV1 :=
   { package with
     rules := [ruleA, ruleImp,
       schema "ppi.mp" [("antecedent", 0), ("consequent", 0)]
@@ -142,15 +147,15 @@ private def premiseMutated : PrimeRulePackageV1 :=
          ppiProves (ppiImp (pvar "antecedent") (pvar "consequent"))]
         (ppiProves (pvar "consequent"))] }
 
-private def swapped : PrimeRulePackageV1 :=
+def swapped : PrimeRulePackageV1 :=
   { package with rules := [ruleImp, ruleA, ruleMp] }
 
-private def conversionMutated : PrimeRulePackageV1 :=
+def conversionMutated : PrimeRulePackageV1 :=
   { package with
     conversions := [schema "ppi.conv-refl" [("term", 0)] []
       (ppiConvertible (pvar "term") ppiA)] }
 
-private def wrongCache : CalculusLanguageDef :=
+def wrongCache : CalculusLanguageDef :=
   { cache with judgments := [] }
 
 def main : IO Unit := do

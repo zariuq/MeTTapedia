@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMCharacterization
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMCharacterization
 
 /-!
 # P vs NP route characterization: full-rule actual switched-local sparse-threshold
@@ -15,6 +17,8 @@ surface.  It gives an explicit low-bit-preserving embedding
 exists when `r < n`, and packages the result into an existential
 width-characterization for the full-rule actual switched-local packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

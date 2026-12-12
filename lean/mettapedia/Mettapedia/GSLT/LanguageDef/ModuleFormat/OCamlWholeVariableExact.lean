@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableSearch
 
 /-! Complete prepared plans provide the actual lookup row; its native
 publications are exactly indexed source lookup, with no target invention.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesLawsNecessity
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesLawsNecessity
 
 /-!
 # Binding by role: L1, L2 and L5
@@ -21,6 +23,8 @@ import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesLawsNecessity
   (`private_inside`); `inline_rows_share` — written inline as an expression the
   same row shares its names between the two uses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles
 

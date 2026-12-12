@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Bounded
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Bounded
 
 /-!
 # Level expressions under substitution, and bounds extended by a variable
@@ -22,6 +24,8 @@ with the substitution `y ↦ y + 1`, which avoids `x`. Negative example: the sub
 it: the supremum is `max 2 y`, which the substitution sends to `max 2 x`, while substituting
 under the binder captures `x` and gives the supremum `2`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

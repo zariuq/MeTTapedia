@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramArgumentProjection
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderCurrying
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramArgumentProjection
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderCurrying
 
 /-!
 # Authored operator construction in the operational Yoneda interpretation
@@ -13,6 +15,9 @@ The comparison uses independent representatives of metavariable assignments
 and ordinary environments at every generalized presheaf stage. These reads
 cover every valuation, including stages that contain operational event variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,25 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSchedule
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedInertScheduling
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSchedule
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSchedule
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedInertScheduling
+import all Mettapedia.Languages.ProcessCalculi.MORK.RuleScopedInertScheduling
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgePredecessorOrigin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeSourceInventory
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionSupportFrame
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalDispatchBridge
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.ScheduledMinimum
+import all Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
 /-!
 # Draining obsolete compressed-lookup probes after assertion launch
 
@@ -12,6 +29,9 @@ as executable shells, but each requires one of those two predecessor families.
 This module derives their matcher emptiness from the row-family invariant rather
 than evaluating a closed workspace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

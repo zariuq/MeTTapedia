@@ -1,6 +1,8 @@
-import Mettapedia.Logic.RandomClosure
-import Mettapedia.Logic.WorldModel.DistributionalSpace
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
+module
+
+public import Mettapedia.Logic.RandomClosure
+public import Mettapedia.Logic.WorldModel.DistributionalSpace
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
 
 /-!
 # Evidence-bearing closure responses and WM readings
@@ -11,6 +13,9 @@ multiplicative reading of the existing WM calculus; probability is obtained
 only after signed extraction and normalization. Local evidence mass must
 survive until the shared causes are mixed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Logic.RandomClosure.DistributionalEvidence

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
 
 /-!
 # A proof logic for the first-order checks, sound and complete for Henkin models
@@ -37,6 +39,8 @@ that tells `c = d` is not derivable. The proof is semantic: a derivation would m
 a point of the free term algebra. Hypotheses: two distinct constants. Axioms: `propext`,
 `Quot.sound`, `Classical.choice`. Universe: that of the signature's terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

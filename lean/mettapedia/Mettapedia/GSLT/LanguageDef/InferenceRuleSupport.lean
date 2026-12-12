@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Proof-local rule support for the generic inference checker
@@ -14,6 +16,9 @@ The support is a sufficient syntactic manifest, not a least semantic kernel,
 a dependency analysis for foreign checkers, or an STT/DTT conservativity
 theorem. The instantiation and side-condition algorithms are shared unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,7 +188,7 @@ private theorem definition_valid (rules : List RuleSchema)
   simp only [CalculusLanguageDef.isValid, localValid, judgmentValid, conversionValid,
     show (definition rules).rules = rules from rfl, shapes, Bool.and_self]
 
-private theorem selectedDefinitions_valid :
+theorem selectedDefinitions_valid :
     (definition [seed, lift, unused]).isValid = true ∧
       (definition [seed, lift]).isValid = true ∧
       (definition [lift]).isValid = true := by

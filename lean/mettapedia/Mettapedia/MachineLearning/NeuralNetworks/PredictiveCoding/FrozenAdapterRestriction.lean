@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.HeterogeneousDepthBlocks
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.HeterogeneousDepthBlocks
 
 /-!
 # Frozen adapters as restrictions of a coupled path
@@ -13,6 +15,8 @@ For an adapter with at least one interior vertex, it is exactly
 `cos (pi / A)`, independently of `B`.  That independence is proved from the
 restriction; it is not stored in a definition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

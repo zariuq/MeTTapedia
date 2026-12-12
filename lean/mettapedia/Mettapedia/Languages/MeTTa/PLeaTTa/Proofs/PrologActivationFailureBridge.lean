@@ -10,7 +10,15 @@ Main exports: RetainedHeadFailureAgrees,
   RetainedHeadFailureAgrees.step_correspondence,
   repeated_variable_false_positive_steps_together
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationUnifierBridge
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologActivationFailureBridge
 
@@ -189,7 +197,7 @@ theorem RetainedHeadFailureAgrees.step_correspondence
 
 /-! ## Anti-vacuity: a retained repeated-variable head really fails twice -/
 
-private def repeatedReferenceBranch : ClauseBranch :=
+def repeatedReferenceBranch : ClauseBranch :=
   { sourceId := 0
     callGeneration := 0
     freshSubstitution := []
@@ -202,12 +210,12 @@ private def repeatedReferenceBranch : ClauseBranch :=
     firstFresh := 0
     nextFresh := 1 }
 
-private def repeatedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def repeatedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := [.var "shared", .var "shared"]
     result := .sym "ok"
     body := [] }
 
-private def repeatedCursor : PreparedCursor :=
+def repeatedCursor : PreparedCursor :=
   { callGeneration := 0
     predicate := "repeated"
     arguments := [.atom "left", .atom "right", .atom "ok"]
@@ -216,7 +224,7 @@ private def repeatedCursor : PreparedCursor :=
     remaining := [repeatedReferenceBranch]
     reservedUntil := 1 }
 
-private def repeatedConf : Mettapedia.Languages.MeTTa.PLeaTTa.Conf :=
+def repeatedConf : Mettapedia.Languages.MeTTa.PLeaTTa.Conf :=
   { cur :=
       some
         ([Mettapedia.Languages.MeTTa.PLeaTTa.Goal.eq

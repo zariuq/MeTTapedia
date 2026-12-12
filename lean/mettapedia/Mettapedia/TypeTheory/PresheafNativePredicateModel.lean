@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateCapabilities
-import Mettapedia.TypeTheory.ContextualPredicateModel
-import Mettapedia.TypeTheory.NativeLocalPiEta
-import Mettapedia.TypeTheory.NativeLocalSumElimination
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateCapabilities
+public import Mettapedia.TypeTheory.ContextualPredicateModel
+public import Mettapedia.TypeTheory.NativeLocalPiEta
+public import Mettapedia.TypeTheory.NativeLocalSumElimination
 
 /-!
 # The native local model with ordinary propositions and refinements
@@ -12,6 +14,9 @@ refinements. The product qualification is supplied by the earned chosen
 native operations. This construction is an instance of local model
 capabilities, independently of a syntax interpreter or classifying theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

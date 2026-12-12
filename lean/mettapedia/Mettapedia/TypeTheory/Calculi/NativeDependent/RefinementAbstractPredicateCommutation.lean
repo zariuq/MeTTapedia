@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
-import Mettapedia.TypeTheory.ContextualPredicateValueSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
+public import Mettapedia.TypeTheory.ContextualPredicateValueSubstitution
 
 /-!
 # Checked refinement and proposition readouts under substitution
@@ -9,6 +11,9 @@ model self-extension square, ordinary proposition substitution and the local
 refinement operations. Complete values retain their annotations and witnesses;
 no commutation law for the whole syntax is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

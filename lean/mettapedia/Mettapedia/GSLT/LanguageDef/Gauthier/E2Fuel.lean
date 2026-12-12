@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierE2Fuel
 

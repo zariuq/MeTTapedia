@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReturnSplit
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgenda
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReturnSplit
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgenda
 
 /-!
 # A completed installed receiver either publishes or reaches evaluation
@@ -8,6 +10,8 @@ The saved template and original scope already belong to the typed call.
 They use the names protected at dispatch, not a reconstruction from the
 current supply. At return we read the current shared scope at its address.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +31,7 @@ open RawBindingScopeExit (Frame renameFrame)
 open Spec.Eval.Entry (Value)
 open Spec.Eval.Completed (Policy)
 open ScheduledAlternatives (EvalWork)
-open private rangeTemplate from Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation (rangeTemplate)
 
 theorem TypedReplyEntry.template_supported (entry : TypedReplyEntry) (space token : GroundedValue) :
     termSupport (prepareTypedRange space token entry.supply entry.visible entry.call).saved.template ⊆ entry.support space token := by

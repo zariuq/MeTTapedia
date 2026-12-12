@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
-import Mettapedia.GSLT.Core.RelationPresentation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+public import Mettapedia.GSLT.Core.RelationPresentation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # The proof-relevant relational fragment of the cumulative Π/Σ/Id profile
@@ -30,6 +32,8 @@ theorem.  The live operational theorem is separately scoped to the
 returned-fibre image in `GSLTILExactImage`; semantic-CwF initiality and a full
 command-language universal property remain open boundaries.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

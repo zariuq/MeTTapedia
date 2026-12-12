@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.FiniteProbability
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Mettapedia.InformationTheory.FiniteProbability
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Finite Bayesian conditioning
@@ -9,6 +11,8 @@ Positive evidence is required: an impossible observation does not define a
 posterior probability distribution. Likelihoods need not sum to one; they can
 also express successive observations or a change of prior.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

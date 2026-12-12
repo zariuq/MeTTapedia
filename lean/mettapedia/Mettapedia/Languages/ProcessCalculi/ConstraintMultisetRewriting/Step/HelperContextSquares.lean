@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsHelper
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CellsHelper
 
 /-!
 # Local squares of placed contextual-helper candidates
@@ -9,6 +11,8 @@ Rebasing the opposite-side candidate after a placed step agrees with the
 profile's residual, through the actual result transport. The canonical
 declaration swap supplies a closing operation with its proved cube law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

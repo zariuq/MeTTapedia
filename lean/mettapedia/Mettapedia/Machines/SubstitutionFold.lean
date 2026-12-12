@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Applying a substitution on an explicit stack
@@ -25,6 +27,8 @@ whose remaining children wait.
 A term nested to any depth, or a binding chain of any length, is therefore
 applied with its pending work on the heap: the C stack stays constant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -546,7 +550,7 @@ theorem chain_not_shallow
 /-! Stateful executable controls. The private memo is used by the second
 occurrence; the selected scope changes the first resolution. -/
 
-private def memoized : Subst Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) where
+def memoized : Subst Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) where
   step scope path state name :=
     match state.find? (fun row => row.1 == name) with
     | some row => .image row.2 state
@@ -560,12 +564,12 @@ private def memoized : Subst Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat 
   store state key value := (key, value) :: state
   hasVars _ := true
 
-private def memoStart : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
+def memoStart : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
   .descend true [] (.var 0) [] []
 
-private def memoValue : Term Nat Nat := .expr [.leaf 7, .leaf 7]
+def memoValue : Term Nat Nat := .expr [.leaf 7, .leaf 7]
 
-private def memoFinal : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
+def memoFinal : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
   .ascend memoValue [] [(0, memoValue), (1, .leaf 7)]
 
 theorem paid_memoized_traversal :
@@ -592,10 +596,10 @@ theorem another_scope_changes_the_completed_image :
           [(0, .expr [.leaf 8, .leaf 8]), (1, .leaf 8)], 9) := by
   rfl
 
-private def refusedStart : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
+def refusedStart : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
   .descend true [] (.expr [.var 1, .var 2]) [] []
 
-private def refusedFinal : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
+def refusedFinal : Config Nat Nat Nat Bool (List Nat) (List (Nat × Term Nat Nat)) :=
   .descend true [] (.var 2) [.expr true [] [.leaf 7] []] [(1, .leaf 7)]
 
 theorem refusal_retains_earlier_memo_writes_and_paid_work :
@@ -608,7 +612,7 @@ theorem refused_terminal_does_not_repeat_a_transition :
     Executable.grantWord memoized [0, 1, 7] (9, refusedFinal) = (9, refusedFinal) := by
   rfl
 
-private def endless : Subst Nat Nat Nat Unit Unit Nat where
+def endless : Subst Nat Nat Nat Unit Unit Nat where
   step _ _ state name := .bound name (.var name) () () (state + 1)
   store state _ _ := state
   hasVars _ := true

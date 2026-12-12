@@ -1,4 +1,30 @@
-import Mettapedia.Languages.MeTTa.HE.TypeRuleData
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeRuleData
+
+public meta import Mettapedia.Languages.MeTTa.HE.TypeRuleData
+import all Mettapedia.Languages.MeTTa.HE.TypeRuleData
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Inspectable local HE rules and their source guards
@@ -19,12 +45,14 @@ open Spec.Type Spec.Type.RulePresentation
 open TypedApplyEncoding (bindingsData index)
 
 deriving instance DecidableEq for ApplicabilityOutcome
+@[expose] section
 deriving instance DecidableEq for Judgment
+end
 
 variable {space : Space} {lookup : TypeLookupRel} {matching : Matching}
 variable {premises : List Judgment} {goal : Judgment}
 
-def ruleName : Rule space lookup matching premises goal → String
+@[expose] def ruleName : Rule space lookup matching premises goal → String
   | .annotationsNil .. => "annotations-nil"
   | .annotationsHit .. => "annotations-hit"
   | .annotationsSkip .. => "annotations-skip"
@@ -163,3 +191,5 @@ theorem duplicate_type_positions_distinct (bagOrder : Multiset Atom → List Ato
 #print axioms duplicate_type_positions_distinct
 
 end Mettapedia.Languages.MeTTa.HE.TypeRuleData
+
+end

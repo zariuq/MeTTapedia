@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreClassical
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ClassicalHypersetCollection
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassical
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ClassicalHypersetCollection
 
 /-!
 # Semantic Collection extensions of the two concrete classical models
@@ -14,6 +16,9 @@ outer collecting family is chosen before the arbitrary formula parameter.
 These are validations of the explicit extension calculus, not derivations
 of its axioms from the common core or from a native HOTG seed presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

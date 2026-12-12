@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialSplitReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialSplitReadout
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

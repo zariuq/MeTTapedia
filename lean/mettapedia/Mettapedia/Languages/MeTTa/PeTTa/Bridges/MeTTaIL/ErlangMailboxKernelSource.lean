@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxMachineExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxMachineExecution
 
 /-! Generated mailbox entry bodies as a shared program. The native generator
 renders these same bodies, and the execution proofs consume them directly.
 A resumed kernel retains the entire class machine, including pending work. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

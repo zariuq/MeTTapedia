@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.FiniteWeightedExtension
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteWeightedExtension
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Tactic.Ring
 
 /-!
 # Conditioning the rows of an edge kernel
@@ -14,6 +16,8 @@ For a binary child, the error from using the old rows has a pointwise
 variance formula. The sign is determined by the relative likelihoods of
 the two child states.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

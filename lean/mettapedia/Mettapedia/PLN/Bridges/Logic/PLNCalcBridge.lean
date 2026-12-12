@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Core.PLNProofCalculus
-import Foundation.Propositional.Tait.Calculus
+module
+
+public import Mettapedia.PLN.Core.PLNProofCalculus
+public import Foundation.Propositional.Tait.Calculus
 
 /-!
 # Bridge: PLN Proof Calculus ↔ Foundation's Tait Calculus
@@ -25,6 +27,8 @@ This shows that PLN proof calculus is a **conservative extension** of classical 
 - Connect to Foundation's FO Tait calculus
 - Prove cut elimination for PLN calculus
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.PLNCalcBridge
 

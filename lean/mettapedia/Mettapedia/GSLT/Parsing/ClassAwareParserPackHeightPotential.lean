@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+
+@[expose] public section
 
 /-!
 # Static height potentials for class-aware ParserPack plans
@@ -178,11 +182,8 @@ theorem HeightPotential.derivation_height_le
           (List.get_mem _ _)
         simp only [ParserPackDerivesAt.height]
         rw [← resultSortExact]
-        exact le_trans (Int.add_le_add_right bodyIH 1) (by
-          simpa [add_assoc] using
-            Int.add_le_add_left admitted
-              ((certificate.perCodepoint : Int) *
-                (stop - start : Nat)))
+        simp only [HeightPotential.structuralAdmissible] at admitted
+        exact le_trans (Int.add_le_add_right bodyIH 1) (by omega)
     | nil => simp [ParserPackItemsDeriveAt.height,
         HeightPotential.itemsDebt]
     | terminal matched rest restIH =>
@@ -196,7 +197,7 @@ theorem HeightPotential.derivation_height_le
         have widthEq := terminal_stop_eq_start_add_width matched
         simp only [ParserPackItemsDeriveAt.height,
           HeightPotential.itemsDebt]
-        rw [span_add startMiddle middleStop, mul_add]
+        rw [span_add startMiddle middleStop, Int.mul_add]
         have spanWidth : middle - itemStart = terminalWidth matcher := by
           omega
         rw [spanWidth]
@@ -210,7 +211,7 @@ theorem HeightPotential.derivation_height_le
             rest
         simp only [ParserPackItemsDeriveAt.height,
           HeightPotential.itemsDebt]
-        rw [span_add startMiddle middleStop, mul_add]
+        rw [span_add startMiddle middleStop, Int.mul_add]
         omega
   · intro input items start stop children derivation
     induction derivation using ParserPackItemsDeriveAt.rec
@@ -235,11 +236,8 @@ theorem HeightPotential.derivation_height_le
           (List.get_mem _ _)
         simp only [ParserPackDerivesAt.height]
         rw [← resultSortExact]
-        exact le_trans (Int.add_le_add_right bodyIH 1) (by
-          simpa [add_assoc] using
-            Int.add_le_add_left admitted
-              ((certificate.perCodepoint : Int) *
-                (stop - start : Nat)))
+        simp only [HeightPotential.structuralAdmissible] at admitted
+        exact le_trans (Int.add_le_add_right bodyIH 1) (by omega)
     | nil => simp [ParserPackItemsDeriveAt.height,
         HeightPotential.itemsDebt]
     | terminal matched rest restIH =>
@@ -253,7 +251,7 @@ theorem HeightPotential.derivation_height_le
         have widthEq := terminal_stop_eq_start_add_width matched
         simp only [ParserPackItemsDeriveAt.height,
           HeightPotential.itemsDebt]
-        rw [span_add startMiddle middleStop, mul_add]
+        rw [span_add startMiddle middleStop, Int.mul_add]
         have spanWidth : middle - itemStart = terminalWidth matcher := by
           omega
         rw [spanWidth]
@@ -267,7 +265,7 @@ theorem HeightPotential.derivation_height_le
             rest
         simp only [ParserPackItemsDeriveAt.height,
           HeightPotential.itemsDebt]
-        rw [span_add startMiddle middleStop, mul_add]
+        rw [span_add startMiddle middleStop, Int.mul_add]
         omega
 
 /-- Complete-derivation projection of the mutual height theorem. -/
@@ -324,7 +322,7 @@ theorem HeightPotential.rootHeightBound
 
 /-! ## Controls -/
 
-private def consumingLoopPlan : CompiledParserPackPlan := {
+def consumingLoopPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "HeightPotentialCanary"
     startSort := "Many"
@@ -348,7 +346,7 @@ private def consumingLoopPlan : CompiledParserPackPlan := {
         syntaxPattern := [] } }]
 }
 
-private def consumingLoopPotential : HeightPotential := {
+def consumingLoopPotential : HeightPotential := {
   perCodepoint := 6
   sortPotentials := [("Letter", -5), ("Many", 2)]
 }
@@ -359,7 +357,7 @@ theorem consuming_loop_is_admissible :
 
 /-- Negative control: the same recursive grammar fails when the lexical
 child receives no per-codepoint credit. -/
-private def noProgressPotential : HeightPotential := {
+def noProgressPotential : HeightPotential := {
   perCodepoint := 1
   sortPotentials := [("Letter", 0), ("Many", 2)]
 }
@@ -370,7 +368,7 @@ theorem insufficient_progress_is_rejected :
 
 /-- Negative control: a zero-width self-loop cannot obtain a finite affine
 height certificate merely by raising its sort potential. -/
-private def zeroWidthLoopPlan : CompiledParserPackPlan := {
+def zeroWidthLoopPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "ZeroWidthLoopCanary"
     startSort := "Loop"
@@ -384,7 +382,7 @@ private def zeroWidthLoopPlan : CompiledParserPackPlan := {
         syntaxPattern := [] } }]
 }
 
-private def zeroWidthLoopPotential : HeightPotential := {
+def zeroWidthLoopPotential : HeightPotential := {
   perCodepoint := 100
   sortPotentials := [("Loop", 1000000)]
 }
@@ -394,3 +392,5 @@ theorem zero_width_loop_is_rejected :
   decide
 
 end Mettapedia.GSLT.Parsing.ClassAwareParserPackHeightPotential
+
+end

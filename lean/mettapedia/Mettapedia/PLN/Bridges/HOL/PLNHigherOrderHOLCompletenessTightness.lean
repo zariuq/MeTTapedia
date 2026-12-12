@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
 
 /-!
 # Completeness-Tight Higher-Order HOL Credal Envelopes
@@ -15,6 +17,8 @@ one-variable bodies, consistency, parameter-freeness of the theory (and of the
 query where a countermodel is needed), and provability of the excluded-middle
 schema. `PLNHigherOrderHOLCompletenessControls` instantiates them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCompletenessTightness
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeStorage
-import Mettapedia.GSLT.LanguageDef.NativeExecutionOutputExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeStorage
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionOutputExternal
 
 /-!
 The physical observation destructor reads and frees its four pointer fields
@@ -7,6 +9,9 @@ in order, then frees the observation allocation. Each later field read uses
 the memory left by the earlier free. The length fields are not inspected.
 Concrete record layout and pointer realization remain ABI obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

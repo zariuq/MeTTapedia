@@ -1,5 +1,36 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTProtectedParameters
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTProtectedParameters
+
+import all Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTProtectedParameters
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+@[expose] public section
 
 /-!
 # The actual MM0 encoding is rigid in its declared ambient interface
@@ -142,3 +173,5 @@ theorem fixedness_does_not_supply_sorting (signature : TermSignature) :
 end Controls
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintParameters
+
+end

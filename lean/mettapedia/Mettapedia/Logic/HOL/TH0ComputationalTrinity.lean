@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.TH0NamedElaborationBridge
-import Mettapedia.Logic.HOL.HigherOrderAlgorithmProfiles
-import Mettapedia.Logic.OpenEndedReasoningEnvelope
-import Mettapedia.GSLT.LanguageDef.ExactCheckerRefinementComposition
+module
+
+public import Mettapedia.TypeTheory.TH0NamedElaborationBridge
+public import Mettapedia.Logic.HOL.HigherOrderAlgorithmProfiles
+public import Mettapedia.Logic.OpenEndedReasoningEnvelope
+public import Mettapedia.GSLT.LanguageDef.ExactCheckerRefinementComposition
 
 /-!
 # The computational trinity for the portable TH0 boundary
@@ -27,6 +29,9 @@ file has been generated.  The external build must establish that its
 StructuredC and C carriers inhabit the two exact refinements.  In particular,
 agreement only on canonical compiler output is insufficient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

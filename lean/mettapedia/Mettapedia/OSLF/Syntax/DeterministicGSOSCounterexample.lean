@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFiniteActions
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFiniteActions
 
 /-!
 # An infinite-action natural law without any finite-premise presentation
@@ -9,6 +11,8 @@ carrier. No collection of finite-premise rules presents it: any rule
 firing on the all-disabled input misses some action, which can be enabled
 without changing its premises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

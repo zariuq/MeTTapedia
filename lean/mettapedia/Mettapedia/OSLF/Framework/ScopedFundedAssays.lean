@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ParallelScopeDecision
-import Mettapedia.GSLT.Causality.FundedAssayCompletion
+module
+
+public import Mettapedia.OSLF.Syntax.ParallelScopeDecision
+public import Mettapedia.GSLT.Causality.FundedAssayCompletion
 
 /-!
 # Funded assays for actual quotient scope membership
@@ -13,6 +15,8 @@ execution earns the complete verdict readout and its actual occurrence count.
 The testing price is a supplied schedule. The separate classifier-query
 account does not by itself price the two raw scope predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

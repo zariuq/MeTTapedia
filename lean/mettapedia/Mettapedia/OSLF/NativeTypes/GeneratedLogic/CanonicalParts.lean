@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
 
 /-!
 # Splits at the front door, for languages with canonical forms
@@ -22,6 +24,9 @@ must also hold the parts of its collections. This works through one more contrac
 - **Equation-free languages** list the cuts of a collection (`identityParts`): with no equations, the splits of
   `{a₁, …, aₙ}` are its ways of being written `left ++ right`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

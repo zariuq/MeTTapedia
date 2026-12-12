@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ReplayCoreDefined
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCoreHOL
+module
+
+public import Mettapedia.Logic.HOL.ReplayCoreDefined
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCoreHOL
 
 /-!
 # Defined acceptance and derivability: the standard model
@@ -40,6 +42,8 @@ no axiom:
 **Controls.**  `standard_and_junk_controls` puts the standard model beside
 the free junk model and the old theory's model without least derivability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

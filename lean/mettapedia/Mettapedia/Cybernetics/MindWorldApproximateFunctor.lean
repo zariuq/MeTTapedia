@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.TypedValueGeometry
-import Mathlib.CategoryTheory.Functor.Basic
+module
+
+public import Mettapedia.GSLT.Dynamics.TypedValueGeometry
+public import Mathlib.CategoryTheory.Functor.Basic
 
 /-!
 # Goal- and cost-sensitive mind--world correspondences
@@ -21,6 +23,9 @@ forbids exactness and forces a positive budget.  These controls prevent an
 arbitrary learned mapping from being called compositional merely because its
 source and target types line up.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

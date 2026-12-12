@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeReplay
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeReplay
 
 /-! A finite application recipe selects all the actual reads and exact
 type records of one source application. The surrounding scan need not
 compute a complete list of the other applications of the same arrow. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +29,7 @@ inductive Choice where
 
 variable {rel : TypeLookupRel} (reader : Lookup rel) (p : Policy) (depth allowance : Nat)
 
-private def inferred (space : Space) (expression subject formal : Atom) (position : Nat)
+def inferred (space : Space) (expression subject formal : Atom) (position : Nat)
     (before : Frame) (family : Nat) (records : List (Option Bindings)) :
     Option { batch : Batch // queriedArgument space rel p expression subject formal position before batch.1 batch.2 } := do
   let families := reader.query before.bindings subject formal

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PrefixPortfolio
-import Mettapedia.Computability.StackMachinePortTime
+module
+
+public import Mettapedia.Machines.PrefixPortfolio
+public import Mettapedia.Computability.StackMachinePortTime
 
 /-!
 # Retained workers for actual finite stack machines
@@ -13,6 +15,9 @@ uses the actual source-machine time directly.
 Input construction and interpreting the returned physical word remain
 separate operations; this interface assigns them no hidden unit cost.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

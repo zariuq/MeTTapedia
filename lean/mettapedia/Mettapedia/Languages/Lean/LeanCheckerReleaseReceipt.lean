@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Lean.LeanCheckerAuthorityFlower
+module
+
+public import Mettapedia.Languages.Lean.LeanCheckerAuthorityFlower
+
+@[expose] public section
 
 /-!
 # Release-bound intake for Lean-family checking services
@@ -491,3 +495,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Lean.LeanCheckerReleaseReceipt
+
+end

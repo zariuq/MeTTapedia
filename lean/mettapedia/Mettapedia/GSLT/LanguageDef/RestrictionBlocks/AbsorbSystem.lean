@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GroupsLinked
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
-import Mathlib.Data.List.InsertIdx
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GroupsLinked
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
+public import Mathlib.Data.List.InsertIdx
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Absorption is removing copy groups
@@ -16,6 +18,9 @@ none exactly when there is none (`absorbOnce_none`), so absorption in rounds rem
 (`absorbRounds_absorbs`). The copy test reads a group's components in any order, given a canonical form that does
 not tell orders of a block's components apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

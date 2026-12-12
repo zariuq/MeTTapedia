@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
-import Mathlib.SetTheory.Ordinal.Family
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+public import Mathlib.SetTheory.Ordinal.Family
 
 /-!
 # The internal tower: closed sets inside one level of `ZFSet`
@@ -60,6 +62,8 @@ The two notions of closure agree (`closedRel_iff_closed`), and with an enclosure
 extracted from `CofinalInaccessibles` the two towers coincide (`relStage_enclosuresOf`); that
 extraction is the only remaining use of choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

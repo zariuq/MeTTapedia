@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
-import Mettapedia.Logic.HOL.TermInterpretationLaws
+module
+
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
+public import Mettapedia.Logic.HOL.TermInterpretationLaws
 
 /-!
 # Native substitution for HOL schemas with variable parameters
@@ -12,6 +14,9 @@ commutes with every syntax constructor, including beneath binders.
 Actual replacement images may contain arbitrary symbols and may mention the
 substitution's own keys. No disjointness or injectivity condition is imposed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

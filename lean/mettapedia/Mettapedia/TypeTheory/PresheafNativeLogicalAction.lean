@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.NativeLocalTheoryPseudofunctor
-import Mettapedia.TypeTheory.NativeLocalDisplayComparisons
-import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafSumTransformationCoherence
-import Mettapedia.TypeTheory.PresheafClosedComprehension
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTheoryPseudofunctor
+public import Mettapedia.TypeTheory.NativeLocalDisplayComparisons
+public import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafSumTransformationCoherence
+public import Mettapedia.TypeTheory.PresheafClosedComprehension
 
 /-!
 # Logical comparisons of the native presheaf action
@@ -16,6 +18,9 @@ with inverses exactly when the stated future-argument condition supplies
 them. Contextual truth values use their sieve comparison, which is lax for a
 general theory transformation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

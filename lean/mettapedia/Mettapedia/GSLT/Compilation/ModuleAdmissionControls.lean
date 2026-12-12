@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.ModuleAdmission
-import Mettapedia.GSLT.Compilation.ModuleProgramControls
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleAdmission
+public import Mettapedia.GSLT.Compilation.ModuleProgramControls
 
 /-! # Public admission at the ordinary and indexed module entries -/
+
+@[expose] public section
+
 set_option maxHeartbeats 5000000
 set_option maxRecDepth 8192
 set_option cbv.maxSteps 2000000
@@ -67,7 +72,7 @@ open scoped ModuleSource.Commands
 #module_file "../../../../../metta/gslt/module/IndexedNatVec.module"
 end
 
-private def node (name : String) (xs : List ModuleSource.InductiveSyntax.Term := []) :
+def node (name : String) (xs : List ModuleSource.InductiveSyntax.Term := []) :
     ModuleSource.InductiveSyntax.Term := xs.foldl .app (.name name)
 
 /-- A one-element vector is accepted at length one and rejected at zero.

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSearch
-import Mettapedia.Machines.TIsa.Derivation.SnapshotMachine
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSearch
+public import Mettapedia.Machines.TIsa.Derivation.SnapshotMachine
 
 /-!
 # The symbolic one-firing instance of the snapshot machine
@@ -10,6 +12,9 @@ For one firing the geometric search is complete at the entry world:
 quiescence means there is no admitted source firing, not that a
 particular opening or allocation failed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

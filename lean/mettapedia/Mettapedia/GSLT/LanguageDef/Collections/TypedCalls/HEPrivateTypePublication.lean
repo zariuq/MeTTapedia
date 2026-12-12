@@ -1,5 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
 
 /-!
 # Publishing an isolated private type assignment
@@ -17,6 +18,8 @@ This module proves a boundary operation, not that evaluation commutes with
 unrestricted materialization.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
@@ -26,8 +29,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Eval Spec.Eval.Completed Spec.Type.Presentation Spec.Type.RuntimeRefinement
 open Spec.Type.Presentation.BindingTheory Spec.Bindings.ScopeObservation
 open HEFreshSyntaxBinding
-open private lookup_eq_some_of_mem_of_nodup
-  from Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory
+open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Theory (lookup_eq_some_of_mem_of_nodup)
 
 /-- Complete source freshness excludes the name from both stored keys and
 the complete annotated values of the certified caller environment. -/

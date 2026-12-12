@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTriangle
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTriangle
 
 /-!
 # Actual dependent member types of the structured execution interpretation
@@ -16,6 +18,9 @@ formed source types and their complete sections, rather than only support.
 Internal set values, external type codes and observed recipe provenance
 remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

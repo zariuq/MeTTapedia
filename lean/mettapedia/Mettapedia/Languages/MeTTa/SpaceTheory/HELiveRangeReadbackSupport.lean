@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReportSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReportSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
 
 /-!
 # Names used by a reached range readback
@@ -10,6 +12,8 @@ Checked delivery and overflow additionally use the already allocated
 check binder; neither needs a new name from a type query.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
@@ -19,7 +23,7 @@ open HERawFunctionFrames (Chain fill)
 open RawBindingReconciliation (termSupport frameSupport)
 open RawBindingScopeExit (Frame)
 open Spec.Eval.Entry (Value)
-open private mem_shared_return from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation (mem_shared_return)
 
 private theorem fill_support (binder : String) (value template : Value) {live : List String}
     (input : termSupport value ⊆ live) (saved : termSupport template ⊆ live) :

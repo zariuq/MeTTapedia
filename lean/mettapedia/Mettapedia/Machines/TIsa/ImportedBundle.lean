@@ -1,6 +1,32 @@
-import Mettapedia.Machines.TIsa.BundleJsonImport
-import Mettapedia.Machines.TIsa.ImportedTheory
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Machines.TIsa.BundleJsonImport
+public import Mettapedia.Machines.TIsa.ImportedTheory
+public import Mettapedia.Tools.KernelReflexivity
+
+public meta import Mettapedia.Machines.TIsa.BundleJsonImport
+import all Mettapedia.Machines.TIsa.ProgramCapture
+import all Mettapedia.Machines.TIsa.SourceSyntax
+import all Mettapedia.Machines.TIsa.ImportedTheory
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Extra
+import all Init.Data.Repr
+import all Init.Data.Int.Repr
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.ByteArray.Basic
+
+@[expose] public section
 
 /-!
 # Kernel checks of the current t-ISA source/image boundary
@@ -56,7 +82,7 @@ theorem all_cost_fields_exact (program : ProgramCapture.Program) (member : progr
       program.source.body.boundFits = program.maximumFits :=
   program.cost_exact (List.all_eq_true.mp all_source_fields_checked program member)
 
-private def wrongCondition (values : List ProgramCapture.Program) : Bool :=
+def wrongCondition (values : List ProgramCapture.Program) : Bool :=
   match values with
   | [] => true
   | program :: _ => match program.source.body with
@@ -67,7 +93,7 @@ private def wrongCondition (values : List ProgramCapture.Program) : Bool :=
 
 theorem changed_condition_rejected : wrongCondition programs = false := by kernel_reflexivity
 
-private def wrongRegion (values : List ProgramCapture.Program) : Bool :=
+def wrongRegion (values : List ProgramCapture.Program) : Bool :=
   match values with
   | [] => true
   | program :: _ => match program.regions with
@@ -78,7 +104,7 @@ private def wrongRegion (values : List ProgramCapture.Program) : Bool :=
 
 theorem changed_region_rejected : wrongRegion programs = false := by kernel_reflexivity
 
-private def wrongCost (values : List ProgramCapture.Program) : Bool :=
+def wrongCost (values : List ProgramCapture.Program) : Bool :=
   match values with
   | [] => true
   | program :: _ => ({ program with maximumReceipt := program.maximumReceipt + 1 } :
@@ -86,7 +112,7 @@ private def wrongCost (values : List ProgramCapture.Program) : Bool :=
 
 theorem changed_cost_rejected : wrongCost programs = false := by kernel_reflexivity
 
-private def wrongPath (values : List ProgramCapture.Program) : Bool :=
+def wrongPath (values : List ProgramCapture.Program) : Bool :=
   match values with
   | [] => true
   | program :: _ => match program.spans with
@@ -97,7 +123,7 @@ private def wrongPath (values : List ProgramCapture.Program) : Bool :=
 
 theorem changed_path_rejected : wrongPath programs = false := by kernel_reflexivity
 
-private def wrongWrapper (values : List ProgramCapture.Program) : Bool :=
+def wrongWrapper (values : List ProgramCapture.Program) : Bool :=
   match values with
   | [] => true
   | program :: _ =>
@@ -122,3 +148,5 @@ theorem changed_allowance_register_rejected : captured.boundary.checkAllowance "
 #print axioms changed_allowance_register_rejected
 
 end Mettapedia.Machines.TIsa.ImportedBundle
+
+end

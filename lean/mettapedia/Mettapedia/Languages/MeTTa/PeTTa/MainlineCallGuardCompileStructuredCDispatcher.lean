@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFragments
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFragments
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Ordered StructuredC dispatcher for the cold call-guard compiler
@@ -14,6 +17,9 @@ same order.  Structural state inspection is exposed as narrow phase, shape,
 literal, and projection calls.  Branching remains visible StructuredC syntax;
 no external call selects a source row or a semantic result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

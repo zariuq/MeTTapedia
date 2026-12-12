@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference
-import Mettapedia.Languages.HOLLight.RegisteredReplayModels
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLGraphInference
+public import Mettapedia.Languages.HOLLight.RegisteredReplayModels
 
 /-! A chronological stream for a many-sorted binding and proof graph.
 A port is addressed within its sort. Binder and proof occurrences retain
 their allocation identities. Search alternatives belong to the carrier and
 can point in either direction. A declaration advances the signature frontier
 only after the receiving HOL kernel has admitted it. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLBindingMetagraph
 
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

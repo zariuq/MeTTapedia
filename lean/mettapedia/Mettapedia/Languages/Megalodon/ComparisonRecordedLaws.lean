@@ -1,4 +1,11 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecordedRows
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecordedEvents
+import all Mettapedia.Languages.Megalodon.ComparisonRecordedMeaning
+import all Init.Data.ToString.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-! # The law named by each physical contraction
 

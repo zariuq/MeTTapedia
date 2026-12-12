@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.VariableArgumentInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.VariableArgumentInstantiation
 
 /-!
 # Bound-prefix projection of contextual arguments
@@ -8,6 +10,8 @@ context. The partial inverse is derived from `splitVar`, not from a capture
 depth. Recovery below is deliberately restricted to bound-variable arguments;
 rejecting an ordinary argument is not a claim of general unsolvability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

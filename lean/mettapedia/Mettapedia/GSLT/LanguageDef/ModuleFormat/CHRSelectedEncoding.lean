@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleSelection
 
 /-! Source occurrence selections encode to the actual instantiated query
 schemas. The law uses the retained head readout and literal pools; it does
 not select a new set of equal constraints when constructing the output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

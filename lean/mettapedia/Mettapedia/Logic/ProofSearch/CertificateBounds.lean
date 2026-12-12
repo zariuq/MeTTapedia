@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mathlib.Computability.Primrec.List
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mathlib.Computability.Primrec.List
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Finite certificate search and the obstruction to computable length bounds
@@ -17,6 +19,8 @@ The encoding corollary uses the existing fail-closed `Checker.PartialCodec` and
 length. Merely having a computably encodable abstract certificate type does not
 make a bounded abstract size a finite, effectively searchable space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

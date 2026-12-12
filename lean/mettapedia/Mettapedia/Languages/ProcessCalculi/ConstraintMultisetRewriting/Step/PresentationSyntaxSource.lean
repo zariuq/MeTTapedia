@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloadInterpretation
-import Mettapedia.GSLT.Parsing.LanguageDefScalarStructural
-import Mettapedia.GSLT.Parsing.LanguageDefScalarUnicode
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloadInterpretation
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarStructural
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarUnicode
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
 
 /-! # Authored transform syntax from scalar input to interpreted data
 
@@ -13,6 +15,9 @@ source tree decodes to the actual transform carrier of its declared sort.
 Canonical printing supplies such a source tree at arbitrary finite depth.
 Uniqueness of all parses of that text is a further obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

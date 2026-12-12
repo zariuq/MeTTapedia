@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.SubstitutionSignature
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SubstitutionSignature
+
+@[expose] public section
 
 /-!
 # Bound-variable substitution controls
@@ -18,10 +22,10 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => substitutionProgram
 local notation "H" => computationalHost
 
-private def s : Spec.SymId := .fresh 13
-private def t : Spec.SymId := .fresh 14
-private def positions : SignatureTable := [(s, ⟨.constant, [1, 0]⟩)]
-private def imageBinder : SignatureTable := [(t, ⟨.constant, [1]⟩)]
+def s : Spec.SymId := .fresh 13
+def t : Spec.SymId := .fresh 14
+def positions : SignatureTable := [(s, ⟨.constant, [1, 0]⟩)]
+def imageBinder : SignatureTable := [(t, ⟨.constant, [1]⟩)]
 
 theorem last_argument_replaces_lowest_variable :
     Applies P H "vibe:subst" [encodeTable [], natural 2, .list (encodeTerms [.bvar 16, .bvar 17]),
@@ -177,3 +181,5 @@ theorem malformed_list_lookup_faults :
     apply P H 3 "vibe:get-default" [.sym "wrong", natural 0, .sym "default"] = .failure := rfl
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSubstitution.Controls
+
+end

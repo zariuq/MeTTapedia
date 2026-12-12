@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphEvidenceTransport
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphEvidenceTransport
 
 /-!
 # Coherent restriction of full contextual matching evidence
@@ -10,6 +12,8 @@ coiterated restriction, giving the same laws for that operation itself.
 These are equalities of retained strategies after their endpoint
 transports, not an identification of graph matching with native Id.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizers

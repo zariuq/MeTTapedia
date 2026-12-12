@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.ReferenceAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.ReferenceAgreement
 
 /-!
 # The λ-calculus driver, read at the front door
@@ -21,6 +23,9 @@ structure of the authored λ language restricted to the selected rules:
 The parts of an abstraction are open terms, not closed ones, so the encoding renders by a step morphism and not by a
 bounded morphism: the reading is by steps (`reading`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

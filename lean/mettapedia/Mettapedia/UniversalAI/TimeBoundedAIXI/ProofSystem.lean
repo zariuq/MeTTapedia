@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
-import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
+module
+
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.CodingBits
 
 /-!
 # Chapter 7: Proof-system-style checkers (non-oracle interface)
@@ -15,6 +17,8 @@ model a *syntactic* proof system:
 This module packages that interface and turns it into a `CompleteProofCheckerFamily` compatible with
 the rest of the Chapter 7 development.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI
 

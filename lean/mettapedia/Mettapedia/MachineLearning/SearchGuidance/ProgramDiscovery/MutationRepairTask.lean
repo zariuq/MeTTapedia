@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.Adjudications33
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Adjudications33
 
 /-!
 # Definition-guided OEIS repair tasks
@@ -8,6 +10,8 @@ kernel-checked counterexample against a pinned OEIS specification, and ends at
 a frozen candidate with an extensional correctness proof.  The specification
 also serves as an executable source of arbitrarily many reference terms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.OEISDefinitionRepair
 

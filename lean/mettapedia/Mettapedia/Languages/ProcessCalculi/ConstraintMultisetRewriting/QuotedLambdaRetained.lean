@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.QuotedLambdaExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.QuotedLambdaExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaExecution
 
 /-!
 # Retained states for mixed quoted and active lambda programs
@@ -13,6 +15,8 @@ mixed-language comparison, through an explicit restriction of each actual
 selected equation problem. No intermediate state is replaced by a freshly
 encoded source reduct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

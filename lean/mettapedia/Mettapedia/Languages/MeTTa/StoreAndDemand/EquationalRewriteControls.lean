@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.StoreAndDemand.EquationalRewritePublication
-import Mettapedia.Languages.MeTTa.StoreAndDemand.EquationalMatchRewrite
-import Mettapedia.GSLT.Equations.RecipeMatching
+module
+
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.EquationalRewritePublication
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.EquationalMatchRewrite
+public import Mettapedia.GSLT.Equations.RecipeMatching
+import all Mathlib.Data.List.Defs
 
 /-! # A compound equality with two legitimate bindings
 
@@ -11,6 +14,9 @@ type yields two different raw answers. Replacing it with a type-free note
 converges. Repeated witnesses and repeated stored occurrences are tested
 against the actual ordered publication adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,22 +30,22 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting (EquationSt
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.OrderedStore (publish)
 open MatchRewritePublication EquationalRewritePublication
 
-private inductive Head where
+inductive Head where
   | alias | float | integer | zero | one | range
   deriving DecidableEq
 
-private def sig : Signature where
+def sig : Signature where
   Operation := Head
   arity
     | .range => 3
     | _ => 0
 
-private abbrev Id := Fin 5
+abbrev Id := Fin 5
 
-private def arguments (t : Id) : Fin 3 → Id :=
+def arguments (t : Id) : Fin 3 → Id :=
   fun i => if i.val = 0 then t else if i.val = 1 then 3 else 4
 
-private def recipes (addInteger : Bool) : Catalogue sig Id where
+def recipes (addInteger : Bool) : Catalogue sig Id where
   rows
     | .range => (0, arguments 1) :: (if addInteger then [(0, arguments 2)] else [])
     | .alias => [(0, Fin.elim0)]
@@ -48,14 +54,14 @@ private def recipes (addInteger : Bool) : Catalogue sig Id where
     | .zero => [(3, Fin.elim0)]
     | .one => [(4, Fin.elim0)]
 
-private def pattern : Term sig := .op .range (fun i =>
+def pattern : Term sig := .op .range (fun i =>
   if i.val = 0 then .var 0 else if i.val = 1 then .op .zero Fin.elim0 else .op .one Fin.elim0)
 
-private def storedTerm : Term sig := .op .alias Fin.elim0
-private def floatType : Term sig := .op .float Fin.elim0
-private def integerType : Term sig := .op .integer Fin.elim0
+def storedTerm : Term sig := .op .alias Fin.elim0
+def floatType : Term sig := .op .float Fin.elim0
+def integerType : Term sig := .op .integer Fin.elim0
 
-private def equations : EquationSystem sig := ⟨[
+def equations : EquationSystem sig := ⟨[
   (storedTerm, pattern.subst (fun _ => floatType)),
   (storedTerm, pattern.subst (fun _ => integerType))]⟩
 
@@ -70,7 +76,7 @@ theorem both_bindings_are_equational :
   · change (storedTerm, pattern.subst (fun _ => integerType)) ∈ equations.equations
     simp [equations]
 
-private def bindings (addInteger : Bool) : List Id :=
+def bindings (addInteger : Bool) : List Id :=
   (List.finRange 5).filter fun t => decide ((0 : Id) ∈ (recipes addInteger).roots (fun _ => t) pattern)
 
 theorem bindings_iff (addInteger : Bool) (t : Id) :
@@ -80,14 +86,14 @@ theorem bindings_iff (addInteger : Bool) (t : Id) :
 theorem bindings_before_and_after :
     bindings false = [1] ∧ bindings true = [1, 2] := by decide +kernel
 
-private def stored : Atom := .symbol "UnitRange"
-private def note : Atom := .symbol "IntervalAdmitted"
-private def typed (t : Id) : Atom :=
+def stored : Atom := .symbol "UnitRange"
+def note : Atom := .symbol "IntervalAdmitted"
+def typed (t : Id) : Atom :=
   .expression [.symbol "Admitted", if t = 1 then .symbol "Float" else .symbol "Integer"]
 
-private def label (o : Nat) : Atom := if o < 2 then stored else note
+def label (o : Nat) : Atom := if o < 2 then stored else note
 
-private def replace (addInteger exposeType : Bool) : Replacement := fun _ row =>
+def replace (addInteger exposeType : Bool) : Replacement := fun _ row =>
   if row = stored then some ((bindings addInteger).map fun t => if exposeType then typed t else note)
   else some []
 
@@ -126,7 +132,7 @@ theorem consensus_is_one_ordered_publication :
     (by simp) (by simp) (by simp) (by decide +kernel) (by rfl) consistent
   exact ⟨admitted, ordered, output, count⟩
 
-private def integerOnly (addInteger : Bool) : Replacement := fun _ row =>
+def integerOnly (addInteger : Bool) : Replacement := fun _ row =>
   if row = stored ∧ (2 : Id) ∈ bindings addInteger then some [note] else some []
 
 /-- A new equation can reach a previously missed row without any data
@@ -140,10 +146,10 @@ theorem an_incomplete_fibre_is_not_a_miss :
     prepare label (coalesce (fun _ _ => none)) 0 [0] = .error .incomplete := by
   simp [prepare, coalesce]
 
-private def warm : Atom := .symbol "Warm"
-private def cold : Atom := .symbol "Cold"
+def warm : Atom := .symbol "Warm"
+def cold : Atom := .symbol "Cold"
 
-private def aliasPresentation (a : Atom) : Atom := if a = cold then warm else a
+def aliasPresentation (a : Atom) : Atom := if a = cold then warm else a
 
 /-- Reading both proposed outputs through an alias view can make them
 agree for printing. Raw storage still distinguishes them, for example

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntax
-import Mettapedia.TypeTheory.ContextualModelTelescopes
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntax
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Independent dependent models for external syntax
@@ -11,6 +13,9 @@ soundness theorem, a source evaluator, or a declaration-formation assumption.
 Agreement with authored declaration headers is a separate interpretation
 obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

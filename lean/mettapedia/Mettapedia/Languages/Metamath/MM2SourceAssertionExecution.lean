@@ -1,4 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2SourceAssertionPublication
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionPublication
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionPublication
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+
+@[expose] public section
 
 /-!
 # Native source assertion execution inventory
@@ -68,6 +76,12 @@ theorem nativeAssertionTransactionRules_extract_exact :
 def nativeAssertionVerifierRules : List Atom :=
   nativeAssertionTransactionRules
 
+/-- No native assertion-verifier rule contains a variable-headed expression. -/
+theorem nativeAssertionVerifierRules_fixedExpressionHeads :
+    nativeAssertionVerifierRules.all
+      ProcessCalculi.MORK.Conformance.Computable.fixedExpressionHeads = true := by
+  decide +kernel
+
 def nativeAssertionVerifierDirectives : List SourceExecFact :=
   nativeAssertionTransactionDirectives
 
@@ -88,6 +102,18 @@ def nativeAssertionVerifierStaticRows : List Atom :=
           [membershipReloadRuleCaptureRow,
            assertionPublicationReloadRuleCaptureRow,
            assertionPublicationSourceReloadCaptureRow]
+
+/-- No native assertion-verifier static row is a normal body cursor. -/
+theorem nativeAssertionVerifierStaticRows_no_normal_body_carrier :
+    nativeAssertionVerifierStaticRows.all
+      (fun a => !MM2SourceEventTransformation.isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No native assertion-verifier static row contains a variable-headed expression. -/
+theorem nativeAssertionVerifierStaticRows_fixedExpressionHeads :
+    nativeAssertionVerifierStaticRows.all
+      ProcessCalculi.MORK.Conformance.Computable.fixedExpressionHeads = true := by
+  decide +kernel
 
 /-! ## Source-derived `$a` publication plans -/
 
@@ -154,52 +180,52 @@ theorem mem_nativeAssertionPublicationRows
 
 /-! ## Positive and negative classification controls -/
 
-private def fixtureSpan :
+protected def fixtureSpan :
     Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan :=
   { fileId := "native-assertion.mm", start := 0, stop := 1 }
 
-private def fixtureName (name : String) :
+protected def fixtureName (name : String) :
     LocatedName :=
-  { span := fixtureSpan, name }
+  { span := MM2SourceAssertionExecution.fixtureSpan, name }
 
-private def fixtureAssertion : SourceAssertion :=
+protected def fixtureAssertion : SourceAssertion :=
   { label := "ax"
     formula := { typecode := "wff", body := [] }
     frame := { distinctVariables := [], hypothesisLabels := [] }
     hypotheses := [] }
 
-private def axiomCandidate : SourceAssertionCandidate :=
+protected def axiomCandidate : SourceAssertionCandidate :=
   { position := 0
     nextPosition := 1
-    statement := .axiomatic fixtureSpan (fixtureName "ax")
-      (fixtureName "wff") [] fixtureSpan
+    statement := .axiomatic MM2SourceAssertionExecution.fixtureSpan (MM2SourceAssertionExecution.fixtureName "ax")
+      (MM2SourceAssertionExecution.fixtureName "wff") [] MM2SourceAssertionExecution.fixtureSpan
     assertionPosition := 0
     nextAssertionPosition := 1
     gate := .immediate
     mandatoryVariables := []
-    assertion := fixtureAssertion }
+    assertion := MM2SourceAssertionExecution.fixtureAssertion }
 
-private def theoremCandidate : SourceAssertionCandidate :=
-  { axiomCandidate with
-    statement := .provable fixtureSpan (fixtureName "th")
-      (fixtureName "wff") [] (.normal []) fixtureSpan fixtureSpan
+protected def theoremCandidate : SourceAssertionCandidate :=
+  { MM2SourceAssertionExecution.axiomCandidate with
+    statement := .provable MM2SourceAssertionExecution.fixtureSpan (MM2SourceAssertionExecution.fixtureName "th")
+      (MM2SourceAssertionExecution.fixtureName "wff") [] (.normal []) MM2SourceAssertionExecution.fixtureSpan MM2SourceAssertionExecution.fixtureSpan
     gate := .afterProof }
 
 theorem axiomCandidate_is_native :
-    isNativeAxiomCandidate axiomCandidate = true := by
+    isNativeAxiomCandidate MM2SourceAssertionExecution.axiomCandidate = true := by
   rfl
 
 theorem theoremCandidate_is_not_native :
-    isNativeAxiomCandidate theoremCandidate = false := by
+    isNativeAxiomCandidate MM2SourceAssertionExecution.theoremCandidate = false := by
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
 theorem mixedCandidates_emit_only_axiom_plan :
     nativeAssertionPublicationRows (.symbol "source")
-        [axiomCandidate, theoremCandidate] =
-      assertionPublicationPlanRows (.symbol "source") axiomCandidate := by
+        [MM2SourceAssertionExecution.axiomCandidate, MM2SourceAssertionExecution.theoremCandidate] =
+      assertionPublicationPlanRows (.symbol "source") MM2SourceAssertionExecution.axiomCandidate := by
   simp [nativeAssertionPublicationRows, nativeAxiomCandidates,
-    axiomCandidate, theoremCandidate, isNativeAxiomCandidate]
+    MM2SourceAssertionExecution.axiomCandidate, MM2SourceAssertionExecution.theoremCandidate, isNativeAxiomCandidate]
 
 #print axioms nativeAssertionTransactionRules_extract_exact
 #print axioms nativeAssertionVerifierRules_extract_exact

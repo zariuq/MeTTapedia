@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EntropyTurnover
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.EntropyTurnover
 
 /-!
 # Trained nonlinear entropy turnover
@@ -17,6 +19,8 @@ Second, the entropy conclusion is robust to an explicit open neighborhood of
 the trained probability.  The final section lifts the settling dynamics to
 coordinatewise vector states and gives positive and negative vector fixtures.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

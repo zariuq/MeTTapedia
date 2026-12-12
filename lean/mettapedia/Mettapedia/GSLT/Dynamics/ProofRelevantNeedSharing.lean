@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
 
 /-!
 # Sharing scopes for proof-relevant need
@@ -19,6 +21,8 @@ The theorem concerns the compilation component of cost.  A separating
 example records the classical full-laziness boundary: longer retention can
 make total cost larger even when compilation count falls.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 

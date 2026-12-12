@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpace
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredWeightSpace
 
 /-!
 # Boundary-aware arbitrary-depth neural-functional attention
@@ -15,6 +17,8 @@ continues to range over the complete network at every depth.
 This construction contains no padded neurons or weights.  Every row and
 column in every local head belongs to an actual adjacent layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

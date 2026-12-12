@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
 
 /-! Constructor and fixed-vector instances have ordinary relational matches.
 Repeated metavariables constrain one substitution, including inside tuples. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

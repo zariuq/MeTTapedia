@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.WeightedMuScheduler
+module
+
+public import Mettapedia.GSLT.Core.WeightedMuScheduler
 
 /-!
 # Value grading is irreducible to crisp guards
@@ -107,6 +109,9 @@ semiring annihilation gates the zero grade (`zero_grade_never_fires`),
 while a nonzero grade does not establish firing because affordability lives
 outside the value algebra (`nonzero_grade_does_not_establish_firing`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core
 

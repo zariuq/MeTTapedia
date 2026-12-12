@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingViewOfUnknown
-import Mathlib.Data.Set.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingViewOfUnknown
+public import Mathlib.Data.Set.Basic
 
 /-!
 # What a list pattern against an unknown means, and which readings of it are lawful
@@ -59,6 +61,8 @@ times is a separate question (`Machines/OperatorChoice/ConstraintObservationCont
 Negative examples of the meaning itself: a symbol and the empty list have no view
 (`view_of_a_symbol_has_no_solution`, `view_of_the_empty_list_has_no_solution`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Validity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.StuckRel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Validity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.StuckRel
 
 /-!
 # Laws of denotations
@@ -9,6 +11,8 @@ cumulative, so the denotation is unique; it is a partial equivalence, closed
 under weak-head expansion on either side, and it follows world morphisms. A
 denotation of a type former is given by the clause of that former.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

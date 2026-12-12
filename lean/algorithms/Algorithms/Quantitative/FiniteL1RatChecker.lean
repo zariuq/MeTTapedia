@@ -4,6 +4,9 @@
 Pure executable checker kernel for finite quantitative obligations.
 No Mathlib imports.
 -/
+module
+
+@[expose] public section
 
 namespace Algorithms.Quantitative
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Strong
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.TellLaw
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Strong
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.TellLaw
 
 /-!
 # Reading a row is taking it and making it again
@@ -30,6 +32,8 @@ Where the hypotheses come from:
   firing and a make in a later one pass through a state without the row, which a count or an absence
   of another firing can read; that comparison is not made here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -107,12 +111,12 @@ variable (r : Rule Tm) (p : Tm r.locals)
 /-- The read firing: takes `tl`, reads `o`, makes `ml`. -/
 def readFiring {a : Obj} (ext : E.Ext a) (ι : Hom r.locals (E.target ext)) (tl ml : List O) (o : O)
     (seen : List (Finset O)) : Firing O E ({withRead r p} : Program Tm) a :=
-  ⟨withRead r p, Set.mem_singleton _, ext, ι, ⟨tl, [o], ml⟩, seen⟩
+  ⟨withRead r p, Program.singletonOccurrence _, ext, ι, ⟨tl, [o], ml⟩, seen⟩
 
 /-- The take-and-make firing: takes `tl` and then `o`, makes `ml` and then `m`. -/
 def takeMakeFiring {a : Obj} (ext : E.Ext a) (ι : Hom r.locals (E.target ext)) (tl ml : List O)
     (o m : O) (seen : List (Finset O)) : Firing O E ({withTakeMake r p} : Program Tm) a :=
-  ⟨withTakeMake r p, Set.mem_singleton _, ext, ι, ⟨tl ++ [o], [], ml ++ [m]⟩, seen⟩
+  ⟨withTakeMake r p, Program.singletonOccurrence _, ext, ι, ⟨tl ++ [o], [], ml ++ [m]⟩, seen⟩
 
 theorem terms_takeMake (u : Tm r.locals) :
     u ∈ (withTakeMake r p).terms ↔ u ∈ (withRead r p).terms := by
@@ -384,10 +388,10 @@ theorem readTakeMake_congruent [Infinite O]
     (invariantRename : ∀ (π : Equiv.Perm O) β s, obs β (renameState π s) ↔ obs β s)
     (invariantModulo : ∀ {s t : State Tm O}, Modulo X s t → ∀ β, obs β s → obs β t)
     (Q : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨Q ∪ {withRead r p}, s⟩ ⟨Q ∪ {withTakeMake r p}, s⟩ := by
+    Congruent X O E obs ⟨Q + {withRead r p}, s⟩ ⟨Q + {withTakeMake r p}, s⟩ := by
   have forward : Answers X O E obs ({withRead r p} : Program Tm) {withTakeMake r p} := by
-    rintro s ⟨rule, member, ext, ι, ⟨tl, rd, ml⟩, seen⟩ admitted
-    have isRule : rule = withRead r p := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, ⟨tl, rd, ml⟩, seen⟩ admitted
+    have isRule : rule = withRead r p := member.symm
     subst rule
     have readLength : 1 = rd.length := admitted.1.2.2.2.2.1
     obtain ⟨o, rfl⟩ := List.length_eq_one_iff.mp readLength.symm
@@ -398,8 +402,8 @@ theorem readTakeMake_congruent [Infinite O]
       invariantModulo ext ι tl ml o m seen mFresh mNew
     exact ⟨takeMakeFiring r p ext ι tl ml o m seen, admitsIff.mp admitted, results admitted⟩
   have backward : Answers X O E obs ({withTakeMake r p} : Program Tm) {withRead r p} := by
-    rintro s ⟨rule, member, ext, ι, ⟨tl', rd, ml'⟩, seen⟩ admitted
-    have isRule : rule = withTakeMake r p := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, ⟨tl', rd, ml'⟩, seen⟩ admitted
+    have isRule : rule = withTakeMake r p := member.symm
     subst rule
     obtain ⟨⟨-, -, mlNodup, takeLength, readLength, produceLength, -⟩, enabled, -, -⟩ := id admitted
     have takeLength' : r.body.take.length + 1 = tl'.length := by simpa using takeLength
@@ -421,12 +425,12 @@ theorem readTakeMake_congruent [Infinite O]
     have admittedF := admitsIff.mpr admitted
     exact ⟨readFiring r p ext ι tl ml o seen, admittedF, fun P => (results admittedF P).symm⟩
   have replaced := replace_congruent forward backward Q s
-  rw [Set.union_comm, Set.union_comm ({withTakeMake r p} : Program Tm)] at replaced
-  exact replaced
+  exact ((congruent_of_support (by simp [Set.union_comm]) s).trans replaced).trans
+    (congruent_of_support (by simp [Set.union_comm]) s)
 
 /-- **For the chosen barbs.** -/
 theorem readTakeMake_congruent_mayBarb [Infinite O] (Q : Program Tm) (s : State Tm O) :
-    Congruent X O E (MayBarb X) ⟨Q ∪ {withRead r p}, s⟩ ⟨Q ∪ {withTakeMake r p}, s⟩ :=
+    Congruent X O E (MayBarb X) ⟨Q + {withRead r p}, s⟩ ⟨Q + {withTakeMake r p}, s⟩ :=
   readTakeMake_congruent r p (fun π q s => mayBarb_renameState X π q s)
     (fun related q => mayBarb_modulo related q) Q s
 

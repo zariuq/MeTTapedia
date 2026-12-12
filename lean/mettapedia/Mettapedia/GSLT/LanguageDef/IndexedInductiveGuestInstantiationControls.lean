@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestInstantiation
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestInstantiation
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Explicit-parameter receipt controls
@@ -104,3 +109,5 @@ theorem all_unfoldings_have_receipts (left right : Tower.Tm 0)
 #print axioms all_verdicts
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.InstantiationControls
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.BlockTransport
-import Mettapedia.GSLT.Dynamics.OrderedDemand
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mettapedia.GSLT.Distinction.BlockTransport
+public import Mettapedia.GSLT.Dynamics.OrderedDemand
+public import Mettapedia.Coalgebra.CoherentPrefixTower
 
 /-!
 # Productive blocks, exact residuals and relation-level transport
@@ -77,6 +79,8 @@ need, for a deterministic machine whose transitions publish ordered events.
   coincide and a source that never completes has a target that never completes
   (`CostSimulation.final_eq`, `CostSimulation.never_completes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -706,7 +710,7 @@ theorem output_length_le_spent (price : State → Nat)
           | finish verdict => simp [Machine.run, Machine.spent, found]
           | call request saved => simp [Machine.run, Machine.spent, found]
 
-private def underpricedOutput : Machine Unit Nat Unit Empty where
+def underpricedOutput : Machine Unit Nat Unit Empty where
   step _ := some (.publish [0, 1] ())
 
 /-- Counting one transition as zero work cannot justify an explicit-output

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 
 /-!
 # CertificateGSLT instances of the ambient-first GSLT theory
@@ -16,6 +18,9 @@ The Büchi progress-measure development remains in
 `CertificateGSLTUltrainfinite`: it is one application of finite evidence to an
 infinitary claim, not the definition of the ambient theory.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

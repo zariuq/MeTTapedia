@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRuns
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRuns
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedControls
 
 /-!
 # Finite allocator runs with repeated reply addresses
@@ -10,6 +12,9 @@ server and token can serve another request while retaining both earlier
 reply outputs. The imported controls also expose missing-token blocking and
 the unrestricted quotation-observer boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,10 +28,10 @@ open Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedNamed
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRuns
 
-private def self := atomicChannel "allocator-code"
-private def state := atomicChannel "allocator-state"
-private def request := atomicChannel "allocate"
-private def reply := atomicChannel "same-reply"
+def self := atomicChannel "allocator-code"
+def state := atomicChannel "allocator-state"
+def request := atomicChannel "allocate"
+def reply := atomicChannel "same-reply"
 
 /-- Identical requests are two real messages in the initial bag. -/
 theorem identical_requests_retain_multiplicity :

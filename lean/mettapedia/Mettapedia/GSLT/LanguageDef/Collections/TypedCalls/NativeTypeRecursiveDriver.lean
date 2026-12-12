@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
 
 /-!
 # Completed recursive native type requests
@@ -16,6 +18,9 @@ the order of nested requests. A completed result is stable at every greater
 recursion depth; no convergence claim is inferred from two equal incomplete
 approximations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

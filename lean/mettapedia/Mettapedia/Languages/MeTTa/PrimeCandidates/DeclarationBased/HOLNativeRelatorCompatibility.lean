@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireRelatorCompatibility
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireRelatorCompatibility
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListChartService
+import all Init.Prelude
 
 /-!
 # Retained HOL, wire data and native List/J/relator in one rules environment
@@ -15,6 +18,9 @@ admission is the existing intrinsic service, not a native dependent proof
 inhabitant of the separately represented proposition. No mathematical host,
 identity policy or candidate is selected by this compatibility construction.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

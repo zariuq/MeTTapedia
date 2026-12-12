@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
 
 /-!
 # The generators of restriction blocks between processes
@@ -7,6 +9,9 @@ Over any calculus with restriction: each generator of the static theory by its s
 ways, for a source with no binder names (`generator_typed`), and between processes it is a chain through processes
 (`generator_equiv`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -154,19 +159,16 @@ theorem derived_typed_reverse {free : FreeTypeContext} {bound : List TypeExpr} {
       obtain ⟨rfl, -⟩ := laws.algebra_shape declaration
       exact bag_typed Members.nil
 
-/-- **Every law of the static theory keeps the process sort, both ways**, for a source with no binder names. -/
+/-- **Every law of the static theory keeps the process sort, both ways.** Typing reads no display name, so the
+source may carry any. -/
 theorem generator_typed {free : FreeTypeContext} {bound : List TypeExpr} {source target : Pattern}
-    (generator : BlockGenerator language block source target) (canonical : source.hasCanonicalBinderMetadata = true) :
+    (generator : BlockGenerator language block source target) :
     HasType language free bound source (.base block.proc) ↔ HasType language free bound target (.base block.proc) := by
   cases generator with
   | nil binder =>
-      cases binder_none_of_canonical canonical
       exact ⟨fun _ => laws.unit_typed, fun _ => restrict_typed laws.unit_typed⟩
   | nilReverse => exact ⟨fun _ => restrict_typed laws.unit_typed, fun _ => laws.unit_typed⟩
   | extrusion members selected binder body inside chosen =>
-      have chosenCanonical := canonical_member canonical (List.getElem_mem inside)
-      rw [chosen] at chosenCanonical
-      cases binder_none_of_canonical chosenCanonical
       constructor
       · intro typed
         obtain ⟨chosenTyped, others⟩ := (members_iff_selected inside).mp (members_of_bag typed)
@@ -186,7 +188,6 @@ theorem generator_typed {free : FreeTypeContext} {bound : List TypeExpr} {source
           exact restrict_typed (inner _ List.mem_cons_self)
         · exact unlift_typed (inner _ (List.mem_cons_of_mem _ (List.mem_map_of_mem member)))
   | extrusionReverse binder members selected originals inside othersEq =>
-      cases binder_none_of_canonical canonical
       constructor
       · intro typed
         obtain ⟨chosenTyped, others⟩ := (members_iff_selected inside).mp (members_of_bag (restriction_body typed))
@@ -205,8 +206,6 @@ theorem generator_typed {free : FreeTypeContext} {bound : List TypeExpr} {source
         obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
         exact lift_one (outer original (List.mem_cons_of_mem _ originalMember))
   | exchange outerBinder innerBinder body =>
-      cases binder_none_of_canonical canonical
-      cases binder_none_of_canonical (restriction_canonical canonical)
       constructor
       · intro typed
         exact restrict_typed (restrict_typed (swapped_typed (restriction_body (restriction_body typed))))
@@ -217,7 +216,6 @@ theorem generator_typed {free : FreeTypeContext} {bound : List TypeExpr} {source
   | emptyUnit label listed =>
       exact ⟨fun _ => restrict_typed laws.unit_typed, fun _ => laws.emptyMultiset_typed listed⟩
   | emptyUnitReverse label listed binder =>
-      cases binder_none_of_canonical canonical
       exact ⟨fun _ => laws.emptyMultiset_typed listed, fun _ => restrict_typed laws.unit_typed⟩
   | derived derivedInstance =>
       exact ⟨fun typed => derived_typed_forward derivedInstance typed, derived_typed_reverse derivedInstance⟩
@@ -225,21 +223,18 @@ theorem generator_typed {free : FreeTypeContext} {bound : List TypeExpr} {source
 
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (declaredInstanceAt_of_applyEquationAt)
 
-/-- **Every law between processes is a chain through processes**, for a source with no binder names. -/
+/-- **Every law between processes is a chain through processes.** A source with display names reaches the
+unnamed one through `relabel_equivalent`. -/
 theorem generator_equiv {free : FreeTypeContext} {bound : List TypeExpr} {source target : Pattern}
-    (generator : BlockGenerator language block source target) (canonical : source.hasCanonicalBinderMetadata = true)
+    (generator : BlockGenerator language block source target)
     (sourceTyped : HasType language free bound source (.base block.proc)) :
     ProcEquiv language block free bound source target := by
-  have targetTyped := (generator_typed generator canonical).mp sourceTyped
+  have targetTyped := (generator_typed generator).mp sourceTyped
   cases generator with
   | nil binder =>
-      cases binder_none_of_canonical canonical
-      exact restriction_nil_equivalent
+      exact .trans _ _ _ (relabel_equivalent laws.unit_typed) restriction_nil_equivalent
   | nilReverse => exact .symm _ _ restriction_nil_equivalent
   | extrusion members selected binder body inside chosen =>
-      have chosenCanonical := canonical_member canonical (List.getElem_mem inside)
-      rw [chosen] at chosenCanonical
-      cases binder_none_of_canonical chosenCanonical
       obtain ⟨chosenTyped, others⟩ := (members_iff_selected inside).mp (members_of_bag sourceTyped)
       rw [chosen] at chosenTyped
       have bodyScoped := Mettapedia.GSLT.LanguageDef.WellSorted.HasType.isWellScopedAt (restriction_body chosenTyped)
@@ -253,13 +248,13 @@ theorem generator_equiv {free : FreeTypeContext} {bound : List TypeExpr} {source
         (declaredInstanceAt_of_applyEquationAt
           (extrusion_instance_at inside chosen bodyScoped othersScoped membersScoped))⟩ sourceTyped targetTyped
   | extrusionReverse binder members selected originals inside othersEq =>
-      cases binder_none_of_canonical canonical
       have inner := restriction_body sourceTyped
+      have relabelled := relabel_equivalent (binder := binder) inner
       obtain ⟨chosenTyped, others⟩ := (members_iff_selected inside).mp (members_of_bag inner)
       have permutation := perm_getElem_eraseIdx members selected inside
       have middleMembers : Members language block free (.base block.name :: bound)
           (members[selected] :: members.eraseIdx selected) := Members.cons chosenTyped others
-      have middleTyped := restrict_typed (bag_typed (rest := none) middleMembers)
+      have middleTyped := restrict_typed (binder := none) (bag_typed (rest := none) middleMembers)
       have reorder := restrict_fill (SortedEquiv.ofDerived
         (DerivedInstance.bagPerm_of_sorted ⟨free, .base block.name :: bound, bag_typed (members_of_bag inner)⟩
           permutation) (bag_typed (members_of_bag inner)) (bag_typed (rest := none) middleMembers))
@@ -274,20 +269,21 @@ theorem generator_equiv {free : FreeTypeContext} {bound : List TypeExpr} {source
       have extrude := SortedEquiv.ofInstance (sort := .base block.proc) ⟨0, .declared (orientation := .forward)
         (ambient := bound.length) laws.extrusion_mem rfl (declaredInstanceAt_of_applyEquationAt extruded)⟩
         targetTyped middleTyped
-      exact .trans _ _ _ reorder (.symm _ _ extrude)
+      exact .trans _ _ _ relabelled (.trans _ _ _ reorder (.symm _ _ extrude))
   | exchange outerBinder innerBinder body =>
-      cases binder_none_of_canonical canonical
-      cases binder_none_of_canonical (restriction_canonical canonical)
-      exact exchange_equivalent (restriction_body (restriction_body sourceTyped))
+      have innerTyped := restriction_body sourceTyped
+      have bodyTyped := restriction_body innerTyped
+      exact .trans _ _ _ (relabel_equivalent innerTyped)
+        (.trans _ _ _ (restrict_fill (relabel_equivalent bodyTyped)) (exchange_equivalent bodyTyped))
   | emptyUnit label listed =>
       exact SortedEquiv.ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length)
         (laws.emptyUnit_mem listed) rfl (declaredInstanceAt_of_applyEquationAt emptyUnit_instance)⟩
         sourceTyped targetTyped
   | emptyUnitReverse label listed binder =>
-      cases binder_none_of_canonical canonical
-      exact .symm _ _ (SortedEquiv.ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length)
-        (laws.emptyUnit_mem listed) rfl (declaredInstanceAt_of_applyEquationAt emptyUnit_instance)⟩
-        targetTyped sourceTyped)
+      exact .trans _ _ _ (relabel_equivalent laws.unit_typed)
+        (.symm _ _ (SortedEquiv.ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length)
+          (laws.emptyUnit_mem listed) rfl (declaredInstanceAt_of_applyEquationAt emptyUnit_instance)⟩
+          targetTyped (restrict_typed laws.unit_typed)))
   | derived derivedInstance => exact SortedEquiv.ofDerived derivedInstance sourceTyped targetTyped
 
 end Mettapedia.GSLT.LanguageDef.RestrictionBlocks

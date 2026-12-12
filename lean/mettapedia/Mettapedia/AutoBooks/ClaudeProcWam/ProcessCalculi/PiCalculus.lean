@@ -17,8 +17,12 @@ Key feature: names can be passed as values, enabling dynamic reconfiguration.
 - Caires & Pfenning (2010): Session Types as Intuitionistic Linear Propositions
 - Wadler (2012): Propositions as Sessions
 -/
+module
 
-import Mathlib.Data.Finset.Basic
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Basic
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi
 
@@ -31,7 +35,9 @@ Names (channels) in the pi-calculus. We use De Bruijn indices for bound names.
 inductive Name where
   | free : String → Name
   | bound : Nat → Name
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.Name
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.Name
 
 instance : ToString Name where
   toString
@@ -66,7 +72,8 @@ inductive Process where
   | replication : Process → Process
   /-- Match: [x=y]P - guard by name equality -/
   | match : Name → Name → Process → Process
-  deriving Repr, Inhabited
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.Process
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.Process
 
 /-- Notation helpers -/
 notation "𝟎" => Process.nil

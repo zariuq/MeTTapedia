@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionAppendSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldFunction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionAppendSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldFunction
 
 /-! An explicit local service instance for the collection fold body.
 Snapshots use the existing append-store model. The two primitive operations
 are one hygienic source emission and one saved-pair append. This is not a
 native instruction-lowering proof or the full standard-library environment. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

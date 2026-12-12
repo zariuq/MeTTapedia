@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
 
 /-!
 # Authored rule jobs at all typed occurrences
@@ -8,6 +10,9 @@ Each job keeps both its selected execution index and original declaration
 index, together with the complete typed zipper. Job enumeration ranges over
 the actual compiled declarations and every licensed typing descent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Nodup
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Terms sorted by an authored language definition
@@ -18,6 +20,8 @@ Closed semantic terms additionally exclude schema metavariables.  Quotation
 boundaries belong to the separate reflection extension and are therefore not
 part of this core carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 
@@ -106,22 +110,20 @@ having an arrow type is not a representation of a binding argument.  Display
 names from the declaration are deliberately absent from semantic patterns. -/
 def MatchesParameterRepresentation : TermParam → Pattern → Prop
   | .simple _ _, _ => True
-  | .abstractionNamed _ _ _, .lambda none _ => True
-  | .multiAbstractionNamed _ _ _, .multiLambda _ [] _ => True
+  | .abstractionNamed _ _ _, .lambda _ _ => True
+  | .multiAbstractionNamed _ _ _, .multiLambda _ _ _ => True
   | _, _ => False
 
 /-- Invert the representation certificate for a single abstraction
-parameter.  The binder display name is declaration metadata; the semantic
-argument uses the unnamed locally nameless binder node. -/
+parameter.  The binder's display label is presentation data: any label is
+accepted. -/
 theorem matchesParameterRepresentation_abstractionNamed_iff
     (binderName : Option String) (bodyName : String) (type : TypeExpr)
     (pattern : Pattern) :
     MatchesParameterRepresentation
         (.abstractionNamed binderName bodyName type) pattern ↔
-      ∃ body, pattern = .lambda none body := by
+      ∃ label body, pattern = .lambda label body := by
   cases pattern <;> simp [MatchesParameterRepresentation]
-  case lambda binder body =>
-    cases binder <;> simp
 
 /-- Invert the representation certificate for a multiple-abstraction
 parameter. -/
@@ -130,10 +132,8 @@ theorem matchesParameterRepresentation_multiAbstractionNamed_iff
     (pattern : Pattern) :
     MatchesParameterRepresentation
         (.multiAbstractionNamed binderNames bodyName type) pattern ↔
-      ∃ arity body, pattern = .multiLambda arity [] body := by
+      ∃ arity labels body, pattern = .multiLambda arity labels body := by
   cases pattern <;> simp [MatchesParameterRepresentation]
-  case multiLambda arity binders body =>
-    cases binders <;> simp
 
 /-- A grammar rule whose concrete representation is the bare collection node
 rather than an application of its label.  This is the representation choice
@@ -1879,5 +1879,169 @@ theorem CollectionTypedAt.of_terms_subset {source target : LanguageDef} {rule : 
 #print axioms ArgumentsHaveTypes.of_terms_subset
 #print axioms ElementsHaveType.of_terms_subset
 #print axioms CollectionTypedAt.of_terms_subset
+
+/-! ## Binder labels are presentation data
+
+A binder node carries the label it was authored with (`.lambda label body`,
+`.multiLambda arity labels body`). The representation test accepts every label,
+and no typing rule reads one, so a pattern is typed exactly when its erasure
+`Pattern.eraseBinderMetadata` is (`hasType_eraseBinderMetadata_iff`). Erasure is
+idempotent and lands in the canonical representatives
+(`hasCanonicalBinderMetadata`), so semantic carriers range over those. The
+authored labels stay on the pattern for printing. -/
+
+/-- **The representation test reads no label.** -/
+theorem matchesParameterRepresentation_eraseBinderMetadata_iff (parameter : TermParam)
+    (argument : Pattern) :
+    MatchesParameterRepresentation parameter argument.eraseBinderMetadata ↔
+      MatchesParameterRepresentation parameter argument := by
+  cases parameter <;> cases argument <;> simp [MatchesParameterRepresentation, Pattern.eraseBinderMetadata]
+
+mutual
+  /-- Typing survives erasing the labels. -/
+  theorem HasType.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+      {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr}
+      (typed : HasType language free bound pattern type) :
+      HasType language free bound (pattern.eraseBinderMetadata) type := by
+    cases typed with
+    | bvar lookup => exact .bvar lookup
+    | fvar lookup => exact .fvar lookup
+    | constructor membership notBare argumentsTyped =>
+        exact .constructor membership notBare (ArgumentsHaveTypes.eraseBinderMetadata argumentsTyped)
+    | lambda bodyTyped => exact .lambda (HasType.eraseBinderMetadata bodyTyped)
+    | multiLambda bodyTyped => exact .multiLambda (HasType.eraseBinderMetadata bodyTyped)
+    | subst bodyTyped replacementTyped =>
+        exact .subst (HasType.eraseBinderMetadata bodyTyped) (HasType.eraseBinderMetadata replacementTyped)
+    | collection elementsTyped => exact .collection (ElementsHaveType.eraseBinderMetadata elementsTyped)
+    | collectionConstructor membership shape elementsTyped =>
+        exact .collectionConstructor membership shape (ElementsHaveType.eraseBinderMetadata elementsTyped)
+
+  theorem ArgumentsHaveTypes.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+      {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam}
+      (typed : ArgumentsHaveTypes language free bound arguments parameters) :
+      ArgumentsHaveTypes language free bound (Pattern.eraseBinderMetadataList arguments) parameters := by
+    cases typed with
+    | nil => exact .nil
+    | cons represented expected head tail =>
+        exact .cons ((matchesParameterRepresentation_eraseBinderMetadata_iff _ _).mpr represented)
+          expected (HasType.eraseBinderMetadata head) (ArgumentsHaveTypes.eraseBinderMetadata tail)
+
+  theorem ElementsHaveType.eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext}
+      {bound : List TypeExpr} {elements : List Pattern} {type : TypeExpr}
+      (typed : ElementsHaveType language free bound elements type) :
+      ElementsHaveType language free bound (Pattern.eraseBinderMetadataList elements) type := by
+    cases typed with
+    | nil => exact .nil _ _
+    | cons head tail => exact .cons (HasType.eraseBinderMetadata head) (ElementsHaveType.eraseBinderMetadata tail)
+end
+
+mutual
+  /-- Typing of the label-erased pattern gives typing of the authored one. -/
+  theorem HasType.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+      ∀ {bound : List TypeExpr} {type : TypeExpr} (pattern : Pattern),
+        HasType language free bound pattern.eraseBinderMetadata type →
+          HasType language free bound pattern type
+    | _, _, .bvar _, typed => typed
+    | _, _, .fvar _, typed => typed
+    | _, _, .apply _ arguments, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | constructor membership notBare argumentsTyped =>
+            exact .constructor membership notBare
+              (ArgumentsHaveTypes.of_eraseBinderMetadata arguments argumentsTyped)
+    | _, _, .lambda _ body, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | lambda bodyTyped => exact .lambda (HasType.of_eraseBinderMetadata body bodyTyped)
+    | _, _, .multiLambda _ _ body, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | multiLambda bodyTyped => exact .multiLambda (HasType.of_eraseBinderMetadata body bodyTyped)
+    | _, _, .subst body replacement, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | subst bodyTyped replacementTyped =>
+            exact .subst (HasType.of_eraseBinderMetadata body bodyTyped)
+              (HasType.of_eraseBinderMetadata replacement replacementTyped)
+    | _, _, .collection _ elements _, typed => by
+        simp only [Pattern.eraseBinderMetadata] at typed
+        cases typed with
+        | collection elementsTyped =>
+            exact .collection (ElementsHaveType.of_eraseBinderMetadata elements elementsTyped)
+        | collectionConstructor membership shape elementsTyped =>
+            exact .collectionConstructor membership shape
+              (ElementsHaveType.of_eraseBinderMetadata elements elementsTyped)
+
+  theorem ArgumentsHaveTypes.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+      ∀ {bound : List TypeExpr} {parameters : List TermParam} (arguments : List Pattern),
+        ArgumentsHaveTypes language free bound (Pattern.eraseBinderMetadataList arguments) parameters →
+          ArgumentsHaveTypes language free bound arguments parameters
+    | _, _, [], typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed
+        exact .nil
+    | _, _, argument :: arguments, typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed with
+        | cons represented expected head tail =>
+            exact .cons ((matchesParameterRepresentation_eraseBinderMetadata_iff _ _).mp represented)
+              expected (HasType.of_eraseBinderMetadata argument head)
+              (ArgumentsHaveTypes.of_eraseBinderMetadata arguments tail)
+
+  theorem ElementsHaveType.of_eraseBinderMetadata {language : LanguageDef} {free : FreeTypeContext} :
+      ∀ {bound : List TypeExpr} {type : TypeExpr} (elements : List Pattern),
+        ElementsHaveType language free bound (Pattern.eraseBinderMetadataList elements) type →
+          ElementsHaveType language free bound elements type
+    | _, _, [], typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed
+        exact .nil _ _
+    | _, _, element :: elements, typed => by
+        simp only [Pattern.eraseBinderMetadataList] at typed
+        cases typed with
+        | cons head tail =>
+            exact .cons (HasType.of_eraseBinderMetadata element head)
+              (ElementsHaveType.of_eraseBinderMetadata elements tail)
+end
+
+/-- **Typing up to erasure**: a pattern is typed exactly when its label-erased
+form is, at every type. -/
+theorem hasType_eraseBinderMetadata_iff {language : LanguageDef} {free : FreeTypeContext}
+    {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr} :
+    HasType language free bound pattern.eraseBinderMetadata type ↔
+      HasType language free bound pattern type :=
+  ⟨HasType.of_eraseBinderMetadata pattern, HasType.eraseBinderMetadata⟩
+
+/-- A binder without labels: its label is absent and its body has none. -/
+theorem lambda_canonical_iff {label : Option String} {body : Pattern} :
+    (Pattern.lambda label body).hasCanonicalBinderMetadata = true ↔
+      label = none ∧ body.hasCanonicalBinderMetadata = true := by
+  simp [Pattern.hasCanonicalBinderMetadata]
+
+/-- A binder of several names without labels: its labels are absent and its body has none. -/
+theorem multiLambda_canonical_iff {arity : Nat} {labels : List String} {body : Pattern} :
+    (Pattern.multiLambda arity labels body).hasCanonicalBinderMetadata = true ↔
+      labels = [] ∧ body.hasCanonicalBinderMetadata = true := by
+  simp [Pattern.hasCanonicalBinderMetadata]
+
+/-- Positive control: a labelled binder represents an abstraction parameter. -/
+theorem labelled_binder_represents (binderName : Option String) (bodyName : String)
+    (type : TypeExpr) (label : String) (body : Pattern) :
+    MatchesParameterRepresentation (.abstractionNamed binderName bodyName type)
+      (.lambda (some label) body) :=
+  trivial
+
+/-- Negative control: a single labelled binder does not represent a
+multiple-abstraction parameter; shape still decides. -/
+theorem labelled_binder_not_multiple (binderNames : List String) (bodyName : String)
+    (type : TypeExpr) (label : String) (body : Pattern) :
+    ¬ MatchesParameterRepresentation (.multiAbstractionNamed binderNames bodyName type)
+      (.lambda (some label) body) := by
+  simp [MatchesParameterRepresentation]
+
+#print axioms matchesParameterRepresentation_eraseBinderMetadata_iff
+#print axioms hasType_eraseBinderMetadata_iff
+#print axioms labelled_binder_represents
+#print axioms labelled_binder_not_multiple
 
 end Mettapedia.GSLT.LanguageDef.WellSorted

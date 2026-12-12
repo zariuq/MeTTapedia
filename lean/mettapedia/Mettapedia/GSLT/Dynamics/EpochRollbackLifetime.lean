@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.EpochRollbackMarks
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochRollbackMarks
 
 /-!
 # Saved suffixes through the holder lifecycle
@@ -7,6 +9,8 @@ The executable depth check is justified by a trace invariant. A live mark still 
 original suffix, or it is dead and stays dead through all later transitions. In particular,
 rolling back and rebuilding an equal-depth stack cannot revive an overwritten mark.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

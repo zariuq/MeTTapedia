@@ -1,5 +1,9 @@
-import MeTTailCore
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+module
+
+public import MeTTailCore
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public meta import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+import Mathlib.Data.List.Nodup
 
 /-!
 # PeTTa Transition Spec Artifact Derivation
@@ -18,6 +22,9 @@ contract path: Rust should consume PeTTa transition metadata derived from the
 actual lowered PeTTa program, not from an invented HE-style global machine.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.TransitionSpec
 
 open MeTTailCore.MeTTaIL.TransitionSpec
@@ -30,7 +37,7 @@ structure SourceKey where
   arity : Nat
 deriving Repr, DecidableEq, BEq
 
-private structure DerivedTransition where
+structure DerivedTransition where
   sourceKey : SourceKey
   sourceInstr : String
   sourceLabel : String
@@ -73,22 +80,22 @@ def sourceInstrOfKey (k : SourceKey) : String :=
 def sourceLabelOfKey (k : SourceKey) : String :=
   s!"{k.headTag}/{k.arity}"
 
-private def premiseRelations (rw : RewriteRule) : List String :=
+def premiseRelations (rw : RewriteRule) : List String :=
   rw.premises.filterMap fun
     | .relationQuery rel _ => some rel
     | _ => none
 
-private def hasFreshnessPremise (rw : RewriteRule) : Bool :=
+def hasFreshnessPremise (rw : RewriteRule) : Bool :=
   rw.premises.any fun
     | .freshness _ => true
     | _ => false
 
-private def hasCongruencePremise (rw : RewriteRule) : Bool :=
+def hasCongruencePremise (rw : RewriteRule) : Bool :=
   rw.premises.any fun
     | .congruence _ _ => true
     | _ => false
 
-private def addRuleToSource
+def addRuleToSource
     (sources : List TransitionSource)
     (sourceInstr sourceLabel ruleId : String) : List TransitionSource :=
   match sources with
@@ -102,7 +109,7 @@ private def addRuleToSource
       else
         s :: addRuleToSource rest sourceInstr sourceLabel ruleId
 
-private def foldRewriteTransitions
+def foldRewriteTransitions
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedTransition) : List DerivedTransition :=
@@ -149,13 +156,13 @@ private theorem foldRewriteTransitions_length
         _ = acc.length + (rest.length + 1) := by
               rw [Nat.add_assoc, Nat.add_comm 1 rest.length]
 
-private def sourceInstrClassFor (t : DerivedTransition) : String :=
+def sourceInstrClassFor (t : DerivedTransition) : String :=
   if t.sourceKey.headTag.startsWith "$" then
     "pattern_root"
   else
     "apply_head"
 
-private def transitionKindFor (t : DerivedTransition) : String :=
+def transitionKindFor (t : DerivedTransition) : String :=
   if !t.premiseRelations.isEmpty then
     "rewrite_with_relation_premises"
   else if t.hasFreshnessPremise then
@@ -165,7 +172,7 @@ private def transitionKindFor (t : DerivedTransition) : String :=
   else
     "rewrite_root"
 
-private def guardFamilyFor (t : DerivedTransition) : String :=
+def guardFamilyFor (t : DerivedTransition) : String :=
   if t.premiseRelations.contains "spaceMatch" then
     "space_match"
   else if !t.premiseRelations.isEmpty then
@@ -177,17 +184,17 @@ private def guardFamilyFor (t : DerivedTransition) : String :=
   else
     "pattern_match"
 
-private def effectKindFor (_t : DerivedTransition) : String :=
+def effectKindFor (_t : DerivedTransition) : String :=
   "emit_pattern"
 
-private def contractsFor (_t : DerivedTransition) : List TransitionContract :=
+def contractsFor (_t : DerivedTransition) : List TransitionContract :=
   [ TransitionContract.nondeterministic
   , TransitionContract.orderSensitive
   , TransitionContract.memoizationSafe
   , TransitionContract.specializationSafe
   ]
 
-private def toSpecRule (t : DerivedTransition) : TransitionRule :=
+def toSpecRule (t : DerivedTransition) : TransitionRule :=
   { logicalTransitionId := s!"{t.sourceInstr}:{t.ruleName}"
     sourceInstr := t.sourceInstr
     sourceLabel := t.sourceLabel
@@ -264,7 +271,7 @@ theorem derivePeTTaTransitionSpec_rule_count
     (foldRewriteTransitions (pettaSpaceToLangDef s).rewrites 0 []).length = s.rules.length := by
   simpa [pettaSpaceToLangDef] using foldRewriteTransitions_length s.rules 0 []
 
-private def sampleSpace : PeTTaSpace :=
+def sampleSpace : PeTTaSpace :=
   { facts := []
     rules :=
       [{ name := "sample_rule"
@@ -280,7 +287,7 @@ def sampleDerivationIsOk : Bool :=
 
 #guard sampleDerivationIsOk = true
 
-private def emptySampleSpace : PeTTaSpace :=
+def emptySampleSpace : PeTTaSpace :=
   { facts := []
     rules := [] }
 

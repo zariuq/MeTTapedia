@@ -1,5 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated
-import Mettapedia.Languages.PartrecMachine.Adequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated
+public import Mettapedia.Languages.PartrecMachine.Adequacy
+public meta import Mettapedia.Languages.PartrecMachine.Adequacy
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public meta import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

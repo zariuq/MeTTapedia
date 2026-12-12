@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
-import Mettapedia.InformationTheory.FiniteProbability
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
+public import Mettapedia.InformationTheory.FiniteProbability
 
 /-!
 # Observation-contingent policies and predictive guarantees
@@ -10,6 +12,8 @@ couple observations equally, as well as bound successor-state discrepancy.
 Per-action agreement of latent-state marginals alone does not justify adaptive
 planning. The finite stochastic carrier is shared with Bayesian inference.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy
 

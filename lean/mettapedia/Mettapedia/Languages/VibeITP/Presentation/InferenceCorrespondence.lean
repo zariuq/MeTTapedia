@@ -1,6 +1,46 @@
-import Mettapedia.Languages.VibeITP.Presentation.InferenceEquality
-import Mettapedia.Languages.VibeITP.Presentation.InferenceFormation
-import Mettapedia.Languages.VibeITP.Spec.Derivation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InferenceEquality
+import all Mettapedia.Languages.VibeITP.Presentation.InferenceEquality
+public import Mettapedia.Languages.VibeITP.Presentation.InferenceFormation
+import all Mettapedia.Languages.VibeITP.Presentation.InferenceFormation
+public import Mettapedia.Languages.VibeITP.Spec.Derivation
+import all Mettapedia.Languages.VibeITP.Spec.Derivation
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Prelude
+import all Init.Data.Nat.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+import all Mettapedia.Languages.HOLLight.DefinitionAdapters
+import all Init.Data.ByteArray.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+@[expose] public section
 
 /-!
 # Exact checking of supplied static inference operands
@@ -307,3 +347,5 @@ theorem checkInstantiation_derived (theory : Spec.Theory) (symbol : Spec.SymId) 
   exact .instantiate statementDerived formed instantiated
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInference
+
+end

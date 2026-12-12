@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.CapabilitySelection
-import Mettapedia.GSLT.LanguageDef.ObservationRefinement
-import Mettapedia.GSLT.Parsing.BackendCorrespondence
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.CapabilitySelection
+public import Mettapedia.GSLT.LanguageDef.ObservationRefinement
+public import Mettapedia.GSLT.Parsing.BackendCorrespondence
 
 /-!
 # Source GSLT hosting through explicit executable targets
@@ -32,6 +34,9 @@ ambiguity.  `MaySetSurfaceHosting` is the useful fixed-codepoint specialization.
 These are explicitly may-set theorems; proof multiplicity is supplied only by
 the proof-relevant strengthenings of the individual stages.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTHosting
 

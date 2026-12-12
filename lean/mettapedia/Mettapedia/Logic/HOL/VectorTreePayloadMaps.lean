@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.VectorTreeFieldEmbedding
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadPrograms
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadRetraction
+module
+
+public import Mettapedia.Logic.HOL.VectorTreeFieldEmbedding
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadPrograms
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadRetraction
 
 /-!
 # Payload maps over the complete solved/branch inventory
@@ -9,6 +11,9 @@ Only the unary answer field changes carrier. Both numeric branch fields and
 both constructor ordinals are retained. The maps are actual curried programs,
 not inverses supplied for an ambient payload function space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderVarianceUpdate
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderVarianceUpdate
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Higher-Order Value-of-Information Theorems
@@ -7,6 +9,8 @@ import Mathlib.Data.Real.Basic
 This module gives a finite theorem-facing VOI layer for reveal scheduling.
 It deliberately stays one-step and finite.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

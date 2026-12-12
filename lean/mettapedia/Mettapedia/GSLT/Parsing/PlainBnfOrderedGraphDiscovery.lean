@@ -1,5 +1,8 @@
-import Mathlib.Data.List.FinRange
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.FinRange
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Ordered discovery for the plain-BNF grammar graph
@@ -20,12 +23,15 @@ The bridge from the actual structured document and the optimized dependency
 scheduler are separate obligations. No authored source or runtime is replaced.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery
 
 structure Alternative (size : Nat) where
   references : List (Fin size)
   leavesAdmitted : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery.Alternative
 
 abbrev Grammar (size : Nat) := Fin size → List (Alternative size)
 abbrev Known (size : Nat) := Fin size → Bool
@@ -215,7 +221,8 @@ theorem sweepEvents_eq_sweep {size : Nat} (grammar : Grammar size)
 structure Event (size : Nat) where
   round : Nat
   position : Fin size
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery.Event
 
 /-- First scan position after a prerequisite is actually published. -/
 def scheduledAfter {size : Nat} (event : Event size) (target : Fin size) : Event size :=
@@ -254,7 +261,7 @@ def runEvents {size : Nat} (grammar : Grammar size) :
       | some event => event :: runEvents grammar fuel (publish known event.position)
           event.round (event.position.val + 1)
 
-private def cascade : Grammar 3 := fun position =>
+def cascade : Grammar 3 := fun position =>
   if position = 1 then [⟨[0], true⟩] else [⟨[], true⟩]
 
 /-- A newly enabled later definition is discovered in the same sweep, before
@@ -263,12 +270,12 @@ theorem same_round_cascade :
     runEvents cascade 3 (fun _ => false) 0 0 =
       [⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩] := by decide
 
-private def deferred : Grammar 3 := fun position =>
+def deferred : Grammar 3 := fun position =>
   if position = 0 then [⟨[1], true⟩]
   else if position = 1 then [⟨[], true⟩]
   else [⟨[0], true⟩]
 
-private def afterMiddle : Known 3 := publish (fun _ => false) 1
+def afterMiddle : Known 3 := publish (fun _ => false) 1
 
 /-- Queueing position zero after position one must not publish it early:
 doing so spuriously enables position two in the current, rather than next, sweep. -/

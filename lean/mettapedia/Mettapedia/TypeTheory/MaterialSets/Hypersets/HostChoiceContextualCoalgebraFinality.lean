@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
-import Mathlib.CategoryTheory.Endofunctor.Algebra
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
 
 /-!
 # A final covered-power coalgebra under external host Choice
@@ -15,6 +17,9 @@ use the constructed generated small coalgebras. This optional host profile
 does not assert constructive selection, unrestricted powerclass finality,
 or a native foundation. All admitted futures retain their actual arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

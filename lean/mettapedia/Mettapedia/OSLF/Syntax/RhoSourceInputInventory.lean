@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedEquationEventControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationEventControls
 
 /-!+# An equation-compatible input inventory for the authored rho profile
 
@@ -8,6 +10,9 @@ binders. Its zero value therefore excludes communication on the actual
 equation classes, without choosing representatives or restricting which
 equation derivations can be used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.BatchNormalizationDependence
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.BatchNormalizationDependence
 
 /-!
 # Batch-normalization gradient projection
@@ -22,6 +24,9 @@ weight-space minimax bound, initialization claim, and empirical optimization
 results are not formalized here.  Runtime use requires the actual batch,
 activation gradient, gain, standard deviation, and both removed components.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -294,14 +299,14 @@ theorem exactBatchNorm_gradientPullback_normSq_eq
   · exact sum_exactLayerNormalize_eq_zero activation
   · exact exactLayerNormalize_batchNormSq_eq_card activation variance_pos
 
-private def alternatingFour : Fin 4 → ℝ :=
+def alternatingFour : Fin 4 → ℝ :=
   fun sample =>
     if sample.val = 0 then 1
     else if sample.val = 1 then -1
     else if sample.val = 2 then 1
     else -1
 
-private def orthogonalFour : Fin 4 → ℝ :=
+def orthogonalFour : Fin 4 → ℝ :=
   fun sample =>
     if sample.val = 0 then 1
     else if sample.val = 1 then 1

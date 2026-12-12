@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 06 (Rows 416–497: Remaining Primitive Rules & Theory Operations)

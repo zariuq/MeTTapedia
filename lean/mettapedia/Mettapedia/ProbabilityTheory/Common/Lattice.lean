@@ -1,4 +1,8 @@
-import ProbabilityTheory.Common.Lattice
+module
+
+public import ProbabilityTheory.Common.Lattice
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Common.LatticeOps
 export _root_.ProbabilityTheory.Common.LatticeOps

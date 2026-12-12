@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassifier
-import Mettapedia.OSLF.Syntax.SecondOrderEquationClassArrows
-import Mettapedia.CategoryTheory.PullbackCast
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassifier
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationClassArrows
+public import Mettapedia.CategoryTheory.PullbackCast
 
 /-!
 # The generic event object of the classifier
@@ -11,6 +13,9 @@ of any judgment form a map into the pair context. A firing tree at a judgment
 is therefore an arrow into the generic event object, and composition acts on
 these trees by reindexing and substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

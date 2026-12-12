@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeAnnotationPolicy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeAnnotationPolicy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
 
 /-! # Resource-safe adaptive inference under either annotation policy -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

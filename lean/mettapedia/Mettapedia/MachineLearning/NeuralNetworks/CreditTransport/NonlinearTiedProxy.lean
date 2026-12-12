@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.HilbertGradient
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.HilbertGradient
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
 
 /-!
 # Nonlinear tied-parameter proxy credit
@@ -19,6 +21,8 @@ nonzero local errors can cancel after tied aggregation, while equally small
 same-sign errors accumulate and a stale proxy can reverse the aggregate
 direction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

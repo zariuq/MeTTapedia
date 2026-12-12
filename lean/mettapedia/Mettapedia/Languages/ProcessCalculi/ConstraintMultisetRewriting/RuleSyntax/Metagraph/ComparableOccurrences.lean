@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
 
 /-! # What a comparable frame may observe in an unrestricted occurrence store
 Projecting a single matching operation preserves its witnesses. The rest
 of the store is *not* removed. Projecting the set of allowable solutions
 is a different operation and can invalidate universal guards. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableOccurrences
 open Mettapedia.Logic.LP PartialTermComparison ComparableFiringFrame
 variable {σ : LPSignature.{0,0,0,0}} {K I : Type} [DecidableEq σ.vars]

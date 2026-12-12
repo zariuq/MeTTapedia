@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelMaps
 
 /-!
 # Componentwise isomorphisms of operational models
@@ -7,6 +9,9 @@ An invertible program map and invertible maps of the event objects determine
 an inverse map of operational models. Preservation of substitution and rule
 actions by the inverse follows from preservation by the forward map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

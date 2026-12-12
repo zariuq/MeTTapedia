@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # Closed structural type formation
@@ -15,6 +17,9 @@ Both positive formation and the one closed negative case in this fragment
 (the empty arrow telescope) are explicit judgments.  A native specialization
 therefore never turns failed proof search into a negative typing verdict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -181,11 +186,11 @@ abbrev definition : CalculusLanguageDef :=
 def language : LanguageDef := definition.toLanguageDef
 def calculus := definition.toCalculus
 
-private def hasConstructorArity (name : String) (arity : Nat) : Bool :=
+def hasConstructorArity (name : String) (arity : Nat) : Bool :=
   language.terms.any fun declaration =>
     declaration.label == name && declaration.params.length == arity
 
-private def hasJudgmentArity (name : String) (arity : Nat) : Bool :=
+def hasJudgmentArity (name : String) (arity : Nat) : Bool :=
   calculus.judgments.any fun declaration =>
     declaration.head == name && declaration.arity == arity
 
@@ -253,7 +258,7 @@ theorem totalTheory_Term : totalTheory.Term = (Pattern ⊕ List Pattern) := by
 
 def checked : ValidatedCalculusLanguageDef := ⟨definition, definition_valid⟩
 
-private def ruleInstance (id : String) (arguments : List Pattern := []) :
+def ruleInstance (id : String) (arguments : List Pattern := []) :
     RuleInstance :=
   { ruleId := ruleId id, arguments }
 

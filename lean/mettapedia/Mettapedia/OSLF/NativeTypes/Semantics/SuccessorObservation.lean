@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.BuchiTransport
-import Mathlib.Logic.Function.Iterate
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.BuchiTransport
+public import Mathlib.Logic.Function.Iterate
 
 /-!
 # Behavioural observation of successor algebras
@@ -9,6 +11,9 @@ deterministic successor system. An equivalence additionally covers incoming
 steps, and therefore transports every supported modal fixed-point formula.
 Neither conclusion asserts initiality of the underlying successor algebra.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

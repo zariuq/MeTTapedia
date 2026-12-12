@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PropositionalHilbertPresentations
-import Foundation.Propositional.Kripke.Logic.Cl
-import Foundation.Propositional.ClassicalSemantics.Hilbert
+module
+
+public import Mettapedia.GSLT.LanguageDef.PropositionalHilbertPresentations
+public import Foundation.Propositional.Kripke.Logic.Cl
+public import Foundation.Propositional.ClassicalSemantics.Hilbert
 
 /-!
 # What the propositional presentations mean
@@ -14,6 +16,9 @@ the corresponding semantics.
 The two presentations differ by one rule, and the difference is real:
 some formula is derivable with excluded middle and not without it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

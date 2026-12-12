@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Examples.ScopedRhoBinding
-import Mettapedia.OSLF.Syntax.RhoGuardRelationQueries
+module
+
+public import Mettapedia.GSLT.Examples.ScopedRhoBinding
+public import Mettapedia.OSLF.Syntax.RhoGuardRelationQueries
 
 /-!
 # Scoped rho reception with an explicit complementary where clause
@@ -15,6 +17,9 @@ payloads of the intrinsic core signature; the new receiver is not silently
 recognized as an unguarded input. No native machine or external provider is
 supplied by this presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

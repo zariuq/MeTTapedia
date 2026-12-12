@@ -1,14 +1,16 @@
-import Mettapedia.NARS.Bridges.PLN.LedgerCountInterpretation
-import Mettapedia.NARS.Bridges.PLN.RevisionMemory
-import Mettapedia.NARS.Bridges.PLN.RevisionWorldModel
-import Mettapedia.NARS.Bridges.PLN.ScopedWorldModel
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
-import Mettapedia.NARS.Bridges.PLN.ConstructibleDuality
-import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
-import Mettapedia.NARS.Bridges.PLN.InheritanceEvidence
-import Mettapedia.NARS.Bridges.PLN.RuleCorrespondence
-import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
-import Mettapedia.NARS.Bridges.PLN.WeakInference
+module
+
+public import Mettapedia.NARS.Bridges.PLN.LedgerCountInterpretation
+public import Mettapedia.NARS.Bridges.PLN.RevisionMemory
+public import Mettapedia.NARS.Bridges.PLN.RevisionWorldModel
+public import Mettapedia.NARS.Bridges.PLN.ScopedWorldModel
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+public import Mettapedia.NARS.Bridges.PLN.ConstructibleDuality
+public import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
+public import Mettapedia.NARS.Bridges.PLN.InheritanceEvidence
+public import Mettapedia.NARS.Bridges.PLN.RuleCorrespondence
+public import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
+public import Mettapedia.NARS.Bridges.PLN.WeakInference
 
 /-!
 # NARS and PLN
@@ -16,3 +18,5 @@ import Mettapedia.NARS.Bridges.PLN.WeakInference
 Evidence translations, rule correspondences, information adjunctions, and
 the boundary between path relevance and constructible-duality readouts.
 -/
+
+@[expose] public section

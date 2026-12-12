@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservationResidualDisposition
-import Mettapedia.GSLT.Dynamics.ParallelFuelLease
+module
+
+public import Mettapedia.GSLT.Core.ObservationResidualDisposition
+public import Mettapedia.GSLT.Dynamics.ParallelFuelLease
 
 /-!
 # Refunding a contracted branch's unspent fuel
@@ -16,6 +18,8 @@ is a subsingleton.  A runtime may retain the stop reason and resulting balances
 without retaining the worker's execution history.  Rich audit histories remain
 an optional, separate instrument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

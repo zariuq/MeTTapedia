@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
+
+
+@[expose] public section
 
 def main (args : List String) : IO UInt32 := do
   match args with

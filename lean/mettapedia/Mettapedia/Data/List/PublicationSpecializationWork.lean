@@ -1,5 +1,7 @@
-import Mettapedia.Data.List.PublicationWork
-import Mettapedia.Data.List.CountedErase
+module
+
+public import Mettapedia.Data.List.PublicationWork
+public import Mettapedia.Data.List.CountedErase
 
 /-!
 # Append and first-occurrence publication work
@@ -14,6 +16,8 @@ The append comparison isolates an implementation that runs an empty-take
 contraction before append. It does not assert that CeTTa's scalar addition
 performs such a traversal or that these counts measure its record overhead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

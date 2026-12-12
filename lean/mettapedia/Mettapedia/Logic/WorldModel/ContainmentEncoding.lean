@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
 
 /-!
 # Complexity-indexed containment payloads
@@ -26,6 +28,8 @@ This is the coding layer of a repaired algorithmic-containment construction.
 It does not by itself assert the conditional chain rule, a complexity bound,
 or family-level feature implication.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.ContainmentEncoding
 

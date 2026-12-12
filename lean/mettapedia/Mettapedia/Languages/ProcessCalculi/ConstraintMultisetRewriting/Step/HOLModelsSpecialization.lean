@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameCoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameCoding
 
 /-! # The loaded solution predicate agrees with indexed Lean frames
 
@@ -7,6 +9,9 @@ Carrier equivalences transport the encoded predicates and action into the
 actual HOL model. The parameter assignment constructs these equivalences;
 they are not assumed to exist for arbitrary unrelated models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

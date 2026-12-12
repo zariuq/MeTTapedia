@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.Kleene
-import Mathlib.Data.Finset.NAry
-import Mathlib.Data.Finset.Lattice.Basic
-import Mettapedia.OSLF.PathMap.PathAlgebra.FreeMonoidBoundary
+module
+
+public import Mathlib.Algebra.Order.Kleene
+public import Mathlib.Data.Finset.NAry
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mettapedia.OSLF.PathMap.PathAlgebra.FreeMonoidBoundary
 
 /-!
 # The finite-language idempotent semiring
@@ -50,6 +52,8 @@ and infinitary path algebras, not a gap in this development.
 * Mathlib, `Mathlib/Computability/Language.lean` — the infinitary model this mirrors.
 * Mathlib, `Mathlib/Data/Set/Semiring.lean` — the `SetSemiring` synonym pattern discussed above.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.PathAlgebra
 

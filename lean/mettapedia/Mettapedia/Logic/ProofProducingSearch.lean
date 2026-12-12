@@ -1,5 +1,7 @@
-import Mettapedia.Logic.DisplayedAnytimeEvidence
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+module
+
+public import Mettapedia.Logic.DisplayedAnytimeEvidence
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 
 /-!
 # Proof-producing search over an independent semantic authority
@@ -20,6 +22,9 @@ semantic authority.  This file isolates their common interface:
 The stage index is only an observation horizon.  The complete run may be
 unbounded, and absence from any finite prefix does not establish negation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

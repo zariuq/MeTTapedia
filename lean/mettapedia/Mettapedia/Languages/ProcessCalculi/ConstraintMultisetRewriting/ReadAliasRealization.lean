@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceLifting
 
 /-! # The realized physical read quotient preserves prototype alias classes -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

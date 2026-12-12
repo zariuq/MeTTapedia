@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
-import Mettapedia.GSLT.Core.LambdaTheory
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
+public import Mettapedia.GSLT.Core.LambdaTheory
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # The generated closed presentation of an arbitrary binding signature
@@ -17,6 +19,8 @@ This constructor presentation has no extra authored equations or operational
 edge generators. Their interpretations and universal comparisons are
 additional constructions, rather than premises of this definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,7 +66,7 @@ private theorem context_before (context : Ctx binding) :
   | cons sort context inductionHypothesis =>
       exact ⟨Nat.zero_lt_one, inductionHypothesis⟩
 
-private theorem family_before (arities : List (Ctx binding × binding.Srt)) :
+theorem family_before (arities : List (Ctx binding × binding.Srt)) :
     (familyCode.{v} binding arities).before (fun _ => 0) (fun _ => 1) 1 := by
   induction arities with
   | nil => trivial

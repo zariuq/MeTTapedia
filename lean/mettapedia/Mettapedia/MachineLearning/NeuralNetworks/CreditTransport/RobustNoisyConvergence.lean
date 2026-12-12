@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.IntegralQuadraticConstraint
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.IntegralQuadraticConstraint
 
 /-!
 # Robust convergence under additive solver noise
@@ -20,6 +22,8 @@ The result is trace-level.  It does not infer zero mean, independence,
 covariance, a positive-semidefinite storage matrix, or the matrix inequalities
 used by the source.  Those are distinct runtime or probabilistic obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

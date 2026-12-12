@@ -1,3 +1,5 @@
+module
+
 /-!
 # Pure-Lean SHA-256
 
@@ -7,20 +9,22 @@ Operates on UTF-8 bytes (`String.toUTF8`), matching Rust's `text.as_bytes()`.
 This is a build-time utility for artifact integrity — not used in proofs.
 -/
 
+@[expose] public section
+
 namespace MeTTailCore.Crypto.SHA256
 
 -- § Initial hash values (first 32 bits of fractional parts of square roots of first 8 primes)
-private def h0Init : UInt32 := 0x6a09e667
-private def h1Init : UInt32 := 0xbb67ae85
-private def h2Init : UInt32 := 0x3c6ef372
-private def h3Init : UInt32 := 0xa54ff53a
-private def h4Init : UInt32 := 0x510e527f
-private def h5Init : UInt32 := 0x9b05688c
-private def h6Init : UInt32 := 0x1f83d9ab
-private def h7Init : UInt32 := 0x5be0cd19
+def h0Init : UInt32 := 0x6a09e667
+def h1Init : UInt32 := 0xbb67ae85
+def h2Init : UInt32 := 0x3c6ef372
+def h3Init : UInt32 := 0xa54ff53a
+def h4Init : UInt32 := 0x510e527f
+def h5Init : UInt32 := 0x9b05688c
+def h6Init : UInt32 := 0x1f83d9ab
+def h7Init : UInt32 := 0x5be0cd19
 
 -- § Round constants (first 32 bits of fractional parts of cube roots of first 64 primes)
-private def kConsts : Array UInt32 := #[
+def kConsts : Array UInt32 := #[
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
   0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
   0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
@@ -40,29 +44,29 @@ private def kConsts : Array UInt32 := #[
 ]
 
 -- § Bitwise helpers
-private def rotr (x : UInt32) (n : UInt32) : UInt32 :=
+def rotr (x : UInt32) (n : UInt32) : UInt32 :=
   (x >>> n) ||| (x <<< (32 - n))
 
-private def ch (x y z : UInt32) : UInt32 :=
+def ch (x y z : UInt32) : UInt32 :=
   (x &&& y) ^^^ (x.complement &&& z)
 
-private def maj (x y z : UInt32) : UInt32 :=
+def maj (x y z : UInt32) : UInt32 :=
   (x &&& y) ^^^ (x &&& z) ^^^ (y &&& z)
 
-private def bigSigma0 (x : UInt32) : UInt32 :=
+def bigSigma0 (x : UInt32) : UInt32 :=
   rotr x 2 ^^^ rotr x 13 ^^^ rotr x 22
 
-private def bigSigma1 (x : UInt32) : UInt32 :=
+def bigSigma1 (x : UInt32) : UInt32 :=
   rotr x 6 ^^^ rotr x 11 ^^^ rotr x 25
 
-private def smallSigma0 (x : UInt32) : UInt32 :=
+def smallSigma0 (x : UInt32) : UInt32 :=
   rotr x 7 ^^^ rotr x 18 ^^^ (x >>> 3)
 
-private def smallSigma1 (x : UInt32) : UInt32 :=
+def smallSigma1 (x : UInt32) : UInt32 :=
   rotr x 17 ^^^ rotr x 19 ^^^ (x >>> 10)
 
 -- § Hash state
-private structure HashState where
+structure HashState where
   h0 : UInt32
   h1 : UInt32
   h2 : UInt32
@@ -72,12 +76,12 @@ private structure HashState where
   h6 : UInt32
   h7 : UInt32
 
-private def initState : HashState :=
+def initState : HashState :=
   { h0 := h0Init, h1 := h1Init, h2 := h2Init, h3 := h3Init,
     h4 := h4Init, h5 := h5Init, h6 := h6Init, h7 := h7Init }
 
 -- § Message schedule + compression for one 64-byte block
-private def processBlock (state : HashState) (block : ByteArray) : HashState :=
+def processBlock (state : HashState) (block : ByteArray) : HashState :=
   -- Build 16-word message schedule from block bytes (big-endian)
   let w0 : Array UInt32 := Id.run do
     let mut arr := Array.mkEmpty 16
@@ -123,7 +127,7 @@ private def processBlock (state : HashState) (block : ByteArray) : HashState :=
     h4 := state.h4 + e, h5 := state.h5 + f, h6 := state.h6 + g, h7 := state.h7 + h }
 
 -- § Padding: append 1-bit, zeros, then 64-bit big-endian length
-private def pad (data : ByteArray) : ByteArray := Id.run do
+def pad (data : ByteArray) : ByteArray := Id.run do
   let len := data.size
   let bitLen : UInt64 := (len.toUInt64) * 8
   -- Append 0x80
@@ -166,11 +170,11 @@ def sha256Bytes (data : ByteArray) : ByteArray :=
     return result
 
 -- § Hex encoding
-private def hexDigit (n : UInt8) : Char :=
+def hexDigit (n : UInt8) : Char :=
   if n < 10 then Char.ofNat (48 + n.toNat)  -- '0' + n
   else Char.ofNat (87 + n.toNat)             -- 'a' + (n - 10)
 
-private def byteToHex (b : UInt8) : String :=
+def byteToHex (b : UInt8) : String :=
   String.ofList [hexDigit (b >>> 4), hexDigit (b &&& 0x0f)]
 
 def toHexString (data : ByteArray) : String :=

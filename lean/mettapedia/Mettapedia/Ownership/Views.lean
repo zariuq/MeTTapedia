@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.Interface
+module
+
+public import Mettapedia.Ownership.Interface
 
 /-!
 # Bounded references as resource-bearing values
@@ -11,6 +13,8 @@ allocation/reclamation policy is not part of the view representation.
 Native projection and integer-width conversion remain separate obligations.
 No checksum, allocator success or unspecified C arithmetic is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

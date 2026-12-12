@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSource
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterSource
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramControls
+import all Init.Data.Repr
+import all Batteries.Data.Except
+
+@[expose] public section
 
 /-! The text-level theorem covers duplicate statements, escaping and Unicode.
 Malformed source spellings remain refusals rather than invented syntax. -/
@@ -43,3 +49,5 @@ theorem out_of_range_literal_cannot_be_printed :
     (print? ⟨[.fact ⟨["N"], [.number (2^63)]⟩]⟩).isOk = false := by decide_cbv
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter.Controls
+
+end

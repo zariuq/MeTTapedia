@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
-import Mettapedia.GSLT.Core.CertifiedPlanning
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Mettapedia.Languages.Metamath.InferenceSourceAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+public meta import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+public import Mettapedia.GSLT.Core.CertifiedPlanning
+public meta import Mettapedia.GSLT.Core.CertifiedPlanning
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public meta import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Mettapedia.Languages.Metamath.InferenceSourceAdmission
+public meta import Mettapedia.Languages.Metamath.InferenceSourceAdmission
 
 /-!
 # Whole-database Metamath authority for SemanticService
@@ -19,6 +25,9 @@ compressed proofs share one chronology-preserving authority.
 Formerly `Mettapedia.Languages.Metamath.DatabaseNIKAuthority`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.Metamath.DatabaseNIKAuthority`; it is now `Mettapedia.Languages.Metamath.DatabaseCheckerAuthority`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.DatabaseCheckerAuthority
 
@@ -185,7 +194,7 @@ theorem CompiledKnowledgeArtifactV1.preservesCompilationObservation
   simp [generatedKnowledgeSourceV1, knowledgeCompilationObservationV1,
     artifact.definitionGenerated]
 
-private def compiledKnowledgeArtifactV1OfAccepted
+def compiledKnowledgeArtifactV1OfAccepted
     (sourceBytes : ByteArray)
     (accepted : (compileKnowledgeArtifactV1? sourceBytes).isSome = true) :
     CompiledKnowledgeArtifactV1 sourceBytes :=

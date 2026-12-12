@@ -1,0 +1,61 @@
+--- a/lib/tcalc_gslt.metta
++++ b/lib/tcalc_gslt.metta
+@@ -51,7 +51,8 @@
+    (case (gslt:oriented (equation $n $c $ps $l $r $b) $o)
+      (((rewrite $n2 $c2 $ps2 $l2 $r2 $b2)
+        (gslt:append (gslt:occurrences $terms LNil $type $l2) (gslt:occurrences $terms LNil $type $r2))))))
+-; metavariable contexts: (capture SCOPE CONTEXT) and (ruleUse LEFT SCOPE CONTEXT)
++; Metavariable contexts: (gslt:CaptureContext SCOPE CONTEXT) and (ruleUse LEFT SCOPE CONTEXT).
++; The public evaluator operation capture is not a context constructor.
+ (= (gslt:is-suffix $xs $ys) (gslt:suffix-at $xs $ys (- (gslt:length $ys) (gslt:length $xs))))
+ (= (gslt:suffix-at $xs $ys $k) (if (< $k 0) False (if (== $k 0) (== $xs $ys) (case $ys (((LCons $y $rest) (gslt:suffix-at $xs $rest (- $k 1))) ($o False))))))
+ (= (gslt:scoped-use $left $scope $name $bound)
+@@ -60,7 +61,7 @@
+       (none (== $bound (gslt:scope-at $scope $name))))))
+ (= (gslt:meta $mc $bound $name)
+    (case $mc
+-     (((capture $scope $context)
++     (((gslt:CaptureContext $scope $context)
+        (if (== $bound (gslt:scope-at $scope $name)) (gslt:lookup-type $context $name) none))
+       ((ruleUse $left $scope $context)
+        (if (gslt:scoped-use $left $scope $name $bound) (gslt:lookup-type $context $name) none)))))
+@@ -154,7 +155,7 @@
+    (gslt:filter-context (gslt:filter-context $c (gslt:premises-forall-params $ps)) (gslt:body-local-names (rewrite $n $c $ps $l $r $b))))
+ (= (gslt:check-rule-typing $lang (rewrite $n $c $ps $l $r $b) $scope $type)
+    (let $ctx (gslt:instance-context (rewrite $n $c $ps $l $r $b))
+-     (and (gslt:check-type $lang (capture $scope $ctx) LNil $l $type)
++     (and (gslt:check-type $lang (gslt:CaptureContext $scope $ctx) LNil $l $type)
+           (and (gslt:check-type $lang (ruleUse $l $scope $ctx) LNil $r $type) (gslt:canonical $r)))))
+ (= (gslt:binds-declared (rewrite $n $c $ps $l $r $b))
+    (gslt:context-within (gslt:instance-context (rewrite $n $c $ps $l $r $b)) (gslt:append (gslt:names $l) (gslt:premises-variables $ps))))
+--- a/lib/tcalc_gslt_declared.metta
++++ b/lib/tcalc_gslt_declared.metta
+@@ -691,7 +691,7 @@
+ (= (gslt:forward-arguments-typed $lang $bound LNil LNil) True)
+ (= (gslt:forward-arguments-typed $lang $bound (LCons $a $as) (LCons $d $ds))
+    (and (gslt:image-formed (gslt:length $bound) $a)
+-        (and (gslt:check-type $lang (capture LNil LNil) $bound $a $d)
++        (and (gslt:check-type $lang (gslt:CaptureContext LNil LNil) $bound $a $d)
+              (gslt:forward-arguments-typed $lang $bound $as $ds))))
+ (= (gslt:forward-arguments-typed $lang $bound LNil (LCons $d $ds)) False)
+ (= (gslt:forward-arguments-typed $lang $bound (LCons $a $as) LNil) False)
+@@ -781,7 +781,7 @@
+         (gslt:all-binding-checks $rule $scope $names)))
+ (= (gslt:check-declared-typing $lang (rewrite $n $c $ps $l $r $b) $scope $type)
+    (let $rule (rewrite $n $c $ps $l $r $b)
+-     (and (gslt:check-type $lang (capture $scope (gslt:instance-context $rule)) LNil $l $type)
++     (and (gslt:check-type $lang (gslt:CaptureContext $scope (gslt:instance-context $rule)) LNil $l $type)
+      (and (gslt:check-declared $lang $rule LNil LNil $r $type)
+      (and (gslt:canonical $r)
+      (and (gslt:context-first-occur (gslt:instance-context $rule) $l)
+--- a/lib/tcalc_gslt_cek_occurrences.metta
++++ b/lib/tcalc_gslt_cek_occurrences.metta
+@@ -38,7 +38,7 @@
+    (gslt:erase (gslt:read-term (gslt:pattern-reader) $lang $text)))
+ (= (occ:object-at $lang $sort $p)
+    (case $p
+-     (((apply $c $args) (gslt:check-type $lang (capture LNil LNil) LNil $p (tbase $sort)))
++     (((apply $c $args) (gslt:check-type $lang (gslt:CaptureContext LNil LNil) LNil $p (tbase $sort)))
+       ($bad False))))
+ 
+ (= (occ:closed-at $grammar $sort $p) (cek:root-sorted $p $sort $grammar LNil))

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedFrames
-import Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedFrames
+public import Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
 
 /-! # Reconstructing the plugged term from a whole physical continuation
 
@@ -7,6 +9,9 @@ The frame tag identifies its constructor and strategy stage. The authored
 position table then locates the missing operand. Each successful frame read
 removes one continuation entry. The input's own size bounds this traversal.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StackDecoder
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -15,9 +20,9 @@ open Mettapedia.GSLT.Control.AuthoredEvaluation (Spec Machine)
 open StrictExecution (Node Frames Sig stack)
 open Mettapedia.Machines.Refocusing (Context)
 
-private def keys (spec : Spec) := spec.orders.flatMap fun row => (List.range row.positions.length).map (row.head,·)
+def keys (spec : Spec) := spec.orders.flatMap fun row => (List.range row.positions.length).map (row.head,·)
 
-private def findFrame (n : Layout) (spec : Spec) (label : String) :=
+def findFrame (n : Layout) (spec : Spec) (label : String) :=
   (keys spec).find? fun (head,stage) => n.frame head stage == label
 
 private theorem at_stage (n : Layout) (spec : Spec) {head : String} {stage pos : Nat}
@@ -38,7 +43,7 @@ private theorem at_stage (n : Layout) (spec : Spec) {head : String} {stage pos :
     obtain ⟨rfl,rfl⟩ := SourceInventory.frame_injective n equal
     rfl
 
-private def advance (n : Layout) (s : Spec) : Pattern → Pattern → Option (Pattern × Pattern)
+def advance (n : Layout) (s : Spec) : Pattern → Pattern → Option (Pattern × Pattern)
   | k@(.apply label _),focus =>
     (findFrame n s label).bind (fun key => resumeFrame n s key.1 key.2 k focus)
   | _,_ => none
@@ -50,7 +55,7 @@ private theorem advance_packed (n : Layout) (m : Machine) {i j : (Sig m).Kind} (
   rw [at_stage n m.spec atSlot]
   exact resume_packed n m.spec f.1 f.2 outer focus
 
-private def loop (n : Layout) (s : Spec) (root : String) : Nat → Pattern → Pattern → Option Pattern
+def loop (n : Layout) (s : Spec) (root : String) : Nat → Pattern → Pattern → Option Pattern
   | 0,_,_ => none
   | fuel+1,k,focus => if k = .apply (n.halt root) [] then some focus else
       (advance n s k focus).bind (fun q => loop n s root fuel q.2 q.1)

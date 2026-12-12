@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.BoundaryJudgments
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.BoundaryJudgments
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Evidence-bearing authority outcomes
@@ -15,6 +17,9 @@ therefore cannot be confused with either refutation or abstention.  A compact
 status is only a display quotient.  The raw two-tag native vocabulary is kept
 at the edge as a transitional wire encoding with a checked decoder.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionDerivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionDerivation
 
 /-!
 # Redundancy of non-ground clauses and inferences
@@ -36,6 +38,8 @@ redundant (`irredundant_subset`). So redundancy of clauses and inferences surviv
 redundant clauses (`NRedundant.diff`, `RedundantNInference.diff`), by the ground theorem
 `redundant_diff`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

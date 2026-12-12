@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueContinuation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueContinuation
 
 /-! # Cases of the actual seven value-worker equations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

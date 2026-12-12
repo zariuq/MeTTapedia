@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUseAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthorityControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUseAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthorityControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
 
 /-!
 # Inferred dependencies, closed outputs and retained guard constraints
@@ -11,6 +13,9 @@ dependency set. A second run has a closed conclusion, a retained local theorem
 assumption and a guard variable absent from both. Erasing the guard's equation
 store invalidates the compiled condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

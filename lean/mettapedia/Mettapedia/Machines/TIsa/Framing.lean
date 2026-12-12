@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.CellEffects
-import Mettapedia.GSLT.Logic.ResourceFrame
+module
+
+public import Mettapedia.Machines.TIsa.CellEffects
+public import Mettapedia.GSLT.Logic.ResourceFrame
 
 /-!
 # Locality and trace framing for the admitted resource profile
@@ -9,6 +11,8 @@ instruction instance. The existing forward safety calculus then frames all
 outcomes, and complete firing traces are preserved and reflected. Shared
 inputs belong to the demand, so checking only written cells is insufficient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

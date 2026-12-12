@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanScaledPressureSeededFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanScaledPressureSeededFrontier
 
 /-!
 # Scaled Pressure-Seeded Frontier on the Windowed Cole-Hopf Heat Route
@@ -13,6 +15,8 @@ The descendant candidate is
 
 for the concrete windowed vorticity tendril, with zero pressure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

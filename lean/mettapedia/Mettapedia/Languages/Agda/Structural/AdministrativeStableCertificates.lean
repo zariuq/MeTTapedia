@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservation
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservation
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

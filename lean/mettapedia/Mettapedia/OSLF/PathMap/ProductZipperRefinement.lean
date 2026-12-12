@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.Trie.DescendUntilRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.DescendUntilRefinement
 
 /-!
 # Product Zipper Refinement: Root-Level Observables
@@ -26,6 +28,8 @@ behavior needed to guide Rust:
 - seamless movement across factor boundaries
 - stopping at the first internal value when present
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap
 

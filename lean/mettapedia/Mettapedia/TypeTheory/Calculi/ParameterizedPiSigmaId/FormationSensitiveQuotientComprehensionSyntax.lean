@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientCwf
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # Native syntax of quotient comprehension maps
@@ -11,6 +13,8 @@ Argument sections and lifted substitutions are checked on the independently
 formed native telescopes; their categorical equations are proved using the
 existing comprehension universal property.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

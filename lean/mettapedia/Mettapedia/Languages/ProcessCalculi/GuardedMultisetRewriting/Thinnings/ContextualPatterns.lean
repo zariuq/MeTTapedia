@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
 
 /-!
 # Contextual occurrences in the common guarded rewriting term layer
@@ -14,6 +16,8 @@ This layer is used by the ordinary `GuardedMultisetRewriting.Step`. Scope refusa
 of instantiation, including when all variables have assigned values. There is
 no proof evaluator or guest-specific term constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.PredicateDoctrineProduct
-import Mettapedia.CategoryTheory.PredicateDoctrineProductAgreement
-import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateObject
-import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrineProduct
+public import Mettapedia.CategoryTheory.PredicateDoctrineProductAgreement
+public import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateObject
+public import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
 
 /-!
 # Classification and witness controls for paired predicates
@@ -12,6 +14,8 @@ generic predicate. It classifies its complete declared fibre, while ordinary
 truth comprehension can forget which coordinate failed. Quantifying the
 coordinates separately does not supply an input satisfying both coordinates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

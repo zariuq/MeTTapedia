@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+
+@[expose] public section
 
 /-!
 # Splits through the certificate compiler, in two profiles
@@ -119,3 +123,5 @@ theorem askSets_refuted_iff {formula : Formula 0} (regional : formula.regional =
 end Package
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

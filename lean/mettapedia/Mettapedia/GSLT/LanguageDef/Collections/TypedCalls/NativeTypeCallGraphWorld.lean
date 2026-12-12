@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorld
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveSafety
 
 /-! # Reached-operation world congruence of the complete call graph -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Tick-automaton lane recurrence
 
@@ -25,13 +28,16 @@ theory; the composition of the two is the named next lemma, not assumed
 here.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Core.TickAutomatonLaneRecurrence
 
 /-- Which end of the live occurrence store a state selects. -/
 inductive Lane where
   | oldest
   | newest
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Core.TickAutomatonLaneRecurrence.Lane
 
 /-- The ratio discipline's lane assignment on states `0..deep`: the first
 `deep` states dive to the newest occurrence, the final state pays the age

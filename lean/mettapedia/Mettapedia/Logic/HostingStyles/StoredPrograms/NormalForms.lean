@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Simulation
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Simulation
 
 /-!
 # Nothing else is reached, and where the engine and the table part
@@ -38,6 +40,9 @@ The order of evaluation does not enter: an orthogonal theory is confluent
   call of `same` on `a` and `b` has no step (`repeatedVariable_witness`).
   This is why the class asks that no variable occur twice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

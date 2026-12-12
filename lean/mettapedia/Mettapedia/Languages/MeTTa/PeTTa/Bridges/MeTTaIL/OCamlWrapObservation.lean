@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlWrapExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlWrapExecution
 
 /-! Signed wrapping has an exact completed operational observation in the
 loaded OCaml runtime, including its store and I/O frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

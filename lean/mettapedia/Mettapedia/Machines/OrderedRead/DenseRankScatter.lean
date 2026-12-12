@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedRead.ComparisonLowerBound
+module
+
+public import Mettapedia.Machines.OrderedRead.ComparisonLowerBound
 
 /-!
 # Dense supplied ranks permit noncomparison ordered delivery
@@ -12,6 +14,8 @@ initializing the slots. No pairwise comparison discovers the order.
 This does not assume that sparse native ranks fit a small array. It records
 why a comparison-only lower bound cannot forbid all ordered access paths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

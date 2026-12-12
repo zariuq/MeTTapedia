@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationSyntax
 
 /-!
 # Second-order frames inside dependent frames: the map of frame instances
@@ -23,6 +25,9 @@ solvability, and, when it reflects the equivalence, reflects models and asks of 
 **Functoriality.** Composition is preserved up to conversion on every judged term
 (`translation_comp`). The identity is preserved on translated terms (`translation_id_image`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.Set.Insert
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+module
+
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.Insert
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
 
 /-!
 # Gluing two parts of a least fixed point through what each offers the other
@@ -23,6 +25,9 @@ glued (`derives_glued`). A route that runs one part, its questions to the other 
 through a bridge clause, computes `relative` of its part, together with what it was offered (`derives_bridged`). Controls: `Controls.whole_derives`, `Controls.first_alone_misses`,
 `Controls.second_alone_misses`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Maude.ConditionalMaxBoolPrelude
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxBoolPrelude
 
 /-! Soundness of the actual Boolean-ring prelude and its constructor-equality
 hooks in the Nat/Bool model. Conditional user equations are checked with
 premises from the enlarged theory, including Boolean contexts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 5000000

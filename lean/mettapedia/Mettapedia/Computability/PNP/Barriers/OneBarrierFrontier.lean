@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.AlgebrizationOnlyCandidate
+module
+
+public import Mettapedia.Computability.PNP.Barriers.AlgebrizationOnlyCandidate
 
 /-!
 # PNP one-barrier frontier
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.Barriers.AlgebrizationOnlyCandidate
 This module collects the three checked one-barrier replacement candidates and
 proves that none of them clears the global PNP promotion gate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

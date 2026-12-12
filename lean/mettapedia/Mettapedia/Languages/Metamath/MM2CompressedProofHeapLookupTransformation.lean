@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.FiniteHeapLookupRealization
-import Mettapedia.GSLT.Core.ReservedFiniteCursorLookup
-import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapSourceBridge
+module
+
+public import Mettapedia.GSLT.Core.FiniteHeapLookupRealization
+public import Mettapedia.GSLT.Core.ReservedFiniteCursorLookup
+public import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapSourceBridge
 
 /-!
 # Authored compressed heap lookup as a finite GSLT realization
@@ -15,6 +17,9 @@ The output is still a semantic cursor GSLT, not yet the reflective MM2 atom
 machine.  That next realization must preserve these exact proof, assertion,
 and missing observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

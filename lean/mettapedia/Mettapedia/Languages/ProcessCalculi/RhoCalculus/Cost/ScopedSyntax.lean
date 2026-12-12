@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+
+@[expose] public section
 
 /-!
 # Binder-safe cost syntax

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
 
 /-!
 # Finite complete execution of scoped matcher tasks
@@ -9,6 +11,8 @@ The independently defined traced derivations characterize every completed
 machine. Erasing those origins agrees with the original scoped matcher for
 every schema, target, ambient context and initial assignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

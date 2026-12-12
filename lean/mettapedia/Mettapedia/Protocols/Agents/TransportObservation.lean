@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Conservative transport observations and independent deadlines
@@ -22,17 +25,21 @@ In particular a native timeout code does not identify which clock expired.
 The native code mapping and time representation require executable witnesses.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Agents.TransportObservation
 
 inductive FailureKind | timeout | transport | unknown
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.TransportObservation.FailureKind
 
 structure FailureView (Code : Type) where
   code : Option Code
   kind : FailureKind
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.TransportObservation.FailureView
 
 variable {Code : Type} [DecidableEq Code]
 
@@ -69,12 +76,14 @@ structure Limits where
   hard : Nat
   firstBody : Nat
   bodyIdle : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.TransportObservation.Limits
 
 structure Clock where
   started : Nat
   lastBody : Option Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.TransportObservation.Clock
 
 def expired (duration anchor now : Nat) : Bool :=
   decide (0 < duration ∧ anchor + duration ≤ now)

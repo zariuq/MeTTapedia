@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralLanguageTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralLanguageTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-!
 # Operational environments retaining authored plan positions
@@ -8,6 +10,9 @@ Child execution uses the selected annotated declarations in their original
 order. The selected execution index and the source declaration index are
 separate; matching rule names or equal rule bodies never identifies them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

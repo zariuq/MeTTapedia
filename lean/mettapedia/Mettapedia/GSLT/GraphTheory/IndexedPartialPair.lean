@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.FactorInterpretation
-import Mathlib.Data.Finset.Preimage
-import Mathlib.Data.Sigma.Basic
+module
+
+public import Mettapedia.GSLT.GraphTheory.FactorInterpretation
+public import Mathlib.Data.Finset.Preimage
+public import Mathlib.Data.Sigma.Basic
 
 /-!
 # Indexed disjoint unions of graph-model partial pairs
@@ -13,6 +15,8 @@ the existing canonical-completion interpreter then yields its theory inclusion.
 This proves a common lower bound, not realization of an exact intersection.
 The index inhabits `Type`, matching the current bundled web carrier universe.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.IndexedFamily
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Presentations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Presentations
 
 /-!
 # Control: authorizing the parallel frame is not enough
@@ -13,6 +15,9 @@ With it beside the root rule `a ~> b` (`withLoop`), `a ~> b` holds and `{a | z} 
 not (`withLoop_not_closed`): the loop rule lifts only steps that return to their source. This is why
 `IsParallelContextRule` asks the names to be distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.SmallMembers
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.SmallMembers
 
 /-!
 # Material dependent products from small section carriers
@@ -21,6 +23,8 @@ Aczel and Rathjen, *Notes on Constructive Set Theory* (2010), Definition 4.2.6
 and Proposition 5.1.4: <https://michrathjen.github.io/book.pdf>.
 All sets remain at graph-size level `u`; their member types live at `Type (u + 1)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Rules
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.InstanceNames
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Rules
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.InstanceNames
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
 
 /-!
 # The object package: the executable package with the program's codes
@@ -13,6 +15,9 @@ instances are declared at the profile's own types, so the package declares
 every quantifier and equation instance exactly as the profile's signature
 does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

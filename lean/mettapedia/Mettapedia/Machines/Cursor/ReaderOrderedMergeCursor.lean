@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReaderOrderedMerge
+module
+
+public import Mettapedia.Machines.Cursor.ReaderOrderedMerge
 
 /-!
 # Retained skipping before a two-head ordered merge
@@ -12,6 +14,8 @@ Each rejected candidate is consumed once per retained traversal. Two-head
 comparisons and a possible accepted-head test require separate constant work
 per pull; heap insertion and native successor searches remain unpriced here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

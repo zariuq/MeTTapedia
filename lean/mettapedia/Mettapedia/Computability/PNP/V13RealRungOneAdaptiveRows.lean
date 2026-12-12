@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V13RealRungOneStaticRows
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneStaticRows
 
 /-!
 # PNP v13 real rung one: adaptive row branches
@@ -12,6 +14,8 @@ incorrect hidden witnesses.
 The remaining probabilistic theorem is now the row-span counting statement
 that the realized branch is blocked with probability at most about `2^(q-m)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.PositiveTell
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Monotone
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.PositiveTell
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Monotone
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # Real Calculi on the Step: HE Matching, PeTTa Matching, Bulk Step, and Primitive Structural Walls
@@ -43,6 +45,9 @@ formal semantics in `Mettapedia` (no synthetic rank labels or enum proxies):
    * `withoutMake_subset_present` & `withoutMake_card_le`: for ANY `Selection.Valid` of a rule
      with `rule.produce = []`, the post-state present set is a subset of the pre-state present set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

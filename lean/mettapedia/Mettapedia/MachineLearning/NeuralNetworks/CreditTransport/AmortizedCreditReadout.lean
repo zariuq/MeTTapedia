@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LocalAmortizedInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LocalAmortizedInitialization
 
 /-!
 # Residual-certified amortized credit readout
@@ -9,6 +11,8 @@ local contraction certificates with a Lipschitz credit readout.  The resulting
 theorems turn solver residual tolerances into explicit credit/update tolerances
 without allowing the amortized initializer to own the solved endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

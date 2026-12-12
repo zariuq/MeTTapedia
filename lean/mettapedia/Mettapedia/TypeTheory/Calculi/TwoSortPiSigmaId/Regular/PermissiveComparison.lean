@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
 
 /-! # Regular typing as a strict subrelation of permissive typing -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

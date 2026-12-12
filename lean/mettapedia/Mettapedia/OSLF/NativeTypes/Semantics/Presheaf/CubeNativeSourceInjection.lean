@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceExtension
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticVectors
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSourceExtension
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticVectors
 
 /-!
 # Executing the common native source-to-code operation preserves its value
@@ -8,6 +10,9 @@ The supplied old-carrier section gives the actual primitive substitution.
 The original native evaluator reads the injection as the freely adjoined code
 of that exact section, at every world and through restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

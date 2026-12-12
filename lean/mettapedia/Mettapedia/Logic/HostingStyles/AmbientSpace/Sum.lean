@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Contexts
-import Mettapedia.Logic.HostingStyles.AmbientSpace.SumOfTheories
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Contexts
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.SumOfTheories
 
 /-!
 # The family as one theory: the members summed over their spaces
@@ -26,6 +28,9 @@ the interface, and in no term.
 * With the contexts of the members as they are, the sum has a linear size and
   receives no map from these theories (`linearSum_isEmpty_contextMap_scoped`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

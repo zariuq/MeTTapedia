@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationPublication
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCallControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationPublication
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCallControls
+import all Batteries.Data.Except
 
 /-! # Publication, subsequent dispatch and unsafe narrowing controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

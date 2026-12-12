@@ -1,8 +1,10 @@
-import Mettapedia.Computability.HutterComputability
+module
 
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic
+public import Mettapedia.Computability.HutterComputability
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Tactic
 
 /-!
 # Lower semicomputability of rational-valued functions (Hutter, Chapter 2)
@@ -22,6 +24,8 @@ The witness is the standard floor approximation:
 
 Then `dyadic (a x n) n` is an increasing sequence converging to `(num x)/(den x)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.Hutter
 

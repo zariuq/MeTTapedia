@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ProofState
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ProofState
 
 /-!
 # Navier-Stokes roadmap
@@ -6,6 +8,9 @@ import Mettapedia.FluidDynamics.NavierStokes.ProofState
 This module records the checked route order for the current Navier-Stokes lane.
 It is a roadmap for honest proof-state movement, not a Millennium problem result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

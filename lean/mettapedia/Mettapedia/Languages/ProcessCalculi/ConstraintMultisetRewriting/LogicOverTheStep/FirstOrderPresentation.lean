@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.PresentationMeetsStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
-import Mathlib.Logic.Equiv.Finset
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.PresentationMeetsStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+public import Mathlib.Logic.Equiv.Finset
 
 /-!
 # The authored presentation meets the first-order step
@@ -22,6 +24,9 @@ them:
   under every rule set, is the presentation's possibility after a choice of firing, pulled back
   along the state's code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

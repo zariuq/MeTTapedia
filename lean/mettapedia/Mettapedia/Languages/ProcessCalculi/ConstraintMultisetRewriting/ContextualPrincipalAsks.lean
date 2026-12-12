@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAskTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveAskTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
 
 /-!
 # Principal solutions reflect asks for the same equation problem
@@ -13,6 +15,8 @@ required here for the earlier problem.
 The equation problem, physical world and schema-local interfaces are retained.
 Completed solver updates supply the principal-answer hypothesis directly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

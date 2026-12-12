@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FairSearch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FairSearch
 
 /-!
 # Search firings license a guarded firing, in one store
@@ -23,6 +25,8 @@ The program is monotone (`program_monotone`).
   fragment check in place of the certificate check, the guarded firing for `{0}` fires at once on
   the datum `0` that reaches the bad state `1`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

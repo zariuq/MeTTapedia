@@ -1,8 +1,12 @@
-import Mettapedia.Languages.CHR.MachineReady
+module
+
+public import Mettapedia.Languages.CHR.MachineReady
 
 /-! Bounded runs compose: running `first` ticks and then `second` is running
 `first + second`; a stopped or finished state stays put; runs keep the heads
 invariant. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

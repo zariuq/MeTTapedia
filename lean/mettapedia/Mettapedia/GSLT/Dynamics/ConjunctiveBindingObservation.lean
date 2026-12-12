@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveBindingEnumeration
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveBindingEnumeration
 
 /-!
 # Occurrence-bag observations across binding schedules
@@ -8,6 +10,8 @@ bindings paired with occurrence witnesses, not only its cardinality. Every
 commutative readout follows. Ordered consumers require a separate permission:
 the variable-at-a-time engine can enumerate the same bag in a different order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

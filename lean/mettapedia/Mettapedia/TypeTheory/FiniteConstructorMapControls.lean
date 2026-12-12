@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FiniteConstructorNaturality
+module
+
+public import Mettapedia.TypeTheory.FiniteConstructorNaturality
 
 /-!
 # Guarded field-map controls
@@ -7,6 +9,8 @@ Two natural-valued fields and an empty constructor retain their occurrences.
 Mapping natural fields to Booleans is reversible on zero and one. Outside
 that guard, distinct source payloads have the same mapped payload.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceSemantics
 
 /-!
 # Absence of a complete source query
@@ -12,6 +14,8 @@ The construction is the query component of `SourceList.absent`; its continuation
 uses the original substitution. Qualification of the native adaptive scan is a
 separate implementation obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

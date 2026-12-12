@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
-import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
+public import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
 
 /-!
 # Actual local predicates in the native power presheaf
@@ -9,6 +11,8 @@ restriction, not a global subfunctor lookup. Evaluation and generic truth
 give its membership predicate. Every global subfunctor has a characteristic
 name among these local sections, with an earned membership comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiringControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
+public meta import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiringControls
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiringControls
 
 /-! # Rigid sibling checks when the same body is available at the same port -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedRootRule.Controls
 open Mettapedia.OSLF.Binding
@@ -13,8 +20,8 @@ local instance : DecidableEq Mettapedia.Algorithms.Compression.FramedTree.Tree :
 local instance : DecidableEq base.Srt := inferInstanceAs (DecidableEq Unit)
 local instance : DecidableEq extended.Srt := inferInstanceAs (DecidableEq Unit)
 
-private def rhs := (PartTransfer.atAs? both [0,0,0] (two,())).get (by rfl)
-private def rule : Rule declaration fId [] two two () := ⟨both,[1,0,0],rhs.1,entire,reverse_⟩
+def rhs := (PartTransfer.atAs? both [0,0,0] (two,())).get (by rfl)
+def rule : Rule declaration fId [] two two () := ⟨both,[1,0,0],rhs.1,entire,reverse_⟩
 
 /-- Both inputs still expose the identical right-hand body. Changing the
 rigid left sibling prevents issuance, as does a non-variable capture. -/

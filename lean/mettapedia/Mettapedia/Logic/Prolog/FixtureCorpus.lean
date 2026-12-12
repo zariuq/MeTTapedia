@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.Eval
+module
+
+public import Mettapedia.Logic.Prolog.Eval
 
 /-!
 # Prolog Fixture Corpus (ISO/Logtalk-Sourced)
@@ -23,6 +25,8 @@ Each fixture theorem is either:
   - `tests/prolog/predicates/not_unifiable_2/tests.lgt`
   - `tests/prolog/predicates/findall_3/tests.lgt`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog
 

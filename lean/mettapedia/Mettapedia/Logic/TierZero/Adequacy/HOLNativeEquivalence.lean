@@ -1,17 +1,22 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveRegistryHistory
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessDomain
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionModels
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePrimitiveRegistryHistory
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessDomain
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionModels
 
 /-! Source-to-public-session correspondence. The source certificate supplies
 its own addressed program. A receiver owns its signature and can inspect
 new syntax independently before accepting that program in any view. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeEquivalence
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeInference HOLNativeCompleteness Compiler
 open HOLNativeSessionCompleteness (coldAudit)
-open private fresh_session from Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness
-open private indices from Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessLink
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeSessionCompleteness (fresh_session)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Link (indices)
 
 theorem source_to_public {v ms claim cert ops} {policy : AxiomPolicy} [DecidablePred policy]
     (domain : SourceDomain v ms claim cert ops) (accepted : (ProofSystem.checker policy).check claim cert = true) :

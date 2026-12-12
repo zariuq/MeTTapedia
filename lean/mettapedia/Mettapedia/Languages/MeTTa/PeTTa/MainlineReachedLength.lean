@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveApplication
-import Mettapedia.Logic.LP.RuntimeListCompletion
-import Mettapedia.Logic.ConstraintTypes.TraceEnumeration
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveApplication
+public import Mettapedia.Logic.LP.RuntimeListCompletion
+public import Mettapedia.Logic.ConstraintTypes.TraceEnumeration
 
 /-!
 # Length alternatives of a reached PeTTa call
@@ -15,6 +17,9 @@ This boundary starts after recognition of the symbol and any private
 partial expansion. The unregistered route is handed back without counting
 the spine; its graph-wide acyclicity check is a different operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

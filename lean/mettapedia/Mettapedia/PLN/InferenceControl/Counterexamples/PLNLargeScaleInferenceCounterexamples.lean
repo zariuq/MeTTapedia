@@ -1,7 +1,9 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInclusionExclusionIdentifiability
-import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDynamicsCounterexample
-import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
-import Mettapedia.PLN.InferenceControl.PremiseSelection.CoverageCounterexamples
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInclusionExclusionIdentifiability
+public import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDynamicsCounterexample
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.CoverageCounterexamples
 
 /-!
 # Large-Scale Inference Counterexample Index
@@ -16,6 +18,8 @@ track. It re-exports stable aliases for the main negative and corrected-positive
 
 The intent is navigational stability for paper/theorem-index references.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.Counterexamples.PLNLargeScaleInferenceCounterexamples
 

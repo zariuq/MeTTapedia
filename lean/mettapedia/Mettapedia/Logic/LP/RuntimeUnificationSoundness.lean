@@ -1,7 +1,9 @@
-import Mettapedia.Logic.LP.RuntimeUnifierSoundness
-import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
-import Mettapedia.Logic.LP.Substitution
-import Mettapedia.Logic.LP.SLD
+module
+
+public import Mettapedia.Logic.LP.RuntimeUnifierSoundness
+public import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
+public import Mettapedia.Logic.LP.Substitution
+public import Mettapedia.Logic.LP.SLD
 
 /-!
 # Toward success soundness of the runtime graph unifier
@@ -31,6 +33,9 @@ Design, chosen to avoid fighting the fixed readback budget:
 * readback is connected to convergence by `readTermFuel_of_root`, and final
   `Heap.readTerm` statements follow by fuel monotonicity alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeUnificationSoundness

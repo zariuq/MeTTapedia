@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

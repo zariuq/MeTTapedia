@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Assignments
-import Mettapedia.Languages.MeTTa.SpaceTheory.ConstructorSyntax
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Data.Multiset.MapFold
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Assignments
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ConstructorSyntax
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Data.Multiset.MapFold
 
 /-!
 # Symbol renaming of a space's static theory
@@ -12,6 +14,9 @@ identities, variables, or grounded payloads. It must fix the syntax of
 type and subtype assignments. When it also transports the base typing
 judgments, it preserves and reflects every assignment-generated type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

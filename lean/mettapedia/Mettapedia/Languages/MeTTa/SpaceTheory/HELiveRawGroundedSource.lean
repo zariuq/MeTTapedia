@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+@[expose] public section
 
 /-!
 # The ordinary HE grounded producer
@@ -88,3 +92,5 @@ theorem emitted_result_reads_its_reached_frame (occurrence : NativeOccurrence) :
 #print axioms emitted_result_reads_its_reached_frame
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawGroundedInvocation
+
+end

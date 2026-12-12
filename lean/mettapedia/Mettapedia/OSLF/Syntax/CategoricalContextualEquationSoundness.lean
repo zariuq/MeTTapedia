@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingStageOperations
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationSatisfaction
-import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
-import Mettapedia.OSLF.Syntax.SecondOrderContextualSchemaInterpretation
-import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
-import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStageOperations
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationSatisfaction
+public import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
+public import Mettapedia.OSLF.Syntax.SecondOrderContextualSchemaInterpretation
+public import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
+public import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
 
 /-!
 # Ambient equation instances in categorical binding models
@@ -13,6 +15,9 @@ Global satisfaction of authored equations therefore supplies equation laws
 in every generalized-element binding clone, including bodies parameterized
 by a stage object.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ private theorem toSyntax_ambient (X : Object S) :
   | _, _, .nil => rfl
   | _, _, .cons head tail => congrArg (Args.cons head) (toSyntax_ambient X tail)
 
-private def restrictedTermsHom (X : Object S) :
+def restrictedTermsHom (X : Object S) :
     FreeBindingClone.Hom (termAlgebra X)
       (restrictAlgebra X (BindingCloneAlgebra.terms (withMetas S X.arities))) where
   raw :=
@@ -126,7 +131,7 @@ theorem stage_dependencySatisfies {schema : List (MetaArity S)}
   exact congrArg ((M.stage Z).substitution.substitute env)
     (M.stage_schema_sound equations sat Z i body)
 
-private def joinEnv {W : D} {Γ Δ : Ctx S} (arguments : M.Env W Γ)
+def joinEnv {W : D} {Γ Δ : Ctx S} (arguments : M.Env W Γ)
     (ambient : M.Env W Δ) : M.Env W (Γ ++ Δ) :=
   SemanticContextualMetavariables.joinEnvironment
     (F := fun _ s => W ⟶ M.sort s) (Δ := []) arguments ambient

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
-import Mettapedia.OSLF.Syntax.BindingSchemaInterpretation
-import Mettapedia.OSLF.Framework.ModalHypercube
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+public import Mettapedia.OSLF.Syntax.BindingSchemaInterpretation
+public import Mettapedia.OSLF.Framework.ModalHypercube
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,8 +1,30 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
-import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
-import Mettapedia.Languages.Metamath.ByteSliceForInSupport
+module
 
+public import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+import all Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
+import all Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
+public import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+import all Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+public import Mettapedia.Languages.Metamath.ByteSliceForInSupport
+import all Mettapedia.Languages.Metamath.ByteSliceForInSupport
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Std.Data.ByteSlice
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Raw compressed payloads through the shipped mm-lean4 parser
 
@@ -18,6 +40,9 @@ Layer 1 (this section): the slice-of-span constructor and the
 loop-free content bridge — `sliceBytes` of a constructed slice is
 exactly the composition's `spanBytes`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextualControls
 
 /-!
 # Actual bounded eta conversion and residual controls
@@ -9,6 +11,9 @@ expansion. The actual type-directed converter discharges their equation.
 A dependent-pair example uses the same executable path. A non-pattern
 application remains residual, and a zero budget retains even the eta equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

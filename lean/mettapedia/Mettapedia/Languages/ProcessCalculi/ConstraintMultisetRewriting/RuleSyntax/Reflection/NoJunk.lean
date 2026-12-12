@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Interpreter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Interpreter
 
 /-!
 # The code algebra has no junk solutions over drop-free terms
@@ -29,6 +31,8 @@ stuck values stay apart (`squash_keeps_apart`).
 Not compared here: the freshness of openings, so the step over `Expr` as a whole is not compared with
 a first-order step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

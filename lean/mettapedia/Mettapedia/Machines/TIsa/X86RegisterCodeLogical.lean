@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86LogicalRecipes
-import Mettapedia.Machines.TIsa.RegisterCodeLowering
+module
+
+public import Mettapedia.Machines.TIsa.X86LogicalRecipes
+public import Mettapedia.Machines.TIsa.RegisterCodeLowering
 
 /-!
 # RegisterCode logical blocks through the native component compiler
@@ -13,6 +15,9 @@ Accepted blocks expand through the certified alias-aware logical recipes.
 Native placement, readiness, frames and exact fetched counts remain explicit.
 Control, other scalar operations and the public ABI are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86RegisterCodeLogical

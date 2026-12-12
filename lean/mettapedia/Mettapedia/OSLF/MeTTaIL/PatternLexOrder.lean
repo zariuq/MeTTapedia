@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Data.List.Sort
-import Mettapedia.Data.List.CachedMergeSort
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Data.List.Sort
+public import Mettapedia.Data.List.CachedMergeSort
 
 /-!
 # A lexicographic order on patterns that a MeTTa runtime can evaluate
@@ -19,6 +21,8 @@ grow far too fast to compute outside proofs.
 The same definitions were first written for rho's lexicographic canonical form
 (`RhoCalculus.LexCanonical`); they are language independent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -267,7 +271,7 @@ theorem sortLex_eq_mergeSort (patterns : List Pattern) :
   simpa only [sortLex, compare_eq] using
     (List.mergeSort_eq_insertionSort PatternLe patterns).symm
 
-private def sortLexCached (patterns : List Pattern) : List Pattern :=
+def sortLexCached (patterns : List Pattern) : List Pattern :=
   List.mergeSortWithOrderedCheck ser lexLe patterns
 
 @[csimp] theorem sortLex_eq_cached : sortLex = sortLexCached := by

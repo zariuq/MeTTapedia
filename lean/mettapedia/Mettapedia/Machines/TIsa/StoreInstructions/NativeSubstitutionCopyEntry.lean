@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapSnapshot
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionReserve
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapSnapshot
 
 /-!
 # Addressing the reserved edge suffix
@@ -8,6 +10,9 @@ Use the edge base in the agenda metadata and the checked staged
 ordinal, not an address supplied by the caller. This short block
 temporarily lends RBX to the copy loop.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

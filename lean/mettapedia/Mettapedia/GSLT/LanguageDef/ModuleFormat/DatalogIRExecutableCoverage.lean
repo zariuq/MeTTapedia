@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPreparationCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPreparationCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
 
 /-! Every typed source program in the supported nonfloating scalar profile
 is accepted by the executable preparation path. This supplies preparation
 coverage rather than assuming a successful compiler result. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

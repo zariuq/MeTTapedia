@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.Syntax
+module
+
+public import Mettapedia.Languages.OCaml.Syntax
 
 /-! Ordinary postorder assembly for indexed code. Child builders finish before
 their instruction is installed. This is neither a source parser nor a runtime
 interpreter; syntax frontends can use the same code-allocation interface. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

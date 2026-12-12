@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
 
 /-!
 # The recovered binding parser and actual normalized functor
@@ -7,6 +9,9 @@ Their equality follows from the earned complete assignment reconstruction and
 the independent raw-expression evaluator. It retains every generated object
 and arrow, including the chosen product and function comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

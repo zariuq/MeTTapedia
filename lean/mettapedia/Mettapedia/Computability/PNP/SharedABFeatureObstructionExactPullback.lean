@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionReducedFiniteProbe
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionReducedFiniteProbe
 
 /-!
 # Shared `(a,b)` feature obstructions: exact pullback layer
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABFeatureObstructionReducedFiniteProbe
 This module lifts reduced `(a,b)` image lower bounds across exact visible
 families that factor through the raw `(a,b)` surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReadback
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonPrograms
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReadback
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonPrograms
 
 /-!
 # Contextual equation interpretation in operational presheaves
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonPrograms
 Authored schema interpretation at a presheaf point uses the original clone's
 contextual metavariable values and its independent ordinary environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

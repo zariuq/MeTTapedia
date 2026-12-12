@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+
+@[expose] public section
 
 /-!
 # Layout and branches of the emitted observer tape
@@ -104,3 +108,5 @@ theorem fetched_branch (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
   cases passed <;> exact endpoint
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverCode
+
+end

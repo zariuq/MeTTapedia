@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericRule
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericRule
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
 
 /-!
 # Firing trees factor through the generic objects
@@ -10,6 +12,9 @@ substitution, and a rule node factors through the rule's generic occurrence:
 the arrow of the substituted tree, or of the node, is an arrow into the
 generic object followed by the generic arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

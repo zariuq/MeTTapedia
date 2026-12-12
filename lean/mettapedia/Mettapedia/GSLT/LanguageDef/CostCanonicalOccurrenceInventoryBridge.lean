@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceDepths
-import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
-import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceDepths
+public import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
 
 /-!
 # Canonical occurrence ancestry into finite atom inventories
@@ -9,6 +11,9 @@ Canonical occurrence reflection stops at the atomized source frame.  This
 module inverts the structural atom renaming once more, recovering the exact
 authored occurrence and hence its finite inventory position.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

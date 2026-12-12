@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GroundDenseHeadCompilation
 
 /-!
 # Compiled match programs
@@ -18,6 +20,8 @@ Repeated variables are covered; linearity is not an admission condition.
 Two controls show that the static first-occurrence decision is what carries
 the equality check.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledMatchProgram
 

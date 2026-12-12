@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
 
 /-!
 # Checked incremental decomposition
@@ -23,6 +25,8 @@ The final adapter instantiates the algorithm with binary programs and constructs
 the existing KolmogorovComplexity.CompressionStep, rather than introducing a
 second mathematical notion of a compressive feature.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.Checked
 

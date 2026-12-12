@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
 
 /-!
 # Finite-coin postprocessing: observed injectivity
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
 Only collisions on actually observed finite-coin samples matter for exact
 preservation of balanced fibers and fiber counts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

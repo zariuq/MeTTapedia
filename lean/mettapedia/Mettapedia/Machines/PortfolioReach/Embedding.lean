@@ -1,4 +1,7 @@
-import Mettapedia.Machines.PortfolioReach.Need
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Machines.PortfolioReach.Need
 
 /-!
 # A witness portfolio wherever the `once` or `select k` sits
@@ -33,6 +36,8 @@ when those goals are determinate on every answer of the call
 (`Controls.failing_goal_is_not_hoisted`), nor one that can answer twice
 (`Controls.branching_goal_is_not_determinate`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

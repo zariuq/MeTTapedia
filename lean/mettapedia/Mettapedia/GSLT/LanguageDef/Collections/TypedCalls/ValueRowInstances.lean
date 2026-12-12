@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
 
 /-!
 # First-path instances of hereditary row-free values
@@ -18,6 +20,9 @@ These are results over the existing set-of-ground-solutions `ValueRows`
 semantics. They do not identify two concrete binding records, encode the
 native type store, or prove a source-to-C value interpretation by themselves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

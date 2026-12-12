@@ -1,6 +1,16 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMRecoveryInjectiveThresholdObstruction
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMRecoveryInjectiveThresholdObstruction
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Tactic.NormNum
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
+
+import all Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMRecoveryInjectiveThresholdObstruction
+import all Mathlib.Probability.Distributions.Uniform
+import all Mathlib.Tactic.NormNum
+import all Mettapedia.Computability.PNP.FinitePMFPointMassBound
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -14,7 +24,7 @@ local instance exactVisiblePostSwitchSurfaceBitVec1k1NonemptyActualSparseRecover
 
 noncomputable def uniformMeasureBitVec1k1ActualSparseRecoveryInjectiveThresholdBoundedSample :
     PMF (ExactVisiblePostSwitchData (BitVec 1) 1) :=
-  PMF.uniformOfFintype _
+  PMF.uniformPMF _
 
 theorem boundedSamplePluginMajorityActualSwitchedLocalInterfaceBitVec1k1SampleBound0_not_surjective :
     ¬ Function.Surjective

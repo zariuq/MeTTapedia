@@ -1,5 +1,8 @@
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Tactic
 
 /-!
 # Scoped outcomes and resolved expected-error tests
@@ -27,6 +30,8 @@ separate law. There is no recursion, mutable state, IO, interruption, resource
 finalization, or test-plan discovery in this finite model.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.RunContracts.ScopedOutcome
@@ -37,7 +42,8 @@ variable {α : Type u} {ε : Type v} {Id : Type w}
 inductive Outcome (α : Type u) (ε : Type v) where
   | value (payload : α)
   | raised (fault : ε)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.RunContracts.ScopedOutcome.Outcome
 
 abbrev Handler (α : Type u) (ε : Type v) := ε → Option (Outcome α ε)
 
@@ -301,7 +307,8 @@ namespace Controls
 inductive Payload where
   | number (value : Nat)
   | errorData (message : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.RunContracts.ScopedOutcome.Controls.Payload
 
 def acceptsValues : Expectation Payload String := .answers (fun _ => true)
 def expectsBoom : Expectation Payload String := .raises (· == "boom")

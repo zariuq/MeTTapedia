@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ConstraintPropagation
-import Mathlib.Order.OrderIsoNat
+module
+
+public import Mettapedia.Machines.ConstraintPropagation
+public import Mathlib.Order.OrderIsoNat
 
 /-!
 # Representation constraints across control transfers
@@ -9,6 +11,8 @@ opposite edges require the same representation, as at a return that writes
 directly into a receiving slot. An unchanged covering pass certifies
 closure. Any completed iteration gives the least solution above its seeds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

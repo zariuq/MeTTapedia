@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
 
 /-!
 # Tagged state terms and one-term rules on Transform
@@ -9,6 +11,9 @@ named primitive relations, but matching and all unchanged fields are
 part of the rule itself. The theorem for a singleton multiset accounts
 for the whole firing, in both directions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

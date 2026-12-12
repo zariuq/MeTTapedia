@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualHeyting
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualHeyting
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
 
 /-!
 # Assumptions across generated data displays
@@ -9,6 +11,8 @@ assumed after the binder. Both directions are assembled from typed generated
 substitutions and their complete guards. The data tuple is retained, while
 the two raw context presentations remain separate objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

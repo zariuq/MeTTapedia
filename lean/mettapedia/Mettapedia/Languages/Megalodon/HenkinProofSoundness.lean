@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
+
+@[expose] public section
 
 /-!
 # Native monomorphic proof soundness in Henkin models
@@ -285,3 +289,5 @@ theorem checkProof_sound
 #print axioms checkProof_sound
 
 end Mettapedia.Languages.Megalodon.HenkinTermInterpretation.NativeProof
+
+end

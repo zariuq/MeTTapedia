@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingPrimitiveOperations
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredOperationalProfile
-import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingPrimitiveOperations
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredOperationalProfile
+public import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
 
 /-!
 # The independent five-rule source operational guest
@@ -13,6 +15,9 @@ reference-bound evidence function and an unbound stored term. Carrier keeps
 both its reference and stored term passive. These domains do not depend on a
 continuation representation or an operational target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

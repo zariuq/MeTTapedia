@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.CredalFormation
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+module
+
+public import Mettapedia.KR.ConceptOntology.CredalFormation
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # Credal Concept Formation as PLN Width-Complement ITVs
@@ -11,6 +13,8 @@ It is deliberately finite and projective: the uncertainty is over the finite
 gate family already used by `gateCredalProjectiveSpec`. It does not assert a
 full de-Finetti process semantics for formed concepts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
 

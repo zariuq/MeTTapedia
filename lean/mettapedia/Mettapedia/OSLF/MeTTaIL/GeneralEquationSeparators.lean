@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # Separating controls for finite equation and alpha admission
@@ -9,6 +11,9 @@ syntactic contexts. Normalizing alpha metadata repairs repeated captures only
 when that policy is actually applied. Neither control turns administrative
 equation paths into new primitive physical events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

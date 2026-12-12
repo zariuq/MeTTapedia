@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Authored syntax as inert data in a shared atom space
@@ -10,6 +12,9 @@ collection remainder names survive. The `authored-rewrite` tag requests this
 language; its payload does not become an MM2 template merely by being stored.
 This is a symbolic data boundary, not a textual parser theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

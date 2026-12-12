@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSymbolicKnowledge
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSymbolicKnowledge
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedPremiseTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
 
 /-!
 # Append the original equations of a selected snapshot step
@@ -10,6 +12,9 @@ segment after selection. Older segments keep their raw
 handles. Publishing the resulting tape keeps the actual
 equations of the step, not a substitution from one model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1700000
@@ -92,7 +97,7 @@ theorem fits (codes : Codes (Term σ)) (before : Tape) (additions : List (Term �
 
 namespace Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   vars := Empty
   constants := Bool
   relationSymbols := Empty
@@ -100,16 +105,16 @@ private abbrev signature : LPSignature where
   functionSymbols := Empty
   functionArity := nofun
 
-private def encode : Term signature → Option Word
+def encode : Term signature → Option Word
   | .var v => nomatch v
   | .const false => some 0
   | .const true => some 1
   | .app f _ => nomatch f
 
-private def decode (word : Word) : Option (Term signature) :=
+def decode (word : Word) : Option (Term signature) :=
   if word = 0 then some (.const false) else if word = 1 then some (.const true) else none
 
-private def codes : Codes (Term signature) :=
+def codes : Codes (Term signature) :=
   ⟨encode, decode, by
     intro value word found
     cases value with
@@ -118,8 +123,8 @@ private def codes : Codes (Term signature) :=
     | const b =>
       cases b <;> have same := Option.some.inj found <;> subst word <;> rfl⟩
 
-private def snapshot : Tape := ⟨#[⟨0, 0, 0⟩], [1]⟩
-private def equation : Term signature × Term signature := (.const false, .const true)
+def snapshot : Tape := ⟨#[⟨0, 0, 0⟩], [1]⟩
+def equation : Term signature × Term signature := (.const false, .const true)
 
 theorem two_mentions_append_two_records_without_copying_the_old_segment :
     ((append codes snapshot [equation, equation]).map fun t => (t.storage.toList, t.segments)) =

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGenerator
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGenerator
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
 
 /-!
 # Controls for ground superposition
@@ -21,6 +23,8 @@ with `p` and containing the subterm relation, so a ground simplification orderin
   prefers another clause and so never selects `a ≈ ⊤` never derives it (`starved`: a run that never
   selects a clause whose removal leaves a satisfiable set never derives the empty clause).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -162,7 +166,7 @@ theorem key_injective : Function.Injective key := by
 
 instance : LinearOrder (GroundTerm sig) := LinearOrder.lift' key key_injective
 
-instance : WellFoundedLT (GroundTerm sig) := ⟨InvImage.wf key wellFounded_lt⟩
+instance : WellFoundedLT (GroundTerm sig) := InvImage.wf key wellFounded_lt
 
 theorem lt_iff_key {s t : GroundTerm sig} : s < t ↔ key s < key t := Iff.rfl
 

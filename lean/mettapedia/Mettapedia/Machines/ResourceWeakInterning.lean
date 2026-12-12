@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
+module
+
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
 
 /-!
 # Weak interning of immutable content in the owned resource heap
@@ -15,6 +17,8 @@ not asserted. A dialect exposing stronger nominal identity needs a stronger
 contract. The sequential algorithm also does not establish concurrent pinning,
 allocator failure behavior, or nonwrapping native generation counters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

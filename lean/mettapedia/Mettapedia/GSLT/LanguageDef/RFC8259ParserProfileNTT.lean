@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
 
 /-!
 # RFC 8259 parser-profile native-type diagnostics
@@ -13,6 +15,9 @@ byte-level decoder theorem is still needed to authenticate an external wire
 file as this in-memory value.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileNTT
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -22,7 +27,7 @@ open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 
-private def offsetRange (first count : Nat) : List Nat :=
+def offsetRange (first count : Nat) : List Nat :=
   (List.range count).map (first + ·)
 
 /-- The exact finite data carried by `RFC8259JsonParserV1`. -/
@@ -119,7 +124,7 @@ theorem quotation_mutation_changes_semantics :
 
 /-! ## Native structural schema -/
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label := label
   category := category

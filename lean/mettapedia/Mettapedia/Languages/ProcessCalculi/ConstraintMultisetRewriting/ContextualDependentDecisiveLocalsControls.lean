@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveLocals
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveLocals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionControls
 
 /-!
 # Decisiveness on a concrete store with distinct rigid locals
@@ -11,6 +13,9 @@ driver's decision on that class (`ContextualDependentDecisiveDriver.Settled.deci
 applies to it, as an instance: at one joint budget and at every larger one, the rigid solver refutes
 it with a certified refutation and keeps that outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

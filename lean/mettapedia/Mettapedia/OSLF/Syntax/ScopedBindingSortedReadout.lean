@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingSortedSignature
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingSortedSignature
 
 /-!
 # Complete scoped binding term readout
@@ -8,6 +10,8 @@ position and the entire argument family. The independent inverse traverses
 the sorted constructor tree and assembles the original binding arguments.
 Both roundtrips are proved structurally.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

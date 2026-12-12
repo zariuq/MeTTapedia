@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
 
 /-!
 # Navier-Stokes Witness-Construction Uniform-Vorticity Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUnif
 Small theorem-level checks for lifting finite-time witness obstructions to the
 uniform-vorticity-packaged data surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

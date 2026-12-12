@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureAny
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureAny
 
 /-!
 # Closure of the cumulative round: decomposition between spines of one local
@@ -17,6 +19,9 @@ domain of `x`'s type instantiated at the arguments before it, on its own side (`
 So the decomposition keeps the permuted class (`spineWeighed_keeps`), and with R94's former decomposition and the
 decomposition under abstractions so does R99's committed decomposition (`decomposeAny_keeps_permuted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

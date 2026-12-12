@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianModelSiftedColimits
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
-import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
-import Mathlib.CategoryTheory.Limits.Lattice
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelSiftedColimits
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+public import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
+public import Mathlib.CategoryTheory.Limits.Lattice
 
 /-!
 # Cartesian semantic interpretations of authored rho contexts
@@ -12,6 +14,8 @@ That category has finite limits computed in the surrounding functor category.
 The constant two-element presheaf is a negative control: it does not preserve
 the empty authored context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

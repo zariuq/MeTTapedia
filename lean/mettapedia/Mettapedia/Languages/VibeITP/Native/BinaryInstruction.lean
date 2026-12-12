@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.BinaryDecoder
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BinaryDecoder
 
 /-! Declared binary records correspond to all 26 independent instructions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

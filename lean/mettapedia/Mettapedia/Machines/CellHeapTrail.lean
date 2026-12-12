@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedCellHeap
+module
+
+public import Mettapedia.Machines.OrderedCellHeap
 
 /-!
 # Conditional undo on a logical cell heap
@@ -9,6 +11,8 @@ to a cell allocated after the latest choice needs no record for that choice.
 A cut absorbs the bypassed intervals into the surviving one, retaining
 the history of cells that will survive its reset.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

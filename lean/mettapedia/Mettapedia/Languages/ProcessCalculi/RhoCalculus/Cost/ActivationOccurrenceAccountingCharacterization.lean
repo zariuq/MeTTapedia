@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathAccounting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathAccounting
 
 /-!
 # When firing counts agree with physical and receipt counts
@@ -8,6 +10,9 @@ one cell per firing. The receipt counts the same consumed signing atoms when
 the initial configuration is an actual generated parser image. These laws
 classify complete paths, including later firings created by substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

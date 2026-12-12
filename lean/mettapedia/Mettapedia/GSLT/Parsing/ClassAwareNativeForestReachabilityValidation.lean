@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityInventory
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestIdentityInventory
 
 /-!
 # Executable reachability validation for a native packed forest
@@ -8,6 +10,9 @@ exported root.  This module mirrors that finite check independently in Lean.
 Membership in the computed closure constructs the existing semantic
 `Reachable` judgment; it is not inferred from node or choice counts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -187,7 +192,7 @@ theorem validateStructure_sound {view : ForestView}
 
 /-! ## Positive and negative controls -/
 
-private def rootOnlyNode : Node := {
+def rootOnlyNode : Node := {
   kind := .epsilon
   scalarStart := 0
   scalarStop := 0
@@ -197,7 +202,7 @@ private def rootOnlyNode : Node := {
   choiceCount := 0
 }
 
-private def rootOnlyView : ForestView := {
+def rootOnlyView : ForestView := {
   nodes := [rootOnlyNode]
   choices := []
   roots := [0]

@@ -1,10 +1,12 @@
-import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import Mathlib.Algebra.Category.MonCat.Basic
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Algebra.Group.Prod
-import Mathlib.Algebra.Group.Nat.Defs
+module
+
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.Algebra.Category.MonCat.Basic
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Algebra.Group.Prod
+public import Mathlib.Algebra.Group.Nat.Defs
 
 /-!
 # The indexed world-model doctrine
@@ -35,6 +37,8 @@ a question, an arrow that changes the evidence monoid, and a state map that keep
 the old answers only under another evidence reading and is therefore not a
 morphism over the arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

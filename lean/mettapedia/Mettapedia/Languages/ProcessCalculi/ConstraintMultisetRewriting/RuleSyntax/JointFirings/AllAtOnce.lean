@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
 
 /-!
 # One rule, one step of `every`, as many rows as there are tokens
@@ -15,6 +17,8 @@ on the first-order step), and no finite list of rules rewrites "every copy of `a
 once (`Representation.allAtOnce_not_finite`). The bag step is not a finite program of one-match firings
 in disguise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,7 +58,7 @@ theorem spendAll_read (n : ℕ) : (spendAll n).selection.read = [] := by
 
 /-- **Spending every token is admitted as `every`, for every number of tokens.** -/
 theorem spendAll_every (n : ℕ) :
-    Bag.AdmitsEvery X (tokensAt (Finset.range n)) tokens (spendAll n) := by
+    Bag.AdmitsEvery X (tokensAt (Finset.range n)) tokens.support (spendAll n) := by
   have madeNodup : ((List.range n).map fun o => n + o).Nodup :=
     (List.nodup_range).map fun a b same => by simpa using same
   refine ⟨⟨⟨fresh_of_ground_bag action _ _ fun m inside => ?_, ?_, ?_, fun m inside => ?_⟩,
@@ -98,10 +102,11 @@ theorem spendAll_every (n : ℕ) :
     rw [List.map_map]
     exact (List.nodup_range).map fun a b same => by
       simpa [takeAt, Member.key] using same
-  · obtain ⟨o, made, present, rule, selection⟩ := firing_shape g admitted
-    have key : firingKey g = (Examples.consume, [o], []) := by
+  · obtain ⟨o, made, present, -, selection⟩ := firing_shape g admitted
+    have key : firingKey g = (PUnit.unit, [o], []) := by
       unfold firingKey
-      rw [rule, selection]
+      rw [selection]
+      rfl
     rw [key]
     refine List.mem_map.mpr ⟨takeAt o (n + o), List.mem_map.mpr ⟨o, ?_, rfl⟩, rfl⟩
     exact List.mem_range.mpr (Finset.mem_range.mp present)

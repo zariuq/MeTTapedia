@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ObserverNativeTypes
-import Mettapedia.GSLT.Scope.Arrows
+module
+
+public import Mettapedia.OSLF.Framework.ObserverNativeTypes
+public import Mettapedia.GSLT.Scope.Arrows
 
 /-!
 # The native type of a program, and how scope changes act on it
@@ -53,6 +55,9 @@ least native predicate it satisfies.
   (`Fragment.box_of_pullback_box`; control `Restriction.box_gained`): a
   program of the fragment may lose predecessors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

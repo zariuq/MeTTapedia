@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafEventCertificates
+module
+
+public import Mettapedia.TypeTheory.PresheafEventCertificates
 
 /-!
 # Complete event readouts under source substitution
@@ -7,6 +9,9 @@ The chosen dependent-sum base-change comparison preserves the original
 total certificate, not merely its support. For an event span this gives
 both the actual pullback occurrence and the same dependent target witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

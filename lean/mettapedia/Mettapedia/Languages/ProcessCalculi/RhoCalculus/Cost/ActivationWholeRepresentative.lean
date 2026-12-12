@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceReadout
 
 /-!
 # Authored whole representatives retain participant order
@@ -9,6 +11,9 @@ normal readout needs no global structural-key injectivity or commutative
 normal-form assumption. This is a representative of located rho resources;
 it does not authorize regrouping in the original free contact syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

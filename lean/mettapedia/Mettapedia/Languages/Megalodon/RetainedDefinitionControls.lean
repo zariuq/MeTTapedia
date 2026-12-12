@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+
+@[expose] public section
 
 /-!
 # Defined and opaque constants in retained native proof reconstruction
@@ -208,3 +212,5 @@ theorem all_fuels_exhausted (fuel : Nat) :
 end Cyclic
 
 end Mettapedia.Languages.Megalodon.RetainedDefinitionControls
+
+end

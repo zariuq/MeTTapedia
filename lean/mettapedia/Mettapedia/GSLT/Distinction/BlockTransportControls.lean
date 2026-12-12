@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.BlockTransport
-import Mettapedia.GSLT.Distinction.IsometryControls
+module
+
+public import Mettapedia.GSLT.Distinction.BlockTransport
+public import Mettapedia.GSLT.Distinction.IsometryControls
 
 /-!
 # Instances and controls for block transport
@@ -40,6 +42,8 @@ observation: whether the exchange has finished.
   Labelled Markov Processes*, TCS 318(3):323–354, 2004.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Distinction.BlockTransportControls
@@ -61,7 +65,7 @@ noncomputable abbrev flagReading (Term : Type) (step : Term → Term → Prop) (
 
 /-- Smart constructor for a `BlockReading` on a `plainGSLT`, discharging the
 three structural-equivalence respect laws automatically since `Equiv = Eq`. -/
-private abbrev plainBlockReading {Term : Type} {step : Term → Term → Prop}
+abbrev plainBlockReading {Term : Type} {step : Term → Term → Prop}
     (silent : Term → Term → Prop)
     (complete : Unit → Term → Term → Prop)
     (external : Term → Term → Prop)
@@ -156,7 +160,7 @@ def lowerFour : Phase → Lowered
   | .done => .done
 
 /-- Generic path lifting the four lowered steps along an embedding `embed`. -/
-private def loweredPath {α : Type} {S : α → α → Prop} (embed : Lowered → α)
+def loweredPath {α : Type} {S : α → α → Prop} (embed : Lowered → α)
     (liftStep : ∀ {a b}, LoweredStep a b → S (embed a) (embed b)) :
     {source target : Phase} → exchange.Step source target →
       ExecutionPath (plainGSLT α S) (embed (lowerFour source)) (embed (lowerFour target))

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalStream
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalStream
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Interface
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

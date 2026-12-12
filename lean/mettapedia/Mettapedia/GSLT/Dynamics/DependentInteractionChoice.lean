@@ -1,9 +1,11 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Dynamics.AnswerEffect
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
-import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Dynamics.AnswerEffect
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+public import Mettapedia.TypeTheory.WitnessRetainingDependentSequencing
 
 /-!
 # Dependent choice over proof-relevant interactions
@@ -26,6 +28,8 @@ recovered from the ordered endpoint history.  Equal-endpoint events with
 different costs provide the separating counterexample, and support erasure is
 shown to lose at least the same distinction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

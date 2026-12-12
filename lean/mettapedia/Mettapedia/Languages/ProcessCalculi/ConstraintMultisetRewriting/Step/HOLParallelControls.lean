@@ -1,5 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelAgreement
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelAgreement
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelAgreement
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsSpecialization
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLParallelBodies
 /-!
 # Exact-definition mutations, aliases and empty valid occurrence fibres
 
@@ -9,6 +16,9 @@ HOL membership observation erases them. Reusing an occurrence identity
 aliases one cell. The inhabited raw carrier contributes no valid occurrence
 when the represented occurrence type is empty.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceModules
-import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
-import Mettapedia.GSLT.Corpus.Pi
-import Mettapedia.GSLT.Corpus.CCS
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceModules
+public import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.GSLT.Corpus.CCS
 
 /-!
 # The compiled step at the processes: ρ, π and CCS with their congruences
@@ -31,6 +33,9 @@ from its authored `.module` source, the sorts of its variables inferred, and typ
   variable `S` bound to a name (`dropBag_raw_step`). It is no sorted step at any sort (`dropBag_no_sortedStep`): the
   sorted step at a sort binds each variable at its declared sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

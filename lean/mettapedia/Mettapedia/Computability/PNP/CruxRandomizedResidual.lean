@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualPromotedPacket
 
 /-!
 # PNP randomized-residual compatibility umbrella

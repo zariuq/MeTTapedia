@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SortedRunMode
-import Mathlib.Data.Int.Basic
+module
+
+public import Mettapedia.Machines.SortedRunMode
+public import Mathlib.Data.Int.Basic
 
 /-!
 # The continuation-minimal summary for two-label mode
@@ -10,6 +12,9 @@ future addition; conversely every unequal summary has a distinguishing suffix.
 The integer margin is unbounded: a fixed number of fields is not a bounded
 number of bits. Deletions require information this quotient intentionally loses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

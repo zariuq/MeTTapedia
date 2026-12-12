@@ -1,6 +1,10 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
 

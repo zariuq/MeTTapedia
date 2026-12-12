@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeException
-import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
+module
+
+public import Mettapedia.Logic.LP.RuntimeException
+public import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
 
 /-!
 # Exception packet soundness
@@ -9,6 +11,9 @@ term materialization.  This module connects those two already-executable
 mechanisms: installing a packet extends the supplied memory and its returned
 root reads back as the packet's injectively freshened term.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeException

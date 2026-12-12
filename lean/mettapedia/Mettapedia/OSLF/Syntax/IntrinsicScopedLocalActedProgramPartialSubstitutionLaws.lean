@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialMeaning
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialMeaning
 
 /-!
 # Composition of retained-binder ordinary substitution
@@ -7,6 +9,9 @@ Filling an ambient environment beneath local binders and then supplying the
 binder arguments is the same as supplying their ordered joined environment.
 The proof uses the existing semantic clone laws, independently of syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Lexicographic choice on a finite hereditary family
@@ -13,6 +15,8 @@ An order on the *resulting states* is a different policy. The theorem
 does not license the greedy selector for that order unless a separate
 correspondence is established.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -145,8 +149,9 @@ theorem choose_preferred (hereditary : Hereditary legal) (priority : List Candid
 
 namespace Controls
 
-private def atMostOne (xs : Finset Nat) : Prop := xs.card ≤ 1
-private instance (xs : Finset Nat) : Decidable (atMostOne xs) := inferInstanceAs (Decidable (_ ≤ _))
+protected def atMostOne (xs : Finset Nat) : Prop := xs.card ≤ 1
+open Mettapedia.GSLT.Contracts.GreedyMaximalSelection.Controls (atMostOne)
+instance (xs : Finset Nat) : Decidable (atMostOne xs) := inferInstanceAs (Decidable (_ ≤ _))
 
 theorem atMostOne_hereditary : Hereditary atMostOne := by
   intro small large inclusion allowed
@@ -159,8 +164,9 @@ theorem priority_is_not_state_order :
     choose atMostOne ∅ [0, 1] = {0} ∧ choose atMostOne ∅ [1, 0] = {1} := by
   decide
 
-private def inPairs (xs : Finset Nat) : Prop := xs = ∅ ∨ xs = {0, 1}
-private instance (xs : Finset Nat) : Decidable (inPairs xs) := inferInstanceAs (Decidable (_ ∨ _))
+protected def inPairs (xs : Finset Nat) : Prop := xs = ∅ ∨ xs = {0, 1}
+open Mettapedia.GSLT.Contracts.GreedyMaximalSelection.Controls (inPairs)
+instance (xs : Finset Nat) : Decidable (inPairs xs) := inferInstanceAs (Decidable (_ ∨ _))
 
 theorem nonhereditary_test_can_block_the_better_bag :
     choose inPairs ∅ [0, 1] = ∅ ∧ inPairs {0, 1} ∧ {0, 1} ≠ (∅ : Finset Nat) := by

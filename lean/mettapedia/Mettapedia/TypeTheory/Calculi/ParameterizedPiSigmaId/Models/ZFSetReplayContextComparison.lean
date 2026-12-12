@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayNeutralCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayNeutralCoherence
 
 /-!
 # Comparing the environments of retained context certificates
@@ -13,6 +15,8 @@ the comparison premise is discharged by the existing certificate-independence
 theorem. The second accepted context certificate is unrestricted within the
 no-conversion profile. No uniqueness of typing certificates is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

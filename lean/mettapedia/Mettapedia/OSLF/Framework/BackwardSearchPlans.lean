@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.BackwardSearch
-import Mettapedia.GSLT.Core.BranchingTemporal
+module
+
+public import Mettapedia.OSLF.Framework.BackwardSearch
+public import Mettapedia.GSLT.Core.BranchingTemporal
 
 /-!
 # Backward search plans
@@ -29,6 +31,8 @@ The presentation is a finitely branching system (`system`). A search plan is a s
 
 `answer` reads a run: `reaches`, `cannotReach` (only from a saturated run) or `unknown`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

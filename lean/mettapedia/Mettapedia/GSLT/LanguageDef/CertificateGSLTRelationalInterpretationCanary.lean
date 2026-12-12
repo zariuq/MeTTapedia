@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRelationalInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionElimination
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRelationalInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTConversionElimination
 
 /-!
 # Canary: judgment-changing interpretation is a proper generalization
@@ -15,33 +17,36 @@ conversion-elimination fixture: an ordinary interpretation would produce the
 uncast target judgment that that fixture proves uninhabited.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.RelationalInterpretationCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
-private def judgmentA : Pattern := .apply "rel-canary-A" []
-private def judgmentB : Pattern := .apply "rel-canary-B" []
+def judgmentA : Pattern := .apply "rel-canary-A" []
+def judgmentB : Pattern := .apply "rel-canary-B" []
 
-private def sourceRule : RuleSchema :=
+def sourceRule : RuleSchema :=
   { id := ⟨"rel-canary-source"⟩
     metavariables := []
     premises := []
     conclusion := judgmentA }
 
-private def targetRule : RuleSchema :=
+def targetRule : RuleSchema :=
   { id := ⟨"rel-canary-target"⟩
     metavariables := []
     premises := []
     conclusion := judgmentB }
 
-private def sourcePresentation : CalculusLanguageDef :=
+def sourcePresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend (LanguageDef.empty "relational-interpretation-source")
     { judgments := [{ head := "rel-canary-A", arity := 0 }]
       rules := [sourceRule] }
 
-private def targetPresentation : CalculusLanguageDef :=
+def targetPresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend (LanguageDef.empty "relational-interpretation-target")
     { judgments := [{ head := "rel-canary-B", arity := 0 }]
       rules := [targetRule] }
@@ -51,7 +56,7 @@ private theorem emptyLanguage_validate (name : String) :
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [LanguageDef.empty, LanguageDef.typeNames]
 
-private theorem sourcePresentation_valid :
+theorem sourcePresentation_valid :
     sourcePresentation.isValid = true := by
   simp [sourcePresentation, CalculusLanguageDef.isValid,
     CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
@@ -68,7 +73,7 @@ private theorem sourcePresentation_valid :
     Pattern.hasCanonicalBinderMetadataList]
   decide
 
-private theorem targetPresentation_valid :
+theorem targetPresentation_valid :
     targetPresentation.isValid = true := by
   simp [targetPresentation, CalculusLanguageDef.isValid,
     CalculusLanguageDef.judgmentSignatureValid, CalculusLanguageDef.judgmentHeads,
@@ -85,22 +90,22 @@ private theorem targetPresentation_valid :
     Pattern.hasCanonicalBinderMetadataList]
   decide
 
-private def sourceValidated : ValidatedCalculusLanguageDef :=
+def sourceValidated : ValidatedCalculusLanguageDef :=
   ⟨sourcePresentation, sourcePresentation_valid⟩
 
-private def targetValidated : ValidatedCalculusLanguageDef :=
+def targetValidated : ValidatedCalculusLanguageDef :=
   ⟨targetPresentation, targetPresentation_valid⟩
 
-private def sourceObject : Object := ⟨sourceValidated⟩
-private def targetObject : Object := ⟨targetValidated⟩
+def sourceObject : Object := ⟨sourceValidated⟩
+def targetObject : Object := ⟨targetValidated⟩
 
-private def sourceInstance : RuleInstance :=
+def sourceInstance : RuleInstance :=
   ⟨⟨"rel-canary-source"⟩, []⟩
 
-private def targetInstance : RuleInstance :=
+def targetInstance : RuleInstance :=
   ⟨⟨"rel-canary-target"⟩, []⟩
 
-private theorem source_instantiates :
+theorem source_instantiates :
     instantiateRule? sourceValidated sourceInstance =
       some ([], judgmentA) := by
   simp [instantiateRule?, sourceValidated, sourcePresentation, sourceRule,
@@ -108,7 +113,7 @@ private theorem source_instantiates :
     instantiateSchemas?, instantiateSchema?, instantiateSchemaAt?,
     instantiateSchemasAt?]
 
-private theorem target_instantiates :
+theorem target_instantiates :
     instantiateRule? targetValidated targetInstance =
       some ([], judgmentB) := by
   simp [instantiateRule?, targetValidated, targetPresentation, targetRule,
@@ -116,15 +121,15 @@ private theorem target_instantiates :
     instantiateSchemas?, instantiateSchema?, instantiateSchemaAt?,
     instantiateSchemasAt?]
 
-private def sourceDerivation : Derivation sourceValidated judgmentA :=
+def sourceDerivation : Derivation sourceValidated judgmentA :=
   .byRule sourceInstance
     (instantiateRule?_eq_some_iff_application.mp source_instantiates) .nil
 
-private def targetDerivation : Derivation targetValidated judgmentB :=
+def targetDerivation : Derivation targetValidated judgmentB :=
   .byRule targetInstance
     (instantiateRule?_eq_some_iff_application.mp target_instantiates) .nil
 
-private theorem source_application_shape
+theorem source_application_shape
     (ruleInstance : RuleInstance) {premises : List Pattern}
     {conclusion : Pattern}
     (application : RuleApplication sourceValidated ruleInstance
@@ -173,7 +178,7 @@ private theorem target_application_shape
   simpa only [Prod.mk.injEq] using (Option.some.inj executable).symm
 
 /-- The retained relation is intentionally inhabited at exactly one pair. -/
-private inductive ChangesJudgment : Pattern → Pattern → Type where
+inductive ChangesJudgment : Pattern → Pattern → Type where
   | here : ChangesJudgment judgmentA judgmentB
 
 private theorem ChangesJudgment.target_eq :

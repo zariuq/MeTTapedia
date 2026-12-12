@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # HE MeTTa Language Definition (OSLF LanguageDef)
@@ -42,17 +45,19 @@ states correspond to the interpreter's `ResultSet` outputs.
 - metta.md lines 240-552 — HE interpreter spec
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! ## Shared Type Abbreviations -/
 
-private def atom : TypeExpr := .base "Atom"
-private def space : TypeExpr := .base "Space"
-private def instr : TypeExpr := .base "Instr"
+def atom : TypeExpr := .base "Atom"
+def space : TypeExpr := .base "Space"
+def instr : TypeExpr := .base "Instr"
 
-private def simple (n : String) (t : TypeExpr := atom) : TermParam := .simple n t
+def simple (n : String) (t : TypeExpr := atom) : TermParam := .simple n t
 
 /-! ## HE MeTTa LanguageDef
 

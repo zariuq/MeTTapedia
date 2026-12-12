@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Datalog.GroundInstancesComplete
-import Mettapedia.Languages.Datalog.ComparisonControls
-import Mettapedia.Languages.Datalog.DerivationIdentityControls
+module
+
+public import Mettapedia.Languages.Datalog.GroundInstancesComplete
+public import Mettapedia.Languages.Datalog.ComparisonControls
+public import Mettapedia.Languages.Datalog.DerivationIdentityControls
+
+@[expose] public section
 
 set_option autoImplicit false
 

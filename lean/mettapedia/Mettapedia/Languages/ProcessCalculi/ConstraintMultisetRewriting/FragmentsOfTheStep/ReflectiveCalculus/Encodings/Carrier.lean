@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
 
 /-!
 # What the sealed carrier excludes
@@ -35,6 +37,9 @@ and with two twins under a quote they differ (`ByInstantiation.outside_the_carri
 sufficient for the correspondence; that the two agree on some processes outside it rests on that one
 example, and which processes outside the carrier correspond is not characterized.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

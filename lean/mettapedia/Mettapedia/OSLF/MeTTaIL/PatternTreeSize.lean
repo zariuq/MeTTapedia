@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Executable tree-node counts for the shared pattern syntax
@@ -7,6 +9,8 @@ Every constructor contributes one node. Constructor arguments and collection
 elements contribute their full subtree counts, including repeated elements.
 Binder metadata and variable spellings do not affect the count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

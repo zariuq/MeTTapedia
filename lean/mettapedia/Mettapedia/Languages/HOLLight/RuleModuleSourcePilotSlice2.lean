@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleSourcePilotSlice1
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleSourcePilotSlice1
 
 /-!
 # HOL Light Source-Bound Pilot — Slice 2 (59 Rows) & End-to-End Full-Module T1 Corollaries
@@ -14,6 +16,8 @@ the **actual full 792-row `HOLLightKernel.module`** under:
 plus concrete corollaries for `hl:cmp-term`, `hl:tm-eq`, `hl:tms-eq`, `hl:dest-fun-ty`, `hl:ty-sort`,
 and `hl:tyvars`, together with positive and negative controls and `#print axioms` audits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

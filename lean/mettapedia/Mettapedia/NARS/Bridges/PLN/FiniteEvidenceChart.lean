@@ -1,4 +1,6 @@
-import Mettapedia.NARS.Bridges.PLN.RevisionWorldModel
+module
+
+public import Mettapedia.NARS.Bridges.PLN.RevisionWorldModel
 
 /-!
 # The finite evidence chart behind NARS count interpretations
@@ -9,6 +11,8 @@ needed for this direction. Reading a NARS value back requires positive
 confidence to retain its frequency. The stored PLN prior is ignored by the
 NARS readout and is not recovered by either statement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

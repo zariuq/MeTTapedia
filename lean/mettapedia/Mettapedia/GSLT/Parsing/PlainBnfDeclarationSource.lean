@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornProviderGSLT
+module
+
+public import Mettapedia.GSLT.Parsing.HornProviderGSLT
 
 /-!
 # Source boundary of plain-BNF declaration collection
@@ -9,6 +11,9 @@ source. Realizability below uses the existing occurrence-indexed provider GSLT;
 increasing proof depth neither chooses a different rule nor changes bindings.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationSource
@@ -17,10 +22,10 @@ open HornCertificate
 open HornCertificateGSLT (State goalsAt)
 open HornProviderGSLT
 
-private def app (name : String) (arguments : List Term) : Term :=
+def app (name : String) (arguments : List Term) : Term :=
   .app name (Terms.ofList arguments)
 
-private def atom (name : String) (arguments : List Term) : Atom :=
+def atom (name : String) (arguments : List Term) : Atom :=
   ⟨name, Terms.ofList arguments⟩
 
 /-- Complete source shapes, including ordered premises and repeated variables. -/

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.ComparisonTextAdequacy
-import Mettapedia.GSLT.Compilation.ProgramTextStoreOrder
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonTextAdequacy
+public import Mettapedia.GSLT.Compilation.ProgramTextStoreOrder
+
+@[expose] public section
 
 /-! # The complete comparison question, including its initial store
 

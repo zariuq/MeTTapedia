@@ -1,8 +1,10 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainingTheorems
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProofCarryingContractionDemo
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainingTheorems
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProofCarryingContractionDemo
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
 
 /-!
 # Higher-Order Chaining Regression
@@ -13,6 +15,9 @@ The point is to show that the generic continuation and reveal-preference
 theorems really do land on the existing leaky benchmark fixture, rather than
 serving only as abstract packaging.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

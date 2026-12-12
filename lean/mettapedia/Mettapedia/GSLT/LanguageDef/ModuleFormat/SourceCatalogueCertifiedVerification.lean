@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
-import Mettapedia.GSLT.Parsing.ClassAwareChartCertificate
-import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogueIndexed
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
+public import Mettapedia.GSLT.Parsing.ClassAwareChartCertificate
+public import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogueIndexed
 
 /-! Execution admission with warm-started whole-input coverage. The checks and
 their order are those of `SourceCatalogueVerification.verify?`; only the
 coverage reference chart starts from the forest under test instead of the
 empty state. The allowance bounds the worklist and the chart rounds;
 exhausting either is unfinished. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

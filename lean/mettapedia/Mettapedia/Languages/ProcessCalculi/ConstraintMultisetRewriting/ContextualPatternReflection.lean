@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
-import Mettapedia.OSLF.Syntax.BindingRenamingInverse
-import Mettapedia.OSLF.Syntax.BindingRenamingShapes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
+public import Mettapedia.OSLF.Syntax.BindingRenamingInverse
+public import Mettapedia.OSLF.Syntax.BindingRenamingShapes
 
 /-!
 # Structural patterns reflect through object renaming and recovery
@@ -11,6 +13,8 @@ a variable, or turn a repeated variable into distinct ones. This reflection
 law needs no injectivity assumption on the ambient map. It justifies pattern
 preservation for a body actually recovered by strengthening.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -3,16 +3,25 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
-import Mathlib.MeasureTheory.Measure.Restrict
-import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
-import Mathlib.MeasureTheory.PiSystem
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.MeasurableSpace.Pi
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Restrict
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
+public import Mathlib.MeasureTheory.PiSystem
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Pi
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # Billingsley Chapter 2, Section 10: General Measures
@@ -42,6 +51,8 @@ Throughout we lean on `MeasureTheory.Measure` and friends. Billingsley's "field"
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 10][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 

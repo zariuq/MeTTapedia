@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityLocal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementCoverage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityLocal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementCoverage
 
 /-!
 # Committing settlement with local inequality preservation
@@ -10,6 +12,8 @@ HOL controls. Resetting the first bit preserves `Y ≠ true`, but collapses
 reflecting construction excludes this settlement; the local one admits the
 compatible firing and refuses only the conflicting one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

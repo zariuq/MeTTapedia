@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Lean.Recursion.Wrappers
-import Mettapedia.Languages.Lean.Declarations.Reader
+module
+
+public import Mettapedia.Languages.Lean.Recursion.Wrappers
+public import Mettapedia.Languages.Lean.Declarations.Reader
+public meta import Mettapedia.Languages.Lean.Recursion.Wrappers
+public meta import Mettapedia.Languages.Lean.Declarations.Reader
+
+public meta section
 
 /-!
 # Recursion coverage of the source code-equation closure
@@ -85,3 +91,5 @@ def audit (roots : Array Name) : MetaM (Array Finding) := do
   auditWith (Derive.registry.getState (← getEnv)) (Wrappers.registry.getState (← getEnv)) roots
 
 end Mettapedia.Languages.Lean.Recursion.Coverage
+
+end

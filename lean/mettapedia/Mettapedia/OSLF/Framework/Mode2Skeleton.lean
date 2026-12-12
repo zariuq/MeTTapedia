@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+module
+
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 /-!
 # Mode-2 Skeleton (Current-Proof Envelope)
@@ -7,6 +9,9 @@ A conservative mode skeleton with explicit objects and currently provable
 morphisms. This is not yet a full 2-category formalization; it is the
 maximal sound scaffold before two-sort experiment is introduced.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.Mode2Skeleton
 

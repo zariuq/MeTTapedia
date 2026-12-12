@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The top family is stuck on `fixedStore`: a kernel statement
 
@@ -8,6 +11,9 @@ has no solution; the top family (`sortTower`) is stuck on it in its first round,
 by the kernel. It is alone in this module: together with another run of the same size it exceeds the memory of the
 check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

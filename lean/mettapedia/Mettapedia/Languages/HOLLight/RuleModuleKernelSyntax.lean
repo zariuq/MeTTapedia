@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.RuleModuleAlphaOrder
-import Mettapedia.Languages.HOLLight.RuleModuleSymMap
-import Mettapedia.Languages.HOLLight.Rules
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleAlphaOrder
+public import Mettapedia.Languages.HOLLight.RuleModuleSymMap
+public import Mettapedia.Languages.HOLLight.Rules
 
 /-!
 # Syntax, Order, Substitution, and OpenTheory Bridge for `HOLLightKernel.module`
@@ -30,6 +32,9 @@ exact correspondence with `Mettapedia.Languages.OpenTheory` and
    binder renaming via `variant`) and `inst` commutes with
    `SourceSubstitution.typeOnlySubstitution` (including clash-renaming via `variant` + `vsubst`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

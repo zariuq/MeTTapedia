@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
 
 /-!
 # Constructor definitions, with or without metavariables
@@ -9,6 +11,9 @@ MeTTa atom grammar. A source symbol and a singleton expression stay
 distinct: the latter is outside this vocabulary. The ground restriction
 is a choice about metavariables, not a separate presentation algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.UniversalAI.SelfModification.Basic
-import Mettapedia.UniversalAI.SelfModification.ValueFunctions
-import Mettapedia.UniversalAI.SelfModification.IgnorantAgents
-import Mettapedia.UniversalAI.SelfModification.HedonisticAgents
-import Mettapedia.UniversalAI.SelfModification.RealisticAgents
-import Mettapedia.UniversalAI.SelfModification.OptimalPolicies
-import Mettapedia.UniversalAI.SelfModification.CompactnessBridge
+module
+
+public import Mettapedia.UniversalAI.SelfModification.Basic
+public import Mettapedia.UniversalAI.SelfModification.ValueFunctions
+public import Mettapedia.UniversalAI.SelfModification.IgnorantAgents
+public import Mettapedia.UniversalAI.SelfModification.HedonisticAgents
+public import Mettapedia.UniversalAI.SelfModification.RealisticAgents
+public import Mettapedia.UniversalAI.SelfModification.OptimalPolicies
+public import Mettapedia.UniversalAI.SelfModification.CompactnessBridge
 
 /-!
 # Finite evaluation and named-policy modification

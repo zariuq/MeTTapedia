@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Logic
-import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Logic
+public import Mettapedia.GSLT.Topos.NativeFixedPointEncodings
 
 /-!
 # Checked variance and derived monotone native predicates
@@ -11,6 +13,8 @@ qualified corrected encodings. Context substitution commutes with the whole
 construction, including fixed points, rather than merely with pointwise
 Boolean approximations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

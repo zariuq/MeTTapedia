@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.SetFootprints
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.DeltaMerge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.SetFootprints
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.DeltaMerge
 
 /-!
 # Waves of changes that read a pattern
@@ -45,6 +47,9 @@ certificate at a set of writes (`SetEffectFootprinted`); a test of independence
 between two of them compares two infinite sets, which for patterns is
 unification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

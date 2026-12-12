@@ -1,16 +1,20 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
-import Mettapedia.OSLF.Syntax.VariablePosition
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadback
-import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
-import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
+public import Mettapedia.OSLF.Syntax.VariablePosition
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadback
+public import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public import Mettapedia.OSLF.Syntax.RhoScopedInstanceReadout
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.BindingSignatureEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import Batteries.Logic
+import all Init.Prelude
 
 /-!
 # Optional declared-calculus representation of scoped rho syntax
@@ -34,6 +38,9 @@ execution and the declared structural observer are compared independently with
 the original scoped source judgments on the full image. They do not change an
 ambient native kernel's conversion policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1421,7 +1428,7 @@ def presentation : Mettapedia.OSLF.NativeTypes.Certificates.Presentation where
   conclusion := conclusion
   premises := premises
 
-private instance : DecidableEq presentation.Judgment :=
+instance : DecidableEq presentation.Judgment :=
   inferInstanceAs (DecidableEq Claim)
 
 abbrev Certificate := Mettapedia.OSLF.NativeTypes.Certificates.Tree presentation
@@ -1456,11 +1463,11 @@ theorem derivation_sound {claim : Claim} (derivation : Derivation claim) : Meani
     obtain ⟨index, rfl⟩ := List.get_of_mem member
     exact ih ⟨index⟩
 
-private def oneChild {claim : Claim} (proof : Derivation claim) :
+def oneChild {claim : Claim} (proof : Derivation claim) :
     (position : Fin 1) → Derivation (([claim] : List Claim).get position) :=
   Fin.cases proof (fun impossible => Fin.elim0 impossible)
 
-private def twoChildren {first second : Claim}
+def twoChildren {first second : Claim}
     (before : Derivation first) (after : Derivation second) :
     (position : Fin 2) → Derivation (([first, second] : List Claim).get position) :=
   Fin.cases before (fun smaller => Fin.cases after (fun impossible => Fin.elim0 impossible) smaller)
@@ -1577,7 +1584,7 @@ def Substituted (claim : Claim) : Type :=
     Derivation ⟨destination, claim.sort,
       Presentation.subst action claim.first, Presentation.subst action claim.second⟩
 
-private def substitutionAlgebra : JudgmentDerivation.Algebra presentation.signature where
+def substitutionAlgebra : JudgmentDerivation.Algebra presentation.signature where
   Carrier := Substituted
   conclude := fun ⟨rule, same⟩ children destination action => by
     cases same
@@ -1653,7 +1660,7 @@ def sourceClaim {context : Ctx sig} {sort : Srt}
     (first second : Term sig context sort) : Claim :=
   ⟨context, sort, Inversion.E first, Inversion.E second⟩
 
-private def axiomInstance :
+def axiomInstance :
     (index : Fin rhoSourceE.length) → {ambient context : Ctx sig} →
     (bodies : EqualityCertificates.Bodies sig ambient metas) →
     (environment : EqualityCertificates.Substitution sig ambient context) →
@@ -1686,7 +1693,7 @@ inductive ArgumentDerivations : {arity : List (List Srt × Srt)} →
       (rest : ArgumentDerivations tail tail') :
       ArgumentDerivations (.cons first tail) (.cons second tail')
 
-private def congruence : {context : Ctx sig} → {sort : Srt} →
+def congruence : {context : Ctx sig} → {sort : Srt} →
     (operator : Op sort) → {first second : Args sig (sig.arity operator) context} →
     ArgumentDerivations first second →
       Derivation (sourceClaim (.op operator first) (.op operator second))

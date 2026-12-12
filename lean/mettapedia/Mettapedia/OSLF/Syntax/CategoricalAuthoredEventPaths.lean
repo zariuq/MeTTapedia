@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredReductionObservations
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredExtraEvents
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredReductionObservations
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredExtraEvents
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Finite paths of individual authored firing events
@@ -11,6 +13,8 @@ not merely a proof that some pair of endpoints reduces. Mathlib's path
 construction then retains ordered finite histories and their endpoints.
 Maps of authored operational models induce maps of these quivers and paths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,16 @@
-import Mettapedia.Languages.Maude.ConditionalMaxNormalization
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxNormalization
+public import Mettapedia.Languages.Maude.ConditionalMax
+public meta import Mettapedia.Languages.Maude.ConditionalMax
 
 /-! Every oriented equation of the conditional max theory strictly
 decreases constructor size. Together with ground normalization, this gives
 termination and a unique completed result for every closed typed input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

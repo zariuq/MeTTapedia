@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.CandidateLocalResolution
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.CandidateLocalResolution
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+public import Mathlib.Tactic
 
 /-!
 # Typed optional values, geometry, symmetry, and choice
@@ -26,6 +28,9 @@ No representation field is added to atoms here.  The existing sparse typed
 annotation rows can carry these values only where an application requests
 them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

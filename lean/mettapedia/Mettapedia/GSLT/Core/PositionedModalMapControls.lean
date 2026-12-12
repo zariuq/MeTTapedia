@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.InternalPredicatePositionedModalNativeComparison
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedPositionedModal
-import Mettapedia.GSLT.Core.InternalPredicateImplicationMapControls
-import Mettapedia.GSLT.Core.PositionedRewriteModalPowerControls
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicatePositionedModalNativeComparison
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedPositionedModal
+public import Mettapedia.GSLT.Core.InternalPredicateImplicationMapControls
+public import Mettapedia.GSLT.Core.PositionedRewriteModalPowerControls
 
 /-!
 # Whole modal action on an authored numeric rewrite
@@ -13,6 +15,9 @@ the native model, where its answer is the independently checked strict
 comparison of focus and parameter. A future parameter changes that answer,
 and an independently formed constant-truth function is rejected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebrasControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGeneratorsControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebrasControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGeneratorsControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebrasControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGeneratorsControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite material executions and enumeration independence
@@ -134,3 +149,5 @@ theorem computed_result_readings_injective : Function.Injective
 end Results
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadoutControls
+
+end

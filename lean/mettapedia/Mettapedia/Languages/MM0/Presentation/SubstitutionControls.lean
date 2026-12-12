@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Presentation.SubstitutionCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SubstitutionCorrespondence
 
 /-! # Positive and adversarial controls for authored substitution computation -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,14 +64,13 @@ theorem completed_runs_cannot_fault (source : Preterm) (values : List Preterm) (
   rw [failed] at result
   cases result
 
-private def forgedProgram : Program :=
-  [⟨"forge", "mm0:subst", [.var "source", .var "values"],
-    .expr [.sym "Some", encode (.term 0)]⟩]
-
 /-- Changing a rule body changes checking behavior; the shared engine does
 not supply the missing independent guest correspondence. -/
 theorem mutated_rule_invents_an_image :
-    apply forgedProgram H 4 "mm0:subst" [encode (.var 0), encodeValues []] =
+    apply
+      [⟨"forge", "mm0:subst", [.var "source", .var "values"],
+        .expr [.sym "Some", encode (.term 0)]⟩]
+      H 4 "mm0:subst" [encode (.var 0), encodeValues []] =
       .value (encodeResult (some (.term 0))) := rfl
 
 theorem original_rules_reject_invented_image :

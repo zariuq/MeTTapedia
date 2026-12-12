@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualWReindexing
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
+module
+
+public import Mettapedia.TypeTheory.ContextualWReindexing
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
 
 /-!
 # Signature equivalences commute with contextual tree reindexing
@@ -7,6 +9,9 @@ import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
 The comparison retains complete future branches. Equality transports of
 the independently formed source and target signatures are explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

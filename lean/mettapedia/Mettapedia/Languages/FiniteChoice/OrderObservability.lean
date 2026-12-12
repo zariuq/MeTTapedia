@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Basic
-import Mettapedia.Languages.FiniteChoice.ZeroObserverExpressibility
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mettapedia.Languages.FiniteChoice.ZeroObserverExpressibility
 
 /-!
 # When "bag" is a claim and when it is a pretence
@@ -38,6 +40,8 @@ observable*.  Programs may depend on it accidentally, implementations may
 differ on it legitimately, and any conformance test that fixes an answer
 order is testing behaviour no specification pins down.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.OrderObservability
 

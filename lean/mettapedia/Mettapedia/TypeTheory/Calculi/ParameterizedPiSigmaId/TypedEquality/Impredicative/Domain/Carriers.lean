@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Families
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Families
 
 /-!
 # The carrier of an identity type
@@ -7,6 +9,8 @@ The domain of an identity type is below its carrier (`Ideal.dom_ident_le`), so t
 carrier tokens of a compact element below an identity type are below the carrier
 (`Ideal.below_args_ident`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

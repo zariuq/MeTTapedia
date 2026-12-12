@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
 
 /-!
 # Finite-horizon integral quadratic certificates
@@ -22,6 +24,8 @@ obligations.  An explicit fixture also preserves a subtle source boundary:
 the aggregate certificate can hold even though storage increases on an
 intermediate step, so the storage need not be a pointwise Lyapunov function.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

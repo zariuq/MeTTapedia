@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
 
 /-!
 # Weighted auxiliary variables and conservation of beliefs
@@ -12,6 +14,8 @@ revision. Zero total mass retains the existing absent-answer semantics.
 Row-normalized weighted choices generalize deterministic extensions. Their
 auxiliaries need not be unique, and source weights need not be independent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

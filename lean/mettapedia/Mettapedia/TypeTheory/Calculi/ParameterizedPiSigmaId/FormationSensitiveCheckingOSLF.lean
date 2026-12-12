@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRestriction
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRestriction
+public import Mettapedia.GSLT.Core.IndexedOperational
+
+@[expose] public section
 
 /-!
 # Structural conversion certificates in operational logical form

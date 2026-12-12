@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePrimitiveRecursion
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeNaturalVectorFamilySource
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePrimitiveRecursion
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeNaturalVectorFamilySource
 
 /-!
 # Recursive synthesis realized in the authored native Nat declaration world
@@ -21,6 +23,9 @@ reach would follow from confluence of the Nat rules, which is not proved
 here; computation is a relation closed under every term constructor, not a
 fixed evaluation order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Formats.MMB.Machine
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.Machine
 
 /-!
 # Decoding MMB files
@@ -13,6 +15,8 @@ An argument descriptor is a 64-bit word: bits 0–54 are the dependencies on
 bound variables, bit 55 is reserved, bits 56–62 are the sort and bit 63 marks a
 bound variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

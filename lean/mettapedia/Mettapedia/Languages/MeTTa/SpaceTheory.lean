@@ -1,61 +1,64 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeValidation
-import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeEquality
-import Mettapedia.Languages.MeTTa.SpaceTheory.BagMatching
-import Mettapedia.Languages.MeTTa.SpaceTheory.DialectBase
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveOnTheStep
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedLiveReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedTicketBook
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedExecutionExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplayExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchExamples
-import Mettapedia.Languages.MeTTa.HE.KindArgumentCodeExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEArgumentPaths
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPaths
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
-import Mettapedia.Languages.MeTTa.SpaceTheory.Modules
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleOccurrences
-import Mettapedia.Languages.MeTTa.SpaceTheory.EffectfulModules
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleModes
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaModuleModes
-import Mettapedia.Languages.MeTTa.SpaceTheory.HeadWriteProtocol
-import Mettapedia.Languages.MeTTa.SpaceTheory.Renaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
-import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaObservationReplacement
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEnteredTheory
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEnteredSpecialization
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransformExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachine
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachineExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.PublicationAuthorityExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEObservationReplacement
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalReplacement
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECompiledEquationalFrontier
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalReplacement
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.LiteralExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.GroundEquationBoundary
-import Mettapedia.Languages.MeTTa.SpaceTheory.RhoDirectComparison
-import Mettapedia.Languages.MeTTa.SpaceTheory.RhoEncoded
-import Mettapedia.Languages.MeTTa.SpaceTheory.Extension
-import Mettapedia.GSLT.Contracts.OccurrenceSupports
-import Mettapedia.GSLT.LanguageDef.EquationComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.SupportSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeValidation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeEquality
+public import Mettapedia.Languages.MeTTa.SpaceTheory.BagMatching
+public import Mettapedia.Languages.MeTTa.SpaceTheory.DialectBase
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaProfiledRuleReads
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveOnTheStep
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedLiveReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedTicketBook
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedExecutionExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplayExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchExamples
+public import Mettapedia.Languages.MeTTa.HE.KindArgumentCodeExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEArgumentPaths
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotPaths
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Modules
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleOccurrences
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EffectfulModules
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleModes
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaModuleModes
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HeadWriteProtocol
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Renaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaObservationReplacement
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEnteredTheory
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEnteredSpecialization
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransformExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachine
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachineExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PublicationAuthorityExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEObservationReplacement
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalReplacement
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECompiledEquationalFrontier
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalReplacement
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationalExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.LiteralExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.GroundEquationBoundary
+public import Mettapedia.Languages.MeTTa.SpaceTheory.RhoDirectComparison
+public import Mettapedia.Languages.MeTTa.SpaceTheory.RhoEncoded
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Extension
+public import Mettapedia.GSLT.Contracts.OccurrenceSupports
+public import Mettapedia.GSLT.LanguageDef.EquationComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.SupportSimulation
 
 /-!
 # A MeTTa space as a theory
@@ -67,3 +70,5 @@ to the dialect's own evaluation rules; there is no common default evaluation
 strategy. The imports below keep the distinct logical, operational, and
 module judgments over that common source.
 -/
+
+@[expose] public section

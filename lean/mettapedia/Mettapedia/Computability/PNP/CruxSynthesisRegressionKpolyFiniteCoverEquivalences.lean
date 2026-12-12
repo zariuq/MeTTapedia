@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverEquivalences
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverEquivalences
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
 
 /-!
 # Regression checks for PNP Kpoly finite-cover equivalences
 
 Regression anchors for finite-cover, finite-representative, quotient, clocked-realization, and monotonicity equivalences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

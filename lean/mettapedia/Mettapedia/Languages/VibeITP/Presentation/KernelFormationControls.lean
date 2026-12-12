@@ -1,4 +1,34 @@
-import Mettapedia.Languages.VibeITP.Presentation.KernelFormation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.KernelFormation
+
+import all Mettapedia.Languages.VibeITP.Presentation.KernelFormation
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Proof identity, checked entry and execution-budget controls -/
 
@@ -9,9 +39,9 @@ namespace Mettapedia.Languages.VibeITP.Presentation.KernelFormation.Controls
 open ComputationalData ComputationalProofs ComputationalAdmission
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def claim : Spec.Term := .lit [1]
-private def declarations : List Declaration := [.axiom claim, .axiom claim]
-private def theory : Spec.Theory := { initialAdmission.theory with axioms := [claim, claim] }
+def claim : Spec.Term := .lit [1]
+def declarations : List Declaration := [.axiom claim, .axiom claim]
+def theory : Spec.Theory := { initialAdmission.theory with axioms := [claim, claim] }
 
 theorem duplicate_axioms_retain_distinct_witnesses :
     (nativeKernel theory).toChecker.check claim (.axiom 0) = true ∧
@@ -56,3 +86,5 @@ theorem zero_execution_budget_is_not_native_refusal :
     rfl
 
 end Mettapedia.Languages.VibeITP.Presentation.KernelFormation.Controls
+
+end

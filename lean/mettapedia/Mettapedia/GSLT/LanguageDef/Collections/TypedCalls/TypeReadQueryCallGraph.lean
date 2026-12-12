@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryProducts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentWorld
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryProducts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentWorld
 
 /-! # The native inference call-graph plans under growing private coordinates -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

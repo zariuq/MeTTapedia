@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PositiveBagOverlaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PositiveBagOverlaps
 
 /-! # Count guards with a checked balance invariant
 An invariant is on counts, not identities: consuming and producing an
 equal atom passes the balance check. Reads and thresholds still use their
 ordinary enabling conditions. Branches may use different positive rules
 when the initial observable counts differ. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StableCountGuards
 open PositiveBagOverlaps (Law Runs lower)
 variable {A : Type} [DecidableEq A]
@@ -19,6 +24,15 @@ inductive Guard (A : Type) where
   | either (g h : Guard A)
   deriving DecidableEq, Repr
 
+/-- Relabel the data tested by a guard, without changing its test. -/
+def Guard.map {B : Type} (key : A → B) : Guard A → Guard B
+  | .yes => .yes
+  | .exactly a n => .exactly (key a) n
+  | .atLeast a n => .atLeast (key a) n
+  | .not g => .not (g.map key)
+  | .both g h => .both (g.map key) (h.map key)
+  | .either g h => .either (g.map key) (h.map key)
+
 def Guard.keys : Guard A → List A
   | .yes => [] | .exactly a _ | .atLeast a _ => [a]
   | .not g => g.keys | .both g h | .either g h => g.keys ++ h.keys
@@ -26,6 +40,11 @@ def Guard.keys : Guard A → List A
 def Guard.eval (count : A → Nat) : Guard A → Bool
   | .yes => true | .exactly a n => decide (count a = n) | .atLeast a n => decide (n ≤ count a)
   | .not g => !g.eval count | .both g h => g.eval count && h.eval count | .either g h => g.eval count || h.eval count
+
+omit [DecidableEq A] in
+theorem Guard.eval_map {B : Type} (g : Guard A) (key : A → B) (count : B → Nat) :
+    (g.map key).eval count = g.eval (count ∘ key) := by
+  induction g <;> simp [Guard.map, Guard.eval, *]
 
 omit [DecidableEq A] in
 theorem Guard.eval_congr (g : Guard A) {x y : A → Nat} (agree : ∀ a ∈ g.keys, x a = y a) : g.eval x = g.eval y := by

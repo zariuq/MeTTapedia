@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
-import Mettapedia.Algebra.OccurrenceIdentity
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
+public import Mettapedia.Algebra.OccurrenceIdentity
 
 /-!
 # Readout of an ordered binding record under renaming
@@ -8,6 +10,9 @@ The same class member provides the first stored value after renaming.
 This is a fact about the record's actual lookup, not just its finite
 models, so it also applies to records with cyclic stored values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

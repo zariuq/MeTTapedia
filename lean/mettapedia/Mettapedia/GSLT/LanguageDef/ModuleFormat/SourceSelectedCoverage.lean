@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
 
 /-! A selected source derivation survives packet transport with the same
 certificate and core. Selection is stated independently over all families
 of the original compiled derivation, not as success of the packet reader. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

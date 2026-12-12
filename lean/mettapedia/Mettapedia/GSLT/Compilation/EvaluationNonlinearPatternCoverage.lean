@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationNonlinearPattern
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNonlinearPattern
+public import Std.Data.String.ToNat
 
 /-! # Coverage of linearization for constructor patterns
 
@@ -7,6 +9,9 @@ Every finite constructor pattern has a linear instance on distinct slots,
 including patterns that repeat variables arbitrarily often. The grammar of
 the source, not a successful physical-table check, specifies this domain.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ConstructorEquality
 open Mettapedia.OSLF.MeTTaIL Syntax Match
@@ -15,7 +20,7 @@ open LinearRootPatterns (shape shapes)
 
 def slots (s : Shape String) (names : List String) : Pattern :=
   Shape.instantiate (V := TermView.ofPattern) (.fvar "") s (names.map Pattern.fvar)
-private def slotArgs (ss : List (Shape String)) (names : List String) :=
+def slotArgs (ss : List (Shape String)) (names : List String) :=
   Shape.instantiateArgs (V := TermView.ofPattern) (.fvar "") ss (names.map Pattern.fvar)
 
 private theorem slot_cons (s : Shape String) (ss : List (Shape String)) (names : List String) :
@@ -28,7 +33,7 @@ structure Layout (p t : Pattern) (names : List String) : Prop where
   captures_exist : ∃ rs, captures p t = some rs ∧ rs.map Prod.fst = p.freeFvarNames ∧
     rs.map Prod.snd = names.map Pattern.fvar
 
-private structure ArgLayout (ps ts : List Pattern) (names : List String) : Prop where
+structure ArgLayout (ps ts : List Pattern) (names : List String) : Prop where
   skeleton_eq : skeletons ts = skeletons ps
   keys : Pattern.freeFvarNamesList ts = names
   captures_exist : ∃ rs, captureArgs ps ts = some rs ∧ rs.map Prod.fst = Pattern.freeFvarNamesList ps ∧

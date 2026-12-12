@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StopAtObservation
-import Mathlib.Computability.DFA
+module
+
+public import Mettapedia.GSLT.Core.StopAtObservation
+public import Mathlib.Computability.DFA
 
 /-! # Stopping a GSLT on an observed word
 
@@ -8,6 +10,9 @@ target of a source step. The product threads a deterministic observer through
 these steps. Its state space can be infinite and its accepting set can be an
 arbitrary predicate. Readings must respect the equations of the source.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StoppingMonitor
 

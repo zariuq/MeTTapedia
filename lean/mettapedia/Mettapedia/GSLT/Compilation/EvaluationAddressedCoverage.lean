@@ -1,8 +1,17 @@
-import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRefusals
-import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRefusals
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+import all Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCoverage
+import all Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Admission and occurrence order for mixed addressed evaluation -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Mettapedia.OSLF.Binding Mettapedia.OSLF.MeTTaIL

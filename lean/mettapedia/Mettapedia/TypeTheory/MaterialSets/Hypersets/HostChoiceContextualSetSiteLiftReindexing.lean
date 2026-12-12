@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftW
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftProducts
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderSubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftW
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftProducts
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderSubstitution
 
 /-!
 # Reindexing the actual upper dependent type formers
@@ -11,6 +13,9 @@ trees. The resulting comparison with the retained original fibres has
 constructed natural inverses and acts on whole compatible sections.
 Neither an inverse parameter map nor a choice of sections is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

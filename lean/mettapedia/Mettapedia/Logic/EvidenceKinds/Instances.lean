@@ -1,5 +1,7 @@
-import Mettapedia.Logic.EvidenceKinds.Dependencies
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.Logic.EvidenceKinds.Dependencies
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Tested results: instances, coverage, and test cases as observations
@@ -37,6 +39,9 @@ evidence of `EvidenceContracts`). Then:
 * **A failing test against a proof refutes one of the proof's dependencies**
   (`failing_test_refutes_dependency`): the proof is not contradicted, its assumptions are.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

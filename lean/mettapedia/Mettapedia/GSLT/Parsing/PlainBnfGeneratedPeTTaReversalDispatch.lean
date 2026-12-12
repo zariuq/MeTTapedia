@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaDispatch
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaDispatch
 
 /-!
 # Actual generated reversal equation dispatch
@@ -7,6 +9,9 @@ The two equations are retrieved from the generated component fixture. Checked
 shape observations expose their existing heads and bodies; no replacement
 equations or body evaluator are introduced.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaReversalDispatch
 

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorReadout
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorMasses
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorReadout
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorMasses
 
 /-!
 # Exact conditional factor queries and factor-slot replacement
@@ -8,6 +10,9 @@ The reference interpreter supplies the evidence-and-query mass and the
 evidence mass as separate rational numbers. A zero normalizer is an
 executed mass, and normalization requires positive evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

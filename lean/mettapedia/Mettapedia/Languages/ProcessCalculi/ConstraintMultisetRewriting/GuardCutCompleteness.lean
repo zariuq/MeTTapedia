@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutSequentialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutSequentialization
 
 /-!
 # Actual guarded executions extract one member of the cut family
@@ -7,6 +9,8 @@ The converse records every earlier indexed event at a guarded event. Its
 graph is independently acyclic and its checks remain universal asks at that
 cut. The result does not identify the family with one partial order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

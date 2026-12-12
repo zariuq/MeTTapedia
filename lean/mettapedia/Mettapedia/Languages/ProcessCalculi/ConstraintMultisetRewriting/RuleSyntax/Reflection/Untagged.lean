@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Gating
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Gating
 
 /-!
 # Why stores must be tagged: an unknown row read as a code; and the tags along runs
@@ -37,6 +39,8 @@ values there, so no solution correspondence on the rows relates the two results.
   (`literal_represents_loose`), so the interpreter from it is bisimilar to the stored-rule program
   (`loose_interpreter_covered`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

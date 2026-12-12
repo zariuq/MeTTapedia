@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyExamples
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyExamples
+import all Init.Prelude
 
 /-!
 # The eliminator of vectors in a concrete rule package
@@ -19,6 +22,9 @@ In the tower with the declared families of `FamilyExamples`:
 The preservation of typing by the two rules is not proved here: it needs injectivity of the
 family former, which the relation's family case will give.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

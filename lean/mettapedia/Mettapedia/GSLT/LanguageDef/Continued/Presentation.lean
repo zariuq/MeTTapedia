@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
 
 /-!
 # A continued interactive GSLT as the three clauses state it
@@ -24,6 +26,9 @@ A theory with no static equation has exactly one section, the identity.  Two
 different sections over one iGSLT therefore need a theory whose static
 equivalence identifies distinct terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

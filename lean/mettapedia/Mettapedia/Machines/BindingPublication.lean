@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Function.Basic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Checked bulk publication of privately built binding environments
@@ -21,6 +24,8 @@ storage, not a C memory or allocation-cost proof. Sparse inventories and spare
 capacity cannot affect logical lookup. Allocation errors may be reported by an
 attempt, but the model does not predict allocator failure from physical bytes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
+module
+
+public import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
 
 /-!
 # Finite denotations are closed under ring operations, not inversion
@@ -26,6 +28,8 @@ rather than as a numeric foundation: division by a single term is exact and
 stays inside the representation (`divideByTerm`), while general inversion
 leaves it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
 
 /-!
 # Separating examples over the existing constraint multiset rewriting definitions
@@ -16,6 +18,9 @@ Uses `Check`, `Selection.Valid`, `SubstitutionAction.Entails`,
   A closed conclusion can also depend on a local equation (a scope restriction): the
   universal schema is not derivable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

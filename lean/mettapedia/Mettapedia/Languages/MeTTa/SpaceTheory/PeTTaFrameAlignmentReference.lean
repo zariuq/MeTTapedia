@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAgreement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAgreement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
 
 /-! # Batch oracle for incremental callable-head comparison
 The oracle collects the complete constraints and constructs permutations
 by swaps. It does not access either incremental dictionary. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaFrameAlignmentReference
 open Mettapedia.Logic.LP

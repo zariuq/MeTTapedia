@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualTypedPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUniverseFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.TypeTheory.ContextualTypedPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUniverseFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Publication in the actual set-family model
@@ -15,6 +17,9 @@ solvability still exists, while closed realization does not.
 This is an extensional model interpretation, not a conversion rule added to
 the intensional syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

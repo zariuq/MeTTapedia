@@ -13,8 +13,13 @@ Main exports:
   SegmentedActiveProductRelates.unifyFailureSuccessor_exhausted,
   changed_persistent_state_rejects_stale_restore
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeadFailureContinuationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeadFailureContinuationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologBodyFailureBacktrackingBridge
 

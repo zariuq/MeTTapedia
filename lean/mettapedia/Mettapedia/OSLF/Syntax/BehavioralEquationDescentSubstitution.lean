@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BehavioralEquationDescent
+module
+
+public import Mettapedia.OSLF.Syntax.BehavioralEquationDescent
 
 /-!
 # Actual binding substitution for descended behavioral coalgebras
@@ -10,6 +12,9 @@ independently computed variable behavior. Structural induction then proves
 the operational substitution square on all raw terms and equation classes.
 No arbitrary environment is declared a coalgebra map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

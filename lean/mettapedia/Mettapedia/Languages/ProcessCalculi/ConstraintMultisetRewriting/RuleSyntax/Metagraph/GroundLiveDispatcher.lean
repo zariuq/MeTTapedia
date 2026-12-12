@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleRouteAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FixedRuleReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleRouteAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FixedRuleReflection
 
 /-! # One executable addressed-rule dispatcher on the closed structural frame
 The caller names the code occurrence and supplies candidate selections.
@@ -7,6 +9,9 @@ This function reads, decodes and validates them; a rejected call publishes
 nothing. It is not a search heuristic. The relational fixed-program theorem
 also applies to other frame actions without pretending their solvers are
 decidable by this particular checker. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
 open Publication RulePositions RuleDomains RuleData RuleDispatch LiveRuleDispatch RuleDomains.ClosedValues
 open GroundRuleAdmission (Ext)
@@ -38,7 +43,7 @@ private theorem stable {P : Program T} (s : State T O) (m : Policy) (f : Firing 
 
 def allowed (m : Policy) (sym : Option SymbolCodec) (s : State T O) (c : Clause Unit) (r : Request O) : Bool :=
   RuleRouteAdmission.checked m sym s r.selection c r.captures &&
-    GroundRuleAdmission.accepts (expose m s) (event c (proposal s c r) Set.univ (Set.mem_univ _))
+    GroundRuleAdmission.accepts (expose m s) (detached c (proposal s c r))
 
 theorem allowed_exact (m : Policy) (sym : Option SymbolCodec) (s : State T O) (c : Clause Unit) (r : Request O) :
     allowed m sym s c r = true ↔ Admitted ground m sym s c (proposal s c r) := by

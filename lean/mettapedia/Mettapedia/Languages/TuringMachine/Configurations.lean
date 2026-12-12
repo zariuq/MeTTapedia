@@ -1,6 +1,8 @@
-import Mettapedia.Languages.TuringMachine.Steps
-import Mathlib.Computability.TuringMachine.Tape
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.TuringMachine.Steps
+public import Mathlib.Computability.TuringMachine.Tape
+public import Mathlib.Logic.Relation
 
 /-!
 # Configurations of a Turing machine
@@ -29,6 +31,9 @@ Three consequences are recorded.
   step writes and then moves on that tape (`tape_after`).  Trailing blanks are
   identified there; the terms keep them apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

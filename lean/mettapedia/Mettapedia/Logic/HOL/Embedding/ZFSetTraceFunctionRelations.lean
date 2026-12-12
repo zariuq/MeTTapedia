@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
 
 /-!
 # Relations between set-coded functions on retained domains
@@ -8,6 +10,8 @@ admitted by their respective retained domains. The relation is indexed by
 both domains and by input/output relations; it does not identify functions
 whose graphs differ outside the observations being compared.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
+
+@[expose] public section
 
 /-!
 # One evolving name map for an indexed HE lookup
@@ -278,3 +282,5 @@ decreasing_by all_goals exact child.2
 #print axioms prepare_related
 
 end Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery
+
+end

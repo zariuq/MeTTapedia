@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Bridges.TypeTheory.CertificateRetainedTransport
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+module
+
+public import Mettapedia.GSLT.Bridges.TypeTheory.CertificateRetainedTransport
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
 
 /-!
 # Universal readout of actual ordered premise-use certificates
@@ -9,6 +11,9 @@ supplied authored proof. Its map is constructed by native sum elimination
 and computes on that proof; distinct equally labelled assumptions still
 have distinct readouts. No proof checker is claimed to execute in rho.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

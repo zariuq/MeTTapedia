@@ -1,8 +1,10 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Pairing
-import Mettapedia.Combinatorics.Matching.Amplitude
-import Mettapedia.Combinatorics.Matching.PermutationBridge
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Pairing
+public import Mettapedia.Combinatorics.Matching.Amplitude
+public import Mettapedia.Combinatorics.Matching.PermutationBridge
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Local cancellation in the amplitude
@@ -22,6 +24,8 @@ multiplication by `α β`, where `α` and `β` are the two matchings of `A` exte
 by the identity.  That makes it a permutation for free, and makes the two
 directions inverse for free.
 -/
+
+@[expose] public section
 
 namespace LocalCancellation
 

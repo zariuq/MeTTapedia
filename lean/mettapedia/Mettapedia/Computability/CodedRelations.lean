@@ -1,5 +1,7 @@
-import Mettapedia.Computability.Coded
-import Mathlib.Computability.RE
+module
+
+public import Mettapedia.Computability.Coded
+public import Mathlib.Computability.RE
 
 /-!
 # Relations decidable or enumerable on codes
@@ -20,6 +22,8 @@ for a bound and a first argument, finitely many second arguments, every
 related one at some bound, and distinct values have distinct codes
 (`enumerableOnCodes_of_bounded`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

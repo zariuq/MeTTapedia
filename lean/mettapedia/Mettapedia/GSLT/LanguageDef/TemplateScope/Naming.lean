@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Dropping
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
-import Mettapedia.GSLT.LanguageDef.TemplateScope.DefunTransform
-import Mettapedia.GSLT.LanguageDef.TemplateScope.DefinitionFaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Dropping
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.DefunTransform
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.DefinitionFaces
 
 /-!
 # Template scope: naming across lambdas, equations and definitions

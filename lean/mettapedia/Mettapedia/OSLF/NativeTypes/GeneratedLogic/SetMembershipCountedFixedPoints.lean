@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFormers
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFormers
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
 
 /-!
 # Counting and singletons with fixed points under steps back
@@ -22,6 +24,9 @@ So a step back over a count-guarded formula is decided by trying `x` with the su
 `sometimeBefore_countGuarded_iff`), and some set has a count-guarded formula exactly when a set of that stage has it
 (`someOf_countGuarded_iff`). The evaluation is in `SetMembershipCountedDecision`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

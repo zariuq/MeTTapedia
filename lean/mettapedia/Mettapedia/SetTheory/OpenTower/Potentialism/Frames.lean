@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.OpenTower.Strength.AdmittedTheories
-import Mettapedia.SetTheory.OpenTower.Strength.ClosedLevels
-import Mettapedia.SetTheory.OpenTower.Strength.Shapes
+module
+
+public import Mettapedia.SetTheory.OpenTower.Strength.AdmittedTheories
+public import Mettapedia.SetTheory.OpenTower.Strength.ClosedLevels
+public import Mettapedia.SetTheory.OpenTower.Strength.Shapes
 
 /-!
 # Four frames under extension
@@ -18,6 +20,9 @@ Extension of stages, and extension of theories, as Kripke frames.
   any part of either maximal theory. The singleton of membership induction is
   a world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

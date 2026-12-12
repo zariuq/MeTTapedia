@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
 
 /-!
 # Cells of the helper instance: residual faces commute along the closing swaps
@@ -19,6 +21,8 @@ The square of two helper firings `f` and `g` closes by swapping their two helper
   and the swaps are coproduct symmetries (Mac Lane coherence for the symmetric monoidal structure of
   coproducts). They are the face identities a 3-cell's closing isomorphisms need.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

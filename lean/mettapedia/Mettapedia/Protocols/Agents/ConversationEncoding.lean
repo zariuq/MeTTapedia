@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Tactic
 
 /-!
 # Encoding a conversation newest first
@@ -27,6 +30,8 @@ reports the first.
 
 This is an abstract contract, not a refinement proof of `lib/llm.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

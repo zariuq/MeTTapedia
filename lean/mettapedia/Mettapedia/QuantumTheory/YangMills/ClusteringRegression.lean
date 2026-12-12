@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.Clustering
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Clustering
 
 /-!
 # Yang-Mills Exponential Clustering Regression
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.Clustering
 Theorem-level checks for the abstract clustering bridge and its rate-level
 obstruction form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnStructural
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnStructural
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRecursiveInstantiation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSource
 
 /-! The authored return dispatch and generated function/pattern rows join
 at the same intermediate configuration. Source calls may take several
 compiled steps while retaining the full caller continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

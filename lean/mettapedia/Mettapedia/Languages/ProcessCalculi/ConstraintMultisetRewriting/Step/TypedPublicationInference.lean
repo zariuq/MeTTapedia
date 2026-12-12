@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateInference
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateInference
 
 /-!
 # Positive template checks construct source certificates
@@ -9,6 +11,9 @@ neutral-term checker. Its computational fields come from the check's fill
 and synthesis results; no choice from a semantic existence theorem is used.
 The negative and declined checker outcomes retain their existing meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

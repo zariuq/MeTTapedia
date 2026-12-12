@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScheduledRun.CertificateReuse
-import Mettapedia.Machines.ScheduledRun.MonitorControls
+module
+
+public import Mettapedia.Machines.ScheduledRun.CertificateReuse
+public import Mettapedia.Machines.ScheduledRun.MonitorControls
 
 /-!
 # Lasso-certificate controls and transient-arity detection workloads
@@ -9,6 +11,8 @@ the subsequent two-state loop needs only its own local clock. Measurements of
 first-report turns are logical detection delays, not native wall-clock timing.
 The edge-only mutant demonstrates why a closed word alone is insufficient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

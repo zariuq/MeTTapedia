@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxDeclarations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxDeclarations
+import all Init.Prelude
 
 /-!
 # Typed syntax in the cumulative tower: the recursion principle and the model's hypotheses
@@ -13,6 +16,9 @@ import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSynta
   equation preserves typing (`roots`); with the head and level facts, every hypothesis of the
   normalization model holds for the package.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

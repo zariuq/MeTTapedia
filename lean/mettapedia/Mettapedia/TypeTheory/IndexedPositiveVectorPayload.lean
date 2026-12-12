@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPositiveContainer
+module
+
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
 
 /-!
 # Payload-parametric interpretation of the indexed Vector fragment
@@ -8,6 +10,8 @@ values may inhabit any universe. The common interface universe requires
 explicit lifts of natural data and the otherwise unindexed family index.
 Transport changes payload values and preserves every length expression.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

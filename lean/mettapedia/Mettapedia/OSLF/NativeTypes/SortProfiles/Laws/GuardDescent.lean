@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.GuardControls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

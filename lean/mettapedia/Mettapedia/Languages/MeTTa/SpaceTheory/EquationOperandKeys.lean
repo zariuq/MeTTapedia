@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredDialectComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredDialectComparison
 
 /-! # What an open operand can already tell a literal index
 Both the equation and the caller may still be instantiated. Only rigid
 observations common to all their instances can reject a candidate. The
 root of an expression and its first child are separate observations:
 knowing its arity does not imply knowing its head. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.EquationOperandKeys
 open Mettapedia.Logic.LP
@@ -85,11 +90,11 @@ theorem retains_instances (obs : Observer) (cells : Cells) (s t : Subst sig) (p 
   exact Bool.and_eq_true_iff.mpr ⟨retain s t p q (fun u => root_persists u) (related_roots rel),
     retain s t p q (fun u => head_persists u) (related_heads rel)⟩
 
-private def lit (n : Int) : T := .const (.small n)
-private def x : T := .var 0
-private def zeroFloat : T := .const (.floatBits 0)
-private def flat (a b : T) := expr [a,b]
-private def tag : T := .const (.symbol "f")
+def lit (n : Int) : T := .const (.small n)
+def x : T := .var 0
+def zeroFloat : T := .const (.floatBits 0)
+def flat (a b : T) := expr [a,b]
+def tag : T := .const (.symbol "f")
 
 theorem controls :
     candidate .heExact (fun _ => 0) (lit 0) zeroFloat = true ∧

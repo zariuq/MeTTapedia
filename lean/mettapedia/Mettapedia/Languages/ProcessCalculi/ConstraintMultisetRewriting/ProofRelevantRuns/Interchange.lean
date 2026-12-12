@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorTraces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Initial
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Rearrangements
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorTraces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Initial
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Rearrangements
 
 /-!
 # Interchange cells of the two-zone calculus
@@ -28,6 +30,8 @@ each guard holds without the other's tell).
   through a tell that some guard waits for; a tell already known at the state is waited for by
   no guard, and then a pair that runs in one order with its atoms apart is independent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

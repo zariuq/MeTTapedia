@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PresheafScopedEvents
-import Mettapedia.TypeTheory.PresheafEventNativeLogic
-import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
+module
+
+public import Mettapedia.TypeTheory.PresheafScopedEvents
+public import Mettapedia.TypeTheory.PresheafEventNativeLogic
+public import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
 
 /-!
 # Generic truth for scopes and possible-event specifications
@@ -12,6 +14,9 @@ the full Cartesian universal property in the actual predicate fibration.
 The classifier of an event certificate describes its exact existential
 support; it does not select or recover a proof-relevant receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

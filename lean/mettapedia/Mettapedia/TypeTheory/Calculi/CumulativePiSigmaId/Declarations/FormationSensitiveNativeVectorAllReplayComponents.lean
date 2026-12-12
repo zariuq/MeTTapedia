@@ -1,13 +1,27 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPrograms
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllTypeEvidence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPrograms
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllTypeEvidence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
 
 /-!
 # Retained producer and replay components for native Vector `All`
@@ -22,6 +36,8 @@ Closed retained-code constants are proof-only receipts, rather than import
 initializers that execute the example. Executable certificate production
 remains available through the original synthesis and checking functions.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -75,7 +91,7 @@ def evaluationChoicesAt
       StructuralConversionSearch.compareProjected NativeVectorAll.rules.headEq
         NativeVectorAll.decoder search fuel left right }
 
-private def comparisonEvaluationChoices :
+def comparisonEvaluationChoices :
     FormationSensitiveElaboration.Choices Tower.Head NativeVectorAll.decoder.Code :=
   evaluationChoicesAt NativeVectorAll.searchRoot
 
@@ -90,21 +106,21 @@ private theorem comparisonEvaluationChoices_exact : NativeVectorAll.choices = co
       Option (StructuralConversionCode.Code Tower.Head NativeVectorAll.decoder.Code n) =>
         {proofEvaluationChoices with conversion := comparison}) comparisonExact)
 
-private def arguments : List (Tower.Tm 5) :=
+def arguments : List (Tower.Tm 5) :=
   [.var 4, allEvidenceMotive (.var 4) (.var 3), unitEvidence,
     allEvidenceConsCase (.var 2), .var 1, .var 0]
 
-private def applicationPrefix : Nat → Tower.Tm 5
+def applicationPrefix : Nat → Tower.Tm 5
   | 0 => .const vecEliminateName
   | i+1 => .app (applicationPrefix i) (arguments[i]?.getD (.var 0))
 
-private def candidateType0 : Tower.Tm 5 :=
+def candidateType0 : Tower.Tm 5 :=
   (.pi (.head (.sort (.param 0))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 1)) (.var 0)) (.head (.sort (.succ (.param 0)))))) (.pi (.app (.app (.var 0) (.const `CumulativeTower.Nat.zero)) (.app (.const `CumulativeTower.Vec.nil) (.var 1))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.var 3) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 4)) (.var 1)) (.pi (.app (.app (.var 4) (.var 2)) (.var 0)) (.app (.app (.var 5) (.app (.const `CumulativeTower.Nat.succ) (.var 3))) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.var 6)) (.var 3)) (.var 2)) (.var 1))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 4)) (.var 0)) (.app (.app (.var 4) (.var 1)) (.var 0))))))))
 
-private def candidateType1 : Tower.Tm 5 :=
+def candidateType1 : Tower.Tm 5 :=
   (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 5)) (.var 0)) (.head (.sort (.succ (.param 0)))))) (.pi (.app (.app (.var 0) (.const `CumulativeTower.Nat.zero)) (.app (.const `CumulativeTower.Vec.nil) (.var 5))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.var 7) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 8)) (.var 1)) (.pi (.app (.app (.var 4) (.var 2)) (.var 0)) (.app (.app (.var 5) (.app (.const `CumulativeTower.Nat.succ) (.var 3))) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.var 10)) (.var 3)) (.var 2)) (.var 1))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 8)) (.var 0)) (.app (.app (.var 4) (.var 1)) (.var 0)))))))
 
-private def candidateType2 : Tower.Tm 5 :=
+def candidateType2 : Tower.Tm 5 :=
   (.pi (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.var 6)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.var 9) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.const `CumulativeTower.Nat.zero)) (.app (.const `CumulativeTower.Vec.nil) (.var 4))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.var 6) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 7)) (.var 1)) (.pi (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.var 10)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.var 13) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.var 2)) (.var 0)) (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.var 11)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.var 14) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.app (.const `CumulativeTower.Nat.succ) (.var 3))) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.var 9)) (.var 3)) (.var 2)) (.var 1))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 7)) (.var 0)) (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.var 10)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.var 13) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.var 1)) (.var 0))))))
 
 set_option maxRecDepth 10000 in
@@ -117,22 +133,21 @@ private theorem checkedPrefix0 :
 
 #print axioms checkedPrefix0
 
-private theorem prefix0_present :
+theorem prefix0_present :
     (FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices
-      121 contextAPWNV (applicationPrefix 0)).isSome = true := by
-  have equality := (FormationSensitiveElaboration.synth_type NativeVectorAll.rules NativeVectorAll.choices
-    121 contextAPWNV (applicationPrefix 0)).trans checkedPrefix0
-  have presence := congrArg Option.isSome equality
-  simpa only [Option.isSome_map,Option.isSome_some] using presence
+      121 contextAPWNV (applicationPrefix 0)).isSome = true :=
+  FormationSensitiveElaboration.synth_present_of_typeProjection
+    NativeVectorAll.rules NativeVectorAll.choices 121 contextAPWNV (applicationPrefix 0) candidateType0 checkedPrefix0
 
-private noncomputable def actualInferred0 :=
+noncomputable def actualInferred0 :=
   (FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices
     121 contextAPWNV (applicationPrefix 0)).get prefix0_present
 
 private theorem actualInferred0_origin :
     FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices
       121 contextAPWNV (applicationPrefix 0) = some actualInferred0 :=
-  Option.eq_some_of_isSome prefix0_present
+  FormationSensitiveElaboration.producedInference_origin
+    NativeVectorAll.rules NativeVectorAll.choices 121 contextAPWNV (applicationPrefix 0) prefix0_present
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in
@@ -148,15 +163,13 @@ private theorem actualInferred0_replay :
 
 #print axioms actualInferred0_replay
 
-private theorem actualInferred0_type : actualInferred0.type = candidateType0 := by
-  have equality := FormationSensitiveElaboration.synth_type NativeVectorAll.rules NativeVectorAll.choices
-    121 contextAPWNV (applicationPrefix 0)
-  rw [actualInferred0_origin,checkedPrefix0,Option.map_some] at equality
-  exact Option.some.inj equality
+private theorem actualInferred0_type : actualInferred0.type = candidateType0 :=
+  FormationSensitiveElaboration.producedInference_type
+    NativeVectorAll.rules NativeVectorAll.choices 121 contextAPWNV (applicationPrefix 0) candidateType0 prefix0_present checkedPrefix0
 
-private def firstDomain : Tower.Tm 5 :=
+def firstDomain : Tower.Tm 5 :=
   match candidateType0 with | .pi domain _ => domain | _ => .head .legacyGround
-private def firstBody : Tower.Tm 6 :=
+def firstBody : Tower.Tm 6 :=
   match candidateType0 with | .pi _ body => body | _ => .head .legacyGround
 
 private theorem candidate0_shape : candidateType0 = .pi firstDomain firstBody := rfl
@@ -182,25 +195,7 @@ private theorem first_argument :
       121 contextAPWNV (.var 4) firstDomain = some (.var) := by
   rfl
 
-private theorem synth_application_of {Head : Type} {RootCode : Nat → Type}
-    (R : Rules Head) (choices : FormationSensitiveElaboration.Choices Head RootCode) [DecidableEq Head]
-    (fuel : Nat) {n : Nat} (context : Ctx Head n) (function argument : Tm Head n)
-    (notLambda : ∀ body, function ≠ .lam body)
-    (inferred : FormationSensitiveElaboration.Inferred Head RootCode n)
-    (domain : Tm Head n) (body : Tm Head (n+1))
-    (functionCode argumentCode : FormationSensitiveElaboration.Code Head RootCode n)
-    (prior : FormationSensitiveElaboration.synth R choices fuel context function = some inferred)
-    (view : choices.normalize fuel inferred.type = .pi domain body)
-    (aligned : FormationSensitiveElaboration.align R choices fuel context function inferred.type
-      (.pi domain body) inferred.evidence = some functionCode)
-    (checked : FormationSensitiveElaboration.check R choices fuel context argument domain = some argumentCode) :
-    FormationSensitiveElaboration.synth R choices (fuel+1) context (.app function argument) =
-      some ⟨inst0 argument body,.appElim domain body functionCode argumentCode⟩ := by
-  cases function <;> try { exact False.elim (notLambda _ rfl) }
-  all_goals simp only [FormationSensitiveElaboration.synth,prior,Option.bind_eq_bind,Option.bind_some,
-    view,aligned,checked,Option.pure_def]
-
-private noncomputable def actualCode1 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
+noncomputable def actualCode1 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
   .appElim firstDomain firstBody actualInferred0.evidence .var
 
 private theorem originalPrefix1 :
@@ -212,7 +207,7 @@ private theorem originalPrefix1 :
   rw [← actualInferred0_type] at view
   have aligned := first_alignment
   rw [← actualInferred0_type] at aligned
-  have application := synth_application_of NativeVectorAll.rules NativeVectorAll.choices
+  have application := FormationSensitiveElaboration.synth_application_of NativeVectorAll.rules NativeVectorAll.choices
     121 contextAPWNV (applicationPrefix 0) (.var 4) (by intro body; change ¬Tm.const vecEliminateName = .lam body; intro h; cases h)
     actualInferred0 firstDomain firstBody actualInferred0.evidence .var
     actualInferred0_origin view aligned first_argument
@@ -237,9 +232,9 @@ private theorem actualCode1_replay :
 #print axioms originalPrefix1
 #print axioms actualCode1_replay
 
-private def secondDomain : Tower.Tm 5 :=
+def secondDomain : Tower.Tm 5 :=
   match candidateType1 with | .pi domain _ => domain | _ => .head .legacyGround
-private def secondBody : Tower.Tm 6 :=
+def secondBody : Tower.Tm 6 :=
   match candidateType1 with | .pi _ body => body | _ => .head .legacyGround
 
 private theorem candidate1_shape : candidateType1 = .pi secondDomain secondBody := rfl
@@ -260,13 +255,13 @@ private theorem second_alignment :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in
-private theorem motive_present :
+theorem motive_present :
     (FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
       122 contextAPWNV (allEvidenceMotive (.var 4) (.var 3)) secondDomain).isSome = true := by
   rw [FormationSensitiveElaboration.check_success,comparisonEvaluationChoices_exact]
   decide +kernel
 
-private noncomputable def actualMotiveCode := FormationSensitiveElaboration.producedTermCode NativeVectorAll.rules
+noncomputable def actualMotiveCode := FormationSensitiveElaboration.producedTermCode NativeVectorAll.rules
   NativeVectorAll.choices 122 contextAPWNV (allEvidenceMotive (.var 4) (.var 3)) secondDomain motive_present
 
 set_option maxRecDepth 10000 in
@@ -282,7 +277,7 @@ private theorem actualMotiveCode_replay :
       comparisonEvaluationChoices_exact)]
   decide +kernel
 
-private noncomputable def actualCode2 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
+noncomputable def actualCode2 : FormationSensitiveElaboration.Code Tower.Head NativeVectorAll.decoder.Code 5 :=
   .appElim secondDomain secondBody actualCode1 actualMotiveCode
 
 private theorem originalPrefix2 :
@@ -290,7 +285,7 @@ private theorem originalPrefix2 :
       123 contextAPWNV (applicationPrefix 2) = some ⟨candidateType2,actualCode2⟩ := by
   have termEq : applicationPrefix 2 = .app (applicationPrefix 1) (allEvidenceMotive (.var 4) (.var 3)) := rfl
   rw [termEq]
-  have application := synth_application_of NativeVectorAll.rules NativeVectorAll.choices
+  have application := FormationSensitiveElaboration.synth_application_of NativeVectorAll.rules NativeVectorAll.choices
     122 contextAPWNV (applicationPrefix 1) (allEvidenceMotive (.var 4) (.var 3))
     (by intro body; change ¬Tm.app (.const vecEliminateName) (.var 4) = .lam body; intro h; cases h)
     ⟨candidateType1,actualCode1⟩ secondDomain secondBody actualCode1 actualMotiveCode

@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-import Mettapedia.KR.ConceptOntology.Formation
-import Mettapedia.PLN.TruthValues.PLNWeightTV
+module
+
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+public import Mettapedia.KR.ConceptOntology.Formation
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
 
 /-!
 # Extensional/Intensional Inheritance Divergence and Pure Intensional Strength
@@ -44,6 +46,8 @@ stated on `DualConcept` / `Interpretation`, not on closed concepts.)
 * `formConjointConcept`: concept formation as a first-class act, warranted exactly at
   the divergence frontier (`formConjointConcept_intent_strict_of_diverges`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.ExtensionalIntensionalDivergence
 

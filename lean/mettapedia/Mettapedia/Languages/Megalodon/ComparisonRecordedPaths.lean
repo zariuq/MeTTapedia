@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecordedMeaning
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecordedMeaning
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-! # A positive comparison is a finite derivation from its own records
 
@@ -26,7 +31,9 @@ inductive ContextFrame (Term TypeField : Type) where
   | lambdaBody (domain : TypeField) | typeLambdaBody
   | antecedent (right : Term) | consequent (left : Term)
   | forallBody (domain : TypeField) | typeForallBody
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.ComparisonText.RecordedPaths.ContextFrame
 
 abbrev Frame := ContextFrame Atom Atom
 
@@ -45,7 +52,7 @@ def Use (rows : Set Atom) (u v : Atom) : Prop :=
 
 abbrev Path (rows : Set Atom) := Relation.EqvGen (Use rows)
 
-private theorem under_frame {rows u v} (h : Path rows u v) (f : Frame) : Path rows (f.fill u) (f.fill v) := by
+theorem under_frame {rows u v} (h : Path rows u v) (f : Frame) : Path rows (f.fill u) (f.fill v) := by
   induction h with
   | rel x y use_ =>
     obtain ⟨rec_,present,a,b,read_,c,rfl,rfl⟩ := use_

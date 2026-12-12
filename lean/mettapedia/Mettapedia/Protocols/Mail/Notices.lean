@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Notices of failure: each reason at most once per period
@@ -29,6 +32,8 @@ times in seconds. Not modelled: clocks that go backwards, and memory lost on a
 restart. The memory has to survive restarts for the bound to hold across them.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Mail.Notices
@@ -40,7 +45,8 @@ structure Failure (S R : Type) where
   reason : R
   thread : Nat
   time : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Mail.Notices.Failure
 
 section Rule
 

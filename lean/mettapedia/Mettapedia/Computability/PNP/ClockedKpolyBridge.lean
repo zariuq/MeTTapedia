@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyUniformSuccessBinary
-import Mettapedia.Computability.PNP.ExactSwitchedFamily
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyUniformSuccessBinary
+public import Mettapedia.Computability.PNP.ExactSwitchedFamily
 
 /-!
 # PNP clocked `Kpoly` bridge kernel
@@ -15,6 +17,8 @@ the number of admissible program bits, while the separate manuscript burden is
 to prove that the actual decoder is covered by this clocked family with the
 claimed clock bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

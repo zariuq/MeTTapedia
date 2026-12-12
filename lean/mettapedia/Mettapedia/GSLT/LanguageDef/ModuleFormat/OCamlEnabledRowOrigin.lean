@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowOrigin
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRuleConstructors
-import Mettapedia.OSLF.MeTTaIL.GeneralRootConstructor
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowOrigin
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRuleConstructors
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootConstructor
 
 /-! Every actual enabled prepared row has a compatible authored source
 origin. Constructor matching excludes unrelated generated families, and
 kernel candidates retain their actual declaration positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

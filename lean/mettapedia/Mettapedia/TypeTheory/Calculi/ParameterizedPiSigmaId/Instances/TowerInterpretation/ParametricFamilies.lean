@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.LevelFamilies
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.LevelFamilies
+import all Init.Prelude
 
 /-!
 # The two sources of families: values at every closed level, and one check
@@ -41,6 +44,9 @@ determined by the image of the parameter `0` (`not_onlyParamZero`).
 
 Scope: the annotated judgment; one level argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

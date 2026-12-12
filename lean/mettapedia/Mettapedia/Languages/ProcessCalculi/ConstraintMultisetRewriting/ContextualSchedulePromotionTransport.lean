@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathInclusions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchedulePromotion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathInclusions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
 
 /-!
 # Stored schedule questions transport without importing later effects
@@ -13,6 +15,9 @@ inclusion followed by a later source path is such an extension. This moves
 the original question into the later declaration family while retaining the
 earlier equations and occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

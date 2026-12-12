@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerWeakPullback
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctorControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerWeakPullback
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctorControls
 
 /-!
 # Correlation retained by matching, beyond the projected observations
@@ -14,6 +16,9 @@ retains every compatible pair, while a consumer of the original correlation
 can distinguish the two relations. No receipt is selected from an
 existential cover to build any of these constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

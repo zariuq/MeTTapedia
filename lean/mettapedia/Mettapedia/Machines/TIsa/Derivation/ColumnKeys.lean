@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.OccurrenceIndex
-import Mathlib.Data.List.MinMax
-import Mathlib.Data.Rat.Encodable
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.OccurrenceIndex
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Data.Rat.Encodable
 
 /-!
 # Column keys with an uncertain class
@@ -33,6 +35,9 @@ collisions included. A rational model of floats inhabits the
 hypotheses. The controls show that keying floats by their codes
 alone, or treating uncertain elements as misses, loses a match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -821,46 +826,46 @@ section Examples
 
 open RationalFloat
 
-private abbrev Element := Ground String RationalFloat
+abbrev Element := Ground String RationalFloat
 
-private abbrev Atom := List (Stored Element)
+abbrev Atom := List (Stored Element)
 
-private def nameCode (name : String) : ℕ :=
+def nameCode (name : String) : ℕ :=
   name.toList.foldl (fun code c => 31 * code + c.toNat) 7
 
-private def sym (name : String) : Stored Element := .ground (.symbol name)
+def sym (name : String) : Stored Element := .ground (.symbol name)
 
-private def int (i : ℤ) : Stored Element := .ground (.number (.integer i))
+def int (i : ℤ) : Stored Element := .ground (.number (.integer i))
 
-private def flo (q : ℚ) : Stored Element := .ground (.number (.float (.finite q)))
+def flo (q : ℚ) : Stored Element := .ground (.number (.float (.finite q)))
 
-private def psym (name : String) : Pattern Element := .ground (.symbol name)
+def psym (name : String) : Pattern Element := .ground (.symbol name)
 
-private def pint (i : ℤ) : Pattern Element := .ground (.number (.integer i))
+def pint (i : ℤ) : Pattern Element := .ground (.number (.integer i))
 
-private abbrev matcher : Matcher (List (Pattern Element)) Atom (Bindings Element) :=
+abbrev matcher : Matcher (List (Pattern Element)) Atom (Bindings Element) :=
   flat (Ground.sameValue domain)
 
-private abbrev keys : Keys matcher ℕ (ℕ ⊕ (ℤ ⊕ ℕ)) := valueKeys domain nameCode
+abbrev keys : Keys matcher ℕ (ℕ ⊕ (ℤ ⊕ ℕ)) := valueKeys domain nameCode
 
-private def start : Match Atom (Bindings Element) := Match.start matcher
+def start : Match Atom (Bindings Element) := Match.start matcher
 
-private def reading (pattern : List (Pattern Element)) : Rule (List (Pattern Element)) :=
+def reading (pattern : List (Pattern Element)) : Rule (List (Pattern Element)) :=
   ⟨PUnit.unit, ⟨[], [pattern], [], [], []⟩, []⟩
 
 /-! ### Keying floats by their codes alone -/
 
-private def nines : Store Atom := ⟨[(0, [sym "t", int 9]), (1, [sym "t", flo 9])], 2⟩
+def nines : Store Atom := ⟨[(0, [sym "t", int 9]), (1, [sym "t", flo 9])], 2⟩
 
-private def askNine : List (Pattern Element) := [psym "t", pint 9]
+def askNine : List (Pattern Element) := [psym "t", pint 9]
 
-private def codeProjection (atom : Atom) : Projection (ℕ ⊕ (ℤ ⊕ ℕ)) :=
+def codeProjection (atom : Atom) : Projection (ℕ ⊕ (ℤ ⊕ ℕ)) :=
   projectAt (fun a => match a with
     | .symbol name => .inl (nameCode name)
     | .number n => .inr (domain.codeKey n)) atom 1
 
 /-- The read of column one under keys which code every float by its bits. -/
-private def codeRead : List (ℕ × Atom) :=
+def codeRead : List (ℕ × Atom) :=
   nines.occurrences.filter fun occurrence =>
     (codeProjection occurrence.2).admits (.inr (domain.codeKey (.integer 9)))
 
@@ -887,17 +892,17 @@ theorem exact_key_offers_both : (keys.posting nines 1 (.inr (.inl 9))).map Prod.
 
 /-! ### Treating uncertain elements as misses -/
 
-private def withVariable : Store Atom :=
+def withVariable : Store Atom :=
   ⟨[(0, [sym "t", int 9]), (1, [sym "t", .var]), (2, [sym "t", int 10])], 3⟩
 
 /-- Admission which treats an uncertain element as a miss. -/
-private def admitsKeyOnly (projection : Projection (ℕ ⊕ (ℤ ⊕ ℕ))) (requested : ℕ ⊕ (ℤ ⊕ ℕ)) :
+def admitsKeyOnly (projection : Projection (ℕ ⊕ (ℤ ⊕ ℕ))) (requested : ℕ ⊕ (ℤ ⊕ ℕ)) :
     Bool :=
   match projection with
   | .key own => decide (own = requested)
   | _ => false
 
-private def missRead : List (ℕ × Atom) :=
+def missRead : List (ℕ × Atom) :=
   withVariable.occurrences.filter fun occurrence =>
     admitsKeyOnly (keys.project occurrence.2 1) (.inr (.inl 9))
 
@@ -920,13 +925,13 @@ theorem no_access_treats_uncertain_as_miss :
 
 /-! ### A number column at position zero -/
 
-private def numberHeads : Store Atom :=
+def numberHeads : Store Atom :=
   ⟨[(0, [int 9, sym "a"]), (1, [flo 9, sym "b"]), (2, [int 10, sym "c"]), (3, [.var, sym "c"]),
     (4, [sym "f", sym "e"]), (5, [flo (1 / 2), sym "a"]), (6, [int 9]), (7, [.var, sym "a"])], 8⟩
 
-private def headNine : List (Pattern Element) := [pint 9, .var 0]
+def headNine : List (Pattern Element) := [pint 9, .var 0]
 
-private def headNineA : List (Pattern Element) := [pint 9, psym "a"]
+def headNineA : List (Pattern Element) := [pint 9, psym "a"]
 
 /-- Column zero offers the occurrences with head `9`, `9.0` or a stored variable, and the
 indexed rule has exactly the firings of the full scan. -/

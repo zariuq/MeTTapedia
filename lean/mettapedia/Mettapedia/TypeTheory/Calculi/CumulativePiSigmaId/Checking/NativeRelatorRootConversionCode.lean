@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
+import all Init.Prelude
 
 /-!
 # Finite codes for the existing List, identity and List-relator roots
@@ -13,6 +16,9 @@ Exactness concerns the unchanged `IntrinsicRelator.rules` at every open
 arity. The empty inherited computation and opaque declarations exclude other
 root cases. This does not establish subject reduction or search for a code.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

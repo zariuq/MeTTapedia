@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSections
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSections
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphControls
 
 /-!
 # Varying observed values in actual material dependent sums and products
@@ -12,6 +14,9 @@ material matching forgets distinctions that remain observable to native
 receipt consumers. A result-sensitive section exhibits the precise
 compatibility obstruction to extensional application.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

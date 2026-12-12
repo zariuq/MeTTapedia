@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorEvaluation
 
 /-!
 # Native assembly after actual constructor-tail evaluation
@@ -7,6 +9,8 @@ The tail packets already have resolved values under their own substitutions.
 Native cons therefore assembles each result without changing those bindings,
 the reached world or the logical identity supply.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

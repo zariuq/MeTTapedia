@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ExecutionControl
-import Mettapedia.Machines.OwnedBind
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Machines.ExecutionControl
+public import Mettapedia.Machines.OwnedBind
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Source collection entry and owned completion
@@ -20,6 +22,9 @@ full compiler from source configurations to contextual CBPV. Native bodies,
 conditional packets, source-fuel assignment and pointer ownership retain their
 separate correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

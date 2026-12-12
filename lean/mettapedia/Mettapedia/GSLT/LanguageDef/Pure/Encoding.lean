@@ -7,9 +7,13 @@ except an unlevelled sort, de Bruijn variables, Pi, lambda, and application.
 The resulting terms use an independently parsed prefix-code at the parity
 boundary.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Pure.Statics
+meta import Lean
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Pure.Statics
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Pure
 
@@ -133,7 +137,7 @@ open Lean Elab Term Meta
 
 namespace Mettapedia.GSLT.LanguageDef.PureReify
 
-private partial def reify : Lean.Expr → TermElabM Lean.Expr
+private meta partial def reify : Lean.Expr → TermElabM Lean.Expr
   | .sort (.succ .zero) =>
       pure <| mkConst ``Mettapedia.GSLT.LanguageDef.Pure.Expr.sort
   | .sort _ =>

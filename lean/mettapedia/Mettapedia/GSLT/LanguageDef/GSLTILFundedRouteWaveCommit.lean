@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILFundedContextualCommit
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteFootprintWaveAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILFundedContextualCommit
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteFootprintWaveAdmission
 
 /-!
 # Funded selected commits from certified contextual route waves
@@ -20,6 +22,9 @@ validation, conflict handling, rollback, and external-intent execution remain
 authored physical-space policies rather than hidden consequences of wave
 admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

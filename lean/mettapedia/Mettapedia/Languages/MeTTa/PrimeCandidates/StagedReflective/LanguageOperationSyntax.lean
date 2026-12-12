@@ -1,8 +1,11 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mettapedia.GSLT.LanguageDef.FiniteLanguageOperationSignature
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.IndexedLanguageChange
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mettapedia.GSLT.LanguageDef.FiniteLanguageOperationSignature
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.InternalDataTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.IndexedLanguageChange
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+import all Init.Prelude
 
 /-!
 # Typed syntax for the selected language-operation fragment
@@ -22,6 +25,9 @@ particular, there is no primitive reverse route.  Full faithfulness is proved
 for the selected fragment rather than postulated by defining the fragment as
 the image of the semantic map.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageOperationSyntax

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.DefinitionalExtension
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.DefinitionalExtension
 
 /-! # Stopping when an observation holds
 
 Cutting outgoing edges at observed states preserves existential reachability
 of that very observation. Other observations can distinguish the cut.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StopAtObservation
 
@@ -56,7 +61,7 @@ theorem no_identity_extension {x y : S.Term} (hit : goal x) (different : x ≠ y
 
 private abbrev clock := GSLT.tickSystem.spendLift GSLT.tickSpend
 
-private def atTwo : EquationPredicate clock :=
+private noncomputable def atTwo : EquationPredicate clock :=
   ⟨fun x => x.2 = 2, fun {x y} eq => by change x.2 = 2 ↔ y.2 = 2; rw [eq.2]⟩
 
 /-- The same clock has a later observable value four. Starting at two

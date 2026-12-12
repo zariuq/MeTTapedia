@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
-import Mettapedia.Languages.MeTTa.HE.ScopedGroundedBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+public import Mettapedia.Languages.MeTTa.HE.ScopedGroundedBoundary
 
 /-!
 # One hygienic minimal-fold source emission
@@ -11,6 +13,9 @@ Hidden support is an explicit input from the owning world, not inferred by
 looking through an opaque snapshot token. This specifies a freshness
 contract, not a requirement that a native allocator scan these lists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

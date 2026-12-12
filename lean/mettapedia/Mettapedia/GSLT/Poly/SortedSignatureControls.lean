@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Poly.SortedSignature
-import Mettapedia.GSLT.Poly.BindingSignature
-import Mettapedia.GSLT.Poly.SortedTraversal
+module
+
+public import Mettapedia.GSLT.Poly.SortedSignature
+public import Mettapedia.GSLT.Poly.BindingSignature
+public import Mettapedia.GSLT.Poly.SortedTraversal
 
 /-!
 # Controls for sorted signatures as indexed polynomials
@@ -25,6 +27,8 @@ stateful child service. Repeated payloads remain distinct requests; resumption
 retains both the partial tuple and the provider's history, while restart repeats
 the wrong occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

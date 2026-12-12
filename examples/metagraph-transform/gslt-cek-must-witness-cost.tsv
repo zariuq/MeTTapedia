@@ -1,0 +1,11 @@
+workload	trial	order	atom_petta_instructions_u	source_petta_instructions_u
+must-finish	1	atom-first	18947246850	18929113561
+must-finish	2	source-first	18952140920	18936399351
+must-finish	3	atom-first	18949969151	18931773540
+must-finish	4	source-first	18949635326	18928644668
+must-finish	5	atom-first	18946527063	18937699314
+must-avoiding-cycle	1	atom-first	18962070684	18934439288
+must-avoiding-cycle	2	source-first	18951295283	18929566481
+must-avoiding-cycle	3	atom-first	18960827941	18928271911
+must-avoiding-cycle	4	source-first	18958502465	18930758761
+must-avoiding-cycle	5	atom-first	18950814266	18936963616

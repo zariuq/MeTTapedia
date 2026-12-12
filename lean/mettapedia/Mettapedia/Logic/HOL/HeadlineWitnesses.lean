@@ -1,10 +1,12 @@
-import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
-import Mettapedia.Logic.HOL.Semantics.GoedelDummett
-import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.HOL.SevenVirtues.Peano
-import Mettapedia.Logic.HOL.SevenVirtues.OrderedField
-import Mettapedia.Logic.HOL.SevenVirtues.StandardModels
+module
+
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
+public import Mettapedia.Logic.HOL.Semantics.GoedelDummett
+public import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.HOL.SevenVirtues.Peano
+public import Mettapedia.Logic.HOL.SevenVirtues.OrderedField
+public import Mettapedia.Logic.HOL.SevenVirtues.StandardModels
 
 /-!
 # Witnesses for the headline HOL theorems
@@ -29,6 +31,8 @@ results in module documentation:
 
 The registry of these pairs is `scripts/headline_witnesses.toml`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.KripkeFixedPoint
+module
+
+public import Mettapedia.GSLT.Logic.KripkeFixedPoint
 
 /-!
 # Knowledge-based programs as lazy epistemic inquiry
@@ -51,6 +53,8 @@ least constructive fixed point bounds every solution and, when decided, gives
 a unique one.  The development here is the one-round case, obtained from
 Kripke's construction, together with the infinite relay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

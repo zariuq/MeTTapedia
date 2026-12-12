@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
-import Mettapedia.GSLT.LanguageDef.ConstructorGuidedUnificationCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
+public import Mettapedia.GSLT.LanguageDef.ConstructorGuidedUnificationCompilation
 
 /-!
 # Constructor-guided unification for compiled plans
@@ -16,6 +18,8 @@ different origins, so standardization apart is structural.  The optimization
 then reuses the generic constructor-decomposition theorem rather than proving a
 second unifier correct.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanConstructorGuidedCompilation
 

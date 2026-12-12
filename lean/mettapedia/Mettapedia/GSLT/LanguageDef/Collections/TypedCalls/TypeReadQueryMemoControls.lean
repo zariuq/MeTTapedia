@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentReader
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRecursiveControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentReader
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRecursiveControls
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! # Executable source controls for recursive retained-reply reuse -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

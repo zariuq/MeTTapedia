@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Codes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Codes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
 
 /-!
 # Introduction and inversion of the accessibility code
@@ -14,6 +16,8 @@ Both are closed terms of the package, with no new constant and no new rule:
 The inversion instantiates the impredicative quantifier of `acc R a` at the
 predicate `λ z. accBelow R z`, which is progressive by the introduction rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
-import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
+module
+
+public import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
+public import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
 
 /-!
 # P vs NP grassroots: shared-basis families on `(zfeat(z), a, b)`
@@ -15,6 +17,8 @@ sharper optimistic regime in which:
 
 Under that hypothesis the code budget again drops to the combiner only.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

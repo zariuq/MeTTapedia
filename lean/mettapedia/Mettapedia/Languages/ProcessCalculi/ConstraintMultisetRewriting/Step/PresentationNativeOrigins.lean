@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Origins
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationQuoteReference
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativePreparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Origins
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationQuoteReference
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativePreparation
 
 /-!
 # Source rule references at the native activation boundary
@@ -11,6 +13,9 @@ its recipes retained. The origin profile separately checks lookup agreement
 and permission for the reference. These are interpretation parameters, not
 an evaluator callback returning an assumed successful transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

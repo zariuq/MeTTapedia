@@ -1,16 +1,20 @@
-import Mettapedia.PLN.ConceptGeometry.AssocPat.AbstractInheritanceIntensionalDemo
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLEmpiricalAssocPatBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalAssocPatClosure
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalCanary
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalRegression
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerConceptClosureBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerAssocPatBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
+module
+
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.AbstractInheritanceIntensionalDemo
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLEmpiricalAssocPatBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalAssocPatClosure
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalCanary
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalRegression
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerConceptClosureBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerAssocPatBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
 
 /-!
 # PLN ASSOC/PAT Concept Geometry
 
 Chapter-12 ASSOC/PAT and typed intensional-inheritance interfaces for WM-PLN.
 -/
+
+@[expose] public section

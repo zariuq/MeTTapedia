@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.PreconditionedFlowTransport
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ResidualBoundary
-import Mathlib.Probability.Independence.Integration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.PreconditionedFlowTransport
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ResidualBoundary
+public import Mathlib.Probability.Independence.Integration
 
 /-!
 # Random residual cancellation at scalar width
@@ -15,6 +17,8 @@ moment at most `exp(σ²)`, uniformly in positive depth `L`.
 The proof is finite-depth and exact.  Matrix-valued noncommutative extensions
 remain a separate reproduction target.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

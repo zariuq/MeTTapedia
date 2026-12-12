@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
 
 /-!
 # Closed instances of actual finite source equations
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Brid
 The helper lemmas retain equation-list membership. They expose the existing
 binder-core rewrite relation, rather than introducing a new machine step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

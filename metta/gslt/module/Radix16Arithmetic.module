@@ -1,0 +1,176 @@
+import "Radix16.module" as hex
+
+-- Natural-number arithmetic on radix-16 words, as judgments. A word is the vector of the digits of a number, least
+-- significant first, with no zero digit at its high end: zero is [], sixteen is [(R16Nibble0), (R16Nibble1)].
+-- A question steps, in one step, to its answer (the constructor ending in Is of its sort), and the premises of a
+-- rule compute the answers of the questions it depends on. Counts are unary; a carry or a keep flag is a count 0 or 1
+-- (a keep flag 1 means no borrow is pending). Sub reads a minuend at least its subtrahend. DivMod by [] answers the
+-- quotient [] and the dividend, as natural-number division by zero does.
+Module Radix16Arithmetic {
+  Theory Arithmetic(w: hex.Words) {
+    w
+      Types {
+        R16Count; R16Order;
+        R16CountJ; R16DigitJ; R16WordJ; R16OrderJ; R16DivJ; R16DigitDivJ;
+      }
+      Terms {
+        R16Zero . |- "r16-zero" : R16Count;
+        R16Succ . count:R16Count |- "r16-succ" count : R16Count;
+        R16Lt . |- "r16-lt" : R16Order;
+        R16Eq . |- "r16-eq" : R16Order;
+        R16Gt . |- "r16-gt" : R16Order;
+        R16CountIs . count:R16Count |- "r16-count-is" count : R16CountJ;
+        R16NibbleCount . digit:R16Nibble |- "r16-nibble-count" digit : R16CountJ;
+        R16CountAdd . left:R16Count, right:R16Count |- "r16-count-add" left right : R16CountJ;
+        R16CountSub . left:R16Count, right:R16Count |- "r16-count-sub" left right : R16CountJ;
+        R16DigitIs . digit:R16Nibble, carry:R16Count |- "r16-digit-is" digit carry : R16DigitJ;
+        R16Split . count:R16Count |- "r16-split" count : R16DigitJ;
+        R16DigitAdd . left:R16Nibble, right:R16Nibble, carry:R16Count |- "r16-digit-add" left right carry : R16DigitJ;
+        R16DigitSub . left:R16Nibble, right:R16Nibble, keep:R16Count |- "r16-digit-sub" left right keep : R16DigitJ;
+        R16WordIs . word:Vec(R16Nibble) |- "r16-word-is" word : R16WordJ;
+        R16Add . left:Vec(R16Nibble), right:Vec(R16Nibble), carry:R16Count |- "r16-add" left right carry : R16WordJ;
+        R16Sub . left:Vec(R16Nibble), right:Vec(R16Nibble), keep:R16Count |- "r16-sub" left right keep : R16WordJ;
+        R16TrimCons . digit:R16Nibble, word:Vec(R16Nibble) |- "r16-trim-cons" digit word : R16WordJ;
+        R16TrimZero . count:R16Count, digit:R16Nibble |- "r16-trim-zero" count digit : R16WordJ;
+        R16Shift . word:Vec(R16Nibble) |- "r16-shift" word : R16WordJ;
+        R16Mul . left:Vec(R16Nibble), right:Vec(R16Nibble) |- "r16-mul" left right : R16WordJ;
+        R16MulCount . word:Vec(R16Nibble), count:R16Count |- "r16-mul-count" word count : R16WordJ;
+        R16OfCount . count:R16Count |- "r16-of-count" count : R16WordJ;
+        R16OrderIs . order:R16Order |- "r16-order-is" order : R16OrderJ;
+        R16CountCompare . left:R16Count, right:R16Count |- "r16-count-compare" left right : R16OrderJ;
+        R16NibbleCompare . left:R16Nibble, right:R16Nibble |- "r16-nibble-compare" left right : R16OrderJ;
+        R16Compare . left:Vec(R16Nibble), right:Vec(R16Nibble) |- "r16-compare" left right : R16OrderJ;
+        R16CompareThen . order:R16Order, left:R16Nibble, right:R16Nibble |- "r16-compare-then" order left right : R16OrderJ;
+        R16Lex . left:Vec(R16Nibble), right:Vec(R16Nibble) |- "r16-lex" left right : R16OrderJ;
+        R16LexThen . order:R16Order, left:Vec(R16Nibble), right:Vec(R16Nibble) |- "r16-lex-then" order left right : R16OrderJ;
+        R16DivIs . quotient:Vec(R16Nibble), remainder:Vec(R16Nibble) |- "r16-div-is" quotient remainder : R16DivJ;
+        R16DivMod . dividend:Vec(R16Nibble), divisor:Vec(R16Nibble) |- "r16-div-mod" dividend divisor : R16DivJ;
+        R16DigitDivIs . quotient:R16Count, remainder:Vec(R16Nibble) |- "r16-digit-div-is" quotient remainder : R16DigitDivJ;
+        R16DigitDiv . dividend:Vec(R16Nibble), divisor:Vec(R16Nibble) |- "r16-digit-div" dividend divisor : R16DigitDivJ;
+        R16DigitDivThen . order:R16Order, dividend:Vec(R16Nibble), divisor:Vec(R16Nibble)
+          |- "r16-digit-div-then" order dividend divisor : R16DigitDivJ;
+      }
+      Rewrites {
+        NibbleCount0 : (R16NibbleCount (R16Nibble0)) ~> (R16CountIs (R16Zero));
+        NibbleCount1 : (R16NibbleCount (R16Nibble1)) ~> (R16CountIs (R16Succ (R16Zero)));
+        NibbleCount2 : (R16NibbleCount (R16Nibble2)) ~> (R16CountIs (R16Succ (R16Succ (R16Zero))));
+        NibbleCount3 : (R16NibbleCount (R16Nibble3)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Zero)))));
+        NibbleCount4 : (R16NibbleCount (R16Nibble4)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))));
+        NibbleCount5 : (R16NibbleCount (R16Nibble5)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))));
+        NibbleCount6 : (R16NibbleCount (R16Nibble6)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))));
+        NibbleCount7 : (R16NibbleCount (R16Nibble7)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))));
+        NibbleCount8 : (R16NibbleCount (R16Nibble8)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))));
+        NibbleCount9 : (R16NibbleCount (R16Nibble9)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))));
+        NibbleCount10 : (R16NibbleCount (R16Nibble10)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))));
+        NibbleCount11 : (R16NibbleCount (R16Nibble11)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))))));
+        NibbleCount12 : (R16NibbleCount (R16Nibble12)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))));
+        NibbleCount13 : (R16NibbleCount (R16Nibble13)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))))))));
+        NibbleCount14 : (R16NibbleCount (R16Nibble14)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))))));
+        NibbleCount15 : (R16NibbleCount (R16Nibble15)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))))))))));
+        CountAddZero : (R16CountAdd (R16Zero) right) ~> (R16CountIs right);
+        CountAddSucc : if (R16CountAdd left right) ~> (R16CountIs sum) then
+        (R16CountAdd (R16Succ left) right) ~> (R16CountIs (R16Succ sum));
+        CountSubZero : (R16CountSub left (R16Zero)) ~> (R16CountIs left);
+        CountSubSucc : if (R16CountSub left right) ~> answer then
+        (R16CountSub (R16Succ left) (R16Succ right)) ~> answer;
+        CountSubBelow : (R16CountSub (R16Zero) (R16Succ right)) ~> (R16CountIs (R16Zero));
+        Split0 : (R16Split (R16Zero)) ~> (R16DigitIs (R16Nibble0) (R16Zero));
+        Split1 : (R16Split (R16Succ (R16Zero))) ~> (R16DigitIs (R16Nibble1) (R16Zero));
+        Split2 : (R16Split (R16Succ (R16Succ (R16Zero)))) ~> (R16DigitIs (R16Nibble2) (R16Zero));
+        Split3 : (R16Split (R16Succ (R16Succ (R16Succ (R16Zero))))) ~> (R16DigitIs (R16Nibble3) (R16Zero));
+        Split4 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))) ~> (R16DigitIs (R16Nibble4) (R16Zero));
+        Split5 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))) ~> (R16DigitIs (R16Nibble5) (R16Zero));
+        Split6 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))) ~> (R16DigitIs (R16Nibble6) (R16Zero));
+        Split7 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))) ~> (R16DigitIs (R16Nibble7) (R16Zero));
+        Split8 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))) ~> (R16DigitIs (R16Nibble8) (R16Zero));
+        Split9 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))) ~> (R16DigitIs (R16Nibble9) (R16Zero));
+        Split10 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))))) ~> (R16DigitIs (R16Nibble10) (R16Zero));
+        Split11 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))) ~> (R16DigitIs (R16Nibble11) (R16Zero));
+        Split12 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))))))) ~> (R16DigitIs (R16Nibble12) (R16Zero));
+        Split13 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))))) ~> (R16DigitIs (R16Nibble13) (R16Zero));
+        Split14 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))))))))))))) ~> (R16DigitIs (R16Nibble14) (R16Zero));
+        Split15 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))))))) ~> (R16DigitIs (R16Nibble15) (R16Zero));
+        SplitCarry : if (R16Split count) ~> (R16DigitIs digit carry) then
+        (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ count))))))))))))))))) ~> (R16DigitIs digit (R16Succ carry));
+        DigitAdd : if (R16NibbleCount left) ~> (R16CountIs a), (R16NibbleCount right) ~> (R16CountIs b),
+          (R16CountAdd a b) ~> (R16CountIs sum), (R16CountAdd sum carry) ~> (R16CountIs total),
+          (R16Split total) ~> answer then
+        (R16DigitAdd left right carry) ~> answer;
+        DigitSub : if (R16NibbleCount left) ~> (R16CountIs a), (R16CountAdd a (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))))))) ~> (R16CountIs raised),
+          (R16CountAdd raised keep) ~> (R16CountIs total), (R16NibbleCount right) ~> (R16CountIs b),
+          (R16CountSub total b) ~> (R16CountIs rest), (R16Split rest) ~> answer then
+        (R16DigitSub left right keep) ~> answer;
+        AddEnd : (R16Add [] [] (R16Zero)) ~> (R16WordIs []);
+        AddCarry : (R16Add [] [] (R16Succ carry)) ~> (R16WordIs [(R16Nibble1)]);
+        AddLeft : if (R16DigitAdd x (R16Nibble0) carry) ~> (R16DigitIs digit next), (R16Add xs [] next) ~> (R16WordIs zs) then
+        (R16Add [x, ...xs] [] carry) ~> (R16WordIs [digit, ...zs]);
+        AddRight : if (R16DigitAdd (R16Nibble0) y carry) ~> (R16DigitIs digit next), (R16Add [] ys next) ~> (R16WordIs zs) then
+        (R16Add [] [y, ...ys] carry) ~> (R16WordIs [digit, ...zs]);
+        AddBoth : if (R16DigitAdd x y carry) ~> (R16DigitIs digit next), (R16Add xs ys next) ~> (R16WordIs zs) then
+        (R16Add [x, ...xs] [y, ...ys] carry) ~> (R16WordIs [digit, ...zs]);
+        SubEnd : (R16Sub [] [] keep) ~> (R16WordIs []);
+        SubLeft : if (R16DigitSub x (R16Nibble0) keep) ~> (R16DigitIs digit next), (R16Sub xs [] next) ~> (R16WordIs zs),
+          (R16TrimCons digit zs) ~> answer then
+        (R16Sub [x, ...xs] [] keep) ~> answer;
+        SubBoth : if (R16DigitSub x y keep) ~> (R16DigitIs digit next), (R16Sub xs ys next) ~> (R16WordIs zs),
+          (R16TrimCons digit zs) ~> answer then
+        (R16Sub [x, ...xs] [y, ...ys] keep) ~> answer;
+        TrimConsEnd : if (R16NibbleCount digit) ~> (R16CountIs count), (R16TrimZero count digit) ~> answer then
+        (R16TrimCons digit []) ~> answer;
+        TrimConsMore : (R16TrimCons digit [high, ...rest]) ~> (R16WordIs [digit, high, ...rest]);
+        TrimZeroZero : (R16TrimZero (R16Zero) digit) ~> (R16WordIs []);
+        TrimZeroSucc : (R16TrimZero (R16Succ count) digit) ~> (R16WordIs [digit]);
+        ShiftEmpty : (R16Shift []) ~> (R16WordIs []);
+        ShiftMore : (R16Shift [digit, ...rest]) ~> (R16WordIs [(R16Nibble0), digit, ...rest]);
+        MulEnd : (R16Mul xs []) ~> (R16WordIs []);
+        MulDigit : if (R16Mul xs ys) ~> (R16WordIs higher), (R16NibbleCount y) ~> (R16CountIs count),
+          (R16MulCount xs count) ~> (R16WordIs low), (R16Shift higher) ~> (R16WordIs shifted),
+          (R16Add low shifted (R16Zero)) ~> answer then
+        (R16Mul xs [y, ...ys]) ~> answer;
+        MulCountZero : (R16MulCount xs (R16Zero)) ~> (R16WordIs []);
+        MulCountSucc : if (R16MulCount xs count) ~> (R16WordIs partial), (R16Add xs partial (R16Zero)) ~> answer then
+        (R16MulCount xs (R16Succ count)) ~> answer;
+        OfCountZero : (R16OfCount (R16Zero)) ~> (R16WordIs []);
+        OfCountSucc : if (R16OfCount count) ~> (R16WordIs word), (R16Add word [] (R16Succ (R16Zero))) ~> answer then
+        (R16OfCount (R16Succ count)) ~> answer;
+        CountCompareZero : (R16CountCompare (R16Zero) (R16Zero)) ~> (R16OrderIs (R16Eq));
+        CountCompareBelow : (R16CountCompare (R16Zero) (R16Succ right)) ~> (R16OrderIs (R16Lt));
+        CountCompareAbove : (R16CountCompare (R16Succ left) (R16Zero)) ~> (R16OrderIs (R16Gt));
+        CountCompareSucc : if (R16CountCompare left right) ~> answer then
+        (R16CountCompare (R16Succ left) (R16Succ right)) ~> answer;
+        NibbleCompare : if (R16NibbleCount left) ~> (R16CountIs a), (R16NibbleCount right) ~> (R16CountIs b),
+          (R16CountCompare a b) ~> answer then
+        (R16NibbleCompare left right) ~> answer;
+        CompareEmpty : (R16Compare [] []) ~> (R16OrderIs (R16Eq));
+        CompareShorter : (R16Compare [] [y, ...ys]) ~> (R16OrderIs (R16Lt));
+        CompareLonger : (R16Compare [x, ...xs] []) ~> (R16OrderIs (R16Gt));
+        CompareDigits : if (R16Compare xs ys) ~> (R16OrderIs high), (R16CompareThen high x y) ~> answer then
+        (R16Compare [x, ...xs] [y, ...ys]) ~> answer;
+        CompareThenEq : if (R16NibbleCompare x y) ~> answer then (R16CompareThen (R16Eq) x y) ~> answer;
+        CompareThenLt : (R16CompareThen (R16Lt) x y) ~> (R16OrderIs (R16Lt));
+        CompareThenGt : (R16CompareThen (R16Gt) x y) ~> (R16OrderIs (R16Gt));
+        LexEmpty : (R16Lex [] []) ~> (R16OrderIs (R16Eq));
+        LexShorter : (R16Lex [] [y, ...ys]) ~> (R16OrderIs (R16Lt));
+        LexLonger : (R16Lex [x, ...xs] []) ~> (R16OrderIs (R16Gt));
+        LexDigits : if (R16NibbleCompare x y) ~> (R16OrderIs first), (R16LexThen first xs ys) ~> answer then
+        (R16Lex [x, ...xs] [y, ...ys]) ~> answer;
+        LexThenEq : if (R16Lex xs ys) ~> answer then (R16LexThen (R16Eq) xs ys) ~> answer;
+        LexThenLt : (R16LexThen (R16Lt) xs ys) ~> (R16OrderIs (R16Lt));
+        LexThenGt : (R16LexThen (R16Gt) xs ys) ~> (R16OrderIs (R16Gt));
+        DivModEnd : (R16DivMod [] divisor) ~> (R16DivIs [] []);
+        DivModDigit : if (R16DivMod xs divisor) ~> (R16DivIs quotient remainder), (R16TrimCons x remainder) ~> (R16WordIs partial),
+          (R16DigitDiv partial divisor) ~> (R16DigitDivIs count rest), (R16Split count) ~> (R16DigitIs digit carry),
+          (R16TrimCons digit quotient) ~> (R16WordIs higher) then
+        (R16DivMod [x, ...xs] divisor) ~> (R16DivIs higher rest);
+        DigitDivByZero : (R16DigitDiv dividend []) ~> (R16DigitDivIs (R16Zero) dividend);
+        DigitDivBy : if (R16Compare dividend [y, ...ys]) ~> (R16OrderIs order), (R16DigitDivThen order dividend [y, ...ys]) ~> answer then
+        (R16DigitDiv dividend [y, ...ys]) ~> answer;
+        DigitDivThenLt : (R16DigitDivThen (R16Lt) dividend divisor) ~> (R16DigitDivIs (R16Zero) dividend);
+        DigitDivThenEq : if (R16Sub dividend divisor (R16Succ (R16Zero))) ~> (R16WordIs rest), (R16DigitDiv rest divisor) ~> (R16DigitDivIs count left) then
+        (R16DigitDivThen (R16Eq) dividend divisor) ~> (R16DigitDivIs (R16Succ count) left);
+        DigitDivThenGt : if (R16Sub dividend divisor (R16Succ (R16Zero))) ~> (R16WordIs rest), (R16DigitDiv rest divisor) ~> (R16DigitDivIs count left) then
+        (R16DigitDivThen (R16Gt) dividend divisor) ~> (R16DigitDivIs (R16Succ count) left);
+      }
+  }
+  theory Arithmetic(hex.Words())
+}

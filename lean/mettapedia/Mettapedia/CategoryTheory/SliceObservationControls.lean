@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.SliceObservation
+module
+
+public import Mettapedia.CategoryTheory.SliceObservation
 
 /-!
 # Separating and incomplete observations
@@ -8,6 +10,8 @@ recovers the original conversion discipline. An explicit arrow between two
 constant representations shows what a coarse view adds: the source meanings
 are different, but the observed triangle commutes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

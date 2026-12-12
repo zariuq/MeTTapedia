@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.AgeProtectedSchedule
-import Mathlib.Data.List.Sort
-import Mathlib.Data.List.Shortlex
+module
+
+public import Mettapedia.GSLT.Core.AgeProtectedSchedule
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.Shortlex
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Executable priority keys and protected scheduling
@@ -13,6 +16,9 @@ sorting that FIFO view again would destroy its age guarantee.
 Shortlex has finitely many predecessor keys over a finite alphabet.  This is
 a fact about keys, not about how many occurrences may arrive at one key.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

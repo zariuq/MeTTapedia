@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
 
 /-!
 # Neutral formation evidence throughout a replay tree
@@ -14,6 +16,8 @@ It neither asserts semantic membership nor establishes qualification of
 every accepted certificate. In particular, a judgment whose extracted
 identity result formation has beta-bearing endpoints need not pass the test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -269,15 +273,15 @@ theorem Code.resultFormationsNeutral_cumul
 
 namespace ResultQualificationControls
 
-private def identityType (head : Head) {n : Nat} : Tm Head n := .pi (.head head) (.head head)
+def identityType (head : Head) {n : Nat} : Tm Head n := .pi (.head head) (.head head)
 
-private def identityFormation (level : Head) {n : Nat} : Code Head NoConversion n :=
+def identityFormation (level : Head) {n : Nat} : Code Head NoConversion n :=
   .piForm level level .headType .headType
 
-private def returnedFunction : Tm Head 0 :=
+def returnedFunction : Tm Head 0 :=
   .app (.lam (.var 0)) (.lam (.var 0))
 
-private def returnedFunctionCode (head level joined : Head) : Code Head NoConversion 0 :=
+def returnedFunctionCode (head level joined : Head) : Code Head NoConversion 0 :=
   .appElim (identityType head) (identityType head)
     (.lamIntro joined
       (.piForm joined joined (identityFormation level) (identityFormation level)) .var)

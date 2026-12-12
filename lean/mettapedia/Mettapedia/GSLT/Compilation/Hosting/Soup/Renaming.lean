@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.CongruentTranslations
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.CongruentTranslations
 
 /-!
 # Renaming the unknowns of a reaction changes no step
@@ -11,9 +13,13 @@ the rule of the reaction renamed along the map (`reactionRule_renamed`).
 **Two presentations with one bag former and one similarity, whose reactions rename each other, have the same
 steps** (`succ_iff_of_renamings`): a firing of a renamed reaction is a firing of the reaction, with the opening
 composed with the renaming, and back (`CongruentTranslations.variant_fires`, `variant_fires_back`); heating and
-clearing are the same rules in both programs (`Equivalence.reprogram`). So the names a presentation gives its
-unknowns, and the type that indexes them, are not seen by the step.
+clearing are the same rules in both programs, and a firing of one moves to a site of its rule in the other
+(`RuleSyntax.Firing.relocate`). So the names a presentation gives its unknowns, and the type that indexes them,
+are not seen by the step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,8 +28,6 @@ namespace Mettapedia.GSLT.Compilation.Hosting.Soup
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
-open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence
-  (reprogram admits_reprogram)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.CongruentTranslations
   (variant_fires variant_fires_back)
 open Interface.Frames (Frame)
@@ -88,19 +92,19 @@ theorem succ_of_renamed {rs rs' : List (Reaction S B.proc)}
     change rule = B.reactionRule r' at isRule
     rw [reactionRule_renamed K B ρ] at isRule
     subst isRule
-    have memberG : B.reactionRule r ∈ compile ⟨B, rs, K⟩ :=
+    obtain ⟨j, atSite⟩ : B.reactionRule r ∈ compile ⟨B, rs, K⟩ :=
       (mem_compile _ _).mpr (Or.inl ⟨r, mem, rfl⟩)
     obtain ⟨admittedG, results⟩ := variant_fires (X := knowledgeOf K)
       (E := RuleSyntax.Contextual.declarations S) (B.reactionRule r) ρ.forth ρ.back
-      (reactionRule_inverse K B ρ) member memberG ext ι selection seen admitted
-    exact ⟨⟨B.reactionRule r, memberG, ext, (knowledgeOf K).comp ι ρ.forth, selection, seen⟩, admittedG,
-      results⟩
-  · exact ⟨reprogram f ((mem_compile _ _).mpr (Or.inr (Or.inl isRule))),
-      (admits_reprogram (X := knowledgeOf K) f _).mpr admitted, rfl⟩
-  · exact ⟨reprogram f ((mem_compile _ _).mpr (Or.inr (Or.inr (Or.inl isRule)))),
-      (admits_reprogram (X := knowledgeOf K) f _).mpr admitted, rfl⟩
-  · exact ⟨reprogram f ((mem_compile _ _).mpr (Or.inr (Or.inr (Or.inr isRule)))),
-      (admits_reprogram (X := knowledgeOf K) f _).mpr admitted, rfl⟩
+      (reactionRule_inverse K B ρ) member ⟨j, atSite⟩ ext ι selection seen admitted
+    exact ⟨⟨B.reactionRule r, ⟨j, atSite⟩, ext, (knowledgeOf K).comp ι ρ.forth, selection, seen⟩,
+      admittedG, results⟩
+  · obtain ⟨j, atSite⟩ := (mem_compile ⟨B, rs, K⟩ _).mpr (Or.inr (Or.inl isRule))
+    exact ⟨f.relocate ⟨j, atSite⟩, admitted, rfl⟩
+  · obtain ⟨j, atSite⟩ := (mem_compile ⟨B, rs, K⟩ _).mpr (Or.inr (Or.inr (Or.inl isRule)))
+    exact ⟨f.relocate ⟨j, atSite⟩, admitted, rfl⟩
+  · obtain ⟨j, atSite⟩ := (mem_compile ⟨B, rs, K⟩ _).mpr (Or.inr (Or.inr (Or.inr isRule)))
+    exact ⟨f.relocate ⟨j, atSite⟩, admitted, rfl⟩
 
 /-- Every step of the presentation is a step of the presentation with the renamed reactions. -/
 theorem succ_to_renamed {rs rs' : List (Reaction S B.proc)}
@@ -117,16 +121,17 @@ theorem succ_to_renamed {rs rs' : List (Reaction S B.proc)}
     have memberG : renamedRule K (B.reactionRule r) (F := r'.frame) ρ.forth ∈ compile ⟨B, rs', K⟩ := by
       rw [← reactionRule_renamed K B ρ]
       exact (mem_compile _ _).mpr (Or.inl ⟨r', mem', rfl⟩)
+    obtain ⟨j, atSite⟩ := memberG
     obtain ⟨admittedG, results⟩ := variant_fires_back (X := knowledgeOf K)
       (E := RuleSyntax.Contextual.declarations S) (B.reactionRule r) ρ.forth ρ.back
-      (reactionRule_inverse K B ρ) member memberG ext ι selection seen admitted
-    exact ⟨⟨_, memberG, ext, (knowledgeOf K).comp ι ρ.back, selection, seen⟩, admittedG, results⟩
-  · exact ⟨reprogram f ((mem_compile _ _).mpr (Or.inr (Or.inl isRule))),
-      (admits_reprogram (X := knowledgeOf K) f _).mpr admitted, rfl⟩
-  · exact ⟨reprogram f ((mem_compile _ _).mpr (Or.inr (Or.inr (Or.inl isRule)))),
-      (admits_reprogram (X := knowledgeOf K) f _).mpr admitted, rfl⟩
-  · exact ⟨reprogram f ((mem_compile _ _).mpr (Or.inr (Or.inr (Or.inr isRule)))),
-      (admits_reprogram (X := knowledgeOf K) f _).mpr admitted, rfl⟩
+      (reactionRule_inverse K B ρ) member ⟨j, atSite⟩ ext ι selection seen admitted
+    exact ⟨⟨_, ⟨j, atSite⟩, ext, (knowledgeOf K).comp ι ρ.back, selection, seen⟩, admittedG, results⟩
+  · obtain ⟨j, atSite⟩ := (mem_compile ⟨B, rs', K⟩ _).mpr (Or.inr (Or.inl isRule))
+    exact ⟨f.relocate ⟨j, atSite⟩, admitted, rfl⟩
+  · obtain ⟨j, atSite⟩ := (mem_compile ⟨B, rs', K⟩ _).mpr (Or.inr (Or.inr (Or.inl isRule)))
+    exact ⟨f.relocate ⟨j, atSite⟩, admitted, rfl⟩
+  · obtain ⟨j, atSite⟩ := (mem_compile ⟨B, rs', K⟩ _).mpr (Or.inr (Or.inr (Or.inr isRule)))
+    exact ⟨f.relocate ⟨j, atSite⟩, admitted, rfl⟩
 
 /-- **Renaming the unknowns of the reactions changes no step.** -/
 theorem succ_iff_of_renamings {rs rs' : List (Reaction S B.proc)}

@@ -1,7 +1,46 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofQualification
-import Mettapedia.Languages.VibeITP.Native.ProtocolV2PresentedReadback
-import Mettapedia.Languages.VibeITP.Presentation.ProofWitnessCodec
-import Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofQualification
+public import Mettapedia.Languages.VibeITP.Native.ProtocolV2PresentedReadback
+public import Mettapedia.Languages.VibeITP.Presentation.ProofWitnessCodec
+public import Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Data.Nat.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.List.Erase
+import all Init.Data.List.Find
+import all Init.Control.Except
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofQualification
+import all Mettapedia.Languages.VibeITP.Native.ProtocolV2PresentedReadback
+import all Mettapedia.Languages.VibeITP.Presentation.ProofWitnessCodec
+import all Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
+
+@[expose] public section
 
 /-! Supplied-witness, mixed-certificate and physical-export controls. Each
 request's expected result is computed by the independent witness checker.
@@ -85,8 +124,8 @@ theorem legacy_simultaneous_outcomes_preserved (fuel : Nat) :
         ComputationalSimultaneous.encodeReplacements SimultaneousPresentation.Controls.replacements, encode Primary.source] :=
   old_simultaneous_execution fuel "vibe:thm-instantiate-many" (by decide +kernel) _
 
-private def primitiveGoal := jPSucc cP1 (cPO cP1)
-private def primitiveReport := FirstOrderPremiseSearch.search SimultaneousPresentation.rulesV2
+def primitiveGoal := jPSucc cP1 (cPO cP1)
+def primitiveReport := FirstOrderPremiseSearch.search SimultaneousPresentation.rulesV2
   primitiveGoal none ⟨100, 4, 64⟩
 
 theorem actual_module_accepts_search_candidate :
@@ -140,10 +179,10 @@ def checkRequest (name : String) (theory : Spec.Theory) (allocated : Nat)
   ⟨name, "vibe:check-proof-v2", queryArguments theory allocated witness ++ [encode claimed],
     .value (boolean (SimultaneousProofs.Witness.check theory witness claimed)), 512⟩
 
-private def primary (name : String) (witness : SimultaneousProofs.Witness) : Request :=
+def primary (name : String) (witness : SimultaneousProofs.Witness) : Request :=
   queryRequest name Primary.theory Primary.allocated witness
 
-private def secondary (name : String) (witness : SimultaneousProofs.Witness) : Request :=
+def secondary (name : String) (witness : SimultaneousProofs.Witness) : Request :=
   queryRequest name KernelControls.controlTheory 4 witness
 
 def requests : List Request := [
@@ -188,3 +227,5 @@ def requests : List Request := [
 #print axioms actual_byte_run_accepts_supplied_witness
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2.Controls
+
+end

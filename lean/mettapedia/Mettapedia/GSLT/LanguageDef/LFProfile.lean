@@ -1,20 +1,22 @@
-import Mettapedia.GSLT.LanguageDef.LF.Profiles
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchDemand
-import Mettapedia.GSLT.LanguageDef.LF.Canonical
-import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
-import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
-import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
-import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaConversion
-import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaCorrespondence
-import Mettapedia.GSLT.LanguageDef.LF.ContextualBetaEtaClosure
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualConversion
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualCorrespondence
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderCertifiedNormalization
-import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaAdequacyBoundary
-import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchConversionReplay
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchProofCarryingConversionReplay
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.Profiles
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchDemand
+public import Mettapedia.GSLT.LanguageDef.LF.Canonical
+public import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
+public import Mettapedia.GSLT.LanguageDef.LF.BetaEtaConversion
+public import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
+public import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaConversion
+public import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaCorrespondence
+public import Mettapedia.GSLT.LanguageDef.LF.ContextualBetaEtaClosure
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualConversion
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderContextualCorrespondence
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderCertifiedNormalization
+public import Mettapedia.GSLT.LanguageDef.LF.RootedBetaEtaAdequacyBoundary
+public import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchConversionReplay
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchProofCarryingConversionReplay
 
 /-!
 # Profile-parametric LF theory
@@ -67,3 +69,5 @@ malformed and binder-captured candidates remain rejected by the de Bruijn-indexe
 checker.  Live serialization of the full calibration corpus and validation on
 an independent unopened family remain open.
 -/
+
+@[expose] public section

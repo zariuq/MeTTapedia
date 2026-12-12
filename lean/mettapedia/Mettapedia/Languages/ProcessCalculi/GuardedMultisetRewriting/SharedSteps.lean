@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Matching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Matching
 
 /-!
 # Running on shared terms gives exactly the results of running on trees
@@ -15,6 +17,8 @@ of the bag, and builds the produced terms in the store with `instR`.
 the bag of trees it stands for, obtained by instantiating the store-generic refinement theorem
 `SharedStoreRefinement.RefStoreSpec.sharedStep_{sound,complete}`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

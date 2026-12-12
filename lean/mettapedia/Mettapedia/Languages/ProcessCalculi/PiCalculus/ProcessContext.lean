@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
 
 /-!
 # Pi processes with one hole
@@ -12,6 +14,8 @@ A context whose hole sits beneath parallel compositions and restrictions
 only is one in which reductions take place: the reduction rules of the
 calculus close under exactly those two constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

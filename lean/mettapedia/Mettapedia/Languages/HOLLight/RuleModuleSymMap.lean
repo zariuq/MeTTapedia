@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModulePrimitives
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModulePrimitives
 
 /-!
 # Refinement of finite symbol maps (`rc_symmap`) against AA-tree rules
@@ -36,6 +38,8 @@ in-order traversals of BSTs):
 * Concrete `Str` / `cmpStr` corollaries (`strSymMapEmpty_refines`, `strSymMapGet_refines`,
   `strSymMapPut_refines`, `strSymMapPut_equiv_inorder`), plus positive and negative examples.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

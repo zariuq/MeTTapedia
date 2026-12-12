@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.Syntax
+module
+
+public import Mettapedia.Languages.OCaml.Syntax
 
 /-! Data and function-presence equivalence for primitive observations.
 All closure addresses and captures may differ. The relation is narrower
 than a general behavioral equivalence and carries no execution authority. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

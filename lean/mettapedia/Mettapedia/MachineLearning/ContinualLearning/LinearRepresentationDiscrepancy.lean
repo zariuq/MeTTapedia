@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Linear representation discrepancy
@@ -28,6 +30,8 @@ The witness is only an upper-bound construction for the nonsquared norm
 objective.  A scalar counterexample below shows that it need not minimize
 that objective.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

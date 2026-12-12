@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
-import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
-import Mettapedia.Logic.HOL.GuardedConstructorMethod
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
+public import Mettapedia.Logic.HOL.IndexedContainerGuardElimination
+public import Mettapedia.Logic.HOL.GuardedConstructorMethod
+
+@[expose] public section
 
 /-!
 # Reading the actual scoped source-case premises
@@ -122,3 +126,5 @@ theorem scopedSourceChildConditions_free
 #print axioms scopedSourceChildConditions_free
 
 end Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
+
+end

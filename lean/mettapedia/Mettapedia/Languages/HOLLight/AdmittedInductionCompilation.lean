@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
-import Mettapedia.Languages.HOLLight.InterpretedCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerInduction
+public import Mettapedia.Languages.HOLLight.InterpretedCompilation
 
 /-!
 # Primitive certificate construction for admitted-source induction
@@ -9,6 +11,9 @@ the existing admitted induction program. Its constructed layer closure is
 compiled by the ordinary HOL primitive compiler. This interface constructs
 forward certificates; source-reader adequacy and reflection are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

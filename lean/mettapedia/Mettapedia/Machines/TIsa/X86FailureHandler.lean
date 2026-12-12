@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86OutcomeLoad
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86CodePlacement
-import Mettapedia.Machines.TIsa.Outcome
+module
+
+public import Mettapedia.Machines.TIsa.X86OutcomeLoad
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86CodePlacement
+public import Mettapedia.Machines.TIsa.Outcome
 
 /-!
 # Complete emitted failure handlers through the epilogue boundary
@@ -20,6 +22,9 @@ Independent store and readback contracts keep composition shallow.
 The public stack-restoring epilogue, OS memory installation, actual source
 admission and complete emitter refinement remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -352,13 +357,13 @@ theorem outcome_words (state after : State) (outcome : ExitStatus)
     by simpa only [signed] using correct.status, by simpa only [unsigned] using correct.result⟩
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private def cells : List (Nat × BitVec 8) :=
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def cells : List (Nat × BitVec 8) :=
   (List.range 28).map (fun index => (4096 + index, BitVec.ofNat 8 (((expected (4#32) (0#32))[index]?).getD 0))) ++
     [(8336, 99#8), (8344, 77#8), (8352, 42#8)]
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by
@@ -366,7 +371,7 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
     simp only [cells, List.map_append, List.map_map, Function.comp_def]
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

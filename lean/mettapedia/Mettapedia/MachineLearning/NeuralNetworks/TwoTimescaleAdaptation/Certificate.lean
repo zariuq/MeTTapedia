@@ -1,8 +1,10 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Attention
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.BeliefInstantiation
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.DerivedCadence
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Consolidation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Attention
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.BeliefInstantiation
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.DerivedCadence
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Consolidation
 
 /-!
 # Two-timescale adaptation certificate and provenance
@@ -14,6 +16,9 @@ for softmax.  Cadence is derived from counted updates and exact evidence loss;
 the former symmetric quadratic is retained only as a refuted approximation.
 Validation on trained transformers remains an empirical target.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

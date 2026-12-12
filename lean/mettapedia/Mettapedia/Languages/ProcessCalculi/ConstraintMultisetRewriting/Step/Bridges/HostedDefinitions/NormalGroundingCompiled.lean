@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingFixed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalGroundingFixed
 
 /-!
 # The actual finite compiler supplies its source dependency licence
@@ -9,6 +11,9 @@ row satisfy the arbitrary-target ground-output law. The complete licence is
 derived from the compiled rule list, rather than accepted as a new caller
 hypothesis. Directed source normalization remains an independent property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

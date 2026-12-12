@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.UnionInter
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mathlib.Data.Multiset.UnionInter
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # A call with several fitting declarations
@@ -45,6 +47,8 @@ expected type to include those at a more specific one; that is not proved here. 
 stated on the HE specification of this tree, whose `Spec.Eval.FunctionCandidateScanRel` transcribes
 `firstFit`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

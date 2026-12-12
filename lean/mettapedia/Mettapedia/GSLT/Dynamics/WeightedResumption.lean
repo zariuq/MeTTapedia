@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ResumptionAlgebra
-import Mettapedia.GSLT.Dynamics.SemiringTraversal
-import Mettapedia.Machines.AnswerCardinality
+module
+
+public import Mettapedia.GSLT.Dynamics.ResumptionAlgebra
+public import Mettapedia.GSLT.Dynamics.SemiringTraversal
+public import Mettapedia.Machines.AnswerCardinality
 
 /-!
 # Algebra-valued handlers of free resumptions
@@ -13,6 +15,8 @@ execution order; multiplication is not assumed commutative.
 The handler respects substitution and algebra homomorphisms. Those are proved
 laws of the free construction, not additional axioms on a native evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

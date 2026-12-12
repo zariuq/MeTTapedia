@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
-import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
+module
+
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+public import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
 
 /-!
 # Graded where-clauses on a match
@@ -81,6 +83,9 @@ that number is what a consuming match needs.
   (`annotate_gradedDeliver`). It also proves that picking the best candidate is not a clause
   on one candidate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorCertificates
 
 /-!
 # Administrative source moves preserve normal-evaluator certificates
@@ -9,6 +11,8 @@ reads back its original done reply before certifying an output. A machine
 residual whose determined code has the active head cannot pass that bind.
 Call and embedded-scanner preservation are separate components.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,6 +25,7 @@ open Presentation
 open SourceLanguage SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
 open NormalEvaluatorCertificates (Certificate Reaches CorrectOutput publicFrame payload scanBody envelop)
+open SourceLanguage.HeadSeparation
 
 variable {dev : Definitions.Development} (built : Compiled dev) (D : Discipline MSig [] ())
   (supply : Nat → MClosed)

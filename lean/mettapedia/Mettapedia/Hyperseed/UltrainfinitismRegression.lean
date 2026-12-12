@@ -1,4 +1,6 @@
-import Mettapedia.Hyperseed.Ultrainfinitism
+module
+
+public import Mettapedia.Hyperseed.Ultrainfinitism
 
 /-!
 # Hyperseed Ultrainfinitism Regression
@@ -14,6 +16,8 @@ Negative examples:
 - `hidden` is not observable from the grounded perspective,
 - `forest` is outside the near eurycosm at budget `1`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed.UltrainfinitismRegression
 

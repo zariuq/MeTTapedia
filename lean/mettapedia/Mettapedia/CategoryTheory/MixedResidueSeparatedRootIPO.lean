@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.MixedResidueRelativePushout
+module
+
+public import Mettapedia.CategoryTheory.MixedResidueRelativePushout
 
 /-!
 # Relative minimality of distinct outer context shapes
@@ -9,6 +11,8 @@ the complete bound itself, so every actual commuting closed-value square
 with these two contexts is an IPO. This includes an empty input placed
 beside a nonempty constructor term; no faithful ground action is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceDeterminate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceDeterminate
 
 /-!
 # Weak identity: internal labels, weak moves, weak bisimilarity
@@ -59,6 +61,8 @@ control is in `RaceWeakControls`.
 For the step of a program with internal labels, these are the weak notions of
 `system A label offers`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

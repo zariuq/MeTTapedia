@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.BinderChecking
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.BinderChecking
 
 /-!
 # Exact argument checking in the retained MM0 source
@@ -7,6 +9,9 @@ The source checks exact arity and each binder in order, stopping at the first
 refusal. Successful inference writes only its scoped cache. The term table and
 all other spaces remain unchanged throughout the argument list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,16 +28,16 @@ open ListAccess (listValue viewValue)
 open TableAccess (tableValue declarationRows)
 open Presentation.ComputationalTyping (signatureOf)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 43)[42]'(by decide)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 44)[43]'(by decide)
 private def nextEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 45)[44]'(by decide)
 
-private def expressionsValue (expressions : List Preterm) : Atom :=
+def expressionsValue (expressions : List Preterm) : Atom :=
   listValue (expressions.map Data.preterm)
-private def environment (terms : Atom) (target : Context) (expressions : List Preterm) (formal : Context) : Subst :=
+def environment (terms : Atom) (target : Context) (expressions : List Preterm) (formal : Context) : Subst :=
   [("formal", Data.context formal), ("expressions", expressionsValue expressions),
     ("target", Data.context target), ("table", terms)]
 private def viewEnvironment (terms : Atom) (target : Context) (expressions : List Preterm) (formal : Context) : Subst :=

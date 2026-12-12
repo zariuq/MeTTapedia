@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
-import Mathlib.Tactic
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
+public import Mathlib.Tactic
 
 /-!
 # Bayesian revision in local contexts
@@ -13,6 +15,8 @@ agreement on overlaps also need not imply joint extendibility.
 The latter is the classical marginal problem (Vorob'ev, 1962,
 *Consistent Families of Measures and Their Extensions*).
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.BayesianInference.LocalContexts
 open Finset Mettapedia.InformationTheory Mettapedia.InformationTheory.FiniteRV

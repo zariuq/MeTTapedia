@@ -1,14 +1,60 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Term
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Demand
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Contexts
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Simulation
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Conservativity
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CoherenceCheck
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CodeFree
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Probes
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Bridge
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Term
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Demand
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Contexts
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Simulation
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Conservativity
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CoherenceCheck
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CodeFree
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Probes
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Bridge
+
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Term
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Term
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Demand
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Demand
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Calculus
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Laws
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Contexts
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Contexts
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Simulation
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Simulation
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Conservativity
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Conservativity
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CoherenceCheck
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CoherenceCheck
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CodeFree
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.CodeFree
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Probes
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Probes
+public meta import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Bridge
+import all Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Bridge
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Evaluated values: the call-return rule of Hyperon Experimental
@@ -104,3 +150,5 @@ neither on stuck results. Sharing a computed value rather than re-running it
 is the discipline of Fischer, Kiselyov and Shan, *Purely functional lazy
 non-deterministic programming* (ICFP 2009).
 -/
+
+end

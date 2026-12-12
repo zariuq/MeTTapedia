@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Flat borrowed-term-view compilation
@@ -17,6 +19,8 @@ consumer.  No evaluator, search strategy, or machine calculus occurs in the
 statement, so a BN machine, CBPV machine, or another evaluator can reuse it by
 providing its own source-to-view adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

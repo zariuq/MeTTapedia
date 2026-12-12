@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Contexts
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Contexts
 
 /-!
 # Beside the candidate with a run: a member is the run at one space
@@ -32,6 +34,9 @@ compares the two (`runOfAtom`).
   context can use one of its two holes at most.  The member has that context
   with its two holes; the candidate with a run cannot receive it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

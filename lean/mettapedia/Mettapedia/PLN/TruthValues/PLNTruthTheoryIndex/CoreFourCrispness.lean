@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.NaturalExtension
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.NaturalExtension
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

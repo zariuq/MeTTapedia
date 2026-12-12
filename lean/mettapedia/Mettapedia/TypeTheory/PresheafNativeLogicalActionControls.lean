@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.PresheafNativeLogicalCells
-import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
-import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherenceControls
-import Mettapedia.TypeTheory.NativeLocalTheoryRestrictionControls
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeLogicalCells
+public import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+public import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherenceControls
+public import Mettapedia.TypeTheory.NativeLocalTheoryRestrictionControls
 
 /-!
 # Complete native logical-action controls
@@ -13,6 +15,9 @@ injectivity. The native sieve cell gives a proper inclusion, and a world
 exchange changes the fibre of a varying finite native family. Every display
 arrow still retains its full contextual substitution in the slice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

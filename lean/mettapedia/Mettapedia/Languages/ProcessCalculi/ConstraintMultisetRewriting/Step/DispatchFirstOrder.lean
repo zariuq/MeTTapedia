@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DispatchRational
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DispatchRational
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # First-order terms inside second-order frames: the first rung of the ladder
@@ -23,6 +25,9 @@ solutions**, into frames whose metavariables take parameters (`eval_absorbs`):
 So answering with `unifyTotal` gives the second-order frames' admission
 (`dispatch_admits_iff_unify`): the first rung of the ladder first-order < second-order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

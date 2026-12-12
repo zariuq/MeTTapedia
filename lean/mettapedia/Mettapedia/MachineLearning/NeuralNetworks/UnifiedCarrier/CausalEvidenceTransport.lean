@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.CausalInnovationLedger
+module
+
+public import Mathlib
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.CausalInnovationLedger
 
 /-!
 # Causal evidence transport
@@ -28,6 +30,9 @@ transport contract in Goertzel's Causal Memory and Credit Protocol (2026).
 Operator estimation, causal identity assignment, and empirical confidence
 calibration remain external obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

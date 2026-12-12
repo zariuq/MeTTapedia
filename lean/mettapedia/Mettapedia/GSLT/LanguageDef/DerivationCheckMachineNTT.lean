@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineLanguageDef
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineLanguageDef
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # OSLF and native-type gates for the derivation-check machine
@@ -13,6 +15,9 @@ interface-independent missing-finish path supplies a closed positive witness:
 it requires no formula, rule, evidence, provenance, or obligation instance.
 Thus the open specialization seams cannot make the operational test vacuous.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalConstraintBounds
-import Mettapedia.KR.ConceptOntology.CredalFormation
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ConditionalConstraintBounds
+public import Mettapedia.KR.ConceptOntology.CredalFormation
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
 
 /-!
 # Statistical concept constraints and named-individual beliefs
@@ -19,6 +21,8 @@ References: Thomas Lukasiewicz, *Expressive probabilistic description logics*
 (Artificial Intelligence, 2008); Joseph Y. Halpern, *An analysis of first-order
 logics of probability* (Artificial Intelligence, 1990).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -80,7 +84,7 @@ theorem uniform_extensional_conditional [Fintype Obj] [Nonempty Obj]
   rw [uniform_predicate_mass]
   change ((jointExtentCount interpretation sub super : ℝ) / Fintype.card Obj) /
       ((extentCount interpretation sub : ℝ) / Fintype.card Obj) = _
-  rw [finiteInheritanceStrength_eq, finiteExtensionalProb, dif_neg (ne_of_gt nonempty)]
+  rw [finiteInheritanceStrength_eq, finiteExtensionalProb, dite_eq_right (ne_of_gt nonempty)]
   have sizeNonzero : (Fintype.card Obj : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt (Fintype.card_pos (α := Obj)))
   have extentNonzero : (extentCount interpretation sub : ℝ) ≠ 0 := by exact_mod_cast nonempty.ne'
   field_simp

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Encoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Encoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.AnswerCounts
 
 /-!
 # The translation: one schema per equation and six control rules
@@ -27,13 +30,18 @@ There is no rule for `fail`: an alternative that fails has no continuation.
 the take equation, two ways, in the knowledge; the right side is the encoded computation with the
 equation's names opened by the firing (fresh at every use).
 
-**The translation** (`translate`) is the control rules and one schema per equation, so it sends the
-union of programs to the union of rule sets (`translate_union`). That is a statement about rules. A
+**The translation** (`translate`) is a bag: the control rules, one site each, and one site per
+equation holding its schema (`schemas`), so two equations with one schema are two occurrences and
+the step counts the answers of both (`Hosting.Multiplicity`). It sends the union of programs to the
+union of the supports (`translate_union`), and as a bag to the control rules beside the schemas of
+both programs (`translate_union_eq`). That is a statement about rules. A
 hosted program is its rules and its rows: the program's left sides are also present as rows
 `eqn(lhs)` with private names (`start`), which the negative test of an unmatched call reads, and the
 correspondence theorems are about the rules run from those rows. The rows of a union, and what a
 hosted program survives beside rows and rules that are not its own, are in `Hosting.Composition`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -139,8 +147,8 @@ def bindValueRule : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S) where
             produce := [observe (altN N (evalN N (unk .second)) (unk .stack))] }
   collect := []
 
-/-- **The control rules**: six, the same for every program. -/
-def controlRules : Set (RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)) :=
+/-- **The control rules**: six, the same for every program, one site each. -/
+def controlRules : RuleSyntax.Program (RuleSyntax.Contextual.Terms S) :=
   {retRule N, unmatchedRule N, choiceLeftRule N, choiceRightRule N, bindStartRule N, bindValueRule N}
 
 /-! ## The schema of an equation -/
@@ -175,26 +183,40 @@ def schema (e : SourceLanguage.Equation κ Γ star Ty) : RuleSyntax.Rule (RuleSy
 
 /-! ## The translation -/
 
-/-- **The translation of a program**: the control rules and one schema per equation. Programs that
-read text as code (`run`) are outside the fragment; the reading `reflect` is not used. -/
+/-- **The schemas of a program**: one site per equation, in order, holding its schema. Two equations
+with one schema are two occurrences. -/
+def schemas (P : SourceLanguage.Program κ Γ star Ty) : RuleSyntax.Program (RuleSyntax.Contextual.Terms S) :=
+  RuleSyntax.Program.ofList (P.equations.map (schema N))
+
+/-- **The translation of a program**: the control rules and one site per equation, holding its schema.
+Programs that read text as code (`run`) are outside the fragment; the reading `reflect` is not
+used. -/
 def translate (P : SourceLanguage.Program κ Γ star Ty) : RuleSyntax.Program (RuleSyntax.Contextual.Terms S) :=
-  controlRules N ∪ {r | ∃ e ∈ P.equations, r = schema N e}
+  controlRules N + schemas N P
+
+theorem mem_schemas {P : SourceLanguage.Program κ Γ star Ty} {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} :
+    r ∈ schemas N P ↔ ∃ e ∈ P.equations, r = schema N e := by
+  simp only [schemas, RuleSyntax.Program.mem_ofList, List.mem_map]
+  exact ⟨fun ⟨e, member, same⟩ => ⟨e, member, same.symm⟩, fun ⟨e, member, same⟩ => ⟨e, member, same.symm⟩⟩
 
 theorem mem_translate {P : SourceLanguage.Program κ Γ star Ty} {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} :
-    r ∈ translate N P ↔ r ∈ controlRules N ∨ ∃ e ∈ P.equations, r = schema N e :=
-  Iff.rfl
+    r ∈ translate N P ↔ r ∈ controlRules N ∨ ∃ e ∈ P.equations, r = schema N e := by
+  rw [translate, RuleSyntax.Program.mem_add, mem_schemas]
 
 theorem mem_controlRules {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} :
     r ∈ controlRules N ↔ r = retRule N ∨ r = unmatchedRule N ∨ r = choiceLeftRule N ∨
       r = choiceRightRule N ∨ r = bindStartRule N ∨ r = bindValueRule N := by
   simp [controlRules]
 
-/-- **The rules of a union**: the translation of a union of programs is the union of the translations;
-the control rules are shared. This is about the sets of rules; the equation rows of a union are
-`Composition.equationRows_union`, and rules and rows together `Composition.hosted_union`. -/
+/-- **The rules of a union**: the rules that occur in the translation of a union of programs are those
+of the two translations; the control rules are shared. This is about the supports; the translation
+of a union has the control rules once and the schemas of both programs' equations
+(`translate_union_eq`). The equation rows of a union are `Composition.equationRows_union`, and rules
+and rows together `Composition.hosted_union`. -/
 theorem translate_union (P Q : SourceLanguage.Program κ Γ star Ty) :
-    translate N (P.union Q) = translate N P ∪ translate N Q := by
+    (translate N (P.union Q)).support = (translate N P).support ∪ (translate N Q).support := by
   ext r
+  simp only [RuleSyntax.Program.mem_support, Set.mem_union, mem_translate]
   constructor
   · rintro (control | ⟨e, member, rfl⟩)
     · exact .inl (.inl control)
@@ -207,12 +229,63 @@ theorem translate_union (P Q : SourceLanguage.Program κ Γ star Ty) :
     · exact .inl control
     · exact .inr ⟨e, List.mem_append.mpr (.inr member), rfl⟩
 
+/-- **The translation of a union, as a bag**: the control rules once, then the schemas of the first
+program's equations and of the second's. -/
+theorem translate_union_eq (P Q : SourceLanguage.Program κ Γ star Ty) :
+    translate N (P.union Q) =
+      controlRules N + RuleSyntax.Program.ofList (P.equations.map (schema N) ++ Q.equations.map (schema N)) := by
+  simp [translate, schemas, SourceLanguage.Program.union, List.map_append]
+
 /-- **No rule per term**: every rule of a translation is a control rule or the schema of one of the
-program's equations; this is the definition of `translate` read as an inclusion. The query being run
-is not an argument of `translate`: it contributes a row of the start, and no rule. -/
-theorem translate_rules (P : SourceLanguage.Program κ Γ star Ty) :
-    translate N P ⊆ controlRules N ∪ {r | ∃ e ∈ P.equations, r = schema N e} :=
-  fun _ member => member
+program's equations. The query being run is not an argument of `translate`: it contributes a row of
+the start, and no rule. -/
+theorem translate_rules (P : SourceLanguage.Program κ Γ star Ty) {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)}
+    (member : r ∈ translate N P) : r ∈ controlRules N ∨ ∃ e ∈ P.equations, r = schema N e :=
+  (mem_translate N).mp member
+
+/-! ## The sites of a translation -/
+
+/-- The site of the return rule. -/
+def retSite (P : SourceLanguage.Program κ Γ star Ty) : (translate N P).Occurrences (retRule N) :=
+  ⟨Sum.inl none, rfl⟩
+
+/-- The site of the rule of an unmatched call. -/
+def unmatchedSite (P : SourceLanguage.Program κ Γ star Ty) : (translate N P).Occurrences (unmatchedRule N) :=
+  ⟨Sum.inl (some none), rfl⟩
+
+/-- The site of the left half of a choice. -/
+def choiceLeftSite (P : SourceLanguage.Program κ Γ star Ty) :
+    (translate N P).Occurrences (choiceLeftRule N) :=
+  ⟨Sum.inl (some (some none)), rfl⟩
+
+/-- The site of the right half of a choice. -/
+def choiceRightSite (P : SourceLanguage.Program κ Γ star Ty) :
+    (translate N P).Occurrences (choiceRightRule N) :=
+  ⟨Sum.inl (some (some (some none))), rfl⟩
+
+/-- The site of the rule that starts a `let`. -/
+def bindStartSite (P : SourceLanguage.Program κ Γ star Ty) : (translate N P).Occurrences (bindStartRule N) :=
+  ⟨Sum.inl (some (some (some (some none)))), rfl⟩
+
+/-- The site of the rule that binds the value of a `let`. -/
+def bindValueSite (P : SourceLanguage.Program κ Γ star Ty) : (translate N P).Occurrences (bindValueRule N) :=
+  ⟨Sum.inl (some (some (some (some (some PUnit.unit))))), rfl⟩
+
+/-- **The site of an equation's schema**: the site of the equation's position in the program. Two
+equations of one schema have two sites. -/
+def schemaSite (P : SourceLanguage.Program κ Γ star Ty) {i : ℕ} {e : SourceLanguage.Equation κ Γ star Ty}
+    (get : P.equations[i]? = some e) : (translate N P).Occurrences (schema N e) :=
+  ⟨Sum.inr (RuleSyntax.Program.ofListSite (P.equations.map (schema N))
+      ⟨i, by simpa using (List.getElem?_eq_some_iff.mp get).1⟩), by
+    show (RuleSyntax.Program.ofList (P.equations.map (schema N))).rule _ = _
+    rw [RuleSyntax.Program.rule_ofListSite]
+    simp [(List.getElem?_eq_some_iff.mp get).2]⟩
+
+/-- An equation of the program has a site of its schema. -/
+theorem schema_site_nonempty (P : SourceLanguage.Program κ Γ star Ty) {e : SourceLanguage.Equation κ Γ star Ty}
+    (member : e ∈ P.equations) : Nonempty ((translate N P).Occurrences (schema N e)) := by
+  obtain ⟨i, small, rfl⟩ := List.getElem_of_mem member
+  exact ⟨schemaSite N P (List.getElem?_eq_getElem small)⟩
 
 /-! ## The start of a run -/
 

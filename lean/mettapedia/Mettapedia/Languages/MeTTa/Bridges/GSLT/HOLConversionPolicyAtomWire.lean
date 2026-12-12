@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConversionRecipes
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.FinitePolicyAtomWire
+module
+
+public import Mettapedia.Logic.HOL.ConversionRecipes
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.FinitePolicyAtomWire
 
 /-!
 # Finite HOL conversion policies as MeTTa data
@@ -19,6 +21,9 @@ This is permission data.  A joined policy is not automatically normalizing,
 confluent, decidable, conservative or cheap.  Those properties remain
 separate certificates of the selected conversion package.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

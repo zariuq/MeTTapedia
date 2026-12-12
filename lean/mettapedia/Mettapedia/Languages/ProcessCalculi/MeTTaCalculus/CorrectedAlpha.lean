@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
 
 /-!
 # The manuscript's alpha-equivalence is the closed form, on tame processes
@@ -34,6 +36,9 @@ closed form without being related by renaming (`alphaEq_not_alpha_with_code`).
 - L. G. Meredith & M. Radestock (2005), *"A Reflective Higher-Order Calculus"*,
   ENTCS 141(5), 49–67 (reflective guard binders `for(t <- x)k`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

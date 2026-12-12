@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotSimulation
 
 /-!
 # Template scope: related runs
@@ -16,6 +18,8 @@ discipline.
 * `simI` — **second side to first side**: if the second side's run is defined,
   the first side's is defined at some fuel.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

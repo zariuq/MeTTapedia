@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.KeyFrontSelection
+module
+
+public import Mettapedia.Machines.Cursor.KeyFrontSelection
 
 /-!
 # Scalar categories and structural terms in a front-index profile
@@ -13,6 +15,8 @@ may retain extra candidates, while the original matcher still decides answers.
 Likewise, changing variable-token payloads preserves fronts and selection,
 but does not license collapsing distinct variables in the source matcher.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -191,10 +195,10 @@ def renameVariables (rename : Nat → Nat) (row : Key) : Key := row.map (renameT
 theorem renamed_kind (rename : Nat → Nat) (token : Token) :
     kind (renameToken rename token) = kind token := by
   by_cases isVariable : kind token = 1
-  · rw [renameToken, if_pos isVariable]
+  · rw [renameToken, ite_eq_left isVariable]
     change (1 : Nat) = kind token
     exact isVariable.symm
-  · rw [renameToken, if_neg isVariable]
+  · rw [renameToken, ite_eq_right isVariable]
 
 /-- Variable payload ranks are absent from the ground front. Renaming need
 not be injective for this indexing-only observation. -/

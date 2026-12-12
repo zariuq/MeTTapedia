@@ -1,0 +1,456 @@
+--- a/src/space_path_index.h
++++ b/src/space_path_index.h
+@@ -169,6 +169,32 @@
+                                             CettaExprLen len,
+                                             CettaIndex **out,
+                                             CettaIndex *count);
++
++typedef enum {
++    SPACE_PATH_WINDOW_DECLINED,
++    SPACE_PATH_WINDOW_COMPLETE,
++    SPACE_PATH_WINDOW_STOPPED,
++} SpacePathWindowStatus;
++
++typedef struct {
++    const CettaExprIndex *path;
++    size_t depth;
++    AtomId exact;
++} CettaSpaceWindowKey;
++
++/* Offer the ascending physical slots of a complete retained posting within
++ * [lo, hi). Each key is required by the read. The visitor still checks head,
++ * arity and the complete read. No posting pointer escapes the callback.
++ * The caller excludes writes and the visitor may not reenter the index.
++ * Decline before offering slots when the physical layout is not suitable or
++ * no posting covers all in-window candidates. A single scalar coordinate
++ * may build its usual posting if buy_scalar is true. Do not settle or move
++ * authoritative occurrences. */
++SpacePathWindowStatus space_path_index_visit_window(
++    Space *space, SymbolId head, CettaExprLen length,
++    const CettaSpaceWindowKey *keys, size_t count,
++    CettaIndex lo, CettaIndex hi, bool buy_scalar,
++    bool (*visit)(void *, CettaIndex), void *context);
+ /* The number of leading columns after a pattern's head that a prefix key
+  * can hold, 0 when it binds none. */
+ size_t space_path_index_prefix_bound(const Atom *pattern);
+--- a/src/space_path_index.c
++++ b/src/space_path_index.c
+@@ -2152,6 +2152,154 @@
+     return true;
+ }
+ 
++static CettaCount path_first_at_least(const PathPosting *posting, CettaIndex minimum,
++                                      CettaCount first) {
++    CettaCount end = posting->len;
++    while (first < end) {
++        CettaCount middle = first + (end - first) / 2u;
++        if (posting_at(posting, middle) < minimum)
++            first = middle + 1u;
++        else
++            end = middle;
++    }
++    return first;
++}
++
++typedef struct {
++    CettaSpacePathIndex *index;
++    PathPosting *posting;
++    CettaCount first, end;
++} PathWindowLoan;
++
++static bool path_window_has_open(const PathPosting *posting, CettaIndex lo, CettaIndex hi) {
++    if (!posting || !posting->len)
++        return false;
++    CettaCount at = lo ? path_first_at_least(posting, lo, 0u) : 0u;
++    return at < posting->len && posting_at(posting, at) < hi;
++}
++
++static void path_window_consider(PathWindowLoan *best, CettaSpacePathIndex *index,
++                                uint64_t key, SymbolId head, CettaExprLen length,
++                                CettaIndex lo, CettaIndex hi, CettaIndex size) {
++    if (!index)
++        return;
++    PathPosting *posting, *open;
++    CettaCount open_len;
++    (void)path_offer(index, key, head, length, &posting, &open, &open_len);
++    if (path_window_has_open(&index->uncertain, lo, hi) ||
++        (open_len && path_window_has_open(open, lo, hi)))
++        return;
++    CettaCount first = posting && lo ? path_first_at_least(posting, lo, 0u) : 0u;
++    CettaCount end = posting ? (hi == size ? posting->len :
++                                path_first_at_least(posting, hi, first)) : 0u;
++    if (!best->index || end - first < best->end - best->first)
++        *best = (PathWindowLoan){index, posting, first, end};
++}
++
++/* These are candidate keys for a demand by exact native ID, not a choice
++ * of the language's equality. */
++static bool path_window_key(const CettaTermHdr *h, CettaSpacePathKeyKind *kind,
++                            uint64_t *key) {
++    if (h->tag == ATOM_SYMBOL) {
++        *kind = CETTA_SPACE_PATH_SYMBOL_KEY;
++        *key = h->sym_or_head;
++    } else if (h->tag == ATOM_GROUNDED && h->subtag == GV_INT) {
++        *kind = CETTA_SPACE_PATH_NUMBER_KEY;
++        *key = (uint64_t)tu_int_from_header(h);
++    } else if (h->tag == ATOM_EXPR || (h->tag == ATOM_GROUNDED &&
++                (h->subtag == GV_STRING || h->subtag == GV_BOOL))) {
++        *kind = CETTA_SPACE_PATH_TERM_KEY;
++        *key = path_term_key(h->hash32);
++    } else {
++        return false;
++    }
++    return true;
++}
++
++SpacePathWindowStatus space_path_index_visit_window(
++    Space *space, SymbolId head, CettaExprLen length,
++    const CettaSpaceWindowKey *keys, size_t count,
++    CettaIndex lo, CettaIndex hi, bool buy_scalar,
++    bool (*visit)(void *, CettaIndex), void *context) {
++    SPACE_MAINTAIN(maintenance, space);
++    if (!space || !visit || !keys || !count || !space->native.universe ||
++        head == SYMBOL_ID_NONE || lo > hi || space->overlay_base ||
++        space_has_dependencies(space) || space_dense_facts(space) ||
++        space_has_proof_image(space, SYMBOL_ID_NONE) ||
++        space->native.start || space->native.marked || hi > space->native.len ||
++        (space->match_backend.kind != SPACE_ENGINE_NATIVE &&
++         space->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT))
++        return SPACE_PATH_WINDOW_DECLINED;
++    if (lo == hi)
++        return SPACE_PATH_WINDOW_COMPLETE;
++    Space *budget_space __attribute__((cleanup(path_budget_query_leave))) = space;
++    if (space->match_backend.native.path_query_depth == UINT32_MAX)
++        abort();
++    space->match_backend.native.path_query_depth++;
++    if (!path_generation_current(space))
++        space_path_indexes_retire(space);
++
++    PathWindowLoan best = {0};
++    AtomId prefix_values[PATH_PREFIX_COLUMNS];
++    uint32_t bound_columns = 0u;
++    CettaIndex size = space->native.len;
++    for (size_t i = 0u; i < count; i++) {
++        const CettaSpaceWindowKey *query = &keys[i];
++        if (!query->path || !query->depth || query->path[0] == 0u ||
++            query->path[0] >= length)
++            continue;
++        const CettaTermHdr *h = tu_hdr(space->native.universe, query->exact);
++        CettaSpacePathKeyKind kind;
++        uint64_t key;
++        if (!h || !path_window_key(h, &kind, &key))
++            continue;
++        if (query->depth == 1u && query->path[0] <= PATH_PREFIX_COLUMNS) {
++            unsigned column = (unsigned)query->path[0] - 1u;
++            prefix_values[column] = query->exact;
++            bound_columns |= UINT32_C(1) << column;
++        }
++        bool build = buy_scalar && count == 1u && query->depth == 1u &&
++            (h->tag == ATOM_SYMBOL || (h->tag == ATOM_GROUNDED &&
++                (h->subtag == GV_INT || h->subtag == GV_STRING)));
++        CettaSpacePathIndex *index = path_index_for(
++            space, kind, query->path, query->depth, true, build);
++        path_window_consider(&best, index, key, head, length, lo, hi, size);
++        if (best.index && best.first == best.end)
++            break;
++    }
++    if (!best.index || best.first != best.end) {
++        CettaExprIndex prefix_path[PATH_PREFIX_COLUMNS];
++        uint64_t key = PATH_PREFIX_SEED;
++        for (size_t i = 0u; i < PATH_PREFIX_COLUMNS &&
++             (bound_columns & (UINT32_C(1) << i)); i++) {
++            prefix_path[i] = i + 1u;
++            key = path_prefix_mix(key, prefix_values[i]);
++            CettaSpacePathIndex *index = path_index_find(
++                space, CETTA_SPACE_PATH_PREFIX_KEY, prefix_path, i + 1u, true);
++            path_window_consider(&best, index, key, head, length, lo, hi, size);
++            if (best.index && best.first == best.end)
++                break;
++        }
++    }
++    if (!best.index)
++        return SPACE_PATH_WINDOW_DECLINED;
++
++    path_budget_touch(best.index);
++    cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_LOOKUP);
++    CettaCount checked = 0u;
++    SpacePathWindowStatus result = SPACE_PATH_WINDOW_COMPLETE;
++    for (CettaCount i = best.first; i < best.end; i++) {
++        checked++;
++        if (!visit(context, posting_at(best.posting, i))) {
++            result = SPACE_PATH_WINDOW_STOPPED;
++            break;
++        }
++    }
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_CANDIDATE, checked);
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_MATCH_NATIVE_CANDIDATES, checked);
++    return result;
++}
++
+ void space_path_indexes_note_add(Space *space, AtomId id, CettaIndex position) {
+     CettaSpacePathDirectory *directory = space->match_backend.native.path_directory;
+     if (!directory)
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -35,6 +35,7 @@
+ #include "../../src/runner.h"
+ #include "../../src/space.h"
+ #include "../../src/space_match_scan.h"
++#include "../../src/space_path_index.h"
+ #include "../../src/stats.h"
+ #include "../../src/symbol.h"
+ #include "../../src/term_universe.h"
+@@ -87,6 +88,9 @@
+     Arena scratch;   /* the patterns the space's scans read, one scan's at a time */
+     Space space;
+     bool universe_live, space_live, arena_live, scratch_live, rooted;
++    /* A delta probe returns ordinals into tcalc's own term ledger. Only
++     * the successor explorer translates native values back to tcalc terms. */
++    bool forward_terms_only;
+     /* terms both ways: TcTerm -> AtomId + 1 (0: not yet), and AtomId -> TcTerm */
+     AtomId *atom_of; size_t atom_of_cap;
+     AtomId *term_key; TcTerm *term_value; size_t term_slots, term_used;
+@@ -116,6 +120,7 @@
+     RunBudget budget;
+     uint32_t *outcome; size_t outcomes, outcome_cap;
+     const char *refusal;
++    bool delta_published_round;
+     /* the reads of the state expanded: each pattern read once, its atoms a
+      * run of `read`, found again by the pattern (a term of tcalc's table,
+      * equal patterns one term) */
+@@ -191,7 +196,7 @@
+         return false;
+     if (r->atom_of_cap > had) memset(r->atom_of + had, 0, (r->atom_of_cap - had) * sizeof *r->atom_of);
+     r->atom_of[term] = id + 1;
+-    return sp_term_note(r, id, term);
++    return r->forward_terms_only || sp_term_note(r, id, term);
+ }
+ 
+ /* The universe term of a fixed tcalc term; CETTA_ATOM_ID_NONE for a term
+@@ -1239,7 +1244,9 @@
+     CettaIndex before = space_length64(&r->space);
+     if (before > UINT32_MAX || count > UINT32_MAX - before ||
+         count > SIZE_MAX / sizeof(AtomId)) return false;
+-    AtomId *ids = malloc(count * sizeof *ids);
++    AtomId small[8];
++    AtomId *ids = count <= sizeof small / sizeof *small
++        ? small : malloc(count * sizeof *ids);
+     if (!ids) return false;
+     bool ok = true;
+     for (size_t i = 0; ok && i < count; i++)
+@@ -1251,8 +1258,12 @@
+             ok = space_get_atom_id_at64(&r->space, before + i) == ids[i];
+         if (!ok) r->refusal = "the native delta store did not preserve append order";
+     }
+-    if (ok) cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, count);
+-    free(ids);
++    if (ok) {
++        r->delta_published_round |= before != 0;
++        cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, count);
++    }
++    if (ids != small)
++        free(ids);
+     return ok;
+ }
+ 
+@@ -1281,6 +1292,34 @@
+  * slots costs less than opening the index and discarding older positions. */
+ enum { SP_DELTA_SHORT_WINDOW = 8 };
+ 
++typedef struct {
++    SpRun *run;
++    AtomId head;
++    uint32_t length, nkeys, lo, hi;
++    const uint32_t *paths;
++    const AtomId *keys;
++    TcDeltaPositions *positions;
++    CettaCount examined;
++} SpDeltaPositionOffer;
++
++static bool sp_delta_offer_position(void *payload, CettaIndex slot) {
++    SpDeltaPositionOffer *probe = payload;
++    SpRun *r = probe->run;
++    if (slot < probe->lo || slot >= probe->hi) {
++        r->refusal = "the native delta posting loan left its window";
++        return false;
++    }
++    AtomId atom = space_get_atom_id_at64(&r->space, slot);
++    if (atom == CETTA_ATOM_ID_NONE) {
++        r->refusal = "the native delta cursor lost its occurrence position";
++        return false;
++    }
++    probe->examined++;
++    return !sp_delta_meets(&r->universe, atom, probe->head, probe->length,
++                           probe->paths, probe->keys, probe->nkeys) ||
++        tc_delta_positions_offer(probe->positions, (uint32_t)slot);
++}
++
+ static bool sp_delta_scan(void *store, const TcTerms *terms, TcTerm head, uint32_t length,
+                           const uint32_t *paths, const TcTerm *keys, uint32_t nkeys,
+                           uint32_t lo, uint32_t hi, TcDeltaPositions *positions) {
+@@ -1311,6 +1350,31 @@
+         cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, hi - lo);
+         return true;
+     }
++    /* A first-round budget cut keeps the ordinary cold index policy. */
++    if (r->delta_published_round && nkeys && tu_kind(&r->universe, head_id) == ATOM_SYMBOL) {
++        CettaExprIndex coordinates[TC_PLAN_KEYS][3];
++        CettaSpaceWindowKey planned[TC_PLAN_KEYS];
++        for (uint32_t i = 0u; i < nkeys; i++) {
++            uint32_t packed = paths[i];
++            coordinates[i][0] = packed & 1023u;
++            size_t depth = 1u;
++            for (packed >>= 10u; depth < 3u && (packed & 1023u); packed >>= 10u)
++                coordinates[i][depth++] = (packed & 1023u) - 1u;
++            planned[i] = (CettaSpaceWindowKey){coordinates[i], depth, key_ids[i]};
++        }
++        bool buy = length == 3u && nkeys == 1u && paths[0] == 1u;
++        SpDeltaPositionOffer probe = {
++            .run = r, .head = head_id, .length = length, .nkeys = nkeys,
++            .lo = lo, .hi = hi, .paths = paths, .keys = key_ids, .positions = positions,
++        };
++        SpacePathWindowStatus status = space_path_index_visit_window(
++            &r->space, tu_sym(&r->universe, head_id), length,
++            planned, nkeys, lo, hi, buy, sp_delta_offer_position, &probe);
++        if (status != SPACE_PATH_WINDOW_DECLINED) {
++            cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, probe.examined);
++            return status == SPACE_PATH_WINDOW_COMPLETE;
++        }
++    }
+     ArenaMark mark = arena_mark(&r->scratch);
+     Atom **items = arena_alloc(&r->scratch, (size_t)length * sizeof *items);
+     bool ok = items != NULL;
+@@ -1425,6 +1489,7 @@
+     if (!r) return NULL;
+     TcOutcomes *o = NULL;
+     if (sp_setup(r, env, program, how, SPACE_KIND_QUEUE)) {
++        r->forward_terms_only = true;
+         const TcDeltaHost host = {.store = r, .append = sp_delta_append, .scan = sp_delta_scan};
+         term_universe_collection_inhibit_enter(&r->universe);
+         o = tc_explore_delta_host(program, how, &host);
+--- a/tests/test_space_path_index.c
++++ b/tests/test_space_path_index.c
+@@ -662,6 +662,115 @@
+     arena_free(&persistent);
+ }
+ 
++typedef struct {
++    CettaIndex seen[8];
++    size_t len;
++    bool stop;
++} PaidWindow;
++
++static bool record_position(void *payload, CettaIndex slot) {
++    PaidWindow *window = payload;
++    assert(window->len < sizeof(window->seen) / sizeof(window->seen[0]));
++    window->seen[window->len++] = slot;
++    return !window->stop;
++}
++
++static void test_paid_queue_postings(TermUniverse *universe, Arena *arena) {
++    SymbolId head = symbol_intern_cstr(g_symbols, "paid-posting");
++    SymbolId wrap = symbol_intern_cstr(g_symbols, "paid-inner");
++    Atom *group = atom_symbol(arena, "paid-group");
++    Atom *other = atom_symbol(arena, "paid-other");
++    Atom *target = atom_symbol(arena, "paid-target");
++    Atom *part = atom_expr2(arena, atom_symbol(arena, "paid-pair"), target);
++    Atom *wanted = atom(arena, wrap, part, target);
++    Atom *different = atom(arena, wrap, part, other);
++    Atom *open = atom(arena, wrap, part, atom_var(arena, "paid-open"));
++    for (unsigned route = 0u; route < 2u; route++) {
++        Space queue;
++        space_init_with_universe(&queue, universe);
++        queue.kind = SPACE_KIND_QUEUE;
++        space_set_strict(&queue, false);
++        assert(space_match_backend_try_set(&queue, route == 0 ? SPACE_ENGINE_NATIVE
++                                                             : SPACE_ENGINE_NATIVE_CANDIDATE_EXACT));
++        Atom *repeated = atom(arena, head, group, wanted);
++        add(&queue, atom(arena, head, group, open));
++        add(&queue, repeated);
++        add(&queue, repeated);
++        add(&queue, atom(arena, head, group, different));
++        add(&queue, atom(arena, head, other, wanted));
++        add(&queue, atom(arena, head, other, different));
++        AtomId group_id = term_universe_lookup_atom_id(universe, group);
++        AtomId target_id = term_universe_lookup_atom_id(universe, target);
++        AtomId wanted_id = term_universe_lookup_atom_id(universe, wanted);
++        assert(group_id != CETTA_ATOM_ID_NONE && target_id != CETTA_ATOM_ID_NONE &&
++               wanted_id != CETTA_ATOM_ID_NONE);
++        const CettaExprIndex first[] = {1u}, nested[] = {2u, 2u}, whole[] = {2u};
++        const CettaSpaceWindowKey keys[] = {{first, 1u, group_id}, {nested, 2u, target_id}};
++        PaidWindow got = {0};
++        assert(space_path_index_visit_window(&queue, head, 3u, keys, 2u, 1u, 4u,
++            false, record_position, &got) == SPACE_PATH_WINDOW_DECLINED);
++        assert(got.len == 0u);
++        assert(space_path_index_visit_window(&queue, head, 3u, keys, 1u, 0u, 6u,
++            true, record_position, &got) == SPACE_PATH_WINDOW_COMPLETE);
++        assert(got.len == 4u);
++
++        CettaIndex *offers = NULL, count = 0u;
++        Atom *family = atom_var(arena, "paid-family");
++        Atom *query = atom(arena, head, family,
++                           atom(arena, wrap, atom_var(arena, "paid-left"), target));
++        assert(space_path_index_candidates(&queue, query, &offers, &count));
++        free(offers);
++        got = (PaidWindow){0};
++        assert(space_path_index_visit_window(&queue, head, 3u, keys, 2u, 1u, 4u,
++            false, record_position, &got) == SPACE_PATH_WINDOW_COMPLETE);
++        assert(got.len == 2u && got.seen[0] == 1u && got.seen[1] == 2u);
++        got = (PaidWindow){0};
++        assert(space_path_index_visit_window(&queue, head, 3u, keys + 1u, 1u, 0u, 4u,
++            false, record_position, &got) == SPACE_PATH_WINDOW_DECLINED);
++        assert(got.len == 0u);
++        assert(space_path_index_visit_window(&queue, head, 3u, keys, 2u, 0u, 4u,
++            false, record_position, &got) == SPACE_PATH_WINDOW_COMPLETE);
++        assert(got.len == 4u && got.seen[0] == 0u && got.seen[3] == 3u);
++
++        got = (PaidWindow){.stop = true};
++        assert(space_path_index_visit_window(&queue, head, 3u, keys, 2u, 1u, 4u,
++            false, record_position, &got) == SPACE_PATH_WINDOW_STOPPED);
++        assert(got.len == 1u && got.seen[0] == 1u);
++        offers = NULL;
++        assert(space_path_index_candidates(&queue, atom(arena, head, family, wanted),
++                                          &offers, &count));
++        free(offers);
++        const CettaSpaceWindowKey term = {whole, 1u, wanted_id};
++        add(&queue, repeated);
++        got = (PaidWindow){0};
++        assert(space_path_index_visit_window(&queue, head, 3u, &term, 1u, 1u, 6u,
++            false, record_position, &got) == SPACE_PATH_WINDOW_COMPLETE);
++        assert(got.len == 3u && got.seen[0] == 1u && got.seen[1] == 2u && got.seen[2] == 4u);
++        assert(space_path_index_visit_window(&queue, head, 3u, &term, 1u, 6u, 7u,
++            false, record_position, &got) == SPACE_PATH_WINDOW_COMPLETE);
++        assert(got.len == 4u && got.seen[3] == 6u);
++        space_free(&queue);
++    }
++
++    Space dense;
++    space_init_with_universe(&dense, universe);
++    dense.kind = SPACE_KIND_SET;
++    space_set_strict(&dense, false);
++    dense.dense_from_first = true;
++    const AtomId head_id = tu_intern_symbol(universe, head);
++    const AtomId columns[] = {tu_intern_int(universe, 1), tu_intern_int(universe, 2)};
++    assert(space_add_dense_tuples(&dense, head, head_id, 2u, columns, 1u));
++    assert(space_dense_facts(&dense) == 1u);
++    PaidWindow got = {0};
++    const CettaExprIndex first[] = {1u};
++    const CettaSpaceWindowKey key = {first, 1u, columns[0]};
++    assert(space_path_index_visit_window(&dense, head, 3u, &key, 1u, 0u, 1u,
++        true, record_position, &got) == SPACE_PATH_WINDOW_DECLINED);
++    assert(got.len == 0u && space_dense_facts(&dense) == 1u);
++    space_free(&dense);
++    puts("PASS: queue postings clip boundaries, preserve copies, and decline without moving facts");
++}
++
+ static void test_indexed_queue(TermUniverse *universe, Arena *arena) {
+     SymbolId head = symbol_intern_cstr(g_symbols, "queued-input");
+     SymbolId noise = symbol_intern_cstr(g_symbols, "queued-noise");
+@@ -832,6 +941,7 @@
+     test_shortest_column(&universe, &scratch);
+     test_bound_prefix(&universe, &scratch);
+     test_indexed_queue(&universe, &scratch);
++    test_paid_queue_postings(&universe, &scratch);
+     test_captured_head_projection(&universe, &scratch);
+     test_image_whole_term_keys(&universe, &scratch);
+ #if CETTA_BUILD_WITH_RUNTIME_STATS

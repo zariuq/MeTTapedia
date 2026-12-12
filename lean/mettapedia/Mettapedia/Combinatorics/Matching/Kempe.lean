@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.GraphBridge
+module
+
+public import Mettapedia.Combinatorics.Matching.GraphBridge
 
 /-!
 # Kempe exchange for two perfect matchings
@@ -12,6 +14,8 @@ This is the matching-theoretic form of a Kempe exchange. It is stated for
 fixed-point-free involutions, so it applies without choosing or enumerating cycle
 traversals.
 -/
+
+@[expose] public section
 
 namespace MatchingParity
 

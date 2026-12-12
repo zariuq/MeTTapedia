@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Core
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAttenuation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OneFrameDiamond
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAttenuation
 
 /-!
 # Composition by name
@@ -9,7 +11,7 @@ identity is taken by both, made by both, or taken by one and read by the other
 (`disjoint_spaces_independent`). By the per-identity laws of `Exactness`
 (`independent_iff_both_orders`, `fire_comm`) their resources commute, and their absence and count
 checks ignore each other's writes (`disjoint_spaces_ignore_writes`). What remains of the
-hypotheses of `Core.independently_ready_commute` is information: the joint equations must be
+hypotheses of `OneFrameDiamond.independently_ready_commute` is information: the joint equations must be
 consistent (`disjoint_spaces_commute`).
 
 That hypothesis cannot be dropped. A logic variable shared by two clients is a channel even when
@@ -22,6 +24,8 @@ forwarder and a client posting on the shared mailbox name they reduce to distinc
 (`post_and_forward_commute`). An owner's rule that counts the posts at the shared name is spoiled
 by a new post (`Controls.counting_owner_spoiled_by_post`), so that pair runs in one order only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -187,7 +191,7 @@ theorem disjoint_spaces_commute {first second : LocatedRule T}
       GuardFreeProcessOrders.added (located sts space payload) (second.toRule sts) s₂)
       before.equations :=
     fun σ solved => ((A.models_append _ _ _).mp ((A.models_append _ _ _).mp solved).1).1
-  exact Core.independently_ready_commute A (located sts space payload)
+  exact OneFrameDiamond.independently_ready_commute A (located sts space payload)
     (first.toRule sts, s₁) (second.toRule sts, s₂) before valid₁ valid₂
     (disjoint_spaces_independent valid₁ valid₂ resolved₁ resolved₂ wellLocated apart) joint
     (disjoint_spaces_ignore_writes valid₂ resolved₁ resolved₂ wellLocated apart refinesJoint)
@@ -213,7 +217,7 @@ theorem post_and_forward_commute {label : O → T} {m n q' X : T} {o1 o2 o3 : O}
           ((moveOne o1 o2).result label ((forwarder m n X).toRule sts) before)) := by
   have postAdded : GuardFreeProcessOrders.added label ((sendRule m q').toRule sts) (makeOne o3) = [] := by
     simp [GuardFreeProcessOrders.added, Selection.equations, sendRule, LocatedRule.toRule, makeOne]
-  refine Core.independently_ready_commute A label ((sendRule m q').toRule sts, makeOne o3)
+  refine OneFrameDiamond.independently_ready_commute A label ((sendRule m q').toRule sts, makeOne o3)
     ((forwarder m n X).toRule sts, moveOne o1 o2) before postValid forwardValid ?_ ?_ ?_ ?_
   · refine ⟨?_, ?_, ?_⟩
     · rintro (taken | made)

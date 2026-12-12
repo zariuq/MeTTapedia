@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Operand admission at the completed source boundary
@@ -7,6 +9,9 @@ The role interface changes only applicability. Its historical query-based
 instance gives the same ordered batches and selected frames as the original
 source relation, including repeated query occurrences and diagnostics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

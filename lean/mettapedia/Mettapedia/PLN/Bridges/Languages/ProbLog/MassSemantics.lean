@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
-import Mettapedia.Logic.MarkovLogicClauseSemantics
-import Mettapedia.PLN.Bridges.ProbabilityTheory.MassSemantics
+module
+
+public import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.MassSemantics
 
 /-!
 # ProbLog and clause-potential models share query-mass semantics
@@ -10,6 +12,8 @@ presentation. Its world weights equal the ProbLog total-choice weights.
 Arbitrary derived queries remain explicitly interpreted on those fact worlds;
 this does not compile a Horn program into hard material implications.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.ProbLog.MassSemantics
 

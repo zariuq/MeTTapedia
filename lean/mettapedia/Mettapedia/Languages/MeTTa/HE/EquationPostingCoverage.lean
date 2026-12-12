@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
-import Mettapedia.Util.StableCandidatePostings
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
+public import Mettapedia.Util.StableCandidatePostings
 
 /-! # A posting miss is not a completed HE frontier
 A literal disagreement rules out a unifier. Whether the reference checked
 search finished discovering that fact is a second, observable question. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.HE.EquationPostingCoverage
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -103,9 +108,9 @@ theorem flat_covered (xs ys : List String) :
       using symbols_covered xs ys [Bindings.empty]
   · simp [matchCovered,depthCovered,MatchDepth.body,MatchDepth.rawAtoms,getMetaType,Atom.expressionType,run_map,run,eq]
 
-private def q := unary "f" "a"
-private def p := unary "f" "b"
-private def eqn : Atom := .expression [.symbol "=",p,.symbol "out"]
+def q := unary "f" "a"
+def p := unary "f" "b"
+def eqn : Atom := .expression [.symbol "=",p,.symbol "out"]
 
 theorem budget_control :
     scan (fun _ x => x) ⟨[eqn]⟩ q Bindings.empty 0 = none ∧

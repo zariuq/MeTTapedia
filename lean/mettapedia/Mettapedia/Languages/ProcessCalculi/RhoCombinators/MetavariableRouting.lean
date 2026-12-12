@@ -60,7 +60,11 @@ preservation result applies to placements rather than yet to MeTTa rules as
 authored.
 
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CollapsedConstructor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CollapsedConstructor
+
+@[expose] public section
 
 set_option autoImplicit false
 

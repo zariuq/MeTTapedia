@@ -1,0 +1,7 @@
+; U stands for one arbitrary universe. A receiver chooses its level at each use.
+(define identity (forall ((A U)) (-> A A)) (intro (A x) x))
+(signature same-at-U (forall ((A U)) (-> A A Prop)))
+(signature refl-at-U (forall ((A U) (x A)) (same-at-U A x x)))
+(prove identity-eq (forall ((A U) (x A)) (same-at-U A (identity A x) x)) refl-at-U)
+(at-level high-id identity Kind)
+(define at-large Type (high-id Type N))

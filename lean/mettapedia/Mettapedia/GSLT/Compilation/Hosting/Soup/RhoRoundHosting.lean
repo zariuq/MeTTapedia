@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoSourceRounds
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoSourceRounds
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
 
 /-! # Snapshot rounds of the direct and compiled closed ρ calculi
 
 The two-sided statement concerns the specified source redexes and target
 inventory, not equality of fresh allocations, trace cost, or arbitrary
 sequential runs that communicate with newly produced agents. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus

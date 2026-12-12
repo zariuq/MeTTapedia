@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GodelMachine.Basic
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.Basic
 
 /-!
 # Proof-Based Self-Improvement for Gödel Machines
@@ -21,6 +23,8 @@ is inferred from soundness alone.
   Making Provably Optimal Self-Improvements" (arXiv:cs/0309048)
 - Everitt et al. (2016), "Self-Modification of Policy and Utility Function"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine
 

@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
-import Mathlib.Order.SuccPred.Basic
-import Mathlib.Order.SuccPred.Limit
-import Mathlib.SetTheory.ZFC.Rank
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
+public import Mathlib.Order.SuccPred.Basic
+public import Mathlib.Order.SuccPred.Limit
+public import Mathlib.SetTheory.ZFC.Rank
 
 /-!
 # Equality as sameness of members
@@ -14,6 +16,8 @@ Extensionality, the other six set laws, the four universe laws and the choice
 law hold. The tag separates two empty sets, so substitution fails, and
 Leibniz `same` does not follow from the two inclusions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

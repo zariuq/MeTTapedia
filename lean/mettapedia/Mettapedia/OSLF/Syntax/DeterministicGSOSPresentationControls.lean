@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
-import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
 
 /-!
 # Independent finite-rule construction and occurrence controls
@@ -10,6 +12,8 @@ returns the exact supplied original argument, including under a variable
 collision. A second specification has overlapping clauses with a hole
 target and a constructor target; it admits no law denoting all its firings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

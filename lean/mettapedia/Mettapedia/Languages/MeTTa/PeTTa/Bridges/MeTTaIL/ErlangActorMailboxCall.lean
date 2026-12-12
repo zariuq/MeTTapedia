@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorStoreCall
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorStoreCall
 
 /-! Mixed-demand calls to the loaded mailbox callback dispatchers. Numeric
 pid evaluation and raw continuation/result/world fields follow the actual
 function declarations. Branch meanings are proved by their consumers. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

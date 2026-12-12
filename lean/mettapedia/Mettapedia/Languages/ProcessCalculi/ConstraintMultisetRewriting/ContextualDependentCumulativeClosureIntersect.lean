@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePrepare
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePrepare
 
 /-!
 # Closure of the cumulative round: R110's isolated intersection
@@ -9,6 +11,9 @@ positions where the two spines agree, then drops the first equation by a certifi
 first equation under a pattern answer (`tryIntersect_headDrop`, `intersectRule_headDrop`), so it keeps the permuted
 class (`intersect_keeps`), as R119's general intersection does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxTextInverse
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCSTToCore
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxTextInverse
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCSTToCore
 
 /-! The authored Datalog scalar realization and the generic source-syntax
 printer/reader have the same data operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

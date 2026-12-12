@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.OptimalTransport.Basic
-import Mettapedia.Cybernetics.ApproximateAdequacy.MassFunction
+module
+
+public import Mettapedia.ProbabilityTheory.OptimalTransport.Basic
+public import Mettapedia.Cybernetics.ApproximateAdequacy.MassFunction
 
 /-!
 # Finite coupling tables and probability mass functions
@@ -15,6 +17,9 @@ embedded in `ENNReal`.  It does not identify signed costs with truncated
 nonnegative readouts, or require bounded costs or additional nonemptiness
 assumptions.  Normalized marginals already exclude empty carriers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SevenVirtues.Expressiveness
-import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
+module
+
+public import Mettapedia.Logic.HOL.SevenVirtues.Expressiveness
+public import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
 
 /-!
 # Three forms of Dedekind infinity agree
@@ -17,6 +19,8 @@ This file proves that they agree: the first and third in every Henkin model
 (`models_dedekindInfinite_iff_hasDedekindInfiniteBase`), and all three in
 every full-domain model (`models_infinityFormula_iff_models_dedekindInfinite`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

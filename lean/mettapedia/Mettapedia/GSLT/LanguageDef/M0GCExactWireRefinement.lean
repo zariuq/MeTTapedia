@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ExactCheckerWireRefinement
-import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplay
-import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplayCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactCheckerWireRefinement
+public import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplay
+public import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplayCanary
 
 /-!
 # Exact M0GC byte-checker refinement
@@ -10,6 +12,9 @@ checker to the representation-independent exact-wire refinement contract.
 The key physical fact is that every successfully decoded certificate obeys
 the bounds required by the canonical encoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

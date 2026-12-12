@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDProductCNFBridge
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDProductCNFBridge
 
 /-!
 # Regression checks for the Appendix D product / Appendix I CNF bridge
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

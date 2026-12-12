@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeups
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationWakeups
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # A shared row wakes a ground absence query through bindings alone
@@ -10,6 +12,8 @@ an actual tell-only step. Every physical region has no write event, while
 the original universal absence check becomes certain. Equal equation counts
 in different branches do not certify equal model sets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

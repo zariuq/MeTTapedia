@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReadinessSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReadinessSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceExecution
 
 /-!
 # The authored Wake source family
@@ -9,6 +11,9 @@ scheduling remain recursive source calls. Filtering by disjoint relation heads
 recovers each complete component, with exact bounded answer-list preservation.
 No readiness or scheduling answer is supplied by the primitive environment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfWakeSourceFamily
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.BubbleTypingInside
-import Mettapedia.Logic.Relation.NormalFormDecision
+module
+
+public import Mettapedia.TypeTheory.BubbleTypingInside
+public import Mettapedia.Logic.Relation.NormalFormDecision
 
 /-!
 # In the simple slice, conversion at types is identity
@@ -24,6 +26,8 @@ part.
 Scope: the comparison core. The hypothesis of confluence is named in `convertible_simple_eq`; the
 arithmetic instance uses the bubbles' normal forms and no confluence hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EquationPostingCoverage
-import Mettapedia.Util.StableCandidateWork
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationPostingCoverage
+public import Mettapedia.Util.StableCandidateWork
 /-! # A bounded HE equation probe with the full scan as its reference
 
 Only flat symbolic call patterns receive a keyed posting. Other equations
@@ -7,6 +9,9 @@ stay in the wildcard bucket and go to the original matcher. The original
 occurrence numbers, unvisited bodies, and fresh-name supply are preserved.
 Small matcher depths use the entire equation block, not a budget-blind
 negative shortcut. No numeric, custom, or open comparison is approximated. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.HE.IndexedEquationFrontier

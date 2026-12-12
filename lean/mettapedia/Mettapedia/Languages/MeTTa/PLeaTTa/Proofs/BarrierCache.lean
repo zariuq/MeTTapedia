@@ -1,6 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

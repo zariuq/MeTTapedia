@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotReadback
 
 /-! # Source-emitted EXPR/BIND/SAME origins and negative controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

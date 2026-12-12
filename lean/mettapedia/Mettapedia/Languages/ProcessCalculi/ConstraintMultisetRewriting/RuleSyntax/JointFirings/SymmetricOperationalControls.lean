@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricValueStates
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricValueStates
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Actual CMR admission controls for the symmetric two-pattern repair
@@ -11,6 +13,8 @@ own-information complete/unique bags, guards after tells. Two equal payloads
 at distinct identities are consumed once each. Swapping their assignment to
 identical patterns is one symmetric match, not two matches.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +32,7 @@ def pairRule : Rule (Terms (Term signature)) :=
 def program : Program (Terms (Term signature)) := {pairRule}
 def state : State (Terms (Term signature)) Nat := ⟨PUnit.unit, [], {0, 1}, fun _ => c 1⟩
 def pairFiring (a b out : Nat) : Firing Nat E program state.frame :=
-  ⟨pairRule, rfl, PUnit.unit, Subst.id signature, ⟨[a, b], [], [out]⟩, []⟩
+  ⟨pairRule, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id signature, ⟨[a, b], [], [out]⟩, []⟩
 
 theorem pair_information (a b out : Nat) :
     (pairFiring a b out).information X state = [(c 1, c 1), (c 1, c 1)] := rfl
@@ -73,16 +77,16 @@ theorem two_ordered_keys_one_symmetric_class :
       identity.key (pairFiring 0 1 10) = identity.key (pairFiring 1 0 10) := by
   constructor
   · intro same
-    have taken := congrArg (fun key : Rule (Terms (Term signature)) × List Nat × List Nat => key.2.1) same
+    have taken := congrArg (fun key : program.Site × List Nat × List Nat => key.2.1) same
     exact (by decide : ([0, 1] : List Nat) ≠ [1, 0]) taken
   · exact key_eq_of_pair_perms _ _ rfl (List.Perm.swap _ _ []) (List.Perm.refl _)
 
 theorem admitted_key (f : Firing Nat E program state.frame) (admitted : f.Admits X state) :
     identity.key f = identity.key (pairFiring 0 1 10) := by
   obtain ⟨r, member, extension, opening, selection, seen⟩ := f
-  have rule : r = pairRule := member
+  have rule : r = pairRule := member.2.symm
   subst r
-  let f : Firing Nat E program state.frame := ⟨pairRule, rfl, extension, opening, selection, seen⟩
+  let f : Firing Nat E program state.frame := ⟨pairRule, member, extension, opening, selection, seen⟩
   change f.Admits X state at admitted
   change identity.key f = identity.key (pairFiring 0 1 10)
   have length : f.selection.taken.length = 2 := admitted.1.2.2.2.1.symm

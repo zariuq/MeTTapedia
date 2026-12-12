@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExactQueryAlphabet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExactQueryAlphabet
 
 /-!
 # Client-respecting observation: escape and private renaming
@@ -84,6 +86,8 @@ equivalent to the original's for every client that has seen neither name
   recorded their own fresh row and consumed it have equivalent joint ends when neither row was
   public, and are told apart once one was (`fresh_records_relative`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

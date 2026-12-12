@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Agnostic equilibrium propagation: finite Lyapunov structure
@@ -30,6 +32,8 @@ Riemannian-gradient asymptotics.
 Source artifact SHA-256:
 `b47d6791f5ba63ae17b56830a9261ef2fbe66cd7c99951fa4aa2638873eb0e85`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

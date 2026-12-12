@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationComparisonStrategy
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
-import Mettapedia.Languages.Megalodon.AuthoredConversion
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationComparisonStrategy
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
+public import Mettapedia.Languages.Megalodon.AuthoredConversion
 
 /-!
 # The comparison evaluates Megalodon's terms by the authored strategy
@@ -10,6 +12,9 @@ the module's strategy defines (`ends_iff_evaluates`): the strategy visits the fu
 rewrite fires at a root, and the comparison finds the function where the strategy does. The refocusing machine derived
 from the strategy has exactly these runs (`LocalStrategy.machine_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -163,7 +168,8 @@ theorem follows (reads : Reads S) : S.Follows := by
                 have none : S.focus (.apply c []) "function" rest = none := by simp [Theory.focus, split]
                 rw [none]
                 have missing : S.program.interface.locate (.apply c []) "function" = Option.none := by
-                  simp [EvaluationLocalWords.Program.interface, EvaluationLocalWords.place, read, Except.toOption,
+                  simp [EvaluationLocalWords.Program.interface, EvaluationLocalWords.Program.strategies,
+                    EvaluationLocalWords.Strategies.interface, EvaluationLocalWords.place, read, Except.toOption,
                     Option.bind]
                   split <;> simp
                 rw [missing]
@@ -178,7 +184,8 @@ theorem follows (reads : Reads S) : S.Follows := by
                       some ⟨0, by simp⟩ := by
                     have first : (TermParam.simple name type).bodyName = "function" := name₁
                     simp [Mettapedia.GSLT.Control.LocalStrategy.namedSlot, List.finRange_succ, first, name₂]
-                  simp [EvaluationLocalWords.Program.interface, EvaluationLocalWords.place, read, Except.toOption, slot]
+                  simp [EvaluationLocalWords.Program.interface, EvaluationLocalWords.Program.strategies,
+                    EvaluationLocalWords.Strategies.interface, EvaluationLocalWords.place, read, Except.toOption, slot]
                 rw [found, place]
                 exact .some ⟨rfl, fun v => by simp [EvaluationComparison.fill, EvaluationComparison.Key.form, join, join_split]⟩
         | _ => simp at plain₁

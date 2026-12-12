@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticResolution
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalSourceTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceResolvedLifting
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobResolution
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderJobTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticResolution
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalSourceTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceResolvedLifting
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobResolution
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderJobTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
 
 /-!
 # Exhaustive occurrence execution from checked static admission
@@ -16,6 +18,9 @@ the local resolution laws. Saturation then supplies the finite comparison
 certificate for every admitted source size and binder depth. No completion
 law, finite carrier or work ranking is an input of the admission algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

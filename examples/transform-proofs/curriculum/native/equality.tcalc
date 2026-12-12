@@ -1,0 +1,48 @@
+(store set)
+(prefix "lesson_equality_")
+(store-map given)
+(store-map premise)
+(store-map law)
+(store-map proved)
+
+(mode citation (in $name) (out $claim $proof))
+(mode check-equality (in $claim $method) (out $proof) export)
+
+(infer citation/premise
+  (premise $name $claim)
+  --------------------------------------------
+  (citation $name $claim (premise-use $name)))
+(infer citation/theorem
+  (proved $name (certified $claim $witness))
+  ----------------------------------------
+  (citation $name $claim (theorem-use $name)))
+
+(infer equality/refl
+  (given $x object)
+  ----------------------------------------
+  (check-equality (= $x $x) refl (refl $x)))
+
+(infer equality/refl-written
+  (given $x object)
+  ---------------------------------------------
+  (check-equality (= $x $x) (refl $x) (refl $x)))
+
+(infer equality/trans
+  (citation $left (= $a $b) $first)
+  (citation $right (= $b $c) $second)
+  -------------------------------------------------------------------
+  (check-equality (= $a $c) (trans $left $right) (trans $first $second)))
+
+(infer equality/symm
+  (law symmetry allowed)
+  (citation $name (= $a $b) $proof)
+  ----------------------------------------------------
+  (check-equality (= $b $a) (symm $name) (symm $proof)))
+
+(admit check
+  (read (prove $name $claim $method))
+  (absent (proved $name $_value))
+  (absent (premise $name $_claim))
+  (check-equality $claim $method $proof)
+  -----------------------------------------
+  (proved $name (certified $claim $proof)))

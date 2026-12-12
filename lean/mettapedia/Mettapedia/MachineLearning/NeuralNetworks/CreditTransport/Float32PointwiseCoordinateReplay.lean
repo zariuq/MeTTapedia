@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PointwiseCoordinateReplay
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PointwiseCoordinateReplay
 
 /-!
 # Exact binary32 pointwise coordinate replay
@@ -14,6 +16,8 @@ The checker in this file authenticates arithmetic over the supplied words.
 Binding those words to a particular checkpoint, invocation, and measurement
 site is a separate provenance obligation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

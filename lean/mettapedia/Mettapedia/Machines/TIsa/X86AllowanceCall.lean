@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86AllowanceRestore
-import Mettapedia.Machines.TIsa.X86Sub1Entry
-import Mettapedia.Machines.TIsa.X86CallWrapper
+module
+
+public import Mettapedia.Machines.TIsa.X86AllowanceRestore
+public import Mettapedia.Machines.TIsa.X86Sub1Entry
+public import Mettapedia.Machines.TIsa.X86CallWrapper
+
+@[expose] public section
 
 /-!
 # Public calls through the allowance prologue and receipt epilogue
@@ -780,3 +784,5 @@ theorem executes (handlers : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers
 end Inputs
 
 end Mettapedia.Machines.TIsa.X86AllowanceCall
+
+end

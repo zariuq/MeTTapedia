@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedExtensions
-import Mathlib.Logic.Equiv.Set
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedExtensions
+public import Mathlib.Logic.Equiv.Set
 
 /-!
 # An injective declaration extension splits into old and unused names
@@ -8,6 +10,8 @@ The complement keeps each off-image declaration with its original arity.
 Splitting is an arity-preserving equivalence, not a total retraction into
 the old declarations. No term inhabiting an old sort is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Gaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Gaps
 
 /-!
 # Rights on labels, restriction, and the garbage law
@@ -43,6 +45,8 @@ remaining steps).
   cannot tell them apart. So the garbage law, and with it the use of `ν` as hiding, needs scoped
   rules; congruence for `ν` itself holds for every rule set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

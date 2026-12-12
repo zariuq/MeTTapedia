@@ -1,9 +1,13 @@
-import Mettapedia.Logic.RandomClosure
-import Mettapedia.Logic.FiniteImplicationPresentation
+module
+
+public import Mettapedia.Logic.RandomClosure
+public import Mettapedia.Logic.FiniteImplicationPresentation
 
 /-! The random-closure response interface has a finite operational
 presentation exactly when its deterministic response satisfies the closure
 laws. The response is not itself taken as the derivation relation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

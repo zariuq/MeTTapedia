@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
-import Mettapedia.Machines.BranchLocalNeed.LocalSteps
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
+public import Mettapedia.Machines.BranchLocalNeed.LocalSteps
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
 
 /-!
 # First-class native-indexed computations on the owned Need protocol
@@ -16,6 +18,9 @@ does not share its later executions. Raw polarity mismatches are explicit
 machine faults, not logical counterexamples. This module defines a candidate
 execution; source typing and execution preservation are separate obligations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

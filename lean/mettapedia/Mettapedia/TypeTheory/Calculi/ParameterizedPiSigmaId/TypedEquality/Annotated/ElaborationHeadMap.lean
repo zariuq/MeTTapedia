@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.HeadMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
+import all Init.Prelude
 
 /-!
 # Elaboration commutes with a map of heads
@@ -25,6 +28,9 @@ heads mapped, is the identity elaborated at the mapped universe. Negative exampl
 reads the declared types; the argument of a constant that takes a function is annotated from
 the constant's declared type and, without that declaration, with the unknown domain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

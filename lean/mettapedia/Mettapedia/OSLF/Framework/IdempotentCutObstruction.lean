@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IdempotentCutEquations
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+module
+
+public import Mettapedia.OSLF.Syntax.IdempotentCutEquations
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
 
 /-!
 # An actual idempotent Cut equation family without redex RPOs
@@ -12,6 +14,8 @@ one requires a zero left mediator, the other a zero right mediator. Thus the
 bound has no relative pushout, even for a binary Cut-headed rule. This failure
 is not inferred from noncancellation alone or from an empty rule family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

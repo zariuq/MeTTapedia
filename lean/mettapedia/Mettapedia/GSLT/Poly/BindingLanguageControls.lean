@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Poly.BindingLanguage
-import Mettapedia.GSLT.Poly.FirstOrderLanguageControls
+module
+
+public import Mettapedia.GSLT.Poly.BindingLanguage
+public import Mettapedia.GSLT.Poly.FirstOrderLanguageControls
 
 /-!
 # Controls for the binder fragment
@@ -12,6 +14,8 @@ belong to the fragment, so it is not a head of the polynomial. A base-sort
 multi-binder prints as one unnamed `multiLambda`. A multi-binder whose type
 is an arrow of base sorts stays outside the fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -73,7 +77,7 @@ theorem identity_typed_here :
 noncomputable example :
     {pattern : Pattern //
       HasType lambdaLanguage FreeTypeContext.empty [] pattern (.base "Term") ∧
-        isObjectPattern pattern = true} ≃
+        isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true} ≃
       IFreeM (polynomial (signature lambdaLanguage))
         (Vars (signature lambdaLanguage)) ([], "Term") :=
   closedPatternFreeEquiv lambda_fragment lambda_labels "Term"

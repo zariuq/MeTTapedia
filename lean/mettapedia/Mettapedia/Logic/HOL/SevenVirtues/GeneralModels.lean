@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.SevenVirtues.Completeness
-import Mettapedia.Logic.HOL.SevenVirtues.Peano
-import Mettapedia.Logic.HOL.SevenVirtues.OrderedField
-import Mathlib.Analysis.Real.Cardinality
+module
+
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+public import Mettapedia.Logic.HOL.SevenVirtues.Peano
+public import Mettapedia.Logic.HOL.SevenVirtues.OrderedField
+public import Mathlib.Analysis.Real.Cardinality
 
 /-!
 # Virtue 6: general models carry first-order model theory and separate
@@ -36,6 +38,8 @@ Henkin's general models are the extensional Henkin models of
   Corollary 10), so it is not full: every full model is the real numbers
   (`OrderedField.full_model_is_real`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

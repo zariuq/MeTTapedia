@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ColumnPostingLayouts
+module
+
+public import Mettapedia.Machines.ColumnPostingLayouts
 
 /-!
 # On-demand column indexes and nested-probe joins
@@ -9,6 +11,8 @@ the table starts with an empty cache. A nested-probe join is compared with an
 independent relational product/filter specification. No logarithmic lookup,
 rent bound, concurrent snapshot protocol or persistent-ID guarantee is inferred.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Strengthening: removing a variable a term does not use
@@ -22,6 +24,8 @@ not a weakening.  What the caller supplies is a *partial inverse* to the
 renaming, and the construction that lifts one past a binder prefix is given here
 so no case of the recursion carries a context equation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

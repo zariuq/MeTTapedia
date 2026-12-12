@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedHomEquivalence
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCellUniqueness
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedHomEquivalence
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCellUniqueness
 
 /-!
 # The universal comparison agrees with the supplied complete base comparison
@@ -10,6 +12,9 @@ restriction constructions. The equation earns the needed program reading
 of the universal map; preservation at the proposition object alone would
 not provide it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

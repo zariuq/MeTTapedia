@@ -1,7 +1,9 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Logic.Relation
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic
 
 /-!
 # Ordered graph search with global visited positions
@@ -17,6 +19,8 @@ nullable repetition from a weaker, single-choice loop. The model corresponds
 to symbolic graph operations; it does not verify a source parser, Thompson
 construction, native allocator or compiled C implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -353,10 +357,10 @@ theorem run_map [DecidableEq State] {Class' : Type v} {Assertion' : Type w}
       | halt selected => rfl
       | advance next => exact ih next
 
-private def asciiProbe (length : Nat) : Probe Unit Unit length :=
+def asciiProbe (length : Nat) : Probe Unit Unit length :=
   ⟨fun _ position => position.val < length, fun _ _ => false⟩
 
-private def preferredPrefix (reverse : Bool) : Fin 5 → Node (Fin 5) Unit Unit Unit :=
+def preferredPrefix (reverse : Bool) : Fin 5 → Node (Fin 5) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => if reverse then .choice 3 1 else .choice 1 3
     | 1 => .consume () 2
@@ -370,7 +374,7 @@ theorem selected_prefix_is_not_whole_language_membership :
     fullToken (run (preferredPrefix false) (asciiProbe 2) 22 (initial 0)) = false ∧
     fullToken (run (preferredPrefix true) (asciiProbe 2) 22 (initial 0)) = true := by decide
 
-private def nullableRepetition : Fin 6 → Node (Fin 6) Unit Unit Unit :=
+def nullableRepetition : Fin 6 → Node (Fin 6) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 5
     | 1 => .choice 2 3
@@ -379,7 +383,7 @@ private def nullableRepetition : Fin 6 → Node (Fin 6) Unit Unit Unit :=
     | 4 => .choice 1 5
     | _ => .accept ()
 
-private def weakNullableLoop : Fin 5 → Node (Fin 5) Unit Unit Unit :=
+def weakNullableLoop : Fin 5 → Node (Fin 5) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 4
     | 1 => .choice 2 3

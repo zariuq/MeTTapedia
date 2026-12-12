@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.SimulationComposition
 
 /-!
 # Retained checking of the original finite proof trees
@@ -12,6 +14,8 @@ schedule. The cost account counts inspected proof occurrences. Comparing a
 judgment and constructing its child schedule have their own representation
 costs, so one occurrence is not claimed to take constant physical time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

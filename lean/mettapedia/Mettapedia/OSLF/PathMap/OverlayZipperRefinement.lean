@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.OverlayDescendUntilRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.OverlayDescendUntilRefinement
 
 /-!
 # Overlay Zipper Refinement: Cursor Observables
@@ -34,6 +36,9 @@ The key modeling choice is:
 - `descend_until` is therefore a root-relative path inside the current focused
   overlay trie
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.OverlayZipperRefinement
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorCoordinates
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
-import Mettapedia.Languages.MeTTa.HE.AtomComparisonCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorCoordinates
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
+public import Mettapedia.Languages.MeTTa.HE.AtomComparisonCoordinates
 
 /-!
 # Corresponding reached spaces for the indexed HE type source
@@ -10,6 +12,8 @@ the semantic depth policy. The indexed source uses these same
 services for opening and for pulling; it does not re-freshen their
 returned atoms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.FramedTree
+module
+
+public import Mettapedia.Algorithms.Compression.FramedTree
 
 /-!
 # Source-variable inventories and fresh reconstruction
@@ -14,6 +16,8 @@ and alias. Capture-avoiding transformations *inside* a binder still belong to
 the existing scoped-term/matcher development; no such permission is inferred
 from merely capturing its source tree.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.SourceFrame
 

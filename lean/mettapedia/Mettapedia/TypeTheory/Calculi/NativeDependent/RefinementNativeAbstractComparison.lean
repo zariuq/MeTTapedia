@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ContextualPiEta
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractScope
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractJudgmentInterpretation
+module
+
+public import Mettapedia.TypeTheory.ContextualPiEta
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractScope
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractJudgmentInterpretation
 
 /-!
 # The native refinement interpreter as a local-model instance
@@ -13,6 +15,9 @@ propositions and full dependent sum motives. Context and substitution
 evaluation are then compared through actual guarded assembly. Declaration
 realization transfers only after these comparisons have been proved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

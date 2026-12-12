@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.CanonicalHornModule
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.GSLT.Compilation.CanonicalHornModule
+public import Mathlib.Data.List.OfFn
 
 /-!
 # The authored and moded readings of a Horn clause
@@ -9,6 +11,9 @@ Compiler tags live only in the representation of a call and its result.
 Readback projects payload terms onto the original signature; on the
 authored image it recovers every constructor and every argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -404,11 +409,11 @@ private def edge : HornCertificate.Atom :=
 
 private def edgeFact : Unit → HornCertificate.Rule := fun _ => ⟨"edge", edge, []⟩
 
-private def edgeRow (known result : String) : CallRow (Signature Unit) :=
+def edgeRow (known result : String) : CallRow (Signature Unit) :=
   ⟨pack (.call ⟨"link", 2⟩ 1) [Term.const (σ := Signature Unit) (.atom known)].get,
     pack (.outputs 1) [Term.const (σ := Signature Unit) (.atom result)].get⟩
 
-private def edgeClause (known result : String) : Unit → Clause (Signature Unit) :=
+def edgeClause (known result : String) : Unit → Clause (Signature Unit) :=
   fun _ => ⟨edgeRow known result, []⟩
 
 /-- The two plans demand different values, but witness the same source fact. -/
@@ -431,12 +436,12 @@ theorem opposite_modes_keep_the_fact :
   simp only [Set.image_empty] at agreement
   exact ⟨by decide +kernel, first, agreement.mp first⟩
 
-private def supplied : HornCertificate.Atom := ⟨"supplied", .nil⟩
-private def conclusion : HornCertificate.Atom := ⟨"conclusion", .nil⟩
-private def usesSupplied : Unit → HornCertificate.Rule :=
+def supplied : HornCertificate.Atom := ⟨"supplied", .nil⟩
+def conclusion : HornCertificate.Atom := ⟨"conclusion", .nil⟩
+def usesSupplied : Unit → HornCertificate.Rule :=
   fun _ => ⟨"use", conclusion, [supplied]⟩
 
-private def suppliedFacts : Set RawAtom := {HornUnification.encodeAtom supplied}
+def suppliedFacts : Set RawAtom := {HornUnification.encodeAtom supplied}
 
 /-- Changing who supplies a relation is a semantic change, unlike changing
 which columns a compiler consumes as inputs. -/
@@ -458,16 +463,16 @@ theorem provider_role_can_change_answers :
     intro label θ premises
     exact premises supplied (by simp [usesSupplied])
 
-private def exampleModes : Modes := fun symbol =>
+def exampleModes : Modes := fun symbol =>
   if symbol.arity != 2 then none
   else if symbol.name == "different" then some .external
   else if symbol.name == "lookup" || symbol.name == "run" then some (.derived [true, false])
   else none
 
-private def exampleAtom (name : String) : HornCertificate.Atom :=
+def exampleAtom (name : String) : HornCertificate.Atom :=
   ⟨name, HornCertificate.Terms.ofList [.var 0, .var 1]⟩
 
-private def exampleRule (body : List HornCertificate.Atom) : HornCertificate.Rule :=
+def exampleRule (body : List HornCertificate.Atom) : HornCertificate.Rule :=
   ⟨"guarded-lookup", exampleAtom "run", body⟩
 
 /-- The same guard succeeds at load time after the read that binds its

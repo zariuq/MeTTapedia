@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveFaults
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveFaults
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
 
 /-!
 # Explicit native invocation on annotated atoms
@@ -9,6 +11,9 @@ native function. Its result is a word of atoms with full binding frames.
 The saved invocation is the expression made from the name and arguments;
 it is neither the whole primitive instruction nor a type demand.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

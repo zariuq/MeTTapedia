@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleElaboration
+module
+
+public import Mettapedia.TypeTheory.BubbleElaboration
 
 /-!
 # Fibre-local reindexing of conversion trees and naturality of elaboration
@@ -28,6 +30,8 @@ justification that counts a moved step twice, and the receipts differ.
 Nothing here decides conversion, proves preservation of typing by the moved steps, or
 supplies the justification; each is a separate obligation of a concrete presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.RelationalInternalLanguage
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.RelationalInternalLanguage
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIndexedFamilies
 
 /-!
 # Typed meta-interpretive hypotheses in cumulative-tower candidate
@@ -16,6 +18,8 @@ presentations:
 The semantic hypothesis language is the typed search space.  Example fitness,
 search order, and runtime admission are deliberately separate consumers.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

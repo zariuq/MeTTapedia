@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
 
 /-! Occurrence, value/code and collection boundaries for retained query callers. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

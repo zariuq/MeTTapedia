@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedShare
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedShare
 
 /-!
 # Call by need and call by value agree on terminating, effect-free programs
@@ -18,6 +20,8 @@ would compute.
 - `shared_thunk_once`: with `(= (g $x) (pair x x))`, in `bind 0 (call (g c)) (pair 0 0)` the thunk is
   forced by the first demand and read by the second; both strategies answer `((c c) (c c))`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

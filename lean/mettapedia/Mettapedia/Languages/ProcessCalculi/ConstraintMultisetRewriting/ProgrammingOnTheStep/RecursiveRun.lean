@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
 
 /-!
 # A recursive program run end to end on the dependent full step
@@ -19,6 +21,9 @@ run of the step (`lookupRun`), whose last state holds the answer `x'`, which the
 The arguments of the recursive call are never computed: they are unknowns of the frame, determined
 only by the knowledge. Each firing is admitted because the whole knowledge so far stays solvable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

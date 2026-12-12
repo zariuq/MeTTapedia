@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
 
 /-!
 # Actual contextual substitution of the model quotient
@@ -10,6 +12,8 @@ components erase to the supplied raw contextual arrow. Identity, composition
 and passage under a genuine dependent binder use the existing simultaneous
 substitution, rather than an assumed semantic action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.Arithmetic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.Arithmetic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
 
 /-!
 # The finite arithmetic program as Transform rules
@@ -9,6 +11,8 @@ makes the next instruction state or answer. Undefined arithmetic terminates
 immediately. The stack-height judgment distinguishes a compiled program from
 malformed input independently of its numerical values.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteInference
 

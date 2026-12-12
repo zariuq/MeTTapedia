@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterLexicalLaws
-import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinterComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterLexicalLaws
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinterComposition
 
 /-! Character sequences constructed by the source printer preserve their
 text through the declared grammar, including names and decimal digits. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

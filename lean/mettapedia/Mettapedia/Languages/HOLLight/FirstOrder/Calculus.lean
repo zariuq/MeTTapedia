@@ -1,5 +1,8 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Encoding
-import Mettapedia.Languages.MM0.Translation.CalculusSimulation
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Encoding
+public import Mettapedia.Languages.MM0.Translation.CalculusSimulation
+import all Init.Data.Repr
 
 /-!
 # HOL Light's kernel as a first-order calculus
@@ -37,6 +40,9 @@ sequent of a finite axiom list.
 The empty-list instances `holCalculus_valid` and `holCalculus_firstOrder` remain
 the local admission controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

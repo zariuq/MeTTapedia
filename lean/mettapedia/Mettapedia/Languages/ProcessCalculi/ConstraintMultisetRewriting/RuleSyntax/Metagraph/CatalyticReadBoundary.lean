@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PositiveBagOverlaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PositiveBagOverlaps
 
 /-! # Why endpoint compression does not implement a nondestructive read
 At one occurrence, the read rule leaves its witness in place and the
@@ -7,6 +9,9 @@ catalytic rule replaces it with an equal fresh atom. The endpoint bags
 agree for every input. Both individual firings below are admitted, but
 only the true reads may share that selected occurrence in a joint firing
 whose takes must be distinct. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CatalyticReadBoundary
 open Mettapedia.Logic.LP
 open JointFirings
@@ -18,7 +23,7 @@ open MeTTaCalculus.OccurrenceCommits (mem_fire)
 def returning : Rule Tm := ⟨PUnit.unit,⟨[c 1],[],[],[],[c 1,c 2]⟩,[]⟩
 def program : Program Tm := {returning}
 def spend (replacement output : Nat) : OneMember action Nat program :=
-  ⟨returning,rfl,Subst.id atoms,⟨[0],[],[replacement,output]⟩,[]⟩
+  ⟨returning,⟨PUnit.unit,rfl⟩,Subst.id atoms,⟨[0],[],[replacement,output]⟩,[]⟩
 def both := bagOf action [spend 12 10,spend 13 11]
 
 theorem same_endpoints (s t : Multiset Nat) :

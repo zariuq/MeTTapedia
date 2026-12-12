@@ -1,6 +1,8 @@
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Algebra.Tropical.Basic
-import Mettapedia.GSLT.Scope.RevisionWorkflow
+module
+
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.Tropical.Basic
+public import Mettapedia.GSLT.Scope.RevisionWorkflow
 
 /-!
 # One program, many interpretations: provenance semirings
@@ -39,6 +41,9 @@ The polynomial semiring is Mathlib's `MvPolynomial`, whose finitely supported
 functions use `Classical.choice`; every statement about provenance inherits
 it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

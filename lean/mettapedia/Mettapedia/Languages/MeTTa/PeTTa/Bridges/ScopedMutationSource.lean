@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedGuardSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedGuardSource
 
 /-!
 # Primitive results through unconstrained aliased destinations
@@ -7,6 +9,9 @@ The written result may already occur in equations. What matters is that the
 actual solved presentation still reads it as a variable. A closed primitive
 result then always refines those equations, without replaying its effect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

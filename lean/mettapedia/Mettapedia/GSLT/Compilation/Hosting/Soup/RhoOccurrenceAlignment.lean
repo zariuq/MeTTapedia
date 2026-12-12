@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Bisimulation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Bisimulation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
+public import Mathlib.Data.List.NodupEquivFin
 
 /-! # Aligning the occurrences of a direct and a heated ρ process
 
@@ -8,6 +10,9 @@ An alignment pairs *occurrences*, not distinct prime values. There is no
 distinguished pairing of duplicates. Choose one alignment for the entire
 state before comparing firings; do not choose a different numbering for
 each possible successor. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical (canonicalize)

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementStructuralSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractAssumptionSubstitutionSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementStructuralSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractAssumptionSubstitutionSoundness
 
 /-!
 # Substitution through actual predicate assumptions
@@ -10,6 +12,9 @@ assumption uses its independently computed inverse image; each data component
 retains its actual section. Predicate and entailment substitution are derived
 from the mutual evaluator theorem, including future-sensitive quantifiers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

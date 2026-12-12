@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredSearch
-import Mettapedia.GSLT.Compilation.EvaluationStoredIssueOrder
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredSearch
+public import Mettapedia.GSLT.Compilation.EvaluationStoredIssueOrder
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+
+import all Mettapedia.GSLT.Compilation.EvaluationStoredSearch
+import all Mettapedia.GSLT.Compilation.EvaluationStoredIssueOrder
+import all Mettapedia.GSLT.Control.EvaluationAnswerDemand
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Ordered answer queries on the executable rule store
 
@@ -164,3 +196,5 @@ theorem askStored_exact {A : Type} {lib src strategy sort supply policy m guest 
   exact machine_answers ord fo RelationEnv.empty rep apart q rounds project
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

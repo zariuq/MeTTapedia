@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Variable survival and first-occurrence depth in the current applier
@@ -31,6 +33,8 @@ may be instantiated by a premise or by an explicitly generative rule semantics.
 Neither shape is intrinsically meaningless. The defect is using an incomplete
 assignment or a first-occurrence depth as if it supplied those declarations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.RuleVariableSurvival
 

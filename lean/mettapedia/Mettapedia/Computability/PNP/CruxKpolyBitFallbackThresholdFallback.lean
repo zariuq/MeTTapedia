@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleDecoder
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperSparseThresholdERMObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperSparseThresholdERMRecoveryHeavyRegionCharacterization
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleDecoder
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperSparseThresholdERMObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperSparseThresholdERMRecoveryHeavyRegionCharacterization
 
 /-!
 # PNP `Kpoly` bit-fallback endpoint threshold anchors
@@ -10,6 +12,8 @@ endpoints in the `Kpoly` bridge: fallback-surjective endpoints, canonical
 exact-visible fallback decoding, and the paired visible-width/lightest-point
 threshold for bounded-sample bit-fallback families.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

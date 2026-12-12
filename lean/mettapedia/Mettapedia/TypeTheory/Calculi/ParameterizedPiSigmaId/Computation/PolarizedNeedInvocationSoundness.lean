@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedInvocationProtocol
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedInvocationProtocol
 
 /-!
 # Source invocation folds are realized by actual machine paths
@@ -8,6 +10,9 @@ primitive operations with their evaluated arguments. The existing evaluator,
 source judgments, heap and receipts are unchanged. Administrative transitions
 produce no invocation labels; shared cached answers do not replay producers.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

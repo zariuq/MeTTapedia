@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerDecision
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerDecision
 
 /-!
 # Controls for Miller patterns
@@ -17,6 +19,8 @@ Every run below is a run of `MillerCodes.solver`, and every answer is principal 
   solvable, by `X := λ a b. a` and by `X := λ a b. b`, and has no principal answer (`nonpattern_no_principal`). So
   the decision does not extend to all stores with repeated arguments; some of them still have principal answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
 
 /-!
 # Observation rights as a graded comonad
@@ -45,6 +47,9 @@ A map out of `Graded r Unit`, read on whole stores through restriction, is an **
   of messages at every name is not of the grade of the one name its reader holds. Renaming-invariance
   of names would not exclude it; grades do.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Tactic
 
 /-!
 # Capture is private until publication is admitted
@@ -13,6 +16,8 @@ The model proves conservation and bounded private storage for arbitrary command
 sequences, not infinite hardware buffering or correctness of a C compiler.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.InputCapture
@@ -22,7 +27,8 @@ structure State (α : Type u) where
   committed : List α
   pending : List α
   unread : List α
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.InputCapture.State
+deriving instance DecidableEq for _root_.Mettapedia.Machines.InputCapture.State
 
 def account {α : Type u} (s : State α) := s.committed ++ s.pending ++ s.unread
 

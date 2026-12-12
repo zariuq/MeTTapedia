@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Order.Infinitesimal.NoFiniteInverse
+module
+
+public import Mettapedia.Algebra.Order.Infinitesimal.NoFiniteInverse
 
 /-!
 # Multiplication and summation are different operations
@@ -30,6 +32,8 @@ So a finitely represented fragment is closed under the ring operations and not
 under inversion, and that is not an artefact of choosing lists — it is the
 difference between a finite convolution and an infinite sum.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

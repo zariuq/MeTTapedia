@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordFields
 
 /-!
 # Finite replacement and fresh identities for live native-record layouts
@@ -6,9 +9,13 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Brid
 An occurrence's constructor spelling does not determine its role. Replacement
 uses the actual ordered made list, retains unwritten field identities, and
 proves the exact resulting live support. Fresh allocation bounds only the
-current eleven live identities; it imposes no global never-reuse policy.
+current live identities, one per field and the pending row; it imposes no
+global never-reuse policy.
 There is no source-step, semantic guard, or native implementation premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,15 +23,19 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 
 open NativeFieldSchema NativeRecordRuns
 
-def taken (old : Layout) (writes : List Field) : Finset Occurrence :=
+section Generic
+
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
+
+def taken (old : (Layout Field)) (writes : List Field) : Finset (Occurrence Field) :=
   (old.request :: writes.map old.field).toFinset
 
-theorem field_mem_support (old : Layout) (field : Field) : old.field field ∈ old.support := by
+theorem field_mem_support (old : (Layout Field)) (field : Field) : old.field field ∈ old.support := by
   apply Finset.mem_insert_of_mem
   exact Finset.mem_image.mpr ⟨field,
     List.mem_toFinset.mpr (NativeFieldExecution.field_member field), rfl⟩
 
-theorem support_cases (old : Layout) (occurrence : Occurrence) :
+theorem support_cases (old : (Layout Field)) (occurrence : (Occurrence Field)) :
     occurrence ∈ old.support ↔ occurrence = old.request ∨ ∃ field, occurrence = old.field field := by
   constructor
   · intro present
@@ -36,12 +47,14 @@ theorem support_cases (old : Layout) (occurrence : Occurrence) :
     · exact Finset.mem_insert_self _ _
     · exact field_mem_support old field
 
-theorem taken_cases (old : Layout) (writes : List Field) (occurrence : Occurrence) :
+omit [FieldIndex Field] in
+theorem taken_cases (old : (Layout Field)) (writes : List Field) (occurrence : (Occurrence Field)) :
     occurrence ∈ taken old writes ↔
       occurrence = old.request ∨ ∃ field ∈ writes, occurrence = old.field field := by
   simp [taken, eq_comm]
 
-theorem field_taken_iff (old : Layout) (writes : List Field) (field : Field) :
+omit [FieldIndex Field] in
+theorem field_taken_iff (old : (Layout Field)) (writes : List Field) (field : Field) :
     old.field field ∈ taken old writes ↔ field ∈ writes := by
   constructor
   · intro present
@@ -52,29 +65,32 @@ theorem field_taken_iff (old : Layout) (writes : List Field) (field : Field) :
   · intro member
     exact (taken_cases old writes _).mpr (Or.inr ⟨field, member, rfl⟩)
 
-theorem position_lt (writes : List Field) (made : List Occurrence)
+omit [FieldIndex Field] in
+theorem position_lt (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (field : Field) (member : field ∈ writes) :
     1 + writes.idxOf field < made.length := by
   have := List.idxOf_lt_length_of_mem member
   omega
 
-def replacementField (old : Layout) (writes : List Field) (made : List Occurrence)
-    (length : made.length = 1 + writes.length) (field : Field) : Occurrence :=
+def replacementField (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
+    (length : made.length = 1 + writes.length) (field : Field) : (Occurrence Field) :=
   if member : field ∈ writes then made[1 + writes.idxOf field]'(position_lt writes made length field member)
   else old.field field
 
-theorem replacementField_written (old : Layout) (writes : List Field) (made : List Occurrence)
+omit [FieldIndex Field] in
+theorem replacementField_written (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (field : Field) (member : field ∈ writes) :
     replacementField old writes made length field =
       made[1 + writes.idxOf field]'(position_lt writes made length field member) := by
-  simp only [replacementField, dif_pos member]
+  simp only [replacementField, dite_eq_left member]
 
-theorem replacementField_unwritten (old : Layout) (writes : List Field) (made : List Occurrence)
+omit [FieldIndex Field] in
+theorem replacementField_unwritten (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (field : Field) (absent : field ∉ writes) :
     replacementField old writes made length field = old.field field := by
-  simp only [replacementField, dif_neg absent]
+  simp only [replacementField, dite_eq_right absent]
 
-theorem replacementField_injective (old : Layout) (writes : List Field) (made : List Occurrence)
+theorem replacementField_injective (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (distinct : made.Nodup)
     (fresh : Disjoint made.toFinset old.support) :
     Function.Injective (replacementField old writes made length) := by
@@ -100,7 +116,7 @@ theorem replacementField_injective (old : Layout) (writes : List Field) (made : 
     · rw [replacementField_unwritten old writes made length right rightWritten] at same
       exact old.field_injective same
 
-theorem replacement_request_disjoint (old : Layout) (writes : List Field) (made : List Occurrence)
+theorem replacement_request_disjoint (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (distinct : made.Nodup)
     (fresh : Disjoint made.toFinset old.support) (field : Field) :
     made[0]'(by omega) ≠ replacementField old writes made length field := by
@@ -114,15 +130,15 @@ theorem replacement_request_disjoint (old : Layout) (writes : List Field) (made 
       List.mem_toFinset.mpr (List.getElem_mem _)
     exact (Finset.disjoint_left.mp fresh) member (by rw [same]; exact field_mem_support old field)
 
-def replacementLayout (old : Layout) (writes : List Field) (made : List Occurrence)
+def replacementLayout (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (distinct : made.Nodup)
-    (fresh : Disjoint made.toFinset old.support) : Layout where
+    (fresh : Disjoint made.toFinset old.support) : (Layout Field) where
   request := made[0]'(by omega)
   field := replacementField old writes made length
   field_injective := replacementField_injective old writes made length distinct fresh
   request_not_field := replacement_request_disjoint old writes made length distinct fresh
 
-theorem made_eq (old : Layout) (writes : List Field) (made : List Occurrence)
+theorem made_eq (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (distinct : made.Nodup)
     (fresh : Disjoint made.toFinset old.support) (writesDistinct : writes.Nodup) :
     made = (replacementLayout old writes made length distinct fresh).request ::
@@ -139,7 +155,7 @@ theorem made_eq (old : Layout) (writes : List Field) (made : List Occurrence)
         rw [replacementField_written old writes made length _ (List.getElem_mem bounded)]
         simp only [writesDistinct.idxOf_getElem index bounded, Nat.add_comm]
 
-theorem exact_support (old : Layout) (writes : List Field) (made : List Occurrence)
+theorem exact_support (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (distinct : made.Nodup)
     (fresh : Disjoint made.toFinset old.support) (writesDistinct : writes.Nodup) :
     (replacementLayout old writes made length distinct fresh).support =
@@ -183,13 +199,13 @@ theorem exact_support (old : Layout) (writes : List Field) (made : List Occurren
       · obtain ⟨field, _written, same⟩ := List.mem_map.mp member
         exact (support_cases next occurrence).mpr (Or.inr ⟨field, same.symm⟩)
 
-structure Replacement (old : Layout) (writes : List Field) (made : List Occurrence) where
-  next : Layout
+structure Replacement (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field)) where
+  next : (Layout Field)
   made_eq : made = next.request :: writes.map next.field
   unwritten : ∀ field, field ∉ writes → next.field field = old.field field
   exact_support : next.support = (old.support \ taken old writes) ∪ made.toFinset
 
-def replace (old : Layout) (writes : List Field) (made : List Occurrence)
+def replace (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field))
     (length : made.length = 1 + writes.length) (distinct : made.Nodup)
     (fresh : Disjoint made.toFinset old.support) (writesDistinct : writes.Nodup) :
     Replacement old writes made where
@@ -198,7 +214,7 @@ def replace (old : Layout) (writes : List Field) (made : List Occurrence)
   unwritten := replacementField_unwritten old writes made length
   exact_support := exact_support old writes made length distinct fresh writesDistinct
 
-def replace? (old : Layout) (writes : List Field) (made : List Occurrence) :
+def replace? (old : (Layout Field)) (writes : List Field) (made : List (Occurrence Field)) :
     Option (Replacement old writes made) :=
   if length : made.length = 1 + writes.length then
     if distinct : made.Nodup then
@@ -209,25 +225,25 @@ def replace? (old : Layout) (writes : List Field) (made : List Occurrence) :
     else none
   else none
 
-def rank : Occurrence → Nat
+def rank : (Occurrence Field) → Nat
   | .field _ serial => serial
   | .request serial => serial
 
-def bound (old : Layout) : Nat := old.support.sup rank
+def bound (old : (Layout Field)) : Nat := old.support.sup rank
 
-def allocate (old : Layout) (writes : List Field) : List Occurrence :=
+def allocate (old : (Layout Field)) (writes : List Field) : List (Occurrence Field) :=
   (List.range (1 + writes.length)).map (fun offset => .request (bound old + 1 + offset))
 
-theorem allocate_length (old : Layout) (writes : List Field) :
+theorem allocate_length (old : (Layout Field)) (writes : List Field) :
     (allocate old writes).length = 1 + writes.length := by simp [allocate]
 
-theorem allocate_nodup (old : Layout) (writes : List Field) : (allocate old writes).Nodup := by
+theorem allocate_nodup (old : (Layout Field)) (writes : List Field) : (allocate old writes).Nodup := by
   apply (List.nodup_range (n := 1 + writes.length)).map
   intro left right same
   have equal := Occurrence.request.inj same
   omega
 
-theorem allocate_fresh (old : Layout) (writes : List Field) :
+theorem allocate_fresh (old : (Layout Field)) (writes : List Field) :
     Disjoint (allocate old writes).toFinset old.support := by
   apply Finset.disjoint_left.mpr
   intro occurrence madePresent oldPresent
@@ -237,29 +253,33 @@ theorem allocate_fresh (old : Layout) (writes : List Field) :
   change bound old + 1 + offset ≤ bound old at bounded
   omega
 
-def allocateReplacement (old : Layout) (writes : List Field) (distinct : writes.Nodup) :
+def allocateReplacement (old : (Layout Field)) (writes : List Field) (distinct : writes.Nodup) :
     Replacement old writes (allocate old writes) :=
   replace old writes (allocate old writes) (allocate_length old writes)
     (allocate_nodup old writes) (allocate_fresh old writes) distinct
 
+end Generic
+
 namespace Controls
 
-private def fieldNumber : Field → Nat
+open NativeRecordFields (Field)
+
+def fieldNumber : Field → Nat
   | .context => 0 | .names => 1 | .typeRows => 2 | .termRows => 3 | .dbRows => 4
   | .theoremRows => 5 | .nameMap => 6 | .typeMap => 7 | .drops => 8 | .policy => 9
 
-private theorem fieldNumber_injective : Function.Injective fieldNumber := by
+theorem fieldNumber_injective : Function.Injective fieldNumber := by
   intro left right same
   cases left <;> cases right <;> simp_all [fieldNumber]
 
-private def old : Layout where
+def old : (Layout Field) where
   request := .field .policy 40
   field := fun field => .request (fieldNumber field)
   field_injective := fun _ _ same => fieldNumber_injective (Occurrence.request.inj same)
   request_not_field := by intro field same; cases same
 
-private def two : List Field := [.context, .names]
-private def made : List Occurrence := [.field .context 41, .request 42, .field .policy 43]
+def two : List Field := [.context, .names]
+def made : List (Occurrence Field) := [.field .context 41, .request 42, .field .policy 43]
 
 theorem arbitrary_constructor_roles : old.request = .field .policy 40 ∧ old.field .context = .request 0 :=
   ⟨rfl, rfl⟩

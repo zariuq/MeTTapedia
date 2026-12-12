@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClausePlanCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClausePlanCoverage
 
 /-! A selected clause-entry publication is exactly a successful match of
 that source clause. Its later-clause cursor, bindings and continuation are
 read from the actual prepared row and provider epoch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

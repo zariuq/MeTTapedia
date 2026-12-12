@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.BayesianObservationLedger
+module
+
+public import Mettapedia.PLN.WorldModel.BayesianObservationLedger
 
 /-!
 # Bayesian observation through a measurable view
@@ -7,6 +9,8 @@ A context that retains the likelihoods and query can use the corresponding
 pushforward of the prior. Conditioning commutes with this change of context
 for an entire observation history, including histories of zero or infinite mass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section
@@ -60,7 +64,9 @@ theorem posterior_map (measure : Measure Ω) {view : Ω → V} (hv : Measurable 
   simp only [posterior?, map_univ measure hv]
   split
   · rfl
-  · simp [normalize, map_univ measure hv]
+  · simp only [normalize, map_univ measure hv, Option.map_some, Option.some.injEq]
+    ext s hs
+    rw [Measure.map_apply hv hs, smul_apply, smul_apply, Measure.map_apply hv hs]
 
 /-- Read any measurable query of the view from the posterior on that view. -/
 theorem ObservationModel.query_from_view (model : ObservationModel V Event)

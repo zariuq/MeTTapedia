@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Rule-schema arity projection
@@ -13,6 +15,8 @@ or non-application judgments. It does not parse source, assign object-logic
 semantics, validate a rule package, or validate its own projected cache.
 Independent cache-agreement and checker-validity evidence remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedPairs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexPair
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedPairs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexPair
 
 /-!
 # Two arbitrary named holes share a computed fresh parameter interface
@@ -8,6 +10,8 @@ Both original identities are selected without changing either arity. The
 explicit sort equality then supplies the common pullback solver. Its actual
 fresh helper and mapped residuals compose back to the original named frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

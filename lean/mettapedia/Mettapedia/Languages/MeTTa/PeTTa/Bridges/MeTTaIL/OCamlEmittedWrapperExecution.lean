@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedControllerCalls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmittedControllerCalls
 
 /-! Named O0 entries execute the checked controller in the actual emitted
 extension. The run wrapper uses evaluated numeric arguments. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

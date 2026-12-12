@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
 
 /-!
 # Whole runs, both ways, and answers as bags
@@ -22,6 +24,8 @@ alternative, a state that represents it. Its states are reached from the start b
   alternative of a configuration that a source run reaches.
 * `finished_still`: a state that represents a finished alternative has no firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

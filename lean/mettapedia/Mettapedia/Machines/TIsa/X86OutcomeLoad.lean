@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86FrameStore
-import Mettapedia.Machines.TIsa.X86UnconditionalJump
+module
+
+public import Mettapedia.Machines.TIsa.X86FrameStore
+public import Mettapedia.Machines.TIsa.X86UnconditionalJump
 
 /-!
 # Fetched EAX immediate loads for native outcome handlers
@@ -12,6 +14,9 @@ No assumption about the old RAX value or a handler execution is required.
 The whole failure-handler, public epilogue, ABI and emitter refinements are
 separate composition obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -156,13 +161,13 @@ theorem result_frame (state : State) (value : BitVec 32) (finish : BitVec 48) :
     (X86Execution.pointer_frame _ finish)
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   [(4096, 0xb8#8), (4097, 0xff#8), (4098, 0xff#8), (4099, 0xff#8), (4100, 0xff#8), (8192, 42#8)]
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

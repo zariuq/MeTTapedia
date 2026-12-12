@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mettapedia.TypeTheory.RouteTransportDiscriminator
-import Mettapedia.Logic.TheoryModel.IdentityCarve
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mettapedia.TypeTheory.RouteTransportDiscriminator
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
 
 /-!
 # Consumer descent along a forgetting
@@ -72,6 +74,8 @@ the thin view of an identity structure (`thinView`).
   view every family descends (`thinView_all_descend`), and over the two-loop
   structure one does not (`xorModel_not_all_descend`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ObservationDisciplineCrown
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationDisciplineCrown
 
 /-!
 # Capability-generated operational observation domains
@@ -22,6 +24,9 @@ Policies and maximum-score schedulers are then characterized on an arbitrary
 declared operational domain.  The earlier reachable-history criterion is
 recovered exactly as one instance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

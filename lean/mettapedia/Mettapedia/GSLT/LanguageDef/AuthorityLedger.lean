@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.PresentationEvidence
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.PresentationEvidence
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+
+@[expose] public section
 
 /-!
 # Concrete presentation evidence
@@ -52,3 +56,5 @@ theorem heEvidence_kind : heEvidence.kind = .authoredProbe := rfl
 
 
 end Mettapedia.GSLT.LanguageDef.AuthorityLedger
+
+end

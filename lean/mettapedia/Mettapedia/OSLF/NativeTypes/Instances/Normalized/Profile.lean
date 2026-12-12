@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Decision.NormalizedBackend
-import Mettapedia.OSLF.NativeTypes.Runtime.Interface
-import Mettapedia.OSLF.MeTTaIL.Complete.Presented
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.NormalizedBackend
+public import Mettapedia.OSLF.NativeTypes.Runtime.Interface
+public import Mettapedia.OSLF.MeTTaIL.Complete.Presented
 
 /-!
 # Authored native execution with certified equality normalization
@@ -16,6 +18,9 @@ not identify an arbitrary observation with a constructor's image predicate.
 Admission checks the original source. Normalization preserves source sorting;
 it need not reflect sorting on arbitrary malformed expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

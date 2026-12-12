@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNativeTypeDemand
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedValidation
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.GSLT.LanguageDef.GroundFactExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationNativeTypeDemand
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedValidation
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.GroundFactExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
 
 /-!
 # Source-indexed generated NTT for FOF Skolemization
@@ -18,6 +22,9 @@ The covered occurrences are binder-free rewrite roots.  Formula binders are
 ordinary constructors in the already binder-resolved source representation;
 the generated calculus does not perform name resolution or Skolemization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,8 +77,16 @@ theorem rootTyping_source_admission
     TopLevelPatternAdmission (rootTyping index).site.rewrite.left ∧
       TopLevelPatternAdmission (rootTyping index).site.rewrite.right ∧
       TopLevelPatternAdmission (rootTyping index).site.focus := by
-  fin_cases index <;> refine ⟨?_, ?_, ?_⟩ <;>
-    apply topLevelPatternAdmission_of_check <;> decide +kernel
+  have checked :
+      source.language.rewrites.all (fun rewrite =>
+        topLevelPatternAdmissionCheck rewrite.left &&
+        topLevelPatternAdmissionCheck rewrite.right) = true := by
+    decide +kernel
+  have admitted := Bool.and_eq_true_iff.mp
+    (List.all_eq_true.mp checked (source.language.rewrites.get index) (List.get_mem _ _))
+  have left := topLevelPatternAdmission_of_check _ admitted.1
+  have right := topLevelPatternAdmission_of_check _ admitted.2
+  exact ⟨left, right, left⟩
 
 /-- Both generated rule families are admitted at every selected occurrence. -/
 theorem occurrenceAdmission (slot : Occurrence demand) :
@@ -137,11 +152,79 @@ theorem generatedDefinition_terms :
     SelectedNativeTypeSourceIndexedCalculus.definition_terms,
     List.append_assoc]
 
+/-- Label-only view for order-independent validation.  The exported grammar
+still uses the chronological constructor order. -/
+private def groupedLabelRows : List String :=
+  let baseNames := SelectedNativeTypeFoundation.stableCarrierNames demand.foundation
+  let extraNames := SelectedNativeTypeSourceIndexedCarrierSupport.additionalCarrierNames demand
+  baseNames.flatMap (fun n => [CarrierUniverseSignature.label .star n,
+    CarrierUniverseSignature.label .box n]) ++
+  (List.ofFn fun i : Fin demand.foundation.typings.length =>
+    SelectedModalNaming.label i.val) ++
+  (([ContextualInference.emptyContextTerm, ContextualInference.extendContextTerm] ++
+    ContextualInferenceCanonicalContext.extension.newTerms).map GrammarRule.label) ++
+  baseNames.flatMap (fun n => [ContextualCarrierClaims.claimLabel .variable n,
+    ContextualCarrierClaims.claimLabel .typing n, ContextualCarrierClaims.claimLabel .reduction n]) ++
+  extraNames.flatMap (fun n => [CarrierUniverseSignature.label .star n,
+    CarrierUniverseSignature.label .box n]) ++
+  extraNames.flatMap (fun n => [ContextualCarrierClaims.claimLabel .variable n,
+    ContextualCarrierClaims.claimLabel .typing n, ContextualCarrierClaims.claimLabel .reduction n]) ++
+  (List.ofFn fun i : Occurrence demand => SelectedNativeTypeOccurrenceStepClaim.Naming.label i.val) ++
+  (List.ofFn fun i : Occurrence demand => auxiliaryLabel .familyApplication i.val)
+
+private theorem generatedLabelRows_perm :
+    (generatedTermRows.map GrammarRule.label).Perm groupedLabelRows := by
+  have signaturePerm := (ContextualModalSignatureCompiler.definition_constructorPermutation_grouped
+    demand.foundation).apply_extension (ContextualCarrierClaims.extension
+      (SelectedNativeTypeFoundation.stableCarrierNames demand.foundation))
+  have h := signaturePerm.terms.append_right
+    ((SelectedNativeTypeSourceIndexedCarrierSupport.extension demand).newTerms ++
+      SelectedNativeTypeOccurrenceStepClaim.terms demand ++ familyApplicationTerms demand)
+  simpa only [generatedTermRows, SelectedNativeTypeContextualCalculus.signature,
+    groupedLabelRows, ContextualCarrierClaims.apply, ← List.append_assoc,
+    CalculusLanguageExtension.apply_terms, ContextualCarrierClaims.extension,
+    ContextualCarrierClaims.contextExtension, ContextualCarrierClaims.carrierExtension,
+    CalculusLanguageExtension.comp, ContextualModalExtension.language_terms,
+    SelectedNativeTypeFoundation.definition_terms,
+    SelectedNativeTypeSourceIndexedCarrierSupport.extension_terms,
+    List.map_append, CarrierUniverseSignature.termLabelsFor,
+    ContextualModalExtension.modalTermLabels, ContextualCarrierClaims.claimTermsFor,
+    List.map_flatMap, ContextualCarrierClaims.claimTerms, ContextualCarrierClaims.variableClaimTerm,
+    ContextualCarrierClaims.typingClaimTerm, ContextualCarrierClaims.reductionClaimTerm,
+    List.map_cons, List.map_nil, SelectedNativeTypeOccurrenceStepClaim.termLabels,
+    familyApplicationTerms, List.map_ofFn, Function.comp_def, familyApplicationTerm]
+    using h.map GrammarRule.label
+
 /-- Generated labels occupy the private generated-calculus namespace. -/
 theorem generatedConstructorLabels_private :
     ∀ name ∈ generatedTermRows.map (fun declaration => declaration.label),
       name.toList.head? = some '$' := by
-  decide +kernel
+  intro name member
+  have projected := generatedLabelRows_perm.mem_iff.mp member
+  simp only [groupedLabelRows, List.mem_append, List.mem_flatMap,
+    List.mem_ofFn, List.mem_cons, List.not_mem_nil, or_false, or_assoc] at projected
+  have shared : ∀ n ∈ (([ContextualInference.emptyContextTerm, ContextualInference.extendContextTerm] ++
+        ContextualInferenceCanonicalContext.extension.newTerms).map GrammarRule.label),
+        n.toList.head? = some '$' := by
+    have checked : (([ContextualInference.emptyContextTerm, ContextualInference.extendContextTerm] ++
+        ContextualInferenceCanonicalContext.extension.newTerms).map GrammarRule.label).all
+          (fun n => n.toList.head? == some '$') = true := by
+      decide +kernel
+    intro n h
+    exact beq_iff_eq.mp (List.all_eq_true.mp checked n h)
+  rcases projected with universes | modals | contexts | claims |
+    extraUniverses | extraClaims | occurrences | families
+  · rcases universes with ⟨_, _, rfl | rfl⟩ <;> simp [CarrierUniverseSignature.label]
+  · rcases modals with ⟨_, rfl⟩
+    simp [SelectedModalNaming.label]
+  · exact shared name contexts
+  · rcases claims with ⟨_, _, rfl | rfl | rfl⟩ <;> simp [ContextualCarrierClaims.claimLabel]
+  · rcases extraUniverses with ⟨_, _, rfl | rfl⟩ <;> simp [CarrierUniverseSignature.label]
+  · rcases extraClaims with ⟨_, _, rfl | rfl | rfl⟩ <;> simp [ContextualCarrierClaims.claimLabel]
+  · rcases occurrences with ⟨_, rfl⟩
+    simp [SelectedNativeTypeOccurrenceStepClaim.Naming.label]
+  · rcases families with ⟨_, rfl⟩
+    simp [auxiliaryLabel]
 
 /-- Authored constructor labels remain outside the generated namespace. -/
 theorem sourceConstructorLabels_public :
@@ -242,7 +325,10 @@ private theorem generatedDefinition_constructorLabels :
 private theorem generatedDefinition_termLabels_nodup :
     (generatedDefinition.terms.map
       (fun declaration => declaration.label)).Nodup := by
-  decide +kernel
+  rw [generatedDefinition_terms, List.map_append]
+  exact List.Nodup.append
+    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil source.language source.valid)
+    (generatedLabelRows_perm.nodup_iff.mpr (by decide +kernel)) constructorLabels_disjoint
 
 set_option maxHeartbeats 800000 in
 private theorem sourceSchemaNames_public :
@@ -366,16 +452,59 @@ private theorem generatedDefinition_rewrites_validate :
         rewrite membership)
       (generatedExtendsFor rewrite membership))
 
+private theorem generatedDefinition_typeNames_nodup :
+    generatedDefinition.toLanguageDef.typeNames.Nodup := by
+  rw [generatedDefinition_typeNames]
+  apply List.Nodup.append
+    (LanguageDef.typeNames_nodup_of_validate_eq_nil source.language source.valid)
+  · decide +kernel
+  · have checked : source.language.typeNames.all
+        (fun name => decide (name ∉ generatedTypeRows.map TypeDecl.name)) = true := by
+      decide +kernel
+    exact List.disjoint_left.mpr fun name membership =>
+      of_decide_eq_true (List.all_eq_true.mp checked name membership)
+
+private theorem generatedRows_validate :
+    ∀ term ∈ generatedTermRows,
+      generatedDefinition.toLanguageDef.validateTerm term = [] := by
+  have checked :
+      generatedTermRows.all (fun term =>
+        (generatedDefinition.toLanguageDef.validateTerm term).isEmpty) = true := by
+    decide +kernel
+  intro term member
+  exact List.isEmpty_iff.mp (List.all_eq_true.mp checked term member)
+
 set_option maxHeartbeats 800000 in
-/-- The enlarged source-plus-generated object signature passes the ordinary
-LanguageDef validator. -/
+/-- Reuse the authored validation, check the generated suffix, and transport
+the rewrite certificates across the capture-free signature extension. -/
 theorem generatedLanguage_validate :
     generatedDefinition.toLanguageDef.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  · rw [generatedDefinition_equations]
-    rfl
-  case hrewriteValid => exact generatedDefinition_rewrites_validate
-  all_goals decide +kernel
+  apply LanguageDef.validate_eq_nil_of_rows
+  · exact generatedDefinition_typeNames_nodup
+  · exact generatedDefinition_termLabels_nodup
+  · change (generatedDefinition.equations.map (·.name)).Nodup
+    rw [generatedDefinition_equations]
+    exact LanguageDef.equationNames_nodup_of_validate_eq_nil source.language source.valid
+  · change (generatedDefinition.rewrites.map (·.name)).Nodup
+    rw [generatedDefinition_rewrites]
+    exact LanguageDef.rewriteNames_nodup_of_validate_eq_nil source.language source.valid
+  · intro term membership
+    change term ∈ generatedDefinition.terms at membership
+    rw [generatedDefinition_terms] at membership
+    rcases List.mem_append.mp membership with old | added
+    · apply ConstructorSignatureExtension.validateTerm_mono source.language
+          generatedDefinition.toLanguageDef term
+        (LanguageDef.validateTerm_eq_nil_of_validate_eq_nil source.language source.valid term old)
+      intro name member
+      rw [generatedDefinition_typeNames]
+      exact List.mem_append_left _ member
+    · exact generatedRows_validate term added
+  · intro equation membership
+    change equation ∈ generatedDefinition.equations at membership
+    have equationsEmpty : source.language.equations = [] := rfl
+    rw [generatedDefinition_equations, equationsEmpty] at membership
+    exact (List.not_mem_nil membership).elim
+  · exact generatedDefinition_rewrites_validate
 
 /-- Every source-indexed formation and introduction row is locally valid by
 the shared generator-family theorem. -/

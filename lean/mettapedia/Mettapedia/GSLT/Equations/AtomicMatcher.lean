@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Equations.Atomic
+module
+
+public import Mettapedia.GSLT.Equations.Atomic
 
 /-! # Open atomic matching with raw witnesses
 
@@ -7,6 +9,9 @@ representative. Subsequent visits compare at the quotient and do not replace
 that binding. The mathematical procedure accepts every atomic match and
 does not enumerate alternative spellings or backtrack over witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

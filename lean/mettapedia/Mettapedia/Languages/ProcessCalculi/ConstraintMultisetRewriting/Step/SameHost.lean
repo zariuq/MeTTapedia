@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedNative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedNative
 
 /-!
 # One host: guards, disequations, fresh helpers and settlement on one carrier
@@ -36,6 +38,9 @@ At the frame with one name `x`, the firing `guarded` makes the helper `h` valued
   result solvable and are sound; they commit `x` to `0`, so the answer `x ↦ 1` is not recovered after
   any extension of its frame: a committing step, not an answer-covering one. `host` covers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

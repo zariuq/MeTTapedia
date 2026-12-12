@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MahloUniverses.MahloReflectionModel
-import Mathlib.Data.W.Cardinal
+module
+
+public import Mettapedia.TypeTheory.MahloUniverses.MahloReflectionModel
+public import Mathlib.Data.W.Cardinal
 
 /-!
 # Superuniverse closure of the universe of `V_κ`
@@ -23,6 +25,8 @@ family-enclosing operator builds around each family represented in `outer`.
   reflection (`IsLeastInaccessibleLimit.superuniverse_without_reflection`). At the least
   inaccessible, superuniverse closure fails (`IsLeastInaccessible.not_superuniverseFor`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.X86Comparison
-import Mettapedia.Machines.TIsa.X86RegisterIncrement
-import Mettapedia.Machines.TIsa.X86FrameStore
-import Mettapedia.Machines.TIsa.X86DwordLoad
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Machines.TIsa.X86Comparison
+public import Mettapedia.Machines.TIsa.X86RegisterIncrement
+public import Mettapedia.Machines.TIsa.X86FrameStore
+public import Mettapedia.Machines.TIsa.X86DwordLoad
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Fetched unsigned-overflow check for a positive disp32 addition
@@ -14,6 +16,9 @@ The complete seven-byte fetch covers every destination register and changes
 only that register, flags and RIP. Bounds-span and consumer composition are
 separate obligations. Nonoverflow and wraparound flag controls are included.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

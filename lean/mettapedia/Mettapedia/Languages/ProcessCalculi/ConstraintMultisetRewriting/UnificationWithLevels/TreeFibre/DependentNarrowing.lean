@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainReading
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughLater
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainReading
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.ThroughLater
 
 /-!
 # Codomains that use their argument: narrowing through the binder, exact
@@ -21,6 +23,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Unificati
   lower bounds with `U_u`, and `X := t`; exact. The arrow codes with codomains are the dependent codes that use no bound
   variable (`depCode_of_arrowCod`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

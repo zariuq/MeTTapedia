@@ -17,8 +17,12 @@ two symbolic subterms; there the simulation must case-split on `a = b` (decidabl
 
 Integrity: 0 sorry / 0 native_decide; `#print axioms` clean.
 -/
-import Mettapedia.GSLT.LanguageDef.LFRecognizerEncoding
-import Mettapedia.GSLT.LanguageDef.LFEngineUniversal
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFRecognizerEncoding
+public import Mettapedia.GSLT.LanguageDef.LFEngineUniversal
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFSim
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNonThinControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNonThinControls
 
 /-!
 # Growing whole-section controls for contextual graph receipts
@@ -10,6 +12,9 @@ compatible section on the complete non-thin future category, while the
 fibres grow at arbitrarily late stages. Current-empty observations before
 the first label do not support such a section or determine its future.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

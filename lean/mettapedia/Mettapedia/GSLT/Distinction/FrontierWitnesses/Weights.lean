@@ -1,8 +1,42 @@
-import Mettapedia.GSLT.Logic.GradedSupport
-import Mettapedia.Algebra.TropicalAffineSummary
-import Mettapedia.Algorithms.OrdinalPriority
-import Mettapedia.Algebra.RationalComplexAmplitude
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.GSLT.Logic.GradedSupport
+public import Mettapedia.Algebra.TropicalAffineSummary
+public import Mettapedia.Algorithms.OrdinalPriority
+public import Mettapedia.Algebra.RationalComplexAmplitude
+public import Mettapedia.PLN.Evidence.BinEvNat
+
+import all Mettapedia.GSLT.Logic.GradedSupport
+import all Mettapedia.Algebra.TropicalAffineSummary
+import all Mettapedia.Algorithms.OrdinalPriority
+import all Mettapedia.Algebra.RationalComplexAmplitude
+import all Mettapedia.PLN.Evidence.BinEvNat
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Witnesses separating readings of a weight
@@ -176,3 +210,5 @@ theorem amplitude_mul_eq_zero {left right : Amplitude} (product : left * right =
   · exact Or.inr (intoComplex_injective (zero.trans (map_zero intoComplex).symm))
 
 end Mettapedia.GSLT.Distinction.FrontierWitnesses.Weights
+
+end

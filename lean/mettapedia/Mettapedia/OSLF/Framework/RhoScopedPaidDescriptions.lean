@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
-import Mettapedia.OSLF.Framework.PaidInterventionalNativeEvidence
-import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssayControls
+module
+
+public import Mettapedia.OSLF.Framework.PaidInterventionalDescriptions
+public import Mettapedia.OSLF.Framework.PaidInterventionalNativeEvidence
+public import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssayControls
 
 /-!
 # Partial descriptions of original rho native assays
@@ -11,6 +13,9 @@ the delivered target and the independently executed instruction path.
 The finite learner uses the same public answer projection, while the full
 native certificate and complete occurrence ledger remain separate evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

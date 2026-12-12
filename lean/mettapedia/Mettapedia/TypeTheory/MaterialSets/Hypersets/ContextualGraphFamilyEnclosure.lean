@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
-import Mettapedia.TypeTheory.ContextualFutureSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
+public import Mettapedia.TypeTheory.ContextualFutureSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
 
 /-!
 # Constructed global family representation at the explicit successor bound
@@ -15,6 +17,9 @@ All lower small family codes occur in a constructed upper graph enclosure.
 This external successor enclosure does not internalize every upper family,
 assert a same-level universal set, or assume a transfinite closure operator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

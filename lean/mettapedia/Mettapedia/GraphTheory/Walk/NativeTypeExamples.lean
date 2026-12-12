@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RewritePathInversion
-import Mettapedia.GraphTheory.Walk.Examples
-import Mettapedia.GraphTheory.Walk.ProofTheory
+module
+
+public import Mettapedia.GSLT.Core.RewritePathInversion
+public import Mettapedia.GraphTheory.Walk.Examples
+public import Mettapedia.GraphTheory.Walk.ProofTheory
 
 /-!
 # Positive and negative examples for graph-walk native types
@@ -10,6 +12,9 @@ Mathlib reachability proofs, generated native certificates, and exact GSLT
 executions.  The negative examples distinguish endpoint indexing from the
 dynamic adjacency guard.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Walk.NativeTypeExamples
 

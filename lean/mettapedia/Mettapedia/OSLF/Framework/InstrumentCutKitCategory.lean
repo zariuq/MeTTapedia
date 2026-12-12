@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitSupport
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitSupport
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # The actual context category selected by an instrument kit
@@ -10,6 +12,8 @@ its stored siblings or outer frames. Factor closure reconstructs every RPO
 candidate and mediator on a supported bound; the inclusion therefore preserves
 and reflects the complete universal property without being full.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

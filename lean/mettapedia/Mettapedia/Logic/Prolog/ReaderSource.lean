@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderTerm
+module
+
+public import Mettapedia.Logic.Prolog.ReaderTerm
 
 /-!
 # Prolog source forms on the canonical LP representation
@@ -11,6 +13,9 @@ Control functors are interpreted only at callable goal positions. All other
 functors remain ordinary data, and unrecognized callable terms become
 ordinary predicate calls over `SourceSignature`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderSource
 
@@ -31,18 +36,18 @@ inductive Form where
   | query (goal : SourceSignature.Goal)
   | dcg (head body : SourceSignature.Term)
 
-private def application? : SourceSignature.Term ->
+def application? : SourceSignature.Term ->
     Option (String × List SourceSignature.Term)
   | .const (.atom name) => some (name, [])
   | .app indicator arguments =>
       some (indicator.name, List.ofFn arguments)
   | _ => none
 
-private def ordinaryCall (name : String)
+def ordinaryCall (name : String)
     (arguments : List SourceSignature.Term) : SourceSignature.Goal :=
   .call (SourceSignature.predicate name arguments)
 
-private def toGoalAux : Nat -> SourceSignature.Term ->
+def toGoalAux : Nat -> SourceSignature.Term ->
     Except Error SourceSignature.Goal
   | 0, _ => .error .exhaustedInputMeasure
   | fuel + 1, term =>
@@ -139,14 +144,14 @@ def normalizedClauseTerm (head body : SourceSignature.Term) :
 /-- Compile the committed part of an SSU rule into existing Prolog control.
 The engine validates the head match first; the ordinary cut then commits only
 after any source guard has produced its first success. -/
-private def committedRuleBody (body : SourceSignature.Goal) :
+def committedRuleBody (body : SourceSignature.Goal) :
     SourceSignature.Goal :=
   .conj .cut body
 
 /-- Classify `Head => Body` and `Head, Guard => Body` without inventing a
 second rule language.  The original canonical term remains the reflection
 payload, while the clause neck records the distinct head-entry discipline. -/
-private def classifySingleSided (source left body : SourceSignature.Term) :
+def classifySingleSided (source left body : SourceSignature.Term) :
     Except Error Form :=
   match application? left with
   | some (",", [head, guard]) => do

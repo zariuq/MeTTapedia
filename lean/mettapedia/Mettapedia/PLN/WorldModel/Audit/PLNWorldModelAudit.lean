@@ -1,10 +1,12 @@
-import Mathlib.Data.ENNReal.Basic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
-import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
-import Mettapedia.PLN.WorldModel.WorldModelConservationPack
-import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
-import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopologyProvenanceBridge
+module
+
+public import Mathlib.Data.ENNReal.Basic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+public import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
+public import Mettapedia.PLN.WorldModel.WorldModelConservationPack
+public import Mettapedia.PLN.WorldModel.OrderCost.PLNWorldModelOrderCostBounds
+public import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopologyProvenanceBridge
 
 /-!
 # WM Audit Interface
@@ -16,6 +18,8 @@ Small audit-facing wrappers over the existing WM theorem family:
 - non-commutative order-sensitivity signal (`SwapDefect`),
 - overlap-separation criterion for safe additive recovery after overlap forgetting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Audit
 

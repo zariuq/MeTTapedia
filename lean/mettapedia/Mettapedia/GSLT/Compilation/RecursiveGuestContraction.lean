@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.RecursiveGuestPort
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleViews
+module
+
+public import Mettapedia.GSLT.Compilation.RecursiveGuestPort
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleViews
 
 /-! # A recursive congruence at the evaluator's contraction port
 
@@ -7,6 +9,9 @@ For the rule `x → y ⊢ F(x) → G(y)`, invoking the installed Reduce row
 retains the continuation and asks for precisely the original guest step on
 `x`. The operational inventory check rules out competing control rows.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Unary
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -14,9 +19,8 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.Match
 open EvaluationMachineLowering EvaluationMachineLowering.Administration EvaluationMachineLowering.RootExecution
-open private input_at_capture from Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
 
-private abbrev requested := Premise.congruence (.fvar "x") (.fvar "y")
+abbrev requested := Premise.congruence (.fvar "x") (.fvar "y")
 
 def rule (head result : String) : RewriteRule :=
   { name := "", typeContext := [], premises := [requested],
@@ -64,7 +68,7 @@ private theorem one_premise (env : RelationEnv) (l : LanguageDef) (sites : Patte
   rw [premises_cons_iff]
   simp only [premises_nil_iff,exists_eq_right]
   rw [congruence_iff]
-  have here := input_at_capture sites b (.fvar "x") (.fvar "y") rfl
+  have here := instantiate_source sites b (premise := .congruence (.fvar "x") (.fvar "y")) rfl rfl
   simp [here,read,matchPattern,mergeBindings,fresh]
   grind
 
@@ -82,7 +86,7 @@ theorem guest_root (l : LanguageDef) (name head result : String) (checked : chec
     rw [matchRule_eq_matchPattern (leftByCapture_of_binderFree (by rfl) (by rfl))]
     simp [r,b,rule,matchPattern,matchArgs,mergeBindings]
   have rhs (y : Pattern) : ruleReduct? r (("y",y)::b) = some (.apply result [y]) := by
-    rw [ruleReduct?_of_undeclared (by rfl),applyBindingsScoped_zero_of_binderFree _ _ _ (by rfl)]
+    rw [ruleReduct?_of_undeclared (by rfl) (by rfl),applyBindingsScoped_zero_of_binderFree _ _ _ (by rfl)]
     simp [r,b,rule,applyBindings]
   rw [selected (fun r => possibleHead head r.left) r (eq_of_beq checked) env _ out (fun _ _ h => possibleHead_of_matchRule h)]
   simp only [body,matcher,List.mem_singleton,exists_eq_left]
@@ -95,11 +99,22 @@ theorem guest_root (l : LanguageDef) (name head result : String) (checked : chec
   · rintro ⟨y,child,rfl⟩
     exact ⟨_,(pass _).mpr ⟨y,child,rfl⟩,rhs y⟩
 
-private def wrapped (n : Layout) (sort head result : String) (index : Nat) :=
+def wrapped (n : Layout) (sort head result : String) (index : Nat) :=
   contractionRule n (rule head result) index sort (n.wrapperName (rule head result))
 
-private abbrev choose (n : Layout) (sort head : String) (r : RewriteRule) :=
+abbrev choose (n : Layout) (sort head : String) (r : RewriteRule) :=
   (ControlShape.first (n.reduce sort) head).admits r.left
+
+/-- The wrapped guest rule uses every value where it captures it when its continuation name is fresh. -/
+private theorem wrapped_keepsCaptures (n : Layout) (sort head result : String) (index : Nat)
+    (hx : n.wrapperName (rule head result) ≠ "x") (hy : n.wrapperName (rule head result) ≠ "y") :
+    keepsCaptures (captureSites (wrapped n sort head result index)) (wrapped n sort head result index).right = true := by
+  unfold wrapped
+  generalize n.wrapperName (rule head result) = key at hx hy ⊢
+  simp [keepsCaptures, contractionRule, wrapRule, rule, captureSites, captureSitesOf, premiseSites,
+    stepDepth, inPlaceDepth, captureDepth, captureDepthList,
+    Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences,
+    Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList, hy, Ne.symm hx]
 
 /-- Compare the operational fields of all compatible installed rows, in source order. -/
 def checkPort (n : Layout) (l : LanguageDef) (sort head result : String) (i : Nat) :=
@@ -121,7 +136,8 @@ theorem contraction {a : Alphabet} {guest target : LanguageDef} (isolated : chec
     change matchPattern (.apply (n.reduce sort) [.apply head [.fvar "x"],.fvar key]) _ = _
     simp [b,matchPattern,matchArgs,mergeBindings,Ne.symm hx]
   have rhs (y : Pattern) : ruleReduct? r (("y",y)::b) = some (.apply (n.eval sort) [.apply result [y],k]) := by
-    rw [ruleReduct?_of_undeclared (by rfl),applyBindingsScoped_zero_of_binderFree _ _ _ (by rfl)]
+    rw [ruleReduct?_of_undeclared (by rfl) (wrapped_keepsCaptures n sort head result i hx hy),
+      applyBindingsScoped_zero_of_binderFree _ _ _ (by rfl)]
     change some (applyBindings (("y",y)::b) (.apply (n.eval sort) [.apply result [.fvar "y"],.fvar key])) = _
     simp [b,applyBindings,Ne.symm hy]
   change Step env target ((ControlShape.first (n.reduce sort) head).input [x] k) output ↔ _

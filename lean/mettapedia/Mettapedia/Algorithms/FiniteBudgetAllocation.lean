@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Rat.Cast.Order
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Exact budget allocation over additive task values
@@ -8,6 +10,8 @@ Each task offers finitely many amounts of computation. Each offer has
 an additional value and a nonnegative work cost. A task can be skipped.
 The table computes one optimum per available budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,19 +32,19 @@ inductive Feasible : Tasks → Nat → ℚ → Prop
       (later : Feasible rest (budget - chosen.cost) gain) :
       Feasible (options :: rest) budget (chosen.gain + gain)
 
-private def remainder {limit : Nat} (budget : Fin (limit + 1)) (cost : Nat) : Fin (limit + 1) :=
+def remainder {limit : Nat} (budget : Fin (limit + 1)) (cost : Nat) : Fin (limit + 1) :=
   ⟨budget.val - cost, (Nat.sub_le _ _).trans_lt budget.isLt⟩
 
-private def takeValue {limit : Nat} (tail : Vector ℚ (limit + 1)) (budget : Fin (limit + 1))
+def takeValue {limit : Nat} (tail : Vector ℚ (limit + 1)) (budget : Fin (limit + 1))
     (offer : Offer) : ℚ :=
   if offer.cost ≤ budget.val then offer.gain + tail.get (remainder budget offer.cost)
   else tail.get budget
 
-private def values {limit : Nat} (options : List Offer) (tail : Vector ℚ (limit + 1))
+def values {limit : Nat} (options : List Offer) (tail : Vector ℚ (limit + 1))
     (budget : Fin (limit + 1)) : Finset ℚ :=
   (tail.get budget :: options.map (takeValue tail budget)).toFinset
 
-private theorem values_nonempty {limit : Nat} (options : List Offer) (tail : Vector ℚ (limit + 1))
+theorem values_nonempty {limit : Nat} (options : List Offer) (tail : Vector ℚ (limit + 1))
     (budget : Fin (limit + 1)) : (values options tail budget).Nonempty := by
   exact ⟨tail.get budget, by simp [values]⟩
 

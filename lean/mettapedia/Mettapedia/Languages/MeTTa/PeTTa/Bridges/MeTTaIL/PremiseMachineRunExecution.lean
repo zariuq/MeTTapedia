@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
 
 /-! Execution of retained premise-machine scheduling through actual MeTTa calls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -31,11 +36,11 @@ def executionHeadNames : List String :=
 
 def executionHeads (head : String) : Bool := executionHeadNames.contains head
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
 
 private inductive Helper where | start | tick | run
 private def Helper.head : Helper → String

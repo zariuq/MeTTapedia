@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.SmallStep
+module
 
+public import Mettapedia.Languages.MeTTa.HE.SmallStep
+import all Mettapedia.Languages.MeTTa.HE.SmallStep
 /-!
 # Sharing in the reflected one-step relation of HE
 
@@ -33,6 +35,9 @@ made.
   are its normal forms, and `pair a b` is not reachable.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.ReflectedStepSharing
@@ -59,7 +64,7 @@ abbrev d : GroundedDispatch := GroundedDispatch.none
 def xFresh : Atom := .var "x#0"
 
 /-- Root instances use the same visible-name discipline as the reflected relation. -/
-private abbrev rootEquationQuery (space : Space) (atom : Atom) (fuel : Nat) :=
+abbrev rootEquationQuery (space : Space) (atom : Atom) (fuel : Nat) :=
   queryEquationsAvoiding (equationScope [] atom Atom.undefinedType Bindings.empty) space atom fuel
 
 theorem query_same (x : Atom) (hx : x = pickCall ∨ x = a ∨ x = b) :

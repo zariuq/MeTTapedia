@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeElaboration
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeElaboration
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Dependent operation interfaces for three authored indexed programs
@@ -11,6 +15,9 @@ operation interfaces below are separate inputs. Each selected interface
 is compared with the type of the independently elaborated function.
 In particular the VectorTree example uses the constant-result fold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -24,8 +31,8 @@ open Presentation
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open NativeNaturalVectorFamilies
 
-private abbrev nm := Term.name
-private def app2 (f a b : Term) := Term.app (.app f a) b
+abbrev nm := Term.name
+def app2 (f a b : Term) := Term.app (.app f a) b
 
 def moduleProfiles (source : ModuleSource.Module) (globals : Scope Tower.Head 0)
     (extra : List Declaration) (qualify : String → Lean.Name) :

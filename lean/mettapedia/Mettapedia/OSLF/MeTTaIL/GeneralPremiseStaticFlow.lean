@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
 
 /-!
 # Representation flow of independently justified premise results
@@ -7,6 +9,9 @@ Provider output refinements follow actual row positions. Successful matches
 retain previous values, and quantified bodies keep their outputs local.
 The refinements justify later freshness and finite-collection observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

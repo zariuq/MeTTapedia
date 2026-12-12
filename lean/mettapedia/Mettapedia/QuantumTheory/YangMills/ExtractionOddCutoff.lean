@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Ring.Parity
-import Mettapedia.QuantumTheory.YangMills.ExtractionProjection
+module
+
+public import Mathlib.Algebra.Ring.Parity
+public import Mettapedia.QuantumTheory.YangMills.ExtractionProjection
 
 /-!
 # Yang-Mills Odd-Cutoff Extraction Obstruction
@@ -11,6 +13,8 @@ an odd extraction cutoff adds nothing beyond the preceding even cutoff.
 This file isolates that algebraic fact on the coefficient-surface extraction
 model from `ExtractionProjection.lean`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.FuelRecursion
-import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.Computability.FuelRecursion
+public import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # Structural recursion on pattern codes is computable
@@ -15,6 +17,8 @@ and patterns of smaller code and combining the values, is read on codes as a rec
 the code (`structural`). It is computable when its calls and its combination are (`structural_computable`), and it
 agrees with the function (`structural_patternCode`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextCollections
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextCollections
 
 /-! # Actual source operations retain context transport -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

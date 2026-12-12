@@ -1,5 +1,7 @@
-import Mettapedia.Data.List.OrderedPrefilter
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation
+module
+
+public import Mettapedia.Data.List.OrderedPrefilter
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation
 
 /-! # Dispatch on a decoded word-machine record
 
@@ -8,6 +10,9 @@ premises. Once the decoder returns an instruction, its constructor and arity
 select the candidate rows. The selected rows produce the same ordered list
 of successors for every recursive-step interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

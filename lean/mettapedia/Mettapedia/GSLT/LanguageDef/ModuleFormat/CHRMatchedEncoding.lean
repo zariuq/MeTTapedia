@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRSelectedEncoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRSelectedEncoding
 
 /-! Encoding a source selection and its environment produces the compiled
 query's instantiated right side. The environment vector follows the authored
 variable order, and kept/removed occurrences retain their original IDs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

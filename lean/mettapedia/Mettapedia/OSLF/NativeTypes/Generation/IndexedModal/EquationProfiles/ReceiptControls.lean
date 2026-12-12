@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Controls
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Receipts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Controls
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Receipts
 
 /-!
 # Full-receipt native observations over conditional equations
@@ -9,6 +11,9 @@ origins. Their classifiers inspect every rule-receipt payload field. Dropping
 the second origin rejects its certificate and leaves its semantic question
 unknown; it does not establish nonmembership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

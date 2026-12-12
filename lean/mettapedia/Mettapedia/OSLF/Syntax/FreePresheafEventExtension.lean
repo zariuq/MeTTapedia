@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # Free adjoining of retained events over a fixed state presheaf
@@ -12,6 +14,8 @@ underlying edge sets. This is the graph-adjunction layer of an operational
 presentation; it does not assert finite limits or cartesian closure of the
 larger classifying theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

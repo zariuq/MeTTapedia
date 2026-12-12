@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Erlang.Network
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.Languages.Erlang.Network
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-! The actor adapter's envelope and delivery-result wire shapes. Payloads
 remain parametric; this codec does not equate distinct message occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

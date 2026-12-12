@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScopes
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScopes
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentRegularity
 
 /-!
 # Generated equations determine the chosen mixed presentation
@@ -11,6 +13,9 @@ actual predicate class. Both comparisons first transport to the shared
 preceding presentation. The complete mixed scopes then agree in the earned
 source model, including all assumption restrictions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

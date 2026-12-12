@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BlockCompiler
-import Mettapedia.Machines.TIsa.X86CopyBlock
-import Mettapedia.Machines.TIsa.X86BinBlock
+module
+
+public import Mettapedia.Machines.TIsa.X86BlockCompiler
+public import Mettapedia.Machines.TIsa.X86CopyBlock
+public import Mettapedia.Machines.TIsa.X86BinBlock
 
 /-!
 # Captured MOV/ADD/SUB templates in the common native block compiler
@@ -20,6 +22,9 @@ wraparound, self-elision, exact counts and a changed arithmetic opcode. Native
 control/loops, full typed admission/hosting and public ABI composition remain
 separate obligations. No new runtime or instruction-model definitions are used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -329,24 +334,24 @@ theorem prefix_preserves (other : OtherOpcodeHandlers) (vector : VectorOpcodeHan
 
 namespace Controls
 
-private def move : Instruction := .copy ⟨1,2,by decide⟩
-private def add : Instruction := .binary 0 2 2 1 (by decide)
-private def sub : Instruction := .binary 1 3 2 1 (by decide)
-private def selfCopy : Instruction := .copy ⟨3,3,by decide⟩
-private def program : Prog Instruction (fun _ => Unit) Unit :=
+def move : Instruction := .copy ⟨1,2,by decide⟩
+def add : Instruction := .binary 0 2 2 1 (by decide)
+def sub : Instruction := .binary 1 3 2 1 (by decide)
+def selfCopy : Instruction := .copy ⟨3,3,by decide⟩
+def program : Prog Instruction (fun _ => Unit) Unit :=
   Prog.bind (Prog.prim move) fun _ =>
     Prog.bind (Prog.prim add) fun _ =>
       Prog.bind (Prog.prim sub) fun _ => Prog.prim selfCopy
 
-private def value : Word := 0xffffffffffffffff#64
-private def values (register : Fin 12) : Word :=
+def value : Word := 0xffffffffffffffff#64
+def values (register : Fin 12) : Word :=
   if register = 0 then (8192#64) else if register = 1 then value else 0
 private def moved : Fin 12 → Word := Function.update values 2 value
 private def added : Fin 12 → Word := Function.update moved 2 (value + value)
 private def subtracted : Fin 12 → Word := Function.update added 3 ((value + value) - value)
 private def finalValues : Fin 12 → Word := Function.update subtracted 3 (subtracted 3)
 
-private def raw : List Nat :=
+def raw : List Nat :=
   [0x48,0x89,0xf2,0x49,0x89,0xd6,0x49,0x01,0xf6,0x4c,0x89,0xf2,
     0x49,0x89,0xd6,0x49,0x29,0xf6,0x4c,0x89,0xf1]
 
@@ -361,14 +366,14 @@ theorem compiled_bytes : X86BlockCompiler.code spec program = raw := by
 
 theorem compiled_steps : X86BlockCompiler.steps spec program = 7 := rfl
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 21).map fun index => (4096 + index, BitVec.ofNat 8 ((raw[index]?).getD 0))
 
-private noncomputable def before : State :=
+noncomputable def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

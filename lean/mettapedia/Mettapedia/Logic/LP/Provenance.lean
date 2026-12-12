@@ -1,12 +1,14 @@
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
-import Mathlib.Algebra.Order.Ring.Nat
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Ring.Hom.Defs
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mathlib.Data.Set.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mathlib.Algebra.Order.Ring.Nat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Ring.Hom.Defs
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
 # LP Provenance: Semiring Annotations (K-Relations)
@@ -25,6 +27,8 @@ on variables and constants are needed for the sum over all groundings.
 
 - Green, Karvounarakis, Tannen, "Provenance Semirings", PODS 2007.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

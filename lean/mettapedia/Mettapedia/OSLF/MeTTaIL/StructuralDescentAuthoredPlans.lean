@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredValidity
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPremiseFreeAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredValidity
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredValidity
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPremiseFreeAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentPremiseFreeAdmission
 
 /-!
 # Original authored sources through generic plan admission
@@ -10,6 +16,9 @@ The same generic elaborator and structural-descent refinement admit the
 original full lambda profile, partial-recursive machine, and sorted let/case
 language. Plans retain source declaration positions and authored binding data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

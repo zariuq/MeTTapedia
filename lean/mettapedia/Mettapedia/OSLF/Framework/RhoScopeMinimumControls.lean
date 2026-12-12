@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeMinimum
-import Mettapedia.OSLF.Framework.RhoScopeDecisionControls
-import Mettapedia.OSLF.Framework.RhoScopeReceiptLoops
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeMinimum
+public import Mettapedia.OSLF.Framework.RhoScopeDecisionControls
+public import Mettapedia.OSLF.Framework.RhoScopeReceiptLoops
 
 /-!
 # Exact minimum depths and retained receipts in the displayed scope
@@ -10,6 +12,9 @@ have unbounded depths and additional atomic premise occurrences. The displayed
 scope rejects the quoted null at every depth, even though the separately
 seeded scope admits it. These are different authored generators.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

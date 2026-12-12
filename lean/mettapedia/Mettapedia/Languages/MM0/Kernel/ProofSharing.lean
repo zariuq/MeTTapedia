@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.ProofExtension
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofExtension
 
 /-!
 # Reusing checked local MM0 conclusions
@@ -12,6 +14,8 @@ do not reconstruct or expand a shared proof tree. They establish the logical
 contract needed by scoped proof sharing; parsing, the supplied-witness map and
 its concrete execution remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,16 +187,16 @@ theorem no_derivation_without_hypotheses_or_theorems
 
 namespace ProofSharingControls
 
-private def terms : TermSignature
+def terms : TermSignature
   | 0 => some ⟨[], 0, ∅⟩
   | _ => none
 
-private def declarations : TheoremSignature
+def declarations : TheoremSignature
   | 0 => some ⟨[], [], .term 0⟩
   | 1 => some ⟨[], [.term 0, .term 0], .term 0⟩
   | _ => none
 
-private def emptyDefinitions : Definition.Signature := fun _ => none
+def emptyDefinitions : Definition.Signature := fun _ => none
 
 theorem initializer_checked_before_reuse :
     ProofWitness.check terms emptyDefinitions declarations [] []

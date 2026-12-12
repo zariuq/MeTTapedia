@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contexts.TransitionProfile
+module
+
+public import Mettapedia.GSLT.Contexts.TransitionProfile
 
 /-!
 # One static theory, several reductions
@@ -22,6 +24,8 @@ reductions.
   the two reductions agree up to the static equivalence
   (`ContextMap.id_atReductions_hosting_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

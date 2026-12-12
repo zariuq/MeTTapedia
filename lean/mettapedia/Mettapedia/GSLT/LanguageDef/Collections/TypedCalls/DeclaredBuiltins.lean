@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
 
 /-!
 # Declared builtins: the protocol as class tests
@@ -79,6 +81,8 @@ at `Number` and a string at `String` only (`Controls.classMet_cases`); elision
 needs every argument written as a variable or a literal
 (`Controls.elided_cases`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -994,9 +998,11 @@ theorem typed_plus (grounded : String → Bool) :
   refine ⟨?_, fun body => ?_, ?_⟩
   · rw [inline_eq_protocol decls grounded plusOp _ _ _ (by decide) (by decide) (by decide)
       (by intro r hr; simp [plusOp] at hr; subst hr; decide)]
-    decide
-  · exact chainCall_of_test_fails decls grounded body _ _ _ (by decide) (by decide) (by decide)
-  · exact (argCount_classes_eq_one_iff decls grounded _ _ (by decide) (by decide)).mpr (by decide)
+    simp [inlineCall, ClassTest, valueClass, plusOp, num, List.forall₂_cons]
+  · exact chainCall_of_test_fails decls grounded body _ _ _ (by decide) (by decide) (by
+    simp [ClassTest, valueClass, str, List.forall₂_cons])
+  · exact (argCount_classes_eq_one_iff decls grounded _ _ (by decide) (by decide)).mpr (by
+    simp [ClassTest, valueClass, num, List.forall₂_cons])
 
 theorem count_symbol_undeclared (Γ : Decls) (s : String) (h : Γ s = []) (T : Ty Empty)
     (hT : T ≠ .sym "%Undefined%") : count (info Γ (.symbol s)) T = 0 := by

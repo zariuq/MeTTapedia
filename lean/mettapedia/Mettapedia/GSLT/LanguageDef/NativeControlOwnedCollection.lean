@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
-import Mettapedia.Machines.Cursor.OwnedLifecycle
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
 
 /-!
 # Pinning answer graphs between bounded collection polls
@@ -22,6 +24,9 @@ handle lifetimes, moving collection and effectful finalization remain runtime
 obligations. Buffer protection here promises immutable cell observations;
 clients choosing shared mutable answers need a different observation contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DecoupledWeightDecay
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DecoupledWeightDecay
 
 /-!
 # Adam moment scaling and stabilization boundaries
@@ -21,6 +23,8 @@ The theorems are coordinatewise and exact.  They do not establish the paper's
 online-convex regret claim or infer that a runtime's moment buffers, update
 order, or floating-point evaluation match these real recurrences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstDefinition
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstDefinition
 
 /-!
 # The kernel's check of a recursive right-hand side gives the recursive hypotheses
@@ -19,6 +21,8 @@ that check is sound for the rule package without `f` given the facts about the
 weak-head forms of its types (`CheckingAlgorithm.sound`): it gives the premise
 `DeclaresRecursion.bodyTyped`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofControls
-import Mettapedia.Logic.HOL.RetainedConstructorProofControls
-import Mettapedia.Languages.HOLLight.InterpretedCompilation
-import Mettapedia.Tools.StageData
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofControls
+public import Mettapedia.Logic.HOL.RetainedConstructorProofControls
+public import Mettapedia.Languages.HOLLight.InterpretedCompilation
+public import Mettapedia.Tools.StageData
 
 /-!
 # Native compilation of complete admitted Vector membership schemas
@@ -11,6 +13,9 @@ admitted source with checked definitional equality. The explicit interpretation 
 native arithmetic, element and recursive-space operations. Each schema keeps
 its complete child-condition hypothesis; no primitive datatype fact is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

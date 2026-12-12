@@ -1,3 +1,5 @@
+module
+
 /-!
 # Network startup across PCI preflight deferral
 
@@ -7,6 +9,8 @@ Commands that settle successfully advance from checking the boot command, to
 preparing DMA, to enabling the rings. The native adapter checks the returned
 command bits and carries out each phase's hardware work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

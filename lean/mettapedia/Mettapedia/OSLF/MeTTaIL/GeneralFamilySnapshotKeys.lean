@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-!
 # Executable equality for complete authored snapshots
@@ -8,6 +10,9 @@ order, grammar syntax, binding spines, premise syntax and duplicate provider
 rows. Injectivity proves that a successful comparison identifies the actual
 snapshot rather than merely its name or selected declaration labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

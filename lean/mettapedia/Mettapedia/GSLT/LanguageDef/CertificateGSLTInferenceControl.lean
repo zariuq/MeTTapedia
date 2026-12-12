@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBuchiAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBuchiAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
 
 /-!
 # Proof-carrying inference control
@@ -24,6 +26,9 @@ This is a finite-state Büchi result.  It does not claim completeness for
 arbitrary objectives, parity games, unbounded controller memory, or physical
 runtime scheduling.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.InferenceControl
 

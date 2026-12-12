@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.Compactness
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.Compactness
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

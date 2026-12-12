@@ -1,34 +1,36 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Nodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Encoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Rules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Instances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Freshness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Represents
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Transfer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Correspondence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Steps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Unification
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.BinderCoreOnTheStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleChoice
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Arrows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Multiplicity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ScopedText
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hygiene
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleTwice
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleOutOfScope
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleSharedSite
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.NestedCoreHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.All
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.All
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.All
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.All
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.All
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Nodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Encoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Rules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Instances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Freshness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Represents
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Transfer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Correspondence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Steps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Unification
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.BinderCoreOnTheStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleChoice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Arrows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Multiplicity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ScopedText
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hygiene
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleTwice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleOutOfScope
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleSharedSite
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.NestedCoreHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.All
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Controls.All
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Examples.All
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.All
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.All
 
 /-!
 # The hosting of the source language's core on the step of a program
@@ -75,8 +77,10 @@ correspondence of whole runs, both ways.
 * **The nested-calls core** (`NestedCoreHosting`): the source language's runs of the core's embedding,
   for every program and every ground query, fall under the run theorems (with nodes for its row
   signature). The core's own reduction is not related to those runs here.
-* **Multiplicity** (`Multiplicity`): source programs are bags of equations, step programs are sets of
-  rules; two equations that differ only in their site have one schema (`translate_duplicate`).
+* **Multiplicity** (`Multiplicity`): source programs are bags of equations and step programs are bags
+  of rules, one site per equation; two equations that differ only in their site have one schema, held
+  at two sites (`translate_duplicate_multiplicity`), and the set of rules does not see the duplicate
+  (`translate_duplicate_support`).
 * **What is in each fragment** (`Examples`): which elaborated programs lie in the first fragment
   (`Examples.Fragments`); recursion under a `let`, with two pending frames at two depths
   (`Examples.Recursion`); programs elaborated by value that satisfy the run theorems' hypotheses
@@ -104,3 +108,5 @@ correspondence of whole runs, both ways.
   (`Divergence.BesideNeighbours.arrow_diverges_iff_beside`); alternative by alternative the hosting is
   an operational correspondence (`Divergence.alternativesCorrespondence`).
 -/
+
+@[expose] public section

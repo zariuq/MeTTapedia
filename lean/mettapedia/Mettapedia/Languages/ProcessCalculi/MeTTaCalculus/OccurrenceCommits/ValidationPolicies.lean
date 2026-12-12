@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 
 /-!
 # Validation policies: a lattice of checks, what each admits, and "trust me"
@@ -74,6 +76,8 @@ Validating each commit when it comes refuses the taker-then-reader order of a re
 though the pair is a serializable wave (`Controls.optimistic_refuses_serializable_pair`). The
 wave-level test, acyclic precedence, is exact; per-commit validation is sound and coarser.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

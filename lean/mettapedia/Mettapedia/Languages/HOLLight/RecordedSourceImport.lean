@@ -1,6 +1,11 @@
-import Mettapedia.Languages.HOLLight.NumberedReplay
-import Mettapedia.Languages.HOLLight.SourceProfile
-import Lean.Data.Json
+module
+
+public import Mettapedia.Languages.HOLLight.NumberedReplay
+public import Mettapedia.Languages.HOLLight.SourceProfile
+public import Lean.Data.Json
+
+@[expose] public section
+
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight Lean
 open DefinitionAdapters SignatureFormation ProofExecution ExportReplay
 

@@ -1,0 +1,26 @@
+Module ScopedPremiseReader {
+  Theory Scoped() {
+    Types { Key; Term; }
+    Terms {
+      "Touch" . key:Key |- "touch" key : Term;
+      "Box" . ^body:[Key -> Term] |- "box" body : Term;
+      "Keep" . ^body:[Key -> Term] |- "keep" body : Term;
+      "Ok" . |- "ok" : Term;
+      "Verify" . ^before:[Key -> Term], ^after:[Key -> Term] |- "verify" before after : Term;
+    }
+    Equations {}
+    Rewrites {
+      TouchKey : "Touch"(key) ~> "Ok";
+      ReadBody : if scopedStep([Key], Term, body, next)
+        then "Box"(^x.body) ~> "Keep"(^x.next);
+      ReadPart : if scopedStep([Key], Term, "Touch"(#0), next)
+        then "Keep"(^x."Touch"(x)) ~> "Keep"(^x.next);
+      ReadNested : if scopedStep([Key], Term, "Keep"(^z."Touch"(z)), next)
+        then "Box"(^x."Keep"(^y."Touch"(y))) ~> "Keep"(^x.next);
+      VerifyReply : if scopedStep([Key], Term, before, after)
+        then "Verify"(^x.before, ^x.after) ~> "Ok";
+    }
+  }
+  Strategy ScopedNormal for Scoped { Keep: body; }
+  theory Scoped()
+}

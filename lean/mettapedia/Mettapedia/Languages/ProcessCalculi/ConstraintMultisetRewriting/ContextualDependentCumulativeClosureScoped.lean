@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureDecompose
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureDecompose
 
 /-!
 # Closure of the cumulative round: replacing an equation by closed scoped pieces
@@ -17,6 +19,9 @@ R99's decomposition of local applications (`decomposeSearch`) replaces `x ā ≐
 codes are the arguments of the reading's rigid applications (`decomposeActive_codes`), then runs R75's pattern rule; it
 keeps the permuted class (`decomposeSearch_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

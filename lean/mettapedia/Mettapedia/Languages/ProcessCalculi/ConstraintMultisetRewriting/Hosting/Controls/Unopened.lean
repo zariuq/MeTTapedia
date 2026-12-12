@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
 
 /-!
 # The control for `unopened`, the one hypothesis of the first fragment's run theorems on the query
@@ -19,6 +21,8 @@ So at a query that violates only `unopened`, a firing of the translated program 
 move makes, and its result represents no alternative of any move of the start: the conclusion of
 `reflection` fails there (`unopened_needed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -70,7 +74,7 @@ theorem opened : ¬ ∀ t ∈ qU.data, ∀ x ∈ support t, x.scopes = [] := by
 abbrev s0 : HostState MSig := Hosting.start N PU qU
 
 abbrev fU : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N PU) s0.frame :=
-  canonicalAt s0 (schema N eU) (schema_mem N PU (List.mem_singleton_self _)) PU.equations.length
+  canonicalAt s0 (schema N eU) (schemaSite N PU (i := 0) rfl) PU.equations.length
 
 abbrev B0 : Interface.Frames.Frame MSig := ⟨Empty, noNames⟩
 

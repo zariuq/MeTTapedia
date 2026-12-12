@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutingNilpotentStability
-import Mathlib.Data.List.Perm.Subperm
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutingNilpotentStability
+public import Mathlib.Data.List.Perm.Subperm
 
 /-!
 # Routed CAROM: common metrics for finite jointly nilpotent command families
@@ -18,6 +20,9 @@ by `1/2`.
 Pairwise commutation becomes relevant in the next theorem layer, where it can
 turn individual nilpotence bounds into joint nilpotence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

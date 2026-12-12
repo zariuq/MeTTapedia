@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruction
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruction
 
 /-!
 # Regression checks for dithered signed-bias quantizer obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstruc
 These wrappers pin the finite-coin statement that independent finite dither
 does not rescue one-sided quantization of the signed boundary bias.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinSignedBiasDitheredQuantizerObstructionRegression
 

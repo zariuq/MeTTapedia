@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantBridgePart2
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionWindowedSaturatedInvariantBridgePart2
 
 /-!
 # ContinuationRegressionWindowedSaturatedInvariantBridge

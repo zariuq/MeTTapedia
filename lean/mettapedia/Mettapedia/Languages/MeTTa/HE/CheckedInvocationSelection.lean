@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeChecks
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
-import Mettapedia.Languages.MeTTa.HE.KindArgumentCode
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
-import Mettapedia.Algorithms.ExhaustiveSearch
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeChecks
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+public import Mettapedia.Languages.MeTTa.HE.KindArgumentCode
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
+public import Mettapedia.Algorithms.ExhaustiveSearch
 
 /-!
 # Checked invocation selection
@@ -12,6 +14,9 @@ Each operand visits every incoming frame occurrence. An inferred operand
 visits its complete ordered type family, while a structurally admitted
 operand issues no inferred-type query. A refusal is not an empty batch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +55,7 @@ structure TypeBatches where
   returned : ∀ (p : Policy) (expected actual : Atom), Nat → (frames : List Frame) →
     Option (Cover (List.Forall₂ (fun before => TypeCheckRel p expected before actual) frames))
 
-private def asCover {A : Type*} {P : A → Prop} (answer : CheckedTypeChecks.Exact P) : Cover P :=
+def asCover {A : Type*} {P : A → Prop} (answer : CheckedTypeChecks.Exact P) : Cover P :=
   Cover.singleton answer.result answer.sound answer.unique
 
 def TypeBatches.singleton : TypeBatches where

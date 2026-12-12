@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.ConversionTiers
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
-import Mettapedia.Logic.HOL.HenkinInstitution
-import Mettapedia.Computability.OpenComputationalTrinity
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.ConversionTiers
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+public import Mettapedia.Logic.HOL.HenkinInstitution
+public import Mettapedia.Computability.OpenComputationalTrinity
 
 /-!
 # Signature extension as a map of computational trinities
@@ -33,6 +35,8 @@ semantic distinction of the smaller signature is lost. It is not a
 conservativity theorem; whether a translated sentence provable over the larger
 signature is provable over the smaller one is a separate question.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

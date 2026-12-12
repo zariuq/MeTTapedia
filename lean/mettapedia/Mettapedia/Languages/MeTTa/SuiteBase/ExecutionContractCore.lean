@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.SuiteBase.ExecutionContractSchema
+module
+
+public import Mettapedia.Languages.MeTTa.SuiteBase.ExecutionContractSchema
 
 /-!
 # MeTTa Execution Contract Core
 
 Shared core contract constructors and entry vocabulary for MeTTa-family runtimes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ExecutionContract
 
@@ -14,7 +19,7 @@ open Mettapedia.Languages.MeTTa.RuntimeKernel
 open MeTTailCore.MeTTaIL.EffectSafety
 open MeTTailCore.MeTTaIL.LookupPlan
 
-private def intrinsicRelationName (ctor : String) : String :=
+def intrinsicRelationName (ctor : String) : String :=
   s!"intrinsic:{ctor}"
 
 /-- Shared specification row for the core intrinsic builtin catalog. -/
@@ -40,7 +45,7 @@ deriving Repr, DecidableEq, BEq
 They intentionally do not claim cardinality or scalar-result uniqueness for
 arbitrary merged runtime builtin tables, because `mergeBuiltinTables` can
 concatenate additional rows above this layer. -/
-private def coreIntrinsicTheoremRefs : List String :=
+def coreIntrinsicTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.RuntimeKernel.exec_effectClass"
   , "Mettapedia.Languages.MeTTa.RuntimeKernel.exec_memo_scalar"
   , "Mettapedia.Languages.MeTTa.RuntimeKernel.exec_memo_outcomeSet"

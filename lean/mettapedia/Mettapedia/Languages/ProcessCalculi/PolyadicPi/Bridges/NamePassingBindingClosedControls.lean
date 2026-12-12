@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedComparison
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedComparison
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorControls
 
 /-!
 # Generated binding interpretation and complete continuation controls
@@ -11,6 +13,9 @@ including distinct received positions and the stored value's ambient scope.
 An independent tree algebra separately shows that the constructor-only
 free category does not identify an operational redex with its contractum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

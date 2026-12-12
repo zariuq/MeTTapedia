@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackLexicalReplay
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackLexicalReplay
 
 /-! Proof-producing replay of the existing finite ParserPack certificates.
 The recursion follows certificate data, so rejection has no fuel ambiguity.
 Production positions, sorts, matchers, all redundant cursors and ordered
 children are checked against the supplied plan and immutable scalar input. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetSurfaceTransfers
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetZeroOutputTransfers
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetSurfaceTransfers
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetZeroOutputTransfers
 
 /-!
 # Concrete Uniform-Vorticity Continuation Target umbrella

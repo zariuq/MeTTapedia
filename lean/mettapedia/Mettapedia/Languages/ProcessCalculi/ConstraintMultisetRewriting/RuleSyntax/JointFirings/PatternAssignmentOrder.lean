@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Multiset.MapFold
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # One ordered representative of each CMR pattern-assignment bag
@@ -11,6 +13,8 @@ component chooses no firing discipline or guard timing. Within each group of
 identical source patterns, reads rise non-strictly and distinct takes rise
 strictly. Assignments to different patterns remain distinguished.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

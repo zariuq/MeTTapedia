@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyOperatorObstructionCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlySampleKernelObstruction
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyShiftKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyOperatorObstructionCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlySampleKernelObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyShiftKernelObstruction
 
 /-!
 # Seed-Only Operator Obstruction on the Windowed Cole-Hopf Heat Route

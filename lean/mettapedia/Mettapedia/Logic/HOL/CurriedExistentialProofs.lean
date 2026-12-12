@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.CurriedPredicateProofs
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.CurriedPredicateProofs
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Retained existential queries over original field arguments
@@ -7,6 +9,9 @@ import Mettapedia.Logic.HOL.PredicateFixedPoint
 Existential abstraction commutes with typed substitution. Its beta and
 introduction programs retain the supplied witness and original field order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -62,7 +67,7 @@ theorem existsValue_beta_free {assumptions : List (Formula Const Γ)} (fields : 
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   exact abstractArguments_beta_free _ _ _ _
 
-private theorem arguments_cancel (fields : List (Ty Base)) (arguments : Arguments Const Γ fields)
+theorem arguments_cancel (fields : List (Ty Base)) (arguments : Arguments Const Γ fields)
     (witness : Term Const Γ bound) :
     substituteArguments (Subst.single witness) fields (weakenArguments bound fields arguments) = arguments := by
   induction fields with

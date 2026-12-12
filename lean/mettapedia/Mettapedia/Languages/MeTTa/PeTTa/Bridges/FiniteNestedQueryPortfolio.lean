@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryDriver
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryDriver
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
 
 /-!
 # Observation-qualified finite insertion drivers
@@ -10,6 +12,8 @@ worker. Exhaustion and failed validation restore the exact entrance and use
 reference execution. Exact evaluator pages decline: phase allowance is not
 source fuel, and no native publication or profitability claim is made here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

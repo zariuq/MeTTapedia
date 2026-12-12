@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramPolicy
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSelectedSource
-import Mettapedia.GSLT.Parsing.LanguageDefScalarSpan
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramPolicy
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSelectedSource
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarSpan
+
+@[expose] public section
 
 /-! Canonical program printing enters the actual selected source profile.
 The proof transports the constructor invariant through original syntax,
@@ -111,3 +115,5 @@ theorem printed_selected_source (environment : Engine.RelationEnv) (program : Pr
       exact SourceMeaning.normalization_sound body normalized normalizedRead
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter
+
+end

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Acceptance
+import all Init.Prelude
+import all Mathlib.Data.Multiset.Defs
 
 /-!
 # Rows typed after their match, and the eliminator's methods: where the correspondence holds and breaks
@@ -29,6 +34,9 @@ does not give a certificate for it is. With the result type at the recursor's le
 correspondence is a conjecture, tested on every definition here, not proved: its proof needs call
 abstraction for the declarative typing with the function a variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

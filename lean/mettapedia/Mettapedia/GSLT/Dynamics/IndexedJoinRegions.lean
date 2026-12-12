@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.GenericJoinRegions
-import Mettapedia.Machines.Cursor.IndexedMultiwayProjection
+module
+
+public import Mettapedia.GSLT.Dynamics.GenericJoinRegions
+public import Mettapedia.Machines.Cursor.IndexedMultiwayProjection
 
 /-!
 # Indexed projection routes for arbitrary finite conjunctive queries
@@ -19,6 +21,8 @@ The finite sum-min bound is for this indexed-probing route. It does not prove
 the native rotating cursor's arbitrary-width trace correspondence, constant
 physical lookup cost, cheap index construction, or an AGM bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

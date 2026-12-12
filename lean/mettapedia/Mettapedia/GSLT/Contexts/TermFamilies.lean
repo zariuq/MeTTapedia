@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contexts.TermsAlone
+module
+
+public import Mettapedia.GSLT.Contexts.TermsAlone
 
 /-!
 # A family of theories given by their terms, as one theory with many interfaces
@@ -17,6 +19,8 @@ equivalent to the image of a term (`exhausting_iff_of_injective`): the contexts
 of the target are the hole and the terms, and the hole is the image of the
 hole.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

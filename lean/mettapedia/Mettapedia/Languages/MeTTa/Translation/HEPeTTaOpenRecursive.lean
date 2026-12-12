@@ -1,6 +1,36 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
-import Mettapedia.Machines.OrderedProtocol
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public import Mettapedia.Machines.OrderedProtocol
+
+public meta import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+import all Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+import all Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public meta import Mettapedia.Machines.OrderedProtocol
+import all Mettapedia.Machines.OrderedProtocol
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Open recursive HE--PeTTa comparison
@@ -5137,17 +5167,17 @@ and OpenContinuation.ActiveBindingControls.active_binding_separates_dispatch.
 
 open PureConstructor.RecursiveControls
 
-private def query : Atom := .expression [.symbol "fork",.var "x"]
+def query : Atom := .expression [.symbol "fork",.var "x"]
 
-private def rootControl : Control :=
+def rootControl : Control :=
   { bindings := [(.var "x", .symbol "Z")]
     goals := [.evaluate query (.var "out")]
     destination := .var "out"
     reserved := {"x"} }
 
-private def rootSlot : Atom := .var (freshName rootControl 0)
+def rootSlot : Atom := .var (freshName rootControl 0)
 
-private def rootOpened : Control :=
+def rootOpened : Control :=
   prepare .eagerValue program rootControl query (.var "out") []
 
 private theorem rootPrepared :
@@ -5165,12 +5195,12 @@ private theorem rootOpened_bindings :
     rootOpened.bindings = [(.var "x",.symbol "Z")] := by
   exact rootPrepared.retains_frame.1.trans rfl
 
-private def rootArgumentAfter : Control :=
+def rootArgumentAfter : Control :=
   { rootOpened with
     bindings := rootOpened.bindings ++ [(.var "x",rootSlot)]
     goals := [.invoke "fork" [rootSlot] (.var "out")] }
 
-private def rootPrivate :
+def rootPrivate :
     PrivateDestination rootControl query (.var "out") [] := by
   refine ⟨"out",rfl,?_,?_⟩ <;> decide +kernel
 
@@ -5202,7 +5232,7 @@ private theorem rootArgumentAccepted :
     exact (read_zero_var "x").trans (read_zero_symbol "Z").symm
   · simp [rootSlot,read_zero_var]
 
-private def rootArgument :
+def rootArgument :
     Evaluation program rootOpened (.var "x") rootSlot
       [.invoke "fork" [rootSlot] (.var "out")] [rootArgumentAfter] := by
   apply Evaluation.variable rootArgumentPrivate
@@ -5232,20 +5262,20 @@ section
 variable [profile : FresheningProfile]
 include profile
 
-private def guardedRoot : Control :=
+def guardedRoot : Control :=
   protectControl rootArgumentAfter profile.rootExtra
 
 private theorem guardedRoot_bindings :
     guardedRoot.bindings = [(.var "x",.symbol "Z"),(.var "x",rootSlot)] := by
   simp [guardedRoot,protectControl,rootArgumentAfter,rootOpened_bindings]
 
-private def forkQuery : Atom := .expression [.symbol "fork",.symbol "Z"]
+def forkQuery : Atom := .expression [.symbol "fork",.symbol "Z"]
 
-private def forkBindings (occurrence : Nat) : Equations :=
+def forkBindings (occurrence : Nat) : Equations :=
   guardedRoot.bindings ++
     [(forkQuery,ClauseChoice.freshPattern guardedRoot occurrence forkRule)]
 
-private def forkChoice (occurrence : Nat) : Control :=
+def forkChoice (occurrence : Nat) : Control :=
   { guardedRoot with
     bindings := forkBindings occurrence
     goals := [.evaluate (ClauseChoice.freshBody guardedRoot occurrence forkRule)
@@ -5295,11 +5325,11 @@ private theorem zero_solves_forkBindings (occurrence : Nat) :
       HE.Spec.Type.RuntimeRefinement.renameTypeVars,
       HE.Spec.Type.RuntimeRefinement.applyTypeValuation,zeroEnvironment]
 
-private def forkVariable (occurrence : Nat) : String :=
+def forkVariable (occurrence : Nat) : String :=
   ClauseChoice.rename guardedRoot occurrence
     (ClauseChoice.clauseAtoms forkRule) "x"
 
-private def forkBody (occurrence : Nat) : Atom :=
+def forkBody (occurrence : Nat) : Atom :=
   .expression [.symbol "strip",.var (forkVariable occurrence)]
 
 private theorem forkBody_eq (occurrence : Nat) :
@@ -5307,7 +5337,7 @@ private theorem forkBody_eq (occurrence : Nat) :
   simp [forkBody,forkVariable,forkRule,tailCall,ClauseChoice.freshBody,
     HE.Spec.Type.RuntimeRefinement.renameTypeVars]
 
-private def stripOpened (occurrence : Nat) : Control :=
+def stripOpened (occurrence : Nat) : Control :=
   prepare .eagerValue program (forkChoice occurrence) (forkBody occurrence)
     (.var "out") []
 
@@ -5330,10 +5360,10 @@ private theorem stripOpened_bindings (occurrence : Nat) :
     (stripOpened occurrence).bindings = forkBindings occurrence := by
   exact (stripPrepared occurrence).retains_frame.1.trans rfl
 
-private def stripSlot (occurrence : Nat) : Atom :=
+def stripSlot (occurrence : Nat) : Atom :=
   .var (freshName (forkChoice occurrence) 0)
 
-private def stripArgumentAfter (occurrence : Nat) : Control :=
+def stripArgumentAfter (occurrence : Nat) : Control :=
   { stripOpened occurrence with
     bindings := (stripOpened occurrence).bindings ++
       [(.var (forkVariable occurrence),stripSlot occurrence)]
@@ -5493,16 +5523,16 @@ private theorem solved_stripArgument_reads_slot
     (by simp [stripArgumentAfter])
   exact linked.symm.trans (solved_forkBindings_reads_variable occurrence environment old)
 
-private def stripGuard (occurrence : Nat) : Control :=
+def stripGuard (occurrence : Nat) : Control :=
   protectControl (stripArgumentAfter occurrence) (profile.stripExtra occurrence)
 
-private def stripQuery : Atom := .expression [.symbol "strip",.symbol "Z"]
+def stripQuery : Atom := .expression [.symbol "strip",.symbol "Z"]
 
-private def baseBindings (occurrence : Nat) : Equations :=
+def baseBindings (occurrence : Nat) : Equations :=
   (stripGuard occurrence).bindings ++
     [(stripQuery,ClauseChoice.freshPattern (stripGuard occurrence) 0 base)]
 
-private def baseChoice (occurrence : Nat) : Control :=
+def baseChoice (occurrence : Nat) : Control :=
   { stripGuard occurrence with
     bindings := baseBindings occurrence
     goals := [.evaluate (ClauseChoice.freshBody (stripGuard occurrence) 0 base)
@@ -5562,7 +5592,7 @@ private theorem stripSlot_ne_out (occurrence : Nat) :
   rw [same]
   exact out_mem_forkChoice_support occurrence
 
-private def boxOpened (occurrence : Nat) : Control :=
+def boxOpened (occurrence : Nat) : Control :=
   prepare .eagerValue program (baseChoice occurrence) boxed (.var "out") []
 
 private theorem boxPrepared (occurrence : Nat) :
@@ -5583,10 +5613,10 @@ private theorem boxOpened_bindings (occurrence : Nat) :
     (boxOpened occurrence).bindings = baseBindings occurrence := by
   exact (boxPrepared occurrence).retains_frame.1.trans rfl
 
-private def boxSlot (occurrence : Nat) : Atom :=
+def boxSlot (occurrence : Nat) : Atom :=
   .var (freshName (baseChoice occurrence) 0)
 
-private def boxArgumentAfter (occurrence : Nat) : Control :=
+def boxArgumentAfter (occurrence : Nat) : Control :=
   { boxOpened occurrence with
     bindings := (boxOpened occurrence).bindings ++ [(.symbol "Z",boxSlot occurrence)]
     goals := [.equate (.expression [.symbol "Box",boxSlot occurrence]) (.var "out")] }
@@ -5744,7 +5774,7 @@ private theorem boxReturnAccepted (occurrence : Nat) :
   simp [boxSlot, boxEnvironment, boxed,
     HE.Spec.Type.RuntimeRefinement.applyTypeValuation, boxSlot_ne_out]
 
-private def boxResult (occurrence : Nat) : Control :=
+def boxResult (occurrence : Nat) : Control :=
   { boxArgumentAfter occurrence with
     bindings := (boxArgumentAfter occurrence).bindings ++
       [(.expression [.symbol "Box",boxSlot occurrence],.var "out")]
@@ -5839,7 +5869,7 @@ private def rootReturnPrivate :
   · simp [rootSlot,HE.Spec.Type.Presentation.TypeSubst.typeVars,
       HE.Spec.Type.Presentation.TypeSubst.typeVarsList,rootSlot_ne_out.symm]
 
-private noncomputable def rootInvocation :
+noncomputable def rootInvocation :
     Invocation program rootArgumentAfter (.expression [.symbol "fork",rootSlot])
       (.var "out") (.invoke "fork" [rootSlot] (.var "out")) []
       [boxResult 2,boxResult 3] := by
@@ -5854,7 +5884,7 @@ private noncomputable def rootInvocation :
       (Bodies.cons (by simp [forkChoice, forkBody_eq, forkBody]) (stripEvaluation 2)
         (Bodies.cons (by simp [forkChoice, forkBody_eq, forkBody]) (stripEvaluation 3) .nil)))
 
-private noncomputable def openRecursiveSource :
+noncomputable def openRecursiveSource :
     Evaluation program rootControl query (.var "out") []
       [boxResult 2,boxResult 3] :=
   Evaluation.call defined_fork rootPrivate rfl rootPrepared
@@ -5878,7 +5908,7 @@ private theorem openCertified :
       HE.Spec.Type.Presentation.Theory.TypeSubstSatisfied,
       HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied]
 
-private def openFrame : Frame := ⟨openBindings,openEnvironment,openCertified⟩
+def openFrame : Frame := ⟨openBindings,openEnvironment,openCertified⟩
 
 omit profile in
 private theorem openPassive : PassiveEnvironment program ["x"] openFrame.environment := by
@@ -6121,7 +6151,7 @@ private abbrev rootFresheningStage (pSupp cSupp : Finset String) : FresheningPro
 /-- After choosing the first duplicate clause, the second clause is already in
 the DFS queue.  Its support therefore contributes to the first recursive call's
 freshening boundary. -/
-private def strip2Extra (pSupp cSupp : Finset String) : Finset String :=
+def strip2Extra (pSupp cSupp : Finset String) : Finset String :=
   let stage := rootFresheningStage pSupp cSupp
   (stripArgumentAfter (profile := stage) 2).support ∪
     ((forkChoice (profile := stage) 3).support ∪ (pSupp ∪ cSupp))
@@ -6134,7 +6164,7 @@ private abbrev firstBranchFresheningStage
 
 /-- The second recursive call sees the first answer in the retained collection
 and no selected clause behind it. -/
-private def strip3Extra (pSupp cSupp : Finset String) : Finset String :=
+def strip3Extra (pSupp cSupp : Finset String) : Finset String :=
   let stage := firstBranchFresheningStage pSupp cSupp
   (stripArgumentAfter (profile := stage) 3).support ∪
     (pSupp ∪
@@ -6268,3 +6298,5 @@ theorem open_recursive_duplicate_transport [profile : FresheningProfile] :
 #print axioms open_recursive_duplicate_transport
 
 end Mettapedia.Languages.MeTTa.Translation.OpenRecursive.Controls
+
+end

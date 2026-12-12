@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
 
 /-!
 # No program reaches its own name
@@ -11,6 +13,8 @@ program contains a template whose code is the program (`no_self_code`). A
 calculus that fills templates as written loses this: the sealed-code control
 `fill_quine` steps to its own name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,7 +214,7 @@ inductive Frag (X : Term 0) : {n : Nat} → Term n → Prop where
 
 theorem Frag.size_le {X : Term 0} {n : Nat} {C : Term n} (h : Frag X C) : size X ≤ size C := by
   induction h with
-  | here => exact (size_rename _ X).ge
+  | here => exact Nat.le_of_eq (size_rename _ X).symm
   | lam _ ih => simp only [size]; omega
   | appL _ ih => simp only [size]; omega
   | appR _ ih => simp only [size]; omega
@@ -449,7 +453,7 @@ theorem bounded_steps {M : Term 0} {N : Term 0} (h : Steps M N) : Bounded M N :=
         obtain ⟨rfl, e⟩ := e
         rw [eq_of_heq e]
         rcases ih i C' hC' with h | h
-        · exact .inl (lt_of_le_of_lt hf.size_le h)
+        · exact .inl (Nat.lt_of_le_of_lt hf.size_le h)
         · exact .inr (hf.normal h)
 
 /-- **No reduct of a program contains a template whose code is the program.** In

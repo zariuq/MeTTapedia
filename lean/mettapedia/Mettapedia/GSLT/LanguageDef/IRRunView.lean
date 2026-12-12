@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IRPass
+module
+
+public import Mettapedia.GSLT.LanguageDef.IRPass
 
 /-!
 # The run view modulo equations of a representation
@@ -19,6 +21,9 @@ comes from a source step up to target equations, is a semantic cover into the
 run view.  The equation-free case is a theorem about this one construction,
 not a second run semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

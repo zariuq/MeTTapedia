@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialReadoutFamilies
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialReadoutFamilies
 
 /-!
 # Constructed material families for declared contextual executions
@@ -16,6 +18,9 @@ appear later, while an existing member follows its constructed transport.
 The class decoder is an inverse on members and compatible whole sections;
 it is not an inverse into arbitrary occurrence/provenance data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformation
 
 /-!
 # Target instantiation of actual native family solutions
@@ -9,6 +11,8 @@ through their actual terms. Model transport is forward; an instantiation need
 not reflect equations or preserve inequalities. Source-state and residual transport,
 admission, compatibility and round execution remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

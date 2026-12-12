@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Actual argument packets from independently delivered operands
@@ -8,6 +10,9 @@ existing source argument rules then construct one complete packet, with the
 same frame and world, at every live scope. Literal Empty or Error data is not
 a newly raised result: the source's stopped predicate also checks change.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

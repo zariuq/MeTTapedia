@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+
+@[expose] public section
 
 /-!
 # PNP v13 faithful Appendix-D/I M4 specification
@@ -531,3 +535,5 @@ structure V13M4OpenConstructionObligations
   cnfCompilation : V13M4UniformCNFCompilation E CNFVar
 
 end Mettapedia.Computability.PNP
+
+end

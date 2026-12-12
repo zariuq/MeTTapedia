@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.Evaluation
+module
+
+public import Mettapedia.Languages.OCaml.Evaluation
 
 /-! Extending an instruction store preserves every existing independent
 evaluation, application and argument evaluation. Closure references and
 recursive-group identities remain fixed. This is preservation, not a claim
 that arbitrary new code or new environment closures add no behavior. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

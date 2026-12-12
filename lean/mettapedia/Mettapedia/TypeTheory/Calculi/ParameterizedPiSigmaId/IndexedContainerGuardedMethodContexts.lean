@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethodContexts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedContexts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethodContexts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedContexts
 
 /-!
 # Reading every field and queued induction hypothesis
@@ -9,6 +11,9 @@ and registered hypotheses. The source method context comes from the actual
 description. The existing reader checks its complete telescope; it may refuse
 a profile that cannot interpret a generated domain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

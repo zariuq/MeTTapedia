@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.AcceptedBehavior
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ExecutionSemantics
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.AcceptedBehavior
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ExecutionSemantics
 
 /-!
 # Observable equilibrium of state carriers
@@ -14,6 +16,8 @@ reached.  The converse is intentionally absent: a hidden cycle may have a
 constant policy.  The fixtures also separate observable equilibrium from
 finite transients and checker-accepted search behavior.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

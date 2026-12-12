@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
 
 /-!
 # Authoritative dense slots with value-restoring undo trails
@@ -14,6 +16,8 @@ Rolling back to a saved trail length therefore restores the exact pre-mark
 slot state, including nested transactions and repeated writes to one slot.
 The proofs are independent of the key and value languages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
 
@@ -261,11 +265,11 @@ example :
 example : rollbackTo? registers 1 emptyState = none := by
   decide
 
-private def oneRegister : Inventory Unit where
+def oneRegister : Inventory Unit where
   keys := [()]
   nodup := by decide
 
-private def uniformOneSlot (value : Option Nat) :
+def uniformOneSlot (value : Option Nat) :
     DenseEnvironment oneRegister Nat := fun _ => value
 
 /-- If an undo operation receives only the overwritten slot and current dense

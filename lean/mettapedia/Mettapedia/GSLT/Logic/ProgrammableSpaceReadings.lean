@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
 
 /-!
 # Current support and occurrence-sensitive material readings
@@ -8,6 +10,9 @@ atom values. Its occurrence index is an actual list position. A separate
 ordered graph retains the entire source list, including repeated values.
 Neither reading assigns independent probabilistic evidence to its members.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,35 @@
-import Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
+
+public meta import Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.InferenceCorrespondence
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Static operand and submitted-result controls
@@ -19,16 +50,16 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => inferenceProgram
 local notation "H" => computationalHost
 
-private def F : Spec.SymId := .fresh 13
-private def binder : Spec.SymId := .fresh 14
-private def pair : Spec.SymId := .fresh 15
-private def unknown : Spec.SymId := .fresh 99
-private def alpha : Spec.Term := .lit [1]
-private def beta : Spec.Term := .lit [2]
-private def gamma : Spec.Term := .lit [3]
-private def nullary : SignatureTable := [(F, Spec.SymInfo.fvarOf 0)]
-private def unary : SignatureTable := [(F, Spec.SymInfo.fvarOf 1)]
-private def boundUnary : SignatureTable := [(F, Spec.SymInfo.fvarOf 1), (binder, ⟨.constant, [1]⟩)]
+def F : Spec.SymId := .fresh 13
+def binder : Spec.SymId := .fresh 14
+def pair : Spec.SymId := .fresh 15
+def unknown : Spec.SymId := .fresh 99
+def alpha : Spec.Term := .lit [1]
+def beta : Spec.Term := .lit [2]
+def gamma : Spec.Term := .lit [3]
+def nullary : SignatureTable := [(F, Spec.SymInfo.fvarOf 0)]
+def unary : SignatureTable := [(F, Spec.SymInfo.fvarOf 1)]
+def boundUnary : SignatureTable := [(F, Spec.SymInfo.fvarOf 1), (binder, ⟨.constant, [1]⟩)]
 
 /-- Every ordered argument and repeated occurrence is included. -/
 theorem recursive_identity_accepts :
@@ -150,7 +181,7 @@ theorem fresh_slot_two_does_not_authorize_modus_ponens :
     Applies P H "vibe:check-mp" [encode (.app (.fresh 2) [alpha, beta]), encode alpha, encode beta]
       (.sym "False") := checkModusPonens_computes _ _ _
 
-private def availableConclusion : Spec.Theory :=
+def availableConclusion : Spec.Theory :=
   ⟨Spec.sigOf (fun _ => none), [Spec.Term.impl alpha beta, gamma, beta], []⟩
 
 /-- All three submitted terms can be derivable while this particular
@@ -217,7 +248,7 @@ theorem invented_instantiation_result_is_refused :
       encode (.app binder [.app F [.bvar 0]]), encode (.app binder [alpha])] (.sym "False") :=
   checkInstantiation_computes boundUnary F (.bvar 0) (.app binder [.app F [.bvar 0]]) (.app binder [alpha])
 
-private def infiniteSignature : Spec.Sig := Spec.sigOf (fun _ => some (Spec.SymInfo.fvarOf 0))
+def infiniteSignature : Spec.Sig := Spec.sigOf (fun _ => some (Spec.SymInfo.fvarOf 0))
 
 theorem infinite_reference_signature_has_exact_finite_snapshot :
     Applies P H "vibe:thm-instantiate"
@@ -241,3 +272,5 @@ theorem valid_inference_is_not_refused_by_fuel_zero :
   ⟨rfl, correct_modus_ponens_operands_accept⟩
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInference.Controls
+
+end

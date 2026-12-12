@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryRoles
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryRoles
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Occurrence inventory of the concrete unary compiler
@@ -11,6 +13,9 @@ source messages are unaffected. The conditions are invariant under list
 permutation and exclude cross-owner communication through an implementation
 channel. They do not define or assume a target transition relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BoundaryCore
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.Machines.BoundaryCore
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Ordered finite-answer boundaries
@@ -10,6 +12,8 @@ It is required when a consumer can turn answer order into ordinary data,
 as an ordered collection operation does. Selection acts on the completed
 ordered batch, not independently on each producer alternative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

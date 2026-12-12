@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V13ConditionalClash
+module
+
+public import Mettapedia.Computability.PNP.V13ConditionalClash
 
 /-!
 # Regression seal for the v13 conditional upper/lower clash
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Monad.Algebra
-import Mettapedia.TypeTheory.ContextualComputationAlgebraProducts
+module
+
+public import Mathlib.CategoryTheory.Monad.Algebra
+public import Mettapedia.TypeTheory.ContextualComputationAlgebraProducts
 
 /-!
 # Contextual sequencing into computation algebras
@@ -18,6 +20,9 @@ object-language substitution. No free-program quotient or equality is added.
 Interpreting into an algebra that forgets effects does not authorize erasing
 those effects in free returners or in the Need machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -303,10 +308,10 @@ end TypeFormers
 
 section Controls
 
-private def effectfulBody (selected : Bool) : Program Bool Bool Nat :=
+def effectfulBody (selected : Bool) : Program Bool Bool Nat :=
   .intent 7 (.choose (.pure selected) (.pure (!selected)))
 
-private abbrev freeBool : Monad.Algebra (inducedMonad Bool Nat) :=
+abbrev freeBool : Monad.Algebra (inducedMonad Bool Nat) :=
   (inducedMonad Bool Nat).free.obj Bool
 
 /-- A contextual stack retains the complete authored choice/effect program. -/

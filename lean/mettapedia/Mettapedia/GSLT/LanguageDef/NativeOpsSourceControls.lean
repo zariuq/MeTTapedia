@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSource
 
 /-! Admission controls for authored numeric, catalogue and control forms. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,20 +12,20 @@ namespace Mettapedia.GSLT.LanguageDef.NativeOps.SourceControls
 
 open Algorithms.MeTTa.Simple.Parser (SExpr)
 
-private def scalarFunction : SExpr :=
+def scalarFunction : SExpr :=
   .list [.atom "function", .atom "increment", .list [.list [.atom "x", .atom "u64"]],
     .atom "u64", .list [.atom "block", .list [.atom "return",
       .list [.atom "add", .list [.atom "var", .atom "x"], .list [.atom "u64", .atom "1"]]]]]
 
-private def scalarSource : SExpr :=
+def scalarSource : SExpr :=
   .list [.atom "gslt-native-ops-v1", .atom "Counter", scalarFunction]
 
-private def callback : External :=
+def callback : External :=
   ⟨⟨"observe", [⟨"value", .word⟩], .bool⟩, "native_observe", .pure, some "native.h"⟩
 
-private def supplied : Catalogue := ⟨[], [callback]⟩
+def supplied : Catalogue := ⟨[], [callback]⟩
 
-private def callbackSource : SExpr :=
+def callbackSource : SExpr :=
   .list [.atom "extern", .atom "observe", .atom "\"native_observe\"",
     .list [.list [.atom "value", .atom "u64"]], .atom "bool", .atom "pure"]
 

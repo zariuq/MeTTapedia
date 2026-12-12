@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
 
 /-!
 # The membership language on ZF sets
@@ -21,6 +23,9 @@ other, so its forward native types are native types of ZF sets.
   (`sat_iff_extensional`). Forward formulas leave out the past modalities and the quantifiers over a type, which
   reach sets that are not hereditarily finite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

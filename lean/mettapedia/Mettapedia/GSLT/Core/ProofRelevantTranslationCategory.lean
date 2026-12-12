@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # The category of proof-relevant GSLTs
@@ -14,6 +16,8 @@ equality of their proposition-valued operational shadows.  The functor
 `forgetEvidence` performs that explicit erasure only after the category has
 been constructed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

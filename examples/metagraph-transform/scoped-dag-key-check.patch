@@ -1,0 +1,20 @@
+--- a/tcalc_core.c
++++ b/tcalc_core.c
+@@ -3119,14 +3119,10 @@
+ TcTerm *tc_canonical_key(TcTerms *terms, const TcTerm *atoms, size_t n, TcStore store,
+                          size_t *count) {
+     if (!terms || !count || n>=UINT32_MAX || (n && !atoms)) return NULL;
+-    bool started=false;
+-    for (size_t i=0;i<n;++i) {
+-        TcTerm id=atoms[i];
+-        if (!id || id>=terms->nodes) return NULL;
+-        if (term_node(terms,id).ground) continue;
+-        if (!started) { walk_begin(terms); started=true; }
++    walk_begin(terms);
++    for (size_t i = 0; i < n; i++) {
+         uint32_t width=0;
+-        if (!state_width_walk(terms,id,&width)) return NULL;
++        if (!state_width_walk(terms,atoms[i],&width)) return NULL;
+     }
+     TcTerm *key = malloc((n ? n : 1) * sizeof *key);
+     uint32_t m = (uint32_t)n;

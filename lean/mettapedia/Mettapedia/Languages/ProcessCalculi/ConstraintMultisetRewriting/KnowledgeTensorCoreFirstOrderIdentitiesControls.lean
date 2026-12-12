@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderLent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderLent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
 
 /-!
 # Controls for the reading on occurrence identities
@@ -26,6 +28,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Knowledge
   (`reads_beside_nine_is_a_lent_proof`); the firing that checks the absence of `9` has no graded
   proof with it lent (`absence_has_no_proof_with_nine_lent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

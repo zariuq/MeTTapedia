@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalColimitStageEquality
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitStageEquality
 
 /-!
 # Composition of common-stage relation witnesses
@@ -9,6 +11,8 @@ representatives. Transport preservation and the stage's own composition
 law then give a witness for the composite. Equations, reductions and finite
 paths use this one alignment construction with their actual local laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

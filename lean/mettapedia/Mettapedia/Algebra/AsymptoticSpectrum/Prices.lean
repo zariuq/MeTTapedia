@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
-import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
-import OAI.LinearAlgebra.SpectralBooks.DimensionLaw
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
+public import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
+public import OAI.LinearAlgebra.SpectralBooks.DimensionLaw
 
 /-!
 # Prices of shared labels, and the context bound
@@ -24,6 +26,9 @@ needs at least `2^(H(T; x) / W(x))` hidden contexts (`Mettapedia.Algebra.Asympto
 
 References: Strassen, *The asymptotic spectrum of tensors* (1988); OpenAI (2026), §2.2.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.AsymptoticSpectrum
 

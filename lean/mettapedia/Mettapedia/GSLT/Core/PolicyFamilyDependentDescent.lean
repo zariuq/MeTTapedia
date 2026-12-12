@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.PolicyFamilyOperationClosure
-import Mettapedia.TypeTheory.DependentFamilyDescentNaturality
-import Mettapedia.TypeTheory.JointObservationDependentDescent
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilyOperationClosure
+public import Mettapedia.TypeTheory.DependentFamilyDescentNaturality
+public import Mettapedia.TypeTheory.JointObservationDependentDescent
 
 /-!
 # Operation-stable descent of admitted policy families
@@ -16,6 +18,8 @@ on any supplied executable readout. No representative is selected by these
 constructions. The comparison with joint observations reuses the existing
 heterogeneous observation-family interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

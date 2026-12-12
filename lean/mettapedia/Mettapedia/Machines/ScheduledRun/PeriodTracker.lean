@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScheduledRun.Finite
+module
+
+public import Mettapedia.Machines.ScheduledRun.Finite
 
 /-!
 # Prefix periods learned from actual successor counts
@@ -8,6 +10,8 @@ choice joins a positive count by LCM. A terminal/absent observation contributes
 no choice and leaves the period unchanged, matching `run_period` at count zero.
 Natural arithmetic here has no overflow-disabled sentinel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

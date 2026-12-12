@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.CarrierObjectLanguageDef
+module
+
+public import Mettapedia.OSLF.Framework.CarrierObjectLanguageDef
 
 /-!
 # Certified lookup of generated carrier names
@@ -12,6 +14,9 @@ the request inventory.  For retained objects, the witness-bearing `slotOf`
 map recovers the unique inventory slot.  Indexed names are stable under
 append-only request growth because the inventory itself grows by prefix.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -152,26 +157,26 @@ theorem indexed?_append_of_mem {source : ValidatedLanguageDef}
 
 namespace Canary
 
-private def carrierA : TypeDecl :=
+def carrierA : TypeDecl :=
   TypeDecl.plain "carrier-object-name-lookup:A"
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "carrier-object-name-lookup"
     types := [carrierA]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, LanguageDef.typeNames, carrierA, TypeDecl.plain]
 
-private def source : ValidatedLanguageDef :=
+def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
-private def baseA : TypeExpr := .base carrierA.name
+def baseA : TypeExpr := .base carrierA.name
 
-private def request : CarrierObjectClosure.Request source where
+def request : CarrierObjectClosure.Request source where
   roots := [baseA]
   grounded := by
     intro object objectMembership

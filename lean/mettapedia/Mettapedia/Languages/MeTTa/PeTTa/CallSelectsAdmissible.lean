@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternReadByCells
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternReadByCells
 
 /-!
 # A call selects exactly the admissible equations, on values with no unknowns
@@ -27,6 +29,9 @@ constructor against an unknown as data (`an_unknown_value_is_read_otherwise`).
 Controls: the equation `(= (first-of (cons $h $t)) $h)` is selected by the list `(p q)`
 and not by the symbol `foo`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

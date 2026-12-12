@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsSyntax
-import Mettapedia.GSLT.LanguageDef.DependentSignatures
-import Mettapedia.GSLT.LanguageDef.RelativeBindingTelescope
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
-import Mettapedia.GSLT.LanguageDef.Extension
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsSyntax
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures
+public import Mettapedia.GSLT.LanguageDef.RelativeBindingTelescope
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+public import Mettapedia.GSLT.LanguageDef.Extension
 
 /-! # Optional authored operations with dependent binding arguments
 
@@ -17,6 +19,8 @@ Documents elaborate over an existing group of families. Reading the
 scopes of declarations and checking formation of their sorts are
 separate stages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

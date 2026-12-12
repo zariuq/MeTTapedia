@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointReturn
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointReturn
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
 
 /-!
 # Exact clause-selection seeds also earn the region checkpoint invariant
@@ -9,6 +11,9 @@ protection pass over the generated frontier. This entry uses that existing
 seed, keeping its reserved fields exact. It does not identify the seed with
 the separately protected body-entry adapter or assume whole-call placement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

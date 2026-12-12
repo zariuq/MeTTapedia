@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.HerbrandBridge
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
-import Mettapedia.OSLF.Framework.NativeBasis
+module
+
+public import Mettapedia.OSLF.Framework.HerbrandBridge
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+public import Mettapedia.OSLF.Framework.NativeBasis
 
 /-!
 # Finite models as certificates: tree automata with binders
@@ -34,6 +36,9 @@ substitutions do: a value matched in a closed state only reads the binders above
   reach the goals through scoped states. The check is a computation on finite lists, so the kernel
   decides it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

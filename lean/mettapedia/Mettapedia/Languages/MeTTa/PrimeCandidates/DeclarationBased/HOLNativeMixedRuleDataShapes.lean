@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataCompleteness
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataCompleteness
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Reconstructing native source shapes from actual rule matches
@@ -8,6 +10,9 @@ Canonical term encoding is injective. Consequently a successful match of an
 authored computation root reconstructs its native source shape, including
 the equalities of repeated carrier and endpoint parameters.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

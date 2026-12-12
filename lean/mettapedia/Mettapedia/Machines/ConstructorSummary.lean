@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ConstructorContext
-import Mettapedia.Machines.Cursor.TailSummary
-import Mettapedia.Machines.Cursor.Fold
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ConstructorContext
+public import Mettapedia.Machines.Cursor.TailSummary
+public import Mettapedia.Machines.Cursor.Fold
+public import Mathlib.Tactic
 
 /-!
 # Allocation-indexed atom summaries for constructor holes
@@ -17,6 +19,8 @@ filling the hole needs two aggregate merges, independent of sibling count.
 Bit families are parameters: finite native words instantiate them without
 fixing a language's set of properties in the abstract theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

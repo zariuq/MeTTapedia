@@ -1,6 +1,15 @@
-import Mettapedia.Languages.Metamath.GroundedSemantics
-import Std.Data.HashMap.Lemmas
-import Std.Data.HashSet.Lemmas
+module
+
+public import Mettapedia.Languages.Metamath.GroundedSemantics
+public import Std.Data.HashMap.Lemmas
+public import Std.Data.HashSet.Lemmas
+import all Batteries.Data.ByteSlice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Slice
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Basic
+
+@[expose] public section
 
 /-!
 # Metamath Fixture-Driven Parity Checks
@@ -24,7 +33,7 @@ def brokenConstBytes : ByteArray := "$c wff ".toUTF8
 
 attribute [local cbv_opaque] Std.HashMap.insert Std.HashSet.insert
   Std.HashMap.toList Std.HashSet.toList
-attribute [local cbv_eval] Metamath.Verify.ParserState.feed.eq_def
+attribute [local cbv_eval] Metamath.Verify.ParserState.feed.eq_def ByteSlice.toString.eq_def
 attribute [local cbv_eval] Std.HashSet.forIn_eq_forIn_toList
 attribute [local cbv_eval] Std.HashMap.toList_emptyWithCapacity
   Std.HashSet.toList_emptyWithCapacity
@@ -79,10 +88,10 @@ theorem minimalAxiomBytes_parsedDB_eq :
 
 /- Positive fixtures: accepted, no parse/proof error code. -/
 theorem emptyBytes_errorFree :
-    (checkBytesDB emptyBytes).error = false := by decide +kernel
+    (checkBytesDB emptyBytes).error = false := by cbv
 example : acceptsBytes emptyBytes := by
-  exact (acceptsBytes_iff_noError emptyBytes).2 (by decide +kernel)
-example : parseErrorCode? emptyBytes = none := by decide +kernel
+  exact (acceptsBytes_iff_noError emptyBytes).2 (by cbv)
+example : parseErrorCode? emptyBytes = none := by cbv
 
 theorem minimalAxiomBytes_errorFree :
     (checkBytesDB minimalAxiomBytes).error = false := by
@@ -96,13 +105,13 @@ example : parseErrorCode? minimalAxiomBytes = none := by
   rfl
 
 /- Negative fixtures: rejected with concrete parser diagnostics. -/
-example : (checkBytesDB brokenIncludeBytes).error = true := by decide +kernel
+example : (checkBytesDB brokenIncludeBytes).error = true := by cbv
 example : rejectsBytes brokenIncludeBytes := by
-  exact (rejectsBytes_iff_error brokenIncludeBytes).2 (by decide +kernel)
+  exact (rejectsBytes_iff_error brokenIncludeBytes).2 (by cbv)
 example :
     parseErrorCode? brokenIncludeBytes =
       some Metamath.Verify.ParseErrorCode.notACommand := by
-  decide +kernel
+  cbv
 
 theorem brokenConstBytes_error :
     (checkBytesDB brokenConstBytes).error = true := by cbv

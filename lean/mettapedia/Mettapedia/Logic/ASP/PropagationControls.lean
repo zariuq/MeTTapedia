@@ -1,6 +1,15 @@
-import Mettapedia.Logic.ASP.Watches
-import Mettapedia.Logic.ASP.SourcePointers
-import Mettapedia.Logic.ASP.SolverControls
+module
+
+public import Mettapedia.Logic.ASP.Watches
+public meta import Mettapedia.Logic.ASP.Watches
+public import Mettapedia.Logic.ASP.SourcePointers
+public meta import Mettapedia.Logic.ASP.SourcePointers
+public import Mettapedia.Logic.ASP.SolverControls
+public meta import Mettapedia.Logic.ASP.SolverControls
+public import Mettapedia.Logic.ASP.Nogoods
+public meta import Mettapedia.Logic.ASP.Nogoods
+public import Mettapedia.Logic.ASP.CheckerControls
+public meta import Mettapedia.Logic.ASP.CheckerControls
 
 /-!
 # Controls for executable propagation
@@ -37,6 +46,9 @@ operations running.
   marked; once `not r` is false, that is once `T r` is assigned, `{p, q}` is marked,
   both from scratch and from the earlier sources, of which `r` is kept.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BeliefFunctions.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteCredal
+module
+
+public import Mettapedia.ProbabilityTheory.BeliefFunctions.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteCredal
 
 /-!
 # Finite belief functions as credal sets
@@ -9,6 +11,8 @@ its focal set and its total is the assigned mass. Summing columns gives a
 precise distribution. The same allocation interpretation gives sharp belief
 and plausibility bounds and transports along deterministic outcome maps.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BeliefFunctions
 
@@ -251,7 +255,7 @@ theorem distribution_pushforward (a : Allocation m) (f : X → Y) :
   rw [sum_pushforward]
   exact Finset.sum_comm
 
-private noncomputable def representative (f : X → Y) (A : Finset X) (y : Y) : Option X :=
+noncomputable def representative (f : X → Y) (A : Finset X) (y : Y) : Option X :=
   if covered : y ∈ A.image f then some (Finset.mem_image.mp covered).choose else none
 
 omit [Fintype X] [DecidableEq X] [Fintype Y] in
@@ -264,7 +268,7 @@ private theorem representative_spec {f : X → Y} {A : Finset X} {y : Y} {x : X}
     exact (Finset.mem_image.mp covered).choose_spec
   · contradiction
 
-private noncomputable def liftRow (f : X → Y) (A : Finset X) (w : Y → ℝ) (x : X) : ℝ :=
+noncomputable def liftRow (f : X → Y) (A : Finset X) (w : Y → ℝ) (x : X) : ℝ :=
   ∑ y, if representative f A y = some x then w y else 0
 
 private theorem liftRow_pushforward (f : X → Y) (A : Finset X) (w : Y → ℝ)

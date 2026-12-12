@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.WrittenHeadMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.WrittenHeadMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
 
 /-!
 # Transport of complete annotated checking evidence
@@ -9,6 +11,8 @@ expected-type annotation, its formation level and the checked term. This is
 transport of accepted evidence; it makes no assertion that two finite-budget
 checking runs make the same operational decision.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

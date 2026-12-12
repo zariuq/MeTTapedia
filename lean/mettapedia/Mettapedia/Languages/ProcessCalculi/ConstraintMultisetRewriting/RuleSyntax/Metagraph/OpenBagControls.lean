@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagReadback
 
 /-! # Open-bag state identity: separating examples
 A path is independent of root order. Local port profiles cannot tell a
 four-cycle from two two-cycles; a single global name witness can.
 Normalized bags are not keys for arbitrary outstanding equations. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagControls
 open Mettapedia.Logic.LP UnificationRenaming NameAlignment OpenBagVariants OpenBagProfiles OpenBagKey
 abbrev S : LPSignature := ⟨Nat,Nat,Empty,Empty.elim,Unit,fun _ => 2⟩

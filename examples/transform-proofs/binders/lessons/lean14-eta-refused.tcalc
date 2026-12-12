@@ -1,0 +1,4 @@
+; Not eta: the body applies another function. This claim is refused.
+(given f function)
+(given g function)
+(prove not-eta (= f (fn x (g x))) eta)

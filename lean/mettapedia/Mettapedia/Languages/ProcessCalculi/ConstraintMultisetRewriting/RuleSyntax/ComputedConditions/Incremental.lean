@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Logic.LP.TermEquality
 
 /-! # Reusing a checked tcalc successor enumeration
 
 The selection read returns the ordered identifiers of all rules whose initial
 pattern matches. Separate reads obtain their bodies and the answers to reached
 relation calls. Empty answers and repeated identifiers remain observable. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Incremental
 
@@ -21,11 +26,11 @@ inductive Key where
   | relation (name : Nat) (args : List Expr)
   deriving DecidableEq
 
-private instance conditionDecidableEq : DecidableEq (Condition Nat Tm)
+instance conditionDecidableEq : DecidableEq (Condition Nat Tm)
   | ⟨v, name, args⟩, ⟨v', name', args'⟩ =>
     decidable_of_iff (v = v' ∧ name = name' ∧ args = args') (by simp only [Condition.mk.injEq])
 
-private instance schemaDecidableEq : DecidableEq Schema
+instance schemaDecidableEq : DecidableEq Schema
   | ⟨left, cs, right⟩, ⟨left', cs', right'⟩ =>
     decidable_of_iff (left = left' ∧ cs = cs' ∧ right = right') (by simp only [Executable.Schema.mk.injEq])
 
@@ -49,7 +54,7 @@ def World.read (w : World) : Key → Reply
 
 abbrev Query := Mettapedia.Machines.ReadOnlyQuery.Program Key Reply (List Expr)
 
-private def collect {α : Type} (f : α → Query) : List α → Query
+def collect {α : Type} (f : α → Query) : List α → Query
   | [] => .pure []
   | x :: xs => bind (f x) (fun head => bind (collect f xs) (fun tail => .pure (head ++ tail)))
 

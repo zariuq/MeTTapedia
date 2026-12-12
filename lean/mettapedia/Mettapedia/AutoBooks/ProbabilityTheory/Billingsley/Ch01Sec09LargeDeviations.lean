@@ -3,14 +3,23 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.Independence.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.Probability.Moments.IntegrableExpMul
-import Mathlib.Probability.Moments.SubGaussian
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.Probability.Moments.IntegrableExpMul
+public import Mathlib.Probability.Moments.SubGaussian
 
 /-!
 # Billingsley Chapter 1, Section 9: Large Deviations
@@ -29,6 +38,8 @@ and Measure" (3rd Edition), with Hoeffding's inequality.
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 9][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -177,7 +188,7 @@ theorem hoeffding_inequality {X : ℕ → Ω → ℝ} (n : ℕ)
     have : ∑ i ∈ Finset.range n, Y i ω
         = (∑ i ∈ Finset.range n, X i ω) - ∑ i ∈ Finset.range n, ∫ ω', X i ω' ∂μ := by
       simp [Y, Finset.sum_sub_distrib]
-    simp [Set.mem_setOf_eq, this, ge_iff_le]
+    simp [this, ge_iff_le]
   rw [h_set_eq]
   have hMain := ProbabilityTheory.HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun
     (X := Y) h_indep_Y (s := Finset.range n) (fun i _ => h_subG i) ht

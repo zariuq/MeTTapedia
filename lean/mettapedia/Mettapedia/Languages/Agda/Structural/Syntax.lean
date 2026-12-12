@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingClone
-import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingClone
+public import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
 
 /-!
 # Structural syntax with Agda elimination spines
@@ -19,6 +21,8 @@ Source: Agda v2.8.0.2, `Agda.Syntax.Internal`, definitions `Term`, `Abs`,
 Argument modalities, metavariable solving, and cubical eliminations are not
 part of the present relevant-argument fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

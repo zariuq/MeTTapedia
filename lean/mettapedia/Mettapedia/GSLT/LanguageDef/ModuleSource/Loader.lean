@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader.Resolution
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader.Resolution
+public meta import Lean
 
 /-! # Loading .module import graphs
 
@@ -11,33 +17,18 @@ A module term retains its written imports. When distinct parents use
 the same spelling for different files, the library supplies linked copies
 of dependencies with distinct keys for just those edges.
 -/
+public section
+
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 open Lean Elab Command
 open Commands
 
-private def metadata? (p : System.FilePath) : IO (Option IO.FS.Metadata) := do
-  try return some (← p.metadata)
-  catch
-    | .noFileOrDirectory .. => return none
-    | e => throw e
+/-- Resolve an authored import path independently of command elaboration. -/
+@[expose] def importPath (parent : System.FilePath) (file : String)
+    (roots : List System.FilePath) : IO System.FilePath :=
+  Resolution.importPath parent file roots
 
-/-- Distinct search roots may resolve to the same canonical file. Missing
-imports go through the ordinary filesystem read with their sibling path. -/
-def importPath (parent : System.FilePath) (file : String) (roots : List System.FilePath) : IO System.FilePath := do
-  let localPath := parent / file
-  if roots.isEmpty || (System.FilePath.mk file).isAbsolute then return localPath
-  if (← metadata? localPath).isSome then return localPath
-  let mut candidates : Array System.FilePath := #[]
-  for r in roots do
-    let candidate := r / file
-    if let some m ← metadata? candidate then
-      if m.type == .file then
-        let actual ← IO.FS.realPath candidate
-        unless candidates.contains actual do candidates := candidates.push actual
-  match candidates.toList with
-  | [] => return localPath
-  | [actual] => return actual
-  | paths => throw (IO.userError s!"ambiguous module import \"{file}\" from {parent}: {", ".intercalate (paths.map (·.toString))}")
+public meta section
 
 private structure Edge where
   file : String
@@ -121,7 +112,7 @@ private partial def load (path : System.FilePath) (roots : List System.FilePath)
   for declaration in imports do
     let `(moduleImport| import $file:str as $qualifier:ident) := declaration
       | throwError "invalid module import in {key}"
-    let child ← importPath (resolved.parent.getD ".") file.getString roots
+    let child ← Resolution.importPath (resolved.parent.getD ".") file.getString roots
     let (dep,next) ← load child roots ((key,name.getId) :: active) current
     current := next
     edges := edges.push ⟨file.getString,qualifier.getId.toString,dep⟩
@@ -133,7 +124,11 @@ private partial def load (path : System.FilePath) (roots : List System.FilePath)
 def loadTree (path : System.FilePath) (roots : List System.FilePath := []) : CommandElabM Name :=
   Prod.fst <$> load path roots [] []
 
+end
+
 syntax (name := moduleTreeCommand) "#module_tree " str " as " ident (" using " "[" str,* "]")? : command
+
+public meta section
 
 @[command_elab moduleTreeCommand] def elabModuleTree : CommandElab := fun stx => do
   let `(command| #module_tree $file:str as $exportId:ident $[using [$roots:str,*]]?) := stx | throwUnsupportedSyntax
@@ -147,4 +142,7 @@ syntax (name := moduleTreeCommand) "#module_tree " str " as " ident (" using " "
     let value := mkIdent (currentNamespace ++ name ++ field)
     elabCommand (← `(def $target := $value))
 
+end
+
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+end

@@ -1,5 +1,42 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.List.Sort
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+@[expose] public section
 
 /-!
 # The substitution interpretation is not an equation
@@ -66,7 +103,7 @@ def syntacticContractum : Pattern :=
   .collection .hashBag [.apply "PDrop" [.apply "NQuote" [.apply "PZero" []]]] none
 
 /-- The contractum under the declared reflective substitution: the payload. -/
-def declaredContractum : Pattern := .collection .hashBag [.apply "PZero" []] none
+@[expose] def declaredContractum : Pattern := .collection .hashBag [.apply "PZero" []] none
 
 theorem dropReceiverSource_closed :
     RhoClosedTermWellSorted rhoProc dropReceiverSource :=
@@ -90,7 +127,7 @@ private theorem rhoCalc_rewrites :
     rhoCalc.rewrites = [rhoCommRewrite, rhoParCongRewrite] := rfl
 
 /-- The one binding produced for `Comm` on the source by both interpretations. -/
-def commBindings : Bindings :=
+@[expose] def commBindings : Bindings :=
   [("q", .apply "PZero" []), ("rest", .collection .hashBag [] none),
    ("p", .apply "PDrop" [.bvar 0]), ("n", .apply "NQuote" [.apply "PZero" []])]
 
@@ -438,7 +475,7 @@ theorem redundant_channel_is_closed_process :
   ⟨.output (.quote (.drop (.quote .unit))) .unit, by decide⟩
 
 theorem every_raw_single_substitution_changes_this_process (index : Nat) (replacement : Pattern) :
-    semanticSubstProc index replacement redundantChannel = normalizedChannel := rfl
+    semanticSubstProc index replacement redundantChannel = normalizedChannel := by rfl
 
 theorem raw_single_substitutions_have_no_identity :
     ¬ ∃ index replacement, ∀ process,
@@ -463,7 +500,7 @@ theorem name_equation_has_two_well_sorted_names :
   ⟨.quote (.drop (.bvar rfl)), .bvar rfl, .quote_drop _⟩
 
 theorem name_substitution_respects_this_name_equation :
-    semanticSubstName 0 (quote zero) quotedBoundDrop = semanticSubstName 0 (quote zero) (.bvar 0) := rfl
+    semanticSubstName 0 (quote zero) quotedBoundDrop = semanticSubstName 0 (quote zero) (.bvar 0) := by rfl
 
 /-- Applying the process operation to a name is not a sort-independent action. -/
 theorem process_substitution_does_not_preserve_this_name_equation :

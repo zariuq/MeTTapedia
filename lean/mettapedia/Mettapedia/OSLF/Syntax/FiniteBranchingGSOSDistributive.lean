@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCofree
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSOperational
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSCofree
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSOperational
 
 /-!
 # Finite branching GSOS over the constructed cofree comonad
@@ -11,6 +13,8 @@ independently proved lifting/cofree theorem. Complete successor and root
 readouts tie that categorical law to its actual operational coiteration;
 the original operational behavior is recovered exactly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

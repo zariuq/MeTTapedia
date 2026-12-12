@@ -1,5 +1,43 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+
+public meta import Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+import all Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinarySchemaTyping
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinarySchemaTyping
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+@[expose] public section
 
 /-! # Forward Transform clauses for the administrative control instructions
 
@@ -19,10 +57,10 @@ open LanguageDef.SortedRewriting (restNames)
 open SourceInventory
 open Mettapedia.GSLT.Compilation.Uniform
 open Uniform.StepPremises (captureCompatible kindedRests)
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
-open private ordinary_syntax from Mettapedia.GSLT.Compilation.EvaluationOrdinaryAdmission
-open private canonical_ordinary from Mettapedia.GSLT.Compilation.EvaluationOrdinarySchemaTyping
-open private unary_control_read from Mettapedia.GSLT.Compilation.EvaluationMixedBindingReader
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_syntax)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (canonical_ordinary)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (unary_control_read)
 
 private theorem rests_empty {p : Pattern} (closed : restNames p = []) : kindedRests p = [] := by
   apply List.eq_nil_iff_forall_not_mem.mpr
@@ -34,7 +72,8 @@ theorem first_order_direction {r : RewriteRule} (plain : r.bindings = none) (emp
   have cap := leftByCapture_of_binderFree plain left.binderFree
   have L := rests_empty (ordinary_syntax r.left left).2.1
   have R := rests_empty (ordinary_syntax r.left right).2.1
-  refine .capture (by simp [captureCompatible,DirectLeftMatching.admits,plain,readsByCapture,cap]) empty
+  refine .capture (by simp [captureCompatible,DirectLeftMatching.admits,plain,readsByCapture,cap,
+    keepsCaptures_of_premiseFree empty left.binderFree]) empty
     (canonical_ordinary right) R ?_
   intro pair bag
   exact (List.not_mem_nil ((List.append_eq_nil_iff.mp L).2 ▸ bag)).elim
@@ -43,7 +82,8 @@ theorem unary_direction {x k : String} (different : x ≠ k) (label source targe
     DirectionalRow (ValueDeclaration.row label source target head x k cod kont) := by
   apply DirectionalRow.capture
   · simp [captureCompatible,DirectLeftMatching.admits,readsByCapture,leftByCapture,leftCapture,ValueDeclaration.row,
-      ValueDeclaration.side,controlRule,spineOccurrences,spineOccurrencesList,captureDepth,captureDepthList,different]
+      ValueDeclaration.side,controlRule,spineOccurrences,spineOccurrencesList,captureDepth,captureDepthList,different,
+      keepsCaptures,captureSites,captureSitesOf]
   · rfl
   · rfl
   · rfl
@@ -93,3 +133,5 @@ theorem halt_direction (n : Layout) (ty : String) : DirectionalRow (haltRule n t
 
 #print axioms control_direction
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
+
+end

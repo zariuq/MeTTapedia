@@ -1,5 +1,7 @@
-import Mettapedia.Machines.IncrementalConformance.CallableMatchingBoundary
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Machines.IncrementalConformance.CallableMatchingBoundary
+public import Std.Data.String.ToNat
 
 /-!
 # Nominal callable values at an owned foreign-term boundary
@@ -22,6 +24,9 @@ General partial/2 values with ordinary named bases and direct foreign invocation
 require separate dispatch contracts. Empty partial compounds are retained as
 foreign data rather than identified with the canonical bare-name image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

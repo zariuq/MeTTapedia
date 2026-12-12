@@ -1,7 +1,9 @@
-import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Topology.Order.MonotoneConvergence
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+module
+
+public import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Topology.Order.MonotoneConvergence
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Probabilistic machines that call an oracle
@@ -36,6 +38,8 @@ a threshold; here the state stands for the machine started on its input.
   opposite, every reflective oracle answers that query with probability one
   half (Example 3 of Leike, Taylor and Fallenstein).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

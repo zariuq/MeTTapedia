@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedMeaning
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedMeaning
 
 /-!
 # Views of a native root vector
@@ -9,6 +11,9 @@ vector. Neither viewing a span nor selecting a pattern
 copies roots, and the view still distinguishes positions
 with equal handles. Empty spans need no dummy word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

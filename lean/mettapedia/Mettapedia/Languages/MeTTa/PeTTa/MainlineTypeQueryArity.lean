@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryFrames
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryFrames
 
 /-! The arity obligation in the function-type clause is independent of
 unification or the result demand. A free scheme can be tried at many
 lengths; exactly one length ever reaches the child checks. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

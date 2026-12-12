@@ -1,6 +1,10 @@
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Machines.ResumableRegion
 
 /-! Finality and completion transfer through exact retained slices. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

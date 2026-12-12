@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
+module
+
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
 
 /-!
 # Excluded middle is not a theorem of the axiom-free OpenTheory kernel
@@ -27,6 +29,9 @@ the one-atom signature of the excluded-middle canary contradicts
 untagged theorem of the primitive closure has the sequent `⊢ ∀ p. p ∨ ¬ p`
 (`excludedMiddle_not_derivable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

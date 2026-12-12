@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginErasure
 
 /-!
 # Occurrence markings of the concrete unary runtime source
@@ -11,6 +13,9 @@ receiver keeps the same original index. Input continuations remain suspended.
 The marking fits the actual source syntax and its guarded replicated bodies
 satisfy the common structural-erasure condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

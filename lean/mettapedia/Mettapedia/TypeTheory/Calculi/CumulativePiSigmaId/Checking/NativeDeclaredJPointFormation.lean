@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointConversion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayTransport
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointConversion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayTransport
+import all Init.Prelude
 
 /-!
 # Forming dependent J arguments from one checked replacement point
@@ -15,6 +18,9 @@ The source formation proposals are fixed finite trees independently accepted
 by the native checker. The replacement point's certificate and conversion
 receipt remain explicit inputs; no certificate is recovered from erased syntax.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -66,11 +72,11 @@ theorem ax_images_check (point : Tower.Tm 4) (pointCode : Code 4)
         (.var 3) (sortTm Intrinsic.elementLevel) (.var : Code 4) = true
     decide +kernel
 
-private def motiveProposal : Tower.Tm 2 × Code 2 :=
+def motiveProposal : Tower.Tm 2 × Code 2 :=
   (CertificateProposal.term 64 Intrinsic.contextAX Intrinsic.identityMotiveType).get
     (by decide +kernel)
 
-private def motiveLevel? : Option Tower.Head :=
+def motiveLevel? : Option Tower.Head :=
   match motiveProposal.1 with
   | .head level => some level
   | _ => none
@@ -171,11 +177,11 @@ theorem axp_images_check (point : Tower.Tm 4) (pointCode : Code 4)
         (.var 3) (sortTm Intrinsic.elementLevel) (.var : Code 4) = true
     decide +kernel
 
-private def methodProposal : Tower.Tm 3 × Code 3 :=
+def methodProposal : Tower.Tm 3 × Code 3 :=
   (CertificateProposal.term 64 Intrinsic.contextAXP Intrinsic.identityReflCaseType).get
     (by decide +kernel)
 
-private def methodLevel? : Option Tower.Head :=
+def methodLevel? : Option Tower.Head :=
   match methodProposal.1 with
   | .head level => some level
   | _ => none

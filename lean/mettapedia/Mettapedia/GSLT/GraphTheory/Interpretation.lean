@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.Basic
+module
+
+public import Mettapedia.GSLT.GraphTheory.Basic
 
 /-!
 # Graph interpretation, environment action, and beta computation
@@ -7,6 +9,8 @@ The interpreter uses the powerset of the existing web. These laws connect its
 environment action to the existing de Bruijn operations; no alternative term
 syntax or semantic equality oracle is introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

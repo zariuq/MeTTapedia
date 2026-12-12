@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.CostedOperational
-import Mathlib.Algebra.Order.Monoid.Unbundled.TypeTags
+module
+
+public import Mettapedia.GSLT.Core.CostedOperational
+public import Mathlib.Algebra.Order.Monoid.Unbundled.TypeTags
 
 /-!
 # Cost-bounded reachability over `spendLift`
@@ -33,6 +35,8 @@ Three negative controls fix the boundaries:
   a run can end within budget after passing through a state that was not,
   so signed potential cannot serve as a budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

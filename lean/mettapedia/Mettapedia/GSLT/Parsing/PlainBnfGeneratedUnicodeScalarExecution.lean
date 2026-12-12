@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
-import Mettapedia.GSLT.Parsing.PlainBnfLexicalScalarSemantics
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfLexicalScalarSemantics
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
 
 /-!
 # Execution of the generated Unicode scalar diagnostics
@@ -12,6 +16,9 @@ the independently defined Unicode scalar predicate on canonical mathematical
 Integer inputs. Origin values remain opaque data. This is neither a new
 evaluator nor a claim about arbitrary ambient redefinitions or native C.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedUnicodeScalarExecution
 
@@ -51,7 +58,7 @@ theorem provider_rows (negative : Bool) :
 theorem provider_occurrences :
     (providerRow false).1 = 831 ∧ (providerRow true).1 = 833 := by constructor <;> rfl
 
-private theorem provider_is_equation (negative : Bool) :
+theorem provider_is_equation (negative : Bool) :
     (equation? (providerRow negative).2).isSome = true := by cases negative <;> rfl
 
 def providerHead (negative : Bool) : SExpr :=
@@ -136,7 +143,7 @@ private theorem query_closed (negative : Bool) (scalar : Int) :
     simp [GeneratedPeTTaTemplateInstantiation.instantiate_atom, relation_variable]
   simp [queryTemplate, query, name, provider_scalar]
 
-private def branch (negative selected : Bool) : SExpr :=
+def branch (negative selected : Bool) : SExpr :=
   if selected == negative then .list [.atom "empty"]
   else .list [.atom "quote", queryTemplate negative]
 
@@ -197,7 +204,7 @@ theorem worker_occurrences :
     (rows false).map Prod.fst = [952, 957] ∧ (rows true).map Prod.fst = [2348, 2353] := by
   constructor <;> rfl
 
-private theorem row_is_equation (typed : Bool) (i : Fin 2) :
+theorem row_is_equation (typed : Bool) (i : Fin 2) :
     (equation? (row typed i).2).isSome = true := by cases typed <;> fin_cases i <;> rfl
 
 def head (typed : Bool) (i : Fin 2) : SExpr :=

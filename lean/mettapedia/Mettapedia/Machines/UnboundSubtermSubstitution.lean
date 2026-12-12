@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Substitution can retain a subterm with unbound support
@@ -13,6 +15,8 @@ same materialized identities. Custom rewrite hooks and contextual renaming
 are outside the native shortcut. This model does not verify C metadata,
 ownership, concurrent mutation, or implementation cost.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Machines.UnboundSubtermSubstitution
 

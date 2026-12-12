@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Encoding
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullLaws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Encoding
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullLaws
 
 /-!
 # The located form of a typed ambient process is typed
@@ -14,6 +16,9 @@ renamed to bound names, a typed ambient process is a typed located process (`enc
 - Luca Cardelli and Andrew D. Gordon, "Types for Mobile Ambients", *POPL 1999*, pp. 79–92
   (sorted typing for ambient names, capabilities, and processes).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -234,9 +239,9 @@ theorem lcap_typed {free : FreeTypeContext} {bound : List TypeExpr} {here capabi
 /-- A located input, of a name or of a capability. -/
 theorem linput_typed {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {sort : String}
     (listed : (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")]) {here body : Pattern}
-    (hereTyped : HasType locatedCalc free bound here nameType)
+    {binder : Option String} (hereTyped : HasType locatedCalc free bound here nameType)
     (bodyTyped : HasType locatedCalc free (.base sort :: bound) body procType) :
-    HasType locatedCalc free bound (.apply label [here, .lambda none body]) procType := by
+    HasType locatedCalc free bound (.apply label [here, .lambda binder body]) procType := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
   rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact .constructor (rule := locatedCalc.terms[15]) (List.getElem_mem (by decide)) (notBare_of_no_coll (by decide))
@@ -411,7 +416,8 @@ theorem encode_typed_sorted {free : FreeTypeContext} (names : NameContext free) 
           · cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+                obtain ⟨label, body, rfl⟩ :=
+                  (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
@@ -483,7 +489,8 @@ theorem encode_typed_sorted {free : FreeTypeContext} (names : NameContext free) 
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+                obtain ⟨label, body, rfl⟩ :=
+                  (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>

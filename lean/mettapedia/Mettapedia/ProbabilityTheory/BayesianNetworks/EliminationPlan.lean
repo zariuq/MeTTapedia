@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable
 
 /-!
 # Scope-based compilation of variable elimination
@@ -8,6 +10,8 @@ Any later assignment of tables to those same factor slots evaluates to the
 existing exact bucket eliminator. This is the reference for retaining
 intermediate tables across evidence updates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

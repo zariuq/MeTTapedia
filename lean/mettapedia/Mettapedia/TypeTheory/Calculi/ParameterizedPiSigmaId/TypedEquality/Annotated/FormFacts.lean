@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Inversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Inversion
 
 /-!
 # The weak-head forms of annotated types
@@ -23,6 +25,8 @@ From the facts:
   (`CTypeEq.neutral_form`), and a neutral type is equal to no type former and to no type
   constant of an inductive type (`CTypeEq.neutral_ne_former`, `CTypeEq.neutral_ne_inductive`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

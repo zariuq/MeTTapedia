@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
-import Mettapedia.ProbabilityTheory.BayesianInference.Variational
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
+public import Mettapedia.ProbabilityTheory.BayesianInference.Variational
 
 /-!
 # The observation contract in adaptive planning
@@ -9,6 +11,8 @@ Their reported observations are reversed. The same contingent policy
 therefore receives reward one in the statistical model and zero in the world.
 Exact conditioning within the model cannot repair this predictive error.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveControls
 

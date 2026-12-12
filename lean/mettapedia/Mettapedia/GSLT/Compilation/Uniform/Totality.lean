@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
 
 /-!
 # The compiler is total on the well-formed presentations it reads
@@ -8,7 +10,8 @@ of it:
 
 * **a rule** (`RuleWellFormed`): matching sorts its instances on closed object terms
   (`SortedRewriting.MatchSorted`, over the binder contexts with no collection-typed binder). Its sides and premises are
-  typed, its instance variables are bound by its left side or a premise (a variable only quantified bodies bind is
+  typed, each premise under binders as many as the depth at which it steps, its instance variables are bound by its
+  left side or a premise (a variable only quantified bodies bind is
   bound inside its body, once per element, and is no instance variable), its step premises read only what is bound
   before them, and its right rests splice;
 * **an equation** (`EquationWellFormed`): read by the ordinary matcher (`readsRaw`), each orientation that binds its
@@ -24,9 +27,10 @@ A presentation is **compilable** (`Compilable`) when the compiler reads the shap
 * **a rule** (`RuleCompilable`): its premises' patterns carry no binder display names, as those of every canonical
   presentation do (`premiseCanonical_eraseBinderMetadata`); its freshness tests read only rests that matching bound to
   collections of their kinds (`freshFlows`): a test is not matched again, and a rest bound otherwise is read by its
-  name, not by its value; and both sides agree with the capture convention (`StepPremises.captureCompatible`), the reading of its
-  compiled triple. A rule whose binding declaration is not the capture convention is refused
-  (`DemandRules.ruleClause`);
+  name, not by its value; and under a binding declaration, both sides agree with the capture convention
+  (`StepPremises.captureCompatible`), the reading of its compiled triple, while a rule without one agrees with it by
+  its typing (`captureCompatible_of_ruleTyping`). A rule whose binding declaration is not the capture convention is
+  refused (`DemandRules.ruleClause`);
 * **an equation** (`EquationCompilable`): an orientation of it has clauses (`EquationRules.orientationEmitted`): it
   binds the variables of its instances and is typed at a sort its sides determine. An equation no orientation of which
   is typed and binds its variables has no sorted instance (`EquationSorts.bindsDeclared_of_sorted`), and the compiler
@@ -65,6 +69,9 @@ The reach asks besides that the presentation type its redexes at a set of sorts 
 * an equation has an orientation with clauses, so it is neither unsorted, untyped nor unbound, and only the
   orientations with clauses are read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -296,11 +303,11 @@ mutual
         have inner : ∀ pair ∈ bagRestsList elements, pair.1 ∉ rests := by simpa [bagRests] using apart
         by_cases inRests : rest ∈ rests
         · obtain ⟨found, is⟩ := buildRows_some (rests := rests) (avoid := avoid) (sites := sites) depth elements
-            (next + 1) (lifted ScopeClauses.liftListRelation (Instantiation.shiftOf sites rest depth) (labelCode rest)
+            (next + 1) (Instantiation.moved true sites rest depth (labelCode rest)
               (CollectionMatching.listUnknown avoid next)).1 inner
           exact ⟨_, by simp [buildRow, inRests, is]; rfl⟩
         · obtain ⟨found, is⟩ := buildRows_some (rests := rests) (avoid := avoid) (sites := sites) depth elements
-            (next + 2) (lifted ScopeClauses.liftListRelation (Instantiation.shiftOf sites rest depth)
+            (next + 2) (Instantiation.moved true sites rest depth
               (CollectionMatching.listUnknown avoid next) (CollectionMatching.listUnknown avoid (next + 1))).1 inner
           exact ⟨_, by simp [buildRow, inRests, is]; rfl⟩
     | .collection .hashBag elements none, depth, next, apart => by
@@ -310,7 +317,7 @@ mutual
     | .collection .hashBag elements (some rest), depth, next, apart => by
         have outside : rest ∉ rests := apart (rest, .hashBag) (by simp [bagRests])
         obtain ⟨found, is⟩ := buildRows_some (rests := rests) (avoid := avoid) (sites := sites) depth elements
-          (next + 2) (lifted ScopeClauses.liftListRelation (Instantiation.shiftOf sites rest depth)
+          (next + 2) (Instantiation.moved true sites rest depth
             (CollectionMatching.listUnknown avoid next) (CollectionMatching.listUnknown avoid (next + 1))).1
           (fun pair inside => apart pair (by simp [bagRests, inside]))
         exact ⟨_, by simp [buildRow, outside, is]; rfl⟩
@@ -321,7 +328,7 @@ mutual
     | .collection .hashSet elements (some rest), depth, next, apart => by
         have outside : rest ∉ rests := apart (rest, .hashSet) (by simp [bagRests])
         obtain ⟨found, is⟩ := buildRows_some (rests := rests) (avoid := avoid) (sites := sites) depth elements
-          (next + 2) (lifted ScopeClauses.liftListRelation (Instantiation.shiftOf sites rest depth)
+          (next + 2) (Instantiation.moved true sites rest depth
             (CollectionMatching.listUnknown avoid next) (CollectionMatching.listUnknown avoid (next + 1))).1
           (fun pair inside => apart pair (by simp [bagRests, inside]))
         exact ⟨_, by simp [buildRow, outside, is]; rfl⟩
@@ -360,6 +367,32 @@ theorem lifted_reversible {relation : ℕ}
     subst inside
     exact buildConverse_lifting lifting _ _ _
 
+theorem buildConverse_lowering {relation : ℕ}
+    (lowering : relation = ScopeClauses.lowerRelation ∨ relation = ScopeClauses.lowerListRelation) (a b output : Tm) :
+    ∃ converse, buildConverse? (.ask relation (appTerm a b) output) = some converse := by
+  rcases lowering with rfl | rfl
+  · exact ⟨_, by simp [buildConverse?, Instantiation.splitRow?_appTerm,
+      show ScopeClauses.lowerRelation ≠ ScopeClauses.liftRelation by decide,
+      show ScopeClauses.lowerRelation ≠ ScopeClauses.liftListRelation by decide]; rfl⟩
+  · exact ⟨_, by simp [buildConverse?, Instantiation.splitRow?_appTerm,
+      show ScopeClauses.lowerListRelation ≠ ScopeClauses.liftRelation by decide,
+      show ScopeClauses.lowerListRelation ≠ ScopeClauses.liftListRelation by decide,
+      show ScopeClauses.lowerListRelation ≠ ScopeClauses.lowerRelation by decide]; rfl⟩
+
+/-- A moved value's goal, a lift or a lowering, has a converse. -/
+theorem moved_reversible {list : Bool} {sites : Pattern} {name : String} {depth source fresh : ℕ} :
+    ∀ g ∈ (Instantiation.moved list sites name depth source fresh).2,
+      ∃ converse, buildConverse? g = some converse := by
+  rcases Instantiation.moveOf_relation list sites name depth with lifting | lowering
+  · exact lifted_reversible lifting _ _ _
+  · intro g inside
+    unfold Instantiation.moved lifted at inside
+    split at inside
+    · exact absurd inside List.not_mem_nil
+    · rw [List.mem_singleton] at inside
+      subst inside
+      exact buildConverse_lowering lowering _ _ _
+
 theorem unwrap_reversible (input output : Tm) :
     ∃ converse, buildConverse? (.ask CollectionMatching.unwrapRelation input output) = some converse :=
   ⟨_, by simp [buildConverse?, show CollectionMatching.unwrapRelation ≠ ScopeClauses.liftRelation by decide,
@@ -371,8 +404,8 @@ theorem instantiate_reversible (depthRow value body output : Tm) :
   ⟨_, Instantiation.buildConverse_instantiate depthRow value body output⟩
 
 mutual
-  /-- **Every goal of an instantiation has a converse**: lifting is read back by lowering, unwrapping by wrapping, and
-  instantiating by choosing the value and abstracting over it. -/
+  /-- **Every goal of an instantiation has a converse**: lifting is read back by lowering, lowering by lifting back,
+  unwrapping by wrapping, and instantiating by choosing the value and abstracting over it. -/
   theorem buildRow_reversible {rests avoid : List String} {sites : Pattern} :
       ∀ (p : Pattern) {depth next next' : ℕ} {t : Tm} {goals : List Goal},
         buildRow rests avoid sites depth next p = some (t, goals, next') →
@@ -380,7 +413,7 @@ mutual
     | .fvar name, depth, next, _, _, _, lowered => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨-, rfl, -⟩ := lowered
-        exact lifted_reversible (by split <;> simp) _ _ _
+        exact moved_reversible
     | .bvar _, _, _, _, _, _, lowered => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨-, rfl, -⟩ := lowered
@@ -418,7 +451,7 @@ mutual
           obtain ⟨⟨list, listGoals, last⟩, found, -, rfl, -⟩ := lowered
           intro g inside
           rcases List.mem_append.mp inside with inLift | inElements
-          · exact lifted_reversible (.inr rfl) _ _ _ g inLift
+          · exact moved_reversible g inLift
           · exact buildRows_reversible elements found g inElements
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, listGoals, last⟩, found, -, rfl, -⟩ := lowered
@@ -426,7 +459,7 @@ mutual
           rcases List.mem_cons.mp inside with rfl | inRest
           · exact unwrap_reversible _ _
           · rcases List.mem_append.mp inRest with inLift | inElements
-            · exact lifted_reversible (.inr rfl) _ _ _ g inLift
+            · exact moved_reversible g inLift
             · exact buildRows_reversible elements found g inElements
     | .collection .hashBag elements none, depth, next, _, _, _, lowered => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -441,7 +474,7 @@ mutual
           rcases List.mem_cons.mp inside with rfl | inRest
           · exact unwrap_reversible _ _
           · rcases List.mem_append.mp inRest with inLift | inElements
-            · exact lifted_reversible (.inr rfl) _ _ _ g inLift
+            · exact moved_reversible g inLift
             · exact buildRows_reversible elements found g inElements
         · cases lowered
     | .collection .hashSet elements none, depth, next, _, _, _, lowered => by
@@ -457,7 +490,7 @@ mutual
           rcases List.mem_cons.mp inside with rfl | inRest
           · exact unwrap_reversible _ _
           · rcases List.mem_append.mp inRest with inLift | inElements
-            · exact lifted_reversible (.inr rfl) _ _ _ g inLift
+            · exact moved_reversible g inLift
             · exact buildRows_reversible elements found g inElements
         · cases lowered
 
@@ -1211,6 +1244,14 @@ theorem triple_compiles {free : FreeTypeContext} {contexts : Set (List TypeExpr)
   exact ⟨⟨triple, tripleChecked_ok sorted.typed.canonical splices flows tripleIs⟩,
     ⟨converse, tripleChecked_ok sorted.typed.canonical splices flows converseIs⟩⟩
 
+/-- **A rule without a binding declaration, typed by the capture convention, is read by it**: its matched side, typed
+in a capture context, reads by capture (`CaptureDeclaredAgreement.leftByCapture_of_ruleTyping`). -/
+theorem captureCompatible_of_ruleTyping {rule : RewriteRule} {type : TypeExpr} (undeclared : rule.bindings = none)
+    (typed : RuleTyping language rule scope type) : StepPremises.captureCompatible rule = true := by
+  have reads := Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement.leftByCapture_of_ruleTyping typed
+    fun _ declared => by rw [undeclared] at declared; cases declared
+  simp [StepPremises.captureCompatible, DirectLeftMatching.admits, undeclared, reads]
+
 /-! ## Well-formed presentations -/
 
 /-- **A well-formed rule**, against relation signatures: matching sorts its instances on closed object terms
@@ -1242,12 +1283,13 @@ structure WellFormed (signatures : List LogicRelationDecl) (language : LanguageD
 /-! ## Compilable presentations -/
 
 /-- **A rule the compiler reads**: its premises' patterns carry no binder display names, its freshness tests read only
-rests matched before them, with their kinds. Its left occurrences must match directly, and its right side must use the capture
-reading (`StepPremises.captureCompatible`). -/
+rests matched before them, with their kinds. Under a binding declaration, its left occurrences must match directly and
+its right side must use the capture reading (`StepPremises.captureCompatible`); without one, its typing gives it both
+(`captureCompatible_of_ruleTyping`). -/
 structure RuleCompilable (rule : RewriteRule) : Prop where
   canonical : ∀ premise ∈ rule.premises, premiseCanonical premise = true
   freshTests : freshFlows rule.left.freeFvarNames (kindedRests rule.left) rule.premises = true
-  byCapture : StepPremises.captureCompatible rule = true
+  byCapture : rule.bindings.isSome = true → StepPremises.captureCompatible rule = true
 
 /-- **An equation the compiler reads**: an orientation of it has clauses (`EquationRules.orientationEmitted`), binding
 the variables of its instances and typed at a sort its sides determine. Read by the ordinary matcher, its premises'
@@ -1281,7 +1323,11 @@ theorem ruleClauses_ok : ∀ {rules : List RewriteRule}, (∀ rule ∈ rules, Ru
       obtain ⟨⟨c, here⟩, -⟩ := triple_compiles sorted read.canonical read.freshTests DemandRules.stepRelation rule.name
       obtain ⟨cs, later⟩ := ruleClauses_ok (fun other inside => wellFormed other (List.mem_cons_of_mem _ inside))
         fun other inside => compilable other (List.mem_cons_of_mem _ inside)
-      exact ⟨c :: cs, by simp [DemandRules.ruleClauses, DemandRules.ruleClause, here, later, read.byCapture]⟩
+      have byCapture : StepPremises.captureCompatible rule = true := by
+        cases declared : rule.bindings with
+        | none => exact captureCompatible_of_ruleTyping declared sorted.typed
+        | some _ => exact read.byCapture (by simp [declared])
+      exact ⟨c :: cs, by simp [DemandRules.ruleClauses, DemandRules.ruleClause, here, later, byCapture]⟩
 
 /-- **The triple of an orientation read under its declaration is lowered** whenever the clauses under the declaration
 read the orientation. -/

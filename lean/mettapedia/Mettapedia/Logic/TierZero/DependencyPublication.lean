@@ -1,9 +1,13 @@
-import Mettapedia.Logic.TierZero.ResumableControl
+module
+
+public import Mettapedia.Logic.TierZero.ResumableControl
 
 /-! A suspended Transform plan observes a finite set of named spaces. Its local
 occurrences carry a port in that set, so a private write cannot escape it.
 Intervening writers may change other spaces. Capture, validation and publication
 below describe an atomic abstract transition over unbounded versions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.TransactionalControl.Resumable.DependencyPublication

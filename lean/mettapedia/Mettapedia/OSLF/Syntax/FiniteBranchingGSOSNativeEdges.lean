@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSOperational
-import Mettapedia.TypeTheory.PresheafFiniteSuccessorEvents
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSOperational
+public import Mettapedia.TypeTheory.PresheafFiniteSuccessorEvents
 
 /-!
 # Native operational edges of a finite-per-action GSOS law
@@ -10,6 +12,9 @@ actual variable-coalgebra square. The shared event construction therefore
 retains independently supplied positive occurrence origins and derives
 native negative availability. The action alphabet remains arbitrary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

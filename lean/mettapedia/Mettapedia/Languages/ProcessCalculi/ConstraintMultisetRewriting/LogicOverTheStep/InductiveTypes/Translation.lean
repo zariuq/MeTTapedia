@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Canonicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Canonicity
+import all Init.Prelude
 
 /-!
 # Agreement with the model against a total reading of contents
@@ -31,6 +34,9 @@ and its constructor roles.
   membership agreement of `Agreement` holds as stated there; the two readings agree where the partial
   one is defined (`translate_of_toModel`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

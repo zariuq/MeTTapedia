@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanPairAlignment
-import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
-import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanPairAlignment
+public import Mettapedia.GSLT.LanguageDef.CostGeneratedOccurrence
+public import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
 
 /-!
 # Occurrence-tied coverage of changed static sites
@@ -28,6 +30,9 @@ closed cell.  Assembly folds the classification through the neutral frame
 into a `CostRegionTreeNormalizationAlignment`, and nonemptiness proves that
 a syntax-changing occurrence forces at least one changed site.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

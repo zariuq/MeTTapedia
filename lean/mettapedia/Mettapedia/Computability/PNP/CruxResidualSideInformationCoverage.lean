@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageBroad
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageBroad
 
 /-!
 # PNP residual-side-information coverage propositions

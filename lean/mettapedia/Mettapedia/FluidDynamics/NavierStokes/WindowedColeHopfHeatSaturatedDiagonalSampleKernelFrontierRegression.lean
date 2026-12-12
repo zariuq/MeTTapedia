@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedDiagonalSampleKernelFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedDiagonalSampleKernelFrontier
 
 /-!
 # Regression Tests for Componentwise Saturated Diagonal Sample-Kernel Frontier
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

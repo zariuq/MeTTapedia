@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldReadback
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldReadback
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
 
 /-!
 # Sound states of nested worlds, and their potential
@@ -16,6 +18,9 @@ one position, so the invariant is taken apart world by world here.
 * **The potential at a position** (`potential_lt`): the potential of a state is the weight of the atoms around a
   position plus the weight of the world at it, and the weight is the same up to order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

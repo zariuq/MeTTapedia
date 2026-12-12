@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
 
 /-!
 # Bounded proof-producing search in the implicational universal fragment
@@ -15,6 +17,8 @@ the event history, so accounting observes the actual attempts, not just the
 successful proof tree. Failure of this selected strategy is not refutation.
 No completeness for unrestricted higher-order reasoning is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,14 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceEssentialHypothesis
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceEssentialHypothesis
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionResultResume
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSourceEssentialHypothesis
+
+@[expose] public section
 
 /-!
 # Source-bound ordered mandatory-hypothesis execution
@@ -370,3 +380,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofSourceMandatoryHypotheses
+
+end

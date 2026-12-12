@@ -1,7 +1,40 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureInstall
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlProviderPlanWire
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedFailure
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureInstall
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlProviderPlanWire
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedFailure
+
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFailureInstall
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlProviderPlanWire
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedFailure
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Actual loaded cache execution is joined to the independent source
 failure proof, typed epoch admission and stable provider row positions.
@@ -61,3 +94,5 @@ theorem authorized_match_cache_returns (state : State) (program : OCaml.Program)
 #print axioms authorized_match_cache_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAuthorizedCacheExecution
+
+end

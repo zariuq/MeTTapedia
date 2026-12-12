@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceKindTheories
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.GroupTheory.Congruence.Defs
-import Mathlib.Order.Hom.BoundedLattice
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindTheories
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.GroupTheory.Congruence.Defs
+public import Mathlib.Order.Hom.BoundedLattice
 
 /-!
 # The free kinds: the Boom hierarchy of space views
@@ -59,6 +61,9 @@ key only when the key is injective, while the set commutes them, so for a key
 that identifies two atoms the map's quotient and the set's are incomparable
 (`Controls.map_set_incomparable`, for refusal).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

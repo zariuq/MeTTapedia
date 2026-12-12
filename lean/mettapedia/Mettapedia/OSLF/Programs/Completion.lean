@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Programs.NativeType
-import Mettapedia.OSLF.Programs.GradualTypes
-import Mettapedia.OSLF.Programs.HoleEvaluation
-import Mettapedia.Logic.TheoryModel.Consistency
+module
+
+public import Mettapedia.OSLF.Programs.NativeType
+public import Mettapedia.OSLF.Programs.GradualTypes
+public import Mettapedia.OSLF.Programs.HoleEvaluation
+public import Mettapedia.Logic.TheoryModel.Consistency
 
 /-!
 # Completion spaces of partial programs
@@ -60,6 +62,9 @@ obligation (`completionType_implies_iff`).
   the full gradual language its abstraction is `?`
   (`StaticFragment.no_abstraction`, `StaticFragment.unknown_abstracts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

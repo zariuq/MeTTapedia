@@ -1,6 +1,8 @@
-import Mettapedia.Data.List.OrderedPrefilter
-import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
-import Mettapedia.GSLT.Contracts.ACUReplacement
+module
+
+public import Mettapedia.Data.List.OrderedPrefilter
+public import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
+public import Mettapedia.Algebra.Collections.ACUReplacement
 
 /-!
 # A sound index coordinate for matching modulo equations
@@ -14,6 +16,9 @@ justify a rigid projection on an open pattern.
 The indexed operation below preserves the ordered answer word, not
 just the set of substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,12 +115,12 @@ theorem axiomClosure_iff_sameNormal (a b : Expr) :
       | g _ => exact .refl _
     exact .trans _ _ _ (normalizes a) (.symm _ _ (same.symm ▸ normalizes b))
 
-private def head (term : Expr) : Bool :=
+def head (term : Expr) : Bool :=
   match normalize term with
   | .f _ => false
   | .g _ => true
 
-private def solveZero (term : Expr) : List Nat :=
+def solveZero (term : Expr) : List Nat :=
   if normalize term = normalize (.f 0) then [0] else []
 
 /-- The head of f(x) is not a safe bucket even though the declaration
@@ -127,7 +132,7 @@ theorem collapse_free_still_needs_stability :
       indexedAnswers head (some true) solveZero [.f 0, .g 0] = [0, 0] :=
   ⟨.rel _ _ .changeZero, by decide, by decide, by decide⟩
 
-open ACUReplacement in
+open Mettapedia.Algebra.Collections Mettapedia.Algebra.Collections.ACUReplacement in
 /-- The unit law can erase an operator entirely; it is not just a
 change of bucket between two rigid constructors. -/
 theorem unit_erases_open_head :

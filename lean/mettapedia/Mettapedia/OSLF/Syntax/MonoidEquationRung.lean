@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
 
 /-!
 # The noncommutative monoid equation rung
@@ -9,6 +11,9 @@ with an empty metavariable family, three genuinely authored axioms, and no
 operational rules. Its quotient is the initial binding-clone model of those
 axioms; its closed and open fibres carry the expected monoid operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,22 +46,22 @@ def mulT {Γ : Ctx sig}
     (left right : Term sig Γ .element) : Term sig Γ .element :=
   .op .mul (.cons left (.cons right .nil))
 
-private def schemaUnit {Γ : Ctx schemaSig} :
+def schemaUnit {Γ : Ctx schemaSig} :
     Term schemaSig Γ .element :=
   .op (Sum.inl Op.unit) .nil
 
-private def schemaMul {Γ : Ctx schemaSig}
+def schemaMul {Γ : Ctx schemaSig}
     (left right : Term schemaSig Γ .element) :
     Term schemaSig Γ .element :=
   .op (Sum.inl Op.mul) (.cons left (.cons right .nil))
 
-private def x : Term schemaSig [.element, .element, .element] .element :=
+def x : Term schemaSig [.element, .element, .element] .element :=
   .var .zero
-private def y : Term schemaSig [.element, .element, .element] .element :=
+def y : Term schemaSig [.element, .element, .element] .element :=
   .var (.succ .zero)
-private def z : Term schemaSig [.element, .element, .element] .element :=
+def z : Term schemaSig [.element, .element, .element] .element :=
   .var (.succ (.succ .zero))
-private def u : Term schemaSig [.element] .element := .var .zero
+def u : Term schemaSig [.element] .element := .var .zero
 
 def assoc : EqAxiom sig metas where
   ctx := [.element, .element, .element]

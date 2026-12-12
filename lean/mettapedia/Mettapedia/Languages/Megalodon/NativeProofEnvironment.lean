@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.EnvironmentDependencyCheck
+module
+
+public import Mettapedia.Languages.Megalodon.EnvironmentDependencyCheck
 
 /-!
 # Dependency-local framing for native Megalodon proof checking
@@ -11,6 +13,8 @@ syntax and do not require a monomorphic interpretation or logical soundness
 assumptions on the supplied declarations. Equal results at an unchanged fuel
 bound do not imply equal execution cost or identical lookup traces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

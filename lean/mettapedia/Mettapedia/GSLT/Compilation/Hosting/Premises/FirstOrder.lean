@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.Compiler
-import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.WeakLift
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Compiler
+public import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.WeakLift
 
 /-!
 # Rules that ask nothing are hosted strictly
@@ -47,6 +49,9 @@ Controls (`Controls`), each a clause computed by the kernel:
 * a rule whose right side uses a matched name under a binder asks a lift (`binder_asks`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Hosting.Premises.FirstOrder
@@ -66,7 +71,7 @@ open Mettapedia.GSLT.Compilation.Uniform
 open Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
 open RootRewritesOnTheStep (lower? lowerList?)
 open CollectionMatching (matchRow matchRows)
-open Instantiation (buildRow buildRows shiftOf lifted)
+open Instantiation (buildRow buildRows lifted)
 open Requests (requestRow? requestRows?)
 open DemandRules (premiseGoal premiseGoals tripleClause)
 open Mettapedia.GSLT.Compilation.Hosting.Premises.PerRule (conditionsOf)
@@ -139,21 +144,82 @@ mutual
         simp [matchRow_firstOrder p firstLowered head, matchRows_firstOrder ps othersLowered tail]
 end
 
-/-- At depth zero no name is lifted. -/
-theorem shiftOf_zero (sites : Pattern) (name : String) : shiftOf sites name 0 = 0 := by
-  unfold shiftOf
-  split <;> simp
+open Mettapedia.OSLF.MeTTaIL.Match (binderFree binderFreeList)
+
+mutual
+  /-- What lowers has no binder. -/
+  theorem binderFree_of_lower : ∀ {p : Pattern} {lowered : Tm}, lower? p = some lowered → binderFree p = true
+    | .fvar _, _, _ => by simp [binderFree]
+    | .bvar _, _, _ => by simp [binderFree]
+    | .apply _ arguments, _, lowered => by
+        simp only [lower?, Option.map_eq_some_iff] at lowered
+        obtain ⟨_, argumentsLowered, -⟩ := lowered
+        simpa [binderFree] using binderFreeList_of_lower argumentsLowered
+    | .lambda _ _, _, lowered => by simp [lower?] at lowered
+    | .multiLambda _ _ _, _, lowered => by simp [lower?] at lowered
+    | .subst _ _, _, lowered => by simp [lower?] at lowered
+    | .collection _ _ _, _, lowered => by simp [lower?] at lowered
+
+  theorem binderFreeList_of_lower : ∀ {ps : List Pattern} {lowered : Tm}, lowerList? ps = some lowered →
+      binderFreeList ps = true
+    | [], _, _ => by simp [binderFreeList]
+    | p :: ps, _, lowered => by
+        simp only [lowerList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
+        obtain ⟨_, firstLowered, _, othersLowered, -⟩ := lowered
+        simp [binderFreeList, binderFree_of_lower firstLowered, binderFreeList_of_lower othersLowered]
+end
+
+/-- Lists of patterns without a binder, appended, have none (as `HostEvaluation.binderFreeList_append`, which this
+module does not import). -/
+private theorem binderFreeList_append : ∀ (xs ys : List Pattern),
+    binderFreeList (xs ++ ys) = (binderFreeList xs && binderFreeList ys)
+  | [], _ => by simp [binderFreeList]
+  | x :: xs, ys => by simp [binderFreeList, binderFreeList_append xs ys, Bool.and_assoc]
+
+/-- **The binding sites of a first-order side and computed premises hold no binder**: a computed premise adds the
+first-order arguments of its query, or nothing. -/
+theorem binderFreeList_premiseSites : ∀ (premises : List Premise) (sites : List Pattern),
+    premises.all computedPremise = true → binderFreeList sites = true →
+    binderFreeList (premises.foldl (fun sites premise => sites ++
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.premiseSites sites premise) sites) = true
+  | [], _, _, free => free
+  | premise :: premises, sites, computed, free => by
+      simp only [List.all_cons, Bool.and_eq_true] at computed
+      simp only [List.foldl_cons]
+      refine binderFreeList_premiseSites premises _ computed.2 ?_
+      rw [binderFreeList_append, free, Bool.true_and]
+      cases premise with
+      | relationQuery _ arguments =>
+          obtain ⟨_, lowered⟩ := Option.isSome_iff_exists.mp
+            (show (lowerList? arguments).isSome = true by simpa [computedPremise] using computed.1)
+          exact binderFreeList_of_lower lowered
+      | freshness _ => rfl
+      | _ => simp [computedPremise] at computed
+
+/-- At depth zero a name captured at the root, or nowhere, moves by nothing. -/
+theorem moveOf_zero {sites : Pattern}
+    (zero : ∀ name depth, Mettapedia.OSLF.MeTTaIL.Match.captureDepth name 0 sites = some depth → depth = 0)
+    (list : Bool) (name : String) : (Instantiation.moveOf list sites name 0).2 = 0 := by
+  unfold Instantiation.moveOf
+  split
+  · rename_i depth captured
+    obtain rfl := zero name depth captured
+    simp
+  · rfl
 
 variable (sites : Pattern)
 
 mutual
-  /-- **A first-order pattern is instantiated at depth zero with no goal.** -/
-  theorem buildRow_firstOrder : ∀ (p : Pattern) {lowered : Tm} {next next' : ℕ} {t : Tm} {goals : List Goal},
+  /-- **A first-order pattern is instantiated at depth zero with no goal**, where its sites capture every name at the
+  root. -/
+  theorem buildRow_firstOrder
+      (zero : ∀ name depth, Mettapedia.OSLF.MeTTaIL.Match.captureDepth name 0 sites = some depth → depth = 0) :
+      ∀ (p : Pattern) {lowered : Tm} {next next' : ℕ} {t : Tm} {goals : List Goal},
       lower? p = some lowered → buildRow rests avoid sites 0 next p = some (t, goals, next') → goals = []
     | .fvar _, _, _, _, _, _, _, built => by
-        simp only [buildRow, shiftOf_zero, Option.some.injEq, Prod.mk.injEq] at built
+        simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at built
         obtain ⟨-, rfl, -⟩ := built
-        simp [lifted]
+        simp [Instantiation.moved, lifted, moveOf_zero zero]
     | .bvar _, _, _, _, _, _, _, built => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at built
         obtain ⟨-, rfl, -⟩ := built
@@ -163,14 +229,16 @@ mutual
         obtain ⟨_, argumentsLowered, -⟩ := lowered
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at built
         obtain ⟨⟨_, _, _⟩, found, -, rfl, -⟩ := built
-        exact buildRows_firstOrder arguments argumentsLowered found
+        exact buildRows_firstOrder zero arguments argumentsLowered found
     | .lambda _ _, _, _, _, _, _, lowered, _ => by simp [lower?] at lowered
     | .multiLambda _ _ _, _, _, _, _, _, lowered, _ => by simp [lower?] at lowered
     | .subst _ _, _, _, _, _, _, lowered, _ => by simp [lower?] at lowered
     | .collection _ _ _, _, _, _, _, _, lowered, _ => by simp [lower?] at lowered
 
   /-- First-order patterns as one list are instantiated at depth zero with no goal. -/
-  theorem buildRows_firstOrder : ∀ (ps : List Pattern) {lowered : Tm} {next next' : ℕ} {close t : Tm}
+  theorem buildRows_firstOrder
+      (zero : ∀ name depth, Mettapedia.OSLF.MeTTaIL.Match.captureDepth name 0 sites = some depth → depth = 0) :
+      ∀ (ps : List Pattern) {lowered : Tm} {next next' : ℕ} {close t : Tm}
       {goals : List Goal}, lowerList? ps = some lowered →
         buildRows rests avoid sites 0 next ps close = some (t, goals, next') → goals = []
     | [], _, _, _, _, _, _, _, built => by
@@ -182,7 +250,7 @@ mutual
         obtain ⟨_, firstLowered, _, othersLowered, -⟩ := lowered
         simp only [buildRows, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at built
         obtain ⟨⟨_, _, _⟩, head, ⟨_, _, _⟩, tail, -, rfl, -⟩ := built
-        simp [buildRow_firstOrder p firstLowered head, buildRows_firstOrder ps othersLowered tail]
+        simp [buildRow_firstOrder zero p firstLowered head, buildRows_firstOrder zero ps othersLowered tail]
 end
 
 variable (bound : List String)
@@ -292,7 +360,14 @@ theorem tripleClause_asksNothing {relation : ℕ} {left right : Pattern} {premis
   simp only [tripleClause, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
   obtain ⟨⟨_, _, _⟩, matched, ⟨_, _⟩, body, ⟨_, _, _⟩, built, rfl⟩ := lowered
   have noMatch := matchRow_firstOrder _ _ left leftLowered matched
-  have noBuild := buildRow_firstOrder _ _ _ right rightLowered built
+  have free : Mettapedia.OSLF.MeTTaIL.Match.binderFreeList (premises.foldl (fun sites premise => sites ++
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.premiseSites sites premise) [left]) = true :=
+    binderFreeList_premiseSites premises [left] computed
+      (by simp [Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, binderFree_of_lower leftLowered])
+  have noBuild := buildRow_firstOrder _ _ _ (fun name depth captured =>
+    Mettapedia.OSLF.MeTTaIL.Match.captureDepth_of_binderFree name 0 _ (by simpa
+      [Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf] using free)
+      depth captured) right rightLowered built
   apply conditionsOf_ne_none
   intro g inside
   simp only [noMatch, noBuild, List.map_nil, List.nil_append, List.append_nil] at inside
@@ -327,6 +402,13 @@ theorem asksNothing_of_firstOrder (computed : EquationRules.clausesOf language s
     (rules : ∀ rule ∈ language.rewrites, firstOrderRule rule = true) : asksNothing program = true :=
   asksNothing_iff.mpr fun d member isStep => by
     obtain ⟨rule, inRules, lowered⟩ := (EquationRules.clausesOf_spec computed).1.onlyRules d member isStep
+    have leftFirst : (lower? rule.left).isSome = true := by
+      have first := rules rule inRules
+      simp only [firstOrderRule, Bool.and_eq_true] at first
+      exact first.1.1
+    obtain ⟨_, leftLowered⟩ := Option.isSome_iff_exists.mp leftFirst
+    rw [DemandRules.readTriple_of_offPairs
+      (StepPremises.offPairs_eq_nil_of_binderFree (binderFree_of_lower leftLowered))] at lowered
     exact rule_asksNothing (rules rule inRules) lowered
 
 /-- **Every hosted clause asks nothing**: in an equation-free language whose compiled clauses of the step relation ask
@@ -372,30 +454,6 @@ end Compiled
 
 /-! ## The flat root compiler's languages -/
 
-open Mettapedia.OSLF.MeTTaIL.Match (binderFree binderFreeList)
-
-mutual
-  /-- What lowers has no binder. -/
-  theorem binderFree_of_lower : ∀ {p : Pattern} {lowered : Tm}, lower? p = some lowered → binderFree p = true
-    | .fvar _, _, _ => by simp [binderFree]
-    | .bvar _, _, _ => by simp [binderFree]
-    | .apply _ arguments, _, lowered => by
-        simp only [lower?, Option.map_eq_some_iff] at lowered
-        obtain ⟨_, argumentsLowered, -⟩ := lowered
-        simpa [binderFree] using binderFreeList_of_lower argumentsLowered
-    | .lambda _ _, _, lowered => by simp [lower?] at lowered
-    | .multiLambda _ _ _, _, lowered => by simp [lower?] at lowered
-    | .subst _ _, _, lowered => by simp [lower?] at lowered
-    | .collection _ _ _, _, lowered => by simp [lower?] at lowered
-
-  theorem binderFreeList_of_lower : ∀ {ps : List Pattern} {lowered : Tm}, lowerList? ps = some lowered →
-      binderFreeList ps = true
-    | [], _, _ => by simp [binderFreeList]
-    | p :: ps, _, lowered => by
-        simp only [lowerList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
-        obtain ⟨_, firstLowered, _, othersLowered, -⟩ := lowered
-        simp [binderFreeList, binderFree_of_lower firstLowered, binderFreeList_of_lower othersLowered]
-end
 
 /-- **The flat root compiler accepts first-order rules only**: every rule of a language that
 `RootRewritesOnTheStep.compile` accepts is first-order and premise-free. -/

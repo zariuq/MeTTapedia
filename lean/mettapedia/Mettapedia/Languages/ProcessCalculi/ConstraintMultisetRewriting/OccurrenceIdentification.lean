@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # The double-pushout identification condition is exactly the step's occurrence discipline
@@ -12,6 +14,8 @@ no duplicates, and no taken occurrence is also read. Reads may alias (`[7, 7]`).
 Rendering every read as a take (consume and republish) empties the interface, so the same
 condition then demands an injective match on all ports and refuses `[7, 7]`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
 
 /-!
 # Computed substitution into a non-diagonal identity family
@@ -11,6 +13,8 @@ trees supplies the beta argument admission needed for their comparison.
 Substitution of two computed outer arguments then transports that comparison
 to independently checked family instances on valid source environments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

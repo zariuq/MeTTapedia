@@ -1,17 +1,21 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturns
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCallContinuation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawWrapperSections
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawGroundedInvocation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawInvocationSyntax
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveFaults
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawNativePrimitive
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadback
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawStackDepth
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturns
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCallContinuation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawWrapperSections
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawGroundedInvocation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawInvocationSyntax
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveFaults
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawNativePrimitive
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadback
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawStackDepth
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection
+
+@[expose] public section
 
 /-!
 # Retained raw calls and their expression boundary
@@ -1510,3 +1514,5 @@ theorem capture_parent_step
 #print axioms capture_parent_step
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

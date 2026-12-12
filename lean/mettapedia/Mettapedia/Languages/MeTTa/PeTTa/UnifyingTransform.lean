@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
+module
+
+import all Init.Data.ToString.Basic
+import all Init.Data.Repr
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSound
 
 /-!
 # PeTTa's calls as firings of a unifying transform step
@@ -50,6 +54,8 @@ leaves `(pending 0)` and `(evaluate yes $r)`.
   unifier (`list_view_is_not_syntactic`); the list view is unification modulo
   `(cons x (y ..)) = (x y ..)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -193,9 +199,9 @@ theorem unifying_ground_iff_matching {rule : Rule} {source target : Configuratio
 
 /-! ## PeTTa's calls and `match` as rules -/
 
-private def sym (name : String) : Atom := .symbol name
-private def var (name : String) : Atom := .var name
-private def call (head : String) (arguments : List Atom) : Atom :=
+def sym (name : String) : Atom := .symbol name
+def var (name : String) : Atom := .var name
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 
 /-- **The call rule**: equations are read-only rows, a call is a demand. -/
@@ -396,6 +402,8 @@ theorem consView_renameList (use : Nat) (items : List Atom) :
   · rintro ⟨first, rest, rfl⟩
     exact ⟨rename use first, rename use rest, rfl⟩
 
+mutual
+
 theorem noListView_rename (use : Nat) : ∀ pattern : Atom,
     noListView pattern = true → noListView (rename use pattern) = true
   | .var _, _ => rfl
@@ -406,15 +414,17 @@ theorem noListView_rename (use : Nat) : ∀ pattern : Atom,
       simp only [noListView, Bool.and_eq_true] at clear
       simp only [rename, noListView, Bool.and_eq_true, consView_renameList, notView,
         Bool.not_false, true_and]
-      exact list items clear.2
-where
-  list : ∀ items : List Atom, noListView.listNoView items = true →
+      exact noListView_rename.list use items clear.2
+
+theorem noListView_rename.list (use : Nat) : ∀ items : List Atom, noListView.listNoView items = true →
       noListView.listNoView (rename.renameList use items) = true
     | [], _ => rfl
     | first :: rest, clear => by
         simp only [noListView.listNoView, Bool.and_eq_true] at clear
         simp only [rename.renameList, noListView.listNoView, Bool.and_eq_true]
-        exact ⟨noListView_rename use first clear.1, list rest clear.2⟩
+        exact ⟨noListView_rename use first clear.1, noListView_rename.list use rest clear.2⟩
+
+end
 
 /-- **A call is a firing of its equation's rule.** With ground arguments and
 argument patterns without the list view, the PeTTa machine selects the

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissCursorAssertionStepCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissCursorAdvanceStepCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissCursorAssertionStepCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissCursorAdvanceStepCanary
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

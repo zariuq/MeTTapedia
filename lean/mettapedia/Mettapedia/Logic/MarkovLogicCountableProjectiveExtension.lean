@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Preimage
-import Mathlib.Order.Restriction
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mettapedia.Logic.MarkovLogicInfiniteSpecification
+module
+
+public import Mathlib.Data.Finset.Preimage
+public import Mathlib.Order.Restriction
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mettapedia.Logic.MarkovLogicInfiniteSpecification
 
 /-!
 # Countable Boolean Projective Extension Frontend
@@ -20,6 +22,9 @@ This does not yet solve the full infinite-MLN existence theorem.  It isolates a
 generic countable-Boolean extension layer that the infinite-MLN limit-family
 work can instantiate cleanly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicCountableProjectiveExtension
 

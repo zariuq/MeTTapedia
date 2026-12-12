@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineInputSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineInputSimulation
 
 /-!
 # Exact infer simulation for the derivation-word machine
@@ -7,6 +9,9 @@ This module proves the one-record operational square for inference records.
 The word machine remains calculus-neutral: parent resolution is structural,
 while inference acceptance is supplied by the declared calculus service.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -256,7 +261,7 @@ def beforeInferRows : List RewriteRule := [
   liftRewrite DerivationCheckMachineLanguageDef.inputAcceptTransition
 ]
 
-private def inferSourceRows : List RewriteRule := [
+def inferSourceRows : List RewriteRule := [
   DerivationCheckMachineLanguageDef.inferIndexFaultTransition,
   DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition,
   DerivationCheckMachineLanguageDef.inferParentFaultTransition,
@@ -264,12 +269,12 @@ private def inferSourceRows : List RewriteRule := [
   DerivationCheckMachineLanguageDef.inferAcceptTransition
 ]
 
-private theorem inferSourceRows_unannotated (row : RewriteRule)
+theorem inferSourceRows_unannotated (row : RewriteRule)
     (member : row ∈ inferSourceRows) : row.bindings = none := by
   simp only [inferSourceRows, List.mem_cons, List.mem_nil_iff, or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl <;> rfl
 
-private def inferTail (first : Nat) : List RewriteRule :=
+def inferTail (first : Nat) : List RewriteRule :=
   (inferSourceRows.drop first).pmap (fun row allowed => liftRewrite row allowed)
     (fun row member => inferSourceRows_unannotated row (List.mem_of_mem_drop member))
 
@@ -2538,33 +2543,16 @@ theorem infer_index_fault_semantic_square_encoded_root
       serviceState := serviceState
     }
     let failure := Fault.badNodeId expectedId actualId
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern expectedId) rootPatternValue
-      serviceStatePattern
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nodesPatternValue
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      rootPatternValue serviceStatePattern failure nodesPatternValue := by
   dsimp only
   have recordDecoded := decode_infer_words_exact host record actualId rule parents evidence conclusion relevance
     rulePattern evidencePattern conclusionPattern ruleEncoded evidenceEncoded conclusionEncoded recordInstructionDecoded
   have indexFaulted := indexDecision_of_ne (Ne.symm idsDiffer)
-  constructor
-  · exact infer_source_encodes_running host rootState rootPatternValue record
-      remainingRecords remainingInstructions oldNodes expectedId actualId rule
-      parents evidence conclusion relevance serviceState serviceStatePattern
-      nodesPatternValue recordInstructionDecoded remainingDecoded rootEncoded
-      serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := expectedId) recordInstructionDecoded
+    remainingDecoded rootEncoded
+    serviceStateEncoded nodesEncoded nodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault, idsDiffer]
-  constructor
   · exact infer_index_fault_rewriteAt_exact_encoded_root host rootState
       rootPatternValue record remainingRecords nodesPatternValue
       (indexPattern expectedId) serviceStatePattern (indexPattern actualId)
@@ -2573,8 +2561,6 @@ theorem infer_index_fault_semantic_square_encoded_root
       (faultPattern (.badNodeId expectedId actualId)) expectedId actualId
       rootEncoded recordDecoded (decodeIndex_indexPattern expectedId)
       (decodeIndex_indexPattern actualId) indexFaulted
-  · exact fault_target_encodes_halted host remainingRecords oldNodes
-      (.badNodeId expectedId actualId) nodesPatternValue nodesEncoded
 
 #print axioms infer_index_fault_semantic_square_encoded_root
 
@@ -2621,34 +2607,18 @@ theorem infer_relevance_fault_semantic_square_encoded_root
       serviceState := serviceState
     }
     let failure := Fault.malformedRelevance id
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern id) rootPatternValue serviceStatePattern
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nodesPatternValue
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      rootPatternValue serviceStatePattern failure nodesPatternValue := by
   dsimp only
   have recordDecoded := decode_infer_words_exact host record id rule parents evidence conclusion relevance
     rulePattern evidencePattern conclusionPattern ruleEncoded evidenceEncoded conclusionEncoded recordInstructionDecoded
   have indexAccepted := indexDecision_self id
   have relevanceFaulted := relevanceDecision_of_malformed relevanceMalformed
-  constructor
-  · exact infer_source_encodes_running host rootState rootPatternValue record
-      remainingRecords remainingInstructions oldNodes id id rule parents
-      evidence conclusion relevance serviceState serviceStatePattern
-      nodesPatternValue recordInstructionDecoded remainingDecoded rootEncoded
-      serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := id) recordInstructionDecoded
+    remainingDecoded rootEncoded
+    serviceStateEncoded nodesEncoded nodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault,
       relevanceMalformed]
-  constructor
   · exact infer_relevance_fault_rewriteAt_exact_encoded_root host
       rootState rootPatternValue record remainingRecords nodesPatternValue
       (indexPattern id) serviceStatePattern (indexPattern id) rulePattern
@@ -2658,8 +2628,6 @@ theorem infer_relevance_fault_semantic_square_encoded_root
       recordDecoded (decodeIndex_indexPattern id)
       (decodeIndex_indexPattern id) (decodeRelevance_relevancePattern relevance)
       indexAccepted relevanceFaulted
-  · exact fault_target_encodes_halted host remainingRecords oldNodes
-      (.malformedRelevance id) nodesPatternValue nodesEncoded
 
 #print axioms infer_relevance_fault_semantic_square_encoded_root
 
@@ -2748,19 +2716,8 @@ theorem infer_parent_fault_semantic_square_encoded_root
       root? := rootState
       serviceState := serviceState
     }
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern id) rootPatternValue serviceStatePattern
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nodesPatternValue
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      rootPatternValue serviceStatePattern failure nodesPatternValue := by
   dsimp only
   have recordDecoded := decode_infer_words_exact host record id rule parents evidence conclusion relevance
     rulePattern evidencePattern conclusionPattern ruleEncoded evidenceEncoded conclusionEncoded recordInstructionDecoded
@@ -2776,16 +2733,11 @@ theorem infer_parent_fault_semantic_square_encoded_root
       DerivationCheckMachineLanguageDef.decisionFault,
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
-  constructor
-  · exact infer_source_encodes_running host rootState rootPatternValue record
-      remainingRecords remainingInstructions oldNodes id id rule parents
-      evidence conclusion relevance serviceState serviceStatePattern
-      nodesPatternValue recordInstructionDecoded remainingDecoded rootEncoded
-      serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := id) recordInstructionDecoded
+    remainingDecoded rootEncoded
+    serviceStateEncoded nodesEncoded nodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault,
       relevanceWellFormed, parentResolutionFault]
-  constructor
   · exact infer_parent_fault_rewriteAt_exact_encoded_root host rootState
       rootPatternValue record remainingRecords nodesPatternValue
       (indexPattern id) serviceStatePattern (indexPattern id) rulePattern
@@ -2796,8 +2748,6 @@ theorem infer_parent_fault_semantic_square_encoded_root
       (decodeIndex_indexPattern id) (decodeRelevance_relevancePattern relevance)
       (decodeParentIds_parentIdsPattern parents) indexAccepted
       relevanceAccepted parentFaulted
-  · exact fault_target_encodes_halted host remainingRecords oldNodes failure
-      nodesPatternValue nodesEncoded
 
 #print axioms infer_parent_fault_semantic_square_encoded_root
 
@@ -2853,20 +2803,9 @@ theorem infer_rule_fault_semantic_square_encoded_root
       root? := rootState
       serviceState := serviceState
     }
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern id) rootPatternValue serviceStatePattern
     let failure := Fault.ruleRejected id
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nextNodesPattern
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      rootPatternValue serviceStatePattern failure nextNodesPattern := by
   dsimp only
   have recordDecoded := decode_infer_words_exact host record id rule parents evidence conclusion relevance
     rulePattern evidencePattern conclusionPattern ruleEncoded evidenceEncoded conclusionEncoded recordInstructionDecoded
@@ -2908,16 +2847,11 @@ theorem infer_rule_fault_semantic_square_encoded_root
       DerivationCheckMachineLanguageDef.decisionFault,
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
-  constructor
-  · exact infer_source_encodes_running host rootState rootPatternValue record
-      remainingRecords remainingInstructions oldNodes id id rule parents
-      evidence conclusion relevance serviceState serviceStatePattern
-      nodesPatternValue recordInstructionDecoded remainingDecoded rootEncoded
-      serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := id) recordInstructionDecoded
+    remainingDecoded rootEncoded
+    serviceStateEncoded nodesEncoded nextNodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault,
       relevanceWellFormed, parentResolution, ruleRejected]
-  constructor
   · exact infer_rule_fault_rewriteAt_exact_encoded_root host rootState
       rootPatternValue record remainingRecords nodesPatternValue
       (indexPattern id) serviceStatePattern (indexPattern id) rulePattern
@@ -2931,8 +2865,6 @@ theorem infer_rule_fault_semantic_square_encoded_root
       (decodeParentIds_parentIdsPattern parents) serviceStateDecoded
       ruleDecoded parentFormulasDecoded evidenceDecoded conclusionDecoded
       indexAccepted relevanceAccepted parentAccepted ruleFaulted
-  · exact fault_target_encodes_halted host remainingRecords nextNodes
-      (.ruleRejected id) nextNodesPattern nextNodesEncoded
 
 #print axioms infer_rule_fault_semantic_square_encoded_root
 

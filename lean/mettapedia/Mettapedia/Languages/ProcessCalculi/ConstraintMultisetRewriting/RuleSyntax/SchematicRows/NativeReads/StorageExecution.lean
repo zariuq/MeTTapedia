@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SourceStorage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.SourceStorage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceExecution
 
 /-!
 # Retained native import composes with the actual held read execution
@@ -10,6 +12,8 @@ retention reconstructs the independent logical source and licenses its actual
 two-step protocol, preserving the decoded live view and resource identities.
 The heap/source representation relation is the explicit native boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

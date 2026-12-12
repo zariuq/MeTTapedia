@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECompiledFrontier
-import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalLookupProtection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECompiledFrontier
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EquationalLookupProtection
 
 /-!
 # Relocating HE frontiers under equation-aware entry
@@ -10,6 +12,9 @@ be read at the compiled snapshot; a certified alignment can relocate
 matching work. Where either proof is unavailable, that observation
 comes from the live space. The ordinary continuation is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

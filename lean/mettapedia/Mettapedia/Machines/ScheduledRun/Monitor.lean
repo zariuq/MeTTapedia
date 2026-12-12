@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScheduledRun.PeriodTracker
+module
+
+public import Mettapedia.Machines.ScheduledRun.PeriodTracker
 
 /-!
 # A prefix evaluator for the runner's period-reset visit record
@@ -12,6 +14,8 @@ prefix model; a runner may stop at that first claim.
 Finite sets abstract the hash table. Natural periods and logical step turns
 abstract bounded arithmetic, budgets, allocation failure and mutable decoders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

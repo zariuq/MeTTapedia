@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataBodies
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplicationHost
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataBodies
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplicationHost
 
 /-! # A surface equation application, from operand demand to Transform
 The argument assembler consults the live declaration at each position.
@@ -7,6 +9,9 @@ A raw parameter captures its original syntax; a strict parameter must
 have a certified data evaluation. A declined strict argument is not
 evaluated by the checker. A successful call has an actual source run
 and a run of the existing compiled Transform relation. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaDataCallOnTransform
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

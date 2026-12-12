@@ -1,6 +1,8 @@
-import Mettapedia.GraphTheory.EdgeColoring.Tables
-import Mettapedia.GraphTheory.FiniteReachability
-import Mettapedia.GraphTheory.RotationSystem
+module
+
+public import Mettapedia.GraphTheory.EdgeColoring.Tables
+public import Mettapedia.GraphTheory.FiniteReachability
+public import Mettapedia.GraphTheory.RotationSystem
 
 /-!
 # A colourable cubic plane graph whose trail is not completable by Kempe switches
@@ -34,6 +36,8 @@ The data are thirty-six proper colourings of `G'` with a Kempe certificate: for 
 them and each pair of colours, its two-coloured components as blocks of edge positions,
 each with the colouring obtained by switching it.  The kernel checks the certificate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.IncompletableTrail
 

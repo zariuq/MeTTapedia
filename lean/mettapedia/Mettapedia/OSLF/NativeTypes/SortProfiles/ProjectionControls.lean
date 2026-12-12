@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Projection
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Census
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Projection
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Census
 
 /-! Separating controls on authored sites, with coordinates generated from
 their variable interfaces rather than supplied as an admissibility table. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

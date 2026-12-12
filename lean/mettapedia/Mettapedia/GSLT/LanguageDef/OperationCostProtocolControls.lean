@@ -1,12 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
-import Mettapedia.Machines.ResumableRegion
-import Mettapedia.Machines.Cursor.Fold
-import Mettapedia.Machines.SourceProducerCardinality.Controls
-import Mettapedia.Machines.ErrorBoundaryContracts.DispatchPermit
+module
+
+public import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
+public import Mettapedia.Machines.ResumableRegion
+public import Mettapedia.Machines.Cursor.Fold
+public import Mettapedia.Machines.SourceProducerCardinality.Controls
+public import Mettapedia.Machines.ErrorBoundaryContracts.DispatchPermit
+import all Batteries.Data.Except
 
 /-! Executable positive and negative controls for the native-invoice cursor.
 These use state changes, failures, suspension and unbounded zero-work stepping;
 none treat a finite inspection allowance as a termination proof. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1000,7 +1006,7 @@ theorem countdown_decreases (replay : Bool) (world : Nat)
     (countdown replay world).2 < world := by
   by_cases hz : world = 0
   · simp [countdown, hz] at continues
-  · simp only [countdown, if_neg hz]
+  · simp only [countdown, ite_eq_right hz]
     omega
 
 /-- This actual handler supplies the additional local rank proof that a
@@ -1088,9 +1094,9 @@ open Mettapedia.Machines.SourceProducerCardinality
 open Mettapedia.Machines.SourceProducerAdmission
 open Cursor.Fold.OwnedSequence.CallbackBoundary
 
-private def build := Nat.add
-private def callback (_ left _ : Nat) := left
-private def noFallback (_ : List Nat) (_ : Nat) : List Nat := []
+def build := Nat.add
+def callback (_ left _ : Nat) := left
+def noFallback (_ : List Nat) (_ : Nat) : List Nat := []
 
 abbrev Loan := NativeRetained.Loan build callback noFallback
 abbrev Record := NativeRetained.Record Nat Nat Bool
@@ -1208,8 +1214,8 @@ theorem handoff_decline_and_finished_failure_have_distinct_readouts :
 
 open OperationCostProtocol.Indexed
 
-private def permit (_ : Bool) : Except String Unit := .ok ()
-private def deny (_ : Bool) : Except String Unit := .error "denied"
+def permit (_ : Bool) : Except String Unit := .ok ()
+def deny (_ : Bool) : Except String Unit := .error "denied"
 
 def references := NativeRetained.referenceProvider build callback noFallback 64 warming
 
@@ -1284,7 +1290,7 @@ def privateOf {gate : Gate (Denied := String) (actual 64)}
   | .paused ⟨_, _, state⟩ => state.1
   | .done ⟨_, _, state⟩ => state.1
 
-private def controlResult : Control Loan Loan → Result Loan Loan
+def controlResult : Control Loan Loan → Result Loan Loan
   | .running _ pending accepted => ⟨none, pending, accepted⟩
   | .stopped result => result
 

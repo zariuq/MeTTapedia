@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
-import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
+public import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
 
 /-!
 # Lifting a proved frame answer into the ordinary equation action
@@ -11,6 +13,8 @@ declarations induces an ordinary substitution, principal on the retained old
 interface. This construction applies to different solver cases without
 assuming that arbitrary equations have principal answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

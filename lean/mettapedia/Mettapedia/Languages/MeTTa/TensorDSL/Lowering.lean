@@ -1,11 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Languages.MeTTa.TensorDSL.Reduction
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Languages.MeTTa.TensorDSL.Reduction
 
 /-!
 # MeTTa Tensor DSL Lowering to MeTTaIL
 
 Lowering bridge from TensorDSL expressions into `MeTTaIL.Syntax.Pattern`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.TensorDSL
 

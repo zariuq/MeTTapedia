@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.FourthMatching
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.FourthMatching
 
 /-!
 # Coordinates for a pair of disjoint matchings
@@ -9,6 +11,8 @@ single alternating cycle.  This file builds that cycle explicitly — the orbit 
 product, together with its image under the first involution — and transports the fourth
 matching back from the cycle model.
 -/
+
+@[expose] public section
 
 namespace CycleCoordinates
 

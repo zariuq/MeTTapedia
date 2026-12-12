@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.FrameFilter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.FrameFilter
 
 /-!
 # Complete retrieval preserves absence, counts and exact collect query
@@ -8,6 +10,8 @@ admission are not changed. Equality of selected occurrences is proved at
 every future interpretation, so the same licence applies to universal guards,
 not merely existential positive matching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedLambdaCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedLambdaCoherence
 
 /-!
 # Checked applications with structural computed arguments
@@ -13,6 +15,8 @@ This is an extensional comparison of replayed values, not a general semantic
 typing theorem: typing membership for non-structural arguments still needs
 the qualification and universe-model hypotheses of `qualified_membership`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

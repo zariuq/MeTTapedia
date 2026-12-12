@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceNormalStepReflection
-import Mettapedia.Languages.Metamath.MM2Transformation
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalStepReflection
+public import Mettapedia.Languages.Metamath.MM2Transformation
+import all Mettapedia.Languages.Metamath.MM2Transformation
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -3041,3 +3046,5 @@ example (proofOwner : Atom) :
 #print axioms GeneratedProvesTree.terminal_inhabits_mm2_target_native_type
 
 end Mettapedia.Languages.Metamath.MM2NormalStackCorrespondence
+
+end

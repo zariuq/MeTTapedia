@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
-import Mettapedia.GSLT.Core.ReproducibleBuild
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
+public import Mettapedia.GSLT.Core.ReproducibleBuild
 
 /-!
 # Reproducible builds as sufficient agent views
@@ -14,6 +16,8 @@ that observation from the declaration.  Fibrewise declaration sufficiency is
 the weaker proposition obtained by forgetting the executable map.  The
 distinction matters outside the realized declaration image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

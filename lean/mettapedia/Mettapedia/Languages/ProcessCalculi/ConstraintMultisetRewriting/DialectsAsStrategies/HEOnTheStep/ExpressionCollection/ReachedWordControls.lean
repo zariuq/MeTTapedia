@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection.Completed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection.Completed
 
 /-!
 # Reached private words
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsA
 A later child reads the prior occurrences, including duplicates, in
 completion order. Only the finished packet is published.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,30 +31,30 @@ inductive Task where
   | inspect (prior : List Answer)
   | pack (contents : List Answer)
 
-private def observe : List Answer → Task → Task
+def observe : List Answer → Task → Task
   | first :: rest, .read => .inspect (first :: rest)
   | _, task => task
 
-private def completion : Completion Task Answer := .batch .pack observe
+def completion : Completion Task Answer := .batch .pack observe
 
-private inductive Core : ScheduledAlternatives.Instruction Unit Task Answer where
+inductive Core : ScheduledAlternatives.Instruction Unit Task Answer where
   | emit {n : Nat} : Core (.emit n) () [.finished (.value n)] ()
   | inspect {first : Answer} {rest : List Answer} :
       Core (.inspect (first :: rest)) () [.finished (.saw (first :: rest))] ()
   | packet {word : List Answer} : Core (.pack word) () [.finished (.packet word)] ()
 
-private def policy : Policy Unit Answer where
+def policy : Policy Unit Answer where
   keep := fun _ => true
   isError := fun _ => false
   mark := fun _ answer => answer
 
-private inductive Opens : Opening Unit Task Unit Answer where
+inductive Opens : Opening Unit Task Unit Answer where
   | enter : Opens () .enter ⟨(),[.read,.emit 9,.emit 7,.emit 7],completion⟩ ()
 
 private abbrev Jobs := Job Task Unit Answer
-private abbrev semantics := Instruction Core policy Opens
-private def prior : List Answer := [.value 7,.value 7,.value 9]
-private def raw : List Answer := prior ++ [.saw prior]
+abbrev semantics := Instruction Core policy Opens
+def prior : List Answer := [.value 7,.value 7,.value 9]
+def raw : List Answer := prior ++ [.saw prior]
 
 private theorem emit (inside : List Jobs) (received : List Answer) (n : Nat) :
     ChildStep semantics completion ⟨(),inside ++ [.ordinary (.emit n)],received⟩

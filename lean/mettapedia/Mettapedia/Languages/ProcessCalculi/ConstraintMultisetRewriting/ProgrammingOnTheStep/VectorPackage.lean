@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigid
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigid
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
+import all Init.Prelude
 
 /-!
 # A package of naturals, vectors and finite indices for programs on the dependent step
@@ -28,6 +31,9 @@ by matching.
 
 Every declared type is formed (`declared_formed`), by explicit derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

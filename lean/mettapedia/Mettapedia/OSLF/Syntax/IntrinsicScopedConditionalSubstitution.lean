@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
 
 /-!
 # Contextual substitution acts on scoped conditional rule occurrences
@@ -15,6 +17,8 @@ interpreted schema substitutes its ambient and ordinary environments, and an
 environment on the ambient block of the valuation can be moved into the
 valuation itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.RigidHeads
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.RigidHeads
 
 /-!
 # Neutral terms with different heads are different terms
@@ -35,6 +37,8 @@ cannot be dropped: a defined constant applied to its arguments is equal to its u
 whose head is another constant. Nor can heads be compared before reducing: `rev-onto acc l`
 unfolds to `rev-onto~scrutinee-first l acc`, and only the second is neutral.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

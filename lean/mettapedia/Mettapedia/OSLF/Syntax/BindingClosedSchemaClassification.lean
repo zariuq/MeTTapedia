@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaEquations
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaEquations
 
 /-!
 # Coherent classification of genuine binding equation-schema models
@@ -9,6 +11,8 @@ the actual schema-family equations and determine a comparison on the entire
 generated equation category. The comparison is unique among natural cells
 with the supplied primitive components; raw context objects are retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ClarkCompletion
-import Mettapedia.Logic.BDD.ClausificationCounting
-import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
-import Mettapedia.PLN.Bridges.Languages.ProbLog.ExtensionControls
+module
+
+public import Mettapedia.Logic.ClarkCompletion
+public import Mettapedia.Logic.BDD.ClausificationCounting
+public import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.ExtensionControls
 
 /-!
 # From normalized ground programs to certified probability
@@ -21,6 +23,8 @@ programs using weighted Boolean formulas*, https://doi.org/10.1017/S147106841400
 Non-tight stratified programs use `BDD.RecursiveNormalCompilation`, which
 adds the Lin–Zhao loop formulas; see https://cse.hkust.edu.hk/assat/.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

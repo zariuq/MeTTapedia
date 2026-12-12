@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeclarations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeclarations
 
 /-!
 # Mixed total numbered source reception
@@ -13,6 +15,8 @@ or unsupported record does not establish semantic refusal or termination.
 The source driver retains the fixed standard policy. Transform rule storage,
 worlds and firing-grain choices belong to its later realization bridges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

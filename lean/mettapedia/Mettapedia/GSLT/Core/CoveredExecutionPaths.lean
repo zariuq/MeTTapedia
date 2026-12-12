@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Exact instruction counts when lifting covered executions
@@ -8,6 +10,8 @@ from an image state. The lifted source prefix has the exact target endpoint
 and the same number of primitive steps. This differs from compilation with
 administrative steps, where only a bound is generally available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

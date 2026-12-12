@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.EqualityClosure
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!
@@ -740,20 +745,21 @@ private def detfoldStep (acc : List Bindings) (x : String × Atom) : List Bindin
 /-- Deterministic ground-merge helper: merge a list of assignments into a seed,
 failing on the first incompatible rebinding. This is the algebraic view of
 `mergeBindings` on the ground fragment. -/
-private def mergeGroundAssignments? (b : Bindings) :
+protected def mergeGroundAssignments? (b : Bindings) :
     List (String × Atom) → Option Bindings
   | [] => some b
   | (v, val) :: rest =>
       match b.lookup v with
-      | none => mergeGroundAssignments? (b.assign v val) rest
+      | none => HE.mergeGroundAssignments? (b.assign v val) rest
       | some prev =>
           if prev == val then
-            mergeGroundAssignments? b rest
+            HE.mergeGroundAssignments? b rest
           else
             none
+open Mettapedia.Languages.MeTTa.HE (mergeGroundAssignments?)
 
 /-- Deterministic assignment merging never changes the equality component. -/
-private theorem mergeGroundAssignments_equalities
+protected theorem mergeGroundAssignments_equalities
     {b out : Bindings} {assigns : List (String × Atom)}
     (h : mergeGroundAssignments? b assigns = some out) :
     out.equalities = b.equalities := by
@@ -773,6 +779,7 @@ private theorem mergeGroundAssignments_equalities
           by_cases hsame : prev == val
           · exact ih (by simpa [mergeGroundAssignments?, hlook, hsame] using h)
           · simp [mergeGroundAssignments?, hlook, hsame] at h
+open Mettapedia.Languages.MeTTa.HE (mergeGroundAssignments_equalities)
 
 /-- The fuel-1 `addVarBinding` fold is definitionally the deterministic
 lookup/compare fold used by `mergeGroundAssignments?`. -/
@@ -888,7 +895,7 @@ private theorem lookup_none_of_not_mem_keys
 /-- On a right fragment with distinct keys, successful deterministic ground
 merge is extensional: each lookup in the result comes from the right fragment
 if present there, otherwise from the left seed. -/
-private theorem mergeGroundAssignments_lookup_spec
+protected theorem mergeGroundAssignments_lookup_spec
     {left out : Bindings} {assigns : List (String × Atom)}
     (hkeys : (assigns.map Prod.fst).Nodup)
     (hmerge : mergeGroundAssignments? left assigns = some out) :
@@ -967,17 +974,19 @@ private theorem mergeGroundAssignments_lookup_spec
               rw [hcons]
               exact htail
           · simp [mergeGroundAssignments?, hlook, hsame] at hmerge
+open Mettapedia.Languages.MeTTa.HE (mergeGroundAssignments_lookup_spec)
 
 /-- Package the deterministic helper at the bindings level. -/
-private def mergeGround? (left right : Bindings) : Option Bindings :=
+protected def mergeGround? (left right : Bindings) : Option Bindings :=
   match right.equalities with
   | [] => mergeGroundAssignments? left right.assignments
   | _ :: _ => none
+open Mettapedia.Languages.MeTTa.HE (mergeGround?)
 
 /-- On canonical right-hand fragments, successful `mergeGround?` is extensional:
 lookups in the result come from the right fragment when present there, and
 otherwise from the left seed. -/
-private theorem mergeGround_lookup_spec
+protected theorem mergeGround_lookup_spec
     {left right out : Bindings}
     (hrightEq : right.equalities = [])
     (hkeys : (right.assignments.map Prod.fst).Nodup)
@@ -993,6 +1002,7 @@ private theorem mergeGround_lookup_spec
       simpa [mergeGround?, Bindings.lookup] using
         (mergeGroundAssignments_lookup_spec (left := left) (out := out)
           (assigns := assignments) hkeys hmerge)
+open Mettapedia.Languages.MeTTa.HE (mergeGround_lookup_spec)
 
 /-- Successful assignment-list merge is compatible on overlaps: whenever both
 the left seed and the right assignment fragment bind the same variable, they
@@ -1842,7 +1852,7 @@ bindings algebra of the bridge factorization tractable. -/
 /-- Explicit key-uniqueness side invariant for bindings assignments.
 This is documented in `Types.lean` and is the missing premise the
 ground-merge algebra needs to speak honestly about canonical results. -/
-private def Bindings.KeysNodup (b : Bindings) : Prop :=
+protected def Bindings.KeysNodup (b : Bindings) : Prop :=
   (b.assignments.map Prod.fst).Nodup
 
 private theorem lookup_none_not_mem_keys
@@ -1899,8 +1909,9 @@ private theorem Bindings.KeysNodup.assign
 
 /-- Ground bindings together with the documented key-uniqueness discipline.
 This is the honest strengthening needed for extensional merge laws. -/
-private def GroundBindingsCanon (b : Bindings) : Prop :=
+protected def GroundBindingsCanon (b : Bindings) : Prop :=
   GroundBindings b ∧ Bindings.KeysNodup b
+open Mettapedia.Languages.MeTTa.HE (GroundBindingsCanon)
 
 private theorem GroundBindingsCanon.empty : GroundBindingsCanon Bindings.empty :=
   ⟨GroundBindings.empty, Bindings.KeysNodup.empty⟩
@@ -2061,9 +2072,10 @@ private theorem lookup_some_of_mem_assignment {xs : List (String × Atom)}
         · rcases ih h with ⟨a', ha'⟩
           exact ⟨a', by simp [List.lookup_cons, hk, ha']⟩
 
-private theorem lookup_ground {b : Bindings} (hb : GroundBindings b)
+protected theorem lookup_ground {b : Bindings} (hb : GroundBindings b)
     {v : String} {a : Atom} (h : b.lookup v = some a) : GroundAtom a := by
   exact hb.1 (v, a) (lookup_some_mem_assignments h)
+open Mettapedia.Languages.MeTTa.HE (lookup_ground)
 
 /-- A ground atom has no variable occurrence, including inside compound values. -/
 theorem GroundAtom.not_occurs {atom : Atom} (ground : GroundAtom atom) {name : String} :
@@ -2094,7 +2106,7 @@ private theorem hasAssignedVarAux_false_of_ground :
           intro e he
           simp [ih (GroundAtom.elem ha he) b]
 
-private theorem hasAssignedVar_false_of_ground {a : Atom}
+protected theorem hasAssignedVar_false_of_ground {a : Atom}
     (ha : GroundAtom a) (b : Bindings) : b.hasAssignedVar a = false := by
   unfold Bindings.hasAssignedVar
   exact hasAssignedVarAux_false_of_ground _ ha b
@@ -2785,12 +2797,13 @@ private theorem matcher_ground_singleton_canon : ∀ n : Nat,
                   hb'Canon
                   htail
 
-private theorem matchAtoms_ground_canon
+protected theorem matchAtoms_ground_canon
     {left right : Atom} {result : Bindings} {n : Nat}
     (hleft : GroundAtom left)
     (hmem : result ∈ matchAtoms left right n) :
     GroundBindingsCanon result :=
   (matcher_ground_singleton_canon n).1 left right result hleft hmem
+open Mettapedia.Languages.MeTTa.HE (matchAtoms_ground_canon)
 
 /-- On the ground-query fragment, every official matcher result has only ground
 assignment values and no equality constraints. This is exactly the bounded
@@ -4326,7 +4339,7 @@ pattern cases: if coarse one-way matching fails, the official matcher also
 has no results (at the same fuel).  The expression-pattern case is excluded
 here and treated separately later because it depends on the list-level
 earlier-branch failure bridge. -/
-private theorem simpleMatch_ground_matchAtoms_nil_nonexpr
+protected theorem simpleMatch_ground_matchAtoms_nil_nonexpr
     {pattern target : Atom} {fuel : Nat}
     (hground : GroundAtom target)
     (h_nonexpr : ¬ ∃ ps, pattern = .expression ps)
@@ -4371,6 +4384,7 @@ private theorem simpleMatch_ground_matchAtoms_nil_nonexpr
               simp [matchAtoms, getMetaType, Atom.expressionType, Atom.groundedType]
       | expression ps =>
           exact False.elim (h_nonexpr ⟨ps, rfl⟩)
+open Mettapedia.Languages.MeTTa.HE (simpleMatch_ground_matchAtoms_nil_nonexpr)
 
 /-- Empty-seed no-match bridge on the full ground fragment: if coarse one-way
 matching fails, there exists some official matcher fuel witnessing failure

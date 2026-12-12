@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldModel
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldModel
 
 /-! Executed controls for the fold body: duplicate and error-valued data,
 empty input, missing snapshots, order, and a retained pre-publication pause. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

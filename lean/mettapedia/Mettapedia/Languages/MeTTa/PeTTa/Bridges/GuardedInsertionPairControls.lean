@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSourceControls
 
 /-! Fresh-event counts, retained candidate occurrences, dynamic membership
 and a copy refusal after an earlier candidate has already published effects. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

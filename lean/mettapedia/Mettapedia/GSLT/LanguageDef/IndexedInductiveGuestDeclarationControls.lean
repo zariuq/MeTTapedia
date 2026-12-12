@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+import all Init.Prelude
 
 /-!
 # Prefix admission controls for generated indexed declarations
@@ -14,6 +20,9 @@ The mutual tags are encoded by zero and successor-zero in the guest natural
 index sort. These controls establish declaration and endpoint formation, not a
 full semantic equivalence between the Boolean and natural index universes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

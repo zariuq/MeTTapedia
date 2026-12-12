@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicenceControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.CanonicalMatches
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricAliases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicenceControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.CanonicalMatches
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricAliases
 
 /-!
 # Positive and negative controls for symmetric CMR match identity
@@ -10,6 +12,8 @@ retain pattern incidence, variable sharing, access polarity, duplicate resource
 identities and repeated reads. Neither solving nor payload equality licenses
 additional quotienting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

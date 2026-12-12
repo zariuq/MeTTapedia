@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatchTIsa
-import Mettapedia.Machines.TIsa.X86PlacedRegisterMove
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatchTIsa
+public import Mettapedia.Machines.TIsa.X86PlacedRegisterMove
 
 /-!
 # A fetched stage of the register program
@@ -9,6 +11,9 @@ An advancing stage copies the reply to the match register and falls
 through. The other tags jump to the region's exit without changing the
 match register.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

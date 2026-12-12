@@ -6,10 +6,15 @@ through actual postfix-search completions.  The lift is the only new semantic
 step: sign/parity and mod-k soundness remain delegated to the sealed theorems.
 -/
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.CertifiedMask
-import Mettapedia.GSLT.LanguageDef.Gauthier.AtomicRefinement
-import Mettapedia.OSLF.Framework.GauthierOEISCertifiedMask
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.CertifiedMask
+public import Mettapedia.GSLT.LanguageDef.Gauthier.AtomicRefinement
+public import Mettapedia.OSLF.Framework.GauthierOEISCertifiedMask
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierCertifiedMask
 

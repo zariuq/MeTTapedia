@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
-import Mettapedia.GSLT.Compilation.DeterministicSegments
-import Mettapedia.GSLT.Compilation.EvaluationPhysicalBoundaries
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public import Mettapedia.GSLT.Compilation.DeterministicSegments
+public import Mettapedia.GSLT.Compilation.EvaluationPhysicalBoundaries
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-! # Checking recursive-value transitions against the entire emitted rule table
 
@@ -10,6 +12,9 @@ A selector compares the published rule, its direction and its possible competito
 with the intended transition. Its conclusion quantifies over every successor
 of a wire configuration.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -122,7 +127,8 @@ theorem exit_only {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : exitRow
 
 theorem whole_only {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : String} (ok : wholeMove n l g src dst = true)
     (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
-    (typed : ArgumentsHaveTypes guest free bound args g.params) (k : Pattern) :
+    (typed : ArgumentsHaveTypes guest free bound args g.params)
+    (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
     Forced (Step env l) (.apply src [.apply g.label args,k]) 1
       (.apply dst [.apply g.label args,k]) := by
   rcases Bool.or_eq_true_iff.mp ok with generic | arrow
@@ -136,14 +142,17 @@ theorem whole_only {n : Layout} {l : LanguageDef} {g : GrammarRule} {src dst : S
     cases typed with
     | cons represented _ _ tail =>
       cases tail
-      obtain ⟨body,rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff ..).mp represented
+      obtain ⟨display, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff ..).mp represented
+      simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_true] at canonical
+      obtain rfl := (lambda_canonical_iff.mp canonical).1
       exact Forced.one (binder_step_iff reads env body k)
 
 theorem shallow_only {n : Layout} {l : LanguageDef} {g : GrammarRule} (ok : shallow n l g = true)
     (env : Engine.RelationEnv) {guest : LanguageDef} {free : FreeTypeContext} {bound args}
-    (typed : ArgumentsHaveTypes guest free bound args g.params) (k : Pattern) :
+    (typed : ArgumentsHaveTypes guest free bound args g.params)
+    (canonical : Pattern.hasCanonicalBinderMetadataList args = true) (k : Pattern) :
     Forced (Step env l) (.apply (n.eval g.category) [.apply g.label args,k]) 1
       (.apply (n.ret g.category) [.apply g.label args,k]) :=
-  whole_only ok env typed k
+  whole_only ok env typed canonical k
 
 end Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical

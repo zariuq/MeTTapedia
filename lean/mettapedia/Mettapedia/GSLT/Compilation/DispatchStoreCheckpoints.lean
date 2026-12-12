@@ -1,9 +1,35 @@
-import Mettapedia.GSLT.Compilation.DispatchRunControls
-import Mettapedia.GSLT.Compilation.DispatchRelationalView
-import Mettapedia.GSLT.Compilation.FiniteServiceReplies
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Batteries.Tactic.OpenPrivate
+module
 
+public import Mettapedia.GSLT.Compilation.DispatchRunControls
+import all Mettapedia.GSLT.Compilation.DispatchRunControls
+public meta import Mettapedia.GSLT.Compilation.DispatchRunControls
+public import Mettapedia.GSLT.Compilation.DispatchRelationalView
+import all Mettapedia.GSLT.Compilation.DispatchRelationalView
+public meta import Mettapedia.GSLT.Compilation.DispatchRelationalView
+public import Mettapedia.GSLT.Compilation.FiniteServiceReplies
+import all Mettapedia.GSLT.Compilation.FiniteServiceReplies
+public meta import Mettapedia.GSLT.Compilation.FiniteServiceReplies
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.Compilation.DispatchSourceResolution
+import all Mettapedia.GSLT.Compilation.DispatchSourceResolution
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 /-! # The snapshot in a generated trial continuation
 
 The first authored arm returns Miss(Written) starting from either store.
@@ -12,6 +38,9 @@ The continuation's saved store decides what the next arm sees under rollback.
 Concrete physical checks follow the compiled guest to this internal phase
 and from there to its unique terminal publication.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStoreCheckpoints
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
@@ -25,11 +54,12 @@ open AuthoredDispatchMachine (Derived stageName modeName)
 open DerivedEvaluator (Output)
 open Core.NonFactorization (Factors NonTrivialFiber)
 open scoped LanguageDef.ModuleSource.ComputedViews
-open private guard_exact trial_exact from Mettapedia.GSLT.Compilation.DispatchSourceResolution
+open Mettapedia.GSLT.Compilation.DispatchSourceResolution (trial_exact)
+open Mettapedia.GSLT.Compilation.DispatchSourceResolution (guard_exact)
 
-private abbrev authored := DispatchRunRefinement.Controls.EffectfulDispatch.module
-private def language : LanguageDef := module_language_view% DispatchRunRefinement.Controls.EffectfulDispatch.language.toOption
-private def source (mode : Mode) : Source := ⟨language,RelationEnv.empty,{},mode⟩
+abbrev authored := DispatchRunRefinement.Controls.EffectfulDispatch.module
+def language : LanguageDef := module_language_view% DispatchRunRefinement.Controls.EffectfulDispatch.language.toOption
+def source (mode : Mode) : Source := ⟨language,RelationEnv.empty,{},mode⟩
 /-- The reified language used by the source proofs is exactly the ordinary
 elaboration of the authored file. -/
 theorem source_reads (mode : Mode) :
@@ -37,17 +67,17 @@ theorem source_reads (mode : Mode) :
   change DispatchRunRefinement.Controls.EffectfulDispatch.language.toOption = some language
   decide +kernel
 
-private def atom (key : String) : Pattern := .apply key []
-private def world (written : Bool) := atom (if written then "Written" else "Clean")
-private def readout (mode : Mode) (saved : Bool) : Result :=
+def atom (key : String) : Pattern := .apply key []
+def world (written : Bool) := atom (if written then "Written" else "Clean")
+def readout (mode : Mode) (saved : Bool) : Result :=
   let written := mode == .immediate || saved
   (.commit "Offer" (atom (if written then "ReadWritten" else "ReadClean")),
    world (if mode == .preview then saved else true))
 
-private def afterFailure (mode : Mode) (saved : Bool) :=
+def afterFailure (mode : Mode) (saved : Bool) :=
   mode.isolation.afterFailure (world saved) (world true)
 
-private def serviceView (mode : Mode) (saved : Bool) :=
+def serviceView (mode : Mode) (saved : Bool) :=
   ((source mode).guard 1 4 "Draft" (world saved),(source mode).trial 1 4 "Draft" (world saved))
 
 private theorem replies (mode : Mode) (saved : Bool) :
@@ -81,7 +111,7 @@ theorem authored_residual (mode : Mode) (saved : Bool) :
     (trial_exact (source mode) trial _).mpr rfl,
     fun r => ⟨resolved plans.1 r,resolved plans.2 r⟩⟩
 
-private def future (mode : Mode) (saved : Bool) : Set Result :=
+def future (mode : Mode) (saved : Bool) : Set Result :=
   {r | Resolves (source mode) ["Offer"] (afterFailure mode saved) r}
 
 /-- Both executions see exactly the same guard and complete trial reply.
@@ -124,10 +154,10 @@ theorem merge_has_no_cover (coarse : Source) (view : Pattern → Pattern)
   have first := congrArg (fun x : Result => x.1) pub
   exact (by decide : (readout .speculative true).1 ≠ (readout .speculative false).1) first
 
-private def branchingModule := {authored with entry := some (["Branching"],[])}
-private def loadedBranch := (LanguageDef.ModuleSource.elaborate [] branchingModule).toOption
-private def branchingLanguage : LanguageDef := module_language_view% loadedBranch
-private def branch : Source := ⟨branchingLanguage,RelationEnv.empty,{},.speculative⟩
+def branchingModule := {authored with entry := some (["Branching"],[])}
+def loadedBranch := (LanguageDef.ModuleSource.elaborate [] branchingModule).toOption
+def branchingLanguage : LanguageDef := module_language_view% loadedBranch
+def branch : Source := ⟨branchingLanguage,RelationEnv.empty,{},.speculative⟩
 
 theorem branch_reads : (LanguageDef.ModuleSource.elaborate [] branchingModule).toOption = some branch.language := by
   decide +kernel

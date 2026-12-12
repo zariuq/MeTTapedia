@@ -1,11 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearFullDriftEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearStreamwiseDriftEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearVerticalDriftEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyTransport
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearCandidates
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearFullDriftEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearStreamwiseDriftEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearVerticalDriftEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyTransport
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearCandidates
 
 /-!
 # Base Shear Witness Obstructions for Uniform-Vorticity Continuation
@@ -14,6 +16,8 @@ This module contains the reusable finite-time witness obstructions and base
 heat/linear-shear candidate-without-witness surfaces for uniform-vorticity
 continuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

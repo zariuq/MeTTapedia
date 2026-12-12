@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingKey
-import Mettapedia.Languages.MeTTa.HE.RawMatchingSearch
-import Mettapedia.Machines.ReadOnlyAlternativeQuotient
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingKey
+public import Mettapedia.Languages.MeTTa.HE.RawMatchingSearch
+public import Mettapedia.Machines.ReadOnlyAlternativeQuotient
 
 /-! Compile the raw matching clauses onto repeated-edge keys. All guarded
 class reads and every permuted constraint list agree on related records.
 The recoded executor checks viability; it does not publish its keys. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

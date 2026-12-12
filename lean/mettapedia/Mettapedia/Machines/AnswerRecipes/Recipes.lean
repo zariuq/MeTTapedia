@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Answer recipes: a cached answer replayed with its identities anchored
@@ -56,6 +58,8 @@ supply `v ↦ v + 100`):
   `isRetained` execution is variant invariant, yet `f($0)` and `f(5)` are variants only
   by a renaming that moves the retained `5`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

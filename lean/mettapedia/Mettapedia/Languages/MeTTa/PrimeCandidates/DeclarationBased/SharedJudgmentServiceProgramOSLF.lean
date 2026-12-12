@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceProgramBackend
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceProgramBackend
 
 /-!
 # Generated OSLF meaning of complete repeated-service runs
@@ -22,6 +24,9 @@ the latter follow only under independent source admission and qualification.
 This is not an unrestricted OSLF decision procedure, an external proof-search
 termination theorem, a raw HOL proof-byte checker, or a full native model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

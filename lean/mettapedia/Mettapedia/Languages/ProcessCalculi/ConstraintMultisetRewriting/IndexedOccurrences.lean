@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # An inexhaustible occurrence supply with exact multiset observations
@@ -8,6 +10,8 @@ Every finite bag can be represented, including duplicate equal values, and
 every finite store has a fresh occurrence of each value. This is a semantic
 supply for occurrence-complete simulations, not a physical storage layout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Micromath.Kernel
-import Mettapedia.Languages.Micromath.ModelExtension
-import Mettapedia.Languages.Micromath.Checking
-import Mettapedia.Languages.Micromath.InstructionSemantics
-import Mettapedia.Languages.Micromath.SharedChecking
+module
+
+public import Mettapedia.Languages.Micromath.Kernel
+public import Mettapedia.Languages.Micromath.ModelExtension
+public import Mettapedia.Languages.Micromath.Checking
+public import Mettapedia.Languages.Micromath.InstructionSemantics
+public import Mettapedia.Languages.Micromath.SharedChecking
 
 /-!
 # Micromath's equational kernel as a represented checking candidate

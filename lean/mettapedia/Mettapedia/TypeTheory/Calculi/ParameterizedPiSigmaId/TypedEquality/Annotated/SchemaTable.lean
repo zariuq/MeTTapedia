@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
 
 /-!
 # Finite schema selections in the existing annotation interface
@@ -8,6 +10,8 @@ The selected table keeps its original addresses. A finite first-order/linearity
 check discharges the existing annotation-lifting theorem's syntactic condition.
 It is not a typing, normalization or computational-admission check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

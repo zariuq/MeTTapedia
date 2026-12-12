@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+
+@[expose] public section
 
 /-!
 # A term without a run steps as in the ambient member
@@ -171,3 +175,5 @@ theorem runEquationSpace_builds_run :
 #print axioms run_not_ambientInContained
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

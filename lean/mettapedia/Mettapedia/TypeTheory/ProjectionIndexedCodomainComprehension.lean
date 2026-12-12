@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ProjectionIndexedComprehension
-import Mettapedia.TypeTheory.CodomainFibrationComprehensionProfile
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedComprehension
+public import Mettapedia.TypeTheory.CodomainFibrationComprehensionProfile
 
 /-!
 # The projection-indexed closed codomain comprehension
@@ -9,6 +11,8 @@ dependent-product adjunctions. Cartesian display squares supply the
 parameter comparisons. Their adjunction mates are identified with the
 canonical slice base-change maps, rather than with unrelated isomorphisms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

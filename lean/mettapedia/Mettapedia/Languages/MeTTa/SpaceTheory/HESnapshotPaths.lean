@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
 
 /-!
 # Binding snapshot traversals on Transform
@@ -8,6 +10,9 @@ independently of the evaluator's control. Their execution preserves
 order, retains duplicate occurrences, and never restores a former
 program world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

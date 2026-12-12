@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
-import Mettapedia.Logic.HOL.PredicateProducts
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
+public import Mettapedia.Logic.HOL.PredicateProducts
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
 
 /-!
 # A predicate reading of the original natural eliminator telescope
@@ -17,6 +19,9 @@ converts the original predecessor-before-result order to HOL Light's
 result-before-predecessor order. Renaming and substitution operate on the
 original presentation terms and the existing HOL syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

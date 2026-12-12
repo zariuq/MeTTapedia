@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRenaming
 
 /-!
 # A transform call is one run of the first-order step
@@ -27,6 +29,8 @@ run for a kernel of reads and takes guarded by absences, on a ground store.
 Scope: instances go to the caller, so no occurrence is made; `absent` of one pattern; a
 ground store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

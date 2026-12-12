@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardReindexing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionSplitting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardReindexing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
 
 /-!
 # Original all-future asks reflect arbitrary names-only declaration extensions
@@ -9,6 +11,8 @@ An injective arity-preserving extension has an explicit unused complement.
 The split equivalence reflects the original ask, and conservative addition
 of that complement reflects it again. Future constraints are never added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

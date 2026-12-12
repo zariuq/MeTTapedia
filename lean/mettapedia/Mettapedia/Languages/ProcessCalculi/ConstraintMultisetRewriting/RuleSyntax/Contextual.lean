@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
 
 /-!
 # Rule syntax over a binding signature: declaration frames
@@ -36,6 +38,8 @@ the state mentions beyond the knowledge and the rule's tells (`information_amalg
 helper step's transition relation is the relation of no program, under every embedding of its
 states, is not stated here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,17 +151,17 @@ theorem copair_opening {F N B : Frame S} (g : Assignment F.arity B.arity)
 
 variable {S} {O : Type} {P : Program (Terms S)}
 
-/-- **The canonical firing**: a rule of the program, opened at the extension by its own
-declarations. -/
-def canonical {F : Frame S} (r : Rule (Terms S)) (member : r ∈ P) (selection : Selection O)
-    (seen : List (Finset O)) : Firing O (declarations S) P F :=
-  ⟨r, member, r.locals, canonicalOpening S F r.locals, selection, seen⟩
+/-- **The canonical firing**: an occurrence of a rule of the program, opened at the extension by the
+rule's own declarations. -/
+def canonical {F : Frame S} (r : Rule (Terms S)) (occurrence : P.Occurrences r)
+    (selection : Selection O) (seen : List (Finset O)) : Firing O (declarations S) P F :=
+  ⟨r, occurrence, r.locals, canonicalOpening S F r.locals, selection, seen⟩
 
 /-- **At declaration frames the canonical opening is fresh at every state**: freshness is the
 coproduct property of the extended frame, whatever the store and the knowledge. -/
-theorem canonical_fresh (s : State (Terms S) O) (r : Rule (Terms S)) (member : r ∈ P)
+theorem canonical_fresh (s : State (Terms S) O) (r : Rule (Terms S)) (occurrence : P.Occurrences r)
     (selection : Selection O) (seen : List (Finset O)) :
-    (canonical (F := s.frame) r member selection seen).Fresh (Frames.contextual S) s := by
+    (canonical (F := s.frame) r occurrence selection seen).Fresh (Frames.contextual S) s := by
   intro B g h
   exact ⟨copair S g h, fun t _ => copair_weaken S g h t, fun t _ => copair_opening S g h t⟩
 

@@ -1,8 +1,10 @@
-import Mettapedia.Ethics.MoralUndecidability
-import Mettapedia.Computability.KolmogorovComplexity.Uncomputability
-import Foundation.FirstOrder.Incompleteness.First
-import Foundation.FirstOrder.Incompleteness.Second
-import Foundation.FirstOrder.Incompleteness.Löb
+module
+
+public import Mettapedia.Ethics.MoralUndecidability
+public import Mettapedia.Computability.KolmogorovComplexity.Uncomputability
+public import Foundation.FirstOrder.Incompleteness.First
+public import Foundation.FirstOrder.Incompleteness.Second
+public import Foundation.FirstOrder.Incompleteness.Löb
 
 /-!
 # Limits that apply to ethics as far as it is encoded
@@ -42,6 +44,8 @@ and moral sentences as sentences of an arithmetic theory.
   theorem), and cannot prove its own consistency
   (`ethical_theory_cannot_prove_own_consistency`, the second).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
-import Mettapedia.TypeTheory.PresheafDependentAdjunction
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
+public import Mettapedia.TypeTheory.PresheafDependentAdjunction
 
 /-!
 # Universal target specifications for retained dependent evidence
@@ -10,6 +12,9 @@ The extension computes on the original certificate, without selecting a
 preimage or truncating the fibre. This is different from changing the
 indexing category, where dependent products need additional hypotheses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

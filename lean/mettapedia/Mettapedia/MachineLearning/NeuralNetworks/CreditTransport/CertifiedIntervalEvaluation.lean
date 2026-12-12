@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionExpressionCertificate
-import Mettapedia.Algebra.IntervalHull
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FinitePrecisionExpressionCertificate
+public import Mettapedia.Algebra.IntervalHull
 
 /-!
 # Kernel-checked interval evaluation
@@ -22,6 +24,9 @@ Splitting the input at `1/2` improves the enclosing hull to
 This module does not model floating-point rounding or claim completeness of
 interval search.  Runtime roundoff remains a separate local certificate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -282,13 +287,13 @@ inductive OneVariable where
   | x
   deriving DecidableEq
 
-private def affineExpression : ScalarExpr OneVariable :=
+def affineExpression : ScalarExpr OneVariable :=
   .add (.multiply (.constant 2) (.variable .x)) (.constant 3)
 
-private def intervalFrom (lower upper : ℝ) : ClosedInterval :=
+def intervalFrom (lower upper : ℝ) : ClosedInterval :=
   ⟨lower, upper⟩
 
-private def affineRealEnvironment : OneVariable → ℝ
+def affineRealEnvironment : OneVariable → ℝ
   | .x => 3 / 2
 
 private def affineIntervalEnvironment : OneVariable → ClosedInterval
@@ -315,18 +320,18 @@ theorem affine_expression_enclosed :
     ClosedInterval.Contains] at sound ⊢
   exact sound
 
-private def dependencyExpression : ScalarExpr OneVariable :=
+def dependencyExpression : ScalarExpr OneVariable :=
   .add (.multiply (.constant 2) (.variable .x))
     (.multiply (.constant (-1)) (.variable .x))
 
-private def dependencyRealEnvironment (value : ℝ) : OneVariable → ℝ
+def dependencyRealEnvironment (value : ℝ) : OneVariable → ℝ
   | .x => value
 
 private def dependencyIntervalEnvironment
     (interval : ClosedInterval) : OneVariable → ClosedInterval
   | .x => interval
 
-private def dependencyOutput (input : ClosedInterval) : ClosedInterval :=
+def dependencyOutput (input : ClosedInterval) : ClosedInterval :=
   .add (.multiply (.point 2) input) (.multiply (.point (-1)) input)
 
 private theorem dependencyCertificate (value : ℝ) (input : ClosedInterval)
@@ -343,9 +348,9 @@ theorem dependencyExpression_realEval (value : ℝ) :
   simp [dependencyExpression, dependencyRealEnvironment, ScalarExpr.realEval]
   ring
 
-private def unitInterval : ClosedInterval := intervalFrom 0 1
-private def leftHalf : ClosedInterval := intervalFrom 0 (1 / 2)
-private def rightHalf : ClosedInterval := intervalFrom (1 / 2) 1
+def unitInterval : ClosedInterval := intervalFrom 0 1
+def leftHalf : ClosedInterval := intervalFrom 0 (1 / 2)
+def rightHalf : ClosedInterval := intervalFrom (1 / 2) 1
 
 /-- Direct evaluation reproduces the source's dependency-effect range
 `2 * [0,1] - [0,1] = [-1,2]`. -/
@@ -363,7 +368,7 @@ theorem unitInterval_covered_by_halves (value : ℝ)
   · exact Or.inl ⟨membership.1, left⟩
   · exact Or.inr ⟨le_of_not_ge left, membership.2⟩
 
-private def splitDependencyOutput : ClosedInterval :=
+def splitDependencyOutput : ClosedInterval :=
   .hull (dependencyOutput leftHalf) (dependencyOutput rightHalf)
 
 /-- Splitting at `1/2` reproduces the improved source hull

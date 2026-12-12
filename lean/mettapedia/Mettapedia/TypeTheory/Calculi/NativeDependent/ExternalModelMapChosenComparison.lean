@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
 
 /-!
 # Earned comparisons on the finite chosen source image
@@ -13,6 +15,9 @@ chosen-image preservation field is supplied.
 These comparisons are on actual finite comprehension telescopes. Retained raw
 contexts require the presentation isomorphism in the next layer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

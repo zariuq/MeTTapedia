@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReverseIndexSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
-import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReverseIndexSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
 
 /-!
 # Structured reverse-dependency buckets
@@ -13,6 +15,9 @@ exactly this structured list when started from the empty index.
 Only the subsequent coordinate observation forgets reference multiplicity;
 it targets the existing dependency worklist, not another lookup engine.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfStructuredReverseDependencies
 

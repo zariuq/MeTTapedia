@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.SchemaValueGate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SchemaValueGate
 
 /-!
 # Cross-runtime fixtures for schema information and action evidence
@@ -15,6 +17,9 @@ definitions.  The negative rows are deliberate boundaries, not malformed
 inputs to be ignored.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.GauthierSchemaInformationFixtures
 
 open Mettapedia.GSLT.LanguageDef.GauthierE1
@@ -27,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.GauthierActionEvidencePCBridge
 open Mettapedia.InformationTheory.FiniteBrierInformation
 open Mettapedia.GSLT.LanguageDef.GauthierSchemaValueGate
 
-private def jsonEscapeChar : Char → String
+def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -35,26 +40,26 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | character => character.toString
 
-private def jsonString (value : String) : String :=
+def jsonString (value : String) : String :=
   "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String :=
+def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
-private def jsonArray (values : List String) : String :=
+def jsonArray (values : List String) : String :=
   "[" ++ String.intercalate "," values ++ "]"
 
-private def renderNatArray (values : List Nat) : String :=
+def renderNatArray (values : List Nat) : String :=
   jsonArray (values.map toString)
 
-private def roleName : HoleRole → String
+def roleName : HoleRole → String
   | .root => "root"
   | .code => "code"
   | .value => "value"
 
 mutual
 
-private def renderPattern : Pattern → String
+def renderPattern : Pattern → String
   | .hole key =>
       "{" ++
         "\"kind\":\"hole\"," ++
@@ -69,14 +74,14 @@ private def renderPattern : Pattern → String
         "\"children\":" ++ renderPatterns children ++
       "}"
 
-private def renderPatterns (patterns : List Pattern) : String :=
+def renderPatterns (patterns : List Pattern) : String :=
   jsonArray (patterns.map renderPattern)
 
 end
 
 mutual
 
-private def renderSchemaPattern : SchemaPattern → String
+def renderSchemaPattern : SchemaPattern → String
   | .hole role index =>
       "{" ++
         "\"kind\":\"hole\"," ++
@@ -90,13 +95,13 @@ private def renderSchemaPattern : SchemaPattern → String
         "\"children\":" ++ renderSchemaPatterns children ++
       "}"
 
-private def renderSchemaPatterns (patterns : List SchemaPattern) : String :=
+def renderSchemaPatterns (patterns : List SchemaPattern) : String :=
   jsonArray (patterns.map renderSchemaPattern)
 
 end
 
 
-private def renderRatio (numerator : Int) (denominator : Nat) : String :=
+def renderRatio (numerator : Int) (denominator : Nat) : String :=
   "{" ++
     "\"numerator\":" ++ toString numerator ++ "," ++
     "\"denominator\":" ++ toString denominator ++
@@ -264,7 +269,7 @@ theorem valueFixture_sound :
 
 /-! ## Deterministic JSONL rendering -/
 
-private def renderIdentityFixture : String :=
+def renderIdentityFixture : String :=
   "{" ++
     "\"kind\":\"schema_identity\"," ++
     "\"case\":\"input_swap_and_role_boundary\"," ++
@@ -278,7 +283,7 @@ private def renderIdentityFixture : String :=
     "\"role_erased_code_value_equal\":" ++ jsonBool erasedRolesEqual ++
   "}"
 
-private def renderSupportFixture : String :=
+def renderSupportFixture : String :=
   "{" ++
     "\"kind\":\"causal_support\"," ++
     "\"case\":\"raw_rows_vs_source_roots\"," ++
@@ -290,7 +295,7 @@ private def renderSupportFixture : String :=
     "\"independent_root_count\":" ++ toString independentRootSupport ++
   "}"
 
-private def renderBankFixture : String :=
+def renderBankFixture : String :=
   "{" ++
     "\"kind\":\"credal_schema_bank\"," ++
     "\"cases\":[" ++
@@ -305,7 +310,7 @@ private def renderBankFixture : String :=
         "\"expected\":\"rejected\"}]" ++
   "}"
 
-private def renderActionFixture : String :=
+def renderActionFixture : String :=
   "{" ++
     "\"kind\":\"action_evidence\"," ++
     "\"action\":" ++ toString actionZero.val ++ "," ++
@@ -325,7 +330,7 @@ private def renderActionFixture : String :=
     "\"rejected_schema_promotable\":false" ++
   "}"
 
-private def renderInformationFixture : String :=
+def renderInformationFixture : String :=
   "{" ++
     "\"kind\":\"proper_score_information\"," ++
     "\"informative_two_mode_value\":" ++ renderRatio 1 2 ++ "," ++
@@ -334,7 +339,7 @@ private def renderInformationFixture : String :=
     "\"misleading_uncalibrated_risk\":" ++ renderRatio 1 1 ++
   "}"
 
-private def renderValueFixture : String :=
+def renderValueFixture : String :=
   "{" ++
     "\"kind\":\"schema_value_gate\"," ++
     "\"accepted_net_value\":" ++ renderRatio 1 5 ++ "," ++
@@ -348,7 +353,7 @@ private def renderValueFixture : String :=
       "{\"pc_on\":1,\"interaction\":-10}]" ++
   "}"
 
-private def metaFixture : String :=
+def metaFixture : String :=
   "{" ++
     "\"kind\":\"meta\"," ++
     "\"schema\":\"gslt.schema_information.v1\"," ++

@@ -1,14 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
-import Mettapedia.Languages.MeTTa.RuntimeSpec
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
-import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceProofFlow
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
-import Mettapedia.TypeTheory.ModalCwF
+module
+
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.RuntimeSpec
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+public import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceProofFlow
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+public import Mettapedia.TypeTheory.ModalCwF
 
 /-!
 # A staged-reflective type-theory candidate for the MeTTa family
@@ -60,6 +62,9 @@ development.  Its pinned count audits that list, not overall completion or
 exhaustiveness of the design obligations.  The witness assembly does not
 claim a completed language specification or a full executable modal checker.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.Experimental.StagedReflective

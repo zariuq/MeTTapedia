@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
 
 /-!
 # Contextual values under a binding declaration
@@ -21,6 +23,8 @@ reduct (`declaredReduct?_ambient`); a smaller one leaves the values that reach p
 Under the capture convention the binding occurrence names every capture binder in order, so a contextual value's body
 is the value itself (`contextualValue?_captureSpine`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

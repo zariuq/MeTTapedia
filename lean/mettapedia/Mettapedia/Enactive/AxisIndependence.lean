@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
-import Mettapedia.Enactive.Razor
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
+public import Mettapedia.Enactive.Razor
 
 /-!
 # Hierarchical order, completion weakness, quantale weakness, and code length
@@ -32,6 +34,8 @@ References:
 - J. Rissanen, *Modeling by Shortest Data Description* (1978), for an early
   description-length criterion distinct from the other readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

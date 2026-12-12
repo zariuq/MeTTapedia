@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationGrowth
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationGrowth
 
 /-! # Memoized abstraction on addressed HOL syntax
 
@@ -6,6 +8,9 @@ The work table is keyed by source address and binder depth. Only source
 addresses are traversed. The destination contains template nodes and result
 handles. Mathematical readback occurs exclusively in the erased invariants.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 
@@ -73,21 +78,21 @@ def ClosesIn (src dst : Graph) (name : Name) (ty input depth result : Id) : Prop
   ∀ τ κ, FaithfulTypes src τ → ∀ ctx t, ctx.length = depth → Located τ κ src ctx input t →
     Located τ κ dst (ctx ++ [ty]) result (t.closeFreeAt ⟨name,τ ty⟩ depth)
 
-private structure Transformation (src dst : Graph) (name : Name) (ty i d j : Id) : Prop where
+structure Transformation (src dst : Graph) (name : Name) (ty i d j : Id) : Prop where
   raw : Closes src dst name ty i d j
   located : ClosesIn src dst name ty i d j
 
-private theorem Transformation.later (h : Transformation src dst name ty i d j) (e : Extends dst out) :
+theorem Transformation.later (h : Transformation src dst name ty i d j) (e : Extends dst out) :
     Transformation src out name ty i d j :=
   ⟨h.raw.later e,fun τ κ faithful ctx t len r => (h.located τ κ faithful ctx t len r).later e⟩
 
-private theorem atConst (e : Extends src dst) (s : keyAt? src i = some (.const c ct))
+theorem atConst (e : Extends src dst) (s : keyAt? src i = some (.const c ct))
     (t : keyAt? dst j = some (.const c ct)) : Transformation src dst name ty i d j := by
   refine ⟨closeConst s t,?_⟩; intro τ κ _ ctx term _ h
   cases h <;> simp_all [DBTerm.closeFreeAt]
   exact .const t (lt_of_lt_of_le (by assumption) e.types_size_le)
 
-private theorem atBound (s : keyAt? src i = some (.bound k kt))
+theorem atBound (s : keyAt? src i = some (.bound k kt))
     (t : keyAt? dst j = some (.bound k kt)) : Transformation src dst name ty i d j := by
   refine ⟨closeBound s t,?_⟩; intro τ κ _ ctx term _ h
   cases h <;> simp_all [DBTerm.closeFreeAt]
@@ -96,13 +101,13 @@ private theorem atBound (s : keyAt? src i = some (.bound k kt))
   obtain ⟨lt,_⟩ := List.getElem?_eq_some_iff.mp slot
   simpa [List.getElem?_append_left lt] using slot
 
-private theorem atHere (s : keyAt? src i = some (.free name ty))
+theorem atHere (s : keyAt? src i = some (.free name ty))
     (t : keyAt? dst j = some (.bound d ty)) : Transformation src dst name ty i d j := by
   refine ⟨closeHere s t,?_⟩; intro τ κ _ ctx term len h
   cases h <;> simp_all
   exact .bound t (by simp [← len])
 
-private theorem atOther (e : Extends src dst) (s : keyAt? src i = some (.free other ot))
+theorem atOther (e : Extends src dst) (s : keyAt? src i = some (.free other ot))
     (t : keyAt? dst j = some (.free other ot)) (different : ¬(other = name ∧ ot = ty))
     (live : ot < src.types.size) (needle : ty < src.types.size) :
     Transformation src dst name ty i d j := by
@@ -113,7 +118,7 @@ private theorem atOther (e : Extends src dst) (s : keyAt? src i = some (.free ot
     exact different (congrArg Var.name eq).symm (faithful _ _ live needle (congrArg Var.ty eq).symm))] 
   exact .free t (lt_of_lt_of_le live e.types_size_le)
 
-private theorem atApp (s : keyAt? src i = some (.app f a))
+theorem atApp (s : keyAt? src i = some (.app f a))
     (t : keyAt? dst j = some (.app f' a'))
     (left : Transformation src dst name ty f d f') (right : Transformation src dst name ty a d a') :
     Transformation src dst name ty i d j := by
@@ -123,7 +128,7 @@ private theorem atApp (s : keyAt? src i = some (.app f a))
   exact .app t (left.located τ κ faithful _ _ len (by assumption))
     (right.located τ κ faithful _ _ len (by assumption))
 
-private theorem atLam (e : Extends src dst) (s : keyAt? src i = some (.lam dm b))
+theorem atLam (e : Extends src dst) (s : keyAt? src i = some (.lam dm b))
     (t : keyAt? dst j = some (.lam dm b')) (child : Transformation src dst name ty b (d+1) b') :
     Transformation src dst name ty i d j := by
   refine ⟨closeLam s t child.raw,?_⟩; intro τ κ faithful ctx term len h
@@ -134,28 +139,28 @@ private theorem atLam (e : Extends src dst) (s : keyAt? src i = some (.lam dm b)
 
 /-- Source addresses index the table directly. Only depths actually reached
 at a source node occupy entries in its local list. -/
-private structure Memo where
+structure Memo where
   rows : Array (List (Nat × Id))
   size : Nat
 
-private def Memo.read (m : Memo) (i depth : Nat) : Option Id :=
+def Memo.read (m : Memo) (i depth : Nat) : Option Id :=
   m.rows[i]?.bind (fun cells => cells.lookup depth)
 
-private def Memo.add (m : Memo) (i depth j : Nat) : Memo :=
+def Memo.add (m : Memo) (i depth j : Nat) : Memo :=
   ⟨m.rows.modify i ((depth,j) :: ·), m.size+1⟩
 
-private structure Work (src : Graph) (name : Name) (ty : Id) where
+structure Work (src : Graph) (name : Name) (ty : Id) where
   graph : Graph
   fromSource : Extends src graph
   interned : Interns src graph
   memo : Memo
   valid {i d j : Nat} : memo.read i d = some j → Transformation src graph name ty i d j
 
-private def Work.grow (s : Work src name ty) (out : Graph) (ext : Extends s.graph out) (wrote : Interns s.graph out) :
+def Work.grow (s : Work src name ty) (out : Graph) (ext : Extends s.graph out) (wrote : Interns s.graph out) :
     Work src name ty :=
   ⟨out,s.fromSource.trans ext,s.interned.trans wrote,s.memo,fun h => (s.valid h).later ext⟩
 
-private def Work.record (s : Work src name ty) (i d j : Id)
+def Work.record (s : Work src name ty) (i d j : Id)
     (ok : Transformation src s.graph name ty i d j) : Work src name ty where
   graph := s.graph
   fromSource := s.fromSource
@@ -178,19 +183,19 @@ private def Work.record (s : Work src name ty) (i d j : Id)
     · apply s.valid
       simpa [Memo.add,Memo.read,Array.getElem?_modify,same] using hit
 
-private structure Visit (before : Work src name ty) (i d : Id) where
+structure Visit (before : Work src name ty) (i d : Id) where
   state : Work src name ty
   grows : Extends before.graph state.graph
   id : Id
   ok : Transformation src state.graph name ty i d id
 
-private def done (s : Work src name ty) (i d j : Id) (ok : Transformation src s.graph name ty i d j) :
+def done (s : Work src name ty) (i d j : Id) (ok : Transformation src s.graph name ty i d j) :
     Visit s i d := ⟨s.record i d j ok,.refl _,j,ok⟩
 
-private def Visit.prepend {s : Work src name ty} (v : Visit s i d) (before : Work src name ty) (e : Extends before.graph s.graph) :
+def Visit.prepend {s : Work src name ty} (v : Visit s i d) (before : Work src name ty) (e : Extends before.graph s.graph) :
     Visit before i d := ⟨v.state,e.trans v.grows,v.id,v.ok⟩
 
-private def walk (src : Graph) (name : Name) (ty : Id) (needle : ty < src.types.size) :
+def walk (src : Graph) (name : Name) (ty : Id) (needle : ty < src.types.size) :
     (fuel : Nat) → (s : Work src name ty) → (i d : Id) → Option (Visit s i d)
   | 0, _, _, _ => none
   | fuel+1,s,i,d => do
@@ -242,7 +247,7 @@ private def walk (src : Graph) (name : Name) (ty : Id) (needle : ty < src.types.
         have ok := atLam (child.state.fromSource.trans ext) (read.trans (congrArg some k)) (putNode_key _ node) (child.ok.later ext)
         return (done next i d p.2 ok).prepend s (child.grows.trans ext)
 
-private def beginWork (src : Graph) (name : Name) (ty : Id) : Work src name ty :=
+def beginWork (src : Graph) (name : Name) (ty : Id) : Work src name ty :=
   ⟨src,.refl _,.refl,⟨Array.replicate src.terms.size [],0⟩,by
     intro i d j hit
     by_cases found : i < src.terms.size <;> simp [Memo.read,found] at hit⟩

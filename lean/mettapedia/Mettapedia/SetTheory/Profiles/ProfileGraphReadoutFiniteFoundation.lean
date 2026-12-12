@@ -1,5 +1,9 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFinite
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFinite
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
+
+@[expose] public section
 
 /-!
 # Computed partial Foundation domains for finite graphs
@@ -123,3 +127,5 @@ theorem eligible_material_domain (parent : α) :
   (eligible_accessibility edge parent).trans HSet.wf_decorate_iff.symm
 
 end Mettapedia.SetTheory.Profiles.ProfileGraphReadout.Finite.Foundation
+
+end

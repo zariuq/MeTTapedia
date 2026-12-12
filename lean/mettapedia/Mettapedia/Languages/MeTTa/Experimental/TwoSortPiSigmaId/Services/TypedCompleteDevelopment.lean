@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CompleteDevelopment
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.SubjectReduction
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CompleteDevelopment
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.SubjectReduction
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
 
 /-!
 # Typed complete development for the two-sort experiment
@@ -21,6 +23,9 @@ This module intentionally stays inside the purified kernel boundary:
 It does **not** reintroduce the archived prototype parser, fuel evaluator, or
 CLI tooling.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services
 

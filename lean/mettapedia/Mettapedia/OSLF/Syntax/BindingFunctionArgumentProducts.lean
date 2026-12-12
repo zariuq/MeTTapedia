@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+module
+
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
 
 /-!
 # Product presentation of ordered contextual constructor arguments
@@ -7,6 +9,9 @@ The original function-argument tuple is naturally a finite product of its
 actual whole-context function objects. This comparison preserves argument
 order and uses the same clone substitution action as the constructor model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureGlobalSearch
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureGlobalSearch
 
 /-!
 # Effective competing-search controls
@@ -9,6 +11,8 @@ the compression and the actual greedy scheduler eventually commits. Finite
 budgets, including those on an empty source with no feature, never certify
 exhaustion of the unbounded program enumeration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

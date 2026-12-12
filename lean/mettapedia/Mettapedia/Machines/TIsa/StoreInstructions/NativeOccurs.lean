@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleEmission
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleEmission
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores
 
 /-!
 # Native propagation of an application occurrence bit
@@ -10,6 +12,9 @@ The application reads the bits of its children. It stops at
 the first set bit, writes the resulting bit to its own cell,
 and preserves the previously computed bits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

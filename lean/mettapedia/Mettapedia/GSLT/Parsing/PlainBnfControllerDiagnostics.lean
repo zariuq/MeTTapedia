@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerObservedAnswers
-import Mettapedia.GSLT.Parsing.PlainBnfGraphDiagnosticsSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerObservedAnswers
+public import Mettapedia.GSLT.Parsing.PlainBnfGraphDiagnosticsSourceExecution
 
 /-!
 # Productive discovery followed by ordered unproductive diagnostics
@@ -13,6 +15,8 @@ in the independently defined grammar least fixed point.
 This connects selected source calls. The entire analysis wrapper, reachability,
 generated continuations, and native execution remain separate boundaries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerDiagnostics
 

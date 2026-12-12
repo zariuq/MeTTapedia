@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
 
 /-!
 # Joint freshness of the actual indexed native packet family
@@ -9,6 +11,9 @@ those packets, with arbitrary target frames, are assembled by the existing
 raw patch construction. No model, admission or consistency assumption is
 needed for this freshness statement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

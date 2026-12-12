@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Bridges.WMNativeCapabilityComputation
-import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
+module
+
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityComputation
+public import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
 
 /-!
 # Authored WM execution traces in the relational internal language
@@ -14,6 +16,9 @@ but not an equivalence of evidence fibres: distinct executions remain
 distinct data.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -115,15 +120,15 @@ theorem totalBooleanCapability_all_supported (request : Bool × Unit) :
     totalBooleanCapability.supports request.1 request.2 :=
   trivial
 
-private def specimenState : WMTerm .state :=
+def specimenState : WMTerm .state :=
   .revise (.state "on") (.state "off")
-private def specimenQuery : WMTerm .query := .query "available"
-private def specimenRequest : TermRequest := (specimenState, specimenQuery)
-private def specimenAnswer : Bool :=
+def specimenQuery : WMTerm .query := .query "available"
+def specimenRequest : TermRequest := (specimenState, specimenQuery)
+def specimenAnswer : Bool :=
   booleanReading.extract (booleanReading.denote specimenState)
     (booleanReading.denote specimenQuery)
 
-private def specimenReceipt :
+def specimenReceipt :
     (termCapabilityChain totalBooleanCapability).evidence
       specimenRequest specimenAnswer :=
   ⟨(booleanReading.denote specimenState,

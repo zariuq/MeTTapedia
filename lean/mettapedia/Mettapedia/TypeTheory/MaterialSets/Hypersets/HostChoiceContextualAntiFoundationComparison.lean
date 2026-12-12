@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualObserverComparison
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFoundedFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
-import Mettapedia.SetTheory.AntiFoundation.Core
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualObserverComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFoundedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
+public import Mettapedia.SetTheory.AntiFoundation.Core
 
 /-!
 # Graph anti-foundation and the well-founded material embedding
@@ -22,6 +24,9 @@ is exactly its original well-foundedness. The comparison covers this actual
 embedding; it does not identify all varying contextual well-founded values
 with constant bare values. The host-Choice model remains explicitly optional.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

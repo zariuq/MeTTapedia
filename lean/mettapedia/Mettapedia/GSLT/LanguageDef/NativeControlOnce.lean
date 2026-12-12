@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalScopes
-import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalScopes
+public import Mettapedia.GSLT.LanguageDef.HostGoalDelimiters
 
 /-!
 # Local commitment across native and host control
@@ -23,6 +25,8 @@ evaluation rules.  These laws neither postpone those constraints nor authorize
 moving additional constraints across the delimiter.  In particular, PeTTa's
 outer `let` can constrain the operand before `once` starts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

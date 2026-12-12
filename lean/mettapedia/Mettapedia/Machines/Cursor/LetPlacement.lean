@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.LetChoicePackets
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Machines.Cursor.LetChoicePackets
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Outer and inner let placement
@@ -15,6 +17,8 @@ known candidate allows arbitrary code, and bag observations can admit a
 permutation of independent nondeterministic choices. Neither law erases
 ordered observations, effects, or collection boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HostCallMachine
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostCallMachine
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Fault-aware query replies in the indexed cursor language
@@ -20,6 +22,8 @@ Authored coGSLT declarations can specify mode/admission evidence over this
 operational interface. Such declarations are additional information, not a
 replacement for the reply semantics or an automatic compilation theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

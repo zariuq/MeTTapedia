@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dedukti.HOLHubTransport
-import Mettapedia.Logic.HOL.EtaConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingFacts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingPointedTyping
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubTransport
+public import Mettapedia.Logic.HOL.EtaConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingFacts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingPointedTyping
 
 /-!
 # The HOL hub of Dedukti and the HOL fiber of a code package
@@ -48,6 +50,9 @@ with an interpreted constant equates more (`SetProfile.DeduktiHubFiber`, at
 `add x zero` and `x`).  Whether it is exactly βη for readings whose package
 adds no equation between read terms is not decided here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

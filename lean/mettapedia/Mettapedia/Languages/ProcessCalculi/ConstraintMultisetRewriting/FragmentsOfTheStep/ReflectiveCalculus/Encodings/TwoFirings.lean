@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
 
 /-!
 # An instance of `succeeds_beside` whose success needs two firings, beside a competing row and rule
@@ -10,6 +12,9 @@ firings is used there only through the general proof. Here the system needs two 
 neighbour holds a row `*@0` that `firstRule` also matches, and a rule that takes `*@0`
 (`rivalSystem`). The instance (`two_firings_beside_rival`) replays both firings beside it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,16 +61,16 @@ def rivalSystem : System := ⟨{rivalRule}, single blockerRow⟩
 
 theorem chain_positive (ω : G [] .nm) : ∀ r ∈ (chainSystem ω).program, RuleSyntax.Scope.Positive r := by
   intro r member
-  rcases member with isFirst | isSecond
+  rcases RuleSyntax.Program.mem_insert.mp member with isFirst | isSecond
   · rw [isFirst]
     exact ⟨fun _ inside => absurd inside List.not_mem_nil, rfl⟩
-  · rw [Set.mem_singleton_iff.mp isSecond]
+  · rw [RuleSyntax.Program.mem_singleton.mp isSecond]
     exact ⟨fun _ inside => absurd inside List.not_mem_nil, rfl⟩
 
 /-! ## The first firing -/
 
 abbrev firing₁ (ω : G [] .nm) : RuleSyntax.Firing ℕ decl (chainProgram ω) (single blockerRow).frame :=
-  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) firstRule (Set.mem_insert _ _)
+  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) firstRule ⟨none, rfl⟩
     ⟨[0], [], [1]⟩ []
 
 /-- The state after the first firing. -/
@@ -103,7 +108,7 @@ theorem label₁ (ω : G [] .nm) :
 
 abbrev firing₂ (ω : G [] .nm) : RuleSyntax.Firing ℕ decl (chainProgram ω) (state₁ ω).frame :=
   RuleSyntax.Contextual.canonical (F := (state₁ ω).frame) (secondRule ω)
-    (Set.mem_insert_of_mem _ (Set.mem_singleton _)) ⟨[1], [], [2]⟩ []
+    ⟨some PUnit.unit, rfl⟩ ⟨[1], [], [2]⟩ []
 
 /-- The state after the second firing. -/
 abbrev state₂ (ω : G [] .nm) : ByInstantiation.State := (firing₂ ω).result knowledge (state₁ ω)

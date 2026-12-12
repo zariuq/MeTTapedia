@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.PathMap.Core
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Mettapedia.OSLF.PathMap.Core
 
 /-!
 # PathMap Zipper Interface
@@ -35,6 +39,8 @@ at `root`.  Concrete implementations carry this as a proof obligation.
 - ZipperIteration:   https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html
 - PathMap book:      `1.01.00_algebraic_ops.md`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PathMap
 
@@ -243,7 +249,8 @@ inductive AlgebraicStatus where
   | none     : AlgebraicStatus
   | identity : AlgebraicStatus
   | modified : AlgebraicStatus
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.PathMap.AlgebraicStatus
+derive_enum_index _root_.Mettapedia.PathMap.AlgebraicStatus
 
 /-! ## Lattice extension: join_into and join_all -/
 
@@ -414,7 +421,7 @@ inductive ZipperCreateResult (Z : Type*) where
   | ok      : Z → ZipperCreateResult Z
   /-- Access conflict (e.g. exclusive path already held). -/
   | conflict : ZipperCreateResult Z
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.PathMap.ZipperCreateResult
 
 /-- Factory for creating read and write zippers from a root store.
 

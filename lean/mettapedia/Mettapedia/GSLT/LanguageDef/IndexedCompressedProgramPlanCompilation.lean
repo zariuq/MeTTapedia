@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedEffectMachinePhysicalRefinement
-import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedEffectMachinePhysicalRefinement
+public import Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
 
 /-!
 # Generated compressed-program plan compilation
@@ -15,6 +17,9 @@ alphabets below witness that the plan is data interpreted by one fixed
 compiler interface; the third has five source kinds and is the additive
 inventory canary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.IndexedCompressedProgramPlanCompilation
 
@@ -755,7 +760,7 @@ def firstOrderTableCapabilities : List FirstOrderTableCapability :=
     .orderedHypothesis, .mandatoryVariable, .assertionApartness,
     .activeApartness, .labelKind]
 
-private theorem firstOrderTableCapabilities_nodup :
+theorem firstOrderTableCapabilities_nodup :
     firstOrderTableCapabilities.Nodup := by decide
 
 def firstOrderTableInventory :

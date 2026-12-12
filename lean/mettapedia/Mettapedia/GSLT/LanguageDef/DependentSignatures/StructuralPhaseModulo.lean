@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseRules
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralModuloPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseRules
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralModuloPrograms
 
 /-! # One installed dependent Transform program for one reaction modulo equations
 
@@ -8,6 +10,9 @@ the Transform state. Equations in either orientation preserve the phase.
 The rewrite crosses it, and an after row cannot fire another rewrite.
 A whole path uses one finite pool per inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseModulo
@@ -188,7 +193,7 @@ theorem installed_path : Crosses (R := Programs.rules) heads scalars Programs.de
   exact replay_round (R := Programs.rules) heads scalars Programs.decoder eqs rules ctx schedule
     (natRow start) (natRow finish) StructuralModuloPrograms.Example.one_reaction
 
-private def firstOffer := StructuralModuloPrograms.Example.offer (equations eqs) ⟨0,by decide⟩ (fun _ => redex)
+def firstOffer := StructuralModuloPrograms.Example.offer (equations eqs) ⟨0,by decide⟩ (fun _ => redex)
 
 theorem active_equation_without_crossing :
     let b := provider (R := Programs.rules) heads scalars Programs.decoder eqs rules ctx firstOffer []

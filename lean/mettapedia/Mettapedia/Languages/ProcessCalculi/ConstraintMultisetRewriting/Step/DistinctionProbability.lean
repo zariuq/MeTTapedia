@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
-import Mettapedia.GSLT.Distinction.Probabilistic.System
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
+public import Mettapedia.GSLT.Distinction.Probabilistic.System
 
 /-!
 # Probability observers of transform programs
@@ -15,6 +17,8 @@ For an encoding, preservation of all pushed-forward code masses and current
 readings is exactly probabilistic bisimulation of its kernel. The statement
 includes refusal mass through the mass of the whole space.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionProbability

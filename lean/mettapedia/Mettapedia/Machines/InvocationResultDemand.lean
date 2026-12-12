@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ContextualCBPV
-import Mettapedia.Machines.DemandedResultAdmission
+module
+
+public import Mettapedia.Machines.ContextualCBPV
+public import Mettapedia.Machines.DemandedResultAdmission
 
 /-!
 # Result receivers at contextual call entry
@@ -20,6 +22,8 @@ groundness, the finite-node classifier and complete source elaboration remain
 separate correspondence obligations. These bounds count kernel transitions,
 not C activations or source-level fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

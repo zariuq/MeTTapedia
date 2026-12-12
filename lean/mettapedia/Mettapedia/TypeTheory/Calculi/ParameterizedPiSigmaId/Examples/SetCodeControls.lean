@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeTypingProofs
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedPredicatePolymorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeTypingProofs
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedPredicatePolymorphism
 
 /-!
 # Source application receipts and a wrong product definition
@@ -8,6 +10,9 @@ The positive source derivation applies identity to a reflexivity witness.
 Its actual premise receipts feed the generic application producer. A separate
 model control rejects a product body that always returns the empty set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SetCodeControls

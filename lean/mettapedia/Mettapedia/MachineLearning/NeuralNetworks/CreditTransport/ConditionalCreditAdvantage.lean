@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.MinimumInterferenceCredit
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CoordinatewiseNormalizedTransport
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.MinimumInterferenceCredit
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CoordinatewiseNormalizedTransport
 
 /-!
 # Robust and work-normalized conditional credit advantage
@@ -16,6 +18,9 @@ The resulting gate is sufficient, not magical: it certifies a stronger lower
 bound for the retention-weighted objective.  It does not turn a lower-bound
 comparison into a claim about realized discovery yield.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

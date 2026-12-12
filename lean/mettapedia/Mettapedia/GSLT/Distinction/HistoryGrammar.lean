@@ -1,7 +1,9 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.History
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Causality.Trace
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.History
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Causality.Trace
 
 /-!
 # The history grammar of the distinction calculus as a GSLT
@@ -43,6 +45,8 @@ Hennessy–Milner system (`eventSystem`).
   `3`.  Rho has no general deletion, so this is the regime of its global loop
   law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

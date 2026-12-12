@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.PeanoAddSpecialization
-import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.PeanoAddSpecialization
+public import Mettapedia.GSLT.LanguageDef.ArithmeticExtension
 
 /-!
 # Peano addition and exact-integer addition agree on naturals
@@ -17,6 +19,8 @@ after embedding Peano numerals into nonnegative integers.  The result is a
 small semantic calibration for the primitive-call compiler rung; it does not
 turn that rung into a generic compiler generator.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PeanoExactArithmeticAddBridge
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
 
 /-!
 # Exact rule-selector compilation
@@ -14,6 +16,8 @@ The construction is independent of the meaning of keys and rules.  A proof
 label, a state/token parser action, a bytecode opcode, and a singleton equation
 head are all instances of the same optimization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
 

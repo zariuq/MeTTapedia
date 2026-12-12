@@ -1,4 +1,39 @@
-import Mettapedia.Languages.MM0.Formats.MMB.BorrowedProofCursor
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.BorrowedProofCursor
+
+import all Mettapedia.Languages.MM0.Formats.MMB.BorrowedProofCursor
+import all Mettapedia.Languages.MM0.Formats.MMB.MachineControls
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+import all Mettapedia.GSLT.Distinction.SimulationComposition
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.GSLT.Distinction.SpanTransport
+import all Mettapedia.GSLT.Distinction.DependentComposition
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBDefinitionUnificationSoundness
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBRunSoundness
+import all Mettapedia.GSLT.Distinction.BehaviouralMetric
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBStateScopeSoundness
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Nat.Sqrt
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Finset.Fold
+import all Mathlib.Data.Finset.Image
+import all Mathlib.Data.Finset.Lattice.Fold
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.List.Dedup
+import all Mathlib.Data.List.Perm.Basic
+public section
 
 /-!
 # Reached, source-indexed MMB checking checkpoints
@@ -50,7 +85,7 @@ def advance {tables : Tables} {mode : Mode} {source : Source} {initial : State}
 theorem advance_observation {tables : Tables} {mode : Mode} {source : Source} {initial : State}
     (extra : Nat) (checkpoint : Checkpoint tables mode source initial) :
     (advance extra checkpoint).observation =
-      (BorrowedProofCursor.eventMachine tables mode source).continueRun extra checkpoint.observation := rfl
+      (BorrowedProofCursor.eventMachine tables mode source).continueRun extra checkpoint.observation := by exact Eq.refl _
 
 theorem advance_reached {tables : Tables} {mode : Mode} {source : Source} {initial : State}
     (extra : Nat) (checkpoint : Checkpoint tables mode source initial) :
@@ -181,33 +216,30 @@ theorem assertion_derives
 
 namespace Controls
 
-private def scope : Scope := ⟨7, 19, 3⟩
-private def initial : State := ⟨[], [], [], [], 0, 0⟩
-private def firstSource : Source := .ofCommands scope [.term 0, .thm 0]
-private def differentSource : Source := .ofCommands scope [.term 1, .thm 0]
-private def differentTables : Tables := { MMB.Controls.tables with thms := [] }
-private def entry : ThmEntry := ⟨[], [.term 0]⟩
+def scope : Scope := ⟨7, 19, 3⟩
+def initial : State := ⟨[], [], [], [], 0, 0⟩
+def firstSource : Source := .ofCommands scope [.term 0, .thm 0]
+def differentSource : Source := .ofCommands scope [.term 1, .thm 0]
+def differentTables : Tables := { MMB.Controls.tables with thms := [] }
+def entry : ThmEntry := ⟨[], [.term 0]⟩
 
 theorem begin_has_no_verdict :
-    assertionVerdict entry false (begin MMB.Controls.tables .assertion firstSource initial) = none := by
-  rfl
+    assertionVerdict entry false (begin MMB.Controls.tables .assertion firstSource initial) = none := by exact Eq.refl _
 
 theorem suspended_unifier_has_no_verdict :
     assertionVerdict entry false
-      (advance 2 (begin MMB.Controls.tables .assertion firstSource initial)) = none := by
-  rfl
+      (advance 2 (begin MMB.Controls.tables .assertion firstSource initial)) = none := by exact Eq.refl _
 
 theorem resumed_theorem_accepted :
     assertionVerdict entry false
-      (advance 4 (advance 2 (begin MMB.Controls.tables .assertion firstSource initial))) = some true := by
-  rfl
+      (advance 4 (advance 2 (begin MMB.Controls.tables .assertion firstSource initial))) = some true := by exact Eq.refl _
 
 theorem exact_split_checkpoint :
     advance 4 (advance 2 (begin MMB.Controls.tables .assertion firstSource initial)) =
       advance 6 (begin MMB.Controls.tables .assertion firstSource initial) :=
   advance_add _ _ _
 
-theorem labels_do_not_identify_provider : firstSource.scope = differentSource.scope := rfl
+theorem labels_do_not_identify_provider : firstSource.scope = differentSource.scope := by exact Eq.refl _
 
 /-- A different provider with the same labels cannot be passed to advance as
 if it were the captured provider. The theorem also exhibits the actual read
@@ -234,7 +266,7 @@ theorem another_mode_refused_at_type_boundary : Mode.assertion ≠ Mode.definiti
       advance 1 (begin MMB.Controls.tables .assertion firstSource initial)
   decide
 
-private def changedInitial : State := { initial with nextBound := 1 }
+def changedInitial : State := { initial with nextBound := 1 }
 
 theorem another_initial_state_refused_at_type_boundary : initial ≠ changedInitial := by
   fail_if_success
@@ -242,18 +274,18 @@ theorem another_initial_state_refused_at_type_boundary : initial ≠ changedInit
       advance 1 (begin MMB.Controls.tables .assertion firstSource initial)
   decide
 
-private def missingSource : Source := ⟨scope, 1, fun _ => none⟩
+def missingSource : Source := ⟨scope, 1, fun _ => none⟩
 
 theorem missing_source_has_no_completed_verdict :
     assertionVerdict entry false
-      (advance 10 (begin MMB.Controls.tables .assertion missingSource initial)) = none := by
-  rfl
+      (advance 10 (begin MMB.Controls.tables .assertion missingSource initial)) = none := by exact Eq.refl _
 
 theorem stopped_checkpoint_does_not_restart :
     (advance 10 (advance 10 (begin MMB.Controls.tables .assertion missingSource initial))).observation =
-      (advance 10 (begin MMB.Controls.tables .assertion missingSource initial)).observation := by
-  rfl
+      (advance 10 (begin MMB.Controls.tables .assertion missingSource initial)).observation := by exact Eq.refl _
 
 end Controls
 
 end Mettapedia.Languages.MM0.Formats.MMB.CheckedProofCursor
+
+end

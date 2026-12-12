@@ -1,7 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CongruenceInContext
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CongruenceInContext
 
 /-!
 # The image of a pi context as a rho one-hole context, up to congruence
@@ -18,6 +21,9 @@ one-hole context, once two things are made explicit.
   the way to the hole, the outermost at the greatest depth: the hole has a
   binding stage, and its argument is a term at that stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

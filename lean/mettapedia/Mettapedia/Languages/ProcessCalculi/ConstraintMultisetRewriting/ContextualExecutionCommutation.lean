@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationScopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationScopes
 
 /-!
 # Actual adjacent symbolic producers commute by an explicit endpoint renaming
@@ -11,6 +13,9 @@ lists differ only by permutation. Scope ownership and occupied ledgers are
 also transported. The profile is check-free with an empty incoming equation
 store; arbitrary solver-helper changes and guarded swaps are separate work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

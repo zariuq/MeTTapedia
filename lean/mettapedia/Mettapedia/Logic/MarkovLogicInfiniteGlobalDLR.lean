@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
 
 /-!
 # Infinite MLN Global Candidate Measures and Local-Query DLR Consistency
@@ -17,6 +19,9 @@ already support:
 This is the precise bridge between the newly constructed global candidate
 measure and the DLR-facing finite-volume specification layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR
 

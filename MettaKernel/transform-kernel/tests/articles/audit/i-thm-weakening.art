@@ -1,0 +1,41 @@
+# assume p gives {p} |- p; thm states {p, q} |- p.
+# Stock: Rule.alpha adds q by assume, deductAntisym, eqMp (Rule.sml:104-134),
+# so the stated weaker sequent is accepted (from source).
+6
+version
+"bool"
+typeOp
+nil
+opType
+0
+def
+pop
+"p"
+0
+ref
+var
+varTerm
+1
+def
+pop
+"q"
+0
+ref
+var
+varTerm
+2
+def
+pop
+1
+ref
+assume
+1
+ref
+2
+ref
+nil
+cons
+cons
+1
+ref
+thm

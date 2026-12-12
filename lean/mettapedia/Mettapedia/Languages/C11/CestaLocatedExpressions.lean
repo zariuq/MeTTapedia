@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaExpressionElaboration
-import Mettapedia.Languages.C11.LocatedExpressionData
+module
+
+public import Mettapedia.Languages.C11.CestaExpressionElaboration
+public import Mettapedia.Languages.C11.LocatedExpressionData
 
 /-!
 # Selected Cesta expressions into located source syntax
@@ -15,6 +17,9 @@ lexical implementation, full C declaration elaboration and non-integer
 expression forms require their own correspondence. No native compiler or
 external-memory authority is inferred from successful syntax admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

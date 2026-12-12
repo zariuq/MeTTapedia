@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 
 /-!
 # Maximal-token MM2 syntax
@@ -16,6 +18,9 @@ agreement, and connection to the MM2 execution GSLT are established in the
 companion modules.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
@@ -26,7 +31,7 @@ open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 
-private def ctor (label category : String)
+protected def ctor (label category : String)
     (parameters : List (String × String))
     (syntaxPattern : List SyntaxItem := []) : GrammarRule := {
   label
@@ -36,8 +41,8 @@ private def ctor (label category : String)
   syntaxPattern
 }
 
-private def terminal (token : String) : SyntaxItem := .terminal token
-private def nonterminal (parameter : String) : SyntaxItem :=
+protected def terminal (token : String) : SyntaxItem := .terminal token
+protected def nonterminal (parameter : String) : SyntaxItem :=
   .nonTerminal parameter
 
 /-- Authored MM2 grammar whose control state enforces maximal bare tokens. -/
@@ -52,100 +57,100 @@ def language : LanguageDef := {
     "MM2QuotedSymbol", "MM2QuotedChars", "MM2QuotedChar",
     "MM2EscapedChar", "MM2Whitespace", "MM2CommentChar", "MM2LineFeed"]
   terms := [
-    ctor "mm2:program-empty" "MM2Program" [],
-    ctor "mm2:program-whitespace" "MM2Program"
+    MM2MaximalTokenSyntax.ctor "mm2:program-empty" "MM2Program" [],
+    MM2MaximalTokenSyntax.ctor "mm2:program-whitespace" "MM2Program"
       [("character", "MM2Whitespace"), ("rest", "MM2Program")]
-      [nonterminal "character", nonterminal "rest"],
-    ctor "mm2:program-line-comment" "MM2Program"
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:program-line-comment" "MM2Program"
       [("comment", "MM2LineComment"), ("rest", "MM2Program")]
-      [nonterminal "comment", nonterminal "rest"],
-    ctor "mm2:program-eof-comment" "MM2Program"
+      [MM2MaximalTokenSyntax.nonterminal "comment", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:program-eof-comment" "MM2Program"
       [("comment", "MM2EOFComment")]
-      [nonterminal "comment"],
-    ctor "mm2:program-closed" "MM2Program"
+      [MM2MaximalTokenSyntax.nonterminal "comment"],
+    MM2MaximalTokenSyntax.ctor "mm2:program-closed" "MM2Program"
       [("atom", "MM2ClosedAtom"), ("rest", "MM2Program")]
-      [nonterminal "atom", nonterminal "rest"],
-    ctor "mm2:program-open" "MM2Program"
+      [MM2MaximalTokenSyntax.nonterminal "atom", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:program-open" "MM2Program"
       [("atom", "MM2OpenAtom"), ("rest", "MM2ProgramAfterOpen")]
-      [nonterminal "atom", nonterminal "rest"],
+      [MM2MaximalTokenSyntax.nonterminal "atom", MM2MaximalTokenSyntax.nonterminal "rest"],
 
-    ctor "mm2:program-after-open-end" "MM2ProgramAfterOpen" [],
-    ctor "mm2:program-after-open-whitespace" "MM2ProgramAfterOpen"
+    MM2MaximalTokenSyntax.ctor "mm2:program-after-open-end" "MM2ProgramAfterOpen" [],
+    MM2MaximalTokenSyntax.ctor "mm2:program-after-open-whitespace" "MM2ProgramAfterOpen"
       [("character", "MM2Whitespace"), ("rest", "MM2Program")]
-      [nonterminal "character", nonterminal "rest"],
-    ctor "mm2:program-after-open-expression" "MM2ProgramAfterOpen"
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:program-after-open-expression" "MM2ProgramAfterOpen"
       [("expression", "MM2Expression"), ("rest", "MM2Program")]
-      [nonterminal "expression", nonterminal "rest"],
+      [MM2MaximalTokenSyntax.nonterminal "expression", MM2MaximalTokenSyntax.nonterminal "rest"],
 
-    ctor "mm2:expression" "MM2Expression" [("atoms", "MM2Atoms")]
-      [terminal "(", nonterminal "atoms", terminal ")"],
+    MM2MaximalTokenSyntax.ctor "mm2:expression" "MM2Expression" [("atoms", "MM2Atoms")]
+      [MM2MaximalTokenSyntax.terminal "(", MM2MaximalTokenSyntax.nonterminal "atoms", MM2MaximalTokenSyntax.terminal ")"],
 
-    ctor "mm2:atoms-empty" "MM2Atoms" [],
-    ctor "mm2:atoms-whitespace" "MM2Atoms"
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-empty" "MM2Atoms" [],
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-whitespace" "MM2Atoms"
       [("character", "MM2Whitespace"), ("rest", "MM2Atoms")]
-      [nonterminal "character", nonterminal "rest"],
-    ctor "mm2:atoms-line-comment" "MM2Atoms"
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-line-comment" "MM2Atoms"
       [("comment", "MM2LineComment"), ("rest", "MM2Atoms")]
-      [nonterminal "comment", nonterminal "rest"],
-    ctor "mm2:atoms-closed" "MM2Atoms"
+      [MM2MaximalTokenSyntax.nonterminal "comment", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-closed" "MM2Atoms"
       [("atom", "MM2ClosedAtom"), ("rest", "MM2Atoms")]
-      [nonterminal "atom", nonterminal "rest"],
-    ctor "mm2:atoms-open" "MM2Atoms"
+      [MM2MaximalTokenSyntax.nonterminal "atom", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-open" "MM2Atoms"
       [("atom", "MM2OpenAtom"), ("rest", "MM2AtomsAfterOpen")]
-      [nonterminal "atom", nonterminal "rest"],
+      [MM2MaximalTokenSyntax.nonterminal "atom", MM2MaximalTokenSyntax.nonterminal "rest"],
 
-    ctor "mm2:atoms-after-open-end" "MM2AtomsAfterOpen" [],
-    ctor "mm2:atoms-after-open-whitespace" "MM2AtomsAfterOpen"
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-after-open-end" "MM2AtomsAfterOpen" [],
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-after-open-whitespace" "MM2AtomsAfterOpen"
       [("character", "MM2Whitespace"), ("rest", "MM2Atoms")]
-      [nonterminal "character", nonterminal "rest"],
-    ctor "mm2:atoms-after-open-expression" "MM2AtomsAfterOpen"
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:atoms-after-open-expression" "MM2AtomsAfterOpen"
       [("expression", "MM2Expression"), ("rest", "MM2Atoms")]
-      [nonterminal "expression", nonterminal "rest"],
+      [MM2MaximalTokenSyntax.nonterminal "expression", MM2MaximalTokenSyntax.nonterminal "rest"],
 
-    ctor "mm2:closed-atom-quoted" "MM2ClosedAtom"
-      [("quoted", "MM2QuotedSymbol")] [nonterminal "quoted"],
-    ctor "mm2:closed-atom-expression" "MM2ClosedAtom"
-      [("expression", "MM2Expression")] [nonterminal "expression"],
-    ctor "mm2:open-atom-bare" "MM2OpenAtom"
+    MM2MaximalTokenSyntax.ctor "mm2:closed-atom-quoted" "MM2ClosedAtom"
+      [("quoted", "MM2QuotedSymbol")] [MM2MaximalTokenSyntax.nonterminal "quoted"],
+    MM2MaximalTokenSyntax.ctor "mm2:closed-atom-expression" "MM2ClosedAtom"
+      [("expression", "MM2Expression")] [MM2MaximalTokenSyntax.nonterminal "expression"],
+    MM2MaximalTokenSyntax.ctor "mm2:open-atom-bare" "MM2OpenAtom"
       [("head", "MM2BareHead"), ("tail", "MM2BareTail")]
-      [nonterminal "head", nonterminal "tail"],
-    ctor "mm2:open-atom-variable" "MM2OpenAtom"
-      [("variable", "MM2Variable")] [nonterminal "variable"],
+      [MM2MaximalTokenSyntax.nonterminal "head", MM2MaximalTokenSyntax.nonterminal "tail"],
+    MM2MaximalTokenSyntax.ctor "mm2:open-atom-variable" "MM2OpenAtom"
+      [("variable", "MM2Variable")] [MM2MaximalTokenSyntax.nonterminal "variable"],
 
-    ctor "mm2:line-comment" "MM2LineComment"
+    MM2MaximalTokenSyntax.ctor "mm2:line-comment" "MM2LineComment"
       [("tail", "MM2CommentTail"), ("lineFeed", "MM2LineFeed")]
-      [terminal ";", nonterminal "tail", nonterminal "lineFeed"],
-    ctor "mm2:eof-comment" "MM2EOFComment"
+      [MM2MaximalTokenSyntax.terminal ";", MM2MaximalTokenSyntax.nonterminal "tail", MM2MaximalTokenSyntax.nonterminal "lineFeed"],
+    MM2MaximalTokenSyntax.ctor "mm2:eof-comment" "MM2EOFComment"
       [("tail", "MM2CommentTail")]
-      [terminal ";", nonterminal "tail"],
-    ctor "mm2:comment-tail-empty" "MM2CommentTail" [],
-    ctor "mm2:comment-tail-cons" "MM2CommentTail"
+      [MM2MaximalTokenSyntax.terminal ";", MM2MaximalTokenSyntax.nonterminal "tail"],
+    MM2MaximalTokenSyntax.ctor "mm2:comment-tail-empty" "MM2CommentTail" [],
+    MM2MaximalTokenSyntax.ctor "mm2:comment-tail-cons" "MM2CommentTail"
       [("character", "MM2CommentChar"), ("rest", "MM2CommentTail")]
-      [nonterminal "character", nonterminal "rest"],
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
 
-    ctor "mm2:bare-tail-empty" "MM2BareTail" [],
-    ctor "mm2:bare-tail-cons" "MM2BareTail"
+    MM2MaximalTokenSyntax.ctor "mm2:bare-tail-empty" "MM2BareTail" [],
+    MM2MaximalTokenSyntax.ctor "mm2:bare-tail-cons" "MM2BareTail"
       [("character", "MM2BareChar"), ("rest", "MM2BareTail")]
-      [nonterminal "character", nonterminal "rest"],
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
 
-    ctor "mm2:variable" "MM2Variable"
+    MM2MaximalTokenSyntax.ctor "mm2:variable" "MM2Variable"
       [("characters", "MM2VariableChars")]
-      [terminal "$", nonterminal "characters"],
-    ctor "mm2:variable-chars-empty" "MM2VariableChars" [],
-    ctor "mm2:variable-chars-cons" "MM2VariableChars"
+      [MM2MaximalTokenSyntax.terminal "$", MM2MaximalTokenSyntax.nonterminal "characters"],
+    MM2MaximalTokenSyntax.ctor "mm2:variable-chars-empty" "MM2VariableChars" [],
+    MM2MaximalTokenSyntax.ctor "mm2:variable-chars-cons" "MM2VariableChars"
       [("character", "MM2VariableChar"), ("rest", "MM2VariableChars")]
-      [nonterminal "character", nonterminal "rest"],
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
 
-    ctor "mm2:quoted-symbol" "MM2QuotedSymbol"
+    MM2MaximalTokenSyntax.ctor "mm2:quoted-symbol" "MM2QuotedSymbol"
       [("characters", "MM2QuotedChars")]
-      [terminal "\"", nonterminal "characters", terminal "\""],
-    ctor "mm2:quoted-chars-empty" "MM2QuotedChars" [],
-    ctor "mm2:quoted-chars-plain" "MM2QuotedChars"
+      [MM2MaximalTokenSyntax.terminal "\"", MM2MaximalTokenSyntax.nonterminal "characters", MM2MaximalTokenSyntax.terminal "\""],
+    MM2MaximalTokenSyntax.ctor "mm2:quoted-chars-empty" "MM2QuotedChars" [],
+    MM2MaximalTokenSyntax.ctor "mm2:quoted-chars-plain" "MM2QuotedChars"
       [("character", "MM2QuotedChar"), ("rest", "MM2QuotedChars")]
-      [nonterminal "character", nonterminal "rest"],
-    ctor "mm2:quoted-chars-escaped" "MM2QuotedChars"
+      [MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"],
+    MM2MaximalTokenSyntax.ctor "mm2:quoted-chars-escaped" "MM2QuotedChars"
       [("character", "MM2EscapedChar"), ("rest", "MM2QuotedChars")]
-      [terminal "\\", nonterminal "character", nonterminal "rest"]
+      [MM2MaximalTokenSyntax.terminal "\\", MM2MaximalTokenSyntax.nonterminal "character", MM2MaximalTokenSyntax.nonterminal "rest"]
   ]
   equations := []
   rewrites := []

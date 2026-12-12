@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchPolicy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchPolicy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StagedSourceEffects
 
 /-!
 # Bounded search over the candidate step, and the three outcomes of a check
@@ -43,6 +45,8 @@ stable as the budget grows.
   executable block with a visible effect, reading suspension as refusal contradicts the source
   contract (`staged_suspended_not_refusal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeMinimumReceipts
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumReceipts
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # Minimum scope grades and complete supplied receipt transport
@@ -10,6 +12,9 @@ be smaller. Positive atomic premise maps earn the one-sided grade bound;
 maps in both directions with an actual name roundtrip earn equality of
 minimum depths. They do not identify the independently selected receipts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

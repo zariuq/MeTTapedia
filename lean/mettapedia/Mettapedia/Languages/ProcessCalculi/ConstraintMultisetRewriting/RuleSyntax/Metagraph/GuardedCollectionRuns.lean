@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedCollectionPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedCollectionPublication
 
 /-! # Exact finite runs on raw presentations of a guarded bag
 Confluence is relative to the observation. Different surviving atom
 orders or equivalent nested representations need not become literally
 the same list. The backward implication starts from the actual presented
 bag, without choosing a canonical writing for the next successor. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedCollectionRuns
 open GuardedCollectionPublication (outputs onKeys outputs_exact)
 open StableCountRuns (Law Full)

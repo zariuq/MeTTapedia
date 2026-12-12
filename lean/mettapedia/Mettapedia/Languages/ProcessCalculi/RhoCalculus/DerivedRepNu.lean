@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
 
 /-!
 # Derived Operational Layer for Replication/Restriction Wrappers
@@ -14,6 +16,8 @@ Core policy:
 - Bridge lemmas provide adequacy (`core -> derived`) and transport back to
   core for core-compatible derived traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 

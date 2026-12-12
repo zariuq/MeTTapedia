@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginMajorityObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginMajorityObstruction
 
 /-!
 # Regression checks for the plug-in majority obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginMajorityObstruction
 These checks keep the counted-majority endpoint attached to the full
 exact-visible family and to the negative small-image theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

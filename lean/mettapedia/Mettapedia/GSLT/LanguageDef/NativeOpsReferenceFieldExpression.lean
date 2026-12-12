@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldLowering
 
 /-!
 # Reference-field expression correspondence
@@ -8,6 +10,9 @@ location and contents then use the emitted reference guard, address and load.
 Both directions retain the exact first fault and whole memory state; a nominal
 reference type does not assert a tag for the value read from its storage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

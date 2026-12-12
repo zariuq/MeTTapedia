@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteConventionSteps
 
 /-!
 # The manuscript's calculus by a finite program, without the variable convention as a hypothesis
@@ -34,6 +36,9 @@ Along whole runs (`hosted_runs_up_to_alpha` in `FiniteConventionSteps`): every r
 alpha-equivalence from the parts of a tame process with hosted parts is matched by a run of the step from the
 initial state of the renamed process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,7 +107,7 @@ patterns. Through `Represents`, with the bag of parallel parts as the source:
 6. a run of `k` housekeeping firings from a state represented through `comp` has `k` at most the spine weight of
    its parts. -/
 theorem manuscript_calculus_without_the_convention :
-    program.Finite ∧
+    Finite program.Site ∧
     (∀ P : Pattern, tame P = true → (∀ c ∈ parts P, Hosted c) →
       ∃ P', Alpha P P' ∧ HostedProcess P' ∧ List.Forall₂ Alpha (parts P) (parts P') ∧
         ∃ s : State Tm ℕ, Represents s (parts P')) ∧

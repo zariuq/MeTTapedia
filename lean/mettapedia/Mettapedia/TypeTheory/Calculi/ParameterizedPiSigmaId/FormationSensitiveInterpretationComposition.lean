@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+import all Init.Prelude
 
 /-!
 # Composition of typed declaration interpretations
@@ -9,6 +12,9 @@ the primitive typing and root-conversion obligations are discharged from
 the two component interpretations. No equality of source constants with
 their interpreted bodies is installed in either presentation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

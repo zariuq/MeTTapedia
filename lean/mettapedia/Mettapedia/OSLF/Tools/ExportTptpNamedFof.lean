@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.TptpNamedFofLanguageDef
 
@@ -8,3 +12,5 @@ def main (arguments : List String) : IO Unit := do
   | _ =>
       IO.eprintln "usage: ExportTptpNamedFof <output-path>"
       IO.Process.exit 2
+
+end

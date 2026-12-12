@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextConversion
 
 /-! # Comparison of convertible formed context extensions
 
@@ -7,6 +9,8 @@ The construction is parameterized by the declared rules and uses the existing
 formation, substitution and conversion judgments. Concrete language controls
 are separate consumers, not premises of these laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

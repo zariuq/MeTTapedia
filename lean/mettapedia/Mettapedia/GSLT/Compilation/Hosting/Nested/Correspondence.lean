@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldReactions
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldReactions
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # Mobile ambients on nested worlds: the correspondence
@@ -18,6 +20,9 @@ the process it reads back, and at most one.
   its names public, alone at the root with nothing issued.
 * **Not strict** (`not_strict`): inaction is related to its state, and heating takes it apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

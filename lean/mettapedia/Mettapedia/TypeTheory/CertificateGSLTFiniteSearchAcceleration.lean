@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CertificateGSLTScheduledHistory
-import Mettapedia.GSLT.Core.SearchControlProperties
+module
+
+public import Mettapedia.TypeTheory.CertificateGSLTScheduledHistory
+public import Mettapedia.GSLT.Core.SearchControlProperties
 
 /-!
 # Finite search acceleration over proof-relevant scheduled calculi
@@ -26,6 +28,9 @@ This construction is generic in the validated calculus.  It assumes neither
 Horn clauses, first-order syntax, a higher-order unification algorithm, nor a
 particular object logic.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

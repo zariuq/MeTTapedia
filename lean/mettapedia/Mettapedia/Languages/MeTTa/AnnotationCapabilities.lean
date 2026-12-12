@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
+module
+
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
 
 /-!
 # Which laws of an annotation each readout needs
@@ -38,6 +40,9 @@ support map into the Booleans being a homomorphism).
 * **If every two independent binds commute, the annotations commute**
   (`comm_of_bind_comm`).  The converse is `WeightedAnswerAlgebra.Ans.bind_comm`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

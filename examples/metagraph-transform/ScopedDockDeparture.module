@@ -1,0 +1,17 @@
+import "ScopedDock.module" as dock
+Module ScopedDockDeparture {
+  Theory RoundTrip() {
+    dock.Dock()
+    Terms {
+      "Done" . ^body:[Name -> World] |- "done" body : World;
+      "LiftName" . x:Private |- "name-of" x : Name;
+      "BothNames" . x:Name, y:Name |- "both" x y : Name;
+    }
+    Rewrites {
+      "Exit" . member:World, rest:HashBag(World) |-
+        "Arrived"(^outer."Board"({"Dock"(^inner.[member]), ...rest}))
+        ~> "Done"(^outer."Board"({member, "Dock"(^inner.[]), ...rest}));
+    }
+  }
+  theory RoundTrip()
+}

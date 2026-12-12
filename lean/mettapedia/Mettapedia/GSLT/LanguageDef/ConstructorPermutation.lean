@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Constructor-order permutation of flat calculus languages
@@ -15,6 +17,9 @@ invariant under this relation.  The restriction is explicit because dynamic
 schemas may inspect the constructor namespace through additional proof
 obligations; they are not silently transported here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -146,29 +151,29 @@ theorem target_validate_of_constructorOnly
 
 namespace Canary
 
-private def carrier : TypeDecl :=
+def carrier : TypeDecl :=
   TypeDecl.plain "constructor-permutation:T"
 
-private def firstTerm : GrammarRule where
+def firstTerm : GrammarRule where
   label := "constructor-permutation:first"
   category := carrier.name
   params := []
   syntaxPattern := []
 
-private def secondTerm : GrammarRule where
+def secondTerm : GrammarRule where
   label := "constructor-permutation:second"
   category := carrier.name
   params := []
   syntaxPattern := []
 
-private def authored : CalculusLanguageDef where
+def authored : CalculusLanguageDef where
   name := "constructor-permutation"
   types := [carrier]
   terms := [firstTerm, secondTerm]
   equations := []
   rewrites := []
 
-private def reordered : CalculusLanguageDef where
+def reordered : CalculusLanguageDef where
   name := "constructor-permutation"
   types := [carrier]
   terms := [secondTerm, firstTerm]
@@ -195,7 +200,7 @@ private theorem reorderedRows :
 theorem reordered_valid : reordered.toLanguageDef.validate = [] :=
   reorderedRows.target_validate_of_constructorOnly rfl rfl authored_valid
 
-private def dropped : CalculusLanguageDef where
+def dropped : CalculusLanguageDef where
   name := "constructor-permutation"
   types := [carrier]
   terms := [firstTerm]

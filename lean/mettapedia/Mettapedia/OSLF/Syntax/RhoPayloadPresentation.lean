@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.Syntax.PositionEnumeration
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
 
 /-!
 # The reflective calculus with payload binding
@@ -18,6 +20,9 @@ under substitution requires. The name equation is quote/drop cancellation.
 A drop of a quotation is inert in the strict profile; the book profile adds
 its execution as a separate rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -98,43 +103,43 @@ section Schema
 
 variable {Γ : Ctx schemaSig}
 
-private def sPar (left right : Term schemaSig Γ Srt.pr) :
+def sPar (left right : Term schemaSig Γ Srt.pr) :
     Term schemaSig Γ Srt.pr :=
   .op (Sum.inl Op.par) (.cons left (.cons right .nil))
 
-private def sOut (channel : Term schemaSig Γ Srt.nm)
+def sOut (channel : Term schemaSig Γ Srt.nm)
     (payload : Term schemaSig Γ Srt.pr) : Term schemaSig Γ Srt.pr :=
   .op (Sum.inl Op.out) (.cons channel (.cons payload .nil))
 
-private def sInp (channel : Term schemaSig Γ Srt.nm)
+def sInp (channel : Term schemaSig Γ Srt.nm)
     (body : Term schemaSig (Srt.pr :: Γ) Srt.pr) : Term schemaSig Γ Srt.pr :=
   .op (Sum.inl Op.inp) (.cons channel (.cons body .nil))
 
-private def sDrp (name : Term schemaSig Γ Srt.nm) : Term schemaSig Γ Srt.pr :=
+def sDrp (name : Term schemaSig Γ Srt.nm) : Term schemaSig Γ Srt.pr :=
   .op (Sum.inl Op.drp) (.cons name .nil)
 
-private def sQuo (process : Term schemaSig Γ Srt.pr) :
+def sQuo (process : Term schemaSig Γ Srt.pr) :
     Term schemaSig Γ Srt.nm :=
   .op (Sum.inl Op.quo) (.cons process .nil)
 
-private def sNil : Term schemaSig Γ Srt.pr :=
+def sNil : Term schemaSig Γ Srt.pr :=
   .op (Sum.inl Op.nil) .nil
 
 /-- The continuation metavariable applied to a process. -/
-private def cont (argument : Term schemaSig Γ Srt.pr) :
+def cont (argument : Term schemaSig Γ Srt.pr) :
     Term schemaSig Γ Srt.pr :=
   .op (Sum.inr (MetaOp.mk (M := metas) 0)) (.cons argument .nil)
 
 /-- The variables of communication: a channel and an emitted process. -/
-private abbrev commCtx : Ctx sig := [Srt.nm, Srt.pr]
+abbrev commCtx : Ctx sig := [Srt.nm, Srt.pr]
 
 /-- `n!(q) | for(p <- n) K[p]`. -/
-private def commLhs : Term schemaSig commCtx Srt.pr :=
+def commLhs : Term schemaSig commCtx Srt.pr :=
   sPar (sOut (.var .zero) (.var (.succ .zero)))
     (sInp (.var .zero) (cont (.var .zero)))
 
 /-- `K[q]`: the continuation receives the payload itself. -/
-private def commRhs : Term schemaSig commCtx Srt.pr :=
+def commRhs : Term schemaSig commCtx Srt.pr :=
   cont (.var (.succ .zero))
 
 /-- Communication. -/
@@ -147,12 +152,12 @@ def comm : Rule sig metas where
     position := rootPosition commLhs }
   premises := []
 
-private abbrev congCtx : Ctx sig := [Srt.pr, Srt.pr, Srt.pr]
+abbrev congCtx : Ctx sig := [Srt.pr, Srt.pr, Srt.pr]
 
-private def parCongLhs : Term schemaSig congCtx Srt.pr :=
+def parCongLhs : Term schemaSig congCtx Srt.pr :=
   sPar (.var .zero) (.var (.succ (.succ .zero)))
 
-private def parCongRhs : Term schemaSig congCtx Srt.pr :=
+def parCongRhs : Term schemaSig congCtx Srt.pr :=
   sPar (.var (.succ .zero)) (.var (.succ (.succ .zero)))
 
 /-- A step of one parallel component, with the rest unchanged. -/
@@ -169,9 +174,9 @@ def parCong : Rule sig metas where
     source := .var .zero
     target := .var (.succ .zero) }]
 
-private abbrev dropCtx : Ctx sig := [Srt.pr]
+abbrev dropCtx : Ctx sig := [Srt.pr]
 
-private def dropLhs : Term schemaSig dropCtx Srt.pr :=
+def dropLhs : Term schemaSig dropCtx Srt.pr :=
   sDrp (sQuo (.var .zero))
 
 /-- The book's extra rule: a dropped quotation executes its code. -/

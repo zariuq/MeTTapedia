@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceParallel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceParallel
 
 /-!
 # Open bisimilarity: a context-labelled step and congruence at the ports
@@ -30,6 +32,9 @@ of `M` added, it fires a firing the program offers under `ℓ` (`ContextMoves`).
   ports (`ContextBisimilar.add_ports`).
 * **It is a congruence for contexts of port atoms** (`ContextBisimilar.tensor_ports`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

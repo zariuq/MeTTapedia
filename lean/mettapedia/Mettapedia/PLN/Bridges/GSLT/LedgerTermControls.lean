@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.LedgerTermSemantics
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.LedgerTermSemantics
 
 /-!
 # Checked nested ledger derivations and separating controls
@@ -10,6 +12,9 @@ the actual observation model. Lower bounds also remain distinct from exact
 counts when a later rule requests a strength.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.PLN.Bridges.GSLT.LedgerTermControls
 
 open Mettapedia.GSLT.LanguageDef.FirstOrderCalculus
@@ -20,7 +25,7 @@ open Mettapedia.PLN.Bridges.GSLT.LedgerTermSemantics
 open Mettapedia.PLN.WorldModel.EvidenceContracts
 open Mettapedia.PLN.WorldModel.EvidenceSpaces
 
-private def world (i : Fin 3) : Bool := decide (i ≠ 1)
+def world (i : Fin 3) : Bool := decide (i ≠ 1)
 
 def q : Pattern := app "query-input" []
 def first : Pattern := app "first-input" []
@@ -29,7 +34,7 @@ def third : Pattern := app "third-input" []
 def firstTwo : Pattern := app "revise" [first, second]
 def allThree : Pattern := app "revise" [firstTwo, third]
 
-private def atomLedger (p : Pattern) : Finset (Fin 3) :=
+def atomLedger (p : Pattern) : Finset (Fin 3) :=
   if p = first then {0} else if p = second then {1} else if p = third then {2} else ∅
 
 def model : Model where

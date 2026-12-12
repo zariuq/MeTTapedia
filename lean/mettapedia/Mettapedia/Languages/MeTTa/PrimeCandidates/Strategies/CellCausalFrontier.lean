@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalSemantics
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalSemantics
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Frontiers for cell-based call-time-choice execution
@@ -14,6 +16,8 @@ frontier must be nonempty, and every eligible rule occurrence must carry an
 explicit refutation receipt.  Pending, successful, faulted, and interrupted
 candidates are not refutations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.CellCausalFrontier
 

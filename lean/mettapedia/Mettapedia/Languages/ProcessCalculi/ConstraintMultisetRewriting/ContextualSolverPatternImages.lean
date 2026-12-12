@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualVariableBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
-import Mettapedia.OSLF.Syntax.BindingScopeInterfaceInjectivity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualVariableBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
+public import Mettapedia.OSLF.Syntax.BindingScopeInterfaceInjectivity
 
 /-!
 # The actual contextual solver answers preserve the pattern fragment
@@ -16,6 +18,8 @@ remains available for arbitrary maps; these preservation laws add no language
 restriction. Fresh helper images use the same declared binding fields and
 the same existing terms as ordinary application.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

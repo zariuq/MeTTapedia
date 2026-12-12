@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Outcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Outcomes
 
 /-!
 # Two alternatives that take fresh scopes commute only up to exchanging the scopes
@@ -11,6 +13,8 @@ scope `1`, so the two runs end in configurations that differ, by the exchange of
 programs without races has to identify configurations up to such exchanges: that every move is
 equivariant under an exchange of scopes is the lemma it needs, and it is not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

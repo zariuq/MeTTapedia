@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
-import Mettapedia.Logic.HOL.HOLLightBooleanProofs
-import Mettapedia.Logic.HOL.ContextualConversionFree
+module
+
+public import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
+public import Mettapedia.Logic.HOL.HOLLightBooleanProofs
+public import Mettapedia.Logic.HOL.ContextualConversionFree
 
 /-!
 # Contextual laws for the HOL Light Boolean bodies
@@ -9,6 +11,8 @@ Closed-body application commutes with renaming and substitution. The retained
 negation beta step and quantifier congruence work at arbitrary contexts and
 simple carriers, independently of any datatype signature or source cache.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

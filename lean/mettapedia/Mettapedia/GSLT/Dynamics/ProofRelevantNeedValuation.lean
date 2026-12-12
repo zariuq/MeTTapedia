@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedSharing
 
 /-!
 # Cost, evidence, and provenance over exact Need events
@@ -10,6 +12,8 @@ not add a protocol edge.  Each axis selects its own partial monoid, and axes
 compose by product without conflating execution cost, evidence, provenance,
 or attention.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 

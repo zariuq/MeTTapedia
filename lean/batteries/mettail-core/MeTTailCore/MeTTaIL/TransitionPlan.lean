@@ -1,4 +1,11 @@
-import MeTTailCore.ArtifactText
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.ArtifactText
+
+public section
+
 namespace MeTTailCore.MeTTaIL.TransitionPlan
 
 open MeTTailCore.ArtifactText (jsonStr jsonNat jsonOptStr)
@@ -10,7 +17,9 @@ inductive TransitionContract where
   | coreGroundEvalSafe
   | orderSensitive
   | nondeterministic
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionContract
+derive_enum_index _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionContract
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionContract
 
 structure TransitionSemanticKey where
   sourceInstrClass : String
@@ -19,7 +28,8 @@ structure TransitionSemanticKey where
   effectKind : String
   dialectExt : Option String := none
   contracts : List TransitionContract := []
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionSemanticKey
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionSemanticKey
 
 structure TransitionPlanEntry where
   logicalTransitionId : String
@@ -28,18 +38,20 @@ structure TransitionPlanEntry where
   semKey : TransitionSemanticKey
   priority : Nat
   legacyRuleId : Option String := none
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionPlanEntry
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionPlanEntry
 
 structure TransitionPlanArtifact where
   schemaVersion : Nat := 1
   dialect : String
   transitions : List TransitionPlanEntry
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionPlanArtifact
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.TransitionPlan.TransitionPlanArtifact
 
-private def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
+@[expose] def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
   (xs.toArray.qsort (fun a b => key a < key b)).toList
 
-private def renderContract : TransitionContract → String
+@[expose] def renderContract : TransitionContract → String
   | .deterministicReduction => "deterministic_reduction"
   | .memoizationSafe => "memoization_safe"
   | .specializationSafe => "specialization_safe"
@@ -47,25 +59,25 @@ private def renderContract : TransitionContract → String
   | .orderSensitive => "order_sensitive"
   | .nondeterministic => "nondeterministic"
 
-private def normalizeContracts (xs : List TransitionContract) : List TransitionContract :=
+@[expose] def normalizeContracts (xs : List TransitionContract) : List TransitionContract :=
   let sorted := sortListByKey xs renderContract
   sorted.eraseDups
 
-private def normalizeSemKey (k : TransitionSemanticKey) : TransitionSemanticKey :=
+@[expose] def normalizeSemKey (k : TransitionSemanticKey) : TransitionSemanticKey :=
   { k with contracts := normalizeContracts k.contracts }
 
-private def normalizeEntry (e : TransitionPlanEntry) : TransitionPlanEntry :=
+@[expose] def normalizeEntry (e : TransitionPlanEntry) : TransitionPlanEntry :=
   { e with
     sourceLabel := if e.sourceLabel.isEmpty then e.sourceInstr else e.sourceLabel
     semKey := normalizeSemKey e.semKey
   }
 
-private def normalizeArtifact (a : TransitionPlanArtifact) : TransitionPlanArtifact :=
+@[expose] def normalizeArtifact (a : TransitionPlanArtifact) : TransitionPlanArtifact :=
   { a with
     transitions := sortListByKey (a.transitions.map normalizeEntry)
       (fun e => s!"{e.logicalTransitionId}:{e.sourceInstr}:{e.priority}") }
 
-private def renderSemKey (k : TransitionSemanticKey) : String :=
+@[expose] def renderSemKey (k : TransitionSemanticKey) : String :=
   "{"
     ++ "\"source_instr_class\":" ++ jsonStr k.sourceInstrClass ++ ","
     ++ "\"transition_kind\":" ++ jsonStr k.transitionKind ++ ","
@@ -75,7 +87,7 @@ private def renderSemKey (k : TransitionSemanticKey) : String :=
     ++ "\"contracts\":[" ++ String.intercalate "," (k.contracts.map (fun c => jsonStr (renderContract c))) ++ "]"
   ++ "}"
 
-private def renderEntry (e : TransitionPlanEntry) : String :=
+@[expose] def renderEntry (e : TransitionPlanEntry) : String :=
   "{"
     ++ "\"logical_transition_id\":" ++ jsonStr e.logicalTransitionId ++ ","
     ++ "\"source_instr\":" ++ jsonStr e.sourceInstr ++ ","
@@ -85,7 +97,7 @@ private def renderEntry (e : TransitionPlanEntry) : String :=
     ++ "\"legacy_rule_id\":" ++ jsonOptStr e.legacyRuleId
   ++ "}"
 
-def TransitionPlanArtifact.renderJson (a : TransitionPlanArtifact) : String :=
+@[expose] def TransitionPlanArtifact.renderJson (a : TransitionPlanArtifact) : String :=
   let norm := normalizeArtifact a
   "{"
     ++ "\"schema_version\":" ++ jsonNat norm.schemaVersion ++ ","
@@ -93,14 +105,14 @@ def TransitionPlanArtifact.renderJson (a : TransitionPlanArtifact) : String :=
     ++ "\"transitions\":[" ++ String.intercalate "," (norm.transitions.map renderEntry) ++ "]"
   ++ "}"
 
-private def isRuleId (rule : String) : Bool :=
+@[expose] def isRuleId (rule : String) : Bool :=
   if !rule.startsWith "R" then
     false
   else
     let tail := (rule.drop 1).toString
     !tail.isEmpty && tail.toList.all Char.isDigit
 
-private def lintSemKey (tid : String) (k : TransitionSemanticKey) : List String :=
+@[expose] def lintSemKey (tid : String) (k : TransitionSemanticKey) : List String :=
   let classErrs :=
     if k.sourceInstrClass.isEmpty then
       [s!"{tid}: sem_key.source_instr_class must be non-empty"]
@@ -125,7 +137,7 @@ private def lintSemKey (tid : String) (k : TransitionSemanticKey) : List String 
       [s!"{tid}: sem_key.contracts contains duplicates"]
   classErrs ++ kindErrs ++ guardErrs ++ effectErrs ++ contractsErrs
 
-private def lintEntry (e : TransitionPlanEntry) : List String :=
+@[expose] def lintEntry (e : TransitionPlanEntry) : List String :=
   let idErrs :=
     if e.logicalTransitionId.isEmpty then
       ["logical_transition_id must be non-empty"]
@@ -143,7 +155,7 @@ private def lintEntry (e : TransitionPlanEntry) : List String :=
     | none => []
   idErrs ++ sourceErrs ++ legacyErrs ++ lintSemKey e.logicalTransitionId e.semKey
 
-def TransitionPlanArtifact.lintErrors (a : TransitionPlanArtifact) : List String :=
+@[expose] def TransitionPlanArtifact.lintErrors (a : TransitionPlanArtifact) : List String :=
   let norm := normalizeArtifact a
   let schemaErrs :=
     if norm.schemaVersion < 1 then
@@ -166,18 +178,18 @@ def TransitionPlanArtifact.lintErrors (a : TransitionPlanArtifact) : List String
   schemaErrs ++ dialectErrs ++ transitionErrs ++ dupIdErrs
     ++ (norm.transitions.map lintEntry).foldl (· ++ ·) []
 
-def TransitionPlanArtifact.isLintClean (a : TransitionPlanArtifact) : Bool :=
+@[expose] def TransitionPlanArtifact.isLintClean (a : TransitionPlanArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
+@[expose] def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
-def TransitionPlanArtifact.checksum (a : TransitionPlanArtifact) : UInt64 :=
+@[expose] def TransitionPlanArtifact.checksum (a : TransitionPlanArtifact) : UInt64 :=
   checksumText a.renderJson
 
-def TransitionPlanArtifact.checksumString (a : TransitionPlanArtifact) : String :=
+@[expose] def TransitionPlanArtifact.checksumString (a : TransitionPlanArtifact) : String :=
   toString a.checksum
 
-def TransitionPlanArtifact.hasContract
+@[expose] def TransitionPlanArtifact.hasContract
     (a : TransitionPlanArtifact)
     (logicalTransitionId : String)
     (contract : TransitionContract) : Bool :=
@@ -185,19 +197,32 @@ def TransitionPlanArtifact.hasContract
   | some t => t.semKey.contracts.contains contract
   | none => false
 
-def TransitionPlanArtifact.forSourceInstr (a : TransitionPlanArtifact) (sourceInstr : String) :
+@[expose] def TransitionPlanArtifact.forSourceInstr (a : TransitionPlanArtifact) (sourceInstr : String) :
     List TransitionPlanEntry :=
   (normalizeArtifact a).transitions.filter (fun t => t.sourceInstr == sourceInstr)
 
-def TransitionPlanArtifact.onlyLegacyRuleIds? (a : TransitionPlanArtifact) :
+@[expose] def TransitionPlanArtifact.onlyLegacyRuleIds? (a : TransitionPlanArtifact) :
     Option (List String) :=
   let rec go (xs : List TransitionPlanEntry) (acc : List String) : Option (List String) :=
     match xs with
     | [] => some (acc.reverse)
-    | x :: rest =>
-        match x.legacyRuleId with
-        | some rid => go rest (rid :: acc)
-        | none => none
+    | x :: rest => x.legacyRuleId.bind fun rid => go rest (rid :: acc)
   go (normalizeArtifact a).transitions []
+
+/-- The scan preserves accumulated and authored order and fails on the first absent identifier. -/
+theorem TransitionPlanArtifact.onlyLegacyRuleIds?.go_spec (xs : List TransitionPlanEntry) (acc : List String) :
+    TransitionPlanArtifact.onlyLegacyRuleIds?.go xs acc =
+      (xs.mapM TransitionPlanEntry.legacyRuleId).map (fun ids => acc.reverse ++ ids) := by
+  induction xs generalizing acc with
+  | nil => simp [TransitionPlanArtifact.onlyLegacyRuleIds?.go]
+  | cons x xs ih =>
+    cases head : x.legacyRuleId with
+    | none => simp [TransitionPlanArtifact.onlyLegacyRuleIds?.go, List.mapM_cons, head]
+    | some id =>
+      simp only [TransitionPlanArtifact.onlyLegacyRuleIds?.go, List.mapM_cons, head]
+      change TransitionPlanArtifact.onlyLegacyRuleIds?.go xs (id :: acc) = _
+      rw [ih]
+      cases tail : xs.mapM TransitionPlanEntry.legacyRuleId <;>
+        simp [List.reverse_cons, List.append_assoc, Option.pure_def]
 
 end MeTTailCore.MeTTaIL.TransitionPlan

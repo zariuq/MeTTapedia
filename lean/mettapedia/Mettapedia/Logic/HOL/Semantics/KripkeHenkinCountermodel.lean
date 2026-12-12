@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
 
 /-!
 # Excluded-middle canary signature and countermodel interface
@@ -11,6 +13,8 @@ twins.  The concrete `KripkeHenkin` countermodel instance is the open
 obligation recorded in the consolidation verdict.  Split out of
 `Semantics/KripkeHenkin.lean`; namespaces are unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

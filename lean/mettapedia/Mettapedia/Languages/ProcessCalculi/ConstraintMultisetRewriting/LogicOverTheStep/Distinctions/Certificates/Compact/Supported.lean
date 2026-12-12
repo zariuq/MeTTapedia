@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Scaling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Scaling
 
 /-!
 # Certificates read on supports
@@ -31,6 +33,9 @@ quarter of every accepted prefixpoint certificate's (`supported_four_times_cheap
 action, one observation and supports of at most two states, from ten states on
 (`two_successors_from_ten`). No class structure is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

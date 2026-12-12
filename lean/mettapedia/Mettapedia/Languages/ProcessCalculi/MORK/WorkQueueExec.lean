@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueOrder
 
 /-!
 # MM2 Work-Queue Core
@@ -46,6 +48,9 @@ explicit pattern, template, and grounding hypotheses. It does not assert that
 raw MORK assigns phase semantics to those bands.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -64,19 +69,19 @@ structure ExecFact where
   deriving Repr, DecidableEq
 
 /-- Convert a digit character to its numeric value. -/
-private def digitToNat : Char → Nat
+def digitToNat : Char → Nat
   | '0' => 0 | '1' => 1 | '2' => 2 | '3' => 3 | '4' => 4
   | '5' => 5 | '6' => 6 | '7' => 7 | '8' => 8 | '9' => 9
   | _ => 0
 
 /-- Kernel-reducible natural number parser over `List Char`.
     (`String.foldl` is C-backed and does not reduce definitionally.) -/
-private def parseNatAux : List Char → Nat → Nat
+def parseNatAux : List Char → Nat → Nat
   | [], acc => acc
   | c :: cs, acc => parseNatAux cs (acc * 10 + digitToNat c)
 
 /-- Parse a numeric string to ℕ (returns 0 on failure). -/
-private def parseNat (s : String) : Nat := parseNatAux s.toList 0
+def parseNat (s : String) : Nat := parseNatAux s.toList 0
 
 /-- Parse the positive decimal count required by MORK's `head` and `tail`
 sinks.  Their runtime constructors reject zero and non-decimal counts.  This
@@ -1683,7 +1688,7 @@ open WQComputable
 An `(exec (0 process) (, (task $x)) (O (+ (done $x)) (- (task $x))))` atom
 is correctly parsed into an `ExecFact`. -/
 
-private def canary1_exec : Atom :=
+def canary1_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "process"],
     .expression [.symbol ",", .expression [.symbol "task", .var "x"]],
@@ -1714,9 +1719,9 @@ One work-queue step should consume the exec fact, match `(task a)`, and produce 
 
 This tests the full pipeline: extraction → selection → read-copy → match → apply. -/
 
-private def canary2_task : Atom := .expression [.symbol "task", .symbol "a"]
+def canary2_task : Atom := .expression [.symbol "task", .symbol "a"]
 
-private def canary2_space : List Atom := [canary2_task, canary1_exec]
+def canary2_space : List Atom := [canary2_task, canary1_exec]
 
 /-- The work-queue scheduler fires the exec rule and produces `(done a)`. -/
 theorem canary2_one_step :
@@ -1738,7 +1743,7 @@ A self-respawning rule pattern-matches its own exec atom via the read copy.
 The rule matches itself because the exec atom is re-inserted into the read copy.
 Without read-copy, the rule would never match (it was removed from live). -/
 
-private def canary3_exec : Atom :=
+def canary3_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "self"],
     .expression [.symbol ",",
@@ -1754,7 +1759,7 @@ private def canary3_exec : Atom :=
       .expression [.symbol "+", .expression [.symbol "fired"]],
       .expression [.symbol "-", .expression [.symbol "trigger"]]]]
 
-private def canary3_space : List Atom :=
+def canary3_space : List Atom :=
   [canary3_exec, .expression [.symbol "trigger"]]
 
 /-- Read copy contains the exec atom after consumption.
@@ -1778,7 +1783,7 @@ theorem canary3_coreferential_gap :
 Two exec rules at different priorities. The lower-priority rule fires first.
 After consuming `(ready)`, the higher-priority rule fires but finds no match. -/
 
-private def canary4_rule0 : Atom :=
+def canary4_rule0 : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "first"],
     .expression [.symbol ",", .expression [.symbol "ready"]],
@@ -1786,7 +1791,7 @@ private def canary4_rule0 : Atom :=
       .expression [.symbol "+", .expression [.symbol "result", .symbol "first"]],
       .expression [.symbol "-", .expression [.symbol "ready"]]]]
 
-private def canary4_rule1 : Atom :=
+def canary4_rule1 : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "1", .symbol "second"],
     .expression [.symbol ",", .expression [.symbol "ready"]],
@@ -1794,7 +1799,7 @@ private def canary4_rule1 : Atom :=
       .expression [.symbol "+", .expression [.symbol "result", .symbol "second"]],
       .expression [.symbol "-", .expression [.symbol "ready"]]]]
 
-private def canary4_space : List Atom :=
+def canary4_space : List Atom :=
   [.expression [.symbol "ready"], canary4_rule1, canary4_rule0]
 
 /-- Priority 0 fires first, producing `(result first)` and consuming `(ready)`. -/
@@ -1815,7 +1820,7 @@ An exec rule with a conjunctive pattern `(, (left $x) (right $y))` fires
 against the read copy. Both data atoms are consumed; only the joined result
 remains.  Tests full pipeline: extraction → scheduling → read-copy → match → apply. -/
 
-private def canary5_exec : Atom :=
+def canary5_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "join"],
     .expression [.symbol ",",
@@ -1826,7 +1831,7 @@ private def canary5_exec : Atom :=
       .expression [.symbol "-", .expression [.symbol "left", .var "x"]],
       .expression [.symbol "-", .expression [.symbol "right", .var "y"]]]]
 
-private def canary5_space : List Atom :=
+def canary5_space : List Atom :=
   [canary5_exec,
    .expression [.symbol "left", .symbol "a"],
    .expression [.symbol "right", .symbol "b"]]
@@ -1891,7 +1896,7 @@ captured into the re-add sink).
 
 We approximate with a simpler ground rule where the re-add is the full exec atom. -/
 
-private def canary8_exec : Atom :=
+def canary8_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "persist"],
     .expression [.symbol ",", .expression [.symbol "trigger"]],
@@ -1899,7 +1904,7 @@ private def canary8_exec : Atom :=
       .expression [.symbol "+", .expression [.symbol "fired"]],
       .expression [.symbol "-", .expression [.symbol "trigger"]]]]
 
-private def canary8_exec_with_respawn : Atom :=
+def canary8_exec_with_respawn : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "persist"],
     .expression [.symbol ",", .expression [.symbol "trigger"]],
@@ -1908,7 +1913,7 @@ private def canary8_exec_with_respawn : Atom :=
       .expression [.symbol "-", .expression [.symbol "trigger"]],
       .expression [.symbol "+", canary8_exec]]]
 
-private def canary8_space : List Atom :=
+def canary8_space : List Atom :=
   [canary8_exec_with_respawn, .expression [.symbol "trigger"]]
 
 /-- Ground self-respawn: after one step, `(fired)` is added and the exec atom
@@ -1942,7 +1947,7 @@ theorem canary9_compat_input :
         | .explicit _ => some false) = some true := rfl
 
 /-- Explicit-mode `(I (BTM pat))` exec atom. -/
-private def canary9_explicit_exec : Atom :=
+def canary9_explicit_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "src-test"],
     .expression [.symbol "I",
@@ -1980,7 +1985,7 @@ theorem canary10_source_fire :
     | none => False := rfl
 
 /-- Explicit `(I (BTM ...) (== ...))` exec atom with equality constraint. -/
-private def canary10_eq_exec : Atom :=
+def canary10_eq_exec : Atom :=
   .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "eq-test"],
     .expression [.symbol "I",
@@ -2029,7 +2034,7 @@ theorem canary10_eq_nomatch :
 Exercise `neqConstraint` through the source-aware firing pipeline. -/
 
 /-- `!=` source exec fact (constructed directly to avoid kernel reduction of parser). -/
-private def canary11_sef : SourceExecFact where
+def canary11_sef : SourceExecFact where
   atom := .expression [.symbol "exec",
     .expression [.symbol "0", .symbol "neq-wq"],
     .symbol "I-body", .symbol "O-body"]  -- placeholder atom

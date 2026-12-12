@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeWorldProtocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeWorldProtocol
 
 /-! Source entry uses the reached world's lookup and locally earned
 frontiers. The surrounding snapshot world is retained by these child steps. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,7 +61,7 @@ theorem empty_atom {World : Type} (ports : Ports World) (world : World) (policy 
     (live : List Atom) (scope : List String) (expected : Atom)
     (notAtom : expected ≠ Atom.atomType) (notExpression : expected ≠ Atom.expressionType) :
     Stateful.AtomRel ports.environment ports.label world live scope HERangeEquationFrontiers.emptyCall expected before
-      [(.symbol "Empty", before)] world (policy := policy) := by
+      [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] world (policy := policy) := by
   have tuple : Stateful.TupleRel ports.environment ports.label world (expected :: live) scope [.symbol "empty"] before
       [(HERangeEquationFrontiers.emptyCall, before)] world (policy := policy) := by
     simpa [Completed.tupleSingleton, HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern, Entry.Value.ofAtom,
@@ -70,7 +74,8 @@ theorem empty_atom {World : Type} (ports : Ports World) (world : World) (policy 
       simpa only [HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern, Entry.Value.erase_ofAtom] using
         ports.ordinary "empty" [] (by simp))
   have result := HERangeUntypedEntry.atom_of_call_in ports.environment ports.label world policy before live scope "empty" []
-    HERangeEquationFrontiers.emptyCall expected [(.symbol "Empty", before)] (by decide) notAtom notExpression rfl
+    HERangeEquationFrontiers.emptyCall expected [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)]
+    (by decide) notAtom notExpression rfl
     (ports.undefinedHead world _ before "empty" (Or.inr rfl)) tuple called
     (by intro row member; cases List.mem_singleton.mp member; exact .empty)
   simpa [HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern, Entry.Value.ofAtom] using result

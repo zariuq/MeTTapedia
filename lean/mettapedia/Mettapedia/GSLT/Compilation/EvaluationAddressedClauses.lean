@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
-import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
-import Mettapedia.GSLT.Compilation.EvaluationCapturePaths
-import Mettapedia.GSLT.Compilation.EvaluationReadReplacement
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRead
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
+public import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
+public import Mettapedia.GSLT.Compilation.EvaluationCapturePaths
+public import Mettapedia.GSLT.Compilation.EvaluationReadReplacement
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationRead
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
 
 /-! # Evaluation with a placement selected at each authored rule
 
@@ -14,6 +16,9 @@ strictly inside its take. Both update the same occurrence store at the focus
 chosen by the guest declaration. A constructor rule with metavariables uses
 the ordinary matcher and installs its instantiated replacement at that focus.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Mettapedia.OSLF.Binding

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpointsArgumentsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpointsArgumentsControls
 
 /-!
 # The classification rows still unread are solvable
@@ -8,6 +10,9 @@ dynamic pattern fragment: over `A X : U0`, the instantiation `X := A` makes both
 them is a refutation the solver misses; each is a solution the solver does not reach, and a rule that decomposes
 the shape exactly would commit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

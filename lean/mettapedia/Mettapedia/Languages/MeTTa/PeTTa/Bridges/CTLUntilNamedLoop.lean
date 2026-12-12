@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
 
 /-!
 # Actual named EU-loop entry with a retained fresh result
@@ -9,6 +11,9 @@ names are freshened against the live protection boundary, while the caller's
 fresh output remains its original slot. Operand and caller equations are
 retained; no formal-only replacement frame is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

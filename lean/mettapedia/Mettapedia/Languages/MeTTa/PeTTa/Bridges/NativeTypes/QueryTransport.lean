@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceObservation
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceObservation
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.QueryLaws
 
 /-!
 # Native finite queries read from target source observations
@@ -11,6 +13,9 @@ Malformed or wrong-context packets have no verdict. Semantic rejection is
 proved only for packets equal to observations of replay-certified sessions;
 an arbitrary decoded completion bit is not execution provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

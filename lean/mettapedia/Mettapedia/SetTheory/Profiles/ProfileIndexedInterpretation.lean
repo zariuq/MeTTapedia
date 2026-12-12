@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculusExtensions
-import Mettapedia.SetTheory.Profiles.CommonCoreClassicalCollection
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculusExtensions
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassicalCollection
 
 /-!
 # Actual model interpretations of profile-indexed material deductions
@@ -14,6 +16,9 @@ This is soundness of the first-order source calculus, including all logical,
 quantifier and equality rules. It makes no soundness assertion about an
 arbitrary higher-order native checker or an undeclared foreign profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

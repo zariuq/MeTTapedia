@@ -1,6 +1,10 @@
-import Mettapedia.Languages.VibeITP.CheckingInteraction
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentationControls
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
+module
+
+public import Mettapedia.Languages.VibeITP.CheckingInteraction
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentationControls
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
+
+@[expose] public section
 
 /-!
 # Concrete source judgments at the persistent interaction boundary
@@ -46,3 +50,5 @@ theorem undeclared_request_has_no_execution : ¬ Nonempty (StaticExecution theor
 #print axioms crossing_substitution_has_execution
 #print axioms undeclared_request_has_no_execution
 end Mettapedia.Languages.VibeITP.CheckingInteraction.Controls
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
-import Mettapedia.GSLT.Core.RelativeClosedConjunctiveAdjunctionControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
+public import Mettapedia.GSLT.Core.RelativeClosedConjunctiveAdjunctionControls
 
 /-!
 # Complete reductions and selected positions through a generated extension
@@ -14,6 +16,9 @@ A selected position retains two independently supplied context readings.
 Duplicate authored occurrences remain distinct even when their monic endpoint
 readout agrees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

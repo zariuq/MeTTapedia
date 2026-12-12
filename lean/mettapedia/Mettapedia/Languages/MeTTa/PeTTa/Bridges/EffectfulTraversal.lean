@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
 
 /-! Ordered traversal composition retains the accumulated answer prefix and
 executes every leaf against its current state. No commutation is assumed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

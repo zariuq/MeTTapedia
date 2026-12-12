@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
 
 /-!
 # Free names mapped through a function
@@ -12,6 +14,8 @@ without explicit substitutions:
 - maps keep the absence of explicit substitutions (`noExplicitSubst_mapFVars`);
 - maps commute with opening a binder at a free name, which is mapped too (`mapFVars_openBVar`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

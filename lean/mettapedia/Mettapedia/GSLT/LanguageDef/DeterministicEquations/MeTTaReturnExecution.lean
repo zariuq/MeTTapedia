@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaFuelExecution
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaFuelExecution
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -330,3 +334,5 @@ theorem expression_encoded_variable_enters_handler (program : Program) (sourceBi
       Metta.instantiate_of_closed bindings _ closed]) closed
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.OrderedListFold
-import Mettapedia.LearningTheory.FiniteClass
+module
+
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
+public import Mettapedia.LearningTheory.FiniteClass
 
 /-!
 # Finite-learning observation traces
@@ -8,6 +10,8 @@ Candidate filtering realizes the denotational version space. A complete path
 retains one event per observation and finalization, even when repeated events
 leave the candidate set unchanged. Online mistake counts remain order-sensitive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Dynamics.FiniteLearning

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternOccursControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternOccursControls
 
 /-!
 # Executed refusals distinguish scope, finite trees and erasable arguments
@@ -8,6 +10,8 @@ The same bounded driver accepts declared ambient variables and local binder
 variables, refuses undeclared capture and rigid self-containment, and keeps
 solvable non-pattern applications. Every refusal ranges over later frames.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

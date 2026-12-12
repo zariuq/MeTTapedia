@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
 
 /-!
 # What a bag adds to the step of the program: a synchronous update, and nothing in between
@@ -29,6 +31,8 @@ the bag's result (`peek_not_after`), and it can fire at the state between the tw
 order (`peek_between_first`, `peek_between_second`). So an observer tells the one bag step from every
 run of its members: the foundation's form of `StoreInteraction.AtomicObservation`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,7 +132,7 @@ theorem reachable_one_kind {s' : State Tm ℕ}
       obtain ⟨g, admitted, rfl⟩ := step'
       rw [result_eq g admitted]
       have different : (c 1 : Term atoms) ≠ c 2 := fun same => absurd (Term.const.inj same) (by decide)
-      rcases g.member with isRule | isRule
+      rcases (Program.mem_insert.mp g.member).imp_right Program.mem_singleton.mp with isRule | isRule
       · obtain ⟨none, known', rows⟩ := addUnless_step known isRule admitted
         refine ⟨known', fun o inside => ?_, ?_⟩
         · rcases rows o inside with one | ⟨old, same⟩
@@ -152,10 +156,11 @@ theorem reachable_one_kind {s' : State Tm ℕ}
           · exact none o old (same.symm.trans isOne)
 
 /-- Make a `1` as identity `10`. -/
-def makeOne : OneMember action ℕ program := ⟨addUnless 1 2, Or.inl rfl, Subst.id atoms, ⟨[], [], [10]⟩, []⟩
+def makeOne : OneMember action ℕ program := ⟨addUnless 1 2, ⟨none, rfl⟩, Subst.id atoms, ⟨[], [], [10]⟩, []⟩
 
 /-- Make a `2` as identity `11`. -/
-def makeTwo : OneMember action ℕ program := ⟨addUnless 2 1, Or.inr rfl, Subst.id atoms, ⟨[], [], [11]⟩, []⟩
+def makeTwo : OneMember action ℕ program :=
+  ⟨addUnless 2 1, ⟨some PUnit.unit, rfl⟩, Subst.id atoms, ⟨[], [], [11]⟩, []⟩
 
 /-- **The bag of the two.** -/
 def both : Bag ℕ E program PUnit.unit := bagOf action [makeOne, makeTwo]
@@ -220,7 +225,7 @@ def watched : Program Tm := {Examples.consume, peek}
 
 /-- Spend the token at `o`, make `n`. -/
 def spendAt (o n : ℕ) : OneMember action ℕ watched :=
-  ⟨Examples.consume, Or.inl rfl, Subst.id atoms, ⟨[o], [], [n]⟩, []⟩
+  ⟨Examples.consume, ⟨none, rfl⟩, Subst.id atoms, ⟨[o], [], [n]⟩, []⟩
 
 /-- **The bag of the two spends.** -/
 def spend : Bag ℕ E watched PUnit.unit := bagOf action [spendAt 0 10, spendAt 1 11]
@@ -320,7 +325,7 @@ theorem peek_not_after (g : Firing ℕ E watched PUnit.unit) (isPeek : g.rule = 
 
 /-- Peek at a token at `o₁` and a spent row at `o₂`. -/
 def peekAt (o₁ o₂ : ℕ) : Firing ℕ E watched PUnit.unit :=
-  ⟨peek, Or.inr rfl, PUnit.unit, Subst.id atoms, ⟨[], [o₁, o₂], [20]⟩, []⟩
+  ⟨peek, ⟨some PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [o₁, o₂], [20]⟩, []⟩
 
 /-- **Between the two spends, in the order first then second, the neighbour fires.** -/
 theorem peek_between_first :

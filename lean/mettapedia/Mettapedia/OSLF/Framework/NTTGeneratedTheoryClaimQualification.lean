@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.NTTGeneratedCompilerClaimQualification
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryGeneratedPresentationControls
+module
+
+public import Mettapedia.OSLF.Framework.NTTGeneratedCompilerClaimQualification
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryGeneratedPresentationControls
 
 /-!
 # Qualified corrected endpoints in the paper inventory
@@ -35,6 +37,8 @@ chosen syntactic type codes. Arbitrary pseudo initiality, internal universes,
 equality/quotient type formation and unrestricted runtime observations remain
 separate extensions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

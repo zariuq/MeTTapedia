@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropEscape
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropEscape
 
 /-! Reflexivity is derived by positive relation induction and finite level induction. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

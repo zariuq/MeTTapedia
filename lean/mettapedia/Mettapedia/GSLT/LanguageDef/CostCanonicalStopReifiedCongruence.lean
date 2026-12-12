@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStopEnvironmentReification
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStopEnvironmentReification
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
 
 /-!
 # Keyed congruence fused with semantic-atom reification
@@ -11,6 +13,9 @@ preserves this proof-relevant fact: no hypothetical reflexivity law is needed
 for equal local atom spellings, which may denote different common keys at the
 two endpoints.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

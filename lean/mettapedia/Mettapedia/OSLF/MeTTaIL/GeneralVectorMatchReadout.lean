@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderReadout
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderReadout
+public import Mathlib.Data.List.Perm.Basic
 
 /-! Root-context readback for constructors and fixed vectors. Bag selection
 retains a permutation decomposition and the actual captured remainder, so
 equal resource values do not become reusable occurrences. These statements
 consume the independent scoped matching judgment, not an enumerator. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

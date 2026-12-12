@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerGrounding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalFrameTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerGrounding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NormalFrameTransport
 
 /-!
 # Actual execution of the recursive native scanner
@@ -9,6 +11,9 @@ retains its incoming store as a prefix, so later native fields remain
 determined after earlier child scans. The induction works beneath the actual
 pending frames and retains every sibling of the surrounding configuration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

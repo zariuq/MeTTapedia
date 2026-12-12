@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestFunction019
-import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestRepresentation
-import Mettapedia.GSLT.LanguageDef.NativeOpsCFunctionComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestFunction019
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestRepresentation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCFunctionComposition
 
 /-!
 # Builtin-arity C artifact admission
@@ -10,6 +12,9 @@ They are a transcription of the generated artifact, checked against its pinned
 bytes during qualification. Normalization, C-machine execution, header layout
 and pointer realization have separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

@@ -1,0 +1,4 @@
+; A binder that names its variable 0: "P 0 gives P of everything". Refused.
+(given P predicate)
+(claim p0-gives-all (implies (P 0) (forall 0 (P 0)))
+  (intro h (intro 0 h)))

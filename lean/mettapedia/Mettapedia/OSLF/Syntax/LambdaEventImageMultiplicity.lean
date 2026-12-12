@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.EventGraphImageMorphism
-import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphImageMorphism
+public import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
 
 /-!
 # Endpoint coverage without event surjectivity
@@ -10,6 +12,9 @@ first copy therefore has exact endpoint image, but it is not surjective on
 events. This separates the exact endpoint-cover criterion from the stronger
 condition that every target event have its own source preimage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

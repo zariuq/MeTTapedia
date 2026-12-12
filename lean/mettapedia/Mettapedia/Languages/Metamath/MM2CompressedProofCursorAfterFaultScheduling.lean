@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterFaultOrderAdvanceCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterFaultOrderAdvanceCanary
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

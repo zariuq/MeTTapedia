@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosingControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosingControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
 
 /-!
 # When reusable snapshots commute
@@ -32,6 +34,8 @@ teller of `X = true` it does not. Telling `X = true` is not conservative over th
 (`teller_not_conservative`), while a firing that tells nothing is conservative over every information
 (`conservative_of_nil`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

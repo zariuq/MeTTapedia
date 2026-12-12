@@ -11,9 +11,14 @@ but admits no mediator through `iidSequenceKleisliHomTheta`:
 - But `count({ω₀}) = 1`, so no factorization `bind μ iid = count` is possible.
 -/
 
-import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
-import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CategoryTheory
 
@@ -25,7 +30,7 @@ open scoped ENNReal
 -- ============================================================
 
 /-- The mixed sequence: true at position 0, false everywhere else. -/
-private def mixedSeq : GlobalBinarySeq := fun n => n == 0
+def mixedSeq : GlobalBinarySeq := fun n => n == 0
 
 /-- Any singleton is contained in its prefix event at any horizon. -/
 private lemma singleton_subset_seqPrefixEvent (ω : GlobalBinarySeq) (n : ℕ) :

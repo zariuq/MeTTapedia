@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStep
 
 /-!
 # A dependency frontier for the actual positive set-store instances
@@ -11,6 +13,8 @@ consequence operator, and hence with actual `every` executions of ground
 range-restricted propagation programs. This compares sets of rows, not
 ordered attempts, duplicate answers, effects or open-row refinements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -165,26 +169,26 @@ variable {signature : LPSignature} [DecidableEq signature.vars]
 
 theorem every_run_eq_frontier (slots : signature.vars ≃ Nat) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (execution : Nat → Finset (Term signature)) (ground : GroundRows (execution 0))
     (advances : ∀ n, EveryAdvance timing P (execution n) (execution (n + 1))) (n : Nat) :
     (execution n : Set (Term signature)) =
       (rounds (consequence (P := P)) (execution 0 : Set (Term signature)) n).known := by
-  exact (every_run_stage slots timing pure rules covers execution ground advances n).2.trans
+  exact (every_run_stage slots timing pure sites covers execution ground advances n).2.trans
     (rounds_eq_stage _ _ n).symm
 
 theorem exists_every_frontier_execution (slots : signature.vars ≃ Nat)
     (timing : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (seed : Finset (Term signature)) (ground : GroundRows seed) :
     ∃ execution : Nat → Finset (Term signature), execution 0 = seed ∧
       (∀ n, EveryAdvance timing P (execution n) (execution (n + 1))) ∧
       ∀ n, (execution n : Set (Term signature)) =
         (rounds (consequence (P := P)) (seed : Set (Term signature)) n).known := by
   obtain ⟨execution, initial, advances⟩ :=
-    exists_every_execution slots timing pure rules covers seed ground
+    exists_every_execution slots timing pure sites covers seed ground
   refine ⟨execution, initial, advances, fun n => ?_⟩
-  have same := every_run_eq_frontier slots timing pure rules covers execution
+  have same := every_run_eq_frontier slots timing pure sites covers execution
     (initial.symm ▸ ground) advances n
   simpa only [initial] using same
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Resumable first-query witnesses over a complete captured domain
@@ -12,6 +14,8 @@ The ledger counts row probes, not term-unification instructions or source
 evaluator fuel. Input capture, open-fact admission, roots and revision validity
 remain separate obligations. This module does not evaluate arbitrary bodies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

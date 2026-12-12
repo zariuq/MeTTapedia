@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # Article identity: local rule agreement and rootedness
@@ -30,6 +32,9 @@ explicitly at the end of this file: that linearised articles are always
 rooted, which is what would keep the completeness half of
 `wireArticle_correspondence` intact.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

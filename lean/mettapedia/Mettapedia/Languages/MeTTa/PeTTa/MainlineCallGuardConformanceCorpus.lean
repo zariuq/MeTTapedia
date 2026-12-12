@@ -1,5 +1,25 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedInvocationRealization
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedInvocationRealization
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedInvocationRealization
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+import all Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedRealization
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCPass
+import all Mettapedia.GSLT.LanguageDef.CheckedSource
+import all Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+@[expose] public section
 
 /-!
 # Conformance corpus for the generated call-guard bodies
@@ -361,3 +381,5 @@ theorem corpus_counts : coldFixtures.length = 15 ∧ hotFixtures.length = 21 := 
 #print axioms hot_whole_run
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardConformanceCorpus
+
+end

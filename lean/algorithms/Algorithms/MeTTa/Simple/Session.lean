@@ -1,25 +1,35 @@
-import MeTTailCore
-import Algorithms.MeTTa.Simple.Parser
-import Algorithms.MeTTa.Simple.Relations
-import Algorithms.MeTTa.Simple.Semantics.PredicateControl
-import Algorithms.MeTTa.Simple.Semantics.ControlFlow
-import Algorithms.MeTTa.Simple.Semantics.Dispatch
-import Algorithms.MeTTa.Simple.Semantics.CallSolve
-import Algorithms.MeTTa.Simple.Semantics.SpaceOps
-import Algorithms.MeTTa.Simple.Semantics.ImportOps
-import Algorithms.MeTTa.Simple.Semantics.TranslatorOps
-import Algorithms.MeTTa.Simple.Semantics.PeTTaCore
-import Algorithms.MeTTa.Simple.Semantics.ConditionSolver
-import Algorithms.MeTTa.Simple.Semantics.DeterministicEval
-import Algorithms.MeTTa.Simple.Semantics.StateEffects
-import Algorithms.MeTTa.Simple.Semantics.StreamOps
-import Algorithms.MeTTa.Simple.Semantics.Assertions
-import Algorithms.MeTTa.Simple.Backend.CompiledBundle
-import Algorithms.MeTTa.Simple.Backend.RuleIndex
-import Algorithms.MeTTa.Simple.Backend.ReferenceEval
-import Algorithms.MeTTa.Simple.Backend.SessionDeterministic
-import Algorithms.MeTTa.Simple.Backend.OptimizedEval
-import Algorithms.MeTTa.Simple.Backend.OptimizedRefinement
+module
+
+public import MeTTailCore
+public import Algorithms.MeTTa.Simple.Parser
+public import Algorithms.MeTTa.Simple.Relations
+public import Algorithms.MeTTa.Simple.Semantics.PredicateControl
+public import Algorithms.MeTTa.Simple.Semantics.ControlFlow
+public import Algorithms.MeTTa.Simple.Semantics.Dispatch
+public import Algorithms.MeTTa.Simple.Semantics.CallSolve
+public import Algorithms.MeTTa.Simple.Semantics.SpaceOps
+public import Algorithms.MeTTa.Simple.Semantics.ImportOps
+public import Algorithms.MeTTa.Simple.Semantics.TranslatorOps
+public import Algorithms.MeTTa.Simple.Semantics.PeTTaCore
+public import Algorithms.MeTTa.Simple.Semantics.ConditionSolver
+public import Algorithms.MeTTa.Simple.Semantics.DeterministicEval
+public import Algorithms.MeTTa.Simple.Semantics.StateEffects
+public import Algorithms.MeTTa.Simple.Semantics.StreamOps
+public import Algorithms.MeTTa.Simple.Semantics.Assertions
+public import Algorithms.MeTTa.Simple.Backend.CompiledBundle
+public import Algorithms.MeTTa.Simple.Backend.RuleIndex
+public import Algorithms.MeTTa.Simple.Backend.ReferenceEval
+public import Algorithms.MeTTa.Simple.Backend.SessionDeterministic
+public import Algorithms.MeTTa.Simple.Backend.OptimizedEval
+public import Algorithms.MeTTa.Simple.Backend.OptimizedRefinement
+
+import all Algorithms.MeTTa.Simple.Semantics.SpaceOps
+import all Algorithms.MeTTa.Simple.Semantics.StateEffects
+import all Algorithms.MeTTa.Simple.Semantics.ControlFlow
+import all Algorithms.MeTTa.Simple.Semantics.Assertions
+import all Algorithms.MeTTa.Simple.Semantics.PeTTaCore
+
+public section
 
 /-! DEPRECATED (2026-03-22): 80 partial defs make this unverifiable.
 Superseded by the PeTTa machine in Mettapedia.Languages.MeTTa.PeTTa.Eval.
@@ -76,7 +86,7 @@ abbrev SyntaxStmt := MeTTailCore.MeTTaSyntax.SyntaxCommand
 private def defaultMaxNodes (maxSteps : Nat) : Nat :=
   maxSteps * 256 + 1
 
-private def compileRulesFromBundle (bundle : SpecBundle) :
+def compileRulesFromBundle (bundle : SpecBundle) :
     Algorithms.MeTTa.Simple.Backend.CompiledBundle.View :=
   let rec normalize : Pattern → Pattern
     | .fvar x => .fvar x
@@ -115,7 +125,7 @@ theorem compileRulesFromBundle_premiseFreeRulesForHeadArity_eq_scan
   unfold compileRulesFromBundle
   simp [Algorithms.MeTTa.Simple.Backend.CompiledBundle.premiseFreeRulesForHeadArity_build_eq_scan]
 
-private def withBundleCompiled (s : Session) (bundle : SpecBundle) : Session :=
+def withBundleCompiled (s : Session) (bundle : SpecBundle) : Session :=
   { s with
       bundle := bundle
       compiledRules := compileRulesFromBundle bundle }
@@ -276,7 +286,7 @@ private partial def lambdaParamNamesCompat : Pattern → List String
       headNames ++ ((args.map lambdaParamNamesCompat).foldr (· ++ ·) [])
   | _ => []
 
-private partial def normalizeDollarVars : Pattern → Pattern
+partial def normalizeDollarVars : Pattern → Pattern
   | .fvar x => .fvar x
   | .bvar n => .bvar n
   | .apply ctor [] =>
@@ -439,7 +449,7 @@ private def applyBindingsCompatFuel
           .collection ct (elems.map (fun a => applyBindingsCompatFuel bs fuel visited a)) rest
       | .bvar n => .bvar n
 
-private def applyBindingsCompat (bs : Bindings) : Pattern → Pattern :=
+def applyBindingsCompat (bs : Bindings) : Pattern → Pattern :=
   fun p =>
     let fuel := bindingVarBudget bs + patternHeight p + 1
     applyBindingsCompatFuel bs fuel [] p
@@ -484,7 +494,7 @@ private def putVectorSpace (spaces : List (String × VectorSpace))
       else
         (k, v) :: putVectorSpace rest name vs
 
-private def withVectorSpace (s : Session) (name : String) (vs : VectorSpace) : Session :=
+def withVectorSpace (s : Session) (name : String) (vs : VectorSpace) : Session :=
   { s with vectorSpaces := putVectorSpace s.vectorSpaces name vs }
 
 theorem compiledConsistent_withVectorSpace (s : Session) (name : String) (vs : VectorSpace)
@@ -577,15 +587,15 @@ private def intrinsicFromBuiltins (s : Session) (ctor : String) (args : List Pat
     | [out] => some out
     | _ => none
 
-private def intrinsicDirect (s : Session) (ctor : String) (args : List Pattern) : List Pattern :=
+def intrinsicDirect (s : Session) (ctor : String) (args : List Pattern) : List Pattern :=
   intrinsicFromBuiltins s ctor args
 
-private def reduceArgsFirst (ctor : String) : Bool :=
+def reduceArgsFirst (ctor : String) : Bool :=
   ctor = "==" || ctor = "!=" ||
   ctor = "<" || ctor = ">" || ctor = "<=" || ctor = ">=" ||
   ctor = "+" || ctor = "-" || ctor = "*" || ctor = "/" || ctor = "%"
 
-private def builtinPartialMinArity? (ctor : String) : Option Nat :=
+def builtinPartialMinArity? (ctor : String) : Option Nat :=
   if ctor = "+" || ctor = "*" || ctor = "/" || ctor = "%" ||
      ctor = "==" || ctor = "!=" ||
      ctor = "<" || ctor = ">" || ctor = "<=" || ctor = ">=" then
@@ -643,7 +653,7 @@ end
 -- Used in proof-mode to avoid the opacity of the partial def mutual block above.
 
 mutual
-  private def intrinsicReduceArgsT (s : Session) : List Pattern → List (List Pattern)
+  def intrinsicReduceArgsT (s : Session) : List Pattern → List (List Pattern)
     | [] => []
     | arg :: rest =>
         let headRed := intrinsicStepT s arg
@@ -656,7 +666,7 @@ mutual
     · simp_wf; omega
     · simp_wf; omega
 
-  private def intrinsicStepT (s : Session) : Pattern → List Pattern
+  def intrinsicStepT (s : Session) : Pattern → List Pattern
     | .apply ctor args =>
         if reduceArgsFirst ctor then
           let reducedArgs := intrinsicReduceArgsT s args
@@ -680,13 +690,13 @@ def dedupPatterns (xs : List Pattern) : List Pattern :=
     (fun acc x => if acc.contains x then acc else x :: acc)
     []).reverse
 
-private def compatRewriteInterface : Algorithms.MeTTa.Simple.Semantics.Dispatch.CompatRewriteInterface Session := {
+def compatRewriteInterface : Algorithms.MeTTa.Simple.Semantics.Dispatch.CompatRewriteInterface Session := {
   rewrites := fun s => s.bundle.language.rewrites
   applyBindings := applyBindingsCompat
   matchPattern := matchPatternMeTTa
 }
 
-private def translatorInterface : Algorithms.MeTTa.Simple.Semantics.TranslatorOps.Interface Session := {
+def translatorInterface : Algorithms.MeTTa.Simple.Semantics.TranslatorOps.Interface Session := {
   rewrites := fun s => s.bundle.language.rewrites
   applyBindings := applyBindingsCompat
   matchPattern := matchPatternMeTTa
@@ -790,7 +800,7 @@ theorem step_eq_components (s : Session) (term : Pattern) :
       intrinsic' ++ translated ++ compat ++ generated := by
   rfl
 
-private def withMessage (s : Session) (msg : String) : Session :=
+def withMessage (s : Session) (msg : String) : Session :=
   { s with diag := { s.diag with messages := msg :: s.diag.messages } }
 
 theorem compiledConsistent_withMessage (s : Session) (msg : String)
@@ -798,7 +808,7 @@ theorem compiledConsistent_withMessage (s : Session) (msg : String)
     CompiledConsistent (withMessage s msg) := by
   simpa [withMessage, CompiledConsistent] using h
 
-private def noteParsed (s : Session) : Session :=
+def noteParsed (s : Session) : Session :=
   { s with diag := { s.diag with parsedLines := s.diag.parsedLines + 1 } }
 
 theorem compiledConsistent_noteParsed (s : Session)
@@ -806,7 +816,7 @@ theorem compiledConsistent_noteParsed (s : Session)
     CompiledConsistent (noteParsed s) := by
   simpa [noteParsed, CompiledConsistent] using h
 
-private def noteApplied (s : Session) : Session :=
+def noteApplied (s : Session) : Session :=
   { s with diag := { s.diag with appliedStmts := s.diag.appliedStmts + 1 } }
 
 theorem compiledConsistent_noteApplied (s : Session)
@@ -814,7 +824,7 @@ theorem compiledConsistent_noteApplied (s : Session)
     CompiledConsistent (noteApplied s) := by
   simpa [noteApplied, CompiledConsistent] using h
 
-private def noteEval (s : Session) : Session :=
+def noteEval (s : Session) : Session :=
   { s with diag := { s.diag with evalCalls := s.diag.evalCalls + 1 } }
 
 theorem compiledConsistent_noteEval (s : Session)
@@ -822,7 +832,7 @@ theorem compiledConsistent_noteEval (s : Session)
     CompiledConsistent (noteEval s) := by
   simpa [noteEval, CompiledConsistent] using h
 
-private def noteError (s : Session) (msg : String) : Session :=
+def noteError (s : Session) (msg : String) : Session :=
   let s' := { s with diag := { s.diag with errors := s.diag.errors + 1 } }
   withMessage s' msg
 
@@ -989,11 +999,11 @@ private def sortPatterns : List Pattern → List Pattern
 private def detMemoLimit (s : Session) : Nat :=
   Nat.max 4096 (s.maxNodes / 2)
 
-private def compiledRuleView (s : Session) :
+def compiledRuleView (s : Session) :
     Algorithms.MeTTa.Simple.Backend.CompiledBundle.View :=
   s.compiledRules
 
-private def collectPremiseFreeRulesForHeadArity
+def collectPremiseFreeRulesForHeadArity
     (ctor : String) (arity : Nat) (rules : List RewriteRule) : List RewriteRule :=
   Algorithms.MeTTa.Simple.Backend.CompiledBundle.scanPremiseFreeRulesForHeadArity
     rules ctor arity
@@ -1047,7 +1057,7 @@ private theorem intrinsicGetAtomsResultWithEval_state_eq
   simp [Algorithms.MeTTa.Simple.Semantics.SpaceOps.getAtoms]
 
 mutual
-  private partial def evalWithStateCore (s : Session) (term : Pattern) : Session × List Pattern :=
+  partial def evalWithStateCore (s : Session) (term : Pattern) : Session × List Pattern :=
     let iface : Algorithms.MeTTa.Simple.Backend.ReferenceEval.Interface Session := {
       maxNodes := fun s => s.maxNodes
       maxSteps := fun s => s.maxSteps
@@ -1177,11 +1187,11 @@ mutual
           acc)
       []
 
-  private partial def premiseFreeRulesForHeadArityRaw
+  partial def premiseFreeRulesForHeadArityRaw
       (s : Session) (ctor : String) (arity : Nat) : List RewriteRule :=
     collectPremiseFreeRulesForHeadArity ctor arity s.bundle.language.rewrites
 
-  private partial def premiseFreeRulesForHeadArity
+  partial def premiseFreeRulesForHeadArity
       (s : Session) (ctor : String) (arity : Nat) : List RewriteRule :=
     if s.useCompiledIndexes then
       Algorithms.MeTTa.Simple.Backend.CompiledBundle.premiseFreeRulesForHeadArity
@@ -1479,7 +1489,7 @@ mutual
                     if informativeBs.isEmpty then none else some informativeBs
                 | _ => none
 
-  private partial def truthBindingsForCall? (s : Session)
+  partial def truthBindingsForCall? (s : Session)
       (term : Pattern) : Option (List Bindings) :=
     bindingsForCondition? s term
 
@@ -1635,7 +1645,7 @@ mutual
   private partial def mergeBindingsLists (lhs rhs : List Bindings) : List Bindings :=
     lhs.flatMap (fun b1 => rhs.filterMap (fun b2 => mergeBindings b1 b2))
 
-  private partial def dedupBindings (xs : List Bindings) : List Bindings :=
+  partial def dedupBindings (xs : List Bindings) : List Bindings :=
     (xs.foldl
       (fun acc x => if acc.contains x then acc else x :: acc)
       []).reverse
@@ -1790,7 +1800,7 @@ mutual
     | [] => []
     | x :: xs => f x ++ listConcatMapP f xs
 
-  private partial def evalCallableApply (s : Session)
+  partial def evalCallableApply (s : Session)
       (callable : Pattern) (args : List Pattern) : Session × List Pattern :=
     let iface : Algorithms.MeTTa.Simple.Semantics.Dispatch.Interface Session := {
       rewrites := fun s => s.bundle.language.rewrites
@@ -2003,7 +2013,7 @@ mutual
       }
       Algorithms.MeTTa.Simple.Semantics.Dispatch.hasCompatHeadConstraintRule iface s ctor arity
 
-  private partial def rewriteAritiesForHead (s : Session) (ctor : String) : List Nat :=
+  partial def rewriteAritiesForHead (s : Session) (ctor : String) : List Nat :=
     if s.useCompiledIndexes then
       Algorithms.MeTTa.Simple.Backend.CompiledBundle.rewriteAritiesForHead
         (compiledRuleView s) ctor
@@ -2913,7 +2923,7 @@ def referenceRunNestedEffects (s : Session) (isRoot parentCallable : Bool)
   Algorithms.MeTTa.Simple.Backend.ReferenceEval.runNestedEffects
     referenceEvalInterface s isRoot parentCallable term
 
-private def deterministicEvalInterface :
+def deterministicEvalInterface :
     Algorithms.MeTTa.Simple.Semantics.DeterministicEval.Interface Session := {
   evalTupleIntrinsic := evalTupleIntrinsicWith evalWithStateCore evalCallableApply isRuleCallableHead
   translateCall := fun s callRaw =>
@@ -2961,8 +2971,8 @@ def map {α β : Type} (f : α → β) : FuelResult α → FuelResult β
   | done a => done (f a)
   | outOfFuel => outOfFuel
 
-theorem toOption_done {α : Type} (a : α) : (done a).toOption = some a := rfl
-theorem toOption_outOfFuel {α : Type} : (outOfFuel : FuelResult α).toOption = none := rfl
+theorem toOption_done {α : Type} (a : α) : (done a).toOption = some a := by rfl
+theorem toOption_outOfFuel {α : Type} : (outOfFuel : FuelResult α).toOption = none := by rfl
 
 end FuelResult
 
@@ -3002,7 +3012,7 @@ theorem mkDeterministicEvalInterface_eq_deterministicEvalInterface :
 
 set_option maxHeartbeats 800000 in
 mutual
-  private def referenceRunNestedEffectsArgsN (fuel : Nat) (s : Session) (parentCallable : Bool)
+  def referenceRunNestedEffectsArgsN (fuel : Nat) (s : Session) (parentCallable : Bool)
       (args : List Pattern) (accRev : List Pattern) (changed : Bool) :
       Session × List Pattern × Bool :=
     let iface : Algorithms.MeTTa.Simple.Backend.ReferenceEval.Interface Session := {
@@ -3019,7 +3029,7 @@ mutual
     Algorithms.MeTTa.Simple.Backend.ReferenceEval.runNestedEffectsArgs
       iface s parentCallable args accRev changed
 
-  private def referenceRunNestedEffectsN (fuel : Nat) (s : Session) (isRoot parentCallable : Bool)
+  def referenceRunNestedEffectsN (fuel : Nat) (s : Session) (isRoot parentCallable : Bool)
       (term : Pattern) : Session × Pattern × Bool :=
     let iface : Algorithms.MeTTa.Simple.Backend.ReferenceEval.Interface Session := {
       maxNodes := fun s => s.maxNodes
@@ -3035,7 +3045,7 @@ mutual
     Algorithms.MeTTa.Simple.Backend.ReferenceEval.runNestedEffects
       iface s isRoot parentCallable term
 
-  private def referenceEvalWithStateCoreN : Nat → Session → Pattern → Session × List Pattern
+  def referenceEvalWithStateCoreN : Nat → Session → Pattern → Session × List Pattern
     | 0, s, _term => (s, [])
     | fuel + 1, s, term =>
         let iface : Algorithms.MeTTa.Simple.Backend.ReferenceEval.Interface Session := {
@@ -3051,7 +3061,7 @@ mutual
         }
         Algorithms.MeTTa.Simple.Backend.ReferenceEval.evalWithStateCore iface s term
 
-  private def referenceEvalForRuleEnumerationN : Nat → Session → Pattern → Session × List Pattern
+  def referenceEvalForRuleEnumerationN : Nat → Session → Pattern → Session × List Pattern
     | 0, s, expr => (s, [expr])
     | fuel + 1, s, expr =>
         match referenceIntrinsicStatefulN fuel s expr with
@@ -3063,7 +3073,7 @@ mutual
             let out := if out0.isEmpty then [expr] else out0
             (s1, out)
 
-  private def referenceEvalCallableApplyN : Nat → Session → Pattern → List Pattern → Session × List Pattern
+  def referenceEvalCallableApplyN : Nat → Session → Pattern → List Pattern → Session × List Pattern
     | 0, s, _callable, _args => (s, [])
     | fuel + 1, s, callable, args =>
         let iface : Algorithms.MeTTa.Simple.Semantics.Dispatch.Interface Session := {
@@ -3279,7 +3289,7 @@ mutual
     | none =>
         referenceIntrinsicApplyDispatchTailN fuel dispatchIface s ctor args
 
-  private def referenceIntrinsicStatefulN : Nat → Session → Pattern → Option (Session × List Pattern)
+  def referenceIntrinsicStatefulN : Nat → Session → Pattern → Option (Session × List Pattern)
     | 0, _s, _term => none
     | fuel + 1, s, term =>
         let referenceEvalDeterministicCoreN (s : Session) (detFuel : Nat) (term : Pattern) : Session × Pattern :=
@@ -3762,7 +3772,7 @@ def referenceEvalDeterministicCoreNStandalone
 -- The backend never calls I.runNestedEffects from stepAux, so the difference is
 -- currently computationally irrelevant, but the interface is now semantically
 -- well-formed — a prerequisite for the eventual equivalence proof.
-private def faithfulReferenceRunNestedEffectsN :
+def faithfulReferenceRunNestedEffectsN :
     Nat → Session → Bool → Bool → Pattern → Session × Pattern × Bool
   | 0, s, _isRoot, _parentCallable, term => (s, term, false)
   | fuel + 1, s, isRoot, parentCallable, term =>
@@ -3784,7 +3794,7 @@ private def faithfulReferenceRunNestedEffectsN :
 -- Faithful fuel-indexed mirror of ReferenceEval.runNestedEffectsArgs.
 -- I.runNestedEffects is wired to faithfulReferenceRunNestedEffectsN (not the stub).
 -- No fuel pattern-match needed here since this function does not recurse on fuel directly.
-private def faithfulReferenceRunNestedEffectsArgsN (fuel : Nat) (s : Session)
+def faithfulReferenceRunNestedEffectsArgsN (fuel : Nat) (s : Session)
     (parentCallable : Bool) (args : List Pattern) (accRev : List Pattern) (changed : Bool) :
     Session × List Pattern × Bool :=
   let iface : Algorithms.MeTTa.Simple.Backend.ReferenceEval.Interface Session := {
@@ -3842,28 +3852,28 @@ theorem faithfulReferenceRunNestedEffectsArgsN_eq (fuel : Nat) (s : Session)
 /-- FuelResult wrapper around `referenceEvalWithStateCoreN`.
     `.outOfFuel` at fuel=0 (NOT the semantic fallback `(s, [])`).
     `.done res` iff `fuel > 0` and `res = referenceEvalWithStateCoreN fuel s term`. -/
-private def faithfulEvalWithStateCoreF :
+def faithfulEvalWithStateCoreF :
     Nat → Session → Pattern → FuelResult (Session × List Pattern)
   | 0, _s, _term => .outOfFuel
   | fuel + 1, s, term => .done (referenceEvalWithStateCoreN (fuel + 1) s term)
 
 /-- FuelResult wrapper around `referenceIntrinsicStatefulN`.
     `.outOfFuel` at fuel=0 (NOT `none`, which conflates "no intrinsic" with "out of fuel"). -/
-private def faithfulIntrinsicStatefulF :
+def faithfulIntrinsicStatefulF :
     Nat → Session → Pattern → FuelResult (Option (Session × List Pattern))
   | 0, _s, _term => .outOfFuel
   | fuel + 1, s, term => .done (referenceIntrinsicStatefulN (fuel + 1) s term)
 
 /-- FuelResult wrapper around `referenceEvalCallableApplyN`.
     `.outOfFuel` at fuel=0 (NOT the semantic fallback `(s, [])`). -/
-private def faithfulEvalCallableApplyF :
+def faithfulEvalCallableApplyF :
     Nat → Session → Pattern → List Pattern → FuelResult (Session × List Pattern)
   | 0, _s, _callable, _args => .outOfFuel
   | fuel + 1, s, callable, args => .done (referenceEvalCallableApplyN (fuel + 1) s callable args)
 
 /-- FuelResult wrapper around `referenceEvalForRuleEnumerationF`.
     `.outOfFuel` at fuel=0 (NOT the semantic fallback `(s, [expr])`). -/
-private def faithfulEvalForRuleEnumerationF :
+def faithfulEvalForRuleEnumerationF :
     Nat → Session → Pattern → FuelResult (Session × List Pattern)
   | 0, _s, _term => .outOfFuel
   | fuel + 1, s, term => .done (referenceEvalForRuleEnumerationN (fuel + 1) s term)
@@ -5282,7 +5292,11 @@ theorem matchTemplateAfterBindings_getAtoms
     matchTemplateAfterBindings bs (.apply "get-atoms" [spaceExpr]) =
       .apply "get-atoms" [matchTemplateAfterBindings bs spaceExpr] := by
   have hHead : dollarHeadVarName? (.apply "get-atoms" []) = none := by
-    decide +kernel
+    simp only [dollarHeadVarName?]
+    rw [ite_eq_right]
+    intro h
+    obtain ⟨t, ht⟩ := String.startsWith_string_iff.mp h
+    exact (by decide : ('$' : Char) ≠ 'g') (List.cons.inj ht).1
   have hHeight :
       patternHeight (.apply "get-atoms" [spaceExpr]) = 1 + patternHeight spaceExpr := by
     simp [patternHeight, Nat.max_eq_right (Nat.zero_le _)]
@@ -5303,7 +5317,11 @@ theorem matchTemplateAfterBindings_getAtomsBang
     matchTemplateAfterBindings bs (.apply "get-atoms!" [spaceExpr]) =
       .apply "get-atoms!" [matchTemplateAfterBindings bs spaceExpr] := by
   have hHead : dollarHeadVarName? (.apply "get-atoms!" []) = none := by
-    decide +kernel
+    simp only [dollarHeadVarName?]
+    rw [ite_eq_right]
+    intro h
+    obtain ⟨t, ht⟩ := String.startsWith_string_iff.mp h
+    exact (by decide : ('$' : Char) ≠ 'g') (List.cons.inj ht).1
   have hHeight :
       patternHeight (.apply "get-atoms!" [spaceExpr]) = 1 + patternHeight spaceExpr := by
     simp [patternHeight, Nat.max_eq_right (Nat.zero_le _)]
@@ -9395,20 +9413,20 @@ def referenceEvalInterfaceN (fuel : Nat) :
 -- ─── @[simp] field projection lemmas ─────────────────────────────────────────
 
 @[simp] theorem referenceEvalInterfaceN_maxNodes (fuel : Nat) :
-    (referenceEvalInterfaceN fuel).maxNodes = fun s => s.maxNodes := rfl
+    (referenceEvalInterfaceN fuel).maxNodes = fun s => s.maxNodes := by rfl
 
 @[simp] theorem referenceEvalInterfaceN_maxSteps (fuel : Nat) :
-    (referenceEvalInterfaceN fuel).maxSteps = fun s => s.maxSteps := rfl
+    (referenceEvalInterfaceN fuel).maxSteps = fun s => s.maxSteps := by rfl
 
 @[simp] theorem referenceEvalInterfaceN_intrinsicStateful (fuel : Nat) (s : Session) (term : Pattern) :
     (referenceEvalInterfaceN fuel).intrinsicStateful s term =
-      referenceIntrinsicStatefulNPub fuel s term := rfl
+      referenceIntrinsicStatefulNPub fuel s term := by rfl
 
 @[simp] theorem referenceEvalInterfaceN_step (fuel : Nat) :
-    (referenceEvalInterfaceN fuel).step = step := rfl
+    (referenceEvalInterfaceN fuel).step = step := by rfl
 
 @[simp] theorem referenceEvalInterfaceN_enqueueNext (fuel : Nat) :
-    (referenceEvalInterfaceN fuel).enqueueNext = enqueueNext := rfl
+    (referenceEvalInterfaceN fuel).enqueueNext = enqueueNext := by rfl
 
 /-- `evalWithStateCoreN (fuel+1)` equals `evalWithStateCore` applied to the named interface. -/
 theorem evalWithStateCoreN_succ (fuel : Nat) (s : Session) (term : Pattern) :
@@ -9480,7 +9498,7 @@ theorem evalWithStateCoreN_step_nonempty
 /-- The combined set of heads handled by all three evalIntrinsic dispatchers AND
     the ~50-head match inside `referenceIntrinsicStatefulN`. Arithmetic builtins
     (`+`, `-`, `*`, `<`, etc.) are NOT in this set. -/
-private def intrinsicStatefulSpecialHeads : List String :=
+def intrinsicStatefulSpecialHeads : List String :=
   -- PeTTaCore.evalIntrinsic heads:
   Algorithms.MeTTa.Simple.Semantics.PeTTaCore.evalIntrinsicSpecialHeads ++
   -- StateEffects.evalIntrinsic heads:
@@ -10190,7 +10208,7 @@ private def hasDeterministicBlockingRewriteBodies (s : Session) : Bool :=
   Algorithms.MeTTa.Simple.Backend.SessionDeterministic.hasDeterministicBlockingRewriteBodies
     deterministicSearchInterface s
 
-private def hasMultipleRootCandidates (term : Pattern)
+def hasMultipleRootCandidates (term : Pattern)
     (candidates : List RewriteRule) : Bool :=
   Algorithms.MeTTa.Simple.Backend.SessionDeterministic.hasMultipleRootCandidates
     deterministicSearchInterface term candidates
@@ -10204,7 +10222,7 @@ private theorem hasMultipleRootCandidates_congr
     Algorithms.MeTTa.Simple.Backend.SessionDeterministic.hasMultipleRootCandidates_congr
       deterministicSearchInterface term h
 
-private def hasMultipleRootRuleChoices (s : Session) (term : Pattern) : Bool :=
+def hasMultipleRootRuleChoices (s : Session) (term : Pattern) : Bool :=
   Algorithms.MeTTa.Simple.Backend.SessionDeterministic.hasMultipleRootRuleChoices
     deterministicSearchInterface s term
 
@@ -10488,7 +10506,7 @@ def parseProgramWith (syntaxSpec : SyntaxSpec) (text : String) : Except String (
 def parseProgram (text : String) : Except String (List (Nat × SyntaxStmt)) :=
   parseProgramWith MeTTailCore.MeTTaSyntax.petta text
 
-private def mkRuleName (s : Session) : String :=
+def mkRuleName (s : Session) : String :=
   s!"USER_RULE_{s.bundle.language.rewrites.length}"
 
 private def addRelationTuple (env : RelationEnv) (row : RelationTuple) : RelationEnv :=
@@ -10863,3 +10881,5 @@ def loadFile (s : Session) (path : System.FilePath) : IO Session := do
 end Session
 
 end Algorithms.MeTTa.Simple
+
+end

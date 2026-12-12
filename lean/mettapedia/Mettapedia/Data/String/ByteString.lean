@@ -1,5 +1,8 @@
-import Mettapedia.Data.String.Utf8
-import Init.Data.String.Length
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Data.String.Utf8
+public import Init.Data.String.Length
 
 /-!
 # Byte strings, Unicode scalar views, and admitted name spellings
@@ -11,6 +14,8 @@ marks remain separate elements.  Admitted names below are spellings, not
 runtime interned symbols or declarations, and decoding grants no binding or
 execution authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

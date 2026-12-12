@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationPlanReindex
-import Mettapedia.GSLT.LanguageDef.CostElaboratedCarrier
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationPlanReindex
+public import Mettapedia.GSLT.LanguageDef.CostElaboratedCarrier
 
 /-!
 # Reindexing proof-relevant Cost region trees
@@ -8,6 +10,9 @@ Conservative Cost arrows preserve every structural decision retained by an
 elaboration.  This module maps static nodes and recursive region trees without
 rerunning the planner or quotienting repeated boundary occurrences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

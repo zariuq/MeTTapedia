@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.GraphTheory.BohmTreeGenericity
-import Mettapedia.GSLT.GraphTheory.SolvabilityControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTreeGenericity
+public import Mettapedia.GSLT.GraphTheory.SolvabilityControls
 
 /-! Positive and negative controls for exact Böhm observations under
 replacement of subterms. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.BohmTreeGenericityControls
 

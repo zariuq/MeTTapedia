@@ -6,8 +6,13 @@ Purpose: Relate independent Prolog-term denotation to executable Atom values
   without identifying their representations by definition.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.ObservationAgreement
 
@@ -783,8 +788,8 @@ theorem source_integer_list_denotes (reference : Valuation)
     (.cons (by rw [← hvariable]; exact .variable "x")
       (.cons (.integer 1) .nil))
 
-private def integerReferenceOne : Valuation := fun _ => .integer 1
-private def integerReferenceTwo : Valuation := fun _ => .integer 2
+def integerReferenceOne : Valuation := fun _ => .integer 1
+def integerReferenceTwo : Valuation := fun _ => .integer 2
 private def integerExecutableOne : ExecutableValuation := fun _ => .integer 1
 private def integerExecutableTwo : ExecutableValuation := fun _ => .integer 2
 

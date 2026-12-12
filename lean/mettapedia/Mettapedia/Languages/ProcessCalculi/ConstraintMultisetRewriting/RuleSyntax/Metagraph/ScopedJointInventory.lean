@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointRule
 
 /-! # Names in live constraints and issued requests
 A delayed exclusion can be the last reference to an activation. Inventory
 the original terms (not the solver's private helper family). Keep names in
 an observed guard request too, even if neither of its terms is published. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventual
-import Mettapedia.ProbabilityTheory.Hypercube.MeasurableModels
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventual
+public import Mettapedia.ProbabilityTheory.Hypercube.MeasurableModels
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 
 /-! # Infinite trajectories of randomized history-dependent policies
 
@@ -10,6 +12,8 @@ at time t and the state reached at time t+1. The supplied history uses
 the original newest-first policy convention. The path law is constructed
 on the infinite product by the Ionescu–Tulcea kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.Hypercube.RectangularPathLaw
@@ -21,7 +25,7 @@ namespace Stream
 variable {A : Type*} [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
 
 /-- The finite word observed so far, in publication order. -/
-private def pastWord (n : Nat) (u : (i : Finset.Iic n) → A) : List A :=
+def pastWord (n : Nat) (u : (i : Finset.Iic n) → A) : List A :=
   List.ofFn fun i : Fin (n+1) => u ⟨i.val,Finset.mem_Iic.mpr (by omega)⟩
 
 private def asPrefix (a : A) (rest : List A) (i : Finset.Iic rest.length) : A :=
@@ -205,7 +209,7 @@ noncomputable def moveLaw (h : List (X × I)) (s : X) : Prob (I × X) :=
       rw [Fintype.sum_prod_type]
       simpa only [← Finset.mul_sum,(rows _ _).2.2,mul_one] using (π h s).2.2⟩
 
-private noncomputable def onWord (h : List (X × I)) (s : X) (w : List (I × X)) :=
+noncomputable def onWord (h : List (X × I)) (s : X) (w : List (I × X)) :=
   moveLaw rows π (cursor h s w).1 (cursor h s w).2
 
 variable [MeasurableSpace X] [MeasurableSingletonClass X] [MeasurableSpace I] [MeasurableSingletonClass I]
@@ -342,10 +346,10 @@ theorem optimal_on_paths [Nonempty I] [DecidableEq I] (goal : X → Bool) :
 
 namespace Controls
 /-- At the hub, false waits and true moves to the goal. -/
-private noncomputable def hub (x action : Bool) : Prob Bool := Prob.dirac (x || action)
+noncomputable def hub (x action : Bool) : Prob Bool := Prob.dirac (x || action)
 
 /-- Wait initially; after each observed action select the opposite one. -/
-private noncomputable def alternate : Policy Bool Bool
+noncomputable def alternate : Policy Bool Bool
   | [],_ => Prob.dirac false
   | (_,a)::_,_ => Prob.dirac (!a)
 
@@ -382,10 +386,10 @@ theorem no_fixed_state_kernel (K : Bool → Prob Bool) :
       both.1,mul_zero,add_zero] using both.2
   exact zero_ne_one impossible
 
-private noncomputable def coin : Prob Bool :=
+noncomputable def coin : Prob Bool :=
   ⟨fun _ => 1/2,fun _ => by norm_num,by rw [Fintype.sum_bool]; norm_num⟩
 
-private noncomputable def reverseCoin : Policy Bool Bool
+noncomputable def reverseCoin : Policy Bool Bool
   | [],_ => coin
   | (_,a)::_,_ => Prob.dirac (!a)
 

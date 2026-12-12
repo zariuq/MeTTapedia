@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceCoverage
-import Mettapedia.Machines.ResumableSearchRunner
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+module
+
+public import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceCoverage
+public import Mettapedia.Machines.ResumableSearchRunner
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
 
 /-!
 # Retained nested collection execution through the shared search interface
@@ -12,6 +14,9 @@ machine. Receipts retain their complete origin and history; successor states
 are committed to the built-in collection canonical form. Status reads both
 retained matching and conditional work, including unresolved depth cutoffs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

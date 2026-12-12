@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Persistent
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Halting
-import Mettapedia.Languages.TuringMachine.UniversalTable
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Persistent
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Halting
+public import Mettapedia.Languages.TuringMachine.UniversalTable
 
 /-!
 # The fixed universal table's computations execute in canonical rho
@@ -16,6 +18,9 @@ source computations. They do not assert reflection of arbitrary target
 executions or target divergence, and do not compile the historical Chaitin
 Lisp interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

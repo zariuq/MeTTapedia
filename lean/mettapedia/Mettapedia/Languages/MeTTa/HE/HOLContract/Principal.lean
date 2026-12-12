@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Principal types of the contract, computed by first-order unification
@@ -26,6 +28,9 @@ Type variables of the declaration occurrence at a position of the expression bec
 `(position, name)` of the type terms, so the occurrences are renamed apart.  The variables of
 contract types become constants (`Leaf.rigid`): unification never solves them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

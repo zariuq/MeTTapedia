@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # Inline HE capture keeps the reached source stack
@@ -8,6 +10,8 @@ At the same program and frame, limit two captures the operand's marked
 overflow; limit three captures the operand's held value. Starting a
 separate interpreter for the operand would miss the first overflow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2800
@@ -32,8 +36,9 @@ open HERawTypedPreparation (CastReads)
 open HERawFunctionFrames (Cursor)
 open ScheduledAlternatives (Offer Source SourceStep)
 
-private def address (named : Bool) : GroundedValue := .custom "Space" (if named then "named" else "current")
-private def env (maximum : Nat) : Environment Bool Unit where
+protected def address (named : Bool) : GroundedValue := .custom "Space" (if named then "named" else "current")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (address)
+protected def env (maximum : Nat) : Environment Bool Unit where
   view _ _ := Space.empty
   services := {contextPayload := address, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
@@ -41,40 +46,61 @@ private def env (maximum : Nat) : Environment Bool Unit where
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
   maxStackDepth := maximum
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (env)
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
-private def views (_ : Bool) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨10,10⟩,fun _ => snapshot.read,none⟩
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Bool Nat :=
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (snapshot)
+protected def views (_ : Bool) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨10,10⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (views)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (signature)
+protected def site : Site Bool Nat :=
   ⟨0,.head ⟨⟨[],[],.active,.symbol "caller",[],Atom.atomType⟩,signature⟩,false,[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (site)
 
-private abbrev State := Session Unit Nat
-private abbrev Task := Work Bool Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev Conf := Source State Job Answer
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (State)
+protected abbrev Task := Work Bool Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (Task)
+protected abbrev Job := ExpressionCollection.Job Task Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (Job)
+protected abbrev Conf := Source State Job Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (Conf)
 private abbrev core (maximum : Nat) := Instruction (Parent := Nat) (env maximum) .ready views 0
-private abbrev machine (maximum : Nat) := machineInstruction (Parent := Nat) (env maximum) .ready views 0
-private abbrev Step (maximum : Nat) := SourceStep (machine maximum)
-private abbrev Path (maximum : Nat) := Relation.ReflTransGen (Step maximum)
+protected abbrev machine (maximum : Nat) := machineInstruction (Parent := Nat) (env maximum) .ready views 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (machine)
+protected abbrev Step (maximum : Nat) := SourceStep (machine maximum)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (Step)
+protected abbrev Path (maximum : Nat) := Relation.ReflTransGen (Step maximum)
 
-private def held : Value := .expression .held [.symbol "held",.symbol "inside"]
-private def operand : Value := .expression .held [.symbol "metta",held,.ofAtom Atom.atomType,.grounded (address true)]
-private def input : Value := .expression .active [.symbol "collapse-bind",operand]
-private def diagnostic := HERawStackDepth.diagnostic operand
+protected def held : Value := .expression .held [.symbol "held",.symbol "inside"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (held)
+protected def operand : Value := .expression .held [.symbol "metta",held,.ofAtom Atom.atomType,.grounded (address true)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (operand)
+protected def input : Value := .expression .active [.symbol "collapse-bind",operand]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (input)
+protected def diagnostic := HERawStackDepth.diagnostic operand
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (diagnostic)
 private def demand := ReturnDemand.atRoot input
-private def initial : State := {ambient := (), names := ⟨[],0⟩, parentScope := fun _ => none}
+protected def initial : State := {ambient := (), names := ⟨[],0⟩, parentScope := fun _ => none}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (initial)
 private def root : Cursor := ⟨input,[],[],.root⟩
-private def child : Cursor := ⟨operand,[],[],.operandResult (some .capture) (some 1)⟩
+protected def child : Cursor := ⟨operand,[],[],.operandResult (some .capture) (some 1)⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (child)
 private def receiver := Receiver.minimal demand child []
 private def receive := Work.captureBindings site demand (.minimal demand root []) []
 private def completion := ExpressionCollection.Completion.batch receive (observeCapture .active [])
 private def opensOperand := Work.openCaptureOperand site demand [] operand [] (some 1)
 private abbrev Child (maximum : Nat) := ExpressionCollection.ChildStep (machine maximum) completion
-private def pending (world : State) (work : Task) : Conf := ⟨world,[.ordinary work],[]⟩
-private def inside (work : Task) := pending initial work
-private def captured (result : Value) := RawBindingSnapshots.capture initial.snapshots [(result,[])]
-private def published (result : Value) : Conf :=
+protected def pending (world : State) (work : Task) : Conf := ⟨world,[.ordinary work],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (pending)
+protected def inside (work : Task) := pending initial work
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (inside)
+protected def captured (result : Value) := RawBindingSnapshots.capture initial.snapshots [(result,[])]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (captured)
+protected def published (result : Value) : Conf :=
   ⟨{initial with snapshots := (captured result).2},[],[.raw ((captured result).1,[])]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureDepthControls (published)
 
 private theorem moves {maximum : Nat} {before after : State} {work next : Task}
     (fired : core maximum work before [.pending next] after) : Step maximum (pending before work) (pending after next) :=
@@ -110,7 +136,7 @@ private theorem emptyExit (value : Value) : RawBindingScopeExit.Exits [] [].cont
 private theorem closes_with {maximum : Nat} {result : Value}
     (operandRun : Relation.ReflTransGen (Child maximum) (inside (.functionBody site demand child []))
       (inside (.functionValue site demand child result []))) :
-    Path maximum (pending initial (.start site input)) (published result) := by
+    HELiveRawCaptureDepthControls.Path maximum (pending initial (.start site input)) (published result) := by
   have first : Step maximum (pending initial (.start site input)) (inside (.functionBody site demand root [])) :=
     moves (Instruction.start (activation := ⟨.pending input,demand,root,[]⟩) (by cbv))
   have enters : Step maximum (inside (.functionBody site demand root []))
@@ -153,7 +179,7 @@ theorem overflow_is_retained_in_the_captured_packet :
   exact ScheduledAlternatives.source_run_fires Unit (closes_with (Relation.ReflTransGen.single stops))
 
 theorem one_more_frame_of_headroom_captures_the_held_operand :
-    Path 3 (pending initial (.start site input)) (published held) := by
+    HELiveRawCaptureDepthControls.Path 3 (pending initial (.start site input)) (published held) := by
   have identifies : HERawInvocationSyntax.Identifies address (address true) true := by
     refine ⟨rfl,?_⟩
     intro other same

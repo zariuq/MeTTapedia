@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

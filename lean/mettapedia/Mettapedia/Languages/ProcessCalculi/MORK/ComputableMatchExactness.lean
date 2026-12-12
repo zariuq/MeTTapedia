@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Exact replay for computable MM2 matching
@@ -10,6 +12,9 @@ result is stronger than the ground-only inverse used by arithmetic
 specialization: a rule may safely reissue an exact input directive without
 reclassifying its inner variables as outer binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,7 +156,9 @@ mutual
             simp [headMatch] at matched
             have tailExtends : after.lookupExtends middle := by
               rw [_root_.Mettapedia.Languages.ProcessCalculi.MORK.Conformance.cmatchAtomList_eq_matchAtomList] at matched
-              exact matchAtom_lookupExtends.matchAtomList_lookupExtends matched
+              exact matchAtom_lookupExtends
+                (show matchAtom middle (.expression patterns) (.expression concretes) = some after by
+                  simpa only [matchAtom] using matched)
             simp only [templatesCovered, Bool.and_eq_true]
             exact
               ⟨templateCovered_of_lookupExtends tailExtends pattern
@@ -235,7 +242,9 @@ mutual
             simp [headMatch] at matched
             have tailExtends : after.lookupExtends middle := by
               rw [_root_.Mettapedia.Languages.ProcessCalculi.MORK.Conformance.cmatchAtomList_eq_matchAtomList] at matched
-              exact matchAtom_lookupExtends.matchAtomList_lookupExtends matched
+              exact matchAtom_lookupExtends
+                (show matchAtom middle (.expression patterns) (.expression concretes) = some after by
+                  simpa only [matchAtom] using matched)
             simp only [applySubst.applySubstList]
             rw [applySubst_eq_of_lookupExtends_covered tailExtends pattern
                   (cmatchAtom_templateCovered before pattern concrete middle

@@ -9,8 +9,13 @@ Main exports:
   RootClosedSingletonSelectedPrefix,
   RepresentativeRootCallSuccessorFacts.toScheduledSelected
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRootScheduledSelectionBridge
 

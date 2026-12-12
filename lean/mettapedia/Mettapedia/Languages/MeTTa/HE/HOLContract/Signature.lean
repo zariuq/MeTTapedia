@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Tuples
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Schematic
-import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Tuples
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.Schematic
+public import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
 
 /-!
 # The HOL contract of HE type declarations
@@ -37,6 +39,9 @@ application of an arrow to exactly as many arguments as it has parameters has th
 type, and an expression whose head has a non-arrow type has the tuple of its elements' types.
 `typed_iff_firstOrder`: the contract types an expression at a type exactly when that rule does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralTransitionControls
-import Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralTransitionControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralTransitionControls
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralGuestQueries
 
 /-! # Two breadth-first first-answer queries distinguished by evaluator grain
 
@@ -9,6 +13,9 @@ steps for them. The generated evaluator has an extra return for the second
 envelope. A breadth-first observer of its physical state transitions can
 therefore publish the pair first.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical.PublicationOrderControls
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TheoryGraph
-import Mettapedia.Logic.InstitutionBorrowing
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryGraph
+public import Mettapedia.Logic.InstitutionBorrowing
 
 /-!
 # Carrying proofs, not only theorems, along routes of the theory graph
@@ -37,6 +39,9 @@ theoremhood is preserved with evidence (`CertificateRoute.translated_mem`).
   the two halves of a bijection on certificates; faithfulness alone does not
   reflect theoremhood.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

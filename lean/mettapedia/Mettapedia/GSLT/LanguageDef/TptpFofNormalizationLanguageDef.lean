@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationSemantics
-import Mettapedia.GSLT.LanguageDef.TptpResolvedFofLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpResolvedFofLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # An authored GSLT for binder-resolved FOF normalization
@@ -23,6 +25,9 @@ TPTP-specific evaluator or native connective dispatch.  The target carrier
 has only signed atoms, conjunction, disjunction, and quantifiers, so NNF is a
 structural property of the target language rather than a post-hoc checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

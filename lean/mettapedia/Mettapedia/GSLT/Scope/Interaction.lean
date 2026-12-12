@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Scope.Arrows
-import Mettapedia.GSLT.Scope.UpdateSquares
-import Mettapedia.GSLT.Logic.ObserverPresheaf
+module
+
+public import Mettapedia.GSLT.Scope.Arrows
+public import Mettapedia.GSLT.Scope.UpdateSquares
+public import Mettapedia.GSLT.Logic.ObserverPresheaf
 
 /-!
 # How the four kinds of scope change interact
@@ -68,6 +70,8 @@ nonexpansive forgetting never increases the error
 (`ApproxSquare.forget_nonexpansive`), while a translation that doubles
 distances doubles it (`Doubling.translate_doubles`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

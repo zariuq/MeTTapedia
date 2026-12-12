@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveTranslation
-import Mettapedia.GSLT.Core.RelativeClosedConjunctiveControls
-import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveTranslation
+public import Mettapedia.GSLT.Core.RelativeClosedConjunctiveControls
+public import Mettapedia.GSLT.Core.LambdaTheoryStructuredControls
 
 /-!
 # Nonidentity logical comparisons and actual weak base action
@@ -15,6 +17,9 @@ closed Boolean base map changes an embedded false object to true. It still
 preserves the fresh logical operations and the proper guarded scope. This
 tests the real weak base action rather than an identity replacement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -106,7 +111,7 @@ theorem duality_preserves_complete_meet (first second : conjunction.Fiber conjun
       disjunction.meet (duality.image first) (duality.image second) :=
   duality.image_meet first second
 
-private theorem true_guard : conjunction.reindex conjunction.truth (𝟙 conjunction.proposition) =
+theorem true_guard : conjunction.reindex conjunction.truth (𝟙 conjunction.proposition) =
     conjunction.top (𝟙_ Type) := by
   change conjunction.truth ≫ 𝟙 _ = CartesianMonoidalCategory.toUnit (𝟙_ Type) ≫ conjunction.truth
   rw [Category.comp_id, CartesianMonoidalCategory.toUnit_unit, Category.id_comp]

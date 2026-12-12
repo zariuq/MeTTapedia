@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedConstructorExpressions
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingPrimitiveOperations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedConstructorExpressions
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingPrimitiveOperations
 
 /-!
 # Whole source-constructor readings through the generated interpreter
@@ -10,6 +12,9 @@ actual right unitor and complete function evaluation. Supplying continuation
 operations afterwards therefore earns all five CPS constructor comparisons;
 the function domains are not reduced to selected syntactic bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

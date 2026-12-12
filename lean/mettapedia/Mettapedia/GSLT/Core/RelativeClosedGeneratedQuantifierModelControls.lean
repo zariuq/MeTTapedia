@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelNativeComparison
-import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierClosureQuantifierControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelNativeComparison
+public import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierClosureQuantifierControls
 
 /-!
 # Complete general-model quantifier values and a failed local candidate
@@ -11,6 +13,9 @@ Full inputs, changing parameters and empty inputs have their exact native
 readouts. A truth-valued constant candidate fails the finite existential
 format by complete-operation uniqueness and the actual empty-input reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

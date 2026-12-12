@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleOrigins
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRowPacking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleAllocation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleOrigins
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRowPacking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleAllocation
 
 /-!
 # Assembling computed row origins into one conditional row-store format
@@ -14,6 +16,8 @@ This constructs and compares the publication data. Realizing the entire
 assembled store by the selected ordinary native firing profile remains a
 separate theorem; this module does not define an evaluator-backed step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

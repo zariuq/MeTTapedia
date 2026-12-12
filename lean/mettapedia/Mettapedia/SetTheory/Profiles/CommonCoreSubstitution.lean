@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreConstructive
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreConstructive
 
 /-!
 # Substitution of actual material proof trees
@@ -8,6 +10,8 @@ proof syntax. Quantifier introduction moves through weakening, elimination
 commutes with instantiation, and equality elimination uses the substituted
 body. The transformed law assumptions are actual core schema instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Recursive Boolean query interpretation
@@ -7,6 +9,8 @@ Negation and conjunction act on recursively interpreted queries. Other terms
 have an explicitly supplied atomic interpretation. The same syntax can be
 interpreted on different world carriers without identifying those carriers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BooleanTermSemantics
 

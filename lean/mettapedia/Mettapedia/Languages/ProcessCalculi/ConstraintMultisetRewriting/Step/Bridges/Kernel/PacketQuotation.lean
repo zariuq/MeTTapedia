@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.SourceProfileModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
+module
+
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
 
 /-!
 # Checked constructor quotations for registered source commands
@@ -13,6 +15,9 @@ Definition reception uses the actual admitted provenance-bearing result.
 Replacing a cache representation requires equality to the exact receiving
 cache, retaining the command, declaration context and receipt unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -93,7 +98,7 @@ theorem constant_checked (policy : AxiomPolicy) [DecidablePred policy]
   change (if theoremFormedB result.context.signature
       (ExportReplay.instanceCertificates result.context.signature) result.output.definitionTheorem then
     some (⟨result.context, [result.output.definitionTheorem]⟩ : Registered.Output) else none) = _
-  rw [if_pos formed]
+  rw [ite_eq_left formed]
 
 theorem apply_checked_cache (policy : AxiomPolicy) [DecidablePred policy]
     (before : Registered.State) (command : Registered.Command) (output : Registered.Output)

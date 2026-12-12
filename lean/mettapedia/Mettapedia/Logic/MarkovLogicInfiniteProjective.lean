@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Constructions.Projective
-import Mettapedia.Logic.MarkovLogicInfiniteExhaustion
+module
+
+public import Mathlib.MeasureTheory.Constructions.Projective
+public import Mettapedia.Logic.MarkovLogicInfiniteExhaustion
 
 /-!
 # Infinite MLN Stagewise Projective Families
@@ -18,6 +20,9 @@ This does not yet produce the *global* infinite-MLN measure, but it isolates
 the exact finite-dimensional object that the next consistency/existence step
 must stabilize and extend.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteProjective
 

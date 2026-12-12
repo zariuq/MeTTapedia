@@ -1,6 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameDomains
-import Mettapedia.Languages.HOLLight.SourceProfileModels
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameDomains
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameDomains
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+import all Mettapedia.Languages.HOLLight.SourceProfileModels
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitions
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncoding
+import all Mettapedia.Languages.HOLLight.RegisteredReplayModels
+import all Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
 /-! # Boolean meanings earned from the received defining equations
 
 The seven interpreted Boolean schemas occur in the actual export cache.
@@ -8,6 +16,9 @@ Their meanings follow in every full-domain model of that cache, including
 the constructed model on the indexed frame carriers. No Boolean meaning is
 added as an independent model assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

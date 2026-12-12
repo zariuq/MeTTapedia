@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentCheck
 
 /-!
 # Linear measures of values
@@ -18,6 +20,9 @@ of terms (Lankford 1979), read by a top-down tree automaton.
   unknowns are at least (`atLeast_sound`).
 * **The size of a part is a linear measure** (`partMeasure`, `weigh_partWeights`): its states are the paths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

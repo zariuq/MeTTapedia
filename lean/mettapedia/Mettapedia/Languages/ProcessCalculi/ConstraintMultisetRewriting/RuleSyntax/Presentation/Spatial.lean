@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
 
 /-!
 # The spatial type the union of stores generates
@@ -31,6 +33,9 @@ a bag, so `split .hashBag A B` is generated (`split_generated`): **"A beside B"*
   so the presentation of its rule, whose possibility obeys the law, has possibility the step does not have
   (`spawn_presentation_control`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -229,10 +234,14 @@ theorem referenceProfile : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfil
   obtain ⟨r, -, -, index, rfl⟩ := of_mem_rewrites member
   have plain := Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree (rule := namedRewrite R index r) rfl
     (binderFree_besideRest _)
-  show (((true && ([] : List Premise).all _) &&
+  have reads : Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture (namedRewrite R index r) = true := by
+    unfold Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture
+    exact Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_premiseFree rfl (binderFree_besideRest _)
+  show (((Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture (namedRewrite R index r) &&
+    ([] : List Premise).all _) &&
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper (besideRest (R.consumed r)) [] 0
       (besideRest (R.yielded r))) && Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture (namedRewrite R index r)) = true
-  rw [plain, Bool.and_true]
+  rw [reads, plain, Bool.and_true]
   simp only [List.all_nil, Bool.true_and, besideRest, Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper,
     extraNotDeeperList_rows]
   split <;> rfl
@@ -354,9 +363,9 @@ def elevenConf : Conf := ⟨[], {(.sym 11, 0)}⟩
 
 /-- **Absence fires alone**: `spawn` (make `12` where `11` is absent) fires on the empty store. -/
 theorem spawn_fires_alone :
-    ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [Examples.spawn]})) Examples.emptyConf C' := by
+    ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [Examples.spawn]))) Examples.emptyConf C' := by
   refine ⟨_, (program_succ_iff ground Prod.fst _ _ _).mpr ⟨Examples.spawn.body, ⟨[], [], [(.sym 12, 0)]⟩,
-    ⟨Examples.spawn, List.mem_cons_self, rfl⟩, ?_, rfl⟩⟩
+    ⟨Examples.spawn, Program.mem_ofList.mpr List.mem_cons_self, rfl⟩, ?_, rfl⟩⟩
   exact {
     take_distinct := List.nodup_nil
     output_distinct := List.nodup_singleton _
@@ -376,11 +385,11 @@ theorem spawn_fires_alone :
 
 /-- **Absence is refused beside the row `11`**: no firing of `spawn` from the empty store beside `11`. -/
 theorem spawn_refused_beside :
-    ¬ ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [Examples.spawn]}))
+    ¬ ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [Examples.spawn])))
       (unionOf Examples.emptyConf elevenConf) C' := by
   rintro ⟨C', step⟩
   obtain ⟨_, sel, ⟨r, inRules, rfl⟩, valid, -⟩ := (program_succ_iff ground Prod.fst _ _ _).mp step
-  obtain rfl : r = Examples.spawn := List.mem_singleton.mp inRules
+  obtain rfl : r = Examples.spawn := List.mem_singleton.mp (Program.mem_ofList.mp inRules)
   obtain ⟨σ, solved⟩ := valid.consistent
   have absent := valid.checks (.predicate .none (.sym 11)) List.mem_cons_self σ solved
   exact absent (.sym 11, 0) (by simp [unionOf, Examples.emptyConf, elevenConf]) rfl
@@ -393,7 +402,7 @@ absence check is not a rewrite), steps at the store `{11}`, where the step of th
 theorem spawn_presentation_control :
     (langDiamondUsing relEnv (present [Examples.spawn]) (Examples.everything relEnv _)).1
         (storeOf Prod.fst (unionOf Examples.emptyConf elevenConf)) ∧
-      ¬ ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [Examples.spawn]}))
+      ¬ ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [Examples.spawn])))
         (unionOf Examples.emptyConf elevenConf) C' := by
   refine ⟨?_, spawn_refused_beside⟩
   rw [storeOf_union_eleven]

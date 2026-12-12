@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
 
 /-!
 # Conversion-coherent completion of List, identity and relational elimination
@@ -11,6 +13,9 @@ five-root package. This auxiliary proof presentation does not add runtime
 rules: every completed contraction is proved convertible by the authored
 rules, and every authored root is included on its exact diagonal.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

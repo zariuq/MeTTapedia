@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.MachineCorrectness
-import Mettapedia.Languages.OCaml.Examples
+module
+
+public import Mettapedia.Languages.OCaml.MachineCorrectness
+public import Mettapedia.Languages.OCaml.Examples
 
 /-! The standard programs have independent evaluation derivations, obtained
 through the proved machine-soundness theorem and kernel-checked runs.
 Fault and pending controls keep those observations distinct from values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

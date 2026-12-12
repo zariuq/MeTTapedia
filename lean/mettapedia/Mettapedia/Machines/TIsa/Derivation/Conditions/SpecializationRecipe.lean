@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
-import Mettapedia.GSLT.Dynamics.RegionRecipes
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
+public import Mettapedia.GSLT.Dynamics.RegionRecipes
 
 /-!
 # The specialized-ask recipe
@@ -9,6 +11,9 @@ with the exact entry bindings. A block resumes the ordinary goal
 sequence after its known prefix. It does not delete the untried
 alternatives, including alternatives with the same answer value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedSyntax
 
 /-!
 # Caller substitution through complete annotated methods
@@ -7,6 +9,8 @@ The original fields, dependent result and every queued induction hypothesis
 move under the same scoped substitution. Registered bundle transport uses
 the primitive registry law, rather than reconstructing a method after erasure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.ProofPlans.Derivations
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
+module
+
+public import Mettapedia.GSLT.ProofPlans.Derivations
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
 
 /-!
 # Plan transforms and what they preserve
@@ -53,6 +55,9 @@ is a plan through a cast rule `Cast(φ, ψ), φ ⊢ ψ` whose obligation is the 
 The target is closed exactly when the cast obligation is
 (`Bypass.bypass_closed_iff`): no cast is discharged silently.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualLogicalMorphism
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualLogicalMorphism
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualInterpretationControls
 
 /-!
 # Complete logical sections under the canonical contextual interpreter
@@ -9,6 +11,9 @@ The interpreted identity function retains every supplied input. Its Boolean
 instance is nonconstant. A function-indexed pair retains its finite second
 witness, and its component family changes with the supplied function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mathlib.CategoryTheory.Grothendieck
-import Mettapedia.GSLT.LanguageDef.PiInstitutionCategory
-import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+module
+
+public import Mathlib.CategoryTheory.Grothendieck
+public import Mettapedia.GSLT.LanguageDef.PiInstitutionCategory
+public import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

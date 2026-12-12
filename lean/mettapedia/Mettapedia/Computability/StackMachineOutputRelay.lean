@@ -1,6 +1,8 @@
-import Mettapedia.Computability.StackMachinePortTime
-import Mettapedia.Computability.StackMachineCompositionReflection
-import Mettapedia.Computability.WordHomomorphismMachine
+module
+
+public import Mettapedia.Computability.StackMachinePortTime
+public import Mettapedia.Computability.StackMachineCompositionReflection
+public import Mettapedia.Computability.WordHomomorphismMachine
 
 /-!
 # A physical, output-separated relay for original finite stack programs
@@ -15,6 +17,9 @@ Completed runs reflect back to the original program when its halts are
 canonical clean outputs. That premise is an explicit semantic condition,
 not an assumed runtime inequality. No native execution bound is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

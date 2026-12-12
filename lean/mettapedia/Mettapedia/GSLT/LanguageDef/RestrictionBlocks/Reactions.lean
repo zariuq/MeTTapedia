@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
 
 /-!
 # Steps through the canonical form, for calculi whose steps are reactions
@@ -23,6 +25,9 @@ of one component that is the whole process is such a block too (`StepBlockAt.sin
 named multiset of atoms is its members with canonical parts, sorted (`canonMultisetWith_atoms`), which locates a
 selected member of a canonical multiset.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -404,6 +409,29 @@ theorem StepBlockAt.restrict {reactions : Reactions language block step} {free :
     StepBlockAt reactions free bound (.apply block.restrict [.lambda none source])
       (.apply block.restrict [.lambda none target]) (count + 1) redex rest :=
   ReactsAt.restrict inner
+
+/-- **A step under a restriction with a display name**: the laws read no display name, so the reaction is the one
+under the restriction without it, once the restricted body is a process. -/
+theorem ReactsAt.restrict_named {free : FreeTypeContext} {bound : List TypeExpr} {source target : Pattern}
+    {count : Nat} {parts result rest : List Pattern} (binder : Option String)
+    (sourceTyped : HasType language free (.base block.name :: bound) source (.base block.proc))
+    (inner : ReactsAt language block free (.base block.name :: bound) source target count parts result rest) :
+    ReactsAt language block free bound (.apply block.restrict [.lambda binder source])
+      (.apply block.restrict [.lambda none target]) (count + 1) parts result rest :=
+  ⟨inner.restrict.members, inner.restrict.objects,
+    .trans _ _ _ (relabel_equivalent (binder := binder) sourceTyped).toEquationEquiv inner.restrict.source,
+    inner.restrict.target⟩
+
+/-- **A step under a restriction with a display name** keeps a block with a redex at its front, with one more
+restriction. -/
+theorem StepBlockAt.restrict_named {reactions : Reactions language block step} {free : FreeTypeContext}
+    {bound : List TypeExpr} {source target : Pattern} {count : Nat} {redex : reactions.Redex} {rest : List Pattern}
+    (binder : Option String)
+    (sourceTyped : HasType language free (.base block.name :: bound) source (.base block.proc))
+    (inner : StepBlockAt reactions free (.base block.name :: bound) source target count redex rest) :
+    StepBlockAt reactions free bound (.apply block.restrict [.lambda binder source])
+      (.apply block.restrict [.lambda none target]) (count + 1) redex rest :=
+  ReactsAt.restrict_named binder sourceTyped inner
 
 end Blocks
 

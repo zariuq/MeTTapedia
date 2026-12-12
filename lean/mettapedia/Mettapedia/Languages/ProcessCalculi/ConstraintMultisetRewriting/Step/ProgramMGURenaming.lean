@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsControls
 
 /-!
 # Most general unifiers are unique up to renaming
@@ -20,6 +22,8 @@ variable-to-variable substitutions, inverse to each other on the variables of th
   generality is necessary: a unifier that is not most general is no renaming of the most general
   one (`instance_is_no_renaming`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

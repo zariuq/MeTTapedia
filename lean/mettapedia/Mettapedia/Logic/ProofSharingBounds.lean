@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTreeExecution
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
-import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTreeExecution
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
+public import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
 
 /-!
 # A forced exponential tree expansion with linear DAG sharing
@@ -16,6 +18,9 @@ The size accounts below count nodes, references and unary-encoded rule and
 reference indices. No constant-time unbounded-integer assumption is needed
 for the certificate-size comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

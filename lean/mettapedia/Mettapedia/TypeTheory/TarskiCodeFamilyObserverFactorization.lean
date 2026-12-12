@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mettapedia.TypeTheory.TarskiUniverseCapabilities
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mettapedia.TypeTheory.TarskiUniverseCapabilities
 
 /-!
 # Tarski code families over observations
@@ -20,6 +22,8 @@ Its code syntax factors; its decoding semantics cannot.
 This module does not select a universe hierarchy, cumulativity policy,
 self-coding policy, or object-language calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

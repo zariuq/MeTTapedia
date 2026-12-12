@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Services
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Runs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Cost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Observation
-import Mettapedia.GSLT.Dynamics.CacheCoherence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Services
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Runs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Cost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Observation
+public import Mettapedia.GSLT.Dynamics.CacheCoherence
 
 /-!
 # Prepare a uniquely selected equation
@@ -12,6 +14,8 @@ with the call. It counts occurrences, including repeated equal
 equations. The admitted template stores the selected equation. Its
 entry performs the same fresh opening as the source call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

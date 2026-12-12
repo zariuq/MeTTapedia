@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
 
 /-!
 # The constructors a pattern applies
@@ -7,6 +9,9 @@ import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
 name keep the labels; instantiating adds at most the labels of what is put in; the components of a pattern's block
 apply only labels of the pattern.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

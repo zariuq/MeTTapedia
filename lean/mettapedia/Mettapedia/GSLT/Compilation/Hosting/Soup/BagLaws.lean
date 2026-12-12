@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Semantics
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Semantics
 
 /-!
 # The bag laws, and the soup semantics as rewriting modulo them
@@ -22,6 +24,9 @@ congruence and the step as rewriting modulo it. No state, firing or program occu
   `u` equals the bag of the taken instances and the rest, and `w` the bag of the made instances and the rest. When
   similar terms are equal, the two equalities are the structural congruence (`Presentation.step_iff_congruent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

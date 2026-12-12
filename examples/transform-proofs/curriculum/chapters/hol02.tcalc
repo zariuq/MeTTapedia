@@ -1,0 +1,8 @@
+(prove right_zero ((n Nat)) (= (plus n 0) n) (induct n))
+(prove right_succ ((n Nat) (m Nat)) (= (plus n (s m)) (s (plus n m))) (induct n))
+(prove add_comm_ind ((m Nat) (n Nat)) (= (plus m n) (plus n m)) (induct m right_zero right_succ))
+(prove length_append ((xs List) (ys List)) (= (len (append xs ys)) (plus (len xs) (len ys))) (induct xs))
+(prove append_nil ((xs List)) (= (append xs nil) xs) (induct xs))
+(prove append_assoc ((xs List) (ys List) (zs List)) (= (append (append xs ys) zs) (append xs (append ys zs))) (induct xs))
+(prove reverse_append ((xs List) (ys List)) (= (rev (append xs ys)) (append (rev ys) (rev xs))) (induct xs append_nil append_assoc))
+(prove rev_rev ((xs List)) (= (rev (rev xs)) xs) (induct xs reverse_append))

@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceAmbients
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceAmbients
+public meta import Mettapedia.GSLT.Corpus.AmbientComm
+public meta import Mettapedia.GSLT.Corpus.AmbientNu
+
+@[expose] public section
 
 /-!
 # The compiled run modulo the equations: mobile ambients

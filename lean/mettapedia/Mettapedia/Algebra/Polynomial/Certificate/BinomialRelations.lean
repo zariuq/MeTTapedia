@@ -1,4 +1,7 @@
-import Mathlib
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib
 
 /-!
 Semantic reflection for lattice consequences of active binomial equations.
@@ -9,6 +12,8 @@ with one common nonzero auxiliary factor.  Cancelling that factor proves the
 target binomial, while variables shared by the target monomials may still be
 zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.Certificate.BinomialRelations
 
@@ -25,7 +30,8 @@ in the exponent-difference combination; `false` records coefficient `-1`. -/
 structure OrientedRelation (ι : Type v) where
   index : ι
   forward : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.Polynomial.Certificate.BinomialRelations.OrientedRelation
 
 /-- Evaluate a sparse natural exponent vector as a monomial. -/
 def monomial {κ R : Type*} [CommMonoid R]

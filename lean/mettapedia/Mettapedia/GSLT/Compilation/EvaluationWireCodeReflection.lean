@@ -1,5 +1,108 @@
-import Mettapedia.GSLT.Compilation.EvaluationWirePhysical
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWirePhysical
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
+
+import all Mettapedia.GSLT.Compilation.EvaluationWirePhysical
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
+import all Mettapedia.GSLT.Compilation.EvaluationRegisteredQueries
+import all Mettapedia.GSLT.Compilation.EvaluationWireInstallation
+import all Mettapedia.GSLT.Compilation.EvaluationWireHeapAllocation
+import all Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
+import all Mettapedia.GSLT.Compilation.EvaluationTypedFormation
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationWirePaths
+import all Mettapedia.GSLT.Compilation.EvaluationWireReader
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextRealization
+import all Mettapedia.GSLT.Compilation.EvaluationFormationSignature
+import all Mettapedia.GSLT.Compilation.EvaluationSourceContractions
+import all Mettapedia.GSLT.Compilation.EvaluationAdministration
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
+import all Mettapedia.GSLT.Compilation.EvaluationStrictTraversal
+import all Mettapedia.GSLT.Control.EvaluationAnswerDemand
+import all Mettapedia.GSLT.Compilation.EvaluationRootProfile
+import all Mettapedia.GSLT.Compilation.FiniteMustQuery
+import all Mettapedia.Logic.Relation.GeneralizedBuchi
+import all Mettapedia.GSLT.Compilation.EvaluationOperandPaths
+import all Mettapedia.GSLT.LanguageDef.CostInteractionClosure
+import all Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
+import all Mettapedia.GSLT.Compilation.EvaluationRuleBindings
+import all Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
+import all Mettapedia.GSLT.LanguageDef.SortedStep
+import all Mettapedia.GSLT.Compilation.EvaluationFreshRuleKeys
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+import all Mettapedia.GSLT.LanguageDef.RewritingUniversality
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.LanguageSortInference
+import all Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
+import all Mettapedia.GSLT.Compilation.DemandFrontier
+import all Mettapedia.GSLT.Compilation.Uniform.OrderedRows
+import all Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances
+import all Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
+import all Mettapedia.GSLT.Compilation.ProductiveCommitStreams
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.GSLT.Control.AuthoredStrategyReadbacks
+import all Mettapedia.GSLT.Control.SortedTerms
+import all Mettapedia.Logic.Arithmetic.BuchiAutomaton
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderPositions
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloads
+import all Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+import all Mettapedia.GSLT.LanguageDef.SignatureIndexedABTHeadMap
+import all Mettapedia.OSLF.Syntax.BindingSignatureABTReadback
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+import all Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.ValueSorts
+import all Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePositions
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+import all Mettapedia.GSLT.LanguageDef.RestAwareChecker
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
+import all Mettapedia.GSLT.Control.EvaluationDeclarations
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.GSLT.LanguageDef.CarrierExtension
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Mettapedia.GSLT.LanguageDef.SchemaSortInference
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.GSLT.LanguageDef.EquationSortInference
+import all Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
+import all Mettapedia.GSLT.Compilation.DemandPremises
+import all Mettapedia.GSLT.Compilation.Uniform.EquationRules
+import all Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+import all Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
+import all Mettapedia.Logic.Relation.ProductiveTrace
+import all Mettapedia.GSLT.Compilation.FiniteTemporalQueries
+import all Mettapedia.GSLT.LanguageDef.EquationSubstitution
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.Core.StopAtObservation
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.OSLF.MeTTaIL.PatternTokens
+import all Mettapedia.GSLT.LanguageDef.ABTHeadMapping
+import all Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.CountedPorts
+@[expose] public section
 
 /-! # Reflecting an issued evaluator residual at its code occurrence
 
@@ -98,17 +201,19 @@ theorem entry_at_iff (rs : List (Receipt O)) (readable : O → Bool) (can : Writ
   exact ⟨fun h => by simpa [at_] using h.2.1,fun grant => ⟨slot,by simp [at_,grant],encoded.2⟩⟩
 
 variable [DecidableEq O]
-private abbrev E := Extensions.identity.{0,0,0,0} ground
+namespace WireCodeInternal
+protected abbrev E := Extensions.identity.{0,0,0,0} ground
+end WireCodeInternal
 
 /-- At the specified issue ordinal, selecting the residual is equivalent
 to read authority for its source occurrence together with the original
 ground physical firing under the supplied write authority. -/
 theorem selected_iff (rs : List (Receipt O)) (readable : O → Bool) (can : Write O → Bool)
     {i : Nat} {r : Receipt O} (at_ : rs[i]? = some r) (s t : RuleHistory.Data Unit O) :
-    RuleHistory.Selected (E := E) ground (history rs readable can) s (root i,residual r) t ↔
+    RuleHistory.Selected (E := Extensions.identity.{0,0,0,0} ground) ground (history rs readable can) s (root i,residual r) t ↔
       readable r.declaration = true ∧
-        Fires (E := E) (.parts anywhere (ScopedTransferFiring.code (equation r.lhs r.rhs) (wire r.redex) (wire r.answer))) ground s t can := by
-  change (_ ∧ RuleDispatch.Contract (E := E) ground anywhere none can s t (residual r)) ↔ _
+        Fires (E := Extensions.identity.{0,0,0,0} ground) (.parts anywhere (ScopedTransferFiring.code (equation r.lhs r.rhs) (wire r.redex) (wire r.answer))) ground s t can := by
+  change (_ ∧ RuleDispatch.Contract (E := Extensions.identity.{0,0,0,0} ground) ground anywhere none can s t (residual r)) ↔ _
   have visible := entry_at_iff rs readable can at_ s
   dsimp only at visible
   rw [visible,RuleDispatch.clause_step_iff]
@@ -125,7 +230,7 @@ theorem selected_outputs (m : Machine) (ordinary : OrdinarySource m.language) (f
     (readable : O → Bool) {i : Nat} (at_ : (issueAt m snap w o)[i]? = some r) (k : EquationStore Tree)
     (consistent : ground.Models (a := ()) (b := ()) () k) (out : Store O) :
     let ctx := history (issueAt m snap w o) readable (writeAt (r.subject,route r.path))
-    (∃ k', RuleHistory.Selected (E := E) ground ctx (worldState w k) (root i,residual r) (Interchange.state () k' out)) ↔
+    (∃ k', RuleHistory.Selected (E := Extensions.identity.{0,0,0,0} ground) ground ctx (worldState w k) (root i,residual r) (Interchange.state () k' out)) ↔
       readable r.declaration = true ∧ out = {physicalStore w with label := Function.update (physicalStore w).label r.subject (wire r.result)} := by
   have outputs := physical_outputs m ordinary fo env snap w o s r held data apart (List.mem_of_getElem? at_) k consistent out
   constructor
@@ -150,7 +255,7 @@ theorem publication_history (m : Machine) (ordinary : OrdinarySource m.language)
     let afterK := k ++ [(wire r.redex,wire r.redex),(read,read)]
     (rawEvent r).Admits ground (expose anywhere (worldState w k)) ∧
       ∃ after, Changes w o (route r.path) (wire r.answer) after ∧ after.sees o = some out ∧ Holds snap after ∧
-        RuleHistory.Run (E := E) ground ctx (worldState w k) [(root i,residual r)] (worldState after afterK) := by
+        RuleHistory.Run (E := Extensions.identity.{0,0,0,0} ground) ground ctx (worldState w k) [(root i,residual r)] (worldState after afterK) := by
   obtain ⟨adm,_,after,changed,seen,kept,fire⟩ :=
     physical_publication m ordinary fo env snap w o s r can held data apart ready k consistent
   exact ⟨adm,after,changed,seen,kept,.cons ((selected_iff _ _ _ at_ ..).mpr ⟨grant,fire⟩) .nil⟩
@@ -160,3 +265,5 @@ theorem publication_history (m : Machine) (ordinary : OrdinarySource m.language)
 #print axioms entries_exact
 #print axioms selected_outputs
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths.CodeReflection
+
+end

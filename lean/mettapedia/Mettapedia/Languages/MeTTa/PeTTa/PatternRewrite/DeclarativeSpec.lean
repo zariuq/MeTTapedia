@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
-import Mettapedia.Languages.MeTTa.PeTTa.TranslateExpr
-import Mettapedia.Languages.MeTTa.ExecutionContract
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+public import Mettapedia.Languages.MeTTa.PeTTa.TranslateExpr
+public import Mettapedia.Languages.MeTTa.ExecutionContract
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 
@@ -371,7 +375,7 @@ end LetStarDeclClause
 namespace PredicateControlDeclClause
 
 /-- Whether a string begins with `&` (kernel-reducible, unlike `String.startsWith`). -/
-private def startsWithAmp (s : String) : Bool :=
+def startsWithAmp (s : String) : Bool :=
   match s.toList with
   | '&' :: _ => true
   | _ => false
@@ -760,3 +764,5 @@ theorem pureDecl_negative_example_var_not_empty
   cases h
 
 end Mettapedia.Languages.MeTTa.PeTTa
+
+end

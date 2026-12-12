@@ -1,7 +1,9 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILHypothesis
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILHypothesis
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
 
 /-!
 # Conversion-coherent completion of native hypothesis computation
@@ -15,6 +17,9 @@ The completion is not a conversion decision procedure: its guards retain
 derivations in the existing conversion relation. It is intended for a
 constructor-coherence argument without assuming raw beta/iota confluence.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

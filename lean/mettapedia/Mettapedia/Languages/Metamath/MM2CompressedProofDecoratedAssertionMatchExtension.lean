@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionLaunch
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
 
 /-!
 # Matcher extension for decorated assertion source frames
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
 Positive MM2 matching is preserved when source-derived passive rows extend
 the canonical decorated assertion slice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

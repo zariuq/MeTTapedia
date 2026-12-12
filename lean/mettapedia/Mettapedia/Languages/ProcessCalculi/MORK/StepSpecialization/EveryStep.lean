@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
-import Mettapedia.Languages.ProcessCalculi.MORK.StepSpecialization.Streaming
-import Mettapedia.Languages.MeTTa.TransformQuantifiers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Patterns
+public import Mettapedia.Languages.ProcessCalculi.MORK.StepSpecialization.Streaming
+public import Mettapedia.Languages.MeTTa.TransformQuantifiers
 
 /-!
 # An MM2 exec firing is an instance of the step
@@ -49,6 +51,8 @@ edges and producing `(trans a c)`; the firing leaves `{(edge a b), (edge b c), (
 A template whose variables the sources do not bind writes nothing here (its instantiation is
 undefined), where MORK writes it with fresh variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

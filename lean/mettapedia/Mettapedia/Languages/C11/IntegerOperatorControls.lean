@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerOperators
-import Mettapedia.Languages.C11.IntegerProfiles
+module
+
+public import Mettapedia.Languages.C11.IntegerOperators
+public import Mettapedia.Languages.C11.IntegerProfiles
 
 /-!
 # Promoted integer operator controls
@@ -10,6 +12,9 @@ the three signed value-bit representations. Normal negative zero is kept
 apart from its normalized or unsupported outcomes. These are kernel checks,
 not native compiler observations or source-expression adequacy proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

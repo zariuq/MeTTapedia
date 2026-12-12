@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersTrue
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersFalse
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseProduct
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceBounds
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceStrict
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersZeroTolerance
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersTrue
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersFalse
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseProduct
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceBounds
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersCoinwiseSourceStrict
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedFibersZeroTolerance
 
 /-!
 # P vs NP grassroots: finite-count conditional independence API
@@ -19,6 +21,8 @@ zero defect, and approximate independence is just a bound on that defect.  This
 keeps later route modules from depending on crux-specific theorem names when
 all they need is the finite-count interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

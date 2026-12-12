@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedExtension
-import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedExtension
+public import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
 
 /-!
 # Complete weak-map comparison of quantified completion
@@ -11,6 +13,9 @@ realization, and uniqueness of the authored base inverse declarations
 recovers every initial arrow. The quantifier closure universal comparison
 then determines the whole functor, with the original raw objects retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

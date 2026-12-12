@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionMorphism
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementMorphism
-import Mettapedia.TypeTheory.ContextualPredicateMorphism
-import Mettapedia.TypeTheory.ContextualPredicateModelUniverseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionMorphism
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementMorphism
+public import Mettapedia.TypeTheory.ContextualPredicateMorphism
+public import Mettapedia.TypeTheory.ContextualPredicateModelUniverseLift
 
 /-!
 # Complete local predicate preservation of generated interpretation
@@ -12,6 +14,9 @@ retained refinement inhabitants. Its five local comparisons are earned
 from independently evaluated constructors and complete substitution maps.
 Predicate carrier levels remain independent of the four contextual levels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

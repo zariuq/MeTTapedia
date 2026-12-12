@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
 
 /-!
 # Region queries: a region over each solution, and what is observed of its occurrences
@@ -39,6 +41,8 @@ exact queries hold, and `valid_iff_regionValid`.
 
 Not here: the round and the steps that carry region queries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

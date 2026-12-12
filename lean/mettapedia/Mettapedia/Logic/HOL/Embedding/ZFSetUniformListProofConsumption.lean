@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListModel
-import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListModel
+public import Mettapedia.Logic.HOL.Embedding.ZFSetListClosure
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
 
 /-!
 # Source HOL proof consumption on actual separated list sets
@@ -11,6 +13,8 @@ contextual model. Application agrees with the retained HOL proof interpreter,
 and preserves the original input code. The map-fusion instance uses the
 existing source congruence proof and its original induction proof dependency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

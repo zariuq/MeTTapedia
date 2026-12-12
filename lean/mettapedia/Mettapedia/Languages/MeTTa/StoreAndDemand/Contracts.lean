@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.StoreAndDemand.StoreEffects
-import Mettapedia.Languages.MeTTa.StoreAndDemand.PeTTaSelection
-import Mettapedia.Languages.MeTTa.StoreAndDemand.ValidationReuse
-import Mettapedia.Languages.MeTTa.StoreAndDemand.RunReceipts
-import Mettapedia.Languages.MeTTa.StoreAndDemand.Demand
-import Mettapedia.Languages.MeTTa.StoreAndDemand.SearchCursor
+module
+
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.StoreEffects
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.PeTTaSelection
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.ValidationReuse
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.RunReceipts
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.Demand
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.SearchCursor
 
 /-!
 # Store and demand acceptance contracts

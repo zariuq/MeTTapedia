@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
 # Variables and Cartesian closure in a projection-only theory
@@ -19,6 +21,8 @@ therefore cannot imply a cartesian-closed classifying category. This does not
 challenge cartesian closure for a theory separately equipped with genuine
 function types, abstraction, application, and the required equations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.ProjectionOnly
 

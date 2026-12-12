@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
 
 /-! Ordered premise admission cannot make undeclared output names available.
 Its final name set lies in the initial captures and the authored premise
 outputs used by the language validator. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

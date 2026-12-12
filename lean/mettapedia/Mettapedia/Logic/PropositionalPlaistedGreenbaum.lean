@@ -1,4 +1,6 @@
-import Mettapedia.Logic.PropositionalTseitin
+module
+
+public import Mettapedia.Logic.PropositionalTseitin
 
 /-!
 # Polarity-directed structure-preserving clausification
@@ -12,6 +14,8 @@ exact, but auxiliary extensions need not be unique.
 Reference: Plaisted and Greenbaum, *A Structure-preserving Clause Form
 Translation* (1986), https://doi.org/10.1016/S0747-7171(86)80028-1.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

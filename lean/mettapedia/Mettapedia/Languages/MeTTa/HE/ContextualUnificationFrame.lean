@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
 
 /-!
 # Source frames earned by annotated contextual unification
@@ -10,6 +12,9 @@ the incoming record. This constructs the reached Frame without assuming a
 model of the desired source output. A supported but unassigned variable may
 be bound to closed data while updating older contextual values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,9 +40,8 @@ theorem frame_of_unification (policy : Policy) (before : Frame) (left right : En
     rw [←encodeModelAtom_applyTypeValuation, ←encodeModelAtom_applyTypeValuation]
     exact congrArg encodeModelAtom reached.2
   obtain ⟨matched, matching, matchedModel⟩ := Spec.Match.Completeness.exists_specMatch_of_solution modelEquation
-  have merged := LogicalMergeRel.append_of_common_model
+  obtain ⟨output, merged⟩ := (HEMergeRel.exists_iff_common_model matched before.bindings).mpr
     ⟨valuation, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated valuation matched).mpr matchedModel, incoming⟩
-  let output : Bindings := ⟨matched.assignments ++ before.bindings.assignments, matched.equalities ++ before.bindings.equalities⟩
   have selected : UnifyCandidateRel left.erase right.erase before.bindings output := ⟨matched, matching, merged⟩
   exact ⟨⟨output, environment, trace.certifies before.certified selected⟩, rfl, selected⟩
 

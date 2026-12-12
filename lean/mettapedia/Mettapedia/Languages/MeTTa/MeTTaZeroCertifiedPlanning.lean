@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.CertifiedPlanning
-import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
+module
+
+public import Mettapedia.GSLT.Core.CertifiedPlanning
+public import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
 
 /-!
 # Certified implementation planning for query-first MeTTa Zero
@@ -15,6 +17,9 @@ entry point, with a semantic reference fallback and a one-entry finite support
 certificate.  Changing availability information for an unrelated entry point
 therefore leaves an existing compiled choice unchanged.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroCertifiedPlanning
 

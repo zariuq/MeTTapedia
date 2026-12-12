@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureBeginExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureTickExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureReadout
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureBeginExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureTickExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureReadout
 
 /-! Budgeted execution and resumption use the same native ticks as the
 retained closure machine. No host saturation algorithm is involved. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

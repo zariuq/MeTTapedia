@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
 
 /-!
 # PLN evidence and Kyburg flattening
@@ -20,6 +22,8 @@ distribution gives no decision advantage over its flattening (Kyburg,
 
 `evidenceAggregation_and_kyburgFlattening` states both facts together.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.PLNKyburgReduction
 

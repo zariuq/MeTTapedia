@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
-import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationPrincipalAlpha
-import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+public import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationPrincipalAlpha
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -347,8 +353,8 @@ theorem projected_normal_materialization (native : Metta.Bindings)
 
 namespace Controls
 
-private def aliased : Metta.Bindings := [.eq "x" "y", .val "y" (.sym "answer")]
-private def model (name : String) : Metta.Atom :=
+def aliased : Metta.Bindings := [.eq "x" "y", .val "y" (.sym "answer")]
+def model (name : String) : Metta.Atom :=
   if name = "x" ∨ name = "y" then .sym "answer" else .var name
 
 private theorem aliased_image : LeaBindingsHEImage aliased := by
@@ -378,7 +384,7 @@ theorem alias_application_observed (atom : Atom) (fuel : Nat) :
       applyClassSolution model (Metta.instantiate aliased (encodeModelAtom atom)) :=
   projected_application_observation aliased aliased_image model_satisfies atom fuel
 
-private def direct : Metta.Bindings := [.val "x" (.sym "answer")]
+def direct : Metta.Bindings := [.val "x" (.sym "answer")]
 
 /-- Equal model observations do not make insufficient-fuel syntax into a
 fully materialized structural operand. -/
@@ -397,9 +403,9 @@ theorem insufficient_fuel_is_not_materialization :
   change (Atom.var "x") ≠ .symbol "answer"
   decide
 
-private def functionValue : Atom :=
+def functionValue : Atom :=
   .expression [.symbol "function", .expression [.symbol "return", .symbol "answer"]]
-private def functionBindings : Metta.Bindings := [.val "f" (encodeModelAtom functionValue)]
+def functionBindings : Metta.Bindings := [.val "f" (encodeModelAtom functionValue)]
 
 /-- Function dispatch is a finer observer than model equality: an unresolved
 variable and its materialized function block have different dispatch shapes. -/
@@ -487,3 +493,5 @@ theorem bound_function_has_materialization_derivation :
 end Controls
 
 end Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.DataLaw
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.QuotedNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.DataLaw
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.QuotedNames
 
 /-!
 # Footprints of transforms that install transforms
@@ -42,6 +44,9 @@ decoding that reaches every rule text, no list of keys that misses a label bound
 installed (`no_static_bound_for_data_rules`). Their footprint is the static footprint of the decoded
 text, computed at the installing commit, after an explicit `eval` or decode of the code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -472,9 +477,10 @@ theorem listener_specialized :
 theorem listener_fires :
     ∃ x ∈ rows Ls ms lbl ({(.leaf .bank, 0), (.leaf .bal, 1)} : Finset Occ) listener.template
         listener.sources onBank,
-      (footprintOf x.2).Linear ∧ (footprintOf x.2).takes = {(.leaf .bank, 0)} :=
-  Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.DataControls.copy_row.exists_of_not_forall
-    (by decide)
+      (footprintOf x.2).Linear ∧ (footprintOf x.2).takes = {(.leaf .bank, 0)} := by
+  apply Classical.not_forall_not.mp
+  simp only [not_and]
+  decide
 
 end FootprintControls
 

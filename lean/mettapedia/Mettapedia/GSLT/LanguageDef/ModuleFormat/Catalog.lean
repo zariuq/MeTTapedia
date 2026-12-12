@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Authoring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Authoring
 
 /-!
 # Compatible module-name assembly
@@ -8,6 +10,8 @@ Registry references remain a separate dependency-resolution identity. Catalog
 assembly rejects repeated module names; it never silently overrides exports.
 This policy is additional to the upstream single-envelope decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

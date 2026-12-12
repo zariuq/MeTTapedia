@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeFreshNamespaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericProtocol
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeFreshNamespaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericProtocol
 
 /-!
 # Constructed schematic-read openings with retained disequations
@@ -10,6 +12,8 @@ openings of the existing direct-read firing are realized independently by a
 constructed morphism that preserves all caller coordinates and disequations.
 Admission and execution are separate from this freshness theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

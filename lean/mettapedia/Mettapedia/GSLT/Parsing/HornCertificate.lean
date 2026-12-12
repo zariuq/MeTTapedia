@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.Set.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Certificates for the admitted first-order Horn fragment
@@ -14,6 +17,8 @@ The main correspondence is bounded and exact: a ground atom is derivable at a
 given fuel precisely when some certificate replays at that fuel.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.HornCertificate
 
 mutual
@@ -22,13 +27,14 @@ mutual
     | atom (name : String)
     | integer (value : Int)
     | app (constructor : String) (arguments : Terms)
-    deriving Repr
 
   inductive Terms where
     | nil
     | cons (head : Term) (tail : Terms)
-    deriving Repr
 end
+
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.Parsing.HornCertificate.Term
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.Parsing.HornCertificate.Terms
 
 deriving instance DecidableEq for Term, Terms
 
@@ -37,13 +43,14 @@ mutual
     | atom (name : String)
     | integer (value : Int)
     | app (constructor : String) (arguments : GroundTerms)
-    deriving Repr
 
   inductive GroundTerms where
     | nil
     | cons (head : GroundTerm) (tail : GroundTerms)
-    deriving Repr
 end
+
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.Parsing.HornCertificate.GroundTerm
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.Parsing.HornCertificate.GroundTerms
 
 deriving instance DecidableEq for GroundTerm, GroundTerms
 
@@ -58,18 +65,24 @@ def GroundTerms.ofList : List GroundTerm → GroundTerms
 structure Atom where
   relation : String
   arguments : Terms
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.HornCertificate.Atom
 
 structure GroundAtom where
   relation : String
   arguments : GroundTerms
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.HornCertificate.GroundAtom
 
 structure Rule where
   name : String
   head : Atom
   body : List Atom
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.HornCertificate.Rule
 
 abbrev Program := List Rule
 abbrev Substitution := List (Nat × GroundTerm)
@@ -77,7 +90,7 @@ abbrev Substitution := List (Nat × GroundTerm)
 def substitutionValid (substitution : Substitution) : Bool :=
   decide substitution.unzip.1.Nodup
 
-private def lookupVariable : Nat → Substitution → Option GroundTerm
+def lookupVariable : Nat → Substitution → Option GroundTerm
   | _, [] => none
   | identifier, (candidate, value) :: rest =>
       if identifier = candidate then some value else lookupVariable identifier rest
@@ -141,13 +154,14 @@ mutual
   inductive Certificate where
     | node (rule : Rule) (substitution : Substitution)
         (children : Certificates)
-    deriving Repr
 
   inductive Certificates where
     | nil
     | cons (head : Certificate) (tail : Certificates)
-    deriving Repr
 end
+
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.Parsing.HornCertificate.Certificate
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.Parsing.HornCertificate.Certificates
 
 deriving instance DecidableEq for Certificate, Certificates
 

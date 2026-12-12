@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeActionCodec
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeActionCodec
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # Native preorder construction contract
@@ -244,7 +248,7 @@ theorem admitted_prefix_non_stranding {config : Config} {symbolCount : Nat}
   | none => simp [prefixRun] at whole
   | some state => exact ⟨state, rfl⟩
 
-private def fixtureConfig : Config :=
+def fixtureConfig : Config :=
   { maxProgramForms := 2, maxListArity := 4, maxSymbols := 3,
     maxVariables := 3, maxActions := 12 }
 
@@ -297,3 +301,5 @@ theorem insufficient_remaining_budget_rejects_list_fixture :
 #print axioms insufficient_remaining_budget_rejects_list_fixture
 
 end Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.NativePreorderConstruction
+
+end

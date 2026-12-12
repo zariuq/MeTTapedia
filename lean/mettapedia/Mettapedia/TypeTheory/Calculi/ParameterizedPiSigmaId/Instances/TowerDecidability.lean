@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Decidability
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Decidability
 
 /-!
 # Decidable conversion in the cumulative tower
@@ -12,6 +14,8 @@ and cumulative universes at explicit levels over any level order, the
 conversion algorithm is complete and the typed equality is decided between
 terms of a type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

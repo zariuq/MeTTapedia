@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectors
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectors
+import all Init.Prelude
 
 /-!
 # Typed syntax in the cumulative tower: the package
@@ -47,6 +50,9 @@ The constants of each declaration's earlier stage are the package's own declared
 to a list of names (`restrict`), with the package's computation; a stage only has to declare the
 constants a body mentions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -440,40 +446,40 @@ theorem otherRoles_not_inductive (name : DeclName) (cs : List (DeclName × List 
   repeat (refine ite_ne_of (fun _ h => nomatch h) (fun _ => ?_))
   exact fun h => nomatch h
 
-theorem roles_num : roles num = .inductive ctors := rfl
-theorem roles_unit : roles unit = .inductive unitCtors := rfl
-theorem roles_void : roles void = .inductive [] := rfl
-theorem roles_bool : roles bool = .inductive boolCtors := rfl
-theorem roles_ty : roles ty = .inductive tyCtors := rfl
-theorem roles_raw : roles raw = .inductive rawCtors := rfl
+theorem roles_num : roles num = .inductive ctors := by rfl
+theorem roles_unit : roles unit = .inductive unitCtors := by rfl
+theorem roles_void : roles void = .inductive [] := by rfl
+theorem roles_bool : roles bool = .inductive boolCtors := by rfl
+theorem roles_ty : roles ty = .inductive tyCtors := by rfl
+theorem roles_raw : roles raw = .inductive rawCtors := by rfl
 theorem roles_numRec : roles numRec = .computes (ctors.length + 2)
-    (.split (ctors.length + 1) .constructor fun _ => .leaf) := rfl
+    (.split (ctors.length + 1) .constructor fun _ => .leaf) := by rfl
 theorem roles_unitRec : roles unitRec = .computes (unitCtors.length + 2)
-    (.split (unitCtors.length + 1) .constructor fun _ => .leaf) := rfl
+    (.split (unitCtors.length + 1) .constructor fun _ => .leaf) := by rfl
 theorem roles_voidRec : roles voidRec =
     .computes (([] : List (DeclName × List (Field Tower.Head))).length + 2)
       (.split (([] : List (DeclName × List (Field Tower.Head))).length + 1) .constructor
-        fun _ => .leaf) := rfl
+        fun _ => .leaf) := by rfl
 theorem roles_boolRec : roles boolRec = .computes (boolCtors.length + 2)
-    (.split (boolCtors.length + 1) .constructor fun _ => .leaf) := rfl
+    (.split (boolCtors.length + 1) .constructor fun _ => .leaf) := by rfl
 theorem roles_tyRec : roles tyRec = .computes (tyCtors.length + 2)
-    (.split (tyCtors.length + 1) .constructor fun _ => .leaf) := rfl
+    (.split (tyCtors.length + 1) .constructor fun _ => .leaf) := by rfl
 theorem roles_rawRec : roles rawRec = .computes (rawCtors.length + 2)
-    (.split (rawCtors.length + 1) .constructor fun _ => .leaf) := rfl
-theorem roles_add : roles add = .computes (0 + 1 + 1) (.split 0 .constructor fun _ => .leaf) := rfl
+    (.split (rawCtors.length + 1) .constructor fun _ => .leaf) := by rfl
+theorem roles_add : roles add = .computes (0 + 1 + 1) (.split 0 .constructor fun _ => .leaf) := by rfl
 theorem roles_isZero : roles isZero = .computes (0 + 1 + 0) (.split 0 .constructor fun _ => .leaf) :=
-  rfl
-theorem roles_isNum : roles isNum = .computes (0 + 1 + 0) (.split 0 .constructor fun _ => .leaf) := rfl
+  by rfl
+theorem roles_isNum : roles isNum = .computes (0 + 1 + 0) (.split 0 .constructor fun _ => .leaf) := by rfl
 theorem roles_isBool : roles isBool = .computes (0 + 1 + 0) (.split 0 .constructor fun _ => .leaf) :=
-  rfl
-theorem roles_val : roles val = .computes (0 + 1 + 0) (.split 0 .constructor fun _ => .leaf) := rfl
+  by rfl
+theorem roles_val : roles val = .computes (0 + 1 + 0) (.split 0 .constructor fun _ => .leaf) := by rfl
 theorem roles_typing : roles typing = .computes (0 + 1 + 1) (.split 0 .constructor fun _ => .leaf) :=
-  rfl
-theorem roles_atNum : roles atNum = .computes (2 + 1 + 1) (.split 2 .constructor fun _ => .leaf) := rfl
+  by rfl
+theorem roles_atNum : roles atNum = .computes (2 + 1 + 1) (.split 2 .constructor fun _ => .leaf) := by rfl
 theorem roles_atBool : roles atBool = .computes (2 + 1 + 1) (.split 2 .constructor fun _ => .leaf) :=
-  rfl
+  by rfl
 theorem roles_synRec : roles synRec = .computes (6 + 1 + 2) (.split 6 .constructor fun _ => .leaf) :=
-  rfl
+  by rfl
 
 /-- The inductive types are `num`, `unit`, `void`, `bool`, `ty` and `raw`. -/
 theorem roles_inductive {T : DeclName} {cs : List (DeclName × List (Field Tower.Head))}

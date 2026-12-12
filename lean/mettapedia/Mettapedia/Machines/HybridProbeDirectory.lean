@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BoundedProbeTable
-import Mettapedia.Machines.CanonicalIndexDirectory
+module
+
+public import Mettapedia.Machines.BoundedProbeTable
+public import Mettapedia.Machines.CanonicalIndexDirectory
 
 /-!
 A bounded open-addressed front table with an exact balanced overflow tree.
@@ -12,6 +14,8 @@ For a native u32-sized tree, the existing AVL height theorem gives at most
 key comparisons even for crafted collisions. Native value transfer,
 rotations, allocation failure and representation still require controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

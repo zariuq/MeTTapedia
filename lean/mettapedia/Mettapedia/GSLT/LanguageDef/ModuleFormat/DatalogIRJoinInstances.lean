@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindings
-import Mettapedia.Languages.Datalog.JoinValueDomain
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindings
+public import Mettapedia.Languages.Datalog.JoinValueDomain
 
 /-! A finite source join supplies one physical substitution for every body
 atom. Shared variables use the join environment; anonymous fields use their
 own selected fact positions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

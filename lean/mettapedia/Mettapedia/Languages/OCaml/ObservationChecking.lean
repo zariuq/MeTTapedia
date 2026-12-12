@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.MachineCorrectness
+module
+
+public import Mettapedia.Languages.OCaml.MachineCorrectness
 
 /-! A successful completed-observation check produces an evaluation proof.
 Pending and malformed runs cannot pass; fault observations remain distinct
 from ordinary returned values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRegistryReindex
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Combining actual tuple registries after continuation activation
@@ -10,6 +12,9 @@ has an injective retained index, and the equations compare actual source and
 closed target terms. Closing the allocated scopes before comparing them keeps
 the independently allocated private names distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

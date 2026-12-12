@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryRegionObstruction
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.FinitePMFPointMassBound
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryRegionObstruction
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP route obstruction: injective recovery packets still force large `q`
@@ -28,6 +30,8 @@ uniform-complement threshold
 for every injective manuscript-facing recovery packet, even on non-surjective
 actual-local interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

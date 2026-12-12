@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PagedFold
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PagedFold
 
 /-! Every executed driver transition contributes exactly one source or host
 debit. Source and host units remain distinct from physical native events. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

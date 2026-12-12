@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualWPolynomialAction
-import Mettapedia.TypeTheory.ContextualSmallFamilyWPolynomialCone
+module
+
+public import Mettapedia.TypeTheory.ContextualWPolynomialAction
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWPolynomialCone
 
 /-!
 # Full contextual polynomial target maps over wider parameters
@@ -8,6 +10,9 @@ Each target map acts on every future branch, while its prefix coherence
 retains the actual parameter equation. No global smallness of the
 parameter presheaf is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

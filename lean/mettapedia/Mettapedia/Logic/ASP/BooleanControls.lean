@@ -1,8 +1,12 @@
-import Mettapedia.Logic.ASP.LRAT
-import Mettapedia.Logic.ASP.FirstUIP
-import Mettapedia.Logic.ASP.Counting
-import Mettapedia.Logic.ASP.Borrowing
-import Mettapedia.Logic.ASP.SolverControls
+module
+
+public import Mettapedia.Logic.ASP.LRAT
+public import Mettapedia.Logic.ASP.FirstUIP
+public import Mettapedia.Logic.ASP.Counting
+public import Mettapedia.Logic.ASP.Borrowing
+public import Mettapedia.Logic.ASP.SolverControls
+
+@[expose] public section
 
 /-!
 # Controls for the Boolean kernel
@@ -381,3 +385,5 @@ theorem orF_weighted_shannon :
   Formula.weightedCount_insert _ (by decide) orF
 
 end Mettapedia.Logic.ASP.BooleanControls
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelInventory
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
-import Mettapedia.Algebra.SupportSeparatedDecomposition
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelInventory
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
+public import Mettapedia.Algebra.SupportSeparatedDecomposition
 
 /-!
 # Scope decomposition on the complete scoped rho equation quotient
@@ -14,6 +16,9 @@ An independently supplied component classifier computes the two parts.
 Its admission conditions concern every member of the scope extensions.
 The existential scope semantics is defined independently of that readback.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

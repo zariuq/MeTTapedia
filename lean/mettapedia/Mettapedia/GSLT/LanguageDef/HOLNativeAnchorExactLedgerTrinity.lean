@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HOLNativeSourceAdequacy
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLNativeSourceAdequacy
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
 
 /-!
 # HOL kernel anchors in the exact-ledger displayed family
@@ -11,6 +13,9 @@ of the generic exact-ledger displayed family; OSLF observes their completion
 without replacing or identifying the certificates. This is confined to the
 two selected source fragments, not a general HOL embedding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

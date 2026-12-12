@@ -1,14 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryTargetSteps
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatCommunicationExposure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatMarkedCommunicationExposure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceObservations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginAbsorption
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryTargetSteps
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceSafety
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatCommunicationExposure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.FlatMarkedCommunicationExposure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySourceObservations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginAbsorption
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginObservations
 
 /-!
 # Concrete public forward receipts at every represented rho phase
@@ -23,6 +25,9 @@ copies produced by persistent-server equations are restored to the same
 retained server. The resulting comparison implements every supplied source
 step from every represented target phase.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

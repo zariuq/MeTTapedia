@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
 
 /-!
 # Executable dependency-checked telescope selection
@@ -13,6 +15,8 @@ This operation constructs a requested subcontext. A unification driver must
 separately justify its selection from a constraint before replacing a
 metavariable by one over the smaller context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,12 +116,12 @@ def Selection.keep {Γ : Context rules} {type : Tm Head Γ.arity} {formed : IsTy
         obtain ⟨index, same⟩ := (prior.image target).mpr selected
         exact ⟨index.succ, congrArg Fin.succ same⟩
 
-private theorem prefixFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
+theorem prefixFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
     (formed : CtxFormed rules (.snoc Γ type)) : CtxFormed rules Γ := by
   cases formed
   assumption
 
-private theorem lastFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
+theorem lastFormed {n : Nat} {Γ : Ctx Head n} {type : Tm Head n}
     (formed : CtxFormed rules (.snoc Γ type)) : IsType rules Γ type := by
   cases formed
   assumption

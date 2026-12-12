@@ -1,6 +1,11 @@
-import MeTTailCore
-import Algorithms.MeTTa.Simple.Backend.RuleIndex
-import Algorithms.MeTTa.Simple.Backend.SpaceIndex
+module
+
+public import MeTTailCore
+public import Algorithms.MeTTa.Simple.Backend.RuleIndex
+public import Algorithms.MeTTa.Simple.Backend.SpaceIndex
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.CompiledBundle
 
@@ -32,7 +37,7 @@ structure PremiseFreeNormalizedBucket where
   rules : List IndexedNormalizedRule := []
 deriving Repr
 
-private def samePremiseFreeKey
+def samePremiseFreeKey
     (row : PremiseFreeBucket) (ctor : String) (arity : Nat) : Bool :=
   decide (row.ctor = ctor ∧ row.arity = arity)
 
@@ -55,7 +60,7 @@ def empty : View :=
     premiseFreeNormalizedFallback := []
     spaceIndex := Algorithms.MeTTa.Simple.Backend.SpaceIndex.empty }
 
-private def upsertPremiseFreeBucket
+def upsertPremiseFreeBucket
     (rows : List PremiseFreeBucket)
     (ctor : String) (arity : Nat) (rule : RewriteRule) : List PremiseFreeBucket :=
   match rows with
@@ -66,7 +71,7 @@ private def upsertPremiseFreeBucket
       else
         r :: upsertPremiseFreeBucket rs ctor arity rule
 
-private def lookupPremiseFreeBucketRules
+def lookupPremiseFreeBucketRules
     (rows : List PremiseFreeBucket)
     (ctor : String) (arity : Nat) : List RewriteRule :=
   match rows with
@@ -135,7 +140,7 @@ private theorem lookupPremiseFreeBucketRules_upsert
           · simp [upsertPremiseFreeBucket, lookupPremiseFreeBucketRules, samePremiseFreeKey,
               hRowIns, hRowTarget, hTarget, ih]
 
-private def buildPremiseFreeBucketsStep
+def buildPremiseFreeBucketsStep
     (rows : List PremiseFreeBucket) (rule : RewriteRule) : List PremiseFreeBucket :=
   if rule.premises.isEmpty then
     match rule.left with
@@ -146,10 +151,10 @@ private def buildPremiseFreeBucketsStep
   else
     rows
 
-private def buildPremiseFreeBuckets (rewrites : List RewriteRule) : List PremiseFreeBucket :=
+def buildPremiseFreeBuckets (rewrites : List RewriteRule) : List PremiseFreeBucket :=
   rewrites.foldl buildPremiseFreeBucketsStep []
 
-private def scanPremiseFreeRulesStep
+def scanPremiseFreeRulesStep
     (ctor : String) (arity : Nat)
     (acc : List RewriteRule) (rule : RewriteRule) : List RewriteRule :=
   if rule.premises.isEmpty then
@@ -213,7 +218,7 @@ private theorem lookupPremiseFreeBucketRules_buildPremiseFreeBuckets_foldl
         lookupPremiseFreeBucketRules_buildStep rows rule ctor arity
       simpa [hStep, List.foldl] using ih (rows := buildPremiseFreeBucketsStep rows rule)
 
-private def upsertPremiseFreeNormalizedBucket
+def upsertPremiseFreeNormalizedBucket
     (rows : List PremiseFreeNormalizedBucket)
     (ctor : String) (arity : Nat) (rule : IndexedNormalizedRule) :
     List PremiseFreeNormalizedBucket :=
@@ -225,7 +230,7 @@ private def upsertPremiseFreeNormalizedBucket
       else
         r :: upsertPremiseFreeNormalizedBucket rs ctor arity rule
 
-private def buildPremiseFreeNormalizedIndex
+def buildPremiseFreeNormalizedIndex
     (normalizedRules : List NormalizedRule) :
     List PremiseFreeNormalizedBucket × List IndexedNormalizedRule :=
   normalizedRules.foldl
@@ -271,7 +276,7 @@ def build (normalizePattern : Pattern → Pattern)
     premiseFreeNormalizedFallback := premiseFreeNormalizedFallback
     spaceIndex := spaceIndex }
 
-private partial def mergeByOrd
+partial def mergeByOrd
     (xs ys : List IndexedNormalizedRule) : List IndexedNormalizedRule :=
   match xs, ys with
   | [], _ => ys
@@ -282,13 +287,13 @@ private partial def mergeByOrd
       else
         y :: mergeByOrd xs yt
 
-private def findPremiseFreeNormalizedBucket
+def findPremiseFreeNormalizedBucket
     (view : View) (ctor : String) (arity : Nat) : List IndexedNormalizedRule :=
   match view.premiseFreeNormalizedByHeadArity.find? (fun r => r.ctor == ctor && r.arity == arity) with
   | some r => r.rules
   | none => []
 
-private def firstReductionFromIndexedRules?
+def firstReductionFromIndexedRules?
     (rules : List IndexedNormalizedRule)
     (matchPattern : Pattern → Pattern → List Bindings)
     (applyBindings : Bindings → Pattern → Pattern)

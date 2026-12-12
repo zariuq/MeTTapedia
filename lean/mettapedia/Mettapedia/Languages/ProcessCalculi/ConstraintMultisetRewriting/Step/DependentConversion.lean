@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentPacking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentPacking
 
 /-!
 # Transport of dependent helper firings up to conversion
@@ -27,6 +29,8 @@ a firing of type `Id (g → g) ((λy.y) x) ((λy.y) x)`: different from the orig
 (`moved_back_ne`) and alike to it (`moved_back_alike`). Firings whose helper types do not convert,
 `g → g` against `(g → g) → (g → g)`, are not alike (`not_alike`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneOperationPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
-import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneOperationPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+public import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Contextual states and firing evidence in the clone presheaf category
@@ -15,6 +17,9 @@ base. Programs are represented by singleton contexts. A free firing tree is
 kept as an individual point of an event presheaf, with its source and target
 in the sorted state presheaf. The endpoint image is a separate subfunctor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,12 +68,12 @@ def programsIso (A : BindingCloneAlgebra.Algebra.{u} S) (s : S.Srt) :
     programs A s ≅ semanticPrograms A s :=
   (A.substitution.toClone.operationPresheafYonedaIso s).symm
 
-private abbrev CloneContext (A : BindingCloneAlgebra.Algebra.{u} S) :=
+abbrev CloneContext (A : BindingCloneAlgebra.Algebra.{u} S) :=
   ContextObject A.substitution.toClone
 
 /-- A natural operation in an argument and an ambient environment is
 determined by one operation in the context extended by that argument. -/
-private def bodyHomToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
+def bodyHomToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
     (context : CloneContext A) (binder result : S.Srt)
     (body : Mettapedia.GSLT.LanguageDef.MultiSortedClone.concat A.substitution.toClone
         (ContextObject.ofList A.substitution.toClone [binder]) context ⟶
@@ -103,7 +108,7 @@ private def bodyHomToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
         (Mettapedia.GSLT.LanguageDef.MultiSortedClone.pair A.substitution.toClone argument environment ≫ body)
     rw [pairNaturality, Category.assoc]
 
-private def tensorNatToBodyHom (A : BindingCloneAlgebra.Algebra.{u} S)
+def tensorNatToBodyHom (A : BindingCloneAlgebra.Algebra.{u} S)
     (context : CloneContext A) (binder result : S.Srt)
     (operation : (programs A binder ⊗ yoneda.obj context) ⟶
       programs A result) :

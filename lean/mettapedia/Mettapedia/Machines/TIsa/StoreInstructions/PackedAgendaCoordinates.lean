@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
 
 /-!
 # Coordinates of an ordered packed agenda extension
@@ -10,6 +12,9 @@ Its new head depends on the length; the bottom record names
 the old suffix. There is no need to materialize the reverse of
 the input sequence merely to obtain these destinations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -129,7 +134,7 @@ theorem distinct_destinations {size n i j : ℕ} (inI : i < n) (inJ : j < n) (di
 
 namespace Examples
 
-private def duplicated : List (Word × Word) := [(10, 11), (12, 13), (10, 11)]
+def duplicated : List (Word × Word) := [(10, 11), (12, 13), (10, 11)]
 
 theorem fills_three_distinct_records_and_retains_order :
     (prependWords #[] 0 duplicated).bind (fun pair => PackedEquations.readWords pair.1 pair.2) =

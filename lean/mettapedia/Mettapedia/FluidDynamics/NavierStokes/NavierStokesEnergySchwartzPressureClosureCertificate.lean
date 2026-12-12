@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedNilpotentStreamObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedNilpotentStreamObstruction
 
 /-!
 # Slice-Schwartz Pressure-Closure Certificates
@@ -13,6 +15,8 @@ The localized nilpotent stream supplies an explicit nonzero divergence-free
 Schwartz seed where this certificate fires.  This is a failed-canary boundary,
 not a positive-viscosity nonzero solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

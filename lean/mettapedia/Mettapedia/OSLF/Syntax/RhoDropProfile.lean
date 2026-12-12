@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
-import Mettapedia.OSLF.Syntax.LinearContexts
+module
+
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+public import Mettapedia.OSLF.Syntax.LinearContexts
 
 /-!
 # Reflection and communication in the chapter-seven rho presentation
@@ -9,6 +11,8 @@ authored ACU presentation below isolates the exact question of whether the
 second rule follows from the first.  Its equations rearrange parallel
 components; they do not themselves identify `drop (quote P)` with `P`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.RhoSchema
 

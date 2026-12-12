@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Diagonal.InductionSchemeDelta1
-import Mettapedia.Logic.Diagonal.Arithmetic
-import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
+module
+
+public import Mettapedia.Logic.Diagonal.InductionSchemeDelta1
+public import Mettapedia.Logic.Diagonal.Arithmetic
+public import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
 
 /-!
 # The consistency tower: every stage certified by the next, none by itself
@@ -59,6 +61,8 @@ of the zoom-out at `Con` of the stage is unprovable in the stage
 standard model, one level up, validates every such reflection statement
 (`standardModel_detaches_next`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

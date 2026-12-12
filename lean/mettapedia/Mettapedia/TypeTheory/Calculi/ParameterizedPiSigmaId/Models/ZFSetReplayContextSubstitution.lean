@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayCoherence
 
 /-!
 # Context membership and dependent substitution of replay interpretations
@@ -11,6 +13,8 @@ criterion: every image belongs to the interpretation of its substituted
 lookup type. The certificates are transformed by the existing algorithm.
 No normalization restriction is imposed on these dependent type expressions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

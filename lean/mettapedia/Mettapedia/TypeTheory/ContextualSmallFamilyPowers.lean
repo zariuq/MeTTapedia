@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
-import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
+public import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
 
 /-!
 # Small power families on complete contextual futures
@@ -16,6 +18,9 @@ present-subset operation. Its universe code and decoder are constructed.
 The construction uses full proposition-valued subsets and propositional
 extensionality; it does not establish a predicative powerclass principle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Eta
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Eta
 
 /-!
 Derived regularity for the frozen finite-Set, relevant-Pi reference calculus.
@@ -16,6 +18,8 @@ This module does not extend the frozen source language to administrative spines.
 Context conversion and equal substitutions retain their supplied derivation
 trees; no quotient of raw syntax or equality of evidence compositions is asserted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticMetatheory
 open Mettapedia.Languages.Agda.StaticSpecification

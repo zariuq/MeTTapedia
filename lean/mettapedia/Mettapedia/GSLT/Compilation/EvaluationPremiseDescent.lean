@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
 
 /-! # A finite proof-depth bound for the compiled premise machine
 
@@ -7,6 +9,9 @@ the bindings. Consequently every recursive question issued by the admitted
 instructions has smaller constructor height. Once the source height has been
 reached, more search depth cannot change the ordered proof word.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
 open Mettapedia.OSLF.MeTTaIL

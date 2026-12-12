@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Rows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.OSLF.MeTTaIL.RuleInstances
-import Mettapedia.OSLF.MeTTaIL.BindingAgreement
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Rows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.OSLF.MeTTaIL.RuleInstances
+public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # A program as a language definition
@@ -38,6 +40,9 @@ What is proved here about the framework's step on stores, for every reading:
   beside any further rows.
 No premise is used anywhere: every rewrite has the empty premise list (`presentWith_plain`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

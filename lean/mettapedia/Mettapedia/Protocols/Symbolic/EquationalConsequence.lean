@@ -1,6 +1,8 @@
-import Mettapedia.Protocols.Symbolic.Equational
-import Mettapedia.UniversalAlgebra.FreeModel
-import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
+module
+
+public import Mettapedia.Protocols.Symbolic.Equational
+public import Mettapedia.UniversalAlgebra.FreeModel
+public import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
 
 /-!
 # Equality modulo a theory is equational consequence
@@ -16,6 +18,8 @@ two pattern terms are equal modulo a finite theory exactly when they are equal i
 algebra satisfying it (`eqMod_iff_forall_realize`). The forward direction is the existing
 soundness theorem `EqMod.realize_eq`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

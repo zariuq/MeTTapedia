@@ -1,12 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Syntax
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Evaluation
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.WitnessIdentity
-import Mettapedia.TypeTheory.OneToOneCorrespondence
-import Mettapedia.GSLT.Logic.EliminatorObservers
-import Mettapedia.GSLT.Logic.QuotientObservers
-import Mettapedia.GSLT.Logic.Views
+module
+
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Syntax
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Evaluation
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.WitnessIdentity
+public import Mettapedia.TypeTheory.OneToOneCorrespondence
+public import Mettapedia.GSLT.Logic.EliminatorObservers
+public import Mettapedia.GSLT.Logic.QuotientObservers
+public import Mettapedia.GSLT.Logic.Views
 
 /-!
 # Identity as observation

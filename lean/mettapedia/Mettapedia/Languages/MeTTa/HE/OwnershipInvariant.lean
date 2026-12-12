@@ -4,9 +4,11 @@
 -- Only ownedResumeSafe targets may be deferred onto a running stack.
 -- This catches the eval_visit_append_outcome bug (heap ptr to stack OutcomeSet).
 
-import Mettapedia.Languages.MeTTa.HE.ArgFrameMachine
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.Machines.RootFramePrecision
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgFrameMachine
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.Machines.RootFramePrecision
 
 /-!
 # Target-Sensitive Ownership Invariant
@@ -32,6 +34,9 @@ This catches three bug classes:
 | `stackForTarget` | `native_resume_stack_for_target(stack, target)` |
 | `DeferSafe` | the running-stack contract invariant |
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

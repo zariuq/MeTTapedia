@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SourceSchedulingBoundary
-import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
+module
+
+public import Mettapedia.Machines.SourceSchedulingBoundary
+public import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
 
 /-!
 # Scheduling obligations and occurrence receipts
@@ -14,6 +16,8 @@ the consumer can identify two legitimate deliveries; global at-most-once use
 of a row would be a stronger and generally incorrect obligation. These laws
 describe the projected model, not every native effect or scheduler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

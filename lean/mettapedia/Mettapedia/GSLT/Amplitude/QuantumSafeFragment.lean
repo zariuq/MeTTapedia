@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Amplitude.DualRail
-import Mettapedia.GSLT.Amplitude.HaltTagging
+module
+
+public import Mettapedia.GSLT.Amplitude.DualRail
+public import Mettapedia.GSLT.Amplitude.HaltTagging
+
+@[expose] public section
 
 /-!
 # The quantum-safe fragment, as predicates on configurations
@@ -533,3 +537,5 @@ theorem rotation_circuit_isometry (k : Fin 3) :
 end Circuit
 
 end Mettapedia.GSLT.Amplitude.QuantumSafe
+
+end

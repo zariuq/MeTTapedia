@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipient
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
+@[expose] public section
 
 /-!
 # Substitution of the constructed parameter-slice recipient
@@ -143,8 +149,8 @@ theorem forward_square : (coalgebra C).comp (imageHom (forward B C change)) =
   intro future
   change (∃ child : (family C).obj future.1.1,
     (forward B C change).app future.1.1 child = future.2 ∧
-      (children C point value).holds ⟨future.1, child⟩) ↔
-    ((behaviorCoalgebra.app point value.2).val.holds ⟨future.1, future.2.val.1.2⟩ ∧
+      (children C point value).holds { obj := future.1, val := child }) ↔
+    ((behaviorCoalgebra.app point value.2).val.holds { obj := future.1, val := future.2.val.1.2 } ∧
       future.2.val.1.1 = B.map future.1.2 (change.app point value.1)) ∧
         future.2.val.2 = C.map future.1.2 value.1
   constructor
@@ -171,9 +177,9 @@ theorem backward_square : (pulledCoalgebra B C change).comp (imageHom (backward 
   intro future
   change (∃ child : (pulledFamily B C change).obj future.1.1,
     (backward B C change).app future.1.1 child = future.2 ∧
-      ((coalgebra B).app point value.val.1).val.holds ⟨future.1, child.val.1⟩ ∧
+      ((coalgebra B).app point value.val.1).val.holds { obj := future.1, val := child.val.1 } ∧
         child.val.2 = C.map future.1.2 value.val.2) ↔
-    (behaviorCoalgebra.app point value.val.1.2).val.holds ⟨future.1, future.2.2⟩ ∧
+    (behaviorCoalgebra.app point value.val.1.2).val.holds { obj := future.1, val := future.2.2 } ∧
       future.2.1 = C.map future.1.2 value.val.2
   constructor
   · rintro ⟨child, same, ⟨admitted, _originalParameter⟩, supported⟩
@@ -322,3 +328,5 @@ theorem unique_small_pulled_map : ∃! operation : NaturalHom A (pulledFamily B 
 end SmallSource
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedSmallCoalgebraRecipientBaseChange
+
+end

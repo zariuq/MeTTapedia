@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
 
 /-! # A stored rule changes a proper part of another stored rule
 There are two equal code occurrences on entry. The editor changes only
 one, at the selected production's first member; the next invocation
 reads the new body. A denied code read is independent of permission to
 write data. A two-destination refusal returns no successor. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSelfEditControls
 open GroundLiveDispatcher Publication RulePositions RuleDomains RuleData RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mathlib.Data.List.OfFn
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mathlib.Data.List.OfFn
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
 
 /-!
 # Finite authored language-operation signatures
@@ -24,6 +26,8 @@ There is no separate composition tree: route programs are Mathlib
 authored names and endpoints; semantic GSLT morphisms enter only through the
 separate structural interpretation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteLanguageOperationSignature
 

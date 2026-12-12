@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateDichotomy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateDichotomy
 
 /-!
 # Windowed Cole-Hopf Saturated Shift-Kernel: BridgeSigns
 
 Top-down bridge coefficient identity and sign obstructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

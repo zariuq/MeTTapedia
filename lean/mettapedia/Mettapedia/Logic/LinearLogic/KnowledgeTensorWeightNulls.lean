@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightChance
-import Mathlib.Data.Finset.Sum
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightChance
+public import Mathlib.Data.Finset.Sum
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Two nulls of absence
@@ -32,6 +34,8 @@ and whether it is present (strength `s`). As a random surrounding of `α ⊕ α`
 * `not_known_present_chance`: for one fact, the chance that it is not known present is `1 - c s`;
   `nulls_gap`: the two nulls differ by exactly `1 - c`, whatever the strength.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,7 +155,7 @@ theorem known_absent_chance (c s : α → R) (F : Finset α) :
     measure (coins c s) (fun T => F.map Function.Embedding.inl ⊆ T ∧
       Disjoint T (F.map Function.Embedding.inr)) =
       (∏ a ∈ F, c a) * ∏ a ∈ F, (1 - s a) := by
-  rw [measure_presence_absence, if_pos (disjoint_map_inl_map_inr F F), prod_map, prod_map]
+  rw [measure_presence_absence, ite_eq_left (disjoint_map_inl_map_inr F F), prod_map, prod_map]
   rfl
 
 /-- **Known absence is the strength reading scaled by the confidence.** -/

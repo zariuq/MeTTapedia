@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScheduledRun.Certificates
+module
+
+public import Mettapedia.Machines.ScheduledRun.Certificates
 
 /-!
 # Local dependency and phase transport of lasso certificates
@@ -9,6 +11,8 @@ controlled by the LCM of those local arities, not an unrelated transient prefix
 or necessarily the word length. No reuse across a changed ordered footprint
 is inferred from set equality of successors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

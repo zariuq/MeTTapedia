@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.SelfModification.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.UniversalAI.SelfModification.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Finite Bellman evaluation
@@ -9,6 +11,8 @@ Probability language additionally requires finite, normalized rows: in particula
 an infinite `ENNReal` coefficient has real image zero. No normalization or utility
 bound is needed for the finite algebraic laws below.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

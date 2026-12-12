@@ -1,11 +1,15 @@
-import Mettapedia.Ownership.Views
-import Mettapedia.Ownership.Controls.Interface
+module
+
+public import Mettapedia.Ownership.Views
+public import Mettapedia.Ownership.Controls.Interface
 
 /-!
 # Controls: views
 
 Examples admitted and refused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

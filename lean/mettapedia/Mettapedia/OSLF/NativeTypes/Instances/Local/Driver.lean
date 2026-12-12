@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Description
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

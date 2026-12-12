@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.DataEquality
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.DataEquality
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
 
 /-!
 # The first match by rules, for every spelling of names
@@ -24,6 +26,9 @@ With names as constants the question is answered over the family of the
 equality of names; the left side of an equation, stored as a datum for the
 question, then has its names as constants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

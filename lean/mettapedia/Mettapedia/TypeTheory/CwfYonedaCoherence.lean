@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfYoneda
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mettapedia.TypeTheory.CwfYoneda
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Coherence of represented dependent types
@@ -9,6 +11,9 @@ on display maps. Its substitution comparisons respect type morphisms,
 identity substitutions, and composition of substitutions. All comparisons
 are tied to the source CwF's selected comprehension lifts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

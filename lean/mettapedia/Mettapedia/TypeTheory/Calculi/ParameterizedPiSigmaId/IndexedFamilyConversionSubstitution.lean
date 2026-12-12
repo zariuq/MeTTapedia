@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyConversionBubbles
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyConversionBubbles
 
 /-!
 # Substitution of typed declaration conversion trees and their emitted codes
@@ -9,6 +11,9 @@ tree gives exactly the finite certificate obtained by the existing structural
 certificate substitution program. Both routes retain the binary tree and all
 selected inference occurrences, including reverse steps and repeated uses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

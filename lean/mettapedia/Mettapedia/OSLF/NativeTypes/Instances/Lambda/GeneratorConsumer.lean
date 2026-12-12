@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Schemas
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Schemas
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeOriginalRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeOriginalRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportGuards
 
 /-! # Follow live knowledge through a consistent change of activation names
 The same permutation acts on both operands and every outstanding equality
 and disequality. It fixes object-binder indices. Agreement of complete
 permissions does not require the two solvers to generate identical helpers
 or consume the same budget. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Renaming
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

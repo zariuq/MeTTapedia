@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalERMConstruction
-import Mettapedia.Computability.PNP.CanonicalZABCodeWitness
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalERMConstruction
+public import Mettapedia.Computability.PNP.CanonicalZABCodeWitness
 
 /-!
 # PNP grassroots: actual switched-local ZAB code construction
@@ -15,6 +17,8 @@ This is still a construction theorem, not a new broad assumption.  The only
 remaining burden for a manuscript-specific family is to identify its local
 rules with the `codes` used here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

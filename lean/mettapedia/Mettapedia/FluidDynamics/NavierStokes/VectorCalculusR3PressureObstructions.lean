@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3FirstOrder
 
 /-!
 # Vector Calculus R3: PressureObstructions
 
 Pressure-gradient compatibility and vorticity obstruction lemmas for the momentum equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

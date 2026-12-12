@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryRemoval
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryAdmission
-import Mettapedia.GSLT.Control.EvaluationObservationControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryRemoval
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryAdmission
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
 
 /-! # Two joined premises with duplicate facts and repeated reads -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery.Controls
 open Mettapedia.OSLF.MeTTaIL
@@ -15,7 +20,7 @@ open Publication (Store)
 open EvaluationMetagraphValues (tree)
 open GeneralFirstOrderProjection (FirstOrder)
 open Uniform.OrderedMatching (isData isDataList)
-open private model boolLanguage from Mettapedia.GSLT.Control.EvaluationObservationControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation (model boolLanguage)
 
 def tt_ := Pattern.apply "True" []
 def ff_ := Pattern.apply "False" []
@@ -77,7 +82,8 @@ theorem source_word : surviving fs st schema redex = word := by
   rw [full_table fs st held data support ok (s := redex) (by decide_cbv)]
   decide_cbv
 
-private def reads (ids : List Nat) := (fs.atIndices ids).getD []
+protected def reads (ids : List Nat) := (fs.atIndices ids).getD []
+open Mettapedia.GSLT.Compilation.EvaluationStoredQuery.Controls (reads)
 def offeredRow (pair : List Nat × Pattern) : Receipt Nat :=
   ⟨0,0,10,[0],schema,redex,pair.1,reads pair.1,pair.2,both pair.2 tt_⟩
 

@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ObservedVariety
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
 
 /-!
 # Constraint, static variety, and dynamic variation
@@ -21,6 +23,8 @@ Reference:
 - V. Turchin, *The Phenomenon of Science* (1977), for the metasystem-transition
   programme distinguished and refined by Heylighen.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

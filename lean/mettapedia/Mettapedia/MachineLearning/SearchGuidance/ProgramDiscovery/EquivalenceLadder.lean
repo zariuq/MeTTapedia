@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.DiscoveryKernel
-import Mettapedia.GSLT.Logic.LogicalMetric
-import Mettapedia.GSLT.LanguageDef.Gauthier.ProbeRigidity
-import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.DiscoveryKernel
+public import Mettapedia.GSLT.Logic.LogicalMetric
+public import Mettapedia.GSLT.LanguageDef.Gauthier.ProbeRigidity
+public import Mettapedia.GSLT.LanguageDef.Gauthier.Skeleton
 
 /-!
 # Program equivalence and bounded similarity
@@ -11,6 +13,8 @@ full extensional equality are deliberately separate relations.  This file
 proves their valid implications, concrete failures of invalid converses, and
 an instantiation against the actual Gauthier E1 evaluator.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

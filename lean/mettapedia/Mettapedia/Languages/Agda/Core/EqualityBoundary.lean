@@ -1,4 +1,30 @@
-import Mettapedia.Languages.Agda.Core.Qualification
+module
+
+public import Mettapedia.Languages.Agda.Core.Qualification
+
+public meta import Mettapedia.Languages.Agda.Core.Qualification
+import all Mettapedia.Languages.Agda.Core.Qualification
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The typing boundary of public Agda conversion
@@ -108,3 +134,5 @@ theorem public_equality_requires_typing {D G A t u : Pattern}
 end Mettapedia.Languages.Agda.Core
 
 #print axioms Mettapedia.Languages.Agda.Core.public_equality_requires_typing
+
+end

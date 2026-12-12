@@ -22,8 +22,12 @@ This is the part that would fail if the mechanized congruence were closed under
 atom arguments as well as parallel composition, so it also pins down which
 relation the abstraction is about.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
-import Mettapedia.GSLT.Logic.SoupPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+public import Mettapedia.GSLT.Logic.SoupPresentation
+
+@[expose] public section
 
 set_option autoImplicit false
 

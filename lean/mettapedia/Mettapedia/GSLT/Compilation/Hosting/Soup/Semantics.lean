@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
-import Mettapedia.GSLT.Core.Reducts
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
+public import Mettapedia.GSLT.Core.Reducts
 
 /-!
 # The soup semantics of a presentation
@@ -23,6 +25,9 @@ here.
 `BagFormer.bagOf` is the bag of a list of closed terms; its members are the members of the terms
 (`BagFormer.members_bagOf`), so every finite sum of soups is the soup of a closed term (`Presentation.soup_bagOf`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

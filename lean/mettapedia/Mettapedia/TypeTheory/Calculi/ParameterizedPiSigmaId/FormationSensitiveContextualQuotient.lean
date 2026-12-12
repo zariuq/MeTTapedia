@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Quotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
+module
+
+public import Mathlib.CategoryTheory.Quotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
 
 /-! # Conversion quotient of formed substitutions
 
@@ -7,6 +9,8 @@ The construction is parameterized by the declared rules and uses the existing
 formation, substitution and conversion judgments. Concrete language controls
 are separate consumers, not premises of these laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

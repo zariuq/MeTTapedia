@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Timing.ClockModels
-import Mettapedia.GSLT.Coordination.MajorityEpochs
+module
+
+public import Mettapedia.GSLT.Timing.ClockModels
+public import Mettapedia.GSLT.Coordination.MajorityEpochs
 
 /-!
 # The winner rule with local clocks
@@ -41,6 +43,8 @@ the synchronous one, while a fenced lease is safe in every model and live only u
 synchrony (`TimedLeases`). Where safety matters, the winner rule's effect must be fenced at an
 owner, which makes the owner the arbiter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

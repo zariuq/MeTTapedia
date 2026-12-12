@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeRenaming
-import Mettapedia.Languages.Agda.Structural.SpineTypeViews
-import Mettapedia.Languages.Agda.Structural.StaticTypeEquivalence
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRenaming
+public import Mettapedia.Languages.Agda.Structural.SpineTypeViews
+public import Mettapedia.Languages.Agda.Structural.StaticTypeEquivalence
 
 /-!
 # Finite type boundaries in the administrative presentation
@@ -10,6 +12,9 @@ new formation or type-equality rule. Its finite-annotation views are therefore
 recovered by the same canonical rule algebra. The views retain actual combined
 typing and equality trees, including administrative terms in their premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

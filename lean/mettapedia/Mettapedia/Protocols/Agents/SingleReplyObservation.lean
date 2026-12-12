@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # One outstanding call and its reply observation
@@ -7,6 +10,8 @@ A serial client keeps the first response for its current request. Notifications,
 responses to other requests, and duplicates supply no new completion.
 This is an abstract protocol model, not a refinement proof of transport code.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Agents.SingleReplyObservation
 
@@ -17,7 +22,7 @@ inductive Message (α : Type) where
 structure State (α : Type) where
   expected : Option Nat
   reply : Option α
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.SingleReplyObservation.State
 
 def begin (id : Nat) : State α := ⟨some id, none⟩
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedObservedControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedIdentityBoundary
-import Mettapedia.GSLT.Logic.ConstructiveObservedGeneratedEnclosure
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedObservedControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedIdentityBoundary
+public import Mettapedia.GSLT.Logic.ConstructiveObservedGeneratedEnclosure
 
 /-!
 # Generated receipt identity in the infinite observed model
@@ -16,6 +18,9 @@ A separate cyclic matching control distinguishes material equality from
 retained receipt action. This is evidence about a richer matching
 relation, not a second interpretation of the discrete J witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

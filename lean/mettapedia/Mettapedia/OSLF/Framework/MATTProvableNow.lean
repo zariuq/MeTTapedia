@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.LanguageEqCategory
-import Mettapedia.OSLF.Framework.LanguageEqCategoryLaws
-import Mettapedia.OSLF.Framework.Mode2Skeleton
-import Mettapedia.OSLF.Framework.Mode2PureBoundary
-import Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
+module
+
+public import Mettapedia.OSLF.Framework.LanguageEqCategory
+public import Mettapedia.OSLF.Framework.LanguageEqCategoryLaws
+public import Mettapedia.OSLF.Framework.Mode2Skeleton
+public import Mettapedia.OSLF.Framework.Mode2PureBoundary
+public import Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
 
 /-!
 # MATTProvableNow
@@ -10,6 +12,9 @@ import Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
 Conservative theorem bundle for currently proved MATT-style structure in the
 MeTTa-IL OSLF framework.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MATTProvableNow
 

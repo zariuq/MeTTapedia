@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Datalog.ClosureSemantics
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Languages.Datalog.ClosureSemantics
+public import Mathlib.Data.Finset.Card
 
 /-! A finite fact universe derived from the actual program and input.
 Head literals and input values bound the active domain; source head shapes
 bound relation names and tuple lengths. The universe is used for a proof
 bound, not as the grounding algorithm's enumeration strategy. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

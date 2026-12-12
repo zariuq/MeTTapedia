@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
-import Mettapedia.OSLF.Syntax.Strengthening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+public import Mettapedia.OSLF.Syntax.Strengthening
 
 /-!
 # Actual communication reflection through private-world reindexing
@@ -9,6 +11,8 @@ raw communication endpoint. Newly added unused private names cannot invent
 a firing. The proof uses the shared strengthening and binder-substitution
 laws; it does not choose another successful endpoint or assume reflection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

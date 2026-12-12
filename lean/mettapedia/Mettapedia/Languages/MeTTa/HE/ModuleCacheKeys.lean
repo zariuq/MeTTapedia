@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ModuleInvalidation
-import Mettapedia.Machines.OrderedDependencyCacheKeys
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ModuleInvalidation
+public import Mettapedia.Machines.OrderedDependencyCacheKeys
 
 /-!
 # Read stamps as cache keys for HE module observations
@@ -13,6 +15,9 @@ finite query. A revision without the module identity is not a key.
 This is an adapter theorem for the model, not a refinement proof for C
 execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
-import Mettapedia.OSLF.Syntax.RhoSourceInputInventory
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
+public import Mettapedia.OSLF.Syntax.RhoSourceInputInventory
 
 /-!
 # The scope decomposition separator has no communication occurrences
@@ -12,6 +14,9 @@ spanning their parts. This statement uses the actual communication-only
 profile and its declared position permission; operational Drop is a separate
 profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

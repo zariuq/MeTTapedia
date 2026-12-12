@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationSemantics
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofElaboration
+
+@[expose] public section
 
 /-!
 # Structural readiness for official TPTP CNF serialization
@@ -1859,3 +1863,5 @@ theorem serializeClause_exists (plan : LexicalPlan)
 #print axioms serializeClause_exists
 
 end Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationReadiness
+
+end

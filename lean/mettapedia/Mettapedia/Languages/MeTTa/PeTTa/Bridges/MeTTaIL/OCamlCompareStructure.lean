@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlListLength
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompareWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlListLength
 
 /-! Structural comparison composes child computations at actual source
 positions. An equal prefix continues; strict orders, refusal and functional
 faults stop without inspecting a later field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

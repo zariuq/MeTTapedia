@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.ValueTypeRow
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.ValueTypeRow
+import all Init.Prelude
 
 /-!
 # Unification modulo the package's computation is not unitary
@@ -20,6 +23,9 @@ normal form is neutral, `zero` or a successor; neutral makes `add x y` stuck whe
 evaluation (`addStore_postponed`). The store is outside the pattern fragment; the family's third
 outcome is the honest one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

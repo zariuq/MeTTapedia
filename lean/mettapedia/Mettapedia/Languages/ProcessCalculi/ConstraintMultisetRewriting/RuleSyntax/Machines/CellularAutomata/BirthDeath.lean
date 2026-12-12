@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SimultaneousRewriting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Rows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SimultaneousRewriting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Rows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.AnswerCounts
 
 /-!
 # A cellular automaton synchronized by the step: birth and death under `every`
@@ -32,6 +35,9 @@ that reads as the ring with the live cells of `ringTick (cubeRule born die)`. It
 enabled because no member reads a row a member takes: a neighbourhood is asked by counts and absences, which
 read the entry state, never by reads of `(on x)` rows (`readApart`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -169,6 +175,63 @@ theorem program_fragment (born die : List Cube) : ∀ r ∈ program born die, Ra
     exact bornRule_fragment c
   · obtain ⟨c, -, rfl⟩ := List.mem_map.mp inDie
     exact dieRule_fragment c
+
+/-! ## One site per cube -/
+
+/-- Every cube covers a neighbourhood: the one it asks about, `false` where it asks nothing. -/
+theorem covers_getD (c : Cube) : covers c (c.1.getD false) (c.2.getD false) = true := by
+  rcases c with ⟨_ | _ | _, _ | _ | _⟩ <;> rfl
+
+/-- **Cubes apart are distinct.** -/
+theorem Apart.nodup {cubes : List Cube} (apart : Apart cubes) : cubes.Nodup :=
+  List.Pairwise.imp (fun {c d} apartCD same => by
+    subst same
+    exact apartCD _ _ ⟨covers_getD c, covers_getD c⟩) apart
+
+/-- Two cubes with the same birth rule are the same cube: a cube asking about one neighbour asks it of
+the cell on that side, which its rule names apart from the other. -/
+theorem bornRule_injective : Function.Injective bornRule := by
+  intro c d same
+  rcases c with ⟨_ | _ | _, _ | _ | _⟩ <;> rcases d with ⟨_ | _ | _, _ | _ | _⟩ <;>
+    first
+    | rfl
+    | (simp [bornRule, ask, neighbours] at same; done)
+    | (simp [bornRule, ask, neighbours] at same
+       exact absurd (congrArg (inst Expr.sym) same.2) (by simp [onP, rightP, inst]))
+
+/-- Two cubes with the same death rule are the same cube. -/
+theorem dieRule_injective : Function.Injective dieRule := by
+  intro c d same
+  rcases c with ⟨_ | _ | _, _ | _ | _⟩ <;> rcases d with ⟨_ | _ | _, _ | _ | _⟩ <;>
+    first
+    | rfl
+    | (simp [dieRule, ask, neighbours] at same; done)
+    | (simp [dieRule, ask, neighbours] at same
+       exact absurd (congrArg (inst Expr.sym) same.2) (by simp [onP, rightP, inst]))
+
+/-- A birth rule takes nothing and a death rule takes its cell: no birth rule is a death rule. -/
+theorem bornRule_ne_dieRule (c d : Cube) : bornRule c ≠ dieRule d := fun same => by
+  have taken := congrArg (fun r : SRule => r.body.take.length) same
+  simp [bornRule, dieRule] at taken
+
+/-- **The program of cubes apart has no repetition**: each of its rules has one site. -/
+theorem program_nodup {born die : List Cube} (bornApart : Apart born) (dieApart : Apart die) :
+    (program born die).Nodup := by
+  refine (bornApart.nodup.map bornRule_injective).append (dieApart.nodup.map dieRule_injective) ?_
+  intro r inBorn inDie
+  obtain ⟨c, -, rfl⟩ := List.mem_map.mp inBorn
+  obtain ⟨d, -, same⟩ := List.mem_map.mp inDie
+  exact bornRule_ne_dieRule c d same.symm
+
+/-- The site of the birth rule of a cube of the list. -/
+noncomputable def bornOccurrence {born die : List Cube} {c : Cube} (inside : c ∈ born) :
+    (Program.ofList (program born die)).Occurrences (bornRule c) :=
+  (Program.exists_occurrence_ofList (List.mem_append_left _ (List.mem_map_of_mem inside))).some
+
+/-- The site of the death rule of a cube of the list. -/
+noncomputable def dieOccurrence {born die : List Cube} {c : Cube} (inside : c ∈ die) :
+    (Program.ofList (program born die)).Occurrences (dieRule c) :=
+  (Program.exists_occurrence_ofList (List.mem_append_right _ (List.mem_map_of_mem inside))).some
 
 /-! ## Reading the ring -/
 
@@ -387,11 +450,10 @@ noncomputable def readsOf (c : Cube) (j : ZMod n) : List O :=
 noncomputable def planAt (j : ZMod n) : Option (Planned O (program born die)) :=
   if ring j = true then
     (covering die (ring (j - 1)) (ring (j + 1))).map fun c =>
-      ⟨dieRule c.1, List.mem_append_right _ (List.mem_map_of_mem c.2), around j,
-        [occ s.present rows (onRow j)], readsOf s rows c.1 j⟩
+      ⟨dieRule c.1, dieOccurrence c.2, around j, [occ s.present rows (onRow j)], readsOf s rows c.1 j⟩
   else
     (covering born (ring (j - 1)) (ring (j + 1))).map fun c =>
-      ⟨bornRule c.1, List.mem_append_left _ (List.mem_map_of_mem c.2), around j, [], readsOf s rows c.1 j⟩
+      ⟨bornRule c.1, bornOccurrence c.2, around j, [], readsOf s rows c.1 j⟩
 
 /-- **The matches at a ring**, one position after another. -/
 noncomputable def plan : List (Planned O (program born die)) :=
@@ -528,11 +590,16 @@ theorem plan_matches : ∀ p ∈ plan s rows born die ring, Matches s rows p.rul
     · exact (asks_iff rfl (around_left c j) (around_right c j)).mpr cov ch asked
 
 omit [DecidableEq O] in
-/-- **The planned matches are every match.** -/
+/-- **The planned matches are every match**, at every site of the program: cubes apart give each rule one
+site, the one its planned match uses. -/
 theorem plan_complete (bornApart : Apart born) (dieApart : Apart die) :
-    ∀ r ∈ program born die, ∀ θ taken read, Matches s rows r θ taken read →
-      (r, taken, read) ∈ (plan s rows born die ring).map Planned.key := by
-  intro r member θ taken read matched
+    ∀ (i : (Program.ofList (program born die)).Site) θ taken read,
+      Matches s rows ((Program.ofList (program born die)).rule i) θ taken read →
+      (i, taken, read) ∈ (plan s rows born die ring).map Planned.key := by
+  intro i θ taken read matched
+  have oneSite := Program.occurrences_ofList_subsingleton (program_nodup bornApart dieApart)
+  generalize atSite : (Program.ofList (program born die)).rule i = r at matched
+  have member : r ∈ program born die := Program.mem_ofList.mp ⟨i, atSite⟩
   have readsIn : ∀ p ∈ r.body.read, inst θ p ∈ onBag ring := by
     intro p inside
     have lengths : r.body.read.length = read.length := by
@@ -582,14 +649,15 @@ theorem plan_complete (bornApart : Apart born) (dieApart : Apart die) :
       have : ¬ ring j = true := fun live => absent (onRow_mem.mpr live)
       simpa using this
     have cov := (asks_iff rfl left right).mp fun ch asked => checks ch (List.mem_cons_of_mem _ asked)
-    have found : planAt s rows born die ring j = some ⟨bornRule c, List.mem_append_left _ (List.mem_map_of_mem inside),
+    have found : planAt s rows born die ring j = some ⟨bornRule c, bornOccurrence inside,
         around j, [], readsOf s rows c j⟩ := by
       unfold planAt
       rw [ite_eq_right (by simp [dead]), covering_eq bornApart inside cov]
       rfl
     refine List.mem_map.mpr ⟨_, mem_plan.mpr ⟨j, found⟩, ?_⟩
     rw [takenNil, readEq]
-    rfl
+    exact congrArg (fun site : (Program.ofList (program born die)).Occurrences (bornRule c) =>
+      (site.1, ([] : List O), readsOf s rows c j)) (@Subsingleton.elim _ (oneSite (bornRule c)) _ ⟨i, atSite⟩)
   · obtain ⟨c, inside, rfl⟩ := List.mem_map.mp inDie
     obtain ⟨j, θj, agree⟩ := decode_neighbours c fun p inP => readsIn p inP
     have readEq := readsAt c j rfl agree
@@ -616,14 +684,15 @@ theorem plan_complete (bornApart : Apart born) (dieApart : Apart die) :
     have occEq : occ s.present rows (onRow j) = o := by
       rw [← rowO]
       exact occ_rows (rows_nodup bagEq) present
-    have found : planAt s rows born die ring j = some ⟨dieRule c, List.mem_append_right _ (List.mem_map_of_mem inside),
+    have found : planAt s rows born die ring j = some ⟨dieRule c, dieOccurrence inside,
         around j, [occ s.present rows (onRow j)], readsOf s rows c j⟩ := by
       unfold planAt
       rw [ite_eq_left live, covering_eq dieApart inside cov]
       rfl
     refine List.mem_map.mpr ⟨_, mem_plan.mpr ⟨j, found⟩, ?_⟩
     rw [takenEq, readEq, occEq]
-    rfl
+    exact congrArg (fun site : (Program.ofList (program born die)).Occurrences (dieRule c) =>
+      (site.1, [o], readsOf s rows c j)) (@Subsingleton.elim _ (oneSite (dieRule c)) _ ⟨i, atSite⟩)
 
 omit [DecidableEq O] in
 /-- **The planned matches have distinct keys**: a key determines the position. -/
@@ -636,7 +705,8 @@ theorem plan_keys_nodup : ((plan s rows born die ring).map Planned.key).Nodup :=
   obtain ⟨p', found', same⟩ := Option.map_eq_some_iff.mp inJ'
   have matched := plan_matches bagEq p (mem_plan.mpr ⟨j, found⟩)
   have matched' := plan_matches bagEq p' (mem_plan.mpr ⟨j', found'⟩)
-  have ruleEq : p'.rule = p.rule := congrArg Prod.fst same
+  have ruleEq : p'.rule = p.rule := p'.occurrence.2.symm.trans
+    ((congrArg (Program.ofList (program born die)).rule (congrArg Prod.fst same)).trans p.occurrence.2)
   have takenEq : p'.taken = p.taken := congrArg (fun k => k.2.1) same
   have readEq : p'.read = p.read := congrArg (fun k => k.2.2) same
   rw [ruleEq, takenEq, readEq] at matched'
@@ -671,7 +741,7 @@ theorem mem_plan_taken {o : O} :
   · rintro ⟨j, live, some', rfl⟩
     obtain ⟨c, found⟩ := Option.isSome_iff_exists.mp some'
     have atJ : planAt s rows born die ring j = some ⟨dieRule c.1,
-        List.mem_append_right _ (List.mem_map_of_mem c.2), around j, [occ s.present rows (onRow j)],
+        dieOccurrence c.2, around j, [occ s.present rows (onRow j)],
         readsOf s rows c.1 j⟩ := by
       unfold planAt
       rw [ite_eq_left live, found]
@@ -699,7 +769,7 @@ theorem mem_plan_produced {e : Expr} :
   · rintro ⟨j, dead, some', rfl⟩
     obtain ⟨c, found⟩ := Option.isSome_iff_exists.mp some'
     have atJ : planAt s rows born die ring j = some ⟨bornRule c.1,
-        List.mem_append_left _ (List.mem_map_of_mem c.2), around j, [], readsOf s rows c.1 j⟩ := by
+        bornOccurrence c.2, around j, [], readsOf s rows c.1 j⟩ := by
       unfold planAt
       rw [ite_eq_right (by simp [dead]), found]
       rfl
@@ -817,8 +887,8 @@ program exists, and every such bag leads to a state that reads as the ring with 
 theorem every_step [NeZero n] {O : Type} [DecidableEq O] [Infinite O] {born die : List Cube}
     (bornApart : Apart born) (dieApart : Apart die) {ring : ZMod n → Bool} {s : SState O}
     (reads : ReadsBag s (onBag ring)) :
-    (∃ f : Bag O E {r | r ∈ program born die} s.frame, f.AdmitsEvery X s {r | r ∈ program born die}) ∧
-      ∀ f : Bag O E {r | r ∈ program born die} s.frame, f.AdmitsEvery X s {r | r ∈ program born die} →
+    (∃ f : Bag O E (Program.ofList (program born die)) s.frame, f.AdmitsEvery X s {r | r ∈ program born die}) ∧
+      ∀ f : Bag O E (Program.ofList (program born die)) s.frame, f.AdmitsEvery X s {r | r ∈ program born die} →
         ReadsBag (f.result X s) (onBag (ringTick (cubeRule born die) ring)) := by
   obtain ⟨rows, reads, bagEq⟩ := reads
   have matched := plan_matches (born := born) (die := die) bagEq
@@ -866,9 +936,9 @@ theorem every_step [NeZero n] {O : Type} [DecidableEq O] [Infinite O] {born die 
 /-- **Rule 110 in place, under `every`**: one step from a ring maps it to its `tick`. -/
 theorem rule110_every_step [NeZero n] {O : Type} [DecidableEq O] [Infinite O] {ring : ZMod n → Bool}
     {s : SState O} (reads : ReadsBag s (onBag ring)) :
-    (∃ f : Bag O E {r | r ∈ program rule110Born rule110Die} s.frame,
+    (∃ f : Bag O E (Program.ofList (program rule110Born rule110Die)) s.frame,
         f.AdmitsEvery X s {r | r ∈ program rule110Born rule110Die}) ∧
-      ∀ f : Bag O E {r | r ∈ program rule110Born rule110Die} s.frame,
+      ∀ f : Bag O E (Program.ofList (program rule110Born rule110Die)) s.frame,
         f.AdmitsEvery X s {r | r ∈ program rule110Born rule110Die} →
           ReadsBag (f.result X s) (onBag (ringTick rule110 ring)) := by
   have step := every_step rule110_apart.1 rule110_apart.2 reads
@@ -879,8 +949,8 @@ theorem every_step_points [NeZero n] {O : Type} [DecidableEq O] [Infinite O] (ru
     {ring : ZMod n → Bool} {s : SState O} (reads : ReadsBag s (onBag ring)) :
     let born := points fun l r => rule l false r
     let die := points fun l r => !rule l true r
-    (∃ f : Bag O E {r | r ∈ program born die} s.frame, f.AdmitsEvery X s {r | r ∈ program born die}) ∧
-      ∀ f : Bag O E {r | r ∈ program born die} s.frame, f.AdmitsEvery X s {r | r ∈ program born die} →
+    (∃ f : Bag O E (Program.ofList (program born die)) s.frame, f.AdmitsEvery X s {r | r ∈ program born die}) ∧
+      ∀ f : Bag O E (Program.ofList (program born die)) s.frame, f.AdmitsEvery X s {r | r ∈ program born die} →
         ReadsBag (f.result X s) (onBag (ringTick rule ring)) := by
   intro born die
   have step := every_step (points_apart _) (points_apart _) reads (born := born) (die := die)

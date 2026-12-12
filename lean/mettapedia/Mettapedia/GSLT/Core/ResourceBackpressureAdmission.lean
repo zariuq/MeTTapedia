@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ResourceAwareControl
+module
+
+public import Mettapedia.GSLT.Core.ResourceAwareControl
 
 /-!
 # Resource-certified finite backpressure admission
@@ -14,6 +16,8 @@ canonical prefix policy is supplied as a worked implementation for unit-cost
 queue slots.  It preserves duplicate occurrence multiplicity and leaves every
 overflow occurrence pending.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
 
 /-!
 # Rule-scoped execution of the normal DV recovery loader
@@ -10,6 +12,9 @@ matcher variables of the loader.  This module connects that real verifier
 joint to the rule-scoped MM2 execution GSLT.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.MM2NormalDVRuleScopedReload
 
 open Mettapedia.GSLT
@@ -19,17 +24,17 @@ open Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
 open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveComputable
 
-private abbrev inventory : NormalProofRuleInventory :=
+abbrev inventory : NormalProofRuleInventory :=
   normalProofMachineRuleInventory
 
-private def reloadTrigger : Atom :=
+def reloadTrigger : Atom :=
   .expression [.symbol "mm-reload-dv", .symbol "proof-canary",
     .symbol "pc-canary"]
 
-private def reloadRule : Atom :=
+def reloadRule : Atom :=
   normalDVFailureReloadRule inventory
 
-private def expectedReloadedRules : List Atom :=
+def expectedReloadedRules : List Atom :=
   [reloadRule,
    inventory.dvPairBegin,
    inventory.dvLeftConst,

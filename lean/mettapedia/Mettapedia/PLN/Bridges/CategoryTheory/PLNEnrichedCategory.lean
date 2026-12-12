@@ -1,9 +1,11 @@
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # PLN as an Enriched Category over the Lawvere Quantale
@@ -36,6 +38,8 @@ The unit interval `[0,1]` with multiplication doesn't form a complete lattice
 - Bacci et al., "Propositional Logics for the Lawvere Quantale" (2023)
 - Baez & Stay, "Physics, Topology, Logic and Computation: A Rosetta Stone"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.CategoryTheory.PLNEnrichedCategory
 

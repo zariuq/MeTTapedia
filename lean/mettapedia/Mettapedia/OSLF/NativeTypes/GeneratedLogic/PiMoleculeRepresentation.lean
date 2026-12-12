@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeLiftings
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SaturatedReduction
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeLiftings
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SaturatedReduction
 
 /-!
 # Representation independence of π molecules
@@ -22,6 +24,9 @@ the ways of writing them.
 - **π's own equivalence** (`saturatedBisimilarIn_iff_reduction`): bags are saturated bisimilar exactly when the
   processes they denote are saturated reduction bisimilar, beside every π process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedSourceSites
-import Mettapedia.GSLT.Compilation.EvaluationCompoundUse
-import Mettapedia.GSLT.Compilation.EvaluationBlockProvenance
-import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSourceSites
+public import Mettapedia.GSLT.Compilation.EvaluationCompoundUse
+public import Mettapedia.GSLT.Compilation.EvaluationBlockProvenance
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+meta import Mettapedia.GSLT.Compilation.EvaluationScopedSource
+meta import Mettapedia.GSLT.Compilation.EvaluationCompoundUse
+meta import Mettapedia.GSLT.Compilation.EvaluationBlockProvenance
+meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+meta import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+
+@[expose] public section
 
 /-! # Authored permutation and constructed occurrence arguments
 
@@ -13,9 +22,10 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSource.Controls
 open Mettapedia.OSLF.MeTTaIL
 open Syntax DerivedContexts
+open GeneralTypedSites (contextAddress)
 open LanguageDef.ModuleSource
 open EvaluationMachineLowering
-open private language from Mettapedia.GSLT.Compilation.EvaluationCompoundUse
+open EvaluationMachineLowering.BindingSource.CompoundUse (language namePair)
 
 abbrev exchange := DeclaredRewriteRuleControls.PermutingRule.module
 def exchangeShape (name : String) : OneHoleContext :=
@@ -27,15 +37,16 @@ def swapped : Shape := ⟨"p",.base "Proc",[.base "Name",.base "Name"],exchangeS
 private def observed (m : Module) (i := 0) : Option Shape :=
   ((read? [] m i).toOption.join).map Prod.snd
 
-private def program (l : LanguageDef) (f : RewriteRule → RewriteRule) : Module :=
+protected def program (l : LanguageDef) (f : RewriteRule → RewriteRule) : Module :=
   EvaluationMachineLowering.BlockProvenance.program "ScopedSource" "Guest" l.types l.terms (l.rewrites.map f)
 
+open Controls (program)
+
 def compound := program language id
-private def join := Pattern.apply "Join" [.bvar 0,.bvar 1]
-def constructed : Shape := {swapped with arguments := [join,.bvar 0]}
+def constructed : Shape := {swapped with arguments := [namePair (.bvar 0) (.bvar 1),.bvar 0]}
 
 open scoped LanguageDef.ModuleSource.ComputedViews
-open private guest guest_read from Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+open EvaluationMachineLowering.BindingSource.MixedForwardControls (guest guest_read)
 
 private theorem projected (m : Module) :
     (ModuleProgram.read [] m).toOption.map (fun e => e.language.eraseBinderMetadata) =
@@ -106,11 +117,12 @@ private def controls : Option (List Bool) := do
   let (_,named) ← (read? [] exchange 0).toOption.join
   let (_,term) ← (read? [] compound 0).toOption.join
   let absent := program language omitted
-  let compoundLeft := program language (replacing .left [join,.bvar 0])
+  let compoundLeft := program language (replacing .left [namePair (.bvar 0) (.bvar 1),.bvar 0])
   let repeated := program language (replacing .left [.bvar 0,.bvar 0])
   let weak := program language emptyDeps
   let emptyShape := {constructed with dependencies := [],capture := [],arguments := []}
-  return [named == swapped,term == constructed,path named.left == [0,0,0,0,0],path named.right == [0,0,0,0,0],
+  return [named == swapped,term == constructed,contextAddress named.left == [0,0,0,0,0],
+    contextAddress named.right == [0,0,0,0,0],
     (ModuleProgram.read [] absent).toOption.isSome,(read? [] absent 0).toOption == some none,
     (ModuleProgram.read [] compoundLeft).toOption.isSome,(read? [] compoundLeft 0).toOption == some none,
     (ModuleProgram.read [] repeated).toOption.isSome,(read? [] repeated 0).toOption == some none,
@@ -138,7 +150,8 @@ private def contextChecks : Option (List Bool) := do
   let rhs ← (read? [] (program extended (duplicateAt .right)) 0).toOption
   return [single.left == .apply "Fork" [silent] constructed.left [],
     single.right == .apply "Fork" [] constructed.right [silent],
-    path single.left == 1 :: path constructed.left,path single.right == 0 :: path constructed.right,
+    contextAddress single.left == 1 :: contextAddress constructed.left,
+    contextAddress single.right == 0 :: contextAddress constructed.right,
     lhs.isNone,rhs.isNone]
 
 #guard contextChecks == some (List.replicate 6 true)

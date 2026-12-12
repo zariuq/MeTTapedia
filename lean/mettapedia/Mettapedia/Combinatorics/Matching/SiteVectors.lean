@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Matching sums with a vector at every site
@@ -13,6 +15,8 @@ entries it selects (`pmSum_formW`).
 Choosing the vectors so that some contracted weights vanish is how structure is forced: a site
 whose contracted weights vanish towards all but a few partners has to be matched to one of those.
 -/
+
+@[expose] public section
 
 namespace MatchingSiteVectors
 

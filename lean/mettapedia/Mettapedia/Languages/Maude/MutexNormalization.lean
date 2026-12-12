@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Maude.ACUFlattenSubstitution
-import Mettapedia.Languages.Maude.Examples
+module
+
+public import Mettapedia.Languages.Maude.ACUFlattenSubstitution
+public import Mettapedia.Languages.Maude.Examples
 
 /-! The mutex initialization equation and its normalized transition domain.
 No transition introduces init, so normalization of reachable markings never
 needs to invent a new initialization token. Full E/R coherence is a separate
 adequacy obligation; the full source theory is retained here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

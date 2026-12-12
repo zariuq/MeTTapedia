@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
 
 /-!
 # Confinement along runs: dead worlds and what they publish are no neighbours
@@ -23,6 +25,8 @@ publishes, and its published rows stay in the space.
 * `must_barb_not_silent`: the control for that hypothesis: a dead world that holds a row shows every
   must-barb.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,6 +58,21 @@ structure DeadBeside {O : Type uOcc} (X : Frames Tm Hom) (W V : Bag Tm O) : Prop
 variable {O : Type uOcc} [DecidableEq O] {X : Frames Tm Hom} {E : Extensions.{uO, uH, uE} Hom}
   {J : Joining X O}
 
+/-- **An admitted firing beside a space whose rows beyond `kept` are dead fires beside `kept`**, at the same
+site of the program or at the same row: a dead row never fires. -/
+def deadRowsSite {P : Program Tm} {space kept : Set (Rule Tm)} (rowsOf : ∀ r ∈ space, r ∈ kept ∨ DeadRow X O r)
+    {t : State Tm O} (f : Firing O E (P + Program.ofSet space) t.frame) (admitted : f.Admits X t) :
+    (P + Program.ofSet kept).Occurrences f.rule :=
+  match f, admitted with
+  | ⟨_, ⟨Sum.inl i, atSite⟩, _, _, _, _⟩, _ => ⟨Sum.inl i, atSite⟩
+  | ⟨rule, ⟨Sum.inr q, atSite⟩, ext, opening, selection, seen⟩, admitted =>
+      have inKept : q.1 ∈ kept := (rowsOf q.1 q.2).resolve_right fun ⟨_, atom, deadS, isRow⟩ =>
+        snapshot_dead_never_fires atom deadS
+          (⟨rule, ⟨Sum.inr q, atSite⟩, ext, opening, selection, seen⟩ :
+            Firing O E (P + Program.ofSet space) t.frame)
+          (atSite.symm.trans isRow) admitted
+      ⟨Sum.inr ⟨q.1, inKept⟩, atSite⟩
+
 /-- **Every move beside dead worlds and dead rows is a move of the dead part or a move of the bag
 without it.** -/
 theorem DeadBeside.move {W V V' : Bag Tm O} (beside : DeadBeside X W V) (move : Move X J (events X O E) V V') :
@@ -73,14 +92,8 @@ theorem DeadBeside.move {W V V' : Bag Tm O} (beside : DeadBeside X W V) (move : 
         have restIs : w1 + Ds = rest :=
           (Multiset.cons_inj_right S).mp ((Multiset.cons_add S w1 Ds).symm.trans worldsEq.symm)
         subst restIs
-        have ruleIn : f.rule ∈ S.program ∪ wsp := by
-          rcases (Set.mem_union _ _ _).mp f.member with inP | inSpace
-          · exact Set.mem_union_left _ inP
-          · rcases rowsOf _ inSpace with old | ⟨s, atom, deadS, isRow⟩
-            · exact Set.mem_union_right _ old
-            · exact (snapshot_dead_never_fires atom deadS f isRow admitted).elim
         exact Or.inr ⟨⟨(⟨S.program, f.result X S.state⟩ : System Tm O) ::ₘ w1, wsp⟩,
-          Move.fire (family := events X O E) w1 wsp S ⟨⟨f.rule, ruleIn, f.ext, f.opening, f.selection, f.seen⟩, admitted⟩,
+          Move.fire (family := events X O E) w1 wsp S ⟨f.relocate (deadRowsSite rowsOf f admitted), admitted⟩,
           ⟨⟨Ds, dead, (Multiset.cons_add _ _ _).symm⟩, hspace, hrows⟩⟩
       · exact (not_admits_of_unsolvable (dead S inD) f admitted).elim
   | fork rest space S =>
@@ -161,7 +174,7 @@ theorem DeadBeside.move {W V V' : Bag Tm O} (beside : DeadBeside X W V) (move : 
           have restIs : w2 + Ds = rest :=
             (Multiset.cons_inj_right T).mp ((Multiset.cons_add T w2 Ds).symm.trans tail)
           subst restIs
-          exact Or.inr ⟨⟨(⟨S.program ∪ T.program, J.join S.state T.state⟩ : System Tm O) ::ₘ w2, wsp⟩,
+          exact Or.inr ⟨⟨(⟨S.program + T.program, J.join S.state T.state⟩ : System Tm O) ::ₘ w2, wsp⟩,
             Move.merge (family := events X O E) w2 wsp S T alive,
             ⟨⟨Ds, dead, (Multiset.cons_add _ _ _).symm⟩, hspace, hrows⟩⟩
         · exact (dead T inD1 (J.right_alive _ _ alive)).elim
@@ -206,7 +219,7 @@ theorem confined {barb : State Tm O → Prop}
 observation exactly when the bag without that world does. -/
 theorem dead_world_is_no_neighbour {barb : State Tm O → Prop}
     (silent : ∀ s : State Tm O, ¬ X.Solvable s.knowledge → ¬ barb s) {D : System Tm O}
-    (dead : ¬ X.Solvable D.state.knowledge) (ws : Multiset (System Tm O)) (R : Program Tm) :
+    (dead : ¬ X.Solvable D.state.knowledge) (ws : Multiset (System Tm O)) (R : Set (Rule Tm)) :
     (bagParallel X J (events X O E) barb).Succeeds ⟨D ::ₘ ws, R⟩ ↔ (bagParallel X J (events X O E) barb).Succeeds ⟨ws, R⟩ := by
   have worldsEq : D ::ₘ ws = ws + {D} :=
     ((add_comm ws {D}).trans (Multiset.singleton_add D ws)).symm
@@ -227,7 +240,7 @@ theorem dead_world_is_no_neighbour {barb : State Tm O → Prop}
 
 /-- **A dead world is no neighbour, for a may-barb.** -/
 theorem dead_world_is_no_neighbour_mayBarb (p : Pattern Tm) {D : System Tm O}
-    (dead : ¬ X.Solvable D.state.knowledge) (ws : Multiset (System Tm O)) (R : Program Tm) :
+    (dead : ¬ X.Solvable D.state.knowledge) (ws : Multiset (System Tm O)) (R : Set (Rule Tm)) :
     (bagParallel X J (events X O E) (MayBarb X p)).Succeeds ⟨D ::ₘ ws, R⟩ ↔
       (bagParallel X J (events X O E) (MayBarb X p)).Succeeds ⟨ws, R⟩ :=
   dead_world_is_no_neighbour (fun _ unsolvable => not_mayBarb_of_unsolvable unsolvable) dead ws R
@@ -238,7 +251,7 @@ knowledge has no solution and that holds a row (`Equivalence.mustBarb_of_unsolva
 such a world shows every must-barb, whatever the bag without it shows. -/
 theorem must_barb_not_silent (p : Pattern Tm) {D : System Tm O}
     (dead : ¬ X.Solvable D.state.knowledge) {o : O} (present : o ∈ D.state.present)
-    (ws : Multiset (System Tm O)) (R : Program Tm) :
+    (ws : Multiset (System Tm O)) (R : Set (Rule Tm)) :
     Shows (MustBarb X p) (⟨D ::ₘ ws, R⟩ : Bag Tm O) :=
   ⟨D, Multiset.mem_cons_self D ws, mustBarb_of_unsolvable dead present⟩
 

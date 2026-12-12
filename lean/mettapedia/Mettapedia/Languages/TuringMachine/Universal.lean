@@ -1,7 +1,9 @@
-import Mettapedia.Languages.TuringMachine.NativeTypes
-import Mettapedia.OSLF.Framework.BagPairRuleSteps
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Languages.TuringMachine.NativeTypes
+public import Mettapedia.OSLF.Framework.BagPairRuleSteps
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # One language definition that runs every Turing machine
@@ -57,6 +59,9 @@ table has to find it on a tape, cell by cell.
 * Berry and Boudol (1990). "The chemical abstract machine": terms as
   solutions in which molecules react.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingMatch
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingMatch
 
 /-!
 # An indexed posting drives the native MATCH body
@@ -8,6 +10,9 @@ and the native occurrence lookup together. The emitted
 body is unchanged when a different ordinal arrives, and
 both MATCH exits leave the advanced posting cursor usable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2600000

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
 
 /-!
 # Query operands forced by the reached source equations
@@ -12,6 +14,9 @@ therefore preserve them. The original invocation and equations are retained.
 This is a prepared-invocation boundary. Reading an authored effectful operand
 as syntax does not evaluate it; such an operand is not admitted as a handle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
-import Mettapedia.GSLT.Parsing.PlainBnfControllerQueuePreservation
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerQueuePreservation
+
+import all Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
+import all Mettapedia.GSLT.Parsing.PlainBnfControllerQueuePreservation
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Structural source occurrence bounds for discovery Closure
@@ -204,7 +235,7 @@ theorem duplicate_names_and_ranks_are_covered (productive : Bool) (item : Item)
   ⟨by simp, by simp,
     source_reverse_closure_answers_length_le_one productive [item, item] lexicals fuel⟩
 
-private def unresolvedItem : Item :=
+def unresolvedItem : Item :=
   (.zero, ⟨"defined", ⟨[⟨[.reference "missing" ⟨0, 1⟩], ⟨0, 1⟩⟩], ⟨0, 1⟩⟩, ⟨0, 1⟩⟩)
 
 /-- The referenced name is absent from both the definition and lexical
@@ -230,3 +261,5 @@ theorem unresolved_reference_is_covered (productive : Bool) (fuel : Nat) :
 #print axioms unresolved_reference_is_covered
 
 end Mettapedia.GSLT.Parsing.PlainBnfControllerStructuralOccurrences
+
+end

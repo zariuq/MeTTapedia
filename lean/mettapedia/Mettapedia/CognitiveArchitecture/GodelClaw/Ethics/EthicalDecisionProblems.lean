@@ -1,4 +1,9 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalComplexity
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalComplexity
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

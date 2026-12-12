@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundExploration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundExploration
 
 /-! # The finite scheduling control as complete labelled executions
 The operational side issues the specified existing rule firing, checks its
 ordinary admission, and starts the next event in the actual result. It
 does not call the finite scheduler. Its final knowledge is part of the
 comparison; a refusal is absence of a full execution of that schedule. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRound.Model
 open RuleDomains RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

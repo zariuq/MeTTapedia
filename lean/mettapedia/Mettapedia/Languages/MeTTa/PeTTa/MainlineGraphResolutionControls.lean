@@ -1,5 +1,45 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolution
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolution
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceControls
+
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolution
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceControls
+import all Mettapedia.Logic.LP.RuntimeListCompletion
+import all Mettapedia.Logic.Prolog.ReachedQuery
+import all Mettapedia.Logic.Prolog.RuntimeControl
+import all Mettapedia.Logic.Prolog.ReaderSource
+import all Mettapedia.Logic.Prolog.RuntimeClauseDecode
+import all Mettapedia.Logic.Prolog.SourceTermOrder
+import all Mettapedia.Logic.LP.RuntimeMaterialize
+import all Mettapedia.Logic.LP.RuntimeTermHash
+import all Mettapedia.Logic.Prolog.ReaderTerm
+import all Mettapedia.Logic.LP.TotalUnificationStructural
+import all Mettapedia.Logic.LP.RuntimeFiniteReadback
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Logic.LP.VariantMatching
+import all Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
+import all Mettapedia.Logic.LP.TermEquality
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Logic.LP.UnificationComplete
+import all Mettapedia.Logic.LP.Matching
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Fintype.Basic
+import all Mathlib.Data.Fintype.Defs
+import all Mathlib.Data.Fintype.Fin
+@[expose] public section
 
 /-! Reached source goals through actual selection, construction, and invocation. -/
 
@@ -128,3 +168,5 @@ theorem a_mismatching_saved_arity_vector_is_not_a_fallback :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolutionControls
+
+end

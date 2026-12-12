@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCST
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackOutput
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCST
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackOutput
 
 /-! Finite parser certificates are replayed against the actual compiled
 grammar/profile before CST data reaches the retained syntax core. The
 reader proves source soundness, source-derivation coverage, closed sorting
 and independent full-source printing. Native forest production and selected
 packet construction retain their own correctness obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

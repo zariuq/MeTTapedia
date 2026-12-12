@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingStage
-import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedSetSemantics
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStage
+public import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedSetSemantics
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalLawTransfer
 
 /-!
 # Models of a rule-local operational presentation in a category
@@ -21,6 +23,9 @@ to be determined by them, or to reflect reductions.
 Each stage is a target of the classifier: its points are the generalized
 elements of the program objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

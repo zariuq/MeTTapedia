@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualitySignature
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualitySignature
 
 /-!
 # Typed predicate transport in a declared HOL proof family
@@ -9,6 +11,9 @@ specialization and reuse below construct the actual native lambdas and
 applications. They use only the existing implication and universal decoders.
 The source declaration signature and the fresh proof-family name are parameters.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBProofRunSoundness
-import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBProofRunSoundness
+public import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+
+public meta import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBProofRunSoundness
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBProofRunSoundness
+public meta import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+import all Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Complete MMB assertion runs and original kernel derivability
@@ -416,14 +444,14 @@ end Soundness
 
 namespace Controls
 
-private def type : ExprType := ⟨0, false, ∅⟩
-private def termEntry : TermEntry := ⟨0, [], type, none⟩
-private def termDeclaration : TermDecl := ⟨[], 0, ∅⟩
-private def theoremEntry : ThmEntry := ⟨[], [.term 0]⟩
-private def theoremDeclaration : TheoremDecl := ⟨[], [], .term 0⟩
-private def tables : Tables := ⟨[⟨false, false, true, false⟩], [termEntry], [theoremEntry]⟩
-private def signature : TermSignature := fun index => if index = 0 then some termDeclaration else none
-private def theoremSignature : TheoremSignature := fun index => if index = 0 then some theoremDeclaration else none
+def type : ExprType := ⟨0, false, ∅⟩
+def termEntry : TermEntry := ⟨0, [], type, none⟩
+def termDeclaration : TermDecl := ⟨[], 0, ∅⟩
+def theoremEntry : ThmEntry := ⟨[], [.term 0]⟩
+def theoremDeclaration : TheoremDecl := ⟨[], [], .term 0⟩
+def tables : Tables := ⟨[⟨false, false, true, false⟩], [termEntry], [theoremEntry]⟩
+def signature : TermSignature := fun index => if index = 0 then some termDeclaration else none
+def theoremSignature : TheoremSignature := fun index => if index = 0 then some theoremDeclaration else none
 
 private theorem declarations : KernelDeclarations signature (fun _ => none) theoremSignature tables := by
   constructor
@@ -457,8 +485,8 @@ private theorem declarations : KernelDeclarations signature (fun _ => none) theo
       rfl
     · cases read
 
-private def savedCommands : List ProofCmd := [.termSave 0, .ref 0, .thmSave 0, .conv, .refl, .save]
-private def convertedCommands : List ProofCmd := [.termSave 0, .ref 0, .thm 0, .conv, .convCut, .refl, .convSave]
+def savedCommands : List ProofCmd := [.termSave 0, .ref 0, .thmSave 0, .conv, .refl, .save]
+def convertedCommands : List ProofCmd := [.termSave 0, .ref 0, .thm 0, .conv, .convCut, .refl, .convSave]
 
 theorem theorem_save_and_reference_accepted :
     checkAssertion tables theoremEntry savedCommands false = true := by decide
@@ -504,9 +532,9 @@ theorem expression_is_not_a_theorem_proof :
     checkAssertion tables theoremEntry [.term 0] true = true ∧
     checkAssertion tables theoremEntry [.term 0] false = false := by decide
 
-private def repeatedEntry : ThmEntry := ⟨[], [.term 0, .hyp, .term 0, .hyp, .term 0]⟩
+def repeatedEntry : ThmEntry := ⟨[], [.term 0, .hyp, .term 0, .hyp, .term 0]⟩
 private def repeatedDeclaration : TheoremDecl := ⟨[], [.term 0, .term 0], .term 0⟩
-private def repeatedCommands : List ProofCmd := [.term 0, .hyp, .term 0, .hyp, .ref 0]
+def repeatedCommands : List ProofCmd := [.term 0, .hyp, .term 0, .hyp, .ref 0]
 
 theorem repeated_source_hypotheses_accepted :
     checkAssertion tables repeatedEntry repeatedCommands false = true := by decide
@@ -523,11 +551,11 @@ theorem omitted_repeated_hypothesis_refused :
 theorem recorded_hypothesis_cannot_forge_empty_original_scope :
     checkAssertion tables theoremEntry [.term 0, .hyp, .ref 0] false = false := by decide
 
-private def boundType : ExprType := ⟨0, true, {0}⟩
-private def boundEntry : ThmEntry := ⟨[boundType], [.ref 0]⟩
-private def boundDeclaration : TheoremDecl := ⟨[.bound 0], [], .var 0⟩
-private def boundTables : Tables := ⟨[⟨false, false, true, false⟩], [], [boundEntry]⟩
-private def boundSignature : TheoremSignature := fun index => if index = 0 then some boundDeclaration else none
+def boundType : ExprType := ⟨0, true, {0}⟩
+def boundEntry : ThmEntry := ⟨[boundType], [.ref 0]⟩
+def boundDeclaration : TheoremDecl := ⟨[.bound 0], [], .var 0⟩
+def boundTables : Tables := ⟨[⟨false, false, true, false⟩], [], [boundEntry]⟩
+def boundSignature : TheoremSignature := fun index => if index = 0 then some boundDeclaration else none
 
 private theorem boundDeclarations : KernelDeclarations (fun _ => none) (fun _ => none) boundSignature boundTables := by
   constructor
@@ -545,8 +573,8 @@ private theorem boundDeclarations : KernelDeclarations (fun _ => none) (fun _ =>
   · intro index declaration read
     cases read
 
-private def dummyEntry : ThmEntry := ⟨[], [.ref 0]⟩
-private def boundCommands : List ProofCmd := [.dummy 0, .ref 0, .thm 0]
+def dummyEntry : ThmEntry := ⟨[], [.ref 0]⟩
+def boundCommands : List ProofCmd := [.dummy 0, .ref 0, .thm 0]
 
 theorem bound_parameter_application_accepted :
     checkAssertion boundTables boundEntry [.ref 0, .ref 0, .thm 0] false = true := by decide
@@ -577,9 +605,9 @@ theorem escaping_dummy_is_not_a_source_argument :
       some ⟨[⟨.var 0, boundType⟩], [.proof 0], [.expr 0], [], 1, 1⟩ ∧
     checkAssertion boundTables dummyEntry boundCommands false = false := by decide
 
-private def fileTables : Tables := { tables with thms := [theoremEntry, theoremEntry] }
-private def precedingStatements : List Statement := [⟨.sort, []⟩, ⟨.term, []⟩, ⟨.axiomDecl, [.term 0]⟩]
-private def theoremStatement : Statement := ⟨.theoremDecl, savedCommands⟩
+def fileTables : Tables := { tables with thms := [theoremEntry, theoremEntry] }
+def precedingStatements : List Statement := [⟨.sort, []⟩, ⟨.term, []⟩, ⟨.axiomDecl, [.term 0]⟩]
+def theoremStatement : Statement := ⟨.theoremDecl, savedCommands⟩
 
 theorem whole_file_with_prior_axiom_accepted :
     verify fileTables (precedingStatements ++ [theoremStatement]) = true := by decide
@@ -605,3 +633,5 @@ theorem whole_file_undeclared_unused_table_entry_refused :
 end Controls
 
 end Mettapedia.Languages.MM0.MeTTa.ExecutedSoundness
+
+end

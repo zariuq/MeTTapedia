@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Acceptance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Acceptance
+import all Init.Prelude
 
 /-!
 # What a checked definition guarantees
@@ -31,6 +34,9 @@ rows themselves define a function whose every ground call answers at its type ne
 by the rows to be qualified (confluence by the declaration check, typed right sides by this checker,
 termination); that extension is not built here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

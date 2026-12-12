@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.StigmergicProbeRound
-import Mettapedia.Machines.SnapshotBatch
-import Mettapedia.ProbabilityTheory.IndependentFiniteSamplingMap
+module
+
+public import Mettapedia.Cybernetics.StigmergicProbeRound
+public import Mettapedia.Machines.SnapshotBatch
+public import Mettapedia.ProbabilityTheory.IndependentFiniteSamplingMap
 
 /-!
 # Partitioned execution of supplied-choice stigmergic probe movement
@@ -16,6 +18,8 @@ arbitrary real-valued probability law. The source movement law is linked to
 supplied choices by `WeightedGraph.step_eq_map_advance`; implementing its sampler
 is a separate numeric realization boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.StigmergicProbeBatchBridge
 

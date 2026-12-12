@@ -1,7 +1,9 @@
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
 
 /-!
 # Infinite MLN Finite-Volume Collapse into Finite Factor-Graph Semantics
@@ -14,6 +16,9 @@ partition function and query masses as the direct finite-volume definitions.
 This is the key compatibility doorway from the infinite-domain literature lane
 back into the project's existing finite graphical-model machinery.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCollapse
 
@@ -44,14 +49,14 @@ noncomputable def regionFactorGraph
   scope _ := Finset.univ
   potential j x := (M.clauseData j.1).eval (patch Λ (fun a => x a (by simp)) ξ)
 
-private instance regionFactorGraphFactorsFintype
+instance regionFactorGraphFactorsFintype
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom) :
     Fintype (regionFactorGraph M Λ ξ).factors := by
   dsimp [regionFactorGraph]
   infer_instance
 
-private instance regionFactorGraphStateFintype
+instance regionFactorGraphStateFintype
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
     (a : RegionAtom Atom Λ) :
@@ -59,7 +64,7 @@ private instance regionFactorGraphStateFintype
   dsimp [regionFactorGraph]
   infer_instance
 
-private instance regionFactorGraphStateDecidableEq
+instance regionFactorGraphStateDecidableEq
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom)
     (a : RegionAtom Atom Λ) :
@@ -67,7 +72,7 @@ private instance regionFactorGraphStateDecidableEq
   dsimp [regionFactorGraph]
   infer_instance
 
-private instance regionFactorGraphStateNonempty
+instance regionFactorGraphStateNonempty
     (M : InfiniteGroundMLNSpec Atom ClauseId)
     (Λ : Region Atom) (ξ : BoundaryCondition Atom) :
     ∀ a : RegionAtom Atom Λ, Nonempty ((regionFactorGraph M Λ ξ).stateSpace a) := by

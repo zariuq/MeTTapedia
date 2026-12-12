@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
-import Mettapedia.GSLT.LanguageDef.RelativeBindingTelescope
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
+public import Mettapedia.GSLT.LanguageDef.RelativeBindingTelescope
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
 
 /-! # Authored placement of dependent operational rewrites
 
@@ -11,6 +13,8 @@ display. Local binders between the hole and the ambient context are
 retained by the relative telescope. A presentation specifies its allowed
 places independently of its operational rewrite declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures

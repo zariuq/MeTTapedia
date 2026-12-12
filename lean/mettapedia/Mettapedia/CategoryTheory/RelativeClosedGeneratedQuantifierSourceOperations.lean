@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateSourceOperations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateSourceOperations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
 
 /-!
 # Authored generated-arrow diagrams earn source quantifier adjunctions
@@ -11,6 +13,9 @@ qualifications then give the Galois connections in every parameter
 context with the retained conjunctive laws. Raw source objects remain
 their authored presentations throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

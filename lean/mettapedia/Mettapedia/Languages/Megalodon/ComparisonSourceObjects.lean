@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.ComparisonSourceFirings
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonSourceFirings
+
+@[expose] public section
 
 /-! # Inverting the physical constructor at a particular source placement
 

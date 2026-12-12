@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMachine
 
 /-!
 # The computed relation is the coarsest exact behavioural quotient
@@ -9,6 +11,8 @@ and every exact encoding refines it. This establishes optimality of the
 computed finite partition; stability of a supplied partition alone would
 not establish that claim.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionFinite

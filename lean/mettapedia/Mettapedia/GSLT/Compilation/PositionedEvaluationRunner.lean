@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationPortSelection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPortSelection
 
 /-! # Executing an authored contraction at a named graph port
 
@@ -7,6 +9,9 @@ guest rule matcher at the selected redex, and replace the named part. Each
 emitted edit retains the rule witness supplied by the matcher. This runner
 uses the finite rule-scan class of the public authored evaluation reader.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

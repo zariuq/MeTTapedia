@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
 
 /-!
 # Controls for scoped equation orientations
@@ -9,6 +11,9 @@ orientation, and extrude a component only when it is independent of the moved
 binder. The final controls expose literal-index validation and noninvertible
 occurrence substitutions as separate boundaries.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ScopedEquationControls
 

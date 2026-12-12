@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.BethTree
-import Mettapedia.Logic.HOL.PropositionalSlice
+module
+
+public import Mettapedia.Logic.HOL.Semantics.BethTree
+public import Mettapedia.Logic.HOL.PropositionalSlice
 
 /-!
 # Without fairness the tree truth lemma fails
@@ -26,6 +28,9 @@ The proof follows the path that always assumes `⊤`: along it every added
 formula is `⊤`, and a classical valuation shows that `{p ∨ q, ⊤}` proves
 neither `p` nor `q`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

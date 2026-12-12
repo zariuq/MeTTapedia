@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
 
 /-!
 # Reading located blocks back as ambient processes
@@ -20,6 +22,9 @@ ambient `m` at location `ℓ` sits at `p`), a capability `LIn/LOut/LOpen[p, n, K
 Variables keep their indices. Fuel bounds the reading; a name position that holds no variable, a message position
 that holds no message, and any other component, read as inaction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

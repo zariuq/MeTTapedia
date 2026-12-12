@@ -30,7 +30,7 @@ noncomputable def prefixProgramMass (domain : Set BinString) : ENNReal :=
 theorem prefixProgramMass_le_one (domain : Set BinString) (free : PrefixFree domain) :
     prefixProgramMass domain ≤ 1 := by
   unfold prefixProgramMass prefixProgramWeight
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun finite => ?_
   rw [← Finset.sum_filter]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ => zpow_nonneg (by norm_num) _)]
@@ -54,7 +54,7 @@ theorem prefixOutputMass_observe {Output : Type*} (compute : BinString → Optio
     (∑' output, observe output * prefixOutputMass compute output) =
       ∑' program, (compute program).elim 0 (fun output => observe output * prefixProgramWeight program) := by
   simp only [prefixOutputMass, ← ENNReal.tsum_mul_left, mul_ite, mul_zero]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   exact tsum_congr fun program => by cases compute program <;> simp
 
 /-- An observer pools exactly the output fibers it identifies. -/

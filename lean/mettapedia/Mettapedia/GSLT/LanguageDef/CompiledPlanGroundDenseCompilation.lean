@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
-import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanTermSemantics
+import Batteries.Data.UInt
 
 /-!
 # Exact ground dense-head matching for compiled plans
@@ -17,6 +20,9 @@ source matcher uses the ordinary `UInt32 -> Option GroundTerm` substitution;
 the compiled matcher uses only subtype-bounded slots.  A successful local
 compiler equation and the environment decoder relate the two executions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanGroundDenseCompilation
 

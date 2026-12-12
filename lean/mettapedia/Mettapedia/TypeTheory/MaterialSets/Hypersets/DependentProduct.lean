@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.DependentProduct
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.DependentProduct
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
 
 /-!
 # Dependent products of hypersets
@@ -15,6 +17,8 @@ does not introduce additional choice. The resulting hyperset is independent of
 which presentation was supplied. All constructions remain at the graph-size
 level `u`; this does not assert a universe containing every hyperset.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

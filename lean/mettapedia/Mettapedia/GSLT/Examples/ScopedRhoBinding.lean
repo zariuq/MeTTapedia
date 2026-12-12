@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Examples.RestAwareTyping
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+module
+
+public import Mettapedia.GSLT.Examples.RestAwareTyping
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+meta import Mettapedia.OSLF.MeTTaIL.RuleBinding
+meta import Mettapedia.GSLT.Examples.RestAwareTyping
 
 /-!
 # The corrected rho schemas with explicit binding contexts
@@ -8,6 +12,8 @@ This presentation retains rho's constructors, equation, rewrite patterns,
 and premises. It supplies the missing variable declarations and records the
 input body's dependency on the received name at its two occurrences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.ScopedRhoBinding
 

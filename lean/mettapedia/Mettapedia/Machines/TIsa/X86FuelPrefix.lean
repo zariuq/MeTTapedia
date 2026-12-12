@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86FrameIncrement
-import Mettapedia.Machines.TIsa.X86EscapeFetch
-import Mettapedia.Machines.TIsa.Fuel
+module
+
+public import Mettapedia.Machines.TIsa.X86FrameIncrement
+public import Mettapedia.Machines.TIsa.X86EscapeFetch
+public import Mettapedia.Machines.TIsa.Fuel
 
 /-!
 # Complete fetched execution of the native fuel prefix
@@ -17,6 +19,9 @@ exhaustion. Determinism reflects every successful run of that length into
 the same result contract. Native image placement, the exhaustion handler,
 source admission, ABI and complete emitter composition remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -623,14 +628,14 @@ theorem any_run_refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
 
-private def cells (budget used : Word) : List (Nat × BitVec 8) :=
+def cells (budget used : Word) : List (Nat × BitVec 8) :=
   (List.range 40).map (fun index => (4096 + index, BitVec.ofNat 8 (((expected (0x1e0#32))[index]?).getD 0))) ++
   (List.range 8).map (fun index => (8352 + index, budget.extractLsb' (8 * index) 8)) ++
   (List.range 8).map (fun index => (8360 + index, used.extractLsb' (8 * index) 8)) ++ [(8368, 42#8)]
@@ -642,7 +647,7 @@ private theorem cells_distinct (budget used : Word) :
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private def mapped (budget used : Word) : State :=
+def mapped (budget used : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

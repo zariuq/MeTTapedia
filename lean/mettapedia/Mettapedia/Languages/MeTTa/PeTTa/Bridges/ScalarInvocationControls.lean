@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarInvocation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarInvocation
 
 /-! Tuple-pattern callback extraction uses actual source clause selection.
 Irrelevant clauses can remain; overlapping answer-producing clauses decline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

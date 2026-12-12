@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DependentProductRestrictionAction
+module
+
+public import Mettapedia.TypeTheory.DependentProductRestrictionAction
 
 /-!
 # Evaluation and abstraction under change of theory
@@ -8,6 +10,8 @@ the actual evaluation map. Consequently restriction commutes with lambda
 abstraction. These laws concern the chosen native right adjoint, including
 its maps of evidence; they do not assume an invertible product comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

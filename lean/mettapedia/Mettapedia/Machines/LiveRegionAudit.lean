@@ -1,8 +1,12 @@
-import Mettapedia.Machines.LiveRegionControls
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.LiveRegionControls
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Owner-module inventory for live admission, interference and the actual
 word instance. Compiler runtime counterparts receive no proof credit. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.Cursor.LiveAdmission.PartialWorker.advance_exact
 #print axioms Mettapedia.Machines.Cursor.LiveAdmission.Planner.replay_exact

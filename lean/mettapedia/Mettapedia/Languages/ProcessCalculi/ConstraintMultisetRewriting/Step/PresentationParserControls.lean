@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationParser
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationParser
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
 
 /-! # Ambiguity and malformed forests at the authored transform boundary
 
@@ -8,6 +10,9 @@ row identities and CSTs remain distinct in the complete packed forest.
 Removing either row's family fails completeness even though another complete
 parse still replays. Corrupt spans and forged structural origins fail replay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

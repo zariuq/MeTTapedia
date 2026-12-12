@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Control.JudgmentSystems
-import Mettapedia.GSLT.Control.PatternTerms
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesAnswers
-import Mettapedia.Languages.Erlang.PatternProperties
+module
+
+public import Mettapedia.GSLT.Control.JudgmentSystems
+public import Mettapedia.GSLT.Control.PatternTerms
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesAnswers
+public import Mettapedia.Languages.Erlang.PatternProperties
 
 /-!
 # The sequential Erlang machine as judgments: signature, questions and their denotation
@@ -11,6 +13,9 @@ The machine module states the sequential machine of `Machine.lean` as dispatch g
 group of arms. This file holds the sorted signature of the module, the values (every constructor but the questions),
 the question and answer terms, and `answer`, the denotation of every question by the function it states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

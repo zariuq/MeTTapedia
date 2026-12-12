@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputRoot
-import Mettapedia.Languages.MeTTa.MetavariableFrameStoreGrowth
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputRoot
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStoreGrowth
+public import Mettapedia.Machines.RevisionedQueryFacts
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Coordinates and materialization for independent intrinsic type answers
@@ -16,6 +19,8 @@ not verify C atomics, arena ownership, declaration-index revision tracking,
 or the implementation of the first-order matcher. Native calls must also
 exclude authored classifiers and declarations that refine a subject.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

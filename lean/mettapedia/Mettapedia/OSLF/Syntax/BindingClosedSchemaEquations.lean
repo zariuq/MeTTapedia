@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaGeneric
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationCoherent
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaGeneric
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationCoherent
 
 /-!
 # Actual equation-schema extensions of generated binding presentations
@@ -10,6 +12,8 @@ an actual equation declaration. A target interpretation extends exactly when
 the corresponding complete natural families agree. Restriction recovers the
 entire original constructor interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.WholeArtifact
-import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
+module
+
+public import Mettapedia.Algorithms.Compression.WholeArtifact
+public import Mettapedia.Algorithms.WellFoundedServices.DependencyAnalysis
 
 /-!
 # Layered source artifacts over the shared framing and dependency services
@@ -14,6 +16,8 @@ uses the existing catalogue's Kahn service. Its bounded wave loop agrees with
 that service whenever the budget covers the pending items, so bound exhaustion
 cannot be confused with a cycle in an admitted finite library.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

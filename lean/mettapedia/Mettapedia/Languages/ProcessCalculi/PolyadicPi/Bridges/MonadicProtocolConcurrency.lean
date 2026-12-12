@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocol
 
 /-!
 # Multiple calls to a unary tuple receiver
@@ -9,6 +11,9 @@ retain their multiplicity; choosing a different sender order changes only the
 order of the selected blocks. The statements preserve these supplied paths,
 without asserting that all untyped surrounding processes obey the protocol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,7 +42,7 @@ theorem parallelPath_length : ∀ {Γ : Ctx sig} {source target : Proc Γ}
 termination_by _ _ _ path _ => path.length
 decreasing_by simp only [Mettapedia.GSLT.GSLT.RewritePath.length]; omega
 
-private theorem swapEndpoints {Γ : Ctx sig} (p q r : Proc Γ) :
+theorem swapEndpoints {Γ : Ctx sig} (p q r : Proc Γ) :
     StructuralEq (par (par p q) r) (par (par r q) p) :=
   .trans (.parAssoc _ _ _) (.trans (.par (.refl _) (.parComm _ _)) (.parComm _ _))
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Algebra
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Coherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Algebra
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Coherence
 
 /-!
 # The reading of codes over a realizer algebra
@@ -30,6 +32,8 @@ at the argument's value (`appGen_dataValue`, `appData_dataValue`), and the
 realizers of the value of a term of the numbers are those of its shape
 (`Laws.numValReal_dataValue`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

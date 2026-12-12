@@ -1,7 +1,9 @@
-import Mettapedia.Logic.BDD.ProbMeTTaBridge
-import Mettapedia.Logic.BDD.ProbMeTTaLiteralMatching
-import Mettapedia.Logic.BDD.ProbMeTTaPresentation
-import Mettapedia.Logic.BDD.ProbMeTTaADRuntimeCore
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaBridge
+public import Mettapedia.Logic.BDD.ProbMeTTaLiteralMatching
+public import Mettapedia.Logic.BDD.ProbMeTTaPresentation
+public import Mettapedia.Logic.BDD.ProbMeTTaADRuntimeCore
 
 /-!
 # ProbMeTTa End-to-End Theorem Collection
@@ -25,6 +27,8 @@ Negative example:
   It states semantic equivalence between the literal layers we modeled and the
   already-proved BDD/source semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
 
 /-!
 # Speculative lookup transformation for finite MM2 rule presentations
@@ -24,6 +26,9 @@ and that the retained cursor machine has the required terminal observation.
   Program Generation*, Prentice Hall, 1993 (fail-closed binding-time and
   rule-specialization passes).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -186,7 +191,7 @@ theorem replaceAt?_length {position : Nat} {replacement : Atom}
 /-- Replace one exact atom occurrence anywhere inside an opaque surface tree.
 The count is computed from the source tree before inserting the replacement,
 so occurrences inside the replacement cannot affect admission. -/
-private def replaceAtomOccurrences (selected replacement : Atom) :
+def replaceAtomOccurrences (selected replacement : Atom) :
     Atom -> Nat × Atom
   | value@(.expression children) =>
       if value == selected then
@@ -251,7 +256,7 @@ def buildRuntime? (rules : Artifact)
 
 /-- Derive the three transformed executable surfaces before changing the
 finite inventory. -/
-private def deriveRules? (profile : Profile)
+def deriveRules? (profile : Profile)
     (sourceTerminalRule sourceProofRule sourceOpaqueRule : Atom) :
     Option (Atom × Atom × Atom) := do
   let directProofRule <-

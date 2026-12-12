@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.UnificationRenaming
-import Mettapedia.Machines.AnswerCardinality
+module
+
+public import Mettapedia.Logic.LP.UnificationRenaming
+public import Mettapedia.Machines.AnswerCardinality
 
 /-!
 # Joint existential contracts for schematic calls
@@ -13,6 +15,8 @@ SWI's classifier or constraint generator realizes the source typing rules.
 Logical observations and private scheme variables have separate coordinates;
 a residual answer retains the full joint problem for later observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

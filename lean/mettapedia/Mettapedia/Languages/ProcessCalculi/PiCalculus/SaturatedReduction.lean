@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
 
 /-!
 # Saturated reduction bisimilarity
@@ -9,6 +11,8 @@ reduction of the other, to processes again so related. The contexts are the para
 - Every process is bisimilar to itself (`SaturatedReductionBisimilar.refl`), and the relation is symmetric
   (`SaturatedReductionBisimilar.symm`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

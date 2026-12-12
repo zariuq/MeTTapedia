@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
-import Mettapedia.GSLT.Meredith.InteractiveGSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Erasure
+public import Mettapedia.GSLT.Meredith.InteractiveGSLT
 
 /-!
 # Cost erasure into the pure rho continued carrier
@@ -10,6 +12,8 @@ explicit signature-name encoding has been shown to stay pure.  Canonical
 representatives are then computed by the same rho canonicalizer used by the
 continued presentation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

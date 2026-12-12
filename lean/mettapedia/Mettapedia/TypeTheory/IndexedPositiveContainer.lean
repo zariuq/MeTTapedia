@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PositiveInductiveBlock
-import Mettapedia.TypeTheory.IndexedContainerInduction
-import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
+module
+
+public import Mettapedia.TypeTheory.PositiveInductiveBlock
+public import Mettapedia.TypeTheory.IndexedContainerInduction
+public import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
 
 /-!
 # Indexed registered containers for positive nested fields
@@ -16,6 +18,8 @@ index.  The List instance embeds the established unindexed case; the Vector
 control proves that lengths two and three expose inequivalent recursive
 position fibres.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

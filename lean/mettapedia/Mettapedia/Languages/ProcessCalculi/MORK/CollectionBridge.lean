@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
 
 /-!
 # Collection-shaped MORK zipper contexts
@@ -9,12 +11,13 @@ collection shape, its translation is an exact MORK lens update.  Reduction
 authority remains in the language's authored contextual rules.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
-
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 
 /-- Replacing the hole of a collection-shaped context is represented exactly
 by a MORK zipper lens.  This theorem grants no reduction authority. -/

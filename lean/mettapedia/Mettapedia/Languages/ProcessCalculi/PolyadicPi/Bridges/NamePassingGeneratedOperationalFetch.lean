@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedCommunicationReadout
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationValues
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxAbstractionComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedCommunicationReadout
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationValues
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxAbstractionComparison
 
 /-!
 # Fetch evidence inside the independently generated operational guest
@@ -10,6 +12,9 @@ Currying its evidence in the return name earns both whole source and target
 function equations. All inputs are categorical arrows, rather than selected
 syntactically represented receiver bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionComponentwise
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionComponentwise
 
 /-!
 # Regression Tests for Componentwise Seed-Blend Obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

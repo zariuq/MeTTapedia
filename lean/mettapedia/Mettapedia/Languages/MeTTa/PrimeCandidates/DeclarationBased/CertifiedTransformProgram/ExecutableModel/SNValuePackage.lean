@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevelControls
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevelControls
+import all Init.Prelude
 
 /-!
 # The object package at every level is sound for the transport value model
@@ -41,6 +44,9 @@ consistency model gives its consistency (`objectRulesAt_consistent`).
   carrier in the lowest universe, does not type the transport client at the
   numbers (`numTransportJ_untypable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

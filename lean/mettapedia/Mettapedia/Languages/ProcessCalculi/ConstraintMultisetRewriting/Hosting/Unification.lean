@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Hosting
 
 /-!
 # Where the unification is done
@@ -20,6 +22,8 @@ The step's own matching does the work:
   program's equations alone; the term being run contributes rows, never rules.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -35,21 +39,21 @@ variable {κ : Keys S} {Ty : Type}
 /-- The translation depends only on the program's equations. -/
 theorem translate_equations {P P' : SourceLanguage.Program κ Γ star Ty} (same : P.equations = P'.equations) :
     translate N P = translate N P' := by
-  simp only [translate, same]
+  simp only [translate, schemas, same]
 
 variable {P : SourceLanguage.Program κ Γ star Ty}
 
 /-- **The information of an equation's firing**: the knowledge and one take equation. -/
 theorem schema_information {s : HostState S} {a : ℕ} {e : SourceLanguage.Equation κ Γ star Ty}
-    (member : e ∈ P.equations) :
-    (canonicalAt s (schema N e) (schema_mem N P member) a).information (Interface.Frames.contextual S) s =
+    (site : (translate N P).Occurrences (schema N e)) :
+    (canonicalAt s (schema N e) site a).information (Interface.Frames.contextual S) s =
       (Interface.Frames.contextual S).applyStore
-          ((RuleSyntax.Contextual.declarations S).weaken (canonicalAt s (schema N e) (schema_mem N P member) a).ext)
+          ((RuleSyntax.Contextual.declarations S).weaken (canonicalAt s (schema N e) site a).ext)
           s.knowledge ++
-        [(instantiateObservation (canonicalAt s (schema N e) (schema_mem N P member) a).opening
+        [(instantiateObservation (canonicalAt s (schema N e) site a).opening
             (observe (altN N (evalN N (applyN N (instantiate asUnknowns e.lhs))) schemaStack)),
           RuleSyntax.Firing.row (Interface.Frames.contextual S) s
-            (canonicalAt s (schema N e) (schema_mem N P member) a) a)] ++ [] ++ [] :=
+            (canonicalAt s (schema N e) site a) a)] ++ [] ++ [] :=
   simple_information (canonical_simple rfl rfl rfl)
 
 /-- **The step's matching is the source's unification.** The canonical firing of an equation's schema
@@ -58,13 +62,13 @@ unifies with the call in the alternative's store. -/
 theorem schema_admitted_iff {n : ℕ} {K : List (Constraint κ Γ star)} {t : Data κ Γ star}
     {fs : List (SourceLanguage.Frame κ Γ star Ty)} {ps : List (Data κ Γ star × Comp κ Γ star Ty)}
     {s : HostState S} {a : ℕ} (rep : Represents N P n ⟨K, .eval (.apply t), fs, ps⟩ s a)
-    {e : SourceLanguage.Equation κ Γ star Ty} (member : e ∈ P.equations) :
-    (canonicalAt s (schema N e) (schema_mem N P member) a).Admits (Interface.Frames.contextual S) s ↔
+    {e : SourceLanguage.Equation κ Γ star Ty} (site : (translate N P).Occurrences (schema N e)) :
+    (canonicalAt s (schema N e) site a).Admits (Interface.Frames.contextual S) s ↔
       Solvable (K ++ [(instantiate (copyAt κ n) e.lhs, t)]) := by
-  have simple := canonical_simple (s := s) (member := schema_mem N P member) (a := a)
+  have simple := canonical_simple (s := s) (site := site) (a := a)
     (pat := observe (altN N (evalN N (applyN N (instantiate asUnknowns e.lhs))) schemaStack))
     (out := observe (altN N (evalN N (encComp N (instantiate asUnknowns) e.rhs)) schemaStack)) rfl rfl rfl
-  have shapes := canonical_shapes (s := s) (member := schema_mem N P member) (a := a)
+  have shapes := canonical_shapes (s := s) (site := site) (a := a)
     (pat := observe (altN N (evalN N (applyN N (instantiate asUnknowns e.lhs))) schemaStack))
     (out := observe (altN N (evalN N (encComp N (instantiate asUnknowns) e.rhs)) schemaStack)) rfl rfl rfl rfl
   have aPresent : a ∈ s.present := by rw [rep.present]; exact Finset.mem_insert_self _ _

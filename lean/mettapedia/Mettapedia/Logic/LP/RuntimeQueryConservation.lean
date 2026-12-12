@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeQuery
+module
+
+public import Mettapedia.Logic.LP.RuntimeQuery
 
 /-!
 # Conservation across `RuntimeQuery.stepCore` realizations
@@ -11,6 +13,9 @@ materialization commute with those representation maps.
 The theorem is deliberately about the executable `stepCore` itself.  It does
 not introduce a second transition relation or restate resolution semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RuntimeQuery
 

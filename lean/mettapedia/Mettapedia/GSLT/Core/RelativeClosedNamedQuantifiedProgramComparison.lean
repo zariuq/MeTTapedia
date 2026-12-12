@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNativeAdmission
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramUniversality
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNativeAdmission
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageProgramUniversality
 
 /-!
 # The earned comparison retains the program and proposition
@@ -10,6 +12,9 @@ constructed local interpretation therefore receives a complete compatible
 program-map isomorphism, retaining its proposition reading and the derived
 event comparison. Primitive admission is earned rather than supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

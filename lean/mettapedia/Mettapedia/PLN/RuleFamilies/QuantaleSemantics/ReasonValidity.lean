@@ -1,7 +1,9 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Tetralemma
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
-import Mettapedia.Logic.NonPerception
-import Mettapedia.GSLT.Causality.StructuralModels
+module
+
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Tetralemma
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.DoubleNegationCorners
+public import Mettapedia.Logic.NonPerception
+public import Mettapedia.GSLT.Causality.StructuralModels
 
 /-!
 # Valid reasons: the three marks, the wheel and the three kinds
@@ -54,6 +56,8 @@ translated in Stcherbatsky, vol. 2 (1930), pp. 60ff. ("Negation, identity and
 causation"); Y. Kajiyama, *An Introduction to Buddhist Philosophy* (1966), on
 Mokṣākaragupta's *Tarkabhāṣā*.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

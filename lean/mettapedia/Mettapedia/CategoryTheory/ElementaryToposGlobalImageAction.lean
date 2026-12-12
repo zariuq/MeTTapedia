@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ElementaryToposImagePseudofunctor
-import Mettapedia.CategoryTheory.ElementaryToposImageMate
-import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseAction
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImagePseudofunctor
+public import Mettapedia.CategoryTheory.ElementaryToposImageMate
+public import Mettapedia.CategoryTheory.ElementaryToposObjectUniverseAction
 
 /-!
 # Global elementary-topos action on image-comprehension adjunctions
@@ -11,6 +13,8 @@ with the complete native adjunction action. The actual canonical left
 mates are invertible by image preservation; no preservation of dependent
 products or classifiers is imposed on geometric maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

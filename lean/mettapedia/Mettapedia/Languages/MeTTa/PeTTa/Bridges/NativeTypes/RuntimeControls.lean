@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryExecution
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsProviders
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryExecution
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ControlsProviders
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
 
 /-!
 # Target-executed native receipt controls
@@ -12,6 +14,9 @@ returned packets are parsed with the existing PeTTa reader and rechecked by
 the existing native response-family checker. The packet comparison includes
 the environment, goal, retained scheduler state and every receipt field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,12 +111,12 @@ def fixtures : IO (List Fixture) := do
     ⟨"ambient-under-binder", lambda, ["Term"], ambientBinder, 2000, .proved, none, none, true, []⟩,
     ⟨"ambient-false-target", lambda, ["Term"], falseTarget ambientBinder, 2000, .refuted, none, none, true, []⟩]
 
-private def render (atom : Atom) : IO String :=
+def render (atom : Atom) : IO String :=
   match ReadAfterRender.render? atom with
   | some text => pure text
   | none => throw (IO.userError "Native fixture atom has no exact source rendering")
 
-private def control (label : String) (position : Nat) (code expected : Atom) : IO String := do
+def control (label : String) (position : Nat) (code expected : Atom) : IO String := do
   let source ← render code
   let wanted ← render expected
   let key := reprStr (label ++ ":" ++ toString position)

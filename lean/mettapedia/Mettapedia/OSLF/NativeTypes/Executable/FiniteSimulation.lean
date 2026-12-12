@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Executable.Finite
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalSimulation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.Finite
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalSimulation
 
 /-!
 # Native queries through a finite simulation
@@ -14,6 +16,9 @@ fragments for the source, each in one direction:
 
 With lifting, `checkSource` decides every positive formula both ways.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

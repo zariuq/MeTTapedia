@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILCheckedNativeSearch
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCurrentSelection
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeRelationalSearchSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILCheckedNativeSearch
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyCurrentSelection
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeRelationalSearchSelection
 
 /-!
 # Current native-policy selection for checked intrinsic hypotheses
@@ -25,6 +27,9 @@ SemanticService, and it does not infer functional representability from finite e
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeCheckedHypothesisPolicyNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeCheckedHypothesisPolicyNIKSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeCheckedHypothesisPolicySelection`.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

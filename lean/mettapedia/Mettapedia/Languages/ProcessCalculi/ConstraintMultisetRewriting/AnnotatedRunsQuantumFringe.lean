@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumAttention
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeRulesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumAttention
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeRulesControls
 
 /-!
 # With identities kept, the dark fringe of the amplitude controls is a recorded pair
@@ -25,6 +27,9 @@ after a complete gather fires (`honest_commit_refuses_recorded`). The quiet pair
 one state, is certified: its status gather is the complete gather, the commit fires, and it
 certifies a readout of `0` (`quiet_commit_fires`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,7 +115,7 @@ theorem superposed_attention_uncertified :
       .incomplete {1, -1} := by
   classical
   unfold Attention.attentionCollection
-  rw [if_neg fun both => superposed_not_one_end both.2, superposed_cancel.1]
+  rw [ite_eq_right fun both => superposed_not_one_end both.2, superposed_cancel.1]
 
 /-- **The honest commit refuses the recorded pair.** The certified guard of the amplitude controls
 fires after the superposed alternatives are gathered as a complete collection. Gathered as their

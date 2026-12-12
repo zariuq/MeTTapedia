@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointWords
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportWitnesses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointWords
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportWitnesses
 
 /-! # Check a proposed schedule against the original completed receipts
 Check the live prefix oracle on the supplied exchanges. Align the new
 export scopes in the resulting event order. Scope provenance is checked
 in *both* orders against the original request indexed by issued ticket.
 No lookup or comparison of arbitrary assignment functions is needed. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations
 open Mettapedia.OSLF.Binding

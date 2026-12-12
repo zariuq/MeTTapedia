@@ -8,11 +8,17 @@ Trusted boundary: none
 Main exports: RuntimeTermsAgreesWith,
   FindallFrameVariantPayloadAgrees.successorSemanticHead
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallVariantExitPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologTaskContinuationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallVariantExitPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAlphaFreshFrontierBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeTaskActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologTaskContinuationBridge
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallBagAlphaBridge
 
@@ -1104,27 +1110,27 @@ theorem SeparatedCollectionCopyFrontier.paySharedCompatible
   exact CallerBagAlphaCompatible.ofProjectionDisjoint
     tight.runtimeAlpha referenceDisjoint executableDisjoint
 
-private def separationWitnessTemplate : Term :=
+def separationWitnessTemplate : Term :=
   .variable (.source "x")
 
-private def separationWitnessEntryBindings : Substitution :=
+def separationWitnessEntryBindings : Substitution :=
   [(.source "z", .variable (.generated 0))]
 
-private def separationWitnessRaw : Atom :=
+def separationWitnessRaw : Atom :=
   .var "x"
 
-private def separationWitnessInitialSession : Session :=
+def separationWitnessInitialSession : Session :=
   { resolver := { nextFresh := 1 } }
 
-private def separationWitnessFirst : CollectedTemplate :=
+def separationWitnessFirst : CollectedTemplate :=
   collectTemplate separationWitnessInitialSession separationWitnessTemplate
     separationWitnessEntryBindings
 
-private def separationWitnessSecond : CollectedTemplate :=
+def separationWitnessSecond : CollectedTemplate :=
   collectTemplate separationWitnessFirst.session separationWitnessTemplate
     separationWitnessEntryBindings
 
-private def separationWitnessCallerAlpha : List (LogicVar × String) :=
+def separationWitnessCallerAlpha : List (LogicVar × String) :=
   [(.generated 0, "x" ++ resolutionCompactSuffix 0)]
 
 /-- Positive anti-vacuity witness for chronological bag separation.  Two

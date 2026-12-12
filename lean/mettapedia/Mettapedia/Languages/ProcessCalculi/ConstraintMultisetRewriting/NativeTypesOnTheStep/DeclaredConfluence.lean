@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+import all Init.Prelude
 
 /-!
 # Declared computation: orthogonal rules are confluent with β, overlapping ones are not
@@ -28,6 +31,9 @@ presentation as a constructor system (`bad_no_constructorPresentation`). Root de
 declaration time, refuses it as well (`VectorAppend.bad_not_rootDeterministic`); for constructor-pattern
 declarations it is the decidable root part of determinedness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

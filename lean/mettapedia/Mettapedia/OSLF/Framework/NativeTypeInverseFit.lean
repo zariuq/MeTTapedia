@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompiler
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompiler
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationValidation
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
 
 /-!
 # The honest fit category for inverse native-type synthesis
@@ -28,6 +30,9 @@ obstruction proves that no observation which factors through the
 profile-forgetting signature can reconstruct the complete star/box-sensitive
 output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -65,7 +70,7 @@ theorem Hom.ext {source target : FitCandidate blue}
   cases arrowEquality
   rfl
 
-private theorem structural_id_comp
+theorem structural_id_comp
     {source target : ValidatedCalculusLanguageDef}
     (morphism : CalculusStructuralMorphism source target) :
     CalculusStructuralMorphism.comp
@@ -73,7 +78,7 @@ private theorem structural_id_comp
   apply CalculusStructuralMorphism.ext
   exact CalculusLanguageSymbols.id_comp morphism.symbols
 
-private theorem structural_comp_id
+theorem structural_comp_id
     {source target : ValidatedCalculusLanguageDef}
     (morphism : CalculusStructuralMorphism source target) :
     CalculusStructuralMorphism.comp morphism

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalCells
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalCells
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
 
 /-!
 # The independent case: R103's shuffle identity from the cell identity
@@ -18,6 +20,8 @@ other.
 * So the cell identity (`CausalCells.CellSystem.History.race_identity`) gives back R103's race
   identity, with the same statement (`sum_shuffles_of_race_identity`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -89,7 +93,7 @@ theorem moveIndex_spec {s : S} {α : List (S × ℝ)} (run : IsRun step s α) {k
     obtain ⟨j, below, same⟩ := List.getElem_of_mem (mem_step_of_isRun run k h)
     exact ⟨j, below, h, same⟩
   unfold moveIndex
-  rw [dif_pos found]
+  rw [dite_eq_left found]
   obtain ⟨below, _, same⟩ := Classical.choose_spec found
   exact ⟨below, same⟩
 
@@ -286,7 +290,9 @@ theorem cellTotal_inr (k : ℕ) :
 theorem enabled_cfg (k k' : ℕ) :
     (system stepA stepB a b α β).enabled (cfg stepA stepB a b α β k k') =
       (if k < α.length then {.inl k} else ∅) ∪ (if k' < β.length then {.inr k'} else ∅) := by
-  show (if leftCount _ < α.length then _ else _) ∪ (if rightCount _ < β.length then _ else _) = _
+  let x := cfg stepA stepB a b α β k k'
+  change (if leftCount x < α.length then ({.inl (leftCount x)} : Finset Cell) else ∅) ∪
+    (if rightCount x < β.length then ({.inr (rightCount x)} : Finset Cell) else ∅) = _
   rw [leftCount_cfg, rightCount_cfg]
 
 theorem mem_enabled {x : Finset Event} {c : Cell} :
@@ -307,7 +313,7 @@ theorem evA_candidate {k k' : ℕ} (h : k < α.length) :
     evA stepA a α k ∈ (system stepA stepB a b α β).candidates (cfg stepA stepB a b α β k k') := by
   rw [CellSystem.mem_candidates]
   refine ⟨?_, ?_⟩
-  · rw [enabled_cfg, if_pos h]
+  · rw [enabled_cfg, ite_eq_left h]
     exact Finset.mem_union_left _ (Finset.mem_singleton_self _)
   · show evA stepA a α k ∈ (Finset.range (stepA (stateAt a α k)).length).image fun j => _
     exact Finset.mem_image.mpr ⟨_, Finset.mem_range.mpr (moveIndex_lt runA h), rfl⟩
@@ -317,7 +323,7 @@ theorem evB_candidate {k k' : ℕ} (h : k' < β.length) :
     evB stepB b β k' ∈ (system stepA stepB a b α β).candidates (cfg stepA stepB a b α β k k') := by
   rw [CellSystem.mem_candidates]
   refine ⟨?_, ?_⟩
-  · rw [enabled_cfg, if_pos h]
+  · rw [enabled_cfg, ite_eq_left h]
     exact Finset.mem_union_right _ (Finset.mem_singleton_self _)
   · show evB stepB b β k' ∈ (Finset.range (stepB (stateAt b β k')).length).image fun j => _
     exact Finset.mem_image.mpr ⟨_, Finset.mem_range.mpr (moveIndex_lt runB h), rfl⟩
@@ -338,13 +344,13 @@ theorem total_cfg {k k' : ℕ} (hk : k ≤ α.length) (hk' : k' ≤ β.length) :
     rw [stateAt_length]
     exact CausalHistories.total_eq_zero_of_normal deadB
   by_cases lt : k < α.length <;> by_cases lt' : k' < β.length
-  · rw [if_pos lt, if_pos lt', Finset.sum_union (by simp), Finset.sum_singleton,
+  · rw [ite_eq_left lt, ite_eq_left lt', Finset.sum_union (by simp), Finset.sum_singleton,
       Finset.sum_singleton, cellTotal_inl, cellTotal_inr]
-  · rw [if_pos lt, if_neg lt', Finset.union_empty, Finset.sum_singleton, cellTotal_inl,
+  · rw [ite_eq_left lt, ite_eq_right lt', Finset.union_empty, Finset.sum_singleton, cellTotal_inl,
       zeroB (by omega), add_zero]
-  · rw [if_neg lt, if_pos lt', Finset.empty_union, Finset.sum_singleton, cellTotal_inr,
+  · rw [ite_eq_right lt, ite_eq_left lt', Finset.empty_union, Finset.sum_singleton, cellTotal_inr,
       zeroA (by omega), zero_add]
-  · rw [if_neg lt, if_neg lt', Finset.union_empty, Finset.sum_empty, zeroA (by omega),
+  · rw [ite_eq_right lt, ite_eq_right lt', Finset.union_empty, Finset.sum_empty, zeroA (by omega),
       zeroB (by omega), add_zero]
 
 include runA runB in
@@ -365,51 +371,51 @@ theorem onHistory_cfg {k k' : ℕ} (hk : k ≤ α.length) (hk' : k' ≤ β.lengt
     · have same : j = k ∧ k < α.length := by
         rcases Finset.mem_union.mp cell with inl | inr
         · by_cases lt : k < α.length
-          · rw [if_pos lt, Finset.mem_singleton] at inl
+          · rw [ite_eq_left lt, Finset.mem_singleton] at inl
             exact ⟨Sum.inl.inj inl, lt⟩
-          · rw [if_neg lt] at inl
+          · rw [ite_eq_right lt] at inl
             simp at inl
         · by_cases lt : k' < β.length
-          · rw [if_pos lt, Finset.mem_singleton] at inr
+          · rw [ite_eq_left lt, Finset.mem_singleton] at inr
             exact absurd inr (by simp [system, evA, eventCell])
-          · rw [if_neg lt] at inr
+          · rw [ite_eq_right lt] at inr
             simp at inr
       obtain ⟨rfl, lt⟩ := same
       left
-      rw [if_pos lt]
+      rw [ite_eq_left lt]
       exact Finset.mem_singleton_self _
     · have same : j = k' ∧ k' < β.length := by
         rcases Finset.mem_union.mp cell with inl | inr
         · by_cases lt : k < α.length
-          · rw [if_pos lt, Finset.mem_singleton] at inl
+          · rw [ite_eq_left lt, Finset.mem_singleton] at inl
             exact absurd inl (by simp [system, evB, eventCell])
-          · rw [if_neg lt] at inl
+          · rw [ite_eq_right lt] at inl
             simp at inl
         · by_cases lt : k' < β.length
-          · rw [if_pos lt, Finset.mem_singleton] at inr
+          · rw [ite_eq_left lt, Finset.mem_singleton] at inr
             exact ⟨Sum.inr.inj inr, lt⟩
-          · rw [if_neg lt] at inr
+          · rw [ite_eq_right lt] at inr
             simp at inr
       obtain ⟨rfl, lt⟩ := same
       right
-      rw [if_pos lt]
+      rw [ite_eq_left lt]
       exact Finset.mem_singleton_self _
   · rintro (inl | inr)
     · by_cases lt : k < α.length
-      · rw [if_pos lt, Finset.mem_singleton] at inl
+      · rw [ite_eq_left lt, Finset.mem_singleton] at inl
         subst inl
         refine ⟨⟨(mem_cfg_evA stepA stepB a b α β).mpr lt,
           fun h => absurd ((mem_cfg_evA stepA stepB a b α β).mp h) (lt_irrefl k)⟩, ?_⟩
         exact evA_candidate runA lt
-      · rw [if_neg lt] at inl
+      · rw [ite_eq_right lt] at inl
         simp at inl
     · by_cases lt : k' < β.length
-      · rw [if_pos lt, Finset.mem_singleton] at inr
+      · rw [ite_eq_left lt, Finset.mem_singleton] at inr
         subst inr
         refine ⟨⟨(mem_cfg_evB stepA stepB a b α β).mpr lt,
           fun h => absurd ((mem_cfg_evB stepA stepB a b α β).mp h) (lt_irrefl k')⟩, ?_⟩
         exact evB_candidate runB lt
-      · rw [if_neg lt] at inr
+      · rw [ite_eq_right lt] at inr
         simp at inr
 
 include runA runB in
@@ -476,7 +482,7 @@ theorem lins_sum_cfg : ∀ (N k k' : ℕ), k ≤ α.length → k' ≤ β.length 
           candWeight_moveIndex runA lt
         have wB : (system stepA stepB a b α β).weight (evB stepB b β k') = (β[k']).2 :=
           candWeight_moveIndex runB lt'
-        rw [if_pos lt, if_pos lt', Finset.sum_union (by simp [evA_ne_evB]), Finset.sum_singleton,
+        rw [ite_eq_left lt, ite_eq_left lt', Finset.sum_union (by simp [evA_ne_evB]), Finset.sum_singleton,
           Finset.sum_singleton, insert_evA, insert_evB, ihA, ihB, wA, wB,
           stateAt_succ (s := a) k lt, stateAt_succ (s := b) k' lt',
           List.drop_eq_getElem_cons lt, List.drop_eq_getElem_cons lt']
@@ -487,7 +493,7 @@ theorem lins_sum_cfg : ∀ (N k k' : ℕ), k ≤ α.length → k' ≤ β.length 
         have ihA := lins_sum_cfg N (k + 1) k' lt hk' (by omega)
         have wA : (system stepA stepB a b α β).weight (evA stepA a α k) = (α[k]).2 :=
           candWeight_moveIndex runA lt
-        rw [if_pos lt, if_neg lt', Finset.union_empty, Finset.sum_singleton, insert_evA, ihA, wA,
+        rw [ite_eq_left lt, ite_eq_right lt', Finset.union_empty, Finset.sum_singleton, insert_evA, ihA, wA,
           stateAt_succ (s := a) k lt, List.drop_eq_getElem_cons lt, ek', List.drop_length,
           CausalHistories.shuffles_nil_right, CausalHistories.shuffles_nil_right]
         simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
@@ -496,7 +502,7 @@ theorem lins_sum_cfg : ∀ (N k k' : ℕ), k ≤ α.length → k' ≤ β.length 
         have ihB := lins_sum_cfg N k (k' + 1) hk lt' (by omega)
         have wB : (system stepA stepB a b α β).weight (evB stepB b β k') = (β[k']).2 :=
           candWeight_moveIndex runB lt'
-        rw [if_neg lt, if_pos lt', Finset.empty_union, Finset.sum_singleton, insert_evB, ihB, wB,
+        rw [ite_eq_right lt, ite_eq_left lt', Finset.empty_union, Finset.sum_singleton, insert_evB, ihB, wB,
           stateAt_succ (s := b) k' lt', List.drop_eq_getElem_cons lt', ek, List.drop_length]
         simp only [shuffles, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
         rfl
@@ -517,7 +523,7 @@ theorem history_isHistory (positiveA : Positive stepA) (positiveB : Positive ste
       rw [this]
   maximal := by
     show (system stepA stepB a b α β).enabled (cfg stepA stepB a b α β α.length β.length) = ∅
-    rw [enabled_cfg, if_neg (lt_irrefl _), if_neg (lt_irrefl _), Finset.union_empty]
+    rw [enabled_cfg, ite_eq_right (lt_irrefl _), ite_eq_right (lt_irrefl _), Finset.union_empty]
   persistent := by
     intro x _ c e enabled cand _ _ different
     have cellE := (mem_enabled stepA stepB a b α β).mp
@@ -527,7 +533,7 @@ theorem history_isHistory (positiveA : Positive stepA) (positiveB : Positive ste
     · -- a move of the first side fires: the enabled cell of the second side stays
       have rightSame : rightCount (insert (Sum.inl e) x) = rightCount x := by
         unfold rightCount
-        rw [Finset.filter_insert, if_neg (by simp)]
+        rw [Finset.filter_insert, ite_eq_right (by simp)]
       rw [rightSame]
       rcases enabled with ⟨_, rfl⟩ | ⟨lt, rfl⟩
       · exfalso
@@ -538,7 +544,7 @@ theorem history_isHistory (positiveA : Positive stepA) (positiveB : Positive ste
       · exact Or.inr ⟨lt, rfl⟩
     · have leftSame : leftCount (insert (Sum.inr e) x) = leftCount x := by
         unfold leftCount
-        rw [Finset.filter_insert, if_neg (by simp)]
+        rw [Finset.filter_insert, ite_eq_right (by simp)]
       rw [leftSame]
       rcases enabled with ⟨lt, rfl⟩ | ⟨_, rfl⟩
       · exact Or.inl ⟨lt, rfl⟩

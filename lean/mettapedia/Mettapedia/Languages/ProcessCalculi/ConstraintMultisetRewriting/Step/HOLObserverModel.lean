@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverEncoding
-import Mettapedia.Languages.HOLLight.RecordingInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverEncoding
+public import Mettapedia.Languages.HOLLight.RecordingInterpretation
 
 /-! # Loaded HOL recording agrees with the dependent event observer
 
@@ -9,6 +11,9 @@ event carriers. The pullback value parameter is a carrier of endomorphisms
 on raw indexed records, allowing empty valid fibres. Its loaded interpretation
 computes exactly the native observer along every finite admitted path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

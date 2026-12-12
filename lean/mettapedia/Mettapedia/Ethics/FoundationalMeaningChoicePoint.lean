@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.ChoicePointParadigms
-import Mettapedia.GSLT.Causality.HistoryPolicy
+module
+
+public import Mettapedia.Ethics.ChoicePointParadigms
+public import Mettapedia.GSLT.Causality.HistoryPolicy
 
 /-! # Situated purposes and the choices they warrant
 
@@ -14,6 +16,9 @@ guaranteed actions and the histories compatible with a proposed menu form
 an antitone Galois connection. Physical possibility and the agent's beliefs
 about it can be read separately by choosing their respective models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Ethics.FoundationalMeaningChoicePoint

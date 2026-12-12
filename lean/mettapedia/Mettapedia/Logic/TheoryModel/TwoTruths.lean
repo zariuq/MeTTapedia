@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TheoryModel.IdentityCarve
+module
+
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
 
 /-!
 # Two truths: conventions and what holds without them
@@ -42,6 +44,8 @@ and West 60 (2010); Dharmakīrti, *Pramāṇavārttika* III.3 (what is capable o
 efficacy is ultimately real, the rest conventionally real); Th. Stcherbatsky, *Buddhist
 Logic*, vol. 1 (1932), "What is ultimately real", pp. 181ff.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.FiniteModelContexts
-import Mettapedia.OSLF.Framework.FiniteModelContextual
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteSimulation
-import Mettapedia.OSLF.Framework.SpanMapModal
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModelContexts
+public import Mettapedia.OSLF.Framework.FiniteModelContextual
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteSimulation
+public import Mettapedia.OSLF.Framework.SpanMapModal
 
 /-!
 # Certificates as finite Kripke models
@@ -33,6 +35,9 @@ is `refutes` at that formula (`cannotReachAccepted_eq_refutes`).
 Each fragment is decided in one direction only. The preorder is reflexive, so every value has a step,
 while a state may have none: the certificate neither refutes "some step" there nor proves "no step".
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

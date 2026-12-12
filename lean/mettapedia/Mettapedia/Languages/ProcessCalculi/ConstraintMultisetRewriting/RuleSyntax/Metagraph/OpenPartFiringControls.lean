@@ -1,31 +1,36 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortPossibility
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartWaiting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartProfile
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.IncrementalPartAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortPossibility
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartWaiting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartProfile
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.IncrementalPartAdmission
 
 /-! # Two captured ports, one caller variable
 The step consumes a gate and produces a token only after admission. The
 two inputs of the pair are different addresses but are not independent.
 The check in the mixed rule is entailed after its own tell, not before. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenPartFiringControls
 open Mettapedia.Logic.LP PrincipalPart JointPartRequests JointPartAdmission FiringPartRequests
 open OneFrame (frames Terms)
 open FiniteOpeningObservation (FO)
-private abbrev sig : LPSignature := ⟨Nat,Nat,Empty,Empty.elim,Unit,fun _ => 2⟩
-private abbrev T := Term sig
-private def pair (a b : T) : T := .app () (fun i => if i.val = 0 then a else b)
-private def seed : S sig Nat := ⟨PUnit.unit,[],{0,1},
+abbrev sig : LPSignature := ⟨Nat,Nat,Empty,Empty.elim,Unit,fun _ => 2⟩
+abbrev T := Term sig
+def pair (a b : T) : T := .app () (fun i => if i.val = 0 then a else b)
+def seed : S sig Nat := ⟨PUnit.unit,[],{0,1},
   fun i => if i = 0 then .const 8 else pair (.var 0) (.var 0)⟩
-private def left : Port sig Nat := ⟨⟨1,[0],.const 1⟩,1⟩
-private def right (n : Nat) : Port sig Nat := ⟨⟨1,[1],.const n⟩,2⟩
-private def decl (ts qs : List (Port sig Nat)) : Rule (Terms T) :=
+def left : Port sig Nat := ⟨⟨1,[0],.const 1⟩,1⟩
+def right (n : Nat) : Port sig Nat := ⟨⟨1,[1],.const n⟩,2⟩
+def decl (ts qs : List (Port sig Nat)) : Rule (Terms T) :=
   ⟨PUnit.unit,⟨[.const 8],[pair (.var 1) (.var 2)],ts.map Port.tell,qs.map Port.check,[.const 9]⟩,[]⟩
-private def sel (ts qs : List (Port sig Nat)) : F sig Nat ({decl ts qs} : Program (Terms T)) :=
-  ⟨decl ts qs,Set.mem_singleton _,PUnit.unit,Subst.id sig,⟨[0],[1],[2]⟩,[]⟩
-private abbrev X := frames (FO sig)
+def sel (ts qs : List (Port sig Nat)) : F sig Nat ({decl ts qs} : Program (Terms T)) :=
+  ⟨decl ts qs,Program.singletonOccurrence _,PUnit.unit,Subst.id sig,⟨[0],[1],[2]⟩,[]⟩
+abbrev X := frames (FO sig)
 private instance : Nontrivial T := ⟨⟨.const 0,.const 1,by decide +kernel⟩⟩
 
-private def issued (a : Outcome sig Nat) : Bool := match a with | .commit _ => true | _ => false
+def issued (a : Outcome sig Nat) : Bool := match a with | .commit _ => true | _ => false
 private theorem issued_iff (a : Outcome sig Nat) :
     issued a = true ↔ ∃ k, a = .commit k := by cases a <;> simp [issued]
 
@@ -61,8 +66,8 @@ theorem mixed_fires :
   apply (RuleDomains.roots_exact ..).mpr
   exact ⟨sel [left] [right 1],before_after.1,rfl⟩
 
-private def emptyWorld : JointPartRequests.World sig Nat := fun _ => some (.var 0)
-private def q : Request sig Nat := ⟨0,[],.const 1⟩
+def emptyWorld : JointPartRequests.World sig Nat := fun _ => some (.var 0)
+def q : Request sig Nat := ⟨0,[],.const 1⟩
 
 /-- A pure ask still requires the current solution: the very same
 occurrence and path can now have a different answer. -/

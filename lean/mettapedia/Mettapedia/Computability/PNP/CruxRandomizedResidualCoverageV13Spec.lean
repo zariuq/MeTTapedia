@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
 
 /-!
 # PNP randomized-residual V13 subcoverage specification
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFinit
 Named V13 randomized-residual subcoverages.  The proof file assembles these
 from the finite-coin and exact-post-switch theorem-backed anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

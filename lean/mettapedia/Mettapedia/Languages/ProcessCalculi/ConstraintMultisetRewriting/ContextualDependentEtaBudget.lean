@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionBudget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionBudget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
 
 /-!
 # Increasing budgets of the typed eta scanner
@@ -10,6 +12,8 @@ stability from executable conversion. Larger budgets can remove additional
 certified equations; they cannot reintroduce an equation already discharged.
 The residual remains an ordered sublist, including repeated equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

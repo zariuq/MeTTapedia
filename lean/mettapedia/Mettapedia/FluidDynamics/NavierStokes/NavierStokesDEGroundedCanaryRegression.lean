@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesDEGroundedCanary
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesDEGroundedCanary
 
 /-!
 # Regression checks for the DE-grounded Navier-Stokes canary
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesDEGroundedCanary
 These checks keep the concrete zero-solution canary and scaling arithmetic
 visible to the Navier-Stokes regression umbrella.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagSplits
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagSplits
+public import Mathlib.Data.Finset.Card
 
 /-! Positive and negative controls for complete bag decompositions. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

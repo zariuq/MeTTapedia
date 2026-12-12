@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
-import Mettapedia.GSLT.LanguageDef.TemplateScope.DefinitionFaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.DefinitionFaces
 
 /-!
 # Lexical fresh: three faces of a clause with a fresh local
@@ -22,6 +24,8 @@ quantifier alike, inside the parameter's:
 by contrast, is a parameter: lambda lifting passes it as a leading argument
 (`run_lifted_call`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFreshFaces
 

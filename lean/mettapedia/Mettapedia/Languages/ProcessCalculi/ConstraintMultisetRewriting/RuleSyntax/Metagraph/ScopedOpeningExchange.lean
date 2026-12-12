@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningPermission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningPermission
 
 /-! # Exchange can forget two transient formal names, but not their reads
 The two fresh names are used to construct genuine named firings. Disjoint
 destination/capture addresses preserve freshness on the opposite edge.
 No independence of arbitrary guards or writers is assumed. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening
 open Mettapedia.OSLF.Binding

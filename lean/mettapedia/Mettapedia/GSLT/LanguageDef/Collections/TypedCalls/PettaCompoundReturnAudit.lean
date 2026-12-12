@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyEntryPolicy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundScopeControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSourceControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundRunControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnAudit
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyEntryPolicy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundScopeControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSourceControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundRunControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnAudit
 
 /-!
 # Dependency audit for compound source entry, typed frames and result guards
@@ -14,6 +16,9 @@ This includes executable source certificates, actual producer entry, caller
 capture, complete eager-profile mixed-host transport and retained runs up to
 the existing host guard. Native body-mode/lowering authority is not asserted.
 -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -50,7 +55,9 @@ private def roots : List Name :=
   for (name, info) in env.constants.toList do
     if roots.any (·.isPrefixOf name) then
       match info with
-      | .thmInfo _ =>
+      -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+      -- still reports their recorded axioms, so both kinds are audited the same way.
+      | .thmInfo _ | .axiomInfo _ =>
           checked := checked + 1
           let axioms ← liftCoreM (collectAxioms name)
           let bad := axioms.filter (· ∉ allowed)

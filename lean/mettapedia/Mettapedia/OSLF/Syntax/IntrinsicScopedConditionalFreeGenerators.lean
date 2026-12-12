@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
-import Mettapedia.OSLF.Syntax.IndexedRuleFreeTransport
-import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
+public import Mettapedia.OSLF.Syntax.IndexedRuleFreeTransport
+public import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
 
 /-!
 # Authored conditional firing trees with existing event generators
@@ -10,6 +12,8 @@ premise positions and binder-local child judgments. The general free-tree
 transport applies to those exact authored data. Existing event evidence is
 represented by typed leaves and is not confused with a generated firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

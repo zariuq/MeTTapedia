@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.UnionSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.UnionSolver
 
 /-!
 # One solver of the tree's driver for the pieces whose rank counts equations
@@ -17,6 +19,9 @@ The Miller solver's rank (weight, then equations) and the arrow solver's (unknow
 equation count does not dominate, so those two pieces join through the combined run of `UnionSolver`, which reads the
 piece once.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Order.Closure
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mettapedia.GSLT.LanguageDef.MultiSortedClone
+module
+
+public import Mathlib.Order.Closure
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mettapedia.GSLT.LanguageDef.MultiSortedClone
 
 /-!
 # Pi-institutions, closed theories and proof fibres
@@ -10,6 +12,8 @@ Signature translations preserve consequence. Closed theories form a category,
 and proof calculi retain proof fibres independently of their theorem images.
 Thin and tagged constructions exhibit what proof erasure preserves and loses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Consequence
 

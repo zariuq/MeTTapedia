@@ -1,58 +1,60 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RelationalTyping
-import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
-import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Seam
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTLayers
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDeterminism
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDecision
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTComposition
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTPlan
-import Mettapedia.Languages.MeTTa.PeTTa.TypedOperationalGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypedEval
-import Mettapedia.Languages.MeTTa.PeTTa.CallGuardOptimization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardProjection
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardWire
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTyped
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTypedOperational
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileBindingCoverage
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileFormationSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileGuardedContextSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileOccurrenceInstantiation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSemanticComposite
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardResumableControl
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardMatchMachinePass
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHotStructuredCPass
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedRealization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteSourceDerivedStructuredC
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTransitionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTotalRealization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecutePatternMatrixCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteRulePlanCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteFusedDecisionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteMatchMachinePass
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCPass
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedInvocationRealization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardConformanceCorpus
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCExport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RelationalTyping
+public import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+public import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Seam
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTLayers
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDeterminism
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDecision
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTComposition
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTPlan
+public import Mettapedia.Languages.MeTTa.PeTTa.TypedOperationalGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypedEval
+public import Mettapedia.Languages.MeTTa.PeTTa.CallGuardOptimization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardProjection
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardWire
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTyped
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileTypedOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileBindingCoverage
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileFormationSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileGuardedContextSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileOccurrenceInstantiation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSemanticComposite
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardResumableControl
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControlNTT
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredC
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardMatchMachinePass
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHotStructuredCPass
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedRealization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteSourceDerivedStructuredC
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTransitionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCTotalRealization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecutePatternMatrixCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteRulePlanCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteFusedDecisionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteMatchMachinePass
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCPass
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedInvocationRealization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardConformanceCorpus
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCExport
 
 /-!
 # Typing and compiler research profiles
@@ -66,3 +68,5 @@ The wider language catalogue and specification index import this umbrella
 explicitly. Ordinary PeTTa imports no longer list these research profiles as part
 of the runtime-typing interface. Individual research modules remain importable.
 -/
+
+@[expose] public section

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientInventory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientInventory
 
 /-!
 # Atomic purse cells in the actual generated parser image
@@ -9,6 +11,9 @@ configuration, including ambient contacts. Raw normalization preserves this
 inventory. Actual selected-cell counts then equal demanded atom counts; the
 broader raw runtime's multi-atom single cell remains outside this image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

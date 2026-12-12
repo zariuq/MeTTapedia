@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedFamilyControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayMixedIdentityFamilySubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityPaths
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedFamilyControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayMixedIdentityFamilySubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityPaths
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayReflexivityAdmission
 
 /-!
 # A checked non-diagonal family after two computed substitutions
@@ -11,6 +13,9 @@ The family is not neutral, but its endpoint contraction is retained and
 qualified. The two outer arguments have different raw syntax, while their
 values agree by the independently proved checked-contraction square.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ open ZFSetReplayQualifiedTypingControls
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayComputedFamilyControls
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayUniverseModel
 
-private abbrev familyLevel : Tower.Head :=
+abbrev familyLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
 
 def computedLeft : Tower.Tm 1 := .app (.lam (.var 0)) (.var 0)
@@ -68,7 +73,7 @@ theorem naive_reflexivity_rejected :
       (.reflIntro functionType computedLeftCode) = false := by
   decide +kernel
 
-private def sourceContextCode : ContextCode Tower.Head NoConversion 1 :=
+def sourceContextCode : ContextCode Tower.Head NoConversion 1 :=
   .snoc .nil familyLevel functionFormation
 
 private def diagonalFamily : Tower.Tm 1 := .id functionType (.var 0) (.var 0)

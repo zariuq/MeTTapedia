@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeHeaderFormation
-import Mettapedia.OSLF.NativeTypes.Generation.NativeEquality
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeHeaderFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeEquality
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
 
 /-!
 # Executable authored native declaration installation
@@ -11,6 +13,8 @@ The dependent grammar and certificate checker consume the resulting finite
 signature directly. Formation trees are generated, not supplied by a language
 adapter. Operational modalities and their admission are joined separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

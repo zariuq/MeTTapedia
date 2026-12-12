@@ -1,6 +1,47 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
-import Mettapedia.OSLF.NativeTypes.Executable
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+public import Mettapedia.OSLF.NativeTypes.Executable
+public meta import Mettapedia.OSLF.NativeTypes.Executable
+
+import all Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
+import all Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+import all Mettapedia.OSLF.NativeTypes.Executable
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+public meta import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.Runtime.Session
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Session
+@[expose] public section
 
 /-!
 # Native rho quote-drop query controls
@@ -90,3 +131,5 @@ theorem native_possibility_iff_receipt (source : Pattern) :
   exact possibility_iff_receipt source done
 
 end Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoControls
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 
 /-!
 # An authored natural-number counter and eliminator fragment
@@ -13,6 +15,9 @@ initiality or grant dependent typing authority to an arbitrary rule instance.
 The file reader is the existing Lean command reader. Its use here does not
 identify that host parser with the separate packed source-grammar pipeline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

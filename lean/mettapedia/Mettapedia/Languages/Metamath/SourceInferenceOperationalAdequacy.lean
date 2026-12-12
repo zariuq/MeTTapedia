@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Metamath.SourceInferenceExecution
-import Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
-import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
-import Mettapedia.Languages.Metamath.InferenceOperationalAssertionReification
-import Mettapedia.Languages.Metamath.InferenceOperationalProjectionReification
+module
+
+public import Mettapedia.Languages.Metamath.SourceInferenceExecution
+public import Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+public import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
+public import Mettapedia.Languages.Metamath.InferenceOperationalAssertionReification
+public import Mettapedia.Languages.Metamath.InferenceOperationalProjectionReification
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

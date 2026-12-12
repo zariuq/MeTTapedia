@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBounds
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityEnergyObstructions
 
 /-!
 # Pressure-Gauge Utilities for Uniform-Vorticity Continuation
@@ -8,6 +10,8 @@ This module contains pressure-gauge transport lemmas for finite-time
 witnesses, global outputs, concrete regularity clauses, and applications of
 uniform-vorticity continuation clauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

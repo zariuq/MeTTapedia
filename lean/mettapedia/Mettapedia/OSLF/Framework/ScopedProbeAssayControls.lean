@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ScopedProbeAssays
-import Mettapedia.OSLF.Framework.ScopedFundedAssayControls
+module
+
+public import Mettapedia.OSLF.Framework.ScopedProbeAssays
+public import Mettapedia.OSLF.Framework.ScopedFundedAssayControls
 
 /-!
 # Quotient scope probe controls with retained multiplicities
@@ -7,6 +9,8 @@ import Mettapedia.OSLF.Framework.ScopedFundedAssayControls
 These controls declare the existing classifier-query fee as their inspection
 schedule. It does not assert a complete cost for both raw scope predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

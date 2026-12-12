@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-! # The finite list and indexed family actions on object-valued assignments
 
 Both recursive instantiators substitute the same ordinary typed operands at
 a metavariable occurrence, including constructed and repeated arguments.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSchemaTerms
 open Mettapedia.OSLF
@@ -13,7 +17,7 @@ open Mettapedia.OSLF.Binding
 variable {S : Signature} {M : List (MetaArity S)}
 
 abbrev object {Γ : Ctx S} {k : S.Srt} (t : Term S Γ k) : Term (Family S M) Γ k := toFamily (embed t)
-private abbrev objectArgs {as : List (Ctx S × S.Srt)} {Γ : Ctx S} (xs : Args S as Γ) : Args (Family S M) as Γ :=
+abbrev objectArgs {as : List (Ctx S × S.Srt)} {Γ : Ctx S} (xs : Args S as Γ) : Args (Family S M) as Γ :=
   toFamilyArgs (embedArgs xs)
 
 mutual

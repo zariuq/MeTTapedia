@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.PolynomialPlans
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLProofObligationControls
+module
+
+public import Mettapedia.Logic.ProofSearch.PolynomialPlans
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLProofObligationControls
 
 /-!
 # Filling a retained HOL plan and compiling its actual reconstruction
@@ -11,6 +13,9 @@ with its existing typing and denotation theorems. Choosing a different actual
 hypothesis occurrence changes both the retained proof and the compiled term.
 No search policy, rule admission condition, or implementation authority changes.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -30,15 +35,15 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHOLInvariant
 open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 open FormationSensitiveHOLGenericProofInstances.CallGuard
 
-private abbrev Goal := HOLAdapter.Goal Unit Constant
-private abbrev Solution := @HOLAdapter.Solution Unit Constant
+abbrev Goal := HOLAdapter.Goal Unit Constant
+abbrev Solution := @HOLAdapter.Solution Unit Constant
 
 /-- This client uses the existing lawful refinements as its route inventory. -/
-private abbrev methods (goal : Goal) (route : Refinement Solution goal) := route
+abbrev methods (goal : Goal) (route : Refinement Solution goal) := route
 
-private abbrev root := HOLProofObligationControls.goal
-private abbrev leaf := HOLProofObligationControls.leaf
-private abbrev introduction := HOLProofObligationControls.route
+abbrev root := HOLProofObligationControls.goal
+abbrev leaf := HOLProofObligationControls.leaf
+abbrev introduction := HOLProofObligationControls.route
 
 def elimination : Refinement Solution leaf :=
   ProofObligations.HOL.impE HOLProofObligationControls.atom HOLProofObligationControls.atom
@@ -110,8 +115,8 @@ def returned (proof : Solution leaf) : Solution root :=
 theorem reconstruct_filled (proof : Solution leaf) :
     PolynomialPlans.reconstruct methods (filled proof) = returned proof := rfl
 
-private abbrev signature := FormationSensitiveHOLInvariant.signature
-private abbrev operations := Operations.logicalOnly signature proofName proofName_fresh
+abbrev signature := FormationSensitiveHOLInvariant.signature
+abbrev operations := Operations.logicalOnly signature proofName proofName_fresh
 
 def native : Tower.Tm 0 := .lam (.lam (.lam (.lam (.app (.lam (.var 0)) (.var 0)))))
 

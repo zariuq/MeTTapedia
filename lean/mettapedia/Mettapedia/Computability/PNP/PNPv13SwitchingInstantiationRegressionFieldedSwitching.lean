@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationRegressionFieldPrefix
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationRegressionFieldPrefix
 
 /-!
 # Regression checks for the PNP v13 switching instantiation interface
 
 This module contains the fielded switching and product-bound regression checks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationRegression
 

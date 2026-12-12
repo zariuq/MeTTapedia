@@ -1,12 +1,22 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesBody
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesBody
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesBody
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreBody
+import all Mettapedia.Languages.HOLLight.ExactReadbackCache
 /-! # Exact meaning of the loaded frame-law predicate
 
 The real cached tc_frames equation is read against the independent typed
 eleven-clause body. The resulting value theorem requires the cache's actual
 defining equations, not a supplied claim about a constant's printed name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

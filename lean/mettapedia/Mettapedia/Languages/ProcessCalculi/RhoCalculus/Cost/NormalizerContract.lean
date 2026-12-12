@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
 
 /-!
 # Explicit structural-equivalence decision route
@@ -8,6 +10,9 @@ Normalization is separately proved sound for that equivalence.  This module
 names the connection explicitly; it does not replace the independent
 denotation with equality of executable normal forms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

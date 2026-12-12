@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpacePredicateExamples
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpacePredicateExamples
 
 /-!
 # Closed primitive-producer controls for positive predicate formulas
@@ -8,6 +10,9 @@ distinct source types. A second formula exercises disjunction and nested
 quantifiers. Both monotonicity and fixed-point receipts use the empty policy;
 changed conclusions are refused by the same checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

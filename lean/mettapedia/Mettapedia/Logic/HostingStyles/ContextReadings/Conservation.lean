@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
 
 /-!
 # What the linear reading buys: nothing that fills a hole is lost or doubled
@@ -45,6 +47,9 @@ receive keeps the number of occurrences of every atom
 (`consumingReceive_count`), and an observing one adds an occurrence of the
 datum (`observingReceive_count`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

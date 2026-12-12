@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodes
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodes
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

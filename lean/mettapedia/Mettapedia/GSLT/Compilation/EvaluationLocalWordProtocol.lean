@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordInventory
 
 /-! # The control rules of the emitted local strategy evaluator
 
@@ -7,23 +9,26 @@ continuation, beta budget and reversed redex history. Finishing a field
 and publishing a value are free in the guest budget. A beta answer is
 the transfer which consumes a unit and adds the contracted subject.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Protocol
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-private abbrev sym := Atom.symbol
-private abbrev v := Atom.var
-private def str (s : String) : Atom := .grounded (.string s)
-private def form (tag : String) (xs : List Atom) := Atom.expression (.symbol tag :: xs)
-private def rule (key : String) (reads : List Atom) (make : Atom) (apart : Option (Atom × Atom) := none) :=
+abbrev sym := Atom.symbol
+abbrev v := Atom.var
+def str (s : String) : Atom := .grounded (.string s)
+def form (tag : String) (xs : List Atom) := Atom.expression (.symbol tag :: xs)
+def rule (key : String) (reads : List Atom) (make : Atom) (apart : Option (Atom × Atom) := none) :=
   let check := apart.toList.map (fun (x,y) => form "check" [form "/=" [x,y]])
   form "rule" ([sym ("words." ++ key),form "read" reads] ++ check ++ [form "make" [make]])
 
 def betaFact (n : Beta.Names) := form "w-beta" [str n.application,str n.abstraction]
 def tryRule (n : Beta.Names) := Inventory.rootRule n ⟨"mode","first","second","rest","stack","fuel","history"⟩
 
-private def decision (bit polarity : Atom) := form "w-choice" [bit,polarity,v "on",v "off"]
-private def test (x h : Atom) := form "w-test" [x,h,v "polarity",v "on",v "off"]
-private def predicateRules : List Atom :=
+def decision (bit polarity : Atom) := form "w-choice" [bit,polarity,v "on",v "off"]
+def test (x h : Atom) := form "w-test" [x,h,v "polarity",v "on",v "off"]
+def predicateRules : List Atom :=
   let yes := decision (sym "yes") (v "polarity")
   let no := decision (sym "no") (v "polarity")
   let applied := form "ap" [v "head",v "args"]
@@ -37,10 +42,10 @@ private def predicateRules : List Atom :=
         rule (policy ++ (if hit then ".y" else ".n"))
           [decision (sym (if hit then "yes" else "no")) (str policy)] (v (if hit = when_ then "on" else "off"))
 
-private def eval (t stack fuel history : Atom) := form "w-eval" [v "mode",t,stack,fuel,history]
-private def ret (t stack fuel history : Atom) := form "w-ret" [t,stack,fuel,history]
-private def run (t ops stack fuel history : Atom) := form "w-run" [v "mode",t,ops,stack,fuel,history]
-private def contract (t stack fuel history : Atom) := form "w-contract" [v "mode",t,stack,fuel,history]
+def eval (t stack fuel history : Atom) := form "w-eval" [v "mode",t,stack,fuel,history]
+def ret (t stack fuel history : Atom) := form "w-ret" [t,stack,fuel,history]
+def run (t ops stack fuel history : Atom) := form "w-run" [v "mode",t,ops,stack,fuel,history]
+def contract (t stack fuel history : Atom) := form "w-contract" [v "mode",t,stack,fuel,history]
 
 def rules : List Atom :=
   let stack := v "stack"

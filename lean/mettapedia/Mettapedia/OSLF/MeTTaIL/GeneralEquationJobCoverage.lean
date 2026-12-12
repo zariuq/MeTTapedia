@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobReadout
 
 /-!
 # Exact branch coverage of the authored equation cursor
@@ -8,6 +10,9 @@ original trace, assignment and ordered premise history. This is separate
 from the proof that the inner premise evaluator enumerates all semantic
 derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

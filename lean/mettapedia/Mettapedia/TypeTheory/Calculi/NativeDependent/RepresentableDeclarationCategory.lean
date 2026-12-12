@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationArrows
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationArrows
 
 /-!
 # A conservative categorical join for generated native substitutions
@@ -13,6 +15,9 @@ Only the represented context image is used here. Closure of the complete
 dependent context category and its families under added theory equations
 requires separate constructors and comparison laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

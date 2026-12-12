@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternOccurs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternOccurs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-!
 # Occurs controls distinguish rigid containment from erasable arguments
@@ -10,6 +12,8 @@ the argument of `G` is erased. That application is valid ordinary syntax and
 lies outside the variable-spine pattern fragment. A hole occurrence in its
 raw support therefore cannot license a general occurs rejection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

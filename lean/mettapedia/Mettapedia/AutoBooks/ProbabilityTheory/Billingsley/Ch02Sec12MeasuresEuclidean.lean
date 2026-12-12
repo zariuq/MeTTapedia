@@ -3,11 +3,13 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Measure.Regular
+module
+
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Regular
 
 /-!
 # Billingsley Chapter 2, Section 12: Measures in Euclidean Space
@@ -33,6 +35,8 @@ on finite-dimensional real vector spaces; we expose Billingsley-facing names.
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 12][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -141,7 +145,7 @@ theorem measure_Ioc_eq_cdf_sub (μ : Measure ℝ) [IsLocallyFiniteMeasure μ]
   by_cases hb : 0 ≤ b
   · by_cases ha : 0 ≤ a
     · -- case: 0 ≤ a ≤ b
-      simp only [hb, ha, if_true]
+      simp only [hb, ha, ite_true]
       have hdisj : Disjoint (Set.Ioc 0 a) (Set.Ioc a b) :=
         Set.Ioc_disjoint_Ioc_of_le le_rfl
       have hunion : Set.Ioc 0 a ∪ Set.Ioc a b = Set.Ioc 0 b :=
@@ -151,7 +155,7 @@ theorem measure_Ioc_eq_cdf_sub (μ : Measure ℝ) [IsLocallyFiniteMeasure μ]
       rw [hmu, ENNReal.toReal_add (hfin 0 a) (hfin a b)]; ring
     · -- case: a < 0 ≤ b
       push_neg at ha
-      simp only [hb, ha.not_ge, if_true, if_false]
+      simp only [hb, ha.not_ge, ite_true, ite_false]
       have hdisj : Disjoint (Set.Ioc a 0) (Set.Ioc 0 b) :=
         Set.Ioc_disjoint_Ioc_of_le le_rfl
       have hunion : Set.Ioc a 0 ∪ Set.Ioc 0 b = Set.Ioc a b :=
@@ -162,7 +166,7 @@ theorem measure_Ioc_eq_cdf_sub (μ : Measure ℝ) [IsLocallyFiniteMeasure μ]
   · -- case: a ≤ b < 0
     push_neg at hb
     have ha : ¬ 0 ≤ a := fun h => absurd (h.trans hab) hb.not_ge
-    simp only [hb.not_ge, ha, if_false]
+    simp only [hb.not_ge, ha, ite_false]
     have hdisj : Disjoint (Set.Ioc a b) (Set.Ioc b 0) :=
       Set.Ioc_disjoint_Ioc_of_le le_rfl
     have hunion : Set.Ioc a b ∪ Set.Ioc b 0 = Set.Ioc a 0 :=

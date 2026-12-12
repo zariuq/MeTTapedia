@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
-import Mettapedia.GSLT.LanguageDef.ClosedSchemaInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+public import Mettapedia.GSLT.LanguageDef.ClosedSchemaInstantiation
 
 /-!
 # Typed instances of finite-bundle funded interaction
@@ -10,6 +12,9 @@ values refer to ambient variables. This is the schema-level typing theorem;
 matching completeness and agreement with a particular executor are separate
 operational comparisons.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ContinuationDecorationProfile
 

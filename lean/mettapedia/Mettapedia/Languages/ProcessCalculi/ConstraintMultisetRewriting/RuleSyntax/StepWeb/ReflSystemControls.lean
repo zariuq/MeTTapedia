@@ -1,12 +1,35 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemInstances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransportControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStepControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceControls
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Adequacy
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemInstances
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemInstances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransportControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransportControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStepControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStepControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceControls
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedControls
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Adequacy
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Adequacy
+import all Mathlib.Data.List.Nodup
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Complete Controls Inventory (`P6`) and the Runtime-Binder-Packing Boundary (`P7`)
 
@@ -74,6 +97,9 @@ runtime-binder-packing boundary theorems without touching any core module:
   alpha-renamed partner (`Admits`) and refuses an instantiating partner (`¬ Admits` at every opening)
   on `located` at `QN`, whereas `Corrected.Step conventional` meets in the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -215,7 +241,7 @@ private theorem eq_atom_of_closeIn {env : List (List String)} {u : Pattern} {nm 
       rw [MeTTaCalculus.Corrected.closeIn_apply] at h
       simp only [Pattern.apply.injEq] at h
       obtain ⟨rfl, argsEq⟩ := h
-      rw [if_neg neF, List.map_eq_nil_iff] at argsEq
+      rw [ite_eq_right neF, List.map_eq_nil_iff] at argsEq
       subst argsEq; rfl
   | lambda _ _ => simp [closeIn] at h
   | multiLambda _ _ _ => simp [closeIn] at h
@@ -1310,16 +1336,16 @@ open ReflLocatedStep.Ownership (Store Candidate routes open_root_plan start_unre
   startAuthored withAuthored AuthoredReads reachable_authored authored_admits_of_models authored_routed_result)
 open LocatedSubstitution.Authority (Ledger)
 
-private def liveBody : Pattern := par inputAB inputAB
-private def dormantBody : Pattern := par inputY inputAB
-private def ownerRow : Pattern := pReflect demoChan liveBody
-private def siblingRow : Pattern := pReflect demoChan dormantBody
-private def twoReflections : Pattern := par ownerRow siblingRow
+def liveBody : Pattern := par inputAB inputAB
+def dormantBody : Pattern := par inputY inputAB
+def ownerRow : Pattern := pReflect demoChan liveBody
+def siblingRow : Pattern := pReflect demoChan dormantBody
+def twoReflections : Pattern := par ownerRow siblingRow
 
-private abbrev routedStep := ReflLocatedStep.Ownership.step (O := ℕ)
-private abbrev physicalStep := ReflLocatedStep.Ownership.step (O := ℕ) .physical
+abbrev routedStep := ReflLocatedStep.Ownership.step (O := ℕ)
+abbrev physicalStep := ReflLocatedStep.Ownership.step (O := ℕ) .physical
 
-private def rootWrittenRows (rows : List (ℕ × Pattern)) (_ : Store ℕ) (place : Option ℕ) :
+def rootWrittenRows (rows : List (ℕ × Pattern)) (_ : Store ℕ) (place : Option ℕ) :
     List (ℕ × Pattern) :=
   match place with
   | none => rows
@@ -1327,14 +1353,14 @@ private def rootWrittenRows (rows : List (ℕ × Pattern)) (_ : Store ℕ) (plac
 
 /-- The routing annotation of the packed checkpoint: the completed token
 carries the opening key and source row; all other live rows are at root. -/
-private def packedStore (label : ℕ → Pattern) (C : Configuration Pattern ℕ)
+def packedStore (label : ℕ → Pattern) (C : Configuration Pattern ℕ)
     (key token : ℕ) : Store ℕ :=
   Store.plain (embed label C)
     ⟨fun o => if o ∈ C.present then
       if o = token then some (.control ⟨key, 1, none⟩ .done) else some (.cell none)
       else none, insert key C.present⟩
 
-private def packedClose (label : ℕ → Pattern) (C : Configuration Pattern ℕ)
+def packedClose (label : ℕ → Pattern) (C : Configuration Pattern ℕ)
     (key token : ℕ) (opening : PSubst) (owner made : ℕ) : Candidate (packedStore label C key token) :=
   ⟨closeRootAt opening owner token made, .closeRoot, rfl⟩
 

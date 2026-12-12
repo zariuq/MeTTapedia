@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
-import Mathlib.Probability.Kernel.Composition.Prod
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
+public import Mathlib.Probability.Kernel.Composition.Prod
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Reusing a latent parameter
@@ -11,6 +13,8 @@ Both have the same one-step marginals. Their same-event probability difference i
 the variance of the component event probability. Flattening a single outcome
 therefore does not determine the law of repeated observations at a retained parameter.
 -/
+
+@[expose] public section
 
 noncomputable section
 

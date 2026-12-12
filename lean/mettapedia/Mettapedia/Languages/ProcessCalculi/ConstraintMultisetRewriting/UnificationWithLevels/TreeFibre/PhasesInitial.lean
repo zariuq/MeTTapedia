@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.InPlaceAudit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknown
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.InPlaceAudit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknown
 
 /-!
 # Initial solutions beyond telescopes of universe families, in phases
@@ -17,6 +19,9 @@ So **every store decided in phases from bases with epimorphic answers has an ini
 answers: a run driven by the rank whose answer covers its frame by variables at their own types (`Decided.ofRankCover`,
 `ofRankCover_epi`, by `NativeTypesOnTheStep.epi_of_cover`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

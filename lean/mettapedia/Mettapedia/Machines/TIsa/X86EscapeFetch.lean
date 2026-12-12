@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86TwoByteDispatch
+module
+
+public import Mettapedia.Machines.TIsa.X86TwoByteDispatch
 
 /-!
 # Complete fetch of admitted 0F conditional branches
@@ -10,6 +12,9 @@ input facts. Other handlers remain arbitrary function data. The result
 updates only RIP; native image/layout and structured-control composition
 remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -129,12 +134,12 @@ theorem fetched_branch (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
-private def mapped (condition : X86BranchCondition.Condition) (flags : BitVec 32)
+def mapped (condition : X86BranchCondition.Condition) (flags : BitVec 32)
     (displacement : BitVec 32) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false

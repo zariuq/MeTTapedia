@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramProgress
 
 /-! # Termination of an actual episode and a looping foreign extension -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAsks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAsks
 
 /-!
 # Principal prefix answers preserve asks with residual equations
@@ -9,6 +11,8 @@ transported with the rows and checks. The prefix answer need not itself solve
 the additional equations. This does not move a later guard into an earlier
 prefix or move future equations into that prefix's guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

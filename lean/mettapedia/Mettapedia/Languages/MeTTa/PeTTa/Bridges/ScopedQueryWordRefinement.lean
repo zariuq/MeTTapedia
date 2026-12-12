@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
 
 /-!
 # Ordered word refinement of the existing scoped traversal
@@ -9,6 +11,9 @@ state. Reference and suspension remain source outcomes, not empty words or
 successful execution. This is an induction law for `run` and `visit`, not a
 second evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

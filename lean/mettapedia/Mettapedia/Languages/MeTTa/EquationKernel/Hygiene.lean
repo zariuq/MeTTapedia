@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
 
 /-!
 # Hygiene of equation application
@@ -28,6 +30,8 @@ discipline or results multiset; a correspondence with HE evaluation is a
 separate obligation. Renaming apart matters for finding unifiers, not for
 this soundness (`no_unifier_without_renaming`, `unifier_after_renaming`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

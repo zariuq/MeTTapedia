@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRelation
-import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotePatternRel
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotRelation
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotePatternRel
 
 /-!
 # Pattern quotations as related code
@@ -8,6 +10,8 @@ A pattern quotation is code. `CodeRel` compares its binders by one map, with
 empty own lists. That comparison is a `Rel` at kind `code`: a hole is a free
 store name, and a binder of the code is a name inside the body.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

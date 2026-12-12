@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Native observations of the canonical communication comparison
@@ -14,6 +16,9 @@ occurrence-bearing source fragment. They do not identify arbitrary named pi
 equation representatives, quoted observers, or dependent type families. The
 universal-successor theorem is distinct from OSLF's predecessor box.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

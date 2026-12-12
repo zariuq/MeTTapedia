@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.ListAppendLength
-import MettaHyperonFull.Operational.Semantics
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.ListAppendLength
+public import MettaHyperonFull.Operational.Semantics
 
 /-!
 # Verified MeTTa, entry 04 -- match/query over LeaTTa
@@ -8,6 +10,9 @@ This entry verifies the core MeTTa query operation directly against LeaTTa's
 `Space.transform` semantics: a one-fact atomspace queried with a variable pattern
 returns exactly the matched payload.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.MatchQuery
 

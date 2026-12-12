@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionLaws
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionLaws
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
 
 /-! # Checked linking of extracted computations
 
@@ -7,6 +9,8 @@ The guard excludes every call head of the retained program, including data
 constructors and primitive calls. It preserves the real evaluator's outcomes
 at every fuel, rather than only preserving successful observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -9,8 +9,13 @@ Main exports:
   RepresentativeRootCallSuccessorFacts,
   RepresentativeSupportedCallEntryRelates.activate_literal_root
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeActivePayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallReadyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeActivePayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRootCallReadyBridge
 

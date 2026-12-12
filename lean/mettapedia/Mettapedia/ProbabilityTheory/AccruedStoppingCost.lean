@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StoppedObservationGSLT
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.StoppedObservationGSLT
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-! # Costs accrued along runs that never hit
 
@@ -8,6 +10,9 @@ infinite sequence of edges on a miss. These conventions agree on finite
 hitting times. The accrued convention permits finite or infinite total
 cost and includes the edge entering a finite target.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.StoppedObservation
 

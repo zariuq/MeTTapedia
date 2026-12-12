@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ReverseMathematics.Halting
-import Mathlib.Order.KonigLemma
-import Mathlib.Data.Set.Finite.List
+module
+
+public import Mettapedia.Logic.ReverseMathematics.Halting
+public import Mathlib.Order.KonigLemma
+public import Mathlib.Data.Set.Finite.List
 
 /-!
 # Weak König's lemma, the Kleene tree, and diagonally noncomputable functions
@@ -35,6 +37,8 @@ infinite, `hasAllLevels_iff_infinite`).
   `Δ⁰₂` definition of `e ↦ φ_e(e) + 1`. `not_hasDNR_recursiveSets`: the
   recursive sets have none.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,7 +135,8 @@ theorem exists_path {T : Set (List Bool)} (hT : IsTree T) (levels : HasAllLevels
   classical
   let α : ℕ → Type := fun i => {s : List Bool // s ∈ T ∧ s.length = i}
   have fin : ∀ i, Finite (α i) := fun i =>
-    ((List.finite_length_eq Bool i).subset fun s hs => hs.2).to_subtype
+    ((List.finite_length_eq Bool i).subset (t := {s | s ∈ T ∧ s.length = i})
+      (fun _ hs => hs.2)).to_subtype
   have : Finite (α 0) := fin 0
   have : ∀ i, Nonempty (α i) := fun i =>
     let ⟨s, hs, hl⟩ := levels i

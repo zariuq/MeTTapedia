@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Literal matching of canonical scalar data
@@ -9,6 +11,9 @@ themselves introduces no metavariable bindings, and applying bindings leaves
 them unchanged. These laws avoid expanding the encoded strings at every
 native computation rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

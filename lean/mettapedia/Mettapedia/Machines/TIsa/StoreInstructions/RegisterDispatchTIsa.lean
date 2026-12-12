@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatch
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatch
 
 /-! The same resident operand bank and decision tree in SourceSyntax. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +49,7 @@ private theorem load_exact {bank : Bank} {fields : Fields} {state : WordState}
   exact WordExecution.load_qword state operandRegion (target slot) 3 _ _ _ ready.readable
     (ready.base.symm ▸ ready.access slot) (ready.data slot)
 
-private def loaded (before : WordState) (fields : Fields) : WordState :=
+def loaded (before : WordState) (fields : Fields) : WordState :=
   (((before.write 7 fields.terminal).write 8 fields.count).write 10 fields.update).write 2 fields.expected
 
 theorem loads_exact {bank : Bank} {fields : Fields} {before : WordState} (ready : Ready bank fields before) :

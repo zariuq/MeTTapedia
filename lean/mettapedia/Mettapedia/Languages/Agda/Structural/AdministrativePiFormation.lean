@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeTypeViews
-import Mettapedia.Languages.Agda.Structural.StaticPiFormation
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeTypeViews
+public import Mettapedia.Languages.Agda.Structural.StaticPiFormation
 
 /-!
 # Syntactic Pi generation in the administrative presentation
@@ -9,6 +11,9 @@ the enlarged family. Elimination typing cannot introduce a raw Pi constructor,
 and the added equality rules do not add a term-typing constructor. This is
 generation for written Pi syntax, not Pi injectivity modulo typed conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

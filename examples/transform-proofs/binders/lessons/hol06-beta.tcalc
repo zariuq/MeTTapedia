@@ -1,0 +1,3 @@
+; HOL/HOL06_lcf_kernelScript.sml: BETA_CONV "(\x. x) y"
+(given y object)
+(prove beta-ex (= ((fn x x) y) y) beta)

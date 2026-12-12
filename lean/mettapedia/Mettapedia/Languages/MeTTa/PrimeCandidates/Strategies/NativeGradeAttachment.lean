@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeDerivationGrades
-import Mettapedia.GSLT.Core.AdvisoryAttachment
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeDerivationGrades
+public import Mettapedia.GSLT.Core.AdvisoryAttachment
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # Attaching native grades at every equation admission
@@ -10,6 +12,9 @@ attaches a pure scoring job at that edge. This also grades nested and
 recursive calls, without pre-enumerating their eventual answers. The source
 transition relation and the existing controller remain the authorities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

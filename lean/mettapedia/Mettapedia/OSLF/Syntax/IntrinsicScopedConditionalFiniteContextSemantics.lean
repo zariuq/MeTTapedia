@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteProductClassification
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteProductClassification
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFreeGenerators
 
 /-!
 # Finitary contextual semantics of authored conditional rules
@@ -11,6 +13,8 @@ even when a premise runs under its own local binders. Thus every authored
 constructor has a context of exactly its recursive event inputs, and every
 rule algebra gives a finite-product-preserving Set-valued interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

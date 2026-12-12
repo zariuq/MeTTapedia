@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
 # Finite families of declaration frames
@@ -9,6 +11,8 @@ target frame and native morphism for each represented source frame. Repeated
 references to the same frame share that choice. No common original target,
 inhabitant of an empty term fibre, or new term constructor is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

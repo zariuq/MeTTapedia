@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
+module
+
+public import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
 
 /-!
 # Priorities at different scales, decided by ordinary arithmetic
@@ -26,6 +28,8 @@ example:
 * `tie_break_never_overturns_reward` — an infinitesimal tie-break never
   reverses a strict difference in reward, however large the tie-break.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingMolecules
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingMolecules
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSteps
 
 /-!
 # The located canonical form reads back as the process
@@ -22,6 +24,9 @@ Located normal-form compilation and compositional read-back into prenex restrict
 standard mobile-process normal-form presentations (Milner 1999, *Communicating and Mobile Systems*;
 Sangiorgi & Walker 2001, *The π-calculus*).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -507,15 +512,15 @@ theorem encodeFacts_cap {isLoc : Pattern → Prop} {here : Nat} {bound : List Ty
       exact acap_fill (message_typed messageTyped messageIs) (reads step enough))
 
 /-- **An input's located form is one component, its body read canonically at its place under the binder**, which
-reads back as the input over the body's reading. -/
+reads back as the input over the body's reading, with the binder's display name. -/
 theorem encodeFacts_input {isLoc : Pattern → Prop} {here : Nat} {bound : List TypeExpr} {label sort : String}
-    (listed : (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")]) {inner : Prenex} {reading : Pattern}
-    (hereLoc : isLoc (.bvar here)) (hereTyped : bound[here]? = some nameType)
+    (listed : (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")]) {binder : Option String} {inner : Prenex}
+    {reading : Pattern} (hereLoc : isLoc (.bvar here)) (hereTyped : bound[here]? = some nameType)
     (decomposed : decompose locatedBlock (Prenex.toPattern locatedBlock inner) = inner)
     (facts : EncodeFacts free (underName isLoc) (here + 1) (.base sort :: bound) inner reading) :
     EncodeFacts free isLoc here bound
-      (Prenex.atom (.apply label [.bvar here, .lambda none (Prenex.toPattern locatedBlock inner)]))
-      (.apply (ambientInput label) [.lambda none reading]) := by
+      (Prenex.atom (.apply label [.bvar here, .lambda binder (Prenex.toPattern locatedBlock inner)]))
+      (.apply (ambientInput label) [.lambda binder reading]) := by
   obtain ⟨innerWell, innerMembers, least, reads⟩ := facts
   have isInput : label ∈ inputs := by
     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
@@ -523,7 +528,7 @@ theorem encodeFacts_input {isLoc : Pattern → Prop} {here : Nat} {bound : List 
   have bodyTyped : HasType locatedCalc free (.base sort :: bound) (Prenex.toPattern locatedBlock inner) procType :=
     restricts_typed (language := locatedCalc) (block := locatedBlock) _ (body_typed innerMembers)
   have componentTyped : HasType locatedCalc free bound
-      (.apply label [.bvar here, .lambda none (Prenex.toPattern locatedBlock inner)]) procType :=
+      (.apply label [.bvar here, .lambda binder (Prenex.toPattern locatedBlock inner)]) procType :=
     linput_typed (by
       simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed ⊢
       rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp) (.bvar hereTyped) bodyTyped
@@ -544,7 +549,7 @@ theorem encodeFacts_input {isLoc : Pattern → Prop} {here : Nat} {bound : List 
       rw [readComponent_input isInput]
       simp only [decodeAt]
       rw [decomposed, show liftBVars 0 1 (Pattern.bvar here) = .bvar (here + 1) by simp [liftBVars]]
-      exact input_fill (ambientInput_listed listed) (reads step enough))
+      exact input_fill (ambientInput_listed listed) (reads step enough) binder)
 
 /-- **An output's located form is one component**, which reads back as the output. -/
 theorem encodeFacts_output {isLoc : Pattern → Prop} {here : Nat} {bound : List TypeExpr} {label sort : String}
@@ -595,7 +600,7 @@ theorem encodeFacts_replicated {isLoc : Pattern → Prop} {here : Nat} {bound : 
 
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (rename_comp liftBVars_eq_rename shiftAbove rename_apply
   rename_lambda rename_collection rename_typed canonFacts restrictionsBind_of_typed canonsP_eq_map par_nil
-  normal_close_normal foldr_par_atomic par_atomic restriction_binder canonP_replicate_all size decompose_atom
+  normal_close_normal foldr_par_atomic par_atomic canonP_replicate_all size decompose_atom
   decompose_toPattern)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (elementsHaveType_iff isObjectPatternList_iff)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Full (terms prefixRule)
@@ -782,14 +787,14 @@ theorem decode_encode_sorted (names : NameContext free) :
           have handleInput : ∀ (lLabel sort : String),
               (lLabel, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] →
               (.base sort : TypeExpr) = nameType ∨ (.base sort : TypeExpr) = capType →
-              ∀ {body : Pattern}, size body < fuel → isObjectPattern body = true →
+              ∀ {binder : Option String} {body : Pattern}, size body < fuel → isObjectPattern body = true →
               HasType ambientCoreCalc free (.base sort :: bound) body procType →
               EncodeFacts free isLoc here bound'
                 (canonP locatedRepBlock (.apply lLabel
                   [shiftName (.bvar here) |> fun _ => .bvar here,
-                    .lambda none (encode (liftIndex 1 relabel) (.bvar (here + 1)) body)]))
-                (.apply (ambientInput lLabel) [.lambda none (rename (liftIndex 1 relabel) body)]) := by
-            intro lLabel sort listed sortIs body bodySmall bodyObject bodyTyped
+                    .lambda binder (encode (liftIndex 1 relabel) (.bvar (here + 1)) body)]))
+                (.apply (ambientInput lLabel) [.lambda binder (rename (liftIndex 1 relabel) body)]) := by
+            intro lLabel sort listed sortIs binder body bodySmall bodyObject bodyTyped
             have isIn : lLabel ∈ inputs := by
               simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
               rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
@@ -820,7 +825,7 @@ theorem decode_encode_sorted (names : NameContext free) :
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨binder, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType
                 subst parameterType
@@ -837,7 +842,12 @@ theorem decode_encode_sorted (names : NameContext free) :
                       bodyObject
                     rw [encode_nu, shiftName_bvar, canonP_located_restrict, rename_apply, List.map_cons,
                       List.map_nil, rename_lambda]
-                    exact (encodeFacts_close inner).normal context locVariables
+                    -- the canonical form names no restriction; the static theory drops the display name
+                    have renamedTyped := rename_typed (language := ambientCoreCalc) bodyTyped
+                      (frame.lift (sort := nameType) (.inl rfl)).sorts
+                    exact ((encodeFacts_close inner).normal context locVariables).congr
+                      (.symm _ _ (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.relabel_equivalent (binder := binder)
+                        renamedTyped))
           · -- replication
             cases argumentsTyped with
             | @cons _ argument _ _ _ _ representation parameterType argumentTyped rest =>
@@ -930,7 +940,7 @@ theorem decode_encode_sorted (names : NameContext free) :
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨binder, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
@@ -961,7 +971,7 @@ theorem decode_encode_sorted (names : NameContext free) :
             cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨binder, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with

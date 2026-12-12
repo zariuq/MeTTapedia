@@ -1,4 +1,6 @@
-import Lean
+module
+
+public meta import Lean
 
 /-!
 # Kernel evaluation through proven reducible replacements
@@ -21,6 +23,8 @@ Proofs inside a copied body are kept: each is cast along the replacement
 equalities from the type it has in the definition to the type the copy expects
 of it.
 -/
+
+public meta section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
 
 /-! The authored variable-let entry used by the EU driver. It retains the
 actual alias equation and older continuation; the producer is not evaluated
 or replaced by a value in this entry theorem. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

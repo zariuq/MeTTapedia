@@ -1,12 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.CapturedReads
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Cells
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.CommitBorder
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.ConsumeConservation
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.DeltaMerge
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Granularity
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Handlers
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.ResourceWaveComparison
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.SearchCode
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.CapturedReads
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Cells
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.CommitBorder
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.ConsumeConservation
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.DeltaMerge
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Granularity
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Handlers
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.ResourceWaveComparison
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.SearchCode
 
 /-!
 # Regions, modes, the commit border and `consume`: the laws
@@ -102,3 +104,5 @@ networks of occurrence stores, and for state cells also over exclusive cells
 Not in this development: a grade on steps that says which of them may run in the
 branch-local mode, and the passage of counted evidence across the commit border.
 -/
+
+@[expose] public section

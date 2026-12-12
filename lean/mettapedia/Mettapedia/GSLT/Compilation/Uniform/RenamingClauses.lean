@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
 
 /-!
 # Renaming bound indices, as clauses
@@ -18,6 +20,9 @@ zero stays and a successor index goes as its predecessor goes, one binder out.
 Weakening is the renaming by a shift (`rename_shift`), so on a shift the clauses derive what the lift clauses derive
 (`rename_shift_iff_lift`), and lowering is the preimage of a shift (`preimage_shift_iff_lower`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

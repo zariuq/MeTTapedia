@@ -1,13 +1,23 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedSpecialization
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEModelWorldSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.HE.TypeFramePresentationExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ClosedSelection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedSpecialization
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEModelWorldSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.HE.TypeFramePresentationExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldTransformRenaming
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ClosedSelection
+
+meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedSpecialization
+meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEModelWorldSupport
+meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+meta import Mettapedia.Languages.MeTTa.HE.TypeFramePresentationExamples
+meta import Mettapedia.Machines.TIsa.Derivation.Conditions.ClosedSelection
 
 /-! A child enters two copies of a definition. Each body writes a new
 matching definition to the child space. Neither new occurrence is a retry
 of the entered call. Returning to the parent keeps the edited world. -/
+
+public section
 
 set_option autoImplicit false
 
@@ -38,7 +48,7 @@ private def noGrounded : HEGroundedInvocationPort.GroundedList Bool World := fun
 
 private def sourceBase := HEGroundedInvocationPort.listEnvironment base noGrounded
 
-private def source : Provider Bool World where
+def source : Provider Bool World where
   base := sourceBase
   native := fetch
   profile := .kind
@@ -55,7 +65,7 @@ private theorem source_reads : HEReachedStepCoverage.PrimitiveReads source where
   grounded := HEGroundedInvocationPort.Reader.ofList_available _ _
   snapshot _ _ := ⟨_, rfl, CheckedSnapshotFrames.appendModel_available Bool Base⟩
 
-private def naming : WorldNames source.environment where
+def naming : WorldNames source.environment where
   action := renameWorld
   identity := by
     apply Equiv.ext
@@ -93,12 +103,12 @@ private def originalDef : Atom :=
   .expression [.symbol "=", call, .expression [.symbol "function", body]]
 
 private def world : World := (fun label => if label then [originalDef, originalDef] else [], [])
-private def entered : Focus Bool World :=
+protected def entered : Focus Bool World :=
   ⟨world, false, .work (.minimal [] [] none
     (.expression .active [.symbol "evalc", Entry.Value.ofAtom call, .grounded (.int 1)]) Frame.empty), [], [], []⟩
 
 private def allowance : Command := ⟨32, 1024, 0, none⟩
-private def visible := ["outside"]
+def visible := ["outside"]
 private def allow : Publication Expr → Bool := fun _ => true
 
 private def runToEnd : Nat → Cursor code → Option (Cursor code × Nat)
@@ -110,7 +120,7 @@ private def runToEnd : Nat → Cursor code → Option (Cursor code × Nat)
       let (finish, length) ← runToEnd fuel next.after
       return (finish, length + 1)
 
-private def whole := runToEnd 96 (start code entered)
+private def whole := runToEnd 96 (start code Examples.entered)
 
 #guard whole.map (fun (finish, steps) =>
   !finish.focus.scope && (finish.focus.world.1 true) == [originalDef, originalDef, newDef, newDef] &&
@@ -121,13 +131,13 @@ private def whole := runToEnd 96 (start code entered)
 
 private def exactCount : Option Nat := do
   let (_, steps) ← whole
-  report code source .unmarked visible allow (List.replicate steps allowance) entered .count
+  report code source .unmarked visible allow (List.replicate steps allowance) Examples.entered .count
 
 #guard exactCount == some 2
-#guard (report code source .unmarked visible allow [] entered .absence).isNone
+#guard (report code source .unmarked visible allow [] Examples.entered .absence).isNone
 
 private def reachedRetry : Option (Cursor code) := do
-  let child ← advance code source .unmarked visible allow allowance (start code entered)
+  let child ← advance code source .unmarked visible allow allowance (start code Examples.entered)
   let frontier ← advance code source .unmarked visible allow allowance child.after
   return frontier.after
 
@@ -142,24 +152,24 @@ private def refusal : Option Bool := do
 
 open TypeFramePresentation.Examples (assignmentFrame equalityFrame)
 
-private def datum : Atom := .symbol "datum"
+@[expose] protected def datum : Atom := .symbol "datum"
 private def wantedType : Atom := .symbol "Wanted"
 private def oneType : World :=
-  (fun label => if label then [.expression [.symbol ":", datum, wantedType]] else [], [])
+  (fun label => if label then [.expression [.symbol ":", Examples.datum, wantedType]] else [], [])
 
 private def castFocus (frame : Frame) : Focus Bool World :=
-  ⟨oneType, true, .work (.atom [] [] (Entry.Value.ofAtom datum) (.var "x") frame), [], [], []⟩
+  ⟨oneType, true, .work (.atom [] [] (Entry.Value.ofAtom Examples.datum) (.var "x") frame), [], [], []⟩
 
 private def castAnswers (frame : Frame) : Option (List Result) :=
   report code source .unmarked visible allow [allowance, allowance] (castFocus frame) .ordered
 
--- These presentations both follow reflexive source unification. They are
--- equal as binding theories, but not interchangeable across this raw cast.
+-- These frames agree as binding theories but differ at a raw cast.
+-- Only the equality frame can come from HE's reflexive unification.
 #guard (castAnswers assignmentFrame).map (fun answers =>
   answers.length == 1 && answers.all (fun item => isErrorAtom item.1.erase)) == some true
-#guard (castAnswers equalityFrame).map (List.map (Entry.Value.erase ∘ Prod.fst)) == some [datum]
+#guard (castAnswers equalityFrame).map (List.map (Entry.Value.erase ∘ Prod.fst)) == some [Examples.datum]
 #guard (castAnswers Spec.Eval.Completed.Controls.representedAliasFrame).map
-  (List.map (Entry.Value.erase ∘ Prod.fst)) == some [datum]
+  (List.map (Entry.Value.erase ∘ Prod.fst)) == some [Examples.datum]
 
 -- Raw insertion alone could produce a record here, but a cast must
 -- certify a finite annotated value for the alias class.
@@ -176,20 +186,20 @@ private def pairType (first second : Atom) : Atom := .expression [.symbol "PairT
 
 private def typedWorld : World :=
   (fun label => if label then
-    [.expression [.symbol ":", datum, .symbol "DifferentShape"],
-     .expression [.symbol ":", datum, pairType (.symbol "Left") (.symbol "Right")],
-     .expression [.symbol ":", datum, pairType (.symbol "Later") (.symbol "Later")]]
+    [.expression [.symbol ":", Examples.datum, .symbol "DifferentShape"],
+     .expression [.symbol ":", Examples.datum, pairType (.symbol "Left") (.symbol "Right")],
+     .expression [.symbol ":", Examples.datum, pairType (.symbol "Later") (.symbol "Later")]]
     else [], [])
 
 private def typedCast : Focus Bool World :=
-  ⟨typedWorld, true, .work (.atom [] [] (Entry.Value.ofAtom datum) (pairType (.var "x") (.var "y")) Frame.empty), [], [], []⟩
+  ⟨typedWorld, true, .work (.atom [] [] (Entry.Value.ofAtom Examples.datum) (pairType (.var "x") (.var "y")) Frame.empty), [], [], []⟩
 
 private def forwardType : Bindings := (Bindings.empty.assign "x" (.symbol "Left")).assign "y" (.symbol "Right")
 private def reverseType : Bindings := (Bindings.empty.assign "y" (.symbol "Right")).assign "x" (.symbol "Left")
 
 private def castChoice (skip : Nat) : Option Bindings := do
   let [result] ← report code source .unmarked visible allow [{ allowance with skip }, allowance] typedCast .ordered | none
-  if result.1.erase == datum then some result.2.bindings else none
+  if result.1.erase == Examples.datum then some result.2.bindings else none
 
 #guard (castChoice 0 == some forwardType && castChoice 1 == some reverseType) ||
   (castChoice 0 == some reverseType && castChoice 1 == some forwardType)
@@ -200,7 +210,7 @@ private def castRequest (position : Nat) (record : Bindings) (familyIndex : Nat 
 
 private def selectedCastChoice (record : Bindings) : Option Bindings := do
   let [result] ← report code source .unmarked visible allow [castRequest 1 record, allowance] typedCast .ordered | none
-  if result.1.erase == datum then some result.2.bindings else none
+  if result.1.erase == Examples.datum then some result.2.bindings else none
 
 #guard selectedCastChoice forwardType == some forwardType
 #guard selectedCastChoice reverseType == some reverseType
@@ -214,15 +224,15 @@ private def afterFirst : Bindings := (Bindings.empty.assign "x" (.symbol "Later"
 
 private def negativeTypes : List Atom := [.symbol "NotWanted", .symbol "Other", .symbol "NotWanted"]
 private def negativeCast : Focus Bool World :=
-  ⟨(fun label => if label then negativeTypes.map (fun type => .expression [.symbol ":", datum, type]) else [], []),
-    true, .work (.atom [] [] (Entry.Value.ofAtom datum) wantedType Frame.empty), [], [], []⟩
+  ⟨(fun label => if label then negativeTypes.map (fun type => .expression [.symbol ":", Examples.datum, type]) else [], []),
+    true, .work (.atom [] [] (Entry.Value.ofAtom Examples.datum) wantedType Frame.empty), [], [], []⟩
 
 private def exhaustCast : Command := {allowance with selection := some (.cast 0 .exhausted)}
 
 #guard (report code source .unmarked visible allow (exhaustCast :: List.replicate negativeTypes.length allowance)
     negativeCast .ordered).map
     (List.map (Entry.Value.erase ∘ Prod.fst)) ==
-  some (negativeTypes.map fun type => mkError datum (.badType wantedType type))
+  some (negativeTypes.map fun type => mkError Examples.datum (.badType wantedType type))
 #guard (advance code source .unmarked visible allow exhaustCast (start code typedCast)).isNone
 #guard (advance code source .unmarked visible allow {exhaustCast with catalogueFuel := 0}
   (start code negativeCast)).isNone
@@ -230,12 +240,12 @@ private def exhaustCast : Command := {allowance with selection := some (.cast 0 
 private def completedFocus : Focus Bool World :=
   ⟨typedWorld, true, .work (.boundary [] [] none
     (.native (.symbol "producer") (some (pairType (.var "x") (.var "y"))) .completed)
-    (Entry.Value.ofAtom datum) Frame.empty), [], [], []⟩
+    (Entry.Value.ofAtom Examples.datum) Frame.empty), [], [], []⟩
 
 private def completedRawChoice (record : Bindings) : Option Bindings := do
   let command := {allowance with selection := some (.body (.completed (.cast 0 (.matched 1 32 record))))}
   let [result] ← report code source .unmarked visible allow [command, allowance] completedFocus .ordered | none
-  if result.1.erase == datum then some result.2.bindings else none
+  if result.1.erase == Examples.datum then some result.2.bindings else none
 
 #guard completedRawChoice forwardType == some forwardType
 #guard completedRawChoice reverseType == some reverseType
@@ -250,14 +260,14 @@ private def applicationWorld : World :=
 
 private def typedApplication : Focus Bool World :=
   ⟨applicationWorld, true,
-    .work (.atom [] [] (.expression .active [.symbol "typed-function", Entry.Value.ofAtom datum])
+    .work (.atom [] [] (.expression .active [.symbol "typed-function", Entry.Value.ofAtom Examples.datum])
       (pairType (.var "x") (.var "y")) Frame.empty), [], [], []⟩
 
 private def applicationChoice (skip : Nat) : Option Bindings := do
   let moved ← advance code source .unmarked visible allow { allowance with skip } (start code typedApplication)
   match moved.after.focus.leaf with
   | .work (.invocations _ _ _ _ _ [argument] [frame]) =>
-    if argument.erase == datum then some frame.bindings else none
+    if argument.erase == Examples.datum then some frame.bindings else none
   | _ => none
 
 #guard (List.range 4).filterMap applicationChoice |>.contains forwardType
@@ -272,7 +282,7 @@ private def pickedApplication (record : Option Bindings) : Option Bindings := do
     (start code typedApplication)
   match moved.after.focus.leaf with
   | .work (.invocations _ _ _ _ _ [argument] [frame]) =>
-    if argument.erase == datum then some frame.bindings else none
+    if argument.erase == Examples.datum then some frame.bindings else none
   | _ => none
 
 #guard pickedApplication (some forwardType) == some forwardType
@@ -282,7 +292,7 @@ private def pickedApplication (record : Option Bindings) : Option Bindings := do
 
 private def tupleApplication : Focus Bool World :=
   ⟨(fun _ => [], []), true,
-    .work (.atom [] [] (.expression .active [.symbol "unknown", Entry.Value.ofAtom datum])
+    .work (.atom [] [] (.expression .active [.symbol "unknown", Entry.Value.ofAtom Examples.datum])
       Atom.undefinedType Frame.empty), [], [], []⟩
 
 private def chosenStack (choice : HEScopedApplicationPort.Selection) : Option Nat :=
@@ -296,10 +306,10 @@ private def chosenStack (choice : HEScopedApplicationPort.Selection) : Option Na
 private def resultType : Atom := .symbol "ResultType"
 private def argumentTypes : Space := ⟨[
   .expression [.symbol ":", typedFunction, .expression [.symbol "->", pairType (.var "x") (.var "y"), resultType]],
-  .expression [.symbol ":", datum, pairType (.symbol "Left") (.symbol "Right")]]⟩
+  .expression [.symbol ":", Examples.datum, pairType (.symbol "Left") (.symbol "Right")]]⟩
 
 private def literalArguments : Option (List Bindings) := do
-  let request : HEAtomEntry.Request := ⟨[], [], .expression .active [.symbol "typed-function", Entry.Value.ofAtom datum],
+  let request : HEAtomEntry.Request := ⟨[], [], .expression .active [.symbol "typed-function", Entry.Value.ofAtom Examples.datum],
     resultType, Frame.empty⟩
   let typed ← HECheckedApplicationPort.compile .kind argumentTypes .unmarked request 32
   return typed.replies.filterMap fun reply => match reply with
@@ -312,7 +322,7 @@ private def reflexiveInstruction : Entry.Value :=
   .expression .active [.symbol "unify", .var "x", .var "x", .symbol "same", .symbol "wrong"]
 
 private def chainToCast : Focus Bool World :=
-  let following : Entry.Value := .expression .active [.symbol "metta", Entry.Value.ofAtom datum, .var "x", .grounded (.int 1)]
+  let following : Entry.Value := .expression .active [.symbol "metta", Entry.Value.ofAtom Examples.datum, .var "x", .grounded (.int 1)]
   Focus.mk oneType false (.work (.minimal [] [] none (.expression .active
     [.symbol "chain", reflexiveInstruction, .var "discard", following]) Frame.empty)) [] [] []
 
@@ -323,7 +333,7 @@ private def reflexiveReadouts : Option (List (List (String × Atom) × List (Str
       | .returning [(_, frame)] => some (frame.bindings.assignments, frame.bindings.equalities)
       | _ => none
 
-#guard reflexiveReadouts == some [([], [("x", "x")]), ([("x", .var "x")], [])]
+#guard reflexiveReadouts == some [([], [("x", "x")])]
 
 private def alternateAtUnify (current : Cursor code) : Command :=
   match current.focus.leaf with
@@ -345,12 +355,13 @@ private def afterUnify (alternate : Bool) : Option (List Result) := do
   let commands ← replayChoice source .unmarked commandAt 64 (start code chainToCast)
   report code source .unmarked visible allow commands chainToCast .ordered
 
-#guard (afterUnify false).map (List.map (Entry.Value.erase ∘ Prod.fst)) == some [datum]
-#guard (afterUnify true).map (fun answers => answers.length == 1 &&
-  answers.all (fun answer => isErrorAtom answer.1.erase)) == some true
+#guard (afterUnify false).map (List.map (Entry.Value.erase ∘ Prod.fst)) == some [Examples.datum]
+#guard (afterUnify true).isNone
 
 private def rawChoice : Bindings :=
   ⟨[("x", .var "x"), ("x", .var "x")], List.replicate 5 ("x", "x")⟩
+
+private def repeatedChoice : Bindings := TypeFramePresentation.Examples.repeated 4
 
 private def chooseRaw (record : Bindings) (current : Cursor code) : Command :=
   match current.focus.leaf with
@@ -359,14 +370,14 @@ private def chooseRaw (record : Bindings) (current : Cursor code) : Command :=
   | _ => allowance
 
 private def explicitChain : Option (List Result) := do
-  let commands ← replayChoice source .unmarked (chooseRaw rawChoice) 64 (start code chainToCast)
+  let commands ← replayChoice source .unmarked (chooseRaw repeatedChoice) 64 (start code chainToCast)
   report code source .unmarked visible allow commands chainToCast .ordered
 
--- Neither the duplicates nor the variable assignments are canonicalized
--- away between the selected firing and the later raw cast.
+-- Repeated equality edges are a legitimate exact choice. The later cast
+-- sees them and succeeds, unlike the externally supplied self-assignment.
 #guard explicitChain.map (fun answers =>
   match answers with
-  | [answer] => isErrorAtom answer.1.erase && answer.2.bindings == rawChoice
+  | [answer] => answer.1.erase == Examples.datum && answer.2.bindings.equalities == repeatedChoice.equalities
   | _ => false) == some true
 
 private def unifyFocus (instruction : Entry.Value) : Focus Bool World :=
@@ -381,8 +392,9 @@ private def constrained : Bindings := Bindings.empty.assign "x" (.symbol "Wanted
 private def realInstruction : Entry.Value :=
   .expression .active [.symbol "unify", .var "x", .symbol "Wanted", .symbol "same", .symbol "wrong"]
 
-#guard stepsWithRaw reflexiveInstruction rawChoice
-#guard !(stepsWithRaw reflexiveInstruction rawChoice 0)
+#guard stepsWithRaw reflexiveInstruction repeatedChoice
+#guard !(stepsWithRaw reflexiveInstruction repeatedChoice 0)
+#guard !(stepsWithRaw reflexiveInstruction rawChoice)
 #guard !(stepsWithRaw reflexiveInstruction Bindings.empty)
 #guard !(stepsWithRaw reflexiveInstruction ⟨[], [("x", "x"), ("new", "new")]⟩)
 #guard !(stepsWithRaw reflexiveInstruction constrained)
@@ -416,21 +428,21 @@ private def closedEquationPort : Selector :=
 compiled segment and emits a one-match residual without a retry frame.
 Its source debit and the live publication check remain. -/
 def compiled_singleton_lookup : Option Bool := do
-  let entered := start code singletonEquation
+  let cursor := start code singletonEquation
   let command := { allowance with catalogueFuel := 128, selection := some (.equations 0 [Bindings.empty]) }
-  let read ← HEReachedOffers.prepare code source .unmarked visible entered.past
-    command.catalogueFuel entered.book entered.focus command.selection
+  let read ← HEReachedOffers.prepare code source .unmarked visible cursor.past
+    command.catalogueFuel cursor.book cursor.focus command.selection
   let service := Rows.answers (FinitePortQueries.portPoints read.offers)
   let plan := EnteredAsks.compile Rows.matcher service (fun key => key.condition.name == 9)
-    HEControlOnTransform.rules entered.physical
+    HEControlOnTransform.rules cursor.physical
   let reached := Interleaved.run (core Rows.matcher service HEControlOnTransform.rules true)
-    (plan.prepare HEControlOnTransform.rules true) allowance.seekFuel (.run 1 entered.physical)
+    (plan.prepare HEControlOnTransform.rules true) allowance.seekFuel (.run 1 cursor.physical)
   let residual ← FiringSequence.ClosedSelection.prepare (P := HEControlOnTransform.rules)
-    plan allowance.seekFuel entered.physical
+    plan allowance.seekFuel cursor.physical
   let selected ← residual.select allowance.seekFuel allow 0
-  let published ← advanceUsing closedEquationPort code source .unmarked visible allow command entered
+  let published ← advanceUsing closedEquationPort code source .unmarked visible allow command cursor
   return reached.compiled == 1 && residual.debit == reached.used && published.publication.after == selected.after &&
-    (advanceUsing closedEquationPort code source .unmarked visible (fun _ => false) command entered).isNone
+    (advanceUsing closedEquationPort code source .unmarked visible (fun _ => false) command cursor).isNone
 
 #guard compiled_singleton_lookup == some true
 
@@ -501,7 +513,7 @@ private def rejectRestore : Option Bool := do
 #guard (advance code source .unmarked visible allow {allowance with selection := some (.snapshot (.restore 0 none))}
   (start code snapshotEntry)).isNone
 
-private def editThenRestore : Focus Bool World := by
+def editThenRestore : Focus Bool World := by
   let saved := Entry.Value.expression .active [.symbol "same", .grounded (.int 0)]
   let world : World := (fun label => if label then [] else [.var "dormant"], [equalityFrame])
   exact ⟨world, true, .work (.minimal [] [] none (.expression .active [.symbol "call-native", .symbol "model-store",
@@ -524,11 +536,11 @@ private def editRestoresBy (selector : Selector) : Option Bool := do
     ((ended.past.filter fun batch => !batch.isEmpty).map List.length == [1, 1]) &&
     (heView (restore ended.focus)).finished
 
-private def allEnteredPorts : Selector := specializing (fun _ => true)
+def allEnteredPorts : Selector := specializing (fun _ => true)
 
 #guard editRestoresBy allEnteredPorts == some true
 
-private def pinnedEdit : Cursor code → List String := visibleAt naming (entryNames naming visible editThenRestore)
+def pinnedEdit : Cursor code → List String := visibleAt naming (entryNames naming visible editThenRestore)
 
 private def countedEdit : Option Nat := reportWith code source .unmarked pinnedEdit allow liveScript editThenRestore .count
 

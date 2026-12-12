@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedSource
 
 /-!
 # Call by need: a thunk is evaluated at most once, and every later demand reads its value
@@ -13,6 +15,8 @@ The machine keeps one update marker per forced thunk, whose cell is busy while t
   step reads the written value**; a demand while the thunk runs has no step (a black hole). So each
   thunk is evaluated at most once, and its value is shared by every later demand.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

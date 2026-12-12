@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextConversion
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextConversion
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
 
 /-!
 # Canonical regular dependent telescopes
@@ -9,6 +11,9 @@ Subject reduction and context conversion prove formation in the already
 normalized prefix. Equality of these computed telescopes decides entrywise
 conversion between regular contexts; it does not erase the original contexts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

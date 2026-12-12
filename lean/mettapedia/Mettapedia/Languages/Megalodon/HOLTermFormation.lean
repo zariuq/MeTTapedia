@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HOLTermEncoding
-import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.HOLTermEncoding
+public import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
 
 /-!
 # Structural native readings of typed HOL constructors
@@ -9,6 +11,8 @@ the full equality/connective encoding. These equations expose the actual
 annotation and support checks used by proof compilation. Renaming preserves
 the corresponding native variable shift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

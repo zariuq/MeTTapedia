@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservation
-import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservation
+public import Mettapedia.OSLF.Syntax.CategoricalBindingQuotientEquivalence
 
 /-!
 # Categorical target change for full binding interpretations and equations
@@ -9,6 +11,8 @@ images. Contextual assignment laws follow from the generic interpretation
 comparison, and equation satisfaction follows at every target stage from
 naturality of generalized elements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureStages
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureStages
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Finite origins of complete closure expressions
@@ -11,6 +13,9 @@ one finite stage, including the arrows inside equalizer presentations and
 all arguments of an equalizer lift. This is raw expression recovery;
 recovery of a complete generated derivation is a further theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

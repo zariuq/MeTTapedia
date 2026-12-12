@@ -1,4 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedOpenResultPrefixSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedOpenResultPrefixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedOpenResultPrefixSimulation
+
+@[expose] public section
 
 /-!
 # Generated StructuredC realization of the checked-result family
@@ -494,3 +502,5 @@ theorem wrong_target_rejected
 #print axioms wrong_target_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedResultSimulation
+
+end

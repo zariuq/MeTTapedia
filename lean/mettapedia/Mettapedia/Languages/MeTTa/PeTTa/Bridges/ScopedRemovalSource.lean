@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
 
 /-!
 # Raw source removal through a retained caller
@@ -13,6 +15,9 @@ successful receipt; no future successful primitive or already-prepared frame
 is assumed by `source_exists`. This is a local source prefix, not a complete
 drop call.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

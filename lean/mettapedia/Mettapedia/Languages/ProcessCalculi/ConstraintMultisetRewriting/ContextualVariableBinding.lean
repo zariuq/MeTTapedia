@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mettapedia.OSLF.Syntax.BindingRenamingInverse
-import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mettapedia.OSLF.Syntax.BindingRenamingInverse
+public import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Solving a contextual hole against an object variable
@@ -16,6 +18,8 @@ Repeated spines remain valid application syntax, but the factorization
 theorem requires injectivity. No new term representation or binding
 interpreter is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

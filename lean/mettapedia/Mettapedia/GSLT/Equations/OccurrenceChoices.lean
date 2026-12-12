@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Forall2
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Forall2
 
 /-! # From match witnesses to occurrence replacements
 
@@ -14,6 +16,8 @@ representative. If raw storage is observable, compare raw blocks. If a
 client really observes a quotient, the same results apply after mapping
 to its observations; this alone does not authorize choosing a raw block.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

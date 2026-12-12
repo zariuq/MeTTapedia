@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventPresheaf
-import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
-import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventPresheaf
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventPresheaf
+public import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventPresheaf
 
 /-!
 # Authored native function carriers and ordered contextual bodies
@@ -10,6 +12,9 @@ native function telescope is outermost-first. The comparison uses the
 generated binding clone's genuine presheaf exponential and preserves all
 ambient substitutions, rather than identifying raw lambdas with set maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

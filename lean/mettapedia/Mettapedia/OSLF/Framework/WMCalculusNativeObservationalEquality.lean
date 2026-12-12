@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
-import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+public import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 
 /-!
 # Observational equality as a native quotient-diagonal predicate
@@ -16,6 +18,9 @@ It does not install an intensional identity former or dependent eliminator
 in any candidate's authored syntax.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Framework.WMCalculusNativeObservationalEquality
@@ -31,7 +36,7 @@ open Mettapedia.OSLF.Framework.WMCalculusSemantics
 open Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
 open Mettapedia.OSLF.PresheafNativeType
 
-private abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- State pairs over the same authored-language presheaf base as the other

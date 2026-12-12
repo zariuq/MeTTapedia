@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostWholeLanguageDeterminism
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # Determinism instances for the generated rho Cost language
@@ -11,6 +13,9 @@ classifying every generated rule that carries a single bare-collection
 parameter: only the two parallel copies qualify, and their result
 categories separate the base and wrapped fibres.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationProtect
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationProtect
 
 /-!
 # A block without copy groups, in its canonical form
@@ -9,6 +11,9 @@ of each replicated component kept, and every context reads beside them as beside
 (`exposure_base`). A renaming injective on the restrictions a block uses keeps its canonical form
 (`normal_rename_used`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

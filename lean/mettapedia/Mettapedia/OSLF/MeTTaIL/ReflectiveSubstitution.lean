@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Compiling declarative reflective substitution
@@ -24,6 +26,8 @@ nesting (`resolveQuotes`), and then substitutes structurally
 The canonicalizer is shared by the substitution compiler and the
 declaration-selected matcher. Recognizing a name is not running its code.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 

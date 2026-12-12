@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.CachedHypothesisList
+module
+
+public import Mettapedia.Logic.HOL.ConstantExpansionProofsFree
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.CachedHypothesisList
 
 /-!
 # Checked constant expansion from exact source-cache premises
@@ -12,6 +14,9 @@ ordinary primitive compiler and hypothesis-discharge operation produce its
 certificate. Publication requires that all assumptions have been removed.
 The source cache, declaration identities and axiom dependencies are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

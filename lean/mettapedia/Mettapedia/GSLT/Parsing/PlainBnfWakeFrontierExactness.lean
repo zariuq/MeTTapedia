@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeSourceExecution
 
 /-!
 # Exact finite-coordinate frontier of the existing Wake fold
@@ -11,6 +13,9 @@ A mark must denote a published or pending position before it can justify
 suppression. Mere coverage of pending positions does not exclude stale marks.
 The source name/position correspondence is explicit throughout.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfWakeFrontierExactness
 

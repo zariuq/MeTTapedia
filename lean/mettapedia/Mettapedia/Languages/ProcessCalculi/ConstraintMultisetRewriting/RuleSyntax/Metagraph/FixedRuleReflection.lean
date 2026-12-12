@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveRuleDispatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveRuleDispatch
 
 /-! # Reflection of fixed programs, with the original data space unchanged
 
@@ -7,6 +9,9 @@ finite addressed program. This construction does not add code atoms to
 the original data or hide any of its occurrences. A possibly infinite
 mathematical program has finite support along each finite run; there is
 no claim that every infinite set has a finite presentation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FixedRuleReflection
 open RuleDomains RuleData LiveRuleDispatch RulePositions Publication
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

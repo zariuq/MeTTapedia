@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ConstructivePowerFinalityObstruction
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ConstructivePowerFinalityObstruction
 
 /-!
 # A genuinely new set at every successor-site world
@@ -14,6 +16,9 @@ every world, independently of cardinal arithmetic or a selected inverse.
 This compares the actual optional contextual models. It does not identify
 all upper sets with lifted lower codes or add a native universe calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

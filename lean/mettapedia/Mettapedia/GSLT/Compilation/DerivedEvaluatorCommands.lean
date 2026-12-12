@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluatorRoundTrip
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluatorRoundTrip
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Lean.Elab.Command
+public meta import Mettapedia.GSLT.Compilation.EvaluatorRoundTrip
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Lean.Elab.Command
+
+public meta section
 
 /-! # Emitting a derived evaluator as a checked module file
 
@@ -12,19 +20,19 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DerivedEvaluator.Commands
 open Lean Elab Command Meta
 
-private def compileError : ModuleProgram.Error → String
+def compileError : ModuleProgram.Error → String
   | .source e => reprStr e
   | .presentation => "generated presentation fails the Transform presentation checks"
   | .sort ty => s!"generated control state fails the sort checks at {reprStr ty}"
   | .lowering why => s!"Transform rule lowering: {reprStr why}"
 
-private def frameError : EvaluationMachineLowering.Refusal → String
+def frameError : EvaluationMachineLowering.Refusal → String
   | .source failure => reprStr failure
   | .focusSlot head i => s!"strict operand {i} of {head} has no base sort"
   | .unlocatedRule rule => s!"no base result sort on rule {rule}"
   | .compiler failure => compileError failure
 
-private def message : DerivedEvaluator.Error → String
+def message : DerivedEvaluator.Error → String
   | .syntax msg => msg
   | .guestHead rule => "recursive premise installation requires a declared constructor at the head of " ++ rule
   | .evaluation failure => frameError failure
@@ -42,8 +50,12 @@ scoped syntax (name := deriveEvaluatorCommand)
   let `(command| #derive_evaluator $base:ident $text:str $[using [$atoms:str,*]]? $[to $dest:str]?) := stx | throwUnsupportedSyntax
   let modName ← liftCoreM (realizeGlobalConstNoOverload (mkIdent (base.getId ++ `module)))
   let libName ← liftCoreM (realizeGlobalConstNoOverload (mkIdent (base.getId ++ `library)))
-  let mod ← liftTermElabM (evalConst LanguageDef.ModuleSource.ModuleData modName)
-  let lib ← liftTermElabM (evalConst ModuleProgram.Library libName)
+  -- `evalExpr` evaluates through a `meta` auxiliary, so modules defined earlier in the same
+  -- Lean module (by `#module_file`) can be read; `evalConst` would require them to be `meta`.
+  let mod ← liftTermElabM (Meta.evalExpr LanguageDef.ModuleSource.ModuleData
+    (mkConst ``LanguageDef.ModuleSource.ModuleData) (mkConst modName))
+  let lib ← liftTermElabM (Meta.evalExpr ModuleProgram.Library
+    (mkConst ``ModuleProgram.Library) (mkConst libName))
   let names := atoms.toList.flatMap fun xs => xs.getElems.toList.map (·.getString)
   let out ← match DerivedEvaluator.compile lib mod text.getString names with
     | .error reason => throwError (message reason)
@@ -61,3 +73,5 @@ scoped syntax (name := deriveEvaluatorCommand)
   logInfo m!"{base.getId}: {out.target.entry.language.rewrites.length} machine rules, {out.target.clauses.length} Transform clauses"
 
 end Mettapedia.GSLT.Compilation.DerivedEvaluator.Commands
+
+end

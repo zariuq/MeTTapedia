@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+
+@[expose] public section
 
 /-!
 # One fetched instruction of the observation tape
@@ -280,3 +284,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       writes, (layout.covered.union (selection layout mode)).union (scan_fields layout), marked, ready, root, observation, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverStep
+
+end

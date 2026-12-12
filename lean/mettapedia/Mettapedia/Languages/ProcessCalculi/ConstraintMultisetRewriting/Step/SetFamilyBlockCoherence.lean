@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSetControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSetControls
 
 /-!
 # Independent block coherence in the actual set-family model
@@ -10,6 +12,9 @@ with a universal reconstruction property, braid, and change-of-base laws.
 Typed publication views retain their full family and section through the
 comparison. No interpretation of arbitrary syntactic rewrite rules is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

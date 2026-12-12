@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
 
 /-!
 # Restriction of operational classification to binding and equations
@@ -9,6 +11,9 @@ existing equation-context interpretation. These operations commute, up to
 natural isomorphism, with both directions of the two classification
 equivalences, including all noninvertible interpretation maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

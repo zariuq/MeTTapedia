@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
 
 /-!
 # Scalar operations within native record and storage values
@@ -9,6 +11,8 @@ type faults that the emitted C does not check.  Numeric refusals are the
 actual division and shift guards. Boolean short-circuit evaluation belongs
 to expression/control lowering, rather than to an eager primitive call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

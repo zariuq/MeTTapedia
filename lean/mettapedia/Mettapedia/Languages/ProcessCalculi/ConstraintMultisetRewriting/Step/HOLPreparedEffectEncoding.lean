@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparationEncoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparationEncoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
 
 /-! # Lossless packets for the shared admitted-event interface
 
@@ -7,6 +9,8 @@ Each packet retains its complete indexed firing and preparation witness.
 Its validity is independent of permission. The event equivalence preserves
 both endpoints and does not identify parallel events with equal endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

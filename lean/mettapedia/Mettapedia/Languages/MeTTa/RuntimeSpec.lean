@@ -1,12 +1,14 @@
-import Mettapedia.Languages.MeTTa.DialectProfile
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.HE.HEPremises
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.MeTTa.DialectProfile
+public import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.HE.HEPremises
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # MeTTa Runtime Specification Profile
@@ -26,6 +28,9 @@ The intended reading is:
 - future maps `HE -> R_spec`, `PeTTa -> R_spec`, and then `R_spec -> C*`
   should target this profile rather than redefining the kernel
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.RuntimeSpec
 

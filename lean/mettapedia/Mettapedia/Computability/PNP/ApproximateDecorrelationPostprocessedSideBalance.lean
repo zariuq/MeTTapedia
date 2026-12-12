@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedBalance
-import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedTrueFiber
-import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedFalseFiber
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedBalance
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedTrueFiber
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationSideRetainedFalseFiber
 
 /-!
 # PNP approximate decorrelation: postprocessed-side layer
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

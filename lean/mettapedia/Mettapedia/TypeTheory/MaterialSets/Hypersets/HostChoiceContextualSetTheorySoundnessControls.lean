@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetTheorySoundness
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowersControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetTheorySoundness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowersControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetTheorySoundness
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowersControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Intuitionistic controls in the actual contextual set-axiom model
@@ -95,3 +109,5 @@ theorem no_set_proof_double_negation_elimination {assumptions : List (Formula 2)
     (set_derivation_valid derivation adopted (world 0) (environment (world 0)))
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetTheorySoundnessControls
+
+end

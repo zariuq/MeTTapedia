@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellProposals
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellCorrespondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellProposals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellCorrespondence
 
 /-!
 # Infinite raw firings with one operational result
@@ -9,6 +11,9 @@ that differ only on unused keys. They all have the same canonical proposal
 and the same complete resulting state. Finite successor-state semantics does
 not therefore establish a bijection of raw firing fibres with runtime words.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

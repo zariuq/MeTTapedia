@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.ResumptionOperationTheory
-import Mathlib.Algebra.Category.ModuleCat.Semi
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.ResumptionOperationTheory
+public import Mathlib.Algebra.Category.ModuleCat.Semi
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Tactic
 
 /-!
 # Linear interpretations of weighted finite operations
@@ -16,6 +18,8 @@ linearity is an additional commutative-scalar qualification; it is not imposed
 on ordered matrix or tensor coefficients. Aggregation is not faithful: it can
 forget physical multiplicity, including contributions that cancel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

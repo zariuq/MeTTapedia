@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
-import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
+public import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
 
 /-!
 # Boundaries between authored rho profiles
@@ -14,6 +16,9 @@ Global raw normalization also need not reflect an expected sort. Public
 admission therefore checks the original term instead of accepting any raw
 term whose normal form happens to have the requested sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

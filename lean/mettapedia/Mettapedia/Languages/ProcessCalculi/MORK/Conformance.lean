@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-!
 # MORK Conformance Tests
@@ -37,6 +39,8 @@ the kernel (see there).
   Journal of Logic and Algebraic Programming 60–61:17–139, 2004 (correspondence between
   executable evaluators and structural operational specifications).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.Conformance
 
@@ -224,7 +228,7 @@ Each fixture includes:
 `mork run` output: `(color apple red)`, `(color grape purple)`, `(color banana yellow)`
 -/
 
-private def test1_rule : ExecRule :=
+def test1_rule : ExecRule :=
   mkExecRule 0 "create-facts"
     (mkPattern [.expression [.symbol "start"]])
     (mkTemplate [mkAdd (.expression [.symbol "color", .symbol "apple", .symbol "red"]),
@@ -252,7 +256,7 @@ theorem conformance_test1_add_simple :
 `mork run` output: `MATCHED`
 -/
 
-private def test2_rule : ExecRule :=
+def test2_rule : ExecRule :=
   mkExecRule 0 "add-constant"
     (mkPattern [.expression [.symbol "trigger-ready"]])
     (mkTemplate [mkAdd (.symbol "MATCHED"),
@@ -278,7 +282,7 @@ Source: `examples/lean_conformance/test3_var_binding.mm2`
 `mork run` output: `(path a b)`
 -/
 
-private def test3_rule : ExecRule :=
+def test3_rule : ExecRule :=
   mkExecRule 0 "edge-to-path"
     (mkPattern [.expression [.symbol "edge", .var "x", .var "y"]])
     (mkTemplate [mkAdd (.expression [.symbol "path", .var "x", .var "y"]),
@@ -306,7 +310,7 @@ Source: `examples/lean_conformance/test4_conjunctive.mm2`
 `mork run` output: `(profile alice 30)`
 -/
 
-private def test4_rule : ExecRule :=
+def test4_rule : ExecRule :=
   mkExecRule 0 "join"
     (mkPattern [.expression [.symbol "person", .var "name"],
                 .expression [.symbol "age", .var "name", .var "years"]])
@@ -337,7 +341,7 @@ Source: `examples/lean_conformance/test5_equal_pair.mm2`
 `mork run` output: `(equal-pair 5)`, `(pair 3 7)`
 -/
 
-private def test5_rule : ExecRule :=
+def test5_rule : ExecRule :=
   mkExecRule 0 "find-equal"
     (mkPattern [.expression [.symbol "pair", .var "x", .var "x"]])
     (mkTemplate [mkAdd (.expression [.symbol "equal-pair", .var "x"]),
@@ -389,7 +393,7 @@ Source: `examples/lean_conformance/test7_nested.mm2`
 `mork run` output: `(found a)`
 -/
 
-private def test7_rule : ExecRule :=
+def test7_rule : ExecRule :=
   mkExecRule 0 "nested"
     (mkPattern [.expression [.symbol "f",
                  .expression [.symbol "g", .var "x"]]])
@@ -423,13 +427,13 @@ MORK runs the rule exhaustively. We test both:
 - Fixpoint: `cfireToFixpoint` runs all 3 steps
 -/
 
-private def test8_rule : ExecRule :=
+def test8_rule : ExecRule :=
   mkExecRule 0 "process"
     (mkPattern [.expression [.symbol "task", .var "x"]])
     (mkTemplate [mkAdd (.expression [.symbol "done", .var "x"]),
                  mkRemove (.expression [.symbol "task", .var "x"])])
 
-private def test8_space : CSpace :=
+def test8_space : CSpace :=
   [.expression [.symbol "task", .symbol "a"],
    .expression [.symbol "task", .symbol "b"],
    .expression [.symbol "task", .symbol "c"]]
@@ -441,9 +445,9 @@ theorem conformance_test8_one_step :
 -- Multi-step chain: each step reduces by `rfl`.
 -- cfireToFixpoint doesn't reduce definitionally, so we chain steps explicitly.
 
-private def test8_s1 : CSpace := (cfireRule test8_space test8_rule).head!
-private def test8_s2 : CSpace := (cfireRule test8_s1 test8_rule).head!
-private def test8_s3 : CSpace := (cfireRule test8_s2 test8_rule).head!
+def test8_s1 : CSpace := (cfireRule test8_space test8_rule).head!
+def test8_s2 : CSpace := (cfireRule test8_s1 test8_rule).head!
+def test8_s3 : CSpace := (cfireRule test8_s2 test8_rule).head!
 
 /-- Step 1: process task a. -/
 theorem conformance_test8_step1 :
@@ -1124,12 +1128,12 @@ Partial results using the existing noncomputable spec definitions.
 End-to-end `fireRule` is blocked by `Finset.toList` (noncomputable).
 -/
 
-private def aStart  : Atom := .symbol "start"
-private def aRed    : Atom := .symbol "color_apple_red"
-private def aYellow : Atom := .symbol "color_banana_yellow"
-private def aPurple : Atom := .symbol "color_grape_purple"
+def aStart  : Atom := .symbol "start"
+def aRed    : Atom := .symbol "color_apple_red"
+def aYellow : Atom := .symbol "color_banana_yellow"
+def aPurple : Atom := .symbol "color_grape_purple"
 
-private def flatAddSimpleRule : ExecRule :=
+def flatAddSimpleRule : ExecRule :=
   mkExecRule 0 "create-facts"
     (mkPattern [aStart])
     (mkTemplate [mkAdd aRed, mkAdd aYellow, mkAdd aPurple, mkRemove aStart])
@@ -1192,7 +1196,7 @@ theorem conformance_aggregator_selectFirst :
 The work-queue batch canaries live in `WorkQueueExec.lean`.  Here a single
 matching row verifies the common one-row projection of `(head 1 ...)`. -/
 
-private def head_rule : ExecRule :=
+def head_rule : ExecRule :=
   mkExecRule 0 "head-test"
     (mkPattern [.expression [.symbol "trigger"]])
     (mkTemplate [mkHead 1 (.symbol "result")])
@@ -1258,7 +1262,7 @@ open Computable
 Expected output: `(path a b)`
 Verified: `mork run` produces `(path a b)`. -/
 
-private def source_test1_rule : SourceExecRule :=
+def source_test1_rule : SourceExecRule :=
   ⟨0, "edge-to-path",
     .explicit [.btm (.expression [.symbol "edge", .var "x", .var "y"])],
     [],
@@ -1283,11 +1287,11 @@ theorem source_test1_btm :
 Expected output: `(RES (foo bar))`
 Verified: `mork run` produces `(RES (foo bar))`. -/
 
-private def source_test2_space : CSpace :=
+def source_test2_space : CSpace :=
   [.expression [.symbol "LHS", .expression [.symbol "foo", .symbol "bar"]],
    .expression [.symbol "RHS", .expression [.symbol "foo", .symbol "bar"]]]
 
-private def source_test2_rule : SourceExecRule :=
+def source_test2_rule : SourceExecRule :=
   ⟨0, "eq-test",
     .explicit [
       .btm (.expression [.symbol "LHS", .var "p"]),
@@ -1315,10 +1319,10 @@ theorem source_test2_eq :
 Expected output: `(LHS key1)` (rule does not fire)
 Verified: `mork run` produces `(LHS key1)`. -/
 
-private def source_test3_space : CSpace :=
+def source_test3_space : CSpace :=
   [.expression [.symbol "LHS", .symbol "key1"]]
 
-private def source_test3_rule : SourceExecRule :=
+def source_test3_rule : SourceExecRule :=
   ⟨0, "eq-nm",
     .explicit [
       .btm (.expression [.symbol "LHS", .var "p"]),
@@ -1342,11 +1346,11 @@ theorem source_test3_eq_nomatch :
 Expected output: `(pair a b)`
 Verified: `mork run` produces `(pair a b)`. -/
 
-private def source_test4_space : CSpace :=
+def source_test4_space : CSpace :=
   [.expression [.symbol "left", .symbol "a"],
    .expression [.symbol "right", .symbol "b"]]
 
-private def source_test4_rule : SourceExecRule :=
+def source_test4_rule : SourceExecRule :=
   ⟨0, "join",
     .explicit [
       .btm (.expression [.symbol "left", .var "x"]),
@@ -1375,12 +1379,12 @@ theorem source_test4_multi_btm :
 Expected output: `(color house blue)`, `(paint car red)`
 Verified: `mork run` produces `(color house blue) (paint car red)`. -/
 
-private def source_test5_space : CSpace :=
+def source_test5_space : CSpace :=
   [.expression [.symbol "color", .symbol "car", .symbol "red"],
    .expression [.symbol "color", .symbol "house", .symbol "blue"],
    .expression [.symbol "wants", .symbol "car"]]
 
-private def source_test5_rule : SourceExecRule :=
+def source_test5_rule : SourceExecRule :=
   ⟨0, "paint",
     .explicit [
       .btm (.expression [.symbol "color", .var "obj", .var "c"]),
@@ -1414,12 +1418,12 @@ including `(exclude a)` and the executable itself, and fires on all rows at once
 `mork run` prints `(item a)`, `(keep (item b))`, `(keep (exclude a))` and
 `(keep (exec (0 neq-test) …))`. -/
 
-private def source_test6_space : CSpace :=
+def source_test6_space : CSpace :=
   [.expression [.symbol "item", .symbol "a"],
    .expression [.symbol "item", .symbol "b"],
    .expression [.symbol "exclude", .symbol "a"]]
 
-private def source_test6_rule : SourceExecRule :=
+def source_test6_rule : SourceExecRule :=
   ⟨0, "neq-test",
     .explicit [
       .btm (.expression [.symbol "exclude", .var "x"]),
@@ -1453,11 +1457,11 @@ theorem source_test6_neq :
 ```
 Expected: binds `x=a`, removes `(item a)`, no remaining `(item ?)` atoms → no match. -/
 
-private def source_test7_space : CSpace :=
+def source_test7_space : CSpace :=
   [.expression [.symbol "item", .symbol "a"],
    .expression [.symbol "exclude", .symbol "a"]]
 
-private def source_test7_rule : SourceExecRule :=
+def source_test7_rule : SourceExecRule :=
   ⟨0, "neq-empty",
     .explicit [
       .btm (.expression [.symbol "exclude", .var "x"]),
@@ -1485,13 +1489,13 @@ Expected: binds `x=a`, removes `(item a)`, matches `(item b)` AND `(item c)`.
 The kernel fires on both rows at once: `mork run` prints `(item a)`, `(found b)`,
 `(found c)` and `(exclude a)`. -/
 
-private def source_test8_space : CSpace :=
+def source_test8_space : CSpace :=
   [.expression [.symbol "item", .symbol "a"],
    .expression [.symbol "item", .symbol "b"],
    .expression [.symbol "item", .symbol "c"],
    .expression [.symbol "exclude", .symbol "a"]]
 
-private def source_test8_rule : SourceExecRule :=
+def source_test8_rule : SourceExecRule :=
   ⟨0, "neq-multi",
     .explicit [
       .btm (.expression [.symbol "exclude", .var "x"]),

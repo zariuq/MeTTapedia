@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.TransformActuation
-import Mettapedia.GSLT.Core.HistoryResolver
+module
+
+public import Mettapedia.CognitiveArchitecture.TransformActuation
+public import Mettapedia.GSLT.Core.HistoryResolver
 
 /-! # A bilateral change of purpose in the world state
 
@@ -9,6 +11,9 @@ revision. Ordinary action permissions are separate labels. Ground-step
 admission checks this requirement for every selection of occurrences.
 Issuance by the two parties is assumed to be protected by the environment.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.PurposeRevisionOnTransform
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -43,11 +48,11 @@ theorem requires_both {old new : ℕ} {before after : Conf}
   obtain ⟨o,member,same⟩ := corresponding paired required
   exact ⟨o,legal.occurrences.taken_subset (List.mem_toFinset.mpr member),same⟩
 
-private def p0 : Occ := (purpose 0,0)
-private def left : Occ := (endorsement false 0 1,0)
-private def right : Occ := (endorsement true 0 1,0)
-private def agreed : Conf := ⟨[],{p0,left,right}⟩
-private def mismatch : Conf := ⟨[],{p0,left,(endorsement true 0 2,0)}⟩
+def p0 : Occ := (purpose 0,0)
+def left : Occ := (endorsement false 0 1,0)
+def right : Occ := (endorsement true 0 1,0)
+def agreed : Conf := ⟨[],{p0,left,right}⟩
+def mismatch : Conf := ⟨[],{p0,left,(endorsement true 0 2,0)}⟩
 private def chosen : Selection Occ := ⟨[p0,left,right],[],[(purpose 1,0),(transitionLabel 13 0 1,0)]⟩
 
 theorem revision_fires_once :

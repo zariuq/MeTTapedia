@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.QuotedNames
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.QuotedNames
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
 
 /-!
 # Reflection: data stays data, and restricted readers preserve value equality
@@ -33,6 +35,9 @@ theory. `bag(a, b)` and `bag(b, a)` compute the same bag. A value reader of the 
 `bag(a, b)` steps on both; a syntax reader steps on `bag(a, b)` only (`syntax_reader_separates`,
 `value_reader_same`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

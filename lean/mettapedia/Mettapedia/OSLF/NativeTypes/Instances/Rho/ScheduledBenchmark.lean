@@ -1,5 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.ScheduledControls
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Recorded
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.ScheduledControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.ScheduledControls
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Recorded
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.Recorded
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

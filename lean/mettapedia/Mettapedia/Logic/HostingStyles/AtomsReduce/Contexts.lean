@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Quotation
-import Mettapedia.Logic.HostingStyles.ContextReadings.Summary
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Quotation
+public import Mettapedia.Logic.HostingStyles.ContextReadings.Summary
 
 /-!
 # The candidate in which atoms reduce, with contexts
@@ -40,6 +42,9 @@ What the readings in which atoms are free do host with all contexts, the pure
 calculus on the terms with boundedly many free variables, is the content of
 the module `ScopedContexts`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

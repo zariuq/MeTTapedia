@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.Conservation
-import Mettapedia.Logic.HostingStyles.ContextReadings.ProbeReadings
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.Conservation
+public import Mettapedia.Logic.HostingStyles.ContextReadings.ProbeReadings
 
 /-!
 # Reduction in a sort that no constructor takes: what it costs with contexts
@@ -30,6 +32,9 @@ run constructor hosts the rule-table evaluator with its contexts**
 terms does not lift to contexts, and the obstruction is where reduction
 lives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

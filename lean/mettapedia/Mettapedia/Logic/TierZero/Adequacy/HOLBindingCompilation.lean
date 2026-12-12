@@ -1,5 +1,47 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
-import Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
+public import Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
+
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
+import all Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
+import all Mettapedia.Logic.TierZero.Adequacy.HOLGraphCertificateExport
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Compilation of an ordinary HOL primitive history into the shared-symbol
 binding graph and reception through each active-frontier Tier-0 evaluator. -/
@@ -86,7 +128,7 @@ private theorem instruction_tape (key : String) (img : Image) :
   simp [instructions,Function.comp_def,activeRow,List.mapM_append,List.mapM_map,← Option.pure_def]
   rfl
 
-private def source (p : AxiomPolicy) [DecidablePred p] (b : Backend)
+def source (p : AxiomPolicy) [DecidablePred p] (b : Backend)
     (ctx : DefinitionAdapters.TheoryContext) (img : Image) := do
   let atoms ← HOLSyntaxArena.replay img.syntaxRows
   let db ← HOLGraphInference.readTables atoms img.certificate.tables
@@ -147,3 +189,5 @@ theorem compiled_triangle (key : String) (p : AxiomPolicy) [DecidablePred p] (b 
 
 #print axioms compiled_triangle
 end Mettapedia.Logic.TierZero.Adequacy.HOLBindingCompilation
+
+end

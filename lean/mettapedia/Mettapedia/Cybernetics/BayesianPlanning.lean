@@ -1,13 +1,15 @@
-import Mettapedia.ProbabilityTheory.BayesianInference
-import Mettapedia.Cybernetics.ApproximateAdequacy.BayesianDecision
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveBelief
-import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
-import Mettapedia.Cybernetics.ApproximateAdequacy.ObservationCoupling
-import Mettapedia.Cybernetics.ApproximateAdequacy.BayesianGoalTransfer
-import Mettapedia.KR.ConceptOntology.StochasticSufficiency
-import Mettapedia.Logic.WorldModel.Bayesian
-import Mettapedia.GSLT.Scope.BayesianDependencyReuse
-import Mettapedia.GSLT.Scope.BayesianSquares
-import Mettapedia.GSLT.Scope.ConstraintRepresentations
-import Mettapedia.KR.ConceptOntology.AdmissibleRepresentation
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BayesianDecision
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveBelief
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ControllerCoupling
+public import Mettapedia.Cybernetics.ApproximateAdequacy.ObservationCoupling
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BayesianGoalTransfer
+public import Mettapedia.KR.ConceptOntology.StochasticSufficiency
+public import Mettapedia.Logic.WorldModel.Bayesian
+public import Mettapedia.GSLT.Scope.BayesianDependencyReuse
+public import Mettapedia.GSLT.Scope.BayesianSquares
+public import Mettapedia.GSLT.Scope.ConstraintRepresentations
+public import Mettapedia.KR.ConceptOntology.AdmissibleRepresentation

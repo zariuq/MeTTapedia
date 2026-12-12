@@ -1,7 +1,9 @@
-import Mettapedia.Data.List.OptionMapM
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedOperations
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.Data.List.OptionMapM
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedOperations
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-! # In-module operation signatures for a direct indexed presentation
 
@@ -13,6 +15,9 @@ operation declarations and checked for type formation in the chosen model.
 A previously checked implementation can be linked only at its original
 indexed presentation and a convertible declared type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedOperations
@@ -30,7 +35,7 @@ structure Source where
 
 /-- The existing direct selector sees every non-operation block and
 retains its checks on the module header, theory shape, entry and imports. -/
-private def direct (source : ModuleSource.Module) : Option DirectModule := do
+def direct (source : ModuleSource.Module) : Option DirectModule := do
   let [theory] := source.theories | none
   let .extend none blocks := theory.body | none
   let kept := blocks.filter fun block => match block with | .operations _ => false | _ => true
@@ -92,7 +97,7 @@ def checkOperation (rows : List (String × Profile H)) (op : Operation) : Option
     some ⟨op,p,level,check.1,FormationSensitiveElaboration.replay_sound R D check.2⟩
   else none
 
-private def Source.requiredProfiles (data : Source) (globals : Globals H) (projections : Projections H)
+def Source.requiredProfiles (data : Source) (globals : Globals H) (projections : Projections H)
     (qualify : String → Lean.Name) : Option (List (String × Profile H)) :=
   if data.operations.isEmpty then some [] else data.profiles globals projections qualify
 

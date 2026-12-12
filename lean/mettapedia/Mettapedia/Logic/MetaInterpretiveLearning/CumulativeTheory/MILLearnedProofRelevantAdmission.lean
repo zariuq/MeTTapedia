@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedChain
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILSemanticAdequacy
-import Mettapedia.GSLT.LanguageDef.InferenceExtensionAdmission
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedChain
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILSemanticAdequacy
+public import Mettapedia.GSLT.LanguageDef.InferenceExtensionAdmission
 
 /-!
 # Proof-relevant admission of a learned MIL chain
@@ -16,6 +18,9 @@ language.  Thus the learned rule is neither a privileged MIL evaluator nor a
 new source of theoremhood: it is checked presentation data whose meaning is an
 ordinary proof-relevant cumulative-tower candidate relation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

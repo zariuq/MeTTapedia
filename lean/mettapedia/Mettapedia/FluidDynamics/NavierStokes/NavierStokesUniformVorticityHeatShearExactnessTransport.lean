@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessStreamwise
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessVertical
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessFull
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessStreamwise
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessVertical
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearExactnessFull
 
 /-!
 # Transported Heat-Shear Exactness for Uniform-Vorticity Continuation
@@ -8,6 +10,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShe
 This module contains the transported and transported-full-drift heat-shear
 exactness surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,36 +1,40 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryConcentrationObstruction
-import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
-import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
-import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
-import Mettapedia.Computability.PNP.CruxSynthesisRegression
-import Mettapedia.Computability.PNP.CoarseProjectionObstruction
-import Mettapedia.Computability.PNP.KpolyPolynomialFunctorAgreementObstruction
-import Mettapedia.Computability.PNP.KpolyQuantaleShortcutRemovalCanary
-import Mettapedia.Computability.PNP.Barriers.ReplacementOpened
-import Mettapedia.Computability.PNP.PNPv13AtomicBudgetLedgerAuditorCanaries
-import Mettapedia.Computability.PNP.PNPv13CDENFNormalizerCanaries
-import Mettapedia.Computability.PNP.PNPv13FiniteGibbsDobrushinCanaries
-import Mettapedia.Computability.PNP.PNPv13AppendixDIdentityReadoutFamily
-import Mettapedia.Computability.PNP.PNPv13SwitchedHistoryProductAuditorCanaries
-import Mettapedia.Computability.PNP.PNPv13TraceFactorizationCanaries
-import Mettapedia.Computability.PNP.PNPSteelmanConditional
-import Mettapedia.Computability.PNP.PostSwitchInputObstruction
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionExactZAB
-import Mettapedia.Computability.PNP.V13CDENF
-import Mettapedia.Computability.PNP.V13ConditionalClash
-import Mettapedia.Computability.PNP.V13EvidenceSpine
-import Mettapedia.Computability.PNP.V13FaithfulnessAudit
-import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
-import Mettapedia.Computability.PNP.V13ObserverLadder
-import Mettapedia.Computability.PNP.V13PhaseEConcrete
-import Mettapedia.Computability.PNP.V13PhaseEScaled
-import Mettapedia.Computability.PNP.V13RealRungOneAdaptiveRows
-import Mettapedia.Computability.PNP.V13RealRungOneLinear
-import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
-import Mettapedia.Computability.PNP.V13RealRungOneRowObservers
-import Mettapedia.Computability.PNP.V13RealRungOneStaticRows
-import Mettapedia.Computability.PNP.V13RealRungTwoBitJunta
-import Mettapedia.Computability.PNP.WeaknessCalculus
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryConcentrationObstruction
+public import Mettapedia.Computability.PNP.ClockedKpolyActualGapClosure
+public import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
+public import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
+public import Mettapedia.Computability.PNP.CruxSynthesisRegression
+public import Mettapedia.Computability.PNP.CoarseProjectionObstruction
+public import Mettapedia.Computability.PNP.KpolyPolynomialFunctorAgreementObstruction
+public import Mettapedia.Computability.PNP.KpolyQuantaleShortcutRemovalCanary
+public import Mettapedia.Computability.PNP.Barriers.ReplacementOpened
+public import Mettapedia.Computability.PNP.PNPv13AtomicBudgetLedgerAuditorCanaries
+public import Mettapedia.Computability.PNP.PNPv13CDENFNormalizerCanaries
+public import Mettapedia.Computability.PNP.PNPv13FiniteGibbsDobrushinCanaries
+public import Mettapedia.Computability.PNP.PNPv13AppendixDIdentityReadoutFamily
+public import Mettapedia.Computability.PNP.PNPv13SwitchedHistoryProductAuditorCanaries
+public import Mettapedia.Computability.PNP.PNPv13TraceFactorizationCanaries
+public import Mettapedia.Computability.PNP.PNPSteelmanConditional
+public import Mettapedia.Computability.PNP.PostSwitchInputObstruction
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionExactZAB
+public import Mettapedia.Computability.PNP.V13CDENF
+public import Mettapedia.Computability.PNP.V13ConditionalClash
+public import Mettapedia.Computability.PNP.V13EvidenceSpine
+public import Mettapedia.Computability.PNP.V13FaithfulnessAudit
+public import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
+public import Mettapedia.Computability.PNP.V13ObserverLadder
+public import Mettapedia.Computability.PNP.V13PhaseEConcrete
+public import Mettapedia.Computability.PNP.V13PhaseEScaled
+public import Mettapedia.Computability.PNP.V13RealRungOneAdaptiveRows
+public import Mettapedia.Computability.PNP.V13RealRungOneLinear
+public import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+public import Mettapedia.Computability.PNP.V13RealRungOneRowObservers
+public import Mettapedia.Computability.PNP.V13RealRungOneStaticRows
+public import Mettapedia.Computability.PNP.V13RealRungTwoBitJunta
+public import Mettapedia.Computability.PNP.WeaknessCalculus
+@[expose] public section
+
 /-!
 # PNP proof state
 
@@ -1992,3 +1996,5 @@ theorem currentPNPV13ObserverLadder_node :
       phaseEScaledObserverLadderMap_length,
       phaseEScaledObserverLadderMap_has_no_unlabeled_stop⟩
 end Mettapedia.Computability.PNP
+
+end

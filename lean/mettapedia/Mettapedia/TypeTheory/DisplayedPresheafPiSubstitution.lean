@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafPi
-import Mettapedia.TypeTheory.DisplayedPresheafSigma
-import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafPi
+public import Mettapedia.TypeTheory.DisplayedPresheafSigma
+public import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
 
 /-!
 # Substitution for displayed-presheaf dependent functions
@@ -10,6 +12,9 @@ Pi is transported to the same displayed families used by the presheaf CwF.
 The codomain comparison is the already proved total-element substitution
 square, retaining dependent witnesses and their contextual action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
 
 /-!
 # Collider Singleton Bridge (Thin Module)
@@ -7,6 +9,9 @@ import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
 This module deliberately uses `abbrev` re-exports only, to avoid re-elaborating
 heavy collider theorems in wrapper proofs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNColliderSingletonBridge
 

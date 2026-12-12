@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSourceSpecialization
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledEquationEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSourceSpecialization
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledEquationEntry
 
 /-!
 # Work charged by PeTTa slot regions
@@ -9,6 +11,9 @@ materialized on the selected path. Observation work is a separate price
 depending on the actual operands and reached world. Preparation is shared
 across calls. Source-transition debits stay distinct from these charges.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRegionCost
@@ -96,16 +101,16 @@ def regionCost {layout : List String} {written : Atom} (prices : Prices) (world 
       pure (tested + 1 + selected)
   | _ => none
 
-private def constantPrices : Prices :=
+def constantPrices : Prices :=
   ⟨fun _ _ => 1, fun _ _ => 1, fun _ => 1⟩
 
-private def world : Effects.State := NamedSpaces.Store.new [] []
-private def saved : Subst := [("value", .symbol "witness")]
-private def caller : Eval.Configuration := Eval.start world (.symbol "start")
+def world : Effects.State := NamedSpaces.Store.new [] []
+def saved : Subst := [("value", .symbol "witness")]
+def caller : Eval.Configuration := Eval.start world (.symbol "start")
 
-private def selected : Atom := .symbol "kept"
+def selected : Atom := .symbol "kept"
 
-private def exampleSource (n : Nat) : Atom :=
+def exampleSource (n : Nat) : Atom :=
   let observed := .expression [.symbol "get-metatype", .var "value"]
   let condition := .expression [.symbol "==", observed, .symbol "Symbol"]
   .expression [.symbol "if", condition, selected, openSpine n]

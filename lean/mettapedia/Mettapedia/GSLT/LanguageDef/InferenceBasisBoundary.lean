@@ -1,5 +1,7 @@
-import Mettapedia.Logic.InferenceBasis
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.Logic.InferenceBasis
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Removing a primitive can be an undecidable question
@@ -13,6 +15,8 @@ This is a concrete obstruction to a general effective basis minimizer. It
 does not prevent proving minimality for a particular kernel or a restricted
 class. The evaluation bound is a witness for `Code.evaln`, not a machine clock.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

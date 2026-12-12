@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-!
 # Canonical authored templates and occurrence spines
@@ -7,6 +9,8 @@ These syntax checks inspect binder display metadata in actual rule sides,
 premises and explicit occurrence arguments. Accepted templates equal their
 display-erased presentation. No operational-language dependency is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

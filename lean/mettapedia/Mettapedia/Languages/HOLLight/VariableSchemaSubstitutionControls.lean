@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.VariableSchemaSubstitution
-import Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
+module
+
+public import Mettapedia.Languages.OpenTheory.VariableSchemaSubstitution
+public import Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
 
 /-!
 # Simultaneous variable-schema substitution controls
@@ -8,6 +10,9 @@ Crossing replacements are inserted once. A self-referencing replacement does
 not recursively substitute itself. Binders retain their own variable while
 the two outer parameters exchange positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

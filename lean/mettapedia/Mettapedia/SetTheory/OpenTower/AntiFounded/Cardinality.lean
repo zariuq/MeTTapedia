@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
 
 /-!
 # `B_κ` has exactly `κ` members for `κ` inaccessible
@@ -13,6 +15,9 @@ the members of `B_κ`, presented without repetition, are exactly `κ` many
 
 At `ω` the law fails: `B_ℵ₀` is uncountable (`not_smallMembers_succ_aleph0_branching`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

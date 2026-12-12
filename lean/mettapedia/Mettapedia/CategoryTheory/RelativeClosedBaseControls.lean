@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseInterpretation
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseInterpretation
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!+# Complete values and a rejected base comparison declaration
 
@@ -11,6 +13,8 @@ actual coordinate exchange: its headers are formed, but its declared inverse
 equation is false. Thus arbitrary meanings for the inverse names do not earn
 the base preservation diagrams.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

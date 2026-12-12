@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateMorphism
-import Mettapedia.TypeTheory.ContextualCartesianCellIdentity
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateMorphism
+public import Mettapedia.TypeTheory.ContextualCartesianCellIdentity
 
 /-!
 # Identity propagation through guarded and proposition contexts
@@ -14,6 +16,9 @@ naturality and the chosen proposition substitution law.
 No component identity for all guarded contexts or all proposition contexts
 is an admission field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

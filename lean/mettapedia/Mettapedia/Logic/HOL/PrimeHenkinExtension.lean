@@ -1,5 +1,9 @@
-import Mathlib.Order.PrimeSeparator
-import Mettapedia.Logic.HOL.LindenbaumSet
+module
+
+public import Mathlib.Order.PrimeSeparator
+public import Mettapedia.Logic.HOL.LindenbaumSet
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

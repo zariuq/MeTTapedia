@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.SeparationAlgebra
-import Mettapedia.GSLT.Causality.ResourceProduct
+module
+
+public import Mettapedia.GSLT.Logic.SeparationAlgebra
+public import Mettapedia.GSLT.Causality.ResourceProduct
 
 /-!
 # Separation assertions for resource-system execution
@@ -20,6 +22,8 @@ The predicates below concern one transition. `SafeTriple` includes progress
 as well as the postcondition for every permitted transition; it makes no claim
 of termination, fairness, or freedom from errors absent from the given system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

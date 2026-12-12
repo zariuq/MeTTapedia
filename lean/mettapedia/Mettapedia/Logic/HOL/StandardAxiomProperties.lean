@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Property-explicit choice and infinity axioms for simple type theory
@@ -22,6 +24,8 @@ The semantic theorems identify the exact model properties consumed by the
 two formulas.  In particular, neither axiom is inferred from the syntax or
 from extensionality alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

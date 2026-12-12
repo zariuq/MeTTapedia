@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Ordered segments of recursive child indices
@@ -7,6 +9,8 @@ A segment retains its length and child index. Flattening preserves repeated
 indices as distinct positions; concatenation shifts later slots by the entire
 preceding length. This is an ordered sequence, not a set of child indices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.OrderedPositionSegments

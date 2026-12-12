@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionExistence
-import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionExistence
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
 
 /-!
 # Open and closed dynamic-prefix controls
@@ -8,6 +10,9 @@ The same suffix child survives zero, repeated and heterogeneous prefix
 segments. Open counts retain their original variables. Empty plans and
 unrepresented indices cannot supply a lookup witness in the natural model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

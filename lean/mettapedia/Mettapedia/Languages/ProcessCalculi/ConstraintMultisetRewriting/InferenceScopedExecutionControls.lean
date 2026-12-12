@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplicationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProjectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplicationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceProjectionControls
 
 /-! # A concrete returned scoped inference with retained off-query roots -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

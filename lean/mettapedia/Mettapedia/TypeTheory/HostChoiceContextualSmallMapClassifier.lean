@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualCoveredRelationClassifier
-import Mettapedia.TypeTheory.HostChoiceContextualSmallMaps
+module
+
+public import Mettapedia.TypeTheory.ContextualCoveredRelationClassifier
+public import Mettapedia.TypeTheory.HostChoiceContextualSmallMaps
 
 /-!
 # Optional full small-relation classification at a fixed bound
@@ -13,6 +15,9 @@ The membership projection and both directions of its literal classification
 pullback are actual maps. A present support predicate is not substituted for
 the full future classifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

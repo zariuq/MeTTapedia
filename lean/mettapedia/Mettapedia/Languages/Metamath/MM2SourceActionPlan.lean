@@ -1,6 +1,25 @@
-import Mettapedia.Languages.Metamath.MM2NormalDataRows
-import Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+module
 
+public import Mettapedia.Languages.Metamath.MM2NormalDataRows
+import all Mettapedia.Languages.Metamath.MM2NormalDataRows
+public import Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+import all Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Mathlib.Data.List.Dedup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Proof-neutral source-state action plans for ordered MM2 ingestion
 
@@ -12,6 +31,9 @@ Ordinary statements authorize their actions at their source position.  A
 `$p` statement records the same delta behind a proof gate: its assertion rows
 may be published only by the existing proof-success continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -1439,13 +1461,13 @@ theorem buildSourceActionPlansFrom_provable_payload_rows_neutral
 
 /-! ## Small raw-source controls -/
 
-private def actionPlanFixtureOwner : Atom :=
+def actionPlanFixtureOwner : Atom :=
   stringAtom "metamath-action-plan-unit"
 
-private def actionPlanFiles (source : String) : FileMap := fun name =>
+def actionPlanFiles (source : String) : FileMap := fun name =>
   if name = "unit.mm" then some source.toUTF8 else none
 
-private def rawUnitPlanCheck : Bool :=
+def rawUnitPlanCheck : Bool :=
   match transformRawSource actionPlanFixtureOwner
       (actionPlanFiles "$c w $. th $p w $= ? $.")
       mmLean4CompatPolicy "unit.mm" with
@@ -1465,17 +1487,17 @@ plan followed by a nonempty proof-gated theorem publication plan. -/
 theorem rawUnitPlanCheck_eq_true : rawUnitPlanCheck = true := by
   decide
 
-private def containsAdd : List RuntimeAction → Bool
+def containsAdd : List RuntimeAction → Bool
   | [] => false
   | .add _ :: _ => true
   | .remove _ :: rest => containsAdd rest
 
-private def containsRemove : List RuntimeAction → Bool
+def containsRemove : List RuntimeAction → Bool
   | [] => false
   | .remove _ :: _ => true
   | .add _ :: rest => containsRemove rest
 
-private def scopedUnitPlanCheck : Bool :=
+def scopedUnitPlanCheck : Bool :=
   match transformRawSource actionPlanFixtureOwner
       (actionPlanFiles
         "$c wff $. ${ $v ph $. wph $f wff ph $. $}")

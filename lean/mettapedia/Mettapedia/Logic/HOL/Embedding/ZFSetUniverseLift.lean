@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
 
 /-!
 # A larger set code for the entire lower-universe ZFSet carrier
@@ -10,6 +12,8 @@ This is not an internal universal set and requires no inaccessible-cardinal
 hypothesis. Set-operation compatibility is stated for the actual operations
 on each side, rather than operations defined by transporting the originals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

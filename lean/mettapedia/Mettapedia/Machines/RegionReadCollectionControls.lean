@@ -1,9 +1,13 @@
-import Mettapedia.Machines.RegionReadCollection
-import Mettapedia.Machines.RegionReadStability
-import Mettapedia.Machines.ResourceOwnershipOptimality
+module
+
+public import Mettapedia.Machines.RegionReadCollection
+public import Mettapedia.Machines.RegionReadStability
+public import Mettapedia.Machines.ResourceOwnershipOptimality
 
 /-! Nested pending reads, returned handles, fallback inputs, cycles and
 missing-root controls for operation-level collection. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

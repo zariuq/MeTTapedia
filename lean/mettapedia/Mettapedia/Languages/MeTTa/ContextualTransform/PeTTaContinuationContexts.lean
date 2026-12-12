@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
 
 /-!
 # Completed source operands and their real caller continuations
@@ -10,6 +12,8 @@ rules retain branch substitutions and the prescribed copy/use increments.
 These are completed-path laws; suspension before completion stays in the
 source machine and is not mistaken for an empty operand.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

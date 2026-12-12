@@ -1,0 +1,78 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -387,6 +387,7 @@
+     uint8_t needed_idx_mask; /* bits 0..3: arg_idx[0..3], bit 4: pair12_idx */
+     TcalcKeyIndex arg_idx[TCALC_DATA_IDX_COLS];
+     bool col_has_float[TCALC_DATA_IDX_COLS];
++    bool col_has_nested_float[TCALC_DATA_IDX_COLS];
+     TcalcKeyIndex pair12_idx;
+     bool pair12_has_float;
+ } TcalcDataRelIndex;
+@@ -517,6 +518,7 @@
+     for (uint32_t p = 0u; p < TCALC_DATA_IDX_COLS; p++) {
+         tcalc_key_idx_free(&rel->arg_idx[p]);
+         rel->col_has_float[p] = false;
++        rel->col_has_nested_float[p] = false;
+     }
+     tcalc_key_idx_free(&rel->pair12_idx);
+     rel->pair12_has_float = false;
+@@ -2526,6 +2528,21 @@
+     return true;
+ }
+ 
++/* Exact term ids are not an HE key for compounds containing floats:
++ * (key 1) and (key 1.0) can compare equal. Inspect only compound keys in
++ * the columns the planner actually indexes. */
++static bool tcalc_index_contains_float(const TcTerms *terms, TcTerm term,
++                                        TcTerm marker, uint32_t depth) {
++    if (tc_kind(terms, term) != TC_EXPRESSION) return false;
++    if (depth > TCALC_SPACE_MAX_DEPTH) return true;
++    uint32_t length = tc_length(terms, term);
++    if (length == 2u && tc_item(terms, term, 0u) == marker) return true;
++    for (uint32_t i = 0u; i < length; i++)
++        if (tcalc_index_contains_float(terms, tc_item(terms, term, i), marker, depth + 1u))
++            return true;
++    return false;
++}
++
+ static bool tcalc_data_rel_build_indexes(TcalcSpaceCacheEntry *entry,
+                                          TcalcDataRelIndex *rel,
+                                          char *err, size_t err_cap) {
+@@ -2541,6 +2558,7 @@
+     if (max_cols > TCALC_DATA_IDX_COLS) max_cols = TCALC_DATA_IDX_COLS;
+     for (uint32_t p = 0u; p < max_cols; p++) {
+         rel->col_has_float[p] = false;
++        rel->col_has_nested_float[p] = false;
+         if ((mask & (uint8_t)(1u << p)) == 0u) continue;
+         bool any_key = false;
+         bool has_float = false;
+@@ -2552,6 +2570,9 @@
+                 double fv = 0.0;
+                 if (tcalc_term_as_float(terms, entry->float_sym, arg, &fv))
+                     has_float = true;
++                else if (entry->numbers_by_value && !rel->col_has_nested_float[p] &&
++                         tcalc_index_contains_float(terms, arg, entry->float_sym, 0u))
++                    rel->col_has_nested_float[p] = true;
+                 kbuf[i] = tcalc_col_key(ar, arg);
+                 any_key = true;
+             } else {
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -890,6 +890,17 @@
+     for (uint32_t p = 0u; p < check_cols; p++) {
+         TcTerm arg_pat = tc_item(terms, pat_tc, p + 1u);
+         TcTerm v = tcalc_slg_try_inst_ground(terms, arg_pat, locals, 0u);
++        if (v && entry->numbers_by_value && tc_kind(terms, v) == TC_EXPRESSION &&
++            (rel->arg_idx[p].cap || (p < 2u && rel->pair12_idx.cap)) &&
++            !(tc_length(terms, v) == 2u && tc_item(terms, v, 0u) == entry->float_sym) &&
++            (rel->col_has_nested_float[p] ||
++             tcalc_index_contains_float(terms, v, entry->float_sym, 0u))) {
++            /* The interpreter owns the candidate order for mixed numeric
++             * representations. Do not serve an exact miss or reorder a
++             * future first/ordered observer by scanning a different word. */
++            st->fallback = true;
++            return;
++        }
+         if (v && tcalc_arg_key_index_safe(terms, entry->float_sym, v,
+                                           rel->col_has_float[p])) {
+             bound_val[p] = v;

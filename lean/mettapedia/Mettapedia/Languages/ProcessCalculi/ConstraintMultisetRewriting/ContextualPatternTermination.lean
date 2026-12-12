@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeChoiceProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRigid
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnrefutedPatternAvailability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeChoiceProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRigid
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnrefutedPatternAvailability
 
 /-!
 # The actual structural-pattern driver finishes without a supplied model
@@ -11,6 +13,8 @@ owner supplies a finite shape model whenever it declines to refute. That
 model measures the actual frame-changing choices; no higher-order model or
 termination witness is supplied to execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.UnificationClauses
-import Mettapedia.GSLT.Compilation.Uniform.TypingUnknowns
-import Mettapedia.GSLT.Compilation.Uniform.PatternRows
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.UnificationClauses
+public import Mettapedia.GSLT.Compilation.Uniform.TypingUnknowns
+public import Mettapedia.GSLT.Compilation.Uniform.PatternRows
 
 /-!
 # Typing under unknown contexts, as clauses
@@ -10,8 +12,12 @@ and unknowns by the name, the index or the position they stand for. Two unknowns
 (`differ_iff`): names by the source's own freshness check, numbers and positions structurally.
 
 A pattern is typed at a ground binder context (`contextRow`): the clause of typing derives exactly the types the pattern
-has under that context, extended by some loose binders, and some free context (`typed_iff`).
+has under that context, extended by some loose binders, and some free context (`typed_iff`). The clauses read binders
+without labels, so a pattern is read in its label-free form (`Pattern.hasCanonicalBinderMetadata`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1413,12 +1419,14 @@ theorem constructor_included (typing : TypingProgram language R program) {rule :
   typing.grammar _ (List.mem_flatMap.mpr ⟨rule, member, by simp [ruleClauses, notCarrier, lowered]⟩)
 
 mutual
-  /-- **Every generated list of equations is derived by generation**, before any given equations. -/
+  /-- **Every generated list of equations is derived by generation**, before any given equations.
+  The clauses read binders without labels, so the pattern is one without labels. -/
   theorem generate_complete (typing : TypingProgram language R program) :
       ∀ {p : Pattern} {τ : TypeTerm} {ctx : List TypeTerm} {π : List ℕ} {E : List (TypeTerm × TypeTerm)},
-      Generates language p τ ctx π E → ∀ acc : List (TypeTerm × TypeTerm),
+      Generates language p τ ctx π E → p.hasCanonicalBinderMetadata = true →
+        ∀ acc : List (TypeTerm × TypeTerm),
         Derives R program generateRelation (generateRow p τ ctx π acc) (eqsRow typeCodes (E ++ acc))
-    | .bvar index, τ, ctx, π, _, .bvarInside (T := T) found, acc => by
+    | .bvar index, τ, ctx, π, _, .bvarInside (T := T) found, _, acc => by
         have looked := lookup_complete typing ctx index
         have typeIs : lookupType ctx index = T := by simp [lookupType, found]
         rw [typeIs] at looked
@@ -1429,7 +1437,7 @@ mutual
             subst inside
             simpa [goalHolds, pick] using looked)
         simpa [generateBvar, quint, pick, generateRow, encode, eqsRow] using clause
-    | .bvar index, τ, ctx, π, _, .bvarLoose outside, acc => by
+    | .bvar index, τ, ctx, π, _, .bvarLoose outside, _, acc => by
         have looked := lookup_complete typing ctx index
         have typeIs : lookupType ctx index = TypingUnknowns.unknown (.loose (index - ctx.length)) := by
           simp [lookupType, List.getElem?_eq_none outside]
@@ -1442,14 +1450,15 @@ mutual
             subst inside
             simpa [goalHolds, pick] using looked)
         simpa [generateBvar, quint, pick, generateRow, encode, eqsRow] using clause
-    | .fvar name, τ, ctx, π, _, .fvar, acc => by
+    | .fvar name, τ, ctx, π, _, .fvar, _, acc => by
         have clause := derives_of_clause (R := R) (typing.included generateFvar (by simp [typingClauses]))
           (pick [.sym (labelCode name), termRow typeCodes τ, listRow (ctx.map (termRow typeCodes)), pathRow π,
             eqsRow typeCodes acc]) (fun _ inside => absurd inside List.not_mem_nil)
         simpa [generateFvar, quint, freeTerm, pick, generateRow, encode, eqsRow, termRow_unknown, unknownRow]
           using clause
-    | .lambda binder body, τ, ctx, π, _, .lambda (E := E) generated, acc => by
-        have inner := generate_complete typing generated acc
+    | .lambda binder body, τ, ctx, π, _, .lambda (E := E) generated, canonical, acc => by
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+        have inner := generate_complete typing generated canonical.2 acc
         have clause := derives_of_clause (R := R) (typing.included generateLambda (by simp [typingClauses]))
           (pick [optionRow binder, encode body, termRow typeCodes τ, listRow (ctx.map (termRow typeCodes)),
             pathRow π, eqsRow typeCodes acc, eqsRow typeCodes (E ++ acc)]) (fun g inside => by
@@ -1459,9 +1468,10 @@ mutual
               using inner)
         simpa [generateLambda, quint, arrowRowTerm, nodeTerm, pick, generateRow, encode, eqsRow,
           termRow_arrowTerm, termRow_unknown, unknownRow] using clause
-    | .multiLambda arity binders body, τ, ctx, π, _, .multiLambda (E := E) generated, acc => by
+    | .multiLambda arity binders body, τ, ctx, π, _, .multiLambda (E := E) generated, canonical, acc => by
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
         have repeated := replicate_complete typing (TypingUnknowns.unknown (.node π 0)) ctx arity
-        have inner := generate_complete typing generated acc
+        have inner := generate_complete typing generated canonical.2 acc
         have clause := derives_of_clause (R := R)
           (typing.included generateMultiLambda (by simp [typingClauses]))
           (pick [numeral arity, namesRow binders, encode body, termRow typeCodes τ,
@@ -1475,9 +1485,11 @@ mutual
                 using inner)
         simpa [generateMultiLambda, quint, arrowRowTerm, binderRowTerm, nodeTerm, pick, generateRow, encode, eqsRow,
           termRow_arrowTerm, termRow_binderTerm, termRow_unknown, unknownRow] using clause
-    | .subst body value, τ, ctx, π, _, .subst (E₁ := E₁) (E₂ := E₂) bodyGenerated valueGenerated, acc => by
-        have valueDerived := generate_complete typing valueGenerated acc
-        have bodyDerived := generate_complete typing bodyGenerated (E₂ ++ acc)
+    | .subst body value, τ, ctx, π, _, .subst (E₁ := E₁) (E₂ := E₂) bodyGenerated valueGenerated, canonical,
+        acc => by
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+        have valueDerived := generate_complete typing valueGenerated canonical.2 acc
+        have bodyDerived := generate_complete typing bodyGenerated canonical.1 (E₂ ++ acc)
         have clause := derives_of_clause (R := R) (typing.included generateSubst (by simp [typingClauses]))
           (pick [encode body, encode value, termRow typeCodes τ, listRow (ctx.map (termRow typeCodes)), pathRow π,
             eqsRow typeCodes acc, eqsRow typeCodes (E₂ ++ acc), eqsRow typeCodes (E₁ ++ (E₂ ++ acc))])
@@ -1490,8 +1502,9 @@ mutual
                 using bodyDerived)
         rw [List.append_assoc]
         simpa [generateSubst, quint, pick, generateRow, encode] using clause
-    | .collection kind elements rest, τ, ctx, π, _, .collection (E := E) generated, acc => by
-        have inner := elements_complete typing generated acc
+    | .collection kind elements rest, τ, ctx, π, _, .collection (E := E) generated, canonical, acc => by
+        simp only [Pattern.hasCanonicalBinderMetadata] at canonical
+        have inner := elements_complete typing generated canonical acc
         have clause := derives_of_clause (R := R) (typing.included generateCollection (by simp [typingClauses]))
           (pick [.sym (collectionCode kind), encodeList elements, optionRow rest, termRow typeCodes τ,
             listRow (ctx.map (termRow typeCodes)), pathRow π, eqsRow typeCodes acc, eqsRow typeCodes (E ++ acc)])
@@ -1503,8 +1516,10 @@ mutual
         simpa [generateCollection, quint, collectionRowTerm, nodeTerm, pick, generateRow, encode, eqsRow,
           termRow_collectionTerm, termRow_unknown, unknownRow] using clause
     | .collection kind elements rest, τ, ctx, π, _,
-        .collectionConstructor (rule := rule) (elementType := element) (E := E) member shape generated, acc => by
-        have inner := elements_complete typing generated acc
+        .collectionConstructor (rule := rule) (elementType := element) (E := E) member shape generated,
+        canonical, acc => by
+        simp only [Pattern.hasCanonicalBinderMetadata] at canonical
+        have inner := elements_complete typing generated canonical acc
         have clause := derives_of_clause (R := R)
           (carrier_included typing member (bareCarrier_of_shape shape))
           (pick [encodeList elements, optionRow rest, termRow typeCodes τ, listRow (ctx.map (termRow typeCodes)),
@@ -1513,9 +1528,11 @@ mutual
             subst inside
             simpa [goalHolds, sext, quint, pick, elementsRow, numeral] using inner)
         simpa [generateCarrier, quint, constRowTerm, pick, generateRow, encode, eqsRow, termRow_const] using clause
-    | .apply _ arguments, τ, ctx, π, _, .constructor (rule := rule) (E := E) member notBare generated, acc => by
+    | .apply _ arguments, τ, ctx, π, _, .constructor (rule := rule) (E := E) member notBare generated, canonical,
+        acc => by
+        simp only [Pattern.hasCanonicalBinderMetadata] at canonical
         obtain ⟨t, lowered⟩ := parametersTerm_of_arguments generated
-        have inner := arguments_complete typing generated t lowered acc
+        have inner := arguments_complete typing generated canonical t lowered acc
         have clause := derives_of_clause (R := R)
           (constructor_included typing member (bareCarrier_none notBare) lowered)
           (pick [encodeList arguments, termRow typeCodes τ, listRow (ctx.map (termRow typeCodes)), pathRow π,
@@ -1530,16 +1547,17 @@ mutual
   theorem elements_complete (typing : TypingProgram language R program) :
       ∀ {elements : List Pattern} {τ : TypeTerm} {ctx : List TypeTerm} {π : List ℕ} {index : ℕ}
         {E : List (TypeTerm × TypeTerm)}, ElementsGenerate language elements τ ctx π index E →
-      ∀ acc : List (TypeTerm × TypeTerm),
+      Pattern.hasCanonicalBinderMetadataList elements = true → ∀ acc : List (TypeTerm × TypeTerm),
         Derives R program elementsRelation (elementsRow elements τ ctx π index acc) (eqsRow typeCodes (E ++ acc))
-    | [], τ, ctx, π, index, _, .nil, acc => by
+    | [], τ, ctx, π, index, _, .nil, _, acc => by
         have clause := derives_of_clause (R := R) (typing.included elementsNil (by simp [typingClauses]))
           (pick [termRow typeCodes τ, listRow (ctx.map (termRow typeCodes)), pathRow π, numeral index,
             eqsRow typeCodes acc]) (fun _ inside => absurd inside List.not_mem_nil)
         simpa [elementsNil, sext, quint, pick, elementsRow, encodeList] using clause
-    | element :: rest, τ, ctx, π, index, _, .cons (E₁ := E₁) (E₂ := E₂) first second, acc => by
-        have restDerived := elements_complete typing second acc
-        have elementDerived := generate_complete typing first (E₂ ++ acc)
+    | element :: rest, τ, ctx, π, index, _, .cons (E₁ := E₁) (E₂ := E₂) first second, canonical, acc => by
+        simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
+        have restDerived := elements_complete typing second canonical.2 acc
+        have elementDerived := generate_complete typing first canonical.1 (E₂ ++ acc)
         have clause := derives_of_clause (R := R) (typing.included elementsCons (by simp [typingClauses]))
           (pick [encode element, encodeList rest, termRow typeCodes τ, listRow (ctx.map (termRow typeCodes)),
             pathRow π, numeral index, eqsRow typeCodes acc, eqsRow typeCodes (E₂ ++ acc),
@@ -1554,10 +1572,11 @@ mutual
   theorem arguments_complete (typing : TypingProgram language R program) :
       ∀ {arguments : List Pattern} {parameters : List TermParam} {ctx : List TypeTerm} {π : List ℕ} {index : ℕ}
         {E : List (TypeTerm × TypeTerm)}, ArgumentsGenerate language arguments parameters ctx π index E →
+      Pattern.hasCanonicalBinderMetadataList arguments = true →
       ∀ (t : Tm), parametersTerm parameters = some t → ∀ acc : List (TypeTerm × TypeTerm),
         Derives R program argumentsRelation (argumentsRow arguments (groundRow t) ctx π index acc)
           (eqsRow typeCodes (E ++ acc))
-    | [], [], ctx, π, index, _, .nil, t, lowered, acc => by
+    | [], [], ctx, π, index, _, .nil, _, t, lowered, acc => by
         simp only [parametersTerm, Option.some.injEq] at lowered
         subst lowered
         have clause := derives_of_clause (R := R) (typing.included argumentsNil (by simp [typingClauses]))
@@ -1565,12 +1584,14 @@ mutual
           (fun _ inside => absurd inside List.not_mem_nil)
         simpa [argumentsNil, sext, quint, pick, argumentsRow, encodeList, groundRow] using clause
     | argument :: rest, parameter :: parameters, ctx, π, index, _,
-        .cons (expected := expected) (E₁ := E₁) (E₂ := E₂) representation expectedIs first second, t, lowered,
-        acc => by
+        .cons (expected := expected) (E₁ := E₁) (E₂ := E₂) representation expectedIs first second, canonical, t,
+        lowered, acc => by
+        simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
+        obtain ⟨argumentCanonical, restCanonical⟩ := canonical
         simp only [parametersTerm, expectedIs, Option.bind_some, Option.map_eq_some_iff] at lowered
         obtain ⟨restTerm, restLowered, rfl⟩ := lowered
-        have restDerived := arguments_complete typing second restTerm restLowered acc
-        have argumentDerived := generate_complete typing first (E₂ ++ acc)
+        have restDerived := arguments_complete typing second restCanonical restTerm restLowered acc
+        have argumentDerived := generate_complete typing first argumentCanonical (E₂ ++ acc)
         rw [List.append_assoc]
         cases parameter with
         | simple name type =>
@@ -1587,9 +1608,7 @@ mutual
               using clause
         | abstractionNamed binderName bodyName type =>
             obtain ⟨body, rfl⟩ : ∃ body, argument = .lambda none body := by
-              cases argument <;> simp_all [MatchesParameterRepresentation]
-              case lambda binder body =>
-                cases binder <;> simp_all
+              cases argument <;> simp_all [MatchesParameterRepresentation, Pattern.hasCanonicalBinderMetadata]
             have clause := derives_of_clause (R := R)
               (typing.included argumentsAbstraction (by simp [typingClauses]))
               (pick [encode body, encodeList rest, termRow typeCodes (TypingUnknowns.typeTerm expected),
@@ -1604,9 +1623,7 @@ mutual
               tagOf, encode, optionRow] using clause
         | multiAbstractionNamed binderNames bodyName type =>
             obtain ⟨arity, body, rfl⟩ : ∃ arity body, argument = .multiLambda arity [] body := by
-              cases argument <;> simp_all [MatchesParameterRepresentation]
-              case multiLambda arity binders body =>
-                cases binders <;> simp_all
+              cases argument <;> simp_all [MatchesParameterRepresentation, Pattern.hasCanonicalBinderMetadata]
             have clause := derives_of_clause (R := R)
               (typing.included argumentsMultiAbstraction (by simp [typingClauses]))
               (pick [encode body, encodeList rest, termRow typeCodes (TypingUnknowns.typeTerm expected),
@@ -1650,34 +1667,44 @@ theorem TypedProgram.unification {language : LanguageDef} {R : Relations} {progr
     (typed : TypedProgram language R program) : UnificationClauses.UnificationProgram typeCodes R program :=
   ⟨typed.unificationIncluded, typed.unificationOnly, differ_iff typed.differ⟩
 
-/-- **The clauses of typing derive exactly the types a pattern has under a binder context**, extended by some loose
-binders, and some free context. -/
-theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Clause}
-    (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
-    Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) ↔
+/-- Every derived typing judgment is sound, including on inputs with binder labels. -/
+theorem typed_sound {language : LanguageDef} {R : Relations} {program : List Clause}
+    (typed : TypedProgram language R program) {bound : List TypeExpr} {p : Pattern} {T : TypeExpr} :
+    Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) →
       ∃ (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (extra : List TypeExpr),
         Mettapedia.GSLT.LanguageDef.WellSorted.HasType language free (bound ++ extra) p T := by
   rw [← TypingUnknowns.typed_iff, contextRow_eq]
+  rintro ⟨depth, derived⟩
+  cases depth with
+  | zero => exact derived.elim
+  | succ depth =>
+      obtain ⟨c, member, isTyped, θ, input, output, goals⟩ := derived
+      obtain rfl := typed.onlyTyped c member isTyped
+      simp only [typedClause, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown,
+        Expr.app.injEq] at input
+      obtain ⟨ctxIs, pIs, TIs⟩ := input
+      have first := goals _ List.mem_cons_self
+      have second := goals _ (List.mem_cons_of_mem _ List.mem_cons_self)
+      simp only [goalHolds, quint, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+        DemandTransformation.inst_unknown, pIs, TIs, ctxIs] at first
+      obtain ⟨E, generated, eqsIs⟩ := generate_sound typed.typing depth p _ _ [] [] _ first
+      simp only [goalHolds, DemandTransformation.inst_unknown, unit, RootRewritesOnTheStep.inst_symTerm, eqsIs,
+        List.append_nil] at second
+      exact ⟨E, generated, (UnificationClauses.solve_iff typeCodes typed.unification E).mp ⟨depth, second⟩⟩
+
+/-- **The clauses of typing derive exactly the types a pattern has under a binder context**, extended by some loose
+binders, and some free context, for a pattern without binder labels. -/
+theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Clause}
+    (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr)
+    (canonical : p.hasCanonicalBinderMetadata = true) :
+    Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) ↔
+      ∃ (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (extra : List TypeExpr),
+        Mettapedia.GSLT.LanguageDef.WellSorted.HasType language free (bound ++ extra) p T := by
   constructor
-  · rintro ⟨depth, derived⟩
-    cases depth with
-    | zero => exact derived.elim
-    | succ depth =>
-        obtain ⟨c, member, isTyped, θ, input, output, goals⟩ := derived
-        obtain rfl := typed.onlyTyped c member isTyped
-        simp only [typedClause, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown,
-          Expr.app.injEq] at input
-        obtain ⟨ctxIs, pIs, TIs⟩ := input
-        have first := goals _ List.mem_cons_self
-        have second := goals _ (List.mem_cons_of_mem _ List.mem_cons_self)
-        simp only [goalHolds, quint, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
-          DemandTransformation.inst_unknown, pIs, TIs, ctxIs] at first
-        obtain ⟨E, generated, eqsIs⟩ := generate_sound typed.typing depth p _ _ [] [] _ first
-        simp only [goalHolds, DemandTransformation.inst_unknown, unit, RootRewritesOnTheStep.inst_symTerm, eqsIs,
-          List.append_nil] at second
-        exact ⟨E, generated, (UnificationClauses.solve_iff typeCodes typed.unification E).mp ⟨depth, second⟩⟩
-  · rintro ⟨E, generated, unifiable⟩
-    have generatedDerived := generate_complete typed.typing generated []
+  · exact typed_sound typed
+  · rw [← TypingUnknowns.typed_iff, contextRow_eq]
+    rintro ⟨E, generated, unifiable⟩
+    have generatedDerived := generate_complete typed.typing generated canonical []
     have solved := (UnificationClauses.solve_iff typeCodes typed.unification E).mpr unifiable
     rw [List.append_nil] at generatedDerived
     have clause := derives_of_clause (R := R) typed.typed
@@ -1688,6 +1715,17 @@ theorem typed_iff {language : LanguageDef} {R : Relations} {program : List Claus
         · simpa [goalHolds, quint, pick, generateRow, pathRow, eqsRow, typeRow] using generatedDerived
         · simpa [goalHolds, unit, pick] using solved)
     simpa [typedClause, unit, pick] using clause
+
+/-- Encoding the label-free representative makes the compiled typing query exact on every pattern. -/
+theorem typed_eraseBinderMetadata_iff {language : LanguageDef} {R : Relations} {program : List Clause}
+    (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) :
+    Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))
+        (.sym 0) ↔
+      ∃ (free : Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext) (extra : List TypeExpr),
+        Mettapedia.GSLT.LanguageDef.WellSorted.HasType language free (bound ++ extra) p T := by
+  rw [typed_iff typed bound _ T p.eraseBinderMetadata_hasCanonicalBinderMetadata]
+  exact exists_congr fun _ => exists_congr fun _ =>
+    Mettapedia.GSLT.LanguageDef.WellSorted.hasType_eraseBinderMetadata_iff
 
 end Mettapedia.GSLT.Compilation.Uniform.TypingClauses
 

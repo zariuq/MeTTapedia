@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleGrammarTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleGrammarTransport
 
 /-! All authored O0 kernel rules pass actual selected-rule admission.
 The result transports to prepared grammars and replacement provider rows,
 preserving the source declaration's real ordinal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

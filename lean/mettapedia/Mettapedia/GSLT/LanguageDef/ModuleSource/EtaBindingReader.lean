@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingInstances
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
 
 /-! # The public reader boundary for an eta-relocated declaration
 
@@ -8,6 +10,9 @@ eta-long row. To retain a named reading, its independently reconstructed
 dependency declaration must agree, and the reader's canonicalization must
 be retained. Both conclusions concern the existing public row operation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetPairingProofs
+module
+
+public import Mettapedia.Logic.HOL.SetPairingProofs
 
 /-!
 # Uniform retained membership schema for constructed pairs
@@ -8,6 +10,9 @@ consumers can instantiate this theorem rather than reconstruct the image and
 selection argument at each occurrence. All theory hypotheses remain attached.
 Native cached instantiation and discharge are separate consumers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -49,7 +54,7 @@ theorem membershipStatement_form : weakenCtx Γ (membershipStatement core epsilo
   rw [← reading]
   simp only [membershipStatement, HOL.rename, member, rename_unordered, Rename.lift]
 
-private theorem substituteWeak {type added : Ty Unit}
+theorem substituteWeak {type added : Ty Unit}
     (point : Term Const Γ added) (term : Term Const Γ type) :
     HOL.subst (Subst.single point) (HOL.rename Rename.weaken term) = term := instantiate_weaken point term
 

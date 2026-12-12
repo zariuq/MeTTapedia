@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedPremiseScan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedPremiseScan
 
 /-!
 # Posting order preserves multiplicity of legal port choices
@@ -9,6 +11,9 @@ A permutation of any candidate list induces a permutation
 of the whole family, including repeated occurrences of
 the same value in different positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

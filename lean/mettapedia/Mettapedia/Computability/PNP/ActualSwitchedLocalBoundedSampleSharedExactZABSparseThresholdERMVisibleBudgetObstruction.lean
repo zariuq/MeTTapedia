@@ -1,10 +1,12 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMVisibleBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMVisibleBudgetObstruction
 
 /-!
 # P vs NP route bridge: bounded-sample actual locality still faces the
@@ -29,6 +31,8 @@ already forces
 
 and is therefore impossible whenever `2*r + 2*k + 1 < n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

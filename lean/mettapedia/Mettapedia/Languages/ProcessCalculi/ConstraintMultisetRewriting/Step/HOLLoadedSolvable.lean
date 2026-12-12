@@ -1,11 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedModels
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedModels
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedModels
+import all Mathlib.Data.Multiset.Defs
 /-! # The loaded solvability definition quantifies over future frames
 
 Exact readback checks the actual tc_solvable equation. Its body calls the
 already identified tc_models symbol, retaining both the target-frame and
 morphism quantifiers instead of restricting solutions to endomorphisms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

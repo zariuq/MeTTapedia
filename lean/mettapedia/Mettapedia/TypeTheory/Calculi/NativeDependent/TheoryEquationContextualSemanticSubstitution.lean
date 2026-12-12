@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualSemanticFunctor
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualPredicateAction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualSemanticFunctor
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualPredicateAction
 
 /-!
 # Semantic substitution through an authored theory equation extension
@@ -8,6 +10,9 @@ The independently evaluated ordered substitution commutes with the actual
 source quotient actions. The comparison retains the semantic section and
 its dependent annotation, and acts on definable predicates as well.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

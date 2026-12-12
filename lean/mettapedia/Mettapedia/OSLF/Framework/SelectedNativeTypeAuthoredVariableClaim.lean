@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationClaim
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationClaim
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSemanticDecoding
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
 
 /-!
 # Occurrence-indexed claims for authored endpoint variables
@@ -22,6 +24,9 @@ The constructor inventory and decoder are computed from the selected source
 language.  They add syntax only; independent carrier meaning is supplied by a
 downstream displayed model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

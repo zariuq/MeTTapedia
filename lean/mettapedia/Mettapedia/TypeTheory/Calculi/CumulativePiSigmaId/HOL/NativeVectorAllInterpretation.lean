@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllComputation
 
 /-!
 # Henkin interpretation and exact cons fibres of the actual All programme
@@ -9,6 +11,9 @@ evidence carrier, the original pair projection laws give an actual value-fibre
 equivalence with head and recursive evidence, including both inverse laws.
 No source identity reflection or full universe interpretation is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

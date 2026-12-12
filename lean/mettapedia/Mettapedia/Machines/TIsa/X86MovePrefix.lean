@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Move
+module
+
+public import Mettapedia.Machines.TIsa.X86Move
 
 /-!
 # Register MOV with scanner-carried prefix metadata
@@ -8,6 +10,9 @@ the scanner. Segment and address overrides have explicit preconditions;
 the REX.W width, register effects and instruction-length check use the
 imported Sail handler. External memory implementations remain arbitrary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

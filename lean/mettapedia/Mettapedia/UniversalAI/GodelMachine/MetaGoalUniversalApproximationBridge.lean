@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
-import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationPath
+public import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
 
 /-!
 # Meta-Goal Stability + Universal-Mixture Refinement
@@ -25,6 +27,9 @@ Negative example:
 - this file does not prove monotonicity for conditional approximants, nor does
   it identify universal-mixture scores with the protected Markov-logic goals.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologTermReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologTermReadback
 
 /-! Scanning printed text that is cut or continued. Printed lexemes followed
 by any text they read before lex to their tokens, then the lexing of that text
@@ -7,13 +9,15 @@ token, never a full stop (`scanAux_cut`). `Lexeme.Reads.prefix` and
 `Lexeme.Reads.extend` move the reading condition to a shorter or a longer
 continuation. -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologTermReadback
 
 open Mettapedia.Logic.Prolog
 open Mettapedia.Logic.Prolog.ReaderLexer
-open private scanAux scanQuoted token isIdentifierContinue fullStopFollows from Mettapedia.Logic.Prolog.ReaderLexer
+open Mettapedia.Logic.Prolog.ReaderLexer (scanAux scanQuoted token isIdentifierContinue fullStopFollows)
 
 theorem map_then_cons (result : Except ReaderLexer.Error (List Token)) (head : Token) (earlier : List Token) :
     (do

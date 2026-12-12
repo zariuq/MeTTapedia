@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.Primitives
+module
+
+public import Mettapedia.Machines.CMemory.Primitives
 
 /-!
 # Assertions about block memory and the small axioms
@@ -30,6 +32,8 @@ a program needs:
 * `ptrEq_rule`: comparison of pointers the precondition shows valid;
 * `undefined_spec`: undefined behaviour meets no satisfiable precondition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GivenClauseLoop
+module
+
+public import Mettapedia.GSLT.Core.GivenClauseLoop
 
 /-!
 # Authorized mind-agent admission into a shared continuation store
@@ -13,6 +15,9 @@ The runtime transports the authorization witness without interpreting its
 domain-specific proposition.  Premise selection, attention, valuation, and
 payment can therefore live above this seam without becoming mutation authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,7 +36,7 @@ structure AdmissionWitness
     (Authorized : Token → Node → Prop) (token : Token) (occurrence : Node) where
   authorized : Authorized token occurrence
 
-private def extendFrontier {Node : Type uNode} {count : Nat}
+def extendFrontier {Node : Type uNode} {count : Nat}
     (disciplines : Fin count → QueueDiscipline Node)
     (frontier : PortfolioFrontier Node count) (occurrence : Node) :
     PortfolioFrontier Node count where

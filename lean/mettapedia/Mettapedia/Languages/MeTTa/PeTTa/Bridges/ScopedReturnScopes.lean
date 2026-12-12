@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDispatch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnDispatch
 
 /-!
 # Branch-local return obligations in retained collection scopes
@@ -8,6 +10,9 @@ collection runs, its immediate saved caller carries that obligation; child
 answers are unrestricted. Each occurrence may have its own fresh recipe and
 input read, even when two occurrences have equal context labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

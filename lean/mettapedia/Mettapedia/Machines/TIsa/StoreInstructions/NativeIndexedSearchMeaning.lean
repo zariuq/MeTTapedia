@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedPremiseScan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedPremiseScan
+
+@[expose] public section
 
 /-!
 # What a native indexed search enumerates
@@ -51,7 +55,6 @@ theorem enumerate_retains_equations (candidates : Term σ → List (ℕ × Term 
   | nil =>
     have same : finish = entry := List.mem_singleton.mp found
     rw [same]
-    exact List.Subset.refl _
   | cons premise tail ih =>
     obtain ⟨candidate, _, inside⟩ := List.mem_flatMap.mp found
     unfold descend at inside
@@ -226,7 +229,7 @@ end Native
 
 namespace Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   vars := ℕ
   constants := Bool
   relationSymbols := Empty
@@ -234,7 +237,7 @@ private abbrev signature : LPSignature where
   functionSymbols := Empty
   functionArity := nofun
 
-private def atom : Term signature := .const true
+def atom : Term signature := .const true
 
 theorem siblings_reuse_only_the_unclaimed_occurrence :
     ((enumerate (fun _ => [(7, atom), (9, atom)]) [(.take, atom), (.take, atom)] (SymbolicExecution.initial signature)).map
@@ -248,3 +251,5 @@ theorem the_same_atom_does_not_supply_two_takes :
 end Examples
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlan
+
+end

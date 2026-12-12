@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedPartTransfer
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPartTransfer
 
 /-! # A whole residual collection in its actual binding context
 All members share the capture spine. Recognize it once, recover each
@@ -7,6 +9,8 @@ use site. Failure of any member refuses the whole transfer. The ordinary
 intrinsically sorted terms are retained; this is not a new term syntax.
 The collection kind may subsequently distinguish order, copies, or only
 membership. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRestTransfer
 open Mettapedia.OSLF.Binding
 open PartTransfer (Spine Covered)

@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ControlledPrefixMeasure
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.FiniteHorizon
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ControlledPrefixMeasure
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.FiniteHorizon
 
 /-!
 # Controlled Finite-Horizon Relative Entropy (Finite Alphabet)
@@ -15,6 +17,8 @@ Positive example:
 Negative example:
 * this file still does not define a controlled Solomonoff universal mixture.
 -/
+
+@[expose] public section
 
 noncomputable section
 

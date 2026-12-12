@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaDiscovery
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaDiscovery
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaControls
 
 /-!
 # The projection solver discovers its pair decomposition
@@ -8,6 +10,9 @@ The source whole type alone drives shape discovery. The computed rule
 reconstructs the dependent codomain, then composes with the existing
 type-variable solver. Zero fuel and a function annotation retain the input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

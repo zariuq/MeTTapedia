@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitRPOComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentControls
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextMonomorphisms
-import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitRPOComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentControls
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextMonomorphisms
+public import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
 
 /-!
 # Actual typed kit arrows, minimal assays and nonfull expansion
@@ -13,6 +15,8 @@ category, and the firing retains duplicate authored origins. Opening the kit
 adds a genuine probe arrow with no old preimage. Original source terms remain
 available and actual unit padding retains their complete equation classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

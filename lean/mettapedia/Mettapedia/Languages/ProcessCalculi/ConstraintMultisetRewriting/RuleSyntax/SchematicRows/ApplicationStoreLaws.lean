@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationRunSound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationRunSound
 
 /-!
 # Retention and source-interface coverage of actual application results
@@ -8,6 +10,9 @@ settlement, and the made scheme captures the entire normalized source context.
 These properties concern the actual result store and hold independently of a
 particular candidate enumerator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

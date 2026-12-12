@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
+
+@[expose] public section
 
 /-!
 # Weight-preserving maps compose
@@ -159,3 +163,5 @@ theorem composite_weightPreserving (m k w : ℕ) :
   exact middle_leg_weightPreserving m k w ()
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

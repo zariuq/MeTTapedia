@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingScopePullback
-import Mettapedia.OSLF.Syntax.BindingScopeEqualizer
+module
+
+public import Mettapedia.OSLF.Syntax.BindingScopePullback
+public import Mettapedia.OSLF.Syntax.BindingScopeEqualizer
 
 /-!
 # Injective parameter interfaces for contextual solver cases
@@ -9,6 +11,8 @@ left projection is injective when the right occurrence map is, and conversely
 for its right projection. These are statements about the actual typed
 variable interfaces, including permutations; no sort enumeration is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

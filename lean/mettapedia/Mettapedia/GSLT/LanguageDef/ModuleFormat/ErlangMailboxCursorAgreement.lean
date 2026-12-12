@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxExecution
 
 /-! Actor cursor requests first peek to normalize incoming messages, then
 advance or remove on that normalized mailbox. Wake is restricted to a local
 waiter; ordinary network arrival uses delivery for every mailbox. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

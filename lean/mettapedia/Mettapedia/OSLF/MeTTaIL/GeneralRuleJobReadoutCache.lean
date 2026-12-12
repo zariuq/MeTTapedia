@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
-import Mettapedia.Data.List.MemoizedMap
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+public import Mettapedia.Data.List.MemoizedMap
 
 /-!
 # Factoring rule readout through its replacement decision
@@ -9,6 +11,9 @@ request and local target. Matching and premise evidence is reconstructed for
 each physical result, including results with the same endpoint. A retained
 decision therefore shares checks without sharing or deleting occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

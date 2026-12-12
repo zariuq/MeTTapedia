@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedDispatchReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedDispatchReplay
 
 /-!
 # Paired typed native dispatch through publication
@@ -7,6 +9,8 @@ The paired callback establishes the reached worlds and the emitted
 occurrences. Replay uses that actual packet in stack order. It reads
 types in the worlds reached by the callbacks, rather than at call entry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

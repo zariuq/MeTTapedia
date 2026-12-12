@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceAdapter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceAdapter
 
 /-!
 # The arbitrary mixed-source read and its common representation admit together
@@ -8,6 +10,8 @@ all original rows, not merely from the ordinary component of the encoding.
 With that resource licence the actual information, freshness, well-formedness
 and admission judgments agree. No behavior-only or solved-value quotient is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

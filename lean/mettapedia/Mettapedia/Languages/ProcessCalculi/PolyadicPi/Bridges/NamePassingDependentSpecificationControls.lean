@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentSpecifications
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidenceControls
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentSpecifications
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidenceControls
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceApplication
 
 /-!
 # Dependent specification readouts of actual compiler certificates
@@ -16,6 +18,9 @@ computes the exact translated witness and index. These are semantic native
 certificates alongside the actual public-return comparison, not a claim
 that the rho program evaluates naturals or checks certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

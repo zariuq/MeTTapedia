@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
 
 /-!
 # Source-owned sequence lowering and missing-else entry
@@ -8,6 +10,9 @@ SEQUENCE_MANY scan. The independently implemented nestedLets lowering is
 available exactly on those lists. Actual Destination entry installs that
 lowered source and retains the caller, siblings and reached world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

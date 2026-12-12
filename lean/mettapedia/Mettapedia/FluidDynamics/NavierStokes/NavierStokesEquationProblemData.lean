@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
 
 /-!
 # Concrete Navier-Stokes Problem Data and Clauses
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationKits
 This module packages problem data, witnesses, global regularity clauses,
 explicit concrete targets, and repaired finite-energy target surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
 
 /-! The first-success append frame retains both occurrences of an identical
 reply and resumes the same caller after a one-step pause. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,12 +16,16 @@ open RecursiveTasks FirstSuccessRecursiveExecution
 open FirstSuccessSourceExecution
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def original : Atom := .expression [.symbol "pending", .symbol "command"]
-private def input : ResultPair := (Atom.notReducible, Bindings.empty)
-private def output : ResultPair := (original, Bindings.empty)
-private def task (rows : ResultSet) : Task :=
+protected def original : Atom := .expression [.symbol "pending", .symbol "command"]
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPathsControls (original)
+protected def input : ResultPair := (Atom.notReducible, Bindings.empty)
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPathsControls (input)
+protected def output : ResultPair := (original, Bindings.empty)
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPathsControls (output)
+protected def task (rows : ResultSet) : Task :=
   .returns original Atom.atomType 0 rows []
-private def machine := Checked.machine HE.GroundedDispatch.none
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPathsControls (task)
+def machine := Checked.machine HE.GroundedDispatch.none
 
 theorem duplicate_rows_preserved :
     Covered.Realizes Space.empty (task [input, input]) [output, output] := by

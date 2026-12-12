@@ -1,13 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachine
-import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
-import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentExecution
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrontier
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachine
+public import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
+public import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentExecution
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFrontier
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
 
 /-!
 # Collection matching as a backend of the generic root service
@@ -18,6 +20,9 @@ that presentation.  Downstream typing, premises, reduct checking and receipt
 construction can therefore consume the same matcher payload as every other
 rule instead of using a second execution pipeline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

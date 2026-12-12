@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 /-!
 # Finite-limit preservation of the independent interpretation
@@ -12,6 +14,8 @@ cone for the mapped source equalizer, with both defining quotient arrows
 retained. Finite-limit preservation follows for every locally realized
 assignment; it is not a model field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

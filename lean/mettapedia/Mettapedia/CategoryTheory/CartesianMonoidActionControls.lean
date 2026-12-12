@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.RelativeClosedCartesianActionPresentation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedCartesianActionPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Independent weighted-action models and complete diagram admission
@@ -14,6 +16,8 @@ The operations are independent meanings of a small authored signature;
 the actual generated action presentation admits and rejects the respective
 models from computed complete arrow readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

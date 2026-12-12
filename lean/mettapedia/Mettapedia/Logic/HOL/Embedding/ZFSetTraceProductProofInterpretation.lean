@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetTraceProductProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.SetTraceProductProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
 
 /-!
 # Bounded trace products agree with the existing function-space model
@@ -8,6 +10,9 @@ The support bound excludes pairs outside the declared domain. Together with
 typed application it characterizes exactly the earlier image of functional
 graphs under tracing. The comparison is uniform in the context and valuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
+module
+
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
 
 /-!
 # Acceptance of an ordered return by its live receiver
@@ -9,6 +11,8 @@ Rebinding or retiring it advances its version, even if the replacement has
 equal contents. Acceptance uses the receiver and source validation at one
 observation and consumes the offered occurrence positions in that step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,10 +139,10 @@ theorem accepted_slices_compose {firstValid secondValid : Bool} {captured firstL
 
 namespace Controls
 
-private abbrev TestCursor := Cursor Nat Unit Unit Nat
+abbrev TestCursor := Cursor Nat Unit Unit Nat
 
-private def bound : Binding Nat := ⟨fun _ => some 5, fun _ => 0⟩
-private def repeatTwo : TestCursor := ⟨.frontier .completed #[7, 7], 5, 0⟩
+def bound : Binding Nat := ⟨fun _ => some 5, fun _ => 0⟩
+def repeatTwo : TestCursor := ⟨.frontier .completed #[7, 7], 5, 0⟩
 
 theorem duplicate_values_require_two_positions :
     let first := accept true bound bound 0 1 repeatTwo

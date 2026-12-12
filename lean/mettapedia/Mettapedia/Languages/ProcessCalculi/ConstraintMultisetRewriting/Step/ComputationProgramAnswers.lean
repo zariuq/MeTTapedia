@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgramNoJunk
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgramComplete
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgramNoJunk
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgramComplete
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationCompleteness
 
 /-!
 # Source answers iff actual runs of the fixed descriptor program
@@ -10,6 +12,9 @@ it does not request a source profile. Every target run obtains its profile
 by the no-junk theorem. The one-live-row contract is explicit. Normality is
 the package's normality; existence is not inferred from confluence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

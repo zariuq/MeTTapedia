@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementCoherence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementCoherence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
 
 /-!
 # Equal frame shapes still require the declaration permutation
@@ -9,6 +11,8 @@ orders have literally equal frame shapes and different source assignments.
 The canonical swap makes the square commute; an identity map would confuse
 the helpers valued seven and thirteen. Both actual event orders are admitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

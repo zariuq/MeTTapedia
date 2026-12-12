@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleReadout
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleReadout
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Distinct proofs of one actual tower judgment
@@ -9,6 +11,8 @@ have exactly the same scoped subject and type. Their proof-irrelevant typing
 proofs agree, while their authored occurrence readouts differ. Consequently
 this readout cannot factor through an erased typing proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

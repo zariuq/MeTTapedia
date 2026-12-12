@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequencingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCompilation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPublicationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequencingControls
 
 /-!
 # Compiled private bodies retain schema origins and reject conflicting reads
@@ -10,6 +12,9 @@ The second computes a lookup key through a stored function, consumes a token,
 and reuses its conditional answer twice. A conflicting second read is refused
 by the compiled plan, despite having the same physical footprint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

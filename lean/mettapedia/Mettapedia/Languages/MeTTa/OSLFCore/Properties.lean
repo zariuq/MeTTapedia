@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
-import Mettapedia.Languages.MeTTa.OSLFCore.Types
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
+public import Mettapedia.Languages.MeTTa.OSLFCore.Types
 
 /-!
 # MeTTaCore Properties
@@ -19,6 +21,9 @@ Key properties of the MeTTa interpreter: confluence, type preservation, and prog
 * Meta-MeTTa paper: bisimulation, confluence
 * Hyperon Experimental Spec: evaluation semantics
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 

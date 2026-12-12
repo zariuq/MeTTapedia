@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureNoFault
-import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureNoFault
+public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
 
 /-! Prepared Datalog rules have only finite provider queries as premises.
 Their actual shared environments therefore satisfy structural descent,
 and every immutable snapshot search finishes after finite work. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

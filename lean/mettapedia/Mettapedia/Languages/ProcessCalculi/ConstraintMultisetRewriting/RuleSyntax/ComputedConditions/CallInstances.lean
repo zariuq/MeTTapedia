@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Calls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Calls
 
 /-!
 # A defined helper called through the pending row, and the two controls of the call
@@ -29,6 +31,9 @@ every result, the call still has internal runs of every length: the atomic bag i
 of the call is not. `Related` is kept along these runs (`related_request`); what it does not say is that the
 internal firings stop.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

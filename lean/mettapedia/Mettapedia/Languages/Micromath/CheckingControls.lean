@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Micromath.Checking
-import Mettapedia.Languages.Micromath.KernelControls
+module
+
+public import Mettapedia.Languages.Micromath.Checking
+public import Mettapedia.Languages.Micromath.KernelControls
 
 /-!
 # Common checker acceptance and refusal controls
@@ -9,6 +11,8 @@ two projection leaves. The negative join has individually accepted, jointly
 consistent leaves but disagrees on their shared substitution input. Its
 advertised conclusion is false in the same nontrivial Boolean model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.CheckingControls

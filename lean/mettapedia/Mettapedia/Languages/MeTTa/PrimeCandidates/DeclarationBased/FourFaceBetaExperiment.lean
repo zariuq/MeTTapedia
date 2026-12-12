@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedBetaSubjectReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedBetaSubjectReduction
 
 /-!
 # One typed beta law across four independent faces
@@ -24,6 +26,9 @@ cumulative tower and not an implementation of Megalodon HOTG.  Its set-valued
 face isolates the exact preservation and reflection obligations that such a
 realization must later discharge.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

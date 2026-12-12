@@ -1,9 +1,13 @@
-import Mettapedia.Algorithms.Compression.FairSearch
-import Mettapedia.Algorithms.Compression.CostedArtifact
+module
+
+public import Mettapedia.Algorithms.Compression.FairSearch
+public import Mettapedia.Algorithms.Compression.CostedArtifact
 
 /-! Cooperative artifact search with a task-fixed acceptance predicate.
 The predicate may express a nontransitive numerical tolerance. Every proposal
 and every resumed winner is checked against that fixed original task. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

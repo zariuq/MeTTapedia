@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
 
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+import all Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
+import all Mettapedia.Languages.MeTTa.PeTTa.ConfigurationEncoding
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Init.Data.Repr
+import all Init.Data.Int.Repr
 /-!
 # Authored rules for the existing PeTTa configuration representation
 
@@ -17,6 +23,9 @@ steps, and generated paths preserve and reflect completed store and ordered
 answer/input/output observations.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
@@ -31,7 +40,7 @@ open ConfigurationEncoding
 -- The rules read the classified call as one value; unfolding it is never needed here.
 attribute [-simp] Eval.application
 
-private def v (name : String) : Pattern := .fvar name
+def v (name : String) : Pattern := .fvar name
 
 /-- Ordered expression fields in the shared Atom codec. -/
 def expressionPattern (fields : List Pattern) (rest : Option String := none) : Pattern :=
@@ -78,29 +87,29 @@ def functionPattern (head : Pattern) : Pattern :=
 
 def framePattern (tag : String) (fields : List Pattern) : Pattern := taggedPattern tag fields
 
-private def query (name : String) (arguments : List Pattern) : Premise :=
+def query (name : String) (arguments : List Pattern) : Premise :=
   .relationQuery name arguments
 
-private def atomNames : List String :=
+def atomNames : List String :=
   ["state", "bindings", "target", "remaining", "values", "position", "answers", "first",
     "pending", "frames", "input", "output", "code", "pattern", "body", "rows", "cases",
     "condition", "yes", "no", "expression", "head", "after", "reason", "nested",
     "substituted", "alternatives", "collected", "combined", "successors", "name", "value"]
 
-private def vectorNames : List String := ["pendingTail", "framesTail", "inputTail", "rowsTail", "alternativesTail"]
+def vectorNames : List String := ["pendingTail", "framesTail", "inputTail", "rowsTail", "alternativesTail"]
 
-private def literalNames : List String := ["spelling"]
+def literalNames : List String := ["spelling"]
 
-private def ruleContext : List (String × TypeExpr) :=
+def ruleContext : List (String × TypeExpr) :=
   (atomNames.map (fun name => (name, .base "GroundAtom"))) ++
     (vectorNames.map (fun name => (name, .collection .vec (.base "GroundAtom")))) ++
     (literalNames.map (fun name => (name, .base "GroundLiteral")))
 
-private def rule (name : String) (left right : Pattern) (premises : List Premise := []) :
+def rule (name : String) (left right : Pattern) (premises : List Premise := []) :
     RewriteRule :=
   { name, typeContext := ruleContext, premises, left, right }
 
-private def sameFields (control : Pattern) : Pattern :=
+def sameFields (control : Pattern) : Pattern :=
   configurationPattern (v "state") control (v "frames") (v "input") (v "output")
 
 def sequenceDone : RewriteRule :=
@@ -124,7 +133,7 @@ def construct : RewriteRule :=
       (expressionPattern []) (v "values") (v "position")))
     (sameFields (returnedPattern (expressionPattern [v "values"])))
 
-private def ioArguments (head : String) (values : Pattern) : Pattern :=
+def ioArguments (head : String) (values : Pattern) : Pattern :=
   argumentsPattern (v "bindings") (functionPattern (stringPattern head))
     (expressionPattern []) values (v "position")
 
@@ -156,7 +165,7 @@ def evaluateCode : RewriteRule :=
     (sameFields (ioArguments "eval" (expressionPattern [v "code"])))
     (sameFields (evaluatePattern (expressionPattern []) (v "code")))
 
-private def ioFault (head : String) : Pattern :=
+def ioFault (head : String) : Pattern :=
   faultPattern (taggedPattern "petta-fault-arguments-v1" [stringPattern head])
 
 def readBad : RewriteRule :=
@@ -171,7 +180,7 @@ def evalBad : RewriteRule :=
   rule "eval-bad" (sameFields (ioArguments "eval" (v "values")))
     (sameFields (ioFault "eval")) [query "petta-list-not-singleton" [v "values"]]
 
-private def finishedArguments : Pattern :=
+def finishedArguments : Pattern :=
   argumentsPattern (v "bindings") (functionPattern (v "head"))
     (expressionPattern []) (v "values") (v "position")
 
@@ -194,15 +203,15 @@ def equations : RewriteRule :=
     [query "petta-equation-head" [v "head"],
       query "petta-application" [v "head", v "values", v "code"]]
 
-private def pendingArguments : Pattern :=
+def pendingArguments : Pattern :=
   argumentsPattern (v "bindings") (v "target")
     (expressionPattern [v "first"] (some "pendingTail")) (v "values") (v "position")
 
-private def argumentFrame : Pattern :=
+def argumentFrame : Pattern :=
   framePattern "petta-frame-argument-v1" [v "bindings", v "target",
     expressionPattern [] (some "pendingTail"), v "values", v "position"]
 
-private def argumentTarget (control : Pattern) : Pattern :=
+def argumentTarget (control : Pattern) : Pattern :=
   configurationPattern (v "state") control
     (expressionPattern [argumentFrame] (some "framesTail")) (v "input") (v "output")
 
@@ -239,10 +248,10 @@ def grounded : RewriteRule :=
     (sameFields (returnedPattern (expressionPattern [v "value"])))
     [query "petta-grounded" [v "value"]]
 
-private def controlExpression (head : String) (arguments : List Pattern) : Pattern :=
+def controlExpression (head : String) (arguments : List Pattern) : Pattern :=
   expressionPattern (symbolPattern head :: arguments)
 
-private def pushFrame (control frame : Pattern) : Pattern :=
+def pushFrame (control frame : Pattern) : Pattern :=
   configurationPattern (v "state") control
     (expressionPattern [frame] (some "framesTail")) (v "input") (v "output")
 
@@ -254,7 +263,7 @@ def letEnter : RewriteRule :=
       (framePattern "petta-frame-bind-v1" [v "bindings", v "pattern", v "body"]))
     [query "petta-list-vector" [v "frames", v "framesTail"]]
 
-private def letStarSource : Pattern :=
+def letStarSource : Pattern :=
   sameFields (evaluatePattern (v "bindings")
     (controlExpression "let*" [expressionPattern [] (some "rowsTail"), v "body"]))
 
@@ -266,7 +275,7 @@ def letStarBad : RewriteRule :=
   rule "let-star-bad" letStarSource (sameFields (ioFault "let*"))
     [query "petta-invalid-lets" [expressionPattern [] (some "rowsTail"), v "body"]]
 
-private def caseSource : Pattern :=
+def caseSource : Pattern :=
   sameFields (evaluatePattern (v "bindings")
     (controlExpression "case" [v "value", expressionPattern [] (some "rowsTail")]))
 
@@ -343,12 +352,12 @@ def queryEnter : RewriteRule :=
       (framePattern "petta-frame-query-v1" [v "bindings", v "pattern", v "body"]))
     [query "petta-list-vector" [v "frames", v "framesTail"]]
 
-private def symbolHead : Pattern := .apply "ground-atom-symbol-v1" [v "spelling"]
+def symbolHead : Pattern := .apply "ground-atom-symbol-v1" [v "spelling"]
 
-private def headedExpression : Pattern :=
+def headedExpression : Pattern :=
   expressionPattern [symbolHead] (some "pendingTail")
 
-private def headedSource : Pattern :=
+def headedSource : Pattern :=
   sameFields (evaluatePattern (v "bindings") headedExpression)
 
 def callEnter : RewriteRule :=
@@ -371,11 +380,11 @@ def expressionEnter : RewriteRule :=
       (v "expression") (expressionPattern []) (OSLFCore.Bridge.GroundData.encode (index 0))))
     [query "petta-unheaded-expression" [v "expression"]]
 
-private def returnedSource (frame : Pattern) : Pattern :=
+def returnedSource (frame : Pattern) : Pattern :=
   configurationPattern (v "state") (returnedPattern (v "answers"))
     (expressionPattern [frame] (some "framesTail")) (v "input") (v "output")
 
-private def returnedTarget (control : Pattern) : Pattern :=
+def returnedTarget (control : Pattern) : Pattern :=
   configurationPattern (v "state") control
     (expressionPattern [] (some "framesTail")) (v "input") (v "output")
 
@@ -445,46 +454,46 @@ theorem nonrecursive_rules : ∀ rewrite ∈ language.rewrites,
     Mettapedia.OSLF.MeTTaIL.ContextualStep.NoncontextualPremises rewrite.premises :=
   (Mettapedia.OSLF.MeTTaIL.ContextualStep.check_noncontextualRules_iff _).mp (by decide +kernel)
 
-private def atom? (pattern : Pattern) : Option Atom := OSLFCore.Bridge.GroundData.decode pattern
+def atom? (pattern : Pattern) : Option Atom := OSLFCore.Bridge.GroundData.decode pattern
 
-private def list? (pattern : Pattern) : Option (List Atom) := do
+def list? (pattern : Pattern) : Option (List Atom) := do
   match ← atom? pattern with
   | .expression values => some values
   | _ => none
 
-private def text? (pattern : Pattern) : Option String := do
+def text? (pattern : Pattern) : Option String := do
   match ← atom? pattern with
   | .grounded (.string name) => some name
   | _ => none
 
-private def symbol? (pattern : Pattern) : Option String := do
+def symbol? (pattern : Pattern) : Option String := do
   match ← atom? pattern with
   | .symbol name => some name
   | _ => none
 
-private def bindings? (pattern : Pattern) := atom? pattern >>= readBindings
+def bindings? (pattern : Pattern) := atom? pattern >>= readBindings
 
-private def cases? (pattern : Pattern) := atom? pattern >>= ConfigurationEncoding.readCases
+def cases? (pattern : Pattern) := atom? pattern >>= ConfigurationEncoding.readCases
 
-private def target? (pattern : Pattern) := atom? pattern >>= readTarget
+def target? (pattern : Pattern) := atom? pattern >>= readTarget
 
-private def index? (pattern : Pattern) := atom? pattern >>= readIndex
+def index? (pattern : Pattern) := atom? pattern >>= readIndex
 
-private def encoded (atom : Atom) : Pattern := OSLFCore.Bridge.GroundData.encode atom
+def encoded (atom : Atom) : Pattern := OSLFCore.Bridge.GroundData.encode atom
 
-private def encodedList (values : List Atom) : Pattern := encoded (.expression values)
+def encodedList (values : List Atom) : Pattern := encoded (.expression values)
 
-private def encodedControls (controls : List Eval.Control) : Pattern :=
+def encodedControls (controls : List Eval.Control) : Pattern :=
   encodedList (controlsData controls)
 
 private def row (arguments : List Pattern) (accepted : Bool) : List (List Pattern) :=
   if accepted then [arguments] else []
 
-private def results (computation : Option (List Pattern)) : List (List Pattern) :=
+def results (computation : Option (List Pattern)) : List (List Pattern) :=
   computation.toList
 
 /-- Read the finite store and the names physically present in its cell rows. -/
-private def store? (pattern : Pattern) : Option (Effects.State × List String) := do
+def store? (pattern : Pattern) : Option (Effects.State × List String) := do
   let value ← atom? pattern
   let state ← readState value
   match value with
@@ -908,7 +917,7 @@ private theorem primitive_fault_rows_explicit (program : SpaceSemantics.Program)
     using primitive_fault_rows program state head values reason names vacant covers failed output
 
 /-- The encoded control of an authored call, kept folded for the frontier proofs. -/
-private def encodedApplication (program : SpaceSemantics.Program) (head : String)
+def encodedApplication (program : SpaceSemantics.Program) (head : String)
     (values : List Atom) : Pattern :=
   encoded (controlData (Eval.application program head values))
 

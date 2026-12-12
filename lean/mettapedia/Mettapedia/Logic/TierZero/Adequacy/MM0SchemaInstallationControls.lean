@@ -1,5 +1,38 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInstallation
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernelControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInstallation
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernelControls
+-- Upstream Init/Batteries bodies needed for kernel reduction in decide proofs.
+import all Batteries.Data.List.Basic
+import all Init.Data.Array.Basic
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Char.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Compare
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Modify
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Subslice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.ToSlice
+import all Init.Data.UInt.Basic
+import all Init.Prelude
 
 /-!
 # Actual symbolic exports keep local proof use through installation
@@ -10,6 +43,8 @@ arguments. Installation is conservative at different later substitutions and
 preserves the client's rights. Wrong source inventories and absent supplies
 cannot obtain the advertised result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

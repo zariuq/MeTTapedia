@@ -1,8 +1,10 @@
-import Mathlib.Data.List.OfFn
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
 
 /-!
 # Markov Exchangeability Bridge (Domain Test ⇒ Transition-Count BinaryEvidence)
@@ -25,6 +27,8 @@ The main theorem in this file is a “domain test” statement:
 This is the analogue of the i.i.d. “exchangeable ⇒ depends only on counts” theorem used for νPLN,
 but for the next tractable restriction (Markov exchangeability).
 -/
+
+@[expose] public section
 
 noncomputable section
 

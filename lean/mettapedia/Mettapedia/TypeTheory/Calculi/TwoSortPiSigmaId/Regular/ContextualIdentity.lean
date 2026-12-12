@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.AccessibleConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.AccessibleConversion
 
 /-!
 # Normalization semantics for identity witnesses
@@ -9,6 +11,9 @@ therefore be interpreted by the existing contextual normalizing candidate.
 This is deliberately only a normalization semantics: it does not identify
 endpoints and does not claim to model propositional equality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
-import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Inference
+public import Mettapedia.Languages.MM0.MeTTa.Data.Scalar
 
 /-!
 # Argument binders checked by the retained MM0 source
@@ -9,6 +11,9 @@ slot requires a saturated expression of its declared sort. Dependency safety
 is a separate substitution obligation. Source inference may populate its cache;
 these paths retain its coherence and all other table readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,21 +31,21 @@ open ListAccess (optionValue viewValue)
 open TableAccess (tableValue declarationRows)
 open Presentation.ComputationalTyping (signatureOf)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 39)[38]'(by decide)
-private def sortEquation : SpaceSemantics.Equation :=
+def sortEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 40)[39]'(by decide)
-private def typeEquation : SpaceSemantics.Equation :=
+def typeEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 41)[40]'(by decide)
 private def saturatedEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 42)[41]'(by decide)
 
-private def environment (terms : Atom) (context : Context) (expression : Preterm) (binder : Binder) : Subst :=
+def environment (terms : Atom) (context : Context) (expression : Preterm) (binder : Binder) : Subst :=
   [("valueInput", Data.binder binder), ("expression", Data.preterm expression),
     ("target", Data.context context), ("table", terms)]
-private def sortEnvironment (result : Option Nat) (expected : Nat) : Subst :=
+def sortEnvironment (result : Option Nat) (expected : Nat) : Subst :=
   [("expected", natural expected), ("valueInput", optionValue (result.map natural))]
-private def typeEnvironment (result : Option ExpressionType) (expected : Nat) : Subst :=
+def typeEnvironment (result : Option ExpressionType) (expected : Nat) : Subst :=
   [("expected", natural expected), ("valueInput", Data.inferred result)]
 private def saturatedEnvironment (remaining : Context) (actual expected : Nat) : Subst :=
   [("expected", natural expected), ("actual", natural actual),

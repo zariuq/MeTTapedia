@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
 /-!
 # Representation-aware replacement at generated typed occurrences
@@ -8,6 +10,8 @@ site. An arrow type alone does not authorize replacing a binding argument by
 an ordinary variable. Conversely, constraints in unrelated constructors do
 not restrict a replacement at this occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

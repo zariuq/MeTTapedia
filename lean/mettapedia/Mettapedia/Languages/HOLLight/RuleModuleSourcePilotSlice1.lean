@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.RuleModuleSourceBase
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceBase
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # HOL Light Source-Bound Pilot — Slice 1 (64 Rows)

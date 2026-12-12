@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorPositionPrograms
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionPrograms
 
 /-!
 # Finite constructor-program rows
@@ -8,6 +10,8 @@ program and its child-position graph as syntax. Tabulation evaluates every
 original constructor occurrence. Reconstruction provides the existing
 function-field interfaces without retaining their source semantic registry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

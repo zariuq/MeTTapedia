@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
-import Mettapedia.OSLF.Syntax.QuotedLambda
-import Mettapedia.OSLF.Syntax.ContextualRigidReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+public import Mettapedia.OSLF.Syntax.QuotedLambda
+public import Mettapedia.OSLF.Syntax.ContextualRigidReflection
 
 /-!
 # Quotation, lexical captures and activation through contextual transforms
@@ -11,6 +13,8 @@ are ordinary contextual transform schemas. The active-context grammar
 excludes quotation bodies; patterns may still inspect their rigid syntax.
 No source evaluator is called by a rule or supplied as an admission premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

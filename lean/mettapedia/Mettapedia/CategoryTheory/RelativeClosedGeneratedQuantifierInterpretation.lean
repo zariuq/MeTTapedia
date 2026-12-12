@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierPresentation
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
-import Mettapedia.CategoryTheory.InternalPredicateExistential
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+public import Mettapedia.CategoryTheory.InternalPredicateExistential
 
 /-!
 # Independent quantifier meanings at all supplied generated routes
@@ -14,6 +16,8 @@ Admission contains only its three finite diagrams. Successful readings of
 the retained proposition and conjunction earn the new headers and all
 function scopes, without an assumed whole-expression interpretation law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.QuoteDropCoherence
 
 /-!
 # The explorer is complete when firings normalize along chains
@@ -16,6 +18,9 @@ The canonical form need only be sound on the presentations of an invariant kept 
 (`NormalizerOn`): a sum of products is sound for processes whose sums are not empty, and those are the
 presentations a well-formed process is equal to.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

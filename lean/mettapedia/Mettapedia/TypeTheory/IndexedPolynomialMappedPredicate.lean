@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpacePredicate
-import Mettapedia.TypeTheory.RecursiveSpacePayloadMap
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpacePredicate
+public import Mettapedia.TypeTheory.RecursiveSpacePayloadMap
 
 /-!
 # Indexed family predicates after payload encoding
@@ -10,6 +12,8 @@ canonical padding. Root checks inspect only a constructor layer; recursive
 membership is a separate predicate. Injectivity of the payload encoding gives
 the exact index agreement needed to combine those two checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPolynomial.RecursiveSpaceRepresentation.Mapped

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationSource
-import Mettapedia.Machines.InferredWordFold
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationSource
+public import Mettapedia.Machines.InferredWordFold
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Uniform source-to-algebra refinement for a captured natural fold
@@ -16,6 +18,9 @@ The captured five-argument host surface belongs to `FoldSource`. The older
 `Eval` dispatcher has not thereby acquired a fold primitive. This module's
 source theorem names that separate driver boundary explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

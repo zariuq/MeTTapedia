@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Corpus.HOLRStreamStages
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStreamStages
 
 /-! # The assembled source rows before sort inference -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 namespace Mettapedia.GSLT.Corpus

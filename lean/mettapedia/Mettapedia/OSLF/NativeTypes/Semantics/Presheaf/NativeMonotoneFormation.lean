@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntax
-import Mettapedia.OSLF.NativeTypes.Generation.NativeGraphFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneSyntax
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeGraphFormation
 
 /-!
 # Ordinary formation for higher-order native operators and fixed-point formulas
@@ -8,6 +10,9 @@ The emitted formulas use only the existing dependent native grammar. Each
 formation witness is built from the actual authored context, type, operator
 and argument derivations using its ordinary rule trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

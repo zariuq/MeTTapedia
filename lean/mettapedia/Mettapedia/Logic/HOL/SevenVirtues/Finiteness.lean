@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SevenVirtues.Choice
+module
+
+public import Mettapedia.Logic.HOL.SevenVirtues.Choice
 
 /-!
 # Dedekind and Kuratowski finiteness
@@ -23,6 +25,8 @@ does not derive Kuratowski finiteness, even with excluded middle
 the fact that in set theory without choice an infinite Dedekind-finite set can
 exist.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
 /-!
 # The capture convention as a binding declaration
@@ -16,6 +18,8 @@ scope-correct applier (`reduct?_captureBindingSpec`), at every right side whose 
 least their capture binders and whose rests are spliced. A declaration whose occurrence arguments permute or
 select the capture binders is the general case, and the convention cannot express it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

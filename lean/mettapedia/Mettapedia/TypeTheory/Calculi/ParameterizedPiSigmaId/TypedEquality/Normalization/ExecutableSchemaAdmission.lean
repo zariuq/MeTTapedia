@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaSelection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaSelection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
 
 /-!
 # Executable equation admission and root completeness
@@ -9,6 +11,8 @@ entries. Under these precise conditions the source-ordered root procedure
 finds a contraction exactly when the independent instance relation has one.
 The selected target need not be every target of that relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

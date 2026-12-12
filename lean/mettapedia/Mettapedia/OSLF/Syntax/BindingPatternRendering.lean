@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.TermClone
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.TermClone
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # Rendering binding signatures into canonical patterns
@@ -11,6 +13,8 @@ constructor; the conclusion covers arbitrary terms, binder lists, and
 context changes. This compares raw syntax only. Quotient equations, source
 validation, and operational firing require separate comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

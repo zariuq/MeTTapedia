@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsFiniteStorage
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFiniteStorage
 
 /-!
 # Declared scalar tags in live local cells
@@ -11,6 +13,8 @@ Local profiles follow actual bindings and cells. Declarations and parameter
 initialization derive them from typed argument values and the local-position
 invariant. No arbitrary allocator or external-call preservation is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

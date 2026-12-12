@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessCuts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessCuts
 
 /-!
 # Exact guard cuts in the common-frame contextual catalogue
@@ -8,6 +10,9 @@ own event. It does not receive the deltas of later events. The construction
 is separate from the joint final consistency problem, whose conjunction may
 be enumerated in any order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

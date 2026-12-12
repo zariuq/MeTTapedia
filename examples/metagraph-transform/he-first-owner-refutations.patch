@@ -1,0 +1,549 @@
+--- a/src/eval.c
++++ b/src/eval.c
+@@ -70,6 +70,8 @@
+ #include "space_match_scan.h"
+ #ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
+ #include "he_first_match_handoff.h"
++#include "he_occurrence_refutation.h"
++#include "native_memory.h"
+ #endif
+ /* Standalone evaluator clients need not link optional library modules. */
+ extern bool cetta_native_module_builtin_enabled(struct CettaLibraryContext *,
+@@ -35938,6 +35940,10 @@
+ typedef struct {
+     SpaceMatchScan scan;
+     MatchScanReader reader;
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++    CettaLiteralRefutations *literal_refuter;
++    bool owner_delivered;
++#endif
+ } MatchScanState;
+ 
+ /* Open SCAN over the atoms of SPACE that PATTERN, under SEED, may meet;
+--- a/src/eval_he_canonical.inc
++++ b/src/eval_he_canonical.inc
+@@ -155,6 +155,7 @@
+     bool retained;
+ #ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
+     CettaFirstMatchHandoff **first_match_handoff;
++    bool owner_literal_refutations;
+ #endif
+ } HeCanonicalDriver;
+ 
+@@ -275,6 +276,9 @@
+         return;
+     space_match_scan_release(&frame->match_scan->scan);
+     bindings_free(&frame->match_scan->reader.met);
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++    free(frame->match_scan->literal_refuter);
++#endif
+     free(frame->match_scan);
+     frame->match_scan = NULL;
+ }
+@@ -2325,6 +2329,55 @@
+         cetta_tcalc_first_handoff_event(kind, count);
+ }
+ 
++static void he_canonical_attach_refuter(MatchScanState *state, Atom *pattern) {
++    if (!g_he_canonical_driver->owner_literal_refutations || state->scan.reads_evidence ||
++        !cetta_first_handoff_selector(pattern))
++        return;
++    CettaLiteralRefutations prepared = {0};
++    if (!cetta_literal_refutation_prepare(&prepared, pattern))
++        return;
++    CettaLiteralRefutations *refuter = malloc(sizeof(*refuter));
++    if (refuter) {
++        *refuter = prepared;
++        state->literal_refuter = refuter;
++        he_first_handoff_note(CETTA_FIRST_OWNER_REFUTER, 1u);
++    }
++}
++
++static SpaceMatchOccurrenceVerdict he_canonical_try_owned_refutation(
++        void *ctx, const SpaceMatchScan *scan, SpaceMatchScanOccurrence occurrence) {
++    MatchScanState *state = ctx;
++    const TermUniverse *universe = space_match_scan_universe(scan);
++    const CettaTermHdr *hdr = tu_hdr(universe, occurrence.id);
++    uint32_t left = 256u;
++    if (hdr && hdr->tag == ATOM_EXPR &&
++        (((hdr->aux32 & CETTA_TERM_HDR_HAS_VARS) &&
++          cetta_literal_alias_refutes(state->literal_refuter, universe, hdr)) ||
++         cetta_query_alias_refutes(state->literal_refuter, universe, hdr)) &&
++        cetta_literal_record_plain(universe, occurrence.id, hdr, &left)) {
++        /* Opening is still the owner's. Even a refutation must not hide
++         * exhaustion of its activation identities. */
++        CETTA_FRAME_IDENTITY_SCOPE(activation);
++        CettaFrameIdentity epoch;
++        if ((hdr->aux32 & CETTA_TERM_HDR_HAS_VARS) &&
++            !cetta_frame_identity_scope_try(&activation, &epoch))
++            return SPACE_MATCH_OCCURRENCE_FAILED;
++        he_first_handoff_note(CETTA_FIRST_OWNER_ALIAS_REFUTED, 1u);
++        if (state->owner_delivered)
++            he_first_handoff_note(CETTA_FIRST_OWNER_AFTER_MATCH, 1u);
++        return SPACE_MATCH_OCCURRENCE_UNMET;
++    }
++    return match_scan_reader_try(&state->reader, scan, occurrence);
++}
++
++static SpaceMatchScanStep he_canonical_owned_scan_next(MatchScanState *state, Bindings *out) {
++    SpaceMatchScanStep step = space_match_scan_next(&state->scan, NULL,
++        he_canonical_try_owned_refutation, state, NULL);
++    if (step == SPACE_MATCH_SCAN_OCCURRENCE)
++        bindings_move(out, &state->reader.met);
++    return step;
++}
++
+ /* Since the prefix only rejected candidates, the original question and
+  * current opening are enough. No source body or binding is imported. */
+ static bool he_canonical_adopt_match_scan(HeCanonicalFrame *frame, MatchScanState *state,
+@@ -2361,6 +2414,7 @@
+     cetta_first_handoff_free(saved);
+     state->reader = (MatchScanReader){.pattern = pattern, .arena = frame->arena};
+     bindings_init(&state->reader.met);
++    he_canonical_attach_refuter(state, pattern);
+     frame->match_scan = state;
+     frame->phase = 3u;
+     frame->index = 0u;
+@@ -2369,6 +2423,7 @@
+     SpaceMatchOccurrenceVerdict verdict =
+         match_scan_reader_try(&state->reader, &state->scan, pending);
+     if (verdict == SPACE_MATCH_OCCURRENCE_MET) {
++        state->owner_delivered = true;
+         Bindings solution;
+         bindings_move(&solution, &state->reader.met);
+         he_canonical_match_save_solution(frame, &solution);
+@@ -2450,6 +2505,10 @@
+         !match_pattern_is_connective(registers->source[0])) {
+         MatchScanState *state = cetta_malloc(sizeof(*state));
+ #ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++        if (state) {
++            state->literal_refuter = NULL;
++            state->owner_delivered = false;
++        }
+         if (state && g_he_canonical_driver->first_match_handoff &&
+             he_canonical_adopt_match_scan(frame, state,
+                 frame->match_spaces[0], registers->source[0]))
+@@ -2458,6 +2517,9 @@
+         if (state && match_scan_open(frame->match_spaces[0], a,
+                                      registers->source[0], NULL,
+                                      &state->scan, &state->reader)) {
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++            he_canonical_attach_refuter(state, registers->source[0]);
++#endif
+             frame->match_scan = state;
+             frame->phase = 3u;
+             frame->index = 0u;
+@@ -2664,8 +2726,13 @@
+         state->reader.pattern = registers->source[0];
+         state->reader.arena = a;
+         Bindings solution;
+-        SpaceMatchScanStep step =
+-            match_scan_next(&state->scan, &state->reader, &solution);
++        SpaceMatchScanStep step;
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++        if (state->literal_refuter)
++            step = he_canonical_owned_scan_next(state, &solution);
++        else
++#endif
++            step = match_scan_next(&state->scan, &state->reader, &solution);
+         if (step != SPACE_MATCH_SCAN_OCCURRENCE) {
+             he_canonical_match_scan_close(frame);
+             if (step == SPACE_MATCH_SCAN_END) {
+@@ -2678,6 +2745,9 @@
+             }
+             return;
+         }
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++        if (state->literal_refuter) state->owner_delivered = true;
++#endif
+         he_canonical_match_save_solution(frame, &solution);
+     } else if (frame->phase == 3u) {
+         if (frame->index == frame->work.len) {
+@@ -3401,6 +3471,7 @@
+     bool chosen;
+ #ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
+     CettaFirstMatchHandoff *match_handoff;
++    bool owner_literal_refutations;
+ #endif
+ } HeFirstEquationDemand;
+ 
+@@ -3453,6 +3524,7 @@
+         .retained = first != NULL,
+ #ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
+         .first_match_handoff = first && first->match_handoff ? &first->match_handoff : NULL,
++        .owner_literal_refutations = first && first->owner_literal_refutations,
+ #endif
+ #endif
+     };
+@@ -3580,6 +3652,20 @@
+     OutcomeSet returns;
+     outcome_set_init(&returns);
+     HeFirstEquationDemand first = {0};
++    bool owner_only = false;
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++    static _Thread_local int owner_mode = -1;
++    if (owner_mode < 0) {
++        const char *selected = getenv("CETTA_TCALC_FIRST_FACTS");
++        owner_mode = selected && strcmp(selected, "owner-prefix") == 0 ? 2 :
++            (selected && strcmp(selected, "hybrid-frame") == 0);
++    }
++    owner_only = owner_mode == 2;
++    first.owner_literal_refutations = owner_mode &&
++        cetta_eval_episode_allows_unmetered(g_eval_completion_tracker, fuel) &&
++        !CETTA_COORDINATION_ACTIVE() &&
++        !(cetta_native_memory_limited && cetta_native_memory_limited());
++#endif
+ #ifdef CETTA_HE_FIRST_DEMAND_PREPARED
+     /* A single declaration can have a branching body; only the ordinary
+      * compiler admits a complete single-result realization of this call. */
+@@ -3596,8 +3682,10 @@
+     bool prepared = false;
+ #endif
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+-    if (!prepared)
++    if (!prepared && !owner_only)
+         prepared = he_first_compiled_try(s, a, source, fuel, session, &returns, &first);
++#else
++    (void)owner_only;
+ #endif
+     if (prepared) {
+         if (!eval_unwinding() && !eval_cancel_check() &&
+--- a/src/he_first_match_handoff.h
++++ b/src/he_first_match_handoff.h
+@@ -26,6 +26,9 @@
+     CETTA_FIRST_HANDOFF_SKIP_COUNT,
+     CETTA_FIRST_HANDOFF_STORED_TRY,
+     CETTA_FIRST_HANDOFF_ALIAS_REFUTED,
++    CETTA_FIRST_OWNER_REFUTER,
++    CETTA_FIRST_OWNER_ALIAS_REFUTED,
++    CETTA_FIRST_OWNER_AFTER_MATCH,
+ };
+ 
+ /* The comparison reaches no user equality procedure. The same subset is
+--- /dev/null
++++ b/src/he_occurrence_refutation.h
+@@ -0,0 +1,175 @@
++#ifndef CETTA_HE_OCCURRENCE_REFUTATION_H
++#define CETTA_HE_OCCURRENCE_REFUTATION_H
++
++#include "term_universe.h"
++#include "symbol.h"
++#include <string.h>
++
++/* On this path the matcher already accepts an id. Read the compact words
++ * to certify plain syntax instead of decoding an Atom before each try. */
++static inline bool cetta_literal_record_plain(const TermUniverse *universe, AtomId id,
++        const CettaTermHdr *hdr, uint32_t *left) {
++    if (!hdr || !*left)
++        return false;
++    --*left;
++    switch (hdr->tag) {
++    case ATOM_SYMBOL:
++    case ATOM_VAR:
++        return true;
++    case ATOM_GROUNDED: {
++        GroundedKind k = tu_ground_kind(universe, id);
++        if (k == GV_INT) return true;
++        if (k == GV_STRING) {
++            const char *bytes = tu_string_cstr(universe, id);
++            return bytes && !memchr(bytes, '\0', tu_string_len(universe, id));
++        }
++        return false;
++    }
++    case ATOM_EXPR: {
++        CettaExprLen len = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++        if (tu_petta_value_representation(universe, id) != PETTA_VALUE_ORDINARY)
++            return false;
++        for (CettaExprLen i = 0u; i < len; ++i) {
++            AtomId child = tu_child_from_header(universe, hdr, i);
++            if (!cetta_literal_record_plain(universe, child, tu_hdr(universe, child), left))
++                return false;
++        }
++        return true;
++    }
++    default:
++        return false;
++    }
++}
++
++enum { CETTA_LITERAL_REFUTE_PORTS = 8, CETTA_LITERAL_REFUTE_DEPTH = 6 };
++typedef struct {
++    CettaExprIndex steps[CETTA_LITERAL_REFUTE_DEPTH];
++    uint8_t depth;
++} CettaRefutationPath;
++
++typedef struct {
++    CettaRefutationPath path;
++    SymbolId symbol;
++} CettaLiteralPart;
++
++typedef struct {
++    CettaRefutationPath first, again;
++} CettaRepeatedPart;
++
++typedef struct {
++    CettaLiteralPart parts[CETTA_LITERAL_REFUTE_PORTS];
++    CettaRepeatedPart repeats[CETTA_LITERAL_REFUTE_PORTS];
++    uint32_t len;
++    uint32_t repeat_len;
++} CettaLiteralRefutations;
++
++typedef struct {
++    CettaRefutationPath paths[CETTA_LITERAL_REFUTE_PORTS];
++    VarId ids[CETTA_LITERAL_REFUTE_PORTS];
++    uint32_t len;
++} CettaRefutationInventory;
++
++static inline void cetta_refutation_copy_path(CettaRefutationPath *out,
++        const CettaExprIndex path[CETTA_LITERAL_REFUTE_DEPTH], uint8_t depth) {
++    memcpy(out->steps, path, sizeof(*path) * depth);
++    out->depth = depth;
++}
++
++static inline void cetta_literal_refutation_parts(CettaLiteralRefutations *rigid, const Atom *at,
++        CettaRefutationInventory *vars, CettaExprIndex path[CETTA_LITERAL_REFUTE_DEPTH], uint8_t depth) {
++    if (depth && at->kind == ATOM_SYMBOL && at->sym_id != g_builtin_syms.undefined_type &&
++        rigid->len < CETTA_LITERAL_REFUTE_PORTS) {
++        CettaLiteralPart *part = &rigid->parts[rigid->len++];
++        cetta_refutation_copy_path(&part->path, path, depth);
++        part->symbol = at->sym_id;
++        return;
++    }
++    if (depth && at->kind == ATOM_VAR && rigid->repeat_len < CETTA_LITERAL_REFUTE_PORTS) {
++        for (uint32_t i = 0u; i < vars->len; ++i) {
++            if (var_id_eq(vars->ids[i], at->var_id)) {
++                CettaRepeatedPart *part = &rigid->repeats[rigid->repeat_len++];
++                part->first = vars->paths[i];
++                cetta_refutation_copy_path(&part->again, path, depth);
++                return;
++            }
++        }
++        if (vars->len < CETTA_LITERAL_REFUTE_PORTS) {
++            cetta_refutation_copy_path(&vars->paths[vars->len], path, depth);
++            vars->ids[vars->len++] = at->var_id;
++        }
++        return;
++    }
++    if (at->kind != ATOM_EXPR || depth == CETTA_LITERAL_REFUTE_DEPTH)
++        return;
++    for (CettaExprLen i = 1u; i < at->expr.len; ++i) {
++        if (rigid->len == CETTA_LITERAL_REFUTE_PORTS &&
++            rigid->repeat_len == CETTA_LITERAL_REFUTE_PORTS)
++            break;
++        path[depth] = i;
++        cetta_literal_refutation_parts(rigid, at->expr.elems[i], vars, path, depth + 1u);
++    }
++}
++
++static inline const CettaTermHdr *cetta_refutation_follow(const TermUniverse *universe,
++        const CettaTermHdr *root, const CettaRefutationPath *path, AtomId *last) {
++    const CettaTermHdr *part = root;
++    for (uint8_t k = 0u; part && k < path->depth; ++k) {
++        *last = tu_child_from_header(universe, part, path->steps[k]);
++        part = tu_hdr(universe, *last);
++    }
++    return part;
++}
++
++/* A single stored variable cannot meet two distinct literal symbols.
++ * The id comparison is local to this one occurrence. Missing the test
++ * (including a different encoding of a variable) authorizes no pruning. */
++static inline bool cetta_literal_alias_refutes(const CettaLiteralRefutations *rigid,
++        const TermUniverse *universe, const CettaTermHdr *hdr) {
++    AtomId taken[CETTA_LITERAL_REFUTE_PORTS];
++    if (rigid->len < 2u) return false;
++    for (uint32_t i = 0u; i < rigid->len; ++i) {
++        const CettaLiteralPart *path = &rigid->parts[i];
++        AtomId id = CETTA_ATOM_ID_NONE;
++        const CettaTermHdr *part = cetta_refutation_follow(universe, hdr, &path->path, &id);
++        taken[i] = part && part->tag == ATOM_VAR ? id : CETTA_ATOM_ID_NONE;
++        if (taken[i] == CETTA_ATOM_ID_NONE) continue;
++        for (uint32_t j = 0u; j < i; ++j)
++            if (taken[j] == id && rigid->parts[j].symbol != path->symbol)
++                return true;
++    }
++    return false;
++}
++
++/* The same contradiction works with query and subject interchanged.
++ * A variable or a blocked path in the subject is not a literal. */
++static inline bool cetta_query_alias_refutes(const CettaLiteralRefutations *rigid,
++        const TermUniverse *universe, const CettaTermHdr *hdr) {
++    for (uint32_t i = 0u; i < rigid->repeat_len; ++i) {
++        const CettaRepeatedPart *pair = &rigid->repeats[i];
++        AtomId ignored;
++        const CettaTermHdr *first = cetta_refutation_follow(universe, hdr, &pair->first, &ignored);
++        if (!first || first->tag != ATOM_SYMBOL || first->sym_or_head == g_builtin_syms.undefined_type)
++            continue;
++        const CettaTermHdr *again = cetta_refutation_follow(universe, hdr, &pair->again, &ignored);
++        if (again && again->tag == ATOM_SYMBOL && again->sym_or_head != g_builtin_syms.undefined_type &&
++            first->sym_or_head != again->sym_or_head)
++            return true;
++    }
++    return false;
++}
++
++static inline bool cetta_literal_refutation_prepare(CettaLiteralRefutations *rigid,
++                                                     const Atom *pattern) {
++    CettaExprIndex path[CETTA_LITERAL_REFUTE_DEPTH];
++    CettaRefutationInventory vars = {.len = 0u};
++    rigid->len = 0u;
++    rigid->repeat_len = 0u;
++    cetta_literal_refutation_parts(rigid, pattern, &vars, path, 0u);
++    for (uint32_t i = 1u; i < rigid->len; ++i)
++        if (rigid->parts[i].symbol != rigid->parts[0].symbol)
++            return true;
++    rigid->len = 0u;
++    return rigid->repeat_len != 0u;
++}
++
++#endif
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -42,6 +42,7 @@
+ #endif
+ #ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
+ #include "he_first_match_handoff.h"
++#include "he_occurrence_refutation.h"
+ #endif
+ #include "he_type_policy.h"
+ #include "term_equality.h"
+@@ -5175,7 +5176,8 @@
+         bool open_scan = selected_facts && strcmp(selected_facts, "hybrid-open") == 0;
+ #ifdef TCALC_FIRST_HANDOFF
+         bool share_requested = handoff && selected_facts &&
+-            strcmp(selected_facts, "hybrid-handoff") == 0;
++            (strcmp(selected_facts, "hybrid-handoff") == 0 ||
++             strcmp(selected_facts, "hybrid-frame") == 0);
+         bool share_scan = share_requested &&
+             !(cetta_native_memory_limited && cetta_native_memory_limited());
+         open_scan |= share_scan;
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -1631,96 +1631,6 @@
+ }
+ 
+ #ifdef TCALC_FIRST_HANDOFF
+-/* On this path the matcher already accepts an id. Read the compact words
+- * to certify plain syntax instead of decoding an Atom before each try. */
+-static bool tcalc_first_recorded_open_plain(const TermUniverse *universe, AtomId id,
+-        const CettaTermHdr *hdr, uint32_t depth, uint32_t *left) {
+-    if (!hdr || !*left || depth > TCALC_SPACE_MAX_DEPTH)
+-        return false;
+-    --*left;
+-    switch (hdr->tag) {
+-    case ATOM_SYMBOL:
+-    case ATOM_VAR:
+-        return true;
+-    case ATOM_GROUNDED: {
+-        GroundedKind k = tu_ground_kind(universe, id);
+-        if (k == GV_INT) return true;
+-        if (k == GV_STRING) {
+-            const char *bytes = tu_string_cstr(universe, id);
+-            return bytes && !memchr(bytes, '\0', tu_string_len(universe, id));
+-        }
+-        return false;
+-    }
+-    case ATOM_EXPR: {
+-        CettaExprLen len = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
+-        if (tu_petta_value_representation(universe, id) != PETTA_VALUE_ORDINARY)
+-            return false;
+-        for (CettaExprLen i = 0u; i < len; ++i) {
+-            AtomId child = tu_child_from_header(universe, hdr, i);
+-            if (!tcalc_first_recorded_open_plain(universe, child, tu_hdr(universe, child),
+-                                               depth + 1u, left))
+-                return false;
+-        }
+-        return true;
+-    }
+-    default:
+-        return false;
+-    }
+-}
+-
+-enum { TCALC_FIRST_RIGID_PORTS = 8, TCALC_FIRST_RIGID_DEPTH = 6 };
+-typedef struct {
+-    CettaExprIndex steps[TCALC_FIRST_RIGID_DEPTH];
+-    SymbolId symbol;
+-    uint8_t depth;
+-} TcalcFirstRigidPart;
+-
+-typedef struct {
+-    TcalcFirstRigidPart parts[TCALC_FIRST_RIGID_PORTS];
+-    uint32_t len;
+-} TcalcFirstRigidPorts;
+-
+-static void tcalc_first_rigid_parts(TcalcFirstRigidPorts *rigid, const Atom *at,
+-        CettaExprIndex path[TCALC_FIRST_RIGID_DEPTH], uint8_t depth) {
+-    if (depth && at->kind == ATOM_SYMBOL && at->sym_id != g_builtin_syms.undefined_type) {
+-        TcalcFirstRigidPart *part = &rigid->parts[rigid->len++];
+-        memcpy(part->steps, path, sizeof(*path) * depth);
+-        part->symbol = at->sym_id;
+-        part->depth = depth;
+-        return;
+-    }
+-    if (at->kind != ATOM_EXPR || depth == TCALC_FIRST_RIGID_DEPTH)
+-        return;
+-    for (CettaExprLen i = 1u; i < at->expr.len && rigid->len < TCALC_FIRST_RIGID_PORTS; ++i) {
+-        path[depth] = i;
+-        tcalc_first_rigid_parts(rigid, at->expr.elems[i], path, depth + 1u);
+-    }
+-}
+-
+-/* A single stored variable cannot meet two distinct literal symbols.
+- * The id comparison is local to this one occurrence. Missing the test
+- * (including a different encoding of a variable) authorizes no pruning. */
+-static bool tcalc_first_alias_refutes(const TcalcFirstRigidPorts *rigid,
+-        const TermUniverse *universe, const CettaTermHdr *hdr) {
+-    AtomId taken[TCALC_FIRST_RIGID_PORTS];
+-    if (rigid->len < 2u) return false;
+-    for (uint32_t i = 0u; i < rigid->len; ++i) {
+-        const TcalcFirstRigidPart *path = &rigid->parts[i];
+-        AtomId id = tu_child_from_header(universe, hdr, path->steps[0]);
+-        const CettaTermHdr *part = tu_hdr(universe, id);
+-        for (uint8_t k = 1u; part && k < path->depth; ++k) {
+-            id = tu_child_from_header(universe, part, path->steps[k]);
+-            part = tu_hdr(universe, id);
+-        }
+-        taken[i] = part && part->tag == ATOM_VAR ? id : CETTA_ATOM_ID_NONE;
+-        if (taken[i] == CETTA_ATOM_ID_NONE) continue;
+-        for (uint32_t j = 0u; j < i; ++j)
+-            if (taken[j] == id && rigid->parts[j].symbol != path->symbol)
+-                return true;
+-    }
+-    return false;
+-}
+-
+ static bool tcalc_first_save_rejected_prefix(CettaFirstMatchHandoff **out,
+         SpaceMatchScan *scan, SpaceMatchScanOccurrence pending,
+         Atom *selector, uint32_t rejected) {
+@@ -1833,7 +1743,7 @@
+     CettaFirstMatchHandoff **handoff = !join ? st->first->facts->handoff : NULL;
+     bool delivered = false;
+     bool selector_checked = false;
+-    TcalcFirstRigidPorts rigid_ports = {0};
++    CettaLiteralRefutations rigid_ports = {0};
+     uint32_t advances = 0u;
+     SpaceMatchScanOccurrence pending = {.id = CETTA_ATOM_ID_NONE};
+ #endif
+@@ -1867,16 +1777,16 @@
+         if (handoff && open_record) {
+             uint32_t left = 256u;
+             if ((!selector_checked && !cetta_first_handoff_selector(&view.root)) ||
+-                !tcalc_first_recorded_open_plain(scan.universe, occurrence.id, hdr, 0u, &left)) {
++                !cetta_literal_record_plain(scan.universe, occurrence.id, hdr, &left)) {
+                 st->fallback = true;
+                 break;
+             }
+             if (!selector_checked) {
+-                CettaExprIndex path[TCALC_FIRST_RIGID_DEPTH];
+-                tcalc_first_rigid_parts(&rigid_ports, &view.root, path, 0u);
++                (void)cetta_literal_refutation_prepare(&rigid_ports, &view.root);
+                 selector_checked = true;
+             }
+-            if (tcalc_first_alias_refutes(&rigid_ports, scan.universe, hdr)) {
++            if (cetta_literal_alias_refutes(&rigid_ports, scan.universe, hdr) ||
++                cetta_query_alias_refutes(&rigid_ports, scan.universe, hdr)) {
+                 TCALC_FACT_EVENT(CETTA_FIRST_HANDOFF_ALIAS_REFUTED, 1u);
+                 continue;
+             }

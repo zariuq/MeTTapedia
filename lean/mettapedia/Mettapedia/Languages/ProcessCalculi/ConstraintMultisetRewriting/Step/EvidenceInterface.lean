@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Evidence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Evidence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesInstances
 
 /-!
 # Runs never enter an inconsistent store, at the interface
@@ -22,6 +24,8 @@ nothing. Its converse direction, that a run from solvable knowledge ends in solv
   guessed value instead of a solution admits a firing from solvable knowledge and enters knowledge
   without a solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

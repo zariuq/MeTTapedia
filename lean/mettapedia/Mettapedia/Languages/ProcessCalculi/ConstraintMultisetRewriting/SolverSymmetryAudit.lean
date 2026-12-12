@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SolverSymmetry
-import Lean.Util.CollectAxioms
-import Lean.Compiler.Old
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SolverSymmetry
+public import Lean.Util.CollectAxioms
+public import Lean.Compiler.Old
 
 /-!
 # Strict qualification of the CMR solver/symmetry package
@@ -12,6 +14,8 @@ companions with safe total parents, and the implementation of the constructor
 index that the compiler generates for each inductive type. Authored unsafe/partial definitions, added axioms and
 nonstandard transitive logical axioms are rejected.
 -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -76,13 +80,15 @@ run_cmd do
         throwError "Invalid compiler companion parent: {name}"
       companions := companions + 1
       continue
+    -- Imported theorems arrive without their proofs, as axioms; a real axiom is its own axiom.
     if let .axiomInfo _ := info then
-      throwError "Added axiom: {name}"
+      if (← collectAxioms name).contains name then
+        throwError "Added axiom: {name}"
     for dependency in ← collectAxioms name do
       unless allowed.contains dependency do
         throwError "Unexpected axiom {dependency} in {name}"
     declarations := declarations + 1
-    if let .thmInfo _ := info then
+    if info matches .thmInfo _ || info matches .axiomInfo _ then
       theorems := theorems + 1
       if origin.toString.endsWith "Controls" then controls := controls + 1
   if declarations == 0 || theorems == 0 || controls == 0 then

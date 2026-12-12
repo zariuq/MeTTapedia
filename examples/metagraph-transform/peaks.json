@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "programs": [
+    {"name":"proper inner overlap","rules":[{"lhs":"(wrap (wrap a))","rhs":"b"},{"lhs":"(wrap a)","rhs":"a"}],"blocked":[],"leafRanks":[],"verdict":"conflict","conflicts":[{"outer":0,"inner":1,"path":[0],"afterInner":"(wrap a)"}]},
+    {"name":"same declarations with held port","rules":[{"lhs":"(wrap (wrap a))","rhs":"b"},{"lhs":"(wrap a)","rhs":"a"}],"blocked":[{"tag":"wrap","index":0}],"leafRanks":[],"verdict":"confluent","conflicts":[]},
+    {"name":"unrelated port restriction does not hide overlap","rules":[{"lhs":"(wrap (wrap a))","rhs":"b"},{"lhs":"(wrap a)","rhs":"a"}],"blocked":[{"tag":"wrap","index":1}],"leafRanks":[],"verdict":"conflict","conflicts":[{"outer":0,"inner":1,"path":[0],"afterInner":"(wrap a)"}]},
+    {"name":"inner and outer eventually agree","rules":[{"lhs":"(wrap (wrap a))","rhs":"b"},{"lhs":"(wrap a)","rhs":"a"},{"lhs":"b","rhs":"a"}],"blocked":[],"leafRanks":[{"atom":"b","rank":2}],"verdict":"confluent","conflicts":[]},
+    {"name":"different root rules","rules":[{"lhs":"(wrap a)","rhs":"a"},{"lhs":"(wrap a)","rhs":"b"}],"blocked":[],"leafRanks":[],"verdict":"conflict","conflicts":[{"outer":0,"inner":1,"path":[],"afterInner":"b"},{"outer":1,"inner":0,"path":[],"afterInner":"a"}]},
+    {"name":"two equal parts give two witnesses","rules":[{"lhs":"(pair (f a) (f a))","rhs":"b"},{"lhs":"(f a)","rhs":"c"}],"blocked":[],"leafRanks":[],"verdict":"conflict","conflicts":[{"outer":0,"inner":1,"path":[0],"afterInner":"(pair c (f a))"},{"outer":0,"inner":1,"path":[1],"afterInner":"(pair (f a) c)"}]},
+    {"name":"only first of two equal parts admitted","rules":[{"lhs":"(pair (f a) (f a))","rhs":"b"},{"lhs":"(f a)","rhs":"c"}],"blocked":[{"tag":"pair","index":1}],"leafRanks":[],"verdict":"conflict","conflicts":[{"outer":0,"inner":1,"path":[0],"afterInner":"(pair c (f a))"}]},
+    {"name":"grandchild conflict","rules":[{"lhs":"(top (box (f a)))","rhs":"b"},{"lhs":"(f a)","rhs":"c"}],"blocked":[],"leafRanks":[],"verdict":"conflict","conflicts":[{"outer":0,"inner":1,"path":[0,0],"afterInner":"(top (box c))"}]},
+    {"name":"empty program","rules":[],"blocked":[],"leafRanks":[],"verdict":"confluent","conflicts":[]},
+    {"name":"duplicate identical declarations","rules":[{"lhs":"(f a)","rhs":"a"},{"lhs":"(f a)","rhs":"a"}],"blocked":[],"leafRanks":[],"verdict":"confluent","conflicts":[]},
+    {"name":"poor rank is not a conflict","rules":[{"lhs":"b","rhs":"a"}],"blocked":[],"leafRanks":[],"verdict":"unranked","conflicts":[]},
+    {"name":"same program with a decreasing rank","rules":[{"lhs":"b","rhs":"a"}],"blocked":[],"leafRanks":[{"atom":"b","rank":2}],"verdict":"confluent","conflicts":[]},
+    {"name":"growing rule unranked","rules":[{"lhs":"a","rhs":"(f a)"}],"blocked":[],"leafRanks":[],"verdict":"unranked","conflicts":[]}
+  ]
+}

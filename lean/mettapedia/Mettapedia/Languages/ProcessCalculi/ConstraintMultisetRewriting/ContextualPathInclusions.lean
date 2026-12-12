@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
 
 /-!
 # Actual contextual paths conservatively transport retained prefix snapshots
@@ -10,6 +12,8 @@ Their injective composition transports the complete original inventory,
 without its future equations or physical effects. Original all-future asks
 reflect on that explicit prefix snapshot, not on the final mutated world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

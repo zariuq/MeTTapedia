@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.Convergence.ConfidenceConvergence
-import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
-import Mettapedia.PLN.Evidence.Convergence.LawOfLargeNumbers
-import Mettapedia.PLN.Evidence.Convergence.RateOfConvergence
+module
+
+public import Mettapedia.PLN.Evidence.Convergence.ConfidenceConvergence
+public import Mettapedia.PLN.Evidence.Convergence.IIDBernoulli
+public import Mettapedia.PLN.Evidence.Convergence.LawOfLargeNumbers
+public import Mettapedia.PLN.Evidence.Convergence.RateOfConvergence
 
 /-!
 # PLN evidence convergence

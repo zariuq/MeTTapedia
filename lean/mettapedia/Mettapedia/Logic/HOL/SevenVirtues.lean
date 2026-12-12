@@ -1,25 +1,29 @@
-import Mettapedia.Logic.HOL.SevenVirtues.UniformSyntax
-import Mettapedia.Logic.HOL.SevenVirtues.Typing
-import Mettapedia.Logic.HOL.SevenVirtues.StandardModels
-import Mettapedia.Logic.HOL.SevenVirtues.Expressiveness
-import Mettapedia.Logic.HOL.SevenVirtues.Peano
-import Mettapedia.Logic.HOL.SevenVirtues.Completeness
-import Mettapedia.Logic.HOL.SevenVirtues.GeneralModels
-import Mettapedia.Logic.HOL.SevenVirtues.OrderedField
-import Mettapedia.Logic.HOL.SevenVirtues.Choice
-import Mettapedia.Logic.HOL.SevenVirtues.Implementations
-import Mettapedia.Logic.HOL.SevenVirtues.Finiteness
-import Mettapedia.Logic.HOL.SevenVirtues.DedekindInfinityForms
-import Mettapedia.Logic.HOL.SevenVirtues.FirstOrderFaithfulness
-import Mettapedia.Logic.HOL.SevenVirtues.KernelConservativity
-import Mettapedia.Logic.HOL.Semantics.KripkeVaryingCanonical
-import Mettapedia.Logic.HOL.Semantics.HenkinWitnessService
-import Mettapedia.Logic.HOL.Semantics.BethHenkin
-import Mettapedia.Logic.HOL.Semantics.BethFrame
-import Mettapedia.Logic.HOL.Semantics.BethTree
-import Mettapedia.Logic.HOL.Semantics.BethTreeControls
-import Mettapedia.Logic.HOL.Semantics.TermEnumeration
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinOfFrame
+module
+
+public import Mettapedia.Logic.HOL.SevenVirtues.UniformSyntax
+public import Mettapedia.Logic.HOL.SevenVirtues.Typing
+public import Mettapedia.Logic.HOL.SevenVirtues.StandardModels
+public import Mettapedia.Logic.HOL.SevenVirtues.Expressiveness
+public import Mettapedia.Logic.HOL.SevenVirtues.Peano
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+public import Mettapedia.Logic.HOL.SevenVirtues.GeneralModels
+public import Mettapedia.Logic.HOL.SevenVirtues.OrderedField
+public import Mettapedia.Logic.HOL.SevenVirtues.Choice
+public import Mettapedia.Logic.HOL.SevenVirtues.Implementations
+public import Mettapedia.Logic.HOL.SevenVirtues.Finiteness
+public import Mettapedia.Logic.HOL.SevenVirtues.DedekindInfinityForms
+public import Mettapedia.Logic.HOL.SevenVirtues.FirstOrderFaithfulness
+public import Mettapedia.Logic.HOL.SevenVirtues.KernelConservativity
+public import Mettapedia.Logic.HOL.Semantics.KripkeVaryingCanonical
+public import Mettapedia.Logic.HOL.Semantics.HenkinWitnessService
+public import Mettapedia.Logic.HOL.Semantics.BethHenkin
+public import Mettapedia.Logic.HOL.Semantics.BethFrame
+public import Mettapedia.Logic.HOL.Semantics.BethTree
+public import Mettapedia.Logic.HOL.Semantics.BethTreeControls
+public import Mettapedia.Logic.HOL.Semantics.TermEnumeration
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinOfFrame
+
+@[expose] public section
 
 /-!
 # Farmer's seven virtues of simple type theory
@@ -127,3 +131,5 @@ about the Church-style calculus of `Mettapedia.Logic.HOL`.
    translation derivable without excluded middle
    (`KernelConservativity.checker_translatedProvable`).
 -/
+
+end

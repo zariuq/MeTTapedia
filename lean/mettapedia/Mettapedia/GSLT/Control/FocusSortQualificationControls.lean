@@ -1,15 +1,20 @@
-import Mettapedia.GSLT.Control.FocusSortQualification
-import Mettapedia.GSLT.Control.DispatchControls
+module
+
+public import Mettapedia.GSLT.Control.FocusSortQualification
+public import Mettapedia.GSLT.Control.DispatchControls
 
 /-! # A sort can rule out a concrete ambiguity witness -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Focus.SortControls
 open DispatchControls (Op view signature Term a b)
 open Declaration (FieldContext)
 
-private def tags : Declaration view := ⟨[.tagA,.tagB], fun _ => []⟩
-private def onlyA : Declaration view := ⟨[.tagA], fun _ => []⟩
-private def both : List FieldContext := [⟨0,[]⟩,⟨1,[]⟩]
+def tags : Declaration view := ⟨[.tagA,.tagB], fun _ => []⟩
+def onlyA : Declaration view := ⟨[.tagA], fun _ => []⟩
+def both : List FieldContext := [⟨0,[]⟩,⟨1,[]⟩]
 
 private theorem regular : Regular both := by simp [Regular,both]
 private theorem fields : settledSlots signature tags .pair = [0,1] := by decide

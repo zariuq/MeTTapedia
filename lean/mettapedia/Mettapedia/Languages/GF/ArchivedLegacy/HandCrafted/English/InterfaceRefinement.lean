@@ -1,6 +1,10 @@
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.InterfaceContrast
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.ArchivedLegacy.HandCrafted.English.InterfaceContrast
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+
+@[expose] public section
 
 /-!
 # GF Interface Refinement and Quotient Maps
@@ -196,3 +200,5 @@ theorem active_passive_instantiates_interface_distinction_of_certified_bridge
       (active_pf_string_ne_passive_pf_string_of_certified_bridge hActive hPassive)
 
 end Mettapedia.Languages.GF.HandCrafted.English.InterfaceRefinement
+
+end

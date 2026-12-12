@@ -1,8 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationSource
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationSource
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! # Native preparation of recursive matches for the shared continuation -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -44,11 +60,12 @@ theorem handoffProofInheritedHeads_derived :
       (fun head => head.startsWith "gslt:" && !(source.program.equations.map (·.head)).contains head)).eraseDups =
         handoffProofInheritedHeads := by decide +kernel
 
-private def handoffMetadataBase : SpaceSemantics.Program where
+protected def handoffMetadataBase : SpaceSemantics.Program where
   equations := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[11]'(by decide +kernel)).program.equations[3]'(by decide +kernel)]
   declarations := [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[11]'(by decide +kernel)).program.declarations[3]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionHandoffExecution (handoffMetadataBase)
 
 /-- Bounded source metadata; all operational conclusions retain the shared runtime. -/
 def handoffProofLibrary : Library := ⟨handoffMetadataBase, source.program, ["gslt:collection-handoff:"]⟩

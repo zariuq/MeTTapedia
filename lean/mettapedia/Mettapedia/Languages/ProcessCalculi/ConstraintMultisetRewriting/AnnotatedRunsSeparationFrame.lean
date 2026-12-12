@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationAssertions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationAssertions
 
 /-!
 # Firings as local actions, and the frame rule for runs
@@ -57,6 +59,9 @@ frame knowing `X = 2` are each fine and cannot meet (`SeparationControls.knowled
   values the region carries changes. `AnnotatedRunsSeparationVerdicts` instantiates it at R33's
   paths, where `verdict_iff_query` says each such verdict is the verdict on what the query saw.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

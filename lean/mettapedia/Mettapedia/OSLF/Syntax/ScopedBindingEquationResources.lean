@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationEvents
-import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
-import Mathlib.Data.Multiset.Replicate
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationEvents
+public import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
+public import Mathlib.Data.Multiset.Replicate
 
 /-!
 # Resource funding of actual scoped binding occurrences
@@ -14,6 +16,8 @@ not a molecular decomposition or a concrete execution backend.
 A declared index price is unchanged by capture-avoiding substitution.
 The funding theorem uses actual paid occurrence paths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

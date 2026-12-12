@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionCode
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionCode
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # The canonical form of a reflective presentation, on codes
@@ -11,6 +13,9 @@ removes an empty or singleton wrapper.  Both operations are primitive
 recursive on the code of the node, so the canonical form is tracked by a
 primitive recursive function on codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

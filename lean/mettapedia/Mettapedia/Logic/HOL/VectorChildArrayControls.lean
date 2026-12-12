@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.VectorChildArrayLookup
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrayLookup
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Independent natural/list interpretation of constructed child arrays
@@ -12,6 +14,9 @@ checks the trailing boundary for every concrete list, including the empty list.
 Independent logical soundness rejects swapped child values and wrong positions.
 The general open-vector trailing/padding correspondence is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

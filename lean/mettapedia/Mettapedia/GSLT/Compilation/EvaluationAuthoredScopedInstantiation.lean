@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaInstantiation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaInstantiation
 
 /-! # The public scoped runner agrees with both original reader terms
 
 The output term is the reader's elaborated term. Its reader may already
 have performed an explicit substitution authored on the right endpoint.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

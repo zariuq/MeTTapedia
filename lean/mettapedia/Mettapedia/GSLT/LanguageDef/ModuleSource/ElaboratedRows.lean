@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
-import Mettapedia.OSLF.MeTTaIL.BinderReading
-import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public import Mettapedia.OSLF.MeTTaIL.BinderReading
+public import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
 
 /-!
 # The rows of an elaborated language
@@ -29,6 +31,9 @@ typing (`CollectionLiteralKinds.not_ruleTyping_of_kindMismatch`), so when every 
 of a presentation that types its redexes, every reference step is one of the reading (`step_rekindLanguage`); a rule
 whose left side has a literal at another kind types its redexes vacuously (`ruleTypesRedexes_of_kindMismatch`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -665,8 +670,12 @@ mutual
     | .forAll found elements => .forAll found (sortedForAllAt_of_typed_kept kept independent elements)
     | .congruence step matched merged =>
         .congruence (sortedStepAt_of_typed_kept kept independent step) matched merged
-    | .scopedRoot unscoped step matched merged =>
-        .scopedRoot unscoped (sortedStepAt_of_typed_kept kept independent step) matched merged
+    | .scopedRoot unscoped formed step matched merged =>
+        .scopedRoot unscoped
+          ⟨WellSorted.HasType.of_terms_subset (source := language)
+            (target := { language with «rewrites» := rules, «equations» := equations })
+            (fun _ inside => inside) formed.1, formed.2⟩
+          (sortedStepAt_of_typed_kept kept independent step) matched merged
 
   theorem sortedForAllAt_of_typed_kept
       (kept : ∀ rule ∈ language.rewrites, ∀ scope type, RuleTyping language rule scope type → rule ∈ rules)

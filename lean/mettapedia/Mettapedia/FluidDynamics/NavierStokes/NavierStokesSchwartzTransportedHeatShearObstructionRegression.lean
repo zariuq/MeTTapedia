@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzTransportedHeatShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzTransportedHeatShearObstruction
 
 /-!
 # Navier-Stokes Schwartz transported heat-shear obstruction regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzTransportedHeat
 Focused theorem-level checks for the transported/full-drift heat-shear
 Schwartz obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

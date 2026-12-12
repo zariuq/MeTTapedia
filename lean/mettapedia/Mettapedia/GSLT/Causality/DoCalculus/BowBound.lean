@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BowArc
-import Mettapedia.GSLT.Causality.DoCalculus.ForkArc
-import Mettapedia.GSLT.Causality.DoCalculus.QueryCounts
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BowArc
+public import Mettapedia.GSLT.Causality.DoCalculus.ForkArc
+public import Mettapedia.GSLT.Causality.DoCalculus.QueryCounts
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
 
 /-!
 # The bow hedge as a credal interval (Manski–Pearl natural bounds)
@@ -26,6 +28,9 @@ marginalizing out the child `D`.
 - Walley, *Statistical Reasoning with Imprecise Probabilities* (1991) (credal
   intervals).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

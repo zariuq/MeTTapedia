@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyReceiptNaturality
-import Mettapedia.TypeTheory.FreeConversion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyReceiptNaturality
+public import Mettapedia.TypeTheory.FreeConversion
 
 /-!
 # Authored and native indexed-family conversion paths
@@ -20,6 +22,9 @@ Typed substitution acts on both path systems and commutes with the lift when
 the underlying receipt equivalence is natural.  Thus native execution may
 consume a whole constructed conversion derivation without replaying a checker.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

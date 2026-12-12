@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
 
 /-!
 # Open structural formals: fold inversion and discharged arguments
@@ -50,6 +52,9 @@ instance of the formal makes a covered argument meet it
 such an instance (`allowsInstance_of_unifier`). At a closed formal this is
 round two's `InferredTypeSets.meets_of_lower` (`meetsOpen_lift`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

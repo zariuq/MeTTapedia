@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PreparedFrontierTransfer
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Machines.PreparedFrontierTransfer
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Checked positions in the leased catalogue of equation occurrences
@@ -9,6 +11,8 @@ equation identity and its logical occurrence index before accepting that
 position, with a full search as fallback. Identical payloads at different
 indices remain distinguishable. An exhausted frame contributes no choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

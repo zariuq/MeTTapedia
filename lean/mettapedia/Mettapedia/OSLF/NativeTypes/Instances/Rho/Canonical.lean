@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ClosedCarrierAgreement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
-import Mathlib.Data.List.Enum
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ClosedCarrierAgreement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+public import Mathlib.Data.List.Enum
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

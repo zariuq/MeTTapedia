@@ -1,11 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
-import Mettapedia.Languages.Erlang.SequentialExamples
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+public import Mettapedia.Languages.Erlang.SequentialExamples
+public meta import Mettapedia.Languages.Erlang.SequentialExamples
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
 
 /-! Preparation and operational controls for actual indexed Erlang rules.
 The reference source supplies expectations. Frozen primitive/guard answers
 here test the declared query ports; the live service and universal compiler
 agreement remain separate obligations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

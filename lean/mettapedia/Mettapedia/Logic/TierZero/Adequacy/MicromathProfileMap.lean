@@ -1,9 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
 
 /-! A change of Micromath symbol and declaration addresses preserves and
 reflects replay on the selected grant vocabulary. Extra authorities of a
 larger profile are outside this comparison. Occurrence addresses inside the
 proof remain ordered and can be repeated; import origins can be relabelled. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.Adequacy.MicromathProfileMap
 
 open Mettapedia.Languages.Micromath MicromathTransport DerivationGraph

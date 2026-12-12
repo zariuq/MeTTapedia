@@ -1,8 +1,11 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Core.DemandExecution
-import Mettapedia.GSLT.Core.InferenceRecordingPrefix
-import Mettapedia.GSLT.Causality.HistoryMonad
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Core.DemandExecution
+public import Mettapedia.GSLT.Core.InferenceRecordingPrefix
+public import Mettapedia.GSLT.Causality.HistoryMonad
 
 /-!
 # Bounded recording of controlled inference
@@ -22,6 +25,8 @@ own implementation correspondence. Complete payload projections require every
 inner decoder to succeed. An abstract retained-storage bound additionally
 requires a charge for each retained payload and the owners it keeps alive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -378,7 +383,7 @@ not materialize another event. Both branches retain the existing complete
 snapshot and the same bounded-prefix contract.
 -/
 
-private def boundedController (base : Controller Node Answer Memory)
+def boundedController (base : Controller Node Answer Memory)
     (observe : Memory → Node → Option Answer → List Node → Event)
     (record : Prefix Event) : Controller Node Answer (Memory × Prefix Event) :=
   base.observing (fun memory node answer generated _ =>
@@ -1637,15 +1642,15 @@ theorem runDemandSelected_history (system : BranchingSystem Node Answer)
 
 namespace Controls
 
-private abbrev TestNode := WorkOccurrence OccurrenceMachineCore.DuplicateExampleState
-private abbrev TestAnswer := Nat × List Nat
+abbrev TestNode := WorkOccurrence OccurrenceMachineCore.DuplicateExampleState
+abbrev TestAnswer := Nat × List Nat
 
-private def base : Controller TestNode TestAnswer Unit := Controller.fixed Scheduler.breadthFirst
-private def system := WorkOccurrence.system OccurrenceMachineCore.duplicateExample
-private def observe (_ : Unit) (node : TestNode) (_ : Option TestAnswer) (_ : List TestNode) := node
-private def point : Snapshot TestNode TestAnswer Unit :=
+def base : Controller TestNode TestAnswer Unit := Controller.fixed Scheduler.breadthFirst
+def system := WorkOccurrence.system OccurrenceMachineCore.duplicateExample
+def observe (_ : Unit) (node : TestNode) (_ : Option TestAnswer) (_ : List TestNode) := node
+def point : Snapshot TestNode TestAnswer Unit :=
   Snapshot.initial base [WorkOccurrence.root .root]
-private def execute (capacity : Option Nat) (fuel : Nat) :=
+def execute (capacity : Option Nat) (fuel : Nat) :=
   runSelected system base observe fuel (start point capacity)
 
 theorem duplicate_occurrences_remain_distinct :
@@ -1717,11 +1722,11 @@ theorem completion_creates_no_recording_requests :
     execute (some 3) 7 = execute (some 3) 3 := by
   rfl
 
-private def graphObserve (_ : Unit) (node : TestNode) (_ : Option TestAnswer) (_ : List TestNode) :
+def graphObserve (_ : Unit) (node : TestNode) (_ : Option TestAnswer) (_ : List TestNode) :
     CausalEvent (List Nat) :=
   ⟨node.trace, if node.trace.isEmpty then [] else [node.trace.dropLast]⟩
 
-private def graphExecute (capacity fuel : Nat) :=
+def graphExecute (capacity fuel : Nat) :=
   runSelected system base graphObserve fuel
     (start point (some capacity))
 
@@ -1742,7 +1747,7 @@ theorem late_graph_needs_captured_boundary :
       Prefix.graph? [] [[0], [1]] recorded = none := by
   decide
 
-private def captureExecute (capacity fuel : Nat) :=
+def captureExecute (capacity fuel : Nat) :=
   runSelected system base Replay.observe fuel
     (start point (some capacity))
 
@@ -1763,13 +1768,13 @@ theorem replay_preserves_open_residual :
     ((Snapshot.run system base 2 point).search.frontier.map WorkOccurrence.trace) = [[1]] := by
   exact ⟨Replay.selected_recorded_replay system base 2 2 point (by decide), rfl⟩
 
-private def firstCapture : Preparation.Capture TestNode TestAnswer :=
+def firstCapture : Preparation.Capture TestNode TestAnswer :=
   Preparation.capture system (WorkOccurrence.root .root)
-private def secondCapture : Preparation.Capture TestNode TestAnswer :=
+def secondCapture : Preparation.Capture TestNode TestAnswer :=
   Preparation.capture system ⟨.done, [0]⟩
-private def thirdCapture : Preparation.Capture TestNode TestAnswer :=
+def thirdCapture : Preparation.Capture TestNode TestAnswer :=
   Preparation.capture system ⟨.done, [1]⟩
-private def changedCapture : Preparation.Capture TestNode TestAnswer :=
+def changedCapture : Preparation.Capture TestNode TestAnswer :=
   { secondCapture with emission := some (99, [0]) }
 
 theorem replay_refusal_keeps_checkpoint_and_suffix :
@@ -1801,7 +1806,7 @@ theorem replay_does_not_exchange_equal_answer_occurrences :
       .error (Snapshot.run system base 1 point, [thirdCapture, secondCapture]) := by
   rfl
 
-private def changedSystem : BranchingSystem TestNode TestAnswer :=
+def changedSystem : BranchingSystem TestNode TestAnswer :=
   { system with successors := fun _ => [] }
 
 theorem replay_changed_authority_refused :
@@ -1814,12 +1819,12 @@ theorem truncated_record_does_not_replay_complete_search :
       none ∧ (captureExecute 1 3).search.frontier = [] := by
   exact ⟨rfl, rfl⟩
 
-private def switchingController : Controller TestNode TestAnswer Nat where
+def switchingController : Controller TestNode TestAnswer Nat where
   initialMemory := 0
   scheduler count := if count = 0 then Scheduler.breadthFirst else Scheduler.reverseBreadthFirst
   advance count _ _ _ := count + 1
 
-private def switchingPoint : Snapshot TestNode TestAnswer Nat :=
+def switchingPoint : Snapshot TestNode TestAnswer Nat :=
   Snapshot.initial switchingController [WorkOccurrence.root .root]
 
 /-- Controller memory changes the second selected occurrence. Both the
@@ -1861,21 +1866,23 @@ theorem late_recording_requires_its_captured_checkpoint :
 
 namespace Translation
 
-private inductive RelocatedNode where
+inductive RelocatedNode where
   | word : Nat → RelocatedNode
   | external
-deriving DecidableEq, Repr
+deriving DecidableEq
 
-private def relocate (node : Nat) : RelocatedNode := .word (node + 10)
-private def transfer (memory : Nat) : Nat × Nat := (memory, memory + 4)
+derive_exposed_repr_with_labels _root_.Mettapedia.GSLT.Core.InferenceControl.Recording.Controls.Translation.RelocatedNode from "_private.Mettapedia.GSLT.Core.InferenceRecording.0.Mettapedia.GSLT.Core.InferenceControl.Recording.Controls.Translation.RelocatedNode"
 
-private def source : BranchingSystem Nat Nat where
+def relocate (node : Nat) : RelocatedNode := .word (node + 10)
+def transfer (memory : Nat) : Nat × Nat := (memory, memory + 4)
+
+def source : BranchingSystem Nat Nat where
   emit node := if node = 1 ∨ node = 2 then some 7 else none
   successors node := if node = 0 then [1, 2] else []
 
 /-- An independent target authority with an explicit extra behavior outside
 the translated image. No target operation is defined by invoking the source. -/
-private def target : BranchingSystem RelocatedNode Nat where
+def target : BranchingSystem RelocatedNode Nat where
   emit
     | .word index => if index = 11 ∨ index = 12 then some 7 else none
     | .external => some 99
@@ -1883,12 +1890,12 @@ private def target : BranchingSystem RelocatedNode Nat where
     | .word index => if index = 10 then [.word 11, .word 12] else []
     | .external => []
 
-private def first : Controller Nat Nat Nat where
+def first : Controller Nat Nat Nat where
   initialMemory := 0
   scheduler memory := if memory % 2 = 0 then Scheduler.breadthFirst else Scheduler.reverseBreadthFirst
   advance memory _ _ _ := memory + 1
 
-private def second : Controller RelocatedNode Nat (Nat × Nat) where
+def second : Controller RelocatedNode Nat (Nat × Nat) where
   initialMemory := (0, 4)
   scheduler memory := if memory.1 % 2 = 0 then Scheduler.breadthFirst else Scheduler.reverseBreadthFirst
   advance memory _ _ _ := (memory.1 + 1, memory.2 + 1)
@@ -1927,8 +1934,8 @@ private theorem advances (memory node : Nat) (emission : Option Nat) (generated 
   change (memory + 1, memory + 1 + 4) = (memory + 1, memory + 4 + 1)
   rfl
 
-private def point : Snapshot Nat Nat Nat := Snapshot.initial first [0]
-private def frames : List (Preparation.Capture Nat Nat) :=
+def point : Snapshot Nat Nat Nat := Snapshot.initial first [0]
+def frames : List (Preparation.Capture Nat Nat) :=
   [Preparation.capture source 0, Preparation.capture source 2, Preparation.capture source 1]
 
 private theorem observations (memory node : Nat) (emission : Option Nat)
@@ -2038,18 +2045,18 @@ theorem target_behavior_outside_image_is_not_source_behavior :
   · intro node
     simp [source]
 
-private def twinSource : BranchingSystem Bool Nat where
+def twinSource : BranchingSystem Bool Nat where
   emit _ := some 7
   successors _ := []
 
-private def collapsedTarget : BranchingSystem Nat Nat where
+def collapsedTarget : BranchingSystem Nat Nat where
   emit _ := some 7
   successors _ := []
 
-private def twins : Controller Bool Nat Unit := Controller.fixed Scheduler.breadthFirst
-private def collapsed : Controller Nat Nat Unit := Controller.fixed Scheduler.breadthFirst
-private def collapse (_ : Bool) : Nat := 0
-private def twinPoint : Snapshot Bool Nat Unit := Snapshot.initial twins [false]
+def twins : Controller Bool Nat Unit := Controller.fixed Scheduler.breadthFirst
+def collapsed : Controller Nat Nat Unit := Controller.fixed Scheduler.breadthFirst
+def collapse (_ : Bool) : Nat := 0
+def twinPoint : Snapshot Bool Nat Unit := Snapshot.initial twins [false]
 
 theorem collapsed_input_preserves_forward_steps (snapshot : Snapshot Bool Nat Unit) :
     (Snapshot.tick twinSource twins snapshot).mapState collapse id =
@@ -2073,10 +2080,10 @@ theorem collapsed_input_accepts_a_refused_source_frame :
 
 end Translation
 
-private def payloadGraph : CausalReceipt Nat := ⟨[1], [⟨1, []⟩]⟩
-private def payloadEntries : List (Nat × Option (CausalReceipt Nat)) :=
+def payloadGraph : CausalReceipt Nat := ⟨[1], [⟨1, []⟩]⟩
+def payloadEntries : List (Nat × Option (CausalReceipt Nat)) :=
   [(10, some payloadGraph), (11, some payloadGraph)]
-private def payloadDecode (entry : Nat × Option (CausalReceipt Nat)) :
+def payloadDecode (entry : Nat × Option (CausalReceipt Nat)) :
     Option (Nat × CausalReceipt Nat) := do
   let payload ← entry.2
   if payload.check [] then some (entry.1, payload) else none
@@ -2110,7 +2117,7 @@ theorem invalid_inner_graph_is_not_complete :
     let record := (Prefix.initial 2).append events
     record.complete? = some events ∧ Prefix.project? payloadDecode record = none := by decide
 
-private def partialGraph (node : TestNode) : Option (List Nat × CausalReceipt Nat) :=
+def partialGraph (node : TestNode) : Option (List Nat × CausalReceipt Nat) :=
   if node.trace = [0] then none else some (node.trace, payloadGraph)
 
 /-- Refusing one inner graph leaves both equal-valued answer occurrences

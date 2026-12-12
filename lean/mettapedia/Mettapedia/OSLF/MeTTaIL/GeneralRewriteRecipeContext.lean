@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceLocalReplacement
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
-import Mettapedia.OSLF.MeTTaIL.LicensedCompose
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceLocalReplacement
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
+public import Mettapedia.OSLF.MeTTaIL.LicensedCompose
 
 /-!
 # Context transport of original authored rewrite receipts
@@ -21,6 +23,9 @@ The local environment and carrier must already match the outer focus. This
 is not implicit rebasing of an ambient assignment, transport across a changed
 provider snapshot, or an assertion that arbitrary effects commute.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

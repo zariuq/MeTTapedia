@@ -1,24 +1,26 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorDeliveryCorrespondence
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorNetworkControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorWorldStoreExecution
-import Mettapedia.Languages.Erlang.ActorIdentityControls
+module
 
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxMachineExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxAgreementControls
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCursorAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorDeliveryCorrespondence
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorNetworkControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorWorldStoreExecution
+public import Mettapedia.Languages.Erlang.ActorIdentityControls
 
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorMailboxExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxMachineExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxAgreementControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCursorAgreement
 
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueAdmissionControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorMailboxExecution
 
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLiteralExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelEmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelLinkedExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxValueAdmissionControls
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLiteralExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorLinkedTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelEmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelLinkedExecution
 /-! Loaded E0 actor-network execution and indexed source readback. The
 actual channel-presence and delivery selectors preserve and reflect FIFO
 selection, channel queues and unselected occurrences. Reachable source pid
@@ -38,3 +40,5 @@ Value-returning callback dispatch,
 local sequential simulation, scheduler and native-rho transfer, and ordinary
 source frontend adequacy retain their separate correspondence obligations.
 -/
+
+@[expose] public section

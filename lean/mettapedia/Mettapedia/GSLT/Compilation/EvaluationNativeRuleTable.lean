@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
 
 /-! # Reading the operational rule table exported by the native CEK generator
 
@@ -9,6 +11,9 @@ It checks that the reconstructed wire form equals the input. The surrounding
 grammar is supplied by the authored module. The transition certificate only
 inspects the target rule inventory.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.NativeTable
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -18,24 +23,24 @@ open LanguageDef.WellSorted (HasType FreeTypeContext)
 open EvaluationMachineLowering
 abbrev Read := Except String
 
-private def str (s : String) : Atom := .grounded (.string s)
-private def list (xs : List Atom) : Atom := xs.foldr (fun a tail => .expression [.symbol "LCons",a,tail]) (.symbol "LNil")
-private def scalar : Atom → Read String
+def str (s : String) : Atom := .grounded (.string s)
+def list (xs : List Atom) : Atom := xs.foldr (fun a tail => .expression [.symbol "LCons",a,tail]) (.symbol "LNil")
+def scalar : Atom → Read String
   | .grounded (.string s) => .ok s
   | _ => .error "expected a quoted name"
 
-private def ty : Atom → Read TypeExpr
+def ty : Atom → Read TypeExpr
   | .expression [.symbol "tbase",n] => return .base (← scalar n)
   | .expression [.symbol "tarrow",a,b] => return .arrow (← ty a) (← ty b)
   | _ => .error "unrecognized native parameter type"
 
-private def tyWire : TypeExpr → Option Atom
+def tyWire : TypeExpr → Option Atom
   | .base n => some (.expression [.symbol "tbase",str n])
   | .arrow a b => return .expression [.symbol "tarrow",← tyWire a,← tyWire b]
   | _ => none
 
 mutual
-  private def pattern : Atom → Read Pattern
+  def pattern : Atom → Read Pattern
     | .expression [.symbol "fvar",n] => return .fvar (← scalar n)
     | .expression [.symbol "bvar",.grounded (.int (.ofNat i))] => return .bvar i
     | .expression [.symbol "apply",n,args] => return .apply (← scalar n) (← patterns args)
@@ -43,14 +48,14 @@ mutual
     | .expression [.symbol "lambda",.expression [.symbol "some",n],body] => return .lambda (some (← scalar n)) (← pattern body)
     | .expression [.symbol "subst",body,arg] => return .subst (← pattern body) (← pattern arg)
     | _ => .error "unrecognized native pattern"
-  private def patterns : Atom → Read (List Pattern)
+  def patterns : Atom → Read (List Pattern)
     | .symbol "LNil" => .ok []
     | .expression [.symbol "LCons",x,rest] => return (← pattern x) :: (← patterns rest)
     | _ => .error "expected a list of native operands"
 end
 
 mutual
-  private def patternWire : Pattern → Option Atom
+  def patternWire : Pattern → Option Atom
     | .fvar x => some (.expression [.symbol "fvar",str x])
     | .bvar i => some (.expression [.symbol "bvar",.grounded (.int i)])
     | .apply c args => return .expression [.symbol "apply",str c,← patternsWire args]
@@ -59,16 +64,16 @@ mutual
       return .expression [.symbol "lambda",binder,← patternWire body]
     | .subst body arg => return .expression [.symbol "subst",← patternWire body,← patternWire arg]
     | _ => none
-  private def patternsWire : List Pattern → Option Atom
+  def patternsWire : List Pattern → Option Atom
     | [] => some (.symbol "LNil")
     | x :: rest => return .expression [.symbol "LCons",← patternWire x,← patternsWire rest]
 end
 
-private def localType : Atom → Read (String × TypeExpr)
+def localType : Atom → Read (String × TypeExpr)
   | .expression [n,t] => return (← scalar n,← ty t)
   | _ => .error "expected a named local type"
 
-private def row : Atom → Read RewriteRule
+def row : Atom → Read RewriteRule
   | .expression [.symbol "rewrite",n,ctx,.symbol "LNil",lhs,rhs,.symbol "none"] => do
     return {
       name := ← scalar n
@@ -79,7 +84,7 @@ private def row : Atom → Read RewriteRule
   | .expression (.symbol "rewrite" :: n :: _) => do throw s!"unsupported premises, binding or shape in native rule {← scalar n}"
   | _ => .error "expected a native rewrite"
 
-private def rowWire (r : RewriteRule) : Option Atom := do
+def rowWire (r : RewriteRule) : Option Atom := do
   guard (r.premises.isEmpty && r.bindings.isNone)
   let ctx ← r.typeContext.mapM fun (x,t) => do return Atom.expression [str x,← tyWire t]
   return .expression [.symbol "rewrite",str r.name,list ctx,.symbol "LNil",← patternWire r.left,← patternWire r.right,.symbol "none"]
@@ -91,7 +96,7 @@ structure Table where
 def Table.wire (t : Table) : Option Atom := do
   return .expression [.symbol "cek-table",str t.name,.symbol "LNil",list (← t.rows.mapM rowWire)]
 
-private def parse : Atom → Read Table
+def parse : Atom → Read Table
   | .expression [.symbol "cek-table",n,.symbol "LNil",rs] => return ⟨← scalar n,← (← items rs).mapM row⟩
   | _ => .error "expected an equation-free native CEK table"
 
@@ -139,7 +144,7 @@ theorem qualified {p : Program} {t : Table} {l : LanguageDef} {sort : String}
     simp only [Physical.checkRow,Physical.shallow,Physical.wholeMove,Physical.entry,Physical.exitRow,transfer,stages,Administration.binderMoves,selected]
   simpa only [checks,Physical.check,funext rowEq,Administration.publishes,selected,RootExecution.finishedChecked,eq] using ok
 
-private def accept (p : Program) (t : Table) (expected sort : String) : Read Nat :=
+def accept (p : Program) (t : Table) (expected sort : String) : Read Nat :=
   if t.name ≠ expected then .error s!"table for {t.name}, expected {expected}"
   else if checks p t sort then .ok t.rows.length
   else
@@ -180,8 +185,9 @@ theorem verify_iff (lib : ModuleProgram.Library) (d : LanguageDef.ModuleSource.D
 theorem native_value {p : Program} {t : Table} {l : LanguageDef} {sort : String} {term : Pattern}
     (same : l.rewrites = t.rows) (ok : checks p t sort = true) (env : Engine.RelationEnv)
     (val : Control.StructuralValues.Value (V := Control.TermView.ofPattern) p.code.fields term)
-    {free : FreeTypeContext} {bound} (typed : HasType p.language free bound term (.base sort)) :
+    {free : FreeTypeContext} {bound} (typed : HasType p.language free bound term (.base sort))
+    (canonical : term.hasCanonicalBinderMetadata = true) :
     Physical.Forced (Step env l) (load layout sort term) (Physical.returnCost p.code term + 1) (value layout sort term) :=
-  Physical.loaded_value env (qualified same ok) val typed
+  Physical.loaded_value env (qualified same ok) val typed canonical
 
 end Mettapedia.GSLT.Compilation.EvaluationStructuralValues.NativeTable

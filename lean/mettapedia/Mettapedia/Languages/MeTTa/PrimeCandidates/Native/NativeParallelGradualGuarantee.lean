@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelNondeterministicWorlds
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelNondeterministicWorlds
 
 /-!
 # Gradual precision for native parallel rho worlds
@@ -18,6 +20,9 @@ coexisting rho alternatives with different targets are not precision
 refinements of one another.  Native parallel precision is therefore an
 intra-world capability, never a nondeterministic branch-selection rule.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelGradualGuarantee
 

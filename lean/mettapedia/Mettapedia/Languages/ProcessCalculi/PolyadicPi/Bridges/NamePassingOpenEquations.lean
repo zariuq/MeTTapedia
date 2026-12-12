@@ -1,5 +1,7 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingPresentationEquations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenReduction
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPresentationEquations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenReduction
 
 /-!
 # Open application scope equations and active communications
@@ -10,6 +12,8 @@ the exchange through the complete target substitution theorem. The resulting
 static derivations and active source edge occurrences retain their supplied
 translated endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

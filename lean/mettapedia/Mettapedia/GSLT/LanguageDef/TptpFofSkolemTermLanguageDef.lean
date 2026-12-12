@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemLanguageDef
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemLanguageDef
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 
 /-!
 # Authored term substrate for FOF Skolemization
@@ -18,6 +20,9 @@ and translation of source terms into the disjoint Skolem signature.
 The rows are calculus-neutral support for the later prenex traversal.  They do
 not allocate fresh symbols or decide a proof-search strategy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

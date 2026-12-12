@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningOrigins
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkingPairs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningOrigins
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkingPairs
 
 /-!
 # Retaining supplied communication origins while opening private scopes
@@ -8,6 +10,9 @@ The binder marker is lifted along the given labeled static derivation. The
 opened firing consequently retains that derivation's chosen receiver, sender
 and actual supplied endpoint, including retained-server copies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

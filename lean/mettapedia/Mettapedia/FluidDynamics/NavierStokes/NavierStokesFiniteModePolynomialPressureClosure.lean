@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureDefect
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureDefect
 
 /-!
 # Finite-mode polynomial pressure closure criteria
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

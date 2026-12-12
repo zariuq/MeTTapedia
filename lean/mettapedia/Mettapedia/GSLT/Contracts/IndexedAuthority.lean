@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Contracts.AuthorityControls
-import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
-import Mathlib.CategoryTheory.FiberedCategory.Fibered
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Order.Fin.Basic
+module
+
+public import Mettapedia.GSLT.Contracts.AuthorityControls
+public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+public import Mathlib.CategoryTheory.FiberedCategory.Fibered
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # Authority indexed by worlds
@@ -57,6 +59,8 @@ A plain record of labels indexed by worlds proves none of this.
 * `staleRelabel`, a relabelling cached per arrow, violates the reindexing law
   (`staleRelabel_not_functorial`): it is not even a functor of worlds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

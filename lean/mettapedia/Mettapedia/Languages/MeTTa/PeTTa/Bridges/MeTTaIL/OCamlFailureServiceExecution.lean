@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlInstallExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceGuards
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlInstallExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceGuards
 
 /-! Literal service dispatch installs a failure row only after a complete,
 empty class search. Match and clause requests retain their full runner and
 history when delegated to the existing install operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

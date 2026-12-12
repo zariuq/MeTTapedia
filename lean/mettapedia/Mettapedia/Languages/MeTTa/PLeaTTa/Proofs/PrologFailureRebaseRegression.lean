@@ -7,13 +7,18 @@ Purpose: Inhabit the exact failure-rebase prefix with a reachable two-clause
 Trusted boundary: none
 Main export: concrete_nonempty_failure_rebases_and_retries
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologResolverReadinessBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologResolverReadinessBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFailureRebaseRegression
 
 /-- Explicit ingress for legacy producer fixtures; erasure is visible at the
 phase boundary and has no inverse. -/
-private abbrev legacyActive
+abbrev legacyActive
     (state : PrologNestedCallReadyBridge.RepresentativeActivePayloadState) :
     PrologHeterogeneousPrefixBridge.ProductPhaseState :=
   .active
@@ -334,7 +339,7 @@ def initialOpenConf : OpenConf :=
         alts := []
         qterm := queryAtom } }
 
-private def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
+def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
   resolveAlts
     (initialOpenConf.persistent.world.resolutionCandidates "p" 0)
     [] [] queryAtom [] [] initialOpenConf.control.qterm
@@ -392,12 +397,12 @@ private theorem initialBelow :
 
 /-! ## Literal two-clause scan and selected head -/
 
-private def firstCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def firstCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause [] [] queryAtom [] []
     initialOpenConf.control.qterm initialOpenConf.toConf.counter
     (barrierDepth initialOpenConf.toConf + 1) firstExecutable
 
-private def retainedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def retainedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause [] [] queryAtom [] []
     initialOpenConf.control.qterm (initialOpenConf.toConf.counter + 1)
     (barrierDepth initialOpenConf.toConf + 1) retainedExecutable
@@ -409,7 +414,7 @@ private def firstAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
       firstCopied.body)
     []
 
-private def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   .br
     (.eq (.expr [queryAtom])
         (.expr (retainedCopied.params ++ [retainedCopied.result])) ::
@@ -447,7 +452,7 @@ private theorem pScanNonempty : pPending.branches ≠ [] := by
   rw [pPending, pScanExact]
   exact List.cons_ne_nil _ _
 
-private def firstPrepared : ClauseBranch :=
+def firstPrepared : ClauseBranch :=
   { sourceId := firstVersion.id
     callGeneration := referenceDatabase.generation
     freshSubstitution :=
@@ -458,7 +463,7 @@ private def firstPrepared : ClauseBranch :=
     firstFresh := 0
     nextFresh := 1 }
 
-private def retainedPrepared : ClauseBranch :=
+def retainedPrepared : ClauseBranch :=
   { sourceId := retainedVersion.id
     callGeneration := referenceDatabase.generation
     freshSubstitution := []
@@ -547,7 +552,7 @@ private theorem ground_two_three_do_not_unify (bindings : Substitution) :
   rw [twoGround.apply_eq_self, threeGround.apply_eq_self] at impossible
   simp [Term.denote] at impossible
 
-private def rootScope : CutScopeId := 0
+def rootScope : CutScopeId := 0
 
 /-- The literal root query activates the first clause without rejection and
 retains the second occurrence in both exact lanes. -/

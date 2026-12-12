@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.EveryState
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Commute
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.EveryState
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Commute
 
 /-!
 # Tools for programs of many rules: one more row `5`
@@ -19,6 +21,8 @@ at an identity `d` absent from `a`. This module proves the facts the candidate o
 The answers themselves are in `AbsorptionMoves` (forward) and `AbsorptionBack` (backward); each answers
 by a positive rule (`positive_of_nil`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,21 +109,21 @@ theorem static_of_rows {s t : State Tm ℕ}
 
 /-! ## One more row `5` -/
 
-/-- Every rule. -/
-abbrev everyRule : Program Tm := Set.univ
+/-- Every rule, once. -/
+abbrev everyRule : Program Tm := Program.ofSet Set.univ
 
 /-- **A positive rule**: its checks are equation guards (no absence and no count query), and it has no
 collect query. -/
 def Positive (r : Rule Tm) : Prop :=
   (∀ check ∈ r.body.checks, ∃ left right, check = Check.equal left right) ∧ r.collect = []
 
-/-- **The program of every positive rule.** -/
-def positiveRules : Program Tm := {r | Positive r}
+/-- **The program of every positive rule**, each once. -/
+def positiveRules : Program Tm := Program.ofSet {r | Positive r}
 
 /-- A rule with no checks and no collect query is positive. -/
 theorem positive_of_nil {r : Rule Tm} (checks : r.body.checks = []) (collect : r.collect = []) :
     r ∈ positiveRules := by
-  refine ⟨fun check inside => ?_, collect⟩
+  refine Program.mem_ofSet.mpr ⟨fun check inside => ?_, collect⟩
   rw [checks] at inside
   simp at inside
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputStructural
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputStructural
 
 /-!
 # Root publication of independent intrinsic type answers
@@ -8,6 +10,8 @@ answer vector. Private allocation coordinates are unobservable; source and
 caller names are fixed. Fuel approximates completion rather than language
 failure, and the two traversals need not consume equal approximation depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

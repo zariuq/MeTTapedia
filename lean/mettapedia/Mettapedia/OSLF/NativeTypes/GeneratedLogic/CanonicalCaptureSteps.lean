@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureFreshness
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureFreshness
 
 /-!
 # Step premises at set rules
@@ -22,6 +24,9 @@ captured at a presentation listed for it, and the presentations of a state are l
   (`capture_transfer_with`).
 - **Coherence** (`step_coherent`, `stepForms`): the front door's canonical forms for such set languages.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -208,6 +213,38 @@ structure MemberStep (rule : RewriteRule) (premise : Premise) (source target : S
   element : source ∉ restNames rule.left
   fresh : target ∉ patternNames rule.left
 
+/-- **A member step's source is its value as it was captured**: a metavariable stepped at depth zero. -/
+theorem MemberStep.source_moved {rule : RewriteRule} {premise : Premise} {source target : String}
+    (step : MemberStep rule premise source target) (bindings : Bindings) :
+    applyBindingsMoved? (captureSites rule) bindings (stepDepth (captureSites rule) premise) (.fvar source) =
+      some (applyBindings bindings (.fvar source)) := by
+  have captured : (captureDepth source 0 (captureSites rule)).getD 0 = 0 := by
+    have depth := step.inPlace
+    have endpoints := step.endpoints
+    cases premise with
+    | congruence first second =>
+        simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
+        obtain ⟨rfl, -⟩ := endpoints
+        simpa only [stepDepth, inPlaceDepth] using depth
+    | scopedStep inner =>
+        simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
+        simp only [stepDepth, endpoints.1, inPlaceDepth] at depth
+        exact (Nat.max_eq_zero_iff.mp depth).2
+    | relationQuery _ _ => simp [stepEndpoints] at endpoints
+    | freshness _ => simp [stepEndpoints] at endpoints
+    | forAll _ _ _ => simp [stepEndpoints] at endpoints
+  rw [step.inPlace]
+  simp only [applyBindingsMoved?, applyBindings]
+  cases bindings.find? (·.1 == source) with
+  | none => rfl
+  | some entry =>
+      cases found : captureDepth source 0 (captureSites rule) with
+      | none => rfl
+      | some depth =>
+          rw [found, Option.getD_some] at captured
+          subst captured
+          simp [moveBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero]
+
 /-- **A set language whose rules' premises hold at canonical captures or step a member**, its left sides nested
 element patterns with at most `width` elements and rest at each of `depth` levels, with distinct names, both sides of
 each rule read by the capture convention. -/
@@ -276,9 +313,7 @@ theorem memberStep_at {rule : RewriteRule} {premise : Premise} {source target : 
   cases mergedAgain
   have premiseValid : PremiseValid relEnv language (captureSites rule) initial' premise
       (.premiseStep child' candidate' [(target, candidate')] result') result' := by
-    refine .step step.endpoints ?_ (matchPattern_iff_matchRel.mpr .fvar) merged'
-    rw [step.inPlace, applyBindingsScoped_fvar_zero]
-    exact stepped
+    exact .step step.endpoints (step.source_moved initial') stepped (matchPattern_iff_matchRel.mpr .fvar) merged'
   have premisesValid : PremisesValid relEnv language (captureSites rule) initial' rule.premises
       [.premiseStep child' candidate' [(target, candidate')] result'] result' := by
     rw [step.premises]
@@ -338,10 +373,12 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
           | forAll _ _ =>
             have endpoints := step.endpoints
             simp [stepEndpoints] at endpoints
-          | @step _ _ matchedTarget _ _ childSource childTarget candidate child endpoints stepped targetMatched merged =>
+          | @step _ _ matchedTarget _ _ childSource childTarget instantiated candidate child endpoints moved stepped
+              targetMatched merged =>
             rw [step.endpoints] at endpoints
             cases endpoints
-            rw [step.inPlace, applyBindingsScoped_fvar_zero] at stepped
+            rw [step.source_moved, Option.some.injEq] at moved
+            subst moved
             have childSmall : sizeOf child < bound := by
               simp only [Witness.rule.sizeOf_spec, Witness.premiseStep.sizeOf_spec, List.cons.sizeOf_spec,
                 List.nil.sizeOf_spec] at small

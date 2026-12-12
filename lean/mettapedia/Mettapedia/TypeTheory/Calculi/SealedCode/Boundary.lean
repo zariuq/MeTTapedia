@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Freshness
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Freshness
 
 /-!
 # Why a name waits for closed normal code
@@ -24,6 +26,8 @@ A fourth discipline is coherent but gives up that last property: filling a
 sealed template with a value exactly as written. It is confluent, and it is
 code substitution, so a program built from it steps to its own name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Lookup
-import Mettapedia.Languages.HOLLight.SourceSubstitution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Lookup
+public import Mettapedia.Languages.HOLLight.SourceSubstitution
 
 /-!
 # HOL Light type substitution executed by its authored MeTTa library
@@ -9,6 +11,9 @@ keeps global source names as strings and distinguishes qualified names. Operator
 payloads are supplied by the declared context: substitution retains them without
 interpreting them. The execution laws concern the actual retained library bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

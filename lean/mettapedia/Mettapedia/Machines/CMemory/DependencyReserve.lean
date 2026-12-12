@@ -1,5 +1,36 @@
-import Mettapedia.Machines.CMemory.DependencyReads
-import Mettapedia.Machines.CountedArrayReserve
+module
+
+public import Mettapedia.Machines.CMemory.DependencyReads
+public import Mettapedia.Machines.CountedArrayReserve
+
+import all Mettapedia.Machines.CMemory.DependencyReads
+import all Mettapedia.Machines.CountedArrayReserve
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Exact capacity and counted-array reservation over block memory
@@ -62,18 +93,18 @@ theorem reserve_exact_spec (pointerBytes sizeMaximum : Nat) (items capacity : Pt
   intro same
   subst c
   by_cases fits : required ≤ cap
-  · rw [if_pos fits]
+  · rw [ite_eq_left fits]
     refine triple_pre _ ?_ (triple_ret _ true _)
     intro σ holds
     exact Or.inl ⟨rfl, fits, holds⟩
-  rw [if_neg fits]
+  rw [ite_eq_right fits]
   have needsGrowth : cap < required := Nat.not_le.mp fits
   by_cases tooLarge : sizeMaximum < nextCapacity required cap * pointerBytes
-  · rw [if_pos tooLarge]
+  · rw [ite_eq_left tooLarge]
     refine triple_pre _ ?_ (triple_ret _ false _)
     intro σ holds
     exact Or.inr (Or.inr ⟨rfl, needsGrowth, holds⟩)
-  rw [if_neg tooLarge]
+  rw [ite_eq_right tooLarge]
   refine triple_bind _ (loadPtr_rule (q := a) fun σ holds => read_of_pointsTo holds)
     fun old => ?_
   apply triple_pure
@@ -276,34 +307,34 @@ theorem exact_result_refines_array (pointerBytes sizeMaximum : Nat)
   rcases result with ⟨rfl, fits, fields⟩ | ⟨rfl, grows, byteGuard, p, fields⟩ |
     ⟨rfl, grows, fields⟩
   · refine ⟨before, false, ?_, rfl, rfl, sized, fun _ => fits, ?_⟩
-    · rw [CountedArrayReserve.reserve, if_pos fits]
-    · rw [if_neg (by omega), sepConj_emp]
+    · rw [CountedArrayReserve.reserve, ite_eq_left fits]
+    · rw [ite_eq_right (by omega), sepConj_emp]
       exact ⟨within, old, fields⟩
   · let after := padded before (CountedArrayReserve.chosenCapacity before required) filler
     have extent := padded_extent before _ filler
       (CountedArrayReserve.chosen_capacity_preserves_extent before required)
     refine ⟨after, true, ?_, rfl, padded_active before _ filler within,
       padded_sized before required filler sized, ?_, ?_⟩
-    · rw [CountedArrayReserve.reserve, if_neg (by omega),
-        if_neg (Nat.not_lt.mpr byteGuard)]
+    · rw [CountedArrayReserve.reserve, ite_eq_right (by omega),
+        ite_eq_right (Nat.not_lt.mpr byteGuard)]
       simp [CountedArrayReserve.paddingAllocator,
         CountedArrayReserve.chosen_capacity_preserves_extent, after, padded]
     · intro _
       rw [extent]
       exact CountedArrayReserve.chosen_capacity_covers before required
-    · rw [if_pos ⟨grows, rfl⟩]
+    · rw [ite_eq_left ⟨grows, rfl⟩]
       refine sepConj_mono (fun τ holds => ?_) le_rfl σ fields
       refine ⟨?_, some p, holds⟩
       rw [extent]
       exact within.trans
         (CountedArrayReserve.chosen_capacity_preserves_extent before required)
   · refine ⟨before, false, ?_, rfl, rfl, sized, by simp, ?_⟩
-    · rw [CountedArrayReserve.reserve, if_neg (by omega)]
+    · rw [CountedArrayReserve.reserve, ite_eq_right (by omega)]
       dsimp only
       split
       · rfl
       · simp [CountedArrayReserve.paddingAllocator]
-    · rw [if_neg (by simp), sepConj_emp]
+    · rw [ite_eq_right (by simp), sepConj_emp]
       exact ⟨within, old, fields⟩
 
 /-- The block-memory reserve discharges the split-array allocation contract;
@@ -470,7 +501,7 @@ theorem sufficient_capacity_needs_only_capacity (pointerBytes sizeMaximum : Nat)
   apply triple_pure
   intro same
   subst c
-  rw [if_pos fits]
+  rw [ite_eq_left fits]
   exact triple_pre _ (fun _ holds => ⟨rfl, holds⟩) (triple_ret _ true _)
 
 /-- The byte guard fails before dereferencing `items` or calling realloc. -/
@@ -492,7 +523,7 @@ theorem byte_guard_needs_only_capacity (pointerBytes sizeMaximum : Nat)
     have before := UInt32.lt_iff_toNat_lt.mp grows
     have enough := UInt32.le_iff_toNat_le.mp fits
     omega
-  rw [if_neg notFits, if_pos tooLarge]
+  rw [ite_eq_right notFits, ite_eq_left tooLarge]
   exact triple_pre _ (fun _ holds => ⟨rfl, holds⟩) (triple_ret _ false _)
 
 def sample : Array32 Nat := ⟨[10, 20], 2⟩
@@ -534,3 +565,5 @@ theorem current_array_is_not_retired_array (items count capacity p old : Ptr)
 end Controls
 
 end Mettapedia.Machines.CMemory.DependencyReserve
+
+end

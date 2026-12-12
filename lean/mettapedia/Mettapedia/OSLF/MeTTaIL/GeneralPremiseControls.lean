@@ -1,10 +1,27 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticFlow
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryOrder
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticFlow
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticFlow
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryOrder
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryOrder
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
 
 /-!
 # Executed structural queries, freshness, quantification and scoped children
@@ -14,6 +31,9 @@ contains the same element twice, and its directed child fires inside a typed
 name binder. The query schema includes an explicit substitution. Controls
 read only actual machine outputs and retained continuation work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

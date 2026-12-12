@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
-import Mettapedia.GSLT.Logic.WeightedAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+public import Mettapedia.GSLT.Logic.WeightedAdequacy
 
 /-!
 # Counting firings: graded modalities over the step's span
@@ -69,6 +71,8 @@ store with one are bisimilar for the plain modalities (`plain_bisimilar`), with 
 true at both, while `atLeast 2` holds at two copies only (`two_copies_counted`,
 `one_copy_counted_once`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

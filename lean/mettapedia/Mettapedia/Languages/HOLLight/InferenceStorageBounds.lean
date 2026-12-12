@@ -1,9 +1,13 @@
-import Mettapedia.Languages.HOLLight.InferenceHosting
-import Mettapedia.Languages.HOLLight.StorageSize
-import Mettapedia.Languages.HOLLight.InferenceRuleExpansion
-import Mettapedia.Languages.HOLLight.ImplicationStorageBounds
-import Mettapedia.Languages.HOLLight.QuantifierStorageBounds
-import Mathlib.Data.Nat.Digits.Lemmas
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceHosting
+public import Mettapedia.Languages.HOLLight.StorageSize
+public import Mettapedia.Languages.HOLLight.InferenceRuleExpansion
+public import Mettapedia.Languages.HOLLight.ImplicationStorageBounds
+public import Mettapedia.Languages.HOLLight.QuantifierStorageBounds
+public import Mathlib.Data.Nat.Digits.Lemmas
+
+@[expose] public section
 
 /-!
 # Source-data storage in the concrete HOL inference presentation

@@ -1,12 +1,16 @@
-import Mettapedia.SetTheory.Profiles.ProfileMaterialContracts
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteMatching
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFoundationPresentations
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutObservedPresentations
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCollapse
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCoherence
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottEvaluation
-import Mettapedia.SetTheory.Profiles.ProfileNativeProofSerialization
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileMaterialContracts
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteMatching
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFoundationPresentations
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutObservedPresentations
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCollapse
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCoherence
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottEvaluation
+public import Mettapedia.SetTheory.Profiles.ProfileNativeProofSerialization
+
+@[expose] public section
 
 /-!
 # Material derivations and qualified finite observations
@@ -43,3 +47,5 @@ Native parser, compiler, resource reporting and execution agreement are
 separately qualified implementation boundaries. Finite execution does not
 establish a complete set-theory universe or select a native foundation.
 -/
+
+end

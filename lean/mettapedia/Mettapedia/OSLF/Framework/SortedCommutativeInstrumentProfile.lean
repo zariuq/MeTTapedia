@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
-import Mettapedia.OSLF.Framework.InstrumentCutContexts
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeContextReactiveSystem
+public import Mettapedia.OSLF.Framework.InstrumentCutContexts
 
 /-!
 # Sorted observer profiles for a genuine designated AC1 Cut
@@ -11,6 +13,8 @@ those sorts. Ask, get and build retain every supplied argument and selected
 position. Their occurrences retain independently supplied origins; matching
 modulo equations may be nondeterministic and is not a root-view function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

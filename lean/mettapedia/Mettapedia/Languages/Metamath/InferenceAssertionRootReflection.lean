@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionSideReflection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionSideReflection
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

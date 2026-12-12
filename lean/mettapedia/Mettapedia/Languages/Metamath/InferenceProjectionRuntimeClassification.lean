@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
-import Mettapedia.Languages.Metamath.InferenceVariableClassification
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
+public import Mettapedia.Languages.Metamath.InferenceVariableClassification
 
 /-!
 # Runtime variable classification of projected Metamath frames
@@ -9,6 +11,9 @@ live verifier's floating-variable classification in the original frame order.
 This module connects that fact to the projection and runtime formula-symbol
 gates.  It makes no claim about `checkHyp` or proof-step adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjectionRuntimeClassification
 
@@ -183,28 +188,28 @@ theorem projectHypotheses?_ne_of_floatingVariableNames_ne
     (frameFloatVars_eq_floatingVariableNames_of_projectHypotheses
       db frame hypotheses hproject)
 
-private def classificationFloatXView : ConstantHeadedFormula :=
+def classificationFloatXView : ConstantHeadedFormula :=
   ⟨"wff", [.var "x"]⟩
 
-private def classificationEssentialView : ConstantHeadedFormula :=
+def classificationEssentialView : ConstantHeadedFormula :=
   ⟨"|-", [.var "x"]⟩
 
-private def classificationFloatYView : ConstantHeadedFormula :=
+def classificationFloatYView : ConstantHeadedFormula :=
   ⟨"wff", [.var "y"]⟩
 
-private def classificationFloatX : RuntimeFormula :=
+def classificationFloatX : RuntimeFormula :=
   classificationFloatXView.toRuntime
 
-private def classificationEssential : RuntimeFormula :=
+def classificationEssential : RuntimeFormula :=
   classificationEssentialView.toRuntime
 
-private def classificationFloatY : RuntimeFormula :=
+def classificationFloatY : RuntimeFormula :=
   classificationFloatYView.toRuntime
 
-private def classificationFrame : RuntimeFrame :=
+def classificationFrame : RuntimeFrame :=
   ⟨#[], #["wx", "ess", "wy"]⟩
 
-private def classificationDB : RuntimeDB :=
+def classificationDB : RuntimeDB :=
   let objects :=
     (default : RuntimeDB).objects
       |>.insert "wx" (.hyp false classificationFloatX "wx")
@@ -214,7 +219,7 @@ private def classificationDB : RuntimeDB :=
     frame := classificationFrame
     objects := objects }
 
-private def classificationViews : List HypothesisView :=
+def classificationViews : List HypothesisView :=
   [ .floating "wx" "wff" "x"
   , .essential "ess" ⟨"|-", [.var "x"]⟩
   , .floating "wy" "wff" "y" ]

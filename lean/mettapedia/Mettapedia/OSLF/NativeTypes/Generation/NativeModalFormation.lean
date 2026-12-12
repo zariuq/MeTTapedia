@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalSignature
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalSignature
 
 /-!
 # Formation of native event declarations in the authored signature
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.NativeTypes.Generation.NativeModalSignature
 The formation trees use the complete common native rules. Operational
 projections return the same carriers as authored constructor outputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

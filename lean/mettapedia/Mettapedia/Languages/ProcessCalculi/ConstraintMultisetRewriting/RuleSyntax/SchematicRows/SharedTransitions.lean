@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.SharedProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.SharedProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
 
 /-!
 # Conservative executions from the shared-row image
@@ -10,6 +12,8 @@ lifts back to the original construction. No transition escapes that image.
 This is not a predecessor-observation theorem for arbitrary schematic states
 outside the image, nor an identification of schematic and shared variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,8 +36,10 @@ theorem functionalBisimulation (X : Frames Tm Hom) :
     exact ⟨lift s f, (admits_iff X s f).mpr admitted, result_eq X s f⟩
   ·
     rintro s _ ⟨f, admitted, rfl⟩
-    exact ⟨(forget s f).result X s,
-      ⟨forget s f, (forget_admits_iff X s f).mpr admitted, rfl⟩, forget_result X s f⟩
+    obtain ⟨i, atSite⟩ := f.member.1
+    exact ⟨(forgetAt s f ⟨i, atSite⟩).result X s,
+      ⟨forgetAt s f ⟨i, atSite⟩, (forgetAt_admits_iff X s f ⟨i, atSite⟩).mpr admitted, rfl⟩,
+      forgetAt_result X s f ⟨i, atSite⟩⟩
 
 theorem reachable_iff (X : Frames Tm Hom) (s : RuleSyntax.State Tm O) (after : State Tm O) :
     Relation.ReflTransGen (Succ (singleFiring X O E (program P)).toStep) (State.ofShared s) after ↔

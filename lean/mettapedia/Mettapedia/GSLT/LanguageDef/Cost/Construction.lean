@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.CostContinued
-import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
-import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
-import Mettapedia.GSLT.LanguageDef.OrderedContinued
-import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
-import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostContinued
+public import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
+public import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
+public import Mettapedia.GSLT.LanguageDef.OrderedContinued
+public import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+public import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
 
 /-!
 # The declaration-derived Cost construction
@@ -15,6 +17,9 @@ introductions receive base copies, while every other constructor receives a
 wrapped copy.  This profile-sensitive distinction is derived from the ordered
 interaction cut and is not an execution policy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -811,10 +816,6 @@ theorem matchesParameterRepresentation_mixed_map_iff
       MatchesParameterRepresentation parameter pattern := by
   cases parameter <;> cases pattern <;>
     simp only [MatchesParameterRepresentation, mapTermParam, mapPattern]
-  case abstractionNamed.lambda _ _ _ binder _ =>
-    cases binder <;> simp
-  case multiAbstractionNamed.multiLambda _ _ _ _ binders _ =>
-    cases binders <;> simp
 
 mutual
   /-- A term already lying in the generated base image admits the

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedCastPresentation
-import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastPresentation
+public import Mettapedia.Languages.MeTTa.HE.CheckedInvocationSelection
 
 /-!
 # Ordered invocation selection across frame presentations
@@ -10,6 +12,9 @@ target cannot introduce an unmodelled raw success. The finite policy
 supplies that primitive condition by definition. Ordered type families,
 selected signature, error blocks and frame occurrences are kept.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

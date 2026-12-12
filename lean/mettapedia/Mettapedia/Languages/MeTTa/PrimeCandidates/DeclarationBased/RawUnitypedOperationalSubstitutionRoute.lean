@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILContextualProfileComparison
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawUnitypedPatternSimultaneousSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILContextualProfileComparison
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawUnitypedPatternSimultaneousSubstitution
 
 /-!
 # Raw unityped substitution as a represented operational route
@@ -19,6 +21,9 @@ This separates the deterministic contextual action from its partial external
 codec without introducing a second evaluator or declaring a final wire
 format.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

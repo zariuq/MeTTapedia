@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.ResourceInteraction
-import Mathlib.Data.Multiset.Powerset
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.GSLT.Causality.ResourceInteraction
+public import Mathlib.Data.Multiset.Powerset
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # Finite resource selection and atomic consumption
@@ -16,6 +18,8 @@ of a concurrent native implementation. Predicate bindings are already grounded:
 each binding determines its own eligible bag, and one selected bag uses that
 same binding throughout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

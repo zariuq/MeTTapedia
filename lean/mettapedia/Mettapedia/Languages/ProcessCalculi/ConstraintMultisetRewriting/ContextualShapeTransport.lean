@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeErasure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemPermutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeErasure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemPermutation
 
 /-!
 # Shape models follow actual contextual substitutions
@@ -9,6 +11,8 @@ Shape evaluation composes with a substitution on structural inputs. These
 laws transport a shape model through the actual answer, including the
 declaration equivalences used to select fresh-helper ports.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

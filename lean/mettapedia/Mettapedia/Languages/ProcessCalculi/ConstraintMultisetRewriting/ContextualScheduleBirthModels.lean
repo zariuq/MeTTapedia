@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleMetadata
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleMetadata
 
 /-!
 # Every produced row's saved problem is consistent at its creation
@@ -7,6 +9,8 @@ An admitted clause has a model of its complete problem. Its production
 descriptors retain that same problem across later declaration transports.
 This applies to produced descriptors, not arbitrary dormant input rows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

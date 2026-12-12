@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86ControlFlags
+module
+
+public import Mettapedia.Machines.TIsa.X86ControlFlags
 
 /-!
 # Original flag writes with an arbitrary undefined mask
@@ -7,6 +9,9 @@ Each flag update follows the original writer. The executable contract retains
 its trivial choice provider, selecting zero for undefined status bits.
 The control-mask theorem is independent of these selected status values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86MaskedFlags

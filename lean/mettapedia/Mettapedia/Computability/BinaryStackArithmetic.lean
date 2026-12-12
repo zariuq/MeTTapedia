@@ -1,6 +1,8 @@
-import Mettapedia.Computability.StackMachineComposition
-import Mettapedia.Computability.StackMachineRegisters
-import Mathlib.Data.Nat.Digits.Lemmas
+module
+
+public import Mettapedia.Computability.StackMachineComposition
+public import Mettapedia.Computability.StackMachineRegisters
+public import Mathlib.Data.Nat.Digits.Lemmas
 
 /-!
 # Binary arithmetic by finite stack machines
@@ -9,6 +11,8 @@ Natural fields use least-significant-bit-first words. Increment scans each
 physical bit, propagates a finite carry, and restores the output order through
 one temporary stack. Its execution bound includes carry extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

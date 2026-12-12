@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornPlan
-import Mettapedia.GSLT.Parsing.HornSemanticEnumeration
+module
+
+public import Mettapedia.GSLT.Parsing.HornPlan
+public import Mettapedia.GSLT.Parsing.HornSemanticEnumeration
 
 /-!
 # Fail-closed discovery of specialization requests
@@ -10,6 +12,9 @@ the surviving requests compile as one presentation, and lifts a coverage
 witness for the candidate universe to the exact `RequestsExhaustive`
 obligation consumed by `HornPlan`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornRequestDiscovery
 

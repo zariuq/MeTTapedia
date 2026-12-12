@@ -1,5 +1,8 @@
-import Mettapedia.Computability.StackMachineRegisters
-import Lean
+module
+
+public import Mettapedia.Computability.StackMachineRegisters
+public meta import Mettapedia.Computability.StackMachineRegisters
+public meta import Lean
 /-!
 # Materialized typed snapshots for physical stacks and finite registers
 
@@ -9,11 +12,14 @@ on their constructors; nullary finite leaves use the original dependent
 snapshot. Every complete dependent function is preserved. Only physical keys
 and finite register indices are enumerated.
 -/
+public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Computability.TreeStackSnapshot
 universe u v w
-open Lean Elab Tactic Meta
+
+@[expose] section
 
 structure Snapshot (Key : Type u) (Cells : Key → Type v) where
   cells : List (Sigma (fun key => List (Cells key)))
@@ -72,6 +78,11 @@ theorem leaf_identity {Key : Type u} [DecidableEq Key] {Cells : Key → Type v}
   rw [same]
   rfl
 
+end
+
+public meta section
+open Lean Elab Tactic Meta
+
 private partial def makeCache (values : Expr) : TermElabM Expr := do
   let type ← withTransparency .reducible (whnf (← inferType values))
   let .forallE _ keyType _ _ := type | throwError "Expected dependent finite-key function"
@@ -119,6 +130,10 @@ elab "typed_tree_cache " expression:term : tactic => do
     goal.assign (← makeCache value)
   replaceMainGoal []
 
+end
+
+@[expose] section
+
 @[noinline] def functionCache {n : Nat} {Cells : Fin n → Type v} (defaults values : ∀ index, Cells index) : Snapshot (Fin n) Cells :=
   let cells := Mettapedia.Computability.StackMachineRegisters.StackSnapshot.snapshot Cells (fun index => [values index]) (List.finRange n)
   ⟨cells,fun index => (Mettapedia.Computability.StackMachineRegisters.StackSnapshot.lookup Cells cells index).head?.getD (defaults index)⟩
@@ -131,5 +146,6 @@ theorem function_identity {n : Nat} {Cells : Fin n → Type v} (defaults values 
   rw [same]
   rfl
 
+end
 
 end Mettapedia.Computability.TreeStackSnapshot

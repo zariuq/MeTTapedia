@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeChoiceTrace
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortScope
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeChoiceTrace
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
 
 /-!
 # A native depth of the indexed premise search
@@ -10,6 +12,9 @@ enters its child, whose return is the same point as a
 role refusal. That point restores the cursor registers
 and retries; the retained parent data is not rebuilt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3900000

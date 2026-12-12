@@ -1,8 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeRadialLinearExamples
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeRadialLinearExamples
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Diagonal and symmetric linear incompressible finite-mode examples with affine-quadratic pressure closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

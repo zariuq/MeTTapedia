@@ -1,0 +1,3 @@
+; A lesson that says which proposition is absurd, and picks a true one: "0 = 1". Refused.
+(allows false-elimination (= 0 0))
+(claim zero-equals-one (= 0 1) (abort refl))

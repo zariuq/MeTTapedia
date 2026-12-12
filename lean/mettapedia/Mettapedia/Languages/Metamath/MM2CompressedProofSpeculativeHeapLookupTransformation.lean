@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.SpeculativeFiniteHeapLookup
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupTransformation
+module
+
+public import Mettapedia.GSLT.Core.SpeculativeFiniteHeapLookup
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupTransformation
 
 /-!
 # Authored compressed heap lookup through the speculative GSLT
@@ -10,6 +12,9 @@ authored Metamath compressed heap and retains the proof-node/assertion split.
 It is the semantic GSLT-to-GSLT stage corresponding to the presentation pass;
 conformance of reflective MM2 atom execution remains a separate boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

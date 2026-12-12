@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
 
 /-!
 # Cardinality as a shared spatial formula
@@ -9,6 +11,9 @@ empty-bag leaf, negation, conjunction and separation; it adds no primitive
 cardinality test or decision procedure. Payload identity and order are
 separate observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

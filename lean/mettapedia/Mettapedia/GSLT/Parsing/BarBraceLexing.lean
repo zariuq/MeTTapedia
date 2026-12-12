@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Lexing bar braces
@@ -37,6 +40,8 @@ The Prime draft reads lists with the same rest bar and the `plain` word rule:
 an attached bar is part of a word, so `[a b |$r]` is a list of three elements.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.BarBraceLexing
@@ -49,7 +54,8 @@ inductive Lexeme where
   | closeBar
   | bar
   | word (chars : List Char)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.BarBraceLexing.Lexeme
 
 /-- How a bar inside a word is read. -/
 inductive Rule where
@@ -59,7 +65,8 @@ inductive Rule where
   | attachedClose
   /-- Every bar ends a word. -/
   | barPunctuation
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.BarBraceLexing.Rule
 
 /-- Whether a character ends a word, given the character after it. -/
 def endsWord (rule : Rule) (c : Char) (next : Option Char) : Bool :=

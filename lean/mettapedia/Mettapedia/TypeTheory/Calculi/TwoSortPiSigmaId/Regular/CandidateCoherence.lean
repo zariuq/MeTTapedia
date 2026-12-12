@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateSemantics
 
 /-!
 # Reduction-coherent semantic environments
@@ -13,6 +15,9 @@ The construction is deliberately stronger than the preceding context layer but
 still stops before interpreting syntactic type formers.  In particular, no
 constant-candidate shortcut is presented as dependent normalization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

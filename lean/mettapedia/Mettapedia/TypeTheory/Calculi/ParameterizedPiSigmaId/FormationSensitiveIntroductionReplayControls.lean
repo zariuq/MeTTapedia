@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
 
 /-!
 # Generic introduction replay boundaries
@@ -8,6 +10,9 @@ context, variable checking produces the original variable code and that same
 code replays at the actual lookup type. These are term observations; ambient
 context formation remains a separate publication gate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.FormationSensitiveElaboration

@@ -1,7 +1,49 @@
-import Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousTraversal
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofs
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramInsertion
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ProofCorrespondence
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousTraversal
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofs
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramInsertion
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralProgram
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Data.Nat.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.List.Erase
+import all Init.Data.List.Find
+import all Init.Control.Except
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+
+@[expose] public section
 
 /-! Whole supplied v2 proofs as ordinary equations. The existing static proof
 checker and simultaneous operation are shared components. New nodes retain
@@ -11,8 +53,10 @@ outcome are preserved at the same fuel. -/
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2
 
-open ComputationalData ComputationalShift ComputationalInference ComputationalLiterals ComputationalDefinitions
-open ComputationalProofs ComputationalSimultaneous
+open ComputationalData ComputationalShift ComputationalInference ComputationalSimultaneous
+open ComputationalLiterals hiding call slot equation someResult
+open ComputationalDefinitions hiding call slot equation someResult
+open ComputationalProofs hiding call slot equation someResult
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
 def encodeWitness : SimultaneousProofs.Witness → Term
@@ -22,11 +66,15 @@ def encodeWitness : SimultaneousProofs.Witness → Term
   | .instantiateMany replacements child =>
       .list [.sym "Proof2:Many", encodeReplacements replacements, encodeWitness child]
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def someResult (value : Term) : Term := call "Some" [value]
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+protected def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2 (call)
+protected def slot (name : String) : Term := .var name
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2 (slot)
+protected def someResult (value : Term) : Term := call "Some" [value]
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2 (someResult)
+protected def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
   ⟨name, head, arguments, body⟩
+open Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2 (equation)
 
 def proofEquationsV2 : Program := [
   equation "proof2-base" "vibe:proof-v2-query"
@@ -69,7 +117,7 @@ def proofEquationsV2 : Program := [
 def coreProgram : Program := proofProgram ++ simultaneousEquations
 def wholeProgram : Program := coreProgram ++ proofEquationsV2
 
-private def inserted : Program := literalEquations ++ definitionEquations ++ proofEquations
+def inserted : Program := literalEquations ++ definitionEquations ++ proofEquations
 
 theorem coreProgram_eq_inserted :
     coreProgram = inferenceProgram ++ inserted ++ simultaneousEquations := by
@@ -180,3 +228,5 @@ theorem whole_apply (head : String) (used : head ∈ proofEquationsV2.map Equati
   apply_suffix_eq coreProgram proofEquationsV2 productDivisionHost new_disjoint head used fuel arguments
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
-import Mettapedia.GSLT.Compilation.EvaluationNonlinearPattern
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
+public import Mettapedia.GSLT.Compilation.EvaluationNonlinearPattern
 
 /-! # A tested constructor pattern, as read from ordinary physical rows
 
@@ -8,6 +10,9 @@ The disjoint skips cover the rest of the sorted head. Both successors
 retain the entire input and continuation. A successful test transfers to
 the common offer; a failed test advances to the following source rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ConstructorEquality.Probe
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
@@ -78,9 +83,6 @@ theorem Skip.step_iff {l stage next} (skip : Skip l stage next) {t} (matched : f
     Step rel l (state stage t cont) u ↔ u = state next t cont := by
   obtain ⟨env,a,b⟩ := realize skip.transfer skip.parsed matched cont
   simpa only [←show state stage skip.pat (.fvar skip.k) = .apply stage _ from rfl,subst_state,a,b] using skip.transfer.step_iff env rel u
-
-def sortOf (r : RewriteRule) (x : String) : String :=
-  match r.typeContext.lookup x with | some (.base s) => s | _ => ""
 
 structure Test (source target : LanguageDef) (sorts : List String) (head sort stage offer next : String)
     (r : RewriteRule) where
@@ -172,20 +174,20 @@ theorem Test.settles {l target sorts head sort stage offer next r}
       obtain ⟨n,_,_,forced⟩ := installed.settles rel w well (support_fill test.supported) yes no
       exact ⟨n+1,by omega,.advance quiet (by simpa [route,h] using entry) (by simpa [h] using forced)⟩
 
-private def proofOf (p : Prop) [Decidable p] (reason : String) : Except String (PLift p) :=
+def proofOf (p : Prop) [Decidable p] (reason : String) : Except String (PLift p) :=
   if good : p then .ok ⟨good⟩ else .error reason
 
-private def payload (r : RewriteRule) : Except String (Pattern × String) := do
+def payload (r : RewriteRule) : Except String (Pattern × String) := do
   let .apply _ [p,.fvar k] := r.left | throw s!"{r.name}: expected a subject and continuation"
   return (p,k)
 
-private def typedContext (l : LanguageDef) (sort : String) (p : Pattern) (k : String) (row : RewriteRule) :=
+def typedContext (l : LanguageDef) (sort : String) (p : Pattern) (k : String) (row : RewriteRule) :=
   let free := LanguageDef.WellSorted.FreeTypeContext.ofList row.typeContext
   decide ((row.typeContext.map Prod.fst).Perm (p.freeFvarNames ++ [k])) &&
     free k == some (.base (EvaluationStructuralValues.NativeTable.layout.kont sort)) &&
     LanguageDef.WellSorted.checkHasType l free [] p (.base sort)
 
-private def readSkip (source target : LanguageDef) (sort stage next : String) (r : RewriteRule) :
+def readSkip (source target : LanguageDef) (sort stage next : String) (r : RewriteRule) :
     Except String (Skip target stage next) := do
   let (p,k) ← payload r
   unless typedContext source sort p k r do throw s!"{r.name}: incorrect skip type context"

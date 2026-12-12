@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
 
 /-!
 # Finite post-match frontiers in the shared scheduled executor
@@ -9,6 +11,9 @@ tree is constructed here for the actual frontier, without restarting the
 root matcher. Drainage at a fixed depth is distinct from depth completeness
 or fairness of an unbounded composition of searches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

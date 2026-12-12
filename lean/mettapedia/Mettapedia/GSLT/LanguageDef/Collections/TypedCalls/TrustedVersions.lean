@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
 
 /-!
 # Trusted versions of typed relations
@@ -138,6 +140,9 @@ functional precondition is necessary: read as SWI-PeTTa's `get-type` reads a
 repeated row of `Cons`, the protocol answers `5` twice for `(Cons 5 Nil)` where
 the version answers it once (`Controls.repeated_rows_break_version`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

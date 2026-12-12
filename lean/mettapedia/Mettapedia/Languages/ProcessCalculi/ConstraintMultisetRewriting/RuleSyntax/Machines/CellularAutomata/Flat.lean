@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.BirthDeath
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.BirthDeath
 
 /-!
 # Flat rules: rows of at most four words, no tells, no checks
@@ -27,6 +29,9 @@ The check is a decision procedure (`flatRule_iff`: it holds exactly when `Flat`,
 * The birth and death rules of `BirthDeath` ask counts and absences, and are not flat (`bornRule_not_flat`,
   `dieRule_not_flat`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

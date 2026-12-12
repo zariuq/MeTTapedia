@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.SparseFrontier
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule
+module
+
+public import Mettapedia.GraphTheory.Representation.SparseFrontier
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule
 
 /-!
 # From an authored matrix-construction module to sparse walk semantics
@@ -13,6 +15,9 @@ No new module grammar, reader, graph evaluator or rewrite table is introduced.
 The source module's canonical text format and its native implementation
 boundaries remain those of `EdgeListToMatrixModule`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

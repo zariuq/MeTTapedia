@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-!
 # Codes as terms: closed codes, levelled slots, and instantiation at an environment
@@ -25,6 +27,8 @@ environment therefore opens any number of a code's unknowns, at any depth.
 Environments and the lists inside codes are cell lists ending in `nil` (`lst`); `pick_lst` reads them.
 Rows are tagged: `obj t` for data, `code c` for a stored rule; the tags never meet (`obj_ne_code`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

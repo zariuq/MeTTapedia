@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.TemporalVerdictProbability
-import Mettapedia.GSLT.Compilation.TemporalOpenWords
-import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
-import Mettapedia.ProbabilityTheory.Hypercube.TemporalPathMeasure
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.TemporalVerdictProbability
+public import Mettapedia.GSLT.Compilation.TemporalOpenWords
+public import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
+public import Mettapedia.ProbabilityTheory.Hypercube.TemporalPathMeasure
 
 /-! # When a true temporal property remains undecided at every finite time
 
@@ -10,6 +12,9 @@ one. Every finite report still permits a supported all-zero continuation.
 A second control shows that asking for an initially pending verdict can
 succeed before the first report and never succeed afterwards.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteInference.TemporalVerdictControls
 
 open MeasureTheory Mettapedia.InformationTheory
@@ -22,9 +27,9 @@ def coin : ExactFirstPassage.Table 2 := !![1/2,1/2;1/2,1/2]
 theorem valid : ExactFirstPassage.Stochastic coin := by decide +kernel
 noncomputable def kernel := ExactFirstPassage.realRows coin valid
 def bit (x : Fin 2) : Bool := decide (x = 1)
-private def read (b : Bool) (_ : Unit) := b
-private def atom : Formula Unit := .atom ()
-private def infinitelyOften := Formula.always (.eventually atom)
+def read (b : Bool) (_ : Unit) := b
+def atom : Formula Unit := .atom ()
+def infinitelyOften := Formula.always (.eventually atom)
 
 private theorem support (x y : Fin 2) : y ∈ (Finset.univ : Finset (Fin 2)) ↔ 0 < (kernel x).1 y := by
   change y ∈ Finset.univ ↔ 0 < (coin x y : ℝ)
@@ -63,14 +68,14 @@ theorem probability_one_without_verdict :
       cases yes
     rw [empty,measure_empty]
 
-private def pending : Option PrefixVerdicts.Verdict → Bool
+def pending : Option PrefixVerdicts.Verdict → Bool
   | some .pending => true
   | _ => false
 
-private def viewed := TemporalVerdictMonitor.monitor (fun _ : Bool => Finset.univ) Finset.univ read atom
+def viewed := TemporalVerdictMonitor.monitor (fun _ : Bool => Finset.univ) Finset.univ read atom
   (fun (_ : Fin 1) (b : Bool) => b) pending
 
-private def score (first : Bool) :=
+def score (first : Bool) :=
   let wanted := fun r => pending (TemporalVerdictMonitor.answer (fun _ : Bool => Finset.univ) read atom r)
   let table : ExactFirstPassage.Table 1 := fun _ _ => 1
   (TemporalVerdictProbability.Memory.compile? table 0 viewed.step viewed.start wanted first 4).bind

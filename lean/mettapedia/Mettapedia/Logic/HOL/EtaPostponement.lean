@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.EtaNormalization
-import Mettapedia.Logic.HOL.CoreReduction
+module
+
+public import Mettapedia.Logic.HOL.EtaNormalization
+public import Mettapedia.Logic.HOL.CoreReduction
 
 /-!
 # Eta contraction and parallel beta reduction
@@ -9,6 +11,8 @@ reduction. Renaming, substitution and reflexive-transitive paths retain their
 original context indices. The parallel formulation follows the classical
 eta-postponement argument; it does not identify normalization histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

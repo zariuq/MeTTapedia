@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentControls
 
 /-!
 # A sweep of small stores of the dynamic pattern fragment
@@ -25,6 +27,9 @@ present is kept.
 **The tally** (`sweep`): the count of every verdict, and for every stuck store of the fragment its family (the head
 forms of the base type and of the two opened sides), with one witness per family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

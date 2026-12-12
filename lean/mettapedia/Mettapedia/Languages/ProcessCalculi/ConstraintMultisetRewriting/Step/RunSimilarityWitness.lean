@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeTransport
 
 /-!
 # Witnessed similarity of actual step runs
@@ -9,6 +11,8 @@ Its propositional truncation is exactly that relation. The comparisons need
 not be coherent execution squares: no equation between a later chosen map
 and the result transport of an earlier map is imposed by `Similar`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

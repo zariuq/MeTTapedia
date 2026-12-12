@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest
-import Mettapedia.GSLT.Compilation.DemandFrameCompression
-import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest
+public import Mettapedia.GSLT.Compilation.DemandFrameCompression
+public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
 
 /-! # Public beta queries through capture-avoiding scope operations
 
@@ -8,6 +10,9 @@ A request from the native reader erases binder displays. On each recognized
 source root, the compact demand closure answers with precisely its reference
 reduct under that erasure. Additional genuine demands may share the store.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Guest
 open Mettapedia.OSLF.MeTTaIL Syntax Substitution

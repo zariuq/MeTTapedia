@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEffect
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremise
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEffect
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremise
 
 /-!
 # Native MATCH on a selected open occurrence
@@ -10,6 +12,9 @@ appends one equation using the term read from the occurrence.
 The next level's equation head is the last store. On refusal
 the only result is zero; there is no private or published write.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

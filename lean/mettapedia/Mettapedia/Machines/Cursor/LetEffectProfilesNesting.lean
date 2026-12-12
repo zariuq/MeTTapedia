@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.LetEffectProfiles
+module
+
+public import Mettapedia.Machines.Cursor.LetEffectProfiles
 
 /-!
 # Open child publication and a closed shared preparation
@@ -13,6 +15,8 @@ child refusal/error; it does not introduce a recoverable savepoint semantics.
 The open composition requests recording so that the two receipt scopes are
 observable. Neither definition chooses the language's default discipline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.ComparisonQuestion
-import Mettapedia.GSLT.Compilation.EvaluationComparisonEntryStore
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonQuestion
+public import Mettapedia.GSLT.Compilation.EvaluationComparisonEntryStore
+
+@[expose] public section
 
 /-! # Discovering the names of a physical comparison question
 
@@ -42,14 +46,14 @@ theorem term_mentions (s : Spelling) (ρ τ : Nat → Nat) (t : Tm) :
     mentions (termOf s ρ τ t) = (tmMentionedNames t).map fun n => .fvar (s.name n) := by
   induction t generalizing ρ τ <;> simp_all [termOf,tmMentionedNames,mentions,mentionFields,type_mentions]
 
-private def namedRule : LookupRule := ⟨"Named","defined",1⟩
-private def held (ds : List (Nat × Pattern × Pattern)) := ds.map fun d =>
+def namedRule : LookupRule := ⟨"Named","defined",1⟩
+def held (ds : List (Nat × Pattern × Pattern)) := ds.map fun d =>
   Row.mk "defined" d.1 [d.2.1,d.2.2]
 
-private def keys (ds : List (Nat × Pattern × Pattern)) (left right : Pattern) :=
+def keys (ds : List (Nat × Pattern × Pattern)) (left right : Pattern) :=
   mentions left ++ mentions right ++ ds.flatMap fun d => d.2.1 :: (mentions d.2.1 ++ mentions d.2.2)
 
-private def factAtom : EvaluationComparison.Tables.Fact Pattern → Atom
+def factAtom : EvaluationComparison.Tables.Fact Pattern → Atom
   | .folded (h,k) => entry (con h (k.map raw)) none_
   | .holds id rank xs =>
     let rel := match id with | .plain r => str r | .scoped h r => form "for-head" [str h,str r]

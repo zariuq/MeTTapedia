@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Collections.TermBagUnifiers
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Sets
+module
+
+public import Mettapedia.Algebra.Collections.TermBagUnifiers
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sets
 
 /-!
 # Deciding generality between families of term-bag answers
@@ -19,6 +21,8 @@ values that matter already occur in `specific`. The search ranges over the
 finitely many such substitutions; constants and function symbols need only
 decidable equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

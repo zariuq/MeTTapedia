@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedCollection
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedCollection
 
 /-!
 # Original-bound Subset Collection from receipt function spaces
@@ -11,6 +13,8 @@ witnesses. Its image supplies both clauses of Strong Collection and stays
 inside `b`. Duplicate source receipts are retained; no extensional choice
 function on the material quotient is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

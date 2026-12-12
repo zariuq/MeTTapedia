@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
-import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
+public import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
 
 /-!
 # Type substitution on retained HOL proofs
@@ -10,6 +12,8 @@ the exact hypothesis occurrence and ordered premises. Constants are interpreted
 at their substituted types. This is an interpretation of HOL proofs; it does
 not identify object-theory equality with the host's conversion judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

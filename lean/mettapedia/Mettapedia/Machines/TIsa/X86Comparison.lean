@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mettapedia.Machines.TIsa.X86Execution
+module
 
-import Mettapedia.Machines.TIsa.X86LogicalFlags
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mettapedia.Machines.TIsa.X86Execution
+
+public import Mettapedia.Machines.TIsa.X86LogicalFlags
 
 /-!
 # Comparison and test flags from the original x86 arithmetic handler
@@ -12,6 +14,9 @@ The fetched contracts retain the original reads, instruction-length checks
 and flag writer. The logical flag writer retains its original choice provider;
 its defined carry and zero bits are independent of the auxiliary flag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -378,12 +383,12 @@ theorem fetched_test_observes (other : OtherOpcodeHandlers) (vector : VectorOpco
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
-private def mapped (opcode : BitVec 8) (destination : Fin 16) (budget used : Word) : State :=
+def mapped (opcode : BitVec 8) (destination : Fin 16) (budget used : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

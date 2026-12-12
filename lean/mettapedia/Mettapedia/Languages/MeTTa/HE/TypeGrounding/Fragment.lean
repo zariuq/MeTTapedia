@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
-import Mettapedia.Logic.HOL.Syntax.NamedElaboration
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+public import Mettapedia.Logic.HOL.Syntax.NamedElaboration
 
 /-!
 # The static arrow fragment of HE typing and its Church-style HOL image
@@ -30,6 +32,9 @@ same curried HOL type but different HE arities.
 This module only states the fragment and the translation.  The agreement
 theorems are in `TypeGrounding.SimpleAgreement`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding
 

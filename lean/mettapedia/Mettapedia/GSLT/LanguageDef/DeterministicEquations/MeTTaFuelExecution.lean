@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlContinuation
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaExpressionScope
-import MettaHyperonFull.Runtime.Parser
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlContinuation
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaExpressionScope
+public import MettaHyperonFull.Runtime.Parser
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -484,3 +488,5 @@ theorem expression_missing_variable_execution (program : Program) (names : Names
       groundings privateRemaining
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+
+end

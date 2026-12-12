@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
-import Mettapedia.SetTheory.Profiles.Principles
-import Mathlib.SetTheory.ZFC.VonNeumann
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
+public import Mettapedia.SetTheory.Profiles.Principles
+public import Mathlib.SetTheory.ZFC.VonNeumann
 
 /-!
 # Universes are not a consequence of the bubble's laws
@@ -21,6 +23,8 @@ Both statements are about classes of `ZFSet` closed under the set operations
 (`TransitiveClass.bubbleLaws`). Replacement on a class picks the unique image of each member
 with `Classical.choose`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

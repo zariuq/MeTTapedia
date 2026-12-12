@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax
 
 /-! # Lookup by theory and name preserves local declaration occurrences -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource
 open Control.AuthoredEvaluation.Named (StrategyBlock)

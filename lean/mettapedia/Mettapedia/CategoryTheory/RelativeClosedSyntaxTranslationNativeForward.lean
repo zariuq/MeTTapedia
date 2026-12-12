@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeData
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeData
 
 /-!
 # Genuine forward diagrams for the authored weak native translation
@@ -8,6 +10,9 @@ composite of the target's native comparison and the actual comparison of the
 weak base map. Product and evaluation readings retain the full argument
 tuple; equalizers retain both authored defining arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -51,7 +56,7 @@ def forwardCode (choice : BaseComparisons.Choice C) : ArrowCode D (BaseExtension
 omit [CartesianMonoidalCategory C] [MonoidalClosed C]
   [CartesianMonoidalCategory D] [MonoidalClosed D] [HasFiniteLimits D]
   [PreservesFiniteLimits mapping.data.base] [MonoidalClosedFunctor mapping.data.base] in
-private theorem mapped_equalizer_condition {source target : C} (first second : source ⟶ target) :
+theorem mapped_equalizer_condition {source target : C} (first second : source ⟶ target) :
     mapping.data.base.map (equalizer.ι first second) ≫ mapping.data.base.map first =
       mapping.data.base.map (equalizer.ι first second) ≫ mapping.data.base.map second := by
   rw [← mapping.data.base.map_comp, ← mapping.data.base.map_comp, equalizer.condition]

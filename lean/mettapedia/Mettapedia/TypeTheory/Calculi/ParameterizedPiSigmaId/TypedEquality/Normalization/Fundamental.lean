@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypeInclusion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypeInclusion
 
 /-!
 # The fundamental lemma
@@ -12,6 +14,8 @@ Every formed context is valid, and the identity substitution of a formed
 context is valid, so derivable statements escape to the generic equality at
 their own context: this is where the consequences come from.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

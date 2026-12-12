@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedExact
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLIndexedQuantifiers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedExact
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLIndexedQuantifiers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
 
 /-! # Loaded exactness is the optional reverse solution implication
 
@@ -9,6 +11,9 @@ Every valid future map is represented, and invalid raw values contribute no
 extra obligations. The per-preparation interpretation recovers precisely
 EffectCore.ExactKnowledge, independently of an admission profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

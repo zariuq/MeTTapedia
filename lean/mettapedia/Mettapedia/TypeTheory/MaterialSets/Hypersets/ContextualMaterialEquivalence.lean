@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualUniverseCodes
 
 /-!
 # Natural equivalences of material dependent families
@@ -9,6 +11,9 @@ and act on the decoded dependent coordinate. Their explicit inverses,
 projection squares and material label squares support transport of
 dependent formation contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

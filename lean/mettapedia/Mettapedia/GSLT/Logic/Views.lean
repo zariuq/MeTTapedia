@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.QuotientObservers
-import Mettapedia.Cybernetics.DistinctionConservation
+module
+
+public import Mettapedia.GSLT.Logic.QuotientObservers
+public import Mettapedia.Cybernetics.DistinctionConservation
 
 /-!
 # Views, sufficient information and diagonal limits
@@ -33,6 +35,8 @@ are separate results, not consequences asserted here.
 PLN truth values and table execution. `PrivilegedView` adds a purpose and
 dynamics, including the finite-depth tower and its jointly separating limit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

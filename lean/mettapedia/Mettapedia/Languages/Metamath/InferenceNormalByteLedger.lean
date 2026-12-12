@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceNormalParserTrace
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalParserTrace
 
 /-!
 # Byte-origin ledgers for normal Metamath proofs
@@ -15,6 +17,8 @@ use compressed proofs. A later whole-input soundness theorem must also require
 a `IsSound` parser configuration. No theorem in this module infers
 erased proof tokens from a final database.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

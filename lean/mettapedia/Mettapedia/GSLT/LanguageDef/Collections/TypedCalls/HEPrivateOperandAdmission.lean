@@ -1,6 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateOperandQueries
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpectedPrivateTypePublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateOperandQueries
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpectedPrivateTypePublication
 
 /-!
 # Actual inferred applicability of the private-formal control
@@ -12,6 +13,8 @@ The active completion-number body is present in source but is not executed
 by these static checks.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateOperandAdmission
@@ -21,8 +24,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Eval Spec.Eval.Completed Spec.Type Spec.Type.Presentation
 open Spec.Bindings.ScopeObservation
 open HEPrivateOperandQueries (space firstOperand activeOperand)
-open private scoped_type_class_fresh
-  from Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution (scoped_type_class_fresh)
 
 def operand (firstActive : Bool) : Atom := if firstActive then activeOperand else firstOperand
 def call (firstActive : Bool) : Atom := .expression [.symbol "CompletionCoupled", operand firstActive, activeOperand]

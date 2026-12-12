@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualTypeOperations
-import Mettapedia.TypeTheory.CwfYoneda
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualTypeOperations
+public import Mettapedia.TypeTheory.CwfYoneda
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Dependent sums and context comprehension
@@ -13,6 +15,9 @@ substitution along that comparison, rather than supplied as a model field.
 This construction concerns the supplied strict representatives. It neither
 postulates an arbitrary-model interpreter nor a classifying property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

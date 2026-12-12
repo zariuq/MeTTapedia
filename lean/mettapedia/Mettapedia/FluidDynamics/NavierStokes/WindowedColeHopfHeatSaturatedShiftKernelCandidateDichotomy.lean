@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateBounds
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateBounds
 
 /-!
 # Windowed Cole-Hopf Saturated Shift-Kernel: CandidateDichotomy
 
 Candidate-level equal-magnitude and witness-dichotomy consequences for invariant saturated candidates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

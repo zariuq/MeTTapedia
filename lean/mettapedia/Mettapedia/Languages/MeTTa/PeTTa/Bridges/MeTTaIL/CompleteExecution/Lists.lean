@@ -1,10 +1,28 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # List helpers of the complete machine
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

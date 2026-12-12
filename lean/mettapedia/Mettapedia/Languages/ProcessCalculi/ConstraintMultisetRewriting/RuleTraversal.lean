@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-! # Partial term interpretation across every rule position
 
@@ -7,6 +9,8 @@ and outputs. A refused term refuses the rule; no position is discarded or
 filled by a default. Total successful interpretations specialize to the
 existing rule map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

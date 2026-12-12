@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
-import Mettapedia.OSLF.MeTTaIL.RelationQueryOrderedPrefix
-import Mettapedia.OSLF.MeTTaIL.ContextualPremisePlan
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineStepSquare
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryOrderedPrefix
+public import Mettapedia.OSLF.MeTTaIL.ContextualPremisePlan
 
 /-!
 # Operational simulation lemmas for the derivation-word machine
@@ -11,6 +13,9 @@ constructive branch lemmas identify the exact authored transition and exact
 relation rows.  Exact no-invention results are stated separately so that a
 positive simulation cannot be mistaken for uniqueness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2137,32 +2142,16 @@ theorem input_index_fault_semantic_square
       serviceState := serviceState
     }
     let failure := Fault.badNodeId expectedId actualId
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern expectedId)
-      DerivationCheckMachineLanguageDef.rootNone serviceStatePattern
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nodesPatternValue
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      DerivationCheckMachineLanguageDef.rootNone serviceStatePattern failure nodesPatternValue := by
   dsimp only
   have recordDecoded := decode_input_words_exact host record actualId formula provenance relevance
     formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have indexFaulted := indexDecision_of_ne (Ne.symm idsDiffer)
-  constructor
-  · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
-      remainingRecords (.input actualId formula provenance relevance) remainingInstructions
-      oldNodes expectedId serviceState serviceStatePattern nodesPatternValue recordInstructionDecoded
-      remainingDecoded rfl serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := expectedId) recordInstructionDecoded
+    remainingDecoded (show rootPattern? host none = some DerivationCheckMachineLanguageDef.rootNone from rfl)
+    serviceStateEncoded nodesEncoded nodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault, idsDiffer]
-  constructor
   · exact input_index_fault_rewriteAt_exact host record remainingRecords
       nodesPatternValue (indexPattern expectedId) serviceStatePattern
       (indexPattern actualId) formulaPattern provenancePattern
@@ -2170,13 +2159,6 @@ theorem input_index_fault_semantic_square
       (faultPattern (.badNodeId expectedId actualId)) expectedId actualId
       recordDecoded (decodeIndex_indexPattern expectedId)
       (decodeIndex_indexPattern actualId) indexFaulted
-  · refine ⟨oldNodes, ?_⟩
-    constructor
-    simp [haltedPattern?, outcomePattern?, nodesEncoded, faultPattern,
-      halted, DerivationCheckMachineLanguageDef.outcomeFault,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
 
 #print axioms input_index_fault_semantic_square
 
@@ -2282,34 +2264,18 @@ theorem input_relevance_fault_semantic_square
       serviceState := serviceState
     }
     let failure := Fault.malformedRelevance id
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern id)
-      DerivationCheckMachineLanguageDef.rootNone serviceStatePattern
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nodesPatternValue
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      DerivationCheckMachineLanguageDef.rootNone serviceStatePattern failure nodesPatternValue := by
   dsimp only
   have recordDecoded := decode_input_words_exact host record id formula provenance relevance
     formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
   have indexAccepted := indexDecision_self id
   have relevanceFaulted := relevanceDecision_of_malformed relevanceMalformed
-  constructor
-  · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
-      remainingRecords (.input id formula provenance relevance) remainingInstructions
-      oldNodes id serviceState serviceStatePattern nodesPatternValue recordInstructionDecoded
-      remainingDecoded rfl serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := id) recordInstructionDecoded
+    remainingDecoded (show rootPattern? host none = some DerivationCheckMachineLanguageDef.rootNone from rfl)
+    serviceStateEncoded nodesEncoded nodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault,
       relevanceMalformed]
-  constructor
   · exact input_relevance_fault_rewriteAt_exact host record remainingRecords
       nodesPatternValue (indexPattern id) serviceStatePattern
       (indexPattern id) formulaPattern provenancePattern
@@ -2318,13 +2284,6 @@ theorem input_relevance_fault_semantic_square
       (decodeIndex_indexPattern id) (decodeIndex_indexPattern id)
       (decodeRelevance_relevancePattern relevance) indexAccepted
       relevanceFaulted
-  · refine ⟨oldNodes, ?_⟩
-    constructor
-    simp [haltedPattern?, outcomePattern?, nodesEncoded, faultPattern,
-      halted, DerivationCheckMachineLanguageDef.outcomeFault,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
 
 #print axioms input_relevance_fault_semantic_square
 
@@ -2442,20 +2401,8 @@ theorem input_decision_fault_semantic_square
       serviceState := serviceState
     }
     let failure := Fault.inputRejected id
-    let source := run
-      (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
-      nodesPatternValue (indexPattern id)
-      DerivationCheckMachineLanguageDef.rootNone serviceStatePattern
-    let target := halted
-      (DerivationCheckMachineLanguageDef.outcomeFault (faultPattern failure))
-      nodesPatternValue
-    EncodesConfig host (record :: remainingRecords) (.running before) source ∧
-      step? host.services (.running before) =
-        some (.halted (.fault failure)) ∧
-      rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
-        [target] ∧
-      EncodesConfig host remainingRecords (.halted (.fault failure))
-        target := by
+    RecordFaultSquare host record remainingRecords before nodesPatternValue
+      DerivationCheckMachineLanguageDef.rootNone serviceStatePattern failure nodesPatternValue := by
   dsimp only
   have recordDecoded := decode_input_words_exact host record id formula provenance relevance
     formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
@@ -2477,15 +2424,11 @@ theorem input_decision_fault_semantic_square
       DerivationCheckMachineLanguageDef.decisionFault,
       DerivationCheckMachineLanguageDef.a,
       DerivationWordMachineRelationEnv.a]
-  constructor
-  · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
-      remainingRecords (.input id formula provenance relevance) remainingInstructions
-      oldNodes id serviceState serviceStatePattern nodesPatternValue recordInstructionDecoded
-      remainingDecoded rfl serviceStateEncoded nodesEncoded
-  constructor
+  refine (recordFaultSquare_iff (nextId := id) recordInstructionDecoded
+    remainingDecoded (show rootPattern? host none = some DerivationCheckMachineLanguageDef.rootNone from rfl)
+    serviceStateEncoded nodesEncoded nodesEncoded).2 ⟨?_, ?_⟩
   · simp [step?, advance, replaceInstructions, haltFault,
       relevanceWellFormed, serviceRejected]
-  constructor
   · exact input_decision_fault_rewriteAt_exact host record remainingRecords
       nodesPatternValue (indexPattern id) serviceStatePattern
       (indexPattern id) formulaPattern provenancePattern
@@ -2496,13 +2439,6 @@ theorem input_decision_fault_semantic_square
       (decodeRelevance_relevancePattern relevance) serviceStateDecoded
       provenanceDecoded formulaDecoded indexAccepted relevanceAccepted
       inputFaulted
-  · refine ⟨oldNodes, ?_⟩
-    constructor
-    simp [haltedPattern?, outcomePattern?, nodesEncoded, faultPattern,
-      halted, DerivationCheckMachineLanguageDef.outcomeFault,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
 
 #print axioms input_decision_fault_semantic_square
 

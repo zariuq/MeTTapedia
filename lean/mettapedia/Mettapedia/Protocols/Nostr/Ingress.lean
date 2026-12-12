@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.Bridge
-import Mettapedia.Protocols.Nostr.Relay
+module
+
+public import Mettapedia.Protocols.Nostr.Bridge
+public import Mettapedia.Protocols.Nostr.Relay
 
 /-!
 # Ingress order: every effect takes a verified event
@@ -55,6 +57,9 @@ obligation.
 Not modelled: concurrency, where a verification that finishes later must still come before every
 effect of its event, and the cost of verification, which is what a cache saves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
 
 /-!
 # Resource semantics for credit transport
@@ -11,6 +13,8 @@ maximum; concurrently live storage adds.
 This is an abstract accounting model.  It does not identify any coordinate with
 wall time, device occupancy, or energy without an implementation refinement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

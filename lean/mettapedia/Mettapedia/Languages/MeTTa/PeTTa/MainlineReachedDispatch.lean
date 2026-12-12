@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
 
 /-!
 # Reached callable selection in PeTTa
@@ -10,6 +12,8 @@ inputs, not the final result argument. Values in this presentation are finite
 terms; an open list spine or a rational term is not encoded as an empty vector
 or as completed failure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

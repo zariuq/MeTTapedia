@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86CountedWordProgram
-import Mettapedia.Machines.TIsa.X86Readiness
+module
+
+public import Mettapedia.Machines.TIsa.X86CountedWordProgram
+public import Mettapedia.Machines.TIsa.X86Readiness
 /-!
 # Architectural profiles through complete counted word programs
 
@@ -16,6 +18,9 @@ AC or changed cap/body bytes. Memory/other body libraries, FUND, early exits,
 public status/ABI, admission/hosting and emitter correspondence retain their
 separate composition obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86LoopReadiness
@@ -277,15 +282,15 @@ theorem excess_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
 namespace Controls
 open X86CountedWordProgram
 
-private def add : Instruction := .binary 0 2 2 6 (by decide)
-private def body : X86WordBody.Program := Prog.prim add
-private def loop : Control.Loop (Fin 12) := ⟨0,4096,4114,4132,4123,4141,6,5,10⟩
-private def rawBody : List Nat := [0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2]
-private def rawLoop : List Nat :=
+def add : Instruction := .binary 0 2 2 6 (by decide)
+def body : X86WordBody.Program := Prog.prim add
+def loop : Control.Loop (Fin 12) := ⟨0,4096,4114,4132,4123,4141,6,5,10⟩
+def rawBody : List Nat := [0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2]
+def rawLoop : List Nat :=
   [0x4d,0x39,0xca,0x0f,0x83,18,0,0,0,
     0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2,
     0x49,0x83,0xc2,1,0xe9,0xe5,0xff,0xff,0xff]
-private def raw : List Nat :=
+def raw : List Nat :=
   [0x41,0xbe,10,0,0,0,0x4d,0x39,0xf1,0x0f,0x87,89,0,0,0,0x45,0x31,0xd2] ++ rawLoop
 
 theorem body_bytes : X86CountedWordLoop.bodyBytes body = rawBody := by
@@ -327,27 +332,27 @@ private def context : X86CountedWordProgram.Context loop body 4096 where
   rejection := 4200#48
   jump := by decide
 
-private def values (bound : Word) : X86CountedWordLoop.Location → Word
+def values (bound : Word) : X86CountedWordLoop.Location → Word
   | .inl name => if name = 0 then 4096 else 777
   | .inr register => if register = 0 then 8192 else if register = 5 then bound
       else if register = 6 then 0xfedcba9876543210 else if register = 2 then 5 else 0
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 45).map (fun offset => (4096 + offset,BitVec.ofNat 8 ((raw[offset]?).getD 0))) ++ [(8192,42#8)]
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
 private theorem address_point : ∀ offset : Fin 45,
     ((address 4096 offset.val).signExtend 52).toNat = 4096 + offset.val := by decide
 
-private def profile : X86Readiness.Profile where
+def profile : X86Readiness.Profile where
   controls := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
   visible := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
   ac := 1#1
 
-private noncomputable def native (bound : Word) : State :=
+noncomputable def native (bound : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -485,13 +490,13 @@ theorem cleared_ac_rejected (other : OtherOpcodeHandlers) (extra : OtherTwoByteH
   rw [same,cleared] at ac
   exact (by decide : (some (0#1) : Option (BitVec 1)) ≠ some (1#1)) ac
 
-private noncomputable def wrongCap : State := { native 0 with mem := (native 0).mem.insert 4098 (11#8) }
+noncomputable def wrongCap : State := { native 0 with mem := (native 0).mem.insert 4098 (11#8) }
 theorem changed_cap_refused : ¬codeLoaded wrongCap 4096 raw := by
   intro loaded
   have wrong := loaded 2 10 (by rfl)
   simp [wrongCap,address] at wrong
 
-private noncomputable def wrongBody : State := { native 3 with mem := (native 3).mem.insert 4127 (0x29#8) }
+noncomputable def wrongBody : State := { native 3 with mem := (native 3).mem.insert 4127 (0x29#8) }
 theorem changed_body_refused : ¬codeLoaded wrongBody 4096 raw := by
   intro loaded
   have wrong := loaded 31 0x01 (by rfl)

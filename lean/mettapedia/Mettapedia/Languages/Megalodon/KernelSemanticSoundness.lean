@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.KernelModel
+module
+
+public import Mettapedia.Languages.Megalodon.KernelModel
 
 /-!
 # Semantic Soundness and Consistency of the Megalodon Kernel
@@ -34,6 +36,9 @@ transitive-reachability realization rule modeled in `KernelExactAdmission.lean`)
    - `#print axioms` confirms every headline theorem uses only `propext`, `Classical.choice`,
      and `Quot.sound`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1609,7 +1614,7 @@ private def nY : Name := .o .nil
 private def nX : Name := .i .nil
 private def nD : Name := .o (.o .nil)
 private def nH : Name := .i (.o .nil)
-private def nT : Name := .i (.i .nil)
+def nT : Name := .i (.i .nil)
 
 /-- **Positive End-to-End Control:**
 Construct a reachable theory exercising:

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofOrderAssertionCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofOrderAdvanceCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofOrderAssertionCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofOrderAdvanceCanary
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

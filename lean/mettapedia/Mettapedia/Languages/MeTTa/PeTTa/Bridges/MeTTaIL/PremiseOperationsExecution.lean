@@ -1,8 +1,31 @@
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal
+module
+
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.LanguageDef.SchemaTyping
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
+import all Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal
+import all Mettapedia.GSLT.LanguageDef.CettaWireEquality
+
+@[expose] public section
 
 /-!
 # Canonical pattern operations for authored premises
@@ -43,18 +66,18 @@ def equations (head : String) : List SpaceSemantics.Equation :=
   program.equations.filter (fun equation => equation.head == head)
 
 theorem no_initializers : RuleExecutionProgram.premiseSource.program.initializers = [] := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem equation_heads_unique : (program.equations.map (·.head)).Nodup := by decide +kernel
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
-private abbrev namesValue (names : List String) : Atom := encoded (RelationPremiseExecution.namesTerm names)
-private abbrev bindingsValue (bindings : Bindings) : Atom := encoded (MatchAutomataBindingExecution.bindingsTerm bindings)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev namesValue (names : List String) : Atom := encoded (RelationPremiseExecution.namesTerm names)
+abbrev bindingsValue (bindings : Bindings) : Atom := encoded (MatchAutomataBindingExecution.bindingsTerm bindings)
 
 attribute [local simp] a v encoded patternValue patternsValue namesValue bindingsValue
 
@@ -461,7 +484,7 @@ private def freshBody : Atom :=
   a "let" [v "names", a "gslt:premise:free-vars" [v "pattern"],
     a "if" [a "gslt:automata:member" [v "name", v "names"], Effects.boolean false, Effects.boolean true]]
 
-private theorem fresh_shape : (binaryEquation .fresh).body = freshBody := by decide +kernel
+private theorem fresh_shape : (binaryEquation .fresh).body = freshBody := by kernel_reflexivity
 
 theorem fresh_captured_returns (caller : Subst) (state : State) (name : String) (pattern : Pattern)
     (one two : Atom)
@@ -516,7 +539,7 @@ private def resolveCases : SpaceSemantics.Cases :=
 
 private theorem resolve_shape : (binaryEquation .resolve).body =
     a "case" [a "gslt:automata:binding" [v "name", v "bindings"],
-      .expression (resolveCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+      .expression (resolveCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem some_template (name : String) : PureData.Template program (a "Some" [v name]) := by
   apply PureData.Template.constructor "Some" _ (by decide +kernel) (by decide)
@@ -621,7 +644,7 @@ theorem resolve_name_returns (state : State) (name : String) (bindings : Binding
         | some _ => none))) :=
   resolve_name_captured_returns [] state name bindings _ _ (by simp)
 
-private abbrev resultsValue (results : List Bindings) : Atom :=
+abbrev resultsValue (results : List Bindings) : Atom :=
   encoded (RelationPremiseExecution.bindingResultsTerm results)
 private def freshnessEquation : SpaceSemantics.Equation :=
   (equations "gslt:premise:freshness")[0]'(by decide +kernel)
@@ -637,7 +660,7 @@ private def freshnessBody : Atom :=
   a "case" [a "gslt:premise:resolve-name" [v "name", v "bindings"],
     .expression (freshnessCases.map fun row => .expression [row.1, row.2])]
 
-private theorem freshness_shape : freshnessEquation.body = freshnessBody := by decide +kernel
+private theorem freshness_shape : freshnessEquation.body = freshnessBody := by kernel_reflexivity
 
 private theorem freshness_clause (name : String) (plan : PatternPlan) (bindings : Bindings) :
     clauses program "gslt:premise:freshness" [encoded (.string name), patternValue plan.erase,
@@ -645,7 +668,7 @@ private theorem freshness_clause (name : String) (plan : PatternPlan) (bindings 
   rw [clauses_use_only_the_named_equations]
   change (equations "gslt:premise:freshness").filterMap _ = _
   rw [show equations "gslt:premise:freshness" = [freshnessEquation] from rfl]
-  have formals : freshnessEquation.arguments = [v "name", v "term", v "bindings"] := by decide +kernel
+  have formals : freshnessEquation.arguments = [v "name", v "term", v "bindings"] := by kernel_reflexivity
   simp [formals, freshnessEnvironment, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
 
@@ -824,9 +847,9 @@ private def equation (helper : Helper) : SpaceSemantics.Equation :=
   (equations helper.head)[0]'(by cases helper <;> decide +kernel)
 private def environment (helper : Helper) (values : List Atom) : Subst :=
   (helper.names.zip values).reverse
-private abbrev assignmentValue (assignment : Assignment) : Atom :=
+abbrev assignmentValue (assignment : Assignment) : Atom :=
   encoded (RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm assignment)
-private abbrev contextualValue (value : ContextualValue) : Atom :=
+abbrev contextualValue (value : ContextualValue) : Atom :=
   encoded (InferenceCettaWire.AuthoredRule.contextualValueTerm value)
 attribute [local simp] assignmentValue contextualValue
 
@@ -914,7 +937,7 @@ private def removeCases : SpaceSemantics.Cases :=
    (a "LCons" [a "Binding" [v "name", v "value"], v "rest"], removeCons)]
 private theorem remove_shape : (equation .remove).body =
     a "case" [v "assignment", .expression (removeCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- Every occurrence of the local name is removed; opaque captures and the
 order of all other entries are retained by the actual source equation. -/
@@ -992,7 +1015,7 @@ private def bindBody : Atom :=
     [.expression [v "rest", a Helper.remove.head [v "parameter", v "assignment"]],
      .expression [v "entry", a "Binding" [v "parameter", v "value"]]],
     a "LCons" [v "entry", v "rest"]]
-private theorem bind_shape : (equation .bind).body = bindBody := by decide +kernel
+private theorem bind_shape : (equation .bind).body = bindBody := by kernel_reflexivity
 
 /-- A local binding shadows every older binding of the same name. -/
 theorem bind_parameter_returns (state : State) (parameter : String) (value : ContextualValue)
@@ -1053,7 +1076,7 @@ private def restoreCases : SpaceSemantics.Cases :=
    (a "Some" [v "value"], a Helper.bind.head [v "parameter", v "value", v "final"])]
 private theorem restore_shape : (equation .restore).body =
     a "case" [a "gslt:automata:binding" [v "parameter", v "initial"],
-      .expression (restoreCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+      .expression (restoreCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 /-- The original parameter is restored exactly; successful body outputs at
 all other names survive. The actual source uses first-occurrence lookup. -/
@@ -1097,7 +1120,7 @@ theorem restore_parameter_captured_returns (caller : Subst) (state : State) (par
   helper_capture .restore caller state [one, two, three] [encoded (.string parameter), assignmentValue initial, assignmentValue final] _ rfl captured (restore_parameter_returns state parameter initial final)
 
 private theorem local_value_shape : (equation .localValue).body =
-    a "ContextualValue" [.symbol "LNil", v "ambient", v "pattern"] := by decide +kernel
+    a "ContextualValue" [.symbol "LNil", v "ambient", v "pattern"] := by kernel_reflexivity
 
 /-- A collection element retains the surrounding ambient context and has no
 higher-order dependency parameters. Its body remains opaque data. -/
@@ -1143,7 +1166,7 @@ private def collectionCases : SpaceSemantics.Cases :=
   [(.symbol "None", .symbol "None"), (a "Some" [v "value"], collectionValueBody)]
 private theorem collection_shape : (equation .collection).body =
     a "case" [a "gslt:automata:binding" [v "name", v "assignment"],
-      .expression (collectionCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+      .expression (collectionCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem different_head_rejected (caller : Subst) (head : String) (arguments : List Atom)
     (different : head ≠ "PCollection") :
@@ -1391,7 +1414,7 @@ private def typeEquation : SpaceSemantics.Equation :=
 private def typeEnvironment (parameter : TermParam) : Subst :=
   [("parameter", encoded (parameterTerm parameter))]
 private abbrev typeValue (type : TypeExpr) : Atom := encoded (typeTerm type)
-private def typeResult (result : Option TypeExpr) : Atom :=
+def typeResult (result : Option TypeExpr) : Atom :=
   encoded (CettaWire.encodeOption typeTerm result)
 
 private def singleArrowResult : Atom := a "Some" [a "TArrow" [v "domain", v "codomain"]]
@@ -1417,7 +1440,7 @@ private def typeCases : SpaceSemantics.Cases :=
    (v "bad", .symbol "None")]
 private theorem type_shape : typeEquation.body =
     a "case" [v "parameter", .expression (typeCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private theorem type_data_template (head : String) (arguments : List Atom)
     (supported : head ∈ ["Some", "TArrow", "TBase", "TMultiBinder"])
@@ -1687,9 +1710,9 @@ private def representationEquation : SpaceSemantics.Equation :=
 private def representationEnvironment (parameter : TermParam) (pattern : Pattern) : Subst :=
   [("pattern", patternValue pattern), ("parameter", encoded (parameterTerm parameter))]
 private def singleRepresentationCases : SpaceSemantics.Cases :=
-  [(a "PLam" [.symbol "BNone", v "body"], Effects.boolean true), (v "bad", Effects.boolean false)]
+  [(a "PLam" [v "metadata", v "body"], Effects.boolean true), (v "bad", Effects.boolean false)]
 private def multiRepresentationCases : SpaceSemantics.Cases :=
-  [(a "PMultiLam" [v "arity", .symbol "LNil", v "body"], Effects.boolean true),
+  [(a "PMultiLam" [v "arity", v "metadata", v "body"], Effects.boolean true),
    (v "bad", Effects.boolean false)]
 private def singleRepresentationBody : Atom :=
   a "case" [v "pattern", .expression (singleRepresentationCases.map fun row => .expression [row.1, row.2])]
@@ -1702,16 +1725,18 @@ private def representationCases : SpaceSemantics.Cases :=
    (v "bad", Effects.boolean false)]
 private theorem representation_shape : representationEquation.body =
     a "case" [v "parameter", .expression (representationCases.map fun row => .expression [row.1, row.2])] := by
-  decide +kernel
+  kernel_reflexivity
 
 private def singleRepresentationEnvironment (caller : Subst) (pattern : Pattern) : Subst :=
   match pattern with
-  | .lambda none body => ("body", patternValue body) :: caller
+  | .lambda binder body =>
+      ("body", patternValue body) :: ("metadata", encoded (InferenceCettaWire.encodeBinder binder)) :: caller
   | _ => ("bad", patternValue pattern) :: caller
 private def multiRepresentationEnvironment (caller : Subst) (pattern : Pattern) : Subst :=
   match pattern with
-  | .multiLambda arity [] body =>
-      ("body", patternValue body) :: ("arity", encoded (.natural arity)) :: caller
+  | .multiLambda arity names body =>
+      ("body", patternValue body) :: ("metadata", encoded (encodeList Term.string names)) ::
+        ("arity", encoded (.natural arity)) :: caller
   | _ => ("bad", patternValue pattern) :: caller
 
 private theorem representation_symbol_match (caller : Subst) (head : String) (value : Atom) :
@@ -1735,6 +1760,7 @@ private theorem representation_constructor_match (caller : Subst) (head : String
 private theorem single_representation_returns (caller : Subst) (state : State)
     (binder : Option String) (name : String) (type : TypeExpr) (pattern : Pattern)
     (stored : Subst.lookup caller "pattern" = some (patternValue pattern))
+    (metadataFresh : Subst.lookup caller "metadata" = none)
     (bodyFresh : Subst.lookup caller "body" = none)
     (badFresh : Subst.lookup caller "bad" = none) :
     PureReturns program caller state singleRepresentationBody state
@@ -1744,23 +1770,15 @@ private theorem single_representation_returns (caller : Subst) (state : State)
     (Effects.boolean (matchesParameterRepresentation? (.abstractionNamed binder name type) pattern))
     _ _ singleRepresentationCases (read_cases_encoded _) _ _ _
   · simpa [v, applySubst, stored] using variable_returns program caller state "pattern"
-  · simp only [Subst.lookup] at bodyFresh badFresh
+  · simp only [Subst.lookup] at metadataFresh bodyFresh badFresh
     cases pattern with
-    | lambda binderName body =>
-      cases binderName with
-      | none => simp [singleRepresentationCases, selected, singleRepresentationEnvironment,
+    | lambda binderName body => simp [singleRepresentationCases, selected, singleRepresentationEnvironment,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue.matchValues,
           representation_constructor_match, representation_symbol_match, representation_variable_match,
           InferenceCettaWire.encodePattern, InferenceCettaWire.encodeBinder,
           CettaWireAtom.encode, CettaWireAtom.encodeMany,
-          Subst.lookup, matchesParameterRepresentation?, Effects.boolean, bodyFresh,
+          Subst.lookup, matchesParameterRepresentation?, Effects.boolean, metadataFresh, bodyFresh,
           a, v, patternValue, encoded]
-      | some binderName => simp [singleRepresentationCases, selected, singleRepresentationEnvironment,
-          SpaceSemantics.selectCase, SpaceSemantics.matchValue.matchValues,
-          representation_constructor_match, representation_symbol_match, representation_variable_match,
-          InferenceCettaWire.encodePattern, InferenceCettaWire.encodeBinder,
-          CettaWireAtom.encode, CettaWireAtom.encodeMany, Subst.lookup,
-          matchesParameterRepresentation?, Effects.boolean, badFresh, a, v, patternValue, encoded]
     | _ => simp [singleRepresentationCases, selected, singleRepresentationEnvironment,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue.matchValues,
         representation_constructor_match, representation_symbol_match, representation_variable_match, InferenceCettaWire.encodePattern,
@@ -1774,6 +1792,7 @@ private theorem multi_representation_returns (caller : Subst) (state : State)
     (binders : List String) (name : String) (type : TypeExpr) (pattern : Pattern)
     (stored : Subst.lookup caller "pattern" = some (patternValue pattern))
     (arityFresh : Subst.lookup caller "arity" = none)
+    (metadataFresh : Subst.lookup caller "metadata" = none)
     (bodyFresh : Subst.lookup caller "body" = none)
     (badFresh : Subst.lookup caller "bad" = none) :
     PureReturns program caller state multiRepresentationBody state
@@ -1783,14 +1802,14 @@ private theorem multi_representation_returns (caller : Subst) (state : State)
     (Effects.boolean (matchesParameterRepresentation? (.multiAbstractionNamed binders name type) pattern))
     _ _ multiRepresentationCases (read_cases_encoded _) _ _ _
   · simpa [v, applySubst, stored] using variable_returns program caller state "pattern"
-  · simp only [Subst.lookup] at arityFresh bodyFresh badFresh
+  · simp only [Subst.lookup] at arityFresh metadataFresh bodyFresh badFresh
     cases pattern with
-    | multiLambda arity names body => cases names <;> simp [multiRepresentationCases, selected, multiRepresentationEnvironment,
+    | multiLambda arity names body => simp [multiRepresentationCases, selected, multiRepresentationEnvironment,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue.matchValues,
         representation_constructor_match, representation_symbol_match, representation_variable_match, InferenceCettaWire.encodePattern,
-        InferenceCettaWire.encodeList, CettaWire.encodeList,
+        InferenceCettaWire.encodeList,
         CettaWireAtom.encode, CettaWireAtom.encodeMany, Subst.lookup,
-        matchesParameterRepresentation?, Effects.boolean, arityFresh, bodyFresh, badFresh,
+        matchesParameterRepresentation?, Effects.boolean, arityFresh, metadataFresh, bodyFresh,
         a, v, patternValue, encoded]
     | _ => simp [multiRepresentationCases, selected, multiRepresentationEnvironment,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue.matchValues,
@@ -1834,6 +1853,7 @@ private theorem representation_body_returns (state : State) (parameter : TermPar
           (by simp [selected, representationEnvironment, Subst.lookup])
           (by simp [selected, representationEnvironment, Subst.lookup])
           (by simp [selected, representationEnvironment, Subst.lookup])
+          (by simp [selected, representationEnvironment, Subst.lookup])
   | multiAbstractionNamed binders name type =>
       let selected := ("type", typeValue type) :: ("name", encoded (.string name)) ::
         ("binders", encoded (encodeList Term.string binders)) ::
@@ -1845,6 +1865,7 @@ private theorem representation_body_returns (state : State) (parameter : TermPar
           SpaceSemantics.matchValue.matchValues, matchAtom, representationEnvironment, parameterTerm,
           typeValue, CettaWireAtom.encode, CettaWireAtom.encodeMany, selected, Subst.lookup]
       · exact multi_representation_returns selected state binders name type pattern
+          (by simp [selected, representationEnvironment, Subst.lookup])
           (by simp [selected, representationEnvironment, Subst.lookup])
           (by simp [selected, representationEnvironment, Subst.lookup])
           (by simp [selected, representationEnvironment, Subst.lookup])
@@ -2077,9 +2098,9 @@ theorem Fixture.returns (fixture : Fixture) (state : State) :
     PureReturns program [] state (encoded fixture.queryTerm) state (encoded fixture.expectedTerm) :=
   fixture.input.returns state
 
-private def localCapture (ambient : Nat) (pattern : Pattern) : Mettapedia.OSLF.MeTTaIL.RuleBinding.ContextualValue :=
+def localCapture (ambient : Nat) (pattern : Pattern) : Mettapedia.OSLF.MeTTaIL.RuleBinding.ContextualValue :=
   ⟨[], ambient, pattern⟩
-private def collectionCapture (ambient : Nat) (kind : CollType) (elements : List Pattern)
+def collectionCapture (ambient : Nat) (kind : CollType) (elements : List Pattern)
     (rest : Option String) : Mettapedia.OSLF.MeTTaIL.RuleBinding.ContextualValue :=
   localCapture ambient (.collection kind elements rest)
 
@@ -2146,13 +2167,13 @@ theorem lexical_restoration_preserves_output :
     GeneralPremise.restoreParameter "x" [("x", localCapture 1 (.fvar "outer"))]
       [("x", localCapture 1 (.fvar "local")), ("out", localCapture 1 (.bvar 0))] =
         [("x", localCapture 1 (.fvar "outer")), ("out", localCapture 1 (.bvar 0))] := by
-  decide +kernel
+  kernel_reflexivity
 
-private def typeA : TypeExpr := .base "A"
-private def typeB : TypeExpr := .base "B"
-private def simpleA : TermParam := .simple "argument" typeA
-private def singleA : TermParam := .abstractionNamed (some "displayed") "body" typeA
-private def multiA : TermParam := .multiAbstractionNamed ["first", "second"] "body" typeA
+def typeA : TypeExpr := .base "A"
+def typeB : TypeExpr := .base "B"
+def simpleA : TermParam := .simple "argument" typeA
+def singleA : TermParam := .abstractionNamed (some "displayed") "body" typeA
+def multiA : TermParam := .multiAbstractionNamed ["first", "second"] "body" typeA
 
 def typedParameterFixtures : List Fixture :=
   [⟨"parameter-simple-base", .parameterType simpleA⟩,
@@ -2172,19 +2193,19 @@ def typedParameterFixtures : List Fixture :=
    ⟨"representation-simple-lambda", .parameterRepresentation simpleA (.lambda (some "x") (.bvar 0))⟩,
    ⟨"representation-simple-collection", .parameterRepresentation simpleA (.collection .vec [] (some "rest"))⟩,
    ⟨"representation-single-nameless", .parameterRepresentation singleA (.lambda none (.bvar 0))⟩,
-   ⟨"representation-single-named-refused", .parameterRepresentation singleA (.lambda (some "displayed") (.bvar 0))⟩,
+   ⟨"representation-single-named-accepted", .parameterRepresentation singleA (.lambda (some "displayed") (.bvar 0))⟩,
    ⟨"representation-single-ordinary-refused", .parameterRepresentation singleA (.apply "f" [])⟩,
    ⟨"representation-single-vector-refused", .parameterRepresentation singleA (.collection .vec [] none)⟩,
    ⟨"representation-multi-empty-nameless", .parameterRepresentation multiA (.multiLambda 0 [] (.apply "value" []))⟩,
    ⟨"representation-multi-two-nameless", .parameterRepresentation multiA (.multiLambda 2 [] (.bvar 1))⟩,
-   ⟨"representation-multi-named-refused", .parameterRepresentation multiA (.multiLambda 2 ["first", "second"] (.bvar 1))⟩,
+   ⟨"representation-multi-named-accepted", .parameterRepresentation multiA (.multiLambda 2 ["first", "second"] (.bvar 1))⟩,
    ⟨"representation-multi-single-refused", .parameterRepresentation multiA (.lambda none (.bvar 0))⟩]
 
 def typedParameterIncorrectResults : List (Fixture × Term) :=
   [(typedParameterFixtures[0]'(by decide +kernel), .symbol "None"),
    (typedParameterFixtures[6]'(by decide +kernel), .application "Some" [InferenceCettaWire.AuthoredRule.typeTerm typeA]),
    (typedParameterFixtures[16]'(by decide +kernel), .symbol "RepresentationNo"),
-   (typedParameterFixtures[17]'(by decide +kernel), .symbol "RepresentationYes")]
+   (typedParameterFixtures[17]'(by decide +kernel), .symbol "RepresentationNo")]
 
 def fixtures : List Fixture :=
   [⟨"bound-index-is-not-free", .freeVariables (.bvar 7)⟩,
@@ -2269,9 +2290,15 @@ theorem incorrect_results_refused (state : State) :
     ∀ test ∈ incorrectResults,
       ¬ DeclarativeSpec.Runs program {state, control := .evaluate [] (encoded test.1.queryTerm)}
         (.complete state [encoded test.2] [] []) := by
-  have different : ∀ test ∈ incorrectResults, test.2 ≠ test.1.expectedTerm := by decide +kernel
+  have different : incorrectResults.all (fun test => CettaWireAtom.encode test.2 !=
+      CettaWireAtom.encode test.1.expectedTerm) = true := by
+    simp only [incorrectResults, lexicalIncorrectResults, typedParameterIncorrectResults, typedParameterFixtures,
+      List.cons_append, List.nil_append, List.all_cons, List.all_nil, Fixture.expectedTerm, Input.expectedTerm]
+    decide_cbv
   intro test member
-  exact test.1.incorrect_derivation_refused test.2 (different test member) state
+  apply test.1.incorrect_derivation_refused test.2 _ state
+  intro same
+  simpa [same] using List.all_eq_true.mp different test member
 
 end Controls
 
@@ -2310,11 +2337,11 @@ def freeContextTerm (context : List (String × TypeExpr)) : Term :=
 
 def boundContextTerm (context : List TypeExpr) : Term := encodeList typeTerm context
 
-private abbrev typeValue (type : TypeExpr) : Atom := encoded (typeTerm type)
-private abbrev declarationsValue (declarations : List GrammarRule) : Atom := encoded (declarationsTerm declarations)
-private abbrev freeValue (context : List (String × TypeExpr)) : Atom := encoded (freeContextTerm context)
-private abbrev boundValue (context : List TypeExpr) : Atom := encoded (boundContextTerm context)
-private abbrev parametersValue (parameters : List TermParam) : Atom := encoded (encodeList parameterTerm parameters)
+abbrev typeValue (type : TypeExpr) : Atom := encoded (typeTerm type)
+abbrev declarationsValue (declarations : List GrammarRule) : Atom := encoded (declarationsTerm declarations)
+abbrev freeValue (context : List (String × TypeExpr)) : Atom := encoded (freeContextTerm context)
+abbrev boundValue (context : List TypeExpr) : Atom := encoded (boundContextTerm context)
+abbrev parametersValue (parameters : List TermParam) : Atom := encoded (encodeList parameterTerm parameters)
 
 private inductive RawHelper where | has | arguments | elements | constructors | collections | open
 private abbrev RawHelper.head : RawHelper → String
@@ -2473,7 +2500,7 @@ private def extendNext : Atom :=
       .expression [v "tail", a "gslt:premise:type-extend-count" [v "domain", v "previous", v "bound"]]],
     a "LCons" [v "domain", v "tail"]]
 private theorem extend_shape : extendEquation.body =
-    a "if" [a "==" [v "count", encoded (.natural 0)], v "bound", extendNext] := by decide +kernel
+    a "if" [a "==" [v "count", encoded (.natural 0)], v "bound", extendNext] := by kernel_reflexivity
 
 private theorem extend_call (caller : Subst) (state : State) (domain : TypeExpr)
     (count : Nat) (bound : List TypeExpr) (one two three answer : Atom)
@@ -2600,12 +2627,12 @@ private theorem boolean_branch_returns (caller : Subst) (state : State)
   · exact noReturned
   · exact yesReturned
 
-private def hasValues (language : LanguageDef) (free : List (String × TypeExpr))
+def hasValues (language : LanguageDef) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : List Atom :=
   [declarationsValue language.terms,freeValue free,boundValue bound,patternValue pattern,typeValue expected]
 def query (language : LanguageDef) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (pattern : Pattern) (expected : TypeExpr) : Atom :=
-  a RawHelper.has.head (hasValues language free bound pattern expected)
+  a "gslt:premise:type-has" (hasValues language free bound pattern expected)
 
 private def argumentTypeBody : Atom :=
   a "if" [a "gslt:premise:type-has" [v "declarations",v "free",v "bound",v "argument",v "expected"],
@@ -2626,7 +2653,7 @@ private def argumentCases : SpaceSemantics.Cases :=
    (v "bad",Effects.boolean false)]
 private theorem arguments_shape : (rawEquation .arguments).body =
     a "case" [.expression [v "arguments",v "parameters"],
-      .expression (argumentCases.map fun row => .expression [row.1,row.2])] := by decide +kernel
+      .expression (argumentCases.map fun row => .expression [row.1,row.2])] := by kernel_reflexivity
 
 private def elementConsBody : Atom :=
   a "if" [a "gslt:premise:type-has" [v "declarations",v "free",v "bound",v "pattern",v "element"],
@@ -2635,7 +2662,7 @@ private def elementConsBody : Atom :=
 private def elementCases : SpaceSemantics.Cases :=
   [(.symbol "LNil",Effects.boolean true),(a "LCons" [v "pattern",v "rest"],elementConsBody)]
 private theorem elements_shape : (rawEquation .elements).body =
-    a "case" [v "elements",.expression (elementCases.map fun row => .expression [row.1,row.2])] := by decide +kernel
+    a "case" [v "elements",.expression (elementCases.map fun row => .expression [row.1,row.2])] := by kernel_reflexivity
 
 private theorem elements_returns_of (language : LanguageDef) (free : List (String × TypeExpr))
     (bound : List TypeExpr) (elements : List Pattern) (elementType : TypeExpr) (state : State)
@@ -2815,7 +2842,7 @@ private def constructorCases : SpaceSemantics.Cases :=
     (a "LCons" [a "GrammarTypingV1" [v "actual",v "category",v "parameters"],v "rest"],constructorConsBody .bare),
     (a "LCons" [a "GrammarTypingWrappedV1" [v "actual",v "category",v "parameters"],v "rest"],constructorConsBody .wrapped)]
 private theorem constructors_shape : (rawEquation .constructors).body =
-    a "case" [v "remaining",.expression (constructorCases.map fun row => .expression [row.1,row.2])] := by decide +kernel
+    a "case" [v "remaining",.expression (constructorCases.map fun row => .expression [row.1,row.2])] := by kernel_reflexivity
 
 private theorem constructor_parameters_return (caller : Subst) (state : State) (rule : GrammarRule)
     (mode : rule.collectionRepresentation = .bare) (argumentResult restResult : Bool)
@@ -3017,7 +3044,7 @@ private def collectionDeclarationCases : SpaceSemantics.Cases :=
    (a "LCons" [a "GrammarTypingV1" [v "label",v "category",v "parameters"],v "rest"],collectionParameterBody),
    (a "LCons" [a "GrammarTypingWrappedV1" [v "label",v "category",v "parameters"],v "rest"],collectionNext)]
 private theorem collections_shape : (rawEquation .collections).body =
-    a "case" [v "remaining",.expression (collectionDeclarationCases.map fun row => .expression [row.1,row.2])] := by decide +kernel
+    a "case" [v "remaining",.expression (collectionDeclarationCases.map fun row => .expression [row.1,row.2])] := by kernel_reflexivity
 
 private theorem kindTerm_injective : Function.Injective InferenceCettaWire.encodeCollectionType := by
   intro first second same
@@ -3244,7 +3271,7 @@ private def typeCases : SpaceSemantics.Cases :=
    (a "PCollection" [v "kind",v "elements",v "rest"],a "case" [v "rest",.expression (typeCollectionRestCases.map fun row => .expression [row.1,row.2])]),
    (v "bad",Effects.boolean false)]
 private theorem type_has_shape : (rawEquation .has).body =
-  a "case" [v "pattern",.expression (typeCases.map fun row => .expression [row.1,row.2])] := by decide +kernel
+  a "case" [v "pattern",.expression (typeCases.map fun row => .expression [row.1,row.2])] := by kernel_reflexivity
 
 private theorem type_lookup_returns (caller : Subst) (state : State) (lookup : Atom)
     (actual : Option TypeExpr) (expected : TypeExpr)
@@ -3736,11 +3763,11 @@ theorem check_has_type_captured_completed_iff (caller : Subst) (language : Langu
 
 namespace SourceControls
 
-private def expr : TypeExpr := .base "Expr"
-private def nameType : TypeExpr := .base "Name"
-private def declaration (label category : String) (params : List TermParam) : GrammarRule :=
+def expr : TypeExpr := .base "Expr"
+def nameType : TypeExpr := .base "Name"
+def declaration (label category : String) (params : List TermParam) : GrammarRule :=
   {label,category,params,syntaxPattern := []}
-private def language : LanguageDef :=
+def language : LanguageDef :=
   {name := "DeclarationTypingControls",types := ["Expr","Name","Expressions"],
    terms := [declaration "zero" "Expr" [],declaration "overload" "Name" [],
      declaration "overload" "Expr" [],
@@ -3792,12 +3819,12 @@ theorem authored_collection_kind_and_rest (state : State) :
    (check_has_type_derivation_iff language [] [] (.collection .vec [.apply "zero" []] (some "tail"))
       (.base "Expressions") state state _ [] []).mpr ⟨rfl,by decide +kernel,rfl,rfl⟩⟩
 
-/-- A body's type does not override its constructor parameter representation. -/
+/-- Binder display labels leave constructor-argument typing invariant. -/
 theorem named_parameter_representation_is_checked (state : State) :
     DeclarativeSpec.Runs program {state,control := .evaluate [] (query language [] [] (.apply "binding" [.lambda none (.apply "zero" [])]) expr)}
       (.complete state [Effects.boolean true] [] []) ∧
     DeclarativeSpec.Runs program {state,control := .evaluate [] (query language [] [] (.apply "binding" [.lambda (some "display") (.apply "zero" [])]) expr)}
-      (.complete state [Effects.boolean false] [] []) :=
+      (.complete state [Effects.boolean true] [] []) :=
   ⟨(check_has_type_derivation_iff language [] [] (.apply "binding" [.lambda none (.apply "zero" [])])
       expr state state _ [] []).mpr ⟨rfl,by decide +kernel,rfl,rfl⟩,
    (check_has_type_derivation_iff language [] [] (.apply "binding" [.lambda (some "display") (.apply "zero" [])])
@@ -4180,7 +4207,7 @@ private def openBody : Atom :=
         Effects.boolean false], Effects.boolean false], Effects.boolean false]
 
 private theorem open_shape : (rawEquation .open).body = openBody := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- The native admission call carries declarations and both typing contexts.
 Display metadata, object form and ordinary scope are checked independently. -/

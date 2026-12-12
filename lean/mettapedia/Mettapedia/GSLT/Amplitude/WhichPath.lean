@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Amplitude.NormAlongRuns
+module
+
+public import Mettapedia.GSLT.Amplitude.NormAlongRuns
+
+@[expose] public section
 
 /-!
 # Which-path records under isometric continuations
@@ -76,3 +80,5 @@ theorem merge_restores_interference :
     norm_num
 
 end Mettapedia.GSLT.Amplitude.WhichPath
+
+end

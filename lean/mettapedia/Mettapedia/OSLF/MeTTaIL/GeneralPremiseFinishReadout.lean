@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
 
 /-!
 # Exact readouts of the terminating premise search
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout
 The actual continuation tree determines the complete ordered answer and
 obligation histories. Its finite work account drains the executable machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

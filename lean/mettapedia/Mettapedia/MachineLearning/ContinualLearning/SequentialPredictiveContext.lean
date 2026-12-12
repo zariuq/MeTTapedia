@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphEnergy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ArbitraryGraphEnergy
 
 /-!
 # Sequential predictive context
@@ -34,6 +36,8 @@ The arbitrary-graph weight update is already recovered, more generally, by
 duplicated here.  No theorem below claims the source's benchmark accuracy,
 automatic task discovery, or resistance to catastrophic forgetting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

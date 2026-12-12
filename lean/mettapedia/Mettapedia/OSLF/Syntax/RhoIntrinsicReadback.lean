@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
+module
+
+public import Mettapedia.OSLF.Syntax.RhoQuotationClassFibres
 
 /-!
 # Sorted readback into the intrinsic rho presentation
@@ -14,6 +16,9 @@ equation will compare this representation with the original binary term.
 Malformed constructors, mismatched sorts, unbound indices and constructors
 outside the signature return no term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

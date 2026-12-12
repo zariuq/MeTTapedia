@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Correspondence
-import Mettapedia.GSLT.Compilation.Hosting.Measures
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Correspondence
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # Restriction as issued names, measured
@@ -35,6 +37,9 @@ the store of `Ledger` under π's rules). A state holds a process when it is rela
   atoms on two distinct restrictions would be solvable, and every solution would identify the two
   (`Unknowns.unknowns_identify`); on two distinct names they have no solution (`Unknowns.rigid_apart`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

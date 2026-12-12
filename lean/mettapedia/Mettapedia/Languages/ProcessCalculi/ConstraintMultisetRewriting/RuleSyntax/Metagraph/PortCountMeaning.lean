@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountRegularPorts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountRegularPorts
 
 /-! # What each regular path count observes
 One count is one *address*. Multiple automaton derivations are not multiple
 answers, and different ports that lead to the same interned node are.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortCounts
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Algorithms.Compression.CompactDag

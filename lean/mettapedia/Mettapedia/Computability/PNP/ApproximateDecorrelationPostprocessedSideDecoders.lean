@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSidePredicates
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSidePredicates
 
 /-!
 # PNP approximate decorrelation: postprocessed-side layer
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

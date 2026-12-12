@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
 
 /-!
 # Proofs with prepared leaves, and admission as their grade
@@ -22,6 +24,8 @@ candidate (`proofStep`). They are paths of prepared candidates.
 The framing is a contextual interpretation of the proof step. It transports prepared candidates
 and asks no permission, so a leaf need not be admitted where it stands alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

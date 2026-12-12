@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Evaluator outcome boundary
@@ -8,6 +10,9 @@ may additionally stop because its resource budget is exhausted.  This module
 keeps those two outcomes disjoint without importing fuel into the spec
 semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
 

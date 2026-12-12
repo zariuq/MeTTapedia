@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Weighted Normal-Gamma Adapter
@@ -18,6 +20,8 @@ same weighted sufficient statistics that the EM M-step accumulates:
 This is not yet a full EM formalization. It is the additive WM-facing layer
 that a soft-assignment Gaussian mixture would use.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.WeightedNormalGammaAdapter
 

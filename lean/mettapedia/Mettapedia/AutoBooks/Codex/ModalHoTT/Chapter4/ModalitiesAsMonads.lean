@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.SevenSketches.Chapter1.PowerSetAdjunction
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.AutoBooks.Codex.SevenSketches.Chapter1.PowerSetAdjunction
+public import Mathlib.Data.Set.Lattice
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.ModalHoTT.Chapter4
 

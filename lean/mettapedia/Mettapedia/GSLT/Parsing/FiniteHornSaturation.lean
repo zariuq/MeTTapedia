@@ -1,5 +1,8 @@
-import Mettapedia.Logic.LP.PropositionalChainer
-import Mettapedia.Logic.StableIteration
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.LP.PropositionalChainer
+public import Mettapedia.Logic.StableIteration
 
 /-!
 # Finite-support Horn saturation for parser charts
@@ -14,6 +17,8 @@ The result is deliberately independent of parsing.  A later chart compiler
 only has to emit finite Horn rules; the saturation bound and least-fixed-point
 theorem are reused unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.FiniteHornSaturation
 
@@ -213,7 +218,8 @@ inductive ControlAtom where
   | middle
   | goal
   | unreachable
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.FiniteHornSaturation.ControlAtom
 
 def controlProgram : PropProgram ControlAtom :=
   { { premises := {.seed}, head := .middle },

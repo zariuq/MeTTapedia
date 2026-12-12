@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaSearch
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaSearch
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
 
 /-!
 # Replaying bounded search receipts as qualified image evidence
@@ -10,6 +12,8 @@ observable endpoint with an expected supported term lets an independently
 checked source image enter the existing semantic comparison interface.
 Search itself grants no typing authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Finite active frontiers under private pi scopes
@@ -9,6 +11,8 @@ its existing structural equations. Only parallel composition and restriction
 are exposed; inputs and replicated servers remain opaque active atoms. A
 name-only telescope records exactly how each operand reaches the shared scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 
 /-!
 # Transporting observed-region conditions through a commit
@@ -11,6 +13,8 @@ for impossible observations of the output or of consumed occurrences.
 The construction operates on the existing query and commit representations.
 The equivalence is proved against their independent store semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

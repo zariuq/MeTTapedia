@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.FreeWhiskeredCellTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptComputad
+module
+
+public import Mettapedia.TypeTheory.FreeWhiskeredCellTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptComputad
 
 /-!
 # Strict substitution transport for dependent candidate receipt cells
@@ -17,6 +19,9 @@ naturality, the complete free cell transports and retains its authored-
 generator count, constructor count, and raw construction shape.  Without
 that evidence, a higher comparison or ordinary fallback remains necessary.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

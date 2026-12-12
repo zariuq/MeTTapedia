@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+@[expose] public section
 
 /-!
 # Controls: one verdict type
@@ -44,6 +49,8 @@ theorem certificate_refutation_holds :
   Verdict.fails_of_answer certificate_refutes
 
 /-- **An outcome reads the same.** -/
-theorem outcome_read : (ofOutcome (Outcome.proved (show 2 + 2 = 4 from rfl))).answer = some true := rfl
+theorem outcome_read : (ofOutcome (Outcome.proved (show 2 + 2 = 4 from rfl))).answer = some true := by rfl
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictControls
+
+end

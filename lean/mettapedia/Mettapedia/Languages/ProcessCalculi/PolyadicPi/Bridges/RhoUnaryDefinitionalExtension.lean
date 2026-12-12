@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.DefinitionalExtension
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationAgreement
+module
+
+public import Mettapedia.GSLT.Core.DefinitionalExtension
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalizationAgreement
 
 /-!
 # Guarded unary pi in a definitional extension of typed rho
@@ -16,6 +18,8 @@ may-input, may-output and existence of an infinite run agree with the
 source. The observation uses source channels and the existing nominal
 world, as in the core hosting theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

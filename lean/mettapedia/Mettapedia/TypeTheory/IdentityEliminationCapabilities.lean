@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IdentityRouteCapabilities
+module
+
+public import Mettapedia.TypeTheory.IdentityRouteCapabilities
 
 /-!
 # Identity elimination, decidable route support, and scoped UIP
@@ -24,6 +26,8 @@ or groupoid operations alone are not a UIP certificate.  This is a generic
 criterion, not an admission of K, equality reflection, or proof irrelevance
 for a particular language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

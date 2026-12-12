@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionComparisonLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionComparisonLaws
 
 /-! # Checked standard-library composition for extracted computations -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

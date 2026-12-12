@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.WorldModel.WorldModelProfiles
-import Mettapedia.OSLF.Framework.GSLTEvidence
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.WorldModel.WorldModelProfiles
+public import Mettapedia.OSLF.Framework.GSLTEvidence
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # World Model Core: The Abstraction Hierarchy
@@ -58,6 +60,9 @@ This is the shared core of the additive specializations. General world
 models, nonlinear query extraction and multiplicative Bayesian revision
 start at `Logic/WorldModel/Basic`, without these additive assumptions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelCore
 

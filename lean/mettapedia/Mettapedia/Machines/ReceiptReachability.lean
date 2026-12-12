@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Receipt-DAG reachability
@@ -23,6 +25,8 @@ The final discriminator shows why depth is only a rejection/fast-accept aid,
 not a complete ancestry index: a disconnected frame may be shallower and in
 the same session without being an ancestor.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 
@@ -239,7 +243,7 @@ end ExactReceiptIndex
 
 /-! ## A depth-only false positive -/
 
-private inductive ExampleFrame
+inductive ExampleFrame
   | root
   | left
   | right

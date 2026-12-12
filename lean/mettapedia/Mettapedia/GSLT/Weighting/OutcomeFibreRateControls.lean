@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Weighting.OutcomeFibreRates
-import Mathlib.Algebra.Order.Ring.Rat
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.GSLT.Weighting.OutcomeFibreRates
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Equal shares require fractions and compatible funding
@@ -12,6 +14,8 @@ origins prices one and two reduces the observed coefficient to one half at
 budget one. The outcome-based gate theorem therefore cannot be extended to
 arbitrary origin-sensitive prices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

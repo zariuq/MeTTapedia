@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM0Transfer.Identification
-import Metamath.Spec.StoredStatement
+module
+
+public import Mettapedia.Languages.Metamath.MM0Transfer.Identification
+public import Metamath.Spec.StoredStatement
 
 /-!
 # Projection and identification at the original stored-statement boundary
@@ -14,6 +16,8 @@ Stored-statement provability uses the owner's untrimmed context, including
 its proof-local variable distinctness assumptions. The transfer below acts
 on that actual context and keeps its exact hypotheses and conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

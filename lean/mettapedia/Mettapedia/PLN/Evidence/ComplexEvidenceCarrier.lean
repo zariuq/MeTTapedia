@@ -1,7 +1,9 @@
-import Mathlib.Data.Complex.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.Evidence.EvidenceClass
+module
+
+public import Mathlib.Data.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.Evidence.EvidenceClass
 
 /-!
 # Complex-Amplitude Evidence Carrier
@@ -44,6 +46,8 @@ amplitude cancellation.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.ComplexEvidenceCarrier
 

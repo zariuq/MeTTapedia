@@ -1,8 +1,10 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Count
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Algebra.Order.Sub.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Count
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Tactic
 
 /-!
 # The algebra of a firing: frame, independence, and what `absent` changes
@@ -49,6 +51,8 @@ Positive examples: `Controls.frame_example`, `Controls.commute_example`.
 Negative examples: `Controls.absent_not_monotone`, `Controls.write_skew`,
 `Controls.read_take_conflict`, `Controls.pairwise_is_not_joint`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

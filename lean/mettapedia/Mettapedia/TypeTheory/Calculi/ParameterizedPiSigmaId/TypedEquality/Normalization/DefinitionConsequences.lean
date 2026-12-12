@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursiveDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursiveDefinitions
 
 /-!
 # The equations of definitions preserve typing
@@ -10,6 +12,8 @@ right-hand side has the application's type. Together with the corresponding
 results for the recursor and the identity eliminator, these are the
 root-preservation obligations of the constants of the admissible class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.Machines.VariableInventory
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Machines.VariableInventory
 
 /-!
 # Staging decoded declarations and growing a paired variable scope
@@ -19,6 +22,8 @@ allocation. Publication after preparation is a total semantic append here.
 Nonresource fallback is distinct; the separate lowered/tree path is not
 qualified by the resource-refusal law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.DecoderPreparation

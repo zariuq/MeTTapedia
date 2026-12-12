@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionOptimizationSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionOptimizationSelection
 
 /-!
 # Revision-bound external incremental-compression guidance
@@ -16,6 +18,9 @@ flag.  Runtime validation checks only the receipt identities.  Semantic
 authority and source fallback remain the responsibility of the existing candidate
 optimization admission layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 namespace IncrementalCompressionExternalGuidanceReceipt

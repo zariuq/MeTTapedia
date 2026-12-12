@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionTypeReadApplications
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEArgumentMetatypeRole
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionTypeReadApplications
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEArgumentMetatypeRole
 
 /-!
 # A held unary application's actual inferred return type
@@ -8,6 +10,8 @@ An Atom formal succeeds at the syntactic-kind cut. Its raw application type
 therefore needs no inference of the held operand, and no evaluation of that
 operand. This supplies the outer let's query for its collapse operand.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

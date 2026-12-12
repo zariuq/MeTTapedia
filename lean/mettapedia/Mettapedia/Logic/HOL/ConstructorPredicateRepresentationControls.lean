@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
-import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
+public import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
 
 /-!
 # Distinct represented fields and empty predicates
@@ -9,6 +11,9 @@ the retained roundtrip premises. The subtype equivalence uses those programs
 to encode and recover two different fields. Bottom remains outside the image,
 and an empty source predicate admits no target values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ConstructorPredicateRepresentationControls

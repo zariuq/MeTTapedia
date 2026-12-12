@@ -1,0 +1,7 @@
+Strategy CallByValue for Lambda {
+  Value { Lam(_); Ok; }
+  Focus {
+    App(Value, ■);
+    App(■, _);
+  }
+}

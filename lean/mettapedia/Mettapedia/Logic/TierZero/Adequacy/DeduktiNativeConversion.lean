@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativePrimitives
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativePrimitives
 
 /-! Addressed evidence for β, definition unfolding, instantiated rewrite
 rules, congruence, symmetry and transitivity. Search can supply such steps;
 only declarations in the receiving world license delta or rewriting. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 open Mettapedia.GSLT.Dedukti (Theory Conv Step RootStep)
@@ -16,7 +21,7 @@ inductive EqOp where
   | congr (head : Head)
   deriving Repr, DecidableEq
 
-private def issueBeta (w : World) (g : Arena) (i : Nat) : Option (Issued g (w.source g)) := do
+def issueBeta (w : World) (g : Arena) (i : Nat) : Option (Issued g (w.source g)) := do
   let ⟨entry,atI⟩ ← observed g.rows[i]?
   match shape : entry with
   | .bin .app fn arg =>
@@ -37,7 +42,7 @@ private def issueBeta (w : World) (g : Arena) (i : Nat) : Option (Issued g (w.so
     | _ => none
   | _ => none
 
-private def issueDelta (w : World) (g : Arena) (live : w.Live g) (name : String) : Option (Issued g (w.source g)) := do
+def issueDelta (w : World) (g : Arena) (live : w.Live g) (name : String) : Option (Issued g (w.source g)) := do
   let ⟨e,found⟩ ← observed (w.find name)
   let ⟨b,body⟩ ← observed e.body?
   let ⟨r,ran⟩ ← observed (make g (.con name))
@@ -50,7 +55,7 @@ private def issueDelta (w : World) (g : Arena) (live : w.Live g) (name : String)
     apply RootStep.delta
     simp [World.source,found,body]⟩⟩
 
-private def issueRewrite (w : World) (g : Arena) (live : w.Live g) (k : Nat) (args : List Nat) :
+def issueRewrite (w : World) (g : Arena) (live : w.Live g) (k : Nat) (args : List Nat) :
     Option (Issued g (w.source g)) := do
   let ⟨law,read⟩ ← observed w.laws[k]?
   if valid : args.length = law.arity ∧ known g args = true then
@@ -70,7 +75,7 @@ private def issueRewrite (w : World) (g : Arena) (live : w.Live g) (k : Nat) (ar
       exact Conv.rule (theory := w.source g) (rule := law.read g) ⟨law,mem,rfl⟩ (assigned g args)⟩⟩
   else none
 
-private def issueCongr (θ : Theory) (g : Arena) (h : Head) {a b c d : Nat}
+def issueCongr (θ : Theory) (g : Arena) (h : Head) {a b c d : Nat}
     (l : Valid θ g (.equal a b)) (r : Valid θ g (.equal c d)) : Option (Issued g θ) := do
   let ⟨first,left⟩ ← observed (make g (.bin h a c))
   let ⟨last,right⟩ ← observed (make first.arena (.bin h b d))

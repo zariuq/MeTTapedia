@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityClauseTransfers
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityClauseTransfers
 
 /-!
 # BKM-to-Uniform-Vorticity Target Transfers
 
 This module transfers BKM continuation targets and Millennium surfaces into uniform-vorticity continuation targets and clauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

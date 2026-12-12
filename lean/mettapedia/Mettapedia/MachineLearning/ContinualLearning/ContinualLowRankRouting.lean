@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.LowRankForgettingGeometry
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.LowRankForgettingGeometry
 
 /-!
 # Continual low-rank routing
@@ -29,6 +31,8 @@ less forgetting for an arbitrary old-task loss.  The source's benchmark
 accuracy and its claim that this mechanism reduces empirical forgetting
 remain empirical.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

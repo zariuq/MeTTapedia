@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionSearch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRootCoverageExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRootCoverageExecution
 
 /-!
 # Certified root collections through the common emitter
@@ -9,6 +11,8 @@ root search. Its entries inherit the shared runner and explorer theorems.
 The source plan retains its capability obligations. Emission discharges root
 set matching only through the selected certified profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

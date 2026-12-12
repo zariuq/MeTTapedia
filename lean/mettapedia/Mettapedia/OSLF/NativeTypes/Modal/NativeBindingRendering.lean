@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSource
-import Mettapedia.OSLF.Syntax.BindingPatternRendering
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSource
+public import Mettapedia.OSLF.Syntax.BindingPatternRendering
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
 
 /-!
 # The authored binder printer preserves actual contextual substitution
@@ -11,6 +13,9 @@ independent generic binding rendering. Consequently intrinsic substitution
 prints as the same simultaneous substitution used by operational receipts.
 No interpretation of an arbitrary function as a raw binder is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

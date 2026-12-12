@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaValidatedFragment
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaValidatedFragment
 
 /-!
 # Executable HE ↔ PeTTa Translator
@@ -40,6 +42,9 @@ Administrative forms: fresh variables (`$__tr_*`), inserted lets (from `nop`).
   λ-Calculus*, TCS 1(2); Leroy 2009, *Formal Verification of a Realistic Compiler*,
   CACM 52(7), 107–115).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

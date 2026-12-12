@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExtensionModels
 
 /-!
 # Principal-solver count guards become actual data-region queries
@@ -14,6 +16,8 @@ Completion of the equation solver alone does not establish a guard. The
 resulting complete-region query is still required. Pending queues and
 nonprincipal families are not covered by the completed-update premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

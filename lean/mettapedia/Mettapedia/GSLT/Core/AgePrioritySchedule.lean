@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.AgeProtectedSchedule
+module
+
+public import Mettapedia.GSLT.Core.AgeProtectedSchedule
 
 /-!
 # Age-priority schedules
@@ -20,6 +22,8 @@ representation.  It only records a useful age-plus-priority specialization of
 the more generic `AgeProtectedSchedule`; it is neither GCL itself nor the
 ambient evaluator default.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.AgePrioritySchedule
 

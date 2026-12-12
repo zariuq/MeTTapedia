@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.KeyFrontTerms
+module
+
+public import Mettapedia.Machines.Cursor.KeyFrontTerms
 
 /-!
 # Executable front pruning and the independent matching observation
@@ -8,6 +10,8 @@ variable. It does not decide unification or multiplicity. The source matching
 relation is independently defined by a common substitution instance; pruning
 then preserves its exact occurrence list, not merely the result set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorSpine
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorSpine
 
 /-!
 # Retaining compiled data-head decisions
@@ -10,6 +12,8 @@ nonempty operands in order without introducing bindings. Later registration
 does not reinterpret the constructed result as a call. Complete compiler
 adequacy remains distinct from this emission connection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

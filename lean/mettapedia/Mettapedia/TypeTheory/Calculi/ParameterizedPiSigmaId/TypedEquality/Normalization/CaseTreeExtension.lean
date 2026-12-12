@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeConfluence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeConfluence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+import all Init.Prelude
 
 /-!
 # A constructor system extended by case trees
@@ -26,6 +29,9 @@ The conditions are not dispensable. A base equation `f x ⟶ z` together with a
 leaf `f x ⟶ o` for the same `f` is a critical pair. The two contracts are
 constants, no root step starts at a constant, and they have no common reduct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

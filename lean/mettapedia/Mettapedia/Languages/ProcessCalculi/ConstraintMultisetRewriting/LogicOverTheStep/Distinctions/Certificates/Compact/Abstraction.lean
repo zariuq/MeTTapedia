@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Controls
 
 /-!
 # Certificates through a quotient with an error
@@ -35,6 +37,9 @@ copies between `3/20` (a test) and `87/319` (`perturbed_bracket`). Its checker's
 quarter of the products and additions of every accepted prefixpoint certificate of the perturbed chain
 (`perturbed_four_times_cheaper`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

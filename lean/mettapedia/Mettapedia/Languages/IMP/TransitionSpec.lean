@@ -1,5 +1,13 @@
-import MeTTailCore
-import Mettapedia.Languages.IMP.LanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.IMP.LanguageDef
+public meta import Mettapedia.Languages.IMP.LanguageDef
+import Mathlib.Data.List.Nodup
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.IMP.TransitionSpec
 
@@ -7,7 +15,7 @@ open MeTTailCore.MeTTaIL.TransitionSpec
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.IMP.LanguageDef
 
-private structure DerivedTransition where
+structure DerivedTransition where
   sourceInstr : String
   sourceLabel : String
   ruleName : String
@@ -16,18 +24,18 @@ private structure DerivedTransition where
   hasLookupPremise : Bool
 deriving Repr
 
-private def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
+def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
   match rw.left with
   | .apply "Start" _ => some "Start"
   | .apply "ImpState" (.apply ctrlLabel _ :: _) => some ctrlLabel
   | _ => none
 
-private def ruleHasLookupPremise (rw : RewriteRule) : Bool :=
+def ruleHasLookupPremise (rw : RewriteRule) : Bool :=
   rw.premises.any (fun
     | .relationQuery _ _ => true
     | _ => false)
 
-private def addRuleToSource
+def addRuleToSource
     (sources : List TransitionSource)
     (sourceLabel ruleId : String) : List TransitionSource :=
   let sourceInstr := s!"C_{sourceLabel}"
@@ -42,7 +50,7 @@ private def addRuleToSource
       else
         s :: addRuleToSource rest sourceLabel ruleId
 
-private def foldRewriteTransitions
+def foldRewriteTransitions
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedTransition) : Except String (List DerivedTransition) := do
@@ -61,14 +69,14 @@ private def foldRewriteTransitions
                             hasLookupPremise := ruleHasLookupPremise rw }]
       foldRewriteTransitions rest (idx + 1) next
 
-private def requiredSourceInstrs : List String :=
+def requiredSourceInstrs : List String :=
   ["C_Start", "C_RunStmt", "C_RunA", "C_RunB", "C_RetNat", "C_RetBool", "C_RetUnit"]
 
-private def missingRequiredSources (sources : List TransitionSource) : List String :=
+def missingRequiredSources (sources : List TransitionSource) : List String :=
   let present := sources.map (·.sourceInstr)
   requiredSourceInstrs.filter (fun src => !present.contains src)
 
-private def sourceInstrClassFor (sourceLabel : String) : String :=
+def sourceInstrClassFor (sourceLabel : String) : String :=
   if sourceLabel == "Start" then "entry"
   else if sourceLabel == "RunStmt" then "stmt"
   else if sourceLabel == "RunA" then "arith"
@@ -77,7 +85,7 @@ private def sourceInstrClassFor (sourceLabel : String) : String :=
   else if sourceLabel == "RetBool" then "ret_bool"
   else "ret_unit"
 
-private def transitionKindFor (ruleName : String) : String :=
+def transitionKindFor (ruleName : String) : String :=
   if ruleName.contains "Start" then "enter"
   else if ruleName.contains "Final" then "finalize"
   else if ruleName.contains "Assign" then "assign"
@@ -94,13 +102,13 @@ private def transitionKindFor (ruleName : String) : String :=
   else if ruleName.contains "B" then "bool"
   else "transition"
 
-private def guardFamilyFor (t : DerivedTransition) : String :=
+def guardFamilyFor (t : DerivedTransition) : String :=
   if t.ruleName.contains "True" then "bool_true"
   else if t.ruleName.contains "False" then "bool_false"
   else if t.hasLookupPremise then "lookup"
   else "shape"
 
-private def effectKindFor (ruleName : String) : String :=
+def effectKindFor (ruleName : String) : String :=
   if ruleName.contains "Final" then "set_done"
   else if ruleName.contains "Assign" then "store_update"
   else if ruleName.contains "Plus" || ruleName.contains "Times" then "arith_update"
@@ -108,12 +116,12 @@ private def effectKindFor (ruleName : String) : String :=
   else if ruleName.contains "Seq" || ruleName.contains "If" || ruleName.contains "While" then "kont_update"
   else "advance_state"
 
-private def contractsFor (_t : DerivedTransition) : List TransitionContract :=
+def contractsFor (_t : DerivedTransition) : List TransitionContract :=
   [ TransitionContract.deterministicReduction
   , TransitionContract.memoizationSafe
   , TransitionContract.specializationSafe ]
 
-private def toSpecRule (t : DerivedTransition) : TransitionRule :=
+def toSpecRule (t : DerivedTransition) : TransitionRule :=
   { logicalTransitionId := s!"{t.sourceInstr}:{t.ruleName}"
     sourceInstr := t.sourceInstr
     sourceLabel := t.sourceLabel

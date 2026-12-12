@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.CorrelatedReplies
+module
+
+public import Mettapedia.Machines.Kernel.CorrelatedReplies
 
 /-!
 # Shared calls and finite wake obligations
@@ -12,6 +14,8 @@ A separate wake ticket has an explicit deadline and one notification receipt.
 Expiration, completion and acknowledgement cannot notify it twice. Eventual
 execution by a scheduler is a separate progress assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

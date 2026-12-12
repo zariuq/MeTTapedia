@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormersRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyFormersRound
 
 /-!
 # Twins with convertible annotations
@@ -20,6 +22,9 @@ abstraction round again on the store whose convertible twins are made homogeneou
 Making twins homogeneous keeps the weight rank, so every committed step of the second round lowers
 the rank of the original store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
 
 /-!
 # A rule that arrives as data fires directly: the relay
@@ -22,6 +24,8 @@ that the unknown denotes. Its spec names no code.
 message row labelled by an unknown that the knowledge does not bind, the relay is refused whatever
 code the firing claims, since a solution may send the unknown elsewhere.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

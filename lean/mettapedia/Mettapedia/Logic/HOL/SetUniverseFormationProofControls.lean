@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseProofInterpretation
-import Mettapedia.Logic.HOL.SetTraceProductProofControls
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseProofInterpretation
+public import Mettapedia.Logic.HOL.SetTraceProductProofControls
 
 /-!
 # Universe-formation controls and a missing-powerset countermodel
@@ -9,6 +11,9 @@ An actual two-point powerset family realizes it under the existing explicit
 universe-model assumption. The smaller set `{empty}` satisfies transitivity,
 union and replacement closure, but fails powerset closure and product formation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetUniverseFormationProofControls

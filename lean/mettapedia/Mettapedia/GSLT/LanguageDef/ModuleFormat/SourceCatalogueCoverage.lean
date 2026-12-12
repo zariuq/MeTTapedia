@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogue
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogue
 
 /-! The two live checks compose: independent native-forest completeness
 and selected-catalogue equality entail coverage of every selected whole-input
 ParserPack derivation by a submitted native packet. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

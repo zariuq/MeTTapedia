@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLeafAdmission
 
 /-!
 # The counted EU query's actual collapse-child frame
@@ -9,6 +11,9 @@ the complete source/scope support. Retargeting result metadata does not alter
 the authored query or payload syntax. The outer caller remains saved by the
 collector; its destination and pending goals need not themselves be fresh.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

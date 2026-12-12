@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceFiringComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentRPOControls
 
 /-!
 # Complete channel rewrites, typed reaction frames and retained origins
@@ -16,6 +18,8 @@ have no firing receipts. These boundaries do not assert total source-sort
 inhabitation or uniqueness of a context from its ground action.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -29,7 +33,7 @@ open Mettapedia.GSLT.RelativePushout Mettapedia.GSLT.RedexRelativeCongruence
 open SortedTypedInstruments SortedTypedInstruments.Source
 open SortedTypedInstrumentControls SortedTypedInstrumentSourceControls
 
-private theorem left_identity_isIPO
+theorem left_identity_isIPO
     {first second : SourceCategory sourceSignature sourceParallel}
     {agent : (.origin : SourceCategory sourceSignature sourceParallel) ⟶ first}
     {redex : (.origin : SourceCategory sourceSignature sourceParallel) ⟶ second}

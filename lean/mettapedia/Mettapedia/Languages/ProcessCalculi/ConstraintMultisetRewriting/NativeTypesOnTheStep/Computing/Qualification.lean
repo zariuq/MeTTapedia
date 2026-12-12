@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.AgreementCounterexample
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredConfluence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCaseTreesTyped
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Comparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.AgreementCounterexample
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredConfluence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerCaseTreesTyped
 
 /-!
 # Equation sets qualified for the definitional reading
@@ -46,6 +48,9 @@ addition: a function of the program used in a type.
 not qualified (`overlapping_not_qualified`); neither is one over a tree whose leaf is not typed
 (`untypedLeaf_not_qualified`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

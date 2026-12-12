@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxEval
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxEval
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
+import all Init.Prelude
 
 /-!
 # The limit of recursive families, and why typed syntax needs an earlier carrier
@@ -28,6 +31,9 @@ of expressions at the same index, is typed in no stage that does not declare the
 **Non-vacuity**: the package's value type `val` is such a family, and the theorem applies to it
 (`val_tnum_unfolds`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

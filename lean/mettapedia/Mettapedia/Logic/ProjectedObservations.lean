@@ -1,9 +1,13 @@
-import Mathlib.Data.Set.Image
-import Mettapedia.Logic.ConstructiveObservationReversals
+module
+
+public import Mathlib.Data.Set.Image
+public import Mettapedia.Logic.ConstructiveObservationReversals
 
 /-! Set-valued specialization of the constructive observation laws.
 Possibility and universal queries characterize the projected solution set;
 private helpers may change its internal carrier, but not its observations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,13 +25,15 @@ theorem image_eq_iff_possible (left : Set A) (right : Set B) (observeLeft : A �
     observeLeft '' left = observeRight '' right ↔
       ∀ query, Possible left observeLeft query ↔ Possible right observeRight query := by
   rw [Set.ext_iff]
-  exact ConstructiveObservationReversals.view_iff_all_possible left right observeLeft observeRight
+  exact ConstructiveObservationReversals.view_iff_all_possible
+    (fun model => model ∈ left) (fun model => model ∈ right) observeLeft observeRight
 
 theorem image_eq_iff_necessary (left : Set A) (right : Set B) (observeLeft : A → O) (observeRight : B → O) :
     observeLeft '' left = observeRight '' right ↔
       ∀ query, Necessary left observeLeft query ↔ Necessary right observeRight query := by
   rw [Set.ext_iff]
-  exact ConstructiveObservationReversals.view_iff_all_necessary left right observeLeft observeRight
+  exact ConstructiveObservationReversals.view_iff_all_necessary
+    (fun model => model ∈ left) (fun model => model ∈ right) observeLeft observeRight
 
 /-- Matching observations in both directions suffices even when private
 helper assignments have entirely different representations. -/

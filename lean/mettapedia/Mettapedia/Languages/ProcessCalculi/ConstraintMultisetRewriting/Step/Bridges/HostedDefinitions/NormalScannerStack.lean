@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalChildViews
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCoverage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalChildViews
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCoverage
 
 /-!
 # Typed parent continuations for scanner reflection
@@ -10,6 +12,9 @@ checks belong to the parent whose scan will resume. The definitions annotate
 the existing source stack; they introduce no evaluator or normality test.
 Source-move preservation is proved separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

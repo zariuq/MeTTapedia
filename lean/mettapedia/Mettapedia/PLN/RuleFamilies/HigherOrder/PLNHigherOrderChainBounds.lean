@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
 
 /-!
 # Higher-Order Chain Bounds
@@ -7,6 +9,9 @@ import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
 This module turns certified 2nd/3rd-order summaries into compositional bounds
 for PLN-style chaining.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

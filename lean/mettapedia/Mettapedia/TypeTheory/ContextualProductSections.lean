@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Complete generic sections of stable dependent products
@@ -8,6 +10,8 @@ source function terms and their full generic-variable bodies. The body is
 derived by weakening and application; it is not supplied as an independent
 semantic inverse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

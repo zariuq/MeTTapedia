@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsAdvantageConsequencesCore
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsAdvantageConsequencesCore
 
 /-!
 # P vs NP crux: residual side-information positive-advantage consequences
 
 Positive-advantage route-coverage consequences for residual side information.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

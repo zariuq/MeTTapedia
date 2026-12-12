@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
 
 /-!
 # A store for a calculus with restriction and replication
@@ -23,6 +25,9 @@ When every replicated component of the store copies one component (`flatServers`
   the store or copies of its replicated components (`compress_parts`); its parts share a key, so the word of their
   entries is a candidate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

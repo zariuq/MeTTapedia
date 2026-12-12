@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.EvaluationMachineQueries
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Control.EvaluationMachineQueries
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-! # What a settled frame-machine state must retain
 
@@ -9,6 +11,9 @@ depth. The theorem concerns the declared finite rule scan, the fixed relation
 environment, and settled states. A machine partway through testing a candidate
 can still have outstanding work at the same plugged term.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.FrameView
 

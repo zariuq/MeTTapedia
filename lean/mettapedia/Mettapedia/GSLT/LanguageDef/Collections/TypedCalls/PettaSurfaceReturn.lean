@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryReturn
 
 /-!
 # Source variable delivery into the typed occurrence return guard
@@ -10,6 +12,9 @@ with the reached term record, world and older producer alternatives retained.
 This is a local source/typed continuation join. Compound return recognition
 and the native mixed-record representation are further obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

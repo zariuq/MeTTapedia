@@ -1,7 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+import all Init.Prelude
 
 /-! # Concrete instances and controls for FormationSensitiveRegularity -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 

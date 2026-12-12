@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClose
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRename
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClose
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRename
 
 /-!
 # The canonical form commutes with order-preserving renamings
@@ -22,6 +24,9 @@ prefix-free, so two different patterns are told apart before either code ends.
   (`absorbOnce_renameOuter`); and it sorts and chooses by codes, whose order the renaming keeps
   (`sortComponents_map_rename`, `least_map_rename`).
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.RestrictionBlocks

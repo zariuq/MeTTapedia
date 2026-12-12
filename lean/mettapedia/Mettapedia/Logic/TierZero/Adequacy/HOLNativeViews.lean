@@ -1,8 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
 
 /-! Weak correspondence at completed LCF calls. Preparing a child, citing
 operands and resuming its parent change control state. Only issuing a theorem
 changes the shared store. The equivalence permits arbitrary pending frames. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
 open Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open HOLNativeInference (Primitive Instruction Frame FlatOp)

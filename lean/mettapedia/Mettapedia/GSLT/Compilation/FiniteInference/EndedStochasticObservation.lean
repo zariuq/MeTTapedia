@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
-import Mettapedia.GSLT.Compilation.CommittedStopping
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
+public import Mettapedia.GSLT.Compilation.CommittedStopping
 
 /-! # Finite-word observations of a subprocess that can terminate
 
@@ -8,6 +10,9 @@ row mass goes there, and it is absorbing. A finite observation consists
 of the initial live letter and later live arrivals up to termination.
 The cemetery cannot supply an ordinary letter to the query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.EndedStochasticObservation

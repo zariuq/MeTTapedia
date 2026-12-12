@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRoleGate
 
 /-!
 # Native selection of the two words of an occurrence
@@ -9,6 +11,9 @@ This projection is shared by the symbolic role test and equation
 append. It is independent of the pattern and does not interpret
 the occurrence as ground.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

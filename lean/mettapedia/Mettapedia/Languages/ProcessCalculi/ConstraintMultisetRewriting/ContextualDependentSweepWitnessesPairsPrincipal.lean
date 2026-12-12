@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsRaisedRun
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjectiveSigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsRaisedRun
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjectiveSigma
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # `pairRaisedStore` has a principal answer
@@ -11,6 +14,9 @@ stuck, read at `Σ (_ : U0). U0` has exactly its solutions (`pairLowered_solves`
 (`pairRaised_principal`): what is missing is the search that finds the lowered annotation through a component of a
 Σ type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

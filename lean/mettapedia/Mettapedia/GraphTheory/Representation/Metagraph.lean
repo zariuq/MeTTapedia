@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Representation.Hypergraph
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.GraphTheory.Representation.Hypergraph
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Directed labeled metagraphs as query and transformation GSLTs
@@ -9,6 +11,8 @@ objects.  Ordered ports, labels, and enrichments are intensional data.  The
 underlying hypergraph forgets those distinctions and therefore cannot serve as
 the metagraph's definition; it is a proved projection.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.Metagraph
 

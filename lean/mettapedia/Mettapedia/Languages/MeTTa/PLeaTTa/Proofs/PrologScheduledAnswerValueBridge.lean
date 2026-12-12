@@ -11,8 +11,13 @@ Main exports: RepresentativePersistentFreeScheduledPayloadState.answerValueAgree
   RootClosedAnswerReady.withPublicAnswer,
   RootClosedLocalLiveAnswerRelates.withPublicAnswer
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerValueBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerValueBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledAnswerValueBridge
 

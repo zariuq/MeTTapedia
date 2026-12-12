@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.PrincipalNative
-import Mettapedia.Languages.MeTTa.OSLFCore.Subatoms
-import Mettapedia.Machines.ReadCertifiedQueryReuse
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.PrincipalNative
+public import Mettapedia.Languages.MeTTa.OSLFCore.Subatoms
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
 
 /-!
 # Reusing principal types: a read-certified type query
@@ -18,6 +20,9 @@ subatom does not (`Controls.declaration_breaks_certificate`).  The certificate c
 contract's answer, which no subtype declaration changes; a cache of HE's own answers also reads
 the subtype declarations (`subtype_edge_outside_declarations`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,18 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedTransitionJoin
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedTransitionJoin
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+public import Mettapedia.Tools.KernelReflexivity
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperations
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -25,10 +36,11 @@ def source : ProgramQuotation.QuotedProgram :=
 
 def runtime : SpaceSemantics.Program := RetainedOperations.runtime.append source.program
 
-private def completeSource : SpaceSemantics.Program :=
+protected def completeSource : SpaceSemantics.Program :=
   (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationAdvance (completeSource)
 
-private def inherited : SpaceSemantics.Program where
+protected def inherited : SpaceSemantics.Program where
   equations := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[65]'(by decide +kernel),
@@ -41,6 +53,7 @@ private def inherited : SpaceSemantics.Program where
     RuleExecutionProgram.scopedProgram.declarations[120]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[134]'(by decide +kernel),
     completeSource.declarations[12]'(by decide +kernel),completeSource.declarations[26]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationAdvance (inherited)
 
 /-- The physical primitive rows retain their actual relative order, followed
 by the grouping and retained-operation source rows. -/

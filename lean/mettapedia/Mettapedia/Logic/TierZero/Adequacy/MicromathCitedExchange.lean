@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathFrames
 
 /-! # Exact exchange of Micromath proof histories
 
@@ -7,6 +9,9 @@ order. Each block carries the origin of that node. The call begins with a
 Micromath rule request and ends after an ordered sequence of references to
 earlier results. The submitted root may precede the last block.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -327,7 +332,7 @@ theorem commute (a b : Backend) (claim : Claim) (p : Submission H axioms) :
     have good := ((decode_iff ..).mp d).2
     simp [transport, d, decode_encode, certify?, good]
 
-private instance : DecidableEq Receipt := fun a b =>
+instance : DecidableEq Receipt := fun a b =>
   decidable_of_iff (a.conclusion = b.conclusion ∧ a.witness = b.witness ∧
     a.parents = b.parents ∧ a.origin = b.origin) (by cases a; cases b; simp)
 
@@ -510,14 +515,14 @@ theorem compileSubmission_iff {p : Submission H []} {claim : Claim} {ops : List 
 
 namespace Controls
 
-private def zeroClaim := projectionFirst 0 0
-private def projection (label : String) (i : Nat) : Receipt :=
+def zeroClaim := projectionFirst 0 0
+def projection (label : String) (i : Nat) : Receipt :=
   ⟨zeroClaim, .proj1 0 0, [], (label,i)⟩
-private def sub (ids : List Nat) : Receipt :=
+def sub (ids : List Nat) : Receipt :=
   ⟨zeroClaim, .sub1 zeroClaim zeroClaim zeroClaim zeroClaim, ids, ("step",2)⟩
-private def suffix : Receipt := ⟨reflexivity 9, .refl 9, [], ("step",3)⟩
-private def rows (ids : List Nat) : List Receipt := [projection "step" 0, projection "step" 1, sub ids, suffix]
-private def proof : Certificate := (rows [0,1,1,0], 2)
+def suffix : Receipt := ⟨reflexivity 9, .refl 9, [], ("step",3)⟩
+def rows (ids : List Nat) : List Receipt := [projection "step" 0, projection "step" 1, sub ids, suffix]
+def proof : Certificate := (rows [0,1,1,0], 2)
 
 theorem order_multiplicity_and_suffix (b : Backend) :
     matchesSource [] [] zeroClaim proof (encode [] [] b proof) = true ∧

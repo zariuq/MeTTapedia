@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Backend
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
-import Mettapedia.OSLF.NativeTypes.Decision.Admission
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Backend
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Generated
+public import Mettapedia.OSLF.NativeTypes.Decision.Admission
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

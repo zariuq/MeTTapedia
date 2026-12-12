@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverFunctor
-import Mettapedia.CategoryTheory.FunctorOriginImage
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionIso
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverFunctor
+public import Mettapedia.CategoryTheory.FunctorOriginImage
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionIso
 
 /-!
 # Native logic of the observer image with retained elaborations
@@ -13,6 +15,9 @@ therefore invertible on this image. Forgetting the elaboration recovers
 the independently authored protocol client and its actual rho observation;
 no equivalence with the full protocol-context category is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

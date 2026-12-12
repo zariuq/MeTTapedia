@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Surreal.Negation
-import Mettapedia.SetTheory.Surreal.CutConstruction
-import Mathlib.Algebra.Order.SuccPred
+module
+
+public import Mettapedia.SetTheory.Surreal.Negation
+public import Mettapedia.SetTheory.Surreal.CutConstruction
+public import Mathlib.Algebra.Order.SuccPred
 
 /-!
 # The smallest positive number of each birthday
@@ -32,6 +34,8 @@ because the canonical option families are *every* younger number on the
 correct side — infinite as sets, and not enumerable term by term — so the sum
 has to be computed from bounds on them rather than from a listing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

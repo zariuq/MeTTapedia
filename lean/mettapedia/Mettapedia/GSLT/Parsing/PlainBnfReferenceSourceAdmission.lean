@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.Parsing.PlainBnfScalarOrderSource
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfScalarOrderSource
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! Exact canonical admission of the two authored reference-collection sources.
 Checked chunks bound kernel reduction without omitting source fields or rows.
 This admits source data; it does not establish the behavior of a compiler or runtime. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
 
@@ -14,10 +22,10 @@ def graphSyntax : SExpr :=
   metta_sexpr_file% petta "../../../../../metta/cetta/langdef/bnf/plain_bnf_graph_analysis_v1.metta"
 def admissionSyntax : SExpr := PlainBnfScalarOrderSource.sourceSyntax
 
-private def operatorRows : SExpr → List SExpr
+def operatorRows : SExpr → List SExpr
   | .list [.atom "gslt-presentation-v1", _, .list (.atom "signature" :: rows), _, _] => rows
   | _ => []
-private def rewriteRows : SExpr → List SExpr
+def rewriteRows : SExpr → List SExpr
   | .list [.atom "gslt-presentation-v1", _, _, _, .list (.atom "rewrites" :: rows)] => rows
   | _ => []
 
@@ -44,7 +52,7 @@ private theorem decodeList_append (f : SExpr → Option α) (left right : List S
 @[local simp] private theorem natToken7 : "7".toNat? = some 7 := Nat.toNat?_repr 7
 @[local simp] private theorem natToken8 : "8".toNat? = some 8 := Nat.toNat?_repr 8
 
-private def graphOperators0 : List Operator :=
+def graphOperators0 : List Operator :=
   (((operatorRows graphSyntax).drop 0).take 10).filterMap decodeOperator
 private theorem graphOperators0_decoded :
     decodeList decodeOperator (((operatorRows graphSyntax).drop 0).take 10) = some graphOperators0 := by
@@ -56,7 +64,7 @@ private theorem graphOperators0_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def graphOperators1 : List Operator :=
+def graphOperators1 : List Operator :=
   (((operatorRows graphSyntax).drop 10).take 10).filterMap decodeOperator
 private theorem graphOperators1_decoded :
     decodeList decodeOperator (((operatorRows graphSyntax).drop 10).take 10) = some graphOperators1 := by
@@ -68,7 +76,7 @@ private theorem graphOperators1_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def graphOperators2 : List Operator :=
+def graphOperators2 : List Operator :=
   (((operatorRows graphSyntax).drop 20).take 10).filterMap decodeOperator
 private theorem graphOperators2_decoded :
     decodeList decodeOperator (((operatorRows graphSyntax).drop 20).take 10) = some graphOperators2 := by
@@ -80,7 +88,7 @@ private theorem graphOperators2_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def graphOperators3 : List Operator :=
+def graphOperators3 : List Operator :=
   (((operatorRows graphSyntax).drop 30).take 10).filterMap decodeOperator
 private theorem graphOperators3_decoded :
     decodeList decodeOperator (((operatorRows graphSyntax).drop 30).take 10) = some graphOperators3 := by
@@ -92,7 +100,7 @@ private theorem graphOperators3_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def graphOperators4 : List Operator :=
+def graphOperators4 : List Operator :=
   (((operatorRows graphSyntax).drop 40).take 10).filterMap decodeOperator
 private theorem graphOperators4_decoded :
     decodeList decodeOperator (((operatorRows graphSyntax).drop 40).take 10) = some graphOperators4 := by
@@ -104,7 +112,7 @@ private theorem graphOperators4_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def graphOperators5 : List Operator :=
+def graphOperators5 : List Operator :=
   (((operatorRows graphSyntax).drop 50).take 10).filterMap decodeOperator
 private theorem graphOperators5_decoded :
     decodeList decodeOperator (((operatorRows graphSyntax).drop 50).take 10) = some graphOperators5 := by
@@ -116,7 +124,7 @@ private theorem graphOperators5_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def graphOperators6 : List Operator :=
+def graphOperators6 : List Operator :=
   (((operatorRows graphSyntax).drop 60).take 10).filterMap decodeOperator
 private theorem graphOperators6_decoded :
     decodeList decodeOperator (((operatorRows graphSyntax).drop 60).take 10) = some graphOperators6 := by
@@ -128,7 +136,7 @@ private theorem graphOperators6_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def graphOperators7 : List Operator :=
+def graphOperators7 : List Operator :=
   ((operatorRows graphSyntax).drop 70).filterMap decodeOperator
 private theorem graphOperators7_decoded :
     decodeList decodeOperator ((operatorRows graphSyntax).drop 70) = some graphOperators7 := by
@@ -153,7 +161,7 @@ theorem graphOperators_encoded : graphOperators.map encodeOperator = operatorRow
   rw [graphOperators_partition]
   simp only [graphOperators, List.map_append, graphOperators0_encoded, graphOperators1_encoded, graphOperators2_encoded, graphOperators3_encoded, graphOperators4_encoded, graphOperators5_encoded, graphOperators6_encoded, graphOperators7_encoded]
 
-private def graphRewrites0 : List Rewrite :=
+def graphRewrites0 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 0).take 10).filterMap decodeRewrite
 private theorem graphRewrites0_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 0).take 10) = some graphRewrites0 := by
@@ -162,7 +170,7 @@ private theorem graphRewrites0_encoded :
     graphRewrites0.map encodeRewrite = ((rewriteRows graphSyntax).drop 0).take 10 := by
   rfl
 
-private def graphRewrites1 : List Rewrite :=
+def graphRewrites1 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 10).take 10).filterMap decodeRewrite
 private theorem graphRewrites1_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 10).take 10) = some graphRewrites1 := by
@@ -171,7 +179,7 @@ private theorem graphRewrites1_encoded :
     graphRewrites1.map encodeRewrite = ((rewriteRows graphSyntax).drop 10).take 10 := by
   rfl
 
-private def graphRewrites2 : List Rewrite :=
+def graphRewrites2 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 20).take 10).filterMap decodeRewrite
 private theorem graphRewrites2_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 20).take 10) = some graphRewrites2 := by
@@ -180,7 +188,7 @@ private theorem graphRewrites2_encoded :
     graphRewrites2.map encodeRewrite = ((rewriteRows graphSyntax).drop 20).take 10 := by
   rfl
 
-private def graphRewrites3 : List Rewrite :=
+def graphRewrites3 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 30).take 10).filterMap decodeRewrite
 private theorem graphRewrites3_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 30).take 10) = some graphRewrites3 := by
@@ -189,7 +197,7 @@ private theorem graphRewrites3_encoded :
     graphRewrites3.map encodeRewrite = ((rewriteRows graphSyntax).drop 30).take 10 := by
   rfl
 
-private def graphRewrites4 : List Rewrite :=
+def graphRewrites4 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 40).take 10).filterMap decodeRewrite
 private theorem graphRewrites4_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 40).take 10) = some graphRewrites4 := by
@@ -198,7 +206,7 @@ private theorem graphRewrites4_encoded :
     graphRewrites4.map encodeRewrite = ((rewriteRows graphSyntax).drop 40).take 10 := by
   rfl
 
-private def graphRewrites5 : List Rewrite :=
+def graphRewrites5 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 50).take 10).filterMap decodeRewrite
 private theorem graphRewrites5_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 50).take 10) = some graphRewrites5 := by
@@ -207,7 +215,7 @@ private theorem graphRewrites5_encoded :
     graphRewrites5.map encodeRewrite = ((rewriteRows graphSyntax).drop 50).take 10 := by
   rfl
 
-private def graphRewrites6 : List Rewrite :=
+def graphRewrites6 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 60).take 10).filterMap decodeRewrite
 private theorem graphRewrites6_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 60).take 10) = some graphRewrites6 := by
@@ -216,7 +224,7 @@ private theorem graphRewrites6_encoded :
     graphRewrites6.map encodeRewrite = ((rewriteRows graphSyntax).drop 60).take 10 := by
   rfl
 
-private def graphRewrites7 : List Rewrite :=
+def graphRewrites7 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 70).take 10).filterMap decodeRewrite
 private theorem graphRewrites7_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 70).take 10) = some graphRewrites7 := by
@@ -225,7 +233,7 @@ private theorem graphRewrites7_encoded :
     graphRewrites7.map encodeRewrite = ((rewriteRows graphSyntax).drop 70).take 10 := by
   rfl
 
-private def graphRewrites8 : List Rewrite :=
+def graphRewrites8 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 80).take 10).filterMap decodeRewrite
 private theorem graphRewrites8_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 80).take 10) = some graphRewrites8 := by
@@ -234,7 +242,7 @@ private theorem graphRewrites8_encoded :
     graphRewrites8.map encodeRewrite = ((rewriteRows graphSyntax).drop 80).take 10 := by
   rfl
 
-private def graphRewrites9 : List Rewrite :=
+def graphRewrites9 : List Rewrite :=
   (((rewriteRows graphSyntax).drop 90).take 10).filterMap decodeRewrite
 private theorem graphRewrites9_decoded :
     decodeList decodeRewrite (((rewriteRows graphSyntax).drop 90).take 10) = some graphRewrites9 := by
@@ -280,7 +288,7 @@ theorem graph_encoded : encode graphSource = graphSyntax := by
   exact graph_envelope.symm
 theorem graph_canonical : Canonical graphSyntax := ⟨graphSource, graph_encoded.symm⟩
 
-private def admissionOperators0 : List Operator :=
+def admissionOperators0 : List Operator :=
   (((operatorRows admissionSyntax).drop 0).take 10).filterMap decodeOperator
 private theorem admissionOperators0_decoded :
     decodeList decodeOperator (((operatorRows admissionSyntax).drop 0).take 10) = some admissionOperators0 := by
@@ -292,7 +300,7 @@ private theorem admissionOperators0_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def admissionOperators1 : List Operator :=
+def admissionOperators1 : List Operator :=
   (((operatorRows admissionSyntax).drop 10).take 10).filterMap decodeOperator
 private theorem admissionOperators1_decoded :
     decodeList decodeOperator (((operatorRows admissionSyntax).drop 10).take 10) = some admissionOperators1 := by
@@ -304,7 +312,7 @@ private theorem admissionOperators1_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def admissionOperators2 : List Operator :=
+def admissionOperators2 : List Operator :=
   (((operatorRows admissionSyntax).drop 20).take 10).filterMap decodeOperator
 private theorem admissionOperators2_decoded :
     decodeList decodeOperator (((operatorRows admissionSyntax).drop 20).take 10) = some admissionOperators2 := by
@@ -316,7 +324,7 @@ private theorem admissionOperators2_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def admissionOperators3 : List Operator :=
+def admissionOperators3 : List Operator :=
   (((operatorRows admissionSyntax).drop 30).take 10).filterMap decodeOperator
 private theorem admissionOperators3_decoded :
     decodeList decodeOperator (((operatorRows admissionSyntax).drop 30).take 10) = some admissionOperators3 := by
@@ -328,7 +336,7 @@ private theorem admissionOperators3_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def admissionOperators4 : List Operator :=
+def admissionOperators4 : List Operator :=
   (((operatorRows admissionSyntax).drop 40).take 10).filterMap decodeOperator
 private theorem admissionOperators4_decoded :
     decodeList decodeOperator (((operatorRows admissionSyntax).drop 40).take 10) = some admissionOperators4 := by
@@ -340,7 +348,7 @@ private theorem admissionOperators4_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def admissionOperators5 : List Operator :=
+def admissionOperators5 : List Operator :=
   (((operatorRows admissionSyntax).drop 50).take 10).filterMap decodeOperator
 private theorem admissionOperators5_decoded :
     decodeList decodeOperator (((operatorRows admissionSyntax).drop 50).take 10) = some admissionOperators5 := by
@@ -352,7 +360,7 @@ private theorem admissionOperators5_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def admissionOperators6 : List Operator :=
+def admissionOperators6 : List Operator :=
   (((operatorRows admissionSyntax).drop 60).take 10).filterMap decodeOperator
 private theorem admissionOperators6_decoded :
     decodeList decodeOperator (((operatorRows admissionSyntax).drop 60).take 10) = some admissionOperators6 := by
@@ -364,7 +372,7 @@ private theorem admissionOperators6_encoded :
   simp [decodeOperator, atomToken?, encodeOperator, encodeAtomToken]
   decide
 
-private def admissionOperators7 : List Operator :=
+def admissionOperators7 : List Operator :=
   ((operatorRows admissionSyntax).drop 70).filterMap decodeOperator
 private theorem admissionOperators7_decoded :
     decodeList decodeOperator ((operatorRows admissionSyntax).drop 70) = some admissionOperators7 := by
@@ -389,7 +397,7 @@ theorem admissionOperators_encoded : admissionOperators.map encodeOperator = ope
   rw [admissionOperators_partition]
   simp only [admissionOperators, List.map_append, admissionOperators0_encoded, admissionOperators1_encoded, admissionOperators2_encoded, admissionOperators3_encoded, admissionOperators4_encoded, admissionOperators5_encoded, admissionOperators6_encoded, admissionOperators7_encoded]
 
-private def admissionRewrites0 : List Rewrite :=
+def admissionRewrites0 : List Rewrite :=
   (((rewriteRows admissionSyntax).drop 0).take 10).filterMap decodeRewrite
 private theorem admissionRewrites0_decoded :
     decodeList decodeRewrite (((rewriteRows admissionSyntax).drop 0).take 10) = some admissionRewrites0 := by
@@ -398,7 +406,7 @@ private theorem admissionRewrites0_encoded :
     admissionRewrites0.map encodeRewrite = ((rewriteRows admissionSyntax).drop 0).take 10 := by
   rfl
 
-private def admissionRewrites1 : List Rewrite :=
+def admissionRewrites1 : List Rewrite :=
   (((rewriteRows admissionSyntax).drop 10).take 10).filterMap decodeRewrite
 private theorem admissionRewrites1_decoded :
     decodeList decodeRewrite (((rewriteRows admissionSyntax).drop 10).take 10) = some admissionRewrites1 := by
@@ -407,7 +415,7 @@ private theorem admissionRewrites1_encoded :
     admissionRewrites1.map encodeRewrite = ((rewriteRows admissionSyntax).drop 10).take 10 := by
   rfl
 
-private def admissionRewrites2 : List Rewrite :=
+def admissionRewrites2 : List Rewrite :=
   (((rewriteRows admissionSyntax).drop 20).take 10).filterMap decodeRewrite
 private theorem admissionRewrites2_decoded :
     decodeList decodeRewrite (((rewriteRows admissionSyntax).drop 20).take 10) = some admissionRewrites2 := by
@@ -416,7 +424,7 @@ private theorem admissionRewrites2_encoded :
     admissionRewrites2.map encodeRewrite = ((rewriteRows admissionSyntax).drop 20).take 10 := by
   rfl
 
-private def admissionRewrites3 : List Rewrite :=
+def admissionRewrites3 : List Rewrite :=
   (((rewriteRows admissionSyntax).drop 30).take 10).filterMap decodeRewrite
 private theorem admissionRewrites3_decoded :
     decodeList decodeRewrite (((rewriteRows admissionSyntax).drop 30).take 10) = some admissionRewrites3 := by
@@ -425,7 +433,7 @@ private theorem admissionRewrites3_encoded :
     admissionRewrites3.map encodeRewrite = ((rewriteRows admissionSyntax).drop 30).take 10 := by
   rfl
 
-private def admissionRewrites4 : List Rewrite :=
+def admissionRewrites4 : List Rewrite :=
   (((rewriteRows admissionSyntax).drop 40).take 10).filterMap decodeRewrite
 private theorem admissionRewrites4_decoded :
     decodeList decodeRewrite (((rewriteRows admissionSyntax).drop 40).take 10) = some admissionRewrites4 := by
@@ -434,7 +442,7 @@ private theorem admissionRewrites4_encoded :
     admissionRewrites4.map encodeRewrite = ((rewriteRows admissionSyntax).drop 40).take 10 := by
   rfl
 
-private def admissionRewrites5 : List Rewrite :=
+def admissionRewrites5 : List Rewrite :=
   (((rewriteRows admissionSyntax).drop 50).take 10).filterMap decodeRewrite
 private theorem admissionRewrites5_decoded :
     decodeList decodeRewrite (((rewriteRows admissionSyntax).drop 50).take 10) = some admissionRewrites5 := by
@@ -443,7 +451,7 @@ private theorem admissionRewrites5_encoded :
     admissionRewrites5.map encodeRewrite = ((rewriteRows admissionSyntax).drop 50).take 10 := by
   rfl
 
-private def admissionRewrites6 : List Rewrite :=
+def admissionRewrites6 : List Rewrite :=
   (((rewriteRows admissionSyntax).drop 60).take 10).filterMap decodeRewrite
 private theorem admissionRewrites6_decoded :
     decodeList decodeRewrite (((rewriteRows admissionSyntax).drop 60).take 10) = some admissionRewrites6 := by

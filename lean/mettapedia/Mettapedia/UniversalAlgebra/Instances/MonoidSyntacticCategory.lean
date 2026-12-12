@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.Instances.Monoid
-import Mettapedia.UniversalAlgebra.SyntacticCategory
+module
+
+public import Mettapedia.UniversalAlgebra.Instances.Monoid
+public import Mettapedia.UniversalAlgebra.SyntacticCategory
 
 /-!
 # Monoid controls in the finite-context syntactic category
@@ -9,6 +11,8 @@ an equality and an inequality of arrows.  These controls witness that the
 syntactic-category quotient neither loses generated equations nor collapses
 distinct terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

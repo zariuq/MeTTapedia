@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.SemanticForms
-import Mettapedia.Languages.MeTTa.PeTTa.SemanticForms
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SemanticForms
+public import Mettapedia.Languages.MeTTa.PeTTa.SemanticForms
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslate
+
+@[expose] public section
 
 /-!
 # HE ↔ PeTTa Semantic Forms
@@ -34,3 +38,5 @@ Negative example:
 - runtime-only host interfaces or backend quirks are not automatically promoted
   into a shared semantic core just because a translator exists.
 -/
+
+end

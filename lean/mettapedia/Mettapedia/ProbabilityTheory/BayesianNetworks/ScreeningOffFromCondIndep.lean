@@ -1,4 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 

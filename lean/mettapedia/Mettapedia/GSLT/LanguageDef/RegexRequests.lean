@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexTheory
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexTheory
 
 /-!
 # Typed requests and authored regex observations
@@ -8,6 +10,9 @@ letters. Its meaning retains a derivation of the structural rule graph. The
 comparison with authored contextual reduction is stated over this image;
 malformed raw terms are not silently treated as well-typed requests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

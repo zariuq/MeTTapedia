@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiScopedObligations
-import Mettapedia.Logic.TierZero.ScopedTransform
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiScopedObligations
+public import Mettapedia.Logic.TierZero.ScopedTransform
 
 /-! Transform producers for the constant-head premise of Dedukti pattern obligations.
 A persistent subterm occurrence supplies the operands. A completed head proof can
 be cited across pattern roots. Positions descend through either application port,
 whereas evidence for the head descends only through the function port. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiHeadEvidence
 
 open Mettapedia.GSLT.LanguageDef.LF
@@ -63,19 +68,19 @@ theorem sound {s : Scoped.Sequent theory} (h : Scoped.Derives theory [] s) : Val
     cases inst
     exact row_valid p fun f mem => ih ([],f) (List.mem_map.mpr ⟨f,mem,rfl⟩)
 
-private abbrev Derives (f : Fact) := Scoped.Derives theory [] ([],f)
+protected abbrev Derives (f : Fact) := Scoped.Derives theory [] ([],f)
 
-private theorem issue (p : Producer) (premises : ∀ f ∈ (row p).1, Derives f) :
-    Derives (row p).2 := by
+private theorem issue (p : Producer) (premises : ∀ f ∈ (row p).1, Mettapedia.Logic.TierZero.Adequacy.DeduktiHeadEvidence.Derives f) :
+    Mettapedia.Logic.TierZero.Adequacy.DeduktiHeadEvidence.Derives (row p).2 := by
   apply Scoped.Derives.applyRule (T := theory) (r := p) rfl
   intro q hq
   obtain ⟨f,hf,rfl⟩ := List.mem_map.mp hq
   exact premises f hf
 
-private theorem mark (t : Term) : Derives (.part t t) :=
+private theorem mark (t : Term) : Mettapedia.Logic.TierZero.Adequacy.DeduktiHeadEvidence.Derives (.part t t) :=
   issue (.root t) (by simp [row])
 
-theorem expand {t : Term} {n : String} (ok : headConst t = some n) : Derives (.head t) := by
+theorem expand {t : Term} {n : String} (ok : headConst t = some n) : Mettapedia.Logic.TierZero.Adequacy.DeduktiHeadEvidence.Derives (.head t) := by
   induction t with
   | con c =>
     apply issue (.constant (.con c) c)
@@ -98,8 +103,8 @@ theorem graph_iff (t : Term) :
       (∃ n, headConst t = some n) :=
   (Scoped.graph_iff (T := theory) [] ([],Fact.head t)).trans ⟨sound, fun ⟨_,h⟩ => expand h⟩
 
-example : Derives (.head (.app (.app (.con "F") (.var 0)) (.var 1))) := expand rfl
-example : ¬ Derives (.head (.app (.var 0) (.con "F"))) := by
+example : Mettapedia.Logic.TierZero.Adequacy.DeduktiHeadEvidence.Derives (.head (.app (.app (.con "F") (.var 0)) (.var 1))) := expand rfl
+example : ¬ Mettapedia.Logic.TierZero.Adequacy.DeduktiHeadEvidence.Derives (.head (.app (.var 0) (.con "F"))) := by
   intro h
   obtain ⟨_,eq⟩ := sound h
   cases eq

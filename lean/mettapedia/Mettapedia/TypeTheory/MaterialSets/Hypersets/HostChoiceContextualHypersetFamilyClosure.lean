@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModel
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModel
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
 
 /-!
 # Dependent closure of actual contextual member families
@@ -17,6 +19,9 @@ The small-family universe codes classify the complete formed functors.
 These host codes are distinguished from internal material set values.
 External host choice is inherited from the actual member-family factory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

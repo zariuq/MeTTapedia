@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.Pairwise
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Pairwise
+public import Mathlib.Tactic
 
 /-!
 # Lawful seekers: a reader whose whole state is a bound
@@ -37,6 +39,8 @@ answers an admitted key which is not the least one loses a key in the drain).
 The model counts searches.  It does not price one: a search costs what the
 index it stands for charges, a logarithm of comparisons in a balanced tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

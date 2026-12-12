@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentFragment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveCompletedConversion
-import Mettapedia.GSLT.Core.ContextualLadder
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentFragment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveCompletedConversion
+public import Mettapedia.GSLT.Core.ContextualLadder
 
 /-!
 # Interpretation data on the admitted context domain
@@ -32,6 +34,9 @@ conversion stability alone do not interpret even an admitted universe head.
 They are not a model. This leaf neither constructs a common native model nor
 registers all six draft-critical families; TRACE-004 remains outside its scope.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Work-rate schedules for real-time continual evaluation
@@ -34,6 +36,8 @@ which arriving batch is consumed, prediction accuracy, wall-clock time,
 hardware utilization, and verified discovery yield remain executable or
 empirical obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

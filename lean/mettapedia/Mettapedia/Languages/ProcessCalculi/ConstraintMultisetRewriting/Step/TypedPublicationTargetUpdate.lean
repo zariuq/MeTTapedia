@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationResultTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationResultTransport
 
 /-!
 # Recertifying the result frame of an actual source application
@@ -9,6 +11,9 @@ update uses the requested target knowledge literally, retaining its residual
 constraints. Its source schema and selected occurrences are unchanged.
 This does not invert a solver refinement or claim a new principal answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

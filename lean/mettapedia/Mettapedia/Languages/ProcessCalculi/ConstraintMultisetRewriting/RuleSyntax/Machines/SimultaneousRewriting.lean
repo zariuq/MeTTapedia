@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Every
 
 /-!
 # `every` on states that read as bags: all matches at once
@@ -11,9 +13,9 @@ what that step is.
 
 ## Every match at once
 
-A **planned match** (`Planned`) is a rule of the program, an instantiation and the taken and read occurrences.
-Given a list of planned matches that are matches (`Matches`), **complete** (every match by occurrences has the
-key of one) and with distinct keys:
+A **planned match** (`Planned`) is a rule at one of its sites in the program, an instantiation and the taken
+and read occurrences. Given a list of planned matches that are matches (`Matches`), **complete** (every match
+by occurrences, at every site, has the key of one) and with distinct keys:
 
 * `every_of_matches`: when no occurrence is taken by two of them and no match reads an occurrence another
   takes, **`every` has a step**: the bag of the planned matches, each opened beyond the state and beyond the
@@ -30,6 +32,9 @@ another makes or takes.
 a row the first takes or reads, leave no bag admitted as `every`. Completeness puts both in every such bag,
 and the joint commit refuses them together.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -97,27 +102,34 @@ end Conflict
 
 variable {O : Type uO} {rules : List SRule}
 
-/-- **A planned match**: a rule of the program, an instantiation of its unknowns, and the taken and read
-occurrences. -/
+/-- **A planned match**: a rule at one of its sites in the program, an instantiation of its unknowns, and
+the taken and read occurrences. -/
 structure Planned (O : Type uO) (rules : List SRule) where
   rule : SRule
-  member : rule ∈ rules
+  occurrence : (Program.ofList rules).Occurrences rule
   θ : ℕ → Expr
   taken : List O
   read : List O
 
 namespace Planned
 
-/-- What identifies a match: the rule and the selected occurrences. -/
-def key (p : Planned O rules) : SRule × List O × List O := (p.rule, p.taken, p.read)
+/-- The site of a planned match. -/
+abbrev site (p : Planned O rules) : (Program.ofList rules).Site := p.occurrence.1
+
+/-- The rule of a planned match is a rule of the program. -/
+theorem member (p : Planned O rules) : p.rule ∈ rules :=
+  Program.mem_ofList.mp ⟨p.occurrence.1, p.occurrence.2⟩
+
+/-- What identifies a match: the site and the selected occurrences. -/
+def key (p : Planned O rules) : (Program.ofList rules).Site × List O × List O := (p.site, p.taken, p.read)
 
 /-- The instances of the made rows. -/
 def produced (p : Planned O rules) : List Expr := p.rule.body.produce.map (inst p.θ)
 
 /-- The member of a planned match, opened by `shift offset`, with the given made identities. -/
 def toMember (p : Planned O rules) (offset : ℕ) (made : List O) :
-    Member O E {r | r ∈ rules} (a := PUnit.unit) PUnit.unit :=
-  ⟨p.rule, p.member, shift offset, ⟨p.taken, p.read, made⟩, []⟩
+    Member O E (Program.ofList rules) (a := PUnit.unit) PUnit.unit :=
+  ⟨p.rule, p.occurrence, shift offset, ⟨p.taken, p.read, made⟩, []⟩
 
 end Planned
 
@@ -147,7 +159,7 @@ variable [DecidableEq O] [Infinite O]
 /-- **The members of planned matches**: the `i`-th opened by `shift (N + i * M)`, its made identities fresh,
 apart from `used` and from those before. -/
 noncomputable def layout (M : ℕ) : List (Planned O rules) → ℕ → Finset O →
-    List (Member O E {r | r ∈ rules} (a := PUnit.unit) PUnit.unit)
+    List (Member O E (Program.ofList rules) (a := PUnit.unit) PUnit.unit)
   | [], _, _ => []
   | p :: ps, N, used =>
       p.toMember N (exists_fresh used p.rule.body.produce.length).choose ::
@@ -252,13 +264,13 @@ variable [DecidableEq O] {s : SState O} {rows : O → Expr}
 
 /-- The instantiation of a member, when it is a match. -/
 noncomputable def memberθ (s : SState O) (rows : O → Expr) {x : E.Ext s.frame}
-    (m : Member O E {r | r ∈ rules} x) : ℕ → Expr := by
+    (m : Member O E (Program.ofList rules) x) : ℕ → Expr := by
   classical
   exact if found : ∃ θ, Matches s rows m.rule θ m.selection.taken m.selection.read then found.choose
     else fun _ => .sym 0
 
 omit [DecidableEq O] in
-theorem memberθ_matches {x : E.Ext s.frame} {m : Member O E {r | r ∈ rules} x}
+theorem memberθ_matches {x : E.Ext s.frame} {m : Member O E (Program.ofList rules) x}
     (found : ∃ θ, Matches s rows m.rule θ m.selection.taken m.selection.read) :
     Matches s rows m.rule (memberθ s rows m) m.selection.taken m.selection.read := by
   classical
@@ -268,7 +280,7 @@ theorem memberθ_matches {x : E.Ext s.frame} {m : Member O E {r | r ∈ rules} x
 
 /-- The rows a member makes, at its instantiation. -/
 noncomputable def memberProduced (s : SState O) (rows : O → Expr) {x : E.Ext s.frame}
-    (m : Member O E {r | r ∈ rules} x) : List Expr :=
+    (m : Member O E (Program.ofList rules) x) : List Expr :=
   m.rule.body.produce.map (inst (memberθ s rows m))
 
 /-- Relabelling identities by opened rows that a solution reads as given rows reads as the rows after. -/
@@ -313,13 +325,14 @@ section Every
 
 variable [DecidableEq O] {s : SState O} {rows : O → Expr}
 
-/-- **Every bag admitted as `every` leads to the rows after every match at once.** Given the matches, complete
-and with distinct keys, every step of `every` over the program has as result a state that reads as the rows
-taken by no match beside the made rows of every match. -/
+/-- **Every bag admitted as `every` leads to the rows after every match at once.** Given the matches at every
+site, complete and with distinct keys, every step of `every` over the program has as result a state that reads
+as the rows taken by no match beside the made rows of every match. -/
 theorem every_result [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ rules, RangeRestrictedTested r)
     (ps : List (Planned O rules)) (matched : ∀ p ∈ ps, Matches s rows p.rule p.θ p.taken p.read)
-    (complete : ∀ r ∈ rules, ∀ θ taken read, Matches s rows r θ taken read → (r, taken, read) ∈ ps.map Planned.key)
-    (distinct : (ps.map Planned.key).Nodup) {f : Bag O E {r | r ∈ rules} s.frame}
+    (complete : ∀ (i : (Program.ofList rules).Site) θ taken read,
+      Matches s rows ((Program.ofList rules).rule i) θ taken read → (i, taken, read) ∈ ps.map Planned.key)
+    (distinct : (ps.map Planned.key).Nodup) {f : Bag O E (Program.ofList rules) s.frame}
     (every : f.AdmitsEvery X s {r | r ∈ rules}) :
     ReadsBag (f.result X s) (simultaneous s rows ps) := by
   have inhabited : ∀ (r : SRule) (b : PUnit.{1}), Nonempty (Subst rowSig) := fun _ _ => ⟨Subst.id rowSig⟩
@@ -335,10 +348,14 @@ theorem every_result [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ r
   have keysPerm : (f.members.map Member.key).Perm (ps.map Planned.key) := by
     refine (List.perm_ext_iff_of_nodup keysNodup distinct).mpr fun k => ⟨fun inside => ?_, fun inside => ?_⟩
     · obtain ⟨m, inM, rfl⟩ := List.mem_map.mp inside
-      exact complete m.rule m.member _ _ _ (matchesM m inM)
+      have atSite : Matches s rows ((Program.ofList rules).rule m.site) (memberθ s rows m) m.selection.taken
+          m.selection.read := by
+        rw [show (Program.ofList rules).rule m.site = m.rule from m.occurrence.2]
+        exact matchesM m inM
+      exact complete m.site _ _ _ atSite
     · obtain ⟨p, inP, rfl⟩ := List.mem_map.mp inside
       obtain ⟨made, madeNodup', madeLength, madeFresh⟩ := exists_fresh s.present p.rule.body.produce.length
-      obtain ⟨admitted, -⟩ := admitted_of_matches reads p.member (fragment p.rule p.member) (matched p inP)
+      obtain ⟨admitted, -⟩ := admitted_of_matches reads p.occurrence (fragment p.rule p.member) (matched p inP)
         le_rfl madeNodup' madeLength madeFresh
       exact completeF _ p.member admitted
   -- the result reads as the rows after the bag's matches
@@ -382,7 +399,7 @@ theorem every_result [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ r
       have openedEq : (m.firing.opened X).produce = m.rule.body.produce.map m.opening.applyTerm := rfl
       rw [openedEq, memberProduced, List.zip_map'] at pair
       obtain ⟨p, inP, rfl⟩ := List.mem_map.mp pair
-      exact written_reads m.firing agree ((fragment m.rule m.member).produce inP)
+      exact written_reads m.firing agree ((fragment m.rule (Program.mem_ofList.mp m.member)).produce inP)
     · rcases mem_fire.mp inFire with ⟨inStore, -⟩ | made
       · show σ.applyTerm (Subst.applyTerm (Subst.id rowSig) (s.label o)) = _
         rw [Subst.applyTerm_id]
@@ -403,7 +420,7 @@ theorem every_result [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ r
       obtain ⟨p, inP, inTaken⟩ := List.mem_flatMap.mp inside
       exact ⟨p.key, keysPerm.mem_iff.mpr (List.mem_map_of_mem inP), inTaken⟩
   classical
-  let F : SRule × List O × List O → List Expr := fun k =>
+  let F : (Program.ofList rules).Site × List O × List O → List Expr := fun k =>
     if found : ∃ p ∈ ps, p.key = k then found.choose.produced else []
   have atPlanned : ∀ p ∈ ps, F p.key = p.produced := by
     intro p inP
@@ -416,7 +433,9 @@ theorem every_result [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ r
     intro m inM
     obtain ⟨p, inP, keyEq⟩ := List.mem_map.mp (keysPerm.mem_iff.mp (List.mem_map_of_mem inM))
     rw [← keyEq, atPlanned p inP]
-    have ruleEq : p.rule = m.rule := congrArg Prod.fst keyEq
+    have ruleEq : p.rule = m.rule :=
+      p.occurrence.2.symm.trans ((congrArg (Program.ofList rules).rule (congrArg Prod.fst keyEq)).trans
+        m.occurrence.2)
     have takenEq : p.taken = m.selection.taken := congrArg (fun k => k.2.1) keyEq
     have readEq : p.read = m.selection.read := congrArg (fun k => k.2.2) keyEq
     have matchedP := matched p inP
@@ -425,7 +444,7 @@ theorem every_result [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ r
     unfold Planned.produced memberProduced
     rw [ruleEq]
     refine List.map_congr_left fun q inside => inst_congr q fun x vars => agree x
-      ((fragment m.rule m.member).produce inside x vars)
+      ((fragment m.rule (Program.mem_ofList.mp m.member)).produce inside x vars)
   have producedPerm : (f.members.flatMap (memberProduced s rows)).Perm (ps.flatMap Planned.produced) := by
     have left : f.members.flatMap (memberProduced s rows) = (f.members.map Member.key).flatMap F := by
       rw [List.flatMap_map]
@@ -438,17 +457,19 @@ theorem every_result [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ r
   unfold simultaneous
   rw [takenSame, Multiset.coe_eq_coe.mpr producedPerm]
 
-/-- **`every` has a step**: the planned matches, complete and with distinct keys, taking distinct occurrences,
-none read by another, laid out apart with fresh made identities, form a bag admitted as `every`. -/
+/-- **`every` has a step**: the planned matches at every site, complete and with distinct keys, taking distinct
+occurrences, none read by another, laid out apart with fresh made identities, form a bag admitted as
+`every`. -/
 theorem every_of_matches [Infinite O] (reads : Reads s rows) (fragment : ∀ r ∈ rules, RangeRestrictedTested r)
     (ps : List (Planned O rules)) (matched : ∀ p ∈ ps, Matches s rows p.rule p.θ p.taken p.read)
-    (complete : ∀ r ∈ rules, ∀ θ taken read, Matches s rows r θ taken read → (r, taken, read) ∈ ps.map Planned.key)
+    (complete : ∀ (i : (Program.ofList rules).Site) θ taken read,
+      Matches s rows ((Program.ofList rules).rule i) θ taken read → (i, taken, read) ∈ ps.map Planned.key)
     (distinct : (ps.map Planned.key).Nodup) (takenApart : (ps.flatMap Planned.taken).Nodup)
     (readApart : ∀ p ∈ ps, ∀ p' ∈ ps, ∀ o ∈ p.read, o ∉ p'.taken) :
-    ∃ f : Bag O E {r | r ∈ rules} s.frame, f.AdmitsEvery X s {r | r ∈ rules} := by
+    ∃ f : Bag O E (Program.ofList rules) s.frame, f.AdmitsEvery X s {r | r ∈ rules} := by
   let M := ruleBound rules
   let N := stateBound s
-  let f : Bag O E {r | r ∈ rules} s.frame := ⟨PUnit.unit, layout M ps N s.present⟩
+  let f : Bag O E (Program.ofList rules) s.frame := ⟨PUnit.unit, layout M ps N s.present⟩
   have bound : ∀ p : Planned O rules, ∀ t ∈ p.rule.terms, ∀ x ∈ Term.freeVars (σ := rowSig) t, x < M :=
     fun p t inTerms x vars => lt_ruleBound p.member inTerms vars
   obtain ⟨madeNodup, madeFresh⟩ := layout_made M ps N s.present
@@ -457,10 +478,10 @@ theorem every_of_matches [Infinite O] (reads : Reads s rows) (fragment : ∀ r �
   have admittedM : ∀ m ∈ f.members, m.firing.Admits X s := by
     intro m inside
     obtain ⟨p, inP, k, made, below, nodup, length, fresh, rfl⟩ := each m inside
-    exact (admitted_of_matches reads p.member (fragment p.rule p.member) (matched p inP) below nodup length
+    exact (admitted_of_matches reads p.occurrence (fragment p.rule p.member) (matched p inP) below nodup length
       fresh).1
   refine ⟨f, ⟨⟨⟨fun b g => ?_, ?_, madeNodup, fun m inside => ?_⟩, ?_, ?_, fun m inside => (admittedM m inside).2.2.2⟩,
-    fun m _ => m.member, ?_, fun g inQ admitted => ?_⟩⟩
+    fun m _ => Program.mem_ofList.mp m.member, ?_, fun g inQ admitted => ?_⟩⟩
   · -- joint freshness
     refine Realized.mono X _ (fun u agrees t mentioned => ?_) (layout_realized bound ps N s.present
       (fun v => v < N) g fun v below => below)
@@ -498,7 +519,7 @@ theorem every_of_matches [Infinite O] (reads : Reads s rows) (fragment : ∀ r �
   · -- the joint information is solvable
     obtain ⟨σ₀, solved₀⟩ := reads.solvable
     classical
-    let choice : (m : Member O E {r | r ∈ rules} f.ext) → Subst rowSig :=
+    let choice : (m : Member O E (Program.ofList rules) f.ext) → Subst rowSig :=
       fun m => lift (memberθ s rows m)
     obtain ⟨u, agrees, realized⟩ := Realized.pick X choice f.members
       (layout_realized bound ps N s.present (fun v => v < N) σ₀ fun v below => below)
@@ -547,7 +568,7 @@ theorem every_of_matches [Infinite O] (reads : Reads s rows) (fragment : ∀ r �
   · obtain ⟨θ, matched', -⟩ := matches_of_admitted reads fragment g admitted
     show firingKey g ∈ (layout M ps N s.present).map Member.key
     rw [layout_keys]
-    exact complete g.rule g.member θ _ _ matched'
+    exact complete g.site θ _ _ (by rw [g.rule_site]; exact matched')
 
 end Every
 

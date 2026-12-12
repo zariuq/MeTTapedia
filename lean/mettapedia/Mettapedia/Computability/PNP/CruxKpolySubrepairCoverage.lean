@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageCore
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageActualLocal
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageBitFallback
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageRecovery
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageFiniteImage
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageObservedSupport
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageCore
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageActualLocal
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageBitFallback
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageRecovery
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageFiniteImage
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverageObservedSupport
 
 /-!
 # PNP `Kpoly` subrepair coverage ledger
@@ -13,6 +15,8 @@ taxonomy.  The coverage list is assembled from semantic chunks so later audits
 can discuss exact-visible, actual-local, bit-fallback, recovery, finite-image,
 and observed-support coverage separately without changing this public import.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

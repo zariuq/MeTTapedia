@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathModelRestriction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedNativePaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathSnapshotControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathModelRestriction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedNativePaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferencePathControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathSnapshotControls
 
 /-!
 # Actual final answers restrict to nonempty prefixes, without temporal reflection
@@ -11,6 +13,9 @@ its nonempty caller equation prefix. The negative control keeps the old
 snapshot's rows and physical world fixed: a later tell still forbids blanket
 reflection of asks justified by the actual final equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

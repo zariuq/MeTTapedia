@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Translation.DerivationWeight
-import Mettapedia.Languages.MM0.Kernel.ProofSharing
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.Languages.MM0.Translation.DerivationWeight
+public import Mettapedia.Languages.MM0.Kernel.ProofSharing
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # MM0 with saved proofs and the first-order calculi with lemmas
@@ -24,6 +26,9 @@ has to survive translation.
   sizes add up lemma by lemma. `lemmaSimulation` records a linear certificate
   bound and a linear declared cost account; its operational realization is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+import all Init.Data.Repr
 
 /-!
 # PeTTa typecheck-v2 determinism and effect system as a rooted GSLT (stage 1)
@@ -36,6 +39,9 @@ Stage-1 scope notes (deliberate, tracked deltas — not oversights):
   negative — rejection is non-derivability of coverage on a closed domain.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDeterminism
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -47,9 +53,9 @@ open Mettapedia.GSLT.LanguageDef
 /-- Single carrier sort: modes, verdicts, equation heads, and bodies live in
 one abstract term algebra, exactly as the reference manipulates them as
 untyped Prolog terms. -/
-private def termType : TypeDecl := TypeDecl.plain "DtTerm"
+def termType : TypeDecl := TypeDecl.plain "DtTerm"
 
-private def termConstructor (head : String) (arity : Nat) : GrammarRule :=
+def termConstructor (head : String) (arity : Nat) : GrammarRule :=
   { label := head
     category := "DtTerm"
     params := (List.range arity).map fun index =>
@@ -59,102 +65,102 @@ private def termConstructor (head : String) (arity : Nat) : GrammarRule :=
 /-! ## Mode atoms (`flags_arrows.pl:72-92`) -/
 
 /-- Uncommitted arrow `->`. -/
-private def mPlain : Pattern := .apply "MPlain" []
-private def mDet : Pattern := .apply "MDet" []
-private def mSemidet : Pattern := .apply "MSemidet" []
-private def mNondet : Pattern := .apply "MNondet" []
+def mPlain : Pattern := .apply "MPlain" []
+def mDet : Pattern := .apply "MDet" []
+def mSemidet : Pattern := .apply "MSemidet" []
+def mNondet : Pattern := .apply "MNondet" []
 /-- No declaration and no builtin row: never assumed det
 (`det_proofs.pl:23-45`). -/
-private def mUnspecified : Pattern := .apply "MUnspecified" []
+def mUnspecified : Pattern := .apply "MUnspecified" []
 /-- The effect variable of `-[$e]->` (`flags_arrows.pl:85-92`). -/
-private def mEffectVar : Pattern := .apply "MEffectVar" []
+def mEffectVar : Pattern := .apply "MEffectVar" []
 
 /-! ## Analysis verdicts (`det_analysis.pl:294-321`) -/
 
-private def verOk : Pattern := .apply "VerOk" []
-private def verMayFail : Pattern := .apply "VerMayFail" []
-private def verNondet : Pattern := .apply "VerNondet" []
-private def verUnknown : Pattern := .apply "VerUnknown" []
+def verOk : Pattern := .apply "VerOk" []
+def verMayFail : Pattern := .apply "VerMayFail" []
+def verNondet : Pattern := .apply "VerNondet" []
+def verUnknown : Pattern := .apply "VerUnknown" []
 
 /-! ## Equation-head skeletons (overlap and exhaustiveness carriers) -/
 
 /-- A variable argument position. -/
-private def hVarHead : Pattern := .apply "HVarHead" []
+def hVarHead : Pattern := .apply "HVarHead" []
 /-- The two Bool pattern keys (closed key domain,
 `det_analysis.pl:660-676`). -/
-private def hTrue : Pattern := .apply "HTrue" []
-private def hFalse : Pattern := .apply "HFalse" []
-private def hPair (a b : Pattern) : Pattern := .apply "HPair" [a, b]
+def hTrue : Pattern := .apply "HTrue" []
+def hFalse : Pattern := .apply "HFalse" []
+def hPair (a b : Pattern) : Pattern := .apply "HPair" [a, b]
 
 /-! ## Body skeletons (`det_proofs.pl:1031-1162`).  One witness constructor
 per walker class; the doc-comment on each rule lists the family. -/
 
-private def bCollapse : Pattern := .apply "BCollapse" []
-private def bSuperpose : Pattern := .apply "BSuperpose" []
-private def bEval : Pattern := .apply "BEval" []
-private def bOnce (b : Pattern) : Pattern := .apply "BOnce" [b]
-private def bSeq (a b : Pattern) : Pattern := .apply "BSeq" [a, b]
-private def bCall (m : Pattern) : Pattern := .apply "BCall" [m]
+def bCollapse : Pattern := .apply "BCollapse" []
+def bSuperpose : Pattern := .apply "BSuperpose" []
+def bEval : Pattern := .apply "BEval" []
+def bOnce (b : Pattern) : Pattern := .apply "BOnce" [b]
+def bSeq (a b : Pattern) : Pattern := .apply "BSeq" [a, b]
+def bCall (m : Pattern) : Pattern := .apply "BCall" [m]
 
 /-! ## Lists -/
 
-private def dNil : Pattern := .apply "DNil" []
-private def dCons (head tail : Pattern) : Pattern := .apply "DCons" [head, tail]
+def dNil : Pattern := .apply "DNil" []
+def dCons (head tail : Pattern) : Pattern := .apply "DCons" [head, tail]
 
 /-! ## Judgment applications -/
 
-private def modeLe (a b : Pattern) : Pattern := .apply "ModeLe" [a, b]
-private def committed (m : Pattern) : Pattern := .apply "Committed" [m]
-private def effectJoin (a b c : Pattern) : Pattern :=
+def modeLe (a b : Pattern) : Pattern := .apply "ModeLe" [a, b]
+def committed (m : Pattern) : Pattern := .apply "Committed" [m]
+def effectJoin (a b c : Pattern) : Pattern :=
   .apply "EffectJoin" [a, b, c]
-private def modeInstance (a b : Pattern) : Pattern :=
+def modeInstance (a b : Pattern) : Pattern :=
   .apply "ModeInstance" [a, b]
-private def overloadAgg (a b c : Pattern) : Pattern :=
+def overloadAgg (a b c : Pattern) : Pattern :=
   .apply "OverloadAgg" [a, b, c]
-private def conflictingDecls (a b : Pattern) : Pattern :=
+def conflictingDecls (a b : Pattern) : Pattern :=
   .apply "ConflictingDecls" [a, b]
-private def verdictLe (a b : Pattern) : Pattern := .apply "VerdictLe" [a, b]
-private def verdictJoin (a b c : Pattern) : Pattern :=
+def verdictLe (a b : Pattern) : Pattern := .apply "VerdictLe" [a, b]
+def verdictJoin (a b c : Pattern) : Pattern :=
   .apply "VerdictJoin" [a, b, c]
-private def modeVerdict (m v : Pattern) : Pattern :=
+def modeVerdict (m v : Pattern) : Pattern :=
   .apply "ModeVerdict" [m, v]
-private def bodyVerdict (b v : Pattern) : Pattern :=
+def bodyVerdict (b v : Pattern) : Pattern :=
   .apply "BodyVerdict" [b, v]
-private def equationSetMode (v m : Pattern) : Pattern :=
+def equationSetMode (v m : Pattern) : Pattern :=
   .apply "EquationSetMode" [v, m]
-private def arrowAdmits (d v : Pattern) : Pattern :=
+def arrowAdmits (d v : Pattern) : Pattern :=
   .apply "ArrowAdmits" [d, v]
-private def overlapHeads (a b : Pattern) : Pattern :=
+def overlapHeads (a b : Pattern) : Pattern :=
   .apply "OverlapHeads" [a, b]
-private def covers (hs k : Pattern) : Pattern := .apply "Covers" [hs, k]
-private def exhaustiveBool (hs : Pattern) : Pattern :=
+def covers (hs k : Pattern) : Pattern := .apply "Covers" [hs, k]
+def exhaustiveBool (hs : Pattern) : Pattern :=
   .apply "ExhaustiveBool" [hs]
 
-private def ruleId (value : String) : RuleId := ⟨value⟩
+def ruleId (value : String) : RuleId := ⟨value⟩
 
 /-! ## Commitment order on modes.  `det < semidet < nondet` is the
 weakening direction: a body certified at mode `m` satisfies any declared
 arrow at or above `m`. -/
 
-private def modeLeRefl : RuleSchema :=
+def modeLeRefl : RuleSchema :=
   { id := ruleId "mode-le-refl"
     metavariables := [("m", 0)]
     premises := []
     conclusion := modeLe (.fvar "m") (.fvar "m") }
 
-private def modeLeDetSemidet : RuleSchema :=
+def modeLeDetSemidet : RuleSchema :=
   { id := ruleId "mode-le-det-semidet"
     metavariables := []
     premises := []
     conclusion := modeLe mDet mSemidet }
 
-private def modeLeSemidetNondet : RuleSchema :=
+def modeLeSemidetNondet : RuleSchema :=
   { id := ruleId "mode-le-semidet-nondet"
     metavariables := []
     premises := []
     conclusion := modeLe mSemidet mNondet }
 
-private def modeLeDetNondet : RuleSchema :=
+def modeLeDetNondet : RuleSchema :=
   { id := ruleId "mode-le-det-nondet"
     metavariables := []
     premises := []
@@ -163,13 +169,13 @@ private def modeLeDetNondet : RuleSchema :=
 /-! ## Commitment (`flags_arrows.pl:115-116`): det and semidet keep the
 clause-entry cut; semidet merely adds the right to fail. -/
 
-private def committedDet : RuleSchema :=
+def committedDet : RuleSchema :=
   { id := ruleId "committed-det"
     metavariables := []
     premises := []
     conclusion := committed mDet }
 
-private def committedSemidet : RuleSchema :=
+def committedSemidet : RuleSchema :=
   { id := ruleId "committed-semidet"
     metavariables := []
     premises := []
@@ -179,25 +185,25 @@ private def committedSemidet : RuleSchema :=
 `unspecified` absorbs; otherwise the join moves toward the weaker
 commitment. -/
 
-private def effectJoinUnspecLeft : RuleSchema :=
+def effectJoinUnspecLeft : RuleSchema :=
   { id := ruleId "effect-join-unspec-left"
     metavariables := [("m", 0)]
     premises := []
     conclusion := effectJoin mUnspecified (.fvar "m") mUnspecified }
 
-private def effectJoinUnspecRight : RuleSchema :=
+def effectJoinUnspecRight : RuleSchema :=
   { id := ruleId "effect-join-unspec-right"
     metavariables := [("m", 0)]
     premises := []
     conclusion := effectJoin (.fvar "m") mUnspecified mUnspecified }
 
-private def effectJoinLeft : RuleSchema :=
+def effectJoinLeft : RuleSchema :=
   { id := ruleId "effect-join-left"
     metavariables := [("a", 0), ("b", 0)]
     premises := [modeLe (.fvar "a") (.fvar "b")]
     conclusion := effectJoin (.fvar "a") (.fvar "b") (.fvar "b") }
 
-private def effectJoinRight : RuleSchema :=
+def effectJoinRight : RuleSchema :=
   { id := ruleId "effect-join-right"
     metavariables := [("a", 0), ("b", 0)]
     premises := [modeLe (.fvar "b") (.fvar "a")]
@@ -206,13 +212,13 @@ private def effectJoinRight : RuleSchema :=
 /-! ## Effect-polymorphic instantiation (`det_proofs.pl:23-45`, priority
 step 2): an effect variable instantiates to any concrete mode. -/
 
-private def modeInstanceVar : RuleSchema :=
+def modeInstanceVar : RuleSchema :=
   { id := ruleId "mode-instance-var"
     metavariables := [("m", 0)]
     premises := []
     conclusion := modeInstance mEffectVar (.fvar "m") }
 
-private def modeInstanceRefl : RuleSchema :=
+def modeInstanceRefl : RuleSchema :=
   { id := ruleId "mode-instance-refl"
     metavariables := [("m", 0)]
     premises := []
@@ -224,19 +230,19 @@ overload set aggregate to the weakest committed member;
 aggregates — it is the hard error `conflicting_determinism_declarations`
 (the `ConflictingDecls` judgment below). -/
 
-private def overloadAggRefl : RuleSchema :=
+def overloadAggRefl : RuleSchema :=
   { id := ruleId "overload-agg-refl"
     metavariables := [("m", 0)]
     premises := []
     conclusion := overloadAgg (.fvar "m") (.fvar "m") (.fvar "m") }
 
-private def overloadAggDetSemidet : RuleSchema :=
+def overloadAggDetSemidet : RuleSchema :=
   { id := ruleId "overload-agg-det-semidet"
     metavariables := []
     premises := []
     conclusion := overloadAgg mDet mSemidet mSemidet }
 
-private def overloadAggSemidetDet : RuleSchema :=
+def overloadAggSemidetDet : RuleSchema :=
   { id := ruleId "overload-agg-semidet-det"
     metavariables := []
     premises := []
@@ -244,13 +250,13 @@ private def overloadAggSemidetDet : RuleSchema :=
 
 /-- `conflicting_determinism_declarations` (`det_validate.pl:22`,
 error side). -/
-private def conflictCommittedNondetRight : RuleSchema :=
+def conflictCommittedNondetRight : RuleSchema :=
   { id := ruleId "conflict-committed-nondet-right"
     metavariables := [("m", 0)]
     premises := [committed (.fvar "m")]
     conclusion := conflictingDecls (.fvar "m") mNondet }
 
-private def conflictCommittedNondetLeft : RuleSchema :=
+def conflictCommittedNondetLeft : RuleSchema :=
   { id := ruleId "conflict-committed-nondet-left"
     metavariables := [("m", 0)]
     premises := [committed (.fvar "m")]
@@ -261,49 +267,49 @@ private def conflictCommittedNondetLeft : RuleSchema :=
 final and mutually incomparable (the analysis short-circuits at rank 2,
 so their join is never demanded). -/
 
-private def verdictLeRefl : RuleSchema :=
+def verdictLeRefl : RuleSchema :=
   { id := ruleId "verdict-le-refl"
     metavariables := [("v", 0)]
     premises := []
     conclusion := verdictLe (.fvar "v") (.fvar "v") }
 
-private def verdictLeOkMayFail : RuleSchema :=
+def verdictLeOkMayFail : RuleSchema :=
   { id := ruleId "verdict-le-ok-may-fail"
     metavariables := []
     premises := []
     conclusion := verdictLe verOk verMayFail }
 
-private def verdictLeMayFailNondet : RuleSchema :=
+def verdictLeMayFailNondet : RuleSchema :=
   { id := ruleId "verdict-le-may-fail-nondet"
     metavariables := []
     premises := []
     conclusion := verdictLe verMayFail verNondet }
 
-private def verdictLeOkNondet : RuleSchema :=
+def verdictLeOkNondet : RuleSchema :=
   { id := ruleId "verdict-le-ok-nondet"
     metavariables := []
     premises := []
     conclusion := verdictLe verOk verNondet }
 
-private def verdictLeMayFailUnknown : RuleSchema :=
+def verdictLeMayFailUnknown : RuleSchema :=
   { id := ruleId "verdict-le-may-fail-unknown"
     metavariables := []
     premises := []
     conclusion := verdictLe verMayFail verUnknown }
 
-private def verdictLeOkUnknown : RuleSchema :=
+def verdictLeOkUnknown : RuleSchema :=
   { id := ruleId "verdict-le-ok-unknown"
     metavariables := []
     premises := []
     conclusion := verdictLe verOk verUnknown }
 
-private def verdictJoinLeft : RuleSchema :=
+def verdictJoinLeft : RuleSchema :=
   { id := ruleId "verdict-join-left"
     metavariables := [("a", 0), ("b", 0)]
     premises := [verdictLe (.fvar "a") (.fvar "b")]
     conclusion := verdictJoin (.fvar "a") (.fvar "b") (.fvar "b") }
 
-private def verdictJoinRight : RuleSchema :=
+def verdictJoinRight : RuleSchema :=
   { id := ruleId "verdict-join-right"
     metavariables := [("a", 0), ("b", 0)]
     premises := [verdictLe (.fvar "b") (.fvar "a")]
@@ -313,25 +319,25 @@ private def verdictJoinRight : RuleSchema :=
 arrow contributes `unknown` — unlisted callees are `unspecified` and never
 assumed det. -/
 
-private def modeVerdictDet : RuleSchema :=
+def modeVerdictDet : RuleSchema :=
   { id := ruleId "mode-verdict-det"
     metavariables := []
     premises := []
     conclusion := modeVerdict mDet verOk }
 
-private def modeVerdictSemidet : RuleSchema :=
+def modeVerdictSemidet : RuleSchema :=
   { id := ruleId "mode-verdict-semidet"
     metavariables := []
     premises := []
     conclusion := modeVerdict mSemidet verMayFail }
 
-private def modeVerdictNondet : RuleSchema :=
+def modeVerdictNondet : RuleSchema :=
   { id := ruleId "mode-verdict-nondet"
     metavariables := []
     premises := []
     conclusion := modeVerdict mNondet verNondet }
 
-private def modeVerdictPlain : RuleSchema :=
+def modeVerdictPlain : RuleSchema :=
   { id := ruleId "mode-verdict-plain"
     metavariables := []
     premises := []
@@ -340,21 +346,21 @@ private def modeVerdictPlain : RuleSchema :=
 /-! ## Body walker (`det_proofs.pl:1031-1162`) -/
 
 /-- `collapse`/`quote`/`forall`/`foldall` class: always `ok`. -/
-private def bodyCollapse : RuleSchema :=
+def bodyCollapse : RuleSchema :=
   { id := ruleId "body-collapse"
     metavariables := []
     premises := []
     conclusion := bodyVerdict bCollapse verOk }
 
 /-- `superpose`/`match`/`hyperpose` class: `nondeterministic`. -/
-private def bodySuperpose : RuleSchema :=
+def bodySuperpose : RuleSchema :=
   { id := ruleId "body-superpose"
     metavariables := []
     premises := []
     conclusion := bodyVerdict bSuperpose verNondet }
 
 /-- `eval`/`reduce` class: `unknown`. -/
-private def bodyEval : RuleSchema :=
+def bodyEval : RuleSchema :=
   { id := ruleId "body-eval"
     metavariables := []
     premises := []
@@ -363,25 +369,25 @@ private def bodyEval : RuleSchema :=
 /-- `once` caps at `may_fail` (`det_proofs.pl:1094-1100`): an `ok` body
 stays `ok`; every worse verdict caps to `may_fail` (one solution at most,
 possibly none). -/
-private def bodyOnceOk : RuleSchema :=
+def bodyOnceOk : RuleSchema :=
   { id := ruleId "body-once-ok"
     metavariables := [("b", 0)]
     premises := [bodyVerdict (.fvar "b") verOk]
     conclusion := bodyVerdict (bOnce (.fvar "b")) verOk }
 
-private def bodyOnceMayFail : RuleSchema :=
+def bodyOnceMayFail : RuleSchema :=
   { id := ruleId "body-once-may-fail"
     metavariables := [("b", 0)]
     premises := [bodyVerdict (.fvar "b") verMayFail]
     conclusion := bodyVerdict (bOnce (.fvar "b")) verMayFail }
 
-private def bodyOnceNondet : RuleSchema :=
+def bodyOnceNondet : RuleSchema :=
   { id := ruleId "body-once-nondet"
     metavariables := [("b", 0)]
     premises := [bodyVerdict (.fvar "b") verNondet]
     conclusion := bodyVerdict (bOnce (.fvar "b")) verMayFail }
 
-private def bodyOnceUnknown : RuleSchema :=
+def bodyOnceUnknown : RuleSchema :=
   { id := ruleId "body-once-unknown"
     metavariables := [("b", 0)]
     premises := [bodyVerdict (.fvar "b") verUnknown]
@@ -389,7 +395,7 @@ private def bodyOnceUnknown : RuleSchema :=
 
 /-- Sequential composition takes the worst constituent verdict
 (`det_proofs.pl:1031-1046`). -/
-private def bodySeq : RuleSchema :=
+def bodySeq : RuleSchema :=
   { id := ruleId "body-seq"
     metavariables := [("a", 0), ("b", 0), ("va", 0), ("vb", 0), ("v", 0)]
     premises :=
@@ -399,7 +405,7 @@ private def bodySeq : RuleSchema :=
     conclusion := bodyVerdict (bSeq (.fvar "a") (.fvar "b")) (.fvar "v") }
 
 /-- A call contributes its callee's mode verdict (`det_proofs.pl:23-45`). -/
-private def bodyCall : RuleSchema :=
+def bodyCall : RuleSchema :=
   { id := ruleId "body-call"
     metavariables := [("m", 0), ("v", 0)]
     premises := [modeVerdict (.fvar "m") (.fvar "v")]
@@ -410,19 +416,19 @@ verdict; `may_fail` certifies semidet; `ok` certifies det.  `unknown`
 certifies nothing — no rule, matching the reference's refusal to assume
 det for what it cannot analyze. -/
 
-private def equationSetOkDet : RuleSchema :=
+def equationSetOkDet : RuleSchema :=
   { id := ruleId "equation-set-ok-det"
     metavariables := []
     premises := []
     conclusion := equationSetMode verOk mDet }
 
-private def equationSetMayFailSemidet : RuleSchema :=
+def equationSetMayFailSemidet : RuleSchema :=
   { id := ruleId "equation-set-may-fail-semidet"
     metavariables := []
     premises := []
     conclusion := equationSetMode verMayFail mSemidet }
 
-private def equationSetNondet : RuleSchema :=
+def equationSetNondet : RuleSchema :=
   { id := ruleId "equation-set-nondet"
     metavariables := []
     premises := []
@@ -432,7 +438,7 @@ private def equationSetNondet : RuleSchema :=
 iff the certified mode is at or below the declaration in the commitment
 order (`det_validate.pl:220-260`: bodies worse than the arrow allows are
 rejected). -/
-private def arrowAdmitsRule : RuleSchema :=
+def arrowAdmitsRule : RuleSchema :=
   { id := ruleId "arrow-admits"
     metavariables := [("d", 0), ("v", 0), ("m", 0)]
     premises :=
@@ -445,25 +451,25 @@ unifiable-on-copies — a syntactic-unifiability test, not a normal-form
 disjointness approximation.  Violation under commitment is
 `overlapping_deterministic_clauses`. -/
 
-private def overlapVarLeft : RuleSchema :=
+def overlapVarLeft : RuleSchema :=
   { id := ruleId "overlap-var-left"
     metavariables := [("h", 0)]
     premises := []
     conclusion := overlapHeads hVarHead (.fvar "h") }
 
-private def overlapVarRight : RuleSchema :=
+def overlapVarRight : RuleSchema :=
   { id := ruleId "overlap-var-right"
     metavariables := [("h", 0)]
     premises := []
     conclusion := overlapHeads (.fvar "h") hVarHead }
 
-private def overlapEqual : RuleSchema :=
+def overlapEqual : RuleSchema :=
   { id := ruleId "overlap-equal"
     metavariables := [("h", 0)]
     premises := []
     conclusion := overlapHeads (.fvar "h") (.fvar "h") }
 
-private def overlapPair : RuleSchema :=
+def overlapPair : RuleSchema :=
   { id := ruleId "overlap-pair"
     metavariables := [("a", 0), ("b", 0), ("c", 0), ("d", 0)]
     premises :=
@@ -478,25 +484,25 @@ at the Bool key domain.  Derivability = covered; the asymmetric error
 (`det_nonexhaustive`) is exactly failure to derive coverage of some key of
 a closed domain. -/
 
-private def coversHereVar : RuleSchema :=
+def coversHereVar : RuleSchema :=
   { id := ruleId "covers-here-var"
     metavariables := [("hs", 0), ("k", 0)]
     premises := []
     conclusion := covers (dCons hVarHead (.fvar "hs")) (.fvar "k") }
 
-private def coversHereMatch : RuleSchema :=
+def coversHereMatch : RuleSchema :=
   { id := ruleId "covers-here-match"
     metavariables := [("k", 0), ("hs", 0)]
     premises := []
     conclusion := covers (dCons (.fvar "k") (.fvar "hs")) (.fvar "k") }
 
-private def coversThere : RuleSchema :=
+def coversThere : RuleSchema :=
   { id := ruleId "covers-there"
     metavariables := [("h", 0), ("hs", 0), ("k", 0)]
     premises := [covers (.fvar "hs") (.fvar "k")]
     conclusion := covers (dCons (.fvar "h") (.fvar "hs")) (.fvar "k") }
 
-private def exhaustiveBoolRule : RuleSchema :=
+def exhaustiveBoolRule : RuleSchema :=
   { id := ruleId "exhaustive-bool"
     metavariables := [("hs", 0)]
     premises := [covers (.fvar "hs") hTrue, covers (.fvar "hs") hFalse]
@@ -504,7 +510,7 @@ private def exhaustiveBoolRule : RuleSchema :=
 
 /-! ## The complete authored definition -/
 
-private abbrev definition : CalculusLanguageDef :=
+abbrev definition : CalculusLanguageDef :=
   { name := "petta-typecheck-v2-determinism"
     types := [termType]
     terms :=
@@ -570,8 +576,8 @@ private abbrev definition : CalculusLanguageDef :=
         coversHereVar, coversHereMatch, coversThere,
         exhaustiveBoolRule ] }
 
-private def language : LanguageDef := definition.toLanguageDef
-private def calculus : ProofCalculus := definition.toCalculus
+def language : LanguageDef := definition.toLanguageDef
+def calculus : ProofCalculus := definition.toCalculus
 /-! ## Receipts -/
 
 theorem language_validate : language.validate = [] := by
@@ -640,7 +646,7 @@ theorem calculus_rule_count : calculus.rules.length = 50 := by decide
 
 /-! ## Positive acceptance theorems -/
 
-private def detNondetLeProof : RawProof :=
+def detNondetLeProof : RawProof :=
   .node { ruleId := ruleId "mode-le-det-nondet", arguments := [] } []
 
 /-- The commitment order: det certifies under a nondet arrow. -/
@@ -674,10 +680,10 @@ theorem mode_le_det_nondet :
     hFalse, hPair, bCollapse, bSuperpose, bEval, bOnce, bSeq, bCall,
     dCons, ruleId]
 
-private def detSemidetLeProof : RawProof :=
+def detSemidetLeProof : RawProof :=
   .node { ruleId := ruleId "mode-le-det-semidet", arguments := [] } []
 
-private def joinDetSemidetProof : RawProof :=
+def joinDetSemidetProof : RawProof :=
   .node
     { ruleId := ruleId "effect-join-left", arguments := [mDet, mSemidet] }
     [detSemidetLeProof]
@@ -716,7 +722,7 @@ theorem effect_join_det_semidet :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def joinUnspecProof : RawProof :=
+def joinUnspecProof : RawProof :=
   .node
     { ruleId := ruleId "effect-join-unspec-left", arguments := [mDet] } []
 
@@ -753,7 +759,7 @@ theorem effect_join_unspecified_absorbs :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def effectVarProof : RawProof :=
+def effectVarProof : RawProof :=
   .node { ruleId := ruleId "mode-instance-var", arguments := [mDet] } []
 
 /-- Effect polymorphism: `-[$e]->` instantiates to a concrete mode
@@ -790,7 +796,7 @@ theorem effect_var_instantiates_to_det :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def overloadWeakenProof : RawProof :=
+def overloadWeakenProof : RawProof :=
   .node
     { ruleId := ruleId "overload-agg-det-semidet", arguments := [] } []
 
@@ -826,10 +832,10 @@ theorem overload_det_semidet_weakens :
     hFalse, hPair, bCollapse, bSuperpose, bEval, bOnce, bSeq, bCall,
     dCons, ruleId]
 
-private def committedDetProof : RawProof :=
+def committedDetProof : RawProof :=
   .node { ruleId := ruleId "committed-det", arguments := [] } []
 
-private def conflictProof : RawProof :=
+def conflictProof : RawProof :=
   .node
     { ruleId := ruleId "conflict-committed-nondet-right"
       arguments := [mDet] }
@@ -869,22 +875,22 @@ theorem conflicting_declarations_det_nondet :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def collapseOkProof : RawProof :=
+def collapseOkProof : RawProof :=
   .node { ruleId := ruleId "body-collapse", arguments := [] } []
 
-private def superposeNondetProof : RawProof :=
+def superposeNondetProof : RawProof :=
   .node { ruleId := ruleId "body-superpose", arguments := [] } []
 
-private def okNondetLeProof : RawProof :=
+def okNondetLeProof : RawProof :=
   .node { ruleId := ruleId "verdict-le-ok-nondet", arguments := [] } []
 
-private def okNondetJoinProof : RawProof :=
+def okNondetJoinProof : RawProof :=
   .node
     { ruleId := ruleId "verdict-join-left"
       arguments := [verOk, verNondet] }
     [okNondetLeProof]
 
-private def seqBodyProof : RawProof :=
+def seqBodyProof : RawProof :=
   .node
     { ruleId := ruleId "body-seq"
       arguments := [bCollapse, bSuperpose, verOk, verNondet, verNondet] }
@@ -925,7 +931,7 @@ theorem body_composition_superpose_nondet :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def onceCapProof : RawProof :=
+def onceCapProof : RawProof :=
   .node
     { ruleId := ruleId "body-once-nondet", arguments := [bSuperpose] }
     [superposeNondetProof]
@@ -964,13 +970,13 @@ theorem once_caps_nondet_to_may_fail :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def equationSetDetProof : RawProof :=
+def equationSetDetProof : RawProof :=
   .node { ruleId := ruleId "equation-set-ok-det", arguments := [] } []
 
-private def detReflLeProof : RawProof :=
+def detReflLeProof : RawProof :=
   .node { ruleId := ruleId "mode-le-refl", arguments := [mDet] } []
 
-private def detAdmitsProof : RawProof :=
+def detAdmitsProof : RawProof :=
   .node
     { ruleId := ruleId "arrow-admits"
       arguments := [mDet, verOk, mDet] }
@@ -1010,13 +1016,13 @@ theorem det_body_admits_det_arrow :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def equationSetNondetProof : RawProof :=
+def equationSetNondetProof : RawProof :=
   .node { ruleId := ruleId "equation-set-nondet", arguments := [] } []
 
-private def nondetReflLeProof : RawProof :=
+def nondetReflLeProof : RawProof :=
   .node { ruleId := ruleId "mode-le-refl", arguments := [mNondet] } []
 
-private def nondetAdmitsProof : RawProof :=
+def nondetAdmitsProof : RawProof :=
   .node
     { ruleId := ruleId "arrow-admits"
       arguments := [mNondet, verNondet, mNondet] }
@@ -1057,7 +1063,7 @@ theorem nondet_arrow_admits_nondet_body :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def varOverlapProof : RawProof :=
+def varOverlapProof : RawProof :=
   .node { ruleId := ruleId "overlap-var-left", arguments := [hTrue] } []
 
 /-- A variable argument position overlaps everything:
@@ -1094,25 +1100,25 @@ theorem variable_head_overlaps :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def boolHeads : Pattern := dCons hTrue (dCons hFalse dNil)
+def boolHeads : Pattern := dCons hTrue (dCons hFalse dNil)
 
-private def coversTrueProof : RawProof :=
+def coversTrueProof : RawProof :=
   .node
     { ruleId := ruleId "covers-here-match"
       arguments := [hTrue, dCons hFalse dNil] } []
 
-private def coversFalseInnerProof : RawProof :=
+def coversFalseInnerProof : RawProof :=
   .node
     { ruleId := ruleId "covers-here-match"
       arguments := [hFalse, dNil] } []
 
-private def coversFalseProof : RawProof :=
+def coversFalseProof : RawProof :=
   .node
     { ruleId := ruleId "covers-there"
       arguments := [hTrue, dCons hFalse dNil, hFalse] }
     [coversFalseInnerProof]
 
-private def exhaustiveProof : RawProof :=
+def exhaustiveProof : RawProof :=
   .node
     { ruleId := ruleId "exhaustive-bool", arguments := [boolHeads] }
     [coversTrueProof, coversFalseProof]
@@ -1156,7 +1162,7 @@ theorem exhaustive_bool_with_both_keys :
 Exhaustive impossibility (quantifying over all proofs) is the stage-2
 soundness layer's obligation and is deliberately not claimed here. -/
 
-private def nondetIntoDetCandidate : RawProof :=
+def nondetIntoDetCandidate : RawProof :=
   .node
     { ruleId := ruleId "arrow-admits"
       arguments := [mDet, verNondet, mNondet] }
@@ -1203,7 +1209,7 @@ theorem det_arrow_rejects_nondet_body :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def overloadConflictCandidate : RawProof :=
+def overloadConflictCandidate : RawProof :=
   .node
     { ruleId := ruleId "overload-agg-refl", arguments := [mNondet] } []
 
@@ -1243,7 +1249,7 @@ theorem overload_refl_rejects_det_nondet :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def overlapReflCandidate : RawProof :=
+def overlapReflCandidate : RawProof :=
   .node { ruleId := ruleId "overlap-equal", arguments := [hTrue] } []
 
 /-- The equality candidate for overlapping two distinct literal keys is
@@ -1281,7 +1287,7 @@ theorem distinct_literal_heads_equal_candidate_rejects :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def overlapVarCandidate : RawProof :=
+def overlapVarCandidate : RawProof :=
   .node { ruleId := ruleId "overlap-var-left", arguments := [hFalse] } []
 
 /-- The variable-overlap rule requires a literal `HVarHead` position;
@@ -1318,7 +1324,7 @@ theorem distinct_literal_heads_var_candidate_rejects :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def missingKeyCandidate : RawProof :=
+def missingKeyCandidate : RawProof :=
   .node
     { ruleId := ruleId "covers-here-match"
       arguments := [hFalse, dNil] } []
@@ -1360,7 +1366,7 @@ theorem missing_false_key_match_candidate_rejects :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def onceLaunderCandidate : RawProof :=
+def onceLaunderCandidate : RawProof :=
   .node
     { ruleId := ruleId "body-once-ok", arguments := [bSuperpose] }
     [superposeNondetProof]
@@ -1593,19 +1599,19 @@ tables therefore enumerate the carrier with `cases` — which is exhaustive
 over the inductive rather than over a list literal — and reduce each cell
 with the file's `simp` idiom. -/
 
-private def modePattern : Multiplicity → Pattern
+def modePattern : Multiplicity → Pattern
   | .exactlyOnce => mDet
   | .atMostOnce => mSemidet
   | .unrestricted => mNondet
   | .undeclared => mUnspecified
 
-private def verdictPattern : Multiplicity → Pattern
+def verdictPattern : Multiplicity → Pattern
   | .exactlyOnce => verOk
   | .atMostOnce => verMayFail
   | .unrestricted => verNondet
   | .undeclared => verUnknown
 
-private def modeLeWitness : Multiplicity → Multiplicity → RawProof
+def modeLeWitness : Multiplicity → Multiplicity → RawProof
   | .exactlyOnce, .exactlyOnce =>
       .node { ruleId := ruleId "mode-le-refl", arguments := [mDet] } []
   | .exactlyOnce, .atMostOnce =>
@@ -1678,7 +1684,7 @@ theorem mode_le_witness_table (a b : Multiplicity) :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def modeJoinWitness : Multiplicity → Multiplicity → RawProof
+def modeJoinWitness : Multiplicity → Multiplicity → RawProof
   | .exactlyOnce, .exactlyOnce =>
       .node { ruleId := ruleId "effect-join-left", arguments := [mDet, mDet] }
         [modeLeWitness .exactlyOnce .exactlyOnce]
@@ -1777,7 +1783,7 @@ theorem effect_join_realizes_multiplicity_join (a b : Multiplicity) :
     Pattern.hasCanonicalBinderMetadata,
     Pattern.hasCanonicalBinderMetadataList]
 
-private def verdictLeWitness : Multiplicity → Multiplicity → RawProof
+def verdictLeWitness : Multiplicity → Multiplicity → RawProof
   | .exactlyOnce, .exactlyOnce =>
       .node { ruleId := ruleId "verdict-le-refl", arguments := [verOk] } []
   | .exactlyOnce, .atMostOnce =>
@@ -1858,7 +1864,7 @@ theorem verdict_le_witness_table (a b : Multiplicity) :
 Both cells joining `nondeterministic` with `unknown` are excluded: those
 are the two final rank-2 verdicts, incomparable by design, so the
 presentation's `VerdictJoin` has no rule that reaches their join. -/
-private def verdictJoinRealized : Multiplicity → Multiplicity → Bool
+def verdictJoinRealized : Multiplicity → Multiplicity → Bool
   | .exactlyOnce, .exactlyOnce => true
   | .exactlyOnce, .atMostOnce => true
   | .exactlyOnce, .unrestricted => true
@@ -1876,7 +1882,7 @@ private def verdictJoinRealized : Multiplicity → Multiplicity → Bool
   | .undeclared, .unrestricted => false
   | .undeclared, .undeclared => true
 
-private def verdictJoinWitness : Multiplicity → Multiplicity → RawProof
+def verdictJoinWitness : Multiplicity → Multiplicity → RawProof
   | .exactlyOnce, .exactlyOnce =>
       .node { ruleId := ruleId "verdict-join-left"
               arguments := [verOk, verOk] }
@@ -1990,7 +1996,7 @@ theorem verdict_join_realizes_multiplicity_join_off_the_two_tops
 
 /-! ### Arrow admission and the cut shape -/
 
-private def equationSetWitness : Multiplicity → RawProof
+def equationSetWitness : Multiplicity → RawProof
   | .exactlyOnce =>
       .node { ruleId := ruleId "equation-set-ok-det", arguments := [] } []
   | .atMostOnce =>
@@ -2003,7 +2009,7 @@ private def equationSetWitness : Multiplicity → RawProof
 
 /-- The canonical `ArrowAdmits` witness: certify the equation set at the
 grade its verdict carries, then weaken to the declaration. -/
-private def arrowAdmitsWitness (d v : Multiplicity) : RawProof :=
+def arrowAdmitsWitness (d v : Multiplicity) : RawProof :=
   .node
     { ruleId := ruleId "arrow-admits"
       arguments := [modePattern d, verdictPattern v, modePattern v] }
@@ -2119,19 +2125,19 @@ partial operation on the six mode atoms, total on the four grades above.
 The candidates below are measured rejections of the shape the rules would
 have to take there. -/
 
-private def plainJoinCandidate : RawProof :=
+def plainJoinCandidate : RawProof :=
   .node { ruleId := ruleId "effect-join-left", arguments := [mPlain, mDet] }
     [.node { ruleId := ruleId "mode-le-refl", arguments := [mPlain] } []]
 
-private def effectVarJoinCandidate : RawProof :=
+def effectVarJoinCandidate : RawProof :=
   .node { ruleId := ruleId "effect-join-left"
           arguments := [mEffectVar, mDet] }
     [.node { ruleId := ruleId "mode-le-refl", arguments := [mEffectVar] } []]
 
-private def nondetUnspecifiedLeCandidate : RawProof :=
+def nondetUnspecifiedLeCandidate : RawProof :=
   .node { ruleId := ruleId "mode-le-refl", arguments := [mNondet] } []
 
-private def nondetUnknownJoinCandidate : RawProof :=
+def nondetUnknownJoinCandidate : RawProof :=
   .node { ruleId := ruleId "verdict-join-right"
           arguments := [verNondet, verUnknown] }
     [.node { ruleId := ruleId "verdict-le-refl", arguments := [verUnknown] } []]

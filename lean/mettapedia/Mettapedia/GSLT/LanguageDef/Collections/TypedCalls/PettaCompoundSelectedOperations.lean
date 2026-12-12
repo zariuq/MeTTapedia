@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedWork
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedFrameTransport
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedWork
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedFrameTransport
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
 
 /-!
 # Compound returns instantiate the shared typed-phase transport
@@ -10,6 +12,9 @@ inner-return phases are the same transport theorem used by variable returns.
 Only the independently proved positional obligation differs. No additional
 assumption is made about guard success, guard multiplicity or body completion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

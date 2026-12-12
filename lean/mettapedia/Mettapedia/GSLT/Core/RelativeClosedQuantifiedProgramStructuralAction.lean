@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramFrameAction
-import Mettapedia.CategoryTheory.InternalPredicateConstructorMaps
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramFrameAction
+public import Mettapedia.CategoryTheory.InternalPredicateConstructorMaps
 
 /-!
 # Structural constructor action in the universal program extension
@@ -13,6 +15,9 @@ equation; the complete operator and every future input then follow.
 These are structural image bodies. Exclusive syntactic root classification
 and equation descent retain their additional admission obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

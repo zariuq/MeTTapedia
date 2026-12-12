@@ -1,5 +1,9 @@
-import Mettapedia.Logic.ASP.Certificate
-import Mettapedia.Logic.ASP.WeightStep
+module
+
+public import Mettapedia.Logic.ASP.Certificate
+public import Mettapedia.Logic.ASP.WeightStep
+
+@[expose] public section
 
 /-!
 # Refutation certificates for programs with weight definitions
@@ -906,3 +910,5 @@ theorem checkCert_noDefs (steps : List CertStep) :
 end DefProgram
 
 end Mettapedia.Logic.ASP
+
+end

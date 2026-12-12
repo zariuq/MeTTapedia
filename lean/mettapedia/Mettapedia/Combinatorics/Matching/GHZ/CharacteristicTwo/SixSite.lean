@@ -1,6 +1,13 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSiteFormula
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
+public meta import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSiteFormula
+import all Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.SixSiteFormula
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
+public meta import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
+
+@[expose] public section
 
 /-!
 # No six-site GHZ system in characteristic two
@@ -18,6 +25,7 @@ open Amplitude _root_.MatchingSum MatchingCharTwo SixCNF
 
 variable {F : Type*} [Field F]
 
+meta section
 section Atoms
 
 /-- The site with number `n`. -/
@@ -394,6 +402,7 @@ theorem sat_clausesB (h2 : (2 : F) = 0) [Infinite F] {W : Sym2 (Fin 6 × Fin 3) 
       exact List.mem_cons_self
 
 end Clauses
+end
 
 /-- **No six-site GHZ system on `Fin 6`** over an infinite field of characteristic two. -/
 theorem no_isGHZOver_fin_six (h2 : (2 : F) = 0) [Infinite F]
@@ -427,3 +436,5 @@ theorem no_isGHZOver_six (h2 : (2 : F) = 0) [Infinite F] :
     exact hc ⟨k, fun u => by simpa using hk (e u)⟩
 
 end GHZ.CharacteristicTwo
+
+end

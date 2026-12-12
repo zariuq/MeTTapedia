@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Corpus.Pi
-import Mettapedia.GSLT.Corpus.CCS
-import Mettapedia.GSLT.Corpus.AmbientComm
-import Mettapedia.GSLT.Corpus.AmbientNu
-import Mettapedia.GSLT.Corpus.Rho
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
-import Mettapedia.GSLT.LanguageDef.Interaction.Fire
-import Mettapedia.GSLT.LanguageDef.SortedStep
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+module
+
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.GSLT.Corpus.CCS
+public import Mettapedia.GSLT.Corpus.AmbientComm
+public import Mettapedia.GSLT.Corpus.AmbientNu
+public import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+public import Mettapedia.GSLT.LanguageDef.Interaction.Fire
+public import Mettapedia.GSLT.LanguageDef.SortedStep
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+-- Kernel evaluation of the bag normal form sorts with List.mergeSort and Mathlib's list sort bodies.
+import all Init.Data.List.Sort.Basic
+import all Mathlib.Data.List.Sort
 
 /-! # A collection representative can hide a labelled equation move
 
@@ -15,6 +20,8 @@ and the ambient presentations. Reading this ground equation backwards
 can act on an explicit unit that disappears when a parallel bag is
 normalized. The control keeps the rule name, direction and one move.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,8 +59,10 @@ theorem equation_step {language : LanguageDef} {nu unit : String}
   · simp [restrictionNil, matchPattern, matchArgs]
   · simp [restrictionNil, applyBindings]
 
-private def atom : Pattern := .fvar "P"
-private def withUnit (unit : String) : Pattern := .collection .hashBag [atom, .apply unit []] none
+protected def atom : Pattern := .fvar "P"
+open Mettapedia.GSLT.Compilation.CollectionQuotientSearch.Restrictions (atom)
+protected def withUnit (unit : String) : Pattern := .collection .hashBag [atom, .apply unit []] none
+open Mettapedia.GSLT.Compilation.CollectionQuotientSearch.Restrictions (withUnit)
 
 theorem hidden_move (nu unit : String) :
     let row := restrictionNil nu unit
@@ -101,10 +110,14 @@ namespace Pi
 
 open LanguageDef.WellSorted LanguageDef.SortedRewriting
 
-private def proc : TypeExpr := .base "Proc"
-private def row := restrictionNil "PiNu" "PiNil"
-private def message : Pattern := .apply "PiNu" [.lambda none (.apply "PiOut" [.bvar 0, .bvar 0])]
-private def place : OneHoleContext := .collection .hashBag [message] .hole [] none
+protected def proc : TypeExpr := .base "Proc"
+open Mettapedia.GSLT.Compilation.CollectionQuotientSearch.Restrictions.Pi (proc)
+protected def row := restrictionNil "PiNu" "PiNil"
+open Mettapedia.GSLT.Compilation.CollectionQuotientSearch.Restrictions.Pi (row)
+protected def message : Pattern := .apply "PiNu" [.lambda none (.apply "PiOut" [.bvar 0, .bvar 0])]
+open Mettapedia.GSLT.Compilation.CollectionQuotientSearch.Restrictions.Pi (message)
+protected def place : OneHoleContext := .collection .hashBag [message] .hole [] none
+open Mettapedia.GSLT.Compilation.CollectionQuotientSearch.Restrictions.Pi (place)
 
 /-- At a well-sorted closed π process, the backwards restriction equation
 really is an enabled equation move at a Proc-typed place. Normalizing the

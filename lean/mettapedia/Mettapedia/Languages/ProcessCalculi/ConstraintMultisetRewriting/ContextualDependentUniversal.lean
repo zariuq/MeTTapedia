@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentVariableFactorization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentVariableFactorization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEta
 
 /-!
 # The rules of pattern unification as universal constructions, in the category of contexts
@@ -26,6 +28,8 @@ the selected variables are closed under the dependency of their declared types.
 
 Inversion factors a term through a pattern, uniquely: that is `ContextualDependentTypedInversion.Recovery.unique`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

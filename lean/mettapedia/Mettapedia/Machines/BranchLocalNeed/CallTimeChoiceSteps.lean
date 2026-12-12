@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceCorrespondence
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceCorrespondence
 
 /-!
 # One transition of the instance, case by case
@@ -12,6 +14,9 @@ returning through a resume frame or an update frame.
 update frame: `branchAlternatives_eq` states that the machine's own
 alternatives are exactly these machines placed above `commit c owner`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

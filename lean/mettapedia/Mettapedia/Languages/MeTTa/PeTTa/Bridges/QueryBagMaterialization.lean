@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorSource
 
 /-!
 # Source query materialization into ordinary bag spaces
@@ -8,6 +10,9 @@ The source performs one raw `add-atom` per matched occurrence. Every insertion
 appends a row and returns true, including duplicate payloads. These laws keep
 that behavior distinct from guarded insertion and from a set-space extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,7 @@ open Eval SpaceSemantics NamedSpaces EffectfulQuerySource
 def insertion (spaceName : String) (template : Atom) : Atom :=
   .expression [.symbol "add-atom", .var spaceName, template]
 
-private def appendValue (before : Effects.State) (target : Handle) (row : Atom) : Option Effects.State :=
+def appendValue (before : Effects.State) (target : Handle) (row : Atom) : Option Effects.State :=
   if row.isVariable then none else Effects.insert before target row
 
 private theorem appendValue_some {before after : Effects.State} {target : Handle} {row : Atom}

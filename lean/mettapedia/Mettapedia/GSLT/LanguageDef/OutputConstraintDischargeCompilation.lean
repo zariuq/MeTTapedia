@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RelationalOutputPatternCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RelationalOutputPatternCompilation
+
+@[expose] public section
 
 /-!
 # Discharging an admitted output constraint once
@@ -258,10 +262,10 @@ theorem termChild?_apply (environment : Subst (headSignature Var))
   | var name | const name => simp [termChild?] at selected
   | app name children =>
       by_cases available : index < (headSignature Var).functionArity name
-      · simp only [termChild?, dif_pos available, Option.some.injEq] at selected
+      · simp only [termChild?, dite_eq_left available, Option.some.injEq] at selected
         subst child
         simp [Subst.applyTerm, termChild?, available]
-      · simp only [termChild?, dif_neg available, reduceCtorEq] at selected
+      · simp only [termChild?, dite_eq_right available, reduceCtorEq] at selected
 
 theorem termAt?_apply (environment : Subst (headSignature Var))
     (path : List Nat) (parent child : LogicalTerm Var)
@@ -391,25 +395,25 @@ theorem Receipt.inherited_single_discharge [DecidableEq Var] {start : Nat}
 
 namespace Canaries
 
-private abbrev Source := Expr String String
-private abbrev Environment := Subst (headSignature String)
+abbrev Source := Expr String String
+abbrev Environment := Subst (headSignature String)
 
-private def pair (left right : Source) : Source :=
+def pair (left right : Source) : Source :=
   .node "pair" (.cons left (.cons right .nil))
 
-private def xSource : Source := .variable "x"
-private def kept : LogicalTerm String := .const "kept"
-private def other : LogicalTerm String := .const "other"
-private def identity : Environment := Subst.id _
+def xSource : Source := .variable "x"
+def kept : LogicalTerm String := .const "kept"
+def other : LogicalTerm String := .const "other"
+def identity : Environment := Subst.id _
 
-private def fromStop (fuel start : Nat) (source : Source) (expected : LogicalTerm String)
+def fromStop (fuel start : Nat) (source : Source) (expected : LogicalTerm String)
     (success : (runTrace fuel [(encode (project start source).skeleton, expected)]).stop = .success) :
     Receipt start source expected :=
   ⟨fuel, traceSubst (runTrace fuel [(encode (project start source).skeleton, expected)]).updates,
     by simp only [observe, success]⟩
 
-private def xReceipt : Receipt 0 xSource kept := fromStop 4 0 xSource kept (by decide)
-private def later : Environment := Subst.single (.inr 6) other
+def xReceipt : Receipt 0 xSource kept := fromStop 4 0 xSource kept (by decide)
+def later : Environment := Subst.single (.inr 6) other
 
 theorem actual_success_mints_a_receipt : (discharge? 4 0 xSource kept).isSome = true := by decide
 
@@ -420,7 +424,7 @@ theorem exhausted_or_conflicting_gates_mint_no_receipt :
 theorem composing_a_later_write_keeps_the_original_constraint :
     (later ∘ₛ xReceipt.environment).applyTerm (sourceVariable "x") = kept := by rfl
 
-private def duplicateBody (_ : Environment) : Program (Emit String) String :=
+def duplicateBody (_ : Environment) : Program (Emit String) String :=
   .perform (.event "body") fun _ => .choice (.pure "answer") (.pure "answer")
 
 theorem repeated_gate_preserves_events_and_duplicate_answers :
@@ -432,10 +436,10 @@ theorem repeated_gate_preserves_events_and_duplicate_answers :
   rw [xReceipt.single_discharge]
   rfl
 
-private def shared : Source := pair (.variable "x") (.variable "x")
-private def sharedExpected : LogicalTerm String :=
+def shared : Source := pair (.variable "x") (.variable "x")
+def sharedExpected : LogicalTerm String :=
   nodeTerm "pair" [callerVariable 6, callerVariable 6]
-private def sharedReceipt : Receipt 0 shared sharedExpected :=
+def sharedReceipt : Receipt 0 shared sharedExpected :=
   fromStop 10 0 shared sharedExpected (by decide)
 
 theorem a_shared_source_variable_retains_correlation_after_extension :
@@ -446,23 +450,23 @@ theorem a_shared_source_variable_retains_correlation_after_extension :
 theorem conflicting_repeated_fields_are_rejected_before_any_receipt :
     (discharge? 10 0 shared (nodeTerm "pair" [kept, other])).isNone = true := by decide
 
-private def nested : Source :=
+def nested : Source :=
   pair (.call "same")
     (.sequence (.call "effectful-prefix")
       (.letBody (.variable "bound") (.call "producer")
         (.node "box" (.cons (.call "same") (.cons (.variable "x") .nil)))))
 
-private def nestedRoute : List Step := [.field 1, .body, .body, .field 0]
-private def openExpected : LogicalTerm String := callerVariable 9
-private def nestedReceipt : Receipt 4 nested openExpected :=
+def nestedRoute : List Step := [.field 1, .body, .body, .field 0]
+def openExpected : LogicalTerm String := callerVariable 9
+def nestedReceipt : Receipt 4 nested openExpected :=
   fromStop 4 4 nested openExpected (by decide)
-private def bindSecondHole : Environment := Subst.single (.inl (.inr 5)) kept
+def bindSecondHole : Environment := Subst.single (.inl (.inr 5)) kept
 
 theorem transparent_bodies_and_constructor_fields_preserve_hole_offsets :
     sourceAt? 4 nested [.field 0] = some (4, .call "same") ∧
       sourceAt? 4 nested nestedRoute = some (5, .call "same") := by decide
 
-private def selectedConstant? : Option (Focus String String × LogicalTerm String) → Option (Nat × String)
+def selectedConstant? : Option (Focus String String × LogicalTerm String) → Option (Nat × String)
   | some ((start, _), .const name) => some (start, name)
   | _ => none
 
@@ -490,18 +494,18 @@ theorem call_if_and_sealed_payloads_are_not_descendant_routes :
         [.body] = none ∧
       sourceAt? 0 (.sealed [] (.atom "kept") : Source) [.body] = none := by decide
 
-private def opaqueSource : Source := .conditional (.call "condition") (.atom "other") (.atom "kept")
-private def opaqueReceipt : Receipt 0 opaqueSource kept := fromStop 4 0 opaqueSource kept (by decide)
+def opaqueSource : Source := .conditional (.call "condition") (.atom "other") (.atom "kept")
+def opaqueReceipt : Receipt 0 opaqueSource kept := fromStop 4 0 opaqueSource kept (by decide)
 
 /-- This finite supplied continuation selects a branch and independently
 checks that branch's projected static output before returning an answer. -/
-private def selectedBranch (_ : Environment) : Program (Emit String) String :=
+def selectedBranch (_ : Environment) : Program (Emit String) String :=
   .perform (.event "condition") fun _ =>
     if (runTrace 4 [(encode (project 1 (.atom "other" : Source)).skeleton, kept)]).stop = .success then
       .pure "answer"
     else .zero
 
-private def wronglySkipBranch (_ : Environment) : Program (Emit String) String :=
+def wronglySkipBranch (_ : Environment) : Program (Emit String) String :=
   .perform (.event "condition") fun _ => .pure "answer"
 
 theorem opaque_acceptance_does_not_discharge_the_selected_branch :
@@ -522,8 +526,8 @@ theorem changing_the_projected_source_requires_a_new_gate :
     (discharge? 4 0 (.atom "kept" : Source) kept).isSome = true ∧
       (discharge? 4 0 (.atom "other" : Source) kept).isNone = true := by decide
 
-private def callSource : Source := .call "callee"
-private def callReceipt : Receipt 0 callSource kept := fromStop 4 0 callSource kept (by decide)
+def callSource : Source := .call "callee"
+def callReceipt : Receipt 0 callSource kept := fromStop 4 0 callSource kept (by decide)
 
 theorem fresh_holes_are_not_the_previously_discharged_occurrences :
     (runTrace 4
@@ -532,7 +536,7 @@ theorem fresh_holes_are_not_the_previously_discharged_occurrences :
       [(callReceipt.environment.applyTerm (encode (project 1 callSource).skeleton), kept)]).updates.length = 1 := by
   decide
 
-private def overwriteX : Environment := Subst.single (.inl (.inl "x")) other
+def overwriteX : Environment := Subst.single (.inl (.inl "x")) other
 
 theorem replacing_instead_of_extending_the_environment_invalidates_the_receipt :
     (runTrace 4 [(overwriteX.applyTerm (sourceVariable "x"), overwriteX.applyTerm kept)]).stop =
@@ -544,10 +548,10 @@ theorem replacing_instead_of_extending_the_environment_invalidates_the_receipt :
 theorem rollback_to_the_entrance_environment_requires_a_new_discharge :
     (runTrace 4 [(identity.applyTerm (sourceVariable "x"), kept)]).updates.length = 1 := by decide
 
-private def scopedSource : Expr (Nat × String) String := .variable (3, "x")
-private def scopedExpected : LogicalTerm (Nat × String) := .const "kept"
-private def scopedTrace := runTrace 4 [(encode (project 0 scopedSource).skeleton, scopedExpected)]
-private def scopedReceipt : Receipt 0 scopedSource scopedExpected :=
+def scopedSource : Expr (Nat × String) String := .variable (3, "x")
+def scopedExpected : LogicalTerm (Nat × String) := .const "kept"
+def scopedTrace := runTrace 4 [(encode (project 0 scopedSource).skeleton, scopedExpected)]
+def scopedReceipt : Receipt 0 scopedSource scopedExpected :=
   ⟨4, traceSubst scopedTrace.updates,
     by
       change observe scopedTrace = some (traceSubst scopedTrace.updates)
@@ -574,3 +578,5 @@ end Canaries
 #print axioms Canaries.opaque_acceptance_does_not_discharge_the_selected_branch
 
 end Mettapedia.GSLT.LanguageDef.OutputConstraintDischargeCompilation
+
+end

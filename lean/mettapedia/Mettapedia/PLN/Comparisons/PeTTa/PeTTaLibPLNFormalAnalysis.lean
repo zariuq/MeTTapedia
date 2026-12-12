@@ -1,10 +1,14 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
-import Mettapedia.PLN.TruthValues.PLNBugAnalysis
-import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.TruthValues.WMPLNJustifiedTruthFunctions
+public import Mettapedia.PLN.TruthValues.PLNBugAnalysis
+public import Mettapedia.PLN.Evidence.NuEvidenceQuantaleBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons.PeTTa.PeTTaLibPLNFormalAnalysis
 

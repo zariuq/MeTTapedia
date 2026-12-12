@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.LeanCommandProfile
-import Mettapedia.GSLT.Parsing.PresentationWire
-import Mettapedia.Languages.Lean.ParserRegistrationCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.LeanCommandProfile
+public import Mettapedia.GSLT.Parsing.PresentationWire
+public import Mettapedia.Languages.Lean.ParserRegistrationCompiler
 
 /-!
 # Bootstrap grammar for an evolving declarative Lean command stream
@@ -15,6 +17,9 @@ This profile admits ordinary unescaped, single-line string literals.
 General quotations, declaration macros and arbitrary parser callbacks remain
 explicit extension boundaries.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.LeanSyntaxBootstrap
 

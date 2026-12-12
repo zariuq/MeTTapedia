@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.Unification
-import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
+module
+
+public import Mettapedia.Algebra.Collections.Unification
+public import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
 
 /-!
 # Collection patterns inside space queries
@@ -28,6 +30,9 @@ pattern at `$x` is the flattening of the space (`queryMany_bagRest_project`).
 A repeated element is answered once per occurrence, as `match` answers a
 repeated atom of a bag space (`Controls.repeated_occurrence_counts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionExtraction
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtractionControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryRegionExtraction
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtractionControls
 
 /-! Source-level controls for optional bodies, captured match readers and
 their collection/count observers. Duplicate rows remain occurrences.+-/
+
+@[expose] public section
 
 set_option autoImplicit false
 

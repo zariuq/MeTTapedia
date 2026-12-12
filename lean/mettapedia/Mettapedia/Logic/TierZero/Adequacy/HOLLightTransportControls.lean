@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightNativeReplay
 
 /-! # A shared HOL certificate, its transports and refusal controls
 
 The certified root is P |- P. It uses ASSUME and REFL as ordered inputs to
 EQ_MP. A second certificate reuses the same REFL receipt at both TRANS edges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport.Controls

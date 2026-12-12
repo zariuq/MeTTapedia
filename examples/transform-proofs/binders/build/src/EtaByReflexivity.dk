@@ -1,0 +1,7 @@
+(; Eta as a law of a theory: accepted by `dk check --eta`, refused by `dk check`. ;)
+D : Type.
+h : D -> D -> D.
+a : D.
+P : (D -> D) -> Type.
+p : P (h a).
+def q : P (x : D => h a x) := p.

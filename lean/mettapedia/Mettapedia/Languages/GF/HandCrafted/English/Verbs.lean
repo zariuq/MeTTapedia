@@ -16,8 +16,11 @@ Key features:
 - GF ResEng.gf: Verb type, mkVerb, predV, nonAuxVerbForms, auxVerbForms
 - GF ParadigmsEng.gf: regV, irregV, mk5V, add_s, duplFinal
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.English.Nouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Nouns
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Verbs
 

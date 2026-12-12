@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateScopeMorphism
-import Mettapedia.TypeTheory.ContextualLogicalMorphismComposition
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateScopeMorphism
+public import Mettapedia.TypeTheory.ContextualLogicalMorphismComposition
 
 /-!
 # Composition of local predicate and refinement preservation
@@ -10,6 +12,9 @@ are preserved through both stages. Intermediate binder predicates and
 inhabitants use the earned comprehension comparison, retaining their supplied
 values. No whole-expression preservation law is a field of this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

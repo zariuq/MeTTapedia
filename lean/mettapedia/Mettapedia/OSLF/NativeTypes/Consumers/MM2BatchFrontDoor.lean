@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PathSystems
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PathSystems
+
+@[expose] public section
 
 /-!
 # MM2 batch publication through the front door
@@ -246,3 +250,5 @@ theorem inhabits_iff_frontDoor (profile : Profile) (scope : ProgrammableSpaceMM2
     exact ⟨next, (transition_iff profile scope completes next).mpr member, next, rfl, (published_iff target next).mp observed⟩
 
 end Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
+
+end

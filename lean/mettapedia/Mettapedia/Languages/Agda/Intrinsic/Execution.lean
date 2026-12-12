@@ -1,6 +1,9 @@
-import Mettapedia.Languages.Agda.Intrinsic.Lowering
-import Mettapedia.Languages.Agda.Intrinsic.Semantics
+module
 
+public import Mettapedia.Languages.Agda.Intrinsic.Lowering
+import all Mettapedia.Languages.Agda.Intrinsic.Lowering
+public import Mettapedia.Languages.Agda.Intrinsic.Semantics
+import all Mettapedia.Languages.Agda.Intrinsic.Semantics
 /-!
 # Execution of the generated structural rules
 
@@ -13,6 +16,9 @@ The quantified beta theorem checks the real matcher and reduct interpreter
 on every scoped body and argument. General soundness and completeness of the
 whole lowered executor remain a distinct obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,9 +47,9 @@ def run {Γ : Ctx sig} (fuel : Nat) (source : Tm Γ) :
 
 def betaRule : RewriteRule := Lowering.compiled[0]'(by decide +kernel)
 
-private def termType : TypeExpr := .base "Term"
+def termType : TypeExpr := .base "Term"
 
-private def betaSpec : RuleBindingSpec :=
+def betaSpec : RuleBindingSpec :=
   { dependencies := [("m0", [termType]), ("m1", [termType]),
       ("m2", []), ("m3", []), ("m4", []), ("m5", []), ("m6", []), ("m7", [])]
     occurrences :=

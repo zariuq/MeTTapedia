@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Control.LocalStrategyProjection
-import Mettapedia.GSLT.Control.StructuralValueExecution
-import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies
-import Mettapedia.GSLT.Compilation.ModuleProgram
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyProjection
+public import Mettapedia.GSLT.Control.StructuralValueExecution
+public import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies
+public import Mettapedia.GSLT.Compilation.ModuleProgram
 
 /-! # Compiling a selected value grammar and demand strategy to a frame machine
 
@@ -11,6 +13,9 @@ demand declaration orders their evaluation. Compilation checks that these
 sets coincide for each value constructor. The guest scan uses source rule
 occurrences, including the witnesses of structurally descending premises.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues
 open Mettapedia.OSLF.MeTTaIL
@@ -65,12 +70,18 @@ def Code.fields (code : Code) (c : String) : Option (List Nat) :=
 
 def Code.Agrees (code : Code) := ∀ row ∈ code.dataRows, row.positions.Perm (code.demand.order row.head)
 
-def Code.checkOrders (code : Code) : Except String Unit :=
+def Code.checkOrders (code : Code) (l : LanguageDef) : Except String Unit :=
   match code.dataRows.find? (fun row => !decide (row.positions.Perm (code.demand.order row.head))) with
   | none => .ok ()
-  | some row => .error s!"demand for {row.head} must visit exactly the recursive value fields"
+  | some row =>
+    let ps := (Control.AuthoredEvaluation.Named.parameters l row.head).toOption.getD []
+    let render := fun slots : List Nat =>
+      String.intercalate ", " (slots.map fun i => (ps[i]?.map TermParam.bodyName).getD "<unknown field>")
+    let required := render row.positions
+    let written := render (code.demand.order row.head)
+    .error s!"{l.name}.{row.head}: recursive value fields [{required}], declared visits [{written}]"
 
-theorem checkOrders_iff (code : Code) : code.checkOrders = .ok () ↔ code.Agrees := by
+theorem checkOrders_iff (code : Code) (l : LanguageDef) : code.checkOrders l = .ok () ↔ code.Agrees := by
   unfold Code.checkOrders Code.Agrees
   cases h : code.dataRows.find? _ with
   | none => simpa [List.find?_eq_none] using h
@@ -97,14 +108,36 @@ def readValue (l : LanguageDef) (v : String × List Bool) : Except String Order 
   let c ← resolveValue l (v.1,v.2.length)
   return ⟨c,(List.range v.2.length).filter (fun i => v.2[i]? == some true)⟩
 
+theorem readValue_positions_unique {l : LanguageDef} {v : String × List Bool} {row : Order}
+    (checked : readValue l v = .ok row) : row.positions.Nodup := by
+  cases resolved : resolveValue l (v.1,v.2.length) with
+  | error why => simp [readValue,resolved,bind,Except.bind] at checked
+  | ok c =>
+    simp [readValue,resolved,bind,Except.bind,pure,Except.pure] at checked
+    subst row
+    exact List.nodup_range.filter _
+
+/-- Required value fields supply an omitted order in signature order.
+An explicit order can permute those fields, subject to `Code.Agrees`. -/
+def inheritValueOrders (values orders : List Order) : List Order :=
+  orders ++ values.filter fun row =>
+    !row.positions.isEmpty && !(orders.any fun written => written.head == row.head)
+
+theorem inheritValueOrders_written (values orders : List Order) {head : String} {row : Order}
+    (written : orders.find? (fun entry => entry.head == head) = some row) :
+    (inheritValueOrders values orders).find? (fun entry => entry.head == head) = some row := by
+  simp [inheritValueOrders, written]
+
 def readCode (target : String) (l : LanguageDef) (b : StrategyBlock) : Except String Code := do
   unless b.target = target do throw s!"strategy expects {b.target}, selected {target}"
   let dataRows ← b.patterns.mapM (readValue l)
   let orders ← match b.directives with
-    | .seq rs => resolveOrders l rs
-    | .focus rs => focusOrders l rs
-    | .words finish rows => do
-      let rs ← Control.LocalStrategy.projectRows l ⟨b.label,rows,if finish == .declaredValue then some b.patterns else none⟩
+    | .seq rs => inheritValueOrders dataRows <$> resolveOrders l rs
+    | .focus rs => inheritValueOrders dataRows <$> focusOrders l rs
+    | .words finish rows fallback => do
+      let written := Control.LocalStrategy.expandFallback l rows fallback
+      let rs ← Control.LocalStrategy.projectRows l
+        ⟨b.label,written,if finish == .declaredValue then some b.patterns else none⟩
       resolveOrders l (rs.filter fun row => !row.2.isEmpty)
   return ⟨dataRows,orders⟩
 
@@ -126,8 +159,8 @@ def compile (l : LanguageDef) (code : Code) : Except String Program :=
         match scopedOk : code.checkScope l with
         | .error msg => .error msg
         | .ok () =>
-          match ok : code.checkOrders with
-          | .ok () => .ok ⟨l,code,⟨valid,eqs,good⟩,(checkScope_iff ..).mp scopedOk,(checkOrders_iff _).mp ok⟩
+          match ok : code.checkOrders l with
+          | .ok () => .ok ⟨l,code,⟨valid,eqs,good⟩,(checkScope_iff ..).mp scopedOk,(checkOrders_iff code l).mp ok⟩
           | .error msg => .error msg
       else .error "a guest premise is outside the structurally descending class"
     else .error "guest equations need a qualified scanner"
@@ -145,9 +178,9 @@ theorem coverage (l : LanguageDef) (code : Code) :
           simp [no]
         next k =>
           split
-          next h => exact ⟨fun _ => ⟨⟨v,e,g⟩,(checkScope_iff ..).mp k,(checkOrders_iff _).mp h⟩,fun _ => ⟨_,rfl⟩⟩
+          next h => exact ⟨fun _ => ⟨⟨v,e,g⟩,(checkScope_iff ..).mp k,(checkOrders_iff code l).mp h⟩,fun _ => ⟨_,rfl⟩⟩
           next msg h =>
-            have no : ¬ code.Agrees := fun agree => by simpa [h] using (checkOrders_iff _).mpr agree
+            have no : ¬ code.Agrees := fun agree => by simpa [h] using (checkOrders_iff code l).mpr agree
             simp [no]
       · simp [g]
     · simp [e]

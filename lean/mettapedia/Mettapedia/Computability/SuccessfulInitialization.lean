@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Memoize successful initialization, preserving retry after a resource stop
@@ -14,6 +16,8 @@ The native seal brand cells realize this protocol using an atomic published
 pointer and a mutex around construction. This module does not verify their
 C memory ordering or the freshness of the factory's returned objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

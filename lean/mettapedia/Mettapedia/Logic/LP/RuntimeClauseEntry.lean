@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeMaterialize
-import Mettapedia.Logic.LP.RuntimeUnification
+module
+
+public import Mettapedia.Logic.LP.RuntimeMaterialize
+public import Mettapedia.Logic.LP.RuntimeUnification
 
 /-!
 # Canonical runtime clause entry
@@ -13,6 +15,9 @@ The body type is parametric.  Pure LP atom lists and typed Prolog control
 therefore share this exact entry mechanism without sharing or duplicating a
 search machine.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RuntimeClauseEntry
 

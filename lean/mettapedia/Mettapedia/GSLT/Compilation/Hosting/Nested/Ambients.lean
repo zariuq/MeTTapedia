@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Store
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Placement
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Store
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Placement
 
 /-!
 # Mobile ambients on nested worlds
@@ -24,6 +26,9 @@ on the world's boundary, and an ambient moves as a world, with everything inside
   located atoms are the flat located store's: a world's marker, sitting at its parent's location, and its atoms
   located at its location. With the names and locations closed they make a located block (`Nested.blockOf`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mettapedia.OSLF.MeTTaIL.BindingAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 
 /-!
 # Where rewrites fire
@@ -19,6 +21,9 @@ context is the same collection only up to the order of its components; for the
 body of a binder the binder's display name is dropped.  The context the reduct
 lands in is therefore carried alongside the context the redex is found in.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

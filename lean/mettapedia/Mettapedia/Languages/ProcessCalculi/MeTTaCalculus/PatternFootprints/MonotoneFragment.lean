@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Deltas
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MatchReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Deltas
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MatchReadings
 
 /-!
 # The monotone fragment
@@ -61,6 +63,9 @@ and a guard that asks for absence break the first law.
   watches it is published in one order and refused in the other
   (`MonotoneControls.absence_guard_leaves_the_fragment`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

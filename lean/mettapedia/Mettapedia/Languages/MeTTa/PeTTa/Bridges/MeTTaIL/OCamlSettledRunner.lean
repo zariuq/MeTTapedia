@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassRunner
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
 
 /-! A reached normalized runner that is done has a complete empty retained
 search. Its actual entries remain licensed, as required by the existing
 loaded status operation. No budget bound substitutes for completion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

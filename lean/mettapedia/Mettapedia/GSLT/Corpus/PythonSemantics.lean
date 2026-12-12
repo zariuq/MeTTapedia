@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # The semantics of the Python fragment: the certified view of `Semantics.module`
@@ -10,6 +12,9 @@ elaborated value (`pythonSemantics_loaded`), with the relation signatures elabor
 (`pythonSemanticsSignatures`, `pythonSemantics_signatures`); its binders carry no display names, so it is its own
 canonical presentation (`pythonSemantics_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

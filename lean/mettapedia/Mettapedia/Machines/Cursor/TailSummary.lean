@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.SuffixSummary
+module
+
+public import Mettapedia.Machines.Cursor.SuffixSummary
 
 /-!
 # The summary a retained tail inherits
@@ -22,6 +24,8 @@ elsewhere cannot inherit it (see the controls).  Sharing a parent's storage is
 sound when the storage is released no earlier than the tail: in the tail's own
 arena, where it was allocated first, or in storage that is never released.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

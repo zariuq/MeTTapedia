@@ -1,5 +1,24 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
+
+public meta import Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
+import all Mettapedia.Logic.HostingStyles.NameEquality.RunningNames
+public meta import Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # MM0's kernel on whole developments, with names as constants
@@ -295,3 +314,5 @@ theorem verificationNames_instance_refused :
 #print axioms verificationNames_instance_refused
 
 end Mettapedia.Logic.HostingStyles.NameEquality
+
+end

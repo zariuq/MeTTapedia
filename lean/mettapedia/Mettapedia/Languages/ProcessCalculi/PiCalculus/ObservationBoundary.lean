@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EquationAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EquationAdequacy
 
 /-!
 # Equation-respecting observations of the authored pi fragment
@@ -12,6 +14,9 @@ is a native predicate of `piCalc`'s static quotient, restriction laws included
 (`atomicNativeType`). In the parallel fragment, testing the bag normal form
 decides it (`parallelAtomicType`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

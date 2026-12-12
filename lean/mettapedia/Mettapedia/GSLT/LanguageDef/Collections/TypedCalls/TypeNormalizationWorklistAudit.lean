@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationWorklist
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationWorklist
 
 /-! # Explicit type-normalization worklist theorem dependencies -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationWorklist
 

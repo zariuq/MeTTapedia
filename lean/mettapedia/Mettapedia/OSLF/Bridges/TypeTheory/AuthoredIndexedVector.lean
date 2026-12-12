@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
-import Mettapedia.TypeTheory.NaturalVectorCoherence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+public import Mettapedia.TypeTheory.NaturalVectorCoherence
 
 /-!
 # Authored indexed vectors and the existing append client
@@ -13,6 +15,8 @@ ordinary ordered list concatenation, including the complete payload.
 This is semantic representation transport. It supplies neither guest conversion
 authority nor a qualified runtime decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -15,8 +15,12 @@ Override for specific predicates as the domain demands.
 Design rationale: 
          Goertzel (PLN: extensional vs intensional inheritance)
 -/
+module
 
-import GFCore.ConceptId
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.ConceptId
+
+@[expose] public section
 
 namespace GFCore
 
@@ -25,7 +29,9 @@ inductive Variance where
   | covariant     -- IsA(A,B): replacing B with A is sound (narrowing)
   | contravariant -- IsA(A,B): replacing A with B is sound (widening)
   | invariant     -- no substitution allowed
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.Variance
 
 /-- Get variance for a predicate's argument at position `i`.
     Default: covariant (all argument positions allow narrowing substitution).

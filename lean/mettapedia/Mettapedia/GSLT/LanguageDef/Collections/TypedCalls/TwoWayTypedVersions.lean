@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
 
 /-!
 # Trusted versions with typed entry facts, under logic variables
@@ -49,6 +51,9 @@ Calls answer values only; a callee binding its arguments is outside the model.
 GROUND at a private formal (`contract_private_formal`) and ANY or space parameters at
 private type variables reduce to these rows (`PrivateSpaceVersions`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
-import Mettapedia.Languages.MeTTa.HE.EquationOrbitRows
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
+public import Mettapedia.Languages.MeTTa.HE.EquationOrbitRows
 
 /-!
 # Scoped type families over a finite name alphabet
@@ -9,6 +11,9 @@ The caller may supply a larger alphabet than the query's forbidden scope, so
 later queries can still share a name with a retained value when the source
 allows it. Order and the identity of each type occurrence are kept.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,9 +40,9 @@ theorem within_append {alphabet first second : List String} :
       fun n h => inside n (List.mem_append_right _ h)⟩,
     fun ⟨a, b⟩ n h => (List.mem_append.mp h).elim (a n) (b n)⟩
 
-private def keys (source : Atom) : List String := (typeVars source).dedup
+def keys (source : Atom) : List String := (typeVars source).dedup
 
-private def place (source : Atom) (chosen : List String) : Atom :=
+def place (source : Atom) (chosen : List String) : Atom :=
   renameTypeVars (assignment (keys source) chosen) source
 
 private theorem place_map (source : Atom) (name : String → String) :

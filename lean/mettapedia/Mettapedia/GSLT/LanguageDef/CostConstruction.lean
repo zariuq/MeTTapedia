@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostNamespace
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostNamespace
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
 
 /-!
 # Declaration-derived Cost signature
@@ -14,6 +16,9 @@ The output remains derived from the source `LanguageDef`.  Generated
 constructors carry no parser notation or host evaluator policy, and the
 result passes the ordinary `LanguageDef.validate` gate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

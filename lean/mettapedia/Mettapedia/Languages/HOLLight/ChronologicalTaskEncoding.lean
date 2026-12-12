@@ -1,5 +1,33 @@
-import Mettapedia.Languages.HOLLight.ChronologicalDriverCorrectness
-import Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+module
+
+public import Mettapedia.Languages.HOLLight.ChronologicalDriverCorrectness
+public import Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+
+public meta import Mettapedia.Languages.HOLLight.ChronologicalDriverCorrectness
+import all Mettapedia.Languages.HOLLight.ChronologicalDriverCorrectness
+public meta import Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+import all Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Original binary storage for chronological controller tasks
@@ -107,7 +135,7 @@ These structural events never confer semantic source admission. -/
 abbrev proofEvents := CertificateProofTraversal.events
 
 theorem original_reference_event (index : Nat) :
-    CertificateProofTraversal.referenceWord index = CertificateDataEncoding.encodeProof (.premise index) := rfl
+    CertificateProofTraversal.referenceWord index = CertificateDataEncoding.encodeProof (.premise index) := by rfl
 
 theorem task_visit_wire (goal : Pattern) (proof : RawOpenProof) (site : Site) :
     encodeTask (.visit goal proof site) =
@@ -119,3 +147,5 @@ theorem task_visit_wire (goal : Pattern) (proof : RawOpenProof) (site : Site) :
   simp only [List.cons_append, List.nil_append, List.append_assoc]
 
 end Mettapedia.Languages.HOLLight.ChronologicalTaskEncoding
+
+end

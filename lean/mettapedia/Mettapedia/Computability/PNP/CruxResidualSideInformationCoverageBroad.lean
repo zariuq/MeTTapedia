@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageCounterexamples
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageRepairEquivalences
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageExactPostSwitch
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageCounterexamples
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageRepairEquivalences
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageExactPostSwitch
 
 /-!
 # PNP residual-side-information broad coverage package
@@ -9,6 +11,8 @@ This compatibility module keeps the historical `ResidualSideInformationCoverage`
 surface while the theorem-backed counterexample, repair-equivalence, and exact
 post-switch layers live in focused sibling modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,10 +1,14 @@
-import Mettapedia.Machines.ResumableSearchRunner
-import Mathlib.Data.Nat.Find
+module
+
+public import Mettapedia.Machines.ResumableSearchRunner
+public import Mathlib.Data.Nat.Find
 
 /-! A running prefix of a resumable search can be replayed through a host
 controller without invoking its stopped-state dispatch early. This module
 only describes existing runner pages; it adds no execution machine.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

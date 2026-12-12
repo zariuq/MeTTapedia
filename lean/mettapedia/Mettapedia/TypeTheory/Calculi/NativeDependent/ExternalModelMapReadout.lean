@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
 
 /-!
 # Context, substitution and certificate readouts of local model maps
@@ -9,6 +11,9 @@ endpoint. Thus authored context equations and all dependent substitution
 equations preserve their actual interpretations. The generated-certificate
 comparison uses earned soundness and the independent raw evaluators.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Language
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Summary
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Language
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Summary
 
 /-!
 # The atoms of λΠ terms and the spaces of rules, in every candidate that declares their constructors
@@ -22,6 +24,9 @@ For the ambient presentation the module then gives
   equivalence (`eq_atomTerm_of_related`): names are taken by dropping alone
   (`ambient_namesOnlyDropped`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

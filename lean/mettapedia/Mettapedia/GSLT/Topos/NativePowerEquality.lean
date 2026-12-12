@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.NativePowerPredicates
-import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerPredicates
+public import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
 
 /-!
 # Internal Leibniz equality from the native predicate object
@@ -9,6 +11,8 @@ All locally generalized predicates are quantified. The separating predicate
 is the characteristic name of the actual diagonal, curried through the
 function object; no primitive equality predicate is part of the syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

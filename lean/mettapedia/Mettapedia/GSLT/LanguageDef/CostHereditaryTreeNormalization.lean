@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
 
 /-!
 # Hereditary normalization of complete Cost region trees
@@ -9,6 +11,9 @@ normalized.  This module states the two local laws needed to lift such a
 normalizer through a complete alternating tree and proves the resulting unary
 contextual-equivalence theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

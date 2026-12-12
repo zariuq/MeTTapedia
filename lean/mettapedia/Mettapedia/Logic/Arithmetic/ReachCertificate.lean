@@ -1,6 +1,10 @@
-import Mettapedia.Logic.Relation.RankedReachability
-import Mathlib.Logic.Relation
-import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+module
+
+public import Mettapedia.Logic.Relation.RankedReachability
+public import Mathlib.Logic.Relation
+public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+
+@[expose] public section
 
 open Mettapedia.Logic.Arithmetic.BuchiAutomaton
 

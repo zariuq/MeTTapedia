@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionFrame
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionFrame
 
 /-!
 # Template scope: `unify`, and a both-sides `let`
@@ -28,6 +30,8 @@ pattern introduces*: none.  The direction says *which side a match may fill*.
   therefore has no pattern-only spelling at the `let` itself
   (`MatchDirectionExamples.mixedFill_*`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

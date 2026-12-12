@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
 
 /-! Pattern references resolve exactly to declared entries. The whole
 program pool covers every pattern used by its instructions, including all
 first-match clauses in source order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ResourceOwnership
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ResourceOwnership
+public import Mathlib.Tactic
 
 /-!
 Stable mutable cells publish independently owned immutable value/type images.
@@ -12,6 +14,8 @@ discovery, synchronization, allocation failure handling and correspondence
 between payload references and the complete native graph remain obligations
 of the runtime implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

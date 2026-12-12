@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLine
 
 /-!
 # Controls for the dividing line
@@ -23,6 +25,9 @@ are free. Each control below fails exactly one hypothesis, or shows that a free 
 * **Absence** is `solvable_switchable`; **knowledge without a solution**, once every pair is
   composable, is `junk_switches`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,9 +131,9 @@ abbrev eaterState (ω : G [] .nm) : ByInstantiation.State := tensor (single (out
 
 /-- The eater taking the system's row, identity `0`. -/
 abbrev eaterFiring (ω : G [] .nm) :
-    RuleSyntax.Firing ℕ decl (ByInstantiation.program ∪ {eater ω}) (eaterState ω).frame :=
+    RuleSyntax.Firing ℕ decl (ByInstantiation.program + {eater ω}) (eaterState ω).frame :=
   RuleSyntax.Contextual.canonical (F := (eaterState ω).frame) (eater ω)
-    (Set.mem_union_right _ (Set.mem_singleton _)) ⟨[0], [], []⟩ []
+    ⟨Sum.inr PUnit.unit, rfl⟩ ⟨[0], [], []⟩ []
 
 theorem eater_information (ω : G [] .nm) :
     (eaterFiring ω).information knowledge (eaterState ω) =
@@ -172,11 +177,11 @@ theorem eater_result_empty (ω : G [] .nm) :
   decide
 
 /-- Every rule of the four-rule program and the eater takes a row. -/
-theorem eater_takes (ω : G [] .nm) : ∀ r ∈ ByInstantiation.program ∪ {eater ω}, r.body.take ≠ [] := by
+theorem eater_takes (ω : G [] .nm) : ∀ r ∈ ByInstantiation.program + {eater ω}, r.body.take ≠ [] := by
   intro r member
-  rcases (Set.mem_union r _ _).mp member with inProgram | isEater
+  rcases RuleSyntax.Program.mem_add.mp member with inProgram | isEater
   · rcases ByInstantiation.mem_program.mp inProgram with h | h | h | h <;> rw [h] <;> simp
-  · rw [Set.mem_singleton_iff.mp isEater]
+  · rw [RuleSyntax.Program.mem_singleton.mp isEater]
     simp
 
 /-- **The rules clause.** The system of the four-rule program with the row `ω!(0)` and the eater
@@ -194,7 +199,7 @@ theorem neighbour_rule_takes_success_row {ω : G [] .nm} (closed : Closed ω) :
     simp [Interface.Frames.applyStore] at member
   refine ⟨composable, succeeds_beside (fun r member => positive_monotone (image_positive r member)) composable
     ⟨outputSystem ω, .refl, single_output_barb closed⟩,
-    ⟨ByInstantiation.program ∪ {eater ω}, (eaterFiring ω).result knowledge (eaterState ω)⟩,
+    ⟨ByInstantiation.program + {eater ω}, (eaterFiring ω).result knowledge (eaterState ω)⟩,
     ⟨rfl, eaterFiring ω, eater_admitted ω, rfl⟩, ?_⟩
   exact never_succeeds_of_stuck (stuck_of_empty (eater_result_empty ω) (eater_takes ω))
     (no_barb_of_empty (eater_result_empty ω))
@@ -214,8 +219,8 @@ def countSystem (ω : G [] .nm) : System := ⟨{countSpawn ω}, single blockerRo
 /-- The firing of the count-checked rule alone, making identity `1`. -/
 abbrev countFiring (ω : G [] .nm) :
     RuleSyntax.Firing ℕ decl ({countSpawn ω} : Prog) (single blockerRow).frame :=
-  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) (countSpawn ω) (Set.mem_singleton _)
-    ⟨[], [], [1]⟩ []
+  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) (countSpawn ω)
+    (RuleSyntax.Program.singletonOccurrence _) ⟨[], [], [1]⟩ []
 
 theorem count_information (ω : G [] .nm) :
     (countFiring ω).information knowledge (single blockerRow) = [] := rfl
@@ -292,32 +297,32 @@ theorem twoBlockers_no_barb (ω : G [] .nm) : ¬ OutBarb ω (tensor (single bloc
 /-- **Beside a second `*@0`, the count-checked rule is refused**: two rows match its pattern at every
 solution. -/
 theorem count_blocked (ω : G [] .nm)
-    (f : RuleSyntax.Firing ℕ decl (({countSpawn ω} : Prog) ∪ ∅)
+    (f : RuleSyntax.Firing ℕ decl (({countSpawn ω} : Prog) + ∅)
       (tensor (single blockerRow) (single blockerRow)).frame) :
     ¬ f.Admits knowledge (tensor (single blockerRow) (single blockerRow)) := by
-  obtain ⟨rule, member, ext, opening, selection, seen⟩ := f
+  obtain ⟨rule, occurrence, ext, opening, selection, seen⟩ := f
   have isCount : rule = countSpawn ω := by
-    rcases member with inside | inside
-    · exact inside
-    · exact inside.elim
+    obtain ⟨i | i, atSite⟩ := occurrence
+    · exact atSite.symm
+    · exact nomatch i
   subst isCount
   rintro ⟨_, _, _, entails⟩
   have information : RuleSyntax.Firing.information knowledge (tensor (single blockerRow) (single blockerRow))
-      ⟨countSpawn ω, member, ext, opening, selection, seen⟩ = [] := rfl
+      ⟨countSpawn ω, occurrence, ext, opening, selection, seen⟩ = [] := rfl
   have holds := entails groundFrame (someGrounding (decl.target ext)) (by
     intro e inside
     rw [information] at inside
     exact nomatch inside)
   have counted : (RuleSyntax.matchesAt knowledge (b := groundFrame) (someGrounding (decl.target ext))
       (RuleSyntax.Firing.row knowledge (tensor (single blockerRow) (single blockerRow))
-        ⟨countSpawn ω, member, ext, opening, selection, seen⟩)
+        ⟨countSpawn ω, occurrence, ext, opening, selection, seen⟩)
       (tensor (single blockerRow) (single blockerRow)).present
       (knowledge.act opening (ByInstantiation.obs blockerRow))).card = 1 :=
     holds.1 (.count (knowledge.act opening (ByInstantiation.obs blockerRow)) 1) (List.mem_singleton_self _)
   have both : ({0, 1} : Finset ℕ) ⊆ RuleSyntax.matchesAt knowledge (b := groundFrame)
       (someGrounding (decl.target ext))
       (RuleSyntax.Firing.row knowledge (tensor (single blockerRow) (single blockerRow))
-        ⟨countSpawn ω, member, ext, opening, selection, seen⟩)
+        ⟨countSpawn ω, occurrence, ext, opening, selection, seen⟩)
       (tensor (single blockerRow) (single blockerRow)).present
       (knowledge.act opening (ByInstantiation.obs blockerRow)) := by
     intro o inside
@@ -385,8 +390,8 @@ def collectSystem (ω : G [] .nm) : System := ⟨{collectSpawn ω}, emptyState�
 /-- The firing of the collect query rule alone, reporting no row and making identity `0`. -/
 abbrev collectFiring (ω : G [] .nm) :
     RuleSyntax.Firing ℕ decl ({collectSpawn ω} : Prog) emptyState.frame :=
-  RuleSyntax.Contextual.canonical (F := emptyState.frame) (collectSpawn ω) (Set.mem_singleton _)
-    ⟨[], [], [0]⟩ [∅]
+  RuleSyntax.Contextual.canonical (F := emptyState.frame) (collectSpawn ω)
+    (RuleSyntax.Program.singletonOccurrence _) ⟨[], [], [0]⟩ [∅]
 
 theorem collect_information (ω : G [] .nm) :
     (collectFiring ω).information knowledge emptyState = [] := rfl
@@ -429,14 +434,14 @@ theorem collectSystem_succeeds (ω : G [] .nm) : (stepParallelSolvable ω).Succe
 whether it sees the row depends on the solution, and freshness of the opening gives a solution where
 it does and one where it does not; no report holds at both. -/
 theorem collect_blocked (ω : G [] .nm)
-    (f : RuleSyntax.Firing ℕ decl (({collectSpawn ω} : Prog) ∪ ∅)
+    (f : RuleSyntax.Firing ℕ decl (({collectSpawn ω} : Prog) + ∅)
       (tensor emptyState (single blockerRow)).frame) :
     ¬ f.Admits knowledge (tensor emptyState (single blockerRow)) := by
   obtain ⟨rule, member, ext, opening, selection, seen⟩ := f
   have isCollect : rule = collectSpawn ω := by
-    rcases member with inside | inside
-    · exact inside
-    · exact inside.elim
+    obtain ⟨i | i, atSite⟩ := member
+    · exact atSite.symm
+    · exact nomatch i
   subst isCollect
   rintro ⟨⟨fresh, _, _, _, _, _, collectLength⟩, _, _, entails⟩
   obtain ⟨reported, rfl⟩ : ∃ reported, seen = [reported] := by

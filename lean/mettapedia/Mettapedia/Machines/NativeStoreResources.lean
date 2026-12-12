@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NativeStoreScopes
+module
+
+public import Mettapedia.Machines.NativeStoreScopes
 
 /-!
 # Native view resources and creation cancellation
@@ -12,6 +14,9 @@ Cancellation fences cannot be evicted before their deadline. If there is no
 room for one, abandonment reports a refusal, even if it released an existing
 capture. Leases remain the fallback when a caller cannot reach the service.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeStoreResources
 

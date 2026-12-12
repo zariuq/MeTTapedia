@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
 
 /-!
 The successful word-iterator publication suffix writes the decoded word before
@@ -7,6 +9,9 @@ stores preserve that order and their complete memory effects. A decode failure
 performs neither store. The reader's decoding and separate error flag belong
 to its preceding interface steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,9 +110,9 @@ theorem target_position_readback (source : SourceMemory) (target : TargetMemory)
     successful_position_readback source word position decoded next sourcePost sourcePublished]
   rfl
 
-private def first : Address := ⟨1, 0, []⟩
-private def second : Address := ⟨2, 0, []⟩
-private def memory : SourceMemory :=
+def first : Address := ⟨1, 0, []⟩
+def second : Address := ⟨2, 0, []⟩
+def memory : SourceMemory :=
   ⟨fun storage element => if (storage = 1 ∨ storage = 2) ∧ element = 0 then
       some (.word 99) else none, fun _ => none⟩
 

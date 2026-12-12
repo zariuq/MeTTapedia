@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.ConversionProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ConversionProgram
 
 /-! # Execution laws for MM0 conversion composition and application spines -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

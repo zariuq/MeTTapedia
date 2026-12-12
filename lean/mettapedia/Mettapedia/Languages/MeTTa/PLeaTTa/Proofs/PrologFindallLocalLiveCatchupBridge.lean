@@ -9,8 +9,13 @@ Main exports: ActiveFindallLocalLiveAnswerResourceAgrees,
   ContextualFindallCollectionLocalLiveCatchupRelates,
   ContextualFindallLocalLiveCatchupRelates
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerExitBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerExitBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallLocalLiveCatchupBridge
 

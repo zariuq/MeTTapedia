@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.PredicateDoctrineClosed
-import Mettapedia.CategoryTheory.PredicateDoctrineEquality
-import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
-import Mettapedia.GSLT.Topos.PresheafPredicateCartesianClosed
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrineClosed
+public import Mettapedia.CategoryTheory.PredicateDoctrineEquality
+public import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
+public import Mettapedia.GSLT.Topos.PresheafPredicateCartesianClosed
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
 # The higher-order predicate fibration over a presheaf category
@@ -19,6 +21,8 @@ This realizes Proposition 19 of Williams and Stay's Native Type Theory.
 Substitution here is a map of presheaves over a fixed category; restriction
 along a change of the indexing category has different logical comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

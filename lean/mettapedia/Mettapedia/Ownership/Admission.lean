@@ -1,6 +1,8 @@
-import Mettapedia.Ownership.Interface
-import Mettapedia.Machines.CMemory.PermissionFlow
-import Mettapedia.Ownership.StepValid
+module
+
+public import Mettapedia.Ownership.Interface
+public import Mettapedia.Machines.CMemory.PermissionFlow
+public import Mettapedia.Ownership.StepValid
 
 /-!
 # Module admission for ownership plans
@@ -11,6 +13,8 @@ projection, scalar operations and compiler remain tested boundaries. Admission
 does prove that every finite execution of the *recorded* control flow avoids
 undefined permission operations and satisfies its recorded result contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

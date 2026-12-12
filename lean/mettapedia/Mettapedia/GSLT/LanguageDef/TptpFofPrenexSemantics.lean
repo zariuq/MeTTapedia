@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationSemantics
 
 /-!
 # Prenex normalization for canonical TPTP FOF NNF
@@ -8,6 +10,9 @@ This module supplies the preceding equivalence-preserving stage.  Quantifiers
 are pulled across conjunction and disjunction with explicit de Bruijn shifts;
 no source spelling participates in capture avoidance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

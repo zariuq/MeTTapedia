@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReadinessSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfDependencyWorklist
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReadinessSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfDependencyWorklist
 
 /-!
 # Structured plain-BNF views for ordered discovery
@@ -11,6 +13,9 @@ graph carrier, not another syntax or execution language. Unknown names and
 grammar/lexical collisions have explicit boundaries below.
 This reference fold does not replace the authored sparse-trie implementation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
 
@@ -573,16 +578,16 @@ theorem admitted_incidence_occurrences (input : PlainBnfSemanticAdmission.Admitt
           (fun key => (key, nameAt (definitionsFromDocument input.document) position))) :=
   incidence_occurrences_exact _ _ (admitted_names_disjoint input) (admitted_references_resolved input)
 
-private def controlSpan : SourceSpan := { start := 0, stop := 1 }
-private def emptyExpression : Expression :=
+def controlSpan : SourceSpan := { start := 0, stop := 1 }
+def emptyExpression : Expression :=
   { alternatives := [{ elements := [], span := controlSpan }], span := controlSpan }
-private def referencesExpression (keys : List String) : Expression :=
+def referencesExpression (keys : List String) : Expression :=
   { alternatives := [{ elements := keys.map (fun key => .reference key controlSpan), span := controlSpan }],
     span := controlSpan }
-private abbrev controlDefinitions : Definitions :=
+abbrev controlDefinitions : Definitions :=
   [⟨"a", emptyExpression, controlSpan⟩,
    ⟨"b", referencesExpression ["a", "a"], controlSpan⟩]
-private def controlLexical (key : String) : LexicalDeclaration :=
+def controlLexical (key : String) : LexicalDeclaration :=
   { referenceName := key, className := "class", matcher := .except [], ruleLabel := "lex",
     origin := { authority := "control", occurrence := 0 } }
 
@@ -648,7 +653,7 @@ theorem foreign_history_changes_the_observation :
         PlainBnfNullableSourceExecution.elementMeaning,
         PlainBnfNullableSourceExecution.isKnown, referencesExpression]
 
-private abbrev duplicateDefinitions : Definitions :=
+abbrev duplicateDefinitions : Definitions :=
   [⟨"a", emptyExpression, controlSpan⟩, ⟨"a", referencesExpression ["a"], controlSpan⟩]
 
 theorem duplicate_definitions_break_position_roundtrip :

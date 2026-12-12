@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
 
 /-!
 # Two receivers racing for one message: rho reduction is not confluent
@@ -37,6 +39,8 @@ side.
   `not_confluent`: the race.
 * `separate_channels_square`, `twin_square`, `twin_joinable`: the twin.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

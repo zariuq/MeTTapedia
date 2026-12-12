@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Subfunctor.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # Native declarations of objects, arrows and representable predicates
@@ -14,6 +16,8 @@ formation trees are constructed before a semantic interpretation is chosen.
 This is a declaration presentation. Its primitive arrow names have not yet
 been quotiented by the composition equations of the supplied category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

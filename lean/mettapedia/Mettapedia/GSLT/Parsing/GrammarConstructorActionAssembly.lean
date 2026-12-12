@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GrammarConstructorActions
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActions
 
 /-!
 # Assembly of typed grammar constructor actions
@@ -10,6 +12,9 @@ conflicting. Finalization constructs the executable `Templates` family only
 when every occurrence has been supplied. Equal source rows at different
 positions remain different occurrences, as in the grammar algebra.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,7 +136,7 @@ theorem Assembly.finish?_action {rules : List CompiledRule}
 /-! Small executable controls. The first row has one `Expr` child; the second
 is nullary. Thus even these fixtures exercise differing indexed action types. -/
 
-private def testAlgebra : ManySortedConstructionAlgebra where
+def testAlgebra : ManySortedConstructionAlgebra where
   Kind := String
   Object := fun _ => Unit
   Source := fun _ => Unit
@@ -139,19 +144,19 @@ private def testAlgebra : ManySortedConstructionAlgebra where
   interpretSource := fun _ => ()
   interpretOperation := fun impossible _ => nomatch impossible
 
-private def testEncoding : ConstructorEncoding testAlgebra where
+noncomputable def testEncoding : ConstructorEncoding testAlgebra where
   value := fun _ _ => .symbol "unit"
   head := fun impossible => nomatch impossible
   operation_exact := fun impossible _ => nomatch impossible
 
-private def testRules : List CompiledRule :=
+def testRules : List CompiledRule :=
   [{ source := { label := "child", category := "Expr", params := [.simple "x" (.base "Expr")], syntaxPattern := [.nonTerminal "x"] },
      atoms := [.nonterminal "x" "Expr" "Expr"],
      body := .node "child" (compileSequence [.nonterminal "x" "Expr" "Expr"]) },
    { source := { label := "leaf", category := "Expr", params := [], syntaxPattern := [] },
      atoms := [], body := .node "leaf" .epsilon }]
 
-private def testBinding : Binding where
+def testBinding : Binding where
   literalRef := fun _ => none
   lexicalSortRef := fun _ => none
   categoryRef := id
@@ -163,13 +168,13 @@ theorem test_rows_are_compiled :
       testRules.map some := by
   rfl
 
-private def testInitial : Assembly testRules testAlgebra id :=
+def testInitial : Assembly testRules testAlgebra id :=
   Assembly.empty testRules testAlgebra id
 
-private def testFirst : Option (Assembly testRules testAlgebra id) :=
+def testFirst : Option (Assembly testRules testAlgebra id) :=
   testInitial.register? ⟨0, by decide⟩ (.input .here)
 
-private def testComplete : Option (Assembly testRules testAlgebra id) := do
+def testComplete : Option (Assembly testRules testAlgebra id) := do
   let first ← testFirst
   first.register? ⟨1, by decide⟩ (.source ())
 

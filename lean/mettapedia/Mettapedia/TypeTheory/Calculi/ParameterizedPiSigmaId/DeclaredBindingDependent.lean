@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PrivateIdentityContexts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PrivateIdentityContexts
 
 /-!
 # Dependent typing of scope-resolved declared bindings
@@ -14,6 +16,8 @@ destination frame. It preserves the original occurrence tree; identity and
 composition are exact at the translated term and do not assert equality of
 fresh allocation receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialVectorRepresentation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialVectorRepresentation
 
 /-!
 # Controls for indexed representation transport
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.IndexedPolynomialVectorRepresentation
 Length preservation alone cannot qualify a representation: changing payloads
 violates its constructor algebra even when the fibre map is an equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContractsControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContractsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
 
 /-!
 # Evidence reuse as reads with a region
@@ -42,6 +44,8 @@ invalidates the evidence; the edit is outside the fine region, and the membershi
 (`unrelated_edit`, `evidence_run_keeps_membership`). Retracting row `0` writes the fine region, and
 the membership fails (`related_edit_breaks`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitionData
-import Mettapedia.Languages.HOLLight.DefinitionReplayModels
-import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitionData
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticDefinitionData
+public import Mettapedia.Languages.HOLLight.DefinitionReplayModels
+import all Mettapedia.Languages.HOLLight.DefinitionReplayModels
+public import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+import all Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+import all Lean.Data.Json.Basic
+import all Lean.Data.Json.FromToJson.Basic
+import all Mathlib.Data.Multiset.Defs
 /-! # The actual semantic-effect definition history through the HOL receiver
 
 The exported defining terms are admitted by the existing registered HOL
@@ -9,6 +16,9 @@ definition operation. Its chronological model construction supplies their
 meanings at all type instances. Specializing those meanings to the indexed
 frame encoding is a further semantic theorem, not assumed by this receiver.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

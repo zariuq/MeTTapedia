@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissionChecks
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissionChecks
 
 /-! # Checked storage updates and complete MM0 admission runs -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

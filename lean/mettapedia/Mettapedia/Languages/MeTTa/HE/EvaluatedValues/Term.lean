@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Marked runtime terms
@@ -32,6 +35,8 @@ observable atom exactly when their erasures are equal.
   `wrap` node over the still-marked `(fr a)`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
@@ -43,7 +48,8 @@ inductive MAtom where
   | var : String → MAtom
   | grounded : GroundedValue → MAtom
   | expr : (evaluated : Bool) → (children : List MAtom) → MAtom
-  deriving Repr, Inhabited
+derive_repr_matchers _root_.Mettapedia.Languages.MeTTa.HE.EvaluatedValues.MAtom
+deriving instance Inhabited for _root_.Mettapedia.Languages.MeTTa.HE.EvaluatedValues.MAtom
 
 namespace MAtom
 

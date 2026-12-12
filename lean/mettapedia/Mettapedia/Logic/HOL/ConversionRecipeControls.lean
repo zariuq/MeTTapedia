@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConversionRecipes
+module
+
+public import Mettapedia.Logic.HOL.ConversionRecipes
 
 /-!
 # Conversion-policy and elaboration controls
@@ -8,6 +10,9 @@ under binders and logical retyping. Policies differ while their target is
 the same retained HOL calculus. Distinct receipts remain distinct recipes,
 and an arbitrary producer earns no authority from suggesting one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

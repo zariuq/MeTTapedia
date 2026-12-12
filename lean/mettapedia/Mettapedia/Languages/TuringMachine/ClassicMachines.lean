@@ -1,5 +1,7 @@
-import Mettapedia.Languages.TuringMachine.Configurations
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Languages.TuringMachine.Configurations
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Machines from the classic papers
@@ -37,6 +39,9 @@ row in the table is a halting state.
 * Brady (1983). "The determination of the value of Rado's noncomputable
   function Σ(k) for four-state Turing machines", Math. Comp. 40.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

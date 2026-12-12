@@ -27,9 +27,14 @@ NOT by OpenPsi. The previous incorrect implementation confused these two systems
 - Bach, "MicroPsi 2: Modeling Motivation" (AGI 2015) - for MicroPsi differences
 -/
 
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
+public import Mathlib.Tactic.FinCases
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.OpenPsi
 

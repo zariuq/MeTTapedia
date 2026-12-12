@@ -1,4 +1,30 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureFiringExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureFiringExecution
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureFiringExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureFiringExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Checked commits preserve both fact membership and logical key identity.
 The extra unpublished-key list is internal to the native commit operation;
@@ -55,7 +81,7 @@ theorem member_returns {α : Type} [DecidableEq α] [BEq α] [LawfulBEq α]
     ["item","items"] (by decide) rfl (by decide +kernel) runner
   by_cases present : item ∈ items <;> simpa [runtime,WireKit.apply,List.contains_eq_mem,present] using actual
 
-private def commitTerm (added : List ClosureMachine.Key) :
+def commitTerm (added : List ClosureMachine.Key) :
     Option (List Pattern × List ClosureMachine.Key) → Term :=
   encodeOption fun result => .application "SnapshotCommit"
     [factsTerm result.1,encodeList ClosureMachine.keyTerm result.2,encodeList ClosureMachine.keyTerm added]
@@ -113,3 +139,5 @@ theorem commit_returns (state : State) (prepared : Executable.Prepared) (snapsho
 #print axioms commit_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+
+end

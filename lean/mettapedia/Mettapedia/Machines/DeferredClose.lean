@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Count
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Count
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Deferred native cancellation under reentrant scopes
@@ -19,6 +22,8 @@ the executable model reports them rather than modeling unsigned underflow.
 This is a scheduler refinement, not verification of a C implementation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.DeferredClose
@@ -29,7 +34,8 @@ variable {Value : Type u}
 inductive Scope where
   | execution
   | metadata
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DeferredClose.Scope
 
 inductive Action where
   | enterExecution
@@ -38,7 +44,8 @@ inductive Action where
   | close (lockAvailable : Bool)
   | observe (index : Nat)
   | callbackEffect (label : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DeferredClose.Action
 
 inductive Event (Value : Type u) where
   | entered (scope : Scope)
@@ -51,7 +58,8 @@ inductive Event (Value : Type u) where
   | observed (value : Option Value)
   | callbackEffect (label : Nat)
   | unmatchedLeave
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DeferredClose.Event
 
 structure Transition (State : Type v) (Value : Type u) where
   next : State
@@ -63,7 +71,8 @@ inductive Phase where
   | live
   | requested
   | claimed
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DeferredClose.Reference.Phase
 
 def Phase.closed : Phase → Bool
   | .live => false
@@ -81,7 +90,8 @@ structure State (Value : Type u) where
   scopes : List Scope
   phase : Phase
   retained : List Value
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DeferredClose.Reference.State
 
 /-- The source specification cancels precisely when pending close becomes
 quiescent. It does not inspect native counters or implementation flags. -/
@@ -124,7 +134,8 @@ structure State (Value : Type u) where
   closed : Bool
   nativeWorkClosed : Bool
   retained : List Value
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DeferredClose.Native.State
 
 def scopeEnter (state : State Value) : State Value :=
   {state with activeEntries := state.activeEntries + 1}
@@ -394,7 +405,8 @@ inductive Callback where
   | effect (label : Nat)
   | metadata (body : Callback)
   | sequence (first second : Callback)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DeferredClose.Callback
 
 def Callback.actions : Callback → List Action
   | .done => []

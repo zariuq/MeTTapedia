@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.AdmissibleEvaluators
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.AdmissibleEvaluators
 
 /-!
 # Steps of presented languages: moving them, and reading the seven rewrites
@@ -21,6 +23,9 @@ Three tools for the extensions of the probe.
   (`runRules_termStep_lowers_or_runs`), and under the evaluator that answers
   nothing the rank is a rank (`silentRankOfRules`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

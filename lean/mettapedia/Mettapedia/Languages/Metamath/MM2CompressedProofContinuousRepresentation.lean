@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedByteScannerGSLT
-import Mettapedia.Languages.Metamath.MM2CompressedIndexCanonicality
-import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerCanonicalHitBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedByteScannerGSLT
+public import Mettapedia.Languages.Metamath.MM2CompressedIndexCanonicality
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerCanonicalHitBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
 
 /-!
 # Continuous compressed-proof public-boundary representation
@@ -18,6 +20,9 @@ boundary.  A later action-simulation theorem must identify a nonempty finite
 MM2 segment that returns to the same relation.  This module supplies the shared
 induction invariant, not that simulation theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

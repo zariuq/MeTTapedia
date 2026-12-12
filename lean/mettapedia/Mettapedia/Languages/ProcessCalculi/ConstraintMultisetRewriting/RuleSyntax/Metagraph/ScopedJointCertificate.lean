@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointPlan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointPlan
 
 /-! # One certificate for live constraints and independent scoped activations
 The scheduling pass is performed at the source's real cuts; the supply
 pass transports that *same* witnessed computation. The target uses its
 own matcher and solver. No equality of chronological effects, solver
 budgets or helper frames is required or concluded. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

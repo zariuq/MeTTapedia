@@ -1,7 +1,9 @@
-import Mathlib.Data.Setoid.Basic
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.LanguageDef.DependentSignatures
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextConversion
+module
+
+public import Mathlib.Data.Setoid.Basic
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextConversion
 
 /-!
 # GSLT reduction at a dependent result sort
@@ -15,6 +17,8 @@ restrict exactly to the objects at the requested sort.
 The index conversion belongs to a selected dependent presentation. Installing
 a new type-level computation in that presentation requires its own authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

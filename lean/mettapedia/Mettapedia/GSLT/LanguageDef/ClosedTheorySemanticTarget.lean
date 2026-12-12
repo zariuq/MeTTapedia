@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TheoryTranslationExt
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryTranslationExt
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

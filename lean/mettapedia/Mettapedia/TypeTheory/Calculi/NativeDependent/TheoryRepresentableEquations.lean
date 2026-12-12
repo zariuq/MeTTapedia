@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualSemanticSubstitution
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationNativeAdmission
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedForgetSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualSemanticSubstitution
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationNativeAdmission
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedForgetSubstitution
 
 /-!
 # Original category equations in the complete native judgment presentation
@@ -10,6 +12,9 @@ independent raw equation declarations. They extend the complete native
 mixed-context rules. Their two formation premises are actual old derivations;
 their model admission is earned separately from complete Yoneda readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

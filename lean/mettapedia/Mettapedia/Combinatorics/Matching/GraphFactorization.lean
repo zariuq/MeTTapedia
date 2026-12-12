@@ -1,7 +1,10 @@
-import Mathlib.Combinatorics.SimpleGraph.Matching
-import Mathlib.Combinatorics.SimpleGraph.Tutte
-import Mathlib.Data.Complex.Basic
-import Mathlib.Data.Sym.Sym2.Order
+module
+
+import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Combinatorics.SimpleGraph.Matching
+public import Mathlib.Combinatorics.SimpleGraph.Tutte
+public import Mathlib.Data.Complex.Basic
+public import Mathlib.Data.Sym.Sym2.Order
 
 /-!
 # Weighted perfect matchings on a graph
@@ -9,6 +12,8 @@ import Mathlib.Data.Sym.Sym2.Order
 The edge-set representation, its equivalence with Mathlib perfect matchings,
 and factorization over alternating components of two disjoint matchings.
 -/
+
+@[expose] public section
 
 open SimpleGraph
 

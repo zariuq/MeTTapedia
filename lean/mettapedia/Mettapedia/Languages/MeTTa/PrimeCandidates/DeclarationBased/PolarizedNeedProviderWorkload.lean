@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceService
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceService
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
 
 /-!
 # Selecting and sharing an input-sensitive inference provider
@@ -14,6 +16,9 @@ The source type qualifies raw Data transport, not the represented theorems.
 The effects are explicit source events, not a model of checker cost. These
 executed controls do not adopt a compiler optimization or a cumulative-tower candidate profile.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

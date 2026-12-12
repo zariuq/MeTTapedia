@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeTheoremRowSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeProductClosure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceProofSuffix
 
 /-!
 # Checked receipt production for the actual numeric pair projection
@@ -13,6 +15,8 @@ The suffix retains the original registered context, cache and receipts. It is
 a separate derived proof suffix, not replacement input or a new source law.
 Numeric syntax, HD/EL, carrier categoricity and native admission are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -92,7 +96,7 @@ def prepare? (before : Registered.State) (ops : Operations) (inputs : Inputs)
     return ⟨run,seed,numericRoot,numeric,conversionRoot⟩
   else none
 
-private theorem read_lookup {state : Registered.State} {index : Nat} {formula : HOL.ClosedFormula Symbol}
+theorem read_lookup {state : Registered.State} {index : Nat} {formula : HOL.ClosedFormula Symbol}
     {reading : ExactFormulaReadback.ReadFact state formula}
     (read : ExactFormulaReadback.read? state index formula = some reading) : state.cache[index]? = some reading.fact := by
   unfold ExactFormulaReadback.read? at read
@@ -193,13 +197,13 @@ def compile? (ops : Operations) (seed universal truth : Theorem) (origin : Strin
     [(ops.numberType,.var (.global "A")),(ops.numberType,.var (.global "B"))]
     [⟨.global "y",ops.numberType⟩,⟨.global "x",ops.numberType⟩] origin
 
-private def readFrom (state : Registered.State) (index : Nat) (formula : HOL.ClosedFormula Symbol)
+def readFrom (state : Registered.State) (index : Nat) (formula : HOL.ClosedFormula Symbol)
     (fact : Theorem) (found : state.cache[index]? = some fact)
     (matched : ExactFormulaReadback.matchesB fact formula = true) : ExactFormulaReadback.ReadFact state formula :=
   ⟨fact,Array.mem_of_getElem? found,(ExactFormulaReadback.matches_sound matched).1,
     (ExactFormulaReadback.matches_sound matched).2⟩
 
-private theorem readFrom_eq (state : Registered.State) (index : Nat) (formula : HOL.ClosedFormula Symbol)
+theorem readFrom_eq (state : Registered.State) (index : Nat) (formula : HOL.ClosedFormula Symbol)
     (fact : Theorem) (found : state.cache[index]? = some fact)
     (matched : ExactFormulaReadback.matchesB fact formula = true) :
     ExactFormulaReadback.read? state index formula = some (readFrom state index formula fact found matched) := by
@@ -211,7 +215,7 @@ private theorem readFrom_eq (state : Registered.State) (index : Nat) (formula : 
   · rename_i value present
     have same : value = fact := Option.some.inj (present.symm.trans found)
     subst value
-    simp only [dif_pos matched]
+    simp only [dite_eq_left matched]
     rfl
 
 /-- Install only after actual prefix lookups and actual signature formation
@@ -314,17 +318,26 @@ def Result.retain {before later : Registered.State} {ops : Operations} (result :
   closed := result.second.closed
   translated := result.second.translated
 
-def ofNative (ops : NativeClauseData.Operations) : Operations :=
-  ⟨ops.o3,ops.o4,ops.c4,ops.c51,ops.c52⟩
+/-- **The number-pair operations of a record contract**: its product operator with its pair and
+projection constants, at the source number type `number`. -/
+def ofRecord {Field : Type} [NativeFieldSchema.FieldIndex Field] (R : NativeFieldSchema.RecordSignature Field)
+    (number : TypeOp) : Operations :=
+  ⟨number, R.product, R.pair, R.first, R.second⟩
 
-theorem ofNative_signature (ops : NativeClauseData.Operations) :
-    (ofNative ops).signature = NativeTheoremRowSource.pairSignature ops := rfl
+theorem ofRecord_signature {Field : Type} [NativeFieldSchema.FieldIndex Field]
+    (R : NativeFieldSchema.RecordSignature Field) (number : TypeOp) :
+    (ofRecord R number).signature =
+      NativeFieldPacking.productSignature R (.op number []) (.op number []) (.op R.product [.op number [], .op number []]) :=
+  rfl
 
 /-- Consumption in a later full source frame needs actual declaration identity,
 not matching printed names. No HD fact or full native table is manufactured. -/
-def asNativeSecond {state : Registered.State} (ops : Operations) (native : NativeClauseData.Operations)
-    (same : ops = ofNative native) (reading : ExactFormulaReadback.ReadFact state ops.signature.secondLaw) :
-    ExactFormulaReadback.ReadFact state (NativeTheoremRowSource.pairSignature native).secondLaw := by
+def asRecordSecond {state : Registered.State} (ops : Operations) {Field : Type}
+    [NativeFieldSchema.FieldIndex Field] (R : NativeFieldSchema.RecordSignature Field) (number : TypeOp)
+    (same : ops = ofRecord R number) (reading : ExactFormulaReadback.ReadFact state ops.signature.secondLaw) :
+    ExactFormulaReadback.ReadFact state
+      (NativeFieldPacking.productSignature R (.op number []) (.op number [])
+        (.op R.product [.op number [], .op number []])).secondLaw := by
   subst ops
   exact reading
 

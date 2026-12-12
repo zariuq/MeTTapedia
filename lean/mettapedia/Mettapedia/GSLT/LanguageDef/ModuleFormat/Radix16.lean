@@ -1,12 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mathlib.Tactic.FinCases
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Tactic.NormNum
+import all Init.Data.Repr
 
 /-! A fixed authored radix algebra and exact 24-bit scalar-data codec.
 Words are representation data; Unicode and lexical-class formation remain
 separate checks. No primitive carrier or source spelling normalization is used. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

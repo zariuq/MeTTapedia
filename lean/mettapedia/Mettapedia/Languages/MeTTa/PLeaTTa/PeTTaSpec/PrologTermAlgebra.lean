@@ -4,7 +4,11 @@ Purpose: Canonical first-order denotation for independent Prolog terms.
 Trusted boundary: none
 Main exports: Tree, Term.denote, TreeSubstitution, DenotationalUnifier
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.Canonical
 

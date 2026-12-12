@@ -1,6 +1,30 @@
-import Mettapedia.Languages.MM0.HOLKernelLogicalOperationProofs
-import Mettapedia.Languages.MM0.HOLKernelInferenceProofs
-import Mettapedia.Languages.MM0.HOLKernelBindingProofs
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelLogicalOperationProofs
+public import Mettapedia.Languages.MM0.HOLKernelInferenceProofs
+public import Mettapedia.Languages.MM0.HOLKernelBindingProofs
+
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Legacy
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.List.Lex
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.MM0.HOLKernelLogicalOperationProofs
+import all Mettapedia.Languages.MM0.HOLKernelInferenceProofs
+import all Mettapedia.Languages.MM0.HOLKernelBindingProofs
+
+public section
 
 /-!
 # Checked application and logical congruence in maintained MM0 HOL
@@ -187,7 +211,7 @@ def conjunctionCongruence (signature : Signature sorts terms)
   let right := HOLKernelLogicalOperationProofs.conjunctionUnfolding signature profile first' second' firstSorted' secondSorted'
   have operationSorted : Preterm.HasType terms context (.term (profile.reference .conjunction)) [] signature.ids.object := by
     simpa [HOLKernelLogicalOperations.Operator.declaration] using
-      Preterm.HasType.term (profile.declared .conjunction)
+      @Preterm.HasType.term terms context _ _ (profile.declared .conjunction)
   let constantTyping := HOLKernelLogicalOperationProofs.conjunctionTyping (hypotheses := hypotheses) signature profile antecedent antecedentSorted
   let expanded := binaryApplication signature rules binding antecedent (boolType signature.symbol) (boolType signature.symbol)
     (boolType signature.symbol) (.term (profile.reference .conjunction)) first first' second second'
@@ -221,7 +245,7 @@ def disjunctionCongruence (signature : Signature sorts terms)
   let right := HOLKernelLogicalOperationProofs.disjunctionUnfolding signature profile first' second' firstSorted' secondSorted'
   have operationSorted : Preterm.HasType terms context (.term (profile.reference .disjunction)) [] signature.ids.object := by
     simpa [HOLKernelLogicalOperations.Operator.declaration] using
-      Preterm.HasType.term (profile.declared .disjunction)
+      @Preterm.HasType.term terms context _ _ (profile.declared .disjunction)
   let constantTyping := HOLKernelLogicalOperationProofs.disjunctionTyping (hypotheses := hypotheses) signature profile antecedent antecedentSorted
   let expanded := binaryApplication signature rules binding antecedent (boolType signature.symbol) (boolType signature.symbol)
     (boolType signature.symbol) (.term (profile.reference .disjunction)) first first' second second'
@@ -255,7 +279,7 @@ def implicationCongruence (signature : Signature sorts terms)
   let right := HOLKernelLogicalOperationProofs.implicationUnfolding signature profile first' second' firstSorted' secondSorted'
   have operationSorted : Preterm.HasType terms context (.term (profile.reference .implication)) [] signature.ids.object := by
     simpa [HOLKernelLogicalOperations.Operator.declaration] using
-      Preterm.HasType.term (profile.declared .implication)
+      @Preterm.HasType.term terms context _ _ (profile.declared .implication)
   let constantTyping := HOLKernelLogicalOperationProofs.implicationTyping (hypotheses := hypotheses) signature profile antecedent antecedentSorted
   let expanded := binaryApplication signature rules binding antecedent (boolType signature.symbol) (boolType signature.symbol)
     (boolType signature.symbol) (.term (profile.reference .implication)) first first' second second'
@@ -290,7 +314,7 @@ def equalityCongruence (signature : Signature sorts terms)
   let right := HOLKernelLogicalOperationProofs.equalityUnfolding signature profile domain first' second' domainSorted firstSorted' secondSorted'
   have operationSorted : Preterm.HasType terms context (.app (.term (profile.reference .equality)) domain) [] signature.ids.object :=
     .regular (by simpa [HOLKernelLogicalOperations.Operator.declaration] using
-      Preterm.HasType.term (profile.declared .equality)) domainSorted
+      @Preterm.HasType.term terms context _ _ (profile.declared .equality)) domainSorted
   let constantTyping := HOLKernelLogicalOperationProofs.equalityTyping (hypotheses := hypotheses) signature profile antecedent domain antecedentSorted domainSorted
   let expanded := binaryApplication signature rules binding antecedent domain domain
     (boolType signature.symbol) (.app (.term (profile.reference .equality)) domain) first first' second second'
@@ -319,7 +343,7 @@ def negationCongruence (signature : Signature sorts terms)
   have operationSorted : Preterm.HasType terms context (.term (profile.reference .negation))
       [] signature.ids.object := by
     simpa [HOLKernelLogicalOperations.Operator.declaration] using
-      Preterm.HasType.term (profile.declared .negation)
+      @Preterm.HasType.term terms context _ _ (profile.declared .negation)
   let constantTyping := HOLKernelLogicalOperationProofs.negationTyping (hypotheses := hypotheses) signature profile
     antecedent antecedentSorted
   let expanded := HOLKernelInferenceProofs.Native.applicationArgument signature rules
@@ -356,7 +380,7 @@ def universalCongruence (signature : Signature sorts terms)
   have operationSorted : Preterm.HasType terms context
       (.app (.term (profile.reference .universal)) domain) [] signature.ids.object :=
     .regular (by simpa [HOLKernelLogicalOperations.Operator.declaration] using
-      Preterm.HasType.term (profile.declared .universal)) domainSorted
+      @Preterm.HasType.term terms context _ _ (profile.declared .universal)) domainSorted
   let constantTyping := HOLKernelLogicalOperationProofs.universalTyping (hypotheses := hypotheses) signature profile
     antecedent domain antecedentSorted domainSorted
   let expanded := HOLKernelInferenceProofs.Native.applicationArgument signature rules
@@ -399,7 +423,7 @@ def existentialCongruence (signature : Signature sorts terms)
   have operationSorted : Preterm.HasType terms context
       (.app (.term (profile.reference .existential)) domain) [] signature.ids.object :=
     .regular (by simpa [HOLKernelLogicalOperations.Operator.declaration] using
-      Preterm.HasType.term (profile.declared .existential)) domainSorted
+      @Preterm.HasType.term terms context _ _ (profile.declared .existential)) domainSorted
   let constantTyping := HOLKernelLogicalOperationProofs.existentialTyping (hypotheses := hypotheses) signature profile
     antecedent domain antecedentSorted domainSorted
   let expanded := HOLKernelInferenceProofs.Native.applicationArgument signature rules
@@ -879,3 +903,5 @@ theorem existentialCongruence_varsBelow (signature : Signature sorts terms)
 #print axioms universalCongruence_varsBelow
 #print axioms application_varsBelow
 end Mettapedia.Languages.MM0.HOLKernelCongruence
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
+module
+
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
 
 /-!
 # Chapter 7 (core-generic): Provability / enumerability scaffolding
@@ -13,6 +15,8 @@ This file packages a minimal version of (2) that is strong enough to *derive*
 `HasNearOptimalVerifiedProgramsForAllHistories`, and therefore supply the `nearOptimal` field of
 `AIXItlConvergenceAssumptions`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI.Core
 

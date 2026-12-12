@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
 
 /-!
 # Canonical interleavings: completeness of partial-order reduction
@@ -28,6 +30,8 @@ dependent. The key must be kept by transport, alikeness and residuals.
   when the oracle declares it independent and its keys are inverted, so a pair the oracle does not
   declare independent is kept in every order that runs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

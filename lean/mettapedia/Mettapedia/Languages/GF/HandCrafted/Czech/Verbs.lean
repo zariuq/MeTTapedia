@@ -13,8 +13,11 @@ Ported from: gf-rgl/src/czech/ResCze.gf (lines 552-619)
 2. **haveVerbForms** (mít) - to have (irregular)
 3. **iii_kupovatVerbForms** (kupovat) - productive -ovat class
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Verbs
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.EquivariantLinearKernel
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.EquivariantLinearKernel
 
 /-!
 # Hidden-neuron permutation symmetry
@@ -29,6 +31,8 @@ The results do not characterize every affine equivariant map as in the source's
 Theorem 5.1, prove universal approximation, classify scaling symmetries, or
 establish empirical performance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.HiddenNeuronPermutationSymmetry
 

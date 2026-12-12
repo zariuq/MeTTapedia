@@ -6,7 +6,11 @@ Trusted boundary: none
 Main exports: TermUnifier, IsMostGeneralUnifier, OrderedMguFold,
   ResolvesTypedSharedResult, IsMostGeneralUnifier.extend_one
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.TypedSharedResult
 

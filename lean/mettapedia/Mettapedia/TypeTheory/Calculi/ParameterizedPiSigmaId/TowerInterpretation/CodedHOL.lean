@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedReading
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedCodedReading
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
 
 /-!
 # Coded HOL terms with the actual annotated set meaning
@@ -12,6 +14,8 @@ operations. The entire source term grammar commutes with that interpretation.
 This is semantic correspondence of generated HOL syntax; retained derivations
 of its theory laws and native implementation qualification remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

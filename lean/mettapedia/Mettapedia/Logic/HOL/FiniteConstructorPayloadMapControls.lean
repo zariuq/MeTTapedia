@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
-import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadRetraction
-import Mettapedia.Logic.HOL.FiniteConstructorSeparation
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
+public import Mettapedia.Logic.HOL.ConstructorFieldRepresentationControls
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadRetraction
+public import Mettapedia.Logic.HOL.FiniteConstructorSeparation
 
 /-!
 # Heterogeneous finite-payload map controls
@@ -13,6 +15,9 @@ Its target row reorders and duplicates fields as `[E,N,E]`.
 The decoder and its source selection/injectivity premises are the existing
 recursive-space provider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -114,7 +119,7 @@ def readComputation {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
   rw [readProgram,abstractFields_subst _ _ _ readBody_natural]
   rfl
 
-private theorem selection_subst {Γ Ξ : Ctx Base} {type : Ty Base}
+theorem selection_subst {Γ Ξ : Ctx Base} {type : Ty Base}
     (images : Subst Const Γ Ξ) (selection : Term Const Γ (SelectionProofs.Selection type)) :
     HOL.subst images (SelectionProofs.principle selection) = SelectionProofs.principle (HOL.subst images selection) := by
   simp only [SelectionProofs.principle,HOL.subst,SelectionProofs.subst_instanceFormula,subst_weaken,Subst.lift]
@@ -219,7 +224,7 @@ theorem distinct_source_payloads : model.denote fieldPayload values ≠ model.de
   intro same
   exact result ((model.eqv_iff_eq_of_fullDomains full _ _).mpr same)
 
-private def composedEncoded {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
+def composedEncoded {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
     {sourceRow targetRow : List (Ty Base)} {sourceRest targetRest : List (List (Ty Base))}
     (lower : InventoryMaps Const Γ (sourceRow :: sourceRest) (targetRow :: targetRest))
     (raise : InventoryMaps Const Γ (targetRow :: targetRest) (sourceRow :: sourceRest))

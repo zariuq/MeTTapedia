@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.StepSpendObservation
-import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
+module
+
+public import Mettapedia.GSLT.Dynamics.StepSpendObservation
+public import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
 
 /-!
 # Graded LanguageDef semantics through observation disciplines
@@ -10,6 +12,9 @@ objects through the generic occurrence observation discipline.  It introduces
 no second graded semantics: `toFreeGSLT` and `toInertGSLT` remain the existing
 generic spend lifts.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GradedObservationDiscipline
 

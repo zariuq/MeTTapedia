@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticLeafBoundaryRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticLeafBoundaryRefinement
 
 /-!
 # Retained boundary insertion in an enclosing static constructor
@@ -13,6 +15,9 @@ This is the one-argument application case of structural frame refinement.
 General argument spines, collections, binder lifting and composed source
 substitutions still require their recursive construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

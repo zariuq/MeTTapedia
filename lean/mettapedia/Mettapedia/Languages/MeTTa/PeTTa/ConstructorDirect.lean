@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorEvaluation
 
 /-!
 # Completed operand schedules realized by direct data construction
@@ -7,6 +9,8 @@ The schedule's operand derivations are executed by the existing source rules.
 Each alternative keeps its own binding packet. Held earlier values are only
 resolved under the branch that finishes their suffix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

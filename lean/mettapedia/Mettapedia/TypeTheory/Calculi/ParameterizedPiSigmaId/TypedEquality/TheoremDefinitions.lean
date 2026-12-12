@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
 
 /-!
 # Theorems published by name
@@ -33,6 +35,8 @@ package (`Rules.withTheorem`): the constant is declared at `T`, and its δ-rule
   (`withTheorem_sn`), and so does the emptiness of a closed type without the
   name (`withTheorem_uninhabited`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
 
 /-!
 # Comparing computational and slice-derived native sum adjunctions
@@ -9,6 +11,9 @@ Adjoint uniqueness compares these presentations canonically. The comparison
 respects their units and arbitrary target readouts; equality of chosen
 units is not assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

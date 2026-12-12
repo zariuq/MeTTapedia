@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStepControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStepControls
 
 /-!
 # Scope ledgers retain continuations and captures across activations
@@ -10,6 +12,8 @@ publishes a later schema capturing its rule local. A subsequent activation
 keeps that earlier capture while allocating new locals above the ledger.
 Omitting the continuation or prior captured scope gives genuine collisions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

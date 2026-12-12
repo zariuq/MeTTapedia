@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceMM2EvidenceMaterial
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceMaterial
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceMM2EvidenceMaterial
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceMaterial
+
+@[expose] public section
 
 /-!
 # Typed proof receipts for actual MM2 ground matcher rows
@@ -352,3 +356,5 @@ theorem native_typed_readouts :
 end ActualJoin
 
 end Mettapedia.GSLT.Logic.ProgrammableSpaceMM2EvidenceHorn
+
+end

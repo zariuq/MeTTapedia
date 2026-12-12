@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
+import all Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
 
 /-! # Guest admission supplies the types of its contraction wrappers -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

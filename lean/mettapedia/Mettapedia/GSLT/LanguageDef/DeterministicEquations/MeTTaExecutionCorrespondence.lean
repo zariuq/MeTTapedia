@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaInvocationExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaInvocationExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory

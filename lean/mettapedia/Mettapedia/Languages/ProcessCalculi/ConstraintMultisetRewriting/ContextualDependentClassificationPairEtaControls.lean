@@ -1,5 +1,22 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEta
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEta
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsControls
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEta
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsControls
 
 /-!
 # A pair against a neutral term, on concrete stores
@@ -15,6 +32,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
 
 Every run is the actual solver in the actual driver, evaluated by the kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -117,10 +137,10 @@ theorem projector_in_fragment : InFragmentStore projectorStore := by
 
 /-! ## Runs -/
 
-theorem projector_heads_suspended : (run headsOnly projectorStore 8).readout = .suspended := by decide +kernel
+theorem projector_heads_suspended : (run headsOnly projectorStore 8).readout = .suspended := by kernel_reflexivity
 
 /-- **The pairs solver commits**, with the answer `H := λ p. fst p`. -/
-theorem projector_committed : (run pairsOnly projectorStore 8).readout = .commit := by decide +kernel
+theorem projector_committed : (run pairsOnly projectorStore 8).readout = .commit := by kernel_reflexivity
 
 theorem projector_in_fragment_principal : InFragmentStore projectorStore ∧
     ∃ state finished, run pairsOnly projectorStore 8 = .solved state finished ∧
@@ -133,27 +153,27 @@ theorem projector_in_fragment_principal : InFragmentStore projectorStore ∧
   | stuck _ => rw [outcome] at committed; cases committed
   | cutoff _ => rw [outcome] at committed; cases committed
 
-theorem pairEta_refuted : (run pairsOnly pairEtaStore 8).readout = .refuted := by decide +kernel
+theorem pairEta_refuted : (run pairsOnly pairEtaStore 8).readout = .refuted := by kernel_reflexivity
 
 theorem pairEta_unsolvable : ¬ (frames setting.levels).Solvable pairEtaStore :=
   drive_refuted pairsOnly 8 _ pairEta_refuted
 
-theorem pairConstant_refuted : (run pairsOnly pairConstantStore 8).readout = .refuted := by decide +kernel
+theorem pairConstant_refuted : (run pairsOnly pairConstantStore 8).readout = .refuted := by kernel_reflexivity
 
 theorem pairConstant_unsolvable : ¬ (frames setting.levels).Solvable pairConstantStore :=
   drive_refuted pairsOnly 8 _ pairConstant_refuted
 
 /-- **Regressions.** -/
-theorem projections_pairs_refuted : (run pairsOnly projectionsStore 8).readout = .refuted := by decide +kernel
-theorem sameHeads_pairs_committed : (run pairsOnly sameHeadsStore 8).readout = .commit := by decide +kernel
+theorem projections_pairs_refuted : (run pairsOnly projectionsStore 8).readout = .refuted := by kernel_reflexivity
+theorem sameHeads_pairs_committed : (run pairsOnly sameHeadsStore 8).readout = .commit := by kernel_reflexivity
 theorem twin_pairs_committed :
     (run pairsOnly ContextualDependentTwinsUnder.Controls.twinStore 8).readout = .commit := by decide +kernel
 
 /-! ## Still unread, at budget 16 -/
 
 theorem projectionSpine_pairs_suspended : (run pairsOnly projectionSpineStore 8).readout = .suspended := by
-  decide +kernel
-theorem endpoint_pairs_suspended : (run pairsOnly endpointStore 8).readout = .suspended := by decide +kernel
+  kernel_reflexivity
+theorem endpoint_pairs_suspended : (run pairsOnly endpointStore 8).readout = .suspended := by kernel_reflexivity
 
 end ContextualDependentClassificationPairEta.Controls
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

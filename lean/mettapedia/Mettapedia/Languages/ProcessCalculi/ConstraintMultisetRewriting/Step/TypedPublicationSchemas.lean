@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramSchemas
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramSchemas
 
 /-!
 # Source schemas with retained output typings
@@ -9,6 +11,9 @@ with their original environments. Matching uses explicit telescope arguments. Pu
 licensed at every matching solution. A certified principal answer reduces
 exactly these declared-type checks to checks at that answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

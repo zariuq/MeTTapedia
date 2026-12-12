@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-import Mettapedia.TypeTheory.ContextualKleisliAdjunction
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+public import Mettapedia.TypeTheory.ContextualKleisliAdjunction
 
 /-!
 # No terminal object in the occurrence-sensitive contextual Kleisli category
@@ -15,6 +17,8 @@ finite products. The obstruction does not assert failure of every binary
 product, change the equality of programs, or select another effect model.
 Ordinary value types still have their usual terminal singleton.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Algorithms.Compression.ParameterizedDag
+module
+
+public import Mettapedia.Algorithms.Compression.ParameterizedDag
 
 /-! Positive and negative controls for shared, finite DAG parameter slots. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,7 +36,7 @@ theorem wrong_assignment_length_is_rejected :
 
 theorem out_of_range_choice_is_rejected : select [[false]] [1] = none := rfl
 
-private def sharedTemplate : List TemplateRecord :=
+def sharedTemplate : List TemplateRecord :=
   [.parameter 0, .parameter 1, .parameter 0, .fixed (.node [] [0, 1, 2])]
 
 theorem repeated_slot_preserves_one_assignment :

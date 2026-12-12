@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86ConditionByte
-import Mettapedia.Machines.TIsa.X86NativeJcc
+module
+
+public import Mettapedia.Machines.TIsa.X86ConditionByte
+public import Mettapedia.Machines.TIsa.X86NativeJcc
 
 /-!
 # Materializing a t-ISA comparison with SETcc and MOVZX
@@ -8,6 +10,9 @@ Both emitter instructions force a REX prefix, so every destination
 uses its own low byte. The generated Sail handlers first write that
 byte and then zero-extend it back into the same register.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

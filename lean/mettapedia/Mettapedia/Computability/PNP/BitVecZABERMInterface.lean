@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABVisibleState
-import Mettapedia.Computability.PNP.CanonicalZABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABVisibleState
+public import Mettapedia.Computability.PNP.CanonicalZABERMInterface
 
 /-!
 # P vs NP grassroots: the canonical exact ERM route when `z` is already bit-valued
@@ -11,6 +13,8 @@ So the remaining burden is now phrased on the raw full visible bit data domain
 itself: one sample assignment, one equality to the ERM wrapper, and one
 agreement bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

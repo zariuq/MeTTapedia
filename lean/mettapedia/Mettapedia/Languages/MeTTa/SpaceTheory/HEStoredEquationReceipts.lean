@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
-import Mettapedia.Languages.MeTTa.HE.ContextualData
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+public import Mettapedia.Languages.MeTTa.HE.ContextualData
 
 /-! # Observing a bounded HE equation lookup before evaluating a body
 
@@ -7,6 +9,9 @@ An alternative names its physical occurrence in this lookup, not just its
 head, body or ordinal among successes. The raw equation stays inert; fresh
 pattern, fresh body and returned bindings belong to the call. A position
 is snapshot-relative; it is not an immutable ID across space edits. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEStoredEquationReceipts
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE

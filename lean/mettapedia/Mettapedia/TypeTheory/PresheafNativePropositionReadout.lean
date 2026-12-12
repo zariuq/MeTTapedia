@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateRefinement
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateRefinement
 
 /-!
 # Native proposition readouts and the fixed truth-proof family
@@ -9,6 +11,9 @@ maps. The truth-proof family is fixed over the global sieve presheaf; its
 fibres are subsingleton and contain proofs exactly at the maximal sieve.
 No internal universe or proof-relevant witness reconstruction is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

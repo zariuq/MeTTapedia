@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthority
 
 /-!
 # A binder-bearing structural authority canary
@@ -19,6 +21,9 @@ cover wrong-claim rejection, namespace collapse, and the directional nature
 of meaning preservation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthorityCanary
@@ -36,17 +41,17 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthority
 
 /-- Prefix a symbol by one namespace marker.  The list-level definition makes
 injectivity independent of any assumptions about textual delimiters. -/
-private def tag (marker : Char) (name : String) : String :=
+def tag (marker : Char) (name : String) : String :=
   String.ofList (marker :: name.toList)
 
-private theorem tag_injective (marker : Char) :
+theorem tag_injective (marker : Char) :
     Function.Injective (tag marker) := by
   intro left right equality
   have listEquality : marker :: left.toList = marker :: right.toList :=
     String.ofList_injective equality
   exact String.toList_injective (List.cons.inj listEquality).2
 
-private def symbols : CalculusLanguageSymbols where
+def symbols : CalculusLanguageSymbols where
   sort := tag 's'
   constructor := tag 'c'
   relation := tag 'p'
@@ -55,42 +60,42 @@ private def symbols : CalculusLanguageSymbols where
   judgment := tag 'j'
   rule := tag 'r'
 
-private def sourceExprName := "binding-source-expr"
-private def sourceAtomName := "binding-source-atom"
-private def sourceBinderName := "binding-source-bind"
-private def sourceJudgmentName := "binding-source-holds"
-private def sourceRuleName := "binding-source-axiom"
+def sourceExprName := "binding-source-expr"
+def sourceAtomName := "binding-source-atom"
+def sourceBinderName := "binding-source-bind"
+def sourceJudgmentName := "binding-source-holds"
+def sourceRuleName := "binding-source-axiom"
 
-private def sourceExpr : TypeDecl := TypeDecl.plain sourceExprName
+def sourceExpr : TypeDecl := TypeDecl.plain sourceExprName
 
-private def sourceAtomDeclaration : GrammarRule :=
+def sourceAtomDeclaration : GrammarRule :=
   { label := sourceAtomName
     category := sourceExprName
     params := []
     syntaxPattern := [] }
 
 /-- The authored source signature contains a real binding position. -/
-private def sourceBinderDeclaration : GrammarRule :=
+def sourceBinderDeclaration : GrammarRule :=
   { label := sourceBinderName
     category := sourceExprName
     params := [.abstraction "body" (.base sourceExprName)]
     syntaxPattern := [] }
 
-private def sourceAtom : Pattern := .apply sourceAtomName []
+def sourceAtom : Pattern := .apply sourceAtomName []
 
-private def sourceBoundTerm : Pattern :=
+def sourceBoundTerm : Pattern :=
   .apply sourceBinderName [.lambda none (.bvar 0)]
 
 def sourceClaim : Pattern :=
   .apply sourceJudgmentName [sourceBoundTerm]
 
-private def sourceRule : RuleSchema :=
+def sourceRule : RuleSchema :=
   { id := ⟨sourceRuleName⟩
     metavariables := []
     premises := []
     conclusion := sourceClaim }
 
-private def sourceDefinition : CalculusLanguageDef :=
+def sourceDefinition : CalculusLanguageDef :=
   { name := "binding-authority-source"
     types := [sourceExpr]
     terms := [sourceAtomDeclaration, sourceBinderDeclaration]
@@ -102,15 +107,15 @@ private def sourceDefinition : CalculusLanguageDef :=
 
 /-- One target-only constructor witnesses that semantic preservation is
 directional and that the target is not merely a renamed copy. -/
-private def targetOnlyName := tag 'x' "binding-target-only"
+def targetOnlyName := tag 'x' "binding-target-only"
 
-private def targetOnlyDeclaration : GrammarRule :=
+def targetOnlyDeclaration : GrammarRule :=
   { label := targetOnlyName
     category := symbols.sort sourceExprName
     params := []
     syntaxPattern := [] }
 
-private def targetDefinition : CalculusLanguageDef :=
+def targetDefinition : CalculusLanguageDef :=
   { name := "binding-authority-target"
     types := sourceDefinition.types.map
       (mapTypeDecl symbols.toLanguageDefSymbolMap)
@@ -144,7 +149,7 @@ private theorem targetLanguage_validate :
       TypeExpr.baseNames, symbols, sourceAtomName, sourceBinderName,
       targetOnlyName, tag]
 
-private theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
+theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [sourceLanguage_validate]
   simp [sourceDefinition, sourceRule, sourceClaim, sourceBoundTerm,
@@ -165,7 +170,7 @@ private theorem sourceDefinition_valid : sourceDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private theorem targetDefinition_valid : targetDefinition.isValid = true := by
+theorem targetDefinition_valid : targetDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [targetLanguage_validate]
   simp [targetDefinition, sourceDefinition, sourceRule, sourceClaim,
@@ -189,26 +194,26 @@ private theorem targetDefinition_valid : targetDefinition.isValid = true := by
     CalculusLanguageDef.conversionDeclarationValid, symbols]
   decide
 
-private def sourceValidated : ValidatedCalculusLanguageDef :=
+def sourceValidated : ValidatedCalculusLanguageDef :=
   ⟨sourceDefinition, sourceDefinition_valid⟩
 
-private def targetValidated : ValidatedCalculusLanguageDef :=
+def targetValidated : ValidatedCalculusLanguageDef :=
   ⟨targetDefinition, targetDefinition_valid⟩
 
-private def sourceObject : CertificateGSLT.Object := ⟨sourceValidated⟩
-private def targetObject : CertificateGSLT.Object := ⟨targetValidated⟩
+def sourceObject : CertificateGSLT.Object := ⟨sourceValidated⟩
+def targetObject : CertificateGSLT.Object := ⟨targetValidated⟩
 
 def targetClaim : Pattern :=
   mapJudgmentPattern symbols sourceClaim
 
-private def targetOnlyTerm : Pattern := .apply targetOnlyName []
+def targetOnlyTerm : Pattern := .apply targetOnlyName []
 
-private def targetOnlyClaim : Pattern :=
+def targetOnlyClaim : Pattern :=
   .apply (symbols.judgment sourceJudgmentName) [targetOnlyTerm]
 
 /-! ## Complete structural and proof-relevant action -/
 
-private def structural :
+def structural :
     CalculusStructuralMorphism sourceValidated targetValidated where
   symbols := symbols
   mapsTypes declaration membership := by
@@ -253,12 +258,12 @@ private def structural :
     change (none : Option ConversionDecl) = some declaration at equality
     simp at equality
 
-private def sourceInstance : RuleInstance := ⟨⟨sourceRuleName⟩, []⟩
+def sourceInstance : RuleInstance := ⟨⟨sourceRuleName⟩, []⟩
 
-private def targetInstance : RuleInstance :=
+def targetInstance : RuleInstance :=
   ⟨⟨symbols.rule sourceRuleName⟩, []⟩
 
-private theorem source_instantiates :
+theorem source_instantiates :
     instantiateRule? sourceValidated sourceInstance =
       some ([], sourceClaim) := by
   simp [instantiateRule?, sourceValidated, sourceDefinition, sourceRule,
@@ -267,7 +272,7 @@ private theorem source_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_instantiates :
+theorem target_instantiates :
     instantiateRule? targetValidated targetInstance =
       some ([], targetClaim) := by
   simp [instantiateRule?, targetValidated, targetDefinition,
@@ -277,11 +282,11 @@ private theorem target_instantiates :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?, symbols]
 
-private def targetOpen : OpenDerivation targetValidated [] targetClaim :=
+def targetOpen : OpenDerivation targetValidated [] targetClaim :=
   .byRule targetInstance
     (instantiateRule?_eq_some_iff_application.mp target_instantiates) .nil
 
-private theorem source_application_shape
+theorem source_application_shape
     (ruleInstance : RuleInstance) {premises : List Pattern}
     {conclusion : Pattern}
     (application : RuleApplication sourceValidated ruleInstance premises
@@ -348,7 +353,7 @@ private theorem target_application_shape
           have outputs := reconstructed.outputs_unique canonical
           exact ⟨rfl, outputs.1, outputs.2⟩
 
-private def proofEmbedding :
+def proofEmbedding :
     BindingJudgmentEmbedding sourceObject targetObject where
   structural := structural
   constructor_injective := tag_injective 'c'
@@ -361,17 +366,17 @@ private def proofEmbedding :
 
 /-! ## Independent semantics and generated authority -/
 
-private def SourceMeaning (claim : Pattern) : Prop :=
+def SourceMeaning (claim : Pattern) : Prop :=
   claim = sourceClaim
 
-private def TargetMeaning (claim : Pattern) : Prop :=
+def TargetMeaning (claim : Pattern) : Prop :=
   claim = targetClaim ∨ claim = targetOnlyClaim
 
-private theorem source_rules_sound : RulesSound sourceObject SourceMeaning := by
+theorem source_rules_sound : RulesSound sourceObject SourceMeaning := by
   intro ruleInstance premises conclusion application _premisesMeaning
   exact (source_application_shape ruleInstance application).2.2
 
-private theorem target_rules_sound : RulesSound targetObject TargetMeaning := by
+theorem target_rules_sound : RulesSound targetObject TargetMeaning := by
   intro ruleInstance premises conclusion application _premisesMeaning
   exact Or.inl (target_application_shape ruleInstance application).2.2
 
@@ -394,7 +399,7 @@ def semanticEmbedding :
     subst claim
     exact Or.inl rfl
 
-private def sourceClosed :
+def sourceClosed :
     (derivationClone sourceObject).Hom [] sourceClaim :=
   .byRule sourceInstance
     (instantiateRule?_eq_some_iff_application.mp source_instantiates) .nil
@@ -403,7 +408,7 @@ def sourceCertificate :
     (contract sourcePresentation).Certificate () :=
   ⟨sourceClaim, sourceClosed⟩
 
-private def generatedTranslation := BindingSemanticEmbedding.map semanticEmbedding
+def generatedTranslation := BindingSemanticEmbedding.map semanticEmbedding
 
 /-! ## Positive and negative controls -/
 

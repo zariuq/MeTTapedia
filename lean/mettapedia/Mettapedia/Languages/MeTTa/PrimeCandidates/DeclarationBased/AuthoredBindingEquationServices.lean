@@ -1,11 +1,66 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpressions
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationWire
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpressions
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationWire
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
+
+public meta import Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices
+import all Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public meta import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+import all Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpressions
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpressions
+public meta import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+import all Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+public meta import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationWire
+import all Mettapedia.GSLT.LanguageDef.BindingCollectionEquationWire
+public meta import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+import all Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceRegistry
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Optional literal declared-calculus attachment of authored binding equations
@@ -895,15 +950,15 @@ end FiniteDeclarations
 namespace External
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-private abbrev pattern := CertificateDataEncoding.patternCodec
-private abbrev head := WithScalars.towerHeadCodec binaryScalars
+abbrev pattern := CertificateDataEncoding.patternCodec
+abbrev head := WithScalars.towerHeadCodec binaryScalars
 
 def nativeTerm (arity : Nat) : Codec (Tower.Tm arity) := pattern.mapped
   (WithScalars.encodeTm binaryScalars head)
   (WithScalars.decodeTm? binaryScalars head arity)
   (WithScalars.decodeTm?_encodeTm binaryScalars head)
 
-private def data : Codec Data := ⟨id, some, fun _ => rfl⟩
+def data : Codec Data := ⟨id, some, fun _ => rfl⟩
 def word : Codec (List Binary.Alphabet) := Codec.string.mapped Binary.Text.render
   Binary.Text.parse Binary.Text.parse_render
 
@@ -924,9 +979,9 @@ def requestCodec (arity : Nat) : Codec (Request arity) :=
       fields.2.2.1, fields.2.2.2.1, fields.2.2.2.2.1, fields.2.2.2.2.2.1,
       fields.2.2.2.2.2.2.1, fields.2.2.2.2.2.2.2⟩) (fun _ => rfl)
 
-private def roleNumber : Role → Nat
+def roleNumber : Role → Nat
   | .sourceAdmission => 0 | .sourceEquation => 1 | .submittedTableEquation => 2
-private def readRole : Nat → Option Role
+def readRole : Nat → Option Role
   | 0 => some .sourceAdmission | 1 => some .sourceEquation | 2 => some .submittedTableEquation | _ => none
 
 def roles : Codec Role := Codec.nat.mapped roleNumber readRole (fun role => by cases role <;> rfl)
@@ -942,12 +997,12 @@ def Fields (arity : Nat) : Role → Type
 
 abbrev Packet := Σ context : List TypeExpr, Σ _sort : TypeExpr, Σ role : Role, Fields context.length role
 
-private def fieldsCodec (arity : Nat) : (role : Role) → Codec (Fields arity role)
+def fieldsCodec (arity : Nat) : (role : Role) → Codec (Fields arity role)
   | .sourceAdmission => Codec.prod (requestCodec arity) word
   | .sourceEquation => Codec.prod (requestCodec arity) submittedCodec
   | .submittedTableEquation => Codec.prod (requestCodec arity) submittedCodec
 
-private def payload : Codec Packet := Codec.sigma (Codec.list Wire.typeCodec)
+def payload : Codec Packet := Codec.sigma (Codec.list Wire.typeCodec)
   (fun context => Codec.sigma Wire.typeCodec (fun _ => Codec.sigma roles (fieldsCodec context.length)))
 
 /-- The versioned envelope distinguishes this proof service from other
@@ -1136,3 +1191,5 @@ theorem source_check_agrees (scope : Lean.Name) (selected : List (DeclaredAxiom 
   rw [check_sourceRequest, Mettapedia.GSLT.LanguageDef.AuthoredBindingEquationServices.check_sourceRequest]
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredBindingEquationServices
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityTransport
-import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityTransport
+public import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
 
 /-!
 # Functorial supported-query capabilities
@@ -10,6 +12,9 @@ to supported requests. The supported-request context and dependent answer
 graph are functors, naturally isomorphic over this category. This relative
 isomorphism does not imply that an unsupported request has an answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +29,7 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeCapability
 open Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityTransport
 open Mettapedia.OSLF.Framework.WMCalculusReadingCategory
 
-private abbrev wmLanguage : LanguageDef :=
+abbrev wmLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A lawful WM backend with an observationally coherent supported-query

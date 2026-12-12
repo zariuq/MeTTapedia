@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Dual-timescale Lookahead updates
@@ -27,6 +29,8 @@ neural loss is convex, or that additional inner steps improve
 work-normalized training.  Those premises must be established separately for
 the concrete optimizer and cost model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

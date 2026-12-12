@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.PreconditionedFlowTransport
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.PreconditionedFlowTransport
 
 /-!
 # Strict descent under the ePC chart metric
@@ -24,6 +26,8 @@ point.  Global convergence therefore requires additional hypotheses such as
 lower boundedness, compact sublevel sets, or an appropriate gradient
 inequality.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

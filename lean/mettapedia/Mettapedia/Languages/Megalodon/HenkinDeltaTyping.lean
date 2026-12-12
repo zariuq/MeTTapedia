@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
+
+@[expose] public section
 
 /-!
 # Native typing after successful checked delta expansion
@@ -236,3 +240,5 @@ end DeltaTypingExamples
 #print axioms DeltaTypingExamples.one_definition_depth_fails
 
 end Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+
+end

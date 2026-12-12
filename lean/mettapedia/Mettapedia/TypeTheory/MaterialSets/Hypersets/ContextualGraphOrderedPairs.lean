@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
 
 /-!
 # Contextual unordered and ordered pairs of actual graph values
@@ -9,6 +11,8 @@ pairing commutes strictly with context movement. Internal component
 matchings are constructed by coiteration; they are not supplied material
 dictionaries. Kuratowski pairs retain the two actual element denotations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

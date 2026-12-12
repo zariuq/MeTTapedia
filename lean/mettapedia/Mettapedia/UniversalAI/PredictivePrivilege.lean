@@ -1,10 +1,12 @@
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.UniversalAI.UniversalMachineBoundary
-import Mettapedia.UniversalAI.UniversalPrediction.Convergence
-import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
-import Mettapedia.UniversalAI.BadUniversalPriors
-import Mathlib.Computability.RE
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.UniversalAI.UniversalMachineBoundary
+public import Mettapedia.UniversalAI.UniversalPrediction.Convergence
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheorem
+public import Mettapedia.UniversalAI.BadUniversalPriors
+public import Mathlib.Computability.RE
 
 /-!
 # What simplicity and the true distribution privilege
@@ -80,6 +82,8 @@ state is a finer view than prediction needs, and `μ` does not fix it.
 This is underdetermination as a theorem at a small instance: realist about the
 converging predictions, agnostic about generators, plural about presentations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

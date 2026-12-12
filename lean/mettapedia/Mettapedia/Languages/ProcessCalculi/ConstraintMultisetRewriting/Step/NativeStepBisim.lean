@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadEquivalence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadEquivalence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidualExample
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
 
 /-!
 # Agreement up to dead names is a bisimulation of the native step
@@ -25,6 +27,8 @@ They are in `Step/NativeStepBisimControls`: a state and the same state with one 
 bisimilar although no renaming of names relates their frames; a state whose knowledge contradicts
 itself on its one name is neither bisimilar to the first nor in agreement with it up to dead names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

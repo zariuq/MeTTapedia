@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13BoolPairProductObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13BoolPairProductObstructions
 
 /-!
 # PNP v13 Bool-pair switching counterexamples

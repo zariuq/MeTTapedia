@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Typed proof planning with displayed cost
@@ -15,6 +17,8 @@ relation.  Consequently two routes to the same indexed theorem may retain
 different proof trees and different costs without disagreeing about the
 theorem proved.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

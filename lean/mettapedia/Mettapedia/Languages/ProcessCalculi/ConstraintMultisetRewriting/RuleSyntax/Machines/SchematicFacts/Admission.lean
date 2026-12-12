@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Inline
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Inline
 
 /-!
 # The schematic firing of a variant's firing is admitted exactly when the firing is
@@ -16,6 +18,9 @@ For a rule that leaves the facts alone (`LeavesFacts`), and a firing `g` of its 
 Joint freshness is read through `realized_iff`: at the one frame, a list of members is jointly realized
 exactly when every list of instantiations, one per member, is realized by one instantiation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -282,8 +287,8 @@ end Holds
 
 /-- The scope member of a fact read in a given slot. -/
 def factMember {a : PUnit.{1}} (x : E.Ext a) (t : Tm) (h : Subst rowSig) :
-    JointFirings.Member (OneFrame.Terms Tm a) E (Set.univ : Program (OneFrame.Terms Tm)) x :=
-  ⟨RowUse.scopeRule (fact (a := a) t), Set.mem_univ _, h, ⟨[], [], []⟩, []⟩
+    JointFirings.Member (OneFrame.Terms Tm a) E (Program.ofSet Set.univ : Program (OneFrame.Terms Tm)) x :=
+  ⟨RowUse.scopeRule (fact (a := a) t), Program.ofSetOccurrence (Set.mem_univ _), h, ⟨[], [], []⟩, []⟩
 
 theorem filterMap_walk_elim {β : Type*} (G : Fin n → ℕ → β) :
     ∀ (R : List (O ⊕ Fin n)) (l : ℕ),

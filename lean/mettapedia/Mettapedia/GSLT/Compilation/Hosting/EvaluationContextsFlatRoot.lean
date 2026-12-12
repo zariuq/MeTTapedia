@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RootCommits
-import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RootCommits
+public import Mettapedia.GSLT.Compilation.Hosting.FlatRoot
 
 /-!
 # At the policy `top` the hosting of evaluation contexts is the flat-root one
@@ -17,6 +19,9 @@ language's own one-step reduction, the source of flat root rewriting.
 * `fired_top_roots`, `roots_fired_top`, `fired_top_ne_roots`: a firing and a root commit of the same rules have
   the same knowledge and the same atoms; they differ in the occurrence that holds the contractum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.IdentifyDeriv
-import Mettapedia.GSLT.Causality.DoCalculus.Derivation
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.IdentifyDeriv
+public import Mettapedia.GSLT.Causality.DoCalculus.Derivation
 
 /-!
 # The reduced outcome: the missing checker step behind `identify`'s exchange
@@ -21,6 +23,9 @@ reduced by those sets before the check, and the ends are unchanged.
   The reduced rule 3 likewise accepts the deletion the plain checker refuses
   (`gap_reduced_rule3_accepts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

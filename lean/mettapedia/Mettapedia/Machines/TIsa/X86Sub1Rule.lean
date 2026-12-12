@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Micromath.Kernel
-import Mettapedia.Machines.TIsa.ImportedBundle
-import Mettapedia.Machines.TIsa.X86Sub1Entry
-import Mettapedia.Machines.TIsa.X86MemoryBounds
+module
+
+public import Mettapedia.Languages.Micromath.Kernel
+public import Mettapedia.Machines.TIsa.ImportedBundle
+public import Mettapedia.Machines.TIsa.X86Sub1Entry
+public import Mettapedia.Machines.TIsa.X86MemoryBounds
+
+@[expose] public section
 
 /-!
 # Micromath substitution through its native entry
@@ -28,11 +32,11 @@ theorem live_export_identity :
     ImportedBundle.programs[11]'(by rw [ImportedBundle.exact_count.2]; decide) = X86Sub1Allowance.sub1 := by
   kernel_reflexivity
 
-private def operand (site : Fin 18) : Fin 4 × Fin 4 :=
+def operand (site : Fin 18) : Fin 4 × Fin 4 :=
   ![(1, 1), (0, 2), (2, 1), (0, 3), (2, 2), (1, 2), (2, 3), (1, 3),
     (3, 1), (0, 0), (3, 2), (1, 2), (3, 3), (1, 3), (3, 0), (0, 1), (1, 0), (2, 0)] site
 
-private def rowRegister (row : Fin 4) : Fin 12 := ⟨row.val + 1, by have := row.isLt; omega⟩
+def rowRegister (row : Fin 4) : Fin 12 := ⟨row.val + 1, by have := row.isLt; omega⟩
 
 theorem load_layout (site : Fin 18) :
     (instructionAt site).wide = true ∧
@@ -191,12 +195,12 @@ structure OutputRow (state : State) where
 abbrev OutputRow.bytes {state : State} (row : OutputRow state) : Finset Nat :=
   X86WriteWords.written (X86CanonicalSpan.narrow row.base) (List.range 32)
 
-private theorem store_offset (field : Fin 4) :
+theorem store_offset (field : Fin 4) :
     (X86BoundedStore.displacement (X86Sub1Output.Stores.instructionAt field)).signExtend 64 =
       BitVec.ofNat 64 (8 * field.val) := by
   fin_cases field <;> kernel_reflexivity
 
-private def capacityOffset (limit : Bool) : Nat := if limit then 184 else 176
+def capacityOffset (limit : Bool) : Nat := if limit then 184 else 176
 
 def InputFrame.capacityInputs {state : State} {rows : InputRows state} (input : InputFrame rows)
     (profile : X86Readiness.Profile) (flags : BitVec 32) (holds : profile.Holds state)
@@ -753,3 +757,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Rule
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Rule.OutputFrame.output_apart
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Rule.InputRows.publication_derivable
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Rule.refines_substitute1_from_spans
+
+end

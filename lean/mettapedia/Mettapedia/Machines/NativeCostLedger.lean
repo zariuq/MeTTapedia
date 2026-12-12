@@ -1,13 +1,16 @@
-import Mettapedia.Algebra.RunLengthEvents
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.Algebra.ParallelCrossover
-import Mettapedia.Algebra.OccurrenceIdentity
-import Mettapedia.Machines.VariableInventory
-import Mettapedia.Machines.TraceObservationBoundary
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Core.InferenceRecording
-import Mathlib.Data.BitVec
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Algebra.RunLengthEvents
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.Algebra.ParallelCrossover
+public import Mettapedia.Algebra.OccurrenceIdentity
+public import Mettapedia.Machines.VariableInventory
+public import Mettapedia.Machines.TraceObservationBoundary
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Core.InferenceRecording
+public import Mathlib.Data.BitVec
 
 /-!
 # Cumulative native event receipts
@@ -23,6 +26,8 @@ memory ownership have additional correspondence obligations. A sequential
 work/span readout is labelled as such: it is not a parallel dependency span.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.NativeCostLedger
@@ -37,7 +42,9 @@ inductive Kind where
   | frameAllocate | frameRetire | publish | coefficientAppend | coefficientMultiply
   | costRead | analysisStep | workerDispatch | workerJoin | commitCheck | equationActivation
   | storageProbe | coefficientHandle
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.NativeCostLedger.Kind
 
 instance : Fintype Kind where
   elems := {.quantum, .candidateRow, .indexVisit, .matchAttempt, .matchNode,
@@ -2314,11 +2321,11 @@ namespace ControllerControls
 open Mettapedia.GSLT.Core.BranchingTemporal
 open Mettapedia.GSLT.Core.InferenceControl (Controller Snapshot)
 
-private def source : BranchingSystem Nat Nat where
+def source : BranchingSystem Nat Nat where
   emit _ := some 7
   successors _ := []
 
-private def base : Controller Nat Nat Nat where
+def base : Controller Nat Nat Nat where
   initialMemory := 0
   scheduler _ := Scheduler.breadthFirst
   advance memory _ _ _ := memory + 1
@@ -2326,7 +2333,7 @@ private def base : Controller Nat Nat Nat where
 /-- This service transcript has one restore and one coordinator operation
 per selected leaf, followed by its accepted publication. The coordinator
 has occurrence zero; this does not identify it with the selected leaf. -/
-private def commands (memory node : Nat) (_ : Option Nat) (_ : List Nat) :
+def commands (memory node : Nat) (_ : Option Nat) (_ : List Nat) :
     List (ScopedCharge 8) :=
   [⟨[some 4, none, some 4, some 9], ⟨3 * memory + 1, 12, node, .restore, 1, true⟩,
       fun location => decide (location ≠ 9)⟩,
@@ -2335,12 +2342,12 @@ private def commands (memory node : Nat) (_ : Option Nat) (_ : List Nat) :
    ⟨[some 4, none, some 4, some 9], ⟨3 * memory + 3, 12, node, .publish, 1, true⟩,
       fun location => decide (location ≠ 9)⟩]
 
-private def controller :=
+def controller :=
   Mettapedia.GSLT.Core.InferenceControl.Recording.controller
     (scopedController 255 base commands (fun _ => initial 8))
     (fun memory node _ _ => (memory.1, node)) (some 1)
 
-private def start := Snapshot.initial controller [5, 8]
+def start := Snapshot.initial controller [5, 8]
 
 /-- One prefix retains the remaining leaf, source controller memory,
 bounded recording and both numerical destinations. Losing event storage at
@@ -2449,18 +2456,18 @@ namespace PhaseReplayControls
 
 open Mettapedia.GSLT.Core.InferenceControl (Snapshot)
 
-private def control := scopedController 255 ControllerControls.base ControllerControls.commands
+def control := scopedController 255 ControllerControls.base ControllerControls.commands
   (fun _ => initial 8)
 
-private def start := Snapshot.initial control [5, 8]
+def start := Snapshot.initial control [5, 8]
 
-private def first : PhaseReplay.Frame Nat Nat 8 :=
+def first : PhaseReplay.Frame Nat Nat 8 :=
   PhaseReplay.observe ControllerControls.commands (0, fun _ => initial 8) 5 (some 7) []
 
-private def second : PhaseReplay.Frame Nat Nat 8 :=
+def second : PhaseReplay.Frame Nat Nat 8 :=
   PhaseReplay.observe ControllerControls.commands (1, fun _ => initial 8) 8 (some 7) []
 
-private def omitted (frame : PhaseReplay.Frame Nat Nat 8) :=
+def omitted (frame : PhaseReplay.Frame Nat Nat 8) :=
   { frame with charges := frame.charges.filter (fun command => command.charge.kind != Kind.quantum) }
 
 /-- Two equal answers remain separate occurrences. A refused destination
@@ -3427,7 +3434,7 @@ theorem inspectState_at_read_location (runMaximum identityMaximum : Nat)
 
 namespace InspectionControls
 
-private def context : ScopeState 64 :=
+def context : ScopeState 64 :=
   ⟨[(some 4, 10), (some 9, 11), (some 4, 12)],
     fun location => if location = 4 then 40 else 90,
     8, fun _ => initial 64, fun _ => true⟩
@@ -4016,7 +4023,7 @@ theorem joinDependencyChildren_span_le {width : Nat} (maximum : Nat) (multi : Bo
 
 namespace DependencyJoinControls
 
-private def operation (identity units : Nat) : Charge 8 :=
+def operation (identity units : Nat) : Charge 8 :=
   ⟨identity, 7, 12, .publish, BitVec.ofNat 8 units, true⟩
 
 def children (identity : Nat) : Child 8 :=
@@ -4065,7 +4072,7 @@ theorem blind_reimport_duplicates_work_and_history :
 end DependencyJoinControls
 
 
-private def charge (identity units : Nat) (retained : Bool := true) : Charge 8 :=
+def charge (identity units : Nat) (retained : Bool := true) : Charge 8 :=
   ⟨identity, 7, 12, .publish, BitVec.ofNat 8 units, retained⟩
 
 /-- A zero increment does not poison a complete receipt. Refused identity
@@ -4277,20 +4284,20 @@ theorem work_factors_flattened :
       (fun receipt => receipt.sequentialChildrenReadout.work) :=
   ⟨fun ledger => (snapshot ledger).2, fun receipt => receipt.work_eq_flattened.symm⟩
 
-private def firstEvent : Run := ⟨1, 1, ⟨1, 10, .quantum, 1⟩⟩
-private def secondEvent : Run := ⟨2, 1, ⟨2, 20, .quantum, 1⟩⟩
+def firstEvent : Run := ⟨1, 1, ⟨1, 10, .quantum, 1⟩⟩
+def secondEvent : Run := ⟨2, 1, ⟨2, 20, .quantum, 1⟩⟩
 
-private def independentPair : ForkLedger := ⟨[], [[firstEvent], [secondEvent]], []⟩
-private def sequentialPair : ForkLedger := ⟨[], [[firstEvent, secondEvent]], []⟩
+def independentPair : ForkLedger := ⟨[], [[firstEvent], [secondEvent]], []⟩
+def sequentialPair : ForkLedger := ⟨[], [[firstEvent, secondEvent]], []⟩
 
-private def thirdEvent : Run := ⟨3, 1, ⟨3, 30, .matchNode, 3⟩⟩
-private def fourthEvent : Run := ⟨4, 1, ⟨4, 40, .matchNode, 4⟩⟩
-private def fifthEvent : Run := ⟨5, 1, ⟨5, 50, .matchNode, 5⟩⟩
+def thirdEvent : Run := ⟨3, 1, ⟨3, 30, .matchNode, 3⟩⟩
+def fourthEvent : Run := ⟨4, 1, ⟨4, 40, .matchNode, 4⟩⟩
+def fifthEvent : Run := ⟨5, 1, ⟨5, 50, .matchNode, 5⟩⟩
 
-private def placedExample : ForkLedger :=
+def placedExample : ForkLedger :=
   ⟨[], [[firstEvent, secondEvent], [thirdEvent], [fourthEvent], [fifthEvent]], []⟩
 
-private def examplePlacement : List (List (List (Ledger × WorkSpan))) :=
+def examplePlacement : List (List (List (Ledger × WorkSpan))) :=
   [[[([firstEvent, secondEvent], WorkSpan.parallel ⟨1, 1⟩ ⟨1, 1⟩),
       ([thirdEvent], ⟨3, 3⟩)], [([fourthEvent], ⟨4, 4⟩)]],
    [[([fifthEvent], ⟨5, 5⟩)]]]
@@ -4352,8 +4359,8 @@ theorem duplicated_child_is_not_unique :
 
 end ForkLedger
 
-private def sharedRun : Run := ⟨1, 1, ⟨8, 14, .heapLookup, 1⟩⟩
-private def childRun : Run := ⟨2, 1, ⟨9, 15, .equationActivation, 1⟩⟩
+def sharedRun : Run := ⟨1, 1, ⟨8, 14, .heapLookup, 1⟩⟩
+def childRun : Run := ⟨2, 1, ⟨9, 15, .equationActivation, 1⟩⟩
 
 /-- Summing overlapping containing ledgers double-counts the nested event. -/
 theorem overlapping_scopes_double_count :

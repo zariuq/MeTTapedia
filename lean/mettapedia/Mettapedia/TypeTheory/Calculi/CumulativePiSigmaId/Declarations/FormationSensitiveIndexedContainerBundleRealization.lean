@@ -1,7 +1,15 @@
-import Mettapedia.TypeTheory.IndexedPositiveContainerInduction
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveRegisteredListGuestLift
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+module
+
+public import Mettapedia.TypeTheory.IndexedPositiveContainerInduction
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveRegisteredListGuestLift
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-!
 # Formation-sensitive object realizations of registered induction bundles
@@ -36,6 +44,8 @@ missing. A successful result contains the exact complete semantic bundle and
 therefore yields every position witness. This remains evidence-directed:
 constructor syntax alone never manufactures a motive witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -809,7 +819,7 @@ theorem vector_formed :
   simpa [vectorEvidence, vectorType, values_eq_canonical,
     canonicalBundleEvidence, canonicalBundleType] using canonicalBundle_formed
 
-private theorem pair_formed {first firstType second secondType : Tower.Tm 0}
+theorem pair_formed {first firstType second secondType : Tower.Tm 0}
     (firstTyped : FormationSensitive.Judgment NativeVectorAll.rules .nil
       first firstType)
     (secondTyped : FormationSensitive.Judgment NativeVectorAll.rules .nil
@@ -840,7 +850,7 @@ theorem object_formed :
       objectTerm objectType := by
   exact pair_formed direct_formed (pair_formed vector_formed unit_formed)
 
-private theorem steps_pair_fst {left right : Tower.Tm 0}
+theorem steps_pair_fst {left right : Tower.Tm 0}
     (second : Tower.Tm 0) (steps : NativeVectorAll.CanonicalAdequacy.Steps left right) :
     NativeVectorAll.CanonicalAdequacy.Steps
       (.pair left second) (.pair right second) := by
@@ -848,7 +858,7 @@ private theorem steps_pair_fst {left right : Tower.Tm 0}
   | refl => exact .refl
   | tail prior step ih => exact .tail ih (.congPairFst step)
 
-private theorem steps_pair_snd {left right : Tower.Tm 0}
+theorem steps_pair_snd {left right : Tower.Tm 0}
     (first : Tower.Tm 0) (steps : NativeVectorAll.CanonicalAdequacy.Steps left right) :
     NativeVectorAll.CanonicalAdequacy.Steps
       (.pair first left) (.pair first right) := by

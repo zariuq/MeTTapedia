@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemBackward
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemBackward
 
 /-!
 # The hosted correspondence for recursive `REFL` at `QN`
@@ -33,6 +35,9 @@ stated below.
   correspond exactly (`↔`) to those of `FiniteProgram.program` at `QN`
   (`ReflLocated.transitions_at_root`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -832,7 +837,7 @@ admitted firing either keeps the source process (administrative, up to dead loca
 (`source_step_forward_N`). `BackwardReadyN` is not preserved by arbitrary encoded runs, and source
 steps outside `HostedRootStepN` are not covered. -/
 theorem hosted_correspondence_N (O : Type*) [DecidableEq O] [Infinite O] :
-    located.Finite ∧
+    Finite located.Site ∧
     (∀ P : Pattern, HostedNode P →
       CleanRepresents (encodeLabel P) encodeConf P ∧ SystemInvN (encodeLabel P) encodeConf P) ∧
     (∀ g : Firing O QNE located PUnit.unit,
@@ -873,7 +878,7 @@ the forward simulation of `HostedRootStepC` (`source_step_forward_C`). Preservat
 `BackwardReadyC` along arbitrary encoded runs fails, and source steps outside `HostedRootStepC` are not
 covered. -/
 theorem hosted_correspondence_C (O : Type*) [DecidableEq O] [Infinite O] :
-    located.Finite ∧
+    Finite located.Site ∧
     (∀ P : Pattern, HostedNode P →
       CleanRepresents (encodeLabel P) encodeConf P ∧ SystemInvC (encodeLabel P) encodeConf P) ∧
     (∀ g : Firing O QNE located PUnit.unit,

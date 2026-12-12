@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.SetOperationInterpretation
-import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
-import Mettapedia.Logic.HOL.Embedding.HypersetHOLTermInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.SetOperationInterpretation
+public import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
+public import Mettapedia.Logic.HOL.Embedding.HypersetHOLTermInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
 
 /-!
 # Checked HOL Light sequents in set and hyperset interpretations
@@ -16,6 +18,9 @@ Membership induction and its negation cannot be checked from the six common
 operation axioms under the eta-only policy. The two concrete models separate
 those extensions while sharing the same native symbol declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

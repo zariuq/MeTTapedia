@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.WriterGSLT
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.WriterGSLT
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Generic self-modelling of reserves
@@ -35,6 +37,8 @@ The content of a goal or invariant may be written in any hosted language
 (GSLT-IL as IR; DTT, HOTG, set theory, HOL as vocabularies).  This
 module is the reading, independent of that vocabulary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionWorldControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionWorldControls
 
 /-!
 # A function wrapper delivered as an input is still held data
@@ -7,6 +9,9 @@ Source clause matching binds a fresh formal to the wrapper. The authored
 body is that formal, not an authored execution marker. The quoted and fused
 source schedules return the same wrapper without executing it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

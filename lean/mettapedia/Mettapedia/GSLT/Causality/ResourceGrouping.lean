@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceConfluence
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.Causality.ResourceConfluence
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Grouping a search: exchanges, reordering and sleeping firings
@@ -23,6 +25,8 @@ present once are explored as alternatives; when a third firing supplies a
 second copy, the two runs that took the copies in opposite orders become
 equivalent through the bag holding both copies, and both are returned.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

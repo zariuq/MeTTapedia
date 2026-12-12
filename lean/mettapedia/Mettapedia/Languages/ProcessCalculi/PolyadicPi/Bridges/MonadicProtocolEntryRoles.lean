@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRoles
 
 /-!
 # Channel roles at source-derived protocol entry
@@ -10,6 +12,9 @@ then supplies typing for each offered output and every residual occurrence.
 The roles concern the original unary/binary source; the private unary protocol
 has its own communication phases and is not assigned these public arities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

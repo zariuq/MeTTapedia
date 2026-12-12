@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoAuthoredCommRuleCover
-import Mettapedia.OSLF.MeTTaIL.ScopedSubstitutionAgreement
-import Mettapedia.OSLF.MeTTaIL.QuoteSafeOpening
+module
+
+public import Mettapedia.OSLF.Syntax.RhoAuthoredCommRuleCover
+public import Mettapedia.OSLF.MeTTaIL.ScopedSubstitutionAgreement
+public import Mettapedia.OSLF.MeTTaIL.QuoteSafeOpening
 
 /-!
 # Quote-safe intrinsic communication and authored residual semantics
@@ -13,6 +15,9 @@ sources agree up to structural congruence, while immediate targets agree up to
 process residual equivalence. The latter relation is necessary even for safe
 terms, because authored substitution may contract a quoted Drop.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -190,7 +195,7 @@ theorem noBoundUnderQuote_of_binderSafeAt :
       simpa [noBoundUnderQuote] using
         noBoundUnderQuoteList_of_each noBoundEach
 
-private abbrev raw := BindingCloneAlgebra.terms sig
+protected abbrev raw := BindingCloneAlgebra.terms sig
 
 /-- The encoded intrinsic rho constructors inhabit the strict authored name
 or process shape, independently of the later cost syntax. -/
@@ -237,10 +242,10 @@ theorem encode_comm_target_eq_instantiate {Γ : Ctx sig}
     (payload : Term sig Γ Srt.pr)
     (body : Term sig (Srt.nm :: Γ) Srt.pr)
     (bodyScope : (encodeTerm body).isWellScopedAt (Γ.length + 1) = true) :
-    encodeTerm (commTarget raw payload body) =
+    encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body) =
       instantiateBVar (.apply "NQuote" [encodeTerm payload])
         (encodeTerm body) := by
-  let sigma := newestNameEnvironment raw (quote raw payload)
+  let sigma := newestNameEnvironment RhoQuoteSafeCommComparison.raw (quote RhoQuoteSafeCommComparison.raw payload)
   let quoted : Pattern := .apply "NQuote" [encodeTerm payload]
   have agree : ∀ index, index < Γ.length + 1 →
       encodeSub sigma index = single quoted index := by
@@ -262,7 +267,7 @@ theorem encode_comm_target_eq_instantiate {Γ : Ctx sig}
           encodeTerm (Term.var v) at tail
         simpa [quoted, single, encodeTerm, position] using tail
   calc
-    encodeTerm (commTarget raw payload body) =
+    encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body) =
         substitute (encodeSub sigma) (encodeTerm body) := by
       change encodeTerm (bind sigma body) = _
       exact encodeTerm_bind sigma body
@@ -279,8 +284,8 @@ theorem encode_comm_target_of_source_safe {Γ : Ctx sig}
     (payload : Term sig Γ Srt.pr)
     (body : Term sig (Srt.nm :: Γ) Srt.pr)
     (sourceSafe : intrinsicQuoteSafe Γ.length
-      (commSource raw channel payload body) = true) :
-    encodeTerm (commTarget raw payload body) =
+      (commSource RhoQuoteSafeCommComparison.raw channel payload body) = true) :
+    encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body) =
       instantiateBVar (.apply "NQuote" [encodeTerm payload])
         (encodeTerm body) := by
   have bodySafe : intrinsicQuoteSafe (Γ.length + 1) body = true :=
@@ -314,7 +319,7 @@ theorem comm_target_literal_safe_of_payload_safe {Γ : Ctx sig}
     (payloadSafe : intrinsicQuoteSafe 0 payload = true)
     (bodySafe : intrinsicQuoteSafe (Γ.length + 1) body = true) :
     binderSafeAt "NQuote" Γ.length
-      (encodeTerm (commTarget raw payload body)) = true := by
+      (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) = true := by
   have encodedBodySafe : binderSafeAt "NQuote" (Γ.length + 1)
       (encodeTerm body) = true := by
     rw [encodeTerm_quoteSafe]
@@ -340,7 +345,7 @@ theorem encode_comm_target_eq_open
     (body : Term sig [Srt.nm] Srt.pr)
     (payloadSafe : intrinsicQuoteSafe 0 payload = true)
     (bodySafe : intrinsicQuoteSafe 1 body = true) :
-    encodeTerm (commTarget raw payload body) =
+    encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body) =
       openBVar 0 (.apply "NQuote" [encodeTerm payload])
         (encodeTerm body) := by
   let quoted : Pattern := .apply "NQuote" [encodeTerm payload]
@@ -356,7 +361,7 @@ theorem encode_comm_target_eq_open
     simpa [quoted, Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt] using payloadScope
   calc
-    encodeTerm (commTarget raw payload body) =
+    encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body) =
         instantiateBVar quoted (encodeTerm body) :=
       encode_comm_target_eq_instantiate payload body bodyScope
     _ = openBVar 0 quoted (encodeTerm body) := by
@@ -373,7 +378,7 @@ theorem intrinsic_comm_target_admitted_of_safe
     (bodySafe : intrinsicQuoteSafe 1 body = true) :
     RhoClosedTermWellSorted
       Mettapedia.OSLF.Framework.ConstructorCategory.rhoProc
-      (encodeTerm (commTarget raw payload body)) := by
+      (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) := by
   have encodedPayloadSafe :
       binderSafeAt "NQuote" 0 (encodeTerm payload) = true := by
     rw [encodeTerm_quoteSafe]
@@ -390,10 +395,10 @@ theorem intrinsic_comm_target_admitted_of_safe
     (.apply "NQuote" [encodeTerm payload]) quotedSafe
     (encodeTerm body) 0 encodedBodySafe
   rw [← encode_comm_target_eq_open payload body payloadSafe bodySafe] at openedSafe
-  let target : Term sig [] Srt.pr := commTarget raw payload body
+  let target : Term sig [] Srt.pr := commTarget RhoQuoteSafeCommComparison.raw payload body
   have safetyEq := encodeTerm_quoteSafe target 0
   have targetSafe :
-      intrinsicQuoteSafe 0 (commTarget raw payload body) = true := by
+      intrinsicQuoteSafe 0 (commTarget RhoQuoteSafeCommComparison.raw payload body) = true := by
     exact safetyEq ▸ openedSafe
   exact (encoded_process_admitted_iff_quoteSafe _).mpr targetSafe
 
@@ -408,7 +413,7 @@ theorem semantic_comm_target_residual_equiv
     (bodySafe : intrinsicQuoteSafe 1 body = true) :
     ProcResidualEquiv
       (semanticCommSubst (encodeTerm body) (encodeTerm payload))
-      (encodeTerm (commTarget raw payload body)) := by
+      (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) := by
   have shape : rhoProcCoreShape (encodeTerm body) = true :=
     encodedTerm_coreShape body
   have bodySafePattern : binderSafeAt "NQuote" 1 (encodeTerm body) = true := by
@@ -438,17 +443,17 @@ theorem authored_comm_target_residual_equiv
     ProcResidualEquiv
       (Mettapedia.OSLF.Binding.RhoAuthoredCommRuleCover.authoredResult
         payload body)
-      (encodeTerm (commTarget raw payload body)) := by
+      (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) := by
   have pointwise := semantic_comm_target_residual_equiv
     payload body payloadSafe bodySafe
   have whole : ProcResidualEquiv
       (.collection .hashBag
         [semanticCommSubst (encodeTerm body) (encodeTerm payload)] none)
       (.collection .hashBag
-        [encodeTerm (commTarget raw payload body)] none) := by
+        [encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)] none) := by
     apply ProcResidualEquiv.collection_cong .hashBag
       [semanticCommSubst (encodeTerm body) (encodeTerm payload)]
-      [encodeTerm (commTarget raw payload body)] none rfl
+      [encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)] none rfl
     intro index leftBound rightBound
     have zero : index = 0 := by
       have small : index < 1 := by simpa using leftBound
@@ -461,7 +466,7 @@ theorem authored_comm_target_residual_equiv
     (ProcResidualEquiv.trans whole
       (ProcResidualEquiv.struct
         (StructuralCongruence.par_singleton
-          (encodeTerm (commTarget raw payload body)))))
+          (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)))))
 
 /-- Every quote-safe intrinsic COMM generator has an actual authored
 closed-process firing at a structurally congruent source, and the two
@@ -491,7 +496,7 @@ theorem authored_comm_residual_simulation
     ProcResidualEquiv
       (Mettapedia.OSLF.Binding.RhoAuthoredCommRuleCover.authoredResult
         payload body)
-      (encodeTerm (commTarget raw payload body)) := by
+      (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) := by
   have cover :=
     Mettapedia.OSLF.Binding.RhoAuthoredCommRuleCover.comm_closed_source_and_rule_cover
       channel payload body channelSafe payloadSafe bodySafe
@@ -514,7 +519,7 @@ theorem authored_comm_both_targets_admitted
         payload body) ∧
     RhoClosedTermWellSorted
       Mettapedia.OSLF.Framework.ConstructorCategory.rhoProc
-      (encodeTerm (commTarget raw payload body)) ∧
+      (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) ∧
     RhoStep
       (Mettapedia.OSLF.Binding.RhoAuthoredCommRuleCover.authoredInputFirst
         channel payload body)
@@ -523,7 +528,7 @@ theorem authored_comm_both_targets_admitted
     ProcResidualEquiv
       (Mettapedia.OSLF.Binding.RhoAuthoredCommRuleCover.authoredResult
         payload body)
-      (encodeTerm (commTarget raw payload body)) := by
+      (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) := by
   have cover :=
     Mettapedia.OSLF.Binding.RhoAuthoredCommRuleCover.comm_closed_source_and_rule_cover
       channel payload body channelSafe payloadSafe bodySafe
@@ -542,7 +547,7 @@ theorem residualObservation_agrees_of_safe
     (bodySafe : intrinsicQuoteSafe 1 body = true) :
     φ (Mettapedia.OSLF.Binding.RhoAuthoredCommRuleCover.authoredResult
         payload body) ↔
-      φ (encodeTerm (commTarget raw payload body)) := by
+      φ (encodeTerm (commTarget RhoQuoteSafeCommComparison.raw payload body)) := by
   have comparison := authored_comm_target_residual_equiv
     payload body payloadSafe bodySafe
   constructor

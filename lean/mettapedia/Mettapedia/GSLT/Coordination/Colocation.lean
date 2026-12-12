@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.HomeLocation
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Coordination.HomeLocation
+public import Mathlib.Logic.Relation
 
 /-!
 # Commits across owners by co-location: exactly how much must move together
@@ -34,6 +36,9 @@ there or queries a region that meets it.
   `OccurrenceCommits.executable_append_iff`): the commits before the move and those after it, under
   their placements, form one executable run of the atomic semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

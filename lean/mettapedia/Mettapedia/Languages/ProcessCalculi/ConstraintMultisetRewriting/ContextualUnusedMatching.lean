@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedExtensions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedExtensions
 
 /-!
 # Schema and shared-row matches reflect unused-frame extension
@@ -8,6 +10,8 @@ constructed extension square. Restriction preserves their captured images.
 Live matches use the proved injectivity of the capture inclusion. Private
 locals and shared captures keep their original distinct roles.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

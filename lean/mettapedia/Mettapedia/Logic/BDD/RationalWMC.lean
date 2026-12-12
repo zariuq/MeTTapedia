@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.WMC
-import Mathlib.Data.ENNReal.Real
+module
+
+public import Mettapedia.Logic.BDD.WMC
+public import Mathlib.Data.ENNReal.Real
 
 /-!
 # Executable rational mass for ordered decision diagrams
@@ -7,6 +9,8 @@ import Mathlib.Data.ENNReal.Real
 The rational Shannon recurrence realizes the existing measure-level WMC
 for independent Boolean coordinates with rational probabilities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

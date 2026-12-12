@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
 
 /-!
 # Coherent material embeddings at arbitrary larger bounds
@@ -12,6 +14,8 @@ Successive embeddings agree with the direct maximum-bound embedding.
 This permits code and parameter bounds to differ from the member bound;
 it does not assume a same-level enclosing universe or collapse a successor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

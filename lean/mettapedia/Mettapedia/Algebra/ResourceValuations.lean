@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.WorkSpan
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Additive and peak-allocation accounts
@@ -13,6 +15,8 @@ Parallelism can improve span while increasing allocation. A scalar can encode
 several resources injectively; choosing which tradeoffs to prefer requires an
 additional policy, rather than an impossibility claim about scalar encodings.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 

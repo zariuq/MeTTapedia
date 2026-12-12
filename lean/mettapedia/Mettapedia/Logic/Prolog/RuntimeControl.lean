@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Prolog.Syntax
-import Mettapedia.Logic.LP.RuntimeQuery
-import Mettapedia.Logic.LP.RuntimeDatabase
+module
+
+public import Mettapedia.Logic.Prolog.Syntax
+public import Mettapedia.Logic.LP.RuntimeQuery
+public import Mettapedia.Logic.LP.RuntimeDatabase
 
 /-!
 # Runtime form of canonical Prolog control
@@ -13,6 +15,9 @@ Conjunction becomes a goal stack.  Ordinary calls remain the established
 `Logic.LP.RuntimeMaterialize.RuntimeAtom`; control constructors retain their
 typed structure instead of being encoded as distinguished predicate symbols.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeControl
 

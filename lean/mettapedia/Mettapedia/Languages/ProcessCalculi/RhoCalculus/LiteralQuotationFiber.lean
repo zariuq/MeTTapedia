@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveResolution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveResolution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+
+@[expose] public section
 
 /-!
 # The literal-quotation fiber of rho substitution
@@ -200,7 +204,14 @@ theorem exact_agreement_not_comm_closed (fiber : Pattern → Prop)
   injection equal with _ elements
   injection elements with heads
   revert heads
-  decide +kernel
+  simp [sendZero, received, semanticCommSubst, semanticSubstProc, semanticSubstName,
+    semanticSubstNameMark, semanticNormalizeProc, semanticNormalizeName, semanticNormalizeProcList,
+    Canonical.canonicalize, Canonical.canonicalizeList, Canonical.normalizeQuote,
+    Canonical.collapseBag, Canonical.normalizeBagElements, Canonical.bagSplice,
+    Mettapedia.OSLF.MeTTaIL.PatternCode.sortPatterns,
+    substituteReflective, resolveQuotes, resolveQuotesList, finishResolveApply,
+    exposedDrop?, parallelLeaves, parallelLeavesList, substituteResolved, substituteResolvedList,
+    rhoReflectivePresentation]
 
 /-! ## Every process is related to a fiber member
 

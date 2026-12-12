@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
 
 /-!
 # The finite term scope of a state holding rules, over arbitrary Frames
@@ -8,6 +10,8 @@ the caller interface. The identity-labelled term probe has exactly those
 mentions. It is a freshness view, not an extra executed store or a source of
 runtime occurrences; no padding term or free-variable generator is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

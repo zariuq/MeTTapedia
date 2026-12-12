@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Request-guarded replication through reflection
@@ -15,6 +17,8 @@ on the two closed channels and the closed handler; clients must prove them
 for their concrete programs. No replication or restriction primitive is used.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication
@@ -23,10 +27,10 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
-private abbrev par (processes : List Pattern) : Pattern := .collection .hashBag processes none
-private abbrev send (channel payload : Pattern) : Pattern := .apply "POutput" [channel, payload]
-private abbrev receive (channel body : Pattern) : Pattern := .apply "PInput" [channel, .lambda none body]
-private abbrev drop (index : Nat) : Pattern := .apply "PDrop" [.bvar index]
+abbrev par (processes : List Pattern) : Pattern := .collection .hashBag processes none
+abbrev send (channel payload : Pattern) : Pattern := .apply "POutput" [channel, payload]
+abbrev receive (channel body : Pattern) : Pattern := .apply "PInput" [channel, .lambda none body]
+abbrev drop (index : Nat) : Pattern := .apply "PDrop" [.bvar index]
 
 def body (self request handler : Pattern) : Pattern :=
   receive request (par [send self (drop 1), drop 1, handler])

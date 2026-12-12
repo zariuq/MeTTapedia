@@ -1,29 +1,31 @@
-import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.ProbabilityMeasureBorelBridge
-import Exchangeability.Core
-import Exchangeability.Probability.InfiniteProduct
-import Mathlib.CategoryTheory.Monad.Kleisli
-import Mathlib.CategoryTheory.SingleObj
-import Mathlib.CategoryTheory.Limits.Cones
-import Mathlib.MeasureTheory.Category.MeasCat
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.GiryMonad
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Probability.Kernel.Composition.Comp
-import Mathlib.Probability.Kernel.Composition.CompMap
-import Mathlib.Probability.Kernel.Composition.MapComap
-import Mathlib.Probability.Kernel.Composition.MeasureComp
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mathlib.Topology.Bases
-import Mathlib.Topology.ContinuousMap.Bounded.Basic
-import Mathlib.Topology.Metrizable.Basic
-import Mathlib.Topology.Metrizable.Uniformity
-import Mathlib.Topology.Metrizable.CompletelyMetrizable
-import Mathlib.Topology.MetricSpace.Polish
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.ProbabilityMeasureBorelBridge
+public import Exchangeability.Core
+public import Exchangeability.Probability.InfiniteProduct
+public import Mathlib.CategoryTheory.Monad.Kleisli
+public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.CategoryTheory.Limits.Cones
+public import Mathlib.MeasureTheory.Category.MeasCat
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.GiryMonad
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Probability.Kernel.Composition.Comp
+public import Mathlib.Probability.Kernel.Composition.CompMap
+public import Mathlib.Probability.Kernel.Composition.MapComap
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mathlib.Topology.Bases
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.Metrizable.Basic
+public import Mathlib.Topology.Metrizable.Uniformity
+public import Mathlib.Topology.Metrizable.CompletelyMetrizable
+public import Mathlib.Topology.MetricSpace.Polish
 
 /-!
 # Kleisli(Giry) Global Diagram and IID Cone Data
@@ -37,6 +39,9 @@ The universal-property payload is currently tracked through the existing
 kernel-level mediator API (`KernelLatentThetaUniversalMediator`) and its
 all-sources Kleisli bridges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2738,7 +2743,7 @@ private lemma iidPrefixKernel_allTrue_apply (n : ℕ) (θ : LatentTheta) :
     bernoulliProductPMF_eq_power, htrue, hfalse]
 
 /-- Countable ENNReal moment embedding candidate on latent probability measures. -/
-private def thetaMomentSeq (ν : ProbabilityMeasure LatentTheta) : ℕ → ENNReal :=
+def thetaMomentSeq (ν : ProbabilityMeasure LatentTheta) : ℕ → ENNReal :=
   fun n => ∫⁻ θ : LatentTheta, ENNReal.ofReal ((θ : ℝ) ^ n) ∂((ν : Measure LatentTheta))
 
 /-- Public alias of the latent ENNReal moment embedding map used in the
@@ -3211,7 +3216,7 @@ private theorem smul_inv_smul_measure' {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (c : ENNReal) (hc_pos : c ≠ 0) (hc_fin : c ≠ ⊤) :
     c • (c⁻¹ • μ) = μ := by
   ext s _
-  simp [Measure.smul_apply, smul_eq_mul, ← mul_assoc,
+  simp [smul_eq_mul, ← mul_assoc,
     ENNReal.mul_inv_cancel hc_pos hc_fin]
 
 private theorem measurable_piecewise_measure {α β : Type*}
@@ -3237,7 +3242,7 @@ private theorem measurable_smul_measure {α β : Type*}
     Measurable (fun a => g a • f a) := by
   rw [Measure.measurable_measure]
   intro s hs
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [smul_apply, smul_eq_mul]
   exact hg.mul ((Measure.measurable_measure.mp hf) s hs)
 
 /-- Factorization equation at a point for Kleisli composition through iid. -/
@@ -3288,7 +3293,7 @@ theorem allSourcesKleisli_finiteMass_of_allSourcesKleisli_markovOnly
     · exact ProbabilityTheory.IsMarkovKernel.isProbabilityMeasure
         (κ := iidSequenceKernelTheta) θ₀
     · rename_i h
-      exact ⟨by simp only [Measure.smul_apply, smul_eq_mul]
+      exact ⟨by simp only [smul_apply, smul_eq_mul]
               ; exact ENNReal.inv_mul_cancel h (hc_ne_top a)⟩
   let κ_norm_hom : A ⟶ KleisliBinarySeqObj := ⟨⟨κ_norm_fn, hκ_norm_meas⟩⟩
   have hκ_norm_comm : ∀ τ : FinSuppPermNat,

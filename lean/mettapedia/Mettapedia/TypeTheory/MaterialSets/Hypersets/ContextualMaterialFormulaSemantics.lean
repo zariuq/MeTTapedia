@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
 
 /-!
 # Future semantics of material logical equivalence
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
 A biconditional in intuitionistic contextual logic compares both formulas
 at every future arrow. Present agreement alone is insufficient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

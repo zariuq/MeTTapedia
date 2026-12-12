@@ -1,15 +1,19 @@
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalSpec
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-import Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
-import Mettapedia.GSLT.LanguageDef.ReflectionExtension
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
-import Mettapedia.OSLF.MeTTaIL.QuoteDropReflective
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalSpec
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropReflective
+
+@[expose] public section
 
 /-!
 # Rho `LanguageDef` semantic adequacy
@@ -601,7 +605,7 @@ theorem canonicalize_semanticSubstProc
     ∀ depth replacementName,
       canonicalize rhoReflectivePresentation (semanticSubstProc depth replacementName process) =
         canonicalize rhoReflectivePresentation (substituteResolved rhoReflectivePresentation
-          (preserving replacementName) depth (canonicalize rhoReflectivePresentation process)) := by
+          (fun level index => if index = level then replacementName else .bvar index) depth (canonicalize rhoReflectivePresentation process)) := by
   apply ProcWellSorted.rec
     (presentation := rhoReflectivePresentation) (free := free) (t := typed)
     (motive_1 := fun _ _ _ => True)
@@ -896,9 +900,15 @@ theorem hiddenQuoteDrop_comm_differs (channel : Pattern) (rest : List Pattern) :
           (rhoCommBindings channel hiddenQuoteDropBody (.apply "PZero" []) rest) =
         .collection .hashBag (.apply "POutput" [.fvar "x", .apply "PZero" []] :: rest) none ∧
       semanticCommSubst hiddenQuoteDropBody (.apply "PZero" []) = hiddenQuoteDropBody := by
-  refine ⟨by decide +kernel, ?_, by decide +kernel⟩
-  rw [applyBindingsForRule_rhoComm]
-  congr 2
+  refine ⟨by decide +kernel, ?_, ?_⟩
+  · rw [applyBindingsForRule_rhoComm]
+    congr 2
+  · have absent : noBVar 0 (.apply "NQuote"
+        [.collection .hashBag [.apply "PDrop" [.fvar "x"], .apply "PZero" []] none]) = true := by
+      decide
+    simp [hiddenQuoteDropBody, semanticCommSubst, semanticSubstProc, semanticSubstName,
+      semanticSubstNameMark_unmatched_of_noBVar _ _ absent, semanticNormalizeName,
+      semanticNormalizeProc, semanticNormalizeProcList]
 
 /-! ## Executable agreement witnesses -/
 

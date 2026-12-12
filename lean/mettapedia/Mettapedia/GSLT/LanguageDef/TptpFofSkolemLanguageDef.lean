@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemantics
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemantics
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Canonical evidence-bearing Skolem FOF LanguageDef
@@ -22,6 +24,9 @@ transformation language can contain its source and target without a parallel
 copy of either syntax.  It contains no evaluation policy or rewrite rule.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFofSkolemLanguageDef
@@ -33,7 +38,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.Enumeration
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence
+module
+
+public import Mettapedia.Algorithms.Search.Enumeration
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence
 
 /-!
 # Rigid first-order heads as a complete candidate filter
@@ -10,10 +12,13 @@ unknown stored rows when the query has a rigid head. The law allows different
 substitutions on the two sides, so it applies to freshly opened schemas.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.RigidIndex
 
+open Mettapedia.Algorithms.Search.Enumeration
 open Mettapedia.Logic.LP
 
 variable {signature : LPSignature}
@@ -66,9 +71,9 @@ theorem candidates_preserve_solutions (label : Occurrence → Term signature)
     (resolve : Occurrence → List (Subst signature))
     (sound : ∀ occurrence point, point ∈ resolve occurrence →
       point.applyTerm pattern = point.applyTerm (label occurrence)) :
-    (NativeReads.enumerate (fun occurrence => permits pattern (label occurrence)) rows).flatMap resolve =
+    (enumerate (fun occurrence => permits pattern (label occurrence)) rows).flatMap resolve =
       rows.flatMap resolve := by
-  apply NativeReads.enumerate_resolver_word
+  apply enumerate_resolver_word
   intro occurrence _ nonempty
   obtain ⟨point, member⟩ := List.exists_mem_of_ne_nil _ nonempty
   exact permits_of_equal_instances pattern (label occurrence) point point (sound occurrence point member)

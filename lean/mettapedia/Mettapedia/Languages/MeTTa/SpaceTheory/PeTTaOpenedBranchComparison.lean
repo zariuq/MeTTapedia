@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadOccurrenceEvidence
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAgreement
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadOccurrenceEvidence
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAgreement
 
 /-! # A pinned callable-head read under independent name supplies
 Compare a proposal at an existing original body boundary. This call has
 no guest goal, continuation, or write primitive. Its positive read is one
 of the inputs to publication, not authority to execute the body again. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenedBranchComparison
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

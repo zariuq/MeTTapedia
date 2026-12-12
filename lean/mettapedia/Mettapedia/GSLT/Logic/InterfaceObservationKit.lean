@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.InterfaceModalLogic
-import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerCharacteristic
-import Mathlib.Data.Finite.Sigma
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceModalLogic
+public import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerCharacteristic
+public import Mathlib.Data.Finite.Sigma
 
 /-!
 # Admitted observations at actual reaction interfaces
@@ -13,6 +15,8 @@ the actual target agent. Its atomic readings record only the interface.
 Finiteness, when supplied, concerns the actual index and label carriers. A
 finite presentation of instruments does not supply those hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

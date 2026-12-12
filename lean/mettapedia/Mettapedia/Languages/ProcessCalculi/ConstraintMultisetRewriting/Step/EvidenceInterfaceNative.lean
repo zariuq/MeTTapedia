@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeInstance
 
 /-!
 # The native step never enters an inconsistent store
@@ -13,6 +15,8 @@ sending every returned name to the parameterless metavariable of its sort (`exte
 knowledge** (`native_run_solvable`), and the evidence row's run consistency holds for the native
 step too.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

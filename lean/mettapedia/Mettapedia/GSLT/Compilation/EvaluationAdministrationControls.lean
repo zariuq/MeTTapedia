@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationContractionSelection
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationContractionSelection
+public meta import Mettapedia.GSLT.Compilation.EvaluationContractionSelection
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public meta import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Right-to-left descent and the boundary of a raw return
 
@@ -9,6 +16,9 @@ left-to-right counterpart descends to argument zero. Its resume schema
 accepts a typed, externally supplied return of a nonvalue. A semantic
 return also requires a value witness.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax

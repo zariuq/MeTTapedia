@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
 
 /-!
 # Rho calculus bridge to OSLF reduction
@@ -9,6 +11,8 @@ This file connects the direct executable rho model in `Basic.lean` with the
 existing Pattern/OSLF reduction relation for the subset where both
 presentations have the same operational shape.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
 

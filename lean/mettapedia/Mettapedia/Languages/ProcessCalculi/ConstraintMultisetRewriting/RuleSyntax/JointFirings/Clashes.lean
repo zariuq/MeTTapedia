@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
 
 /-!
 # Matches that want one row: three readings, and what separates them
@@ -43,6 +45,8 @@ first reading. `ReadTake.atEntry`: it is admitted under the second. `ReadTake.re
 is reached by firing the reader first and then the taker; `ReadTake.taker_first_stops`: after the taker
 the reader cannot fire. So a reader and a taker of one row run in one order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,7 +132,8 @@ def kind : ℕ → ℕ
 def market : State Tm ℕ := ⟨PUnit.unit, [], {0, 1, 2}, fun o => c (kind o)⟩
 
 /-- Take the coin, read the want at `w`, make the identity `n`. -/
-def buyFor (w n : ℕ) : OneMember action ℕ shop := ⟨buy, rfl, Subst.id atoms, ⟨[0], [w], [n]⟩, []⟩
+def buyFor (w n : ℕ) : OneMember action ℕ shop :=
+  ⟨buy, ⟨PUnit.unit, rfl⟩, Subst.id atoms, ⟨[0], [w], [n]⟩, []⟩
 
 /-- **The bag of the two matches.** -/
 def both : Bag ℕ E shop PUnit.unit := bagOf action [buyFor 1 10, buyFor 2 11]
@@ -277,11 +282,11 @@ def program : Program Tm := {copy, Examples.consume}
 def one : State Tm ℕ := tokensAt {0}
 
 /-- Read the token, make `10`. -/
-def reader : OneMember action ℕ program := ⟨copy, Or.inl rfl, Subst.id atoms, ⟨[], [0], [10]⟩, []⟩
+def reader : OneMember action ℕ program := ⟨copy, ⟨none, rfl⟩, Subst.id atoms, ⟨[], [0], [10]⟩, []⟩
 
 /-- Take the token, make `11`. -/
 def taker : OneMember action ℕ program :=
-  ⟨Examples.consume, Or.inr rfl, Subst.id atoms, ⟨[0], [], [11]⟩, []⟩
+  ⟨Examples.consume, ⟨some PUnit.unit, rfl⟩, Subst.id atoms, ⟨[0], [], [11]⟩, []⟩
 
 /-- **The bag of the reader and the taker.** -/
 def pair : Bag ℕ E program PUnit.unit := bagOf action [reader, taker]

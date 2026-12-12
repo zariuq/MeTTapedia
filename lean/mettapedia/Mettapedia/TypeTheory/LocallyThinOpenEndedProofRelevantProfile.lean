@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.TH0SubstitutionOperationalGSLT
-import Mettapedia.TypeTheory.CellHeightObservationHorizonOrthogonality
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocalTruncation
+module
+
+public import Mettapedia.Logic.HOL.TH0SubstitutionOperationalGSLT
+public import Mettapedia.TypeTheory.CellHeightObservationHorizonOrthogonality
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocalTruncation
 
 /-!
 # A locally thin, proof-relevant, open-ended profile
@@ -25,6 +27,9 @@ not impose a uniform finite observation horizon, and does not impose a global
 cutoff on future cell dimensions.  Conversely, proof-relevant operational
 evidence does not force the selected comparison sector to be thick.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

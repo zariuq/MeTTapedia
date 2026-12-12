@@ -1,6 +1,8 @@
-import Mettapedia.MeasureTheory.Integration
-import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.Probability.Distributions.Gaussian.Real
+module
+
+public import Mettapedia.MeasureTheory.Integration
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Concrete measures and the boundaries of their observations
@@ -10,6 +12,8 @@ contents inherit laws on measurable events and reconstruct the original
 measures. Normalization, translation invariance, and Haar positivity remain
 distinct properties; a Gaussian's translated mean is observable.
 -/
+
+@[expose] public section
 
 noncomputable section
 

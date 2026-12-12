@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FiniteStackWorker
-import Mettapedia.Machines.HierarchicalPrefixLaws
+module
+
+public import Mettapedia.Machines.FiniteStackWorker
+public import Mettapedia.Machines.HierarchicalPrefixLaws
 
 /-!
 # Original source-machine time in a live prefix hierarchy
@@ -15,6 +17,9 @@ that an unspecified compiler is fast. Preparing an IC autoencoder packet,
 retaining its context and verifying its reconstruction remain additional
 wrapper operations; arbitrary source outputs are not checked IC features.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

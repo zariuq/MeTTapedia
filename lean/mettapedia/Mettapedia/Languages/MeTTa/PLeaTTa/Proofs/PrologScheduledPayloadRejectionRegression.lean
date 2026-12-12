@@ -6,7 +6,12 @@ Purpose: Reject stuttering and off-by-one readings of the paired scheduled
   retained-head failure transition.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadRejectionRegression
 

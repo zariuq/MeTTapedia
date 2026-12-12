@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorPaddingCategory
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorPaddingCategory
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # Based normalization equivalence and actual equation-context RPOs
@@ -8,6 +10,8 @@ The quotient category has complete hom bijections and a surjective object
 action. The full RPO universal property, including uniqueness, descends through
 these earned actions. Its ground values are actual authored term classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,22 @@
-import Mettapedia.Machines.TIsa.JsonImport
-import Mettapedia.Tools.KernelReflexivity
+module
 
+public import Mettapedia.Machines.TIsa.JsonImport
+import all Mettapedia.Machines.TIsa.JsonImport
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Machines.TIsa.Layout
+import all Mettapedia.Machines.TIsa.NativeImage
+import all Mettapedia.Machines.TIsa.TheoryData
 /-!
 # Kernel checks of the actual exported native branch fields
 
@@ -8,6 +24,9 @@ All byte images come from the emitter's program manifest. The checks inspect
 actual opcode/displacement bytes, wrapper bytes and span extents. No complete
 native instruction semantics or generic emitter correctness is claimed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -33,7 +52,7 @@ theorem hosting_program_inventory : hosting.map Prod.fst = images.map Image.id :
 
 theorem hosting_inventory_exact : hostingCheck hosting = true := by kernel_reflexivity
 
-private def missingCarrier (entries : List (Nat × List String × List String)) :=
+def missingCarrier (entries : List (Nat × List String × List String)) :=
   match entries with
   | [] => []
   | (id, carriers, controls) :: later => (id, carriers.take 4, controls) :: later
@@ -58,7 +77,7 @@ theorem all_branch_targets_exact (image : Image) (member : image ∈ images)
       RelativeBranch.decodedTarget branch.fieldOffset bytes = (branch.target : Int) :=
   image.branch_target_exact (List.all_eq_true.mp all_layouts_checked image member) branch branchMember
 
-private def firstDisplacementCorrupted (values : List Image) : Bool :=
+def firstDisplacementCorrupted (values : List Image) : Bool :=
   match values with
   | [] => true
   | image :: _ => match image.branches with

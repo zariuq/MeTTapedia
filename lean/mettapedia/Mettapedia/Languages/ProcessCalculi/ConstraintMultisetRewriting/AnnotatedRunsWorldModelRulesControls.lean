@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelRules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelRules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsWorldModelControls
 
 /-!
 # Revision, deduction and budgeted counts on concrete evidence
@@ -29,6 +31,9 @@ counts `(4, 1)` at the fresh identity `20`.
   the deduction guard refuses it (`unscreened_refused`), where the formula would give `1/4` against
   the answer `0`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

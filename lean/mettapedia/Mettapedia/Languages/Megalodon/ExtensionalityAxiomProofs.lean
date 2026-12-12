@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.HOLTermEncodingProofs
-import Mettapedia.Languages.Megalodon.ExtensionalityAxioms
-import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
+module
+
+public import Mettapedia.Languages.Megalodon.HOLTermEncodingProofs
+public import Mettapedia.Languages.Megalodon.ExtensionalityAxioms
+public import Mettapedia.Languages.Megalodon.CheckedProofReconstruction
+
+@[expose] public section
 
 /-!
 # Retained source proofs of the common Megalodon extensionality schemas
@@ -59,3 +63,5 @@ def propositionalNative : CheckedProofReconstruction.Result (environment := envi
 #print axioms functionalNative
 #print axioms propositionalNative
 end Mettapedia.Languages.Megalodon.ExtensionalityAxiomProofs
+
+end

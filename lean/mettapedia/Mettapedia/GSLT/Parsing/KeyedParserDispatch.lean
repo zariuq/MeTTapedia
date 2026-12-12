@@ -1,4 +1,7 @@
-import Mettapedia.Machines.ReadCertifiedQueryReuse
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
 
 /-!
 # Read-certified token dispatch
@@ -14,6 +17,8 @@ An adapter must establish its table and token interpretation. Release identity
 is a conservative cache boundary, not a proof of cross-version equivalence.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.KeyedParserDispatch
@@ -22,24 +27,28 @@ open Mettapedia.Machines
 
 inductive Phase where
   | leading | trailing
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.KeyedParserDispatch.Phase
 
 inductive IdentBehavior where
   | default | symbol | both
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.KeyedParserDispatch.IdentBehavior
 
 inductive Token (Name : Type) where
   | atom (name : Name)
   | ident (name : Name)
   | node (kind : Name)
   | other
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.KeyedParserDispatch.Token
 
 structure Key (Name : Type) where
   category : Name
   phase : Phase
   token : Option Name
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.KeyedParserDispatch.Key
 
 structure Request (Name : Type) where
   category : Name
@@ -47,13 +56,15 @@ structure Request (Name : Type) where
   token : Token Name
   behavior : IdentBehavior
   identKind : Name
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.KeyedParserDispatch.Request
 
 structure Profile where
   schema : Nat
   release : String
   adapter : String
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.KeyedParserDispatch.Profile
 
 variable {Name Parser : Type} [DecidableEq Name]
 

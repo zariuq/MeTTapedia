@@ -14,7 +14,12 @@ relation (a fuel-exhausted machine result is not a `Step`; soundness for the
 findall case is stated relative to terminating sub-runs, the same honesty as
 LeaTTa's fuel-bounded kernel vs its spec).
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+meta import Lean
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -732,5 +737,23 @@ def machineMirrorsSpecTotal : Prop :=
       (limit : Option Nat) (d : Conf) (err : Atom),
     runClean prog gt fuel c limit = .errored d err →
     Raises prog gt c d err)
+
+/- Restore the public generated matchers whose numbers change under the module system. -/
+open Lean Lean.Elab.Command in
+run_cmd
+  liftCoreM do
+    for (prior, current) in [(`Mettapedia.Languages.MeTTa.PLeaTTa.Step.match_1, ``Step.match_2), (`Mettapedia.Languages.MeTTa.PLeaTTa.Step.match_3, ``Step.match_4),
+        (`Mettapedia.Languages.MeTTa.PLeaTTa.Step.match_5, ``Step.match_6)] do
+      let env ← getEnv
+      let some info := Lean.Meta.getMatcherInfoCore? env current |
+        throwError "Expected a generated Step matcher: {current}"
+      let some (.defnInfo body) := env.find? current |
+        throwError "Expected a matcher definition: {current}"
+      unless body.safety == .safe && !(env.contains prior) do
+        throwError "Cannot restore matcher {prior} from {current}"
+      let decl := Declaration.defnDecl {body with name := prior, all := [prior]}
+      addDecl decl (forceExpose := true)
+      Lean.Meta.Match.addMatcherInfo prior info
+      compileDecl decl
 
 end Mettapedia.Languages.MeTTa.PLeaTTa

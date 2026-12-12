@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaBindingContexts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaBindingContexts
 
 /-!
 # Application arguments in PeTTa's source evaluation contexts
@@ -13,6 +15,8 @@ earlier effects and arbitrary caller frames. These use Unifying's existing sourc
 judgments. Dynamic heads and closures require their separate source extension;
 they are not treated as ordinary static calls by this adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

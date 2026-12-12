@@ -1,0 +1,4 @@
+DECLARE PLUGIN "course-export"
+VERNAC COMMAND EXTEND CourseProofs CLASSIFIED AS QUERY STATE CUSTOM
+| [ "ExportCurriculumProofs" ] -> { Vernactypes.vtopaqueaccess Extract_rocq.main }
+END

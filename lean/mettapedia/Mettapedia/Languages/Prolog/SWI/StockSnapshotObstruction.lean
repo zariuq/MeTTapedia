@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Entry observations for a lazy conjunctive read
@@ -18,6 +20,8 @@ Even for this family of joins, every future key must be covered by the entry
 observations. The bound counts keys whose entry values must be accessible.
 A shared snapshot handle can make many keys accessible without copying them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

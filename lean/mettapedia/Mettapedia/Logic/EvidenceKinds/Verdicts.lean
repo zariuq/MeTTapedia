@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.GradedCheck
+module
+
+public import Mettapedia.TypeTheory.GradedCheck
 
 /-!
 # Verdicts: established, refuted, unknown
@@ -37,6 +39,8 @@ unknown for `4` at budget `1` and established at budget `3` (`Controls.four_unkn
 and refutes `3` once the budget passes it (`Controls.three_refuted`). Reading its unknown at budget `1`
 as false would refute a true claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

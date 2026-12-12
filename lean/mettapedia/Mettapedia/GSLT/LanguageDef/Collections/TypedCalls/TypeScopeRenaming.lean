@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
-import Mettapedia.Logic.LP.UnificationPermutation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
+public import Mettapedia.Logic.LP.UnificationPermutation
 
 /-!
 # Actual type substitutions under fresh variable coordinates
@@ -11,6 +13,9 @@ Resource-free operands justify omitting external observations. This is a
 source matching law; native allocator and representation proofs remain at
 their own boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

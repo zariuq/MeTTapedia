@@ -1,11 +1,13 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdERMCharacterization
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionExactRoutes
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionSharedRoutes
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdERMCharacterization
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionExactRoutes
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionSharedRoutes
 
 /-!
 # P vs NP route bridge: actual switched-local point-block sparse-threshold ERM data
@@ -29,6 +31,8 @@ no longer vague:
 * on `BitVec n`, any width-compressing extractor `BitVec n → BitVec r` with
   `r < n` is therefore impossible for this manuscript-facing route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceProgramBackend
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireDataDenotation
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceProgramBackend
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireDataDenotation
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
 
 /-!
 # Retained source context and public observations of service programs
@@ -18,6 +20,9 @@ small-step cost model, or implement full CBPV. The assembly and target context
 are external parameters. A native substitution is not a complete account of
 store revisions, authorization or interpretation dependencies.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

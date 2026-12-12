@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationConstructorEquality
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationConstructorEquality
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-! # Compiling repeated metavariables into first-occurrence comparisons
 
@@ -8,6 +10,9 @@ Each later occurrence is compared with the first binding of its name.
 The original reference matcher remains responsible for the successful
 rule occurrence and its substitution.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ConstructorEquality
 open Mettapedia.OSLF.MeTTaIL Syntax Match
@@ -293,18 +298,6 @@ theorem captured_args_fit : ∀ (ps ts : List Pattern) {ss rs}, shapes ps = some
     exact Bool.and_eq_true_iff.mpr ⟨captures_fits p t head one,captured_args_fit ps ts rest other⟩
 end
 
-
-mutual
-/-- Sort each metavariable occurrence at its authored position. -/
-def sortedPattern (sig : Signature) (sort : String → String) (s : String) : Pattern → Bool
-  | .fvar x => sort x == s
-  | .apply h ps => (sig h).any fun (owner,ss) => owner == s && sortedArgs sig sort ss ps
-  | _ => false
-def sortedArgs (sig : Signature) (sort : String → String) : List String → List Pattern → Bool
-  | [],[] => true
-  | s::ss,p::ps => sortedPattern sig sort s p && sortedArgs sig sort ss ps
-  | _,_ => false
-end
 
 mutual
 theorem typed_captures {sig sort} : ∀ (p : Pattern) {s t rs}, sortedPattern sig sort s p = true →

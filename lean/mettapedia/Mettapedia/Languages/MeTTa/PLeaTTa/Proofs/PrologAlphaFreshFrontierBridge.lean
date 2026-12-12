@@ -11,8 +11,13 @@ Main exports:
   AlphaAllocationGap,
   clauseAlpha_freshFrontier
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologStateBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologAlphaFreshFrontierBridge
 

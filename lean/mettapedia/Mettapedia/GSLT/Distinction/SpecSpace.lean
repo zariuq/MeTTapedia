@@ -1,14 +1,16 @@
-import Mettapedia.GSLT.Distinction.SpecSpace.SpecBasis
-import Mettapedia.GSLT.Distinction.SpecSpace.SpecQuasimetric
-import Mettapedia.GSLT.Distinction.SpecSpace.ChuWitnessTopology
-import Mettapedia.GSLT.Distinction.SpecSpace.SpecLocale
-import Mettapedia.GSLT.Distinction.SpecSpace.LocalDeformation
-import Mettapedia.GSLT.Distinction.SpecSpace.FrameDiagramCMTT
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.RealCalculi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.CoreSpecimens
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.HigherSpecimens
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.ParallelCSPSpec
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.WCOJOptimality
+module
+
+public import Mettapedia.GSLT.Distinction.SpecSpace.SpecBasis
+public import Mettapedia.GSLT.Distinction.SpecSpace.SpecQuasimetric
+public import Mettapedia.GSLT.Distinction.SpecSpace.ChuWitnessTopology
+public import Mettapedia.GSLT.Distinction.SpecSpace.SpecLocale
+public import Mettapedia.GSLT.Distinction.SpecSpace.LocalDeformation
+public import Mettapedia.GSLT.Distinction.SpecSpace.FrameDiagramCMTT
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.RealCalculi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.CoreSpecimens
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.HigherSpecimens
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.ParallelCSPSpec
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.WCOJOptimality
 
 /-!
 # Specification-Exploration Space: Real Calculi, 8-Primitive Basis, Topology, Frame Diagrams, and WCOJ/Parallel CSP
@@ -58,3 +60,5 @@ calculi (`RuleSyntax.step`, `ParallelCalculus`, `FragmentsOfTheStep`, `NullsOnTh
   bound & binary-join blowup control, and `k`-way Generic Join soundness, completeness, and dynamic
   join-order invariance (`genericJoin_order_invariant`).
 -/
+
+@[expose] public section

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBinding
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBinding
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQueryControls
 
 /-! Actual ordered query/caller-merge controls, including shared public aliases. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

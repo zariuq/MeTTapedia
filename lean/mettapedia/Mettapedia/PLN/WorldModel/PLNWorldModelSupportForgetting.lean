@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
 
 /-!
 # Support-Tracked WM Forgetting Layer
@@ -25,6 +27,8 @@ every base forgets nothing while the revision is zero
 Supported revisions carry no evidence outside the forgotten scope
 (`exactInverse_revision_supported_outside_zero`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
 

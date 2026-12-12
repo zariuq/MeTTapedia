@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
 
 /-!
 # Transport up to dead names: the interface
@@ -42,6 +44,8 @@ interface's notions up to dead names, without editing the existing ones.
 * **Agreeing states are step bisimilar** (`stepBisimilar_of_same`), for every invariant program, when
   concurrent words carry along inclusions in both directions (`CarriesWords`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

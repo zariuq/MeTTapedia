@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelStep
 
 /-!
 # A rule of the machine of transform rules, with its helper as a table
@@ -24,6 +26,9 @@ the rule is `dataEnd`, with the condition `5 := pm:expression(1, 0)`.
   the row of `pm:expression`'s table `pm:expression g (pm:items 7 pm:nil) (g 7)`, `RuleSyntax.step` admits
   the table read, and its result reads as the state that returns `(g 7)`, beside the table row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,7 +145,7 @@ def θ : ℕ → Expr
 /-- **The table read fires at the machine state** and its result reads as the state that returns `(g 7)`,
 beside the table row. -/
 theorem dataEnd_fires :
-    ∃ (f : Firing ℕ E {r | r ∈ dataEndProgram} machine.frame)
+    ∃ (f : Firing ℕ E (Program.ofList dataEndProgram) machine.frame)
       (admitted : (schematicStep ℕ dataEndProgram).Admits (s := machine) f),
       f.rule = dataEndTable ∧
         ReadsAs ((schematicStep ℕ dataEndProgram).result f admitted)

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples
 
 /-!
 # The instances of a triple under a binding declaration
@@ -18,6 +20,9 @@ taken back (`declaredConverse_sound`, `declaredConverse_complete`). The produced
 so its instantiation lowering asks no instantiation (`buildRow_not_instantiate`) and the converse clause chooses no
 value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -171,7 +176,7 @@ mutual
     | .fvar _, _, _, _, _, _, _, lowered, _, _ => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨-, rfl, -⟩ := lowered
-        exact Instantiation.lifted_not_instantiate (by split <;> decide)
+        exact Instantiation.lifted_not_instantiate Instantiation.moveOf_ne_instantiate
     | .bvar _, _, _, _, _, _, _, lowered, _, _ => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨-, rfl, -⟩ := lowered
@@ -201,11 +206,11 @@ mutual
           obtain ⟨⟨list, elementGoals, last⟩, found, -, rfl, -⟩ := lowered
           intro member
           rcases List.mem_append.mp member with inLift | inElements
-          · exact Instantiation.lifted_not_instantiate (by decide) inLift
+          · exact Instantiation.lifted_not_instantiate Instantiation.moveOf_ne_instantiate inLift
           · exact buildRows_not_instantiate elements plain found inElements
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, -, rfl, -⟩ := lowered
-          exact unwrap_not_instantiate (Instantiation.lifted_not_instantiate (by decide))
+          exact unwrap_not_instantiate (Instantiation.lifted_not_instantiate Instantiation.moveOf_ne_instantiate)
             (buildRows_not_instantiate elements plain found)
     | .collection .hashBag elements none, _, _, _, _, _, plain, lowered, _, _ => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -217,7 +222,7 @@ mutual
         split at lowered
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, -, rfl, -⟩ := lowered
-          exact unwrap_not_instantiate (Instantiation.lifted_not_instantiate (by decide))
+          exact unwrap_not_instantiate (Instantiation.lifted_not_instantiate Instantiation.moveOf_ne_instantiate)
             (buildRows_not_instantiate elements plain found)
         · cases lowered
     | .collection .hashSet elements none, _, _, _, _, _, plain, lowered, _, _ => by
@@ -230,7 +235,7 @@ mutual
         split at lowered
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, -, rfl, -⟩ := lowered
-          exact unwrap_not_instantiate (Instantiation.lifted_not_instantiate (by decide))
+          exact unwrap_not_instantiate (Instantiation.lifted_not_instantiate Instantiation.moveOf_ne_instantiate)
             (buildRows_not_instantiate elements plain found)
         · cases lowered
 
@@ -454,6 +459,23 @@ mutual
           exact ⟨List.mem_append_right _ named, fun kind restKind => List.mem_append_right _ (rests kind restKind)⟩
 end
 
+/-- **The rewritten side keeps its captures**: every name it holds is a fresh name, which no binding site of the
+matched side captures, so the capture convention reads it as the scope-correct applier does. -/
+theorem produced_keeps (reads : declaredReads rule spec = true) :
+    Instantiation.keepsCapturesAt (captureSitesOf rule.left []) 0 (producedOccurrences rule).1 = true := by
+  unfold Instantiation.keepsCapturesAt
+  rw [List.all_eq_true]
+  intro entry inside
+  have named := (spineOccurrences_names (fun _ => 0) .right [] 0 _ entry inside).1
+  rw [freeFvarNames_eq_names] at named
+  obtain ⟨occurrence, member, same⟩ := produced_names reads named
+  have absent : entry.occurrence.name ∉ (captureSitesOf rule.left []).freeFvarNames := by
+    rw [freeFvarNames_eq_names, ← same]
+    simp only [captureSitesOf, List.foldl_nil, names, namesList, List.append_nil]
+    exact fun inLeft => rewriteOccurrences_fresh_not_mem _ _ _ _ _ _ member (List.mem_append_left _ inLeft)
+  rw [EquationSorts.captureDepth_eq_none _ 0 _ absent]
+  rfl
+
 /-- **A match covers the produced side of a rule its clauses under a declaration read**: the produced side holds only
 names the matched side binds, and no rest. -/
 theorem coverRight_of_match (reads : declaredReads rule spec = true) {s : Pattern} {initial : Bindings}
@@ -556,7 +578,8 @@ theorem declaredTriple_sound (collections : CollectionMatching.CollectionProgram
       (goals _ (List.mem_append_right _ (List.mem_append_left _ (List.mem_map_of_mem member))))
     rw [OrderedMatching.lookup_of_valued valued covered inLeft]
     exact holds_nil.mp (holds _ inLeft)
-  exact ⟨_, Instantiation.buildRow_sound build _ outputLowered (holds_produced reads renamedFound rows)
+  exact ⟨_, Instantiation.buildRow_sound_of_keeps build (produced_keeps reads) outputLowered
+    (holds_produced reads renamedFound rows)
     fun g inside => goals g (List.mem_append_right _ (List.mem_append_right _ inside)),
     initial, matched, declaredReduct?_occurrenceInstances reads renamedFound matched⟩
 
@@ -586,8 +609,8 @@ theorem declaredTriple_complete (collections : CollectionMatching.CollectionProg
   obtain ⟨θ₁, agree₁, inputIs, matchHold⟩ := CollectionMatching.matchRow_complete (R := R) collections.included
     rule.left inputLowered leftNamed matched data (extends_occurrenceInstances renamedFound matched)
     fun name _ => agree name
-  obtain ⟨θ₂, agree₂, outputIs, buildHold⟩ := Instantiation.buildRow_complete (R := R) build _ outputLowered
-    producedNamed (produced_settled reads _).1 (produced_settled reads _).2
+  obtain ⟨θ₂, agree₂, outputIs, buildHold⟩ := Instantiation.buildRow_complete_of_keeps (R := R) build
+    (produced_keeps reads) outputLowered producedNamed (produced_settled reads _).1 (produced_settled reads _).2
     fun name inside => holds_congr (agree₁ _ (untouched_name (producedNamed name inside) _ _)) (agree name)
   obtain ⟨-, matchScope⟩ := CollectionMatching.matchRow_scope rule.left inputLowered
   have matchStays : ∀ u ∈ unknowns inputRow ++ matchGoals.flatMap goalUnknowns, θ₂ u = θ₁ u := fun u inside =>
@@ -660,8 +683,8 @@ theorem declaredConverse_sound (collections : CollectionMatching.CollectionProgr
     rw [OrderedMatching.lookup_of_valued valued covered inLeft,
       encode_injective ((holds_nil.mp (holds _ inLeft)).symm.trans valueIs)]
     exact freshIs
-  have sourceIs := Instantiation.buildRow_sound build _ inputLowered (holds_produced reads renamedFound rows)
-    buildHold
+  have sourceIs := Instantiation.buildRow_sound_of_keeps build (produced_keeps reads) inputLowered
+    (holds_produced reads renamedFound rows) buildHold
   refine ⟨s, outputIs, initial, matched, ?_⟩
   rw [declaredReduct?_occurrenceInstances reads renamedFound matched, encode_injective (input.symm.trans sourceIs)]
 
@@ -689,8 +712,9 @@ theorem declaredConverse_complete (collections : CollectionMatching.CollectionPr
     fun _ inside => mem_declaredNames_of_produced reads inside
   have agree := DemandRules.holds_valuesOf (rests := []) (witness := occurrenceInstances initial renamed ++ initial)
     fun _ inside => absurd inside List.not_mem_nil
-  obtain ⟨θ₁, agree₁, inputIs, buildHold⟩ := Instantiation.buildRow_complete (R := R) build _ inputLowered
-    producedNamed (produced_settled reads _).1 (produced_settled reads _).2 fun name _ => agree name
+  obtain ⟨θ₁, agree₁, inputIs, buildHold⟩ := Instantiation.buildRow_complete_of_keeps (R := R) build
+    (produced_keeps reads) inputLowered producedNamed (produced_settled reads _).1 (produced_settled reads _).2
+    fun name _ => agree name
   have inverseHold := Instantiation.buildConverses_complete build converses
     (Instantiation.buildRow_goals _ inputLowered) inverseFound buildHold fun _ member => by
       obtain ⟨depthRow, body, out, instantiated⟩ := Instantiation.datum_of_converses inverseFound member

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Judgment
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Judgment
 
 /-!
 # Certificates of equation application, checked without search
@@ -33,6 +35,8 @@ scanning the program: no cost bound beyond that is claimed here.
   separate citations; accepted citations of one step are as many as the
   stored atoms that license it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

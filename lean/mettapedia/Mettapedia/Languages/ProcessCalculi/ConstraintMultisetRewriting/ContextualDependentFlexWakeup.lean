@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexControls
 
 /-!
 # A computed type-variable solution wakes a heterogeneous residual
@@ -12,6 +14,9 @@ update is principal for both original equations.
 This is heterogeneous residual wake-up. It does not implement the full
 twin-variable algorithm for processing terms before their types agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

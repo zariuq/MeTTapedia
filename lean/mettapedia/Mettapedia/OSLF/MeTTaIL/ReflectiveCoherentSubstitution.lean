@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Coherent reflective substitution
@@ -24,6 +26,8 @@ every declaration and every action on bound indices:
 * `substituteReflective_respects`: hence equal terms substitute to equal
   results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

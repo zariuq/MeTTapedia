@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
-import Mettapedia.Languages.MeTTa.PeTTa.StdLib
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLib
 
 /-!
 # The native constructor graph of an emitted data pattern
@@ -13,6 +15,8 @@ The accompanying laws compare this graph with reading and instantiating the
 unencoded template. Open variables retain their supplied interpretation.
 Admission and operational realization of this graph remain separate contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

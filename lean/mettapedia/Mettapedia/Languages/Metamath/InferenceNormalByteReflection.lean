@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
-import Mettapedia.Languages.Metamath.InferenceNormalTraceReflection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
+public import Mettapedia.Languages.Metamath.InferenceNormalTraceReflection
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

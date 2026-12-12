@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ForegroundBackgroundSemanticRouteBinding
-import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundBackgroundSemanticRouteBinding
+public import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
 
 /-!
 # Foreground/background execution in the GSLT-IL operational waist
@@ -22,6 +24,9 @@ articles therefore induce the same ordinary execution path, while remaining
 distinct in the occurrence-retaining route fibre.  Operational explanation
 does not collapse physical provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

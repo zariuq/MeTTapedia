@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.GroundedSemantics
-import Mettapedia.Languages.Metamath.Fixtures
-import Metamath.PrefixProvability.Checker
+module
+
+public import Mettapedia.Languages.Metamath.GroundedSemantics
+public import Mettapedia.Languages.Metamath.Fixtures
+public import Metamath.PrefixProvability.CheckerKernel
+import all Batteries.Data.ByteSlice
+
+@[expose] public section
 
 /-!
 # Metamath Comment Conformance (Grounded to mm-lean4)
@@ -49,20 +54,20 @@ example :
 
 /- Negative: nested/unclosed comments are rejected with the expected codes. -/
 example : (checkBytesDB nestedCommentDelimiterBytes).error = true := by
-  decide +kernel
+  cbv
 
 example :
     parseErrorCode? nestedCommentDelimiterBytes =
       some Metamath.Verify.ParseErrorCode.nestedCommentDelimiter := by
-  decide +kernel
+  cbv
 
 example : (checkBytesDB unclosedCommentBytes).error = true := by
-  decide +kernel
+  cbv
 
 example :
     parseErrorCode? unclosedCommentBytes =
       some Metamath.Verify.ParseErrorCode.unclosedComment := by
-  decide +kernel
+  cbv
 
 /- Bridge fact from mm-lean4 ghost semantics:
    comment wrappers are transparent for proof ghosts. -/

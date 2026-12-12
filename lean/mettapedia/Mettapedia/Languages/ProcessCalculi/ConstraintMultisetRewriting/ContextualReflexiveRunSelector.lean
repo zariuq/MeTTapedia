@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunNormalization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveRunNormalization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveProgress
 
 /-!
 # The actual selector discharges identical open meta applications
@@ -8,6 +10,8 @@ The canonical completed record removes the queue; it is not the worklist's
 identity update, which leaves the queue intact. The selector equality below
 checks the existing recognition, root-case and located-update operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

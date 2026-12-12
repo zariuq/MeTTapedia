@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Examples
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Examples
 
 /-!
 # Independent static-reference axiom audit
@@ -7,6 +9,8 @@ This audit checks the finite-Set relevant Pi fragment and its retained structura
 metatheory. It makes no native-presentation adequacy, normalization, decision,
 confluence, general subject-reduction, or full Agda claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

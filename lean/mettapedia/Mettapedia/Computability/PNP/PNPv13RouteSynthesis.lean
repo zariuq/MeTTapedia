@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationCore
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationConcrete
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
-import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
-import Mettapedia.Computability.PNP.PNPv13BoolPairProductObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationCore
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationConcrete
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
+public import Mettapedia.Computability.PNP.PNPv13BoolPairProductObstructions
 
 /-!
 # PNP v13 switching route synthesis
@@ -14,6 +16,8 @@ falls into any particular case.  Instead it names the exact hypotheses under
 which the route is blocked and the exact repair obligations left if those
 hypotheses are not supplied.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

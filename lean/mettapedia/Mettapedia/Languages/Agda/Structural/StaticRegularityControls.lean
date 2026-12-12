@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.StaticContextConversion
-import Mettapedia.Languages.Agda.Structural.SpineEvidenceOperations
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticContextConversion
+public import Mettapedia.Languages.Agda.Structural.SpineEvidenceOperations
 
 /-!
 # Dependent controls for structural regularity and context conversion
@@ -10,6 +12,9 @@ result code. The endpoint and context-conversion constructions must transport
 real typing evidence across this difference. Negative controls exclude a
 closed-level mismatch and a Prop annotation in this finite-Set fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

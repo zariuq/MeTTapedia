@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ComputabilityExamples
-import Mettapedia.Computability.CodedRelations
+module
+
+public import Mettapedia.GSLT.Core.ComputabilityExamples
+public import Mettapedia.Computability.CodedRelations
 
 /-!
 # Computability classes of GSLTs
@@ -26,6 +28,8 @@ mark when it halts: this relation is enumerable and not decidable
 (`haltingTheory`). Equations can fail to be enumerable even without steps
 (`ComputabilityExamples.static_equivalence_not_enumerable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

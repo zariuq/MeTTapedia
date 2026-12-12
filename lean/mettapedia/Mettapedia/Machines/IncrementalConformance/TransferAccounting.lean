@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Flatten
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Flatten
+public import Mathlib.Tactic
 
 /-!
 # Repeated snapshots versus incremental transfer
@@ -20,6 +23,8 @@ For singleton updates the snapshot loop copies a triangular number of records;
 the delta loop copies one per update. This isolates the avoidable transport
 term without claiming linear complexity for constraint solving.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +52,8 @@ def transfer : List Record → List Record × Nat
 structure Receiver (Record : Type*) where
   records : List Record
   visits : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.IncrementalConformance.TransferAccounting.Receiver
 
 def snapshotStep (s : Receiver Record) (new : List Record) : Receiver Record :=
   let copied := transfer (s.records ++ new)
@@ -185,7 +191,8 @@ operation performed by `chunkStep`. Repeated full observations still cost work.
 structure ChunkReceiver (Record : Type*) where
   chunks : List (List Record)
   visits : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.IncrementalConformance.TransferAccounting.ChunkReceiver
 
 def chunkObservation (s : ChunkReceiver Record) : List Record :=
   s.chunks.reverse.flatten

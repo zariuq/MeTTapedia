@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreHelpers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreKnowledge
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreHelpers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreKnowledge
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-!
 # The binding-aware helper step: runs are zoned proofs over the frames
@@ -30,6 +32,9 @@ Read on the zones:
 * `a_leaf_refuses_its_own_occurrence`: the grade of a leaf excludes every context that holds the
   occurrence it makes; `a_leaf_admits_the_empty_context`: it admits the empty one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

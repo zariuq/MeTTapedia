@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryView
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketQueryView
 
 /-!
 # Own and pair cuts keep the full packet image and original position tags
@@ -8,6 +10,9 @@ closures remain in the same label map, but no model of their information is
 required. A pair uses distinct original positions, including when the two
 member values happen to be equal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -138,7 +143,7 @@ theorem pairFit_first {s : NativeState S O Γ sort} (members : List (LiveFiring 
   classical
   unfold pairFit
   rw [NativePacketRounds.patch_use]
-  simp only [if_true]
+  simp only [ite_true]
   rfl
 
 omit [DecidableEq O] in
@@ -150,7 +155,7 @@ theorem pairFit_second {s : NativeState S O Γ sort} (members : List (LiveFiring
   classical
   unfold pairFit
   rw [NativePacketRounds.patch_use]
-  simp only [if_neg different.symm,if_true]
+  simp only [ite_eq_right different.symm,ite_true]
   rfl
 
 theorem pairFit_model {s : NativeState S O Γ sort} (members : List (LiveFiring s))

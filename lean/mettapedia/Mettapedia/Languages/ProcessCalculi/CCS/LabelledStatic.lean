@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.LabelledRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.LabelledRenaming
 
 /-!
 # The static theory is a strong bisimulation
@@ -19,6 +21,9 @@ Transitions keep typed object processes typed object processes (`LStep.typed`).
 - R. Milner, *Functions as Processes*, Mathematical Structures in Computer Science
   2(2):119–141, 1992 (structural congruence as a strong bisimulation).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -93,7 +98,6 @@ theorem LStep.typed (admitted : admits definitions = true) {source : Pattern} {a
         · exact objects element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
   | @res binder source target action action' inner seen recurse =>
       intro free bound typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       obtain ⟨innerTyped, innerObject⟩ := recurse (restriction_body (block := ccsBlock) typed) bodyObject
       exact ⟨ccsRecBlockLanguage.restrict_typed innerTyped, by rwa [isObject_restriction]⟩
@@ -641,7 +645,6 @@ theorem LStep.named (admitted : admits definitions = true) {source : Pattern} {a
   | sync => intro _ _ _ _; trivial
   | @res binder source target action action' inner seen recurse =>
       intro free bound typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       have inner' := recurse (restriction_body (block := ccsBlock) typed) bodyObject
       have lowered : ∀ {name name' : Pattern}, ((∃ index, name = .bvar index) ∨ ∃ held, name = .fvar held) →
@@ -1093,9 +1096,7 @@ theorem matched_exchange (admitted : admits definitions = true) {free : FreeType
         (.apply "CNu" [.lambda none (.apply "CNu" [.lambda none (rename swapInner body)])]) ∧
       Matched definitions (.apply "CNu" [.lambda none (.apply "CNu" [.lambda none (rename swapInner body)])])
         (.apply "CNu" [.lambda outerBinder (.apply "CNu" [.lambda innerBinder body])]) := by
-  cases restriction_binder (block := ccsBlock) typed
   have innerTyped := restriction_body (block := ccsBlock) typed
-  cases restriction_binder (block := ccsBlock) innerTyped
   have bodyTyped := restriction_body (block := ccsBlock) innerTyped
   have bodyObject : isObjectPattern body = true := by
     rw [isObject_restriction, isObject_restriction] at object
@@ -1115,7 +1116,7 @@ theorem matched_exchange (admitted : admits definitions = true) {free : FreeType
     have swapped := lower_lower_swap seen' seen
     rw [Action.rename_swap_swap] at swapped
     obtain ⟨middle', found, found'⟩ := swapped
-    refine ⟨_, .res none (.res none innerStep₀ found) found', ?_⟩
+    refine ⟨_, .res outerBinder (.res innerBinder innerStep₀ found) found', ?_⟩
     have targetTyped := (innerStep₀.typed admitted bodyTyped bodyObject).1
     exact .symm _ _ (exchange_equivalent (block := ccsBlock) targetTyped).toEquationEquiv
 

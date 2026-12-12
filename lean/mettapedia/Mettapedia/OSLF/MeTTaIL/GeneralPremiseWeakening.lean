@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

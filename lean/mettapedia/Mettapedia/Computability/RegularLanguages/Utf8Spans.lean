@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.Search
+module
+
+public import Mettapedia.Computability.RegularLanguages.Search
 
 /-!
 # Byte spans of scalar spans
@@ -12,6 +14,9 @@ positions.
 
 Byte offsets agree with scalar offsets on ASCII text only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.LocalStrategyCycles
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyCycles
 
 /-! # Progress through subsidiary calls and restored frames
 
@@ -7,6 +9,9 @@ candidate with an admissible reduct. These local conditions imply that
 a loaded call either returns or continues along a forced infinite path.
 The argument does not require equality of stacks or a repeated state.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy.Progress
 open Mettapedia.Machines.Refocusing

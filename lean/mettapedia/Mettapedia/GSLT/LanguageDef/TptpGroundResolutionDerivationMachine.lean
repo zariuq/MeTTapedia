@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+import all Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionNamedDAG
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionProblemAuthority
+import all Mettapedia.Languages.TPTP.GroundCNFAuthority
+@[expose] public section
 
 /-!
 # Ground TSTP resolution specialized to the derivation-check machine
@@ -359,3 +366,5 @@ end Canary
 #print axioms Canary.disconnected_input_not_compiled
 
 end Mettapedia.GSLT.LanguageDef.TptpGroundResolutionDerivationMachine
+
+end

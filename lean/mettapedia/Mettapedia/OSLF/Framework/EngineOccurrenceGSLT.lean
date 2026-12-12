@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
-import Mettapedia.GSLT.Core.ProofRelevantJudgment
-import Mettapedia.GSLT.Core.InteractionEvent
+module
+
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
+public import Mettapedia.GSLT.Core.ProofRelevantJudgment
+public import Mettapedia.GSLT.Core.InteractionEvent
 
 /-!
 # Premise-aware engine occurrences as proof-relevant GSLT evidence
@@ -15,6 +17,9 @@ The construction is for one finite-fuel engine request. Its equation
 relation is raw pattern equality; equation-modulo operational adequacy and
 stability of indices across edits to an authored language are separate laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

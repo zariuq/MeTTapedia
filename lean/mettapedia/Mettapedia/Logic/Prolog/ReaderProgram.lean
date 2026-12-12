@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Prolog.ReaderDirective
-import Mettapedia.Logic.Prolog.ReaderDCG
+module
+
+public import Mettapedia.Logic.Prolog.ReaderDirective
+public import Mettapedia.Logic.Prolog.ReaderDCG
 
 /-!
 # Strict Prolog program loading and DCG expansion
@@ -12,6 +14,9 @@ DCG rules are expanded to ordinary canonical clauses before admission.
 Directives and queries remain deliberately strict: they are reported with
 their source-form position rather than silently discarded.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderProgram
 
@@ -35,7 +40,7 @@ structure Result where
   program : SourceSignature.Program
   operators : ReaderOperator.Table
 
-private def clausesAux : Nat -> List ReaderSource.Form ->
+def clausesAux : Nat -> List ReaderSource.Form ->
     Except (Error epsilon) SourceSignature.Program
   | _, [] => .ok []
   | position, .clause clause :: rest => do

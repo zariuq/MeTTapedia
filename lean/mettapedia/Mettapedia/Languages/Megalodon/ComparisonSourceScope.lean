@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.ComparisonTermDecoder
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonTermDecoder
+
+@[expose] public section
 
 /-! # Scope preservation of the Megalodon substitutions
 

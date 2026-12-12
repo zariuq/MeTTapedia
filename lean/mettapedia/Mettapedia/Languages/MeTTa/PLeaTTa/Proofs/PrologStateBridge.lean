@@ -10,12 +10,17 @@ Main exports: LocalClauseAgrees, DatabaseRelatesWorld,
   SessionHighWatersExtend, RuntimeAlpha,
   LocalClauseHeadAlphaAgrees, FreshenedClauseAlphaAgrees
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerSubstitutionAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenStep
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerSubstitutionAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenStep
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.OpenBindingAgreement
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ResolutionCounter
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologStateBridge
 
@@ -2286,18 +2291,18 @@ theorem freshenClause_actual_alpha_agrees
 
 /-! ### Anti-vacuity: the fresh counters cannot be identified numerically -/
 
-private def twoVariableLocalClause : LocalClause :=
+def twoVariableLocalClause : LocalClause :=
   { predicate := "p"
     arguments :=
       [.variable (.source "left"), .variable (.source "right")]
     body := [] }
 
-private def twoVariableExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def twoVariableExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := [.var "left"]
     result := .var "right"
     body := [] }
 
-private def collidingLocalClause (index : Nat) : LocalClause :=
+def collidingLocalClause (index : Nat) : LocalClause :=
   { predicate := "collision"
     arguments :=
       [.variable (.source (generatedExecutableName index)),

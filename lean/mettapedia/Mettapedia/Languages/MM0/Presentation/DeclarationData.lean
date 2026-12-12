@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MM0.Presentation.ProofTheory
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ProofTheory
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
 
 /-! # MM0 sort profiles and declaration environments as data -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

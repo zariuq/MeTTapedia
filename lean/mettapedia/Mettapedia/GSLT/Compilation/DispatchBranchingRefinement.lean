@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchRunRefinement
-import Mettapedia.GSLT.Compilation.DispatchMustResolution
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchRunRefinement
+public import Mettapedia.GSLT.Compilation.DispatchMustResolution
 
 /-! # Dispatch with several legal guard or trial replies
 
@@ -9,6 +11,9 @@ is checked up to that boundary, including every child of every internal
 choice. The source and target checks compose across arms. Terminality and
 the published store are tested at each reached leaf.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -30,31 +35,31 @@ structure Reading where
   budget : Budget
 
 def Reading.source (c : Reading) := guest c.dispatch c.env
-private abbrev Reading.next (c : Reading) := successors c.env c.out.entry.language.eraseBinderMetadata c.budget.premiseDepth
+abbrev Reading.next (c : Reading) := successors c.env c.out.entry.language.eraseBinderMetadata c.budget.premiseDepth
 private abbrev Reading.reaches (c : Reading) := Relation.ReflTransGen (Step c.env c.out.entry.language.eraseBinderMetadata)
 
-private def finish (c : Reading) (r : Result) : Option (List Result) :=
+def finish (c : Reading) (r : Result) : Option (List Result) :=
   if stopped c.next (publish c.out c.dispatch r) then some [r] else none
 
-private def branch {A : Type} (c : Reading) (start : Pattern) (alts : List A) (port : A → Pattern)
+def branch {A : Type} (c : Reading) (start : Pattern) (alts : List A) (port : A → Pattern)
     (child : A → Option (List Result)) : Option (List Result) :=
   if block c.next (visible c.out c.dispatch) c.budget.machineSteps start (alts.map port) then
     (alts.mapM child).map List.flatten
   else none
 
-private def replies {A : Type} (c : Reading) (read : Pattern → Option A) (x : Pattern) : Option (List A) :=
+def replies {A : Type} (c : Reading) (read : Pattern → Option A) (x : Pattern) : Option (List A) :=
   collect (successors c.env c.source.language c.budget.premiseDepth) read (fun _ => true) c.budget.serviceSteps x
 
-private def trialPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Option Pattern × Pattern → Pattern
+def trialPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Option Pattern × Pattern → Pattern
   | (none,v) => checkpoint c.out c.dispatch (.scan (i+1) (c.source.mode.isolation.afterFailure w v))
   | (some a,v) => publish c.out c.dispatch (.commit arm a,c.source.mode.afterSuccess w v)
 
-private def guardPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Verdict → Pattern
+def guardPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Verdict → Pattern
   | .yes => checkpoint c.out c.dispatch (.trial i arm w)
   | .no => checkpoint c.out c.dispatch (.scan (i+1) w)
   | .pending => publish c.out c.dispatch (.pending arm,w)
 
-private def tryArm (c : Reading) (i : Nat) (arm : String) (w : Pattern) (nextArm : Pattern → Option (List Result)) :=
+def tryArm (c : Reading) (i : Nat) (arm : String) (w : Pattern) (nextArm : Pattern → Option (List Result)) :=
   (replies c c.source.trialReply (c.source.trialTerm arm w)).bind fun results =>
     branch c (checkpoint c.out c.dispatch (.trial i arm w)) results (trialPort c i arm w) fun
       | (none,v) => nextArm (c.source.mode.isolation.afterFailure w v)

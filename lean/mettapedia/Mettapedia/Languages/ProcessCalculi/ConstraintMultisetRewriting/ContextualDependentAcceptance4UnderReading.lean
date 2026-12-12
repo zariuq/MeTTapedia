@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Under
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Under
 
 /-!
 # Reading a dead binder under live binders
@@ -13,6 +15,9 @@ the reduced opened equation by the checker and abstracts both sides again.
 one live binder, read under it one level down, and close. Every reading is a `DropsDead`, and reading is eventually
 constant in the budget (`readDead_const`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

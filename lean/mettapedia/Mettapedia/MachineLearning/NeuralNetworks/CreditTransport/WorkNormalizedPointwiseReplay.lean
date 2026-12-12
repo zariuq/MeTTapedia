@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PointwiseCoordinateReplay
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PointwiseCoordinateReplay
 
 /-!
 # Work-normalized pointwise replay
@@ -11,6 +13,8 @@ The quantity below is observed expected benefit divided by declared positive
 work.  It is a one-state replay statistic, not a guarantee that repeated
 nonlinear updates accumulate the same benefit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

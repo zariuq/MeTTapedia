@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedTransportEffect
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticEffectSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreRelations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedTransportEffect
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSemanticEffectSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreRelations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-! # The transported-equation profile and its actual indexed consumers
 
@@ -9,6 +11,9 @@ The received predicate preserves and reflects transported membership and
 the occurrence update. Literal Lean constructors satisfy this profile;
 the reverse statement concerns equation membership, not list identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentMachine
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentMachine
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
 
 /-!
 # Actual raw and evaluated argument stages, with malformed-plan controls
@@ -10,6 +12,9 @@ guarded at Number. Their frame is obtained from named source entry. Missing
 service at argument index one cannot append its pending slot or enter the body.
 The direct row-operation mutation below isolates why its arity guard matters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

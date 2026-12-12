@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.Planning
-import Mettapedia.GSLT.Core.InferenceControl
+module
+
+public import Mettapedia.Logic.ProofSearch.Planning
+public import Mettapedia.GSLT.Core.InferenceControl
 
 /-!
 # Controlled proof search with retained evidence and exact expansion cost
@@ -14,6 +16,8 @@ or emitted answers. Costs decorate those same steps. The operational
 projection forgets the counter, not the frontier, memory, or proof history.
 This is a mathematical adapter, not a correspondence theorem for C.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

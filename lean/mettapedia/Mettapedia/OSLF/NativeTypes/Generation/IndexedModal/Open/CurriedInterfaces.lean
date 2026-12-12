@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Joined
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
 
 /-!
 # Local focus classifiers and ambient curried classifiers
@@ -9,6 +11,9 @@ As a value in the ambient native model it is a function over that prefix.
 The two interfaces retain the same indices, relies, target and provenance;
 only their classifier carrier changes. Empty-prefix interfaces coincide.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

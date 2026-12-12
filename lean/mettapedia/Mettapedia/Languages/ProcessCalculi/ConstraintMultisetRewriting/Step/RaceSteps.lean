@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSpectrum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSpectrum
 
 /-!
 # Steps and histories: the causal end of the spectrum
@@ -43,6 +45,8 @@ whose identities are never reused, the earlier firing cannot take what the later
 causal order is read off take and make: a firing depends on an earlier one exactly when it takes an
 occurrence the earlier one made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

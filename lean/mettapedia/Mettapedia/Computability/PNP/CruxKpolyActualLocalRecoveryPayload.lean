@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPayloadObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPayloadObstruction
 
 
 /-!
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThres
 
 Sparse-threshold recovery payload cardinality barriers for surjective and injectively realized actual-local endpoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

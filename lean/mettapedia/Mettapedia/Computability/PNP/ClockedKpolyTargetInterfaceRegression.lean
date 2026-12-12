@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyTargetInterface
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyTargetInterface
 
 /-!
 # Regression checks for the clocked `Kpoly` target interface
@@ -7,6 +9,8 @@ These wrappers pin the implication from an exact post-switch bit-budget witness
 to the abstract clocked recovery kernel.  They still do not assert that the
 manuscript decoder satisfies such a witness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ClockedKpolyTargetInterfaceRegression
 

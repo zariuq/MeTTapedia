@@ -1,20 +1,22 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
-import Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+public import Mettapedia.Languages.MeTTa.PeTTa.RunsAsFirings
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateCore
 
 /-!
-# The triangle: HE on the step against HE → PeTTa → PeTTa's store projection
+# The triangle: HE on the step, PeTTa, and the observations that separate their stores
 
-**Superseded in part by `DialectsAsStrategies.TriangleFootprints`.**
+**Superseded in part by the footprint and triangle modules of `HEOnTheStep`.**
 * `triangle_reached_store` and `triangle_double` take an HE configuration that is not tied to the
   expression whose translation PeTTa runs, so their two halves are independent facts
-  (`TriangleFootprints.Untied.untied_is_vacuous`). The tied statement is
-  `TriangleFootprints.expression_triangle_reached_store`. Because this machine keeps its world, it
+  (`HEOnTheStep.Untied.untied_is_vacuous`). The tied statement is
+  `HEOnTheStep.expression_triangle_reached_store`. Because this machine keeps its world, it
   too says only that both stores stay as loaded.
 * The read-word difference below comes from this module's encoding, in which every reading firing
   reads the single world cell. With one occurrence per row, HE and PeTTa read the same rows
-  (`TriangleFootprints.read_word_triangle`, `TriangleFootprints.WholeRunWords.whole_run_rows`), and
-  they agree on answers over a whole fragment (`TriangleFootprints.EveryRun.answer_bags_every_run`).
+  (`HEOnTheStep.read_word_triangle`, `HEOnTheStep.WholeRunWords.whole_run_rows`), and
+  their answers coincide over a whole fragment (`HEOnTheStep.EveryRun.answer_bags_every_run`).
 
 Two ways from an HE program to the step:
 
@@ -44,11 +46,14 @@ So the triangle is asked on exactly two observations: the store reached and the 
   encoding every firing of HE on the step that reads anything reads the world cell, which holds
   `(p a)` too. So the read words differ on the row `(p a)`. This is an artifact of the encoding, not
   of the dialects. HE's complete equation query needs its region's rows and a guard that no other row
-  of the region exists, not the whole world (`TriangleFootprints.HEFootprints`); PeTTa's call request
-  carries the same guard over the rows it enumerated (`TriangleFootprints.PeTTaFootprints`).
+  of the region exists, not the whole world (`HEOnTheStep.HEFootprints`); PeTTa's call request
+  carries the same guard over the rows it enumerated (`PeTTa.RunsCallQueries`).
 * The store reached also differs once removal is involved: `NamedDifferences.removal` is the
   distinguishing program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,7 +111,7 @@ theorem he_world_reached {S S' : Store Space Control Continuation Result} {x : H
 representing a configuration, a firing of HE's rules that reads anything reads the world occurrence
 holding the configuration's space. This is a property of the encoding, whose reading rules read the
 single world cell even for moves with no premise; the honest footprints are in
-`TriangleFootprints.HEFootprints`. -/
+`HEOnTheStep.HEFootprints`. -/
 theorem he_reads_world {S S' : Store Space Control Continuation Result} {x : HEConfig}
     {rule : RuleInstance (Cell Space Control Continuation Result)}
     (represented : Represents S (toConfig x)) (member : Rules (heMachine dispatch lookup policy) rule)
@@ -227,7 +232,8 @@ theorem double_read_only :
   have shaped : Controls.shape r ∈ [([], [⟨1, .self, Controls.doubleEquation⟩], [])] := by
     rw [← word]
     exact List.mem_map.mpr ⟨r, member, rfl⟩
-  simp only [List.mem_singleton, Controls.shape, Prod.mk.injEq] at shaped
+  change (r.selection.taken, r.selection.read, r.selection.made) ∈ _ at shaped
+  simp only [List.mem_singleton, Prod.mk.injEq] at shaped
   exact ⟨shaped.1, shaped.2.2⟩
 
 /-- **The triangle holds on the store reached for `(double 4)`.** -/
@@ -248,7 +254,7 @@ theorem triangle_double {S : Store Space Control Continuation Result} {x : HECon
 exactly the equation's row, and `(p a)` is not among the rows it reads; in this module's encoding
 every firing of HE on the step that reads anything reads the world cell holding both atoms, `(p a)`
 included. With one occurrence per row the two read the same rows
-(`TriangleFootprints.Instance.factDouble_triangle`). -/
+(`HEOnTheStep.Instance.triangle_double`). -/
 theorem reads_differ :
     translateHE Controls.callDouble 0 = (Controls.callDouble, 0) ∧
       (requests rowSupply Controls.doubling 30

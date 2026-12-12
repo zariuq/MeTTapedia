@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
 
 /-!
 # Predicate base change across a presheaf pullback
@@ -9,6 +11,8 @@ such a square. This is base change along natural transformations over a
 fixed category. No unrestricted theorem about changing the base category is
 asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

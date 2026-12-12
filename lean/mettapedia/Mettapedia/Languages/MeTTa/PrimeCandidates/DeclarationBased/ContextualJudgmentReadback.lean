@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceWire
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeFormationReadback
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSourceWire
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeFormationReadback
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Named contextual requests and the existing dependent telescope
@@ -16,6 +18,8 @@ nearest name is de Bruijn position zero. Closing a contextual request with
 named lambdas or products agrees with reading its complete telescope first.
 This is a syntax contract for the prototype, not verification of C parsing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

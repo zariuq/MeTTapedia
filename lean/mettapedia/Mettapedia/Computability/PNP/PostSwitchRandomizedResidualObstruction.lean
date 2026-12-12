@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PostSwitchForkObstruction
-import Mettapedia.Computability.PNP.RandomizedResidualObstruction
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchForkObstruction
+public import Mettapedia.Computability.PNP.RandomizedResidualObstruction
 
 /-!
 # P vs NP crux: randomized residuals on the exact post-switch surface
@@ -12,6 +14,8 @@ If the proof keeps the exact local-input invariance premise for positive-weight
 post-switch inputs, then every finite-coin randomized residual has zero joint
 orbit-resolving mass, and therefore cannot produce positive doubled advantage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

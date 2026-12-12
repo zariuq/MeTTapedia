@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
 
 /-!
 # Uniform construction of canonical guard clause choices
@@ -7,6 +9,9 @@ Fresh formals are instantiated from closed captured operands while preserving
 every inherited equation. The actual total unifier then selects the clause.
 No successful clause attempt or source evaluation is supplied as a premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

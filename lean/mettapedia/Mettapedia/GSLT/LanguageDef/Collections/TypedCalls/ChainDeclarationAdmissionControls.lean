@@ -1,6 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmission
+-- decide on declaration admission reaches these upstream bodies (list dedup, string order, Nat.repr, Nat.land, min/max factories)
+import all Batteries.Data.List.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
 
 /-! # Executable controls for declaration-derived checked call chains -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

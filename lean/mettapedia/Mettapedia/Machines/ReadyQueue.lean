@@ -3,7 +3,7 @@ module
 meta import Mettapedia.Tools.ExposedRepr
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mettapedia.Machines.EventPump
-public import Mettapedia.GSLT.Contracts.RunAccounts
+public import Mettapedia.CategoryTheory.PathAccounts
 public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
@@ -381,7 +381,7 @@ def serviceAccount {Cost : Type*} [AddMonoid Cost] (meter : ServiceMeter Cost) :
     fun {before _} edge => by
       cases edge with
       | slot keep offered => exact Multiplicative.ofAdd (meter before keep offered).total
-  exact Mettapedia.GSLT.Contracts.Accounts.pathAccount label
+  exact Mettapedia.CategoryTheory.PathAccounts.pathAccount label
 
 /-- A reference path of the uncounted execution; no service driver needs to
 allocate this object. -/
@@ -418,8 +418,8 @@ theorem costedServiceRun_eq_account {Cost : Type*} [AddMonoid Cost]
     erw [(serviceAccount meter).of_comp]
     rw [← ih]
     simp [serviceAccount, Quiver.Hom.toPath,
-      Mettapedia.GSLT.Contracts.Accounts.pathAccount_cons,
-      Mettapedia.GSLT.Contracts.Accounts.pathAccount_nil]
+      Mettapedia.CategoryTheory.PathAccounts.pathAccount_cons,
+      Mettapedia.CategoryTheory.PathAccounts.pathAccount_nil]
 
 /-- An admission contract on every complete slot actually reached by a
 particular service slice. This includes arrival processing and bookkeeping,

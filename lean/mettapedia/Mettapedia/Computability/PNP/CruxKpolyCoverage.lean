@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyPromotedPacket
 
 /-!
 # PNP `Kpoly` coverage umbrella

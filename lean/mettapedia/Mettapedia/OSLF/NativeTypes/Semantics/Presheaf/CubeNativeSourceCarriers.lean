@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeModelSum
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeExtension
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafRealization
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeModelSum
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeExtension
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafRealization
 
 /-!
 # Operational source carriers come from actual closed native interpretations
@@ -9,6 +11,9 @@ Each carrier is interpreted from its authored native formation tree in the
 original model. The old decoded fibre itself becomes the operational generator
 presheaf; no separate semantic carrier or agreement oracle is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

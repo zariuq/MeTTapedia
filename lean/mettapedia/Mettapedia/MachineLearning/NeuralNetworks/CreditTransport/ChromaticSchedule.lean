@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Chromatic schedules for local credit dynamics
@@ -19,6 +21,8 @@ point, but dependent coordinate orders can have different finite trajectories.
 An executable two-coordinate fixture records that boundary and refutes the
 use of graph coloring without the read/write condition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

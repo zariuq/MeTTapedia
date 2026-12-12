@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Henkin1950.TermQuotients
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.TermQuotients
+public import Mettapedia.Logic.HOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

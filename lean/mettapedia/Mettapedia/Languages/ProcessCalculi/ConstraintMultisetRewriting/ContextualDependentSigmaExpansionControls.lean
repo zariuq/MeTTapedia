@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaExpansion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaExpansion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
 
 /-!
 # A projection pattern solved after curried expansion
@@ -11,6 +13,9 @@ exactly the same solutions at every outer substitution. The general pattern
 replacement then gives the principal answer `F := λ a b. Id T b a` for the
 original projection equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

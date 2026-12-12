@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessRules
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessRules
 
 /-! # Exact hypotheses and grants of a native proof occurrence -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeInference Compiler

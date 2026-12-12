@@ -1,12 +1,18 @@
-import Mettapedia.Languages.CHR.Operational
-import Mathlib.Data.List.Lex
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.Languages.CHR.Operational
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Sort
 
 /-! An explicit newest-first partner policy and the logical obligations of
 an exhausted candidate search. Ordering preserves every candidate occurrence;
 guards and propagation history decide which candidate may fire. The proofs
 below connect those finite decisions to the independent refined relation.
 Completeness of a concrete match producer remains a separate obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

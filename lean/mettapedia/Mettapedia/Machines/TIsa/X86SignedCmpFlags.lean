@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86NativeJcc
-import Mettapedia.Machines.TIsa.X86Comparison
-import Mettapedia.Machines.TIsa.PreparedWordGuards
+module
+
+public import Mettapedia.Machines.TIsa.X86NativeJcc
+public import Mettapedia.Machines.TIsa.X86Comparison
+public import Mettapedia.Machines.TIsa.PreparedWordGuards
 
 /-!
 # Signed comparisons from the subtraction flags
@@ -9,6 +11,9 @@ The widened difference fits in a signed 65-bit word. The low result
 sign is corrected by overflow in both directions. This relates JGE
 to ordered signed operands even at the two endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

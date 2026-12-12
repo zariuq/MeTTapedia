@@ -1,6 +1,10 @@
-import Mettapedia.Algebra.AffineSummaryMap
-import Mettapedia.GSLT.Dynamics.AffineFoldCompilation
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mettapedia.Algebra.AffineSummaryMap
+public import Mettapedia.GSLT.Dynamics.AffineFoldCompilation
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 /-!
 # Modular affine folds: PeTTa steps `(% e m)` computed in `ZMod m`
@@ -391,3 +395,5 @@ theorem truncated_remainder_outside_route :
   decide
 
 end Mettapedia.GSLT.Dynamics.ModularAffineFold
+
+end

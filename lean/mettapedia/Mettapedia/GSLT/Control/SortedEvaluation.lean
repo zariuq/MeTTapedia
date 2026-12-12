@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.SortedTerms
+module
+
+public import Mettapedia.GSLT.Control.SortedTerms
 
 /-!
 # Sorted evaluation: frames, contexts and subject reduction
@@ -15,6 +17,8 @@ sorted refinement over a sorted signature.
   (the reduction semantics) and `machine_preserves` (the frame machine). Every search state the machine reaches from a
   conforming term is a sorted context around a conforming term (`state_sorted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

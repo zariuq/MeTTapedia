@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
-import Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
-import Mathlib.Data.String.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+public import Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
+public import Mathlib.Data.String.Lemmas
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 
@@ -394,8 +399,8 @@ end State
 
 /-! ## Positive and negative allocation controls -/
 
-private def initial : State := State.ofCore EvalState.empty
-private def payload : Pattern := .apply "payload" []
+def initial : State := State.ofCore EvalState.empty
+def payload : Pattern := .apply "payload" []
 
 theorem two_private_spaces_are_isolated :
     let first := initial.allocate

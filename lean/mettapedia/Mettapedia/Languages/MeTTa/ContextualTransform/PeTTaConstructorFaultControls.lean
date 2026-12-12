@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorFaults
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorContinuations
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaStagingDepth
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorFaults
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorContinuations
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaStagingDepth
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
 
 /-!
 # Completed root prefixes through constructor errors
@@ -11,6 +13,9 @@ error. Nested root collectors retain that prefix through a singleton clause
 wrapper. Argument waiters still discard tentative packets. These controls do
 not establish general streaming through unfinished operand continuations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

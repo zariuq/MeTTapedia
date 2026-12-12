@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricResources
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricGivenValues
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RelabelTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricResources
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricGivenValues
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RelabelTransport
 
 /-!
 # Equal symmetric CMR matches preserve actual labelled result states
@@ -11,6 +13,8 @@ other, with the source-mentioned interface fixed and every present labelled
 occurrence carried by one permutation fixing all source occurrences. This is
 stronger than an unlabeled resource-count comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

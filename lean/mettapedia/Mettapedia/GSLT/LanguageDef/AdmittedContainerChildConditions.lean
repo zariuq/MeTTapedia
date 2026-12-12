@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicate
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicate
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
 
 /-!
 # Source child arrays realize the generated child condition
@@ -9,6 +11,9 @@ predicate at that same child. Canonical padding handles every inactive slot.
 The argument reuses the admitted activity and edge correspondences and
 does not assume the generated child condition itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

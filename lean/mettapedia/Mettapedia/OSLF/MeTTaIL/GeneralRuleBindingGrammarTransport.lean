@@ -1,9 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
 
 /-! Binding inference reads only the constructor vocabulary and declared
 sort names. Selecting operational rows with the same vocabulary preserves
 its actual inferred contexts and occurrence addresses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

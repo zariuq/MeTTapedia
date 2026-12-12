@@ -6,7 +6,12 @@ Purpose: Reject a stale enabled barrier cache after a selected scheduled
   payload crosses a nonempty prefix
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadOpenConfBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadOpenConfRegression
 

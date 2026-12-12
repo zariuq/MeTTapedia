@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Exports
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Exports
 
 /-!
 # Snapshot-dependent module coGSLT admission
@@ -9,6 +11,8 @@ the envelope decoder and every export payload remain the same. Availability
 means checked reference/commitment agreement, not cryptographic authentication
 or export-language semantic admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

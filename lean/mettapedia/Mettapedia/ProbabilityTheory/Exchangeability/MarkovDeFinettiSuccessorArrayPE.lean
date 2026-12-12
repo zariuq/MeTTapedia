@@ -17,8 +17,14 @@ counts). The bridge identifies the two transition-count notions and
 characterizes evidence equality by head + list transition counts.
 -/
 
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+import Mathlib.Data.List.GetD
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorArrayPE
 

@@ -1,6 +1,31 @@
-import Mettapedia.Machines.ScheduledRun
-import Lean.Util.CollectAxioms
-import Lean.Compiler.Old
+module
+
+public import Mettapedia.Machines.ScheduledRun
+public import Lean.Util.CollectAxioms
+public import Lean.Compiler.Old
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Compiler.Old
+public meta import Lean.Elab.Command
+import all Mettapedia.Machines.ScheduledRun
+import all Mettapedia.Machines.ScheduledRun.BoundedClock
+import all Mettapedia.Machines.ScheduledRun.CertificateControls
+import all Mettapedia.Machines.ScheduledRun.CertificateReuse
+import all Mettapedia.Machines.ScheduledRun.Certificates
+import all Mettapedia.Machines.ScheduledRun.Controls
+import all Mettapedia.Machines.ScheduledRun.Core
+import all Mettapedia.Machines.ScheduledRun.Detection
+import all Mettapedia.Machines.ScheduledRun.Finite
+import all Mettapedia.Machines.ScheduledRun.LocalControls
+import all Mettapedia.Machines.ScheduledRun.LocalDetection
+import all Mettapedia.Machines.ScheduledRun.Monitor
+import all Mettapedia.Machines.ScheduledRun.MonitorControls
+import all Mettapedia.Machines.ScheduledRun.PeriodTracker
+import all Mettapedia.Machines.ScheduledRun.Periodicity
+import all Mettapedia.Machines.ScheduledRun.Replay
+import all Mettapedia.Machines.ScheduledRun.Sharpness
+
+@[expose] public section
 
 /-!
 # Strict qualification of scheduled-run certificates

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ExpressionOperationalCorrespondence
-import Mettapedia.Languages.OCaml.MachineCompleteness
+module
+
+public import Mettapedia.Languages.OCaml.ExpressionOperationalCorrespondence
+public import Mettapedia.Languages.OCaml.MachineCompleteness
 
 /-! Separating controls for capture, recursive scope, ordered nested patterns,
 fault order and function comparison. Tree derivations are written directly. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

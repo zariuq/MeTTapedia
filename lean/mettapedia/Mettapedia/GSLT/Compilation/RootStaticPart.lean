@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StaticPart
-import Mettapedia.GSLT.Compilation.SyntaxOnFrames
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+module
+
+public import Mettapedia.GSLT.Core.StaticPart
+public import Mettapedia.GSLT.Compilation.SyntaxOnFrames
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
 
 /-!
 # Restricting root compilation to syntax
@@ -13,6 +15,9 @@ The square is stated at the row observation. Concrete Transform states also
 carry occurrence identities, and their relation to the row observation is
 the existing root compiler correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,7 +60,7 @@ def translate (relations : RelationEnv) (compiled : compile language = .ok schem
   mapEquiv := fun same => congrArg encode same
   mapStep := rootStep_of_step compiled
 
-private theorem syntax_has_no_step (relations : RelationEnv) (language : LanguageDef) :
+theorem syntax_has_no_step (relations : RelationEnv) (language : LanguageDef) :
     StaticPart.StepFree (Authored relations (syntaxPart language)) := by
   intro s t
   exact not_step_of_matchPatternForRule_eq_nil fun _ member => (List.not_mem_nil member).elim
@@ -105,7 +110,7 @@ Transform step. -/
 theorem empty_transform_step (source target : (stepSystem ℕ (rootRules [])).Term) :
     ¬ (stepSystem ℕ (rootRules [])).Step source target := by
   rintro ⟨firing, _, _⟩
-  exact List.not_mem_nil firing.member
+  exact List.not_mem_nil firing.mem_ofList
 
 namespace Controls
 

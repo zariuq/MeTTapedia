@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Interaction cuts selected from an authored language definition
@@ -17,6 +19,9 @@ operand and discards the others (`OperandOccurrence`).  This is the additive
 cut: CCS's action and co-action stand as summands of two sums, and their
 reaction releases both continuations and drops every other summand.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -547,11 +552,11 @@ end ContinuationStableContext
 
 /-! ## Rho instance and ordered controls -/
 
-private def rhoInputConstructor :
+def rhoInputConstructor :
     DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[5], List.getElem_mem (by simp [rhoCalc])⟩
 
-private def rhoOutputConstructor :
+def rhoOutputConstructor :
     DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[4], List.getElem_mem (by simp [rhoCalc])⟩
 
@@ -565,7 +570,7 @@ def rhoQuoteConstructor :
     DeclaredConstructor rhoValidatedLanguageDef :=
   ⟨rhoCalc.terms[2], List.getElem_mem (by simp [rhoCalc])⟩
 
-private def rhoProgramIntroduction :
+def rhoProgramIntroduction :
     InteractionOperandProfile rhoInteractivePresentation where
   constructor := rhoInputConstructor
   schemaTerm :=
@@ -584,7 +589,7 @@ private def rhoProgramIntroduction :
       simp [RepresentedBy, UsesBareCollection, rhoInputConstructor, rhoCalc])
     (by rfl)
 
-private def rhoEnvironmentIntroduction :
+def rhoEnvironmentIntroduction :
     InteractionOperandProfile rhoInteractivePresentation where
   constructor := rhoOutputConstructor
   schemaTerm := .apply "POutput" [.fvar "n", .fvar "q"]

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculus
-import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculus
+public import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
 
 /-!
 # Retained material deductions interpreted as typed HOL proofs
@@ -10,6 +12,8 @@ preserved. The existing impredicative translation then removes the derived
 logical connectives from the target proof. This is a proof interpretation;
 qualification of a native byte reader remains a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

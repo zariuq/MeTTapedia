@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCover
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCover
 
 /-!
 # Named lexical bindings as a separate executable source profile
@@ -15,6 +17,8 @@ direction. This is not a translation into the call-time-choice heap machine:
 the ground-store model cannot represent arbitrary aliases between two distinct
 unbound names, and its demand policy is not that machine's policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Judgments
+module
+
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Judgments
 
 /-!
 # Carved conversion is beta conversion, decided by normalization
@@ -15,6 +17,9 @@ without inspecting any derivation.
 The decision inherits the axioms of the reused strong-normalization theorem
 of the one-ground calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

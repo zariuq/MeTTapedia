@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseApplication
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseApplication
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorCaseApplication
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The logical row of the original supplied mixed source case
@@ -69,7 +100,7 @@ theorem existsAt_weaken {Γ : HOL.Ctx Base} {bound : HOL.Ty Base}
     HOL.weaken (σ := bound) (existsAt predicate) = existsAt (HOL.weaken predicate) :=
   existsAt_rename predicate HOL.Rename.weaken
 
-private theorem weaken_imp {Γ : HOL.Ctx Base} {bound : HOL.Ty Base} (left right : HOL.Formula Const Γ) :
+theorem weaken_imp {Γ : HOL.Ctx Base} {bound : HOL.Ty Base} (left right : HOL.Formula Const Γ) :
     HOL.weaken (σ := bound) (.imp left right) = .imp (HOL.weaken left) (HOL.weaken right) := rfl
 
 theorem after_source : IndexedContainerNativeVectorCaseContext.context.lastType =
@@ -178,7 +209,7 @@ def beforeRowProof := noTagField.closeLastGuard tagRow (tagRowProof roots)
 def closedRowProof : HOL.ProofSyntax Const (ambient.hypotheses roots) closedRow :=
   noBeforeField.closeLastGuard beforeRow (beforeRowProof roots)
 
-private def prefixVariable (count : Nat) (type : HOL.Ty Base)
+def prefixVariable (count : Nat) (type : HOL.Ty Base)
     (position : Fin (fieldCarrier.drop count).length) (same : (fieldCarrier.drop count).get position = type) :
     HOL.Var (fieldCarrier.drop count) type := same ▸ HOL.Var.ofFin _ position
 def afterFieldVariable := prefixVariable 1 (E ⇒ .prop) ⟨7, by decide +kernel⟩ (by decide +kernel)
@@ -265,3 +296,5 @@ theorem instantiateRow_free {Ξ : HOL.Ctx Base} (images : HOL.Subst Const _ Ξ) 
 #print axioms instantiateRow_free
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorLogicalRow
+
+end

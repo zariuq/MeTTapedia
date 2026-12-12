@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Quotient
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Quotient
 
 /-!
 # Queries observe the equality of the knowledge
@@ -43,6 +45,9 @@ knowledge `K'`.
   irrelevance would if `S X` were a proposition, changes the count of members from `1`
   (`proofIrrelevance_observed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

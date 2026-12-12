@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnLocal
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnLocal
 
 /-!
 # Return obligations through the owned source dispatch operations
@@ -7,6 +9,9 @@ These laws concern actual selected records and original source recipes.
 They preserve the pending return across macro entry and per-row selection;
 they do not replace a query body or callee with a returned-value oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

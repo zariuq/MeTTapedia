@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.GraphTheory.BohmTree
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTree
 
 /-! Controls separating actual reduction, bounded head search, and unsolvability. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

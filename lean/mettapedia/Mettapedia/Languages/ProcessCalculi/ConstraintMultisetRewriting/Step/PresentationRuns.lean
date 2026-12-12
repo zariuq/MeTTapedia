@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationInterpretation
-import Mathlib.Combinatorics.Quiver.Covering
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationInterpretation
+public import Mathlib.Combinatorics.Quiver.Covering
 
 /-!
 # Finite-run correspondence for the authored event interface
@@ -10,6 +12,9 @@ next request; it does not add an implicit evaluator to `At`. The raw edge
 quiver admits every pattern as a possible state. Reflection proves that paths
 starting from encoded states remain in the encoded image and lift uniquely.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.MachineProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.MachineProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
+public import Mathlib.Order.WellFounded
 
 /-! # Positive compiled reduction blocks also reflect closed-machine normalization -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

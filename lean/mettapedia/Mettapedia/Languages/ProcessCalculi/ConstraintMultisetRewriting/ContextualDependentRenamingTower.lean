@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingChecking
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizingCertify
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableChecking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingChecking
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizingCertify
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableChecking
 
 /-!
 # Renaming commutation of the solver's executables, and their eventual results
@@ -13,6 +15,9 @@ kept, renamed, on renamed inputs.
 In the cumulative tower the actual normalizer is root-free and commutes with renaming, so every
 statement holds there with the actual normalizer and the constructed universe choices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

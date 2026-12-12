@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
-import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
-import Mettapedia.Logic.HOL.OrderedPositionChildIntroduction
-import Mettapedia.Logic.HOL.OrderedPositionFunctionality
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
-import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
+public import Mettapedia.Logic.HOL.OrderedPositionActivityReadback
+public import Mettapedia.Logic.HOL.OrderedPositionChildIntroduction
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionality
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+public import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
 
 /-!
 # The complete parsed branch has one ordered Vector segment
@@ -14,6 +16,9 @@ the original unindexed result. Actual encoded-payload activity is equivalent
 to the original field guard together with a bounded slot; no additional
 position witness or whole-plan correctness assumption is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -98,7 +103,7 @@ theorem planEquations_free (n q : Term Const Γ N) :
     (planEquations given source numbers zero one tags (Δ := Δ) n q).Free :=
   ⟨countProof_free _ _ _ _ _ _ _ _,labelProof_free _ _ _ _ _ _ _ _,True.intro⟩
 
-private def singletonBound {index : Ty Base} (n slot : Term Const Γ N) (label requested : Term Const Γ index)
+def singletonBound {index : Ty Base} (n slot : Term Const Γ N) (label requested : Term Const Γ index)
     (present : ProofSyntax Const Δ (compileAt zero successor [(n,label)] Subst.id slot requested)) :
     ProofSyntax Const Δ (.app (.app (weakenCtx Γ (SuccessorOrder.less successor)) slot) n) := by
   let first := Term.and (.app (.app (weakenCtx Γ (SuccessorOrder.less successor)) slot) n) (.eq requested label)
@@ -115,7 +120,7 @@ private theorem singletonBound_free {index : Ty Base} (n slot : Term Const Γ N)
   unfold singletonBound
   exact ⟨(ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr free,True.intro,True.intro,True.intro⟩
 
-private def singletonActiveBound {index : Ty Base} (n slot : Term Const Γ N) (label : Term Const Γ index)
+def singletonActiveBound {index : Ty Base} (n slot : Term Const Γ N) (label : Term Const Γ index)
     (present : ProofSyntax Const Δ (activeAt zero successor [(n,label)] slot)) :
     ProofSyntax Const Δ (.app (.app (weakenCtx Γ (SuccessorOrder.less successor)) slot) n) := by
   apply ProofSyntax.exE present
@@ -141,7 +146,7 @@ private theorem singletonActiveBound_free {index : Ty Base} (n slot : Term Const
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   trivial
 
-private def singletonRelated {index : Ty Base} (n slot : Term Const Γ N) (label : Term Const Γ index)
+def singletonRelated {index : Ty Base} (n slot : Term Const Γ N) (label : Term Const Γ index)
     (bounded : ProofSyntax Const Δ (.app (.app (weakenCtx Γ (SuccessorOrder.less successor)) slot) n)) :
     ProofSyntax Const Δ (compileAt zero successor [(n,label)] Subst.id slot label) :=
   compileAt_here zero successor (n,label) [] Subst.id slot label

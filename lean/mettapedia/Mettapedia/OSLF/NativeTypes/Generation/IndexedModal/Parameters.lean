@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Continuation
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeClosedFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Continuation
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeClosedFormation
 
 /-! # Native parameter contexts computed from the full modal interface -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

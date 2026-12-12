@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionLayout
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionLayout
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
 
 /-!
 # Exact static connections for fresh pure occurrence schedules
@@ -10,6 +12,8 @@ certificate's independent sequentialization theorem. The existing process
 order theorem then characterizes every permitted reordering; no adjacent
 swap theorem or second execution calculus is introduced here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

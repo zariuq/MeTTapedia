@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BeliefFunctions.Basic
-import Mettapedia.GSLT.Dynamics.OrderedListFold
+module
+
+public import Mettapedia.ProbabilityTheory.BeliefFunctions.Basic
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
 
 /-!
 # Ordered incidence-row execution and positivity controls
@@ -9,6 +11,8 @@ duplicate-free coverage identifies its result with the mathematical transform.
 Commutative addition permits reordering final sums, not identifying histories.
 Transition counts measure entry visits, not native arithmetic or memory cost.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BeliefFunctions.IncidenceExecution
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusExamples
-import Mettapedia.GSLT.Dedukti.ConfluenceApplied
-import Mettapedia.GSLT.Dedukti.Evaluator
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusExamples
+public import Mettapedia.GSLT.Dedukti.ConfluenceApplied
+public import Mettapedia.GSLT.Dedukti.Evaluator
 
 /-!
 # The Dedukti theory of Lean⁻ with explicit level substitution
@@ -60,6 +62,9 @@ the paper's proof of its Theorem 2 names.
   `explicitDecl`, `useTop`, `useIn`, and the paper's own `paperCode`,
   `paperLevel`, `paperDecl`, `paperUse`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

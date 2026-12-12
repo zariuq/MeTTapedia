@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualWitnessCover
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
+module
+
+public import Mettapedia.TypeTheory.ContextualWitnessCover
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
 
 /-!
 # Parameterized classification of small-covered future relations
@@ -22,6 +24,9 @@ For larger arguments the cover condition remains explicit. These results
 do not assert collection, arbitrary inverse-image closure, or a universal
 small-map package.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

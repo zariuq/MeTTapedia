@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.MonotoneRankEnumeration
-import Mettapedia.GSLT.Core.KeyOrder
+module
+
+public import Mettapedia.Algorithms.MonotoneRankEnumeration
+public import Mettapedia.GSLT.Core.KeyOrder
 
 /-!
 # Positive-cost finite-branching path search
@@ -9,6 +11,9 @@ world state. A finite alphabet bounds branching, while a positive charge per
 edge bounds the number of paths below each cost. This constructs the finite
 sublevel set used by the actual best-first enumeration theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

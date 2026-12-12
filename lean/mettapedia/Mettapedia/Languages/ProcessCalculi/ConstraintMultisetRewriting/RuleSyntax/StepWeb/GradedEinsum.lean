@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedStore
-import Mettapedia.Algebra.SupportTensor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedStore
+public import Mettapedia.Algebra.SupportTensor
 
 /-!
 # Einsum on the graded store: a contraction rule sums over bindings, and compiles to the matrix kernels
@@ -42,6 +44,9 @@ binds index triples. Fired at the every-match grain on the graded store (`Graded
   does not distribute over the sum (`square_not_additive`). Doubling, which does, reassociates
   (`double_reassociates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -346,7 +351,7 @@ theorem transpose_transposeOf (A : Matrix (Fin m) (Fin n) K) :
     Fintype.sum_eq_single (i, j)]
   · simp [transpose, transposeStore]
   · intro b different
-    rw [if_neg]
+    rw [ite_eq_right]
     intro same
     apply different
     simp only [transpose, Sum.inr.injEq] at same

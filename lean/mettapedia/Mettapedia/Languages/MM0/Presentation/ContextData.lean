@@ -1,16 +1,23 @@
-import Mettapedia.Languages.MM0.Presentation.Data
-import Mettapedia.Languages.MM0.Kernel.Typing
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Languages.MM0.Presentation.Data
+public import Mettapedia.Languages.MM0.Kernel.Typing
+public import Mathlib.Data.Finset.Sort
+public import Mettapedia.Data.Nat.SortedNaturals
 
 /-!
 # MM0 declaration profiles as computational data
 
 Bound and regular binders retain distinct tags. Dependencies are encoded in
-increasing order by executable finite-set sorting; no choice of a list
-representative is needed. Context order and all natural indices are retained.
+increasing order by a structural insertion sort, so encoded dependency sets
+compute definitionally (`encodeDependencies {i}` is `.list [natural i]`); the
+sort is proved equal to `Finset.sort`. No choice of a list representative is
+needed. Context order and all natural indices are retained.
 These codecs prepare inputs for authored typing equations, not a host typing
 primitive. Raw decoded profiles still require the kernel's admission checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,6 +25,7 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalContext
 
 open Kernel
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
+open Mettapedia.Data.Nat.SortedNaturals (sortedNaturals sortedNaturals_eq_sort)
 
 def encodeNaturals (values : List Nat) : Term := .list (values.map natural)
 
@@ -41,14 +49,22 @@ def decodeNaturals : Term → Option (List Nat)
 @[simp] theorem decodeNaturals_encode (values : List Nat) :
     decodeNaturals (encodeNaturals values) = some values := decodeNaturalItems_encode values
 
-def encodeDependencies (dependencies : Finset Nat) : Term := encodeNaturals (dependencies.sort (· ≤ ·))
+def encodeDependencies (dependencies : Finset Nat) : Term := encodeNaturals (sortedNaturals dependencies)
+
+theorem encodeDependencies_eq_sort (dependencies : Finset Nat) :
+    encodeDependencies dependencies = encodeNaturals (dependencies.sort (· ≤ ·)) := by
+  rw [encodeDependencies, sortedNaturals_eq_sort]
+
+/-- A singleton dependency set encodes definitionally, for a variable element. -/
+theorem encodeDependencies_singleton (index : Nat) :
+    encodeDependencies {index} = .list [natural index] := rfl
 
 def decodeDependencies (data : Term) : Option (Finset Nat) :=
   (decodeNaturals data).map List.toFinset
 
 @[simp] theorem decodeDependencies_encode (dependencies : Finset Nat) :
     decodeDependencies (encodeDependencies dependencies) = some dependencies := by
-  simp [decodeDependencies, encodeDependencies]
+  simp [decodeDependencies, encodeDependencies_eq_sort]
 
 def encodeBinder : Kernel.Binder → Term
   | .bound sort => .list [.sym "MM0:Bound", natural sort]

@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.Agent.TaskPhase
-import Mettapedia.CognitiveArchitecture.Agent.ContextAttention
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.TaskPhase
+public import Mettapedia.CognitiveArchitecture.Agent.ContextAttention
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Revision-bound goal assessment and continuation
@@ -18,6 +20,8 @@ review, truth oracle, or runtime implementation. It abstracts the assessment
 and continuation ideas in One Hive Goals and Continuity, proposed v0.1,
 sections 3--8, without claiming to implement its entire admission protocol.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.GoalContinuity
 

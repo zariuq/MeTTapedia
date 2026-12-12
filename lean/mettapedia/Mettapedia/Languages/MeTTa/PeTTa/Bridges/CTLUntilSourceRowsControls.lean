@@ -1,9 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceCapture
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceCapture
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceCapture
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
 
 /-! Duplicate row coordinates, alias-safe capture and the distinction between
 eight producer occurrences and one newly admitted frontier value. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
-import Mettapedia.TypeTheory.CwfSimpleDependentInstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
+public import Mettapedia.TypeTheory.CwfSimpleDependentInstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
 
 /-!
 # The cumulative-tower syntax as a global-inhabitation institution
@@ -17,6 +19,8 @@ Martin-Lof type theory.  Its satisfaction observer also forgets which term
 witnessed inhabitation; a checked pair of distinct universe terms records
 that boundary.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
 
 /-!
 # Spatial guards under coexistence
@@ -8,6 +10,8 @@ persist precisely when the context contributes no new matching identity; a
 matching identity already present may be shared. The quantified criterion is
 needed only at solutions of the joint knowledge, not at all substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

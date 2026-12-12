@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalEndpoints
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedFunctor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalEndpoints
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedFunctor
 
 /-!
 # Independently declared parallel and private evidence closure
@@ -9,6 +11,9 @@ rule-declaration inclusion. The chosen product and function comparisons earn
 that statement. They then transport the independently declared closure
 generators to the final guest's actual edge and program objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

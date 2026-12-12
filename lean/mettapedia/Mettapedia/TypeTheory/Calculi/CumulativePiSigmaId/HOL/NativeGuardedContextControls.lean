@@ -1,6 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalGuardedContexts
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AnnotatedCertificateProducer
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalGuardedContexts
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AnnotatedCertificateProducer
+
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedEvidence
+
+@[expose] public section
 
 /-!
 # Actual source telescopes and dependent guard controls
@@ -221,3 +227,5 @@ theorem actual_admission_available :
 #print axioms actual_context_map
 #print axioms actual_admission_available
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeNaturalPredicateReading.GuardedContexts.Controls
+
+end

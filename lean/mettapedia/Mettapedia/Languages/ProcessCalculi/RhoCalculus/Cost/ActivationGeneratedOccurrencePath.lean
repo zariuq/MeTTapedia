@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRawSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReceiver
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedRawSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReceiver
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
 
 /-!
 # Actual occurrence paths for admitted generated whole activations
@@ -9,6 +11,9 @@ The selected signed pair and one exact purse head are passed to the existing
 occurrence runtime. Code remains literal at the source; the successor readout
 uses an explicit raw normal observation. Canonical runtime entry is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

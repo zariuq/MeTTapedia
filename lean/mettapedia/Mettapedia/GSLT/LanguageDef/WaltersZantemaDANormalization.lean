@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
 
 /-!
 # Total certified ground normalization for Walters--Zantema DA
@@ -9,6 +11,9 @@ every well-formed ground term in the generated radix-parametric vocabulary.
 It proves existence and uniqueness of the resulting canonical numeral without
 claiming strategy-independent RPO termination.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 
@@ -189,7 +194,7 @@ theorem canonical_result_unique (schema : Schema) {source : SemanticTerm}
   rw [encodeTerm_denote] at firstSound secondSound
   exact firstSound.symm.trans secondSound
 
-private def nestedExample : SemanticTerm :=
+def nestedExample : SemanticTerm :=
   .mul (.add (.digit 1 .empty) (.digit 1 .empty))
     (.succ (.digit 1 .empty))
 

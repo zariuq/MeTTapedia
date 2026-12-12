@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CellHeapHeadroom
+module
+
+public import Mettapedia.Machines.CellHeapHeadroom
 
 /-!
 # A repeated collection schedule for the ordered cell heap
@@ -9,6 +11,8 @@ checkpoint. Minor checkpoints promote their survivors but do not refill
 this allowance: some of the cells they retain may already be unreachable.
 Independent answer copies receive their own space allowance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntax
-import Mathlib.Order.Lattice
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntax
+public import Mathlib.Order.Lattice
 
 /-!
 # Computed declaration requirements of complete raw expressions
@@ -12,6 +14,8 @@ calculation includes function annotations and equalizer conditions.
 Renaming preserves admission when the independently assigned ranks agree at
 each mapped primitive name. No semantic interpretation is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorBindingAdmission
 
 /-! First-order schemas with fixed vectors pass root projection admission
 when their actual occurrences have declared empty dependency spines. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

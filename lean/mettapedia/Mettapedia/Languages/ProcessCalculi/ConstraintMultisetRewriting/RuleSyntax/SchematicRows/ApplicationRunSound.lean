@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationResultReadings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.DataViewModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCut
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationResultReadings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.DataViewModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCut
 
 /-!
 # Soundness of actual principal-settled application runs
@@ -10,6 +12,9 @@ changes are composed along the real dependent run; each result hypothesis is
 replaced by its derivation over the preceding source. Fresh output schemes do
 not permit a change of the protected initial interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

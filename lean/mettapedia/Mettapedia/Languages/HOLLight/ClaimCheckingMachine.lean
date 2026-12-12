@@ -1,6 +1,11 @@
-import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
-import Mettapedia.Languages.HOLLight.InferenceCompiler
-import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
+public import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Executed source-claim comparison against the original HOL theorem
@@ -17,6 +22,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.HOLLight.ClaimCheckingMachine
+
+open scoped Mettapedia.Tools.IdentityHandoff
 open Turing Polynomial
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.OpenTheory.SyntaxEncoding
@@ -74,10 +81,7 @@ noncomputable def claimOutputs (goal : Pattern) (valid : argumentValidAt 0 goal 
   have joined := StackMachineComposition.outputs SourceQuantifierEmission.renderMachine
     (WordTemplateMachine.machine claimTemplate) (Equiv.refl Alphabet)
     (patternWire goal) (SourceQuantifierEmission.rawWire goal) (expectedWire goal) _ _
-    (SourceQuantifierEmission.renderOutputs goal valid) (by
-      change TM2OutputsInTime (WordTemplateMachine.machine claimTemplate)
-        ((SourceQuantifierEmission.rawWire goal).map id) _ _
-      simpa only [List.map_id] using wrapped)
+    (SourceQuantifierEmission.renderOutputs goal valid) (identity_handoff% (wrapped))
   apply WordEqualityMachine.within joined
   unfold claimClock
   nlinarith
@@ -114,10 +118,7 @@ noncomputable def sequentOutputs (out : Theorem) :
     (encodeWith sequentCodec out.sequent) _ (by decide) copied
   have joined := StackMachineComposition.outputs sequentField SourceQuantifierEmission.stripStatus
     (Equiv.refl Alphabet) (encodeWith theoremCodec out) ((1 : Alphabet) :: encodeWith sequentCodec out.sequent)
-    (encodeWith sequentCodec out.sequent) _ _ selected (by
-      change TM2OutputsInTime SourceQuantifierEmission.stripStatus
-        (((1 : Alphabet) :: encodeWith sequentCodec out.sequent).map id) _ _
-      simpa only [List.map_id, SourceQuantifierEmission.stripStatus] using stripped)
+    (encodeWith sequentCodec out.sequent) _ _ selected (identity_handoff% (stripped))
   apply WordEqualityMachine.within joined
   have bounded := sequent_length_le out
   simp only [List.length_cons]
@@ -177,9 +178,7 @@ noncomputable def selectedClaimOutputs (goal : Pattern) (out : Theorem) (valid :
     simp [claimSelector, fields]
   rw [selectedExact] at selected
   have joined := StackMachineComposition.outputs (Indexed.machine claimSelector) claimMachine
-    (Equiv.refl Alphabet) (inputWire goal out) (patternWire goal) (expectedWire goal) _ _ selected (by
-      change TM2OutputsInTime claimMachine ((patternWire goal).map id) _ _
-      simpa only [List.map_id] using rendered)
+    (Equiv.refl Alphabet) (inputWire goal out) (patternWire goal) (expectedWire goal) _ _ selected (identity_handoff% (rendered))
   apply WordEqualityMachine.within joined
   simp only [claimSelector, List.length_cons, List.length_nil, selectedClaimClock, inputWire]
   omega
@@ -232,9 +231,7 @@ noncomputable def selectedSequentOutputs (goal : Pattern) (out : Theorem) :
   rw [selectedExact] at selected
   have joined := StackMachineComposition.outputs (Indexed.machine sequentSelector) sequentMachine
     (Equiv.refl Alphabet) (claimedWire goal out) (encodeWith theoremCodec out)
-    (encodeWith sequentCodec out.sequent) _ _ selected (by
-      change TM2OutputsInTime sequentMachine ((encodeWith theoremCodec out).map id) _ _
-      simpa only [List.map_id] using sequentOutputs out)
+    (encodeWith sequentCodec out.sequent) _ _ selected (identity_handoff% (sequentOutputs out))
   apply WordEqualityMachine.within joined
   simp only [sequentSelector, List.length_cons, List.length_nil, selectedSequentClock, claimedWire]
   omega
@@ -308,15 +305,10 @@ noncomputable def outputs (goal : Pattern) (out : Theorem) :
   have second := StackMachineComposition.outputs (Indexed.machine selector) (WordEqualityMachine.machine Alphabet)
     (Equiv.refl (Option Alphabet)) (wire goal out)
     (WordEqualityMachine.packet (expectedWire goal) (encodeWith sequentCodec out.sequent))
-    [InferenceCompiler.hasClaim goal out] _ _ selected (by
-      change TM2OutputsInTime (WordEqualityMachine.machine Alphabet)
-        ((WordEqualityMachine.packet (expectedWire goal) (encodeWith sequentCodec out.sequent)).map id) _ _
-      simpa only [List.map_id] using compared)
+    [InferenceCompiler.hasClaim goal out] _ _ selected (identity_handoff% (compared))
   have joined := StackMachineComposition.outputs (WordHomomorphismMachine.machine liftSymbol) compareMachine
     (Equiv.refl (Option (Option Alphabet))) (projectedWire goal out) (wire goal out)
-    [InferenceCompiler.hasClaim goal out] _ _ lifted (by
-      change TM2OutputsInTime compareMachine ((wire goal out).map id) _ _
-      simpa only [List.map_id, compareMachine] using second)
+    [InferenceCompiler.hasClaim goal out] _ _ lifted (identity_handoff% (second))
   apply WordEqualityMachine.within joined
   have packetLength := WordEqualityMachine.packet_length (expectedWire goal) (encodeWith sequentCodec out.sequent)
   change 2 * (projectedWire goal out).length + 2 * (wire goal out).length + 2 +
@@ -344,13 +336,9 @@ noncomputable def successOutputs (goal : Pattern) (out : Theorem) (valid : argum
     TM2OutputsInTime successMachine (inputWire goal out) (some [InferenceCompiler.hasClaim goal out])
       (successClock goal out) := by
   have first := StackMachineComposition.outputs claimedMachine projectedMachine (Equiv.refl (Option Alphabet))
-    (inputWire goal out) (claimedWire goal out) (projectedWire goal out) _ _ (claimedOutputs goal out valid) (by
-      change TM2OutputsInTime projectedMachine ((claimedWire goal out).map id) _ _
-      simpa only [List.map_id] using projectedOutputs goal out)
+    (inputWire goal out) (claimedWire goal out) (projectedWire goal out) _ _ (claimedOutputs goal out valid) (identity_handoff% (projectedOutputs goal out))
   have joined := StackMachineComposition.outputs preparedMachine Comparison.machine (Equiv.refl (Option Alphabet))
-    (inputWire goal out) (projectedWire goal out) [InferenceCompiler.hasClaim goal out] _ _ first (by
-      change TM2OutputsInTime Comparison.machine ((projectedWire goal out).map id) _ _
-      simpa only [List.map_id] using Comparison.outputs goal out)
+    (inputWire goal out) (projectedWire goal out) [InferenceCompiler.hasClaim goal out] _ _ first (identity_handoff% (Comparison.outputs goal out))
   exact joined
 
 
@@ -387,9 +375,7 @@ noncomputable def scopeOutputs (goal : Pattern) (out : Theorem) :
   have admissionRun := Mettapedia.GSLT.LanguageDef.PatternScopeExecution.OriginalAdmission.outputs goal
   have joined := StackMachineComposition.outputs (Indexed.machine SourceQuantifierEmission.selector)
     SourceQuantifierEmission.scopeMachine (Equiv.refl Alphabet)
-    (inputWire goal out) (patternWire goal) [some (argumentValidAt 0 goal)] _ _ selected (by
-      change TM2OutputsInTime SourceQuantifierEmission.scopeMachine ((patternWire goal).map id) _ _
-      simpa only [List.map_id, SourceQuantifierEmission.scopeMachine, patternWire] using admissionRun)
+    (inputWire goal out) (patternWire goal) [some (argumentValidAt 0 goal)] _ _ selected (identity_handoff% (admissionRun))
   apply WordEqualityMachine.within joined
   have bound := (input_parts goal out).1
   have square := Nat.pow_le_pow_left (Nat.add_le_add_right bound 1) 2
@@ -433,10 +419,7 @@ noncomputable def admissionOutputs (goal : Pattern) (out : Theorem) :
     (WordHomomorphismMachine.machine SourceQuantifierEmission.project) (Equiv.refl _)
     (inputWire goal out) (tagged goal out)
     (SourceQuantifierEmission.status (argumentValidAt 0 goal) :: inputWire goal out) _ _
-    (savedScopeOutputs goal out) (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine SourceQuantifierEmission.project)
-        ((tagged goal out).map id) _ _
-      simpa only [List.map_id] using mapped)
+    (savedScopeOutputs goal out) (identity_handoff% (mapped))
   apply WordEqualityMachine.within joined
   simp only [tagged, List.length_cons, List.length_map]
   have linear : (inputWire goal out).length + 1 ≤ ((inputWire goal out).length + 1)^2 :=
@@ -490,10 +473,7 @@ noncomputable def outputs (goal : Pattern) (out : Theorem) :
   have joined := StackMachineComposition.outputs SourceQuantifierEmission.admissionMachine guardedMachine
     (Equiv.refl (Option Alphabet)) (inputWire goal out)
     (SourceQuantifierEmission.status (argumentValidAt 0 goal) :: inputWire goal out)
-    [result goal out] _ _ (admissionOutputs goal out) (by
-      change TM2OutputsInTime guardedMachine
-        ((SourceQuantifierEmission.status (argumentValidAt 0 goal) :: inputWire goal out).map id) _ _
-      simpa only [List.map_id] using guardedOutputs goal out)
+    [result goal out] _ _ (admissionOutputs goal out) (identity_handoff% (guardedOutputs goal out))
   apply WordEqualityMachine.within joined
   simp only [clock, List.length_cons]
   omega
@@ -544,10 +524,45 @@ theorem clock_polynomial (goal : Pattern) (out : Theorem) :
   have expectedInput := Nat.mul_le_mul_left claimTemplate.length
     (Nat.mul_le_mul_left 7401 (Nat.add_le_add_right parts.1 1))
   have weightedCube := Nat.mul_le_mul_left (claimTemplate.length + 1) cube
+  -- Keep each phase's monotonicity bound separate from the final linear sum.
+  let length := (inputWire goal out).length
+  let width := claimTemplate.length
+  let budget := (length + 1)^3
+  have termArithmetic (size word : Nat) :
+      (4 * (size + 1) + 2) * (7401 * (word + 1)) =
+        29604 * ((size + 1) * (word + 1)) + 14802 * (word + 1) := by ring
+  have expectedArithmetic (size word : Nat) :
+      size * (7401 * (word + 1)) = 7401 * (size * (word + 1)) := by ring
+  have selectedCost : (4 * (width + 1) + 2) * ((SourceQuantifierEmission.rawWire goal).length + 1) ≤
+      29604 * ((width + 1) * budget) + 14802 * budget := by
+    calc
+      _ ≤ (4 * (width + 1) + 2) * (7401 * (length + 1)) := termBound
+      _ = 29604 * ((width + 1) * (length + 1)) + 14802 * (length + 1) :=
+        termArithmetic width length
+      _ ≤ _ := Nat.add_le_add (Nat.mul_le_mul_left 29604 weightedCube) (Nat.mul_le_mul_left 14802 cube)
+  have expectedCost : (expectedWire goal).length ≤ 7401 * ((width + 1) * budget) := by
+    calc
+      _ ≤ width * (7401 * (length + 1)) := expectedBound.trans expectedInput
+      _ = 7401 * (width * (length + 1)) := expectedArithmetic width length
+      _ ≤ _ := Nat.mul_le_mul_left 7401 (Nat.mul_le_mul (Nat.le_succ width) cube)
+  have scopeCost := Nat.mul_le_mul_left 3000100000 sourceCube
+  have patternLength := parts.1
+  have proofLength := parts.2
+  have budgetPositive : 1 ≤ budget := by
+    change 1 ≤ (length + 1)^3
+    exact (by omega : 1 ≤ length + 1).trans cube
   unfold clock successClock claimedClock selectedClaimClock claimClock projectedClock selectedSequentClock Comparison.clock
   rw [projected_length, claimed_length]
-  unfold coefficient
-  nlinarith
+  change _ ≤ (4000000000 + 10000000 * (width + 1)) * budget
+  rw [Nat.add_mul 4000000000 (10000000 * (width + 1)) budget,
+    Nat.mul_assoc 10000000 (width + 1) budget]
+  change (patternWire goal).length ≤ length at patternLength
+  change (encodeWith theoremCodec out).length ≤ length at proofLength
+  change length + 1 ≤ budget at cube
+  change (length + 1)^2 ≤ budget at square
+  change 3000100000 * ((patternWire goal).length + 1)^3 ≤ 3000100000 * budget at scopeCost
+  dsimp only [budget, width, length] at selectedCost expectedCost scopeCost budgetPositive cube square patternLength proofLength ⊢
+  omega
 
 noncomputable def realization : TM2ComputableInPolyTime
     (fun pair : Pattern × Theorem => inputWire pair.1 pair.2)

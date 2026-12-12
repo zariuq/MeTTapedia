@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileNTT
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedValidation
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.GSLT.LanguageDef.GroundFactExtension
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileNTT
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedValidation
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.GroundFactExtension
 
 /-!
 # Source-indexed generated NTT for the cold PeTTa call-guard compiler
@@ -16,6 +18,9 @@ rewrite occurrence.
 The covered fragment is deliberately binder-free.  Binding elimination is
 absent until alpha-safe support and eigenvariable provenance are available.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

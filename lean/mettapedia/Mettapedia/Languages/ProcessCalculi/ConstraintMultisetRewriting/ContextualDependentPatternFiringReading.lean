@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRigid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRigid
 
 /-!
 # The rigid out-of-scope refutation, read on the codes of a scoped equation
@@ -16,6 +18,8 @@ whose variables are those of the instance of `F`, outer ones, and the instances 
 (`applied_normalizes_support`); its instance of `r` reduces to a normal term that keeps the local
 (`miller_instance`). Equal normal terms have the same support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

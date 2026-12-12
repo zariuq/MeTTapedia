@@ -1,12 +1,20 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOpaqueFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationParameterTelescope
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Cumulative
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantInstantiation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOpaqueFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationParameterTelescope
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Cumulative
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantInstantiation
+
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOpaqueFormation
+@[expose] public section
 
 /-!
 # Parameter interpretation of native Vector All types
@@ -36,9 +44,9 @@ namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAll.Univ
 local instance : DecidableRel Tower.rules.headEq :=
   fun h u => LevelTower.instDecidableHeadEq h u
 
-private def decoder : StructuralConversionCode.RootDecoder Tower.rules.computation := .ofEmpty _ rfl
+def decoder : StructuralConversionCode.RootDecoder Tower.rules.computation := .ofEmpty _ rfl
 
-private def choices : FormationSensitiveElaboration.Choices Tower.Head decoder.Code where
+def choices : FormationSensitiveElaboration.Choices Tower.Head decoder.Code where
   headType head := some (StructuralTypingReplay.TowerDecisions.headTarget head)
   join first second := match first, second with
     | .sort first, .sort second => some (.sort (.max first second))
@@ -379,3 +387,5 @@ theorem upper_beta : Equal Tower.rules context (rawResult upperLevel) (result up
 end TypeBranch
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAll.Universes.ParameterInterpretation
+
+end

@@ -1,13 +1,17 @@
-import Mettapedia.Languages.VibeITP.Native.RadixCounters
-import Mettapedia.Languages.VibeITP.Spec.InstructionBounds
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.VibeITP.Native.RadixCounters
+public import Mettapedia.Languages.VibeITP.Spec.InstructionBounds
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mathlib.Tactic
 
 /-!
 The pre-execution slot measurement: independent natural capacities and unsigned
 native updates. The largest word cannot name a representable slot-array extent.
 Other allocation and physical byte-extent refusals remain resource outcomes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,7 +72,7 @@ theorem slot_correspondence (capacities : NativeCapacities) (space : Space) (ind
   by_cases maximum : index = BitVec.allOnes 64
   · have extent := (maximum_word_iff index).mp maximum
     have outside : ¬ index.toNat + 1 < wordBound := by rw [extent]; exact Nat.lt_irrefl _
-    rw [if_pos maximum, if_neg outside]
+    rw [ite_eq_left maximum, ite_eq_right outside]
     rfl
   · have extent : index.toNat + 1 < wordBound := by
       have bounded := index.isLt
@@ -79,21 +83,21 @@ theorem slot_correspondence (capacities : NativeCapacities) (space : Space) (ind
       intro zero
       have full := (RadixCounters.word_increment_zero_iff index).mp zero
       omega
-    simp only [maximum, if_false, extent, if_true, Except.map]
+    simp only [maximum, ite_false, extent, ite_true, Except.map]
     congr 1
     funext candidate
     unfold decode
     by_cases same : candidate = space
-    · simp only [same, if_true]
+    · simp only [same, ite_true]
       by_cases below : capacities space ≤ index
-      · rw [if_pos below, RadixCounters.word_increment_no_carry index nonzero, max_eq_right]
+      · rw [ite_eq_left below, RadixCounters.word_increment_no_carry index nonzero, max_eq_right]
         have ordered := BitVec.le_def.mp below
         omega
-      · rw [if_neg below, max_eq_left]
+      · rw [ite_eq_right below, max_eq_left]
         have ordered : index.toNat < (capacities space).toNat := by
           simpa only [BitVec.le_def, not_le] using below
         omega
-    · simp only [same, if_false]
+    · simp only [same, ite_false]
 
 theorem slot_capacity_monotone (before after : Capacities) (space : Space) (index : Nat)
     (completed : slot before space index = .ok after) :
@@ -110,7 +114,7 @@ theorem slot_covers_index (before after : Capacities) (space : Space) (index : N
   unfold slot at completed
   split at completed
   · cases completed
-    simp only [if_true]
+    simp only [ite_true]
     exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _)
   · cases completed
 
@@ -124,9 +128,9 @@ theorem slot_preserves_word_bounds (before after : Capacities) (space : Space) (
     cases completed
     intro candidate
     by_cases same : candidate = space
-    · simp only [same, if_true]
+    · simp only [same, ite_true]
       exact max_lt (bounded space) representable
-    · simpa only [same, if_false] using bounded candidate
+    · simpa only [same, ite_false] using bounded candidate
   · cases completed
 
 def uses : Capacities → List Use → Except Fault Capacities

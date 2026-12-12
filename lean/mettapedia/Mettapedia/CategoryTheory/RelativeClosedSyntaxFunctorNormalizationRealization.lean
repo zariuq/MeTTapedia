@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorReconstruction
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorReconstruction
 
 /-!
 # Earned declaration realization and complete parser comparison
@@ -13,6 +15,8 @@ isomorphism from the original weak closed functor to the parser interpretation.
 Objects retain their raw presentations. No free-extension universal property
 or uniqueness of arbitrary declaration-preserving cells is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

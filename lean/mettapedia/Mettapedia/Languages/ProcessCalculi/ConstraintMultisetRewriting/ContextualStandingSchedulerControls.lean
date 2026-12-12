@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingScheduler
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingCodeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingScheduler
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingCodeControls
 
 /-!
 # Stored source code runs through the indexed wake/fairness interface
@@ -9,6 +11,8 @@ an actual invocation, which consumes request 1, keeps the code and publishes
 its result. The target has its actual new declaration family and scope epoch.
 An old input-indexed commit cannot be replayed against that later world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +43,7 @@ theorem ready_has_only_the_installed_code (installation : Nat) (ready : Ready wo
   change decodeDeclaration (ContextualStoredRows.asTemplate locals captures (declarationWorld.rows installation).value) = some body at decoded
   have plain : ContextualStoredRows.asTemplate locals captures (declarationWorld.rows installation).value =
       ContextualRuleCode.Controls.request (ContextualRuleCode.Controls.symbol (if installation = 0 then 1 else 2)) := by
-    simp only [declarationWorld, ContextualRuleCode.Controls.declarationRows, other, if_false,
+    simp only [declarationWorld, ContextualRuleCode.Controls.declarationRows, other, ite_false,
       ContextualRuleCode.Controls.rows, ContextualRuleCode.Controls.plainRows, ofStored, ContextualStoredRows.asTemplate]
     rfl
   rw [plain] at decoded

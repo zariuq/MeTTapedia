@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Propositions.Comparison
+module
+
+public import Mettapedia.Logic.Propositions.Comparison
 
 /-!
 # Julius and the zip
@@ -22,6 +24,8 @@ The example is the negative control for descent along the Fregean leg.
   intensions (`necessaryFiber`, `not_factors_fregean_necessary`,
   `not_factors_primary_necessary`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

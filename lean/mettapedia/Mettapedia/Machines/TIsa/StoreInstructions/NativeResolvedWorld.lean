@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorldCode
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorldCode
+
+@[expose] public section
 
 /-!
 # Fetched resolution, observation and publication
@@ -187,3 +191,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     exact result
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorld
+
+end

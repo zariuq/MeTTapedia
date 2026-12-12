@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Predicate
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Predicate
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 

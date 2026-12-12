@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResults
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResults
 
 /-!
 # Independent universe bounds for native Vector result views
@@ -13,6 +15,9 @@ Finite evidence and independent typing replay have separate companions.
 Transport from an original lower-universe Vec instance, computation coherence
 and arbitrary open-container interpretation remain separate comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.NativePreorderConstruction
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.NativePreorderConstruction
+
+@[expose] public section
 
 /-!
 # End-to-end MM2 GSLT-derived TGAD boundary
@@ -84,9 +88,9 @@ def admittedGeneratedParserDerivation
 
 /-! ## The new hard layer is strictly stronger than generic tree completion -/
 
-private def wrongAritySymbols : List String := ["exec", "location"]
+def wrongAritySymbols : List String := ["exec", "location"]
 
-private def wrongArityProgram : List NativeAtom :=
+def wrongArityProgram : List NativeAtom :=
   [.expression [.reference 0, .reference 1]]
 
 /-- The generic native tree codec accepts an expression headed by `exec`
@@ -113,10 +117,10 @@ theorem typed_refinement_rejects_wrong_exec_arity :
     run? wrongAritySymbols initial (encodeProgram wrongArityProgram) = none := by
   decide +kernel
 
-private def correctAritySymbols : List String :=
+def correctAritySymbols : List String :=
   ["exec", "location", ","]
 
-private def correctArityProgram : List NativeAtom :=
+def correctArityProgram : List NativeAtom :=
   [.expression
     [.reference 0, .reference 1,
       .expression [.reference 2], .expression [.reference 2]]]
@@ -139,7 +143,7 @@ theorem typed_supported_shell_agrees_with_execution_parser :
           .expression [.symbol ","]])).isSome = true := by
   decide +kernel
 
-private def bareSpecProgram : List NativeAtom :=
+def bareSpecProgram : List NativeAtom :=
   [.expression
     [.reference 0, .reference 1, .reference 2, .reference 2]]
 
@@ -165,3 +169,5 @@ theorem bare_execution_specs_fail_typed_and_execution_admission :
 #print axioms bare_execution_specs_fail_typed_and_execution_admission
 
 end Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2GSLTDerivedTGAD
+
+end

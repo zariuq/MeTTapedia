@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
 
 /-!
 # PNP v13: concrete CNF readout ambiguity
@@ -15,6 +17,8 @@ small: even ordinary CNF satisfiability permits multiple satisfying assignments
 with different readouts, so a manuscript route must prove a genuine readout
 constancy theorem rather than relying on SAT satisfiability alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

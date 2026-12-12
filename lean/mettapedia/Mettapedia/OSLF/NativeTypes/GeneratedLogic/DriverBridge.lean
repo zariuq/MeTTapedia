@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorEmbeddings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SplitMorphism
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
-import Mettapedia.OSLF.NativeTypes.Runtime.Description
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
-import Mettapedia.OSLF.NativeTypes.Runtime.Query
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorEmbeddings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SplitMorphism
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
+public import Mettapedia.OSLF.NativeTypes.Runtime.Query
 
 /-!
 # The driver-based front door, read in the generated logic
@@ -41,6 +43,9 @@ own terms, renders by a step morphism.
 payloads not being its terms, renders by one along its encoding, when the steps and splits of an encoded term stay
 among encoded terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ContextualCarrierSupport
+module
+
+public import Mettapedia.Machines.ContextualCarrierSupport
 
 /-!
 # Closed-at-binding certificates in a backtracking store
@@ -11,6 +13,8 @@ certificates. An unsuccessful finite check is inconclusive, not a refutation.
 This models single-assignment bindings and stack rollback. Native trailing,
 cell reclamation and moving collection require their own correspondence.
 -/
+
+@[expose] public section
 namespace Mettapedia.Machines.BindingClosedCertificates
 open ContextualCarrierSupport
 

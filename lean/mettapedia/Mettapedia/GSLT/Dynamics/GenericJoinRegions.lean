@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveRegionProvenance
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.Machines.PolyCursor
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveRegionProvenance
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.Machines.PolyCursor
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Variable-at-a-time joins with complete occurrence projections
@@ -19,6 +21,8 @@ This module proves exact enumeration. Building projections currently scans
 rows in this reference implementation; indexed seek and sum-min work bounds
 are additional obligations, not consequences of semantic exactness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

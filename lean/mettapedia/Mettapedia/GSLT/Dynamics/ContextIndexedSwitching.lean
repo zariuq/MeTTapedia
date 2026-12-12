@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RepresentationSwitching
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.RepresentationSwitching
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Context-indexed residual execution across representations
@@ -15,6 +17,8 @@ Region/Hole execution. Pending values are never snapshotted: each occurrence
 reads the current store when executed. Source templates and prepared code are
 immutable during a route; replacing a program requires a new certified route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

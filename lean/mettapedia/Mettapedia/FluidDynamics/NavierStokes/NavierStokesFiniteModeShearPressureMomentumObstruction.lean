@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
 
 /-!
 # Shear finite-mode pressure-momentum obstruction.
@@ -7,6 +9,9 @@ This module records the negative result that a projected one-mode shear
 coefficient solution does not force a closing polynomial pressure for the
 reconstructed pointwise Navier-Stokes momentum equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

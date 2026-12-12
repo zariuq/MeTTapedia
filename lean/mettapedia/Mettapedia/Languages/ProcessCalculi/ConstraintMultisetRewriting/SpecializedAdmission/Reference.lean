@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Language
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Language
 
 /-!
 # Rule schemas and the step's admission of their instances
@@ -27,6 +29,8 @@ solution (every solution, for a rule whose makes the information determines), an
 minted. Solutions are quantified, never computed: the statement names no unification algorithm.
 States here are first-order states of the ground fragment: their labels are closed terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

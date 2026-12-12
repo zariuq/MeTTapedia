@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
+module
+
+public import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
 
 /-!
 # Shared raw exact `(a,b)` recovery data
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
 This module contains the affine-feature and sparse-threshold recovery data
 structures shared by the recovery consequence modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

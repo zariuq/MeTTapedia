@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeEdits
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeEdits
 
 /-!
 # Selective typing publication through ordered module dependencies
@@ -15,6 +17,9 @@ step. Existing validated-query and source-segment laws then transport to the
 actual annotation/subtype observations. Dependency identities remain ordered;
 equal payloads are not deduplicated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

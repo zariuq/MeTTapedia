@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayRenaming
 
 /-!
 # Executable instantiation of retained typing evidence
@@ -14,6 +16,8 @@ at a mismatched structural node. Its contract concerns accepted input replay;
 it does not diagnose rejected inputs or search for replacement proofs.
 No preservation of rejection is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeLogicalCells
-import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherenceControls
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeLogicalCells
+public import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherenceControls
 
 /-!
 # Whole-function readouts through the native product cell
@@ -10,6 +12,9 @@ function is read. The complete native receipt is encoded, acted on by the
 native product cell, decoded, and applied at a genuine future arrow. This
 distinguishes both the theory cell and the supplied function witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

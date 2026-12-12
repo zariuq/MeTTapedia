@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPairContextInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementCongruenceSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractComputationSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPairContextInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementCongruenceSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractComputationSoundness
 
 /-!
 # Computational equations of the independent dependent presentation
@@ -11,6 +13,9 @@ equations. Full pair-elimination equations use the actual packing/opening
 arrows, whose agreement follows from authored substitution and the earned
 model component readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

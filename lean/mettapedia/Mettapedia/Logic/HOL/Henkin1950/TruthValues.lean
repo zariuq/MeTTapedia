@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Henkin1950.CompleteTheories
-import Mettapedia.Logic.HOL.LindenbaumSet
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.CompleteTheories
+public import Mettapedia.Logic.HOL.LindenbaumSet
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

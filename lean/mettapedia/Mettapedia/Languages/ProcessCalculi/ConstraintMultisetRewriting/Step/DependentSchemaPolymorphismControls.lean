@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramControls
 
 /-!
 # One dependent schema retains distinct type instantiations
@@ -9,6 +11,9 @@ value are models of the same application and its published result. Their
 types are unequal in the actual cumulative theory. The application retains
 that solution family in its residual context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.BitVecZABERMInterface
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
-import Mettapedia.Computability.PNP.ExactZABERMRoute
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABERMInterface
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+public import Mettapedia.Computability.PNP.ExactZABERMRoute
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
 
 /-!
 # PNP clocked `Kpoly`: actual exact-visible family gap closure
@@ -16,6 +18,8 @@ actual ERM-selected exact-visible families, and records the complementary
 counterexample showing that the bare `ExactVisibleSwitchedFamily` interface
 alone cannot imply the same theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

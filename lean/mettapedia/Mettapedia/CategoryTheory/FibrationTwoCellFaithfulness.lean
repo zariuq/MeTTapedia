@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.FibrationTwoCategory
+module
+
+public import Mettapedia.CategoryTheory.FibrationTwoCategory
 
 /-!
 # Complete fibration cells into a faithful projection
@@ -7,6 +9,8 @@ A compatible cell into a faithful target projection is determined by its
 base component. The proof uses the complete total/base compatibility cube
 and the actual faithfulness of the target projection at each component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

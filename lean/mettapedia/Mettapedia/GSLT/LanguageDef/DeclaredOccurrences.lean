@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
-import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
 
 /-!
 # Occurrences that rename the binders of their metavariable
@@ -17,6 +19,8 @@ Substituting bound variables for bound variables is this renaming (`substitute_b
 and the binder metadata of a term, and its sort when it keeps the sorts of the binders it moves
 (`renameAmbientBVarsAt_wellSorted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

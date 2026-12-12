@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
 
 /-!
 # Closure of the ordered data fragment
@@ -13,6 +15,9 @@ uniform carrier for the executable compiler.
 A variable matched against an ordinary argument need not hold a vector.
 Using such a value in a rest position may leave an open rest in the result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

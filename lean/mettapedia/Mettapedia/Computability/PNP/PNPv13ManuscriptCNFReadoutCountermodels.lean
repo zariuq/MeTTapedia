@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
 
 /-!
 # PNP v13: CNF readout countermodels
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
 This module collects the one-variable models showing which hypotheses are
 strictly needed for the manuscript CNF-readout route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

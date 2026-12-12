@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualLocalUniversesDisplay
-import Mettapedia.TypeTheory.ContextualLocalUniversesMorphism
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformation
+module
+
+public import Mettapedia.TypeTheory.ContextualLocalUniversesDisplay
+public import Mettapedia.TypeTheory.ContextualLocalUniversesMorphism
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformation
 
 /-!
 # Corrected theory transformations on native local presentations
@@ -10,6 +12,9 @@ transformation. External parameter contexts and names remain part of its
 source and target presentations. The comprehension square records the
 complete total-evidence transport, including its base substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

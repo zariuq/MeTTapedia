@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMeasures
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
-import Mathlib.Data.List.Perm.Subperm
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMeasures
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mathlib.Data.List.Perm.Subperm
 
 /-!
 # Declaration-derived structural descent of recursive premises
@@ -20,6 +22,9 @@ and explicit substitution in recursive sources are excluded by the same
 executable side check. Quantified recursive premises require a separate
 lexical-shadowing comparison and are not admitted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

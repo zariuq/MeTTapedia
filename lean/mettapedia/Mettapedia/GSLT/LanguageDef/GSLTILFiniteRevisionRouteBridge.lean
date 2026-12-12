@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.IndexedQueryRevisionOSLF
-import Mettapedia.GSLT.Dynamics.SemanticPhysicalRouteBinding
-import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
-import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedQueryRevisionOSLF
+public import Mettapedia.GSLT.Dynamics.SemanticPhysicalRouteBinding
+public import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
+public import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
 
 /-!
 # Finite revision routes in the GSLT-IL operational waist
@@ -28,6 +30,9 @@ different revision labels and physical occurrences inducing the same generated
 GSLT path.  Occurrence identity and named-event identity must therefore remain
 displayed execution data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

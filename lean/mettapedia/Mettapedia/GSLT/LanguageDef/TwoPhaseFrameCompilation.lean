@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
 
 /-!
 # Certified two-phase compilation of first-order frames
@@ -15,6 +17,8 @@ proves equality of the entire partial stack transformer for every frame and
 input, including interleaved frames outside the stricter binder-prefix
 fragment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TwoPhaseFrameCompilation
 

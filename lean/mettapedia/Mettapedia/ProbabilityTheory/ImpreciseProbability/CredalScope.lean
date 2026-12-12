@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.AnytimeConditional
-import Mettapedia.InformationTheory.FiniteProbability
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.AnytimeConditional
+public import Mettapedia.InformationTheory.FiniteProbability
 
 /-!
 # Scope-limited computation of coherent probability bounds
@@ -10,6 +12,8 @@ knowledge base. Solving the view gives an outer bound. For a disconnected
 consistent component the view is exact, via a product witness for every
 admissible marginal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

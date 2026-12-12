@@ -1,7 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRowCodec
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRowCodec
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
 
 /-! Duplicate producer counts, round/label separation, exact copy capacity,
 and allocation handoff after live removal effects. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

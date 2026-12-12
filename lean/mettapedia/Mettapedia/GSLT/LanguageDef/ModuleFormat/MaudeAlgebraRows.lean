@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
-import Mettapedia.Languages.Maude.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public import Mettapedia.Languages.Maude.Substitution
 
 /-! The algebra row producer is checked against the independent raw source schemas.
 Its rows preserve the selected declaration and the whole ground unit term.
 Typed instances require the source sorting evidence. This is schema correspondence, not an executable normalizer or an
 equation termination/coherence certificate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

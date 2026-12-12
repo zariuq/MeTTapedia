@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.UGCommonViewCore
+module
+
+public import Mettapedia.Languages.GF.UGCommonViewCore
 
 /-!
 # Bridge Between Selected-Core and Common-View UG Cores
@@ -12,6 +14,9 @@ quotient relation on abstract trees.
 We then instantiate this for the real English/Czech shared views
 (pattern/evidence/strength) extracted from `UGCommonViewCore.lean`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.UGCoreBridge
 

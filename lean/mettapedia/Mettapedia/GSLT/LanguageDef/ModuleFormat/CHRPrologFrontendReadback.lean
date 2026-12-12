@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologFrontend
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSentences
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologFrontend
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSentences
 
 /-! **Canonical CHR source reads back through the frontend.** Every packet the
 frontend accepts for the canonical text of a printable, admitted program with
@@ -8,6 +10,8 @@ declared inputs lowers to that program in tuple normal form, with its inputs
 they are the printed sentences up to the newline between them, and each reads
 as its form. Whether the native parser proposes a packet at all is the
 separate forest-coverage obligation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

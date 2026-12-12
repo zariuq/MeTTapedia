@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Distinction.DependentComposition
-import Mettapedia.GSLT.Distinction.DependentCompositionIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
-import Mettapedia.GSLT.Distinction.Constructive.Controls
-import Mettapedia.GSLT.Distinction.MaterializationObserver
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollectionControls
+module
+
+public import Mettapedia.GSLT.Distinction.DependentComposition
+public import Mettapedia.GSLT.Distinction.DependentCompositionIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
+public import Mettapedia.GSLT.Distinction.Constructive.Controls
+public import Mettapedia.GSLT.Distinction.MaterializationObserver
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollectionControls
 
 /-!
 # Controls for coherent dependent composition
@@ -44,6 +46,9 @@ rather than reproved.
   control: the all-witness projection covers every point, and no natural
   section exists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

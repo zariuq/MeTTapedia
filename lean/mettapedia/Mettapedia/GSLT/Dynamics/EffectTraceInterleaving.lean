@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ContextualEffectValuation
-import Mettapedia.Machines.Cursor.PermutationInvariantFold
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualEffectValuation
+public import Mettapedia.Machines.Cursor.PermutationInvariantFold
 
 /-!
 # Interleaving realizations of effect traces
@@ -36,6 +38,8 @@ the hidden-write control agrees before a later read and disagrees afterward.
 These are finite deterministic action-trace laws; they neither identify
 nondeterministic derivations nor grant physical memory ownership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

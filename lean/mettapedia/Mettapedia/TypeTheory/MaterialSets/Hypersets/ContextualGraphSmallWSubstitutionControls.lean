@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutSubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWReadoutSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWControls
 
 /-!
 # Noninjective W substitution on the growing observed model
@@ -10,6 +12,9 @@ literal parameters remain distinct. The same substituted family is empty
 initially and later inhabited, so the comparison is not a constant-family
 or empty-carrier instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

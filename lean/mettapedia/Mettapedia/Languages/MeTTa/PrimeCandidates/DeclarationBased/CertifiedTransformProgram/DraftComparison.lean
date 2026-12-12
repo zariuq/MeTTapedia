@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Preservation
 
 /-!
 # The draft's identity elimination and the linearized one
@@ -22,6 +24,9 @@ it only in when identity elimination fires.  For terms whose draft runs do not
 stop it says nothing: preservation of the draft's own judgments there still
 needs its own proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

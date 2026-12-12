@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
-import Mettapedia.Machines.OrderedProtocol.PredicateScope
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
+public import Mettapedia.Machines.OrderedProtocol.PredicateScope
 
 /-!
 # Live predicates at the reached graph frontier
@@ -14,6 +16,9 @@ An administrative window is a handoff with all of the active
 continuations, not failure. Supplying the next window there preserves the
 entire producer, even with an effectful consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

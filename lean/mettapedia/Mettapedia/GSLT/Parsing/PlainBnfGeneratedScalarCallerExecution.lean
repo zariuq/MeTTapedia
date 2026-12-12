@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfScalarOperandTransport
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfScalarOperandTransport
 
 /-!
 # Actual scalar caller control under finite ground execution
@@ -14,6 +16,9 @@ infinite streams, native scheduling, or the caller's renamed recursive body.
 Constraint-first binding is connected by the existing zero-or-one-occurrence
 law, never by assuming once commutes with arbitrary result constraints.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarCallerExecution
 

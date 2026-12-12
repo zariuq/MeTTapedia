@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
-import Mettapedia.GSLT.LanguageDef.GSLTILWireCells
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationAdmission
-import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceExactImage
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILRouteEquipment
+public import Mettapedia.GSLT.LanguageDef.GSLTILWireCells
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageOperationAdmission
+public import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceExactImage
 
 /-!
 # Relations and represented typed language-operation routes
@@ -30,6 +32,9 @@ composition.  Two negative boundaries prevent overstatement: raw authored
 commands possess no global functional elaborator, and the existing candidate
 returned-fibre image does not decode every GSLT-IL command.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 

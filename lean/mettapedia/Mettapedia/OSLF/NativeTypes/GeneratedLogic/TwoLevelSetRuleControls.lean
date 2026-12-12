@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
 /-!
 # Controls: a set rule that looks inside a member
 
@@ -10,6 +13,9 @@ canonical form shows no member with two members. Exploration alone cannot find t
 forms list the presentation, and the front door proves it over the canonical region. At `{2} = {{0, 1}}` the step is
 found by exploration, and at `{0}` the rule finds no member with members and every step is refuted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

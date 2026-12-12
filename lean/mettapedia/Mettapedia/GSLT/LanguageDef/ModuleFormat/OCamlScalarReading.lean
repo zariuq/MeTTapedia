@@ -1,10 +1,22 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Word
+import all Init.Data.UInt.Basic
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlMachine
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16
+import all Mettapedia.Languages.OCaml.PatternEquality
+import all Mettapedia.Languages.OCaml.Scope
+import all Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 /-! Exact readings for the compiler's existing literals and code/tag
 references. Distinct source literals and constructor identities cannot
 collide in compiled pattern matching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 5000000

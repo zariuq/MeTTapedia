@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Execution
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Execution
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+import all Init.Prelude
 
 /-!
 # A higher-order Tarski–Grothendieck consumer
@@ -17,6 +20,9 @@ Hosting the source theory keeps its axioms as assumptions.  In sets with
 `UnivOf x = {x}` the first fact holds and the second fails, and the step has
 no proof from the first fact alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

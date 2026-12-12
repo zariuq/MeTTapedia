@@ -1,0 +1,10 @@
+; Sub.v, sub_inversion_Bool and sub_inversion_arrow: a subtype of Bool is Bool; a subtype of an arrow type is
+; an arrow type, contravariant in the argument and covariant in the result. The source proves both by
+; induction after remembering the right-hand type; here the right-hand type is in the statement.
+(theorem sub_inversion_Bool ((s (subtype $U bool))) (eq $U bool)
+  (induct s (S_Refl () (refl)) (S_Trans (s1 s2) (invert (ih s2) () (ih s1)))))
+(theorem sub_inversion_arrow ((s (subtype $U (arrow $V1 $V2)))) (arrow-below $U $V1 $V2)
+  (induct s
+    (S_Refl () (arrow-below-is (S_Refl) (S_Refl)))
+    (S_Trans (s1 s2) (invert (ih s2) (c d) (invert (ih s1) (a b) (arrow-below-is (S_Trans c a) (S_Trans b d)))))
+    (S_Arrow (a b) (arrow-below-is a b))))

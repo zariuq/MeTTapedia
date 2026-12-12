@@ -1,14 +1,19 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph.Controls
 open Mettapedia.Languages.OpenTheory
 
-private def x := Name.global "x"
-private def y := Name.global "y"
-private def a := Name.global "A"
+def x := Name.global "x"
+def y := Name.global "y"
+def a := Name.global "A"
 
-private def betaPair := do
+def betaPair := do
   let (g,t) ← mkType {} (.var a)
   let (g,vx) ← pushNamed g (.var x t)
   let (g,vy) ← pushNamed g (.var y t)
@@ -23,7 +28,7 @@ private def betaPair := do
 
 theorem alpha_shared_beta_distinct : betaPair = some (true,true,true) := by decide +kernel
 
-private def siblings := do
+def siblings := do
   let (g,t) ← mkType {} (.var a)
   let (g,l) ← pushScope g 0 t
   let (g,r) ← pushScope g 0 t
@@ -37,7 +42,7 @@ private def siblings := do
 theorem open_template_has_separate_owners : siblings = some (true,true,true,true,true,true) := by decide +kernel
 
 /-- t(0) = x; t(n+1) = f t(n) t(n). Both positions cite the very same ID. -/
-private def diamondSteps (fn : Id) : Nat → Graph → Id → Option (Graph × Id)
+def diamondSteps (fn : Id) : Nat → Graph → Id → Option (Graph × Id)
   | 0,g,root => some (g,root)
   | n+1,g,root => do
     let (g2,next) ← diamondSteps fn n g root
@@ -72,7 +77,7 @@ theorem unfoldedNodes_eq (n : Nat) : unfoldedNodes n + 3 = 2^(n+2) := by
     rw [unfoldedNodes,show n+1+2 = (n+2)+1 by omega,pow_succ,← ih]; omega
 
 /-- The same free node appears at two depths before x is abstracted. -/
-private def differentDepths := do
+def differentDepths := do
   let (g,t) ← mkType {} (.var a)
   let (g,unary) ← mkArrow g t t
   let (g,binary) ← mkArrow g t unary

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualDependentSequencing
+module
+
+public import Mettapedia.TypeTheory.ContextualDependentSequencing
 
 /-!
 # Request-indexed resumptions of contextual effect programs
@@ -16,6 +18,8 @@ intents. No second state/choice evaluator is introduced. Declines may be
 represented by consumer-chosen reply or answer sums; they are not silently
 converted to empty result lists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

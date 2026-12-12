@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveInstalledRangeReturn
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveInstalledRangeReturn
 
 /-!
 # Decode the check reached by a queued reply
@@ -8,6 +10,8 @@ template, and check allocation. A local reply property can restrict a
 re-entered continuation to an indexed symbolic cast without supplying
 the continuation's computation or report.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +25,7 @@ open HERawRangeContinuation (Resumption resumeResumption reached_readback_exact)
 open RawBindingScopeExit (Frame Schedule)
 open Spec.Eval.Entry (Value)
 open Spec.Eval.Completed (Policy)
-open private projected_symbol decode_installed_symbol from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedReceiverSymbolRange
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (projected_symbol decode_installed_symbol)
 
 theorem checked_resume_exact {Context Parent World : Type} {env : Environment Context World}
     {site : Site Context Parent} {demand : ReturnDemand} {saved : Chain} {address : Nat}

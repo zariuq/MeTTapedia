@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfDeclarationRealization
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfDeclarationRealization
 
 /-!
 # Reverse meaning of authored declaration rules
@@ -7,6 +9,9 @@ The meaning below is an independent, typed-input specification over arbitrary
 ground output packets. Rule and provider soundness use the existing Horn
 operational semantics; they are not defined by replay acceptance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDeclarationReflection
 

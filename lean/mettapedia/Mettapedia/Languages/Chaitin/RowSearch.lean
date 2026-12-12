@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Chaitin.TuringPrograms
-import Mettapedia.Languages.Chaitin.EnvironmentLaws
-import Mettapedia.Languages.Chaitin.ExpressionLaws
+module
+
+public import Mettapedia.Languages.Chaitin.TuringPrograms
+public import Mettapedia.Languages.Chaitin.EnvironmentLaws
+public import Mettapedia.Languages.Chaitin.ExpressionLaws
 
 /-!
 # Semantic correctness of the historical row-search program
@@ -10,6 +12,9 @@ scanned symbol. Its proof follows the finite row list and composes evaluation
 derivations. The binding contract tracks the primitive and recursive names
 that the dynamically scoped procedure actually uses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

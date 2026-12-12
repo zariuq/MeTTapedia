@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
 /-!
 # Compact elements of the domain model
@@ -69,6 +72,8 @@ below the least element `[]` nor below a successor, and the declared constructor
 `[tag (ctor list cons [param 0, self])]`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
@@ -102,7 +107,8 @@ inductive FieldShape where
   | self
   /-- The parameter `j` of the datatype. -/
   | param (j : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.TypedEquality.Impredicative.Domain.FieldShape
 
 section KindDecidableEq
 
@@ -139,7 +145,8 @@ inductive Kind where
   /-- The constructor `c` of the declared datatype `d`, whose components are its fields, each
   of the shape `fields` gives it. -/
   | ctor (d c : DeclName) (fields : List FieldShape)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.TypedEquality.Impredicative.Domain.Kind
 
 end KindDecidableEq
 
@@ -153,7 +160,7 @@ inductive Tok (κ : Type := Kind) where
   /-- As a step function of kind `k`, the element maps every element above `X` to an element
   above `Y`, and its component `0` is above `C`. -/
   | fn (k : κ) (C X Y : List (Tok κ))
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.TypedEquality.Impredicative.Domain.Tok
 
 variable {κ : Type}
 

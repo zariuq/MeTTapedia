@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedWitnessProofs
-import Mettapedia.Languages.HOLLight.InterpretedCompilation
+module
+
+public import Mettapedia.Logic.HOL.IndexedWitnessProofs
+public import Mettapedia.Languages.HOLLight.InterpretedCompilation
 
 /-!
 # Shared native compilation of indexed witness consumption
@@ -8,6 +10,9 @@ The family, root, motive and witness-scoped evidence are parameters. The
 three original premises stay explicit and all logical inferences are retained.
 No index-selection or functionality rule is added to the checking kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

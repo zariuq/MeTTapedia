@@ -1,5 +1,36 @@
-import Lean
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+module
+
+public import Lean
+public import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+
+public meta import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+import all Mettapedia.GSLT.LanguageDef.BagEquationDecision
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Axiom dependency reports for the collection-equation decision theory. -/
 
@@ -379,16 +410,12 @@ run_cmd do
     "Mettapedia.GSLT.LanguageDef.BagNormalForm.RoleAwareSourceControls.wrong_declared_origin_rejected",
     "Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readAt_account",
     "Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readOutput_account",
-    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readArguments_account_of",
-    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readElements_account_of",
+    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readArguments_observations",
+    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readElements_observations",
     "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readAt_header",
     "Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readAt_target_typed",
-    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readArguments_target_typed",
-    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readElements_target_typed",
     "Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.reduceAtTagged_survivors_locallyTyped",
     "Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readOutput_original_account",
-    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readArguments_supported_of",
-    "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readElements_supported_of",
     "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.after_root_supported",
     "_private.Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws.0.Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readAt_head_supported",
     "Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocus.RoleAwareReadout.OutputSites.readAt_supported",
@@ -410,3 +437,5 @@ run_cmd do
       logInfo m!"'{name}' does not depend on any axioms"
     else
       logInfo m!"'{name}' depends on axioms: {seen.qsort Name.lt |>.map MessageData.ofConstName |>.toList}"
+
+end

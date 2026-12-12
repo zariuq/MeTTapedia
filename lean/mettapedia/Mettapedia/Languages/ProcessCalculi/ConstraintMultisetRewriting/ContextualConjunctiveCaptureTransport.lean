@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedConjunctive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedConjunctive
 
 /-!
 # Joined source queries retain exact ports through capture transport
@@ -7,6 +9,8 @@ Mapping a pattern list changes its declaration family, not its port count
 or physical choices. The explicit inverse port maps keep repeated physical
 reads and the shared query assignment unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

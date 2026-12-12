@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86Stack
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86CodePlacement
+module
+
+public import Mettapedia.Machines.TIsa.X86Stack
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86CodePlacement
 
 /-!
 # The complete public epilogue in the pinned x86 model
@@ -16,6 +18,9 @@ unrestored. These are epilogue contracts. The prologue must separately prove
 that its saved words represent caller registers; complete source/compiler and
 physical memory-installation correspondence remain open.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -279,15 +284,15 @@ theorem Result.image_preserved {state after : State} {input : Inputs state} (cor
   exact placed index byte present
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private def saved (index : Fin 5) : Word := #[0xfedcba9876543210#64, 0x0123456789abcdef#64, 42#64, 99#64, 7#64][index.val]'(by exact index.isLt)
-private def wordAt (slot : Fin 6) : Word := if within : slot.val < 5 then saved ⟨slot.val, within⟩ else (0x3000#64)
-private def cells : List (Nat × BitVec 8) :=
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def saved (index : Fin 5) : Word := #[0xfedcba9876543210#64, 0x0123456789abcdef#64, 42#64, 99#64, 7#64][index.val]'(by exact index.isLt)
+def wordAt (slot : Fin 6) : Word := if within : slot.val < 5 then saved ⟨slot.val, within⟩ else (0x3000#64)
+def cells : List (Nat × BitVec 8) :=
   (List.range 10).map (fun index => (4096 + index, BitVec.ofNat 8 ((expected[index]?).getD 0))) ++
   (List.finRange 6).flatMap (fun slot => (List.range 8).map (fun byte =>
     (8192 + 8 * slot.val + byte, (wordAt slot).extractLsb' (8 * byte) 8))) ++ [(8240, 42#8)]
@@ -296,7 +301,7 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
     simp only [cells, List.map_append, List.map_map, List.map_flatMap, Function.comp_def]
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

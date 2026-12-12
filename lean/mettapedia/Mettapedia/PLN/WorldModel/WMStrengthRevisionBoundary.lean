@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidenceControlReadout
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceControlReadout
 
 /-!
 # A strength readout cannot be the state of an additive world model
@@ -13,6 +15,8 @@ the corresponding positive policy-sufficiency theorem. This obstruction is
 about quotienting the state to a readout, not about the usefulness of the
 readout as a derived observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

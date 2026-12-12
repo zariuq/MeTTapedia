@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitModalCharacteristic
-import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitModalCharacteristic
+public import Mettapedia.GSLT.Logic.InterfaceModalAdequacy
 
 /-!
 # Actual modal, structural and payload observations on generated kit values
@@ -14,6 +16,8 @@ Outside this generated-left domain, the generic modal soundness still holds;
 full finitary completeness needs the actual target-fibre condition proved in
 the common subject layer. Finite kit permissions alone do not discharge it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

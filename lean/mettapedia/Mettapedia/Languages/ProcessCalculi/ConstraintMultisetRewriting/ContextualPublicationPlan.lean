@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationExecution
 
 /-!
 # Publication intent belongs to the produced ports
@@ -8,6 +10,8 @@ or shared. A plan declares one intent per production port, and the selected
 fresh identities receive those intents in the same order. The allocation
 map preserves the declared list and commutes with injective identity changes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

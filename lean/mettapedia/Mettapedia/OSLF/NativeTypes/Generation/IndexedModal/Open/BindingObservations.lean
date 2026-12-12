@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.CurriedInterfaces
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.AuthoredClassifiers
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ResponseSemantics
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingResponseTargets
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.CurriedInterfaces
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.AuthoredClassifiers
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ResponseSemantics
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingResponseTargets
 
 /-!
 # All indexed observations from original binding receipts
@@ -12,6 +14,9 @@ captures. Deterministic scoped and sorted metadata makes that location's
 parameter equal to the original generated parameter. No new admissibility
 predicate or site list is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

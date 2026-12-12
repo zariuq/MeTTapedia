@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeSearch
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeSearch
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingNativeSearch
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
 
 /-!
 # Runnable selected native proof-search controls
@@ -10,6 +14,9 @@ logical formation judgment is distinct from an inhabitance claim; formation
 of falsehood never certifies falsehood itself.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline.Controls
@@ -17,7 +24,7 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline.Controls
 open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement
 open Mettapedia.OSLF.NativeTypes.Certificates
 
-private def headersAt {installed : Installed} (prepared : installed.PreparedNativeSearch)
+def headersAt {installed : Installed} (prepared : installed.PreparedNativeSearch)
     (budget : Nat) : Bool :=
   (List.finRange installed.declarations.headers.length).all fun constructor =>
     (prepared.search
@@ -51,7 +58,7 @@ def logicControl (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
   return (full.queryNative (.predicate .nil .falsehood) full.rawSeeds.length,
     selected.queryNative (.predicate .nil .falsehood) selected.rawSeeds.length)
 
-private def rejectsFalsehoodAt (installed : Installed) : NativeLogic.CheckResult :=
+def rejectsFalsehoodAt (installed : Installed) : NativeLogic.CheckResult :=
   let empty := NativeModalSignature.emptyFormed (plan installed.generated) installed.declarations installed.modal
   let truthCertificate := Certificates.Refinement.erase
     (deriveList (.truthIntroduction .nil) (.cons empty .nil))
@@ -72,10 +79,10 @@ def resumedNative (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : Bool
         (installed.searchNative judgment 1)
       direct.cursor == split.cursor && direct.found.isSome == split.found.isSome
 
-private abbrev Language := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
-private abbrev Answer := Installed.NativeAnswer
+abbrev Language := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev Answer := Installed.NativeAnswer
 
-private def render (language : Language) (headers : Bool) (answers : Option (Answer × Answer × Answer))
+def render (language : Language) (headers : Bool) (answers : Option (Answer × Answer × Answer))
     (logic : Option (Answer × Answer)) (invalid : Option NativeLogic.CheckResult) : String :=
   language.name ++ ": every generated result header discovered=" ++ toString headers ++
     "; native results=" ++ reprStr answers ++ "; logic selection=" ++ reprStr logic ++

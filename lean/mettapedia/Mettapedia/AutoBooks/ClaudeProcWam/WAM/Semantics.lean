@@ -20,7 +20,11 @@ Small-step operational semantics for WAM instructions.
 - Bohrer & Crary (2018): TWAM typing and semantics
 -/
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Unification
+module
+
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Unification
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 
@@ -869,11 +873,9 @@ theorem execGetStructure_preserves_wellFormedAny (m : MachineState) (f : Functor
     unfold MachineState.setFail MachineState.wellFormed at *
     exact ⟨hwf.1, hwf.2.1, hwf.2.2⟩
   | some cell =>
+    simp -zeta only
+    extract_lets +onlyGivenNames addr
     simp only
-    set addr := match cell with
-      | .ref a => m.deref a
-      | .str a => a
-      | _ => 0 with haddr
     cases hh : m.getHeap addr with
     | none =>
       refine (show (MachineState.setFail m).wellFormed from ?_).wellFormedAny
@@ -991,12 +993,10 @@ theorem execGetList_preserves_wf (m : MachineState) (ai : ArgReg)
     unfold MachineState.setFail MachineState.wellFormed at *
     exact ⟨hwf.1, hwf.2.1, hwf.2.2⟩
   | some cell =>
-    simp only
+    simp -zeta only
     -- addr is computed from the cell
-    set addr := match cell with
-      | .ref a => m.deref a
-      | .lis a => a
-      | _ => 0 with haddr
+    extract_lets +onlyGivenNames addr
+    simp only
     cases hh : m.getHeap addr with
     | none =>
       unfold MachineState.setFail MachineState.wellFormed at *
@@ -1049,11 +1049,9 @@ theorem execGetList_preserves_wellFormedAny (m : MachineState) (ai : ArgReg)
     unfold MachineState.setFail MachineState.wellFormed at *
     exact ⟨hwf.1, hwf.2.1, hwf.2.2⟩
   | some cell =>
+    simp -zeta only
+    extract_lets +onlyGivenNames addr
     simp only
-    set addr := match cell with
-      | .ref a => m.deref a
-      | .lis a => a
-      | _ => 0 with haddr
     cases hh : m.getHeap addr with
     | none =>
       refine (show (MachineState.setFail m).wellFormed from ?_).wellFormedAny

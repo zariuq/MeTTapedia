@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSigmaEliminationComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSigmaEliminationComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentation
 
 /-!
 # Full refinement sum packing under generated annotation equations
@@ -9,6 +11,9 @@ give an actual typed isomorphism of the two
 component contexts. Packing retains both component positions; its comparison
 uses the mixed pair rule, since its pair annotations need not be equal syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
+public import Mathlib.Tactic
 
 /-!
 # Constructive levelization of finite computation DAGs
@@ -26,6 +28,8 @@ The result is a structural and path-semantic levelization theorem; it does not
 claim equality of finite inference trajectories after inserting extra latent
 states.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

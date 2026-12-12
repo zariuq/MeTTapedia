@@ -1,10 +1,19 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEProducerPresentation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEProducerPresentation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEProducerPresentation
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotOffers
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEReturnOffers
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEMinimalOffers
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
 
 /-!
 # Completed typed values and snapshots on the same scheduler
@@ -13,6 +22,8 @@ The completed function-shaped result is cast at the reached view without
 being run. Capture retains two occurrences with distinct handles. Restore
 reuses those handles in the edited world without rolling it back.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,15 +41,16 @@ open HEControlOnTransform (encodeFocus rules)
 open Mettapedia.Machines.TIsa.Derivation.Conditions
 open FinitePortQueries (Offer portPoints)
 
-private def env : WorldEnvironment Bool World := {HESnapshotExamples.env with lookup := scopedLookup}
-private def provider : HESnapshotOffers.Provider env.services :=
+protected def env : WorldEnvironment Bool World := {HESnapshotExamples.env with lookup := scopedLookup}
+private def provider : HESnapshotOffers.Provider HEBodySnapshotExamples.env.services :=
   ⟨_, rfl, CheckedSnapshotFrames.appendModel Bool Base⟩
 private def selected (inventory : List Atom) : World := (fun label => if label then inventory else [], [])
 private def emptyWorld := selected []
-private def savedFrame : Frame := Spec.Eval.Completed.Controls.heldFrame
+protected def savedFrame : Frame := Spec.Eval.Completed.Controls.heldFrame
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodySnapshotExamples (savedFrame)
 private def earlier : Result := (.var "already", Frame.empty)
 
-private abbrev Offered := Offer (HEControlOnTransform.operations code env .unmarked)
+private abbrev Offered := Offer (HEControlOnTransform.operations code HEBodySnapshotExamples.env .unmarked)
 private def run (choices : List Offered) (initial target : Focus Bool World) (count : Nat) : Bool :=
   let service := Rows.answers (portPoints choices)
   let scheduled := FiringSchedule.follow (FiringCursor.ordinary Rows.matcher service rules) 1024 (fun _ => true)
@@ -59,18 +71,18 @@ private def completedBody : Task :=
   .boundary [] [] none (.native original (some demanded) .completed) functionData savedFrame
 
 private def currentCompleted : Option Bool := do
-  let accepted ← HEBodyOffers.compile [] (env.view reachedWorld true) .unmarked completedBody 8
+  let accepted ← HEBodyOffers.compile [] (HEBodySnapshotExamples.env.view reachedWorld true) .unmarked completedBody 8
   match accepted.values with
   | [(.returning [value], [])] =>
     return value.1.erase == functionData.erase && value.1.status == .active &&
       (value.2.read .unmarked (.var "x")).status == .held &&
-      run (HEBodyOffers.offers code env rfl .unmarked completedBody reachedWorld true accepted)
+      run (HEBodyOffers.offers code HEBodySnapshotExamples.env rfl .unmarked completedBody reachedWorld true accepted)
         ⟨reachedWorld, true, .work completedBody, [], [], [earlier]⟩
         ⟨reachedWorld, true, .returning [], [], [], [earlier, value]⟩ 2
   | _ => some false
 
 #guard currentCompleted == some true
-#guard (HEBodyOffers.compile [] (env.view staleWorld true) .unmarked completedBody 8).map (fun checked =>
+#guard (HEBodyOffers.compile [] (HEBodySnapshotExamples.env.view staleWorld true) .unmarked completedBody 8).map (fun checked =>
   match checked.values with
   | [(.returning [value], [])] => isErrorAtom value.1.erase
   | _ => false) == some true
@@ -89,10 +101,10 @@ private theorem repeated_agrees : BindingSourceAgreement reversed.bindings repea
 
 private def returnsAt (frame : Frame) (expected : Atom) (allowance : Nat) : Option (List Result) := do
   let task := HEProducerPresentation.task [] [] none original expected functionData frame
-  let accepted ← HEBodyOffers.compile [] (env.view reachedWorld true) .unmarked task allowance
+  let accepted ← HEBodyOffers.compile [] (HEBodySnapshotExamples.env.view reachedWorld true) .unmarked task allowance
   match accepted.values with
   | [(.returning results, [])] =>
-    if run (HEBodyOffers.offers code env rfl .unmarked task reachedWorld true accepted)
+    if run (HEBodyOffers.offers code HEBodySnapshotExamples.env rfl .unmarked task reachedWorld true accepted)
         ⟨reachedWorld, true, .work task, [], [], [earlier]⟩
         ⟨reachedWorld, true, .returning [], [], [], earlier :: results⟩ (1 + results.length) then
       some results
@@ -125,7 +137,7 @@ private def snapshotPath : Nat → World → Task → Option Path
   | budget + 1, world, task => do
     let catalogue ← HESnapshotOffers.compile provider .unmarked world true 24 task
     let output ← catalogue.packets.head?
-    let localOffers := HESnapshotOffers.offers code env .unmarked world true task catalogue
+    let localOffers := HESnapshotOffers.offers code HEBodySnapshotExamples.env .unmarked world true task catalogue
     if output.front.isEmpty then
       match output.body with
       | .returning completed => return ⟨localOffers, output.next, completed, 1⟩
@@ -134,17 +146,19 @@ private def snapshotPath : Nat → World → Task → Option Path
         return ⟨localOffers ++ rest.choices, rest.last, rest.finished, rest.ticks + 1⟩
     else none
 
-private def value : Result := (.symbol "datum", savedFrame)
-private def vacant : Result := (Entry.Value.ofAtom Atom.empty, Frame.empty)
-private def batch := [value, vacant, value]
+protected def value : Result := (.symbol "datum", savedFrame)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodySnapshotExamples (value)
+protected def vacant : Result := (Entry.Value.ofAtom Atom.empty, Frame.empty)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEBodySnapshotExamples (vacant)
+protected def batch := [value, vacant, value]
 
 private def checkedRoundtrip : Option Bool := do
-  let saved ← snapshotPath 4 emptyWorld (.capture batch [] Frame.empty)
+  let saved ← snapshotPath 4 emptyWorld (.capture HEBodySnapshotExamples.batch [] Frame.empty)
   let packed ← saved.finished.head?
   match packed.1 with
   | .expression _ pairs =>
-    let captured := run (HEReturnOffers.offers code env .unmarked (.collect Frame.empty) batch ++ saved.choices)
-      ⟨emptyWorld, true, .returning batch, [.collect Frame.empty], [], [earlier]⟩
+    let captured := run (HEReturnOffers.offers code HEBodySnapshotExamples.env .unmarked (.collect Frame.empty) HEBodySnapshotExamples.batch ++ saved.choices)
+      ⟨emptyWorld, true, .returning HEBodySnapshotExamples.batch, [.collect Frame.empty], [], [earlier]⟩
       ⟨saved.last, true, .returning [], [], [], earlier :: saved.finished⟩ (saved.ticks + 1 + saved.finished.length)
     let newBase : Base := Function.update saved.last.1 true [.symbol "edited"]
     let edited : World := (newBase, saved.last.2)
@@ -168,7 +182,7 @@ private def restoreIndex (serial : Int) : Task :=
 #guard (HESnapshotOffers.compile provider .unmarked (emptyWorld.1, [savedFrame]) true 24 (restoreIndex (-1))).map
   (fun cat => cat.packets.isEmpty) == some true
 #guard (HESnapshotOffers.compile provider .unmarked (emptyWorld.1, [savedFrame]) true 0 (restoreIndex 0)).isNone
-#guard (HEReturnOffers.compile {env.services with snapshots := none} .unmarked batch (.collect Frame.empty)).isNone
+#guard (HEReturnOffers.compile {HEBodySnapshotExamples.env.services with snapshots := none} .unmarked HEBodySnapshotExamples.batch (.collect Frame.empty)).isNone
 
 private def rejectedThenRestored : Option Bool := do
   let chosen ← CheckedNativeOutcome.renew .unmarked (Bindings.empty.assign "x" (.symbol "new")) Frame.empty 24
@@ -195,7 +209,7 @@ private def publishing (input selected : List Result) : Bool :=
   let initial : Atom := .symbol "source"
   let frame := RecursiveTasks.Contextual.Continuation.publish initial
   let delivered := selected.map (publishResult .unmarked initial ∘ readResult .unmarked)
-  run (HEReturnOffers.offers code env .unmarked frame input) ⟨emptyWorld, true, .returning input, [frame], [], [earlier]⟩
+  run (HEReturnOffers.offers code HEBodySnapshotExamples.env .unmarked frame input) ⟨emptyWorld, true, .returning input, [frame], [], [earlier]⟩
     ⟨emptyWorld, true, .returning [], [], [], earlier :: delivered⟩ (1 + delivered.length)
 
 #guard publishing [diagnostic, successful, another, successful] [successful, another, successful]
@@ -210,11 +224,11 @@ private def impossible := unification (.var "y") (.expression .active [.symbol "
 private def reflexiveAlias := unification (.var "restored") (.var "restored") (.var "restored") Frame.empty
 
 private def firingUnify (task : Task) (observed : Result → Bool) : Option Bool := do
-  let catalogue ← HEMinimalOffers.compile env.dispatch .unmarked 24 task
+  let catalogue ← HEMinimalOffers.compile HEBodySnapshotExamples.env.dispatch .unmarked 24 task
   match catalogue.body with
   | .returning [result] =>
     return observed result && catalogue.front.isEmpty &&
-      run (HEMinimalOffers.offers code env .unmarked task catalogue)
+      run (HEMinimalOffers.offers code HEBodySnapshotExamples.env .unmarked task catalogue)
         ⟨emptyWorld, true, .work task, [], [], [earlier]⟩
         ⟨emptyWorld, true, .returning [], [], [], [earlier, result]⟩ 2
   | _ => some false
@@ -224,6 +238,6 @@ private def firingUnify (task : Task) (observed : Result → Bool) : Option Bool
 #guard firingUnify impossible (fun result => result.1.erase == .symbol "miss") == some true
 #guard firingUnify reflexiveAlias (fun result => result.1.erase == .var "restored" &&
   result.2.bindings.equalities.contains ("restored", "restored")) == some true
-#guard (HEMinimalOffers.compile env.dispatch .unmarked 0 aliasBind).isNone
+#guard (HEMinimalOffers.compile HEBodySnapshotExamples.env.dispatch .unmarked 0 aliasBind).isNone
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEBodySnapshotExamples

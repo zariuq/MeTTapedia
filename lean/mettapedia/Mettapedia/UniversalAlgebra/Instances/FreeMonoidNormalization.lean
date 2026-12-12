@@ -1,8 +1,10 @@
-import Mathlib.Tactic
-import Mettapedia.Logic.CertificateConservativeExtension
-import Mettapedia.UniversalAlgebra.CertificateSubstitution
-import Mettapedia.UniversalAlgebra.Instances.MonoidWord
-import Mettapedia.UniversalAlgebra.FreeModel
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Logic.CertificateConservativeExtension
+public import Mettapedia.UniversalAlgebra.CertificateSubstitution
+public import Mettapedia.UniversalAlgebra.Instances.MonoidWord
+public import Mettapedia.UniversalAlgebra.FreeModel
 
 /-!
 # Canonical words for the free monoid equation system
@@ -17,6 +19,8 @@ Simultaneous substitution acts on words by `List.flatMap`.  Conversion is
 therefore preserved by substitution, while the converse deliberately fails:
 a substitution may identify two previously distinct variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

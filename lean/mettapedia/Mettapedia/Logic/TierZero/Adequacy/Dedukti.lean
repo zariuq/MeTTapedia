@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Dedukti.Typing
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.TierZero.ScopedFlat
+module
+
+public import Mettapedia.GSLT.Dedukti.Typing
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.TierZero.ScopedFlat
 
 /-! Scoped checking for finite λΠ-modulo signatures. A conversion witness
 identifies the contracted position, the declared rule and its finite
 substitution. Typing, conversion and their ordered children share the
 ordinary Tier-0 replay machinery. The theorem is relative to the selected
 signature and rewrite declarations. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.Dedukti
 open Mettapedia.GSLT.LanguageDef
@@ -34,9 +39,9 @@ inductive Rule where
   | symm (a b : Term)
   | trans (a b c : Term)
 
-private def assign (xs : List Term) (i : Nat) := xs[i]?.getD (.srt .type)
+def assign (xs : List Term) (i : Nat) := xs[i]?.getD (.srt .type)
 
-private def step (pos : Context) (a b : Term) : Option (List (Ctx × Goal) × Goal) :=
+def step (pos : Context) (a b : Term) : Option (List (Ctx × Goal) × Goal) :=
   some ([], .convert (pos.plug a) (pos.plug b))
 
 abbrev theory (p : Profile) (sig : Sig) (rules : List RewriteRule) : Scoped.Theory where

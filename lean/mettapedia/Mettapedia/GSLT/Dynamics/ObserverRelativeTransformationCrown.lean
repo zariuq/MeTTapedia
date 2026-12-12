@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ObserverRelativeControlFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeControlFactorization
 
 /-!
 # Observer-relative transformation capabilities
@@ -24,6 +26,9 @@ sum of its still-live target and its explicitly receipted removals.  Budget
 exhaustion remains an open observation and never becomes a closed negative
 answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

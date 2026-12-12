@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
 
 /-!
 # A checked cast at the typed condition port
@@ -9,6 +11,9 @@ The gate tests the read value, not the syntax that entered the frame. The cast u
 space and the source's own lookup policy. No other typed entry, including held structural
 delivery, is treated as a cast. The finite reply drives the existing typed-entry rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

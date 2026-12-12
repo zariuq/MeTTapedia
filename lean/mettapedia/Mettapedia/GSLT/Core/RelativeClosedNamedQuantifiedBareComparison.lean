@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedProgramComparison
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedProgramComparison
 
 /-!
 # Complete extension and restriction comparisons for bare program maps
@@ -13,6 +15,9 @@ These concrete-map comparisons retain raw contexts and extend arbitrary
 compatible original-map isomorphisms. The hom-class equivalence and the
 resulting varying-theory adjunction require their additional constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceipts
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingPresentation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceipts
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingPresentation
 
 /-!
 # Reconstructing an ordinary source presentation from a collection receipt
@@ -10,6 +12,9 @@ ordinary matcher always consumes position zero. The original allocation
 history remains the occurrence identity; the zero-position trace is only its
 ordinary matching evidence. Reconstruction alone does not check captures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

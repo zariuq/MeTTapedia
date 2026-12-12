@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.TermShape
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.TermShape
 
 /-!
 # Executable structural guards for Vibe term computations
@@ -7,6 +9,9 @@ The guard checks symbol membership, arity and every child. Word bounds remain
 the responsibility of each operation; early exits must retain their meaning
 even when a structural term contains an unbounded natural index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

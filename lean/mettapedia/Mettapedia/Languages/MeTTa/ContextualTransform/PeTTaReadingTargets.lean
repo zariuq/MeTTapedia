@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ProgramVisibilityFreshness
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaProgramVisibility
+module
+
+public import Mettapedia.Machines.ProgramVisibilityFreshness
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaProgramVisibility
 
 /-!
 # The live reading and the best SWI-PeTTa reading
@@ -76,6 +78,9 @@ observations agree between the two boundaries. Validated reuse
 (`DecisionStaging.enterRevalidated_eq_live`, `PeTTaCallGrain.every_call_is_live`)
 checks or maintains that agreement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

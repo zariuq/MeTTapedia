@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Complete keys and balanced search for relation indexes
@@ -12,6 +14,8 @@ Native rotations, deletion, key-width conversion and storage ownership still
 need correspondence controls. A key comparison may inspect its whole path;
 the height bound does not make variable-width comparisons constant-time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

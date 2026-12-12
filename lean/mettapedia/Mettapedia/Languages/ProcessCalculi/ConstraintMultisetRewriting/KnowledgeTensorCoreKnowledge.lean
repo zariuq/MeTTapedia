@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
-import Mathlib.Order.SetNotation
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
+public import Mathlib.Order.SetNotation
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # The knowledge zone of the step is a meet semilattice of solution sets
@@ -22,6 +24,8 @@ knowledge of a store is the set of its solutions in every later frame, ordered b
   knowledges.
 * `solutions_append_self`: knowledge is not counted: telling twice is telling once.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

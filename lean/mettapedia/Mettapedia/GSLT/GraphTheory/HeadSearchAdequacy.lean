@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.BohmTree
-import Mettapedia.GSLT.GraphTheory.Solvability
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmTree
+public import Mettapedia.GSLT.GraphTheory.Solvability
 
 /-!
 # Adequacy of executable head search
@@ -9,6 +11,8 @@ Head-normalization completeness therefore gives eventual search success for
 every solvable term. Failure at one budget is inconclusive; failure at every
 budget is exactly unsolvability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

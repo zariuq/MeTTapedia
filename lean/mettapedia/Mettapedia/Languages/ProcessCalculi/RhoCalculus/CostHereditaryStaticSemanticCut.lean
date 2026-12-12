@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationCut
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationCut
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
 
 /-!
 # Semantic cuts for hereditary rho Cost pairs
@@ -17,6 +19,9 @@ eliminator composes the evidence; it does not assume equality of the enclosing
 normal forms.  This module supplies the rho-specific closure theorems for that
 generic carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

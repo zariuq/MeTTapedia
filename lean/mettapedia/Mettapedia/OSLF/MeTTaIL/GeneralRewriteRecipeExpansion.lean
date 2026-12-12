@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipe
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipe
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
 
 /-!
 # Compact rewrite instructions and their expanded evidence
@@ -9,6 +11,9 @@ matching choices and premise choices. Assignments, the zipper and the result
 are reconstructed by replay. Expanded evidence can therefore be stored or
 recomputed without changing the independently declared rewrite judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

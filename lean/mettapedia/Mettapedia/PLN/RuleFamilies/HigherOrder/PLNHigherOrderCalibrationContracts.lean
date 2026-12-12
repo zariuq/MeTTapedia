@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Higher-Order Calibration Contracts
@@ -9,6 +11,8 @@ learned higher-order estimates.  It does not formalize any particular learner;
 it formalizes the contract required for learned outputs to feed certified
 chaining theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

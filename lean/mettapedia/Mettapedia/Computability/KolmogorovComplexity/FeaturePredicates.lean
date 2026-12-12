@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
 
 /-!
 # Feature predicates over the shared conditional-program model
@@ -7,6 +9,8 @@ Only the execution relation and physical word lengths enter these definitions.
 They do not assume universality, prefix freeness or a particular program codec.
 Minimum feature and minimum descriptive-map lengths are separate predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

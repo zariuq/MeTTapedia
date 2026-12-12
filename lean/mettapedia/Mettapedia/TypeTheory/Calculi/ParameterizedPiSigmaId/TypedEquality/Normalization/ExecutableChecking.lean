@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableConversion
 
 /-!
 # Executable dependent synthesis and checking
@@ -11,6 +13,8 @@ selected rule package; its reduction strategy is shared with executable conversi
 The public checking boundary checks context and expected-type formation too.
 Fuel failure means no certificate was found, and does not mean ill-typedness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

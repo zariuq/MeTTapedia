@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EpochRelocation
-import Mettapedia.GSLT.Dynamics.EpochLoanFrameExamples
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochRelocation
+public import Mettapedia.GSLT.Dynamics.EpochLoanFrameExamples
 
 /-!
 # A suspended loan, rollback, and an independent universe
@@ -7,6 +9,9 @@ import Mettapedia.GSLT.Dynamics.EpochLoanFrameExamples
 Two universes may use the same numeric epoch names. Only the selected one runs the sweep.
 Within it, a suspended or detached lender is not a licence to collect the borrower's value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,31 +22,31 @@ open Mettapedia.GSLT.Dynamics.StoreReachability (Reach)
 open Mettapedia.Machines
 
 abbrev Cell := LoanFrames.Examples.Cell
-private abbrev State := Guarded Cell Bool Bool
-private abbrev Arena := Universe Cell Bool Bool
+abbrev State := Guarded Cell Bool Bool
+abbrev Arena := Universe Cell Bool Bool
 
-private def start : State := ⟨LoanFrames.Examples.paused, GenerationInvalidation.initial⟩
-private def baseMark : Mark Bool Bool := ⟨true, false, 1⟩
-private def loanMark : Mark Bool Bool := ⟨true, true, 1⟩
+def start : State := ⟨LoanFrames.Examples.paused, GenerationInvalidation.initial⟩
+def baseMark : Mark Bool Bool := ⟨true, false, 1⟩
+def loanMark : Mark Bool Bool := ⟨true, true, 1⟩
 
-private def remember (s : State) (slot : Bool) : State := ((register 2 s true slot).map Prod.snd).getD s
+def remember (s : State) (slot : Bool) : State := ((register 2 s true slot).map Prod.snd).getD s
 
-private def checkpoint := remember start false
-private def borrowed := borrow checkpoint true LoanFrames.Examples.loan
-private def marked := remember borrowed true
-private def unshared := detach marked false
+def checkpoint := remember start false
+def borrowed := borrow checkpoint true LoanFrames.Examples.loan
+def marked := remember borrowed true
+def unshared := detach marked false
 
-private def rewind (s : State) : State := (rollback s true baseMark).getD s
+def rewind (s : State) : State := (rollback s true baseMark).getD s
 
 def before : Arena :=
   ⟨unshared, LoanFrames.Examples.live, [true], rfl, [0, 1, 2], by decide⟩
 
-private def after : Arena :=
+def after : Arena :=
   ⟨rewind unshared, LoanFrames.Examples.live, [true], rfl, [0, 1, 2], by decide⟩
 
-private def foreign : Arena := { before with inventory := [0, 1, 2, 3], distinct := by decide }
+def foreign : Arena := { before with inventory := [0, 1, 2, 3], distinct := by decide }
 
-private def world (point : Arena) : Bool → Arena
+def world (point : Arena) : Bool → Arena
   | false => point
   | true => foreign
 
@@ -80,7 +85,7 @@ theorem eligible_sweep_preserves_saved_value :
   exact (admitted_keeps_reach false (world after) valid).2 _ |>.mpr
     (.root (.inr (.inr ⟨true, ⟨trivial, by decide⟩, .inl (.inl ⟨rfl, rfl⟩)⟩)))
 
-private def sameDepth := borrow (rewind marked) true LoanFrames.Examples.loan
+def sameDepth := borrow (rewind marked) true LoanFrames.Examples.loan
 
 private theorem can_borrow_again : (rewind marked).loans.Loan false true LoanFrames.Examples.loan where
   lenderLive := trivial
@@ -102,9 +107,9 @@ theorem same_depth_is_not_the_same_mark :
     lookup sameDepth.table loanMark = none ∧ (rollback sameDepth true loanMark).isNone = true :=
   ⟨can_borrow_again, rfl, rfl, rfl⟩
 
-private def reattached := attach (detach unshared true) true
-private def newMark : Mark Bool Bool := ⟨true, false, 2⟩
-private def renewed := remember reattached false
+def reattached := attach (detach unshared true) true
+def newMark : Mark Bool Bool := ⟨true, false, 2⟩
+def renewed := remember reattached false
 
 theorem reattach_starts_clean_and_issues_a_new_stamp :
     ¬ reattached.loans.visible.ownerRoot true .saved ∧
@@ -114,7 +119,7 @@ theorem reattach_starts_clean_and_issues_a_new_stamp :
 
 theorem exhausted_stamps_do_not_wrap : (register 1 reattached true false).isNone = true := rfl
 
-private def physical : Universe.Physical Cell String
+def physical : Universe.Physical Cell String
   | .saved => some ("saved", [])
   | .borrowed => some ("borrowed", [])
   | .scratch => some ("private", [.borrowed, .borrowed])
@@ -153,7 +158,7 @@ theorem reachable_private_value_survives_relocation (depth : Nat) :
       .inr ⟨LoanFrames.Examples.loan, List.mem_cons_self, .inr ⟨_, List.mem_cons_self, rfl⟩⟩⟩))
   exact Universe.unfolds_and_never_dangles before_sound.loans physical_represents true root depth
 
-private def alsoCopyShared : Universe.Physical (Cell ⊕ Cell) String :=
+def alsoCopyShared : Universe.Physical (Cell ⊕ Cell) String :=
   MovingCollectionHolders.collect physical (fun c => c = .scratch ∨ c = .borrowed) (fun _ => False)
 
 /-- Copying the borrowed child to make the moved subgraph closed changes an identity

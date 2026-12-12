@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
 
 /-!
 # Retained names of the finite live HE world
@@ -8,6 +12,9 @@ The modeled native host has two named spaces and an ordered store of snapshot fr
 An extension of a name correspondence must protect both spaces, including the inactive
 one, and the entire captured frame, not just names visible in the active local query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -65,7 +72,7 @@ theorem extends_model_convention (prior : Equiv.Perm String) (state : WorldConfi
   exact ⟨next, fun name known => fixed name (List.mem_append_left _ known),
     (configuration_agrees (p := next) (q := next) _ _ state worlds (fun _ _ => rfl)).trans continuation, trace, selected⟩
 
-private def asleep : World :=
+def asleep : World :=
   (fun active => if active then [] else [.var "dormant"], [Completed.Controls.argumentAliasFrame])
 
 theorem ignoring_an_inactive_context_can_change_the_world :

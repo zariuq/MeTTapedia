@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86LegacyFetch
-import Mettapedia.Machines.TIsa.Cells
+module
+
+public import Mettapedia.Machines.TIsa.X86LegacyFetch
+public import Mettapedia.Machines.TIsa.Cells
 
 /-!
 # Resource copy and a fetched x86 MOV
@@ -13,6 +15,9 @@ Register placement and the live-register relation connect the two results.
 This covers the U64 copy operation; canonicalization, emitted-byte placement,
 fuel, ABI and whole-program simulation are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

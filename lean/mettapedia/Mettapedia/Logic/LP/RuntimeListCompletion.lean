@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeListSpine
-import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
+module
+
+public import Mettapedia.Logic.LP.RuntimeListSpine
+public import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
 
 /-!
 # Completing one alternative of a free list tail
@@ -9,6 +11,9 @@ It allocates the requested fresh fields and one proper tail and binds the
 original free representative. Existing element roots are not reified or
 copied, even if one of them aliases that representative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

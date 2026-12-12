@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
-import Mettapedia.TypeTheory.FreeWhiskeredCell
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
+public import Mettapedia.TypeTheory.FreeWhiskeredCell
 
 /-!
 # The universal raw-cell form of GSLT generated two-cells
@@ -14,6 +16,8 @@ The equivalence is constructor preserving in both directions.  Consequently
 every algebraic interpretation of the common syntax extends uniquely to the
 existing GSLT cells.  No bicategorical equation is added by this bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

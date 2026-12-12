@@ -1,4 +1,10 @@
-import Mettapedia.Logic.Prolog.ReaderNumber
+module
+
+public import Mettapedia.Logic.Prolog.ReaderNumber
+public meta import Mettapedia.Logic.Prolog.ReaderNumber
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderNumberRegression
 

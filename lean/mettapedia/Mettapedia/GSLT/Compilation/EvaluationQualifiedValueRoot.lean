@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationNonlinearRootMenu
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNonlinearRootMenu
+import all Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
 
 /-! # One observation contract for the two native terminal-root lowerings
 
@@ -7,6 +10,9 @@ On a hit, the first visible menu retains each original occurrence in order.
 A direct positive table may expose the menu immediately. A comparison
 machine may first settle tests on the demanded data.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.QualifiedValueRoot
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -15,7 +21,7 @@ open ConstructorEquality.Probe (state)
 open EvaluationStructuralValues
 open NativeRootFallback (scanEvents Delivers)
 open SymbolicTransfer (guestTag guestEnabled)
-open private label from Mettapedia.GSLT.Compilation.EvaluationRootFallbackExecution
+open Mettapedia.GSLT.Compilation.NativeRootFallback (label)
 
 inductive Lowering (p : EvaluationLocalWords.Program) (mode head : String) (tbl : NativeTable.Table) where
   | direct (rows : NativeRootFallback.Installed p mode head tbl)

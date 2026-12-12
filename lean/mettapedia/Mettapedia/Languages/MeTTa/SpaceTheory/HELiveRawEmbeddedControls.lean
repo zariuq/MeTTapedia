@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbedded
+
+@[expose] public section
 
 /-!
 # A named evalc enters a binding-read wrapper
@@ -34,27 +38,27 @@ open HERawFunctionFrames (Cursor Finish Chain WrapperFrame WrapperInput)
 open HERawNativePrimitive (Invocation Emission)
 open ScheduledAlternatives (Offer Source SourceStep)
 
-private def payload : Bool → GroundedValue
+def payload : Bool → GroundedValue
   | false => .custom "Space" "current"
   | true => .custom "Space" "named"
-private def hook : GroundedValue := .custom "Native" "wrapper"
-private def invocation : Invocation := ⟨.active,.symbol "producer",hook,.symbol "request"⟩
-private def key := "wrapped"
-private def localRead : Value := .expression .active [.symbol "context-space"]
-private def current : Value := .grounded (payload false)
-private def nextTemplate : Value := .expression .held [.symbol "return",.var "label"]
-private def body : Value := .expression .held [.symbol "chain",localRead,.var "label",nextTemplate]
-private def stored : Value := .expression .held [.symbol "function",body]
+def hook : GroundedValue := .custom "Native" "wrapper"
+def invocation : Invocation := ⟨.active,.symbol "producer",hook,.symbol "request"⟩
+def key := "wrapped"
+def localRead : Value := .expression .active [.symbol "context-space"]
+def current : Value := .grounded (payload false)
+def nextTemplate : Value := .expression .held [.symbol "return",.var "label"]
+def body : Value := .expression .held [.symbol "chain",localRead,.var "label",nextTemplate]
+def stored : Value := .expression .held [.symbol "function",body]
 private def exposed : Value := .expression .active [.symbol "function",body]
-private def binding : RawBindingScopeExit.Frame := [⟨[key],key,some stored⟩]
-private def evalc : Value := .expression .held [.symbol "evalc",.var key,.grounded (payload true)]
-private def seed : Value := .expression .held [.symbol "left",.var key]
-private def growTemplate : Value := .expression .held [.symbol "pair",.var "v",.var key]
-private def grow : Value := .expression .held [.symbol "chain",seed,.var "v",growTemplate]
-private def expanded := HERawFunctionFrames.fill "v" seed growTemplate
-private def emissions : List (Emission Nat) := [⟨1,(evalc,binding)⟩,⟨1,(grow,[])⟩]
+def binding : RawBindingScopeExit.Frame := [⟨[key],key,some stored⟩]
+def evalc : Value := .expression .held [.symbol "evalc",.var key,.grounded (payload true)]
+def seed : Value := .expression .held [.symbol "left",.var key]
+def growTemplate : Value := .expression .held [.symbol "pair",.var "v",.var key]
+def grow : Value := .expression .held [.symbol "chain",seed,.var "v",growTemplate]
+def expanded := HERawFunctionFrames.fill "v" seed growTemplate
+def emissions : List (Emission Nat) := [⟨1,(evalc,binding)⟩,⟨1,(grow,[])⟩]
 
-private def env : Environment Bool Nat where
+def env : Environment Bool Nat where
   view _ _ := Space.empty
   services := { contextPayload := payload
                 nativeCall := fun _ _ _ _ _ _ _ _ => False }
@@ -68,40 +72,40 @@ private def env : Environment Bool Nat where
   callNative label before token args frame word after :=
     label = false ∧ token = hook ∧ args = invocation.args ∧ frame = [] ∧ word = emissions ∧ after = before + 1
 
-private def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
+def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
   external := fun kind name => .grounded (.custom kind name)
   freshName := "subtype"
   comparisons := .structural (· == ·)
   probes := 2
   matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun frame actual expected => if actual = expected then [frame] else []) TypeSubst.apply
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
-private def views : Bool → CastReads Nat := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
-private def depth := 10
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Bool Nat :=
+def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
+def views : Bool → CastReads Nat := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
+def depth := 10
+def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+def site : Site Bool Nat :=
   ⟨0,.head ⟨⟨[],[],.active,.symbol "authored",[],Atom.atomType⟩,signature⟩,false,[],[],none,none⟩
 
-private abbrev State := Session Nat Nat
-private abbrev Task := Work Bool Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev Conf := Source State Job Answer
-private def start : State := { ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => none }
-private def issued : State := {start with ambient := 1, sharedScopes := [[]]}
-private def live : State := {issued with sharedScopes := [[key]]}
-private def root : Cursor := ⟨invocation.atom,[],[],.root⟩
-private def demand := ReturnDemand.atRoot invocation.atom
+abbrev State := Session Nat Nat
+abbrev Task := Work Bool Nat
+abbrev Job := ExpressionCollection.Job Task Atom Answer
+abbrev Conf := Source State Job Answer
+def start : State := { ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => none }
+def issued : State := {start with ambient := 1, sharedScopes := [[]]}
+def live : State := {issued with sharedScopes := [[key]]}
+def root : Cursor := ⟨invocation.atom,[],[],.root⟩
+def demand := ReturnDemand.atRoot invocation.atom
 private def rootReceiver : Receiver := .minimal demand root []
-private def finish : Finish := .callResult invocation.saved 0
-private def nativeParents : LocalParents := [(demand,root)]
+def finish : Finish := .callResult invocation.saved 0
+def nativeParents : LocalParents := [(demand,root)]
 private def growChain : Chain := ⟨"v",growTemplate,[key],.held⟩
 private def growCursor : Cursor := ⟨seed,[],[growChain],finish⟩
 private def expandedCursor : Cursor := ⟨expanded,[],[],finish⟩
-private def evalCursor : Cursor := ⟨evalc,[],[],finish⟩
+def evalCursor : Cursor := ⟨evalc,[],[],finish⟩
 private def reader : Task := .functionBody site demand evalCursor binding nativeParents
 private def grower : Task := .functionBody site demand growCursor [] nativeParents
-private def evalReceiver : Receiver := .minimal demand evalCursor nativeParents
-private def request := evalCall demand evalCursor (.var key) binding
+def evalReceiver : Receiver := .minimal demand evalCursor nativeParents
+def request := evalCall demand evalCursor (.var key) binding
 private def saved : Cursor := ⟨(WrapperFrame.function .active [key]).savedAtom,[key],[],finish⟩
 private def innerDemand : ReturnDemand := {demand with savedParent := some (.fixed invocation.saved)}
 private def innerParents : LocalParents := (demand,saved) :: nativeParents
@@ -109,15 +113,15 @@ private def returnChain : Chain := ⟨"label",nextTemplate,[key],.held⟩
 private def inner : Cursor := ⟨localRead,[key],[returnChain],.functionResult .active⟩
 private def returned := HERawFunctionFrames.fill "label" current nextTemplate
 private def last : Cursor := ⟨returned,[key,key],[],.functionResult .active⟩
-private def initialReport : Answer := .raw (expanded,[])
-private def finalReport : Answer := .raw (current,binding)
+def initialReport : Answer := .raw (expanded,[])
+def finalReport : Answer := .raw (current,binding)
 
-private abbrev core := Instruction (Parent := Nat) env .ready views depth
-private abbrev machine := machineInstruction (Parent := Nat) env .ready views depth
+abbrev core := Instruction (Parent := Nat) env .ready views depth
+abbrev machine := machineInstruction (Parent := Nat) env .ready views depth
 private abbrev Step := SourceStep machine
 private abbrev Path := Relation.ReflTransGen Step
 
-private def atWork (state : State) (waiting : List Job) (work : Task) (past : List Answer) : Conf :=
+def atWork (state : State) (waiting : List Job) (work : Task) (past : List Answer) : Conf :=
   ⟨state,waiting ++ [.ordinary work],past⟩
 
 private theorem queued {before after : State} {work next : Task}
@@ -271,3 +275,5 @@ theorem a_missing_shared_parent_is_not_replaced_by_the_copied_scope
 #print axioms a_missing_shared_parent_is_not_replaced_by_the_copied_scope
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedControls
+
+end

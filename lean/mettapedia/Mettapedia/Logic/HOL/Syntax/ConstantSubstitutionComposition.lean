@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.ConstMap
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+module
+
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
 
 /-!
 # Composition of closed constant interpretations
@@ -8,6 +10,8 @@ These laws concern actual typed terms, including terms under binders. Closed
 images may be compound terms. Composing interpretations expands those images,
 rather than choosing a replacement constant or changing variable ownership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

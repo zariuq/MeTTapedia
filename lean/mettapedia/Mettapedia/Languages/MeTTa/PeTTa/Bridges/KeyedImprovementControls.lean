@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementEntry
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementEntry
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Exact improvement, source dispatch, duplicate refusal and publication controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

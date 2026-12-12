@@ -1,13 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileNTT
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileNTT
 
 /-!
 # RFC 8259 syntax native-type diagnostics
@@ -18,6 +20,8 @@ syntax compiler can consume its terminals and nonterminals.  The lexical
 profile remains a separate authored input.  A byte-level wire-decoding theorem
 is still required before Lean can authenticate the external source file.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT
 
@@ -34,9 +38,9 @@ open Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
 open Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
 open Mettapedia.GSLT.Parsing.ClassAwarePackedForest
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-open Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileNTT
+open Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileNTT hiding ctor
 
-private def ctor (label category : String)
+protected def ctor (label category : String)
     (parameters : List (String × String))
     (syntaxPattern : List SyntaxItem := []) : GrammarRule := {
   label := label
@@ -45,9 +49,12 @@ private def ctor (label category : String)
     .simple parameter.1 (.base parameter.2)
   syntaxPattern := syntaxPattern
 }
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (ctor)
 
-private def terminal (token : String) : SyntaxItem := .terminal token
-private def nonterminal (parameter : String) : SyntaxItem := .nonTerminal parameter
+protected def terminal (token : String) : SyntaxItem := .terminal token
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (terminal)
+protected def nonterminal (parameter : String) : SyntaxItem := .nonTerminal parameter
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nonterminal)
 
 /-- Complete in-memory RFC 8259 lossless syntax language.  Terminals and
 nonterminals are retained in authored order; lexical class meanings remain in
@@ -280,7 +287,7 @@ def rfc8259LexicalDerivationEquiv
 
 /-! ## Complete scannerless presentation with authored class semantics -/
 
-private def literalDefinitions : List Definition := [
+protected def literalDefinitions : List Definition := [
   { name := "json:literal:false", body := .literal [102, 97, 108, 115, 101] },
   { name := "json:literal:null", body := .literal [110, 117, 108, 108] },
   { name := "json:literal:true", body := .literal [116, 114, 117, 101] },
@@ -296,8 +303,9 @@ private def literalDefinitions : List Definition := [
   { name := "json:literal:minus", body := .char 45 },
   { name := "json:literal:zero", body := .char 48 },
   { name := "json:literal:decimal-point", body := .char 46 }]
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (literalDefinitions)
 
-private def lexicalDefinitions : List Definition := [
+protected def lexicalDefinitions : List Definition := [
   { name := "json:lex-ws",
     body := .node "json:lex-ws" (.class "JsonWsClass") },
   { name := "json:lex-unescaped",
@@ -314,6 +322,7 @@ private def lexicalDefinitions : List Definition := [
     body := .node "json:lex-exp-mark" (.class "JsonExpMarkClass") },
   { name := "json:lex-sign",
     body := .node "json:lex-sign" (.class "JsonSignClass") }]
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (lexicalDefinitions)
 
 def compiledCategoryDefinitions : List Definition :=
   (compileCategoryDefinitions? jsonSyntaxBinding rfc8259Syntax
@@ -425,11 +434,12 @@ theorem quotation_mutation_changes_full_parser_pack_plan :
       rfc8259ParserPackPlanOption := by
   decide +kernel
 
-private def duplicateNullLiteralMutation : Presentation :=
+protected def duplicateNullLiteralMutation : Presentation :=
   { rfc8259ScannerlessPresentation with
     definitions :=
       { name := "json:literal:null", body := .literal [0] } ::
         rfc8259ScannerlessPresentation.definitions }
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (duplicateNullLiteralMutation)
 
 /-- Negative control: if the supplied presentation gives the same literal
 reference two meanings, whole-plan compilation fails.  The first list entry
@@ -701,31 +711,37 @@ theorem rfc8259_null_exact_cst :
 
 /-! ## Executed target-plan canary -/
 
-private def textPackOccurrence :
+protected def textPackOccurrence :
     ListOccurrence rfc8259ParserPackPlan.structural :=
   ⟨0, by decide⟩
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (textPackOccurrence)
 
-private def whitespaceEmptyPackOccurrence :
+protected def whitespaceEmptyPackOccurrence :
     ListOccurrence rfc8259ParserPackPlan.structural :=
   ⟨1, by decide⟩
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (whitespaceEmptyPackOccurrence)
 
-private def nullValuePackOccurrence :
+protected def nullValuePackOccurrence :
     ListOccurrence rfc8259ParserPackPlan.structural :=
   ⟨4, by decide⟩
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nullValuePackOccurrence)
 
-private def textSourceOccurrence :
+protected def textSourceOccurrence :
     ListOccurrence compiledSyntaxRules :=
   ⟨0, by decide⟩
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (textSourceOccurrence)
 
-private def whitespaceEmptySourceOccurrence :
+protected def whitespaceEmptySourceOccurrence :
     ListOccurrence compiledSyntaxRules :=
   ⟨1, by decide⟩
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (whitespaceEmptySourceOccurrence)
 
-private def nullValueSourceOccurrence :
+protected def nullValueSourceOccurrence :
     ListOccurrence compiledSyntaxRules :=
   ⟨4, by decide⟩
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nullValueSourceOccurrence)
 
-private def whitespaceEmptySourceDerivation
+protected def whitespaceEmptySourceDerivation
     (input : List Nat) (cursor : Nat) :
     SourcePlanDerivesAt jsonTerminalScalars? rfc8259ParserProfile
       compiledSyntaxRules input "JsonWs" cursor cursor
@@ -734,19 +750,21 @@ private def whitespaceEmptySourceDerivation
     whitespaceEmptySourceOccurrence.isLt
     (by rfl) (by rfl) ?_
   exact .nil
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (whitespaceEmptySourceDerivation)
 
-private def nullValueSourceDerivation :
+protected def nullValueSourceDerivation :
     SourcePlanDerivesAt jsonTerminalScalars? rfc8259ParserProfile
       compiledSyntaxRules [110, 117, 108, 108] "JsonValue" 0 4
       (.node "json:value-null" 0 4 []) := by
   refine SourcePlanDerivesAt.structural nullValueSourceOccurrence.val
     nullValueSourceOccurrence.isLt
     (by rfl) (by rfl) ?_
-  exact .terminal (by rfl)
+  exact .terminal (codepoints := [110, 117, 108, 108]) (by rfl)
       (.cons (by rfl) <| .cons (by rfl) <|
         .cons (by rfl) <| .cons (by rfl) (.nil 4)) .nil
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nullValueSourceDerivation)
 
-private def nullTextSourceDerivation :
+protected def nullTextSourceDerivation :
     SourcePlanRootDerives jsonTerminalScalars? rfc8259ParserProfile
       compiledSyntaxRules [110, 117, 108, 108]
       (.node "json:text" 0 4
@@ -759,16 +777,18 @@ private def nullTextSourceDerivation :
   exact .nonterminal (whitespaceEmptySourceDerivation _ 0) <|
       .nonterminal nullValueSourceDerivation <|
         .nonterminal (whitespaceEmptySourceDerivation _ 4) .nil
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nullTextSourceDerivation)
 
-private def whitespaceEmptyPackDerivation
+protected def whitespaceEmptyPackDerivation
     (input : List Nat) (cursor : Nat) :
     ParserPackDerivesAt rfc8259ParserProfile rfc8259ParserPackPlan input
       "JsonWs" cursor cursor (.node "json:ws-empty" cursor cursor []) := by
   refine ParserPackDerivesAt.structural whitespaceEmptyPackOccurrence.val
     whitespaceEmptyPackOccurrence.isLt (by rfl) (by rfl) ?_
   exact .nil
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (whitespaceEmptyPackDerivation)
 
-private def nullValuePackDerivation :
+protected def nullValuePackDerivation :
     ParserPackDerivesAt rfc8259ParserProfile rfc8259ParserPackPlan
       [110, 117, 108, 108] "JsonValue" 0 4
       (.node "json:value-null" 0 4 []) := by
@@ -778,8 +798,9 @@ private def nullValuePackDerivation :
     .terminal (.char (by rfl)) <|
       .terminal (.char (by rfl)) <|
         .terminal (.char (by rfl)) .nil
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nullValuePackDerivation)
 
-private def nullTextPackDerivation :
+protected def nullTextPackDerivation :
     ParserPackRootDerives rfc8259ParserProfile rfc8259ParserPackPlan
       [110, 117, 108, 108]
       (.node "json:text" 0 4
@@ -791,6 +812,7 @@ private def nullTextPackDerivation :
   exact .nonterminal (whitespaceEmptyPackDerivation _ 0) <|
     .nonterminal nullValuePackDerivation <|
       .nonterminal (whitespaceEmptyPackDerivation _ 4) .nil
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (nullTextPackDerivation)
 
 /-- The complete RFC presentation has an exact proof-fibre equivalence at the
 whole-input `null` CST.  This is stronger than equality of parse success: both
@@ -1059,12 +1081,15 @@ theorem rfc8259Syntax_galois :
     GaloisConnection (langDiamond rfc8259Syntax) (langBox rfc8259Syntax) :=
   langGalois rfc8259Syntax
 
-private def ws : Pattern := .apply "json:ws-empty" []
-private def key : Pattern :=
+protected def ws : Pattern := .apply "json:ws-empty" []
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (ws)
+protected def key : Pattern :=
   .apply "json:string" [.apply "json:string-chars-empty" []]
-private def member (value : Pattern) : Pattern :=
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (key)
+protected def member (value : Pattern) : Pattern :=
   .apply "json:member" [key, ws, ws, value]
-private def duplicateCST : Pattern :=
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (member)
+protected def duplicateCST : Pattern :=
   .apply "json:value-object"
     [.apply "json:object"
       [ws,
@@ -1075,6 +1100,7 @@ private def duplicateCST : Pattern :=
             [ws, ws, member (.apply "json:value-true" []),
              .apply "json:member-tail-empty" []]]],
        ws]]
+open Mettapedia.GSLT.LanguageDef.RFC8259SyntaxNTT (duplicateCST)
 
 /-- Duplicate key syntax remains an ordered pair of member occurrences; the
 syntax language does not silently normalize it to a map. -/

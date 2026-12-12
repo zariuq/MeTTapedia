@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4EveryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4EveryControls
 
 /-!
 # A firing gap of the every-rule family: a dead binder under a live binder
@@ -19,6 +21,9 @@ opened context, where R119's reading and strengthening apply, and the reduced eq
 binders. The under-binder family does this and commits on both stores
 (`ContextualDependentAcceptance4.middle_under_committed`, `ContextualDependentAcceptance4.last_under_committed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

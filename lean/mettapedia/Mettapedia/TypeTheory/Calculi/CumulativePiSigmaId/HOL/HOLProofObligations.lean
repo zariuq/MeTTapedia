@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ProofPlanning
-import Mettapedia.Logic.ProofSearch.Refinement
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ProofPlanning
+public import Mettapedia.Logic.ProofSearch.Refinement
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
 
 /-!
 # Scoped HOL backward inferences through the native proof compiler
@@ -11,6 +13,9 @@ elimination retains its actual scoped term argument. Reconstruction is not a
 new proof authority. The one native compiler consumes its returned tree and
 may still reject a constructor omitted by its selected operation algebra.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic

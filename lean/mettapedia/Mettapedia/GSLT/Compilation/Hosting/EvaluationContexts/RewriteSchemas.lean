@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Licence
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
-import Mettapedia.GSLT.Core.LanguageClasses
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Licence
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.GSLT.Core.LanguageClasses
 
 /-!
 # Root rewrites as tree schemas with sorted unknowns
@@ -21,6 +23,9 @@ decided by `admits`).
   instances of the live schemas under sorted substitutions are exactly the contractions of ready redexes by the
   language's root step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

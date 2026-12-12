@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # PNP v13 CD-ENF normalization
@@ -8,6 +11,8 @@ and hidden-gauge.  Boolean structure is preserved by a recursive normalizer.
 Observer output is not a primitive raw constructor; it must be expanded by an
 `observerToEvidence` map with a semantics theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -34,7 +39,7 @@ inductive RawEvidence (Neutral : Type v) (Safe : Type w) (Gauge : Type x) where
   | neg :
       RawEvidence Neutral Safe Gauge ->
       RawEvidence Neutral Safe Gauge
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Computability.PNP.RawEvidence
 
 /-- CD-ENF evidence.  The leaf constructors are exactly `N`, `S`, and `G`. -/
 inductive NormalEvidence (Neutral : Type v) (Safe : Type w) (Gauge : Type x) where
@@ -54,7 +59,7 @@ inductive NormalEvidence (Neutral : Type v) (Safe : Type w) (Gauge : Type x) whe
   | neg :
       NormalEvidence Neutral Safe Gauge ->
       NormalEvidence Neutral Safe Gauge
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Computability.PNP.NormalEvidence
 
 /-- Semantics of the three evidence leaf classes. -/
 structure EvidenceSemantics

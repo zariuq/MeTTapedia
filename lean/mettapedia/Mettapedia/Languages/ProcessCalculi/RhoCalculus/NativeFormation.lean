@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
 
 /-!
 # Executable formation and alpha admission for the authored rho syntax
@@ -9,6 +11,8 @@ The source judgments are the existing reflective-presentation Proc/Name/List
 judgments. Formation does not follow from validity of a raw structural proof.
 Quotation-scope admission is a separate, explicitly selected boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

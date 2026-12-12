@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
-import Mathlib.Logic.Relation
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchSpace
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Guards graded by polarity: what a firing decides, under a budget, and by a certificate
@@ -63,6 +65,8 @@ is Park's, proved once here (`SymbolicInvariant.always`, `always_iff_exists_symb
 * **A candidate invariant without its closure proof separates** (`unlicensed_invariant_wrong`):
   `n < 10` holds at `0`, is not closed under `n ↦ n + 1`, and `Always (· < 10) 0` fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

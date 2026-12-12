@@ -1,5 +1,8 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.GSLT.Core.DerivedCacheInvalidationAlgebra
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.GSLT.Core.DerivedCacheInvalidationAlgebra
 
 /-!
 # Reuse of read-certified pure observations
@@ -18,6 +21,8 @@ fact of this interface. Materialization remains per invocation.
 The work counter records fresh query executions only. Certificate validation,
 lookup, allocation and physical runtime costs are not included.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -347,7 +352,9 @@ namespace Controls
 inductive Cell where
   | alias (next : Nat)
   | value (payload : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Cell
 
 /-- A bounded alias follower records every lookup, including an unbound
 terminal. Exhaustion remains distinguishable from an unbound terminal. -/
@@ -440,13 +447,17 @@ structure SemanticAuthority (Code : Type*) where
   rules : Nat
   types : Nat
   equality : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr SemanticAuthority
 
 inductive SemanticEdit where
   | rules
   | types
   | equality
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr SemanticEdit
 
 namespace SemanticAuthority
 
@@ -495,12 +506,12 @@ theorem semantic_edit_recomputes {Code : Type*} [DecidableEq Code]
 
 namespace SemanticControls
 
-private def program (authority : SemanticAuthority Nat) (query : Nat) :
+def program (authority : SemanticAuthority Nat) (query : Nat) :
     Program Nat (Option Nat) (Option Nat × Nat × Nat × Nat) :=
   .read query (fun value => .pure (value, authority.rules, authority.types, authority.equality))
 
-private def original : SemanticAuthority Nat := ⟨5, 0, 0, 0⟩
-private def store : Nat → Option Nat := fun key => if key = 0 then some 7 else none
+def original : SemanticAuthority Nat := ⟨5, 0, 0, 0⟩
+def store : Nat → Option Nat := fun key => if key = 0 then some 7 else none
 
 theorem unchanged_semantics_reuses :
     reuse program original 0 store (populate program original 0 store) =

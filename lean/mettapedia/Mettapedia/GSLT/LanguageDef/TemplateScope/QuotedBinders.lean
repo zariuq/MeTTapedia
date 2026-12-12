@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Defunctionalization
 
 /-!
 # Quoted code, related by binder identity
@@ -9,6 +11,8 @@ the spelling that was written. Substitution may replace a free store name or
 a free parameter by a value; the value is then part of the code, and only its
 free names are tracked.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

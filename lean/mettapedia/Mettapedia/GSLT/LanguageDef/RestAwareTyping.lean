@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
 
 /-!
 # Typing schema collection rests
@@ -9,6 +11,8 @@ typing structure and requires each rest, including nested rests, to have the
 collection type determined by the same derivation. It describes rule schemas;
 the rest-free object-term carrier remains the one in `WellSorted`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

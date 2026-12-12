@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
 
 /-!
 # Cardinality observations of actual candidate-dependent regions
@@ -10,6 +12,8 @@ rather than a table-validation predicate or a cached guard verdict.
 This is an observation component for a richer annotated profile. The existing
 fixed-collect query and round definitions are not changed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

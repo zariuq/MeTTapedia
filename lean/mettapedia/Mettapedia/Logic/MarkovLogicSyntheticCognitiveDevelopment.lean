@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
+module
+
+public import Mettapedia.Logic.MarkovLogicDynamicCoupledSubsystems
 
 /-!
 # Synthetic Cognitive Development
@@ -23,6 +25,9 @@ mutual information or a full phenomenology of becoming.  Instead, it gives a
 reusable theorem schema for "coordination grows while identity drift stays
 bounded" using the infrastructure we have actually proved.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicSyntheticCognitiveDevelopment
 

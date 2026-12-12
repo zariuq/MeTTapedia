@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Dataflow.Operational
+module
+
+public import Mettapedia.Languages.Dataflow.Operational
 
 /-!
 # Compiled canaries for the dataflow language
@@ -19,6 +21,9 @@ Negative, one per well-formedness condition — none asserted, all proved:
 The cycle case is the interesting one: no acyclicity predicate is consulted,
 the cell simply denotes nothing at any budget.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Dataflow.Canary
 
@@ -41,9 +46,9 @@ def arith : PureOperatorSpec ArithOp Nat where
 
 /-! ## Positive: independent instructions, two schedules, one answer -/
 
-private def addNode : Instruction ArithOp Nat := .apply 10 .add [1, 2]
-private def mulNode : Instruction ArithOp Nat := .apply 11 .mul [1, 2]
-private def joinNode : Instruction ArithOp Nat := .apply 12 .add [10, 11]
+def addNode : Instruction ArithOp Nat := .apply 10 .add [1, 2]
+def mulNode : Instruction ArithOp Nat := .apply 11 .mul [1, 2]
+def joinNode : Instruction ArithOp Nat := .apply 12 .add [10, 11]
 
 /-- `c10 = c1 + c2` and `c11 = c1 * c2` are independent; `c12` joins them.
 With `c1 = 5` and `c2 = 7` the answer is `12 + 35 = 47`. -/
@@ -78,7 +83,7 @@ theorem sumProduct_denotes : Denotes arith sumProduct 12 47 :=
 Schedule A fires the sum before the product; schedule B fires the product
 first.  Both reach the same terminal state content. -/
 
-private def envStart : List (CellId × Nat) := [(1, 5), (2, 7)]
+def envStart : List (CellId × Nat) := [(1, 5), (2, 7)]
 
 theorem schedule_add_first :
     Steps arith sumProduct.initialState
@@ -355,7 +360,7 @@ def pool : CellId → Nat × OwnedPullDriver.State Nat Nat := fun cell =>
   else if cell = 11 then (7, ⟨productChild, []⟩)
   else (0, ⟨.done 0, []⟩)
 
-private def kernel := OwnedPullDriver.paidKernel CellId Nat Nat
+def kernel := OwnedPullDriver.paidKernel CellId Nat Nat
 
 theorem partial_child_cannot_supply_internal_return :
     let paused := kernel.run () (fun _ => ()) pool [(10, 2), (11, 1)]

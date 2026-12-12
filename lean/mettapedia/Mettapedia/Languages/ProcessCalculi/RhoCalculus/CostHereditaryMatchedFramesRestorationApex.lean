@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomPatternLeafReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesAvailableLeaf
 
 /-!
 # Matched rho apex from endpoint restoration alignment
@@ -9,6 +11,9 @@ environments are reified into their common cospan.  Reifying its complete
 structural certificate and then applying canonicalization naturality produces
 the parent-level common restoration apex used by the static-pair provider.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

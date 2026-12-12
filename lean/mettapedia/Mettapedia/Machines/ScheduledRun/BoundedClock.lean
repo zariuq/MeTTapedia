@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScheduledRun.Detection
+module
+
+public import Mettapedia.Machines.ScheduledRun.Detection
 
 /-!
 # Wrapping clocks and faithful finite prefixes
@@ -13,6 +15,8 @@ budget permits wrap or a proof of the C budget/counter invariant.
 full word-sized visit-table model. Native phase correspondence also requires
 that the observed counter has not wrapped at the probe itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

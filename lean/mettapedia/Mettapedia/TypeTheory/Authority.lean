@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Evidence-bearing authority semantics
@@ -25,6 +28,8 @@ The same data are also presented as strictly-positive indexed polynomials.
 The representation equivalences make the external Lean structures models of
 ordinary indexed families rather than permanent metalanguage primitives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.AuthorityTheory
 
@@ -159,7 +164,8 @@ inductive PublicStatus where
   | refuted
   | undetermined
   | incomplete
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.AuthorityTheory.Outcome.PublicStatus
 
 def publicStatus :
     Outcome Established Refuted Boundary Incomplete → PublicStatus
@@ -314,7 +320,8 @@ other. -/
 inductive RefinementAxis where
   | budget
   | authority
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.AuthorityTheory.Outcome.RefinementAxis
 
 /-- The informative refinement family.  Constructors shared by both orders
 retain the axis.  Resource resolution exists only in the budget fibre;
@@ -816,7 +823,8 @@ inductive PublicObservation (Failure : Type u) where
   | status (status : Outcome.PublicStatus)
   | operationalFault (failure : Failure)
   | invalidProtocol
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.AuthorityTheory.PublicObservation
 
 namespace PublicObservation
 

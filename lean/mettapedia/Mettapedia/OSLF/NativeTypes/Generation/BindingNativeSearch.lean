@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
-import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicSearch
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicSearch
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalDeclarations
 
 /-!
 # Native proof search for an authored installation
@@ -10,6 +12,9 @@ trees and the ordinary empty-context logical rules. Vocabulary selection is
 checked on every intermediate judgment before a candidate enters the prefix.
 The complete earned native enumeration follows the prefix, retaining fairness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

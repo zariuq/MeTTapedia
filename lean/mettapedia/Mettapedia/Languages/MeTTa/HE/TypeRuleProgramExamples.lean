@@ -1,5 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.TypeRuleCompilation
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeRuleCompilation
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+-- Kernel evaluation of the compiled type-rule controls needs these upstream bodies (name order, Nat printing, string append).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-!
 # Executable HE reference rule programs
@@ -10,6 +18,8 @@ A separate closed chain derives the type of a grounded integer. The native
 fixture uses the existing generic checker and exports the selected source
 guard descriptions for inspection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,28 +32,37 @@ open CertificateGSLT InferenceChecker InferenceCettaWire
 open Spec.Type Spec.Type.RulePresentation Spec.Match.Merge
 open TypeRulePrograms
 
-private abbrev empty := Bindings.empty
-private abbrev x : Atom := .symbol "x"
-private abbrev int : Atom := .symbol "Int"
-private abbrev bool : Atom := .symbol "Bool"
-private abbrev number : Atom := .symbol "Number"
-private abbrev lookup := rawTypeLookupRel Space.empty
-private abbrev Entry := Instance Space.empty lookup TypeMatchRel
+protected abbrev empty := Bindings.empty
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (empty)
+protected abbrev x : Atom := .symbol "x"
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (x)
+protected abbrev int : Atom := .symbol "Int"
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (int)
+protected abbrev bool : Atom := .symbol "Bool"
+protected abbrev number : Atom := .symbol "Number"
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (number)
+protected abbrev lookup := rawTypeLookupRel Space.empty
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (lookup)
+protected abbrev Entry := Instance Space.empty lookup TypeMatchRel
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (Entry)
 
-private def pack {premises : List Judgment} {goal : Judgment}
+protected def pack {premises : List Judgment} {goal : Judgment}
     (rule : Rule Space.empty lookup TypeMatchRel premises goal) : Entry :=
   ⟨premises, goal, rule⟩
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (pack)
 
-private theorem mismatch (candidate : Bindings) : ¬TypeMatchRel bool int empty candidate := by
+protected theorem mismatch (candidate : Bindings) : ¬TypeMatchRel TypeRuleProgramExamples.bool int empty candidate := by
   intro matched
   obtain ⟨_, proof, _⟩ := matched.structural_of_nonWildcard
     (by decide) (by decide) (by decide) (by decide)
   exact symbol_mismatch_not_match (by decide) _ proof
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (mismatch)
 
-private theorem no_application (expression expected : Atom) (candidate : Bindings) :
+protected theorem no_application (expression expected : Atom) (candidate : Bindings) :
     ¬ApplicationSuccessRel Space.empty expression int expected empty candidate lookup := by
   rintro ⟨_, function, _, _⟩
   cases function
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (no_application)
 
 def examples : List Entry := [
   pack (.annotationsNil x),
@@ -71,27 +90,27 @@ def examples : List Entry := [
   pack (.matchingPolicy Atom.undefinedType int empty empty (.undefinedLeft int empty)),
   pack (.typeAt empty x int [int, int] 1),
   pack (.castSuccess x Atom.undefinedType int empty empty [] [int] (by simp)),
-  pack (.castFailure x bool empty [int, int] 1 (by
+  pack (.castFailure x TypeRuleProgramExamples.bool empty [int, int] 1 (by
     intro type member candidate
     simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at member
     subst type
     exact mismatch candidate)),
   pack (.castBatchSuccess x Atom.undefinedType int empty empty [] [int] (by simp)),
-  pack (.castBatchFailure x bool empty [int, int] (by
+  pack (.castBatchFailure x TypeRuleProgramExamples.bool empty [int, int] (by
     intro type member candidate
     simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at member
     subst type
     exact mismatch candidate)),
-  pack (.functionType [int, bool] int), pack (.argumentsNil empty),
+  pack (.functionType [int, TypeRuleProgramExamples.bool] int), pack (.argumentsNil empty),
   pack (.argumentsKind x Atom.atomType [] [] empty empty (.atom _)),
   pack (.argumentsCons x Atom.undefinedType int [] [] empty empty empty
     (ArgumentKindCut.not_of_ne (by decide) (by decide))),
   pack (.application x (.expression [.symbol "->", int]) Atom.undefinedType int [] [] empty empty empty),
   pack (.applicable (.expression [x]) (.expression [.symbol "->", int]) Atom.undefinedType empty empty),
   pack (.wrongArity x int int int [x] [] empty (by decide)),
-  pack (.badArgument x int bool int x bool int [] [] [] [] empty empty rfl
+  pack (.badArgument x int TypeRuleProgramExamples.bool int x TypeRuleProgramExamples.bool int [] [] [] [] empty empty rfl
     (ArgumentKindCut.not_of_ne (by decide) (by decide)) mismatch (no_application _ _)),
-  pack (.badReturn x int bool int [] [] empty empty mismatch (no_application _ _))]
+  pack (.badReturn x int TypeRuleProgramExamples.bool int [] [] empty empty mismatch (no_application _ _))]
 
 theorem all_rule_forms : examples.length = 42 ∧
     (examples.map (fun entry => TypeRuleData.ruleName entry.2.2)).eraseDups.length = 42 := by
@@ -120,9 +139,12 @@ theorem closed_accepted :
 theorem closed_source : TypeOfRel Space.empty (.grounded (.int 7)) number :=
   accepted_source (compile_valid chain) (by decide) closed_accepted
 
-private def render := CettaTerm.render
-private def command (code : String) : String := "!(assertEqual " ++ code ++ " True)\n"
-private def refuse (code : String) : String := "!(assertEqual " ++ code ++ " False)\n"
+protected def render := CettaTerm.render
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (render)
+protected def command (code : String) : String := "!(assertEqual " ++ code ++ " True)\n"
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (command)
+protected def refuse (code : String) : String := "!(assertEqual " ++ code ++ " False)\n"
+open Mettapedia.Languages.MeTTa.HE.TypeRuleProgramExamples (refuse)
 
 def exampleText (entry : Entry) : String :=
   let language := render (encodeDefinition (compile [entry]))

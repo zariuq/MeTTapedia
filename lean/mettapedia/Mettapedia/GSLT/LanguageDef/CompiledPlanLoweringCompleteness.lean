@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
 

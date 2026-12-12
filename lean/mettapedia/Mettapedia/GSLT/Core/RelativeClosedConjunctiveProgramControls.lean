@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramAdjunction
-import Mettapedia.GSLT.Core.RelativeClosedProgramReductionExtensionControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveProgramAdjunction
+public import Mettapedia.GSLT.Core.RelativeClosedProgramReductionExtensionControls
 
 /-!
 # A nontrivial program construction monad and complete event folding
@@ -14,6 +16,9 @@ comparison. Its independent Boolean interpretation retains false as source
 and true as target. The second conjunction folds both supplied Boolean
 inputs and is neither an argument projection nor constant truth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

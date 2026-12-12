@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.EvidenceSemantics
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
 
 /-!
 # Quantified OSLF Formula Extension
@@ -31,6 +33,9 @@ over all domain elements d, evaluating φ with x→d added to the environment.
 - Meredith & Stay, "OSLF" — propositional fragment
 - PLNFirstOrder/QuantifierSemantics.lean — weakness-based evaluation
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.QuantifiedFormula
 
@@ -172,40 +177,5 @@ theorem iSup_iInf_le_iInf_iSup {α : Type*} {ι κ : Type*}
   apply iSup_le
   intro j
   exact le_trans (iInf_le _ i) (le_iSup _ j)
-
-/-! ## Three-Valued Checker Extension
-
-The bounded model checker returns `.unknown` for quantified formulas,
-since it cannot enumerate the (potentially infinite) domain. -/
-
-/-- Three-valued check result for quantified formulas. -/
-inductive QCheckResult where
-  | sat : QCheckResult
-  | unsat : QCheckResult
-  | unknown : QCheckResult
-  deriving DecidableEq, Repr
-
-/-- Conservative checker: quantifiers always return unknown.
-    Base formulas delegate to the propositional checker. -/
-def qcheck (atomCheck : AtomCheck)
-    (lang : LanguageDef) (fuel : Nat) : QFormula → Pattern → QCheckResult
-  | .base φ, p =>
-    match checkLangUsing .empty lang atomCheck fuel p φ with
-    | .sat => .sat
-    | .unsat => .unsat
-    | .unknown => .unknown
-  | .qand φ ψ, p =>
-    match qcheck atomCheck lang fuel φ p, qcheck atomCheck lang fuel ψ p with
-    | .sat, .sat => .sat
-    | .unsat, _ | _, .unsat => .unsat
-    | _, _ => .unknown
-  | .qor φ ψ, p =>
-    match qcheck atomCheck lang fuel φ p, qcheck atomCheck lang fuel ψ p with
-    | .sat, _ | _, .sat => .sat
-    | .unsat, .unsat => .unsat
-    | _, _ => .unknown
-  | .qimp _ _, _ => .unknown  -- conservative for implication
-  | .qforall _ _, _ => .unknown
-  | .qexists _ _, _ => .unknown
 
 end Mettapedia.OSLF.QuantifiedFormula

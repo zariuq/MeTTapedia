@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import MeTTailCore.Crypto.SHA256
-import Lean.Elab.Term
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public meta import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import MeTTailCore.Crypto.SHA256
+public meta import MeTTailCore.Crypto.SHA256
+public meta import Lean.Elab.Term
 
 /-!
 # Literal source packages for PeTTa program proofs
@@ -16,6 +20,8 @@ File quotations must register their source files as Lake inputs so changed text
 cannot silently reuse an earlier quoted program.
 -/
 
+public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
@@ -23,12 +29,16 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 open SpaceSemantics (Program Equation)
 
+@[expose] section
+
 structure QuotedProgram where
   text : String
   digest : String
   program : Program
 
-meta section
+end
+
+public meta section
 
 open Lean Elab Term
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
-import Mettapedia.OSLF.MeTTaIL.PatternCodeSort
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
+public import Mettapedia.OSLF.MeTTaIL.PatternCodeSort
 
 /-!
 # Normalizing a collection, on codes
@@ -14,6 +16,9 @@ any kind of collection, and shows that each is primitive recursive.  The
 operations on patterns are specified by their defining equations, so that the
 same statements serve every normalizer of this shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

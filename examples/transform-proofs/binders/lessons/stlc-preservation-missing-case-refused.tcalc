@@ -1,0 +1,5 @@
+; Preservation without the case of a step in the argument. Refused.
+(theorem preservation ((s (step $t $u)) (h (typed $t $T))) (typed $u $T)
+  (induct s
+    (ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (body arg))))
+    (ST_App1 (left) (invert h (fn arg) (T_App (ih left fn) arg)))))

@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.CoarseProjectionObstruction
+module
+
+public import Mettapedia.Computability.PNP.CoarseProjectionObstruction
 
 /-!
 # Regression checks for the coarse-projection obstruction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

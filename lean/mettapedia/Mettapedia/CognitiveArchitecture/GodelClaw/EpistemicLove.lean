@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Core
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Core
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
 
 /-!
 # GodelClaw: Epistemic Universal Loving Care
@@ -50,6 +52,9 @@ This makes Epistemic Universal Loving Care *workable* as an actual
 agent value — the agent can acknowledge contradictory desires across
 beings without collapsing into "desire everything."
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove
 

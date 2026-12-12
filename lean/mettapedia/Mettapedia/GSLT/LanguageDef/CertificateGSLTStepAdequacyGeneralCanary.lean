@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
 
 /-!
 # Canaries for general trace adequacy
@@ -25,6 +27,9 @@ Negative side, one compiled counterexample per fragment gate:
   gate exactly as by `DirectTraceLanguage.ofLanguage?`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.StepAdequacyGeneralCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -40,29 +45,29 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-! ## The positive language: binders and a two-premise congruence rule -/
 
-private def genType : TypeDecl := TypeDecl.plain "GT"
+def genType : TypeDecl := TypeDecl.plain "GT"
 
-private def genUnit : GrammarRule :=
+def genUnit : GrammarRule :=
   { label := "gen-unit", category := "GT", params := []
     syntaxPattern := [] }
 
-private def genThunk : GrammarRule :=
+def genThunk : GrammarRule :=
   { label := "gen-thunk", category := "GT"
     params := [.simple "body" (.base "GT")]
     syntaxPattern := [] }
 
-private def genPair : GrammarRule :=
+def genPair : GrammarRule :=
   { label := "gen-pair", category := "GT"
     params := [.simple "first" (.base "GT"), .simple "second" (.base "GT")]
     syntaxPattern := [] }
 
-private def termUnit : Pattern := .apply "gen-unit" []
+def termUnit : Pattern := .apply "gen-unit" []
 
 /-- A binder-carrying value: a thunked identity. -/
-private def termThunkIdentity : Pattern :=
+def termThunkIdentity : Pattern :=
   .apply "gen-thunk" [.lambda none (.bvar 0)]
 
-private def termPair (first second : Pattern) : Pattern :=
+def termPair (first second : Pattern) : Pattern :=
   .apply "gen-pair" [first, second]
 
 example :
@@ -79,7 +84,7 @@ example :
     captureDepth, captureDepthList, depthAligned]
 
 /-- Ground rule whose reduct contains a binder literal. -/
-private def mkRule : RewriteRule :=
+def mkRule : RewriteRule :=
   { name := "mk"
     typeContext := []
     premises := []
@@ -87,7 +92,7 @@ private def mkRule : RewriteRule :=
     right := termThunkIdentity }
 
 /-- Two authored congruence premises in one rule. -/
-private def pairCongRule : RewriteRule :=
+def pairCongRule : RewriteRule :=
   { name := "pair-cong"
     typeContext := [("p", .base "GT"), ("pAfter", .base "GT"),
       ("q", .base "GT"), ("qAfter", .base "GT")]
@@ -96,7 +101,7 @@ private def pairCongRule : RewriteRule :=
     left := termPair (.fvar "p") (.fvar "q")
     right := termPair (.fvar "pAfter") (.fvar "qAfter") }
 
-private def pairLanguage : LanguageDef :=
+def pairLanguage : LanguageDef :=
   { name := "certificate-gslt-general-adequacy-canary"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
@@ -104,7 +109,7 @@ private def pairLanguage : LanguageDef :=
     rewrites := [mkRule, pairCongRule] }
 
 /-- The gate admits the language. -/
-private theorem pairAdequate :
+theorem pairAdequate :
     languageDirectTraceAdequate pairLanguage = true := by
   simp [languageDirectTraceAdequate, pairLanguage, mkRule, pairCongRule,
     LanguageDef.isEquationFree, LanguageDef.usesCollection,
@@ -115,7 +120,7 @@ private theorem pairAdequate :
     patternOccurrenceNames, patternMetavariableOccurrencesAt,
     patternsMetavariableOccurrencesAt, termUnit, termThunkIdentity, termPair]
 
-private def directCanary : DirectTraceLanguage :=
+def directCanary : DirectTraceLanguage :=
   ⟨pairLanguage, directTraceSupported_of_adequate pairAdequate⟩
 
 private theorem mkId_spelling :
@@ -131,7 +136,7 @@ private theorem canary_validate :
       genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
-private theorem canary_valid :
+theorem canary_valid :
     (stepTraceDefinition directCanary).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [canary_validate]
@@ -290,14 +295,14 @@ private theorem option_some_bind {α β : Type _} (value : α)
 
 /-! ## Falsifier: sequential modedness is necessary -/
 
-private def orphanRule : RewriteRule :=
+def orphanRule : RewriteRule :=
   { name := "orphan"
     typeContext := [("x", .base "GT")]
     premises := []
     left := termUnit
     right := .fvar "x" }
 
-private def orphanLanguage : LanguageDef :=
+def orphanLanguage : LanguageDef :=
   { name := "certificate-gslt-general-adequacy-orphan"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
@@ -312,10 +317,10 @@ theorem orphan_gate_rejects :
     patternOccurrenceNames, patternMetavariableOccurrencesAt,
     patternsMetavariableOccurrencesAt, termUnit]
 
-private theorem orphanPresentable :
+theorem orphanPresentable :
     languageDirectTraceSupported orphanLanguage = true := rfl
 
-private def orphanDirect : DirectTraceLanguage :=
+def orphanDirect : DirectTraceLanguage :=
   ⟨orphanLanguage, orphanPresentable⟩
 
 private theorem orphanId_spelling :
@@ -328,7 +333,7 @@ private theorem orphan_validate :
       genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
-private theorem orphan_valid :
+theorem orphan_valid :
     (stepTraceDefinition orphanDirect).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [orphan_validate]
@@ -402,16 +407,16 @@ theorem moded_gate_necessary :
 
 /-! ## Falsifier: excluding explicit substitution is necessary -/
 
-private def substTarget : Pattern := .subst (.bvar 0) termUnit
+def substTarget : Pattern := .subst (.bvar 0) termUnit
 
-private def substRule : RewriteRule :=
+def substRule : RewriteRule :=
   { name := "subst-step"
     typeContext := []
     premises := []
     left := termUnit
     right := substTarget }
 
-private def substLanguage : LanguageDef :=
+def substLanguage : LanguageDef :=
   { name := "certificate-gslt-general-adequacy-subst"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
@@ -424,10 +429,10 @@ theorem subst_gate_rejects :
   simp [languageDirectTraceAdequate, substLanguage, substRule,
     rewriteDirectTraceAdequate, patternHoleSkeleton, substTarget, termUnit]
 
-private theorem substPresentable :
+theorem substPresentable :
     languageDirectTraceSupported substLanguage = true := rfl
 
-private def substDirect : DirectTraceLanguage :=
+def substDirect : DirectTraceLanguage :=
   ⟨substLanguage, substPresentable⟩
 
 private theorem substId_spelling :
@@ -441,7 +446,7 @@ private theorem subst_validate :
       genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
-private theorem subst_valid :
+theorem subst_valid :
     (stepTraceDefinition substDirect).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [subst_validate]
@@ -515,21 +520,21 @@ theorem subst_gate_necessary :
 
 /-! ## Falsifier: excluding collection patterns is necessary -/
 
-private def bagRule : RewriteRule :=
+def bagRule : RewriteRule :=
   { name := "bag-pair"
     typeContext := [("x", .base "GT"), ("y", .base "GT")]
     premises := []
     left := .collection .hashBag [.fvar "x", .fvar "y"] none
     right := termPair (.fvar "x") (.fvar "y") }
 
-private def bagLanguage : LanguageDef :=
+def bagLanguage : LanguageDef :=
   { name := "certificate-gslt-general-adequacy-bag"
     types := [genType]
     terms := [genUnit, genThunk, genPair]
     equations := []
     rewrites := [bagRule] }
 
-private def bagSource : Pattern :=
+def bagSource : Pattern :=
   .collection .hashBag [termUnit, termThunkIdentity] none
 
 /-- The gate rejects the collection pattern. -/
@@ -538,10 +543,10 @@ theorem bag_gate_rejects :
   simp [languageDirectTraceAdequate, bagLanguage, bagRule,
     rewriteDirectTraceAdequate, patternHoleSkeleton]
 
-private theorem bagPresentable :
+theorem bagPresentable :
     languageDirectTraceSupported bagLanguage = true := rfl
 
-private def bagDirect : DirectTraceLanguage := ⟨bagLanguage, bagPresentable⟩
+def bagDirect : DirectTraceLanguage := ⟨bagLanguage, bagPresentable⟩
 
 private theorem bagId_spelling :
     ("step-rewrite-" ++ "bag-pair" : String) = "step-rewrite-bag-pair" := rfl
@@ -553,7 +558,7 @@ private theorem bag_validate :
       genThunk, genPair, LanguageDef.typeNames, TermParam.typeExpr,
       TypeExpr.baseNames, TypeDecl.plain]
 
-private theorem bag_valid :
+theorem bag_valid :
     (stepTraceDefinition bagDirect).isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [bag_validate]
@@ -636,7 +641,7 @@ theorem bag_swap_no_certificate :
             · obtain ⟨first, second, argumentsEq⟩ :=
                 argumentsValidAt_two_inversion
                   (by simpa [rewriteStepRule, bagRule] using argumentsValid)
-              rw [if_pos argumentsValid, argumentsEq] at executable
+              rw [ite_eq_left argumentsValid, argumentsEq] at executable
               simp [bagRule, rewriteStepRule, rewritePremiseJudgments,
                 RuleSchema.sideConditionsHold, instantiateSchemas?,
                 instantiateSchema?, instantiateSchemasAt?,
@@ -646,33 +651,33 @@ theorem bag_swap_no_certificate :
               obtain ⟨-, ⟨firstEq, secondEq⟩, pairEq⟩ := executable
               rw [firstEq, secondEq] at pairEq
               simp at pairEq
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
           · by_cases argumentsValid : argumentsValidAt
                 stepReflRule.metavariables ruleInstance.arguments = true
             · obtain ⟨point, argumentsEq, wfPoint⟩ :=
                 argumentsValidAt_one_inversion
                   (by simpa [stepReflRule] using argumentsValid)
-              rw [if_pos argumentsValid, argumentsEq] at executable
+              rw [ite_eq_left argumentsValid, argumentsEq] at executable
               simp [stepReflRule, RuleSchema.sideConditionsHold,
                 instantiateSchemas?, instantiateSchema?,
                 instantiateSchemasAt?, instantiateSchemaAt?,
                 lookupArgumentAt?, option_some_bind,
                 stepJudgment] at executable
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
           · by_cases argumentsValid : argumentsValidAt
                 stepTransRule.metavariables ruleInstance.arguments = true
             · obtain ⟨s, m, t, argumentsEq, wfS, wfM, wfT⟩ :=
                 argumentsValidAt_three_inversion
                   (by simpa [stepTransRule] using argumentsValid)
-              rw [if_pos argumentsValid, argumentsEq] at executable
+              rw [ite_eq_left argumentsValid, argumentsEq] at executable
               simp [stepTransRule, RuleSchema.sideConditionsHold,
                 instantiateSchemas?, instantiateSchema?,
                 instantiateSchemasAt?, instantiateSchemaAt?,
                 lookupArgumentAt?, option_some_bind,
                 stepJudgment] at executable
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
 
 /-- **Excluding collection patterns is necessary**: bag matching commutes
@@ -688,14 +693,14 @@ theorem bag_gate_necessary :
 
 /-! ## Unsupported premises stay rejected at both gates -/
 
-private def queryRule : RewriteRule :=
+def queryRule : RewriteRule :=
   { name := "query-step"
     typeContext := [("x", .base "GT")]
     premises := [.relationQuery "Rel" [.fvar "x"]]
     left := termUnit
     right := .fvar "x" }
 
-private def queryLanguage : LanguageDef :=
+def queryLanguage : LanguageDef :=
   { name := "certificate-gslt-general-adequacy-query"
     types := [genType]
     terms := [genUnit, genThunk, genPair]

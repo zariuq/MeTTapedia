@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
 
 /-!
 # When a firing's guards are asked: one law for every guarded step
@@ -43,6 +45,8 @@ Underneath is a statement about stores (`entails_of_splits`, `entails_iff_of_spl
 solution of the ask part satisfies, every solution of the whole store satisfies, and conversely where
 the ask part entails the tells. An ask part followed by tells is split into them (`splits_append`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

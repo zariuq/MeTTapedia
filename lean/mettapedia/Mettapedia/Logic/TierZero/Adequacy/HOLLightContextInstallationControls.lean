@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextInstallation
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextExecutionControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextInstallation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextExecutionControls
 
 /-! # Fresh catalog installation and unused public-cache data controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

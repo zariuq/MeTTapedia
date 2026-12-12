@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedCreditReadout
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.BlockSettlingStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedCreditReadout
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.WorkNormalizedTruncation
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.BlockSettlingStability
 
 /-!
 # Finite-budget solver substitution and warm-start credit
@@ -22,6 +24,8 @@ comparison computable coordinate by coordinate.  A negative fixture proves
 that identical stationary sets alone do not imply identical finite
 trajectories or credit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

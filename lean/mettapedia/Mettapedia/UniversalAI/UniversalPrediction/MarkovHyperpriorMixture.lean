@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovBetaPredictor
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
-import Mettapedia.UniversalAI.UniversalPrediction.CompetitorBounds
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovBetaPredictor
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
+public import Mettapedia.UniversalAI.UniversalPrediction.CompetitorBounds
 
 /-!
 # Hyperprior Mixtures for Markov(1) Beta Predictors (Binary)
@@ -17,6 +19,8 @@ mixture (and then universal prediction competes with that mixture once it is sho
 For now we keep the family simple: one parameter `a > 0` used as `Beta(a,a)` for **both** transition
 rows.  This is the binary special case of a per-row Dirichlet prior (Markov‑Dirichlet).
 -/
+
+@[expose] public section
 
 noncomputable section
 

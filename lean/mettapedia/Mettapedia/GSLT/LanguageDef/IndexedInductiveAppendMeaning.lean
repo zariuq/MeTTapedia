@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorMeaning
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorMeaning
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+
+@[expose] public section
 
 /-!
 # Forward execution of the existing dependent append core
@@ -272,3 +276,5 @@ theorem appendTerm_program {A : Type} (element : Tower.Tm 0) (payload : A → To
 #print axioms appendTerm_program
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.AppendMeaning
+
+end

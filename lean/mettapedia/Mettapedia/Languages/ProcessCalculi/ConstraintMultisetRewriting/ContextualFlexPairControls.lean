@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopePullbackControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopePullbackControls
 
 /-!
 # Flexible-pair solving with a genuine shared parameter
@@ -8,6 +10,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopePull
 an object binder and factors through that helper without capturing its local
 variable. Unrelated contextual declarations remain available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

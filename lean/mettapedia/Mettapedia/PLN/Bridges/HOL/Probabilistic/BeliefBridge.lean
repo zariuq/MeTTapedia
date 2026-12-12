@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
-import Mettapedia.Logic.HOL.LogicalInduction.Calibration
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
+module
+
+public import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
+public import Mettapedia.Logic.HOL.LogicalInduction.Calibration
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.EmpiricalSpecialCase
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
 
 /-!
 # Semantic-vs-Belief Bridge for Probabilistic HOL
@@ -21,6 +23,8 @@ This provides the clean interface needed by later benchmark/planner work:
 dynamic belief can be compared against semantic probability without becoming the
 canonical meaning of higher-order uncertainty.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 

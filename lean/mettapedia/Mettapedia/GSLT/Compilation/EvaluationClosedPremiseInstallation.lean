@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseWire
-import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseWire
+public import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+import all Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRounds
+import all Mettapedia.GSLT.Compilation.EvaluationConstructorEqualityWire
+import all Mettapedia.GSLT.Compilation.EvaluationRootProfile
 
 /-! # Connecting the closed table to the guarded CEK root
 
@@ -9,6 +14,9 @@ candidate wrappers occur in guest order followed by one guarded return.
 The private relation answers the very same raw-step question as the
 combined machine, including at recursively requested guest terms.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ClosedPremises.Installation
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Match
@@ -21,13 +29,32 @@ def combined (l : LanguageDef) (packet : Wire.Packet) := {l with rewrites := pac
 def raw (l : LanguageDef) (packet : Wire.Packet) := {l with rewrites := packet.table.rows.take l.rewrites.length}
 def alphabet (l : LanguageDef) := (Physical.headers l).map (fun h => (h.label,h.arity))
 
-private def captures (l : LanguageDef) :=
+open Mettapedia.GSLT.Compilation.ConstructorEquality.Wire (known)
+open private child_typed from Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRounds
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.RootExecution (rankedList_iff)
+
+theorem typed_ground {l sort t} (typed : ConstructorEquality.Object (ConstructorEquality.Wire.signature l) sort t) :
+    RootExecution.Ground (alphabet l) t := by
+  induction t using Pattern.inductionOn generalizing sort with
+  | happly h xs ih =>
+    cases typed with
+    | app decl kids =>
+      have ctor : Constructor l h xs.length := ⟨_,_,(List.mem_filter.mp (known decl)).1,kids.length.symm⟩
+      obtain ⟨hd,inside,head,arity⟩ := Physical.header_known.mp ctor
+      apply Bool.and_eq_true_iff.mpr
+      refine ⟨List.contains_iff_mem.mpr (List.mem_map.mpr ⟨hd,inside,Prod.ext head arity⟩),rankedList_iff xs |>.mpr ?_⟩
+      intro x m
+      obtain ⟨_,obj⟩ := child_typed kids m
+      exact ih x m obj
+  | hbvar | hfvar | hlambda | hmultiLambda | hsubst | hcollection => cases typed
+
+def captures (l : LanguageDef) :=
   ∀ r ∈ l.rewrites, readsByCapture r = true ∧ leftByCapture r = true
 
-private instance decCaptures (l : LanguageDef) : Decidable (captures l) :=
+instance decCaptures (l : LanguageDef) : Decidable (captures l) :=
   inferInstanceAs (Decidable (∀ r ∈ l.rewrites, readsByCapture r = true ∧ leftByCapture r = true))
 
-private def prefixTypes (l : LanguageDef) (packet : Wire.Packet) :=
+def prefixTypes (l : LanguageDef) (packet : Wire.Packet) :=
   ((raw l packet).rewrites.zip l.rewrites).all fun (w,r) =>
     decide (w.typeContext.Perm r.typeContext ∧ w.name ∉ l.rewrites.map RewriteRule.name)
 
@@ -54,7 +81,7 @@ theorem Prefix.witnesses {l packet} (s : Prefix l packet) (env : Engine.Relation
   · exact reference_step_same_core s.cores.symm (fun r h => (s.sourceReads r h).1)
       (fun r h => (s.rawReads r h).1) (fun r h => (s.sourceReads r h).2) (fun r h => (s.rawReads r h).2) env
 
-private def wrap (c : String) (t : Pattern) (k : String) := Pattern.apply c [t,.fvar k]
+def wrap (c : String) (t : Pattern) (k : String) := Pattern.apply c [t,.fvar k]
 
 open Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection (FirstOrder)
 open Mettapedia.OSLF.MeTTaIL.Substitution (freeVars)
@@ -67,7 +94,7 @@ def Hit (stage sort : String) (a w : Arm) (k : String) :=
   k ∉ freeVars a.rule.left ++ freeVars a.rule.right ++ inputs a.qs ++ outputs a.qs ++ a.rule.typeContext.map Prod.fst ∧
   w.rule.typeContext.Perm (a.rule.typeContext ++ [(k,TypeExpr.base (NativeTable.layout.kont sort))])
 
-private instance (stage sort : String) (a w : Arm) (k : String) : Decidable (Hit stage sort a w k) := by
+instance (stage sort : String) (a w : Arm) (k : String) : Decidable (Hit stage sort a w k) := by
   unfold Hit; infer_instance
 
 def hit (stage sort : String) (r row : RewriteRule) : Bool := Id.run do
@@ -141,6 +168,7 @@ def rootRows (p : EvaluationLocalWords.Program) (mode : String) (packet : Wire.P
 structure Installed (p : EvaluationLocalWords.Program) (mode : String) (packet : Wire.Packet) where
   service : Wire.Service p mode packet
   prefix_ : Prefix p.presentation packet
+  rawGood : EvaluationPremiseMachine.Admitted (raw p.presentation packet)
   roots : ∀ h ∈ service.links, rootRows p mode packet h = true
   unique : (packet.table.rows.map RewriteRule.name).Nodup
   privateNames : ∀ n ∈ packet.guards, n ∉ p.presentation.rewrites.map RewriteRule.name
@@ -149,22 +177,24 @@ def qualify (p : EvaluationLocalWords.Program) (mode theoryName : String) (packe
     Except String (Installed p mode packet) := do
   let service ← Wire.qualify p mode theoryName packet
   let pre ← prefix? p.presentation packet
-  if valid : (∀ h ∈ service.links, rootRows p mode packet h = true) ∧ (packet.table.rows.map RewriteRule.name).Nodup ∧
+  if allowed : ∀ r ∈ (raw p.presentation packet).rewrites, (EvaluationPremiseMachine.requests? r).isSome = true then
+   if valid : (∀ h ∈ service.links, rootRows p mode packet h = true) ∧ (packet.table.rows.map RewriteRule.name).Nodup ∧
       (∀ n ∈ packet.guards, n ∉ p.presentation.rewrites.map RewriteRule.name) then
-    return ⟨service,pre,valid.1,valid.2.1,valid.2.2⟩
-  else throw "guarded root differs in order, guest premises, frames, private guard, result or continuation"
+     return ⟨service,pre,allowed,valid.1,valid.2.1,valid.2.2⟩
+   else throw "guarded root differs in order, guest premises, frames, private guard, result or continuation"
+  else throw "a raw guest premise cannot be scanned"
 
 /-- The guard settles exactly when the full physical language has no raw
 witness on the requested term. The observer may cut off earlier. -/
 theorem Installed.miss_exact {p mode packet} (s : Installed p mode packet) (a : Nat → Pattern → Prop)
     (allowed : ∀ n t, a n t → ∃ h ∈ s.service.links, h.accepts t) (env : Engine.RelationEnv) {sort t}
     (typed : ConstructorEquality.Object (ConstructorEquality.Wire.signature p.presentation) sort t)
-    (ground : RootExecution.Ground (alphabet p.presentation) t) {n}
+    {n}
     (asked : Wire.execute s.service.physical a n (.ask t)) :
     Wire.execute s.service.physical a (n + 3 * LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration.sourceHeight t + 2) (.miss t) ↔
       ¬∃ v, Step env (combined p.presentation packet) t v := by
   rw [s.service.miss_exact a allowed n env t typed asked]
   apply not_congr; apply exists_congr; intro v
-  exact exists_congr (fun w => (s.prefix_.witnesses env (v := v) (w := w) ground).symm)
+  exact exists_congr (fun w => (s.prefix_.witnesses env (v := v) (w := w) (typed_ground typed)).symm)
 
 end Mettapedia.GSLT.Compilation.ClosedPremises.Installation

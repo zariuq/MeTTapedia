@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RegexRequestCompleteness
-import Mettapedia.OSLF.MeTTaIL.ContextualBindingExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRequestCompleteness
+public import Mettapedia.OSLF.MeTTaIL.ContextualBindingExtension
 
 /-!
 # Authored regex evaluation correspondence
@@ -8,6 +10,9 @@ The finite-depth observations of the declared `LanguageDef` rules are compared
 with independently structural regex requests. The interpreter is the actual
 ordered-premise contextual engine, with data-only scalar comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

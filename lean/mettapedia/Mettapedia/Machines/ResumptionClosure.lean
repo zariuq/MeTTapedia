@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A residual computation carries its ready values in bindings
@@ -14,6 +16,8 @@ failure. Paths name private ports in this finite model. Native fresh-ID
 allocation, graph transport, source fuel and constraint registration remain
 separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

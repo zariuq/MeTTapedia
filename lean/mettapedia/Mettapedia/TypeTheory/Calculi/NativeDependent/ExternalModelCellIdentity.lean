@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPrimitiveCellIdentity
-import Mettapedia.TypeTheory.ContextualProductCellUniqueness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPrimitiveCellIdentity
+public import Mettapedia.TypeTheory.ContextualProductCellUniqueness
 
 /-!
 # Constructor propagation from declaration-local cell admission
@@ -10,6 +12,9 @@ local primitive readings, dependent-pair comprehension propagates sums, and
 dependent function evaluation together with target eta propagates products.
 No identity premise for every generated type or context is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

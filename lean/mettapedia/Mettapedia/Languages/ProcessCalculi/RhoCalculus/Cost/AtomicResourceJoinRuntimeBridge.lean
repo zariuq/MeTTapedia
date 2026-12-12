@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
 
 /-!
 # Runtime correspondence for atomic located-resource joins
@@ -9,6 +11,9 @@ independently defined.  Their correspondence factors through the declarative
 `CostStep` relation, so executable enumeration is neither the definition nor
 the proof of the semantic join.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

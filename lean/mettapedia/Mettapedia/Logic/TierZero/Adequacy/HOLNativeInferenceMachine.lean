@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceControl
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceControl
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
 
 /-! The concrete address-only machine. Typed lexical abstraction and named
 primitive BETA use the same graph as every sequent and inference operand. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open HOLNativeTermGraph (Id Graph)
 

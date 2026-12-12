@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedSubstitutionInversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedSubstitutionInversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
 
 /-!
 # Constructor clauses compiled to existing indexed eliminators
@@ -19,6 +21,9 @@ by this template, with no change to the eliminator calling convention.
 Text parsing, nested pattern matrices and declaration admission are separate
 stages. Successful whole-term elaboration uses the independent typed checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

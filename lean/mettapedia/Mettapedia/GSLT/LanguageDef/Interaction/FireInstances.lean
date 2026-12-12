@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Fire
-import Mettapedia.GSLT.LanguageDef.Interaction.StrengthInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Fire
+public import Mettapedia.GSLT.LanguageDef.Interaction.StrengthInstances
 
 /-!
 # Available events in CCS and in the ambient calculus
@@ -19,6 +21,9 @@ The ambient calculus has two congruence rules, one for the content of an
 ambient and one for a component of a parallel composition.  Its reductions
 are exactly its base rewrites beneath boundaries and parallel compositions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineRecovery
 
 /-!
 # Typed binder-local step results
@@ -9,6 +11,9 @@ typed assignment invariant. The oracle must supply typed outputs at the
 declared result sort. Event ordinals remain part of the selected result;
 this theorem neither collapses nor invents them.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationConservativity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaQueryControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.SetExtensionality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationConservativity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaQueryControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.SetExtensionality
 
 /-!
 # Publication does not erase guard or equality boundaries
@@ -10,6 +12,9 @@ the complete present region; adding a matching occurrence changes admission.
 Extensional evidence is retained as evidence and does not become a new
 definitional equation of the intensional frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

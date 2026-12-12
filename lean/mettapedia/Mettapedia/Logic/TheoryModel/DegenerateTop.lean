@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TheoryModel.Consistency
-import Mettapedia.Logic.TheoryModel.Weakness
-import Mettapedia.Logic.TheoryModel.IdentityCarve
+module
+
+public import Mettapedia.Logic.TheoryModel.Consistency
+public import Mettapedia.Logic.TheoryModel.Weakness
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
 
 /-!
 # The inconsistent top and degenerate structures
@@ -60,6 +62,8 @@ every host structure is the image of a guest structure
 (`models_subset_translation_of_surjective`).  Without that coverage the host can
 separate guest theories of equal weakness (`TranslationControl.host_separates`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

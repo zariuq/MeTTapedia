@@ -1,2 +1,4 @@
-import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1.DisplayIndexedFamilies
-import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1.DisplayIndexedFamiliesRegression
+module
+
+public import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1.DisplayIndexedFamilies
+public import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1.DisplayIndexedFamiliesRegression

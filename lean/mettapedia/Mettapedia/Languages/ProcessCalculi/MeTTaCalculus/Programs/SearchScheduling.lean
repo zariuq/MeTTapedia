@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Determinacy
-import Mettapedia.GSLT.Coordination.ReplicaMerge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Determinacy
+public import Mettapedia.GSLT.Coordination.ReplicaMerge
 
 /-!
 # Search and scheduling: two different nondeterminisms
@@ -51,6 +53,9 @@ Each condition is needed (`Controls`):
 * The interaction kernel's `choose` is a scheduling choice: one alternative commits and withdraws
   the others (`Equivalence.Agents.Controls.choose_not_par`), whereas `superpose` is a search.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

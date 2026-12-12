@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationEvolution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationEvolution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
 
 /-!
 # Carrying actual computation states into an extended rule theory
@@ -9,6 +11,9 @@ the complete knowledge store. Solvability is derived by transporting its
 actual solution. The present occurrences and raw labels stay the same.
 Qualification of the new theory is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

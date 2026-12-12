@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BoundCalls
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BoundCalls
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
 
 /-! Captured-call controls over pinned authored function equations. The
 quotation reader remains a named boundary; no byte-parser adequacy is claimed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

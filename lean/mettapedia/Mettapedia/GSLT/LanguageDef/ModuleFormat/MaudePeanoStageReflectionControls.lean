@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageReflection
-import Mettapedia.Languages.Maude.PeanoArithmetic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageReflection
+public import Mettapedia.Languages.Maude.PeanoArithmetic
 
 /-! Whole-stage coverage and separating negatives for nested symbolic
 terms and arbitrary numeral multiplication. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

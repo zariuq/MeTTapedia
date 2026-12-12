@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
-import Mettapedia.Logic.HOL.TermInterpretationLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
+public import Mettapedia.Logic.HOL.TermInterpretationLaws
 
 /-!
 # Coherent arithmetic source readings under closed-term interpretation
@@ -8,6 +10,8 @@ Variable images are the primitive context contract. Zero, successor and
 addition are supplied by actual closed target terms; the complete expression
 comparison is derived structurally, under arbitrary caller substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

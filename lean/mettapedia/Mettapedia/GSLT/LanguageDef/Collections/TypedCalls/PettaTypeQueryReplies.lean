@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-!
 # Most-general reply schemes earned by ordered type derivations
@@ -9,6 +11,9 @@ unifier. Its ground instances are exactly the closed types realized by that
 derivation. The ordered family does not drop a satisfiable derivation.
 Fresh source allocation and caller-record delivery are subsequent boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

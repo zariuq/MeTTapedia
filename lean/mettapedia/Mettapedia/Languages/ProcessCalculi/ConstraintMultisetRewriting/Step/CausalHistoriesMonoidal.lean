@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistories
 
 /-!
 # The race identity for any number of components
@@ -11,6 +13,8 @@ three runs being enumerated as the shuffles of the first run with each shuffle o
 likelihood of causal histories is compositional for any finite number of non-interfering
 components: normalization is local to each component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.CHR.MachineCursor
+module
+
+public import Mettapedia.Languages.CHR.MachineCursor
 
 /-! Scans across occurrences of other keys. Between two occurrences of the
 active constraint's key, the operational scan skips every occurrence; past
 the last one it skips to the end. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerTypeFreshening
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
 
 /-!
 # Free operational model of the fixed scoped rule presentation
@@ -10,6 +12,9 @@ branch per listed recursive child. The relative hom equivalence is the
 universal property of this exact polynomial. It is not yet the combined
 binding-equation/function/event classifier of Finding Mind Chapter 7.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

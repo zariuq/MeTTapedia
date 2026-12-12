@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeet
 
 /-!
 # The tree's driver with the true meet: progress by shape on meet groups
@@ -26,6 +28,9 @@ compatible views. It contains the fragment of fitting groups (`inMeetFragment_of
 
 Nothing in the rule choice reads a level valuation: the comparisons are `S.R.cumulative` only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

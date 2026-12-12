@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionReflection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterTextLaws
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePatternPolicy
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterAdmissionReflection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterTextLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePatternPolicy
+
+@[expose] public section
 
 /-! Every identifier subtree produced by the independent program printer
 has an allowed spelling. The invariant composes through ordinary source
@@ -112,3 +116,5 @@ theorem identifier_holds (name : String) (pattern : Pattern)
         scalar_holds _ _ _ headRead, identifier_tail_holds _ _ tailRead, trivial⟩
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter.Policy
+
+end

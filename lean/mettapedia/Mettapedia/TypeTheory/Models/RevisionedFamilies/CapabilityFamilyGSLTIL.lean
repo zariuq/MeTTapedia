@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
-import Mettapedia.Logic.Bridges.WMNativeCapabilityComputation
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityComputation
 
 /-!
 # Supported WM answer receipts as observable dependent families
@@ -17,6 +19,9 @@ This comparison retains the checked answer and the support obligation. It
 does not turn the partial relation into a total compiler, or retain an
 operational derivation that the extensional receipt never stored.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

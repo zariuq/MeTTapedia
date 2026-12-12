@@ -1,9 +1,11 @@
-import Mettapedia.Logic.BDD.TseitinCounting
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.SeparatorFactorization
-import Mettapedia.ProbabilityTheory.FiniteWeightedExtension
-import Mathlib.Probability.ProbabilityMassFunction.Monad
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.Logic.BDD.TseitinCounting
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.SeparatorFactorization
+public import Mettapedia.ProbabilityTheory.FiniteWeightedExtension
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Boolean Bayesian networks as independent chance bits and selection constraints
@@ -18,6 +20,8 @@ counting weight, separately from the Tseitin compiler's own auxiliary correction
 The encoding uses one chance bit per CPT row, not one bit per complete network
 world. No bound on the resulting BDD size is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -193,7 +197,7 @@ theorem weighted_extension_eq_selection (input : Fin n → Bool) (bits : Chance 
       chanceWeight graph acyclic cpt bits * if Selects graph acyclic input bits then 1 else 0 := by
   classical
   by_cases selected : Selects graph acyclic input bits
-  · simp only [selected, if_true, mul_one, sourceWeight, completionKernel, chanceWeight,
+  · simp only [selected, ite_true, mul_one, sourceWeight, completionKernel, chanceWeight,
       Fintype.prod_sigma, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl (fun v _ => selected_row_product graph acyclic cpt input bits selected v)
   · have failed : ∃ v, bits ⟨v, parentRow graph acyclic input v⟩ ≠ input v := by
@@ -241,12 +245,12 @@ theorem deterministic_joint (bits : Chance graph → Bool) (input : Fin n → Bo
   classical
   unfold jointWeight nodeProb deterministicCPT parentAssignOfConfig
   by_cases selected : Selects graph acyclic input bits
-  · rw [if_pos selected]
+  · rw [ite_eq_left selected]
     apply Finset.prod_eq_one
     intro v _
     change (PMF.pure (bits ⟨v, parentRow graph acyclic input v⟩)) (input v) = 1
     simp [selected v]
-  · rw [if_neg selected]
+  · rw [ite_eq_right selected]
     obtain ⟨v, failed⟩ : ∃ v, bits ⟨v, parentRow graph acyclic input v⟩ ≠ input v := by
       simpa only [Selects, not_forall] using selected
     apply Finset.prod_eq_zero (Finset.mem_univ v)
@@ -479,7 +483,7 @@ theorem bnCount_factorGraph (formula : Formula (Fin n)) :
 
 theorem bnCount_normalized : bnCount graph acyclic cpt (.imp .falsum .falsum) = 1 := by
   rw [bnCount_correct]
-  simp only [eval, Bool.not_false, Bool.true_or, if_true]
+  simp only [eval, Bool.not_false, Bool.true_or, ite_true]
   let : ∀ v, Fintype ((network graph acyclic).stateSpace v) := fun _ => inferInstanceAs (Fintype Bool)
   let : ∀ v, Nonempty ((network graph acyclic).stateSpace v) := fun _ => inferInstanceAs (Nonempty Bool)
   exact jointWeight_sum_eq_one cpt
@@ -514,7 +518,7 @@ theorem star_nodeProb (children : Nat) (input : Fin (children + 1) → Bool) (v 
   by_cases root : v = 0
   · subst v
     rfl
-  · rw [dif_neg root, if_neg root]
+  · rw [dite_eq_right root, ite_eq_right root]
     by_cases same : input v = input 0 <;> simp [PMF.pure_apply, same]
 
 theorem star_joint (children : Nat) (input : Fin (children + 1) → Bool) :
@@ -522,21 +526,21 @@ theorem star_joint (children : Nat) (input : Fin (children + 1) → Bool) :
   classical
   unfold jointWeight
   by_cases same : ∀ v, input v = input 0
-  · rw [if_pos same, ← Finset.mul_prod_erase (Finset.univ : Finset (Fin (children + 1)))
+  · rw [ite_eq_left same, ← Finset.mul_prod_erase (Finset.univ : Finset (Fin (children + 1)))
       ((starCPT children).nodeProb input) (Finset.mem_univ 0)]
     rw [star_nodeProb]
     have rest : ∏ v ∈ (Finset.univ : Finset (Fin (children + 1))).erase 0,
         (starCPT children).nodeProb input v = 1 := by
       apply Finset.prod_eq_one
       intro v member
-      rw [star_nodeProb, if_neg (Finset.mem_erase.mp member).1, if_pos (same v)]
+      rw [star_nodeProb, ite_eq_right (Finset.mem_erase.mp member).1, ite_eq_left (same v)]
     rw [rest, mul_one]
     simp
-  · rw [if_neg same]
+  · rw [ite_eq_right same]
     obtain ⟨v, different⟩ := not_forall.mp same
     have nonroot : v ≠ 0 := by intro equal; exact different (congrArg input equal)
     apply Finset.prod_eq_zero (Finset.mem_univ v)
-    rw [star_nodeProb, if_neg nonroot, if_neg different]
+    rw [star_nodeProb, ite_eq_right nonroot, ite_eq_right different]
 
 theorem parentless_has_one_chance_bit : chanceCount (starGraph 0) = 1 := by decide
 theorem copy_has_three_chance_bits : chanceCount (starGraph 1) = 3 := by decide
@@ -557,7 +561,7 @@ theorem star_root_count (children : Nat) :
           apply allTrue
           funext v
           exact (allEqual v).trans rootTrue
-        rw [star_joint, if_neg inconsistent]
+        rw [star_joint, ite_eq_right inconsistent]
         simp [allTrue]
       · simp [eval, rootTrue, allTrue]
   simp_rw [term]

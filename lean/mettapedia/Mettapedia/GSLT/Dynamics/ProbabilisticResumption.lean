@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Algebra.BigOperators.Ring.List
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Algebra.BigOperators.Ring.List
 
 /-!
 # Probability readout of retained weighted execution
@@ -15,6 +17,9 @@ frontier recursion. Their correspondence includes both returned answers and
 pending states. In particular, a finite cut is not conditioning on the answers
 that have already returned, and resuming retains all incoming probability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

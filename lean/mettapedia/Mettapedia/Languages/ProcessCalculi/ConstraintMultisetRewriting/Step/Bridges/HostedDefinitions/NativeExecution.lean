@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NativePublic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NativePublic
 
 /-!
 # Compiled native reductions reach the actual public frontier
@@ -9,6 +11,9 @@ the real public query, and the existing native frontier. Its observation is
 literal value membership in the frontier's bag of reading sets. It does not
 identify the number of reduction strategies with answer multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,6 +25,7 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation TypedEquality
 open SourceLanguage SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.TerminalAnswers
 
 variable {dev : Definitions.Development} (built : Compiled dev)
   (D : Discipline MSig [] ()) (N : Hosting.Nodes MSig [] ()) (supply : Nat → MClosed)

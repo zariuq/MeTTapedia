@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerListResultEvidence
+module
 
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerListResultEvidence
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerListResultEvidence
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerListResultAdapter
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorReplayTemplates
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralReplayRows
 /-!
 # Checked registered List method adaptation with a dependent motive
 
@@ -8,6 +15,9 @@ projection and the result family. The generic constructor-code theorem then
 derives the adapter from the source method and its original child List.
 The carrier, motive, constructor, source method and children are open variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerListResultAdapter.Registered

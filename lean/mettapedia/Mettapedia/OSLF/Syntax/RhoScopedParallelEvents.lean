@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelPathReadout
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelPathReadout
 
 /-!
 # Authored scoped rho events as complete root-and-surrounding factorizations
@@ -9,6 +11,9 @@ of rule variables. The independently defined permitted-path event relation
 is compared in both directions with adjoining an original process class.
 The comparison uses the actual rho source equations at every ambient scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

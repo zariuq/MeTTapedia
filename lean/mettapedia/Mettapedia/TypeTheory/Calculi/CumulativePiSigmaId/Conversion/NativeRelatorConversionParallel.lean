@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionCompletion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionCompletion
 
 /-!
 # Parallel development with retained native metadata coherence
@@ -8,6 +10,9 @@ authored conversion evidence for duplicated metadata. Its contractions are
 sound for authored conversion; they are not claimed to be single runtime
 steps. All five native branches retain their actual, distinct reducts.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

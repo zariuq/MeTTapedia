@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.DeclaredInstantiation
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+module
+
+public import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.DeclaredInstantiation
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
 
 /-!
 # Controls: the reference step reads binding declarations
@@ -24,6 +26,9 @@ right.
   exchanges the two local binders and keeps the ambient variable; every ambient context that contains the support gives
   that reduct, and a smaller one gives none.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

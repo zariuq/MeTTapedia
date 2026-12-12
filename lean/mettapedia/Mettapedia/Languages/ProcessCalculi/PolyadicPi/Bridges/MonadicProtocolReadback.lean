@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCompletionReflection
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.GSLT.Core.OperationalReadbackAccounts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCompletionReflection
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.GSLT.Core.OperationalReadbackAccounts
 
 /-!
 # Reading actual private completions into the shared operational interface
@@ -18,6 +20,9 @@ state of the four-instruction protocol, nor arbitrary structural target
 representatives, nor to lift all alternative source choices after a private
 session has already been selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

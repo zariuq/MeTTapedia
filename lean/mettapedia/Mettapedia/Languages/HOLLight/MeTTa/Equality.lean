@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Initialization
-import Mettapedia.Languages.HOLLight.MeTTa.TermReflection
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Initialization
+public import Mettapedia.Languages.HOLLight.MeTTa.TermReflection
 
 /-!
 # Authored HOL equality construction
@@ -9,6 +11,9 @@ the registered equality application. The result is the existing shared STT
 term, not a new equality encoding or an identification with dependent Id.
 These execution laws do not assert whole-checker soundness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.ProbabilityTheory.WeightedInference
-import Mettapedia.Logic.RandomClosure.DistributionalEvidence
-import Mettapedia.Logic.WorldModel.DistributionalSpaceExecution
-import Mettapedia.GSLT.Dynamics.WeightedLinearInterpretation
-import Mettapedia.GSLT.Dynamics.ProbabilisticResumption
+module
+
+public import Mettapedia.ProbabilityTheory.WeightedInference
+public import Mettapedia.Logic.RandomClosure.DistributionalEvidence
+public import Mettapedia.Logic.WorldModel.DistributionalSpaceExecution
+public import Mettapedia.GSLT.Dynamics.WeightedLinearInterpretation
+public import Mettapedia.GSLT.Dynamics.ProbabilisticResumption
 
 /-!
 # Compositional finite inference handlers
@@ -12,6 +14,9 @@ text parser or a proof about a native random-number generator. Constructors
 retain the target and discharge support obligations. Compilation constructs
 the sampling law independently of the proper-weighting proof.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.GSLT.Dynamics.WeightedInferenceHandlers

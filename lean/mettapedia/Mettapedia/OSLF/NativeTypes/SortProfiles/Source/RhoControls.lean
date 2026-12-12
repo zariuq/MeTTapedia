@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Formation
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityConsumer
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Formation
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityConsumer
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

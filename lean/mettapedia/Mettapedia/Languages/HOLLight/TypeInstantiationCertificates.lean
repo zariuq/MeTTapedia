@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
+module
+
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
 
 /-!
 # Complete type-instantiation certificates for registered HOL occurrences
@@ -15,6 +17,9 @@ annotation, sequent, theorem and inference-parameter formation. These are
 formation results, rather than completeness of proof search or native
 implementation refinement. The matching algorithm remains in `ExportReplay`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.TypeInstantiationCertificates

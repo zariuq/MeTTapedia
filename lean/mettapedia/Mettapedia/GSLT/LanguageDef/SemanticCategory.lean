@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.InteractiveCategory
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.InteractiveCategory
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Semantic iGSLTs derived from interactive language presentations
@@ -23,6 +25,9 @@ carrier is derived from the structural declaration map.
 The term map itself remains `mapPattern`; no arbitrary callback or second
 syntax is admitted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

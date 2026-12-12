@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchPublicStages
-import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchPublicStages
+public import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
 
 /-! # Universal publication through the actual compiled evaluator
 
@@ -8,6 +10,9 @@ exactly when the original dispatch judgment requires it. This conclusion
 uses the fixed program and a valid initial store. No finite exploration
 region or repeated-configuration cutoff enters the theorem.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPublicStages.Prepared
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
 
 /-! # Constructor declaration guard and inference evidence audit -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard.relevant_declares
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard.no_expression_annotations

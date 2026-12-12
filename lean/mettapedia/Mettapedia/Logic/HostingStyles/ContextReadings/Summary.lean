@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.ProofSystemsAsData
-import Mettapedia.Logic.HostingStyles.ContextReadings.SeparateSort
-import Mettapedia.Logic.HostingStyles.ContextReadings.RawPatterns
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.ProofSystemsAsData
+public import Mettapedia.Logic.HostingStyles.ContextReadings.SeparateSort
+public import Mettapedia.Logic.HostingStyles.ContextReadings.RawPatterns
 
 /-!
 # The linear, the cartesian and the region reading of the candidate: one table
@@ -48,6 +50,9 @@ What decides each cell:
   reduce (`SeparateSort`): that excludes the evaluator from every reading of
   the candidate with a run constructor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

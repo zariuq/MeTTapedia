@@ -1,6 +1,8 @@
-import Mathlib.Logic.Equiv.Basic
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mettapedia.Logic.WorldModel.Indexed.Doctrine
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mettapedia.Logic.WorldModel.Indexed.Doctrine
 
 /-!
 # What survives a lossy map
@@ -25,6 +27,8 @@ One law, stated once over Mathlib's `Function.FactorsThrough`:
 No section of the observation is assumed: the boundary is injectivity, not
 exactness of a split readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

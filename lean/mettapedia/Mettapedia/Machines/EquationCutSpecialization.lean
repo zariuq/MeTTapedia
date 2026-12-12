@@ -1,4 +1,6 @@
-import Mettapedia.Machines.EquationCut
+module
+
+public import Mettapedia.Machines.EquationCut
 
 /-!
 # Mode-checked specialization of ordered call/cut programs
@@ -19,6 +21,8 @@ faults and performed-world effects belong to the cursor protocol, rather than
 being silently identified with failure here. No executable typing engine or
 new intermediate control language is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

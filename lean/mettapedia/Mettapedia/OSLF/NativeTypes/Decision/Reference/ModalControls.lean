@@ -1,7 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Modal.InstanceDecision
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.RelyControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.InstanceDecision
+public meta import Mettapedia.OSLF.NativeTypes.Modal.InstanceDecision
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.RelyControls
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalChecking
+public meta import Mettapedia.OSLF.NativeTypes.Generation.ModalChecking
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

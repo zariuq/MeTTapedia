@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveNativePredicates
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveInterpretation
-import Mettapedia.GSLT.Core.RelativeClosedWeakBaseControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveNativePredicates
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveInterpretation
+public import Mettapedia.GSLT.Core.RelativeClosedWeakBaseControls
 
 /-!
 # Complete conjunctive values and proper satisfying scopes
@@ -11,6 +13,9 @@ predicate identity is properly smaller than truth; its satisfying equalizer
 admits precisely guarded maps. A first-projection operation has the same
 formation and idempotence but cannot realize commutativity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

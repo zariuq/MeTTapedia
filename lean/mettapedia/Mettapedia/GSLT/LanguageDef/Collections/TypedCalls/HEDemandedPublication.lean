@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStickyPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStickyPublication
 
 /-!
 # Publication modes used by the demanded constructor derivation
@@ -8,6 +10,9 @@ an unchanged success; its enclosing calls publish an already held success.
 Those local facts earn agreement without equating the policies on changed
 active expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

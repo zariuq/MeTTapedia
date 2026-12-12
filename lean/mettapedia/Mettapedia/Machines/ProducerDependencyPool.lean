@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Recycled producer-dependency edge slots
@@ -14,6 +17,8 @@ The caller must remove an actual live edge. Native adjacency, retirement and
 failure controls are separate obligations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ProducerDependencyPool
@@ -24,7 +29,8 @@ structure Pool where
   free : Nat
   capacity : Nat
   highWater : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ProducerDependencyPool.Pool
 
 def initial : Pool := ⟨0, 0, 0, 0, 0⟩
 
@@ -63,25 +69,25 @@ theorem allocation_preserves_account (allocated : Bool) (pool : Pool)
     (valid : Valid pool) : Valid (allocate allocated pool).1 := by
   unfold Valid at valid ⊢
   by_cases spare : 0 < pool.free
-  · simp only [allocate, if_pos spare]
+  · simp only [allocate, ite_eq_left spare]
     omega
   · by_cases room : pool.initialized < pool.capacity
-    · simp only [allocate, if_neg spare, if_pos room]
+    · simp only [allocate, ite_eq_right spare, ite_eq_left room]
       omega
     · cases allocated with
       | false => simpa [allocate, spare, room] using valid
       | true =>
           by_cases empty : pool.capacity = 0
-          · simp only [allocate, if_neg spare, if_neg room, if_true, if_pos empty]
+          · simp only [allocate, ite_eq_right spare, ite_eq_right room, ite_true, ite_eq_left empty]
             omega
-          · simp only [allocate, if_neg spare, if_neg room, if_true, if_neg empty]
+          · simp only [allocate, ite_eq_right spare, ite_eq_right room, ite_true, ite_eq_right empty]
             omega
 
 theorem release_preserves_account (pool : Pool) (valid : Valid pool) :
     Valid (release pool) := by
   unfold Valid at valid ⊢
   by_cases occupied : 0 < pool.live
-  · simp only [release, if_pos occupied]
+  · simp only [release, ite_eq_left occupied]
     omega
   · simpa [release, occupied] using valid
 
@@ -99,9 +105,9 @@ theorem failed_growth_preserves_pool (pool : Pool) (full : pool.free = 0)
 /-- A reused edge returns to precisely the same pool after removal. -/
 theorem reuse_release_exact (pool : Pool) (available : 0 < pool.free) :
     release (allocate false pool).1 = pool := by
-  simp only [allocate, if_pos available, release]
+  simp only [allocate, ite_eq_left available, release]
   have occupied : 0 < pool.live + 1 := by omega
-  simp only [if_pos occupied]
+  simp only [ite_eq_left occupied]
   congr 1
   omega
 
@@ -123,10 +129,10 @@ theorem step_highWater (event : Event) (pool : Pool) (valid : Valid pool) :
   cases event with
   | insert allocated =>
       by_cases spare : 0 < pool.free
-      · simp only [step, allocate, if_pos spare]
+      · simp only [step, allocate, ite_eq_left spare]
         omega
       · by_cases room : pool.initialized < pool.capacity
-        · simp only [step, allocate, if_neg spare, if_pos room]
+        · simp only [step, allocate, ite_eq_right spare, ite_eq_left room]
         · cases allocated with
           | false =>
               have water : pool.live ≤ pool.highWater := by omega

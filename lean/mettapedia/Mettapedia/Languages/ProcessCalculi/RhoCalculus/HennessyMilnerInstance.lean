@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 
 /-!
 # Hennessy–Milner adequacy for rho
@@ -19,6 +21,9 @@ hypothesis of the adequacy theorems, never assumed silently.  The soundness
 direction and the descent of the equations into bisimilarity need no such
 hypothesis and are unconditional.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerInstance
 

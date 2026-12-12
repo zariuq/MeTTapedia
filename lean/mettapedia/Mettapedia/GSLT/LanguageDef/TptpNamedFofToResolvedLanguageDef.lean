@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedRules
-import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedRules
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+
+@[expose] public section
 
 /-! Validate the authored rules for named-to-resolved FOF. -/
 
@@ -85,3 +89,5 @@ end Canary
 #print axioms Canary.free_lookup_has_no_root_rule
 
 end Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedLanguageDef
+
+end

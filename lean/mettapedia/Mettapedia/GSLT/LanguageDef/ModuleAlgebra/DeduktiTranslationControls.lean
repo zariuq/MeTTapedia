@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.DeduktiModuleInterpretations
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.GSLT.Dedukti.LeanMinusConversion
-import Mettapedia.GSLT.Dedukti.LanguageDefExamples
-import Mettapedia.OSLF.Framework.GrammarDerives
-import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.DeduktiModuleInterpretations
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.Dedukti.LeanMinusConversion
+public import Mettapedia.GSLT.Dedukti.LanguageDefExamples
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
 
 /-!
 # Modular translation controls on actual lambda-Pi terms
@@ -19,6 +21,9 @@ The upstream and sentence-style quotations below author the same operational
 interface. Their interpretation is checked after quotation; no byte parser,
 native certificate checker, or general inverse to the Lean encoding is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairControls
+-- Kernel evaluation of the equalizer context sorts its rows with List.mergeSort.
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Sequential contextual solving retains the residual equation
@@ -8,6 +12,8 @@ constrain the original hole to a constant. The second solver sees the helper
 equation produced by the first answer; the composed answer is principal for
 both original equations. The first answer alone does not solve the extra one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,8 +32,12 @@ def constant {Γ : Ctx base} : Term (signature base target) Γ () := .op (.inl .
 def extra : EquationStore (Term (signature base old) [(), ()] ()) :=
   [(generator old root, .op (.inl .constant) .nil)]
 
-def emptyMap : Ren base (target root).1 [(), ()] := by
-  with_unfolding_all exact fun _ position => nomatch position
+def emptyMap : Ren base (target root).1 [(), ()] :=
+  fun _ position =>
+    False.elim (by
+      have empty : (target root).1 = [] := ContextualSelfPair.Controls.swapped_parameters_have_no_fixed_position
+      rw [empty] at position
+      cases position)
 
 def inverseEmpty : Strengthener (S := signature base target) emptyMap where
   un := fun _ _ => none

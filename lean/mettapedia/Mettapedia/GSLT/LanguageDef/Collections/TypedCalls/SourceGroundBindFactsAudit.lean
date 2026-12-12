@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts
 
 /-! # Source bind-any metadata: complete theorem audit -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts.terms_resolve_right
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts.pattern_resolve_right

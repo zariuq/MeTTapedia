@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Validity
 
 /-!
 # Reducible types in weak-head normal form
@@ -11,6 +13,8 @@ The parts of a dependent function or pair type are packaged once: parts that
 are reducible in every world, with the packs `packOf`, give the canonical
 pack family of the type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

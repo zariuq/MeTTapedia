@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
 
 /-!
 # Native dispatch in a retained stateful HE caller
@@ -11,6 +13,9 @@ are retained. Completed host outcomes are not arguments to be evaluated again.
 The source equivalence includes both finished and resumable native plans.
 It is independent of a particular native implementation or prepared worker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

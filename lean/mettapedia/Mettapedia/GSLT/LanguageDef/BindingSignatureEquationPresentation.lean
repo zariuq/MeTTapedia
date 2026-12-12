@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
-import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
+public import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
 
 /-!
 # Authored first-order equations as contextual binding axioms
@@ -16,6 +18,9 @@ Its satisfaction theorem permits arbitrary quotient-valued environments,
 including beneath binders. This compiler does not compile collection algebra
 metadata or equations with binding metavariables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

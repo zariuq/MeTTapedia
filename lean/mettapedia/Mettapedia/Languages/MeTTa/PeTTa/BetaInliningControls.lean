@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BetaInlining
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BetaInlining
 
 /-!
 # Controls for beta inlining
@@ -27,6 +29,8 @@ stored row and does not define the function, and an equation whose argument list
 reads as a `cons` pattern is not selected by a call with fewer arguments.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.BetaInliningControls
@@ -43,9 +47,9 @@ def answersOf : Outcome → Option (List Atom)
   | .complete _ answers [] [] => some answers
   | _ => none
 
-private def int (value : Int) : Atom := .grounded (.int value)
-private def sym (name : String) : Atom := .symbol name
-private def call (head : String) (arguments : List Atom) : Atom :=
+def int (value : Int) : Atom := .grounded (.int value)
+def sym (name : String) : Atom := .symbol name
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 
 /-! ## The premises hold -/

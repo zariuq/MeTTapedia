@@ -3,7 +3,12 @@ Compatibility shim.
 Canonical location: `Mettapedia/DocText/OSLFReadmeCompositional.lean`.
 -/
 
-import Mettapedia.DocText.OSLFReadmeCompositional
+module
+
+public import Mettapedia.DocText.OSLFReadmeCompositional
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.OSLFReadmeCompositional
 

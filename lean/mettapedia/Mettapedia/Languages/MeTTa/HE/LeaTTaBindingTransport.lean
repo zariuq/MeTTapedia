@@ -1,6 +1,26 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
-import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
-import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+public meta import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+public import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+public meta import Mettapedia.Languages.MeTTa.HE.DeclMergeSpec
+public import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+public meta import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+import all Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
+import all Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
+import all Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+
+import all MettaHyperonFull.Core.Substitution
+
+@[expose] public section
+
+private theorem occurs_sym_local (v : String) (s : String) :
+    Metta.Subst.occurs v (Metta.Atom.sym s) = false := by simp [Metta.Subst.occurs]
+private theorem occurs_gnd_local (v : String) (g : Metta.Ground) :
+    Metta.Subst.occurs v (Metta.Atom.gnd g) = false := by simp [Metta.Subst.occurs]
+attribute [local simp] occurs_sym_local occurs_gnd_local
+
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
@@ -11565,15 +11585,15 @@ theorem LeaBindingTransport.addVarEquality_valueless_of_heClass
     exact leaClassValues_eq_nil_of_transport hcand hclassPattern
   exact htransport.addVarEquality_valueless hne hnot hlea
 
-private def seededOverwriteLeaBase : Metta.Bindings :=
+def seededOverwriteLeaBase : Metta.Bindings :=
   [Metta.BindingRel.val "p" (.expr [.sym "f", .var "a"]),
     Metta.BindingRel.val "a" (.sym "old")]
 
-private def seededOverwriteHEBase : Bindings :=
+def seededOverwriteHEBase : Bindings :=
   ⟨[("p", .expression [.symbol "f", .var "a"]),
     ("a", .symbol "old")], []⟩
 
-private def seededOverwriteHERight : Bindings :=
+def seededOverwriteHERight : Bindings :=
   ⟨[("p", .expression [.symbol "f", .symbol "new"])], []⟩
 
 /-- NEGATIVE REPAIR ORACLE: repaired LeaTTa and faithful HE both reject the
@@ -11629,18 +11649,18 @@ theorem nonlinear_whole_reconciliation_succeeds :
       Metta.Subst.occurs, Metta.Subst.apply, Metta.Subst.lookup,
       Metta.Subst.extend, Metta.Subst.erase, Metta.Atom.size]
 
-private def nonlinearValuePattern : Atom :=
+def nonlinearValuePattern : Atom :=
   .expression [.symbol "g", .var "p", .var "p"]
 
-private def nonlinearValueQuery : Atom :=
+def nonlinearValueQuery : Atom :=
   .expression
     [.symbol "g", .expression [.symbol "f", .var "a"],
       .expression [.symbol "f", .var "b"]]
 
-private def nonlinearValueHEBindings : Bindings :=
+def nonlinearValueHEBindings : Bindings :=
   ⟨[("p", .expression [.symbol "f", .var "a"])], [("a", "b")]⟩
 
-private def nonlinearValueLeaBindings : Metta.Bindings :=
+def nonlinearValueLeaBindings : Metta.Bindings :=
   [Metta.BindingRel.eq "a" "b",
     Metta.BindingRel.val "p" (.expr [.sym "f", .var "a"])]
 
@@ -11890,16 +11910,16 @@ theorem nonlinearValue_instantiation_alpha :
   unfold Metta.AlphaEq Metta.canonicalizeVars
   simp [Metta.Atom.vars, Metta.distinctVarsAux, Metta.renameVars]
 
-private def connectedPattern : Atom :=
+def connectedPattern : Atom :=
   .expression [.symbol "g", .var "p", .var "p"]
 
-private def connectedQuery : Atom :=
+def connectedQuery : Atom :=
   .expression [.symbol "g", .var "q1", .var "q2"]
 
-private def connectedHEBindings : Bindings :=
+def connectedHEBindings : Bindings :=
   ⟨[], [("q1", "p"), ("q2", "p")]⟩
 
-private def connectedLeaBindings : Metta.Bindings :=
+def connectedLeaBindings : Metta.Bindings :=
   [Metta.BindingRel.eq "p" "q2", Metta.BindingRel.eq "p" "q1"]
 
 /-- The minimal binding-level connected-class regression is a witness of the
@@ -12404,26 +12424,26 @@ example :
   have hlea := (h.equalities "x" "x").mpr (by simp)
   simp at hlea
 
-private def aliasTraceProbePattern : Atom :=
+def aliasTraceProbePattern : Atom :=
   .expression [.symbol "g", .symbol "k", .var "rp", .var "rp"]
 
-private def aliasTraceProbeQuery : Atom :=
+def aliasTraceProbeQuery : Atom :=
   .expression [.symbol "g", .var "qb",
     .expression [.symbol "f", .var "qa"],
     .expression [.symbol "f", .var "qb"]]
 
-private def aliasTraceProbeHEBindings : Bindings :=
+def aliasTraceProbeHEBindings : Bindings :=
   ⟨[("qb", .symbol "k"),
       ("rp", .expression [.symbol "f", .var "qa"])],
     [("qa", "qb")]⟩
 
-private def aliasTraceProbeLeaBindings : Metta.Bindings :=
+def aliasTraceProbeLeaBindings : Metta.Bindings :=
   [Metta.BindingRel.eq "qa" "qb",
     Metta.BindingRel.val "qa" (.sym "k"),
     Metta.BindingRel.val "qb" (.sym "k"),
     Metta.BindingRel.val "rp" (.expr [.sym "f", .var "qa"])]
 
-private def aliasTraceProbeValuesOnly : Metta.Bindings :=
+def aliasTraceProbeValuesOnly : Metta.Bindings :=
   [Metta.BindingRel.val "qa" (.sym "k"),
     Metta.BindingRel.val "qb" (.sym "k"),
     Metta.BindingRel.val "rp" (.expr [.sym "f", .var "qa"])]
@@ -12515,21 +12535,21 @@ theorem aliasTraceProbe_values_only_lose_class :
     "qb" ∉ Metta.Bindings.eqClass aliasTraceProbeValuesOnly "qa" := by
   decide
 
-private def aliasForkProbePattern : Atom :=
+def aliasForkProbePattern : Atom :=
   .expression [.symbol "g", .var "p", .var "p"]
 
-private def aliasForkProbeQuery : Atom :=
+def aliasForkProbeQuery : Atom :=
   .expression [.symbol "g",
     .expression [.symbol "f", .var "x", .var "x", .var "y", .var "z"],
     .expression [.symbol "f", .var "z", .var "y", .symbol "k", .symbol "k"]]
 
-private def aliasForkProbeHEBindings : Bindings :=
+def aliasForkProbeHEBindings : Bindings :=
   ⟨[("p", .expression
         [.symbol "f", .var "x", .var "x", .var "y", .var "z"]),
       ("y", .symbol "k")],
     [("x", "z"), ("x", "y")]⟩
 
-private def aliasForkProbeLeaBindings : Metta.Bindings :=
+def aliasForkProbeLeaBindings : Metta.Bindings :=
   [Metta.BindingRel.val "y" (.sym "k"),
     Metta.BindingRel.eq "z" "y",
     Metta.BindingRel.eq "x" "z",
@@ -12706,20 +12726,20 @@ theorem aliasForkProbe_not_direct_relation_transport :
     (Or.inl (by simp [aliasForkProbeHEBindings]))
   simp [aliasForkProbeLeaBindings] at hxy
 
-private def valueProvenanceProbeHEBase : Bindings :=
+def valueProvenanceProbeHEBase : Bindings :=
   ⟨[("p", .expression [.symbol "f", .var "x"]),
     ("x", .symbol "k"), ("y", .symbol "k")], []⟩
 
-private def valueProvenanceProbeLeaBase : Metta.Bindings :=
+def valueProvenanceProbeLeaBase : Metta.Bindings :=
   [Metta.BindingRel.val "p" (.expr [.sym "f", .var "y"]),
     Metta.BindingRel.val "x" (.sym "k"),
     Metta.BindingRel.val "y" (.sym "k")]
 
-private def valueProvenanceProbeHEOut : Bindings :=
+def valueProvenanceProbeHEOut : Bindings :=
   ⟨[("p", .expression [.symbol "f", .var "x"]),
     ("x", .symbol "k"), ("y", .symbol "k")], [("x", "z")]⟩
 
-private def valueProvenanceProbeLeaOut : Metta.Bindings :=
+def valueProvenanceProbeLeaOut : Metta.Bindings :=
   [Metta.BindingRel.eq "y" "z",
     Metta.BindingRel.val "z" (.sym "k"),
     Metta.BindingRel.val "y" (.sym "k"),
@@ -13515,3 +13535,5 @@ end Controls
 
 end IsolatedSolveFrame
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantJudgment
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantJudgment
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
 
 /-!
 # Inheritance queries with retained witness identities
@@ -10,6 +12,8 @@ existing judgment GSLT supplies query/answer steps; exact evidence equivalence
 preserves and reflects them. This specifies witness queries, not the full NARS
 inference process. Counting forgets identities, while the answers retain them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

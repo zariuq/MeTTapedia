@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
 
 /-!
 # Displayed semantics of the generic HOL proof compiler
@@ -19,6 +21,9 @@ This is an interface theorem, not by itself a model: a useful instance must
 define `Denotes` independently and discharge every local law.  In particular,
 choosing the constantly true relation would establish no adequacy result.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

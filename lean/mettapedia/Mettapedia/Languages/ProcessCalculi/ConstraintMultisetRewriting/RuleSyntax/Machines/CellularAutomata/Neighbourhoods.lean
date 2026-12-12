@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
 
 /-!
 # Cellular automata on finite neighbourhoods, synchronized by their data
@@ -30,6 +32,9 @@ rule: one row `(table c v0 .. v(d-1) v)` per neighbourhood.
 * `stepsByReady_core`: the core step over the program, its states read as bags, is such a step. The same
   theory serves programs whose neighbour relation is given another way (`HexLife`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

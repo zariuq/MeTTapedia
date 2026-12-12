@@ -1,0 +1,6 @@
+(theorem extend-model () ((old (models ?v ?g)) (head (truth ?v ?a)))
+  (models ?v (cons ?a ?g))
+  (introduce (?z) (membership)
+    (cases membership
+      (here () head)
+      (there (prior) (use-models old prior)))))

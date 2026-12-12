@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
 
 /-! # Source alias and nested-discharge controls: dependencies -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
 
 /-!
 # The source of a sorted step
@@ -35,6 +37,9 @@ the sort exactly when its source is an object term of the sort and the pair is a
 (`typesRedexesAt_sortedStep_iff_step`). Over the empty free context, a sorted step from data is a rewrite of the
 sorted GSLT between its carrier terms (`objectGSLT_step_of_data`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -208,7 +213,7 @@ theorem sortedPremiseAt_extends (extending : ExtendingEvaluator base language) {
   | relationQuery member => exact extending.relationQuery member
   | forAll _ _ => exact extends_refl _
   | congruence _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
-  | scopedRoot _ _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
+  | scopedRoot _ _ _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
 
 /-- **The premises of a sorted step keep what matching bound**, for an extending evaluator. -/
 theorem sortedPremisesAt_extends (extending : ExtendingEvaluator base language) :
@@ -383,6 +388,51 @@ theorem subst_sortedStep :
       (ruleTyping_of_check (by decide +kernel)) (sortedBindings_of_check (by decide +kernel))
       (restsSpliced_of_check (by decide +kernel)) (by decide +kernel)⟩
 
+/-- `Q(x) ~> R(x)` when the provider admits `bound(x)`. -/
+def indexQueryRule : RewriteRule where
+  name := "Bound"
+  typeContext := [("x", elementSort)]
+  premises := [.relationQuery "bound" [.fvar "x"]]
+  left := .apply "Q" [.fvar "x"]
+  right := .apply "R" [.fvar "x"]
+
+def indexQueryLanguage : LanguageDef := { queryLanguage with rewrites := [indexQueryRule] }
+
+/-- A provider that preserves its input bindings and tests for a bound index. -/
+def indexSensitiveBase : BasePremiseEvaluator := fun _ bindings premise =>
+  match premise with
+  | .relationQuery "bound" _ => if bindings.lookup "x" = some (.bvar 0) then [bindings] else []
+  | _ => []
+
+/-- A provider may distinguish a bound index from every fresh name. The
+sorted step under the binder then gives no step in any of its openings. -/
+theorem binder_opening_distinguished :
+    SortedStep indexSensitiveBase indexQueryLanguage FreeTypeContext.empty [elementSort]
+      elementSort (.apply "Q" [.bvar 0]) (.apply "R" [.bvar 0]) ∧
+      ∀ name : String, ¬ SortedStep indexSensitiveBase indexQueryLanguage
+        (FreeTypeContext.ofList [(name, elementSort)]) [] elementSort
+          (.apply "Q" [.fvar name]) (.apply "R" [.fvar name]) := by
+  constructor
+  · refine ⟨1, .rule (rule := indexQueryRule)
+      (scope := Mettapedia.GSLT.LanguageDef.EquationSemantics.BinderScope.empty)
+      (initialBindings := [("x", .bvar 0)]) (finalBindings := [("x", .bvar 0)])
+      (by simp [indexQueryLanguage]) (by decide +kernel) ?_ (ruleTyping_of_check (by decide +kernel))
+      (sortedBindings_of_check (by decide +kernel)) (restsSpliced_of_check (by decide +kernel))
+      (by decide +kernel)⟩
+    exact .cons (.relationQuery (by decide +kernel)) (.nil _)
+  · rintro name ⟨_, fired⟩
+    cases fired with
+    | rule declared matched premises _ _ _ _ =>
+        simp only [indexQueryLanguage, List.mem_singleton] at declared
+        subst declared
+        rw [matchPatternForRule_eq_syntactic] at matched
+        simp [indexQueryRule, matchPattern, matchArgs, mergeBindings] at matched
+        subst matched
+        cases premises with
+        | cons query _ =>
+            cases query with
+            | relationQuery accepted => simp [indexSensitiveBase, Bindings.lookup] at accepted
+
 end Controls
 
 end Mettapedia.GSLT.Compilation.Uniform.SortedStepSources
@@ -395,3 +445,4 @@ end Mettapedia.GSLT.Compilation.Uniform.SortedStepSources
 #print axioms Mettapedia.GSLT.Compilation.Uniform.SortedStepSources.objectGSLT_step_of_data
 #print axioms Mettapedia.GSLT.Compilation.Uniform.SortedStepSources.Controls.replacing_sortedStep
 #print axioms Mettapedia.GSLT.Compilation.Uniform.SortedStepSources.Controls.subst_sortedStep
+#print axioms Mettapedia.GSLT.Compilation.Uniform.SortedStepSources.Controls.binder_opening_distinguished

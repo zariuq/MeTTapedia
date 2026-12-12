@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorCaseProofs
 
 /-!
 # Universal proofs over ordered field telescopes
@@ -8,6 +10,9 @@ binding. Introduction retains fresh fields in the real context; elimination
 supplies the original ordered arguments. Naturality and rule-freedom laws
 apply to dependent bodies, including constructor clauses with computed indices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Logic.EliminatorObservers
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Logic.EliminatorObservers
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance
 
 /-!
 # Quotients as observer bubbles
@@ -35,6 +37,8 @@ of proposition codes by logical equivalence: truth is admissible
 (`truth_admissible`), while the code observer that recognises `⊤` is not
 (`isTopCode_not_admissible`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

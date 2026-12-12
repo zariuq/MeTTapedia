@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 
 /-!
 # Executable meaning of an elaborated root step premise
@@ -9,6 +11,9 @@ grammar determines that sort uniquely, elaboration produces an explicitly
 scoped root step. This module compares that result with the proof-relevant
 scoped executor, including its ordered occurrence index and assignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -265,7 +270,7 @@ theorem runPremises_compileRule
     (freeFromRuleContext rule.typeContext) [] rule spec index
     rule.premises canonical assignment compiledList
 
-private def sortedRhoParCong : RewriteRule :=
+def sortedRhoParCong : RewriteRule :=
   { rhoParCongRewrite with
     typeContext :=
       [("S", .base "Proc"), ("T", .base "Proc"),

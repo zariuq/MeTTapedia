@@ -22,10 +22,13 @@ English clause construction follows GF's two-pronged strategy:
 - GF SentenceEng.gf: PredVP, UseCl
 - GF NounEng.gf: DetCN, UseN, MassNP
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.English.Nouns
-import Mettapedia.Languages.GF.HandCrafted.English.Verbs
-import Mettapedia.Languages.GF.HandCrafted.English.Adjectives
+public import Mettapedia.Languages.GF.HandCrafted.English.Nouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Verbs
+public import Mettapedia.Languages.GF.HandCrafted.English.Adjectives
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Syntax
 

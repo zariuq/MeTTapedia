@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Sharing arguments already established as values
@@ -13,6 +15,8 @@ This is the argument boundary, not a theorem that arbitrary source expressions
 are values, that reflective contexts ignore new definitions, or that the C
 evaluator refines this model. Source admission and native controls are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,49 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSteps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSection
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+module
 
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSteps
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSteps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSection
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSection
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+import all Mettapedia.GSLT.LanguageDef.Continued.Presentation
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSteps
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousStepReflection
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
+import all Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+import all Mettapedia.GSLT.LanguageDef.ContinuedCategory
+import all Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
+import all Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.Synchronous
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExpose
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+import all Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+import all Mettapedia.GSLT.LanguageDef.CanonicalSection
+import all Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
+import all Mettapedia.GSLT.LanguageDef.Continued.Forget
+import all Mettapedia.GSLT.LanguageDef.Cost.Construction
+import all Mettapedia.GSLT.LanguageDef.CostStatic
+import all Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
+import all Mettapedia.GSLT.LanguageDef.InteractionCut
+import all Mettapedia.GSLT.LanguageDef.TypingInversion
+import all Mettapedia.OSLF.Framework.LambdaInstance
 /-!
 # The canonical section of synchronous pi, and its three clauses
 
@@ -18,6 +60,9 @@ The section is computed on closed processes, all of whose names are restricted:
 - inequivalent processes are told apart: an output and an input on a private name (`output_input_apart`), and a
   replicated output and its single copy (`replicated_not_single`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

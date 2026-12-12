@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
-import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
-import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Scalar
+public import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
 
 /-! A source-syntax core composes authored grammar constructors with the
 shared scalar codec. Runtime lowering is a separate projection: this core
 retains lexical spelling and source declarations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

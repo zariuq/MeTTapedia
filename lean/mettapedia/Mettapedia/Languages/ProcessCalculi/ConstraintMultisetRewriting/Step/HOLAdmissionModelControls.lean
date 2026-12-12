@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparationEncodingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparationEncodingControls
 
 /-! # Loaded-event controls in constructed models
 
@@ -7,6 +9,9 @@ The existing evaluator's equal-endpoint alternatives remain distinct under
 the loaded event predicate. A refusing profile has no event but retains the
 same preparation. A separate empty candidate fibre produces no events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

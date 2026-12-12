@@ -1,8 +1,27 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
-import Mettapedia.GSLT.Compilation.LangDefStaticPart
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+import all Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+public import Mettapedia.GSLT.Compilation.LangDefStaticPart
+import all Mettapedia.GSLT.Compilation.LangDefStaticPart
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-! # The MeTTa presentations and the FeatureScene context rules
 
@@ -13,6 +32,9 @@ A vector-valued production needs the corresponding list grammar. The
 companion presentation actions and executable lexers remain inputs of
 the complete concrete text interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -66,7 +88,7 @@ private def counts (m : ModuleData) : Option (Nat × Nat × Nat) := do
 #guard counts SExpr.MeTTaSExpressionPresentation.module == some (6,5,0)
 #guard counts FeatureScene.module == some (14,0,16)
 
-private def profile (language : Except Error LanguageDef) (label : String) : Option (String × List TypeExpr) := do
+def profile (language : Except Error LanguageDef) (label : String) : Option (String × List TypeExpr) := do
   let lang ← language.toOption
   let r ← lang.terms.find? (·.label == label)
   return (r.category,r.params.map TermParam.typeExpr)
@@ -109,18 +131,18 @@ theorem python_layout :
       (List.filter (fun d => match d with | .layout _ | .layoutStop _ | .layoutToplevel => true | _ => false))) =
       some [.layoutToplevel,.layout [":"],.layoutStop ["else","yield"]] := by decide +kernel
 
-private def checksProgram (kind : CollType) := SExpr.MeTTaSExpressionPresentation.language.toOption.any fun l =>
+def checksProgram (kind : CollType) := SExpr.MeTTaSExpressionPresentation.language.toOption.any fun l =>
   checkOpenPatternWellSorted l FreeTypeContext.empty [] (.base "SProg") (.apply "SProgram" [.collection kind [] none])
 
 theorem formed_empty_list : checksProgram .vec = true ∧ checksProgram .hashBag = false := by decide +kernel
 
-private def parserBinding : LanguageDefSyntaxCompiler.Binding where
+def parserBinding : LanguageDefSyntaxCompiler.Binding where
   literalRef text := some ("literal/" ++ text)
   lexicalSortRef c := if c = "SWord" then some "lexer/SWord" else none
   categoryRef c := "parser/" ++ c
   ruleRef label := "rule/" ++ label
 
-private def structural (label : String) : Option LanguageDefSyntaxCompiler.CompiledRule := do
+def structural (label : String) : Option LanguageDefSyntaxCompiler.CompiledRule := do
   let lang ← SExpr.MeTTaSExpressionPresentation.language.toOption
   let r ← lang.terms.find? (·.label == label)
   LanguageDefSyntaxCompiler.compileRule? parserBinding r

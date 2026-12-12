@@ -1,8 +1,10 @@
-import Mettapedia.Data.List.OptionMapM
-import Mettapedia.GSLT.Compilation.EvaluationContractionDirections
-import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingValidation
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceBackend
+module
+
+public import Mettapedia.Data.List.OptionMapM
+public import Mettapedia.GSLT.Compilation.EvaluationContractionDirections
+public import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingValidation
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceBackend
 
 /-! # Public forward execution from a directional mixed-binding evaluator
 
@@ -11,6 +13,9 @@ uses a genuine declared permutation. The target instruction table is obtained
 from the actual emitter and reader. A completed negative excludes every
 finite reference path from the well-sorted input.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -23,7 +28,7 @@ open SourceInventory
 open Mettapedia.GSLT.Compilation.Uniform
 open Uniform.DeclaredRewriteRules (compileAt? reach_exact)
 open Mettapedia.Data.List (option_mapM_getElem? option_mapM_origin)
-open private parameter_of_constructor from Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_of_constructor)
 
 private theorem component {m : Machine} (covered : MixedSource m.language m.spec)
     (source : ∀ r ∈ m.language.rewrites, DirectionalRow r) {c : Code} (em : emit m = .ok c)
@@ -49,17 +54,15 @@ private theorem component {m : Machine} (covered : MixedSource m.language m.spec
     exact Option.some.inj (prepared.symm.trans read) ▸ contraction_direction _ _ _ _ (source old mem)
 
 private theorem genuine_read {m : Machine} (covered : MixedSource m.language m.spec)
-    (genuine : ∃ r ∈ m.language.rewrites, readsByCapture r = false) {rs : List RewriteRule}
+    (genuine : ∃ r ∈ m.language.rewrites, r.bindings.isSome = true ∧ readsByCapture r = false)
+    {rs : List RewriteRule}
     (mapped : (rows m.language m.spec false).mapM (readInstruction? m.language m.spec) = some rs) :
     ∃ r ∈ rs, r.bindings.isSome = true ∧ readsByCapture r = false := by
   let l := m.language
   let s := m.spec
   let n := layout l
-  obtain ⟨r,mem,different⟩ := genuine
-  obtain ⟨d,given⟩ : ∃ d, r.bindings = some d := by
-    cases h : r.bindings with
-    | none => simp [readsByCapture,h] at different
-    | some d => exact ⟨d,rfl⟩
+  obtain ⟨r,mem,declared,different⟩ := genuine
+  obtain ⟨d,given⟩ : ∃ d, r.bindings = some d := Option.isSome_iff_exists.mp declared
   obtain ⟨idx,at_⟩ := List.mem_iff_getElem?.mp mem
   obtain ⟨root,side⟩ := covered.located r mem
   have home : .base root ∈ WellFormedCheck.ruleSorts l r := by
@@ -86,7 +89,7 @@ private theorem genuine_read {m : Machine} (covered : MixedSource m.language m.s
 every row and retains the original noncapture witness. -/
 theorem mixed_forward_table {m : Machine} (covered : MixedSource m.language m.spec)
     (directions : ∀ r ∈ m.language.rewrites, DirectionalRow r)
-    (genuine : ∃ r ∈ m.language.rewrites, readsByCapture r = false)
+    (genuine : ∃ r ∈ m.language.rewrites, r.bindings.isSome = true ∧ readsByCapture r = false)
     {c : Code} {e : ModuleProgram.Entry} (em : emit m = .ok c) (read : ModuleProgram.read [] c.module_ = .ok e) :
     let l := e.language.eraseBinderMetadata
     (∀ r ∈ l.rewrites, DirectionalRow r) ∧ (∃ r ∈ l.rewrites, r.bindings.isSome = true ∧ readsByCapture r = false) := by
@@ -120,9 +123,11 @@ theorem mixed_forward_table {m : Machine} (covered : MixedSource m.language m.sp
   exact component covered directions em found pre
 
 /-- This source-only finite check deliberately selects the forward backend
-for machines with a genuine declared right-hand side. -/
+for machines with a genuine declared right-hand side: a rule with a binding
+declaration that the capture convention does not read. -/
 def mixedForwardCheck (l : LanguageDef) (s : Control.AuthoredEvaluation.Spec) : Bool :=
-  mixedSourceCheck l s && l.rewrites.all directionalRowCheck && l.rewrites.any (fun r => !readsByCapture r)
+  mixedSourceCheck l s && l.rewrites.all directionalRowCheck &&
+    l.rewrites.any (fun r => r.bindings.isSome && !readsByCapture r)
 
 #print axioms mixed_forward_table
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource

@@ -1,5 +1,8 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.SearchDiagnostics
-import Mettapedia.Machines.ErrorBoundaryContracts.ResultObservation
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.SearchDiagnostics
+public import Mettapedia.Machines.ErrorBoundaryContracts.ResultObservation
+import all Batteries.Data.Except
 
 /-!
 # Collections at a scoped raise
@@ -9,6 +12,9 @@ actually encounters. A dispatch may instead recover a raising path,
 without removing other alternatives. This recovery has to be supplied
 by the producer's scope; a collector cannot infer it from data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

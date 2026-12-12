@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinNative
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinNative
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoinNative
 /-! A finite snapshot provider realizes a compiled clause without child
 rewrite searches. Admission is uniform in the fact snapshot, provided its
 rows pass the existing typed provider check. The checker is unchanged. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

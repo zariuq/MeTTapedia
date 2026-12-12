@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FreeWhiskeredCell
+module
+
+public import Mettapedia.TypeTheory.FreeWhiskeredCell
 
 /-!
 # Reflection boundaries for free whiskered cells
@@ -16,6 +18,8 @@ between two distinct generated cells.  Thus faithfulness is earned from the
 two-generator interpretation; it is not a consequence of initiality or of
 endpoint agreement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

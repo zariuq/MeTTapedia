@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutBindingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutBindingControls
 
 /-!
 # Consistency and the exact boundary of a guard's observation
@@ -7,6 +9,9 @@ Current tells belong to its ask problem; current consumption does not belong
 to its observation world. An inconsistent problem can entail a guard
 vacuously but still cannot supply a source firing or a cut certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

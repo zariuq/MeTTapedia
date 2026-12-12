@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAgreement
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAgreement
 
 /-!
 # The performance licence of call-time choice
@@ -29,6 +31,8 @@ Which memoization does call-time choice license?
   `force_thunk_iff`), and forbids sharing its value between uses unless the
   producer has at most one answer (`profiles_agree_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

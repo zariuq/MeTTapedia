@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Tactic
 
 /-!
 # Yang-Mills Support-Growth Recurrence Dichotomy
@@ -24,6 +26,8 @@ recurrence the glue construction actually satisfies is a property of the RG
 map that is **not** proven here; this module only pins the arithmetic
 consequences of each reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

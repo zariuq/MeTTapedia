@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianModelOrthogonality
-import Mathlib.CategoryTheory.Presentable.OrthogonalReflection
-import Mathlib.CategoryTheory.Presentable.Presheaf
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelOrthogonality
+public import Mathlib.CategoryTheory.Presentable.OrthogonalReflection
+public import Mathlib.CategoryTheory.Presentable.Presheaf
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # Reflection into cartesian interpretations of authored contexts
@@ -16,6 +18,8 @@ This reflection imposes the authored context-product equations. It is one
 component of a relative classifying construction, not the free extension by
 operations, predicates, exponentials or proof-relevant reductions.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Mettapedia.OSLF.FormalFiniteLimits (CovariantPresheaf)

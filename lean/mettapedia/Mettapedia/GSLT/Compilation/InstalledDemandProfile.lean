@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DemandNameTransport
-import Mettapedia.GSLT.Compilation.ResolvedCommits
+module
+
+public import Mettapedia.GSLT.Compilation.DemandNameTransport
+public import Mettapedia.GSLT.Compilation.ResolvedCommits
 
 /-! # Installing a profiled module next to another demand program
 
@@ -8,6 +10,9 @@ provider dispatches using that namespace. Object rows are left intact. A
 controller can therefore read the same committed rows as in the authored
 language even when another program uses all the same local relation names.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.InstalledDemandProfile
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -91,11 +96,11 @@ theorem emitted_control {M O : Type} [DecidableEq O] [Infinite O]
 
 namespace Controls
 
-private def transition (a b : Nat) : Clause := ⟨0,.const (.sym a),.const (.sym b),[]⟩
-private def absent : Relations := fun _ _ _ => False
-private def joined := install 0 [transition 0 1] 1 [transition 1 2]
-private def a := (names 0).defined 0
-private def b := (names 1).defined 0
+def transition (a b : Nat) : Clause := ⟨0,.const (.sym a),.const (.sym b),[]⟩
+def absent : Relations := fun _ _ _ => False
+def joined := install 0 [transition 0 1] 1 [transition 1 2]
+def a := (names 0).defined 0
+def b := (names 1).defined 0
 
 /-- Distinct local namespaces still share one current object. Authorizing
 both move sets permits a mixed word; selecting only the first guest excludes it. -/

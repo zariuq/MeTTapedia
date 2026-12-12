@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # SYS_VM Nested Paging, Loan Custody, and CoW Snapshot Invariants
@@ -23,6 +26,8 @@ Clean mathematical specification of the core invariants in `sex_vm`, `kernel_svm
    `(width, height)` under stride `pitch ≥ width * 4` lies strictly inside the lent
    framebuffer window `[fbGpa, fbGpa + height * pitch)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -148,7 +153,8 @@ structure VmTlbState where
   eptGen : Nat
   coreSeenGen : Nat
   lentFrames : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.VmLoanCustody.VmTlbState
 
 /-- Whether a core must flush its ASID/NPT TLB before entering `VMRUN`. -/
 def needsTlbFlush (s : VmTlbState) : Bool :=

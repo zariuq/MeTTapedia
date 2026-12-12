@@ -1,0 +1,12 @@
+; MoreStlc.v, Theorem preservation, for the part with lists (theory more-lists.tcalc).
+(theorem preservation ((s (step $t $u)) (h (typed $t $T))) (typed $u $T)
+  (induct s
+    (arm ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (body arg)))
+    (arm ST_App1 (s1) (invert h (fn arg) (T_App (ih s1 fn) arg))
+    (arm ST_App2 (val s2) (invert h (fn arg) (T_App fn (ih s2 arg)))
+    (arm ST_Cons1 (s1) (invert h (a b) (T_Cons (ih s1 a) b))
+    (arm ST_Cons2 (val s2) (invert h (a b) (T_Cons a (ih s2 b)))
+    (arm ST_Lcase1 (s1) (invert h (t1 t2 b3) (T_Lcase (ih s1 t1) t2 b3))
+    (arm ST_LcaseNil () (invert h (t1 t2 b3) t2)
+    (arm ST_LcaseCons (v1 vl) (invert h (t1 t2 b3) (invert t1 (a b) ((b3 a) b)))
+    end))))))))))

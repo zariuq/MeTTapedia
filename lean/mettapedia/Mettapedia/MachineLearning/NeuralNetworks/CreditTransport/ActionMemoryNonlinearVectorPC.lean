@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryVectorPC
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryVectorPC
+public import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 /-!
 # Exact nonlinear vector local predictive coding for action memory
@@ -20,6 +22,8 @@ forward-map equilibrium.
 This is exact-real theory.  It makes no claim about a Python execution or a
 floating-point fixture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace ActionMemoryNonlinearVectorPC
@@ -548,48 +552,6 @@ theorem hasDerivAt_tanhExact (input : ℝ) :
     ExactRealHasDerivAt Real.tanh (tanhSlope input) input := by
   simpa [tanhSlope] using ActionMemoryLocalPC.hasDerivAt_tanh input
 
-/-- Directional derivative of a precision-weighted nonlinear residual norm.
-The `state` argument is held fixed while the prediction input moves. -/
-theorem hasDerivAt_weightedTanhResidualLine {width : ℕ}
-    (precision : ℝ) (state input inputDirection : Hidden width) :
-    ExactRealHasDerivAt
-      (fun time : ℝ => precision / 2 *
-        ‖state - coordinateTanh (input + time • inputDirection)‖ ^ 2)
-      (precision *
-        ⟪state - coordinateTanh input,
-          -(coordinateTanhSlope input inputDirection)⟫_ℝ) 0 := by
-  let coordinateDerivative := fun coordinate : Fin width =>
-    (((hasDerivAt_const (x := (0 : ℝ)) (state coordinate)).sub
-      ((hasDerivAt_tanhExact
-        (input coordinate + 0 * inputDirection coordinate)).comp 0
-        (((hasDerivAt_id (0 : ℝ)).mul_const
-          (inputDirection coordinate)).const_add (input coordinate)))).pow 2)
-  have sumDerivative := HasDerivAt.fun_sum
-    (u := Finset.univ) (fun coordinate _ => coordinateDerivative coordinate)
-  have weighted := sumDerivative.const_mul (precision / 2)
-  have functionEquality :
-      (fun time : ℝ => precision / 2 *
-        ‖state - coordinateTanh (input + time • inputDirection)‖ ^ 2) =
-      (fun time : ℝ => precision / 2 *
-        ∑ coordinate : Fin width,
-          (state coordinate -
-            Real.tanh (input coordinate + time * inputDirection coordinate)) ^ 2) := by
-    funext time
-    rw [EuclideanSpace.real_norm_sq_eq]
-    rfl
-  rw [functionEquality]
-  convert weighted.congr_deriv ?_ using 1 <;>
-    simp only [Function.comp_apply, Pi.sub_apply, Pi.pow_apply, id_eq]
-  rw [PiLp.inner_apply]
-  simp only [RCLike.inner_apply, conj_trivial, zero_mul, add_zero, one_mul,
-    Nat.cast_ofNat, Nat.reduceSub, pow_one, zero_sub,
-    coordinateTanhSlope_apply, PiLp.neg_apply, PiLp.sub_apply,
-    coordinateTanh_apply]
-  rw [Finset.mul_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro coordinate _
-  ring
-
 /-- Curve form of the nonlinear residual derivative.  This is needed for raw
 coupling parameters: their effective coefficient is itself a `tanh` curve,
 so the prediction input is differentiable but not affine in the raw
@@ -635,6 +597,24 @@ theorem hasDerivAt_weightedTanhResidualCurve {width : ℕ}
   apply Finset.sum_congr rfl
   intro coordinate _
   ring
+
+/-- Directional derivative of a precision-weighted nonlinear residual norm.
+The `state` argument is held fixed while the prediction input moves. -/
+theorem hasDerivAt_weightedTanhResidualLine {width : ℕ}
+    (precision : ℝ) (state input inputDirection : Hidden width) :
+    ExactRealHasDerivAt
+      (fun time : ℝ => precision / 2 *
+        ‖state - coordinateTanh (input + time • inputDirection)‖ ^ 2)
+      (precision *
+        ⟪state - coordinateTanh input,
+          -(coordinateTanhSlope input inputDirection)⟫_ℝ) 0 := by
+  refine hasDerivAt_weightedTanhResidualCurve precision state
+    (fun time : ℝ => input + time • inputDirection) input inputDirection ?_ ?_
+  · simp only [zero_smul, add_zero]
+  · intro coordinate
+    simpa only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, id_eq, one_mul] using
+      (((hasDerivAt_id (0 : ℝ)).mul_const (inputDirection coordinate)).const_add
+        (input coordinate))
 
 private theorem patchedLogits_activeLine {width actions : ℕ}
     (parameters : Parameters width actions) (inputs : Inputs actions)
@@ -1408,9 +1388,12 @@ theorem width32_nonzero_residual_energy_fixture :
   have normPositive :
       0 < ‖activeResidual width32NonzeroParameters width32ZeroInputs (0, 0)‖ :=
     norm_pos_iff.mpr activeNonzero
+  have precisionPositive : 0 < width32NonzeroParameters.residualPrecision / 2 := by
+    norm_num [width32NonzeroParameters, width32ZeroParameters]
   unfold residualEnergy
-  norm_num [width32NonzeroParameters, width32ZeroParameters]
-  positivity
+  exact add_pos_of_pos_of_nonneg
+    (mul_pos precisionPositive (pow_pos normPositive 2))
+    (mul_nonneg precisionPositive.le (sq_nonneg _))
 
 theorem width32_state_gradient_nonzero_fixture :
     activeStateGradient width32NonzeroParameters width32ZeroInputs

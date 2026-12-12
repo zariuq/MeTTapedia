@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.BinderOps
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.BinderOps
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # the two-sort experiment: Explicit two-sort Fragment
@@ -9,6 +11,9 @@ Shared definition of the two-sort term fragment embedded in ambient `Pattern`,
 plus the basic closure and inversion lemmas needed by typing, confluence,
 and subject reduction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
 

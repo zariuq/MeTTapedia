@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitObservationComparison
-import Mettapedia.OSLF.Framework.SortedTypedStructuralObservationControls
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitTransitionControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitObservationComparison
+public import Mettapedia.OSLF.Framework.SortedTypedStructuralObservationControls
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitTransitionControls
 
 /-!
 # Proper typed partial-kit observations, whole context residues and origin boundaries
@@ -13,6 +15,8 @@ Nonidentity context substitution retains its whole stored process. Original
 unit-get competition survives unchanged, and the independently empty origin
 family shows why the administrative inhabitance condition is necessary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

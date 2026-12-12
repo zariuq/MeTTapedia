@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeComparison
-import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeComparison
+public import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
 
 /-!
 # An executable ordered cast and its contextual frame
@@ -11,6 +13,9 @@ for the earlier type; a declined comparison gives no result. A successful nontri
 computes its annotated environment with the existing qualified unifier.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
@@ -18,7 +23,7 @@ namespace Mettapedia.Languages.MeTTa.HE.CheckedCastBatch
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type Spec.Type.RuntimeRefinement
 open Spec.Eval
-open Spec.Eval.Steps (UnifyCandidateRel)
+open Spec.Eval.Steps (UnifyCandidateRel UnifyConstraintRel)
 open Spec.Eval.Completed (Frame Policy Result TypeMatchingPolicy CastResultRel CastLookup castResult raw_castResult)
 open Spec.Bindings.ScopeObservation (LogicalMergeRel)
 open CheckedTypeComparison (Decision Wild policy_match not_policy_match)
@@ -206,7 +211,7 @@ theorem Choice.raw_scoped_exact (scope : List String) (space : Space) {subject e
   rw [aligned, ← query]
   exact (Spec.Eval.Renaming.atoms_inverse names.symm options).symm
 
-private theorem rejection_for_policy {expected : Atom} {before : Frame} {earlier : List Atom}
+theorem rejection_for_policy {expected : Atom} {before : Frame} {earlier : List Atom}
     (p : Policy) (skipped : ∀ actual ∈ earlier, ∀ out, ¬ TypeMatchRel expected actual before.bindings out) :
     ∀ actual ∈ earlier, ∀ out, ¬ p.matching.Rel expected actual before.bindings out :=
   fun actual member => not_policy_match (skipped actual member) p.matching
@@ -214,14 +219,14 @@ private theorem rejection_for_policy {expected : Atom} {before : Frame} {earlier
 theorem modelled_candidate {expected actual : Atom} {before after : Bindings}
     (valid : TypeMatchRel expected actual before after) (different : after ≠ before)
     (model : ∃ valuation : String → Atom, TypeBindingSatisfied valuation after) :
-    UnifyCandidateRel (Entry.Value.ofAtom expected).erase (Entry.Value.ofAtom actual).erase before after := by
+    UnifyConstraintRel (Entry.Value.ofAtom expected).erase (Entry.Value.ofAtom actual).erase before after := by
   have ordinary : expected ≠ Atom.undefinedType ∧ expected ≠ Atom.atomType ∧ actual ≠ Atom.undefinedType ∧ actual ≠ Atom.atomType := by
     have notWild : ¬Wild expected actual := fun wild => different (valid.wildcard_output wild)
     simpa only [Wild, not_or] using notWild
   obtain ⟨a,b,c,d⟩ := ordinary
   obtain ⟨matched, pattern, merged⟩ := valid.structural_of_nonWildcard a b c d
   simpa only [Entry.Value.erase_ofAtom] using
-    (show UnifyCandidateRel expected actual before after from ⟨matched, pattern, (merged.logicalMerge model).comm⟩)
+    (show UnifyConstraintRel expected actual before after from ⟨matched, pattern, (merged.logicalMerge model).comm⟩)
 
 def renew (p : Policy) (before : Frame) (lookup : TypeLookupRel) (subject expected actual : Atom)
     (earlier later : List Atom) (after : Bindings) (fuel : Nat)
@@ -237,7 +242,7 @@ def renew (p : Policy) (before : Frame) (lookup : TypeLookupRel) (subject expect
     | none => none
     | some env =>
       let exactRead := CheckedAnnotatedUnification.solve_sound p.rebuilding fuel solved
-      let frame : Frame := ⟨after, env, exactRead.certifies before.certified (modelled_candidate valid same model)⟩
+      let frame : Frame := ⟨after, env, exactRead.certifies_constraint before.certified (modelled_candidate valid same model)⟩
       some ⟨frame, rfl, .matched queried rfl (rejection_for_policy p skipped) (policy_match valid model p.matching) exactRead⟩
 
 theorem renew_eventually (p : Policy) (before : Frame) (lookup : TypeLookupRel) (subject expected actual : Atom)
@@ -252,7 +257,7 @@ theorem renew_eventually (p : Policy) (before : Frame) (lookup : TypeLookupRel) 
   · refine ⟨0, fun _ _ => ⟨⟨before, same.symm, .same _⟩, ?_⟩⟩
     simp only [renew, dite_eq_left same]
   · have compatible := modelled_candidate valid same model
-    obtain ⟨environment, unified, _⟩ := Entry.Value.UnifyRel.of_source_candidate (policy := p.rebuilding)
+    obtain ⟨environment, unified, _⟩ := Entry.Value.UnifyRel.of_source_constraint (policy := p.rebuilding)
       before.certified compatible
     obtain ⟨cutoff, computes⟩ := CheckedAnnotatedUnification.solve_eventually p.rebuilding unified
     refine ⟨cutoff, fun allowance enough => ?_⟩

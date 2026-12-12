@@ -1,8 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
-import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
-import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public meta import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
 
 /-! # Bounded admission controls for nested and guarded collection execution -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

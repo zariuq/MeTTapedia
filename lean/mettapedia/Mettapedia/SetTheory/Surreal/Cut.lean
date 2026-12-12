@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Surreal.Simplicity
-import Mettapedia.SetTheory.Surreal.Birthday
+module
+
+public import Mettapedia.SetTheory.Surreal.Simplicity
+public import Mettapedia.SetTheory.Surreal.Birthday
 
 /-!
 # Birthday, options, and the cut characterisation
@@ -29,6 +31,8 @@ inside both, so the signs there are `−` and `+` — and then
 which is an option that the lower one fails to beat.  That is exactly the case
 `Simplicity.lean` covers, and the reason it was worth isolating.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

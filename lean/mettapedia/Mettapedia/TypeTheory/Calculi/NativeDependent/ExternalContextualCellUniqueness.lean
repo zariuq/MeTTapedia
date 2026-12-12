@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
-import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentation
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
 
 /-!
 # Corrected contextual cells are determined on chosen presentations
@@ -14,6 +16,8 @@ This proves uniqueness of supplied coherent cells from their presentation
 components. It does not construct a model morphism or a cell, nor assert
 classifying initiality from their hypothetical existence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

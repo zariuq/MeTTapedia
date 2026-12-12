@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionRange
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionRange
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
 
 /-! The square equation's actual fresh source capture. Its reached frame
 retains the caller and supplies both multiplication operands; neither a body
 result nor an empty caller is assumed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,9 +60,8 @@ theorem complete_frame (policy : Policy) (live : List Atom) (before : Frame) (va
     rw [←encodeModelAtom_applyTypeValuation, ←encodeModelAtom_applyTypeValuation]
     exact congrArg encodeModelAtom equation
   obtain ⟨matched, matching, matchedModel⟩ := Spec.Match.Completeness.exists_specMatch_of_solution modelEquation
-  have merged := LogicalMergeRel.append_of_common_model
+  obtain ⟨output, merged⟩ := (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel.exists_iff_common_model matched before.bindings).mpr
     ⟨valuation, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated valuation matched).mpr matchedModel, incoming⟩
-  let output : Bindings := ⟨matched.assignments ++ before.bindings.assignments, matched.equalities ++ before.bindings.equalities⟩
   have candidate : UnifyCandidateRel (call value).erase (Entry.Value.ofAtom chosen.1).erase before.bindings output := by
     simpa only [Entry.Value.erase_ofAtom] using
       (show UnifyCandidateRel (call value).erase chosen.1 before.bindings output from ⟨matched, matching, merged⟩)

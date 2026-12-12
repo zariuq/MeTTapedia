@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
 
 /-!
 # The canonical section of a bag theory
@@ -17,6 +19,8 @@ sorted, and an empty or singleton wrapper removed.  The typing of each bag on
 the way justifies the law applied to it, and every pattern on the chain is
 again sorted, so the chain lies inside the fibre (`presented_of_path`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

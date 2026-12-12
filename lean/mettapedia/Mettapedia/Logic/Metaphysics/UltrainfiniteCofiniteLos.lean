@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Metaphysics.UltrainfinitismLosTransfer
-import Mettapedia.Logic.Metaphysics.UltrainfiniteCofinite
+module
+
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismLosTransfer
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteCofinite
 
 /-!
 # Łoś through the cofinite meet: what every free ultrapower satisfies
@@ -18,6 +20,8 @@ These are `ultraTrue_iff_uprod` (Łoś) composed with `forall_free_ultraTrue_iff
 from that module for the reason `UltrainfinitismLosTransfer` gives: the first-order library
 declares global syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

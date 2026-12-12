@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
-import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationTreeComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationTreeComparison
 
 /-!
 # All four authored lambda rules in the general classification
@@ -10,6 +12,9 @@ The actual empty equation quotient and the inverse binding-clone map give
 an exact comparison with the unrestricted four-rule contextual relation,
 including abstraction premises under their bound variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

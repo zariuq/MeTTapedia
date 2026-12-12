@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
 
 /-!
 # A race in the step over rational trees
@@ -13,6 +15,8 @@ Read through the generic layer (`RaceGeneric`) over the rational-tree frames (`r
 and `Q` satisfy the same trace formulas, `⟨A⟩(⟨B⟩⊤ ∧ ⟨C⟩⊤)` holds at `P` and fails at `Q`, and they
 are not bisimilar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

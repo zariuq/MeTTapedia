@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionSourceClosureControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionSourceClosureControls
 
 /-! # Axiom audit for source-closed declaration-derived chain regions -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionSourceClosure
 

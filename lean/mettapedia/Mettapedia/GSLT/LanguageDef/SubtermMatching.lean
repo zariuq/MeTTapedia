@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
 
 /-!
 # Ordered subterm-match observations
@@ -11,6 +13,8 @@ authored patterns therefore remain distinct observations.
 These are matching locations, not permissions to rewrite there. A language's
 context, premise, and effect policy remains responsible for rule execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

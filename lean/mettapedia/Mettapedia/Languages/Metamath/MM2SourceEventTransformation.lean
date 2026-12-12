@@ -1,10 +1,30 @@
-import Mettapedia.Languages.Metamath.MM2DataEncoding
-import Mettapedia.Languages.Metamath.MM2CompressedProofData
-import Mettapedia.Languages.Metamath.MM2NormalLabelInventory
-import Mettapedia.Languages.Metamath.MM2Target
-import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
-import Mettapedia.Languages.Metamath.SourceStateNativeTypes
+module
 
+public import Mettapedia.Languages.Metamath.MM2DataEncoding
+import all Mettapedia.Languages.Metamath.MM2DataEncoding
+public import Mettapedia.Languages.Metamath.MM2CompressedProofData
+import all Mettapedia.Languages.Metamath.MM2CompressedProofData
+public import Mettapedia.Languages.Metamath.MM2NormalLabelInventory
+import all Mettapedia.Languages.Metamath.MM2NormalLabelInventory
+public import Mettapedia.Languages.Metamath.MM2Target
+import all Mettapedia.Languages.Metamath.MM2Target
+public import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+import all Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+public import Mettapedia.Languages.Metamath.SourceStateNativeTypes
+import all Mettapedia.Languages.Metamath.SourceStateNativeTypes
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Ordered Metamath source events as ordinary MM2 data
 
@@ -18,6 +38,9 @@ errors through the authored source pipeline.  It does not discharge theorem
 obligations.  Proof checking belongs to the separately generated generic MM2
 verifier, which must also validate directly authored event rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -274,7 +297,7 @@ theorem rawStatementAtom_injective : Function.Injective rawStatementAtom := by
 
 /-! ## Ordered event stream -/
 
-private def sourceEventRowsFrom (owner : Atom) :
+def sourceEventRowsFrom (owner : Atom) :
     Nat → List RawStatement → List Atom
   | _, [] => []
   | position, statement :: statements =>
@@ -398,7 +421,7 @@ def sourcePreparedTheoremRows (owner : Atom) (position nextPosition : Nat)
 declaration/scope fold used by source admission.  A theorem contributes rows
 only after its statement is structurally accepted; its proof remains wholly
 unchecked. -/
-private def sourceDerivedProofRowsFrom (owner : Atom) :
+def sourceDerivedProofRowsFrom (owner : Atom) :
     Nat → SourceState → List RawStatement → FoldResult (List Atom)
   | _, _, [] => .ok []
   | position, state, statement :: statements =>
@@ -537,7 +560,7 @@ def decodeSourceEventRow (owner : Atom) : Atom →
 link and the unique final boundary are checked.  This is the structural
 admission function used equally for transformed and directly authored MM2
 event data. -/
-private def decodeSourceEventRowsFrom (owner : Atom) :
+def decodeSourceEventRowsFrom (owner : Atom) :
     Nat → List Atom → Option (List RawStatement)
   | _, [] => none
   | expected, row :: rows =>

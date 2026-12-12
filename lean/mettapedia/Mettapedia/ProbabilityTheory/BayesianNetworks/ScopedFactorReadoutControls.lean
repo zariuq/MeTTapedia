@@ -1,4 +1,11 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorQueries
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorQueries
+public meta import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorQueries
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorMasses
+public meta import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorMasses
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorReadout
+public meta import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorReadout
 
 /-!
 # Scoped factor graph handoff controls
@@ -7,6 +14,9 @@ A hidden door variable has two binary sensors. Each observation slot is local
 to one sensor. Both readouts have the same ordered factor scopes and
 elimination plan. The numerator's final factor selects an open door.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +34,7 @@ def report (sensor : Fin 3) (closed openWeight : ℚ) : Table domains :=
   tabulate domains positive [sensor] (by simp) fun cfg =>
     if (cfg sensor).val = 0 then closed else openWeight
 
-private def sensorFactor (sensor : Fin 3) : Table domains :=
+def sensorFactor (sensor : Fin 3) : Table domains :=
   tabulate domains positive ([0, sensor] : List (Fin 3)).dedup (List.nodup_dedup _) fun cfg =>
     if (cfg 0).val = (cfg sensor).val then 3 else 1
 
@@ -57,18 +67,18 @@ def steps : List Step :=
     ⟨"ZeroSupport", some (3, report 1 0 0)⟩,
     ⟨"Retraction", some (3, report 1 1 1)⟩]
 
-private def mass (state : Runtime) : Option ℚ :=
+def mass (state : Runtime) : Option ℚ :=
   let cached := state.table.value domains positive assignment
   if execute? (fun i : Fin 6 => state.factors[i]) expression = some cached then
     some cached
   else none
 
-private def readPair (state : Runtime × Runtime) : Option Masses := do
+def readPair (state : Runtime × Runtime) : Option Masses := do
   let num ← mass state.1
   let den ← mass state.2
   pure ⟨num, den⟩
 
-private def editPair (state : Runtime × Runtime) (slot : Fin 6) (replacement : Table domains) :
+def editPair (state : Runtime × Runtime) (slot : Fin 6) (replacement : Table domains) :
     Option (Runtime × Runtime) := do
   let num ← state.1.tryReplace slot replacement
   let den ← state.2.tryReplace slot replacement
@@ -103,20 +113,20 @@ def provider (slot : Fin 6) : Table domains := (inputTables true)[slot]
 #guard lookup? provider (entry 6 0) == none
 #guard lookup? provider (entry 5 2) == none
 
-private def firstRead : Pattern := lower scopes (.input 0) assignment
-private def secondRead : Pattern := lower scopes (.input 1) assignment
-private def productSource : Pattern := lower scopes (.mul (.input 0) (.input 1)) assignment
-private def productTarget : Pattern := mul secondRead firstRead
-private def swapProof : RawOpenProof := .node ⟨⟨"product-comm"⟩, [secondRead, firstRead]⟩ []
+def firstRead : Pattern := lower scopes (.input 0) assignment
+def secondRead : Pattern := lower scopes (.input 1) assignment
+def productSource : Pattern := lower scopes (.mul (.input 0) (.input 1)) assignment
+def productTarget : Pattern := mul secondRead firstRead
+def swapProof : RawOpenProof := .node ⟨⟨"product-comm"⟩, [secondRead, firstRead]⟩ []
 
 theorem swap_checked : checkReplacement productSource productTarget swapProof = true := by
   decide +kernel
 
 #guard execute? provider productTarget == some 3
 
-private def absentRead : Pattern := PolynomialReadoutCalculus.read (entry 6 0)
-private def masked : Pattern := mul zero absentRead
-private def maskProof : RawOpenProof := .node ⟨⟨"product-zero"⟩, [absentRead]⟩ []
+def absentRead : Pattern := PolynomialReadoutCalculus.read (entry 6 0)
+def masked : Pattern := mul zero absentRead
+def maskProof : RawOpenProof := .node ⟨⟨"product-zero"⟩, [absentRead]⟩ []
 
 theorem masked_arithmetic_equality :
     checkOpenRaw validated [] (equal masked zero) maskProof = true := by decide +kernel

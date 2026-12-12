@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.TensorDSL.Main
+module
+
+public import Mettapedia.Languages.MeTTa.TensorDSL.Main
 
 /-!
 # MeTTa Tensor DSL Facade

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GeneratedModality
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedModality
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
 
 /-!
 # A generated rely modality for world-model evidence distribution
@@ -10,6 +12,9 @@ existing generic one-hole modality therefore applies at a non-root position
 of this actual WM rule. This is a concrete rule-schema position, unlike the
 positions in running terms recorded by `WMCalculusRedexPosition`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +65,7 @@ theorem evidenceAdd_relyPossibly (base : BasePremiseEvaluator)
   simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings,
     ruleEvidenceAdd, pCombine]
 
-private def specimenBindings : Bindings :=
+def specimenBindings : Bindings :=
   [("q", .fvar "x"), ("W2", .fvar "b"), ("W1", .fvar "a")]
 
 /-- The modality's firing premise has an actual authored WM instance; the

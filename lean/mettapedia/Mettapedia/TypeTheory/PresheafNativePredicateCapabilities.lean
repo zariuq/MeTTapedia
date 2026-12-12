@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualPredicateCapabilities
-import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
-import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
-import Mettapedia.TypeTheory.PresheafNativeRefinementTermSubstitution
-import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateCapabilities
+public import Mettapedia.TypeTheory.PresheafNativePredicateQuantifierSubstitution
+public import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
+public import Mettapedia.TypeTheory.PresheafNativeRefinementTermSubstitution
+public import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
 
 /-!
 # Actual native predicate capabilities
@@ -14,6 +16,9 @@ sieves, and guarded assumptions are their actual satisfying subfunctors.
 The refinement operations retain the supplied section in the stable native
 sum with the fixed truth-proof family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

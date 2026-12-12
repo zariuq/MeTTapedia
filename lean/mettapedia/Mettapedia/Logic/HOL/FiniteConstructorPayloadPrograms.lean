@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadMapComputations
 
 /-!
 # Typed function programs for finite payload maps
@@ -7,6 +9,9 @@ The program abstracts the original payload transformation. Its retained beta
 proof computes exactly the original map, and typed substitution commutes with
 the construction. No inverse or new representation condition is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -37,7 +42,7 @@ theorem program_subst (maps : InventoryMaps Const Γ source target) (images : Su
     HOL.subst images maps.program = (maps.subst images).program := by
   simp only [program,HOL.subst,mapPayload_subst,subst_weaken,Subst.lift]
 
-private theorem instantiate_body (maps : InventoryMaps Const Γ source target)
+theorem instantiate_body (maps : InventoryMaps Const Γ source target)
     (payload : Term Const Γ (payloadType source)) :
     instantiate payload ((maps.subst (Subst.ofRename Rename.weaken)).mapPayload (.var .vz)) =
       maps.mapPayload payload := by

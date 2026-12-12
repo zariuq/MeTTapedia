@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.SemanticTermView
+module
+
+public import Mettapedia.Machines.Cursor.SemanticTermView
 
 /-!
 # Partial semantic observations as a complete retrieval filter
@@ -19,6 +21,8 @@ native dictionary implementation, or identify observation caches with row
 ownership. Source iteration is preserved by this filter; an answer-order
 promise is not thereby imposed on a dialect whose answers are bags.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

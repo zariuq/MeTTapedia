@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.InductiveDecl
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.InductiveDecl
+import all Init.Prelude
 
 /-! LLM primer:
 - `Ctx n` (from Context.lean) IS the telescope: `nil : Ctx 0`, `snoc Γ A : Ctx (n+1)`
@@ -12,6 +15,9 @@ import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.InductiveDecl
 - Checker validates `strictlyPositive` first (fast early-exit), then `matchingParamDomains`,
   then `targetsFamilyP` — this order prevents reduction budget exhaustion on negative examples
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Telescope
 
@@ -84,7 +90,7 @@ def isParamApp (c : DeclName) : (remaining : Nat) → (nextVar : Nat) → Scoped
   | _, _, _ => false
 
 /-- Auxiliary for `targetsFamilyP`: peel Π-binders while counting depth. -/
-private def targetsFamilyPAux (familyName : DeclName) (numParams : Nat) (bindersSoFar : Nat) :
+def targetsFamilyPAux (familyName : DeclName) (numParams : Nat) (bindersSoFar : Nat) :
     ScopedTerm m → Bool
   | .pi _ B => targetsFamilyPAux familyName numParams (bindersSoFar + 1) B
   | other => isParamApp familyName numParams (bindersSoFar - numParams) other

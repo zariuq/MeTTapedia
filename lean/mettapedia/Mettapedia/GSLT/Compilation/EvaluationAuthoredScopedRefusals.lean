@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedInventory
 
 /-! # The entire refusal inventory of the addressed clause generator
 
@@ -6,6 +8,9 @@ Compilation can return after its first error. This source inspection visits
 every ordinal and every proposed sort in the same order. It retains a
 failure at one sort even if another instance of the same row succeeds.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -19,7 +24,7 @@ inductive AdmissionIssue where
 variable {l : LanguageDef} {R : Fin l.rewrites.length → TypeExpr → Type}
   (reader : (j : Fin l.rewrites.length) → (t : TypeExpr) → Except Refusal (R j t))
 
-private def reason (j : Fin l.rewrites.length) (t : TypeExpr) : Option AdmissionIssue :=
+def reason (j : Fin l.rewrites.length) (t : TypeExpr) : Option AdmissionIssue :=
   match reader j t with
   | .error why => some (.refused j.val t why)
   | .ok _ => none

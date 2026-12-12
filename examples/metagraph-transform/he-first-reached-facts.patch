@@ -1,0 +1,423 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -242,6 +242,9 @@
+ #define TCALC_SPACE_MAX_ANSWERS 65536u
+ 
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++#if defined(CETTA_TCALC_FIRST_REACHED_FACTS_PROBE) && defined(CETTA_TCALC_RESIDENT_FACT_PROBE)
++#define TCALC_FIRST_REACHED_FACTS 1
++#endif
+ #define TCALC_OBSERVE_FIRST ((CettaTcalcObservation)(CETTA_TCALC_OBSERVE_MULTISET_AUTO + 1))
+ #define TCALC_OBSERVE_FIRST_RESIDENT ((CettaTcalcObservation)(CETTA_TCALC_OBSERVE_MULTISET_AUTO + 2))
+ static inline bool tcalc_first_observation(CettaTcalcObservation observation) {
+@@ -499,6 +502,9 @@
+     uint32_t data_dep_len;
+     TcalcDataRelIndex *data_rels;
+     uint64_t data_refresh_count;
++#ifdef TCALC_FIRST_REACHED_FACTS
++    bool data_replan_pending;
++#endif
+     TcTerms *terms;
+     TcTerm demand_sym;
+     TcTerm value_sym;
+@@ -534,6 +540,10 @@
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+     /* Syntax-only certificates, owned and invalidated by the compiled entry. */
+     uint8_t *first_head;
++#ifdef TCALC_FIRST_REACHED_FACTS
++    /* Per-head sets of all data relations a strict operand might reach. */
++    uint64_t *first_relation_footprints;
++#endif
+ #endif
+     size_t data_fact_len;
+     uint64_t compile_count;
+@@ -634,6 +644,9 @@
+     entry->data_dep_heads = NULL;
+     entry->data_dep_len = 0u;
+     entry->data_refresh_count = 0u;
++#ifdef TCALC_FIRST_REACHED_FACTS
++    entry->data_replan_pending = false;
++#endif
+     for (size_t i = 0u; i < entry->rule_len; i++)
+         free(entry->rules[i].name);
+     free(entry->rules);
+@@ -656,6 +669,10 @@
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+     free(entry->first_head);
+     entry->first_head = NULL;
++#ifdef TCALC_FIRST_REACHED_FACTS
++    free(entry->first_relation_footprints);
++    entry->first_relation_footprints = NULL;
++#endif
+ #endif
+     entry->head_syms = NULL;
+     entry->head_off = NULL;
+@@ -2836,7 +2853,8 @@
+        TCALC_FACT_FIRST_CLAUSE, TCALC_FACT_FIRST_ANSWER, TCALC_FACT_FIRST_REFUSED,
+        TCALC_FACT_FIRST_OP, TCALC_FACT_FIRST_CALL,
+        TCALC_FACT_FIRST_PLAN_MISS, TCALC_FACT_FIRST_PLAN_HIT,
+-       TCALC_FACT_PLAN_BUILD };
++       TCALC_FACT_PLAN_BUILD, TCALC_FACT_FIRST_FACT_READ, TCALC_FACT_FIRST_FACT_REFRESH,
++       TCALC_FACT_COMPLETE_REPLAN };
+ void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
+ #define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
+ 
+@@ -3235,20 +3253,42 @@
+     join->plan_gen = entry->data_refresh_count;
+ }
+ 
++static void tcalc_space_replan_data_joins(TcalcSpaceCacheEntry *entry) {
++    for (uint32_t ji = 0u; ji < entry->join_len; ji++) {
++        if (entry->joins[ji].plan_gen != entry->data_refresh_count)
++            tcalc_plan_join_order(entry, &entry->joins[ji]);
++    }
++#ifdef TCALC_FIRST_REACHED_FACTS
++    entry->data_replan_pending = false;
++#endif
++}
++
+ static bool tcalc_space_refresh_data_facts(TcalcSpaceCacheEntry *entry,
+                                            Space *space, char *err,
+                                            size_t err_cap
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+                                            , TcalcResidentRead read
+ #endif
++#ifdef TCALC_FIRST_REACHED_FACTS
++                                           , uint32_t only
++#endif
+                                            ) {
+     if (entry->data_dep_len == 0u) return true;
++    uint32_t lower = 0u, upper = entry->data_dep_len;
++#ifdef TCALC_FIRST_REACHED_FACTS
++    bool partial = only != UINT32_MAX;
++    if (partial) {
++        if (only >= upper) return false;
++        lower = only;
++        upper = only + 1u;
++    }
++#endif
+     uint64_t eq_rev = entry->language_id == CETTA_LANGUAGE_HE
+         ? space_equation_revision(space) : 0u;
+ 
+     uint32_t stale_count = 0u;
+     bool stale_flags[TCALC_SPACE_MAX_HEADS];
+-    for (uint32_t r = 0u; r < entry->data_dep_len; r++) {
++    for (uint32_t r = lower; r < upper; r++) {
+         TcalcDataRelIndex *rel = &entry->data_rels[r];
+         bool cur = rel->ready && rel->head_stamp.active &&
+             (entry->language_id != CETTA_LANGUAGE_HE || rel->he_eq_rev == eq_rev) &&
+@@ -3263,7 +3303,18 @@
+         stale_flags[r] = !cur;
+         if (!cur) stale_count++;
+     }
+-    if (stale_count == 0u) return true;
++    if (stale_count == 0u) {
++#ifdef TCALC_FIRST_REACHED_FACTS
++        if (!partial && entry->data_replan_pending) {
++            TCALC_FACT_EVENT(TCALC_FACT_COMPLETE_REPLAN, 1u);
++            tcalc_space_replan_data_joins(entry);
++        }
++#endif
++        return true;
++    }
++#ifdef TCALC_FIRST_REACHED_FACTS
++    if (partial) TCALC_FACT_EVENT(TCALC_FACT_FIRST_FACT_REFRESH, stale_count);
++#endif
+ 
+     /* Refresh ONLY stale data heads without recompiling rules. */
+     bool use_head_snap = (space->match_backend.kind == SPACE_ENGINE_NATIVE &&
+@@ -3272,7 +3323,7 @@
+     SpaceHeadSnapshot snap;
+     bool have_snap = use_head_snap && space_head_snapshot_init(space, &snap);
+ 
+-    for (uint32_t r = 0u; r < entry->data_dep_len; r++) {
++    for (uint32_t r = lower; r < upper; r++) {
+         if (!stale_flags[r]) continue;
+         tcalc_data_rel_free_payload(&entry->data_rels[r]);
+         entry->data_rels[r].min_arity = UINT32_MAX;
+@@ -3281,7 +3332,7 @@
+ 
+     bool ok = true;
+     if (have_snap) {
+-        for (uint32_t r = 0u; ok && r < entry->data_dep_len; r++) {
++        for (uint32_t r = lower; ok && r < upper; r++) {
+             if (!stale_flags[r]) continue;
+             TcalcDataRelIndex *rel = &entry->data_rels[r];
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+@@ -3315,7 +3366,7 @@
+                 atom->expr.elems[0]->kind != ATOM_SYMBOL)
+                 continue;
+             SymbolId h = atom->expr.elems[0]->sym_id;
+-            for (uint32_t r = 0u; r < entry->data_dep_len; r++) {
++            for (uint32_t r = lower; r < upper; r++) {
+                 if (!stale_flags[r] || entry->data_rels[r].rel_sym != h)
+                     continue;
+                 ok = tcalc_data_rel_ingest_atom(entry, space, &entry->data_rels[r],
+@@ -3325,7 +3376,7 @@
+         }
+     }
+ 
+-    for (uint32_t r = 0u; ok && r < entry->data_dep_len; r++) {
++    for (uint32_t r = lower; ok && r < upper; r++) {
+         if (!stale_flags[r]) continue;
+         TcalcDataRelIndex *rel = &entry->data_rels[r];
+         if (!tcalc_data_rel_build_indexes(entry, rel, err, err_cap)) {
+@@ -3346,7 +3397,7 @@
+     }
+ 
+     if (!ok) {
+-        for (uint32_t r = 0u; r < entry->data_dep_len; r++) {
++        for (uint32_t r = lower; r < upper; r++) {
+             if (stale_flags[r])
+                 tcalc_data_rel_free_payload(&entry->data_rels[r]);
+         }
+@@ -3359,11 +3410,16 @@
+     entry->data_fact_len = total_facts;
+     entry->data_refresh_count++;
+ 
+-    /* Re-plan join orders against the refreshed live cardinalities. */
+-    for (uint32_t ji = 0u; ji < entry->join_len; ji++) {
+-        if (entry->joins[ji].plan_gen != entry->data_refresh_count)
+-            tcalc_plan_join_order(entry, &entry->joins[ji]);
++    /* The first producer uses the source leg order. Do not rank full
++     * joins using cardinalities from a partly refreshed source. */
++#ifdef TCALC_FIRST_REACHED_FACTS
++    if (partial) {
++        entry->data_replan_pending = entry->join_len != 0u;
++        return true;
+     }
++    if (entry->data_replan_pending) TCALC_FACT_EVENT(TCALC_FACT_COMPLETE_REPLAN, 1u);
++#endif
++    tcalc_space_replan_data_joins(entry);
+     return true;
+ }
+ 
+@@ -4931,8 +4987,16 @@
+             tcalc_binding_memo_enter(entry, resident.owner);
+         entry->memo_on_force = memo_opt && strcmp(memo_opt, "hybrid") == 0;
+ #endif
+-        bool refreshed = tcalc_space_refresh_data_facts(entry, space, message,
+-                                                         sizeof message, resident);
++#ifdef TCALC_FIRST_REACHED_FACTS
++        const char *selected_facts = resident_only && entry->data_dep_len
++            ? getenv("CETTA_TCALC_FIRST_FACTS") : NULL;
++        bool reached_facts = selected_facts && strcmp(selected_facts, "reached") == 0;
++        bool refreshed = reached_facts || tcalc_space_refresh_data_facts(
++            entry, space, message, sizeof message, resident, UINT32_MAX);
++#else
++        bool refreshed = tcalc_space_refresh_data_facts(
++            entry, space, message, sizeof message, resident);
++#endif
+ #else
+         bool refreshed = tcalc_space_refresh_data_facts(entry, space, message, sizeof message);
+ #endif
+@@ -4963,8 +5027,19 @@
+                                         entry->float_sym, ready_call, 0u,
+                                         &call_tc, message, sizeof message)) {
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+-                if (first_only)
++                if (first_only) {
++#ifdef TCALC_FIRST_REACHED_FACTS
++                    if (reached_facts) {
++                        TcalcFirstFactRead reached = {
++                            .resident = resident, .message = message, .capacity = sizeof message
++                        };
++                        handled = tcalc_space_exec_first(entry, call_tc, a, out, &reached);
++                    } else
++                        handled = tcalc_space_exec_first(entry, call_tc, a, out, NULL);
++#else
+                     handled = tcalc_space_exec_first(entry, call_tc, a, out);
++#endif
++                }
+                 else
+ #endif
+                 handled = tcalc_space_exec_slg(entry, call_tc, ready_call,
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -818,6 +818,15 @@
+ } TcalcSlgEdge;
+ 
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
++#ifdef TCALC_FIRST_REACHED_FACTS
++typedef struct {
++    TcalcResidentRead resident;
++    char *message;
++    size_t capacity;
++    uint64_t checked[(TCALC_SPACE_MAX_HEADS + 63u) / 64u];
++} TcalcFirstFactRead;
++#endif
++
+ typedef struct TcalcFirstReceive {
+     const struct TcalcFirstReceive *caller;
+     uint32_t clause, pc, query_depth;
+@@ -831,6 +840,9 @@
+     Atom *answer;
+     TcTerm empty, error;
+     uint32_t stack_depth;
++#ifdef TCALC_FIRST_REACHED_FACTS
++    TcalcFirstFactRead *facts;
++#endif
+ } TcalcFirstDemand;
+ #endif
+ 
+@@ -1440,6 +1452,25 @@
+                                     const TcalcFirstReceive *receive);
+ static void tcalc_slg_first_return(TcalcSlgState *st, TcTerm value);
+ static bool tcalc_first_proves_complete(TcalcSpaceCacheEntry *entry, TcTerm call);
++#ifdef TCALC_FIRST_REACHED_FACTS
++static bool tcalc_first_admit_strict_reads(TcalcSlgState *st, TcTerm call);
++
++static bool tcalc_first_demand_rel(TcalcSlgState *st, uint32_t rel) {
++    TcalcFirstFactRead *facts = st->first->facts;
++    if (rel >= st->entry->data_dep_len) return false;
++    uint64_t bit = UINT64_C(1) << (rel % 64u);
++    uint64_t *checked = &facts->checked[rel / 64u];
++    if (*checked & bit) return true;
++    TCALC_FACT_EVENT(TCALC_FACT_FIRST_FACT_READ, 1u);
++    if (!tcalc_space_refresh_data_facts(st->entry, st->entry->space, facts->message,
++            facts->capacity, facts->resident, rel))
++        return false;
++    /* The serial, effect-free attempt cannot change the source.
++     * In particular a nested probe cannot free an outer loan. */
++    *checked |= bit;
++    return true;
++}
++#endif
+ #endif
+ 
+ /* Execute one indexed data pattern match against REL, invoking either the next
+@@ -1455,6 +1486,12 @@
+     const TcalcExecClause *cl = &entry->clauses[clause_idx];
+     TcTerms *terms = entry->terms;
+     if (rel_idx >= entry->data_dep_len) return;
++#ifdef TCALC_FIRST_REACHED_FACTS
++    if (st->first && st->first->facts && !tcalc_first_demand_rel(st, rel_idx)) {
++        st->fallback = true;
++        return;
++    }
++#endif
+     TcalcDataRelIndex *rel = &entry->data_rels[rel_idx];
+     if (rel->atom_len == 0u) return;
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+@@ -1950,6 +1987,12 @@
+                     st->fallback = true;
+                     return;
+                 }
++#ifdef TCALC_FIRST_REACHED_FACTS
++                if (st->first->facts && !tcalc_first_admit_strict_reads(st, call)) {
++                    st->fallback = true;
++                    return;
++                }
++#endif
+                 TcalcFirstReceive continuation = {
+                     st->first->receive, clause_idx, pc + 1u, query_depth,
+                     op->target, locals
+@@ -2419,6 +2462,85 @@
+         tcalc_first_finite_head(entry, tc_item(entry->terms, call, 0u), 0u);
+ }
+ 
++#ifdef TCALC_FIRST_REACHED_FACTS
++enum { TCALC_FIRST_FOOTPRINT_KNOWN = 32u };
++
++static inline bool tcalc_first_mark_relation(
++        const TcalcSpaceCacheEntry *entry, uint64_t *bits, uint32_t rel) {
++    if (rel >= entry->data_dep_len) return false;
++    bits[rel / 64u] |= UINT64_C(1) << (rel % 64u);
++    return true;
++}
++
++/* The already-certified finite static call graph bounds this traversal.
++ * The footprint records relation IDs, never current facts or their answers. */
++static const uint64_t *tcalc_first_collect_relations(
++        TcalcSpaceCacheEntry *entry, uint32_t head, uint32_t words, uint32_t depth) {
++    if (head >= entry->head_count || depth >= TCALC_FIRST_STACK) return NULL;
++    uint8_t *cert = &entry->first_head[head];
++    if (!(*cert & TCALC_FIRST_FINITE_YES)) return NULL;
++    uint64_t *bits = entry->first_relation_footprints + (size_t)head * words;
++    if (*cert & TCALC_FIRST_FOOTPRINT_KNOWN) return bits;
++    for (uint32_t k = entry->head_off[head]; k < entry->head_off[head + 1u]; k++) {
++        const TcalcExecClause *cl = &entry->clauses[entry->head_clause_idx[k]];
++        for (uint32_t pc = 0u; pc < cl->op_len; pc++) {
++            const TcalcExecOp *op = &cl->ops[pc];
++            switch (op->kind) {
++            case TCEXEC_QUERY:
++                if (!tcalc_first_mark_relation(entry, bits, op->jump_pc)) return NULL;
++                break;
++            case TCEXEC_JOIN:
++                if (op->jump_pc >= entry->join_len) return NULL;
++                for (uint32_t l = 0u; l < entry->joins[op->jump_pc].nlegs; l++) {
++                    if (!tcalc_first_mark_relation(entry, bits,
++                            entry->joins[op->jump_pc].legs[l].rel_idx)) return NULL;
++                }
++                break;
++            case TCEXEC_CALL: {
++                uint32_t callee = tcalc_first_head_index(entry, tc_item(entry->terms, op->primary, 0u));
++                const uint64_t *reads = tcalc_first_collect_relations(entry, callee, words, depth + 1u);
++                if (!reads) return NULL;
++                for (uint32_t w = 0u; w < words; w++) bits[w] |= reads[w];
++                break;
++            }
++            default:
++                break;
++            }
++        }
++    }
++    *cert |= TCALC_FIRST_FOOTPRINT_KNOWN;
++    return bits;
++}
++
++/* A strict operand may run code after the first local value. Validate the
++ * data of the whole admitted subprogram before skipping any of that work:
++ * an opaque payload in its suffix could otherwise change the observation. */
++static bool tcalc_first_admit_strict_reads(TcalcSlgState *st, TcTerm call) {
++    TcalcSpaceCacheEntry *entry = st->entry;
++    uint32_t words = (entry->data_dep_len + 63u) / 64u;
++    if (!words) return true;
++    if (!entry->first_relation_footprints) {
++        entry->first_relation_footprints = calloc(
++            (size_t)entry->head_count * words, sizeof(*entry->first_relation_footprints));
++        if (!entry->first_relation_footprints) return false;
++    }
++    uint32_t head = tcalc_first_head_index(entry, tc_item(entry->terms, call, 0u));
++    const uint64_t *reads = tcalc_first_collect_relations(entry, head, words, 0u);
++    if (!reads) return false;
++    for (uint32_t w = 0u; w < words; w++) {
++        uint64_t pending = reads[w];
++        while (pending) {
++            uint32_t rel = 64u * w + (uint32_t)__builtin_ctzll(pending);
++            if (!tcalc_first_demand_rel(st, rel) ||
++                !tcalc_first_plain_relation(entry, &entry->data_rels[rel]))
++                return false;
++            pending &= pending - 1u;
++        }
++    }
++    return true;
++}
++#endif
++
+ /* The continuation borrows the caller's locals only within this synchronous
+  * expansion. Each resumption gets a fresh copy. A return from a subcall is
+  * not a root answer until its remaining caller frame succeeds. */
+@@ -2511,7 +2633,11 @@
+ }
+ 
+ static bool tcalc_space_exec_first(TcalcSpaceCacheEntry *entry, TcTerm call,
+-                                   Arena *a, CettaCallOutcome *out) {
++                                   Arena *a, CettaCallOutcome *out
++#ifdef TCALC_FIRST_REACHED_FACTS
++                                   , TcalcFirstFactRead *facts
++#endif
++                                   ) {
+     if (!entry->first_head) {
+         entry->first_head = calloc(entry->head_count, sizeof(*entry->first_head));
+         if (!entry->first_head) return false;
+@@ -2520,6 +2646,9 @@
+         .arena = a,
+         .empty = tc_symbol(entry->terms, "Empty", 5u),
+         .error = tc_symbol(entry->terms, "Error", 5u),
++#ifdef TCALC_FIRST_REACHED_FACTS
++        .facts = facts,
++#endif
+     };
+     if (!first.empty || !first.error) return false;
+     TcalcSlgState st = {.entry = entry, .language_id = CETTA_LANGUAGE_HE, .first = &first};

@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectRegion
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectRegion
+
+@[expose] public section
 
 /-!
 # Native observers of a rooted resolution
@@ -134,7 +138,7 @@ def Request.operands (r : Request σ) : List (Term σ) := RootedObserverLayout.o
 def Request.view (r : Request σ) (words : Array Word) (size : words.size = r.patterns.length + r.atoms.length) : View words :=
   RootedObserverLayout.view r.patterns r.atoms words size r.pattern
 
-private def Request.tag (r : Request σ) {words : Array Word} {size : words.size = r.patterns.length + r.atoms.length}
+def Request.tag (r : Request σ) {words : Array Word} {size : words.size = r.patterns.length + r.atoms.length}
     (i : Fin (r.view words size).occurrences.size) :=
   specification (r.answer.applyTerm r.needle) (NativeGuardRegion.operand r.answer r.atoms (r.view words size).size i)
 
@@ -244,3 +248,5 @@ theorem fetched_collect (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
     writes, marked, stable, retained, answered, exact, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverBlock
+
+end

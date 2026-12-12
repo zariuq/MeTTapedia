@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalApplication
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialObservedControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalSubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalApplication
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialObservedControls
 
 /-!
 # Growing observed compatible and incompatible material functions
@@ -11,6 +13,9 @@ function graphs, while their native application receipts differ. The
 sensitive section which sends one terminal receipt to a cycle is excluded
 by the constructed compatible classifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

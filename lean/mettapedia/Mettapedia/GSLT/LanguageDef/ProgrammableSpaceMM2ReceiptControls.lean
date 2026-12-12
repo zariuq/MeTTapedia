@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Controls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Controls
+
+@[expose] public section
 
 /-!
 # Source occurrence receipts and generated activations
@@ -111,3 +115,5 @@ theorem no_recovering_path_from_conclusion :
   contradiction
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ReceiptControls
+
+end

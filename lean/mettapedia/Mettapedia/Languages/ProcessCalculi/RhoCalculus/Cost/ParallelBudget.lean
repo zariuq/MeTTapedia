@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
 
 /-!
 # Event-count budgets for parallel cost-rho traces
@@ -8,6 +10,8 @@ Each wave contributes the cardinality of its occurrence-preserving receipt.
 This keeps a one-event wave and one event inside a wider wave at the same cost,
 and makes increasing a budget a monotone relaxation of the same relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

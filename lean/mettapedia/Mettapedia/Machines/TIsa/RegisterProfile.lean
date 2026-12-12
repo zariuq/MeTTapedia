@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.Machines.TIsa.CellEffects
+module
+
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.Machines.TIsa.CellEffects
 
 /-!
 # RegisterCode operands in the transform profile
@@ -9,6 +11,8 @@ Only scalar operations are interpreted here. Calls remain a compilation
 boundary. Literal operands consume no resource, and repeated register operands
 share their occurrence through the finite cell recipe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

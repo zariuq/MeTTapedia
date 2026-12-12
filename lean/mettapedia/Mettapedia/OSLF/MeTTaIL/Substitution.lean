@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Substitution for MeTTaIL (Locally Nameless)
@@ -28,6 +31,8 @@ alone do not uniquely determine the lift.
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008)
 - `mettail-rust/macros/src/gen/term_ops/subst.rs`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.Substitution
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnActive
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnOwned
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnActive
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnOwned
 
 /-!
 # Compound return preservation of the maintained owned source dispatcher
@@ -8,6 +10,9 @@ The surface owners are consumed in their actual priority order. The raw
 source theorem is used only after those owners decline. This is preservation
 of source return obligations, not equivalence to a native lowered body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

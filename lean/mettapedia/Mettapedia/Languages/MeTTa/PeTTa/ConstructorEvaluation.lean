@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorSpine
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorSpine
 
 /-!
 # Ordered source evaluations of constructor operands
@@ -8,6 +10,8 @@ own substitutions and run their suffixes in discovery order through the shared
 world. This finite judgment describes completed schedules, without asserting
 that all operands terminate or replacing them by a value oracle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

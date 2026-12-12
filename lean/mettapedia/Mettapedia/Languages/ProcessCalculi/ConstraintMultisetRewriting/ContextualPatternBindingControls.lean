@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
 
 /-!
 # Contextual pattern-binding controls
@@ -9,6 +11,8 @@ spine has no inverse, while ordinary application still permits it. An
 undeclared object-variable dependency is rejected. In contrast, inability to
 recover a symbolic right side must not reject a solvable flex-flex equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

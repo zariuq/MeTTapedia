@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitEquationComparison
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitEquationComparison
 
 /-!
 # All-label kit expansion on independently generated equation arrows
@@ -10,6 +12,8 @@ the reaction's existing rule, occurrence and IPO are retained. Consequently
 larger-kit bisimulation implies old-kit bisimulation at every interface and
 literal label, independently of the supplied padding representatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

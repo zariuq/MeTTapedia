@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
-import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
-import Mettapedia.Languages.HOLLight.ExportCodec
+module
+
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
+public import Mettapedia.Languages.HOLLight.ExportCodec
 
 /-!
 # Checked source roots for the recursive-space correspondence
@@ -11,6 +13,9 @@ Successful readback constructs their translation and cache-membership evidence,
 which instantiates the correspondence theorem for accepted source-policy replay.
 The numeral wrapper is retained in the natural zero term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

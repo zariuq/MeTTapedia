@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleDomain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperScheduleDomain
 
 /-!
 # Local exchanges generate every two-source schedule order
@@ -8,6 +10,8 @@ opposite sides generate the equivalence of interleavings. Normalization moves
 them to the selected left-then-right order without identifying source events.
 Native admission and interpretation of these exchanges are separate results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

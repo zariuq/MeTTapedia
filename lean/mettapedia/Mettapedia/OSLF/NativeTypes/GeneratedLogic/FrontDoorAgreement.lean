@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
-import Mettapedia.OSLF.NativeTypes.Executable
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
+public import Mettapedia.OSLF.NativeTypes.Executable
 
 /-!
 # Both front doors, on installed drivers
@@ -19,6 +21,9 @@ own strategies elsewhere, and its answers are the query's meaning (`askThrough_p
 **Driver formulas.** A driver formula asked of the runtime directly has its closed formula along a reading that admits
 it (`closedOf`), answered by the generated front door (`frontDoorOn`); the two agree (`agreesOn_of_frontDoorOn`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

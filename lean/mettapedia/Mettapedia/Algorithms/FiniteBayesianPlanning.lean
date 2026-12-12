@@ -1,17 +1,19 @@
-import Mettapedia.Algorithms.FiniteBayesRefinement
-import Mettapedia.Algorithms.FiniteBayesReduction
-import Mettapedia.Algorithms.FiniteBayesAggregation
-import Mettapedia.Algorithms.FiniteCoupling
-import Mettapedia.Algorithms.FiniteControlledCoupling
-import Mettapedia.Algorithms.FiniteAdaptivePolicy
-import Mettapedia.Algorithms.CertifiedFiniteChoice
-import Mettapedia.Algorithms.CertifiedLogScore
-import Mettapedia.Algorithms.ResumableComparison
-import Mettapedia.Algorithms.ConstrainedChoice
-import Mettapedia.Algorithms.CompleteConstraintChoice
-import Mettapedia.Algorithms.ConstrainedBayesianDecision
-import Mettapedia.Algorithms.FiniteExecutionCoupling
-import Mettapedia.Algorithms.FiniteKLCertificate
-import Mettapedia.Algorithms.FiniteBayesianDecision
-import Mettapedia.Algorithms.ResumableLogChoice
-import Mettapedia.Algorithms.BayesianDecisionControls
+module
+
+public import Mettapedia.Algorithms.FiniteBayesRefinement
+public import Mettapedia.Algorithms.FiniteBayesReduction
+public import Mettapedia.Algorithms.FiniteBayesAggregation
+public import Mettapedia.Algorithms.FiniteCoupling
+public import Mettapedia.Algorithms.FiniteControlledCoupling
+public import Mettapedia.Algorithms.FiniteAdaptivePolicy
+public import Mettapedia.Algorithms.CertifiedFiniteChoice
+public import Mettapedia.Algorithms.CertifiedLogScore
+public import Mettapedia.Algorithms.ResumableComparison
+public import Mettapedia.Algorithms.ConstrainedChoice
+public import Mettapedia.Algorithms.CompleteConstraintChoice
+public import Mettapedia.Algorithms.ConstrainedBayesianDecision
+public import Mettapedia.Algorithms.FiniteExecutionCoupling
+public import Mettapedia.Algorithms.FiniteKLCertificate
+public import Mettapedia.Algorithms.FiniteBayesianDecision
+public import Mettapedia.Algorithms.ResumableLogChoice
+public import Mettapedia.Algorithms.BayesianDecisionControls

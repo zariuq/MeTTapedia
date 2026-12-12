@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
-import Mettapedia.OSLF.Syntax.BinderLocalPremise
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
+public import Mettapedia.OSLF.Syntax.BinderLocalPremise
 
 /-!
 # Local premises of the Chapter 7 lambda rule polynomial
@@ -10,6 +12,8 @@ application congruence has a root premise; abstraction congruence has a
 premise under exactly one term binder. This comparison keeps the premise
 context explicit before compiling rules from a canonical authored language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

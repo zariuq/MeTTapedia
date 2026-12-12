@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
 
 /-!
 # Probabilistic Event Calculus (WM- and Rewrite-Grounded)
@@ -14,6 +16,9 @@ Core ideas:
 - WM grounding is via query encoders and `BinaryWorldModel.evidence`.
 - Rewrite integration is explicit via `WMRewriteRule` / `WMRewriteRuleSigma`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
 

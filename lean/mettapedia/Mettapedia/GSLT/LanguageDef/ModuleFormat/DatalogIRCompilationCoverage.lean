@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgram
 
 /-! Compilation succeeds whenever the finite vocabulary contains the source
 names and literals. The executable compiler is unchanged; coverage is proved
 for its actual lookups and ordered premise compilation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

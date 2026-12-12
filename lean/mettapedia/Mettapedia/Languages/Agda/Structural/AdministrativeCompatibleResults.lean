@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeCompatibleFold
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeCompatibleFold
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

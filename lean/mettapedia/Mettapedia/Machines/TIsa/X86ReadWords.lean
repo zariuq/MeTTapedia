@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.SailRange
-import Mettapedia.Machines.TIsa.X86Execution
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Machines.TIsa.SailRange
+public import Mettapedia.Machines.TIsa.X86Execution
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Word and signed-displacement reads in the original Sail model
@@ -16,6 +18,9 @@ Controls cover changed and missing high bytes, alignment and sign extension.
 Instruction fetch, effective-address decoding and full native load templates
 remain separate composition obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -354,9 +359,9 @@ theorem signed_displacement_exact (state : State) (base : BitVec 48)
 
 namespace Controls
 
-private def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
 
-private def mapped (value : Word) : State :=
+def mapped (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .app_view true
   let registers := registers.insert .rip (0x2000#64)
   let registers := registers.insert .seg_hidden_attrs attributes
@@ -394,7 +399,7 @@ theorem changed_high_byte_refuses_original_word :
   intro wrong
   exact (by decide : (0x1123456789abcdef#64) ≠ (0x0123456789abcdef#64)) (EStateM.Result.ok.inj wrong).1
 
-private def truncated (value : Word) : State := { mapped value with mem := (mapped value).mem.erase 4103 }
+def truncated (value : Word) : State := { mapped value with mem := (mapped value).mem.erase 4103 }
 
 theorem missing_high_byte_refused :
     (Functions.rb 8 (0x1000#64) ":R").run (truncated (0x0123456789abcdef#64)) =

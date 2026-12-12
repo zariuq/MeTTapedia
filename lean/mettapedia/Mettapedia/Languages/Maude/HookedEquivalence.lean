@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Maude.Semantics
+module
+
+public import Mettapedia.Languages.Maude.Semantics
 
 /-! Equations with an explicit imported primitive boundary. Conditional
 premises use this whole relation, including imported equations and hooks.
 The ordinary equation theory embeds by choosing no hook steps. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

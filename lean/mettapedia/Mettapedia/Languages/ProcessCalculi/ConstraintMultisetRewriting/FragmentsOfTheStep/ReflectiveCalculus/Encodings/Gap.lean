@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Criteria
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Strict
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Criteria
 
 /-!
 # The gap between the uniform criterion and Gorla's compositionality, narrowed
@@ -28,6 +30,9 @@ reduction sensitive, both holes of the parallel context are at top level; that p
 source and this target, is the missing step from this module to his full criteria. It is not proved
 here, and the separation is not claimed for contexts with guarded holes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

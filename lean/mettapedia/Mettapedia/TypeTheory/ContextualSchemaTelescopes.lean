@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualComprehension
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import Mettapedia.GSLT.Core.ContextualComprehension
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Relative dependent telescopes and their arguments
@@ -13,6 +15,8 @@ identifies these tuples with substitutions into the extended context.
 The empty telescope does not require an inhabited term type or a terminal
 context. The equality of terms remains a property of the chosen model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.BiformTheory
-import Mettapedia.GSLT.LanguageDef.BiformCertificateBoundary
-import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
-import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
-import Mettapedia.Logic.HOL.HenkinInstitutionCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformTheory
+public import Mettapedia.GSLT.LanguageDef.BiformCertificateBoundary
+public import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
+public import Mettapedia.GSLT.LanguageDef.ClosedTheorySemanticTarget
+public import Mettapedia.Logic.HOL.HenkinInstitutionCanary
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LayoutLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutLowering
 
 /-!
 # Layout accessors over `BitVec 64`
@@ -9,6 +11,8 @@ core's `BitVec 64` operations, and `eval_toNat` proves the two agree: the
 accessors' meaning is the standard fixed-width bitvector semantics, so the
 `BitVec` library and its kernel-checked rewriting apply to them directly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

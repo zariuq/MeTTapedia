@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelModalEnumeration
-import Mettapedia.OSLF.Syntax.RhoScopedParallelModalControls
-import Mettapedia.GSLT.Logic.EnumerationMetric
-import Mettapedia.OSLF.Framework.LogicalMetric
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelModalEnumeration
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelModalControls
+public import Mettapedia.GSLT.Logic.EnumerationMetric
+public import Mettapedia.OSLF.Framework.LogicalMetric
 
 /-!
 # Original rho interaction questions and FM's enumerated logical metric
@@ -17,6 +19,9 @@ conjunction adequacy, established separately, needs no such hypothesis.
 Numerical ranks depend on the enumeration, and no runtime decidability,
 communication-cost interpretation or funding statement is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

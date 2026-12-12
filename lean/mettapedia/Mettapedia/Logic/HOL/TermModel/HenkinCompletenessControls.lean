@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+module
+
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
 
 /-!
 # Controls for the classical Henkin corollaries
@@ -28,6 +30,8 @@ Negative:
   false and with `p₀` true both satisfy it (`excludedMiddleTheory_not_provable_atom`,
   `excludedMiddleTheory_not_provable_not_atom`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

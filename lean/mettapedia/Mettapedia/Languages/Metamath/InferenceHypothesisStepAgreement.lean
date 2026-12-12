@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
-import Mettapedia.Languages.Metamath.InferenceProjectionRuntimeClassification
+module
+
+public import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
+public import Mettapedia.Languages.Metamath.InferenceProjectionRuntimeClassification
 
 /-!
 # Exact live steps for projected active hypotheses
@@ -12,6 +14,9 @@ classification from an in-scope live hypothesis object.
 The static zero-premise rule application and root-pinned typed leaf live in
 `InferenceActiveHypothesisLeaf`; this module does not redefine them.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceHypothesisStepAgreement
 

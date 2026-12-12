@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.CwfYonedaProductSections
-import Mettapedia.TypeTheory.CwfYonedaFutureArgumentInitial
-import Mettapedia.TypeTheory.RightKanInitialValue
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaProductSections
+public import Mettapedia.TypeTheory.CwfYonedaFutureArgumentInitial
+public import Mettapedia.TypeTheory.RightKanInitialValue
 
 /-!
 # Complete native dependent function fibres of an original CwF
@@ -10,6 +12,9 @@ by its value at the actual generic future argument. Source beta, eta and
 substitution turn that complete generic body into an original function.
 The two comparisons use the chosen native right-Kan product throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

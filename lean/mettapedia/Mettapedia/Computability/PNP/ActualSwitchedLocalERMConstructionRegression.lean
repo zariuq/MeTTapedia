@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalERMConstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalERMConstruction
 
 /-!
 # Regression checks for the actual switched-local ERM construction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalERMConstruction
 These checks keep the manuscript-shaped construction connected to the concrete
 ZAB ERM small-image route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
 
 /-!
 # Second-order frames inside dependent frames: reflection, and the identity off the image
@@ -17,6 +19,9 @@ sends a metavariable with parameters to its eta expansion `λx̄. m x̄`. The ca
 no eta for products, so this is not convertible to the variable `m`; the translated identity acts as
 the identity on translated terms (`translation_id_image`) but not on every judged term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

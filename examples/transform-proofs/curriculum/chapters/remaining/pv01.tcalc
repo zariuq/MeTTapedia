@@ -1,0 +1,1 @@
+(define prog () Command (CSeq (CAsgn zero (ANum two)) (CAsgn one (APlus (AVar zero) (ANum one)))))

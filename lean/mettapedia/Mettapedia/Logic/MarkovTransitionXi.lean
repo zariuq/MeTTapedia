@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WMMarkovCanonical
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
-import Mettapedia.OSLF.Framework.EvidenceSemantics
+module
+
+public import Mettapedia.Logic.WMMarkovCanonical
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
 
 /-!
 # Direct Xi Interface for Markov Transition Atoms
@@ -22,6 +24,9 @@ Negative example:
 * this interface does not claim that `link(i,j)` and `link(j,m)` compose via the
   generic PLN additive screening rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovTransitionXi
 

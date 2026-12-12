@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.SupportGrowth
+module
+
+public import Mettapedia.QuantumTheory.YangMills.SupportGrowth
 
 /-!
 # Support-growth recurrence regression checks
@@ -8,6 +10,8 @@ the thicken-only linear envelope with its tightness witness, and the
 dichotomy theorem.  Axiom audits are guarded so any future `sorry` or extra
 axiom fails the build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

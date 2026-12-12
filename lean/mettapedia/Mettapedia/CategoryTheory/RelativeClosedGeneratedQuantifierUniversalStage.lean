@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelIteration
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelIteration
 
 /-!
 # A realized successor is determined by its old meanings
@@ -9,6 +11,9 @@ function objects. The six authored equations then earn its local quantifier
 qualification. Complete operation uniqueness determines both new arrows;
 no new-operator image or whole-expression compatibility is an input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -26,13 +31,13 @@ variable {D : Type w} [Category.{z} D]
 variable [CartesianMonoidalCategory D] [MonoidalClosed D] [HasFiniteLimits D]
 variable {quantifiers : InternalPredicateQuantifiedObject.Operations D} {stage : Stage C}
 
-private theorem conjunction_retained :
+theorem conjunction_retained :
     stage.next.language.conjunction.code =
       (stage.inclusion.rawArrow stage.language.conjunction).code :=
   SignatureMap.arrow_code_compose (arrowInclusion stage.presentation stage.language)
     (equationInclusion stage.presentation stage.language) stage.language.conjunction
 
-private theorem truth_retained :
+theorem truth_retained :
     stage.next.truth.code = (stage.inclusion.rawArrow stage.truth).code :=
   SignatureMap.arrow_code_compose (arrowInclusion stage.presentation stage.language)
     (equationInclusion stage.presentation stage.language) stage.truth

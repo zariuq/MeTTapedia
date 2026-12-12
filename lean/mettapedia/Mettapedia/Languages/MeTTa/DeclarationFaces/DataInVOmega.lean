@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
-import Mathlib.SetTheory.ZFC.VonNeumann
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Faces
+public import Mathlib.SetTheory.ZFC.VonNeumann
+public import Mathlib.Logic.Encodable.Basic
 
 /-!
 # Finite data lives in V_ω
@@ -19,6 +21,8 @@ ordinal of its code, an application to the Kuratowski pair of its head and the l
 So the set a sort denotes (`Signature.Denotes`) is read as a subset of `V_ω` (`denotesSet`), and the
 model of a defined function as a function between such subsets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

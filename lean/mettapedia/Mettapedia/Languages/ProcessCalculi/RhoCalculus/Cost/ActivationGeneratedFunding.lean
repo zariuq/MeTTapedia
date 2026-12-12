@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGenerated
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGenerated
 
 /-!
 # Source admission for isolated generated whole funding
@@ -8,6 +10,9 @@ and then compares exact decoded channel locations and the literal purse head.
 A successful result enables an actual positive CostStep. This is source
 enablement; general target-substitution adequacy is a separate comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

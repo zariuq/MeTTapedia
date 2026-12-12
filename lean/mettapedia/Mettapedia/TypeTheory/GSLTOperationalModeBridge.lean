@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # GSLTs in the operational / intensional / extensional mode triangle
@@ -35,6 +37,8 @@ the relational skeleton of an intensional mode, not proof-relevant path data.
 Proof-relevant routes and dependent identity elimination remain additional
 displayed capabilities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

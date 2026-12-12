@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelSignature
-import Mettapedia.Languages.MM0.Kernel.BoundRenaming
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSignature
+public import Mettapedia.Languages.MM0.Kernel.BoundRenaming
 
 /-!
 # Native sorting and independence controls for HOL syntax
@@ -9,6 +11,8 @@ bound slot. Equal constructor profiles retain distinct named references.
 Ordinary term sorting permits variable identification, while theorem
 substitution retains MM0's separate bound-variable independence condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Nearest named binding and positional lookup agree. Source-order binding
 groups are reversed when pushed, so the last binder is nearest in both
 representations. Values are opaque to all lookup and shadowing laws. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

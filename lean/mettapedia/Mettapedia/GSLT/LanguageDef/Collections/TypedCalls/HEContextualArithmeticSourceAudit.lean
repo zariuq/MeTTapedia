@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
 
 /-! # Axiom audit for contextual arithmetic source calls -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
 

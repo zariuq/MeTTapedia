@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Realizers
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Realizers
 
 /-!
 # Spines of computing constants
@@ -30,6 +32,8 @@ realizer of a number lies in a family of candidates indexed by shapes whenever
 the base case lies in the family at zero and the step sends realizers of a
 shape and of the family there into the family at the successor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassing
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassing
 
 /-!
 # Schedules for Abstract Belief Propagation
@@ -12,6 +14,8 @@ This layer adds **execution structure** on top of the algebraic BP core:
 The core equations remain in `MessagePassing.lean`; this file only specifies how
 to apply them over time.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

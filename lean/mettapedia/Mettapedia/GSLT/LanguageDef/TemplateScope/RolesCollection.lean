@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesBoundary
 
 /-!
 # Binding by role: collection is an observation
@@ -34,6 +36,8 @@ run once more, so its own names are private to the run (`private_inside`),
 and the store outside is the store it was taken against (`collectFirst`,
 `constrainFirst` return it unchanged by the observation).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles.Collection
 

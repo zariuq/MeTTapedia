@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
 
 /-!
 # Raw unityped syntax and declaration-aware typed erasure
@@ -26,6 +28,8 @@ The erasure has the following exact boundary:
 Thus the unityped index is structural metadata of the formal interface.  It
 is not an internal self-containing universe or a runtime type tag.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

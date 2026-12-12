@@ -1,4 +1,8 @@
-import Algorithms.MeTTa.Simple.Backend.OptimizedEval
+module
+
+public import Algorithms.MeTTa.Simple.Backend.OptimizedEval
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.OptimizedEvalContracts
 

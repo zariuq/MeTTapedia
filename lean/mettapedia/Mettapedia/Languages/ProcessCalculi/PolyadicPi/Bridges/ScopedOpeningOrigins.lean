@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkingLabels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningExecution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkingLabels
 
 /-!
 # Prefix origins through physical private-scope opening
@@ -9,6 +11,9 @@ prefix origins. Guards are reindexed as suspended syntax. The opened marking
 therefore retains the chosen input, output and continuation through actual
 scope equations and retained-server unfolding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

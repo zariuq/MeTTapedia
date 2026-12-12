@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationInterpretation
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # Equation-model controls for the reflective presentation
@@ -9,6 +11,8 @@ its two process variables remain distinct constructor arguments. The existing
 equational quotient identifies every commutativity instance. These controls
 mark the difference between free binding terms and the equation rung.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

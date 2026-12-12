@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentSpecifications
-import Mettapedia.GSLT.Core.OperationalReadbackEvidence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentSpecifications
+public import Mettapedia.GSLT.Core.OperationalReadbackEvidence
 
 /-!
 # Native specifications alongside actual core-rho execution prefixes
@@ -14,6 +16,9 @@ execution-functor action. Certificates for the initial program are retained
 with its history; they are not silently retyped as certificates of the final
 program. This distinction applies to every coherent native specification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

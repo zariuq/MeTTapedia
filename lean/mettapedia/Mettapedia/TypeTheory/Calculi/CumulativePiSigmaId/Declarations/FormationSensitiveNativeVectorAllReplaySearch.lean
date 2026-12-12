@@ -1,7 +1,10 @@
-import Mettapedia.Data.List.OrderedPrefilter
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchComparison
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
+module
+
+public import Mettapedia.Data.List.OrderedPrefilter
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchComparison
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
+import all Init.Prelude
 
 /-!
 # Exact replay search for the native Vector result
@@ -10,6 +13,9 @@ The order and identities of the declared rules determine the returned
 certificate. The constant spine excludes rules that cannot match. A retained
 conversion validates the middle code using the original certified endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,7 +41,7 @@ private theorem spineHead_subst {Head : Type} {n m : Nat}
   | var _ | head _ | pi _ _ | sigma _ _ | id _ _ _ | lam _ | pair _ _ | fst _ | snd _ | refl _ =>
       simp [spineHead] at headed
 
-private abbrev Rule := Fin Checking.table.length
+abbrev Rule := Fin Checking.table.length
 
 private def ruleKey (index : Rule) : DeclName × Nat :=
   if index.val < 2 then (natEliminateName, 4) else (vecEliminateName, 6)
@@ -68,12 +74,12 @@ private theorem rowResult_uses_spine {n : Nat} (term : Tower.Tm n) (index : Rule
       simpa only [ExecutableSchemaMatching.reconstruct_sound search] using
         spineHead_subst assignment (rule_spineHead index)
 
-private abbrev natZeroRule : Rule := ⟨0, by decide⟩
-private abbrev natSuccRule : Rule := ⟨1, by decide⟩
-private abbrev vecNilRule : Rule := ⟨2, by decide⟩
-private abbrev vecConsRule : Rule := ⟨3, by decide⟩
+abbrev natZeroRule : Rule := ⟨0, by decide⟩
+abbrev natSuccRule : Rule := ⟨1, by decide⟩
+abbrev vecNilRule : Rule := ⟨2, by decide⟩
+abbrev vecConsRule : Rule := ⟨3, by decide⟩
 
-private def candidates (key : Option (DeclName × Nat)) : List Rule :=
+def candidates (key : Option (DeclName × Nat)) : List Rule :=
   if key = some (natEliminateName, 4) then [natZeroRule, natSuccRule]
   else if key = some (vecEliminateName, 6) then [vecNilRule, vecConsRule]
   else []
@@ -114,7 +120,7 @@ theorem root_eq {n : Nat} (term : Tower.Tm n) : root term = NativeVectorAll.sear
 local instance : DecidableRel NativeVectorAll.rules.headEq :=
   fun h u => inferInstanceAs (Decidable (Tower.rules.headEq h u))
 
-private def retainedCompare
+def retainedCompare
     (search : {n : Nat} → Tower.Tm n → Option (NativeVectorAll.decoder.Code n))
     (fuel : Nat) {n : Nat} (left right : Tower.Tm n) :
     Option (StructuralConversionCode.Code Tower.Head NativeVectorAll.decoder.Code n) := do
@@ -125,7 +131,7 @@ private def retainedCompare
   if middle.check NativeVectorAll.rules.headEq NativeVectorAll.decoder.decode first.term second.term
     then some recipe else none
 
-private def choicesWith
+def choicesWith
     (search : {n : Nat} → Tower.Tm n → Option (NativeVectorAll.decoder.Code n)) :
     FormationSensitiveElaboration.Choices Tower.Head NativeVectorAll.decoder.Code :=
   { NativeVectorAll.choices with

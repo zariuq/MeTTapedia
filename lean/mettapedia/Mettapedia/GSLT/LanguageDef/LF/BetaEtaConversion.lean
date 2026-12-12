@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LFTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFTyping
 
 /-!
 # Beta-eta conversion for LF terms
@@ -9,6 +11,8 @@ against an independently stated reduction relation.  Typing is deliberately
 not folded into this layer: clients must establish that both compared terms
 are well typed before using conversion in a typing rule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFBetaEta
 

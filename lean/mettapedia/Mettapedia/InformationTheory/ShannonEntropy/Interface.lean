@@ -1,7 +1,9 @@
-import Mettapedia.InformationTheory.ShannonEntropy.Faddeev
-import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
-import Mettapedia.InformationTheory.ShannonEntropy.ShannonKhinchin
-import KnuthSkilling.Information.InformationEntropy
+module
+
+public import Mettapedia.InformationTheory.ShannonEntropy.Faddeev
+public import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
+public import Mettapedia.InformationTheory.ShannonEntropy.ShannonKhinchin
+public import KnuthSkilling.Information.InformationEntropy
 
 /-!
 # Unified Entropy Axiom Interface
@@ -74,6 +76,8 @@ assumptions or an absolute minimum number of axioms.
 * Shannon, C.E. "A Mathematical Theory of Communication" (1948) - Original axioms
 * Khinchin, A.I. "Mathematical Foundations of Information Theory" (1957) - Reformulation
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 

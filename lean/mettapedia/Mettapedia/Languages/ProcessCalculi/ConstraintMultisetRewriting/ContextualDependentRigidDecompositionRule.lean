@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionSpine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionSpine
 
 /-!
 # Rigid–rigid decomposition inside the solver
@@ -16,6 +18,9 @@ the pattern rule solves the newest metavariable. Otherwise the decomposition is 
 **decomposition round** tries this rule and then the rigid round; every refutation it reports is
 certified and every progress removes a declaration or is a progress of the rigid round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,15 +114,15 @@ def decomposeActive (fuel : Nat) {Γ : Context S.R} {scopeType : TypeOver Γ} (s
                   have typedLeft := active.left.typed
                   have typedRight := active.right.typed
                   have leftArgument := (application_below facts scope.target.formed (scope.localIndex head) headShape
-                    (by rw [leftCode] at typedLeft; exact typedLeft)).1
+                    (show Typed S.R scope.target.raw (.app (.var (scope.localIndex head)) left) active.type.code by rw [leftCode] at typedLeft; exact typedLeft)).1
                   have rightArgument := (application_below facts scope.target.formed (scope.localIndex head) headShape
-                    (by rw [rightCode] at typedRight; exact typedRight)).1
+                    (show Typed S.R scope.target.raw (.app (.var (scope.localIndex head)) right) active.type.code by rw [rightCode] at typedRight; exact typedRight)).1
                   let argument : Active scope.target :=
                     ⟨argumentType.val, ⟨left, by rw [argumentType.property]; exact leftArgument⟩,
                       ⟨right, by rw [argumentType.property]; exact rightArgument⟩⟩
                   some ⟨argument, fun solution =>
                     decompose_scoped facts roots heads algebra complete scope head active argument
-                      (by rw [headShape]; exact congrArg (fun code => Tm.pi code codomain) argumentType.property.symm)
+                      (show Ctx.lookup scope.target.raw (scope.localIndex head) = .pi argument.type.code codomain by rw [headShape]; exact congrArg (fun code => Tm.pi code codomain) argumentType.property.symm)
                       leftCode rightCode (isRigidBase_spec scope base) solution⟩
             else none
         | _ => none

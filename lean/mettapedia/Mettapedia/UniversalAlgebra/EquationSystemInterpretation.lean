@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.Interpretation
-import Mettapedia.UniversalAlgebra.EquationalLogic
+module
+
+public import Mettapedia.UniversalAlgebra.Interpretation
+public import Mettapedia.UniversalAlgebra.EquationalLogic
 
 /-!
 # Interpretations between equation systems
@@ -9,6 +11,8 @@ when every translated source equation is a generated consequence of the target
 system.  Such interpretations transport all equational consequences and pull
 target models back to source models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

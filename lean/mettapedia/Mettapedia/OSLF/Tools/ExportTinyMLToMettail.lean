@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.Export
 open Mettapedia.OSLF.MeTTaIL.Syntax

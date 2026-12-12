@@ -1,9 +1,11 @@
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.RankOneTrichotomy
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.ElementaryHolonomy
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.TransferRigidity
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.ForgettingGeometryProvenance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.RankOneTrichotomy
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.ElementaryHolonomy
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.TransferRigidity
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.ForgettingGeometryProvenance
 
 /-!
 # Coupling, curvature, and the geometry of forgetting
@@ -18,3 +20,5 @@ decomposition claims, nonlinear trained-network transfer, and the
 physics-motivated logarithmic localization law remain outside the formal
 scope.
 -/
+
+@[expose] public section

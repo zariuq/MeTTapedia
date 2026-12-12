@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
-import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
 
 /-! # Textual controls for collection-algebra admission -/
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 open Mettapedia.OSLF.MeTTaIL.Syntax

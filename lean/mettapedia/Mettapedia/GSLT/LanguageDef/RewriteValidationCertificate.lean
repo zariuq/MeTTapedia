@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostInteractionClosure
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostInteractionClosure
 
 /-!
 # Structural certificates for authored rewrite validation
@@ -13,6 +15,9 @@ The executable Boolean front end is useful for large authored presentations
 because each rewrite can be certified independently.  Unchanged rows can then
 reuse their theorem without normalizing the whole language validator again.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

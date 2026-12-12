@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.EquationalCenter
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLiftingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigma
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLiftingControls
 
 /-!
 # A computed dependent projection solution
@@ -9,6 +11,9 @@ actual flexible-variable solver. Its answer sets X to Ground and retains
 the independently supplied proof, with its type rewritten accordingly.
 The pair roundtrip is eta-equal, but not raw syntactic identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

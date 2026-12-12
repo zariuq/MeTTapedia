@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTPhysicalAuthority
-import Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWireCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTPhysicalAuthority
+public import Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWireCompilation
 
 /-!
 # Shared-pattern physical authority for CertificateGSLT shields
@@ -21,6 +23,9 @@ after the same shared decoder, materializer, and logical checker succeed.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKCertificateGSLTSharedPhysicalShield`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKCertificateGSLTSharedPhysicalShield`; it is now `Mettapedia.GSLT.LanguageDef.CertificateGSLTSharedPhysicalAuthority`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

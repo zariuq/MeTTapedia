@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
 
 /-!
 # Authored bag rewrites compiled to takes and makes
@@ -22,6 +24,9 @@ bag is one row, and the rest is the frame of the firing.
   successor is not observed (`Controls.equal_occurrences`). The order of the
   rules is no priority (`Controls.race_steps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -646,7 +651,7 @@ theorem race_steps (target : Pattern) :
 at one token leaves `Left` alone or `Right` alone. -/
 theorem race_firing_exclusive {O : Type} [DecidableEq O] [Infinite O] {program : List SRule}
     (compiled : compile race = .ok program) {s : SState O} (reads : ReadsBag s (rows [token]))
-    (g : Firing O E {r | r ∈ program} s.frame) (admitted : (schematicStep O program).Admits (s := s) g) :
+    (g : Firing O E (Program.ofList program) s.frame) (admitted : (schematicStep O program).Admits (s := s) g) :
     ReadsBag ((schematicStep O program).result g admitted) (rows [leftWon]) ∨
       ReadsBag ((schematicStep O program).result g admitted) (rows [rightWon]) := by
   obtain ⟨after, rewrites, resultReads⟩ := readsBag_backward (compile_fragment compiled) reads g admitted

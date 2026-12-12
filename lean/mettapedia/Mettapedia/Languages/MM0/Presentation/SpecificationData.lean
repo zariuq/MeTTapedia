@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissionCorrespondence
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
 
 /-!
 # Resolved MM0 specifications and proof declarations as data
@@ -8,6 +10,9 @@ Specification entries retain declaration kinds, complete payloads and order.
 An absent expected definition body is distinct from a supplied body. Proof
 declarations retain the auxiliary flag and the actual admission witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

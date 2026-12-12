@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedAdmissible
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedAdmissible
 
 /-!
 # The derived program hosts the presentation as read
@@ -15,6 +17,9 @@ every accepted language it is so:
 * so the derived presentation has the soup semantics of the presentation as read (`termLexicon_soupSource`), and
   its compiled program hosts that semantics (`termHosting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

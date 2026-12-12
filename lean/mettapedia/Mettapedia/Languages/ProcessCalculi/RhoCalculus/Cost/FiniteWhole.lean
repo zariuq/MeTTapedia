@@ -1,7 +1,45 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
-import Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.List.Sort
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+@[expose] public section
 
 /-!
 # The finite synchronous Cost language with admitted reflection
@@ -30,7 +68,7 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
 
 /-- Synchronous communication uses the same quote/drop declaration and the
 same selected rule name; its output constructor has the extra continuation. -/
-def sourceReflection : AdmittedProfile rhoSyncCalc :=
+@[expose] def sourceReflection : AdmittedProfile rhoSyncCalc :=
   ⟨rhoReflectionProfile, by decide +kernel⟩
 
 theorem equation_premiseFree (equation : Equation) (member : equation ∈ rhoSyncCalc.equations) :
@@ -82,7 +120,7 @@ def presentation : ValidatedReflectiveLanguageDef where
 
 theorem both_equations_retained : presentation.core.language.equations =
     [costBaseEquationDecl rhoQuoteDropEquation,
-      costWrappedEquationDecl rhoSyncIGSLT rhoQuoteDropEquation] := rfl
+      costWrappedEquationDecl rhoSyncIGSLT rhoQuoteDropEquation] := by rfl
 
 theorem all_three_payloads_retained :
     communicationDecoration.costRetypedSourceContext =

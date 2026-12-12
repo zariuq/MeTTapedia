@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DemandExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+module
+
+public import Mettapedia.GSLT.Compilation.DemandExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
 
 /-!
 # Fair saturation of demand rules
@@ -12,6 +14,9 @@ is the existing positive set-store closure of the emitted ground rules.
 The oracle interface distinguishes an answer prefix from evidence of
 exhaustion. This distinction is needed even for a call with no outputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-!
 # An infinite declaration family has a finite computed binding roster
@@ -9,6 +11,8 @@ selected hole updates the actual remaining equations, preserves the model,
 and drops its finite model potential from five nodes to two. A declaration
 outside the roster is still detected by the ordinary support checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

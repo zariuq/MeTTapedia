@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.FuelConvergenceInterpreter
-import MettaHyperonFull.Proofs.BindingLaws
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FuelConvergenceInterpreter
+public import MettaHyperonFull.Proofs.BindingLaws
 
 /-!
 # Exact control steps of the existing minimal interpreter
@@ -9,6 +11,8 @@ existing stack machine. They retain its binding materialization and real
 work-queue driver. Integer guard computations use the existing grounding
 implementations; no alternate evaluator or guest primitive is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

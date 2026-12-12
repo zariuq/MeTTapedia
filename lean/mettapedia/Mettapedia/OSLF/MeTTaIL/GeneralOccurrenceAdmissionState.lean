@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
 
 /-!
 # Retained admission and universe-scan obligations
@@ -8,6 +10,9 @@ retains that scan or records its completion, so a reachable settled frontier
 has actually finished it. Static admission failures are distinguished from
 runtime equation and premise obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mathlib.Data.List.Sections
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Tactic.NormNum
+module
+
+import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.List.Sections
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Occurrence multiplicities and triangle intersection work
@@ -14,6 +17,8 @@ have separate bounds. They do not bound arbitrary proof multiplicities or prove
 the native iterator's operation count. Index construction, range seeks and
 prefix navigation must be charged in that separate correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

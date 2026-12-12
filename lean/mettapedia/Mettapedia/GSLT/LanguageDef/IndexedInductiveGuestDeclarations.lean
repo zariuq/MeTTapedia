@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationAdmissionReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypes
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationAdmissionReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-!
 # Generated indexed declarations checked in source-prefix order
@@ -20,6 +22,9 @@ Formation, positivity, dependent meaning and computation preservation remain
 distinct obligations. In particular an empty constructor inventory still has a
 family and an eliminator to check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Surface
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Surface
 
 /-!
 # Template scope: lexical fresh with binder identities, and the translator from rule M
@@ -75,6 +77,8 @@ its pattern and body.
   fresh and rule M elaborate every form to the same term, so they agree on
   every observation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

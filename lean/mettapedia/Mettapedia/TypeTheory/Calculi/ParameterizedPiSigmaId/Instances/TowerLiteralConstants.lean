@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.LiteralConstants
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.RigidHeads
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.LiteralConstants
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.RigidHeads
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
 
 /-!
 # A string literal and a user's constant over the tower
@@ -28,6 +31,8 @@ constants (`not_equal_of_distinct_rigid`).  The same refutations of the user's
 constant follow from the literal's by the symmetry alone (`red_not_type`,
 `red_not_applicable`, `succ_red_untyped`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

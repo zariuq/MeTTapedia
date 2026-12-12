@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BranchingBisim
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BranchingBisim
 
 /-!
 # π/ρ Open-Map Bridge Regression
 
 Small theorem-level checks that pin the exported bridge equivalences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

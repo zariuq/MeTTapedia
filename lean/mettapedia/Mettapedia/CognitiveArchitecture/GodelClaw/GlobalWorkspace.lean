@@ -1,9 +1,11 @@
-import Mettapedia.CognitiveArchitecture.Agent.ContextEpoch
-import Mettapedia.CognitiveArchitecture.Agent.ContextAttention
-import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
-import Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference
-import Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker
-import Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.ContextEpoch
+public import Mettapedia.CognitiveArchitecture.Agent.ContextAttention
+public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
+public import Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference
+public import Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker
+public import Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators
 
 /-!
 # Receipt-bearing recurrent workspace for the shared agent contracts
@@ -23,6 +25,8 @@ operator, mediation index, or a criterion for phenomenal consciousness. No
 runtime adequacy claim is made: these are executable shared Lean contracts
 for a future adapter, with explicit observations and effect boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

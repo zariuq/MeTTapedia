@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
 
 /-!
 # Regression checks for actual switched local structure beyond locality
@@ -8,6 +10,8 @@ bounded local code data and concrete ZAB decision-list data both close the
 finite predictor-image target, and both rule out the full-rule local
 counterexample below the exact visible truth-table budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

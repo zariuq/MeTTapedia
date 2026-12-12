@@ -1,0 +1,641 @@
+--- a/src/eval.c
++++ b/src/eval.c
+@@ -68,6 +68,9 @@
+ #include "library_transform.h"
+ #include "space_parts.h"
+ #include "space_match_scan.h"
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++#include "he_first_match_handoff.h"
++#endif
+ /* Standalone evaluator clients need not link optional library modules. */
+ extern bool cetta_native_module_builtin_enabled(struct CettaLibraryContext *,
+     uint64_t, const char *) __attribute__((weak));
+--- a/src/eval_he_canonical.inc
++++ b/src/eval_he_canonical.inc
+@@ -153,6 +153,9 @@
+     size_t gc_fast_threshold;
+     bool gc_threshold_ready;
+     bool retained;
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++    CettaFirstMatchHandoff **first_match_handoff;
++#endif
+ } HeCanonicalDriver;
+ 
+ static __thread HeCanonicalDriver *g_he_canonical_driver;
+@@ -2306,6 +2309,77 @@
+     return true;
+ }
+ 
++static inline void he_canonical_match_save_solution(HeCanonicalFrame *frame,
++                                                    Bindings *solution) {
++    outcome_set_add(&frame->child, atom_unit(frame->arena), solution);
++    bindings_free(solution);
++    frame->head_index = 0u;
++    frame->phase = 4u;
++}
++
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++extern void cetta_tcalc_first_handoff_event(unsigned kind, uint32_t count) __attribute__((weak));
++
++static void he_first_handoff_note(unsigned kind, uint32_t count) {
++    if (cetta_tcalc_first_handoff_event)
++        cetta_tcalc_first_handoff_event(kind, count);
++}
++
++/* Since the prefix only rejected candidates, the original question and
++ * current opening are enough. No source body or binding is imported. */
++static bool he_canonical_adopt_match_scan(HeCanonicalFrame *frame, MatchScanState *state,
++                                         Space *space, Atom *pattern) {
++    CettaFirstMatchHandoff **holder = g_he_canonical_driver->first_match_handoff;
++    CettaFirstMatchHandoff *saved = holder ? *holder : NULL;
++    if (!saved) return false;
++    SpaceReadToken read = space_match_scan_read(&saved->scan);
++    if (read.space != space)
++        return false;
++    bool current;
++    {
++        CETTA_SCOPED_SPACE_OBSERVE(handoff_read, space);
++        current = space_read_token_matches_live_space(read, space) &&
++            space_read_token_prefix_intact(read) &&
++            saved->imported_count == space_imported_length(space) &&
++            !space_has_dependencies(space) && !space_reads_type_evidence(space) &&
++            eval_current_language_id() == CETTA_LANGUAGE_HE;
++    }
++    if (!current) {
++        *holder = NULL;
++        cetta_first_handoff_free(saved);
++        he_first_handoff_note(CETTA_FIRST_HANDOFF_CHANGED_VIEW, 1u);
++        return false;
++    }
++    if (!cetta_first_handoff_selector(pattern) || !atom_alpha_eq(pattern, saved->selector)) {
++        he_first_handoff_note(CETTA_FIRST_HANDOFF_DIFFERENT_QUESTION, 1u);
++        return false;
++    }
++    *holder = NULL;
++    SpaceMatchScanOccurrence pending = saved->pending;
++    uint32_t rejected = saved->rejected;
++    cetta_first_handoff_move_scan(&state->scan, &saved->scan);
++    cetta_first_handoff_free(saved);
++    state->reader = (MatchScanReader){.pattern = pattern, .arena = frame->arena};
++    bindings_init(&state->reader.met);
++    frame->match_scan = state;
++    frame->phase = 3u;
++    frame->index = 0u;
++    he_first_handoff_note(CETTA_FIRST_HANDOFF_ADOPTED, 1u);
++    he_first_handoff_note(CETTA_FIRST_HANDOFF_SKIP_COUNT, rejected);
++    SpaceMatchOccurrenceVerdict verdict =
++        match_scan_reader_try(&state->reader, &state->scan, pending);
++    if (verdict == SPACE_MATCH_OCCURRENCE_MET) {
++        Bindings solution;
++        bindings_move(&solution, &state->reader.met);
++        he_canonical_match_save_solution(frame, &solution);
++    } else if (verdict == SPACE_MATCH_OCCURRENCE_FAILED) {
++        he_canonical_match_scan_close(frame);
++        eval_mark_interrupted(CETTA_EVAL_INCOMPLETE_CAPACITY);
++    }
++    return true;
++}
++#endif
++
+ static void he_canonical_match_plan(HeCanonicalFrame *frame) {
+     HeCanonicalRegisters *registers = frame->registers;
+     Arena *a = frame->arena;
+@@ -2375,6 +2449,12 @@
+     if (!frame->sourced_match && registers->len == 1u &&
+         !match_pattern_is_connective(registers->source[0])) {
+         MatchScanState *state = cetta_malloc(sizeof(*state));
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++        if (state && g_he_canonical_driver->first_match_handoff &&
++            he_canonical_adopt_match_scan(frame, state,
++                frame->match_spaces[0], registers->source[0]))
++            return;
++#endif
+         if (state && match_scan_open(frame->match_spaces[0], a,
+                                      registers->source[0], NULL,
+                                      &state->scan, &state->reader)) {
+@@ -2598,10 +2678,7 @@
+             }
+             return;
+         }
+-        outcome_set_add(&frame->child, atom_unit(a), &solution);
+-        bindings_free(&solution);
+-        frame->head_index = 0u;
+-        frame->phase = 4u;
++        he_canonical_match_save_solution(frame, &solution);
+     } else if (frame->phase == 3u) {
+         if (frame->index == frame->work.len) {
+             he_relay_finish(frame, &frame->paths, false, false);
+@@ -3322,6 +3399,9 @@
+     bool success;
+     bool saw_error;
+     bool chosen;
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++    CettaFirstMatchHandoff *match_handoff;
++#endif
+ } HeFirstEquationDemand;
+ 
+ static void he_first_equation_observe(
+@@ -3371,6 +3451,9 @@
+         .gc_anchor = eval_gc_region_enter(&region, a),
+ #ifdef CETTA_HE_FIRST_DEMAND_PROBE
+         .retained = first != NULL,
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++        .first_match_handoff = first && first->match_handoff ? &first->match_handoff : NULL,
++#endif
+ #endif
+     };
+     HeCanonicalDriver *enclosing = g_he_canonical_driver;
+@@ -3437,9 +3520,13 @@
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+ extern bool cetta_tcalc_space_try_first(CettaLibraryContext *, Space *, Arena *,
+                                       Atom *, bool, CettaCallOutcome *) __attribute__((weak));
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++extern bool cetta_tcalc_space_try_first_handoff(CettaLibraryContext *, Space *, Arena *,
++    Atom *, CettaCallOutcome *, CettaFirstMatchHandoff **) __attribute__((weak));
++#endif
+ 
+ static bool he_first_compiled_try(Space *s, Arena *a, Atom *call, int fuel,
+-    const CettaEvalSession *session, OutcomeSet *returns) {
++    const CettaEvalSession *session, OutcomeSet *returns, HeFirstEquationDemand *first) {
+     static _Thread_local int prefer_compiled = -1;
+     if (prefer_compiled < 0) {
+         const char *selected = getenv("CETTA_TCALC_FIRST_DEMAND");
+@@ -3453,8 +3540,18 @@
+         eval_cancel_check() || atom_has_vars(call))
+         return false;
+     CettaCallOutcome outcome;
+-    if (!cetta_tcalc_space_try_first(g_library_context, s, a, call,
+-                                    prefer_compiled == 2, &outcome))
++    bool handled;
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++    if (prefer_compiled == 2 && cetta_tcalc_space_try_first_handoff)
++        handled = cetta_tcalc_space_try_first_handoff(g_library_context, s, a, call,
++                                                     &outcome, &first->match_handoff);
++    else
++#else
++    (void)first;
++#endif
++        handled = cetta_tcalc_space_try_first(g_library_context, s, a, call,
++                                             prefer_compiled == 2, &outcome);
++    if (!handled)
+         return false;
+     if (outcome.kind == CETTA_CALL_VALUE && outcome.term) {
+         Bindings empty;
+@@ -3500,7 +3597,7 @@
+ #endif
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+     if (!prepared)
+-        prepared = he_first_compiled_try(s, a, source, fuel, session, &returns);
++        prepared = he_first_compiled_try(s, a, source, fuel, session, &returns, &first);
+ #endif
+     if (prepared) {
+         if (!eval_unwinding() && !eval_cancel_check() &&
+@@ -3514,6 +3611,9 @@
+     } else
+         he_canonical_run_with_demand(HE_CANONICAL_BIND, s, a, source, NULL,
+             fuel, NULL, true, false, &returns, &first);
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++    cetta_first_handoff_free(first.match_handoff);
++#endif
+     /* Once entered, never restart an interrupted producer through the
+      * completed fallback: its earlier effects have already happened. */
+     if (first.chosen) {
+--- /dev/null
++++ b/src/he_first_match_handoff.h
+@@ -0,0 +1,75 @@
++#ifndef CETTA_HE_FIRST_MATCH_HANDOFF_H
++#define CETTA_HE_FIRST_MATCH_HANDOFF_H
++
++#include "match.h"
++#include "space_match_scan.h"
++#include <stdlib.h>
++
++/* A finished prefix of definite non-matches, not a partially executed body.
++ * The scan has advanced past pending, so its receiver must try pending first.
++ * The holder owns the scan and the private copy of its selector. */
++typedef struct {
++    SpaceMatchScan scan;
++    SpaceMatchScanOccurrence pending;
++    Arena selector_arena;
++    Atom *selector;
++    CettaIndex imported_count;
++    uint32_t rejected;
++} CettaFirstMatchHandoff;
++
++enum CettaFirstMatchHandoffEvent {
++    CETTA_FIRST_HANDOFF_SAVED = 48,
++    CETTA_FIRST_HANDOFF_ADOPTED,
++    CETTA_FIRST_HANDOFF_CHANGED_VIEW,
++    CETTA_FIRST_HANDOFF_DIFFERENT_QUESTION,
++    CETTA_FIRST_HANDOFF_PRIOR_DELIVERY,
++    CETTA_FIRST_HANDOFF_SKIP_COUNT,
++    CETTA_FIRST_HANDOFF_STORED_TRY,
++    CETTA_FIRST_HANDOFF_ALIAS_REFUTED,
++};
++
++/* The comparison reaches no user equality procedure. The same subset is
++ * required of the producer's and the owner's actual selectors. */
++static inline bool cetta_first_handoff_plain(const Atom *term,
++                                            unsigned depth, unsigned *left) {
++    if (!term || !*left || depth > 64u)
++        return false;
++    --*left;
++    switch (term->kind) {
++    case ATOM_SYMBOL:
++    case ATOM_VAR:
++        return true;
++    case ATOM_GROUNDED:
++        return term->ground.gkind == GV_INT || term->ground.gkind == GV_STRING;
++    case ATOM_EXPR:
++        if (atom_petta_value_representation(term) != PETTA_VALUE_ORDINARY)
++            return false;
++        for (CettaExprLen i = 0u; i < term->expr.len; ++i)
++            if (!cetta_first_handoff_plain(term->expr.elems[i], depth + 1u, left))
++                return false;
++        return true;
++    }
++    return false;
++}
++
++static inline bool cetta_first_handoff_selector(const Atom *term) {
++    unsigned left = 256u;
++    return term && !atom_structural_may_have_list_carrier(term) &&
++        cetta_first_handoff_plain(term, 0u, &left);
++}
++
++/* A native SpaceMatchScan owns its allocations and its registered pin, not
++ * pointers into its containing struct. Transfer that ownership once. */
++static inline void cetta_first_handoff_move_scan(SpaceMatchScan *to, SpaceMatchScan *from) {
++    *to = *from;
++    space_match_scan_init_empty(from);
++}
++
++static inline void cetta_first_handoff_free(CettaFirstMatchHandoff *handoff) {
++    if (!handoff) return;
++    space_match_scan_release(&handoff->scan);
++    arena_free(&handoff->selector_arena);
++    free(handoff);
++}
++
++#endif
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -40,6 +40,9 @@
+ #ifdef CETTA_TCALC_FIRST_OPEN_SCAN_PROBE
+ #include "native_memory.h"
+ #endif
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++#include "he_first_match_handoff.h"
++#endif
+ #include "he_type_policy.h"
+ #include "term_equality.h"
+ 
+@@ -254,6 +257,9 @@
+ #define TCALC_FIRST_NATIVE_SCAN 1
+ #ifdef CETTA_TCALC_FIRST_OPEN_SCAN_PROBE
+ #define TCALC_FIRST_OPEN_SCAN 1
++#ifdef CETTA_TCALC_FIRST_SCAN_HANDOFF_PROBE
++#define TCALC_FIRST_HANDOFF 1
++#endif
+ #endif
+ #endif
+ #endif
+@@ -4985,11 +4991,19 @@
+     return has_rec || data_worth;
+ }
+ 
++#ifdef TCALC_FIRST_HANDOFF
++static bool tcalc_space_try_eval_with_handoff(struct CettaLibraryContext *ctx, Space *space,
++#else
+ bool cetta_tcalc_space_try_eval(struct CettaLibraryContext *ctx, Space *space,
++#endif
+                                 Arena *a, Atom *call,
+                                 CettaLanguageId language_id,
+                                 CettaTcalcObservation observation,
+-                                CettaCallOutcome *out) {
++                                CettaCallOutcome *out
++#ifdef TCALC_FIRST_HANDOFF
++                                , CettaFirstMatchHandoff **handoff
++#endif
++                                ) {
+     if (!ctx || !space || !a || !call || !out) return false;
+     if (g_tcalc_space_eval_depth >= 12u) return false;
+     if (language_id != CETTA_LANGUAGE_HE && language_id != CETTA_LANGUAGE_PETTA)
+@@ -5159,14 +5173,25 @@
+         bool native_scan = prefer_current || (selected_facts && strcmp(selected_facts, "scan") == 0);
+ #ifdef TCALC_FIRST_OPEN_SCAN
+         bool open_scan = selected_facts && strcmp(selected_facts, "hybrid-open") == 0;
++#ifdef TCALC_FIRST_HANDOFF
++        bool share_requested = handoff && selected_facts &&
++            strcmp(selected_facts, "hybrid-handoff") == 0;
++        bool share_scan = share_requested &&
++            !(cetta_native_memory_limited && cetta_native_memory_limited());
++        open_scan |= share_scan;
++#endif
+         prefer_current |= open_scan;
+         open_scan |= selected_facts && strcmp(selected_facts, "scan-open") == 0;
+         native_scan |= open_scan;
+ #endif
+         reached_facts |= native_scan;
+ #endif
+-        bool refreshed = reached_facts || tcalc_space_refresh_data_facts(
+-            entry, space, message, sizeof message, resident, UINT32_MAX);
++        bool refreshed =
++#ifdef TCALC_FIRST_HANDOFF
++            (!share_requested || share_scan) &&
++#endif
++            (reached_facts || tcalc_space_refresh_data_facts(
++                entry, space, message, sizeof message, resident, UINT32_MAX));
+ #else
+         bool refreshed = tcalc_space_refresh_data_facts(
+             entry, space, message, sizeof message, resident);
+@@ -5210,6 +5235,9 @@
+                             .native_scan = native_scan, .prefer_current = prefer_current,
+ #ifdef TCALC_FIRST_OPEN_SCAN
+                             .open_scan = open_scan,
++#ifdef TCALC_FIRST_HANDOFF
++                            .handoff = share_scan ? handoff : NULL,
++#endif
+ #endif
+ #endif
+                         };
+@@ -5251,6 +5279,27 @@
+     return handled;
+ }
+ 
++#ifdef TCALC_FIRST_HANDOFF
++bool cetta_tcalc_space_try_eval(struct CettaLibraryContext *ctx, Space *space,
++                                Arena *a, Atom *call, CettaLanguageId language_id,
++                                CettaTcalcObservation observation, CettaCallOutcome *out) {
++    return tcalc_space_try_eval_with_handoff(ctx, space, a, call, language_id,
++                                            observation, out, NULL);
++}
++
++bool cetta_tcalc_space_try_first_handoff(struct CettaLibraryContext *ctx, Space *space,
++        Arena *a, Atom *call, CettaCallOutcome *out, CettaFirstMatchHandoff **handoff) {
++    return tcalc_space_try_eval_with_handoff(ctx, space, a, call, CETTA_LANGUAGE_HE,
++                                            TCALC_OBSERVE_FIRST_RESIDENT, out, handoff);
++}
++
++#ifdef CETTA_TCALC_RESIDENT_FACT_OBSERVER
++void cetta_tcalc_first_handoff_event(unsigned kind, uint32_t count) {
++    TCALC_FACT_EVENT(kind, count);
++}
++#endif
++#endif
++
+ #ifdef CETTA_TCALC_FIRST_DEMAND_PROBE
+ bool cetta_tcalc_space_try_first(struct CettaLibraryContext *ctx, Space *space,
+                                 Arena *a, Atom *call, bool resident_only,
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -830,6 +830,9 @@
+ #ifdef TCALC_FIRST_OPEN_SCAN
+     bool open_scan;
+ #endif
++#ifdef TCALC_FIRST_HANDOFF
++    CettaFirstMatchHandoff **handoff;
++#endif
+ } TcalcFirstFactRead;
+ #endif
+ 
+@@ -1521,8 +1524,8 @@
+     TcalcFirstFactRead *facts = st->first->facts;
+     uint32_t check_left = 256u;
+     if ((cetta_native_memory_limited && cetta_native_memory_limited()) ||
+-        !tcalc_first_scan_plain_syntax(candidate, 0u, &check_left) ||
+-        !tcalc_first_scan_plain_syntax(selector, 0u, &check_left)) {
++        (candidate && (!tcalc_first_scan_plain_syntax(candidate, 0u, &check_left) ||
++                       !tcalc_first_scan_plain_syntax(selector, 0u, &check_left)))) {
+         st->fallback = true;
+         return false;
+     }
+@@ -1627,9 +1630,124 @@
+     return matched && !st->fallback;
+ }
+ 
+-/* Keep the selector's scratch and the scan's pin local to this invocation.
+- * The compiled matcher decodes values or lends fields under the existing
+- * first-call read scope; it never keeps raw positions or temporary atoms. */
++#ifdef TCALC_FIRST_HANDOFF
++/* On this path the matcher already accepts an id. Read the compact words
++ * to certify plain syntax instead of decoding an Atom before each try. */
++static bool tcalc_first_recorded_open_plain(const TermUniverse *universe, AtomId id,
++        const CettaTermHdr *hdr, uint32_t depth, uint32_t *left) {
++    if (!hdr || !*left || depth > TCALC_SPACE_MAX_DEPTH)
++        return false;
++    --*left;
++    switch (hdr->tag) {
++    case ATOM_SYMBOL:
++    case ATOM_VAR:
++        return true;
++    case ATOM_GROUNDED: {
++        GroundedKind k = tu_ground_kind(universe, id);
++        if (k == GV_INT) return true;
++        if (k == GV_STRING) {
++            const char *bytes = tu_string_cstr(universe, id);
++            return bytes && !memchr(bytes, '\0', tu_string_len(universe, id));
++        }
++        return false;
++    }
++    case ATOM_EXPR: {
++        CettaExprLen len = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++        if (tu_petta_value_representation(universe, id) != PETTA_VALUE_ORDINARY)
++            return false;
++        for (CettaExprLen i = 0u; i < len; ++i) {
++            AtomId child = tu_child_from_header(universe, hdr, i);
++            if (!tcalc_first_recorded_open_plain(universe, child, tu_hdr(universe, child),
++                                               depth + 1u, left))
++                return false;
++        }
++        return true;
++    }
++    default:
++        return false;
++    }
++}
++
++enum { TCALC_FIRST_RIGID_PORTS = 8, TCALC_FIRST_RIGID_DEPTH = 6 };
++typedef struct {
++    CettaExprIndex steps[TCALC_FIRST_RIGID_DEPTH];
++    SymbolId symbol;
++    uint8_t depth;
++} TcalcFirstRigidPart;
++
++typedef struct {
++    TcalcFirstRigidPart parts[TCALC_FIRST_RIGID_PORTS];
++    uint32_t len;
++} TcalcFirstRigidPorts;
++
++static void tcalc_first_rigid_parts(TcalcFirstRigidPorts *rigid, const Atom *at,
++        CettaExprIndex path[TCALC_FIRST_RIGID_DEPTH], uint8_t depth) {
++    if (depth && at->kind == ATOM_SYMBOL && at->sym_id != g_builtin_syms.undefined_type) {
++        TcalcFirstRigidPart *part = &rigid->parts[rigid->len++];
++        memcpy(part->steps, path, sizeof(*path) * depth);
++        part->symbol = at->sym_id;
++        part->depth = depth;
++        return;
++    }
++    if (at->kind != ATOM_EXPR || depth == TCALC_FIRST_RIGID_DEPTH)
++        return;
++    for (CettaExprLen i = 1u; i < at->expr.len && rigid->len < TCALC_FIRST_RIGID_PORTS; ++i) {
++        path[depth] = i;
++        tcalc_first_rigid_parts(rigid, at->expr.elems[i], path, depth + 1u);
++    }
++}
++
++/* A single stored variable cannot meet two distinct literal symbols.
++ * The id comparison is local to this one occurrence. Missing the test
++ * (including a different encoding of a variable) authorizes no pruning. */
++static bool tcalc_first_alias_refutes(const TcalcFirstRigidPorts *rigid,
++        const TermUniverse *universe, const CettaTermHdr *hdr) {
++    AtomId taken[TCALC_FIRST_RIGID_PORTS];
++    if (rigid->len < 2u) return false;
++    for (uint32_t i = 0u; i < rigid->len; ++i) {
++        const TcalcFirstRigidPart *path = &rigid->parts[i];
++        AtomId id = tu_child_from_header(universe, hdr, path->steps[0]);
++        const CettaTermHdr *part = tu_hdr(universe, id);
++        for (uint8_t k = 1u; part && k < path->depth; ++k) {
++            id = tu_child_from_header(universe, part, path->steps[k]);
++            part = tu_hdr(universe, id);
++        }
++        taken[i] = part && part->tag == ATOM_VAR ? id : CETTA_ATOM_ID_NONE;
++        if (taken[i] == CETTA_ATOM_ID_NONE) continue;
++        for (uint32_t j = 0u; j < i; ++j)
++            if (taken[j] == id && rigid->parts[j].symbol != path->symbol)
++                return true;
++    }
++    return false;
++}
++
++static bool tcalc_first_save_rejected_prefix(CettaFirstMatchHandoff **out,
++        SpaceMatchScan *scan, SpaceMatchScanOccurrence pending,
++        Atom *selector, uint32_t rejected) {
++    if (*out || !rejected || !cetta_first_handoff_selector(selector))
++        return false;
++    CettaFirstMatchHandoff *saved = calloc(1u, sizeof(*saved));
++    if (!saved) return false;
++    arena_init(&saved->selector_arena);
++    arena_set_runtime_kind(&saved->selector_arena, CETTA_ARENA_RUNTIME_KIND_SCRATCH);
++    arena_set_hashcons(&saved->selector_arena, NULL);
++    saved->selector = atom_deep_copy(&saved->selector_arena, selector);
++    if (!saved->selector) {
++        cetta_first_handoff_free(saved);
++        return false;
++    }
++    saved->imported_count = space_imported_length(space_match_scan_space(scan));
++    saved->pending = pending;
++    saved->rejected = rejected;
++    cetta_first_handoff_move_scan(&saved->scan, scan);
++    *out = saved;
++    TCALC_FACT_EVENT(CETTA_FIRST_HANDOFF_SAVED, 1u);
++    return true;
++}
++#endif
++
++/* Normally the scan and scratch end here. An explicit handoff can give
++ * the owner the scan's pin and an owned selector instead of reopening it. */
+ static bool tcalc_first_try_scan(
+         TcalcSlgState *st, uint32_t caller_id, uint32_t clause_idx,
+         uint32_t branch_ord, uint32_t next_pc, const TcalcSlgLocal *locals,
+@@ -1711,22 +1829,67 @@
+         st->fallback = true;
+     bool more_legs = join && leg_pos + 1u < join->nlegs;
+     TcalcFactCheck checked[TCALC_FACT_CHECK_CACHE] = {0};
++#ifdef TCALC_FIRST_HANDOFF
++    CettaFirstMatchHandoff **handoff = !join ? st->first->facts->handoff : NULL;
++    bool delivered = false;
++    bool selector_checked = false;
++    TcalcFirstRigidPorts rigid_ports = {0};
++    uint32_t advances = 0u;
++    SpaceMatchScanOccurrence pending = {.id = CETTA_ATOM_ID_NONE};
++#endif
+     while (!tcalc_slg_closed(st)) {
+         SpaceMatchScanOccurrence occurrence;
+         SpaceMatchScanStep step = space_match_scan_next_occurrence(&scan, &occurrence);
++#ifdef TCALC_FIRST_HANDOFF
++        pending.id = CETTA_ATOM_ID_NONE;
++#endif
+         if (step == SPACE_MATCH_SCAN_END) break;
+         if (step != SPACE_MATCH_SCAN_OCCURRENCE || occurrence.id == CETTA_ATOM_ID_NONE) {
+             st->fallback = true;
+             break;
+         }
++#ifdef TCALC_FIRST_HANDOFF
++        if (handoff) {
++            pending = occurrence;
++            if (advances != UINT32_MAX) ++advances;
++        }
++#endif
+         TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_OFFER, 1u);
+         const CettaTermHdr *hdr = tu_hdr(scan.universe, occurrence.id);
+         bool needs_view = !hdr;
+ #ifdef TCALC_FIRST_OPEN_SCAN
+-        needs_view |= hdr && hdr->tag == ATOM_EXPR &&
++        bool open_record = hdr && hdr->tag == ATOM_EXPR &&
+             (hdr->aux32 & CETTA_TERM_HDR_HAS_VARS) &&
+             (hdr->aux32 & CETTA_TERM_HDR_DATA_MASK) == arity &&
+             hdr->sym_or_head == head && st->first->facts->open_scan;
++        needs_view |= open_record;
++#ifdef TCALC_FIRST_HANDOFF
++        if (handoff && open_record) {
++            uint32_t left = 256u;
++            if ((!selector_checked && !cetta_first_handoff_selector(&view.root)) ||
++                !tcalc_first_recorded_open_plain(scan.universe, occurrence.id, hdr, 0u, &left)) {
++                st->fallback = true;
++                break;
++            }
++            if (!selector_checked) {
++                CettaExprIndex path[TCALC_FIRST_RIGID_DEPTH];
++                tcalc_first_rigid_parts(&rigid_ports, &view.root, path, 0u);
++                selector_checked = true;
++            }
++            if (tcalc_first_alias_refutes(&rigid_ports, scan.universe, hdr)) {
++                TCALC_FACT_EVENT(CETTA_FIRST_HANDOFF_ALIAS_REFUTED, 1u);
++                continue;
++            }
++            memcpy(trial, locals, bytes);
++            ArenaMark mark = arena_mark(&scratch);
++            TCALC_FACT_EVENT(CETTA_FIRST_HANDOFF_STORED_TRY, 1u);
++            /* A NULL candidate means the recorded syntax was just certified. */
++            bool matched = tcalc_first_open_candidate(st, &scan, occurrence, &scratch,
++                                       &view.root, NULL, pattern, trial, declined);
++            arena_reset(&scratch, mark);
++            if (!matched) continue;
++        } else
++#endif
+ #endif
+         if (needs_view) {
+             TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_DECODE, 1u);
+@@ -1774,6 +1937,9 @@
+                 continue;
+             }
+         }
++#ifdef TCALC_FIRST_HANDOFF
++        delivered = true;
++#endif
+         TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_MATCHED, 1u);
+         uint32_t branch = sub_len == 0u ? ++st->branch_seq : branch_ord;
+         if (more_legs) {
+@@ -1786,6 +1952,21 @@
+                                trial, sub_off, sub_len, query_depth + 1u);
+         }
+     }
++#ifdef TCALC_FIRST_HANDOFF
++    if (handoff && st->fallback && pending.id != CETTA_ATOM_ID_NONE &&
++        !eval_native_interrupted()) {
++        bool saved = false;
++        if (delivered) {
++            TCALC_FACT_EVENT(CETTA_FIRST_HANDOFF_PRIOR_DELIVERY, 1u);
++        } else if (advances > 1u) {
++            saved = tcalc_first_save_rejected_prefix(handoff, &scan, pending,
++                                                    &view.root, advances - 1u);
++        }
++        /* Only the rejected-only prefix may save the restart. Keep the
++         * previous site's backoff when this was an actual restart. */
++        if (declined) *declined = !saved;
++    }
++#endif
+     if (st->fallback) TCALC_FACT_EVENT(TCALC_FACT_FIRST_SCAN_REFUSED, 1u);
+     if (trial != trial_small) free(trial);
+     space_match_scan_release(&scan);

@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+import all Init.Prelude
 
 /-!
 # The proofs of the logic of the sets are terms of the package
@@ -161,6 +164,9 @@ function of that type (`epsAsWitness_typed`) and returns `epsChoice` (`epsAsWitn
 so it fails at one of the two (`setTheory_epsAsWitness_misses`,
 `setTheoryRules_epsAsWitness_misses`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesStreamwiseInvariantFiniteEnergyObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzTransportedHeatShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesStreamwiseInvariantFiniteEnergyObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzTransportedHeatShearObstruction
 
 /-!
 # Finite-Energy Obstruction for Heat-Shear Seed Families
@@ -14,6 +16,8 @@ determinant-`2` streamwise scaling from
 `NavierStokesStreamwiseInvariantFiniteEnergyObstruction.lean` then forces any
 nonzero such profile to have infinite initial kinetic energy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

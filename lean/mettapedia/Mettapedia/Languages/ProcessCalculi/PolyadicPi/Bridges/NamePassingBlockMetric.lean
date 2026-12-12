@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingValueNative
-import Mettapedia.GSLT.Distinction.BlockTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingValueNative
+public import Mettapedia.GSLT.Distinction.BlockTransport
 
 /-!
 # One source event is one authored polyadic communication block
@@ -12,6 +14,9 @@ exactly for the public returned-function reading; behavioral distance uses the
 existing source finite-branching hypothesis. This is the polyadic stage, not
 an instruction-count metric on the later unary or rho implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

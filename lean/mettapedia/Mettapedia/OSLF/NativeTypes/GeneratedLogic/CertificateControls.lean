@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
-import Mettapedia.OSLF.NativeTypes.Executable.ContextualControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
+public import Mettapedia.OSLF.NativeTypes.Executable.ContextualControls
 
 /-!
 # Controls: finite-model certificates for generated formulas
@@ -17,6 +19,9 @@ certificate: a term is clean when it cannot produce `Err`.
 - **Silence where it must be.** `(λx. Err) ok` reaches `Err` (`err_reachable`), and the certificate claims
   nothing there (`silent_at_err`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

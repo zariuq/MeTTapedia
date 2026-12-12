@@ -1,5 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassExplore
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.ClassExplore
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+-- decide evaluates library/runner heads with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # The explored transition graph, in MeTTa
@@ -7,6 +21,8 @@ import Mettapedia.OSLF.MeTTaIL.Complete.Graph
 `gslt:explore:edges` reads an explorer's transitions (`Complete.Graph.edges`): every node's
 published receipts, each with its committed target, as `(Edge state receipt target)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

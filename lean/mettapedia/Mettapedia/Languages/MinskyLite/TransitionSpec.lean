@@ -1,5 +1,12 @@
-import MeTTailCore
-import Mettapedia.Languages.MinskyLite.LanguageDef
+module
+
+public import MeTTailCore
+public meta import MeTTailCore
+public import Mettapedia.Languages.MinskyLite.LanguageDef
+public meta import Mettapedia.Languages.MinskyLite.LanguageDef
+import Mathlib.Data.List.Nodup
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MinskyLite.TransitionSpec
 
@@ -7,7 +14,7 @@ open MeTTailCore.MeTTaIL.TransitionSpec
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MinskyLite.LanguageDef
 
-private structure DerivedTransition where
+structure DerivedTransition where
   sourceInstr : String
   sourceLabel : String
   ruleName : String
@@ -15,12 +22,12 @@ private structure DerivedTransition where
   priority : Nat
 deriving Repr
 
-private def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
+def rewriteSourceLabel? (rw : RewriteRule) : Option String :=
   match rw.left with
   | .apply "Machine" (.apply instrLabel _ :: _) => some instrLabel
   | _ => none
 
-private def addRuleToSource
+def addRuleToSource
     (sources : List TransitionSource)
     (sourceLabel ruleId : String) : List TransitionSource :=
   let sourceInstr := s!"C_{sourceLabel}"
@@ -35,7 +42,7 @@ private def addRuleToSource
       else
         s :: addRuleToSource rest sourceLabel ruleId
 
-private def foldRewriteTransitions
+def foldRewriteTransitions
     (rules : List RewriteRule)
     (idx : Nat)
     (acc : List DerivedTransition) : Except String (List DerivedTransition) := do
@@ -53,40 +60,40 @@ private def foldRewriteTransitions
                             priority := idx }]
       foldRewriteTransitions rest (idx + 1) next
 
-private def requiredSourceInstrs : List String :=
+def requiredSourceInstrs : List String :=
   ["C_IncA", "C_IncB", "C_DecA", "C_DecB", "C_Halt"]
 
-private def missingRequiredSources (sources : List TransitionSource) : List String :=
+def missingRequiredSources (sources : List TransitionSource) : List String :=
   let present := sources.map (·.sourceInstr)
   requiredSourceInstrs.filter (fun src => !present.contains src)
 
-private def sourceInstrClassFor (sourceLabel : String) : String :=
+def sourceInstrClassFor (sourceLabel : String) : String :=
   if sourceLabel.startsWith "Inc" then "increment"
   else if sourceLabel.startsWith "Dec" then "decrement"
   else "halt"
 
-private def transitionKindFor (ruleName : String) : String :=
+def transitionKindFor (ruleName : String) : String :=
   if ruleName.contains "Inc" then "increment"
   else if ruleName.contains "Zero" then "branch_zero"
   else if ruleName.contains "Succ" then "branch_positive"
   else if ruleName.contains "Halt" then "halt"
   else "transition"
 
-private def guardFamilyFor (ruleName : String) : String :=
+def guardFamilyFor (ruleName : String) : String :=
   if ruleName.contains "Zero" then "zero"
   else if ruleName.contains "Succ" then "positive"
   else "none"
 
-private def effectKindFor (ruleName : String) : String :=
+def effectKindFor (ruleName : String) : String :=
   if ruleName.contains "Halt" then "set_done"
   else "advance_machine"
 
-private def contracts : List TransitionContract :=
+def contracts : List TransitionContract :=
   [ TransitionContract.deterministicReduction
   , TransitionContract.memoizationSafe
   , TransitionContract.specializationSafe ]
 
-private def toSpecRule (t : DerivedTransition) : TransitionRule :=
+def toSpecRule (t : DerivedTransition) : TransitionRule :=
   { logicalTransitionId := s!"{t.sourceInstr}:{t.ruleName}"
     sourceInstr := t.sourceInstr
     sourceLabel := t.sourceLabel
@@ -167,7 +174,7 @@ def checkMinskyLiteTransitionSpec (outDir : System.FilePath) : IO UInt32 := do
         IO.println s!"minskylite transition artifact check failed: {e}"
         pure 2
 
-private def defaultOutDir : System.FilePath :=
+def defaultOutDir : System.FilePath :=
   "artifacts/transition"
 
 def runCli (args : List String) : IO UInt32 := do

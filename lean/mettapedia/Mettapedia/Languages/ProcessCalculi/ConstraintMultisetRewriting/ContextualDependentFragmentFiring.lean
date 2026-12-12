@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistFamily
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistFamily
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
 
 /-!
 # Which equations the rules can read
@@ -23,6 +25,9 @@ identity types, two Π types, two pairs) whose sides differ is read by no rule u
 already identifies them. In particular, rigid–rigid equations headed by the same type former are
 neither decomposed nor refuted (`ContextualDependentFragmentFiringControls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

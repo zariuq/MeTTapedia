@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMetaArityRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMetaArityRank
 
 /-!
 # Flex–flex across a declaration: reorder, then solve in place
@@ -29,6 +31,9 @@ the store as it is (`reorderRound`). It is conservative over the eliminations ro
 at depth `d + 1` fires when the newest declaration is independent of the one below it and the rule at depth `d` fires
 on the separated store (`reorderAt_isSome`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

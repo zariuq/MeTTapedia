@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-! Static two-input/one-output queries retain their exact provider row,
 input instantiations and output matching evidence. An empty dynamic
 provider cannot supply an alternative unrecorded row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

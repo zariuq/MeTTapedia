@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MonoidIndexedFamilyConversion
-import Mettapedia.TypeTheory.ScopedIdentity
+module
+
+public import Mettapedia.TypeTheory.MonoidIndexedFamilyConversion
+public import Mettapedia.TypeTheory.ScopedIdentity
 
 /-!
 # Observer-relative replacement of accepted indexed conversion evidence
@@ -19,6 +21,8 @@ receipts, even while their nontrivial application values agree.
 This is an indexed conversion/transport experiment, not a native J model,
 global UIP principle, proof-erasure policy or new trusted conversion rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,14 +162,14 @@ theorem retained_observer_replacement_iff {source target : IndexedType}
 
 /-! ## Actual substitution of symbolic indices and packet cursors -/
 
-private def substituteCode (substitution : Nat → Term signature) (code : Code) : Code :=
+def substituteCode (substitution : Nat → Term signature) (code : Code) : Code :=
   (code.1, code.2.flatMap (fun index => Term.variableWord (substitution index)))
 
-private theorem substitution_code (substitution : Nat → Term signature) (type : IndexedType) :
+theorem substitution_code (substitution : Nat → Term signature) (type : IndexedType) :
     normalCode (type.subst substitution) = substituteCode substitution (normalCode type) :=
   Prod.ext rfl (Term.variableWord_subst substitution type.index)
 
-private def substituteCodeValue (substitution : Nat → Term signature) (code : Code) :
+def substituteCodeValue (substitution : Nat → Term signature) (code : Code) :
     codeFibre code → codeFibre (substituteCode substitution code) := by
   rcases code with ⟨family, word⟩
   cases family with

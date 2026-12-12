@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialConstructorClosure
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialConstructorClosure
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
 
 /-!
 # Registered data-dependent slot controls
@@ -8,6 +10,8 @@ The existing indexed Vector registry supplies the shapes and source order.
 Its zero, one and two-position layers test the generated algebra directly.
 Active child order and inactive padding remain observable independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

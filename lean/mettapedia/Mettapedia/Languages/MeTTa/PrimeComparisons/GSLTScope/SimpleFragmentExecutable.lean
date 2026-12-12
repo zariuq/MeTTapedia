@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.GSLTScope.SimpleFragment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSteps
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.GSLTScope.SimpleFragment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectSteps
 
 /-!
 # One reduction relation for normalization and bisimulation on the simple fragment
@@ -62,6 +64,9 @@ self-application `Ω` is pure and reduces to itself in both relations
 * So on all raw terms the identity is a simulation in neither direction
   (`not_preservesEdges_tower_exec`, `not_preservesEdges_exec_tower`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

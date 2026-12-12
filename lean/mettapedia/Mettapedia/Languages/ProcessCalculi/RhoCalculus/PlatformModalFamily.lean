@@ -1,9 +1,15 @@
-import Mettapedia.OSLF.Framework.GeneratedModalFamily
-import Mettapedia.GSLT.Dynamics.EvidenceWeighting
-import Mettapedia.OSLF.Framework.GeneratedScopeRho
-import Mettapedia.OSLF.Framework.ObserverBisimilarity
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+module
 
+public import Mettapedia.OSLF.Framework.GeneratedModalFamily
+import all Mettapedia.OSLF.Framework.GeneratedModalFamily
+public import Mettapedia.GSLT.Dynamics.EvidenceWeighting
+import all Mettapedia.GSLT.Dynamics.EvidenceWeighting
+public import Mettapedia.OSLF.Framework.GeneratedScopeRho
+import all Mettapedia.OSLF.Framework.GeneratedScopeRho
+public import Mettapedia.OSLF.Framework.ObserverBisimilarity
+import all Mettapedia.OSLF.Framework.ObserverBisimilarity
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
 /-!
 # The generator, run on two whole presentations
 
@@ -25,6 +31,9 @@ remainder plus the output, the generated centre is the whole cube of that
 dimension, and fixing the output slot cuts it to a face by one condition on one
 slot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -228,12 +237,12 @@ def isStop : Pattern → Bool := fun term => term == stopTerm
 
 theorem isStop_disjoint : AtomsAvoidDrops isStop := by
   intro inner
-  simp [isStop, stopTerm, drop, dropLabel]
+  simp [isStop, stopTerm, drop]
 
 /-- **Positive.**  The quote of two terminated processes is a name of the
 scope. -/
 theorem base_in_scope : inScope isStop isStop (quote (par stopTerm stopTerm)) = true := by
-  rw [quote, par, inScope] <;> simp [isStop, stopTerm, dropLabel]
+  rw [quote, par, inScope] <;> simp [isStop, stopTerm]
 
 /-- **And the coercion works on this presentation**: the quote of that name's
 drop beside a terminated process is a name of the scope too. -/
@@ -242,7 +251,7 @@ theorem drop_in_scope :
   rw [quote, par, drop, inScope]
   · exact Bool.and_eq_true_iff.mpr ⟨base_in_scope, by simp [isStop, stopTerm]⟩
   · intro b isRight
-    simp [stopTerm, dropLabel] at isRight
+    simp [stopTerm] at isRight
 
 /-- **Negative.**  A declared process that is not a quote is not a name of the
 scope. -/

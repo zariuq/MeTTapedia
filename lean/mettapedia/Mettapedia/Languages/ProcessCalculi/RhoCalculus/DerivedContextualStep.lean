@@ -1,10 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
-import Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefAdequacy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveQuoteAdmission
+
+@[expose] public section
 
 /-!
 # Rho contextual reduction derived from the authored rules

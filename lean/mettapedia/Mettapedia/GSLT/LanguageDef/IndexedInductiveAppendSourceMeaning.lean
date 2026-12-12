@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendMeaning
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendMeaning
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+
+@[expose] public section
 
 /-!
 # Meaning of the selected textual dependent append program
@@ -66,3 +70,5 @@ theorem result_observation {A : Type} {n m : Natural.Carrier}
 #print axioms result_observation
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.AppendSourceMeaning
+
+end

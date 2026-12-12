@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.SnapshotMachine
-import Mettapedia.Machines.TIsa.Derivation.SymbolicRound
-import Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SnapshotMachine
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicRound
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicScheduleSearch
 
 /-!
 # One symbolic machine, several scheduling disciplines
@@ -11,6 +13,8 @@ check it before one atomic publication. The controller does not run
 any member against a partly published batch. The round checker may
 inspect serial outcomes privately; none is an external publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,11 +60,12 @@ def Allows (policy : Discipline rules) (before : LiveWorld signature)
   | .maximal => batch.AdmitsMaximal (act signature) before.state
   | .unique keying region => SymbolicComplete.Admits keying before region .unique batch
 
-private theorem bagOf_members {before : LiveWorld signature} (batch : ObservedBag before rules) :
+protected theorem bagOf_members {before : LiveWorld signature} (batch : ObservedBag before rules) :
     bagOf (FirstOrder.action signature) batch.members = batch := by
   obtain ⟨extension, members⟩ := batch
   cases extension
   rfl
+open Mettapedia.Machines.TIsa.Derivation.SymbolicSchedules (bagOf_members)
 
 variable [DecidableEq signature.vars] [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
   (slots : signature.vars ≃ ℕ) (policy : Discipline rules)
@@ -77,11 +82,11 @@ theorem Allows.reading (selection : Prepared (program := rules.program) before.s
   | synchronous => exact allowed
   | joint => exact allowed
   | every keying region =>
-    change selection.batch.AdmitsEveryBy (act signature) before.state keying.identity { k | region k = true } at allowed
+    change selection.batch.AdmitsEveryBy (act signature) before.state keying.identity (fun k => region k = true) at allowed
     exact allowed.1
   | maximal => exact allowed.1
   | unique keying region =>
-    change selection.batch.AdmitsUniqueBy (act signature) before.state keying.identity { k | region k = true } at allowed
+    change selection.batch.AdmitsUniqueBy (act signature) before.state keying.identity (fun k => region k = true) at allowed
     exact allowed.1.1
 
 def demandOK (selection : Prepared (program := rules.program) before.state)
@@ -109,12 +114,13 @@ structure Reserved (rules : Rules signature) (before : LiveWorld signature) wher
   selection : Prepared (program := rules.program) before.state
   allocation : selection.batch.selection.made = before.reserve 0 selection.batch.selection.made.length
 
-private def reserve (requests : Population rules) (selection : Prepared (program := rules.program) before.state)
+protected def reserve (requests : Population rules) (selection : Prepared (program := rules.program) before.state)
     (prepared : prepareRequests before slots requests = some selection) : Reserved rules before where
   selection := selection
   allocation := by
     rw [prepared_batch before slots requests prepared]
     exact SymbolicBatch.requestBatch_reserved before slots requests
+open Mettapedia.Machines.TIsa.Derivation.SymbolicSchedules (reserve)
 
 structure Resolved (rules : Rules signature) (before : LiveWorld signature) where
   reservation : Reserved rules before
@@ -387,9 +393,9 @@ theorem source_models_covered (width : ℕ)
       exact ⟨requests, found, license, model⟩
     | every keying region =>
       have original : (bagOf (FirstOrder.action signature) batch.members).AdmitsEveryBy
-          (act signature) before.state keying.identity { k | region k = true } :=
+          (act signature) before.state keying.identity (fun k => region k = true) :=
         presentation.symm ▸ (show batch.AdmitsEveryBy (act signature) before.state keying.identity
-          { k | region k = true } from allowed)
+          (fun k => region k = true) from allowed)
       exact SymbolicScheduleSearch.atWidth_covers_every_models before slots rules keying _ batch.members original
     | maximal =>
       have original : (bagOf (FirstOrder.action signature) batch.members).AdmitsMaximal (act signature) before.state :=
@@ -397,9 +403,9 @@ theorem source_models_covered (width : ℕ)
       exact SymbolicScheduleSearch.atWidth_covers_maximal_models before slots rules batch.members original
     | unique keying region =>
       have original : (bagOf (FirstOrder.action signature) batch.members).AdmitsUniqueBy
-          (act signature) before.state keying.identity { k | region k = true } :=
+          (act signature) before.state keying.identity (fun k => region k = true) :=
         presentation.symm ▸ (show batch.AdmitsUniqueBy (act signature) before.state keying.identity
-          { k | region k = true } from allowed)
+          (fun k => region k = true) from allowed)
       exact SymbolicScheduleSearch.atWidth_covers_unique_models before slots rules keying _ batch.members original
   obtain ⟨requests, listed, permitted, output⟩ := candidates
   have length : requests.length = batch.members.length := ((SymbolicFiring.mem_tuples _ _ _).mp listed).1

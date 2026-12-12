@@ -1,10 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysical
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysical
+import all Mathlib.Data.List.Sort
 
 /-! Ordinary Transform publication for TRANS over a resident result, and
 ASSUME. The TRANS request carries a candidate result address. Every equality
 spine is inspected as term and type rows, including the candidate. A lookup
 in either interning table must give the same physical address for an equal
 key. The clauses record the instruction and its ordered parent occurrences. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalTrans
 
 open HOLNativeTermGraph
@@ -367,18 +373,18 @@ theorem uniqueKeys_of_nodup {a : Array α} {key : α → β} (ok : (a.toList.map
 namespace Controls
 open Mettapedia.Languages.OpenTheory (Name)
 
-private def x := TermKey.free (.global "x") 0
-private def y := TermKey.free (.global "y") 0
-private def z := TermKey.free (.global "z") 0
-private def residentGraph : Graph := {
+def x := TermKey.free (.global "x") 0
+def y := TermKey.free (.global "y") 0
+def z := TermKey.free (.global "z") 0
+def residentGraph : Graph := {
   types := #[.op 1 [],.op 0 [0,0],.op 0 [0,1]]
   terms := #[⟨x,0,0⟩,⟨y,0,0⟩,⟨z,0,0⟩,⟨.const 0 2,2,0⟩,⟨.app 3 0,1,0⟩,
              ⟨.app 4 1,0,0⟩,⟨.app 3 1,1,0⟩,⟨.app 6 2,0,0⟩,⟨.app 4 2,0,0⟩,⟨.app 4 0,0,0⟩] }
-private def p : Parts := ⟨[0,1],5,[8,2]⟩
-private def q : Parts := ⟨[1,2],7,[2,6]⟩
-private def self : Parts := ⟨[0],9,[2]⟩
-private def source : Array Parts := #[p,q,self]
-private def tag : Origin := ("resident",0)
+def p : Parts := ⟨[0,1],5,[8,2]⟩
+def q : Parts := ⟨[1,2],7,[2,6]⟩
+def self : Parts := ⟨[0],9,[2]⟩
+def source : Array Parts := #[p,q,self]
+def tag : Origin := ("resident",0)
 
 theorem canonical : Canonical residentGraph :=
   ⟨uniqueKeys_of_nodup (by decide +kernel), uniqueKeys_of_nodup (by decide +kernel),by decide +kernel⟩
@@ -450,8 +456,8 @@ theorem assume_function_refused : ∃ s : Store Fact, Snapshot residentGraph (fu
 /-- The native builder can allocate the final application. Without its row
 the resident publication rule has no such witness; after allocation the
 literal spine used by the rule is available. -/
-private def beforeFresh : Graph := {residentGraph with terms := residentGraph.terms.take 8}
-private def afterFresh : Graph := {residentGraph with terms := residentGraph.terms.take 9}
+def beforeFresh : Graph := {residentGraph with terms := residentGraph.terms.take 8}
+def afterFresh : Graph := {residentGraph with terms := residentGraph.terms.take 9}
 
 theorem fresh_boundary :
     (mkEq beforeFresh 0 2).map (fun gi => (gi.2,gi.1.terms.size)) = some (8,9) ∧

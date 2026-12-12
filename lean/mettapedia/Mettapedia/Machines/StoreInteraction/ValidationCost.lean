@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Card
 
 /-!
 # What individual liveness probes can establish
@@ -10,6 +12,8 @@ decides whether every coordinate is live, its all-live execution must inspect
 every coordinate. This is a probe-model lower bound, not a lower bound for a
 store with a maintained aggregate certificate or an epoch service.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

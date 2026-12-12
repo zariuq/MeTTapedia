@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingPresentation
-import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+module
 
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingPresentation
+import all Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingPresentation
+public import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
 /-!
 # Recursive collection coverage at canonical subjects
 
@@ -10,6 +14,9 @@ at the canonical subject. Nested set schemas are included: duplicated source
 elements may become reuse and overlap choices. The same increasing-spine
 condition as the existing capture-normalization theorem is retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Renaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Renaming
 
 /-!
 # Codes up to renaming: the canonical code of a rule
@@ -28,6 +30,8 @@ and its collapsed copy, which have different steps (`Renaming.collapsed_refused`
 canonical codes (`collapsed_canonical_ne`). The two-step run of the example program goes through the
 interpreter from the canonical codes (`canonical_demo_interpreter_run`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

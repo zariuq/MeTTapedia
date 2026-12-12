@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogScalars
-import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
-import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogScalars
+public import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarPrinter
 
 /-! Source-derivation constructor reification into the composed Datalog Core.
 The exact source row chooses each constructor. Lexical leaves use the checked
 scalar realization; terminal recognition and source spans stay in the retained
 derivation. This embeds syntax, including layout and literal spelling. The
 semantic ProgramData projection and execution join are separate operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

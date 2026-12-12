@@ -1,23 +1,27 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.BoundedCompletion
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ExperimentControls
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.LanguageDefSignature
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.NativePreorderConstruction
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2OEISFragment
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeActionCodec
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2GSLTDerivedTGAD
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2CompiledDecoder
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TGADCursorWire
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TypedNativeWire
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.OperationalFunnel
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.PrefixProperties
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ProbabilityAlignment
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ReflectiveMM2Bridge
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.SemanticObserver
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.SourceDerivedDecoder
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.StagedBinding
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedGraphFrontier
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.BoundedCompletion
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ExperimentControls
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.LanguageDefSignature
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.NativePreorderConstruction
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2OEISFragment
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeActionCodec
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2GSLTDerivedTGAD
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2CompiledDecoder
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TGADCursorWire
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TypedNativeWire
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.OperationalFunnel
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.PrefixProperties
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ProbabilityAlignment
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ReflectiveMM2Bridge
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.SemanticObserver
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.SourceDerivedDecoder
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.StagedBinding
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedGraphFrontier
+
+@[expose] public section
 
 /-!
 # GSLT-derived typed graph and semantic decoding
@@ -29,3 +33,5 @@ completion, probability alignment, operational evaluation funnels, the
 MM2 OEIS fragment boundary, experiment controls, and an authenticated
 compiler interface.
 -/
+
+end

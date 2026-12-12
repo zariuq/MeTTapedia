@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReaderOrderedMergeCursor
+module
+
+public import Mettapedia.Machines.Cursor.ReaderOrderedMergeCursor
 
 /-!
 # An already earlier retired head needs no live visibility scan
@@ -9,6 +11,8 @@ it is the next entry-view answer irrespective of their visibility. This
 avoids needless first-demand work when later additions sit beyond that head.
 The proof requires the raw live index's order, not merely its filtered order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryOperational
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeValueObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryOperational
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeValueObservation
 
 /-!
 # Returned-function adequacy through every tuple-protocol phase
@@ -10,6 +12,9 @@ Private tuple delivery may delay that receiver, but cannot invent it. The
 generated finite-reachability native predicates therefore agree in both
 directions, including actual intermediate states and structural representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

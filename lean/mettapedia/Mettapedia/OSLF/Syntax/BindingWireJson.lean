@@ -1,9 +1,17 @@
-import Mettapedia.OSLF.Syntax.BindingWireData
-import Lean.Data.Json
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireData
+import all Mettapedia.OSLF.Syntax.BindingWireData
+public import Lean.Data.Json
+import all Lean.Data.Json.Basic
+import all Lean.Data.Json.FromToJson.Basic
 
 /-! JSON is an external transport adapter. The qualified native codec imports
 `WireData` and the byte codec, without importing this module. Lean's current
 JSON representation and UTF-8 library have a classical dependency. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

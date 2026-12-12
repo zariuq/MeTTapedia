@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationFlatSourceRows
-import Mettapedia.GSLT.Compilation.EvaluationEmissionHygiene
-import Mettapedia.GSLT.LanguageDef.ModuleSource.FreshJoinCertificate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFlatSourceRows
+public import Mettapedia.GSLT.Compilation.EvaluationEmissionHygiene
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.FreshJoinCertificate
+import all Init.Data.Repr
 
 /-! # The real module insertion of a closed evaluator presentation
 
@@ -9,6 +12,9 @@ it once. Fresh declaration keys license concatenation at each block. The
 result records every declared type and constructor, and exactly the authored
 rewrite list after the reader's ordinary nullary resolution.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace BlockProvenance

@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Dynamics.GuardedWork
-import Mettapedia.GSLT.Core.WeightedOccurrenceControl
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.GSLT.Dynamics.GuardedWork
+public import Mettapedia.GSLT.Core.WeightedOccurrenceControl
+public import Mathlib.Data.List.Sort
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Choice over valued work occurrences
@@ -17,6 +20,9 @@ which can deliberately discard nonmaximal answers. The conservation law holds
 even for a comparator that is not a total order; a claim of optimal ranking
 would require further laws on that comparator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

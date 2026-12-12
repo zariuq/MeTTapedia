@@ -1,8 +1,13 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionFormation
-import Mettapedia.Languages.HOLLight.ProofExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionFormation
+public import Mettapedia.Languages.HOLLight.ProofExecution
 
 /-! Concrete registration and missing-declaration controls for the general
 source output-formation and derivation construction. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

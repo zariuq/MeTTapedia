@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.Logic.WorldModel.Observation
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.Logic.WorldModel.Observation
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # World-model entry point for PLN

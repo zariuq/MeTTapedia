@@ -1,7 +1,9 @@
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
-import Mettapedia.Computability.KolmogorovComplexity.DiscreteSemimeasureCoding
-import Mettapedia.UniversalAI.UniversalPrediction
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+public import Mettapedia.Computability.KolmogorovComplexity.DiscreteSemimeasureCoding
+public import Mettapedia.UniversalAI.UniversalPrediction
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # Effective presented weights
@@ -11,6 +13,8 @@ of its finite-stage masses. Its effective Kraft--Chaitin coder gives a finite
 comparison constant against every effective reference machine. The same
 compiler works uniformly over auxiliary conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidence
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
-import Mettapedia.TypeTheory.DisplayedPresheafClassifier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentEvidence
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
+public import Mettapedia.TypeTheory.DisplayedPresheafClassifier
 
 /-!
 # Universal dependent specifications at the actual compiler interface
@@ -12,6 +14,9 @@ The map computes on supplied certificates and composes through subsequent
 native transports. Public-return claims use the existing execution
 comparison; the hom-set universal property does not manufacture them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

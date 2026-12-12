@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopBranch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilLoopBranch
 
 /-! Reached caller-frame facts between the authored EU loop's source phases.
 These records state readings and freshness, not execution success. Each
 source-phase theorem constructs its next record from its actual predecessor. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

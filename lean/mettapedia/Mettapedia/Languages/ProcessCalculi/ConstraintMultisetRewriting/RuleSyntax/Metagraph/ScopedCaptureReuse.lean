@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferPermissions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferPermissions
 
 /-! # Reuse a checked capture, not a zipper or an old permission
 Only path replacements with known occurrence and scope provenance are
 covered by the inexpensive separation test. Other updates fall back.
 Changed demand, writer and destination are read at the new call, and a
 hit never installs an output into an obsolete enclosing term. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransfers.Reuse
 open Mettapedia.OSLF.Binding

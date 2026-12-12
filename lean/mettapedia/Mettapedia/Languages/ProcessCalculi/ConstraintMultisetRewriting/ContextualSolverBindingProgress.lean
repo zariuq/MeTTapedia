@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCases
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPatternImages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemMapping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCases
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPatternImages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemMapping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
 
 /-!
 # Progress and fragment preservation of a located binding choice
@@ -11,6 +13,8 @@ Its actual queue agrees with the binding selection's mapped queue, so the
 existing model factorization, strict active-image decrease and fragment
 preservation apply to the same executable operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

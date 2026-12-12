@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Sources
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceFreeExtension
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Sources
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceFreeExtension
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

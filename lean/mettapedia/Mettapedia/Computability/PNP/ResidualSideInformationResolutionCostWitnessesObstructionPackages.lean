@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
 
 /-!
 # Residual side-information resolution cost: witness obstruction packages
 
 Classifier-free positive-resolved-mass obstruction packages extracted from residual repair claims.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

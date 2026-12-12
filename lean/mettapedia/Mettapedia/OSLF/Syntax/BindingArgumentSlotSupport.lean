@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingArgumentSlots
-import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlots
+public import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
 
 /-!
 # Support bounds can be checked field by field
@@ -8,6 +10,8 @@ Lookup exposes an existing field with its binder prefix. A bound on the
 argument list is equivalent to a bound on every typed field, and tabulation
 preserves the bounds supplied at those positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

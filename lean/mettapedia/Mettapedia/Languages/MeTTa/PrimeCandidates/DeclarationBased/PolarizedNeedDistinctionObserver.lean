@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedProviderWorkload
-import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedProviderWorkload
+public import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
 
 /-!
 # Distinction loss on the executed shared-provider workload
@@ -14,6 +16,9 @@ the complete event-frontier observer separates. On the uniform two-program
 population, the resulting distortion is exactly 1/2. This is a measurement
 under these declared observers, not a runtime probability or cost model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

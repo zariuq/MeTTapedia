@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
 
 /-!
 # Canonical semantics for intrinsic native Lists
@@ -22,6 +24,9 @@ all finite constructor spines and retains every head witness.  It is not a
 claim that every well-typed raw term is canonical, nor a semantic-CwF
 interpretation or initiality theorem for the whole the cumulative Π/Σ/Id profile calculus.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

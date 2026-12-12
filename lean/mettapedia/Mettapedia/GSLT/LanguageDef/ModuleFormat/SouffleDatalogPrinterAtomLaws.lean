@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterComposition
 
 /-! Atom and fact printing preserve relation components, argument positions
 and literal values through the authored projection and normalization. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

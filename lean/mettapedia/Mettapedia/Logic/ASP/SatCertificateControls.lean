@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Logic.PropositionalLRATActions
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalLRATActions
+
+@[expose] public section
 
 /-!
 # The C SAT personality's refutations under the verified LRAT checker
@@ -78,3 +82,5 @@ def verdicts : List (String × Bool) :=
       #[.addRup 10 #[-2] #[7, 8, 3, 6, 2], .addEmpty 11 #[10, 1, 4, 5, 3, 9, 42]]))]
 
 end Mettapedia.Logic.ASP.SatCertificateControls
+
+end

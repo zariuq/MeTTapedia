@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Constructor presentations at the front door, for languages with canonical forms
@@ -26,6 +28,9 @@ contract on canonical forms.
   `presentedDecider` is a certified decider for the front door.
 - **Equation-free languages** list the arguments of a term's head (`identityPresentations`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableService
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableService
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
 
 /-!
 # Retaining a proof table after a theory edit
@@ -9,6 +11,9 @@ justifies keeping their meaning after an edit. The stamp does not cache the
 answer list, the continuation, or permission to publish. The continuation
 uses the selected view even when it sees a change the table did not read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

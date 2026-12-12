@@ -1,5 +1,7 @@
-import Mettapedia.Ownership.Admission
-import Mettapedia.Machines.CMemory.RegionScaling
+module
+
+public import Mettapedia.Ownership.Admission
+public import Mettapedia.Machines.CMemory.RegionScaling
 
 /-!
 # Interpreting whole-view permission units
@@ -10,6 +12,8 @@ the caller's byte extent; ordinary C object roots have weight one. This module
 proves the state and access interpretation for every extent, including zero.
 It does not authorize numeric pointer accesses to an abstract unit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

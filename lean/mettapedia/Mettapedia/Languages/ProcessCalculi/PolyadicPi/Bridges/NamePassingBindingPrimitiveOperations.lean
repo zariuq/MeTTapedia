@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperations
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperations
 
 /-!
 # Ordinary source constructors from complete binding operator domains
@@ -10,6 +12,9 @@ precomposed with the actual right unitor. This recovers the five ordinary
 constructor arrows without imposing a continuation representation on the
 source objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

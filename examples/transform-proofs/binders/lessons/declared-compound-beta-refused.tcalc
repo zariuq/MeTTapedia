@@ -1,0 +1,4 @@
+; A constant declared under the name (f x): a beta step that leaves x behind. Refused.
+(given a object)
+(given (f x) object)
+(prove false-beta-const (= ((fn x (f x)) a) (f x)) beta)

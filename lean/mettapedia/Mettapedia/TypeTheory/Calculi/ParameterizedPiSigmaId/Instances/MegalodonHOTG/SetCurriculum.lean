@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
-import Mathlib.SetTheory.ZFC.Ordinal
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
+public import Mathlib.SetTheory.ZFC.Ordinal
 
 /-!
 # Russell, Kuratowski, Cantor and Burali-Forti in the set model
@@ -9,6 +11,9 @@ Closed sentences of the set signature, read by the same embedding as `powerIn` a
 they stay beside `MegalodonHOTG.SetLaws`. Signature `eq` on a set is identity, and Leibniz `same`
 is identity (`same_iff_eq`), so substitution and the extensionality of `same` are valid here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

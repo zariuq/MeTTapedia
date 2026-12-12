@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public meta import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public meta import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public meta import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public meta import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # Typed inference declarations over the shared module quotation
@@ -17,6 +23,9 @@ assert semantic admission. The typed first-order checker supplies that
 separate boundary. This extension is a Lean authoring interface; it does
 not extend the upstream Rust byte parser for `.module` files.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +75,7 @@ def assemble (displayName : String) (sources : List QuotedInferenceTheory) : Quo
   attach (UpstreamTheoryQuotation.assemble displayName (sources.map core))
     (sources.flatMap judgmentSorts) (sources.flatMap (fun source => source.extension.2.2))
 
-private def renderList (values : List String) : String :=
+def renderList (values : List String) : String :=
   values.foldr (fun first rest => "(LCons " ++ first ++ " " ++ rest ++ ")") "LNil"
 
 /-- Typed rows retain the existing inference-schema wire and its Pattern codec. -/
@@ -110,7 +119,7 @@ def ofTypedFormals (label : String) (formals : List (String × TypeExpr))
   row := { id := label, vars := formals.map Prod.fst, premises := premises, conclusion := conclusion }
   variableTypes := formals.map Prod.snd
 
-private def expandInference : TSyntax `moduleInferenceDecl → MacroM (TSyntax `term)
+private meta def expandInference : TSyntax `moduleInferenceDecl → MacroM (TSyntax `term)
   | `(moduleInferenceDecl| $label:ident ($formals:langDefTypeBinding,*) :
       [$premises:langDefPattern,*] => $conclusion:langDefPattern ;) => do
       let ruleName : TSyntax `term := ⟨Syntax.mkStrLit label.getId.toString⟩

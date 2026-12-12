@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Indexed.Contracts
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.Contracts
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # The existing query comparisons are graded identity arrows
@@ -11,6 +13,8 @@ the identity state map from the first reading to the second is graded by the
 exact contract, by evidence dominance, and by the view
 (`wmQueryEq_iff_graded`, `wmEvidenceLE_iff_graded`, `wmViewEq_iff_viewGraded`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

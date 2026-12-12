@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTyping
 
 /-!
 # Independent typing of scoped Need-machine control
@@ -15,6 +17,9 @@ contract; stable and retryable faults remain distinct non-value outcomes.
 Store extension transports older references without changing their types.
 These language-local results are inputs to whole-control and heap preservation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

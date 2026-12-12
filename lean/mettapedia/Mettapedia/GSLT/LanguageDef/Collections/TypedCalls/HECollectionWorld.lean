@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionInferredQueries
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldEmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionClosedAppend
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionInferredQueries
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldEmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionClosedAppend
 
 /-! One read-only program context with a separate snapshot world for the
 collection path. The local native contracts cover arithmetic, superpose,
 one fold emission and one saved-pair append; language execution remains in
 the existing stateful source family. No physical snapshot layout is imposed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

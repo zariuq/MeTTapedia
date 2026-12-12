@@ -6,7 +6,12 @@ Purpose: Inhabit the state-indexed nested-call bridge with one concrete,
   source-ordered p -> q -> r local-resolution prefix.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologNestedCallReadyRegression
 
@@ -1368,10 +1373,10 @@ that retained outer bank: the selected first `p/1` clause still enters
 `q/1`, while the duplicate remains as its ordered sibling.
 -/
 
-private def siblingReferenceDatabase : Database :=
+def siblingReferenceDatabase : Database :=
   referenceDatabase.assertz pReferenceClause
 
-private def siblingExecutableWorld : PWorld :=
+def siblingExecutableWorld : PWorld :=
   executableWorld.appendProgClause ("p", pExecutableClause)
 
 /-- Initial source session for the reachable duplicate-`p/1` fixture. -/
@@ -1580,12 +1585,12 @@ private theorem siblingInitialBelow :
     Control.toConf, specializationGoalsVars, specializationGoalVars,
     resolutionSubstVars, resultAtom, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom.vars] at member
 
-private def siblingPCopiedAt (counter : Nat) : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def siblingPCopiedAt (counter : Nat) : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause [] [] resultAtom [] []
     siblingInitialOpenConf.control.qterm counter
     (barrierDepth siblingInitialOpenConf.toConf + 1) pExecutableClause
 
-private def siblingPAltAt (counter : Nat) : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def siblingPAltAt (counter : Nat) : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   .br
     (.eq (.expr [resultAtom])
         (.expr

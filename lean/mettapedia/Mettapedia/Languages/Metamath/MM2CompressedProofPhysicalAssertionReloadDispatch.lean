@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeAuthority
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionDataDrainPreservation
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionReloadPublication
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeAuthority
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionDataDrainPreservation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionReloadPublication
 
 /-!
 # Source reload through physical launch and predecessor drain
@@ -10,6 +12,9 @@ that row is the only live representative of its physical key after the launch
 and after the four predecessor drains.  The normal-dispatch bridge therefore
 meets the source proof owner.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

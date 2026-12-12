@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSharedWitnessComponent
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSharedWitnessComponent
 
 /-!
 # No Uniform Bridge from the Current Component Shadow to a Shared Witness
@@ -13,6 +15,8 @@ For each coordinate `i`, a nonzero constant velocity pointing in a different
 coordinate gives a datum where the current component shadow holds but the
 shared-witness component clause fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

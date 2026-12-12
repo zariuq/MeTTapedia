@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CarrierExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierExtension
 
 /-! # Identity inclusions of static module signatures
 
@@ -8,6 +10,8 @@ grammar, including the argument types, binding structure and literal carriers.
 The certificate transports formation judgments in every free and bound
 context. A source interface with behavioral laws has additional obligations.
 -/
+
+@[expose] public section
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

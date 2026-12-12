@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStore
 
 /-!
 # The store plan of the π-calculus with sums
@@ -15,6 +17,9 @@ The π-calculus with sums is stored as its canonical blocks, its steps read off 
 A redex's parts share its channel, or the silent key (`keys_complete`), and what parts leave is exactly what the
 redexes they make leave (`fire_sound`, `fire_complete`), so the generic store theorems apply.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -72,13 +77,13 @@ theorem eq_sum_of_summands? {part : Pattern} {guards : List Pattern} (found : su
     rfl
   · cases found
 
-/-- An input's channel and body. -/
-def received? : Pattern → Option (Pattern × Pattern)
-  | .apply label [channel, .lambda none body] => if label = "PiRecv" then some (channel, body) else none
+/-- An input's channel, the display name of its bound name, and its body. -/
+def received? : Pattern → Option (Pattern × Option String × Pattern)
+  | .apply label [channel, .lambda binder body] => if label = "PiRecv" then some (channel, binder, body) else none
   | _ => none
 
-theorem eq_recv_of_received? {guard channel body : Pattern} (found : received? guard = some (channel, body)) :
-    guard = recv channel body := by
+theorem eq_recv_of_received? {guard channel body : Pattern} {binder : Option String}
+    (found : received? guard = some (channel, binder, body)) : guard = recv channel binder body := by
   unfold received? at found
   split at found
   · split_ifs at found with isRecv
@@ -145,7 +150,7 @@ def fire : List Pattern → List (List Pattern)
       | some receivers, some senders =>
           (picks receivers).flatMap fun receiver => (picks senders).filterMap fun sender =>
             match received? receiver.2.1, sent? sender.2.1 with
-            | some (channel, body), some (channel', datum, continuation) =>
+            | some (channel, _, body), some (channel', datum, continuation) =>
                 if channel = channel' then some [instantiateBVar datum body, continuation] else none
             | _, _ => none
       | _, _ => []
@@ -174,13 +179,13 @@ theorem fire_sound {parts result : List Pattern} (fired : result ∈ fire parts)
         obtain ⟨⟨before', sender, after'⟩, senderIn, matched⟩ := List.mem_filterMap.mp inner
         simp only at matched
         split at matched
-        · rename_i channel body channel' datum continuation isReceived isSent
+        · rename_i channel binder body channel' datum continuation isReceived isSent
           split_ifs at matched with sameChannel
           cases matched
           subst sameChannel
-          refine ⟨.comm channel body datum continuation before after before' after', ?_, rfl⟩
-          show [sum (before ++ recv channel body :: after), sum (before' ++ send channel datum continuation :: after')] =
-            [first, second]
+          refine ⟨.comm channel binder body datum continuation before after before' after', ?_, rfl⟩
+          show [sum (before ++ recv channel binder body :: after),
+            sum (before' ++ send channel datum continuation :: after')] = [first, second]
           rw [eq_sum_of_summands? firstFound, eq_sum_of_summands? secondFound, mem_picks.mp receiverIn,
             mem_picks.mp senderIn, eq_recv_of_received? isReceived, eq_send_of_sent? isSent]
         · cases matched
@@ -189,11 +194,12 @@ theorem fire_sound {parts result : List Pattern} (fired : result ∈ fire parts)
 
 theorem fire_complete (redex : Redex) : piSumReactions.result redex ∈ fire (piSumReactions.parts redex) := by
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
+  | comm channel binder body datum continuation before after before' after' =>
       show [instantiateBVar datum body, continuation] ∈
-        fire [sum (before ++ recv channel body :: after), sum (before' ++ send channel datum continuation :: after')]
+        fire [sum (before ++ recv channel binder body :: after),
+          sum (before' ++ send channel datum continuation :: after')]
       simp only [fire, summands?_sum]
-      refine List.mem_flatMap.mpr ⟨(before, recv channel body, after), mem_picks.mpr rfl, ?_⟩
+      refine List.mem_flatMap.mpr ⟨(before, recv channel binder body, after), mem_picks.mpr rfl, ?_⟩
       refine List.mem_filterMap.mpr ⟨(before', send channel datum continuation, after'), mem_picks.mpr rfl, ?_⟩
       simp [received?, sent?, recv, send]
   | silent continuation before after =>
@@ -205,14 +211,14 @@ theorem fire_complete (redex : Redex) : piSumReactions.result redex ∈ fire (pi
 theorem keys_complete (redex : Redex) (_ : piSumReactions.parts redex ≠ []) :
     ∃ key, ∀ part ∈ piSumReactions.parts redex, key ∈ keys part := by
   cases redex with
-  | comm channel body datum continuation before after before' after' =>
+  | comm channel binder body datum continuation before after before' after' =>
       refine ⟨some channel, fun part member => ?_⟩
-      change part ∈ [sum (before ++ recv channel body :: after),
+      change part ∈ [sum (before ++ recv channel binder body :: after),
         sum (before' ++ send channel datum continuation :: after')] at member
       simp only [List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl
       · simp only [keys, summands?_sum]
-        exact List.mem_filterMap.mpr ⟨recv channel body, by simp, by simp [guardKey?, recv]⟩
+        exact List.mem_filterMap.mpr ⟨recv channel binder body, by simp, by simp [guardKey?, recv]⟩
       · simp only [keys, summands?_sum]
         exact List.mem_filterMap.mpr ⟨send channel datum continuation, by simp, by simp [guardKey?, send]⟩
   | silent continuation before after =>

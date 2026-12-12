@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
-import Mettapedia.ProbabilityTheory.MarkovCategory.Kernels
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfInterface
+public import Mettapedia.ProbabilityTheory.MarkovCategory.Kernels
 
 /-!
 # Kernel-Founded Semigroup Interface for the NS Grassroots Lane
@@ -10,6 +12,8 @@ kernels as morphisms.  It does not add analytic claims.  It only says that if a
 future NS evolution is represented as a local kernel semigroup, then the
 existing identity-energy bridge can be reused unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

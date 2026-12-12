@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.CoreList
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.CoreList
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public meta import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+import all Init.Data.Repr
 
 /-!
 # Exact printing of core lists on the CeTTa wire
@@ -14,6 +19,9 @@ symbols are printed verbatim: unrestricted symbol names can collide with
 numbers or even with a different application shape. The controls exhibit
 those boundaries alongside exact order, multiplicity and string spelling.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedMapStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameCoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSolutionSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedMapStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameCoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSolutionSpecialization
 
 /-! # Loaded store typing and transport agree with indexed equation stores
 
@@ -9,6 +11,9 @@ The raw relations remain arbitrary predicates. Finite Lean stores supply
 one representation, whose image is exactly the existing applyStore list
 operation. No finite-representability assumption is imposed on all HOL stores.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

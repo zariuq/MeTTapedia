@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.ConditionalProbability
-import Mettapedia.ProbabilityTheory.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.ConditionalProbability
+public import Mettapedia.ProbabilityTheory.Basic
 
 /-!
 # Fréchet Bounds: Fundamental Inequalities for Probability
@@ -35,6 +37,8 @@ The Fréchet bounds are the **common foundation** for:
 - Boole, G. (1854) "An Investigation of the Laws of Thought"
 - Joe, H. (2014) "Dependence Modeling with Copulas", Ch. 2
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Common.FrechetBounds
 

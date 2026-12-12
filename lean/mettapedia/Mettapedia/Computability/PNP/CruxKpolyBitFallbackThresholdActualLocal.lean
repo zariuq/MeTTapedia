@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryCardinalityObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryInjectiveConcentrationObstruction
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdFallback
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryCardinalityObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryInjectiveConcentrationObstruction
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdFallback
 
 /-!
 # PNP `Kpoly` actual-local threshold anchors
@@ -9,6 +11,8 @@ This module lifts the bit-fallback endpoint barriers to generic actual-local
 interfaces: surjective actual-local endpoints, injective extractors, full-rule
 endpoints, and explicit uniform-complement thresholds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

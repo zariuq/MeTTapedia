@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.AttentionEconomy
-import Mettapedia.CognitiveArchitecture.CognitiveSchematic
+module
+
+public import Mettapedia.CognitiveArchitecture.AttentionEconomy
+public import Mettapedia.CognitiveArchitecture.CognitiveSchematic
 
 /-!
 # Cognitive schematics as attention-economy services
@@ -25,6 +27,8 @@ The interface follows the request-for-service account in Goertzel et al.,
 cognitive-schematic account in Part 1.  It formalizes a reusable contract
 boundary, not a particular scheduler or credit-assignment heuristic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

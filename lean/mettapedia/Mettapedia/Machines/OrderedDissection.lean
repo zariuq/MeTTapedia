@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PolyCursor
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Machines.PolyCursor
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Finite ordered dissections
@@ -10,6 +12,8 @@ positions, which may have different types. Advancement, bounded resumption
 and conversion of processed values compose. Arbitrary containers need a chosen
 finite ordering before using this cursor; no such ordering is inferred here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

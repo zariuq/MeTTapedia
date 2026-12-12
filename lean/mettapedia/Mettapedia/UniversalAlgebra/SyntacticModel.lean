@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Types.Basic
-import Mettapedia.UniversalAlgebra.SyntacticFunctor
+module
+
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mettapedia.UniversalAlgebra.SyntacticFunctor
 
 /-!
 # Models as evaluation functors on the syntactic category
@@ -12,6 +14,8 @@ binary-product operations by explicit equations.
 Finite evaluation uses only the declared context. Empty carriers and nullary
 operations are handled by the same substitution and soundness laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingReader
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingReader
 
 /-! # When an explicit binding declaration is already stable
 
@@ -7,6 +9,9 @@ found, its destination is the same address, and every supplied dependency
 argument is fixed by the additional local weakening. Public acceptance of
 an already canonical explicit row is precisely its declaration admission.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL

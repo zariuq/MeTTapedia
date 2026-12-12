@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionAnswers
 
 /-!
 # Tabling modulo variants, from the step's own equivalences
@@ -38,6 +40,8 @@ reflexive and symmetric (`VariantEquivalent.refl`, `VariantEquivalent.symm`).
   `VariantEquivalent.answerInstances`): variant-equivalent calls have answers related by the
   variable renaming, and the same answer instances once the call term is renamed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

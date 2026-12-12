@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceAdmission
 
 /-!
 # Selected source-to-generated PeTTa syntax
@@ -13,6 +15,9 @@ NativeTypes. The finite artifact correspondence below checks this branch
 against independently generated equations. It does not prove the native mode
 analysis, arbitrary C emission, byte reading, or PeTTa execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaSyntax
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualComprehensionMorphism
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.ContextualComprehensionMorphism
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Identity propagation through actual cartesian and sum contexts
@@ -9,6 +11,9 @@ fixes its instances along any admitted substitution once the instance base
 is fixed. This is earned by the two cartesian readings of the actual mapped
 lift. Dependent sums propagate through the actual tuple/sum isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

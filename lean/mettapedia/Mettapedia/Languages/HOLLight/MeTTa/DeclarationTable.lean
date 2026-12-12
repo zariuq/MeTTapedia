@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.OperatorTable
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.OperatorTable
 
 /-!
 # Finite declared signatures at the authored HOL boundary
@@ -8,6 +10,9 @@ context extensions. Constant lookup retains the entire schema and the chosen
 declaration identity payload. The registration proof concerns actual symbols,
 including their definition provenance, rather than only their printed names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

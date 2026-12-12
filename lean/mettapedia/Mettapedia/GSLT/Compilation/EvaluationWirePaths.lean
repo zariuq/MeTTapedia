@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationObjectPorts
-import Mettapedia.GSLT.Compilation.EvaluationOperandPaths
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationObjectPorts
+public import Mettapedia.GSLT.Compilation.EvaluationOperandPaths
 
 /-! # Operand paths through the native GSLT object representation
 
@@ -9,6 +11,9 @@ A legal guest position therefore crosses the list field, its preceding
 tails, and its head value for each selected operand. The opportunity to
 read a raw field does not confer guest evaluation permission at that field.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern CollType)
@@ -17,18 +22,18 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open EvaluationMetagraphValues (tag)
 open KolmogorovComplexity (BinString)
 
-private def sym (s : String) : Tree := .leaf (true :: false :: tag s)
-private def text (s : String) : Tree := .leaf (false :: tag s)
-private def form (s : String) (fields : List Tree) : Tree := .node (tag s) fields
-private def cell (a rest : Tree) := form "cell" [a,rest]
-private def names (ss : List String) := ss.foldr (fun s rest => cell (text s) rest) (sym "nil")
-private def wireOption : Option String → Tree
+def sym (s : String) : Tree := .leaf (true :: false :: tag s)
+def text (s : String) : Tree := .leaf (false :: tag s)
+def form (s : String) (fields : List Tree) : Tree := .node (tag s) fields
+def cell (a rest : Tree) := form "cell" [a,rest]
+def names (ss : List String) := ss.foldr (fun s rest => cell (text s) rest) (sym "nil")
+def wireOption : Option String → Tree
   | none => sym "none"
   | some s => form "some" [text s]
-private def numeral : Nat → Tree
+def numeral : Nat → Tree
   | 0 => sym "z"
   | n+1 => form "s" [numeral n]
-private def kind : CollType → Tree
+def kind : CollType → Tree
   | .vec => sym "vec" | .hashBag => sym "bag" | .hashSet => sym "set"
 
 mutual
@@ -55,11 +60,11 @@ def route : Path → Path
 
 /-- See whether it is safe to enter the argument list. For example, the
 second field of a lambda or collection has a different interpretation. -/
-private def args? : Tree → Option Tree
+def args? : Tree → Option Tree
   | .node h [_,xs] => if h = tag "ap" then some xs else none
   | _ => none
 
-private def item? (xs : Tree) (i : Nat) : Option Tree :=
+def item? (xs : Tree) (i : Nat) : Option Tree :=
   match xs,i with
   | .node h [a,_],0 => if h = tag "cell" then some a else none
   | .node h [_,b],i+1 => if h = tag "cell" then item? b i else none

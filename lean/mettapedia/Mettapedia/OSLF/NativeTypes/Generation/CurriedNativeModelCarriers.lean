@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
-import Mettapedia.TypeTheory.NativeNondependentFunctionComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+public import Mettapedia.TypeTheory.NativeNondependentFunctionComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgmentInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
 
 /-!
 # Actual native model carriers for authored constructors
@@ -11,6 +13,9 @@ Function parameters use the existing native local dependent product. Its
 decoded displayed family is compared naturally to the actual presheaf
 function object, including all future contexts and arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

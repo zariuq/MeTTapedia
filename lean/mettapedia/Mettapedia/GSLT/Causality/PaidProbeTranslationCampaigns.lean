@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.PaidProbeTranslationCoherence
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeTranslationCoherence
 
 /-!
 # Complete campaign trace coherence
@@ -8,6 +10,8 @@ request. Equality of these typed traces determines the complete campaign.
 Translation commutes with the traces and with its identity and composition;
 this comparison preserves paths and provider receipts as well as answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

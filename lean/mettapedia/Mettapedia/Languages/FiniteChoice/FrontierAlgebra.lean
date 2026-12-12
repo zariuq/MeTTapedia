@@ -1,4 +1,6 @@
-import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
+module
+
+public import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
 
 /-!
 # The frontier algebra: pending is absorbing, budgets only extend
@@ -27,6 +29,8 @@ Coverage carries a reason in the outcome type and only its completion status
 is algebraic, so the connection is stated as a homomorphism
 (`completionOf_merge`) rather than by conflating the two.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.Frontier
 

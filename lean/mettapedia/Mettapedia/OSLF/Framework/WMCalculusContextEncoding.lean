@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
 
 /-!
 # WM calculus: contextual steps on terms and on patterns
@@ -17,6 +19,9 @@ level shallower for the argument it rewrites.
 constructor position; each one containing the root steps contains every
 contextual step (`WMTermCongruence.holds_of_contextStep`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
 
 /-!
 # Ledger-backed HOL source supports as multipath source sets
@@ -12,6 +14,8 @@ this module supplies the small adapter: choose an injective source-token code,
 read each ledger as a finite set of source IDs, and reuse the proved T-A
 source-overlap theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.LedgerMultiPathAdapter
 

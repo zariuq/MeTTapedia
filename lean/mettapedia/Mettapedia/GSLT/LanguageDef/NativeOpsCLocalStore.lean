@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
 
 /-!
 # Retained local pointer-array stores and conditional continuations
@@ -12,6 +14,9 @@ Conditional execution selects the actual supplied continuation. Dropping or
 adding a store changes the execution; there is no successful-template repair.
 Nullable identity representation commutes with the independent slot primitive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

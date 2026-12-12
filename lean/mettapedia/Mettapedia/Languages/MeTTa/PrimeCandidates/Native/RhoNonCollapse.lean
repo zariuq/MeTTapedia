@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.UniversalName
-import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.UniversalName
+public import Mettapedia.OSLF.Syntax.RhoSubstitutionEncoding
 
 /-!
 # Structural separation of staged raw terms and direct rho syntax
@@ -22,6 +24,9 @@ about the native constructors and the project's direct candidate-to-rho bridge.
 It does not rule out an interpreter, a compiler, or another computational
 encoding of candidate syntax as rho data.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.RhoNonCollapse

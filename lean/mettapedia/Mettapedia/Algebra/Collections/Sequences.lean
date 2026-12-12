@@ -1,6 +1,10 @@
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import Mathlib.Data.Set.Disjoint
+public import Mathlib.Order.BooleanAlgebra.Set
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Sequences and tuples
@@ -16,6 +20,8 @@ The algebraic laws apply only on the stated sequence domains. Runtime
 partiality of expression eliminators on empty or non-expression atoms is a
 separate operational contract and is not part of this model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Collections.Sequences
 

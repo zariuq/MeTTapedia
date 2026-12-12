@@ -1,6 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorRuntime
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorRuntime
+-- Kernel evaluation in this file needs these core bodies (string order and rendering, numeral bit operations), which their modules keep private.
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-! Separating controls for constructor scopes, representation and membership. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.Syntax
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.Languages.CHR.Syntax
+public import Mettapedia.Data.List.OptionMapM
 
 /-! Instantiation is total on terms whose variables are supplied by the
 source environment. These source laws do not mention the compiler or runner.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

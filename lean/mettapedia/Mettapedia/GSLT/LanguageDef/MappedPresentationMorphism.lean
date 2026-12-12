@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MapLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.MapLanguageDef
 
 /-!
 # A validated image of an authored presentation
@@ -8,6 +10,8 @@ image passes validation, the per-declaration membership laws assemble into
 the canonical structural morphism from the source. The validation premise is
 necessary: noninjective symbol actions can collapse distinct declarations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

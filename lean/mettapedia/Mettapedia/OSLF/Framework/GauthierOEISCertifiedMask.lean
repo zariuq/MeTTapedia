@@ -7,9 +7,14 @@ derives target-level recall preservation, then instantiates it with the
 existing sign/parity and mod-k analyzers.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLT
-import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLTE2
-import Mettapedia.OSLF.Framework.GauthierOEISModKPruning
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLT
+public import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLTE2
+public import Mettapedia.OSLF.Framework.GauthierOEISModKPruning
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GauthierOEISCertifiedMask
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.Machines.RevisionDependencySet
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.Machines.RevisionDependencySet
+public import Mathlib.Logic.Relation
 
 /-!
 # Scoped cache coherence through mutation
@@ -67,6 +69,8 @@ The cache's own bookkeeping never replaces it.
 These are statements about models of stores and caches. They do not prove any
 C implementation, its memory model or its compiled code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

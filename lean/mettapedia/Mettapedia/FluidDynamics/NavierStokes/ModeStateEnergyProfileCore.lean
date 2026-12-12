@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateLogEnergyChartFork
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateLogEnergyChartFork
 
 /-!
 # Profiled energy: continuity and mode truncation
@@ -7,6 +9,8 @@ Extends the profiled-energy theory of `ModeStateEnergyProfileFork`. The statisti
 continuous; the radius and the statistic converge along mode truncation; and the
 cutoff potential built from them, and its Cole-Hopf transform, are continuous.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

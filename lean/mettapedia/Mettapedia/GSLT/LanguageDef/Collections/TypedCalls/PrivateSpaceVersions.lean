@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TwoWayTypedVersions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TwoWayTypedVersions
 
 /-!
 # Private type variables and space parameters
@@ -39,6 +41,9 @@ an ANY parameter that some equation reads as the space of a `match`
   instance, and through the open row's protocol `(len (Cons "s" Nil))` answers `1`
   at `$a := String` while the same version answers `2` on a list of numbers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

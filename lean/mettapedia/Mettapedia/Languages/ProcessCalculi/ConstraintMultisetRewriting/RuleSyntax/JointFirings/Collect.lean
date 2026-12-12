@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Exec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Exec
 
 /-!
 # Completeness and the collect query
@@ -23,6 +25,9 @@ the row it read. The bag of that member alone is admitted (`alone_admitted`) and
 on the other row is admitted too (`second_admitted`, `alone_not_complete`). So the collect query of a member's own
 pattern holds on a bag that misses a match: what completeness asks is not a collect query of a member.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,7 +60,7 @@ theorem collect_sees_all (W : Finset ℕ) (σ : Subst atoms) (row : ℕ → Term
 
 /-- Read the token at `o`, make the identity `n`. -/
 def readAt (o n : ℕ) : Firing ℕ E copies PUnit.unit :=
-  ⟨copy, rfl, PUnit.unit, Subst.id atoms, ⟨[], [o], [n]⟩, []⟩
+  ⟨copy, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [o], [n]⟩, []⟩
 
 theorem readAt_admitted {W : Finset ℕ} {o n : ℕ} (present : o ∈ W) (fresh : n ∉ W) :
     (readAt o n).Admits X (tokensAt W) := by
@@ -79,19 +84,20 @@ theorem readAt_admitted {W : Finset ℕ} {o n : ℕ} (present : o ∈ W) (fresh 
 /-- **One ground pattern: a bag of matches is complete exactly when it has a match for every row the
 collect query of the pattern sees.** -/
 theorem complete_iff (W : Finset ℕ) (f : Bag ℕ E copies PUnit.unit) :
-    f.Complete X (tokensAt W) copies ↔
+    f.Complete X (tokensAt W) copies.support ↔
       ∀ o ∈ matchesAt X (a := PUnit.unit) (b := PUnit.unit) (Subst.id atoms) (fun _ => c 1) W (c 1),
-        (copy, ([] : List ℕ), [o]) ∈ f.members.map Member.key := by
+        (PUnit.unit, ([] : List ℕ), [o]) ∈ f.members.map Member.key := by
   rw [collect_sees_all W _ _ fun _ => rfl]
   constructor
   · intro complete o present
     obtain ⟨n, fresh⟩ := Infinite.exists_notMem_finset W
-    exact complete (readAt o n) rfl (readAt_admitted present fresh)
+    exact complete (readAt o n) (Program.mem_support.mpr (readAt o n).member) (readAt_admitted present fresh)
   · intro every g _ admitted
-    obtain ⟨o, n, present, rule, selection⟩ := copy_shape g admitted
-    have key : firingKey g = (copy, [], [o]) := by
+    obtain ⟨o, n, present, -, selection⟩ := copy_shape g admitted
+    have key : firingKey g = (PUnit.unit, [], [o]) := by
       unfold firingKey
-      rw [rule, selection]
+      rw [selection]
+      rfl
     rw [key]
     exact every o present
 
@@ -117,7 +123,7 @@ def mixed : State Tm ℕ := ⟨PUnit.unit, [], {0, 1}, fun o => c (kind o)⟩
 def shift : Subst atoms := fun n => Term.var (n + 1)
 
 /-- Read the row at `o`, make `n`, and claim that the collect query sees exactly that row. -/
-def readOne (o n : ℕ) : OneMember action ℕ program := ⟨readAny, rfl, shift, ⟨[], [o], [n]⟩, [{o}]⟩
+def readOne (o n : ℕ) : OneMember action ℕ program := ⟨readAny, ⟨PUnit.unit, rfl⟩, shift, ⟨[], [o], [n]⟩, [{o}]⟩
 
 theorem readOne_information (o n : ℕ) :
     (readOne o n).firing.information X mixed = [(.var 1, c (kind o))] := rfl
@@ -186,11 +192,12 @@ theorem alone_admitted : Bag.AdmitsOwn X mixed alone :=
   (Bag.admitsOwn_single X mixed (readOne 0 10)).mpr first_admitted
 
 /-- **It is not complete**: the match on the second row is admitted and missing. -/
-theorem alone_not_complete : ¬ alone.Complete X mixed program := by
+theorem alone_not_complete : ¬ alone.Complete X mixed program.support := by
   intro complete
-  have listed := complete (readOne 1 11).firing rfl second_admitted
+  have listed := complete (readOne 1 11).firing (Program.mem_support.mpr (readOne 1 11).firing.member)
+    second_admitted
   have same : firingKey (readOne 1 11).firing = (readOne 0 10).key := List.mem_singleton.mp listed
-  have reads := congrArg (fun k : Rule Tm × List ℕ × List ℕ => k.2.2) same
+  have reads := congrArg (fun k : program.Site × List ℕ × List ℕ => k.2.2) same
   exact absurd reads (by decide)
 
 end Unbound

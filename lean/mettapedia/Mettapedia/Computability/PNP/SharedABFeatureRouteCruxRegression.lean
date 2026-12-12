@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.SharedABFeatureRouteCrux
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureRouteCrux
 
 /-!
 # Regression checks for the shared `(a,b)` feature route crux
 
 These wrappers keep the route-facing contradiction surface compact.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.SharedABFeatureRouteCruxRegression
 

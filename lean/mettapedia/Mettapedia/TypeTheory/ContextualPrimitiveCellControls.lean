@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # An unrestricted cartesian cell changes a primitive witness
@@ -15,6 +17,8 @@ Thus naturality, terminal preservation and cartesian coherence alone do not
 impose declaration-fixed cell admission. This control concerns the structural
 one-sort model, without attributing dependent products or sums to that model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

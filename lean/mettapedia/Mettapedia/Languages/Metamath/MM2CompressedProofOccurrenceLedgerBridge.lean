@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapSourceBridge
-import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedger
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupRepresentation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapSourceBridge
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedger
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupRepresentation
 
 /-!
 # Displayed occurrence heap over the source compressed machine
@@ -10,6 +12,9 @@ canonical MM2 node identity, formula, and derivation-generated occurrence.
 Forgetting that decoration returns the original source semantic heap exactly.
 No caller supplies occurrence rows or a parallel heap.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

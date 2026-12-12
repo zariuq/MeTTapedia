@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-!
 # Executable recovery of variable-only argument spines
@@ -9,6 +11,8 @@ the given arguments; it does not assert unique recovery of a metavariable body
 from an application equation. That stronger fragment additionally requires an
 injective map. A compound argument makes this recognizer decline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

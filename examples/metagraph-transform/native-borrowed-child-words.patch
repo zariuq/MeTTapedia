@@ -1,0 +1,67 @@
+--- a/native/tcalc/tcalc_core.h
++++ b/native/tcalc/tcalc_core.h
+@@ -43,6 +43,9 @@
+ bool tc_ground(const TcTerms *terms, TcTerm term);
+ uint32_t tc_length(const TcTerms *terms, TcTerm term);     /* expression  */
+ TcTerm tc_item(const TcTerms *terms, TcTerm term, uint32_t i);
++/* Children of a live expression, in written order. Returns NULL for
++ * the empty expression. The loan ends before any mutation of terms. */
++const TcTerm *tc_expression_items(const TcTerms *terms, TcTerm term, uint32_t *count);
+ const char *tc_bytes(const TcTerms *terms, TcTerm term, size_t *length); /* symbol, string */
+ int64_t tc_value(const TcTerms *terms, TcTerm term);        /* integer     */
+ uint32_t tc_index(const TcTerms *terms, TcTerm term);       /* local, unknown */
+--- a/native/tcalc/tcalc_core.c
++++ b/native/tcalc/tcalc_core.c
+@@ -303,6 +303,11 @@
+ TcTerm tc_item(const TcTerms *t, TcTerm id, uint32_t i) {
+     return t->item[node_of(t, id)->start + i];
+ }
++const TcTerm *tc_expression_items(const TcTerms *t, TcTerm id, uint32_t *count) {
++    const TcNode *expression = node_of(t, id);
++    *count = expression->length;
++    return *count ? t->item + expression->start : NULL;
++}
+ const char *tc_bytes(const TcTerms *t, TcTerm id, size_t *length) {
+     *length = node_of(t, id)->length;
+     return t->byte + node_of(t, id)->start;
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -190,10 +190,17 @@
+     return sp_term_note(r, id, term);
+ }
+ 
++static __attribute__((noinline)) AtomId sp_atom_uncached(SpRun *r, TcTerm term);
++
+ /* The universe term of a fixed tcalc term; CETTA_ATOM_ID_NONE for a term
+- * with a local or an unknown, or when memory ran out. */
+-static AtomId sp_atom(SpRun *r, TcTerm term) {
++ * with a local or an unknown, or when memory ran out. Repeated children
++ * need only the already present forward image. */
++static inline __attribute__((always_inline)) AtomId sp_atom(SpRun *r, TcTerm term) {
+     if (term < r->atom_of_cap && r->atom_of[term]) return r->atom_of[term] - 1;
++    return sp_atom_uncached(r, term);
++}
++
++static __attribute__((noinline)) AtomId sp_atom_uncached(SpRun *r, TcTerm term) {
+     AtomId id = CETTA_ATOM_ID_NONE;
+     size_t n = 0;
+     switch (tc_kind(r->terms, term)) {
+@@ -213,13 +220,16 @@
+         break;
+     }
+     case TC_EXPRESSION: {
+-        uint32_t len = tc_length(r->terms, term);
++        /* Only the native universe is extended during this walk. The
++         * source expression's own children remain borrowed in place. */
++        uint32_t len;
++        const TcTerm *source = tc_expression_items(r->terms, term, &len);
+         AtomId local[8];
+         AtomId *items = len <= 8 ? local : malloc((size_t)len * sizeof *items);
+         if (!items) break;
+         bool ok = true;
+         for (uint32_t i = 0; ok && i < len; i++)
+-            ok = (items[i] = sp_atom(r, tc_item(r->terms, term, i))) != CETTA_ATOM_ID_NONE;
++            ok = (items[i] = sp_atom(r, source[i])) != CETTA_ATOM_ID_NONE;
+         if (ok) id = tu_expr_from_ids(&r->universe, items, (CettaExprLen)len);
+         if (items != local) free(items);
+         break;

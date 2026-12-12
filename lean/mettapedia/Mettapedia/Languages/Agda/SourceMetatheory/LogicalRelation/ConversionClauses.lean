@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiApplication
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiApplication
 
 /-!
 Extensional transport of neutral and Pi semantic clauses. Source conversion
@@ -6,6 +8,8 @@ is used on retained typed paths and equations; semantic domain/codomain
 comparisons are explicit premises for this clause-level transport lemma.
 The relation-level theorem derives those comparisons by induction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

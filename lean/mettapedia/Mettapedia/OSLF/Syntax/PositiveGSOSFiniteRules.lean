@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.PositiveGSOSPremises
+module
+
+public import Mettapedia.OSLF.Syntax.PositiveGSOSPremises
 
 /-!
 # Positive selected clauses as actual finite-premise rules
@@ -9,6 +11,8 @@ passive arguments do not enter the observation set. Matching this finite
 rule is exactly supplying the selected derivatives. Its target readout
 agrees with the independent natural conclusion operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

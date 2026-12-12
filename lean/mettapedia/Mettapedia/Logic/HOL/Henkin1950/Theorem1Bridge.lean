@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Henkin1950.ClassSemantics
-import Mettapedia.Logic.HOL.Henkin1950.Semantics
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.ClassSemantics
+public import Mettapedia.Logic.HOL.Henkin1950.Semantics
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

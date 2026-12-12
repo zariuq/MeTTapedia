@@ -5,7 +5,11 @@ Purpose: Deterministic, most-general first-order unification over canonical
 Trusted boundary: none
 Main exports: TreeMgu, TreesMgu, TreeIsMgu
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTermAlgebra
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.Canonical
 

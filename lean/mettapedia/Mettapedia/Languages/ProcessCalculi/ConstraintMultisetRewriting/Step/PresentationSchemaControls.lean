@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSchemaPreparation
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSchemaPreparation
+public import Mathlib.Data.Nat.Pairing
 
 /-! # Repeated schema reads retain private identities and shared captures
 
@@ -7,6 +9,9 @@ The same physical occurrence is selected twice. The existing reservation
 gives its two uses different scopes, and the executable opening/readback
 route preserves that distinction. A shared value remains the positive twin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitPolicy
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Wrapping
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.UnitPolicy
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Wrapping
 
 /-!
 # Substitution does not copy purses from admitted code-only payloads
@@ -17,6 +19,9 @@ opening a matched bound Drop copies the payload with its original seals and
 cannot introduce a purse.  Every ensuing actual firing still requires the
 positive located funding law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

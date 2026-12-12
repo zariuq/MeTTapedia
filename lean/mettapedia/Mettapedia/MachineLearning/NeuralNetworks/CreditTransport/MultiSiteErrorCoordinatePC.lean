@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierOutputPC
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierOutputPC
 
 /-!
 # Multi-site error-coordinate predictive credit
@@ -15,6 +17,9 @@ multi-site sum.  It also records a two-site fixture showing that deleting one
 nonzero site changes the credit; the construction therefore does not reduce
 definitionally to the one-cut rule.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

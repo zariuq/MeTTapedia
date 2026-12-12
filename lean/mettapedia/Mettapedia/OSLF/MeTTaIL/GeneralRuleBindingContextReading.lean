@@ -1,10 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarSoundness
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarSoundness
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
 
 /-! The inference algorithm's uniqueness lookup agrees with the schema's
 ordinary first-match context when uniqueness succeeds. Thus occurrence
 consistency supplies actual free-variable typing evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

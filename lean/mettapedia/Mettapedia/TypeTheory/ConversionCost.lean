@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ConversionStoreCore
+module
+
+public import Mettapedia.TypeTheory.ConversionStoreCore
 
 /-!
 # The cost of conversion evidence: a lower bound, and what a store changes
@@ -27,6 +29,8 @@ Scope: this bubble and this family of types; the lower bound is for the conversi
 `ConversionRuns` (rewrite steps only), and the single move is for the store of
 `ConversionStoreCore`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

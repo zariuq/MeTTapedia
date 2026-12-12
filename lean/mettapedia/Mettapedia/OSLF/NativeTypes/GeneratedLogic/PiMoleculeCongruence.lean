@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeHarmony
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EarlyTransitions
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeHarmony
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EarlyTransitions
 
 /-!
 # Molecules up to congruence
@@ -14,6 +16,9 @@ with results denoting congruent processes.
 - **What a communication leaves** (`result_congruent`): the result of an internal communication denotes the
   molecule's scope over the rest beside what the receiver became.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

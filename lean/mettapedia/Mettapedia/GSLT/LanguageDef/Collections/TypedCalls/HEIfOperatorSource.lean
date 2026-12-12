@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceSelection
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceSelection
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
 
 /-!
 # The actual standard-if operator cast after schematic selection
@@ -10,6 +12,8 @@ the source cast joins its result variable to the retained private class.
 This derives the reached frame from matching and its model, rather than
 assuming that operator evaluation leaves the selected record unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

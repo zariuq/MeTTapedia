@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
 
 /-!
 # Proof-relevant semantics for explicit contextual inference
@@ -18,6 +20,9 @@ The wire interpretation is fail-closed: malformed context or sequent codes
 have no meaning.  No proof checker, generated derivation, or operational
 evaluator participates in these definitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -276,13 +281,13 @@ theorem not_judgmentMeaning_of_decode_none (model : Model.{u, v, w})
 
 namespace Canary
 
-private def guardFormula : Pattern :=
+def guardFormula : Pattern :=
   .apply "$gslt:context-semantics:guard" []
 
-private def targetFormula : Pattern :=
+def targetFormula : Pattern :=
   .apply "$gslt:context-semantics:target" []
 
-private def modalFormula : Pattern :=
+def modalFormula : Pattern :=
   .apply "$gslt:context-semantics:modal" []
 
 /-- Only the target formula has evidence.  In particular, the guard and modal
@@ -293,12 +298,12 @@ def vacuityModel : Model where
     if formula = targetFormula then Unit else Empty
   HoleEvidence := fun _ _ => Unit
 
-private def guardedBody : Sequent where
+def guardedBody : Sequent where
   variableContext := .empty
   relationContext := .extend guardFormula .empty
   conclusion := targetFormula
 
-private def dischargedConclusion : Sequent where
+def dischargedConclusion : Sequent where
   variableContext := .empty
   relationContext := .empty
   conclusion := modalFormula
@@ -333,7 +338,7 @@ theorem body_valid_does_not_imply_discharged_conclusion :
 
 /-- A declared ground formula used to isolate context-code validity from
 formula-code validity in the checker counterexample below. -/
-private def checkerTruthTerm : GrammarRule where
+def checkerTruthTerm : GrammarRule where
   label := "$gslt:context-semantics:checker-truth"
   category := formulaType.name
   params := []
@@ -342,7 +347,7 @@ private def checkerTruthTerm : GrammarRule where
 /-- The smallest open contextual rule: it concludes an arbitrary declared
 formula under an ambient variable context.  The schema itself is locally and
 globally valid. -/
-private def checkerOpenRule : RuleSchema where
+def checkerOpenRule : RuleSchema where
   id := ⟨"$gslt:context-semantics:checker-open"⟩
   metavariables := [("Gamma", 0), ("Claim", 0)]
   premises := []
@@ -352,29 +357,29 @@ private def checkerOpenRule : RuleSchema where
       conclusion := .fvar "Claim" }
   sideConditions := []
 
-private def checkerDefinition : CalculusLanguageDef :=
+def checkerDefinition : CalculusLanguageDef :=
   { ContextualInference.definition with
     terms := ContextualInference.definition.terms ++ [checkerTruthTerm]
     rules := [checkerOpenRule] }
 
-private theorem checkerDefinition_valid : checkerDefinition.isValid = true := by
+theorem checkerDefinition_valid : checkerDefinition.isValid = true := by
   decide +kernel
 
-private def checkedDefinition : ValidatedCalculusLanguageDef :=
+def checkedDefinition : ValidatedCalculusLanguageDef :=
   ⟨checkerDefinition, checkerDefinition_valid⟩
 
 /-- This ground term is deliberately not a canonical context code. -/
-private def malformedContextCode : Pattern :=
+def malformedContextCode : Pattern :=
   .apply "$gslt:context-semantics:not-a-context" []
 
-private def checkerTruth : Pattern :=
+def checkerTruth : Pattern :=
   .apply checkerTruthTerm.label []
 
-private def malformedContextRuleInstance : RuleInstance where
+def malformedContextRuleInstance : RuleInstance where
   ruleId := checkerOpenRule.id
   arguments := [malformedContextCode, checkerTruth]
 
-private def malformedContextConclusion : Pattern :=
+def malformedContextConclusion : Pattern :=
   .apply contextualJudgment.head
     [malformedContextCode, encodeContext .empty, checkerTruth]
 

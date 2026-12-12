@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import MettaHyperonFull.Minimal.Interpreter
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import MettaHyperonFull.Minimal.Interpreter
+public import Std.Data.HashMap.Lemmas
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # LeaTTa type-lookup refinement boundary
@@ -27,21 +32,21 @@ open Spec.Type.Conformance
 open Spec.Type.RuntimeRefinement
 open Spec.Match.Merge
 
-private def applicationSpace : Space :=
+def applicationSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "f",
       .expression [.symbol "->", .symbol "A", .symbol "B"]],
     .expression [.symbol ":", .symbol "a", .symbol "A"]]
 
-private def applicationAtom : Atom :=
+def applicationAtom : Atom :=
   .expression [.symbol "f", .symbol "a"]
 
-private def applicationEnv : Metta.Minimal.MinEnv :=
+def applicationEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", .expr [.sym "->", .sym "A", .sym "B"]],
     .expr [.sym ":", .sym "a", .sym "A"]] []
 
-private def applicationLeaAtom : Metta.Atom :=
+def applicationLeaAtom : Metta.Atom :=
   .expr [.sym "f", .sym "a"]
 
 /-- The published direct-lookup relation assigns `%Undefined%` when the

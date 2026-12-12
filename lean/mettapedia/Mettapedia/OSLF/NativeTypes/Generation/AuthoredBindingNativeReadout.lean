@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredBindingNativeModel
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalResponse
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredBindingNativeModel
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalResponse
 
 /-!
 # Original source and specified target in the common native evaluator
@@ -10,6 +12,9 @@ complete receipt's specified target in every ambient context. The target is
 the authored reduct retained by that event, rather than an unspecified
 successor of the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,15 +31,15 @@ open Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateVariables
 variable (installed : BindingPipeline.Installed) (closed : checkClosed installed = true)
 include closed
 
-private theorem checked : check installed = true :=
+theorem checked : check installed = true :=
   (check_exact installed).mpr ((checkClosed_exact installed).mp closed).2
 
-private theorem freeEmpty :
+theorem freeEmpty :
     (BindingPipeline.plan installed.generated).snapshot.free =
       Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty :=
   ((checkClosed_exact installed).mp closed).1
 
-private def shapes := checkedHeaders installed (checked installed closed)
+def shapes := checkedHeaders installed (checked installed closed)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem source_readout (index : Fin installed.modal.length)

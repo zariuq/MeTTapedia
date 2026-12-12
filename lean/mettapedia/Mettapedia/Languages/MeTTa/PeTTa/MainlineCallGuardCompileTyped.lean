@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileSourceIndexedNTT
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Validated flat typed GSLT for the PeTTa call-guard compiler
@@ -13,6 +16,9 @@ The source inclusion, exact row preservation, validation evidence, and
 namespace-collision control below are the facts consumed by relation-aware
 operational projection and later lowering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -342,7 +348,7 @@ theorem flatTyped_rules_count : generated.1.rules.length = 80 := by
 
 /-! ## Namespace-collision negative control -/
 
-private def collidingExtension : CalculusLanguageExtension :=
+def collidingExtension : CalculusLanguageExtension :=
   { newTypes := [TypeDecl.plain "CGNat"] }
 
 /-- Reusing an authored PeTTa carrier fails the same explicit disjointness

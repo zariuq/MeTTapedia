@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Widths
-import Mettapedia.Machines.TIsa.Cells
+module
+
+public import Mettapedia.Machines.TIsa.Widths
+public import Mettapedia.Machines.TIsa.Cells
 
 /-!
 # Typed readback of machine resource cells
@@ -9,6 +11,8 @@ They do not add a machine store. Every value written through this interface
 has the selected canonical scalar representation; pointer ownership remains
 the separate capability and address obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalBlock
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLocalBlock
 
 /-!
 # Retained counted loops over scoped local blocks
@@ -12,6 +14,9 @@ separate from undefined reads and completed C control flow.
 Nested read-only loops use the existing local block service. This is a typed
 fragment, not an interpreter for arbitrary C or a physical-memory model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

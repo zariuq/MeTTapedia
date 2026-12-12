@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpressionIntervalGuard
-import Mettapedia.GSLT.LanguageDef.AffineExpressionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionIntervalGuard
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionControls
 
 /-!
 # Prepared intermediate-guard controls
@@ -8,6 +10,8 @@ These kernel-checked examples exercise compiled guards, universal native
 membership, negative and zero slopes, nonlinear rejection, changing inputs,
 and the distinction between source and normalized target arithmetic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression.IntervalGuard.Controls
 

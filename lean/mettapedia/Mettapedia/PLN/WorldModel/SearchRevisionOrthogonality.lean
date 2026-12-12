@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WMCalculusSoundness
-import Mettapedia.TypeTheory.CertificateGSLTAnytimeRevision
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusSoundness
+public import Mettapedia.TypeTheory.CertificateGSLTAnytimeRevision
 
 /-!
 # World revision, search budget, and authority migration are distinct axes
@@ -20,6 +22,9 @@ closed frontier differs from migrating that frontier and then resuming.
 This product does not assert that every world model is additive.  Algebraic
 revision is obtained only from the separate `CalculusSound` contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

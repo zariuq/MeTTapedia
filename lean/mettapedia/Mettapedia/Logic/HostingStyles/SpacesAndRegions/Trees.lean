@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Candidate
-import Mettapedia.Logic.HostingStyles.AmbientRegions.TwoSpaces
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Candidate
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.TwoSpaces
+
+@[expose] public section
 
 /-!
 # Trees of runs, and a run in a run, on patterns and on terms
@@ -677,3 +681,5 @@ theorem spacesAndRegions_tree_termStep_iff {ambientSpace : Pattern} {stage : Lis
 #print axioms spacesAndRegions_tree_termStep_iff
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

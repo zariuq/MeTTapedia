@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelProofReadbackRenaming
-import Mettapedia.Languages.MM0.HOLKernelProofReadback
-import Mettapedia.Languages.MM0.HOLKernelStructuralRules
-import Mettapedia.Languages.MM0.HOLKernelAssumptions
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelProofReadbackRenaming
+public import Mettapedia.Languages.MM0.HOLKernelProofReadback
+public import Mettapedia.Languages.MM0.HOLKernelStructuralRules
+public import Mettapedia.Languages.MM0.HOLKernelAssumptions
 
 /-!
 # Admission of the maintained HOL structural proof constructions
@@ -17,6 +19,9 @@ hypothesis occurrence over an arbitrary list of native/source entries. These
 are the context constructions used by the complete HOL compiler; its logical,
 binding and conversion cases have their separate admission obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelStructuralReadback

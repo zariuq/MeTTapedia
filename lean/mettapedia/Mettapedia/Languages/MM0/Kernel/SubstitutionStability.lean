@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Kernel.Proof
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
-import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
-import Mettapedia.Computability.ComputationalTrinity
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Proof
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+public import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
+public import Mettapedia.Computability.ComputationalTrinity
 
 /-!
 # MM0 judgments are stable under admissible substitution
@@ -34,6 +36,8 @@ and not injective (`SubstitutionStabilityControls.two_witnesses`): MM0
 derivability is a contextual face, not only a property of the empty context,
 and its retained certificates move with it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

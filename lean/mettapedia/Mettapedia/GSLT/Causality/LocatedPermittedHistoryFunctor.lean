@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.LocatedPermittedProjection
+module
+
+public import Mettapedia.GSLT.Causality.LocatedPermittedProjection
 
 /-!
 # Located funding on the category of complete history receipts
@@ -9,6 +11,8 @@ paid receipt projects to continuing its original receipt. This gives an
 actual functor between the existing categories of history elements, with
 a commuting square over their actual occurrence categories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

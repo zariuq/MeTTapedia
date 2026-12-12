@@ -6,7 +6,11 @@ minimal evaluator cannot introduce a world-mutating instruction when their
 inputs contain none.  The final evaluator induction consumes these facts; it
 does not unfold binding resolution or substitution again.
 -/
-import Mettapedia.Languages.MeTTa.HE.StateFreeFragment
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StateFreeFragment
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.StateFreePreservation
 

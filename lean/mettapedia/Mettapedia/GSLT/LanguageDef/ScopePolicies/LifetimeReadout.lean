@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Translators
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Translators
 
 /-!
 # Lifetime and readout: can explicit text express them?
@@ -33,6 +35,8 @@ owner of that one slot (`perClosure_up_to_owner`).  The static equivalence of
 the core does not contain that renaming, so this is a statement about two
 terms, not a translator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

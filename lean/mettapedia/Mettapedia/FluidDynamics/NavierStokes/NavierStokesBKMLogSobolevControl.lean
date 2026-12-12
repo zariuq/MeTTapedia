@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityGrowth
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityGrowth
 
 /-!
 # BKM log-Sobolev gradient-control interface
@@ -8,6 +10,8 @@ It records the exact interface needed by the BKM route: once such a gradient
 control is supplied, the already-checked stretching and standard-vorticity
 growth estimates apply with the corresponding logarithmic envelope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

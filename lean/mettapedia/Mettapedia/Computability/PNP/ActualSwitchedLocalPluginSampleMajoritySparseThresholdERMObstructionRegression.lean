@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMObstruction
 
 /-!
 # Regression checks for the sample-majority sparse-threshold ERM obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySpars
 These checks keep the unrestricted sample-level plug-in majority endpoint tied
 to the later sparse-threshold ERM visible-budget obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

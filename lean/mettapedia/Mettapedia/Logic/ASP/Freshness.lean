@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.FirstUIP
+module
+
+public import Mettapedia.Logic.ASP.FirstUIP
 
 /-!
 # Freshness of first-UIP nogoods under exhaustive propagation
@@ -32,6 +34,8 @@ implication point just before the decision of the current level was made.
   learning the nogood are two `CDNL` steps (`Program.firstUIP_cdnl`), and the
   learned nogood is fresh.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

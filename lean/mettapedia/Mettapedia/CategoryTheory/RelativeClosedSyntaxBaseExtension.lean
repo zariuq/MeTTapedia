@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
-import Mettapedia.CategoryTheory.RelativeClosedBaseComparisonSignature
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
+public import Mettapedia.CategoryTheory.RelativeClosedBaseComparisonSignature
 
 /-!
 # Adjoining the base comparison diagrams to an arbitrary presentation
@@ -11,6 +13,8 @@ Actual syntactic rank calculations and the forty-rule map give both source
 inclusions and real formation certificates. No base preservation or free
 universal property is supplied as a field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

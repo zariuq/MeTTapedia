@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureUniformObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureUniformObstruction
 
 /-!
 # Finite-Mode Fixed-Pressure Uniform-Vorticity Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressure
 Focused regression checks for the constant-one two-mode fixed-pressure
 uniform-vorticity obstructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

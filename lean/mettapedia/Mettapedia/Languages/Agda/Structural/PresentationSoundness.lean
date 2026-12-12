@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.Presentation
-import Mettapedia.Languages.Agda.Structural.RuleInterpretation
-import Mettapedia.Languages.Agda.Structural.PresentationCompleteness
+module
+
+public import Mettapedia.Languages.Agda.Structural.Presentation
+public import Mettapedia.Languages.Agda.Structural.RuleInterpretation
+public import Mettapedia.Languages.Agda.Structural.PresentationCompleteness
 
 /-!
 # Soundness of the actual structural computation rule table
@@ -10,6 +12,9 @@ produces a compatible structural step at its exact scoped endpoints. Local
 valuations and the result supplied by each congruence premise are retained.
 The proof interprets arbitrary occurrences, not a selected set of examples.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +29,7 @@ open Mettapedia.OSLF.Binding.AuthoredPositionedRulePolynomial (Judgment)
 def StepAt (j : Judgment Authored.algebra) : Type := Step j.2.2.1 j.2.2.2
 
 /-- A canonical singleton occurrence keeps all the local rule data. -/
-private def singletonOccurrence (r : LocalRule sig) (Γ : Ctx sig)
+def singletonOccurrence (r : LocalRule sig) (Γ : Ctx sig)
     (values : Valuation (M := r.1) Authored.algebra Γ)
     (close : Sub sig r.2.conclusion.ctx Γ) : Instance [r] Authored.algebra where
   index := 0
@@ -33,7 +38,7 @@ private def singletonOccurrence (r : LocalRule sig) (Γ : Ctx sig)
   close := close
 
 /-- An interpretation of one declaration from the interpretation of its children. -/
-private def RuleSound (r : LocalRule sig) : Type :=
+def RuleSound (r : LocalRule sig) : Type :=
   (Γ : Ctx sig) → (values : Valuation (M := r.1) Authored.algebra Γ) →
   (close : Sub sig r.2.conclusion.ctx Γ) →
   ((position : Fin r.2.premises.length) →
@@ -42,13 +47,13 @@ private def RuleSound (r : LocalRule sig) : Type :=
   StepAt (conclusionJudgment [r] Authored.algebra
     (singletonOccurrence r Γ values close))
 
-private def root_rule_sound (index : Fin Authored.roots.length) :
+def root_rule_sound (index : Fin Authored.roots.length) :
     RuleSound (Authored.roots.get index) := by
   intro Γ values close _children
   let event : Instance Authored.roots Authored.algebra := ⟨index, Γ, values, close⟩
   exact .root (Authored.rootOfOccurrence event)
 
-private def congruence_rule_sound {s : sig.Srt} (op : sig.Op s)
+def congruence_rule_sound {s : sig.Srt} (op : sig.Op s)
     (position : Fin (sig.arity op).length) :
     RuleSound (IntrinsicScopedLocalCongruence.rule (S := sig) op position) := by
   intro Γ values close children
@@ -90,44 +95,44 @@ private def congruence_rule_sound {s : sig.Srt} (op : sig.Op s)
     concreteStep
 
 /-- A Type-valued table provides a constructor interpretation at every list index. -/
-private def SoundTable : List (LocalRule sig) → Type
+def SoundTable : List (LocalRule sig) → Type
   | [] => PUnit
   | r :: rs => RuleSound r × SoundTable rs
 
-private def SoundTable.get : {rs : List (LocalRule sig)} → SoundTable rs →
+def SoundTable.get : {rs : List (LocalRule sig)} → SoundTable rs →
     (index : Fin rs.length) → RuleSound (rs.get index)
   | _ :: _, table, ⟨0, _⟩ => table.1
   | _ :: _, table, ⟨i + 1, h⟩ => table.2.get ⟨i, Nat.lt_of_succ_lt_succ h⟩
 
-private def SoundTable.ofGet : (rs : List (LocalRule sig)) →
+def SoundTable.ofGet : (rs : List (LocalRule sig)) →
     ((index : Fin rs.length) → RuleSound (rs.get index)) → SoundTable rs
   | [], _ => ⟨⟩
   | _ :: rs, witnesses => ⟨witnesses 0, ofGet rs (fun i => witnesses i.succ)⟩
 
-private def SoundTable.append : {rs ss : List (LocalRule sig)} →
+def SoundTable.append : {rs ss : List (LocalRule sig)} →
     SoundTable rs → SoundTable ss → SoundTable (rs ++ ss)
   | [], _, _, right => right
   | _ :: _, _, left, right => ⟨left.1, left.2.append right⟩
 
-private def SoundTable.map {α : Type} (f : α → LocalRule sig)
+def SoundTable.map {α : Type} (f : α → LocalRule sig)
     (sound : (a : α) → RuleSound (f a)) : (xs : List α) → SoundTable (xs.map f)
   | [] => ⟨⟩
   | a :: xs => ⟨sound a, map f sound xs⟩
 
-private def SoundTable.flatMap {α : Type} (f : α → List (LocalRule sig))
+def SoundTable.flatMap {α : Type} (f : α → List (LocalRule sig))
     (sound : (a : α) → SoundTable (f a)) : (xs : List α) → SoundTable (xs.flatMap f)
   | [] => ⟨⟩
   | a :: xs => (sound a).append (flatMap f sound xs)
 
-private def rootTable : SoundTable Authored.roots :=
+def rootTable : SoundTable Authored.roots :=
   SoundTable.ofGet Authored.roots root_rule_sound
 
-private def congruenceTable : SoundTable Authored.generatedCongruences :=
+def congruenceTable : SoundTable Authored.generatedCongruences :=
   SoundTable.flatMap _
     (fun ⟨_, op⟩ => SoundTable.map _ (congruence_rule_sound op)
       (List.finRange (sig.arity op).length)) Authored.operatorsWithArguments
 
-private def computationTable : SoundTable Authored.computationRules :=
+def computationTable : SoundTable Authored.computationRules :=
   rootTable.append congruenceTable
 
 /-- Interpret an arbitrary constructor occurrence and all of its ordered children. -/

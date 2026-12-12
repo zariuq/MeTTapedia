@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalScopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalScopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseAdmission
 
 /-!
 # Independent source clauses retain conditions from earlier publications
@@ -11,6 +13,8 @@ equations, the existing source pattern/body equations and each selected
 row's latent conditions. Compilation embeds that complete problem into the
 actual native activation; no stored-row conditions are replaced by a flag.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,13 @@
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListCharacterization
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionRawBitVec
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListCharacterization
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionRawBitVec
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: shared exact affine decision-list signatures already fail on
@@ -26,6 +28,8 @@ and every shared affine basis, the shared affine decision-list route is already
 noninjective as soon as `k > 0`. Hence it cannot realize the full exact rule
 family and cannot support a surjective exact switched family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

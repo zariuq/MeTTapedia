@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.ContingentChoicePolicy
+module
+
+public import Mettapedia.Ethics.ContingentChoicePolicy
 
 /-! # Transporting a contingent agent policy from a model to its environment
 
@@ -7,6 +9,9 @@ belong to different types. Sound commitments require the model to cover
 the actual interventions and replies. A locally unmodeled reply falsifies
 that coverage claim. It does not by itself identify a replacement model.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.EmbodiedChoice
 open Mettapedia.Ethics.ContingentChoice

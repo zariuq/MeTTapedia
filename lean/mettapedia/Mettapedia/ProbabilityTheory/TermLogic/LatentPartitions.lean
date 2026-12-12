@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.TermLogic.Contexts
-import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
+module
+
+public import Mettapedia.ProbabilityTheory.TermLogic.Contexts
+public import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
 
 /-!
 # Latent partitions are latent contexts
@@ -25,6 +27,8 @@ within each cell, and on two or more variables no partition with fewer cells doe
 `cycleWorld_pointPartition`): the world needs exactly `Π_j |L j|` contexts, however the reasoner carves it. On three
 variables it is the triangle of pairwise shared labels.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.TermLogic
 

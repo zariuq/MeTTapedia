@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Store
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Store
 
 /-!
 # A boundary with state: a port that can be shut and repaired
@@ -15,6 +17,8 @@ credit. In membrane computing such a state of a membrane is its polarization.
   have the same atoms and worlds at every depth. The token enters through the first, and nothing fires at the second.
 * **With its boundary, a world realizes at most one cell** (`realizes_unique`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

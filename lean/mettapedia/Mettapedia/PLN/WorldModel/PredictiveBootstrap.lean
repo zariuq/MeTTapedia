@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
-import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.BetaPredictive
+public import Mettapedia.ProbabilityTheory.StochasticInference.Ledger
 
 /-!
 # Structure learning by comparing conditional predictions
@@ -10,6 +12,8 @@ priors. Models predict the same outcomes conditional on the supplied inputs.
 Each candidate score is its prior weight times its integrated likelihood.
 The active evidence ledger is the common data for every candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

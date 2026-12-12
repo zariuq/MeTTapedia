@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
 
 /-!
 # The existing simple fragment in formation-sensitive Tower typing
@@ -16,6 +18,9 @@ has changed. This is not a full HOL interpretation, inhabitation reflection,
 or adoption of the candidate refinement as a global profile. No normalization
 hypothesis on the Tower is introduced.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

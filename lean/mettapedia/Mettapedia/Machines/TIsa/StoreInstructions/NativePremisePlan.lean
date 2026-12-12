@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInstruction
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseInstruction
 
 /-!
 # Linked premise plans
@@ -9,6 +11,9 @@ A MATCH advances the local level; a TELL keeps the
 level and advances only its equation root. Both append
 one record and leave all previously available roots valid.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1700000

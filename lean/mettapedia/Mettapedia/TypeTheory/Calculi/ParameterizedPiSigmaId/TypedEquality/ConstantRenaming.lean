@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
 
 /-!
 # Renaming declared constants
@@ -26,6 +28,8 @@ definition by one equation, a definition by structural recursion, and the
 decoding of codes are sent to themselves when the renaming fixes the names and
 right-hand sides they mention.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRepairedFiniteEnergyWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRepairedFiniteEnergyWitnesses
 
 /-!
 # Uniform-vorticity continuation regression: repaired finite-energy clause checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

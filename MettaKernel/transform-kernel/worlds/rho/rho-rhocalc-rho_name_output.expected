@@ -1,0 +1,1 @@
+(world rho-rhocalc-rho_name_output (accepted (run)) (rules (rho:sc.refl rho:sc.symm rho:sc.trans rho:sc.unit rho:sc.swap rho:sc.assoc rho:sc.par rho:sc.send rho:sc.recv rho:sc.drop rho:ne.refl rho:ne.symm rho:ne.trans rho:ne.quote-drop rho:ne.quote rho:subst rho:comm rho:run.refl rho:run.step run)))

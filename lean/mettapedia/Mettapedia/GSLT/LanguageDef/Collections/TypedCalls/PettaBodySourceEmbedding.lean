@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyFrameEmbedding
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyFrameEmbedding
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextTransport
 
 /-!
 # Actual saved-frame transport through source and typed body interiors
@@ -9,6 +11,9 @@ compose at the actual overlay step. The explicit exit check marks the saved
 frame's terminal body boundary, where return checking belongs to the caller.
 No body-execution equality is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

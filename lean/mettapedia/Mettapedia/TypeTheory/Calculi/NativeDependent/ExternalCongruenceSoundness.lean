@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalStructuralSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalStructuralSoundness
 
 /-!
 # Annotation-sensitive constructor equations in dependent models
@@ -8,6 +10,9 @@ the same actual model data. The constructor equations follow from evaluating
 their supplied term equations at those shared dependent types. Primitive
 argument equations retain their actual dependent telescope arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

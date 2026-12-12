@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Intensional
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Intensional
 
 /-!
 # Controls: each hypothesis of the table read is needed
@@ -18,6 +20,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   Two interpretations that answer one call with different values: the union of their graphs has both
   rows, the override one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,7 +57,7 @@ def keptWrong : List Expr := [rowsWrong 2, rowsWrong 3, rowsWrong 4, rowsWrong 5
 /-- **A wrong row of the table is read as the function's value**: the table read is admitted and register
 `10` holds `6`. -/
 theorem wrong_row_admits_wrong_value :
-    ∃ (g : Firing ℕ E {r | r ∈ addProgram} beforeWrong.frame)
+    ∃ (g : Firing ℕ E (Program.ofList addProgram) beforeWrong.frame)
       (admitted : (schematicStep ℕ addProgram).Admits (s := beforeWrong) g),
       g.rule = addTable ∧ ReadsAs ((schematicStep ℕ addProgram).result g admitted)
         ((([cellE (e 0) (e 41), cellE (e 10) (e 6)] : List Expr) : Multiset Expr) + keptWrong) := by
@@ -90,12 +95,13 @@ def noRows : SState ℕ := ⟨PUnit.unit, [], ∅, fun _ => point⟩
 /-- The program at the graph. -/
 abbrev grabProgram : Program (Terms Tm) := specialized rows onePoint {grab}
 
-theorem grab_member : grab.at rows [] ∈ grabProgram :=
-  at_mem_specialized (Set.mem_singleton grab) rfl (fun _ inside => absurd inside List.not_mem_nil)
+/-- The site of `grab` at no points in the program at the graph. -/
+abbrev grabOccurrence : grabProgram.Occurrences (grab.at rows []) :=
+  specializedOccurrence (Set.mem_singleton grab) rfl (fun _ inside => absurd inside List.not_mem_nil)
 
 /-- The firing that takes row `0`. -/
 def grabFiring : Firing ℕ E grabProgram PUnit.unit :=
-  pointFiring (A := Presentation.Schematic.A) grab [] grab_member ⟨Subst.id rowSig, [0], [], [], [], []⟩
+  pointFiring (A := Presentation.Schematic.A) grab [] grabOccurrence ⟨Subst.id rowSig, [0], [], [], [], []⟩
 
 theorem grab_stores : StoresGraph Presentation.Schematic.A onePoint noRows {0} :=
   ⟨by simp [noRows], fun _ _ => ⟨rfl, fixed_toTerm _⟩⟩

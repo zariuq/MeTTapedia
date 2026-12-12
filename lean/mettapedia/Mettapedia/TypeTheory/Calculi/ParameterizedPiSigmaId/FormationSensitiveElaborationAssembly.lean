@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-!
 # Composition equations for the original bounded evidence producer
@@ -7,6 +9,9 @@ Each equation assembles one original producer call from its actual smaller
 calls. The returned code is unchanged. The premises describe production;
 independent replay and ambient-context formation remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,13 +1,18 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaConfigurations
-import Mettapedia.Languages.HOLLight.MeTTa.Execution
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
-import Mettapedia.Languages.HOLLight.MeTTa.DeductionAntisymmetry
-import Mettapedia.Languages.HOLLight.MeTTa.Beta
-import Mettapedia.Languages.HOLLight.MeTTa.TypeInstantiation
-import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiationRule
-import Mettapedia.Languages.HOLLight.MeTTa.ProofEvents
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
-import Mettapedia.Languages.HOLLight.MeTTa.AxiomExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaConfigurations
+public import Mettapedia.Languages.HOLLight.MeTTa.Execution
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
+public import Mettapedia.Languages.HOLLight.MeTTa.DeductionAntisymmetry
+public import Mettapedia.Languages.HOLLight.MeTTa.Beta
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeInstantiation
+public import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiationRule
+public import Mettapedia.Languages.HOLLight.MeTTa.ProofEvents
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
+public import Mettapedia.Languages.HOLLight.MeTTa.AxiomExecution
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 

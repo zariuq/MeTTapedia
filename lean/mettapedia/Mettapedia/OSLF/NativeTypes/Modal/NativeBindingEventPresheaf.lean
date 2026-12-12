@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventAction
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventAction
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
 
 /-!
 # Authored operational receipts in the native program presheaf category
@@ -9,6 +11,9 @@ interprets the native constructor signature. Actual firing receipts form a
 presheaf there. Source and specified-target projections are natural maps
 into the actual program carrier; individual witnesses remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

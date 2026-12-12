@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorSplitting
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OperatorSplitting
 
 /-!
 # Nonlinear monotone resolvents
@@ -14,6 +16,9 @@ positive fixture.  An anti-monotone linear operator still has an exact
 resolvent, but that resolvent is not firmly nonexpansive; thus the algebraic
 inverse equation alone is not a convergence certificate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

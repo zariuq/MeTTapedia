@@ -1,0 +1,3 @@
+; Splitting m checks none and some x. The x is arbitrary.
+(given m Option)
+(prove right-unit (= (bind m pure) m) (cases m))

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantFullBudget
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantFullBudget
 
 /-!
 # Residual side-information resolution cost: visible-pair invariance
 
 Zero and positive orbit-resolving mass characterized as supportwise visible-pair invariance or its failure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

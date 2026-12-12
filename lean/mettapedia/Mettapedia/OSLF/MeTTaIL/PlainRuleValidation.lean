@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Validating premise-free binder-free rules by evaluation
@@ -16,6 +18,8 @@ of the declaration gate.  A third test covers the ordered binding-flow gate.
 A language whose rules are generated from a table can then be validated by
 evaluating the tests on the generated list, with no rule-by-rule argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

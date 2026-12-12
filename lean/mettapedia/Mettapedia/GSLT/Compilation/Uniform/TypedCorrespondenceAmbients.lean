@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
-import Mettapedia.GSLT.Compilation.Uniform.SortedStepSources
-import Mettapedia.GSLT.Corpus.AmbientComm
-import Mettapedia.GSLT.Corpus.AmbientNu
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
+public import Mettapedia.GSLT.Compilation.Uniform.SortedStepSources
+public import Mettapedia.GSLT.Corpus.AmbientComm
+public import Mettapedia.GSLT.Corpus.AmbientNu
+
+@[expose] public section
 
 /-!
 # The compiled step at the processes: mobile ambients

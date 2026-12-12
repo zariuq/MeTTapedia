@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.HypersetHOLTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetSimpleTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTarskiUniverses
+module
+
+public import Mettapedia.Logic.HOL.Embedding.HypersetHOLTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetSimpleTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTarskiUniverses
 
 /-!
 # Hyperset HOL terms evaluated as well-founded graph codes
@@ -14,6 +16,9 @@ The interpreted membership can be cyclic although every representation is a
 well-founded host set. The source axiom inventory is explicit: the six common
 operation laws hold, while membership induction fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

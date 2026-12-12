@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.FundedStructuralLearner
-import Mettapedia.OSLF.Framework.InstrumentShapeTests
-import Mettapedia.GSLT.Causality.ProbeCampaignCompletion
+module
+
+public import Mettapedia.OSLF.Framework.FundedStructuralLearner
+public import Mettapedia.OSLF.Framework.InstrumentShapeTests
+public import Mettapedia.GSLT.Causality.ProbeCampaignCompletion
 
 /-!
 # Complete funded surveys of an independently supplied finite prior
@@ -17,6 +19,8 @@ Partial instruments and incomplete funding have their separate limits; the
 theorem neither enlarges the prior nor answers questions beyond the admitted
 instrument interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

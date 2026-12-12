@@ -1,8 +1,10 @@
-import Mettapedia.Machines.OrderedRead.Sequences
-import Mettapedia.Machines.OrderedRead.BinarySeek
-import Mettapedia.Machines.OrderedRead.RankTournamentCosts
-import Mettapedia.Machines.OrderedRead.OrderedDemand
-import Mettapedia.Machines.OrderedRead.DenseRankScatter
+module
+
+public import Mettapedia.Machines.OrderedRead.Sequences
+public import Mettapedia.Machines.OrderedRead.BinarySeek
+public import Mettapedia.Machines.OrderedRead.RankTournamentCosts
+public import Mettapedia.Machines.OrderedRead.OrderedDemand
+public import Mettapedia.Machines.OrderedRead.DenseRankScatter
 
 /-!
 # Declared-order reads and demand-sensitive access paths

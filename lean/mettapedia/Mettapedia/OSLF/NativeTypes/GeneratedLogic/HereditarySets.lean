@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
 
 /-!
 # Hereditary sets
@@ -11,6 +13,9 @@ sets of hereditary terms. With no atoms they are the hereditarily finite sets.
   (`BagForms.sortBags`). A hereditary term is equivalent to its canonical form: the inner sets first, through their
   contexts, then the outer set by its permutation and repetition laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

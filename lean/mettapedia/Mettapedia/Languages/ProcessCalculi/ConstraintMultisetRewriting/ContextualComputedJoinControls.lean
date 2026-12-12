@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseStateRefinement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseBinderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseStateRefinement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseBinderControls
 
 /-!
 # A queried function computes the key of a subsequent source join
@@ -15,6 +17,8 @@ callback supplies the computed key or the answer.
 The controls use the solver specification and preserve pending equations;
 they assert neither a numerical completing budget nor an empty residual.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

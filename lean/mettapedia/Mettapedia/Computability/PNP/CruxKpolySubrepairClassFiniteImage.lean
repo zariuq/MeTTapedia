@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.CruxLedger
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
 /-!
 # PNP `Kpoly` finite-image bridge subrepair classes
 
 Finite predictor-image, representative-index, quotient-code, factor-transport, pullback, product-bound, and fielded-switching bridge subrepair classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

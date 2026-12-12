@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImagePresentation
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRealization
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImagePresentation
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRealization
 
 /-!
 # Exact admission of independently supplied constructor-image arrows
@@ -11,6 +13,9 @@ local equality then earns all new headers and equations. Conversely, the
 authored defining equations force exactly that equality. Restriction keeps
 the complete old interpretation, including every raw arrow readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

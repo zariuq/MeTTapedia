@@ -1,10 +1,41 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
-import Mettapedia.Logic.LP.UnificationIdempotence
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public meta import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+public import Mettapedia.Logic.LP.UnificationIdempotence
+import all Mettapedia.Logic.LP.UnificationIdempotence
+public meta import Mettapedia.Logic.LP.UnificationIdempotence
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+public meta import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.Util.LinearHash
+import all Mettapedia.Util.LinearHash
+public meta import Mettapedia.Util.LinearHash
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mettapedia.Languages.MeTTa.PeTTa.Effects
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mathlib.Data.List.Nodup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
 
 /-!
 # Eager value binding and depth-first continuation delivery
@@ -50,6 +81,9 @@ MeTTa Prime. The module and namespace were formerly named
 `Mettapedia.Languages.MeTTa.PeTTa.CettaEagerDFS`; the mechanism-based name avoids
 suggesting a CeTTa runtime-conformance result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -3310,12 +3344,12 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 open Mettapedia.Logic.LP
 
-private def program : SpaceSemantics.Program := { equations := [], declarations := [] }
-private def pair (a b : Atom) : Atom := .expression [.symbol "Pair", a, b]
-private def error : Atom := .expression [.symbol "Error", pair (.var "x") (.var "x")]
-private def reachedError : Atom := .expression [.symbol "Error", pair (.symbol "A") (.symbol "A")]
-private def bindings : Bindings := ⟨[("x", .var "y"), ("y", .symbol "A")], []⟩
-private def table : TypeSubst := CurrentStore.normalize bindings.assignments
+def program : SpaceSemantics.Program := { equations := [], declarations := [] }
+def pair (a b : Atom) : Atom := .expression [.symbol "Pair", a, b]
+def error : Atom := .expression [.symbol "Error", pair (.var "x") (.var "x")]
+def reachedError : Atom := .expression [.symbol "Error", pair (.symbol "A") (.symbol "A")]
+def bindings : Bindings := ⟨[("x", .var "y"), ("y", .symbol "A")], []⟩
+def table : TypeSubst := CurrentStore.normalize bindings.assignments
 private def rank (name : String) : Nat := if name = "x" then 1 else 0
 
 private theorem ranked : CurrentStore.Ranked rank bindings.assignments := by
@@ -3330,10 +3364,10 @@ private theorem ranked : CurrentStore.Ranked rank bindings.assignments := by
 private theorem certified : ReadoutCertificate bindings table :=
   CurrentStore.normalize_certified (by decide) ranked
 
-private def world : World := ⟨Effects.empty, [], [.symbol "before"]⟩
-private def younger : List Goal := [.invoke "println!" [.symbol "skipped"] (.var "unit")]
-private def older : List Goal := [.invoke "println!" [pair (.var "x") (.var "x")] (.var "unit")]
-private def cursor : Cursor String :=
+def world : World := ⟨Effects.empty, [], [.symbol "before"]⟩
+def younger : List Goal := [.invoke "println!" [.symbol "skipped"] (.var "unit")]
+def older : List Goal := [.invoke "println!" [pair (.var "x") (.var "x")] (.var "unit")]
+def cursor : Cursor String :=
   ⟨world, {bindings := bindingAtomEquations bindings
            goals := .argumentReturn error (.var "result") older.length :: (younger ++ older)
            destination := .var "result", reserved := {"sibling"}}, "parent"⟩
@@ -3341,7 +3375,7 @@ private def withEffect : Cursor String :=
   {cursor with control := {cursor.control with
     goals := .invoke "println!" [pair (.var "x") (.var "x")] (.var "unit") :: cursor.control.goals}}
 
-private def outcome (budget : Nat) (state : Cursor String) := (machine .relational program).run budget state
+def outcome (budget : Nat) (state : Cursor String) := (machine .relational program).run budget state
 private def printed (result : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome (Cursor String) (Result × Cursor String) Boundary) : Option (List Atom) :=
   (observed result).map (fun state => state.1.output)
 private def answer (result : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome (Cursor String) (Result × Cursor String) Boundary) : Option Atom :=
@@ -3394,7 +3428,7 @@ private def isRefusal (result : Mettapedia.GSLT.Distinction.ProductiveBlocks.Out
 #guard printed (outcome 20 refused).2 == some [.symbol "before"]
 #guard !(isRefusal (outcome 0 refused).2)
 
-private def malformed : Cursor String :=
+def malformed : Cursor String :=
   {cursor with control := {cursor.control with
     goals := [.argumentReturn error (.var "result") 4]}}
 
@@ -3837,20 +3871,20 @@ open Mettapedia.Logic.LP
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def pair (left right : Atom) : Atom := .expression [.symbol "pair", left, right]
-private def equation : SpaceSemantics.Equation :=
+def pair (left right : Atom) : Atom := .expression [.symbol "pair", left, right]
+def equation : SpaceSemantics.Equation :=
   ⟨"f", [.var "x"], pair (.var "x") (.var "x")⟩
-private def duplicateProgram : SpaceSemantics.Program := {equations := [equation, equation], declarations := []}
-private def older : List Goal := [.invoke "println!" [pair (.var "x") (.var "x")] (.var "unit")]
-private def caller : Control :=
+def duplicateProgram : SpaceSemantics.Program := {equations := [equation, equation], declarations := []}
+def older : List Goal := [.invoke "println!" [pair (.var "x") (.var "x")] (.var "unit")]
+def caller : Control :=
   { bindings := [(.var "x", .symbol "A")]
     goals := .invoke "f" [.symbol "B"] (.var "out") :: older
     destination := .var "out"
     reserved := {"sibling"} }
-private def alternatives := choices duplicateProgram caller "f" [.symbol "B"] (.var "out") older
-private def first : Control := (alternatives.head?.map Prod.snd).getD caller
-private def world : World := ⟨Effects.empty, [], [.symbol "before"]⟩
-private def cursor : Cursor String := ⟨world, first, "parent"⟩
+def alternatives := choices duplicateProgram caller "f" [.symbol "B"] (.var "out") older
+def first : Control := (alternatives.head?.map Prod.snd).getD caller
+def world : World := ⟨Effects.empty, [], [.symbol "before"]⟩
+def cursor : Cursor String := ⟨world, first, "parent"⟩
 private def execution (budget : Nat) := (machine .relational duplicateProgram).run budget cursor
 private def answer : Option Atom :=
   match (execution 32).2 with
@@ -4024,7 +4058,7 @@ theorem copyAnswers_length (protectedNames : Finset String) (answers : List (Ato
     (copyAnswers protectedNames answers).length = answers.length := by simp [copyAnswers]
 
 namespace Controls
-private def protect : Finset String := {"x", "caller", "future"}
+def protect : Finset String := {"x", "caller", "future"}
 private def pair (left right : Atom) : Atom := .expression [.symbol "Pair", left, right]
 private def rows := copyAnswers protect
   [(pair (.var "x") (.var "x"), [.expression [.symbol "delay", .var "x"]]),
@@ -4406,15 +4440,15 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
 
-private def initialAllocator := Allocator.empty 4 8
-private def caller := (allocate? initialAllocator 0).getD (initialAllocator, ⟨0, 0⟩)
-private def first := (allocate? caller.1 1).getD (caller.1, ⟨1, 0⟩)
-private def second := (allocate? first.1 2).getD (first.1, ⟨2, 0⟩)
-private def allocatedPair (x y : Atom) := Atom.expression [.symbol "Pair", x, y]
-private def value := allocatedPair (.var "x") (.var "x")
-private def associated := [Atom.expression [.symbol "delay", .var "x"]]
-private def firstCopy := copyAllocated first.2 value associated
-private def secondCopy := copyAllocated second.2 value associated
+def initialAllocator := Allocator.empty 4 8
+def caller := (allocate? initialAllocator 0).getD (initialAllocator, ⟨0, 0⟩)
+def first := (allocate? caller.1 1).getD (caller.1, ⟨1, 0⟩)
+def second := (allocate? first.1 2).getD (first.1, ⟨2, 0⟩)
+def allocatedPair (x y : Atom) := Atom.expression [.symbol "Pair", x, y]
+def value := allocatedPair (.var "x") (.var "x")
+def associated := [Atom.expression [.symbol "delay", .var "x"]]
+def firstCopy := copyAllocated first.2 value associated
+def secondCopy := copyAllocated second.2 value associated
 private def name1 := allocatedName first.2 (answerInventory value associated) "x"
 private def name2 := allocatedName second.2 (answerInventory value associated) "x"
 
@@ -4433,8 +4467,8 @@ theorem allocated_rows_are_independent :
 #guard (copyAllocated first.2 (.expression [.symbol "quote", value]) associated).1 !=
   .expression [.symbol "quote", value]
 
-private def emptyImage : ImageOf CurrentStore.ContextualOperand := ImageOf.empty 4
-private def firstImage :=
+def emptyImage : ImageOf CurrentStore.ContextualOperand := ImageOf.empty 4
+def firstImage :=
   (emptyImage.publish? first.1 first.2 (answerInventory value associated) (fun _ => none)).getD emptyImage
 
 theorem published_first_frame :
@@ -4449,16 +4483,16 @@ theorem actual_qualifier_observes_copy :
 theorem reusing_live_handle_is_refused : allocate? first.1 first.2.handle = none :=
   live_prevents_allocation first_retained
 
-private def program : SpaceSemantics.Program := { equations := [], declarations := [] }
-private def finishProtected : Finset String := {"a", "b", "x"}
-private def copiedRows :=
+def program : SpaceSemantics.Program := { equations := [], declarations := [] }
+def finishProtected : Finset String := {"a", "b", "x"}
+def copiedRows :=
   (copyAnswers finishProtected [(Atom.var "x", []), (Atom.var "x", [])]).map Prod.fst
-private def equalityBody := Atom.expression [.symbol "==", .var "a", .var "b"]
-private def compareFrame := Frame.bind [] (.expression [.var "a", .var "b"]) equalityBody
-private def initialWorld : World := ⟨Effects.empty, [], []⟩
-private def reachedWorld : World := { initialWorld with output := [.symbol "effect-before-pause"] }
-private def parentScope : Scope := ⟨[], [], none⟩
-private def resumed := finishScope reachedWorld copiedRows [compareFrame] parentScope []
+def equalityBody := Atom.expression [.symbol "==", .var "a", .var "b"]
+def compareFrame := Frame.bind [] (.expression [.var "a", .var "b"]) equalityBody
+def initialWorld : World := ⟨Effects.empty, [], []⟩
+def reachedWorld : World := { initialWorld with output := [.symbol "effect-before-pause"] }
+def parentScope : Scope := ⟨[], [], none⟩
+def resumed := finishScope reachedWorld copiedRows [compareFrame] parentScope []
 
 /-- Correctly copied copiedRows use the existing caller evaluator to produce the
 same ground distinction as both tested runtimes. This is the finish seam,
@@ -4492,7 +4526,7 @@ theorem effect_is_actual_source_step :
       some (reachedWorld, .next ⟨.returned (Effects.boolean true), []⟩) := by
   with_unfolding_all rfl
 
-private def errorData := Atom.expression [.symbol "Error", .symbol "marker", .symbol "text"]
+def errorData := Atom.expression [.symbol "Error", .symbol "marker", .symbol "text"]
 
 theorem literal_error_is_collected_data :
     answers (advance program 3 (finishScope reachedWorld [errorData] [] parentScope [])) =
@@ -4510,8 +4544,8 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.EagerDFS.Collection.Controls
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def uncopiedCollectionProgram : SpaceSemantics.Program := { equations := [], declarations := [] }
-private def uncopiedOpenCollapse : Atom := .expression [.symbol "collapse", .expression
+def uncopiedCollectionProgram : SpaceSemantics.Program := { equations := [], declarations := [] }
+def uncopiedOpenCollapse : Atom := .expression [.symbol "collapse", .expression
   [.symbol "superpose", .expression [.var "x", .var "x"]]]
 
 /-- The eager profile currently preserves the original open name across
@@ -4520,7 +4554,7 @@ theorem eager_open_collection_keeps_shared_name :
     answers (advance uncopiedCollectionProgram 8 (start Effects.empty uncopiedOpenCollapse)) =
       [.expression [.var "x", .var "x"]] := by with_unfolding_all rfl
 
-private def uncopiedCompareRows : Atom := .expression [.symbol "let", .expression [.var "a", .var "b"],
+def uncopiedCompareRows : Atom := .expression [.symbol "let", .expression [.var "a", .var "b"],
   uncopiedOpenCollapse, .expression [.symbol "==", .var "a", .var "b"]]
 
 /-- This Boolean observation distinguishes the retained shared name from
@@ -4802,20 +4836,20 @@ theorem last_return_copies_before_caller {Context : Type} (policy : Policy)
   simp [Scope.finish?, Scope.record, saved, copied]
 
 namespace CollectionControls
-private def pair (x y : Atom) : Atom := .expression [.symbol "Pair", x, y]
-private def row : CollectedAnswer :=
+def pair (x y : Atom) : Atom := .expression [.symbol "Pair", x, y]
+def row : CollectedAnswer :=
   ⟨pair (.var "x") (.var "x"), [(.var "unused", .symbol "B")], [4, 9], []⟩
-private def outer : Control :=
+def outer : Control :=
   {bindings := [(.var "caller", .symbol "A")]
    goals := [.invoke "println!" [.var "caller"] (.var "unit")]
    destination := .var "out", reserved := {"older"}}
-private def caller : CollectionCaller String := (outer, .var "target", "saved-caller", [2, 3])
-private def oldWork : CollectionWork String := (outer, "older-sibling", [1])
-private def parent : CollectionScope String := ⟨[oldWork], [], none⟩
-private def world : World := ⟨Effects.empty, [], [.symbol "earlier-effect"]⟩
-private def protectedNames : Finset String := outer.support ∪ {"target"}
-private def child : CollectionScope String := ⟨[], [row, row], some caller⟩
-private def finished := Scope.finish? (copiedResume protectedNames) ⟨world, [child, parent]⟩
+def caller : CollectionCaller String := (outer, .var "target", "saved-caller", [2, 3])
+def oldWork : CollectionWork String := (outer, "older-sibling", [1])
+def parent : CollectionScope String := ⟨[oldWork], [], none⟩
+def world : World := ⟨Effects.empty, [], [.symbol "earlier-effect"]⟩
+def protectedNames : Finset String := outer.support ∪ {"target"}
+def child : CollectionScope String := ⟨[], [row, row], some caller⟩
+def finished := Scope.finish? (copiedResume protectedNames) ⟨world, [child, parent]⟩
 private def observeFinish := finished.bind fun configuration =>
   configuration.scopes.head?.bind fun scope =>
     scope.frontier.head?.map fun work =>
@@ -5127,39 +5161,39 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 open Mettapedia.Logic.LP
 
-private def program : SpaceSemantics.Program := {equations := [], declarations := []}
-private def startWorld : World := ⟨Effects.empty, [], []⟩
-private def childControl : Control :=
+def program : SpaceSemantics.Program := {equations := [], declarations := []}
+def startWorld : World := ⟨Effects.empty, [], []⟩
+def childControl : Control :=
   {bindings := [(.var "caller", .symbol "A")]
    goals := [.invoke "println!" [.symbol "before-pause"] (Effects.boolean true)]
    destination := .var "x"}
-private def child : Cursor String := ⟨startWorld, childControl, "child"⟩
-private def reached : Cursor String :=
+def child : Cursor String := ⟨startWorld, childControl, "child"⟩
+def reached : Cursor String :=
   ⟨{startWorld with output := [.symbol "before-pause"]},
     {childControl with goals := [], bindings := childControl.bindings ++
       [(Effects.boolean true, Effects.boolean true)]}, "child"⟩
-private def second : CollectionWork String := ({childControl with goals := []}, "second-child", [9, 1])
-private def callerControl : Control :=
+def second : CollectionWork String := ({childControl with goals := []}, "second-child", [9, 1])
+def callerControl : Control :=
   {bindings := [(.var "caller", .symbol "A")]
    goals := [.invoke "==" [.var "a", .var "b"] (.var "out")]
    destination := .var "out"
    reserved := {"older"}}
-private def caller : CollectionCaller String :=
+def caller : CollectionCaller String :=
   (callerControl, .expression [.var "a", .var "b"], "caller", [4])
-private def sibling : CollectionWork String := (callerControl, "older-sibling", [3])
-private def parent : CollectionScope String := ⟨[sibling], [], none⟩
-private def childScope : CollectionScope String :=
+def sibling : CollectionWork String := (callerControl, "older-sibling", [3])
+def parent : CollectionScope String := ⟨[sibling], [], none⟩
+def childScope : CollectionScope String :=
   ⟨[(reached.control, reached.context, [9, 0]), second], [], some caller⟩
-private def protect : Finset String := callerControl.support ∪ {"a", "b", "x"}
-private def firstCollected := collectAndResume? .relational program protect
+def protect : Finset String := callerControl.support ∪ {"a", "b", "x"}
+def firstCollected := collectAndResume? .relational program protect
   ⟨reached.world, [childScope, parent]⟩
-private def completed := firstCollected.bind (collectAndResume? .relational program protect)
-private def callerCursor : Option (Cursor String) := do
+def completed := firstCollected.bind (collectAndResume? .relational program protect)
+def callerCursor : Option (Cursor String) := do
   let configuration ← completed
   let scope ← configuration.scopes.head?
   let work ← scope.frontier.head?
   pure ⟨configuration.world, work.1, work.2.1⟩
-private def comparison : Option (List Atom) := do
+def comparison : Option (List Atom) := do
   let cursor ← callerCursor
   match ((machine .relational program).run 2 cursor).2 with
   | .suspended (.invoke "==" arguments _) reached =>
@@ -6074,20 +6108,20 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 open Mettapedia.Logic.LP
 
-private def emptyProgram : SpaceSemantics.Program := {equations := [], declarations := []}
-private def world : World := ⟨Effects.empty, [], [.symbol "earlier"]⟩
-private def alternatives : Atom := .expression [.symbol "superpose", .expression [.var "x", .var "x"]]
-private def older : List Goal := [.invoke "==" [.var "a", .var "b"] (.var "out")]
-private def caller : Control :=
+def emptyProgram : SpaceSemantics.Program := {equations := [], declarations := []}
+def world : World := ⟨Effects.empty, [], [.symbol "earlier"]⟩
+def alternatives : Atom := .expression [.symbol "superpose", .expression [.var "x", .var "x"]]
+def older : List Goal := [.invoke "==" [.var "a", .var "b"] (.var "out")]
+def caller : Control :=
   {bindings := [(.var "caller", .symbol "A")]
    goals := .evaluate (.expression [.symbol "collapse", alternatives])
      (.expression [.var "a", .var "b"]) :: older
    destination := .var "out"}
-private def sibling : CollectionWork String :=
+def sibling : CollectionWork String :=
   ({bindings := [(.var "sibling", .symbol "B")], goals := [], destination := .var "sibling"}, "older-sibling", [3])
-private def rootScope : CollectionScope String := ⟨[(caller, "caller-context", [4]), sibling], [], none⟩
-private def initial : CollectionConfiguration String := ⟨world, [rootScope]⟩
-private def protect := collectionSupport initial
+def rootScope : CollectionScope String := ⟨[(caller, "caller-context", [4]), sibling], [], none⟩
+def initial : CollectionConfiguration String := ⟨world, [rootScope]⟩
+def protect := collectionSupport initial
 private theorem protect_exact : protect = {"caller", "out", "sibling", "x", "a", "b"} := by
   ext name
   simp [protect, collectionSupport, initial, CollectionScope.support, rootScope, caller,
@@ -6106,8 +6140,8 @@ private theorem child_name_exact : childName caller protect = "########" := by
   simp only [Finset.sup_insert, Finset.sup_singleton]
   rfl
 
-private def entered := enterCollapse? initial
-private def split := entered.bind enterSuperpose?
+def entered := enterCollapse? initial
+def split := entered.bind enterSuperpose?
 private def child : Control :=
   {bindings := caller.bindings
    goals := [.evaluate alternatives (.var "########")]
@@ -6127,7 +6161,7 @@ private theorem entered_exact : entered = some (Scope.enter world rootScope [sib
 
 /-- Fixture driver invokes only the existing branch run and collector. It
 does not supply a child value or suppress a pending/fault/request outcome. -/
-private def finishHead (program : SpaceSemantics.Program) (fuel : Nat)
+def finishHead (program : SpaceSemantics.Program) (fuel : Nat)
     (configuration : CollectionConfiguration String) : Option (CollectionConfiguration String) := do
   let scope :: parents := configuration.scopes | none
   let (control, context, origins) :: pending := scope.frontier | none
@@ -6147,13 +6181,13 @@ private def finishHeadScoped (program : SpaceSemantics.Program) (fuel : Nat)
         ⟨reached.world, retainChild scope pending origins reached :: parents⟩
   | _ => none
 
-private def first := split.bind (finishHead emptyProgram 3)
-private def finished := first.bind (finishHead emptyProgram 3)
-private def active (configuration : CollectionConfiguration String) : Option (Cursor String) := do
+def first := split.bind (finishHead emptyProgram 3)
+def finished := first.bind (finishHead emptyProgram 3)
+def active (configuration : CollectionConfiguration String) : Option (Cursor String) := do
   let scope ← configuration.scopes.head?
   let work ← scope.frontier.head?
   pure ⟨configuration.world, work.1, work.2.1⟩
-private def comparison : Option (List Atom) := do
+def comparison : Option (List Atom) := do
   let configuration ← finished
   let cursor ← active configuration
   match ((machine .relational emptyProgram).run 2 cursor).2 with
@@ -6235,9 +6269,9 @@ private def malformed : CollectionConfiguration String :=
 #guard (enterCollapse? malformed).isNone
 #guard (enterSuperpose? initial).isNone
 
-private def pair (left right : Atom) : Atom := .expression [.symbol "Pair", left, right]
-private def row : SpaceSemantics.Equation := ⟨"f", [.var "x"], pair (.var "x") (.var "x")⟩
-private def program : SpaceSemantics.Program := {equations := [row, row], declarations := []}
+def pair (left right : Atom) : Atom := .expression [.symbol "Pair", left, right]
+def row : SpaceSemantics.Equation := ⟨"f", [.var "x"], pair (.var "x") (.var "x")⟩
+def program : SpaceSemantics.Program := {equations := [row, row], declarations := []}
 private def callControl : Control :=
   {bindings := [(.var "x", .symbol "A")]
    goals := [.invoke "f" [.symbol "B"] (.var "out")]
@@ -8256,8 +8290,8 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.EagerDFS.CollectionFreshness
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def program : SpaceSemantics.Program := { equations := [], declarations := [] }
-private def collected : Atom := .expression [.symbol "collapse", .expression
+def program : SpaceSemantics.Program := { equations := [], declarations := [] }
+def collected : Atom := .expression [.symbol "collapse", .expression
   [.symbol "superpose", .expression [.var "x", .var "x"]]]
 
 theorem source_collection_shares_across_answers :
@@ -8265,7 +8299,7 @@ theorem source_collection_shares_across_answers :
       [.expression [.var "x", .var "x"]] := by
   with_unfolding_all rfl
 
-private def compared : Atom := .expression [.symbol "let", .expression [.var "a", .var "b"],
+def compared : Atom := .expression [.symbol "let", .expression [.var "a", .var "b"],
   collected, .expression [.symbol "==", .var "a", .var "b"]]
 
 theorem source_collection_ground_comparison :

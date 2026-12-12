@@ -1,4 +1,8 @@
-import Algorithms.MeTTa.Simple.Backend.ReferenceEval
+module
+
+public import Algorithms.MeTTa.Simple.Backend.ReferenceEval
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.ReferenceEvalContracts
 

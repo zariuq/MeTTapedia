@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeLiftingSearch
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeRelationalSearchSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicMILNativeLiftingSearch
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeRelationalSearchSelection
 
 /-!
 # Capability selection for generic higher-order native relation liftings
@@ -20,6 +22,9 @@ on the declared lifting capabilities, not on a List-specific dispatcher.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeLiftedHypothesisNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeLiftedHypothesisNIKSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeLiftedHypothesisSelection`.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

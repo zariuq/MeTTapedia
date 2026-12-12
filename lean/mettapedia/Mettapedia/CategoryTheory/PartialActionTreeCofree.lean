@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.PartialActionTree
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.CategoryTheory.Monad.Adjunction
-import Mathlib.CategoryTheory.Pi.Basic
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.CategoryTheory.PartialActionTree
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.CategoryTheory.Monad.Adjunction
+public import Mathlib.CategoryTheory.Pi.Basic
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Cofree deterministic coalgebras on coloured action trees
@@ -12,6 +14,8 @@ forgetful functor of labelwise deterministic coalgebras. Its counit reads
 the root colour; its comultiplication labels each enabled path by the
 actual subtree at that path. All action carriers are arbitrary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

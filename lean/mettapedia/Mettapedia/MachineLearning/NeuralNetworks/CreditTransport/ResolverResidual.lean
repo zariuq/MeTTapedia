@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactForwardBackward
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactForwardBackward
 
 /-!
 # Residual certificates for approximate implicit solves
@@ -16,6 +18,9 @@ The positive fixture attains the residual bound on a branch of a globally
 nonlinear resolvent.  The negative fixture shows that the raw input--output
 distance is not a valid substitute for the resolvent-equation residual.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

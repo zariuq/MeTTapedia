@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
 
 /-!
 # An executable presentation of an Agda core fragment
@@ -15,6 +17,9 @@ the presentation; no host substitution enters a guest binder implicitly.
 General data/record admission, level polymorphism, Prop, inductive-recursive
 definitions, and cubical operations remain outside this fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Core
 
@@ -33,17 +38,17 @@ macro_rules
     `(Pattern.apply $(Lean.quote h.getId.toString) [$[ap[ $xs ]],*])
 
 mutual
-private def vars : Pattern → List String
+def vars : Pattern → List String
   | .fvar x => [x]
   | .apply _ xs => varsList xs
   | _ => []
 
-private def varsList : List Pattern → List String
+def varsList : List Pattern → List String
   | [] => []
   | x :: xs => vars x ++ varsList xs
 end
 
-private def r (name : String) (head : Pattern) (body : List Pattern := []) : RuleSchema :=
+def r (name : String) (head : Pattern) (body : List Pattern := []) : RuleSchema :=
   { id := ⟨name⟩
     metavariables := ((vars head ++ body.flatMap vars).eraseDups).map (·, 0)
     premises := body
@@ -56,12 +61,12 @@ def termShapes : List (String × List Nat) :=
    ("Suc", [0]), ("Nat", []), ("Zero", []), ("Unit", []), ("Star", []),
    ("Empty", []), ("NatSuc", []), ("Natrec", [0, 0, 0, 0, 0])]
 
-private def v (x : String) : Pattern := .fvar x
-private def a (x : String) (args : List Pattern := []) : Pattern := .apply x args
-private def next (x : Pattern) : Pattern := a "S" [x]
+def v (x : String) : Pattern := .fvar x
+def a (x : String) (args : List Pattern := []) : Pattern := .apply x args
+def next (x : Pattern) : Pattern := a "S" [x]
 
 /-- Structural rules are derived from the actual binding signature. -/
-private def structuralRules (shape : String × List Nat) : List RuleSchema := Id.run do
+def structuralRules (shape : String × List Nat) : List RuleSchema := Id.run do
   let (head, arities) := shape
   let indices := List.range arities.length
   let inputs := indices.map fun i => v s!"x{i}"
@@ -262,11 +267,11 @@ def requestRules : List RuleSchema :=
      [ap[(Signature ?D)]]]
 
 mutual
-private def heads : Pattern → List (String × Nat)
+def heads : Pattern → List (String × Nat)
   | .apply h xs => (h, xs.length) :: headsList xs
   | _ => []
 
-private def headsList : List Pattern → List (String × Nat)
+def headsList : List Pattern → List (String × Nat)
   | [] => []
   | x :: xs => heads x ++ headsList xs
 end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedConstraintExecution
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolarizedConstraintExecution
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Executed open aliases, captured thunks and shared demand
@@ -10,6 +12,9 @@ solution interprets it. This is not a formation or conversion claim for native
 mathematical terms. The underlying lambdas, thunk captures and shared-force
 operations are the existing first-class source and machine.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

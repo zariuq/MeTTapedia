@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualCollectionGenerators
+module
+
+public import Mettapedia.TypeTheory.ContextualCollectionGenerators
 
 /-!
 # Collection, small witness covers, and selected witnesses
@@ -14,6 +16,9 @@ constructed contextual Collection diagram over arbitrary wider parameters.
 This result concerns its stated cover and size classes; it is not a
 full-power finality assertion for the originally small family category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

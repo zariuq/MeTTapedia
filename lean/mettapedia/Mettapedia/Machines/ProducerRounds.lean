@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ProducerSupport
-import Mettapedia.Machines.PropagationSchedule
+module
+
+public import Mettapedia.Machines.ProducerSupport
+public import Mettapedia.Machines.PropagationSchedule
 
 /-!
 # Finite positive producer rounds
@@ -15,6 +17,8 @@ deduplicate an ordered proof stream nor establish the C scheduler's source,
 ownership and suspension correspondence. The native controls supply a separate
 comparison on this fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -269,8 +273,8 @@ end Producers
 
 section Controls
 
-private def cycle : Finset (Fin 2 × Fin 1) := {(0, 0), (1, 0)}
-private def dependencies : Finset (Fin 2 × Fin 2) := {(0, 1), (1, 0)}
+def cycle : Finset (Fin 2 × Fin 1) := {(0, 0), (1, 0)}
+def dependencies : Finset (Fin 2 × Fin 2) := {(0, 1), (1, 0)}
 
 theorem seeded_cycle_completes : closure dependencies [0, 1] {(0, 0)} = cycle := by
   decide

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitutionCongruence
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitutionCongruence
+public import Mathlib.Tactic
 
 /-!
 # Reusing sorted simultaneous substitution on the one-axis ABT
@@ -14,6 +16,8 @@ Application permits reordered, repeated, or compound arguments. Scope checking
 is independent of invertibility: a legal application need not have a unique
 inverse matching problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

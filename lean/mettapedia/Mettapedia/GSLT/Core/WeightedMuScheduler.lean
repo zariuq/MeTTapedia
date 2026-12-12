@@ -18,12 +18,18 @@ starve a reachable answer.  Liveness therefore requires a separate fairness or
 parity-progress certificate.
 -/
 
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTParityAuthority
-import Mettapedia.Logic.ModalMuCalculus
-import Provenance.Semirings.Bool
+module
+
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTParityAuthority
+public import Mettapedia.Logic.ModalMuCalculus
+public import Provenance.Semirings.Bool
+import all Mathlib.Data.List.Sort
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.WeightedMuScheduler
 

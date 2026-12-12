@@ -1,8 +1,19 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgeDrain
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofOrderAdvanceCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAdvanceCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderProofCanary
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgeDrain
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgeDrain
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofOrderAdvanceCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofOrderAdvanceCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAdvanceCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAdvanceCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderProofCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderProofCanary
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Scheduled physical drain before compressed assertion dispatch
 
@@ -12,6 +23,9 @@ module proves that the real least-key MORK scheduler selects and drains those
 shells in priority order, preserving exact occurrence multiplicity and the
 predecessor-head absence invariant at every boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbedding
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorFieldEmbedding
 
 /-!
 # Answer fields in the complete solved/branch payload signature
@@ -7,6 +9,9 @@ The two constructor rows are a unary answer row and the branch's two
 numeric fields. Storage and readback use that same complete raw signature.
 The supplied source predicate is transported with its original membership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

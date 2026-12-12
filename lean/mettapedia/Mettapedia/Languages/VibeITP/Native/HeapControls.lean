@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Native.SymbolHeap
-import Mettapedia.Languages.VibeITP.Native.HeapLayout
+module
+
+public import Mettapedia.Languages.VibeITP.Native.SymbolHeap
+public import Mettapedia.Languages.VibeITP.Native.HeapLayout
 
 /-! Stored-symbol examples and limits of the content representation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

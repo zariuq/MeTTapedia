@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceIngress
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceIngress
 
 /-! A live, fixed-theory receiver for the address-only HOL graph. The caller
 owns the initial graph, declaration identities, schemas and axiom grants.
 Untrusted clients can construct types and named syntax, or issue instructions
 in any of the three views. Every new constant occurrence is checked at its
 actual type instance before that operation can return an updated session. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted
 open HOLNativeTermGraph
 open HOLNativeSignature

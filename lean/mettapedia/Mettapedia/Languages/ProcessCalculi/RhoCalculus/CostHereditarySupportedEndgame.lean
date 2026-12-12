@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedIterationObstruction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedIterationObstruction
 
 /-!
 # Provider-indexed rho Cost endgame
@@ -8,6 +10,9 @@ The finite-support hereditary cost layer and its exact compact iteration
 obstruction share one remaining semantic input: the per-colour static-pair
 cut provider.  This module records both consequences at that common waist.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.GuardConjunctionCompiler
+module
+
+public import Mettapedia.Machines.GuardConjunctionCompiler
 
 /-!
 # Eager relational Booleans versus scalar short-circuit guards
@@ -13,6 +15,8 @@ This is a pure finite-answer comparison, not a model of source argument effects
 or general relational variable refinement. Those are additional admission
 conditions, not silently erased by Boolean algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

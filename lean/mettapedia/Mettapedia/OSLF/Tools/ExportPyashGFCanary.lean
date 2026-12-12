@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.Framework.PyashGF
+module
+
+public import Mettapedia.OSLF.Framework.PyashGF
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework.PyashGF
 
-private def usage : String :=
+def usage : String :=
   String.intercalate "\n"
     [ "Usage:"
     , "  lake env lean --run Mettapedia/OSLF/Tools/ExportPyashGFCanary.lean"

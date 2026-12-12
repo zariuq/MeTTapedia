@@ -1,13 +1,15 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
-import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveLiveness
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryData
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajoritySupport
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityCombinatorics
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityInterfaces
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityFallbackFamily
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityExactConsequences
+public import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveLiveness
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP route obstruction: injective sparse-threshold recovery packets cannot
@@ -34,6 +36,8 @@ injective sparse-threshold recovery route.  This subsumes the earlier atomic
 and cardinality corollaries, but applies to arbitrary finite regions and
 arbitrary measures.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutingHermitianStability
-import Mathlib.Analysis.Matrix.Spectrum
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutingHermitianStability
+public import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Routed CAROM: real commuting Schur stability
@@ -9,6 +11,8 @@ matrix dynamics.  Real Schur stability is stated through the spectrum of the
 exact complexified matrix endomorphism.  The resulting real energy is positive,
 quadratic, and contracts every command with one strict rate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

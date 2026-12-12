@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRoots
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecompose
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDiscardRun
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRoots
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecompose
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDiscardRun
 
 /-!
 # The emitted finite unifier
@@ -12,6 +14,9 @@ outcomes of finite unification (solved, head conflict, cyclic
 binding) have distinct continuations. Exhaustion and malformed
 packing are not logical conflicts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

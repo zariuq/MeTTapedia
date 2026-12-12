@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationNonSourceDeterminedGap
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationNonSourceDeterminedGap
 
 /-!
 # Regression checks for the non-source-determined residual-side gap
@@ -7,6 +9,8 @@ These checks pin the concrete orbit-invisible counterexample showing that
 supported non-source-determined residual variation can still carry zero
 resolving mass and no visible `(base, side)` classifier success.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.OrbitInvisibleResidualCounterexampleRegression
 

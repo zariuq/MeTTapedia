@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateFresh
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateFresh
 
 /-!
 # Compatible premise readings have an actual candidate model
@@ -8,6 +10,9 @@ models for the two datum readings and the application-rule assignment are
 amalgamated in separate namespaces. Thus model existence is derived from the
 actual premise readings, not postulated for the firing information.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

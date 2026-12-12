@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationReachedReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRecordReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationReachedReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRecordReplay
 
 /-! Local completeness of the reached Transform cursor. The dispatcher
 uses one source instruction at a time. Host availability is stated for
 primitive reads; an equation retry uses its installed immutable ticket. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

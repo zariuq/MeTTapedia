@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.LocalStrategyRuns
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyRuns
 
 /-! # Guest-event budgets on a refocused strategy machine
 
@@ -6,6 +8,9 @@ Administrative edges consume no beta budget. At zero the transaction can
 still publish a value or descend to the next candidate. If there is a next
 candidate, the cut exposes its focused redex and unspent event.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy.Budget
 open Mettapedia.Machines.Refocusing

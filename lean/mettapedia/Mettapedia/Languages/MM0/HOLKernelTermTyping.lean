@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLKernelTypingProofs
-import Mettapedia.Languages.MM0.HOLKernelTypeSupport
-import Mettapedia.Languages.MM0.HOLKernelTermAssignments
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTypingProofs
+public import Mettapedia.Languages.MM0.HOLKernelTypeSupport
+public import Mettapedia.Languages.MM0.HOLKernelTermAssignments
 
 /-!
 # Constructive HOL term typing in the maintained MM0 kernel theory
@@ -18,6 +20,8 @@ The finite slot bound is the source's object-binder depth. Complete occurrence
 independence of the logical context is required only in that finite window.
 Base-type code independence is retained separately. It is separate from ordinary native sorting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

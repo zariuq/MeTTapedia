@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Coherent classification of arbitrary binding constructor presentations
@@ -13,6 +15,9 @@ The theorem concerns the independently generated constructor presentation.
 Authored equations and operational edge objects require their own generators
 and realization proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -36,7 +41,7 @@ variable [PreservesFiniteLimits candidate] [MonoidalClosedFunctor candidate]
 structure ObjectImages where
   sort (origin : binding.Srt) : candidate.obj (sortObject binding origin) ≅ operations.sort origin
 
-private def emptyBaseComparison : GeneratedCategory.baseFunctor (signature.{v} binding) ⋙ candidate ≅
+def emptyBaseComparison : GeneratedCategory.baseFunctor (signature.{v} binding) ⋙ candidate ≅
     operations.assignment.base :=
   NatIso.ofComponents (fun object => isEmptyElim object) (by
     intro source target arrow

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.Kernel
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
-import Mettapedia.Enactive.Finite
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
+public import Mettapedia.Enactive.Finite
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # Naturalness criteria for the tier-0 kernel, measured on its own steps
@@ -44,6 +46,8 @@ sequential kernel lies between. The tie is broken only by further requirements: 
 citations and read-only theorem readers need keep (item 2), a schedule-free check needs the full
 read, and the LCF requirement needs rights (`TierZero.Rights`), which every form must add.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

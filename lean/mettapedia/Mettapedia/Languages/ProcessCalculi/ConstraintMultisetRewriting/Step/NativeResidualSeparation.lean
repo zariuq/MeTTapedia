@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
 
 /-!
 # The native residual's frame is not separated
@@ -24,6 +26,8 @@ The square and the information law of `Coherent` hold for the native residual (`
 (`models_amalgam`). It is the dead names that break uniqueness, as they break the isomorphism of the
 two composite states of a diamond (`Step/NativeClosing`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

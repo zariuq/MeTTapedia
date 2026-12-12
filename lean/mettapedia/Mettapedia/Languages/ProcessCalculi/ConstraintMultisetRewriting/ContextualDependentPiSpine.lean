@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiShape
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiShape
 
 /-!
 # Finite typed dependent Pi spines
@@ -8,6 +10,8 @@ function to successive fresh rigid variables; abstraction closes the same
 typed telescope. Their beta and eta laws hold for every finite spine and
 retain dependent result types and universe metadata.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

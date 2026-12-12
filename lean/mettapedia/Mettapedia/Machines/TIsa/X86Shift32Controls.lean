@@ -1,15 +1,20 @@
-import Mettapedia.Machines.TIsa.X86Shift32Instruction
+module
+
+public import Mettapedia.Machines.TIsa.X86Shift32Instruction
 
 /-! Fetched bare and REX dword-shift controls, including count and extension boundaries. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86Shift32Instruction.Controls
 open _root_.X86Registers X86RegisterRefinement X86RegisterEncoding X86Execution X86MaskedFlags
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
 def before (high : Bool) (operation : Shift) (value : Word) (count : BitVec 8) : State :=

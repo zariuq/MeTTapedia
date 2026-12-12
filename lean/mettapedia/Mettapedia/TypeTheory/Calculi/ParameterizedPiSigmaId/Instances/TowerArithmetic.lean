@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHeadNormalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHeadNormalization
+import all Init.Prelude
 
 /-!
 # The cumulative tower with natural numbers and addition
@@ -19,6 +22,9 @@ have weak-head normal forms, reduction, including both recursive equations,
 preserves typing, the conversion algorithm is sound, and a sum
 `add a (succ b)` is never equal to `zero`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

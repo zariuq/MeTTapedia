@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
 
 /-!
 # Executing the reference relation through presentations, by table
@@ -20,6 +22,9 @@ its presentation, its rule and its contractum.
   one round for stability. A certified table is sound (`TableCertified.valid`) and complete up to witnesses
   (`TableCertified.complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,7 +75,8 @@ def premiseRequests (sites : Pattern) : Bindings → Premise → List Pattern
       else
         match stepEndpoints premise with
         | none => []
-        | some (source, _) => present (applyBindingsScoped sites bindings (stepDepth sites premise) source)
+        | some (source, _) =>
+            (applyBindingsMoved? sites bindings (stepDepth sites premise) source).toList.flatMap present
 
 /-- The children a list of premises asks about, under every bindings the table's listing reaches. -/
 def premisesRequests (table : List Entry) (sites : Pattern) : Bindings → List Premise → List Pattern
@@ -302,7 +308,7 @@ theorem premise_tabled {table : List Entry} {todo : List Pattern} {size : ℕ}
             premise
   | .forAll collection parameter body, sites, bindings, result, witness, valid, small, asked => by
     cases valid with
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
     | @presentedForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [premiseRequests, found, List.mem_flatMap] at asked
       have each : ∀ {elements' : List Pattern} {bodies' : List Witness},
@@ -338,44 +344,46 @@ theorem premise_tabled {table : List Entry} {todo : List Pattern} {size : ℕ}
       refine ⟨.base result, ?_⟩
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery relation arguments, sites, bindings, result, witness, valid, _, _ => by
     cases valid with
     | presentedQuery member =>
       refine ⟨.base result, ?_⟩
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, valid, small, asked => by
     cases valid with
-    | @presentedStep _ _ _ matched _ _ _ _ _ _ candidate step endpoints redexMember stepped candidateMember matchedMember
-        merged =>
+    | @presentedStep _ _ _ matched _ _ _ _ _ _ _ candidate step endpoints moved redexMember stepped candidateMember
+        matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints] at asked
+      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.toList_some,
+        List.flatMap_singleton] at asked
       have stepSmall : sizeOf step < size := by
         simp only [Witness.premiseStep.sizeOf_spec] at small
         omega
       obtain ⟨witness', listed⟩ := children _ stepSmall (asked _ redexMember) stepped
       refine ⟨.premiseStep witness' candidate matched result, ?_⟩
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
   | .scopedStep premise, sites, bindings, result, witness, valid, small, asked => by
     cases valid with
-    | @presentedStep _ _ _ matched _ _ _ _ _ _ candidate step endpoints redexMember stepped candidateMember matchedMember
-        merged =>
+    | @presentedStep _ _ _ matched _ _ _ _ _ _ _ candidate step endpoints moved redexMember stepped candidateMember
+        matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints] at asked
+      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.toList_some,
+        List.flatMap_singleton] at asked
       have stepSmall : sizeOf step < size := by
         simp only [Witness.premiseStep.sizeOf_spec] at small
         omega
       obtain ⟨witness', listed⟩ := children _ stepSmall (asked _ redexMember) stepped
       refine ⟨.premiseStep witness' candidate matched result, ?_⟩
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
 
 theorem premises_tabled {table : List Entry} {todo : List Pattern} {size : ℕ}
     (children : ∀ (witness : Witness), sizeOf witness < size → ∀ {redex target : Pattern}, redex ∈ todo →

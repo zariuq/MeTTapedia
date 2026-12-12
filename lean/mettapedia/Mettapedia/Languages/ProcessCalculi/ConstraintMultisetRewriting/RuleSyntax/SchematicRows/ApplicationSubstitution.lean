@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Substitution
 
 /-!
 # Uniform DTL derivations over a retained interface
@@ -10,6 +12,9 @@ These are derived laws of the hypothesis and application constructors, not an
 assumed generalization oracle. They supply the logical premise for closing
 fresh result variables while retaining all shared captures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

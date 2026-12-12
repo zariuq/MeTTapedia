@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTyping
 
 /-!
 # Whole-pattern typing transport for named constructor replacements
@@ -8,6 +10,9 @@ and unit-reference transport. Local signature facts suffice for all terms,
 binders, explicit substitutions and bare collection carriers. Packing a binary
 operation into a new collection representation is a separate case.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,13 +55,14 @@ theorem representation_preserved (old new : String) (map : List Pattern → List
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-    obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+    obtain ⟨label, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
     exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr
-      ⟨renameConstructor old new map body, by rw [renameConstructor]⟩
+      ⟨label, renameConstructor old new map body, by rw [renameConstructor]⟩
   | multiAbstractionNamed binders name type =>
-    obtain ⟨arity, body, rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
+    obtain ⟨arity, labels, body, rfl⟩ :=
+      (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
     exact (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mpr
-      ⟨arity, renameConstructor old new map body, by rw [renameConstructor]⟩
+      ⟨arity, labels, renameConstructor old new map body, by rw [renameConstructor]⟩
 
 /-- Per-declaration membership and uniqueness, rather than a supplied
 whole-term preservation theorem. The actual producer supplies these facts. -/

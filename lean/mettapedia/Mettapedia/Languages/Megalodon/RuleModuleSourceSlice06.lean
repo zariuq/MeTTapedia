@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 06 (Rows 448–532: list freshness/admission incl. `ADMIT-DEF-REALIZE`, tries `tt`/`kt`, `NameSet`, `deps.union`)

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.ArithmeticalHierarchy.Basic
-import Mathlib.Computability.Partrec
-import Mathlib.Data.Bool.Basic
+module
+
+public import Mettapedia.Computability.ArithmeticalHierarchy.Basic
+public import Mathlib.Computability.Partrec
+public import Mathlib.Data.Bool.Basic
 
 /-!
 # Boolean Closure Properties of the Arithmetical Hierarchy
@@ -26,6 +28,8 @@ is asserted here.
 - Soare, R. (2016). "Turing Computability: Theory and Applications"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.ArithmeticalHierarchy
 

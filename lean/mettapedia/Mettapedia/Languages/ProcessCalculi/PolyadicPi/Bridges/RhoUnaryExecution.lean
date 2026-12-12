@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryEnvironment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryEnvironment
 
 /-!
 # Concrete communication and scope blocks of the unary-to-rho compiler
@@ -13,6 +15,9 @@ These are selected blocks. Global image closure under arbitrary target
 interleavings, private-scope equations and external quotation observers are
 additional contracts and are not asserted by these endpoint theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

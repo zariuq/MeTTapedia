@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowCompiler
 
 /-!
 # Schema substitution and the generated native-source templates
@@ -7,6 +9,9 @@ The left-side compiler commutes with actual native simultaneous substitution.
 Only unmentioned slots receive fixed padding; right-side coverage makes that
 padding irrelevant beneath every native binder and type former.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

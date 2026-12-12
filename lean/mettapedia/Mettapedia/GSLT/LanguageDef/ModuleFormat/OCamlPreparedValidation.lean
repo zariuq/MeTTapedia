@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparationReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparationReadback
 
 /-! Successful preparation discharges the source scope and authored
 language-validation gates, including every generated declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.CommittedStopping
+module
+
+public import Mettapedia.GSLT.Compilation.CommittedStopping
 
 /-! # Effective transport of demand clauses across relation namespaces
 
@@ -9,6 +11,9 @@ when defined names embed, providers agree on image queries, and extra clauses
 define only fresh predicates. This transports the actual committed-row words
 of the demand compiler.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DemandNameTransport
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -153,9 +158,9 @@ theorem physical_word_iff {O O' : Type} [DecidableEq O] [Infinite O] [DecidableE
       (DemandCommitTraces.Occurrences.trace_iff sourceMode read atRow word y))
 
 namespace Controls
-private def identityFact (r : Nat) : Clause := ⟨r,.var 0,.var 0,[]⟩
-private def noneProvided : Relations := fun _ _ _ => False
-private def collapsed : Names := ⟨fun _ => 0,id⟩
+def identityFact (r : Nat) : Clause := ⟨r,.var 0,.var 0,[]⟩
+def noneProvided : Relations := fun _ _ _ => False
+def collapsed : Names := ⟨fun _ => 0,id⟩
 
 /-- Merging two defined names admits an answer to a formerly empty predicate. -/
 theorem alias_creates_an_answer (x : Expr) :

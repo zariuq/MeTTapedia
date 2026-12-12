@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceBetaExperiment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareErasureNaturality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceBetaExperiment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareErasureNaturality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
 
 /-!
 # One genuinely dependent Pi beta law across four faces
@@ -22,6 +24,9 @@ The construction is intentionally one canonical dependent cell.  It does not
 claim a model of the full cumulative tower or reflection of extensional
 equality into judgmental equality.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

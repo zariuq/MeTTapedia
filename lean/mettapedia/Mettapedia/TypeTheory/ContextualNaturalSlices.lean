@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
 
 /-!
 # Actual contextual slice maps with separate carrier universes
@@ -8,6 +10,9 @@ equation. Fibres retain the original source value. Taking total spaces
 and reading those fibres have constructed inverse maps; no source value
 is recovered by selecting a witness of surjectivity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +106,7 @@ theorem familyValueCast_heq (family : base.Elements ⥤ Type w) {first second : 
   cases same
   rfl
 
-private theorem elements_ext_heq {P : D ⥤ Type v} {x y : P.Elements}
+theorem elements_ext_heq {P : D ⥤ Type v} {x y : P.Elements}
     (h₁ : x.1 = y.1) (h₂ : HEq x.2 y.2) : x = y := by
   cases x; cases y; cases h₁; cases eq_of_heq h₂; rfl
 

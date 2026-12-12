@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPatternMatrixCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPatternMatrixCompilation
 
 /-!
 # First-order residual rule program for the PeTTa call guard
@@ -16,6 +18,9 @@ complete ordered reduct list is proved equal to the canonical contextual
 semantics and, on the encoded cold-control image, its first result is proved
 equal to the independent compiler micro-machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionFeatureTargets
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionFeatureTargets
 
 /-!
 # BitVec surface bounds for shared `(a,b)` feature recovery wrappers
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionFeatureTa
 This module lifts the shared affine-feature and sparse-threshold target
 obstructions to their recovery-data interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

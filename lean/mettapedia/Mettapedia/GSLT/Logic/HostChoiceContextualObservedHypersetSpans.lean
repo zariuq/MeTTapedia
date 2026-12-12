@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTriangle
-import Mettapedia.GSLT.Logic.ObservedMaterialization
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTriangle
+public import Mettapedia.GSLT.Logic.ObservedMaterialization
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # Authored reduction spans through the structured observed set readout
@@ -16,6 +18,9 @@ Neither endpoint matching nor equality of state observations reconstructs
 an authored receipt. The optional material event fingerprint records labels,
 declared receipt identifiers, and both observed endpoints explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

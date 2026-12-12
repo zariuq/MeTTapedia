@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaRuntimeBridge
 
 /-!
 # PeTTa Core Fragment -> WM Bridge
@@ -19,6 +21,9 @@ Positive example:
 Negative example:
 - this is not a claim that PeTTa runtime reduces to TwoSortPiSigmaId `A` or `B`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelPeTTaCoreBridge
 

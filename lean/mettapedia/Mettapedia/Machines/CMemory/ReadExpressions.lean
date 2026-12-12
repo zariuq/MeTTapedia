@@ -1,7 +1,9 @@
-import Mettapedia.Machines.CMemory.Array
-import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
-import Mettapedia.Languages.C11.IntegerConversion
-import Mettapedia.Languages.C11.TypeLanguage
+module
+
+public import Mettapedia.Machines.CMemory.Array
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
+public import Mettapedia.Languages.C11.IntegerConversion
+public import Mettapedia.Languages.C11.TypeLanguage
 
 /-!
 # Retained scalar expressions with physical block reads
@@ -25,6 +27,9 @@ obligations. Other pointer conversions remain outside this profile. Signed decim
 scalar profile, which rejects signed overflow. Native byte layout, other C promotions and
 synchronization remain separate boundaries. This module does not define a second memory or ownership model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

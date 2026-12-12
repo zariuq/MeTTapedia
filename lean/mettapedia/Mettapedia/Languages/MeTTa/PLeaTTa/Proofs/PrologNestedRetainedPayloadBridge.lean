@@ -9,7 +9,12 @@ Main exports:
   SourceControlResourcePayloadContextAgrees.endpointsBelow_openLocalCall,
   SpinedRepresentativeProductActivation.activeResourceStackWithNestedSnapshots
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologNestedRetainedPayloadBridge
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ArithmeticTargetCoproduct
-import Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
-import Mettapedia.GSLT.LanguageDef.RadixDigitNTT
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ArithmeticTargetCoproduct
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
+public import Mettapedia.GSLT.LanguageDef.RadixDigitNTT
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
 
 /-!
 # Operational and native-type gates for the arithmetic target coproduct
@@ -13,6 +15,9 @@ relation environment supplies inhabited ExternalCallMachine and
 RadixDigitMachine transitions.  Exact component-versus-coproduct fibres and
 the generated spatial/modal structure are checked on both sides.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ArithmeticTargetCoproductNTT
 
@@ -28,63 +33,63 @@ open Mettapedia.GSLT.LanguageDef.ArithmeticTargetCoproduct
 open Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 open Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
-private def externalNatZero : Pattern := a "external-call:nat-zero"
-private def externalLabelZero : Pattern :=
+def externalNatZero : Pattern := a "external-call:nat-zero"
+def externalLabelZero : Pattern :=
   a "external-call:label" [externalNatZero]
-private def externalFuelZero : Pattern := a "external-call:fuel-zero"
-private def externalFuelOne : Pattern :=
+def externalFuelZero : Pattern := a "external-call:fuel-zero"
+def externalFuelOne : Pattern :=
   a "external-call:fuel-succ" [externalFuelZero]
-private def externalReceiptNil : Pattern := a "external-call:receipt-nil"
-private def externalStoreNil : Pattern := a "external-call:store-nil"
-private def externalReturnDeclined : Pattern :=
+def externalReceiptNil : Pattern := a "external-call:receipt-nil"
+def externalStoreNil : Pattern := a "external-call:store-nil"
+def externalReturnDeclined : Pattern :=
   a "external-call:return-declined"
-private def externalInstructionNil : Pattern :=
+def externalInstructionNil : Pattern :=
   a "external-call:instruction-nil"
-private def externalNil : Pattern := a "external-call:external-nil"
-private def externalProgram : Pattern :=
+def externalNil : Pattern := a "external-call:external-nil"
+def externalProgram : Pattern :=
   a "external-call:program"
     [a "external-call:instruction-cons"
       [externalReturnDeclined, externalInstructionNil],
      externalNil, externalLabelZero]
-private def externalStepLimitFault : Pattern :=
+def externalStepLimitFault : Pattern :=
   a "external-call:fault" [a "external-call:step-limit"]
-private def externalStart : Pattern :=
+def externalStart : Pattern :=
   ExternalCallMachine.run externalProgram externalLabelZero externalStoreNil
     externalFuelOne externalReceiptNil
-private def externalDone : Pattern :=
+def externalDone : Pattern :=
   ExternalCallMachine.halted (a "external-call:outcome-declined")
     (ExternalCallMachine.stepReceipt externalLabelZero externalReceiptNil)
 
-private def radixProgram : Pattern := a "radix-digit:demo-program"
-private def radixPcZero : Pattern := a "radix-digit:demo-pc-zero"
-private def radixPcOne : Pattern := a "radix-digit:demo-pc-one"
-private def radixBuffers : Pattern := a "radix-digit:demo-buffers"
-private def radixRegisters : Pattern := a "radix-digit:demo-registers"
-private def radixFuelZero : Pattern := a "radix-digit:demo-fuel-zero"
-private def radixFuelOne : Pattern := a "radix-digit:demo-fuel-one"
-private def radixReceiptNil : Pattern := a "radix-digit:demo-receipt-nil"
-private def radixInstruction : Pattern :=
+def radixProgram : Pattern := a "radix-digit:demo-program"
+def radixPcZero : Pattern := a "radix-digit:demo-pc-zero"
+def radixPcOne : Pattern := a "radix-digit:demo-pc-one"
+def radixBuffers : Pattern := a "radix-digit:demo-buffers"
+def radixRegisters : Pattern := a "radix-digit:demo-registers"
+def radixFuelZero : Pattern := a "radix-digit:demo-fuel-zero"
+def radixFuelOne : Pattern := a "radix-digit:demo-fuel-one"
+def radixReceiptNil : Pattern := a "radix-digit:demo-receipt-nil"
+def radixInstruction : Pattern :=
   a "radix-digit:jump" [radixPcOne]
-private def radixReceiptAfter : Pattern :=
+def radixReceiptAfter : Pattern :=
   a "radix-digit:receipt-cons"
     [a "radix-digit:execute-event" [radixPcZero], radixReceiptNil]
-private def radixPrimitiveResult : Pattern :=
+def radixPrimitiveResult : Pattern :=
   a "radix-digit:result-next"
     [radixBuffers, radixRegisters, radixPcOne, radixReceiptAfter]
-private def radixStart : Pattern :=
+def radixStart : Pattern :=
   RadixDigitLanguageDef.run radixProgram radixPcZero radixBuffers
     radixRegisters radixFuelOne radixReceiptNil
-private def radixNext : Pattern :=
+def radixNext : Pattern :=
   RadixDigitLanguageDef.run radixProgram radixPcOne radixBuffers
     radixRegisters radixFuelZero radixReceiptAfter
 
-private def mapExternalRows (rows : List (List Pattern)) : List (List Pattern) :=
+def mapExternalRows (rows : List (List Pattern)) : List (List Pattern) :=
   rows.map (List.map (mapPattern externalSymbols))
 
-private def mapRadixRows (rows : List (List Pattern)) : List (List Pattern) :=
+def mapRadixRows (rows : List (List Pattern)) : List (List Pattern) :=
   rows.map (List.map (mapPattern radixSymbols))
 
 /-- One explicit primitive-relation catalog for the composed operational
@@ -113,14 +118,14 @@ def combinedDemoRelationEnv : RelationEnv where
     else
       []
 
-private noncomputable def externalInverseSymbols : LanguageDefSymbolMap where
+noncomputable def externalInverseSymbols : LanguageDefSymbolMap where
   sort := Function.invFun externalSymbols.sort
   constructor := Function.invFun externalSymbols.constructor
   relation := Function.invFun externalSymbols.relation
   equation := Function.invFun externalSymbols.equation
   rewrite := Function.invFun externalSymbols.rewrite
 
-private noncomputable def radixInverseSymbols : LanguageDefSymbolMap where
+noncomputable def radixInverseSymbols : LanguageDefSymbolMap where
   sort := Function.invFun radixSymbols.sort
   constructor := Function.invFun radixSymbols.constructor
   relation := Function.invFun radixSymbols.relation

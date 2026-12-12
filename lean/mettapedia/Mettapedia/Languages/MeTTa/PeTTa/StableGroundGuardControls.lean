@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableGroundGuardDischarge
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableGroundGuardDischarge
 
 /-! Positive and negative controls for the ground-uninterpreted guard discharge. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

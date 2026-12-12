@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeSimple
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSimple
 
 /-!
 # Priority order of actual Pike frontiers
@@ -8,6 +10,9 @@ can append choices, but cannot reverse a previously divergent decision. An
 emitted frontier node has no epsilon children. These local facts suffice for
 the actual closure's ordered output without any semantic selection premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -304,7 +309,7 @@ theorem advancing_ordered [DecidableEq State]
 
 namespace Controls
 
-private def accepts (value : Nat) : Option Nat := if value = 2 then some 7 else none
+def accepts (value : Nat) : Option Nat := if value = 2 then some 7 else none
 
 theorem earlier_consumers_remain_active :
     (RegexPikeVM.candidates accepts (fun _ => true) [0, 1, 2, 3]).1 = [0, 1] := by decide

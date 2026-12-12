@@ -1,9 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveShiftKernelFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveShiftKernelFrontier
 
 /-!
 # Base shift-kernel frontier on the windowed Cole-Hopf heat route
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

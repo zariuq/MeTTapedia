@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalDiagram
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingOperationalDiagram
 
 /-!
 # Complete correspondence with the authored active edge family
@@ -8,6 +10,8 @@ complete dependent total of authored active edges. Both endpoints and every
 active position are retained. The correspondence makes no static equation
 quotient or observational identification of occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

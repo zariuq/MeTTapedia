@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundStampMatcher
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RowAlphaInvariance
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundStampMatcher
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RowAlphaInvariance
 
 /-!
 # Declaration-derived metadata for checked value-class call chains
@@ -21,6 +23,8 @@ The source view starts after declaration extraction into the existing Ty
 grammar. Native source codecs, index/revision ownership and custom get-type
 overrides remain explicit outer admission obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

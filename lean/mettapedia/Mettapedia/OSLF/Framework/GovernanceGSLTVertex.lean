@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.GovernanceInstance
-import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
-import Mettapedia.OSLF.Framework.PyashCoreProofs
-import Mettapedia.OSLF.Framework.GovNormCycle
+module
+
+public import Mettapedia.OSLF.Framework.GovernanceInstance
+public import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
+public import Mettapedia.OSLF.Framework.PyashCoreProofs
+public import Mettapedia.OSLF.Framework.GovNormCycle
 
 /-!
 # Governance GSLT Vertex Integration
@@ -34,6 +36,9 @@ For GSLT integration, `GovernanceForwardFiber` embeds PyashCore as a
 degenerate fiber (unit-indexed, constant language).
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.GovernanceGSLTVertex
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -50,7 +55,7 @@ open Mettapedia.OSLF.Framework.GovNormCycle
 /-- Predicates used by the PyashCore semantic modalities.  The proof is tied
 to PyashCore's declared empty equation list, so extending that presentation
 with equations forces these observations to be revalidated. -/
-private def pyashPredicate (predicate : Pattern → Prop) :
+protected def pyashPredicate (predicate : Pattern → Prop) :
     GSLTTypeSynthesis.EquationPredicate (langGSLT pyashCore) :=
   equationPredicateOfEquationFree (by rfl) predicate
 
@@ -151,15 +156,15 @@ theorem governanceForwardFiber_oslf :
 
 /-- ◇ in the governance fiber = existence of a one-step successor. -/
 theorem governanceForwardFiber_diamond (φ : Pattern → Prop) (p : Pattern) :
-    langDiamond pyashCore (pyashPredicate φ) p ↔
+    langDiamond pyashCore (GovernanceGSLTVertex.pyashPredicate φ) p ↔
       ∃ q, langSemanticReduces pyashCore p q ∧ φ q :=
-  langDiamond_spec pyashCore (pyashPredicate φ) p
+  langDiamond_spec pyashCore (GovernanceGSLTVertex.pyashPredicate φ) p
 
 /-- □ in the governance fiber = all predecessors satisfy φ. -/
 theorem governanceForwardFiber_box (φ : Pattern → Prop) (p : Pattern) :
-    langBox pyashCore (pyashPredicate φ) p ↔
+    langBox pyashCore (GovernanceGSLTVertex.pyashPredicate φ) p ↔
       ∀ q, langSemanticReduces pyashCore q p → φ q :=
-  langBox_spec pyashCore (pyashPredicate φ) p
+  langBox_spec pyashCore (GovernanceGSLTVertex.pyashPredicate φ) p
 
 /-! ## §4 Canonical Live Predicate
 

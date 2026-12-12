@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Retained-region checkpoint compaction
@@ -14,6 +16,8 @@ every retained checkpoint before and after compaction. State includes both the
 solver graph and its variable-key catalogue. Physical frame lifetime and closing
 anchors after younger frames disappear are qualified by the native gate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

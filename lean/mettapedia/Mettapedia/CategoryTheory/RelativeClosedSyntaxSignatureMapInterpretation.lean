@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMap
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
 
 /-!
 # Interpretation under a declaration-local presentation map
@@ -9,6 +11,8 @@ composite base functor. The two structural evaluators commute on every raw
 expression, including rejected endpoint checks and equalizer candidates.
 Local declaration realization is then transported by these earned equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

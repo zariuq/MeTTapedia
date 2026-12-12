@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualModelTelescopes
-import Mettapedia.TypeTheory.PresheafNativeStableRefinement
+module
+
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
+public import Mettapedia.TypeTheory.PresheafNativeStableRefinement
 
 /-!
 # Mixed semantic scopes for native predicates
@@ -10,6 +12,9 @@ the number of data variables. Every existing variable is reindexed along
 the inclusion. Ordered argument checking traverses both kinds of binder;
 it checks dependent sections and factors through the actual assumptions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

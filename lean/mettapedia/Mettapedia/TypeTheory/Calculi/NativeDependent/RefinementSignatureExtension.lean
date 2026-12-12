@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumFormation
 
 /-!
 # Native signature extensions preserving their authored declarations
@@ -7,6 +9,8 @@ An extension may add dependent declarations that use existing carriers.
 The original declaration headers and ranks are compared explicitly.
 Every local rule and all its payloads are transported into the extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

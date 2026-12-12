@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceCollectionSchedule
+module
+
+public import Mettapedia.Machines.ResourceCollectionSchedule
 
 /-!
 # Collecting for want of frame identities
@@ -59,6 +61,8 @@ counts handles: it does not trace reachability, which `ArenaHeldResources`
 relates to the holds a reset releases, and it follows one thread's cache and
 mint count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

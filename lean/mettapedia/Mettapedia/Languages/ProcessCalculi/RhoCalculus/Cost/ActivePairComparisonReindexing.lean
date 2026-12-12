@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.ScopedComparisonReindexing
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairCanonicalExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopedComparisonReindexing
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairCanonicalExecution
+
+import all Mettapedia.GSLT.LanguageDef.ScopedComparisonReindexing
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairCanonicalExecution
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Context reindexing of the actual repeated COMM channel
@@ -273,7 +304,7 @@ theorem literal_normalizer_commutation_fails :
   have normalized : canonicalize declaration orderedOpenName = orderedOpenName := by
     simp [orderedOpenName, declaration, canonicalize, canonicalizeList,
       normalizeParallelElements, parallelSplice, collapseParallel,
-      PatternCode.sortPatterns, List.mergeSort, PatternCode.patternCode,
+      PatternCode.sortPatterns, PatternCode.patternCode,
       ReflectiveSubstitution.finishNormalizeReflectiveApply,
       costBaseReflectivePresentationDecl, rhoReflectivePresentation, Nat.pair,
       ReflectionExtension.mapReflectivePresentation, costBaseStaticReflectiveSymbols]
@@ -282,7 +313,7 @@ theorem literal_normalizer_commutation_fails :
       orderedOpenName := by
     simp [orderedOpenName, declaration, canonicalize, canonicalizeList,
       normalizeParallelElements, parallelSplice, collapseParallel,
-      PatternCode.sortPatterns, List.mergeSort, PatternCode.patternCode,
+      PatternCode.sortPatterns, PatternCode.patternCode,
       ReflectiveSubstitution.finishNormalizeReflectiveApply,
       costBaseReflectivePresentationDecl, rhoReflectivePresentation, Nat.pair,
       ReflectionExtension.mapReflectivePresentation, costBaseStaticReflectiveSymbols,
@@ -306,3 +337,5 @@ theorem unsupported_spines_rejected :
     variableSpine? 1 [nestedName] = none := by decide +kernel
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous.ActivePairComparisonReindexing
+
+end

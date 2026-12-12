@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedOperationalCospan
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedOperationalCospan
 
 /-!
 # Recursive HOL proof families as operational evidence
@@ -21,6 +23,9 @@ the native map programs.  Consequently the same generic evidence construction
 also packages nested function extensionality, while an accepted proof of the
 identity theorem cannot qualify map fusion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -78,7 +83,7 @@ namespace ConnectedIntrinsicEvidence
 /-- The recursive compiler is total precisely on the retained supported
 fragment, so its output can be selected computationally rather than by choice
 from a semantic existence theorem. -/
-private theorem compiled_isSome (proof : IntrinsicProof) :
+theorem compiled_isSome (proof : IntrinsicProof) :
     (HOLLeibnizNativeRecursiveExtensionalCompiler.compile
       proof.source (n := 0) Fin.elim0 Fin.elim0).isSome := by
   rw [Option.isSome_iff_exists,
@@ -97,7 +102,7 @@ theorem compiledNative_spec (proof : IntrinsicProof) :
 /-- Acceptance also guarantees that the requested conclusion is representable.
 This proof remains proposition-valued; the code itself is selected from the
 deterministic representation function. -/
-private theorem represented_isSome (request : ClosedClaim)
+theorem represented_isSome (request : ClosedClaim)
     (a : ZFSet.{u})
     (proof : IntrinsicProof)
     (accepted : intrinsicKernel.decide request proof = true) :
@@ -121,7 +126,7 @@ theorem representedCode_spec (a : ZFSet.{u}) (request : ClosedClaim)
 
 /-- The connected theorem specializes to the deterministic compiler and
 representation outputs used by the evidence object. -/
-private theorem accepted_properties (a : ZFSet.{u}) (request : ClosedClaim)
+theorem accepted_properties (a : ZFSet.{u}) (request : ClosedClaim)
     (proof : IntrinsicProof)
     (accepted : intrinsicKernel.decide request proof = true) :
     Presentation.FormationSensitive.Judgment

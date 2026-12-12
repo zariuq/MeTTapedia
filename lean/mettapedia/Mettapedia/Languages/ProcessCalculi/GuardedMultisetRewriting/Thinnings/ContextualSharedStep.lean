@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceStepChain
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceStepChain
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedSteps
 
 /-!
 # Contextual reference execution refines the actual guarded rewriting step
@@ -13,6 +15,8 @@ by the inverse-matching profile.
 Soundness and completeness (`sharedStep_sound`, `sharedStep_complete`) are
 obtained by instantiating `SharedStoreRefinement.RefStoreSpec`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

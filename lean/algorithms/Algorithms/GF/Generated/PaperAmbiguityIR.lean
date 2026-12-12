@@ -1,4 +1,8 @@
-import Algorithms.GF.CYK
+module
+
+public import Algorithms.GF.CYK
+
+@[expose] public section
 namespace Algorithms.GF.Generated.PaperAmbiguityIR
 
 open Algorithms.GF.CompiledIR

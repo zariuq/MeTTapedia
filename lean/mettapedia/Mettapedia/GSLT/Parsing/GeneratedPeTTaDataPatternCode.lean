@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Native constructor code for an already read data template
@@ -11,6 +13,8 @@ actual empty-expression spelling that the emitter writes.
 This module defines source code, not another evaluator. Its execution laws
 use the existing PeTTa machine and standard primitive table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.AuthoredTheory
-import Mettapedia.GSLT.Compilation.EvaluationComparisonRank
+module
+
+public import Mettapedia.Languages.Megalodon.AuthoredTheory
+public import Mettapedia.GSLT.Compilation.EvaluationComparisonRank
 
 /-! # Declaration order is visible at a comparison of names
 
@@ -7,18 +9,21 @@ One definition is the identity and the second is an alias for it. Giving
 the names equal ranks starts the left unfolding. Distinguishing their
 ranks can start the right unfolding, while preserving the answer.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.Megalodon.AuthoredConversion.RankControls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.GSLT.Compilation.EvaluationComparison (Theory)
 open Mettapedia.GSLT.Control.Comparison
 
-private def idHead : Pattern := .apply "Named" [.fvar "id"]
-private def aliasHead : Pattern := .apply "Named" [.fvar "alias"]
-private def identity : Pattern := .apply "Lam" [.apply "Prop" [],.lambda none (.bvar 0)]
-private def guest := authored [(7,[.fvar "id",identity]),(7,[.fvar "alias",idHead])]
-private def splitRank (h : Pattern) (i : Nat) := if h = aliasHead then i+1 else i
-private def ends : Question Pattern Mettapedia.GSLT.Compilation.EvaluationComparison.Key :=
+def idHead : Pattern := .apply "Named" [.fvar "id"]
+def aliasHead : Pattern := .apply "Named" [.fvar "alias"]
+def identity : Pattern := .apply "Lam" [.apply "Prop" [],.lambda none (.bvar 0)]
+def guest := authored [(7,[.fvar "id",identity]),(7,[.fvar "alias",idHead])]
+def splitRank (h : Pattern) (i : Nat) := if h = aliasHead then i+1 else i
+def ends : Question Pattern Mettapedia.GSLT.Compilation.EvaluationComparison.Key :=
   .ends (.stuck idHead []) (.stuck aliasHead [])
 
 theorem first_changes : guest.language.next ends = .goto (.back identity [] (.stuck aliasHead [])) ∧

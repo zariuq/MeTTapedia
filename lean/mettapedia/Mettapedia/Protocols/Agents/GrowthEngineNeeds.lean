@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Growth checks with open engine needs
@@ -21,6 +23,8 @@ The counterexample is a report-only list of needs: a need the engine has
 met stays listed as open, unpromoted, and the gate still passes, so the
 engine can later regress unseen.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

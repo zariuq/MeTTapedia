@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetTransport
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetProgramMaps
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetBinding
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetTransport
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetProgramMaps
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetBinding
 
 /-!
 # The program part of operational target transport
@@ -9,6 +11,9 @@ Transport of an operational model retains the actual image of its program
 interpretation, on objects and on every map. Forgetting events therefore
 commutes with the existing binding target-change functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mathlib.Order.Lattice
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Order.Lattice
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # PathMap Algebraic Structures
@@ -24,6 +27,8 @@ the result is identical to one of the inputs (structural-sharing optimization).
 - `ring.rs`: `hyperon/PathMap/src/ring.rs`
 - PathMap book: `1.01.00_algebraic_ops.md`, `1.01.01_algebraic_traits.md`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PathMap
 
@@ -52,7 +57,8 @@ inductive AlgebraicResult (V : Type*) where
   | identity (isSelf : Bool) (isOther : Bool) : AlgebraicResult V
   /-- A genuinely new output value -/
   | element : V → AlgebraicResult V
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.PathMap.AlgebraicResult
+deriving instance DecidableEq for _root_.Mettapedia.PathMap.AlgebraicResult
 
 namespace AlgebraicResult
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
-import Mettapedia.Languages.VibeITP.Presentation.TermShape
-import Mettapedia.Languages.VibeITP.Presentation.Soundness
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
+public import Mettapedia.Languages.VibeITP.Presentation.TermShape
+public import Mettapedia.Languages.VibeITP.Presentation.Soundness
 
 /-!
 # Exact correspondence for shifting encoded Vibe-ITP terms
@@ -10,6 +12,9 @@ arithmetic. The converse follows from the assembled meaning proof, including
 the full hosted rule package. A refused shift has no derivation with an encoded
 result, even when unrelated theory facts are present.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

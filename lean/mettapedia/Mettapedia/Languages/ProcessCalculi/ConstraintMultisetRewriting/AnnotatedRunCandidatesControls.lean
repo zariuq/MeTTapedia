@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidatesFrontier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunCandidatesFrontier
 
 /-!
 # Controls for source-derived candidates
@@ -21,6 +23,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Annotated
   frontier found nothing and is incomplete; with budget it is complete and holds the taker's
   history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

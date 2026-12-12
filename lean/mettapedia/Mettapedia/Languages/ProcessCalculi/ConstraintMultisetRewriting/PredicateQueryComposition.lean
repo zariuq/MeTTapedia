@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Core
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OneFrameDiamond
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
 
 /-!
 # The guarded two-way diamond retains complete query observations
@@ -10,6 +12,8 @@ the other event may not write that region in a common joint solution.
 Shared equations remain permitted. Physical independence alone is not the
 new premise, and the theorem does not infer source-context independence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +48,7 @@ theorem independently_ready_commute (A : SubstitutionAction T S) (label : O → 
       PredicateQueryAdmission.Valid A label first.1 firstQueries (second.2.result label second.1 before) first.2 ∧
       SameUpTo A (second.2.result label second.1 (first.2.result label first.1 before))
         (first.2.result label first.1 (second.2.result label second.1 before)) := by
-  obtain ⟨secondRaw, firstRaw, same⟩ := Core.independently_ready_commute A label first second before
+  obtain ⟨secondRaw, firstRaw, same⟩ := OneFrameDiamond.independently_ready_commute A label first second before
     firstReady.firing secondReady.firing resources joint firstChecks secondChecks
   refine ⟨secondReady.after secondRaw rfl ?_ ?_, firstReady.after firstRaw rfl ?_ ?_, same⟩
   · intro candidate solved

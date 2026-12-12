@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
 
 /-!
 # Full first-order realization in the varying graph universe
@@ -10,6 +12,8 @@ and universal realization inspect every future context and actual arrow.
 Persistence and equality substitution compute realizers for arbitrary
 formulas, including implication and both unbounded quantifiers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

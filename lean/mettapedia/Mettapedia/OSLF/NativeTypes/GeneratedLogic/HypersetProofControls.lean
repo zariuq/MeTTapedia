@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofs
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofs
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofs
 
 /-!
 # Controls: hyperset verdicts proved and refuted from the laws of the sets
@@ -8,6 +11,8 @@ power set and separation, with the size of the derivation. Ω = {Ω} descends fo
 codes of nodes on an infinite descent as an invariant. It has no well-founded descent: every predicate closed under
 "all members have it" fails at its code. The empty set is the other way round.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

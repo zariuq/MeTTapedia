@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecision
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbMeet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecision
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbMeet
 
 /-!
 # Miller patterns with incomparable codomains: lowering both unknowns to a greatest lower bound
@@ -16,6 +18,9 @@ lowering both, in place, is exact (`millerGlbUpdate`, `millerGlb_exact`), after 
   the trivial narrowing: the domains are exact, so no local widens); pulling `N` back along the injective renaming
   gives `F`'s value as `λ x̄. N'` with `N'` in `U_g`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

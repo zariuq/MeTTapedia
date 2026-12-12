@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PermissiveComparison
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.SubjectReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PermissiveComparison
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.SubjectReduction
 
 /-!
 # The intrinsic/Pattern two-sort presentation boundary
@@ -18,6 +20,9 @@ The regular typing spine is defined independently in
 Pattern quotation boundary and comparisons with the permissive intrinsic
 judgment. In particular, it does not identify the two typing judgments.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

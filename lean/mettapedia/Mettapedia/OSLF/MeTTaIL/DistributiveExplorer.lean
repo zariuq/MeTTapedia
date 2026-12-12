@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.DistributiveSteps
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DistributiveSteps
+public import Mathlib.Data.List.Sublists
 
 /-!
 # The one-step successors of a canonical form
@@ -14,6 +16,9 @@ Chaos steps to itself.
 a presentation of it. The rule is given twice: as a relation on presentations, and as a function on
 canonical atoms (`fire?`), which must agree (`RuleSpec`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

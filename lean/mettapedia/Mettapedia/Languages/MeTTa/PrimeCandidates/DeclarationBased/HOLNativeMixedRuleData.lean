@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionExecutionBeta
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedOperationalDecomposition
-import Mettapedia.OSLF.MeTTaIL.ContextualStepClosedSubsystem
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionExecutionBeta
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedOperationalDecomposition
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepClosedSubsystem
 
 /-!
 # Canonical rule data for mixed HOL/native computation
@@ -18,6 +20,9 @@ proves that this extension leaves that binding service unchanged.
 Head equality is intentionally a separately qualified, two-input service;
 this rule inventory does not enumerate equivalent universe spellings.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

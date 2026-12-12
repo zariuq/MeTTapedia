@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnFunction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnFunction
 
 /-!
 # Compound return contracts earned at actual full-host body entry
@@ -9,6 +11,9 @@ argument production earns the ready operand; actual equation selection earns
 the common fresh recipe and body. Other work and inherited frames remain
 unrestricted. This is entry evidence, not an optimized-body adequacy theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

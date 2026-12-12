@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.HOLSourceKernel
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLSourceKernel
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.HOLSourceInferenceMeTTaExport
 
@@ -7,11 +12,11 @@ open Mettapedia.GSLT.LanguageDef.HOLSourceKernel
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
-private def requireSome (message : String) : Option α → Except String α
+def requireSome (message : String) : Option α → Except String α
   | some value => pure value
   | none => throw message
 
-private def renderExtendableDefinition (name : String)
+def renderExtendableDefinition (name : String)
     (definition : CalculusLanguageDef) : String :=
   let constructors := renderList renderConstructor definition.toLanguageDef.terms
   let judgments := renderList renderJudgment definition.judgments
@@ -22,14 +27,14 @@ private def renderExtendableDefinition (name : String)
     s!"     (gic-append {constructors} $extra-constructors) {judgments}\n" ++
     s!"     (gic-append {rules} $extra-rules) {conversion}))\n"
 
-private def renderFormalManifest (system : String)
+def renderFormalManifest (system : String)
     (definition : CalculusLanguageDef) : String :=
   definition.rules.map (fun rule =>
     s!"; MIK-HOL-FORMALS {system} {rule.id.value} " ++
       String.intercalate "," (rule.metavariables.map (·.1))) |>
     String.intercalate "\n"
 
-private def render : Except String String := do
+def render : Except String String := do
   let holLight ← requireSome "HOL Light source definition rejected"
     holLightSourceDefinition?
   let hol4 ← requireSome "HOL4 source definition rejected"

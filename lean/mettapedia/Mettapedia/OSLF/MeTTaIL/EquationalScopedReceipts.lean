@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
-import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
 
 /-!
 # Proof-relevant receipts for recursive collection matching
@@ -9,6 +11,9 @@ physical consume/retain decisions. Nested traces are kept in execution order.
 The independent soundness theorem forgets the trace into the semantic
 collection-decomposition judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.HECorrespondence
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # HE: completing a typed call at its range
@@ -25,6 +30,9 @@ range.
 Each statement holds at every budget from a stated one, the budget a variable
 of the proof, as in `HECorrespondence.Interpreter`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

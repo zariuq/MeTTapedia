@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
 
 /-!
 # Universal rule interpretation for canonical conditional reductions
@@ -13,6 +15,9 @@ This classifies the raw operational rule component. Integrating the authored
 binding clone, equations, collection semantics, and a local-binder premise
 carrier into a single classifying theory remains a separate construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

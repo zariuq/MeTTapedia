@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.PositiveBlocks
-import Mettapedia.GSLT.Core.OperationalReadbackControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Controls.PositiveBlocks
+public import Mettapedia.GSLT.Core.OperationalReadbackControls
 
 /-!
 # Progress survives staged lowering with initialization
@@ -13,6 +15,9 @@ composed readback preserves normalization through the intermediate phase.
 The spinning implementation has positive forward blocks but admits no progress
 certificate, regardless of the well-founded rank type chosen for it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

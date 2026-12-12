@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverFactorTransport
-import Mettapedia.Computability.PNP.ABVisibleCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverFactorTransport
+public import Mettapedia.Computability.PNP.ABVisibleCompressionObstruction
 
 /-!
 # PNP `Kpoly` reduced `(a,b)` pullback anchors
@@ -8,6 +10,8 @@ This module isolates the reduced `(a,b)` view obstructions and finite-probe
 pullback lower bounds for exact-visible families that factor through
 `abVisibleData`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

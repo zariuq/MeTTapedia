@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.HE.FramePresentation
-import Mettapedia.Languages.MeTTa.HE.CheckedCastChoices
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.CheckedPrimitiveUnify
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FramePresentation
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastChoices
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.CheckedPrimitiveUnify
 
 /-! Scope comparison depends on support; modelled comparison depends on
 the constraint theory. The historical structural merger additionally has
 an input shape discipline. A separate law is needed to use the same
 reasoning for unfiltered raw comparisons. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open Spec.Match.SolutionTheory (HEAssignmentsNonVariable)
 open Spec.Bindings.ScopeObservation (LogicalMergeRel)
 open Spec.Bindings.ScopeObservation.ModelTransport
 open CheckedTypeComparison (Wild)
-open Spec.Eval.Steps (UnifyCandidateRel unifyCandidate_congr_incoming)
+open Spec.Eval.Steps (UnifyCandidateRel UnifyConstraintRel unifyCandidate_congr_incoming)
 
 theorem scope_support {first second : List String} {left right : Bindings}
     (inScope : ∀ name, name ∈ first ↔ name ∈ second) (binding : BindingSourceAgreement left right)
@@ -101,9 +106,16 @@ theorem outputs_agree {expected actual : Atom} {before after left right : Bindin
     obtain ⟨a, b, c, d⟩ := ordinary
     obtain ⟨_, chosen, oldMerge⟩ := old.1.structural_of_nonWildcard a b c d
     obtain ⟨_, selected, newMerge⟩ := new.1.structural_of_nonWildcard a b c d
-    have first : UnifyCandidateRel expected actual before left := ⟨_, chosen, (oldMerge.logicalMerge old.2).comm⟩
-    have second : UnifyCandidateRel expected actual after right := ⟨_, selected, (newMerge.logicalMerge new.2).comm⟩
-    exact CheckedPrimitiveUnify.candidates_agree ((unifyCandidate_congr_incoming related).mp first) second
+    have first : UnifyConstraintRel expected actual before left := ⟨_, chosen, (oldMerge.logicalMerge old.2).comm⟩
+    have second : UnifyConstraintRel expected actual after right := ⟨_, selected, (newMerge.logicalMerge new.2).comm⟩
+    constructor
+    · intro valuation
+      rw [first.solutions, second.solutions, related.solutions valuation]
+    · intro name
+      obtain ⟨_, found, merged⟩ := first
+      obtain ⟨_, other, further⟩ := second
+      rw [merged.support, further.support, QueryBindingProjection.SourceSupport.match_support found,
+        QueryBindingProjection.SourceSupport.match_support other, related.support name]
 
 theorem output_shape {expected actual : Atom} {before after : Bindings}
     (ordinary : HEAssignmentsNonVariable before) (matched : TypeMatchRel expected actual before after) :

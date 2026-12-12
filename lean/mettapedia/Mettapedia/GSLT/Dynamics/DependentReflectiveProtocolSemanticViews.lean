@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolEquipment
-import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
-import Mettapedia.TypeTheory.ResponseIndexedResultFamily
-import Mettapedia.TypeTheory.SetFamilyTypeOverEssentialImage
+module
+
+public import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolEquipment
+public import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
+public import Mettapedia.TypeTheory.ResponseIndexedResultFamily
+public import Mettapedia.TypeTheory.SetFamilyTypeOverEssentialImage
 
 /-!
 # Semantic views of a response-indexed reflective protocol
@@ -27,6 +29,9 @@ No language syntax, type theory, scheduler, equality discipline, or cost
 semantics is selected here.  The protocol is an inhabited comparison object
 for structures that a future integration may choose to combine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

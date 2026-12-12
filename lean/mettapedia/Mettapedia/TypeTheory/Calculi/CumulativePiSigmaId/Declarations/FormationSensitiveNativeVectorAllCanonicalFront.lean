@@ -1,4 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalMotive
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalMotive
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Actual closed Vector All production through element and motive
@@ -7,6 +19,8 @@ The retained codes originate in the original bounded calls. Composition uses
 the exact original application equation, and the independent checker replays
 the same full codes. Closed receipts are proof data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -25,7 +39,7 @@ local instance : DecidableRel NativeVectorAll.rules.cumulative :=
 local instance : DecidableRel NativeVectorAll.rules.headEq :=
   fun h u => inferInstanceAs (Decidable (Tower.rules.headEq h u))
 
-private theorem inf0_present : (FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices
+theorem inf0_present : (FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices
     121 .nil (applicationPrefix 0)).isSome = true :=
   FormationSensitiveElaboration.synth_present_of_typeProjection NativeVectorAll.rules NativeVectorAll.choices
     121 .nil (applicationPrefix 0) (prefixType 0) (prefix_projected 0)

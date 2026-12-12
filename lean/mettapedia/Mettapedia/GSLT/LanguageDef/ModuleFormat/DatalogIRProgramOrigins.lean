@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgram
-import Mettapedia.Languages.Datalog.ProgramGrounding
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgram
+public import Mettapedia.Languages.Datalog.ProgramGrounding
+public import Mathlib.Data.List.Forall2
 
 /-! Native declaration positions read back through the source clause table.
 The two lookup helpers have no source-clause identity. Declarations and I/O
 directives retain their original statement positions in every compiled row. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

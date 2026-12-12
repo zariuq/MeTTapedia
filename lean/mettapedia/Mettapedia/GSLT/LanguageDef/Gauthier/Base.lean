@@ -18,6 +18,10 @@ The evaluator is total via `fuel`, matching QSynt's abstract-timer cutoff.  Regi
 is evaluated against two register lists `x`, `y` (seeded `x = [n]`, `y = [0]` for OEIS term `a(n)`);
 `loop`/`loop2`/`compr` rebind the registers for their sub-programs.
 -/
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Gauthier
 
@@ -27,7 +31,8 @@ inductive Op where
   | addi | diff | mult | divi | modu
   | cond | loop | x | y | compr | loop2
   | push | pop
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.Gauthier.Op
 
 /-- Arity = number of child sub-programs each operator takes. -/
 def Op.arity : Op → Nat
@@ -49,7 +54,7 @@ def Op.hoArity : Op → Nat
     evaluator returning `none` on a mismatch (so `Prog` itself stays a plain container). -/
 inductive Prog where
   | node : Op → List Prog → Prog
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.Gauthier.Prog
 
 namespace Prog
 /-- Convenience nullary/`n`-ary builders. -/

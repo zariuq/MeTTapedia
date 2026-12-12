@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Specification
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.Specification
 
 /-!
 # Prime specification obligations and dependencies
@@ -23,6 +25,8 @@ The metatheory paper states that integration scope; working notes are maintained
 separately. This inventory retains its original row meanings and theorem evidence;
 it neither blocks those experiments nor supplies a replacement completion score.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory

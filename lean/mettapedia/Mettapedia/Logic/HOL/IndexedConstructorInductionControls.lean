@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
-import Mettapedia.TypeTheory.RecursiveSpace
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
+public import Mettapedia.TypeTheory.RecursiveSpace
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Data-field controls for retained indexed constructor cases
@@ -10,6 +12,9 @@ its index. The supplied child condition reads the field from the actual
 payload. The case proof uses that condition; it cannot manufacture the field
 from the unrestricted shape guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

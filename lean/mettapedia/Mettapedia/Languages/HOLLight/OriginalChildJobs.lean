@@ -1,7 +1,39 @@
-import Mettapedia.Computability.FramedWordPairing
-import Mettapedia.Computability.FramedWordMapping
-import Mettapedia.Computability.WordHomomorphismMachine
-import Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+module
+
+public import Mettapedia.Computability.FramedWordPairing
+public import Mettapedia.Computability.FramedWordMapping
+public import Mettapedia.Computability.WordHomomorphismMachine
+public import Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+
+public meta import Mettapedia.Computability.FramedWordPairing
+import all Mettapedia.Computability.FramedWordPairing
+public meta import Mettapedia.Computability.FramedWordMapping
+import all Mettapedia.Computability.FramedWordMapping
+public meta import Mettapedia.Computability.WordHomomorphismMachine
+import all Mettapedia.Computability.WordHomomorphismMachine
+public meta import Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+import all Mettapedia.GSLT.LanguageDef.CertificateProofTraversal
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Ordered original source judgments and submitted child proofs
@@ -32,7 +64,7 @@ def encodeField : Field → List Alphabet
   | .inl goals => encodeWith (Codec.list CertificateDataEncoding.patternCodec) goals
   | .inr children => encodeWith (Codec.list CertificateDataEncoding.proofCodec) children
 
-def fieldWords (arity : Nat) : Field → Option (List (List Alphabet))
+@[expose] def fieldWords (arity : Nat) : Field → Option (List (List Alphabet))
   | .inl goals => if goals.length = arity then some (goals.map (encodeWith CertificateDataEncoding.patternCodec)) else none
   | .inr children => if children.length = arity then some (children.map (encodeWith CertificateDataEncoding.proofCodec)) else none
 
@@ -46,7 +78,7 @@ def framedWire (arity : Nat) (goals : List Pattern) (children : List RawOpenProo
   Indexed.frame [emitField arity (.inl goals),emitField arity (.inr children)]
 def preparedWire (arity : Nat) (goals : List Pattern) (children : List RawOpenProof) :=
   (framedWire arity goals children).map (Sum.inl (β := Bool))
-def outputWire (arity : Nat) (goals : List Pattern) (children : List RawOpenProof) :=
+@[expose] def outputWire (arity : Nat) (goals : List Pattern) (children : List RawOpenProof) :=
   FramedWordPairing.output (fieldWords arity (.inl goals)) (fieldWords arity (.inr children))
 
 local instance (arity : Nat) : Fintype ((CertificateArgumentFraming.Execution.machine arity).Γ
@@ -56,7 +88,7 @@ local instance (arity : Nat) : Inhabited ((CertificateArgumentFraming.Execution.
 local instance (arity : Nat) : Inhabited ((CertificateArgumentFraming.Execution.machine arity).Γ
     (CertificateArgumentFraming.Execution.machine arity).k₁) := inferInstanceAs (Inhabited (Option Alphabet))
 
-def framingMachine (arity : Nat) := FramedWordMapping.machine (CertificateArgumentFraming.Execution.machine arity)
+@[expose] def framingMachine (arity : Nat) := FramedWordMapping.machine (CertificateArgumentFraming.Execution.machine arity)
 attribute [local implicit_reducible] framingMachine
 def liftCell (cell : Option (Option Alphabet)) : List PairCell := [.inl cell]
 abbrev liftMachine := WordHomomorphismMachine.machine liftCell
@@ -67,12 +99,12 @@ local instance (arity : Nat) : Inhabited ((framingMachine arity).Γ (framingMach
 local instance : Fintype (liftMachine.Γ liftMachine.k₁) := inferInstanceAs (Fintype PairCell)
 local instance : Inhabited (liftMachine.Γ liftMachine.k₁) := inferInstanceAs (Inhabited PairCell)
 
-def preparedMachine (arity : Nat) := StackMachineComposition.machine (framingMachine arity) liftMachine
+@[expose] def preparedMachine (arity : Nat) := StackMachineComposition.machine (framingMachine arity) liftMachine
   (Equiv.refl (Option (Option Alphabet)))
 attribute [local implicit_reducible] preparedMachine
 local instance (arity : Nat) : Fintype ((preparedMachine arity).Γ (preparedMachine arity).k₁) := inferInstanceAs (Fintype PairCell)
 local instance (arity : Nat) : Inhabited ((preparedMachine arity).Γ (preparedMachine arity).k₁) := inferInstanceAs (Inhabited PairCell)
-def machine (arity : Nat) := StackMachineComposition.machine (preparedMachine arity)
+@[expose] def machine (arity : Nat) := StackMachineComposition.machine (preparedMachine arity)
   (FramedWordPairing.machine (1 : Alphabet)) (Equiv.refl PairCell)
 
 noncomputable def fieldOutputs (arity : Nat) (field : Field) :
@@ -253,3 +285,5 @@ theorem extra_nullary_child_refused : readOutput (outputWire 0 [] [.premise 1]) 
 
 end Controls
 end Mettapedia.Languages.HOLLight.OriginalChildJobs
+
+end

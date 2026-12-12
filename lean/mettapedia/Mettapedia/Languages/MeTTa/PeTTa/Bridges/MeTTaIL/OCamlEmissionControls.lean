@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmissionReadback
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompletionControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmissionReadback
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompletionControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEmissionReadback
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlCompletionControls
 
 /-! Admission checks cover ordinary module names, collisions with the
 loaded controller and symbols that cannot be rendered as source. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

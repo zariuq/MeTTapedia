@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
 
 /-! Encoded continuations and machine states inhabit the authored runtime
 sorts whenever their pattern and clause references resolve. This applies
 to all source states, and therefore to every reachable source state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

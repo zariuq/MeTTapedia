@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInversion
 
 /-!
 # Solving an older type variable beneath a dependent proof declaration
@@ -10,6 +12,9 @@ retains p, now typed at Id U0 Ground Ground. A separate equation on p remains
 residual, and a second computed rule solves it. The composed update is
 principal for the original three-equation problem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

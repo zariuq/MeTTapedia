@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
 
 /-!
 # State cells as exclusive cells
@@ -24,6 +26,9 @@ gives with a cell modelled as a store holding one occurrence.
 * `ExclusiveCell.committed_second_writer_stuck`: in the committed mode the second
   alternative finds the cell already written and has no answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

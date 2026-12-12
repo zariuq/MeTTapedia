@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Intrinsic.Events
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Events
 
 /-!
 # Completeness of the authored Agda reductions
@@ -7,6 +9,9 @@ The reference compatible closure uses one generic argument-step relation.
 This proof checks that the finite authored list contains every argument
 position, including the domain and bound codomain of dependent products.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

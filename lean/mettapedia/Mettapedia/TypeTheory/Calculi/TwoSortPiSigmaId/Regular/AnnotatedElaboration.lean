@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Bidirectional
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Bidirectional
 
 /-!
 # Annotated lambda-Pi elaboration for the regular two-sort calculus
@@ -13,6 +15,9 @@ Consequently the executable judgment is not a second type theory: it is a
 proof-producing presentation of the regular kernel on the stable open
 lambda-Pi fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.AnnotatedElaboration
 

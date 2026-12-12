@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
 
 /-!
 # Exact refusal conditions of the public ordinary compiler
@@ -8,6 +10,9 @@ presentation and sort checks account for every refusal. The clauses cannot
 fail to lower after those checks pass. The witnesses below locate failures
 in the canonical rows of the selected source entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

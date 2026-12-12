@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # The deterministic lane computes the same values on admitted declarations
@@ -22,6 +24,8 @@ returns as data. Matching agrees exactly with MeTTa's matching, binding for bind
 The lane's execution correspondence with compiled MeTTa code
 (`DeterministicEquations.MeTTaExecutionCorrespondence`) then applies to admitted declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

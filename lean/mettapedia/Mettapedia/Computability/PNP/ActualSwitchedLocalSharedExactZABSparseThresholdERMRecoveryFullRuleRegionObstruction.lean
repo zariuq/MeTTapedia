@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCardinalityObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCardinalityObstruction
 
 /-!
 # P vs NP route obstruction: the full-rule recovery endpoint cannot hide heavy
@@ -19,6 +21,8 @@ has size only `2^|region|`.
 So on the full-rule endpoint, every proper finite visible region already has
 mass at most `q`, with no injectivity or width hypothesis on `zfeat`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

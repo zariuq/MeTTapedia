@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.PatternTerms
+module
+
+public import Mettapedia.GSLT.Control.PatternTerms
 
 /-! # Recursive values of a constructor signature
 
@@ -6,6 +8,9 @@ A declared constructor may require some of its fields to be values. The
 judgment describes finite values independently of the order used to visit
 these fields. A wildcard leaves its entire subtree uninspected.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues
 

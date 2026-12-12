@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
-import Mettapedia.TypeTheory.ContextualDependentSequencing
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
+public import Mettapedia.TypeTheory.ContextualDependentSequencing
 
 /-!
 # Effectful selection of formation-sensitive dependent pairs
@@ -16,6 +18,8 @@ values and their judgments, not effectful substitutions of an object-language
 CBPV calculus. No new evaluator, total type checker, conversion qualification
 or adoption of this candidate judgment is asserted.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

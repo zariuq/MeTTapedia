@@ -1,4 +1,23 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeStateAgreement
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeStateAgreement
+-- List.mergeSort unfolding in mergeSort_congr_of_nodup and String checks in decide
+import all Init.Data.List.Sort.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Compare
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
 
 /-!
 # Runtime co-evolution: the shipped operations preserve agreement
@@ -18,6 +37,8 @@ The keystone is the canonical-order representation theorem: inserting
 a fresh label into the runtime object map splits the label-sorted
 entry list at the insertion point, with everything else unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -508,9 +529,11 @@ theorem projectPrefix?_eq_some_of {db : RuntimeDB}
         callerFrame := proofFacingCallerFrame db
         activeHypotheses := hyps
         assertions := asserts } := by
+  simp [List.all_eq_true] at h6
   simp [projectPrefix?, h1, h2, h3, h4, h5, hhyps, h7,
     hasserts, h8, guard]
-  simpa using h6
+  rw [ite_eq_left h6]
+  rfl
 
 /-! ## Hypothesis-projection stability -/
 
@@ -2075,8 +2098,10 @@ theorem projectSourcePrefix?_insert_assert {db : RuntimeDB}
         match e.2 with
         | .assert _ _ _ => some e.1
         | _ => none := by
-      rw [← hvpreLabels]
-      exact List.mem_map_of_mem hv
+      have hmem : v.label ∈ vpre.map AssertionView.label := List.mem_map_of_mem hv
+      rw [hvpreLabels] at hmem
+      convert hmem using 1
+      congr 1
     obtain ⟨e, he, hkey⟩ := List.mem_filterMap.mp hvl
     have hbound := hpreB e he
     obtain ⟨ekey, eobj⟩ := e
@@ -2093,8 +2118,10 @@ theorem projectSourcePrefix?_insert_assert {db : RuntimeDB}
         match e.2 with
         | .assert _ _ _ => some e.1
         | _ => none := by
-      rw [← hvpostLabels]
-      exact List.mem_map_of_mem hv
+      have hmem : v.label ∈ vpost.map AssertionView.label := List.mem_map_of_mem hv
+      rw [hvpostLabels] at hmem
+      convert hmem using 1
+      congr 1
     obtain ⟨e, he, hkey⟩ := List.mem_filterMap.mp hvl
     have hge := hpostGe e he
     obtain ⟨ekey, eobj⟩ := e
@@ -3457,7 +3484,7 @@ theorem mergeSort_congr_of_nodup {α : Type _}
         simp [splitInTwo_fst]; omega
       have hlen₂ : (splitInTwo ⟨a :: b :: xs, rfl⟩).2.1.length <
           xs.length + 1 + 1 := by
-        simp [splitInTwo_snd]
+        simp [splitInTwo_snd]; omega
       have htake : (splitInTwo ⟨a :: b :: xs, rfl⟩).1.1 =
           (a :: b :: xs).take ((xs.length + 1 + 1 + 1) / 2) := by
         simp [splitInTwo_fst]
@@ -6073,8 +6100,10 @@ theorem contains_trimVarsOf_iff {db : RuntimeDB}
       projectHypothesis? db hyp.label = some hyp :=
     fun hyp hh => activeHyp_project_self agreement hyp hh
   unfold trimVarsOf
-  rw [trimVars_fold_contains_iff, foldlVars_contains_iff,
-    mem_mandatoryVariableNames_iff]
+  refine Iff.trans (Iff.of_eq ?_) (Iff.trans (trimVars_fold_contains_iff db v db.frame.hyps.toList
+    (Formula.foldlVars formula.toRuntime ∅ HashSet.insert)) ?_)
+  · congr 3
+  rw [foldlVars_contains_iff, mem_mandatoryVariableNames_iff]
   constructor
   · rintro (⟨l, hl, f, e, hfind, hv⟩ | hv | hemp)
     · rw [agreement.rawFrame.2] at hl

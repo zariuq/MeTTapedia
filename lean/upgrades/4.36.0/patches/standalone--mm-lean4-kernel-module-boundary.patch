@@ -1,0 +1,469 @@
+diff --git a/Metamath/Verify/IOEvaluation.lean b/Metamath/Verify/IOEvaluation.lean
+new file mode 100644
+--- /dev/null
++++ b/Metamath/Verify/IOEvaluation.lean
+@@ -0,0 +1,25 @@
++module
++public import Init
++import all Init.System.ST
++public section
++namespace Metamath.Verify.IOEvaluation
++theorem io_bind_apply {α β : Type} (a : IO α) (f : α → IO β) (w : Void IO.RealWorld) :
++    (a >>= f) w = match a w with
++      | .ok x w' => f x w'
++      | .error e w' => .error e w' := by
++  show EST.bind a f w = _
++  unfold EST.bind
++  cases a w <;> rfl
++/-- `tryCatch` applied to a world dispatches on the body's result. -/
++theorem io_tryCatch_apply {α : Type} (body : IO α) (handler : IO.Error → IO α) (w : Void IO.RealWorld) :
++    (tryCatch body handler) w = match body w with
++      | .ok x w' => .ok x w'
++      | .error e w' => handler e w' := by
++  show EST.tryCatch body handler w = _
++  unfold EST.tryCatch
++  cases body w <;> rfl
++/-- `pure` applied to a world returns immediately. -/
++theorem io_pure_apply {α : Type} (x : α) (w : Void IO.RealWorld) :
++    (pure x : IO α) w = .ok x w := (rfl)
++
++end Metamath.Verify.IOEvaluation
+diff --git a/Metamath/PrefixProvability/Checker.lean b/Metamath/PrefixProvability/CheckerKernel.lean
+rename from Metamath/PrefixProvability/Checker.lean
+rename to Metamath/PrefixProvability/CheckerKernel.lean
+--- a/Metamath/PrefixProvability/Checker.lean
++++ b/Metamath/PrefixProvability/CheckerKernel.lean
+@@ -31,10 +31,14 @@
+ - `NormalProofReachable_step`: no longer needs `h_frame : pr.frame = db.frame`
+ - `ProofGhost`: no longer requires `pr.frame = db.frame`
+ -/
+-
+-import Metamath.ParserEquivalence
+-import Metamath.Verify.ParserState
+-import Metamath.Verify.Conformance
++module
++
++public import Metamath.ParserEquivalence
++public import Metamath.Verify.IOEvaluation
++public import Metamath.Verify.ParserState
++public import Metamath.Verify.Conformance
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+@@ -114,7 +118,7 @@
+ 
+     Crucially, this stores the mandatory-preload witness explicitly, so it can be
+     carried into compressed mode without reconstruction. -/
+-private def PreloadPhaseGhost (db : DB) (pr : ProofState) : Prop :=
++def PreloadPhaseGhost (db : DB) (pr : ProofState) : Prop :=
+   ∃ (preloads : List String)
+     (pr_start pr_mand pr_preload : ProofState),
+     pr_start.label = pr.label ∧
+@@ -135,7 +139,7 @@
+     stack and heap to match.
+ 
+     Like `PreloadPhaseGhost`, this retains the mandatory-preload witness. -/
+-private def CompressedFoldGhost (db : DB) (pr : ProofState) : Prop :=
++def CompressedFoldGhost (db : DB) (pr : ProofState) : Prop :=
+   ∃ (preloads : List String) (actions : List StepSaveAction)
+     (pr_start pr_mand pr_preload pr_fold : ProofState),
+     pr_start.label = pr.label ∧
+@@ -157,7 +161,7 @@
+     - `.normal`: `NormalProofReachable` (normal proof fold produces current stack)
+     - `.preload`: `PreloadPhaseGhost` (mandatory + individual preloads, no actions)
+     - `.compressed n`: `CompressedFoldGhost` (preloads + step/save actions) -/
+-private def proofGhostCore (db : DB) (pr : ProofState) : Prop :=
++def proofGhostCore (db : DB) (pr : ProofState) : Prop :=
+   db.trimFrame' pr.fmla = .ok pr.frame ∧
+   (pr.ptp = .start → pr.stack = #[] ∧ pr.heap = #[] ∧
+     ∀ lbl ∈ pr.frame.hyps.toList, lbl ∈ db.frame.hyps.toList) ∧
+@@ -1667,7 +1671,7 @@
+ 
+ /-- Every feedToken finishProof event during `s.feed base arr i rs` yields
+     `Spec.Provable`. Mirrors `feed`'s control flow exactly. -/
+-private def AllFeedEventsProvable (base : Nat) (arr : ByteArray) (i : Nat)
++def AllFeedEventsProvable (base : Nat) (arr : ByteArray) (i : Nat)
+     (rs : ParserState.FeedState) (s : ParserState) : Prop :=
+   if _ : i < arr.size then
+     let c := arr[i]
+@@ -5602,21 +5606,20 @@
+ theorem io_bind_apply {α β : Type} (a : IO α) (f : α → IO β) (w : Void IO.RealWorld) :
+     (a >>= f) w = match a w with
+       | .ok x w' => f x w'
+-      | .error e w' => .error e w' := by
+-  show EST.bind a f w = _
+-  unfold EST.bind
+-  cases a w <;> rfl
++      | .error e w' => .error e w' :=
++  Metamath.Verify.IOEvaluation.io_bind_apply a f w
++
+ /-- `tryCatch` applied to a world dispatches on the body's result. -/
+ theorem io_tryCatch_apply {α : Type} (body : IO α) (handler : IO.Error → IO α) (w : Void IO.RealWorld) :
+     (tryCatch body handler) w = match body w with
+       | .ok x w' => .ok x w'
+-      | .error e w' => handler e w' := by
+-  show EST.tryCatch body handler w = _
+-  unfold EST.tryCatch
+-  cases body w <;> rfl
++      | .error e w' => handler e w' :=
++  Metamath.Verify.IOEvaluation.io_tryCatch_apply body handler w
++
+ /-- `pure` applied to a world returns immediately. -/
+-theorem io_pure_apply {α : Type} (x : α) (w : Void IO.RealWorld) :
+-    (pure x : IO α) w = .ok x w := rfl
++theorem io_pure_value {α : Type} (x : α) (w : Void IO.RealWorld) :
++    (pure x : IO α) w = .ok x w :=
++  Metamath.Verify.IOEvaluation.io_pure_apply x w
+ 
+ /-- Any successful include resolution preserves the parser's database, token
+ mode, and base offset: resolution only touches include bookkeeping, the stack,
+@@ -5640,12 +5643,12 @@
+     · rename_i result w3 heq2
+       cases result with
+       | error err =>
+-          change (EST.Out.ok (Except.error err) w3 : EST.Out IO.Error IO.RealWorld (Except IncludeError IncludeDriverState)) = EST.Out.ok (Except.ok st'') w2 at heq
++          simp only [io_pure_value] at heq
+           cases heq
+       | ok result =>
+           rcases result with ⟨frame, processing, seen⟩
+           cases frame <;>
+-            change (EST.Out.ok _ w3 : EST.Out IO.Error IO.RealWorld (Except IncludeError IncludeDriverState)) = EST.Out.ok (Except.ok st'') w2 at heq
++            simp only [io_pure_value] at heq
+           all_goals
+             injection heq with stateEq worldEq
+             injection stateEq with stateEq
+@@ -5653,7 +5656,7 @@
+             exact ⟨rfl, rfl, rfl⟩
+     · cases heq
+   · rename_i e w2 heq
+-    change (EST.Out.ok (Except.error _) w2 : EST.Out IO.Error IO.RealWorld (Except IncludeError IncludeDriverState)) = EST.Out.ok (Except.ok st'') w' at h
++    simp only [io_pure_value] at h
+     cases h
+ 
+ /-- Inversion of one driver-loop layer: a successful run is a phase result
+@@ -5674,13 +5677,13 @@
+   cases h_phase : runPureSteps st with
+   | done st2 =>
+       simp only [h_phase] at h_run
+-      rw [io_pure_apply] at h_run
++      rw [io_pure_value] at h_run
+       injection h_run with g1 g2
+       injection g1 with g1
+       exact Or.inl (Or.inl (by rw [g1]))
+   | stopped st2 =>
+       simp only [h_phase] at h_run
+-      rw [io_pure_apply] at h_run
++      rw [io_pure_value] at h_run
+       injection h_run with g1 g2
+       injection g1 with g1
+       exact Or.inl (Or.inr (by rw [g1]))
+@@ -5689,7 +5692,7 @@
+       cases fuel with
+       | zero =>
+           dsimp only [] at h_run
+-          rw [io_pure_apply] at h_run
++          rw [io_pure_value] at h_run
+           injection h_run with g1 g2
+           exact absurd g1 (by simp)
+       | succ fuel' =>
+@@ -5700,7 +5703,7 @@
+             cases v with
+             | error e2 =>
+                 dsimp only [] at h_run
+-                rw [io_pure_apply] at h_run
++                rw [io_pure_value] at h_run
+                 injection h_run with g1 g2
+                 exact absurd g1 (by simp)
+             | ok st'' =>
+@@ -5938,7 +5941,7 @@
+   split at h_run
+   case h_2 e w₂ heq => exact absurd h_run (by simp)
+   case h_1 result w₂ heq =>
+-  rw [io_pure_apply] at h_run
++  rw [io_pure_value] at h_run
+   injection h_run with g1 g2
+   cases result with
+   | error err =>
+@@ -5964,12 +5967,12 @@
+       cases r2 with
+       | error err =>
+           dsimp only [] at heq
+-          rw [io_pure_apply] at heq
++          rw [io_pure_value] at heq
+           injection heq with g3 g4
+           exact absurd g3 (by simp)
+       | ok st =>
+       dsimp only [] at heq
+-      rw [io_pure_apply] at heq
++      rw [io_pure_value] at heq
+       injection heq with g3 g4
+       injection g3 with g3
+       injection g3 with g5 g6
+@@ -5983,7 +5986,7 @@
+       cases pr with
+       | error err =>
+           dsimp only [] at heq2
+-          rw [io_pure_apply] at heq2
++          rw [io_pure_value] at heq2
+           injection heq2 with g8 g9
+           exact absurd g8 (by simp)
+       | ok body =>
+@@ -5992,7 +5995,7 @@
+       | none =>
+           -- duplicate-skip of the root: the parser is the untouched initial state
+           dsimp only [] at heq2
+-          rw [io_pure_apply] at heq2
++          rw [io_pure_value] at heq2
+           injection heq2 with g8 g9
+           injection g8 with g8
+           -- g8 : {st0 with seen := s2} = st
+@@ -6768,7 +6771,7 @@
+   split at h_run
+   case h_2 e w₂ heq => exact absurd h_run (by simp)
+   case h_1 result w₂ heq =>
+-  rw [io_pure_apply] at h_run
++  rw [io_pure_value] at h_run
+   injection h_run with g1 g2
+   cases result with
+   | error err =>
+@@ -6798,12 +6801,12 @@
+       cases r2 with
+       | error err =>
+           dsimp only [] at heq
+-          rw [io_pure_apply] at heq
++          rw [io_pure_value] at heq
+           injection heq with g3 g4
+           exact absurd g3 (by simp)
+       | ok st =>
+       dsimp only [] at heq
+-      rw [io_pure_apply] at heq
++      rw [io_pure_value] at heq
+       injection heq with g3 g4
+       injection g3 with g3
+       injection g3 with g5 g6
+@@ -6816,7 +6819,7 @@
+       cases pr with
+       | error err =>
+           dsimp only [] at heq2
+-          rw [io_pure_apply] at heq2
++          rw [io_pure_value] at heq2
+           injection heq2 with g8 g9
+           exact absurd g8 (by simp)
+       | ok body =>
+@@ -6824,7 +6827,7 @@
+       cases opt with
+       | none =>
+           dsimp only [] at heq2
+-          rw [io_pure_apply] at heq2
++          rw [io_pure_value] at heq2
+           injection heq2 with g8 g9
+           injection g8 with g8
+           have h_sp : s = ({ (default : ParserState) with
+@@ -6980,7 +6983,7 @@
+   split at h_run
+   case h_2 e w₂ heq => exact absurd h_run (by simp)
+   case h_1 result w₂ heq =>
+-  rw [io_pure_apply] at h_run
++  rw [io_pure_value] at h_run
+   injection h_run with g1 g2
+   cases result with
+   | error err =>
+@@ -7010,12 +7013,12 @@
+       cases r2 with
+       | error err =>
+           dsimp only [] at heq
+-          rw [io_pure_apply] at heq
++          rw [io_pure_value] at heq
+           injection heq with g3 g4
+           exact absurd g3 (by simp)
+       | ok st =>
+       dsimp only [] at heq
+-      rw [io_pure_apply] at heq
++      rw [io_pure_value] at heq
+       injection heq with g3 g4
+       injection g3 with g3
+       injection g3 with g5 g6
+@@ -7028,7 +7031,7 @@
+       cases pr with
+       | error err =>
+           dsimp only [] at heq2
+-          rw [io_pure_apply] at heq2
++          rw [io_pure_value] at heq2
+           injection heq2 with g8 g9
+           exact absurd g8 (by simp)
+       | ok body =>
+@@ -7037,7 +7040,7 @@
+         cases opt with
+         | none =>
+             dsimp only [] at heq2
+-            rw [io_pure_apply] at heq2
++            rw [io_pure_value] at heq2
+             injection heq2 with g8 g9
+             injection g8 with g8
+             have h_sp : s = ({ (default : ParserState) with
+diff --git a/Metamath/PrefixProvability/Checker.lean b/Metamath/PrefixProvability/Checker.lean
+new file mode 100644
+--- /dev/null
++++ b/Metamath/PrefixProvability/Checker.lean
+@@ -0,0 +1,6 @@
++import Metamath.PrefixProvability.CheckerKernel
++
++namespace Metamath.PrefixProvability.Checker
++theorem io_pure_apply {α : Type} (x : α) (w : Void IO.RealWorld) :
++    (pure x : IO α) w = .ok x w := rfl
++end Metamath.PrefixProvability.Checker
+diff --git a/Metamath/StoredStatementSoundness.lean b/Metamath/StoredStatementSoundnessKernel.lean
+rename from Metamath/StoredStatementSoundness.lean
+rename to Metamath/StoredStatementSoundnessKernel.lean
+--- a/Metamath/StoredStatementSoundness.lean
++++ b/Metamath/StoredStatementSoundnessKernel.lean
+@@ -8,9 +8,12 @@
+ the checker's runs and eliminates earlier derived theorems from the final axiom
+ set.
+ -/
+-
+-import Metamath.PrefixProvability.Checker
+-import Metamath.Spec.StoredStatement
++module
++
++public import Metamath.PrefixProvability.CheckerKernel
++public import Metamath.Spec.StoredStatement
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+diff --git a/Metamath/StoredStatementSoundness.lean b/Metamath/StoredStatementSoundness.lean
+new file mode 100644
+--- /dev/null
++++ b/Metamath/StoredStatementSoundness.lean
+@@ -0,0 +1,2 @@
++import Metamath.StoredStatementSoundnessKernel
++import Metamath.PrefixProvability.Checker
+diff --git a/Metamath/RunEmission.lean b/Metamath/RunEmissionKernel.lean
+rename from Metamath/RunEmission.lean
+rename to Metamath/RunEmissionKernel.lean
+--- a/Metamath/RunEmission.lean
++++ b/Metamath/RunEmissionKernel.lean
+@@ -21,8 +21,11 @@
+ emission chronology of that invocation: every recorded state is a state the
+ run itself produced, in the order the run produced them.
+ -/
+-
+-import Metamath.StoredStatementSoundness
++module
++
++public import Metamath.StoredStatementSoundnessKernel
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+@@ -822,13 +825,13 @@
+   cases h_phase : runPureSteps st with
+   | done st2 =>
+       simp only [h_phase] at h_run
+-      rw [io_pure_apply] at h_run
++      rw [io_pure_value] at h_run
+       injection h_run with g1 g2
+       injection g1 with g1
+       exact Or.inl ⟨Or.inl (by rw [g1]), g2.symm⟩
+   | stopped st2 =>
+       simp only [h_phase] at h_run
+-      rw [io_pure_apply] at h_run
++      rw [io_pure_value] at h_run
+       injection h_run with g1 g2
+       injection g1 with g1
+       exact Or.inl ⟨Or.inr (by rw [g1]), g2.symm⟩
+@@ -837,7 +840,7 @@
+       cases fuel with
+       | zero =>
+           dsimp only [] at h_run
+-          rw [io_pure_apply] at h_run
++          rw [io_pure_value] at h_run
+           injection h_run with g1 g2
+           exact absurd g1 (by simp)
+       | succ fuel' =>
+@@ -848,7 +851,7 @@
+             cases v with
+             | error e2 =>
+                 dsimp only [] at h_run
+-                rw [io_pure_apply] at h_run
++                rw [io_pure_value] at h_run
+                 injection h_run with g1 g2
+                 exact absurd g1 (by simp)
+             | ok st'' =>
+@@ -1104,7 +1107,7 @@
+   split at h_run
+   case h_2 e w₂ heq => exact absurd h_run (by simp)
+   case h_1 result w₂ heq =>
+-  rw [io_pure_apply] at h_run
++  rw [io_pure_value] at h_run
+   injection h_run with g1 g2
+   subst g2
+   cases result with
+@@ -1134,12 +1137,12 @@
+       cases r2 with
+       | error err =>
+           dsimp only [] at heq
+-          rw [io_pure_apply] at heq
++          rw [io_pure_value] at heq
+           injection heq with g3 g4
+           exact absurd g3 (by simp)
+       | ok st =>
+       dsimp only [] at heq
+-      rw [io_pure_apply] at heq
++      rw [io_pure_value] at heq
+       injection heq with g3 g4
+       subst g4
+       injection g3 with g3
+@@ -1153,7 +1156,7 @@
+       cases pr with
+       | error err =>
+           dsimp only [] at heq2
+-          rw [io_pure_apply] at heq2
++          rw [io_pure_value] at heq2
+           injection heq2 with g8 g9
+           exact absurd g8 (by simp)
+       | ok body =>
+@@ -1161,7 +1164,7 @@
+       cases opt with
+       | none =>
+           dsimp only [] at heq2
+-          rw [io_pure_apply] at heq2
++          rw [io_pure_value] at heq2
+           injection heq2 with g8 g9
+           subst g9
+           injection g8 with g8
+diff --git a/Metamath/RunEmission.lean b/Metamath/RunEmission.lean
+new file mode 100644
+--- /dev/null
++++ b/Metamath/RunEmission.lean
+@@ -0,0 +1,2 @@
++import Metamath.RunEmissionKernel
++import Metamath.StoredStatementSoundness
+diff --git a/lakefile.lean b/lakefile.lean
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -43,6 +43,7 @@
+     `Metamath.Verify.Stability,
+     `Metamath.Verify.ParserPost,
+     `Metamath.Verify.ParserState,
++    `Metamath.Verify.IOEvaluation,
+     `Metamath.Verify.All,
+     -- Completeness
+     `Metamath.CheckerCompleteness.Declare,
+@@ -86,8 +87,11 @@
+     `Metamath.ParserEquivalence,
+     `Metamath.ErrorCodeSemantics,
+     `Metamath.PrefixProvability.Checker,
++    `Metamath.PrefixProvability.CheckerKernel,
+     `Metamath.StoredStatementSoundness,
++    `Metamath.StoredStatementSoundnessKernel,
+     `Metamath.RunEmission,
++    `Metamath.RunEmissionKernel,
+     `Metamath.VariableActivity,
+     `Metamath.IncludeInterpretation,
+     `Metamath.ModeInterpretationOrder,

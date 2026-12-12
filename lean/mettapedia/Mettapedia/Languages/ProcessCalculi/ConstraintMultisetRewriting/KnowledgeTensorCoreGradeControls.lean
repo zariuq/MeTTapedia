@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreControls
 
 /-!
 # Control: the grade is a property of the run, not of its trace
@@ -17,6 +19,9 @@ Beside a context that holds one occurrence labelled by the variable:
 So the frame rule does not descend to traces (`the_grade_is_not_a_property_of_traces`). It does
 respect a swap wherever both orders are in the grade (`FirstOrder.framed_swap_one_trace`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

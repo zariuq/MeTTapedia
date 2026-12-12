@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
-import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
+public import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
 
 /-!
 # MeTTa storage algebra and world-model observation
@@ -15,6 +17,9 @@ Counted removal is deliberately not a WM revision by a fixed additive
 delta. The WM calculus therefore interprets the additive observation layer,
 not every operation of the storage API.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

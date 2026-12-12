@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedSolutionPreparation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedGuardProfile
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSolutionCoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedEffectEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedSolutionPreparation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedGuardProfile
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLSolutionCoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedEffectEncoding
 
 /-! # Solution and guard constructors agree with the indexed contracts
 
@@ -10,6 +12,9 @@ solutions. Guard interpretation therefore quantifies over all future
 solutions. Readiness, solution existence and the supplied preparation witness
 remain separate conditions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Forall2
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Delivery through a run of HE relays
@@ -33,6 +36,8 @@ both. A run of normalizing relays may therefore leave the work to its
 outermost one (`normalize_normalize` is the one-part case).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.RelayDelivery
@@ -41,14 +46,16 @@ namespace Mettapedia.Languages.MeTTa.HE.RelayDelivery
 structure Item (V E : Type) where
   value : V
   env : E
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr Item
 
 /-- A relay, by what it does at its pop. -/
 inductive Relay (E : Type) where
   | copy
   | normalize
   | invoke (caller : E)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr Relay
 
 /-- A run: produced items, children in order, and relays over a body. -/
 inductive Run (V E : Type) where
@@ -455,15 +462,15 @@ theorem normalize_eq_filter (xs : List (Item V E)) :
         by_cases hy : m.isEmpty y.value = true
         · simp [hy]
         · simp [hy]
-    rw [if_pos hv, hs]
+    rw [ite_eq_left hv, hs]
     have hv' : m.someValue xs = true := hv
     by_cases hsucc : m.someSuccess xs = true
-    · rw [if_pos hsucc, hv', hsucc, List.filter_filter]
+    · rw [ite_eq_left hsucc, hv', hsucc, List.filter_filter]
       congr 1
       funext x
       simp [keepFor, Bool.and_comm]
     · have hf : m.someSuccess xs = false := by simpa using hsucc
-      rw [if_neg hsucc, hv', hf]
+      rw [ite_eq_right hsucc, hv', hf]
       congr 1
       funext x
       simp [keepFor]
@@ -474,7 +481,7 @@ theorem normalize_eq_filter (xs : List (Item V E)) :
       · exact absurd (m.someSuccess_le_someValue xs h) (by simp [hf])
     have hsucc : ¬ xs.any (fun x => !m.isEmpty x.value && !m.isError x.value) = true := by
       simpa [someSuccess] using hsf
-    rw [if_neg hv, if_neg hsucc, hf, hsf]
+    rw [ite_eq_right hv, ite_eq_right hsucc, hf, hsf]
     exact (List.filter_eq_self.mpr (by intro x _; simp [Model.keepFor])).symm
 
 theorem someSuccess_normalize (xs : List (Item V E)) :
@@ -584,15 +591,17 @@ theorem streamed_eq_normalize (xs : List (Item V E)) :
       · rfl
       · have hany : m.someSuccess xs = true := List.any_eq_true.mpr ⟨x, hx, h⟩
         rw [hs] at hany; exact absurd hany Bool.false_ne_true
-    rw [if_neg Bool.false_ne_true,
-      List.filter_congr (q := fun _ => false) hnone, List.filter_false, List.nil_append]
+    have filterEmpty : xs.filter (fun _ => false) = [] :=
+      List.filter_eq_nil_iff.mpr (by simp)
+    rw [ite_eq_right Bool.false_ne_true,
+      List.filter_congr (q := fun _ => false) hnone, filterEmpty, List.nil_append]
     apply List.filter_congr
     intro x hx
     have h := hnone x hx
     cases he : m.isEmpty x.value <;> cases hr : m.isError x.value <;>
       simp_all [keepFor]
   · have hv := m.someSuccess_le_someValue xs hs
-    rw [if_pos rfl, List.append_nil, hv]
+    rw [ite_eq_left rfl, List.append_nil, hv]
     apply List.filter_congr
     intro x _
     cases he : m.isEmpty x.value <;> cases hr : m.isError x.value <;>
@@ -606,13 +615,15 @@ inductive Val where
   | emptyVal
   | errorVal
   | openVal
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr Val
 
 /-- An environment: its bindings, and whether it carries a constraint. -/
 structure Env where
   names : List Nat
   constrained : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr Env
 
 /-- The native shape: a plain item is published with the caller's
 environment; any other item keeps its constraint alongside it. -/

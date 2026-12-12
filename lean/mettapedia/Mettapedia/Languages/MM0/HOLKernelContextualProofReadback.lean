@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLKernelContextualReadback
-import Mettapedia.Languages.MM0.HOLKernelSourceInstantiationReadback
-import Mettapedia.Languages.MM0.HOLKernelExtensionalityReadback
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelContextualReadback
+public import Mettapedia.Languages.MM0.HOLKernelSourceInstantiationReadback
+public import Mettapedia.Languages.MM0.HOLKernelExtensionalityReadback
 
 /-!
 # Compiler receipt constructors under contextual source readings
@@ -15,6 +17,8 @@ Function extensionality consumes its pointwise certificate in the fresh
 argument frame. The complete compiler induction must construct that premise;
 these component laws do not assert arbitrary proof-tree frame transport.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelEnvironmentReadback

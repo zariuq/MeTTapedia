@@ -1,4 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorProjections
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.ConstructorProjections
 
 /-!
 # Full constructor injectivity supplies field injectivity
@@ -8,6 +11,8 @@ recursive-space constructor theorem. The retained proof extracts the two
 fields required by the projection construction and keeps the first-argument
 equality available in the stronger source statement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -49,15 +54,6 @@ theorem rename_statement (ρ : Rename Base Γ Ξ)
 
 private theorem subst_vars {τ : Ty Base} (term : Term Const Γ τ) :
     subst (fun {σ} (index : Var Γ σ) => Term.var index) term = term := subst_id term
-
-private theorem subst_drop_shift {α τ : Ty Base} (value : Term Const Γ α) (term : Term Const Γ τ) :
-    subst (Subst.comp (Subst.single value) (fun index => Term.var (.vs index))) term = term := by
-  have identity : (Subst.comp (Subst.single value) (fun index => Term.var (.vs index)) : Subst Const Γ Γ) =
-      (fun {σ} (index : Var Γ σ) => Term.var index) := by
-    funext type index
-    rfl
-  rw [identity]
-  exact subst_id term
 
 variable {Δ : List (Formula Const Γ)}
 

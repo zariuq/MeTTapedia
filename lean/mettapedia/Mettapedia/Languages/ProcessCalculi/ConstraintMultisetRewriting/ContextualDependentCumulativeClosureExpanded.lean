@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureBinder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureBinder
 
 /-!
 # Closure of the cumulative round: R112's η for Σ
@@ -12,6 +14,9 @@ Miller occurrences (`side_reduct`, `sides_of_reducts`). Reduction keeps a rigid 
 expansion keeps Miller sides (`expandOne_sides`), its annotations are equal to the original ones, and the prepared
 expansion keeps the permuted class (`expanded_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

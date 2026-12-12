@@ -1,8 +1,40 @@
-import Mettapedia.Languages.Metamath.SourceGSLTState
-import Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
-import Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
-import Mettapedia.Languages.Metamath.InferenceDummyAllocation
+module
 
+public import Mettapedia.Languages.Metamath.SourceGSLTState
+import all Mettapedia.Languages.Metamath.SourceGSLTState
+public import Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
+import all Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
+public import Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
+import all Mettapedia.Languages.Metamath.SourceGSLTSpecGrounding
+public import Mettapedia.Languages.Metamath.InferenceDummyAllocation
+import all Mettapedia.Languages.Metamath.InferenceDummyAllocation
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.Metamath.InferenceAssertionResultFrame
+import all Mettapedia.Languages.Metamath.InferenceOperationalAssertionReification
+import all Mettapedia.Languages.Metamath.InferenceOperationalProjectionReification
+import all Mettapedia.Languages.Metamath.InferenceOperationalSpecStepSoundness
+import all Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import all Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
+import all Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+import all Mettapedia.Languages.Metamath.SourceGSLTOperations
+import all Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+import all Mettapedia.Languages.Metamath.SourceInferenceExecution
+import all Mettapedia.Languages.Metamath.SourceInferenceProjection
 /-!
 # Source-admissible realization of optional dummy declarations
 
@@ -54,6 +86,9 @@ hypothesis' formula, and prefix validity requires every hypothesis
 formula's symbols to respect the declarations, so a never-declared
 typecode cannot be accepted (negative fixtures below).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceSourceDummyRealization
 

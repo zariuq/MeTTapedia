@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderConditional
+module
+
+public import Mettapedia.Logic.Prolog.ReaderConditional
 
 /-!
 # Pinned SWI read-time operator profile
@@ -14,6 +16,9 @@ exports its finite-domain operator family.  The other pinned imports below
 were measured to add no operators to the importing module.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.Prolog.ReaderSWIProfile
 
 open ReaderDirective SourceSignature
@@ -27,7 +32,7 @@ inductive ConditionError where
   | unclassifiedCondition
 deriving DecidableEq, Repr
 
-private def update (priority : Nat) (specifier : ReaderOperator.Specifier)
+def update (priority : Nat) (specifier : ReaderOperator.Specifier)
     (name : String) : ReaderDirective.Update := {
   priority
   specifier
@@ -61,7 +66,7 @@ def clpfdOperators : List ReaderDirective.Update := [
   update 450 .xfx ".."
 ]
 
-private def pathAux : Nat -> SourceSignature.Term -> Option String
+def pathAux : Nat -> SourceSignature.Term -> Option String
   | 0, _ => none
   | _ + 1, .const (.atom name) => some name
   | fuel + 1, .app indicator arguments =>
@@ -87,7 +92,7 @@ def sourceKey? (term : SourceSignature.Term) : Option String :=
       | _, _ => none
   | _ => none
 
-private def operatorEmptyImports : List String := [
+def operatorEmptyImports : List String := [
   "library(uuid)",
   "library(random)",
   "library(error)",
@@ -121,7 +126,7 @@ def pinnedPeTTa : ReaderDirective.ImportProfile Error := fun source =>
       if key ∈ operatorEmptyImports then .ok []
       else .error (.unclassifiedImport key)
 
-private def isPrivateBtreeIndicator : SourceSignature.Term -> Bool
+def isPrivateBtreeIndicator : SourceSignature.Term -> Bool
   | .app indicator arguments =>
       match indicator.name, List.ofFn arguments with
       | "/", [.const (.atom "$btree_find_node"),

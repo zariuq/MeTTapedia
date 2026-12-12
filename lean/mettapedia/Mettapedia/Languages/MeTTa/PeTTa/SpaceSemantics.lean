@@ -1,9 +1,17 @@
-import Algorithms.MeTTa.Simple.Parser
-import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
-import Mettapedia.Data.FreshString
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Lean.Data.Json.Parser
-import Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
+module
+
+import all Batteries.Data.Except
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Basic
+public import Algorithms.MeTTa.Simple.Parser
+public import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+public import Mettapedia.Data.FreshString
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Lean.Data.Json.Parser
+public import Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
 
 /-!
 # PeTTa source atoms, programs and ordered selection
@@ -21,6 +29,8 @@ multiplicity.
 The text reader is a named boundary until a byte-level reader correspondence
 is proved. The selected-rewrite view of atomspaces over `Pattern` is in `PatternRewrite.Space`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

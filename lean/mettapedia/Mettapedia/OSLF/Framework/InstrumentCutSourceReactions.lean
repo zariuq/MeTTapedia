@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutReactions
-import Mettapedia.CategoryTheory.GroundPathContextCongruence
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutReactions
+public import Mettapedia.CategoryTheory.GroundPathContextCongruence
 
 /-!
 # Proper source reactions and the exact administrative probe boundary
@@ -9,6 +11,8 @@ include the selected original binary cut. An actual IPO argument, followed by
 the retained constructor readout, excludes proper reactions from administrative
 probe-labelled steps. Fresh names alone do not establish this result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

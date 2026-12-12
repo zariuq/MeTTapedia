@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Logic.Views
-import Mettapedia.Coalgebra.StreamFinality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
-import Mathlib.Computability.MyhillNerode
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+module
+
+public import Mettapedia.GSLT.Logic.Views
+public import Mettapedia.Coalgebra.StreamFinality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+public import Mathlib.Computability.MyhillNerode
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
 
 /-!
 # What makes a view privileged: a purpose
@@ -81,6 +83,8 @@ Here the only evaluation is the branching itself, kept by every stable view
 (`deadlocked_factors`); a separate evaluation of states would need the labelled
 decoration together with the fact that labelled bisimilarity is its bubble.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalPredicateFunctionObject
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateFunctionObject
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
 
 /-!
 # Complete predicate-function comparisons under closed maps
@@ -10,6 +12,8 @@ isomorphism determine the comparison on predicate functions. Evaluation
 retains the whole value and parameter context. The original truth and meet
 squares then earn a conjunctive-object map on every function object.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

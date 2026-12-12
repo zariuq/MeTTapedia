@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
-import Mettapedia.Logic.Prolog.ReaderOperator
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+public import Mettapedia.Logic.Prolog.ReaderOperator
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
+import all Mettapedia.Logic.Prolog.ReachedQuery
+
+@[expose] public section
 
 /-!
 # Live source queries for PeTTa dispatch
@@ -225,3 +231,5 @@ theorem running_probe_yields_only_after_restoring (query : Query A) (emit : Stri
   simp only [continueFrom, readFirst, ReachedQuery.offer, ReachedQuery.offerWith, offered, decoded, Except.mapError, restored]
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineSourceRegistry
+
+end

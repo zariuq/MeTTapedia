@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposSliceExponentialEquiv
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposSliceExponentialEquiv
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 
 /-!
 # Cartesian closure of elementary-topos slices
@@ -8,6 +10,8 @@ The right adjoint to each actual slice tensor functor is constructed from
 the earned fibrewise hom equivalence. Naturality in every source arrow
 uses the actual pullback projections. No slice closedness is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Attention.Spreading
+module
+
+public import Mettapedia.CognitiveArchitecture.Attention.Spreading
 
 /-!
 # One-hop attention from recall
@@ -8,6 +10,8 @@ recall event. The source of a pulse and the semantic associations remain choices
 of the consumer; these laws do not assert retrieval usefulness or truth.
 The real-number model does not certify floating-point arithmetic.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.CognitiveArchitecture.Attention.RecallPulse

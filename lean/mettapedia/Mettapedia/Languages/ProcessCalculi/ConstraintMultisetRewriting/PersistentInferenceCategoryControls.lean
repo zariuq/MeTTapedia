@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceControls
 
 /-! # Concrete seed multiplicity and physical categorical composition -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

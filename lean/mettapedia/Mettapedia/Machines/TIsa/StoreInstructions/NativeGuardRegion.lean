@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardLoop
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardLoop
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
+
+@[expose] public section
 
 /-!
 # Lowering an all-solutions TEST from a normalized occurrence view
@@ -275,3 +279,5 @@ theorem a_wide_target_returns_false_without_emitting_a_scan :
 end Examples
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardRegion
+
+end

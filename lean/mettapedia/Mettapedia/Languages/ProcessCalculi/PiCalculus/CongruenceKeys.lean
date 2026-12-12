@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BindingAgreement
 
 /-!
 # Locally nameless keys of π processes
@@ -9,6 +11,9 @@ Processes with the same translation are structurally congruent (`congruent_of_pi
 components correspond one to one (`piComponents_piToPattern`, `congruent_parList_parts`), and at a binder both bodies
 renamed to a common fresh name have the same translation, so α-conversion relates them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

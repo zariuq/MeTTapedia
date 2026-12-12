@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryDriver
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryDriver
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryControls
 
 /-! Source driver, sufficient allowance and exact-dispatch controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

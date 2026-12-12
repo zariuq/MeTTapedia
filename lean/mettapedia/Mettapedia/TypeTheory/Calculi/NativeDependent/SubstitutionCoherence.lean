@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
 
 /-!
 # Coherence of generated quantifier substitution
@@ -9,6 +11,9 @@ actual proof section. Substitution under a Pi binder uses its canonical
 formation comparison, and reindexing an abstraction gives the abstraction
 of the body through the actual lifted syntactic substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

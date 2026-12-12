@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
 
 /-!
 # Unqualified inference data and exact-request admission
@@ -18,6 +20,9 @@ is false. The reconstruction theorem retains the identical raw proof and
 uses the independently selected calculus semantics for its meaning.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

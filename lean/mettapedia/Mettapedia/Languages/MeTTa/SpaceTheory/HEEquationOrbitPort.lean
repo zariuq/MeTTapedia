@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.EquationOrbitCatalogue
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationOrbitCatalogue
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
 
 /-!
 # The finite equation catalogue at the invocation port
@@ -9,6 +11,9 @@ The entered request keeps its world and full read scope. Compile its local sourc
 licensed batches and feed them to the same condition ports as a single checked lookup. The
 finite cover is up to one renaming and binding presentation, not exact spelling equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

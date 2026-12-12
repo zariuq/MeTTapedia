@@ -1,6 +1,9 @@
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.VisibleLayerGFInstance
-import Mettapedia.OSLF.QuantifiedFormula2
+module
+
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.VisibleLayerGFInstance
+public import Mettapedia.OSLF.QuantifiedFormula2
+import all Mathlib.Data.List.Sort
 
 /-!
 # Store → Logical Form: Assembling QFormula2 from Grammar State
@@ -26,6 +29,9 @@ This module reads both to assemble the quantified logical form.
 4. `wrapQuantifier`: Wraps body in ∀q. restr(q) → body or ∃q. restr(q) ∧ body
 5. `storeToQFormula2`: Full assembly given scope-ordered quantifier list
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.StoreToLogicalForm
 

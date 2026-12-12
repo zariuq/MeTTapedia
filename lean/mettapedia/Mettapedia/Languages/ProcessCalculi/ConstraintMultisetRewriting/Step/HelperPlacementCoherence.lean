@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementIso
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementIso
 
 /-!
 # Declaration-swap coherence of contextual placements
@@ -9,6 +11,8 @@ swap. Both source assignments commute with it, so the complete joint stores
 are transported exactly and physical occurrence identities are preserved.
 These are effect laws; admission of either execution is a separate condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

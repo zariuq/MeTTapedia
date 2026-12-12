@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.Embedding
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.Embedding
 
 /-!
 # Retraction of the source-spine embedding
@@ -10,6 +12,9 @@ syntactic retraction and injectivity result, not reduction reflection or source
 elaboration adequacy.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Agda.Adequacy
@@ -17,12 +22,12 @@ namespace Mettapedia.Languages.Agda.Adequacy
 open Mettapedia.OSLF.Binding
 open Structural (sig scope)
 
-private def decodeNeutralSpine {n : Nat} (head : Specification.Spine n → Specification.Term n) :
+def decodeNeutralSpine {n : Nat} (head : Specification.Spine n → Specification.Term n) :
     Option (Specification.Spine n) → Option (Specification.Term n)
   | some (.cons e es) => some (head (.cons e es))
   | _ => none
 
-private def decodeNeutralHead {n : Nat} (term : Structural.Tm (scope n)) :
+def decodeNeutralHead {n : Nat} (term : Structural.Tm (scope n)) :
     Option (Specification.Spine n → Specification.Term n) :=
   match term with
   | .var index => some (.var (readVar index))
@@ -31,14 +36,14 @@ private def decodeNeutralHead {n : Nat} (term : Structural.Tm (scope n)) :
     | .constructor name => some (.con name)
     | _ => none
 
-private def decodeClosedLevel {Γ : Ctx sig} (level : Structural.Level Γ) : Option Nat :=
+def decodeClosedLevel {Γ : Ctx sig} (level : Structural.Level Γ) : Option Nat :=
   match level with
   | .var _ => none
   | .op op _ => match op with
     | .levelClosed value => some value
     | _ => none
 
-private def decodeFiniteSet {Γ : Ctx sig} : Structural.UnivSort Γ → Option Nat
+def decodeFiniteSet {Γ : Ctx sig} : Structural.UnivSort Γ → Option Nat
   | .var _ => none
   | .op .set (.cons level .nil) => decodeClosedLevel level
   | .op .prop _ | .op (.setOmega _) _ => none

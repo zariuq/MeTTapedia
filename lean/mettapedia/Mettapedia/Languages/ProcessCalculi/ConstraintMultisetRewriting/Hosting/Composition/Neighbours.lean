@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Beside
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Sets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Beside
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Sets
 
 /-!
 # Which neighbours a hosted program survives
@@ -39,7 +41,7 @@ source run reaches, as a bag, are those of a frontier reached by the step beside
 (`besideFrontier_answers`); the frontier holds one state for each live alternative, so its
 multiplicities are the source's.
 
-**Rules.** The step of a union of programs is the union of their steps (`firesIn_union`): the rules of a
+**Rules.** The step of a sum of programs is the union of their steps (`firesIn_add`): the rules of a
 neighbour add firings and remove none, and a firing of the translated program is admitted or refused
 whatever other rules there are. So the neighbour's rules matter only through what their own firings do
 to the state:
@@ -73,6 +75,8 @@ rules, and the conditions asked along the runs, are in `Composition.AlongRuns`.
 The frontier of a configuration for any invariant between alternatives and states is `FrontierOf`, and
 `frontierOf_step` moves it by one source step given the simulation of one move.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -505,19 +509,18 @@ def FiresIn (Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (s s' : 
   ∃ f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S) Prog s.frame,
     f.Admits (Interface.Frames.contextual S) s ∧ f.result (Interface.Frames.contextual S) s = s'
 
-/-- **The step of a union of programs is the union of their steps**: rules added to a program add
+/-- **The step of a sum of programs is the union of their steps**: rules added to a program add
 firings and remove none. -/
-theorem firesIn_union (Prog₁ Prog₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (s s' : HostState S) :
-    FiresIn (Prog₁ ∪ Prog₂) s s' ↔ FiresIn Prog₁ s s' ∨ FiresIn Prog₂ s s' := by
+theorem firesIn_add (Prog₁ Prog₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) (s s' : HostState S) :
+    FiresIn (Prog₁ + Prog₂) s s' ↔ FiresIn Prog₁ s s' ∨ FiresIn Prog₂ s s' := by
   constructor
-  · rintro ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, result⟩
-    rcases member with left | right
-    · exact .inl ⟨⟨rule, left, ext, opening, selection, seen⟩, admitted, result⟩
-    · exact .inr ⟨⟨rule, right, ext, opening, selection, seen⟩, admitted, result⟩
-  · rintro (⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, result⟩ |
-      ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, result⟩)
-    · exact ⟨⟨rule, .inl member, ext, opening, selection, seen⟩, admitted, result⟩
-    · exact ⟨⟨rule, .inr member, ext, opening, selection, seen⟩, admitted, result⟩
+  · rintro ⟨⟨rule, ⟨i | i, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩
+    · exact .inl ⟨⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩
+    · exact .inr ⟨⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩
+  · rintro (⟨⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩ |
+      ⟨⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩)
+    · exact ⟨⟨rule, ⟨Sum.inl i, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩
+    · exact ⟨⟨rule, ⟨Sum.inr i, atSite⟩, ext, opening, selection, seen⟩, admitted, result⟩
 
 variable {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty}
 
@@ -687,7 +690,7 @@ theorem runs_reflected_neighbour
     (disciplined : Disciplined N P R) {others₀ : Finset ℕ} {w₀ : HostState S} {a₀ : ℕ}
     (start : Beside N P 0 (initialBranch q) w₀ a₀ others₀)
     (quiet : NeverReads (IsAlternative N) w₀ others₀) {w : HostState S}
-    (run : Relation.ReflTransGen (FiresIn (translate N P ∪ R)) w₀ w) :
+    (run : Relation.ReflTransGen (FiresIn (translate N P + R)) w₀ w) :
     ∃ (C : Config κ Γ star D.Ty) (b : Branch κ Γ star D.Ty) (a : ℕ) (others : Finset ℕ),
       Runs D P supply (Config.initial spaces q) C ∧ b ∈ C.branches ∧
         Beside N P C.world.scope b w a others ∧ NeverReads (IsAlternative N) w others ∧ ArrowBranch b := by
@@ -697,7 +700,7 @@ theorem runs_reflected_neighbour
         .inl ⟨q, rfl, arrowQ⟩⟩
   | tail _ fires ih =>
       obtain ⟨C, b, a, others, runs, member, beside, quiet', arrow⟩ := ih
-      rcases (firesIn_union _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
+      rcases (firesIn_add _ _ _ _).mp fires with hosted | ⟨f, admitted, rfl⟩
       · have hygienic := reachableHygienic_of_scoped spaces q equations qScoped qDistinct arrowQ C runs b member
         obtain ⟨v', bs, b', a', move, child, beside', kept, arrow'⟩ :=
           reflection_beside N (supply := supply) (fun e inside => (equations e inside).2.2) beside quiet' arrow
@@ -723,7 +726,7 @@ def spawnRule : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S) where
 row it makes never reads as an alternative's row. -/
 theorem spawn_disciplined : Disciplined N P ({spawnRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) := by
   intro n b w a others f beside _ admitted
-  have rule : f.rule = spawnRule N := f.member
+  have rule : f.rule = spawnRule N := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, selection, seen⟩ := f
   simp only at rule
   subst rule
@@ -767,9 +770,10 @@ theorem spawn_fires {w : HostState S} (solvable : (Interface.Frames.contextual S
   obtain ⟨B, g, known⟩ := solvable
   let f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S)
       ({spawnRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) w.frame :=
-    RuleSyntax.Contextual.canonical (F := w.frame) (spawnRule N) (Set.mem_singleton _) ⟨[], [], [freshId w]⟩ []
+    RuleSyntax.Contextual.canonical (F := w.frame) (spawnRule N) (RuleSyntax.Program.singletonOccurrence _)
+      ⟨[], [], [freshId w]⟩ []
   have fresh : f.Fresh (Interface.Frames.contextual S) w :=
-    RuleSyntax.Contextual.canonical_fresh w (spawnRule N) (Set.mem_singleton _) _ _
+    RuleSyntax.Contextual.canonical_fresh w (spawnRule N) (RuleSyntax.Program.singletonOccurrence _) _ _
   have told : (Interface.Frames.contextual S).Models (a := (spawnRule N).locals) (b := B) (fun x => x.elim)
       (spawnRule N).body.tell := by
     intro e member
@@ -794,7 +798,7 @@ end NeighbourRuns
 #print axioms represents_rename
 #print axioms startWith_beside
 #print axioms outsideRow_never
-#print axioms firesIn_union
+#print axioms firesIn_add
 #print axioms apart_of_no_selection
 #print axioms beside_after_other
 #print axioms neverReads_fire

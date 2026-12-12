@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.SourceNormalizationInvariant
-import Mathlib.Tactic.SplitIfs
+module
+
+public import Mettapedia.Languages.Megalodon.SourceNormalizationInvariant
+public import Mathlib.Tactic.SplitIfs
 
 /-!
 # The publication eta side condition and binder removal
@@ -10,6 +12,8 @@ operation. They agree when removal is licensed. The publication term-variable
 test deliberately stops at type regions; protected scope makes that boundary
 sound, including in expanded definitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

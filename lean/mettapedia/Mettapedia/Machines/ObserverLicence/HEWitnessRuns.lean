@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ObserverLicence.HEWitness
+module
+
+public import Mettapedia.Machines.ObserverLicence.HEWitness
 
 /-!
 # Realizing success-priority batches by bounded executions
@@ -8,6 +10,8 @@ expansion potential. When that depth settles the demand, a ready execution
 exists. The iteration engine uses the established portfolio coordinator;
 cut-off rounds discard their private successes and errors together.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

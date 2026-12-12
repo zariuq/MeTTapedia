@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitReactions
-import Mettapedia.OSLF.Framework.PartialStructuralObservers
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitReactions
+public import Mettapedia.OSLF.Framework.PartialStructuralObservers
 
 /-!
 # Full reactive bisimulation determines admitted structural observations
@@ -11,6 +13,8 @@ not the separately defined sampled probe relation. Fully opened source trees
 are reconstructed exactly. No converse is asserted for arbitrary partial
 views in the presence of proper reactions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

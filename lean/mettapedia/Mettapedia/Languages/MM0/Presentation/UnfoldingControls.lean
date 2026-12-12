@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
 
 /-! # Complete unfolding requests distinguish stores, arguments and fresh images -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,22 +17,22 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => unfoldingProgram
 local notation "H" => computationalHost
 
-private def table : SignatureTable := [
+def table : SignatureTable := [
   (0, ⟨[], 0, ∅⟩),
   (1, ⟨[.regular 0 ∅], 0, ∅⟩),
   (2, ⟨[.regular 0 ∅], 0, ∅⟩),
   (3, ⟨[.regular 0 ∅], 0, ∅⟩),
   (4, ⟨[.bound 0], 0, ∅⟩)]
 
-private def definitions : DefinitionTable := [
+def definitions : DefinitionTable := [
   (1, ⟨[], .var 0⟩),
   (2, ⟨[0], .var 0⟩),
   (3, ⟨[0, 0], .var 0⟩),
   (4, ⟨[], .var 0⟩)]
 
-private def target : Context := [.bound 0, .bound 0, .bound 1, .regular 0 {0}, .regular 0 ∅]
+def target : Context := [.bound 0, .bound 0, .bound 1, .regular 0 {0}, .regular 0 ∅]
 
-private def request (bodies : DefinitionTable) (symbol : Nat) (arguments : List Preterm) (images : List Nat) : List Term :=
+def request (bodies : DefinitionTable) (symbol : Nat) (arguments : List Preterm) (images : List Nat) : List Term :=
   [encodeTable table, encodeDefinitions bodies, encodeContext target,
     natural symbol, encodeExpressions arguments, encodeNaturals images]
 

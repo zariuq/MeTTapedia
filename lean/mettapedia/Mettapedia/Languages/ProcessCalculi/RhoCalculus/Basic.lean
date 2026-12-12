@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
-import Mathlib
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+public import Mathlib
 
 /-!
 # Rho calculus executable model
@@ -17,6 +19,8 @@ The larger `RhoCalculus` files remain the canonical OSLF/MeTTaIL Pattern
 formalization.  This module is a compact bridge-oriented operational model for
 runtime correspondence work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Basic
 

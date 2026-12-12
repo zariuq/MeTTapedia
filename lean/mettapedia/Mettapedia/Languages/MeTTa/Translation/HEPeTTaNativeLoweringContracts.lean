@@ -1,11 +1,19 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.EquationScope
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+import all Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.EquationScope
+public meta import Mettapedia.Languages.MeTTa.HE.EquationScope
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -289,9 +297,8 @@ namespace Mettapedia.Languages.MeTTa.Translation.ConstructorMatch
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.ProcessCalculi
-open private lookup_ground hasAssignedVar_false_of_ground mergeGround?
-  mergeBindings_ground_eq_mergeGround matchAtoms_mono_add matchAtoms_ground_canon
-  from Mettapedia.Languages.MeTTa.HE.BindingComposition
+open private mergeBindings_ground_eq_mergeGround matchAtoms_mono_add from Mettapedia.Languages.MeTTa.HE.BindingComposition
+open Mettapedia.Languages.MeTTa.HE (lookup_ground hasAssignedVar_false_of_ground mergeGround? matchAtoms_ground_canon)
 
 open PeTTa.EagerDFS.Destination
 
@@ -374,17 +381,15 @@ theorem petta_accepted_iff_he_candidate (incoming : HE.Bindings) (query pattern 
             ← HE.Spec.Bindings.ScopeObservation.ModelTransport.encodeModelAtom_applyTypeValuation,equation]
         obtain ⟨matched,matching,model⟩ :=
           HE.Spec.Match.Completeness.exists_specMatch_of_solution encoded
-        let output : HE.Bindings :=
-          ⟨matched.assignments ++ incoming.assignments,matched.equalities ++ incoming.equalities⟩
-        refine ⟨output,matched,matching,?_⟩
-        exact HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.append_of_common_model
+        obtain ⟨output,merged⟩ := (HE.Spec.Eval.Steps.HEMergeRel.exists_iff_common_model matched incoming).mpr
           ⟨valuation,(HE.Spec.Bindings.ScopeObservation.ModelTransport.specTypeBindingSatisfied_iff_heBindingSatisfied_translated
             valuation matched).mpr model,
             (solves_binding_equations environment incoming).mp old⟩
+        exact ⟨output,matched,matching,merged⟩
   · rintro ⟨output,candidate⟩
     have model : ∃ valuation, HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation output := by
       obtain ⟨_matched,_matching,merged⟩ := candidate
-      exact merged.2
+      exact merged.model
     obtain ⟨valuation,satisfied⟩ := model
     let environment : Environment := fun name => encode (valuation name)
     have actual : HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied
@@ -657,7 +662,7 @@ theorem petta_joint_accepted_iff_he_candidate
   constructor
   · rintro ⟨_,accepted⟩; obtain ⟨output,candidate,_⟩ := petta_joint_refinement related accepted; exact ⟨output,candidate⟩
   · rintro ⟨output,⟨matched,matching,merged⟩⟩
-    obtain ⟨valuation,model⟩ := merged.2
+    obtain ⟨valuation,model⟩ := merged.model
     have reached := (HE.Spec.Eval.Steps.UnifyCandidateRel.solutions ⟨matched,matching,merged⟩ valuation).mp model
     obtain ⟨environment,old,packet⟩ : (left :: right :: pending).map
         (HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation) ∈
@@ -1633,32 +1638,32 @@ theorem petta_choices_he_occurrences
 
 namespace FrontierControls
 
-private def incoming : HE.Bindings :=
+def incoming : HE.Bindings :=
   ⟨[("root",.symbol "A")],[("root","alias")]⟩
 
-private def localRule : PeTTa.SpaceSemantics.Equation :=
+def localRule : PeTTa.SpaceSemantics.Equation :=
   ⟨"f",[.var "local"],.expression [.symbol "Pair",.var "local",.var "local"]⟩
 
-private def literalRule : PeTTa.SpaceSemantics.Equation := ⟨"f",[.symbol "B"],.symbol "refused"⟩
-private def otherRule : PeTTa.SpaceSemantics.Equation := ⟨"g",[.var "local"],.symbol "other"⟩
+def literalRule : PeTTa.SpaceSemantics.Equation := ⟨"f",[.symbol "B"],.symbol "refused"⟩
+def otherRule : PeTTa.SpaceSemantics.Equation := ⟨"g",[.var "local"],.symbol "other"⟩
 
-private def program : PeTTa.SpaceSemantics.Program :=
+def program : PeTTa.SpaceSemantics.Program :=
   { equations := [localRule,localRule,literalRule,otherRule], declarations := [] }
 
-private def older : List Goal :=
+def older : List Goal :=
   [.evaluate (.expression [.symbol "Saved",.var "alias",.var "saved"]) (.var "out")]
 
-private def caller : Control :=
+def caller : Control :=
   { bindings := HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations incoming
     goals := older
     destination := .var "out" }
 
-private def live : List Atom := [.expression [.symbol "Saved",.var "saved"]]
-private def query : Atom := .expression [.symbol "f",.var "alias"]
-private def guarded : Control :=
+def live : List Atom := [.expression [.symbol "Saved",.var "saved"]]
+def query : Atom := .expression [.symbol "f",.var "alias"]
+def guarded : Control :=
   protectControl caller (HE.EquationScope.visibleNames live query incoming).toFinset
 
-private def selected : List (Nat × Control) :=
+def selected : List (Nat × Control) :=
   ClauseChoice.choices program guarded "f" [.var "alias"] (.var "answer") older
 
 /-- Two stored copies survive independently despite a bound caller alias and
@@ -1755,7 +1760,7 @@ theorem duplicate_pending_observations (pending : List Atom) :
   obtain ⟨works,completed,count,related⟩ := duplicate_complete_source
   exact ⟨works,completed,ClauseAgreement.pending_occurrences related _,by simpa using count⟩
 
-private def refusalProgram : PeTTa.SpaceSemantics.Program :=
+def refusalProgram : PeTTa.SpaceSemantics.Program :=
   { equations := [literalRule,otherRule], declarations := [] }
 
 theorem literal_and_other_head_refused :
@@ -1802,9 +1807,9 @@ theorem nonfresh_destination_changes_observations :
   simp only [List.map_cons,List.map_nil,List.cons.injEq,and_true] at packet
   exact (by decide : (Atom.symbol "A") ≠ .symbol "B") (packet.1.symm.trans packet.2)
 
-private def incoming : HE.Bindings := ⟨[],[("x","alias")]⟩
-private def before : Equations := HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations incoming
-private def afterHead : Equations := before ++ [(.var "x",.symbol "A")]
+def incoming : HE.Bindings := ⟨[],[("x","alias")]⟩
+def before : Equations := HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations incoming
+def afterHead : Equations := before ++ [(.var "x",.symbol "A")]
 private def constant (value : Atom) : Environment := fun _ => encode value
 
 private theorem initial_agreement (environment : Environment) :
@@ -2400,7 +2405,7 @@ theorem fresh_candidate_iff_raw_solution
   · rintro ⟨output,candidate⟩
     have theory := candidate.solutions
     obtain ⟨_matched,_matching,merged⟩ := candidate
-    obtain ⟨valuation,satisfied⟩ := merged.2
+    obtain ⟨valuation,satisfied⟩ := merged.model
     have equation := ((theory valuation).mp satisfied).1
     obtain ⟨rename,_injective,renamed,_body,_fresh⟩ := variant
     refine ⟨valuation ∘ rename,?_⟩
@@ -2807,9 +2812,9 @@ theorem query_occurrence_he_pending_exact
       ∀ pending : List Atom,
         pending.map (fun operand => result.applyFull operand (sizeOf operand + 2)) =
           pending.map (MORK.applySubst after) := by
-  obtain ⟨valuation, satisfied⟩ := occurrence.result.1.2
+  obtain ⟨valuation, satisfied⟩ := occurrence.result.1.model
   have common := (HE.Spec.Bindings.ScopeObservation.bindingSatisfied_append_iff
-    valuation matched incoming).mp ((occurrence.result.1.1.solutions valuation).mp satisfied)
+    valuation matched incoming).mp ((occurrence.result.1.logical.1.solutions valuation).mp satisfied)
   exact spec_match_he_pending_exact ordinary ground occurrence.selected.2
     ⟨_, HE.Spec.Bindings.ScopeObservation.ModelTransport.heBindingSatisfied_of_specTypeBindingSatisfied common.1⟩
 
@@ -2905,7 +2910,7 @@ theorem raw_match_does_not_override_caller :
   rintro ⟨_, candidate⟩
   have theory := candidate.solutions
   obtain ⟨_, _, merged⟩ := candidate
-  obtain ⟨valuation, satisfied⟩ := merged.2
+  obtain ⟨valuation, satisfied⟩ := merged.model
   obtain ⟨equation, caller⟩ := (theory valuation).mp satisfied
   have assigned := caller.1 "x" (.symbol "B") (by simp)
   simp only [HE.Spec.Type.RuntimeRefinement.applyTypeValuation] at equation assigned
@@ -2993,9 +2998,9 @@ theorem uncovered_template_can_vary :
   · simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
   · simp [HE.Spec.Type.RuntimeRefinement.applyTypeValuation]
 
-private def pattern : Atom := .expression [.symbol "Pair", .var "x", .var "x"]
-private def value : Atom := .expression [.symbol "Pair", .symbol "A", .symbol "A"]
-private def selected : MORK.Subst := [("x", .symbol "A")]
+def pattern : Atom := .expression [.symbol "Pair", .var "x", .var "x"]
+def value : Atom := .expression [.symbol "Pair", .symbol "A", .symbol "A"]
+def selected : MORK.Subst := [("x", .symbol "A")]
 
 theorem nonlinear_source_selection :
     PeTTa.SpaceSemantics.matchValue [] pattern value = some selected := by

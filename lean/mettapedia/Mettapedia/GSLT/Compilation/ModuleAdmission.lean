@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
-import Mettapedia.GSLT.Compilation.ModuleReachability
-import Mettapedia.GSLT.LanguageDef.IndexedOperationFallback
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedDataFormationSource
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.LanguageDef.IndexedOperationFallback
 
 /-! # Reading ordinary and indexed module entries
 
@@ -15,6 +17,9 @@ interface policy governs supplying a missing interface for a registered
 rewrite inventory. A rule-free Nat/Vec presentation instead exposes its
 constructor-formation program.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ModuleAdmission
 
@@ -31,7 +36,7 @@ inductive Error where
   | source (reason : ModuleSource.Error)
   | indexedInterface
 
-private def indexed (policy : InterfacePolicy) (m : Module) : Except Error Prepared :=
+def indexed (policy : InterfacePolicy) (m : Module) : Except Error Prepared :=
   match installWith policy m with
   | some result => .ok (.indexed result)
   | none =>

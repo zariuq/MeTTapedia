@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedWords
-import Mettapedia.Languages.HOLLight.RunSourceReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedWords
+public import Mettapedia.Languages.HOLLight.RunSourceReadback
 
 /-!
 # Interpreted recursion equations for complete prepared-event words
@@ -9,6 +11,9 @@ carrier. Four checked recursion equations identify their meanings with the
 native result fold and prefix checks. The list equivalence comes from the
 source datatype's separation, injectivity and full induction laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

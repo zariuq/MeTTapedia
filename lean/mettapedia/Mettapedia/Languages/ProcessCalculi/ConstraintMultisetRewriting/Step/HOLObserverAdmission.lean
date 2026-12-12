@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunAdmissionJoin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunAdmissionJoin
 
 /-! # Admission, paths and dependent records in the same loaded model
 
@@ -8,6 +10,9 @@ It is used by the loaded path operation in the continuation model for records.
 Thus the record interpretation and the event interpretation share one source
 history, carrier assignment, admission profile and complete event word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

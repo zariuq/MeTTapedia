@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
 
 /-!
 # Authored definition-index construction and lookup
@@ -10,6 +12,9 @@ the first complete body/span payload for each name. Existing index payloads
 remain opaque. These are source/contextual laws, not generated-runtime or
 whole-admission correspondence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDefinitionIndexSourceExecution
 

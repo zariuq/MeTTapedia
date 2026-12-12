@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedVectorPredicate
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPredicate
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
 
 /-!
 # Two retained natural-recursion programs for native vector tabulation
@@ -12,6 +14,9 @@ Their distinct selection and recursion instances remain explicit. The
 equations establish program computation, without a vector guard, an inverse
 representation theorem, a cost comparison, or whole-function extensionality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

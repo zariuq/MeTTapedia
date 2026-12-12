@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Run
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Run
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Run
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
 
 /-!
 # Controls: the complete step search on recursive authored languages
@@ -10,6 +14,9 @@ sites only, so that every inner step comes from a recursive premise. Expected ta
 existing exhaustive structural-descent readouts.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.Complete.Controls
@@ -18,7 +25,7 @@ open _root_.Mettapedia.OSLF.MeTTaIL.Syntax GeneralExecutionAdmission
 open StructuralDescent
 open Mettapedia.Machines
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 /-- A plan for an authored language: no free variables, no provider, root sites only. -/
 def rootPlan (language : LanguageDef) : Plan :=

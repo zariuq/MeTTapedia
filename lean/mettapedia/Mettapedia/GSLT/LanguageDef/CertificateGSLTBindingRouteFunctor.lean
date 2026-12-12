@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthority
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthority
 
 /-!
 # Free binding-presentation routes and their generated SemanticService authorities
@@ -17,6 +19,9 @@ that generator action uniquely to a functor.  Consequently arbitrary authored
 routes preserve checker results, proof scope, and independently supplied
 meaning by composition, while the route itself remains proof-relevant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

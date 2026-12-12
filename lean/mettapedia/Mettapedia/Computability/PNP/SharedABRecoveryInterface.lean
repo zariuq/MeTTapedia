@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceSparseThreshold
 
 /-!
 # P vs NP grassroots: recovery interfaces for the shared raw exact `(a, b)` route

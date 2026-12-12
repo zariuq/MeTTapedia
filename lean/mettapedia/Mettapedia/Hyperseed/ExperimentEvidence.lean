@@ -1,4 +1,7 @@
-import Mettapedia.Hyperseed.PBitQuantale
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Hyperseed.PBitQuantale
 
 /-!
 # Structural experiments with a Hyperseed evidence overlay
@@ -13,6 +16,8 @@ Evidence values use the bounded Hyperseed p-bit carrier.  The manuscript's
 worked scoring recipe is explicitly illustrative and replaceable, so this
 module does not turn that recipe into semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,7 +51,8 @@ inductive EvidenceSource
     (Measurement : Type uMeasurement) (Assumption : Type uAssumption) where
   | measurement : Measurement → EvidenceSource Measurement Assumption
   | assumption : Assumption → EvidenceSource Measurement Assumption
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Hyperseed.ExperimentEvidence.EvidenceSource
 
 /-- One explicit `EvidenceState → Claim` annotation with its p-bit and
 `supportedBy` provenance. -/

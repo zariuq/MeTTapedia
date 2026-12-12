@@ -27,15 +27,18 @@ K-S sits at: (commutative, distributive, precise, totalOrder, derived, probabili
 - Rédei, "Quantum Logic in Algebraic Approach" (1998)
 - Walley, "Statistical Reasoning with Imprecise Probabilities" (1991)
 -/
+module
 
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
-import KnuthSkilling.Core.Basic
-import KnuthSkilling.Additive.Proofs.GridInduction.Main
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
+public import KnuthSkilling.Core.Basic
+public import KnuthSkilling.Additive.Proofs.GridInduction.Main
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.NeighborTheories
 

@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.MindWorldApproximation
+module
+
+public import Mettapedia.Cybernetics.MindWorldApproximation
 
 /-!
 # Laws of approximate bisimulation
@@ -49,6 +51,9 @@ The laws about the predicates of `MindWorldApproximation` are declared in its
 namespace, so that dot notation reaches them; the new definitions live in
 `Mettapedia.Cybernetics.ApproximateAdequacy`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestMeaning
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestMeaning
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+
+@[expose] public section
 
 /-!
 # Generated vector elimination and length-checked list values
@@ -254,3 +258,5 @@ theorem quoteList_injective {A : Type} {payload : A → Tower.Tm 0}
 #print axioms quoteList_injective
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.VectorMeaning
+
+end

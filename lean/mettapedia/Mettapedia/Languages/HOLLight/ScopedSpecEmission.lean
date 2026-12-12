@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ScopedBetaEmission
+module
+
+public import Mettapedia.Languages.HOLLight.ScopedBetaEmission
 
 /-!
 # Original eighteen-node SPEC fields for changing authored bodies
@@ -13,6 +15,9 @@ The complete descriptor is charged by its template length. This is fixed-C
 specialization; it does not interpret a calculus specification supplied at run
 time. Argument rendering and row-stage admission remain separate joins.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.ScopedSpecEmission

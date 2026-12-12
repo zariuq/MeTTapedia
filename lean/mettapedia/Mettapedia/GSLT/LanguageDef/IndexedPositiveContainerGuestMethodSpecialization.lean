@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestResultArguments
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestResultArguments
 
 /-!
 # Specializing registered constructor methods at their original fields
@@ -9,6 +11,9 @@ at the fully applied constructor. This connects result-argument adapters to
 the existing declaration-type generator without assuming that a generated
 adapter already has its required type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
-import Mettapedia.GSLT.Logic.BagHennessyMilner
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceToolkit
+public import Mettapedia.GSLT.Logic.BagHennessyMilner
 
 /-!
 # π's least partners, aware of scope
@@ -24,6 +26,8 @@ generic results for parallel calculi apply. There:
   (`semiSaturated_iff_saturated`). A private molecule with no internal step is saturated bisimilar to the inert process
   (`private_inert`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

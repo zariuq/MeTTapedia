@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.MultiHoleContext
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MultiHoleContext
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # The action of a symbol map on contexts
@@ -10,6 +12,8 @@ The action commutes with filling, with plugging and with renaming of holes,
 so it is a strict map of the syntax of contexts; on patterns and on one-hole
 contexts it is the existing action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

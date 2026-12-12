@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerTransitions
 
 /-!
 # The solver of Miller patterns: exact rules, sound refutations, termination
@@ -23,6 +25,8 @@ and a stopped run keeps an exact residual.
 occur and then the size. Inversion removes an unknown; pruning and intersection keep the number of unknowns and
 shrink every application of the restricted one; deletion and decomposition shrink the store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

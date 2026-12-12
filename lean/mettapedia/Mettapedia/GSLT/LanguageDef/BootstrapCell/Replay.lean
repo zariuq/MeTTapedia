@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Goal-directed replay of raw certificates
@@ -27,6 +29,8 @@ instance whose goals are patterns and whose local map is rule instantiation
 in a validated calculus (`calculusReplaySignature`): `checkRaw_eq_replay` identifies the
 two checkers and `derivationEquiv` identifies the two derivation families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

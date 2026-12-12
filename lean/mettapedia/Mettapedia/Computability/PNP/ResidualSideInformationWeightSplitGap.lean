@@ -1,14 +1,16 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessEquivalences
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessEquivalences
+public import Mathlib.Tactic.FinCases
 
 /-!
 # P vs NP crux: no visible-pair balancing still need not imply residual success
@@ -24,6 +26,8 @@ balancing involution.  Nevertheless every classifier on `(base, side)` stays at
 chance because each visible fiber is balanced only in aggregate: one heavy point
 on one label is split across two light points on the opposite label.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

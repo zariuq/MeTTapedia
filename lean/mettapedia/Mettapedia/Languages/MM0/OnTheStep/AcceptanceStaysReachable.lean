@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.OnTheStep.TermDeclarations
+module
+
+public import Mettapedia.Languages.MM0.OnTheStep.TermDeclarations
 
 /-!
 # No run strands an accepted file
@@ -17,6 +19,9 @@ accepts: **from every state the step reaches from such a file, a state holding `
   from the bag correspond, one firing for one rewrite (`AbsenceRewriting.readsBag_backward_absent`,
   `readsBag_forward_absent`), so the statement holds on the step itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

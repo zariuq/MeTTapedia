@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Finite Osterwalder-Schrader reconstruction step
@@ -12,6 +14,8 @@ there.
 
 No continuum Yang-Mills measure or mass gap is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.Languages.CHR.Admission
-import Mettapedia.Languages.CHR.Operational
-import Mathlib.Data.Nat.Digits.Defs
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.Languages.CHR.Admission
+public import Mettapedia.Languages.CHR.Operational
+public import Mathlib.Data.Nat.Digits.Defs
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! General CHR head compilation to ordinary GSLT bag rules. Each authored
 head occurrence has one request constructor; the refined controller chooses
@@ -11,6 +13,9 @@ that constructor in rule/head order. Matching returns an ordered environment,
 selected occurrences and the untouched bag remainder. It performs neither a
 guard nor a commit. Literal pools bind constants before the store is matched.
 No grounding enumeration or source-syntax tree is used in execution. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

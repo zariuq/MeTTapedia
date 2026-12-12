@@ -1,14 +1,23 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
-import Mettapedia.Languages.Erlang.Mailbox
-import Mathlib.Data.Nat.Digits.Defs
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public import Mettapedia.Languages.Erlang.Mailbox
+public meta import Mettapedia.Languages.Erlang.Mailbox
+public import Mathlib.Data.Nat.Digits.Defs
 
 /-! Authored Core Erlang mailbox operations, independent of source grammar.
 These operations are a component of the eventual actor configuration, not an
 implementation of complete Core Erlang. In particular, local waiting does
 not decide global blockedness; the channel/delivery scheduler is separate.
 The ground payload vocabulary is extended by the sequential IR as it lands. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedRuleData
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundRuleAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedRuleData
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundRuleAdmission
 
 /-! # Check the regular route and captured text at the selected occurrence
 Indices pick an entry of the proposed take/read list, not just any atom
 with an equal label. A missing symbol codec, wrong spelling, bad span or
 wrong number of captures refuses this proposal. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleRouteAdmission
 open RuleDomains RulePositions RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

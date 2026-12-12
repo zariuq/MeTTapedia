@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionNodeRelease
-import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionNodeRelease
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeObservation
 
 /-!
 The execution-free interface removes an owned node before destroying the
@@ -9,6 +11,8 @@ Nonnull missing scope storage, invalid payload pointers and repeated system
 frees have no defined transition. Both relations retain the complete context
 and allocator post-state; they do not grant any logical authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

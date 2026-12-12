@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
 
 /-!
 # Native decomposition with one publication
@@ -8,6 +10,9 @@ From the two selected term records, the block loads their spans,
 reserves the entire extension, pairs their children and publishes
 the new agenda once. Capacity refusal happens before any store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -306,7 +311,7 @@ theorem fetched_expansion (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
 
 namespace Examples
 
-private def graph : PackedTerms.Arena :=
+def graph : PackedTerms.Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 42⟩, 0, 0⟩, ⟨⟨2, 3⟩, 0, 3⟩, ⟨⟨2, 3⟩, 3, 3⟩],
     #[0, 0, 1, 1, 1, 0]⟩
 

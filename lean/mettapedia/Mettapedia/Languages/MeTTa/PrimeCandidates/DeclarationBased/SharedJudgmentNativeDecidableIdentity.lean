@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRegion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRegion
+import all Init.Prelude
 
 /-!
 # Native decidable identity and weakly constant selectors
@@ -8,6 +11,9 @@ function from witnesses to the small-type empty encoding. Boolean elimination
 constructs a selector and a proof that its outputs are equal. Nothing in this
 construction inspects a host-language decision procedure or adds UIP as an axiom.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

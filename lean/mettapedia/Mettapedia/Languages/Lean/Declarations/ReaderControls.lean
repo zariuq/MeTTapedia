@@ -1,6 +1,15 @@
-import Mettapedia.Languages.Lean.Declarations.Profile
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
-import Mettapedia.TypeTheory.IndexedPositiveContainer
+module
+
+public import Mettapedia.Languages.Lean.Declarations.Profile
+public import Mettapedia.Languages.Lean.Declarations.Reader
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
+public meta import Mettapedia.Languages.Lean.Declarations.Profile
+public meta import Mettapedia.Languages.Lean.Declarations.Reader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+public meta import Mettapedia.TypeTheory.IndexedPositiveContainer
+
+@[expose] public section
 
 /-!
 # Controls for reading Lean declarations
@@ -58,7 +67,7 @@ end
 /-! ## Readings -/
 
 /-- A reading as one line: the family, its elimination and kept fields. -/
-def describe (name : Lean.Name) : Lean.Meta.MetaM String := do
+meta def describe (name : Lean.Name) : Lean.Meta.MetaM String := do
   match ← read name with
   | .ok reading =>
       return s!"{reading.family.print} | {repr reading.elimination} | kept {reading.keptFields}"
@@ -153,80 +162,82 @@ def refusalOf {α : Type} : Except Profile.Refusal α → Option Profile.Refusal
   | .ok _ => none
 
 /-- How many constructors an admission keeps, if it succeeds. -/
-def admittedCount (family : SFamily) : Option Nat :=
+meta def admittedCount (family : SFamily) : Option Nat :=
   ((admit Model.syntactic family).toOption).map (·.constructors.length)
 
-theorem nat_admitted : admittedCount (lean_family% Nat) = some 2 := rfl
-theorem list_admitted : admittedCount (lean_family% List) = some 2 := rfl
-theorem option_admitted : admittedCount (lean_family% Option) = some 2 := rfl
-theorem sum_admitted : admittedCount (lean_family% Sum) = some 2 := rfl
-theorem vec_admitted : admittedCount (lean_family% Vec) = some 2 := rfl
-theorem eq_admitted : admittedCount (lean_family% Eq) = some 1 := rfl
-theorem or_admitted : admittedCount (lean_family% Or) = some 2 := rfl
+theorem nat_admitted : admittedCount (lean_family% Nat) = some 2 := by rfl
+theorem list_admitted : admittedCount (lean_family% List) = some 2 := by rfl
+theorem option_admitted : admittedCount (lean_family% Option) = some 2 := by rfl
+theorem sum_admitted : admittedCount (lean_family% Sum) = some 2 := by rfl
+theorem vec_admitted : admittedCount (lean_family% Vec) = some 2 := by rfl
+theorem eq_admitted : admittedCount (lean_family% Eq) = some 1 := by rfl
+theorem or_admitted : admittedCount (lean_family% Or) = some 2 := by rfl
 
 /-- A recursive field under an arrow is refused, as for every source. -/
 theorem rose_refused :
     refusalOf (admit Model.syntactic (lean_family% Rose)) =
-      some (.functionField "Mettapedia.Languages.Lean.Declarations.Controls.Rose.node" "") := rfl
+      some (.functionField "Mettapedia.Languages.Lean.Declarations.Controls.Rose.node" "") := by rfl
 
-theorem nat_le_admitted : admittedCount (lean_family% Nat.le) = some 2 := rfl
+theorem nat_le_admitted : admittedCount (lean_family% Nat.le) = some 2 := by rfl
 
 /-! ## Guards -/
 
 /-- Admission of a whole reading, with its proof fields. -/
-def admitReading (reading : Reading) :=
+meta def admitReading (reading : Reading) :=
   admit Model.syntactic reading.family reading.proofFields reading.keptFields
 
-def guardsOf (reading : Reading) :=
+meta def guardsOf (reading : Reading) :=
   guards Model.syntactic reading.family reading.proofFields
 
 /-- `Fin.mk` keeps one data field; its proof field is the guard
 `Nat.le (Nat.succ val) n`, Lean's `val < n` unfolded to its inductive head. -/
 theorem fin_admitted :
-    ((admitReading (lean_reading% Fin)).toOption).map (·.constructors.length) = some 1 := rfl
+    ((admitReading (lean_reading% Fin)).toOption).map (·.constructors.length) = some 1 := by rfl
 
 theorem fin_guard :
     guardsOf (lean_reading% Fin) =
       .ok [[⟨"isLt", 1, 1, .app (.app (.name "Nat.le") (.app (.name "Nat.succ") (.var ⟨0, by decide⟩)))
-        (.name "n")⟩]] := rfl
+        (.name "n")⟩]] := by rfl
 
 /-- `Exists.intro` keeps its witness; its proof is the guard `p w`. -/
 theorem exists_admitted :
-    ((admitReading (lean_reading% Exists)).toOption).map (·.constructors.length) = some 1 := rfl
+    ((admitReading (lean_reading% Exists)).toOption).map (·.constructors.length) = some 1 := by rfl
 
 theorem exists_guard :
     guardsOf (lean_reading% Exists) =
-      .ok [[⟨"h", 1, 1, .app (.name "p") (.var ⟨0, by decide⟩)⟩]] := rfl
+      .ok [[⟨"h", 1, 1, .app (.name "p") (.var ⟨0, by decide⟩)⟩]] := by rfl
 
 /-! ## Run-time use, read from the inventory -/
 
 /-- The code-equation exporter keeps `Fin.mk`'s value and drops its guard. -/
-theorem fin_kept : inventoryKept (lean_reading% Fin) = some [("Fin.mk", [true, false])] := rfl
+theorem fin_kept : inventoryKept (lean_reading% Fin) = some [("Fin.mk", [true, false])] := by rfl
 
 /-- In `Or`, an inductive proposition, the proof field is a data field of
 sort `a` whose values are erased. -/
 theorem or_kept :
-    inventoryKept (lean_reading% Or) = some [("Or.inl", [false]), ("Or.inr", [false])] := rfl
+    inventoryKept (lean_reading% Or) = some [("Or.inl", [false]), ("Or.inr", [false])] := by rfl
 
 /-- In `Nat.le`, the recursive proof is erased, the natural kept. -/
 theorem nat_le_kept :
     inventoryKept (lean_reading% Nat.le) =
-      some [("Nat.le.refl", []), ("Nat.le.step", [true, false])] := rfl
+      some [("Nat.le.refl", []), ("Nat.le.step", [true, false])] := by rfl
 
 theorem vec_kept :
     inventoryKept (lean_reading% Vec) =
       some [("Mettapedia.Languages.Lean.Declarations.Controls.Vec.nil", []),
-            ("Mettapedia.Languages.Lean.Declarations.Controls.Vec.cons", [true, true, true])] := rfl
+            ("Mettapedia.Languages.Lean.Declarations.Controls.Vec.cons", [true, true, true])] := by rfl
 
 /-- Negative: the second component of a dependent pair is data whose sort
 depends on the first, not a proof; it is refused. -/
 theorem sigma_refused :
-    refusalOf (admitReading (lean_reading% Sigma)) = some (.dependentDataSort "Sigma.mk" "snd") := rfl
+    refusalOf (admitReading (lean_reading% Sigma)) = some (.dependentDataSort "Sigma.mk" "snd") := by rfl
 
 /-- Negative: without the Reader's proof information, the proof field of
 `Fin.mk` is a dependent data sort, and is refused. -/
 theorem fin_without_proof_fields_refused :
     refusalOf (admit Model.syntactic (lean_family% Fin)) =
-      some (.dependentDataSort "Fin.mk" "isLt") := rfl
+      some (.dependentDataSort "Fin.mk" "isLt") := by rfl
 
 end Mettapedia.Languages.Lean.Declarations.Controls
+
+end

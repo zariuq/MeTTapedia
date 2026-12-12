@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightChance
-import Mathlib.Combinatorics.SetFamily.FourFunctions
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightChance
+public import Mathlib.Combinatorics.SetFamily.FourFunctions
 
 /-!
 # Harris's inequality for every grade that shrinks
@@ -14,6 +16,8 @@ proved for **every** pair of down-closed grades, by the Fortuin–Kasteleyn–Gi
 * `harris_down_closed`: two grades that survive the removal of facts are positively correlated
   in every independent random surrounding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

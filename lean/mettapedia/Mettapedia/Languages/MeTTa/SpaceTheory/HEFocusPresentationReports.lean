@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
 
 /-! The observation of a focused state does not expose the physical
 presentation of its binding records. Completion still tests that the
 active stack, suspended callers and outstanding answers are absent. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

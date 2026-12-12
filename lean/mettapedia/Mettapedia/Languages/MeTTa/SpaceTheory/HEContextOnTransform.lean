@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeOnTransform
 
 /-!
 # Explicit HE context instructions on Transform
@@ -10,6 +12,9 @@ identity's handle. The rules push the saved parent or produce the
 returned batch themselves. Neither port receives the enclosing
 continuation, publication history, or a source execution judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,22 +114,22 @@ def operations (code : Presentation Context World) (services : WorldServices Con
   | 2, asked, reply => currentRead code services policy asked reply
   | _, _, _ => False
 
-private def enterInput : Tm := pattern 4 ([0, 1, 2, 3, 4, 5].map .var)
+def enterInput : Tm := pattern 4 ([0, 1, 2, 3, 4, 5].map .var)
 
-private def enterOutput : Tm :=
+def enterOutput : Tm :=
   appTerm (.var 7) (([.var 0, .var 6, symTerm 0,
     appTerm (appTerm (.var 1) (.var 2)) (.var 3), .var 4, .var 8] : List Tm).foldr appTerm (symTerm 0))
 
-private def enterAsk : Condition Nat Tm :=
+def enterAsk : Condition Nat Tm :=
   { name := 1, arguments := [.var 5], value := appTerm (.var 6) (appTerm (.var 7) (.var 8)) }
 
 def enterRule : RuleWithCondition Nat Tm := StateRulesOnTheStep.rule enterInput enterOutput [enterAsk]
 
-private def currentInput : Tm := pattern 5 ([0, 1, 2, 3, 4, 5].map .var)
+def currentInput : Tm := pattern 5 ([0, 1, 2, 3, 4, 5].map .var)
 
-private def currentOutput : Tm := pattern 2 ([0, 1, 2, 3, 4, 6].map .var)
+def currentOutput : Tm := pattern 2 ([0, 1, 2, 3, 4, 6].map .var)
 
-private def currentAsk : Condition Nat Tm :=
+def currentAsk : Condition Nat Tm :=
   { name := 2, arguments := [.var 1, .var 5], value := .var 6 }
 
 def currentRule : RuleWithCondition Nat Tm := StateRulesOnTheStep.rule currentInput currentOutput [currentAsk]

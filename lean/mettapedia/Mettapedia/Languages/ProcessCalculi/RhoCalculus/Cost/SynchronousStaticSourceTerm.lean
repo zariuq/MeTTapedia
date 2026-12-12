@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySection
+
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySection
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The synchronous supported static source fibre
@@ -12,6 +43,7 @@ operational subject reduction or retained-layer iteration closure.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous
 open Mettapedia.GSLT.LanguageDef
@@ -212,3 +244,5 @@ theorem unsealed_quote_rejected :
 end Controls
 end StaticSource
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous
+
+end

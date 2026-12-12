@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressUniqueness
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressUniqueness
+public import Mettapedia.Data.List.OptionMapM
 
 /-! Successful grammar inspection preserves the source addresses exactly.
 Constructor/vector occurrences retain their site and cross no binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

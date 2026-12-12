@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # Finite-model certificates for generated formulas
@@ -25,6 +27,9 @@ So the evaluator's verdict on the certificate's finite structure is a theorem ab
 and an existential formula that fails at a term's value fails at the term. The certificate compresses a
 verdict about infinitely many terms and runs into a finite computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

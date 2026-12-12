@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryNonlinearVectorPC
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LogitLossCurvature
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryNonlinearVectorPC
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.LogitLossCurvature
 
 /-!
 # Exact grouped information objective for local action-memory PC
@@ -17,6 +19,8 @@ consumed by `ActionMemoryNonlinearVectorPC.localEnergy`; thus the local
 state-gradient theorem applies to the registered grouped objective rather than
 to a substituted single-target loss.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace ActionMemoryNonlinearVectorPC
@@ -128,9 +132,14 @@ theorem inner_embedBatchRow_left {rows actions : ℕ} (row : Fin rows)
 
 /-! ## Exact token cross entropy -/
 
-private theorem hasDerivAt_expExact (input : ℝ) :
-    ExactRealHasDerivAt Real.exp (Real.exp input) input := by
-  simpa using Real.hasDerivAt_exp input
+private theorem exactHasDerivAt_exp {function : ℝ → ℝ} {derivative point : ℝ}
+    (h : ExactRealHasDerivAt function derivative point) :
+    ExactRealHasDerivAt (fun time => Real.exp (function time))
+      (Real.exp (function point) * derivative) point := by
+  have algebra : AlgebraRealHasDerivAt function derivative point := by
+    simpa only [AlgebraRealHasDerivAt, ExactRealHasDerivAt,
+      algebraRealModule_eq_exact] using h
+  exact algebraHasDerivAt_to_exact (HasDerivAt.exp algebra)
 
 theorem hasDerivAt_categoricalCrossEntropy_plusLine {actions : ℕ}
     [NeZero actions] (target : Fin actions)
@@ -150,13 +159,7 @@ theorem hasDerivAt_categoricalCrossEntropy_plusLine {actions : ℕ}
         (direction action) 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).mul_const
         (direction action)).const_add (logits action)
-    have composed := (hasDerivAt_expExact
-      (logits action + 0 * direction action)).comp 0 affine
-    have converted := algebraHasDerivAt_to_exact composed
-    convert converted using 1
-    · funext time
-      rfl
-    · simp only [zero_mul, add_zero]
+    simpa only [zero_mul, add_zero] using exactHasDerivAt_exp affine
   have totalPositive :
       0 < ∑ action : Fin actions, Real.exp (logits action) := by
     exact Finset.sum_pos (fun action _ => Real.exp_pos (logits action))
@@ -319,19 +322,14 @@ def marginalGroupTask {rows actions : ℕ} {Alternative : Type*}
             ⟪(alternatives alternative).gradient logits, direction⟫_ℝ)) 0 := by
       have base := (alternatives alternative).directionalDerivative logits direction
       have negated := base.neg
-      have exponentiated :=
-        (hasDerivAt_expExact
-          (-((alternatives alternative).value (logits + 0 • direction)))).comp 0 negated
-      have convertedExponentiated := algebraHasDerivAt_to_exact exponentiated
+      have convertedExponentiated := exactHasDerivAt_exp negated
       have directExponential : ExactRealHasDerivAt
           (fun time : ℝ => Real.exp
             (-(alternatives alternative).value (logits + time • direction)))
           (-(Real.exp (-(alternatives alternative).value logits) *
             ⟪(alternatives alternative).gradient logits, direction⟫_ℝ)) 0 := by
-        convert convertedExponentiated using 1
-        · rfl
-        · simp only [zero_smul, add_zero]
-          ring
+        exact convertedExponentiated.congr_deriv (by
+          simp only [Pi.neg_apply, zero_smul, add_zero, mul_neg])
       have weighted := directExponential.const_mul (prior.weight alternative)
       apply weighted.congr_deriv
       ring
@@ -556,8 +554,11 @@ theorem marginal_group_is_not_arithmetic_mean_fixture :
   have sumPositive : 0 <
       (1 / 2 : ℝ) * Real.exp (-(0 : ℝ)) +
         (1 / 2 : ℝ) * Real.exp (-(2 : ℝ)) := lt_trans (Real.exp_pos (-1)) expNegOneLtSum
-  have logStrict := Real.strictMonoOn_log
-    (Real.exp_pos (-1)) sumPositive expNegOneLtSum
+  have logStrict :
+      Real.log (Real.exp (-1)) <
+        Real.log ((1 / 2 : ℝ) * Real.exp (-(0 : ℝ)) +
+          (1 / 2 : ℝ) * Real.exp (-(2 : ℝ))) :=
+    Real.strictMonoOn_log (Real.exp_pos (-1)) sumPositive expNegOneLtSum
   rw [Real.log_exp] at logStrict
   rw [show (0 + 2 : ℝ) / 2 = 1 by norm_num] at equality
   nlinarith

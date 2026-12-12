@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Explicit extensions of the canonical rho `LanguageDef`
@@ -17,6 +19,9 @@ The execution delta is intentionally available only in Lean.  CeTTa's
 `--lang rhocalc --profile cost` instantiates the pure calculus and does not use
 any value from this module.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Extended
 
@@ -100,7 +105,7 @@ open scoped Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 /-- A syntax-only container used to elaborate the bounded reference-encoding
 delta.  It is private and is never consumed as a language; only its new
 declarations are extracted into `referenceEncodingDelta`. -/
-private def referenceEncodingDeltaSource : LanguageDef :=
+def referenceEncodingDeltaSource : LanguageDef :=
   languageDef! {
     name : "RhoReferenceEncodingDelta"
     types {
@@ -133,7 +138,7 @@ def referenceEncodingDelta : RhoExtensionDelta where
   rewriteDecls := referenceEncodingDeltaSource.rewrites
 
 /-- A private elaboration container for host-native fold declarations. -/
-private def nativeFoldDeltaSource : LanguageDef :=
+def nativeFoldDeltaSource : LanguageDef :=
   languageDef! {
     name : "RhoNativeFoldDelta"
     types {

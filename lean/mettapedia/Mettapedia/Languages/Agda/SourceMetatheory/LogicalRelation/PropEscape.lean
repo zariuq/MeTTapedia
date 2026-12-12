@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropRelation
-import Mettapedia.Languages.Agda.SourceEvidence.ProofRecovery
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropRelation
+public import Mettapedia.Languages.Agda.SourceEvidence.ProofRecovery
 
 /-!
 Escape is proved from the concrete clauses. Source derivations remain
@@ -7,6 +9,8 @@ Type-valued; the proposition-level conclusion can be reconstructed through
 the checked codec. Weak-head normalization here is conditional on actual
 logical-relation evidence, not on arbitrary source typing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

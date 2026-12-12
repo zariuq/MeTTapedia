@@ -1,7 +1,8 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
-import Mettapedia.Languages.MeTTa.HE.RawBindingFrameRenaming
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
+public import Mettapedia.Languages.MeTTa.HE.RawBindingFrameRenaming
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
 
 /-!
 # Coordinate laws for raw binding edits
@@ -12,6 +13,9 @@ classes are included. A declared source profile supplies comparison
 and matching evidence for opaque atoms; their absence remains visible.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
@@ -21,7 +25,6 @@ open Spec.Eval.Entry (Value)
 open Spec.Bindings.ScopeObservation (renameTypeVars_perm_injective)
 open RawBindingScopeExit (Class Frame graph names renameFrame names_renamed
   graph_reads_renamed name_beq_renamed contains_renamed)
-open private updateAt schedule from Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
 
 def renameWord (p : Equiv.Perm String) (word : List Frame) : List Frame :=
   word.map (renameFrame p)

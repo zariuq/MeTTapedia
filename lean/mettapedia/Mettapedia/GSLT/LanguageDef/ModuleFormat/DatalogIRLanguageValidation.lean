@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRewriteValidation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRewriteValidation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotAdmission
 
 /-! Generated rule names retain distinct source statement positions. The
 fixed authored signature and every compiled rewrite row therefore pass the
 actual language validator, completing admission of canonical snapshots. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformPromotionAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUniformPromotionAuthority
 
 /-!
 # Named uniform definitions and authorized lookup
@@ -13,6 +15,9 @@ The registry certifies finite expansion into installed source activations.
 It does not synthesize a generalization or grant publication authority from
 an inference-provenance fact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
-import Mettapedia.GSLT.Logic.GradedSupport
-import Mathlib.Data.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Data.Matrix.Mul
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
+public import Mettapedia.GSLT.Logic.GradedSupport
+public import Mathlib.Data.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Interpretation boundaries for weighted resumptions
@@ -13,6 +15,9 @@ not occurrence counts; complex cancellation is not absence of a contributing
 history; Pareto objectives need not be comparable; and matrix coefficients
 cannot be reordered without a commutation proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ElementaryToposHigherOrderDependentSigma
-import Mettapedia.CategoryTheory.InducedBicategoryPseudofunctor
+module
+
+public import Mettapedia.TypeTheory.ElementaryToposHigherOrderDependentSigma
+public import Mettapedia.CategoryTheory.InducedBicategoryPseudofunctor
 
 /-!
 # The global internal-language action
@@ -11,6 +13,8 @@ transformations retain the full compatibility cube. Identity, composition
 and horizontal substitution inherit the earned laws of the actual
 image-comprehension action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

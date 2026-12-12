@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureCompressionRatio
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Geometric and logarithmic bounds for b-compression chains
@@ -10,6 +12,8 @@ successful steps. The final residual may be empty; the logarithmic iteration
 bound therefore uses the nonempty input to the last step, not the final output.
 Shortest-feature optimality is unnecessary for this operational bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

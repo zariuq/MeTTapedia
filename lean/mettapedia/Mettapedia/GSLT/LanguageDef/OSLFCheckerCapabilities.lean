@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
-import Mettapedia.OSLF.StructuralModal.Formula
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+public import Mettapedia.OSLF.StructuralModal.Formula
 
 /-!
 # Checker capabilities of OSLF-generated native types
@@ -21,6 +23,9 @@ discard it.
 
 These are capability boundaries, not a total ordering of logics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.OSLFCheckerCapabilities
 
@@ -56,7 +61,7 @@ def noEdgeSpan : ReductionSpan Pattern where
   source := fun edge => nomatch edge
   target := fun edge => nomatch edge
 
-private def samplePattern : Pattern := .apply "oslf-capability-sample" []
+def samplePattern : Pattern := .apply "oslf-capability-sample" []
 
 /-- Universal predecessor truth can hold vacuously even though the positive
 certificate syntax intentionally contains no box constructor. -/

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRootPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRootPreservation
+import all Init.Prelude
 
 /-!
 # Relator root preservation with genuine Boolean computation
@@ -8,6 +11,9 @@ Boolean conversions in arbitrary source typing. The independently proved
 relator branch schemas are level-instantiated and then substituted by the
 recovered, extended-calculus arguments.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

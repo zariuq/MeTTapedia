@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
 
 /-!
 # Vibe-ITP presentation: soundness of the definition rules
@@ -8,6 +10,9 @@ parameter arities, the hint bounds, the consumption of hints by the free
 variable occurrences of the body, the eta terms of the parameters, and the
 defining equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

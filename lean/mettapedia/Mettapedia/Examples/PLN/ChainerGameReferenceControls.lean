@@ -1,10 +1,12 @@
-import Mettapedia.Algorithms.FiniteAdaptivePolicy
-import Mettapedia.Algorithms.FiniteBudgetAllocation
-import Mettapedia.PLN.WorldModel.CompositionalBootstrap
-import Mettapedia.ProbabilityTheory.StochasticInference.BinaryChangePoint
-import Mettapedia.ProbabilityTheory.StochasticInference.EvidenceInvariance
-import Mettapedia.ProbabilityTheory.StochasticInference.Interventions
-import Mettapedia.ProbabilityTheory.StochasticInference.ResidualMass
+module
+
+public import Mettapedia.Algorithms.FiniteAdaptivePolicy
+public import Mettapedia.Algorithms.FiniteBudgetAllocation
+public import Mettapedia.PLN.WorldModel.CompositionalBootstrap
+public import Mettapedia.ProbabilityTheory.StochasticInference.BinaryChangePoint
+public import Mettapedia.ProbabilityTheory.StochasticInference.EvidenceInvariance
+public import Mettapedia.ProbabilityTheory.StochasticInference.Interventions
+public import Mettapedia.ProbabilityTheory.StochasticInference.ResidualMass
 
 /-!
 # Exact controls for stochastic reasoning benchmarks
@@ -13,6 +15,9 @@ The examples use independent observation identifiers and finite rational
 models. All posterior values are obtained through the factor readout.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Examples.PLN.ChainerGameReferenceControls
@@ -20,13 +25,13 @@ namespace Mettapedia.Examples.PLN.ChainerGameReferenceControls
 open Mettapedia.ProbabilityTheory.StochasticInference
 open Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable (Config)
 
-private def half : UnitProbability := ⟨1 / 2, by decide +kernel, by decide +kernel⟩
-private def quarter : UnitProbability := ⟨1 / 4, by decide +kernel, by decide +kernel⟩
-private def threeQuarters : UnitProbability := ⟨3 / 4, by decide +kernel, by decide +kernel⟩
-private def one : UnitProbability := ⟨1, zero_le_one, le_rfl⟩
-private def zero : UnitProbability := ⟨0, le_rfl, zero_le_one⟩
+def half : UnitProbability := ⟨1 / 2, by decide +kernel, by decide +kernel⟩
+def quarter : UnitProbability := ⟨1 / 4, by decide +kernel, by decide +kernel⟩
+def threeQuarters : UnitProbability := ⟨3 / 4, by decide +kernel, by decide +kernel⟩
+def one : UnitProbability := ⟨1, zero_le_one, le_rfl⟩
+def zero : UnitProbability := ⟨0, le_rfl, zero_le_one⟩
 
-private def infer {n : Nat} (initial : State String (BinaryDomains n))
+def infer {n : Nat} (initial : State String (BinaryDomains n))
     (observations : List (String × Potential (BinaryDomains n))) (query : Event (BinaryDomains n)) :
     Option ℚ := do
   let state ← (observations.foldlM (m := Except String)
@@ -35,17 +40,17 @@ private def infer {n : Nat} (initial : State String (BinaryDomains n))
 
 section Collider
 
-private def first : Event (BinaryDomains 2) := binaryEvent 0 true
-private def rival : Event (BinaryDomains 2) := binaryEvent 1 true
-private def alarm := Event.disj (binaryPositive 2) first rival
+def first : Event (BinaryDomains 2) := binaryEvent 0 true
+def rival : Event (BinaryDomains 2) := binaryEvent 1 true
+def alarm := Event.disj (binaryPositive 2) first rival
 
-private def prior : State String (BinaryDomains 2) :=
+def prior : State String (BinaryDomains 2) :=
   .initial [bernoulli 0 ⟨1 / 5, by decide +kernel, by decide +kernel⟩, bernoulli 1 quarter]
 
-private def noisyAlarm :=
+def noisyAlarm :=
   alarm.weighted (binaryPositive 2) (3 / 4) (1 / 4) (by decide +kernel) (by decide +kernel)
 
-private def noisyRival :=
+def noisyRival :=
   rival.weighted (binaryPositive 2) (3 / 4) (1 / 4) (by decide +kernel) (by decide +kernel)
 
 def explainingAway : List (Option ℚ) :=
@@ -75,13 +80,13 @@ end Collider
 
 section Lures
 
-private def chain : State String (BinaryDomains 3) :=
+def chain : State String (BinaryDomains 3) :=
   .initial [bernoulli 0 half, binaryTransition 0 1 (by decide) threeQuarters quarter,
     binaryTransition 1 2 (by decide) ⟨9 / 10, by decide +kernel, by decide +kernel⟩
       ⟨1 / 10, by decide +kernel, by decide +kernel⟩]
 
-private def separator := ("separator", (binaryEvent (1 : Fin 3) true).asPotential)
-private def distant := ("lure", (binaryEvent (2 : Fin 3) true).asPotential)
+def separator := ("separator", (binaryEvent (1 : Fin 3) true).asPotential)
+def distant := ("lure", (binaryEvent (2 : Fin 3) true).asPotential)
 
 def lureReadouts : List (Option ℚ) :=
   let query := binaryEvent (0 : Fin 3) true
@@ -96,20 +101,20 @@ section Causal
 
 open Interventions
 
-private def root {n : Nat} (child : Fin n) (prior : UnitProbability) : Mechanism child :=
+def root {n : Nat} (child : Fin n) (prior : UnitProbability) : Mechanism child :=
   ⟨[], by simp, by simp, fun _ => prior⟩
 
-private def row {n : Nat} (parent child : Fin n) (before : parent < child)
+def row {n : Nat} (parent child : Fin n) (before : parent < child)
     (yes no : UnitProbability) : Mechanism child :=
   ⟨[parent], by simp, by simpa using before,
     fun x => if (x parent (by simp)).val = 1 then yes else no⟩
 
-private def pairModels (direct : Bool) : (child : Fin 3) → Mechanism child :=
+def pairModels (direct : Bool) : (child : Fin 3) → Mechanism child :=
   Fin.cases (root 0 half) (Fin.cases (row 0 1 (by decide) one zero)
     (Fin.cases (if direct then row 1 2 (by decide) one zero else row 0 2 (by decide) one zero)
       (fun impossible => Fin.elim0 impossible)))
 
-private def noSetting {n : Nat} : Fin n → Option Bool := fun _ => none
+def noSetting {n : Nat} : Fin n → Option Bool := fun _ => none
 
 def causalReadouts : List (Option ℚ) :=
   let treated := binaryEvent (1 : Fin 3) true
@@ -130,7 +135,7 @@ theorem intervention_discriminates_the_models :
 
 -- Coordinates 2 and 3 are the factual outcome and the outcome after
 -- setting the treatment false. Both mechanisms use the same root.
-private def pairedOutcomes (direct : Bool) : (child : Fin 4) → Mechanism child :=
+def pairedOutcomes (direct : Bool) : (child : Fin 4) → Mechanism child :=
   Fin.cases (root 0 half) (Fin.cases (row 0 1 (by decide) one zero)
     (Fin.cases (if direct then row 1 2 (by decide) one zero else row 0 2 (by decide) one zero)
       (Fin.cases (if direct then root 3 zero else row 0 3 (by decide) one zero)
@@ -146,11 +151,11 @@ def butForReadouts : List (Option ℚ) :=
 theorem but_for_given_the_factual_case :
     butForReadouts = [some 0, some 1] := by decide +kernel
 
-private def stormRow (carry : Bool) : Mechanism (3 : Fin 4) :=
+def stormRow (carry : Bool) : Mechanism (3 : Fin 4) :=
   ⟨[1, 2], by decide, by decide +kernel, fun x =>
     if (x 1 (by decide)).val == 1 || (carry && (x 2 (by decide)).val == 1) then one else zero⟩
 
-private def persistence (carry : Bool) : (child : Fin 4) → Mechanism child :=
+def persistence (carry : Bool) : (child : Fin 4) → Mechanism child :=
   Fin.cases (root 0 half) (Fin.cases (row 0 1 (by decide) one zero)
     (Fin.cases (row 0 2 (by decide) threeQuarters quarter)
       (Fin.cases (stormRow carry) (fun impossible => Fin.elim0 impossible))))
@@ -164,7 +169,7 @@ def persistenceReadouts : List (Option ℚ) :=
 theorem loopy_persistence_reference :
     persistenceReadouts = [some 1, some (4 / 5)] := by decide +kernel
 
-private def crossRegion (secondLeg : Bool) : (child : Fin 4) → Mechanism child :=
+def crossRegion (secondLeg : Bool) : (child : Fin 4) → Mechanism child :=
   Fin.cases (root 0 half) (Fin.cases (row 0 1 (by decide) threeQuarters quarter)
     (Fin.cases (row 0 2 (by decide) threeQuarters quarter)
       (Fin.cases (stormRow secondLeg) (fun impossible => Fin.elim0 impossible))))
@@ -194,7 +199,7 @@ theorem changed_rate_and_withdrawal :
     regimeReadouts = [some (149725 / 384808), some (5 / 8), some (11 / 24),
       some (19 / 32), some (3 / 8)] := by decide +kernel
 
-private def twoReports (reversed : Bool) : Option (EvidenceLedger Nat Bool) := do
+def twoReports (reversed : Bool) : Option (EvidenceLedger Nat Bool) := do
   let reports := if reversed then [(1, true), (2, false)] else [(2, false), (1, true)]
   (reports.foldlM (m := Except Nat)
     (fun ledger (id, value) => (ledger.observe id value).map Prod.snd) EvidenceLedger.empty).toOption
@@ -210,7 +215,7 @@ section LateEvidence
 
 open ResidualMass
 
-private def masses (p n : Nat) : Masses := ⟨p, n, Nat.cast_nonneg _, Nat.cast_nonneg _⟩
+def masses (p n : Nat) : Masses := ⟨p, n, Nat.cast_nonneg _, Nat.cast_nonneg _⟩
 
 def lateEvidenceReadouts : List (Option (ℚ × ℚ)) :=
   [Partial.interval ⟨masses 3 1, masses 1 8⟩,
@@ -229,10 +234,10 @@ section Allocation
 
 open Mettapedia.Algorithms.FiniteBudgetAllocation
 
-private def valueOf (stakes prior accuracy : ℚ) : ℚ :=
+def valueOf (stakes prior accuracy : ℚ) : ℚ :=
   stakes * (accuracy - max prior (1 - prior))
 
-private def tasks : Tasks :=
+def tasks : Tasks :=
   [[⟨2, valueOf 1 (9 / 10) 1⟩], [⟨1, valueOf 2 (1 / 2) (3 / 4)⟩, ⟨2, valueOf 2 (1 / 2) 1⟩]]
 
 def allocationScores : List ℚ :=
@@ -247,11 +252,11 @@ section Concepts
 
 open Mettapedia.PLN.WorldModel.CompositionalBootstrap
 
-private abbrev Input := Bool × Bool × Bool
+abbrev Input := Bool × Bool × Bool
 
-private def tests : List (Input → Bool) := [Prod.fst, fun x => x.2.1, fun x => x.2.2]
+def tests : List (Input → Bool) := [Prod.fst, fun x => x.2.1, fun x => x.2.2]
 
-private def data (repeats : Nat) : List (Input × Bool) :=
+def data (repeats : Nat) : List (Input × Bool) :=
   let rows := (List.range 8).map fun i =>
     let input := (i.testBit 0, i.testBit 1, i.testBit 2)
     (input, (input.1 != input.2.1) != input.2.2)
@@ -269,17 +274,17 @@ section Probing
 
 open Mettapedia.Algorithms.FiniteAdaptivePolicy
 
-private abbrev FaultState := Bool × Bool × Bool
+abbrev FaultState := Bool × Bool × Bool
 
-private def faultPrior (state : FaultState) : ℚ := if state.2.2 then 0 else 1 / 4
-private def reward (state : FaultState) : ℚ := if state.2.2 then 1 else 0
+def faultPrior (state : FaultState) : ℚ := if state.2.2 then 0 else 1 / 4
+def reward (state : FaultState) : ℚ := if state.2.2 then 1 else 0
 
-private def probeTransition (action : Fin 4) (state : FaultState) : FaultState × Bool :=
+def probeTransition (action : Fin 4) (state : FaultState) : FaultState × Bool :=
   if action.val = 0 then (state, state.1)
   else if action.val = 1 then (state, state.2.1)
   else ((state.1, state.2.1, (state.1 != state.2.1) == (action.val == 3)), false)
 
-private def probeKernel (action : Fin 4) (state : FaultState) (outcome : FaultState × Bool) : ℚ :=
+def probeKernel (action : Fin 4) (state : FaultState) (outcome : FaultState × Bool) : ℚ :=
   if outcome = probeTransition action state then 1 else 0
 
 def probeScores : List ℚ :=

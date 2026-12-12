@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEffects
 
 /-!
 # Changing definitions: the versions each computation and each conclusion used
@@ -26,6 +28,9 @@ and leaves a citation `cite k u`; `redefine k u c` takes the current definition 
 that still holds the rows it started from, the cited definitions among them (`path_frame`); its
 citations are never removed; and the knowledge it recorded is never retracted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

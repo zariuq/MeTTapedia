@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
 
 /-!
 # Independent natural semantics of first-class owned suspensions
@@ -14,6 +16,9 @@ These rules include raw polarity mismatches and malformed supplied heaps.
 A failed source computation is an outcome, not a false logical judgment.
 Finite derivations alone establish neither normalization nor adequacy.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

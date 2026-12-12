@@ -1,4 +1,9 @@
-import MeTTailCore
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.RuleIndex
 
@@ -9,15 +14,15 @@ structure HeadEntry where
   aritiesRev : List Nat := []
   premiseFreeCountByArity : List (Nat × Nat) := []
   compatConstraintArities : List Nat := []
-deriving Repr
+derive_repr_matchers _root_.Algorithms.MeTTa.Simple.Backend.RuleIndex.HeadEntry
 
-private def hasCompatHeadConstraintArg : Pattern → Bool
+def hasCompatHeadConstraintArg : Pattern → Bool
   | .apply _ [] => true
   | .apply _ (_ :: _) => true
   | .collection _ (_ :: _) _ => true
   | _ => false
 
-private def bumpCount (counts : List (Nat × Nat)) (arity : Nat) : List (Nat × Nat) :=
+def bumpCount (counts : List (Nat × Nat)) (arity : Nat) : List (Nat × Nat) :=
   match counts with
   | [] => [(arity, 1)]
   | (n, c) :: rest =>
@@ -26,10 +31,10 @@ private def bumpCount (counts : List (Nat × Nat)) (arity : Nat) : List (Nat × 
       else
         (n, c) :: bumpCount rest arity
 
-private def addCompatArity (arities : List Nat) (arity : Nat) : List Nat :=
+def addCompatArity (arities : List Nat) (arity : Nat) : List Nat :=
   if arities.contains arity then arities else arity :: arities
 
-private def updateHeadEntry
+def updateHeadEntry
     (entry : HeadEntry) (arity : Nat) (premiseFree hasCompat : Bool) : HeadEntry :=
   let counts :=
     if premiseFree then
@@ -46,7 +51,7 @@ private def updateHeadEntry
       premiseFreeCountByArity := counts
       compatConstraintArities := compatArities }
 
-private def updateIndex
+def updateIndex
     (idx : List HeadEntry) (ctor : String) (arity : Nat)
     (premiseFree hasCompat : Bool) : List HeadEntry :=
   match idx with
@@ -63,7 +68,7 @@ private def updateIndex
       else
         e :: updateIndex rest ctor arity premiseFree hasCompat
 
-private def updateFromRule (idx : List HeadEntry) (rule : RewriteRule) : List HeadEntry :=
+def updateFromRule (idx : List HeadEntry) (rule : RewriteRule) : List HeadEntry :=
   match rule.left with
   | .apply ctor args =>
       let arity := args.length
@@ -76,7 +81,7 @@ private def updateFromRule (idx : List HeadEntry) (rule : RewriteRule) : List He
 def build (rewrites : List RewriteRule) : List HeadEntry :=
   rewrites.foldl updateFromRule []
 
-private def findEntry? (idx : List HeadEntry) (ctor : String) : Option HeadEntry :=
+def findEntry? (idx : List HeadEntry) (ctor : String) : Option HeadEntry :=
   idx.find? (fun e => e.ctor == ctor)
 
 def aritiesForHead (idx : List HeadEntry) (ctor : String) : List Nat :=

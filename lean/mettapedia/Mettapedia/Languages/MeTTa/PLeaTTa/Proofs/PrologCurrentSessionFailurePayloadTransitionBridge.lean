@@ -11,9 +11,14 @@ Main exports:
   SpinedPostFailureFrontierPayloadResourceRelatesAt,
   SpinedActiveProductPayloadResourceRelatesAt.afterUnifyFailureRetained
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadActivationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadActivationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionFailurePayloadTransitionBridge
 

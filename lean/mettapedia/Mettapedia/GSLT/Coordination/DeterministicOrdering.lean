@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.OwnerFailover
+module
+
+public import Mettapedia.GSLT.Coordination.OwnerFailover
 
 /-!
 # Commits across owners by deterministic ordering
@@ -44,6 +46,9 @@ it is aborted, by every partition alike.
 * `Controls.cross_partition_read`: a commit that queries a region spanning two partitions is
   committed when both slices hold and aborted by every partition when one slice fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

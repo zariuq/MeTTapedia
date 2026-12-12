@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLoweredValueNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPrefixControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLoweredValueNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryPrefixControls
 
 /-!
 # Returned-function observation across the actual compiler interfaces
@@ -11,6 +13,9 @@ one-shot declaration provides a unary listener without returning a function.
 A returned function under a retained definition also demonstrates the actual
 rho allocator delay, before its public listener becomes active.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

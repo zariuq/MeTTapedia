@@ -1,0 +1,3 @@
+; Discharge the hypothesis introduced for the implication.
+(prop P)
+(claim identity (implies P P) (intro h h))

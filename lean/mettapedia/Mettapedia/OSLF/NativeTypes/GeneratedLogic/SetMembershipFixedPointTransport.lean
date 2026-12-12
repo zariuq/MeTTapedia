@@ -1,5 +1,47 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
+
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Substitution in the logic of the sets, and fixed points unfolded
@@ -17,6 +59,7 @@ calculus of the package proves, with no excluded middle:
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
 
@@ -32,7 +75,7 @@ open Mettapedia.Logic.HOL.Term (isCore isCore_rename)
 /-! ## Fixed-point bodies -/
 
 /-- **Fixed-point bodies**: the connectives, steps and their duals, fixed-point variables and fixed points. -/
-def _root_.Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula.fixBody : {n : ℕ} → Formula n → Bool
+@[expose] def _root_.Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula.fixBody : {n : ℕ} → Formula n → Bool
   | _, .top | _, .bot | _, .var _ => true
   | _, .and left right | _, .or left right => Formula.fixBody left && Formula.fixBody right
   | _, .possibly label inner | _, .necessarily label inner => !label.isContext && Formula.fixBody inner
@@ -484,7 +527,7 @@ theorem lifted_bodies {n : ℕ} {u : Fin n → Formula 0} (bodies : ∀ i, (u i)
 
 /-- A variable's predicate, read in a one-variable environment. -/
 theorem predOf_var_zero {Γ' : Ctx Unit} (head : Term Symbol Γ' predTy) (tail : Fin 0 → Term Symbol Γ' predTy) :
-    predOf (.var 0 : Formula 1) (Fin.cons head tail) = .lam (.app (weaken head) (.var .vz)) := rfl
+    predOf (.var 0 : Formula 1) (Fin.cons head tail) = .lam (.app (weaken head) (.var .vz)) := by rfl
 
 /-- A renamed closed formula's predicate, read in a one-variable environment. -/
 theorem predOf_rename_succ {Γ' : Ctx Unit} {formula : Formula 0} (body : formula.fixBody = true)
@@ -738,3 +781,5 @@ def foldNu {n : ℕ} (inner : Formula (n + 1)) (body : inner.fixBody = true) (u 
 end Unfolding
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

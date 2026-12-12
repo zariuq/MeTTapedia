@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionMatchesExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionMatchesExternal
 
 /-!
 Storage effects of updating a live execution-scope object. The source selects
@@ -7,6 +9,9 @@ and changes the first matching address. Missing addresses do not allocate new
 objects. The update preserves every scope-object address and all lookups at
 other addresses; concrete pointer realization remains an ABI obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -137,12 +142,12 @@ theorem source_store_preserves_reached (contract : Contract) (world : World)
   rw [← store_correspondence world address scope]
   exact target_store_preserves_reached contract world before address scope after
 
-private def first : Address := ⟨1, 0, []⟩
-private def second : Address := ⟨2, 0, []⟩
-private def handle : Address := ⟨3, 0, []⟩
-private def observation : NativeExecutionScope.Observation := ⟨⟨⟨[], [], []⟩, 0⟩, []⟩
-private def scope : Scope := [⟨handle, observation⟩]
-private def cells : List ScopeCell := [⟨first, []⟩, ⟨second, []⟩]
+def first : Address := ⟨1, 0, []⟩
+def second : Address := ⟨2, 0, []⟩
+def handle : Address := ⟨3, 0, []⟩
+def observation : NativeExecutionScope.Observation := ⟨⟨⟨[], [], []⟩, 0⟩, []⟩
+def scope : Scope := [⟨handle, observation⟩]
+def cells : List ScopeCell := [⟨first, []⟩, ⟨second, []⟩]
 
 theorem storing_second_scope_preserves_first_scope :
     sourceCells cells second scope = [⟨first, []⟩, ⟨second, scope⟩] := rfl

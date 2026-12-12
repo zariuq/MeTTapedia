@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NaturalAlgebra
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Counter
+module
+
+public import Mettapedia.TypeTheory.NaturalAlgebra
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Counter
 
 /-!
 # Native behaviour across initial natural representations
@@ -9,6 +11,9 @@ Its agreement with the supplied numeral encoding is proved separately.
 Finite queries execute on retained natural indices; the material or surreal
 inverse is used only in the semantic observation, not as a runtime decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

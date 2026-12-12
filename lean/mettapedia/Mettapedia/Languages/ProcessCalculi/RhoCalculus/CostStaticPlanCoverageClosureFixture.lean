@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageWitnessFixture
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosureCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageWitnessFixture
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosureCanary
 
 /-! # Semantic closures for the breadth coverage fixture -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 

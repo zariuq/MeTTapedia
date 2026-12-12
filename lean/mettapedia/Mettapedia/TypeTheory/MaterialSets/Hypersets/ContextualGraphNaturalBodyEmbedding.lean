@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyNodes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyNodes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
 
 /-!
 # Natural body embeddings with actual child recovery
@@ -10,6 +12,9 @@ The coiteration retains the native body receipt and every internal node.
 The lifting data concern a concrete graph embedding, not a supplied
 material interpretation or a selected quotient representative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

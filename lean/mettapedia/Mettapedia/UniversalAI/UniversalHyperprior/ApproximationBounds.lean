@@ -1,20 +1,18 @@
-import Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximation
-import Mettapedia.UniversalAI.UniversalHyperprior.DyadicArithmetic
+module
+
+public import Mettapedia.UniversalAI.UniversalHyperprior.DyadicPosterior
 
 /-!
-# Unresolved posterior-mean approximation obligation
+# Posterior-mean bounds at the supplied input grids
 
-The completed realization, arithmetic error bounds, and accuracy-controlled
-limits now live in `DyadicApproximation`, which does not import unfinished
-posterior algorithms. This legacy module retains only the unresolved
-`dyadicPosteriorMean_approx` obligation against `DyadicArithmetic`; it is not
-part of the completed approximation theory.
-
-The former precision-free posterior convergence claim is false: constant exact
-inputs can have a non-dyadic posterior mean, whereas any fixed output remains
-a single dyadic value. `DyadicApproximationControls` proves that obstruction
-and the contrasting convergence of accuracy-parameterized division.
+The precision-free routine uses the coarser of the two supplied mean
+grids. The requested-grid routine has a separate convergence theorem and
+does not depend on the unfinished arithmetic module.
 -/
+
+@[expose] public section
+
+set_option autoImplicit false
 
 namespace Mettapedia.UniversalAI.UniversalHyperprior.Dyadic
 
@@ -29,6 +27,9 @@ theorem dyadicPosteriorMean_approx (ctx : DyadicContext) (ev : DyadicEvidence)
     |(dyadicPosteriorMean ctx ev).toReal -
      posteriorMean ctx_real ev_real| ≤
     2 ^ (-(min ctx.μ₀_denom_pow ev.mean_denom_pow : ℤ)) := by
-  sorry  -- TODO: Prove using error propagation through weighted average
+  have error := dyadicPosteriorMeanAt_error ctx ev (min ctx.μ₀_denom_pow ev.mean_denom_pow)
+  rw [← h_ctx, ← h_ev, dyadicPosteriorMean, ite_eq_right h_n, abs_sub_comm, abs_of_nonneg error.1]
+  rw [← Nat.cast_min]
+  simpa only [zpow_neg, zpow_natCast, one_div] using error.2.le
 
 end Mettapedia.UniversalAI.UniversalHyperprior.Dyadic

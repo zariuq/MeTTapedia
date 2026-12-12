@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
 
 /-! # Generic structural admission of premise-free authored declarations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

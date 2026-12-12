@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfSharedApproximation
-import Mathlib.Data.NNReal.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfSharedApproximation
+public import Mathlib.Data.NNReal.Basic
 
 /-!
 # Cole-Hopf Shared Approximation with Heat-Decayed Coefficients
@@ -10,6 +12,8 @@ nonnegative-time heat-decayed one.  The chart heat datum is still the concrete
 `φ = exp(-W₀/(2ν))`, but the identity-side derivative model now carries an
 actual decay factor `exp(-t * k)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
-import Mettapedia.Util.LinearHash
-import Mettapedia.Util.ListBuckets
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
+public import Mettapedia.Util.LinearHash
+public import Mettapedia.Util.ListBuckets
 
 /-! A cursor index for reference-chart consequence enumeration. Every bucket
 is constructed from the same recognized keys, and indexed enumeration is
 proved equal to the original list implementation, including alternative order. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

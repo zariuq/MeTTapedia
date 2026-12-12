@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Bisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Bisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # The rule set on the first-order instance of the step's interface
@@ -10,6 +12,9 @@ one-frame instance of the interface, whose firings carry no predicate queries
 set; with the bisimulation they transfer to the reflective higher-order calculus only through
 `Represents`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

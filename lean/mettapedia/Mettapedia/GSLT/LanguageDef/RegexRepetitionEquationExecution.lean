@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
-import Mettapedia.GSLT.LanguageDef.RegexAccumulatorEquationExecution
-import Mettapedia.GSLT.LanguageDef.RegexRepetitionLowering
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
+public import Mettapedia.GSLT.LanguageDef.RegexAccumulatorEquationExecution
+public import Mettapedia.GSLT.LanguageDef.RegexRepetitionLowering
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+
+@[expose] public section
 
 /-!+# Executing authored source normalization and counted repetition
 
@@ -376,3 +380,5 @@ theorem authored_lowering_cannot_invent_empty_graph :
 
 end Controls
 end Mettapedia.GSLT.LanguageDef.RegexSelection.RepetitionExecution
+
+end

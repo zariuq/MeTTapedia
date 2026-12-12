@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
 
 /-!
 # Renaming as retained-proof substitution
@@ -7,6 +9,8 @@ The two existing programs traverse the same retained inference constructors.
 Their equality is heterogeneous only because their sequent indices are
 propositionally equal. No proof is replaced by mere derivability.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

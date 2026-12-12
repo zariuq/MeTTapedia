@@ -1,5 +1,9 @@
-import Mathlib.Data.Nat.Dist
-import Mettapedia.Computability.PNP.PNPv13FaithfulM4Spec
+module
+
+public import Mathlib.Data.Nat.Dist
+public import Mettapedia.Computability.PNP.PNPv13FaithfulM4Spec
+
+@[expose] public section
 
 /-!
 # A regioned mechanical Appendix-D/I object
@@ -352,3 +356,5 @@ def v13M4ConcreteSameGaugeFiber {m t : Nat}
   omega.messageBits = omega'.messageBits
 
 end Mettapedia.Computability.PNP
+
+end

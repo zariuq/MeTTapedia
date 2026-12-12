@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ScheduleProgramFactorization
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
+module
+
+public import Mettapedia.GSLT.Core.ScheduleProgramFactorization
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
 
 /-!
 # Capability-indexed observations driving open schedules
@@ -17,6 +19,9 @@ the sole source of emissions and successors.  Exact finite-run commutation
 therefore preserves the ordered event stream, live frontier, and resumable
 controller view.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,7 +133,7 @@ open CapabilityIndexedObservationArchitecture
 open CapabilityIndexedObservationArchitecture.SchedulerReadout
 open CapabilityIndexedObservationCanary
 
-private def leftCandidate : provenanceArchitecture.domain.Candidate :=
+def leftCandidate : provenanceArchitecture.domain.Candidate :=
   ⟨[Canary.Event.left, Canary.Event.right],
     ⟨[Canary.Event.left, Canary.Event.right], rfl⟩⟩
 

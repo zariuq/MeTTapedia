@@ -1,5 +1,7 @@
-import Mettapedia.Machines.VersionedValidation.Clock
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Machines.VersionedValidation.Clock
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # Version-guarded reuse of retained decisions
@@ -46,6 +48,8 @@ support (`stampAgrees_takeStamp_iff_agreesOn`). The locality theorems of
 `stampAgrees_bump_outside_iff`, `not_stampAgrees_bump_inside`). Those definitions
 live in `Type`, so the bridge takes classes in `Type`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

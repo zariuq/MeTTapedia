@@ -1,26 +1,31 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTower
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeightRevision
-import Mettapedia.PLN.TruthValues.PLNInformationGeometry
-import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
-import Mettapedia.PLN.TruthValues.PLNDidacticWitnesses
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.WorldModel.WorldModelITV
-import Mettapedia.KR.ConceptOntology.ConstructionBasePredictiveITV
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDMExamples
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
-import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
-import Mettapedia.Logic.MarkovLogicPLNTruthBridge
-import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
-import Mettapedia.Logic.MarkovLogicInfinitePLNContrast
-import Mettapedia.Logic.MarkovLogicInfiniteSymmetricGridExample
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
-import Mettapedia.PLN.TruthValues.PLNDistinctionCredalBridge
-import Mettapedia.PLN.Bridges.Languages.PLNDistinctionCredalOSLFBridge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNSubjectiveLogicBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.AbstractInheritanceIntensionalDemo
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLEmpiricalAssocPatBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
+module
 
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeightRevision
+public import Mettapedia.PLN.TruthValues.PLNInformationGeometry
+public import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
+public import Mettapedia.PLN.TruthValues.PLNDidacticWitnesses
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.WorldModel.WorldModelITV
+public import Mettapedia.KR.ConceptOntology.ConstructionBasePredictiveITV
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDMExamples
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+public import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
+public import Mettapedia.Logic.MarkovLogicPLNTruthBridge
+public import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
+public import Mettapedia.Logic.MarkovLogicInfinitePLNContrast
+public import Mettapedia.Logic.MarkovLogicInfiniteSymmetricGridExample
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+public import Mettapedia.PLN.TruthValues.PLNDistinctionCredalBridge
+public import Mettapedia.PLN.Bridges.Languages.PLNDistinctionCredalOSLFBridge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNSubjectiveLogicBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.AbstractInheritanceIntensionalDemo
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLEmpiricalAssocPatBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
+
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

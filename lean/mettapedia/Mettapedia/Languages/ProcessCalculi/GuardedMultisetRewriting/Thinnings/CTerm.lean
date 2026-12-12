@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
 
 /-!
 # Co-de-Bruijn terms
@@ -36,6 +39,8 @@ Results:
   encoding and decoding are inverse bijections between binding trees and canonical things
   (`encode_decode`), and two trees are equal exactly when their codes are (`encode_eq_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -467,7 +472,8 @@ namespace CodeControls
 inductive H where
   | lam
   | app
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.CodeControls.H
 
 def lam (b : Term H) : Term H := .node .lam (.cons 1 b .nil)
 

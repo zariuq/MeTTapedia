@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormMetatype
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormMetatype
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

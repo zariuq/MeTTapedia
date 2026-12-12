@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
-import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTHeterogeneousAuthority
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
 
 /-!
 # Ultrafilter-relative semantic authorities for CertificateGSLTs
@@ -25,6 +27,9 @@ may instead be valid only at one non-principal perspective; those require a
 direct proof of `RulesSound` for that selected meaning and are not mislabeled
 as coordinatewise sound here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

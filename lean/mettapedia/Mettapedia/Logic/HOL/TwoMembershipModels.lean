@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilies
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilies
 
 /-!
 # Host membership and hyperset membership on the extensional face of the HOL kernel
@@ -30,6 +32,8 @@ one of them, so the kernel proves neither `∃x. mem x x` nor its negation
 extensional face, invisible to proofs; what the proofs fix is what all the
 faces share.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

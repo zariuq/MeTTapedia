@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolverFootprint
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolverFootprint
+
+@[expose] public section
 
 /-!
 # Observe a selected branch on a borrowed guard agenda
@@ -188,7 +192,7 @@ theorem from_routed (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
 
 namespace Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   vars := ℕ
   constants := Bool
   relationSymbols := Empty
@@ -200,9 +204,9 @@ private instance : DecidableEq signature.vars := inferInstanceAs (DecidableEq �
 private instance : DecidableEq signature.constants := inferInstanceAs (DecidableEq Bool)
 private instance : DecidableEq signature.functionSymbols := inferInstanceAs (DecidableEq Empty)
 
-private def atom : Term signature := .const false
-private def equalAtoms : Derivation.Store (Term signature) := ⟨[(7, atom), (9, atom)], 10⟩
-private def openAtom : Derivation.Store (Term signature) := ⟨[(7, atom), (9, .var 3)], 10⟩
+def atom : Term signature := .const false
+def equalAtoms : Derivation.Store (Term signature) := ⟨[(7, atom), (9, atom)], 10⟩
+def openAtom : Derivation.Store (Term signature) := ⟨[(7, atom), (9, .var 3)], 10⟩
 
 private theorem empty_resolves :
     unifyTotal ((SymbolicExecution.initial signature).bindings.problem []) = some (Subst.id signature) := by
@@ -229,3 +233,5 @@ theorem a_successful_resolution_does_not_make_an_uncertain_count_certain :
 end Examples
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeLeafObserver
+
+end

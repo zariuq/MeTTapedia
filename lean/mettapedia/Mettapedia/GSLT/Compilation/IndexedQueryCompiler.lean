@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.IndexedFactFirings
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedFactFirings
 
 /-! # Compiling first-order indexed query instances
 
@@ -8,6 +10,9 @@ substitution instances selecting the specified provider rows. All metadata
 slots are allocated beyond the guest's variable codes; completeness supplies
 their values, and reflection recovers a genuine pattern binding substitution.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.IndexedQueryCompiler
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -21,8 +26,8 @@ open RuleSyntax.Presentation.Schematic
 open RootRewritesOnTheStep
 open IndexedFactFirings (Read Selected)
 
-private def names (q : Call) := q.2.flatMap freeVars
-private def captured (lhs : Pattern) (qs : List Call) := freeVars lhs ++ qs.flatMap names
+def names (q : Call) := q.2.flatMap freeVars
+def captured (lhs : Pattern) (qs : List Call) := freeVars lhs ++ qs.flatMap names
 
 def compileReads : Nat → List Call → Option (List Read)
   | _,[] => some []

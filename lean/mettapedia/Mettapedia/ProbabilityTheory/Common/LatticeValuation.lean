@@ -1,11 +1,13 @@
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
-import Mettapedia.ProbabilityTheory.Common.LatticeSummation
-import Mathlib.Combinatorics.Enumerative.InclusionExclusion
+module
+
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
+public import Mettapedia.ProbabilityTheory.Common.LatticeSummation
+public import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 
 /-!
 # Finite mass, belief and additive valuation profiles
@@ -17,6 +19,8 @@ existing `AdditiveValuation` owns the common disjoint-additivity law.
 The complement-preserving additive profile below does not itself supply an
 orthomodular law for the underlying lattice; that is an ambient assumption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Common
 

@@ -33,9 +33,13 @@ something — that there are transformations lawful for encoded contexts and not
 for arbitrary ones. Exhibiting one needs the translation, and the general
 direction proved below is the cheap half.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ReactiveSystem
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CongruenceScope
-import Mettapedia.GSLT.Core.ObservationIndexedPruning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.ReactiveSystem
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.CongruenceScope
+public import Mettapedia.GSLT.Core.ObservationIndexedPruning
+
+@[expose] public section
 
 set_option autoImplicit false
 

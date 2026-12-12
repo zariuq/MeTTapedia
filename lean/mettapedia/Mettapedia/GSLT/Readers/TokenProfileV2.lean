@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Readers.TokenProfile
+module
+
+public import Mettapedia.GSLT.Readers.TokenProfile
+import all Batteries.Data.Except
 
 /-!
 # Token profiles, version 2: delimiters, line comments, first and rest bytes
@@ -23,6 +26,9 @@ rest bytes the same set: `tokenize_ofV1` and `tokenHasSort_ofV1` show that a ver
 read as version 2 gives exactly the same tokens and the same token sorts. So Metamath's reader is
 unchanged when its engines move to version 2.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -329,7 +335,7 @@ theorem tokenHasSort_ofV1 (p : TokenProfile.Profile) (sort : String) (token : Li
 
 /-! ## Controls -/
 
-private def demo : Profile :=
+def demo : Profile :=
   { start := "file", admissible := .range 33 126, separator := .points [32, 10],
     delimiters := .points [40, 41], lineComment := some "--", bracketComment := none,
     quote := some (36, 36),

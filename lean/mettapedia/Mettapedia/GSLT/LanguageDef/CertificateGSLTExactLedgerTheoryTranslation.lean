@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedInterpretation
-import Mettapedia.TypeTheory.ModeIndexedFamilyTermsAndComprehension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedInterpretation
+public import Mettapedia.TypeTheory.ModeIndexedFamilyTermsAndComprehension
 
 /-!
 # Exact-ledger dependent evidence under theory interpretation
@@ -14,6 +16,9 @@ translation of the goal-and-ledger-indexed proof family without changing its
 ledger index. No preservation of presheaf implication or arbitrary dependent
 types is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

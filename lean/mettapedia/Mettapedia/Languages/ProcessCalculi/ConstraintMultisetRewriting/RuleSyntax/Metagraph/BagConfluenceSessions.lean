@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceAppend
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceAppend
 
 /-! # Repeated edits of an accepted confluence certificate
 A successful check returns the next table and its rank/confluence
@@ -6,6 +8,9 @@ certificate, rather than a boolean that would have to be checked again
 before a second append. An append asks only its new pairs, under the
 enlarged catalogue. Replacement validates or replaces proofs against
 the replacement catalogue; it does not reuse an old verdict. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits
 open GroundBagConfluence BagJoinWitnesses
@@ -56,7 +61,7 @@ theorem additions_exact (w : A → Nat) (all_ : List (Rule A)) (ranked : decreas
 def checkAdds (w : A → Nat) (old fresh : List (Rule A)) (cache : List (Entry A)) :=
   if decreasesBy w fresh then additions w (old++fresh) cache old fresh else none
 
-private theorem updates (w : A → Nat) (old fresh : List (Rule A)) (cache : List (Entry A))
+theorem updates (w : A → Nat) (old fresh : List (Rule A)) (cache : List (Entry A))
     (oldOK : checkBy w old=true) : (checkAdds w old fresh cache).isSome=checkBy w (old++fresh) := by
   have rankOld := (Bool.and_eq_true_iff.mp oldOK).1
   cases h : decreasesBy w fresh with

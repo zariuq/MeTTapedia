@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86InstructionFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86InstructionFetch
 
 /-!
 # Reusable fetch/decode for regular register opcodes
@@ -10,6 +12,9 @@ the profile; REX, VEX and a non-ModRM opcode are refused by this profile.
 The theorem dispatches the actual imported fetch body and assumes no handler
 correctness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

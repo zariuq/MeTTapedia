@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Typing
 
 /-!
 # Decided conversion for the regular two-sort kernel
@@ -10,6 +12,8 @@ that the same computation stays inside the declaration-free presentation
 fragment and returns `ConstantFreeConv`, the conversion relation used by the
 regular kernel.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

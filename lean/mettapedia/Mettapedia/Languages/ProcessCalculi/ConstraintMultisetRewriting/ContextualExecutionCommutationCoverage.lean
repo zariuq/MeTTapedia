@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutation
 
 /-!
 # Producer commutation preserves formation without bounding unused names
@@ -9,6 +11,9 @@ observation is whether a name's scopes are covered by the current ledger.
 The explicit block exchange preserves that observation for every name,
 without requiring every unused input name to be covered initially.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

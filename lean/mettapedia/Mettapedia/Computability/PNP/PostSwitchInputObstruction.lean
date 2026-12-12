@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVec
-import Mathlib.Data.Prod.Basic
+module
+
+public import Mettapedia.Computability.PNP.BitVec
+public import Mathlib.Data.Prod.Basic
 
 /-!
 # P vs NP crux: the exact post-switch input is not `T_i`-invariant
@@ -16,6 +18,8 @@ preserves the local input is false on every nonzero VV column. If it drops `b`,
 it lands exactly in the invariant-feature regime analyzed by the other
 obstruction files.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

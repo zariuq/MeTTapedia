@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedValue
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedStepAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedValue
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedStepAdequacy
 
 /-!
 # Controls for call by need on the step
@@ -12,6 +14,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Prog
   `(= c b)`, `bind 0 (call c) (pair 0 0)` answers `(a a)` and `(b b)` by need, and never the mixed
   `(a b)`: the thunk is evaluated once, and both demands read its one value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

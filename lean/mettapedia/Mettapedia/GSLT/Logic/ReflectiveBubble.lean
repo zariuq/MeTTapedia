@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObserverBubble
-import Mettapedia.Logic.Diagonal.Combinatory
+module
+
+public import Mettapedia.GSLT.Logic.ObserverBubble
+public import Mettapedia.Logic.Diagonal.Combinatory
 
 /-!
 # Reflective bubbles: the diagonal against internal carve-outs
@@ -26,6 +28,8 @@ The theorem concerns *internal* deciders.  A decision given by an arbitrary
 function of the metalanguage is not covered; the instance module exhibits a
 total classical decision of β-conversion that no term realises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

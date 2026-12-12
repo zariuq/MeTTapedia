@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCapabilityOrigin
 
 /-!
 # Assertion-rejoin capability vocabulary
@@ -7,6 +9,9 @@ This role-specific boundary states exactly which opaque assertion-rejoin
 payload may be captured from a space.  It avoids assigning authority to names
 or to unrelated executable families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

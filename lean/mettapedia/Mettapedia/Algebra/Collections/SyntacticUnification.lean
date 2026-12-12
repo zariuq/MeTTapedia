@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.Unification
-import Mettapedia.Logic.Unification.ListSpliceEncoding
+module
+
+public import Mettapedia.Algebra.Collections.Unification
+public import Mettapedia.Logic.Unification.ListSpliceEncoding
 
 /-!
 # Syntactic collection unification has an empty or singleton complete basis
@@ -11,6 +13,8 @@ contains one MGU representative, not the entire solution set. Any other
 singleton complete basis is equivalent by mutual source factorization.
 This does not classify unrestricted associative sequence-variable equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.FramedTree
-import Mettapedia.Algorithms.Compression.CostedArtifact
+module
+
+public import Mettapedia.Algorithms.Compression.FramedTree
+public import Mettapedia.Algorithms.Compression.CostedArtifact
 
 /-!
 # Acceptance using the complete encoded artifact
@@ -13,6 +15,8 @@ The finite refinement algorithm selects the cheapest checked artifact among
 the initial value and the supplied candidates. This is optimality over that
 explicit finite region, not completeness of a template grammar or inverse search.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.WholeArtifact
 

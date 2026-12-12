@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ParserProfileWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
+
+public import Mettapedia.GSLT.Parsing.ParserProfileWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
 
 /-!
 # MM2 parser-profile wire projection
@@ -8,6 +10,9 @@ The lexical profile is serialized by the generic parser-profile renderer.  It
 is a separate authenticated input to ParserPack compilation, not a hidden
 reader table selected by the MM2 language name.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.MM2ParserProfileWire
 
@@ -22,7 +27,7 @@ def wire : String := renderProfile mm2ParserProfile
 theorem wire_nonempty : wire ≠ "" := by
   exact Mettapedia.GSLT.Parsing.ParserProfileWire.render_nonempty _
 
-private def profileWithoutDollarBoundary : ParserProfileLayer := {
+def profileWithoutDollarBoundary : ParserProfileLayer := {
   mm2ParserProfile with
   classes := mm2ParserProfile.classes.map fun declaration =>
     if declaration.name == "MM2BareHeadClass" then

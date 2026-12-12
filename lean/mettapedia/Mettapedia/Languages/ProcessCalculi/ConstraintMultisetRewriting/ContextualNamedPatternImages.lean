@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternImages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedImitation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedSelfPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedFlexPair
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternImages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedImitation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedSelfPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedFlexPair
 
 /-!
 # Pattern images of the actual named fresh-helper substitutions
@@ -12,6 +14,8 @@ answer transports only its second body along the given result-sort equality.
 Its pullback inclusions are injective when the two input occurrences have
 injective parameter maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

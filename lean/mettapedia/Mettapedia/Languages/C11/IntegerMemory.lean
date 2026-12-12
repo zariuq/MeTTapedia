@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerObject
+module
+
+public import Mettapedia.Languages.C11.IntegerObject
 
 /-!
 # Integer representations connected to the byte memory kernel
@@ -18,6 +20,8 @@ does not classify every indeterminate C11 expression as undefined behavior.
 Character reads and padding/unspecified-value choices require their own
 source rules. Trap classification is retained separately from memory refusal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

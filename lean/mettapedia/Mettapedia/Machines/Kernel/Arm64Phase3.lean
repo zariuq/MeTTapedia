@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # AArch64 Phase-3 mapping and fault laws
@@ -8,6 +10,8 @@ sequence used by the Cesta SexOS image.  The native page-table construction
 has a separate compiler/ELF qualification boundary; this file states the
 role-level protection and warden laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

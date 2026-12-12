@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.OptimalTransport.Basic
-import Mettapedia.ProbabilityTheory.OptimalTransport.FiniteCoupling
+module
+
+public import Mettapedia.ProbabilityTheory.OptimalTransport.Basic
+public import Mettapedia.ProbabilityTheory.OptimalTransport.FiniteCoupling
 
 /-!
 # Optimal Transport (entry point)
@@ -7,3 +9,5 @@ import Mettapedia.ProbabilityTheory.OptimalTransport.FiniteCoupling
 This module collects the optimal transport development under
 `Mettapedia.ProbabilityTheory.OptimalTransport.*`.
 -/
+
+@[expose] public section

@@ -1,10 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! Indexed environment lookup preserves the source position and value.
 The actual compiled prefix remains an ordinary constructor pattern, with
 one fresh skip capture for each preceding environment entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

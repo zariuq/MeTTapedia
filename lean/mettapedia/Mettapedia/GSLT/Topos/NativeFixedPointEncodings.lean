@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Corrected monotone fixed-point encodings for native predicates
@@ -16,6 +18,8 @@ The literal displayed encodings in Williams--Stay, Native Type Theory,
 existential implication printed for mu is not the corrected existential
 conjunction for nu. Controls refute both displayed fixed-point readings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

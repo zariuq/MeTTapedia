@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPatternImages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragmentControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCaseControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPatternImages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragmentControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCaseControls
 
 /-!
 # Renaming reflection and actual recovered pattern images
@@ -10,6 +12,8 @@ renaming can turn repeated or compound arguments into the distinct-variable
 fragment. The actual selected swapped binding preserves its retained queue,
 while the missing ambient variable still prevents recovery.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

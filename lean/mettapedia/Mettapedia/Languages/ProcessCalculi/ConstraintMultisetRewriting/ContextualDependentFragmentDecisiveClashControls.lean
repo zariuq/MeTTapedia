@@ -1,4 +1,21 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyDependentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyDependentControls
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpinesManyDependentControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Rigid clashes under abstractions on concrete stores
@@ -15,6 +32,9 @@ Over `A X : U0`:
 
 Every run is the actual solver in the actual driver, evaluated by the kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,11 +83,11 @@ def endo : TypeOver twoTypes := formedAt _ endo_formed
 
 theorem piFamily_checked : (ExecutableChecking.check setting.R ExecutableTowerChoices.choices
     ContextualDependentInversion.Controls.reducer 16 twoTypes.raw (.lam (.pi (.var 0) (.var 1))) endo.code).isSome =
-    true := by decide +kernel
+    true := by kernel_reflexivity
 
 theorem sigmaFamily_checked : (ExecutableChecking.check setting.R ExecutableTowerChoices.choices
     ContextualDependentInversion.Controls.reducer 16 twoTypes.raw (.lam (.sigma (.var 0) (.var 1))) endo.code).isSome =
-    true := by decide +kernel
+    true := by kernel_reflexivity
 
 /-- `λ x. Π x x ≐ λ x. Σ x x`. -/
 def formersStore : EquationStore (TotalTerm twoTypes) :=
@@ -95,10 +115,10 @@ theorem formers_in_fragment : InFragmentStore formersStore := by
 
 /-- **The ranked occurs solver leaves it suspended.** -/
 theorem formers_rankedOccurs_suspended : (run rankedOccursOnly formersStore 4).readout = .suspended := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- **The ranked abstraction solver refutes it.** -/
-theorem formers_refuted : (run anyOnly formersStore 2).readout = .refuted := by decide +kernel
+theorem formers_refuted : (run anyOnly formersStore 2).readout = .refuted := by kernel_reflexivity
 
 theorem formers_unsolvable : ¬ (frames setting.levels).Solvable formersStore :=
   drive_refuted anyOnly 2 _ formers_refuted
@@ -149,10 +169,10 @@ theorem locals_in_fragment : InFragmentStore localsStore := by
 
 /-- **The ranked occurs solver leaves it suspended.** -/
 theorem locals_rankedOccurs_suspended : (run rankedOccursOnly localsStore 4).readout = .suspended := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- **The ranked abstraction solver refutes it.** -/
-theorem locals_refuted : (run anyOnly localsStore 2).readout = .refuted := by decide +kernel
+theorem locals_refuted : (run anyOnly localsStore 2).readout = .refuted := by kernel_reflexivity
 
 theorem locals_unsolvable : ¬ (frames setting.levels).Solvable localsStore :=
   drive_refuted anyOnly 2 _ locals_refuted
@@ -176,7 +196,7 @@ theorem identity_checked : (ExecutableChecking.check setting.R ExecutableTowerCh
 theorem reflexivity_checked : (ExecutableChecking.check setting.R ExecutableTowerChoices.choices
     ContextualDependentInversion.Controls.reducer 16 twoTypes.raw (.lam (.lam (.refl (.var 1)))) paths.code).isSome =
     true := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- `λ Y p. p ≐ λ Y p. refl Y`. -/
 def reflStore : EquationStore (TotalTerm twoTypes) :=
@@ -204,10 +224,10 @@ theorem refl_in_fragment : InFragmentStore reflStore := by
 
 /-- **The ranked occurs solver leaves it suspended.** -/
 theorem refl_rankedOccurs_suspended : (run rankedOccursOnly reflStore 4).readout = .suspended := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- **The ranked abstraction solver refutes it**: reflexivity is never a variable of an identity type. -/
-theorem refl_refuted : (run anyOnly reflStore 2).readout = .refuted := by decide +kernel
+theorem refl_refuted : (run anyOnly reflStore 2).readout = .refuted := by kernel_reflexivity
 
 theorem refl_unsolvable : ¬ (frames setting.levels).Solvable reflStore :=
   drive_refuted anyOnly 2 _ refl_refuted

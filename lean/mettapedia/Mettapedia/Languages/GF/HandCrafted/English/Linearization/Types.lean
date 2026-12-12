@@ -1,7 +1,11 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.HandCrafted.English.Syntax
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.Languages.GF.HandCrafted.English.Relatives
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Relatives
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Linearization
 

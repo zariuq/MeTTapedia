@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
 
 /-!
 # Exact active-evaluation equations for captured computations
@@ -10,6 +12,9 @@ by syntactic substitution. These are equations for active evaluation, not a
 congruence under arbitrary source capture or allocation, and not eta or monad
 laws. Their machine corollaries concern completed runs, not equal fuel or work.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

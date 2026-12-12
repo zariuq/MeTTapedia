@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairSelection
 
 /-!
 # Two selected contextual occurrences retain their respective arities
@@ -7,6 +9,8 @@ Each selected name moves to its own port. Parameter renaming and observation
 commute with that same change of frame, including when the two observations
 were presented with separate result-sort indices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

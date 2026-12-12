@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceJudgmentBoards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceJudgmentBoards
 
 /-!
 # Actual selected premise ports become open-derivation assumptions
@@ -9,6 +11,9 @@ position repeatedly. Neither value equality nor a set of premise values
 replaces these positions. The source rule node is recovered from successful
 activation, including source-side admission conditions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

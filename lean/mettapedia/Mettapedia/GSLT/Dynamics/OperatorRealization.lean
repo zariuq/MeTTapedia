@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RevisionedOccurrenceStore
+module
+
+public import Mettapedia.Machines.RevisionedOccurrenceStore
 
 /-!
 # Open principles for executable operator realizations
@@ -27,6 +29,9 @@ the obligation for such an extension: accepted rich evidence must erase to
 accepted core evidence.  Thus the module guides implementations without
 closing the design space around its present vocabulary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.OperatorRealization
 
@@ -543,7 +548,7 @@ def legs (trace : TransferTrace Backend Revision Payload Observer PlanId DeltaId
     List (TransferLeg Backend Revision Payload Observer PlanId DeltaId) :=
   trace.head :: trace.tail
 
-private def finalLeg
+def finalLeg
     (head : TransferLeg Backend Revision Payload Observer PlanId DeltaId) :
     List (TransferLeg Backend Revision Payload Observer PlanId DeltaId) →
     TransferLeg Backend Revision Payload Observer PlanId DeltaId
@@ -570,7 +575,7 @@ def targetRevision
     Revision :=
   (finalLeg trace.head trace.tail).delta.targetRevision
 
-private def connectedFrom [DecidableEq Backend] [DecidableEq Revision]
+def connectedFrom [DecidableEq Backend] [DecidableEq Revision]
     [DecidableEq DeltaId]
     (previous : TransferLeg Backend Revision Payload Observer PlanId DeltaId) :
     List (TransferLeg Backend Revision Payload Observer PlanId DeltaId) → Bool
@@ -813,12 +818,12 @@ theorem forged_parallel_after_decline_rejected :
     accepts false snapshot plan delta receipt = false := by
   decide
 
-private def retarget (backend : Backend) (revision : Revision)
+def retarget (backend : Backend) (revision : Revision)
     (occurrence : OccurrenceId Backend Revision) :
     OccurrenceId Backend Revision :=
   ⟨⟨backend, revision⟩, occurrence.logicalIndex⟩
 
-private def serialDelta
+def serialDelta
     (current : Snapshot Backend Revision Payload)
     (operator : OperatorPlan Backend Revision Observer PlanId) :
     Delta Backend Revision Payload DeltaId where
@@ -830,7 +835,7 @@ private def serialDelta
   entries := operator.authoredOccurrences.map fun occurrence =>
     (retarget operator.targetBackend (current.revision + 1) occurrence, ())
 
-private def serialReceipt
+def serialReceipt
     (current : Snapshot Backend Revision Payload)
     (operator : OperatorPlan Backend Revision Observer PlanId) :
     Receipt Backend Revision Observer PlanId DeltaId where
@@ -846,7 +851,7 @@ private def serialReceipt
   emittedOccurrences :=
     (serialDelta current operator).entries.map Prod.fst
 
-private def serialRun
+def serialRun
     (current : Snapshot Backend Revision Payload)
     (operator : OperatorPlan Backend Revision Observer PlanId) :
     Option (Delta Backend Revision Payload DeltaId ×

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
-import Mettapedia.Languages.MeTTa.HE.ScalarValueCasts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentQueryTransport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+public import Mettapedia.Languages.MeTTa.HE.ScalarValueCasts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeArgumentQueryTransport
 
 /-!
 # Actual inferred conditional admission, with held branch cuts
@@ -9,6 +11,8 @@ The operator read earns its fresh arrow. The comparison is actually inferred
 as Bool; neither held branch is inferred. The return constraint then builds
 the selected frame under the original caller, including its old aliases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

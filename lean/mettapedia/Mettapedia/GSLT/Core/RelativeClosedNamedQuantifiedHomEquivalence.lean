@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedBareComparison
-import Mettapedia.CategoryTheory.QuantifiedImplicativeProgramForget
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedBareComparison
+public import Mettapedia.CategoryTheory.QuantifiedImplicativeProgramForget
 
 /-!
 # Bare program maps classify the complete named logical extension
@@ -10,6 +12,9 @@ comparisons. No primitive-admission premise is supplied by the caller.
 The hom correspondence retains arbitrary original theories, chosen modal
 and constructor origins, and independently supplied complete targets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchEntry
 
 /-!
 # Authored size/collapse entry for an arbitrary raw body
@@ -8,6 +10,9 @@ child. The original equations, caller continuation and surrounding scopes
 are retained. This entry neither evaluates the body nor assumes a worker,
 completed collection or successful result copy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

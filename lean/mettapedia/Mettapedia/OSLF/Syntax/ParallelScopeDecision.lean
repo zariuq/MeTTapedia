@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.SupportSeparatedDecision
-import Mettapedia.OSLF.Syntax.ParallelScopeGradeZero
-import Mettapedia.OSLF.Syntax.EquationalQuotient
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Algebra.SupportSeparatedDecision
+public import Mettapedia.OSLF.Syntax.ParallelScopeGradeZero
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Actual quotient membership for separated parallel scopes
@@ -13,6 +15,8 @@ the authored equations. Composite scope membership is defined by actual
 quotient components. The one-pass inventory decision is proved equivalent
 to that existential definition; it is not used to define membership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

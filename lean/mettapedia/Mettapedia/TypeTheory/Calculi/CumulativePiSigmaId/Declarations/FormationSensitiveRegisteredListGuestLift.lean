@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedContainerInduction
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeList
+module
+
+public import Mettapedia.TypeTheory.IndexedContainerInduction
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeList
 
 /-!
 # A proof-relevant guest lift for registered Lists
@@ -14,6 +16,9 @@ The result qualifies canonical finite List spines.  An arbitrary open List
 term still needs the native List eliminator in the generated nested recursor;
 that later compiler edge is not claimed here.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

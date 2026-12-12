@@ -1,9 +1,14 @@
-import Mettapedia.Machines.VersionedValidation.Versions
-import Mettapedia.Algorithms.Collections.StableKeyEncoding
+module
+
+public import Mettapedia.Machines.VersionedValidation.Versions
+public import Mettapedia.Algorithms.Collections.StableKeyEncoding
 
 /-! Ordered occurrences of a space are the source. A declaration catalogue is a
 projection, not ownership of the corresponding rows. An import search also reads
 its resolution path. The classifications below are parameters of the language. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Contracts.LiveTheoryProjections
 
@@ -81,7 +86,7 @@ def read [DecidableEq N] (c : Classifier N R) (w : World S R) (p : Port S N) : R
 @[simp] theorem read_whole [DecidableEq N] (c : Classifier N R) (w : World S R) (f : Field S) :
     read c w (.whole f) = fieldRead c w f := rfl
 
-private def atName (space : S) (k : Role) (n : N) :
+def atName (space : S) (k : Role) (n : N) :
     ReadOnlyQuery.Program (Port S N) (Reply S R) (List R) :=
   .read (.named space k n) fun
     | .rows rs => .pure rs
@@ -207,10 +212,10 @@ theorem default_slot_collision :
     ([] : List Nat).idxOf 7 = ([9] : List Nat).idxOf 9 ∧
     knownCode ([] : List Nat) 7 ≠ knownCode [9] 9 := by decide
 
-private def oneAlias : Classifier Unit Nat := fun k _ =>
+def oneAlias : Classifier Unit Nat := fun k _ =>
   if k = .equation then some (some ()) else none
 
-private def edited : Cut 2 → World Unit Nat := fun t =>
+def edited : Cut 2 → World Unit Nat := fun t =>
   ⟨fun _ => [()], fun _ => if t.val = 1 then [7] else []⟩
 
 /-- An install followed by removal restores empty content, not revision zero. -/
@@ -220,7 +225,7 @@ theorem empty_after_edit :
     revision oneAlias edited 0 (.catalog () .equation) = 0 ∧
     revision oneAlias edited 2 (.catalog () .equation) = 2 := by decide +kernel
 
-private def route (selected : Bool) : World Bool Nat :=
+def route (selected : Bool) : World Bool Nat :=
   ⟨fun _ => [selected], fun s => if s then [2, 2] else [1]⟩
 
 /-- Every leaf read is unchanged. Omitting the read that *selected* the
@@ -232,7 +237,7 @@ theorem changed_import_path :
     (ReadOnlyQuery.run (read oneAlias (route true)) (resolve false .equation ())).answer = [2, 2] := by
   exact ⟨fun _ => rfl, rfl, rfl⟩
 
-private def heads : Classifier Nat (Option Nat) := fun k head =>
+def heads : Classifier Nat (Option Nat) := fun k head =>
   if k = .rewrite then some head else none
 
 theorem wildcard_reaches_previously_missing :

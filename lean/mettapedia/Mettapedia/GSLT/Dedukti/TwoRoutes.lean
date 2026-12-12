@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.TypingSubstitution
-import Mettapedia.GSLT.Dedukti.Phenomena
-import Mettapedia.Languages.OpenTheory.EtaNotDerivable
+module
+
+public import Mettapedia.GSLT.Dedukti.TypingSubstitution
+public import Mettapedia.GSLT.Dedukti.Phenomena
+public import Mettapedia.Languages.OpenTheory.EtaNotDerivable
 
 /-!
 # Two routes for higher-order logic: the native kernel and the Dedukti encoding
@@ -52,6 +54,9 @@ the native terms and theorems to the terms of the encoding is not
 formalized: the statements on the two sides are about the same sequents by
 the definition of the translation in the paper, not by a Lean theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

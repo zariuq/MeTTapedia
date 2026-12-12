@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualLadder
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadder
 
 /-!
 # Retained typed values under context refinement
@@ -9,6 +11,8 @@ Transport uses that equality explicitly and commutes with further
 substitution. Equality here is the equality of the chosen model; no
 reflection into another calculus's conversion relation is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

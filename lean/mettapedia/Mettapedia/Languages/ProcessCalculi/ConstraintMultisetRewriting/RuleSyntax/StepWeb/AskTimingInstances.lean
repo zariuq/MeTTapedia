@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTiming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Unique
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Plain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Product
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTiming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Unique
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Plain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Product
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
 
 /-!
 # The ask-timing law, instantiated across the step web
@@ -96,6 +98,8 @@ its tells (`locatedBeforeTells_iff`), it is included in the located admission, e
 that tells nothing, and with one location it is one match before its tells
 (`one_location_beforeTells_iff`, the counterpart of `one_location_admits_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -625,8 +629,8 @@ variable {O : Type uOcc}
 /-- **The firing moves of a bag of worlds through a transition relation for each program**: one world
 moves by the relation of its program with the space, and no other world and not the space changes. -/
 def WorldFires (succ : Program Tm → State Tm O → State Tm O → Prop) (W W' : Worlds.Bag Tm O) : Prop :=
-  ∃ (rest : Multiset (System Tm O)) (space : Program Tm) (S : System Tm O) (t : State Tm O),
-    succ (S.program ∪ space) S.state t ∧ W = ⟨S ::ₘ rest, space⟩ ∧
+  ∃ (rest : Multiset (System Tm O)) (space : Set (Rule Tm)) (S : System Tm O) (t : State Tm O),
+    succ (S.program + Program.ofSet space) S.state t ∧ W = ⟨S ::ₘ rest, space⟩ ∧
       W' = ⟨(⟨S.program, t⟩ : System Tm O) ::ₘ rest, space⟩
 
 /-- Firing moves are monotone in the transition relations. -/
@@ -672,7 +676,7 @@ theorem move_of_firesBeforeTells (J : Worlds.Joining X O) {W W' : Worlds.Bag Tm 
 /-- **Worlds, equality**: where every rule of every world's program and of the space tells nothing or
 asks nothing, the firing moves before and after the tells are the same. -/
 theorem firesBeforeTells_iff {W W' : Worlds.Bag Tm O}
-    (quiet : ∀ S ∈ W.worlds, ∀ r ∈ S.program ∪ W.space,
+    (quiet : ∀ S ∈ W.worlds, ∀ r ∈ S.program + Program.ofSet W.space,
       r.body.tell = [] ∨ (r.body.checks = [] ∧ r.collect = [])) :
     FiresBeforeTells X E W W' ↔ Worlds.Fires (Worlds.events X O E) W W' := by
   refine ⟨fires_of_firesBeforeTells X E, fun fires => ?_⟩

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedDriverReading
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.AuthoredControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedDriverReading
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.AuthoredControls
 
 /-!
 # The authored normalized profile, read at the front door
@@ -18,6 +20,9 @@ its reference structure, with the provider's rows as the relation environment (`
   `Two` to `Done`.
 - **The reading** (`reading`): the agreement, and the observation `Done` as the formula `is Done`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -209,7 +214,9 @@ theorem stepValid_cases {redex contractum : Pattern} {witness : Witness}
     obtain ⟨left, right, premiseFree, undeclared⟩ := shape
     rw [matchRule_eq_matchPattern (leftByCapture_of_binderFree undeclared (by rw [left]; rfl)), left] at matched
     refine ⟨matchPattern_atom matched, ?_⟩
-    rw [ruleReduct?_of_undeclared undeclared, right, Option.some.injEq] at reduced
+    rw [ruleReduct?_of_undeclared undeclared (keepsCaptures_of_binderFree (by
+      simp only [captureSites, captureSitesOf, premiseFree, left, List.foldl_nil]; decide) _), right,
+      Option.some.injEq] at reduced
     rw [← reduced]
     rfl
 

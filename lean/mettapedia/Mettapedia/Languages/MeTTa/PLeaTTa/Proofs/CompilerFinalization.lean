@@ -6,7 +6,11 @@ Purpose: Prove that source-facing compilation solves and erases every
   translation-time alias before executable goals are exposed.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

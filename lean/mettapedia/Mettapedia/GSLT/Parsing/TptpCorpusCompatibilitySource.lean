@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
-import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredValueCodec
+public import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+public import Mathlib.Tactic
 
 /-!
 # Source-connected TPTP corpus-compatibility refinement
@@ -19,6 +21,9 @@ and that removing the known appended alternatives recovers the source.  The
 final section selects the relevant equations from both live authored files, so
 the model is tied to the programs used to construct the frozen reader.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -170,13 +175,13 @@ theorem scanBefore_found_reconstruct
       cases entry with
       | rule name expression span =>
           by_cases equal : name = target
-          · rw [scanBefore, if_pos equal] at found
+          · rw [scanBefore, ite_eq_left equal] at found
             have fields := scanAfter_found_fields found
             rcases fields with rfl
             refine ⟨rfl, rfl, equal, ?_⟩
             simpa [RuleEntry.entry, List.reverse_cons, List.append_assoc,
               equal] using invariant
-          · rw [scanBefore, if_neg equal] at found
+          · rw [scanBefore, ite_eq_right equal] at found
             apply ih (prefixReverse := .rule name expression span :: prefixReverse)
             · simpa [List.reverse_cons, List.append_assoc] using invariant
             · exact found

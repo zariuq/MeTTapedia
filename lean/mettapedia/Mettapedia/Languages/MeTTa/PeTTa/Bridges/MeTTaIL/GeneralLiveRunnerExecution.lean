@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
-import Mettapedia.Machines.ResumableSearchRunner
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+public import Mettapedia.Machines.ResumableSearchRunner
+
+@[expose] public section
 
 /-!
 # Whole runs of an admitted plan through the PeTTa driver
@@ -646,16 +650,16 @@ def source : ProgramQuotation.QuotedProgram :=
 /-- The driver with its resumption, then the runner. -/
 def runtime : Program := GeneralProgramResumptionExecution.runtime.append source.program
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+protected abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev terms (values : List Term) : Atom := encoded (encodeList id values)
-private abbrev names (values : List String) : Atom := terms (values.map Term.string)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
-private abbrev tableValue (table : List (String × TypeExpr)) : Atom :=
-  encoded (PremiseOperationsExecution.DeclarationTyping.freeContextTerm table)
+protected abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+protected abbrev number (value : Nat) : Atom := GeneralLiveRunnerExecution.encoded (.natural value)
+protected abbrev terms (values : List Term) : Atom := GeneralLiveRunnerExecution.encoded (encodeList id values)
+protected abbrev names (values : List String) : Atom := GeneralLiveRunnerExecution.terms (values.map Term.string)
+protected abbrev patternValue (pattern : Pattern) : Atom := GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodePattern pattern)
+private abbrev patternsValue (patterns : List Pattern) : Atom := GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodePatterns patterns)
+protected abbrev tableValue (table : List (String × TypeExpr)) : Atom :=
+  GeneralLiveRunnerExecution.encoded (PremiseOperationsExecution.DeclarationTyping.freeContextTerm table)
 
 /-! ### The code beneath the runner -/
 
@@ -763,7 +767,7 @@ private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns runtime (bindings helper values) state (equation helper).body state answer) :
-    PureReturns runtime caller state (a helper.head arguments) state answer := by
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a helper.head arguments) state answer := by
   apply PureData.raw_authored_call_return runtime caller (bindings helper values) state state
     helper.head arguments (equation helper).body answer
     (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
@@ -780,8 +784,8 @@ private theorem helper_capture (helper : Helper) (caller : Subst) (state : State
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
-    (returned : PureReturns runtime [] state (a helper.head values) state answer) :
-    PureReturns runtime caller state (a helper.head arguments) state answer := by
+    (returned : PureReturns runtime [] state (GeneralLiveRunnerExecution.a helper.head values) state answer) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a helper.head arguments) state answer := by
   apply PureData.raw_capture_returns runtime [] caller state state helper.head values arguments answer
   · cases helper <;> decide +kernel
   · intro index bounded
@@ -799,7 +803,7 @@ private theorem branch_returns (caller selected : Subst) (state : State)
     (matched : SpaceSemantics.selectCase caller value rows = some (selected, body))
     (continued : PureReturns runtime selected state body state answer) :
     PureReturns runtime caller state
-      (a "case" [expression, .expression (rows.map fun row => .expression [row.1, row.2])]) state answer :=
+      (GeneralLiveRunnerExecution.a "case" [expression, .expression (rows.map fun row => .expression [row.1, row.2])]) state answer :=
   case_returns runtime caller selected state state state expression value body answer _ rows
     (read_cases_encoded _) computed matched continued
 
@@ -808,7 +812,7 @@ private theorem named_let_returns (caller : Subst) (state : State)
     (fresh : caller.lookup name = none)
     (computed : PureReturns runtime caller state expression state value)
     (continued : PureReturns runtime ((name, value) :: caller) state body state answer) :
-    PureReturns runtime caller state (a "let" [v name, expression, body]) state answer := by
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "let" [v name, expression, body]) state answer := by
   apply let_returns runtime caller ((name, value) :: caller) state state state
     (v name) expression body value answer computed
   · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, fresh]
@@ -818,7 +822,7 @@ private theorem template_constructor (head : String) (arguments : List Atom)
     (constructor : head ∈ ["LCons", "Binding", "Some", "PremiseEnvironment", "RuleJobReceipt", "LiveRunning",
       "LiveDone", "LiveBlocked", "LiveTrace"])
     (children : ∀ child ∈ arguments, PureData.Template runtime child) :
-    PureData.Template runtime (a head arguments) := by
+    PureData.Template runtime (GeneralLiveRunnerExecution.a head arguments) := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at constructor
   rcases constructor with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
   all_goals exact PureData.Template.constructor _ _ (by decide +kernel) (by decide) children
@@ -838,70 +842,70 @@ local macro "live_template" : tactic => `(tactic|
 
 private def appendCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", v "right"),
-   (a "LCons" [v "first", v "rest"],
-    a "let" [v "tail", a "gslt:live:append" [v "rest", v "right"], a "LCons" [v "first", v "tail"]])]
+   (GeneralLiveRunnerExecution.a "LCons" [v "first", v "rest"],
+    GeneralLiveRunnerExecution.a "let" [v "tail", GeneralLiveRunnerExecution.a "gslt:live:append" [v "rest", v "right"], GeneralLiveRunnerExecution.a "LCons" [v "first", v "tail"]])]
 
 private theorem append_shape : (equation .append).body =
-    a "case" [v "left", .expression (appendCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "left", .expression (appendCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 /-- List concatenation keeps every element in order. -/
 theorem append_returns (state : State) (left right : List Term) :
-    PureReturns runtime [] state (a "gslt:live:append" [terms left, terms right]) state (terms (left ++ right)) := by
+    PureReturns runtime [] state (GeneralLiveRunnerExecution.a "gslt:live:append" [GeneralLiveRunnerExecution.terms left, GeneralLiveRunnerExecution.terms right]) state (GeneralLiveRunnerExecution.terms (left ++ right)) := by
   induction left with
   | nil =>
-      let caller := bindings .append [terms [], terms right]
-      apply helper_call .append [] state _ [terms [], terms right] _ rfl (closed_arguments _)
+      let caller := bindings .append [GeneralLiveRunnerExecution.terms [], GeneralLiveRunnerExecution.terms right]
+      apply helper_call .append [] state _ [GeneralLiveRunnerExecution.terms [], GeneralLiveRunnerExecution.terms right] _ rfl (closed_arguments _)
       rw [append_shape]
       apply branch_returns caller caller state _ (.symbol "LNil") appendCases (v "right") _
-      · simpa [caller, bindings, Helper.names, terms, encodeList, CettaWireAtom.encode, applySubst,
+      · simpa [caller, bindings, Helper.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode, applySubst,
           Subst.lookup] using variable_returns runtime caller state "left"
       · simp [caller, bindings, Helper.names, appendCases, SpaceSemantics.selectCase,
           SpaceSemantics.matchValue, matchAtom]
       · simpa [caller, bindings, Helper.names, applySubst, Subst.lookup] using
           variable_returns runtime caller state "right"
   | cons first rest ih =>
-      let value := terms (first :: rest)
-      let caller := bindings .append [value, terms right]
-      let selected := [("rest", terms rest), ("first", encoded first)] ++ caller
-      let finished := ("tail", terms (rest ++ right)) :: selected
-      apply helper_call .append [] state _ [value, terms right] _ rfl (closed_arguments _)
+      let value := GeneralLiveRunnerExecution.terms (first :: rest)
+      let caller := bindings .append [value, GeneralLiveRunnerExecution.terms right]
+      let selected := [("rest", GeneralLiveRunnerExecution.terms rest), ("first", GeneralLiveRunnerExecution.encoded first)] ++ caller
+      let finished := ("tail", GeneralLiveRunnerExecution.terms (rest ++ right)) :: selected
+      apply helper_call .append [] state _ [value, GeneralLiveRunnerExecution.terms right] _ rfl (closed_arguments _)
       rw [append_shape]
       apply branch_returns caller selected state _ value appendCases
-        (a "let" [v "tail", a "gslt:live:append" [v "rest", v "right"], a "LCons" [v "first", v "tail"]]) _
+        (GeneralLiveRunnerExecution.a "let" [v "tail", GeneralLiveRunnerExecution.a "gslt:live:append" [v "rest", v "right"], GeneralLiveRunnerExecution.a "LCons" [v "first", v "tail"]]) _
       · exact variable_returns runtime caller state "left"
-      · simp [selected, caller, value, bindings, Helper.names, appendCases, terms,
+      · simp [selected, caller, value, bindings, Helper.names, appendCases, GeneralLiveRunnerExecution.terms,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
-          matchAtom, Subst.lookup, encoded]
-      · apply named_let_returns selected state "tail" _ (terms (rest ++ right))
+          matchAtom, Subst.lookup, GeneralLiveRunnerExecution.encoded]
+      · apply named_let_returns selected state "tail" _ (GeneralLiveRunnerExecution.terms (rest ++ right))
         · simp [selected, caller, bindings, Helper.names, Subst.lookup]
-        · apply helper_capture .append selected state [v "rest", v "right"] [terms rest, terms right] _ rfl
+        · apply helper_capture .append selected state [v "rest", v "right"] [GeneralLiveRunnerExecution.terms rest, GeneralLiveRunnerExecution.terms right] _ rfl
           · simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]
           · exact ih
-        · have template : PureData.Template runtime (a "LCons" [v "first", v "tail"]) := by live_template
-          simpa [finished, selected, caller, bindings, Helper.names, terms, encodeList, CettaWireAtom.encode,
+        · have template : PureData.Template runtime (GeneralLiveRunnerExecution.a "LCons" [v "first", v "tail"]) := by live_template
+          simpa [finished, selected, caller, bindings, Helper.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode,
             CettaWireAtom.encodeMany, applySubst, applySubst.applySubstList, Subst.lookup] using
             PureData.template_return runtime finished state _ template
 
 private theorem append_names_captured (caller : Subst) (state : State) (left right : List String)
-    (one two : Atom) (captured : [one, two].map (applySubst caller) = [names left, names right]) :
-    PureReturns runtime caller state (a "gslt:live:append" [one, two]) state (names (left ++ right)) := by
-  have joined := helper_capture .append caller state [one, two] [names left, names right] _ rfl captured
+    (one two : Atom) (captured : [one, two].map (applySubst caller) = [GeneralLiveRunnerExecution.names left, GeneralLiveRunnerExecution.names right]) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "gslt:live:append" [one, two]) state (GeneralLiveRunnerExecution.names (left ++ right)) := by
+  have joined := helper_capture .append caller state [one, two] [GeneralLiveRunnerExecution.names left, GeneralLiveRunnerExecution.names right] _ rfl captured
     (append_returns state (left.map Term.string) (right.map Term.string))
-  simpa only [names, List.map_append, Helper.head] using joined
+  simpa only [GeneralLiveRunnerExecution.names, List.map_append, Helper.head] using joined
 
 private def restCases : SpaceSemantics.Cases :=
-  [(.symbol "RNone", .symbol "LNil"), (a "RSome" [v "name"], a "LCons" [v "name", .symbol "LNil"])]
+  [(.symbol "RNone", .symbol "LNil"), (GeneralLiveRunnerExecution.a "RSome" [v "name"], GeneralLiveRunnerExecution.a "LCons" [v "name", .symbol "LNil"])]
 
 private theorem rest_shape : (equation .restNames).body =
-    a "case" [v "rest", .expression (restCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "rest", .expression (restCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 theorem rest_names_returns (state : State) (rest : Option String) :
     PureReturns runtime [] state
-      (a "gslt:live:rest-names" [encoded (InferenceCettaWire.encodeRest rest)]) state (names rest.toList) := by
-  let caller := bindings .restNames [encoded (InferenceCettaWire.encodeRest rest)]
-  apply helper_call .restNames [] state _ [encoded (InferenceCettaWire.encodeRest rest)] _ rfl (closed_arguments _)
+      (GeneralLiveRunnerExecution.a "gslt:live:rest-names" [GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeRest rest)]) state (GeneralLiveRunnerExecution.names rest.toList) := by
+  let caller := bindings .restNames [GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeRest rest)]
+  apply helper_call .restNames [] state _ [GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeRest rest)] _ rfl (closed_arguments _)
   rw [rest_shape]
   cases rest with
   | none =>
@@ -910,61 +914,61 @@ theorem rest_names_returns (state : State) (rest : Option String) :
     · simp [caller, bindings, Helper.names, restCases, InferenceCettaWire.encodeRest, CettaWireAtom.encode,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom, Subst.lookup, applySubst]
     · have template : PureData.Template runtime (.symbol "LNil") := PureData.Template.symbol _
-      simpa [names, terms, encodeList, CettaWireAtom.encode, applySubst] using
+      simpa [GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode, applySubst] using
         PureData.template_return runtime caller state _ template
   | some name =>
-    let selected := ("name", encoded (.string name)) :: caller
-    apply branch_returns caller selected state _ _ restCases (a "LCons" [v "name", .symbol "LNil"]) _
+    let selected := ("name", GeneralLiveRunnerExecution.encoded (.string name)) :: caller
+    apply branch_returns caller selected state _ _ restCases (GeneralLiveRunnerExecution.a "LCons" [v "name", .symbol "LNil"]) _
       (variable_returns runtime caller state "rest")
     · simp [selected, caller, bindings, Helper.names, restCases, InferenceCettaWire.encodeRest,
         CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
         SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, applySubst]
-    · have template : PureData.Template runtime (a "LCons" [v "name", .symbol "LNil"]) := by live_template
-      simpa [selected, names, terms, encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst,
+    · have template : PureData.Template runtime (GeneralLiveRunnerExecution.a "LCons" [v "name", .symbol "LNil"]) := by live_template
+      simpa [selected, GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst,
         applySubst.applySubstList, Subst.lookup] using PureData.template_return runtime selected state _ template
 
 /-! ### Free names -/
 
 private def substCases : Atom :=
-  a "let" [v "left", a "gslt:live:free-names" [v "body"],
-    a "let" [v "right", a "gslt:live:free-names" [v "replacement"],
-      a "gslt:live:append" [v "left", v "right"]]]
+  GeneralLiveRunnerExecution.a "let" [v "left", GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "body"],
+    GeneralLiveRunnerExecution.a "let" [v "right", GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "replacement"],
+      GeneralLiveRunnerExecution.a "gslt:live:append" [v "left", v "right"]]]
 
 private def collectionCases : Atom :=
-  a "let" [v "inner", a "gslt:live:free-names-list" [v "elements"],
-    a "let" [v "tail", a "gslt:live:rest-names" [v "rest"],
-      a "gslt:live:append" [v "inner", v "tail"]]]
+  GeneralLiveRunnerExecution.a "let" [v "inner", GeneralLiveRunnerExecution.a "gslt:live:free-names-list" [v "elements"],
+    GeneralLiveRunnerExecution.a "let" [v "tail", GeneralLiveRunnerExecution.a "gslt:live:rest-names" [v "rest"],
+      GeneralLiveRunnerExecution.a "gslt:live:append" [v "inner", v "tail"]]]
 
 private def freeCases : SpaceSemantics.Cases :=
-  [(a "Var" [v "index"], .symbol "LNil"),
-   (a "FVar" [v "name"], a "LCons" [v "name", .symbol "LNil"]),
-   (a "PApp" [v "label", v "arguments"], a "gslt:live:free-names-list" [v "arguments"]),
-   (a "PLam" [v "binder", v "body"], a "gslt:live:free-names" [v "body"]),
-   (a "PMultiLam" [v "arity", v "binders", v "body"], a "gslt:live:free-names" [v "body"]),
-   (a "PSubst" [v "body", v "replacement"], substCases),
-   (a "PCollection" [v "kind", v "elements", v "rest"], collectionCases)]
+  [(GeneralLiveRunnerExecution.a "Var" [v "index"], .symbol "LNil"),
+   (GeneralLiveRunnerExecution.a "FVar" [v "name"], GeneralLiveRunnerExecution.a "LCons" [v "name", .symbol "LNil"]),
+   (GeneralLiveRunnerExecution.a "PApp" [v "label", v "arguments"], GeneralLiveRunnerExecution.a "gslt:live:free-names-list" [v "arguments"]),
+   (GeneralLiveRunnerExecution.a "PLam" [v "binder", v "body"], GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "body"]),
+   (GeneralLiveRunnerExecution.a "PMultiLam" [v "arity", v "binders", v "body"], GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "body"]),
+   (GeneralLiveRunnerExecution.a "PSubst" [v "body", v "replacement"], substCases),
+   (GeneralLiveRunnerExecution.a "PCollection" [v "kind", v "elements", v "rest"], collectionCases)]
 
 private theorem free_shape : (equation .freeNames).body =
-    a "case" [v "pattern", .expression (freeCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "pattern", .expression (freeCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private def freeListBody : Atom :=
-  a "let" [v "head", a "gslt:live:free-names" [v "pattern"],
-    a "let" [v "tail", a "gslt:live:free-names-list" [v "rest"],
-      a "gslt:live:append" [v "head", v "tail"]]]
+  GeneralLiveRunnerExecution.a "let" [v "head", GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "pattern"],
+    GeneralLiveRunnerExecution.a "let" [v "tail", GeneralLiveRunnerExecution.a "gslt:live:free-names-list" [v "rest"],
+      GeneralLiveRunnerExecution.a "gslt:live:append" [v "head", v "tail"]]]
 
 private def freeListCases : SpaceSemantics.Cases :=
-  [(.symbol "LNil", .symbol "LNil"), (a "LCons" [v "pattern", v "rest"], freeListBody)]
+  [(.symbol "LNil", .symbol "LNil"), (GeneralLiveRunnerExecution.a "LCons" [v "pattern", v "rest"], freeListBody)]
 
 private theorem free_list_shape : (equation .freeNamesList).body =
-    a "case" [v "patterns", .expression (freeListCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "patterns", .expression (freeListCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private theorem free_list_of (state : State) (patterns : List Pattern)
     (elements : ∀ pattern ∈ patterns, PureReturns runtime [] state
-      (a "gslt:live:free-names" [patternValue pattern]) state (names pattern.freeFvarNames)) :
-    PureReturns runtime [] state (a "gslt:live:free-names-list" [patternsValue patterns]) state
-      (names (patterns.flatMap Pattern.freeFvarNames)) := by
+      (GeneralLiveRunnerExecution.a "gslt:live:free-names" [GeneralLiveRunnerExecution.patternValue pattern]) state (GeneralLiveRunnerExecution.names pattern.freeFvarNames)) :
+    PureReturns runtime [] state (GeneralLiveRunnerExecution.a "gslt:live:free-names-list" [patternsValue patterns]) state
+      (GeneralLiveRunnerExecution.names (patterns.flatMap Pattern.freeFvarNames)) := by
   induction patterns with
   | nil =>
     let caller := bindings .freeNamesList [patternsValue []]
@@ -975,28 +979,28 @@ private theorem free_list_of (state : State) (patterns : List Pattern)
     · simp [caller, bindings, Helper.names, freeListCases, patternsValue, InferenceCettaWire.encodePatterns,
         CettaWireAtom.encode, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
         applySubst]
-    · simpa [names, terms, encodeList, CettaWireAtom.encode, applySubst] using
+    · simpa [GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode, applySubst] using
         PureData.template_return runtime caller state _ (PureData.Template.symbol "LNil")
   | cons pattern rest ih =>
     let caller := bindings .freeNamesList [patternsValue (pattern :: rest)]
-    let selected := [("rest", patternsValue rest), ("pattern", patternValue pattern)] ++ caller
-    let withHead := ("head", names pattern.freeFvarNames) :: selected
-    let final := ("tail", names (rest.flatMap Pattern.freeFvarNames)) :: withHead
+    let selected := [("rest", patternsValue rest), ("pattern", GeneralLiveRunnerExecution.patternValue pattern)] ++ caller
+    let withHead := ("head", GeneralLiveRunnerExecution.names pattern.freeFvarNames) :: selected
+    let final := ("tail", GeneralLiveRunnerExecution.names (rest.flatMap Pattern.freeFvarNames)) :: withHead
     apply helper_call .freeNamesList [] state _ [patternsValue (pattern :: rest)] _ rfl (closed_arguments _)
     rw [free_list_shape]
     apply branch_returns caller selected state _ _ freeListCases freeListBody _
       (variable_returns runtime caller state "patterns")
-    · simp [selected, caller, bindings, Helper.names, freeListCases, patternsValue, patternValue,
+    · simp [selected, caller, bindings, Helper.names, freeListCases, patternsValue, GeneralLiveRunnerExecution.patternValue,
         InferenceCettaWire.encodePatterns, CettaWireAtom.encode, CettaWireAtom.encodeMany,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
         Subst.lookup, applySubst]
     · unfold freeListBody
-      apply named_let_returns selected state "head" _ (names pattern.freeFvarNames)
+      apply named_let_returns selected state "head" _ (GeneralLiveRunnerExecution.names pattern.freeFvarNames)
       · simp [selected, caller, bindings, Helper.names, Subst.lookup]
-      · exact helper_capture .freeNames selected state [v "pattern"] [patternValue pattern] _ rfl
+      · exact helper_capture .freeNames selected state [v "pattern"] [GeneralLiveRunnerExecution.patternValue pattern] _ rfl
           (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
           (elements pattern List.mem_cons_self)
-      · apply named_let_returns withHead state "tail" _ (names (rest.flatMap Pattern.freeFvarNames))
+      · apply named_let_returns withHead state "tail" _ (GeneralLiveRunnerExecution.names (rest.flatMap Pattern.freeFvarNames))
         · simp [withHead, selected, caller, bindings, Helper.names, Subst.lookup]
         · exact helper_capture .freeNamesList withHead state [v "rest"] [patternsValue rest] _ rfl
             (by simp [withHead, selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
@@ -1008,43 +1012,43 @@ private theorem free_list_of (state : State) (patterns : List Pattern)
 /-- **Free names.** The authored walk lists the free variables of every pattern, in order and
 with repetitions, exactly as `Pattern.freeFvarNames`. -/
 theorem free_names_returns (state : State) (pattern : Pattern) :
-    PureReturns runtime [] state (a "gslt:live:free-names" [patternValue pattern]) state
-      (names pattern.freeFvarNames) := by
+    PureReturns runtime [] state (GeneralLiveRunnerExecution.a "gslt:live:free-names" [GeneralLiveRunnerExecution.patternValue pattern]) state
+      (GeneralLiveRunnerExecution.names pattern.freeFvarNames) := by
   induction pattern using Pattern.inductionOn with
   | hbvar index =>
-    let caller := bindings .freeNames [patternValue (.bvar index)]
-    let selected := ("index", number index) :: caller
-    apply helper_call .freeNames [] state _ [patternValue (.bvar index)] _ rfl (closed_arguments _)
+    let caller := bindings .freeNames [GeneralLiveRunnerExecution.patternValue (.bvar index)]
+    let selected := ("index", GeneralLiveRunnerExecution.number index) :: caller
+    apply helper_call .freeNames [] state _ [GeneralLiveRunnerExecution.patternValue (.bvar index)] _ rfl (closed_arguments _)
     rw [free_shape]
     apply branch_returns caller selected state _ _ freeCases (.symbol "LNil") _
       (variable_returns runtime caller state "pattern")
-    · simp [selected, caller, bindings, Helper.names, freeCases, patternValue, InferenceCettaWire.encodePattern,
+    · simp [selected, caller, bindings, Helper.names, freeCases, GeneralLiveRunnerExecution.patternValue, InferenceCettaWire.encodePattern,
         CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
         SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, applySubst]
-    · simpa [names, terms, encodeList, CettaWireAtom.encode, Pattern.freeFvarNames, applySubst] using
+    · simpa [GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode, Pattern.freeFvarNames, applySubst] using
         PureData.template_return runtime selected state _ (PureData.Template.symbol "LNil")
   | hfvar name =>
-    let caller := bindings .freeNames [patternValue (.fvar name)]
-    let selected := ("name", encoded (.string name)) :: caller
-    apply helper_call .freeNames [] state _ [patternValue (.fvar name)] _ rfl (closed_arguments _)
+    let caller := bindings .freeNames [GeneralLiveRunnerExecution.patternValue (.fvar name)]
+    let selected := ("name", GeneralLiveRunnerExecution.encoded (.string name)) :: caller
+    apply helper_call .freeNames [] state _ [GeneralLiveRunnerExecution.patternValue (.fvar name)] _ rfl (closed_arguments _)
     rw [free_shape]
-    apply branch_returns caller selected state _ _ freeCases (a "LCons" [v "name", .symbol "LNil"]) _
+    apply branch_returns caller selected state _ _ freeCases (GeneralLiveRunnerExecution.a "LCons" [v "name", .symbol "LNil"]) _
       (variable_returns runtime caller state "pattern")
-    · simp [selected, caller, bindings, Helper.names, freeCases, patternValue, InferenceCettaWire.encodePattern,
+    · simp [selected, caller, bindings, Helper.names, freeCases, GeneralLiveRunnerExecution.patternValue, InferenceCettaWire.encodePattern,
         CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
         SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, applySubst]
-    · have template : PureData.Template runtime (a "LCons" [v "name", .symbol "LNil"]) := by live_template
-      simpa [selected, names, terms, encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst,
+    · have template : PureData.Template runtime (GeneralLiveRunnerExecution.a "LCons" [v "name", .symbol "LNil"]) := by live_template
+      simpa [selected, GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst,
         applySubst.applySubstList, Subst.lookup, Pattern.freeFvarNames] using
         PureData.template_return runtime selected state _ template
   | happly label arguments ih =>
-    let caller := bindings .freeNames [patternValue (.apply label arguments)]
-    let selected := [("arguments", patternsValue arguments), ("label", encoded (.string label))] ++ caller
-    apply helper_call .freeNames [] state _ [patternValue (.apply label arguments)] _ rfl (closed_arguments _)
+    let caller := bindings .freeNames [GeneralLiveRunnerExecution.patternValue (.apply label arguments)]
+    let selected := [("arguments", patternsValue arguments), ("label", GeneralLiveRunnerExecution.encoded (.string label))] ++ caller
+    apply helper_call .freeNames [] state _ [GeneralLiveRunnerExecution.patternValue (.apply label arguments)] _ rfl (closed_arguments _)
     rw [free_shape]
-    apply branch_returns caller selected state _ _ freeCases (a "gslt:live:free-names-list" [v "arguments"]) _
+    apply branch_returns caller selected state _ _ freeCases (GeneralLiveRunnerExecution.a "gslt:live:free-names-list" [v "arguments"]) _
       (variable_returns runtime caller state "pattern")
-    · simp [selected, caller, bindings, Helper.names, freeCases, patternValue, patternsValue,
+    · simp [selected, caller, bindings, Helper.names, freeCases, GeneralLiveRunnerExecution.patternValue, patternsValue,
         InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
         Subst.lookup, applySubst]
@@ -1053,83 +1057,83 @@ theorem free_names_returns (state : State) (pattern : Pattern) :
         (free_list_of state arguments ih)
       simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Helper.head] using listed
   | hlambda binder body ih =>
-    let caller := bindings .freeNames [patternValue (.lambda binder body)]
-    let selected := [("body", patternValue body),
-      ("binder", encoded (InferenceCettaWire.encodeBinder binder))] ++ caller
-    apply helper_call .freeNames [] state _ [patternValue (.lambda binder body)] _ rfl (closed_arguments _)
+    let caller := bindings .freeNames [GeneralLiveRunnerExecution.patternValue (.lambda binder body)]
+    let selected := [("body", GeneralLiveRunnerExecution.patternValue body),
+      ("binder", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeBinder binder))] ++ caller
+    apply helper_call .freeNames [] state _ [GeneralLiveRunnerExecution.patternValue (.lambda binder body)] _ rfl (closed_arguments _)
     rw [free_shape]
-    apply branch_returns caller selected state _ _ freeCases (a "gslt:live:free-names" [v "body"]) _
+    apply branch_returns caller selected state _ _ freeCases (GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "body"]) _
       (variable_returns runtime caller state "pattern")
-    · simp [selected, caller, bindings, Helper.names, freeCases, patternValue,
+    · simp [selected, caller, bindings, Helper.names, freeCases, GeneralLiveRunnerExecution.patternValue,
         InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
         Subst.lookup, applySubst]
     · simpa only [Pattern.freeFvarNames, Helper.head] using helper_capture .freeNames selected state [v "body"]
-        [patternValue body] _ rfl (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) ih
+        [GeneralLiveRunnerExecution.patternValue body] _ rfl (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) ih
   | hmultiLambda arity binders body ih =>
-    let caller := bindings .freeNames [patternValue (.multiLambda arity binders body)]
-    let selected := [("body", patternValue body),
-      ("binders", encoded (InferenceCettaWire.encodeList InferenceCettaWire.CettaTerm.string binders)), ("arity", number arity)] ++ caller
-    apply helper_call .freeNames [] state _ [patternValue (.multiLambda arity binders body)] _ rfl
+    let caller := bindings .freeNames [GeneralLiveRunnerExecution.patternValue (.multiLambda arity binders body)]
+    let selected := [("body", GeneralLiveRunnerExecution.patternValue body),
+      ("binders", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeList InferenceCettaWire.CettaTerm.string binders)), ("arity", GeneralLiveRunnerExecution.number arity)] ++ caller
+    apply helper_call .freeNames [] state _ [GeneralLiveRunnerExecution.patternValue (.multiLambda arity binders body)] _ rfl
       (closed_arguments _)
     rw [free_shape]
-    apply branch_returns caller selected state _ _ freeCases (a "gslt:live:free-names" [v "body"]) _
+    apply branch_returns caller selected state _ _ freeCases (GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "body"]) _
       (variable_returns runtime caller state "pattern")
-    · simp [selected, caller, bindings, Helper.names, freeCases, patternValue,
+    · simp [selected, caller, bindings, Helper.names, freeCases, GeneralLiveRunnerExecution.patternValue,
         InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
         Subst.lookup, applySubst]
     · simpa only [Pattern.freeFvarNames, Helper.head] using helper_capture .freeNames selected state [v "body"]
-        [patternValue body] _ rfl (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) ih
+        [GeneralLiveRunnerExecution.patternValue body] _ rfl (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) ih
   | hsubst body replacement bodyIh replacementIh =>
-    let caller := bindings .freeNames [patternValue (.subst body replacement)]
-    let selected := [("replacement", patternValue replacement), ("body", patternValue body)] ++ caller
-    let withLeft := ("left", names body.freeFvarNames) :: selected
-    let final := ("right", names replacement.freeFvarNames) :: withLeft
-    apply helper_call .freeNames [] state _ [patternValue (.subst body replacement)] _ rfl (closed_arguments _)
+    let caller := bindings .freeNames [GeneralLiveRunnerExecution.patternValue (.subst body replacement)]
+    let selected := [("replacement", GeneralLiveRunnerExecution.patternValue replacement), ("body", GeneralLiveRunnerExecution.patternValue body)] ++ caller
+    let withLeft := ("left", GeneralLiveRunnerExecution.names body.freeFvarNames) :: selected
+    let final := ("right", GeneralLiveRunnerExecution.names replacement.freeFvarNames) :: withLeft
+    apply helper_call .freeNames [] state _ [GeneralLiveRunnerExecution.patternValue (.subst body replacement)] _ rfl (closed_arguments _)
     rw [free_shape]
     apply branch_returns caller selected state _ _ freeCases substCases _
       (variable_returns runtime caller state "pattern")
-    · simp [selected, caller, bindings, Helper.names, freeCases, patternValue,
+    · simp [selected, caller, bindings, Helper.names, freeCases, GeneralLiveRunnerExecution.patternValue,
         InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
         Subst.lookup, applySubst]
     · unfold substCases
-      apply named_let_returns selected state "left" _ (names body.freeFvarNames)
+      apply named_let_returns selected state "left" _ (GeneralLiveRunnerExecution.names body.freeFvarNames)
       · simp [selected, caller, bindings, Helper.names, Subst.lookup]
-      · exact helper_capture .freeNames selected state [v "body"] [patternValue body] _ rfl
+      · exact helper_capture .freeNames selected state [v "body"] [GeneralLiveRunnerExecution.patternValue body] _ rfl
           (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) bodyIh
-      · apply named_let_returns withLeft state "right" _ (names replacement.freeFvarNames)
+      · apply named_let_returns withLeft state "right" _ (GeneralLiveRunnerExecution.names replacement.freeFvarNames)
         · simp [withLeft, selected, caller, bindings, Helper.names, Subst.lookup]
-        · exact helper_capture .freeNames withLeft state [v "replacement"] [patternValue replacement] _ rfl
+        · exact helper_capture .freeNames withLeft state [v "replacement"] [GeneralLiveRunnerExecution.patternValue replacement] _ rfl
             (by simp [withLeft, selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) replacementIh
         · simpa only [Pattern.freeFvarNames] using append_names_captured final state body.freeFvarNames
             replacement.freeFvarNames (v "left") (v "right") (by simp [final, withLeft, applySubst, Subst.lookup])
   | hcollection kind elements rest ih =>
-    let caller := bindings .freeNames [patternValue (.collection kind elements rest)]
-    let selected := [("rest", encoded (InferenceCettaWire.encodeRest rest)), ("elements", patternsValue elements),
-      ("kind", encoded (InferenceCettaWire.encodeCollectionType kind))] ++ caller
-    let withInner := ("inner", names (elements.flatMap Pattern.freeFvarNames)) :: selected
-    let final := ("tail", names rest.toList) :: withInner
-    apply helper_call .freeNames [] state _ [patternValue (.collection kind elements rest)] _ rfl
+    let caller := bindings .freeNames [GeneralLiveRunnerExecution.patternValue (.collection kind elements rest)]
+    let selected := [("rest", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeRest rest)), ("elements", patternsValue elements),
+      ("kind", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeCollectionType kind))] ++ caller
+    let withInner := ("inner", GeneralLiveRunnerExecution.names (elements.flatMap Pattern.freeFvarNames)) :: selected
+    let final := ("tail", GeneralLiveRunnerExecution.names rest.toList) :: withInner
+    apply helper_call .freeNames [] state _ [GeneralLiveRunnerExecution.patternValue (.collection kind elements rest)] _ rfl
       (closed_arguments _)
     rw [free_shape]
     apply branch_returns caller selected state _ _ freeCases collectionCases _
       (variable_returns runtime caller state "pattern")
-    · simp [selected, caller, bindings, Helper.names, freeCases, patternValue, patternsValue,
+    · simp [selected, caller, bindings, Helper.names, freeCases, GeneralLiveRunnerExecution.patternValue, patternsValue,
         InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom,
         Subst.lookup, applySubst]
     · unfold collectionCases
-      apply named_let_returns selected state "inner" _ (names (elements.flatMap Pattern.freeFvarNames))
+      apply named_let_returns selected state "inner" _ (GeneralLiveRunnerExecution.names (elements.flatMap Pattern.freeFvarNames))
       · simp [selected, caller, bindings, Helper.names, Subst.lookup]
       · exact helper_capture .freeNamesList selected state [v "elements"] [patternsValue elements] _ rfl
           (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
           (free_list_of state elements ih)
-      · apply named_let_returns withInner state "tail" _ (names rest.toList)
+      · apply named_let_returns withInner state "tail" _ (GeneralLiveRunnerExecution.names rest.toList)
         · simp [withInner, selected, caller, bindings, Helper.names, Subst.lookup]
         · exact helper_capture .restNames withInner state [v "rest"]
-            [encoded (InferenceCettaWire.encodeRest rest)] _ rfl
+            [GeneralLiveRunnerExecution.encoded (InferenceCettaWire.encodeRest rest)] _ rfl
             (by simp [withInner, selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
             (rest_names_returns state rest)
         · simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
@@ -1147,28 +1151,28 @@ def lookupTerm : Option TypeExpr → Term
   | some type => .application "Some" [InferenceCettaWire.AuthoredRule.typeTerm type]
 
 private def lookupFound : Atom :=
-  a "if" [a "==" [v "key", v "name"], a "Some" [v "type"], a "gslt:live:lookup" [v "name", v "rest"]]
+  GeneralLiveRunnerExecution.a "if" [GeneralLiveRunnerExecution.a "==" [v "key", v "name"], GeneralLiveRunnerExecution.a "Some" [v "type"], GeneralLiveRunnerExecution.a "gslt:live:lookup" [v "name", v "rest"]]
 
 private def lookupCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "None"),
-   (a "LCons" [a "Binding" [v "key", v "type"], v "rest"], lookupFound)]
+   (GeneralLiveRunnerExecution.a "LCons" [GeneralLiveRunnerExecution.a "Binding" [v "key", v "type"], v "rest"], lookupFound)]
 
 private theorem lookup_shape : (equation .lookup).body =
-    a "case" [v "table", .expression (lookupCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "table", .expression (lookupCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 /-- The authored lookup is the first-match lookup of the free table. -/
 theorem lookup_returns (state : State) (name : String) (table : List (String × TypeExpr)) :
-    PureReturns runtime [] state (a "gslt:live:lookup" [encoded (.string name), tableValue table]) state
-      (encoded (lookupTerm (FreeTypeContext.ofList table name))) := by
+    PureReturns runtime [] state (GeneralLiveRunnerExecution.a "gslt:live:lookup" [GeneralLiveRunnerExecution.encoded (.string name), GeneralLiveRunnerExecution.tableValue table]) state
+      (GeneralLiveRunnerExecution.encoded (lookupTerm (FreeTypeContext.ofList table name))) := by
   induction table with
   | nil =>
-    let caller := bindings .lookup [encoded (.string name), tableValue []]
-    apply helper_call .lookup [] state _ [encoded (.string name), tableValue []] _ rfl (closed_arguments _)
+    let caller := bindings .lookup [GeneralLiveRunnerExecution.encoded (.string name), GeneralLiveRunnerExecution.tableValue []]
+    apply helper_call .lookup [] state _ [GeneralLiveRunnerExecution.encoded (.string name), GeneralLiveRunnerExecution.tableValue []] _ rfl (closed_arguments _)
     rw [lookup_shape]
     apply branch_returns caller caller state _ _ lookupCases (.symbol "None") _
       (variable_returns runtime caller state "table")
-    · simp [caller, bindings, Helper.names, lookupCases, tableValue,
+    · simp [caller, bindings, Helper.names, lookupCases, GeneralLiveRunnerExecution.tableValue,
         PremiseOperationsExecution.DeclarationTyping.freeContextTerm,
         MatchAutomataBindingExecution.payloadBindingsTerm, encodeList, CettaWireAtom.encode,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom, Subst.lookup, applySubst]
@@ -1176,15 +1180,15 @@ theorem lookup_returns (state : State) (name : String) (table : List (String × 
         PureData.template_return runtime caller state _ (PureData.Template.symbol "None")
   | cons entry rest ih =>
     obtain ⟨key, type⟩ := entry
-    let caller := bindings .lookup [encoded (.string name), tableValue ((key, type) :: rest)]
-    let selected := [("rest", tableValue rest), ("type", encoded (InferenceCettaWire.AuthoredRule.typeTerm type)),
-      ("key", encoded (.string key))] ++ caller
-    apply helper_call .lookup [] state _ [encoded (.string name), tableValue ((key, type) :: rest)] _ rfl
+    let caller := bindings .lookup [GeneralLiveRunnerExecution.encoded (.string name), GeneralLiveRunnerExecution.tableValue ((key, type) :: rest)]
+    let selected := [("rest", GeneralLiveRunnerExecution.tableValue rest), ("type", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.AuthoredRule.typeTerm type)),
+      ("key", GeneralLiveRunnerExecution.encoded (.string key))] ++ caller
+    apply helper_call .lookup [] state _ [GeneralLiveRunnerExecution.encoded (.string name), GeneralLiveRunnerExecution.tableValue ((key, type) :: rest)] _ rfl
       (closed_arguments _)
     rw [lookup_shape]
     apply branch_returns caller selected state _ _ lookupCases lookupFound _
       (variable_returns runtime caller state "table")
-    · simp [selected, caller, bindings, Helper.names, lookupCases, tableValue,
+    · simp [selected, caller, bindings, Helper.names, lookupCases, GeneralLiveRunnerExecution.tableValue,
         PremiseOperationsExecution.DeclarationTyping.freeContextTerm,
         MatchAutomataBindingExecution.payloadBindingsTerm, MatchAutomataBindingExecution.payloadBindingTerm,
         encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase,
@@ -1199,75 +1203,75 @@ theorem lookup_returns (state : State) (name : String) (table : List (String × 
         state _ (decide (key = name)) _ _ _ (by simpa only [Term.string.injEq] using tested)
       by_cases same : key = name
       · subst same
-        have template : PureData.Template runtime (a "Some" [v "type"]) := by live_template
+        have template : PureData.Template runtime (GeneralLiveRunnerExecution.a "Some" [v "type"]) := by live_template
         simpa [selected, lookupTerm, FreeTypeContext.ofList, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, applySubst, applySubst.applySubstList, Subst.lookup] using
           PureData.template_return runtime selected state _ template
       · have found := helper_capture .lookup selected state [v "name", v "rest"]
-          [encoded (.string name), tableValue rest] _ rfl
+          [GeneralLiveRunnerExecution.encoded (.string name), GeneralLiveRunnerExecution.tableValue rest] _ rfl
           (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) ih
         simpa [same, FreeTypeContext.ofList, Helper.head] using found
 
 private def entriesFound : Atom :=
-  a "case" [v "found", .expression ([(.symbol "None", v "tail"),
-    (a "Some" [v "type"], a "LCons" [a "Binding" [v "name", v "type"], v "tail"])].map
+  GeneralLiveRunnerExecution.a "case" [v "found", .expression ([(.symbol "None", v "tail"),
+    (GeneralLiveRunnerExecution.a "Some" [v "type"], GeneralLiveRunnerExecution.a "LCons" [GeneralLiveRunnerExecution.a "Binding" [v "name", v "type"], v "tail"])].map
       fun row => .expression [row.1, row.2])]
 
 private def entriesBody : Atom :=
-  a "let" [v "tail", a "gslt:live:entries-on" [v "table", v "rest"],
-    a "let" [v "found", a "gslt:live:lookup" [v "name", v "table"], entriesFound]]
+  GeneralLiveRunnerExecution.a "let" [v "tail", GeneralLiveRunnerExecution.a "gslt:live:entries-on" [v "table", v "rest"],
+    GeneralLiveRunnerExecution.a "let" [v "found", GeneralLiveRunnerExecution.a "gslt:live:lookup" [v "name", v "table"], entriesFound]]
 
 private def entriesCases : SpaceSemantics.Cases :=
-  [(.symbol "LNil", .symbol "LNil"), (a "LCons" [v "name", v "rest"], entriesBody)]
+  [(.symbol "LNil", .symbol "LNil"), (GeneralLiveRunnerExecution.a "LCons" [v "name", v "rest"], entriesBody)]
 
 private theorem entries_shape : (equation .entriesOn).body =
-    a "case" [v "names", .expression (entriesCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "names", .expression (entriesCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 /-- The authored restriction of the table to a list of names is `entriesOn`. -/
 theorem entries_on_returns (state : State) (table : List (String × TypeExpr)) (listed : List String) :
-    PureReturns runtime [] state (a "gslt:live:entries-on" [tableValue table, names listed]) state
-      (tableValue ((FreeTypeContext.ofList table).entriesOn listed)) := by
+    PureReturns runtime [] state (GeneralLiveRunnerExecution.a "gslt:live:entries-on" [GeneralLiveRunnerExecution.tableValue table, GeneralLiveRunnerExecution.names listed]) state
+      (GeneralLiveRunnerExecution.tableValue ((FreeTypeContext.ofList table).entriesOn listed)) := by
   induction listed with
   | nil =>
-    let caller := bindings .entriesOn [tableValue table, names []]
-    apply helper_call .entriesOn [] state _ [tableValue table, names []] _ rfl (closed_arguments _)
+    let caller := bindings .entriesOn [GeneralLiveRunnerExecution.tableValue table, GeneralLiveRunnerExecution.names []]
+    apply helper_call .entriesOn [] state _ [GeneralLiveRunnerExecution.tableValue table, GeneralLiveRunnerExecution.names []] _ rfl (closed_arguments _)
     rw [entries_shape]
     apply branch_returns caller caller state _ _ entriesCases (.symbol "LNil") _
       (variable_returns runtime caller state "names")
-    · simp [caller, bindings, Helper.names, entriesCases, names, terms, encodeList, CettaWireAtom.encode,
+    · simp [caller, bindings, Helper.names, entriesCases, GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom, Subst.lookup, applySubst]
-    · simpa [tableValue, FreeTypeContext.entriesOn, PremiseOperationsExecution.DeclarationTyping.freeContextTerm,
+    · simpa [GeneralLiveRunnerExecution.tableValue, FreeTypeContext.entriesOn, PremiseOperationsExecution.DeclarationTyping.freeContextTerm,
         MatchAutomataBindingExecution.payloadBindingsTerm, encodeList, CettaWireAtom.encode, applySubst] using
         PureData.template_return runtime caller state _ (PureData.Template.symbol "LNil")
   | cons name rest ih =>
-    let caller := bindings .entriesOn [tableValue table, names (name :: rest)]
-    let selected := [("rest", names rest), ("name", encoded (.string name))] ++ caller
-    let tailValue := tableValue ((FreeTypeContext.ofList table).entriesOn rest)
+    let caller := bindings .entriesOn [GeneralLiveRunnerExecution.tableValue table, GeneralLiveRunnerExecution.names (name :: rest)]
+    let selected := [("rest", GeneralLiveRunnerExecution.names rest), ("name", GeneralLiveRunnerExecution.encoded (.string name))] ++ caller
+    let tailValue := GeneralLiveRunnerExecution.tableValue ((FreeTypeContext.ofList table).entriesOn rest)
     let withTail := ("tail", tailValue) :: selected
-    apply helper_call .entriesOn [] state _ [tableValue table, names (name :: rest)] _ rfl (closed_arguments _)
+    apply helper_call .entriesOn [] state _ [GeneralLiveRunnerExecution.tableValue table, GeneralLiveRunnerExecution.names (name :: rest)] _ rfl (closed_arguments _)
     rw [entries_shape]
     apply branch_returns caller selected state _ _ entriesCases entriesBody _
       (variable_returns runtime caller state "names")
-    · simp [selected, caller, bindings, Helper.names, entriesCases, names, terms, encodeList,
+    · simp [selected, caller, bindings, Helper.names, entriesCases, GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms, encodeList,
         CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
         SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, applySubst]
     · unfold entriesBody
       apply named_let_returns selected state "tail" _ tailValue
       · simp [selected, caller, bindings, Helper.names, Subst.lookup]
-      · exact helper_capture .entriesOn selected state [v "table", v "rest"] [tableValue table, names rest] _ rfl
+      · exact helper_capture .entriesOn selected state [v "table", v "rest"] [GeneralLiveRunnerExecution.tableValue table, GeneralLiveRunnerExecution.names rest] _ rfl
           (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) ih
-      · apply named_let_returns withTail state "found" _ (encoded (lookupTerm (FreeTypeContext.ofList table name)))
+      · apply named_let_returns withTail state "found" _ (GeneralLiveRunnerExecution.encoded (lookupTerm (FreeTypeContext.ofList table name)))
         · simp [withTail, selected, caller, bindings, Helper.names, Subst.lookup]
         · exact helper_capture .lookup withTail state [v "name", v "table"]
-            [encoded (.string name), tableValue table] _ rfl
+            [GeneralLiveRunnerExecution.encoded (.string name), GeneralLiveRunnerExecution.tableValue table] _ rfl
             (by simp [withTail, selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
             (lookup_returns state name table)
         · unfold entriesFound
           cases lookedUp : FreeTypeContext.ofList table name with
           | none =>
-            let here := ("found", encoded (lookupTerm none)) :: withTail
-            have printed : PureReturns runtime here state (v "found") state (encoded (lookupTerm none)) := by
+            let here := ("found", GeneralLiveRunnerExecution.encoded (lookupTerm none)) :: withTail
+            have printed : PureReturns runtime here state (v "found") state (GeneralLiveRunnerExecution.encoded (lookupTerm none)) := by
               simpa [here, applySubst, Subst.lookup] using variable_returns runtime here state "found"
             apply branch_returns here here state _ _ _ (v "tail") _ printed
             · simp [lookupTerm, CettaWireAtom.encode, SpaceSemantics.selectCase,
@@ -1278,12 +1282,12 @@ theorem entries_on_returns (state : State) (table : List (String × TypeExpr)) (
               rw [unfolded]
               simpa [here, withTail, applySubst, Subst.lookup] using variable_returns runtime here state "tail"
           | some type =>
-            let here := ("found", encoded (lookupTerm (some type))) :: withTail
-            have printed : PureReturns runtime here state (v "found") state (encoded (lookupTerm (some type))) := by
+            let here := ("found", GeneralLiveRunnerExecution.encoded (lookupTerm (some type))) :: withTail
+            have printed : PureReturns runtime here state (v "found") state (GeneralLiveRunnerExecution.encoded (lookupTerm (some type))) := by
               simpa [here, applySubst, Subst.lookup] using variable_returns runtime here state "found"
-            let chosen := ("type", encoded (InferenceCettaWire.AuthoredRule.typeTerm type)) :: here
+            let chosen := ("type", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.AuthoredRule.typeTerm type)) :: here
             apply branch_returns here chosen state _ _ _
-              (a "LCons" [a "Binding" [v "name", v "type"], v "tail"]) _ printed
+              (GeneralLiveRunnerExecution.a "LCons" [GeneralLiveRunnerExecution.a "Binding" [v "name", v "type"], v "tail"]) _ printed
             · simp [chosen, here, withTail, selected, caller, bindings, Helper.names, lookupTerm,
                 CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
                 matchAtom, Subst.lookup]
@@ -1292,8 +1296,8 @@ theorem entries_on_returns (state : State) (table : List (String × TypeExpr)) (
                 simp [FreeTypeContext.entriesOn, lookedUp]
               rw [unfolded]
               have template : PureData.Template runtime
-                  (a "LCons" [a "Binding" [v "name", v "type"], v "tail"]) := by live_template
-              simpa [chosen, here, withTail, selected, caller, bindings, Helper.names, tailValue, tableValue,
+                  (GeneralLiveRunnerExecution.a "LCons" [GeneralLiveRunnerExecution.a "Binding" [v "name", v "type"], v "tail"]) := by live_template
+              simpa [chosen, here, withTail, selected, caller, bindings, Helper.names, tailValue, GeneralLiveRunnerExecution.tableValue,
                 PremiseOperationsExecution.DeclarationTyping.freeContextTerm,
                 MatchAutomataBindingExecution.payloadBindingsTerm, MatchAutomataBindingExecution.payloadBindingTerm,
                 encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst, applySubst.applySubstList,
@@ -1334,41 +1338,41 @@ theorem tabled_freeTypes (spec : Spec) : Tabled spec spec.plan.snapshot.freeType
     · simp [FreeTypeContext.ofList, same, ih]
 
 def executeQuery (spec : Spec) (table : List (String × TypeExpr)) (state : Pattern) (budget : Nat) : Atom :=
-  a "gslt:live:execute" [encoded (planTerm spec table), patternValue state, number budget]
+  GeneralLiveRunnerExecution.a "gslt:live:execute" [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue state, GeneralLiveRunnerExecution.number budget]
 
 private def driverArguments : List Atom :=
-  [a "PremiseEnvironment"
+  [GeneralLiveRunnerExecution.a "PremiseEnvironment"
     [v "declarations", v "rewrites", v "specifications", v "provider", v "reflection", v "free"],
    v "permissions", v "bound", v "expected", v "source", v "rules", v "budget"]
 
 private def executeBody : Atom :=
-  a "let" [v "own", a "gslt:live:free-names" [v "source"],
-    a "let" [v "footprint", a "gslt:live:append" [v "own", v "names"],
-      a "let" [v "free", a "gslt:live:entries-on" [v "table", v "footprint"],
-        a "gslt:program:execute" driverArguments]]]
+  GeneralLiveRunnerExecution.a "let" [v "own", GeneralLiveRunnerExecution.a "gslt:live:free-names" [v "source"],
+    GeneralLiveRunnerExecution.a "let" [v "footprint", GeneralLiveRunnerExecution.a "gslt:live:append" [v "own", v "names"],
+      GeneralLiveRunnerExecution.a "let" [v "free", GeneralLiveRunnerExecution.a "gslt:live:entries-on" [v "table", v "footprint"],
+        GeneralLiveRunnerExecution.a "gslt:program:execute" driverArguments]]]
 
 private def executeCases : SpaceSemantics.Cases :=
-  [(a "LivePlan"
-    [a "PremiseEnvironment"
+  [(GeneralLiveRunnerExecution.a "LivePlan"
+    [GeneralLiveRunnerExecution.a "PremiseEnvironment"
       [v "declarations", v "rewrites", v "specifications", v "provider", v "reflection", v "table"],
      v "names", v "permissions", v "bound", v "expected", v "rules"], executeBody)]
 
 private theorem execute_shape : (equation .execute).body =
-    a "case" [v "plan", .expression (executeCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "plan", .expression (executeCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private theorem driver_captured (spec : Spec) (finiteProvider : spec.plan.snapshot.provider.dynamicRelations = []) (caller : Subst) (state : State) (source : Pattern)
     (budget : Nat)
     (captured : driverArguments.map (applySubst caller) =
       (GeneralProgramDriverExecution.executeArguments spec.plan spec.bound spec.expected source budget).map
-        encoded) :
-    PureReturns runtime caller state (a "gslt:program:execute" driverArguments) state
-      (encoded (spec.programOf source budget).term) := by
+        GeneralLiveRunnerExecution.encoded) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "gslt:program:execute" driverArguments) state
+      (GeneralLiveRunnerExecution.encoded (spec.programOf source budget).term) := by
   apply resumption_returns (by decide)
   apply GeneralProgramResumptionExecution.driver_returns (by decide)
   apply PureData.raw_capture_returns GeneralProgramDriverExecution.runtime [] caller state state
     "gslt:program:execute" ((GeneralProgramDriverExecution.executeArguments spec.plan spec.bound spec.expected
-      source budget).map encoded) driverArguments _ (by decide +kernel) _ (by decide)
+      source budget).map GeneralLiveRunnerExecution.encoded) driverArguments _ (by decide +kernel) _ (by decide)
   · rw [closed_arguments, captured]
   · rw [Spec.programOf, ProgramRun.ofInvocations_term]
     exact GeneralProgramDriverExecution.execute_returns state spec.plan finiteProvider spec.bound spec.expected source
@@ -1389,53 +1393,53 @@ theorem execute_returns (spec : Spec) {table : List (String × TypeExpr)} (table
     (finiteProvider : spec.plan.snapshot.provider.dynamicRelations = [])
     (state : State) (source : Pattern) (budget : Nat) :
     PureReturns runtime [] state (executeQuery spec table source budget) state
-      (encoded (spec.programOf source budget).term) := by
+      (GeneralLiveRunnerExecution.encoded (spec.programOf source budget).term) := by
   let environment := GeneralPlanEnvironment.environment spec.plan
   let provided := GeneralPremise.providerFreeNames environment.provider
-  let caller := bindings .execute [encoded (planTerm spec table), patternValue source, number budget]
+  let caller := bindings .execute [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue source, GeneralLiveRunnerExecution.number budget]
   let selected :=
-    [("rules", encoded (encodeList ScopedRuleJobReadoutExecution.rulePlanTerm spec.plan.rules)),
-     ("expected", encoded (InferenceCettaWire.AuthoredRule.typeTerm spec.expected)),
-     ("bound", encoded (encodeList InferenceCettaWire.AuthoredRule.typeTerm spec.bound)),
-     ("permissions", encoded (InferenceCettaWire.ContextObservation.permissionsTerm spec.plan.permissions.sites)),
-     ("names", names provided),
-     ("table", tableValue table),
-     ("reflection", encoded (PremiseOperationsExecution.GeneralExecution.reflectionTerm environment.reflection)),
-     ("provider", encoded (PremiseOperationsExecution.GeneralExecution.providerTerm environment.provider)),
-     ("specifications", encoded (encodeList PremiseOperationsExecution.GeneralExecution.specificationTerm
+    [("rules", GeneralLiveRunnerExecution.encoded (encodeList ScopedRuleJobReadoutExecution.rulePlanTerm spec.plan.rules)),
+     ("expected", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.AuthoredRule.typeTerm spec.expected)),
+     ("bound", GeneralLiveRunnerExecution.encoded (encodeList InferenceCettaWire.AuthoredRule.typeTerm spec.bound)),
+     ("permissions", GeneralLiveRunnerExecution.encoded (InferenceCettaWire.ContextObservation.permissionsTerm spec.plan.permissions.sites)),
+     ("names", GeneralLiveRunnerExecution.names provided),
+     ("table", GeneralLiveRunnerExecution.tableValue table),
+     ("reflection", GeneralLiveRunnerExecution.encoded (PremiseOperationsExecution.GeneralExecution.reflectionTerm environment.reflection)),
+     ("provider", GeneralLiveRunnerExecution.encoded (PremiseOperationsExecution.GeneralExecution.providerTerm environment.provider)),
+     ("specifications", GeneralLiveRunnerExecution.encoded (encodeList PremiseOperationsExecution.GeneralExecution.specificationTerm
        environment.specifications)),
-     ("rewrites", encoded (encodeList InferenceCettaWire.AuthoredRule.rewriteTerm environment.language.rewrites)),
-     ("declarations", encoded (PremiseOperationsExecution.DeclarationTyping.declarationsTerm
+     ("rewrites", GeneralLiveRunnerExecution.encoded (encodeList InferenceCettaWire.AuthoredRule.rewriteTerm environment.language.rewrites)),
+     ("declarations", GeneralLiveRunnerExecution.encoded (PremiseOperationsExecution.DeclarationTyping.declarationsTerm
        environment.language.terms))] ++ caller
-  let withOwn := ("own", names source.freeFvarNames) :: selected
-  let withFootprint := ("footprint", names (source.freeFvarNames ++ provided)) :: withOwn
-  let final := ("free", tableValue ((FreeTypeContext.ofList table).entriesOn (source.freeFvarNames ++ provided)))
+  let withOwn := ("own", GeneralLiveRunnerExecution.names source.freeFvarNames) :: selected
+  let withFootprint := ("footprint", GeneralLiveRunnerExecution.names (source.freeFvarNames ++ provided)) :: withOwn
+  let final := ("free", GeneralLiveRunnerExecution.tableValue ((FreeTypeContext.ofList table).entriesOn (source.freeFvarNames ++ provided)))
     :: withFootprint
-  apply helper_call .execute [] state _ [encoded (planTerm spec table), patternValue source, number budget] _ rfl
+  apply helper_call .execute [] state _ [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue source, GeneralLiveRunnerExecution.number budget] _ rfl
     (closed_arguments _)
   rw [execute_shape]
-  apply branch_returns caller selected state _ (encoded (planTerm spec table)) executeCases executeBody _
+  apply branch_returns caller selected state _ (GeneralLiveRunnerExecution.encoded (planTerm spec table)) executeCases executeBody _
     (variable_returns runtime caller state "plan")
-  · simp [executeCases, selected, caller, bindings, Helper.names, planTerm, environment, provided, names, terms,
-      tableValue, PremiseOperationsExecution.GeneralExecution.environmentTerm,
+  · simp [executeCases, selected, caller, bindings, Helper.names, planTerm, environment, provided, GeneralLiveRunnerExecution.names, GeneralLiveRunnerExecution.terms,
+      GeneralLiveRunnerExecution.tableValue, PremiseOperationsExecution.GeneralExecution.environmentTerm,
       PremiseOperationsExecution.DeclarationTyping.declarationsTerm, encodeList_map,
       CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
       SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
   · unfold executeBody
-    apply named_let_returns selected state "own" _ (names source.freeFvarNames)
+    apply named_let_returns selected state "own" _ (GeneralLiveRunnerExecution.names source.freeFvarNames)
     · simp [selected, caller, bindings, Helper.names, Subst.lookup]
-    · exact helper_capture .freeNames selected state [v "source"] [patternValue source] _ rfl
+    · exact helper_capture .freeNames selected state [v "source"] [GeneralLiveRunnerExecution.patternValue source] _ rfl
         (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
         (free_names_returns state source)
-    · apply named_let_returns withOwn state "footprint" _ (names (source.freeFvarNames ++ provided))
+    · apply named_let_returns withOwn state "footprint" _ (GeneralLiveRunnerExecution.names (source.freeFvarNames ++ provided))
       · simp [withOwn, selected, caller, bindings, Helper.names, Subst.lookup]
       · exact append_names_captured withOwn state source.freeFvarNames provided (v "own") (v "names")
           (by simp [withOwn, selected, applySubst, Subst.lookup])
       · apply named_let_returns withFootprint state "free" _
-          (tableValue ((FreeTypeContext.ofList table).entriesOn (source.freeFvarNames ++ provided)))
+          (GeneralLiveRunnerExecution.tableValue ((FreeTypeContext.ofList table).entriesOn (source.freeFvarNames ++ provided)))
         · simp [withFootprint, withOwn, selected, caller, bindings, Helper.names, Subst.lookup]
         · exact helper_capture .entriesOn withFootprint state [v "table", v "footprint"]
-            [tableValue table, names (source.freeFvarNames ++ provided)] _ rfl
+            [GeneralLiveRunnerExecution.tableValue table, GeneralLiveRunnerExecution.names (source.freeFvarNames ++ provided)] _ rfl
             (by simp [withFootprint, withOwn, selected, applySubst, Subst.lookup])
             (entries_on_returns state table _)
         · apply driver_captured spec finiteProvider final state source budget
@@ -1445,7 +1449,7 @@ theorem execute_returns (spec : Spec) {table : List (String × TypeExpr)} (table
             simp only [GeneralProgramDriverExecution.environmentTerm, environment, provided]
             rw [tabled]
           simp [driverArguments, final, withFootprint, withOwn, selected, caller, bindings, Helper.names,
-            GeneralProgramDriverExecution.executeArguments, environmentEq, tableValue,
+            GeneralProgramDriverExecution.executeArguments, environmentEq, GeneralLiveRunnerExecution.tableValue,
             PremiseOperationsExecution.GeneralExecution.environmentTerm,
             PremiseOperationsExecution.DeclarationTyping.declarationsTerm, CettaWireAtom.encode,
             CettaWireAtom.encodeMany, applySubst, applySubst.applySubstList, Subst.lookup]
@@ -1465,11 +1469,11 @@ def Machine.term (spec : Spec) (table : List (String × TypeExpr)) (machine : Ma
      encodeList ScopedRuleJobReadoutExecution.receiptTerm machine.receipts]
 
 def beginQuery (spec : Spec) (table : List (String × TypeExpr)) (source : Pattern) : Atom :=
-  a "gslt:live:begin" [encoded (planTerm spec table), patternValue source]
+  GeneralLiveRunnerExecution.a "gslt:live:begin" [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue source]
 
 private def beginBody : Atom :=
-  a "let" [v "observation", a "gslt:live:execute" [v "plan", v "source", number 0],
-    a "LiveRunning" [v "plan", v "source", v "observation", a "LCons" [v "source", .symbol "LNil"], .symbol "LNil"]]
+  GeneralLiveRunnerExecution.a "let" [v "observation", GeneralLiveRunnerExecution.a "gslt:live:execute" [v "plan", v "source", GeneralLiveRunnerExecution.number 0],
+    GeneralLiveRunnerExecution.a "LiveRunning" [v "plan", v "source", v "observation", GeneralLiveRunnerExecution.a "LCons" [v "source", .symbol "LNil"], .symbol "LNil"]]
 
 private theorem begin_shape : (equation .begin).body = beginBody := by
   decide +kernel
@@ -1479,21 +1483,21 @@ theorem begin_returns (spec : Spec) {table : List (String × TypeExpr)} (tabled 
     (finiteProvider : spec.plan.snapshot.provider.dynamicRelations = [])
     (state : State) (source : Pattern) :
     PureReturns runtime [] state (beginQuery spec table source) state
-      (encoded ((Machine.begin spec source).term spec table)) := by
-  let caller := bindings .begin [encoded (planTerm spec table), patternValue source]
-  let final := ("observation", encoded (spec.programOf source 0).term) :: caller
-  apply helper_call .begin [] state _ [encoded (planTerm spec table), patternValue source] _ rfl
+      (GeneralLiveRunnerExecution.encoded ((Machine.begin spec source).term spec table)) := by
+  let caller := bindings .begin [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue source]
+  let final := ("observation", GeneralLiveRunnerExecution.encoded (spec.programOf source 0).term) :: caller
+  apply helper_call .begin [] state _ [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue source] _ rfl
     (closed_arguments _)
   rw [begin_shape]
   unfold beginBody
-  apply named_let_returns caller state "observation" _ (encoded (spec.programOf source 0).term)
+  apply named_let_returns caller state "observation" _ (GeneralLiveRunnerExecution.encoded (spec.programOf source 0).term)
   · simp [caller, bindings, Helper.names, Subst.lookup]
-  · exact helper_capture .execute caller state [v "plan", v "source", number 0]
-      [encoded (planTerm spec table), patternValue source, number 0] _ rfl
-      (by simp [caller, bindings, Helper.names, applySubst, Subst.lookup, number, CettaWireAtom.encode])
+  · exact helper_capture .execute caller state [v "plan", v "source", GeneralLiveRunnerExecution.number 0]
+      [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue source, GeneralLiveRunnerExecution.number 0] _ rfl
+      (by simp [caller, bindings, Helper.names, applySubst, Subst.lookup, GeneralLiveRunnerExecution.number, CettaWireAtom.encode])
       (execute_returns spec tabled finiteProvider state source 0)
   · have template : PureData.Template runtime
-        (a "LiveRunning" [v "plan", v "source", v "observation", a "LCons" [v "source", .symbol "LNil"],
+        (GeneralLiveRunnerExecution.a "LiveRunning" [v "plan", v "source", v "observation", GeneralLiveRunnerExecution.a "LCons" [v "source", .symbol "LNil"],
           .symbol "LNil"]) := by live_template
     simpa [final, caller, bindings, Helper.names, Machine.term, Machine.begin, ResumableSearchRunner.Machine.begin,
       Spec.search, phaseHead, encodeList,
@@ -1503,47 +1507,47 @@ theorem begin_returns (spec : Spec) {table : List (String × TypeExpr)} (tabled 
 /-! ### One tick -/
 
 def tickQuery (spec : Spec) (table : List (String × TypeExpr)) (machine : Machine) (quantum : Nat) : Atom :=
-  a "gslt:live:tick" [encoded (machine.term spec table), number quantum]
+  GeneralLiveRunnerExecution.a "gslt:live:tick" [GeneralLiveRunnerExecution.encoded (machine.term spec table), GeneralLiveRunnerExecution.number quantum]
 
 private def receiptPattern : Atom :=
-  a "RuleJobReceipt" [v "job", v "trace", v "captured", v "completed", v "history", v "local", v "target"]
+  GeneralLiveRunnerExecution.a "RuleJobReceipt" [v "job", v "trace", v "captured", v "completed", v "history", v "local", v "target"]
 
 private def commitBody : Atom :=
-  a "let" [v "next", a "gslt:live:execute" [v "plan", v "target", number 0],
-    a "LiveRunning" [v "plan", v "target", v "next", a "LCons" [v "target", v "states"],
-      a "LCons" [receiptPattern, v "receipts"]]]
+  GeneralLiveRunnerExecution.a "let" [v "next", GeneralLiveRunnerExecution.a "gslt:live:execute" [v "plan", v "target", GeneralLiveRunnerExecution.number 0],
+    GeneralLiveRunnerExecution.a "LiveRunning" [v "plan", v "target", v "next", GeneralLiveRunnerExecution.a "LCons" [v "target", v "states"],
+      GeneralLiveRunnerExecution.a "LCons" [receiptPattern, v "receipts"]]]
 
 private def stopped (head : String) : Atom :=
-  a head [v "plan", v "source", v "resumed", v "states", v "receipts"]
+  GeneralLiveRunnerExecution.a head [v "plan", v "source", v "resumed", v "states", v "receipts"]
 
 private def publishedCases : SpaceSemantics.Cases :=
-  [(a "ProgramPublication" [a "LCons" [receiptPattern, v "others"], v "status"], commitBody),
-   (a "ProgramPublication" [.symbol "LNil", .symbol "ProgramPublicationComplete"], stopped "LiveDone"),
-   (a "ProgramPublication" [.symbol "LNil", .symbol "ProgramPublicationBlocked"], stopped "LiveBlocked"),
-   (a "ProgramPublication" [.symbol "LNil", .symbol "ProgramPublicationPending"], stopped "LiveRunning")]
+  [(GeneralLiveRunnerExecution.a "ProgramPublication" [GeneralLiveRunnerExecution.a "LCons" [receiptPattern, v "others"], v "status"], commitBody),
+   (GeneralLiveRunnerExecution.a "ProgramPublication" [.symbol "LNil", .symbol "ProgramPublicationComplete"], stopped "LiveDone"),
+   (GeneralLiveRunnerExecution.a "ProgramPublication" [.symbol "LNil", .symbol "ProgramPublicationBlocked"], stopped "LiveBlocked"),
+   (GeneralLiveRunnerExecution.a "ProgramPublication" [.symbol "LNil", .symbol "ProgramPublicationPending"], stopped "LiveRunning")]
 
 private def runningBody : Atom :=
-  a "let" [v "resumed", a "gslt:program:resume" [v "observation", v "quantum"],
-    a "let" [v "published", a "gslt:program:publication" [v "resumed"],
-      a "case" [v "published", .expression (publishedCases.map fun row => .expression [row.1, row.2])]]]
+  GeneralLiveRunnerExecution.a "let" [v "resumed", GeneralLiveRunnerExecution.a "gslt:program:resume" [v "observation", v "quantum"],
+    GeneralLiveRunnerExecution.a "let" [v "published", GeneralLiveRunnerExecution.a "gslt:program:publication" [v "resumed"],
+      GeneralLiveRunnerExecution.a "case" [v "published", .expression (publishedCases.map fun row => .expression [row.1, row.2])]]]
 
 private def tickCases : SpaceSemantics.Cases :=
-  [(a "LiveRunning" [v "plan", v "source", v "observation", v "states", v "receipts"], runningBody),
+  [(GeneralLiveRunnerExecution.a "LiveRunning" [v "plan", v "source", v "observation", v "states", v "receipts"], runningBody),
    (v "finished", v "finished")]
 
 private theorem tick_shape : (equation .tick).body =
-    a "case" [v "machine", .expression (tickCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "machine", .expression (tickCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private theorem resume_captured (caller : Subst) (state : State) (program : ProgramRun)
     (finite : ∀ job ∈ program, job.request.val.environment.provider.dynamicRelations = [])
     (reachable : ∀ job ∈ program, job.Reachable) (extra : Nat)
-    (captured : [v "observation", v "quantum"].map (applySubst caller) = [encoded program.term, number extra]) :
-    PureReturns runtime caller state (a "gslt:program:resume" [v "observation", v "quantum"]) state
-      (encoded (program.resume extra).term) := by
+    (captured : [v "observation", v "quantum"].map (applySubst caller) = [GeneralLiveRunnerExecution.encoded program.term, GeneralLiveRunnerExecution.number extra]) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "gslt:program:resume" [v "observation", v "quantum"]) state
+      (GeneralLiveRunnerExecution.encoded (program.resume extra).term) := by
   apply resumption_returns (by decide)
   apply PureData.raw_capture_returns GeneralProgramResumptionExecution.runtime [] caller state state
-    "gslt:program:resume" [encoded program.term, number extra] [v "observation", v "quantum"] _
+    "gslt:program:resume" [GeneralLiveRunnerExecution.encoded program.term, GeneralLiveRunnerExecution.number extra] [v "observation", v "quantum"] _
     (by decide +kernel) _ (by decide)
   · rw [closed_arguments, captured]
   · exact GeneralProgramResumptionExecution.resume_returns state program finite reachable extra
@@ -1554,12 +1558,12 @@ private theorem resume_captured (caller : Subst) (state : State) (program : Prog
     exact List.all_eq_true.mp checked index (List.mem_range.mpr bounded)
 
 private theorem publication_captured (caller : Subst) (state : State) (program : ProgramRun)
-    (captured : applySubst caller (v "resumed") = encoded program.term) :
-    PureReturns runtime caller state (a "gslt:program:publication" [v "resumed"]) state
-      (encoded program.publicationTerm) := by
+    (captured : applySubst caller (v "resumed") = GeneralLiveRunnerExecution.encoded program.term) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "gslt:program:publication" [v "resumed"]) state
+      (GeneralLiveRunnerExecution.encoded program.publicationTerm) := by
   apply resumption_returns (by decide)
   apply PureData.raw_capture_returns GeneralProgramResumptionExecution.runtime [] caller state state
-    "gslt:program:publication" [encoded program.term] [v "resumed"] _ (by decide +kernel) _ (by decide)
+    "gslt:program:publication" [GeneralLiveRunnerExecution.encoded program.term] [v "resumed"] _ (by decide +kernel) _ (by decide)
   · simp [captured]
   · exact GeneralProgramResumptionExecution.publication_returns state program
   · intro index bounded
@@ -1572,11 +1576,11 @@ theorem tick_returns (spec : Spec) {table : List (String × TypeExpr)} (tabled :
     (finiteProvider : spec.plan.snapshot.provider.dynamicRelations = [])
     (state : State) (machine : Machine) (reached : spec.Reached machine) (quantum : Nat) :
     PureReturns runtime [] state (tickQuery spec table machine quantum) state
-      (encoded ((Machine.tick spec machine quantum).term spec table)) := by
+      (GeneralLiveRunnerExecution.encoded ((Machine.tick spec machine quantum).term spec table)) := by
   obtain ⟨phase, current, program, states, receipts⟩ := machine
-  let value := encoded (Machine.term spec table ⟨phase, current, program, states, receipts⟩)
-  let caller := bindings .tick [value, number quantum]
-  apply helper_call .tick [] state _ [value, number quantum] _ rfl (closed_arguments _)
+  let value := GeneralLiveRunnerExecution.encoded (Machine.term spec table ⟨phase, current, program, states, receipts⟩)
+  let caller := bindings .tick [value, GeneralLiveRunnerExecution.number quantum]
+  apply helper_call .tick [] state _ [value, GeneralLiveRunnerExecution.number quantum] _ rfl (closed_arguments _)
   rw [tick_shape]
   cases phase with
   | done | blocked =>
@@ -1601,26 +1605,26 @@ theorem tick_returns (spec : Spec) {table : List (String × TypeExpr)} (tabled :
       obtain ⟨item, _, rfl⟩ := List.mem_map.mp present
       exact finiteProvider
     let resumed := program.resume quantum
-    let selected := [("receipts", encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts)),
-      ("states", encoded (encodeList InferenceCettaWire.encodePattern states)),
-      ("observation", encoded program.term), ("source", patternValue current),
-      ("plan", encoded (planTerm spec table))] ++ caller
-    let withResumed := ("resumed", encoded resumed.term) :: selected
-    let final := ("published", encoded resumed.publicationTerm) :: withResumed
+    let selected := [("receipts", GeneralLiveRunnerExecution.encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts)),
+      ("states", GeneralLiveRunnerExecution.encoded (encodeList InferenceCettaWire.encodePattern states)),
+      ("observation", GeneralLiveRunnerExecution.encoded program.term), ("source", GeneralLiveRunnerExecution.patternValue current),
+      ("plan", GeneralLiveRunnerExecution.encoded (planTerm spec table))] ++ caller
+    let withResumed := ("resumed", GeneralLiveRunnerExecution.encoded resumed.term) :: selected
+    let final := ("published", GeneralLiveRunnerExecution.encoded resumed.publicationTerm) :: withResumed
     apply branch_returns caller selected state _ value tickCases runningBody _
       (variable_returns runtime caller state "machine")
     · simp [selected, caller, value, bindings, Helper.names, tickCases, Machine.term, phaseHead,
         CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
         SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
     · unfold runningBody
-      apply named_let_returns selected state "resumed" _ (encoded resumed.term)
+      apply named_let_returns selected state "resumed" _ (GeneralLiveRunnerExecution.encoded resumed.term)
       · simp [selected, caller, bindings, Helper.names, Subst.lookup]
       · exact resume_captured selected state program finite reachable quantum
           (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
-      · apply named_let_returns withResumed state "published" _ (encoded resumed.publicationTerm)
+      · apply named_let_returns withResumed state "published" _ (GeneralLiveRunnerExecution.encoded resumed.publicationTerm)
         · simp [withResumed, selected, caller, bindings, Helper.names, Subst.lookup]
         · exact publication_captured withResumed state resumed (by simp [withResumed, applySubst, Subst.lookup])
-        · have printed : PureReturns runtime final state (v "published") state (encoded resumed.publicationTerm) := by
+        · have printed : PureReturns runtime final state (v "published") state (GeneralLiveRunnerExecution.encoded resumed.publicationTerm) := by
             simpa [final, applySubst, Subst.lookup] using variable_returns runtime final state "published"
           cases published : resumed.publication with
           | cons receipt rest =>
@@ -1634,12 +1638,12 @@ theorem tick_returns (spec : Spec) {table : List (String × TypeExpr)} (tabled :
                   .application "RuleJobReceipt" [job, trace, captured, completed, history, localTarget,
                     InferenceCettaWire.encodePattern receipt.target] := ⟨_, _, _, _, _, _, rfl⟩
             obtain ⟨job, trace, captured, completed, history, localTarget, receiptShape⟩ := shape
-            let chosen := [("status", encoded (ProgramRun.statusTerm resumed.status)),
-              ("others", encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm rest)),
-              ("target", patternValue receipt.target), ("local", encoded localTarget),
-              ("history", encoded history), ("completed", encoded completed), ("captured", encoded captured),
-              ("trace", encoded trace), ("job", encoded job)] ++ final
-            let committed := ("next", encoded (spec.programOf receipt.target 0).term) :: chosen
+            let chosen := [("status", GeneralLiveRunnerExecution.encoded (ProgramRun.statusTerm resumed.status)),
+              ("others", GeneralLiveRunnerExecution.encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm rest)),
+              ("target", GeneralLiveRunnerExecution.patternValue receipt.target), ("local", GeneralLiveRunnerExecution.encoded localTarget),
+              ("history", GeneralLiveRunnerExecution.encoded history), ("completed", GeneralLiveRunnerExecution.encoded completed), ("captured", GeneralLiveRunnerExecution.encoded captured),
+              ("trace", GeneralLiveRunnerExecution.encoded trace), ("job", GeneralLiveRunnerExecution.encoded job)] ++ final
+            let committed := ("next", GeneralLiveRunnerExecution.encoded (spec.programOf receipt.target 0).term) :: chosen
             apply branch_returns final chosen state _ _ publishedCases commitBody _ printed
             · cases status : resumed.status <;>
                 simp [publishedCases, receiptPattern, chosen, final, withResumed, selected, caller, bindings,
@@ -1647,16 +1651,16 @@ theorem tick_returns (spec : Spec) {table : List (String × TypeExpr)} (tabled :
                   receiptShape, CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase,
                   SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
             · unfold commitBody
-              apply named_let_returns chosen state "next" _ (encoded (spec.programOf receipt.target 0).term)
+              apply named_let_returns chosen state "next" _ (GeneralLiveRunnerExecution.encoded (spec.programOf receipt.target 0).term)
               · simp [chosen, final, withResumed, selected, caller, bindings, Helper.names, Subst.lookup]
-              · exact helper_capture .execute chosen state [v "plan", v "target", number 0]
-                  [encoded (planTerm spec table), patternValue receipt.target, number 0] _ rfl
+              · exact helper_capture .execute chosen state [v "plan", v "target", GeneralLiveRunnerExecution.number 0]
+                  [GeneralLiveRunnerExecution.encoded (planTerm spec table), GeneralLiveRunnerExecution.patternValue receipt.target, GeneralLiveRunnerExecution.number 0] _ rfl
                   (by simp [chosen, final, withResumed, selected, caller, bindings, Helper.names, applySubst,
-                    Subst.lookup, number, CettaWireAtom.encode])
+                    Subst.lookup, GeneralLiveRunnerExecution.number, CettaWireAtom.encode])
                   (execute_returns spec tabled finiteProvider state receipt.target 0)
               · have template : PureData.Template runtime
-                    (a "LiveRunning" [v "plan", v "target", v "next", a "LCons" [v "target", v "states"],
-                      a "LCons" [receiptPattern, v "receipts"]]) := by
+                    (GeneralLiveRunnerExecution.a "LiveRunning" [v "plan", v "target", v "next", GeneralLiveRunnerExecution.a "LCons" [v "target", v "states"],
+                      GeneralLiveRunnerExecution.a "LCons" [receiptPattern, v "receipts"]]) := by
                   unfold receiptPattern
                   live_template
                 simpa [committed, chosen, final, withResumed, selected, caller, bindings, Helper.names,
@@ -1710,37 +1714,37 @@ theorem tick_returns (spec : Spec) {table : List (String × TypeExpr)} (tabled :
 
 def advanceQuery (spec : Spec) (table : List (String × TypeExpr)) (machine : Machine) (ticks quantum : Nat) :
     Atom :=
-  a "gslt:live:advance" [encoded (machine.term spec table), number ticks, number quantum]
+  GeneralLiveRunnerExecution.a "gslt:live:advance" [GeneralLiveRunnerExecution.encoded (machine.term spec table), GeneralLiveRunnerExecution.number ticks, GeneralLiveRunnerExecution.number quantum]
 
 private def advanceBody : Atom :=
-  a "if" [a "==" [v "ticks", number 0], v "machine",
-    a "let" [v "next", a "gslt:live:tick" [v "machine", v "quantum"],
-      a "let" [v "remaining", a "-" [v "ticks", number 1],
-        a "gslt:live:advance" [v "next", v "remaining", v "quantum"]]]]
+  GeneralLiveRunnerExecution.a "if" [GeneralLiveRunnerExecution.a "==" [v "ticks", GeneralLiveRunnerExecution.number 0], v "machine",
+    GeneralLiveRunnerExecution.a "let" [v "next", GeneralLiveRunnerExecution.a "gslt:live:tick" [v "machine", v "quantum"],
+      GeneralLiveRunnerExecution.a "let" [v "remaining", GeneralLiveRunnerExecution.a "-" [v "ticks", GeneralLiveRunnerExecution.number 1],
+        GeneralLiveRunnerExecution.a "gslt:live:advance" [v "next", v "remaining", v "quantum"]]]]
 
 private theorem advance_shape : (equation .advance).body = advanceBody := by
   decide +kernel
 
 private theorem ticks_test_returns (caller : Subst) (state : State) (ticks : Nat)
-    (captured : applySubst caller (v "ticks") = number ticks) :
-    PureReturns runtime caller state (a "==" [v "ticks", number 0]) state
+    (captured : applySubst caller (v "ticks") = GeneralLiveRunnerExecution.number ticks) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "==" [v "ticks", GeneralLiveRunnerExecution.number 0]) state
       (Effects.boolean (decide (ticks = 0))) := by
   have tested := CettaWireAtom.equality_evaluated_returns runtime caller state (.natural ticks) (.natural 0)
-    (v "ticks") (number 0) (by decide +kernel) (by decide +kernel)
+    (v "ticks") (GeneralLiveRunnerExecution.number 0) (by decide +kernel) (by decide +kernel)
     (by simpa only [captured] using variable_returns runtime caller state "ticks")
     (grounded_returns runtime caller state (.int 0))
   simpa only [Term.natural.injEq] using tested
 
 private theorem predecessor_returns (caller : Subst) (state : State) (ticks : Nat)
-    (captured : applySubst caller (v "ticks") = number (ticks + 1)) :
-    PureReturns runtime caller state (a "-" [v "ticks", number 1]) state (number ticks) := by
+    (captured : applySubst caller (v "ticks") = GeneralLiveRunnerExecution.number (ticks + 1)) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "-" [v "ticks", GeneralLiveRunnerExecution.number 1]) state (GeneralLiveRunnerExecution.number ticks) := by
   apply native_binary_call_returns runtime caller state state state state "-"
-    (v "ticks") (number 1) (number (ticks + 1)) (number 1) _
+    (v "ticks") (GeneralLiveRunnerExecution.number 1) (GeneralLiveRunnerExecution.number (ticks + 1)) (GeneralLiveRunnerExecution.number 1) _
     (by decide) (by decide) (by decide +kernel) (by decide +kernel) _ _ _ (by decide)
   · simpa only [captured] using variable_returns runtime caller state "ticks"
   · exact grounded_returns runtime caller state (.int 1)
   · have casts : ((ticks + 1 : Nat) : Int) - 1 = (ticks : Int) := by omega
-    simpa only [number, encoded, CettaWireAtom.encode, casts, Int.natCast_one] using
+    simpa only [GeneralLiveRunnerExecution.number, GeneralLiveRunnerExecution.encoded, CettaWireAtom.encode, casts, Int.natCast_one] using
       StdLib.integer_subtraction state ((ticks + 1 : Nat) : Int) 1
 
 /-- **A page of ticks** is the model's page, from every reached machine. -/
@@ -1748,12 +1752,12 @@ theorem advance_returns (spec : Spec) {table : List (String × TypeExpr)} (table
     (finiteProvider : spec.plan.snapshot.provider.dynamicRelations = [])
     (state : State) (ticks : Nat) : ∀ (machine : Machine), spec.Reached machine → ∀ quantum : Nat,
     PureReturns runtime [] state (advanceQuery spec table machine ticks quantum) state
-      (encoded ((Machine.advance spec ticks quantum machine).term spec table)) := by
+      (GeneralLiveRunnerExecution.encoded ((Machine.advance spec ticks quantum machine).term spec table)) := by
   induction ticks with
   | zero =>
     intro machine _ quantum
-    let caller := bindings .advance [encoded (machine.term spec table), number 0, number quantum]
-    apply helper_call .advance [] state _ [encoded (machine.term spec table), number 0, number quantum] _ rfl
+    let caller := bindings .advance [GeneralLiveRunnerExecution.encoded (machine.term spec table), GeneralLiveRunnerExecution.number 0, GeneralLiveRunnerExecution.number quantum]
+    apply helper_call .advance [] state _ [GeneralLiveRunnerExecution.encoded (machine.term spec table), GeneralLiveRunnerExecution.number 0, GeneralLiveRunnerExecution.number quantum] _ rfl
       (closed_arguments _)
     rw [advance_shape]
     unfold advanceBody
@@ -1765,11 +1769,11 @@ theorem advance_returns (spec : Spec) {table : List (String × TypeExpr)} (table
         variable_returns runtime caller state "machine"
   | succ ticks ih =>
     intro machine reached quantum
-    let caller := bindings .advance [encoded (machine.term spec table), number (ticks + 1), number quantum]
-    let withNext := ("next", encoded ((Machine.tick spec machine quantum).term spec table)) :: caller
-    let final := ("remaining", number ticks) :: withNext
+    let caller := bindings .advance [GeneralLiveRunnerExecution.encoded (machine.term spec table), GeneralLiveRunnerExecution.number (ticks + 1), GeneralLiveRunnerExecution.number quantum]
+    let withNext := ("next", GeneralLiveRunnerExecution.encoded ((Machine.tick spec machine quantum).term spec table)) :: caller
+    let final := ("remaining", GeneralLiveRunnerExecution.number ticks) :: withNext
     apply helper_call .advance [] state _
-      [encoded (machine.term spec table), number (ticks + 1), number quantum] _ rfl (closed_arguments _)
+      [GeneralLiveRunnerExecution.encoded (machine.term spec table), GeneralLiveRunnerExecution.number (ticks + 1), GeneralLiveRunnerExecution.number quantum] _ rfl (closed_arguments _)
     rw [advance_shape]
     unfold advanceBody
     apply PremiseOperationsExecution.GeneralExecution.EnvironmentExecution.bool_if_returns runtime caller state _
@@ -1777,18 +1781,18 @@ theorem advance_returns (spec : Spec) {table : List (String × TypeExpr)} (table
     · simpa using ticks_test_returns caller state (ticks + 1)
         (by simp [caller, bindings, Helper.names, applySubst, Subst.lookup])
     · simp only [Bool.false_eq_true, ↓reduceIte]
-      apply named_let_returns caller state "next" _ (encoded ((Machine.tick spec machine quantum).term spec table))
+      apply named_let_returns caller state "next" _ (GeneralLiveRunnerExecution.encoded ((Machine.tick spec machine quantum).term spec table))
       · simp [caller, bindings, Helper.names, Subst.lookup]
       · exact helper_capture .tick caller state [v "machine", v "quantum"]
-          [encoded (machine.term spec table), number quantum] _ rfl
+          [GeneralLiveRunnerExecution.encoded (machine.term spec table), GeneralLiveRunnerExecution.number quantum] _ rfl
           (by simp [caller, bindings, Helper.names, applySubst, Subst.lookup])
           (tick_returns spec tabled finiteProvider state machine reached quantum)
-      · apply named_let_returns withNext state "remaining" _ (number ticks)
+      · apply named_let_returns withNext state "remaining" _ (GeneralLiveRunnerExecution.number ticks)
         · simp [withNext, caller, bindings, Helper.names, Subst.lookup]
         · exact predecessor_returns withNext state ticks
             (by simp [withNext, caller, bindings, Helper.names, applySubst, Subst.lookup])
         · have continued := helper_capture .advance final state [v "next", v "remaining", v "quantum"]
-            [encoded ((Machine.tick spec machine quantum).term spec table), number ticks, number quantum] _ rfl
+            [GeneralLiveRunnerExecution.encoded ((Machine.tick spec machine quantum).term spec table), GeneralLiveRunnerExecution.number ticks, GeneralLiveRunnerExecution.number quantum] _ rfl
             (by simp [final, withNext, caller, bindings, Helper.names, applySubst, Subst.lookup])
             (ih (Machine.tick spec machine quantum) (spec.tick_reached reached quantum) quantum)
           simpa only [Machine.advance, ResumableSearchRunner.Machine.advance, Helper.head] using continued
@@ -1797,47 +1801,47 @@ theorem advance_returns (spec : Spec) {table : List (String × TypeExpr)} (table
 
 private def reverseCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", v "tail"),
-   (a "LCons" [v "first", v "rest"],
-    a "let" [v "longer", a "LCons" [v "first", v "tail"], a "gslt:live:reverse-onto" [v "rest", v "longer"]])]
+   (GeneralLiveRunnerExecution.a "LCons" [v "first", v "rest"],
+    GeneralLiveRunnerExecution.a "let" [v "longer", GeneralLiveRunnerExecution.a "LCons" [v "first", v "tail"], GeneralLiveRunnerExecution.a "gslt:live:reverse-onto" [v "rest", v "longer"]])]
 
 private theorem reverse_shape : (equation .reverseOnto).body =
-    a "case" [v "items", .expression (reverseCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "items", .expression (reverseCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 theorem reverse_onto_returns (state : State) (items tail : List Term) :
-    PureReturns runtime [] state (a "gslt:live:reverse-onto" [terms items, terms tail]) state
-      (terms (items.reverseAux tail)) := by
+    PureReturns runtime [] state (GeneralLiveRunnerExecution.a "gslt:live:reverse-onto" [GeneralLiveRunnerExecution.terms items, GeneralLiveRunnerExecution.terms tail]) state
+      (GeneralLiveRunnerExecution.terms (items.reverseAux tail)) := by
   induction items generalizing tail with
   | nil =>
-    let caller := bindings .reverseOnto [terms [], terms tail]
-    apply helper_call .reverseOnto [] state _ [terms [], terms tail] _ rfl (closed_arguments _)
+    let caller := bindings .reverseOnto [GeneralLiveRunnerExecution.terms [], GeneralLiveRunnerExecution.terms tail]
+    apply helper_call .reverseOnto [] state _ [GeneralLiveRunnerExecution.terms [], GeneralLiveRunnerExecution.terms tail] _ rfl (closed_arguments _)
     rw [reverse_shape]
     apply branch_returns caller caller state _ _ reverseCases (v "tail") _
       (variable_returns runtime caller state "items")
-    · simp [caller, bindings, Helper.names, reverseCases, terms, encodeList, CettaWireAtom.encode,
+    · simp [caller, bindings, Helper.names, reverseCases, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode,
         SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom, Subst.lookup, applySubst]
     · simpa [caller, bindings, Helper.names, List.reverseAux, applySubst, Subst.lookup] using
         variable_returns runtime caller state "tail"
   | cons first rest ih =>
-    let caller := bindings .reverseOnto [terms (first :: rest), terms tail]
-    let selected := [("rest", terms rest), ("first", encoded first)] ++ caller
-    let final := ("longer", terms (first :: tail)) :: selected
-    apply helper_call .reverseOnto [] state _ [terms (first :: rest), terms tail] _ rfl (closed_arguments _)
+    let caller := bindings .reverseOnto [GeneralLiveRunnerExecution.terms (first :: rest), GeneralLiveRunnerExecution.terms tail]
+    let selected := [("rest", GeneralLiveRunnerExecution.terms rest), ("first", GeneralLiveRunnerExecution.encoded first)] ++ caller
+    let final := ("longer", GeneralLiveRunnerExecution.terms (first :: tail)) :: selected
+    apply helper_call .reverseOnto [] state _ [GeneralLiveRunnerExecution.terms (first :: rest), GeneralLiveRunnerExecution.terms tail] _ rfl (closed_arguments _)
     rw [reverse_shape]
     apply branch_returns caller selected state _ _ reverseCases
-      (a "let" [v "longer", a "LCons" [v "first", v "tail"], a "gslt:live:reverse-onto" [v "rest", v "longer"]]) _
+      (GeneralLiveRunnerExecution.a "let" [v "longer", GeneralLiveRunnerExecution.a "LCons" [v "first", v "tail"], GeneralLiveRunnerExecution.a "gslt:live:reverse-onto" [v "rest", v "longer"]]) _
       (variable_returns runtime caller state "items")
-    · simp [selected, caller, bindings, Helper.names, reverseCases, terms, encodeList, CettaWireAtom.encode,
+    · simp [selected, caller, bindings, Helper.names, reverseCases, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode,
         CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
-        SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, applySubst, encoded]
-    · apply named_let_returns selected state "longer" _ (terms (first :: tail))
+        SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, applySubst, GeneralLiveRunnerExecution.encoded]
+    · apply named_let_returns selected state "longer" _ (GeneralLiveRunnerExecution.terms (first :: tail))
       · simp [selected, caller, bindings, Helper.names, Subst.lookup]
-      · have template : PureData.Template runtime (a "LCons" [v "first", v "tail"]) := by live_template
-        simpa [selected, caller, bindings, Helper.names, terms, encodeList, CettaWireAtom.encode,
+      · have template : PureData.Template runtime (GeneralLiveRunnerExecution.a "LCons" [v "first", v "tail"]) := by live_template
+        simpa [selected, caller, bindings, Helper.names, GeneralLiveRunnerExecution.terms, encodeList, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, applySubst, applySubst.applySubstList, Subst.lookup] using
           PureData.template_return runtime selected state _ template
       · have continued := helper_capture .reverseOnto final state [v "rest", v "longer"]
-          [terms rest, terms (first :: tail)] _ rfl
+          [GeneralLiveRunnerExecution.terms rest, GeneralLiveRunnerExecution.terms (first :: tail)] _ rfl
           (by simp [final, selected, caller, bindings, Helper.names, applySubst, Subst.lookup]) (ih (first :: tail))
         simpa only [List.reverseAux, Helper.head] using continued
 
@@ -1853,52 +1857,52 @@ def Machine.traceTerm (machine : Machine) : Term :=
      encodeList ScopedRuleJobReadoutExecution.receiptTerm machine.receipts.reverse]
 
 def traceQuery (spec : Spec) (table : List (String × TypeExpr)) (machine : Machine) : Atom :=
-  a "gslt:live:trace" [encoded (machine.term spec table)]
+  GeneralLiveRunnerExecution.a "gslt:live:trace" [GeneralLiveRunnerExecution.encoded (machine.term spec table)]
 
 private def traceBody (status : String) : Atom :=
-  a "let" [v "ordered", a "gslt:live:reverse-onto" [v "states", .symbol "LNil"],
-    a "let" [v "committed", a "gslt:live:reverse-onto" [v "receipts", .symbol "LNil"],
-      a "LiveTrace" [.symbol status, v "ordered", v "committed"]]]
+  GeneralLiveRunnerExecution.a "let" [v "ordered", GeneralLiveRunnerExecution.a "gslt:live:reverse-onto" [v "states", .symbol "LNil"],
+    GeneralLiveRunnerExecution.a "let" [v "committed", GeneralLiveRunnerExecution.a "gslt:live:reverse-onto" [v "receipts", .symbol "LNil"],
+      GeneralLiveRunnerExecution.a "LiveTrace" [.symbol status, v "ordered", v "committed"]]]
 
 private def traceCases : SpaceSemantics.Cases :=
-  [(a "LiveRunning" [v "plan", v "source", v "observation", v "states", v "receipts"], traceBody "LivePending"),
-   (a "LiveDone" [v "plan", v "source", v "observation", v "states", v "receipts"], traceBody "LiveNormal"),
-   (a "LiveBlocked" [v "plan", v "source", v "observation", v "states", v "receipts"], traceBody "LiveUnresolved")]
+  [(GeneralLiveRunnerExecution.a "LiveRunning" [v "plan", v "source", v "observation", v "states", v "receipts"], traceBody "LivePending"),
+   (GeneralLiveRunnerExecution.a "LiveDone" [v "plan", v "source", v "observation", v "states", v "receipts"], traceBody "LiveNormal"),
+   (GeneralLiveRunnerExecution.a "LiveBlocked" [v "plan", v "source", v "observation", v "states", v "receipts"], traceBody "LiveUnresolved")]
 
 private theorem trace_shape : (equation .trace).body =
-    a "case" [v "machine", .expression (traceCases.map fun row => .expression [row.1, row.2])] := by
+    GeneralLiveRunnerExecution.a "case" [v "machine", .expression (traceCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private theorem reversed_captured (caller : Subst) (state : State) {α : Type} (encode : α → Term)
     (items : List α) (name : String)
-    (captured : applySubst caller (v name) = encoded (encodeList encode items)) :
-    PureReturns runtime caller state (a "gslt:live:reverse-onto" [v name, .symbol "LNil"]) state
-      (encoded (encodeList encode items.reverse)) := by
-  have first : applySubst caller (v name) = terms (items.map encode) := by
+    (captured : applySubst caller (v name) = GeneralLiveRunnerExecution.encoded (encodeList encode items)) :
+    PureReturns runtime caller state (GeneralLiveRunnerExecution.a "gslt:live:reverse-onto" [v name, .symbol "LNil"]) state
+      (GeneralLiveRunnerExecution.encoded (encodeList encode items.reverse)) := by
+  have first : applySubst caller (v name) = GeneralLiveRunnerExecution.terms (items.map encode) := by
     rw [captured]
-    simp only [terms, encodeList_map, Function.id_comp]
+    simp only [GeneralLiveRunnerExecution.terms, encodeList_map, Function.id_comp]
   have reversed := helper_capture .reverseOnto caller state [v name, .symbol "LNil"]
-    [terms (items.map encode), terms []] _ rfl
+    [GeneralLiveRunnerExecution.terms (items.map encode), GeneralLiveRunnerExecution.terms []] _ rfl
     (by simp only [List.map_cons, List.map_nil, first]; rfl)
     (reverse_onto_returns state (items.map encode) [])
-  have same : terms ((items.map encode).reverseAux []) = encoded (encodeList encode items.reverse) := by
+  have same : GeneralLiveRunnerExecution.terms ((items.map encode).reverseAux []) = GeneralLiveRunnerExecution.encoded (encodeList encode items.reverse) := by
     rw [List.reverseAux_eq, List.append_nil, show (items.map encode).reverse = items.reverse.map encode by simp]
-    simp only [terms, encodeList_map, Function.id_comp]
+    simp only [GeneralLiveRunnerExecution.terms, encodeList_map, Function.id_comp]
   rw [same] at reversed
   simpa only [Helper.head] using reversed
 
 /-- **The trace view.** -/
 theorem trace_returns (spec : Spec) (table : List (String × TypeExpr)) (state : State) (machine : Machine) :
-    PureReturns runtime [] state (traceQuery spec table machine) state (encoded machine.traceTerm) := by
+    PureReturns runtime [] state (traceQuery spec table machine) state (GeneralLiveRunnerExecution.encoded machine.traceTerm) := by
   obtain ⟨phase, current, program, states, receipts⟩ := machine
-  let value := encoded (Machine.term spec table ⟨phase, current, program, states, receipts⟩)
+  let value := GeneralLiveRunnerExecution.encoded (Machine.term spec table ⟨phase, current, program, states, receipts⟩)
   let caller := bindings .trace [value]
-  let selected := [("receipts", encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts)),
-    ("states", encoded (encodeList InferenceCettaWire.encodePattern states)),
-    ("observation", encoded program.term), ("source", patternValue current),
-    ("plan", encoded (planTerm spec table))] ++ caller
-  let withOrdered := ("ordered", encoded (encodeList InferenceCettaWire.encodePattern states.reverse)) :: selected
-  let final := ("committed", encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts.reverse))
+  let selected := [("receipts", GeneralLiveRunnerExecution.encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts)),
+    ("states", GeneralLiveRunnerExecution.encoded (encodeList InferenceCettaWire.encodePattern states)),
+    ("observation", GeneralLiveRunnerExecution.encoded program.term), ("source", GeneralLiveRunnerExecution.patternValue current),
+    ("plan", GeneralLiveRunnerExecution.encoded (planTerm spec table))] ++ caller
+  let withOrdered := ("ordered", GeneralLiveRunnerExecution.encoded (encodeList InferenceCettaWire.encodePattern states.reverse)) :: selected
+  let final := ("committed", GeneralLiveRunnerExecution.encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts.reverse))
     :: withOrdered
   apply helper_call .trace [] state _ [value] _ rfl (closed_arguments _)
   rw [trace_shape]
@@ -1909,17 +1913,17 @@ theorem trace_returns (spec : Spec) (table : List (String × TypeExpr)) (state :
         CettaWireAtom.encode, CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
         SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
   · unfold traceBody
-    apply named_let_returns selected state "ordered" _ (encoded (encodeList InferenceCettaWire.encodePattern states.reverse))
+    apply named_let_returns selected state "ordered" _ (GeneralLiveRunnerExecution.encoded (encodeList InferenceCettaWire.encodePattern states.reverse))
     · simp [selected, caller, bindings, Helper.names, Subst.lookup]
     · exact reversed_captured selected state _ states "states"
         (by simp [selected, applySubst, Subst.lookup])
     · apply named_let_returns withOrdered state "committed" _
-        (encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts.reverse))
+        (GeneralLiveRunnerExecution.encoded (encodeList ScopedRuleJobReadoutExecution.receiptTerm receipts.reverse))
       · simp [withOrdered, selected, caller, bindings, Helper.names, Subst.lookup]
       · exact reversed_captured withOrdered state _ receipts "receipts"
           (by simp [withOrdered, selected, applySubst, Subst.lookup])
       · have template : PureData.Template runtime
-            (a "LiveTrace" [.symbol (statusSymbol phase), v "ordered", v "committed"]) := by live_template
+            (GeneralLiveRunnerExecution.a "LiveTrace" [.symbol (statusSymbol phase), v "ordered", v "committed"]) := by live_template
         simpa [final, withOrdered, Machine.traceTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst,
           applySubst.applySubstList, Subst.lookup] using PureData.template_return runtime final state _ template
 
@@ -1937,9 +1941,9 @@ theorem authored_run (spec : Spec) {table : List (String × TypeExpr)} (tabled :
     (state : State) (source : Pattern) (ticks quantum : Nat) :
     let machine := Machine.advance spec ticks quantum (Machine.begin spec source)
     PureReturns runtime [] state (beginQuery spec table source) state
-        (encoded ((Machine.begin spec source).term spec table)) ∧
+        (GeneralLiveRunnerExecution.encoded ((Machine.begin spec source).term spec table)) ∧
       PureReturns runtime [] state (advanceQuery spec table (Machine.begin spec source) ticks quantum) state
-        (encoded (machine.term spec table)) ∧
+        (GeneralLiveRunnerExecution.encoded (machine.term spec table)) ∧
       machine.states.reverse.head? = some source ∧ machine.states.reverse.IsChain spec.Step ∧
       spec.History machine.states machine.receipts ∧
       (machine.phase = .done → ∀ target, ¬ spec.Step machine.state target) := by
@@ -1953,3 +1957,5 @@ theorem authored_run (spec : Spec) {table : List (String × TypeExpr)} (tabled :
 end Authored
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerExecution
+
+end

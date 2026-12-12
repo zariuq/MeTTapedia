@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarSource
 
 /-!
 # Program evidence required by a scalar certificate
@@ -9,6 +11,8 @@ the certificate. This is a checked semantic dependency test, not a proof that
 a particular native revision counter implements it. Live tuple-head checks
 belong to the body evaluator and are not erased by this scalar cache law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

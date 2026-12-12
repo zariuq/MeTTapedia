@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
 
 /-!
 # Extensionality for meaning-preserving theory translations
@@ -10,6 +12,9 @@ exact authority translations.
 
 Formerly `Mettapedia.GSLT.LanguageDef.NIKTheoryTranslationExt`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.RegularLanguages.Regularity
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Data.List.Dedup
-import Mathlib.Logic.Function.Iterate
+module
+
+public import Mettapedia.Computability.RegularLanguages.Regularity
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Logic.Function.Iterate
 
 /-!
 # Recognition-preserving normalization and residual execution
@@ -17,6 +19,8 @@ finite, not the expression states. The normalized machine's continuation
 readout commutes with Mathlib's residual automaton. Captures and priority
 require their own observations and are outside this recognition contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

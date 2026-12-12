@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
 
 /-!
 # Bags of firings asked at each member's own information, with region queries
@@ -32,6 +34,8 @@ This module changes only the guards.
 Not here: the image of these bags in the base layer, and its rounds. They need the base layer's
 firings to carry region queries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

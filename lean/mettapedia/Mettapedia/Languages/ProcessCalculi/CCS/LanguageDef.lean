@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.FlowAdmission
-import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.FlowAdmission
+public import Mettapedia.OSLF.MeTTaIL.EquationalAdmission
 
 /-!
 # CCS as a language definition
@@ -28,6 +30,9 @@ composition and under a restriction (`ParCong`, `ResCong`).
 - Milner (1999), "Communicating and Mobile Systems: the π-Calculus", chapters 4 and 5
 - Sangiorgi and Walker (2001), "The π-calculus: A Theory of Mobile Processes", section 1.1
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

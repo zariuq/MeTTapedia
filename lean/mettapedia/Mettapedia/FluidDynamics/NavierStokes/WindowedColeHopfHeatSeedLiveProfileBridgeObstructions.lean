@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveProfileEquality
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveProfileEquality
 
 /-!
 # Seed/Live Profile Bridge Obstructions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveProfile
 This module was split out of `WindowedColeHopfHeatSeedLiveProfileObstruction.lean`
 to keep seed/live profile equalities and obstruction corollaries separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

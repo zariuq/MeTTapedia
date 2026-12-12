@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickDispatch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalService
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTickDispatch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalService
 
 /-! A settled runner is dispatched through the real controller tick.
 The service result may complete the controller or restart a new provider
 epoch; neither case replaces the retained runner history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

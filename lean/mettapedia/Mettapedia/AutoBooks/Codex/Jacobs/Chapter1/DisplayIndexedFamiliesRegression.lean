@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1.DisplayIndexedFamilies
+module
+
+public import Mettapedia.AutoBooks.Codex.Jacobs.Chapter1.DisplayIndexedFamilies
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.Jacobs.Chapter1
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Shared death logs: publication, catch-up and retained garbage
@@ -14,6 +16,8 @@ growth, record payload bytes, lookup instructions, synchronization and native
 retention require separate accounts. A high-level removal of many occurrences
 publishes many death cells, not one constant-price write.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

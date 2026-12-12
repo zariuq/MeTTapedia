@@ -1,8 +1,12 @@
-import Mettapedia.PLN.WorldModel.BayesianObservationLedger
-import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+module
+
+public import Mettapedia.PLN.WorldModel.BayesianObservationLedger
+public import Mettapedia.ProbabilityTheory.BayesianInference.InformationLaws
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 
 /-! # Replay, dependent reports, and continuous observations -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

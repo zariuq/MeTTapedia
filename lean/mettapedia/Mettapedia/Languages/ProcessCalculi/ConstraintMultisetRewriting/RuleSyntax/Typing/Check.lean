@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Programs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Programs
 
 /-!
 # The check at each firing, and why a well-typed program does not need it
@@ -25,6 +27,9 @@ So the judgment removes refusals and changes nothing else.
 the retyping (`rigid_check_refuses`). Where addition computes, the checked step has the whole run
 (`declared_checked_run`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

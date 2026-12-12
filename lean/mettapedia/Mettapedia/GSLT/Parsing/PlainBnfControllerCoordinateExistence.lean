@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Existence of the controller's auxiliary coordinate observation
@@ -14,6 +16,9 @@ The existing full-payload provenance theorem makes that behavior unreachable:
 any two eligible extensions agree on every live heap occurrence. This module
 concerns an auxiliary mathematical observation, not generated or native code.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerCoordinateExistence
 

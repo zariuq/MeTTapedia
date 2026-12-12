@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GuardCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.GuardCorrespondence
 
 /-!
 # Packed scannerless parse forests
@@ -16,6 +18,9 @@ completeness predicate has exactly the source result may-set.  Establishing
 that a concrete GLL or GLR worklist always satisfies that predicate is a
 subsequent algorithm theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PackedForest
 

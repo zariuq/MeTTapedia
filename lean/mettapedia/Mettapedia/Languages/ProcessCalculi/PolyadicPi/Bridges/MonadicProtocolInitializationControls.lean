@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolInitialization
 
 /-!
 # Entry controls for actual tuple occurrences
@@ -8,6 +10,9 @@ Listeners keep their original guarded bodies in the ordinary frame. A guard
 that activates another binary output obtains a new offered slot only when
 its received fields actually open that body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

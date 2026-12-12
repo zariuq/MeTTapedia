@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Local
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Local
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRealization
 
 /-!
 # Confinement, for the comparison of systems that counts events
@@ -22,6 +24,8 @@ confinement there.
   events** of any world: the step of a program with the space, and with the space and that row, are
   related by a bijection of events at every state, with the same rules and the same results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -86,23 +90,26 @@ theorem dead_beside_bisimilar {S : Type uS}
 /-- **A row published from a world whose knowledge has no solution changes no fibre of events**: at
 every state, the events of a program with the space and with the space and that row correspond one to
 one, with the same rules and the same results. -/
-def deadRowRealization (P R : Program Tm) {s : State Tm O} (atom : Tm s.frame)
+def deadRowRealization (P : Program Tm) (R : Set (Rule Tm)) {s : State Tm O} (atom : Tm s.frame)
     (dead : ¬ X.Solvable s.knowledge) :
-    Realization (events X O E (P ∪ R)) (events X O E (P ∪ insert (snapshot s atom) R)) where
+    Realization (events X O E (P + Program.ofSet R))
+      (events X O E (P + Program.ofSet (insert (snapshot s atom) R))) where
   state := id
   choices _ :=
-    { toFun := fun c => ⟨widen (Set.union_subset_union_right _ (Set.subset_insert _ _)) c.1, c.2⟩
-      invFun := fun c => ⟨⟨c.1.rule, dead_row_unused atom dead c.1 c.2, c.1.ext, c.1.opening,
-        c.1.selection, c.1.seen⟩, c.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
+    { toFun := fun c => ⟨widenSpace (Set.subset_insert _ _) c.1, c.2⟩
+      invFun := fun c => ⟨c.1.relocate (deadRowSite atom dead c.1 c.2), c.2⟩
+      left_inv := fun c => by
+        obtain ⟨⟨rule, ⟨i | q, atSite⟩, ext, opening, selection, seen⟩, admitted⟩ := c <;> rfl
+      right_inv := fun c => by
+        obtain ⟨⟨rule, ⟨i | q, atSite⟩, ext, opening, selection, seen⟩, admitted⟩ := c <;> rfl }
   actions _ _ := rfl
   successors _ _ := rfl
 
 /-- The same, as a bisimilarity at every state. -/
-theorem dead_row_bisimilar (P R : Program Tm) {s : State Tm O} (atom : Tm s.frame)
+theorem dead_row_bisimilar (P : Program Tm) (R : Set (Rule Tm)) {s : State Tm O} (atom : Tm s.frame)
     (dead : ¬ X.Solvable s.knowledge) (t : State Tm O) :
-    Bisimilar (events X O E (P ∪ R)) t (events X O E (P ∪ insert (snapshot s atom) R)) t :=
+    Bisimilar (events X O E (P + Program.ofSet R)) t
+      (events X O E (P + Program.ofSet (insert (snapshot s atom) R))) t :=
   (deadRowRealization P R atom dead).bisimilar t
 
 #print axioms idleBeside

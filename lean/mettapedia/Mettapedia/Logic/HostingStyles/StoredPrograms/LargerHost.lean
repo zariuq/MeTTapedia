@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Candidate
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Candidate
 
 /-!
 # The table of a program that calls the larger host
@@ -30,6 +32,9 @@ heads: those are a stored table because their equations are separated
 (`storedTable_rules`).  The library is a stored table once and for all
 (`libraryRules_stored`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

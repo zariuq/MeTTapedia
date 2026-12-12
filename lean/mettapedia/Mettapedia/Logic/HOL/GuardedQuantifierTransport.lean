@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Logic.HOL.Embedding.RelativizedCarrier
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Logic.HOL.Embedding.RelativizedCarrier
 
 /-!
 # Typed guarded quantifier transport
@@ -12,6 +14,8 @@ is retained. Empty valid carriers are permitted.
 These are logical transport laws. A datatype realization must separately
 supply its constructor, recursion and comparison evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

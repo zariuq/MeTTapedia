@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadoutControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadoutControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCoalgebra
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadoutControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite and varying controls for the material coalgebra recipient
@@ -45,7 +59,7 @@ theorem material_results_differ : reading.app initial (result 0) ≠ reading.app
 
 theorem no_present_material_children (tag : Nat) (child : (classFamily worlds arrows).obj initial) :
     ¬ (materialCoalgebra.app initial (reading.app initial (result tag))).val.holds
-      ⟨⟨initial, 𝟙 initial⟩, child⟩ := by
+      { obj := ⟨initial, 𝟙 initial⟩, val := child } := by
   intro available
   obtain ⟨originalChild, _, admitted⟩ :=
     (ContextualCoalgebraBisimulation.coalgebra_map_truth original reading materialCoalgebra
@@ -54,8 +68,7 @@ theorem no_present_material_children (tag : Nat) (child : (classFamily worlds ar
 
 theorem result_future_admitted (tag : Nat) :
     (materialCoalgebra.app initial (reading.app initial (result tag))).val.holds
-      ⟨⟨next, extension tag⟩,
-        reading.app next (ContextualCoalgebraQuotientControls.Results.child tag)⟩ :=
+      { obj := ⟨next, extension tag⟩, val := reading.app next (ContextualCoalgebraQuotientControls.Results.child tag) } :=
   (ContextualCoalgebraBisimulation.coalgebra_map_truth original reading materialCoalgebra
     (smallReadout_square worlds arrows code) initial (result tag) ⟨next, extension tag⟩ _).mpr
     ⟨ContextualCoalgebraQuotientControls.Results.child tag, rfl,
@@ -64,7 +77,7 @@ theorem result_future_admitted (tag : Nat) :
 theorem other_result_future_absent {first second : Nat} (different : first ≠ second)
     (child : (classFamily worlds arrows).obj next) :
     ¬ (materialCoalgebra.app initial (reading.app initial (result first))).val.holds
-      ⟨⟨next, extension second⟩, child⟩ := by
+      { obj := ⟨next, extension second⟩, val := child } := by
   intro available
   obtain ⟨originalChild, _, admitted⟩ :=
     (ContextualCoalgebraBisimulation.coalgebra_map_truth original reading materialCoalgebra
@@ -78,7 +91,7 @@ theorem parallel_histories_change_the_result :
   have related := (smallReadout_eq_iff worlds arrows code next _ _).mp same
   have admitted :
       (original.app next (states.map (extension 0) (result 0))).val.holds
-        ⟨⟨next, 𝟙 next⟩, ContextualCoalgebraQuotientControls.Results.child 0⟩ := ⟨[], rfl⟩
+        { obj := ⟨next, 𝟙 next⟩, val := ContextualCoalgebraQuotientControls.Results.child 0 } := ⟨[], rfl⟩
   obtain ⟨matching, matched, _⟩ :=
     (ContextualCoalgebraBisimulation.bisimilar_isBisimulation original).forth related ⟨next, 𝟙 next⟩ admitted
   change ∃ rest, [1] = 0 :: rest at matched
@@ -107,7 +120,7 @@ theorem distinct_codes_same_material_reading (point : World) (tag : Bool) :
 
 theorem cyclic_future_child (point : World) (tag : Bool) :
     ((classCoalgebra worlds arrows).app point (twoReading.app point tag)).val.holds
-      ⟨⟨point, 𝟙 point⟩, twoReading.app point (!tag)⟩ :=
+      { obj := ⟨point, 𝟙 point⟩, val := twoReading.app point (!tag) } :=
   (ContextualCoalgebraBisimulation.coalgebra_map_truth twoCoalgebra twoReading (classCoalgebra worlds arrows)
     (smallReadout_square worlds arrows twoCode) point tag ⟨point, 𝟙 point⟩ _).mpr ⟨!tag, rfl, rfl⟩
 
@@ -207,3 +220,5 @@ theorem infinite_raw_context_histories : Function.Injective contextHistory := co
 end ObservedMaterial
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialControls
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
 
 /-!
 # Exact finite replay of formation-sensitive judgments
@@ -13,6 +15,8 @@ Completeness means that each derivation has an accepted finite certificate.
 The checker does not search for a certificate or decide arbitrary typing.
 Its executable arguments contain syntax and finite evidence, not judgments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

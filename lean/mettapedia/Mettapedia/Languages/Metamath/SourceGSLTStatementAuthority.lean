@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
-import Mettapedia.Languages.Metamath.SourceGSLT
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+public import Mettapedia.Languages.Metamath.SourceGSLT
 
 /-!
 # Statement authority: the segmenter answers to the authored GSLT
@@ -12,6 +14,9 @@ tables (`literalBindings`, `labelCodepoints`, `mathSymbolCodepoints`,
 authority of its own.  Every binding is kernel-checked against the
 authored data, not restated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

@@ -72,7 +72,7 @@ theorem prefixComplexityWeight_le_outputMass (U : PrefixFreeMachine) (output : B
   obtain ⟨program, computes, lengthEq⟩ :=
     Mettapedia.UniversalAI.SolomonoffPrior.exists_program_of_complexity U output represented
   unfold prefixOutputMass
-  refine le_trans ?_ (ENNReal.le_tsum program)
+  refine le_trans ?_ (le_tsum _ program)
   simp [prefixProgramWeight, computes, lengthEq, prefixComplexity]
 
 /-- Only the outputs actually queried must be represented. -/
@@ -81,7 +81,7 @@ theorem sum_weightByKpf_le_one_on (U : PrefixFreeMachine) (s : Finset BinString)
     (∑ output ∈ s, ENNReal.ofReal ((2 : ℝ) ^ (-(Kpf[U](output) : ℤ)))) ≤ 1 :=
   (Finset.sum_le_sum fun output member =>
     prefixComplexityWeight_le_outputMass U output (represented output member)).trans
-      ((ENNReal.sum_le_tsum s).trans
+      ((sum_le_tsum s).trans
         (prefixOutputMass_total_le_one U.compute (haltingPrograms_prefixFree U)))
 
 /-- Finite Kraft bound for the weights `2^{-Kpf[U](x)}`. -/
@@ -98,7 +98,7 @@ theorem sum_weightByKpf_le_one_ennreal (U : PrefixFreeMachine) [OutputComplete U
 theorem tsum_weightByKpf_le_one (U : PrefixFreeMachine) [OutputComplete U] :
     (∑' x : BinString, ENNReal.ofReal ((2 : ℝ) ^ (-(Kpf[U](x) : ℤ)))) ≤ 1 := by
   classical
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   exact iSup_le (sum_weightByKpf_le_one U)
 
 /-- Kraft/summability: `∑' x, 2^{-Kpf[U](x)} ≤ 1` using `ENNReal` powers. -/

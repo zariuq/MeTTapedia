@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedResumption
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Reactions
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DependentReflectiveCommunicationCell
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedResumption
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.CleanFragment.Reactions
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DependentReflectiveCommunicationCell
 
 /-!
 # Handing a realized closed rho reaction to an indexed continuation
@@ -12,6 +14,9 @@ receipt. The resumption uses the indexed occurrence rule and publishes
 a value in the fibre of the retained communication, including its
 revision. This models a separate checked handoff after communication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

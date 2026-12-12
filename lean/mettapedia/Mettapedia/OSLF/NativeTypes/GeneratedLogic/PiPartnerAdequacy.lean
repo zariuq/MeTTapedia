@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
 
 /-!
 # π's parallel partners at the front door
@@ -23,6 +25,9 @@ there:
   types of π therefore characterize it (`agree_iff_saturated`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartners
@@ -38,7 +43,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv equationEquiv_
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance (piCalc PiRawStep)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms (reading domain canon presentations typed_of_domain
-  domain_of_typed canonical step_iff_raw admissible_of_typed names names_context domain_iff_of_equivalent
+  domain_of_typed canonical step_iff_raw names names_context domain_iff_of_equivalent
   equationEquiv_of_objectEquivalent presentation_process)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (canonR canonR_complete restrictionsBind_of_typed)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.Blocks (piRepBlock)
@@ -213,9 +218,9 @@ def Reduces (source target : Pattern) : Prop := frontDoor.step source .any targe
 
 theorem process_of_raw {source target : Pattern} (sourceIn : processes source) (step : PiRawStep source target) :
     processes target := by
-  have stepped := PiForms.admissible_of_raw step (admissible_of_typed (typed_of_domain sourceIn).1
-    (typed_of_domain sourceIn).2)
-  exact domain_of_typed stepped.typed stepped.object
+  obtain ⟨steppedTyped, steppedObject⟩ := Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm.typed_of_raw step
+    (typed_of_domain sourceIn).1 (typed_of_domain sourceIn).2
+  exact domain_of_typed steppedTyped steppedObject
 
 theorem reduces_process {source target : Pattern} (sourceIn : processes source) (step : Reduces source target) :
     processes target := by

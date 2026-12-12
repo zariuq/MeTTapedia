@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpoints
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpoints
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassification
 
 /-!
 # The classification, read by the rules
@@ -23,6 +25,9 @@ is complete for the shape, and that the endpoints round is then not stuck:
 Every round of the chain inherits the progress of the round below it: twin, heads, pairs and endpoints
 rounds are not stuck when the ranked abstraction round is not (`endpointsRound_not_stuck_of_any`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

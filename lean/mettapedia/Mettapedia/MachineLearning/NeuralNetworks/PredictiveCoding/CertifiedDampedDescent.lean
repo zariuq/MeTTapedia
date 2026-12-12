@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorSubstitution
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.RankedDAGTensorSubstitution
 
 /-!
 # Certified inexact damped descent
@@ -16,6 +18,8 @@ strong monotonicity and credit-Lipschitz assumptions, gradient residual also
 controls credit error.  A scalar counterexample records that no such credit
 bound follows without those assumptions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

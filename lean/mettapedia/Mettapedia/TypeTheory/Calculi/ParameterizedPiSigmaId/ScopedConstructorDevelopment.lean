@@ -1,7 +1,11 @@
-import Mettapedia.Logic.Relation.Development
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+module
+
+public import Mettapedia.Logic.Relation.Development
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
 /-! # Complete development from the constructor rules -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

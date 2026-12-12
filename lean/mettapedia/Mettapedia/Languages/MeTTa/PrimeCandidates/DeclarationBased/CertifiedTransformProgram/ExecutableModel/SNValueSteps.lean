@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueModel
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencyIterJ
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueModel
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConsistencyIterJ
+import all Init.Prelude
 
 /-!
 # Computations and numbers of the transport value model
@@ -14,6 +17,9 @@ A number of the value side is related to the numbers with its shape, and is real
 realizers of its shape: the Kripke candidates of the realizer side's numerals of that shape
 (`TExtension.numIndPack_real`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

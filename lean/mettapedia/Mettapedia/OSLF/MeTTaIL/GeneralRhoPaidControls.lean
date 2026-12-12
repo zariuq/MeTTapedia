@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts
 
 /-!
 # Paid evidence from original rho communication occurrences
@@ -13,6 +15,8 @@ These runs discover occurrences before saturation; their paid answers do not
 assert that the full frontier is complete. The two duplicate bag occurrences
 have equal targets and remain distinct in native and funded receipt families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -275,17 +279,21 @@ theorem whole_state_resume :
     GeneralOccurrenceFrontier.run (request false) 35 paused = discovered false :=
   (GeneralOccurrenceFrontier.run_add _ 5 35 _).symm
 
+set_option maxRecDepth 8192 in
 theorem duplicate_traces :
     (occurrence true ⟨0, by decide⟩).val.firing.matcherTrace = firstInputTrace ∧
       (occurrence true ⟨1, by decide⟩).val.firing.matcherTrace = secondInputTrace := by
-  have first := congrArg (fun values => values[0]?) (actual_readouts true)
-  have second := congrArg (fun values => values[1]?) (actual_readouts true)
-  simp only [List.getElem?_map, expectedReadouts, ite_true, List.getElem?_cons_zero,
-    List.getElem?_cons_succ] at first second
+  have traces : (discovered true).answers.map (fun answer => answer.val.firing.matcherTrace) =
+      [firstInputTrace, secondInputTrace] := by
+    have mapped := congrArg (List.map FrontierControls.Readout.matcherTrace) (actual_readouts true)
+    simpa only [List.map_map, Function.comp_def, FrontierControls.rawReadout,
+      expectedReadouts, ite_true, List.map_cons, List.map_nil] using mapped
+  have first := congrArg (fun values => values[0]?) traces
+  have second := congrArg (fun values => values[1]?) traces
+  simp only [List.getElem?_map, List.getElem?_cons_zero, List.getElem?_cons_succ] at first second
   rw [occurrence_found true ⟨0, by decide⟩, Option.map_some] at first
   rw [occurrence_found true ⟨1, by decide⟩, Option.map_some] at second
-  simp only [FrontierControls.rawReadout, Option.some.injEq, FrontierControls.Readout.mk.injEq] at first second
-  exact ⟨first.2.2.2.1, second.2.2.2.1⟩
+  exact ⟨Option.some.inj first, Option.some.inj second⟩
 
 theorem distinct_duplicate_occurrences :
     occurrence true ⟨0, by decide⟩ ≠ occurrence true ⟨1, by decide⟩ := by

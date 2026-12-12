@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-!
 # Exact component observations of formation-sensitive elaboration
@@ -9,6 +11,9 @@ Telescope acceptance further factors over its actual declarations. These
 equations allow finite evaluation proofs to share already checked components;
 neither component alone establishes the full publication judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationQuotedSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationQuotedSource
 
 /-!
 # Source quotation controls with captures and explicit activation
@@ -8,6 +10,9 @@ remains inert until activation, and one activation removes one quotation.
 Malformed binder fields and confusion with opaque rule handles are separate
 readback refusals in this named profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

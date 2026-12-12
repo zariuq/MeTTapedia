@@ -1,8 +1,12 @@
-import Mettapedia.Languages.CHR.Syntax
+module
+
+public import Mettapedia.Languages.CHR.Syntax
 
 /-! Canonical ordinary CHR source, separate from IR-value serialization and
 runtime instruction emission. Printed variables use a whole-scope canonical
 allocation; quoted atoms cannot introduce source operators or directives. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

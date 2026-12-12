@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
-import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
+public import Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
 
 /-!
 # Authored conditional equations and reductions at typed licensed sites
@@ -12,6 +14,9 @@ Site-generation obligations are copied into both phases and survive exhaustion
 of the representative queue. A supplied finite site list alone does not assert
 coverage of the operational permission profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -648,8 +653,8 @@ theorem premiseValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
         | _ => rfl
       simpa only [Witness.reindexRules] using (PremiseValid.base (sites := sites)
         shape (languageUnused ▸ member))
-  | .step endpoints child matched merged => by
-      simpa only [Witness.reindexRules] using PremiseValid.step endpoints
+  | .step endpoints moved child matched merged => by
+      simpa only [Witness.reindexRules] using PremiseValid.step endpoints moved
         (stepValid_reindex rename rows relEnv child) matched merged
   | .forAll selected bodies => by
       simpa only [Witness.reindexRules] using PremiseValid.forAll selected
@@ -724,7 +729,9 @@ theorem compiled_rule_reduct {snapshot : Snapshot} {permissions : Permissions} {
   · exact ReferenceStep.ruleReduct?_congr rfl rfl rfl kept.symm
   all_goals
     funext final
-    rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture, ReferenceStep.ruleReduct?_of_undeclared undeclared]
+    rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture, ReferenceStep.ruleReduct?_of_undeclared undeclared
+      (show ReferenceStep.keepsCaptures (ReferenceStep.captureSites declaration.authored) declaration.authored.right = true
+        from ReferenceStep.keepsCaptures_of_readsByCapture (rule := declaration.rule) byCapture)]
     rfl
 
 /-- **Reading by capture without a declaration depends on the left side only**: a rule without a declaration reads

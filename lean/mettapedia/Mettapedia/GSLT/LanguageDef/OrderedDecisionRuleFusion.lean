@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixWildcardColumnCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixWildcardColumnCompilation
 
 /-!
 # Fusion of ordered decision trees with compiled rule plans
@@ -14,6 +16,8 @@ tree whenever each compiled plan implements its source occurrence.  Thus
 fusion removes a runtime callback without turning the residual program into a
 new semantic authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

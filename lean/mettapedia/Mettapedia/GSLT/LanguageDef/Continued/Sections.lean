@@ -1,7 +1,24 @@
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
-import Mettapedia.Languages.ProcessCalculi.CCS.Continued
+module
 
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+import all Mettapedia.GSLT.LanguageDef.Continued.Presentation
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mettapedia.Languages.ProcessCalculi.CCS.Continued
+import all Mettapedia.Languages.ProcessCalculi.CCS.Continued
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.CanonicalSection
+import all Mettapedia.GSLT.LanguageDef.ContinuedCategory
+import all Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
+import all Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+import all Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+import all Mettapedia.Languages.ProcessCalculi.CCS.Section
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
 /-!
 # The section is a choice
 
@@ -22,6 +39,9 @@ The lambda calculus on the locally nameless carrier sits at both levels with
 a single section: its static equivalence is equality, so no second choice
 exists there.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -118,6 +138,24 @@ namespace RestrictionBlocks
 
 variable {language : LanguageDef} {block : Block} [laws : BlockLanguage language block]
 
+omit laws in
+/-- Reversing the outermost bag adds no binder display name. -/
+theorem reverseTop_canonical {pattern : Pattern} (canonical : pattern.hasCanonicalBinderMetadata = true) :
+    (BagNormalForm.reverseTop pattern).hasCanonicalBinderMetadata = true := by
+  match pattern, canonical with
+  | .collection .hashBag elements none, canonical =>
+      simpa [BagNormalForm.reverseTop, Pattern.hasCanonicalBinderMetadata,
+        BagNormalForm.hasCanonicalBinderMetadataList_iff] using canonical
+  | .collection .hashBag _ (some _), canonical => exact canonical
+  | .collection .vec _ _, canonical => exact canonical
+  | .collection .hashSet _ _, canonical => exact canonical
+  | .bvar _, canonical => exact canonical
+  | .fvar _, canonical => exact canonical
+  | .apply _ _, canonical => exact canonical
+  | .lambda _ _, canonical => exact canonical
+  | .multiLambda _ _ _, canonical => exact canonical
+  | .subst _ _, canonical => exact canonical
+
 include laws in
 /-- Reversing the outermost bag of a process is a chain of laws through processes, or none. -/
 theorem reverseTop_sorted {free : FreeTypeContext} {bound : List TypeExpr} {pattern : Pattern} {sort : String}
@@ -154,7 +192,8 @@ def reverseTopBlockClosed (theory : IGSLT) (block : Block)
     (term : theory.toGSLT.Term) : theory.toGSLT.Term :=
   ⟨BagNormalForm.reverseTop term.1,
     RestrictionBlocks.closed_of_sorted (block := block) term.2
-      (RestrictionBlocks.reverseTop_sorted (block := block) term.2.1)⟩
+      (RestrictionBlocks.reverseTop_sorted (block := block) term.2.1)
+      (RestrictionBlocks.reverseTop_canonical term.2.2.2.1)⟩
 
 /-- It stays within the class. -/
 theorem reverseTopBlockClosed_equivalent (theory : IGSLT) (block : Block)

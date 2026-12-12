@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Receipts
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Receipts
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
 
 /-!
 # Executable codes for dependent rewrite receipts
@@ -10,6 +12,9 @@ are decoded at the successor arity; a declaration's formation certificate is
 decoded at arity zero. The wire carries finite data and the ordinary receipt
 checker remains responsible for the actual typing and conversion claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.ReceiptCodecs
@@ -206,10 +211,10 @@ section Instances
 variable {R : Rules H} {n : Nat} (D : StructuralConversionCode.RootDecoder R.computation)
 variable (atoms : Symbols H D.Code) (P : List (Schema H)) (Γ : Ctx H n)
 
-private abbrev Payload (i : Fin P.length) := (Sub H P[i].arity n) ×
+abbrev Payload (i : Fin P.length) := (Sub H P[i].arity n) ×
   (ContextData H D.Code n × ((Fin P[i].arity → TypeData H D.Code n) × ConvData H D.Code n))
 
-private def payloadCodec (i : Fin P.length) : Codec (Payload (n := n) D P i) :=
+def payloadCodec (i : Fin P.length) : Codec (Payload (n := n) D P i) :=
   Codec.prod (slots (atoms.term n) P[i].arity)
     (Codec.prod (context atoms n) (Codec.prod (slots (typing atoms n) P[i].arity) (conversion atoms n)))
 

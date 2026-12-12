@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryReflection
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryOrder
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryUnconditional
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryReflection
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryOrder
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryUnconditional
+import all Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
 
 /-! # Checked entry for first-order conditional equation reads
 
@@ -8,6 +11,9 @@ Admission checks the actual premise syntax, binding convention, finite
 provider rows, and successful compilation of the indexed schematic clause.
 Every accepted input has the ordered labelled addressed semantics.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

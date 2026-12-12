@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
-import Mettapedia.OSLF.Syntax.EventGraphNullaryPresentationFunctor
+module
+
+public import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
+public import Mettapedia.OSLF.Syntax.EventGraphNullaryPresentationFunctor
 
 /-!
 # Changing generators in a free event extension
@@ -10,6 +12,8 @@ summand and fixes every old event. The two injection equations determine its
 action uniquely, so profile changes cannot silently erase or merge the old
 history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

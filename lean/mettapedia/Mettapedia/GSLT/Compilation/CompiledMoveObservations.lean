@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StoppingMonitor
-import Mettapedia.GSLT.Core.ComputationQuotient
-import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitor
+public import Mettapedia.GSLT.Core.ComputationQuotient
+public import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
 
 /-! # Observing sequences of object moves
 
@@ -9,6 +11,9 @@ destination coincides with its source. An observer reads its initial
 object before this word. Object rows outside the encoded image cannot
 appear halfway through a trace starting at an encoded object.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.CompiledMoveObservations
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
 
 /-!
 # Two actual generative reads at one symbolic packet state
@@ -13,6 +15,9 @@ at one packet state.
 Changing the latent equation to private-body = captured-X leaves each member
 admitted alone but prevents their joint information from having a solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +65,7 @@ theorem open_models (port : Nat) (value : Bool) :
     ContextualResidual.Models (valuation value) (FamilyInformation.memberInformation (reader false port value)) := by
   rw [reader_information]
   intro equation inside
-  simp only [Bool.false_eq_true,if_false,List.mem_append,List.mem_singleton] at inside
+  simp only [Bool.false_eq_true,ite_false,List.mem_append,List.mem_singleton] at inside
   rcases inside with rfl | rfl <;> rfl
 
 def tiedValuation (value : Bool) : Assignment active target.arity
@@ -71,7 +76,7 @@ theorem tied_models (port : Nat) (value : Bool) :
     ContextualResidual.Models (tiedValuation value) (FamilyInformation.memberInformation (reader true port value)) := by
   rw [reader_information]
   intro equation inside
-  simp only [if_true,List.mem_append,List.mem_singleton] at inside
+  simp only [ite_true,List.mem_append,List.mem_singleton] at inside
   rcases inside with rfl | rfl <;> rfl
 
 private theorem reader_realized (tied : Bool) (port : Nat) (value : Bool) (fresh : port ≠ 7)

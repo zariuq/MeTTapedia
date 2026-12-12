@@ -1,0 +1,33 @@
+--- a/tcalc_space.c
++++ b/tcalc_space.c
+@@ -383,10 +383,9 @@
+         } else {
+             id = r->change[j].id;
+             if (i < r->held_len && r->held[i].id == id) copies = (int64_t)r->held[i++].copies;
+-            for (; j < r->changes && r->change[j].id == id; j++) {
+-                copies += r->change[j].delta;
+-                hash += r->change[j].delta > 0 ? sp_mix(id) : 0 - sp_mix(id);
+-            }
++            int64_t before=copies;
++            for (; j < r->changes && r->change[j].id == id; j++) copies += r->change[j].delta;
++            hash += (uint64_t)(copies-before)*sp_mix(id);
+         }
+         if (copies < 0) return UINT32_MAX;   /* a taken atom the state does not hold */
+         if (copies) r->built[n++] = (SpAtomCopies){id, (uint64_t)copies};
+@@ -765,13 +764,9 @@
+ }
+ 
+ static bool sp_adjust(SpRun *r,AtomId id,int64_t delta) {
+-    if (id==CETTA_ATOM_ID_NONE) return false;
+-    while (delta) {
+-        int unit=delta>0 ? 1 : -1;
+-        if (!sp_grow((void **)&r->change,&r->change_cap,r->changes+1,sizeof *r->change)) return false;
+-        r->change[r->changes++]=(SpChange){id,unit};
+-        delta-=unit;
+-    }
++    if (id==CETTA_ATOM_ID_NONE ||
++        !sp_grow((void **)&r->change,&r->change_cap,r->changes+1,sizeof *r->change)) return false;
++    r->change[r->changes++]=(SpChange){id,delta};
+     return true;
+ }
+ 

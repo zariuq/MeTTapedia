@@ -1,4 +1,6 @@
-import Mettapedia.Machines.WeightedPathRelaxation
+module
+
+public import Mettapedia.Machines.WeightedPathRelaxation
 
 /-!
 # Capturing one source distance across an outgoing-edge loop
@@ -14,6 +16,8 @@ No external update is hidden inside the loop. Interference on the source
 coordinate, changed graph rows or a different snapshot policy requires a
 separate boundary argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

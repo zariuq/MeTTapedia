@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.SemanticAccountValuation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedAtomicSignatureReadout
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
-import Mathlib.Data.Multiset.MapFold
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.SemanticAccountValuation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedAtomicSignatureReadout
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+public import Mathlib.Data.Multiset.MapFold
 
 /-!
 # An occurrence account comparison on the actual generated rho signature
@@ -19,6 +21,9 @@ authority, retained source origins and funding remain separate evidence.
 Descent through all raw-erasure-selected collection axioms is a further proof
 obligation; the semantic account laws do not establish that descent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

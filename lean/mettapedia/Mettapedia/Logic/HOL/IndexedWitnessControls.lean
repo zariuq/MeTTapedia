@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedWitnessProofs
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.IndexedWitnessProofs
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Witness preservation and index-selection controls
@@ -9,6 +11,8 @@ The positive proof retains a proposition-valued index. Its motive holds at
 the witnessed true index and fails at the false index. A second relation
 admits both indices, separating existence from functionality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

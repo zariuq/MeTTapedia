@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InferenceExtraction
-import Mettapedia.GSLT.LanguageDef.LogicExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+public meta import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
 
 /-!
 # Source-scale HOL kernel definitions
@@ -12,6 +15,9 @@ premise.  Proof-relevant extraction therefore retains both theorem premises
 and ordered side-condition evidence.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.HOLSourceKernel
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -19,32 +25,32 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.InferenceExtraction
 open Mettapedia.GSLT.LanguageDef.LogicExtension
 
-private def ty (name : String) : TypeExpr := .base name
+def ty (name : String) : TypeExpr := .base name
 
-private def termCtor (label category : String) (parameters : List (String × String)) :
+def termCtor (label category : String) (parameters : List (String × String)) :
     GrammarRule :=
   { label
     category
     params := parameters.map fun (name, typeName) => .simple name (ty typeName)
     syntaxPattern := [] }
 
-private def rel (name : String) (arguments : List String) : LogicDeclaration :=
+def rel (name : String) (arguments : List String) : LogicDeclaration :=
   .relation { name, argTypes := arguments.map ty }
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def pvar (name : String) : Pattern := .fvar name
+def pvar (name : String) : Pattern := .fvar name
 
-private def rw (name : String) (premises : List Premise) (left right : Pattern) :
+def rw (name : String) (premises : List Premise) (left right : Pattern) :
     RewriteRule :=
   { name, typeContext := [], premises, left, right }
 
-private def query (name : String) (arguments : List Pattern) : Premise :=
+def query (name : String) (arguments : List Pattern) : Premise :=
   .relationQuery name arguments
 
-private def check (head : String) (proof : Pattern) : Pattern := app head [proof]
-private def ok (head : String) (result : Pattern) : Pattern := app head [result]
+def check (head : String) (proof : Pattern) : Pattern := app head [proof]
+def ok (head : String) (result : Pattern) : Pattern := app head [result]
 
 def nameHead (value : String) : String :=
   "$hol.name." ++ String.intercalate "." (value.toUTF8.toList.map fun byte =>
@@ -53,40 +59,40 @@ def nameHead (value : String) : String :=
 def encodeName (value : String) : Pattern :=
   app (nameHead value)
 
-private def tyNil : Pattern := app "TyNil"
-private def tyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
-private def tyList (values : List Pattern) : Pattern := values.foldr tyCons tyNil
-private def tyApp (name : String) (arguments : List Pattern := []) : Pattern :=
+def tyNil : Pattern := app "TyNil"
+def tyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
+def tyList (values : List Pattern) : Pattern := values.foldr tyCons tyNil
+def tyApp (name : String) (arguments : List Pattern := []) : Pattern :=
   app "TyApp" [encodeName name, tyList arguments]
 
-private def boolTy : Pattern := app "$hol.type.bool"
-private def funTy (domain codomain : Pattern) : Pattern := tyApp "fun" [domain, codomain]
+def boolTy : Pattern := app "$hol.type.bool"
+def funTy (domain codomain : Pattern) : Pattern := tyApp "fun" [domain, codomain]
 
 private def tmVar (name : Pattern) (type : Pattern) : Pattern := app "TmVar" [name, type]
-private def tmConst (name : String) (type : Pattern) : Pattern :=
+def tmConst (name : String) (type : Pattern) : Pattern :=
   app "TmConst" [encodeName name, type]
-private def tmApp (function argument : Pattern) : Pattern := app "TmApp" [function, argument]
+def tmApp (function argument : Pattern) : Pattern := app "TmApp" [function, argument]
 private def tmAbs (binder body : Pattern) : Pattern := app "TmAbs" [binder, body]
 
-private def eqTerm (type left right : Pattern) : Pattern :=
+def eqTerm (type left right : Pattern) : Pattern :=
   let equalityType := funTy type (funTy type boolTy)
   tmApp (tmApp (tmConst "=" equalityType) left) right
 
-private def impTerm (antecedent consequent : Pattern) : Pattern :=
+def impTerm (antecedent consequent : Pattern) : Pattern :=
   let implicationType := funTy boolTy (funTy boolTy boolTy)
   tmApp (tmApp (tmConst "==>" implicationType) antecedent) consequent
 
-private def hypsNil : Pattern := app "HypsNil"
-private def hypsCons (head tail : Pattern) : Pattern := app "HypsCons" [head, tail]
-private def seq (hypotheses conclusion : Pattern) : Pattern := app "Seq" [hypotheses, conclusion]
+def hypsNil : Pattern := app "HypsNil"
+def hypsCons (head tail : Pattern) : Pattern := app "HypsCons" [head, tail]
+def seq (hypotheses conclusion : Pattern) : Pattern := app "Seq" [hypotheses, conclusion]
 
-private def commonTypes : List TypeDecl :=
+def commonTypes : List TypeDecl :=
   [ "HolName", "HolType", "HolTypeList", "HolTerm", "HolHyps",
     "HolThm", "HolResult", "HolProof", "HolJudgment", "HolTermMap", "HolTypeMap",
     "HolSubst" ].map
       TypeDecl.plain
 
-private def commonTerms : List GrammarRule :=
+def commonTerms : List GrammarRule :=
   [ termCtor (nameHead "=") "HolName" []
   , termCtor (nameHead "==>") "HolName" []
   , termCtor (nameHead "bool") "HolName" []
@@ -116,7 +122,7 @@ private def commonTerms : List GrammarRule :=
   , termCtor "H4Check" "HolJudgment" [("proof", "HolProof")]
   , termCtor "H4Ok" "HolJudgment" [("theorem", "HolThm")] ]
 
-private def holLightProofTerms : List GrammarRule :=
+def holLightProofTerms : List GrammarRule :=
   [ termCtor "HL_REFL" "HolProof" [("term", "HolTerm")]
   , termCtor "HL_TRANS" "HolProof"
       [("left", "HolThm"), ("right", "HolThm"), ("outputHypotheses", "HolHyps")]
@@ -145,7 +151,7 @@ private def holLightProofTerms : List GrammarRule :=
       [("parent", "HolThm"), ("name", "HolName"), ("type", "HolType"),
        ("term", "HolTerm"), ("output", "HolResult")] ]
 
-private def hol4ProofTerms : List GrammarRule :=
+def hol4ProofTerms : List GrammarRule :=
   [ termCtor "H4_ASSUME" "HolProof" [("proposition", "HolTerm")]
   , termCtor "H4_REFL" "HolProof" [("term", "HolTerm")]
   , termCtor "H4_BETA_CONV" "HolProof" [("redex", "HolTerm"), ("result", "HolTerm")]
@@ -164,7 +170,7 @@ private def hol4ProofTerms : List GrammarRule :=
   , termCtor "H4_INST_TYPE" "HolProof"
       [("substitution", "HolSubst"), ("input", "HolThm"), ("output", "HolResult")] ]
 
-private def sideRelations : LogicProgram :=
+def sideRelations : LogicProgram :=
   [ rel "termHasType" ["HolTerm", "HolType"]
   , rel "isBool" ["HolTerm"]
   , rel "alphaEq" ["HolTerm", "HolTerm"]
@@ -180,37 +186,37 @@ private def sideRelations : LogicProgram :=
   , rel "constResult" ["HolName", "HolType", "HolTerm"]
   , rel "typeDefinitionResult" ["HolThm", "HolName", "HolType", "HolTerm", "HolThm"] ]
 
-private def P := pvar "P"
-private def Q := pvar "Q"
-private def Q2 := pvar "Q2"
-private def R := pvar "R"
-private def F := pvar "F"
-private def G := pvar "G"
-private def X := pvar "X"
-private def Y := pvar "Y"
-private def V := pvar "V"
-private def T := pvar "T"
-private def T2 := pvar "T2"
-private def TI := pvar "TI"
-private def TF := pvar "TF"
-private def TX := pvar "TX"
-private def TO := pvar "TO"
-private def H1 := pvar "H1"
-private def H2 := pvar "H2"
-private def HO := pvar "HO"
-private def HR1 := pvar "HR1"
-private def HR2 := pvar "HR2"
-private def FX := pvar "FX"
-private def GY := pvar "GY"
-private def VP := pvar "VP"
-private def VQ := pvar "VQ"
-private def S := pvar "S"
-private def Input := pvar "Input"
-private def Output := pvar "Output"
-private def N := pvar "N"
-private def C := pvar "C"
+def P := pvar "P"
+def Q := pvar "Q"
+def Q2 := pvar "Q2"
+def R := pvar "R"
+def F := pvar "F"
+def G := pvar "G"
+def X := pvar "X"
+def Y := pvar "Y"
+def V := pvar "V"
+def T := pvar "T"
+def T2 := pvar "T2"
+def TI := pvar "TI"
+def TF := pvar "TF"
+def TX := pvar "TX"
+def TO := pvar "TO"
+def H1 := pvar "H1"
+def H2 := pvar "H2"
+def HO := pvar "HO"
+def HR1 := pvar "HR1"
+def HR2 := pvar "HR2"
+def FX := pvar "FX"
+def GY := pvar "GY"
+def VP := pvar "VP"
+def VQ := pvar "VQ"
+def S := pvar "S"
+def Input := pvar "Input"
+def Output := pvar "Output"
+def N := pvar "N"
+def C := pvar "C"
 
-private def holLightRewrites : List RewriteRule :=
+def holLightRewrites : List RewriteRule :=
   [ rw "HL_REFL" [query "termHasType" [P, T]]
       (check "HLCheck" (app "HL_REFL" [P]))
       (ok "HLOk" (seq hypsNil (eqTerm T P P)))
@@ -267,7 +273,7 @@ private def holLightRewrites : List RewriteRule :=
         (app "HL_TYPE_DEFINITION" [Input, N, T, P, app "ResultThm" [Output]]))
       (ok "HLOk" Output) ]
 
-private def hol4Rewrites : List RewriteRule :=
+def hol4Rewrites : List RewriteRule :=
   [ rw "H4_ASSUME" [query "isBool" [P]]
       (check "H4Check" (app "H4_ASSUME" [P]))
       (ok "H4Ok" (seq (hypsCons P hypsNil) P))

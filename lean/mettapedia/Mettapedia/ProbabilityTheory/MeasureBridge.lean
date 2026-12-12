@@ -1,7 +1,9 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.Data.Fintype.Prod
-import KnuthSkilling.Core.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.Data.Fintype.Prod
+public import KnuthSkilling.Core.Basic
 
 /-!
 # Bridge: Mathlib Measures → Knuth-Skilling Framework
@@ -21,6 +23,8 @@ standard probability - they are EQUIVALENT via explicit construction.
 This approach follows Gemini's excellent suggestion to use `Measure.count / 4`
 for finite uniform distributions, which is much simpler than uniformOn.
 -/
+
+@[expose] public section
 
 noncomputable section
 

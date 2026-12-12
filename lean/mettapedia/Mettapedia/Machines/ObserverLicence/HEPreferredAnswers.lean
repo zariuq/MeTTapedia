@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ObserverLicence.HEPublication
+module
+
+public import Mettapedia.Machines.ObserverLicence.HEPublication
 
 /-!
 # Preferred witnesses for potentially infinite producers
@@ -11,6 +13,8 @@ implementation could supply an independent sound certificate.
 When any success exists, the mixed portfolio has an actual successful
 publication without assuming finite exhaustive search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

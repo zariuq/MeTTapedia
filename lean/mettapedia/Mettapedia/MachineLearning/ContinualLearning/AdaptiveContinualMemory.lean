@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Exact-memory boundaries for online nearest-neighbor learning
@@ -31,6 +34,8 @@ and the source's empirical comparisons remain executable or empirical
 obligations.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.ContinualLearning
 
 namespace AdaptiveContinualMemory
@@ -39,7 +44,8 @@ namespace AdaptiveContinualMemory
 structure Exemplar (Feature Label : Type*) where
   feature : Feature
   label : Label
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.ContinualLearning.AdaptiveContinualMemory.Exemplar
 
 variable {Feature Label : Type*} [DecidableEq Feature]
 

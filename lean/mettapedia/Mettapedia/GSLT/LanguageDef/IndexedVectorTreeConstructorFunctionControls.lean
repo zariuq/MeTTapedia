@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorFunctions
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditionsControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeConstructorFunctions
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditionsControls
 
 /-!
 # Actual constructor functions in the restrictive function-vector profile
@@ -9,6 +11,9 @@ and branch values. Their guarded products have actual admissible arguments:
 an encoded true answer and an ordered two-child Vector. The original numeric,
 shape and inactive-padding conditions remain observable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

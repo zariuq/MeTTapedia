@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringReading
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringReading
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
 
 /-!
 # The scoped reading of an equation is its opening
@@ -12,6 +14,8 @@ discovered local telescope (`Spine.openFunction`), with the outer variables flex
 These are the same code, up to the cast of the context length (`openFunction_code`), and the same marking
 (`outerFlexible_eq`). Renamings that respect the marking keep the rigid support (`rigidSupport_rename`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,8 +71,8 @@ theorem rigidSupport_rename : ∀ {n m : Nat} (t : Tm Head n) {ρ : Ren n m}
       · have rigidSpine : flexHead flexible (spineHead f) = false := by simpa using flexibleSpine
         have renamed : flexHead flexible' (spineHead (rename ρ f)) = false := by
           rw [spineHead_rename, flexHead_rename ρ respects, rigidSpine]
-        simp only [rigidSupport, rigidSpine, Bool.false_eq_true, if_false, Finset.mem_union] at member
-        simp only [rename, rigidSupport, renamed, Bool.false_eq_true, if_false, Finset.mem_union]
+        simp only [rigidSupport, rigidSpine, Bool.false_eq_true, ite_false, Finset.mem_union] at member
+        simp only [rename, rigidSupport, renamed, Bool.false_eq_true, ite_false, Finset.mem_union]
         rcases member with member | member
         · exact .inl (rigidSupport_rename f respects member)
         · exact .inr (rigidSupport_rename a respects member)

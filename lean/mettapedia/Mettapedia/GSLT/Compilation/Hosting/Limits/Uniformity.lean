@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Compilation.Hosting.Measures
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.PositiveTell
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Junk
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLine
-import Mettapedia.GSLT.Compilation.Hosting.Bag
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.PositiveTell
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Junk
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLine
+public import Mettapedia.GSLT.Compilation.Hosting.Bag
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
 
 /-!
 # Uniform translations and parallel composition as union
@@ -54,6 +56,9 @@ issued names needs them apart.
   (`occurrences_apart_not_enough`): two stores with their occurrences apart that issued one name for two restrictions
   communicate on it in their union.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Typing native Atom schemas
@@ -9,6 +11,9 @@ it with an Atom. This is not the type assigned to that Atom by a MeTTa
 type assignment. Literal text inside the codec is typed at its declared
 carrier, not looked up as an authored constructor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

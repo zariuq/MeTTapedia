@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Data.String.DecimalConsumption
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Data.String.DecimalConsumption
 
 /-!
 # Decimal values across character sets and bounded accumulation
@@ -13,6 +15,8 @@ decimal reader; its overflow flag is absorbing and never wraps the value.
 These are arithmetic and lexical transport laws. They do not assume a
 particular Unicode table is correct, or prove native pointer safety.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Executable.Successor
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.Successor
 
 /-!
 # Natural successor and its finite parity observation
@@ -8,6 +10,9 @@ Its complete outgoing observation does not imply complete incoming coverage.
 The carrier is Lean's inductive natural type; initiality is a separate
 algebraic property from this operational presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

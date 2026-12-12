@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitutionComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportSubstitutionComposition
 
 /-!
 # Occurrence-local reflective support under substitution
@@ -15,6 +17,9 @@ reflective availability.  Repeated occurrences of one source name may
 therefore carry different safety derivations without changing the assignment
 or its typing authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -562,35 +567,35 @@ end
 
 /-! ## Sharp occurrence-local canaries -/
 
-private def occurrenceCanarySourceFree (valueType : TypeExpr) :
+def occurrenceCanarySourceFree (valueType : TypeExpr) :
     FreeTypeContext := fun name =>
   if name = "source" then some (.arrow valueType valueType) else none
 
-private def occurrenceCanaryTargetFree (valueType : TypeExpr) :
+def occurrenceCanaryTargetFree (valueType : TypeExpr) :
     FreeTypeContext := fun name =>
   if name = "target" then some valueType else none
 
-private def occurrenceCanaryTypingSupport : ContextSupport.Support := fun _ => []
+def occurrenceCanaryTypingSupport : ContextSupport.Support := fun _ => []
 
-private def occurrenceCanaryInputSupport : ContextSupport.Support := fun _ => []
+def occurrenceCanaryInputSupport : ContextSupport.Support := fun _ => []
 
-private def occurrenceCanaryOutputSupport (valueType : TypeExpr) :
+def occurrenceCanaryOutputSupport (valueType : TypeExpr) :
     ContextSupport.Support := fun name =>
   if name = "target" then [valueType] else []
 
-private def occurrenceCanaryTooLargeOutputSupport
+def occurrenceCanaryTooLargeOutputSupport
     (marker valueType : TypeExpr) : ContextSupport.Support := fun name =>
   if name = "target" then [marker, valueType] else []
 
-private def occurrenceCanaryAssignmentPattern : ContextSupport.Assignment :=
+def occurrenceCanaryAssignmentPattern : ContextSupport.Assignment :=
   fun _ => .lambda none (.fvar "target")
 
-private theorem occurrenceCanarySourceLookup (valueType : TypeExpr) :
+theorem occurrenceCanarySourceLookup (valueType : TypeExpr) :
     occurrenceCanarySourceFree valueType "source" =
       some (.arrow valueType valueType) := by
   simp [occurrenceCanarySourceFree]
 
-private def occurrenceCanaryAssignment (language : LanguageDef)
+def occurrenceCanaryAssignment (language : LanguageDef)
     (valueType : TypeExpr) : SupportedAssignment language
       (occurrenceCanarySourceFree valueType)
       (occurrenceCanaryTargetFree valueType) occurrenceCanaryTypingSupport where
@@ -606,20 +611,20 @@ private def occurrenceCanaryAssignment (language : LanguageDef)
       exact .lambda (.fvar (by simp [occurrenceCanaryTargetFree]))
     · simp [occurrenceCanarySourceFree, selected] at lookup
 
-private theorem occurrenceCanarySourceTyped (language : LanguageDef)
+theorem occurrenceCanarySourceTyped (language : LanguageDef)
     (valueType : TypeExpr) :
     HasType language (occurrenceCanarySourceFree valueType) []
       (.fvar "source") (.arrow valueType valueType) :=
   .fvar (occurrenceCanarySourceLookup valueType)
 
-private theorem occurrenceCanarySourceSafe (profile : ReflectionProfile)
+theorem occurrenceCanarySourceSafe (profile : ReflectionProfile)
     (language : LanguageDef) (valueType : TypeExpr) :
     (occurrenceCanarySourceTyped language valueType).ReflectiveSupportSafeAt
       profile occurrenceCanaryInputSupport [] id :=
   .fvar (by simp [occurrenceCanarySourceFree]) []
     ⟨[], by simp [occurrenceCanaryInputSupport]⟩
 
-private theorem occurrenceCanaryAligned (profile : ReflectionProfile)
+theorem occurrenceCanaryAligned (profile : ReflectionProfile)
     (language : LanguageDef) (valueType : TypeExpr) :
     ReflectiveSupportSubstitutionAlignedAt occurrenceCanaryTypingSupport
       (occurrenceCanarySourceSafe profile language valueType) :=
@@ -679,7 +684,7 @@ theorem lambdaValue_substitution_succeeds_without_rootFootprint
     have lengths := congrArg List.length impossible
     simp [occurrenceCanaryInputSupport, occurrenceCanaryOutputSupport] at lengths
 
-private theorem lambdaValue_not_safe_when_localSupport_tooLarge
+theorem lambdaValue_not_safe_when_localSupport_tooLarge
     (profile : ReflectionProfile) (language : LanguageDef)
     (marker valueType : TypeExpr) :
     ¬ ((occurrenceCanaryAssignment language valueType).typed

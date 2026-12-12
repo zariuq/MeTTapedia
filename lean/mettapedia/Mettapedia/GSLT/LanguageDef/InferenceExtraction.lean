@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.OSLF.MeTTaIL.LogicSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.OSLF.MeTTaIL.LogicSemantics
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceExtraction
 

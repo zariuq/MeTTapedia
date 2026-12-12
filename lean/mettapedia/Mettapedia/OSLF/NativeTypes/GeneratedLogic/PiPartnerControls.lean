@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: π's parallel partners through the front door
 
@@ -14,6 +20,9 @@ The step modalities of `piCalc` under partners' labels, decided at the listed su
 - **The labels see beyond plain steps**: `x(y).0` and `0` have the same plain steps, none, and the partner `x⟨w⟩`
   separates them. So they are not saturated reduction bisimilar (`receiver_not_saturated_inaction`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

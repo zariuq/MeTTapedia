@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualSumElimination
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedProductControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualSumElimination
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedProductControls
 
 /-!
 # Dependent pair controls with a variable domain and identity codomain
@@ -11,6 +13,9 @@ admit the same supplied witnesses. Projection beta, pair eta and context
 substitution keep their dependent classes; the raw second projection redex
 is distinct from the supplied reflexivity syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

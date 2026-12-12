@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 
 /-!
 # Waves: the finest serializable parallelism of one snapshot, and `every`
@@ -51,6 +53,8 @@ value query valid after both and invalid after the first. Value validation is ex
 (`holdsValue_fire_iff`) but not compositional over prefixes, so epoch validation is the finest
 validation that is decided pair by pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

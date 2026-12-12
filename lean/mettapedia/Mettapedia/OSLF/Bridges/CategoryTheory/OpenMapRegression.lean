@@ -1,11 +1,16 @@
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps.Weighted
-import Mettapedia.OSLF.Bridges.CategoryTheory.OpenMap
+module
+
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps.Weighted
+public import Mettapedia.OSLF.Bridges.CategoryTheory.OpenMap
 
 /-!
 # OSLF Open-Map Bridge Regression
 
 Small theorem-level checks for weighted and OSLF bridge exports.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Bridges.CategoryTheory.OpenMapRegression
 

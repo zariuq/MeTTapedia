@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-!
 # What a grammar row contributes to derivations
@@ -17,6 +19,8 @@ renaming `x` to `y` changes no derivation. Negative example: `f . x:A |- "f" x :
 `f . x:C |- "f" x : B` differ in shape (`A` against `C`), and `shape_changes_derivations` exhibits a
 derivation one grammar has and the other lacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -142,21 +146,21 @@ theorem derives_iff_of_shapes {lang lang' : LanguageDef}
 
 /-! ## Controls -/
 
-private def rowX : GrammarRule :=
+def rowX : GrammarRule :=
   { label := "f", category := "B", params := [.simple "x" (.base "A")],
     syntaxPattern := [.terminal "f", .nonTerminal "x"] }
-private def rowY : GrammarRule :=
+def rowY : GrammarRule :=
   { label := "f", category := "B", params := [.simple "y" (.base "A")],
     syntaxPattern := [.terminal "f", .nonTerminal "y"] }
-private def rowC : GrammarRule :=
+def rowC : GrammarRule :=
   { label := "f", category := "B", params := [.simple "x" (.base "C")],
     syntaxPattern := [.terminal "f", .nonTerminal "x"] }
-private def atomA : GrammarRule :=
+def atomA : GrammarRule :=
   { label := "a", category := "A", params := [], syntaxPattern := [.terminal "a"] }
 
-private def langX : LanguageDef := { name := "x", types := [], terms := [rowX, atomA], equations := [], rewrites := [] }
-private def langY : LanguageDef := { name := "y", types := [], terms := [rowY, atomA], equations := [], rewrites := [] }
-private def langC : LanguageDef := { name := "c", types := [], terms := [rowC, atomA], equations := [], rewrites := [] }
+def langX : LanguageDef := { name := "x", types := [], terms := [rowX, atomA], equations := [], rewrites := [] }
+def langY : LanguageDef := { name := "y", types := [], terms := [rowY, atomA], equations := [], rewrites := [] }
+def langC : LanguageDef := { name := "c", types := [], terms := [rowC, atomA], equations := [], rewrites := [] }
 
 /-- Positive control: renaming the parameter keeps every row's shape. -/
 theorem renaming_keeps_shapes : langX.terms.map rowShape = langY.terms.map rowShape := by decide

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MainlineProviders
 
 /-!
 # The support model is the kernel on ground stored atoms
@@ -22,6 +24,9 @@ Outside the fragment the two differ: a stored variable meets any pattern term in
 (`unification_separates`), and an add that follows a remove of the same instance survives
 in the support model only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

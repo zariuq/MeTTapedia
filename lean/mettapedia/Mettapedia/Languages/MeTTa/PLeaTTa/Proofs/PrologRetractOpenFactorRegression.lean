@@ -7,7 +7,12 @@ Purpose: Force the retract open-factor bridge to preserve a residual alias
 Trusted boundary: none
 [SPEC metta.pl:279-280]
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractOpenFactor
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetractOpenFactor
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetractOpenFactorRegression
 
@@ -21,11 +26,11 @@ open PrologRetractEncodingBridge
 open PrologRetractOpenFactor
 open PrologStateBridge
 
-private def queryX : LogicVar := .source "query-x"
-private def queryY : LogicVar := .source "query-y"
-private def clauseZ : LogicVar := .generated 4
+def queryX : LogicVar := .source "query-x"
+def queryY : LogicVar := .source "query-y"
+def clauseZ : LogicVar := .generated 4
 
-private def alpha : List (LogicVar × String) :=
+def alpha : List (LogicVar × String) :=
   [(queryX, "qx"), (queryY, "qy"), (clauseZ, "cz")]
 
 private def leftTree : Tree :=
@@ -44,7 +49,7 @@ private def rightAtom : Atom :=
   reservedSyntaxC "$goal.unify"
     (chainOf [.sym "a", .var "cz"])
 
-private def canonical : TreeSubstitution :=
+def canonical : TreeSubstitution :=
   [(queryY, .variable clauseZ),
     (queryX, .node (.atom "a") [])]
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.DoCalculus.LanguageDef
-import Mettapedia.GSLT.Causality.DoCalculus.MultiIntervention
-import Mettapedia.GSLT.Causality.DoCalculus.Rule1Mass
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteDSeparation
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.LanguageDef
+public import Mettapedia.GSLT.Causality.DoCalculus.MultiIntervention
+public import Mettapedia.GSLT.Causality.DoCalculus.Rule1Mass
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteDSeparation
 
 /-!
 # Rule 1 discharged by the finite d-separation checker
@@ -15,6 +17,9 @@ A `false` answer from the checker can mean that the sets fall outside the
 supported profile, where the endpoints are required to be disjoint from the
 conditioning set. It is not, by itself, a proof that an active trail exists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedFormation
 
 /-!
 # Formation of annotated dependent methods for positive descriptions
@@ -8,6 +10,9 @@ their dependent motive type; registered fields contribute the complete bundle
 type through a primitive registered operation. The full generated method is
 derived over the original Code, with no whole-method formation premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

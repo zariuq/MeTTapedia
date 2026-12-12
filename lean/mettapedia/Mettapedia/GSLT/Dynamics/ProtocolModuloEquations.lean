@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.Dynamics.ProofRelevantRelationProtocol
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.Dynamics.ProofRelevantRelationProtocol
 
 /-!
 # Modulo-equations proof-relevant protocols
@@ -21,6 +23,8 @@ equation-reflection hypothesis.
 The construction is independent of a language syntax, type discipline,
 process calculus, evaluator, cost model, or product integration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

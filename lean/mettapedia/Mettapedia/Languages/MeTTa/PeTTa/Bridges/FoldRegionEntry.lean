@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSourceBoundary
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldSurfaceClassifier
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSourceBoundary
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldSurfaceClassifier
 
 /-!
 # Fold specialization after source operand evaluation
@@ -15,6 +17,9 @@ not C dispatch, a physical GC proof or a claim that arbitrary source pages
 may be fused. Stronger page/prefix observers take the reference route before
 evaluating operands.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

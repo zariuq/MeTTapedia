@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TemporalLogic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TemporalLogic
 
 /-!
 # ρ-Calculus Bridges

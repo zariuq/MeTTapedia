@@ -1,6 +1,10 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.Finset.Max
-import Mathlib.Probability.ProbabilityMassFunction.Basic
+module
+
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

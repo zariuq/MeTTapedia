@@ -1,13 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScopeSupport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivationScopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScopeSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivationScopes
 
 /-! # Allocating an existing rule-local scope for a contextual firing
 The reserved caller interface and previously issued scopes are separate
 from names used by this match. A safe proposal is kept, even in a gap.
 An unsafe proposal falls back to the existing fresh-scope allocator.
 No scope analysis of a held operand is needed when demand refuses. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Activation
 open Mettapedia.OSLF.Binding

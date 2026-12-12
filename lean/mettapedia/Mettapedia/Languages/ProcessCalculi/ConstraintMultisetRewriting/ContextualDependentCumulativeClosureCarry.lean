@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureAfterSpine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureAfterSpine
+
+@[expose] public section
 
 /-!
 # Closure of the cumulative round: updates that survive later declarations

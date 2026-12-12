@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.GSLT.Logic.ContextHML
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.GSLT.Logic.ContextHML
 
 /-!
 # Directions and contexts as labels
@@ -22,6 +24,8 @@ records that plain reduction bisimilarity is not the right left-hand side
 for that statement: two terms with no reductions at all are reduction
 bisimilar, yet one context can separate them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

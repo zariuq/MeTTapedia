@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaLifting
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorDataHeads
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaLifting
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorDataHeads
 
 /-!
 # Reservation and recursive preparation of ordinary private lambdas
@@ -13,6 +15,8 @@ This remains a preparation phase: full escaping-error/prefix reflection, eta
 expansion, computed static heads, overloaded typed alternatives, translator
 hooks and functional-pattern staging still need their separate connections.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

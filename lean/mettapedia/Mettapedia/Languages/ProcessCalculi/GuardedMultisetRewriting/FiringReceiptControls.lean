@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.FiringReceipts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.FiringReceipts
 
 /-! # Actual read selections, equal-valued occurrences and retained absence checks -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

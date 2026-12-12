@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Constructions.Cylinders
-import Mettapedia.Logic.MarkovLogicInfiniteProjective
+module
+
+public import Mathlib.MeasureTheory.Constructions.Cylinders
+public import Mettapedia.Logic.MarkovLogicInfiniteProjective
 
 /-!
 # Infinite MLN Local Queries as Cylinder Events
@@ -15,6 +17,9 @@ up with that route, we show:
 - hence they lie in `measurableCylinders`,
 - and the stage marginals compute exactly their finite-dimensional masses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCylinders
 

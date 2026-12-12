@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Qualified
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.VectorFunction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Qualified
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.VectorFunction
+import all Init.Prelude
 
 /-!
 # Controls for the qualification of the vectors package
@@ -25,6 +28,9 @@ roles make `zero`, `succ`, `nil` and `cons` rigid. Making them constructors woul
 family `nat → U0`, to be an inductive type of the model, whose inductive types are nullary: the
 missing piece is an inductive-family case of the logical relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAAddition
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAAddition
 
 /-!
 # Certified digit multiplication for Walters--Zantema DA
@@ -8,6 +10,9 @@ performed by the authored `star` recursion; full multiplication is the
 authored shift-and-add recursion.  Addition is discharged through the exact
 rule-2/3/4 graph proved in `WaltersZantemaDAAddition`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 

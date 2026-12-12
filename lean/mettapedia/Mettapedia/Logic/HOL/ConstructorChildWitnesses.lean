@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ConstructorEdgeWitnesses
-import Mettapedia.Logic.HOL.IndexedChildHypotheses
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
-import Mettapedia.Logic.HOL.IndexedChildComponents
+module
+
+public import Mettapedia.Logic.HOL.ConstructorEdgeWitnesses
+public import Mettapedia.Logic.HOL.IndexedChildHypotheses
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
+public import Mettapedia.Logic.HOL.IndexedChildComponents
 
 /-!
 # Membership and motive evidence at the edge's retained index
@@ -10,6 +12,9 @@ The edge supplies its original index witness and root proof. Least membership
 and the lifted motive are transported into that witness's scope, so the
 result preserves the row relation together with both dependent obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

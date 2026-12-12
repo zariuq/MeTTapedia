@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeImports
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeImports
 
 /-!
 # Typing packets through nested overlay and import histories
@@ -16,6 +18,9 @@ The token is an explicit semantic dependency certificate. Mapping the native
 compressed owner/import epochs to this certificate remains a representation
 obligation; identity and counter rollover cannot be omitted from that mapping.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

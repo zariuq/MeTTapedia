@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
-import Mettapedia.Logic.HOL.Syntax.ConstMap
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
 
 /-!
 # Varying-domain substitutional Kripke semantics
@@ -24,6 +26,8 @@ terms are `Const`-terms, which are in every language.  Every substitutional
 is available everywhere (`ofKripkeHenkin`).  `KripkeVaryingCanonical` proves
 completeness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

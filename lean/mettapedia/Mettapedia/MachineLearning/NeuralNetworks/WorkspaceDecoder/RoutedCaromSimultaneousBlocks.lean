@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromBlockStability
-import Mathlib.LinearAlgebra.Eigenspace.Pi
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromBlockStability
+public import Mathlib.LinearAlgebra.Eigenspace.Pi
 
 /-!
 # Routed CAROM: simultaneous generalized-eigenspace blocks
@@ -13,6 +15,9 @@ This is the algebraic decomposition needed before constructing and assembling
 local Lyapunov metrics.  It does not yet transport a complex block metric back
 to a real coordinate basis.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementRawSuffix
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementRawSuffix
 
 /-!
 # Grades of finite comparison certificates
@@ -7,6 +9,8 @@ The predicate checks every run visited by a raw certificate. It composes
 along certificates and is invariant under reversal. It is not automatically
 invariant under inserting an inverse-cancelling detour through another run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

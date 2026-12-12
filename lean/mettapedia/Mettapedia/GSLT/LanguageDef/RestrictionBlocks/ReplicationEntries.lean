@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClasses
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClasses
 
 /-!
 # Entries of a block by places
@@ -11,6 +13,9 @@ Classes follow the places along a map telling them apart and keeping which share
 (`linkedIn_map_iff`), and they lose only the removed places when removing places reroutes no path
 (`classIn_filter`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

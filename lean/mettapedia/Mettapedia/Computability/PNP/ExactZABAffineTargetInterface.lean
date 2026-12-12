@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactZABAffineFamilies
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+module
+
+public import Mettapedia.Computability.PNP.ExactZABAffineFamilies
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
 
 /-!
 # P vs NP grassroots: target interfaces for exact `(zfeat(z), a, b)` affine families
@@ -11,6 +13,8 @@ Unlike the shared-basis exact `z+a+b` route, these interfaces keep the full
 non-shared code budgets of the underlying affine-feature, sparse-threshold, and
 affine-decision-list classes explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

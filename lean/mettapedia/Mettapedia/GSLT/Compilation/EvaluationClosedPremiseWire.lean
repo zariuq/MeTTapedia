@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRules
-import Mettapedia.GSLT.Compilation.EvaluationQualifiedValueRoot
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRules
+public import Mettapedia.GSLT.Compilation.EvaluationQualifiedValueRoot
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
 
 /-! # Reading the closed-step service exported with a native CEK table
 
@@ -9,6 +11,9 @@ constructor gates, original premise joins and guarded-return links are
 checked together. Row names are local; no reordering may add or remove a
 physical rule. The CEK rows themselves round-trip with their premises.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ClosedPremises.Wire
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -16,26 +21,26 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open EvaluationStructuralValues (NativeTable.Table)
 open Physical (Header Op)
 open LanguageDef.ModuleSource.LbnfDecode (items)
-open private str list scalar pattern patterns patternWire patternsWire localType tyWire from Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable
+open EvaluationStructuralValues.NativeTable (str list scalar pattern patterns patternWire patternsWire localType tyWire)
 
-private def sym := Atom.symbol
-private def form (s : String) (xs : List Atom) := Atom.expression (sym s :: xs)
+def sym := Atom.symbol
+def form (s : String) (xs : List Atom) := Atom.expression (sym s :: xs)
 
-private def premise : Atom → Except String Premise
+def premise : Atom → Except String Premise
   | .expression [.symbol "step",s,t] => return .congruence (← pattern s) (← pattern t)
   | .expression [.symbol "query",rel,args] => return .relationQuery (← scalar rel) (← patterns args)
   | _ => throw "expected a constructor child step or a relation query"
-private def premiseWire : Premise → Option Atom
+def premiseWire : Premise → Option Atom
   | .congruence s t => return form "step" [←patternWire s,←patternWire t]
   | .relationQuery rel args => return form "query" [str rel,←patternsWire args]
   | _ => none
 
-private def row : Atom → Except String RewriteRule
+def row : Atom → Except String RewriteRule
   | .expression [.symbol "rewrite",n,ctx,ps,left,right,.symbol "none"] => return {
       name := ← scalar n, typeContext := ← (← items ctx).mapM localType,
       premises := ← (← items ps).mapM premise, left := ← pattern left, right := ← pattern right }
   | _ => throw "expected a constructor rewrite with implicit captures"
-private def rowWire (r : RewriteRule) : Option Atom := do
+def rowWire (r : RewriteRule) : Option Atom := do
   guard r.bindings.isNone
   let ctx ← r.typeContext.mapM fun (x,t) => do return .expression [str x,← tyWire t]
   return form "rewrite" [str r.name,list ctx,list (←r.premises.mapM premiseWire),←patternWire r.left,←patternWire r.right,sym "none"]
@@ -45,7 +50,7 @@ structure NativeRule where
   body : Atom
   deriving DecidableEq
 
-private def nativeRule : Atom → Except String NativeRule
+def nativeRule : Atom → Except String NativeRule
   | .expression [.symbol "tcrule",.symbol n,body] => return ⟨n,body⟩
   | _ => throw "expected a native Transform rule"
 
@@ -59,7 +64,7 @@ def Packet.wire (c : Packet) : Option Atom := do
     form "closed-step-table" [sym "set",sym "every",list (c.guards.map str),
       list (c.service.map fun r => form "tcrule" [sym r.name,r.body])]]
 
-private def parse : Atom → Except String Packet
+def parse : Atom → Except String Packet
   | .expression [.symbol "closed-cek",n,.symbol "LNil",rs,
       .expression [.symbol "closed-step-table",.symbol "set",.symbol "every",guards,ts]] => do
     return ⟨⟨← scalar n,← (← items rs).mapM row⟩,← (← items guards).mapM scalar,← (← items ts).mapM nativeRule⟩
@@ -83,23 +88,23 @@ def readText (text : String) : Except String Packet := do
   let [a] ← Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics.readSource text | throw "expected one CEK packet"
   read a
 
-private def cell (values : List Atom) := values.foldr (fun x xs => form "cell" [x,xs]) (sym "nil")
+def cell (values : List Atom) := values.foldr (fun x xs => form "cell" [x,xs]) (sym "nil")
 
 mutual
-private def term (reg_ : String → Atom) : Pattern → Option Atom
+def term (reg_ : String → Atom) : Pattern → Option Atom
   | .fvar x => some (form "var" [reg_ x])
   | .apply c xs => return form "ap" [str c,cell (← terms reg_ xs)]
   | _ => none
-private def terms (reg_ : String → Atom) : List Pattern → Option (List Atom)
+def terms (reg_ : String → Atom) : List Pattern → Option (List Atom)
   | [] => some []
   | x::xs => return (←term reg_ x) :: (←terms reg_ xs)
 end
 
 def relationName (sort : String) := "CekClosedMiss/" ++ sort
 def missName (head : String) := head ++ "/cekClosedMiss"
-private def query (rel : String) (t : Atom) := form "," [str rel,cell [t]]
+def query (rel : String) (t : Atom) := form "," [str rel,cell [t]]
 
-private def fact (reg_ : String → Atom) (rel : String) : Fact → Option Atom
+def fact (reg_ : String → Atom) (rel : String) : Fact → Option Atom
   | .ask t => return form "demand" [sym "query",query rel (← term reg_ t)]
   | .need t => return form "cek-raw-need" [← term reg_ t]
   | .ready t => return form "cek-raw-ready" [← term reg_ t]
@@ -110,11 +115,19 @@ private def fact (reg_ : String → Atom) (rel : String) : Fact → Option Atom
     let x ← term reg_ t
     return form "answer" [sym "query",query rel x,cell [x]]
 
+def ordinalRegister (s : String) : Atom := .grounded (.int (.ofNat (s.toNat?.getD 0)))
+
+def serviceRegisters : Op → String → Atom
+  | .clause _ => str
+  | _ => ordinalRegister
+
+def serviceRelation : Op → String
+  | .request h | .miss h => relationName h.sort
+  | _ => ""
+
 def body (op : Op) : Option Atom := do
-  let reg_ := match op with
-    | .clause _ => str
-    | _ => fun s => Atom.grounded (.int (.ofNat (s.toNat?.getD 0)))
-  let rel := match op with | .request h | .miss h => relationName h.sort | _ => ""
+  let reg_ := serviceRegisters op
+  let rel := serviceRelation op
   let row := op.schema
   let reads ← row.reads.mapM (fact reg_ rel)
   let absent ← row.absent.mapM (fact reg_ rel)
@@ -122,18 +135,18 @@ def body (op : Op) : Option Atom := do
   return list ([form "read" reads] ++ (if absent.isEmpty then [] else [form "absent" absent]) ++ [form "make" writes])
 
 mutual
-private def readTerm : Atom → Except String Pattern
+def readTerm : Atom → Except String Pattern
   | .expression [.symbol "var",.grounded (.string x)] => return .fvar x
   | .expression [.symbol "var",.grounded (.int (.ofNat i))] => return .fvar (toString i)
   | .expression [.symbol "ap",.grounded (.string h),xs] => return .apply h (← readCells xs)
   | _ => throw "invalid closed-table object template"
-private def readCells : Atom → Except String (List Pattern)
+def readCells : Atom → Except String (List Pattern)
   | .symbol "nil" => return []
   | .expression [.symbol "cell",x,xs] => return (← readTerm x) :: (← readCells xs)
   | _ => throw "invalid closed-table constructor fields"
 end
 
-private def readQuery (l : LanguageDef) : Atom → Except String Pattern
+def readQuery (l : LanguageDef) : Atom → Except String Pattern
   | .expression [.symbol ",",.grounded (.string rel),tuple] => do
     let [t] ← readCells tuple | throw "expected a unary private guard"
     let .apply head _ := t | throw "a guard needs a constructor head"
@@ -142,7 +155,7 @@ private def readQuery (l : LanguageDef) : Atom → Except String Pattern
     return t
   | _ => throw "invalid private guard request"
 
-private def readFact (l : LanguageDef) : Atom → Except String Fact
+def readFact (l : LanguageDef) : Atom → Except String Fact
   | .expression [.symbol "demand",.symbol "query",q] => return .ask (← readQuery l q)
   | .expression [.symbol "answer",.symbol "query",q,tuple] => do
     let t ← readQuery l q
@@ -163,14 +176,17 @@ def decode (l : LanguageDef) (r : NativeRule) : Except String Physical.Schema :=
     return ⟨← rs.mapM (readFact l),← neg.mapM (readFact l),← ws.mapM (readFact l)⟩
   | _ => throw s!"{r.name}: expected reads, an optional absence check, and makes"
 
+def linkedHeaders (p : EvaluationLocalWords.Program) (mode : String) : List Header :=
+  (Physical.headers p.presentation).filter (fun h =>
+    (NativeRootFallback.site p mode h.label).isOk &&
+      p.presentation.rewrites.any (fun r => Control.LocalStrategy.candidateAt h.label r && !r.premises.isEmpty))
+
 /-- Every recognized occurrence has exactly the body of the ground schema
 it represents. Multiple rows with the same body remain multiple occurrences. -/
 structure Service (p : EvaluationLocalWords.Program) (mode : String) (packet : Packet) where
   program : Program p.presentation
   links : List Header
-  selected : links = (Physical.headers p.presentation).filter (fun h =>
-    (NativeRootFallback.site p mode h.label).isOk &&
-      p.presentation.rewrites.any (fun r => Control.LocalStrategy.candidateAt h.label r && !r.premises.isEmpty))
+  selected : links = linkedHeaders p mode
   named : packet.guards.Perm (links.map fun h => missName h.label)
   bodies : List Atom
   rendered : (Physical.ops program links).mapM body = some bodies
@@ -184,9 +200,7 @@ def qualify (p : EvaluationLocalWords.Program) (mode theoryName : String) (packe
     Except String (Service p mode packet) := do
   unless theoryName = packet.table.name do throw s!"table for {packet.table.name}, expected {theoryName}"
   let program ← compile p.presentation
-  let links := (Physical.headers p.presentation).filter fun h =>
-    (NativeRootFallback.site p mode h.label).isOk &&
-      p.presentation.rewrites.any (fun r => Control.LocalStrategy.candidateAt h.label r && !r.premises.isEmpty)
+  let links := linkedHeaders p mode
   if links.isEmpty then throw "no authored terminal root has a child-step premise"
   let some ⟨bodies,rendered⟩ := ((Physical.ops program links).mapM body).attach | throw "a raw rule has no constructor wire"
   match reading : packet.service.mapM (decode p.presentation) with

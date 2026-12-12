@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ConstraintTypes.Contracts
-import Mettapedia.Logic.LP.TotalUnification
-import Mettapedia.Logic.LP.IndependentOutputUnification
+module
+
+public import Mettapedia.Logic.ConstraintTypes.Contracts
+public import Mettapedia.Logic.LP.TotalUnification
+public import Mettapedia.Logic.LP.IndependentOutputUnification
 
 /-!
 # Symbolic constructor types and principal solutions
@@ -10,6 +12,8 @@ occurs-checked total unifier therefore solves their equations without introducin
 another type language or a finite-universe approximation. Unsolved parameters
 stay symbolic in the most-general solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

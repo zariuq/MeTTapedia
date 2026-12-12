@@ -1,9 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
-import Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
-import Mettapedia.GSLT.LanguageDef.EquationSubstitutionCounterexamples
-import Mettapedia.OSLF.Framework.ObserverReconstruction
+module
 
+public import Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+public import Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
+import all Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitutionCounterexamples
+import all Mettapedia.GSLT.LanguageDef.EquationSubstitutionCounterexamples
+public import Mettapedia.OSLF.Framework.ObserverReconstruction
+import all Mettapedia.OSLF.Framework.ObserverReconstruction
 /-!
 # Which language definitions the scope correction changed
 
@@ -24,6 +30,9 @@ not thereby broken: failing means the language has a rule that moves a
 metavariable across a binder, which is precisely the case the engine used to get
 wrong, so its reducts changed because they had to.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.Match
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 
 /-!
 # Scope admission for rho whole names
@@ -15,6 +17,9 @@ bound index inside their code does not gain access to the surrounding
 binder. This checker is specific to the rho presentation and does not
 change the shared MeTTaIL quotation checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

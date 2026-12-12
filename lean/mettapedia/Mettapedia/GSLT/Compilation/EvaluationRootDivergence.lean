@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootRuns
 
 /-! # Divergence of root-only evaluation
 
@@ -7,6 +9,9 @@ only one successor and its final state has none. Infinite runs thus take
 one preparation transition and one genuine source contraction per pair
 of transitions. Decoding the even states recovers the infinite source run.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.RootExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax

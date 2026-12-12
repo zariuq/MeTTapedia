@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextSource
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandData
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalContextRegistry
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStoreData
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextSource
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandData
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalContextRegistry
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStoreData
 
 /-!
 # Private finite context, source catalog and canonical-registry snapshot data
@@ -11,6 +13,9 @@ Catalog lookup actually selects a stored source command. Its routed source
 meaning is an invariant earned when that command is admitted; decoding does
 not replay old admissions. A finite codec exposes every operational field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

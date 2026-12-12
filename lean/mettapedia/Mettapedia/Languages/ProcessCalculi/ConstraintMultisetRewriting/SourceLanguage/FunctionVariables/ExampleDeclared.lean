@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwiceAsWritten
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.ExampleTwiceAsWritten
 
 /-!
 # `twice` as written, under the clause by the declared type of the variable
@@ -14,6 +16,8 @@ declared types are given by `holds`; the surface has no function types yet from 
   inner call is passed as text to `inc`, which holds nothing. Under this clause the declaration of the
   variable decides, not the function the variable is bound to.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Cost
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Cost
 
 /-!
 # An ordered failure continuation for a shared-world schedule
@@ -7,6 +9,8 @@ A scheduler selects an occurrence by position. A reply replaces that
 occurrence in place, carrying the other alternatives in their original
 order. Forgetting order yields exactly the source replacement bag.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

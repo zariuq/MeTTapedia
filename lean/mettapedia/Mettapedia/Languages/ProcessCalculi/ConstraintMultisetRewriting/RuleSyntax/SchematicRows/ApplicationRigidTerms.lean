@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
 
 /-!
 # Rigid source values and instantiable locals in the existing row signature
@@ -9,6 +11,9 @@ variables. Both application and code formers are transported structurally.
 This is an internal, decoded representation, not a change to public names or
 a new term syntax or unifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

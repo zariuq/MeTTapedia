@@ -1,9 +1,33 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
-import Mettapedia.Languages.VibeITP.Presentation.CompleteShift
-import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
-import Mettapedia.Languages.VibeITP.Presentation.CompleteInstantiation
-import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
+module
 
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteShift
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteShift
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteInstantiation
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteInstantiation
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteLists
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
+import all Mettapedia.Languages.VibeITP.Presentation.OperationsWf
+import all Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
+import all Mettapedia.Languages.VibeITP.Presentation.Soundness
+import all Mettapedia.Languages.VibeITP.Presentation.TermShape
+import all Mettapedia.Languages.VibeITP.Presentation.CompleteArithmetic
+import all Mettapedia.Languages.VibeITP.Presentation.KernelSoundness
+import all Mettapedia.Languages.VibeITP.Presentation.Meaning
+import all Mettapedia.Languages.VibeITP.Presentation.SoundAdmissions
+import all Mettapedia.Languages.VibeITP.Presentation.SoundTerms
+import all Mettapedia.Languages.VibeITP.Presentation.SpecFacts
+import all Mettapedia.Languages.VibeITP.Presentation.Theory
+import all Mettapedia.Languages.VibeITP.Presentation.Validation
 /-!
 # Controls for the actual hosted Vibe-ITP kernel package
 
@@ -18,6 +42,9 @@ theorem; refusal controls exclude all derivations of the operation judgment.
 These statements concern the operation judgments, independently of any
 unrelated theorem admitted as an axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

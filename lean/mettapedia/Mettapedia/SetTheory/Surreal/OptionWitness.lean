@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.CutConstruction
+module
+
+public import Mettapedia.SetTheory.Surreal.CutConstruction
 
 /-!
 # Strict inequality is always witnessed by an option
@@ -21,6 +23,8 @@ It is a direct consequence of the cut characterisation — a number is the cut o
 its canonical options, and the cut comparison criterion says when one cut lies
 below another. Nothing about addition is involved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

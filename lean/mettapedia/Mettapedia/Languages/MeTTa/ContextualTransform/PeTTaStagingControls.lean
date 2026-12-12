@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaStaging
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaStaging
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
+public import Lean.Elab.Tactic.Cbv
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Recursive lambda preparation consumed by the actual source machine
@@ -9,6 +14,9 @@ The controls exercise nested private clauses, original capture order, held
 payloads, unselected effects and retained data-head decisions with operands.
 The generic completed-schedule connection is separate from full compiler adequacy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

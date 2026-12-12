@@ -1,5 +1,36 @@
-import Mettapedia.Languages.MM0.HOLKernelSetOperationContextReadback
-import Mettapedia.Languages.MM0.HOLKernelStructuralReadback
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationContextReadback
+public import Mettapedia.Languages.MM0.HOLKernelStructuralReadback
+
+import all Mettapedia.Languages.MM0.HOLKernelSetOperationContextReadback
+import all Mettapedia.Languages.MM0.HOLKernelStructuralReadback
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Admission of the maintained HOL logical and equality rule instances
@@ -356,3 +387,5 @@ theorem application_admitted {context : Context}
 #print axioms read_nativeArguments
 end Mettapedia.Languages.MM0.HOLKernelInferenceReadback
 
+
+end

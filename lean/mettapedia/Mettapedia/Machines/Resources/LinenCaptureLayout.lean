@@ -1,4 +1,8 @@
-import Mettapedia.Machines.Resources.CaptureLayout
+module
+
+public import Mettapedia.Machines.Resources.CaptureLayout
+
+@[expose] public section
 
 namespace Mettapedia.Machines.Resources.LinenCaptureLayout
 def layout : CaptureLayout :=

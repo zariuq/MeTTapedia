@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.SeveralDeclarations
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SeveralDeclarations
 
 /-!
 # Variants of HE
@@ -31,6 +33,8 @@ Today one point is recorded: a call with several fitting declarations
 Not recorded yet: the point where the authors' implementation departs from their text (it keeps
 the first binding of a fitting declaration where the text keeps all).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

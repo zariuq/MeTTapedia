@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
-import Mettapedia.Languages.HOLLight.ExtensionalityExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceOnlyReplay
+public import Mettapedia.Languages.HOLLight.ExtensionalityExpansion
 
 /-!
 # A root with empty dependencies can retain an earlier axiom node
@@ -9,6 +11,9 @@ node is an independent reflexivity theorem with empty axiom dependencies.
 The complete graph is accepted with the eta license and refused by the empty
 policy. Thus root metadata alone does not imply policy-independent replay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.InferenceOnlyReplay.Controls

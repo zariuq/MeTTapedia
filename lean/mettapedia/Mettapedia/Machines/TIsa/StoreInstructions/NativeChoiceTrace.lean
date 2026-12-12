@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86FuelPrefix
+module
+
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
 
 /-!
 # Observations at actual fetch offsets
@@ -8,6 +10,9 @@ offsets are relative to the start of the fragment.
 Composing fragments shifts later offsets by the number
 of instructions already fetched.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

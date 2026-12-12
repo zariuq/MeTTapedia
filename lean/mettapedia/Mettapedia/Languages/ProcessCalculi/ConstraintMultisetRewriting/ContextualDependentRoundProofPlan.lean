@@ -1,8 +1,13 @@
-import Lean
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
+module
+
+public meta import Lean
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
 
 /-! A proof plan for preserving an already decided solver round. The
 scrutinee comes from the type of the supplied non-stuck witness. -/
+
+public meta section
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWorklist
 

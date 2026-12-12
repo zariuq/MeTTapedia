@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadings
-import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentCheck
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuest
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadings
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentCheck
 
 /-! # Finite tables for every beta and scope request
 
@@ -9,6 +11,9 @@ the cutoff increases under a binder. Number operations descend on their
 first argument. A call to a lower phase may start with a larger input.
 This rank applies to the actual emitted demand clauses.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.ScopeTermination
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import MettaHyperonFull.Proofs.BindingLaws
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import MettaHyperonFull.Proofs.BindingLaws
+import all MettaHyperonFull.Core.Substitution
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+@[expose] public section
 
 /-!
 # Cyclic reduced-type accumulator counterexample
@@ -24,7 +30,7 @@ mutual
 
 /-- Pre-repair reduced-type matching, retained only to pin the behavior that
 made the cross-child cycle reachable. -/
-private def legacyMatchReduced
+def legacyMatchReduced
     (bindings : Metta.Bindings) (expected actual : Metta.Atom) :
     Option Metta.Bindings :=
   if expected == .sym "%Undefined%" || actual == .sym "%Undefined%" then
@@ -37,7 +43,7 @@ private def legacyMatchReduced
           (Metta.Bindings.merge bindings)).head?
 
 /-- Pre-repair list companion of `legacyMatchReduced`. -/
-private def legacyMatchReducedList (bindings : Metta.Bindings) :
+def legacyMatchReducedList (bindings : Metta.Bindings) :
     List Metta.Atom → List Metta.Atom → Option Metta.Bindings
   | [], [] => some bindings
   | expected :: expecteds, actual :: actuals =>
@@ -222,3 +228,5 @@ theorem no_spec_r2_model_for_cyclic_type_constraints :
   omega
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypeLoopCounterexample
+
+end

@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.MeasurableSpace.Constructions
-import Mettapedia.Logic.HOL.Probabilistic.ModelSpace
+module
+
+public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+public import Mettapedia.Logic.HOL.Probabilistic.ModelSpace
 
 /-!
 # Concrete Indexed Model Spaces for Probabilistic HOL
@@ -18,6 +20,8 @@ strictly separate from the dynamic belief-process layer motivated by Garrabrant,
 Benson-Tilsen, Critch, Soares, and Taylor, *Logical Induction*,
 arXiv:1609.03543v5 (2020).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Probabilistic
 

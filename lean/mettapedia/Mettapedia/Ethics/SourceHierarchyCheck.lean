@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.SourceHierarchyConcordance
+module
+
+public import Mettapedia.Ethics.SourceHierarchyConcordance
 
 /-!
 # Executable Formal Ethics hierarchy check
@@ -7,6 +9,9 @@ This checker parses one SUO-KIF source and compares the represented ethical
 theory and sentence subclass edges with the finite, theorem-checked tables in
 `SourceHierarchyConcordance`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

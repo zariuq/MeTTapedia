@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredScheduleObservation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredScheduleObservation
 
 /-!
 # Receipt-retaining observation of cost layer execution
@@ -27,6 +29,9 @@ candidate schedules retain different chronological receipt histories while
 producing the same `WorkSpan`.  No value-level equality identifies the
 proof-relevant executions or their witness containers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

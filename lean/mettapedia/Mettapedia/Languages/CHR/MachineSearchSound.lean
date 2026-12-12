@@ -1,4 +1,6 @@
-import Mettapedia.Languages.CHR.MachineSearchComplete
+module
+
+public import Mettapedia.Languages.CHR.MachineSearchComplete
 
 /-! Soundness of the machine's partner search. Matching adds each binding
 once, for a variable of the matched terms; so a complete selection reached
@@ -6,6 +8,8 @@ from the empty environment binds only head variables, each once. Every
 reached selection picks, for each head, the active constraint at its own
 position or a store occurrence of the head's key elsewhere, all distinct, and
 instantiates every head to its pick. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

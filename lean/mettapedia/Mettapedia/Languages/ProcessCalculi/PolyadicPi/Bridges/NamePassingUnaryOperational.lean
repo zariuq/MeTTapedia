@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryForward
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeTransition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingUnaryForward
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeTransition
 
 /-!
 # Arbitrary unary execution of the name-passing lambda compiler
@@ -10,6 +12,9 @@ is independently read back through the original lambda compiler. Supplied
 target endpoints are retained in both cases. Forward execution works from
 every related phase, rather than only from freshly emitted programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

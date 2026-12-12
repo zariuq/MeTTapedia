@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.StochasticSufficiency
+module
+
+public import Mettapedia.KR.ConceptOntology.StochasticSufficiency
 
 /-!
 # A nontrivial sufficient concept compression
@@ -9,6 +11,8 @@ transitions change that bit and reset the implementation bit. This genuine
 compression preserves all retained-emission policies, while a consumer of
 the hidden implementation bit provably cannot descend.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology.StochasticSufficiency.CompressionControl
 

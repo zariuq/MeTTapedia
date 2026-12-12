@@ -1,6 +1,41 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
+import all Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # ρ's runtime model, written as a language
@@ -116,3 +151,5 @@ def reading : LanguageReading where
   rules := .interpreted interpretation rhoBasePremises
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModel
+
+end

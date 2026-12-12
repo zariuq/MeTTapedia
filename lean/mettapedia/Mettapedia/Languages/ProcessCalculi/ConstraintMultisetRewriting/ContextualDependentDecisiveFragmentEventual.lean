@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecomposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRecoveryBudget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecomposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRecoveryBudget
 
 /-!
 # Eventual constancy of the solver's executables
@@ -22,6 +24,8 @@ for every input, of the executables and readings the rules are built from:
 No normality, typing or fragment condition is assumed: these hold on every input, for every reducer
 whose successful runs are kept.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

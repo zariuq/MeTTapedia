@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
-import Mettapedia.GSLT.Compilation.EvaluationAdministration
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValues
+public import Mettapedia.GSLT.Compilation.EvaluationAdministration
 
 /-! # Emitting recursive constructor returns into the public Transform compiler
 
@@ -8,6 +10,9 @@ strict data constructor adds a return from its completed reduction state. The
 extension is an ordinary module theory and goes through the same admission
 and lowering as the original generated presentation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues
 open Mettapedia.OSLF.MeTTaIL
@@ -49,7 +54,7 @@ theorem visible_iff {code : Code} {l : LanguageDef} {r : RewriteRule} {i : Nat} 
   simp only [visibleRoots,List.mem_filter,List.mk_mem_zipIdx_iff_getElem?]
   cases r.left <;> simp
 
-private def unheaded (r : RewriteRule) := match r.left with | .apply .. => false | _ => true
+def unheaded (r : RewriteRule) := match r.left with | .apply .. => false | _ => true
 
 def addReturns (p : Program) (base : EvaluationMachineLowering.Code) : EvaluationMachineLowering.Code :=
   let extra := returns base.layout p.code p.language.terms

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransformer
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LayeredNeuralFunctionalTransformer
 
 /-!
 # Transpose symmetry at an isolated square weight matrix
@@ -12,6 +14,8 @@ This module isolates that boundary symmetry before lifting it to the
 layer-encoded transformer.  It is a genuine extra symmetry of the isolated
 square architecture, not a neuron relabeling.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

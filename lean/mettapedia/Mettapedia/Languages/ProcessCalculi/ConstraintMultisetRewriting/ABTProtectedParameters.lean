@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ScopedABTProtectedSubstitution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FixedMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopedABTProtectedSubstitution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FixedMatching
 
 /-!
 # Protected ambient ABT parameters in a two-sided equation action
@@ -10,6 +12,9 @@ This is a profile over the existing signature-indexed ABT, with no claim
 that arbitrary object indices are guest proof variables or that this profile
 implements higher-order pattern search.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

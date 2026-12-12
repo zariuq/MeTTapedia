@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MM0.HOLKernelTermTyping
-import Mettapedia.Languages.MM0.HOLKernelTermAssignments
-import Mettapedia.Languages.MM0.HOLKernelTypingProofs
-import Mettapedia.Languages.MM0.HOLKernelTypeSupport
-import Mettapedia.Languages.MM0.HOLKernelCongruence
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTermTyping
+public import Mettapedia.Languages.MM0.HOLKernelTermAssignments
+public import Mettapedia.Languages.MM0.HOLKernelTypingProofs
+public import Mettapedia.Languages.MM0.HOLKernelTypeSupport
+public import Mettapedia.Languages.MM0.HOLKernelCongruence
+
+@[expose] public section
 
 /-!
 # Pointwise term-assignment congruence for maintained MM0 HOL
@@ -526,3 +530,5 @@ theorem congruence_varsBelow (signature : Signature sorts terms)
 #print axioms congruence_varsBelow
 
 end Mettapedia.Languages.MM0.HOLKernelTermCongruence
+
+end

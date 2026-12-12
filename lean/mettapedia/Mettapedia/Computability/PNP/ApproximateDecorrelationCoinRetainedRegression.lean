@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoinRetained
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoinRetained
 
 /-!
 # Regression wrappers for retained-coin preservation obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ApproximateDecorrelationObstructionRegression
 

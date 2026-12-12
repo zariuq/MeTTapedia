@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.DeclarationData
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DeclarationData
 
 /-!
 # Authored MM0 declaration profile checks
@@ -8,6 +10,9 @@ separately. Context traversal checks each binder against the preceding scope.
 These checks validate payloads; they never publish a theorem or definition.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalDeclaration
@@ -15,8 +20,8 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalDeclaration
 open Kernel ComputationalContext ComputationalProof
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
+def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def v (name : String) : Term := .var name
 
 def declarationEquations : Program := [
   ⟨"form-not-true", "mm0:form-not", [.sym "True"], .sym "False"⟩,
@@ -116,7 +121,7 @@ theorem declarationEquations_disjoint :
     ∀ equation ∈ declarationEquations, equation.head ∉ proofProgram.calledHeads := by
   simp only [proofProgram, ComputationalConversion.conversionProgram,
     ComputationalDefinitions.unfoldingProgram, ComputationalFreshDummies.freshEquations,
-    encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+    encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
   decide
 
 theorem declarationProgram_leftLinear : LeftLinear declarationProgram := by

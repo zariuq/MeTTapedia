@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingArgumentRules
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingArgumentRules
 
 /-!
 # Independent MM0 meanings for stored proof and conversion judgments
@@ -7,6 +9,8 @@ The invariant distinguishes proved statements from typed conversion facts.
 All other data may coexist in the store. Conversion tags and endpoints are
 ordinary contextual patterns over the same object encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

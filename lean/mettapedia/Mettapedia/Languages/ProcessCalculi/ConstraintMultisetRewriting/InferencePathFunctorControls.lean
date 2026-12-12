@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceReboarding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedApplication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceBoardReindexingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceReboarding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedApplication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceBoardReindexingControls
 
 /-!
 # Actual request/server paths and a nonidentity natural-isomorphism component
@@ -10,6 +12,9 @@ embedding and recovery retain its actual actor, source and selected rows.
 Reversing the board induces a genuine premise permutation, not an identity
 chosen from the coincident judgment labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

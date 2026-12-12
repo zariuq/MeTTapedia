@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.AccessTypes
+module
+
+public import Mettapedia.Languages.C11.AccessTypes
 
 /-!
 # Effective types for completed object accesses
@@ -15,6 +17,8 @@ memory/source rules. A type transfer alone is not a memory-copy judgment.
 Access permission and effective-type selection have independent rule
 constructors and executable selectors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

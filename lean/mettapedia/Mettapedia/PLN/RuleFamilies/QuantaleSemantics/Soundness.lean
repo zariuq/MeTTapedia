@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNModel
+module
+
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNModel
 
 /-!
 # PLN Inference Rule Soundness
@@ -23,6 +25,8 @@ corresponds to tensor composition, which has provable monotonicity properties.
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - The existing `PLNDeduction.lean` for the strength formula
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.QuantaleSemantics.Soundness
 

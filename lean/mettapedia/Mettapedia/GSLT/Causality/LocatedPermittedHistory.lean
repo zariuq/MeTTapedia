@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceInstancePermission
+module
+
+public import Mettapedia.GSLT.Causality.ResourceInstancePermission
 
 /-!
 # Located funding, permitted firings and complete history accounts
@@ -13,6 +15,8 @@ The permission predicate and the physical purse are independent inputs.
 Nothing here identifies their conjunction with a cost bound or asserts a
 distributive law for arbitrary theory transformers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

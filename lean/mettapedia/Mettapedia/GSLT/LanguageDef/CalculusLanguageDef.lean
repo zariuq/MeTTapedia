@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
 
 /-!
 # A flat calculus language definition
@@ -52,6 +54,9 @@ the same canary or it is redundant by construction.
 `Example` authors a complete small language in this record and runs it:
 admitted, and one goal discharged by reduction of the theory it denotes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

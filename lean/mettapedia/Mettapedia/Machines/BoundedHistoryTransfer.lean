@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SuffixViewCopy
+module
+
+public import Mettapedia.Machines.SuffixViewCopy
 
 /-!
 # Transferring a bounded history into a smaller store
@@ -8,6 +10,8 @@ newest suffix, rather than take a prefix of the already bounded input. These
 laws apply to terminal panes, retained logs and revision windows. Physical ring
 indexing is stated separately; no C implementation refinement is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

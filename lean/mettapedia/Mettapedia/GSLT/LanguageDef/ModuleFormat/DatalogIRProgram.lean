@@ -1,12 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
-import Mettapedia.Languages.Datalog.LPBridge
-import Mettapedia.Languages.Datalog.ProgramStaticControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public import Mettapedia.Languages.Datalog.LPBridge
+public meta import Mettapedia.Languages.Datalog.LPBridge
+public import Mettapedia.Languages.Datalog.ProgramStaticControls
+public meta import Mettapedia.Languages.Datalog.ProgramStaticControls
 
 /-! Program preparation for the independent IR compiler. The input vocabulary
 contains source literals and the current fact snapshot. Every source fact and
 clause compiles at its original statement position; declarations and directives
 neither become rewrite rules nor renumber later statements. Preparation does
 not compute joins, ground instances or a fixed point. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

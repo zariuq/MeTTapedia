@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowers
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Duplicate and infinite-future controls for internal powersets
@@ -132,7 +146,9 @@ noncomputable def bound : values.sections := singletonSet.mapSection emptySet
 
 theorem threshold_subset_bound (threshold : ℕ) (point : Stagesᵒᵖ) :
     Subset point ((thresholdSet threshold).val point) (bound.val point) := by
-  rintro ⟨⟨target, arrow⟩, child⟩ available
+  intro _arg available
+  cases _arg; rename_i _fut child
+  rcases _fut with ⟨target, arrow⟩
   have childEq := ((threshold_future threshold point target arrow child).mp available).2
   exact (future_singleton arrow child (emptySet.val point)).mpr
     ((emptySet.property arrow).trans childEq.symm)
@@ -158,3 +174,5 @@ theorem present_subset_does_not_enter_empty_power :
 end Infinite
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowersControls
+
+end

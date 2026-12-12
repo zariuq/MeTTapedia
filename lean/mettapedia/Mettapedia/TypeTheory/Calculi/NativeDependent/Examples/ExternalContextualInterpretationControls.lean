@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualMorphism
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualMorphism
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelControls
 
 /-!
 # Generated classes through an actual dependent-model morphism
@@ -10,6 +12,9 @@ finite family. A substitution exchanges two distinct assumptions and maps to
 the actual model exchange. Both computations use the quotient CwF morphism,
 with complete annotation and certificate data retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

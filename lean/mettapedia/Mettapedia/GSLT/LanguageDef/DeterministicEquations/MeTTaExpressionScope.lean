@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaNameSupply
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaNameSupply
+
+@[expose] public section
 
 /-!
 # Variable scope of emitted computation bodies
@@ -329,3 +333,5 @@ theorem nested_shadowing_scope (program : Program) (name : String) (first : Nat)
     (usesBefore_grounded _ _) le_rfl
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+
+end

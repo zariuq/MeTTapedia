@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbients
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
-import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbients
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+public import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
 
 /-!
 # Mobile ambients as an interactive GSLT, and what dissolution moves
@@ -22,6 +24,9 @@ continuation.  The migration mode is spatial.
 The same contractum in a calculus where the boundary guards its content
 would be pure release.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

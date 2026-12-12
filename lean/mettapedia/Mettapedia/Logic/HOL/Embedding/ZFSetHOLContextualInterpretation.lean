@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTermInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
 
 /-!
 # The same HOL interpretation as terms in the set-coded contextual model
@@ -11,6 +13,8 @@ the CwF's graph products; application and lambda agree on the actual graph
 values. These are interpretation laws, not an identification of source syntax
 or native identity proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

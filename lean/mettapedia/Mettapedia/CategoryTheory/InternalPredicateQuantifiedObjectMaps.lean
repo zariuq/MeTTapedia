@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.InternalPredicateQuantifierMaps
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifierMaps
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Weak closed maps of quantified predicate objects
@@ -11,6 +13,8 @@ composition retain the canonical function-object comparisons and whole
 function sections. There is no additional quantified-operation or
 whole-expression preservation field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

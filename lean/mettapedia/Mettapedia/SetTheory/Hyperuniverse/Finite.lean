@@ -1,9 +1,11 @@
-import Mettapedia.SetTheory.Hyperuniverse.Membership
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
-import Mathlib.Data.Finite.Sigma
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Membership
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
+public import Mathlib.Data.Finite.Sigma
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Logic.Relation
 
 /-!
 # Finite hypersets inside the closed-set limit
@@ -14,6 +16,8 @@ determine the same thread, so the construction descends to hypersets that
 have a finite presentation. Membership is preserved, the resulting map is
 injective, and its image meets every basic neighbourhood of the limit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

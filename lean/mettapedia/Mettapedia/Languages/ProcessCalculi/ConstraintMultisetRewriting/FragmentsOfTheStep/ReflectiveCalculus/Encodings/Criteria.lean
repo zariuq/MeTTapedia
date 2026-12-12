@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
 
 /-!
 # The criteria for a good encoding, stated once
@@ -50,6 +52,8 @@ On a calculus of names, the identity is name invariant and a translation that si
 not (`nameInvariant_has_content`). Compositionality with a function in place of a context is met by
 every injective translation (`compositionalAt_of_injective`, `compositional_without_contexts`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

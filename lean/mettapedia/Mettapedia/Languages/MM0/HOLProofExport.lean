@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLSyntaxWire
-import Mettapedia.Logic.HOL.ProofSyntax
+module
+
+public import Mettapedia.Languages.MM0.HOLSyntaxWire
+public import Mettapedia.Logic.HOL.ProofSyntax
 
 /-!
 # Retained HOL proofs exported to the maintained MM0 HOL presentation
@@ -12,6 +14,8 @@ The output is untrusted MM1 proof text. Acceptance belongs to the existing
 MM0 checker, against an independently printed statement; rendering alone
 does not establish a checker-refinement theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

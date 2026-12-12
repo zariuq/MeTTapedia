@@ -1,7 +1,11 @@
-import Mettapedia.Algorithms.FiniteBayes
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+module
+
+public import Mettapedia.Algorithms.FiniteBayes
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
 
 /-! # Correctness of rational conditioning in the real Bayesian model -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteBayes
 

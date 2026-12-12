@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalForm
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalForm
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Sorting is preserved by a bare bag theory
@@ -22,6 +24,8 @@ Only the forward reading of the laws is used.  The backward reading of the
 singleton law would wrap a subterm in a bag wherever it stands, which is
 sorted only where the bag's sort is expected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -588,13 +592,13 @@ theorem step_admissible (laws : BareBagTheory language bag unit)
 
 namespace RepresentationControls
 
-private def wrappedBag : GrammarRule :=
+def wrappedBag : GrammarRule :=
   { label := "WrappedBag", category := "Token"
     params := [.simple "items" (.collection .hashBag (.base "Token"))]
     syntaxPattern := [], collectionRepresentation := .wrapped
     algebra? := some { flatten := true, unit := some "A" } }
 
-private def wrappedLanguage : LanguageDef :=
+def wrappedLanguage : LanguageDef :=
   LanguageDef.ofCore "WrappedBagAlgebra" [TypeDecl.plain "Token"]
     [{ label := "A", category := "Token", params := [], syntaxPattern := [] },
      { label := "B", category := "Token", params := [], syntaxPattern := [] },
@@ -609,7 +613,7 @@ theorem wrapped_not_bare : ¬ BareBagTheory wrappedLanguage wrappedBag (some "A"
   intro bare
   exact bare.not_wrapped rfl
 
-private def wrappedSingleton : Pattern :=
+def wrappedSingleton : Pattern :=
   .apply "WrappedBag" [.collection .hashBag [.apply "A" []] none]
 
 /-- The wrapped source term is well typed using its actual collection argument. -/

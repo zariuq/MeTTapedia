@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.BenchmarkControl
+module
+
+public import Mettapedia.KR.ConceptOntology.BenchmarkControl
 
 /-!
 # Loop-Conjecture Scrutability
@@ -13,6 +15,8 @@ This module isolates the FCA reading of the conjecturing pipeline:
 The name is loop-facing because this is exactly the shape used by the loop
 benchmark, but the theorems are generic over any FCA-style relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

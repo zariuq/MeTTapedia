@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Run
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Run
 
 /-!
 # Transport along extensional equality, for every family with a respect term
@@ -25,6 +27,9 @@ family, its respect term, the sets `S` and `T`, the evidence `λX. (swap X, swap
 `(x, g)`; the general transport at it is admitted and makes `memberRespect S T E (x, g)` at
 `(λS. S X) T`, which is `T X` in the knowledge (`member_transport`, `member_family_at_T`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Indexed.SourceExample
-import Mettapedia.Logic.WorldModel.Indexed.Quantifiers
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.SourceExample
+public import Mettapedia.Logic.WorldModel.Indexed.Quantifiers
 
 /-!
 # Quantifiers on the source worlds
@@ -9,6 +11,8 @@ and their union is a weak pullback of questions (`interUnion_weakPullback`), so
 existential quantification commutes with restriction around it
 (`beckChevalley_interUnion`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open CategoryTheory Opposite

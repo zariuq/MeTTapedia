@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Interp
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Interp
 
 /-!
 # Laws of the interpretation: reduction, expansion and determinism
@@ -25,6 +27,8 @@ it reads at those types only (`indPack_congr`).
 
 Inversion reads the clause of a type from the normal form it reduces to.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

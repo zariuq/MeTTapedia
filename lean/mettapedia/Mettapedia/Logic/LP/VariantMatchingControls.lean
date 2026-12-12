@@ -1,6 +1,16 @@
-import Mettapedia.Logic.LP.VariantMatching
+module
+
+public import Mettapedia.Logic.LP.VariantMatching
+public meta import Mettapedia.Logic.LP.VariantMatching
+public import Mettapedia.Logic.LP.UnificationRenaming
+public meta import Mettapedia.Logic.LP.UnificationRenaming
+public import Mettapedia.Logic.LP.Core
+public meta import Mettapedia.Logic.LP.Core
 
 /-! Executable controls for simultaneous, globally consistent renaming. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.VariantMatching.Controls
 

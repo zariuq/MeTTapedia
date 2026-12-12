@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateModels
 
 /-!
 # Admission is derived for every compatible application
@@ -8,6 +10,9 @@ model. The namespace theorem supplies actual joint freshness. Only the fresh
 output occurrence remains a resource requirement; no solver verdict, admission
 predicate or completeness conclusion is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

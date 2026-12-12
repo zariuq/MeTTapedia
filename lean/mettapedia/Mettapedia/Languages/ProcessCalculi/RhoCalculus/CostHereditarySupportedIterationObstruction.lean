@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObject
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationObstruction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObject
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationObstruction
 
 /-!
 # The exact cost-layer iteration boundary for rho's supported hereditary executor
@@ -9,6 +11,9 @@ This module connects that exact executor to the normalizer-parameterized
 second-layer obstruction.  The bridge is an explicit closed-fibre agreement
 proof; no equality between arbitrary ambient-context executions is assumed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationObstruction
 

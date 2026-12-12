@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompositionControls
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacket
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompositionControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacket
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacket
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
 
 /-! Shared packet checks against all three authored lexical/syntax profiles.
 These are frontend boundary controls, not source-to-IR or execution proofs. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

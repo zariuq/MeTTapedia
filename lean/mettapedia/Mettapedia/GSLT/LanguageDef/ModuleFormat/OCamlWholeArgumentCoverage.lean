@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentInstructions
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentInstructions
 
 /-! Nonempty tuple, variant and primitive instructions obtain their actual
 selected row from a complete prepared plan. The emitted target encodes the
 source gather state, retaining every unevaluated argument and continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

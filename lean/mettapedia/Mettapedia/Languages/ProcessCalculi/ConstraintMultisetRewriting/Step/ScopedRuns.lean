@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ScopedEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ScopedEffects
 
 /-!
 # Faithful native runs at a fixed scope identity
@@ -7,6 +9,8 @@ Attaching a fixed scope key preserves and reflects every native run. The
 encodings retain all candidate data and the original endpoint; their inverses
 do not require an inhabitant of the key type or a choice of fresh keys.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

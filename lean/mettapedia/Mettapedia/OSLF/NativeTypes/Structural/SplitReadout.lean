@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Structural.ComponentReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.ComponentReadout
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

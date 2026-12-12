@@ -1,4 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+@[expose] public section
 
 /-!
 # Formed append inputs and information-preservation controls
@@ -115,3 +122,5 @@ theorem all_verdicts : verdicts.all Prod.snd = true := by decide +kernel
 #print axioms all_verdicts
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.AppendTypingControls
+
+end

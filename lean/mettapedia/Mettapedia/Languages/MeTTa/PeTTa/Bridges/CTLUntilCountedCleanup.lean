@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedRemovalQuery
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCopyCapacity
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedRemovalQuery
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CountedSourceEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryCopyCapacity
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturn
 
 /-!
 # Counted current-frontier cleanup through actual source execution
@@ -15,6 +17,9 @@ unrelated stored rows are retained. The capacity premise is on the initial
 usable identities, not a successful future copy receipt. Repeated producers
 remain repeated count contributions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

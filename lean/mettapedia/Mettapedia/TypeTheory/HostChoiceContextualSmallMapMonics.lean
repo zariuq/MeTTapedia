@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.HostChoiceContextualPresheafProfile
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualPresheafProfile
 
 /-!
 # Monomorphism smallness in the optional successor ambient model
@@ -13,6 +15,9 @@ The chosen host receipt is explicit. This result strengthens the optional
 profile and does not assert an internal witness-selection principle. A
 two-valued projection is small but is not monic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

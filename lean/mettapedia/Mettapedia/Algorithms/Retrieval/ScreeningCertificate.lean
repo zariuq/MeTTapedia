@@ -1,6 +1,8 @@
-import Mettapedia.Algorithms.Retrieval.RetrievalContract
-import Mettapedia.Algorithms.Retrieval.SelectorContract
-import Mathlib.Data.Fintype.Fin
+module
+
+public import Mettapedia.Algorithms.Retrieval.RetrievalContract
+public import Mettapedia.Algorithms.Retrieval.SelectorContract
+public import Mathlib.Data.Fintype.Fin
 
 /-!
 # Identity-bound screening certificates
@@ -12,6 +14,8 @@ the minimum identity check for a public screening boundary.  Admission does
 not itself prove the bounds sound; a producer must separately establish
 `Valid` before the general screened-reranking theorem applies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

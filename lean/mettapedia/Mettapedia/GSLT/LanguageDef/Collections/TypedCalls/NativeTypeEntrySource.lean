@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryCodec
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryCodec
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoRefinement
 
 /-!
 # Word-coded node entries retain completed source inquiries
@@ -15,6 +17,9 @@ read metadata. Physical probing, C layout and metadata-reader fidelity remain
 implementation obligations. Heap operations use the established immutable
 cell/allocation/reset protocol, not arbitrary writes within one incarnation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

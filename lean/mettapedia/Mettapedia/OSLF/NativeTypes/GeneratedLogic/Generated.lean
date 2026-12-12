@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # The formulas a language generates
@@ -17,6 +19,8 @@ The native type language Φ(L) of a language L is the set of formulas whose form
 Φ(L) is closed under the dual (`generatedBy_dual`), so refuting a formula of Φ(L) proves a formula of
 Φ(L).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

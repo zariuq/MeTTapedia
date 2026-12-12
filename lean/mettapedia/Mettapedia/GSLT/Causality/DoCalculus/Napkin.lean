@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
-import Mettapedia.GSLT.Causality.DoCalculus.Derivation
-import Mettapedia.GSLT.Causality.DoCalculus.Identification
-import Mettapedia.GSLT.Causality.DoCalculus.RegimeGraph
-import Mettapedia.GSLT.Causality.DoCalculus.Soundness
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
+public import Mettapedia.GSLT.Causality.DoCalculus.Derivation
+public import Mettapedia.GSLT.Causality.DoCalculus.Identification
+public import Mettapedia.GSLT.Causality.DoCalculus.RegimeGraph
+public import Mettapedia.GSLT.Causality.DoCalculus.Soundness
 
 /-!
 # The napkin
@@ -13,6 +15,9 @@ The edges are `U → W → Z → X → Y` and `U → X`. `idFragment` refuses
 steps: insert `do(z)` by rule 3, exchange `do(x)` for `x` by rule 2, and
 adjust the effect of `Z` by the back door at `W`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -432,7 +437,7 @@ theorem napkin_id_separates :
   split
   · rename_i hzero
     cases hzero
-  · rw [if_neg hparents, if_neg hdelete, if_pos (rfl : (∅ : Finset NapkinV) = ∅)]
+  · rw [ite_eq_right hparents, ite_eq_right hdelete, ite_eq_left (rfl : (∅ : Finset NapkinV) = ∅)]
     rw [napkin_no_front_mediator, napkin_find_zw]
     dsimp
     rw [napkin_shape_eq]

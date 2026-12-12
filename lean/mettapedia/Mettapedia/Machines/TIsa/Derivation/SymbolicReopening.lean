@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringResults
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringResults
 
 /-!
 # Fresh opening is not a choice of meaning
@@ -10,6 +12,8 @@ quantified guards and collection claims. The result is compared on its
 incoming interface and its produced terms, not by equating the freshly
 named residual equation stores.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,8 +33,10 @@ variable {signature : LPSignature} {O : Type} [DecidableEq O]
 abbrev Firing (before : World signature O) (program : Program (Terms (Term signature))) :=
   RuleSyntax.Firing O (ext (FirstOrder.action signature)) program before.frame
 
+/-- **The same input**: the same site of the program (hence the same rule), the same taken and read
+rows, and the same collected rows. -/
 structure SameInput (first second : Firing before program) : Prop where
-  rule : first.rule = second.rule
+  site : first.site = second.site
   taken : first.selection.taken = second.selection.taken
   read : first.selection.read = second.selection.read
   seen : first.seen = second.seen
@@ -40,8 +46,12 @@ namespace SameInput
 variable {first second : Firing before program}
 
 omit [DecidableEq O] in
+theorem rule (same : SameInput first second) : first.rule = second.rule := by
+  rw [← first.rule_site, ← second.rule_site, same.site]
+
+omit [DecidableEq O] in
 theorem symm (same : SameInput first second) :
-    SameInput second first := ⟨same.rule.symm, same.taken.symm, same.read.symm, same.seen.symm⟩
+    SameInput second first := ⟨same.site.symm, same.taken.symm, same.read.symm, same.seen.symm⟩
 
 omit [DecidableEq O] in
 theorem presentation_eq (same : SameInput first second) : presentation first = presentation second := by

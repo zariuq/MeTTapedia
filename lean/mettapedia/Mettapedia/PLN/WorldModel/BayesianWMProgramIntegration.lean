@@ -1,12 +1,14 @@
-import Mettapedia.PLN.WorldModel.BayesianObservationLedgerControls
-import Mettapedia.PLN.WorldModel.ProgramObservationDenotation
-import Mettapedia.PLN.WorldModel.WeightedSourceControls
-import Mettapedia.PLN.WorldModel.WeightedSourceAdequacy
-import Mettapedia.PLN.Bridges.GSLT.BayesianInferenceControllerControls
-import Mettapedia.PLN.Bridges.GSLT.BayesianProofSearchControls
-import Mettapedia.PLN.WorldModel.BayesianLearningDynamicsControls
-import Mettapedia.PLN.WorldModel.ProbabilisticWitnessCompositionControls
-import Mettapedia.PLN.WorldModel.ProbabilisticWitnessJointEvidence
+module
+
+public import Mettapedia.PLN.WorldModel.BayesianObservationLedgerControls
+public import Mettapedia.PLN.WorldModel.ProgramObservationDenotation
+public import Mettapedia.PLN.WorldModel.WeightedSourceControls
+public import Mettapedia.PLN.WorldModel.WeightedSourceAdequacy
+public import Mettapedia.PLN.Bridges.GSLT.BayesianInferenceControllerControls
+public import Mettapedia.PLN.Bridges.GSLT.BayesianProofSearchControls
+public import Mettapedia.PLN.WorldModel.BayesianLearningDynamicsControls
+public import Mettapedia.PLN.WorldModel.ProbabilisticWitnessCompositionControls
+public import Mettapedia.PLN.WorldModel.ProbabilisticWitnessJointEvidence
 
 /-!
 # Bayesian world programs, controlled inference, and compositional queries
@@ -24,3 +26,5 @@ not a weighted interpreter for every reflective source-language construct.
 `scripts/audit_bayesian_wm_programs.lean` checks the transitive axioms of the
 owned declarations in this collection, including the negative controls.
 -/
+
+@[expose] public section

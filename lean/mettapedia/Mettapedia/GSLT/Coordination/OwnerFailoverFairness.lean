@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.OwnerFailoverLiveness
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+module
+
+public import Mettapedia.GSLT.Coordination.OwnerFailoverLiveness
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 
 /-!
 # Failover liveness from weak fairness
@@ -33,6 +35,9 @@ Weak fairness suffices, strong fairness is not needed: each of these tasks stays
 fires or until what it would bring about holds already (`promise_or_owner`, `elect_fires`,
 `accepted_extending`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

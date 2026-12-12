@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RecurrentOccurrenceRoute
-import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
+module
+
+public import Mettapedia.GSLT.Dynamics.RecurrentOccurrenceRoute
+public import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
 
 /-!
 # Recurrent occurrence routes in the GSLT-IL operational waist
@@ -24,6 +26,9 @@ recurrence, stream productivity, or complete closure.  A record produced by
 `runIndexed` is one such finite prefix.  Completing that prefix, and Büchi
 acceptance of the yielding phase monitor, do not admit every client identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

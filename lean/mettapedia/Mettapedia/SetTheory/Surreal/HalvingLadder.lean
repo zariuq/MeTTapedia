@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Surreal.PositiveFloor
-import Mettapedia.SetTheory.Surreal.AddGroup
+module
+
+public import Mettapedia.SetTheory.Surreal.PositiveFloor
+public import Mettapedia.SetTheory.Surreal.AddGroup
 
 /-!
 # The halving ladder
@@ -43,6 +45,8 @@ the rung `j` below, and that is the induction hypothesis together with strict
 monotonicity. At the bottom rung there are no right options at all, which is
 why the base case needs nothing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

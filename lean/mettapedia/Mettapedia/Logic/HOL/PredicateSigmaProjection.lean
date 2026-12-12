@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PredicateSigma
+module
+
+public import Mettapedia.Logic.HOL.PredicateSigma
 
 /-!
 # Retained projection and reconstruction proofs for guarded Sigma
@@ -7,6 +9,9 @@ The two projection equations are explicit closed-law proofs. Opening the
 existential image exposes the same first/second witnesses for reconstruction,
 domain membership and the dependent family. No witness is selected by choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -89,7 +94,7 @@ def decoded (ops : Operations Const space) (domain : Term Const Γ (space ⇒ .p
       decoded ops (weaken domain) (weaken family) (weaken point) := by
   simp only [decoded, familyAt, pair, first, second, weaken, HOL.rename, rename_weakenCtx]
 
-private def weakenClosed {type : Ty Base} (closed : ClosedFormula Const)
+def weakenClosed {type : Ty Base} (closed : ClosedFormula Const)
     (proof : ProofSyntax Const Δ (weakenCtx Γ closed)) :
     ProofSyntax Const (weakenHyps (σ := type) Δ) (weakenCtx (type :: Γ) closed) := by
   apply ProofSyntax.castIndices rfl ?_ (PredicateFixedPoint.weakenProof proof)

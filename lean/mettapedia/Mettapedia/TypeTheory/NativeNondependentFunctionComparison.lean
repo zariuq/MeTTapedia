@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.NativeLocalTypeFormers
-import Mettapedia.TypeTheory.DependentProductNativeComparison
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTypeFormers
+public import Mettapedia.TypeTheory.DependentProductNativeComparison
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # Nondependent native functions and genuine presheaf function objects
@@ -11,6 +13,9 @@ presheaf families yield the actual future-argument function object. The
 comparison uses the selected native right-Kan product, retaining every
 future arrow and argument rather than only current-world functions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

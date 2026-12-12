@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.FixedCoreStatements
-import Mettapedia.Languages.C11.IntegerMemoryControls
+module
+
+public import Mettapedia.Languages.C11.FixedCoreStatements
+public import Mettapedia.Languages.C11.IntegerMemoryControls
 
 /-!
 # Fixed C core controls
@@ -17,6 +19,9 @@ object identities as a choice tape. Its controls distinguish depleted supply,
 an inadmissible identity, and a genuine source fault, including a loop whose
 successive visits to the same C state require different choices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

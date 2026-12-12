@@ -1,6 +1,12 @@
-import Mettapedia.Logic.Prolog.RuntimeControl
-import Mettapedia.Logic.LP.RuntimeClauseEntry
-import Mettapedia.Logic.LP.RuntimeQueryRegression
+module
+
+public import Mettapedia.Logic.Prolog.RuntimeControl
+public meta import Mettapedia.Logic.Prolog.RuntimeControl
+public import Mettapedia.Logic.LP.RuntimeClauseEntry
+public import Mettapedia.Logic.LP.RuntimeQueryRegression
+public meta import Mettapedia.Logic.LP.RuntimeQueryRegression
+public import Mettapedia.Logic.Prolog.Syntax
+public meta import Mettapedia.Logic.Prolog.Syntax
 
 /-!
 # Runtime-control materialization regressions
@@ -9,6 +15,9 @@ The fixture below checks two load-bearing properties at once: canonical source
 variables retain sharing in the LP heap, and source-level cut remains a typed
 control instruction rather than becoming an ordinary runtime atom.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeControlRegression
 

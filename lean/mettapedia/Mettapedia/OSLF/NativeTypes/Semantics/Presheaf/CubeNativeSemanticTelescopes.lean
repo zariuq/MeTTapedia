@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticFamilies
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticFamilies
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
 
 /-!
 # Independent finite semantic parameter telescopes
@@ -8,6 +10,9 @@ Closed semantic parameter types are weakened along the actual terminal maps.
 Every variable has its original closed family, and the raw telescope parser
 is compared to this construction by the full native renaming theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedContainerFieldGuards
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerFieldGuards
 
 /-!
 # Constructor inventories generated from registered-container codes
@@ -8,6 +10,8 @@ constructor list and the same field telescope. Original list positions remain
 constructor identities, including duplicate descriptions. The image theorems
 retain primitive value/shape recognition and the source result-index equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

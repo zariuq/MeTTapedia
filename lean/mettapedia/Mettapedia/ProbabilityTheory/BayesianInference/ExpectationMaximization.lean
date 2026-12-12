@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Variational
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Variational
 
 /-!
 # Generalized EM for finite latent models
@@ -8,6 +10,8 @@ With an exact E-step, any increase in expected complete-data log
 likelihood increases the data likelihood, subject to the stated support
 conditions. The difference includes a posterior KL term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

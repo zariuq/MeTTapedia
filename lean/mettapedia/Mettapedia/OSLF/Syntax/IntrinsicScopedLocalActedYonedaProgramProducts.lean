@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafSetting
-import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
-import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafSetting
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
 
 /-!
 # Actual program products under the operational Yoneda embedding
@@ -11,6 +13,9 @@ images of the existing equation-context limit cones. Selected binder powers
 can then be joined to this checked product data without another product
 construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

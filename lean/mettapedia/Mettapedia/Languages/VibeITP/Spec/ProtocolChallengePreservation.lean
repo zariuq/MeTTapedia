@@ -1,7 +1,12 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolChallenges
-import Mettapedia.Languages.VibeITP.Spec.ProtocolObserved
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolChallenges
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolObserved
 
 /-! Successful transitions preserve exact challenge accounting and registered goals. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

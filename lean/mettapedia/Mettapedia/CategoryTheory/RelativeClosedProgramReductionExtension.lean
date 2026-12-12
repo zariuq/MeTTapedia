@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveHomEquivalence
-import Mettapedia.GSLT.Core.AuthoredClosedTheory
-import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
+module
+
+public import Mettapedia.CategoryTheory.ProgramReductionTheoryIsoClasses
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveHomEquivalence
+public import Mettapedia.GSLT.Core.AuthoredClosedTheory
+public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
 # Actual program and reduction data in a closed generated extension
@@ -16,6 +18,9 @@ retains each independently authored rule, selected position and rely input.
 This constructs the program/reduction layer of the conjunctive extension;
 it introduces no modal generator or operational adequacy assertion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

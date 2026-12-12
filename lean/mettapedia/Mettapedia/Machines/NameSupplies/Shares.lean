@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Set.Finite.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Shares of the unit interval: the identities of interval tree clocks
@@ -26,6 +29,8 @@ its left or right half by its first bit.
 * `size`: the number of nodes; shares of bounded size are finitely many (`finite_size_le`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.NameSupplies
@@ -35,7 +40,8 @@ inductive Share where
   | none
   | all
   | node (left right : Share)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NameSupplies.Share
 
 namespace Share
 

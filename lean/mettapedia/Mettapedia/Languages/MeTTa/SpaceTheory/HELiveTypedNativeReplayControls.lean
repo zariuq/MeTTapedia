@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedNativeReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedNativeReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls
 
 /-!
 # The paired native theorem runs the actual mixed callback on both sides
@@ -9,6 +11,8 @@ That difference is irrelevant to the named invocation. Both runs
 include the callback dispatch, the symbolic check, and the stopped
 error return in the actual stack order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -28,19 +32,17 @@ open RawBindingReconciliation (structural_renaming newlyAssigned)
 open RawBindingScopeExit (Class renameFrame)
 open Spec.Eval.Entry (Value)
 open ScheduledAlternatives (EvalAgenda SourceStep)
-open private first second execute host env operation call entry entered view views reads machine
-  mixedOffered mixedResponse response native literal returnedError variableName seeded keys_seeded once subject
-  from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls
-open private castItem mixedStart mixedReports mixed_runs error_is_admitted
-  from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls
-open private caller earlier otherEarlier earlierRaw authored requestedKeys
-  from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls
-open private ground external p from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
-open private limits from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls (first second execute host env operation call entry entered view views reads machine mixedOffered mixedResponse response native literal returnedError variableName seeded keys_seeded once subject)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (castItem mixedStart mixedReports mixed_runs error_is_admitted)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (caller earlier otherEarlier earlierRaw authored requestedKeys)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls (ground external p)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (limits)
 
-private def otherExecute : ExecuteBindings Bool Unit := fun named before operator args reply after =>
+protected def otherExecute : ExecuteBindings Bool Unit := fun named before operator args reply after =>
   execute named before operator args reply after ∨ named = false
-private abbrev otherMachine (depth : Nat) := machineInstruction (Parent := Nat) (installExecution host otherExecute) .ready (reads depth) 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedNativeReplayControls (otherExecute)
+protected abbrev otherMachine (depth : Nat) := machineInstruction (Parent := Nat) (installExecution host otherExecute) .ready (reads depth) 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedNativeReplayControls (otherMachine)
 
 private theorem effects (next : Equiv.Perm String) (names : List String)
     (registered : NameExtension p (seeded ++ (entry.visible ++ call.support)) next names) :

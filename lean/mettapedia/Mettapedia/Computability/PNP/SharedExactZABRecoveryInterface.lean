@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceSparseThreshold
 
 /-!
 # P vs NP grassroots: recovery interfaces for the shared-basis exact `(zfeat(z), a, b)` route

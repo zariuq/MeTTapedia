@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualCwf
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualCwf
 
 /-!
 # Generated-equal external annotations compare context extensions
@@ -8,6 +10,8 @@ generated type conversion. It retains typed admissions even when the two
 annotations are different syntax. Its naturality and selected-comprehension
 comparison do not require literal equality of annotation representatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
 
 /-! The same minimal instruction admits the same branch after its frame is
 represented differently. In particular no-match quantifies over all
 candidate bindings, rather than over a representation's search results. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

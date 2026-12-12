@@ -1,0 +1,18 @@
+; Variable types and the constructor arguments inspected by each definition.
+; The operational equations are in elementary-equations.tcalc.
+(program negb not ((x Bool)) Bool (x))
+(program andb andb ((x Bool) (y Bool)) Bool (x))
+(program orb orb ((x Bool) (y Bool)) Bool (x))
+(program plus plus ((x Nat) (y Nat)) Nat (x))
+(program fst fst ((p Pair)) Left (p))
+(program snd snd ((p Pair)) Right (p))
+(program app append ((l List) (k List)) List (l))
+(program length len ((l List)) Nat (l))
+(program head head ((l List)) Option (l))
+(program eqb eqb ((x Bool) (y Bool)) Bool (x y))
+(program double double ((n Nat)) Nat (n))
+(program rev' rev ((l List)) List (l))
+(program pick pick ((h SumProof)) Nat (h))
+(program is_true istrue ((b Bool)) Prop ())
+(program dbl_def double ((n Nat)) Nat (n))
+(program tsize_def tsize ((t Tree)) Nat (t))

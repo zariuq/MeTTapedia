@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.AssayProbeDelivery
+module
+
+public import Mettapedia.GSLT.Causality.AssayProbeDelivery
 
 /-!
 # Funding delivery and testing in one assay execution
@@ -12,6 +14,8 @@ resources and histories, while the public verdict readout is empty.
 Prices account for declared protocol work. They do not assert provider
 authority, physical elapsed time or a compiled probe-context implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

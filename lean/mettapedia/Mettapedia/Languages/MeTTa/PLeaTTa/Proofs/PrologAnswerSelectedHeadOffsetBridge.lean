@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports:
   SelectedReadyFrontier.pulledHeadOffsetExact
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologAnswerSelectedHeadOffsetBridge
 

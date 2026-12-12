@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointInputStability
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointInputStability
 
 /-!
 # The denominator margin cannot be dropped
@@ -8,6 +10,8 @@ AB, BC and B readouts agree, while their C marginals differ by epsilon. Both
 the exact query and the screened deduction answer differ by one. Small input
 error alone therefore gives no uniform stability certificate near B = 1.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

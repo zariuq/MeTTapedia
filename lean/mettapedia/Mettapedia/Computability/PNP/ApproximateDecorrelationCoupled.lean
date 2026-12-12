@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledGaps
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledTolerance
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledFiberRecoding
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledOutput
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledGaps
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledTolerance
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledFiberRecoding
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledOutput
 
 /-!
 # Coupled approximate-decorrelation interface

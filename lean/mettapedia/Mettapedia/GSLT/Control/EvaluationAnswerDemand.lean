@@ -1,5 +1,13 @@
-import Mettapedia.GSLT.Control.EvaluationMachineQueries
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Control.EvaluationMachineQueries
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+meta import Mettapedia.GSLT.Control.EvaluationMachineQueries
+meta import Mettapedia.Tools.ExposedRepr
+import Mettapedia.GSLT.Control.AuthoredStrategyReadbacks
+
+@[expose] public section
 
 /-! # Fair first, finite-prefix, and exhaustive queries on derived evaluators
 
@@ -16,7 +24,8 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 inductive AnswerDemand where
   | take (count : Nat)
   | all
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+derive_exposed_repr Mettapedia.GSLT.Control.AuthoredEvaluation.AnswerDemand
 
 abbrev AnswerDemand.first := AnswerDemand.take 1
 
@@ -24,7 +33,8 @@ inductive AnswerStatus where
   | satisfied
   | exhausted
   | pending
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+derive_exposed_repr Mettapedia.GSLT.Control.AuthoredEvaluation.AnswerStatus
 
 structure AnswerResult (A : Type*) where
   answers : List A
@@ -34,7 +44,7 @@ structure AnswerResult (A : Type*) where
 namespace AnswerDemand
 variable {A S : Type*}
 
-private def finish : Status → AnswerStatus
+def finish : Status → AnswerStatus
   | .complete => .exhausted
   | .pending => .pending
 
@@ -46,10 +56,16 @@ def observe (request : AnswerDemand) (answers : List A) (status : Status) : Answ
   | .take n =>
     if n ≤ answers.length then ⟨answers.take n, .satisfied⟩ else ⟨answers, finish status⟩
 
-private def prepend (xs : List A) (result : AnswerResult A) : AnswerResult A :=
+theorem observe_take_answers (quota : Nat) (answers : List A) (status : Status) :
+    ((AnswerDemand.take quota).observe answers status).answers = answers.take quota := by
+  by_cases fits : quota ≤ answers.length
+  · simp [AnswerDemand.observe, fits]
+  · simp [AnswerDemand.observe, fits, List.take_of_length_le (Nat.le_of_not_ge fits)]
+
+def prepend (xs : List A) (result : AnswerResult A) : AnswerResult A :=
   ⟨xs ++ result.answers, result.status⟩
 
-private def consume (request : AnswerDemand) (xs : List A)
+def consume (request : AnswerDemand) (xs : List A)
     (tail : AnswerDemand → AnswerResult A) : AnswerResult A :=
   match request with
   | .all => prepend xs (tail .all)
@@ -248,6 +264,8 @@ def askModuleAnswers {A : Type*} (library : List (String × LanguageDef.ModuleSo
 
 namespace AnswerControls
 open Examples
+
+attribute [local cbv_eval] read_fair
 
 private def sample (q : AnswerDemand) (budget : Nat) (head : String) :=
   (askModuleAnswers [] FairAlternatives.module "(evaluation (values \"Answer\"))" RelationEnv.empty

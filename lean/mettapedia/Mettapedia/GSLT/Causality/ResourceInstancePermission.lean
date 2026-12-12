@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceRuns
+module
+
+public import Mettapedia.GSLT.Causality.ResourceRuns
 
 /-!
 # Permitted resource instances and retained occurrence paths
@@ -11,6 +13,8 @@ marking and the complete ordered occurrence path.
 This is permission for a fixed firing presentation. It does not infer
 permission from a price, a preference or availability of a resource.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

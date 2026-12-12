@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPower
-import Mettapedia.TypeTheory.ContextualImageFactorization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPower
+public import Mettapedia.TypeTheory.ContextualImageFactorization
 
 /-!
 # Constructed base change of parameter-indexed covered powers
@@ -15,6 +17,9 @@ The admitted truth, transported parameter and actual future arrow are all
 retained. This is slice base change for the specified covered-power class,
 not an assumption of indexed finality or unrestricted Collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
 
 /-!
 # Indexed contextual W transport from dependent signature maps
@@ -8,6 +10,9 @@ Full future-position transport, raw tree recursion, restriction and
 hereditary naturality are constructed from those maps. In particular, no
 tree comparison, recursion operator or W operation law is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,7 +43,7 @@ structure Signature where
 variable (signature : Signature (shape := shape) (nextShape := nextShape)
   (position := position) (nextPosition := nextPosition))
 
-private def equalityEquiv {A B : Type u} (same : A = B) : A ≃ B := by
+def equalityEquiv {A B : Type u} (same : A = B) : A ≃ B := by
   cases same
   exact Equiv.refl A
 

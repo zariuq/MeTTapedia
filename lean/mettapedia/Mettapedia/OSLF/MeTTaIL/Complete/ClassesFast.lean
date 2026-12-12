@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Settled
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Settled
 
 /-! Completed class searches retain their clock while skipping exhausted
 lanes. The result equals the ordinary round loop, including its counters,
 representatives, entries and complete publication log. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

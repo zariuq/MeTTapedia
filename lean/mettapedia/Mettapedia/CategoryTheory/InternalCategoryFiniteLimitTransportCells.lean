@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportFunctor
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportFunctor
 
 /-!
 # Complete natural cells on transported internal categories
@@ -10,6 +12,8 @@ pullback projections. The resulting internal functors themselves form a
 natural transformation, with the actual vertical identity and composition
 laws. An invertible base cell yields an invertible whole-category cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

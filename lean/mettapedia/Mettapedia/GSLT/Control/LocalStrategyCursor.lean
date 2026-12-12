@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.LocalStrategyBudget
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyBudget
 
 /-! # Explicit visits, root requests and returns for a local strategy
 
@@ -7,6 +9,9 @@ a guard treated as one decision. A pushed frame records the parent, named
 field, parent strategy and instruction suffix. Each commit records the
 focused redex and its occurrence. All other transitions are silent.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy.Cursor
 open Mettapedia.Machines.Refocusing

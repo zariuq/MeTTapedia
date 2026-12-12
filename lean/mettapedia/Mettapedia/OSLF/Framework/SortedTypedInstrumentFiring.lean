@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProfile
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextMonomorphisms
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProfile
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextMonomorphisms
 
 /-!
 # Actual heterogeneous probe firings and retained supplied occurrences
@@ -11,6 +13,8 @@ property prove each administrative firing. Its receipt retains the whole
 tuple, selected position and independently supplied origin beside the step.
 No source-sort inhabitant or global origin is chosen.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

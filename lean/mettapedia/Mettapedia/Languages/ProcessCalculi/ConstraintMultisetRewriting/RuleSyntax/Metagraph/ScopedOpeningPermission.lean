@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningBody
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpeningBody
 
 /-! # Opening a transfer without exposing its private formal to a writer
 The writer sees the actual recovered body, including its caller identities.
 It may branch on that value and read other current parts. Numbering a local
 variable is an implementation choice only for this observer. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

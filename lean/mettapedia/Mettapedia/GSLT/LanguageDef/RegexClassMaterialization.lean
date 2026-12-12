@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexClassInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexClassInterpretation
 
 /-!
 # Finite interval realization of the symbolic class algebra
@@ -9,6 +11,9 @@ the scalar universe. The result is proved to preserve and reflect the set
 meaning of the actual input expression. A missing property is an unresolved
 interpretation, never a fabricated empty class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -254,7 +259,7 @@ theorem lower_test (catalog : Catalog) (expression : Expr) (ranges : Ranges)
 
 namespace Controls
 
-private def exampleCatalog : Catalog where
+def exampleCatalog : Catalog where
   version := "example"
   properties := fun name => if name = "Latin" then some [(65, 90), (97, 122)] else none
   folds := [[65, 97], [75, 107, 8490]]

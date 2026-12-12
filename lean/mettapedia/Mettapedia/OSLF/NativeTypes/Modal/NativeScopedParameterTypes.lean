@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventParameters
-import Mettapedia.OSLF.NativeTypes.Generation.NativeHeaderFormation
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventParameters
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeHeaderFormation
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
 
 /-!
 # Generated native types for scoped event parameters
@@ -10,6 +12,9 @@ original authored sort alphabet. Its raw type is computed from the same scoped
 slot metadata consumed by independent operational assignment typing. Native
 formation certificates are derived uniformly in arbitrary native contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

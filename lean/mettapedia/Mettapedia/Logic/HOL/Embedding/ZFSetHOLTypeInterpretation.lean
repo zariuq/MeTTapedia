@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseLift
 
 /-!
 # Set codes for the existing higher-order set model
@@ -12,6 +14,8 @@ The proposition comparison uses classical truth values in this extensional
 semantic model. It makes no claim that native identity proofs, source proof
 trees, or retained presentations should be identified or erased.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

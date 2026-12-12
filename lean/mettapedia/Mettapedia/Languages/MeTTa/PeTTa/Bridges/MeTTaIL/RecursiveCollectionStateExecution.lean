@@ -1,6 +1,27 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+import all Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+import all Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # Native retained states for recursive collection matching
@@ -354,10 +375,10 @@ theorem canonical_operations (names : List String) (ordered : NameOrdered names)
       (interpretedEnvironmentTerm names core)
       (fun query => Covered names query.target) (fun machine => StateCovered names machine.2) (Covered names) where
   start := by
-    intro host query covered
+    intro host query covered _scope
     exact RecursiveCollectionExecution.matching_start_returns host names core ordered query covered
   tick := by
-    intro host query machine covered
+    intro host query machine covered _scope
     exact RecursiveCollectionExecution.matching_tick_returns host names core ordered query machine covered
   complete := by
     intro host machine
@@ -366,7 +387,7 @@ theorem canonical_operations (names : List String) (ordered : NameOrdered names)
     intro host machine cursor
     exact RecursiveCollectionExecution.matching_answer_at_returns host names core machine cursor
   input := by
-    intro host query actual targetCovered actualCovered
+    intro host query actual targetCovered actualCovered _scope
     exact RecursiveCollectionExecution.matching_input_returns host names core ordered actual query.target
       actualCovered targetCovered
 
@@ -395,3 +416,5 @@ end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RetainedMatchingWire
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution.matching_answer_at_returns
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution.matching_input_returns
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RetainedMatchingWire.canonical_operations
+
+end

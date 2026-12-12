@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramUnmatched
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedComplete
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramUnmatched
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedComplete
 
 /-!
 # Reference completeness with unmatched calls
@@ -11,6 +13,8 @@ variable, so the renaming does not change at that step; its negative premise mov
 reference scope to the machine's, because a unifier at one fresh scope gives one at the other
 (`absence_moves`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

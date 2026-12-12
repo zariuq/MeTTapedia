@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Residual Deduction Formula
@@ -33,6 +35,8 @@ In a quantale/frame, residuation `a ⊸ b` is the largest element `c` such that
 - Quantale residuation (Rosenthal)
 - Heyting implication in frames
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.ResidualDeductionFormula
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTTraceSchemaBoundary
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTTraceSchemaBoundary
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGSubstitution
 
 /-!
 # Trace theories under the generic proof checker: both sides of the boundary
@@ -22,6 +24,9 @@ judgments.  Three facts are compiled:
   occurrences.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.TraceSchemaBoundaryCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -30,7 +35,7 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-! ## Negative side: bag decomposition has no direct transliteration -/
 
-private def bagStepRule : RuleSchema :=
+def bagStepRule : RuleSchema :=
   { id := ⟨"bag-step-tick"⟩
     metavariables := [("rest", 0)]
     premises := []
@@ -53,83 +58,83 @@ theorem bag_direct_transliteration_rejected
 
 /-! ## Positive side: a hand-authored trace theory -/
 
-private def spType : TypeDecl := TypeDecl.plain "SP"
+def spType : TypeDecl := TypeDecl.plain "SP"
 
-private def constA : GrammarRule :=
+def constA : GrammarRule :=
   { label := "step-a", category := "SP", params := []
     syntaxPattern := [] }
 
-private def constB : GrammarRule :=
+def constB : GrammarRule :=
   { label := "step-b", category := "SP", params := []
     syntaxPattern := [] }
 
-private def constF : GrammarRule :=
+def constF : GrammarRule :=
   { label := "step-f", category := "SP"
     params := [.simple "arg" (.base "SP")]
     syntaxPattern := [] }
 
-private def constG : GrammarRule :=
+def constG : GrammarRule :=
   { label := "step-g", category := "SP"
     params := [.simple "left" (.base "SP"), .simple "right" (.base "SP")]
     syntaxPattern := [] }
 
-private def termA : Pattern := .apply "step-a" []
-private def termB : Pattern := .apply "step-b" []
-private def termF (argument : Pattern) : Pattern := .apply "step-f" [argument]
-private def termG (left right : Pattern) : Pattern :=
+def termA : Pattern := .apply "step-a" []
+def termB : Pattern := .apply "step-b" []
+def termF (argument : Pattern) : Pattern := .apply "step-f" [argument]
+def termG (left right : Pattern) : Pattern :=
   .apply "step-g" [left, right]
 
-private def stepJudgment (source target : Pattern) : Pattern :=
+def stepJudgment (source target : Pattern) : Pattern :=
   .apply "Step" [source, target]
 
-private def tracesJudgment (source target : Pattern) : Pattern :=
+def tracesJudgment (source target : Pattern) : Pattern :=
   .apply "Steps" [source, target]
 
-private def gaa : Pattern := termG termA termA
-private def gba : Pattern := termG termB termA
-private def gab : Pattern := termG termA termB
-private def gbb : Pattern := termG termB termB
+def gaa : Pattern := termG termA termA
+def gba : Pattern := termG termB termA
+def gab : Pattern := termG termA termB
+def gbb : Pattern := termG termB termB
 
-private def axiomAB : RuleSchema :=
+def axiomAB : RuleSchema :=
   { id := ⟨"step-axiom-ab"⟩
     metavariables := []
     premises := []
     conclusion := stepJudgment termA termB }
 
-private def congF : RuleSchema :=
+def congF : RuleSchema :=
   { id := ⟨"step-cong-f"⟩
     metavariables := [("p", 0), ("q", 0)]
     premises := [stepJudgment (.fvar "p") (.fvar "q")]
     conclusion := stepJudgment (termF (.fvar "p")) (termF (.fvar "q")) }
 
-private def congGLeft : RuleSchema :=
+def congGLeft : RuleSchema :=
   { id := ⟨"step-cong-g-left"⟩
     metavariables := [("p", 0), ("q", 0), ("r", 0)]
     premises := [stepJudgment (.fvar "p") (.fvar "q")]
     conclusion := stepJudgment (termG (.fvar "p") (.fvar "r"))
       (termG (.fvar "q") (.fvar "r")) }
 
-private def congGRight : RuleSchema :=
+def congGRight : RuleSchema :=
   { id := ⟨"step-cong-g-right"⟩
     metavariables := [("p", 0), ("q", 0), ("r", 0)]
     premises := [stepJudgment (.fvar "p") (.fvar "q")]
     conclusion := stepJudgment (termG (.fvar "r") (.fvar "p"))
       (termG (.fvar "r") (.fvar "q")) }
 
-private def reflSteps : RuleSchema :=
+def reflSteps : RuleSchema :=
   { id := ⟨"steps-refl"⟩
     metavariables := [("p", 0)]
     premises := []
     conclusion := tracesJudgment (.fvar "p") (.fvar "p") }
 
-private def transSteps : RuleSchema :=
+def transSteps : RuleSchema :=
   { id := ⟨"steps-trans"⟩
     metavariables := [("p", 0), ("q", 0), ("r", 0)]
     premises := [stepJudgment (.fvar "p") (.fvar "q"),
       tracesJudgment (.fvar "q") (.fvar "r")]
     conclusion := tracesJudgment (.fvar "p") (.fvar "r") }
 
-private def authoredTraceDefinition : CalculusLanguageDef :=
+def authoredTraceDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     { name := "certificate-gslt-step-fixture"
       types := [spType]
@@ -148,7 +153,7 @@ private theorem stepLanguage_validate :
       LanguageDef.typeNames, TermParam.typeExpr, TypeExpr.baseNames,
       TypeDecl.plain]
 
-private theorem authoredTraceDefinition_valid :
+theorem authoredTraceDefinition_valid :
     authoredTraceDefinition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   rw [stepLanguage_validate]
@@ -171,45 +176,45 @@ private theorem authoredTraceDefinition_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def stepValidated : ValidatedCalculusLanguageDef :=
+def stepValidated : ValidatedCalculusLanguageDef :=
   ⟨authoredTraceDefinition, authoredTraceDefinition_valid⟩
 
 /-! ## Rule instances used by the traces (closed named constants) -/
 
-private def axiomInstance : RuleInstance := ⟨⟨"step-axiom-ab"⟩, []⟩
+def axiomInstance : RuleInstance := ⟨⟨"step-axiom-ab"⟩, []⟩
 
-private def congFInstance : RuleInstance :=
+def congFInstance : RuleInstance :=
   ⟨⟨"step-cong-f"⟩, [termA, termB]⟩
 
-private def congGLeftInstance : RuleInstance :=
+def congGLeftInstance : RuleInstance :=
   ⟨⟨"step-cong-g-left"⟩, [termA, termB, termA]⟩
 
-private def congGRightInstance : RuleInstance :=
+def congGRightInstance : RuleInstance :=
   ⟨⟨"step-cong-g-right"⟩, [termA, termB, termB]⟩
 
-private def congGLeftLateInstance : RuleInstance :=
+def congGLeftLateInstance : RuleInstance :=
   ⟨⟨"step-cong-g-left"⟩, [termA, termB, termB]⟩
 
-private def congGRightEarlyInstance : RuleInstance :=
+def congGRightEarlyInstance : RuleInstance :=
   ⟨⟨"step-cong-g-right"⟩, [termA, termB, termA]⟩
 
-private def reflGbbInstance : RuleInstance := ⟨⟨"steps-refl"⟩, [gbb]⟩
+def reflGbbInstance : RuleInstance := ⟨⟨"steps-refl"⟩, [gbb]⟩
 
-private def transLeftOuterInstance : RuleInstance :=
+def transLeftOuterInstance : RuleInstance :=
   ⟨⟨"steps-trans"⟩, [gaa, gba, gbb]⟩
 
-private def transLeftInnerInstance : RuleInstance :=
+def transLeftInnerInstance : RuleInstance :=
   ⟨⟨"steps-trans"⟩, [gba, gbb, gbb]⟩
 
-private def transRightOuterInstance : RuleInstance :=
+def transRightOuterInstance : RuleInstance :=
   ⟨⟨"steps-trans"⟩, [gaa, gab, gbb]⟩
 
-private def transRightInnerInstance : RuleInstance :=
+def transRightInnerInstance : RuleInstance :=
   ⟨⟨"steps-trans"⟩, [gab, gbb, gbb]⟩
 
 /-! ## Instantiation of each cited rule instance -/
 
-private theorem axiom_instantiates :
+theorem axiom_instantiates :
     instantiateRule? stepValidated axiomInstance =
       some ([], stepJudgment termA termB) := by
   simp [instantiateRule?, stepValidated, authoredTraceDefinition, axiomInstance,
@@ -218,7 +223,7 @@ private theorem axiom_instantiates :
     instantiateSchemas?, instantiateSchema?, instantiateSchemaAt?,
     instantiateSchemasAt?]
 
-private theorem congF_instantiates :
+theorem congF_instantiates :
     instantiateRule? stepValidated congFInstance =
       some ([stepJudgment termA termB],
         stepJudgment (termF termA) (termF termB)) := by
@@ -231,7 +236,7 @@ private theorem congF_instantiates :
     instantiateSchemas?, instantiateSchema?, instantiateSchemaAt?,
     instantiateSchemasAt?]
 
-private theorem congGLeft_instantiates :
+theorem congGLeft_instantiates :
     instantiateRule? stepValidated congGLeftInstance =
       some ([stepJudgment termA termB], stepJudgment gaa gba) := by
   simp [instantiateRule?, stepValidated, authoredTraceDefinition,
@@ -242,7 +247,7 @@ private theorem congGLeft_instantiates :
     instantiateSchemaAt?, instantiateSchemasAt?]
   decide
 
-private theorem congGRight_instantiates :
+theorem congGRight_instantiates :
     instantiateRule? stepValidated congGRightInstance =
       some ([stepJudgment termA termB], stepJudgment gba gbb) := by
   simp [instantiateRule?, stepValidated, authoredTraceDefinition,
@@ -253,7 +258,7 @@ private theorem congGRight_instantiates :
     instantiateSchemaAt?, instantiateSchemasAt?]
   decide
 
-private theorem congGLeftLate_instantiates :
+theorem congGLeftLate_instantiates :
     instantiateRule? stepValidated congGLeftLateInstance =
       some ([stepJudgment termA termB], stepJudgment gab gbb) := by
   simp [instantiateRule?, stepValidated, authoredTraceDefinition,
@@ -264,7 +269,7 @@ private theorem congGLeftLate_instantiates :
     instantiateSchemaAt?, instantiateSchemasAt?]
   decide
 
-private theorem congGRightEarly_instantiates :
+theorem congGRightEarly_instantiates :
     instantiateRule? stepValidated congGRightEarlyInstance =
       some ([stepJudgment termA termB], stepJudgment gaa gab) := by
   simp [instantiateRule?, stepValidated, authoredTraceDefinition,
@@ -275,7 +280,7 @@ private theorem congGRightEarly_instantiates :
     instantiateSchemaAt?, instantiateSchemasAt?]
   decide
 
-private theorem reflGbb_instantiates :
+theorem reflGbb_instantiates :
     instantiateRule? stepValidated reflGbbInstance =
       some ([], tracesJudgment gbb gbb) := by
   simp [instantiateRule?, stepValidated, authoredTraceDefinition, reflGbbInstance,
@@ -287,7 +292,7 @@ private theorem reflGbb_instantiates :
     instantiateSchemas?, instantiateSchema?, instantiateSchemaAt?,
     instantiateSchemasAt?]
 
-private theorem transLeftOuter_instantiates :
+theorem transLeftOuter_instantiates :
     instantiateRule? stepValidated transLeftOuterInstance =
       some ([stepJudgment gaa gba, tracesJudgment gba gbb],
         tracesJudgment gaa gbb) := by
@@ -300,7 +305,7 @@ private theorem transLeftOuter_instantiates :
     Pattern.hasCanonicalBinderMetadataList, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem transLeftInner_instantiates :
+theorem transLeftInner_instantiates :
     instantiateRule? stepValidated transLeftInnerInstance =
       some ([stepJudgment gba gbb, tracesJudgment gbb gbb],
         tracesJudgment gba gbb) := by
@@ -313,7 +318,7 @@ private theorem transLeftInner_instantiates :
     Pattern.hasCanonicalBinderMetadataList, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem transRightOuter_instantiates :
+theorem transRightOuter_instantiates :
     instantiateRule? stepValidated transRightOuterInstance =
       some ([stepJudgment gaa gab, tracesJudgment gab gbb],
         tracesJudgment gaa gbb) := by
@@ -326,7 +331,7 @@ private theorem transRightOuter_instantiates :
     Pattern.hasCanonicalBinderMetadataList, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem transRightInner_instantiates :
+theorem transRightInner_instantiates :
     instantiateRule? stepValidated transRightInnerInstance =
       some ([stepJudgment gab gbb, tracesJudgment gbb gbb],
         tracesJudgment gab gbb) := by
@@ -341,7 +346,7 @@ private theorem transRightInner_instantiates :
 
 /-! ## Traces are closed derivations -/
 
-private def axiomDerivation :
+def axiomDerivation :
     Derivation stepValidated (stepJudgment termA termB) :=
   .byRule axiomInstance
     (instantiateRule?_eq_some_iff_application.mp axiom_instantiates) .nil
@@ -415,27 +420,27 @@ theorem trace_certificates_distinct :
 
 /-! ## Trace evidence shares: the axiom is one node cited twice -/
 
-private def traceNodeAxiom : OpenDAGNode :=
+def traceNodeAxiom : OpenDAGNode :=
   { id := 0, ruleInstance := axiomInstance, children := [] }
 
-private def traceNodeLeft : OpenDAGNode :=
+def traceNodeLeft : OpenDAGNode :=
   { id := 1, ruleInstance := congGLeftInstance, children := [.node 0] }
 
-private def traceNodeRight : OpenDAGNode :=
+def traceNodeRight : OpenDAGNode :=
   { id := 2, ruleInstance := congGRightInstance, children := [.node 0] }
 
-private def traceNodeRefl : OpenDAGNode :=
+def traceNodeRefl : OpenDAGNode :=
   { id := 3, ruleInstance := reflGbbInstance, children := [] }
 
-private def traceNodeTail : OpenDAGNode :=
+def traceNodeTail : OpenDAGNode :=
   { id := 4, ruleInstance := transLeftInnerInstance
     children := [.node 2, .node 3] }
 
-private def traceNodeRoot : OpenDAGNode :=
+def traceNodeRoot : OpenDAGNode :=
   { id := 5, ruleInstance := transLeftOuterInstance
     children := [.node 1, .node 4] }
 
-private def traceBlocks : List (List OpenDAGNode) :=
+def traceBlocks : List (List OpenDAGNode) :=
   [[traceNodeAxiom, traceNodeLeft, traceNodeRight, traceNodeRefl,
     traceNodeTail, traceNodeRoot]]
 
@@ -453,7 +458,7 @@ theorem trace_dag_accepts :
     transLeftInner_instantiates, stepJudgment, tracesJudgment,
     gaa, gba, gbb, termG, termA, termB]
 
-private def rawRuleCount : RawProof → Nat
+def rawRuleCount : RawProof → Nat
   | .node _ children =>
       children.foldl (fun total child => total + rawRuleCount child) 0 + 1
 

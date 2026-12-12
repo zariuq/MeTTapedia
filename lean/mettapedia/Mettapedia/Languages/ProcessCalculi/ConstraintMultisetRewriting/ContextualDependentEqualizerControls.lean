@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEqualizerSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryRecoveryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEqualizerSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryRecoveryControls
 
 /-!
 # Equalizers distinguish swapped arguments with identical images
@@ -10,6 +12,9 @@ The ordered pair (x,y) is not equal to its swapped instance. A fixed endpoint
 recovers through the computed equalizer. A beta-erasing counterexample shows
 why the pointwise restriction requires normal input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

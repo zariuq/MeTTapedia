@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
 
 /-!
 # Complete arrow comparisons for right-hand abstraction
@@ -7,6 +9,8 @@ The chosen right-hand binding convention is related to the actual closed
 adjunction by its product exchange. Postcomposition, injectivity and full
 evaluation eta hold for arbitrary categorical arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

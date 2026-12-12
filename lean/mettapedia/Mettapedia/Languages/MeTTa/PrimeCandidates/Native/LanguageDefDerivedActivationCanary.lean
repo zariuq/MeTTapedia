@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.LanguageDefDerivedActivationBoundary
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.SpaceOperationalViewCanary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.LanguageDefDerivedActivationBoundary
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.SpaceOperationalViewCanary
 
 /-!
 # Presentation-derived activation for the quotation/choice workload
@@ -10,6 +12,9 @@ resident occurrence cannot fire, and the unary generated fragment supplies
 no binary communication.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

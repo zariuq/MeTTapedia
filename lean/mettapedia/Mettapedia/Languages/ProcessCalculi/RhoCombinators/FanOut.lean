@@ -47,7 +47,11 @@ keeps activation environments distinct; it is not a proof of the full rho
 translation. A compiler extension must supply and preserve that distinction
 at clause entry rather than treating proxy insertion as a mechanical step.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Translation
+
+@[expose] public section
 
 set_option autoImplicit false
 

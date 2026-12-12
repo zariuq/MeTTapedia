@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectLawReflection
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectLawReflection
 
 /-!
 # Re-presenting a quantified predicate object along an isomorphism
@@ -11,6 +13,8 @@ Both quantifiers are then transported by the independently earned canonical
 function-object and ordered-pair comparisons. Their complete arrows recover
 the original operations; no quantifier or generalized-element law is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

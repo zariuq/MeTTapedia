@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Hints found by search
@@ -17,6 +19,9 @@ derives what a hint search needs from the language and the formula alone:
 - `askFound`: `ask` with the language's signature and the finder's hint. It is `ask`, so its answers are sound by
   `ask_proved` and `ask_refuted` (`askFound_proved`, `askFound_refuted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

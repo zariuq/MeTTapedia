@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
 
 /-! # Faithful data encodings for ordered natural-key tables -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

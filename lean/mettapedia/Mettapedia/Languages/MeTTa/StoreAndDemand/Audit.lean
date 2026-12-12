@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.StoreAndDemand.Contracts
-import Lean.Util.CollectAxioms
+module
+
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.Contracts
+public import Lean.Util.CollectAxioms
 
 /-! Audit the complete contract namespace, including supporting definitions. -/
+
+
+@[expose] public section
 
 open Lean Elab Command in
 run_cmd do

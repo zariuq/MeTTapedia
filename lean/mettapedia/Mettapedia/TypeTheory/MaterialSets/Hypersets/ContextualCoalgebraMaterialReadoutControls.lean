@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite histories and cyclic material-readout controls
@@ -197,3 +211,5 @@ theorem dead_terminal_tags_still_merge : reading ⟨initial, false⟩ = reading 
 end UnencodedTerminals
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadoutControls
+
+end

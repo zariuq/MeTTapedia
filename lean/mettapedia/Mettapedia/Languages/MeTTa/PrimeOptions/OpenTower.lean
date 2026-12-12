@@ -1,19 +1,38 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.SetTheory.OpenTower.Hosting
-import Mettapedia.SetTheory.OpenTower.Stability
-import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
-import Mettapedia.SetTheory.OpenTower.ConsistencyTower
-import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
-import Mettapedia.SetTheory.OpenTower.Strength.Shapes
-import Mettapedia.SetTheory.OpenTower.Strength.Completions
-import Mettapedia.SetTheory.OpenTower.Strength.AdmittedTheories
-import Mettapedia.TypeTheory.IndexedUniverseAdequacy
-import Mettapedia.GSLT.Logic.ObserverPresheafControls
-import Mettapedia.Logic.TheoryModel.Basic
-import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
-import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
-import Mettapedia.Logic.StoneGunkDuality
-import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.SetTheory.OpenTower.Hosting
+import all Mettapedia.SetTheory.OpenTower.Hosting
+public import Mettapedia.SetTheory.OpenTower.Stability
+import all Mettapedia.SetTheory.OpenTower.Stability
+public import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
+import all Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
+public import Mettapedia.SetTheory.OpenTower.ConsistencyTower
+import all Mettapedia.SetTheory.OpenTower.ConsistencyTower
+public import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
+import all Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
+public import Mettapedia.SetTheory.OpenTower.Strength.Shapes
+import all Mettapedia.SetTheory.OpenTower.Strength.Shapes
+public import Mettapedia.SetTheory.OpenTower.Strength.Completions
+import all Mettapedia.SetTheory.OpenTower.Strength.Completions
+public import Mettapedia.SetTheory.OpenTower.Strength.AdmittedTheories
+import all Mettapedia.SetTheory.OpenTower.Strength.AdmittedTheories
+public import Mettapedia.TypeTheory.IndexedUniverseAdequacy
+import all Mettapedia.TypeTheory.IndexedUniverseAdequacy
+public import Mettapedia.GSLT.Logic.ObserverPresheafControls
+import all Mettapedia.GSLT.Logic.ObserverPresheafControls
+public import Mettapedia.Logic.TheoryModel.Basic
+import all Mettapedia.Logic.TheoryModel.Basic
+public import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
+import all Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+import all Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+public import Mettapedia.Logic.StoneGunkDuality
+import all Mettapedia.Logic.StoneGunkDuality
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+import all Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+@[expose] public section
 
 /-!
 # Open towers of set stages, placed in the option graph
@@ -1130,3 +1149,5 @@ theorem identifications : graph.equivalences = [
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.OpenTower
+
+end

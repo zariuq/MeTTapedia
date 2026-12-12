@@ -1,14 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.RealCalculi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.CoreSpecimens
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.HigherSpecimens
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoChannelFragment
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoPeekOutside
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReadOnlyQuery
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.LinearTake
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.RhoTarget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Gap
-import Mettapedia.GSLT.Distinction.SpecSpace.FrameDiagramCMTT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.RealCalculi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.CoreSpecimens
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.HigherSpecimens
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.HeatingBisimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoChannelFragment
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoPeekOutside
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReadOnlyQuery
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.LinearTake
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.RhoTarget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Gap
+public import Mettapedia.GSLT.Distinction.SpecSpace.FrameDiagramCMTT
 
 /-!
 # Real 8-Primitive AIT Basis of the Transform Step
@@ -34,6 +36,8 @@ No synthetic enum-rank profiles or threshold predicates appear here. Instead:
    built directly over these primitives in `CoreSpecimens`, `HigherSpecimens`, `RealCalculi`,
    `FragmentsOfTheStep`, `NullsOnTheStep.ParallelClosed`, and `FrameDiagramCMTT`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -443,7 +447,8 @@ def PrimitiveSeparated : StepPrimitive → Prop
           [((CrossBubbleCMTT.BubbleRegion.core, CrossBubbleCMTT.ArithExpr.addZero .var),
             (CrossBubbleCMTT.BubbleRegion.core, CrossBubbleCMTT.ArithExpr.var))])
   | .size =>
-      (∀ (B : ℕ) (P : RuleSyntax.Program RuleSyntax.Examples.Tm)
+      -- Program's Site universe is pinned to 0: HEAD's `Set (Rule Tm)` lived there (as in Hosting/Index).
+      (∀ (B : ℕ) (P : RuleSyntax.Program.{_, _, 0} RuleSyntax.Examples.Tm)
           (f : RuleSyntax.Firing ℕ RuleSyntax.Examples.E P PUnit.unit),
         (RuleSyntax.step RuleSyntax.Examples.X ℕ RuleSyntax.Examples.E P).Admits
           (s := BulkAttentionWave.waveState (B + 1)) f →

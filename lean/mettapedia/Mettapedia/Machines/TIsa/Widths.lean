@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Scalar
+module
+
+public import Mettapedia.Machines.TIsa.Scalar
 
 /-!
 # Explicit 32-bit operation width and 64-bit carrier extension
@@ -7,6 +9,8 @@ Operation width and output extension are independent. Signed comparisons and
 arithmetic shifts inspect bit 31 for a 32-bit operation, including when the
 result carrier is zero-extended. Boolean inputs are never repaired by masking.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

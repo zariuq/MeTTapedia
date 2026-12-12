@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SourceProducerCardinality.Core
+module
+
+public import Mettapedia.Machines.SourceProducerCardinality.Core
 
 /-!
 # Shared and weighted body/call execution
@@ -6,6 +8,9 @@ import Mettapedia.Machines.SourceProducerCardinality.Core
 Shared and weighted body/call execution: loans, coefficients, histories, handoff, the
 authored weighted call and authored publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1434,14 +1439,14 @@ theorem outcome_source_factors (outcome : Outcome construct callbackConstruct fa
 
 namespace Compact
 
-private def packed (result : BodyCall.Move Input Output × BodyCall.Graded.Compact.State Input Output Weight)
+def packed (result : BodyCall.Move Input Output × BodyCall.Graded.Compact.State Input Output Weight)
     (linked : result.2.core = result.1.next) :
     Σ moved : BodyCall.Move Input Output,
       { state : BodyCall.Graded.Compact.State Input Output Weight // state.core.phase = moved.next.phase } :=
   ⟨result.1, ⟨result.2, congrArg BodyCall.State.phase linked⟩⟩
 
 omit [Semiring Weight] in
-private theorem packed_ext
+theorem packed_ext
     (first second : BodyCall.Move Input Output × BodyCall.Graded.Compact.State Input Output Weight)
     (firstLink : first.2.core = first.1.next) (secondLink : second.2.core = second.1.next)
     (same : first = second) : packed first firstLink = packed second secondLink := by

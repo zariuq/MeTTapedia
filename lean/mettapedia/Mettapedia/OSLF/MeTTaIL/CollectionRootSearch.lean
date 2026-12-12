@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
-import Mettapedia.OSLF.MeTTaIL.Complete.Presented
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+public import Mettapedia.OSLF.MeTTaIL.Complete.Presented
 
 /-!
 # Root collection search with retained typed continuations
@@ -10,6 +12,9 @@ frontier settles, each receipt starts the shared typed/premise continuation.
 The continuation batch retains every origin and one chronological log. The
 strategy implements the existing resumable-search interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

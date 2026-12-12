@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.PLNEvidence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.PLNEvidence
+public meta import Mettapedia.OSLF.NativeTypes.Consumers.PLNEvidence
 
 /-!
 # Identified-evidence native revision controls
@@ -7,6 +10,9 @@ The stores mirror the distinction made by PeTTaChainer between `proof-ref`
 origins and `fact-ev` observation tokens. They test the exact additive branch;
 the runtime's higher-confidence overlap fallback is outside this consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

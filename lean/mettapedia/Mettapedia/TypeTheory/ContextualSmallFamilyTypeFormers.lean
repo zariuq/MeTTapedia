@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
 
 /-!
 # Small dependent families over wider contextual parameters
@@ -13,6 +15,9 @@ The resulting fibres remain in the original context universe. This is
 closure of authored coherent small families, not a selection of coherent
 presentations from pointwise smallness or a native universe axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
-import Mettapedia.Machines.OrderedPriorityTraversal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+public import Mettapedia.Machines.OrderedPriorityTraversal
 
 /-!
 # Stateful HE source phases through incremental priority traversal
@@ -15,6 +17,9 @@ does not reorder or stream through a child's operand-evaluation barrier. The
 source's binary error preference is retained at its own phase, independently
 of any later root Empty-omission policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoQuotationAccessControls
-import Mettapedia.OSLF.Framework.RhoScopeWhereNativeControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoQuotationAccessControls
+public import Mettapedia.OSLF.Framework.RhoScopeWhereNativeControls
 
 /-!
 # Quotation access at actual guarded rho receptions
@@ -14,6 +16,9 @@ The confirming interpreter execution supplies a concrete retained reception.
 These semantic readbacks do not execute a native predicate checker or
 identify process suspension with a static process beta equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

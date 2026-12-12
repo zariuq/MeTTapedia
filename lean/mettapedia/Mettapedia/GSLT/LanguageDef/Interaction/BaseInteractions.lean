@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.GSLTInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.GSLTInteraction
 
 /-!
 # The selected interaction rules of the existing instances are base rules
@@ -22,6 +24,9 @@ conditions: a principal unifier and the variable convention.
 Rho's contextual rule is the control: it has a reduction hypothesis, it is
 headed by the same contact, and it is not a base rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

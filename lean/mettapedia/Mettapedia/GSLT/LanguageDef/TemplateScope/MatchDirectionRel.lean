@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirection
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirection
 
 /-!
 # Template scope: the both-sides matcher on related terms
@@ -24,6 +26,8 @@ holes are not free names of the pattern or of the value, so the domain `D` of
 simulation itself (`IdSlot.sim`, `IdSlot.simI`) is stated for the pattern-only
 evaluator `run`; this module does not restate it for `runDir`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 
@@ -263,9 +267,9 @@ theorem Rel.matchT2 (hC : C.CodeAgree) (hP : C.PatAgree)
           have hmD : m ∈ D := hDt m (by simp [freeNames])
           simp only [TemplateScope.matchT2]
           by_cases hnm : n = m
-          · rw [if_pos hnm, if_pos (by rw [hnm])]
+          · rw [ite_eq_left hnm, ite_eq_left (by rw [hnm])]
             exact hσ
-          · rw [if_neg hnm, if_neg (fun e => hnm (hinj hnD hmD e))]
+          · rw [ite_eq_right hnm, ite_eq_right (fun e => hnm (hinj hnD hmD e))]
             exact key
       | sym _ | fn _ | pvar _ _ | quote _ | pquote _ _ _ | app _ _ | lam | ctx _ _ _ => exact key
       | letP hk' | alt hk' | letAct hk' => exact absurd rfl hk'
@@ -288,13 +292,13 @@ theorem Rel.matchT2 (hC : C.CodeAgree) (hP : C.PatAgree)
           simp only [TemplateScope.matchT2]
           cases hce : codeEq c₁ q₁ with
           | true =>
-              rw [if_pos rfl, if_pos ((hC ν c₁ c₂ q₁ q₂ hq hq' hinjq).1 hce)]
+              rw [ite_eq_left rfl, ite_eq_left ((hC ν c₁ c₂ q₁ q₂ hq hq' hinjq).1 hce)]
               exact hσ
           | false =>
-              simp only [Bool.false_eq_true, if_false]
+              simp only [Bool.false_eq_true, ite_false]
               have hne : ¬ codeEq c₂ q₂ = true :=
                 fun h => Bool.false_ne_true (hce.symm ▸ (hC ν c₁ c₂ q₁ q₂ hq hq' hinjq).2 h)
-              rw [if_neg hne]
+              rw [ite_eq_right hne]
               trivial
       | sym _ | fn _ | var _ _ | pvar _ _ | pquote _ _ _ | app _ _ | lam | ctx _ _ _ => exact key
       | letP hk' | alt hk' | letAct hk' => exact absurd rfl hk'

@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+import all Mettapedia.GSLT.Compilation.Uniform.EquationRules
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Controls: the applied spelling of a bare collection
@@ -116,7 +149,8 @@ theorem written_not_compiled : ∃ program, clausesOf petriAsWritten [] = .ok pr
     (EquationRules.LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide +kernel) _) (by decide +kernel)).mp derived
   obtain ⟨rule, member, initial, -, -, matched, -⟩ :=
-    (StepPremises.step_iff (clausesOf_spec computed).1.byCapture).mp step
+    (StepPremises.step_iff (by decide +kernel :
+      ∀ rule ∈ petriAsWritten.rewrites, StepPremises.captureCompatible rule = true)).mp step
   have every : ∀ rule ∈ petriAsWritten.rewrites, appliesBare (bareLabels petriAsWritten) rule.left = true := by
     decide +kernel
   have applies := every rule member
@@ -272,3 +306,5 @@ theorem nested_separated : SpellingSeparated { nested with «rewrites» := neste
 #print axioms nested_separated
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpellingControls
+
+end

@@ -1,6 +1,8 @@
-import Mathlib.Algebra.DualNumber
-import Mathlib.Algebra.Order.Ring.Defs
-import Mathlib.Data.Rat.Defs
+module
+
+public import Mathlib.Algebra.DualNumber
+public import Mathlib.Algebra.Order.Ring.Defs
+public import Mathlib.Data.Rat.Defs
 
 /-!
 # A nilpotent is never an infinitesimal of an ordered ring
@@ -26,6 +28,8 @@ The invertible side is built in `LevelField.lean`, where `omInv * omInv ≠ 0`
 is proved for the infinitesimal there — the exact negation of the dual-number
 law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

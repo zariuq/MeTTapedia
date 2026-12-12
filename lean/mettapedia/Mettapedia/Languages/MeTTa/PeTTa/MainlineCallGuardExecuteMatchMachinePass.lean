@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineAdequacy
-import Mettapedia.GSLT.LanguageDef.IRRunView
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteFusedDecisionProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineAdequacy
+public import Mettapedia.GSLT.LanguageDef.IRRunView
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteFusedDecisionProgram
 
 /-!
 # The completed-call executor covered by the ordered-match machine
@@ -15,6 +17,9 @@ identity on terms is therefore a semantic cover from the executor language
 into the run view of the machine: the first hot pass, the pattern-matrix
 decision tree with no rule scan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

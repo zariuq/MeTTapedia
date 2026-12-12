@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelClosure
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureQuantifierReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelClosure
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureQuantifierReadout
 
 /-!
 # Complete quantifier preservation in independently realized targets
@@ -10,6 +12,9 @@ uniqueness identifies with the closure's quantifier. The full quotient
 image therefore retains both endpoint objects and the whole mapped arrow.
 This holds at every closure route, not just at initially supplied arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

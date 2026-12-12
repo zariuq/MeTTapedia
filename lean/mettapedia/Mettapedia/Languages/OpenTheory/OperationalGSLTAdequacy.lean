@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.OperationalGSLT
-import Mettapedia.GSLT.Core.MultiRewrite
+module
+
+public import Mettapedia.Languages.OpenTheory.OperationalGSLT
+public import Mettapedia.GSLT.Core.MultiRewrite
 
 /-!
 # Adequacy of the OpenTheory theorem-list GSLT
@@ -14,6 +16,9 @@ state.  As a multi-rewrite, the authored window is the whole theorem list
 (`[Γ] → [out :: Γ]`).  Interior document windows of that theory are a larger
 relation and are not the OpenTheory kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

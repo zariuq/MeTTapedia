@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-! # Price a clause-order decision in pair-overlap calls
 The declarative inversion list is for accounting, not an array that a
@@ -7,6 +9,9 @@ production implementation must allocate. In an accepted plan the
 checker solves exactly the inverted pairs; a conflict ends the walk at
 the first counterexample. This does not price the unifier internally,
 rank comparisons, building the proposed permutation, or physical storage. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder.Work
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

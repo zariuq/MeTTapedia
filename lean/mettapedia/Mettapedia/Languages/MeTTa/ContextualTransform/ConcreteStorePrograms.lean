@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveStorePrograms
-import Mettapedia.Data.List.FreshOccurrenceAllocation
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveStorePrograms
+public import Mettapedia.Data.List.FreshOccurrenceAllocation
 
 /-!
 # Executable occurrence allocation and connected store-program controls
@@ -10,6 +12,8 @@ The allocation profile is fresh against current live identities. It is a
 value-observer model, not a policy for retained historical cursors or receipts.
 The generic interpretation permits a stronger supply when those observers exist.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

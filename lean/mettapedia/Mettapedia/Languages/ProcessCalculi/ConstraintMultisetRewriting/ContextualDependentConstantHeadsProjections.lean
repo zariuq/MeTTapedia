@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpoints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpoints
 
 /-!
 # Spines headed by a projection
@@ -14,6 +16,9 @@ its pieces (`proj_weight`), and its decomposition is a committed step of the wei
 The **projections round** is the endpoints round, and when that round is stuck, one committed
 decomposition of a projection spine on the prepared store with homogeneous twins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

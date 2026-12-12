@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
-import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopologyProvenanceBridge
+module
+
+public import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
+public import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopologyProvenanceBridge
 
 /-!
 # PLN world-model semitopology package

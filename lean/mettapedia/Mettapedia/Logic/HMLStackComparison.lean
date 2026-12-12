@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HMLStackProgram
+module
+
+public import Mettapedia.Logic.HMLStackProgram
 
 /-!
 # Complete stack-program answer and work comparisons
@@ -12,6 +14,8 @@ The complete program length is exactly the previously computed inspection
 work. These comparisons concern this eager instruction procedure; they do
 not identify formula depth with work or machine instructions with host time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

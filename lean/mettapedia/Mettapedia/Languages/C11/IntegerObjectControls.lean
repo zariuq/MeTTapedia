@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerMemory
-import Mettapedia.Languages.C11.ObjectControls
+module
+
+public import Mettapedia.Languages.C11.IntegerMemory
+public import Mettapedia.Languages.C11.ObjectControls
 
 /-!
 # Integer representation and byte-memory controls
@@ -10,6 +12,8 @@ padding policy from value bits, and raw copying from initialized-value
 access. The alternative signed formats are semantic profiles; native probes
 use the declared two's-complement host profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

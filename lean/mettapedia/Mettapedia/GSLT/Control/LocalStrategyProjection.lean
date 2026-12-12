@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.AuthoredFocusSemantics
+module
+
+public import Mettapedia.GSLT.Control.AuthoredFocusSemantics
 
 /-! # Defaults and the sequential projection of local evaluation words -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -28,8 +33,84 @@ def tested (head : String) (slot : Nat) (t : Pattern) : Bool :=
 termination_by sizeOf t
 decreasing_by all_goals first | decreasing_trivial | (have := List.sizeOf_lt_of_mem x.property; simp_wf; omega)
 
-private def names (ps : List TermParam) (pick : Nat → Bool) : Word :=
+def names (ps : List TermParam) (pick : Nat → Bool) : Word :=
   (List.finRange ps.length).filterMap fun i => if pick i.val then some (.field (ps.get i).bodyName) else none
+
+/-- Immediate ordinary fields tested by a constructor pattern in a written
+rewrite left side, in the order of the signature. -/
+def demandedFields (l : LanguageDef) (g : GrammarRule) : Word :=
+  (List.finRange g.params.length).filterMap fun slot =>
+    match g.params[slot.val] with
+    | .simple field _ =>
+      if l.rewrites.any (fun r => tested g.label slot.val r.left) then some (.field field) else none
+    | _ => none
+
+theorem mem_demandedFields_iff (l : LanguageDef) (g : GrammarRule) (field : String) :
+    (.field field : Item String String) ∈ demandedFields l g ↔
+      ∃ slot : Fin g.params.length, ∃ ty, g.params[slot.val] = .simple field ty ∧
+        ∃ r ∈ l.rewrites, tested g.label slot.val r.left = true := by
+  unfold demandedFields
+  rw [List.mem_filterMap]
+  constructor
+  · rintro ⟨slot,_,read⟩
+    cases shape : g.params[slot.val] with
+    | simple name ty =>
+      by_cases inspected : l.rewrites.any (fun r => tested g.label slot.val r.left) = true
+      · have same : name = field := by simpa [shape,inspected] using read
+        subst field
+        exact ⟨slot,ty,shape,List.any_eq_true.mp inspected⟩
+      · simp [shape,inspected] at read
+    | abstractionNamed => simp [shape] at read
+    | multiAbstractionNamed => simp [shape] at read
+  · rintro ⟨slot,ty,shape,r,mem,inspected⟩
+    refine ⟨slot,by simp,?_⟩
+    have testedHere : ∃ rule ∈ l.rewrites, tested g.label slot.val rule.left = true :=
+      ⟨r,mem,inspected⟩
+    simp [shape,testedHere]
+
+def fallbackWord (l : LanguageDef) (g : GrammarRule) (items : List FallbackItem) : Word :=
+  let visits := demandedFields l g
+  items.flatMap fun item => match item with
+    | .root => [.root]
+    | .demanded false => visits
+    | .demanded true => visits.flatMap fun visit => [visit, .root]
+
+/-- Fill missing constructor words. An explicitly empty word still takes
+precedence over the fallback. Without a fallback, use the existing resolver. -/
+def expandFallback (l : LanguageDef) (rows : NamedRows)
+    (fallback : Option (List FallbackItem)) : NamedRows :=
+  match fallback with
+  | none => rows
+  | some items =>
+    rows ++ l.terms.filterMap fun g =>
+      if (rows.lookup g.label).isNone then some (g.label, fallbackWord l g items) else none
+
+theorem expandFallback_lookup_written (l : LanguageDef) (rows : NamedRows)
+    (fallback : Option (List FallbackItem)) {head : String} {word : Word}
+    (written : rows.lookup head = some word) :
+    (expandFallback l rows fallback).lookup head = some word := by
+  cases fallback <;> simp [expandFallback, List.lookup_append, written]
+
+theorem expandFallback_lookup_missing (l : LanguageDef) (rows : NamedRows)
+    (items : List FallbackItem) (head : String) (missing : rows.lookup head = none) :
+    (expandFallback l rows (some items)).lookup head =
+      (l.terms.find? fun g => head == g.label).map (fun g => fallbackWord l g items) := by
+  let emit := fun g : GrammarRule =>
+    if (rows.lookup g.label).isNone then some (g.label, fallbackWord l g items) else none
+  have checked (terms : List GrammarRule) :
+      (terms.filterMap emit).lookup head =
+        (terms.find? fun g => head == g.label).map (fun g => fallbackWord l g items) := by
+    induction terms with
+    | nil => rfl
+    | cons g rest ih =>
+      by_cases named : head = g.label
+      · subst head
+        simp [emit,missing]
+      · have different : (head == g.label) = false := by simp [named]
+        cases h : rows.lookup g.label with
+        | none => simpa [emit,h,different,List.lookup_cons] using ih
+        | some _ => simpa [emit,h,different] using ih
+  simpa [expandFallback,List.lookup_append,missing,emit] using checked l.terms
 
 def defaultWord (l : LanguageDef) (d : Declaration) (g : GrammarRule) : Word :=
   let marks := d.values.bind (fun rows => (rows.lookup g.label))
@@ -87,7 +168,7 @@ theorem sequence_iff (who head : String) (word : Word) (fs : List String) :
     | root => rfl
     | field _ ih => simp [sequence,ih]
 
-private def known (l : LanguageDef) (head : String) := (l.terms.filter (fun g => g.label == head)).length = 1
+def known (l : LanguageDef) (head : String) := (l.terms.filter (fun g => g.label == head)).length = 1
 instance (l : LanguageDef) (head : String) : Decidable (known l head) := by unfold known; infer_instance
 
 /-- A constructor-headed rule can apply only at that head. Other patterns
@@ -95,17 +176,17 @@ need a more precise disjointness check before a root attempt can be erased. -/
 def candidateAt (head : String) (r : RewriteRule) : Bool :=
   match r.left with | .apply c _ => c == head | _ => true
 
-private def dataHead (d : Declaration) (c : String) := d.values.any fun vs => (vs.lookup c).isSome
+def dataHead (d : Declaration) (c : String) := d.values.any fun vs => (vs.lookup c).isSome
 
-private def returnOnly (d : Declaration) (r : String × Word) := dataHead d r.1 && !r.2.contains .root
+def returnOnly (d : Declaration) (r : String × Word) := dataHead d r.1 && !r.2.contains .root
 
-private def checkedWord (d : Declaration) (r : String × Word) : Word :=
+def checkedWord (d : Declaration) (r : String × Word) : Word :=
   if returnOnly d r then r.2 ++ [.root] else r.2
 
-private def rootConflict (l : LanguageDef) (d : Declaration) (r : String × Word) : Option RewriteRule :=
+def rootConflict (l : LanguageDef) (d : Declaration) (r : String × Word) : Option RewriteRule :=
   if dataHead d r.1 && r.2.contains .root then l.rewrites.find? (candidateAt r.1) else none
 
-private def projectRow (l : LanguageDef) (d : Declaration) (r : String × Word) : Except String (String × List String) := do
+def projectRow (l : LanguageDef) (d : Declaration) (r : String × Word) : Except String (String × List String) := do
   let fs ← sequence (l.name ++ "." ++ d.key) r.1 (checkedWord d r)
   if let some rule := rootConflict l d r then
     throw s!"{l.name}.{d.key}: root at value {r.1} may fire {rule.name}; requires the local-word machine"

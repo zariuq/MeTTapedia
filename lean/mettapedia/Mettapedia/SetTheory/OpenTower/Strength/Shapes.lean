@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
+module
+
+public import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
 
 /-!
 # The order among the shapes of the top
@@ -46,6 +48,8 @@ has no stage among them and no membership-preserving map into them
 (`AdmittedTheories.no_quineAtom_among_members`,
 `AdmittedTheories.hypersets_no_memHom_into_members`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

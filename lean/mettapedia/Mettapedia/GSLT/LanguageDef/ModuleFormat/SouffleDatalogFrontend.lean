@@ -1,15 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCorePrinter
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSelectedReader
-import Mettapedia.Languages.Datalog.IRCodec
-import Mettapedia.Languages.Datalog.NumericSpelling
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCorePrinter
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSelectedReader
+public import Mettapedia.Languages.Datalog.IRCodec
+public import Mettapedia.Languages.Datalog.NumericSpelling
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-! The shared packed reader's semantic constructor packet is interpreted
 once into independent Datalog IR. Source constructors remain in the frontend.
 Full source readback is checked before semantic projection. The basic numeric
 profile admits decimal, binary and hexadecimal integers and rejects floating
 values explicitly. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

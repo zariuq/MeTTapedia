@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ContextualModalProfile
-import Mettapedia.OSLF.Framework.GroundedRewriteOccurrence
+module
+
+public import Mettapedia.OSLF.Framework.ContextualModalProfile
+public import Mettapedia.OSLF.Framework.GroundedRewriteOccurrence
 
 /-!
 # Atomic inputs to profiled native-type generation
@@ -13,6 +15,9 @@ drifting away from the typing that determines its finite slot type.
 Ordered generation demands are lists of these atoms.  Carrier-foundation and
 hypercube-vertex views are derived projections; they are not parallel stores.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,36 +1,38 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Basic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ThirdOrderQuantifierSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FoundationBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Soundness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteSoundness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteCanary
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyMeasureCore
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SugenoIntegral
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsInf
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSoundnessInf
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierCanaryInf
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierRegressionInf
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierCanary
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierSpecialization
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierCanary
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifiers
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifierCanary
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifierRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsFin
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierAlgorithmTheorems
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyITVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierCanary
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierWorkedExamples
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismCanary
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Basic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ThirdOrderQuantifierSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FoundationBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Soundness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteSoundness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteCanary
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyMeasureCore
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SugenoIntegral
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsInf
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSoundnessInf
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierCanaryInf
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierRegressionInf
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierCanary
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierSpecialization
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierCanary
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.GradedQuantifierRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifiers
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifierCanary
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifierRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsFin
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierAlgorithmTheorems
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyITVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierCanary
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierWorkedExamples
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismCanary
 
 /-!
 # PLN First-Order Quantifiers

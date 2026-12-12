@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # The category of dependent traces
@@ -12,6 +14,8 @@ second run along an isomorphism of the first run's end with the second run's sta
 `Arrow.comp_rel_right`), and traces form a category (`traceCategory`): concatenation is associative
 and the empty runs are identities up to similarity (`Similar.append_assoc`, `Similar.append_nil`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

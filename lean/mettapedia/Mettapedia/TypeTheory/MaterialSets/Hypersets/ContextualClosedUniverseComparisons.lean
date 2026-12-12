@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWBaseChange
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWBaseChange
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Decoder comparisons for substituted closed codes
@@ -173,7 +186,7 @@ theorem freshW_family :
     (PowerClassPresheafBaseChange.indexedBody_reindex change raw.1.family rawBody.1.family)
 
 
-private def functorObjectEquiv {D : Type u} [Category.{u} D] {first second : D ⥤ Type u}
+def functorObjectEquiv {D : Type u} [Category.{u} D] {first second : D ⥤ Type u}
     (same : first = second) (point : D) : first.obj point ≃ second.obj point :=
   Mettapedia.TypeTheory.DependentFamilySectionDescent.equalityEquiv (congrArg (fun family => family.obj point) same)
 
@@ -449,7 +462,7 @@ theorem w_values_separate_contexts {firstPoint secondPoint : context.base.Elemen
   intro rawBody first second same
   let positions := PowerClassPresheafProducts.indexedBody raw.1.family rawBody.1.family
   let arrowLabels := ContextualGeneratedUniverse.MaterialFamily.elementArrowCoding (context := context) arrows
-  let outputModels := fun argument : raw.1.family.Elements => rawBody.1.model ⟨argument.1.1, ⟨argument.1.2, argument.2⟩⟩
+  let outputModels := fun argument : raw.1.family.Elements => rawBody.1.model { obj := argument.1.1, val := ⟨argument.1.2, argument.2⟩ }
   rcases first with ⟨first, _firstNatural⟩
   rcases second with ⟨second, _secondNatural⟩
   cases first with
@@ -470,7 +483,9 @@ theorem w_values_separate_contexts {firstPoint secondPoint : context.base.Elemen
       · exact different (context.labels.injective
           (HSet.kpair_inj.mp (HSet.kpair_inj.mp (HSet.kpair_inj.mp sameShape).1).2).1)
       · exact (ContextualWLabels.shapeTag_ne_positionTag raw.1.family positions context.labels arrowLabels
-          raw.1.model outputModels firstPoint ((raw.1.model firstPoint).value label) ⟨secondPoint, other⟩ branch
+          raw.1.model outputModels firstPoint ((raw.1.model firstPoint).value label) { obj := secondPoint, val := other } branch
             (HSet.kpair_inj.mp sameBranch).1).elim
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseComparisons
+
+end

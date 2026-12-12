@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # An executable reference for contextual rewriting
@@ -15,6 +17,9 @@ finite Transform run reflects to an authored path after the silent bound
 updates are erased. The observation is positive reachability. Scheduling
 only bound increases need never perform an available reduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

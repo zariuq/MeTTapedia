@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentReader
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentWorld
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeCurrentTypeReads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentReader
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeCurrentTypeReads
 
 /-! # Current annotation-policy principal theorem audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

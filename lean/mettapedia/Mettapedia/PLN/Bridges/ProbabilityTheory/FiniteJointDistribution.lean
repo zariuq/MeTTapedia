@@ -1,1 +1,3 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointInformation
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointInformation

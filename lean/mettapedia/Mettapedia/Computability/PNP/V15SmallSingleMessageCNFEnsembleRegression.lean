@@ -1,5 +1,9 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Computability.PNP.V15SmallSingleMessageCNFEnsemble
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Computability.PNP.V15SmallSingleMessageCNFEnsemble
+
+@[expose] public section
 
 /-!
 # PNP v15: small concrete single-message CNF ensemble regression
@@ -169,3 +173,5 @@ namespace Mettapedia.Computability.PNP
 #audit_standard_axioms [Mettapedia.Computability.PNP.V15SmallSingleMessageCNFEnsemble]
 
 end Mettapedia.Computability.PNP
+
+end

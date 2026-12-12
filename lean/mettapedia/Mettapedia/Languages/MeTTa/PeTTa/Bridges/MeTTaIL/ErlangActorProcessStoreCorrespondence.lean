@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorProcessStoreExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorProcessStoreExecution
 
 /-! Loaded process-store operations preserve and reflect source process
 selection. The reachable-world invariant discharges the index/pid boundary
 for every successful finite schedule prefix, without requiring termination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

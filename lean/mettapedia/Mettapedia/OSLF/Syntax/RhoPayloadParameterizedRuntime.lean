@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadAdmittedReflection
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadAdmittedReflection
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # The admitted authored runtime in the payload rho theory
@@ -10,6 +12,9 @@ equations are preserved and reflected, and every target step from a translated
 state lifts to an admitted authored firing. Coverage concerns the image of the
 translation, without asserting that every payload term is admitted source code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

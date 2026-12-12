@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
-import Mettapedia.Languages.MeTTa.HE.IndexedSpaceRemoval
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
+public import Mettapedia.Languages.MeTTa.HE.IndexedSpaceRemoval
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+-- Kernel cbv reduction needs List.findSomeM? body from Init.Data.List.Control.
+import all Init.Data.List.Control
 
 /-!
 # A reached equation edit and two ordered dependencies
@@ -10,6 +14,8 @@ The live operation reads the maintained local index. Two dependency
 spaces follow in the declared order and have separate freshening.
 The new local equation returns the held operand, not its erased syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 3000
@@ -28,25 +34,36 @@ open HELiveRawBodies
 open HELiveRawReturns (Session Site)
 open HERawTypedPreparation (CastReads)
 
-private def key := "arg"
-private def equation (body : Value) : Value :=
+protected def key := "arg"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (key)
+protected def equation (body : Value) : Value :=
   .expression .active [.symbol "=",.expression .active [.symbol "echo",.var key],body]
-private def old := equation (.symbol "old")
-private def updated := equation (.var key)
-private def depFirst := equation (.symbol "first")
-private def depSecond := equation (.symbol "second")
-private def keys := HELiveRawEquationFixtures.keys
-private abbrev World := Option IndexedSpaceEdits.Snapshot
-private def original : World := IndexedSpaceEdits.replay keys [.add old] .empty
-private def revised : World := original.bind fun snapshot =>
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (equation)
+protected def old := equation (.symbol "old")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (old)
+protected def updated := equation (.var key)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (updated)
+protected def depFirst := equation (.symbol "first")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (depFirst)
+protected def depSecond := equation (.symbol "second")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (depSecond)
+protected def keys := HELiveRawEquationFixtures.keys
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (keys)
+protected abbrev World := Option IndexedSpaceEdits.Snapshot
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (World)
+protected def original : World := IndexedSpaceEdits.replay keys [.add old] .empty
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (original)
+protected def revised : World := original.bind fun snapshot =>
   (snapshot.replaceWritten keys old updated).map Prod.fst
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (revised)
 
-private def visible (snapshot : IndexedSpaceEdits.Snapshot) : Space := .ofList
+protected def visible (snapshot : IndexedSpaceEdits.Snapshot) : Space := .ofList
   ((IndexedQueryTrie.unpack snapshot.trie).flatMap fun (value,afterAtom) => match afterAtom.1 with
     | .leaf labels => labels.map (fun _ => value.erase)
     | .fork _ => [])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (visible)
 
-private def env : Environment Unit World where
+protected def env : Environment Unit World where
   view state _ := state.elim Space.empty visible
   services := { contextPayload := fun _ => .int 0, nativeCall := fun _ _ _ _ _ _ _ _ => False }
   dispatch := { executable := fun _ => False, outcome := fun _ _ _ => False }
@@ -55,25 +72,40 @@ private def env : Environment Unit World where
     OrderedSpaceReads.moduleReader (OrderedSpaceReads.editedReader keys snapshot RawBindingNarrowing.supportOrder)
       [HELiveRawEquationFixtures.authored [depFirst.erase], HELiveRawEquationFixtures.authored [depSecond.erase]] profile depth target
   classes := fun _ _ => RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (env)
 
-private def start (world : World) : Session World Nat :=
+protected def start (world : World) : Session World Nat :=
   { ambient := world, names := ⟨[],0⟩, parentScope := fun _ => some [] }
-private def held : Value := .expression .held [.symbol "payload"]
-private def input : Value := .expression .active [.symbol "echo",held]
-private def call : Call := ⟨input,Atom.atomType,[],[],[]⟩
-private def signature : Spec.Eval.SelectedTypePolicy :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (start)
+protected def held : Value := .expression .held [.symbol "payload"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (held)
+protected def input : Value := .expression .active [.symbol "echo",held]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (input)
+protected def call : Call := ⟨input,Atom.atomType,[],[],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (call)
+protected def signature : Spec.Eval.SelectedTypePolicy :=
   ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "top",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
-private def entered (world : World) := enterTypedEvalc env site () (start world) [] call
-private def target := HERawSpaceQuery.queryTarget call (entered revised).state.names
-private def throughSpace (before : TypeReadSupply.Supply) : TypeReadSupply.Supply :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (signature)
+protected def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "top",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (site)
+protected def entered (world : World) := enterTypedEvalc env site () (start world) [] call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (entered)
+protected def target := HERawSpaceQuery.queryTarget call (entered revised).state.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (target)
+protected def throughSpace (before : TypeReadSupply.Supply) : TypeReadSupply.Supply :=
   (IndexedSpaceQuery.allocate (IndexedSpaceQuery.beginQuery before target.term) key).supply
-private def reached := throughSpace (throughSpace (throughSpace target.supply))
-private def hit (position : Nat) (result : Value) : HERawSpaceQuery.Hit :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (throughSpace)
+protected def reached := throughSpace (throughSpace (throughSpace target.supply))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (reached)
+protected def hit (position : Nat) (result : Value) : HERawSpaceQuery.Hit :=
   ⟨position,result,[RawBindingReconciliation.newlyAssigned target.output result]⟩
-private def lead := hit 1 held
-private def imports := [hit 0 (.symbol "first"),hit 0 (.symbol "second")]
-private def bounds := 12
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (hit)
+protected def lead := hit 1 held
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (lead)
+protected def imports := [hit 0 (.symbol "first"),hit 0 (.symbol "second")]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (imports)
+protected def bounds := 12
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (bounds)
 
 theorem the_reached_local_edit_precedes_the_dependencies :
     env.readEquation (entered revised).state () bounds call = some (.bodies Atom.atomType lead imports,reached) ∧
@@ -86,9 +118,10 @@ theorem the_stale_space_offers_a_different_first_body :
         | .bodies _ first rest => (first :: rest).map (Value.erase ∘ HERawSpaceQuery.Hit.result)) =
       some [.symbol "old",.symbol "first",.symbol "second"] := by cbv
 
-private def casts : CastReads World := ⟨Spec.Type.Presentation.TypeSubst,HEImportedPullControls.source,⟨8,10⟩,
+protected def casts : CastReads World := ⟨Spec.Type.Presentation.TypeSubst,HEImportedPullControls.source,⟨8,10⟩,
   fun world => (⟨⟨⟨env.view world (),[]⟩,fun _ => Space.empty⟩,0⟩ : HEImportedSymbolTypes.Snapshot).read,none⟩
-private def demand := ReturnDemand.ofCall call Atom.atomType
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawOrderedEquationControls (casts)
+def demand := ReturnDemand.ofCall call Atom.atomType
 
 theorem the_live_query_offers_raw_bodies_in_module_order :
     Instruction env .ready (fun _ => casts) bounds (.invoke site call) (start revised)

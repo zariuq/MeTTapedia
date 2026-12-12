@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
 
 /-!
 # Finite equation instances over a shared alphabet
@@ -8,6 +10,9 @@ is available to every occurrence, so this preserves source choices that share a 
 equations as well as choices that separate them. The caller's scope alone is forbidden to the
 instances; an additional name fixed by the observer may still be a legal instance name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

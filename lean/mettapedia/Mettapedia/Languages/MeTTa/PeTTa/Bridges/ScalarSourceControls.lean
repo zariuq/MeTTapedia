@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBody
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarDependencies
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBody
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarDependencies
 
 /-! Executed source controls for result sorts, callability, shared captures,
 program dependencies and the existing evaluator's complete observation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.EpochReclamation
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochReclamation
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Finite sweep accounting for epoch reclamation
@@ -10,6 +12,8 @@ live holders let a sweep remove all such units and bound the remaining charges. 
 charge is the entire allocated unit, including metadata, not the size of the roots pointing
 into it. A new allocation window and private storage are separate charges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

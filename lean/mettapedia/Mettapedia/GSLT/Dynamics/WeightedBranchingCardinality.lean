@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
 
 /-!
 # Completed cardinality consumers of weighted retained execution
@@ -14,6 +16,9 @@ reordering, or turn a user annotation into an optimization certificate. Whole
 worlds, effects, faults and rights must inhabit the source's retained state and
 answer types, with their actual operational correspondence proved separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

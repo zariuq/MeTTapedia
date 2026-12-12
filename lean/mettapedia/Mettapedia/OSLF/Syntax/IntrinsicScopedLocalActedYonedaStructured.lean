@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramConstructorOperator
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramConstructorMetavariable
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorFoldRead
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramConstructorOperator
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramConstructorMetavariable
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorFoldRead
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEvents
 
 /-!
 # The structured Yoneda interpretation of an authored operational classifier
@@ -14,6 +16,9 @@ supply a model through the existing classifying equivalence. Its classifying
 functor agrees naturally with Yoneda and reads each retained firing through
 the original free fold, at every generalized valuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

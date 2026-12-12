@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
 
 /-!
 # Independent checking of collection receipts
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
 Checking follows only the supplied allocation and nested occurrence histories.
 It does not rerun allocation search or drain the producer's task agenda.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

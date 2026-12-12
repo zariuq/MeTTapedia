@@ -1,5 +1,9 @@
-import Foundation.Logic.Semantics
-import Mettapedia.Logic.HOL.Syntax.Closed
+module
+
+public import Foundation.Logic.Semantics
+public import Mettapedia.Logic.HOL.Syntax.Closed
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

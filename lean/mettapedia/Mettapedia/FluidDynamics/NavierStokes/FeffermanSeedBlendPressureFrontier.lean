@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanScaledPressureSeededFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanScaledPressureSeededFrontier
 
 /-!
 # Seed-Blend Pressure-Seeded Frontier
@@ -13,6 +15,8 @@ Pressure remains identically zero.  This keeps the target-side certificates
 explicit while moving the compatibility mouth closer to a manuscript-shaped
 descendant route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentEventual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveDriver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentEventual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveDriver
 
 /-!
 # The pattern rule is eventually constant, and settles wherever it fires
@@ -16,6 +18,8 @@ on which a progressing round stays in the class. What remains to settle a store-
 that the pattern rule fires on it, which is a statement about recognition, and that the class is
 closed under the answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

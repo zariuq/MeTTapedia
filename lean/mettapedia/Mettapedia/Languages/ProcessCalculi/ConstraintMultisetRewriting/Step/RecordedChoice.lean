@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementCoverage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventAccountObserver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementCoverage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventAccountObserver
 
 /-!
 # Recorded choice: the branch a committing firing takes, in the firing's type
@@ -37,6 +39,8 @@ is its branch `allFalse`, committed without recording the choice (`chooseFalse_i
 branch is a committing step and does not cover, while all the recorded branches together do
 (`one_branch_versus_family`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

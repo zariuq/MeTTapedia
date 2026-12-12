@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # A rollback target keeps the operator's stop, whichever path carries it
 
@@ -27,6 +30,8 @@ These are protocol-level statements about an abstract generation, not a
 refinement proof of the runtime.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Agents.RollbackLifecycleAuthority
@@ -35,7 +40,8 @@ namespace Mettapedia.Protocols.Agents.RollbackLifecycleAuthority
 structure Path where
   start : Bool
   stop : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.RollbackLifecycleAuthority.Path
 
 /-- The path carries both lifecycle commands. -/
 def Path.carries (p : Path) : Bool := p.start && p.stop
@@ -50,7 +56,8 @@ structure Generation where
   responder : Path
   /-- The loop's turn and wait candidates ask the lifecycle. -/
   gated : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.RollbackLifecycleAuthority.Generation
 
 /-- The operator can stop cognition: some path takes /stop to the lifecycle,
 and cognition waits on it. -/

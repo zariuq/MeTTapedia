@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedPayloadContextInterpretation
-import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremiseControls
-import Mettapedia.GSLT.LanguageDef.NestedFieldGuardEliminationControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedPayloadContextInterpretation
+public import Mettapedia.GSLT.LanguageDef.AdmittedSourceCasePremiseControls
+public import Mettapedia.GSLT.LanguageDef.NestedFieldGuardEliminationControls
+
+@[expose] public section
 
 /-!
 # Original Cons and mixed registered payload-context controls
@@ -141,3 +145,5 @@ end Mixed
 #print axioms Mixed.false_shape_refused
 
 end Mettapedia.GSLT.LanguageDef.PayloadContextInterpretationControls
+
+end

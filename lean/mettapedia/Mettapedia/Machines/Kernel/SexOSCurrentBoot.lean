@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.BootAuthority
+module
+
+public import Mettapedia.Machines.Kernel.BootAuthority
 
 /-!
 # Current SexOS logical BOOT declarations
@@ -12,6 +14,8 @@ their predecessor's key. Typed source declarations have separate slot/role const
 they are not treated as communication edges. Actual task attachment, native
 construction/PTE checks and hardware-source integrity are separate evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 200000

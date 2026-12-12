@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic
 
 /-!
 # Expert-choice routing invariants
@@ -13,6 +15,8 @@ This module proves fixed distinct load, conservation of total assignments, and
 an explicit token-starvation boundary.  It is independent of the learned score
 or top-k implementation that produces the assignment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

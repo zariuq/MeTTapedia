@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.RuntimeExec
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeExec
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+
+@[expose] public section
 
 /-!
 # HE Core Fragment
@@ -44,12 +48,12 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILBindings := Mettapedia.OSLF.MeTTaIL.Match.Bindings
-private abbrev ILRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-private abbrev ILPremise := Mettapedia.OSLF.MeTTaIL.Syntax.Premise
-private abbrev ILRelEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
-private abbrev applyPremisesWithEnv := Mettapedia.OSLF.MeTTaIL.Engine.applyPremisesWithEnv
+local notation "ILPattern" => Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+local notation "ILBindings" => Mettapedia.OSLF.MeTTaIL.Match.Bindings
+local notation "ILRewriteRule" => Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
+local notation "ILPremise" => Mettapedia.OSLF.MeTTaIL.Syntax.Premise
+local notation "ILRelEnv" => Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv
+local notation "applyPremisesWithEnv" => Mettapedia.OSLF.MeTTaIL.Engine.applyPremisesWithEnv
 
 /-- An HE rule belongs to the current core fragment exactly when:
 - its LHS is an `fvar`, matching the current theoremic MORK source bridge
@@ -492,7 +496,7 @@ theorem hePremiseCoreStep_to_computableFire
     (hcore : hePremiseCoreRule r)
     (hground : isGroundAtom (morkPatternToAtom q) = true)
     -- Workspace as a computable list
-    (workspace : CSpace) (hnodup : workspace.Nodup)
+    (workspace : Computable.CSpace) (hnodup : workspace.Nodup)
     (hp_in : morkPatternToAtom p ∈ workspace)
     -- Premise witness chain
     (witnesses : List Mettapedia.Languages.MeTTa.OSLFCore.Atom)

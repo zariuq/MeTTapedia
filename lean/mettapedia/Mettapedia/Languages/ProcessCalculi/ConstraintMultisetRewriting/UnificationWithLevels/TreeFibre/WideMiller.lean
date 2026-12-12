@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecision
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRank
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecision
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRank
 
 /-!
 # Miller sides with wider domains, and the direction of a permutation chosen by domain order
@@ -24,6 +26,9 @@ the smaller ones.
 The equation `λ x y. F x y ≐ λ x y. Z y x` with `F : U0 → U1 → U0` and `Z : U1 → U1 → U0` is what a glb join leaves of
 a Miller permutation; it is read by neither the Miller reader nor the family reader, and this round solves it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

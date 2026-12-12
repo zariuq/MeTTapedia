@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationLanguageDef
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.StructuralModal.Formula
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationLanguageDef
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.StructuralModal.Formula
 
 /-!
 # OSLF native types for the FOF normalization GSLT
@@ -11,6 +13,9 @@ positive example below is not a second normalizer: it derives a native type
 from the same contextual step whose exact semantic implementation is proved
 in `TptpFofNormalizationLanguageDef`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,8 +50,8 @@ theorem normalization_galois :
     GaloisConnection (langDiamond language) (langBox language) :=
   langGalois language
 
-private def relation (name : String) : Pattern := a name
-private def arguments : Pattern := a "tptp-fof-resolved:terms-nil"
+def relation (name : String) : Pattern := a name
+def arguments : Pattern := a "tptp-fof-resolved:terms-nil"
 
 def demoFormula : FormulaPattern :=
   .not (.implies (.predicate (relation "demo:p") arguments)

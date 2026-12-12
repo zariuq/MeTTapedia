@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMData
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMData
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMInterfaceSparseThreshold
 
 /-!
 # P vs NP route bridge: actual switched-local point-block sparse-threshold ERM
@@ -18,6 +20,8 @@ those data are supplied, the exact-visible compression target, finite predictor
 image bounds, clocked `Kpoly` payload, and weighted exact-recovery lower bound
 follow automatically for the actual switched-local family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

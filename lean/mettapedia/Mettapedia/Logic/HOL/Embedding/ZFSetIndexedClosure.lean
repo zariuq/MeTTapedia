@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
 
 /-!
 # Indexed closure inside actual set universes
@@ -9,6 +11,8 @@ segments provide a concrete coding of natural indices. Its code can be
 included in a universe seed independently of any later inductive datatype.
 No closure under arbitrary externally small families is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

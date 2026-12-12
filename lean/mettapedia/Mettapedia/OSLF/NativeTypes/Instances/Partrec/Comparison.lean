@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
-import Mettapedia.Languages.PartrecMachine.Adequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
+public import Mettapedia.Languages.PartrecMachine.Adequacy
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

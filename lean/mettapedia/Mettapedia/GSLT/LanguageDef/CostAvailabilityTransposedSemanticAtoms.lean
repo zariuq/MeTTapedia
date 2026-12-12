@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedRestoration
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
-import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostAvailabilityTransposedRestoration
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+public import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
 
 /-!
 # Semantic atoms across an availability transposition
@@ -12,6 +14,9 @@ views without comparing serialized boundary names.  Corresponding atoms may
 have different complete keys: only target support and normalized value are
 the restoration data transported here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

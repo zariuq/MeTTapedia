@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdFallback
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdVisibleWidth
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdFallback
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdActualLocal
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdVisibleWidth
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
 
 /-!
 # PNP `Kpoly` bit-fallback threshold anchors

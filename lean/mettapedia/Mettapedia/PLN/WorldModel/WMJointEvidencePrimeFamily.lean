@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WMJointEvidenceCapabilitySpace
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
+module
+
+public import Mettapedia.PLN.WorldModel.WMJointEvidenceCapabilitySpace
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
 
 /-!
 # ProbLog joint evidence in the staged observable receipt family
@@ -11,6 +13,9 @@ the zero-mass state prevents a global dependent receipt section and hence a
 total semantic GSLT-IL representation. This comparison does not claim an
 executable query provider or an authored source term for every semantic state.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

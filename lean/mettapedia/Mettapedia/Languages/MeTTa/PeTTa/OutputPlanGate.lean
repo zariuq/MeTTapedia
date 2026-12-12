@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlan
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlan
 
 /-!
 # Literal output unification before producing goals
@@ -8,6 +10,8 @@ with its bindings; refusal leaves the whole reached world unchanged and runs
 no part of the continuation. The finite entry charge belongs to this reference
 lowering, not to a mandatory sequence of native operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

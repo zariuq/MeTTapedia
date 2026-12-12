@@ -1,0 +1,5 @@
+(define sigmaPair (DepPair (fn ((n N)) B)) (pair (fn ((n N)) B) (s (s (s z))) true))
+(define witnessThree (Sub (fn ((n N)) (Eq N n (s (s (s z)))))) (sub (fn ((n N)) (Eq N n (s (s (s z))))) (s (s (s z))) (refl N (s (s (s z))))))
+(define v123 (V N (s (s (s z)))) (cons N (s (s z)) (s z) (cons N (s z) (s (s z)) (cons N z (s (s (s z))) (nil N)))))
+(define Vec.head (forall ((A Type) (n N)) (-> (V A (s n)) A))
+ (intro (A n v) (vecCases A (intro (j _) (headTy A j)) tt (intro (k a tail) a) (s n) v)))

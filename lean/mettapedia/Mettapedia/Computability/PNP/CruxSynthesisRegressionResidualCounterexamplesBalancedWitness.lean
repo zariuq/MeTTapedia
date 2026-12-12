@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesBalancing
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesWitnesses
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesAnySuccess
 
 /-!
 # Regression checks for PNP residual-side-information balanced prediction witnesses
@@ -10,6 +12,8 @@ This module keeps the historical `CruxSynthesisRegression` theorem namespace
 while isolating the balanced prediction witness that is still insufficient for
 success.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

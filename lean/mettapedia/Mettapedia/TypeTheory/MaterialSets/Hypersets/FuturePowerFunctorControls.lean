@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerPullback
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerPullback
 
 /-!
 # Images on an infinite growing argument family
@@ -9,6 +11,9 @@ retain both tags and satisfy the full-future image comparison. Infinitely
 many distinct future predicates are already present over the initial small
 argument carrier; present truth alone does not recover them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

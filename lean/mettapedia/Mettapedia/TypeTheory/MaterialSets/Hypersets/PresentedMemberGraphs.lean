@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
 
 /-!
 # Constructed graphs below a material bound
@@ -12,6 +14,8 @@ not a section of the quotient map on arbitrary bare hypersets.
 Graph constructors for separation, union and Kuratowski pairs preserve the
 same graph bound and make these local presentations composable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,14 +1,54 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIREmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontendSource
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
-import Mettapedia.Machines.SelectiveRowCapture
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PreparedCatalogueVerification
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogGrammarImage
-import Mettapedia.Data.HexBytes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIREmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
+public import Mettapedia.Machines.SelectiveRowCapture
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PreparedCatalogueVerification
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompilerProtocol
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogGrammarImage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogProgramRead
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIREmission
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIREmission
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxNativePlan
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
+public meta import Mettapedia.Machines.SelectiveRowCapture
+import all Mettapedia.Machines.SelectiveRowCapture
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.PreparedCatalogueVerification
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.PreparedCatalogueVerification
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompilerProtocol
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCompilerProtocol
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogGrammarImage
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogGrammarImage
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogProgramRead
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogProgramRead
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-! Pure preparation for an in-process source compiler provider. Source
 reading, captured input interpretation and emitted execution remain separate
@@ -30,6 +70,7 @@ open Mettapedia.Languages.MeTTa.PeTTa
 private abbrev HostAtom := Mettapedia.Languages.MeTTa.OSLFCore.Atom
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL
 open DatalogIR
+open SourceCompilerProtocol (answer physical verificationReply)
 
 /-- Force the actual scalar codec's lazy permanent bounds during foreign
 runtime initialization, before request allocations begin. The scalar seed
@@ -43,12 +84,7 @@ def forceIntegerBounds (seed : UInt64) : Bool :=
 @[export cetta_datalog_force_decimal_codec_v1]
 def forceDecimalCodec (word : UInt64) : String := toString word.toNat
 
-def readProgram (source packet : String) : Except String Program := do
-  let .ok [tree] := SpaceSemantics.readSource packet
-    | .error "expected one whole-input syntax packet"
-  SouffleDatalog.Frontend.read source tree
-
-def hostValue (type : AttributeType) : HostAtom → Option Mettapedia.Languages.Datalog.Value
+def hostValue (type : AttributeType) : Mettapedia.Languages.MeTTa.OSLFCore.Atom → Option Mettapedia.Languages.Datalog.Value
   | .grounded (.string text) => if type == .symbol then some (.symbol text) else none
   | .grounded (.int value) => match type with
     | .number => if Mettapedia.Languages.Datalog.Value.fits64 (.number value) then some (.number value) else none
@@ -70,7 +106,7 @@ def hostNamesValid (separator : String) (program : Program) : Bool :=
 
 /-- Namespace spelling is a host adapter parameter, not Datalog semantics.
 Each input occurrence is read independently, before set closure is selected. -/
-def captureRow (separator : String) (program : Program) (row : HostAtom) : Except String (List GroundFact) := do
+def captureRow (separator : String) (program : Program) (row : Mettapedia.Languages.MeTTa.OSLFCore.Atom) : Except String (List GroundFact) := do
     match row with
     | .expression (.symbol head :: values) =>
       match (inputRelations program).find? (fun name => String.intercalate separator name == head) with
@@ -87,23 +123,17 @@ def captureRow (separator : String) (program : Program) (row : HostAtom) : Excep
       else pure []
     | _ => pure []
 
-def capture (separator : String) (program : Program) (rows : List HostAtom) : Except String (List GroundFact) := do
+def capture (separator : String) (program : Program) (rows : List Mettapedia.Languages.MeTTa.OSLFCore.Atom) : Except String (List GroundFact) := do
   Mettapedia.Machines.SelectiveRowCapture.collect (captureRow separator program) rows
-
-def program? (wire : String) : Except String Program := do
-  let .ok [host] := SpaceSemantics.readSource wire | .error "expected one program payload"
-  let some term := CettaWireAtom.decode? host | .error "invalid program carrier"
-  let some pattern := InferenceCettaWire.decodePattern term | .error "invalid program pattern"
-  let some program := IRCodec.program? pattern | .error "invalid Datalog IR"
-  pure program
 
 def read (source packet separator : String) : Except String Json := do
   let program ← readProgram source packet
   unless hostNamesValid separator program do .error "host relation spelling collision"
+  let wire ← checkedProgramWire program
   let canonical ← SouffleDatalog.SourcePrinter.print? program
   let inputs := (inputRelations program).map (String.intercalate separator)
   pure (Json.mkObj [
-    ("program", .str (CettaWireData.render (InferenceCettaWire.encodePattern (IRCodec.program program)))),
+    ("program", .str wire),
     ("canonical", .str canonical), ("inputs", toJson inputs)])
 
 def prepare (wire facts separator entry : String) : Except String Json := do
@@ -121,30 +151,6 @@ private def binding? : CettaWire.Term → Option (String × Pattern)
     pure (name, ← InferenceCettaWire.decodePattern value)
   | _ => none
 
-private def physical (text : String) : Except String CettaWire.Term := do
-  let .ok [host] := SpaceSemantics.readSource text | .error "expected one data payload"
-  let some value := CettaWireAtom.decode? host | .error "invalid data carrier"
-  pure value
-
-private def evidenceBytes (text : String) : Except String (List UInt8) := do
-  let some bytes := Mettapedia.Data.HexBytes.decode? text
-    | .error "expected hexadecimal parser evidence bytes"
-  pure bytes
-
-structure SourceEvidence where
-  packets : List HostAtom
-  forest : List UInt8
-  identity : List UInt8
-  rounds : Nat
-
-def readSourceEvidence (packet forest identity allowance : String) : Except String SourceEvidence := do
-  let .ok [.expression (.symbol "SourceValuesV1" :: packets)] := SpaceSemantics.readSource packet
-    | .error "expected a whole-input syntax catalogue"
-  let forestBytes ← evidenceBytes forest
-  let identityBytes ← evidenceBytes identity
-  let some rounds := allowance.toNat? | .error "expected a natural verification allowance"
-  pure ⟨packets,forestBytes,identityBytes,rounds⟩
-
 def verificationSpec : Portable.SyntaxDescription :=
   DatalogGrammarImage.spec
 
@@ -153,25 +159,30 @@ parser evidence, program text or facts are retained in the grammar plan. -/
 private def verificationPlan := DatalogGrammarImage.image
 private def indexedGrammar := verificationPlan.map PreparedCatalogueVerification.Grammar.index
 
-def verificationReply : Option Bool → Except String Json
-  | none => .ok (Json.mkObj [("status",.str "pending")])
-  | some false => .error "source forest or selected catalogue failed independent verification"
-  | some true => .ok (Json.mkObj [("status",.str "verified")])
-
 /-- Both coverage and catalogue checking are independent of the recognizer.
-An unfinished check asks for another allowance; it never admits a packet. -/
+The certified worklist can supply positive evidence. The reference check
+decides refusal and remaining work when the worklist supplies none. -/
 def verifySource (source packet forest identity allowance : String) : Except String Json := do
-  let evidence ← readSourceEvidence packet forest identity allowance
-  verificationReply (PreparedCatalogueVerification.verify? verificationSpec indexedGrammar SouffleDatalog.SourcePolicy.filters
-    source evidence.forest evidence.identity evidence.packets evidence.rounds)
+  let evidence ← SourceCompilerProtocol.readSourceEvidence packet forest identity allowance
+  if 0 < evidence.rounds ∧ SourceCatalogueCertifiedVerification.verify? verificationSpec SouffleDatalog.SourcePolicy.filters
+      source evidence.forest evidence.identity evidence.packets evidence.rounds = some true then
+    verificationReply (some true)
+  else
+    verificationReply (PreparedCatalogueVerification.verify? verificationSpec indexedGrammar SouffleDatalog.SourcePolicy.filters
+      source evidence.forest evidence.identity evidence.packets evidence.rounds)
 
-theorem verifySource_uses_original_check (source packet forest identity allowance : String) :
+theorem verifySource_exact (source packet forest identity allowance : String) :
     verifySource source packet forest identity allowance = (do
-      let evidence ← readSourceEvidence packet forest identity allowance
-      verificationReply (SourceCatalogueVerification.verify? verificationSpec SouffleDatalog.SourcePolicy.filters
-        source evidence.forest evidence.identity evidence.packets evidence.rounds)) := by
+      let evidence ← SourceCompilerProtocol.readSourceEvidence packet forest identity allowance
+      if 0 < evidence.rounds ∧ SourceCatalogueCertifiedVerification.verify? verificationSpec SouffleDatalog.SourcePolicy.filters
+          source evidence.forest evidence.identity evidence.packets evidence.rounds = some true then
+        verificationReply (some true)
+      else
+        verificationReply (SourceCatalogueVerification.verify? verificationSpec SouffleDatalog.SourcePolicy.filters
+          source evidence.forest evidence.identity evidence.packets evidence.rounds)) := by
   simp only [verifySource, indexedGrammar, verificationPlan, verificationSpec, DatalogGrammarImage.image_exact,
     PreparedCatalogueVerification.exact_result]
+  rfl
 
 private def valueJson : Mettapedia.Languages.Datalog.Value → Json
   | .symbol text => Json.mkObj [("kind",.str "string"),("value",.str text)]
@@ -198,11 +209,6 @@ def observe (wire dictionary facts separator : String) : Except String Json := d
   pure (Json.mkObj [("facts",toJson (outputs.eraseDups.map fun fact =>
     Json.mkObj [("relation",.str (String.intercalate separator fact.relation)),
       ("values",toJson (fact.values.map valueJson))]))])
-
-def answer (result : Except String Json) : String :=
-  (match result with
-   | .ok value => Json.mkObj [("ok",.bool true),("value",value)]
-   | .error message => Json.mkObj [("ok",.bool false),("message",.str message)]).compress
 
 /-- The compiler's authored source/core binding, independent of resource
 locations and editor preferences. -/
@@ -292,15 +298,6 @@ def nativePrepare (wire facts separator entry : String) : String := answer (prep
 @[export cetta_datalog_observe_v1]
 def nativeObserve (wire dictionary facts separator : String) : String := answer (observe wire dictionary facts separator)
 
-theorem readProgram_source (source packet : String) (program : Program)
-    (accepted : readProgram source packet = .ok program) :
-    ∃ tree, SpaceSemantics.readSource packet = .ok [tree] ∧
-      SouffleDatalog.Frontend.read source tree = .ok program := by
-  unfold readProgram at accepted
-  split at accepted
-  next tree equation => exact ⟨tree, equation, accepted⟩
-  next => cases accepted
-
 example : hostValue .unsigned (.grounded (.int (-1))) = none := by decide +kernel
 example : hostValue .symbol (.symbol "unquoted") = none := rfl
 example : capture ":" ⟨[.declaration ⟨["Edge"],[⟨"x",.symbol⟩]⟩,.input ["Edge"]]⟩
@@ -309,3 +306,5 @@ example : capture ":" ⟨[.declaration ⟨["Edge"],[⟨"x",.symbol⟩]⟩,.input
 
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogRuntimeCompiler
+
+end

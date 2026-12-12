@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SubstitutionStability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SubstitutionStability
 
 /-!
 # Exact lifting of check-free instances, retaining original made labels
@@ -13,6 +15,8 @@ This does not construct a principal unifier, an anti-unifier or a promotion
 certificate. Guarded reflection requires its retained universal observations
 and is not inferred from one successful concrete instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

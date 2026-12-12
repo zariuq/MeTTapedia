@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
+module
+
+public import Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
 
 /-!
 # Replayable Boolean authority for parallel admission
@@ -14,6 +16,9 @@ finite or otherwise decidable admission policy.  Semidecidable policies may
 instead retain proof-relevant certificates through the same
 `AdmissionAuthority` interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

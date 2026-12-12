@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.LikelihoodRatio
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.LikelihoodRatio
 
 /-!
 # Phase 3a: Posterior Process (Definitions + Algebra)
@@ -9,6 +11,8 @@ rewrite connecting it to likelihood ratios.
 It is intentionally “lightweight”: it does **not** prove convergence yet. That is handled in
 `PosteriorConcentration.lean`, which imports martingale convergence results and avoids import cycles.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorProcess
 

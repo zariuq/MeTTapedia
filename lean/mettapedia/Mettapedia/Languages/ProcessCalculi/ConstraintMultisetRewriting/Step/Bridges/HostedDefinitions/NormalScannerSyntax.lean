@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Program
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbe
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Program
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalProbe
 
 /-!
 # Structural normal-form scanner syntax over the actual compiled keys
@@ -10,6 +12,9 @@ as data. The scanner returns a held marker. Its equation names use the first
 real routing site's three holes; its four binders use distinct real prefix
 sites of the compiled program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

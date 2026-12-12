@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeExtension
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectConfluence
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeExtension
+import all Init.Prelude
 
 /-!
 # The object package extended by case trees over the numbers
@@ -19,6 +22,9 @@ A leaf for `add` itself is a critical pair with the zero equation of
 addition. The leaf conditions hold and the separation condition does not, and
 the two contracts have no common reduct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,9 +105,9 @@ def pickDef : CaseTreeDefinition Tower.Head := ⟨pickN, 2, pickTree⟩
 
 def definitions : List (CaseTreeDefinition Tower.Head) := [maxDef, halfDef, pickDef]
 
-theorem maxBranches_suc : maxBranches.find sucN = some (1, maxSucTree) := rfl
+theorem maxBranches_suc : maxBranches.find sucN = some (1, maxSucTree) := by rfl
 
-theorem maxSucBranches_zero : maxSucBranches.find zeroN = some (0, maxSucZero) := rfl
+theorem maxSucBranches_zero : maxSucBranches.find zeroN = some (0, maxSucZero) := by rfl
 
 theorem max_constructors : maxTree.constructors = [zeroN, sucN, zeroN, sucN] := by
   simp only [maxTree, maxBranches, maxSucTree, maxSucBranches, maxSucZero, maxSucSuc,

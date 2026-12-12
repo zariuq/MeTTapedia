@@ -1,8 +1,12 @@
-import Mettapedia.Machines.CellHeapScheduledExecution
+module
+
+public import Mettapedia.Machines.CellHeapScheduledExecution
 
 /-! Cell allocation and undo history have different costs. A valid
 schedule which limits new undo entries between undo compactions has a
 separate history bound, including prefixes that contain a collection. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

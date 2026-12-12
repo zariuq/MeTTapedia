@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.SourceGSLTNormalTheorem
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTNormalTheorem
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

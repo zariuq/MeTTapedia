@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativePayloadProbes
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentFiring
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativePayloadProbes
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentFiring
 
 /-!
 # Payload-sensitive bisimulation of actual sorted IPO firings
@@ -10,6 +12,8 @@ fixed point. The context decoder proves the exact transition readout and
 rules out extra label presentations. Administrative receipts retain their
 actual origin and entire supplied tuple through this label conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

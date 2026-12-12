@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeCorrespondence
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeControls
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryArity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeCorrespondence
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeControls
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryArity
 
 /-! Ordered source controls: an actual solver witness, a private probe,
 and productive answers before a certified nonexhausted tail. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

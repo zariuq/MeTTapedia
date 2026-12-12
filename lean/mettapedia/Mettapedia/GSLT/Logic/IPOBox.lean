@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.LeastEnablerBox
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.GSLT.Logic.LeastEnablerBox
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # The backward box over idem-pushout labels
@@ -37,6 +39,8 @@ forward congruence theorem is about.  Backward adequacy concerns the reversed
 system's own bisimilarity; no agreement with the forward relation or congruence
 for the backward relation is proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

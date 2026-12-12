@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.StructuralCongruence
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.StructuralCongruence
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # MQ-Calculus: The COMM Reduction Rule
@@ -23,6 +25,8 @@ MQOut i | MQIn i { P, Q }  →  with |⟨0|ψᵢ⟩|²: P
 `MQOut i | MQIn i P Q` fires ALL matching pairs simultaneously, identical to
 MORK's parallel multi-subcall (unfold N sub-queries; fold all N results).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

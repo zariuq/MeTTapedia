@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorageControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorageControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAuthority
 
 /-!
 # Private schema variables and explicit shared references
@@ -13,6 +15,8 @@ does not communicate that name to the holder of another reference.
 The authority results concern reference identity and possession. They use
 no resolved-location admission rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

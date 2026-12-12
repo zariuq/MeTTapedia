@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-!
 # Object beta and eta as an admitted conversion theory
@@ -30,6 +32,8 @@ converted.
   term contains an object beta redex, and a term with none has no step
   (`betaNormal_of_hasBeta`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

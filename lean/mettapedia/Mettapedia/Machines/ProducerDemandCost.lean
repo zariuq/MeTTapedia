@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SourceProducerAdmission
+module
+
+public import Mettapedia.Machines.SourceProducerAdmission
 
 /-!
 # Bounded production: source admission, instruction cost, and residual state
@@ -21,6 +23,9 @@ The source bridge is the checked, scope-resolved equation fragment of
 `SourceProducerAdmission`. A parser-to-IR and native-runtime correspondence
 remain separate obligations. This is not a theorem for arbitrary PeTTa or HE.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

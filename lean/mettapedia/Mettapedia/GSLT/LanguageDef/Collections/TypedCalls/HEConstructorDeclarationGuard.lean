@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InertTypeDependencies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InertTypeDependencies
 
 /-!
 # What the constructor's declaration-only guard earns
@@ -19,6 +21,9 @@ typing only after its actual argument checker succeeds. The resulting type
 is normalization of the range under the reached substitution, not an assumed
 copy of the written range. Interpretation and argument delivery are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

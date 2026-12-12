@@ -1,5 +1,37 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSomeDescriptions
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSomeDescriptions
+
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSomeDescriptions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSomeDescriptions
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Proofs of decided native types from the laws of the sets
@@ -67,11 +99,11 @@ section Knowledge
 variable {Γ : Ctx Unit}
 
 /-- `∀ y. y is described by the term, forward and existentially → P y`. -/
-def knowsAt (predicate : Term Symbol Γ predTy) (term : Pattern) : Term Symbol Γ .prop :=
+@[expose] def knowsAt (predicate : Term Symbol Γ predTy) (term : Pattern) : Term Symbol Γ .prop :=
   .all (.imp (describesSome (membersOf term) (.var .vz)) (.app (weaken predicate) (.var .vz)))
 
 /-- `∀ y. y is described by the term, forward and existentially → ¬ P y`. -/
-def refusesAt (predicate : Term Symbol Γ predTy) (term : Pattern) : Term Symbol Γ .prop :=
+@[expose] def refusesAt (predicate : Term Symbol Γ predTy) (term : Pattern) : Term Symbol Γ .prop :=
   .all (.imp (describesSome (membersOf term) (.var .vz)) (negCore (.app (weaken predicate) (.var .vz))))
 
 theorem rename_describes {Γ' : Ctx Unit} (ρ : Rename Unit Γ Γ') (term : Pattern) (x : Term Symbol Γ setTy) :
@@ -128,14 +160,14 @@ def useRefuses {predicate : Term Symbol Γ predTy} {term : Pattern} {y : Term Sy
 
 /-- **Positive knowledge**: at every set of the region in the environment's set, a proof that the predicate term
 holds at what describes it. -/
-def PosKnowledge {n : ℕ} (Δ : List (Term Symbol Γ .prop)) (env : Fin n → Term Symbol Γ predTy)
+@[expose] def PosKnowledge {n : ℕ} (Δ : List (Term Symbol Γ .prop)) (env : Fin n → Term Symbol Γ predTy)
     (sets : Env ZFSet.{0} n) (region : Set ZFSet.{0}) : Type :=
   ∀ (index : Fin n) (term : Pattern), IsHF term → zfOf term ∈ region → zfOf term ∈ sets index →
     Proof Δ (knowsAt (env index) term)
 
 /-- **Negative knowledge**: at every set of the region outside the environment's set, a proof that the predicate
 term fails at what describes it. -/
-def NegKnowledge {n : ℕ} (Δ : List (Term Symbol Γ .prop)) (env : Fin n → Term Symbol Γ predTy)
+@[expose] def NegKnowledge {n : ℕ} (Δ : List (Term Symbol Γ .prop)) (env : Fin n → Term Symbol Γ predTy)
     (sets : Env ZFSet.{0} n) (region : Set ZFSet.{0}) : Type :=
   ∀ (index : Fin n) (term : Pattern), IsHF term → zfOf term ∈ region → zfOf term ∉ sets index →
     Proof Δ (refusesAt (env index) term)
@@ -2524,3 +2556,5 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
   | _, .everyOf _ _, modal, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ => absurd modal Bool.false_ne_true
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

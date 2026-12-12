@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InterleavingRoute
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
+module
+
+public import Mettapedia.GSLT.Core.InterleavingRoute
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
 
 /-!
 # Independent certificate searches: proofs versus scheduling paths
@@ -15,6 +17,9 @@ route in each pending-first component but does not determine the combined
 schedule. This is not a model of CeTTa's agenda, shared-state search, failure
 history, or a decision procedure for finding the supplied proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

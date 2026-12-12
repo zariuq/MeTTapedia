@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
 
 /-!
 # Persistent environment and scope controls
@@ -8,6 +10,8 @@ function and fetches the same definition again. Nested definitions keep their
 fresh reference distinct from the original one. The controls concern the
 independently specified source semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

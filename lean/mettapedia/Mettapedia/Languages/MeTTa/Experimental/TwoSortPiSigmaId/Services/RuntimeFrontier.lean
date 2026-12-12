@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
 
 /-!
 # Two-sort calculus and runtime boundary
@@ -17,6 +19,9 @@ This file is intentionally descriptive and theoremic. It does not try to force
 two-sort beta rules through the runtime boundary when the current bridge hypotheses
 are not satisfied.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.RuntimeFrontier
 
@@ -32,21 +37,21 @@ open Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
 open Mettapedia.PLN.WorldModel
 open Mettapedia.PLN.Evidence.EvidenceClass
 
-private def betaPiRule : RewriteRule :=
+def betaPiRule : RewriteRule :=
   { name := "BetaPi",
     typeContext := [("body", .base "Tm"), ("a", .base "Tm")],
     premises := [],
     left := .apply "App" [.apply "Lam" [.lambda none (.fvar "body")], .fvar "a"],
     right := .subst (.fvar "body") (.fvar "a") }
 
-private def betaSigmaFstRule : RewriteRule :=
+def betaSigmaFstRule : RewriteRule :=
   { name := "BetaSigmaFst",
     typeContext := [("a", .base "Tm"), ("b", .base "Tm")],
     premises := [],
     left := .apply "Fst" [.apply "Pair" [.fvar "a", .fvar "b"]],
     right := .fvar "a" }
 
-private def betaSigmaSndRule : RewriteRule :=
+def betaSigmaSndRule : RewriteRule :=
   { name := "BetaSigmaSnd",
     typeContext := [("a", .base "Tm"), ("b", .base "Tm")],
     premises := [],

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Matching
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Matching
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
 
 /-! # Synthesizing a rule's displayed sort from a matching source
 
@@ -7,6 +9,9 @@ Different schemata may give the same source different displayed types.
 Retain each successful reading. Emitted states carry the actual type
 alongside the term so that subsequent firings preserve that reading.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.InferredRootPrograms
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualComprehensionMorphism
-import Mettapedia.TypeTheory.ContextualModelTelescopes
+module
+
+public import Mettapedia.TypeTheory.ContextualComprehensionMorphism
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
 
 /-!
 # Telescope and supplied-value images of contextual morphisms
@@ -10,6 +12,9 @@ Checking already admitted dependent arguments commutes with that morphism.
 An unsuccessful source check need not remain unsuccessful under a morphism
 that identifies type presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

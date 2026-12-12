@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServiceWire
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServiceWire
 
 /-!
 # Executable intrinsic scoped rho source services
@@ -9,12 +11,15 @@ source-only protocol is distinct from the optional declared-calculus comparison.
 Successful execution binds the original request to its actual checked result.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CheckScopedNativeServices
 open Mettapedia.OSLF.Binding.WireCodec
 open ScopedNativeServiceWire
 
-private def checkFile (requestFile : System.FilePath) (replyFile : Option System.FilePath) : IO UInt32 := do
+def checkFile (requestFile : System.FilePath) (replyFile : Option System.FilePath) : IO UInt32 := do
   match Binary.Text.parse (← IO.FS.readFile requestFile) with
   | none => IO.eprintln "invalid request alphabet"; return 2
   | some request =>

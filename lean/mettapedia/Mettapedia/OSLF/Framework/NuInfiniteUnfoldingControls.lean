@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FundedNuAssayControls
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuAssayControls
 
 /-!
 # No uniform finite confirmation bound on an infinite state family
@@ -9,6 +11,9 @@ some finite chains which fail the original greatest-fixed-point hypothesis.
 The state carrier is infinite while each actual successor list has at most
 one occurrence. Finite branching does not supply a uniform finite stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

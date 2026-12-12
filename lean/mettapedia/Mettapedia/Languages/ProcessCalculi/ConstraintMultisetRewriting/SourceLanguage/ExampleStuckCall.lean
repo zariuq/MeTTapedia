@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NestedCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedComplete
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NestedCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedComplete
 
 /-!
 # A call that no equation answers: stuck in the nested-calls core, data in the language
@@ -16,6 +18,8 @@ The program `(= 1 2)` of the nested-calls core, and the queries `(call 5)` and `
   `(call 1)` still ends with the bag `{2}` (`strict_matched_example`): the failing equation removes no
   answer of a call that an equation answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

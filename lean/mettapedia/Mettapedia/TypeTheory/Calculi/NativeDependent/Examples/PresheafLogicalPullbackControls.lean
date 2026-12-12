@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalPullback
-import Mettapedia.TypeTheory.NativeLocalParameterControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalPullback
+public import Mettapedia.TypeTheory.NativeLocalParameterControls
 
 /-!
 # Origin and dependent witness controls for logical pullback
@@ -10,6 +12,9 @@ source receipt carrying `Fin (n + 1)`. It preserves the exact origin and
 witness in both directions. Erasing the origin identifies receipts that
 remain distinct in this logical construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

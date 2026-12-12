@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.RegisterCodeLowering
-import Mettapedia.Machines.TIsa.X86PreferredScalarLibrary
-import Mettapedia.Machines.TIsa.X86LogicalRecipes
+module
+
+public import Mettapedia.Machines.TIsa.RegisterCodeLowering
+public import Mettapedia.Machines.TIsa.X86PreferredScalarLibrary
+public import Mettapedia.Machines.TIsa.X86LogicalRecipes
 
 /-!
 # Mixed RegisterCode word blocks through certified native components
@@ -12,6 +14,9 @@ use the existing derived recipe; arithmetic uses the t-ISA template library.
 Calls, other operations, structured control and public ABI need their
 respective refinements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86RegisterCodeScalar

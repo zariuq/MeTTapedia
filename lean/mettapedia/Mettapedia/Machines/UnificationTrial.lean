@@ -1,4 +1,6 @@
-import Mettapedia.Machines.MarkedUndoLog
+module
+
+public import Mettapedia.Machines.MarkedUndoLog
 
 /-!
 # Rolling back a partial boolean-unification trial
@@ -9,6 +11,8 @@ than the enclosing search choice. Undo restores the complete incoming store.
 On success the refined store is retained. The writes are arbitrary; whether
 the native unifier chooses the correct writes is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

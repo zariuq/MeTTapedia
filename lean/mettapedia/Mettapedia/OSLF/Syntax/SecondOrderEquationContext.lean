@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationCongruence
-import Mathlib.CategoryTheory.Quotient
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationCongruence
+public import Mathlib.CategoryTheory.Quotient
 
 /-!
 # Equational quotients of second-order contexts
@@ -13,6 +15,8 @@ The stability condition is still to be discharged for each authored equation
 presentation; this construction does not assert that every arbitrary family
 of local equations is stable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

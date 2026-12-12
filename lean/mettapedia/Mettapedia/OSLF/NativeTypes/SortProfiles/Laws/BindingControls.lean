@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingCodec
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerOrigins
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.BindingCodec
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerOrigins
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

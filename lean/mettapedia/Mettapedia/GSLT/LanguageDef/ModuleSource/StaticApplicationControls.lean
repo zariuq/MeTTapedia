@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-! # Identity inclusions during theory application
 
@@ -7,6 +9,9 @@ An independently authored signature can be passed intact. A different
 argument sort, a required behavioral rule, and a collision introduced by
 the receiving body each produce a distinct observable boundary.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication.Controls
 
@@ -29,11 +34,11 @@ Module InterfaceExample {
   theory Reads(Independent())
 }
 
-private def apply (atTheory argument : String) (p : ApplicationPolicy) :=
+def apply (atTheory argument : String) (p : ApplicationPolicy) :=
   applyTheory [] InterfaceExample.module [atTheory] [.apply [argument] []] p
 
-private def included := (apply "Reads" "Independent" .staticInclusion).toOption.map Prod.snd
-private def original := (applyTheory [] InterfaceExample.module ["Independent"] []).toOption.map Prod.snd
+def included := (apply "Reads" "Independent" .staticInclusion).toOption.map Prod.snd
+def original := (applyTheory [] InterfaceExample.module ["Independent"] []).toOption.map Prod.snd
 
 theorem nominal_and_structural :
     ((apply "Reads" "Independent" .nominal) matches .error (.notInstance _ "base" "InterfaceExample.Required")) = true ∧

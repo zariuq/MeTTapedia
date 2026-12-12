@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.LetStructuralLaws
+module
+
+public import Mettapedia.Machines.Cursor.LetStructuralLaws
 
 /-!
 # A qualified effect-law characterization of constant singleton searches
@@ -14,6 +16,8 @@ such observations must be carried by the selected world/trace. Restricting
 setters or weakening observation can admit additional computations. This is
 not a syntactic closed/pure/singleton criterion or a universal language policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
-import Mettapedia.Logic.HOL.FunctionExtensionalityEtaExpansion
-import Mettapedia.Logic.HOL.CurriedExistentialElimination
+module
+
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+public import Mettapedia.Logic.HOL.FunctionExtensionalityEtaExpansion
+public import Mettapedia.Logic.HOL.CurriedExistentialElimination
 
 /-!
 # Parent observations under eta-licensed child-array equality
@@ -10,6 +12,9 @@ through the explicit eta-derived rule. Transport of an arbitrary parent
 predicate retains that same license. These particular proof programs are
 outside the existing eta/function-extensionality-free fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,10 @@
-import Mettapedia.Logic.DerivationGraph
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.Fintype.Perm
+module
+
+public import Mettapedia.Logic.DerivationGraph
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.Fintype.Perm
 
 /-!
 # Schedule independence of derivation-graph checking
@@ -34,6 +36,8 @@ and its resource account be independent of the checking schedule. It concerns
 linear extensions of one dependency graph; it does not identify graphs that
 differ in sharing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

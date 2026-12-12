@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActiveEdge
-import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
-import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActiveEdge
+public import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+public import Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorActiveEdge
+import all Mettapedia.Logic.HOL.ConstructorPositionSubstitution
+import all Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+import all Mettapedia.Logic.HOL.IndexedContainerIndexPrograms
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Binder transport for the original mixed-vector source interpretation
@@ -133,3 +166,5 @@ theorem rootPredicate_subst (payload : Term Const Γ (E ⇒ .prop))
   rw [numerals, allowed, result]
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorScopeTransport
+
+end

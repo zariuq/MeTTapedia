@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogReferenceReader
+
+@[expose] public section
 
 /-! The ordinary frontend's input-readback check entails an independent
 source-grammar derivation, including lexical classes and exact Unicode input.
@@ -35,3 +39,5 @@ theorem read_in_reference (environment : Engine.RelationEnv) (input : String) (t
   ReferenceReader.programs_complete _ _ (read_source environment input tree program accepted)
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.Frontend
+
+end

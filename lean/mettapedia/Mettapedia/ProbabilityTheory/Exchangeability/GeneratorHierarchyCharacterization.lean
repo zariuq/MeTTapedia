@@ -1,13 +1,18 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCrossRowFactorization
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovObservedInference
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCrossRowFactorization
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovObservedInference
 
 /-!
 # Generator Hierarchy Characterization
 
 Collapse and separation facts for finite-token generator laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -258,7 +263,7 @@ private def fairPMF2 : PMF (Fin 2) :=
 private def fairPM2 : ProbabilityMeasure (Fin 2) :=
   ⟨fairPMF2.toMeasure, by infer_instance⟩
 
-private def diracPM2 (a : Fin 2) : ProbabilityMeasure (Fin 2) :=
+def diracPM2 (a : Fin 2) : ProbabilityMeasure (Fin 2) :=
   ⟨Measure.dirac a, Measure.dirac.isProbabilityMeasure⟩
 
 @[simp] private theorem fairPM2_toMeasure_singleton (y : Fin 2) :

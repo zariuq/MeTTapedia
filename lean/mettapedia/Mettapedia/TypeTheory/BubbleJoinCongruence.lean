@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.BubbleJoin
-import Mettapedia.TypeTheory.HypercubeBubbles
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mathlib.Data.Set.Disjoint
+module
+
+public import Mettapedia.TypeTheory.BubbleJoin
+public import Mettapedia.TypeTheory.HypercubeBubbles
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mathlib.Data.Set.Disjoint
 
 /-!
 # Joins of bubbles in an abstract rewriting setting
@@ -45,6 +47,9 @@ Instances:
   the redexes of the two summands are headed by disjoint constructor images
   (`coproduct_bubbles_disjoint`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

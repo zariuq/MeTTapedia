@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
 
 /-!
 # A symbolic take on presence and exact count
@@ -9,6 +11,9 @@ an unknown that can equal it, but need not. A tell binds the rule's
 fresh unknown to the expected value: asking for presence succeeds,
 asking for exactly one occurrence does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,22 +25,24 @@ open RuleSyntax.OneFrame (ext)
 open RuleSyntax.Presentation.Schematic (SState SRule rowSig shift toTerm)
 open RuleSyntax.Machines (stateBound shift_fresh_of_bound)
 
-private abbrev FixtureTerm := RuleSyntax.Presentation.Schematic.Tm
+abbrev FixtureTerm := RuleSyntax.Presentation.Schematic.Tm
 
-private def value : FixtureTerm := toTerm (.sym 17)
-private def before : SState ℕ :=
+def value : FixtureTerm := toTerm (.sym 17)
+def before : SState ℕ :=
   ⟨PUnit.unit, [], {0, 1}, fun occurrence => if occurrence = 0 then value else .var 0⟩
 
-private def opened : FixtureTerm := .var (stateBound before)
+def opened : FixtureTerm := .var (stateBound before)
 
-private def command (guard : Check FixtureTerm) : SRule :=
+def command (guard : Check FixtureTerm) : SRule :=
   ⟨PUnit.unit, ⟨[], [], [(.var 0, value)], [guard], [.var 0]⟩, []⟩
 
-private def firing (guard : Check FixtureTerm) :
-    RuleSyntax.Firing ℕ (ext (FirstOrder.action rowSig)) {r | r ∈ [command guard]} before.frame :=
-  ⟨command guard, List.mem_cons_self, PUnit.unit, shift (stateBound before), ⟨[], [], [2]⟩, []⟩
+def firing (guard : Check FixtureTerm) :
+    RuleSyntax.Firing ℕ (ext (FirstOrder.action rowSig)) (RuleSyntax.Program.ofList [command guard])
+      before.frame :=
+  ⟨command guard, ⟨none, rfl⟩, PUnit.unit, shift (stateBound before), ⟨[], [], [2]⟩, []⟩
 
-private def selection (guard : Check FixtureTerm) : Selection (program := {r | r ∈ [command guard]}) before where
+def selection (guard : Check FixtureTerm) :
+    Selection (program := RuleSyntax.Program.ofList [command guard]) before where
   firing := firing guard
   shaped := ⟨shift_fresh_of_bound (firing guard) rfl, by simp [firing], by simp [firing], rfl, rfl, rfl, rfl⟩
   enabled := by
@@ -44,22 +51,22 @@ private def selection (guard : Check FixtureTerm) : Selection (program := {r | r
       ((⟨[], [], [2]⟩ : Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Selection ℕ).commit (T := Unit))
     decide +kernel
 
-private def anyRequest := selection (.predicate .any (.var 0))
-private def countRequest := selection (.count (.var 0) 1)
+def anyRequest := selection (.predicate .any (.var 0))
+def countRequest := selection (.count (.var 0) 1)
 
-private theorem solves_tell (guard : Check FixtureTerm) (assignment : Subst rowSig) :
+theorem solves_tell (guard : Check FixtureTerm) (assignment : Subst rowSig) :
     (act rowSig).Models (a := PUnit.unit) (b := PUnit.unit) assignment (problem (selection guard)) ↔
       assignment.applyTerm opened = value := by
   change (∀ e ∈ [(opened, value)], assignment.applyTerm e.1 = assignment.applyTerm e.2) ↔ _
   simp [value, toTerm, Subst.applyTerm]
 
-private def allValues : Subst rowSig := fun _ => value
+def allValues : Subst rowSig := fun _ => value
 
-private theorem known (guard : Check FixtureTerm) :
+theorem known (guard : Check FixtureTerm) :
     (act rowSig).Models (a := PUnit.unit) (b := PUnit.unit) allValues (problem (selection guard)) :=
   (solves_tell guard allValues).mpr rfl
 
-private theorem presence_admitted : Admitted anyRequest := by
+theorem presence_admitted : Admitted anyRequest := by
   refine ⟨anyRequest.shaped, anyRequest.enabled, ⟨PUnit.unit, allValues, known _⟩, ?_⟩
   intro frame assignment model
   cases frame

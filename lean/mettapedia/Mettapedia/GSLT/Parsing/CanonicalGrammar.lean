@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Canonical terms of a lowered grammar, with tokens and lists
@@ -32,6 +35,8 @@ that passes proves its invariant.  The checks are sound; they are not shown
 to accept every classification that has the invariant.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.CanonicalGrammar
@@ -44,7 +49,8 @@ inductive Sym where
   | rule (name : String)
   | token (name : String)
   | fixed (text : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.Sym
 
 /-- A rule or a token: a symbol with a value. -/
 def Sym.isValue : Sym → Bool
@@ -56,7 +62,8 @@ structure Production where
   label : String
   lhs : String
   rhs : List Sym
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.Production
 
 /-- A grammar: its productions and the lexemes of each token class. -/
 structure Grammar where
@@ -67,13 +74,14 @@ structure Grammar where
 inductive Tok where
   | lexeme (cls text : String)
   | fixed (text : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.Tok
 
 /-- A derivation tree: a node names its production, a leaf is a token. -/
 inductive Tree where
   | node (label : String) (kids : List Tree)
   | leaf (cls text : String)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.Tree
 
 mutual
 
@@ -113,7 +121,7 @@ inductive CanonicalTerm where
   | node (name : String) (children : List CanonicalTerm)
   | text (spelling : String)
   | seq (elements : List CanonicalTerm)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.CanonicalTerm
 
 /-- What a production denotes.  A list production carries the key that names
 its list and, when its body has no child, the text each occurrence lists,
@@ -123,14 +131,16 @@ inductive Kind where
   | literal (text : String)
   | constructor (name : String)
   | list (key : String) (text : Option (Bool × String))
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.Kind
 
 /-- How a child's value reaches its parent. -/
 inductive Action where
   | arg
   | splice
   | extend
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.Action
 
 /-- A classification of the productions: each production's kind and the
 action at each of its value positions. -/
@@ -226,7 +236,8 @@ inductive ListForm where
   | star (body : Sym)
   | plus (body : Sym)
   | separated (item : Sym) (sep : List String) (right : Bool)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.ListForm
 
 /-- The fixed terminals of a separator. -/
 def fixedSyms (sep : List String) : List Sym := sep.map Sym.fixed
@@ -1723,14 +1734,16 @@ inductive End where
   | production (p : Production)
   | token (cls : String)
   | list (r : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.End
 
 /-- What a value shows at its root. -/
 inductive Head where
   | text (s : String)
   | name (s : String)
   | seq
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CanonicalGrammar.Head
 
 /-- The head of the values an end makes. -/
 def End.head (C : Classification) (L : String → Option (ListForm × String)) : End → Head

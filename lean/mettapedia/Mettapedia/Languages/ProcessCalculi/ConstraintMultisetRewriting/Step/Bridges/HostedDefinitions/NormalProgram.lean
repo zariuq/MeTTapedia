@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicQuery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicQuery
 
 /-!
 # An explicit source program for general normal-form results
@@ -13,6 +15,9 @@ Only the successful scan returns the original datum as a held done reply.
 This module constructs the program. Scope, execution correspondence and
 termination are proved separately; syntax alone is no completion certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

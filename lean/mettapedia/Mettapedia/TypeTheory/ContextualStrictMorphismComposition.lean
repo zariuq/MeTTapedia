@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualTelescopeMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualTelescopeMorphism
 
 /-!
 # Composition of actual strict contextual morphisms
@@ -7,6 +9,9 @@ The selected terminal and comprehension laws compose through the actual
 family map. Type, term and substitution readouts retain both stages. The
 canonical equality transports are derived from those readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

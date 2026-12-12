@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
 
 /-!
 # OSLF Paper Section 12 Worked Examples
@@ -12,6 +14,9 @@ This file formalizes concrete theorem-level worked examples for the three
 - §12.2 race detection
 - §12.3 secrecy
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PaperSection12Examples
 

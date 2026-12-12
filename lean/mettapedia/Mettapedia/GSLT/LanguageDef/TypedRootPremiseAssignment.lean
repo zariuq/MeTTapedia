@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedScopedPremiseOccurrence
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedScopedPremiseOccurrence
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 
 /-!
 # Typed assignments after root premise outputs
@@ -11,6 +13,9 @@ the premise returns an open pattern. The invariant below records the declared
 dependency context and sort of every retained runtime value, including values
 captured before the root premise.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

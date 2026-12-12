@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationViews
-import Mettapedia.Algebra.RationalComplexAmplitude
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationViews
+public import Mettapedia.Algebra.RationalComplexAmplitude
 
 /-!
 # The coherence contract: discarding a record is not merging it
@@ -71,6 +73,8 @@ does not impose on amplitudes and which forbids merging distinct records; a meas
 the records in a complementary basis, with readouts conditioned on its outcome; normalization of
 the Born weights; and an environment that records nothing further after the merge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

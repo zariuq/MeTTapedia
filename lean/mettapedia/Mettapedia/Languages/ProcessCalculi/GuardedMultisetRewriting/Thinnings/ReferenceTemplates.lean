@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceInstantiation
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.TemplateInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ReferenceInstantiation
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.TemplateInstantiation
 
 /-!
 # Contextual templates use the common shared constructor traversal
@@ -9,6 +11,8 @@ substitution. The whole template is built by `instantiateByR`, then its
 enclosing scope is checked on the result reference. Output lists retain
 duplicate values as distinct list occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActiveFrontierSettling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActiveFrontierSettling
 
 /-!
 # Dynamic active-frontier traces
@@ -12,6 +14,9 @@ This module composes those per-sweep certificates.  It does not infer a
 uniform smoothness constant from sampled Hessians, and it does not identify
 energy monotonicity with task-loss descent.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

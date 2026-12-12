@@ -1,4 +1,44 @@
-import Mettapedia.GSLT.LanguageDef.RegexTextIngress
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexTextIngress
+
+public meta import Mettapedia.GSLT.LanguageDef.RegexTextIngress
+import all Mettapedia.GSLT.LanguageDef.RegexTextIngress
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Bracketed lexical regions for extended regex text
@@ -232,7 +272,7 @@ theorem Region.partition {input retained remaining : List Unit} (source : Region
 
 namespace Controls
 
-private def length (text : String) := regionLength text.toList.zipIdx
+def length (text : String) := regionLength text.toList.zipIdx
 
 theorem literal_open_bracket_keeps_its_historical_close : length "[]" = 2 := by decide +kernel
 theorem nested_empty_class_uses_the_later_close : length "[]]" = 3 := by decide +kernel
@@ -243,3 +283,5 @@ theorem unfinished_brackets_are_retained_for_the_grammar : length "[a tail" = 7 
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexClassLexing
+
+end

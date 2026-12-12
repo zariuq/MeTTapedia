@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-!
 # Declared equations, with and without premises, read alike by both relations
@@ -12,6 +14,9 @@ So on a language whose raw equations are aligned and whose declared equations ha
 captures (`EquationsReadAlike`), the authored instances are the canonical ones (`authoredEquation_iff_readAlike`), and
 the reference relation modulo equations is the canonical one (`stepModuloEquations_iff_readAlike`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

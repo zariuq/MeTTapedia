@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
 
 /-!
 # Finite-coin postprocessing: globally injective maps
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
 Lossless deterministic postprocessing preserves finite-coin fiber counts and
 balanced-fiber certificates exactly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

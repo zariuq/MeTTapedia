@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
 
 /-!
 # Two source-local runs may share a read occurrence
@@ -7,6 +9,9 @@ Both components read physical occurrence one. The shared implementation
 executes both events and retains one physical occurrence. The older disjoint
 space criterion excludes this example, so it is strictly stronger here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

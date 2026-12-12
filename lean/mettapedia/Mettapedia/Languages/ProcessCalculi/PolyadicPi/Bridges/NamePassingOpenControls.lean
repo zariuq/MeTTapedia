@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenReduction
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenCompilerComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenReduction
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOpenCompilerComparison
 
 /-!
 # Ordinary term holes and distinct call binders
@@ -10,6 +12,8 @@ The computed target messages retain those uses, including beneath the received
 reference binder. Swapping the argument and return names changes the actual
 received process.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

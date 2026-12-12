@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateComputation
-import Mettapedia.Logic.HOL.NaturalRecursionProofControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateComputation
+public import Mettapedia.Logic.HOL.NaturalRecursionProofControls
 
 /-!
 # Nonconstant controls for the original natural eliminator reading
@@ -10,6 +12,9 @@ zero equation and the translated successor equation. A forged zero conclusion
 is refuted by that same model. Original open source rows are read at the
 constructed operations and survive caller weakening.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

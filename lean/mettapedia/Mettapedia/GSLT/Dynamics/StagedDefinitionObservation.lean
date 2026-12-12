@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.RevisionBoundProgramView
+module
+
+public import Mettapedia.GSLT.Dynamics.RevisionBoundProgramView
 
 /-!
 # Staged callability with live definition observation
@@ -21,6 +23,8 @@ over-approximations: freezing the complete occurrence family hides live
 changes to an admitted definition, while consulting the unrestricted live
 family makes newly introduced heads executable too early.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Logic.Views
-import Mettapedia.Logic.Propositions
-import Mettapedia.Computability.ComputationalTrinity
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.Controls
+module
+
+public import Mettapedia.GSLT.Logic.Views
+public import Mettapedia.Logic.Propositions
+public import Mettapedia.Computability.ComputationalTrinity
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.Chaitin.Controls
 
 /-!
 # Plural views of one subject: instances
@@ -79,6 +81,9 @@ and the PeTTa run on deterministic tables (`lispRun_eq_pettaRun`).
   (`lispRun_forgets_choices`) and the PeTTa run forgets row order
   (`pettaRun_forgets_order`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

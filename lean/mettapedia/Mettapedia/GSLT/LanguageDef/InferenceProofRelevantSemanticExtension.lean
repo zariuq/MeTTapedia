@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
 
 /-!
 # Proof-relevant semantics of calculus-language extensions
@@ -15,6 +17,8 @@ of premise meanings.  A semantic extension separately interprets retained base
 rules and genuinely added rules.  The target definition then receives one
 compositional proof-relevant semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
 

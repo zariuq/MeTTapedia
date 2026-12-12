@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackLexicalReplay
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackLexicalReplay
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -7,13 +12,13 @@ namespace Mettapedia.GSLT.Parsing.ClassAwareParserPackLexicalReplay.Controls
 open ParserProfileSemantics PresentationExprSemantics
 open ClassAwareParserPackCorrespondence ClassAwareParserPackCertificate
 
-private def profile : ParserProfileLayer where
+def profile : ParserProfileLayer where
   name := "LexicalReplayControls"
   startSort := "Scalar"
   classes := [⟨"lambda", .points [955]⟩]
   states := [⟨"Scalar", "lambda", "leaf"⟩, ⟨"Scalar", "lambda", "leaf"⟩]
 
-private def plan : CompiledParserPackPlan := ⟨compileLexicalPack profile, []⟩
+def plan : CompiledParserPackPlan := ⟨compileLexicalPack profile, []⟩
 
 theorem consuming_matchers_and_eof :
     (replayTerminal? profile [955] .any 0 1).isSome = true ∧

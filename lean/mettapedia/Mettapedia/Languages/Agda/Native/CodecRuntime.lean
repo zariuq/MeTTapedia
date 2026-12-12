@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Native.SyntaxControls
-import Mettapedia.Languages.Agda.Native.ProofControls
+module
+
+public import Mettapedia.Languages.Agda.Native.SyntaxControls
+public import Mettapedia.Languages.Agda.Native.ProofControls
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

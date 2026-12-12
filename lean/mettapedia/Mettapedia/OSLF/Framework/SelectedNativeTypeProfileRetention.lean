@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.OSLF.Framework.ContextualModalProfileObservability
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.OSLF.Framework.ContextualModalProfileObservability
 
 /-!
 # Profile retention in selected native-type generation
@@ -15,6 +17,9 @@ the exact obligation for a later full generator: its output must retain the
 authored profile wire.  Any such generator necessarily fails to factor
 through the profile-free foundation projection.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.SelectedNativeTypeProfileRetention
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedStep
 
 /-! # Store normalization and strict refinement as prepared effects
 
@@ -7,6 +9,9 @@ These are knowledge-only effects: occurrences are unchanged. Deduplication
 really changes the store representation while preserving every solution;
 telling additional equations can strictly reduce the solution family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

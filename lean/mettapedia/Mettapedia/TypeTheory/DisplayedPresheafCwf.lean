@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
 
 /-!
 # A proof-relevant CwF of displayed presheaf families
@@ -12,6 +14,9 @@ is natural base change. This packages the existing constructions together
 with their context-comprehension laws. It does not add dependent products,
 identity elimination, universes, or authored Prime judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

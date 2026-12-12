@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.ScopedTemplates
+module
+
+public import Mettapedia.Algorithms.Compression.ScopedTemplates
 
 /-!
 # Factoring scoped occurrence forests
@@ -8,6 +10,8 @@ template. Matching and expansion are the existing shared algorithms. A later
 whole-artifact checker charges the signature, template, captures and residuals;
 this reconstruction law does not substitute a node-count cost model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

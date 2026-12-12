@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersApplications
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersApplications
 
 /-!
 # Millennium-to-BKM Target Transfers
 
 This module transfers explicit and structured Millennium theorem surfaces into BKM continuation targets and clauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

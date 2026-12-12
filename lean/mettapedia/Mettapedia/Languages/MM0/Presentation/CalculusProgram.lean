@@ -1,6 +1,30 @@
-import Mettapedia.Languages.MM0.Presentation.Calculus
-import Mettapedia.Languages.MM0.Presentation.ProofExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
+module
+
+public import Mettapedia.Languages.MM0.Presentation.Calculus
+public import Mettapedia.Languages.MM0.Presentation.ProofExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
+
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Legacy
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.List.Lex
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Languages.MM0.Presentation.Calculus
+import all Mettapedia.Languages.MM0.Presentation.ProofExecution
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
+
+public section
 
 /-!
 # The checker of the MM0 calculus as an equation program
@@ -42,29 +66,29 @@ open ComputationalTyping ComputationalDefinitions
 
 /-! ## Patterns as data -/
 
-def dataCode (datum : Term) : Term := .expr [.sym "Pattern:Data", datum]
-def itemsCode (items : List Term) : Term := .expr [.sym "Pattern:Items", .list items]
-def applyGeneric (head : String) (arguments : List Term) : Term :=
+@[expose] def dataCode (datum : Term) : Term := .expr [.sym "Pattern:Data", datum]
+@[expose] def itemsCode (items : List Term) : Term := .expr [.sym "Pattern:Items", .list items]
+@[expose] def applyGeneric (head : String) (arguments : List Term) : Term :=
   .expr [.sym "Pattern:Apply", .lit head, .list arguments]
 
 /-- The name of a nullary application, read from its data. -/
-def atomName? : List Term → Option String
+@[expose] def atomName? : List Term → Option String
   | [.expr [.sym "Pattern:Apply", .lit name, .list []]] => some name
   | [.expr [.sym "Pattern:Items", .list []]] => some "nil"
   | _ => none
 
-def itemsOf? : List Term → Option (List Term)
+@[expose] def itemsOf? : List Term → Option (List Term)
   | [.expr [.sym "Pattern:Items", .list items]] => some items
   | _ => none
 
-def consOf? : List Term → Option (Term × List Term)
+@[expose] def consOf? : List Term → Option (Term × List Term)
   | [.expr [.sym "Pattern:Data", item], .expr [.sym "Pattern:Items", .list items]] =>
       some (item, items)
   | _ => none
 
 /-- **The data of a constructor application**, from the data of its arguments:
 the pattern of an engine datum or of a list of data becomes that datum or list. -/
-def applyCode (head : String) (arguments : List Term) : Term :=
+@[expose] def applyCode (head : String) (arguments : List Term) : Term :=
   if head = "sym" then
     match atomName? arguments with
     | some name => dataCode (.sym name)
@@ -95,11 +119,11 @@ def applyCode (head : String) (arguments : List Term) : Term :=
     | _ => applyGeneric head arguments
   else applyGeneric head arguments
 
-def binderCode : Option String → Term
+@[expose] def binderCode : Option String → Term
   | none => .sym "None"
   | some name => .expr [.sym "Some", .lit name]
 
-def kindCode : CollType → Term
+@[expose] def kindCode : CollType → Term
   | .vec => .sym "Collection:Vec"
   | .hashBag => .sym "Collection:HashBag"
   | .hashSet => .sym "Collection:HashSet"
@@ -107,7 +131,7 @@ def kindCode : CollType → Term
 mutual
 
 /-- **A pattern as data.** -/
-def code : Pattern → Term
+@[expose] def code : Pattern → Term
   | .bvar index => .expr [.sym "Pattern:Bound", natural index]
   | .fvar name => .expr [.sym "Pattern:Free", .lit name]
   | .apply head arguments => applyCode head (codes arguments)
@@ -118,7 +142,7 @@ def code : Pattern → Term
   | .collection kind elements rest =>
       .expr [.sym "Pattern:Collection", kindCode kind, .list (codes elements), binderCode rest]
 
-def codes : List Pattern → List Term
+@[expose] def codes : List Pattern → List Term
   | [] => []
   | pattern :: patterns => code pattern :: codes patterns
 
@@ -310,7 +334,7 @@ theorem applyCode_nullary (name : String) :
   unfold applyCode
   by_cases hnil : name = "nil"
   · subst hnil; simp
-  · simp only [hnil, if_false]
+  · simp only [hnil, ite_false]
     split_ifs <;> rfl
 
 theorem atomName?_nullary (name : String) : atomName? [applyCode name []] = some name := by
@@ -375,7 +399,7 @@ theorem applyCode_generic {head : String} {arguments : List Term}
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at notData
   obtain ⟨hsym, hlit, hvar, hexpr⟩ := notData
   unfold applyCode
-  simp only [hsym, hlit, hvar, hexpr, if_false]
+  simp only [hsym, hlit, hvar, hexpr, ite_false]
   by_cases hlist : head = "list"
   · subst hlist
     have : itemsOf? arguments = none := by
@@ -426,7 +450,7 @@ theorem code_argumentValid {pattern : Pattern} (depth : Nat) :
 variable (T : Theory)
 
 /-- A computed leaf as data: the operation, its query and the claimed answer. -/
-def leafCode : (family T).Leaf → Term
+@[expose] def leafCode : (family T).Leaf → Term
   | ⟨.lookup, ⟨index, declaration, _⟩⟩ =>
       .expr [.sym "Certificate:Lookup", natural index, encodeTheorem declaration]
   | ⟨.instantiate, ⟨(context, declaration, arguments), result, _⟩⟩ =>
@@ -436,15 +460,15 @@ def leafCode : (family T).Leaf → Term
       .expr [.sym "Certificate:Conversion", encodeContext context, encodeWitness witness,
         encode result.left, encode result.right, natural result.sort]
 
-def nodeCode (rule : String) (arguments : List Pattern) (children : List Term) : Term :=
+@[expose] def nodeCode (rule : String) (arguments : List Pattern) (children : List Term) : Term :=
   .expr [.sym "Certificate:Node", .lit rule, .list (codes arguments), .list children]
 
 mutual
 
-def rawCode : RawProof → Term
+@[expose] def rawCode : RawProof → Term
   | .node ⟨⟨rule⟩, arguments⟩ children => nodeCode rule arguments (rawCodes children)
 
-def rawCodes : List RawProof → List Term
+@[expose] def rawCodes : List RawProof → List Term
   | [] => []
   | proof :: proofs => rawCode proof :: rawCodes proofs
 
@@ -453,32 +477,32 @@ end
 mutual
 
 /-- **A certificate as data.** A replayed derivation is encoded as its nodes. -/
-def certificateCode : CompactProof (family T).Leaf → Term
+@[expose] def certificateCode : CompactProof (family T).Leaf → Term
   | .replay proof => rawCode proof
   | .computed leaf => leafCode T leaf
   | .node ⟨⟨rule⟩, arguments⟩ children => nodeCode rule arguments (certificateCodes children)
 
-def certificateCodes : List (CompactProof (family T).Leaf) → List Term
+@[expose] def certificateCodes : List (CompactProof (family T).Leaf) → List Term
   | [] => []
   | proof :: proofs => certificateCode proof :: certificateCodes proofs
 
 end
 
 /-- The theory as data: its term signature, definitions and theorems. -/
-def theoryArguments : List Term :=
+@[expose] def theoryArguments : List Term :=
   [encodeTable T.terms, encodeDefinitions T.definitions, encodeTheorems T.theorems]
 
 /-- The arguments of a checking request. -/
-def request (goal : Pattern) (proof : CompactProof (family T).Leaf) : List Term :=
+@[expose] def request (goal : Pattern) (proof : CompactProof (family T).Leaf) : List Term :=
   theoryArguments T ++ [code goal, certificateCode T proof]
 
 /-! ## Rule instantiation, generated from the rules -/
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
+@[expose] def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+@[expose] def v (name : String) : Term := .var name
 
 /-- The right side building the data of an application in a rule. -/
-def applyTemplate (head : String) (arguments : List Term) : Term :=
+@[expose] def applyTemplate (head : String) (arguments : List Term) : Term :=
   if head = "list" ∧ arguments.length = 1 then call "mm0:pattern-list" arguments
   else if head = "cons" ∧ arguments.length = 2 then call "mm0:pattern-cons" arguments
   else if head = "nil" ∧ arguments = [] then call "Pattern:Items" [.list []]
@@ -488,12 +512,12 @@ mutual
 
 /-- The right side building the data of a rule pattern from the data of its
 metavariables. -/
-def templateTerm : Pattern → Term
+@[expose] def templateTerm : Pattern → Term
   | .fvar name => .var name
   | .apply head arguments => applyTemplate head (templateTerms arguments)
   | _ => .sym "Pattern:Unsupported"
 
-def templateTerms : List Pattern → List Term
+@[expose] def templateTerms : List Pattern → List Term
   | [] => []
   | pattern :: patterns => templateTerm pattern :: templateTerms patterns
 
@@ -517,30 +541,30 @@ end
 
 /-- The equation instantiating one rule: its name and an argument vector of its
 arity give the data of its conclusion and of its premises. -/
-def ruleEquation (r : FORule) : DeterministicEquations.Equation :=
+@[expose] def ruleEquation (r : FORule) : DeterministicEquations.Equation :=
   ⟨r.id, "mm0:rule-instance", [.lit r.id, .list (r.vars.map .var)],
     call "Rule:Instance" [templateTerm r.conclusion, .list (templateTerms r.premises)]⟩
 
-def unknownRule : DeterministicEquations.Equation :=
+@[expose] def unknownRule : DeterministicEquations.Equation :=
   ⟨"rule-unknown", "mm0:rule-instance", [v "rule", v "arguments"], .sym "None"⟩
 
-def ruleEquations : Program := rules.map ruleEquation ++ [unknownRule]
+@[expose] def ruleEquations : Program := rules.map ruleEquation ++ [unknownRule]
 
 /-! ## Pattern data -/
 
-def consEquations : Program := [
+@[expose] def consEquations : Program := [
   ⟨"pattern-cons-items", "mm0:pattern-cons", [call "Pattern:Data" [v "item"], call "Pattern:Items" [v "items"]],
     call "Pattern:Items" [call "nik:list-cons" [v "item", v "items"]]⟩,
   ⟨"pattern-cons", "mm0:pattern-cons", [v "item", v "items"],
     call "Pattern:Apply" [.lit "cons", .list [v "item", v "items"]]⟩]
 
-def listEquations : Program := [
+@[expose] def listEquations : Program := [
   ⟨"pattern-list-items", "mm0:pattern-list", [call "Pattern:Items" [v "items"]], call "Pattern:Data" [v "items"]⟩,
   ⟨"pattern-list", "mm0:pattern-list", [v "items"], call "Pattern:Apply" [.lit "list", .list [v "items"]]⟩]
 
 /-- Validity of an argument at a binder depth: closed at that depth, without
 binder display names. -/
-def validEquations : Program := [
+@[expose] def validEquations : Program := [
   ⟨"valid-data", "mm0:pattern-valid", [v "depth", call "Pattern:Data" [v "datum"]], .sym "True"⟩,
   ⟨"valid-items", "mm0:pattern-valid", [v "depth", call "Pattern:Items" [v "items"]], .sym "True"⟩,
   ⟨"valid-bound", "mm0:pattern-valid", [v "depth", call "Pattern:Bound" [v "index"]],
@@ -576,9 +600,9 @@ def validEquations : Program := [
 
 /-! ## Certificates -/
 
-private def theory : List Term := [v "table", v "definitions", v "theorems"]
+@[expose] def theory : List Term := [v "table", v "definitions", v "theorems"]
 
-def certificateEquations : Program := [
+@[expose] def certificateEquations : Program := [
   ⟨"certificate-node", "mm0:certificate",
     theory ++ [v "goal", call "Certificate:Node" [v "rule", v "arguments", v "children"]],
     call "mm0:certificate-valid" ([call "mm0:pattern-valid-all" [natural 0, v "arguments"]] ++ theory ++
@@ -647,13 +671,13 @@ def certificateEquations : Program := [
     call "mm0:certificate-children" (theory ++ [v "premises", v "children"])⟩]
 
 /-- The equations of the calculus checker. -/
-def calculusEquations : Program :=
+@[expose] def calculusEquations : Program :=
   ruleEquations ++ consEquations ++ listEquations ++ validEquations ++ certificateEquations
 
 /-- **The checker of the MM0 calculus**: the proof program, whose lookup,
 instantiation and conversion the leaves call, followed by the calculus
 equations. -/
-def calculusProgram : Program := proofProgram ++ calculusEquations
+@[expose] def calculusProgram : Program := proofProgram ++ calculusEquations
 
 /-! ## Selection among the equations of one head -/
 
@@ -721,7 +745,9 @@ set_option maxRecDepth 8192 in
 theorem calculusEquations_disjoint :
     ∀ equation ∈ calculusEquations, equation.head ∉ proofProgram.calledHeads := by
   simp only [proofProgram, conversionProgram, unfoldingProgram, ComputationalFreshDummies.freshEquations,
-    encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+    encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
   decide
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalCalculus
+
+end
